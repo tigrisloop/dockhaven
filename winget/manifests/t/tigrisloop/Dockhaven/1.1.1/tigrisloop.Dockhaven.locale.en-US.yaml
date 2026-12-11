@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
 PackageIdentifier: tigrisloop.Dockhaven
-PackageVersion: 1.1.0
+PackageVersion: 1.1.1
 PackageLocale: en-US
 Publisher: Abbas Abdulkareem
 PublisherUrl: https://github.com/tigrisloop
@@ -21,7 +21,7 @@ Tags:
 - taskbar
 - widgets
 - windows-11
-ReleaseNotesUrl: https://github.com/tigrisloop/dockhaven/releases/tag/v1.1.0
+ReleaseNotesUrl: https://github.com/tigrisloop/dockhaven/releases/tag/v1.1.1
 Documentations:
 - DocumentLabel: README
   DocumentUrl: https://github.com/tigrisloop/dockhaven#readme
