@@ -50,7 +50,7 @@
  "DockDesktopActivationFailed": "ونڈوز دوسرے ڈیسک ٹاپ پر ونڈو کو چالو نہیں کر سکا۔",
  "DropOnDockItems": "فائلوں کو گودی ایپس اور فولڈرز پر چھوڑیں۔",
  "DockMoveConfirm.other": "{0} آئٹمز کو اس فولڈر میں منتقل کریں؟\n{1}",
- "SettingsTitle": "ڈاک ہیون کی ترتیبات",
+ "SettingsTitle": "Dockhaven ترتیبات",
  "SettingsTimeFormat": "وقت کی شکل (گھڑی اور نماز کے اوقات)",
  "SettingsTime24": "24 گھنٹے",
  "SettingsTime12": "12 گھنٹے",
@@ -853,7 +853,7 @@
  "Extract Dockhaven Recovery.exe beside Dockhaven.exe from the portable archive.": "پورٹیبل آرکائیو سے Dockhaven.exe کے ساتھ Dockhaven Recovery.exe نکالیں۔",
  "Choose a workspace shortcut": "ورک اسپیس شارٹ کٹ کا انتخاب کریں۔",
  "Workspace shortcuts": "ورک اسپیس شارٹ کٹس",
- "Dockhaven Settings": "ڈاک ہیون کی ترتیبات",
+ "Dockhaven Settings": "Dockhaven ترتیبات",
  "Arabic interface (العربية)": "عربی انٹرفیس (العربية)",
  "Display": "ڈسپلے",
  "Active window": "فعال ونڈو",
@@ -958,5 +958,14 @@
  "Install an OCR language in Windows Settings": "ونڈوز سیٹنگز میں ایک OCR لینگویج انسٹال کریں۔",
  "More widgets": "مزید ویجٹ",
  "LanguageSearch": "زبان تلاش کریں",
- "LanguageNone": "کوئی زبان نہیں ملی"
+ "LanguageNone": "کوئی زبان نہیں ملی",
+ "ShelfCount.one": "{0} فائلیں۔",
+ "ReminderEvery.one": "ہر {0} منٹ میں یاد دلاتا ہے۔",
+ "FolderItems.one": "{0} آئٹمز",
+ "AgoDays.one": "{0} دن پہلے",
+ "ClaudeEditingFiles.one": "{0} فائلوں میں ترمیم ہو رہی ہے…",
+ "AiHoursWindow.one": "{0} گھنٹے",
+ "AiDaysWindow.one": "{0} دن",
+ "PhoneLinkFiles.one": "فون کے لیے {0} فائل تیار ہے۔",
+ "BackupSaved.one": "{0} سیٹنگ فائل (فائلیں) کو محفوظ کیا گیا۔"
 }

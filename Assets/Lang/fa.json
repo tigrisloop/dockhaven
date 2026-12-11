@@ -958,5 +958,14 @@
  "Install an OCR language in Windows Settings": "یک زبان OCR را در تنظیمات ویندوز نصب کنید",
  "More widgets": "ویجت های بیشتر",
  "LanguageSearch": "جستجوی زبان",
- "LanguageNone": "زبانی پیدا نشد"
+ "LanguageNone": "زبانی پیدا نشد",
+ "ShelfCount.one": "{0} فایل",
+ "ReminderEvery.one": "هر {0} دقیقه یادآوری می کند",
+ "FolderItems.one": "{0} مورد",
+ "AgoDays.one": "{0} روز پیش",
+ "ClaudeEditingFiles.one": "در حال ویرایش {0} فایل…",
+ "AiHoursWindow.one": "{0} ساعت",
+ "AiDaysWindow.one": "{0} روز",
+ "PhoneLinkFiles.one": "{0} فایل (های) آماده برای تلفن.",
+ "BackupSaved.one": "{0} فایل تنظیمات ذخیره شد."
 }

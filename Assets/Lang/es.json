@@ -50,7 +50,7 @@
  "DockDesktopActivationFailed": "Windows no pudo activar la ventana en el otro escritorio.",
  "DropOnDockItems": "Suelte archivos en aplicaciones y carpetas del Dock",
  "DockMoveConfirm.other": "¿Mover {0} elementos a esta carpeta? \n{1}",
- "SettingsTitle": "Configuración de Dock Haven",
+ "SettingsTitle": "Dockhaven configuración",
  "SettingsTimeFormat": "Formato de hora (horas de reloj y oración)",
  "SettingsTime24": "24 horas",
  "SettingsTime12": "12 horas",
@@ -853,7 +853,7 @@
  "Extract Dockhaven Recovery.exe beside Dockhaven.exe from the portable archive.": "Extraiga Dockhaven Recovery.exe junto a Dockhaven.exe del archivo portátil.",
  "Choose a workspace shortcut": "Elija un acceso directo al espacio de trabajo",
  "Workspace shortcuts": "Atajos del espacio de trabajo",
- "Dockhaven Settings": "Configuración de Dock Haven",
+ "Dockhaven Settings": "Dockhaven Configuración",
  "Arabic interface (العربية)": "Interfaz árabe (العربية)",
  "Display": "Pantalla",
  "Active window": "ventana activa",
@@ -958,5 +958,14 @@
  "Install an OCR language in Windows Settings": "Instalar un idioma OCR en la configuración de Windows",
  "More widgets": "Más widgets",
  "LanguageSearch": "Buscar idioma",
- "LanguageNone": "No se encontró ningún idioma"
+ "LanguageNone": "No se encontró ningún idioma",
+ "ShelfCount.one": "{0} archivos",
+ "ReminderEvery.one": "Recuerda cada {0} minuto",
+ "FolderItems.one": "{0} artículos",
+ "AgoDays.one": "hace {0} dias",
+ "ClaudeEditingFiles.one": "Editando {0} archivos…",
+ "AiHoursWindow.one": "{0} horas",
+ "AiDaysWindow.one": "{0} dias",
+ "PhoneLinkFiles.one": "{0} archivo(s) listo(s) para el teléfono.",
+ "BackupSaved.one": "Se guardaron {0} archivo(s) de configuración."
 }

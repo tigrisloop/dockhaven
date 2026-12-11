@@ -958,5 +958,14 @@
  "Install an OCR language in Windows Settings": "Instale um idioma OCR nas configurações do Windows",
  "More widgets": "Mais widgets",
  "LanguageSearch": "Pesquisar idioma",
- "LanguageNone": "Nenhum idioma encontrado"
+ "LanguageNone": "Nenhum idioma encontrado",
+ "ShelfCount.one": "{0} arquivos",
+ "ReminderEvery.one": "Lembra a cada {0} minuto",
+ "FolderItems.one": "{0} itens",
+ "AgoDays.one": "{0} dias atrás",
+ "ClaudeEditingFiles.one": "Editando {0} arquivo…",
+ "AiHoursWindow.one": "{0} hora",
+ "AiDaysWindow.one": "{0} dia",
+ "PhoneLinkFiles.one": "{0} arquivo(s) pronto(s) para o telefone.",
+ "BackupSaved.one": "{0} arquivo(s) de configurações salvos."
 }
