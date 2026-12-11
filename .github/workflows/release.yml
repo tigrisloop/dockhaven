@@ -10,6 +10,9 @@ permissions:
 jobs:
   build:
     runs-on: windows-2025
+    permissions:
+      contents: read
+      actions: read   # SignPath reads the job and the uploaded installer (only used when signing is set up)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -52,7 +55,49 @@ jobs:
           $installer = Join-Path $assets "Dockhaven-Setup-$version.exe"
           if (!(Test-Path -LiteralPath $installer -PathType Leaf)) { throw 'Installer output was not found.' }
           "DOCKHAVEN_INSTALLER=$installer" >> $env:GITHUB_ENV
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      # Code signing (docs/CODE_SIGNING.md). Everything between here and "Upload installer" is skipped unless the repository secret
+      # SIGNPATH_API_TOKEN exists, so a release without it is built and published exactly as before.
+      - name: Check whether signing is set up
+        id: signing
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        run: |
+          $enabled = if ($env:SIGNPATH_API_TOKEN) { 'true' } else { 'false' }
+          "enabled=$enabled" >> $env:GITHUB_OUTPUT
+          if ($enabled -ne 'true') { Write-Host 'No SIGNPATH_API_TOKEN secret: the installer is published unsigned.' }
+      - name: Upload unsigned installer for SignPath
+        id: unsigned
+        if: steps.signing.outputs.enabled == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dockhaven-installer-unsigned
+          path: ${{ env.DOCKHAVEN_INSTALLER }}
+          if-no-files-found: error
+          retention-days: 1
+      - name: Sign installer (SignPath Foundation)
+        if: steps.signing.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: dockhaven
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: ${{ runner.temp }}\signed
+      - name: Use the signed installer
+        if: steps.signing.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          $signed = Join-Path $env:RUNNER_TEMP 'signed' (Split-Path $env:DOCKHAVEN_INSTALLER -Leaf)
+          if (!(Test-Path -LiteralPath $signed -PathType Leaf)) { throw 'SignPath did not return the signed installer.' }
+          $signature = Get-AuthenticodeSignature -LiteralPath $signed
+          if ($signature.Status -ne 'Valid') { throw "The signed installer has no valid signature: $($signature.Status)" }
+          Copy-Item -LiteralPath $signed -Destination $env:DOCKHAVEN_INSTALLER -Force
+          Write-Host "Signed by $($signature.SignerCertificate.Subject)"
+      - name: Upload installer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: dockhaven-installer
           path: ${{ env.DOCKHAVEN_INSTALLER }}
