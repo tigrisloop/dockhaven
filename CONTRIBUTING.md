@@ -29,7 +29,15 @@ dotnet build -c Release
 dotnet run -c Release
 ```
 
-Dockhaven ships with a built-in self-test that drives the real app (windows, keyboard, display and settings checks). It uses your mouse and keyboard for a few minutes, so leave the PC alone while it runs:
+Unit tests (xUnit, in `Tests/`) cover the pure logic: the calculator, Hijri dates, Qibla, prayer-time parsing and shortcut rules. They run in a second and need no internet. CI runs them on every pull request:
+
+```powershell
+dotnet test Tests/Dockhaven.Tests.csproj -c Release
+```
+
+Add a test there when you change that logic. Run `dotnet build -c Release` from the repo root (not from `Tests/`).
+
+Dockhaven also ships with a built-in self-test that drives the real app (windows, keyboard, display and settings checks). It uses your mouse and keyboard for a few minutes, so leave the PC alone while it runs:
 
 ```powershell
 dotnet publish -c Release -p:PublishProfile=WindowsPortable -o out
@@ -48,7 +56,7 @@ Dockhaven replaces the Windows taskbar. If a test build leaves it hidden, run **
 2. Fork, branch from `main`, and keep the change small and focused. One topic per pull request.
 3. Follow the code around you. No new dependency without a good reason.
 4. `dotnet build -c Release` has no errors or new warnings.
-5. Add a check in a `Checks.*.cs` file when the behaviour can be tested, and run `--check`.
+5. Add a unit test in `Tests/` for pure logic, or a check in a `Checks.*.cs` file for behaviour that needs the real app, and run both (`dotnet test`, `--check`).
 6. Add or update texts in every language file when you add user-visible text (an empty value falls back to English).
 7. Include a screenshot or short video for any visual change, at 100% and at a high scaling such as 200%.
 8. Explain what you tested and what you could not test.

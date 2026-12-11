@@ -121,7 +121,13 @@ ISCC.exe /DAppVersion=1.0.6 "/DSourceDir=<publish folder>" "/DOutDir=<output fol
 
 ### Tests
 
-The app has a built-in end-to-end check that opens real windows (leave the mouse alone while it runs):
+Unit tests (xUnit) cover the calculator, Hijri dates, Qibla, the prayer-time reply parser and the shortcut safety rules. They need no internet and do not touch your mouse. CI runs them on every push and pull request:
+
+```powershell
+dotnet test Tests/Dockhaven.Tests.csproj -c Release
+```
+
+The app also has a built-in end-to-end check that opens real windows (leave the mouse alone while it runs):
 
 ```powershell
 Start-Process .\Dockhaven.exe -ArgumentList '--check "C:\Temp\dockhaven-check.txt"' -Wait

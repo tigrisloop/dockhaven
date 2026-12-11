@@ -20,5 +20,7 @@ jobs:
           dotnet-version: 10.0.x
       - name: Build
         run: dotnet build -c Release
+      - name: Unit tests
+        run: dotnet test Tests/Dockhaven.Tests.csproj -c Release
       - name: Verify portable packaging
         run: dotnet publish -c Release -p:PublishProfile=WindowsPortable -o publish
