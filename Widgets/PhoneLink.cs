@@ -48,7 +48,7 @@ internal static class PhoneLink
         });
         panel.Children.Add(new TextBlock
         {
-            Text = share.FileCount > 0 ? UiText.Format("PhoneLinkFiles", share.FileCount) : UiText.Get("PhoneLinkNoFiles"),
+            Text = share.FileCount > 0 ? UiText.Plural("PhoneLinkFiles", share.FileCount) : UiText.Get("PhoneLinkNoFiles"),
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0), FontWeight = FontWeights.SemiBold
         });
         panel.Children.Add(new TextBlock { Text = UiText.Get("PhoneLinkHint"), TextWrapping = TextWrapping.Wrap, Opacity = .75, FontSize = 12, Margin = new Thickness(0, 4, 0, 0) });

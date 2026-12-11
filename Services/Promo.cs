@@ -105,7 +105,7 @@ internal static class Promo
                 new UsageWindow("Gemini", 18, now.AddHours(3.6), TimeSpan.FromHours(5), "gemini"),
                 new UsageWindow(UiText.Get("AiGeminiOthers"), 9, now.AddHours(3.6), TimeSpan.FromHours(5), "others")], now, null),
             new(AiUsageService.OpenCodeId, "OpenCode", "Go", [
-                new UsageWindow(UiText.Format("AiHoursWindow", 5), 27, now.AddHours(1.8), TimeSpan.FromHours(5), "session"),
+                new UsageWindow(UiText.Plural("AiHoursWindow", 5), 27, now.AddHours(1.8), TimeSpan.FromHours(5), "session"),
                 new UsageWindow(UiText.Get("AiWeekly"), 34, now.AddDays(2.4), TimeSpan.FromDays(7), "weekly"),
                 new UsageWindow(UiText.Get("AiMonthly"), 58, now.AddDays(15), TimeSpan.FromDays(30), "monthly")], now, null)
         ];

@@ -130,7 +130,7 @@ public sealed class ReminderWidget : DockWidget
         _next.Text = !on ? UiText.Get("ReminderOff")
             : kind == "water" && _glasses > 0 ? UiText.Format("ReminderNextGlasses", minutes, _glasses)
             : UiText.Format("ReminderNext", minutes);
-        _tile.ToolTip = on ? UiText.Format("ReminderEvery", Current.ReminderMinutes) : UiText.Get("ReminderOffHint");
+        _tile.ToolTip = on ? UiText.Plural("ReminderEvery", Current.ReminderMinutes) : UiText.Get("ReminderOffHint");
     }
 
     private void Toggle()

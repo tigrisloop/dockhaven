@@ -107,6 +107,7 @@ public sealed class WidgetPopup
         _popup.Opened += (_, _) =>
         {
             ApplyGlass();
+            NameCard();
             _buttonWasDown = AnyButtonDown();
             _outsideClickWatch.Start();
             Opened?.Invoke(this, EventArgs.Empty);
@@ -127,6 +128,13 @@ public sealed class WidgetPopup
             _popup.VerticalOffset = 0;
         };
         _outsideClickWatch.Tick += (_, _) => WatchOutsideClick();
+    }
+
+    /// <summary>Gives the card and the controls in it screen-reader names, with the tile's name as the card's.</summary>
+    private void NameCard()
+    {
+        var tile = System.Windows.Automation.AutomationProperties.GetName(_target);
+        if (_content is DependencyObject body) Dockhaven.Services.ScreenReader.Apply(body, tile);
     }
 
     /// <summary>The card the popup shows (its glass is applied each time it opens).</summary>
@@ -189,6 +197,7 @@ public sealed class WidgetPopup
             _sheetWidth = _width;
             sheet.SheetOpened += (_, _) =>
             {
+                NameCard();
                 Opened?.Invoke(this, EventArgs.Empty);
                 AnyOpened?.Invoke(this, EventArgs.Empty);
             };
@@ -511,7 +520,7 @@ internal static class Ui
         if (span.TotalMinutes < 1) return Dockhaven.Services.UiText.Get("AgoNow");
         if (span.TotalHours < 1) return Dockhaven.Services.UiText.Format("AgoMinutes", (int)span.TotalMinutes);
         if (span.TotalDays < 1) return Dockhaven.Services.UiText.Format("AgoHours", (int)span.TotalHours);
-        if (span.TotalDays < 31) return Dockhaven.Services.UiText.Format("AgoDays", (int)span.TotalDays);
+        if (span.TotalDays < 31) return Dockhaven.Services.UiText.Plural("AgoDays", (int)span.TotalDays);
         if (span.TotalDays < 365) return Dockhaven.Services.UiText.Format("AgoMonths", (int)(span.TotalDays / 30));
         return Dockhaven.Services.UiText.Format("AgoYears", (int)(span.TotalDays / 365));
     }

@@ -25,6 +25,12 @@ internal sealed class Preferences
     public int Size { get; set; } = 42;
     public bool Arabic { get; set; }
     public bool Glass { get; set; } = true;
+    /// <summary>Install new releases without asking (off by default).</summary>
+    public bool AutoUpdate { get; set; }
+    /// <summary>Tell the user once when a new release appears (on by default).</summary>
+    public bool UpdateNotify { get; set; } = true;
+    /// <summary>Newest release already announced, so each one is announced once.</summary>
+    public string NotifiedUpdate { get; set; } = "";
     /// <summary>12-hour clock instead of 24-hour; held in TimeFormat so every clock and prayer time reads it.</summary>
     public bool Hour12 { get => TimeFormat.Use12; set => TimeFormat.Use12 = value; }
     /// <summary>Seconds on every clock that can show them.</summary>

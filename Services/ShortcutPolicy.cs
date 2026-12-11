@@ -10,15 +10,17 @@ namespace Dockhaven.Services;
 internal static class ShortcutPolicy
 {
     private static readonly HashSet<string> Scripts = new(StringComparer.OrdinalIgnoreCase)
-    { ".bat", ".cmd", ".ps1", ".psm1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".hta", ".msi", ".msp", ".reg", ".scr", ".pif", ".com", ".cpl", ".jar" };
+    { ".bat", ".cmd", ".ps1", ".psm1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".hta", ".msi", ".msp", ".reg", ".scr", ".pif", ".com", ".cpl", ".jar", ".sct", ".wsc", ".xll", ".application", ".appref-ms", ".msix", ".appx" };
 
     internal static bool Allowed(string? target)
     {
         if (string.IsNullOrWhiteSpace(target)) return false;
         if (InstalledApp.IsShellTarget(target)) return true;
         if (Uri.TryCreate(target, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https") return true;
-        if (target.StartsWith(@"\\", StringComparison.Ordinal) || !Path.IsPathFullyQualified(target)) return false;
-        return !Scripts.Contains(Path.GetExtension(target));
+        if (target.StartsWith(@"\\", StringComparison.Ordinal) || target.StartsWith("//", StringComparison.Ordinal) || !Path.IsPathFullyQualified(target)) return false;
+        // Windows ignores trailing dots and spaces and runs "file::$DATA" as the file, so judge the name as Windows would.
+        if (target.IndexOf(':', 2) >= 0) return false;
+        return !Scripts.Contains(Path.GetExtension(target.TrimEnd(' ', '.')));
     }
 
     /// <summary>

@@ -29,7 +29,15 @@ dotnet build -c Release
 dotnet run -c Release
 ```
 
-Dockhaven ships with a built-in self-test that drives the real app (windows, keyboard, display and settings checks). It uses your mouse and keyboard for a few minutes, so leave the PC alone while it runs:
+Unit tests (xUnit, in `Tests/`) cover the pure logic: the calculator, Hijri dates, Qibla, prayer-time parsing, plural rules, the language list and shortcut rules. They run in a second and need no internet. CI runs them on every pull request:
+
+```powershell
+dotnet test Tests/Dockhaven.Tests.csproj -c Release
+```
+
+Add a test there when you change that logic. Run `dotnet build -c Release` from the repo root (not from `Tests/`).
+
+Dockhaven also ships with a built-in self-test that drives the real app (windows, keyboard, display and settings checks). It uses your mouse and keyboard for a few minutes, so leave the PC alone while it runs:
 
 ```powershell
 dotnet publish -c Release -p:PublishProfile=WindowsPortable -o out
@@ -42,13 +50,29 @@ Useful developer flags: `--check <report>`, `--check-updater <report>`, `--setti
 
 Dockhaven replaces the Windows taskbar. If a test build leaves it hidden, run **Dockhaven Recovery.exe** (built next to the app) to bring it back.
 
+## Testing on Windows 10
+
+The installer needs Windows 11 (`MinVersion=10.0.22000` in `installer/Dockhaven.iss`), so Windows 10 testers use the portable build instead. Dockhaven is only tested on Windows 11; frosted glass and virtual desktop calls may behave differently on Windows 10. See [issue #8](https://github.com/tigrisloop/dockhaven/issues/8).
+
+1. Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and clone the repo.
+2. Build the portable folder with the `WindowsPortable` publish profile:
+
+   ```powershell
+   dotnet publish -c Release -p:PublishProfile=WindowsPortable -o out
+   ```
+
+3. **Before you start Dockhaven**, find `Dockhaven Recovery.exe` in `out` and keep it handy. Dockhaven hides the Windows taskbar, and Recovery brings it back.
+4. Run `out\Dockhaven.exe`. Try the dock, Settings, the Start menu, Alt+Tab and the widgets. Note what works, what looks wrong and what fails.
+5. Report with the **Windows 10 report** issue template: your Windows 10 build number (`winver`), monitor setup and scaling, and what worked or broke. Add `%LOCALAPPDATA%\Dockhaven\app.log` if something failed, after removing anything private.
+6. If the taskbar stays hidden after you close Dockhaven (or it crashes), run `Dockhaven Recovery.exe`.
+
 ## Pull requests
 
 1. Open or comment on an issue first for anything bigger than a small fix, so we agree on the approach.
 2. Fork, branch from `main`, and keep the change small and focused. One topic per pull request.
 3. Follow the code around you. No new dependency without a good reason.
 4. `dotnet build -c Release` has no errors or new warnings.
-5. Add a check in a `Checks.*.cs` file when the behaviour can be tested, and run `--check`.
+5. Add a unit test in `Tests/` for pure logic, or a check in a `Checks.*.cs` file for behaviour that needs the real app, and run both (`dotnet test`, `--check`).
 6. Add or update texts in every language file when you add user-visible text (an empty value falls back to English).
 7. Include a screenshot or short video for any visual change, at 100% and at a high scaling such as 200%.
 8. Explain what you tested and what you could not test.
@@ -59,11 +83,18 @@ Maintainers review as time allows, usually within a week. A review is feedback o
 
 ## Translations
 
-Texts live in `Assets/Lang/<code>.json` (`es`, `fr`, `de`, `pt`, `ru`, `fa`, `ur`, `hi`, `id`, `zh`). Each file maps a text key (or an English sentence) to its translation. An empty or missing value falls back to English. Keep `{0}`, `{1}` placeholders as they are. English, Arabic and Turkish live in `Services/UiText.cs` and `Services/UiText.Arabic.cs`.
+Texts live in `Assets/Lang/<code>.json` (one file per language code, for example `es`, `ja`, `zh-TW`, `sr-Latn`). Each file maps a text key (or an English sentence) to its translation. An empty or missing value falls back to English. Keep `{0}`, `{1}` placeholders as they are. English, Arabic and Turkish live in `Services/UiText.cs` and `Services/UiText.Arabic.cs`.
 
 All languages except English, Arabic and Turkish are machine translated and need native review. Open the app in your language, look for awkward or wrong texts, fix them in the JSON file and send a pull request. You do not need to build the app: editing the file on GitHub is enough.
 
-To add a new language: add it to `AppLanguage` in `Models/DockSettings.cs`, add a line to `UiText.Translated`, then create the JSON file. `python tools/translate.py tools/en_keys.json <code>` makes a machine-translated first draft (it uses a public web translation endpoint; review the result). `Dockhaven.exe --dump-text out.json` writes every English text, which is the template.
+To add a new language you touch two places:
+
+1. Create `Assets/Lang/<code>.json`. `python tools/translate.py tools/en_keys.json <code>` makes a machine-translated first draft (it uses a public web translation endpoint; review the result). `Dockhaven.exe --dump-text out.json` writes every English text, which is the template.
+2. Add one member at the END of `AppLanguage` in `Models/DockSettings.cs`, with its line: `[Language("he", "עברית", Rtl = true)] Hebrew`. The line holds the code, the language's own name (shown in the Settings list) and `Rtl = true` for right-to-left languages. Never rename or reorder existing members: Settings saves the member name.
+
+Count texts ("3 files") are written as `Name.one`, `Name.few`, `Name.many` and so on next to `Name.other`, using the CLDR categories of the language (see `Services/PluralRules.cs`). A missing category falls back to `Name.other`, then to English. In code use `UiText.Plural("Name", count)`.
+
+Run `python tools/check_lang.py` before you send the change; CI runs it too. It checks that every key exists, no value is empty, placeholders match English, plural categories are valid for the language, and the language has both its JSON file and its `[Language]` line.
 
 ## Security
 

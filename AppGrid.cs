@@ -1,3 +1,4 @@
+using System.Windows.Automation;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -299,6 +300,8 @@ public sealed class AppGridWindow : OverlayWindow
     private readonly Border _sortButton;
     private readonly Grid _folderLayer = new() { Visibility = Visibility.Collapsed };
     private readonly Canvas _dragLayer = new() { IsHitTestVisible = false };
+    /// <summary>Not visible: tells a screen reader which icon the arrow keys have reached.</summary>
+    private readonly TextBlock _announce = new() { Width = 1, Height = 1, Opacity = 0, IsHitTestVisible = false, Focusable = false };
     private readonly TextBlock _note = new() { Foreground = Ui.WhiteSoft, FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
     private readonly TextBox _box;
     private readonly Dictionary<string, InstalledApp> _known = new(StringComparer.OrdinalIgnoreCase);
@@ -429,6 +432,7 @@ public sealed class AppGridWindow : OverlayWindow
             Padding = new Thickness(0)
         };
         var hint = new TextBlock { Text = L("Uygulamalar", "Applications", "التطبيقات"), FontSize = 44 * k, FontWeight = FontWeights.Light, Foreground = PillText, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false, Margin = new Thickness(2, 0, 0, 0) };
+        AutomationProperties.SetName(_box, UiText.Get("AppGridSearch"));
         _box.TextChanged += (_, _) =>
         {
             hint.Visibility = _box.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -467,6 +471,13 @@ public sealed class AppGridWindow : OverlayWindow
             Refill();
         };
         ShowSortTip();
+        ScreenReader.Press(_sortButton, () => _sortButton.ToolTip as string ?? "", () =>
+        {
+            AppCategories.SortByUse = !AppCategories.SortByUse;
+            ShowSortTip();
+            AutomationProperties.SetName(_sortButton, _sortButton.ToolTip as string ?? "");
+            Refill();
+        });
         var text = new Grid();
         text.Children.Add(hint);
         text.Children.Add(_box);
@@ -506,6 +517,7 @@ public sealed class AppGridWindow : OverlayWindow
         _host.Children.Add(_strip);
         _host.Children.Add(_thumb);
         _host.Children.Add(_note);
+        _host.Children.Add(_announce);
         _host.SizeChanged += (_, _) => Realize();
         var body = new Grid();
         body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -756,6 +768,7 @@ public sealed class AppGridWindow : OverlayWindow
                 e.Handled = true;
                 SetCategory(id);
             };
+            ScreenReader.Press(chip, () => label.Text, () => SetCategory(id));
             _chips.Children.Add(chip);
         }
     }
@@ -1006,6 +1019,7 @@ public sealed class AppGridWindow : OverlayWindow
         column.Children.Add(iconHost);
         column.Children.Add(label);
         var cell = new Grid { Width = _cellW, Height = _cellH, Tag = tag };
+        AutomationProperties.SetName(cell, name);
         cell.Children.Add(column);
         return new TileParts { Element = cell, IconHost = iconHost, Backdrop = backdrop };
     }
@@ -1186,6 +1200,8 @@ public sealed class AppGridWindow : OverlayWindow
             && _tiles.TryGetValue(_selected, out var old))
             Highlight(old, false);
         _selected = entry;
+        if (entry is not null && _tiles.TryGetValue(entry, out var named) && named.Element is DependencyObject element)
+            ScreenReader.Announce(_announce, AutomationProperties.GetName(element));
         if (entry is null || !_slots.TryGetValue(entry, out var at)) return;
         if (at.Y < _scroll) ScrollTo(at.Y - 8);
         else if (at.Y + _cellH > _scroll + ViewHeight) ScrollTo(at.Y + _cellH - ViewHeight + 8);
@@ -1534,6 +1550,7 @@ public sealed class AppGridWindow : OverlayWindow
             Margin = new Thickness(0, 0, 0, 18),
             MaxLength = 40
         };
+        AutomationProperties.SetName(name, UiText.Get("AppGridFolder"));
         void Rename()
         {
             var text = name.Text.Trim();

@@ -31,9 +31,14 @@ public partial class SettingsWindow : Window
         _preferences = preferences;
         _applied = preferences.Current;
         InitializeComponent();
-        foreach (var (language, info) in UiText.Translated)
+        foreach (var (language, info) in UiText.Languages)
         {
-            var radio = new System.Windows.Controls.RadioButton { GroupName = "Language", Content = info.Name, Tag = language, Style = (Style)FindResource("SettingsChoice") };
+            var radio = new System.Windows.Controls.RadioButton
+            {
+                GroupName = "Language", Content = info.Name, Tag = language, Style = (Style)FindResource("SettingsListChoice"),
+                HorizontalContentAlignment = HorizontalAlignment.Left
+            };
+            System.Windows.Automation.AutomationProperties.SetName(radio, info.Name);
             LanguageGrid.Children.Add(radio);
         }
         InitTimeFormat();
@@ -121,11 +126,7 @@ public partial class SettingsWindow : Window
         _initializing = true;
         DarkTheme.IsChecked = settings.Theme == AppTheme.Dark;
         LightTheme.IsChecked = settings.Theme == AppTheme.Light;
-        TurkishLanguage.IsChecked = settings.Language == AppLanguage.Turkish;
-        ArabicLanguage.IsChecked = settings.Language == AppLanguage.Arabic;
-        EnglishLanguage.IsChecked = settings.Language == AppLanguage.English;
-        foreach (var radio in LanguageGrid.Children.OfType<System.Windows.Controls.RadioButton>().Where(r => r.Tag is AppLanguage))
-            radio.IsChecked = (AppLanguage)radio.Tag == settings.Language;
+        SelectLanguage(settings.Language);
         LeftPosition.IsChecked = settings.Position == DockPosition.Left;
         CenterPosition.IsChecked = settings.Position == DockPosition.Center;
         RightPosition.IsChecked = settings.Position == DockPosition.Right;
@@ -305,7 +306,7 @@ public partial class SettingsWindow : Window
         return now with
         {
             Theme = Pick(LightTheme.IsChecked == true ? AppTheme.Light : AppTheme.Dark, shown.Theme, now.Theme),
-            Language = Pick(LanguageGrid.Children.OfType<System.Windows.Controls.RadioButton>().FirstOrDefault(r => r.IsChecked == true && r.Tag is AppLanguage)?.Tag as AppLanguage? ?? (ArabicLanguage.IsChecked == true ? AppLanguage.Arabic : EnglishLanguage.IsChecked == true ? AppLanguage.English : AppLanguage.Turkish), shown.Language, now.Language),
+            Language = Pick(LanguageGrid.Children.OfType<System.Windows.Controls.RadioButton>().FirstOrDefault(r => r.IsChecked == true && r.Tag is AppLanguage)?.Tag as AppLanguage? ?? AppLanguage.English, shown.Language, now.Language),
             Position = Pick(RightPosition.IsChecked == true ? DockPosition.Right : CenterPosition.IsChecked == true ? DockPosition.Center : DockPosition.Left, shown.Position, now.Position),
             Edge = Pick(EdgeTop.IsChecked == true ? DockEdge.Top : EdgeLeft.IsChecked == true ? DockEdge.Left : EdgeRight.IsChecked == true ? DockEdge.Right : DockEdge.Bottom, shown.Edge, now.Edge),
             WidgetPlacement = Pick(WidgetsDockLeft.IsChecked == true ? WidgetPlacement.DockLeft : WidgetsDockRight.IsChecked == true ? WidgetPlacement.DockRight : WidgetPlacement.TopBar, shown.WidgetPlacement, now.WidgetPlacement),
@@ -535,6 +536,35 @@ public partial class SettingsWindow : Window
             || (_startupAvailable && StartupToggle.IsChecked != _startupEnabled);
     }
 
+    /// <summary>Chooses a language in the list (it is applied with Apply, like every other option).</summary>
+    internal void SelectLanguage(AppLanguage language)
+    {
+        foreach (var radio in LanguageGrid.Children.OfType<System.Windows.Controls.RadioButton>())
+            radio.IsChecked = radio.Tag is AppLanguage tag && tag == language;
+    }
+
+    private void LanguageSearch_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        var shown = 0;
+        foreach (var radio in LanguageGrid.Children.OfType<System.Windows.Controls.RadioButton>())
+        {
+            var match = radio.Tag is AppLanguage tag && LanguageSearch.Matches(UiText.Languages[tag], LanguageSearchBox.Text);
+            radio.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
+            if (match) shown++;
+        }
+        LanguageNone.Visibility = shown == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // The list scrolls itself; at its top or bottom the wheel goes on to the page.
+    private void LanguageScroll_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    {
+        var atEnd = e.Delta > 0 ? LanguageScroll.VerticalOffset <= 0 : LanguageScroll.VerticalOffset >= LanguageScroll.ScrollableHeight;
+        if (!atEnd) return;
+        e.Handled = true;
+        var wheel = new System.Windows.Input.MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = UIElement.MouseWheelEvent, Source = sender };
+        ((UIElement)LanguageScroll.Parent).RaiseEvent(wheel);
+    }
+
     private void PreferenceEdited(object sender, RoutedEventArgs e)
     {
         if (_initializing) return;
@@ -584,7 +614,7 @@ public partial class SettingsWindow : Window
         try
         {
             var count = SettingsBackup.Export(App.DataDirectory, dialog.FileName);
-            ShowResult(UiText.Format("BackupSaved", count), error: false);
+            ShowResult(UiText.Plural("BackupSaved", count), error: false);
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException)
         {

@@ -49,13 +49,13 @@ internal static partial class Checks
         var settings = app.Windows.OfType<SettingsWindow>().Single();
         CheckRunningAppsSection(app, dock, settings, log);
         CheckSettingsLanguage(FlowDirection.RightToLeft, "عام", "نظام الوقت", "١٢ ساعة");
-        settings.EnglishLanguage.IsChecked = true;
+        settings.SelectLanguage(Dockhaven.Models.AppLanguage.English);
         settings.ApplyButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await Task.Delay(200);
         CheckSettingsLanguage(FlowDirection.LeftToRight, "General", "Time format", "12-hour");
         if (app.Prefs.Arabic || Services.TimeFormat.Arabic)
             throw new InvalidOperationException("English changes did not reach the compact dock and clock.");
-        settings.ArabicLanguage.IsChecked = true;
+        settings.SelectLanguage(Dockhaven.Models.AppLanguage.Arabic);
         settings.ApplyButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await Task.Delay(200);
         CheckSettingsLanguage(FlowDirection.RightToLeft, "عام", "نظام الوقت", "١٢ ساعة");

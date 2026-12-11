@@ -75,7 +75,7 @@ public sealed class FolderWidget : DockWidget
             count = Directory.EnumerateFileSystemEntries(_root, "*", new EnumerationOptions { AttributesToSkip = FileAttributes.Hidden | FileAttributes.System }).Take(9999).Count();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-        _count.Text = UiText.Format("FolderItems", count);
+        _count.Text = UiText.Plural("FolderItems", count);
         _tile.ToolTip = _root;
     }
 

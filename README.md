@@ -70,8 +70,11 @@ An optional pill at the top of the screen with the clock, the song playing, noti
 ### Prayer times
 Shia (Ja'fari / Leva Institute Qum, University of Tehran) and Sunni (Muslim World League, Umm al-Qura, Egyptian, ISNA, Karachi, with the Hanafi Asr option) methods, Hijri date, Qibla direction, reminders and an azan at Dhuhr and Maghrib.
 
+### Accessibility
+Buttons, boxes, widget tiles and app icons have names for screen readers such as Narrator, and the keyboard reaches them: `Alt+Shift+D` puts the arrow keys and Tab on the dock, Enter and Space open things, the volume slider answers the arrow keys, and the All apps grid reads out each icon you reach. See [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) for the list and how to test it with Narrator.
+
 ### Everything else
-- 13 languages: English, Arabic (RTL), Turkish, Spanish, French, German, Portuguese, Russian, Persian, Urdu, Hindi, Indonesian and Chinese. Languages other than English, Arabic and Turkish are machine translated; [corrections are welcome](CONTRIBUTING.md).
+- 40 languages, searchable in Settings and shown in their own names: English, Arabic (RTL), Turkish, Spanish, French, German, Portuguese, Russian, Persian (RTL), Urdu (RTL), Hindi, Indonesian, Chinese (Simplified), Japanese, Korean, Chinese (Traditional), Italian, Dutch, Polish, Ukrainian, Vietnamese, Thai, Hebrew (RTL), Malay, Bangla, Tamil, Swedish, Danish, Norwegian Bokmål, Finnish, Czech, Slovak, Romanian, Hungarian, Greek, Bulgarian, Croatian, Serbian (Latin), Slovenian and Lithuanian. **All languages except English, Arabic and Turkish are machine translated and need native review**; [corrections are welcome](CONTRIBUTING.md#translations).
 - The dock owns the volume keys, with its own volume card instead of the Windows pop-up.
 - Weather from [Open-Meteo](https://open-meteo.com) with [MET Norway](https://api.met.no) as an automatic backup. No API key.
 - Phone link: send files over your Wi-Fi with a QR code.
@@ -82,15 +85,17 @@ Shia (Ja'fari / Leva Institute Qum, University of Tehran) and Sunni (Muslim Worl
 
 Download the self-contained installer from the [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). It installs for your Windows user account, adds Start menu shortcuts and an uninstaller, and can start with Windows.
 
-**Requirements:** Windows 11, 64-bit.
+**Requirements:** Windows 11, 64-bit. Windows 10 is not supported yet; testers can follow [Testing on Windows 10](CONTRIBUTING.md#testing-on-windows-10).
 
-> **SmartScreen:** the builds are not code-signed yet, so Windows may show "Windows protected your PC". Choose **More info → Run anyway**. You can verify a download against the SHA-256 checksums that GitHub shows for each release asset, or build from source.
+**winget:** the manifest for `tigrisloop.Dockhaven` is ready in [`winget/`](winget) and waits for submission ([docs/WINGET.md](docs/WINGET.md)); until then use the installer above.
+
+> **SmartScreen:** the builds are not code-signed yet (the plan is in [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md)), so Windows may show "Windows protected your PC". Choose **More info → Run anyway**. You can verify a download against the SHA-256 checksums that GitHub shows for each release asset, or build from source.
 
 On a fresh profile the installer offers to replace the Windows taskbar. You can change it any time under **Settings → App options → Replace the Windows taskbar**. To restore the Windows taskbar manually, run **Dockhaven Recovery**.
 
 ### Updates
 
-Installed copies check GitHub for a newer release after startup and from **Settings → About Dockhaven → Check for updates**. Dockhaven asks before downloading, verifies the installer's SHA-256, then closes and runs it. Update a locally built portable copy by replacing its files while Dockhaven is closed.
+Installed copies check GitHub 20 seconds after startup and every 6 hours, and from **Settings → About Dockhaven → Check for updates**. Each new release is announced once (turn this off in **Settings → App options → Updates**). Dockhaven asks before downloading unless you switch on **Install updates automatically** (off by default; skipped while a full-screen app is in front). It verifies the installer's SHA-256, then closes and runs it. Once the package is listed in winget, `winget upgrade tigrisloop.Dockhaven` also works. Update a locally built portable copy by replacing its files while Dockhaven is closed.
 
 ## Built with
 
@@ -101,7 +106,7 @@ Installed copies check GitHub for a newer release after startup and from **Setti
 | Windows integration | Win32 / DWM interop (P/Invoke), Windows media sessions, WMI |
 | Libraries | [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) (live wallpaper), [System.Management](https://www.nuget.org/packages/System.Management), [QRCoder](https://www.nuget.org/packages/QRCoder) |
 | Packaging | [Inno Setup 6](https://jrsoftware.org/isinfo.php) installer, self-contained single-file publish |
-| Tooling | GitHub Actions (build, CodeQL, release), Python helper scripts in `tools/` for translations |
+| Tooling | GitHub Actions (build, release) and CodeQL code scanning (GitHub default setup), Python helper scripts in `tools/` for translations (`translate.py`, `check_lang.py`), xUnit unit tests in `Tests/` |
 
 ## Build from source
 
@@ -116,12 +121,18 @@ dotnet publish -c Release -p:PublishProfile=WindowsLightweight # needs the .NET 
 Build the installer with [Inno Setup 6](https://jrsoftware.org/isinfo.php):
 
 ```powershell
-ISCC.exe /DAppVersion=1.0.6 "/DSourceDir=<publish folder>" "/DOutDir=<output folder>" installer\Dockhaven.iss
+ISCC.exe /DAppVersion=1.1.0 "/DSourceDir=<publish folder>" "/DOutDir=<output folder>" installer\Dockhaven.iss
 ```
 
 ### Tests
 
-The app has a built-in end-to-end check that opens real windows (leave the mouse alone while it runs):
+Unit tests (xUnit) cover the calculator, Hijri dates, Qibla, the prayer-time reply parser, the shortcut safety rules, plural rules, the language list and the screen-reader names of every widget. `python tools/check_lang.py` checks all 40 translation files. They need no internet and do not touch your mouse. CI runs them on every push and pull request:
+
+```powershell
+dotnet test Tests/Dockhaven.Tests.csproj -c Release
+```
+
+The app also has a built-in end-to-end check that opens real windows (leave the mouse alone while it runs):
 
 ```powershell
 Start-Process .\Dockhaven.exe -ArgumentList '--check "C:\Temp\dockhaven-check.txt"' -Wait
@@ -168,7 +179,7 @@ Source files: [`docs/images/logo.svg`](docs/images/logo.svg) (vector), [`docs/im
 Dockhaven is built in the open and **everyone is welcome to help**, with or without code.
 
 - **Try it and report what you find.** Different monitors, scaling and languages are the most useful tests.
-- **Fix a translation.** Ten languages are machine translated and need a native speaker. Editing one JSON file on GitHub is enough.
+- **Fix a translation.** 37 languages are machine translated and need a native speaker. Editing one JSON file on GitHub is enough.
 - **Pick a starter task.** See [good first issue](https://github.com/tigrisloop/dockhaven/labels/good%20first%20issue) and [help wanted](https://github.com/tigrisloop/dockhaven/labels/help%20wanted).
 - **Ask or share ideas** in [Discussions](https://github.com/tigrisloop/dockhaven/discussions).
 - **Star the repo** and tell a friend: it helps other people find Dockhaven.

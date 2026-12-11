@@ -235,11 +235,14 @@
                             </StackPanel></Border>
                             <Border Style="{StaticResource SettingsChoiceRow}"><StackPanel>
                                 <TextBlock Text="{local:Loc Language}" Style="{StaticResource SettingsChoiceLabel}" />
-                                <UniformGrid x:Name="LanguageGrid" Columns="2" Margin="-3,0">
-                                    <RadioButton x:Name="TurkishLanguage" GroupName="Language" Content="Türkçe" Style="{StaticResource SettingsChoice}" />
-                                    <RadioButton x:Name="ArabicLanguage" GroupName="Language" Content="العربية" Style="{StaticResource SettingsChoice}" />
-                                    <RadioButton x:Name="EnglishLanguage" GroupName="Language" Content="English" Style="{StaticResource SettingsChoice}" />
-                                </UniformGrid>
+                                <TextBox x:Name="LanguageSearchBox" MaxLength="40" Margin="0,0,0,8" ToolTip="{local:Loc LanguageSearch}"
+                                         AutomationProperties.Name="{local:Loc LanguageSearch}" TextChanged="LanguageSearch_TextChanged" />
+                                <ScrollViewer x:Name="LanguageScroll" MaxHeight="216" VerticalScrollBarVisibility="Auto" Focusable="False"
+                                              PreviewMouseWheel="LanguageScroll_PreviewMouseWheel">
+                                    <StackPanel x:Name="LanguageGrid" />
+                                </ScrollViewer>
+                                <TextBlock x:Name="LanguageNone" Text="{local:Loc LanguageNone}" Visibility="Collapsed" Margin="4,6,0,0"
+                                           Foreground="{DynamicResource TextSecondary}" />
                             </StackPanel></Border>
                             <Border Style="{StaticResource SettingsChoiceRow}"><StackPanel>
                                 <TextBlock Text="{local:Loc Position}" Style="{StaticResource SettingsChoiceLabel}" />

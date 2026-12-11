@@ -14,13 +14,26 @@ public partial class App
     private bool _checkingUpdate;
     private string? _updateInstaller;
 
+    /// <summary>Newest release found by the last check (null when up to date or not checked yet).</summary>
+    internal string? AvailableUpdate { get; private set; }
+    internal DateTime? LastUpdateCheck { get; private set; }
+    internal event Action? UpdateStateChanged;
+
+    /// <summary>Whether a release is announced: once per version, only when notifications are on.</summary>
+    internal static bool ShouldAnnounce(Preferences prefs, string version) =>
+        prefs.UpdateNotify && prefs.NotifiedUpdate != version;
+
     private async Task CheckForUpdatesAfterStartupAsync()
     {
         await Task.Delay(TimeSpan.FromSeconds(20));
-        if (!_exiting) await CheckForUpdatesAsync();
+        while (!_exiting)
+        {
+            await CheckForUpdatesAsync(background: true);
+            await Task.Delay(TimeSpan.FromHours(6)); // a new release reaches running copies within hours
+        }
     }
 
-    internal async Task CheckForUpdatesAsync(Window? owner = null)
+    internal async Task CheckForUpdatesAsync(Window? owner = null, bool background = false)
     {
         MessageBoxResult Show(string message, MessageBoxButton buttons = MessageBoxButton.OK)
         {
@@ -62,14 +75,31 @@ public partial class App
             }
             var update = await ReleaseUpdate.CheckAsync(ReleaseUpdate.Repository!, Version.Parse(AboutWindow.Version), installed: true);
             if (_exiting) return;
+            LastUpdateCheck = DateTime.Now;
+            AvailableUpdate = update?.Version.ToString();
+            UpdateStateChanged?.Invoke();
             if (update is null)
             {
                 if (owner is not null) Show(T("Dockhaven is up to date.", "لديك أحدث إصدار من Dockhaven."));
                 return;
             }
+            var version = update.Version.ToString();
+            if (background)
+            {
+                if (ShouldAnnounce(Prefs, version))
+                {
+                    Change(() => Prefs.NotifiedUpdate = version);
+                    Widgets.Ui.ShowHud("IconBell", T("Dockhaven {0} is available. Open Settings, App options to update.",
+                        "يتوفر Dockhaven {0}. افتح الإعدادات ثم خيارات التطبيق للتحديث.").Replace("{0}", version));
+                }
+                if (!Prefs.AutoUpdate || NotificationBanner.IsFullScreenAppInFront()) return;
+            }
+            else
+            {
             var prompt = T($"Dockhaven {update.Version} is available. Download it and restart Dockhaven to install?",
                 $"يتوفر Dockhaven {update.Version}. هل تريد تنزيله وإعادة تشغيل Dockhaven لتثبيته؟");
             if (Show(prompt, MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            }
             approved = true;
             var folder = Path.Combine(DataDirectory, "updates");
             partial = Path.Combine(folder, $"download-{Guid.NewGuid():N}.tmp");
@@ -85,7 +115,7 @@ public partial class App
             JsonException or InvalidOperationException or KeyNotFoundException or FormatException or OperationCanceledException or Win32Exception)
         {
             AppLog.Write($"Update failed: {ex.Message}");
-            if (!_exiting && (owner is not null || approved))
+            if (!_exiting && !background && (owner is not null || approved))
                 Show(T("Dockhaven could not check or prepare the update. Try again from About Dockhaven.",
                     "تعذّر على Dockhaven التحقق من التحديث أو تجهيزه. أعد المحاولة من نافذة «عن Dockhaven»."));
         }

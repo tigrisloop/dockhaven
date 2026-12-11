@@ -27,7 +27,7 @@ Win32 and COM calls are written with P/Invoke next to the feature that needs the
 
 ## Text and languages
 
-`Services/UiText.cs` and `UiText.Arabic.cs` hold English, Turkish and Arabic. Other languages are `Assets/Lang/<code>.json`, which fall back to English. Arabic mirrors the layout right-to-left. `tools/translate.py` makes machine-translated drafts.
+`Services/UiText.cs` and `UiText.Arabic.cs` hold English, Turkish and Arabic. Other languages are `Assets/Lang/<code>.json`, which fall back to English. The languages are the `[Language]` lines on `AppLanguage` (code, own name, right-to-left flag); every right-to-left language mirrors the layout. Counts go through `UiText.Plural`, which uses the CLDR rules in `Services/PluralRules.cs`. `tools/translate.py` makes machine-translated drafts.
 
 ## Tests
 
