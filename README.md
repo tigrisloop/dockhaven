@@ -74,7 +74,7 @@ Shia (Ja'fari / Leva Institute Qum, University of Tehran) and Sunni (Muslim Worl
 Buttons, boxes, widget tiles and app icons have names for screen readers such as Narrator, and the keyboard reaches them: `Alt+Shift+D` puts the arrow keys and Tab on the dock, Enter and Space open things, the volume slider answers the arrow keys, and the All apps grid reads out each icon you reach. See [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) for the list and how to test it with Narrator.
 
 ### Everything else
-- 40 languages, searchable in Settings and shown in their own names: English, Arabic (RTL), Turkish, Spanish, French, German, Portuguese, Russian, Persian (RTL), Urdu (RTL), Hindi, Indonesian, Chinese (Simplified), Japanese, Korean, Chinese (Traditional), Italian, Dutch, Polish, Ukrainian, Vietnamese, Thai, Hebrew (RTL), Malay, Bangla, Tamil, Swedish, Danish, Norwegian Bokmål, Finnish, Czech, Slovak, Romanian, Hungarian, Greek, Bulgarian, Croatian, Serbian (Latin), Slovenian and Lithuanian. **All languages except English, Arabic and Turkish are machine translated and need native review**; [corrections are welcome](CONTRIBUTING.md#translations).
+- 40 languages, searchable in Settings and shown in their own names: English, Arabic (RTL), Turkish, Spanish, French, German, Portuguese, Russian, Persian (RTL), Urdu (RTL), Hindi, Indonesian, Chinese (Simplified), Japanese, Korean, Chinese (Traditional), Italian, Dutch, Polish, Ukrainian, Vietnamese, Thai, Hebrew (RTL), Malay, Bangla, Tamil, Swedish, Danish, Norwegian Bokmål, Finnish, Czech, Slovak, Romanian, Hungarian, Greek, Bulgarian, Croatian, Serbian (Latin), Slovenian and Lithuanian. **Russian was reviewed by a native speaker ([@aerewjk](https://github.com/aerewjk)); every other language except English, Arabic and Turkish is machine translated and needs native review**; [corrections are welcome](CONTRIBUTING.md#translations).
 - The dock owns the volume keys, with its own volume card instead of the Windows pop-up.
 - Weather from [Open-Meteo](https://open-meteo.com) with [MET Norway](https://api.met.no) as an automatic backup. No API key.
 - Phone link: send files over your Wi-Fi with a QR code.
@@ -87,7 +87,7 @@ Download the self-contained installer from the [Releases page](https://github.co
 
 **Requirements:** Windows 11, 64-bit. Windows 10 is not supported yet; testers can follow [Testing on Windows 10](CONTRIBUTING.md#testing-on-windows-10).
 
-**winget:** the manifest for `tigrisloop.Dockhaven` is ready in [`winget/`](winget) and waits for submission ([docs/WINGET.md](docs/WINGET.md)); until then use the installer above.
+**winget:** the manifest for `tigrisloop.Dockhaven` 1.1.1 is ready in [`winget/`](winget) and waits for submission to the winget community repository ([docs/WINGET.md](docs/WINGET.md)); until then use the installer above.
 
 > **SmartScreen:** the builds are not code-signed yet (the plan is in [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md)), so Windows may show "Windows protected your PC". Choose **More info → Run anyway**. You can verify a download against the SHA-256 checksums that GitHub shows for each release asset, or build from source.
 
@@ -142,11 +142,11 @@ The report ends with `PASS all checks` when everything works. Some checks need a
 
 ### Releasing
 
-Set the version in `Dockhaven.csproj`, commit, then tag and push:
+Set the version in `Dockhaven.csproj`, `installer/Dockhaven.iss` and the `ISCC` line above, commit, then tag and push (the tag must match the version and point at a commit on `main`):
 
 ```powershell
-git tag v1.0.0
-git push origin v1.0.0
+git tag -a v1.1.1 -m "Dockhaven 1.1.1"
+git push origin main v1.1.1
 ```
 
 The [release workflow](.github/workflows/release.yml) compiles the installer from the self-contained build, runs the updater checks, and uploads the installer to GitHub Releases. For a local portable copy, keep `Dockhaven.exe` and `Dockhaven Recovery.exe` together from the same build.
@@ -179,7 +179,7 @@ Source files: [`docs/images/logo.svg`](docs/images/logo.svg) (vector), [`docs/im
 Dockhaven is built in the open and **everyone is welcome to help**, with or without code.
 
 - **Try it and report what you find.** Different monitors, scaling and languages are the most useful tests.
-- **Fix a translation.** 37 languages are machine translated and need a native speaker. Editing one JSON file on GitHub is enough.
+- **Fix a translation.** 36 languages are machine translated and need a native speaker. Editing one JSON file on GitHub is enough.
 - **Pick a starter task.** See [good first issue](https://github.com/tigrisloop/dockhaven/labels/good%20first%20issue) and [help wanted](https://github.com/tigrisloop/dockhaven/labels/help%20wanted).
 - **Ask or share ideas** in [Discussions](https://github.com/tigrisloop/dockhaven/discussions).
 - **Star the repo** and tell a friend: it helps other people find Dockhaven.
