@@ -101,7 +101,7 @@ Installed copies check GitHub for a newer release after startup and from **Setti
 | Windows integration | Win32 / DWM interop (P/Invoke), Windows media sessions, WMI |
 | Libraries | [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) (live wallpaper), [System.Management](https://www.nuget.org/packages/System.Management), [QRCoder](https://www.nuget.org/packages/QRCoder) |
 | Packaging | [Inno Setup 6](https://jrsoftware.org/isinfo.php) installer, self-contained single-file publish |
-| Tooling | GitHub Actions (build, CodeQL, release), Python helper scripts in `tools/` for translations |
+| Tooling | GitHub Actions (build, release) and CodeQL code scanning (GitHub default setup), Python helper scripts in `tools/` for translations |
 
 ## Build from source
 
