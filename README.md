@@ -71,7 +71,7 @@ An optional pill at the top of the screen with the clock, the song playing, noti
 Shia (Ja'fari / Leva Institute Qum, University of Tehran) and Sunni (Muslim World League, Umm al-Qura, Egyptian, ISNA, Karachi, with the Hanafi Asr option) methods, Hijri date, Qibla direction, reminders and an azan at Dhuhr and Maghrib.
 
 ### Everything else
-- 13 languages: English, Arabic (RTL), Turkish, Spanish, French, German, Portuguese, Russian, Persian, Urdu, Hindi, Indonesian and Chinese. Languages other than English, Arabic and Turkish are machine translated; [corrections are welcome](CONTRIBUTING.md).
+- 40 languages, searchable in Settings and shown in their own names: English, Arabic (RTL), Turkish, Spanish, French, German, Portuguese, Russian, Persian (RTL), Urdu (RTL), Hindi, Indonesian, Chinese (Simplified), Japanese, Korean, Chinese (Traditional), Italian, Dutch, Polish, Ukrainian, Vietnamese, Thai, Hebrew (RTL), Malay, Bangla, Tamil, Swedish, Danish, Norwegian Bokmål, Finnish, Czech, Slovak, Romanian, Hungarian, Greek, Bulgarian, Croatian, Serbian (Latin), Slovenian and Lithuanian. **All languages except English, Arabic and Turkish are machine translated and need native review**; [corrections are welcome](CONTRIBUTING.md#translations).
 - The dock owns the volume keys, with its own volume card instead of the Windows pop-up.
 - Weather from [Open-Meteo](https://open-meteo.com) with [MET Norway](https://api.met.no) as an automatic backup. No API key.
 - Phone link: send files over your Wi-Fi with a QR code.
@@ -174,7 +174,7 @@ Source files: [`docs/images/logo.svg`](docs/images/logo.svg) (vector), [`docs/im
 Dockhaven is built in the open and **everyone is welcome to help**, with or without code.
 
 - **Try it and report what you find.** Different monitors, scaling and languages are the most useful tests.
-- **Fix a translation.** Ten languages are machine translated and need a native speaker. Editing one JSON file on GitHub is enough.
+- **Fix a translation.** 37 languages are machine translated and need a native speaker. Editing one JSON file on GitHub is enough.
 - **Pick a starter task.** See [good first issue](https://github.com/tigrisloop/dockhaven/labels/good%20first%20issue) and [help wanted](https://github.com/tigrisloop/dockhaven/labels/help%20wanted).
 - **Ask or share ideas** in [Discussions](https://github.com/tigrisloop/dockhaven/discussions).
 - **Star the repo** and tell a friend: it helps other people find Dockhaven.

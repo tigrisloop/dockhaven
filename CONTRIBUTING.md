@@ -83,7 +83,7 @@ Maintainers review as time allows, usually within a week. A review is feedback o
 
 ## Translations
 
-Texts live in `Assets/Lang/<code>.json` (`es`, `fr`, `de`, `pt`, `ru`, `fa`, `ur`, `hi`, `id`, `zh`). Each file maps a text key (or an English sentence) to its translation. An empty or missing value falls back to English. Keep `{0}`, `{1}` placeholders as they are. English, Arabic and Turkish live in `Services/UiText.cs` and `Services/UiText.Arabic.cs`.
+Texts live in `Assets/Lang/<code>.json` (one file per language code, for example `es`, `ja`, `zh-TW`, `sr-Latn`). Each file maps a text key (or an English sentence) to its translation. An empty or missing value falls back to English. Keep `{0}`, `{1}` placeholders as they are. English, Arabic and Turkish live in `Services/UiText.cs` and `Services/UiText.Arabic.cs`.
 
 All languages except English, Arabic and Turkish are machine translated and need native review. Open the app in your language, look for awkward or wrong texts, fix them in the JSON file and send a pull request. You do not need to build the app: editing the file on GitHub is enough.
 
