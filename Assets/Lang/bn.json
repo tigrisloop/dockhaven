@@ -967,5 +967,15 @@
  "AiDaysWindow.one": "{0} দিন",
  "PhoneLinkFiles.one": "ফোনের জন্য {0}টি ফাইল(গুলি) প্রস্তুত৷",
  "BackupSaved.one": "সংরক্ষিত {0} সেটিংস ফাইল(গুলি)।",
- "A11yVolume": "আয়তন"
+ "A11yVolume": "আয়তন",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} পাওয়া যায়। সেটিংস খুলুন, আপডেট করতে অ্যাপ বিকল্পগুলি।",
+ "Version {0} is available.": "সংস্করণ {0} উপলব্ধ।",
+ "Not checked yet.": "এখনও চেক করা হয়নি.",
+ "You have the latest version. Checked {0}.": "আপনার কাছে সর্বশেষ সংস্করণ আছে। চেক করা হয়েছে {0}।",
+ "Check now": "এখন পরীক্ষা করুন",
+ "Copy winget command": "উইংগেট কমান্ড অনুলিপি করুন",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "উইন্ডোজ প্যাকেজ ম্যানেজারে তালিকাভুক্ত হওয়ার পরে Dockhaven কাজ করে।",
+ "Updates": "আপডেট",
+ "Notify me when a new version is released": "একটি নতুন সংস্করণ প্রকাশিত হলে আমাকে অবহিত করুন",
+ "Install updates automatically": "স্বয়ংক্রিয়ভাবে আপডেট ইনস্টল করুন"
 }

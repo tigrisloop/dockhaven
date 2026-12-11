@@ -967,5 +967,15 @@
  "AiDaysWindow.one": "{0} päivää",
  "PhoneLinkFiles.one": "{0} tiedosto(a) valmiina puhelimeen.",
  "BackupSaved.one": "{0} asetustiedosto tallennettu.",
- "A11yVolume": "Äänenvoimakkuus"
+ "A11yVolume": "Äänenvoimakkuus",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} on saatavilla. Päivitä avaamalla Asetukset, Sovellusasetukset.",
+ "Version {0} is available.": "Versio {0} on saatavilla.",
+ "Not checked yet.": "Ei vielä tarkistettu.",
+ "You have the latest version. Checked {0}.": "Sinulla on uusin versio. Tarkistettu {0}.",
+ "Check now": "Tarkista nyt",
+ "Copy winget command": "Kopioi winget-komento",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Toimii, kun Dockhaven on lueteltu Windowsin Package Managerissa.",
+ "Updates": "Päivitykset",
+ "Notify me when a new version is released": "Ilmoita minulle, kun uusi versio julkaistaan",
+ "Install updates automatically": "Asenna päivitykset automaattisesti"
 }

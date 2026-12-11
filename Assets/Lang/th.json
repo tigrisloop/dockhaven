@@ -958,5 +958,15 @@
  "AltTabGrid": "ภาพรวมกริด",
  "LanguageSearch": "ค้นหาภาษา",
  "LanguageNone": "ไม่พบภาษา",
- "A11yVolume": "ปริมาณ"
+ "A11yVolume": "ปริมาณ",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} ใช้งานได้ เปิดการตั้งค่า ตัวเลือกแอปที่จะอัปเดต",
+ "Version {0} is available.": "มีเวอร์ชัน {0} ให้เลือก",
+ "Not checked yet.": "ยังไม่ได้ตรวจสอบ",
+ "You have the latest version. Checked {0}.": "คุณมีเวอร์ชันล่าสุด ตรวจสอบ {0}",
+ "Check now": "ตรวจสอบตอนนี้",
+ "Copy winget command": "คัดลอกคำสั่ง winget",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "ใช้งานได้เมื่อ Dockhaven อยู่ในรายการ Windows Package Manager",
+ "Updates": "อัพเดท",
+ "Notify me when a new version is released": "แจ้งให้ฉันทราบเมื่อมีการออกเวอร์ชันใหม่",
+ "Install updates automatically": "ติดตั้งการอัพเดตโดยอัตโนมัติ"
 }

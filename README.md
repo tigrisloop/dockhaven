@@ -95,7 +95,7 @@ On a fresh profile the installer offers to replace the Windows taskbar. You can 
 
 ### Updates
 
-Installed copies check GitHub for a newer release after startup and from **Settings → About Dockhaven → Check for updates**. Dockhaven asks before downloading, verifies the installer's SHA-256, then closes and runs it. Update a locally built portable copy by replacing its files while Dockhaven is closed.
+Installed copies check GitHub 20 seconds after startup and every 6 hours, and from **Settings → About Dockhaven → Check for updates**. Each new release is announced once (turn this off in **Settings → App options → Updates**). Dockhaven asks before downloading unless you switch on **Install updates automatically** (off by default; skipped while a full-screen app is in front). It verifies the installer's SHA-256, then closes and runs it. Once the package is listed in winget, `winget upgrade tigrisloop.Dockhaven` also works. Update a locally built portable copy by replacing its files while Dockhaven is closed.
 
 ## Built with
 

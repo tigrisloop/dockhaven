@@ -959,5 +959,15 @@
  "More widgets": "更多小部件",
  "LanguageSearch": "搜索语言",
  "LanguageNone": "未找到语言",
- "A11yVolume": "体积"
+ "A11yVolume": "体积",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} 可用。打开“设置”、“应用程序选项”进行更新。",
+ "Version {0} is available.": "版本 {0} 可用。",
+ "Not checked yet.": "尚未检查。",
+ "You have the latest version. Checked {0}.": "你有最新版本。检查{0}。",
+ "Check now": "立即查看",
+ "Copy winget command": "复制 winget 命令",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "一旦 Dockhaven 在 Windows 包管理器中列出，即可工作。",
+ "Updates": "更新",
+ "Notify me when a new version is released": "新版本发布时通知我",
+ "Install updates automatically": "自动安装更新"
 }

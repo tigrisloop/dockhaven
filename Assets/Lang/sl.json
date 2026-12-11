@@ -986,5 +986,15 @@
  "BackupSaved.one": "Shranjena je {0} datoteka z nastavitvami.",
  "BackupSaved.two": "Shranjeni {0} datoteki z nastavitvami.",
  "BackupSaved.few": "Shranjene {0} nastavitvene datoteke.",
- "A11yVolume": "Glasnost"
+ "A11yVolume": "Glasnost",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} je na voljo. Odprite Nastavitve, Možnosti aplikacije za posodobitev.",
+ "Version {0} is available.": "Različica {0} je na voljo.",
+ "Not checked yet.": "Še ni preverjeno.",
+ "You have the latest version. Checked {0}.": "Imate najnovejšo različico. Preverjeno {0}.",
+ "Check now": "Preverite zdaj",
+ "Copy winget command": "Kopiraj ukaz winget",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Deluje, ko je Dockhaven naveden v upravitelju paketov Windows.",
+ "Updates": "Posodobitve",
+ "Notify me when a new version is released": "Obvesti me, ko bo izdana nova različica",
+ "Install updates automatically": "Samodejno namestite posodobitve"
 }

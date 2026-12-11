@@ -958,5 +958,15 @@
  "AltTabGrid": "Gambaran keseluruhan grid",
  "LanguageSearch": "Cari bahasa",
  "LanguageNone": "Tiada bahasa ditemui",
- "A11yVolume": "Kelantangan"
+ "A11yVolume": "Kelantangan",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} tersedia. Buka Tetapan, Pilihan apl untuk dikemas kini.",
+ "Version {0} is available.": "Versi {0} tersedia.",
+ "Not checked yet.": "Belum diperiksa lagi.",
+ "You have the latest version. Checked {0}.": "Anda mempunyai versi terkini. Ditandai {0}.",
+ "Check now": "Semak sekarang",
+ "Copy winget command": "Salin arahan winget",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Berfungsi sekali Dockhaven disenaraikan dalam Pengurus Pakej Windows.",
+ "Updates": "Kemas kini",
+ "Notify me when a new version is released": "Beritahu saya apabila versi baharu dikeluarkan",
+ "Install updates automatically": "Pasang kemas kini secara automatik"
 }

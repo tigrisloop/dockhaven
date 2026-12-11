@@ -966,5 +966,15 @@
  "AiDaysWindow.one": "{0} dagen",
  "PhoneLinkFiles.one": "{0} bestand(en) klaar voor de telefoon.",
  "BackupSaved.one": "{0} instellingenbestand(en) opgeslagen.",
- "A11yVolume": "Volume"
+ "A11yVolume": "Volume",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} is beschikbaar. Open Instellingen, App-opties om bij te werken.",
+ "Version {0} is available.": "Versie {0} is beschikbaar.",
+ "Not checked yet.": "Nog niet gecontroleerd.",
+ "You have the latest version. Checked {0}.": "Je hebt de nieuwste versie. {0} gecontroleerd.",
+ "Check now": "Controleer nu",
+ "Copy winget command": "Kopieer het winget-commando",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Werkt zodra Dockhaven wordt vermeld in Windows Pakketbeheer.",
+ "Updates": "Updates",
+ "Notify me when a new version is released": "Houd mij op de hoogte als er een nieuwe versie beschikbaar is",
+ "Install updates automatically": "Updates automatisch installeren"
 }

@@ -72,6 +72,7 @@ internal sealed class AppOptionsPanel : StackPanel
         Children.Add(Check(T("Reminder sound", "صوت التنبيه"), Prefs.PrayerSound, v => _app.Change(() => Prefs.PrayerSound = v)));
         Children.Add(Check(T("Show running apps", "إظهار التطبيقات قيد التشغيل"), Prefs.RunningApps, v => _app.Change(() => Prefs.RunningApps = v)));
         Children.Add(Check(T("Internet latency", "زمن استجابة الإنترنت"), Prefs.Internet, v => _app.Change(() => Prefs.Internet = v)));
+        Children.Add(UpdatesCard());
         var tools = new WrapPanel { Margin = new(0, 12, 0, 0) };
         foreach (var (label, action) in new (string, Action)[]
         {
@@ -126,6 +127,51 @@ internal sealed class AppOptionsPanel : StackPanel
     {
         if (_screens.SelectedIndex >= 0)
             _app.Change(() => Prefs.Screen = _choices[_screens.SelectedIndex]);
+    }
+
+    private Border UpdatesCard()
+    {
+        var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Opacity = 0.75, Margin = new(0, 2, 0, 0) };
+        void Refresh()
+        {
+            var check = _app.LastUpdateCheck;
+            status.Text = _app.AvailableUpdate is { } v
+                ? T("Version {0} is available.", "الإصدار {0} متوفر.").Replace("{0}", v)
+                : check is null ? T("Not checked yet.", "لم يتم التحقق بعد.")
+                : T("You have the latest version. Checked {0}.", "لديك أحدث إصدار. آخر تحقق {0}.").Replace("{0}", check.Value.ToString("t"));
+        }
+        Refresh();
+        Action changed = () => Dispatcher.BeginInvoke(Refresh);
+        _app.UpdateStateChanged += changed;
+        Unloaded += (_, _) => _app.UpdateStateChanged -= changed;
+
+        var now = new Button { Content = T("Check now", "تحقق الآن"), Padding = new(12, 5, 12, 5), Margin = new(0, 8, 8, 0) };
+        now.Click += async (_, _) => { now.IsEnabled = false; await _app.CheckForUpdatesAsync(Owner); now.IsEnabled = true; };
+        var command = "winget upgrade tigrisloop.Dockhaven";
+        var copy = new Button { Content = T("Copy winget command", "نسخ أمر winget"), Padding = new(12, 5, 12, 5), Margin = new(0, 8, 0, 0) };
+        copy.Click += (_, _) => { try { Clipboard.SetText(command); } catch (System.Runtime.InteropServices.COMException) { } };
+        var winget = new TextBlock { Text = command, FontFamily = new System.Windows.Media.FontFamily("Consolas"), Opacity = 0.75, Margin = new(0, 8, 0, 0) };
+        var wingetNote = new TextBlock { Text = T("Works once Dockhaven is listed in the Windows Package Manager.", "يعمل بعد إدراج Dockhaven في مدير حزم Windows."),
+            TextWrapping = TextWrapping.Wrap, Opacity = 0.6, FontSize = 11 };
+
+        var panel = new StackPanel();
+        panel.Children.Add(new TextBlock { Text = T("Updates", "التحديثات"), FontWeight = FontWeights.SemiBold, FontSize = 15 });
+        panel.Children.Add(new TextBlock { Text = "Dockhaven " + AboutWindow.Version, Opacity = 0.9, Margin = new(0, 4, 0, 0) });
+        panel.Children.Add(status);
+        panel.Children.Add(Check(T("Notify me when a new version is released", "أبلغني عند صدور إصدار جديد"), Prefs.UpdateNotify, v => _app.Change(() => Prefs.UpdateNotify = v)));
+        panel.Children.Add(Check(T("Install updates automatically", "ثبّت التحديثات تلقائياً"), Prefs.AutoUpdate, v => _app.Change(() => Prefs.AutoUpdate = v)));
+        var buttons = new WrapPanel();
+        buttons.Children.Add(now);
+        buttons.Children.Add(copy);
+        panel.Children.Add(buttons);
+        panel.Children.Add(winget);
+        panel.Children.Add(wingetNote);
+        return new Border
+        {
+            Child = panel, Padding = new(14), Margin = new(0, 14, 0, 0), CornerRadius = new CornerRadius(10),
+            BorderThickness = new(1), BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(50, 128, 128, 128)),
+            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(18, 128, 128, 128))
+        };
     }
 
     private static ComboBox Choices(string[] labels, int index, Action<int> changed)

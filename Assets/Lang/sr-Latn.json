@@ -977,5 +977,15 @@
  "PhoneLinkFiles.few": "{0} datoteke spremne za telefon.",
  "BackupSaved.one": "Sačuvano {0} fajl(e) podešavanja.",
  "BackupSaved.few": "Sačuvano {0} fajl(e) podešavanja.",
- "A11yVolume": "Volume"
+ "A11yVolume": "Volume",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} je dostupan. Otvorite Podešavanja, Opcije aplikacije da biste ažurirali.",
+ "Version {0} is available.": "Verzija {0} je dostupna.",
+ "Not checked yet.": "Još nije provereno.",
+ "You have the latest version. Checked {0}.": "Imate najnoviju verziju. Označeno {0}.",
+ "Check now": "Proverite sada",
+ "Copy winget command": "Kopiraj vinget komandu",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Radi jednom Dockhaven je naveden u Vindovs menadžeru paketa.",
+ "Updates": "Ažuriranja",
+ "Notify me when a new version is released": "Obavesti me kada bude objavljena nova verzija",
+ "Install updates automatically": "Instalirajte ažuriranja automatski"
 }

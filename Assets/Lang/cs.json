@@ -977,5 +977,15 @@
  "PhoneLinkFiles.few": "{0} soubory připravené pro telefon.",
  "BackupSaved.one": "Uloženo {0} soubor(y) nastavení.",
  "BackupSaved.few": "Byly uloženy {0} soubory nastavení.",
- "A11yVolume": "Objem"
+ "A11yVolume": "Objem",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} je k dispozici. Otevřete Nastavení, Možnosti aplikace a aktualizujte.",
+ "Version {0} is available.": "Verze {0} je k dispozici.",
+ "Not checked yet.": "Dosud nezkontrolováno.",
+ "You have the latest version. Checked {0}.": "Máte nejnovější verzi. Zaškrtnuto {0}.",
+ "Check now": "Zkontrolujte nyní",
+ "Copy winget command": "Kopírovat příkaz winget",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Funguje, jakmile je Dockhaven uveden ve Správci balíčků systému Windows.",
+ "Updates": "Aktualizace",
+ "Notify me when a new version is released": "Upozorněte mě na vydání nové verze",
+ "Install updates automatically": "Nainstalujte aktualizace automaticky"
 }

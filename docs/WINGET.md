@@ -1,6 +1,6 @@
 # Publishing Dockhaven to winget
 
-Goal: `winget install tigrisloop.Dockhaven` (issue #10). The manifests for 1.0.6 are in `winget/manifests/t/tigrisloop/Dockhaven/1.0.6/`:
+Goal: `winget install tigrisloop.Dockhaven` (issue #10). The manifests for 1.1.0 are in `winget/manifests/t/tigrisloop/Dockhaven/1.1.0/`:
 
 | File | Holds |
 |---|---|
@@ -8,19 +8,19 @@ Goal: `winget install tigrisloop.Dockhaven` (issue #10). The manifests for 1.0.6
 | `tigrisloop.Dockhaven.installer.yaml` | Inno Setup installer, per user, x64, Windows 11 or later (`MinimumOSVersion 10.0.22000.0`), silent switches `/VERYSILENT /SUPPRESSMSGBOXES`, the SHA-256 of the release file, the product code from `installer/Dockhaven.iss` |
 | `tigrisloop.Dockhaven.locale.en-US.yaml` | name, publisher (Abbas Abdulkareem), MIT licence, description, tags, links |
 
-The SHA-256 (`E0C3F923C444B412469EF3FBD37927866080C8301B51DA560ED669428D634801`) is the digest GitHub's release API reports for `Dockhaven-Setup-1.0.6.exe` on the v1.0.6 release. It was not re-hashed from a full download (70 MB was too slow here), so run `Get-FileHash` on the downloaded installer once before you submit; `wingetcreate update` also recomputes it for you.
+The SHA-256 (`546472B31CC493B32272980D11FA75D9A478FA5DDF74DE8EF7A649B979E37F83`) is the digest GitHub's release API reports for `Dockhaven-Setup-1.1.0.exe` on the v1.1.0 release. It was not re-hashed from a full download (70 MB was too slow here), so run `Get-FileHash` on the downloaded installer once before you submit; `wingetcreate update` also recomputes it for you.
 
 ## Check it on your PC
 
 ```powershell
-winget validate --manifest winget\manifests\t\tigrisloop\Dockhaven\1.0.6
+winget validate --manifest winget\manifests\t\tigrisloop\Dockhaven\1.1.0
 ```
 
 This says `Manifest validation succeeded`. To try a real install from the manifest (this installs Dockhaven for your user, so close a running Dockhaven first):
 
 ```powershell
 winget settings --enable LocalManifestFiles      # once, as administrator
-winget install --manifest winget\manifests\t\tigrisloop\Dockhaven\1.0.6
+winget install --manifest winget\manifests\t\tigrisloop\Dockhaven\1.1.0
 ```
 
 ## Submit it (you do this; nothing was submitted)
@@ -29,7 +29,7 @@ The pull request goes to <https://github.com/microsoft/winget-pkgs> from your ow
 
 ```powershell
 winget install Microsoft.WingetCreate
-wingetcreate submit winget\manifests\t\tigrisloop\Dockhaven\1.0.6
+wingetcreate submit winget\manifests\t\tigrisloop\Dockhaven\1.1.0
 ```
 
 `wingetcreate` asks you to sign in to GitHub in the browser, forks `winget-pkgs`, adds the folder and opens the pull request. Microsoft's bots then validate it: the installer must install silently, run without a prompt, and pass a Windows Defender scan.

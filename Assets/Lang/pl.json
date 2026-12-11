@@ -987,5 +987,15 @@
  "BackupSaved.one": "Zapisano {0} plik(i) ustawień.",
  "BackupSaved.few": "Zapisano {0} pliki ustawień.",
  "BackupSaved.many": "Zapisano {0} plików ustawień.",
- "A11yVolume": "Tom"
+ "A11yVolume": "Tom",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} jest dostępne. Otwórz Ustawienia, Opcje aplikacji, aby zaktualizować.",
+ "Version {0} is available.": "Dostępna jest wersja {0}.",
+ "Not checked yet.": "Jeszcze nie sprawdzone.",
+ "You have the latest version. Checked {0}.": "Masz najnowszą wersję. Sprawdzono {0}.",
+ "Check now": "Sprawdź teraz",
+ "Copy winget command": "Skopiuj polecenie winget",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Działa, gdy Dockhaven znajduje się na liście w Menedżerze pakietów Windows.",
+ "Updates": "Aktualizacje",
+ "Notify me when a new version is released": "Powiadom mnie, gdy zostanie wydana nowa wersja",
+ "Install updates automatically": "Zainstaluj aktualizacje automatycznie"
 }

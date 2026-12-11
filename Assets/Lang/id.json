@@ -959,5 +959,15 @@
  "More widgets": "Lebih banyak widget",
  "LanguageSearch": "Cari bahasa",
  "LanguageNone": "Bahasa tidak ditemukan",
- "A11yVolume": "Volume"
+ "A11yVolume": "Volume",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} tersedia. Buka Pengaturan, Opsi aplikasi untuk memperbarui.",
+ "Version {0} is available.": "Versi {0} tersedia.",
+ "Not checked yet.": "Belum diperiksa.",
+ "You have the latest version. Checked {0}.": "Anda memiliki versi terbaru. Dicentang {0}.",
+ "Check now": "Periksa sekarang",
+ "Copy winget command": "Salin perintah winget",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Bekerja setelah Dockhaven terdaftar di Manajer Paket Windows.",
+ "Updates": "Pembaruan",
+ "Notify me when a new version is released": "Beritahu saya ketika versi baru dirilis",
+ "Install updates automatically": "Instal pembaruan secara otomatis"
 }

@@ -987,5 +987,15 @@
  "BackupSaved.one": "Збережено {0} файл налаштувань.",
  "BackupSaved.few": "Збережено {0} файли налаштувань.",
  "BackupSaved.many": "Збережено {0} файлів налаштувань.",
- "A11yVolume": "Обсяг"
+ "A11yVolume": "Обсяг",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} доступний. Відкрийте налаштування, параметри програми для оновлення.",
+ "Version {0} is available.": "Доступна версія {0}.",
+ "Not checked yet.": "Ще не перевірено.",
+ "You have the latest version. Checked {0}.": "У вас остання версія. Перевірено {0}.",
+ "Check now": "Перевір зараз",
+ "Copy winget command": "Копіювати команду winget",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Працює, якщо Dockhaven вказано в диспетчері пакетів Windows.",
+ "Updates": "Оновлення",
+ "Notify me when a new version is released": "Повідомити мене, коли вийде нова версія",
+ "Install updates automatically": "Встановлюйте оновлення автоматично"
 }

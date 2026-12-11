@@ -962,5 +962,15 @@
  "AltTabGrid": "Grid overview",
  "LanguageSearch": "Search languages",
  "LanguageNone": "No language found",
- "A11yVolume": "Volume"
+ "A11yVolume": "Volume",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} is available. Open Settings, App options to update.",
+ "Version {0} is available.": "Version {0} is available.",
+ "Not checked yet.": "Not checked yet.",
+ "You have the latest version. Checked {0}.": "You have the latest version. Checked {0}.",
+ "Check now": "Check now",
+ "Copy winget command": "Copy winget command",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Works once Dockhaven is listed in the Windows Package Manager.",
+ "Updates": "Updates",
+ "Notify me when a new version is released": "Notify me when a new version is released",
+ "Install updates automatically": "Install updates automatically"
 }

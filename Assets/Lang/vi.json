@@ -967,5 +967,15 @@
  "AiDaysWindow.one": "{0} ngày",
  "PhoneLinkFiles.one": "{0} tập tin đã sẵn sàng cho điện thoại.",
  "BackupSaved.one": "Đã lưu {0} tệp cài đặt.",
- "A11yVolume": "Âm lượng"
+ "A11yVolume": "Âm lượng",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} có sẵn. Mở Cài đặt, Tùy chọn ứng dụng để cập nhật.",
+ "Version {0} is available.": "Phiên bản {0} có sẵn.",
+ "Not checked yet.": "Chưa kiểm tra.",
+ "You have the latest version. Checked {0}.": "Bạn có phiên bản mới nhất. Đã kiểm tra {0}.",
+ "Check now": "Kiểm tra ngay",
+ "Copy winget command": "Sao chép lệnh winget",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Hoạt động khi Dockhaven được liệt kê trong Trình quản lý gói Windows.",
+ "Updates": "Cập nhật",
+ "Notify me when a new version is released": "Thông báo cho tôi khi có phiên bản mới",
+ "Install updates automatically": "Cài đặt bản cập nhật tự động"
 }

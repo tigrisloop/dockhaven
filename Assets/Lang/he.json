@@ -974,5 +974,15 @@
  "PhoneLinkFiles.two": "{0} קבצים מוכנים לטלפון.",
  "BackupSaved.one": "נשמר {0} קבצי הגדרות.",
  "BackupSaved.two": "נשמר {0} קבצי הגדרות.",
- "A11yVolume": "כֶּרֶך"
+ "A11yVolume": "כֶּרֶך",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} זמין. פתח את הגדרות, אפשרויות אפליקציה לעדכון.",
+ "Version {0} is available.": "גרסה {0} זמינה.",
+ "Not checked yet.": "עדיין לא נבדק.",
+ "You have the latest version. Checked {0}.": "יש לך את הגרסה העדכנית ביותר. מסומן {0}.",
+ "Check now": "בדוק עכשיו",
+ "Copy winget command": "העתק פקודת ווינגט",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "עובד ברגע ש-Dockhaven מופיע במנהל החבילות של Windows.",
+ "Updates": "עדכונים",
+ "Notify me when a new version is released": "הודע לי כשיוצאת גרסה חדשה",
+ "Install updates automatically": "התקן עדכונים באופן אוטומטי"
 }

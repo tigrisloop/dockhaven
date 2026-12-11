@@ -967,5 +967,15 @@
  "AiDaysWindow.one": "{0} dager",
  "PhoneLinkFiles.one": "{0} fil(er) klar for telefonen.",
  "BackupSaved.one": "Lagret {0} innstillingsfil(er).",
- "A11yVolume": "Volum"
+ "A11yVolume": "Volum",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} er tilgjengelig. Åpne Innstillinger, Appalternativer for å oppdatere.",
+ "Version {0} is available.": "Versjon {0} er tilgjengelig.",
+ "Not checked yet.": "Ikke sjekket ennå.",
+ "You have the latest version. Checked {0}.": "Du har den nyeste versjonen. Sjekket {0}.",
+ "Check now": "Sjekk nå",
+ "Copy winget command": "Kopier winget-kommando",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Fungerer når Dockhaven er oppført i Windows Package Manager.",
+ "Updates": "Oppdateringer",
+ "Notify me when a new version is released": "Gi meg beskjed når en ny versjon er utgitt",
+ "Install updates automatically": "Installer oppdateringer automatisk"
 }

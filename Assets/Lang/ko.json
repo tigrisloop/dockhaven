@@ -958,5 +958,15 @@
  "AltTabGrid": "그리드 개요",
  "LanguageSearch": "언어 검색",
  "LanguageNone": "언어를 찾을 수 없습니다.",
- "A11yVolume": "용량"
+ "A11yVolume": "용량",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0}을 사용할 수 있습니다. 설정, 앱 옵션을 열어 업데이트하세요.",
+ "Version {0} is available.": "버전 {0}을(를) 사용할 수 있습니다.",
+ "Not checked yet.": "아직 확인되지 않았습니다.",
+ "You have the latest version. Checked {0}.": "최신 버전이 있습니다. {0}을(를) 확인했습니다.",
+ "Check now": "지금 확인하세요",
+ "Copy winget command": "Winget 명령 복사",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Windows 패키지 관리자에 Dockhaven가 나열되면 작동합니다.",
+ "Updates": "업데이트",
+ "Notify me when a new version is released": "새 버전이 출시되면 알림",
+ "Install updates automatically": "자동으로 업데이트 설치"
 }

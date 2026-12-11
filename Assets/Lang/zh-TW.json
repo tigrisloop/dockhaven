@@ -958,5 +958,15 @@
  "AltTabGrid": "網格概述",
  "LanguageSearch": "搜尋語言",
  "LanguageNone": "未找到語言",
- "A11yVolume": "體積"
+ "A11yVolume": "體積",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} 可用。開啟「設定」、「應用程式選項」進行更新。",
+ "Version {0} is available.": "版本 {0} 可用。",
+ "Not checked yet.": "尚未檢查。",
+ "You have the latest version. Checked {0}.": "你有最新版本。檢查{0}。",
+ "Check now": "立即查看",
+ "Copy winget command": "複製 winget 指令",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "一旦 Dockhaven 在 Windows 套件管理器中列出，即可運作。",
+ "Updates": "更新",
+ "Notify me when a new version is released": "新版本發佈時通知我",
+ "Install updates automatically": "自動安裝更新"
 }

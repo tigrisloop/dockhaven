@@ -986,5 +986,15 @@
  "More widgets": "Больше виджетов",
  "LanguageSearch": "Поиск языка",
  "LanguageNone": "Язык не найден",
- "A11yVolume": "Объем"
+ "A11yVolume": "Объем",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} доступен. Откройте «Настройки», «Параметры приложения для обновления».",
+ "Version {0} is available.": "Доступна версия {0}.",
+ "Not checked yet.": "Еще не проверено.",
+ "You have the latest version. Checked {0}.": "У вас последняя версия. Проверено {0}.",
+ "Check now": "Проверьте сейчас",
+ "Copy winget command": "Скопировать команду winget",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Работает, когда Dockhaven отображается в диспетчере пакетов Windows.",
+ "Updates": "Обновления",
+ "Notify me when a new version is released": "Сообщите мне, когда выйдет новая версия",
+ "Install updates automatically": "Устанавливать обновления автоматически"
 }

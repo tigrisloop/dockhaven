@@ -977,5 +977,15 @@
  "PhoneLinkFiles.few": "{0} fișiere gata(e) pentru telefon.",
  "BackupSaved.one": "S-au salvat {0} fișier(e) de setări.",
  "BackupSaved.few": "S-au salvat {0} fișiere de setări.",
- "A11yVolume": "Volum"
+ "A11yVolume": "Volum",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} este disponibil. Deschide Setări, Opțiuni aplicație pentru a actualiza.",
+ "Version {0} is available.": "Versiunea {0} este disponibilă.",
+ "Not checked yet.": "Nu a fost verificat încă.",
+ "You have the latest version. Checked {0}.": "Ai cea mai recentă versiune. Bifat {0}.",
+ "Check now": "Verificați acum",
+ "Copy winget command": "Copiați comanda winget",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Funcționează odată ce Dockhaven este listat în Managerul de pachete Windows.",
+ "Updates": "Actualizări",
+ "Notify me when a new version is released": "Anunțați-mă când este lansată o nouă versiune",
+ "Install updates automatically": "Instalați actualizările automat"
 }

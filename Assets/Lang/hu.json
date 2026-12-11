@@ -967,5 +967,15 @@
  "AiDaysWindow.one": "{0} nap",
  "PhoneLinkFiles.one": "{0} fájl készen áll a telefonra.",
  "BackupSaved.one": "{0} beállítási fájl mentve.",
- "A11yVolume": "Kötet"
+ "A11yVolume": "Kötet",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} elérhető. Nyissa meg a Beállítások, Alkalmazásbeállítások lehetőséget a frissítéshez.",
+ "Version {0} is available.": "A {0} verzió elérhető.",
+ "Not checked yet.": "Még nincs ellenőrizve.",
+ "You have the latest version. Checked {0}.": "Megvan a legújabb verzió. Ellenőrizve {0}.",
+ "Check now": "Ellenőrizze most",
+ "Copy winget command": "A winget parancs másolása",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Működik, ha a Dockhaven megjelenik a Windows Csomagkezelőben.",
+ "Updates": "Frissítések",
+ "Notify me when a new version is released": "Értesítsen, ha új verzió jelenik meg",
+ "Install updates automatically": "A frissítések automatikus telepítése"
 }

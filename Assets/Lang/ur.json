@@ -968,5 +968,15 @@
  "AiDaysWindow.one": "{0} دن",
  "PhoneLinkFiles.one": "فون کے لیے {0} فائل تیار ہے۔",
  "BackupSaved.one": "{0} سیٹنگ فائل (فائلیں) کو محفوظ کیا گیا۔",
- "A11yVolume": "حجم"
+ "A11yVolume": "حجم",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} دستیاب ہے۔ اپ ڈیٹ کرنے کے لیے ترتیبات، ایپ کے اختیارات کھولیں۔",
+ "Version {0} is available.": "ورژن {0} دستیاب ہے۔",
+ "Not checked yet.": "ابھی تک چیک نہیں ہوا۔",
+ "You have the latest version. Checked {0}.": "آپ کے پاس تازہ ترین ورژن ہے۔ چیک کیا گیا {0}۔",
+ "Check now": "ابھی چیک کریں۔",
+ "Copy winget command": "ونگٹ کمانڈ کاپی کریں۔",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "ونڈوز پیکج مینیجر میں Dockhaven درج ہونے کے بعد کام کرتا ہے۔",
+ "Updates": "اپڈیٹس",
+ "Notify me when a new version is released": "نیا ورژن جاری ہونے پر مجھے مطلع کریں۔",
+ "Install updates automatically": "اپ ڈیٹس خود بخود انسٹال کریں۔"
 }

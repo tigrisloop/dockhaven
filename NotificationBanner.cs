@@ -149,7 +149,7 @@ public sealed class NotificationBanner
     }
 
     /// <summary>A game, video or presentation covers the whole monitor.</summary>
-    private static bool IsFullScreenAppInFront()
+    internal static bool IsFullScreenAppInFront()
     {
         var window = GetForegroundWindow();
         if (window == 0 || !GetWindowRect(window, out var rect)) return false;

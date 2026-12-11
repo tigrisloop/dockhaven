@@ -967,5 +967,15 @@
  "AiDaysWindow.one": "{0} дни",
  "PhoneLinkFiles.one": "{0} файл(а) готови за телефона.",
  "BackupSaved.one": "Запазени са {0} файла(а) с настройки.",
- "A11yVolume": "Обем"
+ "A11yVolume": "Обем",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} е наличен. Отворете Настройки, Опции на приложението за актуализиране.",
+ "Version {0} is available.": "Версия {0} е налична.",
+ "Not checked yet.": "Все още не е проверено.",
+ "You have the latest version. Checked {0}.": "Имате най-новата версия. Отметнато {0}.",
+ "Check now": "Проверете сега",
+ "Copy winget command": "Копирайте командата winget",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Работи, след като Dockhaven е посочен в Windows Package Manager.",
+ "Updates": "Актуализации",
+ "Notify me when a new version is released": "Уведомете ме, когато бъде пусната нова версия",
+ "Install updates automatically": "Автоматично инсталиране на актуализации"
 }

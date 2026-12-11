@@ -977,5 +977,15 @@
  "PhoneLinkFiles.few": "{0} failai paruošti telefonui.",
  "BackupSaved.one": "Išsaugotas {0} nustatymų failas (-ai).",
  "BackupSaved.few": "Išsaugoti {0} nustatymų failai.",
- "A11yVolume": "Apimtis"
+ "A11yVolume": "Apimtis",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} yra. Norėdami atnaujinti, atidarykite Nustatymai, Programos parinktys.",
+ "Version {0} is available.": "Yra {0} versija.",
+ "Not checked yet.": "Dar nepatikrinta.",
+ "You have the latest version. Checked {0}.": "Turite naujausią versiją. Patikrinta {0}.",
+ "Check now": "Patikrinkite dabar",
+ "Copy winget command": "Kopijuoti winget komandą",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "Veikia, kai Dockhaven yra įtrauktas į „Windows“ paketų tvarkytuvę.",
+ "Updates": "Atnaujinimai",
+ "Notify me when a new version is released": "Pranešti man, kai bus išleista nauja versija",
+ "Install updates automatically": "Įdiekite naujinimus automatiškai"
 }

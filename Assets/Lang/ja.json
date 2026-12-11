@@ -958,5 +958,15 @@
  "AltTabGrid": "グリッドの概要",
  "LanguageSearch": "検索言語",
  "LanguageNone": "言語が見つかりません",
- "A11yVolume": "音量"
+ "A11yVolume": "音量",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven{0}が利用可能です。 [設定]、[アプリのオプション] を開き、更新します。",
+ "Version {0} is available.": "バージョン {0} が利用可能です。",
+ "Not checked yet.": "まだチェックされていません。",
+ "You have the latest version. Checked {0}.": "最新バージョンがあります。 {0}にチェックを入れました。",
+ "Check now": "今すぐチェック",
+ "Copy winget command": "winget コマンドをコピーする",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "一度動作すると Dockhaven が Windows パッケージ マネージャーにリストされます。",
+ "Updates": "アップデート",
+ "Notify me when a new version is released": "新しいバージョンがリリースされたら通知を受け取る",
+ "Install updates automatically": "アップデートを自動的にインストールする"
 }

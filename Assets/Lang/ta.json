@@ -967,5 +967,15 @@
  "AiDaysWindow.one": "{0} நாட்கள்",
  "PhoneLinkFiles.one": "ஃபோனுக்கு {0} கோப்பு(கள்) தயார்.",
  "BackupSaved.one": "{0} அமைப்புகள் கோப்பு(கள்) சேமிக்கப்பட்டது.",
- "A11yVolume": "தொகுதி"
+ "A11yVolume": "தொகுதி",
+ "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} கிடைக்கிறது. புதுப்பிக்க, அமைப்புகள், ஆப்ஸ் விருப்பங்களைத் திறக்கவும்.",
+ "Version {0} is available.": "பதிப்பு {0} கிடைக்கிறது.",
+ "Not checked yet.": "இன்னும் சரிபார்க்கப்படவில்லை.",
+ "You have the latest version. Checked {0}.": "உங்களிடம் சமீபத்திய பதிப்பு உள்ளது. சரிபார்க்கப்பட்டது {0}.",
+ "Check now": "இப்போது சரிபார்க்கவும்",
+ "Copy winget command": "விங்கட் கட்டளையை நகலெடுக்கவும்",
+ "Works once Dockhaven is listed in the Windows Package Manager.": "ஒருமுறை வேலை செய்கிறது Dockhaven விண்டோஸ் தொகுப்பு மேலாளரில் பட்டியலிடப்பட்டுள்ளது.",
+ "Updates": "புதுப்பிப்புகள்",
+ "Notify me when a new version is released": "புதிய பதிப்பு வெளியிடப்படும்போது எனக்குத் தெரிவிக்கவும்",
+ "Install updates automatically": "புதுப்பிப்புகளை தானாக நிறுவவும்"
 }
