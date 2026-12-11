@@ -128,7 +128,7 @@
                         </DockPanel>
                     </Border>
                     <DockPanel Grid.Row="1" Margin="4,22,0,8">
-                        <Button x:Name="AllApps" DockPanel.Dock="Right" Style="{StaticResource StartAction}" Click="BrowseApps">
+                        <Button x:Name="AllApps" DockPanel.Dock="Right" Style="{StaticResource StartAction}" Click="BrowseApps" AutomationProperties.Name="{local:Loc StartAllApps}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{local:Loc StartAllApps}" VerticalAlignment="Center" />
                                 <Viewbox Width="12" Height="12" Margin="6,1,0,0">
@@ -137,7 +137,7 @@
                                 </Viewbox>
                             </StackPanel>
                         </Button>
-                        <Button x:Name="Back" DockPanel.Dock="Right" Style="{StaticResource StartAction}" Click="BrowseHome">
+                        <Button x:Name="Back" DockPanel.Dock="Right" Style="{StaticResource StartAction}" Click="BrowseHome" AutomationProperties.Name="{local:Loc FolderBack}">
                             <StackPanel Orientation="Horizontal">
                                 <Viewbox Width="12" Height="12" Margin="0,1,6,0">
                                     <Path Data="{StaticResource IconChevronLeft}" StrokeThickness="2.2"
@@ -182,7 +182,7 @@
                     <!-- Recently opened apps: shown only when the setting is on and something was opened. -->
                     <StackPanel x:Name="RecentPanel" Grid.Row="3" Margin="0,14,0,0">
                         <DockPanel Margin="4,0,0,6">
-                            <Button x:Name="RecentApps" DockPanel.Dock="Right" Style="{StaticResource StartAction}" Click="BrowseRecent">
+                            <Button x:Name="RecentApps" DockPanel.Dock="Right" Style="{StaticResource StartAction}" Click="BrowseRecent" AutomationProperties.Name="{local:Loc StartRecent}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{local:Loc WallpaperMore}" VerticalAlignment="Center" />
                                     <Viewbox Width="12" Height="12" Margin="6,1,0,0">

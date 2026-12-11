@@ -966,5 +966,6 @@
  "AiHoursWindow.one": "{0} часа",
  "AiDaysWindow.one": "{0} дни",
  "PhoneLinkFiles.one": "{0} файл(а) готови за телефона.",
- "BackupSaved.one": "Запазени са {0} файла(а) с настройки."
+ "BackupSaved.one": "Запазени са {0} файла(а) с настройки.",
+ "A11yVolume": "Обем"
 }

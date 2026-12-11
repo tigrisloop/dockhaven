@@ -107,6 +107,7 @@ public sealed class WidgetPopup
         _popup.Opened += (_, _) =>
         {
             ApplyGlass();
+            NameCard();
             _buttonWasDown = AnyButtonDown();
             _outsideClickWatch.Start();
             Opened?.Invoke(this, EventArgs.Empty);
@@ -127,6 +128,13 @@ public sealed class WidgetPopup
             _popup.VerticalOffset = 0;
         };
         _outsideClickWatch.Tick += (_, _) => WatchOutsideClick();
+    }
+
+    /// <summary>Gives the card and the controls in it screen-reader names, with the tile's name as the card's.</summary>
+    private void NameCard()
+    {
+        var tile = System.Windows.Automation.AutomationProperties.GetName(_target);
+        if (_content is DependencyObject body) Dockhaven.Services.ScreenReader.Apply(body, tile);
     }
 
     /// <summary>The card the popup shows (its glass is applied each time it opens).</summary>
@@ -189,6 +197,7 @@ public sealed class WidgetPopup
             _sheetWidth = _width;
             sheet.SheetOpened += (_, _) =>
             {
+                NameCard();
                 Opened?.Invoke(this, EventArgs.Empty);
                 AnyOpened?.Invoke(this, EventArgs.Empty);
             };

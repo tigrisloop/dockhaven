@@ -1,5 +1,6 @@
 """Builds Assets/Lang/<code>.json by machine translation (Google Translate web endpoint).
 Usage: python tools/translate.py tools/en_keys.json es fr de ...      (full draft of a language)
+       python tools/translate.py --missing tools/en_keys.json es fr ...  (only translates keys the file does not have yet)
        python tools/translate.py --plurals tools/en_keys.json ru ...  (only adds missing plural variants to an existing file)
 Placeholders ({0}, {1}) and the word Dockhaven survive. Translations are a starting point: review and correct them (pull requests welcome)."""
 import json, re, sys, time, urllib.parse, urllib.request, os
@@ -105,11 +106,20 @@ def mismatches(src, res):
 if __name__ == "__main__":
     args = sys.argv[1:]
     only_plurals = args and args[0] == "--plurals"
-    if only_plurals: args = args[1:]
+    only_missing = args and args[0] == "--missing"
+    if only_plurals or only_missing: args = args[1:]
     src = json.load(open(args[0], encoding="utf-8"))
     for lang in args[1:]:
         path = f"Assets/Lang/{lang}.json"
-        if only_plurals:
+        if only_missing:
+            res = json.load(open(path, encoding="utf-8"))
+            todo = {k: v for k, v in src.items() if k not in res and k not in SKIP}
+            if todo:
+                added = translate_all(todo, lang)
+                for k in mismatches(src, added): added[k] = src[k]
+                res.update(added)
+            print(lang, "texts added:", len(todo), flush=True)
+        elif only_plurals:
             res = json.load(open(path, encoding="utf-8"))
             added = {k: v for k, v in plural_variants(src, lang).items() if k not in res}
             bad = mismatches(src, added)

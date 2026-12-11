@@ -1098,6 +1098,7 @@ public abstract class EdgePanel : Window
             e.Handled = true;
             click();
         };
+        ScreenReader.Press(capsule, () => tooltip ?? (content as TextBlock)?.Text ?? UiText.Get("AppGridOpen"), click);
         return capsule;
     }
 

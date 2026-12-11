@@ -986,5 +986,6 @@
  "PhoneLinkFiles.many": "{0} plików gotowych na telefon.",
  "BackupSaved.one": "Zapisano {0} plik(i) ustawień.",
  "BackupSaved.few": "Zapisano {0} pliki ustawień.",
- "BackupSaved.many": "Zapisano {0} plików ustawień."
+ "BackupSaved.many": "Zapisano {0} plików ustawień.",
+ "A11yVolume": "Tom"
 }

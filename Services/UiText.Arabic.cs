@@ -44,6 +44,7 @@ public sealed partial class UiText
         ["Done"] = "تم",
         ["Search"] = "بحث",
         ["Language"] = "اللغة",
+        ["A11yVolume"] = "مستوى الصوت",
         ["LanguageSearch"] = "ابحث عن لغة",
         ["LanguageNone"] = "لم يُعثر على لغة",
         ["Startup"] = "التشغيل مع ويندوز",

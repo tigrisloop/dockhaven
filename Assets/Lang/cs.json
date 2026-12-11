@@ -976,5 +976,6 @@
  "PhoneLinkFiles.one": "{0} soubor(y) připraveny pro telefon.",
  "PhoneLinkFiles.few": "{0} soubory připravené pro telefon.",
  "BackupSaved.one": "Uloženo {0} soubor(y) nastavení.",
- "BackupSaved.few": "Byly uloženy {0} soubory nastavení."
+ "BackupSaved.few": "Byly uloženy {0} soubory nastavení.",
+ "A11yVolume": "Objem"
 }

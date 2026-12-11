@@ -957,5 +957,6 @@
  "AltTabStyle": "Alt+Tab スタイル",
  "AltTabGrid": "グリッドの概要",
  "LanguageSearch": "検索言語",
- "LanguageNone": "言語が見つかりません"
+ "LanguageNone": "言語が見つかりません",
+ "A11yVolume": "音量"
 }

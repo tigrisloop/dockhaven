@@ -958,5 +958,6 @@
  "Install an OCR language in Windows Settings": "在 Windows 设置中安装 OCR 语言",
  "More widgets": "更多小部件",
  "LanguageSearch": "搜索语言",
- "LanguageNone": "未找到语言"
+ "LanguageNone": "未找到语言",
+ "A11yVolume": "体积"
 }

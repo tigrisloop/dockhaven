@@ -140,6 +140,7 @@ public sealed class WidgetBar : StackPanel, IDisposable
                 if (!on && _expanding.Count == 0) LayoutInvalidated?.Invoke(this, EventArgs.Empty);
             };
             widget.SettingsRequested += (_, _) => SettingsRequested?.Invoke(this, EventArgs.Empty);
+            ScreenReader.Watch(widget.View, () => WidgetName(widget.Id));
             widget.SettingsUpdateRequested += (_, change) => SettingsEdited?.Invoke(this, change(_settings));
             if (widget is ProfileWidget profile)
             {
@@ -154,6 +155,9 @@ public sealed class WidgetBar : StackPanel, IDisposable
             if (Math.Abs(e.NewSize.Width - e.PreviousSize.Width) > 0.5) LayoutInvalidated?.Invoke(this, EventArgs.Empty);
         };
     }
+
+    /// <summary>The widget's name as the user sees it ("Clock", "File Shelf"), which screen readers read for its tile.</summary>
+    internal static string WidgetName(string id) => UiText.Has("Widget_" + id) ? UiText.Get("Widget_" + id) : id;
 
     public bool IsAnyPopupOpen => _flyout.IsOpen || _widgets.Values.Any(w => w.IsPopupOpen);
 

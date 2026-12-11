@@ -966,5 +966,6 @@
  "AiHoursWindow.one": "{0} tuntia",
  "AiDaysWindow.one": "{0} päivää",
  "PhoneLinkFiles.one": "{0} tiedosto(a) valmiina puhelimeen.",
- "BackupSaved.one": "{0} asetustiedosto tallennettu."
+ "BackupSaved.one": "{0} asetustiedosto tallennettu.",
+ "A11yVolume": "Äänenvoimakkuus"
 }

@@ -966,5 +966,6 @@
  "AiHoursWindow.one": "{0} giờ",
  "AiDaysWindow.one": "{0} ngày",
  "PhoneLinkFiles.one": "{0} tập tin đã sẵn sàng cho điện thoại.",
- "BackupSaved.one": "Đã lưu {0} tệp cài đặt."
+ "BackupSaved.one": "Đã lưu {0} tệp cài đặt.",
+ "A11yVolume": "Âm lượng"
 }

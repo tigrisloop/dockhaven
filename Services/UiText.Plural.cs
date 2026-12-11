@@ -21,6 +21,9 @@ public sealed partial class UiText
         return string.Format(CultureInfo.GetCultureInfo(ContentLanguage.IetfLanguageTag), Current.PluralText(key, count), values);
     }
 
+    /// <summary>True when the text exists (so a caller can fall back instead of tripping the missing-text check).</summary>
+    internal static bool Has(string key) => Entries.ContainsKey(key);
+
     private string PluralText(string key, long count)
     {
         var category = PluralRules.Category(Languages[_language].Code, count);

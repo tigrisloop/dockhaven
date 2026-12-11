@@ -961,5 +961,6 @@
  "AltTabStyle": "Alt+Tab style",
  "AltTabGrid": "Grid overview",
  "LanguageSearch": "Search languages",
- "LanguageNone": "No language found"
+ "LanguageNone": "No language found",
+ "A11yVolume": "Volume"
 }

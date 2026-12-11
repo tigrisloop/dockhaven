@@ -967,5 +967,6 @@
  "AiHoursWindow.one": "{0} heures",
  "AiDaysWindow.one": "{0} jours",
  "PhoneLinkFiles.one": "{0} fichier(s) prêt(s) pour le téléphone.",
- "BackupSaved.one": "{0} fichier(s) de paramètres enregistré(s)."
+ "BackupSaved.one": "{0} fichier(s) de paramètres enregistré(s).",
+ "A11yVolume": "Volume"
 }

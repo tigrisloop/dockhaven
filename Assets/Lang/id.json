@@ -958,5 +958,6 @@
  "Install an OCR language in Windows Settings": "Instal bahasa OCR di Pengaturan Windows",
  "More widgets": "Lebih banyak widget",
  "LanguageSearch": "Cari bahasa",
- "LanguageNone": "Bahasa tidak ditemukan"
+ "LanguageNone": "Bahasa tidak ditemukan",
+ "A11yVolume": "Volume"
 }

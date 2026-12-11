@@ -967,5 +967,6 @@
  "AiHoursWindow.one": "{0} घंटा",
  "AiDaysWindow.one": "{0} दिन",
  "PhoneLinkFiles.one": "फ़ोन के लिए {0} फ़ाइल तैयार है।",
- "BackupSaved.one": "{0} सेटिंग्स फ़ाइल सहेजी गईं।"
+ "BackupSaved.one": "{0} सेटिंग्स फ़ाइल सहेजी गईं।",
+ "A11yVolume": "आयतन"
 }

@@ -976,5 +976,6 @@
  "PhoneLinkFiles.one": "{0} fajl(e) spreman(e) za telefon.",
  "PhoneLinkFiles.few": "{0} datoteke spremne za telefon.",
  "BackupSaved.one": "Sačuvano {0} fajl(e) podešavanja.",
- "BackupSaved.few": "Sačuvano {0} fajl(e) podešavanja."
+ "BackupSaved.few": "Sačuvano {0} fajl(e) podešavanja.",
+ "A11yVolume": "Volume"
 }

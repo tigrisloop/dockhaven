@@ -957,5 +957,6 @@
  "AltTabStyle": "รูปแบบ Alt+Tab",
  "AltTabGrid": "ภาพรวมกริด",
  "LanguageSearch": "ค้นหาภาษา",
- "LanguageNone": "ไม่พบภาษา"
+ "LanguageNone": "ไม่พบภาษา",
+ "A11yVolume": "ปริมาณ"
 }

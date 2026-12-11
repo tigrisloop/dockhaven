@@ -966,5 +966,6 @@
  "AiHoursWindow.one": "{0} óra",
  "AiDaysWindow.one": "{0} nap",
  "PhoneLinkFiles.one": "{0} fájl készen áll a telefonra.",
- "BackupSaved.one": "{0} beállítási fájl mentve."
+ "BackupSaved.one": "{0} beállítási fájl mentve.",
+ "A11yVolume": "Kötet"
 }

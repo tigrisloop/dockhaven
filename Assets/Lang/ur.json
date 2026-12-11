@@ -967,5 +967,6 @@
  "AiHoursWindow.one": "{0} گھنٹے",
  "AiDaysWindow.one": "{0} دن",
  "PhoneLinkFiles.one": "فون کے لیے {0} فائل تیار ہے۔",
- "BackupSaved.one": "{0} سیٹنگ فائل (فائلیں) کو محفوظ کیا گیا۔"
+ "BackupSaved.one": "{0} سیٹنگ فائل (فائلیں) کو محفوظ کیا گیا۔",
+ "A11yVolume": "حجم"
 }

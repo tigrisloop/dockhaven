@@ -967,5 +967,6 @@
  "AiHoursWindow.one": "{0} ساعت",
  "AiDaysWindow.one": "{0} روز",
  "PhoneLinkFiles.one": "{0} فایل (های) آماده برای تلفن.",
- "BackupSaved.one": "{0} فایل تنظیمات ذخیره شد."
+ "BackupSaved.one": "{0} فایل تنظیمات ذخیره شد.",
+ "A11yVolume": "حجم"
 }

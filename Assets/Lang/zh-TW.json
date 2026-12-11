@@ -957,5 +957,6 @@
  "AltTabStyle": "Alt+Tab 樣式",
  "AltTabGrid": "網格概述",
  "LanguageSearch": "搜尋語言",
- "LanguageNone": "未找到語言"
+ "LanguageNone": "未找到語言",
+ "A11yVolume": "體積"
 }

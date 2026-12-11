@@ -51,6 +51,8 @@ public sealed class QuickControlsWidget : DockWidget
         // The Wi-Fi and Bluetooth capsules open the Control Center, where the radios are switched.
         (_wifiPill, _wifiButton, _wifiIconBack) = CreateRadioPill("IconWifi");
         (_bluetoothPill, _bluetoothButton, _bluetoothIconBack) = CreateRadioPill("IconBluetooth");
+        System.Windows.Automation.AutomationProperties.SetName(_wifiButton, "Wi-Fi");   // product names, not translated
+        System.Windows.Automation.AutomationProperties.SetName(_bluetoothButton, "Bluetooth");
 
         // Volume: icon + device name + percent on top, slider below.
         _muteButton = Ui.IconButton(Ui.Icon("IconVolume", 13), (_, _) => ToggleMute(), UiText.Get("QcMute"), 22, 20);
@@ -72,6 +74,10 @@ public sealed class QuickControlsWidget : DockWidget
         _sliderFill = new Border { Height = 8, CornerRadius = new CornerRadius(4), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Background = OnFill };
         _slider.Children.Add(track);
         _slider.Children.Add(_sliderFill);
+        System.Windows.Automation.AutomationProperties.SetName(_slider, UiText.Get("A11yVolume"));
+        _slider.Focusable = true;
+        KeyboardNavigation.SetIsTabStop(_slider, true);
+        _slider.KeyDown += Slider_KeyDown;
         _slider.MouseLeftButtonDown += Slider_MouseDown;
         _slider.MouseMove += Slider_MouseMove;
         _slider.MouseLeftButtonUp += Slider_MouseUp;
@@ -112,6 +118,7 @@ public sealed class QuickControlsWidget : DockWidget
             Cursor = Cursors.Hand
         };
         _battery.MouseLeftButtonUp += (_, _) => ControlCenter.Shared.Toggle();
+        ScreenReader.Press(_battery, () => UiText.Get("QcBatteryTitle"), () => ControlCenter.Shared.Toggle());
 
         var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Stretch };
         row.Children.Add(_wifiPill);
@@ -230,6 +237,7 @@ public sealed class QuickControlsWidget : DockWidget
         pill.BorderBrush = on ? PillOnStroke : PillOffStroke;
         iconBack.Child = on ? Ui.Icon(onIcon, 13, OnIcon) : Ui.Icon(offIcon, 13, brushKey: "TextSecondary");
         button.ToolTip = tooltip;
+        System.Windows.Automation.AutomationProperties.SetName(button, tooltip);
     }
 
     private void UpdateAudio()
@@ -246,6 +254,7 @@ public sealed class QuickControlsWidget : DockWidget
         _deviceName.ToolTip = name;
         var percent = (int)Math.Round(state.Volume * 100);
         _volumeText.Text = state.Muted ? UiText.Get("QcMuted") : UiText.Percent(percent);
+        System.Windows.Automation.AutomationProperties.SetItemStatus(_slider, _volumeText.Text);
         _muteButton.Content = Ui.Icon(state.Muted || percent == 0 ? "IconVolumeMute" : "IconVolume", 13);
         UpdateSliderFill();
     }
@@ -265,6 +274,16 @@ public sealed class QuickControlsWidget : DockWidget
         _audioState = (_audioState ?? new AudioEndpoint.State(level, false, "")) with { Volume = level, Muted = false };
         _volumeText.Text = UiText.Percent(level * 100);
         UpdateSliderFill();
+    }
+
+    // The arrow keys move the volume in the same 2% steps as the mouse wheel.
+    private void Slider_KeyDown(object sender, KeyEventArgs e)
+    {
+        var step = e.Key is Key.Right or Key.Up ? 0.02f : e.Key is Key.Left or Key.Down ? -0.02f : 0f;
+        if (step == 0f || _audio.Read() is not { } current) return;
+        _audio.SetVolume(current.Volume + step);
+        UpdateAudio();
+        e.Handled = true;
     }
 
     private void Slider_MouseDown(object sender, MouseButtonEventArgs e)
@@ -333,6 +352,7 @@ public sealed class QuickControlsWidget : DockWidget
         else if (state.OnAc) tooltip += " · " + UiText.Get("QcPluggedIn");
         else if (state.Remaining is { } remaining) tooltip += " · " + UiText.Format("QcRemaining", (int)remaining.TotalHours, remaining.Minutes);
         _battery.ToolTip = tooltip;
+        System.Windows.Automation.AutomationProperties.SetName(_battery, tooltip);
     }
 
     /// <summary>Liquid fill up to the charge level with a gentle wave on its surface.</summary>

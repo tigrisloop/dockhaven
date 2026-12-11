@@ -976,5 +976,6 @@
  "PhoneLinkFiles.one": "{0} failas (-ai) paruoštas (-i) telefonui.",
  "PhoneLinkFiles.few": "{0} failai paruošti telefonui.",
  "BackupSaved.one": "Išsaugotas {0} nustatymų failas (-ai).",
- "BackupSaved.few": "Išsaugoti {0} nustatymų failai."
+ "BackupSaved.few": "Išsaugoti {0} nustatymų failai.",
+ "A11yVolume": "Apimtis"
 }

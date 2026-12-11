@@ -985,5 +985,6 @@
  "PhoneLinkFiles.few": "{0} datoteke pripravljene za telefon.",
  "BackupSaved.one": "Shranjena je {0} datoteka z nastavitvami.",
  "BackupSaved.two": "Shranjeni {0} datoteki z nastavitvami.",
- "BackupSaved.few": "Shranjene {0} nastavitvene datoteke."
+ "BackupSaved.few": "Shranjene {0} nastavitvene datoteke.",
+ "A11yVolume": "Glasnost"
 }

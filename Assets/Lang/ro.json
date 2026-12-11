@@ -976,5 +976,6 @@
  "PhoneLinkFiles.one": "{0} fișier(e) pregătit(e) pentru telefon.",
  "PhoneLinkFiles.few": "{0} fișiere gata(e) pentru telefon.",
  "BackupSaved.one": "S-au salvat {0} fișier(e) de setări.",
- "BackupSaved.few": "S-au salvat {0} fișiere de setări."
+ "BackupSaved.few": "S-au salvat {0} fișiere de setări.",
+ "A11yVolume": "Volum"
 }

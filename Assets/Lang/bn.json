@@ -966,5 +966,6 @@
  "AiHoursWindow.one": "{0} ঘন্টা",
  "AiDaysWindow.one": "{0} দিন",
  "PhoneLinkFiles.one": "ফোনের জন্য {0}টি ফাইল(গুলি) প্রস্তুত৷",
- "BackupSaved.one": "সংরক্ষিত {0} সেটিংস ফাইল(গুলি)।"
+ "BackupSaved.one": "সংরক্ষিত {0} সেটিংস ফাইল(গুলি)।",
+ "A11yVolume": "আয়তন"
 }

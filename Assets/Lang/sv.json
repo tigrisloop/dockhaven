@@ -966,5 +966,6 @@
  "AiHoursWindow.one": "{0} timme",
  "AiDaysWindow.one": "{0} dagar",
  "PhoneLinkFiles.one": "{0} fil(er) redo för telefonen.",
- "BackupSaved.one": "Sparade {0} inställningsfil(er)."
+ "BackupSaved.one": "Sparade {0} inställningsfil(er).",
+ "A11yVolume": "Volym"
 }

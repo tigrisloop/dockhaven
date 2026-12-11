@@ -973,5 +973,6 @@
  "PhoneLinkFiles.one": "{0} קבצים מוכנים לטלפון.",
  "PhoneLinkFiles.two": "{0} קבצים מוכנים לטלפון.",
  "BackupSaved.one": "נשמר {0} קבצי הגדרות.",
- "BackupSaved.two": "נשמר {0} קבצי הגדרות."
+ "BackupSaved.two": "נשמר {0} קבצי הגדרות.",
+ "A11yVolume": "כֶּרֶך"
 }

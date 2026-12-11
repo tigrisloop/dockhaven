@@ -695,6 +695,7 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["AiThisPeriod"] = ("Bu dönem", "This period"),
             ["AiFooterNote"] = ("Claude Code ve Codex oturumlarınızdan okunur. Grafik, bu bilgisayarda kaydedilen ölçümlerden çizilir.", "Read from your Claude Code and Codex sign-ins. The chart is drawn from readings saved on this PC."),
             ["QcSound"] = ("Ses", "Sound"),
+            ["A11yVolume"] = ("Ses düzeyi", "Volume"),
             ["QcMute"] = ("Sesi kapat / aç", "Mute / unmute"),
             ["QcMuted"] = ("Kapalı", "Muted"),
             ["QcOpenSettings"] = ("Windows ayarlarını aç", "Open Windows settings"),

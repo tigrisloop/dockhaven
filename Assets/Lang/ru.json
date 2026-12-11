@@ -985,5 +985,6 @@
  "Install an OCR language in Windows Settings": "Установите язык OCR в настройках Windows.",
  "More widgets": "Больше виджетов",
  "LanguageSearch": "Поиск языка",
- "LanguageNone": "Язык не найден"
+ "LanguageNone": "Язык не найден",
+ "A11yVolume": "Объем"
 }

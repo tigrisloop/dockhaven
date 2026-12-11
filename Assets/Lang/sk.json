@@ -975,5 +975,6 @@
  "AiDaysWindow.few": "{0} dni",
  "PhoneLinkFiles.one": "{0} súbor (súborov) pripravených pre telefón.",
  "PhoneLinkFiles.few": "{0} súbory pripravené pre telefón.",
- "BackupSaved.few": "Boli uložené {0} súbory s nastaveniami."
+ "BackupSaved.few": "Boli uložené {0} súbory s nastaveniami.",
+ "A11yVolume": "Objem"
 }

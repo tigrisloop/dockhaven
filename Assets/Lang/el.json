@@ -966,5 +966,6 @@
  "AiHoursWindow.one": "{0} ώρα",
  "AiDaysWindow.one": "{0} ημέρες",
  "PhoneLinkFiles.one": "{0} αρχείο(α) έτοιμο για το τηλέφωνο.",
- "BackupSaved.one": "Αποθηκεύτηκε {0} αρχείο(α) ρυθμίσεων."
+ "BackupSaved.one": "Αποθηκεύτηκε {0} αρχείο(α) ρυθμίσεων.",
+ "A11yVolume": "Τόμος"
 }

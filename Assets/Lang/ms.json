@@ -957,5 +957,6 @@
  "AltTabStyle": "Gaya Alt+Tab",
  "AltTabGrid": "Gambaran keseluruhan grid",
  "LanguageSearch": "Cari bahasa",
- "LanguageNone": "Tiada bahasa ditemui"
+ "LanguageNone": "Tiada bahasa ditemui",
+ "A11yVolume": "Kelantangan"
 }
