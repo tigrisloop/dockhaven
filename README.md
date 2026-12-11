@@ -184,6 +184,18 @@ Dockhaven is built in the open and **everyone is welcome to help**, with or with
 - **Ask or share ideas** in [Discussions](https://github.com/tigrisloop/dockhaven/discussions).
 - **Star the repo** and tell a friend: it helps other people find Dockhaven.
 
+### Help wanted
+
+| Task | Skills | Issue |
+|---|---|---|
+| Try Dockhaven on Windows 10 and report what works | Any Windows 10 PC | [#8](https://github.com/tigrisloop/dockhaven/issues/8) |
+| Test 3+ displays, portrait and mixed scaling | Several monitors | [#7](https://github.com/tigrisloop/dockhaven/issues/7) |
+| Review the machine-translated languages | Native speaker, no code | [#6](https://github.com/tigrisloop/dockhaven/issues/6) |
+| Add more Appearance themes | XAML | [#13](https://github.com/tigrisloop/dockhaven/issues/13) |
+| Find a freely licensed Shia azan recording | Licensing, audio | [#14](https://github.com/tigrisloop/dockhaven/issues/14) |
+| Code signing for releases (SmartScreen) | Signing, CI | [#11](https://github.com/tigrisloop/dockhaven/issues/11) |
+| Publish Dockhaven to winget | Manifest is ready, needs a submission | [#10](https://github.com/tigrisloop/dockhaven/issues/10) |
+
 Read [CONTRIBUTING.md](CONTRIBUTING.md) to get set up in a few minutes, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for a map of the code. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
