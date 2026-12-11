@@ -22,5 +22,7 @@ jobs:
         run: dotnet build -c Release
       - name: Unit tests
         run: dotnet test Tests/Dockhaven.Tests.csproj -c Release
+      - name: Check translations
+        run: python tools/check_lang.py
       - name: Verify portable packaging
         run: dotnet publish -c Release -p:PublishProfile=WindowsPortable -o publish

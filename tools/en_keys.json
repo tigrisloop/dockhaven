@@ -957,5 +957,7 @@
  "No text found": "No text found",
  "Could not copy text": "Could not copy text",
  "Install an OCR language in Windows Settings": "Install an OCR language in Windows Settings",
- "More widgets": "More widgets"
+ "More widgets": "More widgets",
+ "AltTabStyle": "Alt+Tab style",
+ "AltTabGrid": "Grid overview"
 }

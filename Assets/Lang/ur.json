@@ -817,7 +817,7 @@
  "TasksServiceError": "ونڈوز ٹاسک سروس شروع نہیں کی جا سکتی",
  "SkippedPins": "{0} ونڈوز ٹاسک بار کے شارٹ کٹس غیر تعاون یافتہ یا ناقابل پڑھنے تھے۔ دوسرے درآمد کیے گئے تھے۔",
  "TerminateTitle": "Dockhaven · اختتامی عمل",
- "TerminatePrompt": "",
+ "TerminatePrompt": "{0} کے {1} پروسیس زبردستی بند کریں؟ غیر محفوظ شدہ کام ضائع ہو سکتا ہے۔ جاری رکھیں؟",
  "Version ": "ورژن",
  "About Dockhaven": "Dockhaven کے بارے میں",
  "Settings could not be saved. Changes apply until Dockhaven exits.": "ترتیبات کو محفوظ نہیں کیا جا سکا۔ تبدیلیاں اس وقت تک لاگو ہوتی ہیں جب تک کہ Dockhaven باہر نہ نکل جائے۔",

@@ -817,7 +817,7 @@
  "TasksServiceError": "Windows कार्य सेवा प्रारंभ नहीं कर सकता",
  "SkippedPins": "{0} विंडोज़ टास्कबार शॉर्टकट असमर्थित या अपठनीय थे; अन्य आयातित थे।",
  "TerminateTitle": "डॉकहेवन · अंतिम प्रक्रिया",
- "TerminatePrompt": "",
+ "TerminatePrompt": "{0} के {1} प्रोसेस को जबरन बंद करें? सहेजा न गया काम खो सकता है। जारी रखें?",
  "Version ": "संस्करण",
  "About Dockhaven": "डॉकहेवन के बारे में",
  "Settings could not be saved. Changes apply until Dockhaven exits.": "सेटिंग्स सहेजी नहीं जा सकीं. डॉकहेवन के बाहर निकलने तक परिवर्तन लागू होते हैं।",
