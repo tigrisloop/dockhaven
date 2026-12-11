@@ -39,14 +39,22 @@ public class ShortcutPolicyTests
     [InlineData(@"C:\x\run.jar")]
     public void Rejects(string? target) => Assert.False(ShortcutPolicy.Allowed(target));
 
-    // Real gaps found while writing these tests. They are skipped (not fixed) until the owner decides: Windows ignores a trailing dot or
-    // space and a ::$DATA stream suffix when it runs a file, and "//server/share" is a UNC path that Path.IsPathFullyQualified accepts.
-    [Theory(Skip = "Known gap: Allowed() returns true; decide on a fix (see phase 1 report).")]
+    // Windows ignores a trailing dot or space and a ::$DATA stream suffix when it runs a file, and "//server/share" is a UNC path.
+    [Theory]
     [InlineData(@"C:\x\run.bat.")]
     [InlineData(@"C:\x\run.bat ")]
+    [InlineData(@"C:\x\run.bat. .")]
     [InlineData(@"C:\x\run.bat::$DATA")]
+    [InlineData(@"C:\x\run.bat:stream")]
     [InlineData("//server/share/app.exe")]
-    public void KnownGapsShouldBeRejected(string target) => Assert.False(ShortcutPolicy.Allowed(target));
+    [InlineData(@"C:\x\a.sct")]
+    [InlineData(@"C:\x\a.wsc")]
+    [InlineData(@"C:\x\a.xll")]
+    [InlineData(@"C:\x\a.application")]
+    [InlineData(@"C:\x\a.appref-ms")]
+    [InlineData(@"C:\x\a.msix")]
+    [InlineData(@"C:\x\a.appx")]
+    public void BypassesAreRejected(string target) => Assert.False(ShortcutPolicy.Allowed(target));
 
     [Fact]
     public void CleanRemovesBadShortcutsAndEmptiesArguments()
