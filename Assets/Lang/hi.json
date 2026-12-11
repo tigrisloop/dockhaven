@@ -956,5 +956,7 @@
  "No text found": "कोई पाठ नहीं मिला",
  "Could not copy text": "पाठ की प्रतिलिपि नहीं बनाई जा सकी",
  "Install an OCR language in Windows Settings": "विंडोज़ सेटिंग्स में ओसीआर भाषा स्थापित करें",
- "More widgets": "अधिक विजेट"
+ "More widgets": "अधिक विजेट",
+ "LanguageSearch": "भाषा खोजें",
+ "LanguageNone": "कोई भाषा नहीं मिली"
 }

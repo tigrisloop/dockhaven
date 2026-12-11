@@ -796,6 +796,8 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["Dark"] = ("Koyu", "Dark"),
             ["Light"] = ("Açık", "Light"),
             ["Language"] = ("Dil", "Language"),
+            ["LanguageSearch"] = ("Dil ara", "Search languages"),
+            ["LanguageNone"] = ("Dil bulunamadı", "No language found"),
             ["LanguageDescription"] = ("Dockhaven arayüzünün dili.", "Language used by the Dockhaven interface."),
             ["Position"] = ("Dock konumu", "Dock position"),
             ["PositionDescription"] = ("Simgelerin ekranın alt kenarındaki hizası.", "Align icons along the bottom of your screen."),

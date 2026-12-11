@@ -983,5 +983,7 @@
  "No text found": "Текст не найден",
  "Could not copy text": "Не удалось скопировать текст",
  "Install an OCR language in Windows Settings": "Установите язык OCR в настройках Windows.",
- "More widgets": "Больше виджетов"
+ "More widgets": "Больше виджетов",
+ "LanguageSearch": "Поиск языка",
+ "LanguageNone": "Язык не найден"
 }

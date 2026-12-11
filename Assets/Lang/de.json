@@ -956,5 +956,7 @@
  "No text found": "Kein Text gefunden",
  "Could not copy text": "Text konnte nicht kopiert werden",
  "Install an OCR language in Windows Settings": "Installieren Sie eine OCR-Sprache in den Windows-Einstellungen",
- "More widgets": "Weitere Widgets"
+ "More widgets": "Weitere Widgets",
+ "LanguageSearch": "Sprache suchen",
+ "LanguageNone": "Keine Sprache gefunden"
 }

@@ -29,7 +29,7 @@ dotnet build -c Release
 dotnet run -c Release
 ```
 
-Unit tests (xUnit, in `Tests/`) cover the pure logic: the calculator, Hijri dates, Qibla, prayer-time parsing and shortcut rules. They run in a second and need no internet. CI runs them on every pull request:
+Unit tests (xUnit, in `Tests/`) cover the pure logic: the calculator, Hijri dates, Qibla, prayer-time parsing, plural rules, the language list and shortcut rules. They run in a second and need no internet. CI runs them on every pull request:
 
 ```powershell
 dotnet test Tests/Dockhaven.Tests.csproj -c Release
@@ -87,7 +87,14 @@ Texts live in `Assets/Lang/<code>.json` (`es`, `fr`, `de`, `pt`, `ru`, `fa`, `ur
 
 All languages except English, Arabic and Turkish are machine translated and need native review. Open the app in your language, look for awkward or wrong texts, fix them in the JSON file and send a pull request. You do not need to build the app: editing the file on GitHub is enough.
 
-To add a new language: add it to `AppLanguage` in `Models/DockSettings.cs`, add a line to `UiText.Translated`, then create the JSON file. `python tools/translate.py tools/en_keys.json <code>` makes a machine-translated first draft (it uses a public web translation endpoint; review the result). `Dockhaven.exe --dump-text out.json` writes every English text, which is the template.
+To add a new language you touch two places:
+
+1. Create `Assets/Lang/<code>.json`. `python tools/translate.py tools/en_keys.json <code>` makes a machine-translated first draft (it uses a public web translation endpoint; review the result). `Dockhaven.exe --dump-text out.json` writes every English text, which is the template.
+2. Add one member at the END of `AppLanguage` in `Models/DockSettings.cs`, with its line: `[Language("he", "עברית", Rtl = true)] Hebrew`. The line holds the code, the language's own name (shown in the Settings list) and `Rtl = true` for right-to-left languages. Never rename or reorder existing members: Settings saves the member name.
+
+Count texts ("3 files") are written as `Name.one`, `Name.few`, `Name.many` and so on next to `Name.other`, using the CLDR categories of the language (see `Services/PluralRules.cs`). A missing category falls back to `Name.other`, then to English. In code use `UiText.Plural("Name", count)`.
+
+Run `python tools/check_lang.py` before you send the change; CI runs it too. It checks that every key exists, no value is empty, placeholders match English, plural categories are valid for the language, and the language has both its JSON file and its `[Language]` line.
 
 ## Security
 

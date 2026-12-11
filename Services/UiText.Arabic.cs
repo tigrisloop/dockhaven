@@ -44,6 +44,8 @@ public sealed partial class UiText
         ["Done"] = "تم",
         ["Search"] = "بحث",
         ["Language"] = "اللغة",
+        ["LanguageSearch"] = "ابحث عن لغة",
+        ["LanguageNone"] = "لم يُعثر على لغة",
         ["Startup"] = "التشغيل مع ويندوز",
         ["StartupDescription"] = "شغّل Dockhaven تلقائيًا عند تسجيل الدخول.",
         ["StartupReadError"] = "تعذّرت قراءة إعداد بدء التشغيل. تحقّق من الأذونات.",

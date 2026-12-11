@@ -956,5 +956,7 @@
  "No text found": "کوئی متن نہیں ملا",
  "Could not copy text": "متن کاپی نہیں کیا جا سکا",
  "Install an OCR language in Windows Settings": "ونڈوز سیٹنگز میں ایک OCR لینگویج انسٹال کریں۔",
- "More widgets": "مزید ویجٹ"
+ "More widgets": "مزید ویجٹ",
+ "LanguageSearch": "زبان تلاش کریں",
+ "LanguageNone": "کوئی زبان نہیں ملی"
 }

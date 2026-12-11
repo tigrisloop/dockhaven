@@ -959,5 +959,7 @@
  "Install an OCR language in Windows Settings": "Install an OCR language in Windows Settings",
  "More widgets": "More widgets",
  "AltTabStyle": "Alt+Tab style",
- "AltTabGrid": "Grid overview"
+ "AltTabGrid": "Grid overview",
+ "LanguageSearch": "Search languages",
+ "LanguageNone": "No language found"
 }

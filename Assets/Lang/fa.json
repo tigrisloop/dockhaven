@@ -956,5 +956,7 @@
  "No text found": "متنی پیدا نشد",
  "Could not copy text": "متن کپی نشد",
  "Install an OCR language in Windows Settings": "یک زبان OCR را در تنظیمات ویندوز نصب کنید",
- "More widgets": "ویجت های بیشتر"
+ "More widgets": "ویجت های بیشتر",
+ "LanguageSearch": "جستجوی زبان",
+ "LanguageNone": "زبانی پیدا نشد"
 }
