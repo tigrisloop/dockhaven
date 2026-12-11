@@ -10,7 +10,7 @@ internal static class PluralRules
     /// <summary>The categories a language uses for whole numbers, "other" last. Used by tools/check_lang.py to check translations.</summary>
     internal static string[] Categories(string code) => Base(code) switch
     {
-        "ja" or "ko" or "zh" or "vi" or "th" or "id" or "ms" => ["other"],
+        "ja" or "ko" or "zh" or "th" or "id" or "ms" => ["other"],
         "ru" or "uk" or "pl" => ["one", "few", "many", "other"],
         "cs" or "sk" or "lt" or "ro" or "hr" or "sr" or "bs" => ["one", "few", "other"],
         "sl" => ["one", "two", "few", "other"],
@@ -27,7 +27,7 @@ internal static class PluralRules
         var i100 = n % 100;
         switch (Base(code))
         {
-            case "ja" or "ko" or "zh" or "vi" or "th" or "id" or "ms":
+            case "ja" or "ko" or "zh" or "th" or "id" or "ms":
                 return "other";
             case "ru" or "uk":
                 return i10 == 1 && i100 != 11 ? "one" : i10 is >= 2 and <= 4 && i100 is < 12 or > 14 ? "few" : "many";
@@ -42,7 +42,7 @@ internal static class PluralRules
             case "lt":
                 return i10 == 1 && i100 is < 11 or > 19 ? "one" : i10 is >= 2 and <= 9 && i100 is < 11 or > 19 ? "few" : "other";
             case "ro":
-                return n == 1 ? "one" : n == 0 || i100 is >= 2 and <= 19 ? "few" : "other";
+                return n == 1 ? "one" : n == 0 || i100 is >= 1 and <= 19 ? "few" : "other";
             case "he":
                 return n == 1 ? "one" : n == 2 ? "two" : "other";
             case "ar":
@@ -51,7 +51,7 @@ internal static class PluralRules
                 return n is 0 or 1 ? "one" : n != 0 && n % 1000000 == 0 ? "many" : "other";
             case "es" or "it":
                 return n == 1 ? "one" : n != 0 && n % 1000000 == 0 ? "many" : "other";
-            case "hi" or "bn" or "fa":
+            case "hi" or "bn" or "fa" or "vi":
                 return n is 0 or 1 ? "one" : "other";
             default:
                 return n == 1 ? "one" : "other";

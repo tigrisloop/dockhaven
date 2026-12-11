@@ -41,6 +41,11 @@ public class PluralRulesTests
     [InlineData("ro", 1, "one")]
     [InlineData("ro", 19, "few")]
     [InlineData("ro", 20, "other")]
+    [InlineData("ro", 101, "few")]
+    [InlineData("ro", 120, "other")]
+    [InlineData("vi", 0, "one")]
+    [InlineData("vi", 1, "one")]
+    [InlineData("vi", 2, "other")]
     [InlineData("he", 2, "two")]
     [InlineData("he", 3, "other")]
     [InlineData("ar", 0, "zero")]
@@ -113,8 +118,8 @@ public class LanguageRegistryTests
     }
 
     [Fact]
-    public void RightToLeftLanguagesAreExactlyArabicPersianUrdu() =>
-        Assert.Equal(new[] { AppLanguage.Arabic, AppLanguage.Persian, AppLanguage.Urdu }.Order(), UiText.Languages.Where(l => l.Value.Rtl).Select(l => l.Key).Order());
+    public void RightToLeftLanguagesAreExactlyArabicPersianUrduHebrew() =>
+        Assert.Equal(new[] { AppLanguage.Arabic, AppLanguage.Persian, AppLanguage.Urdu, AppLanguage.Hebrew }.Order(), UiText.Languages.Where(l => l.Value.Rtl).Select(l => l.Key).Order());
 
     [Fact]
     public void BuiltInLanguagesKeepTheirCultures()
