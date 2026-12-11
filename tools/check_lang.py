@@ -1,5 +1,5 @@
 """Checks every Assets/Lang/*.json against tools/en_keys.json and the language list.
-Each file must have every English key (except SKIP), no empty values, and the same {0} {1} placeholders as English.
+Each file must have every English key (except SKIP), no empty values, the same {0} {1} placeholders as English, and the word Dockhaven wherever English has it.
 Plural texts are keys such as "ShelfCount.one" and "ShelfCount.few" next to "ShelfCount.other" (see Services/PluralRules.cs):
 the language must be allowed to use that category, and every variant keeps the placeholders of English "<name>.other".
 Every [Language] line in Models/DockSettings.cs that is not BuiltIn needs its Assets/Lang/<code>.json, and every file needs its line.
@@ -8,6 +8,7 @@ import glob, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Technical values that tools/translate.py never translates (same list as translate.py).
+BRAND = "Dockhaven"
 SKIP = {"CultureName", "ClockDateFormat", "DeskNumber", "Percent"}
 CATEGORIES = ("zero", "one", "two", "few", "many")
 
@@ -63,6 +64,8 @@ def main():
                 problems.append(f"{name}: empty value for {key}")
             elif placeholders(source) != placeholders(data[key]):
                 problems.append(f"{name}: placeholders of {key} are {placeholders(data[key])}, English has {placeholders(source)}")
+            elif BRAND in source and BRAND not in data[key]:
+                problems.append(f"{name}: {key} must keep the word {BRAND}")
         for key, value in data.items():
             family, _, category = key.rpartition(".")
             if category in CATEGORIES:
@@ -77,7 +80,9 @@ def main():
                     problems.append(f"{name}: placeholders of {key} are {placeholders(value)}, English has {placeholders(english[family + '.other'])}")
             elif key not in english:
                 problems.append(f"{name}: key {key} is not in en_keys.json")
-        missing = sorted({f"{family}.{c}" for family in families for c in allowed if c != "other" and f"{family}.{c}" not in data})
+        # "many" in French, Spanish, Italian and Portuguese is only for exact millions ("1 million of files"), so it is not asked for.
+        optional = {"many"} if base(code) in ("fr", "es", "it", "pt") else set()
+        missing = sorted({f"{family}.{c}" for family in families for c in allowed if c != "other" and c not in optional and f"{family}.{c}" not in data})
         if missing:
             notes.append(f"{name}: {len(missing)} plural texts not written yet (the '.other' text is used), e.g. {missing[0]}")
     for line in notes:
