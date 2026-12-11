@@ -584,7 +584,7 @@ public partial class SettingsWindow : Window
         try
         {
             var count = SettingsBackup.Export(App.DataDirectory, dialog.FileName);
-            ShowResult(UiText.Format("BackupSaved", count), error: false);
+            ShowResult(UiText.Plural("BackupSaved", count), error: false);
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException)
         {

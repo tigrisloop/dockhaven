@@ -19,7 +19,7 @@ internal static partial class Checks
                 var settings = UiText.Get("Settings");
                 if (settings.Length == 0 || settings == "Settings" && language != Dockhaven.Models.AppLanguage.Indonesian)
                     throw new InvalidOperationException($"The {info.Name} translation did not load.");
-                if (UiText.Format("ShelfCount", 3).Contains('{')) throw new InvalidOperationException($"The {info.Name} translation lost a placeholder.");
+                if (UiText.Plural("ShelfCount", 3).Contains('{')) throw new InvalidOperationException($"The {info.Name} translation lost a placeholder.");
             }
             log.WriteLine($"PASS Translations: {UiText.Translated.Count} extra languages load from the app, and keep their placeholders.");
         }

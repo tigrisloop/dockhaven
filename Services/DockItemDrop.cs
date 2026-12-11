@@ -43,7 +43,7 @@ internal static class DockItemDrop
         {
             if (e.Effects == DragDropEffects.Move)
             {
-                if (MessageBox.Show(UiText.Format("DockMoveConfirm", paths.Length, app.ExecutablePath), UiText.Get("DropOnDockItems"),
+                if (MessageBox.Show(UiText.Plural("DockMoveConfirm", paths.Length, app.ExecutablePath), UiText.Get("DropOnDockItems"),
                     MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel) != MessageBoxResult.OK)
                 {
                     e.Effects = DragDropEffects.None;

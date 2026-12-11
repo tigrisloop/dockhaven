@@ -54,7 +54,7 @@ public sealed partial class AiUsageService
             if (json.RootElement.TryGetProperty("access", out var accessInfo) && accessInfo.ValueKind == JsonValueKind.Object
                 && accessInfo.TryGetProperty("meters", out var meters) && meters.ValueKind == JsonValueKind.Object)
             {
-                AddMeter(meters, "fiveHour", UiText.Format("AiHoursWindow", 5), TimeSpan.FromHours(5), "session", windows, now);
+                AddMeter(meters, "fiveHour", UiText.Plural("AiHoursWindow", 5), TimeSpan.FromHours(5), "session", windows, now);
                 AddMeter(meters, "week", UiText.Get("AiWeekly"), TimeSpan.FromDays(7), "weekly", windows, now);
                 AddMeter(meters, "month", UiText.Get("AiMonthly"), TimeSpan.FromDays(30), "monthly", windows, now);
             }

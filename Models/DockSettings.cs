@@ -8,7 +8,41 @@ public enum DockPosition
 }
 
 public enum AppTheme { Dark, Light }
-public enum AppLanguage { Turkish, English, Arabic, Spanish, French, German, Russian, Persian, Urdu, Hindi, Indonesian, Chinese, Portuguese }
+/// <summary>
+/// One line per language: its ISO code (the texts are Assets/Lang/&lt;code&gt;.json), its own name, and whether it is written right to left.
+/// <see cref="Culture"/> is the .NET culture for numbers and dates when it differs from the code.
+/// </summary>
+[AttributeUsage(AttributeTargets.Field)]
+public sealed class LanguageAttribute(string code, string name) : Attribute
+{
+    public string Code { get; } = code;
+    public string Name { get; } = name;
+    public bool Rtl { get; init; }
+    public string? Culture { get; init; }
+    /// <summary>True for the languages whose texts are written in the code (Turkish, English, Arabic) and have no JSON file.</summary>
+    public bool BuiltIn { get; init; }
+}
+
+/// <summary>
+/// The interface languages. Settings saves the member NAME (as text), so the order does not matter, but never rename a member
+/// and add new languages at the end. A new language is one JSON file in Assets/Lang plus one member here with its [Language] line.
+/// </summary>
+public enum AppLanguage
+{
+    [Language("tr", "Türkçe", Culture = "tr-TR", BuiltIn = true)] Turkish,
+    [Language("en", "English", Culture = "en-US", BuiltIn = true)] English,
+    [Language("ar", "العربية", Culture = "ar-IQ", Rtl = true, BuiltIn = true)] Arabic,
+    [Language("es", "Español")] Spanish,
+    [Language("fr", "Français")] French,
+    [Language("de", "Deutsch")] German,
+    [Language("ru", "Русский")] Russian,
+    [Language("fa", "فارسی", Rtl = true)] Persian,
+    [Language("ur", "اردو", Rtl = true)] Urdu,
+    [Language("hi", "हिन्दी")] Hindi,
+    [Language("id", "Bahasa Indonesia")] Indonesian,
+    [Language("zh", "中文")] Chinese,
+    [Language("pt", "Português")] Portuguese
+}
 public enum AutoHideMode { Disabled, Smart, Always }
 
 /// <summary>The screen edge the dock stands on.</summary>

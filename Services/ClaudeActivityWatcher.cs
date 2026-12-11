@@ -172,7 +172,7 @@ public sealed class ClaudeActivityWatcher : IDisposable
             .Select(x => Field(x.Input, "file_path") ?? Field(x.Input, "notebook_path") ?? x.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count();
         if (edits > 0) return edits == 1 && tools.FirstOrDefault(x => x.Name is "Edit" or "Write" or "MultiEdit").Input is var input && Field(input, "file_path") is { } file
             ? UiText.Format("ClaudeEditingFile", Path.GetFileName(file))
-            : UiText.Format("ClaudeEditingFiles", edits);
+            : UiText.Plural("ClaudeEditingFiles", edits);
         var last = tools[^1];
         return last.Name switch
         {

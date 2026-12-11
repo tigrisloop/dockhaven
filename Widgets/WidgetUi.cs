@@ -511,7 +511,7 @@ internal static class Ui
         if (span.TotalMinutes < 1) return Dockhaven.Services.UiText.Get("AgoNow");
         if (span.TotalHours < 1) return Dockhaven.Services.UiText.Format("AgoMinutes", (int)span.TotalMinutes);
         if (span.TotalDays < 1) return Dockhaven.Services.UiText.Format("AgoHours", (int)span.TotalHours);
-        if (span.TotalDays < 31) return Dockhaven.Services.UiText.Format("AgoDays", (int)span.TotalDays);
+        if (span.TotalDays < 31) return Dockhaven.Services.UiText.Plural("AgoDays", (int)span.TotalDays);
         if (span.TotalDays < 365) return Dockhaven.Services.UiText.Format("AgoMonths", (int)(span.TotalDays / 30));
         return Dockhaven.Services.UiText.Format("AgoYears", (int)(span.TotalDays / 365));
     }

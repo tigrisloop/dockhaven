@@ -43,7 +43,6 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["ShelfTitle"] = ("Dosya rafı", "File Shelf"),
             ["ShelfClear"] = ("Rafı boşalt", "Clear shelf"),
             ["ShelfHint"] = ("Dosyaları buraya bırakın ve gerektiğinde dışarı sürükleyin.", "Drop files here and drag them out when needed."),
-            ["ShelfCount"] = ("{0} öğe", "{0} items"),
             ["ShelfEmpty"] = ("Dosya bırakın", "Drop files"),
             ["Widget_desktops"] = ("Sanal masaüstleri", "Virtual desktops"),
             ["WidgetDescription_desktops"] = ("Windows masaüstleri arasında geçiş yapar.", "Switch between Windows virtual desktops."),
@@ -60,7 +59,7 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["RunningAppsBeforePins"] = ("Sabitlenenlerden önce", "Before pinned apps"),
             ["RunningAppsAfterTools"] = ("Araçlardan sonra", "After dock tools"),
             ["RunningAppsEnd"] = ("Dock sonunda", "At the end of the dock"),
-            ["DockMoveConfirm"] = ("{0} öğe şu klasöre taşınsın mı?\n{1}", "Move {0} items to this folder?\n{1}"),
+            ["DockMoveConfirm.other"] = ("{0} öğe şu klasöre taşınsın mı?\n{1}", "Move {0} items to this folder?\n{1}"),
             ["SettingsTitle"] = ("Dockhaven ayarları", "Dockhaven settings"),
             ["SettingsTimeFormat"] = ("Saat biçimi (saat ve namaz vakitleri)", "Time format (clock and prayer times)"),
             ["SettingsTime24"] = ("24 saat", "24-hour"),
@@ -232,7 +231,7 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["ReminderOffHint"] = ("Hatırlatıcıyı açmak için tıkla", "Click to turn the reminder on"),
             ["ReminderNext"] = ("{0} dk sonra", "in {0} min"),
             ["ReminderNextGlasses"] = ("{0} dk sonra · {1} bardak", "in {0} min · {1} glasses"),
-            ["ReminderEvery"] = ("Her {0} dakikada bir hatırlatır", "Reminds every {0} minutes"),
+            ["ReminderEvery.other"] = ("Her {0} dakikada bir hatırlatır", "Reminds every {0} minutes"),
             ["ReminderInterval"] = ("Ne sıklıkla", "How often"),
             ["ReminderGlasses"] = ("Bugün {0} bardak", "{0} glasses today"),
             ["ReminderDrank"] = ("İçtim", "Drank one"),
@@ -464,7 +463,7 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["WidgetDescription_todo"] = ("Kısa yapılacaklar listesi.", "A short to-do list."),
             ["WidgetDescription_shelf"] = ("Dosyaları geçici olarak bırakıp sonra sürükleyin.", "Drop files to keep them at hand, then drag them out."),
             ["WidgetDescription_tools"] = ("Ekran görüntüsü, pano geçmişi, emoji, hesap makinesi, kilit.", "Screenshot, clipboard history, emoji, calculator, lock."),
-            ["FolderItems"] = ("{0} öğe", "{0} items"),
+            ["FolderItems.other"] = ("{0} öğe", "{0} items"),
             ["FolderDesktop"] = ("Masaüstü", "Desktop"),
             ["FolderChoose"] = ("Klasör seç", "Choose folder"),
             ["FolderOpenExplorer"] = ("Dosya Gezgini’nde aç", "Open in File Explorer"),
@@ -473,7 +472,7 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["AgoNow"] = ("az önce", "just now"),
             ["AgoMinutes"] = ("{0} dk önce", "{0} min ago"),
             ["AgoHours"] = ("{0} sa önce", "{0} h ago"),
-            ["AgoDays"] = ("{0} gün önce", "{0} days ago"),
+            ["AgoDays.other"] = ("{0} gün önce", "{0} days ago"),
             ["AgoMonths"] = ("{0} ay önce", "{0} mo ago"),
             ["AgoYears"] = ("{0} yıl önce", "{0} yr ago"),
             ["SearchHint"] = ("Ara", "Search"),
@@ -516,7 +515,7 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["TodoRemove"] = ("Sil", "Remove"),
             ["ShelfTitle"] = ("Raf", "Shelf"),
             ["ShelfDropHint"] = ("Dosya bırakın", "Drop files"),
-            ["ShelfCount"] = ("{0} dosya", "{0} files"),
+            ["ShelfCount.other"] = ("{0} dosya", "{0} files"),
             ["ShelfEmpty"] = ("Dosyaları rafın üstüne sürükleyip bırakın; sonra buradan başka yere sürükleyin.", "Drag files onto the shelf, then drag them out from here."),
             ["ShelfDragHint"] = ("Tıkla: aç · Sürükle: başka yere bırak", "Click: open · Drag: drop elsewhere"),
             ["ShelfRemove"] = ("Raftan kaldır", "Remove from shelf"),
@@ -595,7 +594,7 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["ClaudeWriting"] = ("Yazıyor…", "Writing…"),
             ["ClaudeDone"] = ("Bitti", "Done"),
             ["ClaudeEditingFile"] = ("{0} düzenleniyor…", "Editing {0}…"),
-            ["ClaudeEditingFiles"] = ("{0} dosya düzenleniyor…", "Editing {0} files…"),
+            ["ClaudeEditingFiles.other"] = ("{0} dosya düzenleniyor…", "Editing {0} files…"),
             ["ClaudeRunning"] = ("Komut çalışıyor…", "Running a command…"),
             ["ClaudeReading"] = ("Kod okunuyor…", "Reading code…"),
             ["ClaudeBrowsing"] = ("Web'de arıyor…", "Searching the web…"),
@@ -663,8 +662,8 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["AiMonthly"] = ("Aylık", "Monthly"),
             ["AiWeeklyOpus"] = ("Haftalık · Opus", "Weekly · Opus"),
             ["AiWeeklySonnet"] = ("Haftalık · Sonnet", "Weekly · Sonnet"),
-            ["AiHoursWindow"] = ("{0} saat", "{0} hours"),
-            ["AiDaysWindow"] = ("{0} gün", "{0} days"),
+            ["AiHoursWindow.other"] = ("{0} saat", "{0} hours"),
+            ["AiDaysWindow.other"] = ("{0} gün", "{0} days"),
             ["AiNoData"] = ("Veri yok", "No data"),
             ["AiNoDataHelp"] = ("Claude için Claude Code’da oturum açın; ChatGPT için Codex’i bir kez kullanın. Limitler burada görünür.", "Sign in to Claude Code for Claude, or use Codex once for ChatGPT. Limits will appear here."),
             ["AiClaudeExpired"] = ("Giriş yenilenemedi; terminalde claude yazıp giriş yapın.", "Couldn’t renew the sign-in; run claude in a terminal and sign in."),
@@ -743,7 +742,7 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["LyricsSettingHelp"] = ("Müzik kartında sözleri gösterir. Şarkının adı, sanatçısı ve süresi LRCLIB'e (ücretsiz topluluk kitaplığı) gönderilir; kapalıyken hiçbir şey PC'den çıkmaz.", "Shows the words in the music card. The song's title, artist and length go to LRCLIB (a free community library); off, nothing leaves your PC."),
             ["PhoneLinkButton"] = ("Telefona gönder / telefondan al", "Send to phone / receive from phone"),
             ["PhoneLinkTitle"] = ("Telefon bağlantısı", "Phone link"),
-            ["PhoneLinkFiles"] = ("{0} dosya telefona hazır.", "{0} file(s) ready for the phone."),
+            ["PhoneLinkFiles.other"] = ("{0} dosya telefona hazır.", "{0} file(s) ready for the phone."),
             ["PhoneLinkNoFiles"] = ("Rafta dosya yok; yalnızca telefondan alabilirsin.", "No files on the shelf; you can only receive from the phone."),
             ["PhoneLinkHint"] = ("Telefonun kamerasıyla QR kodu tara. Telefon ve PC aynı Wi-Fi'de olmalı; Windows'ta ağ Özel olmalı. Pencereyi kapatınca bağlantı kapanır.", "Scan the code with the phone's camera. Phone and PC must be on the same Wi-Fi, with the network set to Private in Windows. Closing this window ends the link."),
             ["PhoneLinkOpenFolder"] = ("Alınan dosyalar klasörü", "Open received files folder"),
@@ -763,7 +762,7 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["BackupHelp"] = ("Tüm Dockhaven ayarlarını tek bir zip dosyasına kaydeder veya geri yükler.", "Saves all your Dockhaven settings to one zip file, or restores them (for a new PC)."),
             ["BackupSave"] = ("Yedekle…", "Back up…"),
             ["BackupRestore"] = ("Geri yükle…", "Restore…"),
-            ["BackupSaved"] = ("{0} ayar dosyası kaydedildi.", "Saved {0} settings file(s)."),
+            ["BackupSaved.other"] = ("{0} ayar dosyası kaydedildi.", "Saved {0} settings file(s)."),
             ["BackupSaveFailed"] = ("Dosya kaydedilemedi.", "Could not save the file."),
             ["BackupRestoreAsk"] = ("Bu ayarlar geri yüklensin ve Dockhaven yeniden başlatılsın mı? Mevcut ayarların bir yedek klasöründe saklanır. Yalnızca güvendiğin yedekleri geri yükle.", "Restore these settings and restart Dockhaven? Your current settings are kept in a backup folder. Only restore backups you made or trust."),
             ["BackupBad"] = ("Bu dosya geçerli bir Dockhaven ayar yedeği değil.", "This file is not a valid Dockhaven settings backup."),
@@ -914,14 +913,18 @@ public sealed partial class UiText : INotifyPropertyChanged
     private volatile AppLanguage _language;
     private IReadOnlyDictionary<string, string>? _overlay;
 
-    /// <summary>Language codes of the translated languages; their texts live in Assets/Lang/&lt;code&gt;.json (key or English text to translation).</summary>
-    internal static readonly IReadOnlyDictionary<AppLanguage, (string Code, string Name)> Translated = new Dictionary<AppLanguage, (string, string)>
-    {
-        [AppLanguage.Spanish] = ("es", "Español"), [AppLanguage.French] = ("fr", "Français"), [AppLanguage.German] = ("de", "Deutsch"),
-        [AppLanguage.Portuguese] = ("pt", "Português"), [AppLanguage.Russian] = ("ru", "Русский"), [AppLanguage.Persian] = ("fa", "فارسی"),
-        [AppLanguage.Urdu] = ("ur", "اردو"), [AppLanguage.Hindi] = ("hi", "हिन्दी"), [AppLanguage.Indonesian] = ("id", "Bahasa Indonesia"),
-        [AppLanguage.Chinese] = ("zh", "中文")
-    };
+    /// <summary>Every interface language, read from the [Language] lines of <see cref="AppLanguage"/>.</summary>
+    internal static readonly IReadOnlyDictionary<AppLanguage, LanguageInfo> Languages = Enum.GetValues<AppLanguage>().ToDictionary(
+        language => language,
+        language =>
+        {
+            var line = typeof(AppLanguage).GetField(language.ToString())!.GetCustomAttributes(typeof(LanguageAttribute), false).Cast<LanguageAttribute>().Single();
+            return new LanguageInfo(line.Code, line.Name, line.Rtl, line.Culture ?? line.Code, !line.BuiltIn);
+        });
+
+    /// <summary>The languages whose texts live in Assets/Lang/&lt;code&gt;.json (key or English text to translation).</summary>
+    internal static readonly IReadOnlyDictionary<AppLanguage, LanguageInfo> Translated =
+        Languages.Where(l => l.Value.HasFile).ToDictionary(l => l.Key, l => l.Value);
 
     private static IReadOnlyDictionary<string, string>? LoadOverlay(AppLanguage language)
     {

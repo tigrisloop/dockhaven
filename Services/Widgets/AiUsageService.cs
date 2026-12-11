@@ -343,8 +343,8 @@ public sealed partial class AiUsageService
         300 => UiText.Get("AiSession"),
         10080 => UiText.Get("AiWeekly"),
         >= 40000 and <= 46000 => UiText.Get("AiMonthly"),
-        < 1440 => UiText.Format("AiHoursWindow", minutes / 60),
-        _ => UiText.Format("AiDaysWindow", minutes / 1440)
+        < 1440 => UiText.Plural("AiHoursWindow", minutes / 60),
+        _ => UiText.Plural("AiDaysWindow", minutes / 1440)
     };
 
     private static IEnumerable<string> NewestSessionFiles(string root)

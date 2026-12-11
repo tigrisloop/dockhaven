@@ -97,7 +97,7 @@ public sealed class ShelfWidget : DockWidget
 
     private void Render()
     {
-        _caption.Text = _items.Count > 0 ? UiText.Format("ShelfCount", _items.Count) : UiText.Get("ShelfEmpty");
+        _caption.Text = _items.Count > 0 ? UiText.Plural("ShelfCount", _items.Count) : UiText.Get("ShelfEmpty");
         _list.Children.Clear();
         foreach (var path in _items.ToList()) _list.Children.Add(Row(path));
     }
