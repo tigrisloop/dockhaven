@@ -50,6 +50,22 @@ Useful developer flags: `--check <report>`, `--check-updater <report>`, `--setti
 
 Dockhaven replaces the Windows taskbar. If a test build leaves it hidden, run **Dockhaven Recovery.exe** (built next to the app) to bring it back.
 
+## Testing on Windows 10
+
+The installer needs Windows 11 (`MinVersion=10.0.22000` in `installer/Dockhaven.iss`), so Windows 10 testers use the portable build instead. Dockhaven is only tested on Windows 11; frosted glass and virtual desktop calls may behave differently on Windows 10. See [issue #8](https://github.com/tigrisloop/dockhaven/issues/8).
+
+1. Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and clone the repo.
+2. Build the portable folder with the `WindowsPortable` publish profile:
+
+   ```powershell
+   dotnet publish -c Release -p:PublishProfile=WindowsPortable -o out
+   ```
+
+3. **Before you start Dockhaven**, find `Dockhaven Recovery.exe` in `out` and keep it handy. Dockhaven hides the Windows taskbar, and Recovery brings it back.
+4. Run `out\Dockhaven.exe`. Try the dock, Settings, the Start menu, Alt+Tab and the widgets. Note what works, what looks wrong and what fails.
+5. Report with the **Windows 10 report** issue template: your Windows 10 build number (`winver`), monitor setup and scaling, and what worked or broke. Add `%LOCALAPPDATA%\Dockhaven\app.log` if something failed, after removing anything private.
+6. If the taskbar stays hidden after you close Dockhaven (or it crashes), run `Dockhaven Recovery.exe`.
+
 ## Pull requests
 
 1. Open or comment on an issue first for anything bigger than a small fix, so we agree on the approach.
