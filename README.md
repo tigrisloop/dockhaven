@@ -23,6 +23,8 @@ Free · open source · no account · no telemetry
 
 </div>
 
+**Read this page in your language** (short, machine-translated versions; corrections are welcome): [Türkçe](docs/readme/README.tr.md) · [العربية](docs/readme/README.ar.md) · [Español](docs/readme/README.es.md) · [Français](docs/readme/README.fr.md) · [Deutsch](docs/readme/README.de.md) · [Русский](docs/readme/README.ru.md) · [فارسی](docs/readme/README.fa.md) · [اردو](docs/readme/README.ur.md) · [हिन्दी](docs/readme/README.hi.md) · [Bahasa Indonesia](docs/readme/README.id.md) · [中文](docs/readme/README.zh.md) · [Português](docs/readme/README.pt.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md) · [繁體中文](docs/readme/README.zh-TW.md) · [Italiano](docs/readme/README.it.md) · [Nederlands](docs/readme/README.nl.md) · [Polski](docs/readme/README.pl.md) · [Українська](docs/readme/README.uk.md) · [Tiếng Việt](docs/readme/README.vi.md) · [ไทย](docs/readme/README.th.md) · [עברית](docs/readme/README.he.md) · [Bahasa Melayu](docs/readme/README.ms.md) · [বাংলা](docs/readme/README.bn.md) · [தமிழ்](docs/readme/README.ta.md) · [Svenska](docs/readme/README.sv.md) · [Dansk](docs/readme/README.da.md) · [Norsk bokmål](docs/readme/README.nb.md) · [Suomi](docs/readme/README.fi.md) · [Čeština](docs/readme/README.cs.md) · [Slovenčina](docs/readme/README.sk.md) · [Română](docs/readme/README.ro.md) · [Magyar](docs/readme/README.hu.md) · [Ελληνικά](docs/readme/README.el.md) · [Български](docs/readme/README.bg.md) · [Hrvatski](docs/readme/README.hr.md) · [Srpski](docs/readme/README.sr-Latn.md) · [Slovenščina](docs/readme/README.sl.md) · [Lietuvių](docs/readme/README.lt.md)
+
 **[Watch the 27-second launch film](docs/media/dockhaven-launch.mp4)**
 
 ## Why Dockhaven
@@ -106,7 +108,7 @@ Installed copies check GitHub 20 seconds after startup and every 6 hours, and fr
 | Windows integration | Win32 / DWM interop (P/Invoke), Windows media sessions, WMI |
 | Libraries | [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) (live wallpaper), [System.Management](https://www.nuget.org/packages/System.Management), [QRCoder](https://www.nuget.org/packages/QRCoder) |
 | Packaging | [Inno Setup 6](https://jrsoftware.org/isinfo.php) installer, self-contained single-file publish |
-| Tooling | GitHub Actions (build, release) and CodeQL code scanning (GitHub default setup), Python helper scripts in `tools/` for translations (`translate.py`, `check_lang.py`), xUnit unit tests in `Tests/` |
+| Tooling | GitHub Actions (build, release) and CodeQL code scanning (GitHub default setup), Python helper scripts in `tools/` for translations (`translate.py`, `translate_readme.py`, `check_lang.py`), xUnit unit tests in `Tests/` |
 
 ## Build from source
 

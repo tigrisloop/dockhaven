@@ -1,0 +1,47 @@
+[English](../../README.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [فارسی](README.fa.md) · [اردو](README.ur.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md) · [中文](README.zh.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [繁體中文](README.zh-TW.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [עברית](README.he.md) · [Bahasa Melayu](README.ms.md) · [বাংলা](README.bn.md) · [தமிழ்](README.ta.md) · [Svenska](README.sv.md) · [Dansk](README.da.md) · [Norsk bokmål](README.nb.md) · [Suomi](README.fi.md) · [Čeština](README.cs.md) · [Slovenčina](README.sk.md) · [Română](README.ro.md) · [Magyar](README.hu.md) · [Ελληνικά](README.el.md) · [Български](README.bg.md) · [Hrvatski](README.hr.md) · [Srpski](README.sr-Latn.md) · [Slovenščina](README.sl.md) · [Lietuvių](README.lt.md)
+
+> Esta página foi traduzida automaticamente. Correções são bem-vindas.
+
+# Dockhaven
+
+Dock de vidro fosco, barra de widgets e iniciador Iniciar para Windows 11.
+
+Gratuito · código aberto · sem conta · sem telemetria
+
+## Por que Dockhaven
+
+Dockhaven substitui a barra de tarefas do Windows por um dock sofisticado no estilo macOS e coloca os widgets do dia a dia que você precisa (música, previsão do tempo, relógio, bateria, prancheta, notas, momentos de oração) dentro dele. É um aplicativo único e independente: sem instalação .NET, sem conta, sem telemetria.
+
+## Recursos
+
+- Encaixe em qualquer borda da tela, com ampliação de ícones, indicadores de aplicativos em execução, visualizações de janelas, efeito de minimização, fixação de arrastar e soltar e ocultação automática inteligente.
+- Pode substituir a barra de tarefas do Windows. Uma ferramenta de recuperação coloca a barra de tarefas do Windows de volta se algo der errado.
+- Widgets: reprodutor de mídia com letras sincronizadas, previsão do tempo, relógios, bateria, CPU e RAM, volume, calendário, tarefas, notas, histórico da área de transferência com OCR, cronômetros e horários de oração.
+- Um iniciador inicial com pesquisa de aplicativos e pesquisa rápida para aplicativos, arquivos, cálculos e configurações do Windows.
+- Alternador Alt+Tab em quatro estilos: Flip 3D, Cover Flow, Carousel e Grid.
+- Nomes para leitores de tela, como Narrador, e acesso por teclado ao dock.
+- 40 idiomas, escolhidos em Configurações.
+- Notificações de atualização para novos lançamentos, com instalação automática opcional.
+
+## Instalar
+
+Baixe o instalador na [página de lançamentos](https://github.com/tigrisloop/dockhaven/releases/latest). Ele é instalado na sua conta de usuário do Windows e adiciona um desinstalador.
+
+Requisitos: Windows 11, 64 bits.
+
+As compilações ainda não foram assinadas por código, então o Windows pode mostrar "O Windows protegeu seu PC". Escolha "Mais informações" e depois "Executar mesmo assim".
+
+## Procura-se ajuda
+
+- Experimente Dockhaven no Windows 10 e relate o que funciona: [edição 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Teste 3 ou mais monitores, modo retrato e escala mista: [edição 7](https://github.com/tigrisloop/dockhaven/issues/7)
+- Revise os idiomas traduzidos automaticamente. Editar um arquivo JSON no GitHub é suficiente e nenhum código é necessário: [edição 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Adicione mais temas de aparência: [edição 13](https://github.com/tigrisloop/dockhaven/issues/13)
+
+## Contribuindo
+
+Dockhaven é construído abertamente e todos são bem-vindos para ajudar, com ou sem código. Leia [CONTRIBUTING.md](https://github.com/tigrisloop/dockhaven/blob/main/CONTRIBUTING.md) para configurar em alguns minutos. Perguntas e ideias são bem-vindas em [Discussões](https://github.com/tigrisloop/dockhaven/discussions).
+
+## Licença
+
+MIT. Consulte [LICENÇA](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).

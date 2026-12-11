@@ -1,0 +1,47 @@
+[English](../../README.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [فارسی](README.fa.md) · [اردو](README.ur.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md) · [中文](README.zh.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [繁體中文](README.zh-TW.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [עברית](README.he.md) · [Bahasa Melayu](README.ms.md) · [বাংলা](README.bn.md) · [தமிழ்](README.ta.md) · [Svenska](README.sv.md) · [Dansk](README.da.md) · [Norsk bokmål](README.nb.md) · [Suomi](README.fi.md) · [Čeština](README.cs.md) · [Slovenčina](README.sk.md) · [Română](README.ro.md) · [Magyar](README.hu.md) · [Ελληνικά](README.el.md) · [Български](README.bg.md) · [Hrvatski](README.hr.md) · [Srpski](README.sr-Latn.md) · [Slovenščina](README.sl.md) · [Lietuvių](README.lt.md)
+
+> Trang này được dịch bằng máy. Sửa chữa được chào đón.
+
+# Dockhaven
+
+Dock kính mờ, thanh widget và trình khởi chạy Start cho Windows 11.
+
+Miễn phí · mã nguồn mở · không cần tài khoản · không cần đo từ xa
+
+## Tại sao Dockhaven
+
+Dockhaven thay thế thanh tác vụ Windows bằng một dock kiểu macOS bóng bẩy và đặt các vật dụng hàng ngày bạn cần (âm nhạc, thời tiết, đồng hồ, pin, khay nhớ tạm, ghi chú, thời gian cầu nguyện) vào bên trong nó. Đây là một ứng dụng độc lập: không cần cài đặt .NET, không cần tài khoản, không cần đo từ xa.
+
+## Tính năng
+
+- Gắn vào bất kỳ cạnh màn hình nào với tính năng phóng to biểu tượng, chỉ báo ứng dụng đang chạy, xem trước cửa sổ, hiệu ứng thu nhỏ, ghim kéo và thả và tự động ẩn thông minh.
+- Có thể thay thế thanh tác vụ Windows. Công cụ Khôi phục sẽ đưa thanh tác vụ Windows trở lại nếu có sự cố.
+- Widget: trình phát đa phương tiện với lời bài hát được đồng bộ hóa, thời tiết, đồng hồ, pin, CPU và RAM, âm lượng, lịch, việc cần làm, ghi chú, lịch sử clipboard với OCR, bộ hẹn giờ và thời gian cầu nguyện.
+- Trình khởi chạy Bắt đầu với tìm kiếm ứng dụng và Tìm kiếm nhanh cho ứng dụng, tệp, phép tính và cài đặt Windows.
+- Bộ chuyển đổi Alt+Tab theo bốn kiểu: Flip 3D, Cover Flow, Carousel và Grid.
+- Tên cho trình đọc màn hình như Trình tường thuật và quyền truy cập bàn phím vào dock.
+- 40 ngôn ngữ, được chọn trong Cài đặt.
+- Thông báo cập nhật cho các bản phát hành mới, với cài đặt tự động tùy chọn.
+
+## Cài đặt
+
+Tải xuống trình cài đặt từ [Trang phát hành](https://github.com/tigrisloop/dockhaven/releases/latest). Nó cài đặt cho tài khoản người dùng Windows của bạn và thêm trình gỡ cài đặt.
+
+Yêu cầu: Windows 11, 64-bit.
+
+Các bản dựng chưa được ký mã nên Windows có thể hiển thị "Windows protected your PC". Chọn "Thông tin thêm", sau đó "Vẫn chạy".
+
+## Cần giúp đỡ
+
+- Hãy thử Dockhaven trên Windows 10 và báo cáo những gì hoạt động: [vấn đề 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Kiểm tra 3 màn hình trở lên, chế độ dọc và tỷ lệ hỗn hợp: [vấn đề 7](https://github.com/tigrisloop/dockhaven/issues/7)
+- Xem lại các ngôn ngữ được dịch bằng máy. Chỉnh sửa một tệp JSON trên GitHub là đủ và không cần mã: [vấn đề 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Thêm các chủ đề Giao diện khác: [số 13](https://github.com/tigrisloop/dockhaven/issues/13)
+
+## Đóng góp
+
+Dockhaven được xây dựng mở và mọi người đều được hoan nghênh trợ giúp, có hoặc không có mã. Đọc [CONTRIBUTING.md](https://github.com/tigrisloop/dockhaven/blob/main/CONTRIBUTING.md) để thiết lập sau vài phút. Các câu hỏi và ý tưởng đều được hoan nghênh trong [Thảo luận](https://github.com/tigrisloop/dockhaven/discussions).
+
+## Giấy phép
+
+MIT. Xem [GIẤY PHÉP](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).

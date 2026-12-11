@@ -1,0 +1,47 @@
+[English](../../README.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [فارسی](README.fa.md) · [اردو](README.ur.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md) · [中文](README.zh.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [繁體中文](README.zh-TW.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [עברית](README.he.md) · [Bahasa Melayu](README.ms.md) · [বাংলা](README.bn.md) · [தமிழ்](README.ta.md) · [Svenska](README.sv.md) · [Dansk](README.da.md) · [Norsk bokmål](README.nb.md) · [Suomi](README.fi.md) · [Čeština](README.cs.md) · [Slovenčina](README.sk.md) · [Română](README.ro.md) · [Magyar](README.hu.md) · [Ελληνικά](README.el.md) · [Български](README.bg.md) · [Hrvatski](README.hr.md) · [Srpski](README.sr-Latn.md) · [Slovenščina](README.sl.md) · [Lietuvių](README.lt.md)
+
+> 此页面是机器翻译的。欢迎指正。
+
+# Dockhaven
+
+适用于 Windows 11 的磨砂玻璃底座、小部件栏和“开始”启动器。
+
+免费·开源·无账户·无遥测
+
+## 为什么Dockhaven
+
+Dockhaven 用精美的 macOS 风格的底座取代了 Windows 任务栏，并将您需要的日常小部件（音乐、天气、时钟、电池、剪贴板、笔记、祈祷时间）放入其中。它是一个独立的应用程序：无需安装 .NET，无需帐户，无需遥测。
+
+## 特点
+
+- 停靠在任何屏幕边缘，具有图标放大、运行应用程序指示器、窗口预览、最小化效果、拖放固定和智能自动隐藏。
+- 可以替代Windows任务栏。如果出现任何问题，恢复工具会恢复 Windows 任务栏。
+- 小部件：带有同步歌词的媒体播放器、天气、时钟、电池、CPU 和 RAM、音量、日历、待办事项、笔记、带有 OCR 的剪贴板历史记录、计时器和祈祷时间。
+- 带有应用程序搜索功能的“开始”启动器，以及对应用程序、文件、计算和 Windows 设置的快速搜索。
+- Alt+Tab 切换器有四种样式：Flip 3D、Cover Flow、Carousel 和 Grid。
+- 屏幕阅读器的名称（例如“讲述人”）以及对扩展坞的键盘访问。
+- 40 种语言，可在“设置”中选择。
+- 新版本的更新通知，以及可选的自动安装。
+
+## 安装
+
+从[发布页面](https://github.com/tigrisloop/dockhaven/releases/latest)下载安装程序。它会为您的 Windows 用户帐户安装并添加卸载程序。
+
+要求：Windows 11，64 位。
+
+该版本尚未经过代码签名，因此 Windows 可能会显示“Windows 保护了您的电脑”。选择“更多信息”，然后选择“仍然运行”。
+
+## 需要帮助
+
+- 在 Windows 10 上尝试 Dockhaven 并报告有效方法：[issue 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- 测试 3 个或更多显示器、纵向模式和混合缩放：[问题 7](https://github.com/tigrisloop/dockhaven/issues/7)
+- 查看机器翻译的语言。在 GitHub 上编辑一个 JSON 文件就足够了，不需要任何代码：[issue 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- 添加更多外观主题：[issue 13](https://github.com/tigrisloop/dockhaven/issues/13)
+
+## 贡献
+
+Dockhaven 是开放构建的，欢迎每个人提供帮助，无论是否有代码。阅读 [CONTRIBUTING.md](https://github.com/tigrisloop/dockhaven/blob/main/CONTRIBUTING.md) 即可在几分钟内完成设置。欢迎在[讨论](https://github.com/tigrisloop/dockhaven/discussions)中提出问题和想法。
+
+## 许可证
+
+麻省理工学院。请参阅[许可证](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE)。

@@ -1,0 +1,47 @@
+[English](../../README.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [فارسی](README.fa.md) · [اردو](README.ur.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md) · [中文](README.zh.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [繁體中文](README.zh-TW.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [עברית](README.he.md) · [Bahasa Melayu](README.ms.md) · [বাংলা](README.bn.md) · [தமிழ்](README.ta.md) · [Svenska](README.sv.md) · [Dansk](README.da.md) · [Norsk bokmål](README.nb.md) · [Suomi](README.fi.md) · [Čeština](README.cs.md) · [Slovenčina](README.sk.md) · [Română](README.ro.md) · [Magyar](README.hu.md) · [Ελληνικά](README.el.md) · [Български](README.bg.md) · [Hrvatski](README.hr.md) · [Srpski](README.sr-Latn.md) · [Slovenščina](README.sl.md) · [Lietuvių](README.lt.md)
+
+> Táto stránka je strojovo preložená. Opravy sú vítané.
+
+# Dockhaven
+
+Dok z matného skla, panel miniaplikácií a spúšťač Štart pre Windows 11.
+
+Zadarmo · open source · bez účtu · bez telemetrie
+
+## Prečo Dockhaven
+
+Dockhaven nahrádza panel úloh systému Windows lešteným dokom v štýle macOS a vkladá do neho potrebné každodenné miniaplikácie (hudbu, počasie, hodiny, batériu, schránku, poznámky, časy modlitieb). Je to jediná samostatná aplikácia: žiadna inštalácia .NET, žiadny účet, žiadna telemetria.
+
+## Vlastnosti
+
+- Ukotvenie na ľubovoľnom okraji obrazovky so zväčšením ikony, indikátormi spustenej aplikácie, náhľadmi okien, efektom minimalizácie, pripnutím pretiahnutím a inteligentným automatickým skrytím.
+- Môže nahradiť panel úloh systému Windows. Nástroj na obnovenie vráti panel úloh systému Windows späť, ak sa niečo pokazí.
+- Widgety: prehrávač médií so synchronizovanými textami, počasie, hodiny, batéria, CPU a RAM, hlasitosť, kalendár, úlohy, poznámky, história schránky s OCR, časovače a časy modlitieb.
+- Spúšťač Štart s vyhľadávaním aplikácií a rýchlym vyhľadávaním aplikácií, súborov, výpočtov a nastavení systému Windows.
+- Prepínač Alt+Tab v štyroch štýloch: Flip 3D, Cover Flow, Carousel a Grid.
+- Názvy pre čítačky obrazovky, ako je Moderátor, a prístup klávesnice k doku.
+- 40 jazykov vybratých v Nastaveniach.
+- Aktualizácia upozornení na nové vydania s voliteľnou automatickou inštaláciou.
+
+## Inštalovať
+
+Stiahnite si inštalačný program zo stránky [Releases]](https://github.com/tigrisloop/dockhaven/releases/latest). Nainštaluje sa pre váš používateľský účet Windows a pridá odinštalačný program.
+
+Požiadavky: Windows 11, 64-bit.
+
+Zostavy ešte nie sú podpísané kódom, takže systém Windows môže zobrazovať „Windows ochránil váš počítač“. Vyberte možnosť „Viac informácií“ a potom „Spustiť“.
+
+## Hľadá sa pomoc
+
+- Vyskúšajte Dockhaven v systéme Windows 10 a nahláste, čo funguje: [vydanie 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Test 3 alebo viacerých displejov, režim na výšku a zmiešané škálovanie: [vydanie 7](https://github.com/tigrisloop/dockhaven/issues/7)
+- Skontrolujte jazyky preložené strojom. Stačí upraviť jeden súbor JSON na GitHub a nie je potrebný žiadny kód: [vydanie 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Pridať ďalšie motívy vzhľadu: [vydanie 13](https://github.com/tigrisloop/dockhaven/issues/13)
+
+## Prispievanie
+
+Dockhaven je postavený na otvorenom priestranstve a každý môže pomôcť, s kódom alebo bez neho. Prečítajte si [CONTRIBUTING.md](https://github.com/tigrisloop/dockhaven/blob/main/CONTRIBUTING.md) a za pár minút ho nastavíte. Otázky a nápady sú vítané v [Diskusie](https://github.com/tigrisloop/dockhaven/discussions).
+
+## Licencia
+
+MIT. Pozrite si [LICENCIA](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).

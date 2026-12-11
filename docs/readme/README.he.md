@@ -1,0 +1,47 @@
+[English](../../README.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [فارسی](README.fa.md) · [اردو](README.ur.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md) · [中文](README.zh.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [繁體中文](README.zh-TW.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [עברית](README.he.md) · [Bahasa Melayu](README.ms.md) · [বাংলা](README.bn.md) · [தமிழ்](README.ta.md) · [Svenska](README.sv.md) · [Dansk](README.da.md) · [Norsk bokmål](README.nb.md) · [Suomi](README.fi.md) · [Čeština](README.cs.md) · [Slovenčina](README.sk.md) · [Română](README.ro.md) · [Magyar](README.hu.md) · [Ελληνικά](README.el.md) · [Български](README.bg.md) · [Hrvatski](README.hr.md) · [Srpski](README.sr-Latn.md) · [Slovenščina](README.sl.md) · [Lietuvių](README.lt.md)
+
+> דף זה תורגם במכונה. תיקונים יתקבלו בברכה.
+
+# Dockhaven
+
+מזגן זכוכית חלבית, סרגל ווידג'טים ומשגר התחל עבור Windows 11.
+
+חינם · קוד פתוח · ללא חשבון · ללא טלמטריה
+
+## למה Dockhaven
+
+Dockhaven מחליף את שורת המשימות של Windows במעגן מלוטש בסגנון macOS ומכניס בתוכו את הווידג'טים היומיומיים שאתה צריך (מוזיקה, מזג אוויר, שעון, סוללה, לוח, הערות, זמני תפילה). זוהי אפליקציה עצמאית אחת: ללא התקנת NET, ללא חשבון, ללא טלמטריה.
+
+## תכונות
+
+- עגינה בכל קצה מסך, עם הגדלה של סמלים, מחווני אפליקציה, תצוגות מקדימות של חלונות, אפקט מזעור, הצמדת גרירה ושחרור והסתרה אוטומטית חכמה.
+- יכול להחליף את שורת המשימות של Windows. כלי שחזור מחזיר את שורת המשימות של Windows אם משהו משתבש.
+- ווידג'טים: נגן מדיה עם מילים מסונכרנות, מזג אוויר, שעונים, סוללה, מעבד ו-RAM, נפח, לוח שנה, מטלות, הערות, היסטוריית לוח עם OCR, טיימרים וזמני תפילה.
+- משגר התחל עם חיפוש אפליקציות וחיפוש מהיר עבור אפליקציות, קבצים, חישובים והגדרות Windows.
+- מחליף Alt+Tab בארבעה סגנונות: Flip 3D, Cover Flow, Carousel ו-Grid.
+- שמות לקוראי מסך כגון Narrator וגישה למקלדת לרציף.
+- 40 שפות, שנבחרו בהגדרות.
+- עדכן התראות עבור מהדורות חדשות, עם התקנה אוטומטית אופציונלית.
+
+## התקן
+
+הורד את תוכנית ההתקנה מ[דף השחרורים](https://github.com/tigrisloop/dockhaven/releases/latest). זה מותקן עבור חשבון המשתמש שלך ב-Windows ומוסיף מסיר התקנה.
+
+דרישות: Windows 11, 64 סיביות.
+
+ה-builds עדיין לא חתומים בקוד, כך ש-Windows עשוי להציג "Windows הגן על המחשב שלך". בחר "מידע נוסף", ולאחר מכן "הפעל בכל זאת".
+
+## דרושה עזרה
+
+- נסה את Dockhaven ב-Windows 10 ודווח מה עובד: [גיליון 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- בדוק 3 צגים או יותר, מצב דיוקן ושינוי קנה מידה מעורב: [גיליון 7](https://github.com/tigrisloop/dockhaven/issues/7)
+- סקור את השפות המתורגמות במכונה. עריכת קובץ JSON אחד ב-GitHub מספיקה, ואין צורך בקוד: [בעיה 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- הוסף עוד ערכות נושא למראה: [גיליון 13](https://github.com/tigrisloop/dockhaven/issues/13)
+
+## תורם
+
+Dockhaven בנוי בשטח פתוח וכולם מוזמנים לעזור, עם או בלי קוד. קרא את [CONTRIBUTING.md](https://github.com/tigrisloop/dockhaven/blob/main/CONTRIBUTING.md) כדי להתקין תוך מספר דקות. שאלות ורעיונות יתקבלו בברכה ב[דיונים](https://github.com/tigrisloop/dockhaven/discussions).
+
+## רישיון
+
+MIT. ראה [רישיון](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).

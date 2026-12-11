@@ -1,0 +1,47 @@
+[English](../../README.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [فارسی](README.fa.md) · [اردو](README.ur.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md) · [中文](README.zh.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [繁體中文](README.zh-TW.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [עברית](README.he.md) · [Bahasa Melayu](README.ms.md) · [বাংলা](README.bn.md) · [தமிழ்](README.ta.md) · [Svenska](README.sv.md) · [Dansk](README.da.md) · [Norsk bokmål](README.nb.md) · [Suomi](README.fi.md) · [Čeština](README.cs.md) · [Slovenčina](README.sk.md) · [Română](README.ro.md) · [Magyar](README.hu.md) · [Ελληνικά](README.el.md) · [Български](README.bg.md) · [Hrvatski](README.hr.md) · [Srpski](README.sr-Latn.md) · [Slovenščina](README.sl.md) · [Lietuvių](README.lt.md)
+
+> یہ صفحہ مشینی ترجمہ شدہ ہے۔ تصحیحیں خوش آئند ہیں۔
+
+# Dockhaven
+
+ونڈوز 11 کے لیے ایک فراسٹڈ گلاس ڈاک، ویجیٹ بار اور اسٹارٹ لانچر۔
+
+مفت · اوپن سورس · کوئی اکاؤنٹ نہیں · کوئی ٹیلی میٹری نہیں۔
+
+## کیوں Dockhaven
+
+Dockhaven ونڈوز ٹاسک بار کو پالش، macOS طرز کی گودی سے بدل دیتا ہے اور اس کے اندر آپ کو درکار روزمرہ کے ویجٹ (موسیقی، موسم، گھڑی، بیٹری، کلپ بورڈ، نوٹس، نماز کے اوقات) رکھتا ہے۔ یہ ایک واحد خود ساختہ ایپ ہے: کوئی .NET انسٹال نہیں، کوئی اکاؤنٹ نہیں، کوئی ٹیلی میٹری نہیں۔
+
+## خصوصیات
+
+- آئیکن میگنیفیکیشن، رننگ ایپ انڈیکیٹرز، ونڈو پریویو، کم سے کم اثر، ڈریگ اینڈ ڈراپ پننگ اور اسمارٹ آٹو ہائیڈ کے ساتھ کسی بھی اسکرین کے کنارے پر ڈاک کریں۔
+- ونڈوز ٹاسک بار کی جگہ لے سکتا ہے۔ ریکوری ٹول اگر کچھ غلط ہو جائے تو ونڈوز ٹاسک بار کو واپس رکھتا ہے۔
+- وجیٹس: میڈیا پلیئر جس میں مطابقت پذیر دھن، موسم، گھڑیاں، بیٹری، سی پی یو اور ریم، والیوم، کیلنڈر، ٹو ڈو، نوٹس، او سی آر کے ساتھ کلپ بورڈ کی تاریخ، ٹائمرز اور نماز کے اوقات۔
+- ایپ تلاش کے ساتھ ایک اسٹارٹ لانچر، اور ایپس، فائلوں، حساب کتابوں اور ونڈوز کی ترتیبات کے لیے فوری تلاش۔
+- چار طرزوں میں Alt+Tab سوئچر: فلپ 3D، کور فلو، کیروسل اور گرڈ۔
+- اسکرین ریڈرز کے نام جیسے کہ راوی، اور گودی تک کی بورڈ تک رسائی۔
+- ترتیبات میں منتخب کردہ 40 زبانیں۔
+- اختیاری خودکار انسٹال کے ساتھ نئی ریلیز کے لیے اطلاعات کو اپ ڈیٹ کریں۔
+
+## انسٹال کریں۔
+
+انسٹالر کو [ریلیز پیج](https://github.com/tigrisloop/dockhaven/releases/latest) سے ڈاؤن لوڈ کریں۔ یہ آپ کے ونڈوز صارف اکاؤنٹ کے لیے انسٹال ہوتا ہے اور ایک ان انسٹالر کو شامل کرتا ہے۔
+
+تقاضے: ونڈوز 11، 64 بٹ۔
+
+تعمیرات ابھی تک کوڈ پر دستخط شدہ نہیں ہیں، لہذا ونڈوز دکھا سکتا ہے "ونڈوز نے آپ کے کمپیوٹر کو محفوظ کیا"۔ "مزید معلومات" کا انتخاب کریں، پھر "بہرحال چلائیں"۔
+
+## مدد مطلوب تھی۔
+
+- ونڈوز 10 پر Dockhaven کو آزمائیں اور رپورٹ کریں کہ کیا کام کرتا ہے: [مسئلہ 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- ٹیسٹ 3 یا اس سے زیادہ ڈسپلے، پورٹریٹ موڈ اور مخلوط اسکیلنگ: [مسئلہ 7](https://github.com/tigrisloop/dockhaven/issues/7)
+- مشین سے ترجمہ شدہ زبانوں کا جائزہ لیں۔ GitHub پر ایک JSON فائل میں ترمیم کرنا کافی ہے، اور کسی کوڈ کی ضرورت نہیں ہے: [مسئلہ 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- مزید ظاہری تھیمز شامل کریں: [مسئلہ 13](https://github.com/tigrisloop/dockhaven/issues/13)
+
+## تعاون کرنا
+
+Dockhaven کھلے میں بنایا گیا ہے اور ہر کسی کو کوڈ کے ساتھ یا اس کے بغیر مدد کے لیے خوش آمدید کہا جاتا ہے۔ چند منٹوں میں سیٹ اپ کرنے کے لیے [CONTRIBUTING.md](https://github.com/tigrisloop/dockhaven/blob/main/CONTRIBUTING.md) پڑھیں۔ سوالات اور خیالات کا [مذاکرات](https://github.com/tigrisloop/dockhaven/discussions) میں خیرمقدم ہے۔
+
+## لائسنس
+
+MIT. See [LICENSE](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).

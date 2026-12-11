@@ -1,0 +1,47 @@
+[English](../../README.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [فارسی](README.fa.md) · [اردو](README.ur.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md) · [中文](README.zh.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [繁體中文](README.zh-TW.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [עברית](README.he.md) · [Bahasa Melayu](README.ms.md) · [বাংলা](README.bn.md) · [தமிழ்](README.ta.md) · [Svenska](README.sv.md) · [Dansk](README.da.md) · [Norsk bokmål](README.nb.md) · [Suomi](README.fi.md) · [Čeština](README.cs.md) · [Slovenčina](README.sk.md) · [Română](README.ro.md) · [Magyar](README.hu.md) · [Ελληνικά](README.el.md) · [Български](README.bg.md) · [Hrvatski](README.hr.md) · [Srpski](README.sr-Latn.md) · [Slovenščina](README.sl.md) · [Lietuvių](README.lt.md)
+
+> Halaman ini diterjemahkan mesin. Pembetulan dialu-alukan.
+
+# Dockhaven
+
+Dok kaca beku, bar widget dan pelancar Mula untuk Windows 11.
+
+Percuma · sumber terbuka · tiada akaun · tiada telemetri
+
+## Mengapa Dockhaven
+
+Dockhaven menggantikan bar tugas Windows dengan dok gaya macOS yang digilap dan meletakkan widget harian yang anda perlukan (muzik, cuaca, jam, bateri, papan keratan, nota, waktu solat) di dalamnya. Ia adalah satu apl serba lengkap: tiada pemasangan .NET, tiada akaun, tiada telemetri.
+
+## Ciri-ciri
+
+- Dok pada mana-mana tepi skrin, dengan pembesaran ikon, penunjuk apl berjalan, pratonton tetingkap, kesan minimumkan, penyematan seret dan lepas dan sembunyikan automatik pintar.
+- Boleh menggantikan bar tugas Windows. Alat Pemulihan meletakkan bar tugas Windows kembali jika ada masalah.
+- Widget: pemain media dengan lirik disegerakkan, cuaca, jam, bateri, CPU dan RAM, kelantangan, kalendar, tugasan, nota, sejarah papan keratan dengan OCR, pemasa dan waktu solat.
+- Pelancar Mula dengan carian apl dan Carian Pantas untuk apl, fail, pengiraan dan tetapan Windows.
+- Penukar Alt+Tab dalam empat gaya: Flip 3D, Cover Flow, Carousel dan Grid.
+- Nama untuk pembaca skrin seperti Narator dan akses papan kekunci kepada dok.
+- 40 bahasa, dipilih dalam Tetapan.
+- Kemas kini pemberitahuan untuk keluaran baharu, dengan pemasangan automatik pilihan.
+
+## Pasang
+
+Muat turun pemasang dari [Halaman Keluaran](https://github.com/tigrisloop/dockhaven/releases/latest). Ia dipasang untuk akaun pengguna Windows anda dan menambah penyahpasang.
+
+Keperluan: Windows 11, 64-bit.
+
+Binaan belum ditandatangani kod lagi, jadi Windows mungkin menunjukkan "Windows melindungi PC anda". Pilih "Maklumat lanjut", kemudian "Jalankan juga".
+
+## Bantuan dikehendaki
+
+- Cuba Dockhaven pada Windows 10 dan laporkan perkara yang berkesan: [isu 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Uji 3 atau lebih paparan, mod potret dan penskalaan bercampur: [isu 7](https://github.com/tigrisloop/dockhaven/issues/7)
+- Semak bahasa terjemahan mesin. Mengedit satu fail JSON pada GitHub sudah memadai dan tiada kod diperlukan: [isu 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Tambahkan lagi tema Penampilan: [isu 13](https://github.com/tigrisloop/dockhaven/issues/13)
+
+## Menyumbang
+
+Dockhaven dibina secara terbuka dan semua orang dialu-alukan untuk membantu, dengan atau tanpa kod. Baca [CONTRIBUTING.md](https://github.com/tigrisloop/dockhaven/blob/main/CONTRIBUTING.md) untuk menyediakan dalam beberapa minit. Soalan dan idea dialu-alukan dalam [Perbincangan](https://github.com/tigrisloop/dockhaven/discussions).
+
+## Lesen
+
+MIT. Lihat [LESEN](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).

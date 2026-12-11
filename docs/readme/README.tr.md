@@ -1,0 +1,47 @@
+[English](../../README.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [فارسی](README.fa.md) · [اردو](README.ur.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md) · [中文](README.zh.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [繁體中文](README.zh-TW.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [עברית](README.he.md) · [Bahasa Melayu](README.ms.md) · [বাংলা](README.bn.md) · [தமிழ்](README.ta.md) · [Svenska](README.sv.md) · [Dansk](README.da.md) · [Norsk bokmål](README.nb.md) · [Suomi](README.fi.md) · [Čeština](README.cs.md) · [Slovenčina](README.sk.md) · [Română](README.ro.md) · [Magyar](README.hu.md) · [Ελληνικά](README.el.md) · [Български](README.bg.md) · [Hrvatski](README.hr.md) · [Srpski](README.sr-Latn.md) · [Slovenščina](README.sl.md) · [Lietuvių](README.lt.md)
+
+> Bu sayfa makine çevirisidir. Düzeltmeler memnuniyetle karşılanır.
+
+# Dockhaven
+
+Windows 11 için buzlu camdan yapılmış bir dock, widget çubuğu ve Başlat başlatıcısı.
+
+Ücretsiz · açık kaynak · hesap yok · telemetri yok
+
+## Neden Dockhaven
+
+Dockhaven, Windows görev çubuğunu gösterişli, macOS tarzı bir dock ile değiştirir ve günlük ihtiyaç duyduğunuz widget'ları (müzik, hava durumu, saat, pil, pano, notlar, namaz vakitleri) içine yerleştirir. Bu, bağımsız bir uygulamadır: .NET kurulumu yok, hesap yok, telemetri yok.
+
+## Özellikler
+
+- Simge büyütme, çalışan uygulama göstergeleri, pencere önizlemeleri, simge durumuna küçültme efekti, sürükle ve bırak sabitleme ve akıllı otomatik gizleme özellikleriyle ekranın herhangi bir kenarına sabitleyin.
+- Windows görev çubuğunu değiştirebilir. Kurtarma aracı, bir şeyler ters giderse Windows görev çubuğunu geri koyar.
+- Widget'lar: senkronize şarkı sözleri, hava durumu, saatler, pil, CPU ve RAM, ses seviyesi, takvim, yapılacaklar, notlar, OCR ile pano geçmişi, zamanlayıcılar ve namaz vakitleri içeren medya oynatıcı.
+- Uygulama arama ve uygulamalar, dosyalar, hesaplamalar ve Windows ayarları için Hızlı Arama özelliğine sahip bir Başlangıç başlatıcısı.
+- Dört stilde Alt+Tab değiştirici: Flip 3D, Cover Flow, Carousel ve Grid.
+- Ekran Okuyucusu gibi ekran okuyucuların adları ve dock'a klavye erişimi.
+- Ayarlar'da seçilen 40 dil.
+- İsteğe bağlı otomatik yüklemeyle yeni sürümler için bildirimleri güncelleyin.
+
+## Düzenlemek
+
+Yükleyiciyi [Sürümler sayfasından](https://github.com/tigrisloop/dockhaven/releases/latest) indirin. Windows kullanıcı hesabınız için yüklenir ve bir kaldırıcı ekler.
+
+Gereksinimler: Windows 11, 64 bit.
+
+Yapılar henüz kod imzalı olmadığından Windows "Windows bilgisayarınızı korudu" mesajını gösterebilir. "Daha fazla bilgi"yi ve ardından "Yine de çalıştır"ı seçin.
+
+## Yardım aranıyor
+
+- Windows 10'da Dockhaven deneyin ve neyin işe yaradığını bildirin: [issue 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- 3 veya daha fazla ekranı, portre modunu ve karışık ölçeklendirmeyi test edin: [sorun 7](https://github.com/tigrisloop/dockhaven/issues/7)
+- Makine tarafından çevrilen dilleri inceleyin. GitHub'da bir JSON dosyasını düzenlemek yeterlidir ve kod gerekmez: [issue 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Daha fazla Görünüm teması ekleyin: [sayı 13](https://github.com/tigrisloop/dockhaven/issues/13)
+
+## Katkıda Bulunmak
+
+Dockhaven açık olarak oluşturulmuştur ve kodlu veya kodsuz olarak herkes yardım edebilir. Birkaç dakika içinde kuruluma başlamak için [CONTRIBUTING.md](https://github.com/tigrisloop/dockhaven/blob/main/CONTRIBUTING.md) okuyun. Sorular ve fikirler [Tartışmalar](https://github.com/tigrisloop/dockhaven/discussions)'a açıktır.
+
+## Lisans
+
+MİT. Bkz. [LİSANS](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).

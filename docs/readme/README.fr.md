@@ -1,0 +1,47 @@
+[English](../../README.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [فارسی](README.fa.md) · [اردو](README.ur.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md) · [中文](README.zh.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [繁體中文](README.zh-TW.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Українська](README.uk.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [עברית](README.he.md) · [Bahasa Melayu](README.ms.md) · [বাংলা](README.bn.md) · [தமிழ்](README.ta.md) · [Svenska](README.sv.md) · [Dansk](README.da.md) · [Norsk bokmål](README.nb.md) · [Suomi](README.fi.md) · [Čeština](README.cs.md) · [Slovenčina](README.sk.md) · [Română](README.ro.md) · [Magyar](README.hu.md) · [Ελληνικά](README.el.md) · [Български](README.bg.md) · [Hrvatski](README.hr.md) · [Srpski](README.sr-Latn.md) · [Slovenščina](README.sl.md) · [Lietuvių](README.lt.md)
+
+> Cette page est traduite automatiquement. Les corrections sont les bienvenues.
+
+# Dockhaven
+
+Un dock en verre dépoli, une barre de widgets et un lanceur Démarrer pour Windows 11.
+
+Gratuit · open source · pas de compte · pas de télémétrie
+
+## Pourquoi Dockhaven
+
+Dockhaven remplace la barre des tâches Windows par un dock raffiné de style macOS et y place les widgets quotidiens dont vous avez besoin (musique, météo, horloge, batterie, presse-papiers, notes, heures de prière). Il s'agit d'une seule application autonome : pas d'installation .NET, pas de compte, pas de télémétrie.
+
+## Caractéristiques
+
+- Ancrez-vous sur n'importe quel bord de l'écran, avec un grossissement des icônes, des indicateurs d'application en cours d'exécution, des aperçus des fenêtres, un effet de réduction, un épinglage par glisser-déposer et un masquage automatique intelligent.
+- Peut remplacer la barre des tâches Windows. Un outil de récupération rétablit la barre des tâches Windows en cas de problème.
+- Widgets : lecteur multimédia avec paroles synchronisées, météo, horloges, batterie, CPU et RAM, volume, calendrier, tâches, notes, historique du presse-papiers avec OCR, minuteries et heures de prière.
+- Un lanceur de démarrage avec recherche d'applications et recherche rapide d'applications, de fichiers, de calculs et de paramètres Windows.
+- Sélecteur Alt+Tab dans quatre styles : Flip 3D, Cover Flow, Carousel et Grid.
+- Noms des lecteurs d'écran tels que Narrateur et accès clavier au dock.
+- 40 langues, choisies dans Paramètres.
+- Notifications de mise à jour pour les nouvelles versions, avec une installation automatique facultative.
+
+## Installer
+
+Téléchargez le programme d'installation à partir de la [Page des versions](https://github.com/tigrisloop/dockhaven/releases/latest). Il s'installe pour votre compte utilisateur Windows et ajoute un programme de désinstallation.
+
+Exigences : Windows 11, 64 bits.
+
+Les versions ne sont pas encore signées par code, donc Windows peut afficher « Windows a protégé votre PC ». Choisissez « Plus d'infos », puis « Exécuter quand même ».
+
+## Aide recherchée
+
+- Essayez Dockhaven sur Windows 10 et signalez ce qui fonctionne : [numéro 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Testez 3 écrans ou plus, mode portrait et mise à l'échelle mixte : [numéro 7](https://github.com/tigrisloop/dockhaven/issues/7)
+- Passez en revue les langues traduites automatiquement. La modification d'un fichier JSON sur GitHub suffit et aucun code n'est nécessaire : [numéro 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Ajoutez plus de thèmes d'apparence : [numéro 13](https://github.com/tigrisloop/dockhaven/issues/13)
+
+## Contribuer
+
+Dockhaven est construit à l'air libre et tout le monde est invité à aider, avec ou sans code. Lisez [CONTRIBUTING.md](https://github.com/tigrisloop/dockhaven/blob/main/CONTRIBUTING.md) pour vous installer en quelques minutes. Les questions et les idées sont les bienvenues dans les [Discussions](https://github.com/tigrisloop/dockhaven/discussions).
+
+## Licence
+
+MIT. Voir [LICENCE](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).
