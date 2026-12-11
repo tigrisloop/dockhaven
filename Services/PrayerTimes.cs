@@ -52,6 +52,12 @@ internal static class PrayerTimes
         var url = "https://api.aladhan.com/v1/timings/" + day.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)
             + FormattableString.Invariant($"?latitude={lat:0.0000}&longitude={lon:0.0000}&method={Method}&school={(Hanafi ? 1 : 0)}");
         var json = await WidgetHttp.Client.GetStringAsync(url, token).ConfigureAwait(false);
+        return ParseTimings(json);
+    }
+
+    /// <summary>Reads the day's times out of an Aladhan reply.</summary>
+    internal static Dictionary<string, TimeSpan> ParseTimings(string json)
+    {
         using var document = JsonDocument.Parse(json);
         var timings = document.RootElement.GetProperty("data").GetProperty("timings");
         var times = new Dictionary<string, TimeSpan>();
