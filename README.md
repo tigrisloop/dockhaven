@@ -132,7 +132,7 @@ On a fresh profile the installer offers to replace the Windows taskbar. You can 
 
 ### Updates
 
-Installed copies check GitHub 20 seconds after startup and every 6 hours, and from **Settings → About Dockhaven → Check for updates**. Each new release is announced once (turn this off in **Settings → App options → Updates**). Dockhaven asks before downloading unless you switch on **Install updates automatically** (off by default; skipped while a full-screen app is in front). It verifies the installer's SHA-256, then closes and runs it. Once the package is listed in winget, `winget upgrade tigrisloop.Dockhaven` also works. Update a locally built portable copy by replacing its files while Dockhaven is closed.
+Installed copies check GitHub 20 seconds after startup and every 6 hours, and from **Settings → About Dockhaven → Check for updates**. Each new release is announced once (turn this off in **Settings → App options → Updates**). Dockhaven asks before downloading unless you switch on **Install updates automatically** (off by default; skipped while a full-screen app is in front). It verifies the installer's SHA-256, then closes and runs it. Once the package is listed in winget, `winget upgrade tigrisloop.Dockhaven` also works. For the portable edition, download the matching ZIP from Releases and extract it to a folder. To update it, replace its files while Dockhaven is closed.
 
 ## Built with
 
@@ -186,7 +186,7 @@ git tag -a v1.1.1 -m "Dockhaven 1.1.1"
 git push origin main v1.1.1
 ```
 
-The [release workflow](.github/workflows/release.yml) compiles the installer from the self-contained build, runs the updater checks, and uploads the installer to GitHub Releases. For a local portable copy, keep `Dockhaven.exe` and `Dockhaven Recovery.exe` together from the same build.
+The [release workflow](.github/workflows/release.yml) compiles the installer from the self-contained build, runs the updater checks, and publishes the installer and portable ZIP to GitHub Releases. For a local portable copy, keep `Dockhaven.exe` and `Dockhaven Recovery.exe` together from the same build.
 
 ## Privacy and security
 
