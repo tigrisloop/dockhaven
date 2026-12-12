@@ -35,6 +35,9 @@ public class LyricsTests
     [Theory]
     [InlineData("Rick Astley - Never Gonna Give You Up (Official Music Video)", "", "Never Gonna Give You Up", "Rick Astley")]
     [InlineData("Never Gonna Give You Up", "Rick Astley - Topic", "Never Gonna Give You Up", "Rick Astley")]
+    [InlineData("The Weeknd - Blinding Lights (Official Video)", "TheWeekndVEVO", "Blinding Lights", "The Weeknd")]
+    [InlineData("An Artist – A Song [Official Audio]", "@AnArtistOfficial", "A Song", "An Artist")]
+    [InlineData("One - Two", "OtherArtistVEVO", "One - Two", "OtherArtistVEVO")]
     [InlineData("One - Two", "Known Artist", "One - Two", "Known Artist")]
     public void BrowserMetadataIsPreparedForLyricsSearch(string title, string artist, string expectedTitle, string expectedArtist) =>
         Assert.Equal((expectedTitle, expectedArtist), Lyrics.SearchMetadata(title, artist));

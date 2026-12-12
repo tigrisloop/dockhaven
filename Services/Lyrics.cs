@@ -20,6 +20,7 @@ internal static class Lyrics
     private static readonly HttpClient Http = CreateClient();
     private static readonly ConcurrentDictionary<string, Line[]> Cache = [];
     private static readonly Regex Stamp = new(@"\[(\d+):(\d+(?:[.,]\d+)?)\]", RegexOptions.Compiled);
+    private static readonly Regex ChannelPunctuation = new(@"[^\p{L}\p{M}\p{N}]", RegexOptions.Compiled);
     // "(Official Video)", "[Lyrics]", "ft. X" and the like keep songs from being found.
     private static readonly Regex Noise = new(@"\s*[\(\[][^)\]]*(official|video|lyric|audio|visuali[sz]er|remaster|hd|4k)[^)\]]*[\)\]]|\s*[-|]\s*topic$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
@@ -65,8 +66,19 @@ internal static class Lyrics
         title = Noise.Replace(title, "").Trim();
         artist = Noise.Replace(artist, "").Trim();
         var split = new Regex(@"\s+[-–—]\s+").Split(title, 2);
-        return split.Length == 2 && (artist.Length == 0 || artist.Equals(split[0], StringComparison.OrdinalIgnoreCase))
+        return split.Length == 2 && (artist.Length == 0 || MatchesArtist(split[0], artist))
             ? (split[1], split[0]) : (title, artist);
+    }
+
+    private static bool MatchesArtist(string titleArtist, string channel)
+    {
+        if (channel.Equals(titleArtist, StringComparison.OrdinalIgnoreCase)) return true;
+
+        // YouTube can report an artist's channel handle in place of the artist name.
+        var name = ChannelPunctuation.Replace(titleArtist, "").ToUpperInvariant();
+        var handle = ChannelPunctuation.Replace(channel, "").ToUpperInvariant();
+        return name.Length > 0 && (handle == name || handle == name + "VEVO" ||
+            handle == name + "OFFICIAL" || handle == name + "OFFICIALCHANNEL");
     }
 
     private static async Task<Line[]> Read(string url, string title = "", string artist = "", double seconds = 0)
