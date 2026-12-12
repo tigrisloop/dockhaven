@@ -82,7 +82,7 @@ internal sealed partial class AltTabSwitcher
                 var card = new StackPanel { Width = 142 };
                 card.Children.Add(image);
                 card.Children.Add(new TextBlock { Text = entry.Title, TextTrimming = TextTrimming.CharacterEllipsis });
-                card.Children.Add(new TextBlock { Text = entry.Process, Opacity = .75 });
+                card.Children.Add(new TextBlock { Text = entry.Process });
                 var button = new Button { Content = card, Padding = new Thickness(8), Margin = new Thickness(0, 0, 8, 8) };
                 AutomationProperties.SetName(button, $"{entry.Title}, {entry.Process}");
                 button.Click += (_, _) => { window.Close(); ActivateEntry(entry); };

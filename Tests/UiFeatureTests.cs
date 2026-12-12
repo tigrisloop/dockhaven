@@ -27,6 +27,32 @@ public class UiFeatureTests
         Assert.Equal(allowed, ShortcutPolicy.Allowed(target));
 
     [Fact]
+    public void PresetTextRemainsReadableOnItsSurfaces()
+    {
+        foreach (var theme in ThemeStyles.All.Where(theme => theme.Id != ThemeStyles.Glass))
+        foreach (var text in new[] { theme.Text, theme.TextSecondary })
+        foreach (var surface in new[] { theme.DockTop, theme.DockBottom, theme.Tile, theme.Popup })
+        {
+            var foreground = Luminance(text);
+            var background = Luminance(surface);
+            var ratio = (Math.Max(foreground, background) + .05) / (Math.Min(foreground, background) + .05);
+            Assert.True(ratio >= 4.5, $"{theme.Id}: {text} on {surface} has {ratio:F2}:1 contrast.");
+        }
+
+        static double Luminance(string hex)
+        {
+            static double Linear(byte channel)
+            {
+                var value = channel / 255d;
+                return value <= .04045 ? value / 12.92 : Math.Pow((value + .055) / 1.055, 2.4);
+            }
+
+            var color = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex);
+            return .2126 * Linear(color.R) + .7152 * Linear(color.G) + .0722 * Linear(color.B);
+        }
+    }
+
+    [Fact]
     public void DiagnosticDraftAllowsOnlyAValidCrashCode()
     {
         var file = Path.GetTempFileName();

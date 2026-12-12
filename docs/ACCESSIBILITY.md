@@ -37,8 +37,10 @@ New texts are written in Turkish, English and Arabic and machine translated into
 
 Checks that run without Narrator: `dotnet test Tests/Dockhaven.Tests.csproj -c Release` builds every widget and fails if a button, box or clickable tile has no name, or if two controls in one tile only share the tile's name.
 
+The tests also check that primary and secondary text meet a [4.5:1 contrast ratio](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) against the solid dock, tile and popup colors in each appearance preset. The desktop smoke test opens Grid Search with Alt+Tab then F, tabs through named controls, and activates a filtered window with the keyboard. It passed on a Windows display at 200% scaling.
+
 ## Known limits
 
 - The names of controls inside a widget card are filled when the card opens, from tooltips and text. A control with neither falls back to its tile's name.
 - Narrator on a custom tile says its name but not "button" (the tile is not a real button).
-- Tested here with automation properties, not with a screen reader running.
+- The preset contrast check covers solid colors. Glass and wallpaper backdrops vary with desktop content. The full Narrator walkthrough remains open.
