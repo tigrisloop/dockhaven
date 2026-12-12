@@ -73,17 +73,22 @@ internal static class PrayerTimes
     /// <summary>The coordinates found for a place earlier (after its times were fetched), for the Qibla direction.</summary>
     public static bool TryGetPlace(string city, string country, out (double Lat, double Lon) place)
     {
+        if (App.Current is App { Prefs.PrayerLocation: { } selected }
+            && string.Equals(city.Trim(), selected.Name, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(country.Trim(), selected.Country, StringComparison.OrdinalIgnoreCase)
+            && Math.Abs(selected.Latitude) <= 90 && Math.Abs(selected.Longitude) <= 180)
+        {
+            place = (selected.Latitude, selected.Longitude);
+            return true;
+        }
         lock (Places) return Places.TryGetValue(city.Trim() + "|" + country.Trim(), out place);
     }
 
     private static async Task<(double Lat, double Lon)> LocateAsync(string city, string country, CancellationToken token)
     {
         var key = city + "|" + country;
-        lock (Places)
-        {
-            if (Places.TryGetValue(key, out var known)) return known;
-        }
-        var url = "https://geocoding-api.open-meteo.com/v1/search?count=10&format=json&language=en&name=" + Uri.EscapeDataString(city);
+        if (TryGetPlace(city, country, out var known)) return known;
+        var url = "https://geocoding-api.open-meteo.com/v1/search?count=10&format=json&language=" + CitySearch.SearchLanguage(city, "en") + "&name=" + Uri.EscapeDataString(city);
         var json = await WidgetHttp.Client.GetStringAsync(url, token).ConfigureAwait(false);
         using var document = JsonDocument.Parse(json);
         if (!document.RootElement.TryGetProperty("results", out var results) || results.GetArrayLength() == 0)

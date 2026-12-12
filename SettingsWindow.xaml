@@ -141,11 +141,6 @@
                                 <TextBlock Text="{local:Loc PrayerAzan}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc PrayerAzanHelp}" />
                             </DockPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
-                                <Button x:Name="BackupButton" DockPanel.Dock="Right" Content="{local:Loc BackupSave}" Padding="12,4" Margin="6,0,0,0" Click="Backup_Click" />
-                                <Button x:Name="RestoreButton" DockPanel.Dock="Right" Content="{local:Loc BackupRestore}" Padding="12,4" Click="Restore_Click" />
-                                <TextBlock Text="{local:Loc BackupTitle}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc BackupHelp}" />
-                            </DockPanel></Border>
-                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="LyricsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
                                           AutomationProperties.Name="{local:Loc LyricsSetting}" AutomationProperties.HelpText="{local:Loc LyricsSettingHelp}" />
                                 <TextBlock Text="{local:Loc LyricsSetting}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc LyricsSettingHelp}" />
@@ -188,6 +183,8 @@
                                     <ComboBoxItem Tag="flip" Content="Flip 3D" />
                                     <ComboBoxItem Tag="cover" Content="Cover Flow" />
                                     <ComboBoxItem Tag="carousel" Content="Carousel" />
+                                    <ComboBoxItem Tag="fan" Content="{local:Loc AltTabFan}" />
+                                    <ComboBoxItem Tag="stack" Content="{local:Loc AltTabStack}" />
                                     <ComboBoxItem Tag="grid" Content="{local:Loc AltTabGrid}" />
                                 </ComboBox>
                                 <TextBlock Text="{local:Loc AltTabSetting}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc AltTabSettingHelp}" />

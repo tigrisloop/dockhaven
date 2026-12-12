@@ -92,7 +92,7 @@ public sealed class PrayerWidget : DockWidget
 
     private static string Name(string key) => UiText.ArabicText("Pray" + key);
 
-    private string CurrentKey() => $"{DateTime.Today:yyyyMMdd}|{_settings.PrayerCity.Trim()}|{_settings.PrayerCountry.Trim()}|{PrayerTimes.Method}|{PrayerTimes.Hanafi}";
+    private string CurrentKey() => $"{DateTime.Today:yyyyMMdd}|{_settings.PrayerCity.Trim()}|{_settings.PrayerCountry.Trim()}|{PrayerTimes.Method}|{PrayerTimes.Hanafi}|{(Application.Current as App)?.Prefs.PrayerLocation}";
 
     private void Tick()
     {
@@ -114,7 +114,9 @@ public sealed class PrayerWidget : DockWidget
         var day = DateTime.Today;
         try
         {
-            _times = await PrayerTimes.FetchAsync(_settings.PrayerCity, _settings.PrayerCountry, day, load.Token);
+            var times = await PrayerTimes.FetchAsync(_settings.PrayerCity, _settings.PrayerCountry, day, load.Token);
+            if (load.IsCancellationRequested) return;
+            _times = times;
             _day = day;
             _failed = false;
         }
@@ -124,7 +126,13 @@ public sealed class PrayerWidget : DockWidget
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException or FormatException or ArgumentOutOfRangeException or InvalidOperationException)
         {
+            if (load.IsCancellationRequested) return;
             _failed = true;
+        }
+        finally
+        {
+            if (_load == load) _load = null;
+            load.Dispose();
         }
         Render();
     }
@@ -200,7 +208,7 @@ public sealed class PrayerWidget : DockWidget
         location.MouseLeftButtonUp += (_, _) =>
         {
             if (Application.Current is not App app || CityPicker.Pick(app) is not { } picked) return;
-            app.Change(() => { app.Prefs.PrayerCity = picked.Name; app.Prefs.PrayerCountry = picked.Country; });
+            app.Change(() => { app.Prefs.PrayerCity = picked.Name; app.Prefs.PrayerCountry = picked.Country; app.Prefs.PrayerLocation = picked; });
             UpdateSettings(s => s with { PrayerCity = picked.Name, PrayerCountry = picked.Country });
         };
         _card.Children.Add(location);
@@ -247,7 +255,12 @@ public sealed class PrayerWidget : DockWidget
             row.Children.Add(_compass);
             var caption = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0) };
             caption.Children.Add(Ui.Text(Qibla.Describe(bearing, arabic: true), 12));
-            caption.Children.Add(Ui.Text(_compass.HasSensor ? "البوصلة تعمل" : "الشمال إلى الأعلى", 10, brushKey: "TextSecondary"));
+            var compass = _compass;
+            var status = Ui.Text("", 10, brushKey: "TextSecondary");
+            void RefreshHeading() => status.Text = compass.HasHeading ? "البوصلة تعمل" : "الشمال إلى الأعلى";
+            compass.HeadingStatusChanged += RefreshHeading;
+            RefreshHeading();
+            caption.Children.Add(status);
             row.Children.Add(caption);
             _card.Children.Add(row);
         }

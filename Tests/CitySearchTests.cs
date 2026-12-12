@@ -22,6 +22,12 @@ public class CitySearchTests
         Assert.Equal("بغداد, العراق", found[1].Saved);
     }
 
+    [Theory]
+    [InlineData("\u0628\u063a\u062f\u0627\u062f", "en", "ar")]
+    [InlineData("Baghdad", "tr", "tr")]
+    public void GeocoderUsesArabicForArabicQueries(string query, string fallback, string expected) =>
+        Assert.Equal(expected, CitySearch.SearchLanguage(query, fallback));
+
     [Fact]
     public void NoResultsIsAnEmptyList() => Assert.Empty(CitySearch.Parse("{}"));
 

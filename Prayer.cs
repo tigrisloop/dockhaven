@@ -10,7 +10,6 @@ namespace Dockhaven;
 
 internal static class Prayer
 {
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(8) };
     private static readonly (string Field, string Label)[] Names =
         [("Fajr", "الفجر"), ("Sunrise", "الشروق"), ("Dhuhr", "الظهر"), ("Asr", "العصر"), ("Maghrib", "المغرب"), ("Isha", "العشاء"), ("Midnight", "منتصف الليل الشرعي")];
 
@@ -32,10 +31,6 @@ internal static class Prayer
             panel.Children.Add(input);
         }
         var search = new Button { Content = "بحث عن مدينة (عربي أو إنجليزي)…", Margin = new(0, 8, 0, 0), Padding = new(10, 3, 10, 3) };
-        search.Click += (_, _) =>
-        {
-            if (CityPicker.Pick(app, window) is { } picked) { city.Text = picked.Name; country.Text = picked.Country; }
-        };
         panel.Children.Add(search);
         var methods = Dockhaven.Services.PrayerTimes.Methods;
         panel.Children.Add(new Label { Content = "الطريقة", Margin = new(0, 8, 0, 0) });
@@ -81,7 +76,7 @@ internal static class Prayer
                     lines.Add(Dockhaven.Services.Qibla.Describe(Dockhaven.Services.Qibla.Bearing(place.Lat, place.Lon), arabic: true));
                 result.Text = string.Join(Environment.NewLine, lines.Where((line, i) => line.Length > 0 || i == Names.Length));
                 if (prefs.PrayerCity != selectedCity || prefs.PrayerCountry != selectedCountry)
-                    app.Change(() => { prefs.PrayerCity = selectedCity; prefs.PrayerCountry = selectedCountry; });
+                    app.Change(() => { prefs.PrayerCity = selectedCity; prefs.PrayerCountry = selectedCountry; prefs.PrayerLocation = null; });
             }
             catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException or JsonException or KeyNotFoundException or InvalidOperationException or FormatException)
             {
@@ -89,6 +84,22 @@ internal static class Prayer
             }
             finally { if (window.IsVisible) refresh.IsEnabled = true; }
         }
+        search.Click += async (_, _) =>
+        {
+            if (CityPicker.Pick(app, window) is not { } picked) return;
+            city.Text = picked.Name;
+            country.Text = picked.Country;
+            app.Change(() => { prefs.PrayerCity = picked.Name; prefs.PrayerCountry = picked.Country; prefs.PrayerLocation = picked; });
+            var features = app.FeaturePreferences;
+            features.Save(features.Current with { Widgets = features.Current.WidgetOptions with { PrayerCity = picked.Name, PrayerCountry = picked.Country } });
+            await Load();
+        };
+        asrButton.Click += async (_, _) =>
+        {
+            Dockhaven.Services.PrayerTimes.ToggleHanafi();
+            ShowAsr();
+            await Load();
+        };
         methodBox.SelectionChanged += async (_, _) =>
         {
             if (methodBox.SelectedIndex < 0 || methods[methodBox.SelectedIndex].Id == Dockhaven.Services.PrayerTimes.Method) return;

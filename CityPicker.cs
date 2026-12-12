@@ -15,12 +15,14 @@ internal sealed class CityPicker : Window
     private readonly TextBlock _status = new() { Opacity = .7, Margin = new(0, 8, 0, 0), TextWrapping = TextWrapping.Wrap };
     private readonly DispatcherTimer _debounce = new() { Interval = TimeSpan.FromMilliseconds(350) };
     private readonly bool _arabic;
+    private readonly App _app;
     private CancellationTokenSource? _search;
     private CityResult? _chosen;
 
     private CityPicker(App app)
     {
-        _arabic = app.Prefs.Arabic;
+        _app = app;
+        _arabic = UiText.Current.FlowDirection == FlowDirection.RightToLeft;
         Title = app.T("Search for a city", "البحث عن مدينة");
         Width = 420;
         SizeToContent = SizeToContent.Height;
@@ -53,7 +55,18 @@ internal sealed class CityPicker : Window
         Content = panel;
 
         _debounce.Tick += (_, _) => { _debounce.Stop(); _ = SearchAsync(); };
-        _box.TextChanged += (_, _) => { _debounce.Stop(); _debounce.Start(); };
+        _box.TextChanged += (_, _) =>
+        {
+            _search?.Cancel();
+            _list.Items.Clear();
+            _debounce.Stop();
+            if (_box.Text.Trim().Length >= 2)
+            {
+                _status.Text = app.T("Searching…", "جارٍ البحث…");
+                _debounce.Start();
+            }
+            else _status.Text = app.T("Type at least two letters. Arabic and English names both work.", "اكتب حرفين على الأقل. تعمل الأسماء العربية والإنجليزية.");
+        };
         _list.MouseDoubleClick += (_, _) => Accept();
         _list.KeyDown += (_, e) => { if (e.Key == Key.Enter) Accept(); };
         PreviewKeyDown += (_, e) =>
@@ -68,32 +81,30 @@ internal sealed class CityPicker : Window
 
     private void Accept()
     {
-        if (_list.SelectedItem is not ListBoxItem { Tag: CityResult result } && _list.Items.Count > 0 && _list.SelectedIndex < 0) _list.SelectedIndex = 0;
+        if (_list.SelectedItem is not ListBoxItem { Tag: CityResult } && _list.Items.Count > 0 && _list.SelectedIndex < 0) _list.SelectedIndex = 0;
         if (_list.SelectedItem is ListBoxItem { Tag: CityResult chosen }) { _chosen = chosen; DialogResult = true; }
     }
 
     private async Task SearchAsync()
     {
         _search?.Cancel();
-        var source = _search = new CancellationTokenSource();
-        var text = _box.Text;
-        if (text.Trim().Length < 2) { _list.Items.Clear(); return; }
-        _status.Text = ((App)Application.Current).T("Searching…", "جارٍ البحث…");
+        using var source = _search = new CancellationTokenSource();
         try
         {
-            var found = await CitySearch.SearchAsync(text, _arabic, source.Token);
+            var found = await CitySearch.SearchAsync(_box.Text, _arabic, source.Token);
             if (source.IsCancellationRequested) return;
             _list.Items.Clear();
             foreach (var city in found) _list.Items.Add(new ListBoxItem { Content = city.Display, Tag = city, Padding = new(8, 6, 8, 6) });
             if (found.Count > 0) _list.SelectedIndex = 0;
             _status.Text = found.Count > 0
-                ? ((App)Application.Current).T("Press Enter or double-click to choose.", "اضغط Enter أو انقر مرتين للاختيار.")
-                : ((App)Application.Current).T("No place found.", "لم يتم العثور على مكان.");
+                ? _app.T("Press Enter or double-click to choose.", "اضغط Enter أو انقر مرتين للاختيار.")
+                : _app.T("No place found.", "لم يتم العثور على مكان.");
         }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or System.Text.Json.JsonException or TaskCanceledException or OperationCanceledException)
         {
-            if (!source.IsCancellationRequested) _status.Text = ((App)Application.Current).T("The search needs an internet connection.", "يحتاج البحث إلى اتصال بالإنترنت.");
+            if (!source.IsCancellationRequested) _status.Text = _app.T("The search needs an internet connection.", "يحتاج البحث إلى اتصال بالإنترنت.");
         }
+        finally { if (_search == source) _search = null; }
     }
 
     /// <summary>Shows the picker; null when cancelled.</summary>

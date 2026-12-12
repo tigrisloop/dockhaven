@@ -251,14 +251,15 @@ internal static partial class Checks
 
             // ---- azan recording ships inside the app
             var (azanFile, _) = PrayerAzan.EnsureFile();
-            Expect(File.Exists(azanFile) && new FileInfo(azanFile).Length > 1_000_000 && PrayerAzan.Prayers.SequenceEqual(["Dhuhr", "Maghrib"]), "azan file missing");
+            Expect(File.Exists(azanFile) && new FileInfo(azanFile).Length > 1_000_000, "azan file missing");
+            Expect(PrayerAzan.Prayers.SequenceEqual(["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]), "incorrect azan prayer choices");
             var azanEnded = false;
             PrayerAzan.Play(() => azanEnded = true, volume: 0); // silent: only to see that the player opens and keeps playing
             await Task.Delay(1500);
             Expect(PrayerAzan.IsPlaying && !azanEnded, "the azan player stopped at once");
             PrayerAzan.Stop();
             Expect(!PrayerAzan.IsPlaying, "the azan did not stop");
-            log.WriteLine("PASS Azan: the recording is inside the app, is copied out on first use, plays (tested silently), stops, and is meant for Dhuhr and Maghrib only.");
+            log.WriteLine("PASS Azan: the recording is inside the app, is copied out on first use, plays (tested silently), stops, and is available for all five prayer choices.");
 
             // ---- live wallpaper: the video window joins the desktop window, and goes away again
             LiveWallpaper.Apply(true, Path.Combine(Path.GetTempPath(), "no-such-video.mp4"));

@@ -608,37 +608,6 @@ public partial class SettingsWindow : Window
         return skipped.Length == 5 ? "" : string.Join(',', skipped);
     }
 
-    private void Backup_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new Microsoft.Win32.SaveFileDialog { Filter = "Dockhaven settings (*.zip)|*.zip", FileName = $"Dockhaven settings {DateTime.Now:yyyy-MM-dd}.zip" };
-        if (dialog.ShowDialog(this) != true) return;
-        try
-        {
-            var count = SettingsBackup.Export(App.DataDirectory, dialog.FileName);
-            ShowResult(UiText.Plural("BackupSaved", count), error: false);
-        }
-        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException)
-        {
-            ShowResult(UiText.Get("BackupSaveFailed"), error: true);
-        }
-    }
-
-    private void Restore_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "Dockhaven settings (*.zip)|*.zip", CheckFileExists = true };
-        if (dialog.ShowDialog(this) != true) return;
-        if (MessageBox.Show(this, UiText.Get("BackupRestoreAsk"), "Dockhaven", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-        try
-        {
-            SettingsBackup.Import(App.DataDirectory, dialog.FileName);
-            ((App)Application.Current).Restart();
-        }
-        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException or System.Text.Json.JsonException)
-        {
-            ShowResult(UiText.Get("BackupBad"), error: true);
-        }
-    }
-
     private void ShowWallpaperName(string path) =>
         LiveWallpaperName.Text = string.IsNullOrWhiteSpace(path) ? UiText.Get("LiveWallpaperNone") : System.IO.Path.GetFileName(path);
 

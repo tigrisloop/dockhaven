@@ -19,7 +19,8 @@ internal sealed class QiblaCompass : Canvas
     private Compass? _compass;
     private double _bearing, _heading;
 
-    internal bool HasSensor => _compass is not null;
+    internal bool HasHeading { get; private set; }
+    internal event Action? HeadingStatusChanged;
 
     internal QiblaCompass(double bearing)
     {
@@ -76,11 +77,12 @@ internal sealed class QiblaCompass : Canvas
             if (_compass is null) return;
             _compass.ReportInterval = Math.Max(_compass.MinimumReportInterval, 100);
             _compass.ReadingChanged += Reading;
+            UpdateHeading(_compass.GetCurrentReading());
         }
         catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException or ArgumentException)
         {
             Services.AppLog.Write("Compass unavailable: " + ex.Message);
-            _compass = null;
+            Stop();
         }
     }
 
@@ -88,13 +90,28 @@ internal sealed class QiblaCompass : Canvas
     {
         if (_compass is null) return;
         try { _compass.ReadingChanged -= Reading; _compass.ReportInterval = 0; }
-        catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException) { }
+        catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException) { }
         _compass = null;
+        UpdateHeading(null);
     }
 
     private void Reading(Compass sender, CompassReadingChangedEventArgs args)
     {
-        var heading = args.Reading.HeadingTrueNorth ?? args.Reading.HeadingMagneticNorth;
-        Dispatcher.BeginInvoke(() => { _heading = heading; Place(); });
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (ReferenceEquals(sender, _compass)) UpdateHeading(args.Reading);
+        });
+    }
+
+    private void UpdateHeading(CompassReading? reading)
+    {
+        // Windows supplies the compass heading through sensor fusion. Qibla bearings use geographic north.
+        var heading = reading?.HeadingAccuracy is MagnetometerAccuracy.Approximate or MagnetometerAccuracy.High
+            ? reading.HeadingTrueNorth : null;
+        _heading = heading ?? 0;
+        Place();
+        if (HasHeading == heading.HasValue) return;
+        HasHeading = heading.HasValue;
+        HeadingStatusChanged?.Invoke();
     }
 }

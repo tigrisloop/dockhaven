@@ -34,7 +34,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        SetCurrentProcessExplicitAppUserModelID("Dockhaven"); // taskbar, notifications and Startup apps show Dockhaven
+        SetCurrentProcessExplicitAppUserModelID(Preferences.AppName);
         if (e.Args is ["--check-updater", var report])
         {
             _smokeReport = report;
@@ -72,7 +72,7 @@ public partial class App : Application
                     w.Show(); windows.Add(w);
                 }
                 await Task.Delay(800);
-                foreach (var style in new[] { "carousel", "cover", "flip" })
+                foreach (var style in new[] { "carousel", "cover", "flip", "fan", "stack", "grid" })
                 {
                     var entries = AltTabSwitcher.Enumerate();
                     foreach (var entry in entries) entry.Picture = AltTabSwitcher.Capture(entry.Handle, 1280);
@@ -174,8 +174,6 @@ public partial class App : Application
         if (Smoke) RunChecks(_smokeReport!);
         else if (e.Args.FirstOrDefault() == "--files") ShowFiles(e.Args.ElementAtOrDefault(1));
         else if (e.Args.Contains("--settings")) _ = Dispatcher.InvokeAsync(async () => { await Task.Delay(3500); if (FeatureDock is { } dock) dock.OpenFeatureSettings(); else ShowSettings(); }); // open Settings at start
-        if (!Smoke && Preferences.StartsAtLogin() && ReleaseUpdate.IsInstalled())
-            _ = Task.Run(() => { if (!StartupTask.Exists() && Environment.ProcessPath is { } exe) try { StartupTask.Enable(exe); } catch (IOException) { } }); // installs made before the logon task existed
         if (!Smoke && ReleaseUpdate.IsRepository(ReleaseUpdate.Repository)) _ = CheckForUpdatesAfterStartupAsync();
     }
 

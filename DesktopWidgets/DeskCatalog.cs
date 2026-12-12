@@ -49,6 +49,11 @@ internal static class DeskCatalog
         new("network", DeskCategory.System, "Ağ hızı", "Network", "İndirme ve yükleme hızı, canlı grafik.", "Download and upload speed with a live graph.", "الشبكة", "سرعة التنزيل والرفع في مخطط مباشر.",
             [Mini, Strip, Medium], Strip, () => new NetworkWidget()),
 
+        new("uptime", DeskCategory.System, "Çalışma süresi", "Uptime", "Windows'un ne kadar süredir açık olduğu.", "Time since Windows started.", "مدة التشغيل", "الوقت المنقضي منذ بدء تشغيل Windows.",
+            [Small, Strip], Strip, () => new UptimeWidget()),
+
+        new("lyrics", DeskCategory.Media, "Şarkı sözleri", "Lyrics", "Çalan şarkının sözlerini takip edin.", "Follow the lyrics of the current song.", "كلمات الأغنية", "تابع كلمات الأغنية التي تستمع إليها.",
+            [Medium, Large, Tall], Medium, () => new LyricsDeskWidget()),
         new("music", DeskCategory.Media, "Müzik", "Music", "Çalan şarkı, kapak ve kontroller (Spotify, tarayıcı…).", "Now playing, artwork and controls (Spotify, browsers…).", "الموسيقى", "المقطع الحالي وصورة الألبوم وأزرار التحكم، مثل Spotify والمتصفحات.",
             [Mini, Small, Strip, Medium, Large, Tall], Strip, () => new MusicWidget()),
         new("sound", DeskCategory.Media, "Ses", "Sound", "Ses düzeyi ve sessize alma.", "Volume level and mute.", "الصوت", "مستوى الصوت والتحكم في كتمه.",

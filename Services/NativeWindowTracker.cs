@@ -360,6 +360,8 @@ public sealed class NativeWindowTracker : IDisposable
                 if (previous is null)
                 {
                     executablePath = GetExecutablePath(windowHandle, true, out appId);
+                    if (appId is null && InstalledApp.IsBrowser(executablePath))
+                        appId = NativeJumpListSession.AppIdForWindow(windowHandle);
                     if (string.Equals(Path.GetFileName(executablePath), "ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase))
                         executablePath = ResolveFrameHost(windowHandle, out appId);
                 }
@@ -462,7 +464,10 @@ public sealed class NativeWindowTracker : IDisposable
 
         return IsWindow(foregroundRoot) && !IsIconic(foregroundRoot)
             && (foregroundRoot == windowHandle
-                || string.Equals(GetExecutablePath(foregroundRoot), executablePath, StringComparison.OrdinalIgnoreCase))
+                || (InstalledApp.IsShellTarget(executablePath)
+                    ? string.Equals(executablePath, InstalledApp.ShellPrefix + NativeJumpListSession.AppIdForWindow(foregroundRoot), StringComparison.OrdinalIgnoreCase)
+                    : string.Equals(GetExecutablePath(foregroundRoot), executablePath, StringComparison.OrdinalIgnoreCase)
+                        && (!InstalledApp.IsBrowser(executablePath) || !InstalledApp.IsBrowserApp(executablePath, NativeJumpListSession.AppIdForWindow(foregroundRoot)))))
             ? foregroundRoot
             : 0;
     }

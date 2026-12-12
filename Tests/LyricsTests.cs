@@ -31,4 +31,11 @@ public class LyricsTests
 
         Assert.Equal(expected, Lyrics.IndexAt(lyrics, seconds));
     }
+
+    [Theory]
+    [InlineData("Rick Astley - Never Gonna Give You Up (Official Music Video)", "", "Never Gonna Give You Up", "Rick Astley")]
+    [InlineData("Never Gonna Give You Up", "Rick Astley - Topic", "Never Gonna Give You Up", "Rick Astley")]
+    [InlineData("One - Two", "Known Artist", "One - Two", "Known Artist")]
+    public void BrowserMetadataIsPreparedForLyricsSearch(string title, string artist, string expectedTitle, string expectedArtist) =>
+        Assert.Equal((expectedTitle, expectedArtist), Lyrics.SearchMetadata(title, artist));
 }

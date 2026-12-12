@@ -1240,7 +1240,7 @@ public sealed class AppGridWindow : OverlayWindow
         else if (((cell.Tag as LaunchEntry)?.App ?? (cell.Tag as string)) is { } id && _known.TryGetValue(id, out var app))
         {
             Add("AppGridOpen", () => Launch(id));
-            if (app.Target is { } target)
+            if (app.Target is not null && !app.BrowserApp)
             {
                 Add("AppGridRunAsAdmin", () =>
                 {
@@ -1253,11 +1253,11 @@ public sealed class AppGridWindow : OverlayWindow
                     Dismiss();
                     app.ShowFileLocation();
                 });
-                if (PinToDock is { } pin)
-                {
-                    var pinned = IsPinned?.Invoke(target) == true;
-                    Add(pinned ? "AppGridPinned" : "AppGridPin", () => pin(target, app.Name), !pinned);
-                }
+            }
+            if (app.PinTarget is { } target && PinToDock is { } pin)
+            {
+                var pinned = IsPinned?.Invoke(target) == true;
+                Add(pinned ? "AppGridPinned" : "AppGridPin", () => pin(target, app.Name), !pinned);
             }
             // The category is a guess from the app's name; it can be put right here.
             var current = AppCategories.Of(app);

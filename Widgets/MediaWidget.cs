@@ -89,7 +89,7 @@ public sealed partial class MediaWidget : DockWidget
             Padding = new Thickness(5, 0, 5, 0),
             Margin = new Thickness(3, 0, 3, 0),
             VerticalAlignment = VerticalAlignment.Center,
-            Visibility = Visibility.Collapsed
+            Visibility = Visibility.Visible
         };
         _tile.SetResourceReference(Border.BackgroundProperty, "WidgetTileFill");
         _tile.SetResourceReference(Border.BorderBrushProperty, "WidgetTileStroke");
@@ -102,6 +102,7 @@ public sealed partial class MediaWidget : DockWidget
             if (CardOpen) ShowVolume();
         };
         WireCard();
+        ShowIdle();
     }
 
     public override string Id => WidgetIds.Media;
@@ -113,9 +114,11 @@ public sealed partial class MediaWidget : DockWidget
         _started = true;
         try
         {
-            _manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-            _manager.CurrentSessionChanged += (_, _) => _dispatcher.InvokeAsync(AttachCurrentSession);
-            _manager.SessionsChanged += (_, _) => _dispatcher.InvokeAsync(AttachCurrentSession);
+            var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+            if (!_started) return;
+            _manager = manager;
+            manager.CurrentSessionChanged += CurrentSessionChanged;
+            manager.SessionsChanged += SessionsChanged;
             AttachCurrentSession();
         }
         catch (Exception ex) when (ex is COMException or UnauthorizedAccessException or InvalidOperationException)
@@ -128,6 +131,12 @@ public sealed partial class MediaWidget : DockWidget
     public override void Stop()
     {
         _started = false;
+        _refreshVersion++;
+        if (_manager is { } manager)
+        {
+            manager.CurrentSessionChanged -= CurrentSessionChanged;
+            manager.SessionsChanged -= SessionsChanged;
+        }
         _popup?.Close();
         _progressTimer.Stop();
         Detach();
@@ -177,13 +186,21 @@ public sealed partial class MediaWidget : DockWidget
         if (CardOpen) UpdateCardProgress();
     }
 
+    private void CurrentSessionChanged(GlobalSystemMediaTransportControlsSessionManager sender, CurrentSessionChangedEventArgs args) =>
+        _dispatcher.InvokeAsync(AttachCurrentSession);
+
+    private void SessionsChanged(GlobalSystemMediaTransportControlsSessionManager sender, SessionsChangedEventArgs args) =>
+        _dispatcher.InvokeAsync(AttachCurrentSession);
+
     private void AttachCurrentSession()
     {
         if (_manager is null) return;
         GlobalSystemMediaTransportControlsSession? session;
         try
         {
-            session = Choose(_manager);
+            var sessions = _manager.GetSessions().ToList();
+            Watch(sessions);
+            session = MediaSessions.Choose(_manager.GetCurrentSession(), sessions, _lastPlayed);
         }
         catch (COMException)
         {
@@ -203,45 +220,13 @@ public sealed partial class MediaWidget : DockWidget
         _ = RefreshAsync();
     }
 
-    /// <summary>
-    /// Which player the tile follows. Windows' own "current" player is often a stale one (a paused video left open
-    /// in another app), so: the one playing (Windows' choice first), else the one that played last here, else the
-    /// one most recently active, else Windows' choice. Every player is watched, so starting one switches the tile.
-    /// </summary>
-    private GlobalSystemMediaTransportControlsSession? Choose(GlobalSystemMediaTransportControlsSessionManager manager)
-    {
-        var current = manager.GetCurrentSession();
-        var all = manager.GetSessions().ToList();
-        Watch(all);
-        if (current is not null && IsPlaying(current)) return current;
-        if (all.FirstOrDefault(IsPlaying) is { } playing) return playing;
-        if (_lastPlayed is not null && all.FirstOrDefault(s => PlayerId(s) == _lastPlayed) is { } last) return last;
-        return all.OrderByDescending(Active).FirstOrDefault() ?? current;
-
-        static bool IsPlaying(GlobalSystemMediaTransportControlsSession s)
-        {
-            try { return s.GetPlaybackInfo()?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing; }
-            catch (COMException) { return false; }
-        }
-        static DateTimeOffset Active(GlobalSystemMediaTransportControlsSession s)
-        {
-            try { return s.GetTimelineProperties()?.LastUpdatedTime ?? DateTimeOffset.MinValue; }
-            catch (COMException) { return DateTimeOffset.MinValue; }
-        }
-    }
-
-    private static string? PlayerId(GlobalSystemMediaTransportControlsSession s)
-    {
-        try { return s.SourceAppUserModelId; }
-        catch (COMException) { return null; }
-    }
-
     private string? _lastPlayed;
     private readonly List<GlobalSystemMediaTransportControlsSession> _watched = [];
 
     /// <summary>Hears every player start or stop (not only the one shown), so the tile can move to it.</summary>
     private void Watch(List<GlobalSystemMediaTransportControlsSession> sessions)
     {
+        if (_watched.SequenceEqual(sessions)) return;
         foreach (var old in _watched) old.PlaybackInfoChanged -= Other_Changed;
         _watched.Clear();
         foreach (var session in sessions)
@@ -294,7 +279,7 @@ public sealed partial class MediaWidget : DockWidget
             _artist.Text = string.IsNullOrWhiteSpace(title) ? "" : artist;
             _tile.ToolTip = text;
             var playing = _playing = playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
-            if (playing) _lastPlayed = PlayerId(session);
+            if (playing) _lastPlayed = MediaSessions.PlayerId(session);
             _playPause.Content = Ui.Glyph(playing ? "GlyphPause" : "GlyphPlay", 11);
             _previous.IsEnabled = playback?.Controls?.IsPreviousEnabled != false;
             _next.IsEnabled = playback?.Controls?.IsNextEnabled != false;
@@ -309,8 +294,6 @@ public sealed partial class MediaWidget : DockWidget
             if (version != _refreshVersion) return;
             if (newSong) RefreshAgainSoon();
             Remember(title, artist, _art.Source);
-            _idle = false;
-            SetVisible(true);
             UpdateProgressTimer();
             if (CardOpen) FillCard();
         }
@@ -377,10 +360,12 @@ public sealed partial class MediaWidget : DockWidget
     /// Nothing playing: the tile leaves the dock (it comes back with the next song). While the dock is being edited it
     /// stays, so it can still be moved or removed; its play button sends the keyboard's play key.
     /// </summary>
+    private bool _idle;
+
     private void ShowIdle()
     {
-        _playing = false;
         _idle = true;
+        _playing = false;
         _thumbnailKey = null;
         _artSignature = null;
         _art.Source = null;
@@ -391,8 +376,6 @@ public sealed partial class MediaWidget : DockWidget
         _tile.ToolTip = UiText.Get("MediaIdleHint");
         _playPause.Content = Ui.Glyph("GlyphPlay", 11);
         _previous.IsEnabled = _next.IsEnabled = false;
-        // Nothing playing: no tile (it comes back with the next song); an open card keeps it until it closes.
-        SetVisible(CardOpen || _editing);
         UpdateProgressTimer();
         if (CardOpen) FillCard();
     }
@@ -419,21 +402,5 @@ public sealed partial class MediaWidget : DockWidget
         }
     }
 
-    private bool _idle;
-    private bool _editing;
 
-    public override void SetEditing(bool editing)
-    {
-        _editing = editing;
-        if (_idle) SetVisible(editing || CardOpen);
-    }
-
-    private void SetVisible(bool visible)
-    {
-        var target = visible ? Visibility.Visible : Visibility.Collapsed;
-        if (_tile.Visibility == target) return;
-        _tile.Visibility = target;
-        UpdateProgressTimer();
-        RaiseLayoutChanged();
-    }
 }

@@ -1,22 +1,46 @@
 using System.IO;
-using Dockhaven.Models;
 
 namespace Dockhaven;
 
 public partial class App
 {
-    /// <summary>Puts every setting back to its default (a copy of the old files is kept as *.before-reset) and restarts the dock.</summary>
-    internal void ResetSettings()
+    /// <summary>Moves the settings aside so the startup path recreates fresh defaults.</summary>
+    internal bool ResetSettings()
     {
-        foreach (var name in new[] { "settings.json", "feature-settings.json" })
+        var suffix = $".{DateTime.UtcNow:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.before-reset";
+        var moved = new List<string>();
+        try
         {
-            var path = Path.Combine(DataDirectory, name);
-            try { if (File.Exists(path)) File.Copy(path, path + ".before-reset", overwrite: true); }
-            catch (IOException ex) { Services.AppLog.Write($"Reset: could not back up {name}: {ex.Message}"); return; }
+            foreach (var name in new[] { "settings.json", "feature-settings.json" })
+            {
+                var path = Path.Combine(DataDirectory, name);
+                if (!File.Exists(path)) continue;
+                File.Move(path, path + suffix);
+                moved.Add(path);
+            }
         }
-        Prefs = new Preferences();
-        Prefs.Save();
-        FeaturePreferences.Save(new DockSettings());
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            foreach (var path in moved)
+            {
+                try { File.Move(path + suffix, path); }
+                catch (Exception rollback) when (rollback is IOException or UnauthorizedAccessException)
+                { Services.AppLog.Write($"Reset restore failed for {path + suffix}: {rollback.Message}"); }
+            }
+            Services.AppLog.Write("Could not reset settings: " + ex.Message);
+            return false;
+        }
+
         Restart();
+        if (_restartRequested) return true;
+
+        // A taskbar restore error can cancel a restart.
+        foreach (var path in moved)
+        {
+            try { File.Move(path + suffix, path); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            { Services.AppLog.Write($"Reset restore failed for {path + suffix}: {ex.Message}"); }
+        }
+        return false;
     }
 }

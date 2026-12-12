@@ -19,10 +19,13 @@ internal static class CitySearch
     {
         query = query.Trim();
         if (query.Length < 2) return [];
-        var url = "https://geocoding-api.open-meteo.com/v1/search?count=10&format=json&language=" + (arabic ? "ar" : "en") + "&name=" + Uri.EscapeDataString(query);
+        var url = "https://geocoding-api.open-meteo.com/v1/search?count=10&format=json&language=" + SearchLanguage(query, arabic ? "ar" : "en") + "&name=" + Uri.EscapeDataString(query);
         var json = await WidgetHttp.Client.GetStringAsync(url, token).ConfigureAwait(false);
         return Parse(json);
     }
+
+    internal static string SearchLanguage(string query, string fallback) =>
+        query.Any(c => c is >= '\u0600' and <= '\u06ff' && char.IsLetter(c)) ? "ar" : fallback;
 
     internal static List<CityResult> Parse(string json)
     {

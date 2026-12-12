@@ -52,7 +52,7 @@ Source: "taskbar-defaults.json"; DestDir: "{localappdata}\Dockhaven"; DestName: 
 Name: "{group}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; AppUserModelID: "Dockhaven"
 Name: "{group}\Dockhaven Recovery (restore the Windows taskbar)"; Filename: "{app}\Dockhaven Recovery.exe"
 Name: "{group}\Uninstall Dockhaven"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; Tasks: desktopicon
+Name: "{autodesktop}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; AppUserModelID: "Dockhaven"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Dockhaven.exe"; Description: "{cm:LaunchProgram,Dockhaven}"; Flags: nowait postinstall skipifsilent

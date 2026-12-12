@@ -110,7 +110,7 @@ public sealed class WeatherService
     private static async Task<(string Query, double Lat, double Lon, string Name)> GeocodeAsync(string city, CancellationToken token)
     {
         var (placeName, country) = CitySearch.Split(city); // "Baghdad, Iraq" (from the city search) or just "Baghdad"
-        var url = "https://geocoding-api.open-meteo.com/v1/search?count=" + (country.Length > 0 ? 10 : 1) + "&format=json&language=" + UiText.Get("CultureName").Split('-')[0] + "&name="
+        var url = "https://geocoding-api.open-meteo.com/v1/search?count=" + (country.Length > 0 ? 10 : 1) + "&format=json&language=" + CitySearch.SearchLanguage(placeName, UiText.Get("CultureName").Split('-')[0]) + "&name="
             + Uri.EscapeDataString(placeName);
         using var response = await WidgetHttp.Client.GetAsync(url, token).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();

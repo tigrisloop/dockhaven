@@ -64,28 +64,20 @@ internal sealed class AppOptionsPanel : StackPanel
             Prefs.DateStyle, i => _app.Change(() => Prefs.DateStyle = i)));
         Row(T("Hijri date adjustment (moon sighting)", "تعديل التاريخ الهجري (رؤية الهلال)"), Choices(["-2", "-1", "0", "+1", "+2"],
             Math.Clamp(Prefs.HijriAdjust, -2, 2) + 2, i => _app.Change(() => Prefs.HijriAdjust = i - 2)));
-        // With the full dock the azan switch in General turns the reminder and the voice on and off together.
-        if (!Prefs.AdvancedDock) Children.Add(Check(T("Prayer reminders", "تنبيهات الصلاة"), Prefs.PrayerReminder, v => _app.Change(() => Prefs.PrayerReminder = v)));
+        if (!Prefs.AdvancedDock)
+            Children.Add(Check(T("Azan reminders and voice", "تنبيهات الأذان وصوته"), Prefs.PrayerReminder && Prefs.PrayerSound,
+                v => _app.Change(() => { Prefs.PrayerReminder = v; Prefs.PrayerSound = v; })));
         int[] reminderMinutes = [0, 5, 10, 15, 30];
         Row(T("Remind me before the prayer", "التنبيه قبل الصلاة"), Choices(
             [T("At the time only", "عند الوقت فقط"), T("5 minutes", "5 دقائق"), T("10 minutes", "10 دقائق"), T("15 minutes", "15 دقيقة"), T("30 minutes", "30 دقيقة")],
             Math.Max(0, Array.IndexOf(reminderMinutes, Prefs.PrayerReminderMinutes)), i => _app.Change(() => Prefs.PrayerReminderMinutes = reminderMinutes[i])));
-        if (!Prefs.AdvancedDock) Children.Add(Check(T("Reminder sound", "صوت التنبيه"), Prefs.PrayerSound, v => _app.Change(() => Prefs.PrayerSound = v)));
         Children.Add(Check(T("Show running apps", "إظهار التطبيقات قيد التشغيل"), Prefs.RunningApps, v => _app.Change(() => Prefs.RunningApps = v)));
         Children.Add(Check(T("Internet latency", "زمن استجابة الإنترنت"), Prefs.Internet, v => _app.Change(() => Prefs.Internet = v)));
         Children.Add(UpdatesCard());
-        var tools = new WrapPanel { Margin = new(0, 12, 0, 0) };
-        foreach (var (label, action) in new (string, Action)[]
-        {
-            ("أوقات الصلاة", () => Prayer.Show(_app)),
-            (T("Reset settings to default", "إعادة الإعدادات إلى الافتراضي"), ResetSettings)
-        })
-        {
-            var button = new Button { Content = label, Margin = new(0, 0, 8, 8), Padding = new(12, 5, 12, 5) };
-            button.Click += (_, _) => action();
-            tools.Children.Add(button);
-        }
-        Children.Add(tools);
+        var reset = new Button { Content = T("Reset settings to default", "إعادة الإعدادات إلى الافتراضي"),
+            Margin = new(0, 12, 0, 8), Padding = new(12, 5, 12, 5), HorizontalAlignment = HorizontalAlignment.Left };
+        reset.Click += (_, _) => ResetSettings();
+        Children.Add(reset);
         _building = false;
     }
 
@@ -94,8 +86,10 @@ internal sealed class AppOptionsPanel : StackPanel
     private void ResetSettings()
     {
         if (GlassDialog.Confirm("Dockhaven", T("Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.",
-                "هل تريد إعادة كل إعدادات Dockhaven إلى الافتراضي؟ سيُعاد تشغيل Dockhaven. تُحفظ نسخة من إعداداتك الحالية."), T("Yes", "نعم"), T("No", "لا"), owner: Owner))
-            _app.ResetSettings();
+                "هل تريد إعادة كل إعدادات Dockhaven إلى الافتراضي؟ سيُعاد تشغيل Dockhaven. تُحفظ نسخة من إعداداتك الحالية."), T("Yes", "نعم"), T("No", "لا"), owner: Owner) &&
+            !_app.ResetSettings())
+            MessageBox.Show(Owner, T("Could not reset settings. See the Dockhaven log for details.",
+                "تعذّرت إعادة الإعدادات. راجع سجل Dockhaven لمعرفة التفاصيل."), "Dockhaven");
     }
 
     internal void RefreshDisplays(Display[] displays)

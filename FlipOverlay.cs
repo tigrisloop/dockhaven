@@ -32,6 +32,8 @@ internal sealed class FlipOverlay : Window
     private readonly AltTabGrid? _grid;
     internal int PreviewCount => _grid?.PreviewCount ?? _cards.Count(card => card.Shown is not null);
     private readonly string _style;
+    private readonly bool _animate = SystemParameters.ClientAreaAnimation &&
+        (Application.Current is not App app || app.FeaturePreferences.Current.Animate);
     private readonly Viewport3D _view = new() { ClipToBounds = false };
     private readonly TextBlock _title = new() { FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 900 };
     private readonly TextBlock _app = new() { FontSize = 14, Foreground = new SolidColorBrush(Color.FromArgb(0xB0, 255, 255, 255)), HorizontalAlignment = HorizontalAlignment.Center };
@@ -77,6 +79,7 @@ internal sealed class FlipOverlay : Window
             _cards.Add(card);
             group.Children.Add(card.Model);
         }
+        for (var i = 0; i < _cards.Count; i++) Place(_cards[i], i, _cards.Count);
         RenderOptions.SetBitmapScalingMode(_view, BitmapScalingMode.HighQuality);
         _view.Camera = new PerspectiveCamera(new Point3D(0, 0.25, 4.6), new Vector3D(0, -0.06, -1), new Vector3D(0, 1, 0), 45);
         _view.Children.Add(new ModelVisual3D { Content = group });
@@ -215,7 +218,9 @@ internal sealed class FlipOverlay : Window
         var now = DateTime.Now;
         var dt = Math.Min(0.05, (now - _last).TotalSeconds);
         _last = now;
-        _pos += (_target - _pos) * (1 - Math.Exp(-dt * 11)); // ease toward the chosen window
+        var previous = _pos;
+        _pos = !_animate || Math.Abs(_target - _pos) < 0.002
+            ? _target : _pos + (_target - _pos) * (1 - Math.Exp(-dt * 16));
         var n = _cards.Count;
         for (var i = 0; i < n; i++)
         {
@@ -225,7 +230,7 @@ internal sealed class FlipOverlay : Window
                 card.Shown = picture; // a fresh copy replaces the saved one
                 card.Model.Material = card.Model.BackMaterial = new DiffuseMaterial(Picture(picture));
             }
-            Place(card, i, n);
+            if (_pos != previous) Place(card, i, n);
         }
         var chosen = _cards[(((int)Math.Round(_target) % n) + n) % n].Entry;
         _title.Text = chosen.Title;
@@ -238,6 +243,20 @@ internal sealed class FlipOverlay : Window
         double x, y = 0, z, yaw, scale = CardHeight;
         switch (_style)
         {
+            case "fan":
+            case "stack":
+            {
+                if (rel > n / 2.0) rel -= n;
+                var distance = Math.Abs(rel);
+                var fan = _style == "fan";
+                x = rel * (fan ? 1.15 : 0.37);
+                y = fan ? -distance * 0.25 : rel * 0.23;
+                z = -distance * 0.52 + 0.45;
+                yaw = fan ? Math.Clamp(-rel * 25, -65, 65) : -rel * 8;
+                scale *= Math.Max(0.45, 1.12 - distance * 0.12);
+                if (distance > 4.5) scale = 0;
+                break;
+            }
             case "cover":
             {
                 if (rel > n / 2.0) rel -= n;

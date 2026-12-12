@@ -424,11 +424,11 @@ public partial class MainWindow : Window
         var unpinned = windows
             .Where(window => window.ExecutablePath is not null
                 && File.Exists(window.ExecutablePath)
-                && !pinnedPaths.Contains(window.ExecutablePath)
+                && !pinnedPaths.Contains(window.DockTarget!)
                 && (window.AppId is null || !pinnedPaths.Contains(InstalledApp.ShellPrefix + window.AppId)))
             .ToArray();
         var desiredPaths = unpinned
-            .Select(window => window.ExecutablePath!)
+            .Select(window => window.DockTarget!)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var executablePath in desiredPaths)
         {
@@ -437,7 +437,7 @@ public partial class MainWindow : Window
 
         var currentApps = _runningApps.ToDictionary(app => app.ExecutablePath, StringComparer.OrdinalIgnoreCase);
         var desiredApps = unpinned
-            .GroupBy(window => window.ExecutablePath!, StringComparer.OrdinalIgnoreCase)
+            .GroupBy(window => window.DockTarget!, StringComparer.OrdinalIgnoreCase)
             .Select(group =>
             {
                 var executablePath = group.Key;
@@ -450,7 +450,11 @@ public partial class MainWindow : Window
                     return existingApp;
                 }
 
-                return new DockApp(GetApplicationName(executablePath), executablePath)
+                var first = group.First();
+                var name = first.IsBrowserApp
+                    ? Services.Notifications.NotificationApps.Name(first.AppId!)
+                    : GetApplicationName(executablePath);
+                return new DockApp(name, executablePath)
                 {
                     Icon = DockIcon(executablePath),
                     HasNotification = hasNotification,
@@ -1111,7 +1115,7 @@ public partial class MainWindow : Window
         if (!_preferences.Current.CurrentDesktopOnly) existingWindow ??= FindOtherDesktopWindow(executablePath);
         if (existingWindow is not null)
         {
-            if (anchor is not null && TryGenie(existingWindow.Handle, existingWindow.ExecutablePath ?? executablePath,
+            if (anchor is not null && TryGenie(existingWindow.Handle, existingWindow.DockTarget ?? executablePath,
                     toggleIfForeground, foregroundAtPress, anchor))
             {
                 _lastSelectedWindows[executablePath] = existingWindow.Handle;
@@ -1120,7 +1124,7 @@ public partial class MainWindow : Window
             }
 
             var activated = toggleIfForeground
-                ? NativeWindowTracker.ToggleActivation(existingWindow.Handle, existingWindow.ExecutablePath ?? executablePath, foregroundAtPress)
+                ? NativeWindowTracker.ToggleActivation(existingWindow.Handle, existingWindow.DockTarget ?? executablePath, foregroundAtPress)
                 : NativeWindowTracker.Activate(existingWindow.Handle);
             if (!activated)
             {

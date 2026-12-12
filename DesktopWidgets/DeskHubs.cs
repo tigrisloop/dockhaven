@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Dockhaven.Services;
 using Dockhaven.Services.Widgets;
 using Dockhaven.Widgets;
 using Windows.Media.Control;
@@ -311,11 +312,14 @@ internal sealed class MediaHub : HubBase
     private GlobalSystemMediaTransportControlsSession? _session;
     private bool _active;
     private int _version;
+    private readonly List<GlobalSystemMediaTransportControlsSession> _watched = [];
+    private string? _lastPlayed;
     private string? _artKey;
     private string? _artSignature;
 
     public string Title { get; private set; } = "";
     public string Artist { get; private set; } = "";
+    public string Album { get; private set; } = "";
     public string App { get; private set; } = "";
     public bool Playing { get; private set; }
     public bool HasMedia => Title.Length > 0 || Artist.Length > 0;
@@ -357,6 +361,8 @@ internal sealed class MediaHub : HubBase
     protected override void Deactivate()
     {
         _active = false;
+        _version++;
+        Watch([]);
         DetachSession();
     }
 
@@ -364,7 +370,12 @@ internal sealed class MediaHub : HubBase
     {
         if (!_active || _manager is null) return;
         GlobalSystemMediaTransportControlsSession? session;
-        try { session = _manager.GetCurrentSession() ?? _manager.GetSessions().FirstOrDefault(); }
+        try
+        {
+            var sessions = _manager.GetSessions().ToList();
+            Watch(sessions);
+            session = MediaSessions.Choose(_manager.GetCurrentSession(), sessions, _lastPlayed);
+        }
         catch (COMException) { session = null; }
         if (!ReferenceEquals(session, _session))
         {
@@ -373,18 +384,31 @@ internal sealed class MediaHub : HubBase
             if (session is not null)
             {
                 session.MediaPropertiesChanged += SessionChanged;
-                session.PlaybackInfoChanged += SessionChanged;
                 session.TimelinePropertiesChanged += SessionChanged;
             }
         }
         _ = RefreshAsync();
     }
 
+    private void Watch(IReadOnlyList<GlobalSystemMediaTransportControlsSession> sessions)
+    {
+        if (_watched.SequenceEqual(sessions)) return;
+        foreach (var old in _watched) old.PlaybackInfoChanged -= PlaybackChanged;
+        _watched.Clear();
+        foreach (var session in sessions)
+        {
+            session.PlaybackInfoChanged += PlaybackChanged;
+            _watched.Add(session);
+        }
+    }
+
+    private void PlaybackChanged(GlobalSystemMediaTransportControlsSession sender, object args) =>
+        _dispatcher.InvokeAsync(AttachSession);
+
     private void DetachSession()
     {
         if (_session is null) return;
         _session.MediaPropertiesChanged -= SessionChanged;
-        _session.PlaybackInfoChanged -= SessionChanged;
         _session.TimelinePropertiesChanged -= SessionChanged;
         _session = null;
     }
@@ -398,7 +422,7 @@ internal sealed class MediaHub : HubBase
         var session = _session;
         if (session is null)
         {
-            Title = Artist = App = "";
+            Title = Artist = Album = App = "";
             Playing = false;
             Art = null;
             _artKey = null;
@@ -412,8 +436,10 @@ internal sealed class MediaHub : HubBase
             if (version != _version) return;
             Title = properties?.Title ?? "";
             Artist = properties?.Artist ?? "";
+            Album = properties?.AlbumTitle ?? "";
             App = AppName(session.SourceAppUserModelId);
             Playing = playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+            if (Playing) _lastPlayed = MediaSessions.PlayerId(session);
             var timeline = session.GetTimelineProperties();
             Position = timeline.Position;
             Duration = timeline.EndTime - timeline.StartTime;
