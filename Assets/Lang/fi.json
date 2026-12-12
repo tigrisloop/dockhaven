@@ -727,7 +727,6 @@
  "LiveWallpaperChoose": "Valitse video…",
  "LiveWallpaperNone": "Videota ei ole valittu",
  "LiveWallpaperFilter": "Videot",
- "PrayerRemindFor": "Rukousmuistutukset ja telakan lähtölaskenta",
  "PrayerRemindForHelp": "Rukoukset, joissa ei ole rastia, eivät saa muistutusta, ja ne jätetään pois lähtölaskennasta laiturilla.",
  "BackupTitle": "Varmuuskopioi asetukset",
  "BackupHelp": "Tallentaa kaikki Dockhaven-asetuksesi yhteen zip-tiedostoon tai palauttaa ne (uudelle tietokoneelle).",
@@ -737,8 +736,6 @@
  "BackupSaveFailed": "Tiedostoa ei voitu tallentaa.",
  "BackupRestoreAsk": "Palauta nämä asetukset ja käynnistä Dockhaven uudelleen? Nykyiset asetuksesi säilytetään varmuuskopiokansiossa.",
  "BackupBad": "Tämä tiedosto ei ole kelvollinen Dockhaven-asetusten varmuuskopio.",
- "PrayerAzan": "Azan Dhuhrissa ja Maghribissa",
- "PrayerAzanHelp": "Soittaa azanin Abather Al-Halwachin äänellä Dhuhrissa ja Maghribissa. Napsauta ponnahdusikkunaa lopettaaksesi sen. Rukousmuistutusten tulee olla päällä.",
  "BatterySaver": "Virransäästö",
  "BatterySaverDescription": "Kytkee animaatiot, suurennus-, liikkuvat tehosteet ja elävän lasin pois päältä, jotta akku kestää kauemmin.",
  "BatterySaverAuto": "Käynnistä akku automaattisesti",
@@ -979,5 +976,8 @@
  "Notify me when a new version is released": "Ilmoita minulle, kun uusi versio julkaistaan",
  "Install updates automatically": "Asenna päivitykset automaattisesti",
  "Reset settings to default": "Palauta asetukset oletusasetuksiin",
- "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Palautetaanko kaikki Dockhaven-asetukset oletusarvoihinsa? Dockhaven käynnistyy uudelleen. Kopio nykyisistä asetuksistasi säilytetään."
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Palautetaanko kaikki Dockhaven-asetukset oletusarvoihinsa? Dockhaven käynnistyy uudelleen. Kopio nykyisistä asetuksistasi säilytetään.",
+ "PrayerRemindFor": "Azan-ajat: muistutukset, ääni ja telakan lähtölaskenta",
+ "PrayerAzan": "Azan (muistutus ja ääni)",
+ "PrayerAzanHelp": "Kytkee muistutuksen ja azan-äänen päälle yhdessä. Jokaisena rastitettuna rukousaikana ilmestyy ponnahdusikkuna ja atsaani soi; lopeta se napsauttamalla ponnahdusikkunaa."
 }

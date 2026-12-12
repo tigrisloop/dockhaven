@@ -727,7 +727,6 @@
  "LiveWallpaperChoose": "בחר סרטון...",
  "LiveWallpaperNone": "לא נבחר סרטון",
  "LiveWallpaperFilter": "סרטונים",
- "PrayerRemindFor": "תזכורות לתפילה וספירה לאחור של המזח עבור",
  "PrayerRemindForHelp": "תפילות לא מסומנות אינן מקבלות תזכורת ונשארות מחוץ לספירה לאחור על המזח.",
  "BackupTitle": "גיבוי הגדרות",
  "BackupHelp": "שומר את כל ההגדרות Dockhaven שלך בקובץ zip אחד, או משחזר אותן (למחשב חדש).",
@@ -737,8 +736,6 @@
  "BackupSaveFailed": "לא ניתן לשמור את הקובץ.",
  "BackupRestoreAsk": "לשחזר את ההגדרות האלה ולהפעיל מחדש את Dockhaven? ההגדרות הנוכחיות שלך נשמרות בתיקיית גיבוי.",
  "BackupBad": "קובץ זה אינו גיבוי חוקי של הגדרות Dockhaven.",
- "PrayerAzan": "אזאן בדהור ובמגריב",
- "PrayerAzanHelp": "מנגן את האזאן בקולו של אבתר אל-חלוואצ'י בדהור ובמגריב. לחץ על החלון הקופץ כדי לעצור אותו. תזכורות לתפילה חייבות להיות פועלות.",
  "BatterySaver": "חיסכון בסוללה",
  "BatterySaverDescription": "מכבה אנימציות, הגדלה, אפקטים נעים וזכוכית חיה, כך שהסוללה מחזיקה מעמד זמן רב יותר.",
  "BatterySaverAuto": "הפעל אוטומטית בסוללה",
@@ -986,5 +983,8 @@
  "Notify me when a new version is released": "הודע לי כשיוצאת גרסה חדשה",
  "Install updates automatically": "התקן עדכונים באופן אוטומטי",
  "Reset settings to default": "אפס את ההגדרות לברירת המחדל",
- "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "לאפס את כל ההגדרות Dockhaven לברירות המחדל שלהן? Dockhaven יופעל מחדש. עותק של ההגדרות הנוכחיות שלך נשמר."
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "לאפס את כל ההגדרות Dockhaven לברירות המחדל שלהן? Dockhaven יופעל מחדש. עותק של ההגדרות הנוכחיות שלך נשמר.",
+ "PrayerRemindFor": "זמני אזן: תזכורות, קול וספירה לאחור עבור",
+ "PrayerAzan": "עזאן (תזכורת וקול)",
+ "PrayerAzanHelp": "מפעיל את התזכורת ואת קול האזאן ביחד. בכל שעת תפילה מסומנת מופיע פופ-אפ והאזן מנגן; לחץ על החלון הקופץ כדי לעצור אותו."
 }

@@ -73,6 +73,11 @@
                                 </ComboBox>
                                 <TextBlock x:Name="TimeFormatLabel" Text="{local:Loc SettingsTimeFormat}" Style="{StaticResource SettingsRowLabel}" />
                             </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="SecondsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc ShowSeconds}" />
+                                <TextBlock Text="{local:Loc ShowSeconds}" Style="{StaticResource SettingsRowLabel}" />
+                            </DockPanel></Border>
                             <Border Style="{StaticResource SettingsChoiceRow}" Margin="0,0,0,10"><StackPanel>
                                 <TextBlock Text="{local:Loc DockEdge}" Style="{StaticResource SettingsChoiceLabel}" />
                                 <UniformGrid Columns="4" Margin="-3,0">
@@ -292,11 +297,6 @@
                                          AutomationProperties.Name="{local:Loc CalendarFeed}" TextChanged="WidgetText_Changed" />
                                 <TextBlock Text="{local:Loc CalendarFeedHelp}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,6,0,0" FontSize="{StaticResource TextSizeCaption}" />
                             </StackPanel>
-                            <Border Style="{StaticResource SettingsRow}" Margin="0,14,0,0"><DockPanel>
-                                <CheckBox x:Name="SecondsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
-                                          AutomationProperties.Name="{local:Loc ShowSeconds}" />
-                                <TextBlock Text="{local:Loc ShowSeconds}" Style="{StaticResource SettingsRowLabel}" />
-                            </DockPanel></Border>
                             <TextBlock Text="{local:Loc AiLimitsHelp}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,14,0,0" FontSize="{StaticResource TextSizeCaption}" />
                         </StackPanel>
                     </ScrollViewer>

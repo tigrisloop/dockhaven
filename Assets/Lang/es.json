@@ -730,7 +730,6 @@
  "LiveWallpaperChoose": "Elige vídeo…",
  "LiveWallpaperNone": "Ningún vídeo elegido",
  "LiveWallpaperFilter": "Vídeos",
- "PrayerRemindFor": "Recordatorios de oración y cuenta atrás del muelle para",
  "PrayerRemindForHelp": "Las oraciones no marcadas no reciben ningún recordatorio y quedan fuera de la cuenta regresiva en el muelle.",
  "BackupTitle": "Configuración de copia de seguridad",
  "BackupHelp": "Guarda todas las configuraciones de Dockhaven en un archivo zip o las restaura (para una PC nueva).",
@@ -740,8 +739,6 @@
  "BackupSaveFailed": "No se pudo guardar el archivo.",
  "BackupRestoreAsk": "¿Restaurar estas configuraciones y reiniciar Dockhaven? Su configuración actual se guarda en una carpeta de respaldo.",
  "BackupBad": "Este archivo no es una copia de seguridad válida de la configuración de Dockhaven.",
- "PrayerAzan": "Azan en Dhuhr y Magreb",
- "PrayerAzanHelp": "Toca el azan con la voz de Abather Al-Halwachi en Dhuhr y Maghrib. Haga clic en la ventana emergente para detenerlo. Los recordatorios de oración deben estar activados.",
  "BatterySaver": "Ahorro de batería",
  "BatterySaverDescription": "Desactiva animaciones, aumentos, efectos de movimiento y cristales en vivo, para que la batería dure más.",
  "BatterySaverAuto": "Se enciende automáticamente con batería",
@@ -980,5 +977,8 @@
  "Notify me when a new version is released": "Notificarme cuando se lance una nueva versión",
  "Install updates automatically": "Instalar actualizaciones automáticamente",
  "Reset settings to default": "Restablecer la configuración predeterminada",
- "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "¿Restablecer todas las configuraciones de Dockhaven a sus valores predeterminados? Dockhaven se reiniciará. Se conserva una copia de su configuración actual."
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "¿Restablecer todas las configuraciones de Dockhaven a sus valores predeterminados? Dockhaven se reiniciará. Se conserva una copia de su configuración actual.",
+ "PrayerRemindFor": "Tiempos de Azan: recordatorios, voz y cuenta atrás del muelle para",
+ "PrayerAzan": "Azan (recordatorio y voz)",
+ "PrayerAzanHelp": "Activa el recordatorio y la voz azan juntos. En cada momento de oración marcado aparece una ventana emergente y suena el azan; haga clic en la ventana emergente para detenerla."
 }

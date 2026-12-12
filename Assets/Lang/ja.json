@@ -727,7 +727,6 @@
  "LiveWallpaperChoose": "ビデオを選択してください…",
  "LiveWallpaperNone": "動画が選択されていません",
  "LiveWallpaperFilter": "動画",
- "PrayerRemindFor": "祈りのリマインダーとドックカウントダウン",
  "PrayerRemindForHelp": "チェックが入っていない祈りにはリマインダーが表示されず、ドックのカウントダウンから除外されます。",
  "BackupTitle": "設定をバックアップする",
  "BackupHelp": "すべての Dockhaven 設定を 1 つの zip ファイルに保存するか、(新しい PC 用に) 復元します。",
@@ -737,8 +736,6 @@
  "BackupSaveFailed": "ファイルを保存できませんでした。",
  "BackupRestoreAsk": "これらの設定を復元して Dockhaven を再起動しますか?現在の設定はバックアップ フォルダーに保存されます。",
  "BackupBad": "このファイルは有効な Dockhaven 設定のバックアップではありません。",
- "PrayerAzan": "ドゥフルとマグリブのアザン",
- "PrayerAzanHelp": "ズフルとマグリブでアバサー・アル・ハルワチの声でアザーンを演じる。ポップアップをクリックして停止します。祈りのリマインダーをオンにする必要があります。",
  "BatterySaver": "バッテリーセーバー",
  "BatterySaverDescription": "アニメーション、拡大、移動効果、ライブ グラスをオフにすると、バッテリーが長持ちします。",
  "BatterySaverAuto": "バッテリーで自動的にオンになります",
@@ -970,5 +967,8 @@
  "Notify me when a new version is released": "新しいバージョンがリリースされたら通知を受け取る",
  "Install updates automatically": "アップデートを自動的にインストールする",
  "Reset settings to default": "設定をデフォルトにリセットする",
- "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "すべての Dockhaven 設定をデフォルトにリセットしますか? Dockhaven が再起動されます。現在の設定のコピーが保存されます。"
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "すべての Dockhaven 設定をデフォルトにリセットしますか? Dockhaven が再起動されます。現在の設定のコピーが保存されます。",
+ "PrayerRemindFor": "アザン時間: リマインダー、音声、ドックのカウントダウン",
+ "PrayerAzan": "アザン（リマインダーと音声）",
+ "PrayerAzanHelp": "リマインダーとアザーン音声を同時にオンにします。祈りの時間を刻むたびにポップアップが表示され、アザンが再生されます。ポップアップをクリックして停止します。"
 }

@@ -727,7 +727,6 @@
  "LiveWallpaperChoose": "Vybrať video…",
  "LiveWallpaperNone": "Nie je vybraté žiadne video",
  "LiveWallpaperFilter": "Videá",
- "PrayerRemindFor": "Modlitebné pripomenutia a odpočítavanie doku",
  "PrayerRemindForHelp": "Nezaškrtnuté modlitby nedostanú žiadnu pripomienku a sú vynechané z odpočítavania na doku.",
  "BackupTitle": "Zálohujte nastavenia",
  "BackupHelp": "Uloží všetky vaše nastavenia Dockhaven do jedného súboru zip alebo ich obnoví (pre nový počítač).",
@@ -737,8 +736,6 @@
  "BackupSaveFailed": "Súbor sa nepodarilo uložiť.",
  "BackupRestoreAsk": "Obnoviť tieto nastavenia a reštartovať Dockhaven? Vaše aktuálne nastavenia sú uložené v záložnom priečinku.",
  "BackupBad": "Tento súbor nie je platnou zálohou nastavení Dockhaven.",
- "PrayerAzan": "Azan v Dhuhr a Maghrib",
- "PrayerAzanHelp": "Hrá na azan hlasom Abathera Al-Halwachiho v Dhuhr a Maghrib. Kliknutím na kontextové okno ho zastavíte. Modlitebné pripomienky musia byť zapnuté.",
  "BatterySaver": "Šetrič batérie",
  "BatterySaverDescription": "Vypína animácie, zväčšovanie, pohyblivé efekty a živé sklo, takže batéria vydrží dlhšie.",
  "BatterySaverAuto": "Automaticky sa zapína na batériu",
@@ -988,5 +985,8 @@
  "Notify me when a new version is released": "Upozorniť ma, keď bude vydaná nová verzia",
  "Install updates automatically": "Inštalovať aktualizácie automaticky",
  "Reset settings to default": "Obnovte predvolené nastavenia",
- "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Obnoviť všetky nastavenia Dockhaven na ich predvolené hodnoty? Dockhaven sa reštartuje. Uchová sa kópia vašich aktuálnych nastavení."
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Obnoviť všetky nastavenia Dockhaven na ich predvolené hodnoty? Dockhaven sa reštartuje. Uchová sa kópia vašich aktuálnych nastavení.",
+ "PrayerRemindFor": "Azan časy: pripomienky, hlas a odpočítavanie doku",
+ "PrayerAzan": "Azan (pripomienka a hlas)",
+ "PrayerAzanHelp": "Spoločne zapne pripomienku a azanský hlas. Pri každom zaškrtnutom čase modlitby sa objaví vyskakovacie okno a hrá sa azan; kliknutím na kontextové okno ho zastavíte."
 }

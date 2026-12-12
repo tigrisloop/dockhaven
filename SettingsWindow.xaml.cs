@@ -435,6 +435,11 @@ public partial class SettingsWindow : Window
             return;
         }
         _applied = settings;
+        // One switch for the azan: the pop-up reminder and the voice go on and off together.
+        var azan = settings.PrayerAzan;
+        var app = (App)Application.Current;
+        if (app.Prefs.PrayerReminder != azan || app.Prefs.PrayerSound != azan)
+            app.Change(() => app.Prefs.PrayerReminder = app.Prefs.PrayerSound = azan);
         _pendingIcons = null;
         _pendingWallpaper = null;
         _startupEnabled = StartupToggle.IsChecked == true;

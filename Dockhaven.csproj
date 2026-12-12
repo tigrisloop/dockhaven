@@ -27,7 +27,7 @@
     <Compile Remove="Tests/**" />
     <Resource Include="Assets/Fonts/*" />
     <Resource Include="Assets/Icons/*.png" />
-    <Resource Include="Assets/Audio/azan-sunni.mp3" />
+    <Resource Include="Assets/Audio/azan-sunni.m4a" />
     <Resource Include="Assets/Lang/*.json" />
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
     <RuntimeHostConfigurationOption Include="System.GC.RetainVM" Value="false" />

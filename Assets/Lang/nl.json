@@ -727,7 +727,6 @@
  "LiveWallpaperChoose": "Kies video…",
  "LiveWallpaperNone": "Geen video gekozen",
  "LiveWallpaperFilter": "Video's",
- "PrayerRemindFor": "Gebedsherinneringen en aftellen van het dock voor",
  "PrayerRemindForHelp": "Niet-aangevinkte gebeden krijgen geen herinnering en worden buiten het aftellen op de kade gelaten.",
  "BackupTitle": "Maak een back-up van instellingen",
  "BackupHelp": "Bewaart al uw Dockhaven instellingen in één zip-bestand, of herstelt ze (voor een nieuwe pc).",
@@ -737,8 +736,6 @@
  "BackupSaveFailed": "Kan het bestand niet opslaan.",
  "BackupRestoreAsk": "Deze instellingen herstellen en Dockhaven opnieuw opstarten? Uw huidige instellingen worden bewaard in een back-upmap.",
  "BackupBad": "Dit bestand is geen geldige back-up van Dockhaven-instellingen.",
- "PrayerAzan": "Azan bij Dhuhr en Maghrib",
- "PrayerAzanHelp": "Speelt de azan in de stem van Abather Al-Halwachi bij Dhuhr en Maghrib. Klik op de pop-up om deze te stoppen. Gebedsherinneringen moeten zijn ingeschakeld.",
  "BatterySaver": "Batterijbesparing",
  "BatterySaverDescription": "Schakelt animaties, vergrotingen, bewegende effecten en live glas uit, zodat de batterij langer meegaat.",
  "BatterySaverAuto": "Schakel de batterij automatisch in",
@@ -978,5 +975,8 @@
  "Notify me when a new version is released": "Houd mij op de hoogte als er een nieuwe versie beschikbaar is",
  "Install updates automatically": "Updates automatisch installeren",
  "Reset settings to default": "Instellingen terugzetten naar standaard",
- "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Alle Dockhaven instellingen terugzetten naar hun standaardwaarden? Dockhaven zal opnieuw opstarten. Er wordt een kopie van uw huidige instellingen bewaard."
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Alle Dockhaven instellingen terugzetten naar hun standaardwaarden? Dockhaven zal opnieuw opstarten. Er wordt een kopie van uw huidige instellingen bewaard.",
+ "PrayerRemindFor": "Azan-tijden: herinneringen, stem- en dock-aftelling voor",
+ "PrayerAzan": "Azan (herinnering en stem)",
+ "PrayerAzanHelp": "Schakelt de herinnering en de azan-stem samen in. Bij elke aangevinkte gebedstijd verschijnt er een pop-up en speelt de azan; klik op de pop-up om deze te stoppen."
 }

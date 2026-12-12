@@ -727,7 +727,6 @@
  "LiveWallpaperChoose": "ভিডিও বেছে নিন...",
  "LiveWallpaperNone": "কোনো ভিডিও বেছে নেওয়া হয়নি",
  "LiveWallpaperFilter": "ভিডিও",
- "PrayerRemindFor": "জন্য প্রার্থনা অনুস্মারক এবং ডক কাউন্টডাউন",
  "PrayerRemindForHelp": "টিক না দেওয়া প্রার্থনাগুলি কোনও অনুস্মারক পায় না এবং ডকের কাউন্টডাউনের বাইরে থাকে।",
  "BackupTitle": "ব্যাক আপ সেটিংস",
  "BackupHelp": "আপনার সমস্ত Dockhaven সেটিংস একটি জিপ ফাইলে সংরক্ষণ করে, অথবা সেগুলি পুনরুদ্ধার করে (একটি নতুন পিসির জন্য)।",
@@ -737,8 +736,6 @@
  "BackupSaveFailed": "ফাইল সংরক্ষণ করা যায়নি.",
  "BackupRestoreAsk": "এই সেটিংস পুনরুদ্ধার এবং পুনরায় চালু করবেন Dockhaven? আপনার বর্তমান সেটিংস একটি ব্যাকআপ ফোল্ডারে রাখা হয়.",
  "BackupBad": "এই ফাইলটি একটি বৈধ Dockhaven সেটিংস ব্যাকআপ নয়।",
- "PrayerAzan": "যোহর ও মাগরিবের আযান",
- "PrayerAzanHelp": "ধুহর ও মাগরিবের সময় আবতার আল-হালওয়াছির কণ্ঠে আজান বাজান। এটি বন্ধ করতে পপ-আপে ক্লিক করুন। প্রার্থনা অনুস্মারক চালু করা আবশ্যক.",
  "BatterySaver": "ব্যাটারি সেভার",
  "BatterySaverDescription": "অ্যানিমেশন, ম্যাগনিফাইং, মুভিং ইফেক্ট এবং লাইভ গ্লাস বন্ধ করে, যাতে ব্যাটারি দীর্ঘস্থায়ী হয়।",
  "BatterySaverAuto": "স্বয়ংক্রিয়ভাবে ব্যাটারি চালু করুন",
@@ -979,5 +976,8 @@
  "Notify me when a new version is released": "একটি নতুন সংস্করণ প্রকাশিত হলে আমাকে অবহিত করুন",
  "Install updates automatically": "স্বয়ংক্রিয়ভাবে আপডেট ইনস্টল করুন",
  "Reset settings to default": "ডিফল্টে সেটিংস রিসেট করুন",
- "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "সমস্ত Dockhaven সেটিংস তাদের ডিফল্টে রিসেট করবেন? Dockhaven পুনরায় চালু হবে। আপনার বর্তমান সেটিংসের একটি অনুলিপি রাখা হয়।"
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "সমস্ত Dockhaven সেটিংস তাদের ডিফল্টে রিসেট করবেন? Dockhaven পুনরায় চালু হবে। আপনার বর্তমান সেটিংসের একটি অনুলিপি রাখা হয়।",
+ "PrayerRemindFor": "আজানের সময়: অনুস্মারক, ভয়েস এবং ডক কাউন্টডাউন এর জন্য",
+ "PrayerAzan": "আজান (অনুস্মারক এবং কণ্ঠস্বর)",
+ "PrayerAzanHelp": "রিমাইন্ডার এবং আজানের কণ্ঠ একসাথে চালু করে। প্রতিটি টিকযুক্ত প্রার্থনার সময় একটি পপ-আপ উপস্থিত হয় এবং আজান বাজতে থাকে; এটি বন্ধ করতে পপ-আপে ক্লিক করুন।"
 }

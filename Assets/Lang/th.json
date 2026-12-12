@@ -727,7 +727,6 @@
  "LiveWallpaperChoose": "เลือกวิดีโอ...",
  "LiveWallpaperNone": "ไม่ได้เลือกวิดีโอ",
  "LiveWallpaperFilter": "วิดีโอ",
- "PrayerRemindFor": "การแจ้งเตือนการสวดมนต์และการนับถอยหลังท่าเรือ",
  "PrayerRemindForHelp": "คำอธิษฐานที่ไม่ถูกเลือกจะไม่ได้รับการเตือน และจะถูกปล่อยออกจากการนับถอยหลังบนท่าเรือ",
  "BackupTitle": "สำรองข้อมูลการตั้งค่า",
  "BackupHelp": "บันทึกการตั้งค่า Dockhaven ทั้งหมดของคุณลงในไฟล์ zip ไฟล์เดียวหรือกู้คืนการตั้งค่าเหล่านั้น (สำหรับพีซีเครื่องใหม่)",
@@ -737,8 +736,6 @@
  "BackupSaveFailed": "ไม่สามารถบันทึกไฟล์ได้",
  "BackupRestoreAsk": "คืนค่าการตั้งค่าเหล่านี้และรีสตาร์ท Dockhaven หรือไม่ การตั้งค่าปัจจุบันของคุณจะถูกเก็บไว้ในโฟลเดอร์สำรอง",
  "BackupBad": "ไฟล์นี้ไม่ใช่ข้อมูลสำรองการตั้งค่า Dockhaven ที่ถูกต้อง",
- "PrayerAzan": "อาซานที่ซุฮร และมักริบ",
- "PrayerAzanHelp": "เล่นอาซานด้วยเสียงของ Abather Al-Halwachi ที่ Dhuhr และ Maghrib คลิกป๊อปอัปเพื่อหยุด ต้องเปิดการแจ้งเตือนการอธิษฐาน",
  "BatterySaver": "ประหยัดแบตเตอรี่",
  "BatterySaverDescription": "ปิดภาพเคลื่อนไหว การขยาย เอฟเฟกต์การเคลื่อนไหว และ Live Glass เพื่อให้แบตเตอรี่ใช้งานได้นานขึ้น",
  "BatterySaverAuto": "เปิดโดยอัตโนมัติเมื่อแบตเตอรี่",
@@ -970,5 +967,8 @@
  "Notify me when a new version is released": "แจ้งให้ฉันทราบเมื่อมีการออกเวอร์ชันใหม่",
  "Install updates automatically": "ติดตั้งการอัพเดตโดยอัตโนมัติ",
  "Reset settings to default": "รีเซ็ตการตั้งค่าเป็นค่าเริ่มต้น",
- "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "รีเซ็ตการตั้งค่า Dockhaven ทั้งหมดกลับเป็นค่าเริ่มต้นหรือไม่ Dockhaven จะรีสตาร์ท สำเนาการตั้งค่าปัจจุบันของคุณจะถูกเก็บไว้"
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "รีเซ็ตการตั้งค่า Dockhaven ทั้งหมดกลับเป็นค่าเริ่มต้นหรือไม่ Dockhaven จะรีสตาร์ท สำเนาการตั้งค่าปัจจุบันของคุณจะถูกเก็บไว้",
+ "PrayerRemindFor": "เวลาอาซาน: การแจ้งเตือน เสียง และการนับถอยหลัง",
+ "PrayerAzan": "อาซาน (เสียงเตือนและเสียง)",
+ "PrayerAzanHelp": "เปิดเสียงเตือนและเสียงอาซานพร้อมกัน ในแต่ละเวลาละหมาดที่เลือกไว้ ป๊อปอัปจะปรากฏขึ้นและอาซานจะเล่น คลิกป๊อปอัปเพื่อหยุดมัน"
 }

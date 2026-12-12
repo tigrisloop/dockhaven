@@ -727,7 +727,6 @@
  "LiveWallpaperChoose": "Wybierz wideo…",
  "LiveWallpaperNone": "Nie wybrano filmu",
  "LiveWallpaperFilter": "Filmy",
- "PrayerRemindFor": "Przypomnienia o modlitwach i odliczanie doków",
  "PrayerRemindForHelp": "Niezaznaczone modlitwy nie są przypominane i nie są uwzględniane w liczniku.",
  "BackupTitle": "Utwórz kopię zapasową ustawień",
  "BackupHelp": "Zapisuje wszystkie ustawienia Dockhaven w jednym pliku zip lub przywraca je (na nowym komputerze).",
@@ -737,8 +736,6 @@
  "BackupSaveFailed": "Nie można zapisać pliku.",
  "BackupRestoreAsk": "Przywrócić te ustawienia i uruchomić ponownie Dockhaven? Twoje bieżące ustawienia są przechowywane w folderze kopii zapasowej.",
  "BackupBad": "Ten plik nie jest prawidłową kopią zapasową ustawień Dockhaven.",
- "PrayerAzan": "Azan w Dhuhr i Maghrib",
- "PrayerAzanHelp": "Gra na azanie głosem Abathera Al-Halwachi w Dhuhr i Maghrib. Kliknij wyskakujące okienko, aby je zatrzymać. Przypomnienia o modlitwach muszą być włączone.",
  "BatterySaver": "Oszczędzanie baterii",
  "BatterySaverDescription": "Wyłącza animacje, efekty powiększania, ruchu i żywe szkło, dzięki czemu bateria działa dłużej.",
  "BatterySaverAuto": "Włącz automatycznie na baterii",
@@ -999,5 +996,8 @@
  "Notify me when a new version is released": "Powiadom mnie, gdy zostanie wydana nowa wersja",
  "Install updates automatically": "Zainstaluj aktualizacje automatycznie",
  "Reset settings to default": "Zresetuj ustawienia do domyślnych",
- "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Zresetować wszystkie ustawienia Dockhaven do wartości domyślnych? Dockhaven uruchomi się ponownie. Kopia bieżących ustawień zostanie zachowana."
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Zresetować wszystkie ustawienia Dockhaven do wartości domyślnych? Dockhaven uruchomi się ponownie. Kopia bieżących ustawień zostanie zachowana.",
+ "PrayerRemindFor": "Czasy Azan: przypomnienia, odliczanie głosu i dokowania",
+ "PrayerAzan": "Azan (przypomnienie i głos)",
+ "PrayerAzanHelp": "Włącza jednocześnie przypomnienie i głos azan. Przy każdym zaznaczonym czasie modlitwy pojawia się wyskakujące okienko i gra azan; kliknij wyskakujące okienko, aby je zatrzymać."
 }

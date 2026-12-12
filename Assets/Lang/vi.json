@@ -727,7 +727,6 @@
  "LiveWallpaperChoose": "Chọn video…",
  "LiveWallpaperNone": "Không có video nào được chọn",
  "LiveWallpaperFilter": "Video",
- "PrayerRemindFor": "Lời nhắc cầu nguyện và đếm ngược bến tàu cho",
  "PrayerRemindForHelp": "Những lời cầu nguyện chưa được đánh dấu sẽ không nhận được lời nhắc nhở và bị loại khỏi đồng hồ đếm ngược trên thanh công cụ.",
  "BackupTitle": "Sao lưu cài đặt",
  "BackupHelp": "Lưu tất cả cài đặt Dockhaven của bạn vào một tệp zip hoặc khôi phục chúng (đối với PC mới).",
@@ -737,8 +736,6 @@
  "BackupSaveFailed": "Không thể lưu tập tin.",
  "BackupRestoreAsk": "Khôi phục các cài đặt này và khởi động lại Dockhaven? Cài đặt hiện tại của bạn được lưu trong thư mục sao lưu.",
  "BackupBad": "Tệp này không phải là bản sao lưu cài đặt Dockhaven hợp lệ.",
- "PrayerAzan": "Azan tại Dhuhr và Maghrib",
- "PrayerAzanHelp": "Đóng vai azan bằng giọng của Abather Al-Halwachi tại Dhuhr và Maghrib. Nhấp vào cửa sổ bật lên để dừng nó. Lời nhắc cầu nguyện phải được bật.",
  "BatterySaver": "Tiết kiệm pin",
  "BatterySaverDescription": "Tắt hình ảnh động, phóng to, hiệu ứng chuyển động và kính trực tiếp để sử dụng pin lâu hơn.",
  "BatterySaverAuto": "Tự động bật pin",
@@ -979,5 +976,8 @@
  "Notify me when a new version is released": "Thông báo cho tôi khi có phiên bản mới",
  "Install updates automatically": "Cài đặt bản cập nhật tự động",
  "Reset settings to default": "Đặt lại cài đặt về mặc định",
- "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Đặt lại tất cả cài đặt Dockhaven về mặc định? Dockhaven sẽ khởi động lại. Một bản sao cài đặt hiện tại của bạn sẽ được lưu giữ."
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Đặt lại tất cả cài đặt Dockhaven về mặc định? Dockhaven sẽ khởi động lại. Một bản sao cài đặt hiện tại của bạn sẽ được lưu giữ.",
+ "PrayerRemindFor": "Thời Azan: lời nhắc, giọng nói và đếm ngược cho",
+ "PrayerAzan": "Azan (nhắc nhở và giọng nói)",
+ "PrayerAzanHelp": "Bật lời nhắc và giọng nói azan cùng nhau. Vào mỗi thời điểm cầu nguyện được đánh dấu, một cửa sổ bật lên sẽ xuất hiện và azan sẽ phát; nhấp vào cửa sổ bật lên để dừng nó."
 }

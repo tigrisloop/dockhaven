@@ -727,7 +727,6 @@
  "LiveWallpaperChoose": "Odaberite video…",
  "LiveWallpaperNone": "Nije izabran nijedan video",
  "LiveWallpaperFilter": "Videos",
- "PrayerRemindFor": "Podsetnici na molitvu i odbrojavanje na doku za",
  "PrayerRemindForHelp": "Neoznačene molitve ne dobijaju podsetnik i izostavljene su iz odbrojavanja na optuženičkoj klupi.",
  "BackupTitle": "Napravite rezervnu kopiju podešavanja",
  "BackupHelp": "Čuva sva vaša Dockhaven podešavanja u jednu zip datoteku ili ih vraća (za novi računar).",
@@ -737,8 +736,6 @@
  "BackupSaveFailed": "Nije moguće sačuvati datoteku.",
  "BackupRestoreAsk": "Vratiti ova podešavanja i ponovo pokrenuti Dockhaven? Vaša trenutna podešavanja se čuvaju u fascikli rezervne kopije.",
  "BackupBad": "Ova datoteka nije važeća Dockhaven rezervna kopija podešavanja.",
- "PrayerAzan": "Azan u Dhuhr i Maghrib",
- "PrayerAzanHelp": "Svira ezan na glas Abatera Al-Halvačija u Dhuru i Magribu. Kliknite na iskačući prozor da biste ga zaustavili. Podsetnici na molitvu moraju biti uključeni.",
  "BatterySaver": "Ušteda baterije",
  "BatterySaverDescription": "Isključuje animacije, uvećanje, pokretne efekte i živo staklo, tako da baterija traje duže.",
  "BatterySaverAuto": "Uključi se automatski na bateriji",
@@ -989,5 +986,8 @@
  "Notify me when a new version is released": "Obavesti me kada bude objavljena nova verzija",
  "Install updates automatically": "Instalirajte ažuriranja automatski",
  "Reset settings to default": "Resetujte podešavanja na podrazumevane vrednosti",
- "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Resetovati sva Dockhaven podešavanja na podrazumevane vrednosti? Dockhaven će se ponovo pokrenuti. Čuva se kopija vaših trenutnih podešavanja."
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Resetovati sva Dockhaven podešavanja na podrazumevane vrednosti? Dockhaven će se ponovo pokrenuti. Čuva se kopija vaših trenutnih podešavanja.",
+ "PrayerRemindFor": "Azan vremena: podsetnici, glas i dock odbrojavanje za",
+ "PrayerAzan": "Azan (podsetnik i glas)",
+ "PrayerAzanHelp": "Zajedno uključuje podsetnik i glas ezana. U svakom označenom vremenu molitve pojavljuje se iskačući prozor i ezan svira; kliknite na iskačući prozor da biste ga zaustavili."
 }

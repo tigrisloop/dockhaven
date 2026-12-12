@@ -730,7 +730,6 @@
  "LiveWallpaperChoose": "Pilih video…",
  "LiveWallpaperNone": "Tidak ada video yang dipilih",
  "LiveWallpaperFilter": "Video",
- "PrayerRemindFor": "Pengingat doa dan hitung mundur dok",
  "PrayerRemindForHelp": "Doa yang tidak dicentang tidak mendapat pengingat dan tidak dimasukkan dalam hitungan mundur di dermaga.",
  "BackupTitle": "Cadangkan pengaturan",
  "BackupHelp": "Simpan semua pengaturan Dockhaven Anda ke satu file zip, atau pulihkan (untuk PC baru).",
@@ -740,8 +739,6 @@
  "BackupSaveFailed": "Tidak dapat menyimpan file.",
  "BackupRestoreAsk": "Pulihkan pengaturan ini dan mulai ulang Dockhaven? Pengaturan Anda saat ini disimpan dalam folder cadangan.",
  "BackupBad": "File ini bukan cadangan pengaturan Dockhaven yang valid.",
- "PrayerAzan": "Azan di waktu Dhuhur dan Maghrib",
- "PrayerAzanHelp": "Memainkan azan dengan suara Abater Al-Halwachi saat Dhuhr dan Maghrib. Klik pop-up untuk menghentikannya. Pengingat doa harus aktif.",
  "BatterySaver": "Penghemat baterai",
  "BatterySaverDescription": "Mematikan animasi, pembesar, efek bergerak, dan kaca hidup, sehingga baterai lebih tahan lama.",
  "BatterySaverAuto": "Menyalakan baterai secara otomatis",
@@ -971,5 +968,8 @@
  "Notify me when a new version is released": "Beritahu saya ketika versi baru dirilis",
  "Install updates automatically": "Instal pembaruan secara otomatis",
  "Reset settings to default": "Atur ulang pengaturan ke default",
- "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Reset semua pengaturan Dockhaven ke defaultnya? Dockhaven akan dimulai ulang. Salinan pengaturan Anda saat ini disimpan."
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Reset semua pengaturan Dockhaven ke defaultnya? Dockhaven akan dimulai ulang. Salinan pengaturan Anda saat ini disimpan.",
+ "PrayerRemindFor": "Waktu Azan: pengingat, suara, dan hitung mundur dok",
+ "PrayerAzan": "Azan (pengingat dan suara)",
+ "PrayerAzanHelp": "Mengaktifkan pengingat dan suara azan secara bersamaan. Pada setiap waktu sholat yang dicentang, sebuah pop-up muncul dan azan berbunyi; klik pop-up untuk menghentikannya."
 }

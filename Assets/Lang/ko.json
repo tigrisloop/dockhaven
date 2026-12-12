@@ -727,7 +727,6 @@
  "LiveWallpaperChoose": "영상을 선택하세요…",
  "LiveWallpaperNone": "선택한 동영상이 없습니다.",
  "LiveWallpaperFilter": "비디오",
- "PrayerRemindFor": "기도 알림 및 도킹 카운트다운",
  "PrayerRemindForHelp": "선택하지 않은 기도는 알림을 받지 못하며 부두의 카운트다운에서 제외됩니다.",
  "BackupTitle": "백업 설정",
  "BackupHelp": "모든 Dockhaven 설정을 하나의 zip 파일에 저장하거나 복원합니다(새 PC의 경우).",
@@ -737,8 +736,6 @@
  "BackupSaveFailed": "파일을 저장할 수 없습니다.",
  "BackupRestoreAsk": "이 설정을 복원하고 Dockhaven를 다시 시작하시겠습니까? 현재 설정은 백업 폴더에 보관됩니다.",
  "BackupBad": "이 파일은 유효한 Dockhaven 설정 백업이 아닙니다.",
- "PrayerAzan": "Dhuhr와 Maghrib의 Azan",
- "PrayerAzanHelp": "Dhuhr와 Maghrib에서 Abather Al-Halwachi의 목소리로 azan을 연주합니다. 중지하려면 팝업을 클릭하세요. 기도 알림이 켜져 있어야 합니다.",
  "BatterySaver": "배터리 절약",
  "BatterySaverDescription": "애니메이션, 확대, 이동 효과 및 라이브 글래스를 꺼서 배터리가 더 오래 지속됩니다.",
  "BatterySaverAuto": "배터리가 켜지면 자동으로 켜짐",
@@ -970,5 +967,8 @@
  "Notify me when a new version is released": "새 버전이 출시되면 알림",
  "Install updates automatically": "자동으로 업데이트 설치",
  "Reset settings to default": "설정을 기본값으로 재설정",
- "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "모든 Dockhaven 설정을 기본값으로 재설정하시겠습니까? Dockhaven이(가) 다시 시작됩니다. 현재 설정의 사본이 보관됩니다."
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "모든 Dockhaven 설정을 기본값으로 재설정하시겠습니까? Dockhaven이(가) 다시 시작됩니다. 현재 설정의 사본이 보관됩니다.",
+ "PrayerRemindFor": "Azan 시간: 알림, 음성 및 도크 카운트다운",
+ "PrayerAzan": "Azan(알림 및 음성)",
+ "PrayerAzanHelp": "알림과 아잔 음성을 함께 켭니다. 각 기도 시간마다 팝업이 나타나고 아잔이 연주됩니다. 팝업을 클릭하면 중지됩니다."
 }
