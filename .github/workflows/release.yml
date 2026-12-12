@@ -54,8 +54,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
           $installer = Join-Path $assets "Dockhaven-Setup-$version.exe"
           if (!(Test-Path -LiteralPath $installer -PathType Leaf)) { throw 'Installer output was not found.' }
+          $portableFiles = @('Dockhaven.exe', 'Dockhaven Recovery.exe') | ForEach-Object { Join-Path $publish $_ }
+          Compress-Archive -LiteralPath $portableFiles -DestinationPath (Join-Path $assets "Dockhaven-Portable-$version.zip")
+          Copy-Item -LiteralPath (Join-Path $publish "Dockhaven.exe") -Destination $assets
           "DOCKHAVEN_INSTALLER=$installer" >> $env:GITHUB_ENV
-      # Code signing (docs/CODE_SIGNING.md). Everything between here and "Upload installer" is skipped unless the repository secret
+          "DOCKHAVEN_ASSETS=$assets" >> $env:GITHUB_ENV
+      # Code signing (docs/CODE_SIGNING.md). Everything between here and "Upload release assets" is skipped unless the repository secret
       # SIGNPATH_API_TOKEN exists, so a release without it is built and published exactly as before.
       - name: Check whether signing is set up
         id: signing
@@ -96,11 +100,11 @@ jobs:
           if ($signature.Status -ne 'Valid') { throw "The signed installer has no valid signature: $($signature.Status)" }
           Copy-Item -LiteralPath $signed -Destination $env:DOCKHAVEN_INSTALLER -Force
           Write-Host "Signed by $($signature.SignerCertificate.Subject)"
-      - name: Upload installer
+      - name: Upload release assets
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: dockhaven-installer
-          path: ${{ env.DOCKHAVEN_INSTALLER }}
+          name: dockhaven-release
+          path: ${{ env.DOCKHAVEN_ASSETS }}
           if-no-files-found: error
           retention-days: 7
 
@@ -112,11 +116,11 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: dockhaven-installer
+          name: dockhaven-release
       - name: Publish GitHub Release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" "Dockhaven-Setup-$version.exe" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          gh release create "$GITHUB_REF_NAME" "Dockhaven-Setup-$version.exe" "Dockhaven-Portable-$version.zip" Dockhaven.exe --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
