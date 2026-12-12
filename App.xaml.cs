@@ -34,6 +34,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        SetCurrentProcessExplicitAppUserModelID("Dockhaven"); // taskbar, notifications and Startup apps show Dockhaven
         if (e.Args is ["--check-updater", var report])
         {
             _smokeReport = report;
@@ -173,6 +174,8 @@ public partial class App : Application
         if (Smoke) RunChecks(_smokeReport!);
         else if (e.Args.FirstOrDefault() == "--files") ShowFiles(e.Args.ElementAtOrDefault(1));
         else if (e.Args.Contains("--settings")) _ = Dispatcher.InvokeAsync(async () => { await Task.Delay(3500); if (FeatureDock is { } dock) dock.OpenFeatureSettings(); else ShowSettings(); }); // open Settings at start
+        if (!Smoke && Preferences.StartsAtLogin() && ReleaseUpdate.IsInstalled())
+            _ = Task.Run(() => { if (!StartupTask.Exists() && Environment.ProcessPath is { } exe) try { StartupTask.Enable(exe); } catch (IOException) { } }); // installs made before the logon task existed
         if (!Smoke && ReleaseUpdate.IsRepository(ReleaseUpdate.Repository)) _ = CheckForUpdatesAfterStartupAsync();
     }
 
@@ -230,6 +233,9 @@ public partial class App : Application
         else if (_featureDock is { } full) full.OpenKeyboardStart();
         else _docks.Values.FirstOrDefault()?.OpenStart();
     }
+
+    [System.Runtime.InteropServices.DllImport("shell32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern nint GetForegroundWindow();

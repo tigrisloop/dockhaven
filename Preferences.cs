@@ -116,8 +116,14 @@ internal sealed class Preferences
             using var approved = Registry.CurrentUser.OpenSubKey(ApprovalKey, writable: true);
             approved?.DeleteValue(AppName, throwOnMissingValue: false);
             key.SetValue(AppName, LoginCommand);
+            try { if (Environment.ProcessPath is { } exe) StartupTask.Enable(exe); }
+            catch (IOException ex) { AppLog.Write($"Logon task: {ex.Message}"); } // the Run key above still starts the dock
         }
-        else key.DeleteValue(AppName, throwOnMissingValue: false);
+        else
+        {
+            key.DeleteValue(AppName, throwOnMissingValue: false);
+            StartupTask.Disable();
+        }
     }
 
     private static string LoginCommand => $"\"{Environment.ProcessPath}\"";

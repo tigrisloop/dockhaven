@@ -49,7 +49,7 @@ Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "taskbar-defaults.json"; DestDir: "{localappdata}\Dockhaven"; DestName: "settings.json"; Flags: onlyifdoesntexist uninsneveruninstall; Tasks: replacetaskbar
 
 [Icons]
-Name: "{group}\Dockhaven"; Filename: "{app}\Dockhaven.exe"
+Name: "{group}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; AppUserModelID: "Dockhaven"
 Name: "{group}\Dockhaven Recovery (restore the Windows taskbar)"; Filename: "{app}\Dockhaven Recovery.exe"
 Name: "{group}\Uninstall Dockhaven"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; Tasks: desktopicon
