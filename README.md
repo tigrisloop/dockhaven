@@ -124,7 +124,7 @@ Download the self-contained installer from the [Releases page](https://github.co
 
 **Requirements:** Windows 11, 64-bit. Windows 10 is not supported yet; testers can follow [Testing on Windows 10](CONTRIBUTING.md#testing-on-windows-10).
 
-**winget:** the manifest for `tigrisloop.Dockhaven` 1.1.1 is ready in [`winget/`](winget) and waits for submission to the winget community repository ([docs/WINGET.md](docs/WINGET.md)); until then use the installer above.
+**WinGet** is pending review for `tigrisloop.Dockhaven` 1.1.4. Use the installer above while [Microsoft's submission is open](https://github.com/microsoft/winget-pkgs/pull/504665).
 
 > **SmartScreen:** the builds are not code-signed yet (the plan is in [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md)), so Windows may show "Windows protected your PC". Choose **More info → Run anyway**. You can verify a download against the SHA-256 checksums that GitHub shows for each release asset, or build from source.
 
@@ -191,6 +191,7 @@ The [release workflow](.github/workflows/release.yml) compiles the installer fro
 ## Privacy and security
 
 - Settings live in `%LOCALAPPDATA%\Dockhaven`. There is **no telemetry** and no account.
+- Open **About → Report an issue** to preview a public GitHub issue draft with your Dockhaven version and Windows build. You can opt in to saving the last crash code locally and choose whether to include it in each draft. You submit the issue on GitHub.
 - The optional **AI limits** widget is off until you allow it in Settings. When on, it only *reads* Claude Code's and OpenCode's local sign-in files and sends that key to its own provider. It never writes to those files.
 - Shared backups are treated as untrusted: restoring one drops scripts, network programs and command lines from shortcuts, and a backup you export leaves out your note text and calendar link.
 - Phone link only accepts connections from your local network, and files sent from a phone that look like programs get `.txt` added.
@@ -231,7 +232,7 @@ Dockhaven is built in the open and **everyone is welcome to help**, with or with
 | Add more Appearance themes | XAML | [#13](https://github.com/tigrisloop/dockhaven/issues/13) |
 | Find a freely licensed Shia azan recording | Licensing, audio | [#14](https://github.com/tigrisloop/dockhaven/issues/14) |
 | Code signing for releases (SmartScreen) | Signing, CI | [#11](https://github.com/tigrisloop/dockhaven/issues/11) |
-| Publish Dockhaven to winget | Manifest is ready, needs a submission | [#10](https://github.com/tigrisloop/dockhaven/issues/10) |
+| Publish Dockhaven to winget | Submitted for WinGet community review | [#10](https://github.com/tigrisloop/dockhaven/issues/10) |
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) to get set up in a few minutes, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for a map of the code. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 

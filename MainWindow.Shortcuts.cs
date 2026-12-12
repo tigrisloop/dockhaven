@@ -302,8 +302,43 @@ public partial class MainWindow
     {
         if (!app.IsCustomShortcut || app.ExecutablePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
             || InstalledApp.IsShellTarget(app.ExecutablePath)) return false;
-        Widgets.Ui.Open(app.ExecutablePath);
+        if (anchor is not null && Directory.Exists(app.ExecutablePath))
+            ShowFolderStack(app, anchor);
+        else Widgets.Ui.Open(app.ExecutablePath);
         return true;
+    }
+
+    private void ShowFolderStack(DockApp app, FrameworkElement anchor)
+    {
+        var menu = new ContextMenu { PlacementTarget = anchor, Placement = DockGeometry.Inward };
+        menu.Opened += DockContextMenu_Opened;
+        menu.Closed += DockContextMenu_Closed;
+        var open = Item(UiText.Get("FolderOpenExplorer"), "IconFolderOpen");
+        open.Click += (_, _) => Widgets.Ui.Open(app.ExecutablePath);
+        menu.Items.Add(open);
+        menu.Items.Add(new Separator());
+        var entries = Widgets.FolderWidget.ReadEntries(app.ExecutablePath).Take(16).ToArray();
+        foreach (var entry in entries)
+        {
+            var row = Item(entry.Name, entry is DirectoryInfo ? "IconFolder" : "IconFile");
+            if (entry is DirectoryInfo)
+                row.Click += (_, _) => Widgets.Ui.Open(entry.FullName);
+            else
+            {
+                var launch = Item(DesktopWidgets.Desk.L("Aç", "Open", "فتح"), "IconOpen");
+                launch.Click += (_, _) => Widgets.Ui.Open(entry.FullName);
+                var preview = Item(Files.FilePreviewWindow.PreviewLabel, "IconEye");
+                preview.Click += (_, _) => Files.FilePreviewWindow.Open(entry.FullName);
+                row.Items.Add(launch);
+                row.Items.Add(preview);
+            }
+            menu.Items.Add(row);
+        }
+        if (entries.Length == 0)
+            menu.Items.Add(new MenuItem { Header = UiText.Get("FolderEmpty"), IsEnabled = false });
+        menu.IsOpen = true;
+        menu.Dispatcher.BeginInvoke(() => { if (menu.IsOpen) open.Focus(); },
+            System.Windows.Threading.DispatcherPriority.Input);
     }
 
     private void AddShortcutFromFile_Click()
@@ -322,6 +357,8 @@ public partial class MainWindow
     internal void PinToDock(IEnumerable<string> paths) => AddShortcuts(paths);
 
     /// <param name="displayName">The name to show (an app pinned from the app screen keeps its Start menu name).</param>
+    internal void PinSearchResult(string path, string title) => AddShortcuts([path], title);
+
     internal void PinWorkspace(string path) => AddShortcuts([path], keepLink: true);
 
     private void AddShortcuts(IEnumerable<string> paths, string? displayName = null, bool keepLink = false)
@@ -331,7 +368,7 @@ public partial class MainWindow
         {
             var (target, arguments, described) = keepLink && File.Exists(path) ? (path, null, Path.GetFileNameWithoutExtension(path)) : Describe(path);
             var name = displayName ?? described;
-            if (target is null) continue;
+            if (target is null || !ShortcutPolicy.Allowed(target)) continue;
             if (_pinnedApps.Any(a => string.Equals(a.ExecutablePath, target, StringComparison.OrdinalIgnoreCase))) continue;
             var app = new DockApp(name, target) { LaunchArguments = arguments, IsCustomShortcut = true, Icon = DockIcon(target, true) };
             var running = _runningApps.FirstOrDefault(r => string.Equals(r.ExecutablePath, target, StringComparison.OrdinalIgnoreCase));
@@ -379,6 +416,7 @@ public partial class MainWindow
     /// <summary>What a dropped or picked item opens: .lnk files are followed to their app.</summary>
     private static (string? Target, string? Arguments, string Name) Describe(string path)
     {
+        if (QuickSearchActions.IsKnownTarget(path)) return (path, null, path);
         if (InstalledApp.IsShellTarget(path)) return (path, null, path[InstalledApp.ShellPrefix.Length..]);
         if (IsWebAddress(path))
         {

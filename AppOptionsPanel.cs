@@ -38,6 +38,13 @@ internal sealed class AppOptionsPanel : StackPanel
         RefreshDisplays(Displays.Read());
         _screens.SelectionChanged += SelectDisplay;
         Row(T("Display", "الشاشة"), _screens);
+        var setup = new Button { Content = T("Monitor setup…", "إعداد الشاشات…"), HorizontalAlignment = HorizontalAlignment.Left };
+        setup.Click += (_, _) =>
+        {
+            MonitorSetup.Show(_app, Owner);
+            Build();
+        };
+        Children.Add(setup);
         var displays = Displays.Read();
         var destinations = new[] { "active", "primary" }.Concat(displays.Select(d => d.Key)).ToArray();
         var startDisplay = new ComboBox { ItemsSource = new[] { T("Active window", "النافذة النشطة"), T("Primary display", "الشاشة الرئيسية") }

@@ -1,6 +1,6 @@
 # Screen reader and keyboard use
 
-Dockhaven names its controls for screen readers (Windows Narrator, NVDA, JAWS) and lets the keyboard reach and run them. Nothing looks different.
+Dockhaven names its controls for screen readers (Windows Narrator, NVDA, JAWS) and lets the keyboard reach and run them.
 
 ## What is labelled
 
@@ -13,6 +13,9 @@ Dockhaven names its controls for screen readers (Windows Narrator, NVDA, JAWS) a
 | Wi-Fi, Bluetooth, battery (Quick controls) | "Wi-Fi", "Bluetooth", "Battery and power" with the state | Tab, Enter |
 | Start menu | Search box, All apps, Back, Recent and every app (existing and added) | Type to search, arrows, Enter |
 | All apps grid (`Ctrl+Alt+Down`) | Search box, sort button, category chips, every icon by app name, folder name box. The icon the arrow keys reach is read aloud | Arrows move, Enter opens, Tab changes category, Enter or Space on chips and the sort button |
+| Quick Search | Selected result name, file or app type, and a named actions button | Arrows select, Enter opens, Shift+F10 opens available actions, and Tab reaches individual results |
+| Settings | Named switches, choices and previews with keyboard-accessible Apply and Cancel buttons | Tab moves between controls and Enter activates buttons |
+| Alt+Tab grid | Window title and application name in the searchable grid | Hold Alt after Alt+Tab and press F. Type to filter, Tab to monitor scope, or Down and Enter to choose a window |
 | Edge panels (Notifications, Control Center…) | Their small buttons ("Show less", "Clear") by tooltip or text | Tab, Enter, Space |
 
 New texts are written in Turkish, English and Arabic and machine translated into every other language (`A11yVolume`).
@@ -28,7 +31,9 @@ New texts are written in Turkish, English and Arabic and machine translated into
 3. Press `Esc`, then open the Start menu with the Start key or its dock icon. Tab to the search box ("Search apps and settings"), type, press Down, then Enter.
 4. Press `Ctrl+Alt+Down` for All apps. Narrator reads "Search". Press Down or Right: it reads each app name. Press Tab: it reads the category. Move to the sort button with Shift+Tab and press Enter or Space.
 5. In Quick controls, Tab to "Volume" and press Left or Right: the percent changes and is read.
-6. Switch the language (Settings, search "Türkçe" or "العربية") and check the names follow.
+6. In Settings, Tab through the Appearance gallery and monitor setup, then use Esc to cancel. Check visible focus and text at Windows 100% and 200% display scaling and with a light theme.
+7. Enable the Alt+Tab grid, hold Alt after pressing Tab and press F. Release Alt, type a title, press Down and Enter, and check the intended window takes focus.
+8. Switch the language (Settings, search "Türkçe" or "العربية") and check the names follow.
 
 Checks that run without Narrator: `dotnet test Tests/Dockhaven.Tests.csproj -c Release` builds every widget and fails if a button, box or clickable tile has no name, or if two controls in one tile only share the tile's name.
 

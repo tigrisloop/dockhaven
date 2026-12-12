@@ -63,7 +63,7 @@ public partial class MainWindow
             for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
             {
                 var child = VisualTreeHelper.GetChild(parent, i);
-                if (child is Button { IsVisible: true, IsEnabled: true } button && ReferenceEquals(button.Style, style))
+                if (child is Button { IsVisible: true, IsEnabled: true } button && (ReferenceEquals(button.Style, style) || button.Focusable && button.IsDescendantOf(WidgetHost)))
                 {
                     found.Add(button);
                     continue;
@@ -72,6 +72,8 @@ public partial class MainWindow
             }
         }
         Walk(DockContents);
+        // WidgetHost is a sibling of DockContents in the dock template.
+        if (!found.Any(button => button.IsDescendantOf(WidgetHost))) Walk(WidgetHost);
         return found;
     }
 
@@ -93,6 +95,12 @@ public partial class MainWindow
         if (buttons.Count == 0) return false;
         var current = Keyboard.FocusedElement as Button;
         var at = current is null ? -1 : buttons.IndexOf(current);
+        if ((key == Key.Apps || key == Key.F10 && Keyboard.Modifiers == ModifierKeys.Shift) &&
+            current is { ContextMenu: null } && current.DataContext is not Models.DockApp && current != TrashButton)
+        {
+            ShowDockMenu(DockGeometry.Inward, current);
+            return true;
+        }
         var shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
         int? next = key switch
         {

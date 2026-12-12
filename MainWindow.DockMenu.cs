@@ -105,6 +105,12 @@ public partial class MainWindow
         var edit = Item(UiText.Get(_widgetBar.IsEditing ? "MenuEditDone" : "MenuEditDock"), "IconEdit");
         edit.Click += (_, _) => _widgetBar.SetEditing(!_widgetBar.IsEditing);
         menu.Items.Add(edit);
+        var layout = Item(DesktopWidgets.Desk.L("Dock düzeni…", "Edit dock layout…", "تعديل تخطيط الشريط…"), "IconLayout");
+        layout.Click += (_, _) => EditDockLayout();
+        menu.Items.Add(layout);
+        var addWidget = Item(DesktopWidgets.Desk.L("Widget ekle…", "Add widgets…", "إضافة أدوات…"), "IconPlus");
+        addWidget.Click += (_, _) => ShowWidgetPicker();
+        menu.Items.Add(addWidget);
 
         // Dock shortcuts: apps, files, folders (web links: drag them from the browser onto the dock).
         var shortcuts = Item(UiText.Get("ShortcutAdd"), "IconPlus");
@@ -233,6 +239,7 @@ public partial class MainWindow
         menu.Items.Add(exit);
 
         menu.IsOpen = true;
+        if (anchor is not null) FocusContextMenu(menu);
     }
 
     /// <summary>
@@ -302,22 +309,7 @@ public partial class MainWindow
 
     private void WidgetBar_SettingsEdited(object? sender, WidgetSettings options) => SaveWidgetOptions(options);
 
-    /// <summary>"Add widget" pill in edit mode: lists the hidden widgets.</summary>
-    private void WidgetBar_AddRequested(object? sender, FrameworkElement anchor)
-    {
-        var options = _preferences.Current.WidgetOptions;
-        var menu = new ContextMenu { PlacementTarget = anchor, Placement = Services.DockGeometry.Inward };
-        menu.Opened += DockContextMenu_Opened;
-        menu.Closed += DockContextMenu_Closed;
-        foreach (var id in options.EffectiveOrder.Where(id => !options.IsVisible(id)))
-        {
-            var item = Item(UiText.Get("Widget_" + id), "IconPlus");
-            item.Click += (_, _) => _widgetBar.ShowWidget(id);
-            menu.Items.Add(item);
-        }
-        if (menu.Items.Count == 0) menu.Items.Add(new MenuItem { Header = UiText.Get("EditAllShown"), IsEnabled = false });
-        menu.IsOpen = true;
-    }
+    private void WidgetBar_AddRequested(object? sender, FrameworkElement anchor) => ShowWidgetPicker();
 
     private void WidgetBar_EditingChanged(object? sender, EventArgs e)
     {

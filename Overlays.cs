@@ -204,6 +204,7 @@ public sealed class QuickSearchWindow : OverlayWindow
     private const int MaxResults = 8;
     private readonly TextBox _box;
     private readonly StackPanel _results = new();
+    private readonly TextBlock _resultAnnouncement = new() { Opacity = 0, Height = 1, IsHitTestVisible = false };
     private readonly Border _card;
     private readonly DispatcherTimer _debounce;
     private List<InstalledApp>? _apps = AppList.Cached;
@@ -231,6 +232,7 @@ public sealed class QuickSearchWindow : OverlayWindow
         column.Children.Add(field);
         _results.Margin = new Thickness(8, 0, 8, 8);
         column.Children.Add(_results);
+        column.Children.Add(_resultAnnouncement);
         _card = new Border
         {
             Width = 680,
@@ -293,6 +295,18 @@ public sealed class QuickSearchWindow : OverlayWindow
 
     private void Box_KeyDown(object sender, KeyEventArgs e)
     {
+        if ((e.Key == Key.F10 && Keyboard.Modifiers == ModifierKeys.Shift) || e.Key == Key.Apps)
+        {
+            if (_debounce.IsEnabled) Query();
+            if (_rows.Count != 0 && _rows[_selected].Row.ContextMenu is { } menu)
+            {
+                menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+                menu.PlacementTarget = _rows[_selected].Row;
+                menu.IsOpen = true;
+                e.Handled = true;
+            }
+            return;
+        }
         if (e.Key is not (Key.Down or Key.Up or Key.Enter) || Keyboard.Modifiers != ModifierKeys.None) return;
         e.Handled = true;
         if (_indexing?.IsCancellationRequested == true || (e.Key == Key.Enter && e.IsRepeat)) return;
@@ -337,7 +351,7 @@ public sealed class QuickSearchWindow : OverlayWindow
                 {
                     Dismiss();
                     Ui.Open(action.Target);
-                });
+                }, (PinLabel, () => ((App)Application.Current).PinSearchResult(action.Target, match.Title)));
             }
             else if (match.App is { } app)
             {
@@ -363,7 +377,12 @@ public sealed class QuickSearchWindow : OverlayWindow
                 {
                     Dismiss();
                     Ui.Open(file.Path);
-                });
+                }, (PinLabel, () => ((App)Application.Current).PinSearchResult(file.Path, file.Name)),
+                   (DesktopWidgets.Desk.L("Konumu aç", "Open file location", "فتح موقع الملف"), () =>
+                   {
+                       if (System.IO.Path.GetDirectoryName(file.Path) is { } folder) Files.FilesWindow.Open(folder);
+                   }),
+                   (Files.FilePreviewWindow.PreviewLabel, () => Files.FilePreviewWindow.Open(file.Path)));
             }
         }
         else AddNote(UiText.Get("SearchIndexing"));
@@ -382,7 +401,10 @@ public sealed class QuickSearchWindow : OverlayWindow
         _results.Children.Add(note);
     }
 
-    private void AddRow(string id, FrameworkElement icon, string title, string detail, Action open)
+    private static string PinLabel => DesktopWidgets.Desk.L("Dock'a sabitle", "Pin to dock", "تثبيت على الشريط");
+
+    private void AddRow(string id, FrameworkElement icon, string title, string detail, Action open,
+        params (string Name, Action Run)[] actions)
     {
         icon.HorizontalAlignment = HorizontalAlignment.Center;
         icon.VerticalAlignment = VerticalAlignment.Center;
@@ -401,9 +423,32 @@ public sealed class QuickSearchWindow : OverlayWindow
         var content = new DockPanel();
         DockPanel.SetDock(iconBox, Dock.Left);
         content.Children.Add(iconBox);
-        content.Children.Add(text);
         var row = new Border { Child = content, Padding = new Thickness(12, 7, 12, 7), CornerRadius = new CornerRadius(10), Background = Brushes.Transparent, Cursor = Cursors.Hand };
+        ScreenReader.Press(row, () => detail.Length == 0 ? title : title + ", " + detail, open);
+        if (actions.Length > 0)
+        {
+            var menu = new ContextMenu { PlacementTarget = row };
+            foreach (var action in actions)
+            {
+                var item = new MenuItem { Header = action.Name };
+                item.Click += (_, _) => { Dismiss(); action.Run(); };
+                menu.Items.Add(item);
+            }
+            row.ContextMenu = menu;
+            var more = new Button { Content = "⋯", Width = 30, Height = 28, Margin = new Thickness(8, 0, 0, 0) };
+            System.Windows.Automation.AutomationProperties.SetName(more,
+                DesktopWidgets.Desk.L("Diğer işlemler", "More actions", "إجراءات أخرى") + " · " + title);
+            more.Click += (_, _) =>
+            {
+                menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+                menu.IsOpen = true;
+            };
+            DockPanel.SetDock(more, Dock.Right);
+            content.Children.Add(more);
+        }
+        content.Children.Add(text);
         var index = _rows.Count;
+        row.GotKeyboardFocus += (_, _) => Choose(index);
         row.MouseEnter += (_, _) => Choose(index);
         row.MouseLeftButtonUp += (_, e) =>
         {
@@ -419,6 +464,8 @@ public sealed class QuickSearchWindow : OverlayWindow
         if (index < 0 || index >= _rows.Count) return;
         Select(index);
         _chosenResult = _rows[_selected].Id;
+        if (_box.IsKeyboardFocused)
+            ScreenReader.Announce(_resultAnnouncement, System.Windows.Automation.AutomationProperties.GetName(_rows[_selected].Row));
     }
 
     private void Select(int index)

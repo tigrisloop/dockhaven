@@ -26,19 +26,28 @@ internal sealed class FilePreviewWindow : Window
     private int _index;
     private bool _playing;
 
-    internal FilePreviewWindow(FilesWindow owner, FileEntry[] files, FileEntry selected)
+    internal static string PreviewLabel => L("Önizle", "Preview", "معاينة");
+
+    internal static void Open(string path)
+    {
+        if (!File.Exists(path)) return;
+        var entry = new FileEntry { Path = path, Name = Path.GetFileName(path), Kind = Of(path) };
+        new FilePreviewWindow(null, [entry], entry).Show();
+    }
+
+    internal FilePreviewWindow(Window? owner, FileEntry[] files, FileEntry selected)
     {
         _files = files;
         _index = Array.IndexOf(files, selected);
         Owner = owner;
         ShowInTaskbar = false;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Width = Math.Min(820, owner.ActualWidth);
-        Height = Math.Min(620, owner.ActualHeight);
+        WindowStartupLocation = owner is null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner;
+        Width = Math.Min(820, owner?.ActualWidth ?? 820);
+        Height = Math.Min(620, owner?.ActualHeight ?? 620);
         MinWidth = 320;
         MinHeight = 220;
-        FlowDirection = owner.FlowDirection;
-        Language = owner.Language;
+        FlowDirection = owner?.FlowDirection ?? FlowDirection.LeftToRight;
+        Language = owner?.Language ?? Services.UiText.ContentLanguage;
         SetResourceReference(BackgroundProperty, "SettingsBackground");
         SetResourceReference(FontFamilyProperty, "InterfaceFont");
 

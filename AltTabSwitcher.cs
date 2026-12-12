@@ -16,7 +16,7 @@ namespace Dockhaven;
 /// once when it opens (PrintWindow), then drawn by <see cref="FlipOverlay"/>.
 /// A quick Alt+Tab tap switches to the previous window without showing anything. Alt released picks, Esc cancels.
 /// </summary>
-internal sealed class AltTabSwitcher : IDisposable
+internal sealed partial class AltTabSwitcher : IDisposable
 {
     internal sealed record Entry(nint Handle, string Title, string Process, int Width, int Height, bool Minimized, string? Path = null)
     {
@@ -59,7 +59,8 @@ internal sealed class AltTabSwitcher : IDisposable
     private volatile int _session;
     private CancellationTokenSource? _captureCancellation;
 
-    internal string Style { get; set; } = "flip";
+    private volatile string _style = "flip";
+    internal string Style { get => _style; set => _style = value; }
 
     internal AltTabSwitcher(string style)
     {
@@ -74,6 +75,7 @@ internal sealed class AltTabSwitcher : IDisposable
         _disposed = true;
         _keyboard?.BeginInvokeShutdown(DispatcherPriority.Normal);
         End();
+        _search?.Close();
     }
 
     internal void UpdateForeground(nint window)
@@ -142,6 +144,7 @@ internal sealed class AltTabSwitcher : IDisposable
         {
             Action? action = key.Vk switch
             {
+                0x46 when Style == "grid" => OpenGridSearch,
                 0x27 => () => Move(1),
                 0x25 => () => Move(-1),
                 0x28 => () => Move(_overlay?.VerticalStep(1) ?? 1),
@@ -313,8 +316,13 @@ internal sealed class AltTabSwitcher : IDisposable
         var target = SelectedEntry();
         End();
         // Like Windows, a window with an open dialog hands the focus to that dialog.
-        var popup = N.GetLastActivePopup(target.Handle);
-        if (!NativeWindowTracker.Activate(popup != 0 && N.IsWindowVisible(popup) ? popup : target.Handle)) FallBack(gesture, _selected);
+        if (!ActivateEntry(target)) FallBack(gesture, _selected);
+    }
+
+    private static bool ActivateEntry(Entry entry)
+    {
+        var popup = N.GetLastActivePopup(entry.Handle);
+        return NativeWindowTracker.Activate(popup != 0 && N.IsWindowVisible(popup) ? popup : entry.Handle);
     }
 
     private void End()

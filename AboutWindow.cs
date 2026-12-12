@@ -66,6 +66,13 @@ internal static class AboutWindow
             finally { check.IsEnabled = true; }
         };
         panel.Children.Add(check);
+        var report = new Button
+        {
+            Content = app.T("Report an issue", "الإبلاغ عن مشكلة"), HorizontalAlignment = HorizontalAlignment.Left,
+            Margin = new Thickness(0, 8, 0, 0), Padding = new Thickness(12, 5, 12, 5)
+        };
+        report.Click += (_, _) => DiagnosticReport.Show(app, window);
+        panel.Children.Add(report);
         window.Closed += (_, _) => _open = null;
         _open = window;
         window.Show();
