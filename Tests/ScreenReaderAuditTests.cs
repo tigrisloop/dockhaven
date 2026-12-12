@@ -2,17 +2,26 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using Dockhaven.Models;
 using Dockhaven.Services;
 using Dockhaven.Widgets;
 
 namespace Dockhaven.Tests;
 
 /// <summary>Builds every dock widget without a window and checks that each button, box and clickable tile has a screen-reader name.</summary>
+[Collection("UiText")] // widgets subscribe to the process-wide UiText; keep this from overlapping the language tests
 public class ScreenReaderAuditTests
 {
+    /// <summary>
+    /// Widgets hook the global UiText.PropertyChanged and never unhook (in the app they live as long as the process, on the UI thread).
+    /// Built here on a short-lived thread, they would stay subscribed and throw "different thread owns it" when a later test switches language.
+    /// </summary>
+    private static readonly System.Reflection.FieldInfo Subscribers = typeof(UiText).GetField("PropertyChanged", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+
     [Fact]
     public void EveryInteractiveControlHasAName()
     {
+        var subscribersBefore = Subscribers.GetValue(UiText.Current);
         var unnamed = new List<string>();
         var generic = new List<string>();
         var checkedCount = 0;
@@ -56,6 +65,11 @@ public class ScreenReaderAuditTests
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         thread.Join();
+        Subscribers.SetValue(UiText.Current, subscribersBefore); // drop the widgets' handlers
+        // Regression: a language switch on this thread must not reach the widgets built on the dead one.
+        var language = UiText.Current.Language;
+        UiText.Current.SetLanguage(language == AppLanguage.Arabic ? AppLanguage.English : AppLanguage.Arabic);
+        UiText.Current.SetLanguage(language);
         Assert.Null(error);
         // A control that only got its tile's name ("Clock" for a button inside the clock) is allowed for the tile itself, not for a second control in it.
         var duplicates = generic.GroupBy(g => g.Split(':')[0]).Where(g => g.Count() > 1).Select(g => string.Join("; ", g)).ToList();
