@@ -55,6 +55,7 @@ jobs:
           $installer = Join-Path $assets "Dockhaven-Setup-$version.exe"
           if (!(Test-Path -LiteralPath $installer -PathType Leaf)) { throw 'Installer output was not found.' }
           $portableFiles = @('Dockhaven.exe', 'Dockhaven Recovery.exe') | ForEach-Object { Join-Path $publish $_ }
+          $portableFiles += @('LICENSE', 'THIRD_PARTY_NOTICES.md') | ForEach-Object { (Resolve-Path $_).Path }
           Compress-Archive -LiteralPath $portableFiles -DestinationPath (Join-Path $assets "Dockhaven-Portable-$version.zip")
           Copy-Item -LiteralPath (Join-Path $publish "Dockhaven.exe") -Destination $assets
           "DOCKHAVEN_INSTALLER=$installer" >> $env:GITHUB_ENV
