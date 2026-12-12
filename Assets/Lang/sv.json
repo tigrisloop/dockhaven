@@ -977,5 +977,7 @@
  "Works once Dockhaven is listed in the Windows Package Manager.": "Fungerar när Dockhaven listas i Windows Package Manager.",
  "Updates": "Uppdateringar",
  "Notify me when a new version is released": "Meddela mig när en ny version släpps",
- "Install updates automatically": "Installera uppdateringar automatiskt"
+ "Install updates automatically": "Installera uppdateringar automatiskt",
+ "Reset settings to default": "Återställ inställningarna till standard",
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Återställa alla Dockhaven inställningar till deras standardvärden? Dockhaven kommer att starta om. En kopia av dina nuvarande inställningar sparas."
 }

@@ -978,5 +978,7 @@
  "Works once Dockhaven is listed in the Windows Package Manager.": "ونڈوز پیکج مینیجر میں Dockhaven درج ہونے کے بعد کام کرتا ہے۔",
  "Updates": "اپڈیٹس",
  "Notify me when a new version is released": "نیا ورژن جاری ہونے پر مجھے مطلع کریں۔",
- "Install updates automatically": "اپ ڈیٹس خود بخود انسٹال کریں۔"
+ "Install updates automatically": "اپ ڈیٹس خود بخود انسٹال کریں۔",
+ "Reset settings to default": "ترتیبات کو ڈیفالٹ پر دوبارہ ترتیب دیں۔",
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "تمام Dockhaven ترتیبات کو ان کے ڈیفالٹ پر دوبارہ ترتیب دیں؟ Dockhaven دوبارہ شروع ہو جائے گا۔ آپ کی موجودہ ترتیبات کی ایک کاپی رکھی گئی ہے۔"
 }

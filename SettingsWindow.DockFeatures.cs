@@ -37,8 +37,6 @@ public partial class SettingsWindow
         TimeFormatBox.SelectionChanged += (_, _) => { if (TimeFormatBox.SelectedIndex >= 0) app.Change(() => app.Prefs.Hour12 = TimeFormatBox.SelectedIndex == 1); };
     }
 
-    private void DockMode_Click(object sender, RoutedEventArgs e) => ((App)Application.Current).ShowSettings();
-
     private void About_Click(object sender, RoutedEventArgs e) => AboutWindow.Show((App)Application.Current);
 
     private void IconTarget_Opened(object? sender, EventArgs e)

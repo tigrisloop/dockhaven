@@ -978,5 +978,7 @@
  "Works once Dockhaven is listed in the Windows Package Manager.": "زمانی کار می کند که Dockhaven در Windows Package Manager فهرست شود.",
  "Updates": "به روز رسانی ها",
  "Notify me when a new version is released": "هنگام انتشار نسخه جدید به من اطلاع دهید",
- "Install updates automatically": "به روز رسانی ها را به صورت خودکار نصب کنید"
+ "Install updates automatically": "به روز رسانی ها را به صورت خودکار نصب کنید",
+ "Reset settings to default": "تنظیمات را به حالت پیش فرض بازنشانی کنید",
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "همه تنظیمات Dockhaven به پیش‌فرضشان بازنشانی شود؟ Dockhaven راه اندازی مجدد خواهد شد. یک کپی از تنظیمات فعلی شما نگهداری می شود."
 }

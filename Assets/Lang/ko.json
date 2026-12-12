@@ -968,5 +968,7 @@
  "Works once Dockhaven is listed in the Windows Package Manager.": "Windows 패키지 관리자에 Dockhaven가 나열되면 작동합니다.",
  "Updates": "업데이트",
  "Notify me when a new version is released": "새 버전이 출시되면 알림",
- "Install updates automatically": "자동으로 업데이트 설치"
+ "Install updates automatically": "자동으로 업데이트 설치",
+ "Reset settings to default": "설정을 기본값으로 재설정",
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "모든 Dockhaven 설정을 기본값으로 재설정하시겠습니까? Dockhaven이(가) 다시 시작됩니다. 현재 설정의 사본이 보관됩니다."
 }

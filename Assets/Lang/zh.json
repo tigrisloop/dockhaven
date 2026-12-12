@@ -969,5 +969,7 @@
  "Works once Dockhaven is listed in the Windows Package Manager.": "一旦 Dockhaven 在 Windows 包管理器中列出，即可工作。",
  "Updates": "更新",
  "Notify me when a new version is released": "新版本发布时通知我",
- "Install updates automatically": "自动安装更新"
+ "Install updates automatically": "自动安装更新",
+ "Reset settings to default": "将设置重置为默认值",
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "将所有 Dockhaven 设置重置为默认值？ Dockhaven 将重新启动。您当前设置的副本将被保留。"
 }

@@ -73,8 +73,7 @@ internal static partial class Checks
             if (!settings.IsVisible || settings.SettingsFrame.FlowDirection != direction ||
                 !HasText(settings, general) || !settings.TimeFormatLabel.Text.StartsWith(time, StringComparison.Ordinal) ||
                 ((ComboBoxItem)settings.TimeFormatBox.Items[1]).Content as string != twelve ||
-                settings.AboutButton.Content as string != Services.UiText.Get("SettingsAbout") ||
-                settings.DockModeButton.Content as string != Services.UiText.Get("SettingsDockMode"))
+                settings.AboutButton.Content as string != Services.UiText.Get("SettingsAbout"))
                 throw new InvalidOperationException($"Full-feature Settings did not switch all tested controls to {direction}.");
         }
 

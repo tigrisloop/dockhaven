@@ -977,5 +977,7 @@
  "Works once Dockhaven is listed in the Windows Package Manager.": "Működik, ha a Dockhaven megjelenik a Windows Csomagkezelőben.",
  "Updates": "Frissítések",
  "Notify me when a new version is released": "Értesítsen, ha új verzió jelenik meg",
- "Install updates automatically": "A frissítések automatikus telepítése"
+ "Install updates automatically": "A frissítések automatikus telepítése",
+ "Reset settings to default": "Állítsa vissza a beállításokat az alapértelmezettre",
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Visszaállítja az összes Dockhaven beállítást az alapértelmezettre? Dockhaven újraindul. A jelenlegi beállítások másolata megmarad."
 }

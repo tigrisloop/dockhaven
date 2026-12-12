@@ -978,5 +978,7 @@
  "Works once Dockhaven is listed in the Windows Package Manager.": "Funktioniert, sobald Dockhaven im Windows-Paketmanager aufgeführt ist.",
  "Updates": "Aktualisierungen",
  "Notify me when a new version is released": "Benachrichtigen Sie mich, wenn eine neue Version veröffentlicht wird",
- "Install updates automatically": "Updates automatisch installieren"
+ "Install updates automatically": "Updates automatisch installieren",
+ "Reset settings to default": "Setzen Sie die Einstellungen auf die Standardeinstellungen zurück",
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Alle Dockhaven Einstellungen auf ihre Standardwerte zurücksetzen? Dockhaven wird neu gestartet. Eine Kopie Ihrer aktuellen Einstellungen bleibt erhalten."
 }

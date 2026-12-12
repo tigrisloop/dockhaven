@@ -161,8 +161,6 @@ public partial class SettingsWindow : Window
         LiveGlassToggle.IsChecked = settings.LiveDockGlass;
         BadgesToggle.IsChecked = settings.NotificationBadgesEnabled;
         DockHudToggle.IsChecked = settings.DockHud;
-        ClaudeActivityToggle.IsChecked = settings.ClaudeActivity;
-        IslandToggle.IsChecked = settings.Island;
         AiUsageToggle.IsChecked = settings.AiUsageAccess;
         AltTabToggle.IsChecked = settings.AltTabSwitcher;
         AltTabStyleBox.SelectedIndex = Math.Max(0, Array.FindIndex(AltTabStyleBox.Items.OfType<System.Windows.Controls.ComboBoxItem>().ToArray(), i => (string)i.Tag == settings.AltTabStyle));
@@ -331,8 +329,6 @@ public partial class SettingsWindow : Window
             DockGlass = Pick(DockGlassToggle.IsChecked == true, shown.DockGlass, now.DockGlass),
             NotificationBadgesEnabled = Pick(BadgesToggle.IsChecked == true, shown.NotificationBadgesEnabled, now.NotificationBadgesEnabled),
             DockHud = Pick(DockHudToggle.IsChecked == true, shown.DockHud, now.DockHud),
-            ClaudeActivity = Pick(ClaudeActivityToggle.IsChecked == true, shown.ClaudeActivity, now.ClaudeActivity),
-            Island = Pick(IslandToggle.IsChecked == true, shown.Island, now.Island),
             AiUsageAccess = Pick(AiUsageToggle.IsChecked == true, shown.AiUsageAccess, now.AiUsageAccess),
             AltTabSwitcher = Pick(AltTabToggle.IsChecked == true, shown.AltTabSwitcher, now.AltTabSwitcher),
             AltTabStyle = Pick((string)((System.Windows.Controls.ComboBoxItem)AltTabStyleBox.SelectedItem).Tag, shown.AltTabStyle, now.AltTabStyle),

@@ -77,9 +77,7 @@ internal sealed class AppOptionsPanel : StackPanel
         foreach (var (label, action) in new (string, Action)[]
         {
             ("أوقات الصلاة", () => Prayer.Show(_app)),
-            (T("Pin a workspace shortcut…", "تثبيت اختصار مساحة عمل…"), PickWorkspace),
-            (T("Measure for 60 seconds", "قياس الأداء لمدة ٦٠ ثانية"), () => ResourceSample.Show(_app)),
-            (T("Taskbar recovery and rollback", "استعادة شريط المهام والإصدار السابق"), OpenRecovery)
+            (T("Reset settings to default", "إعادة الإعدادات إلى الافتراضي"), ResetSettings)
         })
         {
             var button = new Button { Content = label, Margin = new(0, 0, 8, 8), Padding = new(12, 5, 12, 5) };
@@ -92,21 +90,11 @@ internal sealed class AppOptionsPanel : StackPanel
 
     private Window? Owner => Window.GetWindow(this);
 
-    private void OpenRecovery()
+    private void ResetSettings()
     {
-        var path = Path.Combine(AppContext.BaseDirectory, "Dockhaven Recovery.exe");
-        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true })?.Dispose(); }
-        catch (System.ComponentModel.Win32Exception) { MessageBox.Show(Owner, T("Extract Dockhaven Recovery.exe beside Dockhaven.exe from the portable archive.", "استخرج أداة الاستعادة بجانب ملف الشريط من الحزمة المحمولة."), "Dockhaven"); }
-    }
-
-    private void PickWorkspace()
-    {
-        var picker = new Microsoft.Win32.OpenFileDialog { Title = T("Choose a workspace shortcut", "اختر اختصار مساحة العمل"),
-            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), DereferenceLinks = false,
-            Filter = T("Workspace shortcuts", "اختصارات مساحات العمل") + "|*.lnk" };
-        if (picker.ShowDialog(Owner) != true) return;
-        if (_app.FeatureDock is { } dock) dock.PinWorkspace(picker.FileName);
-        else _app.PinFiles([picker.FileName]);
+        var ask = MessageBox.Show(Owner, T("Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.",
+            "هل تريد إعادة كل إعدادات Dockhaven إلى الافتراضي؟ سيُعاد تشغيل Dockhaven. تُحفظ نسخة من إعداداتك الحالية."), "Dockhaven", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+        if (ask == MessageBoxResult.Yes) _app.ResetSettings();
     }
 
     internal void RefreshDisplays(Display[] displays)
@@ -147,13 +135,6 @@ internal sealed class AppOptionsPanel : StackPanel
 
         var now = new Button { Content = T("Check now", "تحقق الآن"), Padding = new(12, 5, 12, 5), Margin = new(0, 8, 8, 0) };
         now.Click += async (_, _) => { now.IsEnabled = false; await _app.CheckForUpdatesAsync(Owner); now.IsEnabled = true; };
-        var command = "winget upgrade tigrisloop.Dockhaven";
-        var copy = new Button { Content = T("Copy winget command", "نسخ أمر winget"), Padding = new(12, 5, 12, 5), Margin = new(0, 8, 0, 0) };
-        copy.Click += (_, _) => { try { Clipboard.SetText(command); } catch (System.Runtime.InteropServices.COMException) { } };
-        var winget = new TextBlock { Text = command, FontFamily = new System.Windows.Media.FontFamily("Consolas"), Opacity = 0.75, Margin = new(0, 8, 0, 0) };
-        var wingetNote = new TextBlock { Text = T("Works once Dockhaven is listed in the Windows Package Manager.", "يعمل بعد إدراج Dockhaven في مدير حزم Windows."),
-            TextWrapping = TextWrapping.Wrap, Opacity = 0.6, FontSize = 11 };
-
         var panel = new StackPanel();
         panel.Children.Add(new TextBlock { Text = T("Updates", "التحديثات"), FontWeight = FontWeights.SemiBold, FontSize = 15 });
         panel.Children.Add(new TextBlock { Text = "Dockhaven " + AboutWindow.Version, Opacity = 0.9, Margin = new(0, 4, 0, 0) });
@@ -162,10 +143,7 @@ internal sealed class AppOptionsPanel : StackPanel
         panel.Children.Add(Check(T("Install updates automatically", "ثبّت التحديثات تلقائياً"), Prefs.AutoUpdate, v => _app.Change(() => Prefs.AutoUpdate = v)));
         var buttons = new WrapPanel();
         buttons.Children.Add(now);
-        buttons.Children.Add(copy);
         panel.Children.Add(buttons);
-        panel.Children.Add(winget);
-        panel.Children.Add(wingetNote);
         return new Border
         {
             Child = panel, Padding = new(14), Margin = new(0, 14, 0, 0), CornerRadius = new CornerRadius(10),

@@ -969,5 +969,7 @@
  "Works once Dockhaven is listed in the Windows Package Manager.": "Bekerja setelah Dockhaven terdaftar di Manajer Paket Windows.",
  "Updates": "Pembaruan",
  "Notify me when a new version is released": "Beritahu saya ketika versi baru dirilis",
- "Install updates automatically": "Instal pembaruan secara otomatis"
+ "Install updates automatically": "Instal pembaruan secara otomatis",
+ "Reset settings to default": "Atur ulang pengaturan ke default",
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Reset semua pengaturan Dockhaven ke defaultnya? Dockhaven akan dimulai ulang. Salinan pengaturan Anda saat ini disimpan."
 }

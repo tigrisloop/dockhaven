@@ -987,5 +987,7 @@
  "Works once Dockhaven is listed in the Windows Package Manager.": "Funguje, jakmile je Dockhaven uveden ve Správci balíčků systému Windows.",
  "Updates": "Aktualizace",
  "Notify me when a new version is released": "Upozorněte mě na vydání nové verze",
- "Install updates automatically": "Nainstalujte aktualizace automaticky"
+ "Install updates automatically": "Nainstalujte aktualizace automaticky",
+ "Reset settings to default": "Obnovit výchozí nastavení",
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Obnovit všechna nastavení Dockhaven na výchozí hodnoty? Dockhaven se restartuje. Uchovává se kopie vašich aktuálních nastavení."
 }

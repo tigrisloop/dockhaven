@@ -997,5 +997,7 @@
  "Works once Dockhaven is listed in the Windows Package Manager.": "Працює, якщо Dockhaven вказано в диспетчері пакетів Windows.",
  "Updates": "Оновлення",
  "Notify me when a new version is released": "Повідомити мене, коли вийде нова версія",
- "Install updates automatically": "Встановлюйте оновлення автоматично"
+ "Install updates automatically": "Встановлюйте оновлення автоматично",
+ "Reset settings to default": "Скинути налаштування до замовчування",
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Скинути всі налаштування Dockhaven до стандартних? Dockhaven буде перезапущено. Зберігається копія ваших поточних налаштувань."
 }
