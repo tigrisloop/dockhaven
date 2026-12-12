@@ -980,5 +980,7 @@
  "PrayerRemindFor": "Tempi Azan: promemoria, conto alla rovescia vocale e dock per",
  "PrayerAzan": "Azan (promemoria e voce)",
  "PrayerAzanHelp": "Attiva insieme il promemoria e la voce azan. Ad ogni ora di preghiera spuntata appare un pop-up e suona l'azan; fare clic sul popup per interromperlo.",
- "All apps": "Tutte le app"
+ "All apps": "Tutte le app",
+ "Yes": "Sì",
+ "No": "No"
 }

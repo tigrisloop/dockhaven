@@ -980,5 +980,7 @@
  "PrayerRemindFor": "Thời Azan: lời nhắc, giọng nói và đếm ngược cho",
  "PrayerAzan": "Azan (nhắc nhở và giọng nói)",
  "PrayerAzanHelp": "Bật lời nhắc và giọng nói azan cùng nhau. Vào mỗi thời điểm cầu nguyện được đánh dấu, một cửa sổ bật lên sẽ xuất hiện và azan sẽ phát; nhấp vào cửa sổ bật lên để dừng nó.",
- "All apps": "Tất cả ứng dụng"
+ "All apps": "Tất cả ứng dụng",
+ "Yes": "Có",
+ "No": "Không"
 }

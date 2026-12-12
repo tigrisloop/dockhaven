@@ -1000,5 +1000,7 @@
  "PrayerRemindFor": "Czasy Azan: przypomnienia, odliczanie głosu i dokowania",
  "PrayerAzan": "Azan (przypomnienie i głos)",
  "PrayerAzanHelp": "Włącza jednocześnie przypomnienie i głos azan. Przy każdym zaznaczonym czasie modlitwy pojawia się wyskakujące okienko i gra azan; kliknij wyskakujące okienko, aby je zatrzymać.",
- "All apps": "Wszystkie aplikacje"
+ "All apps": "Wszystkie aplikacje",
+ "Yes": "Tak",
+ "No": "Nie"
 }

@@ -502,10 +502,9 @@ public partial class StartMenuWindow : Window
 
     private static void ConfirmPower(bool restart)
     {
-        if (MessageBox.Show(UiText.Get(restart ? "StartConfirmRestart" : "StartConfirmShutdown"), UiText.Get("StartPower"),
-                MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No,
-                UiText.Current.FlowDirection == FlowDirection.RightToLeft ? MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign : 0)
-            != MessageBoxResult.Yes) return;
+        var app = (App)Application.Current;
+        if (!GlassDialog.Confirm(UiText.Get("StartPower"), UiText.Get(restart ? "StartConfirmRestart" : "StartConfirmShutdown"),
+                app.T("Yes", "نعم"), app.T("No", "لا"))) return;
         try
         {
             Process.Start(new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, "shutdown.exe"), restart ? "/r /t 0" : "/s /t 0")

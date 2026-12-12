@@ -971,5 +971,7 @@
  "PrayerRemindFor": "Waktu azan: peringatan, suara dan undur dok untuk",
  "PrayerAzan": "Azan (peringatan dan suara)",
  "PrayerAzanHelp": "Menghidupkan peringatan dan suara azan bersama-sama. Pada setiap waktu solat yang ditanda satu pop timbul dan azan dibunyikan; klik pop timbul untuk menghentikannya.",
- "All apps": "Semua apl"
+ "All apps": "Semua apl",
+ "Yes": "ya",
+ "No": "Tidak"
 }

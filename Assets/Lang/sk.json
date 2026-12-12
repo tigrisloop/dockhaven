@@ -989,5 +989,7 @@
  "PrayerRemindFor": "Azan časy: pripomienky, hlas a odpočítavanie doku",
  "PrayerAzan": "Azan (pripomienka a hlas)",
  "PrayerAzanHelp": "Spoločne zapne pripomienku a azanský hlas. Pri každom zaškrtnutom čase modlitby sa objaví vyskakovacie okno a hrá sa azan; kliknutím na kontextové okno ho zastavíte.",
- "All apps": "Všetky aplikácie"
+ "All apps": "Všetky aplikácie",
+ "Yes": "áno",
+ "No": "Nie"
 }

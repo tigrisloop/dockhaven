@@ -972,5 +972,7 @@
  "PrayerRemindFor": "Waktu Azan: pengingat, suara, dan hitung mundur dok",
  "PrayerAzan": "Azan (pengingat dan suara)",
  "PrayerAzanHelp": "Mengaktifkan pengingat dan suara azan secara bersamaan. Pada setiap waktu sholat yang dicentang, sebuah pop-up muncul dan azan berbunyi; klik pop-up untuk menghentikannya.",
- "All apps": "Semua aplikasi"
+ "All apps": "Semua aplikasi",
+ "Yes": "Ya",
+ "No": "Tidak"
 }

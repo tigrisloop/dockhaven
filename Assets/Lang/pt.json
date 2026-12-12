@@ -981,5 +981,7 @@
  "PrayerRemindFor": "Tempos Azan: lembretes, contagem regressiva de voz e dock para",
  "PrayerAzan": "Azan (lembrete e voz)",
  "PrayerAzanHelp": "Ativa o lembrete e a voz azan juntos. A cada momento de oração marcado, um pop-up aparece e o azan é reproduzido; clique no pop-up para interrompê-lo.",
- "All apps": "Todos os aplicativos"
+ "All apps": "Todos os aplicativos",
+ "Yes": "Sim",
+ "No": "Não"
 }

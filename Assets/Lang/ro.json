@@ -990,5 +990,7 @@
  "PrayerRemindFor": "Azan times: mementouri, voce și numărătoare inversă de andocare pentru",
  "PrayerAzan": "Azan (memento și voce)",
  "PrayerAzanHelp": "Pornește împreună mementoul și vocea azan. La fiecare oră de rugăciune bifată apare un pop-up și se joacă azanul; faceți clic pe fereastra pop-up pentru a o opri.",
- "All apps": "Toate aplicațiile"
+ "All apps": "Toate aplicațiile",
+ "Yes": "Da",
+ "No": "Nu"
 }

@@ -93,9 +93,9 @@ internal sealed class AppOptionsPanel : StackPanel
 
     private void ResetSettings()
     {
-        var ask = MessageBox.Show(Owner, T("Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.",
-            "هل تريد إعادة كل إعدادات Dockhaven إلى الافتراضي؟ سيُعاد تشغيل Dockhaven. تُحفظ نسخة من إعداداتك الحالية."), "Dockhaven", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
-        if (ask == MessageBoxResult.Yes) _app.ResetSettings();
+        if (GlassDialog.Confirm("Dockhaven", T("Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.",
+                "هل تريد إعادة كل إعدادات Dockhaven إلى الافتراضي؟ سيُعاد تشغيل Dockhaven. تُحفظ نسخة من إعداداتك الحالية."), T("Yes", "نعم"), T("No", "لا"), owner: Owner))
+            _app.ResetSettings();
     }
 
     internal void RefreshDisplays(Display[] displays)

@@ -971,5 +971,7 @@
  "PrayerRemindFor": "Azan 시간: 알림, 음성 및 도크 카운트다운",
  "PrayerAzan": "Azan(알림 및 음성)",
  "PrayerAzanHelp": "알림과 아잔 음성을 함께 켭니다. 각 기도 시간마다 팝업이 나타나고 아잔이 연주됩니다. 팝업을 클릭하면 중지됩니다.",
- "All apps": "모든 앱"
+ "All apps": "모든 앱",
+ "Yes": "예",
+ "No": "아니요"
 }

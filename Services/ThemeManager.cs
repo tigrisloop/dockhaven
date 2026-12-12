@@ -57,13 +57,13 @@ public static class ThemeManager
 
     public static void SetSurfaceOpacity(double opacity)
     {
-        if (!double.IsFinite(opacity) || opacity is < 0.6 or > 1) throw new ArgumentOutOfRangeException(nameof(opacity));
+        if (!double.IsFinite(opacity) || opacity is < 0 or > 1) throw new ArgumentOutOfRangeException(nameof(opacity));
         if (_palette is null) throw new InvalidOperationException("The theme must be initialized before its materials.");
         var alpha = (byte)Math.Round(opacity * 255);
         var settings = ((SolidColorBrush)_palette["SettingsBackground"]).Color;
         // Glass style (dark): the window wears the same grey frost as the dock and the cards, not a flat palette colour.
         if (_styleId == ThemeStyles.Glass && settings.R < 0x60 && settings.G < 0x60 && settings.B < 0x60) settings = Color.FromRgb(0x26, 0x26, 0x2B);
-        settings.A = alpha;
+        settings.A = Math.Max(alpha, (byte)0x66); // the Settings window stays readable even at 0%, so you can always change it back
         var settingsBrush = new SolidColorBrush(settings);
         settingsBrush.Freeze();
         Materials["SettingsGlassMaterial"] = settingsBrush;

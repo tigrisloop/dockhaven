@@ -981,5 +981,7 @@
  "PrayerRemindFor": "Azan-Zeiten: Erinnerungen, Sprach- und Dock-Countdown für",
  "PrayerAzan": "Azan (Erinnerung und Stimme)",
  "PrayerAzanHelp": "Schaltet die Erinnerung und die Azan-Stimme gleichzeitig ein. Zu jeder angekreuzten Gebetszeit erscheint ein Popup und der Azan ertönt; Klicken Sie auf das Popup, um es zu stoppen.",
- "All apps": "Alle Apps"
+ "All apps": "Alle Apps",
+ "Yes": "Ja",
+ "No": "Nein"
 }

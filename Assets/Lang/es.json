@@ -981,5 +981,7 @@
  "PrayerRemindFor": "Tiempos de Azan: recordatorios, voz y cuenta atrás del muelle para",
  "PrayerAzan": "Azan (recordatorio y voz)",
  "PrayerAzanHelp": "Activa el recordatorio y la voz azan juntos. En cada momento de oración marcado aparece una ventana emergente y suena el azan; haga clic en la ventana emergente para detenerla.",
- "All apps": "Todas las aplicaciones"
+ "All apps": "Todas las aplicaciones",
+ "Yes": "si",
+ "No": "No"
 }

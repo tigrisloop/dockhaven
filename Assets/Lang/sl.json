@@ -999,5 +999,7 @@
  "PrayerRemindFor": "Azanski časi: opomniki, glasovno in odštevanje na postaji za",
  "PrayerAzan": "Azan (opomnik in glas)",
  "PrayerAzanHelp": "Skupaj vklopi opomnik in glas azan. Ob vsakem odkljukanem času molitve se pojavi pojavno okno in predvaja se ezan; kliknite pojavno okno, da ga ustavite.",
- "All apps": "Vse aplikacije"
+ "All apps": "Vse aplikacije",
+ "Yes": "ja",
+ "No": "št"
 }

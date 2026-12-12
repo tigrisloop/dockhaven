@@ -981,5 +981,7 @@
  "PrayerRemindFor": "Horaires Azan : rappels, compte à rebours vocal et dock pour",
  "PrayerAzan": "Azan (rappel et voix)",
  "PrayerAzanHelp": "Active le rappel et la voix azan ensemble. A chaque heure de prière cochée, une pop-up apparaît et l'azan joue ; cliquez sur la fenêtre contextuelle pour l'arrêter.",
- "All apps": "Toutes les applications"
+ "All apps": "Toutes les applications",
+ "Yes": "Oui",
+ "No": "Non"
 }

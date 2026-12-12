@@ -979,5 +979,7 @@
  "PrayerRemindFor": "Azan-tijden: herinneringen, stem- en dock-aftelling voor",
  "PrayerAzan": "Azan (herinnering en stem)",
  "PrayerAzanHelp": "Schakelt de herinnering en de azan-stem samen in. Bij elke aangevinkte gebedstijd verschijnt er een pop-up en speelt de azan; klik op de pop-up om deze te stoppen.",
- "All apps": "Alle apps"
+ "All apps": "Alle apps",
+ "Yes": "Ja",
+ "No": "Nee"
 }

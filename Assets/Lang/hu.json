@@ -980,5 +980,7 @@
  "PrayerRemindFor": "Azan idők: emlékeztetők, hang és dokkoló visszaszámlálás",
  "PrayerAzan": "Azan (emlékeztető és hang)",
  "PrayerAzanHelp": "Együtt kapcsolja be az emlékeztetőt és az azan hangot. Minden bejelölt imaidőben megjelenik egy felugró ablak, és az azán szól; kattintson az előugró ablakra a leállításához.",
- "All apps": "Minden alkalmazás"
+ "All apps": "Minden alkalmazás",
+ "Yes": "Igen",
+ "No": "Nem"
 }

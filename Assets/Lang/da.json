@@ -980,5 +980,7 @@
  "PrayerRemindFor": "Azan-tider: påmindelser, stemme- og docknedtælling for",
  "PrayerAzan": "Azan (påmindelse og stemme)",
  "PrayerAzanHelp": "Tænder påmindelsen og azan-stemmen sammen. Ved hver afkrydset bedetid vises en pop-up, og azanen spiller; klik på pop op-vinduet for at stoppe det.",
- "All apps": "Alle apps"
+ "All apps": "Alle apps",
+ "Yes": "Ja",
+ "No": "Nej"
 }

@@ -990,5 +990,7 @@
  "PrayerRemindFor": "Azan vremena: podsjetnici, glas i odbrojavanje za dok",
  "PrayerAzan": "Ezan (podsjetnik i glas)",
  "PrayerAzanHelp": "Uključuje podsjetnik i glas ezana zajedno. U svakom označenom vremenu molitve pojavljuje se skočni prozor i svira ezan; kliknite skočni prozor da biste ga zaustavili.",
- "All apps": "Sve aplikacije"
+ "All apps": "Sve aplikacije",
+ "Yes": "da",
+ "No": "br"
 }

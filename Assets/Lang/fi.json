@@ -980,5 +980,7 @@
  "PrayerRemindFor": "Azan-ajat: muistutukset, ääni ja telakan lähtölaskenta",
  "PrayerAzan": "Azan (muistutus ja ääni)",
  "PrayerAzanHelp": "Kytkee muistutuksen ja azan-äänen päälle yhdessä. Jokaisena rastitettuna rukousaikana ilmestyy ponnahdusikkuna ja atsaani soi; lopeta se napsauttamalla ponnahdusikkunaa.",
- "All apps": "Kaikki sovellukset"
+ "All apps": "Kaikki sovellukset",
+ "Yes": "Kyllä",
+ "No": "Ei"
 }

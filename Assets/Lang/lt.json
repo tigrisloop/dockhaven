@@ -990,5 +990,7 @@
  "PrayerRemindFor": "Azano laikai: priminimai, balso ir doko atgalinis skaičiavimas",
  "PrayerAzan": "Azanas (priminimas ir balsas)",
  "PrayerAzanHelp": "Kartu įjungia priminimą ir azano balsą. Kiekvieną kartą pažymėtą maldos laiką pasirodo iššokantis langas ir groja azanas; spustelėkite iššokantįjį langą, kad jį sustabdytumėte.",
- "All apps": "Visos programos"
+ "All apps": "Visos programos",
+ "Yes": "Taip",
+ "No": "Nr"
 }
