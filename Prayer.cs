@@ -31,10 +31,16 @@ internal static class Prayer
             panel.Children.Add(new Label { Content = label, Target = input });
             panel.Children.Add(input);
         }
-        var methodButton = new Button { Margin = new(0, 12, 0, 0), Padding = new(10, 3, 10, 3) };
-        void ShowMethod() => methodButton.Content = "الطريقة: " + Dockhaven.Services.PrayerTimes.MethodName(Dockhaven.Services.PrayerTimes.Method, true);
-        ShowMethod();
-        panel.Children.Add(methodButton);
+        var search = new Button { Content = "بحث عن مدينة (عربي أو إنجليزي)…", Margin = new(0, 8, 0, 0), Padding = new(10, 3, 10, 3) };
+        search.Click += (_, _) =>
+        {
+            if (CityPicker.Pick(app, window) is { } picked) { city.Text = picked.Name; country.Text = picked.Country; }
+        };
+        panel.Children.Add(search);
+        var methods = Dockhaven.Services.PrayerTimes.Methods;
+        panel.Children.Add(new Label { Content = "الطريقة", Margin = new(0, 8, 0, 0) });
+        var methodBox = new ComboBox { ItemsSource = methods.Select(m => m.Arabic).ToArray(), SelectedIndex = Math.Max(0, Array.FindIndex(methods, m => m.Id == Dockhaven.Services.PrayerTimes.Method)) };
+        panel.Children.Add(methodBox);
         var asrButton = new Button { Margin = new(0, 6, 0, 0), Padding = new(10, 3, 10, 3) };
         void ShowAsr()
         {
@@ -83,7 +89,13 @@ internal static class Prayer
             }
             finally { if (window.IsVisible) refresh.IsEnabled = true; }
         }
-        methodButton.Click += async (_, _) => { Dockhaven.Services.PrayerTimes.ToggleMethod(); ShowMethod(); await Load(); };
+        methodBox.SelectionChanged += async (_, _) =>
+        {
+            if (methodBox.SelectedIndex < 0 || methods[methodBox.SelectedIndex].Id == Dockhaven.Services.PrayerTimes.Method) return;
+            app.Change(() => prefs.PrayerMethod = methods[methodBox.SelectedIndex].Id);
+            ShowAsr();
+            await Load();
+        };
         refresh.Click += async (_, _) => await Load();
         window.Loaded += async (_, _) => await Load();
         window.Show();
