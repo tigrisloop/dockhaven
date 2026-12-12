@@ -34,15 +34,15 @@ Do not buy an EV certificate for SmartScreen: since 2024 it no longer removes th
 1. Read <https://signpath.org/terms> and apply from <https://signpath.org/>. Turn on MFA on GitHub first.
 2. Add the "Code signing policy" section to the README (after SignPath accepts, with their wording).
 3. In SignPath: create the project `dockhaven`, a signing policy `release-signing` and an artifact configuration that signs `Dockhaven-Setup-*.exe` (a zip containing the installer). Copy the organization ID.
-4. In GitHub, Settings, Secrets and variables, Actions: add the secret `SIGNPATH_API_TOKEN` and the variable `SIGNPATH_ORGANIZATION_ID`.
-5. Tag a release. With the secret present, `release.yml` uploads the unsigned installer, SignPath signs it, the job fails unless the signature is valid, and the signed file is published. Without the secret nothing changes.
+4. In GitHub, Settings, Secrets and variables, Actions: add the secret `SIGNPATH_API_TOKEN` and the variable `SIGNPATH_ORGANIZATION_ID`. Set the Actions variable `SIGNPATH_REQUIRED` to `true` to block releases if the signing configuration goes missing.
+5. Tag a release. With both settings present, `release.yml` uploads the unsigned installer, SignPath signs it, the job fails unless the signature is valid, and the signed file is published.
 
 ## What `release.yml` does now
 
-The new steps are in the `build` job, between "Build release assets" and "Upload installer". Every step but the first is skipped unless the secret `SIGNPATH_API_TOKEN` exists. The token is visible only to the first step, never to the build. All actions are pinned to a commit SHA.
+The new steps are in the `build` job, between "Build release assets" and "Upload installer". The signing steps require both `SIGNPATH_API_TOKEN` and `SIGNPATH_ORGANIZATION_ID`. Partial configuration fails the workflow. The token is available to the configuration check and the signing action. All actions are pinned to a commit SHA.
 
 - It signs the installer only. The `Dockhaven.exe` inside is not signed, so SmartScreen on the installed program may still warn until it is. Signing it too means a second SignPath request on the publish folder before Inno Setup runs (or Inno's `SignTool`), which is not drafted.
-- The workflow could not be run here (it needs a tag); only its syntax and the pinned SHAs were checked.
+- The signing check was tested locally with optional signing, partial configuration, required signing without credentials, and complete configuration. A signed release still needs SignPath onboarding and a release tag.
 
 ## If SignPath says no: OV certificate
 

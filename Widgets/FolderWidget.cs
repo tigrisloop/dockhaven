@@ -153,7 +153,7 @@ public sealed class FolderWidget : DockWidget
         _tile.Dispatcher.BeginInvoke(DispatcherPriority.Background, LoadBatch);
     }
 
-    private static List<FileSystemInfo> ReadEntries(string folder)
+    internal static List<FileSystemInfo> ReadEntries(string folder)
     {
         try
         {

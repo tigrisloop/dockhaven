@@ -182,6 +182,28 @@ internal static partial class Checks
                     await Task.Delay(160);
                     if (Application.Current.Windows.OfType<FlipOverlay>().Any())
                         throw new InvalidOperationException("A quick Alt+Tab in grid mode left the overlay open.");
+
+                    var target = windows.First(window => Displays.Handle(window) != N.GetForegroundWindow());
+                    Press(Key(0xA4), Key(0x09), Key(0x09, KeyUp));
+                    await Until(() => Application.Current.Windows.OfType<FlipOverlay>().Any(), "The grid did not open for the search shortcut.");
+                    Press(Key(0x46), Key(0x46, KeyUp), Key(0xA4, KeyUp));
+                    await Until(() => Keyboard.FocusedElement is TextBox searchBox &&
+                        !string.IsNullOrWhiteSpace(AutomationProperties.GetName(searchBox)),
+                        "Alt+Tab search did not open with a named, focused input.");
+                    var search = (TextBox)Keyboard.FocusedElement;
+                    search.Text = target.Title;
+                    Press(Key(0x09), Key(0x09, KeyUp));
+                    await Until(() => Keyboard.FocusedElement is ComboBox scope &&
+                        !string.IsNullOrWhiteSpace(AutomationProperties.GetName(scope)), "Tab did not reach the named monitor filter.");
+                    Press(Key(0xA0), Key(0x09), Key(0x09, KeyUp), Key(0xA0, KeyUp));
+                    await Until(() => search.IsKeyboardFocused, "Shift+Tab did not return to search.");
+                    Press(Key(0x28), Key(0x28, KeyUp));
+                    await Until(() => Keyboard.FocusedElement is Button result &&
+                        AutomationProperties.GetName(result).StartsWith(target.Title, StringComparison.Ordinal),
+                        "Down did not reach the named matching window.");
+                    Press(Key(0x0D), Key(0x0D, KeyUp));
+                    await Until(() => N.GetForegroundWindow() == Displays.Handle(target), "Enter did not activate the matching window.");
+                    log.WriteLine("PASS Grid search shortcut, named search/filter/result, Tab and Shift+Tab, Down, and Enter activation.");
                 }
             }
 

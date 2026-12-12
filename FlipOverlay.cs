@@ -66,7 +66,15 @@ internal sealed class FlipOverlay : Window
         {
             Title = UiText.Get("AltTabGrid");
             _grid = new AltTabGrid(items, selected, pick, close, by => Scroll?.Invoke(by));
-            Content = _grid;
+            var layout = new Grid();
+            layout.Children.Add(_grid);
+            layout.Children.Add(new TextBlock
+            {
+                Text = DesktopWidgets.Desk.L("F: Pencere ara", "F to search windows", "اضغط F للبحث في النوافذ"),
+                Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 8), IsHitTestVisible = false
+            });
+            Content = layout;
             Loaded += (_, _) => CompositionTarget.Rendering += Frame;
             return;
         }

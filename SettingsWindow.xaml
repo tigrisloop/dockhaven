@@ -216,6 +216,8 @@
                                 <DockPanel Margin="0,0,0,6">
                                     <Button DockPanel.Dock="Right" Content="{local:Loc ShuffleTheme}" Style="{StaticResource SettingsButton}"
                                             Click="ShuffleTheme_Click" />
+                                    <Button DockPanel.Dock="Right" Content="{local:Loc AppearanceGallery}" Style="{StaticResource SettingsButton}"
+                                            Click="AppearanceGallery_Click" Margin="0,0,8,0" />
                                     <TextBlock Text="{local:Loc LookStyle}" Style="{StaticResource SettingsChoiceLabel}" VerticalAlignment="Center" />
                                 </DockPanel>
                                 <WrapPanel x:Name="StylePicker" Margin="-3,0" />

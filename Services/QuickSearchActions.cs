@@ -34,6 +34,9 @@ internal static class QuickSearchActions
             SystemTool("control.exe"), "control panel", "control.exe")
     ];
 
+    internal static bool IsKnownTarget(string? target) =>
+        Catalog.Any(action => action.Target.Equals(target, StringComparison.OrdinalIgnoreCase));
+
     internal static string Hint => Localize("Search apps, files, and settings, or calculate", "Uygulama, dosya ve ayar ara ya da hesapla",
         "ابحث عن التطبيقات والملفات والإعدادات أو احسب", "QuickSearchHint");
     internal static string TileTip => Localize(

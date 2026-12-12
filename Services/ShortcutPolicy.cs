@@ -15,6 +15,7 @@ internal static class ShortcutPolicy
     internal static bool Allowed(string? target)
     {
         if (string.IsNullOrWhiteSpace(target)) return false;
+        if (QuickSearchActions.IsKnownTarget(target)) return true;
         if (InstalledApp.IsShellTarget(target)) return true;
         if (Uri.TryCreate(target, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https") return true;
         if (target.StartsWith(@"\\", StringComparison.Ordinal) || target.StartsWith("//", StringComparison.Ordinal) || !Path.IsPathFullyQualified(target)) return false;

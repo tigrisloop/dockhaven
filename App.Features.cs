@@ -51,6 +51,12 @@ public partial class App
             foreach (var path in paths) dock.PinTarget(path);
     }
 
+    internal void PinSearchResult(string path, string title)
+    {
+        if (_featureDock is not null) _featureDock.PinSearchResult(path, title);
+        else _docks.Values.FirstOrDefault()?.PinTarget(path, title);
+    }
+
     private void SyncFeatureDock()
     {
         if (!Prefs.AdvancedDock)

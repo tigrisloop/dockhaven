@@ -162,8 +162,8 @@ internal sealed partial class DockWindow
     internal void PinTarget(string target, string? name = null)
     {
         if (DockPins.Any(pin => SameApp(pin.Target, target))) return;
-        if (!InstalledApp.IsShellTarget(target) && (!Path.IsPathFullyQualified(target) || !File.Exists(target) ||
-            !new[] { ".exe", ".lnk", ".url" }.Contains(Path.GetExtension(target), StringComparer.OrdinalIgnoreCase))) return;
+        if (!ShortcutPolicy.Allowed(target) || !(InstalledApp.IsShellTarget(target) ||
+            QuickSearchActions.IsKnownTarget(target) || File.Exists(target) || Directory.Exists(target))) return;
         _app.Change(() => DockPins.Add(new(name ?? Path.GetFileNameWithoutExtension(target), target)));
     }
 

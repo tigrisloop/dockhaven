@@ -35,6 +35,14 @@ public partial class App : Application
     {
         base.OnStartup(e);
         SetCurrentProcessExplicitAppUserModelID(Preferences.AppName);
+        if (e.Args is ["--report-issue"])
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Prefs = Preferences.Read();
+            DiagnosticReport.Show(this);
+            Shutdown();
+            return;
+        }
         if (e.Args is ["--check-updater", var report])
         {
             _smokeReport = report;
@@ -138,7 +146,9 @@ public partial class App : Application
             TaskbarReplacementSession.RestoreAfterCrash();
             AppDomain.CurrentDomain.UnhandledException += (_, args) =>
             {
-                if (args.IsTerminating) TaskbarReplacementSession.RestoreAfterCrash();
+                if (!args.IsTerminating) return;
+                if (args.ExceptionObject is Exception exception) DiagnosticReport.Capture(exception);
+                TaskbarReplacementSession.RestoreAfterCrash();
             };
             Files.FilesLauncher.Listen(Dispatcher);
         }

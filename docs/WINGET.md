@@ -1,6 +1,6 @@
 # Publishing Dockhaven to winget
 
-Goal: `winget install tigrisloop.Dockhaven` (issue #10). The manifests for 1.1.1 are in `winget/manifests/t/tigrisloop/Dockhaven/1.1.1/`:
+Goal: `winget install tigrisloop.Dockhaven` (issue #10). The manifests for 1.1.4 are in `winget/manifests/t/tigrisloop/Dockhaven/1.1.4/`:
 
 | File | Holds |
 |---|---|
@@ -8,31 +8,22 @@ Goal: `winget install tigrisloop.Dockhaven` (issue #10). The manifests for 1.1.1
 | `tigrisloop.Dockhaven.installer.yaml` | Inno Setup installer, per user, x64, Windows 11 or later (`MinimumOSVersion 10.0.22000.0`), silent switches `/VERYSILENT /SUPPRESSMSGBOXES`, the SHA-256 of the release file, the product code from `installer/Dockhaven.iss` |
 | `tigrisloop.Dockhaven.locale.en-US.yaml` | name, publisher (Abbas Abdulkareem), MIT licence, description, tags, links |
 
-The SHA-256 (`991EB3A749B417A52F6E1AD5CEFA6F3BC86695AD6D079D1F18A4C79A2BB952E4`) is the digest GitHub's release API reports for `Dockhaven-Setup-1.1.1.exe` on the v1.1.1 release. It was not re-hashed from a full download (70 MB was too slow here), so run `Get-FileHash` on the downloaded installer once before you submit; `wingetcreate update` also recomputes it for you.
+The SHA-256 (`7464F1D2F7070864FB1756CBC88D9762B2D70B1E514D03D38C1BC46981AC32B6`) is the digest GitHub's release API reports for `Dockhaven-Setup-1.1.4.exe` on the v1.1.4 release. The downloaded installer matched this SHA-256 and the manifests passed `winget validate`.
 
 ## Check it on your PC
 
 ```powershell
-winget validate --manifest winget\manifests\t\tigrisloop\Dockhaven\1.1.1
+winget validate --manifest winget\manifests\t\tigrisloop\Dockhaven\1.1.4
 ```
 
 This says `Manifest validation succeeded`. To try a real install from the manifest (this installs Dockhaven for your user, so close a running Dockhaven first):
 
 ```powershell
 winget settings --enable LocalManifestFiles      # once, as administrator
-winget install --manifest winget\manifests\t\tigrisloop\Dockhaven\1.1.1
+winget install --manifest winget\manifests\t\tigrisloop\Dockhaven\1.1.4
 ```
 
-## Submit it (you do this; nothing was submitted)
-
-The pull request goes to <https://github.com/microsoft/winget-pkgs> from your own fork. The simplest way is Microsoft's `wingetcreate`:
-
-```powershell
-winget install Microsoft.WingetCreate
-wingetcreate submit winget\manifests\t\tigrisloop\Dockhaven\1.1.1
-```
-
-`wingetcreate` asks you to sign in to GitHub in the browser, forks `winget-pkgs`, adds the folder and opens the pull request. Microsoft's bots then validate it: the installer must install silently, run without a prompt, and pass a Windows Defender scan.
+Follow [the initial submission](https://github.com/microsoft/winget-pkgs/pull/504665) for listing status.
 
 ## Things that may slow the review
 
@@ -42,10 +33,10 @@ wingetcreate submit winget\manifests\t\tigrisloop\Dockhaven\1.1.1
 
 ## New version
 
-For each release, update with the new installer URL (the SHA-256 is read from the file):
+Once the initial submission is accepted, set $version to the new Dockhaven release version. WinGet Create reads the SHA-256 from the installer.
 
 ```powershell
-wingetcreate update tigrisloop.Dockhaven --version 1.0.7 --urls https://github.com/tigrisloop/dockhaven/releases/download/v1.0.7/Dockhaven-Setup-1.0.7.exe --submit
+wingetcreate update tigrisloop.Dockhaven --version $version --urls "https://github.com/tigrisloop/dockhaven/releases/download/v$version/Dockhaven-Setup-$version.exe" --submit
 ```
 
 A workflow could run this on each release (`vedantmgoyal9/winget-releaser`), but it needs a personal access token with `public_repo` as a repository secret, so it is not added. Add it when you are ready to keep a token in the repo.
