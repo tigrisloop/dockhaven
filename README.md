@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/logo.png" alt="Dockhaven logo" width="160" />
+<img src="docs/images/logo.png" alt="Dockhaven logo" width="96" />
 
 # Dockhaven
 
@@ -17,57 +17,92 @@ Free · open source · no account · no telemetry
 [![Issues](https://img.shields.io/github/issues/tigrisloop/dockhaven)](https://github.com/tigrisloop/dockhaven/issues)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-[Download](https://github.com/tigrisloop/dockhaven/releases/latest) · [Features](#features) · [Install](#install) · [Build](#build-from-source) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+**[Download for Windows 11](https://github.com/tigrisloop/dockhaven/releases/latest)** · **[Watch the full tour (3:04)](docs/media/dockhaven-tour.mp4?raw=true)** · [Features](#features) · [Install](#install) · [Build](#build-from-source) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
-<img src="docs/images/dock.png" alt="The Dockhaven dock with apps and widgets" width="760" />
+<a href="docs/media/dockhaven-tour.mp4?raw=true">
+  <img src="docs/media/showcase.webp" alt="Watch the Dockhaven tour featuring icon magnification, app search, Alt+Tab, weather, music and themes" width="800" />
+</a>
+
+Full tour · 15 chapters · MP4 · 17 MB · [Watch the 27-second launch film](docs/media/dockhaven-launch.mp4)
+
+<sub>Previews combine Dockhaven captures with animated examples and sample data.</sub>
 
 </div>
 
 **Read this page in your language** (short, machine-translated versions; corrections are welcome): [Türkçe](docs/readme/README.tr.md) · [العربية](docs/readme/README.ar.md) · [Español](docs/readme/README.es.md) · [Français](docs/readme/README.fr.md) · [Deutsch](docs/readme/README.de.md) · [Русский](docs/readme/README.ru.md) · [فارسی](docs/readme/README.fa.md) · [اردو](docs/readme/README.ur.md) · [हिन्दी](docs/readme/README.hi.md) · [Bahasa Indonesia](docs/readme/README.id.md) · [中文](docs/readme/README.zh.md) · [Português](docs/readme/README.pt.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md) · [繁體中文](docs/readme/README.zh-TW.md) · [Italiano](docs/readme/README.it.md) · [Nederlands](docs/readme/README.nl.md) · [Polski](docs/readme/README.pl.md) · [Українська](docs/readme/README.uk.md) · [Tiếng Việt](docs/readme/README.vi.md) · [ไทย](docs/readme/README.th.md) · [עברית](docs/readme/README.he.md) · [Bahasa Melayu](docs/readme/README.ms.md) · [বাংলা](docs/readme/README.bn.md) · [தமிழ்](docs/readme/README.ta.md) · [Svenska](docs/readme/README.sv.md) · [Dansk](docs/readme/README.da.md) · [Norsk bokmål](docs/readme/README.nb.md) · [Suomi](docs/readme/README.fi.md) · [Čeština](docs/readme/README.cs.md) · [Slovenčina](docs/readme/README.sk.md) · [Română](docs/readme/README.ro.md) · [Magyar](docs/readme/README.hu.md) · [Ελληνικά](docs/readme/README.el.md) · [Български](docs/readme/README.bg.md) · [Hrvatski](docs/readme/README.hr.md) · [Srpski](docs/readme/README.sr-Latn.md) · [Slovenščina](docs/readme/README.sl.md) · [Lietuvių](docs/readme/README.lt.md)
 
-**[Watch the 27-second launch film](docs/media/dockhaven-launch.mp4)**
-
 ## Why Dockhaven
 
-Dockhaven replaces the Windows taskbar with a polished, macOS-style dock and puts the everyday widgets you need (music, weather, clock, battery, clipboard, notes, prayer times) inside it. It is a single self-contained app: no .NET install, no account, no telemetry.
+Pin your favorite apps, switch windows and check your next appointment without leaving your desktop. Dockhaven can replace the Windows taskbar or run alongside it. The installer includes the .NET runtime.
 
 ## Features
 
 ### Dock
-- Dock on any screen edge, with icon magnification, running-app indicators, window previews, a Genie minimize effect, drag-and-drop pinning and smart auto-hide.
-- Can replace the Windows taskbar, keeps maximized windows above it, and scales the whole dock to fit the screen.
-- A movable **Running apps** section keeps your pinned icons where you put them.
-- Frosted-glass look over a still or **live (video) wallpaper**, light and dark themes, and a realistic effects layer (rain, snow, stars, fireflies, fireworks, confetti).
-- Live wallpaper and decorative effects pause while a fullscreen app is in front and resume when you leave it.
+
+Drag an app onto the dock to pin it. Hover to magnify icons and preview windows. Move running apps as a group without rearranging your pins.
+
+<p align="center">
+  <img src="docs/media/dock.webp" alt="Icons grow under the pointer as it travels across the dock, then the dock moves to each screen edge" width="640" />
+</p>
+
+Choose any screen edge. The dock scales to fit, keeps maximized windows clear and supports smart auto-hide and a Genie minimize animation.
+
+### Themes and live wallpaper
+
+Choose a light or dark theme, adjust glass opacity and use a still image or video as your wallpaper. Add rain, snow, stars, fireflies, rays, fireworks, confetti, bubbles, comets or a walking cat. Video wallpaper and effects pause while a full-screen app is in front.
+
+<p align="center">
+  <img src="docs/media/themes.webp" alt="Theme palettes, animated wallpaper and dock effects including rain, fireworks and a walking cat" width="640" />
+</p>
 
 ### Widgets
-Media player with synced lyrics, weather, clock and world clocks, battery, CPU / RAM / VRAM, volume and per-app volume, quick controls, calendar, to-do, notes, clipboard history with OCR, timers, file shelf, virtual desktops, notification centre and more. **Network Drives** lists mapped network drives. **Eject USB** appears when the widget is enabled and Dockhaven detects an ejectable USB drive. Widgets live in the dock or a top bar.
+
+Put widgets on the dock or a top bar. You can also arrange desktop widgets on a grid or place them freely.
+
+<p align="center">
+  <img src="docs/media/widgets.webp" alt="Desktop widgets showing clocks in three cities, a weather forecast, focus timer and stopwatch" width="640" />
+</p>
+
+- **Plan your day** with weather, world clocks, calendar, to-do lists, notes, reminders and timers.
+- **Monitor your PC** with battery, CPU, RAM, VRAM, network and per-app volume controls.
+- **Work with files** using clipboard history with OCR, the file shelf and mapped network drives. Enable Eject USB to see it when a removable drive is available.
+- **Manage your workspace** with virtual desktops, quick controls and the notification center.
 
 ### Start launcher
-The taller launcher gives you a pinned-app grid, app search, quick shortcuts and a recent-apps view you can enable in Settings.
 
-**Quick Search** (`Alt+Shift+Space`) finds apps, files and Windows actions such as Device Manager, Bluetooth and Display settings. It also handles calculations.
+Open your pinned apps, search the app grid or turn on recent apps in Settings.
+
+<p align="center">
+  <img src="docs/media/launcher.webp" alt="Start launcher with pinned apps, a search for Calculator and the Quick Search shortcut" width="640" />
+</p>
+
+Press **Alt+Shift+Space** for Quick Search. Find apps and files, run calculations or open Windows settings such as Bluetooth and Display.
 
 ### Files preview
 
 Select a file in Dockhaven Files and press Space to preview supported images, plain text, the first page of a PDF, or audio and video. Use the arrow keys to move between files and Esc to close the preview. Media playback starts when you select **Play**.
 
 ### Alt+Tab switcher
-Choose **Flip 3D**, **Cover Flow**, **Carousel**, or **Grid overview** in Alt+Tab settings. The switcher lists eligible windows, including minimized windows, and uses higher-resolution previews where Windows provides them. A quick tap jumps to the previous window. Use the arrow keys, Tab, mouse wheel or clicks to navigate, and Esc to cancel.
+
+Choose **Flip 3D**, **Cover Flow**, **Carousel**, **Fan**, **Stack** or **Grid overview**. The switcher includes minimized windows and uses high-resolution previews when Windows provides them.
 
 <p align="center">
-  <img src="docs/images/switcher-flip.png" alt="Flip 3D" width="31%" />
-  <img src="docs/images/switcher-coverflow.png" alt="Cover Flow" width="31%" />
-  <img src="docs/images/switcher-carousel.png" alt="Carousel" width="31%" />
+  <img src="docs/media/switcher.webp" alt="The same set of sample windows shown in all six Alt+Tab layouts" width="640" />
+</p>
+
+Tap Alt+Tab to jump to the previous window. Use the arrow keys, Tab, mouse wheel or clicks to navigate. Press Esc to cancel.
+
+### Music and synced lyrics
+
+Control playback from the dock or a desktop widget. When synced lyrics are available, follow them on the dock or desktop.
+
+<p align="center">
+  <img src="docs/media/music.webp" alt="Media controls with sample album art, synchronized lyrics and the expanded top island" width="640" />
 </p>
 
 ### Top island
-An optional pill at the top of the screen with the clock, the song playing, notifications and battery. Point at it to open the player controls and the volume.
 
-<p align="center">
-  <img src="docs/images/island.png" alt="Top island" height="60" />
-  <img src="docs/images/island-open.png" alt="Top island open" height="160" />
-</p>
+The optional island shows the time, current track, notifications and battery at the top of your screen. Hover to reveal playback and volume controls.
 
 ### Prayer times
 Shia (Ja'fari / Leva Institute Qum, University of Tehran) and Sunni (Muslim World League, Umm al-Qura, Egyptian, ISNA, Karachi, with the Hanafi Asr option) methods, Hijri date, Qibla direction, reminders and an azan at Dhuhr and Maghrib.
