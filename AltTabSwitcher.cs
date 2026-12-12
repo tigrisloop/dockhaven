@@ -59,7 +59,6 @@ internal sealed class AltTabSwitcher : IDisposable
     private volatile int _session;
     private CancellationTokenSource? _captureCancellation;
 
-    /// <summary>"flip", "cover", "carousel" or "grid".</summary>
     internal string Style { get; set; } = "flip";
 
     internal AltTabSwitcher(string style)
@@ -193,7 +192,9 @@ internal sealed class AltTabSwitcher : IDisposable
             _captureCancellation = new CancellationTokenSource();
             var size = TextureSize();
             // Grid tiles can use cache-sized textures even on large or high-DPI displays.
-            _ = CaptureSessionAsync(_items, Style == "grid" ? Math.Min(size, SnapshotSize) : size, _captureCancellation.Token);
+            size = Style == "grid" ? Math.Min(size, SnapshotSize) : size;
+            var first = SelectedEntry();
+            _ = CaptureSessionAsync([first, .. _items.Where(item => item != first)], size, _captureCancellation.Token);
             _ = ShowWhenReady(session, gesture);
         }
         catch (Exception ex)
@@ -270,7 +271,7 @@ internal sealed class AltTabSwitcher : IDisposable
 
     private async Task ShowWhenReady(int session, Gesture gesture)
     {
-        await Task.Delay(120); // a quick tap never shows the overlay
+        await Task.Delay(100); // a quick tap never shows the overlay
         if (session != _session || gesture.AltReleased) return;
         try
         {
@@ -280,6 +281,8 @@ internal sealed class AltTabSwitcher : IDisposable
             };
             _overlay.Show();
             _overlay.MoveTo(_selected);
+            if (_captureCancellation is { } capture)
+                _ = RefreshSelectedAsync(Style == "grid" ? Math.Min(TextureSize(), SnapshotSize) : TextureSize(), capture.Token);
         }
         catch (Exception ex)
         {
@@ -288,13 +291,26 @@ internal sealed class AltTabSwitcher : IDisposable
         }
     }
 
+    private Entry SelectedEntry() => _items[((_selected % _items.Count) + _items.Count) % _items.Count];
+
+    private async Task RefreshSelectedAsync(int size, CancellationToken cancellation)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(850));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellation) && !cancellation.IsCancellationRequested)
+                await CaptureSessionAsync([SelectedEntry()], size, cancellation);
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+        catch (Exception ex) { AppLog.Write($"Alt+Tab preview refresh failed: {ex.Message}"); }
+    }
+
     private void Close(Entry entry) => NativeWindowTracker.RequestClose(entry.Handle);
 
     private void Commit()
     {
         if (_activeGesture is not { } gesture) return;
-        var count = _items.Count;
-        var target = _items[((_selected % count) + count) % count];
+        var target = SelectedEntry();
         End();
         // Like Windows, a window with an open dialog hands the focus to that dialog.
         var popup = N.GetLastActivePopup(target.Handle);

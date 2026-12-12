@@ -1,6 +1,6 @@
-; Dockhaven installer. Build: ISCC.exe /DAppVersion=1.1.1 /DSourceDir="<self-contained publish folder>" /DOutDir="<output folder>" Dockhaven.iss
+; Dockhaven installer. Build: ISCC.exe /DAppVersion=1.1.2 /DSourceDir="<self-contained publish folder>" /DOutDir="<output folder>" Dockhaven.iss
 #ifndef AppVersion
-  #define AppVersion "1.1.1"
+  #define AppVersion "1.1.2"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\publish"
@@ -49,10 +49,10 @@ Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "taskbar-defaults.json"; DestDir: "{localappdata}\Dockhaven"; DestName: "settings.json"; Flags: onlyifdoesntexist uninsneveruninstall; Tasks: replacetaskbar
 
 [Icons]
-Name: "{group}\Dockhaven"; Filename: "{app}\Dockhaven.exe"
+Name: "{group}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; AppUserModelID: "Dockhaven"
 Name: "{group}\Dockhaven Recovery (restore the Windows taskbar)"; Filename: "{app}\Dockhaven Recovery.exe"
 Name: "{group}\Uninstall Dockhaven"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; Tasks: desktopicon
+Name: "{autodesktop}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; AppUserModelID: "Dockhaven"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Dockhaven.exe"; Description: "{cm:LaunchProgram,Dockhaven}"; Flags: nowait postinstall skipifsilent

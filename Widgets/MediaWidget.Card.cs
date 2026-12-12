@@ -53,7 +53,6 @@ public sealed partial class MediaWidget
     {
         _playPause.Content = Ui.Glyph("GlyphPause", 11);
         _idle = false;
-        SetVisible(true);
         ToggleCard();
         RehearseNowPlaying(title, artist, cover);
     }
@@ -162,7 +161,6 @@ public sealed partial class MediaWidget
                 Flip(animate: false); // opens on the song again next time
                 CloseAudio();
                 UpdateProgressTimer();
-                if (_idle && !_editing) SetVisible(false); // the music stopped while the card was open
             };
         }
         FillCard();

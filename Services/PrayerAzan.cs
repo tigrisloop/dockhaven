@@ -5,15 +5,15 @@ using System.Windows.Media;
 namespace Dockhaven.Services;
 
 /// <summary>
-/// The azan at the time of Dhuhr and Maghrib. The Sunni azan is a CC0 recording that is part of the app; it is copied next
+/// The azan at the prayer times the user ticked. The Sunni azan is a recording that is part of the app; it is copied next
 /// to the settings the first time it is played, because the player needs a real file. For the Shia methods the app plays
 /// "azan-shia.mp3" from the settings folder when you have put one there (a recording you have the right to use), and the
 /// built-in azan otherwise.
 /// </summary>
 internal static class PrayerAzan
 {
-    /// <summary>The prayers the azan plays for.</summary>
-    internal static readonly string[] Prayers = ["Dhuhr", "Maghrib"];
+    /// <summary>The prayers the azan can play for (the user ticks which ones in Settings).</summary>
+    internal static readonly string[] Prayers = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
 
     private static MediaPlayer? _player;
 
@@ -25,9 +25,9 @@ internal static class PrayerAzan
     internal static (string Path, double Start) EnsureFile()
     {
         if (PrayerTimes.IsShia && File.Exists(ShiaFile) && new FileInfo(ShiaFile).Length > 100_000) return (ShiaFile, 5);
-        var path = Path.Combine(App.DataDirectory, "azan-sunni.mp3");
+        var path = Path.Combine(App.DataDirectory, "azan-sunni.m4a");
         if (File.Exists(path) && new FileInfo(path).Length > 1_000_000) return (path, 0);
-        var stream = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/Audio/azan-sunni.mp3", UriKind.Absolute))
+        var stream = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/Audio/azan-sunni.m4a", UriKind.Absolute))
             ?? throw new FileNotFoundException("The azan recording is missing.");
         using var source = stream.Stream;
         Directory.CreateDirectory(App.DataDirectory);

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
@@ -17,7 +18,7 @@ internal static class Lyrics
     public static bool Enabled { get; set; } = true;
 
     private static readonly HttpClient Http = CreateClient();
-    private static readonly Dictionary<string, Line[]> Cache = [];
+    private static readonly ConcurrentDictionary<string, Line[]> Cache = [];
     private static readonly Regex Stamp = new(@"\[(\d+):(\d+(?:[.,]\d+)?)\]", RegexOptions.Compiled);
     // "(Official Video)", "[Lyrics]", "ft. X" and the like keep songs from being found.
     private static readonly Regex Noise = new(@"\s*[\(\[][^)\]]*(official|video|lyric|audio|visuali[sz]er|remaster|hd|4k)[^)\]]*[\)\]]|\s*[-|]\s*topic$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -32,10 +33,10 @@ internal static class Lyrics
     /// <summary>The lyrics of the song, or an empty list when there are none (or the library cannot be reached).</summary>
     public static async Task<Line[]> FindAsync(string title, string artist, string album, double seconds)
     {
-        title = Noise.Replace(title, "").Trim();
-        artist = Noise.Replace(artist, "").Trim();
+        if (!Enabled) return [];
+        (title, artist) = SearchMetadata(title, artist);
         if (title.Length == 0) return [];
-        var key = $"{title}|{artist}".ToLowerInvariant();
+        var key = $"{title}|{artist}|{album}|{Math.Round(seconds)}".ToLowerInvariant();
         if (Cache.TryGetValue(key, out var known)) return known;
         Line[] found = [];
         try
@@ -44,7 +45,12 @@ internal static class Lyrics
             if (album.Length > 0) query += "&album_name=" + Uri.EscapeDataString(album);
             if (seconds > 1) query += "&duration=" + (int)Math.Round(seconds);
             found = await Read($"https://lrclib.net/api/get?{query}");
-            if (found.Length == 0) found = await Read($"https://lrclib.net/api/search?track_name={Uri.EscapeDataString(title)}&artist_name={Uri.EscapeDataString(artist)}");
+            if (found.Length == 0)
+            {
+                var search = $"track_name={Uri.EscapeDataString(title)}";
+                if (artist.Length > 0) search += $"&artist_name={Uri.EscapeDataString(artist)}";
+                found = await Read($"https://lrclib.net/api/search?{search}", title, artist, seconds);
+            }
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
@@ -54,24 +60,37 @@ internal static class Lyrics
         return Cache[key] = found;
     }
 
-    private static async Task<Line[]> Read(string url)
+    internal static (string Title, string Artist) SearchMetadata(string title, string artist)
+    {
+        title = Noise.Replace(title, "").Trim();
+        artist = Noise.Replace(artist, "").Trim();
+        var split = new Regex(@"\s+[-–—]\s+").Split(title, 2);
+        return split.Length == 2 && (artist.Length == 0 || artist.Equals(split[0], StringComparison.OrdinalIgnoreCase))
+            ? (split[1], split[0]) : (title, artist);
+    }
+
+    private static async Task<Line[]> Read(string url, string title = "", string artist = "", double seconds = 0)
     {
         using var response = await Http.GetAsync(url);
         if (!response.IsSuccessStatusCode) return [];
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var root = json.RootElement;
-        if (root.ValueKind == JsonValueKind.Array)
-        {
-            // A search: the first answer that has words.
-            foreach (var item in root.EnumerateArray())
-                if (Pick(item) is { Length: > 0 } lines) return lines;
-            return [];
-        }
-        return Pick(root);
+        if (root.ValueKind != JsonValueKind.Array) return Pick(root);
+
+        return root.EnumerateArray()
+            .Where(item => SameText(item, "trackName", title) && (artist.Length == 0 || SameText(item, "artistName", artist)))
+            .OrderBy(item => seconds > 1 && item.TryGetProperty("duration", out var value) && value.TryGetDouble(out var duration)
+                ? Math.Abs(duration - seconds) : 0)
+            .Select(Pick).FirstOrDefault(lines => lines.Length > 0) ?? [];
+
+        static bool SameText(JsonElement item, string key, string expected) =>
+            item.ValueKind == JsonValueKind.Object && item.TryGetProperty(key, out var value) &&
+            value.ValueKind == JsonValueKind.String && string.Equals(value.GetString(), expected, StringComparison.OrdinalIgnoreCase);
     }
 
     private static Line[] Pick(JsonElement item)
     {
+        if (item.ValueKind != JsonValueKind.Object) return [];
         string? Text(string name) => item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
         if (Text("syncedLyrics") is { Length: > 0 } synced && Parse(synced) is { Length: > 0 } lines) return lines;
         return Text("plainLyrics") is { Length: > 0 } plain

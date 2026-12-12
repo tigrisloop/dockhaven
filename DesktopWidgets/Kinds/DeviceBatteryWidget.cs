@@ -49,7 +49,7 @@ internal sealed class DeviceBatteryWidget : DeskWidget
 
     private async void Read()
     {
-        if (_reading) return;
+        if (_reading || !Host.IsLive || _list is not { } panel) return;
         _reading = true;
         try { _devices = await BluetoothBatteries.ReadAsync(); }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or UnauthorizedAccessException or InvalidOperationException)
@@ -58,10 +58,14 @@ internal sealed class DeviceBatteryWidget : DeskWidget
         }
         finally
         {
-            _reading = false;
-            _loaded = true;
+            if (!panel.Dispatcher.HasShutdownStarted)
+                await panel.Dispatcher.InvokeAsync(() =>
+                {
+                    _reading = false;
+                    _loaded = true;
+                    Draw();
+                });
         }
-        Draw();
     }
 
     private static string IconOf(string kind) => kind switch

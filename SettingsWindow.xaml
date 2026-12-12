@@ -73,10 +73,11 @@
                                 </ComboBox>
                                 <TextBlock x:Name="TimeFormatLabel" Text="{local:Loc SettingsTimeFormat}" Style="{StaticResource SettingsRowLabel}" />
                             </DockPanel></Border>
-                            <WrapPanel Margin="0,0,0,12">
-                                <Button x:Name="DockModeButton" Content="{local:Loc SettingsDockMode}" Click="DockMode_Click" Padding="14,7" Margin="0,0,8,6" />
-                                <Button x:Name="AboutButton" Content="{local:Loc SettingsAbout}" Click="About_Click" Padding="14,7" Margin="0,0,8,6" />
-                            </WrapPanel>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="SecondsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc ShowSeconds}" />
+                                <TextBlock Text="{local:Loc ShowSeconds}" Style="{StaticResource SettingsRowLabel}" />
+                            </DockPanel></Border>
                             <Border Style="{StaticResource SettingsChoiceRow}" Margin="0,0,0,10"><StackPanel>
                                 <TextBlock Text="{local:Loc DockEdge}" Style="{StaticResource SettingsChoiceLabel}" />
                                 <UniformGrid Columns="4" Margin="-3,0">
@@ -140,11 +141,6 @@
                                 <TextBlock Text="{local:Loc PrayerAzan}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc PrayerAzanHelp}" />
                             </DockPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
-                                <Button x:Name="BackupButton" DockPanel.Dock="Right" Content="{local:Loc BackupSave}" Padding="12,4" Margin="6,0,0,0" Click="Backup_Click" />
-                                <Button x:Name="RestoreButton" DockPanel.Dock="Right" Content="{local:Loc BackupRestore}" Padding="12,4" Click="Restore_Click" />
-                                <TextBlock Text="{local:Loc BackupTitle}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc BackupHelp}" />
-                            </DockPanel></Border>
-                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="LyricsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
                                           AutomationProperties.Name="{local:Loc LyricsSetting}" AutomationProperties.HelpText="{local:Loc LyricsSettingHelp}" />
                                 <TextBlock Text="{local:Loc LyricsSetting}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc LyricsSettingHelp}" />
@@ -175,19 +171,9 @@
                                 <TextBlock Text="{local:Loc DockHudSetting}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc DockHudSettingHelp}" />
                             </DockPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
-                                <CheckBox x:Name="ClaudeActivityToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
-                                          AutomationProperties.Name="{local:Loc ClaudeActivitySetting}" AutomationProperties.HelpText="{local:Loc ClaudeActivitySettingHelp}" />
-                                <TextBlock Text="{local:Loc ClaudeActivitySetting}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc ClaudeActivitySettingHelp}" />
-                            </DockPanel></Border>
-                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="AiUsageToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
                                           AutomationProperties.Name="{local:Loc AiUsageSetting}" AutomationProperties.HelpText="{local:Loc AiUsageSettingHelp}" />
                                 <TextBlock Text="{local:Loc AiUsageSetting}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc AiUsageSettingHelp}" />
-                            </DockPanel></Border>
-                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
-                                <CheckBox x:Name="IslandToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
-                                          AutomationProperties.Name="{local:Loc IslandSetting}" AutomationProperties.HelpText="{local:Loc IslandSettingHelp}" />
-                                <TextBlock Text="{local:Loc IslandSetting}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc IslandSettingHelp}" />
                             </DockPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="AltTabToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
@@ -197,6 +183,8 @@
                                     <ComboBoxItem Tag="flip" Content="Flip 3D" />
                                     <ComboBoxItem Tag="cover" Content="Cover Flow" />
                                     <ComboBoxItem Tag="carousel" Content="Carousel" />
+                                    <ComboBoxItem Tag="fan" Content="{local:Loc AltTabFan}" />
+                                    <ComboBoxItem Tag="stack" Content="{local:Loc AltTabStack}" />
                                     <ComboBoxItem Tag="grid" Content="{local:Loc AltTabGrid}" />
                                 </ComboBox>
                                 <TextBlock Text="{local:Loc AltTabSetting}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc AltTabSettingHelp}" />
@@ -257,8 +245,8 @@
                                     <TextBlock x:Name="OpacityValue" DockPanel.Dock="Right" Foreground="{DynamicResource TextSecondary}" />
                                     <TextBlock Text="{local:Loc SurfaceOpacity}" FontWeight="SemiBold" />
                                 </DockPanel>
-                                <Slider x:Name="OpacitySlider" Minimum="60" Maximum="100" Value="90" TickFrequency="5"
-                                        IsSnapToTickEnabled="True" SmallChange="5" LargeChange="10" Style="{StaticResource SettingsOpacitySlider}"
+                                <Slider x:Name="OpacitySlider" Minimum="0" Maximum="100" Value="90" TickFrequency="5"
+                                        IsSnapToTickEnabled="False" SmallChange="1" LargeChange="5" Style="{StaticResource SettingsOpacitySlider}"
                                         AutomationProperties.Name="{local:Loc SurfaceOpacity}" AutomationProperties.HelpText="{local:Loc SurfaceOpacityHelp}"
                                         ValueChanged="OpacitySlider_ValueChanged" />
                             </StackPanel>
@@ -306,11 +294,6 @@
                                          AutomationProperties.Name="{local:Loc CalendarFeed}" TextChanged="WidgetText_Changed" />
                                 <TextBlock Text="{local:Loc CalendarFeedHelp}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,6,0,0" FontSize="{StaticResource TextSizeCaption}" />
                             </StackPanel>
-                            <Border Style="{StaticResource SettingsRow}" Margin="0,14,0,0"><DockPanel>
-                                <CheckBox x:Name="SecondsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
-                                          AutomationProperties.Name="{local:Loc ShowSeconds}" />
-                                <TextBlock Text="{local:Loc ShowSeconds}" Style="{StaticResource SettingsRowLabel}" />
-                            </DockPanel></Border>
                             <TextBlock Text="{local:Loc AiLimitsHelp}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,14,0,0" FontSize="{StaticResource TextSizeCaption}" />
                         </StackPanel>
                     </ScrollViewer>
@@ -373,6 +356,14 @@
                 </TabItem>
                 <TabItem x:Name="AppOptionsTab">
                     <ScrollViewer x:Name="AppOptionsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False" />
+                </TabItem>
+                <TabItem x:Name="AboutTab" Header="{local:Loc SettingsAbout}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
+                        <StackPanel Margin="{StaticResource SettingsPageInset}">
+                            <TextBlock Text="{local:Loc SettingsAbout}" Style="{StaticResource SettingsHeading}" />
+                            <Button x:Name="AboutButton" Content="{local:Loc SettingsAbout}" Click="About_Click" Padding="14,7" HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </ScrollViewer>
                 </TabItem>
             </TabControl>
             <Border Grid.Row="3" Padding="20,12" BorderBrush="{DynamicResource MenuDivider}" BorderThickness="0,1,0,0">

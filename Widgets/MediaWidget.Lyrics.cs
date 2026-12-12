@@ -79,7 +79,7 @@ public sealed partial class MediaWidget
     {
         var title = _title.Text;
         var artist = _artist.Text;
-        var key = $"{title}|{artist}";
+        var key = $"{title}|{artist}|{_album}";
         if (key == _lyricsKey) return;
         _lyricsKey = key;
         _lyricLines = [];

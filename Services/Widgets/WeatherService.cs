@@ -109,8 +109,9 @@ public sealed class WeatherService
 
     private static async Task<(string Query, double Lat, double Lon, string Name)> GeocodeAsync(string city, CancellationToken token)
     {
-        var url = "https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&language=tr&name="
-            + Uri.EscapeDataString(city);
+        var (placeName, country) = CitySearch.Split(city); // "Baghdad, Iraq" (from the city search) or just "Baghdad"
+        var url = "https://geocoding-api.open-meteo.com/v1/search?count=" + (country.Length > 0 ? 10 : 1) + "&format=json&language=" + CitySearch.SearchLanguage(placeName, UiText.Get("CultureName").Split('-')[0]) + "&name="
+            + Uri.EscapeDataString(placeName);
         using var response = await WidgetHttp.Client.GetAsync(url, token).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         await using var stream = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
@@ -118,8 +119,13 @@ public sealed class WeatherService
         if (!json.RootElement.TryGetProperty("results", out var results) || results.GetArrayLength() == 0)
             throw new InvalidOperationException("Şehir bulunamadı.");
         var first = results[0];
+        if (country.Length > 0)
+            foreach (var result in results.EnumerateArray())
+                if ((result.TryGetProperty("country", out var countryName) && string.Equals(countryName.GetString(), country, StringComparison.OrdinalIgnoreCase)) ||
+                    (result.TryGetProperty("country_code", out var code) && string.Equals(code.GetString(), country, StringComparison.OrdinalIgnoreCase)))
+                { first = result; break; }
         return (city, first.GetProperty("latitude").GetDouble(), first.GetProperty("longitude").GetDouble(),
-            first.TryGetProperty("name", out var name) ? name.GetString() ?? city : city);
+            first.TryGetProperty("name", out var name) ? name.GetString() ?? placeName : placeName);
     }
 
     private static DateTime ParseTime(string? value) =>

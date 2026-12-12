@@ -34,6 +34,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        SetCurrentProcessExplicitAppUserModelID(Preferences.AppName);
         if (e.Args is ["--check-updater", var report])
         {
             _smokeReport = report;
@@ -71,7 +72,7 @@ public partial class App : Application
                     w.Show(); windows.Add(w);
                 }
                 await Task.Delay(800);
-                foreach (var style in new[] { "carousel", "cover", "flip" })
+                foreach (var style in new[] { "carousel", "cover", "flip", "fan", "stack", "grid" })
                 {
                     var entries = AltTabSwitcher.Enumerate();
                     foreach (var entry in entries) entry.Picture = AltTabSwitcher.Capture(entry.Handle, 1280);
@@ -230,6 +231,9 @@ public partial class App : Application
         else if (_featureDock is { } full) full.OpenKeyboardStart();
         else _docks.Values.FirstOrDefault()?.OpenStart();
     }
+
+    [System.Runtime.InteropServices.DllImport("shell32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern nint GetForegroundWindow();

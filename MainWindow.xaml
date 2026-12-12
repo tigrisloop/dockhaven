@@ -138,7 +138,7 @@
                 </Grid>
             </Button>
             <!-- AppGrid: every installed app as a full-screen grid (also Ctrl+Alt+Down). -->
-            <Button x:Name="AppGridButton" Visibility="Collapsed" Style="{StaticResource DockButton}" Click="AppGridButton_Click"
+            <Button x:Name="AppGridButton" Style="{StaticResource DockButton}" Click="AppGridButton_Click"
                     AutomationProperties.Name="{local:Loc AppGridTitle}" ToolTip="{local:Loc AppGridTitle}" ToolTipService.InitialShowDelay="650" ToolTipService.Placement="Top" ToolTipService.VerticalOffset="-44">
                 <Grid Width="{DynamicResource DockTileSize}" Height="{DynamicResource DockTileSize}" RenderTransformOrigin="0.5,1">
                     <Grid.RenderTransform>

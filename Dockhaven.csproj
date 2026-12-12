@@ -10,7 +10,7 @@
     <Product>Dockhaven</Product>
     <Company>Abbas Abdulkareem</Company>
     <Copyright>Copyright (c) 2026 Created by Abbas Abdulkareem - IT Engineer and Vibe Coder</Copyright>
-    <Version>1.1.1</Version>
+    <Version>1.1.2</Version>
     <Authors>Abbas Abdulkareem</Authors>
     <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
     <!-- Always-on low-memory mode: workstation, non-concurrent GC with memory conservation. Nothing is drawn or animated differently. -->
@@ -27,12 +27,12 @@
     <Compile Remove="Tests/**" />
     <Resource Include="Assets/Fonts/*" />
     <Resource Include="Assets/Icons/*.png" />
-    <Resource Include="Assets/Audio/azan-sunni.mp3" />
+    <Resource Include="Assets/Audio/azan-sunni.m4a" />
     <Resource Include="Assets/Lang/*.json" />
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
     <RuntimeHostConfigurationOption Include="System.GC.RetainVM" Value="false" />
-    <PackageReference Include="System.Management" Version="10.0.0" />
-    <PackageReference Include="QRCoder" Version="1.6.0" />
+    <PackageReference Include="System.Management" Version="11.0.0" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
   </ItemGroup>
   <Target Name="PublishRecovery" AfterTargets="Publish" Condition="$([MSBuild]::IsOSPlatform('Windows'))">
     <Exec Command="&quot;$(WINDIR)\Microsoft.NET\Framework64\v4.0.30319\csc.exe&quot; /nologo /target:winexe /optimize+ /reference:System.Windows.Forms.dll /win32icon:Assets\Dockhaven.ico /out:&quot;$(PublishDir)Dockhaven Recovery.exe&quot; Recovery\Recovery.cs" />

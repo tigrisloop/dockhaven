@@ -161,8 +161,6 @@ public partial class SettingsWindow : Window
         LiveGlassToggle.IsChecked = settings.LiveDockGlass;
         BadgesToggle.IsChecked = settings.NotificationBadgesEnabled;
         DockHudToggle.IsChecked = settings.DockHud;
-        ClaudeActivityToggle.IsChecked = settings.ClaudeActivity;
-        IslandToggle.IsChecked = settings.Island;
         AiUsageToggle.IsChecked = settings.AiUsageAccess;
         AltTabToggle.IsChecked = settings.AltTabSwitcher;
         AltTabStyleBox.SelectedIndex = Math.Max(0, Array.FindIndex(AltTabStyleBox.Items.OfType<System.Windows.Controls.ComboBoxItem>().ToArray(), i => (string)i.Tag == settings.AltTabStyle));
@@ -331,8 +329,6 @@ public partial class SettingsWindow : Window
             DockGlass = Pick(DockGlassToggle.IsChecked == true, shown.DockGlass, now.DockGlass),
             NotificationBadgesEnabled = Pick(BadgesToggle.IsChecked == true, shown.NotificationBadgesEnabled, now.NotificationBadgesEnabled),
             DockHud = Pick(DockHudToggle.IsChecked == true, shown.DockHud, now.DockHud),
-            ClaudeActivity = Pick(ClaudeActivityToggle.IsChecked == true, shown.ClaudeActivity, now.ClaudeActivity),
-            Island = Pick(IslandToggle.IsChecked == true, shown.Island, now.Island),
             AiUsageAccess = Pick(AiUsageToggle.IsChecked == true, shown.AiUsageAccess, now.AiUsageAccess),
             AltTabSwitcher = Pick(AltTabToggle.IsChecked == true, shown.AltTabSwitcher, now.AltTabSwitcher),
             AltTabStyle = Pick((string)((System.Windows.Controls.ComboBoxItem)AltTabStyleBox.SelectedItem).Tag, shown.AltTabStyle, now.AltTabStyle),
@@ -439,6 +435,11 @@ public partial class SettingsWindow : Window
             return;
         }
         _applied = settings;
+        // One switch for the azan: the pop-up reminder and the voice go on and off together.
+        var azan = settings.PrayerAzan;
+        var app = (App)Application.Current;
+        if (app.Prefs.PrayerReminder != azan || app.Prefs.PrayerSound != azan)
+            app.Change(() => app.Prefs.PrayerReminder = app.Prefs.PrayerSound = azan);
         _pendingIcons = null;
         _pendingWallpaper = null;
         _startupEnabled = StartupToggle.IsChecked == true;
@@ -605,37 +606,6 @@ public partial class SettingsWindow : Window
     {
         var skipped = PrayerBoxes().Where(p => p.Box.IsChecked != true).Select(p => p.Name).ToArray();
         return skipped.Length == 5 ? "" : string.Join(',', skipped);
-    }
-
-    private void Backup_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new Microsoft.Win32.SaveFileDialog { Filter = "Dockhaven settings (*.zip)|*.zip", FileName = $"Dockhaven settings {DateTime.Now:yyyy-MM-dd}.zip" };
-        if (dialog.ShowDialog(this) != true) return;
-        try
-        {
-            var count = SettingsBackup.Export(App.DataDirectory, dialog.FileName);
-            ShowResult(UiText.Plural("BackupSaved", count), error: false);
-        }
-        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException)
-        {
-            ShowResult(UiText.Get("BackupSaveFailed"), error: true);
-        }
-    }
-
-    private void Restore_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "Dockhaven settings (*.zip)|*.zip", CheckFileExists = true };
-        if (dialog.ShowDialog(this) != true) return;
-        if (MessageBox.Show(this, UiText.Get("BackupRestoreAsk"), "Dockhaven", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-        try
-        {
-            SettingsBackup.Import(App.DataDirectory, dialog.FileName);
-            ((App)Application.Current).Restart();
-        }
-        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException or System.Text.Json.JsonException)
-        {
-            ShowResult(UiText.Get("BackupBad"), error: true);
-        }
     }
 
     private void ShowWallpaperName(string path) =>

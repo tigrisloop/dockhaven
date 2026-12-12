@@ -64,18 +64,10 @@ internal sealed class Settings : Window
         });
         _form.Children.Add(arabic);
         _form.Children.Add(_options = new AppOptionsPanel(_app));
-        _form.Children.Add(Check(T("Full-feature dock on the primary display", "الشريط الكامل على الشاشة الرئيسية"), Prefs.AdvancedDock, on =>
-        {
-            if (!on && _app.FeatureDock?.RestoreWindowsTaskbar() is { } error)
-            {
-                MessageBox.Show(this, UiText.LocalizeError(error), Title);
-                Dispatcher.BeginInvoke(Build);
-                return;
-            }
-            // Without the full dock there is nothing to replace the taskbar with, so turning it off turns replacement off too.
-            _app.Change(() => { Prefs.AdvancedDock = on; if (!on) Prefs.ReplaceTaskbar = false; });
-            Dispatcher.BeginInvoke(Build);
-        }));
+        _form.Children.Add(new TextBlock { Text = T("About", "حول التطبيق"), FontWeight = FontWeights.SemiBold, Margin = new(0, 16, 0, 5) });
+        var about = new Button { Content = T("About Dockhaven", "عن Dockhaven"), HorizontalAlignment = HorizontalAlignment.Left, Padding = new(12, 5, 12, 5) };
+        about.Click += (_, _) => AboutWindow.Show(_app);
+        _form.Children.Add(about);
         if (Prefs.AdvancedDock)
         {
             var customize = new Button { Content = T("Customize full-feature dock", "تخصيص الشريط الكامل"), Margin = new(0, 6, 0, 4) };
@@ -89,7 +81,6 @@ internal sealed class Settings : Window
             AutoToolTipPlacement = System.Windows.Controls.Primitives.AutoToolTipPlacement.TopLeft, Value = Prefs.Size, MinWidth = 235 };
         size.ValueChanged += (_, _) => _app.Change(() => Prefs.Size = (int)size.Value);
         Row(T("Icon size", "حجم الأيقونات"), size);
-        Row(T("Time format", "نظام الوقت"), Choices([T("24-hour", "24 ساعة"), T("12-hour", "12 ساعة")], Prefs.Hour12 ? 1 : 0, i => _app.Change(() => Prefs.Hour12 = i == 1)));
         _form.Children.Add(Check(T("Auto-hide", "إخفاء تلقائي"), Prefs.AutoHide, v => _app.Change(() => Prefs.AutoHide = v)));
         AddStartup();
         var start = _app.FeaturePreferences;
@@ -106,7 +97,7 @@ internal sealed class Settings : Window
         _form.Children.Add(new TextBlock { Text = T("Dock effects", "مؤثرات الشريط"), FontWeight = FontWeights.SemiBold, Margin = new(0, 15, 0, 5) });
         var effects = new WrapPanel();
         string[] translated = [T("Snow", "ثلج"), T("Fireworks", "ألعاب نارية"), T("Rays", "أشعة"), T("Rain", "مطر"),
-            T("Confetti", "قصاصات احتفالية"), T("Fireflies", "يراعات"), T("Stars", "نجوم"), T("Pet", "حيوان أليف")];
+            T("Confetti", "قصاصات احتفالية"), T("Fireflies", "يراعات"), T("Stars", "نجوم"), T("Bubbles", "فقاعات"), T("Comets", "مذنبات"), T("Cat", "قط")];
         for (var i = 0; i < EffectsLayer.Kinds.Length; i++)
         {
             var name = EffectsLayer.Kinds[i];
@@ -121,53 +112,8 @@ internal sealed class Settings : Window
             effects.Children.Add(check);
         }
         _form.Children.Add(effects);
-        var tools = new WrapPanel { Margin = new(0, 12, 0, 0) };
-        foreach (var (label, action) in new (string, Action)[]
-        {
-            (T("Save settings to a file", "حفظ الإعدادات في ملف"), SaveBackup),
-            (T("Restore settings from a file", "استعادة الإعدادات من ملف"), RestoreBackup),
-            (T("About Dockhaven", "عن Dockhaven"), () => AboutWindow.Show(_app))
-        })
-        {
-            var button = new Button { Content = label, Margin = new(0, 0, 8, 8), Padding = new(12, 5, 12, 5) };
-            button.Click += (_, _) => action();
-            tools.Children.Add(button);
-        }
-        _form.Children.Add(tools);
         _form.Children.Add(new TextBlock { Text = "© 2026 Created by Abbas Abdulkareem - IT Engineer and Vibe Coder", FontSize = 12, Opacity = .6, FlowDirection = FlowDirection.LeftToRight,
             HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 18, 0, 0) });
-    }
-
-    private void SaveBackup()
-    {
-        var dialog = new Microsoft.Win32.SaveFileDialog { Filter = "Dockhaven settings (*.zip)|*.zip", FileName = $"Dockhaven settings {DateTime.Now:yyyy-MM-dd}.zip" };
-        if (dialog.ShowDialog(this) != true) return;
-        try
-        {
-            var count = SettingsBackup.Export(App.DataDirectory, dialog.FileName);
-            MessageBox.Show(this, T($"Saved {count} settings files.", $"تم حفظ {count} ملفات إعدادات."), Title);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
-        {
-            MessageBox.Show(this, T("Could not save the file.", "تعذّر حفظ الملف."), Title);
-        }
-    }
-
-    private void RestoreBackup()
-    {
-        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "Dockhaven settings (*.zip)|*.zip", CheckFileExists = true };
-        if (dialog.ShowDialog(this) != true) return;
-        if (MessageBox.Show(this, T("Restore these settings and restart Dockhaven? Your current settings are kept in a backup folder.",
-                "استعادة هذه الإعدادات وإعادة تشغيل Dockhaven؟ ستُحفظ إعداداتك الحالية في مجلد نسخ احتياطي."), Title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-        try
-        {
-            SettingsBackup.Import(App.DataDirectory, dialog.FileName);
-            _app.Restart();
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
-        {
-            MessageBox.Show(this, T("This file is not a valid Dockhaven settings backup.", "هذا الملف ليس نسخة إعدادات صالحة لـ Dockhaven."), Title);
-        }
     }
 
     private void SaveStart(Models.DockSettings settings)

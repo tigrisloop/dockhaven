@@ -211,9 +211,11 @@ internal sealed partial class DockWindow : Window
         if (Prefs.RunningApps && Profile?.PinsOnly != true)
             entries = entries.Concat(_app.Tracker.Snapshot
                 .Where(window => !DockPins.Any(pin => window.MatchesTarget(pin.Target) || SameApp(pin.Target, window.ExecutablePath)))
-                .Select(w => w.ExecutablePath)
-                .OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase)
-                .Select(target => (new Pin(Path.GetFileNameWithoutExtension(target), target), false)));
+                .Where(window => window.DockTarget is not null)
+                .DistinctBy(window => window.DockTarget, StringComparer.OrdinalIgnoreCase)
+                .Select(window => (new Pin(window.IsBrowserApp
+                    ? Services.Notifications.NotificationApps.Name(window.AppId!)
+                    : Path.GetFileNameWithoutExtension(window.DockTarget!), window.DockTarget!), false)));
         var next = entries.ToArray();
         if (!_entries.SequenceEqual(next) || _itemSize != IconSize || _baseButtons == 0 || _showNetwork != Prefs.Internet || _arabic != Prefs.Arabic)
         {
@@ -233,8 +235,9 @@ internal sealed partial class DockWindow : Window
         _items.Children.Clear();
         _buttons.Clear();
         _network = null;
-        _baseButtons = 2;
+        _baseButtons = 3;
         _items.Children.Add(PictureButton(BrandIcons.Start, _app.T("Open app launcher", "فتح مشغّل التطبيقات"), (_, _) => OpenStart()));
+        _items.Children.Add(ActionButton("\uE71D", _app.T("All apps", "كل التطبيقات"), (_, _) => AppGridWindow.Toggle()));
         foreach (var (pin, pinned) in _entries)
         {
             var button = ActionButton("\uECAA", Label(pin), (_, _) => InvokeApp(pin));

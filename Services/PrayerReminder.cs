@@ -74,13 +74,12 @@ internal sealed class PrayerReminder : IDisposable
         var last = _last;
         _last = now;
         if (!prefs.PrayerReminder) return;
-        var place = prefs.PrayerCity + "|" + prefs.PrayerCountry + "|" + PrayerTimes.Method + "|" + PrayerTimes.Hanafi;
-        if ((_times is null || _day != now.Date || _place != place) && !_loading)
+        var place = prefs.PrayerCity + "|" + prefs.PrayerCountry + "|" + PrayerTimes.Method + "|" + PrayerTimes.Hanafi + "|" + prefs.PrayerLocation;
+        if (_times is null || _day != now.Date || _place != place)
         {
-            _ = LoadAsync(now.Date, place, prefs.PrayerCity, prefs.PrayerCountry);
+            if (!_loading) _ = LoadAsync(now.Date, place, prefs.PrayerCity, prefs.PrayerCountry);
             return;
         }
-        if (_times is null) return;
         foreach (var (prayer, atTime) in Due(_times, _day, last, now, prefs.PrayerReminderMinutes, Skipped(_app.FeaturePreferences.Current.PrayerSkip)))
             Announce(prayer, atTime, prefs.PrayerReminderMinutes, prefs.PrayerSound);
     }
@@ -112,7 +111,7 @@ internal sealed class PrayerReminder : IDisposable
         var text = atTime
             ? arabic ? $"حان الآن وقت صلاة {name}" : $"It is time for {name}"
             : arabic ? TimeFormat.Digits($"صلاة {name} بعد {minutes} دقيقة") : $"{name} in {minutes} minutes";
-        var azan = atTime && sound && _app.FeaturePreferences.Current.PrayerAzan && PrayerAzan.Prayers.Contains(prayer);
+        var azan = atTime && sound && (!_app.Prefs.AdvancedDock || _app.FeaturePreferences.Current.PrayerAzan) && PrayerAzan.Prayers.Contains(prayer);
         PrayerToast.Show(arabic ? "أوقات الصلاة" : "Prayer times", text, when, sound && !azan, arabic, azan);
     }
 }

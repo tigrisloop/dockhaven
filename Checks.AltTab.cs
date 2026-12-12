@@ -148,7 +148,7 @@ internal static partial class Checks
                 "Alt+Shift+Tab did not move backwards to the last window and restore it.");
             log.WriteLine("PASS SendInput Tab repeats advanced twice and Alt+Shift+Tab reached the last window; a minimized window is listed and flagged.");
 
-            var styles = new[] { "flip", "cover", "carousel", "grid" };
+            var styles = new[] { "flip", "cover", "carousel", "fan", "stack", "grid" };
             for (var i = 0; i < styles.Length; i++)
             {
                 var style = styles[i];
@@ -191,7 +191,7 @@ internal static partial class Checks
             Press(Key(0x1B), Key(0x1B, KeyUp), Key(0xA4, KeyUp));
             await Until(() => !Application.Current.Windows.OfType<FlipOverlay>().Any(), "Esc did not dismiss the switcher.");
             if (N.GetForegroundWindow() != foreground) throw new InvalidOperationException("Esc switched windows.");
-            log.WriteLine("PASS Windows Alt+Tab hook: quick tap, all four styles, wheel selection on Alt release, and Esc cancellation.");
+            log.WriteLine("PASS Windows Alt+Tab hook: quick tap, all six styles, wheel selection on Alt release, and Esc cancellation.");
 
             var settingWindow = OpenSettings();
             settingWindow.AltTabToggle.IsChecked = false;

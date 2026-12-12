@@ -96,6 +96,7 @@ public sealed class ClockWidget : DockWidget
     public override void ApplySettings(WidgetSettings settings)
     {
         _showSeconds = settings.ShowSeconds;
+        _timer.Interval = TimeSpan.FromSeconds(_showSeconds ? 1 : 10);
         _lastTime = "";
         UpdateClock();
         if (!string.Equals(_feedUrl, settings.CalendarFeedUrl, StringComparison.Ordinal))
@@ -111,14 +112,14 @@ public sealed class ClockWidget : DockWidget
 
     internal void UpdateClock(DateTime now)
     {
-        var time = Dockhaven.Services.TimeFormat.Short(now);
+        var time = Dockhaven.Services.TimeFormat.Short(now, _showSeconds);
         if (time == _lastTime) return;
         _lastTime = time;
         _time.Text = Dockhaven.Services.TimeFormat.HourMinute(now);
         // Reserve space for proportional Latin and Arabic digits as they tick.
-        _seconds.MinWidth = TimeFormat.Use12 ? _seconds.FontSize * 2.4 : 0;
-        _seconds.Text = Dockhaven.Services.TimeFormat.Suffix(now).Trim();
-        _seconds.Visibility = Dockhaven.Services.TimeFormat.Use12 ? Visibility.Visible : Visibility.Collapsed;
+        _seconds.MinWidth = (TimeFormat.Use12 ? _seconds.FontSize * 2.4 : 0) + (_showSeconds ? _seconds.FontSize * 1.6 : 0);
+        _seconds.Text = ((_showSeconds ? Dockhaven.Services.TimeFormat.Seconds(now) : "") + Dockhaven.Services.TimeFormat.Suffix(now)).Trim();
+        _seconds.Visibility = Dockhaven.Services.TimeFormat.Use12 || _showSeconds ? Visibility.Visible : Visibility.Collapsed;
         _date.Text = Dockhaven.Services.TimeFormat.Date(now, Culture, UiText.Get("ClockDateFormat"));
         _tile.ToolTip = now.ToString("D", Culture);
     }

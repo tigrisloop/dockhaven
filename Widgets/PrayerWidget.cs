@@ -50,6 +50,7 @@ public sealed class PrayerWidget : DockWidget
         row.SetResourceReference(TextBlock.FontFamilyProperty, "ArabicFont");
         _card.SetResourceReference(TextBlock.FontFamilyProperty, "ArabicFont");
         _popup = new WidgetPopup(_tile);
+        _popup.Closed += (_, _) => { _compass?.Stop(); _compass = null; };
         _timer.Tick += (_, _) => Tick();
         UiText.Current.PropertyChanged += (_, _) => Tick();
     }
@@ -91,7 +92,7 @@ public sealed class PrayerWidget : DockWidget
 
     private static string Name(string key) => UiText.ArabicText("Pray" + key);
 
-    private string CurrentKey() => $"{DateTime.Today:yyyyMMdd}|{_settings.PrayerCity.Trim()}|{_settings.PrayerCountry.Trim()}|{PrayerTimes.Method}|{PrayerTimes.Hanafi}";
+    private string CurrentKey() => $"{DateTime.Today:yyyyMMdd}|{_settings.PrayerCity.Trim()}|{_settings.PrayerCountry.Trim()}|{PrayerTimes.Method}|{PrayerTimes.Hanafi}|{(Application.Current as App)?.Prefs.PrayerLocation}";
 
     private void Tick()
     {
@@ -113,7 +114,9 @@ public sealed class PrayerWidget : DockWidget
         var day = DateTime.Today;
         try
         {
-            _times = await PrayerTimes.FetchAsync(_settings.PrayerCity, _settings.PrayerCountry, day, load.Token);
+            var times = await PrayerTimes.FetchAsync(_settings.PrayerCity, _settings.PrayerCountry, day, load.Token);
+            if (load.IsCancellationRequested) return;
+            _times = times;
             _day = day;
             _failed = false;
         }
@@ -123,7 +126,13 @@ public sealed class PrayerWidget : DockWidget
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException or FormatException or ArgumentOutOfRangeException or InvalidOperationException)
         {
+            if (load.IsCancellationRequested) return;
             _failed = true;
+        }
+        finally
+        {
+            if (_load == load) _load = null;
+            load.Dispose();
         }
         Render();
     }
@@ -192,30 +201,26 @@ public sealed class PrayerWidget : DockWidget
         }
 
         AddCalendarLines();
-        var place = new TextBox { Text = _settings.PrayerCity, Margin = new Thickness(0, 10, 0, 0) };
-        place.SetResourceReference(FrameworkElement.StyleProperty, "WidgetTextBox");
-        place.Tag = UiText.ArabicText("PrayCity");
-        place.KeyDown += (_, e) =>
+        var location = Ui.Text("المدينة: " + (string.IsNullOrWhiteSpace(_settings.PrayerCountry) ? _settings.PrayerCity : _settings.PrayerCity + "، " + _settings.PrayerCountry) + "  \u2315", 11, brushKey: "TextSecondary");
+        location.Margin = new Thickness(0, 10, 0, 0);
+        location.Cursor = Cursors.Hand;
+        location.ToolTip = "ابحث عن مدينة بالعربية أو الإنجليزية";
+        location.MouseLeftButtonUp += (_, _) =>
         {
-            if (e.Key != Key.Enter || place.Text.Trim() is not { Length: > 0 } city) return;
-            UpdateSettings(s => s with { PrayerCity = city });
+            if (Application.Current is not App app || CityPicker.Pick(app) is not { } picked) return;
+            app.Change(() => { app.Prefs.PrayerCity = picked.Name; app.Prefs.PrayerCountry = picked.Country; app.Prefs.PrayerLocation = picked; });
+            UpdateSettings(s => s with { PrayerCity = picked.Name, PrayerCountry = picked.Country });
         };
-        _card.Children.Add(place);
+        _card.Children.Add(location);
 
-        var method = Ui.Text("الطريقة: " + PrayerTimes.MethodName(PrayerTimes.Method, true) + "  ⇄", 11, brushKey: "TextSecondary");
-        method.Margin = new Thickness(0, 8, 0, 0);
-        method.Cursor = Cursors.Hand;
-        method.ToolTip = "اضغط لتغيير طريقة الحساب";
-        method.MouseLeftButtonUp += (_, _) => { PrayerTimes.ToggleMethod(); _key = ""; Tick(); };
-        _card.Children.Add(method);
+        // The method is chosen from a list (the open list is part of this card, so the pop-up stays open).
+        var methods = PrayerTimes.Methods;
+        AddChoice("الطريقة", methods.Select(m => m.Arabic).ToArray(), Math.Max(0, Array.FindIndex(methods, m => m.Id == PrayerTimes.Method)),
+            () => _methodList, open => _methodList = open,
+            index => { if (Application.Current is App app) app.Change(() => app.Prefs.PrayerMethod = methods[index].Id); });
         if (!PrayerTimes.IsShia)
-        {
-            var asr = Ui.Text("العصر: " + (PrayerTimes.Hanafi ? "الحنفي" : "الجمهور") + "  ⇄", 11, brushKey: "TextSecondary");
-            asr.Margin = new Thickness(0, 4, 0, 0);
-            asr.Cursor = Cursors.Hand;
-            asr.MouseLeftButtonUp += (_, _) => { PrayerTimes.ToggleHanafi(); _key = ""; Tick(); };
-            _card.Children.Add(asr);
-        }
+            AddChoice("العصر", ["الجمهور (الشافعي والمالكي والحنبلي)", "الحنفي"], PrayerTimes.Hanafi ? 1 : 0, () => _asrList, open => _asrList = open,
+                index => { if (Application.Current is App app) app.Change(() => app.Prefs.PrayerHanafi = index == 1); });
 
         var source = Ui.Text(UiText.ArabicText("PraySource"), 10, brushKey: "TextSecondary");
         source.Margin = new Thickness(0, 8, 0, 0);
@@ -244,10 +249,43 @@ public sealed class PrayerWidget : DockWidget
         {
             var bearing = Qibla.Bearing(place.Lat, place.Lon);
             var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
-            var arrow = new TextBlock { Text = "\u2191", FontSize = 18, FontWeight = FontWeights.Bold, Foreground = Ui.Solid("#FF30D158"), FlowDirection = FlowDirection.LeftToRight,
-                RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new System.Windows.Media.RotateTransform(bearing), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
-            row.Children.Add(arrow);
-            row.Children.Add(Ui.Text(Qibla.Describe(bearing, arabic: true), 12));
+            _compass?.Stop();
+            _compass = new QiblaCompass(bearing);
+            _compass.Start();
+            row.Children.Add(_compass);
+            var caption = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0) };
+            caption.Children.Add(Ui.Text(Qibla.Describe(bearing, arabic: true), 12));
+            var compass = _compass;
+            var status = Ui.Text("", 10, brushKey: "TextSecondary");
+            void RefreshHeading() => status.Text = compass.HasHeading ? "البوصلة تعمل" : "الشمال إلى الأعلى";
+            compass.HeadingStatusChanged += RefreshHeading;
+            RefreshHeading();
+            caption.Children.Add(status);
+            row.Children.Add(caption);
+            _card.Children.Add(row);
+        }
+    }
+
+    private bool _methodList, _asrList;
+    private QiblaCompass? _compass;
+
+    private void AddChoice(string caption, string[] options, int selected, Func<bool> isOpen, Action<bool> setOpen, Action<int> choose)
+    {
+        var header = Ui.Text(caption + ": " + options[selected] + (isOpen() ? "  \u25B4" : "  \u25BE"), 11, brushKey: "TextSecondary");
+        header.Margin = new Thickness(0, 8, 0, 0);
+        header.Cursor = Cursors.Hand;
+        header.TextWrapping = TextWrapping.Wrap;
+        header.MouseLeftButtonUp += (_, _) => { setOpen(!isOpen()); Build(); };
+        _card.Children.Add(header);
+        if (!isOpen()) return;
+        for (var i = 0; i < options.Length; i++)
+        {
+            var index = i;
+            var row = Ui.Text((i == selected ? "\u2713  " : "    ") + options[i], 11.5, i == selected ? FontWeights.SemiBold : FontWeights.Normal, i == selected ? "TextPrimary" : "TextSecondary");
+            row.Margin = new Thickness(8, 4, 0, 0);
+            row.Cursor = Cursors.Hand;
+            row.TextWrapping = TextWrapping.Wrap;
+            row.MouseLeftButtonUp += (_, _) => { setOpen(false); choose(index); _key = ""; Tick(); Build(); };
             _card.Children.Add(row);
         }
     }

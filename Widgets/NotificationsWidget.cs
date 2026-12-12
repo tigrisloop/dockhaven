@@ -100,6 +100,9 @@ public static class NotificationList
     public static void SetBadge(Border badge, TextBlock text, int unread)
     {
         badge.Visibility = unread > 0 ? Visibility.Visible : Visibility.Collapsed;
-        text.Text = unread > 9 ? "9+" : unread.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        text.Text = BadgeText(unread);
     }
+
+    /// <summary>The real number, up to 99 (the badge grows to fit); "99+" beyond that.</summary>
+    internal static string BadgeText(int unread) => unread > 99 ? "99+" : unread.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }

@@ -59,6 +59,13 @@ internal sealed partial class DockWindow
         DockUtilities.AddTo(menu, _app, this);
         Add(menu, _app.T("Pin an app or shortcut…", "تثبيت تطبيق أو اختصار…"), PickPin);
         Add(menu, "أوقات الصلاة", () => Prayer.Show(_app));
+        Add(menu, string.Format(UiText.Get("MenuCity"), _app.FeaturePreferences.Current.WidgetOptions.WeatherCity), () =>
+        {
+            if (CityPicker.Pick(_app, this) is not { } city) return;
+            var current = _app.FeaturePreferences.Current;
+            if (_app.FeaturePreferences.Save(current with { Widgets = current.WidgetOptions with { WeatherCity = city.Saved } }) is { } error)
+                MessageBox.Show(this, UiText.LocalizeError(error), Title);
+        });
         // Only while a removable USB drive is connected (kept current by device-change events).
         if (UsbStorage.Count > 0) menu.Items.Add(EjectMenu());
         menu.Items.Add(new Separator());
@@ -116,7 +123,7 @@ internal sealed partial class DockWindow
             if (index >= 0 && index < DockPins.Count - 1) Add(menu, _app.T("Move later", "نقل للخلف"), () => MovePin(index, 1));
             Add(menu, _app.T("Unpin", "إلغاء التثبيت"), () => _app.Change(() => DockPins.Remove(pin)));
         }
-        else Add(menu, _app.T("Pin to dock", "تثبيت على الشريط"), () => PinTarget(pin.Target));
+        else Add(menu, _app.T("Pin to dock", "تثبيت على الشريط"), () => PinTarget(pin.Target, pin.Name));
         if (Windows(pin).Any())
             Add(menu, _app.T("Close windows", "إغلاق النوافذ"), () =>
             {

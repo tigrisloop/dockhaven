@@ -12,7 +12,7 @@ namespace Dockhaven.Services;
 /// </summary>
 public sealed class EffectsLayer : Grid
 {
-    internal static readonly string[] Kinds = ["snow", "fireworks", "rays", "rain", "confetti", "fireflies", "stars", "pet"];
+    internal static readonly string[] Kinds = ["snow", "fireworks", "rays", "rain", "confetti", "fireflies", "stars", "bubbles", "comets", "pet"];
     private readonly Dictionary<string, DockParticleEffect> _layers = [];
 
     public EffectsLayer() => IsHitTestVisible = false;
@@ -64,7 +64,7 @@ internal sealed class DockParticleEffect : Canvas
     private readonly List<Particle> _particles = [];
     private string _kind = "off";
     private double _nextBurst;
-    private TextBlock? _pet;
+    private DockCat? _pet;
     private double _petX, _petSpeed = 0.9, _petPause;
 
     public DockParticleEffect()
@@ -107,6 +107,8 @@ internal sealed class DockParticleEffect : Canvas
             case "stars": Stars(); break;
             case "fireworks": Fireworks(); break;
             case "rays": Rays(); break;
+            case "bubbles": Drift(false); break;
+            case "comets": Drift(true); break;
             case "pet": Pet(); break;
         }
     }
@@ -575,28 +577,61 @@ internal sealed class DockParticleEffect : Canvas
         }
     }
 
-    /// <summary>A little cat that walks along the dock, stops now and then, and turns around at the ends.</summary>
+    private void Drift(bool comets)
+    {
+        if (_particles.Count < Math.Clamp((W + H) / 45, 5, 22) && Dice.Next(5) == 0)
+        {
+            var size = Dice.Next(4, 14);
+            var shape = new Ellipse { Width = comets ? size * 2.8 : size, Height = comets ? size * 0.34 : size,
+                Fill = comets ? CometFill : Brushes.Transparent, Stroke = comets ? null : BubbleRim, StrokeThickness = 1 };
+            var particle = Spawn(shape);
+            particle.X = comets ? -shape.Width : Dice.NextDouble() * W;
+            particle.Y = comets ? Dice.NextDouble() * H : H;
+            particle.VX = comets ? 2 + Dice.NextDouble() * 5 : 0;
+            particle.VY = comets ? 0.18 : -0.3 - Dice.NextDouble() * 0.8;
+            particle.Phase = Dice.NextDouble() * Math.Tau;
+            Place(particle);
+        }
+        for (var i = _particles.Count - 1; i >= 0; i--)
+        {
+            var particle = _particles[i];
+            particle.X += particle.VX + Math.Sin(particle.Phase += 0.08) * 0.35;
+            particle.Y += particle.VY;
+            if (particle.X > W || particle.Y < -16 || particle.Y > H + 1)
+            {
+                Children.Remove(particle.Visual);
+                _particles.RemoveAt(i);
+            }
+            else Place(particle);
+        }
+    }
+
+    private static readonly Brush BubbleRim = Frozen(Color.FromArgb(125, 154, 224, 255));
+    private static readonly Brush CometFill = new LinearGradientBrush(Color.FromArgb(0, 100, 180, 255), Color.FromArgb(202, 195, 232, 255), 0);
+
     private void Pet()
     {
+        var vertical = H > W;
+        var size = Math.Min(44, vertical ? W : H);
+        var limit = Math.Max(0, (vertical ? H : W) - size);
         if (_pet is null)
         {
-            _pet = new TextBlock { Text = "🐱", FontSize = 18, RenderTransformOrigin = new Point(0.5, 0.5) };
-            Children.Add(_pet);
-            _petX = Dice.NextDouble() * W;
+            _pet = new DockCat();
+            Children.Add(_pet.View);
+            _petX = Dice.NextDouble() * limit;
         }
-        if (_petPause > 0)
-        {
-            _petPause -= 1;
-        }
+        _pet.View.Width = _pet.View.Height = size;
+        if (_petPause > 0) _petPause--;
         else
         {
             _petX += _petSpeed;
-            if (_petX < 4 || _petX > W - 26) _petSpeed = -_petSpeed;
+            if (_petX <= 0 || _petX >= limit) _petSpeed = _petX <= 0 ? Math.Abs(_petSpeed) : -Math.Abs(_petSpeed);
             if (Dice.Next(220) == 0) _petPause = 40 + Dice.Next(80);
         }
-        _pet.RenderTransform = new ScaleTransform(_petSpeed < 0 ? -1 : 1, 1);
-        SetLeft(_pet, _petX);
-        SetTop(_pet, 0);
+        _petX = Math.Clamp(_petX, 0, limit);
+        _pet.Pose(_petSpeed < 0, _petPause == 0, vertical);
+        SetLeft(_pet.View, vertical ? (W - size) / 2 : _petX);
+        SetTop(_pet.View, vertical ? _petX : 0);
     }
 
     private static void Place(Particle particle)

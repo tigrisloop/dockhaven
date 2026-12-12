@@ -440,7 +440,7 @@ public sealed class DockPreview : Border
 
     private static Brush DockBrush(DockSettings s, ThemeStyle look, bool light)
     {
-        var alpha = (byte)Math.Round(Math.Clamp(s.SurfaceOpacity, 0.3, 1) * 255);
+        var alpha = (byte)Math.Round(Math.Clamp(s.SurfaceOpacity, 0, 1) * 255);
         Color top, bottom;
         if (look.Id == ThemeStyles.Glass)
         {

@@ -87,14 +87,19 @@ internal sealed class NativeJumpListSession : IDisposable
         catch (Exception ex) when (ex is COMException or InvalidCastException or InvalidOperationException) { return null; }
     }
 
+    private static string? ReadWindowAppId(nint window)
+    {
+        var iid = PropertyStoreInterface;
+        Marshal.ThrowExceptionForHR(SHGetPropertyStoreForWindow(window, ref iid, out var pointer));
+        using var store = new ShellComObject(pointer);
+        return ReadString(store, AppIdKey);
+    }
+
     private static string? ResolveIdentity(nint window, string? shortcut)
     {
         if (window != 0)
         {
-            var iid = PropertyStoreInterface;
-            Marshal.ThrowExceptionForHR(SHGetPropertyStoreForWindow(window, ref iid, out var pointer));
-            using var store = new ShellComObject(pointer);
-            var explicitId = ReadString(store, AppIdKey);
+            var explicitId = ReadWindowAppId(window);
             if (!string.IsNullOrWhiteSpace(explicitId)) return explicitId;
         }
         using var resolver = ShellComObject.Create(ResolverClass, ResolverInterface);

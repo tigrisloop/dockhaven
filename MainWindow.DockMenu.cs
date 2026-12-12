@@ -127,18 +127,13 @@ public partial class MainWindow
         desktopWidgets.Click += (_, _) => ShowDesktopWidgetGallery();
         menu.Items.Add(desktopWidgets);
 
-        // Weather city: all 81 provinces, plus "other" for districts or foreign cities.
+        // Weather city: search any place by name (Arabic or English).
         var city = Item(string.Format(UiText.Get("MenuCity"), options.WeatherCity), "IconMapPin");
-        foreach (var province in Provinces)
+        city.Click += (_, _) =>
         {
-            var item = Item(province, null, string.Equals(province, options.WeatherCity, StringComparison.CurrentCultureIgnoreCase));
-            item.Click += (_, _) => SaveWidgetOptions(options with { WeatherCity = province });
-            city.Items.Add(item);
-        }
-        city.Items.Add(new Separator());
-        var other = Item(UiText.Get("MenuCityOther"), "IconSettings");
-        other.Click += (_, _) => WidgetBar_SettingsRequested(this, EventArgs.Empty);
-        city.Items.Add(other);
+            var app = (App)Application.Current;
+            if (CityPicker.Pick(app) is { } picked) SaveWidgetOptions(app.FeaturePreferences.Current.WidgetOptions with { WeatherCity = picked.Saved });
+        };
         menu.Items.Add(city);
         var centerClock = Item(UiText.Get("CenterClock"), "IconAlignCenter");
         centerClock.Click += (_, _) => SaveWidgetOptions(CenterClock(options));

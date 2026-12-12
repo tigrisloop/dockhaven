@@ -33,8 +33,6 @@ internal sealed class Preferences
     public string NotifiedUpdate { get; set; } = "";
     /// <summary>12-hour clock instead of 24-hour; held in TimeFormat so every clock and prayer time reads it.</summary>
     public bool Hour12 { get => TimeFormat.Use12; set => TimeFormat.Use12 = value; }
-    /// <summary>Seconds on every clock that can show them.</summary>
-    public bool ShowSeconds { get => false; set { } } // seconds were removed from the clocks
     /// <summary>0 = each widget's own date, 1 = 02/12/2026, 2 = 2026-12-02, 3 = long date with the year.</summary>
     public int DateStyle { get => TimeFormat.DateStyle; set => TimeFormat.DateStyle = Math.Clamp(value, 0, 3); }
     /// <summary>Days to add to the Hijri date (-2 to 2) to match the local moon sighting.</summary>
@@ -51,6 +49,7 @@ internal sealed class Preferences
     public string Effects { get; set; } = "off";
     public string PrayerCity { get; set; } = "Baghdad";
     public string PrayerCountry { get; set; } = "Iraq";
+    public CityResult? PrayerLocation { get; set; }
     public int PrayerMethod { get; set; } = 3;
     public bool PrayerHanafi { get; set; }
     public List<Pin> Pins { get; set; } =
@@ -105,7 +104,7 @@ internal sealed class Preferences
         using var key = Registry.CurrentUser.OpenSubKey(RunKey);
         using var approved = Registry.CurrentUser.OpenSubKey(ApprovalKey);
         var disabled = approved?.GetValue(AppName) is byte[] { Length: > 0 } status && (status[0] & 1) != 0;
-        return !disabled && key?.GetValue(AppName) as string == LoginCommand;
+        return !disabled && IsCurrentStartupCommand(key?.GetValue(AppName) as string, Environment.ProcessPath);
     }
 
     internal static void SetStartup(bool enabled)
@@ -117,8 +116,16 @@ internal sealed class Preferences
             approved?.DeleteValue(AppName, throwOnMissingValue: false);
             key.SetValue(AppName, LoginCommand);
         }
-        else key.DeleteValue(AppName, throwOnMissingValue: false);
+        else
+        {
+            key.DeleteValue(AppName, throwOnMissingValue: false);
+        }
     }
+
+    internal static bool IsCurrentStartupCommand(string? command, string? path) =>
+        !string.IsNullOrEmpty(path) &&
+        ($"\"{path}\"".Equals(command, StringComparison.OrdinalIgnoreCase) ||
+         $"\"{path}\" --startup".Equals(command, StringComparison.OrdinalIgnoreCase));
 
     private static string LoginCommand => $"\"{Environment.ProcessPath}\"";
 }
