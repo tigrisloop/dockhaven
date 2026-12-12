@@ -992,5 +992,12 @@
  "PrayerAzanHelp": "Zapne připomenutí a hlas azan společně. Při každém zaškrtnutém čase modlitby se objeví vyskakovací okno a azan hraje; kliknutím na vyskakovací okno jej zastavíte.",
  "All apps": "Všechny aplikace",
  "Yes": "Ano",
- "No": "Ne"
+ "No": "Ne",
+ "Search for a city": "Vyhledejte město",
+ "Matching places": "Odpovídající místa",
+ "Type at least two letters. Arabic and English names both work.": "Napište alespoň dvě písmena. Arabské i anglické názvy fungují.",
+ "Searching…": "Vyhledávání…",
+ "Press Enter or double-click to choose.": "Stisknutím klávesy Enter nebo dvojitým kliknutím vyberte.",
+ "No place found.": "Nebylo nalezeno žádné místo.",
+ "The search needs an internet connection.": "Vyhledávání vyžaduje připojení k internetu."
 }

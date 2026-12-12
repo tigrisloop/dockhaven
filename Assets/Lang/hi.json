@@ -983,5 +983,12 @@
  "PrayerAzanHelp": "रिमाइंडर और अज़ान की आवाज़ को एक साथ चालू करता है। प्रत्येक टिक किए गए प्रार्थना समय पर एक पॉप-अप प्रकट होता है और अज़ान बजती है; इसे रोकने के लिए पॉप-अप पर क्लिक करें।",
  "All apps": "सभी ऐप्स",
  "Yes": "हाँ",
- "No": "नहीं"
+ "No": "नहीं",
+ "Search for a city": "एक शहर खोजें",
+ "Matching places": "मिलान स्थान",
+ "Type at least two letters. Arabic and English names both work.": "कम से कम दो अक्षर टाइप करें. अरबी और अंग्रेजी दोनों नाम काम करते हैं।",
+ "Searching…": "खोज रहे हैं...",
+ "Press Enter or double-click to choose.": "चुनने के लिए Enter दबाएँ या डबल-क्लिक करें।",
+ "No place found.": "कोई जगह नहीं मिली.",
+ "The search needs an internet connection.": "खोज के लिए इंटरनेट कनेक्शन की आवश्यकता है."
 }

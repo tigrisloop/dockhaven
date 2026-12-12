@@ -992,5 +992,12 @@
  "PrayerAzanHelp": "Uključuje podsjetnik i glas ezana zajedno. U svakom označenom vremenu molitve pojavljuje se skočni prozor i svira ezan; kliknite skočni prozor da biste ga zaustavili.",
  "All apps": "Sve aplikacije",
  "Yes": "da",
- "No": "br"
+ "No": "br",
+ "Search for a city": "Potražite grad",
+ "Matching places": "Odgovarajuća mjesta",
+ "Type at least two letters. Arabic and English names both work.": "Upišite najmanje dva slova. I arapski i engleski nazivi djeluju.",
+ "Searching…": "Pretraživanje…",
+ "Press Enter or double-click to choose.": "Pritisnite Enter ili dvokliknite za odabir.",
+ "No place found.": "Nije pronađeno mjesto.",
+ "The search needs an internet connection.": "Za pretraživanje je potrebna internetska veza."
 }

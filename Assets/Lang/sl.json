@@ -1001,5 +1001,12 @@
  "PrayerAzanHelp": "Skupaj vklopi opomnik in glas azan. Ob vsakem odkljukanem času molitve se pojavi pojavno okno in predvaja se ezan; kliknite pojavno okno, da ga ustavite.",
  "All apps": "Vse aplikacije",
  "Yes": "ja",
- "No": "št"
+ "No": "št",
+ "Search for a city": "Iskanje mesta",
+ "Matching places": "Ujemanje mest",
+ "Type at least two letters. Arabic and English names both work.": "Vnesite vsaj dve črki. Tako arabska kot angleška imena delujejo.",
+ "Searching…": "Iskanje ...",
+ "Press Enter or double-click to choose.": "Pritisnite Enter ali dvokliknite, da izberete.",
+ "No place found.": "Ni mesta.",
+ "The search needs an internet connection.": "Iskanje zahteva internetno povezavo."
 }

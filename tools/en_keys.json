@@ -977,5 +977,12 @@
  "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.",
  "All apps": "All apps",
  "Yes": "Yes",
- "No": "No"
+ "No": "No",
+ "Search for a city": "Search for a city",
+ "Matching places": "Matching places",
+ "Type at least two letters. Arabic and English names both work.": "Type at least two letters. Arabic and English names both work.",
+ "Searching…": "Searching…",
+ "Press Enter or double-click to choose.": "Press Enter or double-click to choose.",
+ "No place found.": "No place found.",
+ "The search needs an internet connection.": "The search needs an internet connection."
 }

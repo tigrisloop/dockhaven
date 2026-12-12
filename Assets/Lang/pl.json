@@ -1002,5 +1002,12 @@
  "PrayerAzanHelp": "Włącza jednocześnie przypomnienie i głos azan. Przy każdym zaznaczonym czasie modlitwy pojawia się wyskakujące okienko i gra azan; kliknij wyskakujące okienko, aby je zatrzymać.",
  "All apps": "Wszystkie aplikacje",
  "Yes": "Tak",
- "No": "Nie"
+ "No": "Nie",
+ "Search for a city": "Wyszukaj miasto",
+ "Matching places": "Pasujące miejsca",
+ "Type at least two letters. Arabic and English names both work.": "Wpisz co najmniej dwie litery. Działają zarówno nazwy arabskie, jak i angielskie.",
+ "Searching…": "Wyszukiwanie…",
+ "Press Enter or double-click to choose.": "Naciśnij Enter lub kliknij dwukrotnie, aby wybrać.",
+ "No place found.": "Nie znaleziono miejsca.",
+ "The search needs an internet connection.": "Wyszukiwanie wymaga połączenia z Internetem."
 }

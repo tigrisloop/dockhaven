@@ -973,5 +973,12 @@
  "PrayerAzanHelp": "เปิดเสียงเตือนและเสียงอาซานพร้อมกัน ในแต่ละเวลาละหมาดที่เลือกไว้ ป๊อปอัปจะปรากฏขึ้นและอาซานจะเล่น คลิกป๊อปอัปเพื่อหยุดมัน",
  "All apps": "แอพทั้งหมด",
  "Yes": "ใช่",
- "No": "ไม่"
+ "No": "ไม่",
+ "Search for a city": "ค้นหาเมือง",
+ "Matching places": "สถานที่ที่ตรงกัน",
+ "Type at least two letters. Arabic and English names both work.": "พิมพ์ตัวอักษรอย่างน้อยสองตัว ชื่อภาษาอาหรับและภาษาอังกฤษใช้งานได้ทั้งคู่",
+ "Searching…": "กำลังค้นหา...",
+ "Press Enter or double-click to choose.": "กด Enter หรือดับเบิลคลิกเพื่อเลือก",
+ "No place found.": "ไม่พบสถานที่",
+ "The search needs an internet connection.": "การค้นหาจำเป็นต้องมีการเชื่อมต่ออินเทอร์เน็ต"
 }

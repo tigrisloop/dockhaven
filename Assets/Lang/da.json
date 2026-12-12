@@ -982,5 +982,12 @@
  "PrayerAzanHelp": "Tænder påmindelsen og azan-stemmen sammen. Ved hver afkrydset bedetid vises en pop-up, og azanen spiller; klik på pop op-vinduet for at stoppe det.",
  "All apps": "Alle apps",
  "Yes": "Ja",
- "No": "Nej"
+ "No": "Nej",
+ "Search for a city": "Søg efter en by",
+ "Matching places": "Matchende steder",
+ "Type at least two letters. Arabic and English names both work.": "Indtast mindst to bogstaver. Både arabiske og engelske navne virker.",
+ "Searching…": "Søger...",
+ "Press Enter or double-click to choose.": "Tryk på Enter eller dobbeltklik for at vælge.",
+ "No place found.": "Intet sted fundet.",
+ "The search needs an internet connection.": "Søgningen kræver en internetforbindelse."
 }

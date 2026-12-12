@@ -974,5 +974,12 @@
  "PrayerAzanHelp": "Mengaktifkan pengingat dan suara azan secara bersamaan. Pada setiap waktu sholat yang dicentang, sebuah pop-up muncul dan azan berbunyi; klik pop-up untuk menghentikannya.",
  "All apps": "Semua aplikasi",
  "Yes": "Ya",
- "No": "Tidak"
+ "No": "Tidak",
+ "Search for a city": "Cari kota",
+ "Matching places": "Tempat yang cocok",
+ "Type at least two letters. Arabic and English names both work.": "Ketikkan setidaknya dua huruf. Nama Arab dan Inggris keduanya berfungsi.",
+ "Searching…": "Mencari…",
+ "Press Enter or double-click to choose.": "Tekan Enter atau klik dua kali untuk memilih.",
+ "No place found.": "Tidak ada tempat yang ditemukan.",
+ "The search needs an internet connection.": "Pencarian memerlukan koneksi internet."
 }

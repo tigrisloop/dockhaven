@@ -974,5 +974,12 @@
  "PrayerAzanHelp": "同时打开提醒和阿赞语音。在每个勾选的祈祷时间都会出现一个弹出窗口并播放阿赞；单击弹出窗口以停止它。",
  "All apps": "所有应用程序",
  "Yes": "是的",
- "No": "否"
+ "No": "否",
+ "Search for a city": "搜索城市",
+ "Matching places": "匹配地点",
+ "Type at least two letters. Arabic and English names both work.": "至少键入两个字母。阿拉伯语和英语名字都可以。",
+ "Searching…": "正在寻找...",
+ "Press Enter or double-click to choose.": "按 Enter 或双击进行选择。",
+ "No place found.": "没有找到地方。",
+ "The search needs an internet connection.": "搜索需要互联网连接。"
 }

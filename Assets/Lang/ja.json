@@ -973,5 +973,12 @@
  "PrayerAzanHelp": "リマインダーとアザーン音声を同時にオンにします。祈りの時間を刻むたびにポップアップが表示され、アザンが再生されます。ポップアップをクリックして停止します。",
  "All apps": "すべてのアプリ",
  "Yes": "はい",
- "No": "いいえ"
+ "No": "いいえ",
+ "Search for a city": "都市を検索する",
+ "Matching places": "一致する場所",
+ "Type at least two letters. Arabic and English names both work.": "少なくとも 2 文字を入力してください。アラビア語と英語の両方の名前が機能します。",
+ "Searching…": "検索中…",
+ "Press Enter or double-click to choose.": "Enter キーを押すか、ダブルクリックして選択します。",
+ "No place found.": "場所が見つかりません。",
+ "The search needs an internet connection.": "検索にはインターネット接続が必要です。"
 }

@@ -982,5 +982,12 @@
  "PrayerAzanHelp": "Együtt kapcsolja be az emlékeztetőt és az azan hangot. Minden bejelölt imaidőben megjelenik egy felugró ablak, és az azán szól; kattintson az előugró ablakra a leállításához.",
  "All apps": "Minden alkalmazás",
  "Yes": "Igen",
- "No": "Nem"
+ "No": "Nem",
+ "Search for a city": "Keressen egy várost",
+ "Matching places": "Egyező helyek",
+ "Type at least two letters. Arabic and English names both work.": "Írjon be legalább két betűt. Az arab és az angol név egyaránt működik.",
+ "Searching…": "Keresés…",
+ "Press Enter or double-click to choose.": "Nyomja meg az Enter billentyűt, vagy kattintson duplán a választáshoz.",
+ "No place found.": "Nem található hely.",
+ "The search needs an internet connection.": "A kereséshez internetkapcsolat szükséges."
 }

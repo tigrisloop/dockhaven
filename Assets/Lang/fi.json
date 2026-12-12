@@ -982,5 +982,12 @@
  "PrayerAzanHelp": "Kytkee muistutuksen ja azan-äänen päälle yhdessä. Jokaisena rastitettuna rukousaikana ilmestyy ponnahdusikkuna ja atsaani soi; lopeta se napsauttamalla ponnahdusikkunaa.",
  "All apps": "Kaikki sovellukset",
  "Yes": "Kyllä",
- "No": "Ei"
+ "No": "Ei",
+ "Search for a city": "Etsi kaupunki",
+ "Matching places": "Sopivia paikkoja",
+ "Type at least two letters. Arabic and English names both work.": "Kirjoita vähintään kaksi kirjainta. Sekä arabialaiset että englanninkieliset nimet toimivat.",
+ "Searching…": "Haetaan…",
+ "Press Enter or double-click to choose.": "Paina Enter tai kaksoisnapsauta valitaksesi.",
+ "No place found.": "Paikkaa ei löytynyt.",
+ "The search needs an internet connection.": "Haku vaatii Internet-yhteyden."
 }

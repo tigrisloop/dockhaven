@@ -1,0 +1,51 @@
+using System.Text.Json;
+using Dockhaven.Services.Widgets;
+
+namespace Dockhaven.Services;
+
+internal sealed record CityResult(string Name, string? Region, string Country, string CountryCode, double Latitude, double Longitude)
+{
+    /// <summary>"Baghdad, Baghdad, Iraq": what the list shows.</summary>
+    public string Display => string.Join(", ", new[] { Name, Region, Country }.Where(part => !string.IsNullOrWhiteSpace(part)).Distinct());
+
+    /// <summary>"Baghdad, Iraq": what is saved as the weather city; <see cref="Split"/> reads it back.</summary>
+    public string Saved => $"{Name}, {Country}";
+}
+
+/// <summary>Finds places by name (Arabic or English, any spelling the geocoder knows) with Open-Meteo's free geocoder.</summary>
+internal static class CitySearch
+{
+    public static async Task<List<CityResult>> SearchAsync(string query, bool arabic, CancellationToken token)
+    {
+        query = query.Trim();
+        if (query.Length < 2) return [];
+        var url = "https://geocoding-api.open-meteo.com/v1/search?count=10&format=json&language=" + (arabic ? "ar" : "en") + "&name=" + Uri.EscapeDataString(query);
+        var json = await WidgetHttp.Client.GetStringAsync(url, token).ConfigureAwait(false);
+        return Parse(json);
+    }
+
+    internal static List<CityResult> Parse(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var found = new List<CityResult>();
+        if (!document.RootElement.TryGetProperty("results", out var results)) return found;
+        foreach (var item in results.EnumerateArray())
+        {
+            if (!item.TryGetProperty("name", out var name) || name.GetString() is not { Length: > 0 } text ||
+                !item.TryGetProperty("latitude", out var lat) || !item.TryGetProperty("longitude", out var lon)) continue;
+            found.Add(new CityResult(text,
+                item.TryGetProperty("admin1", out var region) ? region.GetString() : null,
+                item.TryGetProperty("country", out var country) ? country.GetString() ?? "" : "",
+                item.TryGetProperty("country_code", out var code) ? code.GetString() ?? "" : "",
+                lat.GetDouble(), lon.GetDouble()));
+        }
+        return found;
+    }
+
+    /// <summary>Reads "Baghdad, Iraq" back into the place name and the country (empty when only a name was saved).</summary>
+    public static (string Name, string Country) Split(string saved)
+    {
+        var comma = saved.LastIndexOf(',');
+        return comma < 0 ? (saved.Trim(), "") : (saved[..comma].Trim(), saved[(comma + 1)..].Trim());
+    }
+}

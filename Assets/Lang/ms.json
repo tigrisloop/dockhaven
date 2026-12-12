@@ -973,5 +973,12 @@
  "PrayerAzanHelp": "Menghidupkan peringatan dan suara azan bersama-sama. Pada setiap waktu solat yang ditanda satu pop timbul dan azan dibunyikan; klik pop timbul untuk menghentikannya.",
  "All apps": "Semua apl",
  "Yes": "ya",
- "No": "Tidak"
+ "No": "Tidak",
+ "Search for a city": "Cari bandar",
+ "Matching places": "Tempat yang sepadan",
+ "Type at least two letters. Arabic and English names both work.": "Taip sekurang-kurangnya dua huruf. Nama Arab dan Inggeris kedua-duanya berfungsi.",
+ "Searching…": "Mencari…",
+ "Press Enter or double-click to choose.": "Tekan Enter atau klik dua kali untuk memilih.",
+ "No place found.": "Tiada tempat ditemui.",
+ "The search needs an internet connection.": "Carian memerlukan sambungan internet."
 }

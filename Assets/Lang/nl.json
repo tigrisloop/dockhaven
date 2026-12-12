@@ -981,5 +981,12 @@
  "PrayerAzanHelp": "Schakelt de herinnering en de azan-stem samen in. Bij elke aangevinkte gebedstijd verschijnt er een pop-up en speelt de azan; klik op de pop-up om deze te stoppen.",
  "All apps": "Alle apps",
  "Yes": "Ja",
- "No": "Nee"
+ "No": "Nee",
+ "Search for a city": "Zoek een stad",
+ "Matching places": "Bijpassende plaatsen",
+ "Type at least two letters. Arabic and English names both work.": "Typ minimaal twee letters. Arabische en Engelse namen werken beide.",
+ "Searching…": "Zoeken…",
+ "Press Enter or double-click to choose.": "Druk op Enter of dubbelklik om te kiezen.",
+ "No place found.": "Geen plaats gevonden.",
+ "The search needs an internet connection.": "Voor de zoekopdracht is een internetverbinding vereist."
 }

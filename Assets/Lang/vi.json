@@ -982,5 +982,12 @@
  "PrayerAzanHelp": "Bật lời nhắc và giọng nói azan cùng nhau. Vào mỗi thời điểm cầu nguyện được đánh dấu, một cửa sổ bật lên sẽ xuất hiện và azan sẽ phát; nhấp vào cửa sổ bật lên để dừng nó.",
  "All apps": "Tất cả ứng dụng",
  "Yes": "Có",
- "No": "Không"
+ "No": "Không",
+ "Search for a city": "Tìm kiếm một thành phố",
+ "Matching places": "Địa điểm phù hợp",
+ "Type at least two letters. Arabic and English names both work.": "Nhập ít nhất hai chữ cái. Tên tiếng Ả Rập và tiếng Anh đều có tác dụng.",
+ "Searching…": "Đang tìm kiếm…",
+ "Press Enter or double-click to choose.": "Nhấn Enter hoặc nhấp đúp để chọn.",
+ "No place found.": "Không tìm thấy nơi nào.",
+ "The search needs an internet connection.": "Việc tìm kiếm cần có kết nối internet."
 }

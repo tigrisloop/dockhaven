@@ -983,5 +983,12 @@
  "PrayerAzanHelp": "یاد دہانی اور اذان کی آواز کو ایک ساتھ آن کرتا ہے۔ ہر ٹک نماز کے وقت پر ایک پاپ اپ ظاہر ہوتا ہے اور اذان بجتی ہے۔ اسے روکنے کے لیے پاپ اپ پر کلک کریں۔",
  "All apps": "تمام ایپس",
  "Yes": "جی ہاں",
- "No": "نہیں"
+ "No": "نہیں",
+ "Search for a city": "شہر تلاش کریں۔",
+ "Matching places": "مماثل مقامات",
+ "Type at least two letters. Arabic and English names both work.": "کم از کم دو حروف ٹائپ کریں۔ عربی اور انگریزی نام دونوں کام کرتے ہیں۔",
+ "Searching…": "تلاش کر رہا ہے…",
+ "Press Enter or double-click to choose.": "Enter دبائیں یا منتخب کرنے کے لیے ڈبل کلک کریں۔",
+ "No place found.": "کوئی جگہ نہیں ملی۔",
+ "The search needs an internet connection.": "تلاش کو انٹرنیٹ کنکشن کی ضرورت ہے۔"
 }

@@ -992,5 +992,12 @@
  "PrayerAzanHelp": "Pornește împreună mementoul și vocea azan. La fiecare oră de rugăciune bifată apare un pop-up și se joacă azanul; faceți clic pe fereastra pop-up pentru a o opri.",
  "All apps": "Toate aplicațiile",
  "Yes": "Da",
- "No": "Nu"
+ "No": "Nu",
+ "Search for a city": "Caută un oraș",
+ "Matching places": "Locuri de potrivire",
+ "Type at least two letters. Arabic and English names both work.": "Tastați cel puțin două litere. Ambele nume funcționează în arabă și engleză.",
+ "Searching…": "Se caută…",
+ "Press Enter or double-click to choose.": "Apăsați Enter sau faceți dublu clic pentru a alege.",
+ "No place found.": "Nu a fost găsit niciun loc.",
+ "The search needs an internet connection.": "Căutarea necesită o conexiune la internet."
 }

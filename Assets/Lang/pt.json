@@ -983,5 +983,12 @@
  "PrayerAzanHelp": "Ativa o lembrete e a voz azan juntos. A cada momento de oração marcado, um pop-up aparece e o azan é reproduzido; clique no pop-up para interrompê-lo.",
  "All apps": "Todos os aplicativos",
  "Yes": "Sim",
- "No": "Não"
+ "No": "Não",
+ "Search for a city": "Procure uma cidade",
+ "Matching places": "Lugares correspondentes",
+ "Type at least two letters. Arabic and English names both work.": "Digite pelo menos duas letras. Nomes árabes e ingleses funcionam.",
+ "Searching…": "Procurando…",
+ "Press Enter or double-click to choose.": "Pressione Enter ou clique duas vezes para escolher.",
+ "No place found.": "Nenhum lugar encontrado.",
+ "The search needs an internet connection.": "A pesquisa precisa de uma conexão com a internet."
 }

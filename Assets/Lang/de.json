@@ -983,5 +983,12 @@
  "PrayerAzanHelp": "Schaltet die Erinnerung und die Azan-Stimme gleichzeitig ein. Zu jeder angekreuzten Gebetszeit erscheint ein Popup und der Azan ertönt; Klicken Sie auf das Popup, um es zu stoppen.",
  "All apps": "Alle Apps",
  "Yes": "Ja",
- "No": "Nein"
+ "No": "Nein",
+ "Search for a city": "Suchen Sie nach einer Stadt",
+ "Matching places": "Passende Orte",
+ "Type at least two letters. Arabic and English names both work.": "Geben Sie mindestens zwei Buchstaben ein. Sowohl arabische als auch englische Namen funktionieren.",
+ "Searching…": "Suche...",
+ "Press Enter or double-click to choose.": "Drücken Sie die Eingabetaste oder doppelklicken Sie zur Auswahl.",
+ "No place found.": "Kein Ort gefunden.",
+ "The search needs an internet connection.": "Für die Suche ist eine Internetverbindung erforderlich."
 }

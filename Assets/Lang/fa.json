@@ -983,5 +983,12 @@
  "PrayerAzanHelp": "یادآوری و صدای اذان را با هم روشن می کند. در هر وقت نماز یک پاپ آپ ظاهر می شود و اذان پخش می شود. روی پاپ آپ کلیک کنید تا متوقف شود.",
  "All apps": "همه برنامه ها",
  "Yes": "بله",
- "No": "خیر"
+ "No": "خیر",
+ "Search for a city": "جستجوی یک شهر",
+ "Matching places": "مکان های تطبیق",
+ "Type at least two letters. Arabic and English names both work.": "حداقل دو حرف تایپ کنید نام های عربی و انگلیسی هر دو کار می کنند.",
+ "Searching…": "در حال جستجو…",
+ "Press Enter or double-click to choose.": "Enter را فشار دهید یا برای انتخاب دوبار کلیک کنید.",
+ "No place found.": "جایی پیدا نشد",
+ "The search needs an internet connection.": "جستجو نیاز به اتصال اینترنت دارد."
 }

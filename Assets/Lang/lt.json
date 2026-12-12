@@ -992,5 +992,12 @@
  "PrayerAzanHelp": "Kartu įjungia priminimą ir azano balsą. Kiekvieną kartą pažymėtą maldos laiką pasirodo iššokantis langas ir groja azanas; spustelėkite iššokantįjį langą, kad jį sustabdytumėte.",
  "All apps": "Visos programos",
  "Yes": "Taip",
- "No": "Nr"
+ "No": "Nr",
+ "Search for a city": "Ieškokite miesto",
+ "Matching places": "Tinkamos vietos",
+ "Type at least two letters. Arabic and English names both work.": "Įveskite bent dvi raides. Tinka ir arabiški, ir angliški pavadinimai.",
+ "Searching…": "Ieškoma…",
+ "Press Enter or double-click to choose.": "Paspauskite Enter arba dukart spustelėkite, kad pasirinktumėte.",
+ "No place found.": "Vieta nerasta.",
+ "The search needs an internet connection.": "Paieškai reikalingas interneto ryšys."
 }
