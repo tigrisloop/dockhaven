@@ -139,7 +139,7 @@ internal static class ScreenReader
         if (live.Text == text) return;
         live.Text = text;
         AutomationProperties.SetLiveSetting(live, AutomationLiveSetting.Assertive);
-        UIElementAutomationPeer.FromElement(live)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        UIElementAutomationPeer.CreatePeerForElement(live)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
     }
 
     /// <summary>What a mouse click does: the tile's own press and release handlers run.</summary>

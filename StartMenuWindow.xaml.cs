@@ -112,7 +112,11 @@ public partial class StartMenuWindow : Window
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,
             () => { if (!_closed && IsVisible) PlaceAtAnchor(); });
 
-        Search.TextChanged += (_, _) => Refresh();
+        Search.TextChanged += (_, _) =>
+        {
+            ResultAnnouncement.Text = "";
+            Refresh();
+        };
         Results.PreviewMouseLeftButtonUp += (_, e) =>
         {
             if (ItemsControl.ContainerFromElement(Results, e.OriginalSource as DependencyObject) is ListBoxItem { DataContext: Entry entry })
@@ -375,6 +379,7 @@ public partial class StartMenuWindow : Window
             var forward = FlowDirection == FlowDirection.RightToLeft ? Key.Left : Key.Right;
             var step = e.Key switch { Key.Down => row, Key.Up => -row, _ => e.Key == forward ? 1 : -1 };
             Results.SelectedIndex = Results.SelectedIndex < 0 ? 0 : Math.Clamp(Results.SelectedIndex + step, 0, Results.Items.Count - 1);
+            if (Results.SelectedItem is Entry result) ScreenReader.Announce(ResultAnnouncement, result.Name);
             e.Handled = true;
         }
         else if ((Search.IsKeyboardFocusWithin || Results.IsKeyboardFocusWithin) && e.Key == Key.Enter

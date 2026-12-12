@@ -28,16 +28,16 @@ New texts are written in Turkish, English and Arabic and machine translated into
 
 1. Turn Narrator on: `Win+Ctrl+Enter`.
 2. Press `Alt+Shift+D`. Narrator reads the first dock item. Press Tab and the arrow keys: each pin and widget is read by name. Press Enter on a widget: its card opens; Tab through its buttons and listen for names, not "button".
-3. Press `Esc`, then open the Start menu with the Start key or its dock icon. Tab to the search box ("Search apps and settings"), type, press Down, then Enter.
+3. Press `Esc`, then open the Start menu with the Start key or its dock icon. Tab to the search box ("Search apps and settings"), type and press Down. Listen for the selected result, then press Enter to open it.
 4. Press `Ctrl+Alt+Down` for All apps. Narrator reads "Search". Press Down or Right: it reads each app name. Press Tab: it reads the category. Move to the sort button with Shift+Tab and press Enter or Space.
 5. In Quick controls, Tab to "Volume" and press Left or Right: the percent changes and is read.
-6. In Settings, Tab through the Appearance gallery and monitor setup, then use Esc to cancel. Check visible focus and text at Windows 100% and 200% display scaling and with a light theme.
+6. In Settings, Tab to Time format in General and check for a visible focus outline. Tab through the Appearance gallery and monitor setup, then use Esc to cancel. Check visible focus and text at Windows 100% and 200% display scaling and with a light theme.
 7. Enable the Alt+Tab grid, hold Alt after pressing Tab and press F. Release Alt, type a title, press Down and Enter, and check the intended window takes focus.
 8. Switch the language (Settings, search "Türkçe" or "العربية") and check the names follow.
 
 Checks that run without Narrator: `dotnet test Tests/Dockhaven.Tests.csproj -c Release` builds every widget and fails if a button, box or clickable tile has no name, or if two controls in one tile only share the tile's name.
 
-The tests also check that primary and secondary text meet a [4.5:1 contrast ratio](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) against the solid dock, tile and popup colors in each appearance preset. The desktop smoke test opens Grid Search with Alt+Tab then F, tabs through named controls, and activates a filtered window with the keyboard. It passed on a Windows display at 200% scaling.
+The tests also check that primary and secondary text meet a [4.5:1 contrast ratio](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) against the solid dock, tile and popup colors in each appearance preset. The desktop smoke test checks that Start exposes the arrow-selected result through UI Automation, that Settings shows labelled keyboard focus on Time format, and that Alt+Tab Grid Search activates a filtered window with the keyboard. It passed on a Windows display at 200% scaling.
 
 ## Known limits
 
