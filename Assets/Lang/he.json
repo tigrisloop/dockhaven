@@ -986,5 +986,6 @@
  "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "לאפס את כל ההגדרות Dockhaven לברירות המחדל שלהן? Dockhaven יופעל מחדש. עותק של ההגדרות הנוכחיות שלך נשמר.",
  "PrayerRemindFor": "זמני אזן: תזכורות, קול וספירה לאחור עבור",
  "PrayerAzan": "עזאן (תזכורת וקול)",
- "PrayerAzanHelp": "מפעיל את התזכורת ואת קול האזאן ביחד. בכל שעת תפילה מסומנת מופיע פופ-אפ והאזן מנגן; לחץ על החלון הקופץ כדי לעצור אותו."
+ "PrayerAzanHelp": "מפעיל את התזכורת ואת קול האזאן ביחד. בכל שעת תפילה מסומנת מופיע פופ-אפ והאזן מנגן; לחץ על החלון הקופץ כדי לעצור אותו.",
+ "All apps": "כל האפליקציות"
 }

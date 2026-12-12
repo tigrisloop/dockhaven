@@ -970,5 +970,6 @@
  "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Tetapkan semula semua tetapan Dockhaven kepada lalainya? Dockhaven akan dimulakan semula. Salinan tetapan semasa anda disimpan.",
  "PrayerRemindFor": "Waktu azan: peringatan, suara dan undur dok untuk",
  "PrayerAzan": "Azan (peringatan dan suara)",
- "PrayerAzanHelp": "Menghidupkan peringatan dan suara azan bersama-sama. Pada setiap waktu solat yang ditanda satu pop timbul dan azan dibunyikan; klik pop timbul untuk menghentikannya."
+ "PrayerAzanHelp": "Menghidupkan peringatan dan suara azan bersama-sama. Pada setiap waktu solat yang ditanda satu pop timbul dan azan dibunyikan; klik pop timbul untuk menghentikannya.",
+ "All apps": "Semua apl"
 }

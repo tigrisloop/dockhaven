@@ -233,8 +233,9 @@ internal sealed partial class DockWindow : Window
         _items.Children.Clear();
         _buttons.Clear();
         _network = null;
-        _baseButtons = 2;
+        _baseButtons = 3;
         _items.Children.Add(PictureButton(BrandIcons.Start, _app.T("Open app launcher", "فتح مشغّل التطبيقات"), (_, _) => OpenStart()));
+        _items.Children.Add(ActionButton("\uE71D", _app.T("All apps", "كل التطبيقات"), (_, _) => AppGridWindow.Toggle()));
         foreach (var (pin, pinned) in _entries)
         {
             var button = ActionButton("\uECAA", Label(pin), (_, _) => InvokeApp(pin));

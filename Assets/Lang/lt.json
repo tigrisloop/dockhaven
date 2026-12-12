@@ -989,5 +989,6 @@
  "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Iš naujo nustatyti visus Dockhaven nustatymus į numatytuosius? Dockhaven bus paleistas iš naujo. Išsaugoma dabartinių nustatymų kopija.",
  "PrayerRemindFor": "Azano laikai: priminimai, balso ir doko atgalinis skaičiavimas",
  "PrayerAzan": "Azanas (priminimas ir balsas)",
- "PrayerAzanHelp": "Kartu įjungia priminimą ir azano balsą. Kiekvieną kartą pažymėtą maldos laiką pasirodo iššokantis langas ir groja azanas; spustelėkite iššokantįjį langą, kad jį sustabdytumėte."
+ "PrayerAzanHelp": "Kartu įjungia priminimą ir azano balsą. Kiekvieną kartą pažymėtą maldos laiką pasirodo iššokantis langas ir groja azanas; spustelėkite iššokantįjį langą, kad jį sustabdytumėte.",
+ "All apps": "Visos programos"
 }

@@ -989,5 +989,6 @@
  "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Obnovit všechna nastavení Dockhaven na výchozí hodnoty? Dockhaven se restartuje. Uchovává se kopie vašich aktuálních nastavení.",
  "PrayerRemindFor": "Azan časy: připomenutí, hlas a odpočítávání doku",
  "PrayerAzan": "Azan (připomenutí a hlas)",
- "PrayerAzanHelp": "Zapne připomenutí a hlas azan společně. Při každém zaškrtnutém čase modlitby se objeví vyskakovací okno a azan hraje; kliknutím na vyskakovací okno jej zastavíte."
+ "PrayerAzanHelp": "Zapne připomenutí a hlas azan společně. Při každém zaškrtnutém čase modlitby se objeví vyskakovací okno a azan hraje; kliknutím na vyskakovací okno jej zastavíte.",
+ "All apps": "Všechny aplikace"
 }

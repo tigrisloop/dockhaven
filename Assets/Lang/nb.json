@@ -979,5 +979,6 @@
  "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Vil du tilbakestille alle Dockhaven-innstillingene til standardinnstillingene? Dockhaven vil starte på nytt. En kopi av dine nåværende innstillinger beholdes.",
  "PrayerRemindFor": "Azan-tider: påminnelser, stemme- og docknedtelling for",
  "PrayerAzan": "Azan (påminnelse og stemme)",
- "PrayerAzanHelp": "Slår påminnelsen og azan-stemmen på sammen. Ved hver avkrysset bønnetid vises en pop-up og azan spiller; klikk på popup-vinduet for å stoppe det."
+ "PrayerAzanHelp": "Slår påminnelsen og azan-stemmen på sammen. Ved hver avkrysset bønnetid vises en pop-up og azan spiller; klikk på popup-vinduet for å stoppe det.",
+ "All apps": "Alle apper"
 }

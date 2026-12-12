@@ -979,5 +979,6 @@
  "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Ripristinare tutte le impostazioni Dockhaven ai valori predefiniti? Dockhaven si riavvierà. Viene conservata una copia delle impostazioni attuali.",
  "PrayerRemindFor": "Tempi Azan: promemoria, conto alla rovescia vocale e dock per",
  "PrayerAzan": "Azan (promemoria e voce)",
- "PrayerAzanHelp": "Attiva insieme il promemoria e la voce azan. Ad ogni ora di preghiera spuntata appare un pop-up e suona l'azan; fare clic sul popup per interromperlo."
+ "PrayerAzanHelp": "Attiva insieme il promemoria e la voce azan. Ad ogni ora di preghiera spuntata appare un pop-up e suona l'azan; fare clic sul popup per interromperlo.",
+ "All apps": "Tutte le app"
 }

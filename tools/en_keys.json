@@ -974,5 +974,6 @@
  "Notify me when a new version is released": "Notify me when a new version is released",
  "Install updates automatically": "Install updates automatically",
  "Reset settings to default": "Reset settings to default",
- "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept."
+ "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.",
+ "All apps": "All apps"
 }

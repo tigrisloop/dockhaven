@@ -979,5 +979,6 @@
  "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Palautetaanko kaikki Dockhaven-asetukset oletusarvoihinsa? Dockhaven käynnistyy uudelleen. Kopio nykyisistä asetuksistasi säilytetään.",
  "PrayerRemindFor": "Azan-ajat: muistutukset, ääni ja telakan lähtölaskenta",
  "PrayerAzan": "Azan (muistutus ja ääni)",
- "PrayerAzanHelp": "Kytkee muistutuksen ja azan-äänen päälle yhdessä. Jokaisena rastitettuna rukousaikana ilmestyy ponnahdusikkuna ja atsaani soi; lopeta se napsauttamalla ponnahdusikkunaa."
+ "PrayerAzanHelp": "Kytkee muistutuksen ja azan-äänen päälle yhdessä. Jokaisena rastitettuna rukousaikana ilmestyy ponnahdusikkuna ja atsaani soi; lopeta se napsauttamalla ponnahdusikkunaa.",
+ "All apps": "Kaikki sovellukset"
 }

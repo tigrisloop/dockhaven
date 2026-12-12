@@ -971,5 +971,6 @@
  "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "将所有 Dockhaven 设置重置为默认值？ Dockhaven 将重新启动。您当前设置的副本将被保留。",
  "PrayerRemindFor": "祈祷时间：提醒、语音和码头倒计时",
  "PrayerAzan": "阿赞（提醒和声音）",
- "PrayerAzanHelp": "同时打开提醒和阿赞语音。在每个勾选的祈祷时间都会出现一个弹出窗口并播放阿赞；单击弹出窗口以停止它。"
+ "PrayerAzanHelp": "同时打开提醒和阿赞语音。在每个勾选的祈祷时间都会出现一个弹出窗口并播放阿赞；单击弹出窗口以停止它。",
+ "All apps": "所有应用程序"
 }

@@ -998,5 +998,6 @@
  "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Ponastaviti vse Dockhaven nastavitve na privzete? Dockhaven se bo znova zagnal. Shrani se kopija vaših trenutnih nastavitev.",
  "PrayerRemindFor": "Azanski časi: opomniki, glasovno in odštevanje na postaji za",
  "PrayerAzan": "Azan (opomnik in glas)",
- "PrayerAzanHelp": "Skupaj vklopi opomnik in glas azan. Ob vsakem odkljukanem času molitve se pojavi pojavno okno in predvaja se ezan; kliknite pojavno okno, da ga ustavite."
+ "PrayerAzanHelp": "Skupaj vklopi opomnik in glas azan. Ob vsakem odkljukanem času molitve se pojavi pojavno okno in predvaja se ezan; kliknite pojavno okno, da ga ustavite.",
+ "All apps": "Vse aplikacije"
 }

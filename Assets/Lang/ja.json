@@ -970,5 +970,6 @@
  "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "すべての Dockhaven 設定をデフォルトにリセットしますか? Dockhaven が再起動されます。現在の設定のコピーが保存されます。",
  "PrayerRemindFor": "アザン時間: リマインダー、音声、ドックのカウントダウン",
  "PrayerAzan": "アザン（リマインダーと音声）",
- "PrayerAzanHelp": "リマインダーとアザーン音声を同時にオンにします。祈りの時間を刻むたびにポップアップが表示され、アザンが再生されます。ポップアップをクリックして停止します。"
+ "PrayerAzanHelp": "リマインダーとアザーン音声を同時にオンにします。祈りの時間を刻むたびにポップアップが表示され、アザンが再生されます。ポップアップをクリックして停止します。",
+ "All apps": "すべてのアプリ"
 }

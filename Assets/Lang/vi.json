@@ -979,5 +979,6 @@
  "Reset all Dockhaven settings to their defaults? Dockhaven will restart. A copy of your current settings is kept.": "Đặt lại tất cả cài đặt Dockhaven về mặc định? Dockhaven sẽ khởi động lại. Một bản sao cài đặt hiện tại của bạn sẽ được lưu giữ.",
  "PrayerRemindFor": "Thời Azan: lời nhắc, giọng nói và đếm ngược cho",
  "PrayerAzan": "Azan (nhắc nhở và giọng nói)",
- "PrayerAzanHelp": "Bật lời nhắc và giọng nói azan cùng nhau. Vào mỗi thời điểm cầu nguyện được đánh dấu, một cửa sổ bật lên sẽ xuất hiện và azan sẽ phát; nhấp vào cửa sổ bật lên để dừng nó."
+ "PrayerAzanHelp": "Bật lời nhắc và giọng nói azan cùng nhau. Vào mỗi thời điểm cầu nguyện được đánh dấu, một cửa sổ bật lên sẽ xuất hiện và azan sẽ phát; nhấp vào cửa sổ bật lên để dừng nó.",
+ "All apps": "Tất cả ứng dụng"
 }
