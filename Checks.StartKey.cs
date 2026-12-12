@@ -1,6 +1,7 @@
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Windows.Automation.Peers;
 using Dockhaven.Services;
 using static Dockhaven.Services.WindowsStartKey;
 
@@ -19,6 +20,16 @@ internal static partial class Checks
             var menu = app.Windows.OfType<StartMenuWindow>().Single();
             if (StartKeyForeground() != Displays.Handle(menu))
                 throw new InvalidOperationException("Dockhaven Start did not receive focus after the Windows key.");
+            if (key == Left)
+            {
+                menu.Search.Text = "Control Panel";
+                Press(Key(0x28, Extended, test: true), Key(0x28, Extended | KeyUp, test: true));
+                await Task.Delay(100);
+                if (!menu.Search.IsKeyboardFocused || menu.Results.SelectedItem is not StartMenuWindow.Entry result ||
+                    UIElementAutomationPeer.FromElement(menu.ResultAnnouncement)?.GetName() != result.Name)
+                    throw new InvalidOperationException("Start did not expose the arrow-selected result through its live region.");
+                log.WriteLine("PASS Start exposed the arrow-selected result through UI Automation while keeping search focused.");
+            }
             Press(Key(key, Extended, test: true), Key(key, Extended | KeyUp, test: true));
             for (var i = 0; i < 20 && menu.IsVisible; i++) await Task.Delay(50);
             if (menu.IsVisible) throw new InvalidOperationException("A second Windows key tap did not close Dockhaven Start.");

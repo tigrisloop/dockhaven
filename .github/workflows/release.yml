@@ -1,6 +1,7 @@
 name: Release Dockhaven
 
 on:
+  workflow_dispatch:
   push:
     tags: ['v*']
 
@@ -21,8 +22,28 @@ jobs:
       - name: Verify release commit belongs to main
         shell: pwsh
         run: |
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and $env:GITHUB_REF -cne 'refs/heads/main') {
+            throw 'Run signing verification from the main branch.'
+          }
           git merge-base --is-ancestor HEAD origin/main
           if ($LASTEXITCODE -ne 0) { throw 'Release tags must point to a commit on main.' }
+      # Code signing (docs/CODE_SIGNING.md). Set SIGNPATH_REQUIRED after SignPath onboarding.
+      - name: Check whether signing is set up
+        id: signing
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_REQUIRED: ${{ vars.SIGNPATH_REQUIRED }}
+        run: |
+          $token = -not [string]::IsNullOrWhiteSpace($env:SIGNPATH_API_TOKEN)
+          $organization = -not [string]::IsNullOrWhiteSpace($env:SIGNPATH_ORGANIZATION_ID)
+          if ($token -xor $organization) { throw 'Configure both the SignPath secret and organization variable.' }
+          if (($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -or $env:SIGNPATH_REQUIRED -eq 'true') -and -not $token) {
+            throw 'Signing is required but SignPath is not configured.'
+          }
+          "enabled=$($token.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          if (-not $token) { Write-Warning 'SignPath is awaiting configuration. This installer will be unsigned.' }
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
@@ -31,8 +52,9 @@ jobs:
         run: |
           $project = [xml](Get-Content Dockhaven.csproj -Raw)
           $version = $project.Project.PropertyGroup.Version
-          if ($env:GITHUB_REF_NAME -cnotmatch '^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$' -or
-              $env:GITHUB_REF_NAME -cne "v$version") {
+          if ($env:GITHUB_EVENT_NAME -eq 'push' -and
+              ($env:GITHUB_REF_NAME -cnotmatch '^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$' -or
+               $env:GITHUB_REF_NAME -cne "v$version")) {
             throw "Release tag must match the version in Dockhaven.csproj."
           }
           $publish = Join-Path $env:RUNNER_TEMP 'Dockhaven-publish'
@@ -55,21 +77,6 @@ jobs:
           $installer = Join-Path $assets "Dockhaven-Setup-$version.exe"
           if (!(Test-Path -LiteralPath $installer -PathType Leaf)) { throw 'Installer output was not found.' }
           "DOCKHAVEN_INSTALLER=$installer" >> $env:GITHUB_ENV
-      # Code signing (docs/CODE_SIGNING.md). Set SIGNPATH_REQUIRED after SignPath onboarding.
-      - name: Check whether signing is set up
-        id: signing
-        shell: pwsh
-        env:
-          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
-          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          SIGNPATH_REQUIRED: ${{ vars.SIGNPATH_REQUIRED }}
-        run: |
-          $token = -not [string]::IsNullOrWhiteSpace($env:SIGNPATH_API_TOKEN)
-          $organization = -not [string]::IsNullOrWhiteSpace($env:SIGNPATH_ORGANIZATION_ID)
-          if ($token -xor $organization) { throw 'Configure both the SignPath secret and organization variable.' }
-          if ($env:SIGNPATH_REQUIRED -eq 'true' -and -not $token) { throw 'Release signing is required but SignPath is not configured.' }
-          "enabled=$($token.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
-          if (-not $token) { Write-Warning 'SignPath is awaiting configuration. This installer will be unsigned.' }
       - name: Upload unsigned installer for SignPath
         id: unsigned
         if: steps.signing.outputs.enabled == 'true'
@@ -109,6 +116,7 @@ jobs:
           retention-days: 7
 
   publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-latest
     permissions:

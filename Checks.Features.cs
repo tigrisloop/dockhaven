@@ -1,6 +1,8 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Dockhaven.DesktopWidgets;
 using Dockhaven.Files;
 
@@ -53,6 +55,14 @@ internal static partial class Checks
         settings.ApplyButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await Task.Delay(200);
         CheckSettingsLanguage(FlowDirection.LeftToRight, "General", "Time format", "12-hour");
+        settings.Activate();
+        settings.RecentStartToggle.Focus();
+        settings.RecentStartToggle.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+        var timeFormat = settings.TimeFormatBox;
+        if (!timeFormat.IsKeyboardFocused || new ComboBoxAutomationPeer(timeFormat).GetName() != settings.TimeFormatLabel.Text ||
+            timeFormat.Template.FindName("FocusRing", timeFormat) is not Border { BorderBrush: not null })
+            throw new InvalidOperationException("Settings time format did not expose its label and focus outline during Tab navigation.");
+        log.WriteLine("PASS Settings time format had a UI Automation name and focus outline when reached by tab order.");
         if (app.Prefs.Arabic || Services.TimeFormat.Arabic)
             throw new InvalidOperationException("English changes did not reach the compact dock and clock.");
         settings.SelectLanguage(Dockhaven.Models.AppLanguage.Arabic);

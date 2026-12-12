@@ -67,7 +67,8 @@
                                 <TextBlock Text="{local:Loc StartShowRecent}" Style="{StaticResource SettingsRowLabel}" />
                             </DockPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
-                                <ComboBox x:Name="TimeFormatBox" DockPanel.Dock="Right" MinWidth="120">
+                                <ComboBox x:Name="TimeFormatBox" DockPanel.Dock="Right" MinWidth="120"
+                                          AutomationProperties.Name="{local:Loc SettingsTimeFormat}">
                                     <ComboBoxItem Content="{local:Loc SettingsTime24}" />
                                     <ComboBoxItem Content="{local:Loc SettingsTime12}" />
                                 </ComboBox>
