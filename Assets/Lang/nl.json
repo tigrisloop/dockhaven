@@ -988,5 +988,11 @@
  "Searching…": "Zoeken…",
  "Press Enter or double-click to choose.": "Druk op Enter of dubbelklik om te kiezen.",
  "No place found.": "Geen plaats gevonden.",
- "The search needs an internet connection.": "Voor de zoekopdracht is een internetverbinding vereist."
+ "The search needs an internet connection.": "Voor de zoekopdracht is een internetverbinding vereist.",
+ "LiveWallpaperPause": "Pauzeer live achtergronden",
+ "LiveWallpaperResume": "Hervat live wallpaper",
+ "SysTopApps": "Top-apps",
+ "SysMeasuring": "Meten…",
+ "SysUpdated": "Bijgewerkt {0}",
+ "PrayerUpdated": "Bijgewerkt {0}"
 }

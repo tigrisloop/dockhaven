@@ -989,5 +989,11 @@
  "Searching…": "Đang tìm kiếm…",
  "Press Enter or double-click to choose.": "Nhấn Enter hoặc nhấp đúp để chọn.",
  "No place found.": "Không tìm thấy nơi nào.",
- "The search needs an internet connection.": "Việc tìm kiếm cần có kết nối internet."
+ "The search needs an internet connection.": "Việc tìm kiếm cần có kết nối internet.",
+ "LiveWallpaperPause": "Tạm dừng hình nền sống",
+ "LiveWallpaperResume": "Tiếp tục hình nền sống",
+ "SysTopApps": "Ứng dụng hàng đầu",
+ "SysMeasuring": "Đo…",
+ "SysUpdated": "Đã cập nhật {0}",
+ "PrayerUpdated": "Đã cập nhật {0}"
 }

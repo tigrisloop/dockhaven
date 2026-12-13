@@ -30,6 +30,14 @@ internal static class LiveWallpaper
     private static string? _path;
 
     public static bool Active => _window is not null;
+    public static bool UserPaused { get; private set; }
+
+    public static void SetUserPaused(bool paused, string? path)
+    {
+        UserPaused = paused;
+        if (paused) Stop();
+        else Apply(true, path);
+    }
 
     public static void SetFullScreenPaused(bool paused)
     {
@@ -55,6 +63,7 @@ internal static class LiveWallpaper
     /// <summary>Starts, changes or stops the wallpaper to match the settings.</summary>
     public static void Apply(bool on, string? path)
     {
+        if (UserPaused) { Stop(); return; }
         if (!on || string.IsNullOrWhiteSpace(path) || !File.Exists(path)) { Stop(); return; }
         if (_window is not null && _path == path) { Update(); return; }
         Stop();
@@ -96,6 +105,7 @@ internal static class LiveWallpaper
         {
             var folder = Path.Combine(App.DataDirectory, "wallpaper-browser");
             var environment = await CoreWebView2Environment.CreateAsync(null, folder);
+            if (!ReferenceEquals(view, _view)) return;
             await view.EnsureCoreWebView2Async(environment);
             if (!ReferenceEquals(view, _view)) return; // switched off or changed while the browser started
             var core = view.CoreWebView2;

@@ -268,11 +268,16 @@ internal static partial class Checks
             await File.WriteAllBytesAsync(junk, new byte[2048]);
             LiveWallpaper.Apply(true, junk);
             Expect(LiveWallpaper.Active && LiveWallpaper.Attached, "the wallpaper window did not settle right above the desktop window: ");
+            LiveWallpaper.SetUserPaused(true, junk);
+            Expect(LiveWallpaper.UserPaused && !LiveWallpaper.Active, "pausing must close the video window");
             LiveWallpaper.Apply(true, junk);
+            Expect(!LiveWallpaper.Active, "refreshing the active settings must keep a user-paused wallpaper off");
+            LiveWallpaper.SetUserPaused(false, junk);
+            Expect(!LiveWallpaper.UserPaused && LiveWallpaper.Active && LiveWallpaper.Attached, "resuming must reattach the wallpaper");
             LiveWallpaper.Apply(false, junk);
             Expect(!LiveWallpaper.Active, "switching it off must remove the window");
             File.Delete(junk);
-            log.WriteLine("PASS Live wallpaper: a missing file does nothing, the video window settles right above the desktop window, off removes it.");
+            log.WriteLine("PASS Live wallpaper: a missing file does nothing, pause survives a settings refresh, resume reattaches the video window, and off removes it.");
 
             // ---- phone link: download, upload, wrong secret
             var shareDir = Path.Combine(Path.GetTempPath(), "dockhaven-share-" + Guid.NewGuid().ToString("N"));

@@ -990,5 +990,11 @@
  "Searching…": "Buscando…",
  "Press Enter or double-click to choose.": "Presione Entrar o haga doble clic para elegir.",
  "No place found.": "No se encontró ningún lugar.",
- "The search needs an internet connection.": "La búsqueda necesita una conexión a Internet."
+ "The search needs an internet connection.": "La búsqueda necesita una conexión a Internet.",
+ "LiveWallpaperPause": "Pausar fondo de pantalla en vivo",
+ "LiveWallpaperResume": "Reanudar fondo de pantalla en vivo",
+ "SysTopApps": "Aplicaciones principales",
+ "SysMeasuring": "Midiendo…",
+ "SysUpdated": "Actualizado {0}",
+ "PrayerUpdated": "Actualizado {0}"
 }

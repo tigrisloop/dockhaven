@@ -999,5 +999,11 @@
  "Searching…": "Vyhledávání…",
  "Press Enter or double-click to choose.": "Stisknutím klávesy Enter nebo dvojitým kliknutím vyberte.",
  "No place found.": "Nebylo nalezeno žádné místo.",
- "The search needs an internet connection.": "Vyhledávání vyžaduje připojení k internetu."
+ "The search needs an internet connection.": "Vyhledávání vyžaduje připojení k internetu.",
+ "LiveWallpaperPause": "Pozastavit živou tapetu",
+ "LiveWallpaperResume": "Obnovit živou tapetu",
+ "SysTopApps": "Nejlepší aplikace",
+ "SysMeasuring": "Měření…",
+ "SysUpdated": "Aktualizováno {0}",
+ "PrayerUpdated": "Aktualizováno {0}"
 }

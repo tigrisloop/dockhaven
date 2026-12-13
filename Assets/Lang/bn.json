@@ -989,5 +989,11 @@
  "Searching…": "অনুসন্ধান করা হচ্ছে...",
  "Press Enter or double-click to choose.": "এন্টার টিপুন বা বেছে নিতে ডাবল-ক্লিক করুন।",
  "No place found.": "কোন জায়গা পাওয়া যায়নি।",
- "The search needs an internet connection.": "অনুসন্ধান একটি ইন্টারনেট সংযোগ প্রয়োজন."
+ "The search needs an internet connection.": "অনুসন্ধান একটি ইন্টারনেট সংযোগ প্রয়োজন.",
+ "LiveWallpaperPause": "লাইভ ওয়ালপেপার থামান",
+ "LiveWallpaperResume": "লাইভ ওয়ালপেপার পুনরায় শুরু করুন",
+ "SysTopApps": "সেরা অ্যাপস",
+ "SysMeasuring": "পরিমাপ করা হচ্ছে...",
+ "SysUpdated": "আপডেট করা হয়েছে {0}",
+ "PrayerUpdated": "আপডেট করা হয়েছে {0}"
 }

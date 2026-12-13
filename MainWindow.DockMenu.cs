@@ -195,6 +195,18 @@ public partial class MainWindow
         cleanDesktop.Click += (_, _) => SavePreferences(_preferences.Current with { HideDesktopIcons = !_preferences.Current.HideDesktopIcons });
         menu.Items.Add(cleanDesktop);
 
+        if (current.LiveWallpaper)
+        {
+            var paused = LiveWallpaper.UserPaused;
+            var wallpaper = Item(UiText.Get(paused ? "LiveWallpaperResume" : "LiveWallpaperPause"), null);
+            wallpaper.Click += (_, _) =>
+            {
+                var wallpaperSettings = _preferences.Current;
+                if (wallpaperSettings.LiveWallpaper) LiveWallpaper.SetUserPaused(!paused, wallpaperSettings.LiveWallpaperPath);
+            };
+            menu.Items.Add(wallpaper);
+        }
+
         var peek = Item(UiText.Get("MenuTopBarPeek"), "IconLayout", current.TopBarPeek);
         peek.Click += (_, _) => SavePreferences(_preferences.Current with { TopBarPeek = !_preferences.Current.TopBarPeek });
         peek.IsEnabled = current.WidgetPlacement == WidgetPlacement.TopBar;

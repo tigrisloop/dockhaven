@@ -989,5 +989,11 @@
  "Searching…": "Keresés…",
  "Press Enter or double-click to choose.": "Nyomja meg az Enter billentyűt, vagy kattintson duplán a választáshoz.",
  "No place found.": "Nem található hely.",
- "The search needs an internet connection.": "A kereséshez internetkapcsolat szükséges."
+ "The search needs an internet connection.": "A kereséshez internetkapcsolat szükséges.",
+ "LiveWallpaperPause": "Élő háttérkép szüneteltetése",
+ "LiveWallpaperResume": "Élő háttérkép folytatása",
+ "SysTopApps": "Legnépszerűbb alkalmazások",
+ "SysMeasuring": "Mérés…",
+ "SysUpdated": "Frissítve {0}",
+ "PrayerUpdated": "Frissítve {0}"
 }

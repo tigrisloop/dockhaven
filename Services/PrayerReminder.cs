@@ -25,20 +25,43 @@ internal sealed class PrayerReminder : IDisposable
 
     private readonly App _app;
     private readonly DispatcherTimer _timer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(15) };
-    private Dictionary<string, TimeSpan>? _times;
-    private DateTime _day;
+    private readonly HashSet<string> _announced = new(StringComparer.Ordinal);
+    private IDisposable? _schedule;
+    private CancellationTokenSource? _wait;
     private DateTime _last = DateTime.Now;
-    private bool _loading;
-    private string _place = "";
+    private DateTime? _unavailableSince;
+    private string? _key;
+    private string? _zone;
 
     public PrayerReminder(App app)
     {
         _app = app;
         _timer.Tick += (_, _) => Check();
+        _app.Exit += OnExit;
+        PrayerSchedule.Refreshed += OnRefreshed;
+        Check();
         _timer.Start();
     }
 
-    public void Dispose() => _timer.Stop();
+    public void Dispose()
+    {
+        _timer.Stop();
+        _app.Exit -= OnExit;
+        PrayerSchedule.Refreshed -= OnRefreshed;
+        ReleaseSchedule();
+    }
+
+    private void OnExit(object sender, ExitEventArgs args) => Dispose();
+
+    private void ReleaseSchedule()
+    {
+        _wait?.Cancel();
+        _wait = null;
+        _schedule?.Dispose();
+        _schedule = null;
+        _key = null;
+        _unavailableSince = null;
+    }
 
     /// <summary>
     /// The reminders that fall in the time since the last check: "before" ones <paramref name="minutesBefore"/> minutes ahead of each
@@ -67,47 +90,84 @@ internal sealed class PrayerReminder : IDisposable
 
     private static bool InWindow(DateTime moment, DateTime lower, DateTime now) => moment > lower && moment <= now;
 
+    internal static bool MarkAnnounced(ISet<string> announced, DateTime day, string prayer, bool atTime) =>
+        announced.Add(FormattableString.Invariant($"{day:yyyy-MM-dd}|{prayer}|{(atTime ? "at" : "before")}"));
+
+    private (string City, string Country) CurrentPlace()
+    {
+        if (_app.FeatureDock is not null)
+        {
+            var widgets = _app.FeaturePreferences.Current.WidgetOptions;
+            return (widgets.PrayerCity, widgets.PrayerCountry);
+        }
+        return (_app.Prefs.PrayerCity, _app.Prefs.PrayerCountry);
+    }
+
+    private bool IsCurrent(string key)
+    {
+        var (city, country) = CurrentPlace();
+        return _app.Prefs.PrayerReminder && key == PrayerSchedule.KeyFor(DateTime.Today, city, country,
+            PrayerSchedule.LocationKey(_app.Prefs.PrayerLocation));
+    }
+
+    private void OnRefreshed(string key)
+    {
+        if (_key == key && IsCurrent(key)) Check();
+    }
+
     private void Check()
     {
         var prefs = _app.Prefs;
         var now = DateTime.Now;
-        var last = _last;
+        var last = _last > now ? now.AddMinutes(-2) : _last;
         _last = now;
-        if (!prefs.PrayerReminder) return;
-        var place = prefs.PrayerCity + "|" + prefs.PrayerCountry + "|" + PrayerTimes.Method + "|" + PrayerTimes.Hanafi + "|" + prefs.PrayerLocation;
-        if (_times is null || _day != now.Date || _place != place)
+        if (!prefs.PrayerReminder)
         {
-            if (!_loading) _ = LoadAsync(now.Date, place, prefs.PrayerCity, prefs.PrayerCountry);
+            ReleaseSchedule();
             return;
         }
-        foreach (var (prayer, atTime) in Due(_times, _day, last, now, prefs.PrayerReminderMinutes, Skipped(_app.FeaturePreferences.Current.PrayerSkip)))
-            Announce(prayer, atTime, prefs.PrayerReminderMinutes, prefs.PrayerSound);
+
+        var (city, country) = CurrentPlace();
+        var place = prefs.PrayerLocation;
+        var key = PrayerSchedule.KeyFor(now.Date, city, country, PrayerSchedule.LocationKey(place));
+        var zone = TimeZoneInfo.Local.Id;
+        if (_key != key || _zone != zone)
+        {
+            ReleaseSchedule();
+            _key = key;
+            _zone = zone;
+            _schedule = PrayerSchedule.Watch(key, () => IsCurrent(key), Check);
+            _ = LoadAsync(key, PrayerSchedule.CreateFetch(key, now.Date, city, country, place));
+        }
+
+        if (PrayerSchedule.TryGetCached(key) is not { } cache)
+        {
+            if (_unavailableSince is null || last < _unavailableSince) _unavailableSince = last;
+            return;
+        }
+
+        last = _unavailableSince ?? last;
+        _unavailableSince = null;
+        last = last >= now.Date ? last : now.Date.AddTicks(-1);
+        foreach (var (prayer, atTime) in Due(cache.Times, now.Date, last, now, prefs.PrayerReminderMinutes, Skipped(_app.FeaturePreferences.Current.PrayerSkip)))
+            if (MarkAnnounced(_announced, now, prayer, atTime))
+                Announce(prayer, cache.Times[prayer], atTime, prefs.PrayerReminderMinutes, prefs.PrayerSound);
     }
 
-    private async Task LoadAsync(DateTime day, string place, string city, string country)
+    private async Task LoadAsync(string key, Func<CancellationToken, Task<Dictionary<string, TimeSpan>>> fetch)
     {
-        _loading = true;
-        try
-        {
-            using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(20));
-            _times = await PrayerTimes.FetchAsync(city, country, day, cancel.Token);
-            _day = day;
-            _place = place;
-        }
-        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or System.Text.Json.JsonException
-            or KeyNotFoundException or FormatException or InvalidOperationException or ArgumentOutOfRangeException)
-        {
-            // Offline: try again in a minute (the timer asks again after this flag clears).
-            await Task.Delay(TimeSpan.FromSeconds(45));
-        }
-        finally { _loading = false; }
+        using var wait = new CancellationTokenSource();
+        _wait = wait;
+        try { await PrayerSchedule.GetAsync(key, fetch, wait.Token); }
+        catch (Exception ex) when (PrayerSchedule.IsFetchFailure(ex)) { }
+        finally { if (_wait == wait) _wait = null; }
     }
 
-    private void Announce(string prayer, bool atTime, int minutes, bool sound)
+    private void Announce(string prayer, TimeSpan time, bool atTime, int minutes, bool sound)
     {
         var arabic = TimeFormat.Arabic;
         var name = arabic ? Names[prayer].Arabic : Names[prayer].English;
-        var when = _times is { } times ? TimeFormat.Short(times[prayer]) : "";
+        var when = TimeFormat.Short(time);
         var text = atTime
             ? arabic ? $"حان الآن وقت صلاة {name}" : $"It is time for {name}"
             : arabic ? TimeFormat.Digits($"صلاة {name} بعد {minutes} دقيقة") : $"{name} in {minutes} minutes";

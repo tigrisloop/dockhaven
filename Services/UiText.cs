@@ -10,6 +10,12 @@ public sealed partial class UiText : INotifyPropertyChanged
     private static readonly IReadOnlyDictionary<string, (string Turkish, string English)> Entries =
         new Dictionary<string, (string, string)>
         {
+            ["LiveWallpaperPause"] = ("Canlı duvar kâğıdını duraklat", "Pause live wallpaper"),
+            ["LiveWallpaperResume"] = ("Canlı duvar kâğıdını sürdür", "Resume live wallpaper"),
+            ["SysTopApps"] = ("En çok işlemci kullanan uygulamalar", "Top apps"),
+            ["SysMeasuring"] = ("Ölçülüyor…", "Measuring…"),
+            ["SysUpdated"] = ("Güncellendi {0}", "Updated {0}"),
+            ["PrayerUpdated"] = ("Güncellendi {0}", "Updated {0}"),
             ["Settings"] = ("Ayarlar", "Settings"),
             ["ExtraDockTab"] = ("Dock ekleri", "Dock extras"),
             ["LiveDockGlass"] = ("Canlı cam", "Live dock glass"),

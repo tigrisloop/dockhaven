@@ -990,5 +990,11 @@
  "Searching…": "تلاش کر رہا ہے…",
  "Press Enter or double-click to choose.": "Enter دبائیں یا منتخب کرنے کے لیے ڈبل کلک کریں۔",
  "No place found.": "کوئی جگہ نہیں ملی۔",
- "The search needs an internet connection.": "تلاش کو انٹرنیٹ کنکشن کی ضرورت ہے۔"
+ "The search needs an internet connection.": "تلاش کو انٹرنیٹ کنکشن کی ضرورت ہے۔",
+ "LiveWallpaperPause": "لائیو وال پیپر موقوف کریں۔",
+ "LiveWallpaperResume": "لائیو وال پیپر دوبارہ شروع کریں۔",
+ "SysTopApps": "سرفہرست ایپس",
+ "SysMeasuring": "پیمائش ہو رہی ہے…",
+ "SysUpdated": "اپ ڈیٹ {0}",
+ "PrayerUpdated": "اپ ڈیٹ {0}"
 }

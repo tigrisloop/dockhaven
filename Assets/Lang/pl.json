@@ -1009,5 +1009,11 @@
  "Searching…": "Wyszukiwanie…",
  "Press Enter or double-click to choose.": "Naciśnij Enter lub kliknij dwukrotnie, aby wybrać.",
  "No place found.": "Nie znaleziono miejsca.",
- "The search needs an internet connection.": "Wyszukiwanie wymaga połączenia z Internetem."
+ "The search needs an internet connection.": "Wyszukiwanie wymaga połączenia z Internetem.",
+ "LiveWallpaperPause": "Wstrzymaj animowaną tapetę",
+ "LiveWallpaperResume": "Wznów animowaną tapetę",
+ "SysTopApps": "Najlepsze aplikacje",
+ "SysMeasuring": "Pomiar…",
+ "SysUpdated": "Zaktualizowano {0}",
+ "PrayerUpdated": "Zaktualizowano {0}"
 }

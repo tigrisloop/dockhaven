@@ -37,10 +37,10 @@ internal static class Promo
         // Windows' own programs only: nothing this computer's owner installed.
         return
         [
-            new("Microsoft Edge", Find(Path.Combine(programsX86, @"Microsoft\Edge\Application\msedge.exe")), 14.2),
-            new(english ? "File Explorer" : "Windows Gezgini", Find(Path.Combine(windows, "explorer.exe")), 6.3),
-            new(english ? "Desktop Window Manager" : "Masaüstü Pencere Yöneticisi", Find(Path.Combine(windows, @"System32\dwm.exe")), 3.4),
-            new("Dockhaven", Environment.ProcessPath, 1.1)
+            new("Microsoft Edge", Find(Path.Combine(programsX86, @"Microsoft\Edge\Application\msedge.exe")), 14.2, 850 * 1024L * 1024),
+            new(english ? "File Explorer" : "Windows Gezgini", Find(Path.Combine(windows, "explorer.exe")), 6.3, 172 * 1024L * 1024),
+            new(english ? "Desktop Window Manager" : "Masaüstü Pencere Yöneticisi", Find(Path.Combine(windows, @"System32\dwm.exe")), 3.4, 106 * 1024L * 1024),
+            new("Dockhaven", Environment.ProcessPath, 1.1, 124 * 1024L * 1024)
         ];
     }
 

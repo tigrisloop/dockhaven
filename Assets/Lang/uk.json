@@ -1009,5 +1009,11 @@
  "Searching…": "Пошук…",
  "Press Enter or double-click to choose.": "Натисніть Enter або двічі клацніть, щоб вибрати.",
  "No place found.": "Місце не знайдено.",
- "The search needs an internet connection.": "Для пошуку потрібне підключення до Інтернету."
+ "The search needs an internet connection.": "Для пошуку потрібне підключення до Інтернету.",
+ "LiveWallpaperPause": "Призупинити живі шпалери",
+ "LiveWallpaperResume": "Відновити живі шпалери",
+ "SysTopApps": "Топ додатків",
+ "SysMeasuring": "Вимірювання…",
+ "SysUpdated": "Оновлено {0}",
+ "PrayerUpdated": "Оновлено {0}"
 }

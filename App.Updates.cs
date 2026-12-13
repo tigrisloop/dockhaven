@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
-using System.Security.Principal;
 using System.Text.Json;
 using System.Windows;
 using Dockhaven.Services;
@@ -13,6 +12,9 @@ public partial class App
 {
     private bool _checkingUpdate;
     private string? _updateInstaller;
+    private DeElevatedLauncher? _elevatedUpdate;
+    private bool _deferScheduledUpdate;
+    private static string UpdateDirectory => Path.Combine(DataDirectory, "updates");
 
     /// <summary>Newest release found by the last check (null when up to date or not checked yet).</summary>
     internal string? AvailableUpdate { get; private set; }
@@ -26,10 +28,13 @@ public partial class App
     private async Task CheckForUpdatesAfterStartupAsync()
     {
         await Task.Delay(TimeSpan.FromSeconds(20));
+        bool shortRetry = false;
         while (!_exiting)
         {
+            _deferScheduledUpdate = false;
             await CheckForUpdatesAsync(background: true);
-            await Task.Delay(TimeSpan.FromHours(6)); // a new release reaches running copies within hours
+            shortRetry = !shortRetry && _deferScheduledUpdate;
+            await Task.Delay(shortRetry ? TimeSpan.FromMinutes(10) : TimeSpan.FromHours(6));
         }
     }
 
@@ -43,6 +48,16 @@ public partial class App
                 : MessageBox.Show(message, "Dockhaven", buttons, MessageBoxImage.None, defaultResult);
         }
 
+        bool DeferAutomaticUpdate()
+        {
+            if (!background) return false;
+            if (!Prefs.AutoUpdate) return true;
+            if (!NotificationBanner.IsFullScreenAppInFront()) return false;
+            _deferScheduledUpdate = true;
+            return true;
+        }
+
+        if (_exiting) return;
         if (!ReleaseUpdate.IsInstalled())
         {
             if (owner is not null) Show(T("Update this portable copy with the matching local release files.",
@@ -63,27 +78,37 @@ public partial class App
 
         _checkingUpdate = true;
         var approved = false;
+        var elevated = false;
+        DeElevatedLauncher? helper = null;
         string? partial = null;
         try
         {
-            using var identity = WindowsIdentity.GetCurrent();
-            if (new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator))
+            elevated = DeElevatedLauncher.IsElevated();
+            ReleaseUpdate? update = null;
+            Version? offer;
+            if (elevated)
             {
-                if (owner is not null) Show(T("Reopen Dockhaven without administrator privileges to check for updates.",
-                    "أعد فتح Dockhaven دون صلاحيات المسؤول للتحقق من التحديثات."));
-                return;
+                helper = await DeElevatedLauncher.ConnectAsync();
+                offer = await helper.ReadOfferAsync();
             }
-            var update = await ReleaseUpdate.CheckAsync(ReleaseUpdate.Repository!, Version.Parse(AboutWindow.Version), installed: true);
+            else
+            {
+                using var fixture = Checks.OpenLocalUpdateFixture();
+                var running = Version.Parse(AboutWindow.Version);
+                update = fixture is null ? await ReleaseUpdate.CheckAsync(ReleaseUpdate.Repository!, running, installed: true) :
+                    await ReleaseUpdate.CheckAsync(fixture, ReleaseUpdate.Repository!, running, installed: true);
+                offer = update?.Version;
+            }
             if (_exiting) return;
             LastUpdateCheck = DateTime.Now;
-            AvailableUpdate = update?.Version.ToString();
+            AvailableUpdate = offer?.ToString();
             UpdateStateChanged?.Invoke();
-            if (update is null)
+            if (offer is null)
             {
                 if (owner is not null) Show(T("Dockhaven is up to date.", "لديك أحدث إصدار من Dockhaven."));
                 return;
             }
-            var version = update.Version.ToString();
+            var version = offer.ToString();
             if (background)
             {
                 if (ShouldAnnounce(Prefs, version))
@@ -92,20 +117,32 @@ public partial class App
                     Widgets.Ui.ShowHud("IconBell", T("Dockhaven {0} is available. Open Settings, App options to update.",
                         "يتوفر Dockhaven {0}. افتح الإعدادات ثم خيارات التطبيق للتحديث.").Replace("{0}", version));
                 }
-                if (!Prefs.AutoUpdate || NotificationBanner.IsFullScreenAppInFront()) return;
+                if (DeferAutomaticUpdate()) return;
             }
             else
             {
-            var prompt = T($"Dockhaven {update.Version} is available. Download it and restart Dockhaven to install?",
-                $"يتوفر Dockhaven {update.Version}. هل تريد تنزيله وإعادة تشغيل Dockhaven لتثبيته؟");
-            if (Show(prompt, MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+                var prompt = T($"Dockhaven {offer} is available. Download it and restart Dockhaven to install?",
+                    $"يتوفر Dockhaven {offer}. هل تريد تنزيله وإعادة تشغيل Dockhaven لتثبيته؟");
+                if (Show(prompt, MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
             }
-            approved = true;
-            var folder = Path.Combine(DataDirectory, "updates");
-            partial = Path.Combine(folder, $"download-{Guid.NewGuid():N}.tmp");
-            await update.DownloadAsync(partial);
             if (_exiting) return;
-            var installer = Path.Combine(folder, "Dockhaven-Setup.exe");
+            approved = true;
+            if (helper is not null)
+            {
+                await helper.PrepareAsync(background);
+                if (_exiting || DeferAutomaticUpdate()) return;
+                if (TryExitForElevatedUpdate(helper)) helper = null; // OnExit now owns the pipe.
+                return;
+            }
+
+            partial = Path.Combine(UpdateDirectory, $"download-{Guid.NewGuid():N}.tmp");
+            using (var fixture = Checks.OpenLocalUpdateFixture())
+            {
+                if (fixture is null) await update!.DownloadAsync(partial);
+                else await update!.DownloadAsync(fixture, partial);
+            }
+            if (_exiting || DeferAutomaticUpdate()) return;
+            var installer = Path.Combine(UpdateDirectory, "Dockhaven-Setup.exe");
             File.Move(partial, installer, overwrite: true);
             _updateInstaller = installer;
             ExitDock();
@@ -116,15 +153,76 @@ public partial class App
         {
             AppLog.Write($"Update failed: {ex.Message}");
             if (!_exiting && !background && (owner is not null || approved))
-                Show(T("Dockhaven could not check or prepare the update. Try again from About Dockhaven.",
-                    "تعذّر على Dockhaven التحقق من التحديث أو تجهيزه. أعد المحاولة من نافذة «عن Dockhaven»."));
+                Show(elevated
+                    ? T("Dockhaven could not hand off the update to your standard Windows session. Reopen Dockhaven without administrator privileges and try again.",
+                        "تعذّر تمرير التحديث إلى جلسة Windows العادية. أعد فتح Dockhaven دون صلاحيات المسؤول وحاول مجددًا.")
+                    : T("Dockhaven could not check or prepare the update. Try again from About Dockhaven.",
+                        "تعذّر على Dockhaven التحقق من التحديث أو تجهيزه. أعد المحاولة من نافذة «عن Dockhaven»."));
         }
         finally
         {
-            if (partial is not null)
-                try { File.Delete(partial); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            helper?.Dispose();
+            if (ReferenceEquals(_elevatedUpdate, helper)) _elevatedUpdate = null;
+            if (partial is not null) DeElevatedLauncher.TryDelete(partial);
             _checkingUpdate = false;
         }
+    }
+
+    private bool TryExitForElevatedUpdate(DeElevatedLauncher helper)
+    {
+        _exiting = true;
+        var dock = _featureDock;
+        dock?.Close();
+        if (_featureDock is not null)
+        {
+            _restartRequested = false;
+            _exiting = false;
+            return false;
+        }
+
+        try { helper.CommitShutdown(); }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or OperationCanceledException or
+            UnauthorizedAccessException or Win32Exception)
+        {
+            // The full dock accepted close, but the app has not shut down. Put the dock back if
+            // the standard session disappeared or its helper stopped accepting the handoff.
+            _exiting = false;
+            if (dock is not null) SyncDisplays();
+            throw;
+        }
+        _elevatedUpdate = helper;
+        Shutdown();
+        return true;
+    }
+
+    private async Task RunStandardUpdateHelperAsync(string pipe, uint parent, uint shell)
+    {
+        try { await DeElevatedLauncher.RunHelperAsync(pipe, parent, shell); Shutdown(); }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException or
+            JsonException or InvalidOperationException or KeyNotFoundException or FormatException or OperationCanceledException or
+            Win32Exception or WaitHandleCannotBeOpenedException)
+        {
+            AppLog.Write($"Standard-user update helper failed: {ex.Message}");
+            Shutdown(1);
+        }
+    }
+
+    private async Task ShowUpdateRestartNoticeAsync()
+    {
+        try
+        {
+            if (DeElevatedLauncher.IsElevated() ||
+                !DeElevatedLauncher.TakeMarker(UpdateDirectory, Version.Parse(AboutWindow.Version), DateTimeOffset.UtcNow)) return;
+        }
+        catch (Win32Exception ex) { AppLog.Write($"Could not check update restart notice: {ex.Message}"); return; }
+
+        for (int attempt = 0; attempt < 10 && !_exiting && FeatureDock is not null && Widgets.Ui.HudHandler is null; attempt++)
+            await Task.Delay(TimeSpan.FromSeconds(1));
+        if (_exiting) return;
+        var notice = T("Dockhaven updated and restarted without administrator rights. Use Run as administrator to elevate again.",
+            "تم تحديث Dockhaven وإعادة تشغيله دون صلاحيات المسؤول. اختر «تشغيل كمسؤول» لرفع الصلاحيات مرة أخرى.");
+        if (Widgets.Ui.HudHandler is not null) Widgets.Ui.ShowHud("IconBell", notice);
+        else MessageBox.Show(notice, "Dockhaven");
     }
 
     private bool StartUpdateInstaller(string installer)
@@ -132,8 +230,7 @@ public partial class App
         try
         {
             var start = new ProcessStartInfo(installer) { UseShellExecute = true };
-            foreach (var argument in new[] { "/SP-", "/SILENT", "/NORESTART", "/DOCKHAVENUPDATE=1",
-                $"/DIR={Path.GetDirectoryName(Environment.ProcessPath)}" })
+            foreach (var argument in DeElevatedLauncher.InstallerArguments(Path.GetDirectoryName(Environment.ProcessPath)!))
                 start.ArgumentList.Add(argument);
             using var process = Process.Start(start);
             if (process is not null) return true;

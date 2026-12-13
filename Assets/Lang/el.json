@@ -989,5 +989,11 @@
  "Searching…": "Αναζήτηση…",
  "Press Enter or double-click to choose.": "Πατήστε Enter ή κάντε διπλό κλικ για να επιλέξετε.",
  "No place found.": "Δεν βρέθηκε μέρος.",
- "The search needs an internet connection.": "Η αναζήτηση απαιτεί σύνδεση στο Διαδίκτυο."
+ "The search needs an internet connection.": "Η αναζήτηση απαιτεί σύνδεση στο Διαδίκτυο.",
+ "LiveWallpaperPause": "Παύση ζωντανής ταπετσαρίας",
+ "LiveWallpaperResume": "Συνέχιση ζωντανής ταπετσαρίας",
+ "SysTopApps": "Κορυφαίες εφαρμογές",
+ "SysMeasuring": "Μέτρηση…",
+ "SysUpdated": "Ενημερώθηκε {0}",
+ "PrayerUpdated": "Ενημερώθηκε {0}"
 }

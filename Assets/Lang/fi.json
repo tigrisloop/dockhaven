@@ -989,5 +989,11 @@
  "Searching…": "Haetaan…",
  "Press Enter or double-click to choose.": "Paina Enter tai kaksoisnapsauta valitaksesi.",
  "No place found.": "Paikkaa ei löytynyt.",
- "The search needs an internet connection.": "Haku vaatii Internet-yhteyden."
+ "The search needs an internet connection.": "Haku vaatii Internet-yhteyden.",
+ "LiveWallpaperPause": "Keskeytä live-taustakuva",
+ "LiveWallpaperResume": "Jatka live-taustakuvaa",
+ "SysTopApps": "Suosituimmat sovellukset",
+ "SysMeasuring": "Mitataan…",
+ "SysUpdated": "Päivitetty {0}",
+ "PrayerUpdated": "Päivitetty {0}"
 }

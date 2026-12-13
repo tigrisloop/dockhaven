@@ -6,65 +6,120 @@ using System.Text;
 
 namespace Dockhaven.Services.Widgets;
 
-/// <summary>One program's share of the processor (all its processes together, e.g. every Chrome tab).</summary>
-internal sealed record CpuUser(string Name, string? Path, double Percent);
+/// <summary>One program's processor share and working set across its processes.</summary>
+internal sealed record CpuUser(string Name, string? Path, double Percent, long WorkingSetBytes = 0);
 
-/// <summary>
-/// Which programs use the processor most: each sample compares every process's processor time with the previous
-/// sample. Only read while someone shows it (the upright CPU widget), every few seconds.
-/// </summary>
 internal static class CpuTop
 {
-    private static readonly Dictionary<int, TimeSpan> Previous = [];
-    private static readonly Dictionary<string, (string Name, string? Path)> Names = new(StringComparer.OrdinalIgnoreCase);
-    private static DateTime _previousAt;
+    private static readonly CpuSampler Default = new();
 
-    /// <summary>The busiest programs since the last call (empty on the first call, which only takes the baseline).</summary>
+    /// <summary>The busiest programs since the previous desktop-widget reading.</summary>
     public static IReadOnlyList<CpuUser> Sample(int count)
     {
 #if DEBUG
-        if (Promo.On) return Promo.CpuUsers();
+        if (Promo.On) return Promo.CpuUsers().Take(count).ToList();
 #endif
-        var now = DateTime.UtcNow;
+        return Default.Sample(count);
+    }
+}
+
+/// <summary>Compares process readings across consecutive samples taken by one caller.</summary>
+internal sealed class CpuSampler
+{
+    internal readonly record struct ProcessReading(int Id, string Name, TimeSpan? ProcessorTime, long WorkingSetBytes,
+        DateTime? StartedAt = null);
+
+    private Dictionary<int, ProcessReading> _previous = [];
+    private readonly Dictionary<string, (string Name, string? Path)> Names = new(StringComparer.OrdinalIgnoreCase);
+    private DateTime _previousAt;
+
+    public DateTime? UpdatedAt { get; private set; }
+
+    public IReadOnlyList<CpuUser> Sample(int count) =>
+        Sample(count, DateTime.UtcNow, Environment.ProcessorCount, ReadProcesses(), Describe);
+
+    internal IReadOnlyList<CpuUser> Sample(int count, DateTime now, int logicalProcessors,
+        IEnumerable<ProcessReading> readings, Func<string, int, (string Name, string? Path)> describe)
+    {
         var elapsed = (now - _previousAt).TotalMilliseconds;
-        var first = _previousAt == default || elapsed > 30000;
-        _previousAt = now;
+        var first = _previousAt == default || elapsed <= 0 || elapsed > 30000;
+        var current = new Dictionary<int, ProcessReading>();
         var totals = new Dictionary<string, (double Ms, int Pid)>(StringComparer.OrdinalIgnoreCase);
-        var seen = new HashSet<int>();
-        foreach (var process in Process.GetProcesses())
+        var workingSets = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        foreach (var process in readings)
         {
-            using (process)
+            var used = 0d;
+            if (process.ProcessorTime is { } time)
             {
-                if (process.Id is 0 or 4) continue; // idle and the kernel
-                TimeSpan time;
-                try { time = process.TotalProcessorTime; }
-                catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or NotSupportedException) { continue; }
-                seen.Add(process.Id);
-                var before = Previous.TryGetValue(process.Id, out var last) ? last : time;
-                Previous[process.Id] = time;
-                if (first) continue;
-                var used = (time - before).TotalMilliseconds;
-                if (used <= 0) continue;
-                var key = process.ProcessName;
-                totals[key] = totals.TryGetValue(key, out var sum) ? (sum.Ms + used, sum.Pid) : (used, process.Id);
+                current[process.Id] = process;
+                if (!first && _previous.TryGetValue(process.Id, out var before) && before.ProcessorTime is { } previousTime)
+                {
+                    if (process.StartedAt is { } startedAt && before.StartedAt is { } priorStart && startedAt != priorStart)
+                        continue;
+                    used = (time - previousTime).TotalMilliseconds;
+                    // A reused PID starts a new baseline and contributes no reading this time.
+                    if (used < 0) continue;
+                }
             }
+            if (first) continue;
+
+            workingSets[process.Name] = workingSets.GetValueOrDefault(process.Name) + process.WorkingSetBytes;
+            if (used <= 0) continue;
+            totals[process.Name] = totals.TryGetValue(process.Name, out var sum)
+                ? (sum.Ms + used, sum.Pid) : (used, process.Id);
         }
-        foreach (var gone in Previous.Keys.Where(id => !seen.Contains(id)).ToList()) Previous.Remove(gone);
-        if (first || elapsed <= 0) return [];
-        var capacity = elapsed * Environment.ProcessorCount;
+
+        _previous = current;
+        _previousAt = now;
+        UpdatedAt = first ? null : now;
         return totals
             .OrderByDescending(t => t.Value.Ms)
             .Take(count)
             .Select(t =>
             {
-                var (name, path) = Describe(t.Key, t.Value.Pid);
-                return new CpuUser(name, path, Math.Min(100, t.Value.Ms / capacity * 100));
+                var (name, path) = describe(t.Key, t.Value.Pid);
+                return new CpuUser(name, path, Share(t.Value.Ms, elapsed, logicalProcessors), workingSets[t.Key]);
             })
             .ToList();
     }
 
+    internal static double Share(double processorMs, double elapsedMs, int logicalProcessors) =>
+        elapsedMs > 0 && logicalProcessors > 0
+            ? Math.Clamp(processorMs / (elapsedMs * logicalProcessors) * 100, 0, 100)
+            : 0;
+
+    private static IEnumerable<ProcessReading> ReadProcesses()
+    {
+        foreach (var process in Process.GetProcesses())
+        {
+            ProcessReading reading;
+            using (process)
+            {
+                if (process.Id is 0 or 4) continue; // idle and the kernel
+                string name;
+                try { name = process.ProcessName; }
+                catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or NotSupportedException) { continue; }
+
+                TimeSpan? time = null;
+                try { time = process.TotalProcessorTime; }
+                catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or NotSupportedException) { }
+
+                DateTime? startedAt = null;
+                try { startedAt = process.StartTime; }
+                catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or NotSupportedException) { }
+
+                var workingSet = 0L;
+                try { workingSet = process.WorkingSet64; }
+                catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or NotSupportedException) { }
+
+                reading = new ProcessReading(process.Id, name, time, workingSet, startedAt);
+            }
+            yield return reading;
+        }
+    }
+
     /// <summary>A readable name ("Google Chrome" rather than "chrome") and the program file for its icon.</summary>
-    private static (string Name, string? Path) Describe(string processName, int pid)
+    private (string Name, string? Path) Describe(string processName, int pid)
     {
         if (Names.TryGetValue(processName, out var known)) return known;
         var path = ImagePath(pid);

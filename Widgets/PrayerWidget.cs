@@ -1,13 +1,10 @@
 using System.Globalization;
-using System.Net.Http;
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Dockhaven.Models;
 using Dockhaven.Services;
-using Dockhaven.Services.Widgets;
 
 namespace Dockhaven.Widgets;
 
@@ -27,9 +24,11 @@ public sealed class PrayerWidget : DockWidget
     private readonly StackPanel _card = new() { FlowDirection = FlowDirection.RightToLeft, Language = System.Windows.Markup.XmlLanguage.GetLanguage("ar-IQ") };
     private readonly DispatcherTimer _timer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(20) };
     private WidgetSettings _settings = new();
-    private Dictionary<string, TimeSpan>? _times;
-    private DateTime _day;
-    private string _key = "";
+    private PrayerSchedule.CachedSchedule? _schedule;
+    private IDisposable? _subscription;
+    private string? _key;
+    private string? _zone;
+    private bool _started;
     private bool _failed;
     private CancellationTokenSource? _load;
 
@@ -52,7 +51,6 @@ public sealed class PrayerWidget : DockWidget
         _popup = new WidgetPopup(_tile);
         _popup.Closed += (_, _) => { _compass?.Stop(); _compass = null; };
         _timer.Tick += (_, _) => Tick();
-        UiText.Current.PropertyChanged += (_, _) => Tick();
     }
 
     public override string Id => WidgetIds.Prayer;
@@ -62,19 +60,28 @@ public sealed class PrayerWidget : DockWidget
 
     public override void Start()
     {
+        if (_started) return;
+        _started = true;
+        UiText.Current.PropertyChanged += LanguageChanged;
+        PrayerSchedule.Refreshed += OnRefreshed;
         Tick();
         _timer.Start();
     }
 
     public override void Stop()
     {
+        if (!_started) return;
+        _started = false;
         _timer.Stop();
-        _load?.Cancel();
+        UiText.Current.PropertyChanged -= LanguageChanged;
+        PrayerSchedule.Refreshed -= OnRefreshed;
+        ReleaseSchedule();
         _popup.Close();
     }
 
     public override void SetLive(bool live)
     {
+        if (!_started) return;
         if (!live)
         {
             _timer.Stop();
@@ -92,65 +99,85 @@ public sealed class PrayerWidget : DockWidget
 
     private static string Name(string key) => UiText.ArabicText("Pray" + key);
 
-    private string CurrentKey() => $"{DateTime.Today:yyyyMMdd}|{_settings.PrayerCity.Trim()}|{_settings.PrayerCountry.Trim()}|{PrayerTimes.Method}|{PrayerTimes.Hanafi}|{(Application.Current as App)?.Prefs.PrayerLocation}";
+    private static CityResult? Location => (Application.Current as App)?.Prefs.PrayerLocation;
+
+    private string CurrentKey(DateTime day) => PrayerSchedule.KeyFor(
+        day, _settings.PrayerCity, _settings.PrayerCountry, PrayerSchedule.LocationKey(Location));
+
+    private PrayerSchedule.CachedSchedule? ScheduleFor(DateTime day) =>
+        _schedule is { } schedule && schedule.Matches(CurrentKey(day), TimeZoneInfo.Local.Id, day)
+            ? schedule : null;
+
+    private void LanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args) => Tick();
+
+    private void ReleaseSchedule()
+    {
+        _load?.Cancel();
+        _load = null;
+        _subscription?.Dispose();
+        _subscription = null;
+        _key = null;
+        _schedule = null;
+    }
+
+    private void OnRefreshed(string key)
+    {
+        if (_key == key && key == CurrentKey(DateTime.Today)) Tick();
+    }
 
     private void Tick()
     {
-        // A new day, a new city or a new method means fetching again.
-        if (_key != CurrentKey())
+        if (!_started) return;
+        var day = DateTime.Today;
+        var key = CurrentKey(day);
+        var zone = TimeZoneInfo.Local.Id;
+        if (_key != key || _zone != zone)
         {
-            _key = CurrentKey();
-            _times = null;
+            ReleaseSchedule();
+            _key = key;
+            _zone = zone;
             _failed = false;
-            _ = LoadAsync();
+            _subscription = PrayerSchedule.Watch(key, () => _started && key == CurrentKey(DateTime.Today), Tick);
+            _ = LoadAsync(key, PrayerSchedule.CreateFetch(key, day, _settings.PrayerCity, _settings.PrayerCountry, Location));
         }
+        _schedule = PrayerSchedule.TryGetCached(key);
+        if (_schedule is not null) _failed = false;
         Render();
     }
 
-    private async Task LoadAsync()
+    private async Task LoadAsync(string key, Func<CancellationToken, Task<Dictionary<string, TimeSpan>>> fetch)
     {
-        _load?.Cancel();
-        var load = _load = new CancellationTokenSource();
-        var day = DateTime.Today;
+        using var load = new CancellationTokenSource();
+        _load = load;
         try
         {
-            var times = await PrayerTimes.FetchAsync(_settings.PrayerCity, _settings.PrayerCountry, day, load.Token);
-            if (load.IsCancellationRequested) return;
-            _times = times;
-            _day = day;
-            _failed = false;
+            await PrayerSchedule.GetAsync(key, fetch, load.Token);
         }
-        catch (OperationCanceledException) when (load.IsCancellationRequested)
+        catch (Exception ex) when (PrayerSchedule.IsFetchFailure(ex))
         {
-            return;
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException or FormatException or ArgumentOutOfRangeException or InvalidOperationException)
-        {
-            if (load.IsCancellationRequested) return;
+            if (load.IsCancellationRequested || key != CurrentKey(DateTime.Today)) return;
             _failed = true;
+            Render();
         }
         finally
         {
             if (_load == load) _load = null;
-            load.Dispose();
         }
-        Render();
     }
 
     /// <summary>The next of the five prayers (sunrise is shown in the card but is not a prayer) and when it starts.</summary>
     private (string Name, DateTime At)? Next()
     {
-        if (_times is null) return null;
         var now = DateTime.Now;
+        if (ScheduleFor(now.Date) is not { } schedule) return null;
         var skipped = Dockhaven.Services.PrayerReminder.Skipped(((App)Application.Current).FeaturePreferences.Current.PrayerSkip);
-        var shown = Names.Where(n => n is not ("Sunrise" or "Midnight") && !skipped.Contains(n)).ToArray();
-        foreach (var name in shown)
+        foreach (var name in PrayerReminder.Prayers)
         {
-            var at = _day + _times[name];
+            if (skipped.Contains(name)) continue;
+            var at = now.Date + schedule.Times[name];
             if (at > now) return (name, at);
         }
-        // After the last one of the day: tomorrow's first is close enough to today's time for a countdown.
-        return (shown[0], _day.AddDays(1) + _times[shown[0]]);
+        return null;
     }
 
     private static string Left(TimeSpan span) => Dockhaven.Services.TimeFormat.Digits(span.TotalHours >= 1
@@ -167,7 +194,7 @@ public sealed class PrayerWidget : DockWidget
         else
         {
             _next.Text = UiText.ArabicText("PrayTitle");
-            _left.Text = UiText.ArabicText(_failed ? "PrayOffline" : "PrayLoading");
+            _left.Text = ScheduleFor(DateTime.Today) is not null ? _next.Text : UiText.ArabicText(_failed ? "PrayOffline" : "PrayLoading");
         }
         _tile.ToolTip = _left.Text;
         if (_popup.IsOpen) Build();
@@ -175,10 +202,19 @@ public sealed class PrayerWidget : DockWidget
 
     private void Build()
     {
+        _compass?.Stop();
+        _compass = null;
         _card.Children.Clear();
-        _card.Children.Add(Ui.Header(UiText.ArabicText("PrayTitle"), () => _popup.Close()));
+        var title = UiText.ArabicText("PrayTitle");
+        var schedule = ScheduleFor(DateTime.Today);
+        if (schedule is not null)
+        {
+            var saved = TimeFormat.Digits(schedule.SavedUtc.LocalDateTime.ToString("HH:mm", CultureInfo.InvariantCulture));
+            title += " · " + UiText.Format("PrayerUpdated", "\u2066" + saved + "\u2069");
+        }
+        _card.Children.Add(Ui.Header(title, () => _popup.Close()));
         var next = Next();
-        if (_times is null)
+        if (schedule is null)
         {
             var message = Ui.Text(UiText.ArabicText(_failed ? "PrayOffline" : "PrayLoading"), 11.5, brushKey: "TextSecondary");
             message.Margin = new Thickness(0, 0, 0, 8);
@@ -190,7 +226,7 @@ public sealed class PrayerWidget : DockWidget
             {
                 var current = next?.Name == name;
                 var row = new DockPanel { Margin = new Thickness(0, 3, 0, 3) };
-                var time = Ui.Text(Dockhaven.Services.TimeFormat.Short(_times[name]), 13, current ? FontWeights.Bold : FontWeights.SemiBold);
+                var time = Ui.Text(TimeFormat.Short(schedule.Times[name]), 13, current ? FontWeights.Bold : FontWeights.SemiBold);
                 time.FlowDirection = FlowDirection.LeftToRight;
                 DockPanel.SetDock(time, Dock.Right);
                 row.Children.Add(time);
@@ -245,11 +281,14 @@ public sealed class PrayerWidget : DockWidget
                 _card.Children.Add(text);
             }
         }
-        if (PrayerTimes.TryGetPlace(_settings.PrayerCity, _settings.PrayerCountry, out var place))
+        var place = ScheduleFor(DateTime.Today)?.Place;
+        if (place is null && Location is { } selected
+            && PrayerSchedule.MatchesPlace(selected, _settings.PrayerCity.Trim(), _settings.PrayerCountry.Trim()))
+            place = selected;
+        if (place is not null)
         {
-            var bearing = Qibla.Bearing(place.Lat, place.Lon);
+            var bearing = Qibla.Bearing(place.Latitude, place.Longitude);
             var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
-            _compass?.Stop();
             _compass = new QiblaCompass(bearing);
             _compass.Start();
             row.Children.Add(_compass);
@@ -285,7 +324,7 @@ public sealed class PrayerWidget : DockWidget
             row.Margin = new Thickness(8, 4, 0, 0);
             row.Cursor = Cursors.Hand;
             row.TextWrapping = TextWrapping.Wrap;
-            row.MouseLeftButtonUp += (_, _) => { setOpen(false); choose(index); _key = ""; Tick(); Build(); };
+            row.MouseLeftButtonUp += (_, _) => { setOpen(false); choose(index); Tick(); };
             _card.Children.Add(row);
         }
     }
@@ -294,6 +333,7 @@ public sealed class PrayerWidget : DockWidget
     {
         if (!_popup.IsOpen)
         {
+            Tick();
             Build();
             _popup.SetContent(_card, 300);
         }

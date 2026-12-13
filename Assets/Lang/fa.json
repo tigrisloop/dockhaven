@@ -990,5 +990,11 @@
  "Searching…": "در حال جستجو…",
  "Press Enter or double-click to choose.": "Enter را فشار دهید یا برای انتخاب دوبار کلیک کنید.",
  "No place found.": "جایی پیدا نشد",
- "The search needs an internet connection.": "جستجو نیاز به اتصال اینترنت دارد."
+ "The search needs an internet connection.": "جستجو نیاز به اتصال اینترنت دارد.",
+ "LiveWallpaperPause": "مکث تصویر زمینه زنده",
+ "LiveWallpaperResume": "از سرگیری تصویر زمینه زنده",
+ "SysTopApps": "برنامه های برتر",
+ "SysMeasuring": "اندازه گیری…",
+ "SysUpdated": "به روز شد {0}",
+ "PrayerUpdated": "به روز شد {0}"
 }

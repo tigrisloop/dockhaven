@@ -1,3 +1,5 @@
+using System.Net.Http;
+using System.Windows.Threading;
 using Dockhaven.Services;
 
 namespace Dockhaven.Tests;
@@ -85,4 +87,197 @@ public class PrayerTimesTests
     [InlineData(3, true, "سني - رابطة العالم الإسلامي")]
     [InlineData(999, false, "")]
     public void MethodName(int id, bool arabic, string expected) => Assert.Equal(expected, PrayerTimes.MethodName(id, arabic));
+
+    [Theory]
+    [InlineData(0, 15)]
+    [InlineData(1, 60)]
+    [InlineData(2, 300)]
+    [InlineData(3, 900)]
+    [InlineData(30, 900)]
+    public void RetryDelayCapsAtFifteenMinutes(int attempt, int seconds) =>
+        Assert.Equal(TimeSpan.FromSeconds(seconds), PrayerSchedule.NextRetryDelay(attempt));
+
+    [Fact]
+    public void ScheduleKeyTrimsInputsAndDistinguishesDatesAndLocations()
+    {
+        var day = new DateTime(2026, 3, 15);
+        var key = PrayerSchedule.KeyFor(day, " بغداد ", " Iraq ", " coordinates ");
+        Assert.Equal($"20260315|بغداد|Iraq|{PrayerTimes.Method}|{PrayerTimes.Hanafi}|coordinates", key);
+        Assert.NotEqual(key, PrayerSchedule.KeyFor(day.AddDays(1), "بغداد", "Iraq", "coordinates"));
+        Assert.NotEqual(key, PrayerSchedule.KeyFor(day, "بغداد", "Iraq", "other coordinates"));
+        Assert.NotEqual(PrayerSchedule.KeyFor(day, "City|District", "Country", ""),
+            PrayerSchedule.KeyFor(day, "City", "District|Country", ""));
+    }
+
+    [Fact]
+    public void CacheRequiresMatchingDayLocationTimeZoneAndCompleteTimes()
+    {
+        var day = new DateTime(2026, 3, 15);
+        var key = PrayerSchedule.KeyFor(day, "Baghdad", "Iraq", "");
+        var times = PrayerTimes.ParseTimings(ShiaLeva);
+        var cached = new PrayerSchedule.CachedSchedule(key, "Arabic Standard Time", DateTimeOffset.UtcNow, times);
+
+        Assert.True(cached.Matches(key, "Arabic Standard Time", day));
+        Assert.False(cached.Matches(key, "Arabic Standard Time", day.AddDays(1)));
+        Assert.False(cached.Matches(key, "UTC", day));
+        Assert.False(cached.Matches(PrayerSchedule.KeyFor(day, "Amarah", "Iraq", ""), "Arabic Standard Time", day));
+        times.Remove("Sunrise");
+        Assert.False(cached.Matches(key, "Arabic Standard Time", day));
+    }
+
+    [Fact]
+    public void SelectedCoordinatesUseTheCountryCodeForLocalizedNames()
+    {
+        var baghdad = new CityResult("بغداد", null, "العراق", "IQ", 33.3152, 44.3661);
+        Assert.True(PrayerSchedule.MatchesPlace(baghdad, "بغداد", "Iraq"));
+        Assert.True(PrayerSchedule.MatchesPlace(baghdad, "بغداد", "IQ"));
+        Assert.False(PrayerSchedule.MatchesPlace(baghdad, "بغداد", "Iran"));
+        Assert.False(PrayerSchedule.MatchesPlace(baghdad, "العمارة", "Iraq"));
+    }
+
+    [Fact]
+    public void ReminderAnnouncesAdvanceAndAtTimeOncePerPrayerDay()
+    {
+        var announced = new HashSet<string>();
+        var day = new DateTime(2026, 3, 15);
+        Assert.True(PrayerReminder.MarkAnnounced(announced, day, "Maghrib", atTime: false));
+        Assert.False(PrayerReminder.MarkAnnounced(announced, day, "Maghrib", atTime: false));
+        Assert.True(PrayerReminder.MarkAnnounced(announced, day, "Maghrib", atTime: true));
+        Assert.False(PrayerReminder.MarkAnnounced(announced, day, "Maghrib", atTime: true));
+        Assert.True(PrayerReminder.MarkAnnounced(announced, day.AddDays(1), "Maghrib", atTime: true));
+    }
+
+    [Fact]
+    public void ReminderSkipsSelectedPrayersAndDropsAlertsOverTwoMinutesLate()
+    {
+        var day = new DateTime(2026, 3, 15);
+        var at = day.AddHours(17);
+        var times = new Dictionary<string, TimeSpan> { ["Maghrib"] = at.TimeOfDay };
+        Assert.Single(PrayerReminder.Due(times, day, day, at.AddSeconds(119), 10));
+        Assert.Empty(PrayerReminder.Due(times, day, day, at.AddSeconds(121), 10));
+        Assert.Empty(PrayerReminder.Due(times, day, day, at, 10, PrayerReminder.Skipped("Maghrib")));
+    }
+
+    [Fact]
+    public Task CancelingOneWaiterLeavesTheSharedFetchRunning() => OnDispatcherAsync(async () =>
+    {
+        var key = PrayerSchedule.KeyFor(DateTime.Today, "Baghdad", "Iraq", "");
+        using var first = PrayerSchedule.Watch(key, () => true, () => { });
+        using var second = PrayerSchedule.Watch(key, () => true, () => { });
+        using var cancel = new CancellationTokenSource();
+        var started = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var result = new TaskCompletionSource<Dictionary<string, TimeSpan>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var canceled = PrayerSchedule.GetAsync(key, token =>
+        {
+            started.SetResult(token);
+            return result.Task;
+        }, cancel.Token);
+        var shared = PrayerSchedule.GetAsync(key, _ => throw new Exception("Duplicate fetch."), CancellationToken.None);
+        var fetchToken = await started.Task;
+
+        cancel.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => canceled);
+        Assert.False(fetchToken.IsCancellationRequested);
+        var times = PrayerTimes.ParseTimings(ShiaLeva);
+        result.SetResult(times);
+        Assert.Same(times, await shared);
+        Assert.Same(times, PrayerSchedule.TryGetCached(key)?.Times);
+    });
+
+    [Fact]
+    public Task ReconnectBurstRetriesOnceAndPublishesOnTheDispatcher() => OnDispatcherAsync(async () =>
+    {
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        var key = PrayerSchedule.KeyFor(DateTime.Today, "Baghdad", "Iraq", "");
+        using var subscription = PrayerSchedule.Watch(key, () => true, () => { });
+        var refreshed = new TaskCompletionSource<(string Key, bool OnDispatcher)>(TaskCreationOptions.RunContinuationsAsynchronously);
+        void OnRefresh(string refreshedKey) => refreshed.TrySetResult((refreshedKey, dispatcher.CheckAccess()));
+        PrayerSchedule.Refreshed += OnRefresh;
+        try
+        {
+            var attempts = 0;
+            await Assert.ThrowsAsync<HttpRequestException>(() => PrayerSchedule.GetAsync(key, _ =>
+            {
+                if (++attempts == 1) throw new HttpRequestException("Offline");
+                return Task.FromResult(PrayerTimes.ParseTimings(ShiaLeva));
+            }, CancellationToken.None));
+
+            for (var i = 0; i < 3; i++) PrayerSchedule.QueueWake();
+            Assert.Equal((key, true), await refreshed.Task);
+            Assert.Equal(2, attempts);
+            Assert.NotNull(PrayerSchedule.TryGetCached(key));
+        }
+        finally { PrayerSchedule.Refreshed -= OnRefresh; }
+    });
+
+    [Fact]
+    public Task AReplyFromThePriorLocationIsDiscarded() => OnDispatcherAsync(async () =>
+    {
+        var oldKey = PrayerSchedule.KeyFor(DateTime.Today, "Baghdad", "Iraq", "");
+        var newKey = PrayerSchedule.KeyFor(DateTime.Today, "Amarah", "Iraq", "");
+        var activeKey = oldKey;
+        using var oldSubscription = PrayerSchedule.Watch(oldKey, () => activeKey == oldKey, () => { });
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var result = new TaskCompletionSource<Dictionary<string, TimeSpan>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pending = PrayerSchedule.GetAsync(oldKey, _ =>
+        {
+            started.SetResult();
+            return result.Task;
+        }, CancellationToken.None);
+        await started.Task;
+        activeKey = newKey;
+
+        using var newSubscription = PrayerSchedule.Watch(newKey, () => activeKey == newKey, () => { });
+        var times = PrayerTimes.ParseTimings(MuslimWorldLeague);
+        await PrayerSchedule.GetAsync(newKey, _ => Task.FromResult(times), CancellationToken.None);
+        result.SetResult(PrayerTimes.ParseTimings(ShiaLeva));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+        Assert.Null(PrayerSchedule.TryGetCached(oldKey));
+        Assert.Same(times, PrayerSchedule.TryGetCached(newKey)?.Times);
+    });
+
+    [Fact]
+    public Task LeavingTheLastSubscriptionCancelsTheActiveRequest() => OnDispatcherAsync(async () =>
+    {
+        var key = PrayerSchedule.KeyFor(DateTime.Today, "Baghdad", "Iraq", "");
+        using var subscription = PrayerSchedule.Watch(key, () => true, () => { });
+        var started = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pending = PrayerSchedule.GetAsync(key, async token =>
+        {
+            started.SetResult(token);
+            await Task.Delay(Timeout.InfiniteTimeSpan, token);
+            return PrayerTimes.ParseTimings(ShiaLeva);
+        }, CancellationToken.None);
+        var fetchToken = await started.Task;
+
+        subscription.Dispose();
+
+        Assert.True(fetchToken.IsCancellationRequested);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+        Assert.Null(PrayerSchedule.TryGetCached(key));
+    });
+
+    private static Task OnDispatcherAsync(Func<Task> test)
+    {
+        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            var dispatcher = Dispatcher.CurrentDispatcher;
+            dispatcher.InvokeAsync(async () =>
+            {
+                try
+                {
+                    await test().WaitAsync(TimeSpan.FromSeconds(10));
+                    finished.TrySetResult();
+                }
+                catch (Exception ex) { finished.TrySetException(ex); }
+                finally { dispatcher.BeginInvokeShutdown(DispatcherPriority.Background); }
+            });
+            Dispatcher.Run();
+        }) { IsBackground = true };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        return finished.Task.WaitAsync(TimeSpan.FromSeconds(15));
+    }
 }

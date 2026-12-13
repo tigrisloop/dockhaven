@@ -980,5 +980,11 @@
  "Searching…": "กำลังค้นหา...",
  "Press Enter or double-click to choose.": "กด Enter หรือดับเบิลคลิกเพื่อเลือก",
  "No place found.": "ไม่พบสถานที่",
- "The search needs an internet connection.": "การค้นหาจำเป็นต้องมีการเชื่อมต่ออินเทอร์เน็ต"
+ "The search needs an internet connection.": "การค้นหาจำเป็นต้องมีการเชื่อมต่ออินเทอร์เน็ต",
+ "LiveWallpaperPause": "หยุดวอลล์เปเปอร์สดชั่วคราว",
+ "LiveWallpaperResume": "ดำเนินการต่อวอลล์เปเปอร์สด",
+ "SysTopApps": "แอพยอดนิยม",
+ "SysMeasuring": "กำลังวัด...",
+ "SysUpdated": "อัปเดต {0}",
+ "PrayerUpdated": "อัปเดต {0}"
 }

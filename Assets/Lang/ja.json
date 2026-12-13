@@ -980,5 +980,11 @@
  "Searching…": "検索中…",
  "Press Enter or double-click to choose.": "Enter キーを押すか、ダブルクリックして選択します。",
  "No place found.": "場所が見つかりません。",
- "The search needs an internet connection.": "検索にはインターネット接続が必要です。"
+ "The search needs an internet connection.": "検索にはインターネット接続が必要です。",
+ "LiveWallpaperPause": "ライブ壁紙を一時停止する",
+ "LiveWallpaperResume": "ライブ壁紙を再開します",
+ "SysTopApps": "人気のアプリ",
+ "SysMeasuring": "測定中…",
+ "SysUpdated": "{0} を更新しました",
+ "PrayerUpdated": "{0} を更新しました"
 }

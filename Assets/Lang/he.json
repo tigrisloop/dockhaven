@@ -996,5 +996,11 @@
  "Searching…": "מחפש...",
  "Press Enter or double-click to choose.": "הקש Enter או לחץ פעמיים כדי לבחור.",
  "No place found.": "לא נמצא מקום.",
- "The search needs an internet connection.": "החיפוש צריך חיבור לאינטרנט."
+ "The search needs an internet connection.": "החיפוש צריך חיבור לאינטרנט.",
+ "LiveWallpaperPause": "השהה טפט חי",
+ "LiveWallpaperResume": "המשך טפט חי",
+ "SysTopApps": "אפליקציות מובילות",
+ "SysMeasuring": "מדידה...",
+ "SysUpdated": "עודכן {0}",
+ "PrayerUpdated": "עודכן {0}"
 }

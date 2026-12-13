@@ -999,5 +999,11 @@
  "Searching…": "Pretraživanje…",
  "Press Enter or double-click to choose.": "Pritisnite Enter ili dvokliknite za odabir.",
  "No place found.": "Nije pronađeno mjesto.",
- "The search needs an internet connection.": "Za pretraživanje je potrebna internetska veza."
+ "The search needs an internet connection.": "Za pretraživanje je potrebna internetska veza.",
+ "LiveWallpaperPause": "Pauziraj živu pozadinu",
+ "LiveWallpaperResume": "Nastavi živu pozadinu",
+ "SysTopApps": "Najbolje aplikacije",
+ "SysMeasuring": "Mjerenje...",
+ "SysUpdated": "Ažurirano {0}",
+ "PrayerUpdated": "Ažurirano {0}"
 }

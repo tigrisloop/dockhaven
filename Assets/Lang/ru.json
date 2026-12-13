@@ -1008,5 +1008,11 @@
  "Searching…": "Поиск…",
  "Press Enter or double-click to choose.": "Нажмите Enter или дважды щелкните, чтобы выбрать.",
  "No place found.": "Место не найдено.",
- "The search needs an internet connection.": "Для поиска требуется подключение к Интернету."
+ "The search needs an internet connection.": "Для поиска требуется подключение к Интернету.",
+ "LiveWallpaperPause": "Приостановить живые обои",
+ "LiveWallpaperResume": "Возобновить живые обои",
+ "SysTopApps": "Топ приложений",
+ "SysMeasuring": "Измерение…",
+ "SysUpdated": "Обновлено {0}",
+ "PrayerUpdated": "Обновлено {0}"
 }

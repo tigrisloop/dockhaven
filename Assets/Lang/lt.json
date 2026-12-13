@@ -999,5 +999,11 @@
  "Searching…": "Ieškoma…",
  "Press Enter or double-click to choose.": "Paspauskite Enter arba dukart spustelėkite, kad pasirinktumėte.",
  "No place found.": "Vieta nerasta.",
- "The search needs an internet connection.": "Paieškai reikalingas interneto ryšys."
+ "The search needs an internet connection.": "Paieškai reikalingas interneto ryšys.",
+ "LiveWallpaperPause": "Pristabdyti tiesioginį ekrano foną",
+ "LiveWallpaperResume": "Tęsti tiesioginį ekrano foną",
+ "SysTopApps": "Populiariausios programos",
+ "SysMeasuring": "Matuojama…",
+ "SysUpdated": "Atnaujinta {0}",
+ "PrayerUpdated": "Atnaujinta {0}"
 }

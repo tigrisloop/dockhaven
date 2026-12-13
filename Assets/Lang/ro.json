@@ -999,5 +999,11 @@
  "Searching…": "Se caută…",
  "Press Enter or double-click to choose.": "Apăsați Enter sau faceți dublu clic pentru a alege.",
  "No place found.": "Nu a fost găsit niciun loc.",
- "The search needs an internet connection.": "Căutarea necesită o conexiune la internet."
+ "The search needs an internet connection.": "Căutarea necesită o conexiune la internet.",
+ "LiveWallpaperPause": "Întrerupeți imaginea de fundal animată",
+ "LiveWallpaperResume": "Reluați imaginea de fundal animată",
+ "SysTopApps": "Top aplicații",
+ "SysMeasuring": "Măsurând…",
+ "SysUpdated": "Actualizat {0}",
+ "PrayerUpdated": "Actualizat {0}"
 }

@@ -990,5 +990,11 @@
  "Searching…": "खोज रहे हैं...",
  "Press Enter or double-click to choose.": "चुनने के लिए Enter दबाएँ या डबल-क्लिक करें।",
  "No place found.": "कोई जगह नहीं मिली.",
- "The search needs an internet connection.": "खोज के लिए इंटरनेट कनेक्शन की आवश्यकता है."
+ "The search needs an internet connection.": "खोज के लिए इंटरनेट कनेक्शन की आवश्यकता है.",
+ "LiveWallpaperPause": "लाइव वॉलपेपर रोकें",
+ "LiveWallpaperResume": "लाइव वॉलपेपर फिर से शुरू करें",
+ "SysTopApps": "शीर्ष ऐप्स",
+ "SysMeasuring": "माप रहा हूँ...",
+ "SysUpdated": "अद्यतन {0}",
+ "PrayerUpdated": "अद्यतन {0}"
 }

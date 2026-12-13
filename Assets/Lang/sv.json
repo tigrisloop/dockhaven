@@ -989,5 +989,11 @@
  "Searching…": "Söker...",
  "Press Enter or double-click to choose.": "Tryck på Retur eller dubbelklicka för att välja.",
  "No place found.": "Ingen plats hittades.",
- "The search needs an internet connection.": "Sökningen kräver en internetanslutning."
+ "The search needs an internet connection.": "Sökningen kräver en internetanslutning.",
+ "LiveWallpaperPause": "Pausa levande bakgrundsbild",
+ "LiveWallpaperResume": "Återuppta levande bakgrundsbild",
+ "SysTopApps": "Toppappar",
+ "SysMeasuring": "Mäter...",
+ "SysUpdated": "Uppdaterade {0}",
+ "PrayerUpdated": "Uppdaterade {0}"
 }

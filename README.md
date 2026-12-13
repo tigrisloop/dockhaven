@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/images/logo.png" alt="Dockhaven logo" width="96" />
+<h1>
+  <img src="docs/images/harbor-d.png" alt="Dockhaven" width="800" />
+</h1>
 
-# Dockhaven
-
-**A frosted-glass dock, widget bar and Start launcher for Windows 11.**
+**Dockhaven brings a frosted-glass dock, widgets and a Start launcher to Windows 11.**
 
 Free · open source · no account · no telemetry
 
@@ -17,7 +17,9 @@ Free · open source · no account · no telemetry
 [![Issues](https://img.shields.io/github/issues/tigrisloop/dockhaven)](https://github.com/tigrisloop/dockhaven/issues)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-**[Download for Windows 11](https://github.com/tigrisloop/dockhaven/releases/latest)** · **[Watch the full tour (3:04)](docs/media/dockhaven-tour.mp4?raw=true)** · [Features](#features) · [Install](#install) · [Build](#build-from-source) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+Dockhaven 1.1.5 · **[Windows installer](https://github.com/tigrisloop/dockhaven/releases/download/v1.1.5/Dockhaven-Setup-1.1.5.exe)** · **[Portable ZIP](https://github.com/tigrisloop/dockhaven/releases/download/v1.1.5/Dockhaven-Portable-1.1.5.zip)** · [All releases](https://github.com/tigrisloop/dockhaven/releases)
+
+**[Watch the full tour (3:04)](docs/media/dockhaven-tour.mp4?raw=true)** · [Features](#features) · [Install](#install) · [Build](#build-from-source) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 <a href="docs/media/dockhaven-tour.mp4?raw=true">
   <img src="docs/media/showcase.webp" alt="Watch the Dockhaven tour featuring icon magnification, app search, Alt+Tab, weather, music and themes" width="800" />
@@ -120,7 +122,10 @@ Buttons, boxes, widget tiles and app icons have names for screen readers such as
 
 ## Install
 
-Download the self-contained installer from the [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). It installs for your Windows user account, adds Start menu shortcuts and an uninstaller, and can start with Windows.
+Choose an edition from the [latest release](https://github.com/tigrisloop/dockhaven/releases/latest). Both include the .NET runtime and the same dock features.
+
+- **Installer** — Run the setup file to install for your Windows account, add Start menu shortcuts and choose whether Dockhaven starts with Windows.
+- **Portable** — Extract the ZIP and run `Dockhaven.exe`. Keep `Dockhaven Recovery.exe` beside it so you can restore the Windows taskbar.
 
 **Requirements:** Windows 11, 64-bit. Windows 10 is not supported yet; testers can follow [Testing on Windows 10](CONTRIBUTING.md#testing-on-windows-10).
 
@@ -132,7 +137,7 @@ On a fresh profile the installer offers to replace the Windows taskbar. You can 
 
 ### Updates
 
-Installed copies check GitHub 20 seconds after startup and every 6 hours, and from **Settings → About Dockhaven → Check for updates**. Each new release is announced once (turn this off in **Settings → App options → Updates**). Dockhaven asks before downloading unless you switch on **Install updates automatically** (off by default; skipped while a full-screen app is in front). It verifies the installer's SHA-256, then closes and runs it. Once the package is listed in winget, `winget upgrade tigrisloop.Dockhaven` also works. For the portable edition, download the matching ZIP from Releases and extract it to a folder. To update it, replace its files while Dockhaven is closed.
+Installed copies check GitHub 20 seconds after startup and every 6 hours, and from **Settings → About Dockhaven → Check for updates**. Each new release is announced once (turn this off in **Settings → App options → Updates**). Dockhaven asks before downloading unless you switch on **Install updates automatically** (off by default; skipped while a full-screen app is in front). It verifies the installer's SHA-256, then closes and runs it. Once the package is listed in winget, `winget upgrade tigrisloop.Dockhaven` also works. To update a portable copy, close Dockhaven and extract the new ZIP into its folder.
 
 ## Built with
 
@@ -204,13 +209,11 @@ Dockhaven ships a CC0 (public domain) azan recording. If you have a Shia azan re
 
 ## Logo
 
-The Dockhaven mark is a continuous-corner (squircle) app icon: a glass dock with the middle icon magnified, the same motion the app is known for. Its gradient (blue `#6FB8FF`, violet `#7C5CF2`, pink `#F0629E`) is the app's accent palette. It is original artwork released under the project's MIT licence.
+**Harbor D** folds a ribbon of glass into the first letter of Dockhaven. Its lower edge forms a shelf for a single app tile, echoing the way icons lift as you move across the dock.
 
-<p align="center">
-  <img src="docs/images/logo.png" alt="Dockhaven logo, 1024 px" width="140" />
-</p>
+The wordmark sits on navy `#08132C`. The glass blends sky blue `#6FB8FF`, violet `#7C5CF2` and a rose highlight `#F0629E`. [Download the Harbor D banner](docs/images/harbor-d.png)
 
-Source files: [`docs/images/logo.svg`](docs/images/logo.svg) (vector), [`docs/images/logo.png`](docs/images/logo.png) (1024 px) and [`Assets/Dockhaven.ico`](Assets/Dockhaven.ico) (16 to 256 px, used by the app and installer).
+The Windows app and installer still use the earlier icon with three tiles. [Windows icon](Assets/Dockhaven.ico) · [Icon source](docs/images/logo.svg) · [PNG](docs/images/logo.png)
 
 ## Contributing
 

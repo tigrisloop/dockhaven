@@ -980,5 +980,11 @@
  "Searching…": "正在尋找...",
  "Press Enter or double-click to choose.": "按 Enter 或雙擊選擇。",
  "No place found.": "沒有找到地方。",
- "The search needs an internet connection.": "搜尋需要網路連線。"
+ "The search needs an internet connection.": "搜尋需要網路連線。",
+ "LiveWallpaperPause": "暫停動態壁紙",
+ "LiveWallpaperResume": "恢復動態壁紙",
+ "SysTopApps": "熱門應用",
+ "SysMeasuring": "測量…",
+ "SysUpdated": "已更新 {0}",
+ "PrayerUpdated": "已更新 {0}"
 }

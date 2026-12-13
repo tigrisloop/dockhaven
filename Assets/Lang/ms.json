@@ -980,5 +980,11 @@
  "Searching…": "Mencari…",
  "Press Enter or double-click to choose.": "Tekan Enter atau klik dua kali untuk memilih.",
  "No place found.": "Tiada tempat ditemui.",
- "The search needs an internet connection.": "Carian memerlukan sambungan internet."
+ "The search needs an internet connection.": "Carian memerlukan sambungan internet.",
+ "LiveWallpaperPause": "Jeda kertas dinding langsung",
+ "LiveWallpaperResume": "Sambung semula kertas dinding langsung",
+ "SysTopApps": "Apl teratas",
+ "SysMeasuring": "Mengukur…",
+ "SysUpdated": "Dikemas kini {0}",
+ "PrayerUpdated": "Dikemas kini {0}"
 }

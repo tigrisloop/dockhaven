@@ -984,5 +984,11 @@
  "Searching…": "Searching…",
  "Press Enter or double-click to choose.": "Press Enter or double-click to choose.",
  "No place found.": "No place found.",
- "The search needs an internet connection.": "The search needs an internet connection."
+ "The search needs an internet connection.": "The search needs an internet connection.",
+ "LiveWallpaperPause": "Pause live wallpaper",
+ "LiveWallpaperResume": "Resume live wallpaper",
+ "SysTopApps": "Top apps",
+ "SysMeasuring": "Measuring…",
+ "SysUpdated": "Updated {0}",
+ "PrayerUpdated": "Updated {0}"
 }

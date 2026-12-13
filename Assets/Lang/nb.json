@@ -989,5 +989,11 @@
  "Searching…": "Søker …",
  "Press Enter or double-click to choose.": "Trykk Enter eller dobbeltklikk for å velge.",
  "No place found.": "Ingen plass funnet.",
- "The search needs an internet connection.": "Søket trenger en internettforbindelse."
+ "The search needs an internet connection.": "Søket trenger en internettforbindelse.",
+ "LiveWallpaperPause": "Sett levende bakgrunnsbilde på pause",
+ "LiveWallpaperResume": "Gjenoppta levende bakgrunnsbilde",
+ "SysTopApps": "Topp apper",
+ "SysMeasuring": "Måler …",
+ "SysUpdated": "Oppdatert {0}",
+ "PrayerUpdated": "Oppdatert {0}"
 }

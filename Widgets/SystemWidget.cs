@@ -7,12 +7,14 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using Dockhaven.Models;
 using Dockhaven.Services;
+using Dockhaven.Services.Widgets;
 
 namespace Dockhaven.Widgets;
 
 /// <summary>CPU, memory and (with an NVIDIA card) video memory load as small rings that turn green → yellow → orange → red as load rises.</summary>
 public sealed class SystemWidget : DockWidget
 {
+    private const int TopAppCount = 5;
     private readonly Button _tile;
     private readonly WidgetPopup _popup;
     private readonly DispatcherTimer _timer;
@@ -31,6 +33,9 @@ public sealed class SystemWidget : DockWidget
     private ulong _lastTotal;
     private double _cpu;
     private MemoryStatus _memory;
+    private CpuSampler _cpuSampler = new();
+    private IReadOnlyList<CpuUser> _topApps = [];
+    private DateTime? _topAppsUpdated;
 
     public SystemWidget()
     {
@@ -117,7 +122,20 @@ public sealed class SystemWidget : DockWidget
         if (GlobalMemoryStatusEx(ref memory)) _memory = memory;
         _ = SampleGpuAsync();
         Render();
-        if (_popup.IsOpen) BuildPopup();
+        if (!_popup.IsOpen) return;
+#if DEBUG
+        if (Promo.On)
+        {
+            _topApps = Promo.CpuUsers().Take(TopAppCount).ToList();
+            _topAppsUpdated = DateTime.UtcNow;
+        }
+        else
+#endif
+        {
+            _topApps = _cpuSampler.Sample(TopAppCount);
+            _topAppsUpdated = _cpuSampler.UpdatedAt;
+        }
+        BuildPopup();
     }
 
     private async Task SampleGpuAsync()
@@ -202,7 +220,13 @@ public sealed class SystemWidget : DockWidget
 
     private void TogglePopup()
     {
-        if (!_popup.IsOpen) BuildPopup();
+        if (!_popup.IsOpen)
+        {
+            _cpuSampler = new CpuSampler();
+            _topApps = [];
+            _topAppsUpdated = null;
+            BuildPopup();
+        }
         _popup.Toggle();
     }
 
@@ -226,6 +250,8 @@ public sealed class SystemWidget : DockWidget
             root.Children.Add(Card("VRAM", UiText.Percent(card.Percent), card.Percent,
                 $"{card.Name} · {card.UsedMb / 1024:0.0} / {card.TotalMb / 1024:0.0} GB"));
 
+        root.Children.Add(BuildTopApps());
+
         var uptime = TimeSpan.FromMilliseconds(Environment.TickCount64);
         var footer = Ui.Text(string.Format(CultureInfo.CurrentCulture, UiText.Get("SysUptime"), (int)uptime.TotalDays, uptime.Hours, uptime.Minutes),
             11, brushKey: "TextSecondary");
@@ -241,6 +267,45 @@ public sealed class SystemWidget : DockWidget
         };
         root.Children.Add(taskManager);
         _popup.SetContent(root, 280);
+    }
+
+    private FrameworkElement BuildTopApps()
+    {
+        var stack = new StackPanel { Margin = new Thickness(2, 4, 2, 8) };
+        var heading = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
+        var caption = _topAppsUpdated is { } updated
+            ? UiText.Format("SysUpdated", TimeFormat.Short(updated.ToLocalTime(), seconds: true))
+            : UiText.Get("SysMeasuring");
+        var status = Ui.Text(caption, 11, brushKey: "TextSecondary");
+        DockPanel.SetDock(status, Dock.Right);
+        heading.Children.Add(status);
+        heading.Children.Add(Ui.Text(UiText.Get("SysTopApps"), 12.5, FontWeights.SemiBold));
+        stack.Children.Add(heading);
+
+        for (var index = 0; index < TopAppCount; index++)
+        {
+            var row = new DockPanel { Height = 20 };
+            if (index < _topApps.Count)
+            {
+                var app = _topApps[index];
+                var memory = (app.WorkingSetBytes / 1048576d).ToString("0", CultureInfo.CurrentCulture);
+                var reading = Ui.Text($"{TimeFormat.Digits(UiText.Percent(app.Percent))} · {TimeFormat.Digits(memory)} MB", 11,
+                    brushKey: "TextSecondary");
+                reading.Margin = new Thickness(8, 0, 0, 0);
+                DockPanel.SetDock(reading, Dock.Right);
+                row.Children.Add(reading);
+                var name = Ui.Text(app.Name, 11);
+                name.TextTrimming = TextTrimming.CharacterEllipsis;
+                row.Children.Add(name);
+                row.ToolTip = app.Name;
+            }
+            else
+            {
+                row.Children.Add(Ui.Text("–", 11, brushKey: "TextSecondary"));
+            }
+            stack.Children.Add(row);
+        }
+        return stack;
     }
 
     private static FrameworkElement Card(string title, string value, double percent, string detail)

@@ -34,6 +34,14 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (e.Args.FirstOrDefault() == DeElevatedLauncher.HelperSwitch)
+        {
+            if (e.Args is [_, var pipe, var parent, var shell] &&
+                uint.TryParse(parent, out var parentPid) && uint.TryParse(shell, out var shellPid))
+                _ = RunStandardUpdateHelperAsync(pipe, parentPid, shellPid);
+            else Shutdown(1);
+            return;
+        }
         SetCurrentProcessExplicitAppUserModelID(Preferences.AppName);
         if (e.Args is ["--report-issue"])
         {
@@ -184,6 +192,8 @@ public partial class App : Application
         if (Smoke) RunChecks(_smokeReport!);
         else if (e.Args.FirstOrDefault() == "--files") ShowFiles(e.Args.ElementAtOrDefault(1));
         else if (e.Args.Contains("--settings")) _ = Dispatcher.InvokeAsync(async () => { await Task.Delay(3500); if (FeatureDock is { } dock) dock.OpenFeatureSettings(); else ShowSettings(); }); // open Settings at start
+        if (!Smoke && e.Args.Contains("--restart"))
+            _ = Dispatcher.InvokeAsync(ShowUpdateRestartNoticeAsync, DispatcherPriority.ApplicationIdle);
         if (!Smoke && ReleaseUpdate.IsRepository(ReleaseUpdate.Repository)) _ = CheckForUpdatesAfterStartupAsync();
     }
 
@@ -377,6 +387,11 @@ public partial class App : Application
         _recoveryExit?.Dispose();
         _instance?.Dispose();
         base.OnExit(e);
+        if (_elevatedUpdate is { } handoff)
+        {
+            handoff.Dispose();
+            return;
+        }
         if (_updateInstaller is { } installer)
         {
             if (StartUpdateInstaller(installer)) return;

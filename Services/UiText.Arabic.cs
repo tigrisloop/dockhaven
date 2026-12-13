@@ -6,6 +6,12 @@ public sealed partial class UiText
 {
     private static readonly IReadOnlyDictionary<string, string> Arabic = new Dictionary<string, string>
     {
+        ["LiveWallpaperPause"] = "إيقاف الخلفية المتحركة مؤقتًا",
+        ["LiveWallpaperResume"] = "استئناف الخلفية المتحركة",
+        ["SysTopApps"] = "التطبيقات الأكثر استخدامًا للمعالج",
+        ["SysMeasuring"] = "جارٍ القياس…",
+        ["SysUpdated"] = "آخر تحديث {0}",
+        ["PrayerUpdated"] = "آخر تحديث {0}",
         ["Settings"] = "الإعدادات",
         ["SettingsTitle"] = "إعدادات Dockhaven",
         ["ExtraDockTab"] = "إضافات الشريط",

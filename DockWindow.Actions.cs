@@ -39,6 +39,15 @@ internal sealed partial class DockWindow
         TrackMenu(menu);
         menu.Items.Clear();
         Add(menu, _app.T("Settings", "الإعدادات"), _app.ShowSettings);
+        if (_app.FeaturePreferences.Current.LiveWallpaper)
+        {
+            var paused = LiveWallpaper.UserPaused;
+            Add(menu, UiText.Get(paused ? "LiveWallpaperResume" : "LiveWallpaperPause"), () =>
+            {
+                var current = _app.FeaturePreferences.Current;
+                if (current.LiveWallpaper) LiveWallpaper.SetUserPaused(!paused, current.LiveWallpaperPath);
+            });
+        }
         Add(menu, _app.T("Files", "الملفات"), () => _app.ShowFiles());
         var displayMenu = new MenuItem { Header = _app.T("This display’s dock", "شريط هذه الشاشة") };
         menu.Items.Add(displayMenu);

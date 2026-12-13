@@ -989,5 +989,11 @@
  "Searching…": "தேடுகிறது…",
  "Press Enter or double-click to choose.": "தேர்வு செய்ய Enter ஐ அழுத்தவும் அல்லது இருமுறை கிளிக் செய்யவும்.",
  "No place found.": "இடம் கிடைக்கவில்லை.",
- "The search needs an internet connection.": "தேடலுக்கு இணைய இணைப்பு தேவை."
+ "The search needs an internet connection.": "தேடலுக்கு இணைய இணைப்பு தேவை.",
+ "LiveWallpaperPause": "நேரடி வால்பேப்பரை இடைநிறுத்தவும்",
+ "LiveWallpaperResume": "நேரடி வால்பேப்பரை மீண்டும் தொடங்கவும்",
+ "SysTopApps": "சிறந்த பயன்பாடுகள்",
+ "SysMeasuring": "அளவிடுகிறது…",
+ "SysUpdated": "புதுப்பிக்கப்பட்டது {0}",
+ "PrayerUpdated": "புதுப்பிக்கப்பட்டது {0}"
 }
