@@ -59,3 +59,22 @@ Four desktop-suite runs of the development build failed in different places (Tas
 ### Not part of 1.1.6
 
 F12 (extra All Apps commands), the vector (SVG) redraw of the icon and its export tooling (Inkscape is not installed; the icons were rendered from the approved artwork with `tools/make_harbor_icons.py`), the F16 `IFileOperation` spike and F17/F18. F06 was closed because the weather providers returned good data in the baseline and no defect was reported.
+
+## Final review round (2026-12-13)
+
+Plan cross-check (Sonnet subagent), size advice (Opus advisor) and a three-pass code review of the whole branch (`cnp-scan-pr`, three Sonnet subagents; 54 candidates, 37 findings). 26 findings were fixed and re-tested. The 11 that remain are low-risk and listed in `.cnp/runs/2026-12-13T18-39-39-038Z-a498b7/findings.json` as needs-validation (accepted plan rules, cosmetic cases, or behavior by design).
+
+Most important fixes: phone and headset USB toasts could never fire; the prayer tile went blank from Isha to midnight; the clock style stopped updating after a hide and show; the portable About link pointed at a file that is no longer published; a manual update waited for the download before saying a copy was running; a skipped file conflict was reported as Done.
+
+| Check | Result |
+|---|---|
+| Unit tests | 319 passed |
+| Language files | 37, 0 problems |
+| Published portable `--check-updater` | Pass |
+| Published portable `--check` | 85 PASS, `PASS all checks.` |
+| Single setup file, silent `/PORTABLE=1` into a temp folder | Copied only `Dockhaven.exe`, `Dockhaven Recovery.exe`, `LICENSE`, `THIRD_PARTY_NOTICES.md`. No uninstaller, no registry change, startup entry unchanged. |
+| Single setup file, Install edition | Compiles. Not run on this PC: it would replace the installed copy and its registration. |
+
+Size: the installer is 72.7 MB and `Dockhaven.exe` 78.2 MB. Dropping the framework's translated folders saved 3.4 MB but also removed built-in WPF text in other languages, so that setting was reverted. Rust or Go would not reduce size or memory (the runtime and WPF libraries dominate); see the advisor note in the plan.
+
+Not run: the GPT-6.3 Astra advisor and GPT-6.2 Sol subagents named in the plan (this session used Claude Opus 5.5, Sonnet 5.5).
