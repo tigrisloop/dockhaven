@@ -125,7 +125,7 @@ Buttons, boxes, widget tiles and app icons have names for screen readers such as
 Choose an edition from the [latest release](https://github.com/tigrisloop/dockhaven/releases/latest). Both include the .NET runtime and the same dock features.
 
 - **Installer** — Run the setup file to install for your Windows account, add Start menu shortcuts and choose whether Dockhaven starts with Windows.
-- **Portable** — Extract the ZIP and run `Dockhaven.exe`. Keep `Dockhaven Recovery.exe` beside it so you can restore the Windows taskbar.
+- **Portable** — Run the same `Dockhaven-Setup` file and choose **Portable** on the first page. It only copies `Dockhaven.exe` and `Dockhaven Recovery.exe` to the folder you pick: no registry changes, no shortcuts and no uninstaller. Keep both files together so you can restore the Windows taskbar. For a silent portable copy, run the setup with `/PORTABLE=1 /VERYSILENT /DIR="C:\Tools\Dockhaven"`.
 
 **Requirements:** Windows 11, 64-bit. Windows 10 is not supported yet; testers can follow [Testing on Windows 10](CONTRIBUTING.md#testing-on-windows-10).
 
@@ -137,7 +137,7 @@ On a fresh profile the installer offers to replace the Windows taskbar. You can 
 
 ### Updates
 
-Installed copies check GitHub 20 seconds after startup and every 6 hours, and from **Settings → About Dockhaven → Check for updates**. Each new release is announced once (turn this off in **Settings → App options → Updates**). Dockhaven asks before downloading unless you switch on **Install updates automatically** (off by default; skipped while a full-screen app is in front). It verifies the installer's SHA-256, then closes and runs it. Once the package is listed in winget, `winget upgrade tigrisloop.Dockhaven` also works. To update a portable copy, close Dockhaven and extract the new ZIP into its folder.
+Installed copies check GitHub 20 seconds after startup and every 6 hours, and from **Settings → About Dockhaven → Check for updates**. Each new release is announced once (turn this off in **Settings → App options → Updates**). Dockhaven asks before downloading unless you switch on **Install updates automatically** (off by default; skipped while a full-screen app is in front). It verifies the installer's SHA-256, then closes and runs it. Once the package is listed in winget, `winget upgrade tigrisloop.Dockhaven` also works. To update a portable copy, close Dockhaven and run the new setup file, choose **Portable** and pick the same folder.
 
 ## Built with
 
@@ -191,7 +191,7 @@ git tag -a v1.1.1 -m "Dockhaven 1.1.1"
 git push origin main v1.1.1
 ```
 
-The [release workflow](.github/workflows/release.yml) compiles the installer from the self-contained build, runs the updater checks, and publishes the installer and portable ZIP to GitHub Releases. For a local portable copy, keep `Dockhaven.exe` and `Dockhaven Recovery.exe` together from the same build.
+The [release workflow](.github/workflows/release.yml) compiles the installer from the self-contained build, runs the updater checks, and publishes the single setup file (installed or portable, chosen on its first page) to GitHub Releases. For a local portable copy, keep `Dockhaven.exe` and `Dockhaven Recovery.exe` together from the same build.
 
 ## Privacy and security
 

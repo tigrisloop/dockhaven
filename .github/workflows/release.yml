@@ -76,9 +76,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
           $installer = Join-Path $assets "Dockhaven-Setup-$version.exe"
           if (!(Test-Path -LiteralPath $installer -PathType Leaf)) { throw 'Installer output was not found.' }
-          $portable = Join-Path $assets "Dockhaven-Portable-$version.zip"
-          Compress-Archive -Path (Join-Path $publish '*') -DestinationPath $portable
-          "DOCKHAVEN_PORTABLE=$portable" >> $env:GITHUB_ENV
           "DOCKHAVEN_INSTALLER=$installer" >> $env:GITHUB_ENV
       - name: Upload unsigned installer for SignPath
         id: unsigned
@@ -116,7 +113,6 @@ jobs:
           name: dockhaven-release
           path: |
             ${{ env.DOCKHAVEN_INSTALLER }}
-            ${{ env.DOCKHAVEN_PORTABLE }}
           if-no-files-found: error
           retention-days: 7
 
@@ -136,4 +132,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" "Dockhaven-Setup-$version.exe" "Dockhaven-Portable-$version.zip" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          gh release create "$GITHUB_REF_NAME" "Dockhaven-Setup-$version.exe" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

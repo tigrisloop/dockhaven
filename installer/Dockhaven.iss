@@ -1,4 +1,6 @@
-; Dockhaven installer. Build: ISCC.exe /DAppVersion=1.1.6 /DSourceDir="<self-contained publish folder>" /DOutDir="<output folder>" Dockhaven.iss
+; Dockhaven setup: one file, two editions chosen on the first page. "Install" adds Start menu entries, an uninstaller, an optional
+; startup entry and in-app updates. "Portable" only copies the program files to a folder you pick (no registry, no shortcuts).
+; Silent runs install by default; add /PORTABLE=1 to copy the portable files. Build: ISCC.exe /DAppVersion=1.1.6 /DSourceDir="<self-contained publish folder>" /DOutDir="<output folder>" Dockhaven.iss
 #ifndef AppVersion
   #define AppVersion "1.1.6"
 #endif
@@ -32,14 +34,16 @@ OutputBaseFilename=Dockhaven-Setup-{#AppVersion}
 Compression=lzma2/ultra
 SolidCompression=yes
 WizardStyle=modern
+Uninstallable=not IsPortable
+CreateUninstallRegKey=not IsPortable
 CloseApplications=yes
 CloseApplicationsFilter=Dockhaven.exe
 RestartApplications=no
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-Name: "startup"; Description: "Start Dockhaven when I sign in to Windows"; GroupDescription: "Startup:"
-Name: "replacetaskbar"; Description: "Replace the Windows taskbar when Dockhaven runs"; Check: HasNoDockhavenSettings
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked; Check: not IsPortable
+Name: "startup"; Description: "Start Dockhaven when I sign in to Windows"; GroupDescription: "Startup:"; Check: not IsPortable
+Name: "replacetaskbar"; Description: "Replace the Windows taskbar when Dockhaven runs"; Check: ShowReplaceTaskbarTask
 
 [Files]
 Source: "{#SourceDir}\Dockhaven.exe"; DestDir: "{app}"; Flags: ignoreversion
@@ -49,9 +53,9 @@ Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "taskbar-defaults.json"; DestDir: "{localappdata}\Dockhaven"; DestName: "settings.json"; Flags: onlyifdoesntexist uninsneveruninstall; Tasks: replacetaskbar
 
 [Icons]
-Name: "{group}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; AppUserModelID: "Dockhaven"
-Name: "{group}\Dockhaven Recovery (restore the Windows taskbar)"; Filename: "{app}\Dockhaven Recovery.exe"; IconFilename: "{app}\Dockhaven Recovery.exe"
-Name: "{group}\Uninstall Dockhaven"; Filename: "{uninstallexe}"
+Name: "{group}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; AppUserModelID: "Dockhaven"; Check: not IsPortable
+Name: "{group}\Dockhaven Recovery (restore the Windows taskbar)"; Filename: "{app}\Dockhaven Recovery.exe"; IconFilename: "{app}\Dockhaven Recovery.exe"; Check: not IsPortable
+Name: "{group}\Uninstall Dockhaven"; Filename: "{uninstallexe}"; Check: not IsPortable
 Name: "{autodesktop}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; AppUserModelID: "Dockhaven"; Tasks: desktopicon
 
 [Run]
@@ -71,6 +75,35 @@ var
   OtherStartupCommand: String;
   StartupInitialized, Upgrading, StartupWasEnabled: Boolean;
   PreviousAppDir: String;
+  EditionPage: TInputOptionWizardPage;
+  PortableDirApplied: Boolean;
+
+{ True when the portable edition is chosen (first page, or /PORTABLE=1 for silent runs). }
+function IsPortable(): Boolean;
+begin
+  if ExpandConstant('{param:PORTABLE|0}') = '1' then Result := True
+  else if EditionPage = nil then Result := False
+  else Result := EditionPage.Values[1];
+end;
+
+procedure InitializeWizard();
+begin
+  EditionPage := CreateInputOptionPage(wpWelcome, 'Choose an edition',
+    'Install Dockhaven, or just copy it to a folder?',
+    'Both editions are the same program. Your settings are kept in your user profile either way.',
+    True, False);
+  EditionPage.Add('Install (recommended): Start menu entries, an uninstaller, optional startup and in-app updates');
+  EditionPage.Add('Portable: only copies the program files to a folder you choose. No registry changes, no shortcuts, no uninstaller');
+  EditionPage.Values[0] := True;
+end;
+
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  { The edition page is not needed when the edition was passed on the command line. }
+  Result := (EditionPage <> nil) and (PageID = EditionPage.ID) and (ExpandConstant('{param:PORTABLE|}') <> '');
+  { Portable copies have no Start menu group. }
+  if PageID = wpSelectProgramGroup then Result := True;
+end;
 
 function IsDockhavenUpdate(): Boolean;
 begin
@@ -80,6 +113,11 @@ end;
 function HasNoDockhavenSettings(): Boolean;
 begin
   Result := not FileExists(ExpandConstant('{localappdata}\Dockhaven\settings.json'));
+end;
+
+function ShowReplaceTaskbarTask(): Boolean;
+begin
+  Result := (not IsPortable()) and HasNoDockhavenSettings();
 end;
 
 function StartupCommand(): String;
@@ -98,7 +136,11 @@ var
   Command, PreviousCommand, Tasks: String;
   Approval: AnsiString;
 begin
-  if (CurPageID <> wpSelectTasks) or StartupInitialized then exit;
+  if (CurPageID = wpSelectDir) and IsPortable() and not PortableDirApplied then begin
+    PortableDirApplied := True;
+    WizardForm.DirEdit.Text := ExpandConstant('{userdocs}\Dockhaven Portable');
+  end;
+  if (CurPageID <> wpSelectTasks) or StartupInitialized or IsPortable() then exit;
   StartupInitialized := True;
   Upgrading := RegQueryStringValue(HKCU,
     'Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B7D3F52-1C0E-4C8A-9D6B-5A1E2F7C9D10}_is1',
@@ -129,7 +171,7 @@ end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
-  if (CurStep <> ssPostInstall) or IsDockhavenUpdate() then exit;
+  if (CurStep <> ssPostInstall) or IsDockhavenUpdate() or IsPortable() then exit;
   if Upgrading and (StartupWasEnabled = WizardIsTaskSelected('startup')) and
      (not StartupWasEnabled or (CompareText(RemoveBackslashUnlessRoot(PreviousAppDir), ExpandConstant('{app}')) = 0)) then exit;
   if WizardIsTaskSelected('startup') then begin
