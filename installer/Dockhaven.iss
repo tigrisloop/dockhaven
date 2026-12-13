@@ -90,7 +90,7 @@ end;
 
 function PortableDefaultDir(): String;
 begin
-  Result := ExpandConstant('{userdocs}\Dockhaven Portable');
+  Result := ExpandConstant('{%USERPROFILE}\Dockhaven Portable');
 end;
 
 function InstallDefaultDir(): String;
