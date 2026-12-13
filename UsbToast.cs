@@ -161,7 +161,7 @@ internal sealed class UsbToast : Window
                 if (letters.Count > 0)
                 {
                     var eject = CanEject(_arrival.PnpId);
-                    dispatcher.BeginInvoke(() => LettersFound(letters, eject));
+                    _ = dispatcher.BeginInvoke(() => LettersFound(letters, eject));
                     return;
                 }
                 await Task.Delay(500, CancellationToken.None);
