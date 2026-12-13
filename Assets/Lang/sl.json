@@ -1042,5 +1042,18 @@
  "AboutLicense": "Licenca",
  "AboutNotices": "Obvestila tretjih oseb",
  "AboutPrivacy": "Zasebnost",
- "AboutReport": "Prijavite težavo"
+ "AboutReport": "Prijavite težavo",
+ "AppGridCopyPath": "Kopiraj pot",
+ "AppGridProperties": "Lastnosti",
+ "AppGridUninstall": "Odstrani ...",
+ "AppGridUninstallConfirm": "Odstraniti {0}? Windows bo odprl stran z nameščenimi aplikacijami.",
+ "FilesTransferPreparing": "Priprava ...",
+ "FilesTransferWorking": "Delo ...",
+ "FilesTransferDone": "Končano",
+ "FilesTransferCanceled": "Preklicano",
+ "FilesTransferPartial": "Delno dokončano",
+ "FilesTransferFailed": "Ni uspelo",
+ "FilesTransferItems": "{0} elementov",
+ "FilesTransferActive": "{0} prenosov deluje",
+ "FilesTransferTitle": "Prestopi"
 }

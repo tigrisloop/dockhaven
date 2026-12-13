@@ -1015,5 +1015,18 @@
  "AboutLicense": "Lisensi",
  "AboutNotices": "Pemberitahuan pihak ketiga",
  "AboutPrivacy": "Privasi",
- "AboutReport": "Laporkan masalah"
+ "AboutReport": "Laporkan masalah",
+ "AppGridCopyPath": "Salin jalur",
+ "AppGridProperties": "Properti",
+ "AppGridUninstall": "Copot pemasangan…",
+ "AppGridUninstallConfirm": "Copot pemasangan {0}? Windows akan membuka halaman aplikasi yang diinstal.",
+ "FilesTransferPreparing": "Mempersiapkan…",
+ "FilesTransferWorking": "Bekerja…",
+ "FilesTransferDone": "Selesai",
+ "FilesTransferCanceled": "Dibatalkan",
+ "FilesTransferPartial": "Selesai sebagian",
+ "FilesTransferFailed": "Gagal",
+ "FilesTransferItems": "{0} item",
+ "FilesTransferActive": "{0} transfer berfungsi",
+ "FilesTransferTitle": "Transfer"
 }

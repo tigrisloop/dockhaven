@@ -1043,5 +1043,18 @@
  "AboutLicense": "Ліцензія",
  "AboutNotices": "Повідомлення третіх осіб",
  "AboutPrivacy": "Конфіденційність",
- "AboutReport": "Повідомте про проблему"
+ "AboutReport": "Повідомте про проблему",
+ "AppGridCopyPath": "Копіювати шлях",
+ "AppGridProperties": "Властивості",
+ "AppGridUninstall": "Видалити…",
+ "AppGridUninstallConfirm": "Видалити {0}? Windows відкриє сторінку встановлених програм.",
+ "FilesTransferPreparing": "Підготовка…",
+ "FilesTransferWorking": "Робота…",
+ "FilesTransferDone": "Готово",
+ "FilesTransferCanceled": "Скасовано",
+ "FilesTransferPartial": "Частково завершено",
+ "FilesTransferFailed": "Не вдалося",
+ "FilesTransferItems": "{0} елементів",
+ "FilesTransferActive": "{0} переказів працює",
+ "FilesTransferTitle": "Трансфери"
 }

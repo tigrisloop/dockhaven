@@ -1164,6 +1164,11 @@ public sealed class AppGridWindow : OverlayWindow
             case Key.PageDown: ScrollTo(_scroll + ViewHeight * 0.9); break;
             case Key.PageUp: ScrollTo(_scroll - ViewHeight * 0.9); break;
             case Key.Tab: NextCategory((Keyboard.Modifiers & ModifierKeys.Shift) != 0 ? -1 : 1); break;
+            // The context menu from the keyboard: the Menu key, or Shift+F10 (WPF reports F10 as Key.System).
+            case Key.Apps:
+            case Key.System when e.SystemKey == Key.F10 && (Keyboard.Modifiers & ModifierKeys.Shift) != 0:
+                if (_selected is null || !_tiles.TryGetValue(_selected, out var tile) || !ShowMenu(tile.Element, PlacementMode.Bottom)) return;
+                break;
             default: return;
         }
         e.Handled = true;
@@ -1224,7 +1229,13 @@ public sealed class AppGridWindow : OverlayWindow
         if (Ancestor<TextBox>(source, _ => true) is not null) return;
         var cell = Ancestor<FrameworkElement>(source, f => f.Tag is LaunchEntry or string && f is Grid);
         if (cell is null) return;
-        var menu = new ContextMenu { PlacementTarget = cell, Placement = PlacementMode.MousePoint };
+        if (ShowMenu(cell, PlacementMode.MousePoint)) e.Handled = true;
+    }
+
+    /// <summary>Opens the menu for one icon (mouse or keyboard); false when the icon has no menu.</summary>
+    private bool ShowMenu(FrameworkElement cell, PlacementMode placement)
+    {
+        var menu = new ContextMenu { PlacementTarget = cell, Placement = placement };
         void Add(string text, Action action, bool enabled = true)
         {
             var item = new MenuItem { Header = UiText.Get(text), IsEnabled = enabled };
@@ -1253,7 +1264,21 @@ public sealed class AppGridWindow : OverlayWindow
                     Dismiss();
                     app.ShowFileLocation();
                 });
+                Add("AppGridCopyPath", () =>
+                {
+                    try { Clipboard.SetText(app.Target); }
+                    catch (System.Runtime.InteropServices.COMException) { }
+                });
+                Add("AppGridProperties", () => Services.ShellProperties.Show(app.Target));
             }
+            Add("AppGridUninstall", () =>
+            {
+                if (MessageBox.Show(this, string.Format(UiText.Get("AppGridUninstallConfirm"), app.Name), "Dockhaven",
+                        MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                Dismiss();
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:appsfeatures") { UseShellExecute = true })?.Dispose(); }
+                catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
+            });
             if (app.PinTarget is { } target && PinToDock is { } pin)
             {
                 var pinned = IsPinned?.Invoke(target) == true;
@@ -1277,10 +1302,10 @@ public sealed class AppGridWindow : OverlayWindow
         }
         else
         {
-            return;
+            return false;
         }
-        e.Handled = true;
         menu.IsOpen = true;
+        return true;
     }
 
     /// <summary>A folder's apps go back among the others.</summary>

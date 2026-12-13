@@ -1042,5 +1042,18 @@
  "AboutLicense": "Лицензия",
  "AboutNotices": "Уведомления третьих лиц",
  "AboutPrivacy": "Конфиденциальность",
- "AboutReport": "Сообщить о проблеме"
+ "AboutReport": "Сообщить о проблеме",
+ "AppGridCopyPath": "Копировать путь",
+ "AppGridProperties": "Свойства",
+ "AppGridUninstall": "Удалить…",
+ "AppGridUninstallConfirm": "Удалить {0}? Windows откроет страницу установленных приложений.",
+ "FilesTransferPreparing": "Подготовка…",
+ "FilesTransferWorking": "Работаю…",
+ "FilesTransferDone": "Готово",
+ "FilesTransferCanceled": "Отменено",
+ "FilesTransferPartial": "Частично завершено",
+ "FilesTransferFailed": "Не удалось",
+ "FilesTransferItems": "{0} шт.",
+ "FilesTransferActive": "{0} переводы работают",
+ "FilesTransferTitle": "Трансферы"
 }

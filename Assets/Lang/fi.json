@@ -1023,5 +1023,18 @@
  "AboutLicense": "Lisenssi",
  "AboutNotices": "Kolmannen osapuolen ilmoitukset",
  "AboutPrivacy": "Yksityisyys",
- "AboutReport": "Ilmoita ongelmasta"
+ "AboutReport": "Ilmoita ongelmasta",
+ "AppGridCopyPath": "Kopioi polku",
+ "AppGridProperties": "Ominaisuudet",
+ "AppGridUninstall": "Poista asennus…",
+ "AppGridUninstallConfirm": "Poistetaanko {0}? Windows avaa asennettujen sovellusten sivun.",
+ "FilesTransferPreparing": "Valmistellaan…",
+ "FilesTransferWorking": "Työskentely…",
+ "FilesTransferDone": "Valmis",
+ "FilesTransferCanceled": "Peruutettu",
+ "FilesTransferPartial": "Osittain valmis",
+ "FilesTransferFailed": "Epäonnistui",
+ "FilesTransferItems": "{0} kohdetta",
+ "FilesTransferActive": "{0} siirrot toimivat",
+ "FilesTransferTitle": "Siirrot"
 }

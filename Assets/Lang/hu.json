@@ -1023,5 +1023,18 @@
  "AboutLicense": "Licenc",
  "AboutNotices": "Harmadik felek értesítései",
  "AboutPrivacy": "Adatvédelem",
- "AboutReport": "Probléma bejelentése"
+ "AboutReport": "Probléma bejelentése",
+ "AppGridCopyPath": "Útvonal másolása",
+ "AppGridProperties": "Tulajdonságok",
+ "AppGridUninstall": "Eltávolítás…",
+ "AppGridUninstallConfirm": "Eltávolítja a {0} alkalmazást? A Windows megnyitja a telepített alkalmazások oldalát.",
+ "FilesTransferPreparing": "Felkészülés…",
+ "FilesTransferWorking": "Dolgozik…",
+ "FilesTransferDone": "Kész",
+ "FilesTransferCanceled": "Törölve",
+ "FilesTransferPartial": "Részben elkészült",
+ "FilesTransferFailed": "Sikertelen",
+ "FilesTransferItems": "{0} elem",
+ "FilesTransferActive": "{0} transzfer működik",
+ "FilesTransferTitle": "Átigazolások"
 }

@@ -1024,5 +1024,18 @@
  "AboutLicense": "Licencia",
  "AboutNotices": "Avisos de terceros",
  "AboutPrivacy": "Privacidad",
- "AboutReport": "Informar un problema"
+ "AboutReport": "Informar un problema",
+ "AppGridCopyPath": "Copiar ruta",
+ "AppGridProperties": "Propiedades",
+ "AppGridUninstall": "Desinstalar…",
+ "AppGridUninstallConfirm": "¿Desinstalar {0}? Windows abrirá su página de aplicaciones instaladas.",
+ "FilesTransferPreparing": "Preparando…",
+ "FilesTransferWorking": "Trabajando…",
+ "FilesTransferDone": "hecho",
+ "FilesTransferCanceled": "Cancelado",
+ "FilesTransferPartial": "Parcialmente completado",
+ "FilesTransferFailed": "Fallido",
+ "FilesTransferItems": "{0} elementos",
+ "FilesTransferActive": "{0} transferencias funcionando",
+ "FilesTransferTitle": "Transferencias"
 }

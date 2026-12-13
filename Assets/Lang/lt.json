@@ -1033,5 +1033,18 @@
  "AboutLicense": "Licencija",
  "AboutNotices": "Trečiųjų šalių pranešimai",
  "AboutPrivacy": "Privatumas",
- "AboutReport": "Pranešti apie problemą"
+ "AboutReport": "Pranešti apie problemą",
+ "AppGridCopyPath": "Kopijuoti kelią",
+ "AppGridProperties": "Savybės",
+ "AppGridUninstall": "Pašalinti…",
+ "AppGridUninstallConfirm": "Pašalinti {0}? „Windows“ atidarys įdiegtų programų puslapį.",
+ "FilesTransferPreparing": "Ruošiamasi…",
+ "FilesTransferWorking": "Dirba…",
+ "FilesTransferDone": "Atlikta",
+ "FilesTransferCanceled": "Atšaukta",
+ "FilesTransferPartial": "Iš dalies baigtas",
+ "FilesTransferFailed": "Nepavyko",
+ "FilesTransferItems": "{0} elementų",
+ "FilesTransferActive": "{0} pervedimai veikia",
+ "FilesTransferTitle": "Pervedimai"
 }

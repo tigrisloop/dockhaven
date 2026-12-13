@@ -1023,5 +1023,18 @@
  "AboutLicense": "Lisens",
  "AboutNotices": "Varsler fra tredjeparter",
  "AboutPrivacy": "Personvern",
- "AboutReport": "Rapporter et problem"
+ "AboutReport": "Rapporter et problem",
+ "AppGridCopyPath": "Kopier bane",
+ "AppGridProperties": "Egenskaper",
+ "AppGridUninstall": "Avinstaller...",
+ "AppGridUninstallConfirm": "Vil du avinstallere {0}? Windows åpner siden for installerte apper.",
+ "FilesTransferPreparing": "Forbereder …",
+ "FilesTransferWorking": "Jobber …",
+ "FilesTransferDone": "Ferdig",
+ "FilesTransferCanceled": "Kansellert",
+ "FilesTransferPartial": "Delvis ferdigstilt",
+ "FilesTransferFailed": "Mislyktes",
+ "FilesTransferItems": "{0} elementer",
+ "FilesTransferActive": "{0} overføringer fungerer",
+ "FilesTransferTitle": "Overføringer"
 }

@@ -1023,5 +1023,18 @@
  "AboutLicense": "Licens",
  "AboutNotices": "Meddelanden från tredje part",
  "AboutPrivacy": "Sekretess",
- "AboutReport": "Rapportera ett problem"
+ "AboutReport": "Rapportera ett problem",
+ "AppGridCopyPath": "Kopiera sökväg",
+ "AppGridProperties": "Egenskaper",
+ "AppGridUninstall": "Avinstallera...",
+ "AppGridUninstallConfirm": "Avinstallera {0}? Windows öppnar sidan med installerade appar.",
+ "FilesTransferPreparing": "Förbereder...",
+ "FilesTransferWorking": "Jobbar...",
+ "FilesTransferDone": "Klart",
+ "FilesTransferCanceled": "Avbruten",
+ "FilesTransferPartial": "Delvis färdigställd",
+ "FilesTransferFailed": "Misslyckades",
+ "FilesTransferItems": "{0} objekt",
+ "FilesTransferActive": "{0} överföringar fungerar",
+ "FilesTransferTitle": "Överföringar"
 }

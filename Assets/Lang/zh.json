@@ -1015,5 +1015,18 @@
  "AboutLicense": "许可证",
  "AboutNotices": "第三方通知",
  "AboutPrivacy": "隐私",
- "AboutReport": "报告问题"
+ "AboutReport": "报告问题",
+ "AppGridCopyPath": "复制路径",
+ "AppGridProperties": "属性",
+ "AppGridUninstall": "卸载...",
+ "AppGridUninstallConfirm": "卸载{0}？ Windows 将打开其已安装的应用程序页面。",
+ "FilesTransferPreparing": "正在准备……",
+ "FilesTransferWorking": "工作…",
+ "FilesTransferDone": "完成",
+ "FilesTransferCanceled": "取消",
+ "FilesTransferPartial": "部分完成",
+ "FilesTransferFailed": "失败",
+ "FilesTransferItems": "{0} 项目",
+ "FilesTransferActive": "{0} 转移工作",
+ "FilesTransferTitle": "接送服务"
 }

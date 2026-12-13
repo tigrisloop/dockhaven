@@ -1023,5 +1023,18 @@
  "AboutLicense": "உரிமம்",
  "AboutNotices": "மூன்றாம் தரப்பு அறிவிப்புகள்",
  "AboutPrivacy": "தனியுரிமை",
- "AboutReport": "சிக்கலைப் புகாரளிக்கவும்"
+ "AboutReport": "சிக்கலைப் புகாரளிக்கவும்",
+ "AppGridCopyPath": "பாதையை நகலெடுக்கவும்",
+ "AppGridProperties": "பண்புகள்",
+ "AppGridUninstall": "நிறுவல் நீக்கு…",
+ "AppGridUninstallConfirm": "{0} நிறுவல் நீக்கவா? விண்டோஸ் அதன் நிறுவப்பட்ட பயன்பாடுகள் பக்கத்தைத் திறக்கும்.",
+ "FilesTransferPreparing": "தயாராகிறது…",
+ "FilesTransferWorking": "வேலை செய்கிறது…",
+ "FilesTransferDone": "முடிந்தது",
+ "FilesTransferCanceled": "ரத்து செய்யப்பட்டது",
+ "FilesTransferPartial": "ஓரளவு முடிந்தது",
+ "FilesTransferFailed": "தோல்வியடைந்தது",
+ "FilesTransferItems": "{0} பொருட்கள்",
+ "FilesTransferActive": "{0} இடமாற்றங்கள் செயல்படுகின்றன",
+ "FilesTransferTitle": "இடமாற்றங்கள்"
 }

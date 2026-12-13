@@ -1032,5 +1032,18 @@
  "AboutLicense": "Licencia",
  "AboutNotices": "Oznámenia tretích strán",
  "AboutPrivacy": "Ochrana osobných údajov",
- "AboutReport": "Nahlásiť problém"
+ "AboutReport": "Nahlásiť problém",
+ "AppGridCopyPath": "Kopírovať cestu",
+ "AppGridProperties": "Vlastnosti",
+ "AppGridUninstall": "Odinštalovať…",
+ "AppGridUninstallConfirm": "Odinštalovať {0}? Systém Windows otvorí stránku s nainštalovanými aplikáciami.",
+ "FilesTransferPreparing": "Pripravuje sa…",
+ "FilesTransferWorking": "Pracuje sa…",
+ "FilesTransferDone": "Hotovo",
+ "FilesTransferCanceled": "Zrušené",
+ "FilesTransferPartial": "Čiastočne dokončené",
+ "FilesTransferFailed": "Nepodarilo sa",
+ "FilesTransferItems": "{0} položiek",
+ "FilesTransferActive": "{0} prevody fungujú",
+ "FilesTransferTitle": "Prestupy"
 }

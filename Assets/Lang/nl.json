@@ -1022,5 +1022,18 @@
  "AboutLicense": "Licentie",
  "AboutNotices": "Kennisgevingen van derden",
  "AboutPrivacy": "Privacy",
- "AboutReport": "Meld een probleem"
+ "AboutReport": "Meld een probleem",
+ "AppGridCopyPath": "Kopieer pad",
+ "AppGridProperties": "Eigenschappen",
+ "AppGridUninstall": "Verwijderen…",
+ "AppGridUninstallConfirm": "{0} verwijderen? Windows opent de pagina met geïnstalleerde apps.",
+ "FilesTransferPreparing": "Voorbereiden…",
+ "FilesTransferWorking": "Werken…",
+ "FilesTransferDone": "Klaar",
+ "FilesTransferCanceled": "Geannuleerd",
+ "FilesTransferPartial": "Gedeeltelijk voltooid",
+ "FilesTransferFailed": "Mislukt",
+ "FilesTransferItems": "{0} artikelen",
+ "FilesTransferActive": "{0} overdrachten werken",
+ "FilesTransferTitle": "Overdrachten"
 }

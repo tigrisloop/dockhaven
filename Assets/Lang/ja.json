@@ -1014,5 +1014,18 @@
  "AboutLicense": "ライセンス",
  "AboutNotices": "第三者からの通知",
  "AboutPrivacy": "プライバシー",
- "AboutReport": "問題を報告する"
+ "AboutReport": "問題を報告する",
+ "AppGridCopyPath": "パスをコピーする",
+ "AppGridProperties": "プロパティ",
+ "AppGridUninstall": "アンインストール…",
+ "AppGridUninstallConfirm": "{0} をアンインストールしますか? Windows がインストールされているアプリのページを開きます。",
+ "FilesTransferPreparing": "準備中…",
+ "FilesTransferWorking": "働いています…",
+ "FilesTransferDone": "完了",
+ "FilesTransferCanceled": "キャンセルされました",
+ "FilesTransferPartial": "部分的に完成",
+ "FilesTransferFailed": "失敗しました",
+ "FilesTransferItems": "{0} 個のアイテム",
+ "FilesTransferActive": "{0} 転送は動作中です",
+ "FilesTransferTitle": "転送"
 }

@@ -1014,5 +1014,18 @@
  "AboutLicense": "ใบอนุญาต",
  "AboutNotices": "ประกาศของบุคคลที่สาม",
  "AboutPrivacy": "ความเป็นส่วนตัว",
- "AboutReport": "รายงานปัญหา"
+ "AboutReport": "รายงานปัญหา",
+ "AppGridCopyPath": "คัดลอกเส้นทาง",
+ "AppGridProperties": "คุณสมบัติ",
+ "AppGridUninstall": "ถอนการติดตั้ง...",
+ "AppGridUninstallConfirm": "ถอนการติดตั้ง {0}? Windows จะเปิดหน้าแอพที่ติดตั้งไว้",
+ "FilesTransferPreparing": "กำลังเตรียม...",
+ "FilesTransferWorking": "กำลังทำงาน...",
+ "FilesTransferDone": "เสร็จแล้ว",
+ "FilesTransferCanceled": "ยกเลิกแล้ว",
+ "FilesTransferPartial": "เสร็จสมบูรณ์บางส่วน",
+ "FilesTransferFailed": "ล้มเหลว",
+ "FilesTransferItems": "{0} รายการ",
+ "FilesTransferActive": "{0} การถ่ายโอนทำงาน",
+ "FilesTransferTitle": "การโอน"
 }

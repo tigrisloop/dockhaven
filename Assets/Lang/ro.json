@@ -1033,5 +1033,18 @@
  "AboutLicense": "Licență",
  "AboutNotices": "Notificări ale terților",
  "AboutPrivacy": "Confidențialitate",
- "AboutReport": "Raportați o problemă"
+ "AboutReport": "Raportați o problemă",
+ "AppGridCopyPath": "Copiați calea",
+ "AppGridProperties": "Proprietăți",
+ "AppGridUninstall": "Dezinstalează…",
+ "AppGridUninstallConfirm": "Dezinstalați {0}? Windows va deschide pagina de aplicații instalate.",
+ "FilesTransferPreparing": "Se pregătesc…",
+ "FilesTransferWorking": "Lucrează…",
+ "FilesTransferDone": "Gata",
+ "FilesTransferCanceled": "Anulat",
+ "FilesTransferPartial": "Parțial finalizat",
+ "FilesTransferFailed": "A eșuat",
+ "FilesTransferItems": "{0} articole",
+ "FilesTransferActive": "{0} transferuri funcționează",
+ "FilesTransferTitle": "Transferuri"
 }

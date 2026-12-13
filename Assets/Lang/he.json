@@ -1030,5 +1030,18 @@
  "AboutLicense": "רישיון",
  "AboutNotices": "הודעות צד שלישי",
  "AboutPrivacy": "פרטיות",
- "AboutReport": "דווח על בעיה"
+ "AboutReport": "דווח על בעיה",
+ "AppGridCopyPath": "העתק נתיב",
+ "AppGridProperties": "נכסים",
+ "AppGridUninstall": "הסר את ההתקנה...",
+ "AppGridUninstallConfirm": "להסיר את {0}? Windows יפתח את דף האפליקציות המותקנות שלו.",
+ "FilesTransferPreparing": "מתכונן...",
+ "FilesTransferWorking": "עובד…",
+ "FilesTransferDone": "בוצע",
+ "FilesTransferCanceled": "בוטלה",
+ "FilesTransferPartial": "הושלם חלקית",
+ "FilesTransferFailed": "נכשל",
+ "FilesTransferItems": "{0} פריטים",
+ "FilesTransferActive": "{0} העברות עובדות",
+ "FilesTransferTitle": "העברות"
 }

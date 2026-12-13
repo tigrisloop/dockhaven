@@ -1018,5 +1018,18 @@
  "AboutLicense": "License",
  "AboutNotices": "Third-party notices",
  "AboutPrivacy": "Privacy",
- "AboutReport": "Report a problem"
+ "AboutReport": "Report a problem",
+ "AppGridCopyPath": "Copy path",
+ "AppGridProperties": "Properties",
+ "AppGridUninstall": "Uninstall…",
+ "AppGridUninstallConfirm": "Uninstall {0}? Windows will open its installed apps page.",
+ "FilesTransferPreparing": "Preparing…",
+ "FilesTransferWorking": "Working…",
+ "FilesTransferDone": "Done",
+ "FilesTransferCanceled": "Canceled",
+ "FilesTransferPartial": "Partly completed",
+ "FilesTransferFailed": "Failed",
+ "FilesTransferItems": "{0} items",
+ "FilesTransferActive": "{0} transfers working",
+ "FilesTransferTitle": "Transfers"
 }

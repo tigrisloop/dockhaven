@@ -1023,5 +1023,18 @@
  "AboutLicense": "Лиценз",
  "AboutNotices": "Бележки на трети страни",
  "AboutPrivacy": "Поверителност",
- "AboutReport": "Докладвайте за проблем"
+ "AboutReport": "Докладвайте за проблем",
+ "AppGridCopyPath": "Копиране на пътя",
+ "AppGridProperties": "Свойства",
+ "AppGridUninstall": "Деинсталиране...",
+ "AppGridUninstallConfirm": "Деинсталиране на {0}? Windows ще отвори страницата с инсталирани приложения.",
+ "FilesTransferPreparing": "Подготвя се...",
+ "FilesTransferWorking": "Работи...",
+ "FilesTransferDone": "Готово",
+ "FilesTransferCanceled": "Отменено",
+ "FilesTransferPartial": "Частично завършен",
+ "FilesTransferFailed": "Неуспешно",
+ "FilesTransferItems": "{0} елемента",
+ "FilesTransferActive": "{0} трансфери работят",
+ "FilesTransferTitle": "Трансфери"
 }

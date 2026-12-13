@@ -1024,5 +1024,18 @@
  "AboutLicense": "Lizenz",
  "AboutNotices": "Hinweise Dritter",
  "AboutPrivacy": "Privatsphäre",
- "AboutReport": "Melden Sie ein Problem"
+ "AboutReport": "Melden Sie ein Problem",
+ "AppGridCopyPath": "Pfad kopieren",
+ "AppGridProperties": "Eigenschaften",
+ "AppGridUninstall": "Deinstallieren…",
+ "AppGridUninstallConfirm": "{0} deinstallieren? Windows öffnet die Seite mit den installierten Apps.",
+ "FilesTransferPreparing": "Vorbereiten…",
+ "FilesTransferWorking": "Arbeiten…",
+ "FilesTransferDone": "Fertig",
+ "FilesTransferCanceled": "Abgesagt",
+ "FilesTransferPartial": "Teilweise fertiggestellt",
+ "FilesTransferFailed": "Fehlgeschlagen",
+ "FilesTransferItems": "{0} Artikel",
+ "FilesTransferActive": "{0} Übertragungen funktionieren",
+ "FilesTransferTitle": "Überweisungen"
 }

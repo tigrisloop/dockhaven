@@ -1023,5 +1023,18 @@
  "AboutLicense": "Άδεια",
  "AboutNotices": "Ειδοποιήσεις τρίτων",
  "AboutPrivacy": "Απόρρητο",
- "AboutReport": "Αναφέρετε ένα πρόβλημα"
+ "AboutReport": "Αναφέρετε ένα πρόβλημα",
+ "AppGridCopyPath": "Διαδρομή αντιγραφής",
+ "AppGridProperties": "Ιδιότητες",
+ "AppGridUninstall": "Απεγκατάσταση…",
+ "AppGridUninstallConfirm": "Απεγκατάσταση του {0}; Τα Windows θα ανοίξουν τη σελίδα των εγκατεστημένων εφαρμογών τους.",
+ "FilesTransferPreparing": "Προετοιμασία…",
+ "FilesTransferWorking": "Εργασία…",
+ "FilesTransferDone": "Έγινε",
+ "FilesTransferCanceled": "Ακυρώθηκε",
+ "FilesTransferPartial": "Μερικώς ολοκληρωμένη",
+ "FilesTransferFailed": "Απέτυχε",
+ "FilesTransferItems": "{0} στοιχεία",
+ "FilesTransferActive": "{0} μεταφορές λειτουργούν",
+ "FilesTransferTitle": "Μεταγραφές"
 }

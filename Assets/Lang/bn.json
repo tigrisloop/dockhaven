@@ -1023,5 +1023,18 @@
  "AboutLicense": "লাইসেন্স",
  "AboutNotices": "তৃতীয় পক্ষের নোটিশ",
  "AboutPrivacy": "গোপনীয়তা",
- "AboutReport": "একটি সমস্যা রিপোর্ট করুন"
+ "AboutReport": "একটি সমস্যা রিপোর্ট করুন",
+ "AppGridCopyPath": "পাথ কপি করুন",
+ "AppGridProperties": "বৈশিষ্ট্য",
+ "AppGridUninstall": "আনইনস্টল করুন...",
+ "AppGridUninstallConfirm": "আনইনস্টল করবেন {0}? উইন্ডোজ তার ইনস্টল করা অ্যাপ্লিকেশন পৃষ্ঠা খুলবে।",
+ "FilesTransferPreparing": "প্রস্তুত হচ্ছে...",
+ "FilesTransferWorking": "কাজ করছে...",
+ "FilesTransferDone": "সম্পন্ন",
+ "FilesTransferCanceled": "বাতিল",
+ "FilesTransferPartial": "আংশিকভাবে সম্পন্ন হয়েছে",
+ "FilesTransferFailed": "ব্যর্থ হয়েছে",
+ "FilesTransferItems": "{0} আইটেম",
+ "FilesTransferActive": "{0} স্থানান্তর কাজ করছে",
+ "FilesTransferTitle": "স্থানান্তর"
 }

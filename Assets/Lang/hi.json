@@ -1024,5 +1024,18 @@
  "AboutLicense": "लाइसेंस",
  "AboutNotices": "तृतीय-पक्ष नोटिस",
  "AboutPrivacy": "गोपनीयता",
- "AboutReport": "किसी समस्या की रिपोर्ट करें"
+ "AboutReport": "किसी समस्या की रिपोर्ट करें",
+ "AppGridCopyPath": "पथ कॉपी करें",
+ "AppGridProperties": "गुण",
+ "AppGridUninstall": "अनइंस्टॉल करें...",
+ "AppGridUninstallConfirm": "{0} को अनइंस्टॉल करें? विंडोज़ अपने इंस्टॉल किए गए ऐप्स पेज को खोलेगा।",
+ "FilesTransferPreparing": "तैयारी हो रही है...",
+ "FilesTransferWorking": "काम कर रहा हूँ...",
+ "FilesTransferDone": "हो गया",
+ "FilesTransferCanceled": "रद्द कर दिया गया",
+ "FilesTransferPartial": "आंशिक रूप से पूरा हुआ",
+ "FilesTransferFailed": "असफल",
+ "FilesTransferItems": "{0} आइटम",
+ "FilesTransferActive": "{0} स्थानान्तरण कार्य कर रहा है",
+ "FilesTransferTitle": "स्थानान्तरण"
 }

@@ -1024,5 +1024,18 @@
  "AboutLicense": "لائسنس",
  "AboutNotices": "فریق ثالث کے نوٹس",
  "AboutPrivacy": "رازداری",
- "AboutReport": "ایک مسئلہ کی اطلاع دیں۔"
+ "AboutReport": "ایک مسئلہ کی اطلاع دیں۔",
+ "AppGridCopyPath": "راستہ کاپی کریں۔",
+ "AppGridProperties": "پراپرٹیز",
+ "AppGridUninstall": "ان انسٹال کریں…",
+ "AppGridUninstallConfirm": "ان انسٹال کریں {0}؟ ونڈوز اپنے انسٹال کردہ ایپس کا صفحہ کھولے گا۔",
+ "FilesTransferPreparing": "تیار ہو رہا ہے…",
+ "FilesTransferWorking": "کام کر رہا ہے…",
+ "FilesTransferDone": "ہو گیا",
+ "FilesTransferCanceled": "منسوخ",
+ "FilesTransferPartial": "جزوی طور پر مکمل",
+ "FilesTransferFailed": "ناکام",
+ "FilesTransferItems": "{0} آئٹمز",
+ "FilesTransferActive": "{0} منتقلی کام کر رہی ہے۔",
+ "FilesTransferTitle": "منتقلی"
 }

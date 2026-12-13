@@ -13,34 +13,29 @@ internal sealed partial class FilesWindow
 {
     private Button? _transferStrip;
     private TextBlock? _transferText;
-    private ProgressBar? _transferBar;
     private Popup? _transferPopup;
 
-    private static string StateText(TransferState state) => state switch
+    private static string StateText(TransferState state) => Dockhaven.Services.UiText.Get(state switch
     {
-        TransferState.Preparing => L("Hazırlanıyor…", "Preparing…", "جارٍ التحضير…"),
-        TransferState.Working => L("Çalışıyor…", "Working…", "جارٍ العمل…"),
-        TransferState.Done => L("Bitti", "Done", "تم"),
-        TransferState.Canceled => L("İptal edildi", "Canceled", "أُلغي"),
-        TransferState.Partial => L("Kısmen tamamlandı", "Partly completed", "اكتمل جزئيًا"),
-        _ => L("Başarısız", "Failed", "فشل")
-    };
+        TransferState.Preparing => "FilesTransferPreparing",
+        TransferState.Working => "FilesTransferWorking",
+        TransferState.Done => "FilesTransferDone",
+        TransferState.Canceled => "FilesTransferCanceled",
+        TransferState.Partial => "FilesTransferPartial",
+        _ => "FilesTransferFailed"
+    });
 
     private static string ItemsText(TransferProgress job) =>
-        string.Format(L("{0} öğe", "{0} items", "{0} عنصر"), job.ItemsTotal);
+        string.Format(Dockhaven.Services.UiText.Get("FilesTransferItems"), job.ItemsTotal);
 
     /// <summary>Builds the strip, hidden until a transfer exists, and listens for changes until the window closes.</summary>
     private FrameworkElement BuildTransferStrip()
     {
         _transferText = new TextBlock { VerticalAlignment = VerticalAlignment.Center, FontSize = 11.5 };
         _transferText.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
-        // The shell reports only an aggregate outcome, so the bar stays indeterminate while a request is working.
-        _transferBar = new ProgressBar { Width = 96, Height = 6, IsIndeterminate = true, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
-        row.Children.Add(_transferBar);
-        row.Children.Add(_transferText);
-        _transferStrip = new Button { Content = row, Padding = new Thickness(8, 0, 8, 0), Visibility = Visibility.Collapsed, Cursor = Cursors.Hand, Background = System.Windows.Media.Brushes.Transparent, BorderThickness = new Thickness(0) };
-        AutomationProperties.SetName(_transferStrip, L("Aktarımlar", "Transfers", "عمليات النقل"));
+        // The shell reports only an aggregate outcome, so the strip is text only: no percentage and no moving bar.
+        _transferStrip = new Button { Content = _transferText, Padding = new Thickness(8, 0, 8, 0), Visibility = Visibility.Collapsed, Cursor = Cursors.Hand, Background = System.Windows.Media.Brushes.Transparent, BorderThickness = new Thickness(0) };
+        AutomationProperties.SetName(_transferStrip, Dockhaven.Services.UiText.Get("FilesTransferTitle"));
         _transferPopup = new Popup { PlacementTarget = _transferStrip, Placement = PlacementMode.Top, StaysOpen = false, AllowsTransparency = true };
         _transferStrip.Click += (_, _) => { BuildTransferList(); _transferPopup.IsOpen = !_transferPopup.IsOpen; };
         Action<TransferProgress> refresh = _ => Dispatcher.BeginInvoke(RefreshTransferStrip);
@@ -53,14 +48,13 @@ internal sealed partial class FilesWindow
 
     private void RefreshTransferStrip()
     {
-        if (_transferStrip is null || _transferText is null || _transferBar is null) return;
+        if (_transferStrip is null || _transferText is null) return;
         var jobs = TransferList.Jobs;
         if (jobs.Count == 0) { _transferStrip.Visibility = Visibility.Collapsed; _transferPopup!.IsOpen = false; return; }
         var latest = jobs.OrderByDescending(job => job.StartedAt).First();
         var active = jobs.Count(job => job.IsActive);
         _transferStrip.Visibility = Visibility.Visible;
-        _transferBar.Visibility = active > 0 ? Visibility.Visible : Visibility.Collapsed;
-        _transferText.Text = active > 1 ? string.Format(L("{0} aktarım çalışıyor", "{0} transfers working", "{0} عمليات نقل قيد العمل"), active)
+        _transferText.Text = active > 1 ? string.Format(Dockhaven.Services.UiText.Get("FilesTransferActive"), active)
             : $"{StateText(latest.State)}  ·  {ItemsText(latest)}";
         if (_transferPopup!.IsOpen) BuildTransferList();
     }

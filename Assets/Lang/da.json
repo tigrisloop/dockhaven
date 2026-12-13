@@ -1023,5 +1023,18 @@
  "AboutLicense": "Licens",
  "AboutNotices": "Tredjepartsmeddelelser",
  "AboutPrivacy": "Privatliv",
- "AboutReport": "Rapporter et problem"
+ "AboutReport": "Rapporter et problem",
+ "AppGridCopyPath": "Kopiér sti",
+ "AppGridProperties": "Egenskaber",
+ "AppGridUninstall": "Afinstaller...",
+ "AppGridUninstallConfirm": "Vil du afinstallere {0}? Windows åbner siden med installerede apps.",
+ "FilesTransferPreparing": "Forbereder...",
+ "FilesTransferWorking": "Arbejder...",
+ "FilesTransferDone": "Færdig",
+ "FilesTransferCanceled": "Annulleret",
+ "FilesTransferPartial": "Delvist gennemført",
+ "FilesTransferFailed": "Mislykkedes",
+ "FilesTransferItems": "{0} elementer",
+ "FilesTransferActive": "{0} overførsler fungerer",
+ "FilesTransferTitle": "Overførsler"
 }

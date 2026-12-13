@@ -1023,5 +1023,18 @@
  "AboutLicense": "Giấy phép",
  "AboutNotices": "Thông báo của bên thứ ba",
  "AboutPrivacy": "Quyền riêng tư",
- "AboutReport": "Báo cáo sự cố"
+ "AboutReport": "Báo cáo sự cố",
+ "AppGridCopyPath": "Sao chép đường dẫn",
+ "AppGridProperties": "Thuộc tính",
+ "AppGridUninstall": "Gỡ cài đặt…",
+ "AppGridUninstallConfirm": "Gỡ cài đặt {0}? Windows sẽ mở trang ứng dụng đã cài đặt.",
+ "FilesTransferPreparing": "Đang chuẩn bị…",
+ "FilesTransferWorking": "Đang làm việc…",
+ "FilesTransferDone": "Xong",
+ "FilesTransferCanceled": "Đã hủy",
+ "FilesTransferPartial": "Đã hoàn thành một phần",
+ "FilesTransferFailed": "thất bại",
+ "FilesTransferItems": "{0} mục",
+ "FilesTransferActive": "{0} chuyển khoản đang hoạt động",
+ "FilesTransferTitle": "chuyển nhượng"
 }

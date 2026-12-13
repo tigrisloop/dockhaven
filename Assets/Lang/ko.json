@@ -1014,5 +1014,18 @@
  "AboutLicense": "라이센스",
  "AboutNotices": "제3자 고지사항",
  "AboutPrivacy": "개인정보 보호",
- "AboutReport": "문제 신고"
+ "AboutReport": "문제 신고",
+ "AppGridCopyPath": "경로 복사",
+ "AppGridProperties": "속성",
+ "AppGridUninstall": "제거…",
+ "AppGridUninstallConfirm": "{0}을(를) 제거하시겠습니까? Windows에 설치된 앱 페이지가 열립니다.",
+ "FilesTransferPreparing": "준비 중…",
+ "FilesTransferWorking": "일하는 중…",
+ "FilesTransferDone": "완료",
+ "FilesTransferCanceled": "취소됨",
+ "FilesTransferPartial": "부분적으로 완료됨",
+ "FilesTransferFailed": "실패",
+ "FilesTransferItems": "{0} 항목",
+ "FilesTransferActive": "{0} 환승 작업 중",
+ "FilesTransferTitle": "환승"
 }

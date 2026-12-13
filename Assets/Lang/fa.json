@@ -1024,5 +1024,18 @@
  "AboutLicense": "مجوز",
  "AboutNotices": "اعلامیه های شخص ثالث",
  "AboutPrivacy": "حریم خصوصی",
- "AboutReport": "یک مشکل را گزارش کنید"
+ "AboutReport": "یک مشکل را گزارش کنید",
+ "AppGridCopyPath": "مسیر کپی",
+ "AppGridProperties": "خواص",
+ "AppGridUninstall": "حذف نصب…",
+ "AppGridUninstallConfirm": "{0} حذف نصب شود؟ ویندوز صفحه برنامه های نصب شده خود را باز می کند.",
+ "FilesTransferPreparing": "در حال آماده سازی…",
+ "FilesTransferWorking": "در حال کار…",
+ "FilesTransferDone": "انجام شد",
+ "FilesTransferCanceled": "لغو شد",
+ "FilesTransferPartial": "تا حدی تکمیل شد",
+ "FilesTransferFailed": "شکست خورد",
+ "FilesTransferItems": "{0} مورد",
+ "FilesTransferActive": "{0} انتقال کار می کند",
+ "FilesTransferTitle": "نقل و انتقالات"
 }

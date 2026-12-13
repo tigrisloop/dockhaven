@@ -26,7 +26,8 @@ internal sealed class UsbToast : Window
     private readonly StackPanel _buttons = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
     private readonly Border _sheet;
     private CancellationTokenSource? _lookup;
-    private bool _closed;
+    private readonly string _kind;
+    private bool _closed, _looking;
 
     /// <summary>Starts listening; <paramref name="enabled"/> reads the notification-banner setting at arrival time.</summary>
     internal static void Attach(Func<bool> enabled)
@@ -86,7 +87,8 @@ internal sealed class UsbToast : Window
         };
         var name = new TextBlock { Text = arrival.Name, FontWeight = FontWeights.SemiBold, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis };
         name.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
-        _detail = new TextBlock { Text = arrival.Kind == UsbKind.Storage ? UiText.Get("UsbToastPreparing") : kind, FontSize = 12, Margin = new Thickness(0, 2, 0, 0) };
+        _kind = kind;
+        _detail = new TextBlock { Text = arrival.Kind == UsbKind.Storage ? kind + "  ·  " + UiText.Get("UsbToastPreparing") : kind, FontSize = 12, Margin = new Thickness(0, 2, 0, 0) };
         _detail.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
         var stack = new StackPanel();
         stack.Children.Add(name);
@@ -102,7 +104,18 @@ internal sealed class UsbToast : Window
         _timer.Tick += (_, _) => { if (!IsMouseOver) Dismiss(); };
         MouseEnter += (_, _) => _timer.Stop();
         MouseLeave += (_, _) => RestartTimer();
-        Closed += (_, _) => { Open.Remove(this); _lookup?.Cancel(); };
+        // A removed drive takes its toast away, so Open and Eject never act on a stale disk.
+        EventHandler gone = (_, _) =>
+        {
+            if (_arrival.Kind != UsbKind.Storage || _looking || _closed) return;
+            var id = _arrival.PnpId;
+            _ = Task.Run(() => DriveLetters(id).Count == 0 && !CanEject(id)).ContinueWith(done =>
+            {
+                if (done.Result) Dispatcher.BeginInvoke(Dismiss);
+            });
+        };
+        UsbStorage.CountChanged += gone;
+        Closed += (_, _) => { Open.Remove(this); _lookup?.Cancel(); UsbStorage.CountChanged -= gone; };
     }
 
     private void AddButton(string text, Action click)
@@ -132,7 +145,8 @@ internal sealed class UsbToast : Window
             _sheet.SetResourceReference(Border.BorderBrushProperty, "DockBorderMaterial");
             _sheet.BorderThickness = new Thickness(1);
         }
-        _timer.Start();
+        // The countdown starts after the drive letter lookup, so the toast cannot vanish while it still says Preparing.
+        if (_arrival.Kind != UsbKind.Storage) _timer.Start();
     }
 
     private void Dismiss()
@@ -153,6 +167,7 @@ internal sealed class UsbToast : Window
         if (_arrival.Kind != UsbKind.Storage) return;
         var cts = _lookup = new CancellationTokenSource();
         var dispatcher = Dispatcher;
+        _looking = true;
         _ = Task.Run(async () =>
         {
             for (var attempt = 0; attempt < 20 && !cts.IsCancellationRequested; attempt++)
@@ -166,12 +181,21 @@ internal sealed class UsbToast : Window
                 }
                 await Task.Delay(500, CancellationToken.None);
             }
+            // No letter in ten seconds: show the name only.
+            _ = dispatcher.BeginInvoke(() =>
+            {
+                if (_closed) return;
+                _looking = false;
+                _detail.Text = _kind;
+                RestartTimer();
+            });
         }, cts.Token);
     }
 
     private void LettersFound(List<string> letters, bool canEject)
     {
         if (_closed) return;
+        _looking = false;
         var letter = letters[0];
         try
         {
@@ -180,10 +204,23 @@ internal sealed class UsbToast : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _detail.Text = letter; }
         _buttons.Children.Clear();
-        AddButton(UiText.Get("UsbToastOpen"), () => { Launch(letter + "\\"); Dismiss(); });
+        // Several volumes: one Open button per drive letter.
+        foreach (var each in letters)
+            AddButton(letters.Count > 1 ? $"{UiText.Get("UsbToastOpen")} {each}" : UiText.Get("UsbToastOpen"), () => OpenIfStillThere(each));
         if (canEject) AddButton(UiText.Get("UsbToastEject"), EjectNow);
         AddButton(UiText.Get("UsbToastDismiss"), Dismiss);
         RestartTimer();
+    }
+
+    /// <summary>Opens the drive only while the same physical disk is still connected.</summary>
+    private void OpenIfStillThere(string letter)
+    {
+        var id = _arrival.PnpId;
+        _ = Task.Run(() => DriveLetters(id).Contains(letter, StringComparer.OrdinalIgnoreCase)).ContinueWith(done => Dispatcher.BeginInvoke(() =>
+        {
+            if (done.Result) { Launch(letter + "\\"); Dismiss(); }
+            else Dismiss(); // the device was removed or the letter changed
+        }));
     }
 
     private void EjectNow()

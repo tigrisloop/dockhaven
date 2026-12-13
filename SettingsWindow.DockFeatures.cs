@@ -80,14 +80,13 @@ public partial class SettingsWindow
         var versionRow = new StackPanel { Orientation = Orientation.Horizontal };
         versionRow.Children.Add(AboutVersionText);
         versionRow.Children.Add(edition);
-        edition.Margin = new Thickness(10, 0, 0, 0);
+        edition.Margin = new Thickness(10, 0, 10, 0);
         titles.Children.Add(versionRow);
         header.Children.Add(titles);
-        AboutPanel.Children.Add(header);
-
-        var copy = new Button { Content = Text("AboutCopyVersion"), Padding = new Thickness(12, 5, 12, 5), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 10) };
+        var copy = new Button { Content = Text("AboutCopyVersion"), Padding = new Thickness(10, 3, 10, 3), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(18, 0, 0, 0) };
         copy.Click += (_, _) => { try { Clipboard.SetText(AboutWindow.Version); } catch (System.Runtime.InteropServices.COMException) { } };
-        AboutPanel.Children.Add(copy);
+        header.Children.Add(copy);
+        AboutPanel.Children.Add(header);
 
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
         var check = new Button { Content = Text("AboutCheckNow"), Padding = new Thickness(12, 5, 12, 5), HorizontalAlignment = HorizontalAlignment.Left };
@@ -101,7 +100,7 @@ public partial class SettingsWindow
             status.Text = app.AvailableUpdate is { } version
                 ? string.Format(Text("AboutUpdateAvailable"), version) + last
                 : app.LastUpdateCheck is null ? "" : Text("AboutUpToDate") + last;
-            portableLink.Visibility = !installed && app.AvailableUpdate is not null && Services.ReleaseUpdate.IsRepository(repository) ? Visibility.Visible : Visibility.Collapsed;
+            portableLink.Visibility = !installed && Services.ReleaseUpdate.IsRepository(repository) ? Visibility.Visible : Visibility.Collapsed;
         }
         check.Click += async (_, _) =>
         {
