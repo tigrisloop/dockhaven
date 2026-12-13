@@ -3,6 +3,7 @@ using Xunit;
 
 namespace Dockhaven.Tests;
 
+[Xunit.Collection("TimeFormat")]
 public class ClockLayoutTests
 {
     private static double Time(string s) => s.Length * 10;

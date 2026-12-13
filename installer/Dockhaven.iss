@@ -50,7 +50,7 @@ Source: "taskbar-defaults.json"; DestDir: "{localappdata}\Dockhaven"; DestName: 
 
 [Icons]
 Name: "{group}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; AppUserModelID: "Dockhaven"
-Name: "{group}\Dockhaven Recovery (restore the Windows taskbar)"; Filename: "{app}\Dockhaven Recovery.exe"
+Name: "{group}\Dockhaven Recovery (restore the Windows taskbar)"; Filename: "{app}\Dockhaven Recovery.exe"; IconFilename: "{app}\Dockhaven Recovery.exe"
 Name: "{group}\Uninstall Dockhaven"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; AppUserModelID: "Dockhaven"; Tasks: desktopicon
 

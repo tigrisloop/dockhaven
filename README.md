@@ -213,7 +213,7 @@ Dockhaven ships a CC0 (public domain) azan recording. If you have a Shia azan re
 
 The wordmark sits on navy `#08132C`. The glass blends sky blue `#6FB8FF`, violet `#7C5CF2` and a rose highlight `#F0629E`. [Download the Harbor D banner](docs/images/harbor-d.png)
 
-The Windows app and installer still use the earlier icon with three tiles. [Windows icon](Assets/Dockhaven.ico) · [Icon source](docs/images/logo.svg) · [PNG](docs/images/logo.png)
+The Windows app, installer and shortcuts use the Harbor D icon; Dockhaven Recovery uses the same D on a rose tile. [Windows icon](Assets/Dockhaven.ico) · [Recovery icon](Assets/DockhavenRecovery.ico) · [Icon PNGs](docs/images/icons)
 
 ## Contributing
 
