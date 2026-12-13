@@ -1008,5 +1008,20 @@
  "UsbToastDismiss": "Loại bỏ",
  "UsbToastSettings": "Cài đặt thiết bị",
  "UsbToastBusy": "Máy đang bận. Đóng mọi tệp đang mở và thử lại.",
- "UsbToastFree": "{0} miễn phí"
+ "UsbToastFree": "{0} miễn phí",
+ "AboutInstalled": "Đã cài đặt",
+ "AboutPortable": "Di động",
+ "AboutCopyVersion": "Sao chép phiên bản",
+ "AboutCheckNow": "Kiểm tra các bản cập nhật",
+ "AboutChecking": "Đang kiểm tra…",
+ "AboutLastCheck": "Đã kiểm tra lần cuối {0}",
+ "AboutUpdateAvailable": "Phiên bản {0} có sẵn",
+ "AboutUpToDate": "Dockhaven đã được cập nhật",
+ "AboutPortableUpdate": "Nhận ZIP di động mới nhất",
+ "AboutReleaseNotes": "Ghi chú phát hành",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Giấy phép",
+ "AboutNotices": "Thông báo của bên thứ ba",
+ "AboutPrivacy": "Quyền riêng tư",
+ "AboutReport": "Báo cáo sự cố"
 }

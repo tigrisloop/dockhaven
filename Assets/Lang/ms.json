@@ -999,5 +999,20 @@
  "UsbToastDismiss": "Tolak",
  "UsbToastSettings": "Tetapan peranti",
  "UsbToastBusy": "Peranti sedang sibuk. Tutup mana-mana fail yang terbuka dan cuba lagi.",
- "UsbToastFree": "{0} percuma"
+ "UsbToastFree": "{0} percuma",
+ "AboutInstalled": "Dipasang",
+ "AboutPortable": "Mudah alih",
+ "AboutCopyVersion": "Salin versi",
+ "AboutCheckNow": "Semak kemas kini",
+ "AboutChecking": "Menyemak…",
+ "AboutLastCheck": "Terakhir disemak {0}",
+ "AboutUpdateAvailable": "Versi {0} tersedia",
+ "AboutUpToDate": "Dockhaven adalah terkini",
+ "AboutPortableUpdate": "Dapatkan ZIP mudah alih terkini",
+ "AboutReleaseNotes": "Nota keluaran",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Lesen",
+ "AboutNotices": "Notis pihak ketiga",
+ "AboutPrivacy": "Privasi",
+ "AboutReport": "Laporkan masalah"
 }

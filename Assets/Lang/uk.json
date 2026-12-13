@@ -1028,5 +1028,20 @@
  "UsbToastDismiss": "Відхилити",
  "UsbToastSettings": "Налаштування пристрою",
  "UsbToastBusy": "Пристрій зайнятий. Закрийте всі відкриті файли та повторіть спробу.",
- "UsbToastFree": "{0} безкоштовно"
+ "UsbToastFree": "{0} безкоштовно",
+ "AboutInstalled": "встановлено",
+ "AboutPortable": "Портативний",
+ "AboutCopyVersion": "Копія версії",
+ "AboutCheckNow": "Перевірте наявність оновлень",
+ "AboutChecking": "Перевірка…",
+ "AboutLastCheck": "Востаннє перевірено {0}",
+ "AboutUpdateAvailable": "Доступна версія {0}.",
+ "AboutUpToDate": "Dockhaven оновлено",
+ "AboutPortableUpdate": "Отримайте останню портативну версію ZIP",
+ "AboutReleaseNotes": "Примітки до випуску",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Ліцензія",
+ "AboutNotices": "Повідомлення третіх осіб",
+ "AboutPrivacy": "Конфіденційність",
+ "AboutReport": "Повідомте про проблему"
 }

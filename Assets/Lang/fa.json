@@ -1009,5 +1009,20 @@
  "UsbToastDismiss": "رد کردن",
  "UsbToastSettings": "تنظیمات دستگاه",
  "UsbToastBusy": "دستگاه مشغول است. همه فایل های باز را ببندید و دوباره امتحان کنید.",
- "UsbToastFree": "{0} رایگان"
+ "UsbToastFree": "{0} رایگان",
+ "AboutInstalled": "نصب شده است",
+ "AboutPortable": "قابل حمل",
+ "AboutCopyVersion": "نسخه کپی",
+ "AboutCheckNow": "به روز رسانی را بررسی کنید",
+ "AboutChecking": "در حال بررسی…",
+ "AboutLastCheck": "آخرین بررسی {0}",
+ "AboutUpdateAvailable": "نسخه {0} موجود است",
+ "AboutUpToDate": "Dockhaven به روز است",
+ "AboutPortableUpdate": "آخرین ZIP قابل حمل را دریافت کنید",
+ "AboutReleaseNotes": "یادداشت های انتشار",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "مجوز",
+ "AboutNotices": "اعلامیه های شخص ثالث",
+ "AboutPrivacy": "حریم خصوصی",
+ "AboutReport": "یک مشکل را گزارش کنید"
 }

@@ -1027,5 +1027,20 @@
  "UsbToastDismiss": "Odpusti",
  "UsbToastSettings": "Nastavitve naprave",
  "UsbToastBusy": "Naprava je zasedena. Zaprite vse odprte datoteke in poskusite znova.",
- "UsbToastFree": "{0} brezplačno"
+ "UsbToastFree": "{0} brezplačno",
+ "AboutInstalled": "Nameščeno",
+ "AboutPortable": "Prenosni",
+ "AboutCopyVersion": "Kopiraj različico",
+ "AboutCheckNow": "Preverite posodobitve",
+ "AboutChecking": "Preverjanje ...",
+ "AboutLastCheck": "Nazadnje preverjeno {0}",
+ "AboutUpdateAvailable": "Na voljo je različica {0}.",
+ "AboutUpToDate": "Dockhaven je posodobljen",
+ "AboutPortableUpdate": "Pridobite najnovejši prenosni ZIP",
+ "AboutReleaseNotes": "Opombe ob izdaji",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Licenca",
+ "AboutNotices": "Obvestila tretjih oseb",
+ "AboutPrivacy": "Zasebnost",
+ "AboutReport": "Prijavite težavo"
 }

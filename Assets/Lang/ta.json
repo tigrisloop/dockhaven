@@ -1008,5 +1008,20 @@
  "UsbToastDismiss": "நிராகரி",
  "UsbToastSettings": "சாதன அமைப்புகள்",
  "UsbToastBusy": "சாதனம் பிஸியாக உள்ளது. திறந்திருக்கும் கோப்புகளை மூடிவிட்டு மீண்டும் முயற்சிக்கவும்.",
- "UsbToastFree": "{0} இலவசம்"
+ "UsbToastFree": "{0} இலவசம்",
+ "AboutInstalled": "நிறுவப்பட்டது",
+ "AboutPortable": "போர்ட்டபிள்",
+ "AboutCopyVersion": "பதிப்பு நகலெடு",
+ "AboutCheckNow": "புதுப்பிப்புகளைச் சரிபார்க்கவும்",
+ "AboutChecking": "சரிபார்க்கிறது…",
+ "AboutLastCheck": "கடைசியாக சரிபார்க்கப்பட்டது {0}",
+ "AboutUpdateAvailable": "பதிப்பு {0} கிடைக்கிறது",
+ "AboutUpToDate": "Dockhaven புதுப்பித்த நிலையில் உள்ளது",
+ "AboutPortableUpdate": "சமீபத்திய போர்ட்டபிள் ZIP ஐப் பெறவும்",
+ "AboutReleaseNotes": "வெளியீட்டு குறிப்புகள்",
+ "AboutGitHub": "கிட்ஹப்",
+ "AboutLicense": "உரிமம்",
+ "AboutNotices": "மூன்றாம் தரப்பு அறிவிப்புகள்",
+ "AboutPrivacy": "தனியுரிமை",
+ "AboutReport": "சிக்கலைப் புகாரளிக்கவும்"
 }

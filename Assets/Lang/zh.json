@@ -1000,5 +1000,20 @@
  "UsbToastDismiss": "解雇",
  "UsbToastSettings": "设备设置",
  "UsbToastBusy": "设备正忙。关闭所有打开的文件并重试。",
- "UsbToastFree": "{0}免费"
+ "UsbToastFree": "{0}免费",
+ "AboutInstalled": "已安装",
+ "AboutPortable": "便携式",
+ "AboutCopyVersion": "复制版本",
+ "AboutCheckNow": "检查更新",
+ "AboutChecking": "正在检查...",
+ "AboutLastCheck": "最后检查{0}",
+ "AboutUpdateAvailable": "版本 {0} 可用",
+ "AboutUpToDate": "Dockhaven 已更新",
+ "AboutPortableUpdate": "获取最新的便携式 ZIP",
+ "AboutReleaseNotes": "发行说明",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "许可证",
+ "AboutNotices": "第三方通知",
+ "AboutPrivacy": "隐私",
+ "AboutReport": "报告问题"
 }

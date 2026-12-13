@@ -1003,5 +1003,20 @@
  "UsbToastDismiss": "Dismiss",
  "UsbToastSettings": "Device settings",
  "UsbToastBusy": "The device is busy. Close any open files and try again.",
- "UsbToastFree": "{0} free"
+ "UsbToastFree": "{0} free",
+ "AboutInstalled": "Installed",
+ "AboutPortable": "Portable",
+ "AboutCopyVersion": "Copy version",
+ "AboutCheckNow": "Check for updates",
+ "AboutChecking": "Checking…",
+ "AboutLastCheck": "Last checked {0}",
+ "AboutUpdateAvailable": "Version {0} is available",
+ "AboutUpToDate": "Dockhaven is up to date",
+ "AboutPortableUpdate": "Get the latest portable ZIP",
+ "AboutReleaseNotes": "Release notes",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "License",
+ "AboutNotices": "Third-party notices",
+ "AboutPrivacy": "Privacy",
+ "AboutReport": "Report a problem"
 }

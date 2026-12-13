@@ -1007,5 +1007,20 @@
  "UsbToastDismiss": "Negeren",
  "UsbToastSettings": "Apparaatinstellingen",
  "UsbToastBusy": "Het apparaat is bezet. Sluit alle geopende bestanden en probeer het opnieuw.",
- "UsbToastFree": "{0} gratis"
+ "UsbToastFree": "{0} gratis",
+ "AboutInstalled": "Geïnstalleerd",
+ "AboutPortable": "Draagbaar",
+ "AboutCopyVersion": "Kopieer versie",
+ "AboutCheckNow": "Controleer op updates",
+ "AboutChecking": "Controleren…",
+ "AboutLastCheck": "Laatst gecontroleerd {0}",
+ "AboutUpdateAvailable": "Versie {0} is beschikbaar",
+ "AboutUpToDate": "Dockhaven is up-to-date",
+ "AboutPortableUpdate": "Ontvang de nieuwste draagbare ZIP",
+ "AboutReleaseNotes": "Release-opmerkingen",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Licentie",
+ "AboutNotices": "Kennisgevingen van derden",
+ "AboutPrivacy": "Privacy",
+ "AboutReport": "Meld een probleem"
 }

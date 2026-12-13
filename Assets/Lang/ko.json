@@ -999,5 +999,20 @@
  "UsbToastDismiss": "닫기",
  "UsbToastSettings": "장치 설정",
  "UsbToastBusy": "장치가 사용 중입니다. 열려 있는 모든 파일을 닫고 다시 시도하십시오.",
- "UsbToastFree": "{0} 무료"
+ "UsbToastFree": "{0} 무료",
+ "AboutInstalled": "설치됨",
+ "AboutPortable": "휴대용",
+ "AboutCopyVersion": "버전 복사",
+ "AboutCheckNow": "업데이트 확인",
+ "AboutChecking": "확인 중…",
+ "AboutLastCheck": "마지막 확인 {0}",
+ "AboutUpdateAvailable": "버전 {0}을(를) 사용할 수 있습니다",
+ "AboutUpToDate": "Dockhaven은 최신입니다",
+ "AboutPortableUpdate": "최신 휴대용 ZIP을 받으세요",
+ "AboutReleaseNotes": "릴리스 노트",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "라이센스",
+ "AboutNotices": "제3자 고지사항",
+ "AboutPrivacy": "개인정보 보호",
+ "AboutReport": "문제 신고"
 }

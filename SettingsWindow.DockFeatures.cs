@@ -1,3 +1,4 @@
+using System.Windows.Controls;
 using System.Windows;
 using Dockhaven.Models;
 using Dockhaven.Services;
@@ -61,7 +62,98 @@ public partial class SettingsWindow
         _fillingClockStyle = false;
     }
 
-    private void About_Click(object sender, RoutedEventArgs e) => AboutWindow.Show((App)Application.Current);
+    /// <summary>Version and update panel shown inline on the About tab.</summary>
+    private void InitAbout()
+    {
+        var app = (App)Application.Current;
+        string Text(string key) => Services.UiText.Get(key);
+        var header = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 14) };
+        header.Children.Add(new System.Windows.Controls.Image
+        {
+            Source = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Assets/Icons/app.png")),
+            Width = 48, Height = 48, Margin = new Thickness(0, 0, 14, 0), FlowDirection = FlowDirection.LeftToRight
+        });
+        var titles = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        titles.Children.Add(new TextBlock { Text = "Dockhaven", FontSize = 26, FontWeight = FontWeights.SemiBold });
+        AboutVersionText = new TextBlock { Text = AboutWindow.Version, Opacity = .8, FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Left };
+        var edition = new TextBlock { Opacity = .7 };
+        var versionRow = new StackPanel { Orientation = Orientation.Horizontal };
+        versionRow.Children.Add(AboutVersionText);
+        versionRow.Children.Add(edition);
+        edition.Margin = new Thickness(10, 0, 0, 0);
+        titles.Children.Add(versionRow);
+        header.Children.Add(titles);
+        AboutPanel.Children.Add(header);
+
+        var copy = new Button { Content = Text("AboutCopyVersion"), Padding = new Thickness(12, 5, 12, 5), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 10) };
+        copy.Click += (_, _) => { try { Clipboard.SetText(AboutWindow.Version); } catch (System.Runtime.InteropServices.COMException) { } };
+        AboutPanel.Children.Add(copy);
+
+        var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
+        var check = new Button { Content = Text("AboutCheckNow"), Padding = new Thickness(12, 5, 12, 5), HorizontalAlignment = HorizontalAlignment.Left };
+        var portableLink = new TextBlock { Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed };
+        var repository = Services.ReleaseUpdate.Repository;
+        var installed = Services.ReleaseUpdate.IsInstalled();
+        edition.Text = Text(installed ? "AboutInstalled" : "AboutPortable");
+        void Refresh()
+        {
+            var last = app.LastUpdateCheck is { } when ? "  " + string.Format(Text("AboutLastCheck"), when.ToString("g", System.Globalization.CultureInfo.CurrentCulture)) : "";
+            status.Text = app.AvailableUpdate is { } version
+                ? string.Format(Text("AboutUpdateAvailable"), version) + last
+                : app.LastUpdateCheck is null ? "" : Text("AboutUpToDate") + last;
+            portableLink.Visibility = !installed && app.AvailableUpdate is not null && Services.ReleaseUpdate.IsRepository(repository) ? Visibility.Visible : Visibility.Collapsed;
+        }
+        check.Click += async (_, _) =>
+        {
+            check.IsEnabled = false;
+            check.Content = Text("AboutChecking");
+            try { await app.CheckForUpdatesAsync(this); }
+            finally { check.Content = Text("AboutCheckNow"); check.IsEnabled = true; Refresh(); }
+        };
+        AboutPanel.Children.Add(check);
+        AboutPanel.Children.Add(status);
+        if (Services.ReleaseUpdate.IsRepository(repository)) portableLink.Inlines.Add(Link(Text("AboutPortableUpdate"), $"https://github.com/{repository}/releases/latest"));
+        AboutPanel.Children.Add(portableLink);
+        Action changed = () => Dispatcher.BeginInvoke(Refresh);
+        app.UpdateStateChanged += changed;
+        Unloaded += (_, _) => app.UpdateStateChanged -= changed;
+        Refresh();
+
+        var links = new WrapPanel { Margin = new Thickness(0, 16, 0, 0) };
+        if (Services.ReleaseUpdate.IsRepository(repository))
+        {
+            string root = $"https://github.com/{repository}";
+            foreach (var (key, url) in new[]
+            {
+                ("AboutReleaseNotes", root + "/releases"), ("AboutGitHub", root), ("AboutLicense", root + "/blob/main/LICENSE"),
+                ("AboutNotices", root + "/blob/main/THIRD_PARTY_NOTICES.md"), ("AboutPrivacy", root + "/blob/main/README.md#privacy-and-security")
+            })
+                links.Children.Add(new TextBlock { Margin = new Thickness(0, 0, 16, 6), Inlines = { Link(Text(key), url) } });
+        }
+        var report = new Button { Content = Text("AboutReport"), Padding = new Thickness(12, 5, 12, 5), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
+        report.Click += (_, _) => DiagnosticReport.Show(app, this);
+        AboutPanel.Children.Add(links);
+        AboutPanel.Children.Add(report);
+        AboutPanel.Children.Add(new TextBlock
+        {
+            Text = "© 2026 Created by Abbas Abdulkareem - IT Engineer and Vibe Coder", FontWeight = FontWeights.SemiBold,
+            FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 18, 0, 0), TextWrapping = TextWrapping.Wrap
+        });
+    }
+
+    internal TextBlock AboutVersionText { get; private set; } = null!;
+
+    private static System.Windows.Documents.Hyperlink Link(string text, string url)
+    {
+        var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run(text)) { NavigateUri = new Uri(url) };
+        link.RequestNavigate += (_, e) =>
+        {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true })?.Dispose(); }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
+            e.Handled = true;
+        };
+        return link;
+    }
 
     private void IconTarget_Opened(object? sender, EventArgs e)
     {

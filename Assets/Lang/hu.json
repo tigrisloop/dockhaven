@@ -1008,5 +1008,20 @@
  "UsbToastDismiss": "Elvetés",
  "UsbToastSettings": "Eszközbeállítások",
  "UsbToastBusy": "A készülék foglalt. Zárjon be minden megnyitott fájlt, és próbálja újra.",
- "UsbToastFree": "{0} ingyenes"
+ "UsbToastFree": "{0} ingyenes",
+ "AboutInstalled": "Telepítve",
+ "AboutPortable": "Hordozható",
+ "AboutCopyVersion": "Verzió másolása",
+ "AboutCheckNow": "Ellenőrizze a frissítéseket",
+ "AboutChecking": "Ellenőrzés…",
+ "AboutLastCheck": "Utoljára ellenőrizve {0}",
+ "AboutUpdateAvailable": "A {0} verzió elérhető",
+ "AboutUpToDate": "Dockhaven naprakész",
+ "AboutPortableUpdate": "Szerezd meg a legújabb hordozható ZIP-fájlt",
+ "AboutReleaseNotes": "Kiadási megjegyzések",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Licenc",
+ "AboutNotices": "Harmadik felek értesítései",
+ "AboutPrivacy": "Adatvédelem",
+ "AboutReport": "Probléma bejelentése"
 }

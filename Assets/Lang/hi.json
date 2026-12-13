@@ -1009,5 +1009,20 @@
  "UsbToastDismiss": "ख़ारिज करें",
  "UsbToastSettings": "डिवाइस सेटिंग्स",
  "UsbToastBusy": "डिवाइस व्यस्त है. किसी भी खुली हुई फ़ाइल को बंद करें और पुनः प्रयास करें।",
- "UsbToastFree": "{0} निःशुल्क"
+ "UsbToastFree": "{0} निःशुल्क",
+ "AboutInstalled": "स्थापित",
+ "AboutPortable": "पोर्टेबल",
+ "AboutCopyVersion": "संस्करण कॉपी करें",
+ "AboutCheckNow": "अपडेट के लिए जांचें",
+ "AboutChecking": "जाँच हो रही है...",
+ "AboutLastCheck": "अंतिम बार जाँच की गई {0}",
+ "AboutUpdateAvailable": "संस्करण {0} उपलब्ध है",
+ "AboutUpToDate": "Dockhaven अद्यतन है",
+ "AboutPortableUpdate": "नवीनतम पोर्टेबल ज़िप प्राप्त करें",
+ "AboutReleaseNotes": "नोट जारी करें",
+ "AboutGitHub": "गिटहब",
+ "AboutLicense": "लाइसेंस",
+ "AboutNotices": "तृतीय-पक्ष नोटिस",
+ "AboutPrivacy": "गोपनीयता",
+ "AboutReport": "किसी समस्या की रिपोर्ट करें"
 }

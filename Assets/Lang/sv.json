@@ -1008,5 +1008,20 @@
  "UsbToastDismiss": "Avvisa",
  "UsbToastSettings": "Enhetsinställningar",
  "UsbToastBusy": "Enheten är upptagen. Stäng alla öppna filer och försök igen.",
- "UsbToastFree": "{0} gratis"
+ "UsbToastFree": "{0} gratis",
+ "AboutInstalled": "Installerad",
+ "AboutPortable": "Bärbar",
+ "AboutCopyVersion": "Kopiera version",
+ "AboutCheckNow": "Sök efter uppdateringar",
+ "AboutChecking": "Kontrollerar...",
+ "AboutLastCheck": "Senast kontrollerade {0}",
+ "AboutUpdateAvailable": "Version {0} är tillgänglig",
+ "AboutUpToDate": "Dockhaven är uppdaterad",
+ "AboutPortableUpdate": "Skaffa den senaste bärbara ZIP",
+ "AboutReleaseNotes": "Release notes",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Licens",
+ "AboutNotices": "Meddelanden från tredje part",
+ "AboutPrivacy": "Sekretess",
+ "AboutReport": "Rapportera ett problem"
 }

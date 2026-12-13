@@ -1018,5 +1018,20 @@
  "UsbToastDismiss": "Odmítnout",
  "UsbToastSettings": "Nastavení zařízení",
  "UsbToastBusy": "Zařízení je zaneprázdněné. Zavřete všechny otevřené soubory a zkuste to znovu.",
- "UsbToastFree": "{0} zdarma"
+ "UsbToastFree": "{0} zdarma",
+ "AboutInstalled": "Instalováno",
+ "AboutPortable": "Přenosný",
+ "AboutCopyVersion": "Kopírovat verzi",
+ "AboutCheckNow": "Zkontrolujte aktualizace",
+ "AboutChecking": "Kontrola…",
+ "AboutLastCheck": "Naposledy zkontrolováno {0}",
+ "AboutUpdateAvailable": "K dispozici je verze {0}",
+ "AboutUpToDate": "Dockhaven je aktuální",
+ "AboutPortableUpdate": "Získejte nejnovější přenosný ZIP",
+ "AboutReleaseNotes": "Poznámky k vydání",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Licence",
+ "AboutNotices": "Oznámení třetích stran",
+ "AboutPrivacy": "soukromí",
+ "AboutReport": "Nahlásit problém"
 }

@@ -1008,5 +1008,20 @@
  "UsbToastDismiss": "Avvis",
  "UsbToastSettings": "Enhetsinnstillinger",
  "UsbToastBusy": "Enheten er opptatt. Lukk alle åpne filer og prøv igjen.",
- "UsbToastFree": "{0} gratis"
+ "UsbToastFree": "{0} gratis",
+ "AboutInstalled": "Installert",
+ "AboutPortable": "Bærbar",
+ "AboutCopyVersion": "Kopier versjon",
+ "AboutCheckNow": "Se etter oppdateringer",
+ "AboutChecking": "Sjekker …",
+ "AboutLastCheck": "Sist sjekket {0}",
+ "AboutUpdateAvailable": "Versjon {0} er tilgjengelig",
+ "AboutUpToDate": "Dockhaven er oppdatert",
+ "AboutPortableUpdate": "Få den nyeste bærbare ZIP",
+ "AboutReleaseNotes": "Utgivelsesnotater",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Lisens",
+ "AboutNotices": "Varsler fra tredjeparter",
+ "AboutPrivacy": "Personvern",
+ "AboutReport": "Rapporter et problem"
 }

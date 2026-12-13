@@ -1027,5 +1027,20 @@
  "UsbToastDismiss": "Уволить",
  "UsbToastSettings": "Настройки устройства",
  "UsbToastBusy": "Устройство занято. Закройте все открытые файлы и повторите попытку.",
- "UsbToastFree": "{0} бесплатно"
+ "UsbToastFree": "{0} бесплатно",
+ "AboutInstalled": "Установлено",
+ "AboutPortable": "Портативный",
+ "AboutCopyVersion": "Копировать версию",
+ "AboutCheckNow": "Проверьте наличие обновлений",
+ "AboutChecking": "Проверка…",
+ "AboutLastCheck": "Последняя проверка {0}",
+ "AboutUpdateAvailable": "Версия {0} доступна",
+ "AboutUpToDate": "Dockhaven обновлено",
+ "AboutPortableUpdate": "Получите последнюю версию портативного ZIP-файла",
+ "AboutReleaseNotes": "Примечания к выпуску",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Лицензия",
+ "AboutNotices": "Уведомления третьих лиц",
+ "AboutPrivacy": "Конфиденциальность",
+ "AboutReport": "Сообщить о проблеме"
 }

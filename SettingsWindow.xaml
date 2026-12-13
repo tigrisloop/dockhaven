@@ -369,7 +369,7 @@
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
                         <StackPanel Margin="{StaticResource SettingsPageInset}">
                             <TextBlock Text="{local:Loc SettingsAbout}" Style="{StaticResource SettingsHeading}" />
-                            <Button x:Name="AboutButton" Content="{local:Loc SettingsAbout}" Click="About_Click" Padding="14,7" HorizontalAlignment="Left" />
+                            <StackPanel x:Name="AboutPanel" />
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>

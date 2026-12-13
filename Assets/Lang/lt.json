@@ -1018,5 +1018,20 @@
  "UsbToastDismiss": "Atsisakyti",
  "UsbToastSettings": "Įrenginio nustatymai",
  "UsbToastBusy": "Įrenginys užimtas. Uždarykite visus atidarytus failus ir bandykite dar kartą.",
- "UsbToastFree": "{0} nemokama"
+ "UsbToastFree": "{0} nemokama",
+ "AboutInstalled": "Įdiegta",
+ "AboutPortable": "Nešiojami",
+ "AboutCopyVersion": "Kopijuoti versiją",
+ "AboutCheckNow": "Patikrinkite, ar nėra atnaujinimų",
+ "AboutChecking": "Tikrinama…",
+ "AboutLastCheck": "Paskutinį kartą tikrinta {0}",
+ "AboutUpdateAvailable": "Yra {0} versija",
+ "AboutUpToDate": "Dockhaven yra atnaujintas",
+ "AboutPortableUpdate": "Gaukite naujausią nešiojamą ZIP failą",
+ "AboutReleaseNotes": "Išleidimo pastabos",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Licencija",
+ "AboutNotices": "Trečiųjų šalių pranešimai",
+ "AboutPrivacy": "Privatumas",
+ "AboutReport": "Pranešti apie problemą"
 }

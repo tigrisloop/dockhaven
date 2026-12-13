@@ -1008,5 +1008,20 @@
  "UsbToastDismiss": "Hylkää",
  "UsbToastSettings": "Laitteen asetukset",
  "UsbToastBusy": "Laite on varattu. Sulje kaikki avoimet tiedostot ja yritä uudelleen.",
- "UsbToastFree": "{0} ilmainen"
+ "UsbToastFree": "{0} ilmainen",
+ "AboutInstalled": "Asennettu",
+ "AboutPortable": "Kannettava",
+ "AboutCopyVersion": "Kopioi versio",
+ "AboutCheckNow": "Tarkista päivitykset",
+ "AboutChecking": "Tarkistetaan…",
+ "AboutLastCheck": "Viimeksi tarkistettu {0}",
+ "AboutUpdateAvailable": "Versio {0} on saatavilla",
+ "AboutUpToDate": "Dockhaven on ajan tasalla",
+ "AboutPortableUpdate": "Hanki uusin kannettava ZIP",
+ "AboutReleaseNotes": "Julkaisutiedot",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Lisenssi",
+ "AboutNotices": "Kolmannen osapuolen ilmoitukset",
+ "AboutPrivacy": "Yksityisyys",
+ "AboutReport": "Ilmoita ongelmasta"
 }

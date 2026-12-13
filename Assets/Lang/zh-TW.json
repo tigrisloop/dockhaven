@@ -999,5 +999,20 @@
  "UsbToastDismiss": "解僱",
  "UsbToastSettings": "設備設定",
  "UsbToastBusy": "设备正忙。關閉所有開啟的文件並重試。",
- "UsbToastFree": "{0}免费"
+ "UsbToastFree": "{0}免费",
+ "AboutInstalled": "已安裝",
+ "AboutPortable": "隨身攜帶",
+ "AboutCopyVersion": "複製版本",
+ "AboutCheckNow": "檢查更新",
+ "AboutChecking": "正在檢查...",
+ "AboutLastCheck": "最後檢查{0}",
+ "AboutUpdateAvailable": "版本 {0} 可用",
+ "AboutUpToDate": "Dockhaven 已更新",
+ "AboutPortableUpdate": "取得最新的便攜式 ZIP",
+ "AboutReleaseNotes": "發行說明",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "許可證",
+ "AboutNotices": "第三方通知",
+ "AboutPrivacy": "隱私",
+ "AboutReport": "報告問題"
 }

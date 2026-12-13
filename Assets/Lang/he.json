@@ -1015,5 +1015,20 @@
  "UsbToastDismiss": "לבטל",
  "UsbToastSettings": "הגדרות המכשיר",
  "UsbToastBusy": "המכשיר תפוס. סגור את כל הקבצים הפתוחים ונסה שוב.",
- "UsbToastFree": "{0} חינם"
+ "UsbToastFree": "{0} חינם",
+ "AboutInstalled": "מותקן",
+ "AboutPortable": "נייד",
+ "AboutCopyVersion": "העתק גרסה",
+ "AboutCheckNow": "בדוק אם יש עדכונים",
+ "AboutChecking": "בודק...",
+ "AboutLastCheck": "נבדק לאחרונה {0}",
+ "AboutUpdateAvailable": "גרסה {0} זמינה",
+ "AboutUpToDate": "Dockhaven מעודכן",
+ "AboutPortableUpdate": "קבל את ה-ZIP הנייד העדכני ביותר",
+ "AboutReleaseNotes": "הערות שחרור",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "רישיון",
+ "AboutNotices": "הודעות צד שלישי",
+ "AboutPrivacy": "פרטיות",
+ "AboutReport": "דווח על בעיה"
 }

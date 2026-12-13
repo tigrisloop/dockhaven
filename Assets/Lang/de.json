@@ -1009,5 +1009,20 @@
  "UsbToastDismiss": "Entlassen",
  "UsbToastSettings": "Geräteeinstellungen",
  "UsbToastBusy": "Das Gerät ist beschäftigt. Schließen Sie alle geöffneten Dateien und versuchen Sie es erneut.",
- "UsbToastFree": "{0} kostenlos"
+ "UsbToastFree": "{0} kostenlos",
+ "AboutInstalled": "Installiert",
+ "AboutPortable": "Tragbar",
+ "AboutCopyVersion": "Version kopieren",
+ "AboutCheckNow": "Suchen Sie nach Updates",
+ "AboutChecking": "Überprüfen…",
+ "AboutLastCheck": "Zuletzt überprüft {0}",
+ "AboutUpdateAvailable": "Version {0} ist verfügbar",
+ "AboutUpToDate": "Dockhaven ist auf dem neuesten Stand",
+ "AboutPortableUpdate": "Holen Sie sich die neueste tragbare ZIP-Datei",
+ "AboutReleaseNotes": "Versionshinweise",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Lizenz",
+ "AboutNotices": "Hinweise Dritter",
+ "AboutPrivacy": "Privatsphäre",
+ "AboutReport": "Melden Sie ein Problem"
 }

@@ -1008,5 +1008,20 @@
  "UsbToastDismiss": "Απόρριψη",
  "UsbToastSettings": "Ρυθμίσεις συσκευής",
  "UsbToastBusy": "Η συσκευή είναι απασχολημένη. Κλείστε όλα τα ανοιχτά αρχεία και δοκιμάστε ξανά.",
- "UsbToastFree": "{0} δωρεάν"
+ "UsbToastFree": "{0} δωρεάν",
+ "AboutInstalled": "Εγκατεστημένο",
+ "AboutPortable": "Φορητό",
+ "AboutCopyVersion": "Έκδοση αντιγραφής",
+ "AboutCheckNow": "Ελέγξτε για ενημερώσεις",
+ "AboutChecking": "Έλεγχος…",
+ "AboutLastCheck": "Τελευταίος έλεγχος {0}",
+ "AboutUpdateAvailable": "Η έκδοση {0} είναι διαθέσιμη",
+ "AboutUpToDate": "Το Dockhaven είναι ενημερωμένο",
+ "AboutPortableUpdate": "Αποκτήστε το πιο πρόσφατο φορητό ZIP",
+ "AboutReleaseNotes": "Σημειώσεις έκδοσης",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Άδεια",
+ "AboutNotices": "Ειδοποιήσεις τρίτων",
+ "AboutPrivacy": "Απόρρητο",
+ "AboutReport": "Αναφέρετε ένα πρόβλημα"
 }

@@ -1009,5 +1009,20 @@
  "UsbToastDismiss": "برطرف کرنا",
  "UsbToastSettings": "ڈیوائس کی ترتیبات",
  "UsbToastBusy": "ڈیوائس مصروف ہے۔ کسی بھی کھلی فائل کو بند کریں اور دوبارہ کوشش کریں۔",
- "UsbToastFree": "{0} مفت"
+ "UsbToastFree": "{0} مفت",
+ "AboutInstalled": "انسٹال",
+ "AboutPortable": "پورٹیبل",
+ "AboutCopyVersion": "ورژن کاپی کریں۔",
+ "AboutCheckNow": "اپ ڈیٹس کے لیے چیک کریں۔",
+ "AboutChecking": "چیک کیا جا رہا ہے…",
+ "AboutLastCheck": "آخری بار چیک کیا گیا {0}",
+ "AboutUpdateAvailable": "ورژن {0} دستیاب ہے۔",
+ "AboutUpToDate": "Dockhaven تازہ ترین ہے۔",
+ "AboutPortableUpdate": "تازہ ترین پورٹیبل زپ حاصل کریں۔",
+ "AboutReleaseNotes": "ریلیز نوٹس",
+ "AboutGitHub": "گٹ ہب",
+ "AboutLicense": "لائسنس",
+ "AboutNotices": "فریق ثالث کے نوٹس",
+ "AboutPrivacy": "رازداری",
+ "AboutReport": "ایک مسئلہ کی اطلاع دیں۔"
 }

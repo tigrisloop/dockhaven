@@ -999,5 +999,20 @@
  "UsbToastDismiss": "解雇する",
  "UsbToastSettings": "デバイス設定",
  "UsbToastBusy": "デバイスがビジー状態です。開いているファイルをすべて閉じて、再試行してください。",
- "UsbToastFree": "{0}無料"
+ "UsbToastFree": "{0}無料",
+ "AboutInstalled": "インストール済み",
+ "AboutPortable": "ポータブル",
+ "AboutCopyVersion": "バージョンをコピーする",
+ "AboutCheckNow": "アップデートをチェックする",
+ "AboutChecking": "確認中…",
+ "AboutLastCheck": "最後にチェックしたのは {0}",
+ "AboutUpdateAvailable": "バージョン {0} が利用可能です",
+ "AboutUpToDate": "Dockhaven は最新です",
+ "AboutPortableUpdate": "最新のポータブル ZIP を入手",
+ "AboutReleaseNotes": "リリースノート",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "ライセンス",
+ "AboutNotices": "第三者からの通知",
+ "AboutPrivacy": "プライバシー",
+ "AboutReport": "問題を報告する"
 }

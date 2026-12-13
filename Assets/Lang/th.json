@@ -999,5 +999,20 @@
  "UsbToastDismiss": "ยกเลิก",
  "UsbToastSettings": "การตั้งค่าอุปกรณ์",
  "UsbToastBusy": "อุปกรณ์ไม่ว่าง ปิดไฟล์ที่เปิดอยู่แล้วลองอีกครั้ง",
- "UsbToastFree": "{0} ฟรี"
+ "UsbToastFree": "{0} ฟรี",
+ "AboutInstalled": "ติดตั้งแล้ว",
+ "AboutPortable": "แบบพกพา",
+ "AboutCopyVersion": "คัดลอกเวอร์ชัน",
+ "AboutCheckNow": "ตรวจสอบการอัปเดต",
+ "AboutChecking": "กำลังตรวจสอบ...",
+ "AboutLastCheck": "ตรวจสอบครั้งล่าสุด {0}",
+ "AboutUpdateAvailable": "มีเวอร์ชัน {0} ให้เลือก",
+ "AboutUpToDate": "Dockhaven เป็นข้อมูลล่าสุดแล้ว",
+ "AboutPortableUpdate": "รับ ZIP แบบพกพาล่าสุด",
+ "AboutReleaseNotes": "บันทึกประจำรุ่น",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "ใบอนุญาต",
+ "AboutNotices": "ประกาศของบุคคลที่สาม",
+ "AboutPrivacy": "ความเป็นส่วนตัว",
+ "AboutReport": "รายงานปัญหา"
 }

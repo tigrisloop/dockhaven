@@ -1018,5 +1018,20 @@
  "UsbToastDismiss": "Odbaci",
  "UsbToastSettings": "Podešavanja uređaja",
  "UsbToastBusy": "Uređaj je zauzet. Zatvorite sve otvorene datoteke i pokušajte ponovo.",
- "UsbToastFree": "{0} besplatno"
+ "UsbToastFree": "{0} besplatno",
+ "AboutInstalled": "Instaliran",
+ "AboutPortable": "Portable",
+ "AboutCopyVersion": "Kopiraj verziju",
+ "AboutCheckNow": "Proverite ažuriranja",
+ "AboutChecking": "Proverava se…",
+ "AboutLastCheck": "Poslednja provera {0}",
+ "AboutUpdateAvailable": "Verzija {0} je dostupna",
+ "AboutUpToDate": "Dockhaven je ažuriran",
+ "AboutPortableUpdate": "Nabavite najnoviji prenosivi ZIP",
+ "AboutReleaseNotes": "Napomene o izdanju",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Licenca",
+ "AboutNotices": "Obaveštenja trećih lica",
+ "AboutPrivacy": "Privatnost",
+ "AboutReport": "Prijavite problem"
 }

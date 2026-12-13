@@ -1008,5 +1008,20 @@
  "UsbToastDismiss": "Отхвърляне",
  "UsbToastSettings": "Настройки на устройството",
  "UsbToastBusy": "Устройството е заето. Затворете всички отворени файлове и опитайте отново.",
- "UsbToastFree": "{0} безплатно"
+ "UsbToastFree": "{0} безплатно",
+ "AboutInstalled": "Инсталиран",
+ "AboutPortable": "Преносим",
+ "AboutCopyVersion": "Копиране на версията",
+ "AboutCheckNow": "Проверете за актуализации",
+ "AboutChecking": "Проверка...",
+ "AboutLastCheck": "Последна проверка {0}",
+ "AboutUpdateAvailable": "Версия {0} е налична",
+ "AboutUpToDate": "Dockhaven е актуален",
+ "AboutPortableUpdate": "Вземете най-новия преносим ZIP файл",
+ "AboutReleaseNotes": "Бележки по изданието",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Лиценз",
+ "AboutNotices": "Бележки на трети страни",
+ "AboutPrivacy": "Поверителност",
+ "AboutReport": "Докладвайте за проблем"
 }

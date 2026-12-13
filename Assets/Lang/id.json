@@ -1000,5 +1000,20 @@
  "UsbToastDismiss": "Singkirkan",
  "UsbToastSettings": "Pengaturan perangkat",
  "UsbToastBusy": "Perangkat sedang sibuk. Tutup semua file yang terbuka dan coba lagi.",
- "UsbToastFree": "{0} gratis"
+ "UsbToastFree": "{0} gratis",
+ "AboutInstalled": "Dipasang",
+ "AboutPortable": "Portabel",
+ "AboutCopyVersion": "Salin versi",
+ "AboutCheckNow": "Periksa pembaruan",
+ "AboutChecking": "Memeriksa…",
+ "AboutLastCheck": "Terakhir diperiksa {0}",
+ "AboutUpdateAvailable": "Versi {0} tersedia",
+ "AboutUpToDate": "Dockhaven adalah yang terbaru",
+ "AboutPortableUpdate": "Dapatkan ZIP portabel terbaru",
+ "AboutReleaseNotes": "Catatan rilis",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Lisensi",
+ "AboutNotices": "Pemberitahuan pihak ketiga",
+ "AboutPrivacy": "Privasi",
+ "AboutReport": "Laporkan masalah"
 }

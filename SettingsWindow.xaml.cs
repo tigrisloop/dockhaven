@@ -42,6 +42,7 @@ public partial class SettingsWindow : Window
             LanguageGrid.Children.Add(radio);
         }
         InitTimeFormat();
+        InitAbout();
         // The options that used to live only in the compact settings window.
         var app = (App)Application.Current;
         AppOptionsTab.Header = app.T("App options", "خيارات التطبيق");

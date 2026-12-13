@@ -1018,5 +1018,20 @@
  "UsbToastDismiss": "Respingeți",
  "UsbToastSettings": "Setările dispozitivului",
  "UsbToastBusy": "Aparatul este ocupat. Închideți toate fișierele deschise și încercați din nou.",
- "UsbToastFree": "{0} gratuit"
+ "UsbToastFree": "{0} gratuit",
+ "AboutInstalled": "Instalat",
+ "AboutPortable": "Portabil",
+ "AboutCopyVersion": "Copiați versiunea",
+ "AboutCheckNow": "Verificați actualizările",
+ "AboutChecking": "Se verifică…",
+ "AboutLastCheck": "Ultima verificare {0}",
+ "AboutUpdateAvailable": "Versiunea {0} este disponibilă",
+ "AboutUpToDate": "Dockhaven este actualizat",
+ "AboutPortableUpdate": "Obțineți cel mai recent ZIP portabil",
+ "AboutReleaseNotes": "Note de lansare",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Licență",
+ "AboutNotices": "Notificări ale terților",
+ "AboutPrivacy": "Confidențialitate",
+ "AboutReport": "Raportați o problemă"
 }

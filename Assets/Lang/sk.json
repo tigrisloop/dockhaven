@@ -1017,5 +1017,20 @@
  "UsbToastDismiss": "Odmietnuť",
  "UsbToastSettings": "Nastavenia zariadenia",
  "UsbToastBusy": "Zariadenie je zaneprázdnené. Zatvorte všetky otvorené súbory a skúste to znova.",
- "UsbToastFree": "{0} zadarmo"
+ "UsbToastFree": "{0} zadarmo",
+ "AboutInstalled": "Nainštalované",
+ "AboutPortable": "Prenosný",
+ "AboutCopyVersion": "Kopírovať verziu",
+ "AboutCheckNow": "Skontrolujte aktualizácie",
+ "AboutChecking": "Kontroluje sa…",
+ "AboutLastCheck": "Posledná kontrola {0}",
+ "AboutUpdateAvailable": "Verzia {0} je k dispozícii",
+ "AboutUpToDate": "Dockhaven je aktuálne",
+ "AboutPortableUpdate": "Získajte najnovší prenosný ZIP",
+ "AboutReleaseNotes": "Poznámky k vydaniu",
+ "AboutGitHub": "GitHub",
+ "AboutLicense": "Licencia",
+ "AboutNotices": "Oznámenia tretích strán",
+ "AboutPrivacy": "Ochrana osobných údajov",
+ "AboutReport": "Nahlásiť problém"
 }
