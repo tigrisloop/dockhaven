@@ -53,10 +53,10 @@ Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "taskbar-defaults.json"; DestDir: "{localappdata}\Dockhaven"; DestName: "settings.json"; Flags: onlyifdoesntexist uninsneveruninstall; Tasks: replacetaskbar
 
 [Icons]
-Name: "{group}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; AppUserModelID: "Dockhaven"; Check: not IsPortable
+Name: "{group}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; IconFilename: "{app}\Dockhaven.exe"; AppUserModelID: "Dockhaven"; Check: not IsPortable
 Name: "{group}\Dockhaven Recovery (restore the Windows taskbar)"; Filename: "{app}\Dockhaven Recovery.exe"; IconFilename: "{app}\Dockhaven Recovery.exe"; Check: not IsPortable
 Name: "{group}\Uninstall Dockhaven"; Filename: "{uninstallexe}"; Check: not IsPortable
-Name: "{autodesktop}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; AppUserModelID: "Dockhaven"; Tasks: desktopicon
+Name: "{autodesktop}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; IconFilename: "{app}\Dockhaven.exe"; AppUserModelID: "Dockhaven"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Dockhaven.exe"; Description: "{cm:LaunchProgram,Dockhaven}"; Flags: nowait postinstall skipifsilent

@@ -37,6 +37,11 @@ def render(size: int, recovery: bool) -> Image.Image:
     fitted = art.resize((round(art.width * scale), round(art.height * scale)), Image.LANCZOS)
     fitted_mask = mask.resize(fitted.size, Image.LANCZOS)
     base.paste(fitted, ((side - fitted.width) // 2, (side - fitted.height) // 2), fitted_mask)
+    if size <= 48 and not recovery:
+        # A thin sky-blue rim keeps the navy tile visible on black and high-contrast backgrounds at small sizes.
+        draw = ImageDraw.Draw(base)
+        width = max(base.width // size, 1) * (2 if size <= 24 else 1)
+        draw.rounded_rectangle((0, 0, base.width - 1, base.height - 1), radius=int(base.width * 0.22), outline=(111, 184, 255, 255), width=width)
     return base.resize((size, size), Image.LANCZOS)
 
 def main() -> None:
