@@ -33,3 +33,29 @@ The early candidate built as a self-contained portable folder with Recovery and 
 | F05 prayer refresh | Unit checks and offline/reconnect verification on the desktop | Unit and existing prayer smoke checks passed. A real offline-to-online transition remains open. |
 | F06 weather | Reproduce a specific symptom or record the workflows checked | Backup provider smoke check and primary provider request passed. Offline recovery and the reported symptom still need evidence. |
 | F07 top apps | Sampling tests and CPU/RAM comparison with Task Manager | Sampling tests passed. The Task Manager comparison remains open. |
+
+## Release candidate 1.1.6
+
+Built from branch `release/1.1.6` on 2026-12-13 as an installer (`Dockhaven-Setup-1.1.6.exe`, 72.7 MB) and a portable folder (`Dockhaven.exe`, `Dockhaven Recovery.exe`) in `%LOCALAPPDATA%\Dockhaven\1.1.6-release-candidate`.
+
+| Check | Result |
+|---|---|
+| `dotnet test Tests/Dockhaven.Tests.csproj` | 314 passed, 0 failed (three runs in a row). One earlier run failed `HijriTests.NextOccasionSaysWhichAndWhen` because three test classes changed the language setting at the same time. They now run one after another. |
+| `tools/check_lang.py` | 37 language files, 0 problems |
+| Published portable `--check-updater` | Pass |
+| Published portable `--check` (desktop suite) | 85 PASS and `PASS all checks.`, including the new USB toast, clock width and Files copy/move checks |
+| Idle reading of the portable build | 1.25% of one core, 375.5 MiB working set. Not compared with the 1.1.5 baseline yet: both numbers move with what else the PC is doing. |
+
+Four desktop-suite runs of the development build failed in different places (Task Manager Alt+Tab twice, Quick Search once, one mid-run exit). The next two runs of the same binary, and the run of the published portable build, all passed. The suite drives real windows and depends on keyboard focus, so a run is only valid while the PC is left alone. No failure pointed at the new code.
+
+### Not tested yet (needs a person at the PC)
+
+- Elevated first upgrade and the unattended upgrade that follows, with a private test release feed (F03).
+- USB toast with a real flash drive, a multi-partition drive, a phone and a headset (F15). The headset class (`MEDIA`) has never been seen on a real device.
+- Installer: clean install, upgrade over 1.1.5, uninstall, and the new icons after Windows refreshes its icon cache.
+- Right-click on the desktop with live wallpaper (F04) and copy or move with a conflict, cancel and a removed drive (F16).
+- Light, dark and high-contrast themes and mixed display scales for the new About panel, clock styles and toast.
+
+### Not part of 1.1.6
+
+F12 (extra All Apps commands), the vector (SVG) redraw of the icon and its export tooling (Inkscape is not installed; the icons were rendered from the approved artwork with `tools/make_harbor_icons.py`), the F16 `IFileOperation` spike and F17/F18. F06 was closed because the weather providers returned good data in the baseline and no defect was reported.
