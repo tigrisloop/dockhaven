@@ -20,6 +20,7 @@ internal static partial class Checks
         CheckQuickSearchActions(log);
         await CheckUsbToast(log);
         await CheckFileTransfers(log);
+        await CheckWallpaperClicksPassThrough(log);
         CheckAltTabRules(log);
         var cases = 0;
         foreach (var screen in new[]

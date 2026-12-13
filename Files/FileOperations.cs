@@ -40,6 +40,10 @@ internal static class FileOperations
             return done.Task;
         }
         if (job is not null) TransferList.Update(job, j => j.State = TransferState.Working);
+        // Which destination names already exist, so a skipped conflict is not mistaken for a finished copy.
+        var existing = target is null ? [] : paths
+            .Select(path => Path.Combine(target, Path.GetFileName(Path.TrimEndingDirectorySeparator(path))))
+            .Where(landed => File.Exists(landed) || Directory.Exists(landed)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var thread = new Thread(() =>
         {
             var operation = new FileOperation
@@ -60,6 +64,7 @@ internal static class FileOperations
                 return;
             }
             var aborted = operation.AnyOperationsAborted;
+            var existedBefore = existing;
             var ok = result == 0 && !aborted;
             // Skipping a conflict still returns success, so count the sources that really arrived (a move empties the source;
             // a copy shows up in the target, or under a new name when the collision flag is set).
@@ -70,11 +75,13 @@ internal static class FileOperations
                 Copy when target is not null && (flags & RenameOnCollision) == 0 => paths.Count(path =>
                 {
                     var landed = Path.Combine(target, Path.GetFileName(Path.TrimEndingDirectorySeparator(path)));
-                    return File.Exists(landed) || Directory.Exists(landed);
+                    return CopyLanded(path, landed, existedBefore.Contains(landed));
                 }),
                 _ => paths.Count
             };
-            var state = TransferProgress.ResolveFinalState(result, aborted, arrived, paths.Count, comPath: true);
+            // Windows reported no error but nothing arrived: the user skipped every conflict, which is a choice, not a failure.
+            var skippedAll = result == 0 && !aborted && arrived == 0;
+            var state = skippedAll ? TransferState.Canceled : TransferProgress.ResolveFinalState(result, aborted, arrived, paths.Count, comPath: true);
             // Publish the final state before the caller's task completes.
             if (job is not null) TransferList.Update(job, j => { j.ItemsDone = arrived; j.State = state; });
             done.SetResult(ok);
@@ -82,6 +89,24 @@ internal static class FileOperations
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         return done.Task;
+    }
+
+    /// <summary>
+    /// True when a copy really arrived. A folder only needs to exist. A file that was there before must now match the source
+    /// (a copy keeps the source's time stamp); otherwise the user skipped it.
+    /// </summary>
+    internal static bool CopyLanded(string source, string landed, bool existedBefore)
+    {
+        if (Directory.Exists(landed)) return true;
+        if (!File.Exists(landed)) return false;
+        if (!existedBefore) return true;
+        try
+        {
+            var from = new FileInfo(source);
+            var now = new FileInfo(landed);
+            return from.Length == now.Length && from.LastWriteTimeUtc == now.LastWriteTimeUtc;
+        }
+        catch (IOException) { return false; }
     }
 
     /// <summary>Renames in place; returns the new path, or an error text.</summary>

@@ -30,6 +30,10 @@ internal static class LiveWallpaper
     private static string? _path;
 
     public static bool Active => _window is not null;
+    /// <summary>The wallpaper window and whether its page has loaded (used by the desktop checks).</summary>
+    internal static nint Handle => _handle;
+    internal static bool Ready => _ready;
+    internal static bool BrowserStarted => _view?.CoreWebView2 is not null;
     public static bool UserPaused { get; private set; }
 
     public static void SetUserPaused(bool paused, string? path)
