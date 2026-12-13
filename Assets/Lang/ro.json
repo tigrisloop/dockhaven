@@ -1008,5 +1008,15 @@
  "PrayerUpdated": "Actualizat {0}",
  "ClockStyleLabel": "Stilul de ceas",
  "ClockStyleStacked": "Data stivuită",
- "ClockStyleCompact": "Compact"
+ "ClockStyleCompact": "Compact",
+ "UsbToastStorage": "unitate USB",
+ "UsbToastPhone": "Telefon sau dispozitiv media",
+ "UsbToastAudio": "Căști sau dispozitiv audio",
+ "UsbToastPreparing": "Se pregătesc…",
+ "UsbToastOpen": "Deschide",
+ "UsbToastEject": "Scoateți în siguranță",
+ "UsbToastDismiss": "Respingeți",
+ "UsbToastSettings": "Setările dispozitivului",
+ "UsbToastBusy": "Aparatul este ocupat. Închideți toate fișierele deschise și încercați din nou.",
+ "UsbToastFree": "{0} gratuit"
 }

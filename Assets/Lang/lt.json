@@ -1008,5 +1008,15 @@
  "PrayerUpdated": "Atnaujinta {0}",
  "ClockStyleLabel": "Laikrodžio stilius",
  "ClockStyleStacked": "Sukrauta data",
- "ClockStyleCompact": "Kompaktiškas"
+ "ClockStyleCompact": "Kompaktiškas",
+ "UsbToastStorage": "USB diskas",
+ "UsbToastPhone": "Telefonas arba medijos įrenginys",
+ "UsbToastAudio": "Ausinės arba garso įrenginys",
+ "UsbToastPreparing": "Ruošiamasi…",
+ "UsbToastOpen": "Atidaryti",
+ "UsbToastEject": "Saugiai išmeskite",
+ "UsbToastDismiss": "Atsisakyti",
+ "UsbToastSettings": "Įrenginio nustatymai",
+ "UsbToastBusy": "Įrenginys užimtas. Uždarykite visus atidarytus failus ir bandykite dar kartą.",
+ "UsbToastFree": "{0} nemokama"
 }

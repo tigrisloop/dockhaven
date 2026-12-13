@@ -989,5 +989,15 @@
  "PrayerUpdated": "업데이트됨 {0}",
  "ClockStyleLabel": "시계 스타일",
  "ClockStyleStacked": "누적 날짜",
- "ClockStyleCompact": "콤팩트"
+ "ClockStyleCompact": "콤팩트",
+ "UsbToastStorage": "USB 드라이브",
+ "UsbToastPhone": "전화 또는 미디어 장치",
+ "UsbToastAudio": "헤드셋 또는 오디오 장치",
+ "UsbToastPreparing": "준비 중…",
+ "UsbToastOpen": "열기",
+ "UsbToastEject": "안전하게 배출",
+ "UsbToastDismiss": "닫기",
+ "UsbToastSettings": "장치 설정",
+ "UsbToastBusy": "장치가 사용 중입니다. 열려 있는 모든 파일을 닫고 다시 시도하십시오.",
+ "UsbToastFree": "{0} 무료"
 }

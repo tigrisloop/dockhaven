@@ -997,5 +997,15 @@
  "PrayerUpdated": "Bijgewerkt {0}",
  "ClockStyleLabel": "Klokstijl",
  "ClockStyleStacked": "Gestapelde datum",
- "ClockStyleCompact": "Compact"
+ "ClockStyleCompact": "Compact",
+ "UsbToastStorage": "USB-station",
+ "UsbToastPhone": "Telefoon of media-apparaat",
+ "UsbToastAudio": "Koptelefoon of audioapparaat",
+ "UsbToastPreparing": "Voorbereiden…",
+ "UsbToastOpen": "Openen",
+ "UsbToastEject": "Veilig uitwerpen",
+ "UsbToastDismiss": "Negeren",
+ "UsbToastSettings": "Apparaatinstellingen",
+ "UsbToastBusy": "Het apparaat is bezet. Sluit alle geopende bestanden en probeer het opnieuw.",
+ "UsbToastFree": "{0} gratis"
 }

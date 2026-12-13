@@ -1017,5 +1017,15 @@
  "PrayerUpdated": "Posodobljeno {0}",
  "ClockStyleLabel": "Stil ure",
  "ClockStyleStacked": "Zloženi datum",
- "ClockStyleCompact": "Kompakten"
+ "ClockStyleCompact": "Kompakten",
+ "UsbToastStorage": "pogon USB",
+ "UsbToastPhone": "Telefon ali medijska naprava",
+ "UsbToastAudio": "Slušalke ali zvočna naprava",
+ "UsbToastPreparing": "Priprava ...",
+ "UsbToastOpen": "Odpri",
+ "UsbToastEject": "Varno izvrzite",
+ "UsbToastDismiss": "Odpusti",
+ "UsbToastSettings": "Nastavitve naprave",
+ "UsbToastBusy": "Naprava je zasedena. Zaprite vse odprte datoteke in poskusite znova.",
+ "UsbToastFree": "{0} brezplačno"
 }

@@ -1008,5 +1008,15 @@
  "PrayerUpdated": "Aktualizováno {0}",
  "ClockStyleLabel": "Styl hodin",
  "ClockStyleStacked": "Skládané datum",
- "ClockStyleCompact": "Kompaktní"
+ "ClockStyleCompact": "Kompaktní",
+ "UsbToastStorage": "USB disk",
+ "UsbToastPhone": "Telefon nebo mediální zařízení",
+ "UsbToastAudio": "Headset nebo audio zařízení",
+ "UsbToastPreparing": "Příprava…",
+ "UsbToastOpen": "Otevřít",
+ "UsbToastEject": "Bezpečně se vysunout",
+ "UsbToastDismiss": "Odmítnout",
+ "UsbToastSettings": "Nastavení zařízení",
+ "UsbToastBusy": "Zařízení je zaneprázdněné. Zavřete všechny otevřené soubory a zkuste to znovu.",
+ "UsbToastFree": "{0} zdarma"
 }

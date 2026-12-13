@@ -993,5 +993,15 @@
  "PrayerUpdated": "Updated {0}",
  "ClockStyleLabel": "Clock style",
  "ClockStyleStacked": "Stacked date",
- "ClockStyleCompact": "Compact"
+ "ClockStyleCompact": "Compact",
+ "UsbToastStorage": "USB drive",
+ "UsbToastPhone": "Phone or media device",
+ "UsbToastAudio": "Headset or audio device",
+ "UsbToastPreparing": "Preparing…",
+ "UsbToastOpen": "Open",
+ "UsbToastEject": "Safely eject",
+ "UsbToastDismiss": "Dismiss",
+ "UsbToastSettings": "Device settings",
+ "UsbToastBusy": "The device is busy. Close any open files and try again.",
+ "UsbToastFree": "{0} free"
 }

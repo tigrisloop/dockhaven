@@ -999,5 +999,15 @@
  "PrayerUpdated": "به روز شد {0}",
  "ClockStyleLabel": "سبک ساعت",
  "ClockStyleStacked": "تاریخ انباشته",
- "ClockStyleCompact": "فشرده"
+ "ClockStyleCompact": "فشرده",
+ "UsbToastStorage": "درایو USB",
+ "UsbToastPhone": "تلفن یا دستگاه رسانه",
+ "UsbToastAudio": "هدست یا دستگاه صوتی",
+ "UsbToastPreparing": "در حال آماده سازی…",
+ "UsbToastOpen": "باز کنید",
+ "UsbToastEject": "با خیال راحت خارج کنید",
+ "UsbToastDismiss": "رد کردن",
+ "UsbToastSettings": "تنظیمات دستگاه",
+ "UsbToastBusy": "دستگاه مشغول است. همه فایل های باز را ببندید و دوباره امتحان کنید.",
+ "UsbToastFree": "{0} رایگان"
 }

@@ -989,5 +989,15 @@
  "PrayerUpdated": "Dikemas kini {0}",
  "ClockStyleLabel": "Gaya jam",
  "ClockStyleStacked": "Tarikh bertindan",
- "ClockStyleCompact": "Padat"
+ "ClockStyleCompact": "Padat",
+ "UsbToastStorage": "pemacu USB",
+ "UsbToastPhone": "Telefon atau peranti media",
+ "UsbToastAudio": "Alat dengar atau peranti audio",
+ "UsbToastPreparing": "Menyediakan…",
+ "UsbToastOpen": "Buka",
+ "UsbToastEject": "Keluarkan dengan selamat",
+ "UsbToastDismiss": "Tolak",
+ "UsbToastSettings": "Tetapan peranti",
+ "UsbToastBusy": "Peranti sedang sibuk. Tutup mana-mana fail yang terbuka dan cuba lagi.",
+ "UsbToastFree": "{0} percuma"
 }

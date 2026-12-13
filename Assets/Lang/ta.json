@@ -998,5 +998,15 @@
  "PrayerUpdated": "புதுப்பிக்கப்பட்டது {0}",
  "ClockStyleLabel": "கடிகார பாணி",
  "ClockStyleStacked": "அடுக்கப்பட்ட தேதி",
- "ClockStyleCompact": "கச்சிதமான"
+ "ClockStyleCompact": "கச்சிதமான",
+ "UsbToastStorage": "USB டிரைவ்",
+ "UsbToastPhone": "தொலைபேசி அல்லது ஊடக சாதனம்",
+ "UsbToastAudio": "ஹெட்செட் அல்லது ஆடியோ சாதனம்",
+ "UsbToastPreparing": "தயாராகிறது…",
+ "UsbToastOpen": "திற",
+ "UsbToastEject": "பாதுகாப்பாக வெளியேற்றவும்",
+ "UsbToastDismiss": "நிராகரி",
+ "UsbToastSettings": "சாதன அமைப்புகள்",
+ "UsbToastBusy": "சாதனம் பிஸியாக உள்ளது. திறந்திருக்கும் கோப்புகளை மூடிவிட்டு மீண்டும் முயற்சிக்கவும்.",
+ "UsbToastFree": "{0} இலவசம்"
 }

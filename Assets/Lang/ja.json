@@ -989,5 +989,15 @@
  "PrayerUpdated": "{0} を更新しました",
  "ClockStyleLabel": "時計のスタイル",
  "ClockStyleStacked": "積み上げ日付",
- "ClockStyleCompact": "コンパクト"
+ "ClockStyleCompact": "コンパクト",
+ "UsbToastStorage": "USBドライブ",
+ "UsbToastPhone": "電話またはメディアデバイス",
+ "UsbToastAudio": "ヘッドセットまたはオーディオ デバイス",
+ "UsbToastPreparing": "準備中…",
+ "UsbToastOpen": "開く",
+ "UsbToastEject": "安全に取り出す",
+ "UsbToastDismiss": "解雇する",
+ "UsbToastSettings": "デバイス設定",
+ "UsbToastBusy": "デバイスがビジー状態です。開いているファイルをすべて閉じて、再試行してください。",
+ "UsbToastFree": "{0}無料"
 }

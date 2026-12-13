@@ -998,5 +998,15 @@
  "PrayerUpdated": "Đã cập nhật {0}",
  "ClockStyleLabel": "Kiểu đồng hồ",
  "ClockStyleStacked": "Ngày xếp chồng",
- "ClockStyleCompact": "Nhỏ gọn"
+ "ClockStyleCompact": "Nhỏ gọn",
+ "UsbToastStorage": "ổ USB",
+ "UsbToastPhone": "Điện thoại hoặc thiết bị đa phương tiện",
+ "UsbToastAudio": "Tai nghe hoặc thiết bị âm thanh",
+ "UsbToastPreparing": "Đang chuẩn bị…",
+ "UsbToastOpen": "Mở",
+ "UsbToastEject": "Đẩy ra an toàn",
+ "UsbToastDismiss": "Loại bỏ",
+ "UsbToastSettings": "Cài đặt thiết bị",
+ "UsbToastBusy": "Máy đang bận. Đóng mọi tệp đang mở và thử lại.",
+ "UsbToastFree": "{0} miễn phí"
 }

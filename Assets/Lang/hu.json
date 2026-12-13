@@ -998,5 +998,15 @@
  "PrayerUpdated": "Frissítve {0}",
  "ClockStyleLabel": "Óra stílus",
  "ClockStyleStacked": "Halmozott dátum",
- "ClockStyleCompact": "Kompakt"
+ "ClockStyleCompact": "Kompakt",
+ "UsbToastStorage": "USB meghajtó",
+ "UsbToastPhone": "Telefon vagy médiaeszköz",
+ "UsbToastAudio": "Headset vagy audioeszköz",
+ "UsbToastPreparing": "Felkészülés…",
+ "UsbToastOpen": "Nyissa meg",
+ "UsbToastEject": "Biztonságosan kidobni",
+ "UsbToastDismiss": "Elvetés",
+ "UsbToastSettings": "Eszközbeállítások",
+ "UsbToastBusy": "A készülék foglalt. Zárjon be minden megnyitott fájlt, és próbálja újra.",
+ "UsbToastFree": "{0} ingyenes"
 }

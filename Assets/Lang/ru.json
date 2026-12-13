@@ -1017,5 +1017,15 @@
  "PrayerUpdated": "Обновлено {0}",
  "ClockStyleLabel": "Стиль часов",
  "ClockStyleStacked": "Дата с накоплением",
- "ClockStyleCompact": "Компактный"
+ "ClockStyleCompact": "Компактный",
+ "UsbToastStorage": "USB-накопитель",
+ "UsbToastPhone": "Телефон или мультимедийное устройство",
+ "UsbToastAudio": "Гарнитура или аудиоустройство",
+ "UsbToastPreparing": "Подготовка…",
+ "UsbToastOpen": "Открыть",
+ "UsbToastEject": "Безопасное извлечение",
+ "UsbToastDismiss": "Уволить",
+ "UsbToastSettings": "Настройки устройства",
+ "UsbToastBusy": "Устройство занято. Закройте все открытые файлы и повторите попытку.",
+ "UsbToastFree": "{0} бесплатно"
 }

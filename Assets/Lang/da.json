@@ -998,5 +998,15 @@
  "PrayerUpdated": "Opdateret {0}",
  "ClockStyleLabel": "Ur stil",
  "ClockStyleStacked": "Stablet dato",
- "ClockStyleCompact": "Kompakt"
+ "ClockStyleCompact": "Kompakt",
+ "UsbToastStorage": "USB-drev",
+ "UsbToastPhone": "Telefon eller medieenhed",
+ "UsbToastAudio": "Headset eller lydenhed",
+ "UsbToastPreparing": "Forbereder...",
+ "UsbToastOpen": "Åbn",
+ "UsbToastEject": "Skub sikkert ud",
+ "UsbToastDismiss": "Afvis",
+ "UsbToastSettings": "Enhedsindstillinger",
+ "UsbToastBusy": "Enheden er optaget. Luk alle åbne filer, og prøv igen.",
+ "UsbToastFree": "{0} gratis"
 }

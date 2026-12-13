@@ -990,5 +990,15 @@
  "PrayerUpdated": "Diperbarui {0}",
  "ClockStyleLabel": "Gaya jam",
  "ClockStyleStacked": "Tanggal bertumpuk",
- "ClockStyleCompact": "Kompak"
+ "ClockStyleCompact": "Kompak",
+ "UsbToastStorage": "stik USB",
+ "UsbToastPhone": "Telepon atau perangkat media",
+ "UsbToastAudio": "Headset atau perangkat audio",
+ "UsbToastPreparing": "Mempersiapkan…",
+ "UsbToastOpen": "Buka",
+ "UsbToastEject": "Keluarkan dengan aman",
+ "UsbToastDismiss": "Singkirkan",
+ "UsbToastSettings": "Pengaturan perangkat",
+ "UsbToastBusy": "Perangkat sedang sibuk. Tutup semua file yang terbuka dan coba lagi.",
+ "UsbToastFree": "{0} gratis"
 }

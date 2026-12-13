@@ -998,5 +998,15 @@
  "PrayerUpdated": "Ενημερώθηκε {0}",
  "ClockStyleLabel": "Στυλ ρολογιού",
  "ClockStyleStacked": "Ημερομηνία στοίβαξης",
- "ClockStyleCompact": "Συμπαγές"
+ "ClockStyleCompact": "Συμπαγές",
+ "UsbToastStorage": "Μονάδα USB",
+ "UsbToastPhone": "Τηλέφωνο ή συσκευή πολυμέσων",
+ "UsbToastAudio": "Ακουστικά ή συσκευή ήχου",
+ "UsbToastPreparing": "Προετοιμασία…",
+ "UsbToastOpen": "Ανοίξτε",
+ "UsbToastEject": "Ασφαλής εξαγωγή",
+ "UsbToastDismiss": "Απόρριψη",
+ "UsbToastSettings": "Ρυθμίσεις συσκευής",
+ "UsbToastBusy": "Η συσκευή είναι απασχολημένη. Κλείστε όλα τα ανοιχτά αρχεία και δοκιμάστε ξανά.",
+ "UsbToastFree": "{0} δωρεάν"
 }

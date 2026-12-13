@@ -1005,5 +1005,15 @@
  "PrayerUpdated": "עודכן {0}",
  "ClockStyleLabel": "סגנון שעון",
  "ClockStyleStacked": "תאריך מוערם",
- "ClockStyleCompact": "קומפקטי"
+ "ClockStyleCompact": "קומפקטי",
+ "UsbToastStorage": "כונן USB",
+ "UsbToastPhone": "טלפון או מכשיר מדיה",
+ "UsbToastAudio": "אוזניות או מכשיר שמע",
+ "UsbToastPreparing": "מתכונן...",
+ "UsbToastOpen": "פתוח",
+ "UsbToastEject": "הוצא בבטחה",
+ "UsbToastDismiss": "לבטל",
+ "UsbToastSettings": "הגדרות המכשיר",
+ "UsbToastBusy": "המכשיר תפוס. סגור את כל הקבצים הפתוחים ונסה שוב.",
+ "UsbToastFree": "{0} חינם"
 }

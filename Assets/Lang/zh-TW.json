@@ -989,5 +989,15 @@
  "PrayerUpdated": "已更新 {0}",
  "ClockStyleLabel": "時鐘款式",
  "ClockStyleStacked": "堆疊日期",
- "ClockStyleCompact": "緊湊型"
+ "ClockStyleCompact": "緊湊型",
+ "UsbToastStorage": "USB驱动器",
+ "UsbToastPhone": "电话或媒体设备",
+ "UsbToastAudio": "耳机或音频设备",
+ "UsbToastPreparing": "正在準備…",
+ "UsbToastOpen": "打開",
+ "UsbToastEject": "安全弹出",
+ "UsbToastDismiss": "解僱",
+ "UsbToastSettings": "設備設定",
+ "UsbToastBusy": "设备正忙。關閉所有開啟的文件並重試。",
+ "UsbToastFree": "{0}免费"
 }

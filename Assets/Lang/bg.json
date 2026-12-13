@@ -998,5 +998,15 @@
  "PrayerUpdated": "Актуализиран {0}",
  "ClockStyleLabel": "Стил часовник",
  "ClockStyleStacked": "Подредена дата",
- "ClockStyleCompact": "Компактен"
+ "ClockStyleCompact": "Компактен",
+ "UsbToastStorage": "USB устройство",
+ "UsbToastPhone": "Телефон или медийно устройство",
+ "UsbToastAudio": "Слушалки или аудио устройство",
+ "UsbToastPreparing": "Подготвя се...",
+ "UsbToastOpen": "Отворете",
+ "UsbToastEject": "Безопасно изваждане",
+ "UsbToastDismiss": "Отхвърляне",
+ "UsbToastSettings": "Настройки на устройството",
+ "UsbToastBusy": "Устройството е заето. Затворете всички отворени файлове и опитайте отново.",
+ "UsbToastFree": "{0} безплатно"
 }

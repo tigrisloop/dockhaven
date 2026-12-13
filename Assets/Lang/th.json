@@ -989,5 +989,15 @@
  "PrayerUpdated": "อัปเดต {0}",
  "ClockStyleLabel": "สไตล์นาฬิกา",
  "ClockStyleStacked": "วันที่ซ้อนกัน",
- "ClockStyleCompact": "กะทัดรัด"
+ "ClockStyleCompact": "กะทัดรัด",
+ "UsbToastStorage": "ไดรฟ์ USB",
+ "UsbToastPhone": "โทรศัพท์หรืออุปกรณ์สื่อ",
+ "UsbToastAudio": "ชุดหูฟังหรืออุปกรณ์เสียง",
+ "UsbToastPreparing": "กำลังเตรียม...",
+ "UsbToastOpen": "เปิด",
+ "UsbToastEject": "ดีดออกอย่างปลอดภัย",
+ "UsbToastDismiss": "ยกเลิก",
+ "UsbToastSettings": "การตั้งค่าอุปกรณ์",
+ "UsbToastBusy": "อุปกรณ์ไม่ว่าง ปิดไฟล์ที่เปิดอยู่แล้วลองอีกครั้ง",
+ "UsbToastFree": "{0} ฟรี"
 }

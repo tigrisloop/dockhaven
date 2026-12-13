@@ -1018,5 +1018,15 @@
  "PrayerUpdated": "Zaktualizowano {0}",
  "ClockStyleLabel": "Styl zegara",
  "ClockStyleStacked": "Skumulowana data",
- "ClockStyleCompact": "Kompaktowy"
+ "ClockStyleCompact": "Kompaktowy",
+ "UsbToastStorage": "Napęd USB",
+ "UsbToastPhone": "Telefon lub urządzenie multimedialne",
+ "UsbToastAudio": "Zestaw słuchawkowy lub urządzenie audio",
+ "UsbToastPreparing": "Przygotowanie…",
+ "UsbToastOpen": "Otwórz",
+ "UsbToastEject": "Bezpiecznie wysuń",
+ "UsbToastDismiss": "Odrzuć",
+ "UsbToastSettings": "Ustawienia urządzenia",
+ "UsbToastBusy": "Urządzenie jest zajęte. Zamknij wszystkie otwarte pliki i spróbuj ponownie.",
+ "UsbToastFree": "{0} bezpłatnie"
 }

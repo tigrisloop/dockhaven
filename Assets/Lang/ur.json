@@ -999,5 +999,15 @@
  "PrayerUpdated": "اپ ڈیٹ {0}",
  "ClockStyleLabel": "گھڑی کا انداز",
  "ClockStyleStacked": "جمع شدہ تاریخ",
- "ClockStyleCompact": "کمپیکٹ"
+ "ClockStyleCompact": "کمپیکٹ",
+ "UsbToastStorage": "USB ڈرائیو",
+ "UsbToastPhone": "فون یا میڈیا ڈیوائس",
+ "UsbToastAudio": "ہیڈسیٹ یا آڈیو ڈیوائس",
+ "UsbToastPreparing": "تیار ہو رہا ہے…",
+ "UsbToastOpen": "کھولیں۔",
+ "UsbToastEject": "محفوظ طریقے سے نکالنا",
+ "UsbToastDismiss": "برطرف کرنا",
+ "UsbToastSettings": "ڈیوائس کی ترتیبات",
+ "UsbToastBusy": "ڈیوائس مصروف ہے۔ کسی بھی کھلی فائل کو بند کریں اور دوبارہ کوشش کریں۔",
+ "UsbToastFree": "{0} مفت"
 }

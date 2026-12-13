@@ -998,5 +998,15 @@
  "PrayerUpdated": "আপডেট করা হয়েছে {0}",
  "ClockStyleLabel": "ঘড়ি শৈলী",
  "ClockStyleStacked": "স্তুপীকৃত তারিখ",
- "ClockStyleCompact": "কমপ্যাক্ট"
+ "ClockStyleCompact": "কমপ্যাক্ট",
+ "UsbToastStorage": "ইউএসবি ড্রাইভ",
+ "UsbToastPhone": "ফোন বা মিডিয়া ডিভাইস",
+ "UsbToastAudio": "হেডসেট বা অডিও ডিভাইস",
+ "UsbToastPreparing": "প্রস্তুত হচ্ছে...",
+ "UsbToastOpen": "খোলা",
+ "UsbToastEject": "নিরাপদে বের করে দিন",
+ "UsbToastDismiss": "খারিজ",
+ "UsbToastSettings": "ডিভাইস সেটিংস",
+ "UsbToastBusy": "ডিভাইসটি ব্যস্ত। যেকোনো খোলা ফাইল বন্ধ করে আবার চেষ্টা করুন।",
+ "UsbToastFree": "{0} বিনামূল্যে"
 }

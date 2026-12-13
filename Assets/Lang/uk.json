@@ -1018,5 +1018,15 @@
  "PrayerUpdated": "Оновлено {0}",
  "ClockStyleLabel": "Стиль годинника",
  "ClockStyleStacked": "Складена дата",
- "ClockStyleCompact": "Компактний"
+ "ClockStyleCompact": "Компактний",
+ "UsbToastStorage": "USB накопичувач",
+ "UsbToastPhone": "Телефон або медіапристрій",
+ "UsbToastAudio": "Гарнітура або аудіопристрій",
+ "UsbToastPreparing": "Підготовка…",
+ "UsbToastOpen": "відкритий",
+ "UsbToastEject": "Безпечно витягніть",
+ "UsbToastDismiss": "Відхилити",
+ "UsbToastSettings": "Налаштування пристрою",
+ "UsbToastBusy": "Пристрій зайнятий. Закрийте всі відкриті файли та повторіть спробу.",
+ "UsbToastFree": "{0} безкоштовно"
 }

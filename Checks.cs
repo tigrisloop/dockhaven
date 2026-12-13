@@ -18,6 +18,7 @@ internal static partial class Checks
         await CheckUpgrades(app, log);
         CheckSelectedFeatures(log);
         CheckQuickSearchActions(log);
+        await CheckUsbToast(log);
         CheckAltTabRules(log);
         var cases = 0;
         foreach (var screen in new[]

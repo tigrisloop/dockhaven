@@ -999,5 +999,15 @@
  "PrayerUpdated": "Aktualisiert {0}",
  "ClockStyleLabel": "Uhrenstil",
  "ClockStyleStacked": "Gestapeltes Datum",
- "ClockStyleCompact": "Kompakt"
+ "ClockStyleCompact": "Kompakt",
+ "UsbToastStorage": "USB-Laufwerk",
+ "UsbToastPhone": "Telefon oder Mediengerät",
+ "UsbToastAudio": "Headset oder Audiogerät",
+ "UsbToastPreparing": "Vorbereiten…",
+ "UsbToastOpen": "Offen",
+ "UsbToastEject": "Sicher auswerfen",
+ "UsbToastDismiss": "Entlassen",
+ "UsbToastSettings": "Geräteeinstellungen",
+ "UsbToastBusy": "Das Gerät ist beschäftigt. Schließen Sie alle geöffneten Dateien und versuchen Sie es erneut.",
+ "UsbToastFree": "{0} kostenlos"
 }

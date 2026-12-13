@@ -998,5 +998,15 @@
  "PrayerUpdated": "Päivitetty {0}",
  "ClockStyleLabel": "Kellon tyyli",
  "ClockStyleStacked": "Pinottu päivämäärä",
- "ClockStyleCompact": "Kompakti"
+ "ClockStyleCompact": "Kompakti",
+ "UsbToastStorage": "USB-asema",
+ "UsbToastPhone": "Puhelin tai medialaite",
+ "UsbToastAudio": "Kuulokkeet tai äänilaite",
+ "UsbToastPreparing": "Valmistellaan…",
+ "UsbToastOpen": "Avaa",
+ "UsbToastEject": "Poista turvallisesti",
+ "UsbToastDismiss": "Hylkää",
+ "UsbToastSettings": "Laitteen asetukset",
+ "UsbToastBusy": "Laite on varattu. Sulje kaikki avoimet tiedostot ja yritä uudelleen.",
+ "UsbToastFree": "{0} ilmainen"
 }

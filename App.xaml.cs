@@ -183,6 +183,11 @@ public partial class App : Application
         UsbStorage.StartWatching(Dispatcher);
         if (!Smoke)
         {
+            UsbToast.Attach(() => FeaturePreferences.Current.WidgetOptions.NotificationBanners);
+            UsbDeviceWatcher.Start(Dispatcher);
+        }
+        if (!Smoke)
+        {
             _reminder = new PrayerReminder(this);
             _startKey = BindStartKey();
         }
@@ -379,6 +384,7 @@ public partial class App : Application
         _genie.Dispose();
         Internet.Dispose();
         UsbStorage.StopWatching();
+        UsbDeviceWatcher.Stop();
         StopCompactNotifications();
         if (!Smoke) Services.Notifications.NotificationFeed.Shared.Dispose();
         Placement?.Dispose();
