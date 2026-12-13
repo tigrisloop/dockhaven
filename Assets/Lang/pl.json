@@ -1015,5 +1015,8 @@
  "SysTopApps": "Najlepsze aplikacje",
  "SysMeasuring": "Pomiar…",
  "SysUpdated": "Zaktualizowano {0}",
- "PrayerUpdated": "Zaktualizowano {0}"
+ "PrayerUpdated": "Zaktualizowano {0}",
+ "ClockStyleLabel": "Styl zegara",
+ "ClockStyleStacked": "Skumulowana data",
+ "ClockStyleCompact": "Kompaktowy"
 }

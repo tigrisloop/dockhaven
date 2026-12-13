@@ -990,5 +990,8 @@
  "SysTopApps": "Top apps",
  "SysMeasuring": "Measuring…",
  "SysUpdated": "Updated {0}",
- "PrayerUpdated": "Updated {0}"
+ "PrayerUpdated": "Updated {0}",
+ "ClockStyleLabel": "Clock style",
+ "ClockStyleStacked": "Stacked date",
+ "ClockStyleCompact": "Compact"
 }

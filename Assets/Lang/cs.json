@@ -1005,5 +1005,8 @@
  "SysTopApps": "Nejlepší aplikace",
  "SysMeasuring": "Měření…",
  "SysUpdated": "Aktualizováno {0}",
- "PrayerUpdated": "Aktualizováno {0}"
+ "PrayerUpdated": "Aktualizováno {0}",
+ "ClockStyleLabel": "Styl hodin",
+ "ClockStyleStacked": "Skládané datum",
+ "ClockStyleCompact": "Kompaktní"
 }

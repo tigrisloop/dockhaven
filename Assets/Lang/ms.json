@@ -986,5 +986,8 @@
  "SysTopApps": "Apl teratas",
  "SysMeasuring": "Mengukur…",
  "SysUpdated": "Dikemas kini {0}",
- "PrayerUpdated": "Dikemas kini {0}"
+ "PrayerUpdated": "Dikemas kini {0}",
+ "ClockStyleLabel": "Gaya jam",
+ "ClockStyleStacked": "Tarikh bertindan",
+ "ClockStyleCompact": "Padat"
 }

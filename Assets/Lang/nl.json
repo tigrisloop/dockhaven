@@ -994,5 +994,8 @@
  "SysTopApps": "Top-apps",
  "SysMeasuring": "Meten…",
  "SysUpdated": "Bijgewerkt {0}",
- "PrayerUpdated": "Bijgewerkt {0}"
+ "PrayerUpdated": "Bijgewerkt {0}",
+ "ClockStyleLabel": "Klokstijl",
+ "ClockStyleStacked": "Gestapelde datum",
+ "ClockStyleCompact": "Compact"
 }

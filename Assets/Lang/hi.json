@@ -996,5 +996,8 @@
  "SysTopApps": "शीर्ष ऐप्स",
  "SysMeasuring": "माप रहा हूँ...",
  "SysUpdated": "अद्यतन {0}",
- "PrayerUpdated": "अद्यतन {0}"
+ "PrayerUpdated": "अद्यतन {0}",
+ "ClockStyleLabel": "घड़ी शैली",
+ "ClockStyleStacked": "स्टैक्ड तिथि",
+ "ClockStyleCompact": "सघन"
 }

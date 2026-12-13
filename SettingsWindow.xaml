@@ -75,6 +75,11 @@
                                 <TextBlock x:Name="TimeFormatLabel" Text="{local:Loc SettingsTimeFormat}" Style="{StaticResource SettingsRowLabel}" />
                             </DockPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <ComboBox x:Name="ClockStyleBox" DockPanel.Dock="Right" MinWidth="120"
+                                          AutomationProperties.Name="{local:Loc ClockStyleLabel}" />
+                                <TextBlock Text="{local:Loc ClockStyleLabel}" Style="{StaticResource SettingsRowLabel}" />
+                            </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="SecondsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
                                           AutomationProperties.Name="{local:Loc ShowSeconds}" />
                                 <TextBlock Text="{local:Loc ShowSeconds}" Style="{StaticResource SettingsRowLabel}" />

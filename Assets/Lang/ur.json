@@ -996,5 +996,8 @@
  "SysTopApps": "سرفہرست ایپس",
  "SysMeasuring": "پیمائش ہو رہی ہے…",
  "SysUpdated": "اپ ڈیٹ {0}",
- "PrayerUpdated": "اپ ڈیٹ {0}"
+ "PrayerUpdated": "اپ ڈیٹ {0}",
+ "ClockStyleLabel": "گھڑی کا انداز",
+ "ClockStyleStacked": "جمع شدہ تاریخ",
+ "ClockStyleCompact": "کمپیکٹ"
 }

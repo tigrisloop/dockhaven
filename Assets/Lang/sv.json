@@ -995,5 +995,8 @@
  "SysTopApps": "Toppappar",
  "SysMeasuring": "Mäter...",
  "SysUpdated": "Uppdaterade {0}",
- "PrayerUpdated": "Uppdaterade {0}"
+ "PrayerUpdated": "Uppdaterade {0}",
+ "ClockStyleLabel": "Klock stil",
+ "ClockStyleStacked": "Staplad datum",
+ "ClockStyleCompact": "Kompakt"
 }

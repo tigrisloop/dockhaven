@@ -67,6 +67,8 @@ internal sealed class AppOptionsPanel : StackPanel
             if (on) _app.FeatureDock?.StartReplacementMode();
             Dispatcher.BeginInvoke(Build);
         }));
+        Row(UiText.Get("ClockStyleLabel"), Choices([UiText.Get("ClockStyleStacked"), UiText.Get("ClockStyleCompact")],
+            Prefs.ClockStyle, i => _app.Change(() => Prefs.ClockStyle = i)));
         Row(T("Date style", "نمط التاريخ"), Choices([T("Widget default", "الافتراضي"), "02/12/2026", "2026-12-02", T("Long, with year", "طويل مع السنة")],
             Prefs.DateStyle, i => _app.Change(() => Prefs.DateStyle = i)));
         Row(T("Hijri date adjustment (moon sighting)", "تعديل التاريخ الهجري (رؤية الهلال)"), Choices(["-2", "-1", "0", "+1", "+2"],

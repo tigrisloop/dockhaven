@@ -1014,5 +1014,8 @@
  "SysTopApps": "Топ приложений",
  "SysMeasuring": "Измерение…",
  "SysUpdated": "Обновлено {0}",
- "PrayerUpdated": "Обновлено {0}"
+ "PrayerUpdated": "Обновлено {0}",
+ "ClockStyleLabel": "Стиль часов",
+ "ClockStyleStacked": "Дата с накоплением",
+ "ClockStyleCompact": "Компактный"
 }

@@ -995,5 +995,8 @@
  "SysTopApps": "Le migliori app",
  "SysMeasuring": "Misurare…",
  "SysUpdated": "Aggiornato {0}",
- "PrayerUpdated": "Aggiornato {0}"
+ "PrayerUpdated": "Aggiornato {0}",
+ "ClockStyleLabel": "Stile orologio",
+ "ClockStyleStacked": "Data in pila",
+ "ClockStyleCompact": "Compatto"
 }

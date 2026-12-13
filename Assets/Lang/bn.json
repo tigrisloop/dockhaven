@@ -995,5 +995,8 @@
  "SysTopApps": "সেরা অ্যাপস",
  "SysMeasuring": "পরিমাপ করা হচ্ছে...",
  "SysUpdated": "আপডেট করা হয়েছে {0}",
- "PrayerUpdated": "আপডেট করা হয়েছে {0}"
+ "PrayerUpdated": "আপডেট করা হয়েছে {0}",
+ "ClockStyleLabel": "ঘড়ি শৈলী",
+ "ClockStyleStacked": "স্তুপীকৃত তারিখ",
+ "ClockStyleCompact": "কমপ্যাক্ট"
 }

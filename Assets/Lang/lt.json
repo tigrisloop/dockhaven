@@ -1005,5 +1005,8 @@
  "SysTopApps": "Populiariausios programos",
  "SysMeasuring": "Matuojama…",
  "SysUpdated": "Atnaujinta {0}",
- "PrayerUpdated": "Atnaujinta {0}"
+ "PrayerUpdated": "Atnaujinta {0}",
+ "ClockStyleLabel": "Laikrodžio stilius",
+ "ClockStyleStacked": "Sukrauta data",
+ "ClockStyleCompact": "Kompaktiškas"
 }

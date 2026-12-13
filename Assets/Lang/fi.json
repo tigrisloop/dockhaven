@@ -995,5 +995,8 @@
  "SysTopApps": "Suosituimmat sovellukset",
  "SysMeasuring": "Mitataan…",
  "SysUpdated": "Päivitetty {0}",
- "PrayerUpdated": "Päivitetty {0}"
+ "PrayerUpdated": "Päivitetty {0}",
+ "ClockStyleLabel": "Kellon tyyli",
+ "ClockStyleStacked": "Pinottu päivämäärä",
+ "ClockStyleCompact": "Kompakti"
 }

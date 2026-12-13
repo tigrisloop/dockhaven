@@ -986,5 +986,8 @@
  "SysTopApps": "人気のアプリ",
  "SysMeasuring": "測定中…",
  "SysUpdated": "{0} を更新しました",
- "PrayerUpdated": "{0} を更新しました"
+ "PrayerUpdated": "{0} を更新しました",
+ "ClockStyleLabel": "時計のスタイル",
+ "ClockStyleStacked": "積み上げ日付",
+ "ClockStyleCompact": "コンパクト"
 }

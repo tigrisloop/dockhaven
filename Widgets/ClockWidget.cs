@@ -32,7 +32,6 @@ public sealed class ClockWidget : DockWidget
     {
         // Large hours:minutes, small seconds beside them and the date underneath, straight on the dock glass.
         _time = Ui.Text(size: 18, weight: FontWeights.SemiBold);
-        _time.MinWidth = _time.FontSize * 2.9;
         _time.TextAlignment = TextAlignment.Center;
         // Only AM/PM (12-hour mode) sits beside the time, small; there are no seconds.
         _seconds = Ui.Text(size: 9.5, weight: FontWeights.SemiBold, brushKey: "TextSecondary");
@@ -42,7 +41,7 @@ public sealed class ClockWidget : DockWidget
         timeRow.Children.Add(_time);
         timeRow.Children.Add(_seconds);
         _date = Ui.Text(size: 10, brushKey: "TextSecondary");
-        _date.Margin = new Thickness(0, -3, 0, 0);
+        _date.Margin = new Thickness(0);
         _date.HorizontalAlignment = HorizontalAlignment.Center;
         var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         stack.Children.Add(timeRow);
@@ -58,7 +57,15 @@ public sealed class ClockWidget : DockWidget
         _feedTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMinutes(15) };
         _feedTimer.Tick += (_, _) => _ = RefreshFeedAsync();
         UiText.Current.PropertyChanged += (_, _) => { _lastTime = ""; UpdateClock(); };
+        TimeFormat.StyleChanged += OnStyleChanged;
     }
+
+    private void OnStyleChanged() => _tile.Dispatcher.BeginInvoke(() => { _lastTime = ""; UpdateClock(); });
+
+    private static double Measure(string text, double size, FontWeight weight) =>
+        new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, weight, FontStretches.Normal), size,
+            Brushes.Black, 1.0).WidthIncludingTrailingWhitespace;
 
     public override string Id => WidgetIds.Clock;
     public override FrameworkElement View => _tile;
@@ -76,6 +83,7 @@ public sealed class ClockWidget : DockWidget
     {
         _timer.Stop();
         _feedTimer.Stop();
+        TimeFormat.StyleChanged -= OnStyleChanged;
         _feedLoad?.Cancel();
         _popup.Close();
     }
@@ -116,11 +124,17 @@ public sealed class ClockWidget : DockWidget
         if (time == _lastTime) return;
         _lastTime = time;
         _time.Text = Dockhaven.Services.TimeFormat.HourMinute(now);
-        // Reserve space for proportional Latin and Arabic digits as they tick.
-        _seconds.MinWidth = (TimeFormat.Use12 ? _seconds.FontSize * 2.4 : 0) + (_showSeconds ? _seconds.FontSize * 1.6 : 0);
+        // Reserve the widest possible time and suffix so neighboring icons never move as digits change.
+        var (timeWidth, suffixWidth) = ClockLayout.ReservedWidths(TimeFormat.Use12, _showSeconds,
+            [TimeFormat.Digits("00:00"), TimeFormat.Digits("88:88")],
+            [TimeFormat.Suffix(now.Date), TimeFormat.Suffix(now.Date.AddHours(12))],
+            s => Measure(s, _time.FontSize, FontWeights.SemiBold), s => Measure(s, _seconds.FontSize, FontWeights.SemiBold));
+        _time.MinWidth = timeWidth;
+        _seconds.MinWidth = suffixWidth;
         _seconds.Text = ((_showSeconds ? Dockhaven.Services.TimeFormat.Seconds(now) : "") + Dockhaven.Services.TimeFormat.Suffix(now)).Trim();
         _seconds.Visibility = Dockhaven.Services.TimeFormat.Use12 || _showSeconds ? Visibility.Visible : Visibility.Collapsed;
         _date.Text = Dockhaven.Services.TimeFormat.Date(now, Culture, UiText.Get("ClockDateFormat"));
+        _date.Visibility = TimeFormat.ClockStyle == 1 ? Visibility.Collapsed : Visibility.Visible;
         _tile.ToolTip = now.ToString("D", Culture);
     }
 

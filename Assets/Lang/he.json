@@ -1002,5 +1002,8 @@
  "SysTopApps": "אפליקציות מובילות",
  "SysMeasuring": "מדידה...",
  "SysUpdated": "עודכן {0}",
- "PrayerUpdated": "עודכן {0}"
+ "PrayerUpdated": "עודכן {0}",
+ "ClockStyleLabel": "סגנון שעון",
+ "ClockStyleStacked": "תאריך מוערם",
+ "ClockStyleCompact": "קומפקטי"
 }

@@ -995,5 +995,8 @@
  "SysTopApps": "Legnépszerűbb alkalmazások",
  "SysMeasuring": "Mérés…",
  "SysUpdated": "Frissítve {0}",
- "PrayerUpdated": "Frissítve {0}"
+ "PrayerUpdated": "Frissítve {0}",
+ "ClockStyleLabel": "Óra stílus",
+ "ClockStyleStacked": "Halmozott dátum",
+ "ClockStyleCompact": "Kompakt"
 }

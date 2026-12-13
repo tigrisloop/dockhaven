@@ -1015,5 +1015,8 @@
  "SysTopApps": "Топ додатків",
  "SysMeasuring": "Вимірювання…",
  "SysUpdated": "Оновлено {0}",
- "PrayerUpdated": "Оновлено {0}"
+ "PrayerUpdated": "Оновлено {0}",
+ "ClockStyleLabel": "Стиль годинника",
+ "ClockStyleStacked": "Складена дата",
+ "ClockStyleCompact": "Компактний"
 }

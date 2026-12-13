@@ -1005,5 +1005,8 @@
  "SysTopApps": "Najbolje aplikacije",
  "SysMeasuring": "Mjerenje...",
  "SysUpdated": "Ažurirano {0}",
- "PrayerUpdated": "Ažurirano {0}"
+ "PrayerUpdated": "Ažurirano {0}",
+ "ClockStyleLabel": "Stil sata",
+ "ClockStyleStacked": "Složeni datum",
+ "ClockStyleCompact": "Kompaktan"
 }

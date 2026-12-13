@@ -987,5 +987,8 @@
  "SysTopApps": "Aplikasi teratas",
  "SysMeasuring": "Mengukur…",
  "SysUpdated": "Diperbarui {0}",
- "PrayerUpdated": "Diperbarui {0}"
+ "PrayerUpdated": "Diperbarui {0}",
+ "ClockStyleLabel": "Gaya jam",
+ "ClockStyleStacked": "Tanggal bertumpuk",
+ "ClockStyleCompact": "Kompak"
 }

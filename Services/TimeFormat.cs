@@ -16,6 +16,17 @@ internal static class TimeFormat
     /// <summary>0 = the widget's own format, 1 = 02/12/2026, 2 = 2026-12-02, 3 = long, with the year.</summary>
     public static int DateStyle { get; set; }
 
+    private static int _clockStyle;
+    /// <summary>0 = time with the date underneath (the original look), 1 = Compact: time only.</summary>
+    public static int ClockStyle
+    {
+        get => _clockStyle;
+        set { if (_clockStyle == value) return; _clockStyle = value; StyleChanged?.Invoke(); }
+    }
+
+    /// <summary>Raised when the clock style changes, so open clocks redraw at once.</summary>
+    internal static event Action? StyleChanged;
+
     /// <summary>Set by tests to force a language; otherwise the interface language decides.</summary>
     internal static bool? ArabicOverride { get; set; }
 

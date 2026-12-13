@@ -1005,5 +1005,8 @@
  "SysTopApps": "Top aplicații",
  "SysMeasuring": "Măsurând…",
  "SysUpdated": "Actualizat {0}",
- "PrayerUpdated": "Actualizat {0}"
+ "PrayerUpdated": "Actualizat {0}",
+ "ClockStyleLabel": "Stilul de ceas",
+ "ClockStyleStacked": "Data stivuită",
+ "ClockStyleCompact": "Compact"
 }

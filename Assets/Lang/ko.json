@@ -986,5 +986,8 @@
  "SysTopApps": "인기 앱",
  "SysMeasuring": "측정 중…",
  "SysUpdated": "업데이트됨 {0}",
- "PrayerUpdated": "업데이트됨 {0}"
+ "PrayerUpdated": "업데이트됨 {0}",
+ "ClockStyleLabel": "시계 스타일",
+ "ClockStyleStacked": "누적 날짜",
+ "ClockStyleCompact": "콤팩트"
 }

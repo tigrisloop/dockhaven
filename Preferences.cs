@@ -35,6 +35,8 @@ internal sealed class Preferences
     public bool Hour12 { get => TimeFormat.Use12; set => TimeFormat.Use12 = value; }
     /// <summary>0 = each widget's own date, 1 = 02/12/2026, 2 = 2026-12-02, 3 = long date with the year.</summary>
     public int DateStyle { get => TimeFormat.DateStyle; set => TimeFormat.DateStyle = Math.Clamp(value, 0, 3); }
+    /// <summary>0 = Stacked date (time with the date under it), 1 = Compact (time only).</summary>
+    public int ClockStyle { get => TimeFormat.ClockStyle; set => TimeFormat.ClockStyle = Math.Clamp(value, 0, 1); }
     /// <summary>Days to add to the Hijri date (-2 to 2) to match the local moon sighting.</summary>
     public int HijriAdjust { get; set; }
     public bool PrayerReminder { get; set; } = true;

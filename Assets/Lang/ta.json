@@ -995,5 +995,8 @@
  "SysTopApps": "சிறந்த பயன்பாடுகள்",
  "SysMeasuring": "அளவிடுகிறது…",
  "SysUpdated": "புதுப்பிக்கப்பட்டது {0}",
- "PrayerUpdated": "புதுப்பிக்கப்பட்டது {0}"
+ "PrayerUpdated": "புதுப்பிக்கப்பட்டது {0}",
+ "ClockStyleLabel": "கடிகார பாணி",
+ "ClockStyleStacked": "அடுக்கப்பட்ட தேதி",
+ "ClockStyleCompact": "கச்சிதமான"
 }

@@ -34,7 +34,31 @@ public partial class SettingsWindow
     {
         var app = (App)Application.Current;
         TimeFormatBox.SelectedIndex = app.Prefs.Hour12 ? 1 : 0;
-        TimeFormatBox.SelectionChanged += (_, _) => { if (TimeFormatBox.SelectedIndex >= 0) app.Change(() => app.Prefs.Hour12 = TimeFormatBox.SelectedIndex == 1); };
+        TimeFormatBox.SelectionChanged += (_, _) =>
+        {
+            if (TimeFormatBox.SelectedIndex < 0) return;
+            app.Change(() => app.Prefs.Hour12 = TimeFormatBox.SelectedIndex == 1);
+            FillClockStyleExamples();
+        };
+        FillClockStyleExamples();
+        ClockStyleBox.SelectionChanged += (_, _) => { if (ClockStyleBox.SelectedIndex >= 0 && !_fillingClockStyle) app.Change(() => app.Prefs.ClockStyle = ClockStyleBox.SelectedIndex); };
+    }
+
+    private bool _fillingClockStyle;
+
+    /// <summary>Each clock style with an example drawn from the current time and format.</summary>
+    private void FillClockStyleExamples()
+    {
+        var app = (App)Application.Current;
+        var now = DateTime.Now;
+        var time = Services.TimeFormat.HourMinute(now) + Services.TimeFormat.Suffix(now);
+        var date = Services.TimeFormat.Date(now, System.Globalization.CultureInfo.GetCultureInfo(Services.UiText.Get("CultureName")), Services.UiText.Get("ClockDateFormat"));
+        _fillingClockStyle = true;
+        ClockStyleBox.Items.Clear();
+        ClockStyleBox.Items.Add($"{Services.UiText.Get("ClockStyleStacked")}: {time} / {date}");
+        ClockStyleBox.Items.Add($"{Services.UiText.Get("ClockStyleCompact")}: {time}");
+        ClockStyleBox.SelectedIndex = Math.Clamp(app.Prefs.ClockStyle, 0, 1);
+        _fillingClockStyle = false;
     }
 
     private void About_Click(object sender, RoutedEventArgs e) => AboutWindow.Show((App)Application.Current);

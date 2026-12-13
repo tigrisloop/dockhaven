@@ -995,5 +995,8 @@
  "SysTopApps": "Ứng dụng hàng đầu",
  "SysMeasuring": "Đo…",
  "SysUpdated": "Đã cập nhật {0}",
- "PrayerUpdated": "Đã cập nhật {0}"
+ "PrayerUpdated": "Đã cập nhật {0}",
+ "ClockStyleLabel": "Kiểu đồng hồ",
+ "ClockStyleStacked": "Ngày xếp chồng",
+ "ClockStyleCompact": "Nhỏ gọn"
 }

@@ -1014,5 +1014,8 @@
  "SysTopApps": "Najbolj priljubljene aplikacije",
  "SysMeasuring": "Merjenje ...",
  "SysUpdated": "Posodobljeno {0}",
- "PrayerUpdated": "Posodobljeno {0}"
+ "PrayerUpdated": "Posodobljeno {0}",
+ "ClockStyleLabel": "Stil ure",
+ "ClockStyleStacked": "Zloženi datum",
+ "ClockStyleCompact": "Kompakten"
 }

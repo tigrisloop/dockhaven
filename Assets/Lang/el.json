@@ -995,5 +995,8 @@
  "SysTopApps": "Κορυφαίες εφαρμογές",
  "SysMeasuring": "Μέτρηση…",
  "SysUpdated": "Ενημερώθηκε {0}",
- "PrayerUpdated": "Ενημερώθηκε {0}"
+ "PrayerUpdated": "Ενημερώθηκε {0}",
+ "ClockStyleLabel": "Στυλ ρολογιού",
+ "ClockStyleStacked": "Ημερομηνία στοίβαξης",
+ "ClockStyleCompact": "Συμπαγές"
 }

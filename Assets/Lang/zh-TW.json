@@ -986,5 +986,8 @@
  "SysTopApps": "熱門應用",
  "SysMeasuring": "測量…",
  "SysUpdated": "已更新 {0}",
- "PrayerUpdated": "已更新 {0}"
+ "PrayerUpdated": "已更新 {0}",
+ "ClockStyleLabel": "時鐘款式",
+ "ClockStyleStacked": "堆疊日期",
+ "ClockStyleCompact": "緊湊型"
 }

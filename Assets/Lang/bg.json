@@ -995,5 +995,8 @@
  "SysTopApps": "Топ приложения",
  "SysMeasuring": "Измерване...",
  "SysUpdated": "Актуализиран {0}",
- "PrayerUpdated": "Актуализиран {0}"
+ "PrayerUpdated": "Актуализиран {0}",
+ "ClockStyleLabel": "Стил часовник",
+ "ClockStyleStacked": "Подредена дата",
+ "ClockStyleCompact": "Компактен"
 }

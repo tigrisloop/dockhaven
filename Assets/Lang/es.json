@@ -996,5 +996,8 @@
  "SysTopApps": "Aplicaciones principales",
  "SysMeasuring": "Midiendo…",
  "SysUpdated": "Actualizado {0}",
- "PrayerUpdated": "Actualizado {0}"
+ "PrayerUpdated": "Actualizado {0}",
+ "ClockStyleLabel": "Estilo de reloj",
+ "ClockStyleStacked": "fecha apilada",
+ "ClockStyleCompact": "Compacto"
 }

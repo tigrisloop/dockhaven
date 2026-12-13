@@ -996,5 +996,8 @@
  "SysTopApps": "برنامه های برتر",
  "SysMeasuring": "اندازه گیری…",
  "SysUpdated": "به روز شد {0}",
- "PrayerUpdated": "به روز شد {0}"
+ "PrayerUpdated": "به روز شد {0}",
+ "ClockStyleLabel": "سبک ساعت",
+ "ClockStyleStacked": "تاریخ انباشته",
+ "ClockStyleCompact": "فشرده"
 }

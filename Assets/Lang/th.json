@@ -986,5 +986,8 @@
  "SysTopApps": "แอพยอดนิยม",
  "SysMeasuring": "กำลังวัด...",
  "SysUpdated": "อัปเดต {0}",
- "PrayerUpdated": "อัปเดต {0}"
+ "PrayerUpdated": "อัปเดต {0}",
+ "ClockStyleLabel": "สไตล์นาฬิกา",
+ "ClockStyleStacked": "วันที่ซ้อนกัน",
+ "ClockStyleCompact": "กะทัดรัด"
 }
