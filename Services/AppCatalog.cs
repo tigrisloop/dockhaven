@@ -81,22 +81,34 @@ public static class AppCatalog
         ".txt", ".chm", ".pdf", ".htm", ".html", ".url", ".rtf", ".ini", ".log", ".md", ".xml", ".hlp", ".doc", ".docx"
     };
 
+    private static List<InstalledApp> _lastGood = [];
+
     public static Task<List<InstalledApp>> LoadAsync()
     {
         var done = new TaskCompletionSource<List<InstalledApp>>();
         // Shell.Application needs a single-threaded apartment.
         var thread = new Thread(() =>
         {
-            try { done.SetResult(Read()); }
+            try { done.SetResult(Remember(Read())); }
             catch (Exception ex) when (ex is COMException or InvalidCastException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
             {
                 Trace.TraceWarning("Could not list apps: {0}", ex.Message);
-                done.SetResult([]);
+                done.SetResult(Remember([]));
             }
         }) { IsBackground = true, Name = "App catalog" };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         return done.Task;
+    }
+
+    /// <summary>Keeps the last successful list and returns it when a read comes back empty.</summary>
+    private static List<InstalledApp> Remember(List<InstalledApp> read)
+    {
+        lock (typeof(AppCatalog))
+        {
+            if (read.Count > 0) _lastGood = read;
+            return read.Count == 0 && _lastGood.Count > 0 ? [.. _lastGood] : read;
+        }
     }
 
     private static List<InstalledApp> Read()
@@ -127,11 +139,29 @@ public static class AppCatalog
         {
             Marshal.FinalReleaseComObject(shell);
         }
-        list.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
-        return list;
+        return Filter(list, File.Exists);
     }
 
-    private static bool IsNoise(string name, string id)
+    private static readonly string[] DocumentNames = ["readme", "release notes", "license agreement", "user guide", "documentation"];
+
+    /// <summary>Drops documents, orphaned shortcuts and duplicate programs, then sorts by name.</summary>
+    internal static List<InstalledApp> Filter(IEnumerable<InstalledApp> apps, Func<string, bool> fileExists)
+    {
+        var result = new List<InstalledApp>();
+        var targets = new HashSet<(string, string)>();
+        foreach (var app in apps)
+        {
+            if (IsNoise(app.Name, app.Id)) continue;
+            if (DocumentNames.Any(word => app.Name.Contains(word, StringComparison.OrdinalIgnoreCase))) continue;
+            if (!app.Id.Contains('!') && app.Target is not null && !fileExists(app.Target)) continue;
+            if (app.Target is not null && !targets.Add((app.Target.ToLowerInvariant(), app.Name.ToLowerInvariant()))) continue;
+            result.Add(app);
+        }
+        result.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
+        return result;
+    }
+
+    internal static bool IsNoise(string name, string id)
     {
         if (name.Contains("uninstall", StringComparison.OrdinalIgnoreCase) || name.Contains("kaldır", StringComparison.OrdinalIgnoreCase)) return true;
         if (id.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return true;
