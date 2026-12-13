@@ -78,3 +78,13 @@ Most important fixes: phone and headset USB toasts could never fire; the prayer 
 Size: the installer is 72.7 MB and `Dockhaven.exe` 78.2 MB. Dropping the framework's translated folders saved 3.4 MB but also removed built-in WPF text in other languages, so that setting was reverted. Rust or Go would not reduce size or memory (the runtime and WPF libraries dominate); see the advisor note in the plan.
 
 Not run: the GPT-6.3 Astra advisor and GPT-6.2 Sol subagents named in the plan (this session used Claude Opus 5.5, Sonnet 5.5).
+
+## Codex review, baseline and install test (2026-12-13, evening)
+
+- **Codex review (GPT-6.3 Astra, read-only):** 9 findings, all fixed. Two were high: the update helper opened the shell token without the duplicate right (an elevated update check could fail silently), and choosing Portable while Dockhaven was installed would have reused the installed folder. Others covered the USB toast (an unreadable drive state left it on "Preparing…", a faulted task could crash the UI, same-model devices, watcher races, toast stacking), a cancelled multi-file move being reported with zero items, and the transfer strip showing the newest finished job instead of the running one.
+- **Codex tests (GPT-6.2 Sol):** 21 new test cases (340 total, now 341). They exposed two real defects, now fixed: the restart marker could be lost when read at the same time by several callers, and the prayer cache key changed with the Windows number format.
+- **F31 audit (Claude Sonnet):** all checks that can run without the installer passed. Fixed: a sky-blue rim on the 16 to 48 px icon frames (the navy tile vanished on black), explicit icons on the Start menu and desktop shortcuts, and the old logo files replaced.
+- **Baseline (F01/F02):** `docs/baseline/README.md` and two 10-minute CSV runs. 1.1.6 is +3.3% CPU and +1.4% memory against 1.1.5, handles do not grow. One run per build.
+- **Install edition, upgrade over the installed copy:** silent run exited 0, same folder, version 1.1.6 with the new exe, uninstaller and three Start menu entries present, the startup entry unchanged.
+- **Totals:** 341 unit tests pass, 85 desktop checks pass (`PASS all checks.`), 37 language files with 0 problems.
+- **Still needs a person:** the elevated update test (kit in `1.1.6-update-test-kit`), USB with real devices, clean install and uninstall, desktop right-click with live wallpaper, themes and high contrast.
