@@ -81,7 +81,8 @@ internal sealed partial class FilesWindow
             ShowStatusMessage(L("Bir klasör kendi içine taşınamaz.", "A folder can't be moved into itself.", "لا يمكن نقل المجلد إلى داخله."));
             return;
         }
-        var done = cut ? await FileOperations.MoveAsync(paths, target, Handle) : await FileOperations.CopyAsync(paths, target, Handle);
+        var job = TransferList.Begin(cut ? TransferKind.Move : TransferKind.Copy, paths, target);
+        var done = cut ? await FileOperations.MoveAsync(paths, target, Handle, job) : await FileOperations.CopyAsync(paths, target, Handle, job);
         if (done && cut)
         {
             try { Clipboard.Clear(); }
@@ -318,9 +319,10 @@ internal sealed partial class FilesWindow
         var effect = DropEffect(e, target);
         var paths = DroppedPaths(e).ToList();
         if (effect == DragDropEffects.None || paths.Count == 0) return;
+        var job = TransferList.Begin(effect == DragDropEffects.Move ? TransferKind.Move : TransferKind.Copy, paths, target);
         var done = effect == DragDropEffects.Move
-            ? await FileOperations.MoveAsync(paths, target, Handle)
-            : await FileOperations.CopyAsync(paths, target, Handle);
+            ? await FileOperations.MoveAsync(paths, target, Handle, job)
+            : await FileOperations.CopyAsync(paths, target, Handle, job);
         if (done) AfterChange(target, paths);
     }
 

@@ -1,0 +1,136 @@
+using System.Windows;
+using System.Windows.Threading;
+
+namespace Dockhaven.Files;
+
+public enum TransferKind { Copy, Move }
+
+public enum TransferState { Preparing, Working, Done, Canceled, Partial, Failed }
+
+/// <summary>One copy or move request as Files shows it: what, where, and how it ended.</summary>
+internal sealed class TransferProgress
+{
+    private static int _next;
+
+    internal TransferProgress(TransferKind kind, IReadOnlyList<string> sources, string destination)
+    {
+        Id = Interlocked.Increment(ref _next);
+        Kind = kind;
+        Sources = sources;
+        Destination = destination;
+        ItemsTotal = sources.Count;
+        StartedAt = DateTime.UtcNow;
+    }
+
+    internal int Id { get; }
+    internal TransferKind Kind { get; }
+    internal IReadOnlyList<string> Sources { get; }
+    internal string Destination { get; }
+    internal TransferState State { get; set; } = TransferState.Preparing;
+    internal int ItemsTotal { get; }
+    internal int ItemsDone { get; set; }
+    internal double WorkTotal { get; set; }
+    internal double WorkDone { get; set; }
+    internal string? Error { get; set; }
+    internal DateTime StartedAt { get; }
+    internal DateTime? EndedAt { get; set; }
+
+    internal bool IsActive => State is TransferState.Preparing or TransferState.Working;
+
+    /// <summary>
+    /// How a finished request is reported. A COM run that finished some but not all sources is Partial; otherwise an abort is
+    /// Canceled, a nonzero result or incomplete COM count is Failed, and the rest is Done. An empty request is never Done.
+    /// </summary>
+    internal static TransferState ResolveFinalState(int resultCode, bool aborted, int itemsDone, int itemsTotal, bool comPath)
+    {
+        if (itemsTotal <= 0) return TransferState.Failed;
+        if (comPath && itemsDone > 0 && itemsDone < itemsTotal) return TransferState.Partial;
+        if (aborted) return TransferState.Canceled;
+        if (resultCode != 0 || (comPath && itemsDone < itemsTotal)) return TransferState.Failed;
+        return TransferState.Done;
+    }
+}
+
+/// <summary>The transfers Files is showing. Changes are applied in order on the UI thread (inline when there is no dispatcher).</summary>
+internal static class TransferList
+{
+    private static readonly TimeSpan KeepFinished = TimeSpan.FromSeconds(5);
+    private static readonly List<TransferProgress> Items = [];
+    private static readonly object Gate = new();
+    private static DispatcherTimer? _cleanup;
+
+    internal static event Action<TransferProgress>? Changed;
+    internal static event Action<TransferProgress>? Removed;
+
+    internal static IReadOnlyList<TransferProgress> Jobs
+    {
+        get { lock (Gate) return [.. Items]; }
+    }
+
+    /// <summary>True while any transfer is preparing or running; an automatic update waits for it.</summary>
+    internal static bool HasActiveJobs
+    {
+        get { lock (Gate) return Items.Any(job => job.IsActive); }
+    }
+
+    internal static TransferProgress Begin(TransferKind kind, IReadOnlyList<string> sources, string destination)
+    {
+        var job = new TransferProgress(kind, sources, destination);
+        Update(job, _ => { lock (Gate) Items.Add(job); });
+        return job;
+    }
+
+    /// <summary>Applies <paramref name="change"/> and raises Changed. A job that already ended ignores later progress.</summary>
+    internal static void Update(TransferProgress job, Action<TransferProgress> change)
+    {
+        void Apply()
+        {
+            bool known;
+            lock (Gate) known = Items.Contains(job);
+            if (known && !job.IsActive) return;
+            change(job);
+            if (!job.IsActive && job.EndedAt is null) job.EndedAt = DateTime.UtcNow;
+            Changed?.Invoke(job);
+            if (!job.IsActive) ScheduleCleanup();
+        }
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.CheckAccess()) Apply();
+        else dispatcher.Invoke(Apply);
+    }
+
+    /// <summary>Removes finished jobs older than five seconds; returns how many went.</summary>
+    internal static int RemoveFinished(DateTime nowUtc)
+    {
+        List<TransferProgress> gone;
+        lock (Gate)
+        {
+            gone = Items.Where(job => !job.IsActive && job.EndedAt is { } ended && nowUtc - ended >= KeepFinished).ToList();
+            foreach (var job in gone) Items.Remove(job);
+        }
+        foreach (var job in gone) Removed?.Invoke(job);
+        return gone.Count;
+    }
+
+    private static void ScheduleCleanup()
+    {
+        if (Application.Current?.Dispatcher is not { } dispatcher) return;
+        _cleanup ??= new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromSeconds(1) };
+        _cleanup.Tick -= Tick;
+        _cleanup.Tick += Tick;
+        _cleanup.Start();
+    }
+
+    private static void Tick(object? sender, EventArgs e)
+    {
+        RemoveFinished(DateTime.UtcNow);
+        bool empty;
+        lock (Gate) empty = Items.All(job => !job.IsActive) && Items.Count == 0;
+        if (empty) _cleanup?.Stop();
+    }
+
+    /// <summary>Test hook: forget everything.</summary>
+    internal static void Reset()
+    {
+        lock (Gate) Items.Clear();
+    }
+}

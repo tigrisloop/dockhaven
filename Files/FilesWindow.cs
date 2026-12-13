@@ -168,7 +168,12 @@ internal sealed partial class FilesWindow : Window
         body.Children.Add(_details);
 
         _status = Text("", 11.5, brushKey: "TextSecondary");
-        var statusLine = new Border { Height = 30, Padding = new Thickness(16, 0, 16, 0), BorderThickness = new Thickness(0, 1, 0, 0), Child = _status };
+        var statusRow = new DockPanel();
+        var strip = BuildTransferStrip();
+        DockPanel.SetDock(strip, Dock.Right);
+        statusRow.Children.Add(strip);
+        statusRow.Children.Add(_status);
+        var statusLine = new Border { Height = 30, Padding = new Thickness(16, 0, 16, 0), BorderThickness = new Thickness(0, 1, 0, 0), Child = statusRow };
         statusLine.SetResourceReference(Border.BorderBrushProperty, "MenuDivider");
 
         var main = new Grid();

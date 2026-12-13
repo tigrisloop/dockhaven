@@ -19,6 +19,7 @@ internal static partial class Checks
         CheckSelectedFeatures(log);
         CheckQuickSearchActions(log);
         await CheckUsbToast(log);
+        await CheckFileTransfers(log);
         CheckAltTabRules(log);
         var cases = 0;
         foreach (var screen in new[]

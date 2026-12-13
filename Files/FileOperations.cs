@@ -16,28 +16,30 @@ internal static class FileOperations
     private const uint Move = 1, Copy = 2, Delete = 3;
     private const ushort AllowUndo = 0x40, RenameOnCollision = 0x8, NoConfirmMakeFolder = 0x200, WantNukeWarning = 0x4000;
 
-    public static Task<bool> CopyAsync(IReadOnlyList<string> paths, string target, nint owner)
+    public static Task<bool> CopyAsync(IReadOnlyList<string> paths, string target, nint owner, TransferProgress? job = null)
     {
         // Copying into the folder the items are already in makes "name - Kopya" instead of asking to replace.
         var sameFolder = paths.All(p => string.Equals(Path.GetDirectoryName(p), Path.TrimEndingDirectorySeparator(target), StringComparison.OrdinalIgnoreCase));
-        return RunAsync(Copy, paths, target, owner, (ushort)(AllowUndo | NoConfirmMakeFolder | (sameFolder ? RenameOnCollision : 0)));
+        return RunAsync(Copy, paths, target, owner, (ushort)(AllowUndo | NoConfirmMakeFolder | (sameFolder ? RenameOnCollision : 0)), job);
     }
 
-    public static Task<bool> MoveAsync(IReadOnlyList<string> paths, string target, nint owner) =>
-        RunAsync(Move, paths, target, owner, AllowUndo | NoConfirmMakeFolder);
+    public static Task<bool> MoveAsync(IReadOnlyList<string> paths, string target, nint owner, TransferProgress? job = null) =>
+        RunAsync(Move, paths, target, owner, AllowUndo | NoConfirmMakeFolder, job);
 
     /// <summary>To the Recycle Bin, or gone for good when <paramref name="permanently"/> (Windows asks first).</summary>
     public static Task<bool> DeleteAsync(IReadOnlyList<string> paths, bool permanently, nint owner) =>
         RunAsync(Delete, paths, null, owner, permanently ? (ushort)0 : (ushort)(AllowUndo | WantNukeWarning));
 
-    private static Task<bool> RunAsync(uint function, IReadOnlyList<string> paths, string? target, nint owner, ushort flags)
+    private static Task<bool> RunAsync(uint function, IReadOnlyList<string> paths, string? target, nint owner, ushort flags, TransferProgress? job = null)
     {
         var done = new TaskCompletionSource<bool>();
         if (paths.Count == 0)
         {
+            if (job is not null) TransferList.Update(job, j => { j.State = TransferState.Failed; });
             done.SetResult(false);
             return done.Task;
         }
+        if (job is not null) TransferList.Update(job, j => j.State = TransferState.Working);
         var thread = new Thread(() =>
         {
             var operation = new FileOperation
@@ -48,8 +50,22 @@ internal static class FileOperations
                 To = target is null ? null : target + "\0\0",
                 Flags = flags
             };
-            var result = SHFileOperation(ref operation);
-            done.SetResult(result == 0 && !operation.AnyOperationsAborted);
+            int result;
+            try { result = SHFileOperation(ref operation); }
+            catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or SEHException or InvalidOperationException)
+            {
+                // Setup failed: report it instead of leaving the transfer "working" forever.
+                if (job is not null) TransferList.Update(job, j => { j.Error = ex.Message; j.State = TransferState.Failed; });
+                done.SetResult(false);
+                return;
+            }
+            var aborted = operation.AnyOperationsAborted;
+            var ok = result == 0 && !aborted;
+            // The shell reports only an aggregate outcome here: all requested sources, or none counted.
+            var state = TransferProgress.ResolveFinalState(result, aborted, ok ? paths.Count : 0, paths.Count, comPath: false);
+            // Publish the final state before the caller's task completes.
+            if (job is not null) TransferList.Update(job, j => { j.ItemsDone = ok ? j.ItemsTotal : 0; j.State = state; });
+            done.SetResult(ok);
         }) { IsBackground = true, Name = "Dockhaven file operation" };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
