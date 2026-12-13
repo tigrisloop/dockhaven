@@ -1,0 +1,39 @@
+using System.IO;
+using Dockhaven.Services;
+
+namespace Dockhaven.Tests;
+
+public sealed class LiveWallpaperTests
+{
+    [Fact]
+    public void SameRequestKeepsUserPausedAndChangingTheRequestClearsIt()
+    {
+        var folder = Directory.CreateTempSubdirectory();
+        var first = Path.Combine(folder.FullName, "first.mp4");
+        var second = Path.Combine(folder.FullName, "second.mp4");
+        try
+        {
+            LiveWallpaper.Apply(true, first);
+            LiveWallpaper.SetUserPaused(true, first);
+            LiveWallpaper.Apply(true, first);
+            Assert.True(LiveWallpaper.UserPaused);
+
+            LiveWallpaper.Apply(true, second);
+            Assert.False(LiveWallpaper.UserPaused);
+
+            LiveWallpaper.SetUserPaused(true, second);
+            LiveWallpaper.Apply(false, second);
+            Assert.False(LiveWallpaper.UserPaused);
+
+            LiveWallpaper.Apply(true, second);
+            LiveWallpaper.SetUserPaused(true, second);
+            LiveWallpaper.SetUserPaused(false, second);
+            Assert.False(LiveWallpaper.UserPaused);
+        }
+        finally
+        {
+            LiveWallpaper.Apply(false, null);
+            folder.Delete();
+        }
+    }
+}

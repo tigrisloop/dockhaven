@@ -59,7 +59,8 @@ internal static class PrayerSchedule
 
     private static string KeyPart(string text) => text.Trim().Replace("%", "%25").Replace("|", "%7C");
 
-    internal static string LocationKey(CityResult? location) => location?.ToString() ?? "";
+    internal static string LocationKey(CityResult? location) => location is null ? "" : FormattableString.Invariant(
+        $"{KeyPart(location.Name)}|{KeyPart(location.Region ?? "")}|{KeyPart(location.Country)}|{KeyPart(location.CountryCode ?? "")}|{location.Latitude:R}|{location.Longitude:R}");
 
     internal static TimeSpan NextRetryDelay(int attempt) => attempt switch
     {

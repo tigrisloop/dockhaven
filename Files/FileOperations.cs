@@ -63,7 +63,8 @@ internal static class FileOperations
             var ok = result == 0 && !aborted;
             // Skipping a conflict still returns success, so count the sources that really arrived (a move empties the source;
             // a copy shows up in the target, or under a new name when the collision flag is set).
-            var arrived = !ok ? 0 : function switch
+            // Counted even after a cancel or an error: files that already moved or copied stay where they are.
+            var arrived = function switch
             {
                 Move => paths.Count(path => !File.Exists(path) && !Directory.Exists(path)),
                 Copy when target is not null && (flags & RenameOnCollision) == 0 => paths.Count(path =>
@@ -73,7 +74,7 @@ internal static class FileOperations
                 }),
                 _ => paths.Count
             };
-            var state = TransferProgress.ResolveFinalState(result, aborted, arrived, paths.Count, comPath: ok);
+            var state = TransferProgress.ResolveFinalState(result, aborted, arrived, paths.Count, comPath: true);
             // Publish the final state before the caller's task completes.
             if (job is not null) TransferList.Update(job, j => { j.ItemsDone = arrived; j.State = state; });
             done.SetResult(ok);

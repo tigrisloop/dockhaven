@@ -111,7 +111,7 @@ internal sealed class UsbToast : Window
             var id = _arrival.PnpId;
             _ = Task.Run(() => DriveLetters(id).Count == 0 && !CanEject(id)).ContinueWith(done =>
             {
-                if (done.Result) Dispatcher.BeginInvoke(Dismiss);
+                if (done.IsCompletedSuccessfully && done.Result) Dispatcher.BeginInvoke(Dismiss);
             });
         };
         UsbStorage.CountChanged += gone;
@@ -170,16 +170,24 @@ internal sealed class UsbToast : Window
         _looking = true;
         _ = Task.Run(async () =>
         {
-            for (var attempt = 0; attempt < 20 && !cts.IsCancellationRequested; attempt++)
+            try
             {
-                var letters = DriveLetters(_arrival.PnpId);
-                if (letters.Count > 0)
+                for (var attempt = 0; attempt < 20 && !cts.IsCancellationRequested; attempt++)
                 {
-                    var eject = CanEject(_arrival.PnpId);
-                    _ = dispatcher.BeginInvoke(() => LettersFound(letters, eject));
-                    return;
+                    var letters = DriveLetters(_arrival.PnpId);
+                    if (letters.Count > 0)
+                    {
+                        var eject = CanEject(_arrival.PnpId);
+                        _ = dispatcher.BeginInvoke(() => LettersFound(letters, eject));
+                        return;
+                    }
+                    await Task.Delay(500, CancellationToken.None);
                 }
-                await Task.Delay(500, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                // Whatever went wrong, fall through to the name-only card below so it can still close itself.
+                AppLog.Write($"USB toast lookup: {ex.Message}");
             }
             // No letter in ten seconds: show the name only.
             _ = dispatcher.BeginInvoke(() =>
@@ -204,6 +212,7 @@ internal sealed class UsbToast : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _detail.Text = letter; }
         _buttons.Children.Clear();
+        Dispatcher.BeginInvoke(Restack, DispatcherPriority.Loaded); // the card may grow when buttons wrap
         // Several volumes: one Open button per drive letter.
         foreach (var each in letters)
             AddButton(letters.Count > 1 ? $"{UiText.Get("UsbToastOpen")} {each}" : UiText.Get("UsbToastOpen"), () => OpenIfStillThere(each));
@@ -218,7 +227,7 @@ internal sealed class UsbToast : Window
         var id = _arrival.PnpId;
         _ = Task.Run(() => DriveLetters(id).Contains(letter, StringComparer.OrdinalIgnoreCase)).ContinueWith(done => Dispatcher.BeginInvoke(() =>
         {
-            if (done.Result) { Launch(letter + "\\"); Dismiss(); }
+            if (done.IsCompletedSuccessfully && done.Result) { Launch(letter + "\\"); Dismiss(); }
             else Dismiss(); // the device was removed or the letter changed
         }));
     }
@@ -233,10 +242,10 @@ internal sealed class UsbToast : Window
                 var drive = UsbStorage.Read().FirstOrDefault(d => string.Equals(d.InstanceId, id, StringComparison.OrdinalIgnoreCase));
                 return drive is not null && UsbStorage.Eject(drive);
             }
-            catch (Exception ex) when (ex is ManagementException or COMException) { return false; }
+            catch (Exception ex) when (ex is ManagementException or COMException or UnauthorizedAccessException) { return false; }
         }).ContinueWith(done => Dispatcher.BeginInvoke(() =>
         {
-            if (done.Result) Dismiss();
+            if (done.IsCompletedSuccessfully && done.Result) Dismiss();
             else { _detail.Text = UiText.Get("UsbToastBusy"); RestartTimer(); }
         }));
     }
@@ -244,7 +253,7 @@ internal sealed class UsbToast : Window
     private static bool CanEject(string pnpId)
     {
         try { return UsbStorage.Read().Any(d => string.Equals(d.InstanceId, pnpId, StringComparison.OrdinalIgnoreCase)); }
-        catch (Exception ex) when (ex is ManagementException or COMException) { return false; }
+        catch (Exception ex) when (ex is ManagementException or COMException or UnauthorizedAccessException) { return false; }
     }
 
     /// <summary>The mounted drive letters of the physical disk with this PNP id (none until Windows has mounted a volume).</summary>

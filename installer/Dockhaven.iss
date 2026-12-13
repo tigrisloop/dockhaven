@@ -36,6 +36,8 @@ SolidCompression=yes
 WizardStyle=modern
 Uninstallable=not IsPortable
 CreateUninstallRegKey=not IsPortable
+; Always show the folder page: Portable must never silently reuse the installed folder.
+DisableDirPage=no
 CloseApplications=yes
 CloseApplicationsFilter=Dockhaven.exe
 RestartApplications=no
@@ -86,6 +88,22 @@ begin
   else Result := EditionPage.Values[1];
 end;
 
+function PortableDefaultDir(): String;
+begin
+  Result := ExpandConstant('{userdocs}\Dockhaven Portable');
+end;
+
+function InstallDefaultDir(): String;
+var
+  Previous: String;
+begin
+  { The folder of an existing installation (upgrade), otherwise the normal program folder. }
+  if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B7D3F52-1C0E-4C8A-9D6B-5A1E2F7C9D10}_is1', 'InstallLocation', Previous) and (Previous <> '') then
+    Result := RemoveBackslashUnlessRoot(Previous)
+  else
+    Result := ExpandConstant('{autopf}\Dockhaven');
+end;
+
 procedure InitializeWizard();
 begin
   EditionPage := CreateInputOptionPage(wpWelcome, 'Choose an edition',
@@ -95,6 +113,9 @@ begin
   EditionPage.Add('Install (recommended): Start menu entries, an uninstaller, optional startup and in-app updates');
   EditionPage.Add('Portable: only copies the program files to a folder you choose. No registry changes, no shortcuts, no uninstaller');
   EditionPage.Values[0] := True;
+  { A silent portable run without /DIR= must not reuse the installed folder. }
+  if (ExpandConstant('{param:PORTABLE|0}') = '1') and (ExpandConstant('{param:DIR|}') = '') then
+    WizardForm.DirEdit.Text := PortableDefaultDir();
 end;
 
 function ShouldSkipPage(PageID: Integer): Boolean;
@@ -139,11 +160,11 @@ begin
   if CurPageID = wpSelectDir then begin
     if IsPortable() and not PortableDirApplied then begin
       PortableDirApplied := True;
-      WizardForm.DirEdit.Text := ExpandConstant('{userdocs}\Dockhaven Portable');
+      WizardForm.DirEdit.Text := PortableDefaultDir();
     end else if (not IsPortable()) and PortableDirApplied then begin
       { The user went back and chose Install: put the normal folder back. }
       PortableDirApplied := False;
-      WizardForm.DirEdit.Text := ExpandConstant('{autopf}\Dockhaven');
+      WizardForm.DirEdit.Text := InstallDefaultDir();
     end;
   end;
   if (CurPageID <> wpSelectTasks) or StartupInitialized or IsPortable() then exit;

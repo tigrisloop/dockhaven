@@ -15,6 +15,7 @@ internal static class UsbDeviceWatcher
     private static readonly List<ManagementEventWatcher> Watchers = [];
     private static readonly Dictionary<string, DateTime> Recent = [];
     private static Dispatcher? _dispatcher;
+    private static int _generation;
 
     /// <summary>Raised on the UI thread once per arriving device.</summary>
     internal static event Action<UsbArrival>? Arrived;
@@ -44,17 +45,18 @@ internal static class UsbDeviceWatcher
     {
         if (_dispatcher is not null) return;
         _dispatcher = dispatcher;
+        var generation = Interlocked.Increment(ref _generation);
         // WMI registration can block, so it never runs on the UI thread.
         _ = Task.Run(() =>
         {
-            Add("SELECT * FROM __InstanceCreationEvent WITHIN 5 WHERE TargetInstance ISA 'Win32_DiskDrive' AND (TargetInstance.InterfaceType = 'USB' OR " +
+            Add(generation, "SELECT * FROM __InstanceCreationEvent WITHIN 5 WHERE TargetInstance ISA 'Win32_DiskDrive' AND (TargetInstance.InterfaceType = 'USB' OR " +
                 "TargetInstance.MediaType = 'Removable Media' OR TargetInstance.MediaType = 'External hard disk media')");
-            Add("SELECT * FROM __InstanceCreationEvent WITHIN 5 WHERE TargetInstance ISA 'Win32_PnPEntity' AND TargetInstance.DeviceID LIKE 'USB%' " +
+            Add(generation, "SELECT * FROM __InstanceCreationEvent WITHIN 5 WHERE TargetInstance ISA 'Win32_PnPEntity' AND TargetInstance.DeviceID LIKE 'USB%' " +
                 "AND (TargetInstance.PNPClass = 'WPD' OR TargetInstance.PNPClass = 'MEDIA')");
         });
     }
 
-    private static void Add(string query)
+    private static void Add(int generation, string query)
     {
         try
         {
@@ -63,7 +65,8 @@ internal static class UsbDeviceWatcher
             watcher.Start();
             // Stop may have run while this registration was in flight.
             bool stopped;
-            lock (Watchers) { stopped = _dispatcher is null; if (!stopped) Watchers.Add(watcher); }
+            // Stopped, or stopped and started again, while this registration was in flight: it belongs to an older start.
+            lock (Watchers) { stopped = _dispatcher is null || generation != _generation; if (!stopped) Watchers.Add(watcher); }
             if (stopped) { watcher.Stop(); watcher.Dispose(); }
         }
         catch (Exception ex) when (ex is ManagementException or COMException or UnauthorizedAccessException)
@@ -82,7 +85,9 @@ internal static class UsbDeviceWatcher
             var id = Read(device, "PNPDeviceID") ?? Read(device, "DeviceID") ?? "";
             if (kind == UsbKind.None || id.Length == 0) return;
             var name = Read(device, "Caption") ?? Read(device, "Name") ?? "USB";
-            lock (Recent) { if (IsRepeat(Recent, DedupeKey(kind, id), DateTime.UtcNow, TimeSpan.FromSeconds(5))) return; }
+            // The interfaces of one phone or headset arrive together; two separate devices of one model rarely arrive within 2 seconds.
+            var window = kind == UsbKind.Storage ? TimeSpan.FromSeconds(5) : TimeSpan.FromSeconds(2);
+            lock (Recent) { if (IsRepeat(Recent, DedupeKey(kind, id), DateTime.UtcNow, window)) return; }
             _dispatcher?.BeginInvoke(() => Arrived?.Invoke(new UsbArrival(kind, name, id)));
         }
         catch (Exception ex) when (ex is ManagementException or COMException or InvalidCastException)
@@ -108,6 +113,7 @@ internal static class UsbDeviceWatcher
     internal static void Stop()
     {
         _dispatcher = null;
+        Interlocked.Increment(ref _generation);
         List<ManagementEventWatcher> stopping;
         lock (Watchers) { stopping = [.. Watchers]; Watchers.Clear(); }
         _ = Task.Run(() =>

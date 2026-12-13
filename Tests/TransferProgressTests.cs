@@ -16,6 +16,10 @@ public class TransferProgressTests
     [InlineData(5, true, 1, 3, true, TransferState.Partial)]
     [InlineData(0, false, 0, 0, false, TransferState.Failed)]
     [InlineData(0, false, 2, 3, false, TransferState.Done)]
+    [InlineData(0, true, 1, 3, true, TransferState.Partial)]
+    [InlineData(0, true, 1, 3, false, TransferState.Canceled)]
+    [InlineData(5, true, 3, 3, true, TransferState.Canceled)]
+    [InlineData(0, false, 0, 3, true, TransferState.Failed)]
     public void FinalStateFollowsTheRules(int result, bool aborted, int done, int total, bool com, TransferState expected) =>
         Assert.Equal(expected, TransferProgress.ResolveFinalState(result, aborted, done, total, com));
 
@@ -41,6 +45,54 @@ public class TransferProgressTests
         Assert.Equal(0, TransferList.RemoveFinished(job.EndedAt!.Value.AddSeconds(4)));
         Assert.Equal(1, TransferList.RemoveFinished(job.EndedAt!.Value.AddSeconds(5)));
         Assert.Empty(TransferList.Jobs);
+    }
+
+    [Fact]
+    public void CleanupRemovesOnlyEligibleJobsAndRaisesRemovedOnce()
+    {
+        TransferList.Reset();
+        var removed = new List<TransferProgress>();
+        TransferList.Removed += removed.Add;
+        try
+        {
+            var end = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+            var older = TransferList.Begin(TransferKind.Copy, ["a"], "d");
+            var newer = TransferList.Begin(TransferKind.Move, ["b"], "d");
+            var active = TransferList.Begin(TransferKind.Copy, ["c"], "d");
+            TransferList.Update(older, j => { j.State = TransferState.Partial; j.EndedAt = end; });
+            TransferList.Update(newer, j => { j.State = TransferState.Canceled; j.EndedAt = end.AddSeconds(1); });
+            var firstCutoff = end.AddSeconds(5);
+
+            Assert.Equal(0, TransferList.RemoveFinished(firstCutoff.AddTicks(-1)));
+            Assert.Empty(removed);
+            Assert.Equal(1, TransferList.RemoveFinished(firstCutoff));
+            Assert.Same(older, Assert.Single(removed));
+            Assert.Equal([newer, active], TransferList.Jobs);
+
+            Assert.Equal(1, TransferList.RemoveFinished(firstCutoff.AddSeconds(1)));
+            Assert.Equal(0, TransferList.RemoveFinished(firstCutoff.AddDays(1)));
+            Assert.Equal([older, newer], removed);
+            Assert.Same(active, Assert.Single(TransferList.Jobs));
+        }
+        finally
+        {
+            TransferList.Removed -= removed.Add;
+            TransferList.Reset();
+        }
+    }
+
+    [Fact]
+    public async Task EmptyCopyFailsBeforeInvokingTheShell()
+    {
+        TransferList.Reset();
+        try
+        {
+            var job = TransferList.Begin(TransferKind.Copy, [], @"C:\dest");
+            Assert.False(await FileOperations.CopyAsync(job.Sources, job.Destination, 0, job));
+            Assert.Equal(TransferState.Failed, job.State);
+            Assert.NotNull(job.EndedAt);
+        }
+        finally { TransferList.Reset(); }
     }
 
     [Fact]

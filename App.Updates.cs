@@ -207,10 +207,9 @@ public partial class App
     private async Task RunStandardUpdateHelperAsync(string pipe, uint parent, uint shell)
     {
         try { await DeElevatedLauncher.RunHelperAsync(pipe, parent, shell); Shutdown(); }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException or
-            JsonException or InvalidOperationException or KeyNotFoundException or FormatException or OperationCanceledException or
-            Win32Exception or WaitHandleCannotBeOpenedException)
+        catch (Exception ex)
         {
+            // Any failure ends this windowless helper; it must never linger without a window.
             AppLog.Write($"Standard-user update helper failed: {ex.Message}");
             Shutdown(1);
         }

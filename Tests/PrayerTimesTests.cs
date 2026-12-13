@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.IO;
+using System.Text.Json;
 using System.Net.Http;
 using System.Windows.Threading;
 using Dockhaven.Services;
@@ -93,6 +96,7 @@ public class PrayerTimesTests
     [InlineData(1, 60)]
     [InlineData(2, 300)]
     [InlineData(3, 900)]
+    [InlineData(4, 900)]
     [InlineData(30, 900)]
     public void RetryDelayCapsAtFifteenMinutes(int attempt, int seconds) =>
         Assert.Equal(TimeSpan.FromSeconds(seconds), PrayerSchedule.NextRetryDelay(attempt));
@@ -107,6 +111,68 @@ public class PrayerTimesTests
         Assert.NotEqual(key, PrayerSchedule.KeyFor(day, "بغداد", "Iraq", "other coordinates"));
         Assert.NotEqual(PrayerSchedule.KeyFor(day, "City|District", "Country", ""),
             PrayerSchedule.KeyFor(day, "City", "District|Country", ""));
+    }
+
+    [Fact]
+    public void ScheduleKeyKeepsItsGregorianDayAndEscapesLiteralPercentSequences()
+    {
+        var originalCulture = CultureInfo.CurrentCulture;
+        var day = new DateTime(2026, 3, 15, 23, 59, 0);
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("th-TH");
+            var key = PrayerSchedule.KeyFor(day, " A|B ", " C%7C ", " D|E ");
+            Assert.Equal($"20260315|A%7CB|C%257C|{PrayerTimes.Method}|{PrayerTimes.Hanafi}|D%7CE", key);
+            Assert.Equal(key, PrayerSchedule.KeyFor(day.Date, "A|B", "C%7C", "D|E"));
+            Assert.NotEqual(key, PrayerSchedule.KeyFor(day, "A%7CB", "C%7C", "D|E"));
+        }
+        finally { CultureInfo.CurrentCulture = originalCulture; }
+    }
+
+    [Fact]
+    public void LocationKeyDistinguishesCoordinateChangesWithTheSameDisplayName()
+    {
+        var day = new DateTime(2026, 3, 15);
+        var place = new CityResult("Baghdad", null, "Iraq", "IQ", 33.3152, 44.3661);
+        var other = place with { Longitude = 44.4 };
+        var location = PrayerSchedule.LocationKey(place);
+
+        Assert.Equal("", PrayerSchedule.LocationKey(null));
+        Assert.NotEmpty(location);
+        Assert.Equal(location, PrayerSchedule.LocationKey(place with { }));
+        Assert.NotEqual(location, PrayerSchedule.LocationKey(other));
+        Assert.NotEqual(PrayerSchedule.KeyFor(day, place.Name, place.Country, location),
+            PrayerSchedule.KeyFor(day, other.Name, other.Country, PrayerSchedule.LocationKey(other)));
+    }
+
+    [Fact]
+    public void LegacyCacheWithoutPlaceStillMatchesAndReadsPrayerTimes()
+    {
+        const string json = """
+            {
+              "Key": "20260315|Baghdad|Iraq|0|False|",
+              "TimeZone": "Arabic Standard Time",
+              "SavedUtc": "2026-03-15T00:00:00+00:00",
+              "Times": {
+                "Fajr": "05:01:00", "Sunrise": "06:13:00", "Dhuhr": "12:11:00",
+                "Asr": "15:35:00", "Maghrib": "18:25:00", "Isha": "19:13:00", "Midnight": "00:12:00"
+              }
+            }
+            """;
+        var folder = Directory.CreateTempSubdirectory();
+        try
+        {
+            var path = Path.Combine(folder.FullName, "prayer-cache.json");
+            File.WriteAllText(path, json);
+            using var file = File.OpenRead(path);
+            var cache = Assert.IsType<PrayerSchedule.CachedSchedule>(
+                JsonSerializer.Deserialize<PrayerSchedule.CachedSchedule>(file));
+
+            Assert.Null(cache.Place);
+            Assert.True(cache.Matches("20260315|Baghdad|Iraq|0|False|", "Arabic Standard Time", new DateTime(2026, 3, 15)));
+            Assert.Equal(new TimeSpan(18, 25, 0), cache.Times["Maghrib"]);
+        }
+        finally { folder.Delete(recursive: true); }
     }
 
     [Fact]
@@ -145,6 +211,17 @@ public class PrayerTimesTests
         Assert.True(PrayerReminder.MarkAnnounced(announced, day, "Maghrib", atTime: true));
         Assert.False(PrayerReminder.MarkAnnounced(announced, day, "Maghrib", atTime: true));
         Assert.True(PrayerReminder.MarkAnnounced(announced, day.AddDays(1), "Maghrib", atTime: true));
+    }
+
+    [Fact]
+    public void ReminderKeepsDifferentPrayersSeparateAcrossRepeatedTicks()
+    {
+        var announced = new HashSet<string>();
+        var day = new DateTime(2026, 3, 15);
+        Assert.True(PrayerReminder.MarkAnnounced(announced, day.AddHours(17), "Maghrib", atTime: true));
+        Assert.True(PrayerReminder.MarkAnnounced(announced, day.AddHours(19), "Isha", atTime: true));
+        Assert.False(PrayerReminder.MarkAnnounced(announced, day.AddHours(20), "Maghrib", atTime: true));
+        Assert.False(PrayerReminder.MarkAnnounced(announced, day.AddHours(20), "Isha", atTime: true));
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using System.Reflection;
 using Dockhaven.Services.Widgets;
 using static Dockhaven.Services.Widgets.CpuSampler;
 
@@ -67,6 +68,54 @@ public sealed class CpuTopTests
         Assert.Empty(Sample(sampler, 2, Reading(11, "Browser", 900, 100) with { StartedAt = Start.AddSeconds(1) }));
         var next = Sample(sampler, 4, Reading(11, "Browser", 1700, 100) with { StartedAt = Start.AddSeconds(1) });
         Assert.Equal(new CpuUser("Browser", null, 10, 100), Assert.Single(next));
+    }
+
+    [Fact]
+    public void FirstSampleDoesNotResolveNamesUntilThereIsACpuDelta()
+    {
+        var sampler = new CpuSampler();
+        var calls = new List<(string Name, int Pid)>();
+        var process = Reading(11, "editor", 5000, 200);
+
+        Assert.Empty(sampler.Sample(5, Start, 4, [process], Describe));
+        Assert.Null(sampler.UpdatedAt);
+        Assert.Empty(calls);
+
+        var next = sampler.Sample(5, Start.AddSeconds(2), 4, [Reading(11, "editor", 5800, 300)], Describe);
+        Assert.Equal(new CpuUser("Text Editor", "editor.exe", 10, 300), Assert.Single(next));
+        Assert.Equal(("editor", 11), Assert.Single(calls));
+
+        (string, string?) Describe(string name, int pid)
+        {
+            calls.Add((name, pid));
+            return ("Text Editor", "editor.exe");
+        }
+    }
+
+    [Fact]
+    public void ExitedProcessStopsContributingMemoryAndItsPidGetsANewBaseline()
+    {
+        var sampler = new CpuSampler();
+        Sample(sampler, 0, Reading(11, "Browser", 100, 500), Reading(12, "Browser", 100, 350));
+
+        Assert.Equal(new CpuUser("Browser", null, 10, 550),
+            Assert.Single(Sample(sampler, 2, Reading(11, "Browser", 900, 550))));
+        Assert.Equal(new CpuUser("Browser", null, 10, 850),
+            Assert.Single(Sample(sampler, 4, Reading(11, "Browser", 1700, 550), Reading(12, "Browser", 3000, 300))));
+    }
+
+    [Fact]
+    public void ResolvedNameAndPathAreCachedAcrossProcessNameCasing()
+    {
+        var sampler = new CpuSampler();
+        // Bind the resolver to supply known PIDs without enumerating live CPU samples.
+        var method = typeof(CpuSampler).GetMethod("Describe", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var describe = method.CreateDelegate<Func<string, int, (string Name, string? Path)>>(sampler);
+        var first = describe("dockhavenTest", Environment.ProcessId);
+
+        Assert.NotNull(first.Path);
+        Assert.Equal(Environment.ProcessPath, first.Path, ignoreCase: true);
+        Assert.Equal(first, describe("DOCKHAVENTEST", 0));
     }
 
     private static IReadOnlyList<CpuUser> Sample(CpuSampler sampler, int seconds, params ProcessReading[] readings) =>

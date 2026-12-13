@@ -52,7 +52,9 @@ internal sealed partial class FilesWindow
         if (_transferStrip is null || _transferText is null) return;
         var jobs = TransferList.Jobs;
         if (jobs.Count == 0) { _transferStrip.Visibility = Visibility.Collapsed; _transferPopup!.IsOpen = false; return; }
-        var latest = jobs.OrderByDescending(job => job.StartedAt).First();
+        // While something is still running, show the newest running transfer, not a short one that just finished.
+        var latest = jobs.Where(job => job.IsActive).OrderByDescending(job => job.StartedAt).FirstOrDefault()
+            ?? jobs.OrderByDescending(job => job.StartedAt).First();
         var active = jobs.Count(job => job.IsActive);
         _transferStrip.Visibility = Visibility.Visible;
         _transferText.Text = active > 1 ? string.Format(Dockhaven.Services.UiText.Get("FilesTransferActive"), active)

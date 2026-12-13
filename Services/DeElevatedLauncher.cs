@@ -198,7 +198,7 @@ internal sealed class DeElevatedLauncher : IDisposable
             WaitForSingleObject(shell, 0) != WaitTimeout || !ReleaseUpdate.IsInstalled())
             throw new InvalidOperationException("The original Windows session or Dockhaven installation is unavailable.");
         using var current = WindowsIdentity.GetCurrent();
-        using var shellToken = ProcessToken(shell, TokenQuery);
+        using var shellToken = ProcessToken(shell, TokenQuery | 2); // the duplicate right is needed by WindowsPrincipal.IsInRole
         using var parentToken = ProcessToken(parent, TokenQuery);
         var parentPath = new StringBuilder(32768);
         uint pathLength = (uint)parentPath.Capacity;
@@ -343,7 +343,13 @@ internal sealed class DeElevatedLauncher : IDisposable
         try
         {
             File.Move(Path.Combine(directory, MarkerName), claimed);
-            var lines = File.ReadAllLines(claimed);
+            // The winner owns the file now; a scanner may hold it for a moment, so retry the read briefly.
+            string[] lines;
+            for (var attempt = 0; ; attempt++)
+            {
+                try { lines = File.ReadAllLines(claimed); break; }
+                catch (IOException) when (attempt < 5) { Thread.Sleep(30); }
+            }
             return lines is [var version, var ticks] && version == running.ToString() &&
                 long.TryParse(ticks, System.Globalization.CultureInfo.InvariantCulture, out long created) &&
                 created <= now.UtcTicks && created >= now.UtcTicks - TimeSpan.FromMinutes(10).Ticks;

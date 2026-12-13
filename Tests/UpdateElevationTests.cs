@@ -11,6 +11,9 @@ public sealed class UpdateElevationTests
     [InlineData(true, "S-1", null, (int)LaunchDecision.RefuseNoShell)]
     [InlineData(true, null, "S-1", (int)LaunchDecision.RefuseUserMismatch)]
     [InlineData(true, "S-1", "S-2", (int)LaunchDecision.RefuseUserMismatch)]
+    [InlineData(false, "S-1", "S-2", (int)LaunchDecision.UseExistingPath)]
+    [InlineData(true, null, null, (int)LaunchDecision.RefuseNoShell)]
+    [InlineData(true, "S-1", "s-1", (int)LaunchDecision.RefuseUserMismatch)]
     public void LaunchDecisionRequiresTheSameUser(bool elevated, string? user, string? shell, int expected) =>
         Assert.Equal((LaunchDecision)expected, DeElevatedLauncher.Decide(elevated, user, shell));
 
@@ -54,6 +57,48 @@ public sealed class UpdateElevationTests
             DeElevatedLauncher.WriteMarker(folder.FullName, new Version(1, 1, 6), now.AddMinutes(-minutes));
             Assert.Equal(expected, DeElevatedLauncher.TakeMarker(folder.FullName, Version.Parse(running), now));
             Assert.False(DeElevatedLauncher.TakeMarker(folder.FullName, new Version(1, 1, 6), now));
+        }
+        finally { folder.Delete(recursive: true); }
+    }
+
+    [Fact]
+    public void OrdinaryRestartAfterFailedSetupDoesNotReportAnUpdate()
+    {
+        var folder = Directory.CreateTempSubdirectory();
+        try
+        {
+            var now = new DateTimeOffset(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);
+            var installed = new Version(1, 1, 5);
+            var offered = new Version(1, 1, 6);
+            DeElevatedLauncher.WriteMarker(folder.FullName, offered, now);
+
+            Assert.False(DeElevatedLauncher.TakeMarker(folder.FullName, installed, now.AddMinutes(1)));
+            Assert.False(DeElevatedLauncher.TakeMarker(folder.FullName, offered, now.AddMinutes(2)));
+
+            DeElevatedLauncher.WriteMarker(folder.FullName, offered, now.AddMinutes(3));
+            Assert.True(DeElevatedLauncher.TakeMarker(folder.FullName, offered, now.AddMinutes(4)));
+        }
+        finally { folder.Delete(recursive: true); }
+    }
+
+    [Fact]
+    public void ConsumingAMarkerLeavesTheDirectoryReadyForAnotherUpdate()
+    {
+        var folder = Directory.CreateTempSubdirectory();
+        try
+        {
+            var now = new DateTimeOffset(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);
+            var version = new Version(1, 1, 6);
+            DeElevatedLauncher.WriteMarker(folder.FullName, version, now);
+
+            Assert.True(DeElevatedLauncher.TakeMarker(folder.FullName, version, now));
+            Assert.False(DeElevatedLauncher.TakeMarker(folder.FullName, version, now));
+            Assert.Empty(folder.EnumerateFileSystemInfos());
+
+            DeElevatedLauncher.WriteMarker(folder.FullName, version, now.AddMinutes(1));
+            Assert.True(DeElevatedLauncher.TakeMarker(folder.FullName, version, now.AddMinutes(1)));
+            Assert.False(DeElevatedLauncher.TakeMarker(folder.FullName, version, now.AddMinutes(1)));
+            Assert.Empty(folder.EnumerateFileSystemInfos());
         }
         finally { folder.Delete(recursive: true); }
     }
