@@ -155,7 +155,7 @@
                             </LinearGradientBrush>
                         </Border.Background>
                     </Border>
-                    <!-- A 3×3 grid of colored dots. -->
+                    <!-- A 3×3 grid of colored dots. The compact dock draws the same squares from Services/AllAppsGlyph.cs; keep the colors in step. -->
                     <Viewbox Margin="5" Stretch="Uniform">
                         <Canvas Width="24" Height="24">
                             <Rectangle Canvas.Left="2" Canvas.Top="2" Width="5.5" Height="5.5" RadiusX="1.6" RadiusY="1.6" Fill="#FFFF5F57" />

@@ -237,7 +237,7 @@ internal sealed partial class DockWindow : Window
         _network = null;
         _baseButtons = 3;
         _items.Children.Add(PictureButton(BrandIcons.Start, _app.T("Open app launcher", "فتح مشغّل التطبيقات"), (_, _) => OpenStart()));
-        _items.Children.Add(ActionButton("\uE71D", _app.T("All apps", "كل التطبيقات"), (_, _) => AppGridWindow.Toggle()));
+        _items.Children.Add(AllAppsButton());
         foreach (var (pin, pinned) in _entries)
         {
             var button = ActionButton("\uECAA", Label(pin), (_, _) => InvokeApp(pin));
@@ -269,6 +269,22 @@ internal sealed partial class DockWindow : Window
         var settings = PictureButton(BrandIcons.Settings, _app.T("Settings", "الإعدادات"), (_, _) => _app.ShowSettings());
         settings.ContextMenu = ContextMenu;
         _items.Children.Add(settings);
+    }
+
+    /// <summary>The All Apps button with the same nine colored squares on a gray tile as the full dock.</summary>
+    private Button AllAppsButton()
+    {
+        var title = Services.UiText.Get("AppGridTitle");
+        var button = ActionButton("", title, (_, _) => AppGridWindow.Toggle());
+        var tile = new Border
+        {
+            Width = IconSize - 6, Height = IconSize - 6, CornerRadius = new CornerRadius(IconSize * .22),
+            BorderBrush = new SolidColorBrush(Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF)), BorderThickness = new Thickness(1),
+            Background = new LinearGradientBrush(Color.FromRgb(0x8E, 0x8E, 0x99), Color.FromRgb(0x4B, 0x4B, 0x55), new Point(0, 0), new Point(1, 1)),
+            Child = new Grid { Margin = new Thickness(5), Children = { Services.AllAppsGlyph.Create() } }
+        };
+        button.Content = tile;
+        return button;
     }
 
     private string Label(Pin pin) => pin.Name switch
