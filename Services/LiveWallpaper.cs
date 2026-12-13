@@ -61,8 +61,13 @@ internal static class LiveWallpaper
     }
 
     /// <summary>Starts, changes or stops the wallpaper to match the settings.</summary>
+    private static (bool On, string? Path)? _lastRequest;
+
     public static void Apply(bool on, string? path)
     {
+        // Picking another video or switching the wallpaper off and on counts as a new request: it resumes playback.
+        if (_lastRequest is { } last && last != (on, path)) UserPaused = false;
+        _lastRequest = (on, path);
         if (UserPaused) { Stop(); return; }
         if (!on || string.IsNullOrWhiteSpace(path) || !File.Exists(path)) { Stop(); return; }
         if (_window is not null && _path == path) { Update(); return; }

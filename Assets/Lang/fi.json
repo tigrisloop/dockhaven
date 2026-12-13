@@ -1017,7 +1017,6 @@
  "AboutLastCheck": "Viimeksi tarkistettu {0}",
  "AboutUpdateAvailable": "Versio {0} on saatavilla",
  "AboutUpToDate": "Dockhaven on ajan tasalla",
- "AboutPortableUpdate": "Hanki uusin kannettava ZIP",
  "AboutReleaseNotes": "Julkaisutiedot",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Lisenssi",
@@ -1036,5 +1035,6 @@
  "FilesTransferFailed": "Epäonnistui",
  "FilesTransferItems": "{0} kohdetta",
  "FilesTransferActive": "{0} siirrot toimivat",
- "FilesTransferTitle": "Siirrot"
+ "FilesTransferTitle": "Siirrot",
+ "AboutGetSetup": "Hanki uusimmat asetukset (valitse Kannettava)"
 }

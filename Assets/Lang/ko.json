@@ -1008,7 +1008,6 @@
  "AboutLastCheck": "마지막 확인 {0}",
  "AboutUpdateAvailable": "버전 {0}을(를) 사용할 수 있습니다",
  "AboutUpToDate": "Dockhaven은 최신입니다",
- "AboutPortableUpdate": "최신 휴대용 ZIP을 받으세요",
  "AboutReleaseNotes": "릴리스 노트",
  "AboutGitHub": "GitHub",
  "AboutLicense": "라이센스",
@@ -1027,5 +1026,6 @@
  "FilesTransferFailed": "실패",
  "FilesTransferItems": "{0} 항목",
  "FilesTransferActive": "{0} 환승 작업 중",
- "FilesTransferTitle": "환승"
+ "FilesTransferTitle": "환승",
+ "AboutGetSetup": "최신 설정 가져오기(휴대용 선택)"
 }

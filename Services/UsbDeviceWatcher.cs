@@ -19,9 +19,13 @@ internal static class UsbDeviceWatcher
     /// <summary>Raised on the UI thread once per arriving device.</summary>
     internal static event Action<UsbArrival>? Arrived;
 
-    internal static UsbKind Classify(string? interfaceType, string? pnpClass)
+    internal static UsbKind Classify(string? interfaceType, string? pnpClass, string? mediaType = null)
     {
         if (string.Equals(interfaceType, "USB", StringComparison.OrdinalIgnoreCase)) return UsbKind.Storage;
+        // Drives on the UASP stack report SCSI as their interface; Windows still marks them removable or external.
+        if (string.Equals(interfaceType, "SCSI", StringComparison.OrdinalIgnoreCase) &&
+            mediaType is not null && (mediaType.Equals("Removable Media", StringComparison.OrdinalIgnoreCase) ||
+                                      mediaType.Equals("External hard disk media", StringComparison.OrdinalIgnoreCase))) return UsbKind.Storage;
         if (string.Equals(pnpClass, "WPD", StringComparison.OrdinalIgnoreCase)) return UsbKind.Phone;
         if (string.Equals(pnpClass, "MEDIA", StringComparison.OrdinalIgnoreCase)) return UsbKind.Audio;
         return UsbKind.None;
@@ -43,7 +47,8 @@ internal static class UsbDeviceWatcher
         // WMI registration can block, so it never runs on the UI thread.
         _ = Task.Run(() =>
         {
-            Add("SELECT * FROM __InstanceCreationEvent WITHIN 5 WHERE TargetInstance ISA 'Win32_DiskDrive' AND TargetInstance.InterfaceType = 'USB'");
+            Add("SELECT * FROM __InstanceCreationEvent WITHIN 5 WHERE TargetInstance ISA 'Win32_DiskDrive' AND (TargetInstance.InterfaceType = 'USB' OR " +
+                "TargetInstance.MediaType = 'Removable Media' OR TargetInstance.MediaType = 'External hard disk media')");
             Add("SELECT * FROM __InstanceCreationEvent WITHIN 5 WHERE TargetInstance ISA 'Win32_PnPEntity' AND TargetInstance.DeviceID LIKE 'USB%' " +
                 "AND (TargetInstance.PNPClass = 'WPD' OR TargetInstance.PNPClass = 'MEDIA')");
         });
@@ -56,7 +61,10 @@ internal static class UsbDeviceWatcher
             var watcher = new ManagementEventWatcher(new WqlEventQuery(query));
             watcher.EventArrived += OnEvent;
             watcher.Start();
-            lock (Watchers) Watchers.Add(watcher);
+            // Stop may have run while this registration was in flight.
+            bool stopped;
+            lock (Watchers) { stopped = _dispatcher is null; if (!stopped) Watchers.Add(watcher); }
+            if (stopped) { watcher.Stop(); watcher.Dispose(); }
         }
         catch (Exception ex) when (ex is ManagementException or COMException or UnauthorizedAccessException)
         {
@@ -69,21 +77,32 @@ internal static class UsbDeviceWatcher
         try
         {
             using var device = (ManagementBaseObject)e.NewEvent["TargetInstance"];
-            var interfaceType = device.Properties["InterfaceType"]?.Value as string;
-            string? pnpClass = null;
-            try { pnpClass = device.Properties["PNPClass"]?.Value as string; }
-            catch (ManagementException) { } // Win32_DiskDrive has no PNPClass
-            var kind = Classify(interfaceType, pnpClass);
-            var id = (device.Properties["PNPDeviceID"]?.Value ?? device.Properties["DeviceID"]?.Value) as string ?? "";
+            // Win32_DiskDrive and Win32_PnPEntity have different properties; a missing one throws, so read each defensively.
+            var kind = Classify(Read(device, "InterfaceType"), Read(device, "PNPClass"), Read(device, "MediaType"));
+            var id = Read(device, "PNPDeviceID") ?? Read(device, "DeviceID") ?? "";
             if (kind == UsbKind.None || id.Length == 0) return;
-            var name = (device.Properties["Caption"]?.Value as string) ?? (device.Properties["Name"]?.Value as string) ?? "USB";
-            lock (Recent) { if (IsRepeat(Recent, id, DateTime.UtcNow, TimeSpan.FromSeconds(5))) return; }
+            var name = Read(device, "Caption") ?? Read(device, "Name") ?? "USB";
+            lock (Recent) { if (IsRepeat(Recent, DedupeKey(kind, id), DateTime.UtcNow, TimeSpan.FromSeconds(5))) return; }
             _dispatcher?.BeginInvoke(() => Arrived?.Invoke(new UsbArrival(kind, name, id)));
         }
         catch (Exception ex) when (ex is ManagementException or COMException or InvalidCastException)
         {
             AppLog.Write($"USB device event: {ex.Message}");
         }
+    }
+
+    private static string? Read(ManagementBaseObject device, string property)
+    {
+        try { return device.Properties[property]?.Value as string; }
+        catch (ManagementException) { return null; }
+    }
+
+    /// <summary>One headset or phone makes several PnP entries (one per interface); they share the vendor and product id.</summary>
+    internal static string DedupeKey(UsbKind kind, string pnpId)
+    {
+        if (kind == UsbKind.Storage) return pnpId;
+        var match = System.Text.RegularExpressions.Regex.Match(pnpId, @"VID_[0-9A-F]{4}&PID_[0-9A-F]{4}", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        return match.Success ? kind + ":" + match.Value.ToUpperInvariant() : pnpId;
     }
 
     internal static void Stop()

@@ -1017,7 +1017,6 @@
  "AboutLastCheck": "கடைசியாக சரிபார்க்கப்பட்டது {0}",
  "AboutUpdateAvailable": "பதிப்பு {0} கிடைக்கிறது",
  "AboutUpToDate": "Dockhaven புதுப்பித்த நிலையில் உள்ளது",
- "AboutPortableUpdate": "சமீபத்திய போர்ட்டபிள் ZIP ஐப் பெறவும்",
  "AboutReleaseNotes": "வெளியீட்டு குறிப்புகள்",
  "AboutGitHub": "கிட்ஹப்",
  "AboutLicense": "உரிமம்",
@@ -1036,5 +1035,6 @@
  "FilesTransferFailed": "தோல்வியடைந்தது",
  "FilesTransferItems": "{0} பொருட்கள்",
  "FilesTransferActive": "{0} இடமாற்றங்கள் செயல்படுகின்றன",
- "FilesTransferTitle": "இடமாற்றங்கள்"
+ "FilesTransferTitle": "இடமாற்றங்கள்",
+ "AboutGetSetup": "சமீபத்திய அமைப்பைப் பெறுக (கையடக்கத்தைத் தேர்வுசெய்க)"
 }

@@ -1027,7 +1027,6 @@
  "AboutLastCheck": "Ultima verificare {0}",
  "AboutUpdateAvailable": "Versiunea {0} este disponibilă",
  "AboutUpToDate": "Dockhaven este actualizat",
- "AboutPortableUpdate": "Obțineți cel mai recent ZIP portabil",
  "AboutReleaseNotes": "Note de lansare",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Licență",
@@ -1046,5 +1045,6 @@
  "FilesTransferFailed": "A eșuat",
  "FilesTransferItems": "{0} articole",
  "FilesTransferActive": "{0} transferuri funcționează",
- "FilesTransferTitle": "Transferuri"
+ "FilesTransferTitle": "Transferuri",
+ "AboutGetSetup": "Obțineți cea mai recentă configurare (alegeți Portable)"
 }

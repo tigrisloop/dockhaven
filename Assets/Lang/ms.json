@@ -1008,7 +1008,6 @@
  "AboutLastCheck": "Terakhir disemak {0}",
  "AboutUpdateAvailable": "Versi {0} tersedia",
  "AboutUpToDate": "Dockhaven adalah terkini",
- "AboutPortableUpdate": "Dapatkan ZIP mudah alih terkini",
  "AboutReleaseNotes": "Nota keluaran",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Lesen",
@@ -1027,5 +1026,6 @@
  "FilesTransferFailed": "gagal",
  "FilesTransferItems": "{0} item",
  "FilesTransferActive": "{0} pemindahan berfungsi",
- "FilesTransferTitle": "Pemindahan"
+ "FilesTransferTitle": "Pemindahan",
+ "AboutGetSetup": "Dapatkan persediaan terkini (pilih Mudah Alih)"
 }

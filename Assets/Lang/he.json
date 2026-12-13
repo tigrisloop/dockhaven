@@ -1024,7 +1024,6 @@
  "AboutLastCheck": "נבדק לאחרונה {0}",
  "AboutUpdateAvailable": "גרסה {0} זמינה",
  "AboutUpToDate": "Dockhaven מעודכן",
- "AboutPortableUpdate": "קבל את ה-ZIP הנייד העדכני ביותר",
  "AboutReleaseNotes": "הערות שחרור",
  "AboutGitHub": "GitHub",
  "AboutLicense": "רישיון",
@@ -1043,5 +1042,6 @@
  "FilesTransferFailed": "נכשל",
  "FilesTransferItems": "{0} פריטים",
  "FilesTransferActive": "{0} העברות עובדות",
- "FilesTransferTitle": "העברות"
+ "FilesTransferTitle": "העברות",
+ "AboutGetSetup": "קבל את ההגדרה העדכנית ביותר (בחר נייד)"
 }

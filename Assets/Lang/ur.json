@@ -1018,7 +1018,6 @@
  "AboutLastCheck": "آخری بار چیک کیا گیا {0}",
  "AboutUpdateAvailable": "ورژن {0} دستیاب ہے۔",
  "AboutUpToDate": "Dockhaven تازہ ترین ہے۔",
- "AboutPortableUpdate": "تازہ ترین پورٹیبل زپ حاصل کریں۔",
  "AboutReleaseNotes": "ریلیز نوٹس",
  "AboutGitHub": "گٹ ہب",
  "AboutLicense": "لائسنس",
@@ -1037,5 +1036,6 @@
  "FilesTransferFailed": "ناکام",
  "FilesTransferItems": "{0} آئٹمز",
  "FilesTransferActive": "{0} منتقلی کام کر رہی ہے۔",
- "FilesTransferTitle": "منتقلی"
+ "FilesTransferTitle": "منتقلی",
+ "AboutGetSetup": "تازہ ترین سیٹ اپ حاصل کریں (پورٹ ایبل کا انتخاب کریں)"
 }

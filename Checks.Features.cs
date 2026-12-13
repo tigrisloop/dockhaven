@@ -83,7 +83,7 @@ internal static partial class Checks
             if (!settings.IsVisible || settings.SettingsFrame.FlowDirection != direction ||
                 !HasText(settings, general) || !settings.TimeFormatLabel.Text.StartsWith(time, StringComparison.Ordinal) ||
                 ((ComboBoxItem)settings.TimeFormatBox.Items[1]).Content as string != twelve ||
-                settings.AboutVersionText.Text != AboutWindow.Version)
+                settings.AboutVersionText.Text != AboutWindow.Version || settings.AboutCheckButton.Content as string != Services.UiText.Get("AboutCheckNow"))
                 throw new InvalidOperationException($"Full-feature Settings did not switch all tested controls to {direction}.");
         }
 

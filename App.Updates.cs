@@ -132,6 +132,7 @@ public partial class App
                 var prompt = T($"Dockhaven {offer} is available. Download it and restart Dockhaven to install?",
                     $"يتوفر Dockhaven {offer}. هل تريد تنزيله وإعادة تشغيل Dockhaven لتثبيته؟");
                 if (Show(prompt, MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+                if (DeferAutomaticUpdate()) return; // a copy or move is running: say so before downloading, not after
             }
             if (_exiting) return;
             approved = true;
@@ -219,8 +220,8 @@ public partial class App
     {
         try
         {
-            if (DeElevatedLauncher.IsElevated() ||
-                !DeElevatedLauncher.TakeMarker(UpdateDirectory, Version.Parse(AboutWindow.Version), DateTimeOffset.UtcNow)) return;
+            if (DeElevatedLauncher.IsElevated() || !Version.TryParse(AboutWindow.Version, out var running) ||
+                !DeElevatedLauncher.TakeMarker(UpdateDirectory, running, DateTimeOffset.UtcNow)) return;
         }
         catch (Win32Exception ex) { AppLog.Write($"Could not check update restart notice: {ex.Message}"); return; }
 

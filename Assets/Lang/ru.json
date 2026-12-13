@@ -1036,7 +1036,6 @@
  "AboutLastCheck": "Последняя проверка {0}",
  "AboutUpdateAvailable": "Версия {0} доступна",
  "AboutUpToDate": "Dockhaven обновлено",
- "AboutPortableUpdate": "Получите последнюю версию портативного ZIP-файла",
  "AboutReleaseNotes": "Примечания к выпуску",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Лицензия",
@@ -1055,5 +1054,6 @@
  "FilesTransferFailed": "Не удалось",
  "FilesTransferItems": "{0} шт.",
  "FilesTransferActive": "{0} переводы работают",
- "FilesTransferTitle": "Трансферы"
+ "FilesTransferTitle": "Трансферы",
+ "AboutGetSetup": "Получите последнюю версию установки (выберите «Портативный»)"
 }

@@ -102,6 +102,7 @@ public partial class SettingsWindow
                 : app.LastUpdateCheck is null ? "" : Text("AboutUpToDate") + last;
             portableLink.Visibility = !installed && Services.ReleaseUpdate.IsRepository(repository) ? Visibility.Visible : Visibility.Collapsed;
         }
+        AboutCheckButton = check;
         check.Click += async (_, _) =>
         {
             check.IsEnabled = false;
@@ -111,11 +112,12 @@ public partial class SettingsWindow
         };
         AboutPanel.Children.Add(check);
         AboutPanel.Children.Add(status);
-        if (Services.ReleaseUpdate.IsRepository(repository)) portableLink.Inlines.Add(Link(Text("AboutPortableUpdate"), $"https://github.com/{repository}/releases/latest"));
+        if (Services.ReleaseUpdate.IsRepository(repository)) portableLink.Inlines.Add(Link(Text("AboutGetSetup"), $"https://github.com/{repository}/releases/latest"));
         AboutPanel.Children.Add(portableLink);
-        Action changed = () => Dispatcher.BeginInvoke(Refresh);
-        app.UpdateStateChanged += changed;
-        Unloaded += (_, _) => app.UpdateStateChanged -= changed;
+        if (_aboutChanged is not null) app.UpdateStateChanged -= _aboutChanged;
+        _aboutChanged = () => Dispatcher.BeginInvoke(Refresh);
+        app.UpdateStateChanged += _aboutChanged;
+        Unloaded += (_, _) => app.UpdateStateChanged -= _aboutChanged;
         Refresh();
 
         var links = new WrapPanel { Margin = new Thickness(0, 16, 0, 0) };
@@ -140,7 +142,9 @@ public partial class SettingsWindow
         });
     }
 
+    private Action? _aboutChanged;
     internal TextBlock AboutVersionText { get; private set; } = null!;
+    internal Button AboutCheckButton { get; private set; } = null!;
 
     private static System.Windows.Documents.Hyperlink Link(string text, string url)
     {

@@ -87,6 +87,7 @@ public partial class MainWindow
     {
         var options = _preferences.Current.WidgetOptions;
         _toastHider.SetEnabled(options.NotificationBanners && options.HideWindowsToasts);
+        ((App)Application.Current).SyncUsbToasts();
     }
 
     private void ShowNotifications(IReadOnlyList<AppNotification> added)

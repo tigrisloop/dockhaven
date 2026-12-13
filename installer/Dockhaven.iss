@@ -136,9 +136,15 @@ var
   Command, PreviousCommand, Tasks: String;
   Approval: AnsiString;
 begin
-  if (CurPageID = wpSelectDir) and IsPortable() and not PortableDirApplied then begin
-    PortableDirApplied := True;
-    WizardForm.DirEdit.Text := ExpandConstant('{userdocs}\Dockhaven Portable');
+  if CurPageID = wpSelectDir then begin
+    if IsPortable() and not PortableDirApplied then begin
+      PortableDirApplied := True;
+      WizardForm.DirEdit.Text := ExpandConstant('{userdocs}\Dockhaven Portable');
+    end else if (not IsPortable()) and PortableDirApplied then begin
+      { The user went back and chose Install: put the normal folder back. }
+      PortableDirApplied := False;
+      WizardForm.DirEdit.Text := ExpandConstant('{autopf}\Dockhaven');
+    end;
   end;
   if (CurPageID <> wpSelectTasks) or StartupInitialized or IsPortable() then exit;
   StartupInitialized := True;

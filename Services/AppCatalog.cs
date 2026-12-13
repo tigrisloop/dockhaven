@@ -139,7 +139,8 @@ public static class AppCatalog
         {
             Marshal.FinalReleaseComObject(shell);
         }
-        return Filter(list, File.Exists);
+        // An app on a drive that is not connected right now stays listed; only a missing file on a present drive is an orphan.
+        return Filter(list, path => File.Exists(path) || Path.GetPathRoot(path) is not { Length: > 0 } root || !Directory.Exists(root));
     }
 
     private static readonly string[] DocumentNames = ["readme", "release notes", "license agreement", "user guide", "documentation"];

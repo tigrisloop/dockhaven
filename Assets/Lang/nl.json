@@ -1016,7 +1016,6 @@
  "AboutLastCheck": "Laatst gecontroleerd {0}",
  "AboutUpdateAvailable": "Versie {0} is beschikbaar",
  "AboutUpToDate": "Dockhaven is up-to-date",
- "AboutPortableUpdate": "Ontvang de nieuwste draagbare ZIP",
  "AboutReleaseNotes": "Release-opmerkingen",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Licentie",
@@ -1035,5 +1034,6 @@
  "FilesTransferFailed": "Mislukt",
  "FilesTransferItems": "{0} artikelen",
  "FilesTransferActive": "{0} overdrachten werken",
- "FilesTransferTitle": "Overdrachten"
+ "FilesTransferTitle": "Overdrachten",
+ "AboutGetSetup": "Verkrijg de nieuwste installatie (kies Draagbaar)"
 }

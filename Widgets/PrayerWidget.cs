@@ -171,13 +171,16 @@ public sealed class PrayerWidget : DockWidget
         var now = DateTime.Now;
         if (ScheduleFor(now.Date) is not { } schedule) return null;
         var skipped = Dockhaven.Services.PrayerReminder.Skipped(((App)Application.Current).FeaturePreferences.Current.PrayerSkip);
-        foreach (var name in PrayerReminder.Prayers)
+        var shown = PrayerReminder.Prayers.Where(name => !skipped.Contains(name)).ToArray();
+        if (shown.Length == 0) return null;
+        foreach (var name in shown)
         {
-            if (skipped.Contains(name)) continue;
             var at = now.Date + schedule.Times[name];
             if (at > now) return (name, at);
         }
-        return null;
+        // After the last prayer of the day: tomorrow's first (its own schedule when known, otherwise today's time) keeps the countdown alive.
+        var next = ScheduleFor(now.Date.AddDays(1)) ?? schedule;
+        return (shown[0], now.Date.AddDays(1) + next.Times[shown[0]]);
     }
 
     private static string Left(TimeSpan span) => Dockhaven.Services.TimeFormat.Digits(span.TotalHours >= 1
@@ -209,7 +212,7 @@ public sealed class PrayerWidget : DockWidget
         var schedule = ScheduleFor(DateTime.Today);
         if (schedule is not null)
         {
-            var saved = TimeFormat.Digits(schedule.SavedUtc.LocalDateTime.ToString("HH:mm", CultureInfo.InvariantCulture));
+            var saved = TimeFormat.Short(schedule.SavedUtc.LocalDateTime);
             title += " · " + UiText.Format("PrayerUpdated", "\u2066" + saved + "\u2069");
         }
         _card.Children.Add(Ui.Header(title, () => _popup.Close()));

@@ -1017,7 +1017,6 @@
  "AboutLastCheck": "Utoljára ellenőrizve {0}",
  "AboutUpdateAvailable": "A {0} verzió elérhető",
  "AboutUpToDate": "Dockhaven naprakész",
- "AboutPortableUpdate": "Szerezd meg a legújabb hordozható ZIP-fájlt",
  "AboutReleaseNotes": "Kiadási megjegyzések",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Licenc",
@@ -1036,5 +1035,6 @@
  "FilesTransferFailed": "Sikertelen",
  "FilesTransferItems": "{0} elem",
  "FilesTransferActive": "{0} transzfer működik",
- "FilesTransferTitle": "Átigazolások"
+ "FilesTransferTitle": "Átigazolások",
+ "AboutGetSetup": "Szerezze be a legújabb beállításokat (válassza a Hordozható lehetőséget)"
 }

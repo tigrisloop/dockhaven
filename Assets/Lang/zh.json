@@ -1009,7 +1009,6 @@
  "AboutLastCheck": "最后检查{0}",
  "AboutUpdateAvailable": "版本 {0} 可用",
  "AboutUpToDate": "Dockhaven 已更新",
- "AboutPortableUpdate": "获取最新的便携式 ZIP",
  "AboutReleaseNotes": "发行说明",
  "AboutGitHub": "GitHub",
  "AboutLicense": "许可证",
@@ -1028,5 +1027,6 @@
  "FilesTransferFailed": "失败",
  "FilesTransferItems": "{0} 项目",
  "FilesTransferActive": "{0} 转移工作",
- "FilesTransferTitle": "接送服务"
+ "FilesTransferTitle": "接送服务",
+ "AboutGetSetup": "获取最新设置（选择便携式）"
 }

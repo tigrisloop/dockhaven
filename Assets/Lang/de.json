@@ -1018,7 +1018,6 @@
  "AboutLastCheck": "Zuletzt überprüft {0}",
  "AboutUpdateAvailable": "Version {0} ist verfügbar",
  "AboutUpToDate": "Dockhaven ist auf dem neuesten Stand",
- "AboutPortableUpdate": "Holen Sie sich die neueste tragbare ZIP-Datei",
  "AboutReleaseNotes": "Versionshinweise",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Lizenz",
@@ -1037,5 +1036,6 @@
  "FilesTransferFailed": "Fehlgeschlagen",
  "FilesTransferItems": "{0} Artikel",
  "FilesTransferActive": "{0} Übertragungen funktionieren",
- "FilesTransferTitle": "Überweisungen"
+ "FilesTransferTitle": "Überweisungen",
+ "AboutGetSetup": "Holen Sie sich das neueste Setup (wählen Sie Portable)"
 }

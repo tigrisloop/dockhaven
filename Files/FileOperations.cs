@@ -61,10 +61,21 @@ internal static class FileOperations
             }
             var aborted = operation.AnyOperationsAborted;
             var ok = result == 0 && !aborted;
-            // The shell reports only an aggregate outcome here: all requested sources, or none counted.
-            var state = TransferProgress.ResolveFinalState(result, aborted, ok ? paths.Count : 0, paths.Count, comPath: false);
+            // Skipping a conflict still returns success, so count the sources that really arrived (a move empties the source;
+            // a copy shows up in the target, or under a new name when the collision flag is set).
+            var arrived = !ok ? 0 : function switch
+            {
+                Move => paths.Count(path => !File.Exists(path) && !Directory.Exists(path)),
+                Copy when target is not null && (flags & RenameOnCollision) == 0 => paths.Count(path =>
+                {
+                    var landed = Path.Combine(target, Path.GetFileName(Path.TrimEndingDirectorySeparator(path)));
+                    return File.Exists(landed) || Directory.Exists(landed);
+                }),
+                _ => paths.Count
+            };
+            var state = TransferProgress.ResolveFinalState(result, aborted, arrived, paths.Count, comPath: ok);
             // Publish the final state before the caller's task completes.
-            if (job is not null) TransferList.Update(job, j => { j.ItemsDone = ok ? j.ItemsTotal : 0; j.State = state; });
+            if (job is not null) TransferList.Update(job, j => { j.ItemsDone = arrived; j.State = state; });
             done.SetResult(ok);
         }) { IsBackground = true, Name = "Dockhaven file operation" };
         thread.SetApartmentState(ApartmentState.STA);

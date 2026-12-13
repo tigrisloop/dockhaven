@@ -184,7 +184,7 @@ public partial class App : Application
         if (!Smoke)
         {
             UsbToast.Attach(() => FeaturePreferences.Current.WidgetOptions.NotificationBanners);
-            UsbDeviceWatcher.Start(Dispatcher);
+            SyncUsbToasts();
         }
         if (!Smoke)
         {
@@ -295,8 +295,17 @@ public partial class App : Application
         }
     }
 
+    /// <summary>The USB device watcher runs only while notification banners are on, so it costs nothing otherwise.</summary>
+    internal void SyncUsbToasts()
+    {
+        if (Smoke) return;
+        if (FeaturePreferences.Current.WidgetOptions.NotificationBanners) UsbDeviceWatcher.Start(Dispatcher);
+        else UsbDeviceWatcher.Stop();
+    }
+
     private void ApplyOptions()
     {
+        SyncUsbToasts();
         if (_featureDock is null)
             UiText.Current.SetLanguage(Prefs.Arabic ? Models.AppLanguage.Arabic : Models.AppLanguage.English);
         _caption?.SetEnabled(Prefs.Genie && _featureDock is null && SystemParameters.ClientAreaAnimation);

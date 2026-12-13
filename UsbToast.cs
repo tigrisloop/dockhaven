@@ -23,7 +23,7 @@ internal sealed class UsbToast : Window
     private readonly UsbArrival _arrival;
     private readonly DispatcherTimer _timer = new() { Interval = Linger };
     private readonly TextBlock _detail;
-    private readonly StackPanel _buttons = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+    private readonly WrapPanel _buttons = new() { Margin = new Thickness(0, 8, 0, 0) };
     private readonly Border _sheet;
     private CancellationTokenSource? _lookup;
     private readonly string _kind;
@@ -115,7 +115,7 @@ internal sealed class UsbToast : Window
             });
         };
         UsbStorage.CountChanged += gone;
-        Closed += (_, _) => { Open.Remove(this); _lookup?.Cancel(); UsbStorage.CountChanged -= gone; };
+        Closed += (_, _) => { _closed = true; _timer.Stop(); Open.Remove(this); _lookup?.Cancel(); UsbStorage.CountChanged -= gone; };
     }
 
     private void AddButton(string text, Action click)

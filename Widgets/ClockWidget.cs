@@ -57,7 +57,6 @@ public sealed class ClockWidget : DockWidget
         _feedTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMinutes(15) };
         _feedTimer.Tick += (_, _) => _ = RefreshFeedAsync();
         UiText.Current.PropertyChanged += (_, _) => { _lastTime = ""; UpdateClock(); };
-        TimeFormat.StyleChanged += OnStyleChanged;
     }
 
     private void OnStyleChanged() => _tile.Dispatcher.BeginInvoke(() => { _lastTime = ""; UpdateClock(); });
@@ -73,6 +72,8 @@ public sealed class ClockWidget : DockWidget
 
     public override void Start()
     {
+        TimeFormat.StyleChanged -= OnStyleChanged;
+        TimeFormat.StyleChanged += OnStyleChanged; // a widget hidden and shown again keeps following the clock style
         UpdateClock();
         _timer.Start();
         _feedTimer.Start();
@@ -128,7 +129,7 @@ public sealed class ClockWidget : DockWidget
         var (timeWidth, suffixWidth) = ClockLayout.ReservedWidths(TimeFormat.Use12, _showSeconds,
             [TimeFormat.Digits("00:00"), TimeFormat.Digits("88:88")],
             [TimeFormat.Suffix(now.Date), TimeFormat.Suffix(now.Date.AddHours(12))],
-            s => Measure(s, _time.FontSize, FontWeights.SemiBold), s => Measure(s, _seconds.FontSize, FontWeights.SemiBold));
+            s => Measure(s, _time.FontSize, FontWeights.SemiBold), s => Measure(TimeFormat.Digits(s), _seconds.FontSize, FontWeights.SemiBold));
         _time.MinWidth = timeWidth;
         _seconds.MinWidth = suffixWidth;
         _seconds.Text = ((_showSeconds ? Dockhaven.Services.TimeFormat.Seconds(now) : "") + Dockhaven.Services.TimeFormat.Suffix(now)).Trim();

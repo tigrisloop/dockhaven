@@ -1036,7 +1036,6 @@
  "AboutLastCheck": "Nazadnje preverjeno {0}",
  "AboutUpdateAvailable": "Na voljo je različica {0}.",
  "AboutUpToDate": "Dockhaven je posodobljen",
- "AboutPortableUpdate": "Pridobite najnovejši prenosni ZIP",
  "AboutReleaseNotes": "Opombe ob izdaji",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Licenca",
@@ -1055,5 +1054,6 @@
  "FilesTransferFailed": "Ni uspelo",
  "FilesTransferItems": "{0} elementov",
  "FilesTransferActive": "{0} prenosov deluje",
- "FilesTransferTitle": "Prestopi"
+ "FilesTransferTitle": "Prestopi",
+ "AboutGetSetup": "Pridobite najnovejšo nastavitev (izberite Prenosni)"
 }

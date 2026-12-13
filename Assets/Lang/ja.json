@@ -1008,7 +1008,6 @@
  "AboutLastCheck": "最後にチェックしたのは {0}",
  "AboutUpdateAvailable": "バージョン {0} が利用可能です",
  "AboutUpToDate": "Dockhaven は最新です",
- "AboutPortableUpdate": "最新のポータブル ZIP を入手",
  "AboutReleaseNotes": "リリースノート",
  "AboutGitHub": "GitHub",
  "AboutLicense": "ライセンス",
@@ -1027,5 +1026,6 @@
  "FilesTransferFailed": "失敗しました",
  "FilesTransferItems": "{0} 個のアイテム",
  "FilesTransferActive": "{0} 転送は動作中です",
- "FilesTransferTitle": "転送"
+ "FilesTransferTitle": "転送",
+ "AboutGetSetup": "最新のセットアップを入手します (ポータブルを選択)"
 }

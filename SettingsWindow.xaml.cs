@@ -43,6 +43,15 @@ public partial class SettingsWindow : Window
         }
         InitTimeFormat();
         InitAbout();
+        // The About panel and the clock-style examples are built in code, so they are rebuilt when the language changes.
+        System.ComponentModel.PropertyChangedEventHandler languageChanged = (_, _) =>
+        {
+            AboutPanel.Children.Clear();
+            InitAbout();
+            FillClockStyleExamples();
+        };
+        Services.UiText.Current.PropertyChanged += languageChanged;
+        Closed += (_, _) => Services.UiText.Current.PropertyChanged -= languageChanged;
         // The options that used to live only in the compact settings window.
         var app = (App)Application.Current;
         AppOptionsTab.Header = app.T("App options", "خيارات التطبيق");

@@ -1008,7 +1008,6 @@
  "AboutLastCheck": "ตรวจสอบครั้งล่าสุด {0}",
  "AboutUpdateAvailable": "มีเวอร์ชัน {0} ให้เลือก",
  "AboutUpToDate": "Dockhaven เป็นข้อมูลล่าสุดแล้ว",
- "AboutPortableUpdate": "รับ ZIP แบบพกพาล่าสุด",
  "AboutReleaseNotes": "บันทึกประจำรุ่น",
  "AboutGitHub": "GitHub",
  "AboutLicense": "ใบอนุญาต",
@@ -1027,5 +1026,6 @@
  "FilesTransferFailed": "ล้มเหลว",
  "FilesTransferItems": "{0} รายการ",
  "FilesTransferActive": "{0} การถ่ายโอนทำงาน",
- "FilesTransferTitle": "การโอน"
+ "FilesTransferTitle": "การโอน",
+ "AboutGetSetup": "รับการตั้งค่าล่าสุด (เลือกแบบพกพา)"
 }

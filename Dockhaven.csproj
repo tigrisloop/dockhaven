@@ -13,8 +13,6 @@
     <Version>1.1.6</Version>
     <Authors>Abbas Abdulkareem</Authors>
     <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
-    <!-- Dockhaven's own languages come from Assets/Lang/*.json; this only drops the framework's translated message folders from the package. -->
-    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- Always-on low-memory mode: workstation, non-concurrent GC with memory conservation. Nothing is drawn or animated differently. -->
     <ServerGarbageCollector>false</ServerGarbageCollector>
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>

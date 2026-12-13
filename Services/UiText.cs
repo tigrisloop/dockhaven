@@ -90,7 +90,7 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["AboutLastCheck"] = ("Son denetim: {0}", "Last checked {0}"),
             ["AboutUpdateAvailable"] = ("{0} sürümü hazır", "Version {0} is available"),
             ["AboutUpToDate"] = ("Dockhaven güncel", "Dockhaven is up to date"),
-            ["AboutPortableUpdate"] = ("En son taşınabilir ZIP'i al", "Get the latest portable ZIP"),
+            ["AboutGetSetup"] = ("En son kurulum dosyasını al (Taşınabilir'i seçin)", "Get the latest setup (choose Portable)"),
             ["AboutReleaseNotes"] = ("Sürüm notları", "Release notes"),
             ["AboutGitHub"] = ("GitHub", "GitHub"),
             ["AboutLicense"] = ("Lisans", "License"),

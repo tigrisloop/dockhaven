@@ -1012,7 +1012,6 @@
  "AboutLastCheck": "Last checked {0}",
  "AboutUpdateAvailable": "Version {0} is available",
  "AboutUpToDate": "Dockhaven is up to date",
- "AboutPortableUpdate": "Get the latest portable ZIP",
  "AboutReleaseNotes": "Release notes",
  "AboutGitHub": "GitHub",
  "AboutLicense": "License",
@@ -1031,5 +1030,6 @@
  "FilesTransferFailed": "Failed",
  "FilesTransferItems": "{0} items",
  "FilesTransferActive": "{0} transfers working",
- "FilesTransferTitle": "Transfers"
+ "FilesTransferTitle": "Transfers",
+ "AboutGetSetup": "Get the latest setup (choose Portable)"
 }

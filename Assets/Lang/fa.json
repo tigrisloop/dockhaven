@@ -1018,7 +1018,6 @@
  "AboutLastCheck": "آخرین بررسی {0}",
  "AboutUpdateAvailable": "نسخه {0} موجود است",
  "AboutUpToDate": "Dockhaven به روز است",
- "AboutPortableUpdate": "آخرین ZIP قابل حمل را دریافت کنید",
  "AboutReleaseNotes": "یادداشت های انتشار",
  "AboutGitHub": "GitHub",
  "AboutLicense": "مجوز",
@@ -1037,5 +1036,6 @@
  "FilesTransferFailed": "شکست خورد",
  "FilesTransferItems": "{0} مورد",
  "FilesTransferActive": "{0} انتقال کار می کند",
- "FilesTransferTitle": "نقل و انتقالات"
+ "FilesTransferTitle": "نقل و انتقالات",
+ "AboutGetSetup": "دریافت آخرین تنظیمات (انتخاب Portable)"
 }

@@ -34,6 +34,7 @@ public sealed class SystemWidget : DockWidget
     private double _cpu;
     private MemoryStatus _memory;
     private CpuSampler _cpuSampler = new();
+    private bool _topBusy;
     private IReadOnlyList<CpuUser> _topApps = [];
     private DateTime? _topAppsUpdated;
 
@@ -132,8 +133,22 @@ public sealed class SystemWidget : DockWidget
         else
 #endif
         {
-            _topApps = _cpuSampler.Sample(TopAppCount);
-            _topAppsUpdated = _cpuSampler.UpdatedAt;
+            if (!_topBusy)
+            {
+                _topBusy = true;
+                var sampler = _cpuSampler;
+                _ = Task.Run(() => (Apps: sampler.Sample(TopAppCount), sampler.UpdatedAt)).ContinueWith(done =>
+                {
+                    _topBusy = false;
+                    if (done.IsFaulted) return;
+                    Application.Current?.Dispatcher.BeginInvoke(() =>
+                    {
+                        _topApps = done.Result.Apps;
+                        _topAppsUpdated = done.Result.UpdatedAt;
+                        if (_popup.IsOpen) BuildPopup();
+                    });
+                });
+            }
         }
         BuildPopup();
     }

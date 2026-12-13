@@ -36,7 +36,7 @@ public sealed partial class UiText
         ["AboutLastCheck"] = "آخر تحقق: {0}",
         ["AboutUpdateAvailable"] = "الإصدار {0} متاح",
         ["AboutUpToDate"] = "Dockhaven محدّث",
-        ["AboutPortableUpdate"] = "احصل على أحدث نسخة محمولة ZIP",
+        ["AboutGetSetup"] = "احصل على أحدث ملف إعداد (اختر «محمول»)",
         ["AboutReleaseNotes"] = "ملاحظات الإصدار",
         ["AboutGitHub"] = "GitHub",
         ["AboutLicense"] = "الترخيص",

@@ -1017,7 +1017,6 @@
  "AboutLastCheck": "Τελευταίος έλεγχος {0}",
  "AboutUpdateAvailable": "Η έκδοση {0} είναι διαθέσιμη",
  "AboutUpToDate": "Το Dockhaven είναι ενημερωμένο",
- "AboutPortableUpdate": "Αποκτήστε το πιο πρόσφατο φορητό ZIP",
  "AboutReleaseNotes": "Σημειώσεις έκδοσης",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Άδεια",
@@ -1036,5 +1035,6 @@
  "FilesTransferFailed": "Απέτυχε",
  "FilesTransferItems": "{0} στοιχεία",
  "FilesTransferActive": "{0} μεταφορές λειτουργούν",
- "FilesTransferTitle": "Μεταγραφές"
+ "FilesTransferTitle": "Μεταγραφές",
+ "AboutGetSetup": "Λάβετε την πιο πρόσφατη ρύθμιση (επιλέξτε Φορητό)"
 }

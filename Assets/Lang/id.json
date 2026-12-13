@@ -1009,7 +1009,6 @@
  "AboutLastCheck": "Terakhir diperiksa {0}",
  "AboutUpdateAvailable": "Versi {0} tersedia",
  "AboutUpToDate": "Dockhaven adalah yang terbaru",
- "AboutPortableUpdate": "Dapatkan ZIP portabel terbaru",
  "AboutReleaseNotes": "Catatan rilis",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Lisensi",
@@ -1028,5 +1027,6 @@
  "FilesTransferFailed": "Gagal",
  "FilesTransferItems": "{0} item",
  "FilesTransferActive": "{0} transfer berfungsi",
- "FilesTransferTitle": "Transfer"
+ "FilesTransferTitle": "Transfer",
+ "AboutGetSetup": "Dapatkan pengaturan terbaru (pilih Portabel)"
 }

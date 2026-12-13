@@ -1017,7 +1017,6 @@
  "AboutLastCheck": "Senast kontrollerade {0}",
  "AboutUpdateAvailable": "Version {0} är tillgänglig",
  "AboutUpToDate": "Dockhaven är uppdaterad",
- "AboutPortableUpdate": "Skaffa den senaste bärbara ZIP",
  "AboutReleaseNotes": "Release notes",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Licens",
@@ -1036,5 +1035,6 @@
  "FilesTransferFailed": "Misslyckades",
  "FilesTransferItems": "{0} objekt",
  "FilesTransferActive": "{0} överföringar fungerar",
- "FilesTransferTitle": "Överföringar"
+ "FilesTransferTitle": "Överföringar",
+ "AboutGetSetup": "Skaffa den senaste installationen (välj Portable)"
 }

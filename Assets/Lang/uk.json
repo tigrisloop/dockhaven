@@ -1037,7 +1037,6 @@
  "AboutLastCheck": "Востаннє перевірено {0}",
  "AboutUpdateAvailable": "Доступна версія {0}.",
  "AboutUpToDate": "Dockhaven оновлено",
- "AboutPortableUpdate": "Отримайте останню портативну версію ZIP",
  "AboutReleaseNotes": "Примітки до випуску",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Ліцензія",
@@ -1056,5 +1055,6 @@
  "FilesTransferFailed": "Не вдалося",
  "FilesTransferItems": "{0} елементів",
  "FilesTransferActive": "{0} переказів працює",
- "FilesTransferTitle": "Трансфери"
+ "FilesTransferTitle": "Трансфери",
+ "AboutGetSetup": "Отримайте останню версію (виберіть Portable)"
 }

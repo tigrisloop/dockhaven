@@ -1017,7 +1017,6 @@
  "AboutLastCheck": "Последна проверка {0}",
  "AboutUpdateAvailable": "Версия {0} е налична",
  "AboutUpToDate": "Dockhaven е актуален",
- "AboutPortableUpdate": "Вземете най-новия преносим ZIP файл",
  "AboutReleaseNotes": "Бележки по изданието",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Лиценз",
@@ -1036,5 +1035,6 @@
  "FilesTransferFailed": "Неуспешно",
  "FilesTransferItems": "{0} елемента",
  "FilesTransferActive": "{0} трансфери работят",
- "FilesTransferTitle": "Трансфери"
+ "FilesTransferTitle": "Трансфери",
+ "AboutGetSetup": "Вземете най-новата настройка (изберете Portable)"
 }

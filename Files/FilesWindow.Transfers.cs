@@ -37,7 +37,8 @@ internal sealed partial class FilesWindow
         _transferStrip = new Button { Content = _transferText, Padding = new Thickness(8, 0, 8, 0), Visibility = Visibility.Collapsed, Cursor = Cursors.Hand, Background = System.Windows.Media.Brushes.Transparent, BorderThickness = new Thickness(0) };
         AutomationProperties.SetName(_transferStrip, Dockhaven.Services.UiText.Get("FilesTransferTitle"));
         _transferPopup = new Popup { PlacementTarget = _transferStrip, Placement = PlacementMode.Top, StaysOpen = false, AllowsTransparency = true };
-        _transferStrip.Click += (_, _) => { BuildTransferList(); _transferPopup.IsOpen = !_transferPopup.IsOpen; };
+        // An outside click closes the popup before this runs, so a click on the strip always (re)opens the list.
+        _transferStrip.Click += (_, _) => { BuildTransferList(); _transferPopup.IsOpen = true; };
         Action<TransferProgress> refresh = _ => Dispatcher.BeginInvoke(RefreshTransferStrip);
         TransferList.Changed += refresh;
         TransferList.Removed += refresh;
@@ -64,7 +65,9 @@ internal sealed partial class FilesWindow
         var panel = new StackPanel { Margin = new Thickness(12) };
         foreach (var job in TransferList.Jobs.OrderByDescending(job => job.StartedAt))
         {
-            var first = Path.GetFileName(Path.TrimEndingDirectorySeparator(job.Sources[0]));
+            var firstPath = job.Sources.Count > 0 ? job.Sources[0] : "";
+            var first = Path.GetFileName(Path.TrimEndingDirectorySeparator(firstPath));
+            if (first.Length == 0) first = firstPath;
             var destination = Path.GetFileName(Path.TrimEndingDirectorySeparator(job.Destination));
             if (destination.Length == 0) destination = job.Destination;
             panel.Children.Add(new TextBlock { Text = $"{first} → {destination} · {StateText(job.State)}", TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 360 });

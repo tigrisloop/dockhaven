@@ -16,6 +16,22 @@ public class UsbDeviceClassifierTests
     public void ClassifiesByInterfaceAndClass(string? iface, string? cls, UsbKind expected) =>
         Assert.Equal(expected, UsbDeviceWatcher.Classify(iface, cls));
 
+    [Theory]
+    [InlineData("SCSI", "Removable Media", UsbKind.Storage)]
+    [InlineData("SCSI", "External hard disk media", UsbKind.Storage)]
+    [InlineData("SCSI", "Fixed hard disk media", UsbKind.None)]
+    [InlineData("SCSI", null, UsbKind.None)]
+    public void UaspDrivesAreStorageOnlyWhenRemovable(string iface, string? media, UsbKind expected) =>
+        Assert.Equal(expected, UsbDeviceWatcher.Classify(iface, null, media));
+
+    [Fact]
+    public void InterfacesOfOneDeviceShareADedupeKey()
+    {
+        Assert.Equal(UsbDeviceWatcher.DedupeKey(UsbKind.Audio, @"USB\VID_046D&PID_0A38&MI_00\7&1&0&0000"),
+            UsbDeviceWatcher.DedupeKey(UsbKind.Audio, @"USB\VID_046D&PID_0A38&MI_02\7&2&0&0002"));
+        Assert.NotEqual(UsbDeviceWatcher.DedupeKey(UsbKind.Storage, "A"), UsbDeviceWatcher.DedupeKey(UsbKind.Storage, "B"));
+    }
+
     [Fact]
     public void RepeatsInsideTheWindowAreIgnoredAndLaterOnesAreNot()
     {

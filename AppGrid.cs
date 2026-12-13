@@ -1268,8 +1268,13 @@ public sealed class AppGridWindow : OverlayWindow
                 {
                     try { Clipboard.SetText(app.Target); }
                     catch (System.Runtime.InteropServices.COMException) { }
+                    Dismiss();
                 });
-                Add("AppGridProperties", () => Services.ShellProperties.Show(app.Target));
+                Add("AppGridProperties", () =>
+                {
+                    Dismiss();
+                    Services.ShellProperties.Show(app.Target);
+                });
             }
             Add("AppGridUninstall", () =>
             {

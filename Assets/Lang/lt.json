@@ -1027,7 +1027,6 @@
  "AboutLastCheck": "Paskutinį kartą tikrinta {0}",
  "AboutUpdateAvailable": "Yra {0} versija",
  "AboutUpToDate": "Dockhaven yra atnaujintas",
- "AboutPortableUpdate": "Gaukite naujausią nešiojamą ZIP failą",
  "AboutReleaseNotes": "Išleidimo pastabos",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Licencija",
@@ -1046,5 +1045,6 @@
  "FilesTransferFailed": "Nepavyko",
  "FilesTransferItems": "{0} elementų",
  "FilesTransferActive": "{0} pervedimai veikia",
- "FilesTransferTitle": "Pervedimai"
+ "FilesTransferTitle": "Pervedimai",
+ "AboutGetSetup": "Gaukite naujausią sąranką (pasirinkite Portable)"
 }

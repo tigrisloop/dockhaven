@@ -1027,7 +1027,6 @@
  "AboutLastCheck": "Naposledy zkontrolováno {0}",
  "AboutUpdateAvailable": "K dispozici je verze {0}",
  "AboutUpToDate": "Dockhaven je aktuální",
- "AboutPortableUpdate": "Získejte nejnovější přenosný ZIP",
  "AboutReleaseNotes": "Poznámky k vydání",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Licence",
@@ -1046,5 +1045,6 @@
  "FilesTransferFailed": "Nepodařilo se",
  "FilesTransferItems": "{0} položek",
  "FilesTransferActive": "{0} převody fungují",
- "FilesTransferTitle": "Převody"
+ "FilesTransferTitle": "Převody",
+ "AboutGetSetup": "Získejte nejnovější nastavení (vyberte Přenosné)"
 }

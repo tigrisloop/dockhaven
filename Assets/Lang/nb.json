@@ -1017,7 +1017,6 @@
  "AboutLastCheck": "Sist sjekket {0}",
  "AboutUpdateAvailable": "Versjon {0} er tilgjengelig",
  "AboutUpToDate": "Dockhaven er oppdatert",
- "AboutPortableUpdate": "Få den nyeste bærbare ZIP",
  "AboutReleaseNotes": "Utgivelsesnotater",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Lisens",
@@ -1036,5 +1035,6 @@
  "FilesTransferFailed": "Mislyktes",
  "FilesTransferItems": "{0} elementer",
  "FilesTransferActive": "{0} overføringer fungerer",
- "FilesTransferTitle": "Overføringer"
+ "FilesTransferTitle": "Overføringer",
+ "AboutGetSetup": "Få det siste oppsettet (velg Bærbar)"
 }

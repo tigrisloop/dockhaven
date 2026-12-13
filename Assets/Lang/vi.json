@@ -1017,7 +1017,6 @@
  "AboutLastCheck": "Đã kiểm tra lần cuối {0}",
  "AboutUpdateAvailable": "Phiên bản {0} có sẵn",
  "AboutUpToDate": "Dockhaven đã được cập nhật",
- "AboutPortableUpdate": "Nhận ZIP di động mới nhất",
  "AboutReleaseNotes": "Ghi chú phát hành",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Giấy phép",
@@ -1036,5 +1035,6 @@
  "FilesTransferFailed": "thất bại",
  "FilesTransferItems": "{0} mục",
  "FilesTransferActive": "{0} chuyển khoản đang hoạt động",
- "FilesTransferTitle": "chuyển nhượng"
+ "FilesTransferTitle": "chuyển nhượng",
+ "AboutGetSetup": "Nhận thiết lập mới nhất (chọn Portable)"
 }

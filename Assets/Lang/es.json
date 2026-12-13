@@ -1018,7 +1018,6 @@
  "AboutLastCheck": "Última comprobación {0}",
  "AboutUpdateAvailable": "La versión {0} está disponible",
  "AboutUpToDate": "Dockhaven está actualizado",
- "AboutPortableUpdate": "Obtenga el último ZIP portátil",
  "AboutReleaseNotes": "Notas de la versión",
  "AboutGitHub": "GitHub",
  "AboutLicense": "Licencia",
@@ -1037,5 +1036,6 @@
  "FilesTransferFailed": "Fallido",
  "FilesTransferItems": "{0} elementos",
  "FilesTransferActive": "{0} transferencias funcionando",
- "FilesTransferTitle": "Transferencias"
+ "FilesTransferTitle": "Transferencias",
+ "AboutGetSetup": "Obtenga la configuración más reciente (elija Portátil)"
 }

@@ -87,8 +87,10 @@ internal static class PrayerSchedule
             if (place is null)
             {
                 var places = await CitySearch.SearchAsync(city, arabic: false, token);
-                place = places.FirstOrDefault(candidate => HasCoordinates(candidate)
-                    && (country.Length == 0 || MatchesCountry(candidate, country)))
+                // Prefer a match in the chosen country, otherwise the first usable result (as the earlier lookup did).
+                var usable = places.Where(HasCoordinates).ToList();
+                place = usable.FirstOrDefault(candidate => country.Length == 0 || MatchesCountry(candidate, country))
+                    ?? usable.FirstOrDefault()
                     ?? throw new InvalidOperationException("Place not found.");
                 token.ThrowIfCancellationRequested();
             }

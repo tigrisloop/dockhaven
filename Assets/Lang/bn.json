@@ -1017,7 +1017,6 @@
  "AboutLastCheck": "সর্বশেষ পরীক্ষা করা হয়েছে {0}",
  "AboutUpdateAvailable": "সংস্করণ {0} উপলব্ধ",
  "AboutUpToDate": "Dockhaven আপ টু ডেট",
- "AboutPortableUpdate": "সর্বশেষ পোর্টেবল জিপ পান",
  "AboutReleaseNotes": "রিলিজ নোট",
  "AboutGitHub": "গিটহাব",
  "AboutLicense": "লাইসেন্স",
@@ -1036,5 +1035,6 @@
  "FilesTransferFailed": "ব্যর্থ হয়েছে",
  "FilesTransferItems": "{0} আইটেম",
  "FilesTransferActive": "{0} স্থানান্তর কাজ করছে",
- "FilesTransferTitle": "স্থানান্তর"
+ "FilesTransferTitle": "স্থানান্তর",
+ "AboutGetSetup": "সর্বশেষ সেটআপ পান (পোর্টেবল চয়ন করুন)"
 }

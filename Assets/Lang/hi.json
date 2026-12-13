@@ -1018,7 +1018,6 @@
  "AboutLastCheck": "अंतिम बार जाँच की गई {0}",
  "AboutUpdateAvailable": "संस्करण {0} उपलब्ध है",
  "AboutUpToDate": "Dockhaven अद्यतन है",
- "AboutPortableUpdate": "नवीनतम पोर्टेबल ज़िप प्राप्त करें",
  "AboutReleaseNotes": "नोट जारी करें",
  "AboutGitHub": "गिटहब",
  "AboutLicense": "लाइसेंस",
@@ -1037,5 +1036,6 @@
  "FilesTransferFailed": "असफल",
  "FilesTransferItems": "{0} आइटम",
  "FilesTransferActive": "{0} स्थानान्तरण कार्य कर रहा है",
- "FilesTransferTitle": "स्थानान्तरण"
+ "FilesTransferTitle": "स्थानान्तरण",
+ "AboutGetSetup": "नवीनतम सेटअप प्राप्त करें (पोर्टेबल चुनें)"
 }
