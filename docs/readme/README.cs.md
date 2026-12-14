@@ -27,7 +27,7 @@ Dockhaven nahrazuje hlavní panel Windows leštěným dokem ve stylu macOS a vkl
 
 Stáhněte si instalační program ze stránky [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). Nainstaluje se pro váš uživatelský účet Windows a přidá odinstalační program.
 
-Požadavky: Windows 11, 64-bit.
+Požadavky: Windows 11, 64-bit; Windows 10 (testuje se).
 
 Sestavení ještě nejsou podepsána kódem, takže Windows může zobrazovat „Windows chráněný váš počítač“. Vyberte „Další informace“ a poté „Přesto spustit“.
 

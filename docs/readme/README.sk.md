@@ -27,7 +27,7 @@ Dockhaven nahrádza panel úloh systému Windows lešteným dokom v štýle macO
 
 Stiahnite si inštalačný program zo stránky [Releases]](https://github.com/tigrisloop/dockhaven/releases/latest). Nainštaluje sa pre váš používateľský účet Windows a pridá odinštalačný program.
 
-Požiadavky: Windows 11, 64-bit.
+Požiadavky: Windows 11, 64-bit; Windows 10 (testuje sa).
 
 Zostavy ešte nie sú podpísané kódom, takže systém Windows môže zobrazovať „Windows ochránil váš počítač“. Vyberte možnosť „Viac informácií“ a potom „Spustiť“.
 

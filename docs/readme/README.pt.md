@@ -27,7 +27,7 @@ Dockhaven substitui a barra de tarefas do Windows por um dock sofisticado no est
 
 Baixe o instalador na [página de lançamentos](https://github.com/tigrisloop/dockhaven/releases/latest). Ele é instalado na sua conta de usuário do Windows e adiciona um desinstalador.
 
-Requisitos: Windows 11, 64 bits.
+Requisitos: Windows 11, 64 bits; Windows 10 (em teste).
 
 As compilações ainda não foram assinadas por código, então o Windows pode mostrar "O Windows protegeu seu PC". Escolha "Mais informações" e depois "Executar mesmo assim".
 

@@ -27,7 +27,7 @@ Dockhaven remplace la barre des tâches Windows par un dock raffiné de style ma
 
 Téléchargez le programme d'installation à partir de la [Page des versions](https://github.com/tigrisloop/dockhaven/releases/latest). Il s'installe pour votre compte utilisateur Windows et ajoute un programme de désinstallation.
 
-Exigences : Windows 11, 64 bits.
+Exigences : Windows 11, 64 bits; Windows 10 (en test).
 
 Les versions ne sont pas encore signées par code, donc Windows peut afficher « Windows a protégé votre PC ». Choisissez « Plus d'infos », puis « Exécuter quand même ».
 

@@ -27,7 +27,7 @@ Dockhaven menggantikan taskbar Windows dengan dock bergaya macOS yang dipoles da
 
 Unduh penginstal dari [Halaman rilis](https://github.com/tigrisloop/dockhaven/releases/latest). Itu menginstal untuk akun pengguna Windows Anda dan menambahkan uninstaller.
 
-Persyaratan: Windows 11, 64-bit.
+Persyaratan: Windows 11, 64-bit; Windows 10 (sedang diuji).
 
 Versi tersebut belum ditandatangani kodenya, sehingga Windows mungkin menampilkan "Windows melindungi PC Anda". Pilih "Info selengkapnya", lalu "Lagi pula".
 

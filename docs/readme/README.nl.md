@@ -27,7 +27,7 @@ Dockhaven vervangt de Windows-taakbalk door een gepolijst dock in macOS-stijl en
 
 Download het installatieprogramma van de [Releasespagina](https://github.com/tigrisloop/dockhaven/releases/latest). Het wordt geïnstalleerd voor uw Windows-gebruikersaccount en voegt een verwijderprogramma toe.
 
-Vereisten: Windows 11, 64-bit.
+Vereisten: Windows 11, 64-bit; Windows 10 (wordt getest).
 
 De builds zijn nog niet met code ondertekend, dus Windows kan de melding "Windows protected your PC" weergeven. Kies 'Meer info' en vervolgens 'Toch uitvoeren'.
 

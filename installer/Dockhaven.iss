@@ -21,8 +21,10 @@ AppCopyright=Copyright (c) 2026 Created by Abbas Abdulkareem - IT Engineer and V
 DefaultDirName={autopf}\Dockhaven
 DefaultGroupName=Dockhaven
 DisableProgramGroupPage=yes
-; Settings and start at sign-in belong to the current user.
+; Default: installs for the current user, no administrator prompt (UAC). The setup offers "all users" (shows UAC) on its own
+; first dialog, and /ALLUSERS or /CURRENTUSER choose it for silent runs. Settings and start at sign-in stay per user either way.
 PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=dialog commandline
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19041
@@ -80,6 +82,15 @@ var
   EditionPage: TInputOptionWizardPage;
   PortableDirApplied: Boolean;
 
+{ An installation made for this user (HKCU) or for all users (HKLM) leaves its uninstall entry in one of them. }
+function ExistingInstallLocation(var Dir: String): Boolean;
+const
+  Key = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B7D3F52-1C0E-4C8A-9D6B-5A1E2F7C9D10}_is1';
+begin
+  Result := (RegQueryStringValue(HKCU, Key, 'InstallLocation', Dir) and (Dir <> '')) or
+            (RegQueryStringValue(HKLM, Key, 'InstallLocation', Dir) and (Dir <> ''));
+end;
+
 { True when the portable edition is chosen (first page, or /PORTABLE=1 for silent runs). }
 function IsPortable(): Boolean;
 begin
@@ -98,7 +109,7 @@ var
   Previous: String;
 begin
   { The folder of an existing installation (upgrade), otherwise the normal program folder. }
-  if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B7D3F52-1C0E-4C8A-9D6B-5A1E2F7C9D10}_is1', 'InstallLocation', Previous) and (Previous <> '') then
+  if ExistingInstallLocation(Previous) then
     Result := RemoveBackslashUnlessRoot(Previous)
   else
     Result := ExpandConstant('{autopf}\Dockhaven');
@@ -169,9 +180,7 @@ begin
   end;
   if (CurPageID <> wpSelectTasks) or StartupInitialized or IsPortable() then exit;
   StartupInitialized := True;
-  Upgrading := RegQueryStringValue(HKCU,
-    'Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B7D3F52-1C0E-4C8A-9D6B-5A1E2F7C9D10}_is1',
-    'InstallLocation', PreviousAppDir);
+  Upgrading := ExistingInstallLocation(PreviousAppDir);
   if not Upgrading then exit;
   PreviousCommand := '"' + AddBackslash(PreviousAppDir) + 'Dockhaven.exe"';
   StartupWasEnabled := RegQueryStringValue(HKCU, RunKey, 'Dockhaven', Command) and

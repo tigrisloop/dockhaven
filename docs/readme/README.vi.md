@@ -27,7 +27,7 @@ Dockhaven thay thế thanh tác vụ Windows bằng một dock kiểu macOS bón
 
 Tải xuống trình cài đặt từ [Trang phát hành](https://github.com/tigrisloop/dockhaven/releases/latest). Nó cài đặt cho tài khoản người dùng Windows của bạn và thêm trình gỡ cài đặt.
 
-Yêu cầu: Windows 11, 64-bit.
+Yêu cầu: Windows 11, 64-bit; Windows 10 (đang thử nghiệm).
 
 Các bản dựng chưa được ký mã nên Windows có thể hiển thị "Windows protected your PC". Chọn "Thông tin thêm", sau đó "Vẫn chạy".
 

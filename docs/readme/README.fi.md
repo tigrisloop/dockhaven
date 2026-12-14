@@ -27,7 +27,7 @@ Dockhaven korvaa Windowsin tehtäväpalkin kiillotetulla, macOS-tyylisellä tela
 
 Lataa asennusohjelma [Julkaisut-sivulta](https://github.com/tigrisloop/dockhaven/releases/latest). Se asentuu Windows-käyttäjätilillesi ja lisää asennuksen poistoohjelman.
 
-Vaatimukset: Windows 11, 64-bittinen.
+Vaatimukset: Windows 11, 64-bittinen; Windows 10 (testattavana).
 
 Rakennuksia ei ole vielä allekirjoitettu koodilla, joten Windows saattaa näyttää "Windows suojasi tietokonettasi". Valitse "Lisätietoja" ja sitten "Suorita silti".
 

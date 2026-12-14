@@ -27,7 +27,7 @@ Dockhaven zamenjuje Vindovs traku zadataka uglađenom baznom stanicom u stilu ma
 
 Preuzmite instalacioni program sa [stranice izdanja](https://github.com/tigrisloop/dockhaven/releases/latest). Instalira se za vaš Vindovs korisnički nalog i dodaje program za deinstalaciju.
 
-Zahtevi: Vindovs 11, 64-bit.
+Zahtevi: Vindovs 11, 64-bit; Windows 10 (u testiranju).
 
 Verzije još nisu potpisane kodom, tako da Vindovs može prikazati „Vindovs je zaštitio vaš računar“. Izaberite „Više informacija“, a zatim „Pokreni svejedno“.
 

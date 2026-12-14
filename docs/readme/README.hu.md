@@ -27,7 +27,7 @@ Dockhaven lecseréli a Windows tálcáját egy csiszolt, macOS-stílusú dokkol�
 
 Töltse le a telepítőt a [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest) oldalról. Települ a Windows felhasználói fiókjához, és hozzáad egy eltávolítót.
 
-Követelmények: Windows 11, 64 bites.
+Követelmények: Windows 11, 64 bites; Windows 10 (tesztelés alatt).
 
 A buildek még nincsenek kóddal aláírva, ezért előfordulhat, hogy a Windows a „Windows Protect your PC” feliratot jelenít meg. Válassza a "További információ", majd a "Futtatás mindenképpen" lehetőséget.
 

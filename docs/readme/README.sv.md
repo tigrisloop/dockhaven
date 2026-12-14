@@ -27,7 +27,7 @@ Dockhaven ersätter Windows aktivitetsfält med en polerad docka i macOS-stil oc
 
 Ladda ner installationsprogrammet från [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). Den installeras för ditt Windows-användarkonto och lägger till ett avinstallationsprogram.
 
-Krav: Windows 11, 64-bitars.
+Krav: Windows 11, 64-bitars; Windows 10 (under testning).
 
 Byggnaderna är inte kodsignerade ännu, så Windows kan visa "Windows skyddade din PC". Välj "Mer info" och sedan "Kör ändå".
 

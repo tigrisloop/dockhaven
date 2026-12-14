@@ -27,7 +27,7 @@ Dockhaven Windows 작업 표시줄을 세련된 macOS 스타일 도크로 대체
 
 [릴리스 페이지](https://github.com/tigrisloop/dockhaven/releases/latest)에서 설치 프로그램을 다운로드합니다. Windows 사용자 계정에 대해 설치하고 제거 프로그램을 추가합니다.
 
-요구사항: Windows 11, 64비트.
+요구사항: Windows 11, 64비트; Windows 10 (테스트 중).
 
 빌드가 아직 코드 서명되지 않았으므로 Windows에 "Windows가 PC를 보호했습니다"가 표시될 수 있습니다. "추가 정보"를 선택한 다음 "어쨌든 실행"을 선택하십시오.
 

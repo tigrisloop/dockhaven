@@ -27,7 +27,7 @@ Dockhaven erstatter Windows-oppgavelinjen med en polert dokkingstasjon i macOS-s
 
 Last ned installasjonsprogrammet fra [Utgivelsessiden](https://github.com/tigrisloop/dockhaven/releases/latest). Den installeres for Windows-brukerkontoen din og legger til et avinstalleringsprogram.
 
-Krav: Windows 11, 64-bit.
+Krav: Windows 11, 64-bit; Windows 10 (under testing).
 
 Byggene er ikke kodesignert ennå, så Windows kan vise "Windows beskyttet din PC". Velg "Mer info", deretter "Kjør likevel".
 

@@ -27,7 +27,7 @@ Dockhaven zamjenjuje programsku traku sustava Windows uglađenom priključnom st
 
 Preuzmite program za instalaciju sa [stranice izdanja](https://github.com/tigrisloop/dockhaven/releases/latest). Instalira se za vaš Windows korisnički račun i dodaje deinstalacijski program.
 
-Zahtjevi: Windows 11, 64-bitni.
+Zahtjevi: Windows 11, 64-bitni; Windows 10 (u testiranju).
 
 Gradnje još nisu potpisane kodom, tako da Windows može prikazati "Windows zaštitio vaše računalo". Odaberite "Više informacija", zatim "Svejedno pokreni".
 

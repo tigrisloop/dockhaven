@@ -27,7 +27,7 @@ Dockhaven, Windows görev çubuğunu gösterişli, macOS tarzı bir dock ile de�
 
 Yükleyiciyi [Sürümler sayfasından](https://github.com/tigrisloop/dockhaven/releases/latest) indirin. Windows kullanıcı hesabınız için yüklenir ve bir kaldırıcı ekler.
 
-Gereksinimler: Windows 11, 64 bit.
+Gereksinimler: Windows 11, 64 bit; Windows 10 (test aşamasında).
 
 Yapılar henüz kod imzalı olmadığından Windows "Windows bilgisayarınızı korudu" mesajını gösterebilir. "Daha fazla bilgi"yi ve ardından "Yine de çalıştır"ı seçin.
 

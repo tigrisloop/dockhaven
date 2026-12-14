@@ -27,7 +27,7 @@ Dockhaven 用精美的 macOS 風格的底座取代了 Windows 工作欄，並將
 
 從[發佈頁面](https://github.com/tigrisloop/dockhaven/releases/latest)下載安裝程式。它會為您的 Windows 使用者帳戶安裝並新增解除安裝程式。
 
-需求：Windows 11，64 位元。
+需求：Windows 11，64 位元; Windows 10（測試中）。
 
 此版本尚未經過程式碼簽名，因此 Windows 可能會顯示「Windows 保護了您的電腦」。選擇“更多資訊”，然後選擇“仍然運行”。
 

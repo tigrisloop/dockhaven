@@ -27,7 +27,7 @@ Dockhaven menggantikan bar tugas Windows dengan dok gaya macOS yang digilap dan 
 
 Muat turun pemasang dari [Halaman Keluaran](https://github.com/tigrisloop/dockhaven/releases/latest). Ia dipasang untuk akaun pengguna Windows anda dan menambah penyahpasang.
 
-Keperluan: Windows 11, 64-bit.
+Keperluan: Windows 11, 64-bit; Windows 10 (sedang diuji).
 
 Binaan belum ditandatangani kod lagi, jadi Windows mungkin menunjukkan "Windows melindungi PC anda". Pilih "Maklumat lanjut", kemudian "Jalankan juga".
 

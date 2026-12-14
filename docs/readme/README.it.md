@@ -27,7 +27,7 @@ Dockhaven sostituisce la barra delle applicazioni di Windows con un elegante doc
 
 Scaricare il programma di installazione dalla [Pagina delle versioni](https://github.com/tigrisloop/dockhaven/releases/latest). Si installa per il tuo account utente Windows e aggiunge un programma di disinstallazione.
 
-Requisiti: Windows 11, 64 bit.
+Requisiti: Windows 11, 64 bit; Windows 10 (in fase di test).
 
 Le build non sono ancora firmate in codice, quindi Windows potrebbe mostrare "Windows ha protetto il tuo PC". Scegli "Ulteriori informazioni", quindi "Esegui comunque".
 

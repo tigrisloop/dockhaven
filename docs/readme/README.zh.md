@@ -27,7 +27,7 @@ Dockhaven 用精美的 macOS 风格的底座取代了 Windows 任务栏，并将
 
 从[发布页面](https://github.com/tigrisloop/dockhaven/releases/latest)下载安装程序。它会为您的 Windows 用户帐户安装并添加卸载程序。
 
-要求：Windows 11，64 位。
+要求：Windows 11，64 位; Windows 10（测试中）。
 
 该版本尚未经过代码签名，因此 Windows 可能会显示“Windows 保护了您的电脑”。选择“更多信息”，然后选择“仍然运行”。
 

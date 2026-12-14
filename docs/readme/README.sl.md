@@ -27,7 +27,7 @@ Dockhaven nadomešča opravilno vrstico sistema Windows z dovršeno postajo v sl
 
 Prenesite namestitveni program s [strani za izdaje](https://github.com/tigrisloop/dockhaven/releases/latest). Namesti se za vaš uporabniški račun Windows in doda program za odstranjevanje.
 
-Zahteve: Windows 11, 64-bit.
+Zahteve: Windows 11, 64-bit; Windows 10 (v preizkušanju).
 
 Graditve še niso podpisane s kodo, zato lahko Windows prikaže »Windows je zaščitil vaš računalnik«. Izberite "Več informacij" in nato "Vseeno zaženi".
 

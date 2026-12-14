@@ -27,7 +27,7 @@ Dockhaven pakeičia „Windows“ užduočių juostą nugludintu, „MacOS“ st
 
 Atsisiųskite diegimo programą iš [Leidimų puslapio](https://github.com/tigrisloop/dockhaven/releases/latest). Jis įdiegiamas jūsų „Windows“ vartotojo abonementui ir prideda pašalinimo programą.
 
-Reikalavimai: Windows 11, 64 bitų.
+Reikalavimai: Windows 11, 64 bitų; Windows 10 (testuojama).
 
 Konstrukcijos dar nepasirašytos kodu, todėl „Windows“ gali rodyti „Windows apsaugojo jūsų kompiuterį“. Pasirinkite „Daugiau informacijos“, tada „Vykdyti vis tiek“.
 

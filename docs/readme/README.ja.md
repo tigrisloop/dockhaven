@@ -27,7 +27,7 @@ Dockhaven は、Windows タスクバーを洗練された macOS スタイルの�
 
 インストーラーは[リリースページ](https://github.com/tigrisloop/dockhaven/releases/latest)]からダウンロードしてください。 Windows ユーザー アカウント用にインストールされ、アンインストーラーが追加されます。
 
-要件: Windows 11、64 ビット。
+要件: Windows 11、64 ビット; Windows 10 (テスト中)。
 
 ビルドはまだコード署名されていないため、Windows に「Windows が PC を保護しました」と表示される場合があります。 「詳細」を選択し、「とにかく実行」を選択します。
 
