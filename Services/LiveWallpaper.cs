@@ -46,7 +46,11 @@ internal static class LiveWallpaper
     private static readonly HashSet<string> _failed = new(StringComparer.OrdinalIgnoreCase);
     private static readonly HashSet<string> _slow = new(StringComparer.OrdinalIgnoreCase);
     private static DispatcherTimer? _watch, _displayDebounce;
-    private static bool _locked, _fullScreenPaused, _subscribed;
+    private static bool _locked, _fullScreenPaused, _subscribed, _probing;
+    private static DateTime _nextProbeUtc;
+    // What the last Reconcile wanted on screen: an outgoing layout stays until every wanted window has shown a frame.
+    private static List<Want> _wanted = [];
+    private static HashSet<string> _kept = [];
     private static string? _legacyPath;
 
     private static Surface? Main => _surfaces.FirstOrDefault();
@@ -126,12 +130,14 @@ internal static class LiveWallpaper
     /// Makes the windows match what the library says each display should play: starts what is missing, changes what
     /// changed, closes what is no longer wanted. A display whose chosen file is missing keeps what it plays now.
     /// </summary>
-    private static void Reconcile()
+    private static void Reconcile(Func<string, bool>? exists = null)
     {
+        exists ??= Playable;
         var library = WallpaperLibrary.Shared;
         var displays = DisplayIdentity.Connected();
         var keyed = displays.Where(d => d.Key is not null).Select(d => d.Key!).Distinct().ToList();
-        var picks = library.Resolve(keyed, File.Exists);
+        // A file that failed to play is not offered again, so a corrupt video never blocks the rest of a playlist.
+        var picks = library.Resolve(keyed, exists);
         var wants = new List<Want>();
         var keep = new HashSet<string>();
         (string Path, string? Id)? span = null;
@@ -148,7 +154,7 @@ internal static class LiveWallpaper
                 keep.Add(key); // chosen, but the file cannot be found: keep what plays now
             else if (display.Primary && !string.IsNullOrWhiteSpace(_legacyPath))
             {
-                if (File.Exists(_legacyPath)) wants.Add(new Want(key, _legacyPath, WallpaperFit.Fill, display.Bounds, null));
+                if (exists(_legacyPath)) wants.Add(new Want(key, _legacyPath, WallpaperFit.Fill, display.Bounds, null));
                 else keep.Add(key);
             }
         }
@@ -160,12 +166,27 @@ internal static class LiveWallpaper
         }
 
         foreach (var want in wants) Show(want);
-        foreach (var surface in _surfaces.ToList())
-            if (!wants.Any(w => w.Key == surface.Key) && !keep.Contains(surface.Key)) Close(surface);
+        (_wanted, _kept) = (wants, keep);
+        CloseOutgoing();
         if (_surfaces.Count > 0) EnsureTimer();
         else StopTimer();
         PlaceAll();
         Update();
+    }
+
+    /// <summary>True when the file exists and did not fail to play on this PC.</summary>
+    private static bool Playable(string path) => File.Exists(path) && !_failed.Contains(path);
+
+    /// <summary>
+    /// Closes the windows of a layout that is no longer wanted, but only once every wanted window has shown a frame:
+    /// switching between one video across all displays and one per display never leaves the desktop black, and a
+    /// replacement that fails leaves the working layout as it was.
+    /// </summary>
+    private static void CloseOutgoing()
+    {
+        var shown = _wanted.All(w => _surfaces.Any(s => s.Key == w.Key && s.Good && !s.Pending));
+        foreach (var surface in _surfaces.ToList())
+            if (!_wanted.Any(w => w.Key == surface.Key) && !_kept.Contains(surface.Key) && (shown || !surface.Good)) Close(surface);
     }
 
     private static void Show(Want want)
@@ -287,6 +308,7 @@ internal static class LiveWallpaper
                 foreach (var old in _surfaces.Where(s => s.Key == surface.Key && s != surface).ToList()) Close(old);
                 PlaceAll();
             }
+            CloseOutgoing(); // the replacement layout has a frame now: the old one can go
             return;
         }
         if (text.StartsWith("quality ", StringComparison.Ordinal))
@@ -304,6 +326,9 @@ internal static class LiveWallpaper
         _failed.Add(surface.Path);
         Close(surface); // a pending one leaves the old background in place
         StateChanged?.Invoke();
+        // Resolve the next candidate (the failed file is no longer offered): a playlist keeps rotating past a corrupt video.
+        // Every failure adds a file to the failed set, so this ends when all of them have failed.
+        Application.Current?.Dispatcher.BeginInvoke(() => { if (_subscribed && !UserPaused) Reconcile(); });
     }
 
     private static void Close(Surface surface)
@@ -348,16 +373,36 @@ internal static class LiveWallpaper
 
     private static void Tick()
     {
-        // A playlist moves on when its interval has passed (never while it has one video to show).
+        // A playlist moves on when its interval has passed (never while it has one video to show). The deadline is checked
+        // first and costs nothing; only then are the files looked at, and that happens off the UI thread: a disconnected
+        // network share must never freeze the desktop.
         var library = WallpaperLibrary.Shared;
-        if (library.RotationDue(DateTime.UtcNow, File.Exists))
+        var now = DateTime.UtcNow;
+        if (!_probing && now >= _nextProbeUtc && library.RotationDeadlinePassed(now))
         {
-            library.AdvancePlaylist(DateTime.UtcNow, File.Exists);
-            library.Save();
-            Reconcile();
+            _probing = true;
+            _ = RotateAfterProbe(library, library.PlaylistPaths());
             return;
         }
         Update();
+    }
+
+    private static async Task RotateAfterProbe(WallpaperLibrary library, IReadOnlyList<string> paths)
+    {
+        Dictionary<string, bool> probed;
+        try { probed = await Task.Run(() => paths.Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(p => p, File.Exists, StringComparer.OrdinalIgnoreCase)); }
+        finally { _probing = false; }
+        // Back on the UI thread. A single-video playlist is looked at again only every half minute.
+        _nextProbeUtc = DateTime.UtcNow.AddSeconds(30);
+        if (!_subscribed || _surfaces.Count == 0 || !ReferenceEquals(library, WallpaperLibrary.Shared)) return;
+        bool Exists(string path) => (probed.TryGetValue(path, out var found) ? found : File.Exists(path)) && !_failed.Contains(path);
+        if (library.RotationDue(DateTime.UtcNow, Exists))
+        {
+            _nextProbeUtc = DateTime.MinValue;
+            library.AdvancePlaylist(DateTime.UtcNow, Exists);
+            library.Save();
+            Reconcile(Exists);
+        }
     }
 
     private static void SessionSwitch(object? sender, Microsoft.Win32.SessionSwitchEventArgs e)

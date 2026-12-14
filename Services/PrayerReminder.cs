@@ -39,7 +39,9 @@ internal sealed class PrayerReminder : IDisposable
         _timer.Tick += (_, _) => Check();
         _app.Exit += OnExit;
         PrayerSchedule.Refreshed += OnRefreshed;
-        Check();
+        // A reminder problem must never stop the dock from starting; the timer retries every 15 seconds.
+        try { Check(); }
+        catch (Exception ex) { AppLog.Write("Prayer reminder startup check failed: " + ex.Message); }
         _timer.Start();
     }
 
@@ -98,9 +100,9 @@ internal sealed class PrayerReminder : IDisposable
         if (_app.FeatureDock is not null)
         {
             var widgets = _app.FeaturePreferences.Current.WidgetOptions;
-            return (widgets.PrayerCity, widgets.PrayerCountry);
+            return (widgets.PrayerCity ?? "", widgets.PrayerCountry ?? "");
         }
-        return (_app.Prefs.PrayerCity, _app.Prefs.PrayerCountry);
+        return (_app.Prefs.PrayerCity ?? "", _app.Prefs.PrayerCountry ?? "");
     }
 
     private bool IsCurrent(string key)

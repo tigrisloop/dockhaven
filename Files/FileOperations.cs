@@ -3,6 +3,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Windows;
+using Dockhaven.Services;
 
 namespace Dockhaven.Files;
 
@@ -11,6 +12,9 @@ namespace Dockhaven.Files;
 /// questions, the Recycle Bin and undo all work as in Explorer. Each runs on its own thread so a long copy never
 /// freezes the dock (which shares Dockhaven's window thread).
 /// </summary>
+/// <summary>The Windows engine behind copy and move: Auto = IFileOperation (COM, richer progress; Explorer Undo proven by --check-explorer-undo), Classic = the older SHFileOperation.</summary>
+internal enum TransferEngine { Auto, Classic }
+
 internal static class FileOperations
 {
     private const uint Move = 1, Copy = 2, Delete = 3;
@@ -30,98 +34,127 @@ internal static class FileOperations
     public static Task<bool> DeleteAsync(IReadOnlyList<string> paths, bool permanently, nint owner) =>
         RunAsync(Delete, paths, null, owner, permanently ? (ushort)0 : (ushort)(AllowUndo | WantNukeWarning));
 
+    /// <summary>Which Windows file engine copy and move use.</summary>
+    internal static TransferEngine Engine => EngineOverride ?? (Application.Current as App)?.Prefs?.TransferEngine ?? TransferEngine.Auto;
+
+    /// <summary>Test hook: forces an engine regardless of the saved setting.</summary>
+    internal static TransferEngine? EngineOverride { get; set; }
+
     private static Task<bool> RunAsync(uint function, IReadOnlyList<string> paths, string? target, nint owner, ushort flags, TransferProgress? job = null)
     {
         var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         if (paths.Count == 0)
         {
-            if (job is not null) TransferList.Update(job, j => { j.State = TransferState.Failed; });
-            done.SetResult(false);
+            Publish(job, j => { j.State = TransferState.Failed; });
+            done.TrySetResult(false);
             return done.Task;
         }
+        var engine = Engine;
         var thread = new Thread(() =>
         {
-            if (function != Delete && target is not null)
+            // The one failure boundary of the worker: whatever goes wrong, the job ends as Failed and the task completes
+            // exactly once. A queued operation is never retried through the other engine after an error.
+            try { done.TrySetResult(Work(function, paths, target, owner, flags, job, engine)); }
+            catch (Exception ex)
             {
-                var lastPercent = -1;
-                void Started()
-                {
-                    if (job is not null) TransferList.Update(job, j => j.UsesCom = true);
-                }
-                var com = FileOperationInterop.Run(function == Move, paths, target, owner, flags, Started, (total, work) =>
-                {
-                    if (job is null || total == 0) return;
-                    var percent = (int)((long)work * 100 / total);
-                    if (percent == lastPercent) return;
-                    lastPercent = percent;
-                    TransferList.Update(job, j =>
-                    {
-                        j.State = TransferState.Working;
-                        j.WorkTotal = total;
-                        j.WorkDone = work;
-                    });
-                });
-                if (com is { } finished)
-                {
-                    var terminal = TransferProgress.ResolveFinalState(finished.Code, finished.Aborted, finished.ItemsDone, paths.Count, comPath: true);
-                    if (job is not null) TransferList.Update(job, j =>
-                    {
-                        j.ItemsDone = finished.ItemsDone;
-                        j.State = terminal;
-                        if (finished.Code != 0) j.Error = $"0x{finished.Code:X8}";
-                    });
-                    done.SetResult(terminal == TransferState.Done);
-                    return;
-                }
+                AppLog.Write("File operation worker failed: " + ex);
+                Publish(job, j => { j.Error = ex.Message; j.State = TransferState.Failed; });
+                done.TrySetResult(false);
             }
-            if (job is not null) TransferList.Update(job, j => j.State = TransferState.Working);
-            var existing = target is null ? [] : paths
-                .Select(path => Path.Combine(target, Path.GetFileName(Path.TrimEndingDirectorySeparator(path))))
-                .Where(landed => File.Exists(landed) || Directory.Exists(landed)).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var operation = new FileOperation
-            {
-                Window = owner,
-                Function = function,
-                From = string.Join('\0', paths) + "\0\0",
-                To = target is null ? null : target + "\0\0",
-                Flags = flags
-            };
-            int result;
-            try { result = SHFileOperation(ref operation); }
-            catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or SEHException or InvalidOperationException)
-            {
-                // Setup failed: report it instead of leaving the transfer "working" forever.
-                if (job is not null) TransferList.Update(job, j => { j.Error = ex.Message; j.State = TransferState.Failed; });
-                done.SetResult(false);
-                return;
-            }
-            var aborted = operation.AnyOperationsAborted;
-            var existedBefore = existing;
-            // Skipping a conflict still returns success, so count the sources that really arrived (a move empties the source;
-            // a copy shows up in the target, or under a new name when the collision flag is set).
-            // Counted even after a cancel or an error: files that already moved or copied stay where they are.
-            var arrived = function switch
-            {
-                Move => paths.Count(path => !File.Exists(path) && !Directory.Exists(path)),
-                Copy when target is not null && (flags & RenameOnCollision) == 0 => paths.Count(path =>
-                {
-                    var landed = Path.Combine(target, Path.GetFileName(Path.TrimEndingDirectorySeparator(path)));
-                    return CopyLanded(path, landed, existedBefore.Contains(landed));
-                }),
-                _ => paths.Count
-            };
-            // Windows reported no error but nothing arrived: the user skipped every conflict, which is a choice, not a failure.
-            var skippedAll = result == 0 && !aborted && arrived == 0;
-            var state = skippedAll ? TransferState.Canceled :
-                arrived > 0 && arrived < paths.Count ? TransferState.Partial :
-                TransferProgress.ResolveFinalState(result, aborted, arrived, paths.Count, comPath: false);
-            // Publish the final state before the caller's task completes.
-            if (job is not null) TransferList.Update(job, j => { j.ItemsDone = arrived; j.State = state; });
-            done.SetResult(state == TransferState.Done);
         }) { IsBackground = true, Name = "Dockhaven file operation" };
         thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
+        try { thread.Start(); }
+        catch (Exception ex)
+        {
+            // The worker never started (out of threads or memory): do not leave the job "preparing".
+            AppLog.Write("File operation worker did not start: " + ex.Message);
+            Publish(job, j => { j.Error = ex.Message; j.State = TransferState.Failed; });
+            done.TrySetResult(false);
+        }
         return done.Task;
+    }
+
+    private static void Publish(TransferProgress? job, Action<TransferProgress> change)
+    {
+        if (job is null) return;
+        try { TransferList.Update(job, change); }
+        catch (Exception ex) when (ex is OperationCanceledException or InvalidOperationException) { /* the app is shutting down */ }
+    }
+
+    private static bool Work(uint function, IReadOnlyList<string> paths, string? target, nint owner, ushort flags, TransferProgress? job, TransferEngine engine)
+    {
+        if (function != Delete && target is not null && engine == TransferEngine.Auto)
+        {
+            var lastPercent = -1;
+            var com = FileOperationInterop.Run(function == Move, paths, target, owner, flags, () => Publish(job, j => j.UsesCom = true), (total, work) =>
+            {
+                if (job is null || total == 0) return;
+                var percent = (int)((long)work * 100 / total);
+                if (percent == lastPercent) return;
+                lastPercent = percent;
+                Publish(job, j =>
+                {
+                    j.State = TransferState.Working;
+                    j.WorkTotal = total;
+                    j.WorkDone = work;
+                });
+            });
+            // A null result means COM could not even be activated, so nothing was queued and the classic engine may take over.
+            if (com is { } finished)
+            {
+                var terminal = TransferProgress.ResolveFinalState(finished.Code, finished.Aborted, finished.ItemsDone, paths.Count, comPath: true);
+                Publish(job, j =>
+                {
+                    j.ItemsDone = finished.ItemsDone;
+                    j.State = terminal;
+                    if (finished.Code != 0) j.Error = $"0x{finished.Code:X8}";
+                });
+                return terminal == TransferState.Done;
+            }
+        }
+        Publish(job, j => j.State = TransferState.Working);
+        var existing = target is null ? [] : paths
+            .Select(path => Path.Combine(target, Path.GetFileName(Path.TrimEndingDirectorySeparator(path))))
+            .Where(landed => File.Exists(landed) || Directory.Exists(landed)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var operation = new FileOperation
+        {
+            Window = owner,
+            Function = function,
+            From = string.Join('\0', paths) + "\0\0",
+            To = target is null ? null : target + "\0\0",
+            Flags = flags
+        };
+        int result;
+        try { result = SHFileOperation(ref operation); }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or SEHException or InvalidOperationException)
+        {
+            // Setup failed: report it instead of leaving the transfer "working" forever.
+            Publish(job, j => { j.Error = ex.Message; j.State = TransferState.Failed; });
+            return false;
+        }
+        var aborted = operation.AnyOperationsAborted;
+        var existedBefore = existing;
+        // Skipping a conflict still returns success, so count the sources that really arrived (a move empties the source;
+        // a copy shows up in the target, or under a new name when the collision flag is set).
+        // Counted even after a cancel or an error: files that already moved or copied stay where they are.
+        var arrived = function switch
+        {
+            Move => paths.Count(path => !File.Exists(path) && !Directory.Exists(path)),
+            Copy when target is not null && (flags & RenameOnCollision) == 0 => paths.Count(path =>
+            {
+                var landed = Path.Combine(target, Path.GetFileName(Path.TrimEndingDirectorySeparator(path)));
+                return CopyLanded(path, landed, existedBefore.Contains(landed));
+            }),
+            _ => paths.Count
+        };
+        // Windows reported no error but nothing arrived: the user skipped every conflict, which is a choice, not a failure.
+        var skippedAll = result == 0 && !aborted && arrived == 0;
+        var state = skippedAll ? TransferState.Canceled :
+            arrived > 0 && arrived < paths.Count ? TransferState.Partial :
+            TransferProgress.ResolveFinalState(result, aborted, arrived, paths.Count, comPath: false);
+        // Publish the final state before the caller's task completes.
+        Publish(job, j => { j.ItemsDone = arrived; j.State = state; });
+        return state == TransferState.Done;
     }
 
     /// <summary>

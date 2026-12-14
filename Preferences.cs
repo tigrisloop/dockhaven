@@ -3,6 +3,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Win32;
+using Dockhaven.Files;
 using Dockhaven.Services;
 
 namespace Dockhaven;
@@ -39,6 +40,8 @@ internal sealed class Preferences
     public string ClockCity { get => TimeFormat.ClockCity; set => TimeFormat.ClockCity = value; }
     /// <summary>Days to add to the Hijri date (-2 to 2) to match the local moon sighting.</summary>
     public int HijriAdjust { get; set; }
+    /// <summary>"Auto" (default): copy and move through the newer Windows engine (richer progress, Explorer Undo proven). "Classic": the older engine, as a fallback.</summary>
+    public TransferEngine TransferEngine { get; set; } = TransferEngine.Auto;
     public bool PrayerReminder { get; set; } = true;
     public int PrayerReminderMinutes { get; set; } = 10;
     public bool PrayerSound { get; set; } = true;
@@ -70,27 +73,36 @@ internal sealed class Preferences
     {
         try
         {
-            if (File.Exists(PathOnDisk) && JsonSerializer.Deserialize<Preferences>(File.ReadAllText(PathOnDisk), JsonOptions) is { } prefs)
-            {
-                prefs.Pins = prefs.Pins?.Where(p => p?.Target is { Length: > 0 } && p.Name is { Length: > 0 }).ToList() ?? [];
-                prefs.Size = Math.Clamp(prefs.Size, 26, 70);
-                prefs.Screen ??= "primary";
-                prefs.MonitorDocks ??= [];
-                prefs.StartPins ??= [];
-                prefs.ClipboardExcludedApps ??= "";
-                prefs.WindowRules = new(prefs.WindowRules ?? [], StringComparer.OrdinalIgnoreCase);
-                if (!Enum.IsDefined(prefs.Edge)) prefs.Edge = Edge.Bottom;
-                // Taskbar replacement is a feature of the full dock: when it is wanted the full dock must start (a saved
-                // 'compact dock + replace taskbar' pair left the Windows taskbar on screen and no replacement at all).
-                prefs.MakeConsistent();
-                return prefs;
-            }
+            if (File.Exists(PathOnDisk) && Parse(File.ReadAllText(PathOnDisk)) is { } prefs) return prefs;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
             Trace.WriteLine(ex);
         }
         return new();
+    }
+
+    /// <summary>Reads a settings file's text and repairs anything a hand-edited or partial file left null or out of range.</summary>
+    internal static Preferences? Parse(string json)
+    {
+        if (JsonSerializer.Deserialize<Preferences>(json, JsonOptions) is not { } prefs) return null;
+        prefs.Pins = prefs.Pins?.Where(p => p?.Target is { Length: > 0 } && p.Name is { Length: > 0 }).ToList() ?? [];
+        prefs.Size = Math.Clamp(prefs.Size, 26, 70);
+        prefs.Screen ??= "primary";
+        prefs.MonitorDocks ??= [];
+        prefs.StartPins ??= [];
+        prefs.ClipboardExcludedApps ??= "";
+        prefs.WindowRules = new(prefs.WindowRules ?? [], StringComparer.OrdinalIgnoreCase);
+        if (!Enum.IsDefined(prefs.Edge)) prefs.Edge = Edge.Bottom;
+        if (!Enum.IsDefined(prefs.TransferEngine)) prefs.TransferEngine = TransferEngine.Auto;
+        // A null city or country in the file would crash the prayer reminder at startup; keep the defaults instead.
+        prefs.PrayerCity = string.IsNullOrWhiteSpace(prefs.PrayerCity) ? "Baghdad" : prefs.PrayerCity.Trim();
+        prefs.PrayerCountry = prefs.PrayerCountry?.Trim() ?? "";
+        prefs.PrayerLocation = CityResult.Clean(prefs.PrayerLocation);
+        // Taskbar replacement is a feature of the full dock: when it is wanted the full dock must start (a saved
+        // 'compact dock + replace taskbar' pair left the Windows taskbar on screen and no replacement at all).
+        prefs.MakeConsistent();
+        return prefs;
     }
 
     internal void Save()

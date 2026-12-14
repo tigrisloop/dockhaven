@@ -10,6 +10,18 @@ internal sealed record CityResult(string Name, string? Region, string Country, s
 
     /// <summary>"Baghdad, Iraq": what is saved as the weather city; <see cref="Split"/> reads it back.</summary>
     public string Saved => $"{Name}, {Country}";
+
+    /// <summary>
+    /// A place read back from a settings file: null fields become empty, and a place without a name, a country or real
+    /// coordinates is dropped (null), so a hand-edited or partial file can never reach the prayer code half filled.
+    /// </summary>
+    internal static CityResult? Clean(CityResult? saved)
+    {
+        if (saved is null || string.IsNullOrWhiteSpace(saved.Name) || string.IsNullOrWhiteSpace(saved.Country)) return null;
+        if (!double.IsFinite(saved.Latitude) || !double.IsFinite(saved.Longitude)
+            || Math.Abs(saved.Latitude) > 90 || Math.Abs(saved.Longitude) > 180) return null;
+        return saved with { Name = saved.Name.Trim(), Country = saved.Country.Trim(), CountryCode = saved.CountryCode?.Trim() ?? "" };
+    }
 }
 
 /// <summary>Finds places by name (Arabic or English, any spelling the geocoder knows) with Open-Meteo's free geocoder.</summary>
