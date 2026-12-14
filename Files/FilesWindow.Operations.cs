@@ -320,10 +320,10 @@ internal sealed partial class FilesWindow
         var paths = DroppedPaths(e).ToList();
         if (effect == DragDropEffects.None || paths.Count == 0) return;
         var job = TransferList.Begin(effect == DragDropEffects.Move ? TransferKind.Move : TransferKind.Copy, paths, target);
-        var done = effect == DragDropEffects.Move
-            ? await FileOperations.MoveAsync(paths, target, Handle, job)
-            : await FileOperations.CopyAsync(paths, target, Handle, job);
-        if (done) AfterChange(target, paths);
+        if (effect == DragDropEffects.Move) await FileOperations.MoveAsync(paths, target, Handle, job);
+        else await FileOperations.CopyAsync(paths, target, Handle, job);
+        // Refresh even after a partial or skipped run: some items may still have arrived.
+        AfterChange(target, paths);
     }
 
     // ---- Right-click menu -----------------------------------------------------------------------

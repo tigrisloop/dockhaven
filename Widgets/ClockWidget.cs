@@ -84,9 +84,11 @@ public sealed class ClockWidget : DockWidget
 
     private void OnStyleChanged() => _tile.Dispatcher.BeginInvoke(() => { _lastTime = ""; UpdateClock(); });
 
-    private static double Measure(string text, double size, FontWeight weight) =>
+    /// <summary>Measured with the font the tile really renders with (the theme's interface font), not a fixed one.</summary>
+    private double Measure(string text, double size, FontWeight weight) =>
         new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-            new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, weight, FontStretches.Normal), size,
+            new Typeface(Application.Current?.TryFindResource("InterfaceFont") as FontFamily ?? _time.FontFamily,
+                FontStyles.Normal, weight, FontStretches.Normal), size,
             Brushes.Black, 1.0).WidthIncludingTrailingWhitespace;
 
     public override string Id => WidgetIds.Clock;

@@ -157,8 +157,20 @@ public static class AppCatalog
         {
             Marshal.FinalReleaseComObject(shell);
         }
-        // An app on a drive that is not connected right now stays listed; only a missing file on a present drive is an orphan.
-        return Filter(list, path => File.Exists(path) || Path.GetPathRoot(path) is not { Length: > 0 } root || !Directory.Exists(root));
+        return Filter(list, TargetExists);
+    }
+
+    /// <summary>
+    /// False only for a missing file on a local drive that is present. An app on a drive that is not connected right now, or on a
+    /// network share (checking an offline server would wait for the network timeout, once per app), stays listed.
+    /// </summary>
+    internal static bool TargetExists(string path)
+    {
+        if (path.StartsWith(@"\\", StringComparison.Ordinal)) return true;
+        if (Path.GetPathRoot(path) is not { Length: > 0 } root) return true;
+        try { if (new DriveInfo(root).DriveType == DriveType.Network) return true; }
+        catch (ArgumentException) { return true; }
+        return File.Exists(path) || Directory.Exists(path) || !Directory.Exists(root);
     }
 
     private static readonly string[] DocumentNames = ["readme", "release notes", "license agreement", "user guide", "documentation"];
@@ -171,13 +183,21 @@ public static class AppCatalog
         foreach (var app in apps)
         {
             if (IsNoise(app.Name, app.Id)) continue;
-            if (DocumentNames.Any(word => app.Name.Contains(word, StringComparison.OrdinalIgnoreCase))) continue;
+            if (IsDocumentName(app.Name)) continue;
             if (!app.Id.Contains('!') && app.Target is not null && !fileExists(app.Target)) continue;
             if (app.Target is not null && !targets.Add((app.Target.ToLowerInvariant(), app.Name.ToLowerInvariant()))) continue;
             result.Add(app);
         }
         result.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
         return result;
+    }
+
+    /// <summary>A document shortcut is named like one: the name ends with the document phrase ("Foo Readme"), not "Readme Editor".</summary>
+    internal static bool IsDocumentName(string name)
+    {
+        name = name.Trim();
+        return DocumentNames.Any(word => name.EndsWith(word, StringComparison.OrdinalIgnoreCase) &&
+            (name.Length == word.Length || !char.IsLetterOrDigit(name[name.Length - word.Length - 1])));
     }
 
     internal static bool IsNoise(string name, string id)

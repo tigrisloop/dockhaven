@@ -625,6 +625,9 @@ public sealed class AppGridWindow : OverlayWindow
         PreviewTouchDown += TouchPressed;
         PreviewTouchMove += TouchMoved;
         PreviewTouchUp += TouchReleased;
+        // A lost touch-up (capture taken elsewhere, finger left the window) must not block every later hold.
+        LostTouchCapture += TouchLost;
+        TouchLeave += (sender, e) => { if (ReferenceEquals(e.OriginalSource, this)) TouchLost(sender, e); };
         _hold.Tick += (_, _) =>
         {
             _hold.Stop();
@@ -1167,6 +1170,16 @@ public sealed class AppGridWindow : OverlayWindow
         if (!menuOpened) return;
         e.Handled = true;
         if (e.TouchDevice.Captured == this) e.TouchDevice.Capture(null);
+    }
+
+    private void TouchLost(object? sender, TouchEventArgs e)
+    {
+        // The grid taking the touch itself (for the hold menu) is not a lost touch.
+        if (e.TouchDevice != _touch || e.TouchDevice.Captured == this) return;
+        _hold.Stop();
+        _touch = null;
+        _touchTile = null;
+        _touchMenuOpened = false;
     }
 
     private void OnPressDown(object sender, MouseButtonEventArgs e)

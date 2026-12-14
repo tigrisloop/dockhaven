@@ -13,6 +13,8 @@ internal sealed record UsbArrival(UsbKind Kind, string Name, string PnpId, Guid?
 internal static class UsbDeviceWatcher
 {
     private static readonly TimeSpan ArrivalWindow = TimeSpan.FromSeconds(5);
+    /// <summary>WMI polls intrinsic events by enumerating every matching instance, so a longer interval keeps WmiPrvSE idle.</summary>
+    internal const int PollSeconds = 10;
     private static readonly TimeSpan ReconnectWindow = TimeSpan.FromSeconds(2);
     private static readonly List<ManagementEventWatcher> Watchers = [];
     private static readonly Dictionary<string, DateTime> Recent = new(StringComparer.OrdinalIgnoreCase);
@@ -52,9 +54,9 @@ internal static class UsbDeviceWatcher
         // WMI registration can block, so it never runs on the UI thread.
         _ = Task.Run(() =>
         {
-            Add(generation, "SELECT * FROM __InstanceOperationEvent WITHIN 5 WHERE TargetInstance ISA 'Win32_DiskDrive' AND (TargetInstance.InterfaceType = 'USB' OR " +
+            Add(generation, $"SELECT * FROM __InstanceOperationEvent WITHIN {PollSeconds} WHERE TargetInstance ISA 'Win32_DiskDrive' AND (TargetInstance.InterfaceType = 'USB' OR " +
                 "TargetInstance.MediaType = 'Removable Media' OR TargetInstance.MediaType = 'External hard disk media')");
-            Add(generation, "SELECT * FROM __InstanceCreationEvent WITHIN 5 WHERE TargetInstance ISA 'Win32_PnPEntity' AND TargetInstance.DeviceID LIKE 'USB%' " +
+            Add(generation, $"SELECT * FROM __InstanceCreationEvent WITHIN {PollSeconds} WHERE TargetInstance ISA 'Win32_PnPEntity' AND TargetInstance.DeviceID LIKE 'USB%' " +
                 "AND (TargetInstance.PNPClass = 'WPD' OR TargetInstance.PNPClass = 'MEDIA')");
         });
     }
@@ -94,7 +96,8 @@ internal static class UsbDeviceWatcher
             var removed = kind == UsbKind.Storage && eventType == "__InstanceDeletionEvent";
             if (!removed && eventType != "__InstanceCreationEvent") return;
             var name = DeviceName(Read(device, "Caption"), Read(device, "Name"));
-            var container = kind == UsbKind.Storage ? null : UsbStorage.DeviceContainer(id);
+            // Storage too: the slots of one card reader share a container, so they can be announced once.
+            var container = removed ? null : UsbStorage.DeviceContainer(id);
             _dispatcher?.BeginInvoke(() =>
             {
                 if (generation != _generation) return;
@@ -126,9 +129,15 @@ internal static class UsbDeviceWatcher
     internal static string DeviceName(string? caption, string? name) =>
         !string.IsNullOrWhiteSpace(caption) ? caption.Trim() : name?.Trim() ?? "";
 
-    /// <summary>Groups interfaces by Windows' physical-device container when available.</summary>
+    /// <summary>Groups interfaces by Windows' physical-device container when available (a phone's WPD and audio interfaces are one plug-in).</summary>
     internal static string DedupeKey(UsbKind kind, string pnpId, Guid? container = null) =>
-        kind != UsbKind.Storage && container is { } id && id != Guid.Empty ? $"{kind}:{id:N}" : pnpId;
+        kind != UsbKind.Storage && container is { } id && id != Guid.Empty ? $"usb:{id:N}" : pnpId;
+
+    /// <summary>One plug-in gives one card: the same device key, or interfaces / card-reader slots sharing a physical container.</summary>
+    internal static bool IsSameDevice(UsbArrival shown, UsbArrival arrival) =>
+        string.Equals(DedupeKey(shown.Kind, shown.PnpId, shown.Container),
+            DedupeKey(arrival.Kind, arrival.PnpId, arrival.Container), StringComparison.OrdinalIgnoreCase) ||
+        (shown.Container is { } a && a != Guid.Empty && arrival.Container == a);
 
     internal static void Stop()
     {
