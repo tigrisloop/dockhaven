@@ -56,7 +56,7 @@ internal sealed partial class FilesWindow
         var output = dialog.FileName;
         try
         {
-            await Task.Run(() =>
+            await FileOperations.Tracked(() => Task.Run(() =>
             {
                 using var input = File.OpenRead(path);
                 var dimensions = BitmapDecoder.Create(input, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0];
@@ -78,7 +78,7 @@ internal sealed partial class FilesWindow
                     File.Move(temp, output, overwrite: false);
                 }
                 finally { File.Delete(temp); }
-            });
+            }));
             if (IsVisible) AfterChange(Path.GetDirectoryName(dialog.FileName)!, [dialog.FileName]);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or FormatException or InvalidOperationException)

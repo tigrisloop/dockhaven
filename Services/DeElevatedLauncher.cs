@@ -27,6 +27,9 @@ internal sealed class DeElevatedLauncher : IDisposable
     private const int TokenStatistics = 10, TokenSessionId = 12, TokenLinkedToken = 19, TokenElevation = 20;
     private const int TokenIntegrityLevel = 25;
     private static readonly TimeSpan PipeTimeout = TimeSpan.FromSeconds(30);
+    // The helper starts cold, then queries GitHub (HttpClient allows 20 s) before it replies.
+    private static readonly TimeSpan OfferTimeout = TimeSpan.FromSeconds(90);
+    private const uint ParentExitMilliseconds = 90_000;
 
     private readonly NamedPipeServerStream _pipe;
     private readonly StreamReader _reader;
@@ -88,7 +91,15 @@ internal sealed class DeElevatedLauncher : IDisposable
             var source = new FileInfo(executable);
             var cached = new FileInfo(observer);
             if (!cached.Exists || cached.Length != source.Length || cached.LastWriteTimeUtc != source.LastWriteTimeUtc)
-                File.Copy(executable, observer, overwrite: true);
+            {
+                try { File.Copy(executable, observer, overwrite: true); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // An earlier helper still runs from the shared copy; use its own file instead of failing the check.
+                    observer = Path.Combine(staging, $"Dockhaven.UpdateHelper.{Guid.NewGuid():N}.exe");
+                    File.Copy(executable, observer, overwrite: false);
+                }
+            }
         }
         // The destination is controlled by the signed-in user. Do every write at standard-user integrity.
         if (primary is not null) WindowsIdentity.RunImpersonated(primary, CopyObserver);
@@ -159,7 +170,12 @@ internal sealed class DeElevatedLauncher : IDisposable
 
     internal async Task<Version?> ReadOfferAsync()
     {
-        var response = await ReadResponseAsync(PipeTimeout);
+        string? response;
+        try { response = await ReadResponseAsync(OfferTimeout); }
+        catch (OperationCanceledException)
+        {
+            throw new IOException($"The update helper did not answer within {OfferTimeout.TotalSeconds:0} seconds (slow network or helper start).");
+        }
         if (response == "current") return null;
         if (Version.TryParse(response, out var version) && version.Build >= 0 && version.Revision < 0)
             return version;
@@ -244,7 +260,8 @@ internal sealed class DeElevatedLauncher : IDisposable
         using var writer = new StreamWriter(pipe, new UTF8Encoding(false), leaveOpen: true) { AutoFlush = true };
         using var fixture = Checks.OpenLocalUpdateFixture(Path.GetDirectoryName(executable));
         var repository = ReleaseUpdate.Repository ?? throw new InvalidOperationException("Update feed unavailable.");
-        var running = Version.Parse(AboutWindow.Version);
+        if (!ReleaseUpdate.TryParseBuildVersion(AboutWindow.Version, out var running))
+            throw new InvalidOperationException($"Unrecognized Dockhaven version '{AboutWindow.Version}'.");
         var update = fixture is null ? await ReleaseUpdate.CheckAsync(repository, running, installed: true) :
             await ReleaseUpdate.CheckAsync(fixture, repository, running, installed: true);
         writer.WriteLine(update?.Version.ToString() ?? "current");
@@ -289,7 +306,7 @@ internal sealed class DeElevatedLauncher : IDisposable
         using var proceed = CreateSetupEvent("Proceed", id);
         using var cancel = CreateSetupEvent("Cancel", id);
         int? setupExitCode = null;
-        bool parentExited = false;
+        bool parentExited = false, parentExitedLate = false;
         // The Inno launcher handles UAC and waits for elevated setup. Setup signals Ready before touching files.
         var start = new ProcessStartInfo(setup)
         {
@@ -316,7 +333,7 @@ internal sealed class DeElevatedLauncher : IDisposable
             string? request = await reader.ReadLineAsync();
             if (request != Commit || !sameShell()) return;
             writer.WriteLine(Accepted);
-            parentExited = await Task.Run(() => WaitForSingleObject(parent, 30000) == 0);
+            parentExited = await Task.Run(() => WaitForSingleObject(parent, ParentExitMilliseconds) == 0);
             if (!exitAuthorized.WaitOne(0) || !CanRunInstaller(request, parentExited, sameShell()) || setupExit.IsCompleted)
                 throw new InvalidOperationException("Dockhaven or its original desktop shell changed during the update.");
 
@@ -334,11 +351,12 @@ internal sealed class DeElevatedLauncher : IDisposable
                 // Setup is canceled after the deadline. Wait to reopen until the old process releases its mutex.
                 var result = await Task.Run(() => WaitForSingleObject(parent, uint.MaxValue));
                 parentExited = result == 0;
+                parentExitedLate = parentExited;
             }
             if (ShouldRecoverUpdate(shutdownAuthorized, parentExited, setupExitCode))
             {
                 try { await setupExit; }
-                finally { RecoverUpdate(executable, root, version, setupExitCode); }
+                finally { RecoverUpdate(executable, root, version, setupExitCode, parentExitedLate); }
             }
         }
     }
@@ -359,15 +377,22 @@ internal sealed class DeElevatedLauncher : IDisposable
         throw new InvalidOperationException("The update setup event already exists.");
     }
 
+    /// <summary>A dock that only exited late is not a setup failure, so it must not block this release's automatic updates.</summary>
+    internal static bool ShouldRecordFailedVersion(bool parentExitedLate) => !parentExitedLate;
+
     internal static bool ShouldRecoverUpdate(bool shutdownAuthorized, bool parentExited, int? setupExitCode) =>
         shutdownAuthorized && parentExited && setupExitCode is not (0 or 3010); // 3010 is success with a reboot pending.
 
-    private static void RecoverUpdate(string executable, string directory, Version version, int? setupExitCode)
+    private static void RecoverUpdate(string executable, string directory, Version version, int? setupExitCode,
+        bool parentExitedLate)
     {
         TryDelete(Path.Combine(directory, MarkerName));
-        try { WriteFailedVersion(directory, version); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        { AppLog.Write($"Could not save the failed update version: {ex.Message}"); }
+        if (ShouldRecordFailedVersion(parentExitedLate))
+        {
+            try { WriteFailedVersion(directory, version); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            { AppLog.Write($"Could not save the failed update version: {ex.Message}"); }
+        }
         AppLog.Write($"Update stopped after shutdown (setup exit {setupExitCode?.ToString() ?? "unavailable"}). Reopening Dockhaven.");
         try
         {
@@ -494,9 +519,15 @@ internal sealed class DeElevatedLauncher : IDisposable
                 File.Delete(Path.Combine(directory, SetupName)); // The 1.1.5 updater did not use a staging subfolder.
                 if (legacyOnly) return;
                 // The installer can start the new dock before the observer has released its files.
-                using var lease = new FileStream(Path.Combine(staging, "update.lock"), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
-                File.Delete(Path.Combine(staging, SetupName));
-                File.Delete(Path.Combine(directory, ObserverName));
+                FileStream? lease = null;
+                try { lease = new FileStream(Path.Combine(staging, "update.lock"), FileMode.Open, FileAccess.ReadWrite, FileShare.None); }
+                catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { } // nothing staged
+                using (lease)
+                {
+                    File.Delete(Path.Combine(staging, SetupName));
+                    File.Delete(Path.Combine(directory, ObserverName));
+                    foreach (var extra in Directory.EnumerateFiles(directory, "Dockhaven.UpdateHelper.*.exe").ToList()) File.Delete(extra);
+                }
                 return;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

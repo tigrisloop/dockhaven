@@ -2,8 +2,10 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
@@ -15,7 +17,9 @@ internal enum InstallScope { CurrentUser, AllUsers }
 internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, byte[] Digest)
 {
     private const long MaximumInstallerSize = 256 * 1024 * 1024;
-    private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B7D3F52-1C0E-4C8A-9D6B-5A1E2F7C9D10}_is1";
+    private const string DefaultInstallAppId = "6B7D3F52-1C0E-4C8A-9D6B-5A1E2F7C9D10";
+    private static readonly string UninstallKey = UninstallKeyFor(typeof(ReleaseUpdate).Assembly
+        .GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(item => item.Key == "InstallAppId")?.Value);
     private static readonly HttpClient Client = new()
     {
         Timeout = TimeSpan.FromSeconds(20),
@@ -27,6 +31,17 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
     internal static string? Repository { get; } = typeof(ReleaseUpdate).Assembly
         .GetCustomAttributes<AssemblyMetadataAttribute>()
         .FirstOrDefault(item => item.Key == "UpdateRepository")?.Value;
+
+    /// <summary>Uninstall key of the installer. QA builds pass /p:InstallAppId=&lt;guid&gt; to match an installer built with /DDockhavenAppId.</summary>
+    internal static string UninstallKeyFor(string? appId) =>
+        $@"Software\Microsoft\Windows\CurrentVersion\Uninstall\{{{(Guid.TryParse(appId, out var id) ? id.ToString("D").ToUpperInvariant() : DefaultInstallAppId)}}}_is1";
+
+    /// <summary>Parses a build version that may carry a prerelease or build suffix ("1.2.0-beta1+sha").</summary>
+    internal static bool TryParseBuildVersion(string? text, out Version version)
+    {
+        var end = text?.IndexOfAny(['-', '+']) ?? -1;
+        return Version.TryParse(end >= 0 ? text![..end] : text, out version!);
+    }
 
     internal static bool IsRepository(string? repository) => repository is not null &&
         Regex.IsMatch(repository, @"\A[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+\z") &&
@@ -50,9 +65,7 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
             using var key = root.OpenSubKey(UninstallKey);
             if (key is null) return (null, true);
             var value = key.GetValue("InstallLocation", null, RegistryValueOptions.DoNotExpandEnvironmentNames);
-            return value is string directory && Path.IsPathFullyQualified(directory)
-                ? (directory, true)
-                : (null, false);
+            return ParseInstallLocation(value);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
         {
@@ -60,6 +73,10 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
             return (null, false);
         }
     }
+
+    /// <summary>A key without a usable location does not belong to this copy; only a failed read is unreadable.</summary>
+    internal static (string? Directory, bool Readable) ParseInstallLocation(object? value) =>
+        value is string directory && Path.IsPathFullyQualified(directory) ? (directory, true) : (null, true);
 
     internal static InstallScope? ResolveInstallScope(string? executable, string? userDirectory, string? machineDirectory,
         out bool ambiguous, bool userReadable = true, bool machineReadable = true)
@@ -72,8 +89,8 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
             if (string.IsNullOrWhiteSpace(directory) || !Path.IsPathFullyQualified(directory)) return false;
             try
             {
-                return string.Equals(Path.GetFullPath(Path.Combine(directory, "Dockhaven.exe")),
-                    executable, StringComparison.OrdinalIgnoreCase);
+                return executable is not null && string.Equals(CanonicalPath(Path.Combine(directory, "Dockhaven.exe")),
+                    CanonicalPath(executable), StringComparison.OrdinalIgnoreCase);
             }
             catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException) { return false; }
         }
@@ -84,6 +101,31 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
         if (machineMatches) return InstallScope.AllUsers;
         return userMatches ? InstallScope.CurrentUser : null;
     }
+
+    /// <summary>Full path with 8.3 names, junctions, SUBST and mapped drives resolved when the file exists.</summary>
+    internal static string CanonicalPath(string path)
+    {
+        var full = Path.GetFullPath(path);
+        try
+        {
+            using var handle = File.OpenHandle(full, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var buffer = new StringBuilder(1024);
+            var length = GetFinalPathNameByHandleW(handle, buffer, (uint)buffer.Capacity, 0);
+            if (length is > 0 and < 1024)
+            {
+                var final = buffer.ToString();
+                if (final.StartsWith(@"\\?\UNC\", StringComparison.Ordinal)) return @"\\" + final[8..];
+                if (final.StartsWith(@"\\?\", StringComparison.Ordinal)) return final[4..];
+                return final;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException) { }
+        return full;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern uint GetFinalPathNameByHandleW(Microsoft.Win32.SafeHandles.SafeFileHandle file, StringBuilder path,
+        uint length, uint flags);
 
     internal static bool CanPrepare(bool background, InstallScope scope, Version offer, Version? failed) =>
         !background || (scope == InstallScope.CurrentUser && (failed is null || offer > failed));

@@ -32,7 +32,21 @@ internal static class FileOperations
 
     /// <summary>To the Recycle Bin, or gone for good when <paramref name="permanently"/> (Windows asks first).</summary>
     public static Task<bool> DeleteAsync(IReadOnlyList<string> paths, bool permanently, nint owner) =>
-        RunAsync(Delete, paths, null, owner, permanently ? (ushort)0 : (ushort)(AllowUndo | WantNukeWarning));
+        Tracked(() => RunAsync(Delete, paths, null, owner, permanently ? (ushort)0 : (ushort)(AllowUndo | WantNukeWarning)));
+
+    private static int _background;
+
+    /// <summary>True while a delete, zip, unzip or image conversion runs without a transfer job; an automatic update waits for it.</summary>
+    internal static bool HasBackgroundWork => Volatile.Read(ref _background) > 0;
+
+    internal static async Task<T> Tracked<T>(Func<Task<T>> work)
+    {
+        Interlocked.Increment(ref _background);
+        try { return await work(); }
+        finally { Interlocked.Decrement(ref _background); }
+    }
+
+    internal static Task Tracked(Func<Task> work) => Tracked(async () => { await work(); return true; });
 
     /// <summary>Which Windows file engine copy and move use.</summary>
     internal static TransferEngine Engine => EngineOverride ?? (Application.Current as App)?.Prefs?.TransferEngine ?? Preferences.DefaultTransferEngine;
@@ -265,7 +279,7 @@ internal static class FileOperations
 
     // ---- Zip (built into .NET, no extra code shipped) -------------------------------------------
 
-    public static Task<string?> ZipAsync(IReadOnlyList<string> paths, string folder) => Task.Run(() =>
+    public static Task<string?> ZipAsync(IReadOnlyList<string> paths, string folder) => Tracked(() => Task.Run(() =>
     {
         try
         {
@@ -289,9 +303,9 @@ internal static class FileOperations
         {
             return null;
         }
-    });
+    }));
 
-    public static Task<string?> UnzipAsync(string zip) => Task.Run(() =>
+    public static Task<string?> UnzipAsync(string zip) => Tracked(() => Task.Run(() =>
     {
         try
         {
@@ -303,7 +317,7 @@ internal static class FileOperations
         {
             return (string?)null;
         }
-    });
+    }));
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct FileOperation

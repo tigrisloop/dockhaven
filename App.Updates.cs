@@ -50,7 +50,7 @@ public partial class App
         bool DeferAutomaticUpdate()
         {
             // A running copy or move must finish before Dockhaven restarts.
-            if (Files.TransferList.HasActiveJobs)
+            if (Files.TransferList.HasActiveJobs || Files.FileOperations.HasBackgroundWork)
             {
                 if (background) _deferScheduledUpdate = true;
                 else Show(T("A file copy or move is still running. Try the update again when it finishes.",
@@ -188,10 +188,10 @@ public partial class App
     {
         try
         {
-            if (DeElevatedLauncher.IsElevated() || !Version.TryParse(AboutWindow.Version, out var running)) return;
+            if (DeElevatedLauncher.IsElevated() || !ReleaseUpdate.TryParseBuildVersion(AboutWindow.Version, out var running)) return;
             bool updated = DeElevatedLauncher.TakeMarker(UpdateDirectory, running, DateTimeOffset.UtcNow, out bool wasElevated);
-            if (updated || _failedUpdateOnRestart is null)
-                _ = DeElevatedLauncher.CleanStagedUpdateAsync(UpdateDirectory, legacyOnly: !updated);
+            // Staged files are removed at every start; the helper's lock and open EXE keep a live handoff safe.
+            _ = DeElevatedLauncher.CleanStagedUpdateAsync(UpdateDirectory);
             if (!updated || !wasElevated) return;
         }
         catch (Win32Exception ex) { AppLog.Write($"Could not check update restart notice: {ex.Message}"); return; }

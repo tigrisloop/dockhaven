@@ -21,6 +21,9 @@
   <ItemGroup Condition="'$(UpdateRepository)' != ''">
     <AssemblyMetadata Include="UpdateRepository" Value="$(UpdateRepository)" />
   </ItemGroup>
+  <ItemGroup Condition="'$(InstallAppId)' != ''">
+    <AssemblyMetadata Include="InstallAppId" Value="$(InstallAppId)" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     <Compile Remove="Recovery/**/*.cs" />

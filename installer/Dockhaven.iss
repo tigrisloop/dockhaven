@@ -73,7 +73,7 @@ Source: "{#SourceDir}\Dockhaven.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\Dockhaven Recovery.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "taskbar-defaults.json"; DestDir: "{localappdata}\{#DockhavenGroup}"; DestName: "settings.json"; Flags: onlyifdoesntexist uninsneveruninstall; Tasks: replacetaskbar
+Source: "taskbar-defaults.json"; DestDir: "{localappdata}\Dockhaven"; DestName: "settings.json"; Flags: onlyifdoesntexist uninsneveruninstall; Tasks: replacetaskbar
 
 [Icons]
 Name: "{group}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; IconFilename: "{app}\Dockhaven.exe"; AppUserModelID: "{#DockhavenShellId}"; Check: not IsPortable
@@ -302,7 +302,7 @@ end;
 
 function HasNoDockhavenSettings(): Boolean;
 begin
-  Result := not FileExists(ExpandConstant('{localappdata}\{#DockhavenGroup}\settings.json'));
+  Result := not FileExists(ExpandConstant('{localappdata}\Dockhaven\settings.json'));
 end;
 
 function UsePerUserTasks(): Boolean;
@@ -458,7 +458,13 @@ var
 begin
   if CurUninstallStep = usUninstall then begin
     FindSignedInProfile();
-    if not CanUseSignedInProfile then exit;
+    if not CanUseSignedInProfile then begin
+      { Another account is signed in: remove this app's startup entry from that user's loaded hive. }
+      if (ShellUserSid <> '') and RegQueryStringValue(HKU, ShellUserSid + '' + RunKey, '{#DockhavenShellId}', Command) and
+         IsThisStartup(Command) then
+        RegDeleteValue(HKU, ShellUserSid + '' + RunKey, '{#DockhavenShellId}');
+      exit;
+    end;
     if RegQueryStringValue(HKCU, RunKey, '{#DockhavenShellId}', Command) then begin
       if IsThisStartup(Command) then RemoveThisStartup()
       else OtherStartupCommand := Command;
