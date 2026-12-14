@@ -103,6 +103,22 @@ public class ScreenReaderAuditTests
                 var pixels = new byte[64 * 64 * 4];
                 frame.CopyPixels(pixels, 64 * 4, 0);
                 Assert.True(Enumerable.Range(0, 64 * 64).Count(i => pixels[i * 4 + 3] != 0) > 30);
+                // Glass quality: each level writes the shared surface values and raises the alpha of the dense-text materials.
+                foreach (var theme in new[] { AppTheme.Dark, AppTheme.Light })
+                foreach (var quality in new[] { 0, 1, 2 })
+                {
+                    GlassQuality.Set(quality);
+                    ThemeManager.Apply(theme, 0.1, ThemeStyles.Glass);
+                    var level = GlassQuality.Effective;
+                    var tint = (System.Windows.Media.Color)app.Resources["SurfaceTint"];
+                    Assert.Equal(GlassQuality.DenseAlpha(theme, level), tint.A);
+                    Assert.True(((System.Windows.Media.SolidColorBrush)app.Resources["SettingsGlassMaterial"]).Color.A >= GlassQuality.DenseAlpha(theme, level));
+                    Assert.True(((System.Windows.Media.LinearGradientBrush)app.Resources["MenuMaterial"]).GradientStops.All(stop => stop.Color.A >= GlassQuality.MenuAlpha(theme, level)));
+                    Assert.True(((System.Windows.Media.Color)app.Resources["PanelFrostTint"]).A >= GlassQuality.DenseAlpha(theme, level));
+                    if (level == GlassLevel.Solid) Assert.Equal(0xFF, ((System.Windows.Media.LinearGradientBrush)app.Resources["DockMaterial"]).GradientStops[0].Color.A);
+                }
+                GlassQuality.Set(0);
+                ThemeManager.Apply(AppTheme.Dark, 0.9, ThemeStyles.Glass);
             }
             catch (Exception ex) { error = ex; }
         });
