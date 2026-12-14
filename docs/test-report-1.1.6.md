@@ -120,3 +120,11 @@ The Release build completed with zero warnings and errors. The test project pass
 - **Weather.** A missing time in the backup forecast is a FormatException, so the retry logic handles it. **USB toast.** All volumes of a drive are collected, free space is read off the UI thread, WMI collections are disposed and nothing is shown for a toast that has closed. **Glass.** The compact dock and the full dock's video branch honour the effective quality (Solid stays Solid).
 - Not verified here: the wallpaper switching and rotation fixes need a real video, two displays and an interactive desktop; the USB toast changes need a multi-partition drive. Unit tests: 494 passed (new tests added for every pure rule above). The full `--check` suite was not run in this stream.
 
+
+## 2026-12-14 · Merged build after the Opus and Astra review
+
+- **Reviews:** Opus 5.5 (SHIP AFTER FIXES) and GPT-6.3 Astra (HOLD). Their findings are in the release notes below; blockers B1 (installer scope), B2 (update recovery), B3 (prayer settings crash) and B4 (Explorer Undo) were fixed in streams D and E and merged.
+- **Unit tests:** 504 pass. **Language files:** 37, 0 problems. **Release build:** 0 errors.
+- **Explorer Undo (B4):** `--check-explorer-undo` passed twice on this PC (Windows 11 build 26200) for both the COM and classic engines. COM stays the default; `TransferEngine=Classic` in settings.json is the fallback. Owner still checks Undo on a normal desktop.
+- **Desktop suite on the merged build:** three runs each reached 86 to 87 of about 88 checks. A different focus or input-injection check failed each time (Genie, Alt+Tab with Task Manager, transparent-area click, dock click on an elevated Task Manager). The earlier release candidate fails the same kind of check on this PC while a game launcher is in the foreground and an elevated Task Manager is left open, so these are treated as environment until a run on an idle PC passes 88 of 88. A real crash found by the suite (Settings wallpaper page rebuild) was fixed.
+- **Still owner-only:** the elevated automatic update (per-user and all-users, including refusing UAC), real USB drive, Windows 10, two physical displays with real playback, touch hold, themes and high contrast, Explorer Undo on a normal desktop, and a quiet-PC desktop suite run.
