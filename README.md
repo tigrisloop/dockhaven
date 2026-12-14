@@ -53,6 +53,8 @@ Choose any screen edge. The dock scales to fit, keeps maximized windows clear an
 
 Choose a light or dark theme, adjust glass opacity and use a still image or video as your wallpaper. Add rain, snow, stars, fireflies, rays, fireworks, confetti, bubbles, comets or a walking cat. Video wallpaper and effects pause while a full-screen app is in front.
 
+Import your own videos into a wallpaper library, give each display its own file with Fill, Fit or Span, and rotate them in playlists: [illustrated walkthrough](docs/wallpaper-walkthrough.md).
+
 <p align="center">
   <img src="docs/media/themes.webp" alt="Theme palettes, animated wallpaper and dock effects including rain, fireworks and a walking cat" width="640" />
 </p>

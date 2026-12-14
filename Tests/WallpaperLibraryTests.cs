@@ -462,3 +462,58 @@ public sealed class WallpaperLibraryTests : IDisposable
         Assert.False(facts.Value.HasPicture);
     }
 }
+
+public sealed class WallpaperLibraryPanelTests
+{
+    private static void OnStaThread(Action action)
+    {
+        Exception? failure = null;
+        var thread = new Thread(() => { try { action(); } catch (Exception ex) { failure = ex; } });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        if (failure is not null) throw new Xunit.Sdk.XunitException(failure.ToString());
+    }
+
+    [Fact]
+    public void ThePageBuildsWithVideosPlaylistsAndARememberedDisplayThatIsNotConnected()
+    {
+        var folder = Directory.CreateTempSubdirectory("dockhaven-panel-");
+        try
+        {
+            var library = new WallpaperLibrary(Path.Combine(folder.FullName, "library.json"));
+            var file = Path.Combine(folder.FullName, "clip.mp4");
+            File.WriteAllText(file, "x");
+            var video = library.Add(file, new VideoFacts(1920, 1080, 12, 1000, 30), DateTime.UtcNow);
+            library.Add(Path.Combine(folder.FullName, "moved.mp4"), default, DateTime.UtcNow); // a file that is gone
+            library.Assign("path:unplugged-display", "Old monitor", video.Id, WallpaperFit.Fit);
+            library.AddPlaylist("Mix").VideoIds.Add(video.Id);
+            WallpaperLibrary.UseForTests(library);
+            OnStaThread(() =>
+            {
+                var panel = new Dockhaven.WallpaperLibraryPanel(new System.Windows.Window(), _ => true, () => new Dockhaven.Models.DockSettings());
+                panel.Measure(new System.Windows.Size(900, 2000));
+                Assert.True(panel.DesiredSize.Height > 200);
+            });
+        }
+        finally
+        {
+            WallpaperLibrary.UseForTests(null);
+            folder.Delete(recursive: true);
+        }
+    }
+}
+
+public sealed class DisplayIdentityTests
+{
+    [Fact]
+    public void ConnectedDisplaysHaveAStableKeyThatIsNeverTheirNumber()
+    {
+        var first = Dockhaven.Services.DisplayIdentity.Connected();
+        var second = Dockhaven.Services.DisplayIdentity.Connected();
+
+        Assert.Equal(first.Select(d => d.Key), second.Select(d => d.Key));
+        Assert.All(first.Where(d => d.Key is not null), d => Assert.Matches("^(path|edid):", d.Key!));
+        Assert.All(first, d => Assert.DoesNotContain("DISPLAY1", d.Key ?? "", StringComparison.OrdinalIgnoreCase));
+    }
+}
