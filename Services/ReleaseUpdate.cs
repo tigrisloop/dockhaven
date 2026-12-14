@@ -2,6 +2,7 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Reflection;
+using System.Security;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -31,23 +32,40 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
         Regex.IsMatch(repository, @"\A[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+\z") &&
         repository.Split('/')[1] is not ("." or "..");
 
-    internal static bool IsInstalled() => GetInstallScope() is not null;
-
-    internal static InstallScope? GetInstallScope()
+    internal static InstallScope? GetInstallScope(string? executable, out bool uncertain)
     {
-        using var user = Registry.CurrentUser.OpenSubKey(UninstallKey);
-        using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine,
-            Environment.Is64BitOperatingSystem ? RegistryView.Registry64 : RegistryView.Registry32);
-        using var allUsers = machine.OpenSubKey(UninstallKey);
-        return ResolveInstallScope(Environment.ProcessPath,
-            user?.GetValue("InstallLocation") as string, allUsers?.GetValue("InstallLocation") as string);
+        var user = ReadInstallLocation(RegistryHive.CurrentUser);
+        var machine = ReadInstallLocation(RegistryHive.LocalMachine);
+        uncertain = !user.Readable || !machine.Readable;
+        return ResolveInstallScope(executable, user.Directory, machine.Directory, user.Readable, machine.Readable);
     }
 
-    internal static InstallScope? ResolveInstallScope(string? executable, string? userDirectory, string? machineDirectory)
+    private static (string? Directory, bool Readable) ReadInstallLocation(RegistryHive hive)
     {
+        try
+        {
+            using var root = RegistryKey.OpenBaseKey(hive,
+                Environment.Is64BitOperatingSystem ? RegistryView.Registry64 : RegistryView.Registry32);
+            using var key = root.OpenSubKey(UninstallKey);
+            if (key is null) return (null, true);
+            var value = key.GetValue("InstallLocation", null, RegistryValueOptions.DoNotExpandEnvironmentNames);
+            return value is string directory && Path.IsPathFullyQualified(directory)
+                ? (directory, true)
+                : (null, false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+        {
+            AppLog.Write($"Could not read the {hive} Dockhaven registration: {ex.Message}");
+            return (null, false);
+        }
+    }
+
+    internal static InstallScope? ResolveInstallScope(string? executable, string? userDirectory, string? machineDirectory,
+        bool userReadable = true, bool machineReadable = true)
+    {
+        if (!userReadable || !machineReadable) return null;
         bool Matches(string? directory) => !string.IsNullOrWhiteSpace(directory) && Path.IsPathFullyQualified(directory) &&
             string.Equals(Path.Combine(Path.TrimEndingDirectorySeparator(directory), "Dockhaven.exe"), executable, StringComparison.OrdinalIgnoreCase);
-        // When both keys reference this exact folder, the machine registration owns it.
         if (Matches(machineDirectory)) return InstallScope.AllUsers;
         return Matches(userDirectory) ? InstallScope.CurrentUser : null;
     }

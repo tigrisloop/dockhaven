@@ -1002,6 +1002,8 @@
  "UsbToastFree": "{0}免费",
  "AboutInstalled": "已安裝",
  "AboutPortable": "隨身攜帶",
+ "AboutUpdateScopeUnknown": "Dockhaven 無法驗證此安裝。使用最新設定安裝更新並選擇現有安裝範圍。",
+ "UpdateRecovery": "Dockhaven 無法完成更新。如果它沒有重新打開，請從「開始」打開 Dockhaven。若要重試，請執行最新的安裝程式並選擇現有的安裝範圍。如果 Windows 工作列遺失，請從開始開啟 Dockhaven 恢復。",
  "AboutCopyVersion": "複製版本",
  "AboutCheckNow": "檢查更新",
  "AboutChecking": "正在檢查...",

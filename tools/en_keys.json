@@ -1063,6 +1063,8 @@
  "UsbToastFree": "{0} free",
  "AboutInstalled": "Installed",
  "AboutPortable": "Portable",
+ "AboutUpdateScopeUnknown": "Dockhaven could not verify this installation. Install updates using the latest setup and choose your existing install scope.",
+ "UpdateRecovery": "Dockhaven could not finish updating. If it did not reopen, open Dockhaven from Start. To retry, run the latest setup and choose your existing install scope. If the Windows taskbar is missing, open Dockhaven Recovery from Start.",
  "AboutCopyVersion": "Copy version",
  "AboutCheckNow": "Check for updates",
  "AboutChecking": "Checking…",

@@ -1021,6 +1021,8 @@
  "UsbToastFree": "{0} besplatno",
  "AboutInstalled": "Instaliran",
  "AboutPortable": "Portable",
+ "AboutUpdateScopeUnknown": "Dockhaven nije mogao da potvrdi ovu instalaciju. Instalirajte ažuriranja koristeći najnovije podešavanje i odaberite postojeći obim instalacije.",
+ "UpdateRecovery": "Dockhaven nije mogao da završi ažuriranje. Ako se nije ponovo otvorio, otvorite Dockhaven sa Start. Da biste pokušali ponovo, pokrenite najnoviju postavku i odaberite postojeći obim instalacije. Ako Vindovs traka zadataka nedostaje, otvorite Dockhaven Recoveri from Start.",
  "AboutCopyVersion": "Kopiraj verziju",
  "AboutCheckNow": "Proverite ažuriranja",
  "AboutChecking": "Proverava se…",

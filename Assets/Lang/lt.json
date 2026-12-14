@@ -1021,6 +1021,8 @@
  "UsbToastFree": "{0} nemokama",
  "AboutInstalled": "Įdiegta",
  "AboutPortable": "Nešiojami",
+ "AboutUpdateScopeUnknown": "Dockhaven negalėjo patikrinti šio diegimo. Įdiekite naujinimus naudodami naujausią sąranką ir pasirinkite esamą diegimo sritį.",
+ "UpdateRecovery": "Dockhaven nepavyko užbaigti atnaujinimo. Jei jis neatsidarė iš naujo, atidarykite Dockhaven iš pradžios. Jei norite bandyti dar kartą, paleiskite naujausią sąranką ir pasirinkite esamą diegimo sritį. Jei trūksta Windows užduočių juostos, atidarykite Dockhaven Recovery from Start.",
  "AboutCopyVersion": "Kopijuoti versiją",
  "AboutCheckNow": "Patikrinkite, ar nėra atnaujinimų",
  "AboutChecking": "Tikrinama…",

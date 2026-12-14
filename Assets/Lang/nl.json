@@ -1010,6 +1010,8 @@
  "UsbToastFree": "{0} gratis",
  "AboutInstalled": "Geïnstalleerd",
  "AboutPortable": "Draagbaar",
+ "AboutUpdateScopeUnknown": "Dockhaven kon deze installatie niet verifiëren. Installeer updates met de nieuwste installatie en kies uw bestaande installatiebereik.",
+ "UpdateRecovery": "Dockhaven kon het updaten niet voltooien. Als het niet opnieuw werd geopend, opent u Dockhaven vanuit Start. Om het opnieuw te proberen, voert u de nieuwste installatie uit en kiest u uw bestaande installatiebereik. Als de Windows-taakbalk ontbreekt, opent u Dockhaven Herstel vanaf Start.",
  "AboutCopyVersion": "Kopieer versie",
  "AboutCheckNow": "Controleer op updates",
  "AboutChecking": "Controleren…",

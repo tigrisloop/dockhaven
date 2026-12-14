@@ -1012,6 +1012,8 @@
  "UsbToastFree": "{0} grátis",
  "AboutInstalled": "Instalado",
  "AboutPortable": "Portátil",
+ "AboutUpdateScopeUnknown": "Dockhaven não pôde verificar esta instalação. Instale atualizações usando a configuração mais recente e escolha o escopo de instalação existente.",
+ "UpdateRecovery": "Dockhaven não conseguiu terminar a atualização. Se não reabrir, abra Dockhaven em Iniciar. Para tentar novamente, execute a configuração mais recente e escolha o escopo de instalação existente. Se a barra de tarefas do Windows estiver faltando, abra Dockhaven Recuperação desde o início.",
  "AboutCopyVersion": "Copiar versão",
  "AboutCheckNow": "Verifique se há atualizações",
  "AboutChecking": "Verificando…",

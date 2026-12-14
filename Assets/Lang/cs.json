@@ -1021,6 +1021,8 @@
  "UsbToastFree": "{0} zdarma",
  "AboutInstalled": "Instalováno",
  "AboutPortable": "Přenosný",
+ "AboutUpdateScopeUnknown": "Dockhaven nemohl ověřit tuto instalaci. Nainstalujte aktualizace pomocí nejnovější instalace a vyberte stávající rozsah instalace.",
+ "UpdateRecovery": "Dockhaven nemohl dokončit aktualizaci. Pokud se znovu neotevře, otevřete Dockhaven ze Start. Chcete-li to zkusit znovu, spusťte nejnovější instalaci a vyberte existující rozsah instalace. Pokud hlavní panel Windows chybí, otevřete Dockhaven Recovery from Start.",
  "AboutCopyVersion": "Kopírovat verzi",
  "AboutCheckNow": "Zkontrolujte aktualizace",
  "AboutChecking": "Kontrola…",

@@ -1011,6 +1011,8 @@
  "UsbToastFree": "{0} miễn phí",
  "AboutInstalled": "Đã cài đặt",
  "AboutPortable": "Di động",
+ "AboutUpdateScopeUnknown": "Dockhaven không thể xác minh cài đặt này. Cài đặt các bản cập nhật bằng cách sử dụng thiết lập mới nhất và chọn phạm vi cài đặt hiện có của bạn.",
+ "UpdateRecovery": "Dockhaven không thể hoàn tất cập nhật. Nếu nó không mở lại, hãy mở Dockhaven từ Bắt đầu. Để thử lại, hãy chạy thiết lập mới nhất và chọn phạm vi cài đặt hiện tại của bạn. Nếu thanh tác vụ Windows bị thiếu, hãy mở Dockhaven Recovery from Start.",
  "AboutCopyVersion": "Sao chép phiên bản",
  "AboutCheckNow": "Kiểm tra các bản cập nhật",
  "AboutChecking": "Đang kiểm tra…",

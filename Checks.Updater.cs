@@ -107,12 +107,12 @@ internal static partial class Checks
         log.WriteLine("PASS release updater selected installed and portable assets, skipped old and prerelease versions, verified SHA-256 and rejected tampered assets.");
     }
 
-    internal static HttpClient? OpenLocalUpdateFixture()
+    internal static HttpClient? OpenLocalUpdateFixture(string? installDirectory = null)
     {
 #if DOCKHAVEN_UPDATE_TEST
         // Both Windows tokens see the same test-only sidecar next to the installed test build.
         // Its two lines are the target version and the absolute local path of the test installer.
-        string fixture = Path.Combine(AppContext.BaseDirectory, "Dockhaven.UpdateTest.txt");
+        string fixture = Path.Combine(installDirectory ?? AppContext.BaseDirectory, "Dockhaven.UpdateTest.txt");
         if (!File.Exists(fixture)) return null;
         if (File.ReadAllLines(fixture) is not [var version, var installer] ||
             !Version.TryParse(version, out var target) || target.Build < 0 || target.Revision >= 0 ||

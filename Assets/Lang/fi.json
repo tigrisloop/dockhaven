@@ -1011,6 +1011,8 @@
  "UsbToastFree": "{0} ilmainen",
  "AboutInstalled": "Asennettu",
  "AboutPortable": "Kannettava",
+ "AboutUpdateScopeUnknown": "Dockhaven ei voinut vahvistaa tätä asennusta. Asenna päivitykset käyttämällä viimeisintä asennusta ja valitse nykyinen asennusalue.",
+ "UpdateRecovery": "Dockhaven ei voinut päivittää loppuun. Jos se ei avautunut uudelleen, avaa Dockhaven Startista. Yritä uudelleen suorittamalla uusin asennus ja valitsemalla nykyinen asennusalue. Jos Windowsin tehtäväpalkki puuttuu, avaa Dockhaven Recovery from Start.",
  "AboutCopyVersion": "Kopioi versio",
  "AboutCheckNow": "Tarkista päivitykset",
  "AboutChecking": "Tarkistetaan…",

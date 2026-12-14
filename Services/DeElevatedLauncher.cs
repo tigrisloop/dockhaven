@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
 using System.Runtime.InteropServices;
@@ -22,7 +23,6 @@ internal sealed class DeElevatedLauncher : IDisposable
     private const uint QueryProcess = 0x1000;
     private const uint Synchronize = 0x100000;
     private const uint WaitTimeout = 258;
-    private const uint CreateSuspended = 4;
     private const int TokenStatistics = 10, TokenSessionId = 12, TokenLinkedToken = 19, TokenElevation = 20;
     private const int TokenIntegrityLevel = 25;
     private static readonly TimeSpan PipeTimeout = TimeSpan.FromSeconds(30);
@@ -62,70 +62,94 @@ internal sealed class DeElevatedLauncher : IDisposable
         !elevated && expectedSession == session && expectedLogon == logon &&
         Decide(true, expectedSid, sid) == LaunchDecision.UseShellUser;
 
-    internal static async Task<DeElevatedLauncher> ConnectAsync()
+    internal static async Task<DeElevatedLauncher> ConnectAsync(bool elevated)
     {
         using var current = WindowsIdentity.GetCurrent();
-        using var linked = ReadLinkedToken(current.AccessToken);
+        using var linked = elevated ? ReadLinkedToken(current.AccessToken) : null;
+        var expected = linked ?? current.AccessToken;
         uint shellPid = ShellPid();
         using var shell = OpenProcess(QueryProcess | Synchronize, false, shellPid);
         if (shell.IsInvalid) throw NativeError("Cannot open the desktop shell");
         using var shellToken = ProcessToken(shell, TokenQuery | 2);
-        RequireSameStandardLogon(linked, shellToken);
-        if (ReadInt(current.AccessToken, TokenSessionId) != ReadInt(linked, TokenSessionId) ||
-            TokenSid(current.AccessToken) != TokenSid(linked))
+        RequireSameStandardLogon(expected, shellToken);
+        if (ReadInt(current.AccessToken, TokenSessionId) != ReadInt(expected, TokenSessionId) ||
+            TokenSid(current.AccessToken) != TokenSid(expected))
             throw new InvalidOperationException("The linked token is from a different user or Windows session.");
 
-        if (!DuplicateTokenEx(shellToken, LaunchToken, 0, 2, 1, out var primary))
-            throw NativeError("Cannot duplicate the standard shell token");
-        using (primary)
+        using var primary = elevated ? DuplicateStandardToken(shellToken, expected) : null;
+        var executable = Environment.ProcessPath ?? throw new InvalidOperationException("Dockhaven path unavailable.");
+        var staging = Path.Combine(App.DataDirectory, "updates");
+        // Installed builds are self-contained single files. Run a copy so setup can replace the installed EXE.
+        var observer = Path.Combine(staging, "Dockhaven.UpdateHelper.exe");
+        void CopyObserver()
         {
-            RequireSameStandardLogon(linked, primary);
-            var executable = Environment.ProcessPath ?? throw new InvalidOperationException("Dockhaven path unavailable.");
-            string id = Guid.NewGuid().ToString("N");
-            var security = new PipeSecurity();
-            security.AddAccessRule(new PipeAccessRule(current.User!, PipeAccessRights.ReadWrite | PipeAccessRights.Synchronize,
+            Directory.CreateDirectory(staging);
+            File.Copy(executable, observer, overwrite: true);
+        }
+        // The destination is controlled by the signed-in user. Do every write at standard-user integrity.
+        if (primary is not null) WindowsIdentity.RunImpersonated(primary, CopyObserver);
+        else CopyObserver();
+        string id = Guid.NewGuid().ToString("N");
+        var security = new PipeSecurity();
+        security.AddAccessRule(new PipeAccessRule(current.User!, PipeAccessRights.ReadWrite | PipeAccessRights.Synchronize,
+            AccessControlType.Allow));
+        var pipe = NamedPipeServerStreamAcl.Create(PipeName(id), PipeDirection.InOut, 1,
+            PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, security);
+        DeElevatedLauncher? handoff = null;
+        EventWaitHandle? exitAuthorized = null;
+        try
+        {
+            var eventSecurity = new EventWaitHandleSecurity();
+            eventSecurity.AddAccessRule(new EventWaitHandleAccessRule(current.User!, EventWaitHandleRights.FullControl,
                 AccessControlType.Allow));
-            var pipe = NamedPipeServerStreamAcl.Create(PipeName(id), PipeDirection.InOut, 1,
-                PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, security);
-            DeElevatedLauncher? handoff = null;
-            EventWaitHandle? exitAuthorized = null;
-            try
+            exitAuthorized = EventWaitHandleAcl.Create(false, EventResetMode.ManualReset, EventName(id), out bool created,
+                eventSecurity);
+            if (!created) throw new InvalidOperationException("The update shutdown event already exists.");
+            if (ShellPid() != shellPid || WaitForSingleObject(shell, 0) != WaitTimeout)
+                throw new InvalidOperationException("The desktop shell changed during update handoff.");
+            var startup = new StartupInfo { Size = Marshal.SizeOf<StartupInfo>(), Desktop = @"winsta0\default" };
+            var command = new StringBuilder(BuildCommandLine(observer,
+                [HelperSwitch, id, Environment.ProcessId.ToString(), shellPid.ToString()]));
+            bool started = primary is not null
+                ? CreateProcessWithTokenW(primary, 0, observer, command, 0, 0, staging, ref startup, out var child)
+                : CreateProcessW(observer, command, 0, 0, false, 0, 0, staging, ref startup, out child);
+            if (!started) throw NativeError("Cannot launch the standard-user update helper");
+            using var process = new SafeProcessHandle(child.Process, ownsHandle: true);
+            using var thread = new SafeWaitHandle(child.Thread, ownsHandle: true);
+            using var timeout = new CancellationTokenSource(PipeTimeout);
+            await pipe.WaitForConnectionAsync(timeout.Token);
+            if (!GetNamedPipeClientProcessId(pipe.SafePipeHandle, out var clientPid) || clientPid != child.ProcessId)
+                throw new InvalidOperationException("Unexpected update helper pipe client.");
+            var shellReference = OpenProcess(Synchronize, false, shellPid);
+            handoff = new(pipe, exitAuthorized, shellReference, shellPid);
+            handoff.RequireLiveShell();
+            return handoff;
+        }
+        catch
+        {
+            if (handoff is null)
             {
-                var eventSecurity = new EventWaitHandleSecurity();
-                eventSecurity.AddAccessRule(new EventWaitHandleAccessRule(current.User!, EventWaitHandleRights.FullControl,
-                    AccessControlType.Allow));
-                exitAuthorized = EventWaitHandleAcl.Create(false, EventResetMode.ManualReset, EventName(id), out bool created,
-                    eventSecurity);
-                if (!created) throw new InvalidOperationException("The update shutdown event already exists.");
-                if (ShellPid() != shellPid || WaitForSingleObject(shell, 0) != WaitTimeout)
-                    throw new InvalidOperationException("The desktop shell changed during update handoff.");
-                var startup = new StartupInfo { Size = Marshal.SizeOf<StartupInfo>(), Desktop = @"winsta0\default" };
-                var command = BuildCommandLine(executable,
-                    [HelperSwitch, id, Environment.ProcessId.ToString(), shellPid.ToString()]);
-                if (!CreateProcessWithTokenW(primary, 0, executable, new StringBuilder(command), 0, 0,
-                        Path.GetDirectoryName(executable)!, ref startup, out var child))
-                    throw NativeError("Cannot launch the standard-user update helper");
-                using var process = new SafeProcessHandle(child.Process, ownsHandle: true);
-                using var thread = new SafeWaitHandle(child.Thread, ownsHandle: true);
-                using var timeout = new CancellationTokenSource(PipeTimeout);
-                await pipe.WaitForConnectionAsync(timeout.Token);
-                if (!GetNamedPipeClientProcessId(pipe.SafePipeHandle, out var clientPid) || clientPid != child.ProcessId)
-                    throw new InvalidOperationException("Unexpected update helper pipe client.");
-                var shellReference = OpenProcess(Synchronize, false, shellPid);
-                handoff = new(pipe, exitAuthorized, shellReference, shellPid);
-                handoff.RequireLiveShell();
-                return handoff;
+                exitAuthorized?.Dispose();
+                pipe.Dispose();
             }
-            catch
-            {
-                if (handoff is null)
-                {
-                    exitAuthorized?.Dispose();
-                    pipe.Dispose();
-                }
-                else handoff.Dispose();
-                throw;
-            }
+            else handoff.Dispose();
+            throw;
+        }
+    }
+
+    private static SafeAccessTokenHandle DuplicateStandardToken(SafeAccessTokenHandle shell, SafeAccessTokenHandle expected)
+    {
+        if (!DuplicateTokenEx(shell, LaunchToken, 0, 2, 1, out var primary))
+            throw NativeError("Cannot duplicate the standard shell token");
+        try
+        {
+            RequireSameStandardLogon(expected, primary);
+            return primary;
+        }
+        catch
+        {
+            primary.Dispose();
+            throw;
         }
     }
 
@@ -142,7 +166,7 @@ internal sealed class DeElevatedLauncher : IDisposable
     {
         RequireLiveShell();
         _writer.WriteLine(automatic ? "auto" : "manual");
-        if (await ReadResponseAsync(TimeSpan.FromMinutes(11)) != Ready)
+        if (await ReadResponseAsync(TimeSpan.FromMinutes(13)) != Ready)
             throw new InvalidOperationException("The standard-user update helper could not prepare setup.");
         RequireLiveShell();
     }
@@ -194,9 +218,8 @@ internal sealed class DeElevatedLauncher : IDisposable
         using var exitAuthorized = EventWaitHandleAcl.OpenExisting(EventName(id), EventWaitHandleRights.Synchronize);
         using var parent = OpenProcess(QueryProcess | Synchronize, false, parentPid);
         using var shell = OpenProcess(QueryProcess | Synchronize, false, shellPid);
-        var scope = ReleaseUpdate.GetInstallScope();
         if (parent.IsInvalid || shell.IsInvalid || ShellPid() != shellPid ||
-            WaitForSingleObject(shell, 0) != WaitTimeout || scope is null)
+            WaitForSingleObject(shell, 0) != WaitTimeout)
             throw new InvalidOperationException("The original Windows session or Dockhaven installation is unavailable.");
         using var current = WindowsIdentity.GetCurrent();
         using var shellToken = ProcessToken(shell, TokenQuery | 2); // the duplicate right is needed by WindowsPrincipal.IsInRole
@@ -204,16 +227,18 @@ internal sealed class DeElevatedLauncher : IDisposable
         var parentPath = new StringBuilder(32768);
         uint pathLength = (uint)parentPath.Capacity;
         if (!QueryFullProcessImageNameW(parent, 0, parentPath, ref pathLength) ||
-            !string.Equals(parentPath.ToString(), Environment.ProcessPath, StringComparison.OrdinalIgnoreCase) ||
-            ReadInt(parentToken, TokenElevation) == 0 ||
             ReadInt(parentToken, TokenSessionId) != ReadInt(current.AccessToken, TokenSessionId) ||
             TokenSid(parentToken) != current.User?.Value)
-            throw new InvalidOperationException("The update helper's parent is not this elevated Dockhaven installation.");
+            throw new InvalidOperationException("The update helper's parent is not in this Windows session.");
+        string executable = parentPath.ToString();
+        var scope = ReleaseUpdate.GetInstallScope(executable, out _)
+            ?? throw new InvalidOperationException("The update helper's parent is not a registered Dockhaven installation.");
+        bool parentElevated = ReadInt(parentToken, TokenElevation) != 0;
         RequireSameStandardLogon(current.AccessToken, shellToken);
 
         using var reader = new StreamReader(pipe, leaveOpen: true);
         using var writer = new StreamWriter(pipe, new UTF8Encoding(false), leaveOpen: true) { AutoFlush = true };
-        using var fixture = Checks.OpenLocalUpdateFixture();
+        using var fixture = Checks.OpenLocalUpdateFixture(Path.GetDirectoryName(executable));
         var repository = ReleaseUpdate.Repository ?? throw new InvalidOperationException("Update feed unavailable.");
         var running = Version.Parse(AboutWindow.Version);
         var update = fixture is null ? await ReleaseUpdate.CheckAsync(repository, running, installed: true) :
@@ -231,74 +256,129 @@ internal sealed class DeElevatedLauncher : IDisposable
             FileAccess.ReadWrite, FileShare.None);
         var partial = Path.Combine(staging, $"download-{Guid.NewGuid():N}.tmp");
         var setup = Path.Combine(staging, "Dockhaven-Setup.exe");
-        var staged = false;
-        var resumed = false;
         try
         {
             if (fixture is null) await update.DownloadAsync(partial);
             else await update.DownloadAsync(fixture, partial);
             File.Move(partial, setup, overwrite: true);
-            staged = true;
 
-            // Lock and reverify the actual executable before Windows maps it. Setup's initial thread stays
-            // suspended until the elevated process commits shutdown and its executable has been released.
+            // Hold the file open for reading from verification through setup exit.
             using var verified = new FileStream(setup, FileMode.Open, FileAccess.Read, FileShare.Read);
             var digest = await System.Security.Cryptography.SHA256.HashDataAsync(verified);
+            bool SameShell() => ShellPid() == shellPid && WaitForSingleObject(shell, 0) == WaitTimeout;
             if (verified.Length != update.Size || !digest.AsSpan().SequenceEqual(update.Digest) ||
-                WaitForSingleObject(parent, 0) != WaitTimeout || ShellPid() != shellPid || WaitForSingleObject(shell, 0) != WaitTimeout)
-                throw new InvalidOperationException("The staged update or the original Windows session changed.");
-            var installDirectory = Path.GetDirectoryName(Environment.ProcessPath)!;
-            if (scope != ReleaseUpdate.GetInstallScope())
-                throw new InvalidOperationException("Dockhaven's install scope changed while preparing the update.");
-            var command = BuildCommandLine(setup, InstallerArguments(installDirectory, scope.Value));
-            var startup = new StartupInfo { Size = Marshal.SizeOf<StartupInfo>() };
-            if (!CreateProcessW(setup, new StringBuilder(command), 0, 0, false, CreateSuspended, 0,
-                    staging, ref startup, out var installer))
-                throw NativeError("Cannot prepare the standard-user installer");
-            using var process = new SafeProcessHandle(installer.Process, ownsHandle: true);
-            using var thread = new SafeWaitHandle(installer.Thread, ownsHandle: true);
-            try
-            {
-                writer.WriteLine(Ready);
-                // The parent closes this pipe on cancellation, including when its dock vetoes shutdown.
-                string? request = await reader.ReadLineAsync();
-                if (request != Commit || ShellPid() != shellPid || WaitForSingleObject(shell, 0) != WaitTimeout)
-                    return;
-                writer.WriteLine(Accepted);
-                bool parentExited = await Task.Run(() => WaitForSingleObject(parent, 30000) == 0);
-                if (!exitAuthorized.WaitOne(0) ||
-                    !CanRunInstaller(request, parentExited, ShellPid() == shellPid && WaitForSingleObject(shell, 0) == WaitTimeout))
-                {
-                    if (request == Commit) AppLog.Write("Update canceled after commit: Dockhaven or its original desktop shell changed.");
-                    return;
-                }
+                WaitForSingleObject(parent, 0) != WaitTimeout || !SameShell() ||
+                scope != ReleaseUpdate.GetInstallScope(executable, out _))
+                throw new InvalidOperationException("The staged update, installation, or Windows session changed.");
+            await ObserveSetupAsync(id, setup, executable, scope, update.Version, parentElevated,
+                parent, exitAuthorized, reader, writer, SameShell, root);
+        }
+        finally { TryDelete(partial); }
+    }
 
-                TryWriteMarker(root, update.Version);
-                if (ResumeThread(thread) != 1)
-                {
-                    var error = NativeError("Cannot start the prepared standard-user installer");
-                    TryDelete(Path.Combine(root, MarkerName));
-                    throw error;
-                }
-                resumed = true;
-            }
-            finally
+    private static async Task ObserveSetupAsync(string id, string setup, string executable, InstallScope scope,
+        Version version, bool parentElevated, SafeProcessHandle parent, EventWaitHandle exitAuthorized,
+        StreamReader reader, StreamWriter writer, Func<bool> sameShell, string root)
+    {
+        using var ready = CreateSetupEvent("Ready", id);
+        using var proceed = CreateSetupEvent("Proceed", id);
+        using var cancel = CreateSetupEvent("Cancel", id);
+        int? setupExitCode = null;
+        bool parentExited = false;
+        // The Inno launcher handles UAC and waits for elevated setup. Setup signals Ready before touching files.
+        var start = new ProcessStartInfo(setup)
+        {
+            Arguments = BuildArguments(InstallerArguments(Path.GetDirectoryName(executable)!, scope)
+                .Concat([$"/DOCKHAVENHANDOFF={id}", "/SUPPRESSMSGBOXES", "/NOCLOSEAPPLICATIONS", "/RESTARTEXITCODE=3010"])),
+            WorkingDirectory = Path.GetDirectoryName(setup)!
+        };
+        using var installer = Process.Start(start) ?? throw new InvalidOperationException("Cannot launch update setup.");
+        var setupExit = installer.WaitForExitAsync();
+        try
+        {
+            var deadline = Stopwatch.StartNew();
+            while (!ready.WaitOne(0))
             {
-                if (!resumed)
-                {
-                    TerminateProcess(process, 1);
-                    WaitForSingleObject(process, 5000);
-                }
+                if (setupExit.IsCompleted)
+                    throw new InvalidOperationException($"Update setup ended before shutdown (exit {installer.ExitCode}).");
+                if (deadline.Elapsed >= TimeSpan.FromMinutes(2))
+                    throw new InvalidOperationException("Update setup did not become ready in time.");
+                await Task.WhenAny(setupExit, Task.Delay(100));
             }
+
+            writer.WriteLine(Ready);
+            // Closing the pipe cancels an uncommitted handoff, including a veto from the dock.
+            string? request = await reader.ReadLineAsync();
+            if (request != Commit || !sameShell()) return;
+            writer.WriteLine(Accepted);
+            parentExited = await Task.Run(() => WaitForSingleObject(parent, 30000) == 0);
+            if (!exitAuthorized.WaitOne(0) || !CanRunInstaller(request, parentExited, sameShell()) || setupExit.IsCompleted)
+                throw new InvalidOperationException("Dockhaven or its original desktop shell changed during the update.");
+
+            if (parentElevated) TryWriteMarker(root, version);
+            proceed.Set();
+            await setupExit;
+            setupExitCode = installer.ExitCode;
         }
         finally
         {
-            if (!resumed)
+            cancel.Set();
+            bool shutdownAuthorized = exitAuthorized.WaitOne(0);
+            if (shutdownAuthorized && !parentExited)
             {
-                TryDelete(partial);
-                if (staged) TryDelete(setup);
+                // Setup is canceled after the deadline. Wait to reopen until the old process releases its mutex.
+                var result = await Task.Run(() => WaitForSingleObject(parent, uint.MaxValue));
+                parentExited = result == 0;
+            }
+            if (ShouldRecoverUpdate(shutdownAuthorized, parentExited, setupExitCode))
+            {
+                try { await setupExit; }
+                finally { RecoverUpdate(executable, root, setupExitCode); }
             }
         }
+    }
+
+    private static EventWaitHandle CreateSetupEvent(string stage, string id)
+    {
+        var security = new EventWaitHandleSecurity();
+        using var identity = WindowsIdentity.GetCurrent();
+        var admins = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
+        security.AddAccessRule(new EventWaitHandleAccessRule(identity.User!, EventWaitHandleRights.FullControl,
+            AccessControlType.Allow));
+        security.AddAccessRule(new EventWaitHandleAccessRule(admins,
+            EventWaitHandleRights.Synchronize | EventWaitHandleRights.Modify, AccessControlType.Allow));
+        var signal = EventWaitHandleAcl.Create(false, EventResetMode.ManualReset, $@"Local\Dockhaven.Update.Setup{stage}.{id}",
+            out bool created, security);
+        if (created) return signal;
+        signal.Dispose();
+        throw new InvalidOperationException("The update setup event already exists.");
+    }
+
+    internal static bool ShouldRecoverUpdate(bool shutdownAuthorized, bool parentExited, int? setupExitCode) =>
+        shutdownAuthorized && parentExited && setupExitCode != 0;
+
+    private static void RecoverUpdate(string executable, string directory, int? setupExitCode)
+    {
+        TryDelete(Path.Combine(directory, MarkerName));
+        AppLog.Write($"Update stopped after shutdown (setup exit {setupExitCode?.ToString() ?? "unavailable"}). Reopening Dockhaven.");
+        try
+        {
+            using var restarted = Process.Start(new ProcessStartInfo(executable)
+            {
+                Arguments = "--restart",
+                WorkingDirectory = Path.GetDirectoryName(executable)!
+            });
+        }
+        catch (Exception ex) when (ex is Win32Exception or IOException or InvalidOperationException)
+        {
+            AppLog.Write($"Could not reopen Dockhaven after a failed update: {ex.Message}");
+        }
+
+        var language = Preferences.Read().Arabic ? Models.AppLanguage.Arabic :
+            new DockSettingsStore().Load().Settings.Language;
+        UiText.Current.SetLanguage(language);
+        System.Windows.MessageBox.Show(UiText.Get("UpdateRecovery"), "Dockhaven",
+            System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
     }
 
     internal static string[] InstallerArguments(string directory, InstallScope scope) =>
@@ -307,9 +387,11 @@ internal sealed class DeElevatedLauncher : IDisposable
 
     internal static string BuildCommandLine(string executable, IReadOnlyList<string> arguments)
     {
-        return string.Join(" ", new[] { Quote(executable, always: true) }.Concat(arguments.Select(argument =>
-            argument.StartsWith("/DIR=", StringComparison.Ordinal) ? "/DIR=" + Quote(argument[5..], always: true) : Quote(argument))));
+        return Quote(executable, always: true) + " " + BuildArguments(arguments);
     }
+
+    private static string BuildArguments(IEnumerable<string> arguments) => string.Join(" ", arguments.Select(argument =>
+        argument.StartsWith("/DIR=", StringComparison.Ordinal) ? "/DIR=" + Quote(argument[5..], always: true) : Quote(argument)));
 
     private static string Quote(string value, bool always = false)
     {
@@ -510,12 +592,6 @@ internal sealed class DeElevatedLauncher : IDisposable
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern uint WaitForSingleObject(SafeProcessHandle handle, uint milliseconds);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern uint ResumeThread(SafeWaitHandle thread);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern bool TerminateProcess(SafeProcessHandle process, uint exitCode);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool GetNamedPipeClientProcessId(SafePipeHandle pipe, out uint processId);

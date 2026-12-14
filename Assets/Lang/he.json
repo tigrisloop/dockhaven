@@ -1018,6 +1018,8 @@
  "UsbToastFree": "{0} חינם",
  "AboutInstalled": "מותקן",
  "AboutPortable": "נייד",
+ "AboutUpdateScopeUnknown": "Dockhaven לא הצליח לאמת את ההתקנה הזו. התקן עדכונים באמצעות ההגדרה העדכנית ביותר ובחר את היקף ההתקנה הקיים שלך.",
+ "UpdateRecovery": "Dockhaven לא הצליח לסיים את העדכון. אם הוא לא נפתח מחדש, פתח את Dockhaven מההתחלה. כדי לנסות שוב, הפעל את ההגדרה העדכנית ביותר ובחר את היקף ההתקנה הקיים שלך. אם שורת המשימות של Windows חסרה, פתח את Dockhaven שחזור מההתחלה.",
  "AboutCopyVersion": "העתק גרסה",
  "AboutCheckNow": "בדוק אם יש עדכונים",
  "AboutChecking": "בודק...",

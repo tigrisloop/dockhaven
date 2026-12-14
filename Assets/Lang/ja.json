@@ -1002,6 +1002,8 @@
  "UsbToastFree": "{0}無料",
  "AboutInstalled": "インストール済み",
  "AboutPortable": "ポータブル",
+ "AboutUpdateScopeUnknown": "Dockhaven はこのインストールを検証できませんでした。最新のセットアップを使用してアップデートをインストールし、既存のインストール範囲を選択します。",
+ "UpdateRecovery": "Dockhaven の更新を完了できませんでした。再度開かなかった場合は、スタートからDockhavenを開きます。再試行するには、最新のセットアップを実行し、既存のインストール範囲を選択してください。 Windows タスクバーが見つからない場合は、Dockhaven Recovery from Start を開きます。",
  "AboutCopyVersion": "バージョンをコピーする",
  "AboutCheckNow": "アップデートをチェックする",
  "AboutChecking": "確認中…",

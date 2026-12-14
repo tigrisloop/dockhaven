@@ -403,15 +403,10 @@ public partial class App : Application
         _recoveryExit?.Dispose();
         _instance?.Dispose();
         base.OnExit(e);
-        if (_elevatedUpdate is { } handoff)
+        if (_updateHandoff is { } handoff)
         {
             handoff.Dispose();
             return;
-        }
-        if (_updateInstaller is { } installer)
-        {
-            if (StartUpdateInstaller(installer)) return;
-            _restartRequested = true;
         }
         if (_restartRequested && Environment.ProcessPath is { } executable)
             Process.Start(new ProcessStartInfo(executable) { UseShellExecute = true, Arguments = "--restart" });
