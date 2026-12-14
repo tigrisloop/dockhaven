@@ -55,11 +55,13 @@ public sealed class WeatherService
     {
         if (string.IsNullOrWhiteSpace(city)) throw new WeatherCityNotFoundException();
         city = city.Trim();
-        if (!_places.TryGetValue(city, out var place))
+        // The cached place holds the geocoder's name in one language, so the cache is per interface language.
+        var cacheKey = city + "|" + UiText.Get("CultureName");
+        if (!_places.TryGetValue(cacheKey, out var place))
         {
             place = await _geocode(city, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
-            _places.TryAdd(city, place);
+            _places.TryAdd(cacheKey, place);
         }
         try { return await FetchValidAsync(_primary, place, token).ConfigureAwait(false); }
         catch (Exception ex) when (!token.IsCancellationRequested && IsProviderFailure(ex))
@@ -104,7 +106,7 @@ public sealed class WeatherService
             "&current=temperature_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,relative_humidity_2m,precipitation,apparent_temperature" +
             "&hourly=temperature_2m,weather_code,is_day" +
             "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset" +
-            "&timezone=auto&forecast_days=7";
+            "&timezone=" + ZoneParameter(TimeZoneInfo.Local) + "&forecast_days=7";
         using var response = await WidgetHttp.Client.GetAsync(url, token).ConfigureAwait(false);
         EnsureSuccess(response);
         await using var stream = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
@@ -161,7 +163,7 @@ public sealed class WeatherService
     private static async Task<(string Query, double Lat, double Lon, string Name)> GeocodeAsync(string city, CancellationToken token)
     {
         var (placeName, country) = CitySearch.Split(city); // "Baghdad, Iraq" (from the city search) or just "Baghdad"
-        var url = "https://geocoding-api.open-meteo.com/v1/search?count=" + (country.Length > 0 ? 10 : 1) + "&format=json&language=" + CitySearch.SearchLanguage(placeName, UiText.Get("CultureName").Split('-')[0]) + "&name="
+        var url = "https://geocoding-api.open-meteo.com/v1/search?count=" + (country.Length > 0 ? 10 : 1) + "&format=json&language=" + GeocodeLanguage(placeName, country, UiText.Get("CultureName").Split('-')[0]) + "&name="
             + Uri.EscapeDataString(placeName);
         using var response = await WidgetHttp.Client.GetAsync(url, token).ConfigureAwait(false);
         EnsureSuccess(response);
@@ -178,6 +180,17 @@ public sealed class WeatherService
         return (city, first.GetProperty("latitude").GetDouble(), first.GetProperty("longitude").GetDouble(),
             first.TryGetProperty("name", out var name) ? name.GetString() ?? placeName : placeName);
     }
+
+    /// <summary>
+    /// The geocoder language for a saved "Name, Country": the country text must be in the same language as the results it is matched
+    /// against, so it follows the saved text (Arabic letters mean Arabic, otherwise English). Only a bare city name follows the UI language.
+    /// </summary>
+    internal static string GeocodeLanguage(string name, string country, string uiLanguage) =>
+        CitySearch.SearchLanguage(name + " " + country, country.Length > 0 ? "en" : uiLanguage);
+
+    /// <summary>Open-Meteo's time zone parameter: this PC's zone (the same basis as the MET Norway backup), or "auto" when it has no IANA name.</summary>
+    internal static string ZoneParameter(TimeZoneInfo zone) =>
+        TimeZoneInfo.TryConvertWindowsIdToIanaId(zone.Id, out var iana) && !string.IsNullOrEmpty(iana) ? Uri.EscapeDataString(iana) : "auto";
 
     private static DateTime ParseTime(string? value) =>
         DateTime.Parse(value ?? throw new FormatException("Zaman alanı boş."), CultureInfo.InvariantCulture, DateTimeStyles.None);

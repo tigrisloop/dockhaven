@@ -12,18 +12,19 @@ internal sealed record CityResult(string Name, string? Region, string Country, s
     public string Display => string.Join(", ", new[] { Name, Region, Country }.Where(part => !string.IsNullOrWhiteSpace(part)).Distinct());
 
     /// <summary>"Baghdad, Iraq": what is saved as the weather city; <see cref="Split"/> reads it back.</summary>
-    public string Saved => $"{Name}, {Country}";
+    public string Saved => string.IsNullOrWhiteSpace(Country) ? Name : $"{Name}, {Country}";
 
     /// <summary>
-    /// A place read back from a settings file: null fields become empty, and a place without a name, a country or real
+    /// A place read back from a settings or cache file: null fields become empty, and a place without a name or real
     /// coordinates is dropped (null), so a hand-edited or partial file can never reach the prayer code half filled.
+    /// A missing country is kept (the geocoder has places without one), so such a place survives a restart.
     /// </summary>
     internal static CityResult? Clean(CityResult? saved)
     {
-        if (saved is null || string.IsNullOrWhiteSpace(saved.Name) || string.IsNullOrWhiteSpace(saved.Country)) return null;
+        if (saved is null || string.IsNullOrWhiteSpace(saved.Name)) return null;
         if (!double.IsFinite(saved.Latitude) || !double.IsFinite(saved.Longitude)
             || Math.Abs(saved.Latitude) > 90 || Math.Abs(saved.Longitude) > 180) return null;
-        return saved with { Name = saved.Name.Trim(), Country = saved.Country.Trim(), CountryCode = saved.CountryCode?.Trim() ?? "" };
+        return saved with { Name = saved.Name.Trim(), Country = saved.Country?.Trim() ?? "", CountryCode = saved.CountryCode?.Trim() ?? "" };
     }
 }
 

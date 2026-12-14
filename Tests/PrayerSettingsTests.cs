@@ -16,7 +16,7 @@ public class PrayerSettingsTests
     }
 
     [Theory]
-    [InlineData("""{ "PrayerLocation": { "Name": "Amarah", "Latitude": 31.8, "Longitude": 47.1 } }""")]
+    [InlineData("""{ "PrayerLocation": { "Name": "Amarah", "Country": "Iraq" } }""")]
     [InlineData("""{ "PrayerLocation": { "Name": "Amarah", "Country": "Iraq", "Latitude": 500, "Longitude": 47.1 } }""")]
     [InlineData("""{ "PrayerLocation": { "Name": "  ", "Country": "Iraq", "Latitude": 31.8, "Longitude": 47.1 } }""")]
     public void IncompleteOrImpossiblePlacesAreRejected(string json) =>

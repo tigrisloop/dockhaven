@@ -18,7 +18,8 @@ public sealed class WeatherWidget : DockWidget
     private readonly ContentControl _icon;
     private readonly StackPanel _days;
     private readonly WidgetPopup _popup;
-    private readonly WeatherRefresh _weather = WeatherRefresh.Shared;
+    private readonly WeatherRefresh _weather = new();
+    private string _culture = UiText.Get("CultureName");
     private WeatherReport? _report => _weather.Report;
     private string? _error => _weather.ErrorKey is { } key ? UiText.Get(key) : null;
     private string _city_ = "";
@@ -86,7 +87,15 @@ public sealed class WeatherWidget : DockWidget
         _weather.SetCity(city);
     }
 
-    private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => RenderForecast();
+    private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        RenderForecast();
+        // The city name comes from the geocoder in the interface language, so a language change loads it again.
+        var culture = UiText.Get("CultureName");
+        if (culture == _culture) return;
+        _culture = culture;
+        _ = _weather.RefreshAsync();
+    }
 
     private void RenderForecast()
     {

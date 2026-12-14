@@ -70,6 +70,39 @@ internal static class PrayerTimes
         return times;
     }
 
+    /// <summary>The place's time zone id from an Aladhan reply (meta.timezone, e.g. "Europe/London"), or null.</summary>
+    internal static string? ParseTimeZoneId(string json)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            return document.RootElement.GetProperty("data").GetProperty("meta").GetProperty("timezone").GetString();
+        }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException) { return null; }
+    }
+
+    /// <summary>
+    /// Aladhan gives clock times in the place's own zone; the reminder and the dock compare them with this PC's clock, so move them
+    /// to this PC's zone for <paramref name="day"/>. An unknown zone leaves them unchanged.
+    /// </summary>
+    internal static Dictionary<string, TimeSpan> ToLocalTimes(Dictionary<string, TimeSpan> times, DateTime day, string? zoneId, TimeZoneInfo? local = null)
+    {
+        if (string.IsNullOrWhiteSpace(zoneId)) return times;
+        TimeZoneInfo zone;
+        try { zone = TimeZoneInfo.FindSystemTimeZoneById(zoneId); }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException or ArgumentException) { return times; }
+        local ??= TimeZoneInfo.Local;
+        var result = new Dictionary<string, TimeSpan>(times.Count);
+        foreach (var (name, span) in times)
+        {
+            var placeTime = DateTime.SpecifyKind(day.Date + span, DateTimeKind.Unspecified);
+            if (zone.IsInvalidTime(placeTime)) placeTime = placeTime.AddHours(1);
+            var converted = TimeZoneInfo.ConvertTime(placeTime, zone, local);
+            result[name] = converted.TimeOfDay;
+        }
+        return result;
+    }
+
     /// <summary>The coordinates found for a place earlier (after its times were fetched), for the Qibla direction.</summary>
     public static bool TryGetPlace(string city, string country, out (double Lat, double Lon) place)
     {
