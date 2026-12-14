@@ -109,7 +109,7 @@ internal sealed class PrayerReminder : IDisposable
     {
         var (city, country) = CurrentPlace();
         return _app.Prefs.PrayerReminder && key == PrayerSchedule.KeyFor(DateTime.Today, city, country,
-            PrayerSchedule.LocationKey(_app.Prefs.PrayerLocation));
+            PrayerSchedule.LocationKey(PrayerSchedule.LocationFor(_app.Prefs.PrayerLocation, city, country)));
     }
 
     private void OnRefreshed(string key)
@@ -130,7 +130,7 @@ internal sealed class PrayerReminder : IDisposable
         }
 
         var (city, country) = CurrentPlace();
-        var place = prefs.PrayerLocation;
+        var place = PrayerSchedule.LocationFor(prefs.PrayerLocation, city, country);
         var key = PrayerSchedule.KeyFor(now.Date, city, country, PrayerSchedule.LocationKey(place));
         var zone = TimeZoneInfo.Local.Id;
         if (_key != key || _zone != zone)

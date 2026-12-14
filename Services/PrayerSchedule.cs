@@ -79,11 +79,13 @@ internal static class PrayerSchedule
         country = (country ?? "").Trim();
         var method = PrayerTimes.Method;
         var school = PrayerTimes.Hanafi ? 1 : 0;
-        var entry = Entries[(key, TimeZoneInfo.Local.Id)];
+        var zoneId = TimeZoneInfo.Local.Id;
 
         return async token =>
         {
-            var place = entry.Place ?? entry.Cache?.Place;
+            // Watch normally created the entry; if it is gone (time zone or settings changed meanwhile) just fetch without sharing the place.
+            Entries.TryGetValue((key, zoneId), out var entry);
+            var place = CityResult.Clean(entry?.Place ?? entry?.Cache?.Place);
             if (place is null && location is { } selected && MatchesPlace(selected, city, country)) place = selected;
             if (place is null)
             {
@@ -95,16 +97,20 @@ internal static class PrayerSchedule
                     ?? throw new InvalidOperationException("Place not found.");
                 token.ThrowIfCancellationRequested();
             }
-            entry.Place = place;
+            if (entry is not null) entry.Place = place;
 
             var url = "https://api.aladhan.com/v1/timings/" + day.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)
                 + FormattableString.Invariant($"?latitude={place.Latitude:0.0000}&longitude={place.Longitude:0.0000}&method={method}&school={school}");
             var json = await WidgetHttp.Client.GetStringAsync(url, token);
-            var times = PrayerTimes.ParseTimings(json);
+            var times = PrayerTimes.ToLocalTimes(PrayerTimes.ParseTimings(json), day, PrayerTimes.ParseTimeZoneId(json));
             token.ThrowIfCancellationRequested();
             return times;
         };
     }
+
+    /// <summary>The precise place from the settings, only while it is the one named by <paramref name="city"/>/<paramref name="country"/> (one source for key and fetch).</summary>
+    internal static CityResult? LocationFor(CityResult? selected, string? city, string? country) =>
+        selected is not null && MatchesPlace(selected, (city ?? "").Trim(), (country ?? "").Trim()) ? selected : null;
 
     internal static bool MatchesPlace(CityResult place, string city, string country) =>
         string.Equals(place.Name, city, StringComparison.OrdinalIgnoreCase)

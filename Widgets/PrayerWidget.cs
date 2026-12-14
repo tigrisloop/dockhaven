@@ -99,7 +99,7 @@ public sealed class PrayerWidget : DockWidget
 
     private static string Name(string key) => UiText.ArabicText("Pray" + key);
 
-    private static CityResult? Location => (Application.Current as App)?.Prefs.PrayerLocation;
+    private CityResult? Location => PrayerSchedule.LocationFor((Application.Current as App)?.Prefs.PrayerLocation, _settings.PrayerCity, _settings.PrayerCountry);
 
     private string CurrentKey(DateTime day) => PrayerSchedule.KeyFor(
         day, _settings.PrayerCity, _settings.PrayerCountry, PrayerSchedule.LocationKey(Location));
