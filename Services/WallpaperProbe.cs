@@ -1,0 +1,141 @@
+using System.Globalization;
+using System.IO;
+using Windows.Storage;
+using Windows.Storage.FileProperties;
+
+namespace Dockhaven.Services;
+
+/// <summary>What is known about a video file. Zero means Windows could not tell.</summary>
+internal readonly record struct VideoFacts(int Width, int Height, double DurationSeconds, long SizeBytes, double FrameRate)
+{
+    internal bool HasPicture => Width > 0 && Height > 0;
+}
+
+/// <summary>
+/// Reads a video's real size, length and frame rate with Windows' own file properties (no ffmpeg needed), makes a
+/// small preview picture, and words the result for the settings page.
+/// </summary>
+internal static class WallpaperProbe
+{
+    internal static readonly string[] Extensions = [".mp4", ".m4v", ".mov", ".wmv", ".avi", ".webm", ".mkv"];
+    internal static string DialogFilter => "*" + string.Join(";*", Extensions);
+
+    internal static bool IsVideoFile(string path) =>
+        Extensions.Contains(System.IO.Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Windows reports the frame rate as frames per 1000 seconds.</summary>
+    internal static double FrameRateFromWindows(object? raw) => raw switch
+    {
+        uint value => value / 1000d,
+        int value when value > 0 => value / 1000d,
+        _ => 0
+    };
+
+    /// <summary>Uses what the main reading found and fills the gaps from the fallback; size always comes from the file itself.</summary>
+    internal static VideoFacts Merge(VideoFacts main, VideoFacts fallback) => new(
+        main.Width > 0 && main.Height > 0 ? main.Width : fallback.Width,
+        main.Width > 0 && main.Height > 0 ? main.Height : fallback.Height,
+        main.DurationSeconds > 0 ? main.DurationSeconds : fallback.DurationSeconds,
+        main.SizeBytes > 0 ? main.SizeBytes : fallback.SizeBytes,
+        main.FrameRate > 0 ? main.FrameRate : fallback.FrameRate);
+
+    /// <summary>A size class for the picture: 4K, 1440p, 1080p, 720p, or the plain size.</summary>
+    internal static string ResolutionClass(int width, int height)
+    {
+        var longSide = Math.Max(width, height);
+        if (longSide <= 0) return "";
+        return longSide switch { >= 3800 => "4K", >= 2500 => "1440p", >= 1900 => "1080p", >= 1270 => "720p", _ => "" };
+    }
+
+    internal static string FormatDuration(double seconds)
+    {
+        if (seconds <= 0) return "";
+        var time = TimeSpan.FromSeconds(Math.Round(seconds));
+        return time.TotalHours >= 1 ? $"{(int)time.TotalHours}:{time.Minutes:00}:{time.Seconds:00}" : $"{time.Minutes}:{time.Seconds:00}";
+    }
+
+    internal static string FormatSize(long bytes)
+    {
+        if (bytes <= 0) return "";
+        var culture = CultureInfo.CurrentCulture;
+        return bytes >= 1L << 30 ? (bytes / (double)(1L << 30)).ToString("0.0", culture) + " GB"
+            : bytes >= 1L << 20 ? (bytes / (double)(1L << 20)).ToString("0.#", culture) + " MB"
+            : Math.Max(1, bytes / 1024).ToString(culture) + " KB";
+    }
+
+    /// <summary>"3840 × 2160 · 4K · 0:15 · 30 fps · 24 MB"; what Windows could not tell is left out.</summary>
+    internal static string Summary(VideoFacts facts)
+    {
+        var parts = new List<string>();
+        if (facts.HasPicture)
+        {
+            parts.Add($"{facts.Width} × {facts.Height}");
+            if (ResolutionClass(facts.Width, facts.Height) is { Length: > 0 } label) parts.Add(label);
+        }
+        if (FormatDuration(facts.DurationSeconds) is { Length: > 0 } length) parts.Add(length);
+        if (facts.FrameRate > 0) parts.Add(Math.Round(facts.FrameRate, facts.FrameRate % 1 < 0.05 ? 0 : 2).ToString(CultureInfo.CurrentCulture) + " fps");
+        if (FormatSize(facts.SizeBytes) is { Length: > 0 } size) parts.Add(size);
+        return string.Join(" · ", parts);
+    }
+
+    internal static VideoFacts Facts(LibraryVideo video) => new(video.Width, video.Height, video.DurationSeconds, video.SizeBytes, video.FrameRate);
+
+    /// <summary>The file's facts, or null when it cannot be opened (missing, locked, no access).</summary>
+    internal static async Task<VideoFacts?> ReadAsync(string path)
+    {
+        long size;
+        try { size = new FileInfo(path).Length; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+        var fromFile = new VideoFacts(0, 0, 0, size, 0);
+        try
+        {
+            var file = await StorageFile.GetFileFromPathAsync(path);
+            var video = await file.Properties.GetVideoPropertiesAsync();
+            double rate = 0;
+            try
+            {
+                var extra = await file.Properties.RetrievePropertiesAsync(["System.Video.FrameRate"]);
+                rate = extra.TryGetValue("System.Video.FrameRate", out var raw) ? FrameRateFromWindows(raw) : 0;
+            }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException) { }
+            return Merge(new VideoFacts((int)video.Width, (int)video.Height, video.Duration.TotalSeconds, size, rate), fromFile);
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or IOException or UnauthorizedAccessException
+            or InvalidOperationException or ArgumentException or NotSupportedException)
+        {
+            AppLog.Write("Wallpaper library: Windows could not read the video's properties (" + ex.Message + ")");
+            return fromFile;
+        }
+    }
+
+    /// <summary>Makes (or reuses) a small preview picture for a video; null when Windows has none for this format.</summary>
+    internal static async Task<string?> ThumbnailAsync(string path, string id)
+    {
+        try
+        {
+            var target = System.IO.Path.Combine(WallpaperLibrary.ThumbnailFolder, id + ".thumb");
+            if (File.Exists(target)) return target;
+            var file = await StorageFile.GetFileFromPathAsync(path);
+            using var thumbnail = await file.GetThumbnailAsync(ThumbnailMode.VideosView, 360, ThumbnailOptions.UseCurrentScale);
+            if (thumbnail is null || thumbnail.Size == 0 || thumbnail.Type != ThumbnailType.Image) return null;
+            Directory.CreateDirectory(WallpaperLibrary.ThumbnailFolder);
+            using (var input = System.IO.WindowsRuntimeStreamExtensions.AsStreamForRead(thumbnail))
+            using (var output = File.Create(target))
+                await input.CopyToAsync(output);
+            return target;
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or IOException or UnauthorizedAccessException
+            or InvalidOperationException or ArgumentException or NotSupportedException)
+        {
+            AppLog.Write("Wallpaper library: no preview picture (" + ex.Message + ")");
+            return null;
+        }
+    }
+
+    /// <summary>The preview picture is only a copy kept by Dockhaven, so it is the one file removing an entry may delete.</summary>
+    internal static void DeleteThumbnail(string id)
+    {
+        try { File.Delete(System.IO.Path.Combine(WallpaperLibrary.ThumbnailFolder, id + ".thumb")); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+}
