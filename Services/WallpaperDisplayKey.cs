@@ -38,6 +38,17 @@ internal static class WallpaperDisplayKey
         return new EdidInfo(manufacturer, product, serial);
     }
 
+    /// <summary>
+    /// From a monitor id (<c>MONITOR\GSM5B09\{4d36e96e-e325-11ce-bfc1-08002be10318}\0001</c>) the hardware name (<c>GSM5B09</c>) and the
+    /// driver value (<c>{guid}\0001</c>) that its registry instance carries; null when the id is not of that shape.
+    /// </summary>
+    internal static (string Hardware, string Driver)? MonitorDriver(string? monitorId)
+    {
+        var parts = (monitorId ?? "").Split('\\');
+        if (parts.Length != 4 || !parts[0].Equals("MONITOR", StringComparison.OrdinalIgnoreCase) || parts.Any(p => p.Length == 0)) return null;
+        return (parts[1], parts[2] + "\\" + parts[3]);
+    }
+
     /// <summary>The registry place of a monitor's EDID, from its device path (<c>\\?\DISPLAY#GSM5B09#5&amp;abc&amp;0&amp;UID4352#{guid}</c>).</summary>
     internal static string? EdidRegistryPath(string? devicePath)
     {

@@ -1124,5 +1124,7 @@
  "AppGridHiddenSaveError": "Verborgen apps konden niet worden opgeslagen.",
  "WeatherUpdated": "Bijgewerkt {0}",
  "WeatherStale": "Verouderd",
- "AboutUpdateScopeConflict": "Dockhaven is geregistreerd voor zowel deze gebruiker als alle gebruikers in dezelfde map. Maak een back-up van uw instellingen, verwijder de vermeldingen Dockhaven uit Geïnstalleerde apps en installeer vervolgens opnieuw voor één bereik."
+ "AboutUpdateScopeConflict": "Dockhaven is geregistreerd voor zowel deze gebruiker als alle gebruikers in dezelfde map. Maak een back-up van uw instellingen, verwijder de vermeldingen Dockhaven uit Geïnstalleerde apps en installeer vervolgens opnieuw voor één bereik.",
+ "WpImportFormat": "{0} kan niet als achtergrond worden gebruikt: deze speler kan geen WMV of AVI afspelen. Converteer het eerst naar MP4 of WebM.",
+ "WpNoDisplayKey": "Dockhaven kan dit beeldscherm niet onderscheiden van een ander beeldscherm en kan er dus geen video voor onthouden. Gebruik het hoofdscherm voor deze video."
 }

@@ -1125,5 +1125,7 @@
  "AppGridHiddenSaveError": "Piilotettuja sovelluksia ei voitu tallentaa.",
  "WeatherUpdated": "Päivitetty {0}",
  "WeatherStale": "Vanhentunut",
- "AboutUpdateScopeConflict": "Dockhaven on rekisteröity sekä tälle käyttäjälle että kaikille käyttäjille samaan kansioon. Varmuuskopioi asetuksesi, poista Dockhaven-merkinnät Asennetuista sovelluksista ja asenna sitten uudelleen yhden mittausalueen ajaksi."
+ "AboutUpdateScopeConflict": "Dockhaven on rekisteröity sekä tälle käyttäjälle että kaikille käyttäjille samaan kansioon. Varmuuskopioi asetuksesi, poista Dockhaven-merkinnät Asennetuista sovelluksista ja asenna sitten uudelleen yhden mittausalueen ajaksi.",
+ "WpImportFormat": "{0} ei voi käyttää taustakuvana: tämä soitin ei voi toistaa WMV- tai AVI-tiedostoja. Muunna se ensin MP4- tai WebM-muotoon.",
+ "WpNoDisplayKey": "Dockhaven ei pysty erottamaan tätä näyttöä toisesta, joten se ei muista videota siitä. Käytä tämän videon päänäyttöä."
 }

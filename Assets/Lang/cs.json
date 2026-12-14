@@ -1135,5 +1135,7 @@
  "AppGridHiddenSaveError": "Skryté aplikace nelze uložit.",
  "WeatherUpdated": "Aktualizováno {0}",
  "WeatherStale": "Neaktuální",
- "AboutUpdateScopeConflict": "Dockhaven je registrován pro tohoto uživatele i pro všechny uživatele ve stejné složce. Zálohujte svá nastavení, odeberte položky Dockhaven z nainstalovaných aplikací a poté znovu nainstalujte jeden rozsah."
+ "AboutUpdateScopeConflict": "Dockhaven je registrován pro tohoto uživatele i pro všechny uživatele ve stejné složce. Zálohujte svá nastavení, odeberte položky Dockhaven z nainstalovaných aplikací a poté znovu nainstalujte jeden rozsah.",
+ "WpImportFormat": "{0} nelze použít jako tapetu: tento přehrávač neumí přehrávat WMV nebo AVI. Nejprve jej převeďte na MP4 nebo WebM.",
+ "WpNoDisplayKey": "Dockhaven nedokáže tento displej odlišit od jiného, takže si pro něj nepamatuje video. Pro toto video použijte hlavní displej."
 }

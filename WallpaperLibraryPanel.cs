@@ -313,6 +313,8 @@ internal sealed class WallpaperLibraryPanel : StackPanel
     private void Use(LibraryVideo video)
     {
         if (Target is not { } target) return;
+        // A display Windows cannot tell apart from another has no key to remember a choice by: say so instead of reporting success.
+        if (target.Key is null && !target.Primary) { Say(T("WpNoDisplayKey"), error: true); return; }
         if (!File.Exists(video.Path)) { Say(T("WpMissing") + ". " + T("WpKeepLast"), error: true); RefreshList(); return; }
         var fit = SelectedFit;
         var mainPath = _saved().LiveWallpaperPath;
@@ -420,6 +422,7 @@ internal sealed class WallpaperLibraryPanel : StackPanel
         LibraryVideo? last = null;
         foreach (var path in paths)
         {
+            if (WallpaperProbe.IsUnplayableVideo(path)) { Say(string.Format(T("WpImportFormat"), Path.GetFileName(path)), error: true); continue; }
             if (!WallpaperProbe.IsVideoFile(path)) { Say(T("WpImportNotVideo"), error: true); continue; }
             Say(T("WpImporting"));
             var facts = await WallpaperProbe.ReadAsync(path);
@@ -543,13 +546,15 @@ internal sealed class WallpaperLibraryPanel : StackPanel
 
         var options = new WrapPanel();
         options.Children.Add(Label(T("WpEvery")));
-        var every = new ComboBox { MinWidth = 90, Margin = new Thickness(0, 0, 12, 4), ItemsSource = IntervalMinutes.Select(m => m >= 60 ? string.Format(T("WpHours"), m / 60) : string.Format(T("WpMinutes"), m)).ToList() };
-        every.SelectedIndex = Math.Max(0, Array.FindIndex(IntervalMinutes, m => m >= playlist.IntervalMinutes));
+        // A stored interval that is not in the fixed list (a hand-edited file) is listed as it is, so the page shows what really runs.
+        var intervals = WallpaperPlaylist.IntervalChoices(IntervalMinutes, playlist.IntervalMinutes);
+        var every = new ComboBox { MinWidth = 90, Margin = new Thickness(0, 0, 12, 4), ItemsSource = intervals.Select(m => m >= 60 && m % 60 == 0 ? string.Format(T("WpHours"), m / 60) : string.Format(T("WpMinutes"), m)).ToList() };
+        every.SelectedIndex = Array.IndexOf(intervals, playlist.IntervalMinutes);
         AutomationProperties.SetName(every, T("WpEvery"));
         every.SelectionChanged += (_, _) =>
         {
-            if (every.SelectedIndex < 0 || playlist.IntervalMinutes == IntervalMinutes[every.SelectedIndex]) return;
-            playlist.IntervalMinutes = IntervalMinutes[every.SelectedIndex];
+            if (every.SelectedIndex < 0 || playlist.IntervalMinutes == intervals[every.SelectedIndex]) return;
+            playlist.IntervalMinutes = intervals[every.SelectedIndex];
             Persist();
         };
         options.Children.Add(every);

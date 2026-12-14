@@ -1135,5 +1135,7 @@
  "AppGridHiddenSaveError": "Aplicațiile ascunse nu au putut fi salvate.",
  "WeatherUpdated": "Actualizat {0}",
  "WeatherStale": "Învechit",
- "AboutUpdateScopeConflict": "Dockhaven este înregistrat atât pentru acest utilizator, cât și pentru toți utilizatorii din același folder. Faceți o copie de rezervă a setărilor, eliminați intrările Dockhaven din aplicațiile instalate, apoi reinstalați pentru un singur domeniu."
+ "AboutUpdateScopeConflict": "Dockhaven este înregistrat atât pentru acest utilizator, cât și pentru toți utilizatorii din același folder. Faceți o copie de rezervă a setărilor, eliminați intrările Dockhaven din aplicațiile instalate, apoi reinstalați pentru un singur domeniu.",
+ "WpImportFormat": "{0} nu poate fi folosit ca imagine de fundal: acest player nu poate reda WMV sau AVI. Convertiți-l mai întâi în MP4 sau WebM.",
+ "WpNoDisplayKey": "Dockhaven nu poate deosebi acest afișaj de altul, așa că nu își poate aminti un videoclip pentru el. Utilizați afișajul principal pentru acest videoclip."
 }

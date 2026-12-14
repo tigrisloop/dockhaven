@@ -75,6 +75,8 @@ internal sealed class WallpaperLibraryData
 internal sealed class WallpaperLibrary
 {
     internal const int MaxRecent = 12;
+    /// <summary>The file layout this build writes. A file with a higher number came from a newer Dockhaven.</summary>
+    internal const int CurrentVersion = 1;
     private static readonly JsonSerializerOptions Json = new()
     {
         WriteIndented = true, PropertyNameCaseInsensitive = true,
@@ -109,6 +111,7 @@ internal sealed class WallpaperLibrary
         try
         {
             library.Data = JsonSerializer.Deserialize<WallpaperLibraryData>(File.ReadAllText(file), Json) ?? new();
+            if (library.Data.Version > CurrentVersion) KeepNewerFile(file, library.Data.Version);
             library.Clean();
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
@@ -121,11 +124,23 @@ internal sealed class WallpaperLibrary
         return library;
     }
 
+    /// <summary>
+    /// A newer Dockhaven wrote this file (the installed and portable editions share one folder): fields this build does not know are
+    /// lost when it saves, so the file as it was is kept next to it first (the first copy stays; it is never overwritten).
+    /// </summary>
+    private static void KeepNewerFile(string file, int version)
+    {
+        AppLog.Write($"Wallpaper library: the file is version {version}, this build knows {CurrentVersion}; keeping a copy before it is saved");
+        try { File.Copy(file, file + ".v" + version + ".bak", overwrite: false); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
     /// <summary>Drops entries a hand-edited or older file could not make sense of, and repairs nulls and out-of-range values.</summary>
     private void Clean()
     {
+        Data.Version = CurrentVersion;
         Data.Videos = (Data.Videos ?? []).Where(v => !string.IsNullOrWhiteSpace(v?.Id) && !string.IsNullOrWhiteSpace(v.Path))
-            .GroupBy(v => v.Id).Select(g => g.First()).ToList();
+            .GroupBy(v => v.Id, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
         foreach (var video in Data.Videos)
         {
             if (string.IsNullOrWhiteSpace(video.Name)) video.Name = System.IO.Path.GetFileNameWithoutExtension(video.Path) ?? "";
@@ -256,7 +271,8 @@ internal sealed class WallpaperLibrary
     internal bool Remove(string id)
     {
         if (Data.Videos.RemoveAll(v => v.Id == id) == 0) return false;
-        Snapshot();
+        // Only a removal that changes a display's choice is an undo point; an unrelated video leaves the earlier one alone.
+        if (Data.Displays.Values.Any(d => d.VideoId == id)) Snapshot();
         foreach (var key in Data.Previous.Where(d => d.Value.VideoId == id).Select(d => d.Key).ToList()) Data.Previous.Remove(key);
         foreach (var key in Data.Displays.Where(d => d.Value.VideoId == id).Select(d => d.Key).ToList()) Data.Displays.Remove(key);
         foreach (var playlist in Data.Playlists) playlist.VideoIds.RemoveAll(x => x == id);
@@ -311,6 +327,11 @@ internal sealed class WallpaperLibrary
     internal void Assign(string displayKey, string label, string videoId, WallpaperFit fit)
     {
         if (!Has(videoId)) return;
+        if (Data.Displays.TryGetValue(displayKey, out var current) && current.VideoId == videoId && current.Fit == fit)
+        {
+            current.Label = label; // the same choice again changes nothing, so it keeps the earlier undo point
+            return;
+        }
         Snapshot();
         Data.Displays[displayKey] = new DisplayChoice { VideoId = videoId, Fit = fit, Label = label };
     }

@@ -1116,5 +1116,7 @@
  "AppGridHiddenSaveError": "Apl tersembunyi tidak dapat disimpan.",
  "WeatherUpdated": "Dikemas kini {0}",
  "WeatherStale": "ketinggalan zaman",
- "AboutUpdateScopeConflict": "Dockhaven didaftarkan untuk kedua-dua pengguna ini dan semua pengguna dalam folder yang sama. Sandarkan tetapan anda, alih keluar entri Dockhaven daripada Apl yang dipasang, kemudian pasang semula untuk satu skop."
+ "AboutUpdateScopeConflict": "Dockhaven didaftarkan untuk kedua-dua pengguna ini dan semua pengguna dalam folder yang sama. Sandarkan tetapan anda, alih keluar entri Dockhaven daripada Apl yang dipasang, kemudian pasang semula untuk satu skop.",
+ "WpImportFormat": "{0} tidak boleh digunakan sebagai kertas dinding: pemain ini tidak boleh memainkan WMV atau AVI. Tukarkannya kepada MP4 atau WebM dahulu.",
+ "WpNoDisplayKey": "Dockhaven tidak dapat membezakan paparan ini daripada paparan yang lain, jadi ia tidak dapat mengingati video untuknya. Gunakan paparan utama untuk video ini."
 }

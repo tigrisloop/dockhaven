@@ -17,7 +17,13 @@ internal readonly record struct VideoFacts(int Width, int Height, double Duratio
 /// </summary>
 internal static class WallpaperProbe
 {
-    internal static readonly string[] Extensions = [".mp4", ".m4v", ".mov", ".wmv", ".avi", ".webm"];
+    // WebView2 (Chromium) plays the video, and it has no demuxer for WMV or AVI, so those are not offered.
+    internal static readonly string[] Extensions = [".mp4", ".m4v", ".mov", ".webm"];
+    /// <summary>Formats that look like video but that the wallpaper player cannot play (for a clear message instead of a black desktop).</summary>
+    internal static readonly string[] UnplayableExtensions = [".wmv", ".avi"];
+
+    internal static bool IsUnplayableVideo(string path) =>
+        UnplayableExtensions.Contains(System.IO.Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
     internal static string DialogFilter => "*" + string.Join(";*", Extensions);
 
     internal static bool IsVideoFile(string path) =>
@@ -129,8 +135,7 @@ internal static class WallpaperProbe
             if (thumbnail is null || thumbnail.Size == 0 || thumbnail.Type != ThumbnailType.Image) return null;
             Directory.CreateDirectory(WallpaperLibrary.ThumbnailFolder);
             using (var input = System.IO.WindowsRuntimeStreamExtensions.AsStreamForRead(thumbnail))
-            using (var output = File.Create(target))
-                await input.CopyToAsync(output);
+                await WriteAtomicAsync(input, target);
             return target;
         }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or IOException or UnauthorizedAccessException
@@ -138,6 +143,23 @@ internal static class WallpaperProbe
         {
             AppLog.Write("Wallpaper library: no preview picture (" + ex.Message + ")");
             return null;
+        }
+    }
+
+    /// <summary>Copies the stream into a temporary file next to <paramref name="target"/> and renames it, so a write that fails part-way never leaves a truncated picture that later calls would trust.</summary>
+    internal static async Task WriteAtomicAsync(Stream input, string target)
+    {
+        var temporary = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            await using (var output = File.Create(temporary))
+                await input.CopyToAsync(output);
+            File.Move(temporary, target, overwrite: true);
+        }
+        catch
+        {
+            try { File.Delete(temporary); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            throw;
         }
     }
 

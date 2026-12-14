@@ -1145,5 +1145,7 @@
  "AppGridHiddenSaveError": "Nie udało się zapisać ukrytych aplikacji.",
  "WeatherUpdated": "Zaktualizowano {0}",
  "WeatherStale": "Nieaktualne",
- "AboutUpdateScopeConflict": "Dockhaven jest zarejestrowane zarówno dla tego użytkownika, jak i wszystkich użytkowników w tym samym folderze. Utwórz kopię zapasową ustawień, usuń wpisy Dockhaven z Zainstalowanych aplikacji, a następnie zainstaluj ponownie dla jednego zakresu."
+ "AboutUpdateScopeConflict": "Dockhaven jest zarejestrowane zarówno dla tego użytkownika, jak i wszystkich użytkowników w tym samym folderze. Utwórz kopię zapasową ustawień, usuń wpisy Dockhaven z Zainstalowanych aplikacji, a następnie zainstaluj ponownie dla jednego zakresu.",
+ "WpImportFormat": "{0} nie może być użyte jako tapeta: ten odtwarzacz nie może odtwarzać plików WMV ani AVI. Najpierw przekonwertuj go na MP4 lub WebM.",
+ "WpNoDisplayKey": "Dockhaven nie potrafi odróżnić tego wyświetlacza od innego, więc nie może zapamiętać dla niego wideo. W tym filmie użyj głównego wyświetlacza."
 }

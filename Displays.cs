@@ -6,7 +6,7 @@ using System.Windows.Interop;
 namespace Dockhaven;
 
 internal enum Edge { Bottom, Top, Left, Right }
-internal readonly record struct Display(nint Handle, string Id, Int32Rect Work, bool Primary, string? InterfaceId = null)
+internal readonly record struct Display(nint Handle, string Id, Int32Rect Work, bool Primary, string? InterfaceId = null, string? MonitorId = null)
 {
     internal string Key => InterfaceId ?? Id;
 }
@@ -23,8 +23,11 @@ internal static class Displays
                 {
                 var device = new DisplayDevice { Size = Marshal.SizeOf<DisplayDevice>() };
                 var id = EnumDisplayDevices(info.Device, 0, ref device, 1) ? device.Id : null;
+                // Without the flag the same call names the monitor itself (MONITOR\GSM5B09\{guid}\0001), which finds its EDID when no device path is given.
+                var monitor = new DisplayDevice { Size = Marshal.SizeOf<DisplayDevice>() };
+                var monitorId = EnumDisplayDevices(info.Device, 0, ref monitor, 0) ? monitor.Id : null;
                 displays.Add(new(handle, info.Device, info.Work.Rectangle, (info.Flags & 1) != 0,
-                    string.IsNullOrWhiteSpace(id) ? null : id));
+                    string.IsNullOrWhiteSpace(id) ? null : id, string.IsNullOrWhiteSpace(monitorId) ? null : monitorId));
             }
             return true;
         }, 0);

@@ -45,6 +45,13 @@ internal static class LiveWallpaper
     private static readonly List<Surface> _surfaces = [];
     private static readonly HashSet<string> _failed = new(StringComparer.OrdinalIgnoreCase);
     private static readonly HashSet<string> _slow = new(StringComparer.OrdinalIgnoreCase);
+    // Files that failed for a reason that may pass (a share that dropped, a decoder reset): not offered until this time, then tried again.
+    private static readonly Dictionary<string, DateTime> _retryAt = new(StringComparer.OrdinalIgnoreCase);
+    internal static readonly TimeSpan RetryDelay = TimeSpan.FromMinutes(2);
+    /// <summary>How long an outgoing layout waits for the new one to show a frame before it is closed anyway.</summary>
+    internal static readonly TimeSpan OutgoingGrace = TimeSpan.FromSeconds(30);
+    private static DateTime _wantedSinceUtc = DateTime.UtcNow;
+    private static string _wantedSignature = "";
     private static DispatcherTimer? _watch, _displayDebounce;
     private static bool _locked, _fullScreenPaused, _subscribed, _probing;
     private static DateTime _nextProbeUtc;
@@ -70,6 +77,7 @@ internal static class LiveWallpaper
     internal static bool ForgetFailure(string path)
     {
         _slow.Remove(path);
+        _retryAt.Remove(path);
         return _failed.Remove(path);
     }
 
@@ -88,18 +96,19 @@ internal static class LiveWallpaper
     }
 
     /// <summary>The desktop window lies below the video window (so the video is seen, and above the desktop only).</summary>
-    public static bool Attached
+    public static bool Attached => IsAttached(Handle);
+
+    /// <summary>Every wallpaper window (not only the main display's) lies above the desktop window.</summary>
+    private static bool AllAttached() => _surfaces.All(s => s.Handle == 0 || IsAttached(s.Handle));
+
+    private static bool IsAttached(nint handle)
     {
-        get
-        {
-            var desktop = FindWindow("Progman", null);
-            var handle = Handle;
-            if (handle == 0 || desktop == 0 || !IsWindowVisible(handle)) return false;
-            var below = GetWindow(handle, 2);
-            for (var steps = 0; below != 0 && steps < 50; steps++, below = GetWindow(below, 2))
-                if (below == desktop) return true;
-            return false;
-        }
+        var desktop = FindWindow("Progman", null);
+        if (handle == 0 || desktop == 0 || !IsWindowVisible(handle)) return false;
+        var below = GetWindow(handle, 2);
+        for (var steps = 0; below != 0 && steps < 50; steps++, below = GetWindow(below, 2))
+            if (below == desktop) return true;
+        return false;
     }
 
     /// <summary>Starts, changes or stops the wallpaper to match the settings.</summary>
@@ -170,16 +179,22 @@ internal static class LiveWallpaper
         }
 
         foreach (var want in wants) Show(want);
+        var signature = string.Join("|", wants.Select(w => w.Key + "=" + w.Path));
+        if (signature != _wantedSignature) (_wantedSignature, _wantedSinceUtc) = (signature, DateTime.UtcNow);
         (_wanted, _kept) = (wants, keep);
         CloseOutgoing();
-        if (_surfaces.Count > 0) EnsureTimer();
+        if (_surfaces.Count > 0 || _retryAt.Count > 0) EnsureTimer(); // the timer also brings back a file that is waiting to be retried
         else StopTimer();
         PlaceAll();
         Update();
     }
 
     /// <summary>True when the file exists and did not fail to play on this PC.</summary>
-    private static bool Playable(string path) => File.Exists(path) && !_failed.Contains(path);
+    private static bool Playable(string path) => File.Exists(path) && !Blocked(path, DateTime.UtcNow);
+
+    /// <summary>True when the file failed for good, or failed a moment ago for a reason that may pass and is waiting to be tried again.</summary>
+    private static bool Blocked(string path, DateTime nowUtc) =>
+        _failed.Contains(path) || (_retryAt.TryGetValue(path, out var retry) && retry > nowUtc);
 
     /// <summary>
     /// Closes the windows of a layout that is no longer wanted, but only once every wanted window has shown a frame:
@@ -188,10 +203,14 @@ internal static class LiveWallpaper
     /// </summary>
     private static void CloseOutgoing()
     {
-        var shown = _wanted.All(w => _surfaces.Any(s => s.Key == w.Key && s.Good && !s.Pending));
+        var shown = _wanted.All(w => _surfaces.Any(s => s.Key == w.Key && s.Good && !s.Pending))
+            || OutgoingGraceOver(_wantedSinceUtc, DateTime.UtcNow);
         foreach (var surface in _surfaces.ToList())
             if (!_wanted.Any(w => w.Key == surface.Key) && !_kept.Contains(surface.Key) && (shown || !surface.Good)) Close(surface);
     }
+
+    /// <summary>True when a new layout has had long enough to show a frame: a window that never does (its browser failed to start, its video never loads) must not keep the old layout on screen for ever.</summary>
+    internal static bool OutgoingGraceOver(DateTime wantedSinceUtc, DateTime nowUtc) => nowUtc - wantedSinceUtc >= OutgoingGrace;
 
     private static void Show(Want want)
     {
@@ -210,16 +229,13 @@ internal static class LiveWallpaper
             return;
         }
         if (pending is not null) Close(pending);
-        if (_failed.Contains(want.Path)) return; // did not play before: not tried again in a loop
+        if (Blocked(want.Path, DateTime.UtcNow)) return; // did not play before: not tried again in a loop
         // A background that plays stays until the new one has shown its first frame.
         var replace = current is { Good: true };
         if (!replace && current is not null) Close(current);
         Create(want, pending: replace);
-        if (want.VideoId is not null)
-        {
-            WallpaperLibrary.Shared.MarkUsed(want.VideoId, DateTime.UtcNow);
-            WallpaperLibrary.Shared.Save();
-        }
+        // "Recently used" is the user's own pick (the settings page marks it); creating a window again after a display change,
+        // a failure or a retry must not reorder the list or rewrite the library file.
     }
 
     private static bool SamePath(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
@@ -274,7 +290,8 @@ internal static class LiveWallpaper
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.IsZoomControlEnabled = false;
             // The video's folder is shown to the page under a made-up address (a page may not open files directly).
-            core.SetVirtualHostNameToFolderMapping(Host, System.IO.Path.GetDirectoryName(path)!, CoreWebView2HostResourceAccessKind.Allow);
+            var fullPath = System.IO.Path.GetFullPath(path); // a relative path has no folder of its own
+            core.SetVirtualHostNameToFolderMapping(Host, System.IO.Path.GetDirectoryName(fullPath)!, CoreWebView2HostResourceAccessKind.Allow);
             core.WebMessageReceived += (_, e) => Message(surface, e.TryGetWebMessageAsString());
             core.DOMContentLoaded += (_, _) =>
             {
@@ -282,7 +299,7 @@ internal static class LiveWallpaper
                 surface.Ready = true;
                 Update();
             };
-            var source = $"https://{Host}/{Uri.EscapeDataString(System.IO.Path.GetFileName(path))}";
+            var source = $"https://{Host}/{Uri.EscapeDataString(System.IO.Path.GetFileName(fullPath))}";
             view.NavigateToString("<!doctype html><meta charset=\"utf-8\"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden;pointer-events:none}"
                 + $"video{{width:100%;height:100%;object-fit:{ObjectFit(surface.Fit)}}}</style>"
                 + $"<video id=\"v\" src=\"{WebUtility.HtmlEncode(source)}\" loop muted playsinline disablepictureinpicture></video>"
@@ -297,6 +314,12 @@ internal static class LiveWallpaper
         {
             AppLog.Write("Live wallpaper: the browser engine could not start: " + ex.Message);
             if (_surfaces.Contains(surface)) Close(surface);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
+        {
+            // WebView2 refuses to map this folder (a path it cannot use): it will not work on a retry either.
+            AppLog.Write("Live wallpaper: the video's folder could not be used: " + ex.Message);
+            if (_surfaces.Contains(surface)) Failed(surface);
         }
     }
 
@@ -327,11 +350,27 @@ internal static class LiveWallpaper
             return;
         }
         AppLog.Write("Live wallpaper: the video could not be played (" + text + ")");
-        _failed.Add(surface.Path);
+        Failed(surface, permanent: IsPermanentError(text));
+    }
+
+    /// <summary>
+    /// "error 3" (cannot decode) and "error 4" (format not supported) will fail again; "error 1" (stopped) and "error 2" (network,
+    /// e.g. a share that dropped for a moment) may pass, so those files are tried again later instead of being given up on.
+    /// </summary>
+    internal static bool IsPermanentError(string message)
+    {
+        var code = message.StartsWith("error", StringComparison.Ordinal) ? message[5..].Trim() : "";
+        return !(code is "1" or "2");
+    }
+
+    private static void Failed(Surface surface, bool permanent = true)
+    {
+        if (permanent) _failed.Add(surface.Path);
+        else _retryAt[surface.Path] = DateTime.UtcNow + RetryDelay;
         Close(surface); // a pending one leaves the old background in place
         StateChanged?.Invoke();
         // Resolve the next candidate (the failed file is no longer offered): a playlist keeps rotating past a corrupt video.
-        // Every failure adds a file to the failed set, so this ends when all of them have failed.
+        // Every failure adds a file to the failed set or the retry list, so this ends when all of them have failed.
         Application.Current?.Dispatcher.BeginInvoke(() => { if (_subscribed && !UserPaused) Reconcile(); });
     }
 
@@ -382,6 +421,13 @@ internal static class LiveWallpaper
         // network share must never freeze the desktop.
         var library = WallpaperLibrary.Shared;
         var now = DateTime.UtcNow;
+        if (_retryAt.Count > 0 && _retryAt.Values.Min() <= now)
+        {
+            foreach (var path in _retryAt.Where(r => r.Value <= now).Select(r => r.Key).ToList()) _retryAt.Remove(path);
+            Reconcile(); // a file that failed for a passing reason is tried again
+            return;
+        }
+        CloseOutgoing(); // an outgoing layout whose replacement never shows a frame leaves after the grace time
         if (!_probing && now >= _nextProbeUtc && library.RotationDeadlinePassed(now))
         {
             _probing = true;
@@ -399,7 +445,7 @@ internal static class LiveWallpaper
         // Back on the UI thread. A single-video playlist is looked at again only every half minute.
         _nextProbeUtc = DateTime.UtcNow.AddSeconds(30);
         if (!_subscribed || _surfaces.Count == 0 || !ReferenceEquals(library, WallpaperLibrary.Shared)) return;
-        bool Exists(string path) => (probed.TryGetValue(path, out var found) ? found : File.Exists(path)) && !_failed.Contains(path);
+        bool Exists(string path) => (probed.TryGetValue(path, out var found) ? found : File.Exists(path)) && !Blocked(path, DateTime.UtcNow);
         if (library.RotationDue(DateTime.UtcNow, Exists))
         {
             _nextProbeUtc = DateTime.MinValue;
@@ -451,7 +497,7 @@ internal static class LiveWallpaper
     private static void Update()
     {
         if (_surfaces.Count == 0) return;
-        if (!Attached) PlaceAll(); // clicking the desktop or Explorer restarting can lift the desktop window above it
+        if (!AllAttached()) PlaceAll(); // clicking the desktop or Explorer restarting can lift the desktop window above it
         else foreach (var surface in _surfaces) EnsureClickThrough(surface);
         var play = !PowerSaver.Active && !PowerSaver.OnBattery && !_locked && !_fullScreenPaused;
         foreach (var surface in _surfaces.ToList())

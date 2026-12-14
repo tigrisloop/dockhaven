@@ -1116,5 +1116,7 @@
  "AppGridHiddenSaveError": "非表示のアプリは保存できませんでした。",
  "WeatherUpdated": "{0} を更新しました",
  "WeatherStale": "期限切れ",
- "AboutUpdateScopeConflict": "Dockhaven は、このユーザーと同じフォルダー内のすべてのユーザーの両方に登録されています。設定をバックアップし、インストールされたアプリから Dockhaven エントリを削除して、1 つのスコープに対して再インストールします。"
+ "AboutUpdateScopeConflict": "Dockhaven は、このユーザーと同じフォルダー内のすべてのユーザーの両方に登録されています。設定をバックアップし、インストールされたアプリから Dockhaven エントリを削除して、1 つのスコープに対して再インストールします。",
+ "WpImportFormat": "{0} は壁紙として使用できません。このプレーヤーは WMV または AVI を再生できません。まず MP4 または WebM に変換します。",
+ "WpNoDisplayKey": "Dockhaven はこのディスプレイを他のディスプレイと区別できないため、ビデオを記憶できません。このビデオではメイン ディスプレイを使用してください。"
 }

@@ -1135,5 +1135,7 @@
  "AppGridHiddenSaveError": "Nepavyko išsaugoti paslėptų programų.",
  "WeatherUpdated": "Atnaujinta {0}",
  "WeatherStale": "Pasenusi",
- "AboutUpdateScopeConflict": "Dockhaven yra užregistruotas ir šiam vartotojui, ir visiems vartotojams tame pačiame aplanke. Sukurkite atsargines nustatymų kopijas, pašalinkite Dockhaven įrašus iš įdiegtų programų, tada iš naujo įdiekite vieną apimtį."
+ "AboutUpdateScopeConflict": "Dockhaven yra užregistruotas ir šiam vartotojui, ir visiems vartotojams tame pačiame aplanke. Sukurkite atsargines nustatymų kopijas, pašalinkite Dockhaven įrašus iš įdiegtų programų, tada iš naujo įdiekite vieną apimtį.",
+ "WpImportFormat": "{0} negali būti naudojamas kaip ekrano užsklanda: šis grotuvas negali leisti WMV arba AVI. Pirmiausia konvertuokite į MP4 arba WebM.",
+ "WpNoDisplayKey": "Dockhaven negali atskirti šio ekrano nuo kito, todėl neprisimena jo vaizdo įrašo. Šiam vaizdo įrašui naudokite pagrindinį ekraną."
 }
