@@ -41,25 +41,49 @@ public partial class SettingsWindow
             app.Change(() => app.Prefs.Hour12 = TimeFormatBox.SelectedIndex == 1);
             FillClockStyleExamples();
         };
+        for (var i = 0; i < ClockLayout.StyleKeys.Length; i++) ClockStyleBox.Items.Add(new ComboBoxItem());
+        ClockStyleBox.SelectedIndex = app.Prefs.ClockStyle;
         FillClockStyleExamples();
-        ClockStyleBox.SelectionChanged += (_, _) => { if (ClockStyleBox.SelectedIndex >= 0 && !_fillingClockStyle) app.Change(() => app.Prefs.ClockStyle = ClockStyleBox.SelectedIndex); };
+        ClockStyleBox.SelectionChanged += (_, _) =>
+        {
+            if (ClockStyleBox.SelectedIndex < 0) return;
+            app.Change(() => app.Prefs.ClockStyle = ClockStyleBox.SelectedIndex);
+            ClockCityRow.Visibility = ClockStyleBox.SelectedIndex == ClockLayout.Dual ? Visibility.Visible : Visibility.Collapsed;
+        };
+        ClockCityBox.SelectionChanged += (_, _) =>
+        {
+            if (_fillingClockCity || ClockCityBox.SelectedIndex < 0) return;
+            app.Change(() => app.Prefs.ClockCity = Widgets.WorldClockWidget.Cities[ClockCityBox.SelectedIndex].Key);
+            FillClockStyleExamples();
+        };
+        FillClockCities();
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        timer.Tick += (_, _) => FillClockStyleExamples();
+        ClockStyleBox.DropDownOpened += (_, _) => { FillClockStyleExamples(); timer.Start(); };
+        ClockStyleBox.DropDownClosed += (_, _) => timer.Stop();
+        Closed += (_, _) => timer.Stop();
+        SecondsToggle.Checked += (_, _) => FillClockStyleExamples();
+        SecondsToggle.Unchecked += (_, _) => FillClockStyleExamples();
     }
 
-    private bool _fillingClockStyle;
+    private bool _fillingClockCity;
+
+    private void FillClockCities()
+    {
+        _fillingClockCity = true;
+        var cities = Widgets.WorldClockWidget.Cities;
+        ClockCityBox.ItemsSource = cities.Select(Widgets.WorldClockWidget.CityName).ToArray();
+        ClockCityBox.SelectedIndex = Array.FindIndex(cities, c => c.Key == ((App)Application.Current).Prefs.ClockCity);
+        ClockCityRow.Visibility = ClockStyleBox.SelectedIndex == ClockLayout.Dual ? Visibility.Visible : Visibility.Collapsed;
+        _fillingClockCity = false;
+    }
 
     /// <summary>Each clock style with an example drawn from the current time and format.</summary>
     private void FillClockStyleExamples()
     {
-        var app = (App)Application.Current;
-        var now = DateTime.Now;
-        var time = Services.TimeFormat.HourMinute(now) + Services.TimeFormat.Suffix(now);
-        var date = Services.TimeFormat.Date(now, System.Globalization.CultureInfo.GetCultureInfo(Services.UiText.Get("CultureName")), Services.UiText.Get("ClockDateFormat"));
-        _fillingClockStyle = true;
-        ClockStyleBox.Items.Clear();
-        ClockStyleBox.Items.Add($"{Services.UiText.Get("ClockStyleStacked")}: {time} / {date}");
-        ClockStyleBox.Items.Add($"{Services.UiText.Get("ClockStyleCompact")}: {time}");
-        ClockStyleBox.SelectedIndex = Math.Clamp(app.Prefs.ClockStyle, 0, 1);
-        _fillingClockStyle = false;
+        var examples = ClockLayout.Examples(DateTime.Now, SecondsToggle.IsChecked == true);
+        for (var i = 0; i < examples.Length; i++)
+            ((ComboBoxItem)ClockStyleBox.Items[i]).Content = examples[i];
     }
 
     /// <summary>Version and update panel shown inline on the About tab.</summary>

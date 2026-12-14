@@ -1,9 +1,7 @@
 using System.Globalization;
-using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Threading;
 using Dockhaven.Models;
 using Dockhaven.Services;
 using Dockhaven.Services.Widgets;
@@ -20,12 +18,11 @@ public sealed class WeatherWidget : DockWidget
     private readonly ContentControl _icon;
     private readonly StackPanel _days;
     private readonly WidgetPopup _popup;
-    private readonly DispatcherTimer _timer;
-    private readonly WeatherService _service = new();
-    private CancellationTokenSource? _load;
-    private WeatherReport? _report;
-    private string? _error;
+    private readonly WeatherRefresh _weather = WeatherRefresh.Shared;
+    private WeatherReport? _report => _weather.Report;
+    private string? _error => _weather.ErrorKey is { } key ? UiText.Get(key) : null;
     private string _city_ = "";
+    private bool _started;
 
     public WeatherWidget()
     {
@@ -52,9 +49,6 @@ public sealed class WeatherWidget : DockWidget
         _tile.Click += (_, _) => TogglePopup();
         _popup = new WidgetPopup(_tile);
 
-        _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMinutes(15) };
-        _timer.Tick += (_, _) => _ = RefreshAsync();
-        UiText.Current.PropertyChanged += (_, _) => { Render(); _ = RefreshAsync(); };
         Render();
     }
 
@@ -64,14 +58,21 @@ public sealed class WeatherWidget : DockWidget
 
     public override void Start()
     {
-        _timer.Start();
-        _ = RefreshAsync();
+        if (_started) return;
+        _started = true;
+        UiText.Current.PropertyChanged += OnLanguageChanged;
+        _weather.Updated += RenderForecast;
+        _weather.Start();
+        RenderForecast();
     }
 
     public override void Stop()
     {
-        _timer.Stop();
-        _load?.Cancel();
+        if (!_started) return;
+        _started = false;
+        UiText.Current.PropertyChanged -= OnLanguageChanged;
+        _weather.Updated -= RenderForecast;
+        _weather.Stop();
         _popup.Close();
     }
 
@@ -82,34 +83,13 @@ public sealed class WeatherWidget : DockWidget
         var city = string.IsNullOrWhiteSpace(settings.WeatherCity) ? "İstanbul" : settings.WeatherCity.Trim();
         if (city == _city_) return;
         _city_ = city;
-        _report = null;
-        Render();
-        _ = RefreshAsync();
+        _weather.SetCity(city);
     }
 
-    private async Task RefreshAsync()
-    {
-        if (string.IsNullOrEmpty(_city_)) return;
-        _load?.Cancel();
-        var load = _load = new CancellationTokenSource();
-        try
-        {
-            _report = await _service.FetchAsync(_city_, load.Token);
-            _error = null;
-        }
-        catch (OperationCanceledException) when (load.IsCancellationRequested)
-        {
-            return;
-        }
-        catch (InvalidOperationException ex)
-        {
-            _error = ex.Message == "Şehir bulunamadı." ? UiText.Get("WxCityNotFound") : UiText.Get("WxUnavailable");
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or KeyNotFoundException or FormatException)
-        {
-            _error = UiText.Get("WxUnavailable");
-        }
+    private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => RenderForecast();
 
+    private void RenderForecast()
+    {
         Render();
         if (_popup.IsOpen) BuildPopup();
     }
@@ -126,11 +106,11 @@ public sealed class WeatherWidget : DockWidget
         {
             _temperature.Text = Degrees(report.Temperature);
             _icon.Content = WeatherArt.Create(report.Code, report.IsDay, 16);
-            _condition.Text = UiText.Get("WxToday");
+            _condition.Text = UiText.Get(_weather.Stale ? "WeatherStale" : "WxToday");
             _city.Text = report.City;
             foreach (var day in report.Days.Where(d => d.Date.Date > DateTime.Today).Take(3))
                 _days.Children.Add(DayColumn(day));
-            _tile.ToolTip = $"{report.City} · {WeatherService.Describe(report.Code)} · {Degrees(report.Temperature)}";
+            _tile.ToolTip = $"{report.City} · {WeatherService.Describe(report.Code)} · {Degrees(report.Temperature)}\n{WeatherRefresh.UpdatedStamp(report, _weather.Stale)}";
         }
         else
         {
@@ -163,7 +143,7 @@ public sealed class WeatherWidget : DockWidget
         if (!_popup.IsOpen)
         {
             BuildPopup();
-            if (_report is null || DateTime.Now - _report.FetchedAt > TimeSpan.FromMinutes(10)) _ = RefreshAsync();
+            if (_report is null || DateTime.Now - _report.FetchedAt > TimeSpan.FromMinutes(10)) _ = _weather.RefreshAsync();
         }
         _popup.Toggle();
     }
@@ -282,7 +262,7 @@ public sealed class WeatherWidget : DockWidget
             root.Children.Add(row);
         }
 
-        var footer = Ui.Text(UiText.Format("WxUpdated", report.FetchedAt.ToString("HH:mm", culture)), 10.5, brushKey: "TextSecondary");
+        var footer = Ui.Text(WeatherRefresh.UpdatedStamp(report, _weather.Stale), 10.5, brushKey: "TextSecondary");
         footer.Margin = new Thickness(0, 6, 0, 0);
         footer.Opacity = 0.8;
         root.Children.Add(footer);

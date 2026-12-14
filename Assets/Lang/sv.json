@@ -1036,5 +1036,20 @@
  "FilesTransferItems": "{0} objekt",
  "FilesTransferActive": "{0} överföringar fungerar",
  "FilesTransferTitle": "Överföringar",
- "AboutGetSetup": "Skaffa den senaste installationen (välj Portable)"
+ "AboutGetSetup": "Skaffa den senaste installationen (välj Portable)",
+ "ClockStyleSeconds": "Sekunder betoning",
+ "ClockStyleAnalog": "Analog mini",
+ "ClockStyleMinimal": "Minimal text",
+ "ClockStyleDual": "Dubbel stad",
+ "ClockSecondCity": "Andra staden",
+ "AppGridOpenAll": "Öppna Alla appar",
+ "AppGridRefresh": "Uppdatera applistan",
+ "AppGridNewWindow": "Nytt fönster",
+ "AppGridHide": "Dölj från alla appar",
+ "AppGridManageHidden": "Hantera dolda appar",
+ "AppGridUnhide": "Visa igen",
+ "AppGridHiddenEmpty": "Inga dolda appar.",
+ "AppGridHiddenSaveError": "Det gick inte att spara dolda appar.",
+ "WeatherUpdated": "Uppdaterade {0}",
+ "WeatherStale": "Inaktuell"
 }

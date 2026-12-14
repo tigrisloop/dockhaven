@@ -1036,5 +1036,20 @@
  "FilesTransferItems": "{0} елемента",
  "FilesTransferActive": "{0} трансфери работят",
  "FilesTransferTitle": "Трансфери",
- "AboutGetSetup": "Вземете най-новата настройка (изберете Portable)"
+ "AboutGetSetup": "Вземете най-новата настройка (изберете Portable)",
+ "ClockStyleSeconds": "Акцент върху секунди",
+ "ClockStyleAnalog": "Аналогов мини",
+ "ClockStyleMinimal": "Минимален текст",
+ "ClockStyleDual": "Двойствен град",
+ "ClockSecondCity": "Втори град",
+ "AppGridOpenAll": "Отворете Всички приложения",
+ "AppGridRefresh": "Опресняване на списъка с приложения",
+ "AppGridNewWindow": "Нов прозорец",
+ "AppGridHide": "Скриване от всички приложения",
+ "AppGridManageHidden": "Управление на скритите приложения",
+ "AppGridUnhide": "Покажи отново",
+ "AppGridHiddenEmpty": "Няма скрити приложения.",
+ "AppGridHiddenSaveError": "Скритите приложения не можаха да бъдат запазени.",
+ "WeatherUpdated": "Актуализиран {0}",
+ "WeatherStale": "Изтекъл срок"
 }

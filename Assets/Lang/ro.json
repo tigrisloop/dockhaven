@@ -1046,5 +1046,20 @@
  "FilesTransferItems": "{0} articole",
  "FilesTransferActive": "{0} transferuri funcționează",
  "FilesTransferTitle": "Transferuri",
- "AboutGetSetup": "Obțineți cea mai recentă configurare (alegeți Portable)"
+ "AboutGetSetup": "Obțineți cea mai recentă configurare (alegeți Portable)",
+ "ClockStyleSeconds": "Secunde accent",
+ "ClockStyleAnalog": "Mini analogic",
+ "ClockStyleMinimal": "Text minim",
+ "ClockStyleDual": "Oraș dublu",
+ "ClockSecondCity": "Al doilea oraș",
+ "AppGridOpenAll": "Deschideți Toate aplicațiile",
+ "AppGridRefresh": "Actualizați lista de aplicații",
+ "AppGridNewWindow": "Fereastra noua",
+ "AppGridHide": "Ascundeți din toate aplicațiile",
+ "AppGridManageHidden": "Gestionați aplicațiile ascunse",
+ "AppGridUnhide": "Arată din nou",
+ "AppGridHiddenEmpty": "Fără aplicații ascunse.",
+ "AppGridHiddenSaveError": "Aplicațiile ascunse nu au putut fi salvate.",
+ "WeatherUpdated": "Actualizat {0}",
+ "WeatherStale": "Învechit"
 }

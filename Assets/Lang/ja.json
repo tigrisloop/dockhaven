@@ -1027,5 +1027,20 @@
  "FilesTransferItems": "{0} 個のアイテム",
  "FilesTransferActive": "{0} 転送は動作中です",
  "FilesTransferTitle": "転送",
- "AboutGetSetup": "最新のセットアップを入手します (ポータブルを選択)"
+ "AboutGetSetup": "最新のセットアップを入手します (ポータブルを選択)",
+ "ClockStyleSeconds": "秒の強調",
+ "ClockStyleAnalog": "アナログミニ",
+ "ClockStyleMinimal": "最小限のテキスト",
+ "ClockStyleDual": "デュアルシティ",
+ "ClockSecondCity": "第二の都市",
+ "AppGridOpenAll": "すべてのアプリを開く",
+ "AppGridRefresh": "アプリリストを更新する",
+ "AppGridNewWindow": "新しいウィンドウ",
+ "AppGridHide": "すべてのアプリから非表示にする",
+ "AppGridManageHidden": "隠しアプリを管理する",
+ "AppGridUnhide": "もう一度表示",
+ "AppGridHiddenEmpty": "隠れたアプリはありません。",
+ "AppGridHiddenSaveError": "非表示のアプリは保存できませんでした。",
+ "WeatherUpdated": "{0} を更新しました",
+ "WeatherStale": "期限切れ"
 }

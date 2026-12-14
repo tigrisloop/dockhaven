@@ -34,6 +34,7 @@ internal static partial class Checks
             for (var i = 0; i < 80 && !LiveWallpaper.BrowserStarted; i++) await Task.Delay(250);
             if (!LiveWallpaper.BrowserStarted) throw new InvalidOperationException("The wallpaper browser never started.");
             await Task.Delay(1000);
+            if (!LiveWallpaper.ClickThroughConfigured) throw new InvalidOperationException("The wallpaper's layered click-through styles were lost after WebView2 started.");
             if (!await MenuOnDesktop(width, height))
                 throw new InvalidOperationException("A right-click on the desktop did not open the desktop menu while the live wallpaper was running.");
             log.WriteLine("PASS A right-click on the desktop opened the desktop menu while a live wallpaper was running.");

@@ -1056,5 +1056,20 @@
  "FilesTransferItems": "{0} елементів",
  "FilesTransferActive": "{0} переказів працює",
  "FilesTransferTitle": "Трансфери",
- "AboutGetSetup": "Отримайте останню версію (виберіть Portable)"
+ "AboutGetSetup": "Отримайте останню версію (виберіть Portable)",
+ "ClockStyleSeconds": "Секундний наголос",
+ "ClockStyleAnalog": "Аналоговий міні",
+ "ClockStyleMinimal": "Мінімум тексту",
+ "ClockStyleDual": "Подвійне місто",
+ "ClockSecondCity": "Друге місто",
+ "AppGridOpenAll": "Відкрийте всі програми",
+ "AppGridRefresh": "Оновити список програм",
+ "AppGridNewWindow": "Нове вікно",
+ "AppGridHide": "Приховати від усіх програм",
+ "AppGridManageHidden": "Керуйте прихованими програмами",
+ "AppGridUnhide": "Показати знову",
+ "AppGridHiddenEmpty": "Немає прихованих програм.",
+ "AppGridHiddenSaveError": "Не вдалося зберегти приховані програми.",
+ "WeatherUpdated": "Оновлено {0}",
+ "WeatherStale": "Застарілий"
 }

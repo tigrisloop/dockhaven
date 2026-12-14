@@ -1036,5 +1036,20 @@
  "FilesTransferItems": "{0} kohdetta",
  "FilesTransferActive": "{0} siirrot toimivat",
  "FilesTransferTitle": "Siirrot",
- "AboutGetSetup": "Hanki uusimmat asetukset (valitse Kannettava)"
+ "AboutGetSetup": "Hanki uusimmat asetukset (valitse Kannettava)",
+ "ClockStyleSeconds": "Sekuntien painotus",
+ "ClockStyleAnalog": "Analoginen mini",
+ "ClockStyleMinimal": "Minimaalinen teksti",
+ "ClockStyleDual": "Kaksoiskaupunki",
+ "ClockSecondCity": "Toinen kaupunki",
+ "AppGridOpenAll": "Avaa Kaikki sovellukset",
+ "AppGridRefresh": "Päivitä sovellusluettelo",
+ "AppGridNewWindow": "Uusi ikkuna",
+ "AppGridHide": "Piilota kaikista sovelluksista",
+ "AppGridManageHidden": "Hallitse piilotettuja sovelluksia",
+ "AppGridUnhide": "Näytä uudelleen",
+ "AppGridHiddenEmpty": "Ei piilotettuja sovelluksia.",
+ "AppGridHiddenSaveError": "Piilotettuja sovelluksia ei voitu tallentaa.",
+ "WeatherUpdated": "Päivitetty {0}",
+ "WeatherStale": "Vanhentunut"
 }

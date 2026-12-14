@@ -1035,5 +1035,20 @@
  "FilesTransferItems": "{0} artikelen",
  "FilesTransferActive": "{0} overdrachten werken",
  "FilesTransferTitle": "Overdrachten",
- "AboutGetSetup": "Verkrijg de nieuwste installatie (kies Draagbaar)"
+ "AboutGetSetup": "Verkrijg de nieuwste installatie (kies Draagbaar)",
+ "ClockStyleSeconds": "Seconden nadruk",
+ "ClockStyleAnalog": "Analoge mini",
+ "ClockStyleMinimal": "Minimale tekst",
+ "ClockStyleDual": "Dubbele stad",
+ "ClockSecondCity": "Tweede stad",
+ "AppGridOpenAll": "Open alle apps",
+ "AppGridRefresh": "App-lijst vernieuwen",
+ "AppGridNewWindow": "Nieuw venster",
+ "AppGridHide": "Verbergen voor alle apps",
+ "AppGridManageHidden": "Beheer verborgen apps",
+ "AppGridUnhide": "Nog een keer laten zien",
+ "AppGridHiddenEmpty": "Geen verborgen apps.",
+ "AppGridHiddenSaveError": "Verborgen apps konden niet worden opgeslagen.",
+ "WeatherUpdated": "Bijgewerkt {0}",
+ "WeatherStale": "Verouderd"
 }

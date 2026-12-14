@@ -1036,5 +1036,20 @@
  "FilesTransferItems": "{0} elem",
  "FilesTransferActive": "{0} transzfer működik",
  "FilesTransferTitle": "Átigazolások",
- "AboutGetSetup": "Szerezze be a legújabb beállításokat (válassza a Hordozható lehetőséget)"
+ "AboutGetSetup": "Szerezze be a legújabb beállításokat (válassza a Hordozható lehetőséget)",
+ "ClockStyleSeconds": "Másodperces hangsúly",
+ "ClockStyleAnalog": "Analóg mini",
+ "ClockStyleMinimal": "Minimális szöveg",
+ "ClockStyleDual": "Kettős város",
+ "ClockSecondCity": "Második város",
+ "AppGridOpenAll": "Nyissa meg az Összes alkalmazást",
+ "AppGridRefresh": "Frissítse az alkalmazáslistát",
+ "AppGridNewWindow": "Új ablak",
+ "AppGridHide": "Elrejtés az összes alkalmazás közül",
+ "AppGridManageHidden": "Rejtett alkalmazások kezelése",
+ "AppGridUnhide": "Mutasd újra",
+ "AppGridHiddenEmpty": "Nincsenek rejtett alkalmazások.",
+ "AppGridHiddenSaveError": "A rejtett alkalmazásokat nem sikerült elmenteni.",
+ "WeatherUpdated": "Frissítve {0}",
+ "WeatherStale": "Elavult"
 }

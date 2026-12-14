@@ -1036,5 +1036,20 @@
  "FilesTransferItems": "{0} elementi",
  "FilesTransferActive": "{0} trasferimenti funzionanti",
  "FilesTransferTitle": "Trasferimenti",
- "AboutGetSetup": "Ottieni la configurazione più recente (scegli Portatile)"
+ "AboutGetSetup": "Ottieni la configurazione più recente (scegli Portatile)",
+ "ClockStyleSeconds": "Enfasi dei secondi",
+ "ClockStyleAnalog": "Mini analogico",
+ "ClockStyleMinimal": "Testo minimo",
+ "ClockStyleDual": "Doppia città",
+ "ClockSecondCity": "Seconda città",
+ "AppGridOpenAll": "Apri tutte le app",
+ "AppGridRefresh": "Aggiorna l'elenco delle app",
+ "AppGridNewWindow": "Nuova finestra",
+ "AppGridHide": "Nascondi da tutte le app",
+ "AppGridManageHidden": "Gestisci le app nascoste",
+ "AppGridUnhide": "Mostra di nuovo",
+ "AppGridHiddenEmpty": "Nessuna app nascosta.",
+ "AppGridHiddenSaveError": "Impossibile salvare le app nascoste.",
+ "WeatherUpdated": "Aggiornato {0}",
+ "WeatherStale": "Non aggiornato"
 }

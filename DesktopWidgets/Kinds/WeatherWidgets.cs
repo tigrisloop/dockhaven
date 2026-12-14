@@ -37,11 +37,14 @@ internal sealed class WeatherDeskWidget : DeskWidget
         if (WeatherHub.Instance.Report is not { } r)
         {
             _root.Background = null;
+            _root.ToolTip = null;
             _root.Child = Empty("IconMapPin", WeatherHub.Instance.Error ?? Desk.L("Hava durumu yükleniyor…", "Loading weather…", "جارٍ تحميل الطقس…"));
             return;
         }
         _root.Background = Colored ? WeatherArt.Sky(r.Code, r.IsDay) : null;
-        _root.Child = Size switch
+        var stamp = WeatherRefresh.UpdatedStamp(r, WeatherHub.Instance.Stale);
+        _root.ToolTip = stamp;
+        var forecast = Size switch
         {
             DeskSize.Mini => Mini(r),
             DeskSize.Small => Small(r),
@@ -50,6 +53,14 @@ internal sealed class WeatherDeskWidget : DeskWidget
             DeskSize.Tall => Tall(r),
             _ => Large(r)
         };
+        if (!WeatherHub.Instance.Stale) { _root.Child = forecast; return; }
+        var stale = T(stamp, 9, brush: Secondary);
+        stale.TextTrimming = TextTrimming.CharacterEllipsis;
+        var layout = new DockPanel();
+        DockPanel.SetDock(stale, Dock.Bottom);
+        layout.Children.Add(stale);
+        layout.Children.Add(forecast);
+        _root.Child = layout;
     }
 
     private static FrameworkElement Icon(WeatherReport r, double size) => WeatherArt.Create(r.Code, r.IsDay, size);

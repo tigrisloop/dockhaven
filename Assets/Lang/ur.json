@@ -1037,5 +1037,20 @@
  "FilesTransferItems": "{0} آئٹمز",
  "FilesTransferActive": "{0} منتقلی کام کر رہی ہے۔",
  "FilesTransferTitle": "منتقلی",
- "AboutGetSetup": "تازہ ترین سیٹ اپ حاصل کریں (پورٹ ایبل کا انتخاب کریں)"
+ "AboutGetSetup": "تازہ ترین سیٹ اپ حاصل کریں (پورٹ ایبل کا انتخاب کریں)",
+ "ClockStyleSeconds": "سیکنڈز کا زور",
+ "ClockStyleAnalog": "اینالاگ منی",
+ "ClockStyleMinimal": "کم سے کم متن",
+ "ClockStyleDual": "دوہری شہر",
+ "ClockSecondCity": "دوسرا شہر",
+ "AppGridOpenAll": "تمام ایپس کھولیں۔",
+ "AppGridRefresh": "ایپ کی فہرست کو تازہ کریں۔",
+ "AppGridNewWindow": "نئی ونڈو",
+ "AppGridHide": "تمام ایپس سے چھپائیں۔",
+ "AppGridManageHidden": "پوشیدہ ایپس کا نظم کریں۔",
+ "AppGridUnhide": "دوبارہ دکھائیں۔",
+ "AppGridHiddenEmpty": "کوئی پوشیدہ ایپس نہیں ہیں۔",
+ "AppGridHiddenSaveError": "پوشیدہ ایپس کو محفوظ نہیں کیا جا سکا۔",
+ "WeatherUpdated": "اپ ڈیٹ {0}",
+ "WeatherStale": "پرانا"
 }

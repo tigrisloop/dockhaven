@@ -1046,5 +1046,20 @@
  "FilesTransferItems": "{0} stavke",
  "FilesTransferActive": "{0} transferi rade",
  "FilesTransferTitle": "Transferi",
- "AboutGetSetup": "Preuzmite najnovije podešavanje (odaberite Prenosivi)"
+ "AboutGetSetup": "Preuzmite najnovije podešavanje (odaberite Prenosivi)",
+ "ClockStyleSeconds": "Naglasak na sekundama",
+ "ClockStyleAnalog": "Analog mini",
+ "ClockStyleMinimal": "Minimalni tekst",
+ "ClockStyleDual": "Dual citi",
+ "ClockSecondCity": "Drugi grad",
+ "AppGridOpenAll": "Otvorite sve aplikacije",
+ "AppGridRefresh": "Osvežite listu aplikacija",
+ "AppGridNewWindow": "Novi prozor",
+ "AppGridHide": "Sakrij od svih aplikacija",
+ "AppGridManageHidden": "Upravljajte skrivenim aplikacijama",
+ "AppGridUnhide": "Pokaži ponovo",
+ "AppGridHiddenEmpty": "Nema skrivenih aplikacija.",
+ "AppGridHiddenSaveError": "Nije moguće sačuvati skrivene aplikacije.",
+ "WeatherUpdated": "Ažurirano {0}",
+ "WeatherStale": "Zastarelo"
 }

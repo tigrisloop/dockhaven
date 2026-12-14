@@ -1036,5 +1036,20 @@
  "FilesTransferItems": "{0} আইটেম",
  "FilesTransferActive": "{0} স্থানান্তর কাজ করছে",
  "FilesTransferTitle": "স্থানান্তর",
- "AboutGetSetup": "সর্বশেষ সেটআপ পান (পোর্টেবল চয়ন করুন)"
+ "AboutGetSetup": "সর্বশেষ সেটআপ পান (পোর্টেবল চয়ন করুন)",
+ "ClockStyleSeconds": "সেকেন্ডের জোর",
+ "ClockStyleAnalog": "এনালগ মিনি",
+ "ClockStyleMinimal": "ন্যূনতম পাঠ্য",
+ "ClockStyleDual": "দ্বৈত শহর",
+ "ClockSecondCity": "দ্বিতীয় শহর",
+ "AppGridOpenAll": "সমস্ত অ্যাপ খুলুন",
+ "AppGridRefresh": "অ্যাপ তালিকা রিফ্রেশ করুন",
+ "AppGridNewWindow": "নতুন উইন্ডো",
+ "AppGridHide": "সমস্ত অ্যাপ থেকে লুকান",
+ "AppGridManageHidden": "লুকানো অ্যাপ্লিকেশন পরিচালনা করুন",
+ "AppGridUnhide": "আবার দেখান",
+ "AppGridHiddenEmpty": "কোনো লুকানো অ্যাপ নেই।",
+ "AppGridHiddenSaveError": "লুকানো অ্যাপগুলো সেভ করা যায়নি।",
+ "WeatherUpdated": "আপডেট করা হয়েছে {0}",
+ "WeatherStale": "পুরানো"
 }

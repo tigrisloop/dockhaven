@@ -4,6 +4,16 @@ using System.Text.Json;
 
 namespace Dockhaven.Services.Widgets;
 
+internal sealed class WeatherCityNotFoundException : InvalidOperationException
+{
+    public WeatherCityNotFoundException() : base("Şehir bulunamadı.") { }
+}
+
+internal sealed class WeatherRateLimitException(TimeSpan delay) : HttpRequestException
+{
+    internal TimeSpan Delay { get; } = delay;
+}
+
 public enum WeatherKind { Clear, PartlyCloudy, Cloudy, Fog, Drizzle, Rain, Snow, Thunder }
 
 public sealed record WeatherHour(DateTime Time, double Temperature, int Code, bool IsDay);
@@ -28,23 +38,64 @@ public sealed record WeatherExtra(double WindSpeed, double WindDirection, double
 /// <summary>Current conditions and a forecast: Open-Meteo (free, no key), with MET Norway as the backup.</summary>
 public sealed class WeatherService
 {
-    private (string Query, double Lat, double Lon, string Name)? _place;
+    internal delegate Task<WeatherReport> Forecast((string Query, double Lat, double Lon, string Name) place, CancellationToken token);
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string Query, double Lat, double Lon, string Name)> _places
+        = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Func<string, CancellationToken, Task<(string Query, double Lat, double Lon, string Name)>> _geocode;
+    private readonly Forecast _primary, _backup;
+
+    public WeatherService() : this(GeocodeAsync, FetchOpenMeteoAsync,
+        (place, token) => MetNorwayClient.FetchAsync(place.Name, place.Lat, place.Lon, token)) { }
+
+    internal WeatherService(Func<string, CancellationToken, Task<(string Query, double Lat, double Lon, string Name)>> geocode,
+        Forecast primary, Forecast backup) => (_geocode, _primary, _backup) = (geocode, primary, backup);
 
     public async Task<WeatherReport> FetchAsync(string city, CancellationToken token)
     {
-        if (string.IsNullOrWhiteSpace(city)) throw new InvalidOperationException("Şehir belirtilmedi.");
-        var place = _place is { } cached && string.Equals(cached.Query, city, StringComparison.OrdinalIgnoreCase)
-            ? cached
-            : await GeocodeAsync(city.Trim(), token).ConfigureAwait(false);
-        _place = place;
-
-
-        try { return await FetchOpenMeteoAsync(place, token).ConfigureAwait(false); }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !token.IsCancellationRequested)
+        if (string.IsNullOrWhiteSpace(city)) throw new WeatherCityNotFoundException();
+        city = city.Trim();
+        if (!_places.TryGetValue(city, out var place))
         {
-            // Open-Meteo is down or slow: MET Norway answers instead.
-            return await MetNorwayClient.FetchAsync(place.Name, place.Lat, place.Lon, token).ConfigureAwait(false);
+            place = await _geocode(city, token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            _places.TryAdd(city, place);
         }
+        try { return await FetchValidAsync(_primary, place, token).ConfigureAwait(false); }
+        catch (Exception ex) when (!token.IsCancellationRequested && IsProviderFailure(ex))
+        {
+            try { return await FetchValidAsync(_backup, place, token).ConfigureAwait(false); }
+            catch (Exception backup) when (!token.IsCancellationRequested && IsProviderFailure(backup))
+            {
+                var retry = new[] { (ex as WeatherRateLimitException)?.Delay, (backup as WeatherRateLimitException)?.Delay }.Max();
+                if (retry is { } delay) throw new WeatherRateLimitException(delay);
+                throw;
+            }
+        }
+    }
+
+    private static async Task<WeatherReport> FetchValidAsync(Forecast fetch,
+        (string Query, double Lat, double Lon, string Name) place, CancellationToken token)
+    {
+        var report = await fetch(place, token).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        if (!double.IsFinite(report.Temperature)) throw new FormatException("The forecast has no valid temperature.");
+        return report;
+    }
+
+    internal static bool IsProviderFailure(Exception ex) =>
+        ex is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException or
+            FormatException or ArgumentOutOfRangeException or InvalidOperationException;
+
+    internal static void EnsureSuccess(HttpResponseMessage response)
+    {
+        if ((int)response.StatusCode == 429)
+        {
+            var after = response.Headers.RetryAfter;
+            var delay = after?.Delta ?? (after?.Date is { } date ? date - DateTimeOffset.UtcNow : TimeSpan.FromMinutes(5));
+            throw new WeatherRateLimitException(delay > TimeSpan.Zero ? delay : TimeSpan.FromSeconds(5));
+        }
+        response.EnsureSuccessStatusCode();
     }
 
     private static async Task<WeatherReport> FetchOpenMeteoAsync((string Query, double Lat, double Lon, string Name) place, CancellationToken token)
@@ -55,7 +106,7 @@ public sealed class WeatherService
             "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset" +
             "&timezone=auto&forecast_days=7";
         using var response = await WidgetHttp.Client.GetAsync(url, token).ConfigureAwait(false);
-        response.EnsureSuccessStatusCode();
+        EnsureSuccess(response);
         await using var stream = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
         using var json = await JsonDocument.ParseAsync(stream, cancellationToken: token).ConfigureAwait(false);
         var root = json.RootElement;
@@ -113,11 +164,11 @@ public sealed class WeatherService
         var url = "https://geocoding-api.open-meteo.com/v1/search?count=" + (country.Length > 0 ? 10 : 1) + "&format=json&language=" + CitySearch.SearchLanguage(placeName, UiText.Get("CultureName").Split('-')[0]) + "&name="
             + Uri.EscapeDataString(placeName);
         using var response = await WidgetHttp.Client.GetAsync(url, token).ConfigureAwait(false);
-        response.EnsureSuccessStatusCode();
+        EnsureSuccess(response);
         await using var stream = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
         using var json = await JsonDocument.ParseAsync(stream, cancellationToken: token).ConfigureAwait(false);
         if (!json.RootElement.TryGetProperty("results", out var results) || results.GetArrayLength() == 0)
-            throw new InvalidOperationException("Şehir bulunamadı.");
+            throw new WeatherCityNotFoundException();
         var first = results[0];
         if (country.Length > 0)
             foreach (var result in results.EnumerateArray())

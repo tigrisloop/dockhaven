@@ -1027,5 +1027,20 @@
  "FilesTransferItems": "{0} 항목",
  "FilesTransferActive": "{0} 환승 작업 중",
  "FilesTransferTitle": "환승",
- "AboutGetSetup": "최신 설정 가져오기(휴대용 선택)"
+ "AboutGetSetup": "최신 설정 가져오기(휴대용 선택)",
+ "ClockStyleSeconds": "초 강조",
+ "ClockStyleAnalog": "아날로그 미니",
+ "ClockStyleMinimal": "최소한의 텍스트",
+ "ClockStyleDual": "이중 도시",
+ "ClockSecondCity": "두 번째 도시",
+ "AppGridOpenAll": "모든 앱 열기",
+ "AppGridRefresh": "앱 목록 새로 고침",
+ "AppGridNewWindow": "새 창",
+ "AppGridHide": "모든 앱에서 숨기기",
+ "AppGridManageHidden": "숨겨진 앱 관리",
+ "AppGridUnhide": "다시 표시",
+ "AppGridHiddenEmpty": "숨겨진 앱이 없습니다.",
+ "AppGridHiddenSaveError": "숨겨진 앱을 저장할 수 없습니다.",
+ "WeatherUpdated": "업데이트됨 {0}",
+ "WeatherStale": "오래된"
 }

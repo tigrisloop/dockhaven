@@ -29,6 +29,7 @@ internal sealed class TransferProgress
     internal TransferState State { get; set; } = TransferState.Preparing;
     internal int ItemsTotal { get; }
     internal int ItemsDone { get; set; }
+    internal bool UsesCom { get; set; }
     internal double WorkTotal { get; set; }
     internal double WorkDone { get; set; }
     internal string? Error { get; set; }
@@ -36,6 +37,7 @@ internal sealed class TransferProgress
     internal DateTime? EndedAt { get; set; }
 
     internal bool IsActive => State is TransferState.Preparing or TransferState.Working;
+    internal double? WorkFraction => WorkTotal > 0 ? Math.Clamp(WorkDone / WorkTotal, 0, 1) : null;
 
     /// <summary>
     /// How a finished request is reported. A COM run that finished some but not all sources is Partial; otherwise an abort is

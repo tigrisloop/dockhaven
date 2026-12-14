@@ -237,8 +237,9 @@ public partial class App
     {
         try
         {
+            var scope = ReleaseUpdate.GetInstallScope() ?? throw new InvalidOperationException("The Dockhaven installation registration changed.");
             var start = new ProcessStartInfo(installer) { UseShellExecute = true };
-            foreach (var argument in DeElevatedLauncher.InstallerArguments(Path.GetDirectoryName(Environment.ProcessPath)!))
+            foreach (var argument in DeElevatedLauncher.InstallerArguments(Path.GetDirectoryName(Environment.ProcessPath)!, scope))
                 start.ArgumentList.Add(argument);
             using var process = Process.Start(start);
             if (process is not null) return true;

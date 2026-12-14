@@ -1055,5 +1055,20 @@
  "FilesTransferItems": "{0} шт.",
  "FilesTransferActive": "{0} переводы работают",
  "FilesTransferTitle": "Трансферы",
- "AboutGetSetup": "Получите последнюю версию установки (выберите «Портативный»)"
+ "AboutGetSetup": "Получите последнюю версию установки (выберите «Портативный»)",
+ "ClockStyleSeconds": "Акцент на секундах",
+ "ClockStyleAnalog": "Аналоговый мини",
+ "ClockStyleMinimal": "Минимальный текст",
+ "ClockStyleDual": "Двойной город",
+ "ClockSecondCity": "Второй город",
+ "AppGridOpenAll": "Открыть все приложения",
+ "AppGridRefresh": "Обновить список приложений",
+ "AppGridNewWindow": "Новое окно",
+ "AppGridHide": "Скрыть из всех приложений",
+ "AppGridManageHidden": "Управление скрытыми приложениями",
+ "AppGridUnhide": "Показать еще раз",
+ "AppGridHiddenEmpty": "Никаких скрытых приложений.",
+ "AppGridHiddenSaveError": "Скрытые приложения не удалось сохранить.",
+ "WeatherUpdated": "Обновлено {0}",
+ "WeatherStale": "Устарело"
 }

@@ -1043,5 +1043,20 @@
  "FilesTransferItems": "{0} פריטים",
  "FilesTransferActive": "{0} העברות עובדות",
  "FilesTransferTitle": "העברות",
- "AboutGetSetup": "קבל את ההגדרה העדכנית ביותר (בחר נייד)"
+ "AboutGetSetup": "קבל את ההגדרה העדכנית ביותר (בחר נייד)",
+ "ClockStyleSeconds": "שניות דגש",
+ "ClockStyleAnalog": "מיני אנלוגי",
+ "ClockStyleMinimal": "טקסט מינימלי",
+ "ClockStyleDual": "עיר כפולה",
+ "ClockSecondCity": "עיר שנייה",
+ "AppGridOpenAll": "פתח את כל האפליקציות",
+ "AppGridRefresh": "רענן את רשימת האפליקציות",
+ "AppGridNewWindow": "חלון חדש",
+ "AppGridHide": "הסתר מכל האפליקציות",
+ "AppGridManageHidden": "נהל אפליקציות נסתרות",
+ "AppGridUnhide": "הצג שוב",
+ "AppGridHiddenEmpty": "אין אפליקציות נסתרות.",
+ "AppGridHiddenSaveError": "לא ניתן היה לשמור אפליקציות נסתרות.",
+ "WeatherUpdated": "עודכן {0}",
+ "WeatherStale": "לא מעודכן"
 }

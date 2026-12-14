@@ -1028,5 +1028,20 @@
  "FilesTransferItems": "{0} 项目",
  "FilesTransferActive": "{0} 转移工作",
  "FilesTransferTitle": "接送服务",
- "AboutGetSetup": "获取最新设置（选择便携式）"
+ "AboutGetSetup": "获取最新设置（选择便携式）",
+ "ClockStyleSeconds": "秒强调",
+ "ClockStyleAnalog": "模拟迷你",
+ "ClockStyleMinimal": "最少的文字",
+ "ClockStyleDual": "双城",
+ "ClockSecondCity": "第二城市",
+ "AppGridOpenAll": "打开所有应用程序",
+ "AppGridRefresh": "刷新应用列表",
+ "AppGridNewWindow": "新窗口",
+ "AppGridHide": "对所有应用程序隐藏",
+ "AppGridManageHidden": "管理隐藏的应用程序",
+ "AppGridUnhide": "再次显示",
+ "AppGridHiddenEmpty": "没有隐藏的应用程序。",
+ "AppGridHiddenSaveError": "无法保存隐藏的应用程序。",
+ "WeatherUpdated": "已更新 {0}",
+ "WeatherStale": "已过时"
 }

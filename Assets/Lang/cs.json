@@ -1046,5 +1046,20 @@
  "FilesTransferItems": "{0} položek",
  "FilesTransferActive": "{0} převody fungují",
  "FilesTransferTitle": "Převody",
- "AboutGetSetup": "Získejte nejnovější nastavení (vyberte Přenosné)"
+ "AboutGetSetup": "Získejte nejnovější nastavení (vyberte Přenosné)",
+ "ClockStyleSeconds": "Zdůraznění sekund",
+ "ClockStyleAnalog": "Analogové mini",
+ "ClockStyleMinimal": "Minimální text",
+ "ClockStyleDual": "Duální město",
+ "ClockSecondCity": "Druhé město",
+ "AppGridOpenAll": "Otevřete Všechny aplikace",
+ "AppGridRefresh": "Obnovit seznam aplikací",
+ "AppGridNewWindow": "Nové okno",
+ "AppGridHide": "Skrýt ze všech aplikací",
+ "AppGridManageHidden": "Správa skrytých aplikací",
+ "AppGridUnhide": "Ukaž znovu",
+ "AppGridHiddenEmpty": "Žádné skryté aplikace.",
+ "AppGridHiddenSaveError": "Skryté aplikace nelze uložit.",
+ "WeatherUpdated": "Aktualizováno {0}",
+ "WeatherStale": "Neaktuální"
 }

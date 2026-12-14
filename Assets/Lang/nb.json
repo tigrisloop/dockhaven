@@ -1036,5 +1036,20 @@
  "FilesTransferItems": "{0} elementer",
  "FilesTransferActive": "{0} overføringer fungerer",
  "FilesTransferTitle": "Overføringer",
- "AboutGetSetup": "Få det siste oppsettet (velg Bærbar)"
+ "AboutGetSetup": "Få det siste oppsettet (velg Bærbar)",
+ "ClockStyleSeconds": "Sekunder vekt",
+ "ClockStyleAnalog": "Analog mini",
+ "ClockStyleMinimal": "Minimal tekst",
+ "ClockStyleDual": "Dobbel by",
+ "ClockSecondCity": "Andre by",
+ "AppGridOpenAll": "Åpne Alle apper",
+ "AppGridRefresh": "Oppdater applisten",
+ "AppGridNewWindow": "Nytt vindu",
+ "AppGridHide": "Skjul fra alle apper",
+ "AppGridManageHidden": "Administrer skjulte apper",
+ "AppGridUnhide": "Vis igjen",
+ "AppGridHiddenEmpty": "Ingen skjulte apper.",
+ "AppGridHiddenSaveError": "Skjulte apper kunne ikke lagres.",
+ "WeatherUpdated": "Oppdatert {0}",
+ "WeatherStale": "Utdatert"
 }

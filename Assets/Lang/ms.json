@@ -1027,5 +1027,20 @@
  "FilesTransferItems": "{0} item",
  "FilesTransferActive": "{0} pemindahan berfungsi",
  "FilesTransferTitle": "Pemindahan",
- "AboutGetSetup": "Dapatkan persediaan terkini (pilih Mudah Alih)"
+ "AboutGetSetup": "Dapatkan persediaan terkini (pilih Mudah Alih)",
+ "ClockStyleSeconds": "Penekanan detik",
+ "ClockStyleAnalog": "Mini analog",
+ "ClockStyleMinimal": "Teks minima",
+ "ClockStyleDual": "Bandar dua",
+ "ClockSecondCity": "Bandar kedua",
+ "AppGridOpenAll": "Buka Semua Apl",
+ "AppGridRefresh": "Muat semula senarai apl",
+ "AppGridNewWindow": "Tetingkap baharu",
+ "AppGridHide": "Sembunyikan daripada Semua Apl",
+ "AppGridManageHidden": "Urus apl tersembunyi",
+ "AppGridUnhide": "Tunjukkan lagi",
+ "AppGridHiddenEmpty": "Tiada apl tersembunyi.",
+ "AppGridHiddenSaveError": "Apl tersembunyi tidak dapat disimpan.",
+ "WeatherUpdated": "Dikemas kini {0}",
+ "WeatherStale": "ketinggalan zaman"
 }

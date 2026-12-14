@@ -1037,5 +1037,20 @@
  "FilesTransferItems": "{0} आइटम",
  "FilesTransferActive": "{0} स्थानान्तरण कार्य कर रहा है",
  "FilesTransferTitle": "स्थानान्तरण",
- "AboutGetSetup": "नवीनतम सेटअप प्राप्त करें (पोर्टेबल चुनें)"
+ "AboutGetSetup": "नवीनतम सेटअप प्राप्त करें (पोर्टेबल चुनें)",
+ "ClockStyleSeconds": "सेकंड जोर",
+ "ClockStyleAnalog": "एनालॉग मिनी",
+ "ClockStyleMinimal": "न्यूनतम पाठ",
+ "ClockStyleDual": "दोहरा शहर",
+ "ClockSecondCity": "दूसरा शहर",
+ "AppGridOpenAll": "सभी ऐप्स खोलें",
+ "AppGridRefresh": "ऐप सूची ताज़ा करें",
+ "AppGridNewWindow": "नई विंडो",
+ "AppGridHide": "सभी ऐप्स से छिपाएँ",
+ "AppGridManageHidden": "छुपे हुए ऐप्स प्रबंधित करें",
+ "AppGridUnhide": "फिर से दिखाओ",
+ "AppGridHiddenEmpty": "कोई छिपा हुआ ऐप्स नहीं.",
+ "AppGridHiddenSaveError": "छिपे हुए ऐप्स सहेजे नहीं जा सके.",
+ "WeatherUpdated": "अद्यतन {0}",
+ "WeatherStale": "पुराना"
 }

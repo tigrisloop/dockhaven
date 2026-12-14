@@ -1037,5 +1037,20 @@
  "FilesTransferItems": "{0} elementos",
  "FilesTransferActive": "{0} transferencias funcionando",
  "FilesTransferTitle": "Transferencias",
- "AboutGetSetup": "Obtenga la configuración más reciente (elija Portátil)"
+ "AboutGetSetup": "Obtenga la configuración más reciente (elija Portátil)",
+ "ClockStyleSeconds": "Énfasis en segundos",
+ "ClockStyleAnalog": "Mini analógico",
+ "ClockStyleMinimal": "Texto mínimo",
+ "ClockStyleDual": "ciudad dual",
+ "ClockSecondCity": "Segunda ciudad",
+ "AppGridOpenAll": "Abrir todas las aplicaciones",
+ "AppGridRefresh": "Actualizar lista de aplicaciones",
+ "AppGridNewWindow": "Nueva ventana",
+ "AppGridHide": "Ocultar de todas las aplicaciones",
+ "AppGridManageHidden": "Administrar aplicaciones ocultas",
+ "AppGridUnhide": "Mostrar de nuevo",
+ "AppGridHiddenEmpty": "Sin aplicaciones ocultas.",
+ "AppGridHiddenSaveError": "No se pudieron guardar las aplicaciones ocultas.",
+ "WeatherUpdated": "Actualizado {0}",
+ "WeatherStale": "Fuera de fecha"
 }

@@ -1027,5 +1027,20 @@
  "FilesTransferItems": "{0} รายการ",
  "FilesTransferActive": "{0} การถ่ายโอนทำงาน",
  "FilesTransferTitle": "การโอน",
- "AboutGetSetup": "รับการตั้งค่าล่าสุด (เลือกแบบพกพา)"
+ "AboutGetSetup": "รับการตั้งค่าล่าสุด (เลือกแบบพกพา)",
+ "ClockStyleSeconds": "เน้นวินาที",
+ "ClockStyleAnalog": "อนาล็อกมินิ",
+ "ClockStyleMinimal": "ข้อความน้อยที่สุด",
+ "ClockStyleDual": "เมืองคู่",
+ "ClockSecondCity": "เมืองที่สอง",
+ "AppGridOpenAll": "เปิดแอปทั้งหมด",
+ "AppGridRefresh": "รีเฟรชรายการแอป",
+ "AppGridNewWindow": "หน้าต่างใหม่",
+ "AppGridHide": "ซ่อนจากแอพทั้งหมด",
+ "AppGridManageHidden": "จัดการแอปที่ซ่อนอยู่",
+ "AppGridUnhide": "แสดงอีกครั้ง",
+ "AppGridHiddenEmpty": "ไม่มีแอปที่ซ่อนอยู่",
+ "AppGridHiddenSaveError": "ไม่สามารถบันทึกแอปที่ซ่อนอยู่ได้",
+ "WeatherUpdated": "อัปเดต {0}",
+ "WeatherStale": "ล้าสมัย"
 }

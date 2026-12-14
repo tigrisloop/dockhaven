@@ -32,20 +32,52 @@ internal static class FileOperations
 
     private static Task<bool> RunAsync(uint function, IReadOnlyList<string> paths, string? target, nint owner, ushort flags, TransferProgress? job = null)
     {
-        var done = new TaskCompletionSource<bool>();
+        var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         if (paths.Count == 0)
         {
             if (job is not null) TransferList.Update(job, j => { j.State = TransferState.Failed; });
             done.SetResult(false);
             return done.Task;
         }
-        if (job is not null) TransferList.Update(job, j => j.State = TransferState.Working);
-        // Which destination names already exist, so a skipped conflict is not mistaken for a finished copy.
-        var existing = target is null ? [] : paths
-            .Select(path => Path.Combine(target, Path.GetFileName(Path.TrimEndingDirectorySeparator(path))))
-            .Where(landed => File.Exists(landed) || Directory.Exists(landed)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var thread = new Thread(() =>
         {
+            if (function != Delete && target is not null)
+            {
+                var lastPercent = -1;
+                void Started()
+                {
+                    if (job is not null) TransferList.Update(job, j => j.UsesCom = true);
+                }
+                var com = FileOperationInterop.Run(function == Move, paths, target, owner, flags, Started, (total, work) =>
+                {
+                    if (job is null || total == 0) return;
+                    var percent = (int)((long)work * 100 / total);
+                    if (percent == lastPercent) return;
+                    lastPercent = percent;
+                    TransferList.Update(job, j =>
+                    {
+                        j.State = TransferState.Working;
+                        j.WorkTotal = total;
+                        j.WorkDone = work;
+                    });
+                });
+                if (com is { } finished)
+                {
+                    var terminal = TransferProgress.ResolveFinalState(finished.Code, finished.Aborted, finished.ItemsDone, paths.Count, comPath: true);
+                    if (job is not null) TransferList.Update(job, j =>
+                    {
+                        j.ItemsDone = finished.ItemsDone;
+                        j.State = terminal;
+                        if (finished.Code != 0) j.Error = $"0x{finished.Code:X8}";
+                    });
+                    done.SetResult(terminal == TransferState.Done);
+                    return;
+                }
+            }
+            if (job is not null) TransferList.Update(job, j => j.State = TransferState.Working);
+            var existing = target is null ? [] : paths
+                .Select(path => Path.Combine(target, Path.GetFileName(Path.TrimEndingDirectorySeparator(path))))
+                .Where(landed => File.Exists(landed) || Directory.Exists(landed)).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var operation = new FileOperation
             {
                 Window = owner,
@@ -65,7 +97,6 @@ internal static class FileOperations
             }
             var aborted = operation.AnyOperationsAborted;
             var existedBefore = existing;
-            var ok = result == 0 && !aborted;
             // Skipping a conflict still returns success, so count the sources that really arrived (a move empties the source;
             // a copy shows up in the target, or under a new name when the collision flag is set).
             // Counted even after a cancel or an error: files that already moved or copied stay where they are.
@@ -81,10 +112,12 @@ internal static class FileOperations
             };
             // Windows reported no error but nothing arrived: the user skipped every conflict, which is a choice, not a failure.
             var skippedAll = result == 0 && !aborted && arrived == 0;
-            var state = skippedAll ? TransferState.Canceled : TransferProgress.ResolveFinalState(result, aborted, arrived, paths.Count, comPath: true);
+            var state = skippedAll ? TransferState.Canceled :
+                arrived > 0 && arrived < paths.Count ? TransferState.Partial :
+                TransferProgress.ResolveFinalState(result, aborted, arrived, paths.Count, comPath: false);
             // Publish the final state before the caller's task completes.
             if (job is not null) TransferList.Update(job, j => { j.ItemsDone = arrived; j.State = state; });
-            done.SetResult(ok);
+            done.SetResult(state == TransferState.Done);
         }) { IsBackground = true, Name = "Dockhaven file operation" };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();

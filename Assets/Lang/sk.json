@@ -1045,5 +1045,20 @@
  "FilesTransferItems": "{0} položiek",
  "FilesTransferActive": "{0} prevody fungujú",
  "FilesTransferTitle": "Prestupy",
- "AboutGetSetup": "Získajte najnovšie nastavenie (vyberte Prenosné)"
+ "AboutGetSetup": "Získajte najnovšie nastavenie (vyberte Prenosné)",
+ "ClockStyleSeconds": "Sekundový dôraz",
+ "ClockStyleAnalog": "Analógové mini",
+ "ClockStyleMinimal": "Minimálny text",
+ "ClockStyleDual": "Dvojité mesto",
+ "ClockSecondCity": "Druhé mesto",
+ "AppGridOpenAll": "Otvorte Všetky aplikácie",
+ "AppGridRefresh": "Obnoviť zoznam aplikácií",
+ "AppGridNewWindow": "Nové okno",
+ "AppGridHide": "Skryť zo všetkých aplikácií",
+ "AppGridManageHidden": "Spravujte skryté aplikácie",
+ "AppGridUnhide": "Ukážte znova",
+ "AppGridHiddenEmpty": "Žiadne skryté aplikácie.",
+ "AppGridHiddenSaveError": "Skryté aplikácie nebolo možné uložiť.",
+ "WeatherUpdated": "Aktualizované {0}",
+ "WeatherStale": "Neaktuálne"
 }

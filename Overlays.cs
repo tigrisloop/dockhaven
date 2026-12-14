@@ -54,8 +54,10 @@ public abstract class OverlayWindow : Window
             e.Handled = true;
             if (!OnEscape()) Dismiss();
         };
-        Deactivated += (_, _) => Dismiss();
+        Deactivated += (_, _) => { if (!KeepOpenWhenDeactivated) Dismiss(); };
     }
+
+    protected virtual bool KeepOpenWhenDeactivated => false;
 
     /// <summary>Raised after an overlay has closed (its full-screen surface can be given back).</summary>
     public static event Action? AnyClosed;

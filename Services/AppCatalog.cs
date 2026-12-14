@@ -56,6 +56,24 @@ public sealed record InstalledApp(string Name, string Id, string? Target = null,
         }
     }
 
+    internal bool CanLaunchNewWindow => Target is not null && !BrowserApp && File.Exists(Target);
+
+    internal void LaunchNewWindow()
+    {
+        if (!CanLaunchNewWindow || Target is not { } target) return;
+        try
+        {
+            var start = new ProcessStartInfo(target) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(target) ?? "" };
+            if (IsBrowser(target)) start.Arguments = "--new-window";
+            else if (Path.GetFileName(target).Equals("firefox.exe", StringComparison.OrdinalIgnoreCase)) start.Arguments = "-new-window";
+            Process.Start(start)?.Dispose();
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            Trace.TraceWarning("Could not open another window for {0}: {1}", Id, ex.Message);
+        }
+    }
+
     public void Launch()
     {
         try

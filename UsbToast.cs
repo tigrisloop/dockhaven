@@ -27,11 +27,17 @@ internal sealed class UsbToast : Window
     private readonly Border _sheet;
     private CancellationTokenSource? _lookup;
     private readonly string _kind;
-    private bool _closed, _looking;
+    private bool _closed, _looking, _actionPending;
+    private Display _display;
 
     /// <summary>Starts listening; <paramref name="enabled"/> reads the notification-banner setting at arrival time.</summary>
     internal static void Attach(Func<bool> enabled)
     {
+        UsbDeviceWatcher.StorageRemoved += id =>
+        {
+            foreach (var toast in Open.Where(t => t._arrival.Kind == UsbKind.Storage &&
+                     t._arrival.PnpId.Equals(id, StringComparison.OrdinalIgnoreCase)).ToArray()) toast.Dismiss();
+        };
         UsbDeviceWatcher.Arrived += arrival =>
         {
             if (!enabled() || NotificationBanner.IsFullScreenAppInFront()) return;
@@ -43,24 +49,77 @@ internal sealed class UsbToast : Window
 
     internal static void Show(UsbArrival arrival)
     {
+        var key = UsbDeviceWatcher.DedupeKey(arrival.Kind, arrival.PnpId, arrival.Container);
+        if (Open.Any(t => t._arrival.Kind == arrival.Kind && string.Equals(
+            UsbDeviceWatcher.DedupeKey(t._arrival.Kind, t._arrival.PnpId, t._arrival.Container), key, StringComparison.OrdinalIgnoreCase))) return;
         while (Open.Count >= 2) Open[0].Dismiss();
-        var toast = new UsbToast(arrival);
+        var displays = Displays.Read();
+        var monitor = Displays.MonitorFromWindow(GetForegroundWindow(), 2);
+        var display = displays.FirstOrDefault(d => d.Handle == monitor);
+        if (display.Handle == 0) display = displays.FirstOrDefault();
+        var toast = new UsbToast(arrival) { _display = display };
+        if (Open.Count == 0) Microsoft.Win32.SystemEvents.DisplaySettingsChanged += DisplayChanged;
         Open.Add(toast);
         toast.Appear();
         Restack();
         toast.BeginLookup();
     }
 
+    private static void DisplayChanged(object? sender, EventArgs e) =>
+        Application.Current?.Dispatcher.BeginInvoke(Restack, DispatcherPriority.Loaded);
+
     private static void Restack()
     {
-        var area = SystemParameters.WorkArea;
-        var top = area.Top + 10;
+        if (Open.Count == 0) return;
+        var displays = Displays.Read();
+        var obstacles = Application.Current.Windows.OfType<Window>()
+            .Where(w => w.IsVisible && w is DockWindow or MainWindow or TopBarWindow)
+            .Select(w => Displays.Bounds(Displays.Handle(w))).Where(rect => !rect.IsEmpty).ToList();
         foreach (var toast in Open.AsEnumerable().Reverse())
         {
-            toast.Left = area.Right - CardWidth - 16;
-            toast.Top = top;
-            top += toast.ActualHeight + Gap;
+            if (!Displays.TryGetAreas(toast._display.Handle, out _, out var work))
+            {
+                toast._display = displays.FirstOrDefault();
+                work = toast._display.Work;
+            }
+            if (work.Width <= 0 || work.Height <= 0) continue;
+            var handle = Displays.Handle(toast);
+            var scale = Math.Max(1, Displays.MonitorDpi(toast._display, handle)) / 96d;
+            var card = CardBounds(work, scale, toast.ActualHeight, obstacles);
+            if (Displays.Bounds(handle) != card) Displays.Move(handle, card);
+            obstacles.Add(card);
         }
+    }
+
+    internal static Int32Rect CardBounds(Int32Rect work, double scale, double heightDip, IReadOnlyList<Int32Rect> obstacles)
+    {
+        var margin = Math.Min((int)Math.Round(16 * scale), Math.Max(0, work.Width - 1));
+        var inset = Math.Min((int)Math.Round(10 * scale), Math.Max(0, work.Height - 1));
+        var gap = (int)Math.Round(Gap * scale);
+        var width = Math.Clamp((int)Math.Round(CardWidth * scale), 1, work.Width - margin);
+        var height = Math.Clamp((int)Math.Ceiling(heightDip * scale), 1, work.Height - inset);
+        var right = work.X + work.Width;
+        var bottom = work.Y + work.Height;
+        var x = right - margin - width;
+        var y = work.Y + inset;
+        var fallback = new Int32Rect(x, y, width, height);
+        // Try down first, keeping the cards against the right. A tall right-edge dock instead moves the card left.
+        var left = x;
+        foreach (var obstacle in obstacles.OrderBy(r => r.Y))
+        {
+            if (x + width <= obstacle.X || x >= (obstacle.X + obstacle.Width) || y + height <= obstacle.Y || y >= (obstacle.Y + obstacle.Height)) continue;
+            y = (obstacle.Y + obstacle.Height) + gap;
+            if (obstacle.Height >= work.Height / 2) left = Math.Min(left, obstacle.X - gap - width);
+        }
+        if (y + height <= bottom) return new Int32Rect(x, y, width, height);
+        if (left < work.X || left == x) return fallback;
+        y = work.Y + inset;
+        foreach (var obstacle in obstacles.OrderBy(r => r.Y))
+        {
+            if (left + width <= obstacle.X || left >= (obstacle.X + obstacle.Width) || y + height <= obstacle.Y || y >= (obstacle.Y + obstacle.Height)) continue;
+            y = (obstacle.Y + obstacle.Height) + gap;
+        }
+        return y + height <= bottom ? new Int32Rect(left, y, width, height) : fallback;
     }
 
     private UsbToast(UsbArrival arrival)
@@ -85,10 +144,11 @@ internal sealed class UsbToast : Window
             UsbKind.Phone => UiText.Get("UsbToastPhone"),
             _ => UiText.Get("UsbToastAudio")
         };
-        var name = new TextBlock { Text = arrival.Name, FontWeight = FontWeights.SemiBold, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis };
+        var title = string.IsNullOrWhiteSpace(arrival.Name) ? kind : arrival.Name;
+        var name = new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis };
         name.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
         _kind = kind;
-        _detail = new TextBlock { Text = arrival.Kind == UsbKind.Storage ? kind + "  ·  " + UiText.Get("UsbToastPreparing") : kind, FontSize = 12, Margin = new Thickness(0, 2, 0, 0) };
+        _detail = new TextBlock { Text = arrival.Kind == UsbKind.Storage ? UiText.Get("UsbToastPreparing") : title == kind ? "" : kind, FontSize = 12, Margin = new Thickness(0, 2, 0, 0) };
         _detail.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
         var stack = new StackPanel();
         stack.Children.Add(name);
@@ -99,7 +159,8 @@ internal sealed class UsbToast : Window
         AddButton(UiText.Get("UsbToastDismiss"), Dismiss);
         _sheet = new Border { Child = stack, Padding = new Thickness(12, 10, 14, 11), CornerRadius = new CornerRadius(16), Background = Brushes.Transparent };
         Content = _sheet;
-        System.Windows.Automation.AutomationProperties.SetName(this, $"{kind}: {arrival.Name}");
+        System.Windows.Automation.AutomationProperties.SetName(this, title == kind ? kind : $"{kind}: {title}");
+        DpiChanged += (_, _) => Dispatcher.BeginInvoke(Restack, DispatcherPriority.Loaded);
 
         _timer.Tick += (_, _) => { if (!IsMouseOver) Dismiss(); };
         MouseEnter += (_, _) => _timer.Stop();
@@ -115,7 +176,16 @@ internal sealed class UsbToast : Window
             });
         };
         UsbStorage.CountChanged += gone;
-        Closed += (_, _) => { _closed = true; _timer.Stop(); Open.Remove(this); _lookup?.Cancel(); UsbStorage.CountChanged -= gone; };
+        Closed += (_, _) =>
+        {
+            _closed = true;
+            _timer.Stop();
+            Open.Remove(this);
+            _lookup?.Cancel();
+            UsbStorage.CountChanged -= gone;
+            if (Open.Count == 0) Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= DisplayChanged;
+            else Restack();
+        };
     }
 
     private void AddButton(string text, Action click)
@@ -155,9 +225,7 @@ internal sealed class UsbToast : Window
         _closed = true;
         _timer.Stop();
         _lookup?.Cancel();
-        Open.Remove(this);
         Close();
-        Restack();
     }
 
     // ---- Storage: find the drive letter, then offer Open and Safely eject ----
@@ -181,12 +249,13 @@ internal sealed class UsbToast : Window
                         _ = dispatcher.BeginInvoke(() => LettersFound(letters, eject));
                         return;
                     }
-                    await Task.Delay(500, CancellationToken.None);
+                    await Task.Delay(500, cts.Token);
                 }
             }
+            catch (OperationCanceledException) when (cts.IsCancellationRequested) { return; }
             catch (Exception ex)
             {
-                // Whatever went wrong, fall through to the name-only card below so it can still close itself.
+                // Fall through to the name-only card if the disk lookup fails.
                 AppLog.Write($"USB toast lookup: {ex.Message}");
             }
             // No letter in ten seconds: show the name only.
@@ -224,9 +293,12 @@ internal sealed class UsbToast : Window
     /// <summary>Opens the drive only while the same physical disk is still connected.</summary>
     private void OpenIfStillThere(string letter)
     {
+        if (_closed || _actionPending) return;
+        _actionPending = true;
         var id = _arrival.PnpId;
         _ = Task.Run(() => DriveLetters(id).Contains(letter, StringComparer.OrdinalIgnoreCase)).ContinueWith(done => Dispatcher.BeginInvoke(() =>
         {
+            if (_closed) return;
             if (done.IsCompletedSuccessfully && done.Result) { Launch(letter + "\\"); Dismiss(); }
             else Dismiss(); // the device was removed or the letter changed
         }));
@@ -234,6 +306,8 @@ internal sealed class UsbToast : Window
 
     private void EjectNow()
     {
+        if (_closed || _actionPending) return;
+        _actionPending = true;
         var id = _arrival.PnpId;
         _ = Task.Run(() =>
         {
@@ -245,6 +319,8 @@ internal sealed class UsbToast : Window
             catch (Exception ex) when (ex is ManagementException or COMException or UnauthorizedAccessException) { return false; }
         }).ContinueWith(done => Dispatcher.BeginInvoke(() =>
         {
+            if (_closed) return;
+            _actionPending = false;
             if (done.IsCompletedSuccessfully && done.Result) Dismiss();
             else { _detail.Text = UiText.Get("UsbToastBusy"); RestartTimer(); }
         }));
@@ -303,6 +379,7 @@ internal sealed class UsbToast : Window
         { AppLog.Write($"USB toast could not open {target}: {ex.Message}"); }
     }
 
+    [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] private static extern nint GetWindowLongPtr(nint window, int index);
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] private static extern nint SetWindowLongPtr(nint window, int index, nint value);
 

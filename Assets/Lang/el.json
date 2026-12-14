@@ -1036,5 +1036,20 @@
  "FilesTransferItems": "{0} στοιχεία",
  "FilesTransferActive": "{0} μεταφορές λειτουργούν",
  "FilesTransferTitle": "Μεταγραφές",
- "AboutGetSetup": "Λάβετε την πιο πρόσφατη ρύθμιση (επιλέξτε Φορητό)"
+ "AboutGetSetup": "Λάβετε την πιο πρόσφατη ρύθμιση (επιλέξτε Φορητό)",
+ "ClockStyleSeconds": "Δευτερόλεπτα έμφαση",
+ "ClockStyleAnalog": "Αναλογικό μίνι",
+ "ClockStyleMinimal": "Μίνιμαλ κείμενο",
+ "ClockStyleDual": "Διπλή πόλη",
+ "ClockSecondCity": "Δεύτερη πόλη",
+ "AppGridOpenAll": "Ανοίξτε όλες τις εφαρμογές",
+ "AppGridRefresh": "Ανανεώστε τη λίστα εφαρμογών",
+ "AppGridNewWindow": "Νέο παράθυρο",
+ "AppGridHide": "Απόκρυψη από όλες τις εφαρμογές",
+ "AppGridManageHidden": "Διαχείριση κρυφών εφαρμογών",
+ "AppGridUnhide": "Εμφάνιση ξανά",
+ "AppGridHiddenEmpty": "Δεν υπάρχουν κρυφές εφαρμογές.",
+ "AppGridHiddenSaveError": "Δεν ήταν δυνατή η αποθήκευση των κρυφών εφαρμογών.",
+ "WeatherUpdated": "Ενημερώθηκε {0}",
+ "WeatherStale": "Ξεπερασμένο"
 }

@@ -26,6 +26,25 @@ public sealed class UpdateElevationTests
     public void LaunchTokenMustMatchTheStandardLogon(string user, int session, long logon, bool elevated, bool expected) =>
         Assert.Equal(expected, DeElevatedLauncher.IsSameStandardLogon("S-1", 2, 3, user, session, logon, elevated));
 
+    [Theory]
+    [InlineData(@"C:\Program Files\Dockhaven\Dockhaven.exe", @"C:\Users\Test\Dockhaven", @"C:\Program Files\Dockhaven", "/ALLUSERS")]
+    [InlineData(@"C:\Users\Test\Dockhaven\Dockhaven.exe", @"c:\users\test\dockhaven\", @"C:\Program Files\Dockhaven", "/CURRENTUSER")]
+    [InlineData(@"C:\Test\Dockhaven.exe", @"C:\Test", @"C:\Test", "/ALLUSERS")]
+    public void PreservesTheScopeOfTheMatchingRegistration(string exe, string user, string machine, string expectedFlag)
+    {
+        var scope = ReleaseUpdate.ResolveInstallScope(exe, user, machine);
+        Assert.NotNull(scope);
+        var directory = Path.GetDirectoryName(exe)!;
+        var arguments = DeElevatedLauncher.InstallerArguments(directory, scope.Value);
+        Assert.Contains(expectedFlag, arguments);
+        Assert.DoesNotContain(expectedFlag == "/ALLUSERS" ? "/CURRENTUSER" : "/ALLUSERS", arguments);
+        Assert.Contains($"/DIR={directory}", arguments);
+    }
+
+    [Fact]
+    public void IgnoresRegistrationsThatDoNotOwnTheRunningExecutable() =>
+        Assert.Null(ReleaseUpdate.ResolveInstallScope(@"C:\Portable\Dockhaven.exe", "Portable", @"C:\Program Files\Dockhaven"));
+
     [Fact]
     public void InstallerArgumentsQuoteSpacesQuotesAndTrailingSlashes()
     {

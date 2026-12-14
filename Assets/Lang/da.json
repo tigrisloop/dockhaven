@@ -1036,5 +1036,20 @@
  "FilesTransferItems": "{0} elementer",
  "FilesTransferActive": "{0} overførsler fungerer",
  "FilesTransferTitle": "Overførsler",
- "AboutGetSetup": "Få den seneste opsætning (vælg Bærbar)"
+ "AboutGetSetup": "Få den seneste opsætning (vælg Bærbar)",
+ "ClockStyleSeconds": "sekunders vægt",
+ "ClockStyleAnalog": "Analog mini",
+ "ClockStyleMinimal": "Minimal tekst",
+ "ClockStyleDual": "Dobbelt by",
+ "ClockSecondCity": "Anden by",
+ "AppGridOpenAll": "Åbn alle apps",
+ "AppGridRefresh": "Opdater applisten",
+ "AppGridNewWindow": "Nyt vindue",
+ "AppGridHide": "Skjul fra alle apps",
+ "AppGridManageHidden": "Administrer skjulte apps",
+ "AppGridUnhide": "Vis igen",
+ "AppGridHiddenEmpty": "Ingen skjulte apps.",
+ "AppGridHiddenSaveError": "Skjulte apps kunne ikke gemmes.",
+ "WeatherUpdated": "Opdateret {0}",
+ "WeatherStale": "Forældet"
 }

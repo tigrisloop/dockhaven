@@ -21,6 +21,9 @@ namespace Dockhaven.Services;
 internal static class LiveWallpaper
 {
     private const string Host = "wallpaper.dockhaven";
+    private const int ClickThroughStyles = 0x80000 | 0x20 | 0x80 | 0x08000000;
+    internal static bool ClickThroughConfigured => _handle != 0 &&
+        (GetWindowLongPtr(_handle, -20).ToInt64() & ClickThroughStyles) == ClickThroughStyles;
 
     private static Window? _window;
     private static WebView2? _view;
@@ -84,7 +87,7 @@ internal static class LiveWallpaper
         _path = path;
         _ready = false;
         _playing = false;
-        _view = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.Black };
+        _view = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.Black, Focusable = false, IsHitTestVisible = false };
         _window = new Window
         {
             WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, ShowActivated = false,
@@ -94,10 +97,7 @@ internal static class LiveWallpaper
         _window.SourceInitialized += (_, _) =>
         {
             _handle = new WindowInteropHelper(_window).Handle;
-            // Layered + transparent: mouse clicks go to the desktop under it. Tool window, never active: no taskbar button, no focus.
-            var style = GetWindowLongPtr(_handle, -20).ToInt64();
-            SetWindowLongPtr(_handle, -20, new nint(style | 0x80000 | 0x20 | 0x80 | 0x08000000));
-            SetLayeredWindowAttributes(_handle, 0, 255, 2);
+            EnsureClickThrough();
         };
         _window.Show();
         Place();
@@ -105,6 +105,7 @@ internal static class LiveWallpaper
         _watch.Tick += (_, _) => Update();
         _watch.Start();
         Microsoft.Win32.SystemEvents.SessionSwitch += SessionSwitch;
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged += DisplaySettingsChanged;
         _ = Load(_view, path);
     }
 
@@ -117,6 +118,8 @@ internal static class LiveWallpaper
             if (!ReferenceEquals(view, _view)) return;
             await view.EnsureCoreWebView2Async(environment);
             if (!ReferenceEquals(view, _view)) return; // switched off or changed while the browser started
+            // WebView2 creates a native child during initialization. Keep its layered parent non-interactive.
+            EnsureClickThrough();
             var core = view.CoreWebView2;
             core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.AreDevToolsEnabled = false;
@@ -155,6 +158,7 @@ internal static class LiveWallpaper
         _watch?.Stop();
         _watch = null;
         Microsoft.Win32.SystemEvents.SessionSwitch -= SessionSwitch;
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= DisplaySettingsChanged;
         var window = _window;
         var view = _view;
         _window = null;
@@ -172,9 +176,22 @@ internal static class LiveWallpaper
         _window?.Dispatcher.BeginInvoke(Update);
     }
 
+    private static void DisplaySettingsChanged(object? sender, EventArgs e) =>
+        _window?.Dispatcher.BeginInvoke(Place);
+
+    private static void EnsureClickThrough()
+    {
+        if (_handle == 0 || ClickThroughConfigured) return;
+        var style = GetWindowLongPtr(_handle, -20).ToInt64();
+        SetWindowLongPtr(_handle, -20, new nint(style | ClickThroughStyles));
+        SetLayeredWindowAttributes(_handle, 0, 255, 2);
+    }
+
     /// <summary>The video at the very bottom, the desktop window directly under it.</summary>
     private static void Place()
     {
+        if (_window is null || _handle == 0) return;
+        EnsureClickThrough();
         var scale = VisualTreeHelper.GetDpi(_window!).DpiScaleX;
         SetWindowPos(_handle, 1, 0, 0, (int)Math.Round(SystemParameters.PrimaryScreenWidth * scale), (int)Math.Round(SystemParameters.PrimaryScreenHeight * scale), 0x0010 | 0x0040); // HWND_BOTTOM, no activate, show
         if (FindWindow("Progman", null) is var desktop and not 0)
@@ -186,6 +203,7 @@ internal static class LiveWallpaper
     {
         if (_window is null) return;
         if (!Attached) Place(); // clicking the desktop or Explorer restarting can lift the desktop window above it
+        else EnsureClickThrough();
         if (!_ready || _view?.CoreWebView2 is null) return;
         var play = !PowerSaver.Active && !PowerSaver.OnBattery && !_locked && !_fullScreenPaused;
         if (play == _playing) return;

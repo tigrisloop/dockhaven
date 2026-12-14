@@ -1046,5 +1046,20 @@
  "FilesTransferItems": "{0} elementų",
  "FilesTransferActive": "{0} pervedimai veikia",
  "FilesTransferTitle": "Pervedimai",
- "AboutGetSetup": "Gaukite naujausią sąranką (pasirinkite Portable)"
+ "AboutGetSetup": "Gaukite naujausią sąranką (pasirinkite Portable)",
+ "ClockStyleSeconds": "Sekundinis akcentas",
+ "ClockStyleAnalog": "Analoginis mini",
+ "ClockStyleMinimal": "Minimalus tekstas",
+ "ClockStyleDual": "Dvigubas miestas",
+ "ClockSecondCity": "Antras miestas",
+ "AppGridOpenAll": "Atidarykite visas programas",
+ "AppGridRefresh": "Atnaujinkite programų sąrašą",
+ "AppGridNewWindow": "Naujas langas",
+ "AppGridHide": "Slėpti iš visų programų",
+ "AppGridManageHidden": "Tvarkykite paslėptas programas",
+ "AppGridUnhide": "Rodyti dar kartą",
+ "AppGridHiddenEmpty": "Nėra paslėptų programų.",
+ "AppGridHiddenSaveError": "Nepavyko išsaugoti paslėptų programų.",
+ "WeatherUpdated": "Atnaujinta {0}",
+ "WeatherStale": "Pasenusi"
 }

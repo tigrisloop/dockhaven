@@ -1028,5 +1028,20 @@
  "FilesTransferItems": "{0} item",
  "FilesTransferActive": "{0} transfer berfungsi",
  "FilesTransferTitle": "Transfer",
- "AboutGetSetup": "Dapatkan pengaturan terbaru (pilih Portabel)"
+ "AboutGetSetup": "Dapatkan pengaturan terbaru (pilih Portabel)",
+ "ClockStyleSeconds": "Penekanan detik",
+ "ClockStyleAnalog": "Mini analog",
+ "ClockStyleMinimal": "Teks minimal",
+ "ClockStyleDual": "Kota ganda",
+ "ClockSecondCity": "Kota kedua",
+ "AppGridOpenAll": "Buka Semua Aplikasi",
+ "AppGridRefresh": "Segarkan daftar aplikasi",
+ "AppGridNewWindow": "Jendela baru",
+ "AppGridHide": "Sembunyikan dari Semua Aplikasi",
+ "AppGridManageHidden": "Kelola aplikasi tersembunyi",
+ "AppGridUnhide": "Tunjukkan lagi",
+ "AppGridHiddenEmpty": "Tidak ada aplikasi tersembunyi.",
+ "AppGridHiddenSaveError": "Aplikasi tersembunyi tidak dapat disimpan.",
+ "WeatherUpdated": "Diperbarui {0}",
+ "WeatherStale": "Kedaluwarsa"
 }

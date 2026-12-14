@@ -75,6 +75,10 @@ public partial class MainWindow : Window
     {
         _preferences = preferences;
         InitializeComponent();
+        var allAppsMenu = AppGridWindow.DockShortcutMenu();
+        allAppsMenu.Opened += DockContextMenu_Opened;
+        allAppsMenu.Closed += DockContextMenu_Closed;
+        AppGridButton.ContextMenu = allAppsMenu;
         ApplyDockEffects();
         PinnedApps.ItemsSource = _pinnedApps;
         RunningApps.ItemsSource = _runningApps;

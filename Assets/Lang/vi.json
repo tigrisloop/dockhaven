@@ -1036,5 +1036,20 @@
  "FilesTransferItems": "{0} mục",
  "FilesTransferActive": "{0} chuyển khoản đang hoạt động",
  "FilesTransferTitle": "chuyển nhượng",
- "AboutGetSetup": "Nhận thiết lập mới nhất (chọn Portable)"
+ "AboutGetSetup": "Nhận thiết lập mới nhất (chọn Portable)",
+ "ClockStyleSeconds": "Nhấn mạnh giây",
+ "ClockStyleAnalog": "Analog mini",
+ "ClockStyleMinimal": "văn bản tối thiểu",
+ "ClockStyleDual": "Thành phố kép",
+ "ClockSecondCity": "Thành phố thứ hai",
+ "AppGridOpenAll": "Mở tất cả ứng dụng",
+ "AppGridRefresh": "Làm mới danh sách ứng dụng",
+ "AppGridNewWindow": "Cửa sổ mới",
+ "AppGridHide": "Ẩn khỏi tất cả ứng dụng",
+ "AppGridManageHidden": "Quản lý ứng dụng ẩn",
+ "AppGridUnhide": "Hiển thị lại",
+ "AppGridHiddenEmpty": "Không có ứng dụng ẩn.",
+ "AppGridHiddenSaveError": "Không thể lưu ứng dụng ẩn.",
+ "WeatherUpdated": "Đã cập nhật {0}",
+ "WeatherStale": "Đã lỗi thời"
 }

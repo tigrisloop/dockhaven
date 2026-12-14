@@ -1037,5 +1037,20 @@
  "FilesTransferItems": "{0} Artikel",
  "FilesTransferActive": "{0} Übertragungen funktionieren",
  "FilesTransferTitle": "Überweisungen",
- "AboutGetSetup": "Holen Sie sich das neueste Setup (wählen Sie Portable)"
+ "AboutGetSetup": "Holen Sie sich das neueste Setup (wählen Sie Portable)",
+ "ClockStyleSeconds": "Sekundenbetonung",
+ "ClockStyleAnalog": "Analoger Mini",
+ "ClockStyleMinimal": "Minimaler Text",
+ "ClockStyleDual": "Doppelstadt",
+ "ClockSecondCity": "Zweite Stadt",
+ "AppGridOpenAll": "Öffnen Sie alle Apps",
+ "AppGridRefresh": "App-Liste aktualisieren",
+ "AppGridNewWindow": "Neues Fenster",
+ "AppGridHide": "Vor allen Apps ausblenden",
+ "AppGridManageHidden": "Versteckte Apps verwalten",
+ "AppGridUnhide": "Nochmals anzeigen",
+ "AppGridHiddenEmpty": "Keine versteckten Apps.",
+ "AppGridHiddenSaveError": "Versteckte Apps konnten nicht gespeichert werden.",
+ "WeatherUpdated": "Aktualisiert {0}",
+ "WeatherStale": "Veraltet"
 }

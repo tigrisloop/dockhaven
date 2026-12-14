@@ -1036,5 +1036,20 @@
  "FilesTransferItems": "{0} பொருட்கள்",
  "FilesTransferActive": "{0} இடமாற்றங்கள் செயல்படுகின்றன",
  "FilesTransferTitle": "இடமாற்றங்கள்",
- "AboutGetSetup": "சமீபத்திய அமைப்பைப் பெறுக (கையடக்கத்தைத் தேர்வுசெய்க)"
+ "AboutGetSetup": "சமீபத்திய அமைப்பைப் பெறுக (கையடக்கத்தைத் தேர்வுசெய்க)",
+ "ClockStyleSeconds": "விநாடிகள் முக்கியத்துவம்",
+ "ClockStyleAnalog": "அனலாக் மினி",
+ "ClockStyleMinimal": "குறைந்தபட்ச உரை",
+ "ClockStyleDual": "இரட்டை நகரம்",
+ "ClockSecondCity": "இரண்டாவது நகரம்",
+ "AppGridOpenAll": "அனைத்து பயன்பாடுகளையும் திறக்கவும்",
+ "AppGridRefresh": "ஆப்ஸ் பட்டியலைப் புதுப்பிக்கவும்",
+ "AppGridNewWindow": "புதிய சாளரம்",
+ "AppGridHide": "எல்லா பயன்பாடுகளிலிருந்தும் மறை",
+ "AppGridManageHidden": "மறைக்கப்பட்ட பயன்பாடுகளை நிர்வகிக்கவும்",
+ "AppGridUnhide": "மீண்டும் காட்டு",
+ "AppGridHiddenEmpty": "மறைக்கப்பட்ட பயன்பாடுகள் இல்லை.",
+ "AppGridHiddenSaveError": "மறைக்கப்பட்ட பயன்பாடுகளைச் சேமிக்க முடியவில்லை.",
+ "WeatherUpdated": "புதுப்பிக்கப்பட்டது {0}",
+ "WeatherStale": "காலாவதியானது"
 }

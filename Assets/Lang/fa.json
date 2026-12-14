@@ -1037,5 +1037,20 @@
  "FilesTransferItems": "{0} مورد",
  "FilesTransferActive": "{0} انتقال کار می کند",
  "FilesTransferTitle": "نقل و انتقالات",
- "AboutGetSetup": "دریافت آخرین تنظیمات (انتخاب Portable)"
+ "AboutGetSetup": "دریافت آخرین تنظیمات (انتخاب Portable)",
+ "ClockStyleSeconds": "تاکید بر ثانیه",
+ "ClockStyleAnalog": "مینی آنالوگ",
+ "ClockStyleMinimal": "متن حداقلی",
+ "ClockStyleDual": "دو شهر",
+ "ClockSecondCity": "شهر دوم",
+ "AppGridOpenAll": "همه برنامه ها را باز کنید",
+ "AppGridRefresh": "لیست برنامه ها را بازخوانی کنید",
+ "AppGridNewWindow": "پنجره جدید",
+ "AppGridHide": "از همه برنامه ها پنهان شوید",
+ "AppGridManageHidden": "مدیریت برنامه های مخفی",
+ "AppGridUnhide": "دوباره نمایش دهید",
+ "AppGridHiddenEmpty": "بدون برنامه های مخفی",
+ "AppGridHiddenSaveError": "برنامه های مخفی ذخیره نمی شوند.",
+ "WeatherUpdated": "به روز شد {0}",
+ "WeatherStale": "تاریخ گذشته است"
 }

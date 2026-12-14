@@ -201,23 +201,21 @@ internal sealed class SystemHub : HubBase
 internal sealed class WeatherHub : HubBase
 {
     public static readonly WeatherHub Instance = new();
-    private readonly WeatherService _service = new();
-    private readonly DispatcherTimer _timer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMinutes(15) };
-    private CancellationTokenSource? _load;
-    private string? _city;
+    private readonly WeatherRefresh _weather = WeatherRefresh.Shared;
 
-    public WeatherReport? Report { get; private set; }
-    public string? Error { get; private set; }
+    public WeatherReport? Report => _weather.Report;
+    public string? Error => _weather.ErrorKey is { } key ? UiText.Get(key) : null;
+    public bool Stale => _weather.Stale;
 
-    private WeatherHub() => _timer.Tick += (_, _) => _ = RefreshAsync();
+    private WeatherHub() => _weather.Updated += Raise;
 
     protected override void Activate()
     {
-        _timer.Start();
-        if (Report is null || DateTime.Now - Report.FetchedAt > TimeSpan.FromMinutes(15) || _city != City) _ = RefreshAsync();
+        _weather.SetCity(City);
+        _weather.Start();
     }
 
-    protected override void Deactivate() => _timer.Stop();
+    protected override void Deactivate() => _weather.Stop();
 
     private static string City
     {
@@ -228,31 +226,9 @@ internal sealed class WeatherHub : HubBase
         }
     }
 
-    public void CityMayHaveChanged()
-    {
-        if (_city is not null && _city != City) _ = RefreshAsync();
-    }
+    public void CityMayHaveChanged() => _weather.SetCity(City);
 
-    public async Task RefreshAsync()
-    {
-        _load?.Cancel();
-        var load = _load = new CancellationTokenSource(TimeSpan.FromSeconds(20));
-        var city = City;
-        try
-        {
-            var report = await _service.FetchAsync(city, load.Token);
-            if (load.IsCancellationRequested) return;
-            Report = report;
-            _city = city;
-            Error = null;
-        }
-        catch (Exception ex) when (ex is OperationCanceledException or System.Net.Http.HttpRequestException or InvalidOperationException or JsonException or KeyNotFoundException or FormatException)
-        {
-            if (load.IsCancellationRequested && ex is OperationCanceledException && !ReferenceEquals(load, _load)) return;
-            Error = ex is InvalidOperationException ? ex.Message : Desk.L("Hava durumu alınamadı", "Weather unavailable", "الطقس غير متاح");
-        }
-        Raise();
-    }
+    public Task RefreshAsync() => _weather.RefreshAsync();
 
     public static string Temp(double value) => double.IsNaN(value) ? "–" : Math.Round(value).ToString(CultureInfo.InvariantCulture) + "°";
 }
