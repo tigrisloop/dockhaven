@@ -30,6 +30,9 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19041
 LicenseFile=..\LICENSE
 SetupIconFile=..\Assets\Dockhaven.ico
+; Harbor D artwork (regenerate with tools/make_installer_art.py): welcome/finish panel and the small header logo, one file per display scale.
+WizardImageFile=art\wizard-100.bmp,art\wizard-125.bmp,art\wizard-150.bmp,art\wizard-200.bmp
+WizardSmallImageFile=art\small-100.bmp,art\small-125.bmp,art\small-150.bmp,art\small-200.bmp
 UninstallDisplayIcon={app}\Dockhaven.exe
 OutputDir={#OutDir}
 OutputBaseFilename=Dockhaven-Setup-{#AppVersion}
@@ -39,6 +42,7 @@ WizardStyle=modern
 Uninstallable=not IsPortable
 CreateUninstallRegKey=not IsPortable
 ; Always show the folder page: Portable must never silently reuse the installed folder.
+DisableWelcomePage=no
 DisableDirPage=no
 CloseApplications=yes
 CloseApplicationsFilter=Dockhaven.exe
@@ -50,6 +54,7 @@ Name: "startup"; Description: "Start Dockhaven when I sign in to Windows"; Group
 Name: "replacetaskbar"; Description: "Replace the Windows taskbar when Dockhaven runs"; Check: ShowReplaceTaskbarTask
 
 [Files]
+Source: "art\edition-banner.bmp"; Flags: dontcopy
 Source: "{#SourceDir}\Dockhaven.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\Dockhaven Recovery.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
@@ -80,6 +85,7 @@ var
   StartupInitialized, Upgrading, StartupWasEnabled: Boolean;
   PreviousAppDir: String;
   EditionPage: TInputOptionWizardPage;
+  EditionBanner: TBitmapImage;
   PortableDirApplied: Boolean;
 
 { An installation made for this user (HKCU) or for all users (HKLM) leaves its uninstall entry in one of them. }
@@ -125,6 +131,18 @@ begin
   EditionPage.Add('Install (recommended): Start menu entries, an uninstaller, optional startup and in-app updates');
   EditionPage.Add('Portable: only copies the program files to a folder you choose. No registry changes, no shortcuts, no uninstaller');
   EditionPage.Values[0] := True;
+  { Banner with the Harbor D and the dock, above the two choices. }
+  ExtractTemporaryFile('edition-banner.bmp');
+  EditionBanner := TBitmapImage.Create(WizardForm);
+  EditionBanner.Parent := EditionPage.Surface;
+  EditionBanner.Bitmap.LoadFromFile(ExpandConstant('{tmp}\edition-banner.bmp'));
+  EditionBanner.Stretch := True;
+  EditionBanner.Left := 0;
+  EditionBanner.Top := ScaleY(6);
+  EditionBanner.Width := EditionPage.SurfaceWidth;
+  EditionBanner.Height := (EditionPage.SurfaceWidth * 96) div 497;
+  EditionPage.CheckListBox.Top := EditionBanner.Top + EditionBanner.Height + ScaleY(10);
+  EditionPage.CheckListBox.Height := EditionPage.SurfaceHeight - EditionPage.CheckListBox.Top;
   { A silent portable run without /DIR= must not reuse the installed folder. }
   if (ExpandConstant('{param:PORTABLE|0}') = '1') and (ExpandConstant('{param:DIR|}') = '') then
     WizardForm.DirEdit.Text := PortableDefaultDir();
@@ -169,7 +187,7 @@ var
   Command, PreviousCommand, Tasks: String;
   Approval: AnsiString;
 begin
-  if CurPageID = wpSelectDir then begin
+  if (CurPageID = wpSelectDir) and (ExpandConstant('{param:DIR|}') = '') then begin
     if IsPortable() and not PortableDirApplied then begin
       PortableDirApplied := True;
       WizardForm.DirEdit.Text := PortableDefaultDir();
