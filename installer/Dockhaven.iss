@@ -20,6 +20,8 @@
   #define DockhavenGroup "Dockhaven QA " + DockhavenAppId
   #define DockhavenShellId "Dockhaven.QA." + DockhavenAppId
 #endif
+#define UninstallKeyPath "Software\Microsoft\Windows\CurrentVersion\Uninstall\{" + DockhavenAppId + "}_is1"
+#pragma message "Uninstall key: " + UninstallKeyPath
 
 [Setup]
 AppId={{{#DockhavenAppId}}
@@ -98,7 +100,7 @@ Filename: "{app}\Dockhaven Recovery.exe"; Parameters: "--restore-taskbar"; Flags
 
 [Code]
 const
-  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{{#DockhavenAppId}}_is1';
+  UninstallKey = '{#UninstallKeyPath}';
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
   ApprovalKey = 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run';
 
@@ -326,7 +328,7 @@ begin
   Cancel := OpenEvent($100000, False, Prefix + 'Cancel.' + Id);
   try
     if (Ready = 0) or (Proceed = 0) or (Cancel = 0) or not SetEvent(Ready) then exit;
-    for Attempt := 1 to 450 do begin
+    for Attempt := 1 to 1800 do begin
       if WaitForSingleObject(Cancel, 0) <> 258 then exit; { WAIT_TIMEOUT }
       if WaitForSingleObject(Proceed, 100) = 0 then begin
         Result := True;
