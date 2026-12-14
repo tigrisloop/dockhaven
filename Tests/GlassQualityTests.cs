@@ -86,16 +86,15 @@ public class GlassQualityTests
     }
 
     [Theory]
-    [InlineData(0, true, false, false, false, GlassLevel.Full)]
-    [InlineData(1, true, false, false, false, GlassLevel.Frosted)]
-    [InlineData(2, true, false, false, false, GlassLevel.Solid)]
-    [InlineData(0, false, false, false, false, GlassLevel.Solid)] // Windows transparency off
-    [InlineData(1, true, true, false, false, GlassLevel.Solid)]   // high contrast
-    [InlineData(0, true, false, true, false, GlassLevel.Solid)]   // battery saver
-    [InlineData(0, true, false, false, true, GlassLevel.Solid)]   // capture failed
-    [InlineData(7, true, false, false, false, GlassLevel.Full)]   // unknown value
-    public void SolidReplacesGlassWhenWindowsAsksForIt(int setting, bool transparency, bool highContrast, bool battery, bool capture, GlassLevel expected) =>
-        Assert.Equal(expected, GlassQuality.Resolve(setting, transparency, highContrast, battery, capture));
+    [InlineData(0, true, false, false, GlassLevel.Full)]
+    [InlineData(1, true, false, false, GlassLevel.Frosted)]
+    [InlineData(2, true, false, false, GlassLevel.Solid)]
+    [InlineData(0, false, false, false, GlassLevel.Solid)] // Windows transparency off
+    [InlineData(1, true, true, false, GlassLevel.Solid)]   // high contrast
+    [InlineData(0, true, false, true, GlassLevel.Solid)]   // battery saver
+    [InlineData(7, true, false, false, GlassLevel.Full)]   // unknown value
+    public void SolidReplacesGlassWhenWindowsAsksForIt(int setting, bool transparency, bool highContrast, bool battery, GlassLevel expected) =>
+        Assert.Equal(expected, GlassQuality.Resolve(setting, transparency, highContrast, battery));
 
     [Fact]
     public void ThemeFileNamesTheSharedSurfaceResourcesAndTheWriterFillsThem()

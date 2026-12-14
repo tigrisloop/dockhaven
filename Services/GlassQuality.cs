@@ -10,15 +10,13 @@ public enum GlassLevel { Full = 0, Frosted = 1, Solid = 2 }
 
 /// <summary>
 /// One setting (<c>GlassQuality</c>, 0 Full, 1 Frosted, 2 Solid) for how see-through every surface is. The setting is a wish:
-/// <see cref="Effective"/> drops to Solid when Windows transparency is off, high contrast or the battery saver is on, or a
-/// screen capture just failed. The shared surface values (tint, border, shadow, corner radius, opacity) are written into
+/// <see cref="Effective"/> drops to Solid when Windows transparency is off, high contrast or the battery saver is on. The shared surface values (tint, border, shadow, corner radius, opacity) are written into
 /// the named resources of Design/Theme.xaml by <see cref="WriteTo"/>, so every surface that uses them follows at once.
 /// The alphas are chosen so text keeps 4.5:1 against its surface over the worst backdrop (a white page or a black desktop).
 /// </summary>
 internal static class GlassQuality
 {
-    private static bool _hooked, _transparency = true, _captureFailed;
-    private static long _failedAt;
+    private static bool _hooked, _transparency = true;
     private static int _setting;
 
     internal static event Action? Changed;
@@ -26,14 +24,12 @@ internal static class GlassQuality
     /// <summary>The saved choice, 0 to 2.</summary>
     internal static int Setting => _setting;
 
-    internal static bool CaptureFailed => _captureFailed;
+    /// <summary>What really applies now, after Windows transparency, high contrast and battery saver. (A failed screen capture is handled by each surface, which keeps its solid material.)</summary>
+    internal static GlassLevel Effective => Resolve(_setting, _transparency, SystemParameters.HighContrast, PowerSaver.Active);
 
-    /// <summary>What really applies now, after Windows transparency, high contrast, battery saver and capture failures.</summary>
-    internal static GlassLevel Effective => Resolve(_setting, _transparency, SystemParameters.HighContrast, PowerSaver.Active, _captureFailed);
-
-    internal static GlassLevel Resolve(int setting, bool transparencyOn, bool highContrast, bool batterySaver, bool captureFailed)
+    internal static GlassLevel Resolve(int setting, bool transparencyOn, bool highContrast, bool batterySaver)
     {
-        if (!transparencyOn || highContrast || batterySaver || captureFailed) return GlassLevel.Solid;
+        if (!transparencyOn || highContrast || batterySaver) return GlassLevel.Solid;
         return Enum.IsDefined((GlassLevel)setting) ? (GlassLevel)setting : GlassLevel.Full;
     }
 
@@ -42,16 +38,6 @@ internal static class GlassQuality
         setting = Math.Clamp(setting, 0, 2);
         if (_setting == setting) return;
         _setting = setting;
-        Changed?.Invoke();
-    }
-
-    /// <summary>A screen capture for glass worked or failed. A failure makes every surface solid until the next one works.</summary>
-    internal static void NoteCapture(bool worked)
-    {
-        if (!worked) _failedAt = Environment.TickCount64;
-        else if (Environment.TickCount64 - _failedAt < 5000) return; // an on-off flicker would redraw every surface each time
-        if (_captureFailed == !worked) return;
-        _captureFailed = !worked;
         Changed?.Invoke();
     }
 

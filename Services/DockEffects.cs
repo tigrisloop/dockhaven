@@ -28,7 +28,7 @@ public sealed class EffectsLayer : Grid
     public void SetKind(string? value, bool allowed)
     {
         // Without animation (Windows reduced motion, battery saver, full screen, hidden dock) only the cat stays, as a still pose.
-        var active = ReadKinds(value).Where(name => allowed || name == "pet").ToHashSet();
+        var active = ReadKinds(value).Where(name => allowed || (name == "pet" && !SystemParameters.HighContrast)).ToHashSet();
         foreach (var name in _layers.Keys.Except(active).ToArray())
         {
             var layer = _layers[name];
@@ -118,6 +118,7 @@ internal sealed class DockParticleEffect : Canvas
     private void ReleasePet()
     {
         if (_pet is null) return;
+        Children.Remove(_pet.View);
         _pet = null;
         _brain = null;
         CatOptions.Reacted -= OnCatEvent;

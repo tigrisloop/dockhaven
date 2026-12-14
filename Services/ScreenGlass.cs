@@ -23,7 +23,7 @@ internal static class ScreenGlass
     {
         if (area.Width < Shrink || area.Height < Shrink) return null;
         var sharp = Copy(area);
-        if (sharp is null) { GlassQuality.NoteCapture(false); return null; }
+        if (sharp is null) return null;
         try
         {
             var small = new CachedBitmap(new TransformedBitmap(sharp, new ScaleTransform(1.0 / Shrink, 1.0 / Shrink)), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
@@ -42,12 +42,10 @@ internal static class ScreenGlass
             var result = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
             result.Render(both);
             result.Freeze();
-            GlassQuality.NoteCapture(true);
             return result;
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or COMException or OutOfMemoryException)
         {
-            GlassQuality.NoteCapture(false);
             return null;
         }
     }

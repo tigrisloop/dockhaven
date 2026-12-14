@@ -1,6 +1,6 @@
 # Glass audit (1.1.6, stream B)
 
-Setting: `GlassQuality` in the dock settings (0 Full glass, default and the current look; 1 Frosted; 2 Solid), shown under Settings > Appearance and applied live. `GlassQuality.Effective` drops to Solid when Windows transparency is off, high contrast or battery saver is on, or a screen capture just failed (it clears 5 s after the next good capture).
+Setting: `GlassQuality` in the dock settings (0 Full glass, default and the current look; 1 Frosted; 2 Solid), shown under Settings > Appearance and applied live. `GlassQuality.Effective` drops to Solid when Windows transparency is off, high contrast or battery saver is on. A failed screen capture is not a global switch: each surface that captures keeps its own solid fallback (`?? GlassLook.Frost`, or its theme material).
 
 Shared values are named resources in `Design/Theme.xaml` (`SurfaceTint`, `SurfaceTintBrush`, `SurfaceBorderBrush`, `SurfaceShadowColor`, `SurfaceCornerRadius`, `SurfaceTintOpacity`). `Services/GlassQuality.cs` writes the chosen level over them, and `ThemeManager.SetSurfaceOpacity` also uses the level to set the alpha of the five shared materials below. Dense-text surfaces keep text at 4.5:1 or better on a white, black, grey, yellow or blue backdrop (`Tests/GlassQualityTests.cs`, dark and light, all three levels; the focus ring is checked at 3:1).
 
@@ -15,7 +15,7 @@ Shared values are named resources in `Design/Theme.xaml` (`SurfaceTint`, `Surfac
 | Notification centre and banner, Control Center (`EdgePanel`) | `PanelFrostTint`, `WidgetPopupFill`, `DockMaterial` | Yes |
 | Alt+Tab grid | `SurfacePopup` (opaque) | Already solid |
 | Alt+Tab Flip and other 3D styles | Hard-coded `#B8` scrim behind the cards | No. A scrim, not a text surface |
-| All Apps overlay | `GlassLook.Surface` + `ScreenGlass` (`AppGrid.cs`, owned by another stream) | No; capture failures do raise the solid fallback for every other surface |
+| All Apps overlay | `GlassLook.Surface` + `ScreenGlass` (`AppGrid.cs`, owned by another stream) | No |
 | Desktop widget cards | `DeskCardFace` wallpaper glass | No (outside this task) |
 
 Known limits: styles other than Glass bring their own surface colours, so only the Glass style (dark and light) is covered by the contrast test; the alpha floors still apply to every style. The test checks the colours, not a photograph; a pass over a white page does not replace looking at the real screen.
