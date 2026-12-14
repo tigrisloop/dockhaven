@@ -17,7 +17,7 @@ Free · open source · no account · no telemetry
 [![Issues](https://img.shields.io/github/issues/tigrisloop/dockhaven)](https://github.com/tigrisloop/dockhaven/issues)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-Published Dockhaven 1.1.5 · **[Windows installer](https://github.com/tigrisloop/dockhaven/releases/download/v1.1.5/Dockhaven-Setup-1.1.5.exe)** · **[Portable ZIP](https://github.com/tigrisloop/dockhaven/releases/download/v1.1.5/Dockhaven-Portable-1.1.5.zip)** · [All releases](https://github.com/tigrisloop/dockhaven/releases)
+Published Dockhaven 1.1.6 · **[Windows installer (Install or Portable)](https://github.com/tigrisloop/dockhaven/releases/download/v1.1.6/Dockhaven-Setup-1.1.6.exe)** · [All releases](https://github.com/tigrisloop/dockhaven/releases)
 
 **[Watch the full tour (3:04)](docs/media/dockhaven-tour.mp4?raw=true)** · [Features](#features) · [Install](#install) · [Build](#build-from-source) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
@@ -124,7 +124,7 @@ Buttons, boxes, widget tiles and app icons have names for screen readers such as
 
 ## Install
 
-Starting with 1.1.6, the [release setup](https://github.com/tigrisloop/dockhaven/releases/latest) offers both editions on its first page. Both include the .NET runtime and the same dock features. Use the installer or Portable ZIP above for 1.1.5.
+Starting with 1.1.6, the [release setup](https://github.com/tigrisloop/dockhaven/releases/latest) offers both editions on its first page. Both include the .NET runtime and the same dock features. Choose Install or Portable on the first page of the setup.
 
 - **Installer** — Run the setup file to install for your Windows account (no administrator prompt), add Start menu shortcuts and choose whether Dockhaven starts with Windows. To install for all users instead, pick that option when the setup asks (Windows then shows the UAC prompt), or run it with `/ALLUSERS`; `/CURRENTUSER` forces the no-prompt install.
 - **Portable** — Run the same `Dockhaven-Setup` file and choose **Portable** on the first page. It only copies `Dockhaven.exe` and `Dockhaven Recovery.exe` to the folder you pick: no registry changes, no shortcuts and no uninstaller. Keep both files together so you can restore the Windows taskbar. For a silent portable copy, run the setup with `/PORTABLE=1 /VERYSILENT /DIR="C:\Tools\Dockhaven"`.
