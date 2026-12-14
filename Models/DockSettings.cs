@@ -126,7 +126,11 @@ public sealed record DockSettings(
     bool AltTabSwitcher = false,
     string AltTabStyle = "flip",
     RunningAppsPlacement RunningAppsPlacement = RunningAppsPlacement.AfterPins,
-    bool AiUsageAccess = false)
+    bool AiUsageAccess = false,
+    // Glass quality: 0 Full glass, 1 Frosted, 2 Solid. Cat: coat 0 Ginger, 1 Tuxedo, 2 Silver; activity 0 Quiet, 1 Playful, 2 Off.
+    int GlassQuality = 0,
+    int CatCoat = 0,
+    int CatActivity = 1)
 {
     /// <summary>Animations as they really run: off while the battery saver is active.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

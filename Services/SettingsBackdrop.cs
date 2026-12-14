@@ -12,7 +12,7 @@ internal static class SettingsBackdrop
     public static bool TryEnable(Window window, AppTheme theme)
     {
         var handle = new WindowInteropHelper(window).Handle;
-        if (handle == 0 || !OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22621) || SystemParameters.HighContrast)
+        if (handle == 0 || !OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22621) || SystemParameters.HighContrast || GlassQuality.Effective == GlassLevel.Solid)
             return false;
         var dark = theme == AppTheme.Dark ? 1 : 0;
         var backdrop = 3; // DWMSBT_TRANSIENTWINDOW: Desktop Acrylic on supported Windows 11 builds.

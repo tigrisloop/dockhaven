@@ -33,6 +33,13 @@ public sealed class DockSettingsStore
                 return (new DockSettings(), "Dock ayarları geçersiz. Dosyayı düzeltin veya silip uygulamayı yeniden başlatın.");
             }
 
+            // A hand-edited or newer file with a number out of range falls back to the default instead of failing the whole file.
+            settings = settings with
+            {
+                GlassQuality = settings.GlassQuality is >= 0 and <= 2 ? settings.GlassQuality : 0,
+                CatCoat = settings.CatCoat is >= 0 and <= 2 ? settings.CatCoat : 0,
+                CatActivity = settings.CatActivity is >= 0 and <= 2 ? settings.CatActivity : 1
+            };
             return (settings, null);
         }
         catch (JsonException)

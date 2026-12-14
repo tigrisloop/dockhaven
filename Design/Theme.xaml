@@ -40,6 +40,14 @@
     <SolidColorBrush x:Key="DockBand" Color="Transparent" />
     <sys:Double x:Key="DockBandHeight">0</sys:Double>
     <CornerRadius x:Key="ControlRadius">12</CornerRadius>
+    <!-- Shared surface values for glass, one place for every surface. Services/GlassQuality.cs writes the chosen level
+         (Full glass, Frosted or Solid) over these defaults, which are the dark Full glass values. -->
+    <Color x:Key="SurfaceTint">#CC15161A</Color>
+    <SolidColorBrush x:Key="SurfaceTintBrush" Color="#CC15161A" />
+    <SolidColorBrush x:Key="SurfaceBorderBrush" Color="#30FFFFFF" />
+    <Color x:Key="SurfaceShadowColor">#66000000</Color>
+    <CornerRadius x:Key="SurfaceCornerRadius">12</CornerRadius>
+    <sys:Double x:Key="SurfaceTintOpacity">0.8</sys:Double>
     <CornerRadius x:Key="PopupRadius">10</CornerRadius>
     <!-- Keyboard focus only (Tab, arrows): a ring around the icon. A mouse click leaves no box behind. -->
     <Style x:Key="DockFocusRing">

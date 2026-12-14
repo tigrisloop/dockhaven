@@ -40,7 +40,8 @@ internal static class GlassLook
         return brush;
     }
     /// <summary>The frost is dark grey with light text: it only fits the dark Glass look. Light themes and the other styles keep their own materials.</summary>
-    public static bool FrostFits => ThemeManager.CurrentStyle == ThemeStyles.Glass && ThemeManager.CurrentTheme == Models.AppTheme.Dark;
+    public static bool FrostFits => ThemeManager.CurrentStyle == ThemeStyles.Glass && ThemeManager.CurrentTheme == Models.AppTheme.Dark
+        && GlassQuality.Effective != GlassLevel.Solid; // Solid: the surfaces wear the opaque theme material instead
 
     private static (Color Veil, BitmapSource Image, Brush Brush)? _screen;
 

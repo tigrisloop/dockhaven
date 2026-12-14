@@ -105,8 +105,9 @@ public partial class MainWindow
         var before = (GlassLook.DockVeil, GlassLook.WindowBehind);
         GlassLook.WindowBehind = _autoHideController?.WindowBehind == true;
         var video = _preferences.Current.LiveWallpaper;
-        var glass = !video && _dockGlassOn && ThemeManager.CurrentStyle == ThemeStyles.Glass;
-        var live = glass && _preferences.Current.LiveDockGlass && !PowerSaver.Active
+        var quality = GlassQuality.Effective;
+        var glass = !video && _dockGlassOn && ThemeManager.CurrentStyle == ThemeStyles.Glass && quality != GlassLevel.Solid;
+        var live = glass && quality == GlassLevel.Full && _preferences.Current.LiveDockGlass && !PowerSaver.Active
             && !_fullScreenDecorationsPaused && DockSurface.IsVisible;
         // Windows capture exclusion prevents the live glass from recursively capturing itself.
         live = SetLiveGlassCaptureExclusion(live) && live;
