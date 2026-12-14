@@ -83,6 +83,8 @@ internal sealed class WallpaperLibrary
 
     /// <summary>The library of this PC's Dockhaven (read once, then shared by the wallpaper and the settings page).</summary>
     internal static WallpaperLibrary Shared => _shared ??= Load(DefaultPath);
+    /// <summary>Lets a test use its own library instead of the user's.</summary>
+    internal static void UseForTests(WallpaperLibrary? library) => _shared = library;
     internal static string DefaultPath => System.IO.Path.Combine(App.DataDirectory, "wallpaper-library.json");
     internal static string ThumbnailFolder => System.IO.Path.Combine(App.DataDirectory, "wallpaper-thumbs");
 
@@ -249,14 +251,15 @@ internal sealed class WallpaperLibrary
     /// <summary>Brings back the choices from before the last change. Doing it twice undoes the undo.</summary>
     internal bool RestorePrevious()
     {
-        if (Data.Previous.Count == 0 && Data.Displays.Count == 0) return false;
+        if (!CanRestorePrevious) return false;
         var now = Data.Displays;
         Data.Displays = Data.Previous.ToDictionary(d => d.Key, d => d.Value.Copy());
         Data.Previous = now;
         return true;
     }
 
-    internal bool CanRestorePrevious => Data.Previous.Count > 0 || Data.Displays.Count > 0 && !PreviousMatchesNow();
+    /// <summary>True when going back would change something (the choices now differ from the ones before).</summary>
+    internal bool CanRestorePrevious => !PreviousMatchesNow();
     private bool PreviousMatchesNow() => Data.Previous.Count == Data.Displays.Count
         && Data.Displays.All(d => Data.Previous.TryGetValue(d.Key, out var p) && p.VideoId == d.Value.VideoId && p.Fit == d.Value.Fit);
 

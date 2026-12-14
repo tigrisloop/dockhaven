@@ -346,7 +346,8 @@
                     </ScrollViewer>
                 </TabItem>
                 <TabItem x:Name="WallpaperTab" Header="{local:Loc LiveWallpaper}">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
+                    <ScrollViewer x:Name="WallpaperPage" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False"
+                                  Background="Transparent" AllowDrop="True" DragOver="WallpaperPage_DragOver" Drop="WallpaperPage_Drop">
                         <StackPanel Margin="{StaticResource SettingsPageInset}">
                             <TextBlock Text="{local:Loc LiveWallpaper}" Style="{StaticResource SettingsHeading}" />
                             <TextBlock Text="{local:Loc LiveWallpaperHelp}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,-4,0,12" />
@@ -359,6 +360,7 @@
                                 <Button x:Name="LiveWallpaperChoose" DockPanel.Dock="Right" Content="{local:Loc LiveWallpaperChoose}" Click="LiveWallpaperChoose_Click" />
                                 <TextBlock x:Name="LiveWallpaperName" VerticalAlignment="Center" Opacity="0.7" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
                             </DockPanel></Border>
+                            <StackPanel x:Name="WallpaperLibraryHost" Margin="0,12,0,0" />
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>

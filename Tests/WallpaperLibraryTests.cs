@@ -427,6 +427,15 @@ public sealed class WallpaperLibraryTests : IDisposable
     }
 
     [Fact]
+    public void FrameDropsOnlyCountAfterEnoughFramesAndAboveFivePercent()
+    {
+        Assert.False(WallpaperProbe.DropsTooMany(100, 299));
+        Assert.False(WallpaperProbe.DropsTooMany(15, 300));
+        Assert.True(WallpaperProbe.DropsTooMany(16, 300));
+        Assert.False(WallpaperProbe.DropsTooMany(0, 3000));
+    }
+
+    [Fact]
     public void OnlyVideoFilesAreAccepted()
     {
         Assert.True(WallpaperProbe.IsVideoFile(@"C:\clips\A.MP4"));

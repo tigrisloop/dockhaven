@@ -11,30 +11,56 @@ using Microsoft.Web.WebView2.Wpf;
 namespace Dockhaven.Services;
 
 /// <summary>
-/// A video as the desktop wallpaper: a muted, looping video that fills the main screen and lies right above the
+/// A video as the desktop wallpaper: a muted, looping video that fills a display and lies right above the
 /// desktop window (under every other window, clicks go through it). The video plays in the browser engine that comes
 /// with Windows (WebView2): Windows' own WPF video player showed black on PCs with two graphics chips. It pauses while
 /// the screen is locked or while the PC runs on battery
-/// (or the battery saver is on), or while a fullscreen app is in front. Main screen only. The desktop icons
+/// (or the battery saver is on), or while a fullscreen app is in front. The desktop icons
 /// stand under the video, so they are not shown while it plays.
+/// Each display can play its own file (from the wallpaper library, remembered by display key) with Fill, Fit or Span, or a
+/// playlist rotates through the library. Without a library choice the old single file plays on the main display.
+/// A video that cannot be played never replaces one that plays: the last playable background stays.
 /// </summary>
 internal static class LiveWallpaper
 {
     private const string Host = "wallpaper.dockhaven";
 
-    private static Window? _window;
-    private static WebView2? _view;
-    private static DispatcherTimer? _watch;
-    private static nint _handle;
-    private static bool _playing, _locked, _ready, _fullScreenPaused;
-    private static string? _path;
+    /// <summary>One wallpaper window on one display (or one across all displays for Span).</summary>
+    private sealed class Surface
+    {
+        public string Key = "", Path = "";
+        public WallpaperFit Fit;
+        public Int32Rect Bounds;
+        public Window Window = null!;
+        public WebView2 View = null!;
+        public nint Handle;
+        public bool Ready, Playing, Good, Pending;
+    }
 
-    public static bool Active => _window is not null;
-    /// <summary>The wallpaper window and whether its page has loaded (used by the desktop checks).</summary>
-    internal static nint Handle => _handle;
-    internal static bool Ready => _ready;
-    internal static bool BrowserStarted => _view?.CoreWebView2 is not null;
+    private readonly record struct Want(string Key, string Path, WallpaperFit Fit, Int32Rect Bounds, string? VideoId);
+
+    private static readonly List<Surface> _surfaces = [];
+    private static readonly HashSet<string> _failed = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> _slow = new(StringComparer.OrdinalIgnoreCase);
+    private static DispatcherTimer? _watch, _displayDebounce;
+    private static bool _locked, _fullScreenPaused, _subscribed;
+    private static string? _legacyPath;
+
+    private static Surface? Main => _surfaces.FirstOrDefault();
+    public static bool Active => _surfaces.Count > 0;
+    /// <summary>The wallpaper window of the main display and whether its page has loaded (used by the desktop checks).</summary>
+    internal static nint Handle => Main?.Handle ?? 0;
+    internal static bool Ready => Main?.Ready == true;
+    internal static bool BrowserStarted => Main?.View.CoreWebView2 is not null;
     public static bool UserPaused { get; private set; }
+    /// <summary>Raised when a video turned out to be unplayable or slow, or a display came or went (the settings page refreshes).</summary>
+    internal static event Action? StateChanged;
+
+    /// <summary>True when this file failed to play on this PC (it is not tried again until the user picks it again).</summary>
+    internal static bool IsFailed(string path) => _failed.Contains(path);
+    /// <summary>True when this file dropped more than a few frames per hundred while playing.</summary>
+    internal static bool IsSlow(string path) => _slow.Contains(path);
+    internal static void ForgetFailure(string path) { _failed.Remove(path); _slow.Remove(path); }
 
     public static void SetUserPaused(bool paused, string? path)
     {
@@ -56,8 +82,9 @@ internal static class LiveWallpaper
         get
         {
             var desktop = FindWindow("Progman", null);
-            if (_handle == 0 || desktop == 0 || !IsWindowVisible(_handle)) return false;
-            var below = GetWindow(_handle, 2);
+            var handle = Handle;
+            if (handle == 0 || desktop == 0 || !IsWindowVisible(handle)) return false;
+            var below = GetWindow(handle, 2);
             for (var steps = 0; below != 0 && steps < 50; steps++, below = GetWindow(below, 2))
                 if (below == desktop) return true;
             return false;
@@ -72,126 +99,306 @@ internal static class LiveWallpaper
         // Picking another video or switching the wallpaper off and on counts as a new request: it resumes playback.
         if (_lastRequest is { } last && last != (on, path)) UserPaused = false;
         _lastRequest = (on, path);
-        if (UserPaused) { Stop(); return; }
-        if (!on || string.IsNullOrWhiteSpace(path) || !File.Exists(path)) { Stop(); return; }
-        if (_window is not null && _path == path) { Update(); return; }
-        Stop();
-        Start(path);
+        if (UserPaused || !on) { Stop(); return; }
+        _legacyPath = path;
+        Subscribe();
+        Reconcile();
     }
 
-    private static void Start(string path)
+    /// <summary>Applies the settings again, after the library changed.</summary>
+    internal static void Refresh()
     {
-        _path = path;
-        _ready = false;
-        _playing = false;
-        _view = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.Black };
-        _window = new Window
+        if (_lastRequest is { } request) Apply(request.On, request.Path);
+    }
+
+    private static void Subscribe()
+    {
+        if (_subscribed) return;
+        _subscribed = true;
+        Microsoft.Win32.SystemEvents.SessionSwitch += SessionSwitch;
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged += DisplaysChanged;
+    }
+
+    /// <summary>
+    /// Makes the windows match what the library says each display should play: starts what is missing, changes what
+    /// changed, closes what is no longer wanted. A display whose chosen file is missing keeps what it plays now.
+    /// </summary>
+    private static void Reconcile()
+    {
+        var library = WallpaperLibrary.Shared;
+        var displays = DisplayIdentity.Connected();
+        var keyed = displays.Where(d => d.Key is not null).Select(d => d.Key!).Distinct().ToList();
+        var picks = library.Resolve(keyed, File.Exists);
+        var wants = new List<Want>();
+        var keep = new HashSet<string>();
+        (string Path, string? Id)? span = null;
+        foreach (var display in displays)
+        {
+            var key = display.Key ?? (display.Primary ? "primary" : null);
+            if (key is null) continue;
+            if (display.Key is not null && picks.TryGetValue(display.Key, out var pick))
+            {
+                if (pick.Fit == WallpaperFit.Span) span ??= (pick.Video.Path, pick.Video.Id);
+                else wants.Add(new Want(key, pick.Video.Path, pick.Fit, display.Bounds, pick.Video.Id));
+            }
+            else if (display.Key is not null && library.ChoiceFor(display.Key) is not null)
+                keep.Add(key); // chosen, but the file cannot be found: keep what plays now
+            else if (display.Primary && !string.IsNullOrWhiteSpace(_legacyPath))
+            {
+                if (File.Exists(_legacyPath)) wants.Add(new Want(key, _legacyPath, WallpaperFit.Fill, display.Bounds, null));
+                else keep.Add(key);
+            }
+        }
+        if (span is { } all && displays.Count > 0)
+        {
+            wants.Clear();
+            keep.Clear();
+            wants.Add(new Want("span", all.Path, WallpaperFit.Span, DisplayIdentity.Union(displays), all.Id));
+        }
+
+        foreach (var want in wants) Show(want);
+        foreach (var surface in _surfaces.ToList())
+            if (!wants.Any(w => w.Key == surface.Key) && !keep.Contains(surface.Key)) Close(surface);
+        if (_surfaces.Count > 0) EnsureTimer();
+        else StopTimer();
+        PlaceAll();
+        Update();
+    }
+
+    private static void Show(Want want)
+    {
+        var current = _surfaces.FirstOrDefault(s => s.Key == want.Key && !s.Pending);
+        var pending = _surfaces.FirstOrDefault(s => s.Key == want.Key && s.Pending);
+        if (pending is not null && SamePath(pending.Path, want.Path)) return; // still loading
+        if (current is not null && SamePath(current.Path, want.Path))
+        {
+            if (pending is not null) Close(pending);
+            if (current.Fit != want.Fit)
+            {
+                current.Fit = want.Fit;
+                if (current.View.CoreWebView2 is not null) _ = current.View.CoreWebView2.ExecuteScriptAsync($"v.style.objectFit='{ObjectFit(want.Fit)}'");
+            }
+            current.Bounds = want.Bounds;
+            return;
+        }
+        if (pending is not null) Close(pending);
+        if (_failed.Contains(want.Path)) return; // did not play before: not tried again in a loop
+        // A background that plays stays until the new one has shown its first frame.
+        var replace = current is { Good: true };
+        if (!replace && current is not null) Close(current);
+        Create(want, pending: replace);
+        if (want.VideoId is not null)
+        {
+            WallpaperLibrary.Shared.MarkUsed(want.VideoId, DateTime.UtcNow);
+            WallpaperLibrary.Shared.Save();
+        }
+    }
+
+    private static bool SamePath(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+    private static string ObjectFit(WallpaperFit fit) => fit == WallpaperFit.Fit ? "contain" : "cover";
+
+    private static void Create(Want want, bool pending)
+    {
+        var surface = new Surface { Key = want.Key, Path = want.Path, Fit = want.Fit, Bounds = want.Bounds, Pending = pending };
+        surface.View = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.Black };
+        surface.Window = new Window
         {
             WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, ShowActivated = false,
-            Background = Brushes.Black, Content = _view, Left = 0, Top = 0,
-            Width = SystemParameters.PrimaryScreenWidth, Height = SystemParameters.PrimaryScreenHeight
+            Background = Brushes.Black, Content = surface.View, WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = want.Bounds.X, Top = want.Bounds.Y, Width = Math.Max(1, want.Bounds.Width), Height = Math.Max(1, want.Bounds.Height)
         };
-        _window.SourceInitialized += (_, _) =>
+        surface.Window.SourceInitialized += (_, _) =>
         {
-            _handle = new WindowInteropHelper(_window).Handle;
+            surface.Handle = new WindowInteropHelper(surface.Window).Handle;
             // Layered + transparent: mouse clicks go to the desktop under it. Tool window, never active: no taskbar button, no focus.
-            var style = GetWindowLongPtr(_handle, -20).ToInt64();
-            SetWindowLongPtr(_handle, -20, new nint(style | 0x80000 | 0x20 | 0x80 | 0x08000000));
-            SetLayeredWindowAttributes(_handle, 0, 255, 2);
+            var style = GetWindowLongPtr(surface.Handle, -20).ToInt64();
+            SetWindowLongPtr(surface.Handle, -20, new nint(style | 0x80000 | 0x20 | 0x80 | 0x08000000));
+            SetLayeredWindowAttributes(surface.Handle, 0, 255, 2);
         };
-        _window.Show();
-        Place();
-        _watch = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(2) };
-        _watch.Tick += (_, _) => Update();
-        _watch.Start();
-        Microsoft.Win32.SystemEvents.SessionSwitch += SessionSwitch;
-        _ = Load(_view, path);
+        surface.Window.DpiChanged += (_, _) => PlaceAll(); // moving onto a display with another scale must not resize the video
+        _surfaces.Add(surface);
+        surface.Window.Show();
+        _ = Load(surface);
     }
 
-    private static async Task Load(WebView2 view, string path)
+    private static async Task Load(Surface surface)
     {
+        var view = surface.View;
+        var path = surface.Path;
         try
         {
-            var folder = Path.Combine(App.DataDirectory, "wallpaper-browser");
+            var folder = System.IO.Path.Combine(App.DataDirectory, "wallpaper-browser");
             var environment = await CoreWebView2Environment.CreateAsync(null, folder);
-            if (!ReferenceEquals(view, _view)) return;
+            if (!_surfaces.Contains(surface)) return;
             await view.EnsureCoreWebView2Async(environment);
-            if (!ReferenceEquals(view, _view)) return; // switched off or changed while the browser started
+            if (!_surfaces.Contains(surface)) return; // switched off or changed while the browser started
             var core = view.CoreWebView2;
             core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.AreDevToolsEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.IsZoomControlEnabled = false;
             // The video's folder is shown to the page under a made-up address (a page may not open files directly).
-            core.SetVirtualHostNameToFolderMapping(Host, Path.GetDirectoryName(path)!, CoreWebView2HostResourceAccessKind.Allow);
-            core.WebMessageReceived += (_, e) =>
-            {
-                if (!ReferenceEquals(view, _view)) return;
-                AppLog.Write("Live wallpaper: the video could not be played (" + e.TryGetWebMessageAsString() + ")");
-                Stop();
-            };
+            core.SetVirtualHostNameToFolderMapping(Host, System.IO.Path.GetDirectoryName(path)!, CoreWebView2HostResourceAccessKind.Allow);
+            core.WebMessageReceived += (_, e) => Message(surface, e.TryGetWebMessageAsString());
             core.DOMContentLoaded += (_, _) =>
             {
-                if (!ReferenceEquals(view, _view)) return;
-                _ready = true;
+                if (!_surfaces.Contains(surface)) return;
+                surface.Ready = true;
                 Update();
             };
-            var source = $"https://{Host}/{Uri.EscapeDataString(Path.GetFileName(path))}";
+            var source = $"https://{Host}/{Uri.EscapeDataString(System.IO.Path.GetFileName(path))}";
             view.NavigateToString("<!doctype html><meta charset=\"utf-8\"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden;pointer-events:none}"
-                + "video{width:100%;height:100%;object-fit:cover}</style>"
+                + $"video{{width:100%;height:100%;object-fit:{ObjectFit(surface.Fit)}}}</style>"
                 + $"<video id=\"v\" src=\"{WebUtility.HtmlEncode(source)}\" loop muted playsinline disablepictureinpicture></video>"
-                + "<script>v.onerror=()=>chrome.webview.postMessage('error '+(v.error?v.error.code:''))</script>");
+                + "<script>v.onerror=()=>chrome.webview.postMessage('error '+(v.error?v.error.code:''));"
+                + "v.onloadeddata=()=>chrome.webview.postMessage('ok');"
+                // After a few hundred frames: how many did this PC drop? (reported once)
+                + "const t=setInterval(()=>{if(v.paused||!v.getVideoPlaybackQuality)return;const q=v.getVideoPlaybackQuality();"
+                + "if(q.totalVideoFrames>=300){clearInterval(t);chrome.webview.postMessage('quality '+q.droppedVideoFrames+' '+q.totalVideoFrames)}},4000)</script>");
             AppLog.Write("Live wallpaper: started");
         }
         catch (Exception ex) when (ex is WebView2RuntimeNotFoundException or COMException or InvalidOperationException or IOException)
         {
             AppLog.Write("Live wallpaper: the browser engine could not start: " + ex.Message);
-            if (ReferenceEquals(view, _view)) Stop();
+            if (_surfaces.Contains(surface)) Close(surface);
         }
+    }
+
+    private static void Message(Surface surface, string? text)
+    {
+        if (!_surfaces.Contains(surface) || text is null) return;
+        if (text == "ok")
+        {
+            surface.Good = true;
+            if (surface.Pending)
+            {
+                surface.Pending = false;
+                foreach (var old in _surfaces.Where(s => s.Key == surface.Key && s != surface).ToList()) Close(old);
+                PlaceAll();
+            }
+            return;
+        }
+        if (text.StartsWith("quality ", StringComparison.Ordinal))
+        {
+            var numbers = text[8..].Split(' ');
+            if (numbers.Length == 2 && int.TryParse(numbers[0], out var dropped) && int.TryParse(numbers[1], out var total)
+                && WallpaperProbe.DropsTooMany(dropped, total) && _slow.Add(surface.Path))
+            {
+                AppLog.Write($"Live wallpaper: this PC dropped {dropped} of {total} frames");
+                StateChanged?.Invoke();
+            }
+            return;
+        }
+        AppLog.Write("Live wallpaper: the video could not be played (" + text + ")");
+        _failed.Add(surface.Path);
+        Close(surface); // a pending one leaves the old background in place
+        StateChanged?.Invoke();
+    }
+
+    private static void Close(Surface surface)
+    {
+        _surfaces.Remove(surface);
+        if (_surfaces.Count == 0) StopTimer();
+        var window = surface.Window;
+        var view = surface.View;
+        surface.Handle = 0;
+        surface.Ready = false;
+        try { window.Close(); } catch (InvalidOperationException) { }
+        view.Dispose();
     }
 
     public static void Stop()
     {
+        StopTimer();
+        _displayDebounce?.Stop();
+        _displayDebounce = null;
+        if (_subscribed)
+        {
+            _subscribed = false;
+            Microsoft.Win32.SystemEvents.SessionSwitch -= SessionSwitch;
+            Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= DisplaysChanged;
+        }
+        foreach (var surface in _surfaces.ToList()) Close(surface);
+    }
+
+    private static void EnsureTimer()
+    {
+        if (_watch is not null) return;
+        _watch = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(2) };
+        _watch.Tick += (_, _) => Tick();
+        _watch.Start();
+    }
+
+    private static void StopTimer()
+    {
         _watch?.Stop();
         _watch = null;
-        Microsoft.Win32.SystemEvents.SessionSwitch -= SessionSwitch;
-        var window = _window;
-        var view = _view;
-        _window = null;
-        _view = null;
-        _handle = 0;
-        _path = null;
-        _ready = false;
-        window?.Close();
-        view?.Dispose();
+    }
+
+    private static void Tick()
+    {
+        // A playlist moves on when its interval has passed (never while it has one video to show).
+        var library = WallpaperLibrary.Shared;
+        if (library.RotationDue(DateTime.UtcNow, File.Exists))
+        {
+            library.AdvancePlaylist(DateTime.UtcNow, File.Exists);
+            library.Save();
+            Reconcile();
+            return;
+        }
+        Update();
     }
 
     private static void SessionSwitch(object? sender, Microsoft.Win32.SessionSwitchEventArgs e)
     {
         _locked = e.Reason is Microsoft.Win32.SessionSwitchReason.SessionLock or Microsoft.Win32.SessionSwitchReason.ConsoleDisconnect;
-        _window?.Dispatcher.BeginInvoke(Update);
+        Application.Current?.Dispatcher.BeginInvoke(Update);
     }
 
-    /// <summary>The video at the very bottom, the desktop window directly under it.</summary>
-    private static void Place()
+    /// <summary>A display came or went: after a short pause the windows are matched to the displays again.</summary>
+    private static void DisplaysChanged(object? sender, EventArgs e) => Application.Current?.Dispatcher.BeginInvoke(() =>
     {
-        var scale = VisualTreeHelper.GetDpi(_window!).DpiScaleX;
-        SetWindowPos(_handle, 1, 0, 0, (int)Math.Round(SystemParameters.PrimaryScreenWidth * scale), (int)Math.Round(SystemParameters.PrimaryScreenHeight * scale), 0x0010 | 0x0040); // HWND_BOTTOM, no activate, show
-        if (FindWindow("Progman", null) is var desktop and not 0)
-            SetWindowPos(desktop, _handle, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010); // size and place kept, no activate
+        _displayDebounce ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
+        _displayDebounce.Tick -= DisplaysSettled;
+        _displayDebounce.Tick += DisplaysSettled;
+        _displayDebounce.Stop();
+        _displayDebounce.Start();
+    });
+
+    private static void DisplaysSettled(object? sender, EventArgs e)
+    {
+        _displayDebounce?.Stop();
+        if (!_subscribed) return;
+        Reconcile();
+        StateChanged?.Invoke();
+    }
+
+    /// <summary>Every video at the very bottom of its display, the desktop window directly under them.</summary>
+    private static void PlaceAll()
+    {
+        foreach (var surface in _surfaces)
+        {
+            if (surface.Handle == 0) continue;
+            var b = surface.Bounds;
+            SetWindowPos(surface.Handle, 1, b.X, b.Y, b.Width, b.Height, 0x0010 | 0x0040); // HWND_BOTTOM, no activate, show
+            if (FindWindow("Progman", null) is var desktop and not 0)
+                SetWindowPos(desktop, surface.Handle, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010); // size and place kept, no activate
+        }
     }
 
     /// <summary>Plays only while the wallpaper can be seen, and keeps the desktop window under the video.</summary>
     private static void Update()
     {
-        if (_window is null) return;
-        if (!Attached) Place(); // clicking the desktop or Explorer restarting can lift the desktop window above it
-        if (!_ready || _view?.CoreWebView2 is null) return;
+        if (_surfaces.Count == 0) return;
+        if (!Attached) PlaceAll(); // clicking the desktop or Explorer restarting can lift the desktop window above it
         var play = !PowerSaver.Active && !PowerSaver.OnBattery && !_locked && !_fullScreenPaused;
-        if (play == _playing) return;
-        _playing = play;
-        AppLog.Write($"Live wallpaper: {(play ? "playing" : "paused")} (battery saver {PowerSaver.Active}, on battery {PowerSaver.OnBattery}, locked {_locked}, fullscreen {_fullScreenPaused})");
-        _ = _view.CoreWebView2.ExecuteScriptAsync(play ? "v.play()" : "v.pause()");
+        foreach (var surface in _surfaces.ToList())
+        {
+            if (!surface.Ready || surface.View.CoreWebView2 is null || play == surface.Playing) continue;
+            surface.Playing = play;
+            AppLog.Write($"Live wallpaper: {(play ? "playing" : "paused")} (battery saver {PowerSaver.Active}, on battery {PowerSaver.OnBattery}, locked {_locked}, fullscreen {_fullScreenPaused})");
+            _ = surface.View.CoreWebView2.ExecuteScriptAsync(play ? "v.play()" : "v.pause()");
+        }
     }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern nint FindWindow(string cls, string? title);

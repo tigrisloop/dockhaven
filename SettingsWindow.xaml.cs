@@ -69,6 +69,7 @@ public partial class SettingsWindow : Window
         PreviewHost.Child = _preview;
         AddRowHelp();
         LoadControls(_applied);
+        InitWallpaperLibrary();
         var startup = _startup.Read();
         _startupEnabled = startup.Enabled;
         _startupAvailable = startup.Error is null;
@@ -621,17 +622,15 @@ public partial class SettingsWindow : Window
     private void ShowWallpaperName(string path) =>
         LiveWallpaperName.Text = string.IsNullOrWhiteSpace(path) ? UiText.Get("LiveWallpaperNone") : System.IO.Path.GetFileName(path);
 
-    private void LiveWallpaperChoose_Click(object sender, RoutedEventArgs e)
+    /// <summary>Choosing a video adds it to the library and shows it on the main display at once.</summary>
+    private async void LiveWallpaperChoose_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Title = UiText.Get("LiveWallpaper"), Filter = UiText.Get("LiveWallpaperFilter") + "|*.mp4;*.m4v;*.mov;*.wmv;*.avi"
+            Title = UiText.Get("LiveWallpaper"), Filter = UiText.Get("LiveWallpaperFilter") + "|" + WallpaperProbe.DialogFilter
         };
-        if (dialog.ShowDialog(this) != true) return;
-        _pendingWallpaper = dialog.FileName;
-        ShowWallpaperName(dialog.FileName);
-        LiveWallpaperToggle.IsChecked = true; // choosing a video means wanting it
-        PreferenceEdited(this, new RoutedEventArgs());
+        if (dialog.ShowDialog(this) != true || _wallpaperPanel is null) return;
+        await _wallpaperPanel.ImportAndUseOnMain(dialog.FileName);
     }
 
     private void Minimize_Click(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);

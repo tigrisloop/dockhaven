@@ -17,7 +17,7 @@ internal readonly record struct VideoFacts(int Width, int Height, double Duratio
 /// </summary>
 internal static class WallpaperProbe
 {
-    internal static readonly string[] Extensions = [".mp4", ".m4v", ".mov", ".wmv", ".avi", ".webm", ".mkv"];
+    internal static readonly string[] Extensions = [".mp4", ".m4v", ".mov", ".wmv", ".avi", ".webm"];
     internal static string DialogFilter => "*" + string.Join(";*", Extensions);
 
     internal static bool IsVideoFile(string path) =>
@@ -46,6 +46,9 @@ internal static class WallpaperProbe
         if (longSide <= 0) return "";
         return longSide switch { >= 3800 => "4K", >= 2500 => "1440p", >= 1900 => "1080p", >= 1270 => "720p", _ => "" };
     }
+
+    /// <summary>True when a PC dropped more than 5% of at least 300 played frames: the file is too heavy for it.</summary>
+    internal static bool DropsTooMany(int dropped, int total) => total >= 300 && dropped > total * 0.05;
 
     internal static string FormatDuration(double seconds)
     {

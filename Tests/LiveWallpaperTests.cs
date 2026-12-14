@@ -9,6 +9,7 @@ public sealed class LiveWallpaperTests
     public void SameRequestKeepsUserPausedAndChangingTheRequestClearsIt()
     {
         var folder = Directory.CreateTempSubdirectory();
+        WallpaperLibrary.UseForTests(new WallpaperLibrary(Path.Combine(folder.FullName, "library.json"))); // never the user's own library
         var first = Path.Combine(folder.FullName, "first.mp4");
         var second = Path.Combine(folder.FullName, "second.mp4");
         try
@@ -33,7 +34,8 @@ public sealed class LiveWallpaperTests
         finally
         {
             LiveWallpaper.Apply(false, null);
-            folder.Delete();
+            WallpaperLibrary.UseForTests(null);
+            folder.Delete(recursive: true);
         }
     }
 }
