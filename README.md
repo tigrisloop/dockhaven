@@ -17,7 +17,7 @@ Free · open source · no account · no telemetry
 [![Issues](https://img.shields.io/github/issues/tigrisloop/dockhaven)](https://github.com/tigrisloop/dockhaven/issues)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-Dockhaven 1.1.5 · **[Windows installer](https://github.com/tigrisloop/dockhaven/releases/download/v1.1.5/Dockhaven-Setup-1.1.5.exe)** · **[Portable ZIP](https://github.com/tigrisloop/dockhaven/releases/download/v1.1.5/Dockhaven-Portable-1.1.5.zip)** · [All releases](https://github.com/tigrisloop/dockhaven/releases)
+Published Dockhaven 1.1.5 · **[Windows installer](https://github.com/tigrisloop/dockhaven/releases/download/v1.1.5/Dockhaven-Setup-1.1.5.exe)** · **[Portable ZIP](https://github.com/tigrisloop/dockhaven/releases/download/v1.1.5/Dockhaven-Portable-1.1.5.zip)** · [All releases](https://github.com/tigrisloop/dockhaven/releases)
 
 **[Watch the full tour (3:04)](docs/media/dockhaven-tour.mp4?raw=true)** · [Features](#features) · [Install](#install) · [Build](#build-from-source) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
@@ -124,7 +124,7 @@ Buttons, boxes, widget tiles and app icons have names for screen readers such as
 
 ## Install
 
-Choose an edition from the [latest release](https://github.com/tigrisloop/dockhaven/releases/latest). Both include the .NET runtime and the same dock features.
+Starting with 1.1.6, the [release setup](https://github.com/tigrisloop/dockhaven/releases/latest) offers both editions on its first page. Both include the .NET runtime and the same dock features. Use the installer or Portable ZIP above for 1.1.5.
 
 - **Installer** — Run the setup file to install for your Windows account (no administrator prompt), add Start menu shortcuts and choose whether Dockhaven starts with Windows. To install for all users instead, pick that option when the setup asks (Windows then shows the UAC prompt), or run it with `/ALLUSERS`; `/CURRENTUSER` forces the no-prompt install.
 - **Portable** — Run the same `Dockhaven-Setup` file and choose **Portable** on the first page. It only copies `Dockhaven.exe` and `Dockhaven Recovery.exe` to the folder you pick: no registry changes, no shortcuts and no uninstaller. Keep both files together so you can restore the Windows taskbar. For a silent portable copy, run the setup with `/PORTABLE=1 /VERYSILENT /DIR="C:\Tools\Dockhaven"`.
@@ -139,7 +139,7 @@ On a fresh profile the installer offers to replace the Windows taskbar. You can 
 
 ### Updates
 
-Installed copies check GitHub 20 seconds after startup and every 6 hours, and from **Settings → About Dockhaven → Check for updates**. Each new release is announced once (turn this off in **Settings → App options → Updates**). Dockhaven asks before downloading unless you switch on **Install updates automatically** (off by default; skipped while a full-screen app is in front). It verifies the installer's SHA-256, then closes and runs it. Once the package is listed in winget, `winget upgrade tigrisloop.Dockhaven` also works. To update a portable copy, close Dockhaven and run the new setup file, choose **Portable** and pick the same folder.
+Installed copies check GitHub 20 seconds after startup and every 6 hours, and from **Settings → About Dockhaven → Check for updates**. Each new release is announced once (turn this off in **Settings → App options → Updates**). A per-user installation can install updates automatically when you enable **Install updates automatically**. Automatic installation waits for full-screen apps and active file transfers. All-users installations announce the update and wait for you to choose **Check for updates** before requesting administrator permission. Dockhaven verifies the installer’s SHA-256 and waits for setup to be ready before closing. Once the package is listed in winget, `winget upgrade tigrisloop.Dockhaven` also works. To update a portable copy, close Dockhaven and run the new setup file, choose **Portable** and pick the same folder.
 
 ## Built with
 

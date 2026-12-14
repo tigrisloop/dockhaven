@@ -21,13 +21,29 @@ public class RobustnessTests
     }
 
     [Fact]
-    public void TransferEngineDefaultsToAutoAndRepairsBadValues()
+    public void TransferEngineHonorsTheDefaultAndKnownValues()
     {
-        Assert.Equal(TransferEngine.Auto, new Preferences().TransferEngine);
+        Assert.Equal(Preferences.DefaultTransferEngine, new Preferences().TransferEngine);
         Assert.Equal(TransferEngine.Classic, Preferences.Parse("""{ "TransferEngine": "Classic" }""")!.TransferEngine);
-        Assert.Equal(TransferEngine.Auto, Preferences.Parse("""{ "TransferEngine": 99 }""")!.TransferEngine);
+        Assert.Equal(TransferEngine.Auto, Preferences.Parse("""{ "TransferEngine": 0 }""")!.TransferEngine);
+        Assert.Equal(TransferEngine.Auto, Preferences.Parse("""{ "TransferEngine": "auto" }""")!.TransferEngine);
         FileOperations.EngineOverride = null;
-        Assert.Equal(TransferEngine.Auto, FileOperations.Engine);
+        Assert.Equal(Preferences.DefaultTransferEngine, FileOperations.Engine);
+    }
+
+    [Theory]
+    [InlineData("\"Clasic\"")]
+    [InlineData("99")]
+    [InlineData("null")]
+    [InlineData("{}")]
+    public void InvalidTransferEnginePreservesSavedSettingsAndPins(string value)
+    {
+        var prefs = Preferences.Parse($$"""
+            { "TransferEngine": {{value}}, "Size": 56, "Pins": [{ "Name": "Saved pin", "Target": "app.exe" }] }
+            """)!;
+        Assert.Equal(Preferences.DefaultTransferEngine, prefs.TransferEngine);
+        Assert.Equal(56, prefs.Size);
+        Assert.Equal(new Pin("Saved pin", "app.exe"), Assert.Single(prefs.Pins));
     }
 
     [Theory]

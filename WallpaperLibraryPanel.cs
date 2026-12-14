@@ -326,7 +326,7 @@ internal sealed class WallpaperLibraryPanel : StackPanel
         }, () => Commit(s => s with { LiveWallpaper = true, LiveWallpaperPath = target.Primary ? video.Path : s.LiveWallpaperPath }));
         if (error is null)
         {
-            LiveWallpaper.ForgetFailure(video.Path);
+            if (LiveWallpaper.ForgetFailure(video.Path)) LiveWallpaper.Refresh();
             Say(string.Format(T("WpInUse"), target.Name) + ": " + video.Name);
         }
         else if (error.Length > 0) Say(UiText.LocalizeError(error), error: true);
@@ -373,7 +373,7 @@ internal sealed class WallpaperLibraryPanel : StackPanel
         if (error is null)
         {
             WallpaperProbe.DeleteThumbnail(video.Id);
-            LiveWallpaper.ForgetFailure(dialog.FileName);
+            if (LiveWallpaper.ForgetFailure(dialog.FileName)) LiveWallpaper.Refresh();
         }
         else if (error.Length > 0) Say(UiText.LocalizeError(error), error: true);
         RefreshAll();

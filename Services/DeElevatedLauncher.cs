@@ -15,6 +15,7 @@ internal enum LaunchDecision { UseExistingPath, UseShellUser, RefuseNoShell, Ref
 internal sealed class DeElevatedLauncher : IDisposable
 {
     internal const string HelperSwitch = "--update-as-standard-user";
+    internal const string RecoverySwitch = "--failed-update";
     internal const string Ready = "ready";
     internal const string Commit = "commit";
     private const string Accepted = "accepted";
@@ -80,11 +81,14 @@ internal sealed class DeElevatedLauncher : IDisposable
         var executable = Environment.ProcessPath ?? throw new InvalidOperationException("Dockhaven path unavailable.");
         var staging = Path.Combine(App.DataDirectory, "updates");
         // Installed builds are self-contained single files. Run a copy so setup can replace the installed EXE.
-        var observer = Path.Combine(staging, "Dockhaven.UpdateHelper.exe");
+        var observer = Path.Combine(staging, ObserverName);
         void CopyObserver()
         {
             Directory.CreateDirectory(staging);
-            File.Copy(executable, observer, overwrite: true);
+            var source = new FileInfo(executable);
+            var cached = new FileInfo(observer);
+            if (!cached.Exists || cached.Length != source.Length || cached.LastWriteTimeUtc != source.LastWriteTimeUtc)
+                File.Copy(executable, observer, overwrite: true);
         }
         // The destination is controlled by the signed-in user. Do every write at standard-user integrity.
         if (primary is not null) WindowsIdentity.RunImpersonated(primary, CopyObserver);
@@ -231,7 +235,7 @@ internal sealed class DeElevatedLauncher : IDisposable
             TokenSid(parentToken) != current.User?.Value)
             throw new InvalidOperationException("The update helper's parent is not in this Windows session.");
         string executable = parentPath.ToString();
-        var scope = ReleaseUpdate.GetInstallScope(executable, out _)
+        var scope = ReleaseUpdate.GetInstallScope(executable, out _, out _)
             ?? throw new InvalidOperationException("The update helper's parent is not a registered Dockhaven installation.");
         bool parentElevated = ReadInt(parentToken, TokenElevation) != 0;
         RequireSameStandardLogon(current.AccessToken, shellToken);
@@ -247,15 +251,16 @@ internal sealed class DeElevatedLauncher : IDisposable
         if (update is null) return;
         using var consent = new CancellationTokenSource(TimeSpan.FromMinutes(10));
         var approval = await reader.ReadLineAsync(consent.Token);
-        if (approval is not ("manual" or "auto") || (approval == "auto" && !Preferences.Read().AutoUpdate)) return;
-
         var root = Path.Combine(App.DataDirectory, "updates");
+        if (approval is not ("manual" or "auto") ||
+            (approval == "auto" && (!ReleaseUpdate.CanPrepare(true, scope, update.Version, ReadFailedVersion(root)) ||
+                !Preferences.Read().AutoUpdate))) return;
         var staging = Path.Combine(root, "standard-user");
         Directory.CreateDirectory(staging);
         using var lease = new FileStream(Path.Combine(staging, "update.lock"), FileMode.OpenOrCreate,
             FileAccess.ReadWrite, FileShare.None);
         var partial = Path.Combine(staging, $"download-{Guid.NewGuid():N}.tmp");
-        var setup = Path.Combine(staging, "Dockhaven-Setup.exe");
+        var setup = Path.Combine(staging, SetupName);
         try
         {
             if (fixture is null) await update.DownloadAsync(partial);
@@ -268,7 +273,7 @@ internal sealed class DeElevatedLauncher : IDisposable
             bool SameShell() => ShellPid() == shellPid && WaitForSingleObject(shell, 0) == WaitTimeout;
             if (verified.Length != update.Size || !digest.AsSpan().SequenceEqual(update.Digest) ||
                 WaitForSingleObject(parent, 0) != WaitTimeout || !SameShell() ||
-                scope != ReleaseUpdate.GetInstallScope(executable, out _))
+                scope != ReleaseUpdate.GetInstallScope(executable, out _, out _))
                 throw new InvalidOperationException("The staged update, installation, or Windows session changed.");
             await ObserveSetupAsync(id, setup, executable, scope, update.Version, parentElevated,
                 parent, exitAuthorized, reader, writer, SameShell, root);
@@ -315,7 +320,7 @@ internal sealed class DeElevatedLauncher : IDisposable
             if (!exitAuthorized.WaitOne(0) || !CanRunInstaller(request, parentExited, sameShell()) || setupExit.IsCompleted)
                 throw new InvalidOperationException("Dockhaven or its original desktop shell changed during the update.");
 
-            if (parentElevated) TryWriteMarker(root, version);
+            TryWriteMarker(root, version, parentElevated);
             proceed.Set();
             await setupExit;
             setupExitCode = installer.ExitCode;
@@ -333,7 +338,7 @@ internal sealed class DeElevatedLauncher : IDisposable
             if (ShouldRecoverUpdate(shutdownAuthorized, parentExited, setupExitCode))
             {
                 try { await setupExit; }
-                finally { RecoverUpdate(executable, root, setupExitCode); }
+                finally { RecoverUpdate(executable, root, version, setupExitCode); }
             }
         }
     }
@@ -355,17 +360,20 @@ internal sealed class DeElevatedLauncher : IDisposable
     }
 
     internal static bool ShouldRecoverUpdate(bool shutdownAuthorized, bool parentExited, int? setupExitCode) =>
-        shutdownAuthorized && parentExited && setupExitCode != 0;
+        shutdownAuthorized && parentExited && setupExitCode is not (0 or 3010); // 3010 is success with a reboot pending.
 
-    private static void RecoverUpdate(string executable, string directory, int? setupExitCode)
+    private static void RecoverUpdate(string executable, string directory, Version version, int? setupExitCode)
     {
         TryDelete(Path.Combine(directory, MarkerName));
+        try { WriteFailedVersion(directory, version); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        { AppLog.Write($"Could not save the failed update version: {ex.Message}"); }
         AppLog.Write($"Update stopped after shutdown (setup exit {setupExitCode?.ToString() ?? "unavailable"}). Reopening Dockhaven.");
         try
         {
             using var restarted = Process.Start(new ProcessStartInfo(executable)
             {
-                Arguments = "--restart",
+                Arguments = $"--restart {RecoverySwitch} {version}",
                 WorkingDirectory = Path.GetDirectoryName(executable)!
             });
         }
@@ -403,28 +411,51 @@ internal sealed class DeElevatedLauncher : IDisposable
     }
 
     private const string MarkerName = "elevated-update.flag";
+    private const string FailedVersionName = "failed-update.flag";
+    private const string ObserverName = "Dockhaven.UpdateHelper.exe";
+    private const string SetupName = "Dockhaven-Setup.exe";
 
-    private static void TryWriteMarker(string directory, Version version)
+    internal static void WriteFailedVersion(string directory, Version version) =>
+        WriteUpdateFlag(directory, FailedVersionName, version.ToString());
+
+    internal static Version? ReadFailedVersion(string directory)
     {
-        try { WriteMarker(directory, version, DateTimeOffset.UtcNow); }
+        try
+        {
+            return Version.TryParse(File.ReadAllText(Path.Combine(directory, FailedVersionName)), out var failed)
+                ? failed : null;
+        }
+        catch (FileNotFoundException) { return null; }
+        catch (DirectoryNotFoundException) { return null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        { AppLog.Write($"Could not read the failed update version: {ex.Message}"); return null; }
+    }
+
+    private static void TryWriteMarker(string directory, Version version, bool elevated)
+    {
+        try { WriteMarker(directory, version, DateTimeOffset.UtcNow, elevated); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         { AppLog.Write($"Could not save update restart notice: {ex.Message}"); }
     }
 
-    internal static void WriteMarker(string directory, Version version, DateTimeOffset now)
+    internal static void WriteMarker(string directory, Version version, DateTimeOffset now, bool elevated = true) =>
+        WriteUpdateFlag(directory, MarkerName, $"{version}\n{now.UtcTicks.ToString(System.Globalization.CultureInfo.InvariantCulture)}\n{elevated}");
+
+    private static void WriteUpdateFlag(string directory, string name, string value)
     {
         Directory.CreateDirectory(directory);
         string temporary = Path.Combine(directory, $"{Guid.NewGuid():N}.tmp");
         try
         {
-            File.WriteAllText(temporary, $"{version}\n{now.UtcTicks.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
-            File.Move(temporary, Path.Combine(directory, MarkerName), overwrite: true);
+            File.WriteAllText(temporary, value);
+            File.Move(temporary, Path.Combine(directory, name), overwrite: true);
         }
         finally { TryDelete(temporary); }
     }
 
-    internal static bool TakeMarker(string directory, Version running, DateTimeOffset now)
+    internal static bool TakeMarker(string directory, Version running, DateTimeOffset now, out bool elevated)
     {
+        elevated = false;
         string claimed = Path.Combine(directory, $"{Guid.NewGuid():N}.flag");
         try
         {
@@ -436,15 +467,44 @@ internal sealed class DeElevatedLauncher : IDisposable
                 try { lines = File.ReadAllLines(claimed); break; }
                 catch (IOException) when (attempt < 5) { Thread.Sleep(30); }
             }
-            return lines is [var version, var ticks] && version == running.ToString() &&
-                long.TryParse(ticks, System.Globalization.CultureInfo.InvariantCulture, out long created) &&
-                created <= now.UtcTicks && created >= now.UtcTicks - TimeSpan.FromMinutes(10).Ticks;
+            if (lines.Length is not (2 or 3) || lines[0] != running.ToString() ||
+                !long.TryParse(lines[1], System.Globalization.CultureInfo.InvariantCulture, out long created) ||
+                created > now.UtcTicks || created < now.UtcTicks - TimeSpan.FromMinutes(10).Ticks) return false;
+
+            // Older observers wrote this marker only for an elevated update.
+            if (lines.Length == 3) return bool.TryParse(lines[2], out elevated);
+            elevated = true;
+            return true;
         }
         catch (FileNotFoundException) { return false; }
         catch (DirectoryNotFoundException) { return false; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         { AppLog.Write($"Could not read update restart notice: {ex.Message}"); return false; }
         finally { TryDelete(claimed); }
+    }
+
+    internal static async Task CleanStagedUpdateAsync(string directory, bool legacyOnly = false)
+    {
+        if (!Directory.Exists(directory)) return;
+        var staging = Path.Combine(directory, "standard-user");
+        for (var attempt = 0; attempt < 10; attempt++)
+        {
+            try
+            {
+                File.Delete(Path.Combine(directory, SetupName)); // The 1.1.5 updater did not use a staging subfolder.
+                if (legacyOnly) return;
+                // The installer can start the new dock before the observer has released its files.
+                using var lease = new FileStream(Path.Combine(staging, "update.lock"), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+                File.Delete(Path.Combine(staging, SetupName));
+                File.Delete(Path.Combine(directory, ObserverName));
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (attempt == 9) AppLog.Write($"Could not clean staged update files: {ex.Message}");
+                else await Task.Delay(TimeSpan.FromSeconds(1));
+            }
+        }
     }
 
     internal static void TryDelete(string path)

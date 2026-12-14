@@ -1125,5 +1125,6 @@
  "AppGridHiddenEmpty": "Aucune application cachée.",
  "AppGridHiddenSaveError": "Les applications masquées n'ont pas pu être enregistrées.",
  "WeatherUpdated": "Mis à jour {0}",
- "WeatherStale": "Obsolète"
+ "WeatherStale": "Obsolète",
+ "AboutUpdateScopeConflict": "Dockhaven est enregistré pour cet utilisateur et pour tous les utilisateurs du même dossier. Sauvegardez vos paramètres, supprimez les entrées Dockhaven des applications installées, puis réinstallez-les pour une étendue."
 }

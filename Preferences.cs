@@ -40,8 +40,10 @@ internal sealed class Preferences
     public string ClockCity { get => TimeFormat.ClockCity; set => TimeFormat.ClockCity = value; }
     /// <summary>Days to add to the Hijri date (-2 to 2) to match the local moon sighting.</summary>
     public int HijriAdjust { get; set; }
-    /// <summary>"Auto" (default): copy and move through the newer Windows engine (richer progress, Explorer Undo proven). "Classic": the older engine, as a fallback.</summary>
-    public TransferEngine TransferEngine { get; set; } = TransferEngine.Auto;
+    internal const TransferEngine DefaultTransferEngine = TransferEngine.Auto;
+    /// <summary>"Classic" uses SHFileOperation. "Auto" tries the newer COM engine for richer progress.</summary>
+    [JsonConverter(typeof(TransferEngineConverter))]
+    public TransferEngine TransferEngine { get; set; } = DefaultTransferEngine;
     public bool PrayerReminder { get; set; } = true;
     public int PrayerReminderMinutes { get; set; } = 10;
     public bool PrayerSound { get; set; } = true;
@@ -94,7 +96,6 @@ internal sealed class Preferences
         prefs.ClipboardExcludedApps ??= "";
         prefs.WindowRules = new(prefs.WindowRules ?? [], StringComparer.OrdinalIgnoreCase);
         if (!Enum.IsDefined(prefs.Edge)) prefs.Edge = Edge.Bottom;
-        if (!Enum.IsDefined(prefs.TransferEngine)) prefs.TransferEngine = TransferEngine.Auto;
         // A null city or country in the file would crash the prayer reminder at startup; keep the defaults instead.
         prefs.PrayerCity = string.IsNullOrWhiteSpace(prefs.PrayerCity) ? "Baghdad" : prefs.PrayerCity.Trim();
         prefs.PrayerCountry = prefs.PrayerCountry?.Trim() ?? "";
@@ -142,6 +143,23 @@ internal sealed class Preferences
          $"\"{path}\" --startup".Equals(command, StringComparison.OrdinalIgnoreCase));
 
     private static string LoginCommand => $"\"{Environment.ProcessPath}\"";
+}
+
+internal sealed class TransferEngineConverter : JsonConverter<TransferEngine>
+{
+    public override TransferEngine Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
+    {
+        if (reader.TokenType == JsonTokenType.String && Enum.TryParse<TransferEngine>(reader.GetString(), ignoreCase: true, out var engine)
+            && Enum.IsDefined(engine))
+            return engine;
+        if (reader.TokenType == JsonTokenType.Number && reader.TryGetInt32(out var number) && Enum.IsDefined((TransferEngine)number))
+            return (TransferEngine)number;
+        reader.Skip();
+        return Preferences.DefaultTransferEngine;
+    }
+
+    public override void Write(Utf8JsonWriter writer, TransferEngine value, JsonSerializerOptions options) =>
+        writer.WriteStringValue(value.ToString());
 }
 
 internal sealed record Pin(string Name, string Target);

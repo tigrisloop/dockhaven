@@ -1115,5 +1115,6 @@
  "AppGridHiddenEmpty": "숨겨진 앱이 없습니다.",
  "AppGridHiddenSaveError": "숨겨진 앱을 저장할 수 없습니다.",
  "WeatherUpdated": "업데이트됨 {0}",
- "WeatherStale": "오래된"
+ "WeatherStale": "오래된",
+ "AboutUpdateScopeConflict": "Dockhaven은(는) 이 사용자와 동일한 폴더의 모든 사용자에 대해 등록됩니다. 설정을 백업하고 설치된 앱에서 Dockhaven 항목을 제거한 다음 한 범위에 대해 다시 설치하십시오."
 }

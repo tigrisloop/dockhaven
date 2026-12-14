@@ -12,7 +12,7 @@ namespace Dockhaven.Files;
 /// questions, the Recycle Bin and undo all work as in Explorer. Each runs on its own thread so a long copy never
 /// freezes the dock (which shares Dockhaven's window thread).
 /// </summary>
-/// <summary>The Windows engine behind copy and move: Auto = IFileOperation (COM, richer progress; Explorer Undo proven by --check-explorer-undo), Classic = the older SHFileOperation.</summary>
+/// <summary>The Windows engine behind copy and move: Auto = IFileOperation (COM, richer progress), Classic = the older SHFileOperation.</summary>
 internal enum TransferEngine { Auto, Classic }
 
 internal static class FileOperations
@@ -35,7 +35,7 @@ internal static class FileOperations
         RunAsync(Delete, paths, null, owner, permanently ? (ushort)0 : (ushort)(AllowUndo | WantNukeWarning));
 
     /// <summary>Which Windows file engine copy and move use.</summary>
-    internal static TransferEngine Engine => EngineOverride ?? (Application.Current as App)?.Prefs?.TransferEngine ?? TransferEngine.Auto;
+    internal static TransferEngine Engine => EngineOverride ?? (Application.Current as App)?.Prefs?.TransferEngine ?? Preferences.DefaultTransferEngine;
 
     /// <summary>Test hook: forces an engine regardless of the saved setting.</summary>
     internal static TransferEngine? EngineOverride { get; set; }
@@ -50,20 +50,22 @@ internal static class FileOperations
             return done.Task;
         }
         var engine = Engine;
-        var thread = new Thread(() =>
+        try
         {
-            // The one failure boundary of the worker: whatever goes wrong, the job ends as Failed and the task completes
-            // exactly once. A queued operation is never retried through the other engine after an error.
-            try { done.TrySetResult(Work(function, paths, target, owner, flags, job, engine)); }
-            catch (Exception ex)
+            var thread = new Thread(() =>
             {
-                AppLog.Write("File operation worker failed: " + ex);
-                Publish(job, j => { j.Error = ex.Message; j.State = TransferState.Failed; });
-                done.TrySetResult(false);
-            }
-        }) { IsBackground = true, Name = "Dockhaven file operation" };
-        thread.SetApartmentState(ApartmentState.STA);
-        try { thread.Start(); }
+                // A queued operation is never retried through the other engine after an error.
+                try { done.TrySetResult(Work(function, paths, target, owner, flags, job, engine)); }
+                catch (Exception ex)
+                {
+                    AppLog.Write("File operation worker failed: " + ex);
+                    Publish(job, j => { j.Error = ex.Message; j.State = TransferState.Failed; });
+                    done.TrySetResult(false);
+                }
+            }) { IsBackground = true, Name = "Dockhaven file operation" };
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+        }
         catch (Exception ex)
         {
             // The worker never started (out of threads or memory): do not leave the job "preparing".
@@ -86,7 +88,7 @@ internal static class FileOperations
         if (function != Delete && target is not null && engine == TransferEngine.Auto)
         {
             var lastPercent = -1;
-            var com = FileOperationInterop.Run(function == Move, paths, target, owner, flags, () => Publish(job, j => j.UsesCom = true), (total, work) =>
+            var com = FileOperationInterop.Run(function == Move, paths, target, owner, flags, () => Publish(job, j => j.UsedEngine = TransferEngine.Auto), (total, work) =>
             {
                 if (job is null || total == 0) return;
                 var percent = (int)((long)work * 100 / total);
@@ -111,8 +113,8 @@ internal static class FileOperations
                 });
                 return terminal == TransferState.Done;
             }
+            AppLog.Write($"IFileOperation activation failed for {(function == Move ? "move" : "copy")}; falling back to SHFileOperation.");
         }
-        Publish(job, j => j.State = TransferState.Working);
         var existing = target is null ? [] : paths
             .Select(path => Path.Combine(target, Path.GetFileName(Path.TrimEndingDirectorySeparator(path))))
             .Where(landed => File.Exists(landed) || Directory.Exists(landed)).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -124,6 +126,7 @@ internal static class FileOperations
             To = target is null ? null : target + "\0\0",
             Flags = flags
         };
+        Publish(job, j => { j.UsedEngine = TransferEngine.Classic; j.State = TransferState.Working; });
         int result;
         try { result = SHFileOperation(ref operation); }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or SEHException or InvalidOperationException)

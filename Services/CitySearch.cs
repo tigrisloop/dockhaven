@@ -1,9 +1,12 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Dockhaven.Services.Widgets;
 
 namespace Dockhaven.Services;
 
-internal sealed record CityResult(string Name, string? Region, string Country, string CountryCode, double Latitude, double Longitude)
+internal sealed record CityResult(string Name, string? Region, string Country, string CountryCode,
+    [property: JsonConverter(typeof(CoordinateConverter))] double Latitude = double.NaN,
+    [property: JsonConverter(typeof(CoordinateConverter))] double Longitude = double.NaN)
 {
     /// <summary>"Baghdad, Baghdad, Iraq": what the list shows.</summary>
     public string Display => string.Join(", ", new[] { Name, Region, Country }.Where(part => !string.IsNullOrWhiteSpace(part)).Distinct());
@@ -22,6 +25,20 @@ internal sealed record CityResult(string Name, string? Region, string Country, s
             || Math.Abs(saved.Latitude) > 90 || Math.Abs(saved.Longitude) > 180) return null;
         return saved with { Name = saved.Name.Trim(), Country = saved.Country.Trim(), CountryCode = saved.CountryCode?.Trim() ?? "" };
     }
+}
+
+// Missing constructor arguments default to NaN. Null or invalid JSON coordinates also mark an incomplete saved place.
+internal sealed class CoordinateConverter : JsonConverter<double>
+{
+    public override double Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
+    {
+        if (reader.TokenType == JsonTokenType.Number && reader.TryGetDouble(out double value)) return value;
+        reader.Skip();
+        return double.NaN;
+    }
+
+    public override void Write(Utf8JsonWriter writer, double value, JsonSerializerOptions options) =>
+        writer.WriteNumberValue(value);
 }
 
 /// <summary>Finds places by name (Arabic or English, any spelling the geocoder knows) with Open-Meteo's free geocoder.</summary>

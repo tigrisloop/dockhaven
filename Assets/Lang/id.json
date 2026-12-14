@@ -1116,5 +1116,6 @@
  "AppGridHiddenEmpty": "Tidak ada aplikasi tersembunyi.",
  "AppGridHiddenSaveError": "Aplikasi tersembunyi tidak dapat disimpan.",
  "WeatherUpdated": "Diperbarui {0}",
- "WeatherStale": "Kedaluwarsa"
+ "WeatherStale": "Kedaluwarsa",
+ "AboutUpdateScopeConflict": "Dockhaven terdaftar untuk pengguna ini dan semua pengguna di folder yang sama. Cadangkan pengaturan Anda, hapus entri Dockhaven dari Aplikasi yang diinstal, lalu instal ulang untuk satu cakupan."
 }

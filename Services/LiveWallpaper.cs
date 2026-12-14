@@ -67,7 +67,11 @@ internal static class LiveWallpaper
     internal static bool IsFailed(string path) => _failed.Contains(path);
     /// <summary>True when this file dropped more than a few frames per hundred while playing.</summary>
     internal static bool IsSlow(string path) => _slow.Contains(path);
-    internal static void ForgetFailure(string path) { _failed.Remove(path); _slow.Remove(path); }
+    internal static bool ForgetFailure(string path)
+    {
+        _slow.Remove(path);
+        return _failed.Remove(path);
+    }
 
     public static void SetUserPaused(bool paused, string? path)
     {

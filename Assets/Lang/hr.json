@@ -1134,5 +1134,6 @@
  "AppGridHiddenEmpty": "Nema skrivenih aplikacija.",
  "AppGridHiddenSaveError": "Skrivene aplikacije nije bilo moguće spremiti.",
  "WeatherUpdated": "Ažurirano {0}",
- "WeatherStale": "Zastario"
+ "WeatherStale": "Zastario",
+ "AboutUpdateScopeConflict": "Dockhaven je registriran i za ovog korisnika i za sve korisnike u istoj mapi. Napravite sigurnosnu kopiju svojih postavki, uklonite Dockhaven unose iz Instaliranih aplikacija, zatim ponovno instalirajte za jedan opseg."
 }

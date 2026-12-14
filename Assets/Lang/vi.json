@@ -1124,5 +1124,6 @@
  "AppGridHiddenEmpty": "Không có ứng dụng ẩn.",
  "AppGridHiddenSaveError": "Không thể lưu ứng dụng ẩn.",
  "WeatherUpdated": "Đã cập nhật {0}",
- "WeatherStale": "Đã lỗi thời"
+ "WeatherStale": "Đã lỗi thời",
+ "AboutUpdateScopeConflict": "Dockhaven được đăng ký cho cả người dùng này và tất cả người dùng trong cùng một thư mục. Sao lưu cài đặt của bạn, xóa các mục Dockhaven khỏi Ứng dụng đã cài đặt, sau đó cài đặt lại cho một phạm vi."
 }

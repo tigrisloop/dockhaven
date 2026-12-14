@@ -32,12 +32,13 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
         Regex.IsMatch(repository, @"\A[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+\z") &&
         repository.Split('/')[1] is not ("." or "..");
 
-    internal static InstallScope? GetInstallScope(string? executable, out bool uncertain)
+    internal static InstallScope? GetInstallScope(string? executable, out bool uncertain, out bool ambiguous)
     {
         var user = ReadInstallLocation(RegistryHive.CurrentUser);
         var machine = ReadInstallLocation(RegistryHive.LocalMachine);
-        uncertain = !user.Readable || !machine.Readable;
-        return ResolveInstallScope(executable, user.Directory, machine.Directory, user.Readable, machine.Readable);
+        var scope = ResolveInstallScope(executable, user.Directory, machine.Directory, out ambiguous, user.Readable, machine.Readable);
+        uncertain = ambiguous || !user.Readable || !machine.Readable;
+        return scope;
     }
 
     private static (string? Directory, bool Readable) ReadInstallLocation(RegistryHive hive)
@@ -61,14 +62,31 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
     }
 
     internal static InstallScope? ResolveInstallScope(string? executable, string? userDirectory, string? machineDirectory,
-        bool userReadable = true, bool machineReadable = true)
+        out bool ambiguous, bool userReadable = true, bool machineReadable = true)
     {
+        ambiguous = false;
         if (!userReadable || !machineReadable) return null;
-        bool Matches(string? directory) => !string.IsNullOrWhiteSpace(directory) && Path.IsPathFullyQualified(directory) &&
-            string.Equals(Path.Combine(Path.TrimEndingDirectorySeparator(directory), "Dockhaven.exe"), executable, StringComparison.OrdinalIgnoreCase);
-        if (Matches(machineDirectory)) return InstallScope.AllUsers;
-        return Matches(userDirectory) ? InstallScope.CurrentUser : null;
+
+        bool Matches(string? directory)
+        {
+            if (string.IsNullOrWhiteSpace(directory) || !Path.IsPathFullyQualified(directory)) return false;
+            try
+            {
+                return string.Equals(Path.GetFullPath(Path.Combine(directory, "Dockhaven.exe")),
+                    executable, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException) { return false; }
+        }
+
+        bool userMatches = Matches(userDirectory), machineMatches = Matches(machineDirectory);
+        ambiguous = userMatches && machineMatches;
+        if (ambiguous) return null;
+        if (machineMatches) return InstallScope.AllUsers;
+        return userMatches ? InstallScope.CurrentUser : null;
     }
+
+    internal static bool CanPrepare(bool background, InstallScope scope, Version offer, Version? failed) =>
+        !background || (scope == InstallScope.CurrentUser && (failed is null || offer > failed));
 
     internal static Task<ReleaseUpdate?> CheckAsync(string repository, Version current, bool installed) =>
         CheckAsync(Client, repository, current, installed);

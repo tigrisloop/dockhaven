@@ -1124,5 +1124,6 @@
  "AppGridHiddenEmpty": "Inga dolda appar.",
  "AppGridHiddenSaveError": "Det gick inte att spara dolda appar.",
  "WeatherUpdated": "Uppdaterade {0}",
- "WeatherStale": "Inaktuell"
+ "WeatherStale": "Inaktuell",
+ "AboutUpdateScopeConflict": "Dockhaven är registrerad för både denna användare och alla användare i samma mapp. Säkerhetskopiera dina inställningar, ta bort Dockhaven-posterna från Installerade appar och installera sedan om för en omfattning."
 }

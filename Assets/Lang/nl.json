@@ -1123,5 +1123,6 @@
  "AppGridHiddenEmpty": "Geen verborgen apps.",
  "AppGridHiddenSaveError": "Verborgen apps konden niet worden opgeslagen.",
  "WeatherUpdated": "Bijgewerkt {0}",
- "WeatherStale": "Verouderd"
+ "WeatherStale": "Verouderd",
+ "AboutUpdateScopeConflict": "Dockhaven is geregistreerd voor zowel deze gebruiker als alle gebruikers in dezelfde map. Maak een back-up van uw instellingen, verwijder de vermeldingen Dockhaven uit Geïnstalleerde apps en installeer vervolgens opnieuw voor één bereik."
 }

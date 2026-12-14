@@ -1144,5 +1144,6 @@
  "AppGridHiddenEmpty": "Żadnych ukrytych aplikacji.",
  "AppGridHiddenSaveError": "Nie udało się zapisać ukrytych aplikacji.",
  "WeatherUpdated": "Zaktualizowano {0}",
- "WeatherStale": "Nieaktualne"
+ "WeatherStale": "Nieaktualne",
+ "AboutUpdateScopeConflict": "Dockhaven jest zarejestrowane zarówno dla tego użytkownika, jak i wszystkich użytkowników w tym samym folderze. Utwórz kopię zapasową ustawień, usuń wpisy Dockhaven z Zainstalowanych aplikacji, a następnie zainstaluj ponownie dla jednego zakresu."
 }

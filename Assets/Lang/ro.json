@@ -1134,5 +1134,6 @@
  "AppGridHiddenEmpty": "Fără aplicații ascunse.",
  "AppGridHiddenSaveError": "Aplicațiile ascunse nu au putut fi salvate.",
  "WeatherUpdated": "Actualizat {0}",
- "WeatherStale": "Învechit"
+ "WeatherStale": "Învechit",
+ "AboutUpdateScopeConflict": "Dockhaven este înregistrat atât pentru acest utilizator, cât și pentru toți utilizatorii din același folder. Faceți o copie de rezervă a setărilor, eliminați intrările Dockhaven din aplicațiile instalate, apoi reinstalați pentru un singur domeniu."
 }

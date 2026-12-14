@@ -1134,5 +1134,6 @@
  "AppGridHiddenEmpty": "Žádné skryté aplikace.",
  "AppGridHiddenSaveError": "Skryté aplikace nelze uložit.",
  "WeatherUpdated": "Aktualizováno {0}",
- "WeatherStale": "Neaktuální"
+ "WeatherStale": "Neaktuální",
+ "AboutUpdateScopeConflict": "Dockhaven je registrován pro tohoto uživatele i pro všechny uživatele ve stejné složce. Zálohujte svá nastavení, odeberte položky Dockhaven z nainstalovaných aplikací a poté znovu nainstalujte jeden rozsah."
 }

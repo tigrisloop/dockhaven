@@ -1115,5 +1115,6 @@
  "AppGridHiddenEmpty": "隠れたアプリはありません。",
  "AppGridHiddenSaveError": "非表示のアプリは保存できませんでした。",
  "WeatherUpdated": "{0} を更新しました",
- "WeatherStale": "期限切れ"
+ "WeatherStale": "期限切れ",
+ "AboutUpdateScopeConflict": "Dockhaven は、このユーザーと同じフォルダー内のすべてのユーザーの両方に登録されています。設定をバックアップし、インストールされたアプリから Dockhaven エントリを削除して、1 つのスコープに対して再インストールします。"
 }

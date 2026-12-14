@@ -22,6 +22,29 @@ public class PrayerSettingsTests
     public void IncompleteOrImpossiblePlacesAreRejected(string json) =>
         Assert.Null(Preferences.Parse(json)!.PrayerLocation);
 
+    [Theory]
+    [InlineData("0", null)]
+    [InlineData(null, "0")]
+    [InlineData(null, null)]
+    [InlineData("null", "0")]
+    [InlineData("0", "null")]
+    public void SavedPlaceRequiresBothCoordinates(string? latitude, string? longitude)
+    {
+        var coordinates = (latitude is null ? "" : $",\"Latitude\":{latitude}") +
+                          (longitude is null ? "" : $",\"Longitude\":{longitude}");
+        var prefs = Preferences.Parse($$"""{ "PrayerLocation": { "Name": "Test", "Country": "Test"{{coordinates}} } }""");
+        Assert.Null(prefs!.PrayerLocation);
+    }
+
+    [Fact]
+    public void ExplicitZeroCoordinatesAreAccepted()
+    {
+        var prefs = Preferences.Parse("""{ "PrayerLocation": { "Name": "Test", "Country": "Test", "Latitude": 0, "Longitude": 0 } }""");
+        Assert.NotNull(prefs!.PrayerLocation);
+        Assert.Equal(0, prefs.PrayerLocation.Latitude);
+        Assert.Equal(0, prefs.PrayerLocation.Longitude);
+    }
+
     [Fact]
     public void NullCityAndCountryFallBackAndNeverReachTheKey()
     {

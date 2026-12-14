@@ -1124,5 +1124,6 @@
  "AppGridHiddenEmpty": "Ei piilotettuja sovelluksia.",
  "AppGridHiddenSaveError": "Piilotettuja sovelluksia ei voitu tallentaa.",
  "WeatherUpdated": "Päivitetty {0}",
- "WeatherStale": "Vanhentunut"
+ "WeatherStale": "Vanhentunut",
+ "AboutUpdateScopeConflict": "Dockhaven on rekisteröity sekä tälle käyttäjälle että kaikille käyttäjille samaan kansioon. Varmuuskopioi asetuksesi, poista Dockhaven-merkinnät Asennetuista sovelluksista ja asenna sitten uudelleen yhden mittausalueen ajaksi."
 }

@@ -207,7 +207,11 @@ public partial class App : Application
         else if (e.Args.FirstOrDefault() == "--files") ShowFiles(e.Args.ElementAtOrDefault(1));
         else if (e.Args.Contains("--settings")) _ = Dispatcher.InvokeAsync(async () => { await Task.Delay(3500); if (FeatureDock is { } dock) dock.OpenFeatureSettings(); else ShowSettings(); }); // open Settings at start
         if (!Smoke && e.Args.Contains("--restart"))
-            _ = Dispatcher.InvokeAsync(ShowUpdateRestartNoticeAsync, DispatcherPriority.ApplicationIdle);
+        {
+            if (e.Args is ["--restart", DeElevatedLauncher.RecoverySwitch, var version])
+                Version.TryParse(version, out _failedUpdateOnRestart);
+            _ = Dispatcher.InvokeAsync(FinishUpdateRestartAsync, DispatcherPriority.ApplicationIdle);
+        }
         if (!Smoke && ReleaseUpdate.IsRepository(ReleaseUpdate.Repository)) _ = CheckForUpdatesAfterStartupAsync();
     }
 
@@ -428,7 +432,13 @@ public partial class App : Application
             await check(log);
             Shutdown();
         }
-        catch (Exception ex) { Trace.WriteLine(ex); File.AppendAllText(report, ex.ToString()); Shutdown(1); }
+        catch (Exception ex)
+        {
+            Trace.WriteLine(ex);
+            try { File.AppendAllText(report, $"FAIL {ex}{Environment.NewLine}"); }
+            catch (Exception writeError) when (writeError is IOException or UnauthorizedAccessException) { Trace.WriteLine(writeError); }
+            Shutdown(1);
+        }
     }
 
     private async void RunChecks(string report)

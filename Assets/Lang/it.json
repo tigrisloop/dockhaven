@@ -1124,5 +1124,6 @@
  "AppGridHiddenEmpty": "Nessuna app nascosta.",
  "AppGridHiddenSaveError": "Impossibile salvare le app nascoste.",
  "WeatherUpdated": "Aggiornato {0}",
- "WeatherStale": "Non aggiornato"
+ "WeatherStale": "Non aggiornato",
+ "AboutUpdateScopeConflict": "Dockhaven è registrato sia per questo utente che per tutti gli utenti nella stessa cartella. Eseguire il backup delle impostazioni, rimuovere le voci Dockhaven dalle App installate, quindi reinstallarle per un ambito."
 }

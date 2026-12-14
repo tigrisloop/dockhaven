@@ -1125,5 +1125,6 @@
  "AppGridHiddenEmpty": "Sem aplicativos ocultos.",
  "AppGridHiddenSaveError": "Os aplicativos ocultos não puderam ser salvos.",
  "WeatherUpdated": "Atualizado {0}",
- "WeatherStale": "Desatualizado"
+ "WeatherStale": "Desatualizado",
+ "AboutUpdateScopeConflict": "Dockhaven está registrado para este usuário e para todos os usuários na mesma pasta. Faça backup de suas configurações, remova as entradas Dockhaven de Aplicativos instalados e reinstale para um escopo."
 }

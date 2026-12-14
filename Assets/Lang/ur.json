@@ -1125,5 +1125,6 @@
  "AppGridHiddenEmpty": "کوئی پوشیدہ ایپس نہیں ہیں۔",
  "AppGridHiddenSaveError": "پوشیدہ ایپس کو محفوظ نہیں کیا جا سکا۔",
  "WeatherUpdated": "اپ ڈیٹ {0}",
- "WeatherStale": "پرانا"
+ "WeatherStale": "پرانا",
+ "AboutUpdateScopeConflict": "Dockhaven اس صارف اور ایک ہی فولڈر میں تمام صارفین دونوں کے لیے رجسٹرڈ ہے۔ اپنی ترتیبات کا بیک اپ لیں، انسٹال کردہ ایپس سے Dockhaven اندراجات کو ہٹا دیں، پھر ایک دائرہ کار کے لیے دوبارہ انسٹال کریں۔"
 }

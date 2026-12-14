@@ -1124,5 +1124,6 @@
  "AppGridHiddenEmpty": "Ingen skjulte apps.",
  "AppGridHiddenSaveError": "Skjulte apps kunne ikke gemmes.",
  "WeatherUpdated": "Opdateret {0}",
- "WeatherStale": "Forældet"
+ "WeatherStale": "Forældet",
+ "AboutUpdateScopeConflict": "Dockhaven er registreret for både denne bruger og alle brugere i samme mappe. Sikkerhedskopier dine indstillinger, fjern Dockhaven-posterne fra Installerede apps, og geninstaller derefter for et omfang."
 }

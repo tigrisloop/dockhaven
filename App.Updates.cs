@@ -12,6 +12,7 @@ public partial class App
     private bool _checkingUpdate;
     private DeElevatedLauncher? _updateHandoff;
     private bool _deferScheduledUpdate;
+    private Version? _failedUpdateOnRestart;
     private static string UpdateDirectory => Path.Combine(DataDirectory, "updates");
 
     /// <summary>Newest release found by the last check (null when up to date or not checked yet).</summary>
@@ -64,9 +65,10 @@ public partial class App
         }
 
         if (_exiting) return;
-        if (ReleaseUpdate.GetInstallScope(Environment.ProcessPath, out bool uncertain) is null)
+        var scope = ReleaseUpdate.GetInstallScope(Environment.ProcessPath, out bool uncertain, out bool ambiguous);
+        if (scope is null)
         {
-            if (!background && uncertain) Show(UiText.Get("AboutUpdateScopeUnknown"));
+            if (!background && uncertain) Show(UiText.Get(ambiguous ? "AboutUpdateScopeConflict" : "AboutUpdateScopeUnknown"));
             else if (owner is not null) Show(T("Update this portable copy with the matching local release files.",
                 "حدّث هذه النسخة المحمولة باستخدام ملفات الإصدار المحلي المطابقة."));
             return;
@@ -110,7 +112,8 @@ public partial class App
                     Widgets.Ui.ShowHud("IconBell", T("Dockhaven {0} is available. Open Settings, App options to update.",
                         "يتوفر Dockhaven {0}. افتح الإعدادات ثم خيارات التطبيق للتحديث.").Replace("{0}", version));
                 }
-                if (DeferAutomaticUpdate()) return;
+                var failed = _failedUpdateOnRestart ?? DeElevatedLauncher.ReadFailedVersion(UpdateDirectory);
+                if (!ReleaseUpdate.CanPrepare(background, scope.Value, offer, failed) || DeferAutomaticUpdate()) return;
             }
             else
             {
@@ -181,12 +184,15 @@ public partial class App
         }
     }
 
-    private async Task ShowUpdateRestartNoticeAsync()
+    private async Task FinishUpdateRestartAsync()
     {
         try
         {
-            if (DeElevatedLauncher.IsElevated() || !Version.TryParse(AboutWindow.Version, out var running) ||
-                !DeElevatedLauncher.TakeMarker(UpdateDirectory, running, DateTimeOffset.UtcNow)) return;
+            if (DeElevatedLauncher.IsElevated() || !Version.TryParse(AboutWindow.Version, out var running)) return;
+            bool updated = DeElevatedLauncher.TakeMarker(UpdateDirectory, running, DateTimeOffset.UtcNow, out bool wasElevated);
+            if (updated || _failedUpdateOnRestart is null)
+                _ = DeElevatedLauncher.CleanStagedUpdateAsync(UpdateDirectory, legacyOnly: !updated);
+            if (!updated || !wasElevated) return;
         }
         catch (Win32Exception ex) { AppLog.Write($"Could not check update restart notice: {ex.Message}"); return; }
 

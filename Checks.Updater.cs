@@ -90,8 +90,8 @@ internal static partial class Checks
         try
         {
             DeElevatedLauncher.WriteMarker(markerDirectory, update.Version, now);
-            if (!DeElevatedLauncher.TakeMarker(markerDirectory, update.Version, now) ||
-                DeElevatedLauncher.TakeMarker(markerDirectory, update.Version, now))
+            if (!DeElevatedLauncher.TakeMarker(markerDirectory, update.Version, now, out bool elevated) || !elevated ||
+                DeElevatedLauncher.TakeMarker(markerDirectory, update.Version, now, out _))
                 throw new InvalidOperationException("The restart notice was not consumed exactly once.");
         }
         finally { Directory.Delete(markerDirectory, recursive: true); }

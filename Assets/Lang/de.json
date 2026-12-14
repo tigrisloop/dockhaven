@@ -1125,5 +1125,6 @@
  "AppGridHiddenEmpty": "Keine versteckten Apps.",
  "AppGridHiddenSaveError": "Versteckte Apps konnten nicht gespeichert werden.",
  "WeatherUpdated": "Aktualisiert {0}",
- "WeatherStale": "Veraltet"
+ "WeatherStale": "Veraltet",
+ "AboutUpdateScopeConflict": "Dockhaven ist sowohl für diesen Benutzer als auch für alle Benutzer im selben Ordner registriert. Sichern Sie Ihre Einstellungen, entfernen Sie die Dockhaven-Einträge aus den installierten Apps und installieren Sie sie dann für einen Bereich neu."
 }

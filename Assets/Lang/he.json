@@ -1131,5 +1131,6 @@
  "AppGridHiddenEmpty": "אין אפליקציות נסתרות.",
  "AppGridHiddenSaveError": "לא ניתן היה לשמור אפליקציות נסתרות.",
  "WeatherUpdated": "עודכן {0}",
- "WeatherStale": "לא מעודכן"
+ "WeatherStale": "לא מעודכן",
+ "AboutUpdateScopeConflict": "Dockhaven רשום גם עבור משתמש זה וגם עבור כל המשתמשים באותה תיקיה. גבה את ההגדרות שלך, הסר את הערכים Dockhaven מאפליקציות מותקנות, ואז התקן מחדש עבור היקף אחד."
 }

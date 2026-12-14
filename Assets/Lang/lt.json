@@ -1134,5 +1134,6 @@
  "AppGridHiddenEmpty": "Nėra paslėptų programų.",
  "AppGridHiddenSaveError": "Nepavyko išsaugoti paslėptų programų.",
  "WeatherUpdated": "Atnaujinta {0}",
- "WeatherStale": "Pasenusi"
+ "WeatherStale": "Pasenusi",
+ "AboutUpdateScopeConflict": "Dockhaven yra užregistruotas ir šiam vartotojui, ir visiems vartotojams tame pačiame aplanke. Sukurkite atsargines nustatymų kopijas, pašalinkite Dockhaven įrašus iš įdiegtų programų, tada iš naujo įdiekite vieną apimtį."
 }

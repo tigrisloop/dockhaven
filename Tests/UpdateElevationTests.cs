@@ -29,10 +29,10 @@ public sealed class UpdateElevationTests
     [Theory]
     [InlineData(@"C:\Program Files\Dockhaven\Dockhaven.exe", @"C:\Users\Test\Dockhaven", @"C:\Program Files\Dockhaven", "/ALLUSERS")]
     [InlineData(@"C:\Users\Test\Dockhaven\Dockhaven.exe", @"c:\users\test\dockhaven\", @"C:\Program Files\Dockhaven", "/CURRENTUSER")]
-    [InlineData(@"C:\Test\Dockhaven.exe", @"C:\Test", @"C:\Test", "/ALLUSERS")]
     public void PreservesTheScopeOfTheMatchingRegistration(string exe, string user, string machine, string expectedFlag)
     {
-        var scope = ReleaseUpdate.ResolveInstallScope(exe, user, machine);
+        var scope = ReleaseUpdate.ResolveInstallScope(exe, user, machine, out bool ambiguous);
+        Assert.False(ambiguous);
         Assert.NotNull(scope);
         var directory = Path.GetDirectoryName(exe)!;
         var arguments = DeElevatedLauncher.InstallerArguments(directory, scope.Value);
@@ -43,7 +43,30 @@ public sealed class UpdateElevationTests
 
     [Fact]
     public void IgnoresRegistrationsThatDoNotOwnTheRunningExecutable() =>
-        Assert.Null(ReleaseUpdate.ResolveInstallScope(@"C:\Portable\Dockhaven.exe", "Portable", @"C:\Program Files\Dockhaven"));
+        Assert.Null(ReleaseUpdate.ResolveInstallScope(@"C:\Portable\Dockhaven.exe", "Portable", @"C:\Program Files\Dockhaven", out _));
+
+    [Theory]
+    [InlineData(@"C:\Test")]
+    [InlineData(@"c:\test\")]
+    [InlineData(@"c:\test\..\test")]
+    public void DualRegistrationsForTheRunningCopyAreAmbiguous(string machine)
+    {
+        Assert.Null(ReleaseUpdate.ResolveInstallScope(@"C:\Test\Dockhaven.exe", @"C:\Test", machine, out bool ambiguous));
+        Assert.True(ambiguous);
+    }
+
+    [Theory]
+    [InlineData(true, false, "1.1.6", "1.1.6", false)]
+    [InlineData(true, false, "1.1.6", "1.1.7", false)]
+    [InlineData(true, false, "1.1.7", "1.1.6", true)]
+    [InlineData(true, false, "1.1.6", null, true)]
+    [InlineData(false, false, "1.1.6", "1.1.6", true)]
+    [InlineData(true, true, "1.1.6", null, false)]
+    [InlineData(false, true, "1.1.6", null, true)]
+    public void FailedOffersCanBeRetriedManuallyAndAllUsersUpdatesRequireConsent(bool background, bool allUsers,
+        string offer, string? failed, bool expected) =>
+        Assert.Equal(expected, ReleaseUpdate.CanPrepare(background, allUsers ? InstallScope.AllUsers : InstallScope.CurrentUser,
+            Version.Parse(offer), failed is null ? null : Version.Parse(failed)));
 
     [Theory]
     [InlineData(false, true)]
@@ -53,7 +76,7 @@ public sealed class UpdateElevationTests
     {
         const string directory = @"C:\Dockhaven";
         Assert.Null(ReleaseUpdate.ResolveInstallScope(directory + @"\Dockhaven.exe", directory, directory,
-            userReadable, machineReadable));
+            out _, userReadable, machineReadable));
     }
 
     [Theory]
@@ -63,7 +86,7 @@ public sealed class UpdateElevationTests
     [InlineData(true, true, 0, false)]
     [InlineData(true, true, null, true)]
     [InlineData(true, true, 5, true)]
-    [InlineData(true, true, 3010, true)]
+    [InlineData(true, true, 3010, false)]
     public void RestartsAfterAnAuthorizedShutdownOnlyIfSetupFailed(
         bool authorized, bool exited, int? setupExitCode, bool expected) =>
         Assert.Equal(expected, DeElevatedLauncher.ShouldRecoverUpdate(authorized, exited, setupExitCode));
@@ -97,8 +120,8 @@ public sealed class UpdateElevationTests
         {
             var now = DateTimeOffset.UtcNow;
             DeElevatedLauncher.WriteMarker(folder.FullName, new Version(1, 1, 6), now.AddMinutes(-minutes));
-            Assert.Equal(expected, DeElevatedLauncher.TakeMarker(folder.FullName, Version.Parse(running), now));
-            Assert.False(DeElevatedLauncher.TakeMarker(folder.FullName, new Version(1, 1, 6), now));
+            Assert.Equal(expected, DeElevatedLauncher.TakeMarker(folder.FullName, Version.Parse(running), now, out _));
+            Assert.False(DeElevatedLauncher.TakeMarker(folder.FullName, new Version(1, 1, 6), now, out _));
         }
         finally { folder.Delete(recursive: true); }
     }
@@ -114,11 +137,11 @@ public sealed class UpdateElevationTests
             var offered = new Version(1, 1, 6);
             DeElevatedLauncher.WriteMarker(folder.FullName, offered, now);
 
-            Assert.False(DeElevatedLauncher.TakeMarker(folder.FullName, installed, now.AddMinutes(1)));
-            Assert.False(DeElevatedLauncher.TakeMarker(folder.FullName, offered, now.AddMinutes(2)));
+            Assert.False(DeElevatedLauncher.TakeMarker(folder.FullName, installed, now.AddMinutes(1), out _));
+            Assert.False(DeElevatedLauncher.TakeMarker(folder.FullName, offered, now.AddMinutes(2), out _));
 
             DeElevatedLauncher.WriteMarker(folder.FullName, offered, now.AddMinutes(3));
-            Assert.True(DeElevatedLauncher.TakeMarker(folder.FullName, offered, now.AddMinutes(4)));
+            Assert.True(DeElevatedLauncher.TakeMarker(folder.FullName, offered, now.AddMinutes(4), out _));
         }
         finally { folder.Delete(recursive: true); }
     }
@@ -133,14 +156,57 @@ public sealed class UpdateElevationTests
             var version = new Version(1, 1, 6);
             DeElevatedLauncher.WriteMarker(folder.FullName, version, now);
 
-            Assert.True(DeElevatedLauncher.TakeMarker(folder.FullName, version, now));
-            Assert.False(DeElevatedLauncher.TakeMarker(folder.FullName, version, now));
+            Assert.True(DeElevatedLauncher.TakeMarker(folder.FullName, version, now, out _));
+            Assert.False(DeElevatedLauncher.TakeMarker(folder.FullName, version, now, out _));
             Assert.Empty(folder.EnumerateFileSystemInfos());
 
             DeElevatedLauncher.WriteMarker(folder.FullName, version, now.AddMinutes(1));
-            Assert.True(DeElevatedLauncher.TakeMarker(folder.FullName, version, now.AddMinutes(1)));
-            Assert.False(DeElevatedLauncher.TakeMarker(folder.FullName, version, now.AddMinutes(1)));
+            Assert.True(DeElevatedLauncher.TakeMarker(folder.FullName, version, now.AddMinutes(1), out _));
+            Assert.False(DeElevatedLauncher.TakeMarker(folder.FullName, version, now.AddMinutes(1), out _));
             Assert.Empty(folder.EnumerateFileSystemInfos());
+        }
+        finally { folder.Delete(recursive: true); }
+    }
+
+    [Fact]
+    public void FailedVersionSurvivesRestartAndCanBeReplacedByALaterFailure()
+    {
+        var folder = Directory.CreateTempSubdirectory();
+        try
+        {
+            Assert.Null(DeElevatedLauncher.ReadFailedVersion(folder.FullName));
+            var failed = new Version(1, 1, 6);
+            DeElevatedLauncher.WriteFailedVersion(folder.FullName, failed);
+            Assert.Equal(failed, DeElevatedLauncher.ReadFailedVersion(folder.FullName));
+            var nextFailure = new Version(1, 1, 7);
+            DeElevatedLauncher.WriteFailedVersion(folder.FullName, nextFailure);
+            Assert.Equal(nextFailure, DeElevatedLauncher.ReadFailedVersion(folder.FullName));
+        }
+        finally { folder.Delete(recursive: true); }
+    }
+
+    [Fact]
+    public async Task StandardRestartMarkerAllowsCleanupWithoutShowingAnElevationNotice()
+    {
+        var folder = Directory.CreateTempSubdirectory();
+        try
+        {
+            var now = DateTimeOffset.UtcNow;
+            var version = new Version(1, 1, 6);
+            var staging = Directory.CreateDirectory(Path.Combine(folder.FullName, "standard-user"));
+            var lockFile = Path.Combine(staging.FullName, "update.lock");
+            File.WriteAllText(lockFile, "");
+            var download = Path.Combine(staging.FullName, "Dockhaven-Setup.exe");
+            var legacy = Path.Combine(folder.FullName, "Dockhaven-Setup.exe");
+            var helper = Path.Combine(folder.FullName, "Dockhaven.UpdateHelper.exe");
+            foreach (var file in new[] { download, legacy, helper }) File.WriteAllText(file, "fixture");
+
+            DeElevatedLauncher.WriteMarker(folder.FullName, version, now, elevated: false);
+            Assert.True(DeElevatedLauncher.TakeMarker(folder.FullName, version, now, out bool elevated));
+            Assert.False(elevated);
+            await DeElevatedLauncher.CleanStagedUpdateAsync(folder.FullName);
+            Assert.All(new[] { download, legacy, helper }, file => Assert.False(File.Exists(file)));
+            Assert.True(File.Exists(lockFile));
         }
         finally { folder.Delete(recursive: true); }
     }
@@ -153,7 +219,7 @@ public sealed class UpdateElevationTests
         {
             string marker = Path.Combine(folder.FullName, "elevated-update.flag");
             File.WriteAllText(marker, "invalid");
-            Assert.False(DeElevatedLauncher.TakeMarker(folder.FullName, new Version(1, 1, 6), DateTimeOffset.UtcNow));
+            Assert.False(DeElevatedLauncher.TakeMarker(folder.FullName, new Version(1, 1, 6), DateTimeOffset.UtcNow, out _));
             Assert.False(File.Exists(marker));
         }
         finally { folder.Delete(recursive: true); }

@@ -1125,5 +1125,6 @@
  "AppGridHiddenEmpty": "Sin aplicaciones ocultas.",
  "AppGridHiddenSaveError": "No se pudieron guardar las aplicaciones ocultas.",
  "WeatherUpdated": "Actualizado {0}",
- "WeatherStale": "Fuera de fecha"
+ "WeatherStale": "Fuera de fecha",
+ "AboutUpdateScopeConflict": "Dockhaven está registrado tanto para este usuario como para todos los usuarios en la misma carpeta. Haga una copia de seguridad de su configuración, elimine las entradas Dockhaven de las aplicaciones instaladas y luego vuelva a instalarlas para un alcance."
 }

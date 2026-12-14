@@ -29,7 +29,8 @@ internal sealed class TransferProgress
     internal TransferState State { get; set; } = TransferState.Preparing;
     internal int ItemsTotal { get; }
     internal int ItemsDone { get; set; }
-    internal bool UsesCom { get; set; }
+    internal TransferEngine? UsedEngine { get; set; }
+    internal bool UsesCom => UsedEngine == TransferEngine.Auto;
     internal double WorkTotal { get; set; }
     internal double WorkDone { get; set; }
     internal string? Error { get; set; }

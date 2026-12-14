@@ -30,6 +30,7 @@ internal static class FileOperationInterop
         uint? cookie = null;
         try
         {
+            started();
             Check(operation.SetOperationFlags(flags | AddUndoRecord));
             if (owner != 0) Check(operation.SetOwnerWindow(owner));
             Check(operation.Advise(sink, out var connection));
@@ -50,7 +51,6 @@ internal static class FileOperationInterop
                 catch (COMException ex) { if (queueError == 0) queueError = ex.HResult; }
             }
             if (!queued) return new Result(queueError, false, 0);
-            started();
             var result = operation.PerformOperations();
             var abortedResult = operation.GetAnyOperationsAborted(out var aborted);
             if (result == 0)
