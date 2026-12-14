@@ -7,14 +7,14 @@ using Dockhaven.Services;
 
 namespace Dockhaven.Files;
 
+/// <summary>The Windows engine behind copy and move: Auto = IFileOperation (COM, richer progress), Classic = the older SHFileOperation.</summary>
+internal enum TransferEngine { Auto, Classic }
+
 /// <summary>
 /// Copy, move, delete and rename through Windows' own file engine: its progress window, its "replace or skip"
 /// questions, the Recycle Bin and undo all work as in Explorer. Each runs on its own thread so a long copy never
 /// freezes the dock (which shares Dockhaven's window thread).
 /// </summary>
-/// <summary>The Windows engine behind copy and move: Auto = IFileOperation (COM, richer progress), Classic = the older SHFileOperation.</summary>
-internal enum TransferEngine { Auto, Classic }
-
 internal static class FileOperations
 {
     private const uint Move = 1, Copy = 2, Delete = 3;
@@ -130,8 +130,10 @@ internal static class FileOperations
             AppLog.Write($"IFileOperation activation failed for {(function == Move ? "move" : "copy")}; falling back to SHFileOperation.");
         }
         var existing = target is null ? [] : paths
-            .Select(path => Path.Combine(target, Path.GetFileName(Path.TrimEndingDirectorySeparator(path))))
+            .Select(path => LandingPath(target, path)).OfType<string>()
             .Where(landed => File.Exists(landed) || Directory.Exists(landed)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // A move only counts for sources that were there to begin with.
+        var sourcesBefore = function == Move ? paths.Where(path => File.Exists(path) || Directory.Exists(path)).ToHashSet(StringComparer.OrdinalIgnoreCase) : [];
         var operation = new FileOperation
         {
             Window = owner,
@@ -156,10 +158,11 @@ internal static class FileOperations
         // Counted even after a cancel or an error: files that already moved or copied stay where they are.
         var arrived = function switch
         {
-            Move => paths.Count(path => !File.Exists(path) && !Directory.Exists(path)),
+            Move => MovedCount(paths, sourcesBefore),
             Copy when target is not null && (flags & RenameOnCollision) == 0 => paths.Count(path =>
             {
-                var landed = Path.Combine(target, Path.GetFileName(Path.TrimEndingDirectorySeparator(path)));
+                // A drive root has no name to look for in the target, so trust the shell's own answer.
+                if (LandingPath(target, path) is not { } landed) return result == 0 && !aborted;
                 return CopyLanded(path, landed, existedBefore.Contains(landed));
             }),
             _ => paths.Count
@@ -173,6 +176,17 @@ internal static class FileOperations
         Publish(job, j => { j.ItemsDone = arrived; j.State = state; });
         return state == TransferState.Done;
     }
+
+    /// <summary>Where a copied or moved source ends up inside the target, or null for a drive root (it has no file name).</summary>
+    internal static string? LandingPath(string target, string source)
+    {
+        var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(source));
+        return name.Length == 0 ? null : Path.Combine(target, name);
+    }
+
+    /// <summary>Sources that existed before a move and are gone now. A source that never existed is not "moved".</summary>
+    internal static int MovedCount(IReadOnlyList<string> paths, ISet<string> existedBefore) =>
+        paths.Count(path => existedBefore.Contains(path) && !File.Exists(path) && !Directory.Exists(path));
 
     /// <summary>
     /// True when a copy really arrived. A folder only needs to exist. A file that was there before must now match the source

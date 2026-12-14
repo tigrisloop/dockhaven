@@ -7,7 +7,8 @@ internal static class FileOperationInterop
 {
     private const uint AddUndoRecord = 0x20000000;
     private const uint FileSystemPath = 0x80058000;
-    private const int UserIgnored = 0x00270005, DontProcessChildren = 0x00270008, CollisionResolved = 0x0027000E;
+    private const int UserIgnored = 0x00270005, Merge = 0x00270006, DontProcessChildren = 0x00270008, AlreadyDone = 0x0027000A,
+        KeepBoth = 0x0027000C, CollisionResolved = 0x0027000E;
     private static readonly Guid OperationClass = new("3AD05575-8857-4850-9277-11B85BDB8E09");
 
     internal readonly record struct Result(int Code, bool Aborted, int ItemsDone);
@@ -55,7 +56,8 @@ internal static class FileOperationInterop
             var abortedResult = operation.GetAnyOperationsAborted(out var aborted);
             if (result == 0)
                 result = queueError != 0 ? queueError : sink.FirstError != 0 ? sink.FirstError : abortedResult;
-            return new Result(result, aborted, sink.ItemsDone);
+            // Skipping every conflict is a choice (reported like a cancel), not a failure.
+            return new Result(result, aborted || (result == 0 && sink.Skipped && sink.ItemsDone == 0), sink.ItemsDone);
         }
         catch (COMException ex) { return new Result(ex.HResult, false, sink.ItemsDone); }
         finally
@@ -63,6 +65,35 @@ internal static class FileOperationInterop
             if (cookie is { } connection) operation.Unadvise(connection);
             Marshal.ReleaseComObject(operation);
             foreach (var item in items) Marshal.ReleaseComObject(item);
+        }
+    }
+
+    /// <summary>
+    /// How the copy engine's per-item result counts: a real error, a skip the user chose, or an item that arrived
+    /// (including merged folders, "keep both" copies and items that were already there).
+    /// </summary>
+    internal static (bool Failed, bool Skipped, bool Landed) Classify(int hr, bool created)
+    {
+        var skipped = hr == UserIgnored;
+        var failed = hr < 0;
+        var plain = hr is 0 or DontProcessChildren or CollisionResolved;
+        var landed = (plain && created) || hr is Merge or KeepBoth or AlreadyDone;
+        return (failed, skipped, landed);
+    }
+
+    /// <summary>Full path without a trailing separator (a drive root keeps it), and without a \\?\ prefix, so paths from different sources compare equal.</summary>
+    internal static string Normalize(string path)
+    {
+        try
+        {
+            var full = Path.GetFullPath(path);
+            if (full.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase)) full = @"\\" + full[8..];
+            else if (full.StartsWith(@"\\?\", StringComparison.Ordinal) && full.Length > 4) full = full[4..];
+            return Path.TrimEndingDirectorySeparator(full);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return Path.TrimEndingDirectorySeparator(path);
         }
     }
 
@@ -86,21 +117,20 @@ internal static class FileOperationInterop
         private readonly HashSet<string> _incomplete = new(StringComparer.OrdinalIgnoreCase);
         internal int ItemsDone => _completed.Count(path => !_incomplete.Contains(path));
         internal int FirstError { get; private set; }
-
-        private static string Normalize(string path) => Path.TrimEndingDirectorySeparator(path);
+        internal bool Skipped { get; private set; }
 
         private int Record(IShellItem item, int hr, nint created)
         {
-            var failed = hr < 0 || hr == UserIgnored;
-            var landed = (hr is 0 or DontProcessChildren or CollisionResolved) && created != 0;
+            var (failed, skipped, landed) = Classify(hr, created != 0);
             if (FirstError == 0 && failed) FirstError = hr;
-            if ((!failed && !landed) || item.GetDisplayName(FileSystemPath, out var name) != 0) return 0;
+            if (skipped) Skipped = true;
+            if ((!failed && !skipped && !landed) || item.GetDisplayName(FileSystemPath, out var name) != 0) return 0;
             try
             {
                 if (Marshal.PtrToStringUni(name) is not { } raw) return 0;
                 var path = Normalize(raw);
                 if (landed && _sources.Contains(path)) _completed.Add(path);
-                if (failed)
+                if (failed || skipped)
                 {
                     // A skipped child leaves its containing top-level folder incomplete.
                     for (string? part = path; part is not null; part = Path.GetDirectoryName(part))

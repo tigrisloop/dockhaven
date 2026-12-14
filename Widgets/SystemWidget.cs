@@ -143,6 +143,8 @@ public sealed class SystemWidget : DockWidget
                     if (done.IsFaulted) return;
                     Application.Current?.Dispatcher.BeginInvoke(() =>
                     {
+                        // The popup was closed and reopened meanwhile: this reading belongs to the old sampler.
+                        if (!ReferenceEquals(sampler, _cpuSampler)) return;
                         _topApps = done.Result.Apps;
                         _topAppsUpdated = done.Result.UpdatedAt;
                         if (_popup.IsOpen) BuildPopup();

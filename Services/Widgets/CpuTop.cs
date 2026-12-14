@@ -31,6 +31,7 @@ internal sealed class CpuSampler
 
     private Dictionary<int, ProcessReading> _previous = [];
     private readonly Dictionary<string, (string Name, string? Path)> Names = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (string Name, string? Path)> NamesByProcess = new(StringComparer.OrdinalIgnoreCase);
     private DateTime _previousAt;
 
     public DateTime? UpdatedAt { get; private set; }
@@ -121,8 +122,11 @@ internal sealed class CpuSampler
     /// <summary>A readable name ("Google Chrome" rather than "chrome") and the program file for its icon.</summary>
     private (string Name, string? Path) Describe(string processName, int pid)
     {
-        if (Names.TryGetValue(processName, out var known)) return known;
+        // Two programs can share an image name ("Update", "python"), so the cache is keyed by the full path.
         var path = ImagePath(pid);
+        // A process whose path cannot be read (it just exited) falls back to the last description for that name.
+        var key = path ?? "name:" + processName;
+        if (Names.TryGetValue(key, out var known) || (path is null && NamesByProcess.TryGetValue(processName, out known))) return known;
         var name = processName;
         if (path is not null)
         {
@@ -134,7 +138,7 @@ internal sealed class CpuSampler
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
         }
         if (name == processName && name.Length > 0) name = char.ToUpperInvariant(name[0]) + name[1..];
-        return Names[processName] = (name, path);
+        return NamesByProcess[processName] = Names[key] = (name, path);
     }
 
     private static string? ImagePath(int pid)

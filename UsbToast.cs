@@ -49,10 +49,14 @@ internal sealed class UsbToast : Window
 
     internal static void Show(UsbArrival arrival)
     {
-        var key = UsbDeviceWatcher.DedupeKey(arrival.Kind, arrival.PnpId, arrival.Container);
-        if (Open.Any(t => t._arrival.Kind == arrival.Kind && string.Equals(
-            UsbDeviceWatcher.DedupeKey(t._arrival.Kind, t._arrival.PnpId, t._arrival.Container), key, StringComparison.OrdinalIgnoreCase))) return;
-        while (Open.Count >= 2) Open[0].Dismiss();
+        if (Open.Any(t => UsbDeviceWatcher.IsSameDevice(t._arrival, arrival))) return;
+        while (Open.Count >= 2)
+        {
+            var oldest = Open[0];
+            oldest.Dismiss();
+            // Closed removes it, but not if it was already closing; take it out here so this cannot spin.
+            Open.Remove(oldest);
+        }
         var displays = Displays.Read();
         var monitor = Displays.MonitorFromWindow(GetForegroundWindow(), 2);
         var display = displays.FirstOrDefault(d => d.Handle == monitor);
