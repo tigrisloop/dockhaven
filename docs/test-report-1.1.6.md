@@ -58,7 +58,7 @@ Four desktop-suite runs of the development build failed in different places (Tas
 
 ### Not part of 1.1.6
 
-F12 (extra All Apps commands), the vector (SVG) redraw of the icon and its export tooling (Inkscape is not installed; the icons were rendered from the approved artwork with `tools/make_harbor_icons.py`), the F16 `IFileOperation` spike and F17/F18. F06 was closed because the weather providers returned good data in the baseline and no defect was reported.
+The vector (SVG) redraw of the icon (Inkscape is not installed; the icons were rendered from the approved artwork with `tools/make_harbor_icons.py`), F17 and F18, F25 and the resolution picker (MotionBGS approval), F08. F12, F14, F16 (`IFileOperation`), F06 and F19 to F24 and F32 were added later in the release; see the sections below.
 
 ## Final review round (2026-12-13)
 
