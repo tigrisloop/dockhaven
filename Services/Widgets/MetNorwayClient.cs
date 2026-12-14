@@ -17,8 +17,21 @@ internal static class MetNorwayClient
         WeatherService.EnsureSuccess(response);
         await using var stream = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
         using var json = await JsonDocument.ParseAsync(stream, cancellationToken: token).ConfigureAwait(false);
-        var series = json.RootElement.GetProperty("properties").GetProperty("timeseries").EnumerateArray()
-            .Select(e => (Time: DateTime.Parse(e.GetProperty("time").GetString()!, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal).ToLocalTime(), Data: e.GetProperty("data")))
+        return Parse(name, json.RootElement);
+    }
+
+    /// <summary>A forecast entry's time in this PC's zone. A missing or empty time is a bad response (FormatException), so the retry logic treats it like any other provider failure.</summary>
+    internal static DateTime ParseTime(JsonElement entry)
+    {
+        var text = entry.TryGetProperty("time", out var time) && time.ValueKind == JsonValueKind.String ? time.GetString() : null;
+        if (string.IsNullOrWhiteSpace(text)) throw new FormatException("A forecast entry has no time.");
+        return DateTime.Parse(text, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal).ToLocalTime();
+    }
+
+    internal static WeatherReport Parse(string name, JsonElement root)
+    {
+        var series = root.GetProperty("properties").GetProperty("timeseries").EnumerateArray()
+            .Select(e => (Time: ParseTime(e), Data: e.GetProperty("data")))
             .ToList();
         if (series.Count == 0) throw new InvalidOperationException("No forecast.");
 

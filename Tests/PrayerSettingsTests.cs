@@ -1,3 +1,4 @@
+using System.IO;
 using Dockhaven.Models;
 using Dockhaven.Services;
 using Xunit;

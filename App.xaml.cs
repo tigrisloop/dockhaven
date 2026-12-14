@@ -183,6 +183,9 @@ public partial class App : Application
         catch (InvalidOperationException ex) { Trace.WriteLine(ex); }
 
         _caption = new CaptionGenie(_genie, Dispatcher, FindGenieTarget);
+        // The compact dock honours the glass quality too (Solid, Windows transparency off, battery saver): load it before any dock is built.
+        GlassQuality.Hook();
+        GlassQuality.Set(FeaturePreferences.Current.GlassQuality);
         SyncDisplays();
         ApplyOptions();
         MemorySaver.Start(Dispatcher);
