@@ -172,7 +172,7 @@ internal sealed class WallpaperLibraryPanel : StackPanel
         AutomationProperties.SetName(_fitBox, T("WpFitLabel"));
         _displayBox.SelectionChanged += DisplayChosen;
         SyncFitToDisplay();
-        _restore.IsEnabled = Library.CanRestorePrevious;
+        _restore.IsEnabled = Library.CanRestorePrevious(_saved().LiveWallpaperPath);
     }
 
     private void DisplayChosen(object? sender, SelectionChangedEventArgs e) => SyncFitToDisplay();
@@ -210,7 +210,7 @@ internal sealed class WallpaperLibraryPanel : StackPanel
             return;
         }
         foreach (var video in videos) _list.Children.Add(Card(video));
-        _restore.IsEnabled = Library.CanRestorePrevious;
+        _restore.IsEnabled = Library.CanRestorePrevious(_saved().LiveWallpaperPath);
     }
 
     private Border Card(LibraryVideo video)
@@ -312,6 +312,7 @@ internal sealed class WallpaperLibraryPanel : StackPanel
         if (!File.Exists(video.Path)) { Say(T("WpMissing") + ". " + T("WpKeepLast"), error: true); RefreshList(); return; }
         LiveWallpaper.ForgetFailure(video.Path);
         if (Library.Data.ActivePlaylistId is not null) Library.ActivatePlaylist(null, DateTime.UtcNow); // a video picked by hand ends the playlist
+        Library.NoteMainPath(_saved().LiveWallpaperPath);
         if (target.Key is not null) Library.Assign(target.Key, target.Name, video.Id, SelectedFit);
         Library.MarkUsed(video.Id, DateTime.UtcNow);
         Library.Save();
@@ -322,17 +323,16 @@ internal sealed class WallpaperLibraryPanel : StackPanel
 
     private void RestoreClick(object sender, RoutedEventArgs e)
     {
-        if (!Library.RestorePrevious()) return;
+        if (!Library.RestorePrevious(_saved().LiveWallpaperPath, out var path)) return;
         Library.Save();
-        var primary = _displays.FirstOrDefault(d => d.Primary);
-        var path = primary?.Key is { } key && Library.ChoiceFor(key) is { } choice ? Library.Video(choice.VideoId)?.Path ?? "" : "";
-        _commit(s => s with { LiveWallpaper = true, LiveWallpaperPath = path });
+        _commit(s => s with { LiveWallpaper = true, LiveWallpaperPath = path ?? "" });
         RefreshAll();
     }
 
     private void RemoveVideo(LibraryVideo video)
     {
         var path = video.Path;
+        Library.NoteMainPath(_saved().LiveWallpaperPath);
         // Only the entry and its small preview picture go; the video file itself is never touched.
         if (!Library.Remove(video.Id)) return;
         WallpaperProbe.DeleteThumbnail(video.Id);

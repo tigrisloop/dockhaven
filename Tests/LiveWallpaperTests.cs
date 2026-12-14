@@ -3,6 +3,7 @@ using Dockhaven.Services;
 
 namespace Dockhaven.Tests;
 
+[Collection("WallpaperLibrary")]
 public sealed class LiveWallpaperTests
 {
     [Fact]

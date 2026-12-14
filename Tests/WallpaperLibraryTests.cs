@@ -166,12 +166,66 @@ public sealed class WallpaperLibraryTests : IDisposable
         library.Assign("path:d1", "D1", a.Id, WallpaperFit.Fill);
         library.Assign("path:d1", "D1", b.Id, WallpaperFit.Span);
 
-        Assert.True(library.RestorePrevious());
+        Assert.True(library.RestorePrevious("main.mp4", out _));
         Assert.Equal(a.Id, library.ChoiceFor("path:d1")!.VideoId);
         Assert.Equal(WallpaperFit.Fill, library.ChoiceFor("path:d1")!.Fit);
 
-        Assert.True(library.RestorePrevious());
+        Assert.True(library.RestorePrevious("main.mp4", out _));
         Assert.Equal(b.Id, library.ChoiceFor("path:d1")!.VideoId);
+    }
+
+    [Fact]
+    public void RestorePreviousBringsBackTheSingleFileFromBeforeTheLibraryExisted()
+    {
+        var library = NewLibrary();
+        var y = library.Add(Video("y.mp4"), Facts(), Now);
+        Assert.False(library.CanRestorePrevious(@"C:\old\x.mp4"));
+
+        // The user had x.mp4 as their wallpaper; they pick y.mp4 for the main display.
+        library.NoteMainPath(@"C:\old\x.mp4");
+        library.Assign("path:main", "Main", y.Id, WallpaperFit.Fill);
+        var mainNow = y.Path;
+        Assert.True(library.CanRestorePrevious(mainNow));
+
+        Assert.True(library.RestorePrevious(mainNow, out var restored));
+        Assert.Equal(@"C:\old\x.mp4", restored);
+        Assert.Null(library.ChoiceFor("path:main"));
+
+        // And once more: the undo of the undo.
+        Assert.True(library.RestorePrevious(restored, out var again));
+        Assert.Equal(mainNow, again);
+        Assert.NotNull(library.ChoiceFor("path:main"));
+    }
+
+    [Fact]
+    public void RestoringAChangeOnASecondDisplayLeavesTheMainDisplayFileAlone()
+    {
+        var library = NewLibrary();
+        var video = library.Add(Video("side.mp4"), Facts(), Now);
+        var main = @"C:\walls\main.mp4";
+
+        library.NoteMainPath(main);
+        library.Assign("path:second", "Second", video.Id, WallpaperFit.Fit);
+
+        Assert.True(library.RestorePrevious(main, out var restored));
+        Assert.Equal(main, restored);
+        Assert.Null(library.ChoiceFor("path:second"));
+    }
+
+    [Fact]
+    public void RemovingAVideoAlsoTakesItOutOfWhatRestorePreviousWouldBringBack()
+    {
+        var library = NewLibrary();
+        var keep = library.Add(Video("keep.mp4"), Facts(), Now);
+        var gone = library.Add(Video("gone.mp4"), Facts(), Now);
+        library.Assign("path:d1", "D1", gone.Id, WallpaperFit.Fill);
+        library.Assign("path:d1", "D1", keep.Id, WallpaperFit.Fill);
+        library.Assign("path:d2", "D2", gone.Id, WallpaperFit.Fill);
+
+        library.Remove(gone.Id);
+
+        Assert.DoesNotContain(library.Data.Previous.Values, c => c.VideoId == gone.Id);
+        Assert.DoesNotContain(library.Data.Displays.Values, c => c.VideoId == gone.Id);
     }
 
     [Fact]
@@ -463,6 +517,7 @@ public sealed class WallpaperLibraryTests : IDisposable
     }
 }
 
+[Collection("WallpaperLibrary")]
 public sealed class WallpaperLibraryPanelTests
 {
     private static void OnStaThread(Action action)

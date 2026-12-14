@@ -59,6 +59,8 @@ internal sealed class WallpaperLibraryData
     public Dictionary<string, DisplayChoice> Displays { get; set; } = [];
     /// <summary>The choices as they were before the last change (for Restore previous).</summary>
     public Dictionary<string, DisplayChoice> Previous { get; set; } = [];
+    /// <summary>The single file of the main display (the older setting) as it was before the last change.</summary>
+    public string? PreviousMainPath { get; set; }
     public string? ActivePlaylistId { get; set; }
     public int PlaylistCursor { get; set; }
     public int PlaylistSeed { get; set; } = 1;
@@ -86,7 +88,8 @@ internal sealed class WallpaperLibrary
     /// <summary>Lets a test use its own library instead of the user's.</summary>
     internal static void UseForTests(WallpaperLibrary? library) => _shared = library;
     internal static string DefaultPath => System.IO.Path.Combine(App.DataDirectory, "wallpaper-library.json");
-    internal static string ThumbnailFolder => System.IO.Path.Combine(App.DataDirectory, "wallpaper-thumbs");
+    /// <summary>Preview pictures live next to the library file (so a test library never writes into the user's folder).</summary>
+    internal static string ThumbnailFolder => System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Shared._file) ?? App.DataDirectory, "wallpaper-thumbs");
 
     private readonly string _file;
     internal WallpaperLibraryData Data { get; private set; }
@@ -187,6 +190,7 @@ internal sealed class WallpaperLibrary
     {
         if (Data.Videos.RemoveAll(v => v.Id == id) == 0) return false;
         Snapshot();
+        foreach (var key in Data.Previous.Where(d => d.Value.VideoId == id).Select(d => d.Key).ToList()) Data.Previous.Remove(key);
         foreach (var key in Data.Displays.Where(d => d.Value.VideoId == id).Select(d => d.Key).ToList()) Data.Displays.Remove(key);
         foreach (var playlist in Data.Playlists) playlist.VideoIds.RemoveAll(x => x == id);
         return true;
@@ -230,6 +234,12 @@ internal sealed class WallpaperLibrary
 
     private void Snapshot() => Data.Previous = Data.Displays.ToDictionary(d => d.Key, d => d.Value.Copy());
 
+    /// <summary>
+    /// Call before a change that may also change the main display's single file (the older setting), with the file it has now,
+    /// so Restore previous can bring that file back too.
+    /// </summary>
+    internal void NoteMainPath(string? mainPath) => Data.PreviousMainPath = mainPath;
+
     /// <summary>Remembers the video and fit for one display (by its key; missing displays keep theirs).</summary>
     internal void Assign(string displayKey, string label, string videoId, WallpaperFit fit)
     {
@@ -248,18 +258,25 @@ internal sealed class WallpaperLibrary
     internal DisplayChoice? ChoiceFor(string? displayKey) =>
         displayKey is not null && Data.Displays.TryGetValue(displayKey, out var choice) ? choice : null;
 
-    /// <summary>Brings back the choices from before the last change. Doing it twice undoes the undo.</summary>
-    internal bool RestorePrevious()
+    /// <summary>
+    /// Brings back the choices and the main display's single file from before the last change; <paramref name="mainPath"/> in,
+    /// the file to use now out. Doing it twice undoes the undo.
+    /// </summary>
+    internal bool RestorePrevious(string? mainPath, out string? restoredMainPath)
     {
-        if (!CanRestorePrevious) return false;
+        restoredMainPath = mainPath;
+        if (!CanRestorePrevious(mainPath)) return false;
         var now = Data.Displays;
         Data.Displays = Data.Previous.ToDictionary(d => d.Key, d => d.Value.Copy());
         Data.Previous = now;
+        restoredMainPath = Data.PreviousMainPath ?? mainPath;
+        Data.PreviousMainPath = mainPath;
         return true;
     }
 
-    /// <summary>True when going back would change something (the choices now differ from the ones before).</summary>
-    internal bool CanRestorePrevious => !PreviousMatchesNow();
+    /// <summary>True when going back would change something (the choices or the main file now differ from the ones before).</summary>
+    internal bool CanRestorePrevious(string? mainPath) =>
+        !PreviousMatchesNow() || (Data.PreviousMainPath is not null && !string.Equals(Data.PreviousMainPath, mainPath ?? "", StringComparison.OrdinalIgnoreCase));
     private bool PreviousMatchesNow() => Data.Previous.Count == Data.Displays.Count
         && Data.Displays.All(d => Data.Previous.TryGetValue(d.Key, out var p) && p.VideoId == d.Value.VideoId && p.Fit == d.Value.Fit);
 
