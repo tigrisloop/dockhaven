@@ -148,7 +148,8 @@ internal sealed class PrayerReminder : IDisposable
             return;
         }
 
-        last = _unavailableSince ?? last;
+        // After an outage only reminders from the last few minutes are still worth announcing, not every one that was missed.
+        last = _unavailableSince is { } since && since > now.AddMinutes(-5) ? since : (_unavailableSince is null ? last : now.AddMinutes(-5));
         _unavailableSince = null;
         last = last >= now.Date ? last : now.Date.AddTicks(-1);
         foreach (var (prayer, atTime) in Due(cache.Times, now.Date, last, now, prefs.PrayerReminderMinutes, Skipped(_app.FeaturePreferences.Current.PrayerSkip)))
