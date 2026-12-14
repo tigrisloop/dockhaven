@@ -1125,5 +1125,7 @@
  "AppGridHiddenSaveError": "A rejtett alkalmazásokat nem sikerült elmenteni.",
  "WeatherUpdated": "Frissítve {0}",
  "WeatherStale": "Elavult",
- "AboutUpdateScopeConflict": "Dockhaven regisztrálva van mind ehhez a felhasználóhoz, mind az összes felhasználóhoz ugyanabban a mappában. Készítsen biztonsági másolatot a beállításokról, távolítsa el a Dockhaven bejegyzéseket a Telepített alkalmazások közül, majd telepítse újra egy hatókör erejéig."
+ "AboutUpdateScopeConflict": "Dockhaven regisztrálva van mind ehhez a felhasználóhoz, mind az összes felhasználóhoz ugyanabban a mappában. Készítsen biztonsági másolatot a beállításokról, távolítsa el a Dockhaven bejegyzéseket a Telepített alkalmazások közül, majd telepítse újra egy hatókör erejéig.",
+ "WpImportFormat": "A {0} nem használható háttérképként: ez a lejátszó nem tudja lejátszani a WMV-t vagy az AVI-t. Először konvertálja MP4-re vagy WebM-re.",
+ "WpNoDisplayKey": "Dockhaven nem tudja megkülönböztetni ezt a kijelzőt a másiktól, így nem emlékszik videóra. Ehhez a videóhoz használja a fő kijelzőt."
 }

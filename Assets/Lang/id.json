@@ -1117,5 +1117,7 @@
  "AppGridHiddenSaveError": "Aplikasi tersembunyi tidak dapat disimpan.",
  "WeatherUpdated": "Diperbarui {0}",
  "WeatherStale": "Kedaluwarsa",
- "AboutUpdateScopeConflict": "Dockhaven terdaftar untuk pengguna ini dan semua pengguna di folder yang sama. Cadangkan pengaturan Anda, hapus entri Dockhaven dari Aplikasi yang diinstal, lalu instal ulang untuk satu cakupan."
+ "AboutUpdateScopeConflict": "Dockhaven terdaftar untuk pengguna ini dan semua pengguna di folder yang sama. Cadangkan pengaturan Anda, hapus entri Dockhaven dari Aplikasi yang diinstal, lalu instal ulang untuk satu cakupan.",
+ "WpImportFormat": "{0} tidak dapat digunakan sebagai wallpaper: pemain ini tidak dapat memainkan WMV atau AVI. Konversikan ke MP4 atau WebM terlebih dahulu.",
+ "WpNoDisplayKey": "Dockhaven tidak dapat membedakan tampilan ini dengan tampilan lainnya, sehingga tidak dapat mengingat videonya. Gunakan tampilan utama untuk video ini."
 }

@@ -1144,5 +1144,7 @@
  "AppGridHiddenSaveError": "Skritih aplikacij ni bilo mogoče shraniti.",
  "WeatherUpdated": "Posodobljeno {0}",
  "WeatherStale": "Zastarel",
- "AboutUpdateScopeConflict": "Dockhaven je registriran za tega uporabnika in vse uporabnike v isti mapi. Varnostno kopirajte svoje nastavitve, odstranite Dockhaven vnose iz Nameščenih aplikacij in nato znova namestite za en obseg."
+ "AboutUpdateScopeConflict": "Dockhaven je registriran za tega uporabnika in vse uporabnike v isti mapi. Varnostno kopirajte svoje nastavitve, odstranite Dockhaven vnose iz Nameščenih aplikacij in nato znova namestite za en obseg.",
+ "WpImportFormat": "{0} ni mogoče uporabiti kot ozadje: ta predvajalnik ne more predvajati WMV ali AVI. Najprej ga pretvorite v MP4 ali WebM.",
+ "WpNoDisplayKey": "Dockhaven tega zaslona ne more ločiti od drugega, zato si ne more zapomniti videa zanj. Za ta videoposnetek uporabite glavni zaslon."
 }

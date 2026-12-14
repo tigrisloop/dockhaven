@@ -1126,5 +1126,7 @@
  "AppGridHiddenSaveError": "Les applications masquées n'ont pas pu être enregistrées.",
  "WeatherUpdated": "Mis à jour {0}",
  "WeatherStale": "Obsolète",
- "AboutUpdateScopeConflict": "Dockhaven est enregistré pour cet utilisateur et pour tous les utilisateurs du même dossier. Sauvegardez vos paramètres, supprimez les entrées Dockhaven des applications installées, puis réinstallez-les pour une étendue."
+ "AboutUpdateScopeConflict": "Dockhaven est enregistré pour cet utilisateur et pour tous les utilisateurs du même dossier. Sauvegardez vos paramètres, supprimez les entrées Dockhaven des applications installées, puis réinstallez-les pour une étendue.",
+ "WpImportFormat": "{0} ne peut pas être utilisé comme fond d'écran : ce lecteur ne peut pas lire les fichiers WMV ou AVI. Convertissez-le d'abord en MP4 ou WebM.",
+ "WpNoDisplayKey": "Dockhaven ne peut pas distinguer cet affichage d'un autre, il ne peut donc pas se souvenir d'une vidéo correspondante. Utilisez l'écran principal pour cette vidéo."
 }

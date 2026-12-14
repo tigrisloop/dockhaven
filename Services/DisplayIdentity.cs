@@ -27,6 +27,7 @@ internal static class DisplayIdentity
             var path = target.Path;
             if (string.IsNullOrWhiteSpace(path)) path = display.InterfaceId ?? "";
             EdidInfo? edid = ReadEdid(path);
+            edid ??= ReadEdidByMonitor(display.MonitorId); // no device path: find the same registry entry by the monitor's driver
             if (edid is null && target.Manufacturer is { Length: > 0 }) edid = new EdidInfo(target.Manufacturer, target.Product, 0);
             var name = !string.IsNullOrWhiteSpace(target.Name) ? target.Name! : display.Id.TrimStart('\\', '.');
             result.Add(new ConnectedDisplay(WallpaperDisplayKey.Build(path, edid), name, bounds, display.Primary, display.Handle));
@@ -68,6 +69,27 @@ internal static class DisplayIdentity
         {
             return null;
         }
+    }
+
+    /// <summary>Finds the monitor's registry entry by its driver value, for displays Windows gave no device path.</summary>
+    private static EdidInfo? ReadEdidByMonitor(string? monitorId)
+    {
+        if (WallpaperDisplayKey.MonitorDriver(monitorId) is not { } monitor) return null;
+        try
+        {
+            using var hardware = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\DISPLAY\" + monitor.Hardware);
+            foreach (var instance in hardware?.GetSubKeyNames() ?? [])
+            {
+                using var key = hardware!.OpenSubKey(instance);
+                if (!string.Equals(key?.GetValue("Driver") as string, monitor.Driver, StringComparison.OrdinalIgnoreCase)) continue;
+                using var parameters = key!.OpenSubKey("Device Parameters");
+                return WallpaperDisplayKey.ParseEdid(parameters?.GetValue("EDID") as byte[]);
+            }
+        }
+        catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+        {
+        }
+        return null;
     }
 
     private readonly record struct Target(string? Path, string? Name, string? Manufacturer, int Product);

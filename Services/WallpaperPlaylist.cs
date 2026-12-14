@@ -49,6 +49,15 @@ internal static class WallpaperPlaylist
     {
         if (changedUtc is not { } changed) return true;
         var minutes = Math.Clamp(intervalMinutes, MinMinutes, MaxMinutes);
+        // A saved time is not trusted: a value with an offset reads back as local time, and one from the future (a clock that
+        // was ahead, a file from another PC) would stall the rotation until the clock caught up, so it counts as due (the
+        // change that follows writes a real time).
+        changed = changed.Kind == DateTimeKind.Local ? changed.ToUniversalTime() : DateTime.SpecifyKind(changed, DateTimeKind.Utc);
+        if (changed > nowUtc) return true;
         return nowUtc - changed >= TimeSpan.FromMinutes(minutes);
     }
+
+    /// <summary>The interval choices for the page: the fixed list, plus the stored value when it is not one of them (so it is shown as it is).</summary>
+    internal static int[] IntervalChoices(IEnumerable<int> fixedChoices, int stored) =>
+        fixedChoices.Append(stored).Distinct().Order().ToArray();
 }

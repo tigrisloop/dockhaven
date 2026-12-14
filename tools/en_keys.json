@@ -787,6 +787,8 @@
  "WpRememberedHelp": "When a display is plugged in again, its choice is applied again.",
  "WpNotConnected": "Not connected",
  "WpForget": "Forget",
+ "WpImportFormat": "{0} cannot be used as a wallpaper: this player cannot play WMV or AVI. Convert it to MP4 or WebM first.",
+ "WpNoDisplayKey": "Dockhaven cannot tell this display apart from another one, so it cannot remember a video for it. Use the main display for this video.",
  "PrayerRemindFor": "Azan times: reminders, voice and dock countdown for",
  "PrayerRemindForHelp": "Unticked prayers get no reminder and are left out of the countdown on the dock.",
  "BackupTitle": "Back up settings",

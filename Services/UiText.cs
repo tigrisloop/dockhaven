@@ -884,6 +884,8 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["WpRememberedHelp"] = ("Bir ekran yeniden bağlanınca seçimi yeniden uygulanır.", "When a display is plugged in again, its choice is applied again."),
             ["WpNotConnected"] = ("Bağlı değil", "Not connected"),
             ["WpForget"] = ("Unut", "Forget"),
+            ["WpImportFormat"] = ("{0} duvar kâğıdı olarak kullanılamaz: bu oynatıcı WMV veya AVI oynatamaz. Önce MP4 veya WebM'e dönüştürün.", "{0} cannot be used as a wallpaper: this player cannot play WMV or AVI. Convert it to MP4 or WebM first."),
+            ["WpNoDisplayKey"] = ("Dockhaven bu ekranı diğerinden ayırt edemiyor, bu yüzden ona bir video hatırlayamaz. Bu video için ana ekranı kullanın.", "Dockhaven cannot tell this display apart from another one, so it cannot remember a video for it. Use the main display for this video."),
             ["PrayerRemindFor"] = ("Ezan, hatırlatma ve geri sayım vakitleri", "Azan times: reminders, voice and dock countdown for"),
             ["PrayerRemindForHelp"] = ("İşaretlenmeyen vakitler için hatırlatma yapılmaz ve dock sayacında gösterilmez.", "Unticked prayers get no reminder and are left out of the countdown on the dock."),
             ["BackupTitle"] = ("Ayarları yedekle", "Back up settings"),

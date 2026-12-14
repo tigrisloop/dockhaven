@@ -1116,5 +1116,7 @@
  "AppGridHiddenSaveError": "無法保存隱藏的應用程式。",
  "WeatherUpdated": "已更新 {0}",
  "WeatherStale": "已過時",
- "AboutUpdateScopeConflict": "Dockhaven 已為此使用者和同一資料夾中的所有使用者註冊。備份您的設置，從已安裝的應用程式中刪除 Dockhaven 條目，然後針對一個範圍重新安裝。"
+ "AboutUpdateScopeConflict": "Dockhaven 已為此使用者和同一資料夾中的所有使用者註冊。備份您的設置，從已安裝的應用程式中刪除 Dockhaven 條目，然後針對一個範圍重新安裝。",
+ "WpImportFormat": "{0} 無法用作壁紙：此播放器無法播放 WMV 或 AVI。首先將其轉換為 MP4 或 WebM。",
+ "WpNoDisplayKey": "Dockhaven 無法區分此顯示器與另一個顯示器，因此它無法記住它的視訊。使用主顯示幕播放該影片。"
 }

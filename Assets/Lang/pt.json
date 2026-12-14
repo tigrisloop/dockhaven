@@ -1126,5 +1126,7 @@
  "AppGridHiddenSaveError": "Os aplicativos ocultos não puderam ser salvos.",
  "WeatherUpdated": "Atualizado {0}",
  "WeatherStale": "Desatualizado",
- "AboutUpdateScopeConflict": "Dockhaven está registrado para este usuário e para todos os usuários na mesma pasta. Faça backup de suas configurações, remova as entradas Dockhaven de Aplicativos instalados e reinstale para um escopo."
+ "AboutUpdateScopeConflict": "Dockhaven está registrado para este usuário e para todos os usuários na mesma pasta. Faça backup de suas configurações, remova as entradas Dockhaven de Aplicativos instalados e reinstale para um escopo.",
+ "WpImportFormat": "{0} não pode ser usado como papel de parede: este player não pode reproduzir WMV ou AVI. Converta-o primeiro para MP4 ou WebM.",
+ "WpNoDisplayKey": "Dockhaven não consegue diferenciar esta tela de outra, então não consegue se lembrar de um vídeo para ela. Use a tela principal para este vídeo."
 }

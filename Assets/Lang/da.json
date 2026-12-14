@@ -1125,5 +1125,7 @@
  "AppGridHiddenSaveError": "Skjulte apps kunne ikke gemmes.",
  "WeatherUpdated": "Opdateret {0}",
  "WeatherStale": "Forældet",
- "AboutUpdateScopeConflict": "Dockhaven er registreret for både denne bruger og alle brugere i samme mappe. Sikkerhedskopier dine indstillinger, fjern Dockhaven-posterne fra Installerede apps, og geninstaller derefter for et omfang."
+ "AboutUpdateScopeConflict": "Dockhaven er registreret for både denne bruger og alle brugere i samme mappe. Sikkerhedskopier dine indstillinger, fjern Dockhaven-posterne fra Installerede apps, og geninstaller derefter for et omfang.",
+ "WpImportFormat": "{0} kan ikke bruges som tapet: denne afspiller kan ikke afspille WMV eller AVI. Konverter det til MP4 eller WebM først.",
+ "WpNoDisplayKey": "Dockhaven kan ikke skelne denne skærm fra en anden, så den kan ikke huske en video for den. Brug hoveddisplayet til denne video."
 }

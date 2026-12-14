@@ -1125,5 +1125,7 @@
  "AppGridHiddenSaveError": "Không thể lưu ứng dụng ẩn.",
  "WeatherUpdated": "Đã cập nhật {0}",
  "WeatherStale": "Đã lỗi thời",
- "AboutUpdateScopeConflict": "Dockhaven được đăng ký cho cả người dùng này và tất cả người dùng trong cùng một thư mục. Sao lưu cài đặt của bạn, xóa các mục Dockhaven khỏi Ứng dụng đã cài đặt, sau đó cài đặt lại cho một phạm vi."
+ "AboutUpdateScopeConflict": "Dockhaven được đăng ký cho cả người dùng này và tất cả người dùng trong cùng một thư mục. Sao lưu cài đặt của bạn, xóa các mục Dockhaven khỏi Ứng dụng đã cài đặt, sau đó cài đặt lại cho một phạm vi.",
+ "WpImportFormat": "{0} không thể được sử dụng làm hình nền: trình phát này không thể phát WMV hoặc AVI. Trước tiên hãy chuyển đổi nó sang MP4 hoặc WebM.",
+ "WpNoDisplayKey": "Dockhaven không thể phân biệt màn hình này với màn hình khác nên không thể nhớ video về nó. Sử dụng màn hình chính cho video này."
 }
