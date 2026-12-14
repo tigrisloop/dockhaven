@@ -95,3 +95,41 @@ public class WeatherRecoveryTests
         Assert.Equal(TimeSpan.FromMinutes(8), WeatherRefresh.RetryDelay(1, error.Delay));
     }
 }
+
+public class MetNorwayMalformedTests
+{
+    private const string NullTime = """{ "properties": { "timeseries": [ { "time": null, "data": {} } ] } }""";
+
+    private static System.Text.Json.JsonElement Root(string json) => System.Text.Json.JsonDocument.Parse(json).RootElement;
+
+    [Fact]
+    public void NullOrMissingTimestampIsAFormatException()
+    {
+        Assert.Throws<FormatException>(() => MetNorwayClient.Parse("City", Root(NullTime)));
+        Assert.Throws<FormatException>(() => MetNorwayClient.Parse("City", Root("""{ "properties": { "timeseries": [ { "data": {} } ] } }""")));
+        Assert.Throws<FormatException>(() => MetNorwayClient.Parse("City", Root("""{ "properties": { "timeseries": [ { "time": "", "data": {} } ] } }""")));
+        Assert.True(WeatherService.IsProviderFailure(new FormatException()));
+    }
+
+    [Fact]
+    public async Task MalformedBackupAfterPrimaryFailureEndsAsAProviderFailureNotACrash()
+    {
+        var service = new WeatherService(
+            (city, _) => Task.FromResult((city, 1d, 2d, city)),
+            (_, _) => Task.FromException<WeatherReport>(new HttpRequestException()),
+            (place, _) => Task.FromResult(MetNorwayClient.Parse(place.Name, Root(NullTime))));
+        var failure = await Assert.ThrowsAnyAsync<Exception>(() => service.FetchAsync("Baghdad", CancellationToken.None));
+        Assert.True(WeatherService.IsProviderFailure(failure), failure.GetType().Name);
+
+        // The refresh loop keeps its retry schedule instead of throwing out of a timer tick.
+        var refresh = new WeatherRefresh(service);
+        refresh.SetCity("Baghdad");
+        refresh.Start();
+        try
+        {
+            await refresh.RefreshAsync();
+            Assert.Equal("WxUnavailable", refresh.ErrorKey);
+        }
+        finally { refresh.Stop(); }
+    }
+}

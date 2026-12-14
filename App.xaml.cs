@@ -51,10 +51,15 @@ public partial class App : Application
             Shutdown();
             return;
         }
-        if (e.Args is [var check, var report] && check is "--check-updater" or "--check-transfer-spike")
+        if (e.Args is [var check, var report] && check is "--check-updater" or "--check-transfer-spike" or "--check-explorer-undo")
         {
             _smokeReport = report;
-            Func<TextWriter, Task> run = check == "--check-updater" ? Checks.CheckReleaseUpdater : Checks.CheckFileTransfers;
+            Func<TextWriter, Task> run = check switch
+            {
+                "--check-updater" => Checks.CheckReleaseUpdater,
+                "--check-explorer-undo" => Checks.RunExplorerUndo,
+                _ => Checks.CheckFileTransfers
+            };
             _ = RunStandaloneCheck(report, run);
             return;
         }
@@ -178,6 +183,9 @@ public partial class App : Application
         catch (InvalidOperationException ex) { Trace.WriteLine(ex); }
 
         _caption = new CaptionGenie(_genie, Dispatcher, FindGenieTarget);
+        // The compact dock honours the glass quality too (Solid, Windows transparency off, battery saver): load it before any dock is built.
+        GlassQuality.Hook();
+        GlassQuality.Set(FeaturePreferences.Current.GlassQuality);
         SyncDisplays();
         ApplyOptions();
         MemorySaver.Start(Dispatcher);

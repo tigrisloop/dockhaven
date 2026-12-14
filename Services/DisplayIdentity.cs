@@ -31,7 +31,19 @@ internal static class DisplayIdentity
             var name = !string.IsNullOrWhiteSpace(target.Name) ? target.Name! : display.Id.TrimStart('\\', '.');
             result.Add(new ConnectedDisplay(WallpaperDisplayKey.Build(path, edid), name, bounds, display.Primary, display.Handle));
         }
-        return result;
+        return WithUniqueKeys(result);
+    }
+
+    /// <summary>
+    /// Two displays that came out with the same key (identical models with no device path, so no serial to tell them apart) cannot be
+    /// remembered separately: both are treated as unidentifiable (null key) until Windows gives each a unique identity, instead of
+    /// sharing one choice and one window.
+    /// </summary>
+    internal static IReadOnlyList<ConnectedDisplay> WithUniqueKeys(IReadOnlyList<ConnectedDisplay> displays)
+    {
+        var duplicated = displays.Where(d => d.Key is not null).GroupBy(d => d.Key!, StringComparer.Ordinal)
+            .Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
+        return duplicated.Count == 0 ? displays : displays.Select(d => d.Key is not null && duplicated.Contains(d.Key) ? d with { Key = null } : d).ToList();
     }
 
     /// <summary>The full desktop across every display, in pixels.</summary>

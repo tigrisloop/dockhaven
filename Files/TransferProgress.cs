@@ -97,7 +97,12 @@ internal static class TransferList
         }
         var dispatcher = Application.Current?.Dispatcher;
         if (dispatcher is null || dispatcher.CheckAccess()) Apply();
-        else dispatcher.Invoke(Apply);
+        else if (dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished) return; // nothing is left to show it
+        else
+        {
+            try { dispatcher.Invoke(Apply); }
+            catch (OperationCanceledException) { /* the app began shutting down while this waited */ }
+        }
     }
 
     /// <summary>Removes finished jobs older than five seconds; returns how many went.</summary>

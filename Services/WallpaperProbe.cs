@@ -50,8 +50,14 @@ internal static class WallpaperProbe
     /// <summary>True when a PC dropped more than 5% of at least 300 played frames: the file is too heavy for it.</summary>
     internal static bool DropsTooMany(int dropped, int total) => total >= 300 && dropped > total * 0.05;
 
+    /// <summary>A longest believable video (a month); a NaN, negative or enormous length from a damaged file counts as unknown (0).</summary>
+    internal const double MaxDurationSeconds = 31 * 24 * 3600;
+
+    internal static double BoundDuration(double seconds) => double.IsFinite(seconds) && seconds is > 0 and <= MaxDurationSeconds ? seconds : 0;
+
     internal static string FormatDuration(double seconds)
     {
+        seconds = BoundDuration(seconds);
         if (seconds <= 0) return "";
         var time = TimeSpan.FromSeconds(Math.Round(seconds));
         return time.TotalHours >= 1 ? $"{(int)time.TotalHours}:{time.Minutes:00}:{time.Seconds:00}" : $"{time.Minutes}:{time.Seconds:00}";
@@ -101,7 +107,7 @@ internal static class WallpaperProbe
                 rate = extra.TryGetValue("System.Video.FrameRate", out var raw) ? FrameRateFromWindows(raw) : 0;
             }
             catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException) { }
-            return Merge(new VideoFacts((int)video.Width, (int)video.Height, video.Duration.TotalSeconds, size, rate), fromFile);
+            return Merge(new VideoFacts((int)video.Width, (int)video.Height, BoundDuration(video.Duration.TotalSeconds), size, rate), fromFile);
         }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or IOException or UnauthorizedAccessException
             or InvalidOperationException or ArgumentException or NotSupportedException)
@@ -116,7 +122,7 @@ internal static class WallpaperProbe
     {
         try
         {
-            var target = System.IO.Path.Combine(WallpaperLibrary.ThumbnailFolder, id + ".thumb");
+            var target = WallpaperLibrary.ThumbnailPath(WallpaperLibrary.ThumbnailFolder, id);
             if (File.Exists(target)) return target;
             var file = await StorageFile.GetFileFromPathAsync(path);
             using var thumbnail = await file.GetThumbnailAsync(ThumbnailMode.VideosView, 360, ThumbnailOptions.UseCurrentScale);
@@ -138,7 +144,7 @@ internal static class WallpaperProbe
     /// <summary>The preview picture is only a copy kept by Dockhaven, so it is the one file removing an entry may delete.</summary>
     internal static void DeleteThumbnail(string id)
     {
-        try { File.Delete(System.IO.Path.Combine(WallpaperLibrary.ThumbnailFolder, id + ".thumb")); }
+        try { File.Delete(WallpaperLibrary.ThumbnailPath(WallpaperLibrary.ThumbnailFolder, id)); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 }

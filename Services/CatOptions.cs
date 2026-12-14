@@ -38,7 +38,15 @@ internal static class CatOptions
         UsbDeviceWatcher.Arrived += _ => Raise(CatEvent.UsbArrival);
         TransferList.Changed += job =>
         {
-            if (job.State == TransferState.Done && Seen.Add(job.Id)) Raise(CatEvent.TransferDone);
+            if (ShouldReact(job)) Raise(CatEvent.TransferDone);
         };
+        // A removed job never changes again, so its id no longer needs remembering.
+        TransferList.Removed += Forget;
     }
+
+    internal static bool ShouldReact(TransferProgress job) => job.State == TransferState.Done && Seen.Add(job.Id);
+
+    internal static void Forget(TransferProgress job) => Seen.Remove(job.Id);
+
+    internal static int SeenCount => Seen.Count;
 }

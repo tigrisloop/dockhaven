@@ -21,6 +21,12 @@ public partial class SettingsWindow
     private bool CommitWallpaper(Func<DockSettings, DockSettings> change)
     {
         var after = change(_preferences.Current);
+        // Saved first: only a saved change counts as applied, so a failed write leaves the window as it was.
+        if (_preferences.Save(after) is { } error)
+        {
+            ShowResult(UiText.LocalizeError(error), error: true);
+            return false;
+        }
         var wasInitializing = _initializing;
         _initializing = true;
         LiveWallpaperToggle.IsChecked = after.LiveWallpaper;
@@ -28,11 +34,6 @@ public partial class SettingsWindow
         _initializing = wasInitializing;
         _applied = _applied with { LiveWallpaper = after.LiveWallpaper, LiveWallpaperPath = after.LiveWallpaperPath };
         _pendingWallpaper = null;
-        if (_preferences.Save(after) is { } error)
-        {
-            ShowResult(UiText.LocalizeError(error), error: true);
-            return false;
-        }
         UpdateApplyState();
         return true;
     }

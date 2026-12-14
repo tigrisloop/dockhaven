@@ -121,18 +121,85 @@ internal sealed class WallpaperLibrary
         return library;
     }
 
-    /// <summary>Drops entries a hand-edited or older file could not make sense of.</summary>
+    /// <summary>Drops entries a hand-edited or older file could not make sense of, and repairs nulls and out-of-range values.</summary>
     private void Clean()
     {
         Data.Videos = (Data.Videos ?? []).Where(v => !string.IsNullOrWhiteSpace(v?.Id) && !string.IsNullOrWhiteSpace(v.Path))
             .GroupBy(v => v.Id).Select(g => g.First()).ToList();
+        foreach (var video in Data.Videos)
+        {
+            if (string.IsNullOrWhiteSpace(video.Name)) video.Name = System.IO.Path.GetFileNameWithoutExtension(video.Path) ?? "";
+            video.Width = Math.Max(0, video.Width);
+            video.Height = Math.Max(0, video.Height);
+            video.SizeBytes = Math.Max(0, video.SizeBytes);
+            video.DurationSeconds = WallpaperProbe.BoundDuration(video.DurationSeconds);
+            video.FrameRate = double.IsFinite(video.FrameRate) && video.FrameRate is > 0 and <= 1000 ? video.FrameRate : 0;
+        }
         Data.Playlists = (Data.Playlists ?? []).Where(p => !string.IsNullOrWhiteSpace(p?.Id)).ToList();
-        foreach (var playlist in Data.Playlists) playlist.VideoIds = (playlist.VideoIds ?? []).Where(Has).ToList();
-        Data.Displays = (Data.Displays ?? []).Where(d => !string.IsNullOrWhiteSpace(d.Key) && d.Value is not null && Has(d.Value.VideoId))
-            .ToDictionary(d => d.Key, d => d.Value);
-        Data.Previous = (Data.Previous ?? []).Where(d => !string.IsNullOrWhiteSpace(d.Key) && d.Value is not null && Has(d.Value.VideoId))
-            .ToDictionary(d => d.Key, d => d.Value);
+        foreach (var playlist in Data.Playlists)
+        {
+            playlist.Name ??= "";
+            playlist.VideoIds = (playlist.VideoIds ?? []).Where(Has).ToList();
+            if (!Enum.IsDefined(playlist.Layout)) playlist.Layout = PlaylistLayout.SameOnAll;
+            playlist.IntervalMinutes = Math.Clamp(playlist.IntervalMinutes, WallpaperPlaylist.MinMinutes, WallpaperPlaylist.MaxMinutes);
+        }
+        Data.Displays = CleanChoices(Data.Displays);
+        Data.Previous = CleanChoices(Data.Previous);
         if (Data.ActivePlaylistId is not null && Playlist(Data.ActivePlaylistId) is null) Data.ActivePlaylistId = null;
+    }
+
+    private Dictionary<string, DisplayChoice> CleanChoices(Dictionary<string, DisplayChoice>? choices)
+    {
+        var clean = new Dictionary<string, DisplayChoice>();
+        foreach (var (key, choice) in choices ?? [])
+        {
+            if (string.IsNullOrWhiteSpace(key) || choice is null || !Has(choice.VideoId)) continue;
+            choice.Label ??= "";
+            if (!Enum.IsDefined(choice.Fit)) choice.Fit = WallpaperFit.Fill;
+            clean[key] = choice;
+        }
+        return clean;
+    }
+
+    /// <summary>The state as text, so a change that cannot be saved can be undone.</summary>
+    private string Capture() => JsonSerializer.Serialize(Data, Json);
+
+    private void Restore(string snapshot)
+    {
+        Data = JsonSerializer.Deserialize<WallpaperLibraryData>(snapshot, Json) ?? new();
+        Clean();
+    }
+
+    /// <summary>
+    /// Applies <paramref name="change"/>, saves the library and then runs <paramref name="commitSettings"/> (null when it worked,
+    /// otherwise an error text). When either step fails the library goes back to what it was, in memory and on disk, and the
+    /// error is returned, so a failed save is never reported as success.
+    /// </summary>
+    internal string? CommitChange(Action change, Func<string?>? commitSettings = null)
+    {
+        var before = Capture();
+        change();
+        var error = Save();
+        var saved = error is null;
+        if (saved && commitSettings is not null) error = commitSettings();
+        if (error is null) return null;
+        Restore(before);
+        if (saved) Save();
+        return error;
+    }
+
+    /// <summary>The preview picture of a video: a leaf of this library's thumbnail folder that cannot leave it, whatever the id says.</summary>
+    internal static string ThumbnailPath(string folder, string id) => System.IO.Path.Combine(folder, SafeLeaf(id) + ".thumb");
+
+    /// <summary>
+    /// A file name made from an id. Ids Dockhaven made (32 hex digits) are kept; anything else (a hand-edited file with a drive,
+    /// slashes or dots in the id) is hashed, so no id can point outside the folder.
+    /// </summary>
+    internal static string SafeLeaf(string? id)
+    {
+        id ??= "";
+        if (id.Length == 32 && id.All(Uri.IsHexDigit)) return id.ToLowerInvariant();
+        return "h" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(id)))[..32].ToLowerInvariant();
     }
 
     /// <summary>Writes the file (to a temporary file first, so a crash never leaves half a library). Returns an error text or null.</summary>
@@ -310,11 +377,22 @@ internal sealed class WallpaperLibrary
     private IReadOnlyList<string> PlayableIds(WallpaperPlaylistInfo playlist, Func<string, bool> playable) =>
         WallpaperPlaylist.Playable(playlist.VideoIds, id => Video(id) is { } video && playable(video.Path));
 
+    /// <summary>True when the active playlist's interval has passed (no file is looked at).</summary>
+    internal bool RotationDeadlinePassed(DateTime nowUtc) =>
+        Playlist(Data.ActivePlaylistId) is { } playlist && WallpaperPlaylist.Due(Data.PlaylistChangedUtc, nowUtc, playlist.IntervalMinutes);
+
+    /// <summary>The file paths of the active playlist (a snapshot to check for availability off the UI thread).</summary>
+    internal IReadOnlyList<string> PlaylistPaths() =>
+        Playlist(Data.ActivePlaylistId) is { } playlist
+            ? playlist.VideoIds.Select(id => Video(id)?.Path).OfType<string>().ToList()
+            : [];
+
     internal bool RotationDue(DateTime nowUtc, Func<string, bool> playable)
     {
         if (Playlist(Data.ActivePlaylistId) is not { } playlist) return false;
-        return PlayableIds(playlist, playable).Count > 1
-            && WallpaperPlaylist.Due(Data.PlaylistChangedUtc, nowUtc, playlist.IntervalMinutes);
+        // The deadline first: file checks can be slow (a disconnected network share), so they only run once a change is due.
+        return WallpaperPlaylist.Due(Data.PlaylistChangedUtc, nowUtc, playlist.IntervalMinutes)
+            && PlayableIds(playlist, playable).Count > 1;
     }
 
     internal void AdvancePlaylist(DateTime nowUtc, Func<string, bool> playable)

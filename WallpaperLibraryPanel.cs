@@ -267,7 +267,7 @@ internal sealed class WallpaperLibraryPanel : StackPanel
         }
         var star = new Button { Content = video.Favorite ? "★" : "☆", Margin = new Thickness(4, 2, 0, 2), ToolTip = T(video.Favorite ? "WpFavRemove" : "WpFavAdd") };
         AutomationProperties.SetName(star, T(video.Favorite ? "WpFavRemove" : "WpFavAdd") + " " + video.Name);
-        star.Click += (_, _) => { Library.SetFavorite(video.Id, !video.Favorite); Library.Save(); RefreshList(); };
+        star.Click += (_, _) => { Library.SetFavorite(video.Id, !video.Favorite); Persist(); RefreshList(); };
         actions.Children.Add(star);
         var plus = new Button { Content = "+", Margin = new Thickness(4, 2, 0, 2), ToolTip = T("WpPlaylistAdd"), IsEnabled = Library.Data.Playlists.Count > 0 };
         AutomationProperties.SetName(plus, T("WpPlaylistAdd") + " " + video.Name);
@@ -287,7 +287,7 @@ internal sealed class WallpaperLibraryPanel : StackPanel
     {
         try
         {
-            var file = Path.Combine(WallpaperLibrary.ThumbnailFolder, video.Id + ".thumb");
+            var file = WallpaperLibrary.ThumbnailPath(WallpaperLibrary.ThumbnailFolder, video.Id);
             if (!File.Exists(file) && exists) file = await WallpaperProbe.ThumbnailAsync(video.Path, video.Id) ?? "";
             if (file.Length == 0 || !File.Exists(file)) return;
             var bitmap = new BitmapImage();
@@ -314,34 +314,50 @@ internal sealed class WallpaperLibraryPanel : StackPanel
     {
         if (Target is not { } target) return;
         if (!File.Exists(video.Path)) { Say(T("WpMissing") + ". " + T("WpKeepLast"), error: true); RefreshList(); return; }
-        LiveWallpaper.ForgetFailure(video.Path);
-        if (Library.Data.ActivePlaylistId is not null) Library.ActivatePlaylist(null, DateTime.UtcNow); // a video picked by hand ends the playlist
-        Library.NoteMainPath(_saved().LiveWallpaperPath);
-        if (target.Key is not null) Library.Assign(target.Key, target.Name, video.Id, SelectedFit);
-        Library.MarkUsed(video.Id, DateTime.UtcNow);
-        Library.Save();
-        _commit(s => s with { LiveWallpaper = true, LiveWallpaperPath = target.Primary ? video.Path : s.LiveWallpaperPath });
-        Say(string.Format(T("WpInUse"), target.Name) + ": " + video.Name);
+        var fit = SelectedFit;
+        var mainPath = _saved().LiveWallpaperPath;
+        // Nothing counts as chosen unless both the library and the settings were saved; otherwise everything goes back.
+        var error = Library.CommitChange(() =>
+        {
+            if (Library.Data.ActivePlaylistId is not null) Library.ActivatePlaylist(null, DateTime.UtcNow); // a video picked by hand ends the playlist
+            Library.NoteMainPath(mainPath);
+            if (target.Key is not null) Library.Assign(target.Key, target.Name, video.Id, fit);
+            Library.MarkUsed(video.Id, DateTime.UtcNow);
+        }, () => Commit(s => s with { LiveWallpaper = true, LiveWallpaperPath = target.Primary ? video.Path : s.LiveWallpaperPath }));
+        if (error is null)
+        {
+            LiveWallpaper.ForgetFailure(video.Path);
+            Say(string.Format(T("WpInUse"), target.Name) + ": " + video.Name);
+        }
+        else if (error.Length > 0) Say(UiText.LocalizeError(error), error: true);
         RefreshAll();
     }
 
     private void RestoreClick(object sender, RoutedEventArgs e)
     {
-        if (!Library.RestorePrevious(_saved().LiveWallpaperPath, out var path)) return;
-        Library.Save();
-        _commit(s => s with { LiveWallpaper = true, LiveWallpaperPath = path ?? "" });
-        RefreshAll();
+        var mainPath = _saved().LiveWallpaperPath;
+        var changed = false;
+        string? path = null;
+        if (!Library.CanRestorePrevious(mainPath)) return;
+        var error = Library.CommitChange(() => changed = Library.RestorePrevious(mainPath, out path),
+            () => Commit(s => s with { LiveWallpaper = true, LiveWallpaperPath = path ?? "" }));
+        if (error is { Length: > 0 }) Say(UiText.LocalizeError(error), error: true);
+        if (changed || error is not null) RefreshAll();
     }
 
     private void RemoveVideo(LibraryVideo video)
     {
         var path = video.Path;
-        Library.NoteMainPath(_saved().LiveWallpaperPath);
+        var mainPath = _saved().LiveWallpaperPath;
         // Only the entry and its small preview picture go; the video file itself is never touched.
-        if (!Library.Remove(video.Id)) return;
-        WallpaperProbe.DeleteThumbnail(video.Id);
-        Library.Save();
-        _commit(s => s with { LiveWallpaperPath = string.Equals(s.LiveWallpaperPath, path, StringComparison.OrdinalIgnoreCase) ? "" : s.LiveWallpaperPath });
+        var removed = false;
+        var error = Library.CommitChange(() =>
+        {
+            Library.NoteMainPath(mainPath);
+            removed = Library.Remove(video.Id);
+        }, () => removed ? Commit(s => s with { LiveWallpaperPath = string.Equals(s.LiveWallpaperPath, path, StringComparison.OrdinalIgnoreCase) ? "" : s.LiveWallpaperPath }) : null);
+        if (error is null && removed) WallpaperProbe.DeleteThumbnail(video.Id); // the picture goes only once the removal is saved
+        else if (error is { Length: > 0 }) Say(UiText.LocalizeError(error), error: true);
         RefreshAll();
     }
 
@@ -352,13 +368,25 @@ internal sealed class WallpaperLibraryPanel : StackPanel
         var facts = await WallpaperProbe.ReadAsync(dialog.FileName);
         if (facts is null) { Say(string.Format(T("WpImportFail"), Path.GetFileName(dialog.FileName)), error: true); return; }
         var old = video.Path;
-        Library.Locate(video.Id, dialog.FileName, facts.Value);
-        WallpaperProbe.DeleteThumbnail(video.Id);
-        LiveWallpaper.ForgetFailure(dialog.FileName);
-        Library.Save();
-        _commit(s => s with { LiveWallpaperPath = string.Equals(s.LiveWallpaperPath, old, StringComparison.OrdinalIgnoreCase) ? dialog.FileName : s.LiveWallpaperPath });
+        var error = Library.CommitChange(() => Library.Locate(video.Id, dialog.FileName, facts.Value),
+            () => Commit(s => s with { LiveWallpaperPath = string.Equals(s.LiveWallpaperPath, old, StringComparison.OrdinalIgnoreCase) ? dialog.FileName : s.LiveWallpaperPath }));
+        if (error is null)
+        {
+            WallpaperProbe.DeleteThumbnail(video.Id);
+            LiveWallpaper.ForgetFailure(dialog.FileName);
+        }
+        else if (error.Length > 0) Say(UiText.LocalizeError(error), error: true);
         RefreshAll();
     }
+
+    /// <summary>Saves the library; a failure is shown instead of ignored.</summary>
+    private void Persist()
+    {
+        if (Library.Save() is { } error) Say(UiText.LocalizeError(error), error: true);
+    }
+
+    /// <summary>Commits the settings; null when saved, otherwise an empty text (the settings window already showed what went wrong).</summary>
+    private string? Commit(Func<DockSettings, DockSettings> change) => _commit(change) ? null : "";
 
     private void RefreshAll()
     {
@@ -396,9 +424,14 @@ internal sealed class WallpaperLibraryPanel : StackPanel
             Say(T("WpImporting"));
             var facts = await WallpaperProbe.ReadAsync(path);
             if (facts is null) { Say(string.Format(T("WpImportFail"), Path.GetFileName(path)), error: true); continue; }
-            last = Library.Add(path, facts.Value, DateTime.UtcNow);
-            Library.Save();
-            await WallpaperProbe.ThumbnailAsync(path, last.Id);
+            LibraryVideo? added = null;
+            if (Library.CommitChange(() => added = Library.Add(path, facts.Value, DateTime.UtcNow)) is { } importError)
+            {
+                Say(UiText.LocalizeError(importError), error: true);
+                continue;
+            }
+            last = added;
+            await WallpaperProbe.ThumbnailAsync(path, last!.Id);
             Say(string.Format(T("WpImported"), last.Name));
             RefreshList();
         }
@@ -432,7 +465,7 @@ internal sealed class WallpaperLibraryPanel : StackPanel
     private void NewPlaylist()
     {
         Library.AddPlaylist(string.Format(T("WpPlaylistDefault"), Library.Data.Playlists.Count + 1));
-        Library.Save();
+        Persist();
         RefreshPlaylists();
         RefreshList();
     }
@@ -447,7 +480,7 @@ internal sealed class WallpaperLibraryPanel : StackPanel
             {
                 if (item.IsChecked) { if (!playlist.VideoIds.Contains(video.Id)) playlist.VideoIds.Add(video.Id); }
                 else playlist.VideoIds.Remove(video.Id);
-                Library.Save();
+                Persist();
                 if (Library.Data.ActivePlaylistId == playlist.Id) _commit(s => s);
                 RefreshPlaylists();
             };
@@ -476,7 +509,7 @@ internal sealed class WallpaperLibraryPanel : StackPanel
         {
             var wasActive = Library.Data.ActivePlaylistId == playlist.Id;
             Library.RemovePlaylist(playlist.Id);
-            Library.Save();
+            Persist();
             if (wasActive) _commit(s => s);
             RefreshPlaylists();
             RefreshList();
@@ -486,7 +519,7 @@ internal sealed class WallpaperLibraryPanel : StackPanel
         play.Click += (_, _) =>
         {
             Library.ActivatePlaylist(active ? null : playlist.Id, DateTime.UtcNow);
-            Library.Save();
+            Persist();
             _commit(s => s with { LiveWallpaper = true });
             RefreshPlaylists();
         };
@@ -496,7 +529,7 @@ internal sealed class WallpaperLibraryPanel : StackPanel
         {
             if (string.IsNullOrWhiteSpace(name.Text) || name.Text == playlist.Name) return;
             playlist.Name = name.Text.Trim();
-            Library.Save();
+            Persist();
         };
         top.Children.Add(delete);
         top.Children.Add(play);
@@ -517,11 +550,11 @@ internal sealed class WallpaperLibraryPanel : StackPanel
         {
             if (every.SelectedIndex < 0 || playlist.IntervalMinutes == IntervalMinutes[every.SelectedIndex]) return;
             playlist.IntervalMinutes = IntervalMinutes[every.SelectedIndex];
-            Library.Save();
+            Persist();
         };
         options.Children.Add(every);
         var shuffle = new CheckBox { Content = T("WpShuffle"), IsChecked = playlist.Shuffle, Margin = new Thickness(0, 0, 12, 4), VerticalAlignment = VerticalAlignment.Center };
-        shuffle.Click += (_, _) => { playlist.Shuffle = shuffle.IsChecked == true; Library.Save(); if (active) _commit(s => s); };
+        shuffle.Click += (_, _) => { playlist.Shuffle = shuffle.IsChecked == true; Persist(); if (active) _commit(s => s); };
         options.Children.Add(shuffle);
         options.Children.Add(Label(T("WpLayout")));
         var layout = new ComboBox { MinWidth = 200, Margin = new Thickness(0, 0, 0, 4), ItemsSource = new[] { T("WpLayoutSame"), T("WpLayoutDifferent"), T("WpLayoutSpan") }, SelectedIndex = (int)playlist.Layout };
@@ -530,7 +563,7 @@ internal sealed class WallpaperLibraryPanel : StackPanel
         {
             if (layout.SelectedIndex < 0 || (int)playlist.Layout == layout.SelectedIndex) return;
             playlist.Layout = (PlaylistLayout)layout.SelectedIndex;
-            Library.Save();
+            Persist();
             if (active) _commit(s => s);
         };
         options.Children.Add(layout);
@@ -556,7 +589,7 @@ internal sealed class WallpaperLibraryPanel : StackPanel
             var forget = new Button { Content = T("WpForget"), Margin = new Thickness(8, 0, 0, 0) };
             DockPanel.SetDock(forget, Dock.Right);
             AutomationProperties.SetName(forget, T("WpForget") + " " + choice.Label);
-            forget.Click += (_, _) => { Library.Unassign(key); Library.Save(); RefreshRemembered(); RefreshDisplays(); };
+            forget.Click += (_, _) => { Library.Unassign(key); Persist(); RefreshRemembered(); RefreshDisplays(); };
             dock.Children.Add(forget);
             dock.Children.Add(new TextBlock
             {

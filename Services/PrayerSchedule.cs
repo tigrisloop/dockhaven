@@ -54,10 +54,10 @@ internal static class PrayerSchedule
 
     internal static event Action<string>? Refreshed;
 
-    internal static string KeyFor(DateTime day, string city, string country, string location) =>
+    internal static string KeyFor(DateTime day, string? city, string? country, string location) =>
         FormattableString.Invariant($"{day:yyyyMMdd}|{KeyPart(city)}|{KeyPart(country)}|{PrayerTimes.Method}|{PrayerTimes.Hanafi}|{KeyPart(location)}");
 
-    private static string KeyPart(string text) => text.Trim().Replace("%", "%25").Replace("|", "%7C");
+    private static string KeyPart(string? text) => (text ?? "").Trim().Replace("%", "%25").Replace("|", "%7C");
 
     internal static string LocationKey(CityResult? location) => location is null ? "" : FormattableString.Invariant(
         $"{KeyPart(location.Name)}|{KeyPart(location.Region ?? "")}|{KeyPart(location.Country)}|{KeyPart(location.CountryCode ?? "")}|{location.Latitude:R}|{location.Longitude:R}");
@@ -73,10 +73,10 @@ internal static class PrayerSchedule
     // PrayerTimes.FetchAsync reads preferences after geocoding. Capture them before starting a
     // shared request, so changing a method or selected place during that lookup cannot mix settings.
     internal static Func<CancellationToken, Task<Dictionary<string, TimeSpan>>> CreateFetch(
-        string key, DateTime day, string city, string country, CityResult? location)
+        string key, DateTime day, string? city, string? country, CityResult? location)
     {
-        city = city.Trim();
-        country = country.Trim();
+        city = (city ?? "").Trim();
+        country = (country ?? "").Trim();
         var method = PrayerTimes.Method;
         var school = PrayerTimes.Hanafi ? 1 : 0;
         var entry = Entries[(key, TimeZoneInfo.Local.Id)];

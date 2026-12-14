@@ -240,16 +240,21 @@ internal sealed class UsbToast : Window
         {
             try
             {
+                // Every mounted volume is collected for the whole ten-second window (it ends early once the set stops growing).
+                var settle = new DriveLetterSettle();
                 for (var attempt = 0; attempt < 20 && !cts.IsCancellationRequested; attempt++)
                 {
-                    var letters = DriveLetters(_arrival.PnpId);
-                    if (letters.Count > 0)
-                    {
-                        var eject = CanEject(_arrival.PnpId);
-                        _ = dispatcher.BeginInvoke(() => LettersFound(letters, eject));
-                        return;
-                    }
+                    if (settle.Add(DriveLetters(_arrival.PnpId))) break;
                     await Task.Delay(500, cts.Token);
+                }
+                if (settle.Letters.Count > 0)
+                {
+                    var letters = settle.Letters.ToList();
+                    // Free space and the eject check can be slow on a busy stick: they are read here, never on the window thread.
+                    var free = FreeSpaceText(letters[0]);
+                    var eject = CanEject(_arrival.PnpId);
+                    _ = dispatcher.BeginInvoke(() => { if (IsCurrent(cts)) LettersFound(letters, eject, free); });
+                    return;
                 }
             }
             catch (OperationCanceledException) when (cts.IsCancellationRequested) { return; }
@@ -261,7 +266,7 @@ internal sealed class UsbToast : Window
             // No letter in ten seconds: show the name only.
             _ = dispatcher.BeginInvoke(() =>
             {
-                if (_closed) return;
+                if (!IsCurrent(cts)) return;
                 _looking = false;
                 _detail.Text = _kind;
                 RestartTimer();
@@ -269,17 +274,20 @@ internal sealed class UsbToast : Window
         }, cts.Token);
     }
 
-    private void LettersFound(List<string> letters, bool canEject)
+    /// <summary>True while this lookup still belongs to the toast on screen (not closed, not replaced or cancelled).</summary>
+    private bool IsCurrent(CancellationTokenSource lookup) => !_closed && ReferenceEquals(lookup, _lookup) && !lookup.IsCancellationRequested;
+
+    private static string FreeSpaceText(string letter)
+    {
+        try { return $"{letter}  ·  {string.Format(UiText.Get("UsbToastFree"), FormatSize(new DriveInfo(letter).AvailableFreeSpace))}"; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return letter; }
+    }
+
+    private void LettersFound(List<string> letters, bool canEject, string detail)
     {
         if (_closed) return;
         _looking = false;
-        var letter = letters[0];
-        try
-        {
-            var info = new DriveInfo(letter);
-            _detail.Text = $"{letter}  ·  {string.Format(UiText.Get("UsbToastFree"), FormatSize(info.AvailableFreeSpace))}";
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _detail.Text = letter; }
+        _detail.Text = detail;
         _buttons.Children.Clear();
         Dispatcher.BeginInvoke(Restack, DispatcherPriority.Loaded); // the card may grow when buttons wrap
         // Several volumes: one Open button per drive letter.
@@ -339,16 +347,20 @@ internal sealed class UsbToast : Window
         try
         {
             var escaped = pnpId.Replace("\\", "\\\\").Replace("'", "\\'");
-            using var disks = new ManagementObjectSearcher($"SELECT DeviceID FROM Win32_DiskDrive WHERE PNPDeviceID = '{escaped}'");
-            foreach (ManagementObject disk in disks.Get())
+            using var search = new ManagementObjectSearcher($"SELECT DeviceID FROM Win32_DiskDrive WHERE PNPDeviceID = '{escaped}'");
+            // Every collection Get and GetRelated return is disposed too, not only the objects inside it.
+            using var disks = search.Get();
+            foreach (ManagementObject disk in disks)
             {
                 using (disk)
                 {
-                    foreach (ManagementObject partition in disk.GetRelated("Win32_DiskPartition"))
+                    using var partitions = disk.GetRelated("Win32_DiskPartition");
+                    foreach (ManagementObject partition in partitions)
                     {
                         using (partition)
                         {
-                            foreach (ManagementObject logical in partition.GetRelated("Win32_LogicalDisk"))
+                            using var volumes = partition.GetRelated("Win32_LogicalDisk");
+                            foreach (ManagementObject logical in volumes)
                             {
                                 using (logical)
                                     if (logical["DeviceID"] is string letter) letters.Add(letter);

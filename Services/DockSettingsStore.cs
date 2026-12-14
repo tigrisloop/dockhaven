@@ -38,7 +38,8 @@ public sealed class DockSettingsStore
             {
                 GlassQuality = settings.GlassQuality is >= 0 and <= 2 ? settings.GlassQuality : 0,
                 CatCoat = settings.CatCoat is >= 0 and <= 2 ? settings.CatCoat : 0,
-                CatActivity = settings.CatActivity is >= 0 and <= 2 ? settings.CatActivity : 1
+                CatActivity = settings.CatActivity is >= 0 and <= 2 ? settings.CatActivity : 1,
+                Widgets = CleanWidgets(settings.Widgets)
             };
             return (settings, null);
         }
@@ -83,6 +84,13 @@ public sealed class DockSettingsStore
             return "Dock ayarlarına yazma izni yok.";
         }
     }
+
+    /// <summary>A null prayer city or country in the file would crash the prayer reminder at startup; fall back to the defaults.</summary>
+    internal static WidgetSettings? CleanWidgets(WidgetSettings? widgets) => widgets is null ? null : widgets with
+    {
+        PrayerCity = string.IsNullOrWhiteSpace(widgets.PrayerCity) ? WidgetSettings.Default.PrayerCity : widgets.PrayerCity.Trim(),
+        PrayerCountry = widgets.PrayerCountry?.Trim() ?? ""
+    };
 
     private static bool IsValid(DockSettings settings) => Enum.IsDefined(settings.Position)
         && Enum.IsDefined(settings.Theme) && Enum.IsDefined(settings.Language)

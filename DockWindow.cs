@@ -102,8 +102,11 @@ internal sealed partial class DockWindow : Window
         Drop += OnDrop;
         ContextMenu = new();
         ContextMenuOpening += (_, _) => BuildMenu();
-        Closed += (_, _) => { _hideTimer.Stop(); _app.Internet.Changed -= UpdateNetwork; };
+        GlassQuality.Changed += GlassQualityChanged;
+        Closed += (_, _) => { _hideTimer.Stop(); _app.Internet.Changed -= UpdateNetwork; GlassQuality.Changed -= GlassQualityChanged; };
     }
+
+    private void GlassQualityChanged() => Dispatcher.BeginInvoke(UpdateEffect);
 
     protected override void OnSourceInitialized(EventArgs e)
     {
@@ -167,10 +170,14 @@ internal sealed partial class DockWindow : Window
 
     internal void RefreshGlass() { if (Prefs.Glass) UpdateEffect(); }
 
+    /// <summary>The frost behind the compact dock: only when glass is on, nothing forces it off and the effective quality is not Solid.</summary>
+    internal static bool WantsFrost(bool highContrast, bool collapsed, bool glassSetting, GlassLevel quality) =>
+        !highContrast && !collapsed && glassSetting && quality != GlassLevel.Solid;
+
     private void UpdateEffect()
     {
         _effects.SetKind(Prefs.Effects, !_collapsed && SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast);
-        var frost = !SystemParameters.HighContrast && !_collapsed && Prefs.Glass;
+        var frost = WantsFrost(SystemParameters.HighContrast, _collapsed, Prefs.Glass, GlassQuality.Effective);
         var strongGlass = frost && WindowPlacement.IsZoomed(_app.LastForeground)
             && Displays.MonitorFromWindow(_app.LastForeground, 0) == Display.Handle;
         if (frost != _frost || strongGlass != _strongGlass)

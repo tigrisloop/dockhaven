@@ -124,7 +124,7 @@ public partial class MainWindow
             if (standing) return; // the solid piece the card set up stays
             DockSurface.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, "DockMaterial");
             DockSurface.SetResourceReference(System.Windows.Controls.Border.BorderBrushProperty, "DockBorderMaterial");
-            if (video && _dockGlassOn && _appBehindDock && DockToScreen() is { } location && location.Matrix.HasInverse)
+            if (UsesWallpaperGlassUnderVideo(video, _dockGlassOn, _appBehindDock, quality) && DockToScreen() is { } location && location.Matrix.HasInverse)
             {
                 if (WallpaperGlass.Image is null) WallpaperGlass.Refresh();
                 var transform = location.Matrix;
@@ -141,6 +141,10 @@ public partial class MainWindow
         DockSurface.BorderBrush = GlassLook.Rim;
         if (before != (GlassLook.DockVeil, GlassLook.WindowBehind)) GlassLook.RaiseDockChanged();
     }
+
+    /// <summary>With a video wallpaper the dock wears a wallpaper-coloured glass only when glass is on, an app is behind it and the effective quality is not Solid (Solid stays opaque).</summary>
+    internal static bool UsesWallpaperGlassUnderVideo(bool video, bool glassOn, bool appBehindDock, GlassLevel quality) =>
+        video && glassOn && appBehindDock && quality != GlassLevel.Solid;
 
     private void RefreshLiveDockGlass()
     {
