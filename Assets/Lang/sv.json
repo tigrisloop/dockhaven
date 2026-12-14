@@ -1036,5 +1036,19 @@
  "FilesTransferItems": "{0} objekt",
  "FilesTransferActive": "{0} överföringar fungerar",
  "FilesTransferTitle": "Överföringar",
- "AboutGetSetup": "Skaffa den senaste installationen (välj Portable)"
+ "AboutGetSetup": "Skaffa den senaste installationen (välj Portable)",
+ "GlassQuality": "Glaskvalitet",
+ "GlassQualityHelp": "Hur genomskinliga fönster och menyer är. Solid används automatiskt när Windows-transparens är avstängd, i hög kontrast, i batterisparläge eller om skärmen inte kan fångas.",
+ "GlassFull": "Helt glas",
+ "GlassFrosted": "Frostade",
+ "GlassSolid": "Solid",
+ "CatCoat": "Kattrock",
+ "CatCoatGinger": "Ingefära",
+ "CatCoatTuxedo": "Smoking",
+ "CatCoatSilver": "Silver",
+ "CatActivity": "Kattaktivitet",
+ "CatActivityHelp": "Tyst: promenader och vilar. Lekfull: följer även pekaren och reagerar på en USB-enhet eller en färdig överföring. Av: katten förblir stilla, som den gör när Windows-animationer är avstängda.",
+ "CatActivityQuiet": "Tyst",
+ "CatActivityPlayful": "Lekfull",
+ "CatActivityOff": "Av (fortfarande)"
 }

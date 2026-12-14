@@ -1036,5 +1036,19 @@
  "FilesTransferItems": "{0} elementer",
  "FilesTransferActive": "{0} overførsler fungerer",
  "FilesTransferTitle": "Overførsler",
- "AboutGetSetup": "Få den seneste opsætning (vælg Bærbar)"
+ "AboutGetSetup": "Få den seneste opsætning (vælg Bærbar)",
+ "GlassQuality": "Glas kvalitet",
+ "GlassQualityHelp": "Hvor gennemsigtige vinduer og menuer er. Solid bruges automatisk, når Windows-gennemsigtighed er slukket, i høj kontrast, i batterisparefunktion, eller hvis skærmen ikke kan fanges.",
+ "GlassFull": "Fuldt glas",
+ "GlassFrosted": "Frostet",
+ "GlassSolid": "Solid",
+ "CatCoat": "Kattefrakke",
+ "CatCoatGinger": "Ingefær",
+ "CatCoatTuxedo": "Tuxedo",
+ "CatCoatSilver": "Sølv",
+ "CatActivity": "Katteaktivitet",
+ "CatActivityHelp": "Stille: gåture og hvile. Legsom: følger også markøren og reagerer på et USB-drev eller en færdig overførsel. Fra: Katten forbliver stille, som den gør, når Windows-animationer er slukket.",
+ "CatActivityQuiet": "Stille",
+ "CatActivityPlayful": "legende",
+ "CatActivityOff": "Slukket (stadig)"
 }

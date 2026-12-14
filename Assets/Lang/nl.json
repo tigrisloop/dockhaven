@@ -1035,5 +1035,19 @@
  "FilesTransferItems": "{0} artikelen",
  "FilesTransferActive": "{0} overdrachten werken",
  "FilesTransferTitle": "Overdrachten",
- "AboutGetSetup": "Verkrijg de nieuwste installatie (kies Draagbaar)"
+ "AboutGetSetup": "Verkrijg de nieuwste installatie (kies Draagbaar)",
+ "GlassQuality": "Glaskwaliteit",
+ "GlassQualityHelp": "Hoe doorzichtige vensters en menu's zijn. Effen wordt automatisch gebruikt wanneer de Windows-transparantie is uitgeschakeld, bij hoog contrast, bij batterijbesparing of als het scherm niet kan worden vastgelegd.",
+ "GlassFull": "Vol glas",
+ "GlassFrosted": "Berijpt",
+ "GlassSolid": "Solide",
+ "CatCoat": "Kattenjas",
+ "CatCoatGinger": "Gember",
+ "CatCoatTuxedo": "Smoking",
+ "CatCoatSilver": "Zilver",
+ "CatActivity": "Kattenactiviteit",
+ "CatActivityHelp": "Stil: wandelingen en rust. Speels: volgt ook de aanwijzer en reageert op een USB-stick of een voltooide overdracht. Uit: de kat blijft stil, net als wanneer Windows-animaties zijn uitgeschakeld.",
+ "CatActivityQuiet": "Rustig",
+ "CatActivityPlayful": "Speels",
+ "CatActivityOff": "Uit (nog steeds)"
 }

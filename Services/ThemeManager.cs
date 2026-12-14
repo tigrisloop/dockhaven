@@ -10,6 +10,12 @@ public static class ThemeManager
     private static ResourceDictionary? _style;
     private static string _styleId = ThemeStyles.Glass;
     private static readonly ResourceDictionary Materials = new();
+    private static double _opacity = 0.9;
+
+    static ThemeManager() => GlassQuality.Changed += () => Application.Current?.Dispatcher.BeginInvoke(() =>
+    {
+        if (_palette is not null) SetSurfaceOpacity(_opacity);
+    });
 
     /// <summary>The style last applied ("glass", "black"…).</summary>
     public static string CurrentStyle => _styleId;
@@ -26,6 +32,7 @@ public static class ThemeManager
         var look = ThemeStyles.Find(style ?? _styleId);
         if (look.Id != ThemeStyles.Glass) theme = look.Base;
         CurrentTheme = theme;
+        GlassQuality.Hook();
         var source = $"/Dockhaven;component/Design/Palettes/{theme}.xaml";
         var dictionaries = Application.Current.Resources.MergedDictionaries;
         if (_palette?.Source?.OriginalString != source)
@@ -59,11 +66,15 @@ public static class ThemeManager
     {
         if (!double.IsFinite(opacity) || opacity is < 0 or > 1) throw new ArgumentOutOfRangeException(nameof(opacity));
         if (_palette is null) throw new InvalidOperationException("The theme must be initialized before its materials.");
+        _opacity = opacity;
         var alpha = (byte)Math.Round(opacity * 255);
+        var level = GlassQuality.Effective;
+        var dense = GlassQuality.DenseAlpha(CurrentTheme, level);
+        GlassQuality.WriteTo(Materials, CurrentTheme, level, opacity);
         var settings = ((SolidColorBrush)_palette["SettingsBackground"]).Color;
         // Glass style (dark): the window wears the same grey frost as the dock and the cards, not a flat palette colour.
-        if (_styleId == ThemeStyles.Glass && settings.R < 0x60 && settings.G < 0x60 && settings.B < 0x60) settings = Color.FromRgb(0x26, 0x26, 0x2B);
-        settings.A = Math.Max(alpha, (byte)0x66); // the Settings window stays readable even at 0%, so you can always change it back
+        if (_styleId == ThemeStyles.Glass) settings = GlassQuality.Tint(CurrentTheme);
+        settings.A = Math.Max(alpha, dense); // text surfaces stay readable even at 0%, over any wallpaper (4.5:1)
         var settingsBrush = new SolidColorBrush(settings);
         settingsBrush.Freeze();
         Materials["SettingsGlassMaterial"] = settingsBrush;
@@ -75,12 +86,21 @@ public static class ThemeManager
             {
                 var color = stop.Color;
                 // Menus are frosted, not see-through: whatever is behind them must never read through the text.
-                color.A = key == "MenuMaterial" ? Math.Max(alpha, (byte)0xE0) : alpha;
+                color.A = key == "MenuMaterial" ? Math.Max(alpha, GlassQuality.MenuAlpha(CurrentTheme, level)) : GlassQuality.DockAlpha(level, alpha);
                 stop.Color = color;
             }
             material.Freeze();
             Materials[key] = material;
         }
+        // Popups and the frosted side panels carry text: their tint never gets thinner than the dense tint of the level.
+        var popupFloor = level == GlassLevel.Solid ? (byte)0xFF : Math.Max(dense, (byte)0xF0);
+        var popup = ((LinearGradientBrush)(_style is not null && _style.Contains("WidgetPopupFill") ? _style["WidgetPopupFill"] : _palette["WidgetPopupFill"])).Clone();
+        foreach (var stop in popup.GradientStops) { var color = stop.Color; color.A = Math.Max(color.A, popupFloor); stop.Color = color; }
+        popup.Freeze();
+        Materials["WidgetPopupFill"] = popup;
+        var frost = (Color)(_style is not null && _style.Contains("PanelFrostTint") ? _style["PanelFrostTint"] : _palette["PanelFrostTint"]);
+        frost.A = Math.Max(frost.A, dense);
+        Materials["PanelFrostTint"] = frost;
         MaterialsChanged?.Invoke(null, EventArgs.Empty);
     }
 }

@@ -1036,5 +1036,19 @@
  "FilesTransferItems": "{0} elem",
  "FilesTransferActive": "{0} transzfer működik",
  "FilesTransferTitle": "Átigazolások",
- "AboutGetSetup": "Szerezze be a legújabb beállításokat (válassza a Hordozható lehetőséget)"
+ "AboutGetSetup": "Szerezze be a legújabb beállításokat (válassza a Hordozható lehetőséget)",
+ "GlassQuality": "Üveg minőség",
+ "GlassQualityHelp": "Milyen átlátszóak az ablakok és a menük. A Szilárd érték automatikusan használatos, ha a Windows átlátszósága ki van kapcsolva, nagy kontrasztú, akkumulátorkímélő módban, vagy ha a képernyőt nem lehet rögzíteni.",
+ "GlassFull": "Teli pohár",
+ "GlassFrosted": "Fagyos",
+ "GlassSolid": "Szilárd",
+ "CatCoat": "Macskakabát",
+ "CatCoatGinger": "Gyömbér",
+ "CatCoatTuxedo": "Szmoking",
+ "CatCoatSilver": "Ezüst",
+ "CatActivity": "Macska tevékenység",
+ "CatActivityHelp": "Csendes: séta és pihenés. Játékos: követi a mutatót, és reagál az USB-meghajtóra vagy a kész átvitelre. Ki: a macska mozdulatlan marad, ahogy akkor is, ha a Windows animációi ki vannak kapcsolva.",
+ "CatActivityQuiet": "Csendes",
+ "CatActivityPlayful": "Játékos",
+ "CatActivityOff": "Ki (még mindig)"
 }

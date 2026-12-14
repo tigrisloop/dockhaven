@@ -22,6 +22,8 @@ public sealed class ApplicationPreferences
         Current = settings;
         LoadError = null;
         UiText.Current.SetLanguage(settings.Language);
+        GlassQuality.Set(settings.GlassQuality);
+        CatOptions.Set(settings.CatCoat, settings.CatActivity);
         ThemeManager.Apply(settings.Theme, settings.SurfaceOpacity, settings.Style);
         Changed?.Invoke(this, EventArgs.Empty);
         return null;

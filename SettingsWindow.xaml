@@ -281,6 +281,36 @@
                                         AutomationProperties.Name="{local:Loc MagnifyScale}"
                                         ValueChanged="MagnifySlider_ValueChanged" />
                             </StackPanel>
+                            <!-- Glass quality and the cat -->
+                            <Border Style="{StaticResource SettingsRow}" Margin="0,18,0,0"><DockPanel>
+                                <ComboBox x:Name="GlassQualityBox" DockPanel.Dock="Right" Width="130" SelectedIndex="0"
+                                          AutomationProperties.Name="{local:Loc GlassQuality}" AutomationProperties.HelpText="{local:Loc GlassQualityHelp}"
+                                          SelectionChanged="GlassCat_Changed">
+                                    <ComboBoxItem Content="{local:Loc GlassFull}" />
+                                    <ComboBoxItem Content="{local:Loc GlassFrosted}" />
+                                    <ComboBoxItem Content="{local:Loc GlassSolid}" />
+                                </ComboBox>
+                                <TextBlock Text="{local:Loc GlassQuality}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc GlassQualityHelp}" />
+                            </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <ComboBox x:Name="CatCoatBox" DockPanel.Dock="Right" Width="130" SelectedIndex="0"
+                                          AutomationProperties.Name="{local:Loc CatCoat}" SelectionChanged="GlassCat_Changed">
+                                    <ComboBoxItem Content="{local:Loc CatCoatGinger}" />
+                                    <ComboBoxItem Content="{local:Loc CatCoatTuxedo}" />
+                                    <ComboBoxItem Content="{local:Loc CatCoatSilver}" />
+                                </ComboBox>
+                                <TextBlock Text="{local:Loc CatCoat}" Style="{StaticResource SettingsRowLabel}" />
+                            </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <ComboBox x:Name="CatActivityBox" DockPanel.Dock="Right" Width="130" SelectedIndex="1"
+                                          AutomationProperties.Name="{local:Loc CatActivity}" AutomationProperties.HelpText="{local:Loc CatActivityHelp}"
+                                          SelectionChanged="GlassCat_Changed">
+                                    <ComboBoxItem Content="{local:Loc CatActivityQuiet}" />
+                                    <ComboBoxItem Content="{local:Loc CatActivityPlayful}" />
+                                    <ComboBoxItem Content="{local:Loc CatActivityOff}" />
+                                </ComboBox>
+                                <TextBlock Text="{local:Loc CatActivity}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc CatActivityHelp}" />
+                            </DockPanel></Border>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>

@@ -1046,5 +1046,19 @@
  "FilesTransferItems": "{0} stavki",
  "FilesTransferActive": "{0} prijenosi rade",
  "FilesTransferTitle": "Transferi",
- "AboutGetSetup": "Preuzmite najnovije postavke (odaberite Prijenosni)"
+ "AboutGetSetup": "Preuzmite najnovije postavke (odaberite Prijenosni)",
+ "GlassQuality": "Kvaliteta stakla",
+ "GlassQualityHelp": "Kako su prozori i izbornici prozirni. Čvrsto se koristi automatski kada je prozirnost sustava Windows isključena, u visokom kontrastu, u režimu štednje baterije ili ako se zaslon ne može snimiti.",
+ "GlassFull": "Puna čaša",
+ "GlassFrosted": "Zaleđeno",
+ "GlassSolid": "Čvrsto",
+ "CatCoat": "Mačji kaput",
+ "CatCoatGinger": "đumbir",
+ "CatCoatTuxedo": "smoking",
+ "CatCoatSilver": "Srebro",
+ "CatActivity": "Aktivnost mačke",
+ "CatActivityHelp": "Tiho: hoda i odmara se. Razigran: također prati pokazivač i reagira na USB pogon ili završen prijenos. Isključeno: mačka ostaje mirna, kao i kad su Windows animacije isključene.",
+ "CatActivityQuiet": "Tiho",
+ "CatActivityPlayful": "Zaigrano",
+ "CatActivityOff": "Isključeno (i dalje)"
 }

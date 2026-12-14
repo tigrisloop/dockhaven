@@ -1027,5 +1027,19 @@
  "FilesTransferItems": "{0} รายการ",
  "FilesTransferActive": "{0} การถ่ายโอนทำงาน",
  "FilesTransferTitle": "การโอน",
- "AboutGetSetup": "รับการตั้งค่าล่าสุด (เลือกแบบพกพา)"
+ "AboutGetSetup": "รับการตั้งค่าล่าสุด (เลือกแบบพกพา)",
+ "GlassQuality": "คุณภาพแก้ว",
+ "GlassQualityHelp": "หน้าต่างและเมนูที่มองทะลุได้เป็นอย่างไร Solid ถูกใช้โดยอัตโนมัติเมื่อปิดความโปร่งใสของ Windows, คอนทราสต์สูง, ในโหมดประหยัดแบตเตอรี่ หรือหากไม่สามารถจับภาพหน้าจอได้",
+ "GlassFull": "กระจกเต็ม",
+ "GlassFrosted": "ฝ้า",
+ "GlassSolid": "แข็ง",
+ "CatCoat": "เสื้อแมว",
+ "CatCoatGinger": "ขิง",
+ "CatCoatTuxedo": "ทักซิโด้",
+ "CatCoatSilver": "เงิน",
+ "CatActivity": "กิจกรรมแมว",
+ "CatActivityHelp": "เงียบ: เดินและพักผ่อน สนุกสนาน: ติดตามตัวชี้และตอบสนองต่อไดรฟ์ USB หรือการถ่ายโอนที่เสร็จสิ้นแล้ว ปิด: แมวจะอยู่นิ่ง เช่นเดียวกับเมื่อปิดภาพเคลื่อนไหวของ Windows",
+ "CatActivityQuiet": "เงียบ",
+ "CatActivityPlayful": "ขี้เล่น",
+ "CatActivityOff": "ปิด (ยังคง)"
 }

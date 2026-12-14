@@ -1045,5 +1045,19 @@
  "FilesTransferItems": "{0} položiek",
  "FilesTransferActive": "{0} prevody fungujú",
  "FilesTransferTitle": "Prestupy",
- "AboutGetSetup": "Získajte najnovšie nastavenie (vyberte Prenosné)"
+ "AboutGetSetup": "Získajte najnovšie nastavenie (vyberte Prenosné)",
+ "GlassQuality": "Kvalita skla",
+ "GlassQualityHelp": "Ako sú priehľadné okná a ponuky. Neprerušované sa používa automaticky, keď je priehľadnosť systému Windows vypnutá, vysoký kontrast, šetrič batérie alebo ak nie je možné zachytiť obrazovku.",
+ "GlassFull": "Plné sklo",
+ "GlassFrosted": "Matné",
+ "GlassSolid": "Pevné",
+ "CatCoat": "Kabát pre mačky",
+ "CatCoatGinger": "Zázvor",
+ "CatCoatTuxedo": "Smoking",
+ "CatCoatSilver": "Strieborná",
+ "CatActivity": "Činnosť mačiek",
+ "CatActivityHelp": "Ticho: prechádzky a odpočinok. Hravé: sleduje aj ukazovateľ a reaguje na USB kľúč alebo dokončený prenos. Vypnuté: mačka zostane nehybná, ako to robí, keď sú vypnuté animácie systému Windows.",
+ "CatActivityQuiet": "Ticho",
+ "CatActivityPlayful": "Hravé",
+ "CatActivityOff": "Vypnuté (stále)"
 }

@@ -1037,5 +1037,19 @@
  "FilesTransferItems": "{0} éléments",
  "FilesTransferActive": "{0} transferts en cours",
  "FilesTransferTitle": "Transferts",
- "AboutGetSetup": "Obtenez la dernière configuration (choisissez Portable)"
+ "AboutGetSetup": "Obtenez la dernière configuration (choisissez Portable)",
+ "GlassQuality": "Qualité du verre",
+ "GlassQualityHelp": "Dans quelle mesure les fenêtres et les menus sont transparents. Solid est utilisé automatiquement lorsque la transparence de Windows est désactivée, en cas de contraste élevé, en mode économiseur de batterie ou si l'écran ne peut pas être capturé.",
+ "GlassFull": "Verre plein",
+ "GlassFrosted": "Givré",
+ "GlassSolid": "Solide",
+ "CatCoat": "Manteau pour chat",
+ "CatCoatGinger": "Gingembre",
+ "CatCoatTuxedo": "Smoking",
+ "CatCoatSilver": "Argent",
+ "CatActivity": "Activité du chat",
+ "CatActivityHelp": "Calme : promenades et repos. Ludique : suit également le pointeur et réagit à une clé USB ou à un transfert terminé. Désactivé : le chat reste immobile, comme lorsque les animations Windows sont désactivées.",
+ "CatActivityQuiet": "Calme",
+ "CatActivityPlayful": "Ludique",
+ "CatActivityOff": "Éteint (toujours)"
 }

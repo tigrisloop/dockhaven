@@ -1027,5 +1027,19 @@
  "FilesTransferItems": "{0} 個のアイテム",
  "FilesTransferActive": "{0} 転送は動作中です",
  "FilesTransferTitle": "転送",
- "AboutGetSetup": "最新のセットアップを入手します (ポータブルを選択)"
+ "AboutGetSetup": "最新のセットアップを入手します (ポータブルを選択)",
+ "GlassQuality": "ガラスの品質",
+ "GlassQualityHelp": "窓やメニューの透け具合。 Windows の透明度がオフになっている場合、高コントラストの場合、バッテリー セーバーの場合、または画面をキャプチャできない場合は、ソリッドが自動的に使用されます。",
+ "GlassFull": "フルグラス",
+ "GlassFrosted": "つや消し",
+ "GlassSolid": "固体",
+ "CatCoat": "キャットコート",
+ "CatCoatGinger": "ジンジャー",
+ "CatCoatTuxedo": "タキシード",
+ "CatCoatSilver": "シルバー",
+ "CatActivity": "猫のアクティビティ",
+ "CatActivityHelp": "静か：散歩と休憩。遊び心: ポインタに従い、USB ドライブや転送の完了にも反応します。オフ: Windows アニメーションがオフの場合と同様に、猫は静止したままになります。",
+ "CatActivityQuiet": "静か",
+ "CatActivityPlayful": "遊び心たっぷり",
+ "CatActivityOff": "オフ (静止)"
 }

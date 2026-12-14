@@ -1036,5 +1036,19 @@
  "FilesTransferItems": "{0} kohdetta",
  "FilesTransferActive": "{0} siirrot toimivat",
  "FilesTransferTitle": "Siirrot",
- "AboutGetSetup": "Hanki uusimmat asetukset (valitse Kannettava)"
+ "AboutGetSetup": "Hanki uusimmat asetukset (valitse Kannettava)",
+ "GlassQuality": "Lasin laatu",
+ "GlassQualityHelp": "Kuinka läpinäkyvät ikkunat ja valikot ovat. Kiinteää käytetään automaattisesti, kun Windowsin läpinäkyvyys ei ole käytössä, kontrasti on suuri, virransäästötilassa tai jos näyttöä ei voi kaapata.",
+ "GlassFull": "Täysi lasi",
+ "GlassFrosted": "Himmeä",
+ "GlassSolid": "Kiinteä",
+ "CatCoat": "Kissan takki",
+ "CatCoatGinger": "Inkivääri",
+ "CatCoatTuxedo": "Tuxedo",
+ "CatCoatSilver": "Hopeaa",
+ "CatActivity": "Kissan toimintaa",
+ "CatActivityHelp": "Hiljainen: kävelee ja lepää. Leikkisä: seuraa myös osoitinta ja reagoi USB-asemaan tai valmiiseen siirtoon. Pois päältä: kissa pysyy paikallaan, kuten se tekee, kun Windows-animaatiot ovat pois päältä.",
+ "CatActivityQuiet": "Hiljainen",
+ "CatActivityPlayful": "Leikkisä",
+ "CatActivityOff": "Pois (vielä)"
 }

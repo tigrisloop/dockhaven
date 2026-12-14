@@ -1027,5 +1027,19 @@
  "FilesTransferItems": "{0} item",
  "FilesTransferActive": "{0} pemindahan berfungsi",
  "FilesTransferTitle": "Pemindahan",
- "AboutGetSetup": "Dapatkan persediaan terkini (pilih Mudah Alih)"
+ "AboutGetSetup": "Dapatkan persediaan terkini (pilih Mudah Alih)",
+ "GlassQuality": "Kualiti kaca",
+ "GlassQualityHelp": "Bagaimana tetingkap dan menu tembus pandang. Pepejal digunakan secara automatik apabila ketelusan Windows dimatikan, dalam kontras tinggi, dalam penjimat bateri, atau jika skrin tidak boleh ditangkap.",
+ "GlassFull": "Gelas penuh",
+ "GlassFrosted": "beku",
+ "GlassSolid": "Padat",
+ "CatCoat": "Kot kucing",
+ "CatCoatGinger": "halia",
+ "CatCoatTuxedo": "Tuxedo",
+ "CatCoatSilver": "Perak",
+ "CatActivity": "Aktiviti kucing",
+ "CatActivityHelp": "Tenang: berjalan dan berehat. Suka bermain: turut mengikut penunjuk dan bertindak balas kepada pemacu USB atau pemindahan selesai. Mati: kucing kekal diam, seperti yang berlaku apabila animasi Windows dimatikan.",
+ "CatActivityQuiet": "senyap",
+ "CatActivityPlayful": "suka bermain",
+ "CatActivityOff": "Mati (pegun)"
 }

@@ -1027,5 +1027,19 @@
  "FilesTransferItems": "{0} 항목",
  "FilesTransferActive": "{0} 환승 작업 중",
  "FilesTransferTitle": "환승",
- "AboutGetSetup": "최신 설정 가져오기(휴대용 선택)"
+ "AboutGetSetup": "최신 설정 가져오기(휴대용 선택)",
+ "GlassQuality": "유리 품질",
+ "GlassQualityHelp": "투명창과 메뉴가 어떻게 보이는지. 단색은 Windows 투명도가 꺼진 경우, 고대비, 배터리 절약 모드 또는 화면을 캡처할 수 없는 경우 자동으로 사용됩니다.",
+ "GlassFull": "전체 유리",
+ "GlassFrosted": "서리로 덥은",
+ "GlassSolid": "솔리드",
+ "CatCoat": "고양이 코트",
+ "CatCoatGinger": "생강",
+ "CatCoatTuxedo": "턱시도",
+ "CatCoatSilver": "실버",
+ "CatActivity": "고양이 활동",
+ "CatActivityHelp": "조용함: 산책하고 휴식을 취합니다. 장난기: 포인터를 따라가며 USB 드라이브 또는 완료된 전송에 반응합니다. 끄기: Windows 애니메이션이 꺼져 있을 때처럼 고양이가 가만히 있습니다.",
+ "CatActivityQuiet": "조용함",
+ "CatActivityPlayful": "놀기 좋아하는",
+ "CatActivityOff": "꺼짐(여전히)"
 }

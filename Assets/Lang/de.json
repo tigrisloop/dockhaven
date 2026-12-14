@@ -1037,5 +1037,19 @@
  "FilesTransferItems": "{0} Artikel",
  "FilesTransferActive": "{0} Übertragungen funktionieren",
  "FilesTransferTitle": "Überweisungen",
- "AboutGetSetup": "Holen Sie sich das neueste Setup (wählen Sie Portable)"
+ "AboutGetSetup": "Holen Sie sich das neueste Setup (wählen Sie Portable)",
+ "GlassQuality": "Glasqualität",
+ "GlassQualityHelp": "Wie durchsichtig Fenster und Menüs sind. Solid wird automatisch verwendet, wenn die Windows-Transparenz ausgeschaltet ist, bei hohem Kontrast, im Energiesparmodus oder wenn der Bildschirm nicht erfasst werden kann.",
+ "GlassFull": "Volles Glas",
+ "GlassFrosted": "Mattiert",
+ "GlassSolid": "Solide",
+ "CatCoat": "Katzenmantel",
+ "CatCoatGinger": "Ingwer",
+ "CatCoatTuxedo": "Smoking",
+ "CatCoatSilver": "Silber",
+ "CatActivity": "Katzenaktivität",
+ "CatActivityHelp": "Ruhig: Spaziergänge und Ruhe. Spielerisch: Folgt auch dem Zeiger und reagiert auf einen USB-Stick oder eine abgeschlossene Übertragung. Aus: Die Katze bleibt still, wie auch bei ausgeschalteten Windows-Animationen.",
+ "CatActivityQuiet": "Ruhig",
+ "CatActivityPlayful": "Verspielt",
+ "CatActivityOff": "Aus (immer noch)"
 }

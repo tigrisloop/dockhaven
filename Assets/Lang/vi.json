@@ -1036,5 +1036,19 @@
  "FilesTransferItems": "{0} mục",
  "FilesTransferActive": "{0} chuyển khoản đang hoạt động",
  "FilesTransferTitle": "chuyển nhượng",
- "AboutGetSetup": "Nhận thiết lập mới nhất (chọn Portable)"
+ "AboutGetSetup": "Nhận thiết lập mới nhất (chọn Portable)",
+ "GlassQuality": "Chất lượng kính",
+ "GlassQualityHelp": "Cửa sổ và menu trong suốt trông như thế nào. Solid được sử dụng tự động khi độ trong suốt của Windows tắt, độ tương phản cao, trong trình tiết kiệm pin hoặc nếu không thể chụp màn hình.",
+ "GlassFull": "Kính đầy đủ",
+ "GlassFrosted": "mờ",
+ "GlassSolid": "chất rắn",
+ "CatCoat": "Áo khoác mèo",
+ "CatCoatGinger": "gừng",
+ "CatCoatTuxedo": "tuxedo",
+ "CatCoatSilver": "Bạc",
+ "CatActivity": "Hoạt động của mèo",
+ "CatActivityHelp": "Im lặng: đi lại và nghỉ ngơi. Vui tươi: cũng đi theo con trỏ và phản ứng với ổ USB hoặc quá trình truyền hoàn tất. Tắt: con mèo vẫn đứng yên, giống như khi tắt hoạt ảnh của Windows.",
+ "CatActivityQuiet": "Yên tĩnh",
+ "CatActivityPlayful": "vui tươi",
+ "CatActivityOff": "Tắt (vẫn)"
 }

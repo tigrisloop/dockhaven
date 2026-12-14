@@ -1056,5 +1056,19 @@
  "FilesTransferItems": "{0} elementy",
  "FilesTransferActive": "{0} transfery działają",
  "FilesTransferTitle": "Transfery",
- "AboutGetSetup": "Pobierz najnowszą konfigurację (wybierz Przenośny)"
+ "AboutGetSetup": "Pobierz najnowszą konfigurację (wybierz Przenośny)",
+ "GlassQuality": "Jakość szkła",
+ "GlassQualityHelp": "Jak przezroczyste są okna i menu. Opcja Stałe jest używana automatycznie, gdy przezroczystość systemu Windows jest wyłączona, przy dużym kontraście, w trybie oszczędzania baterii lub gdy nie można przechwycić ekranu.",
+ "GlassFull": "Pełne szkło",
+ "GlassFrosted": "Matowe",
+ "GlassSolid": "Solidne",
+ "CatCoat": "Płaszcz dla kota",
+ "CatCoatGinger": "Imbir",
+ "CatCoatTuxedo": "Smoking",
+ "CatCoatSilver": "Srebro",
+ "CatActivity": "Aktywność kota",
+ "CatActivityHelp": "Cichy: chodzi i odpoczywa. Zabawny: również podąża za wskaźnikiem i reaguje na dysk USB lub zakończony transfer. Wył.: kot pozostaje nieruchomy, tak jak wtedy, gdy animacje systemu Windows są wyłączone.",
+ "CatActivityQuiet": "Cicho",
+ "CatActivityPlayful": "Zabawny",
+ "CatActivityOff": "Wyłączone (nadal)"
 }

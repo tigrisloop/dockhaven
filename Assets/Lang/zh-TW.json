@@ -1027,5 +1027,19 @@
  "FilesTransferItems": "{0} 項目",
  "FilesTransferActive": "{0} 轉移工作",
  "FilesTransferTitle": "接送服務",
- "AboutGetSetup": "取得最新設定（選擇便攜式）"
+ "AboutGetSetup": "取得最新設定（選擇便攜式）",
+ "GlassQuality": "玻璃品質",
+ "GlassQualityHelp": "視窗和菜單是多麼透明。當 Windows 透明度關閉、高對比度、省電模式或無法擷取螢幕時，會自動使用純色。",
+ "GlassFull": "全玻璃",
+ "GlassFrosted": "磨砂",
+ "GlassSolid": "固體",
+ "CatCoat": "貓外套",
+ "CatCoatGinger": "薑",
+ "CatCoatTuxedo": "燕尾服",
+ "CatCoatSilver": "銀牌",
+ "CatActivity": "貓的活動",
+ "CatActivityHelp": "安靜：行走、休息。有趣：還可以跟隨指針並對 USB 驅動器或完成的傳輸做出反應。關閉：貓保持靜止，就像 Windows 動畫關閉時一樣。",
+ "CatActivityQuiet": "安靜",
+ "CatActivityPlayful": "俏皮",
+ "CatActivityOff": "關閉（仍然）"
 }

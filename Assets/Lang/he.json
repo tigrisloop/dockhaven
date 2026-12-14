@@ -1043,5 +1043,19 @@
  "FilesTransferItems": "{0} פריטים",
  "FilesTransferActive": "{0} העברות עובדות",
  "FilesTransferTitle": "העברות",
- "AboutGetSetup": "קבל את ההגדרה העדכנית ביותר (בחר נייד)"
+ "AboutGetSetup": "קבל את ההגדרה העדכנית ביותר (בחר נייד)",
+ "GlassQuality": "איכות זכוכית",
+ "GlassQualityHelp": "עד כמה חלונות ותפריטים שקופים. Solid משמש באופן אוטומטי כאשר השקיפות של Windows כבויה, בניגודיות גבוהה, בחיסכון בסוללה, או אם לא ניתן ללכוד את המסך.",
+ "GlassFull": "כוס מלאה",
+ "GlassFrosted": "חלבית",
+ "GlassSolid": "מוצק",
+ "CatCoat": "מעיל חתול",
+ "CatCoatGinger": "ג'ינג'ר",
+ "CatCoatTuxedo": "טוקסידו",
+ "CatCoatSilver": "כסף",
+ "CatActivity": "פעילות חתולים",
+ "CatActivityHelp": "שקט: הליכה ומנוחה. שובב: גם עוקב אחר המצביע ומגיב לכונן USB או להעברה שהסתיימה. כבוי: החתול נשאר דומם, כפי שהוא עושה כאשר הנפשות של Windows כבויות.",
+ "CatActivityQuiet": "שקט",
+ "CatActivityPlayful": "שובב",
+ "CatActivityOff": "כבוי (עדיין)"
 }

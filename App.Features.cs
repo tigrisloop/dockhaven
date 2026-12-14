@@ -83,6 +83,8 @@ public partial class App
         if (Prefs.Arabic && features.Current.Language != AppLanguage.Arabic)
             features.Save(features.Current with { Language = AppLanguage.Arabic });
         UiText.Current.SetLanguage(Prefs.Arabic ? AppLanguage.Arabic : features.Current.Language);
+        GlassQuality.Set(features.Current.GlassQuality);
+        CatOptions.Set(features.Current.CatCoat, features.Current.CatActivity);
         ThemeManager.Apply(features.Current.Theme, features.Current.SurfaceOpacity, features.Current.Style);
         var dock = new MainWindow(features);
         _featureDock = dock;

@@ -27,7 +27,8 @@ public sealed class EffectsLayer : Grid
 
     public void SetKind(string? value, bool allowed)
     {
-        var active = allowed ? ReadKinds(value).ToHashSet() : [];
+        // Without animation (Windows reduced motion, battery saver, full screen, hidden dock) only the cat stays, as a still pose.
+        var active = ReadKinds(value).Where(name => allowed || name == "pet").ToHashSet();
         foreach (var name in _layers.Keys.Except(active).ToArray())
         {
             var layer = _layers[name];
@@ -37,11 +38,14 @@ public sealed class EffectsLayer : Grid
         }
         foreach (var name in active)
         {
-            if (_layers.ContainsKey(name)) continue;
-            var layer = new DockParticleEffect();
-            _layers.Add(name, layer);
-            Children.Add(layer);
-            layer.SetKind(name);
+            if (!_layers.TryGetValue(name, out var layer))
+            {
+                layer = new DockParticleEffect();
+                _layers.Add(name, layer);
+                Children.Add(layer);
+                layer.SetKind(name);
+            }
+            layer.Still = !allowed;
         }
     }
 }
@@ -65,7 +69,9 @@ internal sealed class DockParticleEffect : Canvas
     private string _kind = "off";
     private double _nextBurst;
     private DockCat? _pet;
-    private double _petX, _petSpeed = 0.9, _petPause;
+    private CatBrain? _brain;
+    private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
+    private bool _still, _locked;
 
     public DockParticleEffect()
     {
@@ -73,6 +79,20 @@ internal sealed class DockParticleEffect : Canvas
         ClipToBounds = true;
         _timer.Tick += (_, _) => Step();
         IsVisibleChanged += (_, _) => Update();
+        SizeChanged += (_, _) => { if (_kind == "pet") Update(); };
+        Unloaded += (_, _) => ReleasePet();
+    }
+
+    /// <summary>True when the layer must not animate: the cat then shows a single still pose.</summary>
+    internal bool Still
+    {
+        get => _still;
+        set
+        {
+            if (_still == value) return;
+            _still = value;
+            Update();
+        }
     }
 
     /// <summary>Switches the effect ("off" and unknown names stop it).</summary>
@@ -81,15 +101,47 @@ internal sealed class DockParticleEffect : Canvas
         _kind = kind;
         Children.Clear();
         _particles.Clear();
-        _pet = null;
+        ReleasePet();
         _nextBurst = 0;
         Update();
     }
 
     private void Update()
     {
-        if (_kind != "off" && IsVisible) _timer.Start();
-        else _timer.Stop();
+        if (_kind == "off" || !IsVisible || _locked) { _timer.Stop(); return; }
+        if (_kind != "pet") { _timer.Start(); return; }
+        Step(); // draws the cat once (a still pose needs nothing more) and sets the rate it wants
+        if (_brain?.TickMilliseconds is null or 0) _timer.Stop();
+        else _timer.Start();
+    }
+
+    private void ReleasePet()
+    {
+        if (_pet is null) return;
+        _pet = null;
+        _brain = null;
+        CatOptions.Reacted -= OnCatEvent;
+        CatOptions.Changed -= OnCatOptions;
+        Microsoft.Win32.SystemEvents.SessionSwitch -= OnSession;
+    }
+
+    private void OnCatEvent(CatEvent kind) => _brain?.Notify(kind, _clock.Elapsed.TotalSeconds);
+
+    private void OnCatOptions()
+    {
+        if (_pet is null) return;
+        _pet.SetCoat(CatOptions.Coat);
+        Update();
+    }
+
+    private void OnSession(object? sender, Microsoft.Win32.SessionSwitchEventArgs e)
+    {
+        var lockedNow = e.Reason is Microsoft.Win32.SessionSwitchReason.SessionLock or Microsoft.Win32.SessionSwitchReason.ConsoleDisconnect
+            or Microsoft.Win32.SessionSwitchReason.RemoteDisconnect;
+        var unlocked = e.Reason is Microsoft.Win32.SessionSwitchReason.SessionUnlock or Microsoft.Win32.SessionSwitchReason.ConsoleConnect
+            or Microsoft.Win32.SessionSwitchReason.RemoteConnect;
+        if (!lockedNow && !unlocked) return;
+        Dispatcher.BeginInvoke(() => { _locked = lockedNow; Update(); });
     }
 
     private double W => Math.Max(ActualWidth, 1);
@@ -614,25 +666,52 @@ internal sealed class DockParticleEffect : Canvas
         var vertical = H > W;
         var size = Math.Min(44, vertical ? W : H);
         var limit = Math.Max(0, (vertical ? H : W) - size);
-        if (_pet is null)
+        var now = _clock.Elapsed.TotalSeconds;
+        if (_pet is null || _brain is null)
         {
-            _pet = new DockCat();
+            _pet = new DockCat(CatOptions.Coat);
+            _brain = new CatBrain(Dice) { Activity = _still ? CatActivity.Off : CatOptions.Activity };
             Children.Add(_pet.View);
-            _petX = Dice.NextDouble() * limit;
+            _brain.Place(Dice.NextDouble() * limit);
+            CatOptions.Hook();
+            CatOptions.Reacted += OnCatEvent;
+            CatOptions.Changed += OnCatOptions;
+            Microsoft.Win32.SystemEvents.SessionSwitch += OnSession;
+            _brain.Notify(CatEvent.FirstAppearance, now);
         }
+        var activity = _still ? CatActivity.Off : CatOptions.Activity;
+        _brain.Activity = activity;
+        var pointer = ReadPointer(vertical, size, out var near);
+        _brain.Tick(now, limit, new CatContext(pointer));
         _pet.View.Width = _pet.View.Height = size;
-        if (_petPause > 0) _petPause--;
-        else
-        {
-            _petX += _petSpeed;
-            if (_petX <= 0 || _petX >= limit) _petSpeed = _petX <= 0 ? Math.Abs(_petSpeed) : -Math.Abs(_petSpeed);
-            if (Dice.Next(220) == 0) _petPause = 40 + Dice.Next(80);
-        }
-        _petX = Math.Clamp(_petX, 0, limit);
-        _pet.Pose(_petSpeed < 0, _petPause == 0, vertical);
-        SetLeft(_pet.View, vertical ? (W - size) / 2 : _petX);
-        SetTop(_pet.View, vertical ? _petX : 0);
+        _pet.Show(_brain, now, vertical);
+        // The cat steps out of the way of a pointer that is right on it, so it never hides a hovered label or menu.
+        _pet.View.Opacity = near && activity != CatActivity.Off ? 0.3 : 1;
+        SetLeft(_pet.View, vertical ? (W - size) / 2 : _brain.Position);
+        SetTop(_pet.View, vertical ? _brain.Position : 0);
+        var interval = _brain.TickMilliseconds;
+        if (interval == 0) _timer.Stop();
+        else if (_timer.Interval.TotalMilliseconds != interval) _timer.Interval = TimeSpan.FromMilliseconds(interval);
     }
+
+    /// <summary>The pointer along the dock (where the cat's start would be to stand under it), or null when it is not over the dock.</summary>
+    private double? ReadPointer(bool vertical, double size, out bool near)
+    {
+        near = false;
+        if (_still || CatOptions.Activity != CatActivity.Playful || !IsVisible || !GetCursorPos(out var cursor)) return null;
+        var point = PointFromScreen(new Point(cursor.X, cursor.Y));
+        if (point.X < -12 || point.Y < -12 || point.X > W + 12 || point.Y > H + 12) return null;
+        var along = (vertical ? point.Y : point.X) - size / 2;
+        near = _brain is not null && Math.Abs(along - _brain.Position) < size * 0.45;
+        return along;
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct NativePoint { public int X, Y; }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool GetCursorPos(out NativePoint point);
 
     private static void Place(Particle particle)
     {

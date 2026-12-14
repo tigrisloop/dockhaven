@@ -1036,5 +1036,19 @@
  "FilesTransferItems": "{0} elementer",
  "FilesTransferActive": "{0} overføringer fungerer",
  "FilesTransferTitle": "Overføringer",
- "AboutGetSetup": "Få det siste oppsettet (velg Bærbar)"
+ "AboutGetSetup": "Få det siste oppsettet (velg Bærbar)",
+ "GlassQuality": "Glasskvalitet",
+ "GlassQualityHelp": "Hvor gjennomsiktige vinduer og menyer er. Solid brukes automatisk når Windows-transparens er av, i høy kontrast, i batterisparing, eller hvis skjermen ikke kan fanges.",
+ "GlassFull": "Fullt glass",
+ "GlassFrosted": "Frostet",
+ "GlassSolid": "Solid",
+ "CatCoat": "Kattefrakk",
+ "CatCoatGinger": "Ingefær",
+ "CatCoatTuxedo": "Smoking",
+ "CatCoatSilver": "Sølv",
+ "CatActivity": "Katteaktivitet",
+ "CatActivityHelp": "Stille: går og hviler. Leken: følger også pekeren og reagerer på en USB-stasjon eller en ferdig overføring. Av: katten forblir i ro, slik den gjør når Windows-animasjoner er av.",
+ "CatActivityQuiet": "Stille",
+ "CatActivityPlayful": "Leken",
+ "CatActivityOff": "Av (fortsatt)"
 }

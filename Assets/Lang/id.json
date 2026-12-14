@@ -1028,5 +1028,19 @@
  "FilesTransferItems": "{0} item",
  "FilesTransferActive": "{0} transfer berfungsi",
  "FilesTransferTitle": "Transfer",
- "AboutGetSetup": "Dapatkan pengaturan terbaru (pilih Portabel)"
+ "AboutGetSetup": "Dapatkan pengaturan terbaru (pilih Portabel)",
+ "GlassQuality": "Kualitas kaca",
+ "GlassQualityHelp": "Betapa tembusnya jendela dan menu. Solid digunakan secara otomatis ketika transparansi Windows mati, kontras tinggi, dalam mode penghemat baterai, atau jika layar tidak dapat diambil.",
+ "GlassFull": "Gelas penuh",
+ "GlassFrosted": "Buram",
+ "GlassSolid": "Padat",
+ "CatCoat": "Mantel kucing",
+ "CatCoatGinger": "Jahe",
+ "CatCoatTuxedo": "Tuksedo",
+ "CatCoatSilver": "Perak",
+ "CatActivity": "Aktivitas kucing",
+ "CatActivityHelp": "Tenang: berjalan dan istirahat. Playful: juga mengikuti penunjuk dan bereaksi terhadap drive USB atau transfer yang telah selesai. Mati: kucing tetap diam, seperti saat animasi Windows mati.",
+ "CatActivityQuiet": "Tenang",
+ "CatActivityPlayful": "Menyenangkan",
+ "CatActivityOff": "Mati (masih)"
 }

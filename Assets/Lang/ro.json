@@ -1046,5 +1046,19 @@
  "FilesTransferItems": "{0} articole",
  "FilesTransferActive": "{0} transferuri funcționează",
  "FilesTransferTitle": "Transferuri",
- "AboutGetSetup": "Obțineți cea mai recentă configurare (alegeți Portable)"
+ "AboutGetSetup": "Obțineți cea mai recentă configurare (alegeți Portable)",
+ "GlassQuality": "Calitate sticla",
+ "GlassQualityHelp": "Cum sunt ferestrele și meniurile transparente. Solid este utilizat automat când transparența Windows este dezactivată, în contrast ridicat, în economisirea bateriei sau dacă ecranul nu poate fi capturat.",
+ "GlassFull": "Pahar plin",
+ "GlassFrosted": "Înghețată",
+ "GlassSolid": "Solid",
+ "CatCoat": "Haina de pisica",
+ "CatCoatGinger": "Ghimbir",
+ "CatCoatTuxedo": "smoking",
+ "CatCoatSilver": "Argint",
+ "CatActivity": "Activitatea pisicilor",
+ "CatActivityHelp": "Liniște: plimbări și odihnă. Jucăuș: urmărește și indicatorul și reacționează la o unitate USB sau la un transfer finalizat. Oprit: pisica rămâne nemișcată, așa cum o face atunci când animațiile Windows sunt oprite.",
+ "CatActivityQuiet": "Liniste",
+ "CatActivityPlayful": "Jucăuș",
+ "CatActivityOff": "oprit (încă)"
 }

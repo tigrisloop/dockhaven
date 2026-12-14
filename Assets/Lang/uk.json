@@ -1056,5 +1056,19 @@
  "FilesTransferItems": "{0} елементів",
  "FilesTransferActive": "{0} переказів працює",
  "FilesTransferTitle": "Трансфери",
- "AboutGetSetup": "Отримайте останню версію (виберіть Portable)"
+ "AboutGetSetup": "Отримайте останню версію (виберіть Portable)",
+ "GlassQuality": "Якість скла",
+ "GlassQualityHelp": "Наскільки прозорі вікна та меню. Суцільний використовується автоматично, коли прозорість Windows вимкнено, висококонтрастний, у режимі економії заряду акумулятора або якщо не вдається зняти екран.",
+ "GlassFull": "Повний стакан",
+ "GlassFrosted": "Матовий",
+ "GlassSolid": "Твердий",
+ "CatCoat": "Котяче пальто",
+ "CatCoatGinger": "імбир",
+ "CatCoatTuxedo": "Смокінг",
+ "CatCoatSilver": "Срібло",
+ "CatActivity": "Діяльність кішки",
+ "CatActivityHelp": "Спокійно: гуляє і відпочиває. Грайливий: також слідує за вказівником і реагує на USB-накопичувач або завершену передачу. Вимкнено: кіт залишається нерухомим, як і коли анімацію Windows вимкнено.",
+ "CatActivityQuiet": "Тихо",
+ "CatActivityPlayful": "Грайливий",
+ "CatActivityOff": "Вимкнено (ще)"
 }

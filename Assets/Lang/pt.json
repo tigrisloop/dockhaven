@@ -1037,5 +1037,19 @@
  "FilesTransferItems": "{0} itens",
  "FilesTransferActive": "{0} transferências funcionando",
  "FilesTransferTitle": "Transferências",
- "AboutGetSetup": "Obtenha a configuração mais recente (escolha Portátil)"
+ "AboutGetSetup": "Obtenha a configuração mais recente (escolha Portátil)",
+ "GlassQuality": "Qualidade do vidro",
+ "GlassQualityHelp": "Como são as janelas e os menus transparentes. Sólido é usado automaticamente quando a transparência do Windows está desativada, em alto contraste, na economia de bateria ou se a tela não puder ser capturada.",
+ "GlassFull": "Copo cheio",
+ "GlassFrosted": "Fosco",
+ "GlassSolid": "Sólido",
+ "CatCoat": "Casaco de gato",
+ "CatCoatGinger": "Gengibre",
+ "CatCoatTuxedo": "Smoking",
+ "CatCoatSilver": "Prata",
+ "CatActivity": "Atividade de gato",
+ "CatActivityHelp": "Tranquilo: caminha e descansa. Lúdico: também segue o ponteiro e reage a uma unidade USB ou a uma transferência concluída. Desligado: o gato fica parado, como acontece quando as animações do Windows estão desligadas.",
+ "CatActivityQuiet": "Silencioso",
+ "CatActivityPlayful": "Brincalhão",
+ "CatActivityOff": "Desligado (ainda)"
 }

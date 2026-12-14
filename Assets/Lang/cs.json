@@ -1046,5 +1046,19 @@
  "FilesTransferItems": "{0} položek",
  "FilesTransferActive": "{0} převody fungují",
  "FilesTransferTitle": "Převody",
- "AboutGetSetup": "Získejte nejnovější nastavení (vyberte Přenosné)"
+ "AboutGetSetup": "Získejte nejnovější nastavení (vyberte Přenosné)",
+ "GlassQuality": "Kvalita skla",
+ "GlassQualityHelp": "Jak jsou průhledná okna a nabídky. Plné se používá automaticky, když je vypnutá průhlednost Windows, vysoký kontrast, v režimu spořiče baterie nebo pokud nelze zachytit obrazovku.",
+ "GlassFull": "Plné sklo",
+ "GlassFrosted": "Ojíněné",
+ "GlassSolid": "Pevné",
+ "CatCoat": "Kočičí kabátek",
+ "CatCoatGinger": "Zázvor",
+ "CatCoatTuxedo": "Smoking",
+ "CatCoatSilver": "Stříbro",
+ "CatActivity": "Kočičí aktivita",
+ "CatActivityHelp": "Ticho: procházky a odpočinek. Hravé: sleduje také ukazatel a reaguje na USB disk nebo dokončený přenos. Vypnuto: kočka zůstane v klidu, stejně jako když jsou vypnuté animace Windows.",
+ "CatActivityQuiet": "Ticho",
+ "CatActivityPlayful": "Hravý",
+ "CatActivityOff": "Vypnuto (stále)"
 }

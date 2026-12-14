@@ -1055,5 +1055,19 @@
  "FilesTransferItems": "{0} elementov",
  "FilesTransferActive": "{0} prenosov deluje",
  "FilesTransferTitle": "Prestopi",
- "AboutGetSetup": "Pridobite najnovejšo nastavitev (izberite Prenosni)"
+ "AboutGetSetup": "Pridobite najnovejšo nastavitev (izberite Prenosni)",
+ "GlassQuality": "Kakovost stekla",
+ "GlassQualityHelp": "Kako prozorna so okna in meniji. Enakomerna se uporablja samodejno, ko je prosojnost sistema Windows izklopljena, v visokem kontrastu, v varčevanju z baterijo ali če zaslona ni mogoče zajeti.",
+ "GlassFull": "Poln kozarec",
+ "GlassFrosted": "Zamrznjen",
+ "GlassSolid": "Trdna",
+ "CatCoat": "Mačji plašč",
+ "CatCoatGinger": "Ingver",
+ "CatCoatTuxedo": "Smoking",
+ "CatCoatSilver": "Srebrna",
+ "CatActivity": "Dejavnost mačke",
+ "CatActivityHelp": "Tišina: sprehodi in počitek. Igrivo: tudi sledi kazalcu in se odzove na pogon USB ali končan prenos. Izklopljeno: mačka ostane pri miru, tako kot pri izklopljenih animacijah sistema Windows.",
+ "CatActivityQuiet": "Tiho",
+ "CatActivityPlayful": "igriv",
+ "CatActivityOff": "izklopljen (še)"
 }

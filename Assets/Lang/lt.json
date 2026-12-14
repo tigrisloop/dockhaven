@@ -1046,5 +1046,19 @@
  "FilesTransferItems": "{0} elementų",
  "FilesTransferActive": "{0} pervedimai veikia",
  "FilesTransferTitle": "Pervedimai",
- "AboutGetSetup": "Gaukite naujausią sąranką (pasirinkite Portable)"
+ "AboutGetSetup": "Gaukite naujausią sąranką (pasirinkite Portable)",
+ "GlassQuality": "Stiklo kokybė",
+ "GlassQualityHelp": "Kokie yra permatomi langai ir meniu. Kietasis režimas naudojamas automatiškai, kai išjungtas „Windows“ skaidrumas, didelis kontrastas, akumuliatoriaus tausojimo priemonėje arba jei ekrano negalima užfiksuoti.",
+ "GlassFull": "Pilnas stiklas",
+ "GlassFrosted": "Apšalęs",
+ "GlassSolid": "Tvirtas",
+ "CatCoat": "Katės kailis",
+ "CatCoatGinger": "Imbieras",
+ "CatCoatTuxedo": "Smokingas",
+ "CatCoatSilver": "Sidabras",
+ "CatActivity": "Katės veikla",
+ "CatActivityHelp": "Tylu: pasivaikščiojimai ir poilsis. Žaismingas: taip pat seka žymeklį ir reaguoja į USB diską arba baigtą perdavimą. Išjungta: katė nejuda, kaip ir tada, kai išjungta Windows animacija.",
+ "CatActivityQuiet": "Tyliai",
+ "CatActivityPlayful": "Žaismingas",
+ "CatActivityOff": "Išjungta (vis dar)"
 }

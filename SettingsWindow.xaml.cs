@@ -61,6 +61,7 @@ public partial class SettingsWindow : Window
         {
             _preferences.Changed -= Preferences_Changed;
             if (_source is { IsDisposed: false }) _source.RemoveHook(WindowProc);
+            RestoreGlassCat();
             ThemeManager.SetSurfaceOpacity(_preferences.Current.SurfaceOpacity);
         };
         _widgetOrder = [];
@@ -178,6 +179,7 @@ public partial class SettingsWindow : Window
         AutoHideSmart.IsChecked = settings.AutoHide == AutoHideMode.Smart;
         AutoHideAlways.IsChecked = settings.AutoHide == AutoHideMode.Always;
         OpacitySlider.Value = settings.SurfaceOpacity * 100;
+        LoadGlassCat(settings);
         MagnifyToggle.IsChecked = settings.Magnify;
         MagnifySlider.Value = Math.Clamp(settings.MagnifyScale, 1.1, 2.2) * 100;
         var style = ThemeStyles.Find(settings.Style).Id;
@@ -347,6 +349,9 @@ public partial class SettingsWindow : Window
             Style = Pick(SelectedStyle(), ThemeStyles.Find(shown.Style).Id, now.Style),
             SurfaceOpacity = Pick(Math.Round(OpacitySlider.Value) / 100, Math.Round(shown.SurfaceOpacity * 100) / 100, now.SurfaceOpacity),
             Magnify = Pick(MagnifyToggle.IsChecked == true, shown.Magnify, now.Magnify),
+            GlassQuality = Pick(Math.Max(0, GlassQualityBox.SelectedIndex), shown.GlassQuality, now.GlassQuality),
+            CatCoat = Pick(Math.Max(0, CatCoatBox.SelectedIndex), shown.CatCoat, now.CatCoat),
+            CatActivity = Pick(Math.Max(0, CatActivityBox.SelectedIndex), shown.CatActivity, now.CatActivity),
             MagnifyScale = Pick(Math.Round(MagnifySlider.Value) / 100, Math.Round(Math.Clamp(shown.MagnifyScale, 1.1, 2.2) * 100) / 100, now.MagnifyScale),
             // Keep the fields this window does not edit (profiles, to-dos, colors, shelf…).
             Widgets = KeepUnset(now.Widgets, widgets, widgets with
