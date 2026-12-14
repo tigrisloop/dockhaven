@@ -69,7 +69,7 @@ Name: "{autodesktop}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; IconFilename: 
 
 [Run]
 Filename: "{app}\Dockhaven.exe"; Description: "{cm:LaunchProgram,Dockhaven}"; Flags: nowait postinstall skipifsilent
-Filename: "{app}\Dockhaven.exe"; Parameters: "--restart"; Flags: nowait skipifnotsilent; Check: IsDockhavenUpdate
+Filename: "{app}\Dockhaven.exe"; Parameters: "--restart"; Flags: nowait skipifnotsilent runasoriginaluser; Check: IsDockhavenUpdate
 
 [UninstallRun]
 ; Puts the Windows taskbar back before the files are removed.

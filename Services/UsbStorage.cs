@@ -149,6 +149,22 @@ internal static class UsbStorage
     private static extern uint CM_Locate_DevNodeW(out uint node, string id, uint flags);
     [DllImport("cfgmgr32.dll")]
     private static extern uint CM_Get_Parent(out uint parent, uint node, uint flags);
+
+    internal static Guid? DeviceContainer(string id)
+    {
+        if (CM_Locate_DevNodeW(out var node, id, 0) != 0) return null;
+        var key = new DevicePropertyKey(new Guid("8C7ED206-3F8A-4827-B3AB-AE9E1FAEFC6C"), 2);
+        uint bytes = 16;
+        return CM_Get_DevNode_PropertyW(node, in key, out var type, out var container, ref bytes, 0) == 0 &&
+            type == 13 && bytes == 16 && container != Guid.Empty ? container : null;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private readonly record struct DevicePropertyKey(Guid FormatId, uint PropertyId);
+
+    [DllImport("cfgmgr32.dll", ExactSpelling = true)]
+    private static extern uint CM_Get_DevNode_PropertyW(uint node, in DevicePropertyKey key,
+        out uint type, out Guid value, ref uint bytes, uint flags);
     [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     private static extern uint CM_Get_Device_IDW(uint node, StringBuilder id, uint length, uint flags);
     [DllImport("cfgmgr32.dll", ExactSpelling = true)]

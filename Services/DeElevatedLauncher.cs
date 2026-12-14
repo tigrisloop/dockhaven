@@ -194,8 +194,9 @@ internal sealed class DeElevatedLauncher : IDisposable
         using var exitAuthorized = EventWaitHandleAcl.OpenExisting(EventName(id), EventWaitHandleRights.Synchronize);
         using var parent = OpenProcess(QueryProcess | Synchronize, false, parentPid);
         using var shell = OpenProcess(QueryProcess | Synchronize, false, shellPid);
+        var scope = ReleaseUpdate.GetInstallScope();
         if (parent.IsInvalid || shell.IsInvalid || ShellPid() != shellPid ||
-            WaitForSingleObject(shell, 0) != WaitTimeout || !ReleaseUpdate.IsInstalled())
+            WaitForSingleObject(shell, 0) != WaitTimeout || scope is null)
             throw new InvalidOperationException("The original Windows session or Dockhaven installation is unavailable.");
         using var current = WindowsIdentity.GetCurrent();
         using var shellToken = ProcessToken(shell, TokenQuery | 2); // the duplicate right is needed by WindowsPrincipal.IsInRole
@@ -247,7 +248,9 @@ internal sealed class DeElevatedLauncher : IDisposable
                 WaitForSingleObject(parent, 0) != WaitTimeout || ShellPid() != shellPid || WaitForSingleObject(shell, 0) != WaitTimeout)
                 throw new InvalidOperationException("The staged update or the original Windows session changed.");
             var installDirectory = Path.GetDirectoryName(Environment.ProcessPath)!;
-            var command = BuildCommandLine(setup, InstallerArguments(installDirectory));
+            if (scope != ReleaseUpdate.GetInstallScope())
+                throw new InvalidOperationException("Dockhaven's install scope changed while preparing the update.");
+            var command = BuildCommandLine(setup, InstallerArguments(installDirectory, scope.Value));
             var startup = new StartupInfo { Size = Marshal.SizeOf<StartupInfo>() };
             if (!CreateProcessW(setup, new StringBuilder(command), 0, 0, false, CreateSuspended, 0,
                     staging, ref startup, out var installer))
@@ -298,8 +301,9 @@ internal sealed class DeElevatedLauncher : IDisposable
         }
     }
 
-    internal static string[] InstallerArguments(string directory) =>
-        ["/SP-", "/SILENT", "/NORESTART", "/DOCKHAVENUPDATE=1", $"/DIR={directory}"];
+    internal static string[] InstallerArguments(string directory, InstallScope scope) =>
+        ["/SP-", "/SILENT", "/NORESTART", "/DOCKHAVENUPDATE=1",
+            scope == InstallScope.AllUsers ? "/ALLUSERS" : "/CURRENTUSER", $"/DIR={directory}"];
 
     internal static string BuildCommandLine(string executable, IReadOnlyList<string> arguments)
     {

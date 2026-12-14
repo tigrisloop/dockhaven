@@ -24,6 +24,9 @@ namespace Dockhaven.Services;
 internal static class LiveWallpaper
 {
     private const string Host = "wallpaper.dockhaven";
+    private const int ClickThroughStyles = 0x80000 | 0x20 | 0x80 | 0x08000000;
+    internal static bool ClickThroughConfigured => _surfaces.Count > 0 && _surfaces.All(s => s.Handle != 0 &&
+        (GetWindowLongPtr(s.Handle, -20).ToInt64() & ClickThroughStyles) == ClickThroughStyles);
 
     /// <summary>One wallpaper window on one display (or one across all displays for Span).</summary>
     private sealed class Surface
@@ -200,7 +203,7 @@ internal static class LiveWallpaper
     private static void Create(Want want, bool pending)
     {
         var surface = new Surface { Key = want.Key, Path = want.Path, Fit = want.Fit, Bounds = want.Bounds, Pending = pending };
-        surface.View = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.Black };
+        surface.View = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.Black, Focusable = false, IsHitTestVisible = false };
         surface.Window = new Window
         {
             WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, ShowActivated = false,
@@ -210,15 +213,22 @@ internal static class LiveWallpaper
         surface.Window.SourceInitialized += (_, _) =>
         {
             surface.Handle = new WindowInteropHelper(surface.Window).Handle;
-            // Layered + transparent: mouse clicks go to the desktop under it. Tool window, never active: no taskbar button, no focus.
-            var style = GetWindowLongPtr(surface.Handle, -20).ToInt64();
-            SetWindowLongPtr(surface.Handle, -20, new nint(style | 0x80000 | 0x20 | 0x80 | 0x08000000));
-            SetLayeredWindowAttributes(surface.Handle, 0, 255, 2);
+            EnsureClickThrough(surface);
         };
         surface.Window.DpiChanged += (_, _) => PlaceAll(); // moving onto a display with another scale must not resize the video
         _surfaces.Add(surface);
         surface.Window.Show();
         _ = Load(surface);
+    }
+
+    /// <summary>Layered + transparent: mouse clicks go to the desktop under it. Tool window, never active: no taskbar button, no focus. Re-applied when WebView2 has created its child window.</summary>
+    private static void EnsureClickThrough(Surface surface)
+    {
+        if (surface.Handle == 0) return;
+        var style = GetWindowLongPtr(surface.Handle, -20).ToInt64();
+        if ((style & ClickThroughStyles) == ClickThroughStyles) return;
+        SetWindowLongPtr(surface.Handle, -20, new nint(style | ClickThroughStyles));
+        SetLayeredWindowAttributes(surface.Handle, 0, 255, 2);
     }
 
     private static async Task Load(Surface surface)
@@ -232,6 +242,7 @@ internal static class LiveWallpaper
             if (!_surfaces.Contains(surface)) return;
             await view.EnsureCoreWebView2Async(environment);
             if (!_surfaces.Contains(surface)) return; // switched off or changed while the browser started
+            EnsureClickThrough(surface); // WebView2 creates a native child during initialization
             var core = view.CoreWebView2;
             core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.AreDevToolsEnabled = false;
@@ -379,6 +390,7 @@ internal static class LiveWallpaper
         foreach (var surface in _surfaces)
         {
             if (surface.Handle == 0) continue;
+            EnsureClickThrough(surface);
             var b = surface.Bounds;
             SetWindowPos(surface.Handle, 1, b.X, b.Y, b.Width, b.Height, 0x0010 | 0x0040); // HWND_BOTTOM, no activate, show
             if (FindWindow("Progman", null) is var desktop and not 0)
@@ -391,6 +403,7 @@ internal static class LiveWallpaper
     {
         if (_surfaces.Count == 0) return;
         if (!Attached) PlaceAll(); // clicking the desktop or Explorer restarting can lift the desktop window above it
+        else foreach (var surface in _surfaces) EnsureClickThrough(surface);
         var play = !PowerSaver.Active && !PowerSaver.OnBattery && !_locked && !_fullScreenPaused;
         foreach (var surface in _surfaces.ToList())
         {

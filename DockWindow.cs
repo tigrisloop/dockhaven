@@ -276,6 +276,9 @@ internal sealed partial class DockWindow : Window
     {
         var title = Services.UiText.Get("AppGridTitle");
         var button = ActionButton("", title, (_, _) => AppGridWindow.Toggle());
+        var shortcuts = AppGridWindow.DockShortcutMenu();
+        shortcuts.Opened += (_, _) => TrackMenu(shortcuts);
+        button.ContextMenu = shortcuts;
         var tile = new Border
         {
             Width = IconSize - 6, Height = IconSize - 6, CornerRadius = new CornerRadius(IconSize * .22),

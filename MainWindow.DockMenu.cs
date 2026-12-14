@@ -49,6 +49,14 @@ public partial class MainWindow
         {
             if (node is Button { DataContext: DockApp }) return; // app tiles keep their own menu
             if (ReferenceEquals(node, TrashButton)) return; // so does the Recycle Bin
+            if (ReferenceEquals(node, AppGridButton) && AppGridButton.ContextMenu is { } shortcuts)
+            {
+                e.Handled = true;
+                shortcuts.PlacementTarget = AppGridButton;
+                shortcuts.Placement = PlacementMode.Bottom;
+                shortcuts.IsOpen = true;
+                return;
+            }
         }
 
         e.Handled = true;

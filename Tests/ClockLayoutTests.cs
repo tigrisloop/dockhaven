@@ -34,6 +34,73 @@ public class ClockLayoutTests
         }
     }
 
+    [Theory]
+    [InlineData(-1, 0)]
+    [InlineData(0, 0)]
+    [InlineData(1, 1)]
+    [InlineData(2, 2)]
+    [InlineData(3, 3)]
+    [InlineData(4, 4)]
+    [InlineData(5, 5)]
+    [InlineData(6, 5)]
+    public void SupportsSixPersistedStyles(int value, int expected) =>
+        Assert.Equal(expected, ClockLayout.ClampStyle(value));
+
+    [Fact]
+    public void AnalogHandsAdvanceBetweenWholeHours()
+    {
+        Assert.Equal((97.5, 90d), ClockLayout.HandAngles(new DateTime(2026, 12, 14, 15, 15, 0)));
+    }
+
+    [Fact]
+    public void SecondCityHandlesDayRolloverAndUnknownZone()
+    {
+        var now = new DateTimeOffset(2026, 12, 14, 23, 30, 0, TimeSpan.Zero);
+        Assert.Equal(new DateTime(2026, 12, 15, 8, 30, 0), ClockLayout.InZone(now, "Tokyo Standard Time"));
+        Assert.Equal(now.DateTime, ClockLayout.InZone(now, "unknown"));
+    }
+
+    [Fact]
+    public async Task StyleChangesKeepTheAdjacentIconInPlaceHorizontallyAndVertically()
+    {
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            var original = TimeFormat.ClockStyle;
+            try
+            {
+                var widget = new Dockhaven.Widgets.ClockWidget();
+                // WidgetTileButton fixes the height at the dock cell height.
+                widget.View.Height = 44;
+                foreach (var orientation in Enum.GetValues<System.Windows.Controls.Orientation>())
+                {
+                    var row = new System.Windows.Controls.StackPanel { Orientation = orientation };
+                    var icon = new System.Windows.Controls.Border { Width = 44, Height = 44 };
+                    row.Children.Add(widget.View);
+                    row.Children.Add(icon);
+                    System.Windows.Point? position = null;
+                    for (var style = ClockLayout.Stacked; style <= ClockLayout.Dual; style++)
+                    {
+                        TimeFormat.ClockStyle = style;
+                        widget.UpdateClock(new DateTime(2026, 12, 14, 23, style, 30));
+                        row.Measure(new System.Windows.Size(500, 500));
+                        row.Arrange(new System.Windows.Rect(row.DesiredSize));
+                        var actual = icon.TranslatePoint(new System.Windows.Point(), row);
+                        position ??= actual;
+                        Assert.Equal(position.Value, actual);
+                    }
+                    row.Children.Clear();
+                }
+                done.SetResult();
+            }
+            catch (Exception ex) { done.SetException(ex); }
+            finally { TimeFormat.ClockStyle = original; }
+        }) { IsBackground = true };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        await done.Task.WaitAsync(TimeSpan.FromSeconds(10));
+    }
+
     [Fact]
     public void TimeBlockIsTheWidestSample() =>
         Assert.Equal(60, ClockLayout.ReservedWidths(false, false, ["00:00", "88:88", "1:00"], [], t => t.Length == 5 ? 60 : 40, Suffix).Time);

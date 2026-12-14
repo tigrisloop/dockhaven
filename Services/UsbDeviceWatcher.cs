@@ -7,18 +7,21 @@ namespace Dockhaven.Services;
 public enum UsbKind { None, Storage, Phone, Audio }
 
 /// <summary>A USB device that just arrived. <paramref name="PnpId"/> identifies the physical disk for storage devices.</summary>
-internal sealed record UsbArrival(UsbKind Kind, string Name, string PnpId);
+internal sealed record UsbArrival(UsbKind Kind, string Name, string PnpId, Guid? Container = null);
 
 /// <summary>Announces new USB drives, phones and headsets. Devices already connected at startup are never announced.</summary>
 internal static class UsbDeviceWatcher
 {
+    private static readonly TimeSpan ArrivalWindow = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan ReconnectWindow = TimeSpan.FromSeconds(2);
     private static readonly List<ManagementEventWatcher> Watchers = [];
-    private static readonly Dictionary<string, DateTime> Recent = [];
+    private static readonly Dictionary<string, DateTime> Recent = new(StringComparer.OrdinalIgnoreCase);
     private static Dispatcher? _dispatcher;
     private static int _generation;
 
     /// <summary>Raised on the UI thread once per arriving device.</summary>
     internal static event Action<UsbArrival>? Arrived;
+    internal static event Action<string>? StorageRemoved;
 
     internal static UsbKind Classify(string? interfaceType, string? pnpClass, string? mediaType = null)
     {
@@ -49,7 +52,7 @@ internal static class UsbDeviceWatcher
         // WMI registration can block, so it never runs on the UI thread.
         _ = Task.Run(() =>
         {
-            Add(generation, "SELECT * FROM __InstanceCreationEvent WITHIN 5 WHERE TargetInstance ISA 'Win32_DiskDrive' AND (TargetInstance.InterfaceType = 'USB' OR " +
+            Add(generation, "SELECT * FROM __InstanceOperationEvent WITHIN 5 WHERE TargetInstance ISA 'Win32_DiskDrive' AND (TargetInstance.InterfaceType = 'USB' OR " +
                 "TargetInstance.MediaType = 'Removable Media' OR TargetInstance.MediaType = 'External hard disk media')");
             Add(generation, "SELECT * FROM __InstanceCreationEvent WITHIN 5 WHERE TargetInstance ISA 'Win32_PnPEntity' AND TargetInstance.DeviceID LIKE 'USB%' " +
                 "AND (TargetInstance.PNPClass = 'WPD' OR TargetInstance.PNPClass = 'MEDIA')");
@@ -58,24 +61,27 @@ internal static class UsbDeviceWatcher
 
     private static void Add(int generation, string query)
     {
+        ManagementEventWatcher? watcher = null;
         try
         {
-            var watcher = new ManagementEventWatcher(new WqlEventQuery(query));
-            watcher.EventArrived += OnEvent;
+            watcher = new ManagementEventWatcher(new WqlEventQuery(query));
+            watcher.EventArrived += (_, e) => OnEvent(generation, e);
             watcher.Start();
             // Stop may have run while this registration was in flight.
             bool stopped;
             // Stopped, or stopped and started again, while this registration was in flight: it belongs to an older start.
             lock (Watchers) { stopped = _dispatcher is null || generation != _generation; if (!stopped) Watchers.Add(watcher); }
-            if (stopped) { watcher.Stop(); watcher.Dispose(); }
+            if (stopped) watcher.Stop();
+            else watcher = null;
         }
         catch (Exception ex) when (ex is ManagementException or COMException or UnauthorizedAccessException)
         {
             AppLog.Write($"USB device watcher: {ex.Message}");
         }
+        finally { watcher?.Dispose(); }
     }
 
-    private static void OnEvent(object sender, EventArrivedEventArgs e)
+    private static void OnEvent(int generation, EventArrivedEventArgs e)
     {
         try
         {
@@ -84,11 +90,26 @@ internal static class UsbDeviceWatcher
             var kind = Classify(Read(device, "InterfaceType"), Read(device, "PNPClass"), Read(device, "MediaType"));
             var id = Read(device, "PNPDeviceID") ?? Read(device, "DeviceID") ?? "";
             if (kind == UsbKind.None || id.Length == 0) return;
-            var name = Read(device, "Caption") ?? Read(device, "Name") ?? "USB";
-            // The interfaces of one phone or headset arrive together; two separate devices of one model rarely arrive within 2 seconds.
-            var window = kind == UsbKind.Storage ? TimeSpan.FromSeconds(5) : TimeSpan.FromSeconds(2);
-            lock (Recent) { if (IsRepeat(Recent, DedupeKey(kind, id), DateTime.UtcNow, window)) return; }
-            _dispatcher?.BeginInvoke(() => Arrived?.Invoke(new UsbArrival(kind, name, id)));
+            var eventType = e.NewEvent.ClassPath.ClassName;
+            var removed = kind == UsbKind.Storage && eventType == "__InstanceDeletionEvent";
+            if (!removed && eventType != "__InstanceCreationEvent") return;
+            var name = DeviceName(Read(device, "Caption"), Read(device, "Name"));
+            var container = kind == UsbKind.Storage ? null : UsbStorage.DeviceContainer(id);
+            _dispatcher?.BeginInvoke(() =>
+            {
+                if (generation != _generation) return;
+                if (removed)
+                {
+                    var now = DateTime.UtcNow;
+                    var key = DedupeKey(kind, id);
+                    IsRepeat(Recent, key, now, ArrivalWindow);
+                    // A disconnect shortens the suppression window for a fresh plug-in.
+                    Recent[key] = now - (ArrivalWindow - ReconnectWindow);
+                    StorageRemoved?.Invoke(id);
+                }
+                else if (!IsRepeat(Recent, DedupeKey(kind, id, container), DateTime.UtcNow, ArrivalWindow))
+                    Arrived?.Invoke(new UsbArrival(kind, name, id, container));
+            });
         }
         catch (Exception ex) when (ex is ManagementException or COMException or InvalidCastException)
         {
@@ -102,26 +123,27 @@ internal static class UsbDeviceWatcher
         catch (ManagementException) { return null; }
     }
 
-    /// <summary>One headset or phone makes several PnP entries (one per interface); they share the vendor and product id.</summary>
-    internal static string DedupeKey(UsbKind kind, string pnpId)
-    {
-        if (kind == UsbKind.Storage) return pnpId;
-        var match = System.Text.RegularExpressions.Regex.Match(pnpId, @"VID_[0-9A-F]{4}&PID_[0-9A-F]{4}", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-        return match.Success ? kind + ":" + match.Value.ToUpperInvariant() : pnpId;
-    }
+    internal static string DeviceName(string? caption, string? name) =>
+        !string.IsNullOrWhiteSpace(caption) ? caption.Trim() : name?.Trim() ?? "";
+
+    /// <summary>Groups interfaces by Windows' physical-device container when available.</summary>
+    internal static string DedupeKey(UsbKind kind, string pnpId, Guid? container = null) =>
+        kind != UsbKind.Storage && container is { } id && id != Guid.Empty ? $"{kind}:{id:N}" : pnpId;
 
     internal static void Stop()
     {
         _dispatcher = null;
         Interlocked.Increment(ref _generation);
+        Recent.Clear();
         List<ManagementEventWatcher> stopping;
         lock (Watchers) { stopping = [.. Watchers]; Watchers.Clear(); }
         _ = Task.Run(() =>
         {
             foreach (var watcher in stopping)
             {
-                try { watcher.Stop(); watcher.Dispose(); }
+                try { watcher.Stop(); }
                 catch (Exception ex) when (ex is ManagementException or COMException) { }
+                finally { watcher.Dispose(); }
             }
         });
     }

@@ -305,6 +305,14 @@ public sealed class AppGridWindow : OverlayWindow
     private readonly TextBlock _note = new() { Foreground = Ui.WhiteSoft, FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
     private readonly TextBox _box;
     private readonly Dictionary<string, InstalledApp> _known = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HiddenApps _hidden = new(System.IO.Path.Combine(App.DataDirectory, "hidden-apps.json"));
+    private readonly DispatcherTimer _hold = new() { Interval = TimeSpan.FromMilliseconds(600) };
+    private FrameworkElement? _touchTile;
+    private TouchDevice? _touch;
+    private Point _touchOrigin;
+    private bool _touchMenuOpened;
+    protected override bool KeepOpenWhenDeactivated => _modalOpen;
+    private bool _modalOpen;
     private readonly Dictionary<LaunchEntry, TileParts> _tiles = [];
     private readonly Dictionary<LaunchEntry, Point> _slots = [];
     private readonly Dictionary<string, LaunchEntry> _viewEntries = new(StringComparer.OrdinalIgnoreCase);
@@ -340,6 +348,41 @@ public sealed class AppGridWindow : OverlayWindow
     {
         if (CloseIfOpen<AppGridWindow>()) return;
         new AppGridWindow().Present();
+    }
+
+    internal static ContextMenu DockShortcutMenu()
+    {
+        var menu = new ContextMenu();
+        AddShortcut(menu, "AppGridOpenAll", () => GetOrOpen().Activate());
+        AddShortcut(menu, "AppGridManageHidden", () => GetOrOpen().ManageHiddenApps());
+        AddShortcut(menu, "AppGridRefresh", async () =>
+        {
+            var grid = GetOrOpen();
+            var apps = await AppList.RefreshAsync();
+            if (!grid._closed && grid._drag is null)
+            {
+                grid.CloseFolder(quick: true);
+                grid.Load(apps);
+            }
+        });
+        return menu;
+    }
+
+    private static AppGridWindow GetOrOpen()
+    {
+        if (Application.Current.Windows.OfType<AppGridWindow>().FirstOrDefault(w => w.IsVisible) is { } existing) return existing;
+        CloseIfOpen<AppGridWindow>();
+        var grid = new AppGridWindow();
+        grid.Present();
+        return grid;
+    }
+
+    private static void AddShortcut(ContextMenu menu, string key, Action action)
+    {
+        var item = new MenuItem();
+        item.SetBinding(HeaderedItemsControl.HeaderProperty, new System.Windows.Data.Binding($"[{key}]") { Source = UiText.Current });
+        item.Click += (_, _) => action();
+        menu.Items.Add(item);
     }
 
     /// <summary>
@@ -579,7 +622,20 @@ public sealed class AppGridWindow : OverlayWindow
         };
         PreviewKeyDown += OnKey;
         PreviewMouseRightButtonUp += OnMenu;
-        Closed += (_, _) => _closed = true;
+        PreviewTouchDown += TouchPressed;
+        PreviewTouchMove += TouchMoved;
+        PreviewTouchUp += TouchReleased;
+        _hold.Tick += (_, _) =>
+        {
+            _hold.Stop();
+            if (_touch is null || _touchTile is not { IsLoaded: true } cell || _drag is not null) return;
+            CancelPress();
+            if (cell.Tag is LaunchEntry entry) Select(entry);
+            _touchMenuOpened = ShowMenu(cell, PlacementMode.Bottom);
+            if (_touchMenuOpened && _touch is { } touch) touch.Capture(this, CaptureMode.SubTree);
+            if (Root.IsMouseCaptured) Root.ReleaseMouseCapture();
+        };
+        Closed += (_, _) => { _closed = true; _hold.Stop(); };
 
         Load(AppList.Cached ?? []);
         AppList.RefreshAsync().ContinueWith(t =>
@@ -740,7 +796,7 @@ public sealed class AppGridWindow : OverlayWindow
     private void BuildChips()
     {
         _chips.Children.Clear();
-        var present = _known.Values.Select(AppCategories.Of).ToHashSet();
+        var present = _known.Values.Where(app => !_hidden.Contains(app.Id)).Select(AppCategories.Of).ToHashSet();
         if (_category != AppCategories.All && !present.Contains(_category)) _category = AppCategories.All;
         foreach (var id in new[] { AppCategories.All }.Concat(AppCategories.Order.Where(present.Contains)))
         {
@@ -805,7 +861,9 @@ public sealed class AppGridWindow : OverlayWindow
         _items.FirstOrDefault(e => !e.IsFolder && string.Equals(e.App, id, StringComparison.OrdinalIgnoreCase))
         ?? (_viewEntries.TryGetValue(id, out var known) ? known : _viewEntries[id] = new LaunchEntry { App = id });
 
-    private IEnumerable<string> AllApps() => _items.SelectMany(e => e.IsFolder ? e.Apps! : [e.App!]);
+    private IEnumerable<string> VisibleApps(IEnumerable<string> apps) => apps.Where(id => !_hidden.Contains(id));
+
+    private IEnumerable<string> AllApps() => VisibleApps(_items.SelectMany(e => e.IsFolder ? e.Apps! : [e.App!]));
 
     /// <summary>Works out what the panel shows and where every icon stands; then builds the rows in view.</summary>
     private void Refill(bool keepScroll = false)
@@ -848,12 +906,13 @@ public sealed class AppGridWindow : OverlayWindow
         }
         else
         {
-            var top = _items.Where(e => e.IsFolder).Concat(_frequent).ToList();
+            var frequent = _frequent.Where(e => !_hidden.Contains(e.App!)).ToList();
+            var top = _items.Where(e => e.IsFolder && VisibleApps(e.Apps!).Any()).Concat(frequent);
             foreach (var entry in top) Put(entry);
             EndRow();
             // The rest only while nothing has been used yet (a new computer): otherwise the panel would be empty.
-            if (_frequent.Count == 0)
-                foreach (var entry in Sorted(_items.Where(e => !e.IsFolder))) Put(entry);
+            if (frequent.Count == 0)
+                foreach (var entry in Sorted(_items.Where(e => !e.IsFolder && !_hidden.Contains(e.App!)))) Put(entry);
         }
         EndRow();
         _contentHeight = y + 10;
@@ -968,7 +1027,7 @@ public sealed class AppGridWindow : OverlayWindow
         {
             // A frosted rounded square showing the first nine apps.
             var minis = new UniformGrid { Rows = 3, Columns = 3, Margin = new Thickness(_icon * 0.11), VerticalAlignment = VerticalAlignment.Top };
-            foreach (var id in entry.Apps!.Take(9))
+            foreach (var id in VisibleApps(entry.Apps!).Take(9))
             {
                 var mini = new Image { Width = _icon * 0.2, Height = _icon * 0.2, Stretch = Stretch.Uniform, Margin = new Thickness(_icon * 0.02) };
                 RenderOptions.SetBitmapScalingMode(mini, BitmapScalingMode.HighQuality);
@@ -1019,6 +1078,7 @@ public sealed class AppGridWindow : OverlayWindow
         column.Children.Add(iconHost);
         column.Children.Add(label);
         var cell = new Grid { Width = _cellW, Height = _cellH, Tag = tag };
+        Stylus.SetIsPressAndHoldEnabled(cell, false);
         AutomationProperties.SetName(cell, name);
         cell.Children.Add(column);
         return new TileParts { Element = cell, IconHost = iconHost, Backdrop = backdrop };
@@ -1077,6 +1137,36 @@ public sealed class AppGridWindow : OverlayWindow
             from = from is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(from) : LogicalTreeHelper.GetParent(from);
         }
         return null;
+    }
+
+    private void TouchPressed(object? sender, TouchEventArgs e)
+    {
+        if (_touch is not null) { _hold.Stop(); return; }
+        var cell = Ancestor<FrameworkElement>(e.OriginalSource as DependencyObject, f => f is Grid && f.Tag is LaunchEntry or string);
+        if (cell is null) return;
+        _touch = e.TouchDevice;
+        _touchTile = cell;
+        _touchOrigin = e.GetTouchPoint(Root).Position;
+        _hold.Start();
+    }
+
+    private void TouchMoved(object? sender, TouchEventArgs e)
+    {
+        if (e.TouchDevice == _touch && (e.GetTouchPoint(Root).Position - _touchOrigin).Length >= DragThreshold)
+            _hold.Stop();
+    }
+
+    private void TouchReleased(object? sender, TouchEventArgs e)
+    {
+        if (e.TouchDevice != _touch) return;
+        _hold.Stop();
+        var menuOpened = _touchMenuOpened;
+        _touch = null;
+        _touchTile = null;
+        _touchMenuOpened = false;
+        if (!menuOpened) return;
+        e.Handled = true;
+        if (e.TouchDevice.Captured == this) e.TouchDevice.Capture(null);
     }
 
     private void OnPressDown(object sender, MouseButtonEventArgs e)
@@ -1224,7 +1314,8 @@ public sealed class AppGridWindow : OverlayWindow
     /// <summary>A right click on an icon: open it, as administrator, its file location, pin it, its category; on a folder: open or ungroup it.</summary>
     private void OnMenu(object sender, MouseButtonEventArgs e)
     {
-        if (_drag is not null) return;
+        if (_drag is not null || (_touchMenuOpened && e.StylusDevice is not null)) return;
+        _hold.Stop();
         var source = e.OriginalSource as DependencyObject;
         if (Ancestor<TextBox>(source, _ => true) is not null) return;
         var cell = Ancestor<FrameworkElement>(source, f => f.Tag is LaunchEntry or string && f is Grid);
@@ -1235,7 +1326,7 @@ public sealed class AppGridWindow : OverlayWindow
     /// <summary>Opens the menu for one icon (mouse or keyboard); false when the icon has no menu.</summary>
     private bool ShowMenu(FrameworkElement cell, PlacementMode placement)
     {
-        var menu = new ContextMenu { PlacementTarget = cell, Placement = placement };
+        var menu = new ContextMenu { PlacementTarget = cell, Placement = placement, FlowDirection = UiText.Current.FlowDirection };
         void Add(string text, Action action, bool enabled = true)
         {
             var item = new MenuItem { Header = UiText.Get(text), IsEnabled = enabled };
@@ -1251,6 +1342,8 @@ public sealed class AppGridWindow : OverlayWindow
         else if (((cell.Tag as LaunchEntry)?.App ?? (cell.Tag as string)) is { } id && _known.TryGetValue(id, out var app))
         {
             Add("AppGridOpen", () => Launch(id));
+            if (app.CanLaunchNewWindow)
+                Add("AppGridNewWindow", () => { Dismiss(); app.LaunchNewWindow(); AppUsage.Record(id); });
             if (app.Target is not null && !app.BrowserApp)
             {
                 Add("AppGridRunAsAdmin", () =>
@@ -1278,8 +1371,13 @@ public sealed class AppGridWindow : OverlayWindow
             }
             Add("AppGridUninstall", () =>
             {
-                if (MessageBox.Show(this, string.Format(UiText.Get("AppGridUninstallConfirm"), app.Name), "Dockhaven",
+                _modalOpen = true;
+                try
+                {
+                    if (MessageBox.Show(this, UiText.Format("AppGridUninstallConfirm", app.Name), "Dockhaven",
                         MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                }
+                finally { _modalOpen = false; }
                 Dismiss();
                 try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:appsfeatures") { UseShellExecute = true })?.Dispose(); }
                 catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
@@ -1304,6 +1402,9 @@ public sealed class AppGridWindow : OverlayWindow
                 category.Items.Add(item);
             }
             menu.Items.Add(category);
+            menu.Items.Add(new Separator());
+            Add("AppGridHide", () => SetAppHidden(id, true));
+            Add("AppGridManageHidden", ManageHiddenApps, _hidden.Any);
         }
         else
         {
@@ -1311,6 +1412,58 @@ public sealed class AppGridWindow : OverlayWindow
         }
         menu.IsOpen = true;
         return true;
+    }
+
+    private bool SetAppHidden(string id, bool hidden)
+    {
+        if (!_hidden.Set(id, hidden))
+        {
+            MessageBox.Show(this, UiText.Get("AppGridHiddenSaveError"), UiText.Get("AppGridManageHidden"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+        if (_openFolder is { } folder)
+        {
+            if (VisibleApps(folder.Apps!).Any()) ArrangeFolder(false);
+            else CloseFolder(quick: true);
+        }
+        foreach (var entry in _items.Where(e => e.IsFolder && e.Apps!.Contains(id, StringComparer.OrdinalIgnoreCase))) Forget(entry);
+        BuildChips();
+        Refill(keepScroll: true);
+        return true;
+    }
+
+    private void ManageHiddenApps()
+    {
+        var rows = new StackPanel { Margin = new Thickness(14) };
+        var dialog = new Window
+        {
+            Owner = this, Title = UiText.Get("AppGridManageHidden"), Width = 420, Height = 360,
+            ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            FlowDirection = FlowDirection, Content = new ScrollViewer { Content = rows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }
+        };
+        void Fill()
+        {
+            rows.Children.Clear();
+            if (!_hidden.Any) rows.Children.Add(new TextBlock { Text = UiText.Get("AppGridHiddenEmpty") });
+            foreach (var id in _hidden.Ids.OrderBy(id => _known.GetValueOrDefault(id)?.Name ?? id, StringComparer.CurrentCultureIgnoreCase))
+            {
+                var name = _known.GetValueOrDefault(id)?.Name ?? id;
+                var restore = new Button { Content = UiText.Get("AppGridUnhide"), Padding = new Thickness(8, 4, 8, 4) };
+                AutomationProperties.SetName(restore, $"{UiText.Get("AppGridUnhide")} {name}");
+                restore.Click += (_, _) => { if (SetAppHidden(id, false)) Fill(); };
+                var row = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+                DockPanel.SetDock(restore, Dock.Right);
+                row.Children.Add(restore);
+                row.Children.Add(new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis,
+                    VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+                rows.Children.Add(row);
+            }
+        }
+        Fill();
+        dialog.PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) dialog.Close(); };
+        _modalOpen = true;
+        try { dialog.ShowDialog(); }
+        finally { _modalOpen = false; }
     }
 
     /// <summary>A folder's apps go back among the others.</summary>
@@ -1355,8 +1508,10 @@ public sealed class AppGridWindow : OverlayWindow
         {
             var parts = _folderTiles[id];
             var origin = parts.Element.TranslatePoint(new Point(), Root);
-            _folderOthers = _openFolder!.Apps!.Where(a => !string.Equals(a, id, StringComparison.OrdinalIgnoreCase)).ToList();
-            _folderDropIndex = _openFolder.Apps!.FindIndex(a => string.Equals(a, id, StringComparison.OrdinalIgnoreCase));
+            var visible = VisibleApps(_openFolder!.Apps!).ToList();
+            _folderDropIndex = visible.FindIndex(a => string.Equals(a, id, StringComparison.OrdinalIgnoreCase));
+            visible.RemoveAt(_folderDropIndex);
+            _folderOthers = visible;
             _drag = new Drag { Entry = new LaunchEntry { App = id }, Ghost = Ghost(new LaunchEntry { App = id }), Grab = point - origin, Folder = _openFolder };
             ArrangeFolder(false);
         }
@@ -1463,8 +1618,10 @@ public sealed class AppGridWindow : OverlayWindow
         if (drag.Folder is not null)
         {
             // Let go inside the folder: the app takes its new place there.
-            drag.Folder.Apps = [.. _folderOthers];
-            drag.Folder.Apps.Insert(Math.Clamp(_folderDropIndex, 0, drag.Folder.Apps.Count), drag.Entry.App!);
+            _folderOthers.Insert(Math.Clamp(_folderDropIndex, 0, _folderOthers.Count), drag.Entry.App!);
+            using var positions = _folderOthers.GetEnumerator();
+            drag.Folder.Apps = drag.Folder.Apps!.Select(id => _hidden.Contains(id) ? id :
+                positions.MoveNext() ? positions.Current : id).ToList();
             ArrangeFolder(true);
             Land(drag.Ghost, _folderTiles.TryGetValue(drag.Entry.App!, out var inFolder) ? inFolder.Element : null);
             Forget(drag.Folder);
@@ -1667,7 +1824,7 @@ public sealed class AppGridWindow : OverlayWindow
         if (_openFolder is null || _folderCanvas is null) return;
         var dragging = _drag?.Folder is not null ? _drag.Entry.App : null;
         var list = new List<string?>();
-        if (dragging is null) list.AddRange(_openFolder.Apps!);
+        if (dragging is null) list.AddRange(VisibleApps(_openFolder.Apps!));
         else
         {
             list.AddRange(_folderOthers);

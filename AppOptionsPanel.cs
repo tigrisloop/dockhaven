@@ -67,8 +67,25 @@ internal sealed class AppOptionsPanel : StackPanel
             if (on) _app.FeatureDock?.StartReplacementMode();
             Dispatcher.BeginInvoke(Build);
         }));
-        Row(UiText.Get("ClockStyleLabel"), Choices([UiText.Get("ClockStyleStacked"), UiText.Get("ClockStyleCompact")],
-            Prefs.ClockStyle, i => _app.Change(() => Prefs.ClockStyle = i)));
+        var cities = Widgets.WorldClockWidget.Cities;
+        var cityChoice = Choices(cities.Select(Widgets.WorldClockWidget.CityName).ToArray(),
+            Array.FindIndex(cities, c => c.Key == Prefs.ClockCity), i => _app.Change(() => Prefs.ClockCity = cities[i].Key));
+        var styleChoice = new ComboBox { MinWidth = 235 };
+        foreach (var _ in ClockLayout.StyleKeys) styleChoice.Items.Add(new ComboBoxItem());
+        styleChoice.SelectedIndex = Prefs.ClockStyle;
+        void UpdateClockExamples()
+        {
+            var examples = ClockLayout.Examples(DateTime.Now, _app.FeaturePreferences.Current.WidgetOptions.ShowSeconds);
+            for (var i = 0; i < examples.Length; i++) ((ComboBoxItem)styleChoice.Items[i]).Content = examples[i];
+        }
+        UpdateClockExamples();
+        styleChoice.DropDownOpened += (_, _) => UpdateClockExamples();
+        styleChoice.SelectionChanged += (_, _) =>
+        {
+            if (styleChoice.SelectedIndex >= 0) _app.Change(() => Prefs.ClockStyle = styleChoice.SelectedIndex);
+        };
+        Row(UiText.Get("ClockStyleLabel"), styleChoice);
+        Row(UiText.Get("ClockSecondCity"), cityChoice);
         Row(T("Date style", "نمط التاريخ"), Choices([T("Widget default", "الافتراضي"), "02/12/2026", "2026-12-02", T("Long, with year", "طويل مع السنة")],
             Prefs.DateStyle, i => _app.Change(() => Prefs.DateStyle = i)));
         Row(T("Hijri date adjustment (moon sighting)", "تعديل التاريخ الهجري (رؤية الهلال)"), Choices(["-2", "-1", "0", "+1", "+2"],

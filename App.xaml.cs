@@ -51,10 +51,11 @@ public partial class App : Application
             Shutdown();
             return;
         }
-        if (e.Args is ["--check-updater", var report])
+        if (e.Args is [var check, var report] && check is "--check-updater" or "--check-transfer-spike")
         {
             _smokeReport = report;
-            _ = RunUpdaterCheck(report);
+            Func<TextWriter, Task> run = check == "--check-updater" ? Checks.CheckReleaseUpdater : Checks.CheckFileTransfers;
+            _ = RunStandaloneCheck(report, run);
             return;
         }
         if (e.Args is ["--preview-shot", var shotPath]) // draws the settings picture of the dock to a PNG, no window
@@ -416,12 +417,12 @@ public partial class App : Application
             Process.Start(new ProcessStartInfo(executable) { UseShellExecute = true, Arguments = "--restart" });
     }
 
-    private async Task RunUpdaterCheck(string report)
+    private async Task RunStandaloneCheck(string report, Func<TextWriter, Task> check)
     {
         try
         {
             using var log = File.CreateText(report);
-            await Checks.CheckReleaseUpdater(log);
+            await check(log);
             Shutdown();
         }
         catch (Exception ex) { Trace.WriteLine(ex); File.AppendAllText(report, ex.ToString()); Shutdown(1); }

@@ -48,6 +48,7 @@ public partial class SettingsWindow : Window
         {
             AboutPanel.Children.Clear();
             InitAbout();
+            FillClockCities();
             FillClockStyleExamples();
         };
         Services.UiText.Current.PropertyChanged += languageChanged;

@@ -14,7 +14,7 @@ internal static class MetNorwayClient
     {
         var url = FormattableString.Invariant($"https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={lat:0.####}&lon={lon:0.####}");
         using var response = await WidgetHttp.Client.GetAsync(url, token).ConfigureAwait(false);
-        response.EnsureSuccessStatusCode();
+        WeatherService.EnsureSuccess(response);
         await using var stream = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
         using var json = await JsonDocument.ParseAsync(stream, cancellationToken: token).ConfigureAwait(false);
         var series = json.RootElement.GetProperty("properties").GetProperty("timeseries").EnumerateArray()

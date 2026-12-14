@@ -17,6 +17,9 @@ public sealed class ClockWidget : DockWidget
     private readonly TextBlock _time;
     private readonly TextBlock _seconds;
     private readonly TextBlock _date;
+    private readonly StackPanel _digital;
+    private readonly Canvas _analog;
+    private readonly RotateTransform _hourHand = new(0, 16, 16), _minuteHand = new(0, 16, 16);
     private readonly DispatcherTimer _timer;
     private readonly DispatcherTimer _feedTimer;
     private readonly WidgetPopup _popup;
@@ -43,11 +46,22 @@ public sealed class ClockWidget : DockWidget
         _date = Ui.Text(size: 10, brushKey: "TextSecondary");
         _date.Margin = new Thickness(0);
         _date.HorizontalAlignment = HorizontalAlignment.Center;
-        var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
-        stack.Children.Add(timeRow);
-        stack.Children.Add(_date);
+        _date.MaxWidth = ClockLayout.TileWidth(0) - 14;
+        _digital = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+        _digital.Children.Add(timeRow);
+        _digital.Children.Add(_date);
+        _analog = new Canvas { Width = 32, Height = 32, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            Visibility = Visibility.Collapsed, IsHitTestVisible = false, FlowDirection = FlowDirection.LeftToRight };
+        var dial = new System.Windows.Shapes.Ellipse { Width = 32, Height = 32, StrokeThickness = 1.5 };
+        dial.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "TextSecondary");
+        _analog.Children.Add(dial);
+        AddHand(_hourHand, 9, 2.5);
+        AddHand(_minuteHand, 5, 1.5);
+        var stack = new Grid();
+        stack.Children.Add(_digital);
+        stack.Children.Add(_analog);
         // A filled tile like the others: big time centred, the date under it.
-        _tile = new Button { Content = stack, MinWidth = 66, Padding = new Thickness(7, 0, 7, 0) };
+        _tile = new Button { Content = stack, Padding = new Thickness(7, 0, 7, 0) };
         _tile.SetResourceReference(FrameworkElement.StyleProperty, "WidgetTileButton");
         _tile.Click += (_, _) => TogglePopup();
         _popup = new WidgetPopup(_tile);
@@ -56,7 +70,16 @@ public sealed class ClockWidget : DockWidget
         _timer.Tick += (_, _) => UpdateClock();
         _feedTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMinutes(15) };
         _feedTimer.Tick += (_, _) => _ = RefreshFeedAsync();
-        UiText.Current.PropertyChanged += (_, _) => { _lastTime = ""; UpdateClock(); };
+    }
+
+    private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => OnStyleChanged();
+
+    private void AddHand(RotateTransform angle, int tip, double weight)
+    {
+        var hand = new System.Windows.Shapes.Line { X1 = 16, Y1 = 16, X2 = 16, Y2 = tip,
+            StrokeThickness = weight, StrokeEndLineCap = PenLineCap.Round, RenderTransform = angle };
+        hand.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "TextPrimary");
+        _analog.Children.Add(hand);
     }
 
     private void OnStyleChanged() => _tile.Dispatcher.BeginInvoke(() => { _lastTime = ""; UpdateClock(); });
@@ -73,7 +96,10 @@ public sealed class ClockWidget : DockWidget
     public override void Start()
     {
         TimeFormat.StyleChanged -= OnStyleChanged;
-        TimeFormat.StyleChanged += OnStyleChanged; // a widget hidden and shown again keeps following the clock style
+        TimeFormat.StyleChanged += OnStyleChanged;
+        UiText.Current.PropertyChanged -= OnLanguageChanged;
+        UiText.Current.PropertyChanged += OnLanguageChanged;
+        _lastTime = "";
         UpdateClock();
         _timer.Start();
         _feedTimer.Start();
@@ -85,6 +111,7 @@ public sealed class ClockWidget : DockWidget
         _timer.Stop();
         _feedTimer.Stop();
         TimeFormat.StyleChanged -= OnStyleChanged;
+        UiText.Current.PropertyChanged -= OnLanguageChanged;
         _feedLoad?.Cancel();
         _popup.Close();
     }
@@ -105,7 +132,6 @@ public sealed class ClockWidget : DockWidget
     public override void ApplySettings(WidgetSettings settings)
     {
         _showSeconds = settings.ShowSeconds;
-        _timer.Interval = TimeSpan.FromSeconds(_showSeconds ? 1 : 10);
         _lastTime = "";
         UpdateClock();
         if (!string.Equals(_feedUrl, settings.CalendarFeedUrl, StringComparison.Ordinal))
@@ -121,22 +147,43 @@ public sealed class ClockWidget : DockWidget
 
     internal void UpdateClock(DateTime now)
     {
-        var time = Dockhaven.Services.TimeFormat.Short(now, _showSeconds);
-        if (time == _lastTime) return;
-        _lastTime = time;
-        _time.Text = Dockhaven.Services.TimeFormat.HourMinute(now);
-        // Reserve the widest possible time and suffix so neighboring icons never move as digits change.
-        var (timeWidth, suffixWidth) = ClockLayout.ReservedWidths(TimeFormat.Use12, _showSeconds,
+        var style = TimeFormat.ClockStyle;
+        var seconds = style == ClockLayout.Seconds ||
+            (_showSeconds && style is ClockLayout.Stacked or ClockLayout.Compact);
+        var time = TimeFormat.Short(now, seconds);
+        _timer.Interval = TimeSpan.FromSeconds(seconds ? 1 : 10);
+        var date = TimeFormat.Date(now, Culture, UiText.Get("ClockDateFormat"));
+        if (time + date == _lastTime) return;
+        _lastTime = time + date;
+
+        var analog = style == ClockLayout.Analog;
+        _tile.Width = ClockLayout.TileWidth(TimeFormat.DateStyle);
+        _date.MaxWidth = _tile.Width - 14;
+        _digital.Visibility = analog ? Visibility.Collapsed : Visibility.Visible;
+        _analog.Visibility = analog ? Visibility.Visible : Visibility.Collapsed;
+        if (analog) (_hourHand.Angle, _minuteHand.Angle) = ClockLayout.HandAngles(now);
+
+        _time.FontSize = style switch { ClockLayout.Minimal => 13, ClockLayout.Dual or ClockLayout.Seconds => 15, _ => 18 };
+        _seconds.FontSize = style == ClockLayout.Seconds ? 20 : 9.5;
+        _seconds.FontWeight = style == ClockLayout.Seconds ? FontWeights.Bold : FontWeights.SemiBold;
+        _seconds.Margin = style == ClockLayout.Seconds ? new Thickness(0) : new Thickness(2, 0, 0, 3);
+        _time.Text = TimeFormat.HourMinute(now);
+        _seconds.Text = ((seconds ? TimeFormat.Seconds(now) : "") + TimeFormat.Suffix(now)).Trim();
+        (_time.MinWidth, _seconds.MinWidth) = ClockLayout.ReservedWidths(TimeFormat.Use12, seconds,
             [TimeFormat.Digits("00:00"), TimeFormat.Digits("88:88")],
             [TimeFormat.Suffix(now.Date), TimeFormat.Suffix(now.Date.AddHours(12))],
-            s => Measure(s, _time.FontSize, FontWeights.SemiBold), s => Measure(TimeFormat.Digits(s), _seconds.FontSize, FontWeights.SemiBold));
-        _time.MinWidth = timeWidth;
-        _seconds.MinWidth = suffixWidth;
-        _seconds.Text = ((_showSeconds ? Dockhaven.Services.TimeFormat.Seconds(now) : "") + Dockhaven.Services.TimeFormat.Suffix(now)).Trim();
-        _seconds.Visibility = Dockhaven.Services.TimeFormat.Use12 || _showSeconds ? Visibility.Visible : Visibility.Collapsed;
-        _date.Text = Dockhaven.Services.TimeFormat.Date(now, Culture, UiText.Get("ClockDateFormat"));
-        _date.Visibility = TimeFormat.ClockStyle == 1 ? Visibility.Collapsed : Visibility.Visible;
-        _tile.ToolTip = now.ToString("D", Culture);
+            s => Measure(s, _time.FontSize, FontWeights.SemiBold), s => Measure(TimeFormat.Digits(s), _seconds.FontSize, _seconds.FontWeight));
+        _seconds.Visibility = TimeFormat.Use12 || seconds ? Visibility.Visible : Visibility.Collapsed;
+        _date.Visibility = style is ClockLayout.Stacked or ClockLayout.Dual ? Visibility.Visible : Visibility.Collapsed;
+        _date.Text = date;
+        if (style == ClockLayout.Dual)
+        {
+            var city = WorldClockWidget.Cities.First(c => c.Key == TimeFormat.ClockCity);
+            _date.Text = $"{WorldClockWidget.CityName(city)}  {TimeFormat.Short(ClockLayout.InZone(new DateTimeOffset(now), city.Zone))}";
+        }
+        _tile.ToolTip = $"{time} · {now.ToString("D", Culture)}";
+        System.Windows.Automation.AutomationProperties.SetName(_tile,
+            style == ClockLayout.Dual ? $"{time} · {_date.Text}" : $"{time} · {date}");
     }
 
     private async Task RefreshFeedAsync()

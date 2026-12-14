@@ -17,14 +17,26 @@ internal static class TimeFormat
     public static int DateStyle { get; set; }
 
     private static int _clockStyle;
-    /// <summary>0 = time with the date underneath (the original look), 1 = Compact: time only.</summary>
+    private static string _clockCity = "london";
     public static int ClockStyle
     {
         get => _clockStyle;
         set { if (_clockStyle == value) return; _clockStyle = value; StyleChanged?.Invoke(); }
     }
 
-    /// <summary>Raised when the clock style changes, so open clocks redraw at once.</summary>
+    public static string ClockCity
+    {
+        get => _clockCity;
+        set
+        {
+            var key = Dockhaven.Widgets.WorldClockWidget.Cities.Any(city => city.Key == value) ? value : "london";
+            if (key == _clockCity) return;
+            _clockCity = key;
+            StyleChanged?.Invoke();
+        }
+    }
+
+    /// <summary>Raised when the style or second city changes.</summary>
     internal static event Action? StyleChanged;
 
     /// <summary>Set by tests to force a language; otherwise the interface language decides.</summary>

@@ -9,6 +9,8 @@ using Microsoft.Win32;
 
 namespace Dockhaven.Services;
 
+internal enum InstallScope { CurrentUser, AllUsers }
+
 internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, byte[] Digest)
 {
     private const long MaximumInstallerSize = 256 * 1024 * 1024;
@@ -29,11 +31,25 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
         Regex.IsMatch(repository, @"\A[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+\z") &&
         repository.Split('/')[1] is not ("." or "..");
 
-    internal static bool IsInstalled()
+    internal static bool IsInstalled() => GetInstallScope() is not null;
+
+    internal static InstallScope? GetInstallScope()
     {
-        using var key = Registry.CurrentUser.OpenSubKey(UninstallKey);
-        return key?.GetValue("InstallLocation") is string location &&
-            string.Equals(Path.Combine(location, "Dockhaven.exe"), Environment.ProcessPath, StringComparison.OrdinalIgnoreCase);
+        using var user = Registry.CurrentUser.OpenSubKey(UninstallKey);
+        using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine,
+            Environment.Is64BitOperatingSystem ? RegistryView.Registry64 : RegistryView.Registry32);
+        using var allUsers = machine.OpenSubKey(UninstallKey);
+        return ResolveInstallScope(Environment.ProcessPath,
+            user?.GetValue("InstallLocation") as string, allUsers?.GetValue("InstallLocation") as string);
+    }
+
+    internal static InstallScope? ResolveInstallScope(string? executable, string? userDirectory, string? machineDirectory)
+    {
+        bool Matches(string? directory) => !string.IsNullOrWhiteSpace(directory) && Path.IsPathFullyQualified(directory) &&
+            string.Equals(Path.Combine(Path.TrimEndingDirectorySeparator(directory), "Dockhaven.exe"), executable, StringComparison.OrdinalIgnoreCase);
+        // When both keys reference this exact folder, the machine registration owns it.
+        if (Matches(machineDirectory)) return InstallScope.AllUsers;
+        return Matches(userDirectory) ? InstallScope.CurrentUser : null;
     }
 
     internal static Task<ReleaseUpdate?> CheckAsync(string repository, Version current, bool installed) =>
