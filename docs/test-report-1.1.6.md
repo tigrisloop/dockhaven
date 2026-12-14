@@ -88,3 +88,10 @@ Not run: the GPT-6.3 Astra advisor and GPT-6.2 Sol subagents named in the plan (
 - **Install edition, upgrade over the installed copy:** silent run exited 0, same folder, version 1.1.6 with the new exe, uninstaller and three Start menu entries present, the startup entry unchanged.
 - **Totals:** 341 unit tests pass, 85 desktop checks pass (`PASS all checks.`), 37 language files with 0 problems.
 - **Still needs a person:** the elevated update test (kit in `1.1.6-update-test-kit`), USB with real devices, clean install and uninstall, desktop right-click with live wallpaper, themes and high contrast.
+
+## 2026-12-14 · Release candidate rebuilt (Windows 10 support, UAC / no-UAC installer)
+
+- Installer: `MinVersion=10.0.19041`; `PrivilegesRequired=lowest` with `PrivilegesRequiredOverridesAllowed=dialog commandline`. Default is per-user with no UAC prompt; "all users" (UAC) is offered on the setup's first dialog, or `/ALLUSERS`; `/CURRENTUSER` forces no-prompt. Upgrade detection reads the uninstall entry from HKCU or HKLM.
+- Tested here: silent `/CURRENTUSER` upgrade over the installed copy: exit 0, same folder, version 1.1.6, startup entry unchanged, no HKLM entry created.
+- Not tested: `/ALLUSERS` (needs a UAC click) and any real Windows 10 PC. Windows 10 is labelled "under testing" in all READMEs.
+- RC desktop suite: 88 PASS, "PASS all checks." (first run had one focus-sensitive Alt+Tab failure; rerun passed). Updater check: pass. Unit tests: 341 passed.

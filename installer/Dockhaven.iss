@@ -84,9 +84,10 @@ var
 
 { An installation made for this user (HKCU) or for all users (HKLM) leaves its uninstall entry in one of them. }
 function ExistingInstallLocation(var Dir: String): Boolean;
-const
-  Key = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B7D3F52-1C0E-4C8A-9D6B-5A1E2F7C9D10}_is1';
+var
+  Key: String;
 begin
+  Key := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B7D3F52-1C0E-4C8A-9D6B-5A1E2F7C9D10}_is1';
   Result := (RegQueryStringValue(HKCU, Key, 'InstallLocation', Dir) and (Dir <> '')) or
             (RegQueryStringValue(HKLM, Key, 'InstallLocation', Dir) and (Dir <> ''));
 end;
