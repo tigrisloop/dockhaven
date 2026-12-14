@@ -1012,6 +1012,8 @@
  "UsbToastFree": "{0} رایگان",
  "AboutInstalled": "نصب شده است",
  "AboutPortable": "قابل حمل",
+ "AboutUpdateScopeUnknown": "Dockhaven نتوانست این نصب را تأیید کند. به روز رسانی ها را با استفاده از آخرین تنظیمات نصب کنید و محدوده نصب موجود خود را انتخاب کنید.",
+ "UpdateRecovery": "Dockhaven نتوانست به‌روزرسانی را تمام کند. اگر دوباره باز نشد، Dockhaven را از شروع باز کنید. برای امتحان مجدد، آخرین تنظیمات را اجرا کنید و محدوده نصب موجود خود را انتخاب کنید. اگر نوار وظیفه ویندوز وجود ندارد، Dockhaven Recovery from Start را باز کنید.",
  "AboutCopyVersion": "نسخه کپی",
  "AboutCheckNow": "به روز رسانی را بررسی کنید",
  "AboutChecking": "در حال بررسی…",

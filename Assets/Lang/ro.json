@@ -1021,6 +1021,8 @@
  "UsbToastFree": "{0} gratuit",
  "AboutInstalled": "Instalat",
  "AboutPortable": "Portabil",
+ "AboutUpdateScopeUnknown": "Dockhaven nu a putut verifica această instalare. Instalați actualizări folosind cea mai recentă configurare și alegeți domeniul de instalare existent.",
+ "UpdateRecovery": "Dockhaven nu a putut termina actualizarea. Dacă nu s-a redeschis, deschideți Dockhaven din Start. Pentru a reîncerca, rulați cea mai recentă configurare și alegeți domeniul de instalare existent. Dacă bara de activități Windows lipsește, deschideți Dockhaven Recuperare de la Start.",
  "AboutCopyVersion": "Copiați versiunea",
  "AboutCheckNow": "Verificați actualizările",
  "AboutChecking": "Se verifică…",

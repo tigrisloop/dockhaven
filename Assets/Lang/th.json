@@ -1002,6 +1002,8 @@
  "UsbToastFree": "{0} ฟรี",
  "AboutInstalled": "ติดตั้งแล้ว",
  "AboutPortable": "แบบพกพา",
+ "AboutUpdateScopeUnknown": "Dockhaven ไม่สามารถตรวจสอบการติดตั้งนี้ได้ ติดตั้งการอัปเดตโดยใช้การตั้งค่าล่าสุด และเลือกขอบเขตการติดตั้งที่มีอยู่",
+ "UpdateRecovery": "Dockhaven ไม่สามารถอัปเดตให้เสร็จสิ้นได้ หากไม่เปิดขึ้นมาใหม่ ให้เปิด Dockhaven จาก Start หากต้องการลองอีกครั้ง ให้เรียกใช้การตั้งค่าล่าสุดและเลือกขอบเขตการติดตั้งที่มีอยู่ หากไม่มีทาสก์บาร์ของ Windows ให้เปิด Dockhaven Recovery from Start",
  "AboutCopyVersion": "คัดลอกเวอร์ชัน",
  "AboutCheckNow": "ตรวจสอบการอัปเดต",
  "AboutChecking": "กำลังตรวจสอบ...",

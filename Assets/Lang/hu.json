@@ -1011,6 +1011,8 @@
  "UsbToastFree": "{0} ingyenes",
  "AboutInstalled": "Telepítve",
  "AboutPortable": "Hordozható",
+ "AboutUpdateScopeUnknown": "Dockhaven nem tudta ellenőrizni ezt a telepítést. Telepítse a frissítéseket a legújabb telepítéssel, és válassza ki a meglévő telepítési hatókört.",
+ "UpdateRecovery": "Dockhaven nem tudta befejezni a frissítést. Ha nem nyílik meg újra, nyissa meg a Dockhaven-ot a Start menüből. Az újrapróbálkozáshoz futtassa a legújabb telepítést, és válassza ki a meglévő telepítési hatókört. Ha a Windows tálcája hiányzik, nyissa meg a Dockhaven Recovery from Start programot.",
  "AboutCopyVersion": "Verzió másolása",
  "AboutCheckNow": "Ellenőrizze a frissítéseket",
  "AboutChecking": "Ellenőrzés…",

@@ -45,6 +45,29 @@ public sealed class UpdateElevationTests
     public void IgnoresRegistrationsThatDoNotOwnTheRunningExecutable() =>
         Assert.Null(ReleaseUpdate.ResolveInstallScope(@"C:\Portable\Dockhaven.exe", "Portable", @"C:\Program Files\Dockhaven"));
 
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    public void UnreadableRegistrationDisablesUpdates(bool userReadable, bool machineReadable)
+    {
+        const string directory = @"C:\Dockhaven";
+        Assert.Null(ReleaseUpdate.ResolveInstallScope(directory + @"\Dockhaven.exe", directory, directory,
+            userReadable, machineReadable));
+    }
+
+    [Theory]
+    [InlineData(false, false, null, false)]
+    [InlineData(false, true, 5, false)]
+    [InlineData(true, false, null, false)]
+    [InlineData(true, true, 0, false)]
+    [InlineData(true, true, null, true)]
+    [InlineData(true, true, 5, true)]
+    [InlineData(true, true, 3010, true)]
+    public void RestartsAfterAnAuthorizedShutdownOnlyIfSetupFailed(
+        bool authorized, bool exited, int? setupExitCode, bool expected) =>
+        Assert.Equal(expected, DeElevatedLauncher.ShouldRecoverUpdate(authorized, exited, setupExitCode));
+
     [Fact]
     public void InstallerArgumentsQuoteSpacesQuotesAndTrailingSlashes()
     {

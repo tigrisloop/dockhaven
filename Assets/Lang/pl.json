@@ -1031,6 +1031,8 @@
  "UsbToastFree": "{0} bezpłatnie",
  "AboutInstalled": "Zainstalowany",
  "AboutPortable": "Przenośny",
+ "AboutUpdateScopeUnknown": "Dockhaven nie mógł zweryfikować tej instalacji. Zainstaluj aktualizacje, korzystając z najnowszej konfiguracji i wybierz istniejący zakres instalacji.",
+ "UpdateRecovery": "Dockhaven nie mógł dokończyć aktualizacji. Jeśli nie otworzył się ponownie, otwórz Dockhaven w menu Start. Aby spróbować ponownie, uruchom najnowszą konfigurację i wybierz istniejący zakres instalacji. Jeśli brakuje paska zadań systemu Windows, otwórz Dockhaven Odzyskiwanie z menu Start.",
  "AboutCopyVersion": "Skopiuj wersję",
  "AboutCheckNow": "Sprawdź aktualizacje",
  "AboutChecking": "Sprawdzam…",

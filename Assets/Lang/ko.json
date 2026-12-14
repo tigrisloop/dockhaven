@@ -1002,6 +1002,8 @@
  "UsbToastFree": "{0} 무료",
  "AboutInstalled": "설치됨",
  "AboutPortable": "휴대용",
+ "AboutUpdateScopeUnknown": "Dockhaven 이 설치를 확인할 수 없습니다. 최신 설정을 사용하여 업데이트를 설치하고 기존 설치 범위를 선택합니다.",
+ "UpdateRecovery": "Dockhaven 업데이트를 완료할 수 없습니다. 다시 열리지 않으면 시작에서 Dockhaven를 엽니다. 다시 시도하려면 최신 설정을 실행하고 기존 설치 범위를 선택하세요. Windows 작업 표시줄이 없으면 Dockhaven 시작에서 복구를 엽니다.",
  "AboutCopyVersion": "버전 복사",
  "AboutCheckNow": "업데이트 확인",
  "AboutChecking": "확인 중…",

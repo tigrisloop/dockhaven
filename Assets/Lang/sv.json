@@ -1011,6 +1011,8 @@
  "UsbToastFree": "{0} gratis",
  "AboutInstalled": "Installerad",
  "AboutPortable": "Bärbar",
+ "AboutUpdateScopeUnknown": "Dockhaven kunde inte verifiera denna installation. Installera uppdateringar med den senaste installationen och välj din befintliga installationsomfattning.",
+ "UpdateRecovery": "Dockhaven kunde inte avsluta uppdateringen. Om den inte öppnades igen, öppna Dockhaven från Start. För att försöka igen, kör den senaste installationen och välj din befintliga installationsomfattning. Om Windows aktivitetsfält saknas, öppna Dockhaven Återställning från start.",
  "AboutCopyVersion": "Kopiera version",
  "AboutCheckNow": "Sök efter uppdateringar",
  "AboutChecking": "Kontrollerar...",

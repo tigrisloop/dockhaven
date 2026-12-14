@@ -84,6 +84,8 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["UsbToastFree"] = ("{0} boş", "{0} free"),
             ["AboutInstalled"] = ("Yüklü", "Installed"),
             ["AboutPortable"] = ("Taşınabilir", "Portable"),
+            ["AboutUpdateScopeUnknown"] = ("Dockhaven bu kurulumu doğrulayamadı. Güncellemek için en son kurulum dosyasını çalıştırın ve mevcut kurulum kapsamını seçin.", "Dockhaven could not verify this installation. Install updates using the latest setup and choose your existing install scope."),
+            ["UpdateRecovery"] = ("Dockhaven güncellemeyi tamamlayamadı. Yeniden açılmadıysa Başlat menüsünden Dockhaven’ı açın. Tekrar denemek için en son kurulum dosyasını çalıştırın ve mevcut kurulum kapsamını seçin. Windows görev çubuğu görünmüyorsa Başlat menüsünden Dockhaven Recovery’yi açın.", "Dockhaven could not finish updating. If it did not reopen, open Dockhaven from Start. To retry, run the latest setup and choose your existing install scope. If the Windows taskbar is missing, open Dockhaven Recovery from Start."),
             ["AboutCopyVersion"] = ("Sürümü kopyala", "Copy version"),
             ["AboutCheckNow"] = ("Güncellemeleri denetle", "Check for updates"),
             ["AboutChecking"] = ("Denetleniyor…", "Checking…"),

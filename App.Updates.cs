@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Text.Json;
@@ -11,8 +10,7 @@ namespace Dockhaven;
 public partial class App
 {
     private bool _checkingUpdate;
-    private string? _updateInstaller;
-    private DeElevatedLauncher? _elevatedUpdate;
+    private DeElevatedLauncher? _updateHandoff;
     private bool _deferScheduledUpdate;
     private static string UpdateDirectory => Path.Combine(DataDirectory, "updates");
 
@@ -66,9 +64,10 @@ public partial class App
         }
 
         if (_exiting) return;
-        if (!ReleaseUpdate.IsInstalled())
+        if (ReleaseUpdate.GetInstallScope(Environment.ProcessPath, out bool uncertain) is null)
         {
-            if (owner is not null) Show(T("Update this portable copy with the matching local release files.",
+            if (!background && uncertain) Show(UiText.Get("AboutUpdateScopeUnknown"));
+            else if (owner is not null) Show(T("Update this portable copy with the matching local release files.",
                 "حدّث هذه النسخة المحمولة باستخدام ملفات الإصدار المحلي المطابقة."));
             return;
         }
@@ -88,25 +87,11 @@ public partial class App
         var approved = false;
         var elevated = false;
         DeElevatedLauncher? helper = null;
-        string? partial = null;
         try
         {
             elevated = DeElevatedLauncher.IsElevated();
-            ReleaseUpdate? update = null;
-            Version? offer;
-            if (elevated)
-            {
-                helper = await DeElevatedLauncher.ConnectAsync();
-                offer = await helper.ReadOfferAsync();
-            }
-            else
-            {
-                using var fixture = Checks.OpenLocalUpdateFixture();
-                var running = Version.Parse(AboutWindow.Version);
-                update = fixture is null ? await ReleaseUpdate.CheckAsync(ReleaseUpdate.Repository!, running, installed: true) :
-                    await ReleaseUpdate.CheckAsync(fixture, ReleaseUpdate.Repository!, running, installed: true);
-                offer = update?.Version;
-            }
+            helper = await DeElevatedLauncher.ConnectAsync(elevated);
+            var offer = await helper.ReadOfferAsync();
             if (_exiting) return;
             LastUpdateCheck = DateTime.Now;
             AvailableUpdate = offer?.ToString();
@@ -136,26 +121,9 @@ public partial class App
             }
             if (_exiting) return;
             approved = true;
-            if (helper is not null)
-            {
-                await helper.PrepareAsync(background);
-                if (_exiting || DeferAutomaticUpdate()) return;
-                if (TryExitForElevatedUpdate(helper)) helper = null; // OnExit now owns the pipe.
-                return;
-            }
-
-            partial = Path.Combine(UpdateDirectory, $"download-{Guid.NewGuid():N}.tmp");
-            using (var fixture = Checks.OpenLocalUpdateFixture())
-            {
-                if (fixture is null) await update!.DownloadAsync(partial);
-                else await update!.DownloadAsync(fixture, partial);
-            }
+            await helper.PrepareAsync(background);
             if (_exiting || DeferAutomaticUpdate()) return;
-            var installer = Path.Combine(UpdateDirectory, "Dockhaven-Setup.exe");
-            File.Move(partial, installer, overwrite: true);
-            _updateInstaller = installer;
-            ExitDock();
-            if (!_exiting) _updateInstaller = null;
+            if (TryExitForUpdate(helper)) helper = null; // OnExit now owns the pipe.
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException or
             JsonException or InvalidOperationException or KeyNotFoundException or FormatException or OperationCanceledException or Win32Exception)
@@ -171,13 +139,11 @@ public partial class App
         finally
         {
             helper?.Dispose();
-            if (ReferenceEquals(_elevatedUpdate, helper)) _elevatedUpdate = null;
-            if (partial is not null) DeElevatedLauncher.TryDelete(partial);
             _checkingUpdate = false;
         }
     }
 
-    private bool TryExitForElevatedUpdate(DeElevatedLauncher helper)
+    private bool TryExitForUpdate(DeElevatedLauncher helper)
     {
         _exiting = true;
         var dock = _featureDock;
@@ -199,7 +165,7 @@ public partial class App
             if (dock is not null) SyncDisplays();
             throw;
         }
-        _elevatedUpdate = helper;
+        _updateHandoff = helper;
         Shutdown();
         return true;
     }
@@ -231,25 +197,5 @@ public partial class App
             "تم تحديث Dockhaven وإعادة تشغيله دون صلاحيات المسؤول. اختر «تشغيل كمسؤول» لرفع الصلاحيات مرة أخرى.");
         if (Widgets.Ui.HudHandler is not null) Widgets.Ui.ShowHud("IconBell", notice);
         else MessageBox.Show(notice, "Dockhaven");
-    }
-
-    private bool StartUpdateInstaller(string installer)
-    {
-        try
-        {
-            var scope = ReleaseUpdate.GetInstallScope() ?? throw new InvalidOperationException("The Dockhaven installation registration changed.");
-            var start = new ProcessStartInfo(installer) { UseShellExecute = true };
-            foreach (var argument in DeElevatedLauncher.InstallerArguments(Path.GetDirectoryName(Environment.ProcessPath)!, scope))
-                start.ArgumentList.Add(argument);
-            using var process = Process.Start(start);
-            if (process is not null) return true;
-        }
-        catch (Exception ex) when (ex is Win32Exception or IOException or InvalidOperationException)
-        {
-            AppLog.Write($"Could not start update installer: {ex.Message}");
-        }
-        MessageBox.Show(T("The update installer could not start. Dockhaven will reopen.",
-            "تعذّر بدء تثبيت التحديث. سيُفتح Dockhaven من جديد."), "Dockhaven");
-        return false;
     }
 }

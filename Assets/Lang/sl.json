@@ -1030,6 +1030,8 @@
  "UsbToastFree": "{0} brezplačno",
  "AboutInstalled": "Nameščeno",
  "AboutPortable": "Prenosni",
+ "AboutUpdateScopeUnknown": "Dockhaven ni mogel preveriti te namestitve. Namestite posodobitve z najnovejšo nastavitvijo in izberite obstoječi obseg namestitve.",
+ "UpdateRecovery": "Dockhaven ni mogel dokončati posodabljanja. Če se ne odpre znova, odprite Dockhaven iz Starta. Če želite poskusiti znova, zaženite najnovejšo nastavitev in izberite obstoječi obseg namestitve. Če opravilna vrstica Windows manjka, odprite Dockhaven Recovery iz Starta.",
  "AboutCopyVersion": "Kopiraj različico",
  "AboutCheckNow": "Preverite posodobitve",
  "AboutChecking": "Preverjanje ...",

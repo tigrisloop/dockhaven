@@ -1003,6 +1003,8 @@
  "UsbToastFree": "{0} gratis",
  "AboutInstalled": "Dipasang",
  "AboutPortable": "Portabel",
+ "AboutUpdateScopeUnknown": "Dockhaven tidak dapat memverifikasi instalasi ini. Instal pembaruan menggunakan pengaturan terbaru dan pilih cakupan instalasi yang ada.",
+ "UpdateRecovery": "Dockhaven tidak dapat menyelesaikan pembaruan. Jika tidak dibuka kembali, buka Dockhaven dari Mulai. Untuk mencoba lagi, jalankan pengaturan terbaru dan pilih cakupan instalasi yang ada. Jika taskbar Windows tidak ada, buka Dockhaven Pemulihan dari Mulai.",
  "AboutCopyVersion": "Salin versi",
  "AboutCheckNow": "Periksa pembaruan",
  "AboutChecking": "Memeriksa…",

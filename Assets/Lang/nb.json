@@ -1011,6 +1011,8 @@
  "UsbToastFree": "{0} gratis",
  "AboutInstalled": "Installert",
  "AboutPortable": "Bærbar",
+ "AboutUpdateScopeUnknown": "Dockhaven kunne ikke bekrefte denne installasjonen. Installer oppdateringer ved å bruke det siste oppsettet og velg ditt eksisterende installasjonsomfang.",
+ "UpdateRecovery": "Dockhaven kunne ikke fullføre oppdateringen. Hvis den ikke åpnet igjen, åpne Dockhaven fra Start. For å prøve på nytt, kjør det siste oppsettet og velg ditt eksisterende installasjonsomfang. Hvis Windows-oppgavelinjen mangler, åpner du Dockhaven Gjenoppretting fra start.",
  "AboutCopyVersion": "Kopier versjon",
  "AboutCheckNow": "Se etter oppdateringer",
  "AboutChecking": "Sjekker …",

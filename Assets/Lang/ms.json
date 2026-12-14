@@ -1002,6 +1002,8 @@
  "UsbToastFree": "{0} percuma",
  "AboutInstalled": "Dipasang",
  "AboutPortable": "Mudah alih",
+ "AboutUpdateScopeUnknown": "Dockhaven tidak dapat mengesahkan pemasangan ini. Pasang kemas kini menggunakan persediaan terkini dan pilih skop pemasangan sedia ada anda.",
+ "UpdateRecovery": "Dockhaven tidak dapat menyelesaikan kemas kini. Jika ia tidak dibuka semula, buka Dockhaven dari Mula. Untuk mencuba semula, jalankan persediaan terkini dan pilih skop pemasangan sedia ada anda. Jika bar tugas Windows tiada, buka Dockhaven Pemulihan dari Mula.",
  "AboutCopyVersion": "Salin versi",
  "AboutCheckNow": "Semak kemas kini",
  "AboutChecking": "Menyemak…",

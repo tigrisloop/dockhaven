@@ -30,6 +30,8 @@ public sealed partial class UiText
         ["UsbToastFree"] = "{0} متاح",
         ["AboutInstalled"] = "مثبّت",
         ["AboutPortable"] = "محمول",
+        ["AboutUpdateScopeUnknown"] = "تعذّر على Dockhaven التحقق من هذا التثبيت. للتحديث، شغّل أحدث برنامج تثبيت واختر نطاق التثبيت الحالي.",
+        ["UpdateRecovery"] = "تعذّر على Dockhaven إكمال التحديث. إذا لم يُفتح مجددًا، افتحه من قائمة «ابدأ». لإعادة المحاولة، شغّل أحدث برنامج تثبيت واختر نطاق التثبيت الحالي. إذا اختفى شريط مهام Windows، افتح Dockhaven Recovery من قائمة «ابدأ».",
         ["AboutCopyVersion"] = "نسخ الإصدار",
         ["AboutCheckNow"] = "التحقق من التحديثات",
         ["AboutChecking"] = "جارٍ التحقق…",
