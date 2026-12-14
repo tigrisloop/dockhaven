@@ -431,6 +431,8 @@ public partial class App : Application
     private async void RunChecks(string report)
     {
         // The checks start from the compact dock (one window per display); the full dock is the default for users.
+        // A crash inside a check must say where, not just end the report.
+        DispatcherUnhandledException += (_, e) => { try { File.AppendAllText(report, "UNHANDLED " + e.Exception + Environment.NewLine); } catch (IOException) { } };
         try
         {
             Change(() => { Prefs.AdvancedDock = false; Prefs.Glass = false; Prefs.Genie = false; Prefs.Internet = false; });

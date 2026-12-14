@@ -61,6 +61,10 @@ internal sealed class WallpaperLibraryPanel : StackPanel
     private void Build()
     {
         _building = true;
+        // The long-lived controls move into the new layout: let go of the old one first (a control has one parent).
+        foreach (var kept in new FrameworkElement[] { _status, _list, _playlists, _remembered, _search, _displayBox, _fitBox, _restore })
+            if (kept.Parent is Panel old) old.Children.Remove(kept);
+            else if (kept.Parent is Decorator decorator) decorator.Child = null;
         Children.Clear();
         Children.Add(Heading(T("WpSection")));
         Children.Add(Secondary(T("WpLibraryHelp"), new Thickness(0, -4, 0, 10)));
