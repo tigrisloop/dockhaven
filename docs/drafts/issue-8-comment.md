@@ -2,7 +2,7 @@ DRAFT, not posted. Review, then paste into issue #8 yourself.
 
 ---
 
-Thanks for helping test Windows 10. The installer only runs on Windows 11 on purpose (`MinVersion=10.0.22000`), so please use the portable build:
+Thanks for helping test Windows 10. The 1.1.6 installer now accepts Windows 10 2004 or later (`MinVersion=10.0.19041`). Either run it, or use the portable build:
 
 1. Clone the repo and run `dotnet publish -c Release -p:PublishProfile=WindowsPortable -o out` (needs the .NET 10 SDK).
 2. Keep `out\Dockhaven Recovery.exe` handy before you start. Dockhaven hides the Windows taskbar, and Recovery brings it back.

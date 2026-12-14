@@ -127,7 +127,7 @@ Choose an edition from the [latest release](https://github.com/tigrisloop/dockha
 - **Installer** — Run the setup file to install for your Windows account, add Start menu shortcuts and choose whether Dockhaven starts with Windows.
 - **Portable** — Run the same `Dockhaven-Setup` file and choose **Portable** on the first page. It only copies `Dockhaven.exe` and `Dockhaven Recovery.exe` to the folder you pick: no registry changes, no shortcuts and no uninstaller. Keep both files together so you can restore the Windows taskbar. For a silent portable copy, run the setup with `/PORTABLE=1 /VERYSILENT /DIR="C:\Tools\Dockhaven"`.
 
-**Requirements:** Windows 11, 64-bit. Windows 10 is not supported yet; testers can follow [Testing on Windows 10](CONTRIBUTING.md#testing-on-windows-10).
+**Requirements:** Windows 11, or Windows 10 version 2004 (build 19041) or later, 64-bit. Windows 10 gets the same dock with plainer glass: the Windows 11 backdrop and rounded corners are skipped there. Windows 10 reports are welcome: [Testing on Windows 10](CONTRIBUTING.md#testing-on-windows-10).
 
 **WinGet** is pending review for `tigrisloop.Dockhaven` 1.1.4. Use the installer above while [Microsoft's submission is open](https://github.com/microsoft/winget-pkgs/pull/504665).
 

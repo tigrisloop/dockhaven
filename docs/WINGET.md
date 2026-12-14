@@ -5,7 +5,7 @@ Goal: `winget install tigrisloop.Dockhaven` (issue #10). The manifests for 1.1.4
 | File | Holds |
 |---|---|
 | `tigrisloop.Dockhaven.yaml` | package id and version |
-| `tigrisloop.Dockhaven.installer.yaml` | Inno Setup installer, per user, x64, Windows 11 or later (`MinimumOSVersion 10.0.22000.0`), silent switches `/VERYSILENT /SUPPRESSMSGBOXES`, the SHA-256 of the release file, the product code from `installer/Dockhaven.iss` |
+| `tigrisloop.Dockhaven.installer.yaml` | Inno Setup installer, per user, x64, Windows 10 2004 or later (`MinimumOSVersion 10.0.19041.0`), silent switches `/VERYSILENT /SUPPRESSMSGBOXES`, the SHA-256 of the release file, the product code from `installer/Dockhaven.iss` |
 | `tigrisloop.Dockhaven.locale.en-US.yaml` | name, publisher (Abbas Abdulkareem), MIT licence, description, tags, links |
 
 The SHA-256 (`7464F1D2F7070864FB1756CBC88D9762B2D70B1E514D03D38C1BC46981AC32B6`) is the digest GitHub's release API reports for `Dockhaven-Setup-1.1.4.exe` on the v1.1.4 release. The downloaded installer matched this SHA-256 and the manifests passed `winget validate`.
@@ -28,7 +28,7 @@ Follow [the initial submission](https://github.com/microsoft/winget-pkgs/pull/50
 ## Things that may slow the review
 
 - The installer is not code signed yet (see `docs/CODE_SIGNING.md`). The bot may flag it or SmartScreen may warn on a test install; unsigned packages are accepted but reviewers sometimes ask.
-- The package needs Windows 11. `MinimumOSVersion` says so, so Windows 10 users are told instead of getting a broken install.
+- The package needs Windows 10 2004 (build 19041) or later. `MinimumOSVersion` says so, so older Windows users are told instead of getting a broken install.
 - A silent first install does not start Dockhaven (the launch step is skipped when silent), so the test machine keeps its taskbar. A silent update restarts Dockhaven only when it was already installed (`installer/Dockhaven.iss`).
 
 ## New version

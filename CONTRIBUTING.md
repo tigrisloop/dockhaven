@@ -20,7 +20,7 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). Co
 
 ## Build and test
 
-Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on Windows 11 (x64).
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on Windows 10 (build 19041+) or Windows 11 (x64).
 
 ```powershell
 git clone https://github.com/tigrisloop/dockhaven.git
@@ -52,7 +52,7 @@ Dockhaven replaces the Windows taskbar. If a test build leaves it hidden, run **
 
 ## Testing on Windows 10
 
-The installer needs Windows 11 (`MinVersion=10.0.22000` in `installer/Dockhaven.iss`), so Windows 10 testers use the portable build instead. Dockhaven is only tested on Windows 11; frosted glass and virtual desktop calls may behave differently on Windows 10. See [issue #8](https://github.com/tigrisloop/dockhaven/issues/8).
+The installer and the app run on Windows 10 version 2004 (build 19041) or later (`MinVersion=10.0.19041` in `installer/Dockhaven.iss`). Windows 11 only features, such as the system backdrop and rounded window corners, are skipped on Windows 10, and frosted glass and virtual desktop calls may behave differently. Dockhaven is mainly tested on Windows 11. See [issue #8](https://github.com/tigrisloop/dockhaven/issues/8).
 
 1. Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and clone the repo.
 2. Build the portable folder with the `WindowsPortable` publish profile:
