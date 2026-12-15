@@ -1232,5 +1232,20 @@
  "AlwaysOnTopOn": "The window stays on top.",
  "AlwaysOnTopOff": "The window is back to normal.",
  "AlwaysOnTopAdmin": "This window belongs to an app running as administrator. Run Dockhaven as administrator to change it.",
- "AlwaysOnTopFailed": "Windows could not change this window."
+ "AlwaysOnTopFailed": "Windows could not change this window.",
+ "SysCmdKind": "System command",
+ "SysCmd_Lock": "Lock",
+ "SysCmd_Sleep": "Sleep",
+ "SysCmd_Hibernate": "Hibernate",
+ "SysCmd_SignOut": "Sign out",
+ "SysCmd_Restart": "Restart",
+ "SysCmd_Shutdown": "Shut down",
+ "SysCmd_EmptyRecycleBin": "Empty Recycle Bin",
+ "SysCmdAsk_Lock": "Lock this PC?",
+ "SysCmdAsk_Sleep": "Put this PC to sleep?",
+ "SysCmdAsk_Hibernate": "Hibernate this PC?",
+ "SysCmdAsk_SignOut": "Sign out? Unsaved work may be lost.",
+ "SysCmdAsk_Restart": "Restart this PC? Unsaved work may be lost.",
+ "SysCmdAsk_Shutdown": "Shut down this PC? Unsaved work may be lost.",
+ "SysCmdAsk_EmptyRecycleBin": "Permanently empty the Recycle Bin?"
 }

@@ -90,7 +90,10 @@ public partial class StartMenuWindow : Window
         [
             shortcuts[0], shortcuts[4],
             .. SettingsCatalog.Available().Select(item => new Entry(item.Name, () => Ui.Open(item.Target), Aliases: item.AliasText,
-                Glyph: (Geometry)Application.Current.FindResource(item.Icon), Target: item.Target, Kind: SettingsCatalog.KindLabel(item.Kind)))
+                Glyph: (Geometry)Application.Current.FindResource(item.Icon), Target: item.Target, Kind: SettingsCatalog.KindLabel(item.Kind))),
+            // Lock, sleep, restart... run only when the row is chosen (Enter or a click), and ask first when they close work or delete.
+            .. WindowsCommands.Available().Select(command => new Entry(command.Name, () => WindowsCommands.Run(command), Aliases: command.Aliases.Replace('|', ' '),
+                Glyph: (Geometry)Application.Current.FindResource(command.Icon), Kind: SettingsCatalog.KindLabel(SettingsKind.Command)))
         ];
 
         InitializeComponent();
@@ -488,32 +491,13 @@ public partial class StartMenuWindow : Window
     private void OpenPower(Button button)
     {
         var menu = new ContextMenu { PlacementTarget = button, Placement = PlacementMode.Top, FlowDirection = FlowDirection, FontFamily = FontFamily };
-        Add("CcLock", () => LockWorkStation());
-        Add("StartSleep", () => SetSuspendState(false, false, false));
-        Add("StartRestart", () => ConfirmPower(true));
-        Add("StartShutdown", () => ConfirmPower(false));
-        OpenContextMenu(menu, button);
-        return;
-
-        void Add(string key, Action action)
+        foreach (var command in WindowsCommands.Available().Where(c => c.Id != SystemCommandId.EmptyRecycleBin))
         {
-            var item = new MenuItem { Header = UiText.Get(key) };
-            item.Click += (_, _) => { if (!_closed) Close(); action(); };
+            var item = new MenuItem { Header = command.Name };
+            item.Click += (_, _) => { if (!_closed) Close(); WindowsCommands.Run(command); };
             menu.Items.Add(item);
         }
-    }
-
-    private static void ConfirmPower(bool restart)
-    {
-        var app = (App)Application.Current;
-        if (!GlassDialog.Confirm(UiText.Get("StartPower"), UiText.Get(restart ? "StartConfirmRestart" : "StartConfirmShutdown"),
-                app.T("Yes", "نعم"), app.T("No", "لا"))) return;
-        try
-        {
-            Process.Start(new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, "shutdown.exe"), restart ? "/r /t 0" : "/s /t 0")
-                { UseShellExecute = false, CreateNoWindow = true })?.Dispose();
-        }
-        catch (System.ComponentModel.Win32Exception ex) { Trace.TraceWarning("Power command failed: {0}", ex.Message); }
+        OpenContextMenu(menu, button);
     }
 
     // A domain name lookup can be slow away from the network, so it never holds up opening Start.
@@ -555,10 +539,6 @@ public partial class StartMenuWindow : Window
         return (name, picture);
     });
 
-    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool LockWorkStation();
-    [DllImport("powrprof.dll")] [return: MarshalAs(UnmanagedType.U1)]
-    private static extern bool SetSuspendState([MarshalAs(UnmanagedType.U1)] bool hibernate, [MarshalAs(UnmanagedType.U1)] bool force,
-        [MarshalAs(UnmanagedType.U1)] bool wakeupEventsDisabled);
     [DllImport("secur32.dll", CharSet = CharSet.Unicode)] [return: MarshalAs(UnmanagedType.U1)]
     private static extern bool GetUserNameEx(int format, System.Text.StringBuilder name, ref uint size);
 }
