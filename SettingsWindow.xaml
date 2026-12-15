@@ -214,6 +214,14 @@
                                 <RadioButton x:Name="AutoHideSmart" GroupName="AutoHide" Content="{local:Loc AutoHideSmart}" Style="{StaticResource SettingsListChoice}" />
                                 <RadioButton x:Name="AutoHideAlways" GroupName="AutoHide" Content="{local:Loc AutoHideAlways}" Style="{StaticResource SettingsListChoice}" />
                             </StackPanel>
+                            <StackPanel Margin="0,18,0,0">
+                                <TextBlock Text="{local:Loc WebKeywordsTitle}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <TextBlock Text="{local:Loc WebKeywordsHelp}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                                <TextBox x:Name="WebKeywordsBox" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="84" MaxHeight="180" FontFamily="Consolas" FlowDirection="LeftToRight"
+                                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" TextChanged="WebKeywordsBox_TextChanged"
+                                         AutomationProperties.Name="{local:Loc WebKeywordsTitle}" AutomationProperties.HelpText="{local:Loc WebKeywordsHelp}" />
+                                <TextBlock x:Name="WebKeywordsProblem" Foreground="#FFFF453A" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed" />
+                            </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>

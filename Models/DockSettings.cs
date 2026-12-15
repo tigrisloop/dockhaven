@@ -128,7 +128,9 @@ public sealed record DockSettings(
     RunningAppsPlacement RunningAppsPlacement = RunningAppsPlacement.AfterPins,
     bool AiUsageAccess = false,
     // Glass quality: 0 Full glass, 1 Frosted, 2 Solid.
-    int GlassQuality = 0)
+    int GlassQuality = 0,
+    // Quick Search web keywords. Null: never changed, so the defaults (g, yt, w) apply; an empty list: the user removed them all.
+    IReadOnlyList<Dockhaven.Services.WebKeyword>? WebKeywords = null)
 {
     /// <summary>Animations as they really run: off while the battery saver is active.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

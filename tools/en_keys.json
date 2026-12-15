@@ -1247,5 +1247,11 @@
  "SysCmdAsk_SignOut": "Sign out? Unsaved work may be lost.",
  "SysCmdAsk_Restart": "Restart this PC? Unsaved work may be lost.",
  "SysCmdAsk_Shutdown": "Shut down this PC? Unsaved work may be lost.",
- "SysCmdAsk_EmptyRecycleBin": "Permanently empty the Recycle Bin?"
+ "SysCmdAsk_EmptyRecycleBin": "Permanently empty the Recycle Bin?",
+ "WebKeywordsTitle": "Quick Search web keywords",
+ "WebKeywordsHelp": "One per line: keyword = address. The address must start with http or https and contain exactly one {q}. Typing \"g cats\" searches Google. Leave it empty to have none.",
+ "WebSearchRow": "Search {1} for {0}",
+ "WebSearchKind": "Web search",
+ "WebKeywordsProblem.one": "{0} line is not valid and is ignored",
+ "WebKeywordsProblem.other": "{0} lines are not valid and are ignored"
 }

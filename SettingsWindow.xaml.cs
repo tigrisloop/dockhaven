@@ -183,6 +183,7 @@ public partial class SettingsWindow : Window
         AutoHideAlways.IsChecked = settings.AutoHide == AutoHideMode.Always;
         OpacitySlider.Value = settings.SurfaceOpacity * 100;
         LoadGlassQuality(settings);
+        _shownWebKeywords = WebKeywordsBox.Text = WebSearchKeywords.ToLines(WebSearchKeywords.Clean(settings.WebKeywords));
         MagnifyToggle.IsChecked = settings.Magnify;
         MagnifySlider.Value = Math.Clamp(settings.MagnifyScale, 1.1, 2.2) * 100;
         var style = ThemeStyles.Find(settings.Style).Id;
@@ -353,6 +354,8 @@ public partial class SettingsWindow : Window
             SurfaceOpacity = Pick(Math.Round(OpacitySlider.Value) / 100, Math.Round(shown.SurfaceOpacity * 100) / 100, now.SurfaceOpacity),
             Magnify = Pick(MagnifyToggle.IsChecked == true, shown.Magnify, now.Magnify),
             GlassQuality = Pick(Math.Max(0, GlassQualityBox.SelectedIndex), shown.GlassQuality, now.GlassQuality),
+            // Only taken from the box when the user typed in it; otherwise what is saved (even "never changed") stays.
+            WebKeywords = WebKeywordsBox.Text == _shownWebKeywords ? now.WebKeywords : WebSearchKeywords.ParseLines(WebKeywordsBox.Text, out _).ToList(),
             MagnifyScale = Pick(Math.Round(MagnifySlider.Value) / 100, Math.Round(Math.Clamp(shown.MagnifyScale, 1.1, 2.2) * 100) / 100, now.MagnifyScale),
             // Keep the fields this window does not edit (profiles, to-dos, colors, shelf…).
             Widgets = KeepUnset(now.Widgets, widgets, widgets with
@@ -613,6 +616,15 @@ public partial class SettingsWindow : Window
     }
 
     private string? _pendingWallpaper;
+    private string _shownWebKeywords = "";
+
+    private void WebKeywordsBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        WebSearchKeywords.ParseLines(WebKeywordsBox.Text, out var problems);
+        WebKeywordsProblem.Visibility = problems > 0 ? Visibility.Visible : Visibility.Collapsed;
+        WebKeywordsProblem.Text = problems > 0 ? UiText.Plural("WebKeywordsProblem", problems) : "";
+        PreferenceEdited(sender, e);
+    }
 
     private (string Name, System.Windows.Controls.CheckBox Box)[] PrayerBoxes() =>
         [("Fajr", PrayFajrBox), ("Dhuhr", PrayDhuhrBox), ("Asr", PrayAsrBox), ("Maghrib", PrayMaghribBox), ("Isha", PrayIshaBox)];
