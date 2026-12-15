@@ -133,6 +133,8 @@ public sealed record DockSettings(
     IReadOnlyList<Dockhaven.Services.WebKeyword>? WebKeywords = null,
     // Dark at night, light by day (sunrise and sunset at the saved city). Off by default.
     bool ThemeBySun = false,
+    // The accent colour comes from the wallpaper (readable on the surface, 4.5:1). Off by default; Glass look only.
+    bool AccentFromWallpaper = false,
     // Looks imported from theme files (colours only; checked again every time the settings load). Null: none.
     IReadOnlyList<Dockhaven.Services.ThemeFile>? CustomThemes = null)
 {

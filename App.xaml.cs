@@ -409,6 +409,7 @@ public partial class App : Application
         _startKey?.Dispose();
         KeepAwake.Stop(notify: false);
         _sunTheme?.Dispose();
+        _accentWatcher?.Dispose();
         _exiting = true;
         SystemEvents.DisplaySettingsChanged -= DisplayChanged;
         SystemEvents.UserPreferenceChanged -= PreferenceChanged;

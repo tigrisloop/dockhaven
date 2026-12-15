@@ -489,6 +489,8 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["TerminateNoAccess"] = ("Uygulama süreçlerine erişilemiyor; uygulama yöneticisi olarak çalışıyor olabilir.", "The app's processes cannot be reached; it may be running as administrator."),
             ["TerminateNoneEnded"] = ("Uygulama süreçleri sonlandırılamadı. Yetkiyi denetleyin.", "The app's processes could not be ended. Check permissions."),
             ["TerminateSomeEnded"] = ("Bazı uygulama süreçleri sonlandırılamadı.", "Some of the app's processes could not be ended."),
+            ["AccentFromWallpaper"] = ("Vurgu rengi duvar kağıdından", "Accent colour from the wallpaper"),
+            ["AccentFromWallpaperHelp"] = ("Vurgu rengini masaüstü resminden alır ve yazı rahat okunsun diye ayarlar (en az 4,5:1 karşıtlık). Cam görünümüyle çalışır; Windows yüksek karşıtlık modunda ve rengi olmayan resimlerde normal renk kalır.", "Takes the accent colour from your desktop picture and adjusts it so text stays readable (contrast of at least 4.5:1). It works with the Glass look; in Windows high-contrast mode, and for pictures with no colour of their own, the normal colour stays."),
             ["WorldClockSearch"] = ("Şehir ara", "Search for a city"),
             ["WorldClockSearchHelp"] = ("Dünyadaki herhangi bir şehri yazın (15.000+ nüfus). Arama çevrimdışıdır.", "Type any city in the world (15,000 people or more). The search works offline."),
             ["WorldClockNoCity"] = ("Bu ada uyan şehir yok.", "No city matches that."),

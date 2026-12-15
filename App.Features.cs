@@ -14,6 +14,7 @@ public partial class App
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Preferences.AppName);
     private MainWindow? _featureDock;
     private SunTheme? _sunTheme;
+    private WallpaperAccentWatcher? _accentWatcher;
     /// <summary>Look at the sun again (the saved city or the switch changed).</summary>
     internal void RefreshSunTheme() => _sunTheme?.Refresh();
     private bool _exiting;
@@ -87,8 +88,10 @@ public partial class App
             features.Save(features.Current with { Language = AppLanguage.Arabic });
         UiText.Current.SetLanguage(Prefs.Arabic ? AppLanguage.Arabic : features.Current.Language);
         GlassQuality.Set(features.Current.GlassQuality);
+        ThemeManager.AccentFromWallpaper = features.Current.AccentFromWallpaper;
         ThemeManager.Apply(AutoTheme.Effective(features.Current), features.Current.SurfaceOpacity, features.Current.Style);
         _sunTheme ??= new SunTheme(features, () => Prefs.PrayerLocation);
+        _accentWatcher ??= new WallpaperAccentWatcher(features);
         var dock = new MainWindow(features);
         _featureDock = dock;
         MainWindow = dock;

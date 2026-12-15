@@ -1293,5 +1293,7 @@
  "BrightnessFailed": "{0} did not accept the change.",
  "WorldClockSearch": "Search for a city",
  "WorldClockSearchHelp": "Type any city in the world (15,000 people or more). The search works offline.",
- "WorldClockNoCity": "No city matches that."
+ "WorldClockNoCity": "No city matches that.",
+ "AccentFromWallpaper": "Accent colour from the wallpaper",
+ "AccentFromWallpaperHelp": "Takes the accent colour from your desktop picture and adjusts it so text stays readable (contrast of at least 4.5:1). It works with the Glass look; in Windows high-contrast mode, and for pictures with no colour of their own, the normal colour stays."
 }

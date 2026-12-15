@@ -53,7 +53,7 @@ public class WorldCitiesTests : IDisposable
     {
         Assert.Contains(WorldCities.Search("Amarah"), city => city.Key == "g99608");
         Assert.Contains(WorldCities.Search("العمارة"), city => city.Key == "g99608");
-        Assert.True(WorldCities.Search("عماره").Any(city => city.Key == "g99608")); // ه typed for ة
+        Assert.Contains(WorldCities.Search("عماره"), city => city.Key == "g99608"); // ه typed for ة
     }
 
     [Fact]

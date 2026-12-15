@@ -27,6 +27,7 @@ public sealed class ApplicationPreferences
         PowerSaver.Configure(settings.BatterySaver, settings.BatterySaverAuto);
         GlassQuality.Set(settings.GlassQuality);
         ThemeStyles.SetCustom(settings.CustomThemes);
+        ThemeManager.AccentFromWallpaper = settings.AccentFromWallpaper;
         ThemeManager.Apply(AutoTheme.Effective(settings), settings.SurfaceOpacity, settings.Style);
         Changed?.Invoke(this, EventArgs.Empty);
         return null;
@@ -35,6 +36,7 @@ public sealed class ApplicationPreferences
     /// <summary>The sun moved: show the theme for this moment without saving anything, and let every window know.</summary>
     public void Reapply()
     {
+        ThemeManager.AccentFromWallpaper = Current.AccentFromWallpaper;
         ThemeManager.Apply(AutoTheme.Effective(Current), Current.SurfaceOpacity, Current.Style);
         Changed?.Invoke(this, EventArgs.Empty);
     }

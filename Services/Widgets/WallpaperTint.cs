@@ -28,6 +28,10 @@ internal static class WallpaperTint
         return !string.IsNullOrWhiteSpace(path) && File.Exists(path) ? path : null;
     }
 
+    /// <summary>The wallpaper's pixels (BGRA, 96 pixels wide) and a stamp that changes when the picture does; null when it cannot be read.</summary>
+    internal static (byte[] Pixels, int Width, int Height, string Stamp)? Snapshot() =>
+        Load() && _pixels is not null ? (_pixels, _width, _height, _stamp) : null;
+
     private static bool Load()
     {
         var file = WallpaperFile();

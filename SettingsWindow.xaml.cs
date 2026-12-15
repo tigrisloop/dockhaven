@@ -156,6 +156,7 @@ public partial class SettingsWindow : Window
         BatterySaverToggle.IsChecked = settings.BatterySaver;
         LyricsToggle.IsChecked = settings.ShowLyrics;
         ThemeBySunToggle.IsChecked = settings.ThemeBySun;
+        AccentFromWallpaperToggle.IsChecked = settings.AccentFromWallpaper;
         ShowSunStatus();
         PrayerAzanToggle.IsChecked = settings.PrayerAzan;
         var skipped = Dockhaven.Services.PrayerReminder.Skipped(settings.PrayerSkip);
@@ -336,6 +337,7 @@ public partial class SettingsWindow : Window
             LiveWallpaperPath = _pendingWallpaper ?? now.LiveWallpaperPath,
             ShowLyrics = Pick(LyricsToggle.IsChecked == true, shown.ShowLyrics, now.ShowLyrics),
             ThemeBySun = Pick(ThemeBySunToggle.IsChecked == true, shown.ThemeBySun, now.ThemeBySun),
+            AccentFromWallpaper = Pick(AccentFromWallpaperToggle.IsChecked == true, shown.AccentFromWallpaper, now.AccentFromWallpaper),
             BatterySaver = Pick(BatterySaverToggle.IsChecked == true, shown.BatterySaver, now.BatterySaver),
             BatterySaverAuto = Pick(BatterySaverAutoToggle.IsChecked == true, shown.BatterySaverAuto, now.BatterySaverAuto),
             UseWindowsStart = Pick(WindowsStartChoice.IsChecked == true, shown.UseWindowsStart, now.UseWindowsStart),
