@@ -156,6 +156,7 @@ public partial class SettingsWindow : Window
         BatterySaverToggle.IsChecked = settings.BatterySaver;
         LyricsToggle.IsChecked = settings.ShowLyrics;
         ThemeBySunToggle.IsChecked = settings.ThemeBySun;
+        ScreenTextHotkeyToggle.IsChecked = settings.ScreenTextHotkey;
         AccentFromWallpaperToggle.IsChecked = settings.AccentFromWallpaper;
         ShowSunStatus();
         PrayerAzanToggle.IsChecked = settings.PrayerAzan;
@@ -337,6 +338,7 @@ public partial class SettingsWindow : Window
             LiveWallpaperPath = _pendingWallpaper ?? now.LiveWallpaperPath,
             ShowLyrics = Pick(LyricsToggle.IsChecked == true, shown.ShowLyrics, now.ShowLyrics),
             ThemeBySun = Pick(ThemeBySunToggle.IsChecked == true, shown.ThemeBySun, now.ThemeBySun),
+            ScreenTextHotkey = Pick(ScreenTextHotkeyToggle.IsChecked == true, shown.ScreenTextHotkey, now.ScreenTextHotkey),
             AccentFromWallpaper = Pick(AccentFromWallpaperToggle.IsChecked == true, shown.AccentFromWallpaper, now.AccentFromWallpaper),
             BatterySaver = Pick(BatterySaverToggle.IsChecked == true, shown.BatterySaver, now.BatterySaver),
             BatterySaverAuto = Pick(BatterySaverAutoToggle.IsChecked == true, shown.BatterySaverAuto, now.BatterySaverAuto),

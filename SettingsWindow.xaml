@@ -208,6 +208,11 @@
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <TextBlock x:Name="MemoryNote" Text="{local:Loc SettingsMemoryNote}" Style="{StaticResource SettingsRowLabel}" TextWrapping="Wrap" />
                             </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="ScreenTextHotkeyToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc ScreenTextHotkey}" AutomationProperties.HelpText="{local:Loc ScreenTextHotkeyHelp}" />
+                                <TextBlock Text="{local:Loc ScreenTextHotkey}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc ScreenTextHotkeyHelp}" />
+                            </DockPanel></Border>
                             <StackPanel Margin="0,18,0,0">
                                 <TextBlock Text="{local:Loc AutoHide}" FontWeight="SemiBold" Margin="0,0,0,10" />
                                 <RadioButton x:Name="AutoHideDisabled" GroupName="AutoHide" Content="{local:Loc AutoHideDisabled}" Style="{StaticResource SettingsListChoice}" />

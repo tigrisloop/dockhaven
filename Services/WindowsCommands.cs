@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace Dockhaven.Services;
 
-public enum SystemCommandId { Lock, Sleep, Hibernate, SignOut, Restart, Shutdown, EmptyRecycleBin }
+public enum SystemCommandId { Lock, Sleep, Hibernate, SignOut, Restart, Shutdown, EmptyRecycleBin, CopyScreenText }
 
 /// <summary>
 /// Lock, sleep, hibernate, sign out, restart, shut down and empty the Recycle Bin: one list for Quick Search and the Start menu.
@@ -27,7 +27,8 @@ internal static class WindowsCommands
         new(SystemCommandId.SignOut, "IconExit", "sign out|log out|logoff|log off|oturumu kapat|çıkış yap|تسجيل الخروج|خروج", true),
         new(SystemCommandId.Restart, "IconRefresh", "restart|reboot|yeniden başlat|إعادة التشغيل|أعد التشغيل|اعادة تشغيل", true),
         new(SystemCommandId.Shutdown, "IconBolt", "shut down|shutdown|power off|turn off|kapat|bilgisayarı kapat|إيقاف التشغيل|اغلاق الجهاز|إطفاء", true),
-        new(SystemCommandId.EmptyRecycleBin, "IconTrash", "empty recycle bin|empty trash|recycle bin|geri dönüşüm kutusunu boşalt|çöp kutusu|إفراغ سلة المحذوفات|سلة المحذوفات", true)
+        new(SystemCommandId.EmptyRecycleBin, "IconTrash", "empty recycle bin|empty trash|recycle bin|geri dönüşüm kutusunu boşalt|çöp kutusu|إفراغ سلة المحذوفات|سلة المحذوفات", true),
+        new(SystemCommandId.CopyScreenText, "IconClipboard", "copy text from screen|screen text|text extractor|extract text|ocr|read text|ekrandan metin kopyala|ekran metni|metin çıkar|نسخ النص من الشاشة|استخراج النص|نص الشاشة", false)
     ];
 
     /// <summary>The commands this PC offers: hibernate only when Windows has it turned on.</summary>
@@ -68,6 +69,8 @@ internal static class WindowsCommands
             switch (command.Id)
             {
                 case SystemCommandId.Lock: return LockWorkStation();
+                // The window that was just closed (Quick Search, Start) needs a moment to fade out, or it would be in the picture.
+                case SystemCommandId.CopyScreenText: ScreenTextGrab.Start(delayMs: 400); return true;
                 case SystemCommandId.Sleep: SetSuspendState(false, false, false); return true;
                 case SystemCommandId.Hibernate: SetSuspendState(true, false, false); return true;
                 case SystemCommandId.EmptyRecycleBin:

@@ -1295,5 +1295,15 @@
  "WorldClockSearchHelp": "Type any city in the world (15,000 people or more). The search works offline.",
  "WorldClockNoCity": "No city matches that.",
  "AccentFromWallpaper": "Accent colour from the wallpaper",
- "AccentFromWallpaperHelp": "Takes the accent colour from your desktop picture and adjusts it so text stays readable (contrast of at least 4.5:1). It works with the Glass look; in Windows high-contrast mode, and for pictures with no colour of their own, the normal colour stays."
+ "AccentFromWallpaperHelp": "Takes the accent colour from your desktop picture and adjusts it so text stays readable (contrast of at least 4.5:1). It works with the Glass look; in Windows high-contrast mode, and for pictures with no colour of their own, the normal colour stays.",
+ "SysCmd_CopyScreenText": "Copy text from screen",
+ "SysCmdAsk_CopyScreenText": "Copy text from the screen?",
+ "ScreenTextHint": "Drag over the text you want to copy. Esc cancels.",
+ "ScreenTextCopied": "Text copied to the clipboard",
+ "ScreenTextNone": "No text found",
+ "ScreenTextNoLanguage": "Install an OCR language in Windows Settings (Language & region)",
+ "ScreenTextFailed": "Could not read the text",
+ "ScreenTextHotkey": "Copy-text-from-screen shortcut (Alt+Shift+T)",
+ "ScreenTextHotkeyHelp": "Press the shortcut, drag over the words, and the text goes to the clipboard. The picture is never saved or sent anywhere. Without the shortcut you can still type \"screen text\" in Quick Search.",
+ "ScreenTextHotkeyTaken": "Alt+Shift+T is used by another app"
 }

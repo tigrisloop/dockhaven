@@ -135,6 +135,8 @@ public sealed record DockSettings(
     bool ThemeBySun = false,
     // The accent colour comes from the wallpaper (readable on the surface, 4.5:1). Off by default; Glass look only.
     bool AccentFromWallpaper = false,
+    // Global shortcut Alt+Shift+T for "copy text from the screen". Off by default (it takes the key from other apps); the Quick Search command always works.
+    bool ScreenTextHotkey = false,
     // Looks imported from theme files (colours only; checked again every time the settings load). Null: none.
     IReadOnlyList<Dockhaven.Services.ThemeFile>? CustomThemes = null)
 {
