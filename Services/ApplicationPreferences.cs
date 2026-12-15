@@ -25,7 +25,6 @@ public sealed class ApplicationPreferences
         // Glass quality depends on the battery saver, so set the saver first or the materials are built with the old power state.
         PowerSaver.Configure(settings.BatterySaver, settings.BatterySaverAuto);
         GlassQuality.Set(settings.GlassQuality);
-        CatOptions.Set(settings.CatCoat, settings.CatActivity);
         ThemeManager.Apply(settings.Theme, settings.SurfaceOpacity, settings.Style);
         Changed?.Invoke(this, EventArgs.Empty);
         return null;

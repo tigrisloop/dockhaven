@@ -9,18 +9,6 @@ namespace Dockhaven.Tests;
 public class RobustnessTests
 {
     [Fact]
-    public void CatForgetsFinishedTransferIdsSoTheSetDoesNotGrowForever()
-    {
-        var job = new TransferProgress(TransferKind.Copy, ["a"], "b") { State = TransferState.Done };
-        var before = CatOptions.SeenCount;
-        Assert.True(CatOptions.ShouldReact(job));
-        Assert.False(CatOptions.ShouldReact(job)); // the same finished job reacts once
-        Assert.Equal(before + 1, CatOptions.SeenCount);
-        CatOptions.Forget(job);
-        Assert.Equal(before, CatOptions.SeenCount);
-    }
-
-    [Fact]
     public void TransferEngineHonorsTheDefaultAndKnownValues()
     {
         Assert.Equal(Preferences.DefaultTransferEngine, new Preferences().TransferEngine);

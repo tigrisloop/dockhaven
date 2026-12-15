@@ -85,3 +85,12 @@ Each repo was fetched at the pinned commit into a scratch folder outside the rep
 ## Release log
 
 Entries are added per phase below: what changed, what was verified, what could NOT be tested, manual steps.
+
+### X3 Remove the cat (branch features-quick)
+
+Changed: deleted `Services/DockCat.cs`, `CatBrain.cs`, `CatOptions.cs`, the "pet" effect, the `CatCoat` and `CatActivity` settings, their two Settings rows, their strings in en/tr/ar and 37 language files, and the cat tests. `SettingsWindow.GlassCat.cs` became `SettingsWindow.GlassQuality.cs` (glass quality stays).
+Side effect removed on purpose: the effect layer only knew about screen lock because the cat needed it; the other effects never used it.
+Verified: build 0 warnings; 562 tests pass (581 before, minus the cat tests, plus 3 in `Tests/CatRemovalTests.cs`); `check_lang.py` 0 problems; grep finds no cat code. New tests prove an old settings file with `CatCoat`, `CatActivity` and `"snow,pet"` loads with no error and keeps snow, and that "pet" alone becomes "off". Old backups are raw copies of the same files, so they load the same way.
+Not tested: the dock on screen (no effect redrawn changed), and the README animation `docs/media/themes.webp` may still show the cat (a recording, not changed).
+Bug found for the hunt: the test host sometimes does not exit after all tests passed (about 1 run in 6, also on the untouched 1.1.7 base, so not caused by this change).
+Manual steps: open Settings, Appearance: the cat rows are gone and the Glass quality row still works. Open Settings, Dock effects: no "Cat" box.

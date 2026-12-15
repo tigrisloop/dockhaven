@@ -113,7 +113,5 @@ public class GlassQualityTests
     {
         var settings = new DockSettings();
         Assert.Equal(0, settings.GlassQuality);
-        Assert.Equal(0, settings.CatCoat);
-        Assert.Equal(1, settings.CatActivity);
     }
 }
