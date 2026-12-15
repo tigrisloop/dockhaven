@@ -35,7 +35,7 @@ internal sealed class WindowPlacement(App app) : IDisposable
         }
         foreach (var window in windows.Where(window => _seen.Add(window.Handle)))
         {
-            if (window.ExecutablePath is { } path && app.Prefs.WindowRules.TryGetValue(path, out var rule))
+            if (AppRules.Find(app.Prefs.WindowRules, window) is { Display.Length: > 0 } rule)
             {
                 var target = _displays.FirstOrDefault(d => d.Key == rule.Display);
                 if (target.Handle != 0) ApplyRule(window.Handle, target, rule.Maximize);
@@ -141,32 +141,47 @@ internal sealed class WindowPlacement(App app) : IDisposable
     internal void AddRuleMenu(ContextMenu menu, string executable, nint window)
     {
         RemoveRuleMenu(menu);
-        var parent = new MenuItem { Tag = "DockhavenWindowRules", Header = app.T("App window placement", "موضع نافذة التطبيق") };
+        var parent = new MenuItem { Tag = "DockhavenWindowRules", Header = UiText.Get("AppRulesMenu") };
         menu.Items.Add(parent);
+        var saved = app.Prefs.WindowRules.GetValueOrDefault(executable) ?? new AppWindowRule();
+        void Save(AppWindowRule rule)
+        {
+            app.Change(() => AppRules.Set(app.Prefs.WindowRules, executable, rule));
+            RulesChanged?.Invoke();
+        }
         foreach (var (display, index) in Displays.Read().Select((display, index) => (display, index)))
         {
             var choices = new MenuItem { Header = app.T($"Display {index + 1}", $"الشاشة {index + 1}") };
             parent.Items.Add(choices);
             foreach (var maximize in new[] { false, true })
             {
-                var rule = new AppWindowRule(display.Key, maximize);
                 var item = new MenuItem
                 {
                     Header = maximize ? app.T("Open maximized", "فتح بحجم مكبّر") : app.T("Place window", "وضع النافذة"),
-                    IsCheckable = true, IsChecked = app.Prefs.WindowRules.GetValueOrDefault(executable) == rule
+                    IsCheckable = true, IsChecked = saved.Display == display.Key && saved.Maximize == maximize
                 };
                 item.Click += (_, _) =>
                 {
-                    app.Change(() => app.Prefs.WindowRules[executable] = rule);
+                    Save(saved with { Display = display.Key, Maximize = maximize });
                     ApplyRule(window, display, maximize);
                 };
                 choices.Items.Add(item);
             }
         }
-        var clear = new MenuItem { Header = app.T("Use Windows placement", "استخدام موضع Windows") };
-        clear.Click += (_, _) => app.Change(() => app.Prefs.WindowRules.Remove(executable));
+        var clear = new MenuItem { Header = app.T("Use Windows placement", "استخدام موضع Windows"), IsEnabled = saved.Display.Length > 0 };
+        clear.Click += (_, _) => Save(saved with { Display = "", Maximize = false });
         parent.Items.Add(clear);
+        parent.Items.Add(new Separator());
+        var hide = new MenuItem { Header = UiText.Get("AppRuleHideFromDock"), IsCheckable = true, IsChecked = saved.HideFromDock };
+        hide.Click += (_, _) => Save(saved with { HideFromDock = hide.IsChecked });
+        parent.Items.Add(hide);
+        var away = new MenuItem { Header = UiText.Get("AppRuleDockAwayInFront"), IsCheckable = true, IsChecked = saved.AutoHideInFront };
+        away.Click += (_, _) => Save(saved with { AutoHideInFront = away.IsChecked });
+        parent.Items.Add(away);
     }
+
+    /// <summary>A per-app rule was changed from a menu: docks look at their running apps and the dock's auto-hide again.</summary>
+    internal event Action? RulesChanged;
 
     public void Dispose() { if (_hook != 0) UnhookWinEvent(_hook); }
     private delegate void WinEvent(nint hook, uint kind, nint window, int obj, int child, uint thread, uint time);

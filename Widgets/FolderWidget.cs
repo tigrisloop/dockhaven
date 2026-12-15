@@ -125,7 +125,15 @@ public sealed class FolderWidget : DockWidget
         var pending = new List<(Border Host, string Path)>();
         foreach (var entry in entries)
         {
-            var (cell, iconHost) = Cell(entry);
+            var (cell, iconHost) = Cell(entry, activated =>
+            {
+                if (activated is DirectoryInfo) Navigate(activated.FullName);
+                else
+                {
+                    _popup.Close();
+                    Ui.Open(activated.FullName);
+                }
+            });
             grid.Children.Add(cell);
             pending.Add((iconHost, entry.FullName));
         }
@@ -141,28 +149,32 @@ public sealed class FolderWidget : DockWidget
         }
         _popup.SetContent(root, 510);
 
-        // Shell icons are slow-ish; fill them in small batches after the card is up.
+        LoadIcons(_tile.Dispatcher, pending, () => build == _build);
+    }
+
+    /// <summary>Shell icons are slow-ish; fill them in small batches after the card is up, and stop when the card was rebuilt or closed.</summary>
+    internal static void LoadIcons(Dispatcher dispatcher, IReadOnlyList<(Border Host, string Path)> pending, Func<bool> stillShown)
+    {
         var index = 0;
         void LoadBatch()
         {
-            if (build != _build) return;
+            if (!stillShown()) return;
             for (var end = Math.Min(index + 10, pending.Count); index < end; index++)
                 pending[index].Host.Child = Ui.FileIcon(pending[index].Path, 44);
-            if (index < pending.Count) _tile.Dispatcher.BeginInvoke(DispatcherPriority.Background, LoadBatch);
+            if (index < pending.Count) dispatcher.BeginInvoke(DispatcherPriority.Background, LoadBatch);
         }
-        _tile.Dispatcher.BeginInvoke(DispatcherPriority.Background, LoadBatch);
+        dispatcher.BeginInvoke(DispatcherPriority.Background, LoadBatch);
     }
 
-    internal static List<FileSystemInfo> ReadEntries(string folder)
+    internal static List<FileSystemInfo> ReadEntries(string folder, bool byName = false, int limit = MaxItems)
     {
         try
         {
             var info = new DirectoryInfo(folder);
             var options = new EnumerationOptions { AttributesToSkip = FileAttributes.Hidden | FileAttributes.System };
-            return info.EnumerateFileSystemInfos("*", options)
-                .OrderByDescending(e => e is DirectoryInfo)
-                .ThenByDescending(e => e.LastWriteTime)
-                .Take(MaxItems)
+            var ordered = info.EnumerateFileSystemInfos("*", options).OrderByDescending(e => e is DirectoryInfo);
+            return (byName ? ordered.ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase) : ordered.ThenByDescending(e => e.LastWriteTime))
+                .Take(limit)
                 .ToList();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
@@ -171,7 +183,8 @@ public sealed class FolderWidget : DockWidget
         }
     }
 
-    private (FrameworkElement Cell, Border IconHost) Cell(FileSystemInfo entry)
+    /// <summary>One file or folder as a card cell (icon filled in later by <see cref="LoadIcons"/>); shared with the dock's folder stacks.</summary>
+    internal static (FrameworkElement Cell, Border IconHost) Cell(FileSystemInfo entry, Action<FileSystemInfo> activate)
     {
         var iconHost = new Border { Width = 46, Height = 46, HorizontalAlignment = HorizontalAlignment.Center };
         iconHost.Child = Ui.Icon(entry is DirectoryInfo ? "IconFolder" : "IconFile", 30, brushKey: "TextSecondary");
@@ -188,15 +201,7 @@ public sealed class FolderWidget : DockWidget
         var cell = new Button { Content = stack, Width = 92, Margin = new Thickness(2), ToolTip = entry.FullName, Padding = new Thickness(2, 0, 2, 0), Height = double.NaN };
         cell.SetResourceReference(FrameworkElement.StyleProperty, "WidgetTileButton");
         cell.Height = double.NaN;
-        cell.Click += (_, _) =>
-        {
-            if (entry is DirectoryInfo) Navigate(entry.FullName);
-            else
-            {
-                _popup.Close();
-                Ui.Open(entry.FullName);
-            }
-        };
+        cell.Click += (_, _) => activate(entry);
         AttachDragOut(cell, entry.FullName);
         return (cell, iconHost);
     }

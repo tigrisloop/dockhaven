@@ -102,9 +102,10 @@ public partial class MainWindow : Window
         _dockPosition = _preferences.Current.Position;
         Lyrics.Enabled = _preferences.Current.ShowLyrics;
         PowerSaver.Start(Dispatcher);
+        DesktopWallpaper.Start(() => _preferences.Current);
         Dispatcher.BeginInvoke(() =>
         {
-            if (_source is not null) LiveWallpaper.Apply(_preferences.Current.LiveWallpaper, _preferences.Current.LiveWallpaperPath);
+            if (_source is not null) DesktopWallpaper.Apply(_preferences.Current);
         }, DispatcherPriority.ApplicationIdle);
         PowerSaver.Configure(_preferences.Current.BatterySaver, _preferences.Current.BatterySaverAuto);
         PowerSaver.Changed += PowerSaver_Changed;
@@ -171,6 +172,7 @@ public partial class MainWindow : Window
         _windowTracker = new NativeWindowTracker(Dispatcher);
         _windowTracker.WindowsChanged += WindowTracker_WindowsChanged;
         _windowTracker.ForegroundWindowChanged += WindowTracker_ForegroundWindowChanged;
+        if (Application.Current is App { Placement: { } placement }) placement.RulesChanged += AppRulesChanged;
         _windowTracker.ForegroundFullScreenChanged += SetFullScreenDecorationsPaused;
         try
         {
@@ -377,6 +379,23 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>A per-app rule says the dock steps aside while that app is in front: set it for the window now in front.</summary>
+    private void UpdateStepAside(nint foreground)
+    {
+        if (_autoHideController is null || _windowTracker is null) return;
+        var window = _windowTracker.Snapshot.FirstOrDefault(candidate => candidate.Handle == foreground);
+        _autoHideController.StepAside = AppRules.HidesDockInFront(((App)Application.Current).Prefs.WindowRules, window);
+    }
+
+    /// <summary>A rule was changed from a menu: the running apps and the step-aside state follow at once.</summary>
+    private void AppRulesChanged()
+    {
+        ApplyAutoHideHitArea();
+        if (_windowTracker is null) return;
+        UpdateRunningApps(_windowTracker.Snapshot);
+        UpdateStepAside(_foregroundWindow);
+    }
+
     private void WindowTracker_WindowsChanged(object? sender, IReadOnlyList<TrackedWindow> windows)
     {
         ScheduleDesktopCheck();
@@ -441,9 +460,11 @@ public partial class MainWindow : Window
         if (!includesDesktopFilter) windows = DockWindows(windows);
         var pinnedPaths = _pinnedApps.Select(app => app.ExecutablePath)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var windowRules = ((App)Application.Current).Prefs.WindowRules;
         var unpinned = windows
             .Where(window => window.ExecutablePath is not null
                 && File.Exists(window.ExecutablePath)
+                && !AppRules.HiddenFromDock(windowRules, window)
                 && !pinnedPaths.Contains(window.DockTarget!)
                 && (window.AppId is null || !pinnedPaths.Contains(InstalledApp.ShellPrefix + window.AppId)))
             .ToArray();
@@ -1301,6 +1322,7 @@ public partial class MainWindow : Window
         }
 
         var appIcon = ((Button)sender).DataContext is DockApp app ? app.Icon : null;
+        _previewAnchor = (FrameworkElement)sender;
         _thumbnailPreview.ShowForWindows(matchingWindows, (FrameworkElement)sender, appIcon);
     }
 
@@ -1348,12 +1370,22 @@ public partial class MainWindow : Window
         ClearStatus();
     }
 
+    private FrameworkElement? _previewAnchor;
+
+    /// <summary>Closes a window; with the closing effect on, it shrinks into the tile it belongs to.</summary>
+    private bool CloseWithEffect(nint window, FrameworkElement? anchor)
+    {
+        if (anchor is { IsVisible: true } && _preferences.Current.CloseAnimation && GenieEnabled && !NativeWindowTracker.IsElevated(window)
+            && _genie.TryClose(window, GetGenieTarget(anchor))) return true;
+        return NativeWindowTracker.RequestClose(window);
+    }
+
     private void ThumbnailPreview_CloseRequested(object? sender, EventArgs e)
     {
         var sourceHandle = _thumbnailPreview.SourceHandle;
         _previewCloseTimer.Stop();
         _thumbnailPreview.Hide();
-        if (sourceHandle == 0 || !NativeWindowTracker.RequestClose(sourceHandle))
+        if (sourceHandle == 0 || !CloseWithEffect(sourceHandle, _previewAnchor))
         {
             ShowStatus("Önizlenen pencereye kapatma isteği gönderilemedi.");
             return;
@@ -1428,6 +1460,8 @@ public partial class MainWindow : Window
         UpdateFullScreenAwareness(windowHandle);
         _autoHideController?.CheckForegroundWindow(windowHandle);
         GetWindowThreadProcessId(windowHandle, out var processId);
+        // Our own windows (menus, cards) are not "the app in front": the dock keeps stepping aside for the app behind them.
+        if (processId != Environment.ProcessId) UpdateStepAside(windowHandle);
         // Dock buttons, thumbnail hosts, and menus must not replace the last external foreground window.
         if (processId == Environment.ProcessId) return;
         // Explorer may rebuild the desktop view (wallpaper change, Win+D): keep it clean.
@@ -1501,6 +1535,8 @@ public partial class MainWindow : Window
         }
 
         SetMenuCommandParameter(contextMenu, pinnedApp.ExecutablePath);
+        if (Directory.Exists(pinnedApp.ExecutablePath)) AddFolderStackMenu(contextMenu, pinnedApp.ExecutablePath);
+        AddToGroupMenu(contextMenu, pinnedApp);
         var targetWindow = FindWindowForExecutable(pinnedApp.ExecutablePath);
         if (targetWindow is not null)
         {
@@ -1819,7 +1855,7 @@ public partial class MainWindow : Window
     {
         Lyrics.Enabled = _preferences.Current.ShowLyrics;
         PowerSaver.Configure(_preferences.Current.BatterySaver, _preferences.Current.BatterySaverAuto);
-        LiveWallpaper.Apply(_preferences.Current.LiveWallpaper, _preferences.Current.LiveWallpaperPath);
+        DesktopWallpaper.Apply(_preferences.Current);
         ApplyDockEffects();
         UpdateCaptionMinimizeHook();
         RefreshCustomIcons();
@@ -1827,6 +1863,7 @@ public partial class MainWindow : Window
         _thumbnailPreview.AnimationsEnabled = _preferences.Current.Animate;
         ApplyMagnifyPreference();
         _autoHideController?.SetMode(_preferences.Current.AutoHide);
+        UpdateScreenTextHotkey();
         ApplyAutoHideHitArea();
         _replacementSession?.UpdateAutoHide(_preferences.Current.AutoHide != AutoHideMode.Disabled);
         _thumbnailPreview.Hide();
@@ -2234,6 +2271,7 @@ public partial class MainWindow : Window
         PowerSaver.Changed -= PowerSaver_Changed;
         SystemParameters.StaticPropertyChanged -= SystemParameters_Changed;
         _settingsWindow?.CloseForShutdown();
+        if (Application.Current is App { Placement: { } rulesSource }) rulesSource.RulesChanged -= AppRulesChanged;
         _altTab?.Dispose();
         _altTab = null;
         _jumpListLoad?.Cancel();
@@ -2249,6 +2287,8 @@ public partial class MainWindow : Window
         DisposeDesktopWidgets();
         DisposeNotifications();
         DisposeExtras();
+        DesktopWallpaper.Stop();
+        LiveWallpaper.Override = null;
         LiveWallpaper.Stop();
         LiveWallpaper.SetFullScreenPaused(false);
         _widgetBar.Dispose();

@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8">
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;pointer-events:none}canvas{width:100%;height:100%;display:block}</style>
+<canvas id="c"></canvas>
+<script id="frag" type="x-shader/x-fragment">
+precision highp float;
+uniform float iTime;
+uniform vec2 iResolution;
+float hash21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float hash31(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash21(i),hash21(i+vec2(1.,0.)),f.x),mix(hash21(i+vec2(0.,1.)),hash21(i+vec2(1.,1.)),f.x),f.y);}
+float noise3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(mix(hash31(i),hash31(i+vec3(1.,0.,0.)),f.x),mix(hash31(i+vec3(0.,1.,0.)),hash31(i+vec3(1.,1.,0.)),f.x),f.y),
+             mix(mix(hash31(i+vec3(0.,0.,1.)),hash31(i+vec3(1.,0.,1.)),f.x),mix(hash31(i+vec3(0.,1.,1.)),hash31(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
+/*SCENE*/
+void main(){vec4 o=vec4(0.);mainImage(o,gl_FragCoord.xy);gl_FragColor=vec4(clamp(o.rgb,0.,1.),1.);}
+</script>
+<script>
+(function(){
+var post=function(m){try{chrome.webview.postMessage(m)}catch(e){}};
+var cv=document.getElementById('c');
+var gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});
+if(!gl){post('error 4');return}
+function make(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+ if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){post('error 4');throw new Error(gl.getShaderInfoLog(s))}return s}
+var prog=gl.createProgram();
+gl.attachShader(prog,make(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+gl.attachShader(prog,make(gl.FRAGMENT_SHADER,document.getElementById('frag').textContent));
+gl.linkProgram(prog);
+if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){post('error 4');throw new Error('link')}
+gl.useProgram(prog);
+var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+var loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+var uT=gl.getUniformLocation(prog,'iTime'),uR=gl.getUniformLocation(prog,'iResolution');
+var clock=0,last=0,raf=0,shown=false,MAXPIXELS=1100000;
+function draw(){
+ var w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight,k=Math.min(1,Math.sqrt(MAXPIXELS/Math.max(1,w*h)));
+ w=Math.max(2,Math.round(w*k));h=Math.max(2,Math.round(h*k));
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}
+ gl.uniform1f(uT,clock);gl.uniform2f(uR,w,h);gl.drawArrays(gl.TRIANGLES,0,3);
+ if(!shown){shown=true;post('ok')}
+}
+function frame(ts){raf=requestAnimationFrame(frame);if(ts-last<33)return;clock+=Math.min(.1,(ts-last)/1000);last=ts;draw()}
+cv.addEventListener('webglcontextlost',function(e){e.preventDefault();post('error 2')});
+window.v={play:function(){if(raf)return;last=performance.now();raf=requestAnimationFrame(frame)},pause:function(){cancelAnimationFrame(raf);raf=0}};
+draw();
+})();
+</script>

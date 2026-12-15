@@ -176,6 +176,7 @@ public partial class App : Application
         else Prefs.Screen = "all";
         Tracker = new NativeWindowTracker(Dispatcher);
         Placement = new(this);
+        Placement.RulesChanged += () => { foreach (var dock in _docks.Values) dock.RefreshItems(); };
         Tracker.WindowsChanged += (_, windows) =>
         {
             Placement.TrackWindows(windows);
@@ -321,6 +322,15 @@ public partial class App : Application
         if (Smoke) return;
         if (FeaturePreferences.Current.WidgetOptions.NotificationBanners) UsbDeviceWatcher.Start(Dispatcher);
         else UsbDeviceWatcher.Stop();
+        SyncBluetoothToast();
+    }
+
+    /// <summary>The Bluetooth watcher runs only while its switch is on (on by default).</summary>
+    internal void SyncBluetoothToast()
+    {
+        if (Smoke) return;
+        if (FeaturePreferences.Current.BluetoothToast) BluetoothWatcher.Start(Dispatcher, () => FeaturePreferences.Current.BluetoothToast);
+        else BluetoothWatcher.Stop();
     }
 
     private void ApplyOptions()
@@ -407,6 +417,8 @@ public partial class App : Application
     {
         _startKey?.Dispose();
         KeepAwake.Stop(notify: false);
+        _sunTheme?.Dispose();
+        _accentWatcher?.Dispose();
         _exiting = true;
         SystemEvents.DisplaySettingsChanged -= DisplayChanged;
         SystemEvents.UserPreferenceChanged -= PreferenceChanged;
@@ -415,6 +427,7 @@ public partial class App : Application
         Internet.Dispose();
         UsbStorage.StopWatching();
         UsbDeviceWatcher.Stop();
+        BluetoothWatcher.Stop();
         StopCompactNotifications();
         if (!Smoke) Services.Notifications.NotificationFeed.Shared.Dispose();
         Placement?.Dispose();

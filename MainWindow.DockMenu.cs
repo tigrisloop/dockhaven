@@ -131,6 +131,9 @@ public partial class MainWindow
         var hint = Item(UiText.Get("ShortcutDropHint"), "IconLink");
         hint.IsEnabled = false;
         shortcuts.Items.Add(hint);
+        var newGroup = Item(UiText.Get("GroupNew"), "IconPlus");
+        newGroup.Click += (_, _) => NewAppGroup_Click();
+        shortcuts.Items.Insert(0, newGroup);
         menu.Items.Add(shortcuts);
 
         var keepAwake = Item(UiText.Get("KeepAwake") + (KeepAwake.Active ? " (" + KeepAwake.StatusText() + ")" : ""), "IconCoffee", KeepAwake.Active);
@@ -195,7 +198,7 @@ public partial class MainWindow
         }
         // Looks: Glass follows the dark/light choice above, the others bring their own colours.
         theme.Items.Add(new Separator());
-        foreach (var look in ThemeStyles.All)
+        foreach (var look in ThemeStyles.Available)
         {
             var item = Item(look.Name, null, ThemeStyles.Find(current.Style).Id == look.Id);
             item.Click += (_, _) => SavePreferences(_preferences.Current with { Style = look.Id });
@@ -236,6 +239,10 @@ public partial class MainWindow
         genie.Click += (_, _) => SavePreferences(_preferences.Current with { GenieEffectEnabled = !_preferences.Current.GenieEffectEnabled });
         genie.IsEnabled = current.Animate; // the effect needs animations; on without them it would do nothing
         menu.Items.Add(genie);
+        var closeEffect = Item(UiText.Get("CloseAnimation"), "IconSparkle", current.CloseAnimation);
+        closeEffect.Click += (_, _) => SavePreferences(_preferences.Current with { CloseAnimation = !_preferences.Current.CloseAnimation });
+        closeEffect.IsEnabled = current.Animate && current.GenieEffectEnabled;
+        menu.Items.Add(closeEffect);
         var genieSpeed = Item(UiText.Get("GenieSpeed"), "IconTimer");
         foreach (var (milliseconds, key) in new[] { (300, "GenieFast"), (480, "GenieNormal"), (700, "GenieSlow") })
         {

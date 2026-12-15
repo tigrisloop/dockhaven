@@ -86,6 +86,45 @@ public sealed class GenieAnimator : IDisposable
         return true;
     }
 
+    /// <summary>
+    /// Closes a window the program asked for and, once it is really gone, plays it shrinking into its dock tile. The picture is taken
+    /// before the close is sent; the overlay is shown only after the window has disappeared, so a "Save changes?" question the program
+    /// puts up is never covered (then nothing is animated). Returns false when it did not send the close, so the caller can.
+    /// </summary>
+    public bool TryClose(nint window, Rect iconPixels)
+    {
+        if (_disposed || IsBusy || !IsWindow(window) || IsIconic(window) || !IsWindowVisible(window)) return false;
+        var image = Capture(window, out var frame);
+        if (image is null || !NativeWindowTracker.RequestClose(window)) return false;
+        IsBusy = true;
+        _ = RunCloseAsync(window, image, frame, iconPixels);
+        return true;
+    }
+
+    private async Task RunCloseAsync(nint window, BitmapSource image, NativeRect frame, Rect iconPixels)
+    {
+        try
+        {
+            var gone = false;
+            for (var i = 0; i < 24 && !gone; i++)
+            {
+                await Task.Delay(30);
+                gone = !IsWindow(window) || !IsWindowVisible(window);
+            }
+            if (!gone || _disposed) return;     // a question was asked, or the program ignored the request: no effect
+            Prepare(window, image, frame, iconPixels);
+            UpdateMesh(0);
+            ShowOverlay();
+            await NextFrameAsync();
+            await AnimateAsync(0, 1);
+        }
+        finally
+        {
+            HideOverlay();
+            IsBusy = false;
+        }
+    }
+
     private void RememberSnapshot(nint window, BitmapSource image, NativeRect frame)
     {
         _snapshots[window] = (image, frame);

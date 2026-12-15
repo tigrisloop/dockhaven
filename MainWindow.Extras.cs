@@ -20,7 +20,7 @@ public partial class MainWindow
     // Alt+Shift+Space: QuickSearch · Ctrl+Alt+↑: Window Overview · Ctrl+Alt+↓: AppGrid ·
     // Ctrl+Alt+←: notification center · Ctrl+Alt+→: control center.
     // (Alt+Space and Ctrl+Alt+Space are usually taken by other apps' quick launchers.)
-    private const int HotkeyQuickSearch = 0xB001, HotkeyWindowOverview = 0xB002, HotkeyAppGrid = 0xB003, HotkeyNotifications = 0xB004, HotkeyControlCenter = 0xB005, HotkeyFiles = 0xB006, HotkeyDockKeys = 0xB007, HotkeyProfileFirst = 0xB011;
+    private const int HotkeyQuickSearch = 0xB001, HotkeyWindowOverview = 0xB002, HotkeyAppGrid = 0xB003, HotkeyNotifications = 0xB004, HotkeyControlCenter = 0xB005, HotkeyFiles = 0xB006, HotkeyDockKeys = 0xB007, HotkeyScreenText = 0xB008, HotkeyProfileFirst = 0xB011;
     private static readonly TimeSpan IdleBeforeTrim = TimeSpan.FromMinutes(2);
 
     private readonly DispatcherTimer _fullScreenWatch = new(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
@@ -43,12 +43,15 @@ public partial class MainWindow
         RegisterHotKey(_extrasHandle, HotkeyFiles, ModAlt | ModShift | ModNoRepeat, 0x45 /* E */);
         // Alt+Shift+D: the keyboard on the dock.
         RegisterHotKey(_extrasHandle, HotkeyDockKeys, ModAlt | ModShift | ModNoRepeat, 0x44 /* D */);
+        UpdateScreenTextHotkey();
         PreviewKeyDown += (_, e) => { if (OnDockKey(e)) e.Handled = true; };
         Deactivated += (_, _) => EndDockKeyboard(restore: false);
         // Ctrl+Alt+Shift+1…9: widget profiles (Ctrl+Alt alone is AltGr, which types # $ { [ on Turkish keyboards).
         for (var i = 0; i < 9; i++)
             RegisterHotKey(_extrasHandle, HotkeyProfileFirst + i, ModControl | ModAlt | ModShift | ModNoRepeat, (uint)(0x31 + i));
         ControlCenter.OpenAppSettings = () => OpenSettings_Click(this, new RoutedEventArgs());
+        ControlCenter.LayoutSource = () => _preferences.Current.ControlCenterLayout;
+        ControlCenter.SaveLayout = layout => SavePreferences(_preferences.Current with { ControlCenterLayout = layout });
         _downloadsPopup = new WidgetPopup(DownloadsButton);
         _downloadsPopup.Closed += (_, _) => _autoHideController?.EvaluateState();
         AppGridWindow.PinToDock = (target, name) => AddShortcuts([target], name);
@@ -100,6 +103,7 @@ public partial class MainWindow
             case HotkeyControlCenter: ControlCenter.Shared.Toggle(); break;
             case HotkeyFiles: Files.FilesWindow.Open(); break;
             case HotkeyDockKeys: BeginDockKeyboard(); break;
+            case HotkeyScreenText: ScreenTextGrab.Start(); break;
             case >= HotkeyProfileFirst and < HotkeyProfileFirst + 9:
                 var options = _preferences.Current.WidgetOptions;
                 var index = (int)wParam - HotkeyProfileFirst;
@@ -113,6 +117,22 @@ public partial class MainWindow
         return 0;
     }
 
+    private bool _screenTextHotkeyOn;
+
+    /// <summary>
+    /// Alt+Shift+T copies text from the screen, when the switch is on. It is not Win+Shift+T (PowerToys' Text Extractor) and not
+    /// Ctrl+Alt+T (AltGr+T on Turkish keyboards). If another app already holds the keys, the switch stays on but says so once.
+    /// </summary>
+    private void UpdateScreenTextHotkey()
+    {
+        if (_extrasHandle == 0) return;
+        var want = _preferences.Current.ScreenTextHotkey;
+        if (want == _screenTextHotkeyOn) return;
+        if (!want) { UnregisterHotKey(_extrasHandle, HotkeyScreenText); _screenTextHotkeyOn = false; return; }
+        _screenTextHotkeyOn = RegisterHotKey(_extrasHandle, HotkeyScreenText, ModAlt | ModShift | ModNoRepeat, 0x54 /* T */);
+        if (!_screenTextHotkeyOn) Widgets.Ui.ShowHud("IconClipboard", UiText.Get("ScreenTextHotkeyTaken"));
+    }
+
     private void AppGridButton_Click(object sender, RoutedEventArgs e) => AppGridWindow.Toggle();
 
     private void DisposeExtras()
@@ -121,6 +141,8 @@ public partial class MainWindow
         _memoryTrim.Stop();
         OverlayWindow.AnyClosed -= TrimMemory;
         ControlCenter.OpenAppSettings = ((App)Application.Current).ShowSettings;
+        ControlCenter.LayoutSource = () => null;
+        ControlCenter.SaveLayout = _ => { };
         AppGridWindow.PinToDock = null;
         AppGridWindow.IsPinned = null;
         if (_extrasHandle != 0)
@@ -132,11 +154,15 @@ public partial class MainWindow
             UnregisterHotKey(_extrasHandle, HotkeyControlCenter);
             UnregisterHotKey(_extrasHandle, HotkeyFiles);
             UnregisterHotKey(_extrasHandle, HotkeyDockKeys);
+            UnregisterHotKey(_extrasHandle, HotkeyScreenText);
             for (var i = 0; i < 9; i++) UnregisterHotKey(_extrasHandle, HotkeyProfileFirst + i);
         }
         // Never leave a window off the screen when Dockhaven closes.
         BringBackForcedAside(activate: false);
         _downloadsPopup?.Close();
+        foreach (var card in _folderStacks.Values) card.Close();
+        _folderStacks.Clear();
+        DisposeGroups();
         if (ControlCenter.IsCreated) ControlCenter.Shared.Close();
     }
 

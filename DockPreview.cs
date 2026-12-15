@@ -233,7 +233,7 @@ public sealed class DockPreview : Border
         _canvas.Children.Clear();
         var look = ThemeStyles.Find(s.Style);
         var glass = look.Id == ThemeStyles.Glass;
-        var light = (glass ? s.Theme : look.Base) == AppTheme.Light;
+        var light = (glass ? AutoTheme.Effective(s) : look.Base) == AppTheme.Light;
 
         // Desktop: a wallpaper and a window or two.
         _canvas.Background = new LinearGradientBrush(Hex(light ? "#FFB9D3EE" : "#FF27405E").Color, Hex(light ? "#FFE9D8F0" : "#FF4A2F5E").Color, 35);

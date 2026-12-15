@@ -4,10 +4,10 @@ using System.Windows.Threading;
 
 namespace Dockhaven.Services;
 
-public enum UsbKind { None, Storage, Phone, Audio }
+public enum UsbKind { None, Storage, Phone, Audio, Bluetooth }
 
 /// <summary>A USB device that just arrived. <paramref name="PnpId"/> identifies the physical disk for storage devices.</summary>
-internal sealed record UsbArrival(UsbKind Kind, string Name, string PnpId, Guid? Container = null);
+internal sealed record UsbArrival(UsbKind Kind, string Name, string PnpId, Guid? Container = null, string? Detail = null);
 
 /// <summary>Announces new USB drives, phones and headsets. Devices already connected at startup are never announced.</summary>
 internal static class UsbDeviceWatcher

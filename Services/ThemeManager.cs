@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 using Dockhaven.Models;
+using Dockhaven.Services.Widgets;
 
 namespace Dockhaven.Services;
 
@@ -16,6 +17,12 @@ public static class ThemeManager
     {
         if (_palette is not null) SetSurfaceOpacity(_opacity);
     });
+
+    /// <summary>The accent comes from the wallpaper (set from the settings before <see cref="Apply"/>).</summary>
+    public static bool AccentFromWallpaper { get; set; }
+
+    private static string _accentKey = "";
+    private static Color? _accent;
 
     /// <summary>The style last applied ("glass", "black"…).</summary>
     public static string CurrentStyle => _styleId;
@@ -59,6 +66,29 @@ public static class ThemeManager
         SetSurfaceOpacity(opacity);
     }
 
+    /// <summary>
+    /// Writes the wallpaper accent over the palette's, or takes it away. Only with the Glass look (the other looks bring their
+    /// own colours), never in Windows high-contrast mode, and only when the picture has a colour that can be read on the surface.
+    /// </summary>
+    private static void ApplyAccent()
+    {
+        foreach (var name in new[] { "AccentBrush", "AccentText", "WidgetAccent" }) Materials.Remove(name);
+        if (!AccentFromWallpaper || SystemParameters.HighContrast || _styleId != ThemeStyles.Glass || _palette is null) return;
+        if (WallpaperTint.Snapshot() is not { } picture) return;
+        var surface = ((SolidColorBrush)_palette["SurfacePopup"]).Color;
+        var stamp = picture.Stamp + "|" + CurrentTheme;
+        if (stamp != _accentKey)
+        {
+            _accent = WallpaperAccent.Choose(picture.Pixels, picture.Width, picture.Height, surface);
+            _accentKey = stamp;
+        }
+        if (_accent is not { } accent) return;
+        SolidColorBrush Frozen(Color color) { var brush = new SolidColorBrush(color); brush.Freeze(); return brush; }
+        Materials["AccentBrush"] = Frozen(accent);
+        Materials["AccentText"] = Frozen(WallpaperAccent.OnAccent(accent));
+        Materials["WidgetAccent"] = Frozen(accent);
+    }
+
     /// <summary>The dock and menu materials were made again (another theme, style or opacity).</summary>
     public static event EventHandler? MaterialsChanged;
 
@@ -92,6 +122,7 @@ public static class ThemeManager
             material.Freeze();
             Materials[key] = material;
         }
+        ApplyAccent();
         // Popups and the frosted side panels carry text: their tint never gets thinner than the dense tint of the level.
         var popupFloor = level == GlassLevel.Solid ? (byte)0xFF : Math.Max(dense, (byte)0xF0);
         var popup = ((LinearGradientBrush)(_style is not null && _style.Contains("WidgetPopupFill") ? _style["WidgetPopupFill"] : _palette["WidgetPopupFill"])).Clone();

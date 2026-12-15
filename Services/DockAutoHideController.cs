@@ -61,11 +61,29 @@ public sealed class DockAutoHideController : IDisposable
         };
     }
 
+    private bool _stepAside;
+
+    /// <summary>
+    /// The app in front has a rule "hide the dock while this app is in front": the dock steps aside (and comes back at the
+    /// edge or when the app is no longer in front) even when auto-hide is off.
+    /// </summary>
+    public bool StepAside
+    {
+        get => _stepAside;
+        set
+        {
+            if (_stepAside == value) return;
+            _stepAside = value;
+            if (_stepAside || Mode != AutoHideMode.Disabled) EvaluateState();
+            else if (IsHidden) AnimateReveal();
+        }
+    }
+
     public void SetMode(AutoHideMode mode)
     {
         if (Mode == mode) return;
         Mode = mode;
-        if (Mode == AutoHideMode.Disabled)
+        if (Mode == AutoHideMode.Disabled && !_stepAside)
         {
             _hideTimer.Stop();
             AnimateReveal();
@@ -135,7 +153,7 @@ public sealed class DockAutoHideController : IDisposable
 
     public void EvaluateState()
     {
-        if (_disposed || Mode == AutoHideMode.Disabled) return;
+        if (_disposed || (Mode == AutoHideMode.Disabled && !_stepAside)) return;
 
         if (ShouldHide())
         {
@@ -156,10 +174,10 @@ public sealed class DockAutoHideController : IDisposable
 
     private bool ShouldHide()
     {
-        if (Mode == AutoHideMode.Disabled) return false;
+        if (Mode == AutoHideMode.Disabled && !_stepAside) return false;
         if (IsMouseOverDock || IsMouseAtEdge) return false;
         if (_isInteractionLocked()) return false;
-        if (Mode == AutoHideMode.Always) return true;
+        if (_stepAside || Mode == AutoHideMode.Always) return true;
         if (Mode == AutoHideMode.Smart) return HasOverlap;
         return false;
     }

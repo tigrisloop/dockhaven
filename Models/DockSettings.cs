@@ -130,7 +130,29 @@ public sealed record DockSettings(
     // Glass quality: 0 Full glass, 1 Frosted, 2 Solid.
     int GlassQuality = 0,
     // Quick Search web keywords. Null: never changed, so the defaults (g, yt, w) apply; an empty list: the user removed them all.
-    IReadOnlyList<Dockhaven.Services.WebKeyword>? WebKeywords = null)
+    IReadOnlyList<Dockhaven.Services.WebKeyword>? WebKeywords = null,
+    // Dark at night, light by day (sunrise and sunset at the saved city). Off by default.
+    bool ThemeBySun = false,
+    // The accent colour comes from the wallpaper (readable on the surface, 4.5:1). Off by default; Glass look only.
+    bool AccentFromWallpaper = false,
+    // Global shortcut Alt+Shift+T for "copy text from the screen". Off by default (it takes the key from other apps); the Quick Search command always works.
+    bool ScreenTextHotkey = false,
+    // A toast when a paired Bluetooth device connects (name, kind, battery). On by default; devices already connected at start are never announced.
+    bool BluetoothToast = true,
+    // Control Center cards: the order and which are hidden (edit mode in the panel). Null: the default layout.
+    Dockhaven.Services.ControlCenterLayout? ControlCenterLayout = null,
+    // Pinned folders that open as a grid card ("stack") or in Files, by folder path. Null: every folder keeps the older list menu.
+    IReadOnlyDictionary<string, Dockhaven.Services.FolderStackSetting>? FolderStacks = null,
+    // Dock groups ("sub-docks"): the apps inside each group item. The group item itself is a pinned shortcut "dockhaven-group:<id>".
+    IReadOnlyList<Dockhaven.Services.AppGroup>? AppGroups = null,
+    // A wallpaper (video, picture or built-in scene) for a Windows virtual desktop: desktop id -> file. A desktop with no entry uses the normal wallpaper rules.
+    IReadOnlyDictionary<string, string>? DesktopWallpapers = null,
+    // "Modern" app icons: a popular app or site shows its logo on a rounded tile. Off by default (Original). A custom icon always wins.
+    bool ModernAppIcons = false,
+    // Closing a window from the dock (preview card, "Close windows") plays it shrinking into its tile. Off by default; needs the genie effect.
+    bool CloseAnimation = false,
+    // Looks imported from theme files (colours only; checked again every time the settings load). Null: none.
+    IReadOnlyList<Dockhaven.Services.ThemeFile>? CustomThemes = null)
 {
     /// <summary>Animations as they really run: off while the battery saver is active.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

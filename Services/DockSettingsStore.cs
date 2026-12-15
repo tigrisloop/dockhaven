@@ -39,7 +39,12 @@ public sealed class DockSettingsStore
                 GlassQuality = settings.GlassQuality is >= 0 and <= 2 ? settings.GlassQuality : 0,
                 // A shared or hand-edited file may only bring in web addresses with one {q}; anything else is dropped.
                 WebKeywords = settings.WebKeywords is null ? null : WebSearchKeywords.Clean(settings.WebKeywords),
-                Widgets = CleanWidgets(settings.Widgets)
+                Widgets = CleanWidgets(settings.Widgets),
+                CustomThemes = ThemeFile.CleanList(settings.CustomThemes),
+                FolderStacks = Services.FolderStacks.Clean(settings.FolderStacks),
+                AppGroups = Groups.Clean(settings.AppGroups),
+                DesktopWallpapers = Services.DesktopWallpapers.Clean(settings.DesktopWallpapers),
+                ControlCenterLayout = Services.ControlCenterLayout.Clean(settings.ControlCenterLayout)
             };
             return (settings, null);
         }

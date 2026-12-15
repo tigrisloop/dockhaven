@@ -9,6 +9,7 @@ namespace Dockhaven;
 public partial class MainWindow
 {
     private IReadOnlyDictionary<string, string>? _appliedCustomIcons;
+    private bool _appliedModernIcons;
     private bool _currentDesktopOnly = true;
     private bool _fullScreenDecorationsPaused;
 
@@ -93,17 +94,22 @@ public partial class MainWindow
 
     private BitmapSource? DockIcon(string path, bool shortcut = false) =>
         CustomDockIcons.Find(_preferences.Current.CustomIcons, path)
-        ?? (shortcut ? ShortcutIcon(path) : ApplicationIconProvider.GetForFile(path));
+        ?? (_preferences.Current.ModernAppIcons ? BrandIconSet.Render(path) : null)
+        ?? (Groups.IdOf(path) is { } group ? GroupIconFor(group)
+        : shortcut ? ShortcutIcon(path) : ApplicationIconProvider.GetForFile(path));
 
     private void RefreshCustomIcons()
     {
         var icons = _preferences.Current.CustomIcons;
-        if (ReferenceEquals(_appliedCustomIcons, icons)) return;
+        var modern = _preferences.Current.ModernAppIcons;
+        if (ReferenceEquals(_appliedCustomIcons, icons) && _appliedModernIcons == modern) return;
         var previous = _appliedCustomIcons;
+        var styleChanged = _appliedModernIcons != modern;
         _appliedCustomIcons = icons;
+        _appliedModernIcons = modern;
         foreach (var app in _pinnedApps.Concat(_runningApps))
         {
-            if (CustomDockIcons.PathFor(previous, app.ExecutablePath) == CustomDockIcons.PathFor(icons, app.ExecutablePath))
+            if (!styleChanged && CustomDockIcons.PathFor(previous, app.ExecutablePath) == CustomDockIcons.PathFor(icons, app.ExecutablePath))
                 continue;
             app.Icon = DockIcon(app.ExecutablePath, app.IsCustomShortcut);
         }

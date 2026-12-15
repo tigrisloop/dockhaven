@@ -61,6 +61,7 @@ public partial class SettingsWindow : Window
         Closed += (_, _) =>
         {
             _preferences.Changed -= Preferences_Changed;
+            EndTrying();
             if (_source is { IsDisposed: false }) _source.RemoveHook(WindowProc);
             RestoreGlassQuality();
             ThemeManager.SetSurfaceOpacity(_preferences.Current.SurfaceOpacity);
@@ -96,8 +97,7 @@ public partial class SettingsWindow : Window
         _initializing = false;
         // The look (dark or light, and the theme) changes the dock at once, without Apply: one tap shows it on the
         // real dock, which is how a theme is judged.
-        foreach (var choice in StylePicker.Children.OfType<System.Windows.Controls.RadioButton>())
-            choice.Checked += (_, _) => SaveLook(_preferences.Current with { Style = (string)choice.Tag }, _applied with { Style = (string)choice.Tag });
+        HookStyleChoices();
         DarkTheme.Checked += (_, _) => SaveLook(_preferences.Current with { Theme = AppTheme.Dark }, _applied with { Theme = AppTheme.Dark });
         LightTheme.Checked += (_, _) => SaveLook(_preferences.Current with { Theme = AppTheme.Light }, _applied with { Theme = AppTheme.Light });
         UpdateApplyState();
@@ -155,12 +155,19 @@ public partial class SettingsWindow : Window
         AnimationsToggle.IsChecked = settings.AnimationsEnabled;
         BatterySaverToggle.IsChecked = settings.BatterySaver;
         LyricsToggle.IsChecked = settings.ShowLyrics;
+        ThemeBySunToggle.IsChecked = settings.ThemeBySun;
+        ScreenTextHotkeyToggle.IsChecked = settings.ScreenTextHotkey;
+        BluetoothToastToggle.IsChecked = settings.BluetoothToast;
+        AccentFromWallpaperToggle.IsChecked = settings.AccentFromWallpaper;
+        ModernAppIconsToggle.IsChecked = settings.ModernAppIcons;
+        ShowSunStatus();
         PrayerAzanToggle.IsChecked = settings.PrayerAzan;
         var skipped = Dockhaven.Services.PrayerReminder.Skipped(settings.PrayerSkip);
         foreach (var (name, box) in PrayerBoxes()) box.IsChecked = !skipped.Contains(name);
         LiveWallpaperToggle.IsChecked = settings.LiveWallpaper;
         _pendingWallpaper = null;
         ShowWallpaperName(settings.LiveWallpaperPath);
+        ShowDesktopWallpaper(settings);
         BatterySaverAutoToggle.IsChecked = settings.BatterySaverAuto;
         DockhavenStartChoice.IsChecked = !settings.UseWindowsStart;
         WindowsStartChoice.IsChecked = settings.UseWindowsStart;
@@ -170,6 +177,7 @@ public partial class SettingsWindow : Window
         _pendingIcons = null;
         DropOnItemsToggle.IsChecked = settings.DropOnDockItems;
         GenieToggle.IsChecked = settings.GenieEffectEnabled;
+        CloseAnimationToggle.IsChecked = settings.CloseAnimation;
         PreviewsToggle.IsChecked = settings.PreviewsEnabled;
         DockGlassToggle.IsChecked = settings.DockGlass;
         LiveGlassToggle.IsChecked = settings.LiveDockGlass;
@@ -189,6 +197,7 @@ public partial class SettingsWindow : Window
         var style = ThemeStyles.Find(settings.Style).Id;
         foreach (var choice in StylePicker.Children.OfType<System.Windows.Controls.RadioButton>())
             choice.IsChecked = (string)choice.Tag == style;
+        UpdateThemeButtons();
         var widgets = settings.WidgetOptions;
         _widgetOrder.Clear();
         _widgetOrder.AddRange(widgets.EffectiveOrder);
@@ -208,6 +217,7 @@ public partial class SettingsWindow : Window
     private void UpdateGenieAvailability()
     {
         GenieToggle.IsEnabled = AnimationsToggle.IsChecked == true;
+        CloseAnimationToggle.IsEnabled = AnimationsToggle.IsChecked == true && GenieToggle.IsChecked == true;
         // The magnification is an animation too; its size only matters while it is on.
         MagnifyToggle.IsEnabled = AnimationsToggle.IsChecked == true;
         MagnifyScalePanel.IsEnabled = MagnifyToggle.IsChecked == true && MagnifyToggle.IsEnabled;
@@ -264,6 +274,7 @@ public partial class SettingsWindow : Window
 
     private void Preferences_Changed(object? sender, EventArgs e)
     {
+        if (_reapplying) return;
         if (_applied.Language != _preferences.Current.Language)
         {
             foreach (var choice in StylePicker.Children.OfType<System.Windows.Controls.RadioButton>())
@@ -290,7 +301,7 @@ public partial class SettingsWindow : Window
     private void UpdateBackdrop()
     {
         if (!_sourceReady) return;
-        var glass = SettingsBackdrop.TryEnable(this, _preferences.Current.Theme);
+        var glass = SettingsBackdrop.TryEnable(this, ThemeManager.CurrentTheme);
         SettingsFrame.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, glass ? "SettingsGlassMaterial" : "SettingsBackground");
         if (glass)
         {
@@ -331,6 +342,11 @@ public partial class SettingsWindow : Window
             LiveWallpaper = Pick(LiveWallpaperToggle.IsChecked == true, shown.LiveWallpaper, now.LiveWallpaper),
             LiveWallpaperPath = _pendingWallpaper ?? now.LiveWallpaperPath,
             ShowLyrics = Pick(LyricsToggle.IsChecked == true, shown.ShowLyrics, now.ShowLyrics),
+            ThemeBySun = Pick(ThemeBySunToggle.IsChecked == true, shown.ThemeBySun, now.ThemeBySun),
+            ScreenTextHotkey = Pick(ScreenTextHotkeyToggle.IsChecked == true, shown.ScreenTextHotkey, now.ScreenTextHotkey),
+            BluetoothToast = Pick(BluetoothToastToggle.IsChecked == true, shown.BluetoothToast, now.BluetoothToast),
+            ModernAppIcons = Pick(ModernAppIconsToggle.IsChecked == true, shown.ModernAppIcons, now.ModernAppIcons),
+            AccentFromWallpaper = Pick(AccentFromWallpaperToggle.IsChecked == true, shown.AccentFromWallpaper, now.AccentFromWallpaper),
             BatterySaver = Pick(BatterySaverToggle.IsChecked == true, shown.BatterySaver, now.BatterySaver),
             BatterySaverAuto = Pick(BatterySaverAutoToggle.IsChecked == true, shown.BatterySaverAuto, now.BatterySaverAuto),
             UseWindowsStart = Pick(WindowsStartChoice.IsChecked == true, shown.UseWindowsStart, now.UseWindowsStart),
@@ -340,6 +356,7 @@ public partial class SettingsWindow : Window
             CustomIcons = _pendingIcons ?? now.CustomIcons,
             DropOnDockItems = Pick(DropOnItemsToggle.IsChecked == true, shown.DropOnDockItems, now.DropOnDockItems),
             GenieEffectEnabled = Pick(GenieToggle.IsChecked == true, shown.GenieEffectEnabled, now.GenieEffectEnabled),
+            CloseAnimation = Pick(CloseAnimationToggle.IsChecked == true, shown.CloseAnimation, now.CloseAnimation),
             PreviewsEnabled = Pick(PreviewsToggle.IsChecked == true, shown.PreviewsEnabled, now.PreviewsEnabled),
             LiveDockGlass = Pick(LiveGlassToggle.IsChecked == true, shown.LiveDockGlass, now.LiveDockGlass),
             DockGlass = Pick(DockGlassToggle.IsChecked == true, shown.DockGlass, now.DockGlass),
@@ -484,7 +501,7 @@ public partial class SettingsWindow : Window
     /// <summary>One chip per look: a tiny dock in its colours (its strip, its edge, four app squares) and its name.</summary>
     private void BuildStylePicker()
     {
-        foreach (var look in ThemeStyles.All)
+        foreach (var look in ThemeStyles.Available)
         {
             var dots = MiniDock(look);
             var content = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
@@ -618,6 +635,33 @@ public partial class SettingsWindow : Window
     private string? _pendingWallpaper;
     private string _shownWebKeywords = "";
 
+    /// <summary>Says which city the sun is read for, and when it rises and sets there (in this PC's time).</summary>
+    private void ShowSunStatus()
+    {
+        var place = (System.Windows.Application.Current as App)?.Prefs.PrayerLocation;
+        if (place is null) { ThemeBySunStatus.Text = UiText.Get("ThemeBySunNoCity"); return; }
+        var now = DateTime.UtcNow;
+        var daylight = SunTimes.IsDaylight(now, place.Latitude, place.Longitude);
+        var first = SunTimes.NextChange(now, place.Latitude, place.Longitude);
+        var second = first is { } at ? SunTimes.NextChange(at.AddMinutes(1), place.Latitude, place.Longitude) : null;
+        if (first is null || second is null) { ThemeBySunStatus.Text = UiText.Format("ThemeBySunPolar", place.Name); return; }
+        var (rise, set) = daylight ? (second.Value, first.Value) : (first.Value, second.Value);
+        var format = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern;
+        ThemeBySunStatus.Text = UiText.Format("ThemeBySunStatus", place.Name,
+            rise.ToLocalTime().ToString(format, System.Globalization.CultureInfo.CurrentCulture), set.ToLocalTime().ToString(format, System.Globalization.CultureInfo.CurrentCulture));
+    }
+
+    private void ThemeBySunCity_Click(object sender, RoutedEventArgs e)
+    {
+        if (System.Windows.Application.Current is not App app || CityPicker.Pick(app, this) is not { } picked) return;
+        // Same save as the prayer widget: the sun, the prayer times and the widget then all use one city.
+        app.Change(() => { app.Prefs.PrayerCity = picked.Name; app.Prefs.PrayerCountry = picked.Country; app.Prefs.PrayerLocation = picked; });
+        var features = app.FeaturePreferences;
+        features.Save(features.Current with { Widgets = features.Current.WidgetOptions with { PrayerCity = picked.Name, PrayerCountry = picked.Country } });
+        app.RefreshSunTheme();
+        ShowSunStatus();
+    }
+
     private void WebKeywordsBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
     {
         WebSearchKeywords.ParseLines(WebKeywordsBox.Text, out var problems);
@@ -665,6 +709,62 @@ public partial class SettingsWindow : Window
         {
             ShowResult(UiText.Get("BackupBad"), error: true);
         }
+    }
+
+    /// <summary>Says which virtual desktop this is and what plays on it.</summary>
+    private void ShowDesktopWallpaper(DockSettings settings)
+    {
+        var id = VirtualDesktops.CurrentId();
+        var which = VirtualDesktops.Read() is { } desktop ? UiText.Format("DesktopWallpaperWhich", desktop.Current, desktop.Count) : UiText.Get("DesktopWallpaperThis");
+        var own = DesktopWallpapers.For(settings.DesktopWallpapers, id);
+        DesktopWallpaperStatus.Text = id is null ? UiText.Get("DesktopWallpaperUnknown")
+            : own is null ? UiText.Format("DesktopWallpaperNormal", which)
+            : UiText.Format("DesktopWallpaperOwn", which, WallpaperKinds.SceneId(own) is { } scene ? UiText.Get("Scene_" + scene) : System.IO.Path.GetFileName(own));
+        FillScenePicker(own);
+        DesktopWallpaperChoose.IsEnabled = id is not null;
+        DesktopWallpaperClear.IsEnabled = own is not null;
+    }
+
+    private void DesktopWallpaperChoose_Click(object sender, RoutedEventArgs e)
+    {
+        if (VirtualDesktops.CurrentId() is not { } id) return;
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = UiText.Get("DesktopWallpaperChoose"),
+            Filter = UiText.Get("DesktopWallpaperFilter") + "|" + WallpaperProbe.DialogFilter + ";*.jpg;*.jpeg;*.png;*.bmp;*.webp;*.gif"
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        SaveDesktopWallpaper(id, dialog.FileName);
+    }
+
+    /// <summary>Fills the scene list once (names in the current language) and starts on the one this desktop already uses.</summary>
+    private void FillScenePicker(string? current)
+    {
+        if (ScenePicker.Items.Count == 0)
+            foreach (var id in Scenes.Ids) ScenePicker.Items.Add(new System.Windows.Controls.ComboBoxItem { Content = UiText.Get("Scene_" + id), Tag = id });
+        ScenePicker.SelectedItem = ScenePicker.Items.OfType<System.Windows.Controls.ComboBoxItem>().FirstOrDefault(item => (string?)item.Tag == WallpaperKinds.SceneId(current)) ?? ScenePicker.Items[0];
+        SceneUse.IsEnabled = VirtualDesktops.CurrentId() is not null;
+    }
+
+    private void SceneUse_Click(object sender, RoutedEventArgs e)
+    {
+        if (VirtualDesktops.CurrentId() is not { } id || ScenePicker.SelectedItem is not System.Windows.Controls.ComboBoxItem { Tag: string scene }) return;
+        SaveDesktopWallpaper(id, WallpaperKinds.ScenePrefix + scene);
+    }
+
+    private void DesktopWallpaperClear_Click(object sender, RoutedEventArgs e)
+    {
+        if (VirtualDesktops.CurrentId() is { } id) SaveDesktopWallpaper(id, null);
+    }
+
+    /// <summary>Saved at once (like the look): this desktop's choice, or none to go back to the normal wallpaper rules.</summary>
+    private void SaveDesktopWallpaper(string id, string? path)
+    {
+        var next = _preferences.Current with { DesktopWallpapers = DesktopWallpapers.With(_preferences.Current.DesktopWallpapers, id, path) };
+        if (_preferences.Save(next) is { } error) { ShowResult(UiText.LocalizeError(error), error: true); return; }
+        _applied = _applied with { DesktopWallpapers = _preferences.Current.DesktopWallpapers };
+        ShowDesktopWallpaper(_preferences.Current);
+        UpdateApplyState();
     }
 
     private void ShowWallpaperName(string path) =>

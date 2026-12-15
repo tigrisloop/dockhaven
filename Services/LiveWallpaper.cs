@@ -136,6 +136,9 @@ internal static class LiveWallpaper
     /// <summary>Starts, changes or stops the wallpaper to match the settings.</summary>
     private static (bool On, string? Path)? _lastRequest;
 
+    /// <summary>The wallpaper the current virtual desktop has chosen for itself; shown on every display instead of the library's choices.</summary>
+    internal static string? Override { get; set; }
+
     public static void Apply(bool on, string? path)
     {
         // Picking another video or switching the wallpaper off and on counts as a new request: it resumes playback.
@@ -176,6 +179,14 @@ internal static class LiveWallpaper
         var wants = new List<Want>();
         var keep = new HashSet<string>();
         (string Path, string? Id)? span = null;
+        if (Override is { } forced && exists(forced))
+        {
+            // This desktop has its own wallpaper: it covers every display, whatever the library says.
+            foreach (var display in displays)
+                if ((display.Key ?? (display.Primary ? "primary" : null)) is { } forcedKey)
+                    wants.Add(new Want(forcedKey, forced, WallpaperFit.Fill, display.Bounds, null));
+            displays = [];
+        }
         foreach (var display in displays)
         {
             var key = display.Key ?? (display.Primary ? "primary" : null);
@@ -212,7 +223,7 @@ internal static class LiveWallpaper
     }
 
     /// <summary>True when the file exists and did not fail to play on this PC.</summary>
-    private static bool Playable(string path) => File.Exists(path) && !Blocked(path, DateTime.UtcNow);
+    private static bool Playable(string path) => (WallpaperKinds.SceneId(path) is { } scene ? Scenes.Exists(scene) : File.Exists(path)) && !Blocked(path, DateTime.UtcNow);
 
     /// <summary>True when the file failed for good, or failed a moment ago for a reason that may pass and is waiting to be tried again.</summary>
     private static bool Blocked(string path, DateTime nowUtc) =>
@@ -311,9 +322,6 @@ internal static class LiveWallpaper
             core.Settings.AreDevToolsEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.IsZoomControlEnabled = false;
-            // The video's folder is shown to the page under a made-up address (a page may not open files directly).
-            var fullPath = System.IO.Path.GetFullPath(path); // a relative path has no folder of its own
-            core.SetVirtualHostNameToFolderMapping(Host, System.IO.Path.GetDirectoryName(fullPath)!, CoreWebView2HostResourceAccessKind.Allow);
             core.WebMessageReceived += (_, e) => Message(surface, e.TryGetWebMessageAsString());
             core.DOMContentLoaded += (_, _) =>
             {
@@ -321,7 +329,28 @@ internal static class LiveWallpaper
                 surface.Ready = true;
                 Update();
             };
+            if (WallpaperKinds.SceneId(path) is { } sceneId)
+            {
+                // One of Dockhaven's own scenes: a page built from files inside the app, nothing on disk is opened.
+                if (Scenes.Html(sceneId) is not { } page) { AppLog.Write("Live wallpaper: scene missing: " + sceneId); Failed(surface, permanent: true); return; }
+                view.NavigateToString(page);
+                AppLog.Write("Live wallpaper: started (scene " + sceneId + ")");
+                return;
+            }
+            // The video's folder is shown to the page under a made-up address (a page may not open files directly).
+            var fullPath = System.IO.Path.GetFullPath(path); // a relative path has no folder of its own
+            core.SetVirtualHostNameToFolderMapping(Host, System.IO.Path.GetDirectoryName(fullPath)!, CoreWebView2HostResourceAccessKind.Allow);
             var source = $"https://{Host}/{Uri.EscapeDataString(System.IO.Path.GetFileName(fullPath))}";
+            if (WallpaperKinds.Of(path) == WallpaperKind.Image)
+            {
+                // A still picture: the same page with an image where the video would be.
+                view.NavigateToString("<!doctype html><meta charset=\"utf-8\"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden;pointer-events:none}"
+                    + $"img{{width:100%;height:100%;object-fit:{ObjectFit(surface.Fit)}}}</style>"
+                    + $"<img id=\"v\" src=\"{WebUtility.HtmlEncode(source)}\">"
+                    + "<script>v.onerror=()=>chrome.webview.postMessage('error 4');v.onload=()=>chrome.webview.postMessage('ok')</script>");
+                AppLog.Write("Live wallpaper: started (picture)");
+                return;
+            }
             view.NavigateToString("<!doctype html><meta charset=\"utf-8\"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden;pointer-events:none}"
                 + $"video{{width:100%;height:100%;object-fit:{ObjectFit(surface.Fit)}}}</style>"
                 + $"<video id=\"v\" src=\"{WebUtility.HtmlEncode(source)}\" loop muted playsinline disablepictureinpicture></video>"
@@ -527,7 +556,7 @@ internal static class LiveWallpaper
             if (!surface.Ready || surface.View.CoreWebView2 is null || play == surface.Playing) continue;
             surface.Playing = play;
             AppLog.Write($"Live wallpaper: {(play ? "playing" : "paused")} (battery saver {PowerSaver.Active}, on battery {PowerSaver.OnBattery}, locked {_locked}, fullscreen {_fullScreenPaused})");
-            _ = surface.View.CoreWebView2.ExecuteScriptAsync(play ? "v.play()" : "v.pause()");
+            _ = surface.View.CoreWebView2.ExecuteScriptAsync(play ? "if(v.play)v.play()" : "if(v.pause)v.pause()");
         }
     }
 

@@ -15,7 +15,7 @@ public partial class SettingsWindow
         var dialog = MainWindow.LayoutDialog(title, out var body, this);
         var picker = new ListBox { Height = 148, SelectedValuePath = "Tag" };
         AutomationProperties.SetName(picker, title);
-        foreach (var look in ThemeStyles.All)
+        foreach (var look in ThemeStyles.Available)
         {
             var item = new StackPanel { Orientation = Orientation.Horizontal };
             item.Children.Add(MiniDock(look));

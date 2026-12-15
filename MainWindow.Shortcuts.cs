@@ -302,10 +302,61 @@ public partial class MainWindow
     {
         if (!app.IsCustomShortcut || app.ExecutablePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
             || InstalledApp.IsShellTarget(app.ExecutablePath)) return false;
-        if (anchor is not null && Directory.Exists(app.ExecutablePath))
-            ShowFolderStack(app, anchor);
+        // A group is not something Windows can open: only its card (never the shell) handles its click.
+        if (Groups.IsGroupTarget(app.ExecutablePath)) { if (anchor is not null) ToggleGroupCard(app, anchor); }
+        else if (anchor is not null && Directory.Exists(app.ExecutablePath))
+        {
+            switch (FolderStacks.For(_preferences.Current.FolderStacks, app.ExecutablePath))
+            {
+                case { Mode: FolderStacks.Files }: Files.FilesWindow.Open(app.ExecutablePath); break;
+                case { Mode: FolderStacks.Stack }: ToggleFolderStack(app.ExecutablePath, anchor); break;
+                default: ShowFolderStack(app, anchor); break;
+            }
+        }
         else Widgets.Ui.Open(app.ExecutablePath);
         return true;
+    }
+
+    private readonly Dictionary<string, Widgets.FolderStackCard> _folderStacks = new(StringComparer.OrdinalIgnoreCase);
+
+    private void ToggleFolderStack(string folder, FrameworkElement anchor)
+    {
+        // A card is tied to the icon it opened from: a rebuilt dock icon gets a new card.
+        if (_folderStacks.TryGetValue(folder, out var known) && !ReferenceEquals(known.Anchor, anchor)) { known.Close(); _folderStacks.Remove(folder); }
+        if (!_folderStacks.TryGetValue(folder, out var card))
+        {
+            card = new Widgets.FolderStackCard(anchor, folder, () => FolderStacks.For(_preferences.Current.FolderStacks, folder) ?? new FolderStackSetting(),
+                sort => SavePreferences(_preferences.Current with
+                {
+                    FolderStacks = FolderStacks.With(_preferences.Current.FolderStacks, folder,
+                        (FolderStacks.For(_preferences.Current.FolderStacks, folder) ?? new FolderStackSetting()) with { Sort = sort })
+                }));
+            _folderStacks[folder] = card;
+        }
+        card.Toggle();
+    }
+
+    /// <summary>"Open as" for a pinned folder: list (the older menu), grid stack, or Files.</summary>
+    private void AddFolderStackMenu(ContextMenu menu, string folder)
+    {
+        foreach (var old in menu.Items.OfType<MenuItem>().Where(item => Equals(item.Tag, "DockhavenFolderStack")).ToArray()) menu.Items.Remove(old);
+        var parent = Item(UiText.Get("FolderOpenAs"), "IconFolder");
+        parent.Tag = "DockhavenFolderStack";
+        var current = FolderStacks.For(_preferences.Current.FolderStacks, folder)?.Mode;
+        foreach (var (mode, key) in new[] { ((string?)null, "FolderOpenAsList"), (FolderStacks.Stack, "FolderOpenAsStack"), (FolderStacks.Files, "FolderOpenAsFiles") })
+        {
+            var item = Item(UiText.Get(key), null, current == mode);
+            item.Click += (_, _) =>
+            {
+                var existing = FolderStacks.For(_preferences.Current.FolderStacks, folder);
+                SavePreferences(_preferences.Current with
+                {
+                    FolderStacks = FolderStacks.With(_preferences.Current.FolderStacks, folder, mode is null ? null : (existing ?? new FolderStackSetting()) with { Mode = mode })
+                });
+            };
+            parent.Items.Add(item);
+        }
+        menu.Items.Add(parent);
     }
 
     private void ShowFolderStack(DockApp app, FrameworkElement anchor)
@@ -398,7 +449,7 @@ public partial class MainWindow
     {
         var shortcuts = _pinnedApps.Where(a => a.IsCustomShortcut).Select(a => new DockShortcut(a.Name, a.ExecutablePath, a.LaunchArguments)).ToList();
         var order = _pinnedApps.Select(a => a.ExecutablePath).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        var error = _preferences.Save(_preferences.Current with { Shortcuts = shortcuts, PinOrder = order });
+        var error = _preferences.Save(_preferences.Current with { Shortcuts = shortcuts, PinOrder = order, AppGroups = Groups.Prune(_preferences.Current.AppGroups, shortcuts.Select(s => s.Target)) });
         if (error is not null) ShowStatus(error);
     }
 

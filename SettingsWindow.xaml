@@ -167,6 +167,11 @@
                                 <TextBlock Text="{local:Loc GenieEffect}" Style="{StaticResource SettingsRowLabel}" />
                             </DockPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="CloseAnimationToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc CloseAnimation}" AutomationProperties.HelpText="{local:Loc CloseAnimationHelp}" />
+                                <TextBlock Text="{local:Loc CloseAnimation}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc CloseAnimationHelp}" />
+                            </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="PreviewsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
                                           AutomationProperties.Name="{local:Loc Previews}" AutomationProperties.HelpText="{local:Loc PreviewsDescription}" />
                                 <TextBlock Text="{local:Loc Previews}" Style="{StaticResource SettingsRowLabel}" />
@@ -208,6 +213,16 @@
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <TextBlock x:Name="MemoryNote" Text="{local:Loc SettingsMemoryNote}" Style="{StaticResource SettingsRowLabel}" TextWrapping="Wrap" />
                             </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="BluetoothToastToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc BluetoothToast}" AutomationProperties.HelpText="{local:Loc BluetoothToastHelp}" />
+                                <TextBlock Text="{local:Loc BluetoothToast}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc BluetoothToastHelp}" />
+                            </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="ScreenTextHotkeyToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc ScreenTextHotkey}" AutomationProperties.HelpText="{local:Loc ScreenTextHotkeyHelp}" />
+                                <TextBlock Text="{local:Loc ScreenTextHotkey}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc ScreenTextHotkeyHelp}" />
+                            </DockPanel></Border>
                             <StackPanel Margin="0,18,0,0">
                                 <TextBlock Text="{local:Loc AutoHide}" FontWeight="SemiBold" Margin="0,0,0,10" />
                                 <RadioButton x:Name="AutoHideDisabled" GroupName="AutoHide" Content="{local:Loc AutoHideDisabled}" Style="{StaticResource SettingsListChoice}" />
@@ -236,6 +251,28 @@
                                     <RadioButton x:Name="LightTheme" GroupName="Theme" Content="{local:Loc Light}" Style="{StaticResource SettingsChoice}" />
                                 </UniformGrid>
                             </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <DockPanel>
+                                    <CheckBox x:Name="ThemeBySunToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                              AutomationProperties.Name="{local:Loc ThemeBySun}" AutomationProperties.HelpText="{local:Loc ThemeBySunHelp}" />
+                                    <TextBlock Text="{local:Loc ThemeBySun}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc ThemeBySunHelp}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,6,0,0">
+                                    <Button x:Name="ThemeBySunCity" DockPanel.Dock="Right" Content="{local:Loc ThemeBySunChooseCity}" Style="{StaticResource SettingsButton}"
+                                            Click="ThemeBySunCity_Click" Margin="8,0,0,0" AutomationProperties.Name="{local:Loc ThemeBySunChooseCity}" />
+                                    <TextBlock x:Name="ThemeBySunStatus" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="ModernAppIconsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc ModernAppIcons}" AutomationProperties.HelpText="{local:Loc ModernAppIconsHelp}" />
+                                <TextBlock Text="{local:Loc ModernAppIcons}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc ModernAppIconsHelp}" />
+                            </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="AccentFromWallpaperToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc AccentFromWallpaper}" AutomationProperties.HelpText="{local:Loc AccentFromWallpaperHelp}" />
+                                <TextBlock Text="{local:Loc AccentFromWallpaper}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc AccentFromWallpaperHelp}" />
+                            </DockPanel></Border>
                             <Border Style="{StaticResource SettingsChoiceRow}"><StackPanel>
                                 <DockPanel Margin="0,0,0,6">
                                     <Button DockPanel.Dock="Right" Content="{local:Loc ShuffleTheme}" Style="{StaticResource SettingsButton}"
@@ -245,6 +282,24 @@
                                     <TextBlock Text="{local:Loc LookStyle}" Style="{StaticResource SettingsChoiceLabel}" VerticalAlignment="Center" />
                                 </DockPanel>
                                 <WrapPanel x:Name="StylePicker" Margin="-3,0" />
+                                <WrapPanel Margin="0,6,0,0">
+                                    <Button x:Name="ThemeImportButton" Content="{local:Loc ThemeImport}" Style="{StaticResource SettingsButton}" Click="ThemeImport_Click" Margin="0,0,8,4"
+                                            AutomationProperties.Name="{local:Loc ThemeImport}" />
+                                    <Button x:Name="ThemeExportButton" Content="{local:Loc ThemeExport}" Style="{StaticResource SettingsButton}" Click="ThemeExport_Click" Margin="0,0,8,4"
+                                            AutomationProperties.Name="{local:Loc ThemeExport}" />
+                                    <Button x:Name="ThemeRemoveButton" Content="{local:Loc ThemeRemove}" Style="{StaticResource SettingsButton}" Click="ThemeRemove_Click" Margin="0,0,8,4"
+                                            Visibility="Collapsed" AutomationProperties.Name="{local:Loc ThemeRemove}" />
+                                </WrapPanel>
+                                <Border x:Name="ThemePreviewBar" Visibility="Collapsed" CornerRadius="8" Padding="10,8" Margin="0,4,0,0" BorderThickness="1"
+                                        BorderBrush="{DynamicResource WidgetTileStroke}" Background="{DynamicResource WidgetTileFill}">
+                                    <DockPanel>
+                                        <Button x:Name="ThemeUndoButton" DockPanel.Dock="Right" Content="{local:Loc ThemeUndo}" Style="{StaticResource SettingsButton}" Click="ThemeUndo_Click"
+                                                Margin="8,0,0,0" AutomationProperties.Name="{local:Loc ThemeUndo}" />
+                                        <Button x:Name="ThemeKeepButton" DockPanel.Dock="Right" Content="{local:Loc ThemeKeep}" Style="{StaticResource SettingsButton}" Click="ThemeKeep_Click"
+                                                Margin="8,0,0,0" AutomationProperties.Name="{local:Loc ThemeKeep}" />
+                                        <TextBlock x:Name="ThemePreviewText" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                </Border>
                                 <TextBlock Text="{local:Loc LookStyleHint}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" FontSize="12" Margin="0,8,0,0" />
                             </StackPanel></Border>
                             <Border Style="{StaticResource SettingsChoiceRow}"><StackPanel>
@@ -396,6 +451,25 @@
                                 <Button x:Name="LiveWallpaperChoose" DockPanel.Dock="Right" Content="{local:Loc LiveWallpaperChoose}" Click="LiveWallpaperChoose_Click" />
                                 <TextBlock x:Name="LiveWallpaperName" VerticalAlignment="Center" Opacity="0.7" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
                             </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc DesktopWallpaperTitle}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc DesktopWallpaperHelp}" />
+                                <TextBlock x:Name="DesktopWallpaperStatus" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,6" />
+                                <WrapPanel>
+                                    <Button x:Name="DesktopWallpaperChoose" Content="{local:Loc DesktopWallpaperChoose}" Click="DesktopWallpaperChoose_Click" Margin="0,0,8,0"
+                                            AutomationProperties.Name="{local:Loc DesktopWallpaperChoose}" />
+                                    <Button x:Name="DesktopWallpaperClear" Content="{local:Loc DesktopWallpaperClear}" Click="DesktopWallpaperClear_Click"
+                                            AutomationProperties.Name="{local:Loc DesktopWallpaperClear}" />
+                                </WrapPanel>
+                            </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc ScenesTitle}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc ScenesHelp}" />
+                                <TextBlock Text="{local:Loc ScenesHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,6" />
+                                <DockPanel>
+                                    <Button x:Name="SceneUse" DockPanel.Dock="Right" Content="{local:Loc ScenesUse}" Click="SceneUse_Click" Margin="8,0,0,0"
+                                            AutomationProperties.Name="{local:Loc ScenesUse}" />
+                                    <ComboBox x:Name="ScenePicker" AutomationProperties.Name="{local:Loc ScenesTitle}" />
+                                </DockPanel>
+                            </StackPanel></Border>
                             <StackPanel x:Name="WallpaperLibraryHost" Margin="0,12,0,0" />
                         </StackPanel>
                     </ScrollViewer>
