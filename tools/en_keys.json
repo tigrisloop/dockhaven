@@ -24,7 +24,6 @@
  "DockEffectConfetti": "Confetti",
  "DockEffectFireflies": "Fireflies",
  "DockEffectStars": "Stars",
- "DockEffectPet": "Cat",
  "DesktopFilter": "Running apps on this desktop only",
  "CustomIcons": "Custom app icons",
  "ChooseDockIcon": "Choose icon…",
@@ -1113,14 +1112,5 @@
  "GlassQualityHelp": "How see-through windows and menus are. Solid is used automatically when Windows transparency is off, in high contrast, in battery saver, or if the screen cannot be captured.",
  "GlassFull": "Full glass",
  "GlassFrosted": "Frosted",
- "GlassSolid": "Solid",
- "CatCoat": "Cat coat",
- "CatCoatGinger": "Ginger",
- "CatCoatTuxedo": "Tuxedo",
- "CatCoatSilver": "Silver",
- "CatActivity": "Cat activity",
- "CatActivityHelp": "Quiet: walks and rests. Playful: also follows the pointer and reacts to a USB drive or a finished transfer. Off: the cat stays still, as it does when Windows animations are off.",
- "CatActivityQuiet": "Quiet",
- "CatActivityPlayful": "Playful",
- "CatActivityOff": "Off (still)"
+ "GlassSolid": "Solid"
 }

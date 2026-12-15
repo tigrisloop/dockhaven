@@ -93,16 +93,6 @@ public class ScreenReaderAuditTests
                 }
                 foreach (var theme in ThemeStyles.All.Where(theme => theme.Id != ThemeStyles.Glass))
                     Assert.NotNull(ThemeStyles.Overlay(theme)?["DockMaterial"]);
-                var cat = new DockCat();
-                cat.Pose(false, true, false);
-                cat.Pose(true, true, true);
-                var frame = new System.Windows.Media.Imaging.RenderTargetBitmap(64, 64, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
-                cat.View.Measure(new Size(64, 64));
-                cat.View.Arrange(new Rect(0, 0, 64, 64));
-                frame.Render(cat.View);
-                var pixels = new byte[64 * 64 * 4];
-                frame.CopyPixels(pixels, 64 * 4, 0);
-                Assert.True(Enumerable.Range(0, 64 * 64).Count(i => pixels[i * 4 + 3] != 0) > 30);
                 // Glass quality: each level writes the shared surface values and raises the alpha of the dense-text materials.
                 foreach (var theme in new[] { AppTheme.Dark, AppTheme.Light })
                 foreach (var quality in new[] { 0, 1, 2 })

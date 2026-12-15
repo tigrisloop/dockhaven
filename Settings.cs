@@ -97,7 +97,7 @@ internal sealed class Settings : Window
         _form.Children.Add(new TextBlock { Text = T("Dock effects", "مؤثرات الشريط"), FontWeight = FontWeights.SemiBold, Margin = new(0, 15, 0, 5) });
         var effects = new WrapPanel();
         string[] translated = [T("Snow", "ثلج"), T("Fireworks", "ألعاب نارية"), T("Rays", "أشعة"), T("Rain", "مطر"),
-            T("Confetti", "قصاصات احتفالية"), T("Fireflies", "يراعات"), T("Stars", "نجوم"), T("Bubbles", "فقاعات"), T("Comets", "مذنبات"), T("Cat", "قط")];
+            T("Confetti", "قصاصات احتفالية"), T("Fireflies", "يراعات"), T("Stars", "نجوم"), T("Bubbles", "فقاعات"), T("Comets", "مذنبات")];
         for (var i = 0; i < EffectsLayer.Kinds.Length; i++)
         {
             var name = EffectsLayer.Kinds[i];
