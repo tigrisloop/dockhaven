@@ -1220,7 +1220,6 @@
  "WpNoRuntime": "Levende tapet har brug for Microsoft Edge WebView2 Runtime, og denne pc har det ikke. Installer det, og genstart derefter Dockhaven.",
  "WpGetRuntime": "Hent WebView2",
  "WpPanelMissing": "Tapetbiblioteket blev ikke indlæst. Luk og genåbn Indstillinger.",
- "UpdateNoStandardSession": "Windows adskiller ikke administratorrettigheder for denne konto (UAC er indstillet til aldrig at give besked, eller du bruger den indbyggede administrator), så Dockhaven kan ikke videregive opdateringen til en standardsession. For at opdatere skal du downloade den seneste Dockhaven-opsætning fra GitHub-udgivelsessiden og køre den.",
  "UpdateDifferentUser": "Dockhaven kører som en anden administrator end den bruger, der er logget ind på Windows. Intet blev opdateret. Genåbn Dockhaven som dig selv (uden Kør som administrator under en anden konto) og prøv igen.",
  "UpdateNeedsAdminApproval": "Opdateringen blev ikke installeret. Opdatering af en alle-bruger Dockhaven kræver administratorgodkendelse fra Windows. Hvis du afviste det eller ingen administrator var tilgængelig, fortsætter den aktuelle version med at køre. Prøv igen, og vælg Ja i Windows-prompten."
 }

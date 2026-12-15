@@ -1230,7 +1230,6 @@
  "WpNoRuntime": "Tapetul animat are nevoie de Microsoft Edge WebView2 Runtime, iar acest computer nu îl are. Instalați-l, apoi reporniți Dockhaven.",
  "WpGetRuntime": "Obțineți WebView2",
  "WpPanelMissing": "Biblioteca de imagini de fundal nu s-a încărcat. Închideți și redeschideți Setări.",
- "UpdateNoStandardSession": "Windows nu separă drepturile de administrator pentru acest cont (UAC este setat să nu notifice niciodată sau utilizați administratorul încorporat), așa că Dockhaven nu poate transmite actualizarea unei sesiuni standard. Pentru a actualiza, descărcați cea mai recentă configurare Dockhaven de pe pagina de versiuni GitHub și rulați-o.",
  "UpdateDifferentUser": "Dockhaven rulează ca alt administrator decât utilizatorul conectat la Windows. Nimic nu a fost actualizat. Redeschideți Dockhaven ca dvs. (fără Executați ca administrator sub alt cont) și încercați din nou.",
  "UpdateNeedsAdminApproval": "Actualizarea nu a fost instalată. Actualizarea unui Dockhaven pentru toți utilizatorii necesită aprobarea administratorului de la Windows. Dacă ați refuzat-o sau nu era disponibil niciun administrator, versiunea actuală continuă să ruleze. Încercați din nou și alegeți Da în promptul Windows."
 }

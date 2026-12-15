@@ -1211,7 +1211,6 @@
  "WpNoRuntime": "動態桌布需要 Microsoft Edge WebView2 Runtime，而這台電腦沒有。安裝它，然後重新啟動Dockhaven。",
  "WpGetRuntime": "取得WebView2",
  "WpPanelMissing": "壁紙庫未載入。關閉並重新開啟“設定”。",
- "UpdateNoStandardSession": "Windows 不會分離此帳戶的管理員權限（UAC 設定為從不通知，或您正在使用內建管理員），因此 Dockhaven 無法將更新交給標準會話。要更新，請從 GitHub 發布頁面下載最新的 Dockhaven 設定並運行它。",
  "UpdateDifferentUser": "Dockhaven 正在以與登入 Windows 的使用者不同的管理員身分執行。沒有更新任何內容。以您自己的身分重新開啟 Dockhaven（無需在另一個帳戶下以管理員身分執行）並重試。",
  "UpdateNeedsAdminApproval": "未安裝更新。更新所有使用者 Dockhaven 需要 Windows 管理員批准。如果您拒絕或沒有管理員可用，則目前版本將繼續執行。重試並在 Windows 提示中選擇「是」。"
 }

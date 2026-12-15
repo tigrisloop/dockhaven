@@ -10,12 +10,23 @@ using Microsoft.Win32.SafeHandles;
 
 namespace Dockhaven.Services;
 
+/// <summary>Which token the update helper runs with.</summary>
+internal enum HandoffMode
+{
+    /// <summary>Not elevated: the helper is a copy of this process's own standard token.</summary>
+    SameStandardToken,
+    /// <summary>Elevated with UAC on: the helper gets the signed-in user's standard token.</summary>
+    StandardToken,
+    /// <summary>Elevated and Windows has no standard token for this account (UAC off, built-in Administrator): there is nothing lower to drop to, so the helper uses the same token. No rights are gained.</summary>
+    SameElevatedToken
+}
+
 internal enum LaunchDecision { UseExistingPath, UseShellUser, RefuseNoShell, RefuseUserMismatch }
 
 /// <summary>Why an elevated Dockhaven could not hand the update to the signed-in user's standard session.</summary>
 internal enum HandoffProblem
 {
-    /// <summary>The token has no standard twin: UAC is set to never notify, or this is the built-in Administrator.</summary>
+    /// <summary>The token has no standard twin: UAC is set to never notify, or this is the built-in Administrator. The update then runs with the same token.</summary>
     NoStandardToken,
     /// <summary>Dockhaven was started as a different administrator than the user signed in to Windows.</summary>
     DifferentUser
@@ -77,11 +88,33 @@ internal sealed class DeElevatedLauncher : IDisposable
     /// </summary>
     internal static string? FailureTextKey(Exception ex, InstallScope? scope, bool elevated) => ex switch
     {
-        UpdateHandoffException { Problem: HandoffProblem.NoStandardToken } => "UpdateNoStandardSession",
         UpdateHandoffException { Problem: HandoffProblem.DifferentUser } => "UpdateDifferentUser",
         InvalidOperationException when scope == InstallScope.AllUsers && !elevated => "UpdateNeedsAdminApproval",
         _ => null
     };
+
+    internal static HandoffMode PlanHandoff(bool elevated, bool hasLinkedToken) =>
+        !elevated ? HandoffMode.SameStandardToken : hasLinkedToken ? HandoffMode.StandardToken : HandoffMode.SameElevatedToken;
+
+    /// <summary>The helper may run elevated only when Windows has no standard token for the account to drop to.</summary>
+    internal static bool HelperMayRunElevated(bool elevated, bool hasLinkedToken) => !elevated || !hasLinkedToken;
+
+    /// <summary>The same user, Windows session and logon (used when there is no standard token and the shell runs elevated too).</summary>
+    internal static bool IsSameLogon(string? expectedSid, int expectedSession, long expectedLogon, string? sid, int session, long logon) =>
+        expectedSid is not null && string.Equals(expectedSid, sid, StringComparison.Ordinal) && expectedSession == session && expectedLogon == logon;
+
+    /// <summary>True when Windows has a standard (non-elevated) token for the signed-in account, so an elevated Dockhaven can hand the update to it.</summary>
+    internal static bool CanDeElevate()
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        return HasLinkedToken(identity.AccessToken);
+    }
+
+    private static bool HasLinkedToken(SafeAccessTokenHandle token)
+    {
+        try { using var linked = ReadLinkedToken(token); return true; }
+        catch (UpdateHandoffException) { return false; }
+    }
 
     internal static bool IsElevated()
     {
@@ -98,18 +131,26 @@ internal sealed class DeElevatedLauncher : IDisposable
     internal static async Task<DeElevatedLauncher> ConnectAsync(bool elevated)
     {
         using var current = WindowsIdentity.GetCurrent();
-        using var linked = elevated ? ReadLinkedToken(current.AccessToken) : null;
+        SafeAccessTokenHandle? linked = null;
+        try { if (elevated) linked = ReadLinkedToken(current.AccessToken); }
+        catch (UpdateHandoffException ex) when (ex.Problem == HandoffProblem.NoStandardToken)
+        {
+            AppLog.Write("Update: no standard token for this account (UAC off or built-in Administrator); the update runs with the same token.");
+        }
+        using var linkedToken = linked;
+        var mode = PlanHandoff(elevated, linked is not null);
         var expected = linked ?? current.AccessToken;
         uint shellPid = ShellPid();
         using var shell = OpenProcess(QueryProcess | Synchronize, false, shellPid);
         if (shell.IsInvalid) throw NativeError("Cannot open the desktop shell");
         using var shellToken = ProcessToken(shell, TokenQuery | 2);
-        RequireSameStandardLogon(expected, shellToken);
+        if (mode == HandoffMode.SameElevatedToken) RequireSameLogon(expected, shellToken);
+        else RequireSameStandardLogon(expected, shellToken);
         if (ReadInt(current.AccessToken, TokenSessionId) != ReadInt(expected, TokenSessionId) ||
             TokenSid(current.AccessToken) != TokenSid(expected))
             throw new InvalidOperationException("The linked token is from a different user or Windows session.");
 
-        using var primary = elevated ? DuplicateStandardToken(shellToken, expected) : null;
+        using var primary = mode == HandoffMode.StandardToken ? DuplicateStandardToken(shellToken, expected) : null;
         var executable = Environment.ProcessPath ?? throw new InvalidOperationException("Dockhaven path unavailable.");
         var staging = Path.Combine(App.DataDirectory, "updates");
         // Installed builds are self-contained single files. Run a copy so setup can replace the installed EXE.
@@ -256,7 +297,7 @@ internal sealed class DeElevatedLauncher : IDisposable
 
     internal static async Task RunHelperAsync(string id, uint parentPid, uint shellPid)
     {
-        if (!Guid.TryParseExact(id, "N", out _) || parentPid == 0 || shellPid == 0 || IsElevated())
+        if (!Guid.TryParseExact(id, "N", out _) || parentPid == 0 || shellPid == 0 || !HelperMayRunElevated(IsElevated(), CanDeElevate()))
             throw new InvalidOperationException("An update helper requires standard-user permissions.");
         using var pipe = new NamedPipeClientStream(".", PipeName(id), PipeDirection.InOut, PipeOptions.Asynchronous,
             TokenImpersonationLevel.Identification);
@@ -283,7 +324,8 @@ internal sealed class DeElevatedLauncher : IDisposable
         var scope = ReleaseUpdate.GetInstallScope(executable, out _, out _)
             ?? throw new InvalidOperationException("The update helper's parent is not a registered Dockhaven installation.");
         bool parentElevated = ReadInt(parentToken, TokenElevation) != 0;
-        RequireSameStandardLogon(current.AccessToken, shellToken);
+        if (IsElevated()) RequireSameLogon(current.AccessToken, shellToken); // no standard token exists for this account
+        else RequireSameStandardLogon(current.AccessToken, shellToken);
 
         using var reader = new StreamReader(pipe, leaveOpen: true);
         using var writer = new StreamWriter(pipe, new UTF8Encoding(false), leaveOpen: true) { AutoFlush = true };
@@ -595,6 +637,14 @@ internal sealed class DeElevatedLauncher : IDisposable
                 identity.User?.Value, ReadInt(actual, TokenSessionId), ReadLogon(actual),
                 ReadInt(actual, TokenElevation) != 0 || !HasMediumIntegrity(actual) || new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator)))
             throw new UpdateHandoffException(HandoffProblem.DifferentUser, "The desktop shell does not have the original user's standard session token.");
+    }
+
+    private static void RequireSameLogon(SafeAccessTokenHandle expected, SafeAccessTokenHandle actual)
+    {
+        using var identity = new WindowsIdentity(actual.DangerousGetHandle());
+        if (!IsSameLogon(TokenSid(expected), ReadInt(expected, TokenSessionId), ReadLogon(expected),
+                identity.User?.Value, ReadInt(actual, TokenSessionId), ReadLogon(actual)))
+            throw new UpdateHandoffException(HandoffProblem.DifferentUser, "The desktop shell belongs to a different user, session or logon than Dockhaven.");
     }
 
     private static bool HasMediumIntegrity(SafeAccessTokenHandle token)

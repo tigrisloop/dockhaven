@@ -1221,7 +1221,6 @@
  "WpNoRuntime": "Für das Live-Hintergrundbild ist die Microsoft Edge WebView2 Runtime erforderlich, und dieser PC verfügt nicht darüber. Installieren Sie es und starten Sie dann Dockhaven neu.",
  "WpGetRuntime": "Holen Sie sich WebView2",
  "WpPanelMissing": "Die Hintergrundbibliothek wurde nicht geladen. Schließen Sie die Einstellungen und öffnen Sie sie erneut.",
- "UpdateNoStandardSession": "Windows trennt die Administratorrechte für dieses Konto nicht (UAC ist auf „Nie benachrichtigen“ eingestellt oder Sie verwenden den integrierten Administrator), sodass Dockhaven das Update nicht an eine Standardsitzung übergeben kann. Laden Sie zum Aktualisieren das neueste Dockhaven-Setup von der GitHub-Release-Seite herunter und führen Sie es aus.",
  "UpdateDifferentUser": "Dockhaven wird unter einem anderen Administrator ausgeführt als der bei Windows angemeldete Benutzer. Es wurde nichts aktualisiert. Öffnen Sie Dockhaven erneut als Sie selbst (ohne „Als Administrator unter einem anderen Konto ausführen“) und versuchen Sie es erneut.",
  "UpdateNeedsAdminApproval": "Das Update wurde nicht installiert. Das Aktualisieren einer All-User-Version Dockhaven erfordert die Genehmigung des Administrators von Windows. Wenn Sie dies abgelehnt haben oder kein Administrator verfügbar war, läuft die aktuelle Version weiterhin. Versuchen Sie es erneut und wählen Sie in der Windows-Eingabeaufforderung „Ja“."
 }

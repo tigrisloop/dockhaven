@@ -1240,7 +1240,6 @@
  "WpNoRuntime": "Animowana tapeta wymaga środowiska wykonawczego Microsoft Edge WebView2, a ten komputer go nie ma. Zainstaluj go, a następnie uruchom ponownie Dockhaven.",
  "WpGetRuntime": "Pobierz WebView2",
  "WpPanelMissing": "Biblioteka tapet nie została załadowana. Zamknij i otwórz ponownie Ustawienia.",
- "UpdateNoStandardSession": "System Windows nie rozdziela praw administratora dla tego konta (UAC jest ustawiony tak, aby nigdy nie powiadamiał lub używasz wbudowanego administratora), więc Dockhaven nie może przekazać aktualizacji do sesji standardowej. Aby zaktualizować, pobierz najnowszą konfigurację Dockhaven ze strony wydań GitHub i uruchom ją.",
  "UpdateDifferentUser": "Dockhaven działa jako inny administrator niż użytkownik zalogowany w systemie Windows. Nic nie zostało zaktualizowane. Otwórz ponownie Dockhaven jako siebie (bez opcji Uruchom jako administrator na innym koncie) i spróbuj ponownie.",
  "UpdateNeedsAdminApproval": "Aktualizacja nie została zainstalowana. Aktualizacja wszystkich użytkowników Dockhaven wymaga zgody administratora z systemu Windows. Jeśli odmówisz lub nie będzie dostępnego administratora, bieżąca wersja będzie nadal działać. Spróbuj ponownie i wybierz Tak w wierszu poleceń systemu Windows."
 }

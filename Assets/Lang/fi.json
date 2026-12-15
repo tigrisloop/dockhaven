@@ -1220,7 +1220,6 @@
  "WpNoRuntime": "Live-taustakuva tarvitsee Microsoft Edge WebView2 Runtime -sovelluksen, eikä tässä tietokoneessa ole sitä. Asenna se ja käynnistä sitten Dockhaven uudelleen.",
  "WpGetRuntime": "Hanki WebView2",
  "WpPanelMissing": "Taustakuvakirjasto ei latautunut. Sulje ja avaa Asetukset uudelleen.",
- "UpdateNoStandardSession": "Windows ei erota järjestelmänvalvojan oikeuksia tälle tilille (UAC on asetettu olemaan koskaan ilmoittamatta tai käytät sisäänrakennettua järjestelmänvalvojaa), joten Dockhaven ei voi siirtää päivitystä vakioistuntoon. Päivitä lataamalla uusimmat Dockhaven-asetukset GitHubin julkaisusivulta ja suorittamalla se.",
  "UpdateDifferentUser": "Dockhaven toimii eri järjestelmänvalvojana kuin Windowsiin kirjautunut käyttäjä. Mitään ei päivitetty. Avaa Dockhaven uudelleen omaksesi (ilman Suorita järjestelmänvalvojana toisella tilillä) ja yritä uudelleen.",
  "UpdateNeedsAdminApproval": "Päivitystä ei asennettu. Kaikkien käyttäjien Dockhaven päivittäminen vaatii järjestelmänvalvojan hyväksynnän Windowsilta. Jos hylkäsit sen tai järjestelmänvalvojaa ei ollut saatavilla, nykyinen versio jatkuu. Yritä uudelleen ja valitse Kyllä Windows-kehotteessa."
 }
