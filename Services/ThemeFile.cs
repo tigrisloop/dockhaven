@@ -17,7 +17,7 @@ internal sealed record ThemeFileProblem(string Key, params object[] Values)
 /// <summary>
 /// A look someone made and shared: a small JSON file with the colours of a <see cref="ThemeStyle"/>
 /// ("format": "dockhaven-theme", "version": 1). Anything from outside is untrusted, so the file is size-capped, read strictly
-/// (nothing unknown, every colour a hex code) and refused when its text could not be read on its own surfaces.
+/// (every colour a hex code; fields it does not know are ignored) and refused when its text could not be read on its own surfaces.
 /// A theme can only set colours: it cannot run anything, load a file or open an address.
 /// </summary>
 public sealed record ThemeFile(
@@ -79,7 +79,8 @@ public sealed record ThemeFile(
             var values = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             foreach (var property in root.EnumerateObject())
             {
-                if (!KnownFields.Contains(property.Name)) return (null, new ThemeFileProblem("ThemeProblemUnknown", Shorten(property.Name)));
+                // A field this version does not know (a newer 1.x file may add some) is ignored, never acted on.
+                if (!KnownFields.Contains(property.Name)) continue;
                 if (!values.TryAdd(property.Name, property.Value)) return (null, new ThemeFileProblem("ThemeProblemField", Shorten(property.Name)));
             }
             if (!values.TryGetValue("format", out var format) || format.ValueKind != JsonValueKind.String || format.GetString() != FormatName)

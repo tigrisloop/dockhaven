@@ -24,7 +24,7 @@ nothing is saved until they keep it.
 
 ## Rules (all checked on import, and again every time the settings load)
 
-- At most 16 KB, UTF-8 JSON, nothing but the fields above (an unknown field refuses the file).
+- At most 16 KB, UTF-8 JSON. Fields this version does not know are ignored (never acted on); a field written twice refuses the file.
 - `format` is `dockhaven-theme`; `version` is `1`. A newer version says "update Dockhaven" instead of guessing.
 - `name`: 1 to 40 characters; control and direction-changing characters are removed.
 - `base`: `dark` or `light` (which palette the look sits on).

@@ -61,9 +61,11 @@ public class ThemeFileTests : IDisposable
     }
 
     [Fact]
-    public void UnknownOrRepeatedSettingsAreRefused()
+    public void UnknownSettingsAreIgnoredAndRepeatedOnesRefused()
     {
-        Assert.Equal("ThemeProblemUnknown", ThemeFile.Parse(Good.Replace("\"edge\"", "\"run\": \"calc.exe\", \"edge\"")).Problem!.Key);
+        var (theme, problem) = ThemeFile.Parse(Good.Replace("\"edge\"", "\"run\": \"calc.exe\", \"edge\""));
+        Assert.Null(problem);
+        Assert.Equal("Night Garden", theme!.Name);
         Assert.NotNull(ThemeFile.Parse(Good.Replace("\"edge\"", "\"text\": \"#FFFFFFFF\", \"edge\"")).Problem);
     }
 
