@@ -1220,7 +1220,6 @@
  "WpNoRuntime": "Levende bakgrunnsbilde trenger Microsoft Edge WebView2 Runtime, og denne PC-en har det ikke. Installer den, og start deretter Dockhaven på nytt.",
  "WpGetRuntime": "Få WebView2",
  "WpPanelMissing": "Bakgrunnsbiblioteket ble ikke lastet inn. Lukk og åpne Innstillinger på nytt.",
- "UpdateNoStandardSession": "Windows skiller ikke administratorrettigheter for denne kontoen (UAC er satt til å aldri varsle, eller du bruker den innebygde administratoren), så Dockhaven kan ikke levere oppdateringen til en standard sesjon. For å oppdatere, last ned det siste Dockhaven-oppsettet fra GitHub-utgivelsessiden og kjør det.",
  "UpdateDifferentUser": "Dockhaven kjører som en annen administrator enn brukeren som er logget på Windows. Ingenting ble oppdatert. Åpne Dockhaven på nytt som deg selv (uten Kjør som administrator under en annen konto) og prøv igjen.",
  "UpdateNeedsAdminApproval": "Oppdateringen ble ikke installert. Oppdatering av alle brukere Dockhaven krever administratorgodkjenning fra Windows. Hvis du avslo det eller ingen administrator var tilgjengelig, fortsetter den gjeldende versjonen å kjøre. Prøv igjen og velg Ja i Windows-ledeteksten."
 }

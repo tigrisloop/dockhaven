@@ -119,12 +119,12 @@ Manual steps: Settings, Live wallpaper: flip the switch, no Apply needed, the vi
 
 Method: read the whole update chain (`App.Updates.cs`, `ReleaseUpdate`, `DeElevatedLauncher`) against the matrix in `docs/update-test-matrix-1.1.8.md`. I could not reproduce failures live: this PC has one admin account with UAC on, no spare PC, no Windows 10. The failures below are found by reading the code and fixed with tests, not seen running.
 Changed:
-- UAC off or built-in Administrator (no standard token): the user was told to "reopen without administrator privileges", impossible there. Now a typed `UpdateHandoffException` (Windows error 1312) gives "Windows does not separate administrator rights... download and run the latest setup".
+- UAC off or built-in Administrator (no standard token): the update never ran (the user was told to "reopen without administrator privileges", impossible there). Per your instruction it now updates with UAC off too: with no lower token to drop to, the helper uses the same token after checking the shell is the same user, session and logon. The helper still refuses to run elevated whenever a standard token exists, so UAC-on behaviour is unchanged. After the restart there is no "without administrator rights" notice in this mode.
 - Started as another administrator: now a clear "different administrator" message.
 - Declined or failed administrator prompt on an all-users install: now a message about administrator approval; the old version keeps running (it already did).
 - The log line now names the exception type.
 Kept as is: digest and size checks, file-transfer guard, pipe ACLs, token checks, no UAC bypass.
-Verified: build 0 warnings; 598 tests pass (8 new in `Tests/UpdateFailureMessageTests.cs`); `Dockhaven.exe --check-updater` passes; `check_lang.py` 0 problems; 3 new texts in 37 languages (34 machine-translated).
+Verified: build 0 warnings; 610 tests pass (20 new in `Tests/UpdateFailureMessageTests.cs`); `Dockhaven.exe --check-updater` passes; `check_lang.py` 0 problems; 3 new texts in 37 languages (34 machine-translated).
 Not tested: every real update (per-user, all-users, elevated, standard user, UAC off, other administrator), Windows 10. Manual sheet is in the matrix document.
 Decision for Abbas: with UAC off there is no way to run the update as a standard user, so the update is refused with an explanation. Allowing the update to run with the same administrator token there would work but relaxes a security check I could not test; not done.
 Open: the update path was never run end to end on any PC in this job.

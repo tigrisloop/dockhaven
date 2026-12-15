@@ -9,13 +9,6 @@ namespace Dockhaven.Tests;
 public class UpdateFailureMessageTests
 {
     [Fact]
-    public void NoStandardTokenMeansUacIsOffOrTheBuiltInAdministrator()
-    {
-        var ex = new UpdateHandoffException(HandoffProblem.NoStandardToken, "no linked token");
-        Assert.Equal("UpdateNoStandardSession", DeElevatedLauncher.FailureTextKey(ex, InstallScope.CurrentUser, elevated: true));
-    }
-
-    [Fact]
     public void DifferentAdministratorIsNamedAsSuch()
     {
         var ex = new UpdateHandoffException(HandoffProblem.DifferentUser, "other user");
@@ -52,4 +45,29 @@ public class UpdateFailureMessageTests
     [Fact]
     public void OtherTokenErrorsAreNotMistakenForUacOff() =>
         Assert.Null(DeElevatedLauncher.ProblemForTokenError(5));
+
+    [Theory]
+    [InlineData(false, false, "SameStandardToken")]
+    [InlineData(false, true, "SameStandardToken")]
+    [InlineData(true, true, "StandardToken")]
+    [InlineData(true, false, "SameElevatedToken")]   // UAC off or built-in Administrator: update with the same token
+    public void HandoffModeFollowsWhetherAStandardTokenExists(bool elevated, bool hasLinkedToken, string expected) =>
+        Assert.Equal(expected, DeElevatedLauncher.PlanHandoff(elevated, hasLinkedToken).ToString());
+
+    [Theory]
+    [InlineData(false, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]   // a standard token exists, so the helper must use it and never run elevated
+    public void TheHelperRunsElevatedOnlyWhenNothingLowerExists(bool elevated, bool hasLinkedToken, bool allowed) =>
+        Assert.Equal(allowed, DeElevatedLauncher.HelperMayRunElevated(elevated, hasLinkedToken));
+
+    [Theory]
+    [InlineData("S-1", 2, 3L, "S-1", 2, 3L, true)]
+    [InlineData("S-1", 2, 3L, "S-2", 2, 3L, false)]   // another user
+    [InlineData("S-1", 2, 3L, "S-1", 1, 3L, false)]   // another Windows session
+    [InlineData("S-1", 2, 3L, "S-1", 2, 4L, false)]   // another logon
+    [InlineData(null, 2, 3L, null, 2, 3L, false)]
+    public void SameLogonNeedsTheSameUserSessionAndLogon(string? sid, int session, long logon, string? otherSid, int otherSession, long otherLogon, bool same) =>
+        Assert.Equal(same, DeElevatedLauncher.IsSameLogon(sid, session, logon, otherSid, otherSession, otherLogon));
 }

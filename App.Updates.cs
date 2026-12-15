@@ -190,11 +190,13 @@ public partial class App
     {
         try
         {
-            if (DeElevatedLauncher.IsElevated() || !ReleaseUpdate.TryParseBuildVersion(AboutWindow.Version, out var running)) return;
+            // Elevated with a standard token available: this is not the restarted copy. Elevated without one (UAC off) restarts elevated, so it only cleans up.
+            var elevatedNow = DeElevatedLauncher.IsElevated();
+            if ((elevatedNow && DeElevatedLauncher.CanDeElevate()) || !ReleaseUpdate.TryParseBuildVersion(AboutWindow.Version, out var running)) return;
             bool updated = DeElevatedLauncher.TakeMarker(UpdateDirectory, running, DateTimeOffset.UtcNow, out bool wasElevated);
             // Staged files are removed at every start; the helper's lock and open EXE keep a live handoff safe.
             _ = DeElevatedLauncher.CleanStagedUpdateAsync(UpdateDirectory);
-            if (!updated || !wasElevated) return;
+            if (!updated || !wasElevated || elevatedNow) return;
         }
         catch (Win32Exception ex) { AppLog.Write($"Could not check update restart notice: {ex.Message}"); return; }
 

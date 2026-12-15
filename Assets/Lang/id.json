@@ -1212,7 +1212,6 @@
  "WpNoRuntime": "Wallpaper hidup memerlukan Microsoft Edge WebView2 Runtime, dan PC ini tidak memilikinya. Instal, lalu restart Dockhaven.",
  "WpGetRuntime": "Dapatkan WebView2",
  "WpPanelMissing": "Perpustakaan wallpaper tidak dimuat. Tutup dan buka kembali Pengaturan.",
- "UpdateNoStandardSession": "Windows tidak memisahkan hak administrator untuk akun ini (UAC diatur untuk tidak pernah memberi tahu, atau Anda menggunakan Administrator bawaan), sehingga Dockhaven tidak dapat menyerahkan pembaruan ke sesi standar. Untuk memperbarui, unduh pengaturan Dockhaven terbaru dari halaman rilis GitHub dan jalankan.",
  "UpdateDifferentUser": "Dockhaven dijalankan sebagai administrator yang berbeda dari pengguna yang masuk ke Windows. Tidak ada yang diperbarui. Buka kembali Dockhaven sebagai diri Anda sendiri (tanpa Jalankan sebagai administrator pada akun lain) dan coba lagi.",
  "UpdateNeedsAdminApproval": "Pembaruan tidak diinstal. Memperbarui semua pengguna Dockhaven memerlukan persetujuan administrator dari Windows. Jika Anda menolaknya atau tidak ada administrator yang tersedia, versi saat ini tetap berjalan. Coba lagi dan pilih Ya di prompt Windows."
 }

@@ -1221,7 +1221,6 @@
  "WpNoRuntime": "O papel de parede animado precisa do Microsoft Edge WebView2 Runtime e este PC não o possui. Instale-o e reinicie Dockhaven.",
  "WpGetRuntime": "Obtenha o WebView2",
  "WpPanelMissing": "A biblioteca de papéis de parede não foi carregada. Feche e reabra as configurações.",
- "UpdateNoStandardSession": "O Windows não separa os direitos de administrador para esta conta (o UAC está configurado para nunca notificar ou você está usando o Administrador integrado), então Dockhaven não pode entregar a atualização para uma sessão padrão. Para atualizar, baixe a configuração Dockhaven mais recente na página de lançamentos do GitHub e execute-a.",
  "UpdateDifferentUser": "Dockhaven está sendo executado como um administrador diferente do usuário conectado ao Windows. Nada foi atualizado. Abra novamente Dockhaven como você mesmo (sem Executar como administrador em outra conta) e tente novamente.",
  "UpdateNeedsAdminApproval": "A atualização não foi instalada. A atualização de todos os usuários Dockhaven precisa da aprovação do administrador do Windows. Se você recusou ou nenhum administrador estava disponível, a versão atual continuará em execução. Tente novamente e escolha Sim no prompt do Windows."
 }
