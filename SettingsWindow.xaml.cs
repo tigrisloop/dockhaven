@@ -157,6 +157,7 @@ public partial class SettingsWindow : Window
         LyricsToggle.IsChecked = settings.ShowLyrics;
         ThemeBySunToggle.IsChecked = settings.ThemeBySun;
         ScreenTextHotkeyToggle.IsChecked = settings.ScreenTextHotkey;
+        BluetoothToastToggle.IsChecked = settings.BluetoothToast;
         AccentFromWallpaperToggle.IsChecked = settings.AccentFromWallpaper;
         ShowSunStatus();
         PrayerAzanToggle.IsChecked = settings.PrayerAzan;
@@ -340,6 +341,7 @@ public partial class SettingsWindow : Window
             ShowLyrics = Pick(LyricsToggle.IsChecked == true, shown.ShowLyrics, now.ShowLyrics),
             ThemeBySun = Pick(ThemeBySunToggle.IsChecked == true, shown.ThemeBySun, now.ThemeBySun),
             ScreenTextHotkey = Pick(ScreenTextHotkeyToggle.IsChecked == true, shown.ScreenTextHotkey, now.ScreenTextHotkey),
+            BluetoothToast = Pick(BluetoothToastToggle.IsChecked == true, shown.BluetoothToast, now.BluetoothToast),
             AccentFromWallpaper = Pick(AccentFromWallpaperToggle.IsChecked == true, shown.AccentFromWallpaper, now.AccentFromWallpaper),
             BatterySaver = Pick(BatterySaverToggle.IsChecked == true, shown.BatterySaver, now.BatterySaver),
             BatterySaverAuto = Pick(BatterySaverAutoToggle.IsChecked == true, shown.BatterySaverAuto, now.BatterySaverAuto),

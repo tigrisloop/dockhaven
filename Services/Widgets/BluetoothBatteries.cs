@@ -68,7 +68,7 @@ public static partial class BluetoothBatteries
     [GeneratedRegex(@"(?:DEV_|&)([0-9A-Fa-f]{12})(?:\\|_|$)")]
     private static partial Regex AddressPattern();
 
-    private static string KindOf(string name, string instance)
+    internal static string KindOf(string name, string instance)
     {
         var lower = name.ToLowerInvariant();
         if (lower.Contains("mouse") || lower.Contains("fare") || lower.Contains("mx master") || lower.Contains("mx anywhere")) return "mouse";

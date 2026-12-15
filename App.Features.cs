@@ -92,6 +92,8 @@ public partial class App
         ThemeManager.Apply(AutoTheme.Effective(features.Current), features.Current.SurfaceOpacity, features.Current.Style);
         _sunTheme ??= new SunTheme(features, () => Prefs.PrayerLocation);
         _accentWatcher ??= new WallpaperAccentWatcher(features);
+        features.Changed += (_, _) => SyncBluetoothToast();
+        SyncBluetoothToast();
         var dock = new MainWindow(features);
         _featureDock = dock;
         MainWindow = dock;

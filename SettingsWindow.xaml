@@ -209,6 +209,11 @@
                                 <TextBlock x:Name="MemoryNote" Text="{local:Loc SettingsMemoryNote}" Style="{StaticResource SettingsRowLabel}" TextWrapping="Wrap" />
                             </DockPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="BluetoothToastToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc BluetoothToast}" AutomationProperties.HelpText="{local:Loc BluetoothToastHelp}" />
+                                <TextBlock Text="{local:Loc BluetoothToast}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc BluetoothToastHelp}" />
+                            </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="ScreenTextHotkeyToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
                                           AutomationProperties.Name="{local:Loc ScreenTextHotkey}" AutomationProperties.HelpText="{local:Loc ScreenTextHotkeyHelp}" />
                                 <TextBlock Text="{local:Loc ScreenTextHotkey}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc ScreenTextHotkeyHelp}" />

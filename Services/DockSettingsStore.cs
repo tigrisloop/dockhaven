@@ -43,7 +43,8 @@ public sealed class DockSettingsStore
                 CustomThemes = ThemeFile.CleanList(settings.CustomThemes),
                 FolderStacks = Services.FolderStacks.Clean(settings.FolderStacks),
                 AppGroups = Groups.Clean(settings.AppGroups),
-                DesktopWallpapers = Services.DesktopWallpapers.Clean(settings.DesktopWallpapers)
+                DesktopWallpapers = Services.DesktopWallpapers.Clean(settings.DesktopWallpapers),
+                ControlCenterLayout = Services.ControlCenterLayout.Clean(settings.ControlCenterLayout)
             };
             return (settings, null);
         }

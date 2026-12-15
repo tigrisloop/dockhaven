@@ -137,6 +137,10 @@ public sealed record DockSettings(
     bool AccentFromWallpaper = false,
     // Global shortcut Alt+Shift+T for "copy text from the screen". Off by default (it takes the key from other apps); the Quick Search command always works.
     bool ScreenTextHotkey = false,
+    // A toast when a paired Bluetooth device connects (name, kind, battery). On by default; devices already connected at start are never announced.
+    bool BluetoothToast = true,
+    // Control Center cards: the order and which are hidden (edit mode in the panel). Null: the default layout.
+    Dockhaven.Services.ControlCenterLayout? ControlCenterLayout = null,
     // Pinned folders that open as a grid card ("stack") or in Files, by folder path. Null: every folder keeps the older list menu.
     IReadOnlyDictionary<string, Dockhaven.Services.FolderStackSetting>? FolderStacks = null,
     // Dock groups ("sub-docks"): the apps inside each group item. The group item itself is a pinned shortcut "dockhaven-group:<id>".

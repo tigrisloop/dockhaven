@@ -322,6 +322,15 @@ public partial class App : Application
         if (Smoke) return;
         if (FeaturePreferences.Current.WidgetOptions.NotificationBanners) UsbDeviceWatcher.Start(Dispatcher);
         else UsbDeviceWatcher.Stop();
+        SyncBluetoothToast();
+    }
+
+    /// <summary>The Bluetooth watcher runs only while its switch is on (on by default).</summary>
+    internal void SyncBluetoothToast()
+    {
+        if (Smoke) return;
+        if (FeaturePreferences.Current.BluetoothToast) BluetoothWatcher.Start(Dispatcher, () => FeaturePreferences.Current.BluetoothToast);
+        else BluetoothWatcher.Stop();
     }
 
     private void ApplyOptions()
@@ -418,6 +427,7 @@ public partial class App : Application
         Internet.Dispose();
         UsbStorage.StopWatching();
         UsbDeviceWatcher.Stop();
+        BluetoothWatcher.Stop();
         StopCompactNotifications();
         if (!Smoke) Services.Notifications.NotificationFeed.Shared.Dispose();
         Placement?.Dispose();

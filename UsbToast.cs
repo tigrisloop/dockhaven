@@ -146,22 +146,36 @@ internal sealed class UsbToast : Window
         {
             UsbKind.Storage => UiText.Get("UsbToastStorage"),
             UsbKind.Phone => UiText.Get("UsbToastPhone"),
+            UsbKind.Bluetooth => UiText.Get("UsbToastBluetooth"),
             _ => UiText.Get("UsbToastAudio")
         };
         var title = string.IsNullOrWhiteSpace(arrival.Name) ? kind : arrival.Name;
         var name = new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis };
         name.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
         _kind = kind;
-        _detail = new TextBlock { Text = arrival.Kind == UsbKind.Storage ? UiText.Get("UsbToastPreparing") : title == kind ? "" : kind, FontSize = 12, Margin = new Thickness(0, 2, 0, 0) };
+        _detail = new TextBlock { Text = arrival.Kind == UsbKind.Storage ? UiText.Get("UsbToastPreparing") : arrival.Kind == UsbKind.Bluetooth ? BluetoothLine(arrival) : title == kind ? "" : kind, FontSize = 12, Margin = new Thickness(0, 2, 0, 0) };
         _detail.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
         var stack = new StackPanel();
         stack.Children.Add(name);
         stack.Children.Add(_detail);
         stack.Children.Add(_buttons);
         if (arrival.Kind != UsbKind.Storage)
-            AddButton(UiText.Get("UsbToastSettings"), () => { Launch("ms-settings:connecteddevices"); Dismiss(); });
+            AddButton(UiText.Get("UsbToastSettings"), () => { Launch(arrival.Kind == UsbKind.Bluetooth ? "ms-settings:bluetooth" : "ms-settings:connecteddevices"); Dismiss(); });
         AddButton(UiText.Get("UsbToastDismiss"), Dismiss);
-        _sheet = new Border { Child = stack, Padding = new Thickness(12, 10, 14, 11), CornerRadius = new CornerRadius(16), Background = Brushes.Transparent };
+        UIElement body = stack;
+        if (arrival.Kind == UsbKind.Bluetooth)
+        {
+            // A Bluetooth device shows what it is: a mouse, keyboard or headphones glyph beside the name.
+            var glyph = Widgets.Ui.Icon(BluetoothWatcher.ParseDetail(arrival.Detail).Kind switch { "mouse" => "IconMouse", "keyboard" => "IconKeyboard", "headphones" => "IconHeadphones", _ => "IconBluetooth" }, 26);
+            glyph.Margin = new Thickness(0, 2, 12, 0);
+            glyph.VerticalAlignment = VerticalAlignment.Top;
+            var row = new DockPanel();
+            DockPanel.SetDock(glyph, Dock.Left);
+            row.Children.Add(glyph);
+            row.Children.Add(stack);
+            body = row;
+        }
+        _sheet = new Border { Child = body, Padding = new Thickness(12, 10, 14, 11), CornerRadius = new CornerRadius(16), Background = Brushes.Transparent };
         Content = _sheet;
         System.Windows.Automation.AutomationProperties.SetName(this, title == kind ? kind : $"{kind}: {title}");
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(Restack, DispatcherPriority.Loaded);
@@ -190,6 +204,14 @@ internal sealed class UsbToast : Window
             if (Open.Count == 0) Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= DisplayChanged;
             else Restack();
         };
+    }
+
+    /// <summary>"Headphones · Battery 80%": what the device is and how full it is (the level only when Windows reports one).</summary>
+    internal static string BluetoothLine(UsbArrival arrival)
+    {
+        var (kind, percent) = BluetoothWatcher.ParseDetail(arrival.Detail);
+        var type = UiText.Get("BtKind_" + kind);
+        return percent is { } level ? type + "  ·  " + UiText.Format("BtBattery", UiText.Percent(level)) : type;
     }
 
     private void AddButton(string text, Action click)
