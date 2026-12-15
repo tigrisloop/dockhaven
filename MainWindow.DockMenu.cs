@@ -136,6 +136,7 @@ public partial class MainWindow
         shortcuts.Items.Insert(0, newGroup);
         menu.Items.Add(shortcuts);
 
+        AddWorkspaceMenu(menu);
         var keepAwake = Item(UiText.Get("KeepAwake") + (KeepAwake.Active ? " (" + KeepAwake.StatusText() + ")" : ""), "IconCoffee", KeepAwake.Active);
         KeepAwake.FillMenu(keepAwake.Items, message => Widgets.Ui.ShowHud("IconCoffee", message));
         menu.Items.Add(keepAwake);

@@ -422,6 +422,22 @@
                                     <Button Content="{local:Loc ResetDockIcon}" Style="{StaticResource SettingsButton}" Click="ResetDockIcon_Click" Margin="6,0,0,0" />
                                 </WrapPanel>
                             </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc Workspaces}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc WorkspacesHelp}" />
+                                <TextBlock Text="{local:Loc WorkspacesHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
+                                <StackPanel x:Name="WorkspaceList" />
+                            </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc Plugins}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc PluginsHelp}" />
+                                <TextBlock Text="{local:Loc PluginsHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,6" />
+                                <WrapPanel>
+                                    <Button Content="{local:Loc PluginsFolder}" Style="{StaticResource SettingsButton}" Click="PluginsFolder_Click" Margin="0,0,6,0"
+                                            AutomationProperties.Name="{local:Loc PluginsFolder}" />
+                                    <Button Content="{local:Loc PluginsRefresh}" Style="{StaticResource SettingsButton}" Click="PluginsRefresh_Click"
+                                            AutomationProperties.Name="{local:Loc PluginsRefresh}" />
+                                </WrapPanel>
+                                <StackPanel x:Name="PluginList" />
+                            </StackPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="DropOnItemsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
                                           AutomationProperties.Name="{local:Loc DropOnDockItems}" />

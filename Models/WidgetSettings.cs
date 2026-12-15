@@ -37,16 +37,17 @@ public static class WidgetIds
     public const string UsbEject = "usbeject";
     public const string Desktops = "desktops";
     public const string Brightness = "brightness";
+    public const string Plugins = "plugins";
 
     public static readonly IReadOnlyList<string> All =
         [Media, Weather, Clock, Battery, AiLimits, System, QuickControls, Folder, Search, Colors, AppVolume, Focus, WorldClock, Todo, Tools,
          Profile, Currency, Stopwatch, Note, AppGroup, Progress, Reminder, VoiceMemo, Clipboard, Nas, Prayer, Calculator, Internet,
-         Shelf, Desktops, UsbEject, Brightness, Tray, Notifications, ControlCenter];
+         Shelf, Desktops, UsbEject, Brightness, Plugins, Tray, Notifications, ControlCenter];
 
     public static readonly IReadOnlyList<string> NewDockWidgets = [Shelf, Desktops, UsbEject];
 
     /// <summary>Widgets added in 1.1.8 (layout revision 8): off for everyone who already has a layout.</summary>
-    public static readonly IReadOnlyList<string> AddedIn118 = [Brightness];
+    public static readonly IReadOnlyList<string> AddedIn118 = [Brightness, Plugins];
     public static readonly IReadOnlyList<string> DockExtras = [AppGroup, .. NewDockWidgets];
 
     /// <summary>Widgets of the second batch: they start hidden (in the add list), so the dock does not overflow.</summary>

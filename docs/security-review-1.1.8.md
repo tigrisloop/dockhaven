@@ -28,3 +28,22 @@ Scope read by hand: PhoneShare, the update chain, keyboard hooks, notifications,
 | Test run sometimes does not exit after all tests passed | About 1 run in 6, also on the untouched 1.1.7 base | Not found. A hang dump exists in `Tests/TestResults` | None | None |
 
 Could not reproduce, with evidence: widgets subscribe to `UiText.Current.PropertyChanged` and never unsubscribe (about 30 widgets). Dock rebuilds would then keep old widgets alive. Not measured; needs a memory run after repeated rebuilds. The tests that touch this (`ScreenReaderAuditTests`) clear the subscribers by reflection, which suggests the author knew.
+
+## Final pass (all new code of Phase 3 and 4)
+
+Read again: theme files, workspaces, plugins, web search keywords, system commands, the OCR picker, desktop wallpaper paths, the Bluetooth watcher, folder stacks and groups. Each outside input was followed from where it enters (a file, a settings file, a backup, a plugin folder, a device name, a web address) to where it acts.
+
+| Severity | Where | What could go wrong | Fix |
+|---|---|---|---|
+| Medium | `Services/Plugins.cs` `FindSearch` | Rank arithmetic added to `int.MaxValue` and wrapped to a negative number, so every plugin entry matched every search (a plugin row would show for any text). Found by the first test | Fixed: no match is skipped before any addition; test `QuickSearchFindsOnlyEnabledPluginsAndShowsTheSite` |
+| Low | `Services/ScreenTextGrab.cs` | The full-screen region picker could stay on screen if the keyboard went to another window (Esc needs focus; right-click still worked) | Fixed: it cancels itself after 90 seconds |
+| Low | `Services/Plugins.cs` `copy-text` | A plugin can put any text on the clipboard when its button is clicked (a replaced payment address is the classic abuse) | Not changed: it is one of only two actions, only on a click, the plugin is off until enabled after a warning, and a changed file turns it off. Named in `docs/PLUGIN_SDK.md` |
+| OK | Workspaces | Targets come from the settings file or a backup. Checked when the file loads (`Workspaces.Clean`), when a backup is restored (`ShortcutPolicy.Clean` removes bad targets and arguments), and again before every start (`Acceptable`: a full-path `.exe` or a Windows app, never a script, a network path, a web page or a command) | None |
+| OK | Plugins | Data only: 64 KB cap, depth 8, strict JSON, every string cut, 50/20/20 counts, `http`/`https` only with no user info, links ignored, id equals folder, approval tied to the file hash, address shown in the row and the tooltip, action re-checked when run | None |
+| OK | Theme files | 16 KB cap, hex colours only, contrast and opacity floors, unknown fields ignored, preview before keep | None |
+| OK | Web keywords, system commands | Only `http`/`https` with exactly one `{q}`; the words are percent-encoded; restart, shut down, sign out and empty bin ask first | None |
+| OK | Bluetooth, world cities, brand icons | Names are shown as text only; the city list and the icon set are bundled, read-only data | None |
+| OK | Scenes | Own shaders, no network, no outside code; the page is built from files inside the app and ids come from a fixed list | None |
+
+Bugs found in the final pass: the rank wrap-around above (a bug and a security issue), and an empty workspace opened silently (now says it is empty).
+Not done: no external scanner, no fuzzing beyond the unit tests, nothing run against a live PC.

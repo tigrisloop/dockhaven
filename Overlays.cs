@@ -361,14 +361,18 @@ public sealed class QuickSearchWindow : OverlayWindow
             if (match.Action is { } action)
             {
                 var isCommand = action.Kind == SettingsKind.Command;
+                var isWorkspace = action.Kind == SettingsKind.Workspace;
+                var isPlugin = action.Kind == SettingsKind.Plugin;
                 AddRow("action:" + action.Target, Ui.Icon(action.Icon, 18), match.Title, SettingsCatalog.KindLabel(action.Kind), () =>
                 {
                     Dismiss();
                     // A command asks first (restart, shut down, sign out, empty bin) and only ever runs from Enter or a click.
                     if (isCommand && Enum.TryParse<SystemCommandId>(action.Target[QuickSearchActions.CommandPrefix.Length..], out var id)
                         && WindowsCommands.All.FirstOrDefault(c => c.Id == id) is { } command) WindowsCommands.Run(command);
+                    else if (isWorkspace) { if (Workspaces.IdOf(action.Target) is { } workspaceId) ((App)Application.Current).RunWorkspace(workspaceId, openAgain: false); }
+                    else if (isPlugin) { if (Plugins.ActionFor(action.Target) is { } requested) Plugins.Run(requested, Ui.ShowHud); }
                     else if (!isCommand) Ui.Open(action.Target);
-                }, isCommand ? [] : [(PinLabel, () => ((App)Application.Current).PinSearchResult(action.Target, match.Title))]);
+                }, isCommand || isWorkspace || isPlugin ? [] : [(PinLabel, () => ((App)Application.Current).PinSearchResult(action.Target, match.Title))]);
             }
             else if (match.App is { } app)
             {

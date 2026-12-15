@@ -188,6 +188,9 @@ internal sealed class WindowPlacement(App app) : IDisposable
     [DllImport("user32.dll")] private static extern nint SetWinEventHook(uint from, uint to, nint module, WinEvent callback, uint pid, uint thread, uint flags);
     [DllImport("user32.dll")] private static extern bool UnhookWinEvent(nint hook);
     [DllImport("user32.dll")] internal static extern bool IsZoomed(nint window);
+    [DllImport("user32.dll")] internal static extern bool IsWindow(nint window);
+    internal static void Restore(nint window) => ShowWindowAsync(window, 9);
+    internal static void Maximize(nint window) => ShowWindowAsync(window, 3);
     [DllImport("user32.dll")] private static extern bool IsIconic(nint window);
     [DllImport("user32.dll")] internal static extern uint GetWindowThreadProcessId(nint window, out uint pid);
 }

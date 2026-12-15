@@ -90,6 +90,10 @@ Press **Alt+Shift+Space** for Quick Search. Find apps and files, run calculation
 
 Select a file in Dockhaven Files and press Space to preview supported images, plain text, the first page of a PDF, or audio and video. Use the arrow keys to move between files and Esc to close the preview. Media playback starts when you select **Play**.
 
+### Workspaces and plugins
+
+Save the windows you have open as a workspace (programs with their display, place and size) and open the set again with one click from the dock menu, the Start menu or Quick Search. Small JSON plugins can add Quick Search rows and a dock panel; each is off until you enable it ([plugin guide](docs/PLUGIN_SDK.md)).
+
 ### Alt+Tab switcher
 
 Choose **Flip 3D**, **Cover Flow**, **Carousel**, **Fan**, **Stack** or **Grid overview**. The switcher includes minimized windows and uses high-resolution previews when Windows provides them.
