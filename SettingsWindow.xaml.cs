@@ -159,6 +159,7 @@ public partial class SettingsWindow : Window
         ScreenTextHotkeyToggle.IsChecked = settings.ScreenTextHotkey;
         BluetoothToastToggle.IsChecked = settings.BluetoothToast;
         AccentFromWallpaperToggle.IsChecked = settings.AccentFromWallpaper;
+        ModernAppIconsToggle.IsChecked = settings.ModernAppIcons;
         ShowSunStatus();
         PrayerAzanToggle.IsChecked = settings.PrayerAzan;
         var skipped = Dockhaven.Services.PrayerReminder.Skipped(settings.PrayerSkip);
@@ -344,6 +345,7 @@ public partial class SettingsWindow : Window
             ThemeBySun = Pick(ThemeBySunToggle.IsChecked == true, shown.ThemeBySun, now.ThemeBySun),
             ScreenTextHotkey = Pick(ScreenTextHotkeyToggle.IsChecked == true, shown.ScreenTextHotkey, now.ScreenTextHotkey),
             BluetoothToast = Pick(BluetoothToastToggle.IsChecked == true, shown.BluetoothToast, now.BluetoothToast),
+            ModernAppIcons = Pick(ModernAppIconsToggle.IsChecked == true, shown.ModernAppIcons, now.ModernAppIcons),
             AccentFromWallpaper = Pick(AccentFromWallpaperToggle.IsChecked == true, shown.AccentFromWallpaper, now.AccentFromWallpaper),
             BatterySaver = Pick(BatterySaverToggle.IsChecked == true, shown.BatterySaver, now.BatterySaver),
             BatterySaverAuto = Pick(BatterySaverAutoToggle.IsChecked == true, shown.BatterySaverAuto, now.BatterySaverAuto),

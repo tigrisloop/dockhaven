@@ -77,3 +77,16 @@ The World clock's offline city search uses `Assets/Data/world-cities.tsv.gz`, bu
 
 Data from [GeoNames](https://www.geonames.org), licensed under the
 [Creative Commons Attribution 4.0 License](https://creativecommons.org/licenses/by/4.0/). Changes: only the columns listed above were kept.
+
+## Simple Icons (modern app icons)
+
+`Assets/Data/brand-icons.json` holds 34 logo outlines from [Simple Icons](https://simpleicons.org) 16.41.0, released under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (copy of the licence: `docs/SIMPLE_ICONS_LICENSE.md`). The file is built by `tools/make_brand_icons.py`
+(the outlines are unchanged; the rules that match a logo to an app are Dockhaven's own). The logos are used only for the matching app or site
+when "Modern app icons" is on: YouTube, Instagram, WhatsApp, Facebook, Messenger, TikTok, X, Telegram, Spotify, Netflix, Google Chrome, Firefox, Brave, Opera, Discord, Steam, GitHub, Gmail, Google Maps, Google Drive, Google Calendar, Google Meet, Reddit, Twitch, Snapchat, Zoom, Notion, Figma, Signal, OBS Studio, Pinterest, Threads, Bluesky, Epic Games.
+
+**The logos are trademarks of their owners.** Dockhaven is not affiliated with or endorsed by them; a logo is shown only to identify its own app or site.
+
+## Wallpaper scenes
+
+The ten 3D wallpaper scenes (`Assets/Scenes/*.frag`, page template `engine.html`) are written for Dockhaven. They use no outside code, libraries, textures or network.

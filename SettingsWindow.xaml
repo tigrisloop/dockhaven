@@ -264,6 +264,11 @@
                                 </DockPanel>
                             </StackPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="ModernAppIconsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc ModernAppIcons}" AutomationProperties.HelpText="{local:Loc ModernAppIconsHelp}" />
+                                <TextBlock Text="{local:Loc ModernAppIcons}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc ModernAppIconsHelp}" />
+                            </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="AccentFromWallpaperToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
                                           AutomationProperties.Name="{local:Loc AccentFromWallpaper}" AutomationProperties.HelpText="{local:Loc AccentFromWallpaperHelp}" />
                                 <TextBlock Text="{local:Loc AccentFromWallpaper}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc AccentFromWallpaperHelp}" />

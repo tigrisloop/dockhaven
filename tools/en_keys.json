@@ -1372,5 +1372,7 @@
  "Scene_crystal": "Spinning crystal",
  "Scene_clouds": "Sea of clouds",
  "CloseAnimation": "Closing animation",
- "CloseAnimationHelp": "When you close a window from the dock (preview card, \"Close windows\"), it shrinks into its icon. If the program asks \"Save changes?\", no effect plays. Needs the genie effect on."
+ "CloseAnimationHelp": "When you close a window from the dock (preview card, \"Close windows\"), it shrinks into its icon. If the program asks \"Save changes?\", no effect plays. Needs the genie effect on.",
+ "ModernAppIcons": "Modern app icons",
+ "ModernAppIconsHelp": "Popular apps and sites in the dock (YouTube, WhatsApp, Spotify, Chrome…) show their logo on a rounded tile. With no match the original icon stays; an icon you chose yourself always wins. Logos are trademarks of their owners."
 }
