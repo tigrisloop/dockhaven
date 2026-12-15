@@ -1219,5 +1219,8 @@
  "SettingsKindTool": "Strumento di Windows",
  "WpNoRuntime": "Lo sfondo animato richiede Microsoft Edge WebView2 Runtime e questo PC non ne è dotato. Installalo, quindi riavvia Dockhaven.",
  "WpGetRuntime": "Ottieni WebView2",
- "WpPanelMissing": "La libreria degli sfondi non è stata caricata. Chiudi e riapri Impostazioni."
+ "WpPanelMissing": "La libreria degli sfondi non è stata caricata. Chiudi e riapri Impostazioni.",
+ "UpdateNoStandardSession": "Windows non separa i diritti di amministratore per questo account (l'UAC è impostato per non inviare mai notifiche o si utilizza l'amministratore integrato), quindi Dockhaven non può consegnare l'aggiornamento a una sessione standard. Per aggiornare, scarica l'ultima configurazione Dockhaven dalla pagina delle versioni di GitHub ed eseguila.",
+ "UpdateDifferentUser": "Dockhaven è in esecuzione come amministratore diverso rispetto all'utente che ha effettuato l'accesso a Windows. Niente è stato aggiornato. Riapri Dockhaven come te stesso (senza Esegui come amministratore con un altro account) e riprova.",
+ "UpdateNeedsAdminApproval": "L'aggiornamento non è stato installato. L'aggiornamento di un file per tutti gli utenti Dockhaven richiede l'approvazione dell'amministratore di Windows. Se l'hai rifiutato o non era disponibile alcun amministratore, la versione corrente continua a funzionare. Riprova e scegli Sì nel prompt di Windows."
 }

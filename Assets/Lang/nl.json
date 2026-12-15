@@ -1218,5 +1218,8 @@
  "SettingsKindTool": "Windows-hulpmiddel",
  "WpNoRuntime": "Live wallpaper heeft de Microsoft Edge WebView2 Runtime nodig, en deze pc heeft deze niet. Installeer het en start Dockhaven opnieuw op.",
  "WpGetRuntime": "Verkrijg WebView2",
- "WpPanelMissing": "De achtergrondbibliotheek is niet geladen. Sluit en open Instellingen opnieuw."
+ "WpPanelMissing": "De achtergrondbibliotheek is niet geladen. Sluit en open Instellingen opnieuw.",
+ "UpdateNoStandardSession": "Windows kent geen aparte beheerdersrechten voor dit account (UAC is ingesteld om nooit een melding te geven, of u gebruikt de ingebouwde beheerder), dus Dockhaven kan de update niet doorgeven aan een standaardsessie. Om te updaten, downloadt u de nieuwste Dockhaven-installatie van de GitHub-releasepagina en voert u deze uit.",
+ "UpdateDifferentUser": "Dockhaven wordt uitgevoerd als een andere beheerder dan de gebruiker die is aangemeld bij Windows. Er is niets bijgewerkt. Open Dockhaven opnieuw als uzelf (zonder Uitvoeren als beheerder onder een ander account) en probeer het opnieuw.",
+ "UpdateNeedsAdminApproval": "De update is niet geïnstalleerd. Voor het updaten van een all-users Dockhaven is toestemming van de beheerder van Windows vereist. Als u dit heeft geweigerd of als er geen beheerder beschikbaar was, blijft de huidige versie actief. Probeer het opnieuw en kies Ja in de Windows-prompt."
 }

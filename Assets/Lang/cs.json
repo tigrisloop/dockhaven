@@ -1229,5 +1229,8 @@
  "SettingsKindTool": "nástroj Windows",
  "WpNoRuntime": "Živá tapeta potřebuje Microsoft Edge WebView2 Runtime a tento počítač ji nemá. Nainstalujte jej a poté restartujte Dockhaven.",
  "WpGetRuntime": "Získejte WebView2",
- "WpPanelMissing": "Knihovna tapet se nenačetla. Zavřete a znovu otevřete Nastavení."
+ "WpPanelMissing": "Knihovna tapet se nenačetla. Zavřete a znovu otevřete Nastavení.",
+ "UpdateNoStandardSession": "Windows neodděluje administrátorská práva pro tento účet (UAC je nastaven tak, aby nikdy neupozorňoval, nebo používáte vestavěného administrátora), takže Dockhaven nemůže aktualizaci předat standardní relaci. Chcete-li aktualizovat, stáhněte si nejnovější nastavení Dockhaven ze stránky vydání GitHubu a spusťte jej.",
+ "UpdateDifferentUser": "Dockhaven běží jako jiný správce než uživatel přihlášený do Windows. Nic nebylo aktualizováno. Znovu otevřete Dockhaven jako vy (bez Spustit jako správce pod jiným účtem) a zkuste to znovu.",
+ "UpdateNeedsAdminApproval": "Aktualizace nebyla nainstalována. Aktualizace pro všechny uživatele Dockhaven vyžaduje schválení správce ze systému Windows. Pokud jste to odmítli nebo nebyl k dispozici žádný správce, aktuální verze běží dál. Zkuste to znovu a ve výzvě Windows zvolte Ano."
 }

@@ -1229,5 +1229,8 @@
  "SettingsKindTool": "Windows alat",
  "WpNoRuntime": "Živa pozadina treba Microsoft Edge WebView2 Runtime, a ovo računalo ga nema. Instalirajte ga, zatim ponovno pokrenite Dockhaven.",
  "WpGetRuntime": "Nabavite WebView2",
- "WpPanelMissing": "Knjižnica pozadina nije se učitala. Zatvorite i ponovno otvorite Postavke."
+ "WpPanelMissing": "Knjižnica pozadina nije se učitala. Zatvorite i ponovno otvorite Postavke.",
+ "UpdateNoStandardSession": "Windows ne odvaja administratorska prava za ovaj račun (UAC je postavljen da nikada ne obavještava ili koristite ugrađeni Administrator), tako da Dockhaven ne može predati ažuriranje standardnoj sesiji. Za ažuriranje preuzmite najnoviju postavku Dockhaven sa stranice izdanja GitHuba i pokrenite je.",
+ "UpdateDifferentUser": "Dockhaven radi kao drugi administrator od korisnika prijavljenog u Windows. Ništa nije ažurirano. Ponovno otvorite Dockhaven kao sami (bez Pokreni kao administrator pod drugim računom) i pokušajte ponovno.",
+ "UpdateNeedsAdminApproval": "Ažuriranje nije instalirano. Ažuriranje za sve korisnike Dockhaven zahtijeva odobrenje administratora iz sustava Windows. Ako ste je odbili ili administrator nije bio dostupan, trenutna verzija nastavlja raditi. Pokušajte ponovo i odaberite Da u Windows odzivniku."
 }

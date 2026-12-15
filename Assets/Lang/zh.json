@@ -1211,5 +1211,8 @@
  "SettingsKindTool": "Windows工具",
  "WpNoRuntime": "动态壁纸需要 Microsoft Edge WebView2 Runtime，而这台电脑没有。安装它，然后重新启动Dockhaven。",
  "WpGetRuntime": "获取WebView2",
- "WpPanelMissing": "壁纸库未加载。关闭并重新打开“设置”。"
+ "WpPanelMissing": "壁纸库未加载。关闭并重新打开“设置”。",
+ "UpdateNoStandardSession": "Windows 不会分离此帐户的管理员权限（UAC 设置为从不通知，或者您正在使用内置管理员），因此 Dockhaven 无法将更新交给标准会话。要更新，请从 GitHub 发布页面下载最新的 Dockhaven 设置并运行它。",
+ "UpdateDifferentUser": "Dockhaven 正在以与登录 Windows 的用户不同的管理员身份运行。没有更新任何内容。以您自己的身份重新打开 Dockhaven（无需在另一个帐户下以管理员身份运行）并重试。",
+ "UpdateNeedsAdminApproval": "未安装更新。更新所有用户 Dockhaven 需要 Windows 管理员批准。如果您拒绝或没有管理员可用，则当前版本将继续运行。重试并在 Windows 提示中选择“是”。"
 }

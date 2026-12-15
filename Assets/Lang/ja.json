@@ -1210,5 +1210,8 @@
  "SettingsKindTool": "Windowsツール",
  "WpNoRuntime": "ライブ壁紙には Microsoft Edge WebView2 ランタイムが必要ですが、この PC にはそれがありません。インストールしてから、Dockhaven を再起動します。",
  "WpGetRuntime": "WebView2 を取得",
- "WpPanelMissing": "壁紙ライブラリが読み込まれませんでした。設定を閉じて再度開きます。"
+ "WpPanelMissing": "壁紙ライブラリが読み込まれませんでした。設定を閉じて再度開きます。",
+ "UpdateNoStandardSession": "Windows はこのアカウントの管理者権限を分離していない (UAC が通知しないように設定されているか、組み込みの Administrator を使用している) ため、Dockhaven は更新を標準セッションに渡すことができません。更新するには、GitHub リリース ページから最新の Dockhaven セットアップをダウンロードして実行します。",
+ "UpdateDifferentUser": "Dockhaven は、Windows にサインインしているユーザーとは異なる管理者として実行されています。何も更新されませんでした。 Dockhaven を自分自身として (別のアカウントで管理者として実行せずに) 再度開いて、再試行してください。",
+ "UpdateNeedsAdminApproval": "アップデートはインストールされませんでした。全ユーザー Dockhaven を更新するには、Windows からの管理者の承認が必要です。拒否した場合、または対応可能な管理者がいない場合は、現在のバージョンが実行され続けます。もう一度試して、Windows プロンプトで [はい] を選択します。"
 }

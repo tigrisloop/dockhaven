@@ -1219,5 +1219,8 @@
  "SettingsKindTool": "Công cụ Windows",
  "WpNoRuntime": "Hình nền động cần Microsoft Edge WebView2 Runtime và PC này không có nó. Cài đặt nó, sau đó khởi động lại Dockhaven.",
  "WpGetRuntime": "Nhận WebView2",
- "WpPanelMissing": "Thư viện hình nền không tải. Đóng và mở lại Cài đặt."
+ "WpPanelMissing": "Thư viện hình nền không tải. Đóng và mở lại Cài đặt.",
+ "UpdateNoStandardSession": "Windows không tách quyền quản trị viên cho tài khoản này (UAC được đặt thành không bao giờ thông báo hoặc bạn đang sử dụng Quản trị viên tích hợp), vì vậy Dockhaven không thể chuyển bản cập nhật sang phiên tiêu chuẩn. Để cập nhật, hãy tải xuống bản thiết lập Dockhaven mới nhất từ ​​trang phát hành GitHub và chạy nó.",
+ "UpdateDifferentUser": "Dockhaven đang chạy với tư cách quản trị viên khác với người dùng đã đăng nhập vào Windows. Không có gì được cập nhật. Mở lại Dockhaven với tư cách chính bạn (không chạy với tư cách quản trị viên trong tài khoản khác) và thử lại.",
+ "UpdateNeedsAdminApproval": "Bản cập nhật chưa được cài đặt. Cập nhật tất cả người dùng Dockhaven cần có sự chấp thuận của quản trị viên từ Windows. Nếu bạn từ chối hoặc không có quản trị viên thì phiên bản hiện tại sẽ tiếp tục chạy. Hãy thử lại và chọn Có trong lời nhắc của Windows."
 }

@@ -1219,5 +1219,8 @@
  "SettingsKindTool": "Windows-verktyg",
  "WpNoRuntime": "Live wallpaper behöver Microsoft Edge WebView2 Runtime, och den här datorn har inte det. Installera det och starta sedan om Dockhaven.",
  "WpGetRuntime": "Skaffa WebView2",
- "WpPanelMissing": "Tapetbiblioteket laddades inte. Stäng och öppna Inställningar igen."
+ "WpPanelMissing": "Tapetbiblioteket laddades inte. Stäng och öppna Inställningar igen.",
+ "UpdateNoStandardSession": "Windows skiljer inte åt administratörsrättigheter för detta konto (UAC är inställd på att aldrig meddela, eller så använder du den inbyggda administratören), så Dockhaven kan inte lämna uppdateringen till en standardsession. För att uppdatera, ladda ner den senaste Dockhaven-inställningen från GitHub-versionssidan och kör den.",
+ "UpdateDifferentUser": "Dockhaven körs som en annan administratör än användaren som loggat in på Windows. Ingenting uppdaterades. Öppna Dockhaven igen som dig själv (utan Kör som administratör under ett annat konto) och försök igen.",
+ "UpdateNeedsAdminApproval": "Uppdateringen installerades inte. För att uppdatera en för alla användare Dockhaven krävs administratörsgodkännande från Windows. Om du tackade nej eller om ingen administratör var tillgänglig fortsätter den aktuella versionen att köras. Försök igen och välj Ja i Windows-prompten."
 }

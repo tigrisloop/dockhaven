@@ -1229,5 +1229,8 @@
  "SettingsKindTool": "Windows įrankis",
  "WpNoRuntime": "Tiesioginiam ekrano fonui reikia „Microsoft Edge WebView2 Runtime“, o šiame kompiuteryje jo nėra. Įdiekite jį, tada paleiskite iš naujo Dockhaven.",
  "WpGetRuntime": "Gaukite WebView2",
- "WpPanelMissing": "Tapetų biblioteka neįkelta. Uždarykite ir vėl atidarykite nustatymus."
+ "WpPanelMissing": "Tapetų biblioteka neįkelta. Uždarykite ir vėl atidarykite nustatymus.",
+ "UpdateNoStandardSession": "„Windows“ neatskiria šios paskyros administratoriaus teisių (UAC nustatyta taip, kad niekada nepraneštų, arba jūs naudojate integruotą administratorių), todėl Dockhaven negali perduoti naujinimo į standartinę sesiją. Norėdami atnaujinti, atsisiųskite naujausią Dockhaven sąranką iš „GitHub“ leidimų puslapio ir paleiskite ją.",
+ "UpdateDifferentUser": "Dockhaven veikia kaip kitas administratorius nei vartotojas, prisijungęs prie „Windows“. Niekas nebuvo atnaujinta. Iš naujo atidarykite Dockhaven kaip jūs pats (be Paleisti kaip administratorius kitoje paskyroje) ir bandykite dar kartą.",
+ "UpdateNeedsAdminApproval": "Atnaujinimas nebuvo įdiegtas. Norint atnaujinti visų vartotojų Dockhaven, reikalingas administratoriaus patvirtinimas iš Windows. Jei jį atmetėte arba administratorius nebuvo pasiekiamas, dabartinė versija ir toliau veikia. Bandykite dar kartą ir „Windows“ eilutėje pasirinkite Taip."
 }

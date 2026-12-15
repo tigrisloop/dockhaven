@@ -1238,5 +1238,8 @@
  "SettingsKindTool": "Orodje Windows",
  "WpNoRuntime": "Živo ozadje potrebuje Microsoft Edge WebView2 Runtime, ta računalnik pa ga nima. Namestite ga, nato znova zaženite Dockhaven.",
  "WpGetRuntime": "Pridobite WebView2",
- "WpPanelMissing": "Knjižnica ozadij se ni naložila. Zaprite in znova odprite Nastavitve."
+ "WpPanelMissing": "Knjižnica ozadij se ni naložila. Zaprite in znova odprite Nastavitve.",
+ "UpdateNoStandardSession": "Windows ne loči skrbniških pravic za ta račun (UAC je nastavljen tako, da nikoli ne obvesti, ali pa uporabljate vgrajenega skrbnika), zato Dockhaven ne more predati posodobitve standardni seji. Za posodobitev prenesite najnovejšo nastavitev Dockhaven s strani za izdaje GitHub in jo zaženite.",
+ "UpdateDifferentUser": "Dockhaven se izvaja kot drug skrbnik kot uporabnik, prijavljen v Windows. Nič ni bilo posodobljeno. Ponovno odprite Dockhaven kot sami (brez Zaženi kot skrbnik pod drugim računom) in poskusite znova.",
+ "UpdateNeedsAdminApproval": "Posodobitev ni bila nameščena. Posodobitev za vse uporabnike Dockhaven zahteva skrbniško odobritev sistema Windows. Če ste jo zavrnili ali skrbnik ni bil na voljo, se trenutna različica še naprej izvaja. Poskusite znova in izberite Da v pozivu Windows."
 }

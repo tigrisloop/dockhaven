@@ -1220,5 +1220,8 @@
  "SettingsKindTool": "herramienta de Windows",
  "WpNoRuntime": "El fondo de pantalla en vivo necesita Microsoft Edge WebView2 Runtime y esta PC no lo tiene. Instálelo y luego reinicie Dockhaven.",
  "WpGetRuntime": "Obtener WebView2",
- "WpPanelMissing": "La biblioteca de fondos de pantalla no se cargó. Cierra y vuelve a abrir Configuración."
+ "WpPanelMissing": "La biblioteca de fondos de pantalla no se cargó. Cierra y vuelve a abrir Configuración.",
+ "UpdateNoStandardSession": "Windows no separa los derechos de administrador para esta cuenta (UAC está configurado para no notificar nunca o usted está utilizando el Administrador integrado), por lo que Dockhaven no puede transferir la actualización a una sesión estándar. Para actualizar, descargue la configuración más reciente Dockhaven desde la página de versiones de GitHub y ejecútela.",
+ "UpdateDifferentUser": "Dockhaven se está ejecutando como un administrador diferente al del usuario que inició sesión en Windows. No se actualizó nada. Vuelva a abrir Dockhaven como usted mismo (sin ejecutar como administrador con otra cuenta) e inténtelo de nuevo.",
+ "UpdateNeedsAdminApproval": "La actualización no se instaló. La actualización de un Dockhaven para todos los usuarios necesita la aprobación del administrador de Windows. Si lo rechazó o no había ningún administrador disponible, la versión actual sigue ejecutándose. Inténtelo de nuevo y elija Sí en el mensaje de Windows."
 }

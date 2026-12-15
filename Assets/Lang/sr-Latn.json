@@ -1229,5 +1229,8 @@
  "SettingsKindTool": "Vindovs alatka",
  "WpNoRuntime": "Živim pozadinama je potrebno Microsoft Edge VebViev2 Runtime, a ovaj računar ga nema. Instalirajte ga, a zatim ponovo pokrenite Dockhaven.",
  "WpGetRuntime": "Nabavite VebViev2",
- "WpPanelMissing": "Biblioteka pozadina se nije učitala. Zatvorite i ponovo otvorite Podešavanja."
+ "WpPanelMissing": "Biblioteka pozadina se nije učitala. Zatvorite i ponovo otvorite Podešavanja.",
+ "UpdateNoStandardSession": "Vindovs ne razdvaja administratorska prava za ovaj nalog (UAC je podešen da nikada ne obaveštava, ili koristite ugrađenog administratora), tako da Dockhaven ne može da preda ažuriranje standardnoj sesiji. Da biste ažurirali, preuzmite najnoviju Dockhaven postavku sa stranice GitHub izdanja i pokrenite je.",
+ "UpdateDifferentUser": "Dockhaven radi kao drugi administrator od korisnika koji je prijavljen na Vindovs. Ništa nije ažurirano. Ponovo otvorite Dockhaven kao sami (bez Pokreni kao administrator pod drugim nalogom) i pokušajte ponovo.",
+ "UpdateNeedsAdminApproval": "Ažuriranje nije instalirano. Za ažuriranje za sve korisnike Dockhaven potrebno je odobrenje administratora iz Vindovs-a. Ako ste ga odbili ili nijedan administrator nije bio dostupan, trenutna verzija nastavlja da radi. Pokušajte ponovo i izaberite Da u Vindovs odzivniku."
 }

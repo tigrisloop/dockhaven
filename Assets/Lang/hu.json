@@ -1219,5 +1219,8 @@
  "SettingsKindTool": "Windows eszköz",
  "WpNoRuntime": "Az élő háttérképnek szüksége van a Microsoft Edge WebView2 Runtime alkalmazásra, és ezen a számítógépen nincs ilyen. Telepítse, majd indítsa újra Dockhaven.",
  "WpGetRuntime": "Szerezze be a WebView2-t",
- "WpPanelMissing": "A háttérképkönyvtár nem töltődött be. Zárja be, majd nyissa meg újra a Beállításokat."
+ "WpPanelMissing": "A háttérképkönyvtár nem töltődött be. Zárja be, majd nyissa meg újra a Beállításokat.",
+ "UpdateNoStandardSession": "A Windows nem különíti el a rendszergazdai jogokat ehhez a fiókhoz (az UAC úgy van beállítva, hogy soha ne értesítsen, vagy Ön a beépített rendszergazdát használja), így Dockhaven nem tudja átadni a frissítést egy szabványos munkamenetnek. A frissítéshez töltse le a legújabb Dockhaven beállítást a GitHub kiadási oldaláról, és futtassa.",
+ "UpdateDifferentUser": "A Dockhaven más rendszergazdaként fut, mint a Windowsba bejelentkezett felhasználó. Semmi sem frissült. Nyissa meg újra a Dockhaven-t saját magaként (anélkül, hogy Futtatás rendszergazdaként másik fiók alatt), és próbálja újra.",
+ "UpdateNeedsAdminApproval": "A frissítés nem lett telepítve. Az összes felhasználó Dockhaven frissítéséhez rendszergazdai jóváhagyás szükséges a Windowstól. Ha elutasította, vagy nem volt elérhető rendszergazda, a jelenlegi verzió fut tovább. Próbálja újra, és válassza az Igen lehetőséget a Windows parancssorban."
 }

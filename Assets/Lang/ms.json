@@ -1210,5 +1210,8 @@
  "SettingsKindTool": "Alat Windows",
  "WpNoRuntime": "Kertas dinding langsung memerlukan Microsoft Edge WebView2 Runtime, dan PC ini tidak memilikinya. Pasangnya, kemudian mulakan semula Dockhaven.",
  "WpGetRuntime": "Dapatkan WebView2",
- "WpPanelMissing": "Pustaka kertas dinding tidak dimuatkan. Tutup dan buka semula Tetapan."
+ "WpPanelMissing": "Pustaka kertas dinding tidak dimuatkan. Tutup dan buka semula Tetapan.",
+ "UpdateNoStandardSession": "Windows tidak memisahkan hak pentadbir untuk akaun ini (UAC ditetapkan untuk tidak memberitahu, atau anda menggunakan Pentadbir terbina dalam), jadi Dockhaven tidak boleh menyerahkan kemas kini kepada sesi standard. Untuk mengemas kini, muat turun persediaan Dockhaven terkini daripada halaman keluaran GitHub dan jalankannya.",
+ "UpdateDifferentUser": "Dockhaven berjalan sebagai pentadbir yang berbeza daripada pengguna yang log masuk ke Windows. Tiada apa-apa yang dikemas kini. Buka semula Dockhaven sebagai diri sendiri (tanpa Jalankan sebagai pentadbir di bawah akaun lain) dan cuba lagi.",
+ "UpdateNeedsAdminApproval": "Kemas kini tidak dipasang. Mengemas kini semua pengguna Dockhaven memerlukan kelulusan pentadbir daripada Windows. Jika anda menolaknya atau tiada pentadbir tersedia, versi semasa akan terus berjalan. Cuba lagi dan pilih Ya dalam gesaan Windows."
 }
