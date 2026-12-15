@@ -165,6 +165,7 @@ public partial class SettingsWindow : Window
         LiveWallpaperToggle.IsChecked = settings.LiveWallpaper;
         _pendingWallpaper = null;
         ShowWallpaperName(settings.LiveWallpaperPath);
+        ShowDesktopWallpaper(settings);
         BatterySaverAutoToggle.IsChecked = settings.BatterySaverAuto;
         DockhavenStartChoice.IsChecked = !settings.UseWindowsStart;
         WindowsStartChoice.IsChecked = settings.UseWindowsStart;
@@ -701,6 +702,46 @@ public partial class SettingsWindow : Window
         {
             ShowResult(UiText.Get("BackupBad"), error: true);
         }
+    }
+
+    /// <summary>Says which virtual desktop this is and what plays on it.</summary>
+    private void ShowDesktopWallpaper(DockSettings settings)
+    {
+        var id = VirtualDesktops.CurrentId();
+        var which = VirtualDesktops.Read() is { } desktop ? UiText.Format("DesktopWallpaperWhich", desktop.Current, desktop.Count) : UiText.Get("DesktopWallpaperThis");
+        var own = DesktopWallpapers.For(settings.DesktopWallpapers, id);
+        DesktopWallpaperStatus.Text = id is null ? UiText.Get("DesktopWallpaperUnknown")
+            : own is null ? UiText.Format("DesktopWallpaperNormal", which)
+            : UiText.Format("DesktopWallpaperOwn", which, WallpaperKinds.SceneId(own) is { } scene ? UiText.Get("Scene_" + scene) : System.IO.Path.GetFileName(own));
+        DesktopWallpaperChoose.IsEnabled = id is not null;
+        DesktopWallpaperClear.IsEnabled = own is not null;
+    }
+
+    private void DesktopWallpaperChoose_Click(object sender, RoutedEventArgs e)
+    {
+        if (VirtualDesktops.CurrentId() is not { } id) return;
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = UiText.Get("DesktopWallpaperChoose"),
+            Filter = UiText.Get("DesktopWallpaperFilter") + "|" + WallpaperProbe.DialogFilter + ";*.jpg;*.jpeg;*.png;*.bmp;*.webp;*.gif"
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        SaveDesktopWallpaper(id, dialog.FileName);
+    }
+
+    private void DesktopWallpaperClear_Click(object sender, RoutedEventArgs e)
+    {
+        if (VirtualDesktops.CurrentId() is { } id) SaveDesktopWallpaper(id, null);
+    }
+
+    /// <summary>Saved at once (like the look): this desktop's choice, or none to go back to the normal wallpaper rules.</summary>
+    private void SaveDesktopWallpaper(string id, string? path)
+    {
+        var next = _preferences.Current with { DesktopWallpapers = DesktopWallpapers.With(_preferences.Current.DesktopWallpapers, id, path) };
+        if (_preferences.Save(next) is { } error) { ShowResult(UiText.LocalizeError(error), error: true); return; }
+        _applied = _applied with { DesktopWallpapers = _preferences.Current.DesktopWallpapers };
+        ShowDesktopWallpaper(_preferences.Current);
+        UpdateApplyState();
     }
 
     private void ShowWallpaperName(string path) =>

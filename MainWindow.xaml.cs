@@ -102,9 +102,10 @@ public partial class MainWindow : Window
         _dockPosition = _preferences.Current.Position;
         Lyrics.Enabled = _preferences.Current.ShowLyrics;
         PowerSaver.Start(Dispatcher);
+        DesktopWallpaper.Start(() => _preferences.Current);
         Dispatcher.BeginInvoke(() =>
         {
-            if (_source is not null) LiveWallpaper.Apply(_preferences.Current.LiveWallpaper, _preferences.Current.LiveWallpaperPath);
+            if (_source is not null) DesktopWallpaper.Apply(_preferences.Current);
         }, DispatcherPriority.ApplicationIdle);
         PowerSaver.Configure(_preferences.Current.BatterySaver, _preferences.Current.BatterySaverAuto);
         PowerSaver.Changed += PowerSaver_Changed;
@@ -1843,7 +1844,7 @@ public partial class MainWindow : Window
     {
         Lyrics.Enabled = _preferences.Current.ShowLyrics;
         PowerSaver.Configure(_preferences.Current.BatterySaver, _preferences.Current.BatterySaverAuto);
-        LiveWallpaper.Apply(_preferences.Current.LiveWallpaper, _preferences.Current.LiveWallpaperPath);
+        DesktopWallpaper.Apply(_preferences.Current);
         ApplyDockEffects();
         UpdateCaptionMinimizeHook();
         RefreshCustomIcons();
@@ -2275,6 +2276,8 @@ public partial class MainWindow : Window
         DisposeDesktopWidgets();
         DisposeNotifications();
         DisposeExtras();
+        DesktopWallpaper.Stop();
+        LiveWallpaper.Override = null;
         LiveWallpaper.Stop();
         LiveWallpaper.SetFullScreenPaused(false);
         _widgetBar.Dispose();

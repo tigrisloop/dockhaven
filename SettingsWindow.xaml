@@ -436,6 +436,16 @@
                                 <Button x:Name="LiveWallpaperChoose" DockPanel.Dock="Right" Content="{local:Loc LiveWallpaperChoose}" Click="LiveWallpaperChoose_Click" />
                                 <TextBlock x:Name="LiveWallpaperName" VerticalAlignment="Center" Opacity="0.7" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
                             </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc DesktopWallpaperTitle}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc DesktopWallpaperHelp}" />
+                                <TextBlock x:Name="DesktopWallpaperStatus" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,6" />
+                                <WrapPanel>
+                                    <Button x:Name="DesktopWallpaperChoose" Content="{local:Loc DesktopWallpaperChoose}" Click="DesktopWallpaperChoose_Click" Margin="0,0,8,0"
+                                            AutomationProperties.Name="{local:Loc DesktopWallpaperChoose}" />
+                                    <Button x:Name="DesktopWallpaperClear" Content="{local:Loc DesktopWallpaperClear}" Click="DesktopWallpaperClear_Click"
+                                            AutomationProperties.Name="{local:Loc DesktopWallpaperClear}" />
+                                </WrapPanel>
+                            </StackPanel></Border>
                             <StackPanel x:Name="WallpaperLibraryHost" Margin="0,12,0,0" />
                         </StackPanel>
                     </ScrollViewer>

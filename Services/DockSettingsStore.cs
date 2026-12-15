@@ -42,7 +42,8 @@ public sealed class DockSettingsStore
                 Widgets = CleanWidgets(settings.Widgets),
                 CustomThemes = ThemeFile.CleanList(settings.CustomThemes),
                 FolderStacks = Services.FolderStacks.Clean(settings.FolderStacks),
-                AppGroups = Groups.Clean(settings.AppGroups)
+                AppGroups = Groups.Clean(settings.AppGroups),
+                DesktopWallpapers = Services.DesktopWallpapers.Clean(settings.DesktopWallpapers)
             };
             return (settings, null);
         }

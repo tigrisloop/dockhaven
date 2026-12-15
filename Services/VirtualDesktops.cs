@@ -53,6 +53,40 @@ public static class VirtualDesktops
         }
     }
 
+    /// <summary>
+    /// The current desktop's id as 32 hex digits, or null when Windows does not say. Windows 10 keeps it under Explorer\VirtualDesktops;
+    /// Windows 11 also under Explorer\SessionInfo\&lt;session&gt;\VirtualDesktops (and later builds only there), so both are read, newest
+    /// place first; the desktop of the window in front is the last resort.
+    /// </summary>
+    public static string? CurrentId()
+    {
+        try
+        {
+            var session = System.Diagnostics.Process.GetCurrentProcess().SessionId;
+            foreach (var path in new[]
+            {
+                $@"Software\Microsoft\Windows\CurrentVersion\Explorer\SessionInfo\{session}\VirtualDesktops",
+                @"Software\Microsoft\Windows\CurrentVersion\Explorer\VirtualDesktops"
+            })
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(path);
+                if (IdOf(key?.GetValue("CurrentVirtualDesktop") as byte[]) is { } id) return id;
+            }
+            var foreground = GetForegroundWindow();
+            if (foreground != 0 && Manager is { } manager && manager.GetWindowDesktopId(foreground, out var actual) == 0 && actual != Guid.Empty)
+                return actual.ToString("N");
+        }
+        catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException or COMException or InvalidOperationException)
+        {
+            return null;
+        }
+        return null;
+    }
+
+    /// <summary>The 16 bytes Windows stores for a desktop as 32 lower-case hex digits; null for anything else (including all zeros).</summary>
+    internal static string? IdOf(byte[]? bytes) =>
+        bytes is { Length: 16 } && bytes.Any(b => b != 0) ? new Guid(bytes).ToString("N") : null;
+
     /// <summary>The current desktop's number (from 1) and how many there are, or null when Windows does not say.</summary>
     public static (int Current, int Count)? Read()
     {

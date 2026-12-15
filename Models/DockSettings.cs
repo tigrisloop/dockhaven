@@ -141,6 +141,8 @@ public sealed record DockSettings(
     IReadOnlyDictionary<string, Dockhaven.Services.FolderStackSetting>? FolderStacks = null,
     // Dock groups ("sub-docks"): the apps inside each group item. The group item itself is a pinned shortcut "dockhaven-group:<id>".
     IReadOnlyList<Dockhaven.Services.AppGroup>? AppGroups = null,
+    // A wallpaper (video, picture or built-in scene) for a Windows virtual desktop: desktop id -> file. A desktop with no entry uses the normal wallpaper rules.
+    IReadOnlyDictionary<string, string>? DesktopWallpapers = null,
     // Looks imported from theme files (colours only; checked again every time the settings load). Null: none.
     IReadOnlyList<Dockhaven.Services.ThemeFile>? CustomThemes = null)
 {

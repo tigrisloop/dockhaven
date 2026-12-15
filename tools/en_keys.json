@@ -1327,5 +1327,15 @@
  "GroupRemoveApp": "Remove from group",
  "GroupAddTo": "Add to group",
  "GroupFull": "The group is full (up to 24 items).",
- "GroupNothingAdded": "Nothing to add (already in the group, or not allowed)."
+ "GroupNothingAdded": "Nothing to add (already in the group, or not allowed).",
+ "DesktopWallpaperTitle": "A different wallpaper on this virtual desktop",
+ "DesktopWallpaperHelp": "Each virtual desktop can play its own video, picture or built-in scene. Desktops with no choice follow the normal wallpaper rules.",
+ "DesktopWallpaperChoose": "Choose for this desktop…",
+ "DesktopWallpaperClear": "Use the normal wallpaper",
+ "DesktopWallpaperFilter": "Videos and pictures",
+ "DesktopWallpaperWhich": "Desktop {0} of {1}",
+ "DesktopWallpaperThis": "This desktop",
+ "DesktopWallpaperNormal": "{0}: the normal wallpaper rules apply.",
+ "DesktopWallpaperOwn": "{0}: playing {1}.",
+ "DesktopWallpaperUnknown": "Windows does not say which desktop this is, so a separate wallpaper cannot be chosen."
 }
