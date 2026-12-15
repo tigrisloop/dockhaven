@@ -72,6 +72,7 @@ public partial class SettingsWindow : Window
         AddRowHelp();
         LoadControls(_applied);
         InitWallpaperLibrary();
+        ShowWallpaperRuntimeNote();
         var startup = _startup.Read();
         _startupEnabled = startup.Enabled;
         _startupAvailable = startup.Error is null;
@@ -660,13 +661,32 @@ public partial class SettingsWindow : Window
     /// <summary>Choosing a video adds it to the library and shows it on the main display at once.</summary>
     private async void LiveWallpaperChoose_Click(object sender, RoutedEventArgs e)
     {
+        if (_wallpaperPanel is null) { ShowResult(UiText.Get("WpPanelMissing"), error: true); return; }
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
             Title = UiText.Get("LiveWallpaper"), Filter = UiText.Get("LiveWallpaperFilter") + "|" + WallpaperProbe.DialogFilter
         };
-        if (dialog.ShowDialog(this) != true || _wallpaperPanel is null) return;
+        if (dialog.ShowDialog(this) != true) return;
         await _wallpaperPanel.ImportAndUseOnMain(dialog.FileName);
     }
+
+    /// <summary>The switch saves and applies at once, like every other choice on this page.</summary>
+    private void LiveWallpaperToggle_Click(object sender, RoutedEventArgs e)
+    {
+        var on = LiveWallpaperToggle.IsChecked == true;
+        if (!CommitWallpaper(settings => settings with { LiveWallpaper = on }))
+            LiveWallpaperToggle.IsChecked = _preferences.Current.LiveWallpaper; // the write failed: show what is really saved
+    }
+
+    /// <summary>Without the WebView2 runtime the wallpaper can never start: say so on the page, with the way to fix it, instead of a switch that does nothing.</summary>
+    private void ShowWallpaperRuntimeNote()
+    {
+        var missing = !LiveWallpaper.RuntimeInstalled;
+        WallpaperRuntimeNote.Visibility = missing ? Visibility.Visible : Visibility.Collapsed;
+        LiveWallpaperToggle.IsEnabled = LiveWallpaperChoose.IsEnabled = !missing;
+    }
+
+    private void WallpaperRuntimeDownload_Click(object sender, RoutedEventArgs e) => Widgets.Ui.Open(LiveWallpaper.RuntimeDownloadUrl);
 
     private void Minimize_Click(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
     private void Maximize_Click(object sender, RoutedEventArgs e)

@@ -131,8 +131,10 @@ public partial class App
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException or
             JsonException or InvalidOperationException or KeyNotFoundException or FormatException or OperationCanceledException or Win32Exception)
         {
-            AppLog.Write($"Update failed: {ex.Message}");
-            if (!_exiting && !background && (owner is not null || approved))
+            AppLog.Write($"Update failed: {ex.GetType().Name}: {ex.Message}");
+            if (!_exiting && !background && (owner is not null || approved) && DeElevatedLauncher.FailureTextKey(ex, approved ? scope : null, elevated) is { } reasonKey)
+                Show(UiText.Get(reasonKey));
+            else if (!_exiting && !background && (owner is not null || approved))
                 Show(elevated
                     ? T("Dockhaven could not hand off the update to your standard Windows session. Reopen Dockhaven without administrator privileges and try again.",
                         "تعذّر تمرير التحديث إلى جلسة Windows العادية. أعد فتح Dockhaven دون صلاحيات المسؤول وحاول مجددًا.")

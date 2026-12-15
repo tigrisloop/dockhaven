@@ -94,3 +94,37 @@ Verified: build 0 warnings; 562 tests pass (581 before, minus the cat tests, plu
 Not tested: the dock on screen (no effect redrawn changed), and the README animation `docs/media/themes.webp` may still show the cat (a recording, not changed).
 Bug found for the hunt: the test host sometimes does not exit after all tests passed (about 1 run in 6, also on the untouched 1.1.7 base, so not caused by this change).
 Manual steps: open Settings, Appearance: the cat rows are gone and the Glass quality row still works. Open Settings, Dock effects: no "Cat" box.
+
+### Fix C One catalog for Settings and Control Panel search (branch fixes-update-wallpaper-search)
+
+Changed: new `Services/SettingsCatalog.cs` with 98 items (59 Windows Settings pages, 14 Control Panel items, 25 Windows tools such as Device Manager, Services, Registry Editor). Quick Search (`QuickSearchActions`) and the Start menu search now both use it; the two old lists (about 12 and 5 entries) are gone. Results show a "Settings", "Control Panel" or "Windows tool" label in both places. Names are in Turkish, English and Arabic by hand and in the 34 other languages by machine translation (`translate.py --missing`, 99 new texts each; native review still wanted, issue 6). Arabic search uses the Start menu's `SearchForm` (alef variants, diacritics and Arabic-Indic digits ignored). Every target is accepted by `ShortcutPolicy.Allowed`, so results can be pinned.
+Windows 10 and 11: pages that need Windows 11 (`MinBuild` 22000: Volume mixer, Text input) are hidden on Windows 10; tools whose file is missing (for example `gpedit.msc` on Home editions) are hidden.
+Verified: build 0 warnings; 589 tests pass (27 new in `Tests/SettingsCatalogTests.cs`: no duplicate ids or targets, names in three languages, every target allowed and pinnable, build gating, Arabic, Turkish and English queries, short and malicious queries find nothing); `check_lang.py` 0 problems. `Checks.QuickSearch.cs` has three more expectations (power options, programs and features, default apps).
+Not tested: the Start menu and Quick Search on screen, `--check`, any item opening on a real Windows 10 PC. Each `ms-settings:` page name was written from memory of Windows 10 and 11 and is not yet opened one by one: see the manual sheet.
+Decision: the Control Panel list is curated, not read from the shell. `Shell.Application` returned 0 items for `shell:::{21EC2020-3AEA-1069-A2DD-08002B30309D}` and `ssfCONTROLS` in this session, so it cannot be relied on. Control Panel items that only have a shell GUID (Credential Manager, Devices and Printers) are not included.
+Manual steps: open Quick Search (Alt+Shift+Space) and type "power options", "mouse", "programs and features", "environment variables", "region", "default apps", then "الشاشة" and "إدارة الأجهزة" with Arabic selected; press Enter on each and check the right window opens. Repeat in the Start menu search. On Windows 10 check that "Volume mixer" is not listed.
+
+### Fix B Live wallpaper tab
+
+Symptom not described, so I read the code and fixed the three gaps I could show from it. I could not reproduce a failure on this PC (Windows 11 build 26200): the live dock here already runs a wallpaper, and `--check` was not run because its wallpaper test presses Win+D on the real desktop.
+Changed:
+- **Switch.** The on/off switch was an unapplied edit (it only took effect after Apply), unlike every other control on the page. It now saves and applies at once through the same `CommitWallpaper` path as the library, and shows the saved state again if the write fails.
+- **Choose.** It returned silently when the library panel was missing. It now says "The wallpaper library did not load. Close and reopen Settings."
+- **No WebView2 runtime.** Before, the failure was only written to the log and the page looked fine but nothing played. `LiveWallpaper.RuntimeVersion()` now probes the runtime once; if it is missing the page shows a note ("needs the Microsoft Edge WebView2 Runtime...") with a "Get WebView2" button (Microsoft's own installer link), and the switch and Choose are disabled.
+Verified: build 0 warnings; 590 tests pass (new probe test); `check_lang.py` 0 problems; 3 new texts in all 37 languages (34 machine-translated).
+Not tested: the page on screen, a PC without the runtime (this PC has it), Windows 10, Windows 11 24H2 desktop layout, display changes, Explorer restart, drag and drop, playlists, per-display Fit. Existing unit tests for the library, failure handling and removal still pass.
+Manual steps: Settings, Live wallpaper: flip the switch, no Apply needed, the video starts and stops; Choose a video; on a PC without WebView2 the note and button show and the switch is greyed. On Windows 10 and Windows 11 24H2 check the video is visible behind the icons and right-click on the desktop still shows the menu.
+
+### Fix A Auto update on Windows 10 and 11, standard user and administrator
+
+Method: read the whole update chain (`App.Updates.cs`, `ReleaseUpdate`, `DeElevatedLauncher`) against the matrix in `docs/update-test-matrix-1.1.8.md`. I could not reproduce failures live: this PC has one admin account with UAC on, no spare PC, no Windows 10. The failures below are found by reading the code and fixed with tests, not seen running.
+Changed:
+- UAC off or built-in Administrator (no standard token): the user was told to "reopen without administrator privileges", impossible there. Now a typed `UpdateHandoffException` (Windows error 1312) gives "Windows does not separate administrator rights... download and run the latest setup".
+- Started as another administrator: now a clear "different administrator" message.
+- Declined or failed administrator prompt on an all-users install: now a message about administrator approval; the old version keeps running (it already did).
+- The log line now names the exception type.
+Kept as is: digest and size checks, file-transfer guard, pipe ACLs, token checks, no UAC bypass.
+Verified: build 0 warnings; 598 tests pass (8 new in `Tests/UpdateFailureMessageTests.cs`); `Dockhaven.exe --check-updater` passes; `check_lang.py` 0 problems; 3 new texts in 37 languages (34 machine-translated).
+Not tested: every real update (per-user, all-users, elevated, standard user, UAC off, other administrator), Windows 10. Manual sheet is in the matrix document.
+Decision for Abbas: with UAC off there is no way to run the update as a standard user, so the update is refused with an explanation. Allowing the update to run with the same administrator token there would work but relaxes a security check I could not test; not done.
+Open: the update path was never run end to end on any PC in this job.

@@ -21,6 +21,9 @@ internal static partial class Checks
             Expect("wifi", "ms-settings:network-wifi");
             Expect("settings", "ms-settings:");
             Expect("task manager", Path.Combine(Environment.SystemDirectory, "taskmgr.exe"));
+            Expect("power options", Path.Combine(Environment.SystemDirectory, "powercfg.cpl"));
+            Expect("programs and features", Path.Combine(Environment.SystemDirectory, "appwiz.cpl"));
+            Expect("default apps", "ms-settings:defaultapps");
             var compare = CultureInfo.InvariantCulture.CompareInfo;
             if (QuickSearchActions.Find("ms-settings:unlisted", compare).Any()
                 || QuickSearchActions.Find("devmgmt.msc & cmd.exe", compare).Any())

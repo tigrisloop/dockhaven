@@ -40,3 +40,15 @@ public sealed class LiveWallpaperTests
         }
     }
 }
+
+public class LiveWallpaperRuntimeTests
+{
+    [Fact]
+    public void RuntimeProbeNeverThrowsAndAgreesWithItself()
+    {
+        var version = Dockhaven.Services.LiveWallpaper.RuntimeVersion();
+        Assert.Equal(version is not null, Dockhaven.Services.LiveWallpaper.RuntimeInstalled);
+        Assert.Equal(version, Dockhaven.Services.LiveWallpaper.RuntimeVersion()); // read once, same answer
+        Assert.StartsWith("https://", Dockhaven.Services.LiveWallpaper.RuntimeDownloadUrl);
+    }
+}

@@ -12,6 +12,20 @@ namespace Dockhaven.Services;
 
 internal enum LaunchDecision { UseExistingPath, UseShellUser, RefuseNoShell, RefuseUserMismatch }
 
+/// <summary>Why an elevated Dockhaven could not hand the update to the signed-in user's standard session.</summary>
+internal enum HandoffProblem
+{
+    /// <summary>The token has no standard twin: UAC is set to never notify, or this is the built-in Administrator.</summary>
+    NoStandardToken,
+    /// <summary>Dockhaven was started as a different administrator than the user signed in to Windows.</summary>
+    DifferentUser
+}
+
+internal sealed class UpdateHandoffException(HandoffProblem problem, string message) : InvalidOperationException(message)
+{
+    internal HandoffProblem Problem { get; } = problem;
+}
+
 internal sealed class DeElevatedLauncher : IDisposable
 {
     internal const string HelperSwitch = "--update-as-standard-user";
@@ -53,6 +67,21 @@ internal sealed class DeElevatedLauncher : IDisposable
         shellUserSid is null ? LaunchDecision.RefuseNoShell :
         currentUserSid is null || !string.Equals(currentUserSid, shellUserSid, StringComparison.Ordinal)
             ? LaunchDecision.RefuseUserMismatch : LaunchDecision.UseShellUser;
+
+    /// <summary>Windows says "no such logon session" (1312) when a token has no linked standard token.</summary>
+    internal static HandoffProblem? ProblemForTokenError(int code) => code == 1312 ? HandoffProblem.NoStandardToken : null;
+
+    /// <summary>
+    /// The UiText key of the message that tells the user the real reason an update failed, or null to keep the generic message.
+    /// An all-users install needs the Windows administrator prompt, so a failed hand-off to it gets its own text.
+    /// </summary>
+    internal static string? FailureTextKey(Exception ex, InstallScope? scope, bool elevated) => ex switch
+    {
+        UpdateHandoffException { Problem: HandoffProblem.NoStandardToken } => "UpdateNoStandardSession",
+        UpdateHandoffException { Problem: HandoffProblem.DifferentUser } => "UpdateDifferentUser",
+        InvalidOperationException when scope == InstallScope.AllUsers && !elevated => "UpdateNeedsAdminApproval",
+        _ => null
+    };
 
     internal static bool IsElevated()
     {
@@ -565,7 +594,7 @@ internal sealed class DeElevatedLauncher : IDisposable
         if (!IsSameStandardLogon(TokenSid(expected), ReadInt(expected, TokenSessionId), ReadLogon(expected),
                 identity.User?.Value, ReadInt(actual, TokenSessionId), ReadLogon(actual),
                 ReadInt(actual, TokenElevation) != 0 || !HasMediumIntegrity(actual) || new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator)))
-            throw new InvalidOperationException("The desktop shell does not have the original user's standard session token.");
+            throw new UpdateHandoffException(HandoffProblem.DifferentUser, "The desktop shell does not have the original user's standard session token.");
     }
 
     private static bool HasMediumIntegrity(SafeAccessTokenHandle token)
@@ -594,7 +623,12 @@ internal sealed class DeElevatedLauncher : IDisposable
     {
         var buffer = new byte[IntPtr.Size];
         if (!GetTokenInformation(token, TokenLinkedToken, buffer, buffer.Length, out _))
-            throw NativeError("No linked standard-user token is available");
+        {
+            var code = Marshal.GetLastWin32Error();
+            if (ProblemForTokenError(code) is { } problem)
+                throw new UpdateHandoffException(problem, $"No linked standard-user token is available (Windows error {code}): UAC is off or this is the built-in Administrator.");
+            throw new Win32Exception(code, $"No linked standard-user token is available (Windows error {code}).");
+        }
         return new(IntPtr.Size == sizeof(long) ? (nint)BitConverter.ToInt64(buffer) : BitConverter.ToInt32(buffer));
     }
 

@@ -19,7 +19,7 @@ namespace Dockhaven;
 public partial class StartMenuWindow : Window
 {
     internal sealed record Entry(string Name, Action Open, string? Id = null, ImageSource? Icon = null,
-        string? Aliases = null, Geometry? Glyph = null, string? Target = null);
+        string? Aliases = null, Geometry? Glyph = null, string? Target = null, string? Kind = null);
     private enum View { Home, All, Recent }
     private const int PinnedColumns = 6, RecommendedCount = 6;
     private Dictionary<string, string> StartPins => ((App)Application.Current).Prefs.StartPins;
@@ -85,14 +85,12 @@ public partial class StartMenuWindow : Window
             Shortcut("StartTaskManager", "taskmgr.exe", "IconActivity", "Task Manager إدارة المهام Görev Yöneticisi"),
             Shortcut("StartDownloads", "shell:Downloads", "IconArrowDown", "Downloads التنزيلات İndirilenler")
         ];
+        // Explorer and Downloads plus every Windows Settings page, Control Panel item and tool that exists on this PC (the one catalog Quick Search uses too).
         _settings =
         [
-            .. shortcuts,
-            Shortcut("StartDisplay", "ms-settings:display", "IconMonitor", "screen monitor شاشة دقة"),
-            Shortcut("StartNetwork", "ms-settings:network-status", "IconWifi", "internet Wi-Fi wifi واي فاي اتصال"),
-            Shortcut("StartBluetooth", "ms-settings:bluetooth", "IconBluetooth", "devices أجهزة بلوتوث"),
-            Shortcut("StartSound", "ms-settings:sound", "IconVolume", "audio speakers volume صوت سماعات"),
-            Shortcut("StartUpdate", "ms-settings:windowsupdate", "IconRefresh", "update تحديث")
+            shortcuts[0], shortcuts[4],
+            .. SettingsCatalog.Available().Select(item => new Entry(item.Name, () => Ui.Open(item.Target), Aliases: item.AliasText,
+                Glyph: (Geometry)Application.Current.FindResource(item.Icon), Target: item.Target, Kind: SettingsCatalog.KindLabel(item.Kind)))
         ];
 
         InitializeComponent();
@@ -334,7 +332,7 @@ public partial class StartMenuWindow : Window
             Results.ItemTemplate = (DataTemplate)FindResource(tiles ? "TileTemplate" : "RowTemplate");
         }
         Results.ItemsSource = searching
-            ? _settings.Concat(_favorites).Concat(_apps)
+            ? _settings.Where(entry => entry.Kind is null || query.Length >= 2).Concat(_favorites).Concat(_apps)
                 .Select(entry => (Entry: entry, Rank: Rank(entry, query))).Where(hit => hit.Rank >= 0)
                 .OrderBy(hit => hit.Rank).Select(hit => hit.Entry).DistinctBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase).ToArray()
             : _view == View.Recent ? recent : _view == View.All ? _apps

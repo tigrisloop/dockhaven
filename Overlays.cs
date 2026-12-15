@@ -349,7 +349,7 @@ public sealed class QuickSearchWindow : OverlayWindow
         {
             if (match.Action is { } action)
             {
-                AddRow("action:" + action.Target, Ui.Icon(action.Icon, 18), match.Title, QuickSearchActions.ResultKind, () =>
+                AddRow("action:" + action.Target, Ui.Icon(action.Icon, 18), match.Title, SettingsCatalog.KindLabel(action.Kind), () =>
                 {
                     Dismiss();
                     Ui.Open(action.Target);
