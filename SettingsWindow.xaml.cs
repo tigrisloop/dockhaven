@@ -155,6 +155,8 @@ public partial class SettingsWindow : Window
         AnimationsToggle.IsChecked = settings.AnimationsEnabled;
         BatterySaverToggle.IsChecked = settings.BatterySaver;
         LyricsToggle.IsChecked = settings.ShowLyrics;
+        ThemeBySunToggle.IsChecked = settings.ThemeBySun;
+        ShowSunStatus();
         PrayerAzanToggle.IsChecked = settings.PrayerAzan;
         var skipped = Dockhaven.Services.PrayerReminder.Skipped(settings.PrayerSkip);
         foreach (var (name, box) in PrayerBoxes()) box.IsChecked = !skipped.Contains(name);
@@ -290,7 +292,7 @@ public partial class SettingsWindow : Window
     private void UpdateBackdrop()
     {
         if (!_sourceReady) return;
-        var glass = SettingsBackdrop.TryEnable(this, _preferences.Current.Theme);
+        var glass = SettingsBackdrop.TryEnable(this, ThemeManager.CurrentTheme);
         SettingsFrame.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, glass ? "SettingsGlassMaterial" : "SettingsBackground");
         if (glass)
         {
@@ -331,6 +333,7 @@ public partial class SettingsWindow : Window
             LiveWallpaper = Pick(LiveWallpaperToggle.IsChecked == true, shown.LiveWallpaper, now.LiveWallpaper),
             LiveWallpaperPath = _pendingWallpaper ?? now.LiveWallpaperPath,
             ShowLyrics = Pick(LyricsToggle.IsChecked == true, shown.ShowLyrics, now.ShowLyrics),
+            ThemeBySun = Pick(ThemeBySunToggle.IsChecked == true, shown.ThemeBySun, now.ThemeBySun),
             BatterySaver = Pick(BatterySaverToggle.IsChecked == true, shown.BatterySaver, now.BatterySaver),
             BatterySaverAuto = Pick(BatterySaverAutoToggle.IsChecked == true, shown.BatterySaverAuto, now.BatterySaverAuto),
             UseWindowsStart = Pick(WindowsStartChoice.IsChecked == true, shown.UseWindowsStart, now.UseWindowsStart),
@@ -617,6 +620,33 @@ public partial class SettingsWindow : Window
 
     private string? _pendingWallpaper;
     private string _shownWebKeywords = "";
+
+    /// <summary>Says which city the sun is read for, and when it rises and sets there (in this PC's time).</summary>
+    private void ShowSunStatus()
+    {
+        var place = (System.Windows.Application.Current as App)?.Prefs.PrayerLocation;
+        if (place is null) { ThemeBySunStatus.Text = UiText.Get("ThemeBySunNoCity"); return; }
+        var now = DateTime.UtcNow;
+        var daylight = SunTimes.IsDaylight(now, place.Latitude, place.Longitude);
+        var first = SunTimes.NextChange(now, place.Latitude, place.Longitude);
+        var second = first is { } at ? SunTimes.NextChange(at.AddMinutes(1), place.Latitude, place.Longitude) : null;
+        if (first is null || second is null) { ThemeBySunStatus.Text = UiText.Format("ThemeBySunPolar", place.Name); return; }
+        var (rise, set) = daylight ? (second.Value, first.Value) : (first.Value, second.Value);
+        var format = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern;
+        ThemeBySunStatus.Text = UiText.Format("ThemeBySunStatus", place.Name,
+            rise.ToLocalTime().ToString(format, System.Globalization.CultureInfo.CurrentCulture), set.ToLocalTime().ToString(format, System.Globalization.CultureInfo.CurrentCulture));
+    }
+
+    private void ThemeBySunCity_Click(object sender, RoutedEventArgs e)
+    {
+        if (System.Windows.Application.Current is not App app || CityPicker.Pick(app, this) is not { } picked) return;
+        // Same save as the prayer widget: the sun, the prayer times and the widget then all use one city.
+        app.Change(() => { app.Prefs.PrayerCity = picked.Name; app.Prefs.PrayerCountry = picked.Country; app.Prefs.PrayerLocation = picked; });
+        var features = app.FeaturePreferences;
+        features.Save(features.Current with { Widgets = features.Current.WidgetOptions with { PrayerCity = picked.Name, PrayerCountry = picked.Country } });
+        app.RefreshSunTheme();
+        ShowSunStatus();
+    }
 
     private void WebKeywordsBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
     {

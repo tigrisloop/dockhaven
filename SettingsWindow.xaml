@@ -236,6 +236,18 @@
                                     <RadioButton x:Name="LightTheme" GroupName="Theme" Content="{local:Loc Light}" Style="{StaticResource SettingsChoice}" />
                                 </UniformGrid>
                             </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <DockPanel>
+                                    <CheckBox x:Name="ThemeBySunToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                              AutomationProperties.Name="{local:Loc ThemeBySun}" AutomationProperties.HelpText="{local:Loc ThemeBySunHelp}" />
+                                    <TextBlock Text="{local:Loc ThemeBySun}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc ThemeBySunHelp}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,6,0,0">
+                                    <Button x:Name="ThemeBySunCity" DockPanel.Dock="Right" Content="{local:Loc ThemeBySunChooseCity}" Style="{StaticResource SettingsButton}"
+                                            Click="ThemeBySunCity_Click" Margin="8,0,0,0" AutomationProperties.Name="{local:Loc ThemeBySunChooseCity}" />
+                                    <TextBlock x:Name="ThemeBySunStatus" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </StackPanel></Border>
                             <Border Style="{StaticResource SettingsChoiceRow}"><StackPanel>
                                 <DockPanel Margin="0,0,0,6">
                                     <Button DockPanel.Dock="Right" Content="{local:Loc ShuffleTheme}" Style="{StaticResource SettingsButton}"

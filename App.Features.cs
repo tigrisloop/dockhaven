@@ -13,6 +13,9 @@ public partial class App
         ? Path.Combine(Path.GetTempPath(), $"Dockhaven-check-{Environment.ProcessId}")
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Preferences.AppName);
     private MainWindow? _featureDock;
+    private SunTheme? _sunTheme;
+    /// <summary>Look at the sun again (the saved city or the switch changed).</summary>
+    internal void RefreshSunTheme() => _sunTheme?.Refresh();
     private bool _exiting;
     private bool _restartRequested;
     internal MainWindow? FeatureDock => _featureDock;
@@ -84,7 +87,8 @@ public partial class App
             features.Save(features.Current with { Language = AppLanguage.Arabic });
         UiText.Current.SetLanguage(Prefs.Arabic ? AppLanguage.Arabic : features.Current.Language);
         GlassQuality.Set(features.Current.GlassQuality);
-        ThemeManager.Apply(features.Current.Theme, features.Current.SurfaceOpacity, features.Current.Style);
+        ThemeManager.Apply(AutoTheme.Effective(features.Current), features.Current.SurfaceOpacity, features.Current.Style);
+        _sunTheme ??= new SunTheme(features, () => Prefs.PrayerLocation);
         var dock = new MainWindow(features);
         _featureDock = dock;
         MainWindow = dock;

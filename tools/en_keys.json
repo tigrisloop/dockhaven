@@ -1256,5 +1256,11 @@
  "TerminateNotRunning": "No running process of this app was found.",
  "TerminateNoAccess": "The app's processes cannot be reached; it may be running as administrator.",
  "TerminateNoneEnded": "The app's processes could not be ended. Check permissions.",
- "TerminateSomeEnded": "Some of the app's processes could not be ended."
+ "TerminateSomeEnded": "Some of the app's processes could not be ended.",
+ "ThemeBySun": "Dark at night, light by day",
+ "ThemeBySunHelp": "Switches the theme at sunrise and sunset in the city saved for prayer times. It is worked out on this PC and nothing is sent anywhere. It works with the Glass look; other looks keep their own colours.",
+ "ThemeBySunNoCity": "Choose a city first so Dockhaven knows when the sun sets. Until then the theme you picked stays.",
+ "ThemeBySunStatus": "{0}: sunrise {1}, sunset {2} (PC time)",
+ "ThemeBySunPolar": "The sun does not rise or set in {0} right now; the theme you picked stays.",
+ "ThemeBySunChooseCity": "Choose city…"
 }

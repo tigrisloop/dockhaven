@@ -130,7 +130,9 @@ public sealed record DockSettings(
     // Glass quality: 0 Full glass, 1 Frosted, 2 Solid.
     int GlassQuality = 0,
     // Quick Search web keywords. Null: never changed, so the defaults (g, yt, w) apply; an empty list: the user removed them all.
-    IReadOnlyList<Dockhaven.Services.WebKeyword>? WebKeywords = null)
+    IReadOnlyList<Dockhaven.Services.WebKeyword>? WebKeywords = null,
+    // Dark at night, light by day (sunrise and sunset at the saved city). Off by default.
+    bool ThemeBySun = false)
 {
     /// <summary>Animations as they really run: off while the battery saver is active.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

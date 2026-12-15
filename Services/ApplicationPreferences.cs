@@ -25,8 +25,15 @@ public sealed class ApplicationPreferences
         // Glass quality depends on the battery saver, so set the saver first or the materials are built with the old power state.
         PowerSaver.Configure(settings.BatterySaver, settings.BatterySaverAuto);
         GlassQuality.Set(settings.GlassQuality);
-        ThemeManager.Apply(settings.Theme, settings.SurfaceOpacity, settings.Style);
+        ThemeManager.Apply(AutoTheme.Effective(settings), settings.SurfaceOpacity, settings.Style);
         Changed?.Invoke(this, EventArgs.Empty);
         return null;
+    }
+
+    /// <summary>The sun moved: show the theme for this moment without saving anything, and let every window know.</summary>
+    public void Reapply()
+    {
+        ThemeManager.Apply(AutoTheme.Effective(Current), Current.SurfaceOpacity, Current.Style);
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 }
