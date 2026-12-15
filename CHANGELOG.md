@@ -12,6 +12,12 @@
 - Always on top in the dock icon menus.
 - Keep awake (30 minutes, 1 or 2 hours, or until turned off; optional screen) in the dock menu and the Control Center.
 - End process and drop-on-icon on the extra-display docks.
+- Theme by sun (dark at night, light by day), theme files you can import and export, and an accent colour taken from the wallpaper.
+- Per-app rules (display, maximize, hide from dock, auto-hide the dock in front), folder stacks, dock groups, a brightness widget and world clocks for any city.
+- Copy text from the screen (Quick Search, optional Alt+Shift+T).
+- A wallpaper (video, picture or one of ten built-in 3D scenes) for each virtual desktop.
+- A toast with the battery level when a Bluetooth device connects; a Control Center you can rearrange, with a Bluetooth devices card.
+- Optional closing animation for windows closed from the dock, and optional modern app icons (34 popular apps and sites).
 
 ### Changed
 - The live wallpaper switch applies at once; a missing WebView2 runtime is explained on the page.

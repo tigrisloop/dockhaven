@@ -55,6 +55,8 @@ Icons show how many Windows notifications an app has waiting (up to 99, then 99+
 
 Choose a light or dark theme, adjust glass opacity and use a still image or video as your wallpaper. Add rain, snow, stars, fireflies, rays, fireworks, confetti, bubbles or comets. Video wallpaper and effects pause while a full-screen app is in front.
 
+Ten built-in 3D scenes (northern lights, ocean, mountains, neon sunset and more) run as live wallpapers, and each virtual desktop can have its own. The theme can follow sunrise and sunset, take its accent colour from your wallpaper, or come from a theme file ([format](docs/THEME_FILES.md)).
+
 Import your own videos into a wallpaper library, give each display its own file with Fill, Fit or Span, and rotate them in playlists: [illustrated walkthrough](docs/wallpaper-walkthrough.md).
 
 <p align="center">
