@@ -6,7 +6,7 @@ One local ticket per item, worked in this order (tracer bullets first). Status: 
 |---|---|---|---|
 | 0 | Phase 0 audit, wiki skeleton | none | done |
 | 1 | X3 Remove the cat | features-quick | done |
-| 2 | Fix C one settings catalog | fixes-update-wallpaper-search | todo |
+| 2 | Fix C one settings catalog | fixes-update-wallpaper-search | done (not tested on screen) |
 | 3 | Fix B live wallpaper tab | fixes-update-wallpaper-search | todo |
 | 4 | Fix A auto update matrix | fixes-update-wallpaper-search | todo |
 | 5 | Phase 1B security and bug hunt | security-and-bugs | todo |

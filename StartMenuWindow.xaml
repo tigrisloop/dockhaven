@@ -63,6 +63,13 @@
                     <Image x:Name="AppIcon" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality"
                            Loaded="IconChanged" DataContextChanged="IconContextChanged" />
                 </Grid>
+                <TextBlock Text="{Binding Kind}" DockPanel.Dock="Right" Margin="12,0,0,0" FontSize="11.5" Opacity="0.65" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers><DataTrigger Binding="{Binding Kind}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
                 <TextBlock Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
             </DockPanel>
         </DataTemplate>
