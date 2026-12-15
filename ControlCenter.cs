@@ -59,6 +59,7 @@ public sealed partial class ControlCenter : EdgePanel
     {
         var shown = Brightness.Current;
         _radiosReady ??= _radios.InitializeAsync();
+        _ = LoadDevicesAsync();   // the connected Bluetooth devices and their batteries: the card appears when they are known
         var work = new List<Task> { Brightness.RefreshAsync(), Task.Delay(480), _radiosReady };
         try { await Task.WhenAll(work); }
         catch (Exception ex)
@@ -149,15 +150,120 @@ public sealed partial class ControlCenter : EdgePanel
         Cards.Children.Add(top);
         if (_showNetworks) Cards.Children.Add(Keyed("networks", NetworksCard()));
 
-        Cards.Children.Add(Keyed("volume", VolumeCard()));
+        var cards = new Dictionary<string, FrameworkElement> { ["volume"] = VolumeCard() };
         var battery = BatteryStatus.Read();
         // Not read yet on a laptop (its screen has a brightness): the row keeps its place from the start, so the
         // panel does not jump when the level arrives.
         var level = Brightness.Current ?? (!Brightness.Known && battery is not null ? 100 : null);
-        if (level is { } shownLevel) Cards.Children.Add(Keyed("brightness", BrightnessCard(shownLevel)));
-        if (battery is { } state) Cards.Children.Add(Keyed("battery", BatteryCard(state)));
-        Cards.Children.Add(Keyed("keepawake", KeepAwakeCard()));
-        Cards.Children.Add(Keyed("shortcuts", Shortcuts()));
+        if (level is { } shownLevel) cards["brightness"] = BrightnessCard(shownLevel);
+        if (battery is { } state) cards["battery"] = BatteryCard(state);
+        if (_devices.Count > 0) cards["devices"] = DevicesCard();
+        cards["keepawake"] = KeepAwakeCard();
+        cards["shortcuts"] = Shortcuts();
+        // The user's order, and the cards they hid (edit mode shows those at the bottom so they can come back).
+        var layout = Layout();
+        var (shown, hidden) = ControlCenterLayout.Arrange(layout, [.. cards.Keys]);
+        foreach (var key in shown) Cards.Children.Add(Keyed(key, _editing ? EditFrame(key, cards[key], layout, [.. cards.Keys]) : cards[key]));
+        if (_editing) foreach (var key in hidden) Cards.Children.Add(Keyed(key, HiddenChip(key, layout, [.. cards.Keys])));
+        Cards.Children.Add(Keyed("edit", EditLink()));
+    }
+
+    // ---- Layout: edit mode (order and hide) ------------------------------------------------
+
+    /// <summary>The saved layout and how to save it (supplied by the main window, like <see cref="OpenAppSettings"/>).</summary>
+    public static Func<ControlCenterLayout?> LayoutSource { get; set; } = () => null;
+    public static Action<ControlCenterLayout> SaveLayout { get; set; } = _ => { };
+    private ControlCenterLayout? Layout() => LayoutSource();
+    private bool _editing;
+    private IReadOnlyList<DeviceBattery> _devices = [];
+
+    private static string CardName(string key) => UiText.Get("CcCard_" + key);
+
+    private FrameworkElement EditLink()
+    {
+        var link = new Button { Content = _editing ? UiText.Get("CcEditDone") : UiText.Get("CcEditLayout"), HorizontalAlignment = HorizontalAlignment.Center, Padding = new Thickness(12, 4, 12, 4) };
+        link.SetResourceReference(StyleProperty, "WidgetPillButton");
+        System.Windows.Automation.AutomationProperties.SetName(link, (string)link.Content);
+        link.Click += (_, _) => { _editing = !_editing; Refresh(); };
+        var host = new Grid { Width = CardWidth };
+        host.Children.Add(link);
+        return host;
+    }
+
+    /// <summary>A card with a small bar of "up", "down" and "hide" buttons over its top right corner.</summary>
+    private FrameworkElement EditFrame(string key, FrameworkElement card, ControlCenterLayout? layout, string[] present)
+    {
+        var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 4, 6, 0) };
+        void Add(string icon, string name, Action act, bool enabled = true)
+        {
+            var button = Ui.IconButton(Ui.Icon(icon, 11), (_, _) => { act(); Refresh(); }, name, 24, 22);
+            button.IsEnabled = enabled;
+            System.Windows.Automation.AutomationProperties.SetName(button, CardName(key) + ": " + name);
+            bar.Children.Add(button);
+        }
+        var (shown, _) = ControlCenterLayout.Arrange(layout, present);
+        var at = shown.ToList().IndexOf(key);
+        Add("IconArrowUp", UiText.Get("CcMoveUp"), () => SaveLayout(ControlCenterLayout.Move(layout, present, key, -1)), at > 0);
+        Add("IconArrowDown", UiText.Get("CcMoveDown"), () => SaveLayout(ControlCenterLayout.Move(layout, present, key, +1)), at >= 0 && at < shown.Count - 1);
+        if (key != ControlCenterLayout.Pinned) Add("IconClose", UiText.Get("CcHideCard"), () => SaveLayout(ControlCenterLayout.SetHidden(layout, present, key, true)));
+        var frame = new Grid();
+        frame.Children.Add(card);
+        frame.Children.Add(bar);
+        return frame;
+    }
+
+    private FrameworkElement HiddenChip(string key, ControlCenterLayout? layout, string[] present)
+    {
+        var button = new Button { Content = "＋  " + CardName(key), HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(12, 5, 12, 5) };
+        button.SetResourceReference(StyleProperty, "WidgetPillButton");
+        System.Windows.Automation.AutomationProperties.SetName(button, UiText.Format("CcShowCard", CardName(key)));
+        button.Click += (_, _) => { SaveLayout(ControlCenterLayout.SetHidden(layout, present, key, false)); Refresh(); };
+        var host = new Grid { Width = CardWidth };
+        host.Children.Add(button);
+        return host;
+    }
+
+    // ---- Bluetooth devices and their batteries ---------------------------------------------
+
+    private async Task LoadDevicesAsync()
+    {
+        if (!_radios.HasBluetooth) return;
+        IReadOnlyList<DeviceBattery> found;
+        try { found = await BluetoothBatteries.ReadAsync(); }
+        catch (Exception ex) when (ex is COMException or InvalidOperationException or UnauthorizedAccessException) { found = []; }
+        if (found.SequenceEqual(_devices)) return;
+        _devices = found;
+        Refresh();
+    }
+
+    private FrameworkElement DevicesCard()
+    {
+        var list = new StackPanel();
+        list.Children.Add(Ui.Text(UiText.Get("CcCard_devices"), 12.5, FontWeights.SemiBold));
+        foreach (var device in _devices.Take(6))
+        {
+            var icon = Ui.Icon(device.Kind switch { "mouse" => "IconMouse", "keyboard" => "IconKeyboard", "headphones" => "IconHeadphones", _ => "IconBluetooth" }, 15);
+            icon.Margin = new Thickness(0, 0, 10, 0);
+            var name = Ui.Text(device.Name, 12, brushKey: "TextPrimary");
+            name.TextTrimming = TextTrimming.CharacterEllipsis;
+            var percent = Ui.Text(UiText.Percent(device.Percent), 11.5, FontWeights.SemiBold);
+            percent.Width = 40;
+            percent.TextAlignment = TextAlignment.Right;
+            var bar = Ui.Bar(device.Percent, 54, 6, device.Percent <= 20 ? Ui.Solid("#FFFF453A") : On);
+            bar.VerticalAlignment = VerticalAlignment.Center;
+            bar.Margin = new Thickness(8, 0, 0, 0);
+            var row = new DockPanel { Margin = new Thickness(0, 7, 0, 0) };
+            DockPanel.SetDock(icon, Dock.Left);
+            DockPanel.SetDock(percent, Dock.Right);
+            DockPanel.SetDock(bar, Dock.Right);
+            row.Children.Add(icon);
+            row.Children.Add(percent);
+            row.Children.Add(bar);
+            row.Children.Add(name);
+            System.Windows.Automation.AutomationProperties.SetName(row, device.Name + ", " + UiText.Format("BtBattery", UiText.Percent(device.Percent)));
+            list.Children.Add(row);
+        }
+        return Glass(list, new Thickness(16, 10, 16, 12), 16);
     }
 
     private static FrameworkElement Keyed(string key, FrameworkElement card)

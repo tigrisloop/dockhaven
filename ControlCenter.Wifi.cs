@@ -38,6 +38,7 @@ public sealed partial class ControlCenter
 
     protected override void OnHidden()
     {
+        _editing = false;
         _showNetworks = false;
         _passwordFor = null;
         _joinMessage = null;

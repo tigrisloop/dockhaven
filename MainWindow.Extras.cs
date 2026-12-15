@@ -50,6 +50,8 @@ public partial class MainWindow
         for (var i = 0; i < 9; i++)
             RegisterHotKey(_extrasHandle, HotkeyProfileFirst + i, ModControl | ModAlt | ModShift | ModNoRepeat, (uint)(0x31 + i));
         ControlCenter.OpenAppSettings = () => OpenSettings_Click(this, new RoutedEventArgs());
+        ControlCenter.LayoutSource = () => _preferences.Current.ControlCenterLayout;
+        ControlCenter.SaveLayout = layout => SavePreferences(_preferences.Current with { ControlCenterLayout = layout });
         _downloadsPopup = new WidgetPopup(DownloadsButton);
         _downloadsPopup.Closed += (_, _) => _autoHideController?.EvaluateState();
         AppGridWindow.PinToDock = (target, name) => AddShortcuts([target], name);
@@ -139,6 +141,8 @@ public partial class MainWindow
         _memoryTrim.Stop();
         OverlayWindow.AnyClosed -= TrimMemory;
         ControlCenter.OpenAppSettings = ((App)Application.Current).ShowSettings;
+        ControlCenter.LayoutSource = () => null;
+        ControlCenter.SaveLayout = _ => { };
         AppGridWindow.PinToDock = null;
         AppGridWindow.IsPinned = null;
         if (_extrasHandle != 0)
