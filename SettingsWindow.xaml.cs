@@ -169,6 +169,7 @@ public partial class SettingsWindow : Window
         ShowWallpaperName(settings.LiveWallpaperPath);
         ShowDesktopWallpaper(settings);
         ShowWorkspaces(settings);
+        ShowPlugins(settings);
         BatterySaverAutoToggle.IsChecked = settings.BatterySaverAuto;
         DockhavenStartChoice.IsChecked = !settings.UseWindowsStart;
         WindowsStartChoice.IsChecked = settings.UseWindowsStart;

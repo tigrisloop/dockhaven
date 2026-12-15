@@ -26,6 +26,7 @@ internal static class QuickSearchActions
 
     internal static IEnumerable<(Entry Action, string Title, int Rank)> Find(string query, CompareInfo compare) =>
         FindWorkspaces(query, compare)
+            .Concat(Plugins.FindSearch(query, compare))
             .Concat(SettingsCatalog.Find(query, compare).Select(m => (new Entry(() => m.Title, m.Item.Icon, m.Item.Target, m.Item.Kind), m.Title, m.Rank)))
             .Concat(WindowsCommands.Find(query, compare).Select(m =>
                 (new Entry(() => m.Title, m.Command.Icon, CommandPrefix + m.Command.Id, SettingsKind.Command), m.Title, m.Rank)));
