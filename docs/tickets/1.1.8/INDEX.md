@@ -1,0 +1,16 @@
+# 1.1.8 tickets
+
+One local ticket per item, worked in this order (tracer bullets first). Status: todo / doing / done / not tested.
+
+| Order | Ticket | Branch | Status |
+|---|---|---|---|
+| 0 | Phase 0 audit, wiki skeleton | none | done |
+| 1 | X3 Remove the cat | features-quick | todo |
+| 2 | Fix C one settings catalog | fixes-update-wallpaper-search | todo |
+| 3 | Fix B live wallpaper tab | fixes-update-wallpaper-search | todo |
+| 4 | Fix A auto update matrix | fixes-update-wallpaper-search | todo |
+| 5 | Phase 1B security and bug hunt | security-and-bugs | todo |
+| 6 | 1, 3, 4, 5, 6, 7, 11, 12 quick wins | features-quick | todo |
+| 7 | 2, 8, 9, 10, 13, 15, 17, 18, 19, X1, X2, X4, X5, X6, X7 medium | features-medium | todo |
+| 8 | 14 Workspaces, 20 Plugin SDK | features-large | todo |
+| 9 | Final pass, test report 1.1.8 | release/1.1.8 | todo |

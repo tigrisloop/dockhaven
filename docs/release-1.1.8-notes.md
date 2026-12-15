@@ -1,0 +1,87 @@
+# Dockhaven 1.1.8 release notes (work in progress)
+
+Job: 3 fixes, security review and bug hunt, 19 features, 7 extras (see the job prompt "Dockhaven 1.1.8 Update Plan"). Everything stays local: no push, no tag, no PR, no GitHub posts.
+
+## Where this work lives
+
+- Repo: the scratch checkout `...\2026-11-30-suggest-features-to-add-to-76394d75\Dockhaven` (origin tigrisloop/dockhaven). The 1.1.8 work is in its own worktree `...\Dockhaven 1.1.8` on branch `release/1.1.8`, cut from `origin/main` = `7e046c7` (release 1.1.7).
+- Local `main` in the scratch repo is stale (136 commits behind) and holds 50 uncommitted files of other work. It was **not touched**. The memory note that says "work only in Cloude Projects\Dockhaven" is out of date: that clone is at 1.1.4 and does not contain 1.1.7. Final push commands name the scratch repo.
+- `release/1.1.8` has no upstream set (so a plain `git push` cannot go anywhere by accident).
+
+## Baseline on the untouched 1.1.7 base (with only the version bump)
+
+| Gate | Result |
+|---|---|
+| `dotnet build -c Release` | 0 warnings, 0 errors |
+| `dotnet test Tests/Dockhaven.Tests.csproj -c Release` | 581 passed, 0 failed |
+| `python tools/check_lang.py` | 37 language files, 0 problems, 30 notes (plural texts not written yet) |
+| `Dockhaven.exe --check` | not run yet (see "Decisions": it drives real windows and Abbas's live dock must not be touched) |
+
+## Unreleased work found next to 1.1.7 (not in this release, not merged)
+
+Four local branches in the scratch repo have commits that are not in `origin/main`:
+`feat/alttab-quality` (2), `feat/network-drives` (1), `feat/usb-eject-autohide` (2), `feat/start-menu-modern` (2). Start menu and Alt+Tab work overlap with Fix C (Start search). They were left alone. See Decisions.
+
+## Phase 0 audit
+
+Status column: exists / partly / missing, from reading the code at `7e046c7`. "Verify" means the job says only to check it.
+
+| # | Name | Status | Files | Plan |
+|---|---|---|---|---|
+| 1 | Notification count badges | partly | Services/NativeWindowTracker.cs, Models/TrackedWindow.cs, Models/DockApp.cs, MainWindow.xaml(.cs), Services/Notifications/NotificationFeed.cs, Tests/NotificationBadgeTests.cs | Count per AppId from NotificationFeed, reuse `NotificationList.BadgeText`, keep dot for flashing windows |
+| 2 | Folder stacks | partly | MainWindow.Shortcuts.cs (DockSurface_Drop), Widgets/FolderWidget.cs | Per-folder "show as stack" popup reusing the folder grid |
+| 3 | Drop file on app icon | exists | Services/DockItemDrop.cs, MainWindow.xaml.cs, DockSettings.DropOnDockItems | Verify only |
+| 4 | Force quit | exists | MainWindow.xaml (Tag TerminateDockApp), MainWindow.xaml.cs | Verify only |
+| 5 | Window hopper (scroll) | exists | MainWindow.xaml.cs DockApp_MouseWheel, WindowPlacement.Cycle, DockWindow.cs | Verify on extra-display docks |
+| 6 | System commands in search | partly | StartMenuWindow.xaml.cs (lock, sleep, restart, shutdown with confirm), MainWindow.Shortcuts.cs (empty bin menu), Services/QuickSearchActions.cs (none of these) | One shared command list for Start and Quick Search; add sign out, hibernate (if available), empty bin; confirm first |
+| 7 | Web search keywords | missing | Overlays.cs, Services/QuickSearchActions.cs | New keyword store + Settings editor |
+| 8 | Light/dark by sunset | missing | Services/PrayerTimes.cs and weather have sun times but ThemeManager has no auto mode | Local sunrise/sunset formula + Automatic theme |
+| 9 | Accent from wallpaper | missing | Services/ThemeManager.cs, Services/LiveWallpaper.cs | Off-by-default setting, WCAG AA guard |
+| 10 | Sub-docks | partly | Widgets/AppGroupWidget.cs | Decide extend vs new kind (ADR) |
+| 11 | Always on top | missing | only TopBarWindow.cs / TaskbarReplacementSession.cs use topmost | Menu item in dock icon menu and DockWindow.Actions.cs BuildAppMenu |
+| 12 | Keep Awake | missing | none | ControlCenter + tray toggle, SetThreadExecutionState |
+| 13 | Per-app rules | partly | Preferences.WindowRules (AppWindowRule), Services/WindowPlacement.cs, Services/HiddenApps.cs | Extend rule with hide-from-dock and auto-hide dock |
+| 14 | Workspaces | missing | Services/WindowPlacement.cs to reuse | New store + launcher via ShortcutPolicy |
+| 15 | Monitor brightness widget | partly (service exists) | Services/MonitorBrightness.cs, ControlCenter.cs | Widget only, no second implementation |
+| 17 | Screen text extractor | partly | Services/ClipboardOcr.cs (no region capture) | Region overlay + hotkey + Quick Search command |
+| 18 | Wallpaper per virtual desktop | partly | Services/VirtualDesktops.cs (reads CurrentVirtualDesktop), wallpaper library | Per-desktop choice + switch |
+| 19 | Shareable theme files | missing | Services/ThemeStyles.cs, ThemeManager.cs | Versioned JSON, validated, preview and undo |
+| 20 | Plugin SDK | missing | none | docs/PLUGIN_SDK.md first, declarative JSON v1 only |
+| X1 | Bluetooth toast + battery | partly | Services/Widgets/BluetoothBatteries.cs, UsbToast.cs, Services/UsbDeviceWatcher.cs | Share the toast card, one battery source |
+| X2 | Control Center redesign | partly | ControlCenter.cs, ControlCenter.Wifi.cs, Widgets/ControlCenterWidget.cs | New module grid with edit mode; keep every function |
+| X3 | Remove the cat | exists (to delete) | Services/DockCat.cs, DockEffects.cs ("pet"), Models/DockSettings.cs (CatCoat, CatActivity), SettingsWindow.GlassCat.cs, Tests/CatBrainTests.cs, CatCoatTests.cs, ScreenReaderAuditTests.cs | Delete first (subtract before add), keep old settings loading |
+| X4 | Ten 3D wallpapers | missing | Services/LiveWallpaper.cs (user videos only) | WebGL scenes, offline, licence list |
+| X5 | Open/close animations | partly | Services/GenieAnimator.cs (minimize/restore), icon bounce in MainWindow.xaml.cs | Choices for open and close; close is hard (window already gone) |
+| X6 | Modern brand icons | partly | Preferences.CustomIcons, SettingsWindow.DockFeatures.cs | Bundled set, matching, Original by default |
+| X7 | World clocks, any city | partly | Widgets/WorldClockWidget.cs (16 fixed cities, 3 shown), Widgets/ClockWidget.cs, CityPicker.cs, Tests/CitySearchTests.cs | Offline city list + search in the clock card |
+| A | Fix A: auto update | partly | App.Updates.cs, Services/ReleaseUpdate.cs, Services/DeElevatedLauncher.cs, Checks.Updater.cs, Tests/UpdateElevationTests.cs | Matrix + root causes; many cells need a person |
+| B | Fix B: live wallpaper settings | unknown symptom | SettingsWindow.WallpaperLibrary.cs, WallpaperLibraryPanel.cs, Services/LiveWallpaper.cs | Reproduce first |
+| C | Fix C: all Settings and Control Panel items | partly | StartMenuWindow.xaml.cs (_settings, 5 entries), Services/QuickSearchActions.cs (about 12) | One SettingsCatalog |
+
+Not in the job: feature 16 (browser bookmarks).
+
+## Findings that change the plan
+
+1. Control Panel enumeration. `Shell.Application.Namespace` on `shell:::{21EC2020-3AEA-1069-A2DD-08002B30309D}`, `{26EE0668-...}\0`, `shell:ControlPanelFolder` and `ssfCONTROLS` all returned 0 items in this session. Reading the shell folder cannot be relied on here, so Fix C will use a curated list of canonical names (`control.exe /name Microsoft.X`) and `ms-settings:` pages, with localized names written by hand in en/tr/ar.
+2. Open issue #24 (Windows 10 tester, 1.1.6): "animations not working" on build 19045; the maintainer already asked which animation. Relevant to Extra 5 and Fix A/B on Windows 10. Backup/Restore was restored in 1.1.7. Issue #8 asks for Windows 10 testing. No Windows 10 PC is available here, so Windows 10 stays "not tested".
+3. `tools/translate.py` uses the public Google Translate web endpoint (needs internet, no key). Strings are app UI text only.
+
+## Developer tools from the job prompt (pinned commits fetched, not installed)
+
+Each repo was fetched at the pinned commit into a scratch folder outside the repo and its licence checked (all three MIT): mattpocock/skills `665a2d0`, garrytan/gstack `c2a5f2a`, backnotprop/pstack `58ed5ba`. None is installed into Dockhaven, the installer or the release.
+
+- Skills added during a session do not appear in this session's Skill tool, so the methods are applied by hand (failing test first, root cause first, review each diff, blast-radius check before removing code).
+- gstack's `setup` downloads Bun and writes into the host skills folder. That is a global change the job forbids, so it is **not run**; `/review`, `/health`, `/test-audit`, `/careful` are done by hand and recorded here.
+- Not run here: any tool step that would push, open a PR or deploy.
+
+## Decisions for Abbas
+
+1. Base: `release/1.1.8` is cut from `origin/main` (`7e046c7`), not from the stale local `main`.
+2. The four unmerged branches (`feat/alttab-quality`, `feat/network-drives`, `feat/usb-eject-autohide`, `feat/start-menu-modern`) are not part of 1.1.8. Tell me if they should be merged first; the Start menu one overlaps Fix C.
+3. `--check` launches real windows. It will only be run with an isolated settings folder and a separate AppId, never against your running dock.
+4. Control Panel list is curated, not read from the shell (see finding 1).
+5. gstack is not installed (see above).
+
+## Release log
+
+Entries are added per phase below: what changed, what was verified, what could NOT be tested, manual steps.
