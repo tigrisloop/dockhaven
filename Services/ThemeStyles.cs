@@ -83,7 +83,24 @@ public static class ThemeStyles
             ["#FFB3DDC4", "#FF226A43", "#FFEFF9E7"])
     ];
 
-    public static ThemeStyle Find(string? id) => All.FirstOrDefault(s => s.Id == id) ?? All[0];
+    private static ThemeStyle[] _custom = [];
+    private static ThemeStyle? _preview;
+
+    /// <summary>The looks the user imported and kept (from the settings file).</summary>
+    public static IReadOnlyList<ThemeStyle> Custom => _custom;
+
+    /// <summary>Every look the user can pick: the built-in ones, then the imported ones.</summary>
+    public static IEnumerable<ThemeStyle> Available => All.Concat(_custom);
+
+    internal static void SetCustom(IReadOnlyList<ThemeFile>? themes) =>
+        _custom = (ThemeFile.CleanList(themes) ?? []).Select(theme => theme.ToStyle()).ToArray();
+
+    /// <summary>A theme being tried before it is kept: found by <see cref="Find"/> but never saved.</summary>
+    internal static void SetPreview(ThemeStyle? style) => _preview = style;
+    internal static ThemeStyle? Preview => _preview;
+
+    public static ThemeStyle Find(string? id) =>
+        All.FirstOrDefault(s => s.Id == id) ?? _custom.FirstOrDefault(s => s.Id == id) ?? (_preview is { } p && p.Id == id ? p : null) ?? All[0];
 
     /// <summary>The overlay for <paramref name="style"/>, or null for Glass (the palette alone).</summary>
     public static ResourceDictionary? Overlay(ThemeStyle style)

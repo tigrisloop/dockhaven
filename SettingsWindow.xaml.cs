@@ -61,6 +61,7 @@ public partial class SettingsWindow : Window
         Closed += (_, _) =>
         {
             _preferences.Changed -= Preferences_Changed;
+            EndTrying();
             if (_source is { IsDisposed: false }) _source.RemoveHook(WindowProc);
             RestoreGlassQuality();
             ThemeManager.SetSurfaceOpacity(_preferences.Current.SurfaceOpacity);
@@ -96,8 +97,7 @@ public partial class SettingsWindow : Window
         _initializing = false;
         // The look (dark or light, and the theme) changes the dock at once, without Apply: one tap shows it on the
         // real dock, which is how a theme is judged.
-        foreach (var choice in StylePicker.Children.OfType<System.Windows.Controls.RadioButton>())
-            choice.Checked += (_, _) => SaveLook(_preferences.Current with { Style = (string)choice.Tag }, _applied with { Style = (string)choice.Tag });
+        HookStyleChoices();
         DarkTheme.Checked += (_, _) => SaveLook(_preferences.Current with { Theme = AppTheme.Dark }, _applied with { Theme = AppTheme.Dark });
         LightTheme.Checked += (_, _) => SaveLook(_preferences.Current with { Theme = AppTheme.Light }, _applied with { Theme = AppTheme.Light });
         UpdateApplyState();
@@ -191,6 +191,7 @@ public partial class SettingsWindow : Window
         var style = ThemeStyles.Find(settings.Style).Id;
         foreach (var choice in StylePicker.Children.OfType<System.Windows.Controls.RadioButton>())
             choice.IsChecked = (string)choice.Tag == style;
+        UpdateThemeButtons();
         var widgets = settings.WidgetOptions;
         _widgetOrder.Clear();
         _widgetOrder.AddRange(widgets.EffectiveOrder);
@@ -266,6 +267,7 @@ public partial class SettingsWindow : Window
 
     private void Preferences_Changed(object? sender, EventArgs e)
     {
+        if (_reapplying) return;
         if (_applied.Language != _preferences.Current.Language)
         {
             foreach (var choice in StylePicker.Children.OfType<System.Windows.Controls.RadioButton>())
@@ -487,7 +489,7 @@ public partial class SettingsWindow : Window
     /// <summary>One chip per look: a tiny dock in its colours (its strip, its edge, four app squares) and its name.</summary>
     private void BuildStylePicker()
     {
-        foreach (var look in ThemeStyles.All)
+        foreach (var look in ThemeStyles.Available)
         {
             var dots = MiniDock(look);
             var content = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };

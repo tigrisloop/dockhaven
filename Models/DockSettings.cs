@@ -132,7 +132,9 @@ public sealed record DockSettings(
     // Quick Search web keywords. Null: never changed, so the defaults (g, yt, w) apply; an empty list: the user removed them all.
     IReadOnlyList<Dockhaven.Services.WebKeyword>? WebKeywords = null,
     // Dark at night, light by day (sunrise and sunset at the saved city). Off by default.
-    bool ThemeBySun = false)
+    bool ThemeBySun = false,
+    // Looks imported from theme files (colours only; checked again every time the settings load). Null: none.
+    IReadOnlyList<Dockhaven.Services.ThemeFile>? CustomThemes = null)
 {
     /// <summary>Animations as they really run: off while the battery saver is active.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

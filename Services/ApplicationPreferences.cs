@@ -13,6 +13,7 @@ public sealed class ApplicationPreferences
     {
         _store = store;
         (Current, LoadError) = store.Load();
+        ThemeStyles.SetCustom(Current.CustomThemes);
     }
 
     public string? Save(DockSettings settings)
@@ -25,6 +26,7 @@ public sealed class ApplicationPreferences
         // Glass quality depends on the battery saver, so set the saver first or the materials are built with the old power state.
         PowerSaver.Configure(settings.BatterySaver, settings.BatterySaverAuto);
         GlassQuality.Set(settings.GlassQuality);
+        ThemeStyles.SetCustom(settings.CustomThemes);
         ThemeManager.Apply(AutoTheme.Effective(settings), settings.SurfaceOpacity, settings.Style);
         Changed?.Invoke(this, EventArgs.Empty);
         return null;

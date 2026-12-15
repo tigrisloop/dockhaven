@@ -257,6 +257,24 @@
                                     <TextBlock Text="{local:Loc LookStyle}" Style="{StaticResource SettingsChoiceLabel}" VerticalAlignment="Center" />
                                 </DockPanel>
                                 <WrapPanel x:Name="StylePicker" Margin="-3,0" />
+                                <WrapPanel Margin="0,6,0,0">
+                                    <Button x:Name="ThemeImportButton" Content="{local:Loc ThemeImport}" Style="{StaticResource SettingsButton}" Click="ThemeImport_Click" Margin="0,0,8,4"
+                                            AutomationProperties.Name="{local:Loc ThemeImport}" />
+                                    <Button x:Name="ThemeExportButton" Content="{local:Loc ThemeExport}" Style="{StaticResource SettingsButton}" Click="ThemeExport_Click" Margin="0,0,8,4"
+                                            AutomationProperties.Name="{local:Loc ThemeExport}" />
+                                    <Button x:Name="ThemeRemoveButton" Content="{local:Loc ThemeRemove}" Style="{StaticResource SettingsButton}" Click="ThemeRemove_Click" Margin="0,0,8,4"
+                                            Visibility="Collapsed" AutomationProperties.Name="{local:Loc ThemeRemove}" />
+                                </WrapPanel>
+                                <Border x:Name="ThemePreviewBar" Visibility="Collapsed" CornerRadius="8" Padding="10,8" Margin="0,4,0,0" BorderThickness="1"
+                                        BorderBrush="{DynamicResource WidgetTileStroke}" Background="{DynamicResource WidgetTileFill}">
+                                    <DockPanel>
+                                        <Button x:Name="ThemeUndoButton" DockPanel.Dock="Right" Content="{local:Loc ThemeUndo}" Style="{StaticResource SettingsButton}" Click="ThemeUndo_Click"
+                                                Margin="8,0,0,0" AutomationProperties.Name="{local:Loc ThemeUndo}" />
+                                        <Button x:Name="ThemeKeepButton" DockPanel.Dock="Right" Content="{local:Loc ThemeKeep}" Style="{StaticResource SettingsButton}" Click="ThemeKeep_Click"
+                                                Margin="8,0,0,0" AutomationProperties.Name="{local:Loc ThemeKeep}" />
+                                        <TextBlock x:Name="ThemePreviewText" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                </Border>
                                 <TextBlock Text="{local:Loc LookStyleHint}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" FontSize="12" Margin="0,8,0,0" />
                             </StackPanel></Border>
                             <Border Style="{StaticResource SettingsChoiceRow}"><StackPanel>

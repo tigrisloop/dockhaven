@@ -195,7 +195,7 @@ public partial class MainWindow
         }
         // Looks: Glass follows the dark/light choice above, the others bring their own colours.
         theme.Items.Add(new Separator());
-        foreach (var look in ThemeStyles.All)
+        foreach (var look in ThemeStyles.Available)
         {
             var item = Item(look.Name, null, ThemeStyles.Find(current.Style).Id == look.Id);
             item.Click += (_, _) => SavePreferences(_preferences.Current with { Style = look.Id });
