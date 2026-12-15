@@ -69,6 +69,7 @@ public class ClockLayoutTests
             var original = TimeFormat.ClockStyle;
             try
             {
+                TestApplication.Ensure();
                 var widget = new Dockhaven.Widgets.ClockWidget();
                 // WidgetTileButton fixes the height at the dock cell height.
                 widget.View.Height = 44;

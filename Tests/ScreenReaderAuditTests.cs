@@ -42,8 +42,7 @@ public class ScreenReaderAuditTests
             try
             {
                 SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext());
-                var app = new App();
-                app.InitializeComponent();
+                var app = TestApplication.Ensure();
                 foreach (var d in new[] { "Design/Palettes/Dark.xaml", "Design/SettingsControls.xaml" })
                     app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"pack://application:,,,/Dockhaven;component/{d}") });
                 var bar = new WidgetBar();
