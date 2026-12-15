@@ -258,6 +258,10 @@ internal sealed partial class DockWindow : Window
             button.Content = layer;
             button.ContextMenu = new();
             button.ContextMenuOpening += (_, _) => BuildAppMenu(button.ContextMenu, pin, pinned);
+            // The same "drop files on a dock icon to open them with that app" the main dock has (setting: Drop on dock items).
+            button.AllowDrop = true;
+            button.DragOver += (_, e) => { if (_app.FeaturePreferences.Current.DropOnDockItems) DockItemDrop.DragOver(e, new Models.DockApp(pin.Name, pin.Target)); };
+            button.Drop += (_, e) => { if (_app.FeaturePreferences.Current.DropOnDockItems) DockItemDrop.Drop(e, new Models.DockApp(pin.Name, pin.Target)); };
             AutomationProperties.SetName(button, Label(pin));
             _buttons.Add((pin, button, dot));
             _items.Children.Add(button);

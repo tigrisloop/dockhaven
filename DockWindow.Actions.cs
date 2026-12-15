@@ -143,6 +143,12 @@ internal sealed partial class DockWindow
             {
                 foreach (var window in Windows(pin)) NativeWindowTracker.RequestClose(window.Handle);
             });
+        if (Windows(pin).Any() && File.Exists(pin.Target))
+            Add(menu, UiText.Get("Terminate"), () =>
+            {
+                var result = ProcessTermination.Run(pin.Target, pin.Name);
+                if (ProcessTermination.MessageKey(result) is { } key) Widgets.Ui.ShowHud("IconTerminate", UiText.Get(key));
+            });
     }
 
     private void MovePin(int index, int direction) => _app.Change(() =>

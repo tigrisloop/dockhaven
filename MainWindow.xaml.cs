@@ -1772,76 +1772,13 @@ public partial class MainWindow : Window
 
     private void TerminateDockApp_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not MenuItem { CommandParameter: string executablePath })
-        {
-            return;
-        }
-
-        var (processes, inaccessibleCount) = FindProcessesForExecutable(executablePath);
-        if (processes.Count == 0)
-        {
-            ShowStatus(inaccessibleCount == 0
-                ? "Uygulamanın çalışan süreci bulunamadı."
-                : "Uygulama süreçlerine erişilemiyor; uygulama yöneticisi iznini denetleyin.");
-            return;
-        }
-
+        if (sender is not MenuItem { CommandParameter: string executablePath }) return;
         var appName = _pinnedApps.FirstOrDefault(app =>
             string.Equals(app.ExecutablePath, executablePath, StringComparison.OrdinalIgnoreCase))?.Name
             ?? Path.GetFileNameWithoutExtension(executablePath);
-        var confirmation = MessageBox.Show(
-            UiText.Format("TerminatePrompt", appName, processes.Count),
-            UiText.Get("TerminateTitle"),
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning,
-            MessageBoxResult.No);
-        if (confirmation != MessageBoxResult.Yes)
-        {
-            DisposeProcesses(processes);
-            return;
-        }
-
-        var terminatedCount = 0;
-        var failedCount = inaccessibleCount;
-        foreach (var process in processes)
-        {
-            try
-            {
-                if (process.Id == Environment.ProcessId)
-                {
-                    failedCount++;
-                    continue;
-                }
-
-                process.Kill(entireProcessTree: true);
-                terminatedCount++;
-            }
-            catch (InvalidOperationException)
-            {
-                // The process exited while the menu command was running.
-            }
-            catch (Win32Exception)
-            {
-                failedCount++;
-            }
-            finally
-            {
-                process.Dispose();
-            }
-        }
-
-        if (failedCount == 0 && terminatedCount > 0)
-        {
-            ClearStatus();
-        }
-        else if (terminatedCount == 0)
-        {
-            ShowStatus("Uygulama süreçleri sonlandırılamadı. Yetkiyi ve uygulamanın tekrar başlamadığını denetleyin.");
-        }
-        else
-        {
-            ShowStatus("Bazı uygulama süreçleri sonlandırılamadı.");
-        }
+        var result = ProcessTermination.Run(executablePath, appName);
+        if (ProcessTermination.MessageKey(result) is { } key) ShowStatus(UiText.Get(key));
+        else if (result == ProcessTermination.Result.Ended) ClearStatus();
     }
 
     // Widgets live in the top bar now; it sizes itself, the dock only learns whether it has any.
@@ -1977,37 +1914,8 @@ public partial class MainWindow : Window
         }
     }
 
-    private static (List<Process> Processes, int InaccessibleCount) FindProcessesForExecutable(string executablePath)
-    {
-        var matchingProcesses = new List<Process>();
-        var inaccessibleCount = 0;
-        var processName = Path.GetFileNameWithoutExtension(executablePath);
-        foreach (var process in Process.GetProcessesByName(processName))
-        {
-            try
-            {
-                if (string.Equals(process.MainModule?.FileName, executablePath, StringComparison.OrdinalIgnoreCase))
-                {
-                    matchingProcesses.Add(process);
-                }
-                else
-                {
-                    process.Dispose();
-                }
-            }
-            catch (Win32Exception)
-            {
-                inaccessibleCount++;
-                process.Dispose();
-            }
-            catch (InvalidOperationException)
-            {
-                process.Dispose();
-            }
-        }
-
-        return (matchingProcesses, inaccessibleCount);
-    }
+    private static (List<Process> Processes, int InaccessibleCount) FindProcessesForExecutable(string executablePath) =>
+        ProcessTermination.Find(executablePath);
 
     private static void DisposeProcesses(IEnumerable<Process> processes)
     {

@@ -1253,5 +1253,9 @@
  "WebSearchRow": "Search {1} for {0}",
  "WebSearchKind": "Web search",
  "WebKeywordsProblem.one": "{0} line is not valid and is ignored",
- "WebKeywordsProblem.other": "{0} lines are not valid and are ignored"
+ "WebKeywordsProblem.other": "{0} lines are not valid and are ignored",
+ "TerminateNotRunning": "No running process of this app was found.",
+ "TerminateNoAccess": "The app's processes cannot be reached; it may be running as administrator.",
+ "TerminateNoneEnded": "The app's processes could not be ended. Check permissions.",
+ "TerminateSomeEnded": "Some of the app's processes could not be ended."
 }
