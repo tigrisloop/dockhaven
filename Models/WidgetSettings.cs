@@ -36,20 +36,24 @@ public static class WidgetIds
     public const string Shelf = "shelf";
     public const string UsbEject = "usbeject";
     public const string Desktops = "desktops";
+    public const string Brightness = "brightness";
 
     public static readonly IReadOnlyList<string> All =
         [Media, Weather, Clock, Battery, AiLimits, System, QuickControls, Folder, Search, Colors, AppVolume, Focus, WorldClock, Todo, Tools,
          Profile, Currency, Stopwatch, Note, AppGroup, Progress, Reminder, VoiceMemo, Clipboard, Nas, Prayer, Calculator, Internet,
-         Shelf, Desktops, UsbEject, Tray, Notifications, ControlCenter];
+         Shelf, Desktops, UsbEject, Brightness, Tray, Notifications, ControlCenter];
 
     public static readonly IReadOnlyList<string> NewDockWidgets = [Shelf, Desktops, UsbEject];
+
+    /// <summary>Widgets added in 1.1.8 (layout revision 8): off for everyone who already has a layout.</summary>
+    public static readonly IReadOnlyList<string> AddedIn118 = [Brightness];
     public static readonly IReadOnlyList<string> DockExtras = [AppGroup, .. NewDockWidgets];
 
     /// <summary>Widgets of the second batch: they start hidden (in the add list), so the dock does not overflow.</summary>
     public static readonly IReadOnlyList<string> SecondBatch = [Currency, Stopwatch, Note, AppGroup, Progress, Reminder, VoiceMemo];
 
     /// <summary>Widgets added after the first release; they start hidden in the default profile.</summary>
-    public static readonly IReadOnlyList<string> Added = [Folder, Search, Colors, AppVolume, Focus, WorldClock, Todo, Tools, Notifications, ControlCenter, Clipboard, Nas, Prayer, Calculator, Internet, .. SecondBatch, .. NewDockWidgets];
+    public static readonly IReadOnlyList<string> Added = [Folder, Search, Colors, AppVolume, Focus, WorldClock, Todo, Tools, Notifications, ControlCenter, Clipboard, Nas, Prayer, Calculator, Internet, .. SecondBatch, .. NewDockWidgets, .. AddedIn118];
 
     /// <summary>
     /// Tiles that repeat something always at hand (the dock bell; Quick controls opens the Control Center).
@@ -107,8 +111,8 @@ public sealed record WidgetSettings(
     /// </summary>
     public static WidgetSettings Default { get; } = new(
         Hidden: ["appvolume", "colors", "currency", "desktops", "focus", "folder", "nas", "note", "profile", "progress", "quick", "reminder", "search",
-                 "shelf", "stopwatch", "todo", "tools", "usbeject", "voicememo", "worldclock", "clipboard", "media", "battery", "ai", "appgroup", "weather"],
-        WeatherCity: "Baghdad", ShowSeconds: false, NotificationBanners: false, LayoutRevision: 7, PrayerCity: "Baghdad", PrayerMethod: 3);
+                 "shelf", "stopwatch", "todo", "tools", "usbeject", "voicememo", "worldclock", "clipboard", "media", "battery", "ai", "appgroup", "weather", "brightness"],
+        WeatherCity: "Baghdad", ShowSeconds: false, NotificationBanners: false, LayoutRevision: 8, PrayerCity: "Baghdad", PrayerMethod: 3);
 
     [System.Text.Json.Serialization.JsonIgnore]
     public IReadOnlyList<string> EffectiveOrder

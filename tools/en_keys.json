@@ -1284,5 +1284,11 @@
  "ThemeProblemContrast": "The colour “{0}” is hard to read on “{1}”: it needs a contrast of at least {2}:1.",
  "AppRulesMenu": "App rules",
  "AppRuleHideFromDock": "Hide from the dock",
- "AppRuleDockAwayInFront": "Hide the dock while this app is in front"
+ "AppRuleDockAwayInFront": "Hide the dock while this app is in front",
+ "Widget_brightness": "Display brightness",
+ "WidgetDescription_brightness": "One brightness slider for every display: the laptop panel and external monitors that support DDC/CI.",
+ "BrightnessReading": "Reading displays…",
+ "BrightnessNone": "No brightness controls found. Turn on DDC/CI on external monitors and check the connection.",
+ "BrightnessOf": "Brightness of {0}",
+ "BrightnessFailed": "{0} did not accept the change."
 }
