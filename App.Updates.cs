@@ -132,7 +132,7 @@ public partial class App
             JsonException or InvalidOperationException or KeyNotFoundException or FormatException or OperationCanceledException or Win32Exception)
         {
             AppLog.Write($"Update failed: {ex.GetType().Name}: {ex.Message}");
-            if (!_exiting && !background && (owner is not null || approved) && DeElevatedLauncher.FailureTextKey(ex, scope, elevated) is { } reasonKey)
+            if (!_exiting && !background && (owner is not null || approved) && DeElevatedLauncher.FailureTextKey(ex, approved ? scope : null, elevated) is { } reasonKey)
                 Show(UiText.Get(reasonKey));
             else if (!_exiting && !background && (owner is not null || approved))
                 Show(elevated

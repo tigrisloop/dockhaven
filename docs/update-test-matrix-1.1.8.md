@@ -22,7 +22,7 @@ Windows 10 22H2 and Windows 11 23H2/24H2/25H2 columns: only Windows 11 25H2 (bui
 - With UAC off or the built-in Administrator, the process token has no linked standard token. `ReadLinkedToken` raised "No linked standard-user token" and the user saw "Reopen Dockhaven without administrator privileges", which cannot be done on that PC. Now it raises `UpdateHandoffException(NoStandardToken)` (Windows error 1312) and shows the right advice.
 - A different administrator than the signed-in user failed `RequireSameStandardLogon` with the same wrong advice. Now `DifferentUser`.
 - A failed or declined prompt for an all-users install showed "could not check or prepare the update". Now it explains the administrator approval.
-- Not changed on purpose: digest and size checks, the file-transfer guard, the pipe and token checks. No UAC bypass.
+- The administrator-approval message only shows after the user approved the update, so a failed check is not blamed on it. Not changed on purpose: digest and size checks, the file-transfer guard, the pipe and token checks. No UAC bypass.
 
 ## Manual test sheet (needs a person)
 

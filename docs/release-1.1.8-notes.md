@@ -124,7 +124,7 @@ Changed:
 - Declined or failed administrator prompt on an all-users install: now a message about administrator approval; the old version keeps running (it already did).
 - The log line now names the exception type.
 Kept as is: digest and size checks, file-transfer guard, pipe ACLs, token checks, no UAC bypass.
-Verified: build 0 warnings; 598 tests pass (9 new in `Tests/UpdateFailureMessageTests.cs`); `Dockhaven.exe --check-updater` passes; `check_lang.py` 0 problems; 3 new texts in 37 languages (34 machine-translated).
+Verified: build 0 warnings; 598 tests pass (8 new in `Tests/UpdateFailureMessageTests.cs`); `Dockhaven.exe --check-updater` passes; `check_lang.py` 0 problems; 3 new texts in 37 languages (34 machine-translated).
 Not tested: every real update (per-user, all-users, elevated, standard user, UAC off, other administrator), Windows 10. Manual sheet is in the matrix document.
 Decision for Abbas: with UAC off there is no way to run the update as a standard user, so the update is refused with an explanation. Allowing the update to run with the same administrator token there would work but relaxes a security check I could not test; not done.
 Open: the update path was never run end to end on any PC in this job.
