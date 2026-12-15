@@ -7,7 +7,7 @@ Built from branch `release/1.1.8` (base: 1.1.7, commit `7e046c7`) on 2026-12-15,
 | Check | Result |
 |---|---|
 | `dotnet build -c Release` | 0 warnings, 0 errors |
-| `dotnet test Tests/Dockhaven.Tests.csproj -c Release` | 959 passed, 0 failed (1.1.7 had 581 after removing the cat tests). Run several times; the known "test host does not exit" hang (about 1 run in 6, also on 1.1.7) happened once and the results were already printed |
+| `dotnet test Tests/Dockhaven.Tests.csproj -c Release` | 959 passed, 0 failed (1.1.7 had 581). Run several times; the known "test host does not exit" hang (about 1 run in 6, also on 1.1.7) happened once and the results were already printed |
 | `python tools/check_lang.py` | 37 language files, 0 problems; every new text is in all 37 (34 machine-translated, a starting point to review) |
 | Published portable `--check-updater` | `PASS release updater selected installed and portable assets, skipped old and prerelease versions, verified SHA-256 and rejected tampered assets.` |
 | Self-contained publish, WindowsPortable profile | `Dockhaven.exe` 75.8 MB, file version 1.1.8+00ff4f3 |
