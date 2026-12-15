@@ -1252,7 +1252,6 @@
  "WebKeywordsHelp": "One per line: keyword = address. The address must start with http or https and contain exactly one {q}. Typing \"g cats\" searches Google. Leave it empty to have none.",
  "WebSearchRow": "Search {1} for {0}",
  "WebSearchKind": "Web search",
- "WebKeywordsProblem.one": "{0} line is not valid and is ignored",
  "WebKeywordsProblem.other": "{0} lines are not valid and are ignored",
  "TerminateNotRunning": "No running process of this app was found.",
  "TerminateNoAccess": "The app's processes cannot be reached; it may be running as administrator.",

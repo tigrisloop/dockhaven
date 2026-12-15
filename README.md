@@ -49,6 +49,8 @@ Drag an app onto the dock to pin it. Hover to magnify icons and preview windows.
 
 Choose any screen edge. The dock scales to fit, keeps maximized windows clear and supports smart auto-hide and a Genie minimize animation.
 
+Icons show how many Windows notifications an app has waiting (up to 99, then 99+). Right-click an icon for **Always on top**, **End process…** and window placement. Scroll over an icon to cycle through that app's windows. Turn on Settings, Drop on dock items to open files by dropping them on an icon; this works on every display's dock. **Keep awake** (30 minutes, 1 or 2 hours, or until turned off, optionally with the screen on) is in the dock menu and the Control Center.
+
 ### Themes and live wallpaper
 
 Choose a light or dark theme, adjust glass opacity and use a still image or video as your wallpaper. Add rain, snow, stars, fireflies, rays, fireworks, confetti, bubbles or comets. Video wallpaper and effects pause while a full-screen app is in front.
@@ -80,7 +82,7 @@ Open your pinned apps, search the app grid or turn on recent apps in Settings.
   <img src="docs/media/launcher.webp" alt="Start launcher with pinned apps, a search for Calculator and the Quick Search shortcut" width="640" />
 </p>
 
-Press **Alt+Shift+Space** for Quick Search. Find apps and files, run calculations or open Windows settings such as Bluetooth and Display.
+Press **Alt+Shift+Space** for Quick Search. Find apps and files, run calculations, or open any Windows Settings page, Control Panel item or tool (Power Options, Programs and Features, Device Manager, Environment variables and about 100 more, in your language). Type a keyword and words to search the web: `g cats`, `yt lofi`, `w Tigris` (add your own in Settings, General). Lock, sleep, hibernate, sign out, restart, shut down and empty the Recycle Bin are there too; the ones that close work or delete ask first.
 
 ### Files preview
 
