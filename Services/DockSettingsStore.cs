@@ -40,7 +40,8 @@ public sealed class DockSettingsStore
                 // A shared or hand-edited file may only bring in web addresses with one {q}; anything else is dropped.
                 WebKeywords = settings.WebKeywords is null ? null : WebSearchKeywords.Clean(settings.WebKeywords),
                 Widgets = CleanWidgets(settings.Widgets),
-                CustomThemes = ThemeFile.CleanList(settings.CustomThemes)
+                CustomThemes = ThemeFile.CleanList(settings.CustomThemes),
+                FolderStacks = Services.FolderStacks.Clean(settings.FolderStacks)
             };
             return (settings, null);
         }

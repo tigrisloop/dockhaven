@@ -1305,5 +1305,14 @@
  "ScreenTextFailed": "Could not read the text",
  "ScreenTextHotkey": "Copy-text-from-screen shortcut (Alt+Shift+T)",
  "ScreenTextHotkeyHelp": "Press the shortcut, drag over the words, and the text goes to the clipboard. The picture is never saved or sent anywhere. Without the shortcut you can still type \"screen text\" in Quick Search.",
- "ScreenTextHotkeyTaken": "Alt+Shift+T is used by another app"
+ "ScreenTextHotkeyTaken": "Alt+Shift+T is used by another app",
+ "FolderOpenAs": "Open folder as",
+ "FolderOpenAsList": "List (menu)",
+ "FolderOpenAsStack": "Grid (stack)",
+ "FolderOpenAsFiles": "In Files",
+ "FolderSortedByName": "Sorted by name. Click to sort by date.",
+ "FolderSortedByDate": "Sorted by date. Click to sort by name.",
+ "FolderLoading": "Loading…",
+ "FolderStackMore": "Showing the first {0} items. Open in Explorer for the rest.",
+ "FolderStackDropFailed": "The files could not be moved or copied into the folder"
 }

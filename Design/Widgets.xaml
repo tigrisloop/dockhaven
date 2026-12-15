@@ -306,6 +306,7 @@
     <StreamGeometry x:Key="IconSearch">M11 11m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M21 21l-4.3-4.3</StreamGeometry>
     <StreamGeometry x:Key="IconPipette">M2 22l1-1h3l9-9 M3 21v-3l9-9 M15 6l3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l0.4 0.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3z</StreamGeometry>
     <StreamGeometry x:Key="IconMixer">M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6</StreamGeometry>
+    <StreamGeometry x:Key="IconSortName">M3 8l4 4 4-4 M7 4v16 M14 6h7 M14 12h5 M14 18h3</StreamGeometry>
     <StreamGeometry x:Key="IconTimer">M10 2h4 M12 14l3-3 M12 14m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0</StreamGeometry>
     <StreamGeometry x:Key="IconGlobe">M12 12m-10 0a10 10 0 1 0 20 0a10 10 0 1 0-20 0 M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20 M2 12h20</StreamGeometry>
     <StreamGeometry x:Key="IconListCheck">M11 18H3 M15 18l2 2 4-4 M16 12H3 M16 6H3</StreamGeometry>

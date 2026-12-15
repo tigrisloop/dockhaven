@@ -137,6 +137,8 @@ public sealed record DockSettings(
     bool AccentFromWallpaper = false,
     // Global shortcut Alt+Shift+T for "copy text from the screen". Off by default (it takes the key from other apps); the Quick Search command always works.
     bool ScreenTextHotkey = false,
+    // Pinned folders that open as a grid card ("stack") or in Files, by folder path. Null: every folder keeps the older list menu.
+    IReadOnlyDictionary<string, Dockhaven.Services.FolderStackSetting>? FolderStacks = null,
     // Looks imported from theme files (colours only; checked again every time the settings load). Null: none.
     IReadOnlyList<Dockhaven.Services.ThemeFile>? CustomThemes = null)
 {

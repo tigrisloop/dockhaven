@@ -156,6 +156,8 @@ public partial class MainWindow
         // Never leave a window off the screen when Dockhaven closes.
         BringBackForcedAside(activate: false);
         _downloadsPopup?.Close();
+        foreach (var card in _folderStacks.Values) card.Close();
+        _folderStacks.Clear();
         if (ControlCenter.IsCreated) ControlCenter.Shared.Close();
     }
 
