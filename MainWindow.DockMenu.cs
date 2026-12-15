@@ -239,6 +239,10 @@ public partial class MainWindow
         genie.Click += (_, _) => SavePreferences(_preferences.Current with { GenieEffectEnabled = !_preferences.Current.GenieEffectEnabled });
         genie.IsEnabled = current.Animate; // the effect needs animations; on without them it would do nothing
         menu.Items.Add(genie);
+        var closeEffect = Item(UiText.Get("CloseAnimation"), "IconSparkle", current.CloseAnimation);
+        closeEffect.Click += (_, _) => SavePreferences(_preferences.Current with { CloseAnimation = !_preferences.Current.CloseAnimation });
+        closeEffect.IsEnabled = current.Animate && current.GenieEffectEnabled;
+        menu.Items.Add(closeEffect);
         var genieSpeed = Item(UiText.Get("GenieSpeed"), "IconTimer");
         foreach (var (milliseconds, key) in new[] { (300, "GenieFast"), (480, "GenieNormal"), (700, "GenieSlow") })
         {

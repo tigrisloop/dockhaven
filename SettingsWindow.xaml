@@ -167,6 +167,11 @@
                                 <TextBlock Text="{local:Loc GenieEffect}" Style="{StaticResource SettingsRowLabel}" />
                             </DockPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="CloseAnimationToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc CloseAnimation}" AutomationProperties.HelpText="{local:Loc CloseAnimationHelp}" />
+                                <TextBlock Text="{local:Loc CloseAnimation}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc CloseAnimationHelp}" />
+                            </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="PreviewsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
                                           AutomationProperties.Name="{local:Loc Previews}" AutomationProperties.HelpText="{local:Loc PreviewsDescription}" />
                                 <TextBlock Text="{local:Loc Previews}" Style="{StaticResource SettingsRowLabel}" />

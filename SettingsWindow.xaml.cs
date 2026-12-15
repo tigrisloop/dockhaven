@@ -176,6 +176,7 @@ public partial class SettingsWindow : Window
         _pendingIcons = null;
         DropOnItemsToggle.IsChecked = settings.DropOnDockItems;
         GenieToggle.IsChecked = settings.GenieEffectEnabled;
+        CloseAnimationToggle.IsChecked = settings.CloseAnimation;
         PreviewsToggle.IsChecked = settings.PreviewsEnabled;
         DockGlassToggle.IsChecked = settings.DockGlass;
         LiveGlassToggle.IsChecked = settings.LiveDockGlass;
@@ -215,6 +216,7 @@ public partial class SettingsWindow : Window
     private void UpdateGenieAvailability()
     {
         GenieToggle.IsEnabled = AnimationsToggle.IsChecked == true;
+        CloseAnimationToggle.IsEnabled = AnimationsToggle.IsChecked == true && GenieToggle.IsChecked == true;
         // The magnification is an animation too; its size only matters while it is on.
         MagnifyToggle.IsEnabled = AnimationsToggle.IsChecked == true;
         MagnifyScalePanel.IsEnabled = MagnifyToggle.IsChecked == true && MagnifyToggle.IsEnabled;
@@ -352,6 +354,7 @@ public partial class SettingsWindow : Window
             CustomIcons = _pendingIcons ?? now.CustomIcons,
             DropOnDockItems = Pick(DropOnItemsToggle.IsChecked == true, shown.DropOnDockItems, now.DropOnDockItems),
             GenieEffectEnabled = Pick(GenieToggle.IsChecked == true, shown.GenieEffectEnabled, now.GenieEffectEnabled),
+            CloseAnimation = Pick(CloseAnimationToggle.IsChecked == true, shown.CloseAnimation, now.CloseAnimation),
             PreviewsEnabled = Pick(PreviewsToggle.IsChecked == true, shown.PreviewsEnabled, now.PreviewsEnabled),
             LiveDockGlass = Pick(LiveGlassToggle.IsChecked == true, shown.LiveDockGlass, now.LiveDockGlass),
             DockGlass = Pick(DockGlassToggle.IsChecked == true, shown.DockGlass, now.DockGlass),

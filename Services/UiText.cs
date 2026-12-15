@@ -489,6 +489,8 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["TerminateNoAccess"] = ("Uygulama süreçlerine erişilemiyor; uygulama yöneticisi olarak çalışıyor olabilir.", "The app's processes cannot be reached; it may be running as administrator."),
             ["TerminateNoneEnded"] = ("Uygulama süreçleri sonlandırılamadı. Yetkiyi denetleyin.", "The app's processes could not be ended. Check permissions."),
             ["TerminateSomeEnded"] = ("Bazı uygulama süreçleri sonlandırılamadı.", "Some of the app's processes could not be ended."),
+            ["CloseAnimation"] = ("Kapatma animasyonu", "Closing animation"),
+            ["CloseAnimationHelp"] = ("Bir pencereyi Dock'tan kapatınca (önizleme kartı, \"Pencereleri kapat\") simgesine küçülerek kaybolur. Program \"Kaydet?\" diye sorarsa animasyon oynamaz. Cin efekti açık olmalıdır.", "When you close a window from the dock (preview card, \"Close windows\"), it shrinks into its icon. If the program asks \"Save changes?\", no effect plays. Needs the genie effect on."),
             ["ScenesTitle"] = ("Dockhaven 3D sahneleri", "Dockhaven 3D scenes"),
             ["ScenesHelp"] = ("Dockhaven ile gelen on animasyonlu 3B duvar kağıdı. Seçtiğiniz sahne yalnızca bu sanal masaüstünde oynar; internet gerekmez.", "Ten animated 3D wallpapers that come with Dockhaven. The scene you pick plays on this virtual desktop only; no internet needed."),
             ["ScenesUse"] = ("Bu masaüstünde kullan", "Use on this desktop"),

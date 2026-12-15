@@ -1370,5 +1370,7 @@
  "Scene_nebula": "Nebula",
  "Scene_orbs": "Glowing orbs",
  "Scene_crystal": "Spinning crystal",
- "Scene_clouds": "Sea of clouds"
+ "Scene_clouds": "Sea of clouds",
+ "CloseAnimation": "Closing animation",
+ "CloseAnimationHelp": "When you close a window from the dock (preview card, \"Close windows\"), it shrinks into its icon. If the program asks \"Save changes?\", no effect plays. Needs the genie effect on."
 }

@@ -1322,6 +1322,7 @@ public partial class MainWindow : Window
         }
 
         var appIcon = ((Button)sender).DataContext is DockApp app ? app.Icon : null;
+        _previewAnchor = (FrameworkElement)sender;
         _thumbnailPreview.ShowForWindows(matchingWindows, (FrameworkElement)sender, appIcon);
     }
 
@@ -1369,12 +1370,22 @@ public partial class MainWindow : Window
         ClearStatus();
     }
 
+    private FrameworkElement? _previewAnchor;
+
+    /// <summary>Closes a window; with the closing effect on, it shrinks into the tile it belongs to.</summary>
+    private bool CloseWithEffect(nint window, FrameworkElement? anchor)
+    {
+        if (anchor is { IsVisible: true } && _preferences.Current.CloseAnimation && GenieEnabled && !NativeWindowTracker.IsElevated(window)
+            && _genie.TryClose(window, GetGenieTarget(anchor))) return true;
+        return NativeWindowTracker.RequestClose(window);
+    }
+
     private void ThumbnailPreview_CloseRequested(object? sender, EventArgs e)
     {
         var sourceHandle = _thumbnailPreview.SourceHandle;
         _previewCloseTimer.Stop();
         _thumbnailPreview.Hide();
-        if (sourceHandle == 0 || !NativeWindowTracker.RequestClose(sourceHandle))
+        if (sourceHandle == 0 || !CloseWithEffect(sourceHandle, _previewAnchor))
         {
             ShowStatus("Önizlenen pencereye kapatma isteği gönderilemedi.");
             return;
