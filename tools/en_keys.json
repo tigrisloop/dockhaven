@@ -1216,5 +1216,16 @@
  "WpGetRuntime": "Get WebView2",
  "WpPanelMissing": "The wallpaper library did not load. Close and reopen Settings.",
  "UpdateDifferentUser": "Dockhaven is running as a different administrator than the user signed in to Windows. Nothing was updated. Reopen Dockhaven as yourself (without Run as administrator under another account) and try again.",
- "UpdateNeedsAdminApproval": "The update was not installed. Updating an all-users Dockhaven needs administrator approval from Windows. If you declined it or no administrator was available, the current version keeps running. Try again and choose Yes in the Windows prompt."
+ "UpdateNeedsAdminApproval": "The update was not installed. Updating an all-users Dockhaven needs administrator approval from Windows. If you declined it or no administrator was available, the current version keeps running. Try again and choose Yes in the Windows prompt.",
+ "KeepAwake": "Keep awake",
+ "KeepAwakeOff": "Off",
+ "KeepAwakeOn": "On, {0} left",
+ "KeepAwakeOnForever": "On until turned off",
+ "KeepAwake30": "30 minutes",
+ "KeepAwake1h": "1 hour",
+ "KeepAwake2h": "2 hours",
+ "KeepAwakeUntilOff": "Until turned off",
+ "KeepAwakeScreen": "Keep the screen on too",
+ "KeepAwakeStop": "Turn off",
+ "KeepAwakeFailed": "Windows did not accept the keep-awake request."
 }

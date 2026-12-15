@@ -42,6 +42,7 @@ public sealed partial class ControlCenter : EdgePanel
 
     private ControlCenter() : base(Half * 2 + 10, "Dockhaven Control Center")
     {
+        KeepAwake.Changed += () => Dispatcher.InvokeAsync(Refresh);
         _radios.Changed += (_, _) => Dispatcher.InvokeAsync(Refresh);
         _brightnessDelay.Tick += (_, _) =>
         {
@@ -155,6 +156,7 @@ public sealed partial class ControlCenter : EdgePanel
         var level = Brightness.Current ?? (!Brightness.Known && battery is not null ? 100 : null);
         if (level is { } shownLevel) Cards.Children.Add(Keyed("brightness", BrightnessCard(shownLevel)));
         if (battery is { } state) Cards.Children.Add(Keyed("battery", BatteryCard(state)));
+        Cards.Children.Add(Keyed("keepawake", KeepAwakeCard()));
         Cards.Children.Add(Keyed("shortcuts", Shortcuts()));
     }
 
@@ -362,6 +364,36 @@ public sealed partial class ControlCenter : EdgePanel
         row.Children.Add(percent);
         row.Children.Add(bar);
         row.Children.Add(text);
+        return Glass(row, new Thickness(16, 10, 16, 10), 16);
+    }
+
+    /// <summary>Keep the PC awake: shows the state and opens the durations. Uses the same menu as the dock menu.</summary>
+    private FrameworkElement KeepAwakeCard()
+    {
+        var active = KeepAwake.Active;
+        var title = Ui.Text(UiText.Get("KeepAwake"), 12.5, FontWeights.SemiBold);
+        var status = Ui.Text(KeepAwake.StatusText(), 11, brushKey: "TextSecondary");
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        text.Children.Add(title);
+        text.Children.Add(status);
+        var circle = new Border { Width = 36, Height = 36, CornerRadius = new CornerRadius(18), Child = Centered(Ui.Icon("IconCoffee", 15)), VerticalAlignment = VerticalAlignment.Center };
+        if (active) circle.Background = On; else circle.SetResourceReference(Border.BackgroundProperty, "SurfaceHover");
+        var row = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.Hand, Focusable = true };
+        DockPanel.SetDock(circle, Dock.Right);
+        row.Children.Add(circle);
+        row.Children.Add(text);
+        System.Windows.Automation.AutomationProperties.SetName(row, UiText.Get("KeepAwake") + ", " + KeepAwake.StatusText());
+        void Open()
+        {
+            var menu = new ContextMenu { PlacementTarget = row, Placement = PlacementMode.Bottom };
+            KeepAwake.FillMenu(menu.Items, message => { Ui.ShowHud("IconCoffee", message); Dispatcher.BeginInvoke(Refresh); });
+            menu.IsOpen = true;
+        }
+        row.MouseLeftButtonUp += (_, e) => { e.Handled = true; Open(); };
+        row.KeyDown += (_, e) =>
+        {
+            if (e.Key is Key.Enter or Key.Space) { e.Handled = true; Open(); }
+        };
         return Glass(row, new Thickness(16, 10, 16, 10), 16);
     }
 

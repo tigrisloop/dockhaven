@@ -406,6 +406,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _startKey?.Dispose();
+        KeepAwake.Stop(notify: false);
         _exiting = true;
         SystemEvents.DisplaySettingsChanged -= DisplayChanged;
         SystemEvents.UserPreferenceChanged -= PreferenceChanged;
