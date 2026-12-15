@@ -1290,5 +1290,8 @@
  "BrightnessReading": "Reading displays…",
  "BrightnessNone": "No brightness controls found. Turn on DDC/CI on external monitors and check the connection.",
  "BrightnessOf": "Brightness of {0}",
- "BrightnessFailed": "{0} did not accept the change."
+ "BrightnessFailed": "{0} did not accept the change.",
+ "WorldClockSearch": "Search for a city",
+ "WorldClockSearchHelp": "Type any city in the world (15,000 people or more). The search works offline.",
+ "WorldClockNoCity": "No city matches that."
 }

@@ -69,3 +69,11 @@ Inter and Noto Sans Arabic are in `Assets/Fonts` under the SIL Open Font License
 ## Online services
 
 Open-Meteo (weather and place search, CC BY 4.0 data, free for non-commercial use), MET Norway (backup weather, CC BY 4.0), and Aladhan (prayer times). Please follow their terms if you redistribute Dockhaven.
+
+## GeoNames city list
+
+The World clock's offline city search uses `Assets/Data/world-cities.tsv.gz`, built by `tools/make_world_cities.py` from the GeoNames
+"cities15000" dump (places with 15,000 people or more: name, country, time zone, population, and one Arabic-script name where GeoNames has one).
+
+Data from [GeoNames](https://www.geonames.org), licensed under the
+[Creative Commons Attribution 4.0 License](https://creativecommons.org/licenses/by/4.0/). Changes: only the columns listed above were kept.

@@ -32,6 +32,7 @@
     <Resource Include="Assets/Icons/*.png" />
     <Resource Include="Assets/Audio/azan-sunni.m4a" />
     <Resource Include="Assets/Lang/*.json" />
+    <EmbeddedResource Include="Assets/Data/world-cities.tsv.gz" LogicalName="world-cities.tsv.gz" />
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
     <RuntimeHostConfigurationOption Include="System.GC.RetainVM" Value="false" />
     <PackageReference Include="System.Management" Version="11.0.0" />

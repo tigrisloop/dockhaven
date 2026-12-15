@@ -592,9 +592,8 @@ internal sealed class WorldClockDeskWidget : DeskWidget
         var keys = Desk.Settings().WorldClocks is { Count: > 0 } chosen ? chosen : WorldClockWidget.Defaults;
         foreach (var key in keys.Take(3))
         {
-            var city = WorldClockWidget.Cities.FirstOrDefault(c => c.Key == key);
-            if (city.Key is null) continue;
-            yield return (WorldClockWidget.CityName(city), city.Zone);
+            if (Dockhaven.Services.WorldCities.Resolve(key) is not { } city) continue;
+            yield return (city.Name, city.Zone);
         }
     }
 
