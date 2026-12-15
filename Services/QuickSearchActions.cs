@@ -21,10 +21,26 @@ internal static class QuickSearchActions
     /// <summary>Prefix of the target of a result that runs a Windows command (lock, restart...) instead of opening something.</summary>
     internal const string CommandPrefix = "dockhaven-command:";
 
+    /// <summary>The saved workspaces (supplied by the app), so a search can open one.</summary>
+    internal static Func<IReadOnlyList<Workspace>?> WorkspaceSource { get; set; } = () => (System.Windows.Application.Current as App)?.FeaturePreferences.Current.Workspaces;
+
     internal static IEnumerable<(Entry Action, string Title, int Rank)> Find(string query, CompareInfo compare) =>
-        SettingsCatalog.Find(query, compare).Select(m => (new Entry(() => m.Title, m.Item.Icon, m.Item.Target, m.Item.Kind), m.Title, m.Rank))
+        FindWorkspaces(query, compare)
+            .Concat(SettingsCatalog.Find(query, compare).Select(m => (new Entry(() => m.Title, m.Item.Icon, m.Item.Target, m.Item.Kind), m.Title, m.Rank)))
             .Concat(WindowsCommands.Find(query, compare).Select(m =>
                 (new Entry(() => m.Title, m.Command.Icon, CommandPrefix + m.Command.Id, SettingsKind.Command), m.Title, m.Rank)));
+
+    /// <summary>A workspace is found by its name, or (a little lower) by typing "workspace".</summary>
+    internal static IEnumerable<(Entry Action, string Title, int Rank)> FindWorkspaces(string query, CompareInfo compare)
+    {
+        var generic = NameRank(UiText.Get("Workspaces"), query, compare) != int.MaxValue;
+        foreach (var workspace in WorkspaceSource() ?? [])
+        {
+            var rank = NameRank(workspace.Name, query, compare);
+            if (rank == int.MaxValue && !generic) continue;
+            yield return (new Entry(() => workspace.Name, "IconApps", Workspaces.TargetFor(workspace.Id), SettingsKind.Workspace), workspace.Name, rank == int.MaxValue ? 6 : rank);
+        }
+    }
 
     internal static int NameRank(string name, string query, CompareInfo compare)
     {

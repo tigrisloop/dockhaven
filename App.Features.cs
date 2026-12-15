@@ -20,6 +20,27 @@ public partial class App
     private bool _exiting;
     private bool _restartRequested;
     internal MainWindow? FeatureDock => _featureDock;
+
+    /// <summary>Opens a workspace and says what was placed, what was left because it was already open, and what failed.</summary>
+    internal async void RunWorkspace(string id, bool openAgain)
+    {
+        if (Workspaces.Find(FeaturePreferences.Current.Workspaces, id) is not { } workspace || Tracker is null) return;
+        Widgets.Ui.ShowHud("IconApps", UiText.Format("WorkspaceOpening", workspace.Name));
+        IReadOnlyList<WorkspaceOutcome> outcomes;
+        try { outcomes = await Workspaces.OpenAsync(workspace, openAgain, Tracker); }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            AppLog.Write("Workspace failed: " + ex.Message);
+            Widgets.Ui.ShowHud("IconApps", UiText.Format("WorkspaceError", workspace.Name));
+            return;
+        }
+        if (outcomes.Count == 0) return;   // another workspace was still opening
+        var (placed, skipped, failed) = Workspaces.Summary(outcomes);
+        var text = UiText.Format("WorkspaceDone", workspace.Name, placed, skipped);
+        if (failed.Count > 0) text += "\n" + UiText.Format("WorkspaceFailed", string.Join(", ", failed));
+        Widgets.Ui.ShowHud("IconApps", text);
+    }
+
     internal ApplicationPreferences FeaturePreferences
     {
         get

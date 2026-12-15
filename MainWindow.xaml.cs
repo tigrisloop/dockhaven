@@ -1859,6 +1859,7 @@ public partial class MainWindow : Window
         ApplyDockEffects();
         UpdateCaptionMinimizeHook();
         RefreshCustomIcons();
+        RefreshWorkspaceItems();
         _dockPosition = _preferences.Current.Position;
         _thumbnailPreview.AnimationsEnabled = _preferences.Current.Animate;
         ApplyMagnifyPreference();

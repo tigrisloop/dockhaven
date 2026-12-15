@@ -21,6 +21,12 @@ public partial class StartMenuWindow : Window
     internal sealed record Entry(string Name, Action Open, string? Id = null, ImageSource? Icon = null,
         string? Aliases = null, Geometry? Glyph = null, string? Target = null, string? Kind = null);
     private enum View { Home, All, Recent }
+
+    /// <summary>The saved workspaces, found by name or by typing "workspace"; read at every search so a new one shows at once.</summary>
+    private static IEnumerable<Entry> WorkspaceEntries() =>
+        ((App)Application.Current).FeaturePreferences.Current.Workspaces?.Select(workspace => new Entry(workspace.Name,
+            () => ((App)Application.Current).RunWorkspace(workspace.Id, openAgain: false), Aliases: UiText.Get("Workspaces") + " workspace",
+            Glyph: (Geometry)Application.Current.FindResource("IconApps"), Kind: UiText.Get("Workspaces"))) ?? [];
     private const int PinnedColumns = 6, RecommendedCount = 6;
     private Dictionary<string, string> StartPins => ((App)Application.Current).Prefs.StartPins;
 
@@ -335,7 +341,7 @@ public partial class StartMenuWindow : Window
             Results.ItemTemplate = (DataTemplate)FindResource(tiles ? "TileTemplate" : "RowTemplate");
         }
         Results.ItemsSource = searching
-            ? _settings.Where(entry => entry.Kind is null || query.Length >= 2).Concat(_favorites).Concat(_apps)
+            ? WorkspaceEntries().Concat(_settings.Where(entry => entry.Kind is null || query.Length >= 2)).Concat(_favorites).Concat(_apps)
                 .Select(entry => (Entry: entry, Rank: Rank(entry, query))).Where(hit => hit.Rank >= 0)
                 .OrderBy(hit => hit.Rank).Select(hit => hit.Entry).DistinctBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase).ToArray()
             : _view == View.Recent ? recent : _view == View.All ? _apps

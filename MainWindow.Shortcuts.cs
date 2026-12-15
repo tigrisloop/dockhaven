@@ -304,6 +304,7 @@ public partial class MainWindow
             || InstalledApp.IsShellTarget(app.ExecutablePath)) return false;
         // A group is not something Windows can open: only its card (never the shell) handles its click.
         if (Groups.IsGroupTarget(app.ExecutablePath)) { if (anchor is not null) ToggleGroupCard(app, anchor); }
+        else if (Workspaces.IdOf(app.ExecutablePath) is { } workspace) RunWorkspace(workspace, openAgain: false);
         else if (anchor is not null && Directory.Exists(app.ExecutablePath))
         {
             switch (FolderStacks.For(_preferences.Current.FolderStacks, app.ExecutablePath))

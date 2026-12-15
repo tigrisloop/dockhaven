@@ -147,6 +147,8 @@ public sealed record DockSettings(
     IReadOnlyList<Dockhaven.Services.AppGroup>? AppGroups = null,
     // A wallpaper (video, picture or built-in scene) for a Windows virtual desktop: desktop id -> file. A desktop with no entry uses the normal wallpaper rules.
     IReadOnlyDictionary<string, string>? DesktopWallpapers = null,
+    // Workspaces: named sets of programs with their windows' display and place. A workspace is pinned to the dock as "dockhaven-workspace:<id>". Null: none.
+    IReadOnlyList<Dockhaven.Services.Workspace>? Workspaces = null,
     // "Modern" app icons: a popular app or site shows its logo on a rounded tile. Off by default (Original). A custom icon always wins.
     bool ModernAppIcons = false,
     // Closing a window from the dock (preview card, "Close windows") plays it shrinking into its tile. Off by default; needs the genie effect.
