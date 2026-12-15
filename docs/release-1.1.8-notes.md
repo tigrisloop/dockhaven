@@ -128,3 +128,9 @@ Verified: build 0 warnings; 610 tests pass (20 new in `Tests/UpdateFailureMessag
 Not tested: every real update (per-user, all-users, elevated, standard user, UAC off, other administrator), Windows 10. Manual sheet is in the matrix document.
 Decision for Abbas: with UAC off there is no way to run the update as a standard user, so the update is refused with an explanation. Allowing the update to run with the same administrator token there would work but relaxes a security check I could not test; not done.
 Open: the update path was never run end to end on any PC in this job.
+
+### Phase 1B Security review and bug hunt (branch security-and-bugs)
+
+Full tables in `docs/security-review-1.1.8.md`. Fixed: protocol links from notifications (medium), settings restore write (low), `net.exe` start (low), PhoneShare token compare (low), two static-event leaks (`MainWindow` glass, top bar), and a safety net so environment errors in `async void` handlers no longer close the dock.
+Verified: build with warnings as errors 0; 635 tests pass (25 new in `Tests/SecurityHardeningTests.cs`); `SECURITY.md` updated.
+Not done or not tested: no external scanner; the two leaks have no automatic test (manual: toggle Advanced dock 10 times, watch memory); `DenyCors` for the wallpaper host and the PhoneShare slot hold-up left open; the intermittent test-host hang at exit is unsolved; the widget subscription growth is unmeasured.

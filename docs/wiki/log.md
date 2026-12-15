@@ -4,3 +4,4 @@
 - 2026-12-15: added quick-search-and-settings-catalog page (Fix C).
 - 2026-12-15: Fix B: wallpaper switch commits at once; WebView2 runtime probe + note (LiveWallpaper.RuntimeVersion).
 - 2026-12-15: Fix A: typed handoff failures + messages; updater page added.
+- 2026-12-15: Phase 1B: NotificationLinkPolicy, restore write, leaks fixed; see docs/security-review-1.1.8.md.

@@ -227,8 +227,10 @@ public sealed class NasWidget : DockWidget
         {
             try
             {
-                var start = new ProcessStartInfo("net", $"use {drive.Letter}: \"{drive.Remote}\" /persistent:yes")
+                // The program from the Windows folder (never one found through the current folder) and the arguments one by one (never one command string).
+                var start = new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, "net.exe"))
                 {
+                    ArgumentList = { "use", drive.Letter + ":", drive.Remote, "/persistent:yes" },
                     CreateNoWindow = true,
                     UseShellExecute = false
                 };

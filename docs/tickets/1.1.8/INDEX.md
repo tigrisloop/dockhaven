@@ -9,7 +9,7 @@ One local ticket per item, worked in this order (tracer bullets first). Status: 
 | 2 | Fix C one settings catalog | fixes-update-wallpaper-search | done (not tested on screen) |
 | 3 | Fix B live wallpaper tab | fixes-update-wallpaper-search | done (not tested on screen) |
 | 4 | Fix A auto update matrix | fixes-update-wallpaper-search | done (messages only; real updates not run) |
-| 5 | Phase 1B security and bug hunt | security-and-bugs | todo |
+| 5 | Phase 1B security and bug hunt | security-and-bugs | done (first pass; final pass later) |
 | 6 | 1, 3, 4, 5, 6, 7, 11, 12 quick wins | features-quick | todo |
 | 7 | 2, 8, 9, 10, 13, 15, 17, 18, 19, X1, X2, X4, X5, X6, X7 medium | features-medium | todo |
 | 8 | 14 Workspaces, 20 Plugin SDK | features-large | todo |
