@@ -451,6 +451,15 @@
                                             AutomationProperties.Name="{local:Loc DesktopWallpaperClear}" />
                                 </WrapPanel>
                             </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc ScenesTitle}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc ScenesHelp}" />
+                                <TextBlock Text="{local:Loc ScenesHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,6" />
+                                <DockPanel>
+                                    <Button x:Name="SceneUse" DockPanel.Dock="Right" Content="{local:Loc ScenesUse}" Click="SceneUse_Click" Margin="8,0,0,0"
+                                            AutomationProperties.Name="{local:Loc ScenesUse}" />
+                                    <ComboBox x:Name="ScenePicker" AutomationProperties.Name="{local:Loc ScenesTitle}" />
+                                </DockPanel>
+                            </StackPanel></Border>
                             <StackPanel x:Name="WallpaperLibraryHost" Margin="0,12,0,0" />
                         </StackPanel>
                     </ScrollViewer>

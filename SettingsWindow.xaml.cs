@@ -715,6 +715,7 @@ public partial class SettingsWindow : Window
         DesktopWallpaperStatus.Text = id is null ? UiText.Get("DesktopWallpaperUnknown")
             : own is null ? UiText.Format("DesktopWallpaperNormal", which)
             : UiText.Format("DesktopWallpaperOwn", which, WallpaperKinds.SceneId(own) is { } scene ? UiText.Get("Scene_" + scene) : System.IO.Path.GetFileName(own));
+        FillScenePicker(own);
         DesktopWallpaperChoose.IsEnabled = id is not null;
         DesktopWallpaperClear.IsEnabled = own is not null;
     }
@@ -729,6 +730,21 @@ public partial class SettingsWindow : Window
         };
         if (dialog.ShowDialog(this) != true) return;
         SaveDesktopWallpaper(id, dialog.FileName);
+    }
+
+    /// <summary>Fills the scene list once (names in the current language) and starts on the one this desktop already uses.</summary>
+    private void FillScenePicker(string? current)
+    {
+        if (ScenePicker.Items.Count == 0)
+            foreach (var id in Scenes.Ids) ScenePicker.Items.Add(new System.Windows.Controls.ComboBoxItem { Content = UiText.Get("Scene_" + id), Tag = id });
+        ScenePicker.SelectedItem = ScenePicker.Items.OfType<System.Windows.Controls.ComboBoxItem>().FirstOrDefault(item => (string?)item.Tag == WallpaperKinds.SceneId(current)) ?? ScenePicker.Items[0];
+        SceneUse.IsEnabled = VirtualDesktops.CurrentId() is not null;
+    }
+
+    private void SceneUse_Click(object sender, RoutedEventArgs e)
+    {
+        if (VirtualDesktops.CurrentId() is not { } id || ScenePicker.SelectedItem is not System.Windows.Controls.ComboBoxItem { Tag: string scene }) return;
+        SaveDesktopWallpaper(id, WallpaperKinds.ScenePrefix + scene);
     }
 
     private void DesktopWallpaperClear_Click(object sender, RoutedEventArgs e)

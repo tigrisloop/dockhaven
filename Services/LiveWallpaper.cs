@@ -223,7 +223,7 @@ internal static class LiveWallpaper
     }
 
     /// <summary>True when the file exists and did not fail to play on this PC.</summary>
-    private static bool Playable(string path) => File.Exists(path) && !Blocked(path, DateTime.UtcNow);
+    private static bool Playable(string path) => (WallpaperKinds.SceneId(path) is { } scene ? Scenes.Exists(scene) : File.Exists(path)) && !Blocked(path, DateTime.UtcNow);
 
     /// <summary>True when the file failed for good, or failed a moment ago for a reason that may pass and is waiting to be tried again.</summary>
     private static bool Blocked(string path, DateTime nowUtc) =>
@@ -322,9 +322,6 @@ internal static class LiveWallpaper
             core.Settings.AreDevToolsEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.IsZoomControlEnabled = false;
-            // The video's folder is shown to the page under a made-up address (a page may not open files directly).
-            var fullPath = System.IO.Path.GetFullPath(path); // a relative path has no folder of its own
-            core.SetVirtualHostNameToFolderMapping(Host, System.IO.Path.GetDirectoryName(fullPath)!, CoreWebView2HostResourceAccessKind.Allow);
             core.WebMessageReceived += (_, e) => Message(surface, e.TryGetWebMessageAsString());
             core.DOMContentLoaded += (_, _) =>
             {
@@ -332,6 +329,17 @@ internal static class LiveWallpaper
                 surface.Ready = true;
                 Update();
             };
+            if (WallpaperKinds.SceneId(path) is { } sceneId)
+            {
+                // One of Dockhaven's own scenes: a page built from files inside the app, nothing on disk is opened.
+                if (Scenes.Html(sceneId) is not { } page) { AppLog.Write("Live wallpaper: scene missing: " + sceneId); Failed(surface, permanent: true); return; }
+                view.NavigateToString(page);
+                AppLog.Write("Live wallpaper: started (scene " + sceneId + ")");
+                return;
+            }
+            // The video's folder is shown to the page under a made-up address (a page may not open files directly).
+            var fullPath = System.IO.Path.GetFullPath(path); // a relative path has no folder of its own
+            core.SetVirtualHostNameToFolderMapping(Host, System.IO.Path.GetDirectoryName(fullPath)!, CoreWebView2HostResourceAccessKind.Allow);
             var source = $"https://{Host}/{Uri.EscapeDataString(System.IO.Path.GetFileName(fullPath))}";
             if (WallpaperKinds.Of(path) == WallpaperKind.Image)
             {

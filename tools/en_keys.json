@@ -1357,5 +1357,18 @@
  "CcMoveUp": "Move up",
  "CcMoveDown": "Move down",
  "CcHideCard": "Hide",
- "CcShowCard": "Show the {0} card"
+ "CcShowCard": "Show the {0} card",
+ "ScenesTitle": "Dockhaven 3D scenes",
+ "ScenesHelp": "Ten animated 3D wallpapers that come with Dockhaven. The scene you pick plays on this virtual desktop only; no internet needed.",
+ "ScenesUse": "Use on this desktop",
+ "Scene_aurora": "Northern lights",
+ "Scene_ocean": "Ocean at sunset",
+ "Scene_terrain": "Mountain valley",
+ "Scene_synthwave": "Neon sunset",
+ "Scene_tunnel": "Neon tunnel",
+ "Scene_galaxy": "Spiral galaxy",
+ "Scene_nebula": "Nebula",
+ "Scene_orbs": "Glowing orbs",
+ "Scene_crystal": "Spinning crystal",
+ "Scene_clouds": "Sea of clouds"
 }
