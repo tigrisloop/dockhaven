@@ -140,7 +140,7 @@ internal sealed class PhoneShare : IDisposable
     private async Task Route(NetworkStream stream, string method, string[] path, string query, Dictionary<string, string> headers, byte[] rest, CancellationToken token)
     {
         // Every address starts with the secret; anything else looks like nothing is here.
-        if (path.Length == 0 || !string.Equals(path[0], _token, StringComparison.Ordinal)) { await Reply(stream, 404, "text/plain", "Not found", token); return; }
+        if (path.Length == 0 || !TokenMatches(path[0], _token)) { await Reply(stream, 404, "text/plain", "Not found", token); return; }
         _lastUse = DateTime.UtcNow; // only a request that knew the secret keeps the share open
         if (method == "GET" && path.Length == 1) { await Reply(stream, 200, "text/html; charset=utf-8", Page(), token); return; }
         if (method == "GET" && path.Length == 3 && path[1] == "f" && int.TryParse(path[2], out var index) && index >= 0 && index < _files.Length)
@@ -211,6 +211,10 @@ internal sealed class PhoneShare : IDisposable
         await stream.WriteAsync(Encoding.ASCII.GetBytes($"HTTP/1.1 {code} {status}\r\nContent-Type: {type}\r\nContent-Length: {bytes.Length}\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n"), token);
         await stream.WriteAsync(bytes, token);
     }
+
+    /// <summary>Compares the secret in the address with the real one in constant time.</summary>
+    internal static bool TokenMatches(string given, string token) =>
+        System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(given), Encoding.UTF8.GetBytes(token));
 
     internal static string SafeName(string name)
     {

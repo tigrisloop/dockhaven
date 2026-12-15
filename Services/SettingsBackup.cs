@@ -98,7 +98,10 @@ internal static class SettingsBackup
         {
             var path = Path.Combine(directory, name);
             if (File.Exists(path)) File.Copy(path, Path.Combine(safety, name), overwrite: true);
-            File.WriteAllBytes(path, bytes);
+            // Written beside the target and moved over it, so a crash or full disk never leaves a half-written settings file.
+            var temporary = path + ".restore.tmp";
+            File.WriteAllBytes(temporary, bytes);
+            File.Move(temporary, path, overwrite: true);
         }
         return contents.Count;
     }

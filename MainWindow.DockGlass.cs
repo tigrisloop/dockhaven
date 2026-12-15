@@ -15,6 +15,7 @@ namespace Dockhaven;
 public partial class MainWindow
 {
     private bool _dockGlassHooked;
+    private bool _dockGlassClosed;
     private bool _dockGlassOn;
     private DispatcherTimer? _dockGlassWallpaper;
     private DispatcherTimer? _liveDockGlass;
@@ -57,7 +58,9 @@ public partial class MainWindow
             DockSurface.SizeChanged += (_, _) => RefreshDockGlass();
             DockSurface.IsVisibleChanged += (_, _) => RefreshDockGlass();
             LocationChanged += (_, _) => RefreshDockGlass();
-            ThemeManager.MaterialsChanged += (_, _) => RefreshDockGlass();
+            // These three are static events: a window that closes must let go of them, or it stays alive and its timer keeps running.
+            EventHandler materialsChanged = (_, _) => RefreshDockGlass();
+            ThemeManager.MaterialsChanged += materialsChanged;
             // Windows writes the new wallpaper a moment after it says the desktop changed.
             _dockGlassWallpaper = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1.6) };
             _dockGlassWallpaper.Tick += (_, _) =>
@@ -66,24 +69,31 @@ public partial class MainWindow
                 WallpaperGlass.Refresh();
                 RefreshDockGlass();
             };
-            Microsoft.Win32.SystemEvents.UserPreferenceChanged += (_, e) =>
+            Microsoft.Win32.UserPreferenceChangedEventHandler preferenceChanged = (_, e) =>
             {
                 if (e.Category != Microsoft.Win32.UserPreferenceCategory.Desktop) return;
                 Dispatcher.BeginInvoke(() =>
                 {
+                    if (_dockGlassClosed) return;
                     _dockGlassWallpaper.Stop();
                     _dockGlassWallpaper.Start();
                 });
             };
-            WallpaperGallery.Applied += () =>
+            Microsoft.Win32.SystemEvents.UserPreferenceChanged += preferenceChanged;
+            Action wallpaperApplied = () =>
             {
                 _dockGlassWallpaper.Stop();
                 _dockGlassWallpaper.Start();
             };
+            WallpaperGallery.Applied += wallpaperApplied;
             _liveDockGlass = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(125) };
             _liveDockGlass.Tick += (_, _) => RefreshLiveDockGlass();
             Closed += (_, _) =>
             {
+                _dockGlassClosed = true;
+                ThemeManager.MaterialsChanged -= materialsChanged;
+                Microsoft.Win32.SystemEvents.UserPreferenceChanged -= preferenceChanged;
+                WallpaperGallery.Applied -= wallpaperApplied;
                 _dockGlassWallpaper.Stop();
                 _liveDockGlass.Stop();
             };

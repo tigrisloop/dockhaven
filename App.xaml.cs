@@ -164,6 +164,13 @@ public partial class App : Application
                 if (args.ExceptionObject is Exception exception) DiagnosticReport.Capture(exception);
                 TaskbarReplacementSession.RestoreAfterCrash();
             };
+            // An async void handler that hits a full disk, a vanished drive or a refused permission must not close the dock; a real bug still does.
+            DispatcherUnhandledException += (_, args) =>
+            {
+                if (!IsRecoverable(args.Exception)) return;
+                AppLog.Write($"Recovered from {args.Exception.GetType().Name}: {args.Exception.Message}");
+                args.Handled = true;
+            };
             Files.FilesLauncher.Listen(Dispatcher);
         }
         else Prefs.Screen = "all";
@@ -423,6 +430,11 @@ public partial class App : Application
         if (_restartRequested && Environment.ProcessPath is { } executable)
             Process.Start(new ProcessStartInfo(executable) { UseShellExecute = true, Arguments = "--restart" });
     }
+
+    /// <summary>Errors that come from the PC and its files (not from a mistake in Dockhaven): they are logged and the app keeps running.</summary>
+    internal static bool IsRecoverable(Exception exception) => exception is IOException or UnauthorizedAccessException or
+        System.ComponentModel.Win32Exception or System.Runtime.InteropServices.COMException or System.Net.Http.HttpRequestException or
+        OperationCanceledException;
 
     private async Task RunStandaloneCheck(string report, Func<TextWriter, Task> check)
     {

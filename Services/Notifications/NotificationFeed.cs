@@ -547,8 +547,7 @@ public static class NotificationApps
     {
         try
         {
-            if (notification.LaunchIsProtocol && notification.Launch is { } link
-                && Uri.TryCreate(link, UriKind.Absolute, out var uri) && !uri.IsFile && !uri.IsUnc)
+            if (notification.LaunchIsProtocol && notification.Launch is { } link && NotificationLinkPolicy.IsSafe(link))
             {
                 Process.Start(new ProcessStartInfo(link) { UseShellExecute = true });
                 return;

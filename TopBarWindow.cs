@@ -92,10 +92,7 @@ public sealed class TopBarWindow : Window
         MouseLeave += (_, _) => ShowTabs(_isLocked());
 
         SizeChanged += (_, _) => Reposition();
-        SystemParameters.StaticPropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(SystemParameters.WorkArea)) Dispatcher.InvokeAsync(Reposition);
-        };
+        SystemParameters.StaticPropertyChanged += OnSystemParameterChanged;
         MouseRightButtonUp += (_, e) =>
         {
             e.Handled = true;
@@ -125,6 +122,11 @@ public sealed class TopBarWindow : Window
     private static bool ForegroundIsFullScreen() => SHQueryUserNotificationState(out var state) == 0 && state is 2 or 3 or 4;
 
     [DllImport("shell32.dll")] private static extern int SHQueryUserNotificationState(out int state);
+
+    private void OnSystemParameterChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SystemParameters.WorkArea)) Dispatcher.InvokeAsync(Reposition);
+    }
 
     private void OnMaterialsChanged(object? sender, EventArgs e) => Dispatcher.InvokeAsync(ApplyGlass);
 
@@ -435,6 +437,7 @@ public sealed class TopBarWindow : Window
         _edgeWatch.Stop();
         _keepOnTop.Stop();
         Services.ThemeManager.MaterialsChanged -= OnMaterialsChanged;
+        SystemParameters.StaticPropertyChanged -= OnSystemParameterChanged;
         SyncAppBar(false);
         base.OnClosed(e);
     }
