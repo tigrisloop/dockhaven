@@ -1486,8 +1486,11 @@ public partial class MainWindow : Window
         SetMenuCommandParameter(contextMenu, pinnedApp.ExecutablePath);
         var targetWindow = FindWindowForExecutable(pinnedApp.ExecutablePath);
         if (targetWindow is not null)
+        {
             ((App)Application.Current).Placement.AddRuleMenu(contextMenu, pinnedApp.ExecutablePath, targetWindow.Handle);
-        else WindowPlacement.RemoveRuleMenu(contextMenu);
+            AlwaysOnTop.AddMenu(contextMenu, targetWindow.Handle, message => ShowStatus(message));
+        }
+        else { WindowPlacement.RemoveRuleMenu(contextMenu); AlwaysOnTop.RemoveMenu(contextMenu); }
         if (FindMenuItem(contextMenu, "ActivateDockApp") is { } activateMenuItem)
         {
             activateMenuItem.CommandParameter = pinnedApp;

@@ -126,7 +126,10 @@ internal sealed partial class DockWindow
             Add(menu, window.Title, () => NativeWindowTracker.Activate(window.Handle));
         Add(menu, _app.T("Open new window", "فتح نافذة جديدة"), () => Launch(pin.Target));
         if (Windows(pin).FirstOrDefault() is { ExecutablePath: { } executable } ruleWindow)
+        {
             _app.Placement.AddRuleMenu(menu, executable, ruleWindow.Handle);
+            AlwaysOnTop.AddMenu(menu, ruleWindow.Handle, message => Widgets.Ui.ShowHud("IconPin", message));
+        }
         var index = DockPins.IndexOf(pin);
         if (pinned)
         {

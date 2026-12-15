@@ -1227,5 +1227,10 @@
  "KeepAwakeUntilOff": "Until turned off",
  "KeepAwakeScreen": "Keep the screen on too",
  "KeepAwakeStop": "Turn off",
- "KeepAwakeFailed": "Windows did not accept the keep-awake request."
+ "KeepAwakeFailed": "Windows did not accept the keep-awake request.",
+ "AlwaysOnTop": "Always on top",
+ "AlwaysOnTopOn": "The window stays on top.",
+ "AlwaysOnTopOff": "The window is back to normal.",
+ "AlwaysOnTopAdmin": "This window belongs to an app running as administrator. Run Dockhaven as administrator to change it.",
+ "AlwaysOnTopFailed": "Windows could not change this window."
 }
