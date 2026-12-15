@@ -1314,5 +1314,18 @@
  "FolderSortedByDate": "Sorted by date. Click to sort by name.",
  "FolderLoading": "Loading…",
  "FolderStackMore": "Showing the first {0} items. Open in Explorer for the rest.",
- "FolderStackDropFailed": "The files could not be moved or copied into the folder"
+ "FolderStackDropFailed": "The files could not be moved or copied into the folder",
+ "GroupNew": "New app group",
+ "GroupDefaultName": "Apps",
+ "GroupAdded": "Group added. Click it to add apps.",
+ "GroupTooMany": "You can have up to 20 groups.",
+ "GroupRename": "Rename group",
+ "GroupRenameHint": "Double-click or press F2 to rename",
+ "GroupEmpty": "This group is empty. Drag apps here or click Add.",
+ "GroupAddApp": "Add",
+ "GroupAddAppHint": "Pick an app, file or folder",
+ "GroupRemoveApp": "Remove from group",
+ "GroupAddTo": "Add to group",
+ "GroupFull": "The group is full (up to 24 items).",
+ "GroupNothingAdded": "Nothing to add (already in the group, or not allowed)."
 }

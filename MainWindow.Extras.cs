@@ -158,6 +158,7 @@ public partial class MainWindow
         _downloadsPopup?.Close();
         foreach (var card in _folderStacks.Values) card.Close();
         _folderStacks.Clear();
+        DisposeGroups();
         if (ControlCenter.IsCreated) ControlCenter.Shared.Close();
     }
 

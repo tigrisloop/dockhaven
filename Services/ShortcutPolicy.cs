@@ -16,6 +16,7 @@ internal static class ShortcutPolicy
     {
         if (string.IsNullOrWhiteSpace(target)) return false;
         if (QuickSearchActions.IsKnownTarget(target)) return true;
+        if (Groups.IsGroupTarget(target)) return true;   // a dock group: only an id, its apps are checked separately
         if (InstalledApp.IsShellTarget(target)) return true;
         if (Uri.TryCreate(target, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https") return true;
         if (target.StartsWith(@"\\", StringComparison.Ordinal) || target.StartsWith("//", StringComparison.Ordinal) || !Path.IsPathFullyQualified(target)) return false;

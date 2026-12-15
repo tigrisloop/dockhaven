@@ -93,7 +93,8 @@ public partial class MainWindow
 
     private BitmapSource? DockIcon(string path, bool shortcut = false) =>
         CustomDockIcons.Find(_preferences.Current.CustomIcons, path)
-        ?? (shortcut ? ShortcutIcon(path) : ApplicationIconProvider.GetForFile(path));
+        ?? (Groups.IdOf(path) is { } group ? GroupIconFor(group)
+        : shortcut ? ShortcutIcon(path) : ApplicationIconProvider.GetForFile(path));
 
     private void RefreshCustomIcons()
     {

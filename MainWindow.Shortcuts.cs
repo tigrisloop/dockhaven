@@ -302,7 +302,9 @@ public partial class MainWindow
     {
         if (!app.IsCustomShortcut || app.ExecutablePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
             || InstalledApp.IsShellTarget(app.ExecutablePath)) return false;
-        if (anchor is not null && Directory.Exists(app.ExecutablePath))
+        // A group is not something Windows can open: only its card (never the shell) handles its click.
+        if (Groups.IsGroupTarget(app.ExecutablePath)) { if (anchor is not null) ToggleGroupCard(app, anchor); }
+        else if (anchor is not null && Directory.Exists(app.ExecutablePath))
         {
             switch (FolderStacks.For(_preferences.Current.FolderStacks, app.ExecutablePath))
             {
@@ -447,7 +449,7 @@ public partial class MainWindow
     {
         var shortcuts = _pinnedApps.Where(a => a.IsCustomShortcut).Select(a => new DockShortcut(a.Name, a.ExecutablePath, a.LaunchArguments)).ToList();
         var order = _pinnedApps.Select(a => a.ExecutablePath).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        var error = _preferences.Save(_preferences.Current with { Shortcuts = shortcuts, PinOrder = order });
+        var error = _preferences.Save(_preferences.Current with { Shortcuts = shortcuts, PinOrder = order, AppGroups = Groups.Prune(_preferences.Current.AppGroups, shortcuts.Select(s => s.Target)) });
         if (error is not null) ShowStatus(error);
     }
 

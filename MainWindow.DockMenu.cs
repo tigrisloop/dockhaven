@@ -131,6 +131,9 @@ public partial class MainWindow
         var hint = Item(UiText.Get("ShortcutDropHint"), "IconLink");
         hint.IsEnabled = false;
         shortcuts.Items.Add(hint);
+        var newGroup = Item(UiText.Get("GroupNew"), "IconPlus");
+        newGroup.Click += (_, _) => NewAppGroup_Click();
+        shortcuts.Items.Insert(0, newGroup);
         menu.Items.Add(shortcuts);
 
         var keepAwake = Item(UiText.Get("KeepAwake") + (KeepAwake.Active ? " (" + KeepAwake.StatusText() + ")" : ""), "IconCoffee", KeepAwake.Active);

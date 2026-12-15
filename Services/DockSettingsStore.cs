@@ -41,7 +41,8 @@ public sealed class DockSettingsStore
                 WebKeywords = settings.WebKeywords is null ? null : WebSearchKeywords.Clean(settings.WebKeywords),
                 Widgets = CleanWidgets(settings.Widgets),
                 CustomThemes = ThemeFile.CleanList(settings.CustomThemes),
-                FolderStacks = Services.FolderStacks.Clean(settings.FolderStacks)
+                FolderStacks = Services.FolderStacks.Clean(settings.FolderStacks),
+                AppGroups = Groups.Clean(settings.AppGroups)
             };
             return (settings, null);
         }
