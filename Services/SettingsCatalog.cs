@@ -3,7 +3,7 @@ using System.IO;
 
 namespace Dockhaven.Services;
 
-internal enum SettingsKind { WindowsSettings, ControlPanel, Tool }
+internal enum SettingsKind { WindowsSettings, ControlPanel, Tool, Command }
 
 /// <summary>One Windows Settings page, Control Panel item or administrative tool. The display name is the UiText key "SetItem_" + Id.</summary>
 internal sealed record SettingsItem(string Id, SettingsKind Kind, string File, string Icon, string Aliases, int MinBuild = 0)
@@ -140,6 +140,7 @@ internal static class SettingsCatalog
     {
         SettingsKind.WindowsSettings => UiText.Get("Settings"),
         SettingsKind.ControlPanel => UiText.Get("StartControlPanel"),
+        SettingsKind.Command => UiText.Get("SysCmdKind"),
         _ => UiText.Get("SettingsKindTool")
     };
 
@@ -150,19 +151,26 @@ internal static class SettingsCatalog
     internal static IEnumerable<(SettingsItem Item, string Title, int Rank)> Find(string query, CompareInfo compare, IEnumerable<SettingsItem>? items = null)
     {
         if (query.Length < 2 || !query.Any(char.IsLetterOrDigit)) yield break;
-        var wanted = StartMenuWindow.SearchForm(query);
         foreach (var item in items ?? Available())
         {
             var title = item.Name;
-            var rank = Rank(StartMenuWindow.SearchForm(title), wanted, compare);
-            foreach (var alias in item.Aliases.Split('|'))
-            {
-                var form = StartMenuWindow.SearchForm(alias);
-                var aliasRank = Math.Min(Rank(form, wanted, compare), Rank(form, wanted, CultureInfo.InvariantCulture.CompareInfo));
-                if (aliasRank != int.MaxValue) rank = Math.Min(rank, aliasRank + 1);
-            }
+            var rank = RankName(title, item.Aliases, query, compare);
             if (rank != int.MaxValue) yield return (item, title, rank);
         }
+    }
+
+    /// <summary>The rank of a name and its '|'-separated aliases for a query (lower is better; int.MaxValue: no match). Arabic is normalised.</summary>
+    internal static int RankName(string name, string aliases, string query, CompareInfo compare)
+    {
+        var wanted = StartMenuWindow.SearchForm(query);
+        var rank = Rank(StartMenuWindow.SearchForm(name), wanted, compare);
+        foreach (var alias in aliases.Split('|'))
+        {
+            var form = StartMenuWindow.SearchForm(alias);
+            var aliasRank = Math.Min(Rank(form, wanted, compare), Rank(form, wanted, CultureInfo.InvariantCulture.CompareInfo));
+            if (aliasRank != int.MaxValue) rank = Math.Min(rank, aliasRank + 1);
+        }
+        return rank;
     }
 
     private static int Rank(string name, string query, CompareInfo compare)

@@ -334,6 +334,17 @@ public sealed class QuickSearchWindow : OverlayWindow
                 Dismiss();
             });
         }
+        // "g cats", "yt lofi": a keyword and words open the web search at once (the list is in Settings).
+        var keywords = WebSearchKeywords.Clean(((App)Application.Current).FeaturePreferences.Current.WebKeywords);
+        if (WebSearchKeywords.TryBuildUrl(query, keywords) is { } webUrl && keywords.First(k => k.Keyword.Equals(query.Split(' ')[0], StringComparison.OrdinalIgnoreCase)) is { } site)
+        {
+            AddRow("web:" + site.Keyword, Ui.Icon("IconGlobe", 18), UiText.Format("WebSearchRow", query[(query.IndexOf(' ') + 1)..].Trim(), WebSearchKeywords.SiteName(site)),
+                UiText.Get("WebSearchKind"), () =>
+                {
+                    Dismiss();
+                    Ui.Open(webUrl);
+                });
+        }
         var compare = CultureInfo.GetCultureInfo(UiText.ContentLanguage.IetfLanguageTag).CompareInfo;
         var actions = QuickSearchActions.Find(query, compare)
             .OrderBy(m => m.Rank).ThenBy(m => m.Title.Length).Take(3)
@@ -349,11 +360,15 @@ public sealed class QuickSearchWindow : OverlayWindow
         {
             if (match.Action is { } action)
             {
+                var isCommand = action.Kind == SettingsKind.Command;
                 AddRow("action:" + action.Target, Ui.Icon(action.Icon, 18), match.Title, SettingsCatalog.KindLabel(action.Kind), () =>
                 {
                     Dismiss();
-                    Ui.Open(action.Target);
-                }, (PinLabel, () => ((App)Application.Current).PinSearchResult(action.Target, match.Title)));
+                    // A command asks first (restart, shut down, sign out, empty bin) and only ever runs from Enter or a click.
+                    if (isCommand && Enum.TryParse<SystemCommandId>(action.Target[QuickSearchActions.CommandPrefix.Length..], out var id)
+                        && WindowsCommands.All.FirstOrDefault(c => c.Id == id) is { } command) WindowsCommands.Run(command);
+                    else if (!isCommand) Ui.Open(action.Target);
+                }, isCommand ? [] : [(PinLabel, () => ((App)Application.Current).PinSearchResult(action.Target, match.Title))]);
             }
             else if (match.App is { } app)
             {

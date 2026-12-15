@@ -133,6 +133,10 @@ public partial class MainWindow
         shortcuts.Items.Add(hint);
         menu.Items.Add(shortcuts);
 
+        var keepAwake = Item(UiText.Get("KeepAwake") + (KeepAwake.Active ? " (" + KeepAwake.StatusText() + ")" : ""), "IconCoffee", KeepAwake.Active);
+        KeepAwake.FillMenu(keepAwake.Items, message => Widgets.Ui.ShowHud("IconCoffee", message));
+        menu.Items.Add(keepAwake);
+
         var files = Item(DesktopWidgets.Desk.L("Dosyalar (Alt+Shift+E)", "Files (Alt+Shift+E)", "الملفات (Alt+Shift+E)"), "IconFolderOpen");
         files.Click += (_, _) => Files.FilesWindow.Open();
         menu.Items.Add(files);

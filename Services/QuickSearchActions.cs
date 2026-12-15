@@ -18,8 +18,13 @@ internal static class QuickSearchActions
         "Uygulama, dosya ve Windows ayarlarını ara ya da hesapla (Alt+Shift+Boşluk)",
         "ابحث عن التطبيقات والملفات وإعدادات ويندوز أو أجرِ عملية حسابية (Alt+Shift+Space)", "SearchTileTip");
 
+    /// <summary>Prefix of the target of a result that runs a Windows command (lock, restart...) instead of opening something.</summary>
+    internal const string CommandPrefix = "dockhaven-command:";
+
     internal static IEnumerable<(Entry Action, string Title, int Rank)> Find(string query, CompareInfo compare) =>
-        SettingsCatalog.Find(query, compare).Select(m => (new Entry(() => m.Title, m.Item.Icon, m.Item.Target, m.Item.Kind), m.Title, m.Rank));
+        SettingsCatalog.Find(query, compare).Select(m => (new Entry(() => m.Title, m.Item.Icon, m.Item.Target, m.Item.Kind), m.Title, m.Rank))
+            .Concat(WindowsCommands.Find(query, compare).Select(m =>
+                (new Entry(() => m.Title, m.Command.Icon, CommandPrefix + m.Command.Id, SettingsKind.Command), m.Title, m.Rank)));
 
     internal static int NameRank(string name, string query, CompareInfo compare)
     {

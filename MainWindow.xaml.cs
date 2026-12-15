@@ -411,12 +411,28 @@ public partial class MainWindow : Window
         for (var index = 0; index < apps.Count; index++)
         {
             var app = apps[index];
-            var hasNotification = _preferences.Current.NotificationBadgesEnabled && windows.Any(window => window.HasNotification
+            var enabled = _preferences.Current.NotificationBadgesEnabled;
+            var hasNotification = enabled && windows.Any(window => window.HasNotification
                 && window.MatchesTarget(app.ExecutablePath));
             if (app.HasNotification != hasNotification)
             {
                 app.HasNotification = hasNotification;
             }
+            // The number comes from the Windows notification list, matched to the app by its Windows app id or its program.
+            var count = enabled && Dockhaven.Services.Notifications.NotificationFeed.Shared.Items.Count > 0
+                ? Dockhaven.Services.Notifications.NotificationFeed.CountFor(Dockhaven.Services.Notifications.NotificationFeed.Shared.Items, AppIds(app, windows), app.ExecutablePath)
+                : 0;
+            if (app.NotificationCount != count) app.NotificationCount = count;
+        }
+    }
+
+    private static IEnumerable<string?> AppIds(DockApp app, IReadOnlyList<TrackedWindow> windows)
+    {
+        if (InstalledApp.IsShellTarget(app.ExecutablePath)) yield return app.ExecutablePath[InstalledApp.ShellPrefix.Length..];
+        foreach (var window in windows.Where(window => window.MatchesTarget(app.ExecutablePath)))
+        {
+            yield return window.AppId;
+            yield return Dockhaven.Services.NativeJumpListSession.AppIdForWindow(window.Handle);
         }
     }
 
@@ -449,6 +465,7 @@ public partial class MainWindow : Window
                 if (currentApps.TryGetValue(executablePath, out var existingApp))
                 {
                     existingApp.HasNotification = hasNotification;
+                    UpdateNotificationBadges([existingApp], windows);
                     existingApp.IsForeground = group.Any(window => window.Handle == _foregroundWindow);
                     existingApp.WindowCount = group.Count();
                     return existingApp;
@@ -1486,8 +1503,11 @@ public partial class MainWindow : Window
         SetMenuCommandParameter(contextMenu, pinnedApp.ExecutablePath);
         var targetWindow = FindWindowForExecutable(pinnedApp.ExecutablePath);
         if (targetWindow is not null)
+        {
             ((App)Application.Current).Placement.AddRuleMenu(contextMenu, pinnedApp.ExecutablePath, targetWindow.Handle);
-        else WindowPlacement.RemoveRuleMenu(contextMenu);
+            AlwaysOnTop.AddMenu(contextMenu, targetWindow.Handle, message => ShowStatus(message));
+        }
+        else { WindowPlacement.RemoveRuleMenu(contextMenu); AlwaysOnTop.RemoveMenu(contextMenu); }
         if (FindMenuItem(contextMenu, "ActivateDockApp") is { } activateMenuItem)
         {
             activateMenuItem.CommandParameter = pinnedApp;
@@ -1752,76 +1772,13 @@ public partial class MainWindow : Window
 
     private void TerminateDockApp_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not MenuItem { CommandParameter: string executablePath })
-        {
-            return;
-        }
-
-        var (processes, inaccessibleCount) = FindProcessesForExecutable(executablePath);
-        if (processes.Count == 0)
-        {
-            ShowStatus(inaccessibleCount == 0
-                ? "Uygulamanın çalışan süreci bulunamadı."
-                : "Uygulama süreçlerine erişilemiyor; uygulama yöneticisi iznini denetleyin.");
-            return;
-        }
-
+        if (sender is not MenuItem { CommandParameter: string executablePath }) return;
         var appName = _pinnedApps.FirstOrDefault(app =>
             string.Equals(app.ExecutablePath, executablePath, StringComparison.OrdinalIgnoreCase))?.Name
             ?? Path.GetFileNameWithoutExtension(executablePath);
-        var confirmation = MessageBox.Show(
-            UiText.Format("TerminatePrompt", appName, processes.Count),
-            UiText.Get("TerminateTitle"),
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning,
-            MessageBoxResult.No);
-        if (confirmation != MessageBoxResult.Yes)
-        {
-            DisposeProcesses(processes);
-            return;
-        }
-
-        var terminatedCount = 0;
-        var failedCount = inaccessibleCount;
-        foreach (var process in processes)
-        {
-            try
-            {
-                if (process.Id == Environment.ProcessId)
-                {
-                    failedCount++;
-                    continue;
-                }
-
-                process.Kill(entireProcessTree: true);
-                terminatedCount++;
-            }
-            catch (InvalidOperationException)
-            {
-                // The process exited while the menu command was running.
-            }
-            catch (Win32Exception)
-            {
-                failedCount++;
-            }
-            finally
-            {
-                process.Dispose();
-            }
-        }
-
-        if (failedCount == 0 && terminatedCount > 0)
-        {
-            ClearStatus();
-        }
-        else if (terminatedCount == 0)
-        {
-            ShowStatus("Uygulama süreçleri sonlandırılamadı. Yetkiyi ve uygulamanın tekrar başlamadığını denetleyin.");
-        }
-        else
-        {
-            ShowStatus("Bazı uygulama süreçleri sonlandırılamadı.");
-        }
+        var result = ProcessTermination.Run(executablePath, appName);
+        if (ProcessTermination.MessageKey(result) is { } key) ShowStatus(UiText.Get(key));
+        else if (result == ProcessTermination.Result.Ended) ClearStatus();
     }
 
     // Widgets live in the top bar now; it sizes itself, the dock only learns whether it has any.
@@ -1957,37 +1914,8 @@ public partial class MainWindow : Window
         }
     }
 
-    private static (List<Process> Processes, int InaccessibleCount) FindProcessesForExecutable(string executablePath)
-    {
-        var matchingProcesses = new List<Process>();
-        var inaccessibleCount = 0;
-        var processName = Path.GetFileNameWithoutExtension(executablePath);
-        foreach (var process in Process.GetProcessesByName(processName))
-        {
-            try
-            {
-                if (string.Equals(process.MainModule?.FileName, executablePath, StringComparison.OrdinalIgnoreCase))
-                {
-                    matchingProcesses.Add(process);
-                }
-                else
-                {
-                    process.Dispose();
-                }
-            }
-            catch (Win32Exception)
-            {
-                inaccessibleCount++;
-                process.Dispose();
-            }
-            catch (InvalidOperationException)
-            {
-                process.Dispose();
-            }
-        }
-
-        return (matchingProcesses, inaccessibleCount);
-    }
+    private static (List<Process> Processes, int InaccessibleCount) FindProcessesForExecutable(string executablePath) =>
+        ProcessTermination.Find(executablePath);
 
     private static void DisposeProcesses(IEnumerable<Process> processes)
     {

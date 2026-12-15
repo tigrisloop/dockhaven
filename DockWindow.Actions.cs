@@ -126,7 +126,10 @@ internal sealed partial class DockWindow
             Add(menu, window.Title, () => NativeWindowTracker.Activate(window.Handle));
         Add(menu, _app.T("Open new window", "فتح نافذة جديدة"), () => Launch(pin.Target));
         if (Windows(pin).FirstOrDefault() is { ExecutablePath: { } executable } ruleWindow)
+        {
             _app.Placement.AddRuleMenu(menu, executable, ruleWindow.Handle);
+            AlwaysOnTop.AddMenu(menu, ruleWindow.Handle, message => Widgets.Ui.ShowHud("IconPin", message));
+        }
         var index = DockPins.IndexOf(pin);
         if (pinned)
         {
@@ -139,6 +142,12 @@ internal sealed partial class DockWindow
             Add(menu, _app.T("Close windows", "إغلاق النوافذ"), () =>
             {
                 foreach (var window in Windows(pin)) NativeWindowTracker.RequestClose(window.Handle);
+            });
+        if (Windows(pin).Any() && File.Exists(pin.Target))
+            Add(menu, UiText.Get("Terminate"), () =>
+            {
+                var result = ProcessTermination.Run(pin.Target, pin.Name);
+                if (ProcessTermination.MessageKey(result) is { } key) Widgets.Ui.ShowHud("IconTerminate", UiText.Get(key));
             });
     }
 

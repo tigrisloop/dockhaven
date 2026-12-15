@@ -37,6 +37,8 @@ public sealed class DockSettingsStore
             settings = settings with
             {
                 GlassQuality = settings.GlassQuality is >= 0 and <= 2 ? settings.GlassQuality : 0,
+                // A shared or hand-edited file may only bring in web addresses with one {q}; anything else is dropped.
+                WebKeywords = settings.WebKeywords is null ? null : WebSearchKeywords.Clean(settings.WebKeywords),
                 Widgets = CleanWidgets(settings.Widgets)
             };
             return (settings, null);
