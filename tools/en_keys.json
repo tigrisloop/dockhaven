@@ -1281,5 +1281,8 @@
  "ThemeProblemField": "The theme file has a problem in “{0}”.",
  "ThemeProblemUnknown": "The theme file has an unknown setting: “{0}”.",
  "ThemeProblemTranslucent": "“{0}” must be almost solid so text stays readable.",
- "ThemeProblemContrast": "The colour “{0}” is hard to read on “{1}”: it needs a contrast of at least {2}:1."
+ "ThemeProblemContrast": "The colour “{0}” is hard to read on “{1}”: it needs a contrast of at least {2}:1.",
+ "AppRulesMenu": "App rules",
+ "AppRuleHideFromDock": "Hide from the dock",
+ "AppRuleDockAwayInFront": "Hide the dock while this app is in front"
 }

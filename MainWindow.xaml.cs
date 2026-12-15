@@ -171,6 +171,7 @@ public partial class MainWindow : Window
         _windowTracker = new NativeWindowTracker(Dispatcher);
         _windowTracker.WindowsChanged += WindowTracker_WindowsChanged;
         _windowTracker.ForegroundWindowChanged += WindowTracker_ForegroundWindowChanged;
+        if (Application.Current is App { Placement: { } placement }) placement.RulesChanged += AppRulesChanged;
         _windowTracker.ForegroundFullScreenChanged += SetFullScreenDecorationsPaused;
         try
         {
@@ -377,6 +378,23 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>A per-app rule says the dock steps aside while that app is in front: set it for the window now in front.</summary>
+    private void UpdateStepAside(nint foreground)
+    {
+        if (_autoHideController is null || _windowTracker is null) return;
+        var window = _windowTracker.Snapshot.FirstOrDefault(candidate => candidate.Handle == foreground);
+        _autoHideController.StepAside = AppRules.HidesDockInFront(((App)Application.Current).Prefs.WindowRules, window);
+    }
+
+    /// <summary>A rule was changed from a menu: the running apps and the step-aside state follow at once.</summary>
+    private void AppRulesChanged()
+    {
+        ApplyAutoHideHitArea();
+        if (_windowTracker is null) return;
+        UpdateRunningApps(_windowTracker.Snapshot);
+        UpdateStepAside(_foregroundWindow);
+    }
+
     private void WindowTracker_WindowsChanged(object? sender, IReadOnlyList<TrackedWindow> windows)
     {
         ScheduleDesktopCheck();
@@ -441,9 +459,11 @@ public partial class MainWindow : Window
         if (!includesDesktopFilter) windows = DockWindows(windows);
         var pinnedPaths = _pinnedApps.Select(app => app.ExecutablePath)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var windowRules = ((App)Application.Current).Prefs.WindowRules;
         var unpinned = windows
             .Where(window => window.ExecutablePath is not null
                 && File.Exists(window.ExecutablePath)
+                && !AppRules.HiddenFromDock(windowRules, window)
                 && !pinnedPaths.Contains(window.DockTarget!)
                 && (window.AppId is null || !pinnedPaths.Contains(InstalledApp.ShellPrefix + window.AppId)))
             .ToArray();
@@ -1428,6 +1448,8 @@ public partial class MainWindow : Window
         UpdateFullScreenAwareness(windowHandle);
         _autoHideController?.CheckForegroundWindow(windowHandle);
         GetWindowThreadProcessId(windowHandle, out var processId);
+        // Our own windows (menus, cards) are not "the app in front": the dock keeps stepping aside for the app behind them.
+        if (processId != Environment.ProcessId) UpdateStepAside(windowHandle);
         // Dock buttons, thumbnail hosts, and menus must not replace the last external foreground window.
         if (processId == Environment.ProcessId) return;
         // Explorer may rebuild the desktop view (wallpaper change, Win+D): keep it clean.
@@ -2234,6 +2256,7 @@ public partial class MainWindow : Window
         PowerSaver.Changed -= PowerSaver_Changed;
         SystemParameters.StaticPropertyChanged -= SystemParameters_Changed;
         _settingsWindow?.CloseForShutdown();
+        if (Application.Current is App { Placement: { } rulesSource }) rulesSource.RulesChanged -= AppRulesChanged;
         _altTab?.Dispose();
         _altTab = null;
         _jumpListLoad?.Cancel();

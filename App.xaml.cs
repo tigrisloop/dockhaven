@@ -176,6 +176,7 @@ public partial class App : Application
         else Prefs.Screen = "all";
         Tracker = new NativeWindowTracker(Dispatcher);
         Placement = new(this);
+        Placement.RulesChanged += () => { foreach (var dock in _docks.Values) dock.RefreshItems(); };
         Tracker.WindowsChanged += (_, windows) =>
         {
             Placement.TrackWindows(windows);

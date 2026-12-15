@@ -218,7 +218,7 @@ internal sealed partial class DockWindow : Window
         if (Prefs.RunningApps && Profile?.PinsOnly != true)
             entries = entries.Concat(_app.Tracker.Snapshot
                 .Where(window => !DockPins.Any(pin => window.MatchesTarget(pin.Target) || SameApp(pin.Target, window.ExecutablePath)))
-                .Where(window => window.DockTarget is not null)
+                .Where(window => window.DockTarget is not null && !AppRules.HiddenFromDock(Prefs.WindowRules, window))
                 .DistinctBy(window => window.DockTarget, StringComparer.OrdinalIgnoreCase)
                 .Select(window => (new Pin(window.IsBrowserApp
                     ? Services.Notifications.NotificationApps.Name(window.AppId!)

@@ -94,7 +94,8 @@ internal sealed class Preferences
         prefs.MonitorDocks ??= [];
         prefs.StartPins ??= [];
         prefs.ClipboardExcludedApps ??= "";
-        prefs.WindowRules = new(prefs.WindowRules ?? [], StringComparer.OrdinalIgnoreCase);
+        // A hand-edited file may hold null or empty rules; those mean nothing and are dropped.
+        prefs.WindowRules = new((prefs.WindowRules ?? []).Where(rule => rule.Value is { IsEmpty: false } && !string.IsNullOrWhiteSpace(rule.Key)), StringComparer.OrdinalIgnoreCase);
         if (!Enum.IsDefined(prefs.Edge)) prefs.Edge = Edge.Bottom;
         // A null city or country in the file would crash the prayer reminder at startup; keep the defaults instead.
         prefs.PrayerCity = string.IsNullOrWhiteSpace(prefs.PrayerCity) ? "Baghdad" : prefs.PrayerCity.Trim();
@@ -163,5 +164,13 @@ internal sealed class TransferEngineConverter : JsonConverter<TransferEngine>
 }
 
 internal sealed record Pin(string Name, string Target);
-internal sealed record AppWindowRule(string Display, bool Maximize);
+/// <summary>
+/// What the user set for one app. Display and Maximize are the older placement rule (an empty Display means "no placement");
+/// files written before the other two existed load with them off.
+/// </summary>
+internal sealed record AppWindowRule(string Display = "", bool Maximize = false, bool HideFromDock = false, bool AutoHideInFront = false)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsEmpty => string.IsNullOrEmpty(Display) && !Maximize && !HideFromDock && !AutoHideInFront;
+}
 internal sealed record MonitorDock(Edge Edge, int Size, List<Pin> Pins, bool PinsOnly = false);
