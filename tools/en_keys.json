@@ -1422,5 +1422,6 @@
  "PluginProblem_BadId": "The plugin id is not valid (a-z, 0-9 and -, 3 to 40 characters).",
  "PluginProblem_IdMismatch": "The plugin id must be the same as its folder name.",
  "PluginProblem_BadField": "A field is invalid, too long, or has an action or address that is not allowed.",
- "PluginProblem_Link": "The folder or file is a link; it was ignored."
+ "PluginProblem_Link": "The folder or file is a link; it was ignored.",
+ "WorkspaceEmpty": "\"{0}\" is empty: nothing to open."
 }

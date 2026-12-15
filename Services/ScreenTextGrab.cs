@@ -230,7 +230,11 @@ internal static class ScreenTextGrab
             };
             MouseRightButtonUp += (_, _) => _finish(null);
             PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; _finish(null); } };
-            Closed += (_, _) => _canvas.Children.Clear();
+            // A full-screen picker must never stay: right-click or Esc cancel, and after 90 seconds it cancels itself (for example when the keyboard went elsewhere).
+            var timeout = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(90) };
+            timeout.Tick += (_, _) => { timeout.Stop(); _finish(null); };
+            timeout.Start();
+            Closed += (_, _) => { timeout.Stop(); _canvas.Children.Clear(); };
         }
 
         internal bool Contains(int x, int y) => x >= _monitor.X && y >= _monitor.Y && x < _monitor.X + _monitor.Width && y < _monitor.Y + _monitor.Height;

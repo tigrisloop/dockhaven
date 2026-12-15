@@ -17,6 +17,8 @@
 - Copy text from the screen (Quick Search, optional Alt+Shift+T).
 - A wallpaper (video, picture or one of ten built-in 3D scenes) for each virtual desktop.
 - A toast with the battery level when a Bluetooth device connects; a Control Center you can rearrange, with a Bluetooth devices card.
+- Workspaces: save the open windows with their places and open them again with one click from the dock, Start or Quick Search.
+- Plugins (declarative JSON, off until you enable each one): extra Quick Search rows and a dock panel. See `docs/PLUGIN_SDK.md`.
 - Optional closing animation for windows closed from the dock, and optional modern app icons (34 popular apps and sites).
 
 ### Changed

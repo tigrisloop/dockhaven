@@ -489,6 +489,7 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["TerminateNoAccess"] = ("Uygulama süreçlerine erişilemiyor; uygulama yöneticisi olarak çalışıyor olabilir.", "The app's processes cannot be reached; it may be running as administrator."),
             ["TerminateNoneEnded"] = ("Uygulama süreçleri sonlandırılamadı. Yetkiyi denetleyin.", "The app's processes could not be ended. Check permissions."),
             ["TerminateSomeEnded"] = ("Bazı uygulama süreçleri sonlandırılamadı.", "Some of the app's processes could not be ended."),
+            ["WorkspaceEmpty"] = ("«{0}» boş: açılacak program yok.", "\"{0}\" is empty: nothing to open."),
             ["Plugins"] = ("Eklentiler", "Plugins"),
             ["PluginsHelp"] = ("Eklentiler, eklentiler klasöründeki küçük JSON dosyalarıdır (Hızlı Arama satırları ve dock paneli). Kod çalıştırmazlar ve hiçbir eklenti kendiliğinden etkinleşmez. Dockhaven eklenti indirmez.", "Plugins are small JSON files in the plugins folder (Quick Search rows and a dock panel). They run no code, and none turns on by itself. Dockhaven never downloads plugins."),
             ["PluginsFolder"] = ("Eklentiler klasörünü aç", "Open plugins folder"),

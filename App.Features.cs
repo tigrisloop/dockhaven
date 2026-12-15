@@ -25,6 +25,7 @@ public partial class App
     internal async void RunWorkspace(string id, bool openAgain)
     {
         if (Workspaces.Find(FeaturePreferences.Current.Workspaces, id) is not { } workspace || Tracker is null) return;
+        if (workspace.Members.Count == 0) { Widgets.Ui.ShowHud("IconApps", UiText.Format("WorkspaceEmpty", workspace.Name)); return; }
         Widgets.Ui.ShowHud("IconApps", UiText.Format("WorkspaceOpening", workspace.Name));
         IReadOnlyList<WorkspaceOutcome> outcomes;
         try { outcomes = await Workspaces.OpenAsync(workspace, openAgain, Tracker); }
