@@ -23,6 +23,7 @@ public partial class MainWindow
         _notificationBanner.Opened += feed.Remove;
         feed.Arrived += ShowNotifications;
         feed.Changed += UpdateNotificationsBadge;
+        feed.Changed += UpdateDockAppCounts;
         NotificationCenter.Settings = () => _preferences.Current.WidgetOptions;
         NotificationCenter.Update = change => SaveWidgetOptions(change(_preferences.Current.WidgetOptions));
         EdgePanel.TopInset = VolumeHudTop;
@@ -108,6 +109,15 @@ public partial class MainWindow
         if (shown.Count > 0) feed.RemoveMany(shown);
     }
 
+    /// <summary>Counts on the dock icons follow the Windows list: a notification cleared in Windows leaves the count.</summary>
+    private void UpdateDockAppCounts()
+    {
+        if (_windowTracker is null) return;
+        var snapshot = _windowTracker.Snapshot;
+        UpdateNotificationBadges(_pinnedApps, snapshot);
+        UpdateNotificationBadges(_runningApps, snapshot);
+    }
+
     private void UpdateNotificationsBadge()
     {
         NotificationList.SetBadge(NotificationsBadge, NotificationsBadgeText, NotificationFeed.Shared.UnreadCount);
@@ -130,6 +140,7 @@ public partial class MainWindow
         var feed = NotificationFeed.Shared;
         feed.Arrived -= ShowNotifications;
         feed.Changed -= UpdateNotificationsBadge;
+        feed.Changed -= UpdateDockAppCounts;
         feed.Dispose();
         EdgePanel.AnyVisibilityChanged -= _edgeVisibility;
         EdgePanel.DockSeam = _ => { };

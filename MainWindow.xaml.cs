@@ -411,12 +411,28 @@ public partial class MainWindow : Window
         for (var index = 0; index < apps.Count; index++)
         {
             var app = apps[index];
-            var hasNotification = _preferences.Current.NotificationBadgesEnabled && windows.Any(window => window.HasNotification
+            var enabled = _preferences.Current.NotificationBadgesEnabled;
+            var hasNotification = enabled && windows.Any(window => window.HasNotification
                 && window.MatchesTarget(app.ExecutablePath));
             if (app.HasNotification != hasNotification)
             {
                 app.HasNotification = hasNotification;
             }
+            // The number comes from the Windows notification list, matched to the app by its Windows app id or its program.
+            var count = enabled && Dockhaven.Services.Notifications.NotificationFeed.Shared.Items.Count > 0
+                ? Dockhaven.Services.Notifications.NotificationFeed.CountFor(Dockhaven.Services.Notifications.NotificationFeed.Shared.Items, AppIds(app, windows), app.ExecutablePath)
+                : 0;
+            if (app.NotificationCount != count) app.NotificationCount = count;
+        }
+    }
+
+    private static IEnumerable<string?> AppIds(DockApp app, IReadOnlyList<TrackedWindow> windows)
+    {
+        if (InstalledApp.IsShellTarget(app.ExecutablePath)) yield return app.ExecutablePath[InstalledApp.ShellPrefix.Length..];
+        foreach (var window in windows.Where(window => window.MatchesTarget(app.ExecutablePath)))
+        {
+            yield return window.AppId;
+            yield return Dockhaven.Services.NativeJumpListSession.AppIdForWindow(window.Handle);
         }
     }
 
@@ -449,6 +465,7 @@ public partial class MainWindow : Window
                 if (currentApps.TryGetValue(executablePath, out var existingApp))
                 {
                     existingApp.HasNotification = hasNotification;
+                    UpdateNotificationBadges([existingApp], windows);
                     existingApp.IsForeground = group.Any(window => window.Handle == _foregroundWindow);
                     existingApp.WindowCount = group.Count();
                     return existingApp;

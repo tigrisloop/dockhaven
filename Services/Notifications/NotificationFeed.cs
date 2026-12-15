@@ -115,6 +115,17 @@ public sealed class NotificationFeed : IDisposable
     public static List<AppNotification> ForApp(IEnumerable<AppNotification> notifications, string? appId) =>
         string.IsNullOrEmpty(appId) ? [] : notifications.Where(n => string.Equals(n.AppId, appId, StringComparison.OrdinalIgnoreCase)).ToList();
 
+    /// <summary>
+    /// How many notifications belong to one dock app: those whose Windows app id is one of <paramref name="appIds"/>, or whose id
+    /// is the app's program path (desktop-app notifications use the path). Each notification counts once.
+    /// </summary>
+    public static int CountFor(IEnumerable<AppNotification> notifications, IEnumerable<string?> appIds, string? executablePath)
+    {
+        var ids = new HashSet<string>(appIds.Where(id => !string.IsNullOrEmpty(id))!, StringComparer.OrdinalIgnoreCase);
+        if (!string.IsNullOrEmpty(executablePath)) ids.Add(executablePath);
+        return ids.Count == 0 ? 0 : notifications.Where(n => ids.Contains(n.AppId)).Select(n => n.Id).Distinct().Count();
+    }
+
     /// <summary>Removes several notifications with one save and one <see cref="Changed"/>.</summary>
     public void RemoveMany(IReadOnlyCollection<AppNotification> notifications)
     {
