@@ -95,6 +95,28 @@ internal static class LiveWallpaper
         Update();
     }
 
+    private static string? _runtimeVersion;
+    private static bool _runtimeChecked;
+
+    /// <summary>The installed WebView2 runtime's version, or null when this PC has none (common on Windows 10 PCs that never ran a current Edge). Read once.</summary>
+    internal static string? RuntimeVersion()
+    {
+        if (_runtimeChecked) return _runtimeVersion;
+        try { _runtimeVersion = CoreWebView2Environment.GetAvailableBrowserVersionString(); }
+        catch (Exception ex) when (ex is WebView2RuntimeNotFoundException or COMException or InvalidOperationException or ArgumentException or DllNotFoundException or BadImageFormatException)
+        {
+            AppLog.Write("Live wallpaper: no WebView2 runtime found: " + ex.Message);
+            _runtimeVersion = null;
+        }
+        _runtimeChecked = true;
+        return string.IsNullOrWhiteSpace(_runtimeVersion) ? null : _runtimeVersion;
+    }
+
+    internal static bool RuntimeInstalled => RuntimeVersion() is not null;
+
+    /// <summary>Where Microsoft publishes the small installer for the WebView2 runtime.</summary>
+    internal const string RuntimeDownloadUrl = "https://go.microsoft.com/fwlink/p/?LinkId=2124703";
+
     /// <summary>The desktop window lies below the video window (so the video is seen, and above the desktop only).</summary>
     public static bool Attached => IsAttached(Handle);
 

@@ -1236,5 +1236,8 @@
  "SetItem_memory_diagnostic": "Diagnostyka pamięci systemu Windows",
  "SetItem_remote_connection": "Podłączanie pulpitu zdalnego",
  "SetItem_character_map": "Mapa postaci",
- "SettingsKindTool": "Narzędzie Windows"
+ "SettingsKindTool": "Narzędzie Windows",
+ "WpNoRuntime": "Animowana tapeta wymaga środowiska wykonawczego Microsoft Edge WebView2, a ten komputer go nie ma. Zainstaluj go, a następnie uruchom ponownie Dockhaven.",
+ "WpGetRuntime": "Pobierz WebView2",
+ "WpPanelMissing": "Biblioteka tapet nie została załadowana. Zamknij i otwórz ponownie Ustawienia."
 }

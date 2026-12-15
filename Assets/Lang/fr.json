@@ -1217,5 +1217,8 @@
  "SetItem_memory_diagnostic": "Diagnostic de la mémoire Windows",
  "SetItem_remote_connection": "Connexion Bureau à distance",
  "SetItem_character_map": "Carte des personnages",
- "SettingsKindTool": "Outil Windows"
+ "SettingsKindTool": "Outil Windows",
+ "WpNoRuntime": "Le fond d’écran animé nécessite le runtime Microsoft Edge WebView2, et ce PC ne l’a pas. Installez-le, puis redémarrez Dockhaven.",
+ "WpGetRuntime": "Obtenez WebView2",
+ "WpPanelMissing": "La bibliothèque de fonds d'écran ne s'est pas chargée. Fermez et rouvrez les paramètres."
 }

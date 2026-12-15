@@ -1217,5 +1217,8 @@
  "SetItem_memory_diagnostic": "Diagnóstico de memória do Windows",
  "SetItem_remote_connection": "Conexão de área de trabalho remota",
  "SetItem_character_map": "Mapa de caracteres",
- "SettingsKindTool": "Ferramenta Windows"
+ "SettingsKindTool": "Ferramenta Windows",
+ "WpNoRuntime": "O papel de parede animado precisa do Microsoft Edge WebView2 Runtime e este PC não o possui. Instale-o e reinicie Dockhaven.",
+ "WpGetRuntime": "Obtenha o WebView2",
+ "WpPanelMissing": "A biblioteca de papéis de parede não foi carregada. Feche e reabra as configurações."
 }

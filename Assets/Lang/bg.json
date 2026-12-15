@@ -1216,5 +1216,8 @@
  "SetItem_memory_diagnostic": "Windows диагностика на паметта",
  "SetItem_remote_connection": "Връзка с отдалечен работен плот",
  "SetItem_character_map": "Карта на знаците",
- "SettingsKindTool": "Инструмент за Windows"
+ "SettingsKindTool": "Инструмент за Windows",
+ "WpNoRuntime": "Живият тапет се нуждае от Microsoft Edge WebView2 Runtime, а този компютър го няма. Инсталирайте го, след това рестартирайте Dockhaven.",
+ "WpGetRuntime": "Вземете WebView2",
+ "WpPanelMissing": "Библиотеката с тапети не се зареди. Затворете и отворете отново Настройки."
 }

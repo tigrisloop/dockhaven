@@ -1216,5 +1216,8 @@
  "SetItem_memory_diagnostic": "விண்டோஸ் மெமரி கண்டறிதல்",
  "SetItem_remote_connection": "தொலைநிலை டெஸ்க்டாப் இணைப்பு",
  "SetItem_character_map": "எழுத்து வரைபடம்",
- "SettingsKindTool": "விண்டோஸ் கருவி"
+ "SettingsKindTool": "விண்டோஸ் கருவி",
+ "WpNoRuntime": "லைவ் வால்பேப்பருக்கு Microsoft Edge WebView2 இயக்க நேரம் தேவை, இந்த PCயில் அது இல்லை. அதை நிறுவவும், பின்னர் Dockhaven மீண்டும் தொடங்கவும்.",
+ "WpGetRuntime": "WebView2ஐப் பெறுங்கள்",
+ "WpPanelMissing": "வால்பேப்பர் நூலகம் ஏற்றப்படவில்லை. அமைப்புகளை மூடிவிட்டு மீண்டும் திறக்கவும்."
 }

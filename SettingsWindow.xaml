@@ -373,8 +373,14 @@
                         <StackPanel Margin="{StaticResource SettingsPageInset}">
                             <TextBlock Text="{local:Loc LiveWallpaper}" Style="{StaticResource SettingsHeading}" />
                             <TextBlock Text="{local:Loc LiveWallpaperHelp}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,-4,0,12" />
+                            <Border x:Name="WallpaperRuntimeNote" Style="{StaticResource SettingsRow}" Visibility="Collapsed"><DockPanel>
+                                <Button x:Name="WallpaperRuntimeDownload" DockPanel.Dock="Right" Content="{local:Loc WpGetRuntime}" Click="WallpaperRuntimeDownload_Click"
+                                        AutomationProperties.Name="{local:Loc WpGetRuntime}" />
+                                <TextBlock Text="{local:Loc WpNoRuntime}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0"
+                                           AutomationProperties.Name="{local:Loc WpNoRuntime}" />
+                            </DockPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
-                                <CheckBox x:Name="LiveWallpaperToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                <CheckBox x:Name="LiveWallpaperToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}" Click="LiveWallpaperToggle_Click"
                                           AutomationProperties.Name="{local:Loc LiveWallpaper}" AutomationProperties.HelpText="{local:Loc LiveWallpaperHelp}" />
                                 <TextBlock Text="{local:Loc LiveWallpaper}" Style="{StaticResource SettingsRowLabel}" />
                             </DockPanel></Border>

@@ -1226,5 +1226,8 @@
  "SetItem_memory_diagnostic": "Diagnosticare memorie Windows",
  "SetItem_remote_connection": "Conexiune la desktop la distanță",
  "SetItem_character_map": "Harta de caractere",
- "SettingsKindTool": "instrument Windows"
+ "SettingsKindTool": "instrument Windows",
+ "WpNoRuntime": "Tapetul animat are nevoie de Microsoft Edge WebView2 Runtime, iar acest computer nu îl are. Instalați-l, apoi reporniți Dockhaven.",
+ "WpGetRuntime": "Obțineți WebView2",
+ "WpPanelMissing": "Biblioteca de imagini de fundal nu s-a încărcat. Închideți și redeschideți Setări."
 }

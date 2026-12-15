@@ -1217,5 +1217,8 @@
  "SetItem_memory_diagnostic": "Windows-Speicherdiagnose",
  "SetItem_remote_connection": "Remotedesktopverbindung",
  "SetItem_character_map": "Zeichentabelle",
- "SettingsKindTool": "Windows-Tool"
+ "SettingsKindTool": "Windows-Tool",
+ "WpNoRuntime": "Für das Live-Hintergrundbild ist die Microsoft Edge WebView2 Runtime erforderlich, und dieser PC verfügt nicht darüber. Installieren Sie es und starten Sie dann Dockhaven neu.",
+ "WpGetRuntime": "Holen Sie sich WebView2",
+ "WpPanelMissing": "Die Hintergrundbibliothek wurde nicht geladen. Schließen Sie die Einstellungen und öffnen Sie sie erneut."
 }

@@ -1207,5 +1207,8 @@
  "SetItem_memory_diagnostic": "Windows 記憶體診斷",
  "SetItem_remote_connection": "遠端桌面連線",
  "SetItem_character_map": "字元映射表",
- "SettingsKindTool": "Windows工具"
+ "SettingsKindTool": "Windows工具",
+ "WpNoRuntime": "動態桌布需要 Microsoft Edge WebView2 Runtime，而這台電腦沒有。安裝它，然後重新啟動Dockhaven。",
+ "WpGetRuntime": "取得WebView2",
+ "WpPanelMissing": "壁紙庫未載入。關閉並重新開啟“設定”。"
 }

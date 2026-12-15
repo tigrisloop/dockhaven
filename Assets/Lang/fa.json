@@ -1217,5 +1217,8 @@
  "SetItem_memory_diagnostic": "تشخیص حافظه ویندوز",
  "SetItem_remote_connection": "اتصال دسکتاپ از راه دور",
  "SetItem_character_map": "نقشه شخصیت",
- "SettingsKindTool": "ابزار ویندوز"
+ "SettingsKindTool": "ابزار ویندوز",
+ "WpNoRuntime": "کاغذدیواری زنده به مایکروسافت اج WebView2 Runtime نیاز دارد و این رایانه شخصی آن را ندارد. آن را نصب کنید، سپس Dockhaven را مجددا راه اندازی کنید.",
+ "WpGetRuntime": "WebView2 را دریافت کنید",
+ "WpPanelMissing": "کتابخانه تصویر زمینه بارگیری نشد. تنظیمات را ببندید و دوباره باز کنید."
 }

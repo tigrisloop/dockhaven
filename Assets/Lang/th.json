@@ -1207,5 +1207,8 @@
  "SetItem_memory_diagnostic": "การวินิจฉัยหน่วยความจำของ Windows",
  "SetItem_remote_connection": "การเชื่อมต่อเดสก์ท็อประยะไกล",
  "SetItem_character_map": "แผนที่ตัวละคร",
- "SettingsKindTool": "เครื่องมือวินโดวส์"
+ "SettingsKindTool": "เครื่องมือวินโดวส์",
+ "WpNoRuntime": "วอลเปเปอร์เคลื่อนไหวต้องใช้ Microsoft Edge WebView2 Runtime และพีซีเครื่องนี้ไม่มี ติดตั้งแล้วรีสตาร์ท Dockhaven",
+ "WpGetRuntime": "รับ WebView2",
+ "WpPanelMissing": "ไลบรารีวอลเปเปอร์ไม่โหลด ปิดและเปิดการตั้งค่าอีกครั้ง"
 }

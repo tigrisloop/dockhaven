@@ -1216,5 +1216,8 @@
  "SetItem_memory_diagnostic": "Windows Memory Diagnostic",
  "SetItem_remote_connection": "Σύνδεση απομακρυσμένης επιφάνειας εργασίας",
  "SetItem_character_map": "Χάρτης χαρακτήρων",
- "SettingsKindTool": "Εργαλείο Windows"
+ "SettingsKindTool": "Εργαλείο Windows",
+ "WpNoRuntime": "Η ζωντανή ταπετσαρία χρειάζεται το Microsoft Edge WebView2 Runtime και αυτός ο υπολογιστής δεν τον διαθέτει. Εγκαταστήστε το και επανεκκινήστε το Dockhaven.",
+ "WpGetRuntime": "Λήψη WebView2",
+ "WpPanelMissing": "Η βιβλιοθήκη ταπετσαρίας δεν φορτώθηκε. Κλείστε και ανοίξτε ξανά τις Ρυθμίσεις."
 }

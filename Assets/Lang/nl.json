@@ -1215,5 +1215,8 @@
  "SetItem_memory_diagnostic": "Windows-geheugendiagnose",
  "SetItem_remote_connection": "Verbinding met extern bureaublad",
  "SetItem_character_map": "Karakterkaart",
- "SettingsKindTool": "Windows-hulpmiddel"
+ "SettingsKindTool": "Windows-hulpmiddel",
+ "WpNoRuntime": "Live wallpaper heeft de Microsoft Edge WebView2 Runtime nodig, en deze pc heeft deze niet. Installeer het en start Dockhaven opnieuw op.",
+ "WpGetRuntime": "Verkrijg WebView2",
+ "WpPanelMissing": "De achtergrondbibliotheek is niet geladen. Sluit en open Instellingen opnieuw."
 }

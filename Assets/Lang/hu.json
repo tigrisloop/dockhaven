@@ -1216,5 +1216,8 @@
  "SetItem_memory_diagnostic": "Windows memóriadiagnosztika",
  "SetItem_remote_connection": "Távoli asztali kapcsolat",
  "SetItem_character_map": "Karaktertérkép",
- "SettingsKindTool": "Windows eszköz"
+ "SettingsKindTool": "Windows eszköz",
+ "WpNoRuntime": "Az élő háttérképnek szüksége van a Microsoft Edge WebView2 Runtime alkalmazásra, és ezen a számítógépen nincs ilyen. Telepítse, majd indítsa újra Dockhaven.",
+ "WpGetRuntime": "Szerezze be a WebView2-t",
+ "WpPanelMissing": "A háttérképkönyvtár nem töltődött be. Zárja be, majd nyissa meg újra a Beállításokat."
 }

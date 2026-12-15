@@ -1226,5 +1226,8 @@
  "SetItem_memory_diagnostic": "Vindovs dijagnostika memorije",
  "SetItem_remote_connection": "Veza sa udaljenom radnom površinom",
  "SetItem_character_map": "Mapa karaktera",
- "SettingsKindTool": "Vindovs alatka"
+ "SettingsKindTool": "Vindovs alatka",
+ "WpNoRuntime": "Živim pozadinama je potrebno Microsoft Edge VebViev2 Runtime, a ovaj računar ga nema. Instalirajte ga, a zatim ponovo pokrenite Dockhaven.",
+ "WpGetRuntime": "Nabavite VebViev2",
+ "WpPanelMissing": "Biblioteka pozadina se nije učitala. Zatvorite i ponovo otvorite Podešavanja."
 }

@@ -1217,5 +1217,8 @@
  "SetItem_memory_diagnostic": "ونڈوز میموری ڈائیگنوسٹک",
  "SetItem_remote_connection": "ریموٹ ڈیسک ٹاپ کنکشن",
  "SetItem_character_map": "کردار کا نقشہ",
- "SettingsKindTool": "ونڈوز ٹول"
+ "SettingsKindTool": "ونڈوز ٹول",
+ "WpNoRuntime": "لائیو وال پیپر کو Microsoft Edge WebView2 رن ٹائم کی ضرورت ہے، اور اس پی سی کے پاس نہیں ہے۔ اسے انسٹال کریں، پھر دوبارہ شروع کریں Dockhaven۔",
+ "WpGetRuntime": "WebView2 حاصل کریں۔",
+ "WpPanelMissing": "وال پیپر لائبریری لوڈ نہیں ہوئی۔ بند کریں اور ترتیبات کو دوبارہ کھولیں۔"
 }

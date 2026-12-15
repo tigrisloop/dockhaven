@@ -1216,5 +1216,8 @@
  "SetItem_memory_diagnostic": "Windowsin muistin diagnostiikka",
  "SetItem_remote_connection": "Etätyöpöytäyhteys",
  "SetItem_character_map": "Hahmokartta",
- "SettingsKindTool": "Windows-työkalu"
+ "SettingsKindTool": "Windows-työkalu",
+ "WpNoRuntime": "Live-taustakuva tarvitsee Microsoft Edge WebView2 Runtime -sovelluksen, eikä tässä tietokoneessa ole sitä. Asenna se ja käynnistä sitten Dockhaven uudelleen.",
+ "WpGetRuntime": "Hanki WebView2",
+ "WpPanelMissing": "Taustakuvakirjasto ei latautunut. Sulje ja avaa Asetukset uudelleen."
 }

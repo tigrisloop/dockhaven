@@ -1226,5 +1226,8 @@
  "SetItem_memory_diagnostic": "Diagnostika paměti Windows",
  "SetItem_remote_connection": "Připojení ke vzdálené ploše",
  "SetItem_character_map": "Mapa znaků",
- "SettingsKindTool": "nástroj Windows"
+ "SettingsKindTool": "nástroj Windows",
+ "WpNoRuntime": "Živá tapeta potřebuje Microsoft Edge WebView2 Runtime a tento počítač ji nemá. Nainstalujte jej a poté restartujte Dockhaven.",
+ "WpGetRuntime": "Získejte WebView2",
+ "WpPanelMissing": "Knihovna tapet se nenačetla. Zavřete a znovu otevřete Nastavení."
 }

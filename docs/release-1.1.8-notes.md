@@ -103,3 +103,14 @@ Verified: build 0 warnings; 589 tests pass (27 new in `Tests/SettingsCatalogTest
 Not tested: the Start menu and Quick Search on screen, `--check`, any item opening on a real Windows 10 PC. Each `ms-settings:` page name was written from memory of Windows 10 and 11 and is not yet opened one by one: see the manual sheet.
 Decision: the Control Panel list is curated, not read from the shell. `Shell.Application` returned 0 items for `shell:::{21EC2020-3AEA-1069-A2DD-08002B30309D}` and `ssfCONTROLS` in this session, so it cannot be relied on. Control Panel items that only have a shell GUID (Credential Manager, Devices and Printers) are not included.
 Manual steps: open Quick Search (Alt+Shift+Space) and type "power options", "mouse", "programs and features", "environment variables", "region", "default apps", then "الشاشة" and "إدارة الأجهزة" with Arabic selected; press Enter on each and check the right window opens. Repeat in the Start menu search. On Windows 10 check that "Volume mixer" is not listed.
+
+### Fix B Live wallpaper tab
+
+Symptom not described, so I read the code and fixed the three gaps I could show from it. I could not reproduce a failure on this PC (Windows 11 build 26200): the live dock here already runs a wallpaper, and `--check` was not run because its wallpaper test presses Win+D on the real desktop.
+Changed:
+- **Switch.** The on/off switch was an unapplied edit (it only took effect after Apply), unlike every other control on the page. It now saves and applies at once through the same `CommitWallpaper` path as the library, and shows the saved state again if the write fails.
+- **Choose.** It returned silently when the library panel was missing. It now says "The wallpaper library did not load. Close and reopen Settings."
+- **No WebView2 runtime.** Before, the failure was only written to the log and the page looked fine but nothing played. `LiveWallpaper.RuntimeVersion()` now probes the runtime once; if it is missing the page shows a note ("needs the Microsoft Edge WebView2 Runtime...") with a "Get WebView2" button (Microsoft's own installer link), and the switch and Choose are disabled.
+Verified: build 0 warnings; 590 tests pass (new probe test); `check_lang.py` 0 problems; 3 new texts in all 37 languages (34 machine-translated).
+Not tested: the page on screen, a PC without the runtime (this PC has it), Windows 10, Windows 11 24H2 desktop layout, display changes, Explorer restart, drag and drop, playlists, per-display Fit. Existing unit tests for the library, failure handling and removal still pass.
+Manual steps: Settings, Live wallpaper: flip the switch, no Apply needed, the video starts and stops; Choose a video; on a PC without WebView2 the note and button show and the switch is greyed. On Windows 10 and Windows 11 24H2 check the video is visible behind the icons and right-click on the desktop still shows the menu.

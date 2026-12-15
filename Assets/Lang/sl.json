@@ -1235,5 +1235,8 @@
  "SetItem_memory_diagnostic": "Diagnostika pomnilnika Windows",
  "SetItem_remote_connection": "Povezava z oddaljenim namizjem",
  "SetItem_character_map": "Zemljevid znakov",
- "SettingsKindTool": "Orodje Windows"
+ "SettingsKindTool": "Orodje Windows",
+ "WpNoRuntime": "Živo ozadje potrebuje Microsoft Edge WebView2 Runtime, ta računalnik pa ga nima. Namestite ga, nato znova zaženite Dockhaven.",
+ "WpGetRuntime": "Pridobite WebView2",
+ "WpPanelMissing": "Knjižnica ozadij se ni naložila. Zaprite in znova odprite Nastavitve."
 }

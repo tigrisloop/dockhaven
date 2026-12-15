@@ -1236,5 +1236,8 @@
  "SetItem_memory_diagnostic": "Діагностика пам'яті Windows",
  "SetItem_remote_connection": "Підключення до віддаленого робочого столу",
  "SetItem_character_map": "Карта символів",
- "SettingsKindTool": "Інструмент Windows"
+ "SettingsKindTool": "Інструмент Windows",
+ "WpNoRuntime": "Живим шпалерам потрібен Microsoft Edge WebView2 Runtime, а на цьому ПК його немає. Встановіть його, потім перезапустіть Dockhaven.",
+ "WpGetRuntime": "Отримайте WebView2",
+ "WpPanelMissing": "Бібліотека шпалер не завантажилася. Закрийте та знову відкрийте налаштування."
 }

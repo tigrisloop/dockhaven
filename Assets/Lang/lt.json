@@ -1226,5 +1226,8 @@
  "SetItem_memory_diagnostic": "„Windows“ atminties diagnostika",
  "SetItem_remote_connection": "Nuotolinio darbalaukio ryšys",
  "SetItem_character_map": "Simbolių žemėlapis",
- "SettingsKindTool": "Windows įrankis"
+ "SettingsKindTool": "Windows įrankis",
+ "WpNoRuntime": "Tiesioginiam ekrano fonui reikia „Microsoft Edge WebView2 Runtime“, o šiame kompiuteryje jo nėra. Įdiekite jį, tada paleiskite iš naujo Dockhaven.",
+ "WpGetRuntime": "Gaukite WebView2",
+ "WpPanelMissing": "Tapetų biblioteka neįkelta. Uždarykite ir vėl atidarykite nustatymus."
 }

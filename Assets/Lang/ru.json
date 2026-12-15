@@ -1235,5 +1235,8 @@
  "SetItem_memory_diagnostic": "Диагностика памяти Windows",
  "SetItem_remote_connection": "Подключение к удаленному рабочему столу",
  "SetItem_character_map": "Карта персонажей",
- "SettingsKindTool": "Инструмент Windows"
+ "SettingsKindTool": "Инструмент Windows",
+ "WpNoRuntime": "Для живых обоев требуется среда выполнения Microsoft Edge WebView2, а на этом компьютере ее нет. Установите его, затем перезапустите Dockhaven.",
+ "WpGetRuntime": "Получить WebView2",
+ "WpPanelMissing": "Библиотека обоев не загрузилась. Закройте и снова откройте «Настройки»."
 }

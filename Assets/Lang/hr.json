@@ -1226,5 +1226,8 @@
  "SetItem_memory_diagnostic": "Windows dijagnostika memorije",
  "SetItem_remote_connection": "Veza s udaljenom radnom površinom",
  "SetItem_character_map": "Mapa znakova",
- "SettingsKindTool": "Windows alat"
+ "SettingsKindTool": "Windows alat",
+ "WpNoRuntime": "Živa pozadina treba Microsoft Edge WebView2 Runtime, a ovo računalo ga nema. Instalirajte ga, zatim ponovno pokrenite Dockhaven.",
+ "WpGetRuntime": "Nabavite WebView2",
+ "WpPanelMissing": "Knjižnica pozadina nije se učitala. Zatvorite i ponovno otvorite Postavke."
 }

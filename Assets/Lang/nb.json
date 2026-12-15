@@ -1216,5 +1216,8 @@
  "SetItem_memory_diagnostic": "Windows minnediagnose",
  "SetItem_remote_connection": "Tilkobling til eksternt skrivebord",
  "SetItem_character_map": "Karakterkart",
- "SettingsKindTool": "Windows-verktøy"
+ "SettingsKindTool": "Windows-verktøy",
+ "WpNoRuntime": "Levende bakgrunnsbilde trenger Microsoft Edge WebView2 Runtime, og denne PC-en har det ikke. Installer den, og start deretter Dockhaven på nytt.",
+ "WpGetRuntime": "Få WebView2",
+ "WpPanelMissing": "Bakgrunnsbiblioteket ble ikke lastet inn. Lukk og åpne Innstillinger på nytt."
 }

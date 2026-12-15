@@ -1217,5 +1217,8 @@
  "SetItem_memory_diagnostic": "विंडोज़ मेमोरी डायग्नोस्टिक",
  "SetItem_remote_connection": "रिमोट डेस्कटॉप कनेक्शन",
  "SetItem_character_map": "चरित्र मानचित्र",
- "SettingsKindTool": "विंडोज़ उपकरण"
+ "SettingsKindTool": "विंडोज़ उपकरण",
+ "WpNoRuntime": "लाइव वॉलपेपर के लिए Microsoft Edge WebView2 रनटाइम की आवश्यकता होती है, और इस पीसी में यह नहीं है। इसे इंस्टॉल करें, फिर पुनः आरंभ करें Dockhaven।",
+ "WpGetRuntime": "WebView2 प्राप्त करें",
+ "WpPanelMissing": "वॉलपेपर लाइब्रेरी लोड नहीं हुई. सेटिंग्स बंद करें और पुनः खोलें।"
 }

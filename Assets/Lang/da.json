@@ -1216,5 +1216,8 @@
  "SetItem_memory_diagnostic": "Windows Hukommelsesdiagnostik",
  "SetItem_remote_connection": "Fjernskrivebordsforbindelse",
  "SetItem_character_map": "Karakter kort",
- "SettingsKindTool": "Windows værktøj"
+ "SettingsKindTool": "Windows værktøj",
+ "WpNoRuntime": "Levende tapet har brug for Microsoft Edge WebView2 Runtime, og denne pc har det ikke. Installer det, og genstart derefter Dockhaven.",
+ "WpGetRuntime": "Hent WebView2",
+ "WpPanelMissing": "Tapetbiblioteket blev ikke indlæst. Luk og genåbn Indstillinger."
 }

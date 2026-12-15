@@ -1216,5 +1216,8 @@
  "SetItem_memory_diagnostic": "উইন্ডোজ মেমরি ডায়াগনস্টিক",
  "SetItem_remote_connection": "দূরবর্তী ডেস্কটপ সংযোগ",
  "SetItem_character_map": "অক্ষর মানচিত্র",
- "SettingsKindTool": "উইন্ডোজ টুল"
+ "SettingsKindTool": "উইন্ডোজ টুল",
+ "WpNoRuntime": "লাইভ ওয়ালপেপারের জন্য Microsoft Edge WebView2 রানটাইম প্রয়োজন এবং এই পিসিতে তা নেই৷ এটি ইনস্টল করুন, তারপর পুনরায় চালু করুন Dockhaven।",
+ "WpGetRuntime": "WebView2 পান",
+ "WpPanelMissing": "ওয়ালপেপার লাইব্রেরি লোড হয়নি৷ সেটিংস বন্ধ করুন এবং পুনরায় খুলুন।"
 }

@@ -1207,5 +1207,8 @@
  "SetItem_memory_diagnostic": "Diagnostik Memori Windows",
  "SetItem_remote_connection": "Sambungan Desktop Jauh",
  "SetItem_character_map": "Peta Watak",
- "SettingsKindTool": "Alat Windows"
+ "SettingsKindTool": "Alat Windows",
+ "WpNoRuntime": "Kertas dinding langsung memerlukan Microsoft Edge WebView2 Runtime, dan PC ini tidak memilikinya. Pasangnya, kemudian mulakan semula Dockhaven.",
+ "WpGetRuntime": "Dapatkan WebView2",
+ "WpPanelMissing": "Pustaka kertas dinding tidak dimuatkan. Tutup dan buka semula Tetapan."
 }

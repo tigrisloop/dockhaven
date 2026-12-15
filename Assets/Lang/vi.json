@@ -1216,5 +1216,8 @@
  "SetItem_memory_diagnostic": "Chẩn đoán bộ nhớ Windows",
  "SetItem_remote_connection": "Kết nối máy tính từ xa",
  "SetItem_character_map": "Bản đồ nhân vật",
- "SettingsKindTool": "Công cụ Windows"
+ "SettingsKindTool": "Công cụ Windows",
+ "WpNoRuntime": "Hình nền động cần Microsoft Edge WebView2 Runtime và PC này không có nó. Cài đặt nó, sau đó khởi động lại Dockhaven.",
+ "WpGetRuntime": "Nhận WebView2",
+ "WpPanelMissing": "Thư viện hình nền không tải. Đóng và mở lại Cài đặt."
 }

@@ -1216,5 +1216,8 @@
  "SetItem_memory_diagnostic": "Windows minnesdiagnostik",
  "SetItem_remote_connection": "Anslutning till fjärrskrivbord",
  "SetItem_character_map": "Karaktärskarta",
- "SettingsKindTool": "Windows-verktyg"
+ "SettingsKindTool": "Windows-verktyg",
+ "WpNoRuntime": "Live wallpaper behöver Microsoft Edge WebView2 Runtime, och den här datorn har inte det. Installera det och starta sedan om Dockhaven.",
+ "WpGetRuntime": "Skaffa WebView2",
+ "WpPanelMissing": "Tapetbiblioteket laddades inte. Stäng och öppna Inställningar igen."
 }

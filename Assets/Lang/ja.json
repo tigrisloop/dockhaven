@@ -1207,5 +1207,8 @@
  "SetItem_memory_diagnostic": "Windows メモリ診断",
  "SetItem_remote_connection": "リモートデスクトップ接続",
  "SetItem_character_map": "キャラクターマップ",
- "SettingsKindTool": "Windowsツール"
+ "SettingsKindTool": "Windowsツール",
+ "WpNoRuntime": "ライブ壁紙には Microsoft Edge WebView2 ランタイムが必要ですが、この PC にはそれがありません。インストールしてから、Dockhaven を再起動します。",
+ "WpGetRuntime": "WebView2 を取得",
+ "WpPanelMissing": "壁紙ライブラリが読み込まれませんでした。設定を閉じて再度開きます。"
 }

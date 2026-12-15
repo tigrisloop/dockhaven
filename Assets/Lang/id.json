@@ -1208,5 +1208,8 @@
  "SetItem_memory_diagnostic": "Diagnostik Memori Windows",
  "SetItem_remote_connection": "Koneksi Desktop Jarak Jauh",
  "SetItem_character_map": "Peta Karakter",
- "SettingsKindTool": "Alat Windows"
+ "SettingsKindTool": "Alat Windows",
+ "WpNoRuntime": "Wallpaper hidup memerlukan Microsoft Edge WebView2 Runtime, dan PC ini tidak memilikinya. Instal, lalu restart Dockhaven.",
+ "WpGetRuntime": "Dapatkan WebView2",
+ "WpPanelMissing": "Perpustakaan wallpaper tidak dimuat. Tutup dan buka kembali Pengaturan."
 }

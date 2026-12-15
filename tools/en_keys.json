@@ -1211,5 +1211,8 @@
  "SetItem_memory_diagnostic": "Windows Memory Diagnostic",
  "SetItem_remote_connection": "Remote Desktop Connection",
  "SetItem_character_map": "Character Map",
- "SettingsKindTool": "Windows tool"
+ "SettingsKindTool": "Windows tool",
+ "WpNoRuntime": "Live wallpaper needs the Microsoft Edge WebView2 Runtime, and this PC does not have it. Install it, then restart Dockhaven.",
+ "WpGetRuntime": "Get WebView2",
+ "WpPanelMissing": "The wallpaper library did not load. Close and reopen Settings."
 }

@@ -1216,5 +1216,8 @@
  "SetItem_memory_diagnostic": "Diagnostica della memoria di Windows",
  "SetItem_remote_connection": "Connessione desktop remoto",
  "SetItem_character_map": "Mappa dei caratteri",
- "SettingsKindTool": "Strumento di Windows"
+ "SettingsKindTool": "Strumento di Windows",
+ "WpNoRuntime": "Lo sfondo animato richiede Microsoft Edge WebView2 Runtime e questo PC non ne è dotato. Installalo, quindi riavvia Dockhaven.",
+ "WpGetRuntime": "Ottieni WebView2",
+ "WpPanelMissing": "La libreria degli sfondi non è stata caricata. Chiudi e riapri Impostazioni."
 }

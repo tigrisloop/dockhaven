@@ -1208,5 +1208,8 @@
  "SetItem_memory_diagnostic": "Windows 内存诊断",
  "SetItem_remote_connection": "远程桌面连接",
  "SetItem_character_map": "字符映射表",
- "SettingsKindTool": "Windows工具"
+ "SettingsKindTool": "Windows工具",
+ "WpNoRuntime": "动态壁纸需要 Microsoft Edge WebView2 Runtime，而这台电脑没有。安装它，然后重新启动Dockhaven。",
+ "WpGetRuntime": "获取WebView2",
+ "WpPanelMissing": "壁纸库未加载。关闭并重新打开“设置”。"
 }

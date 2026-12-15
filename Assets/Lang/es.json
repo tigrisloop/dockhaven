@@ -1217,5 +1217,8 @@
  "SetItem_memory_diagnostic": "Diagnóstico de memoria de Windows",
  "SetItem_remote_connection": "Conexión a escritorio remoto",
  "SetItem_character_map": "Mapa de personajes",
- "SettingsKindTool": "herramienta de Windows"
+ "SettingsKindTool": "herramienta de Windows",
+ "WpNoRuntime": "El fondo de pantalla en vivo necesita Microsoft Edge WebView2 Runtime y esta PC no lo tiene. Instálelo y luego reinicie Dockhaven.",
+ "WpGetRuntime": "Obtener WebView2",
+ "WpPanelMissing": "La biblioteca de fondos de pantalla no se cargó. Cierra y vuelve a abrir Configuración."
 }
