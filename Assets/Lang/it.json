@@ -1658,5 +1658,13 @@
  "VoiceDidDesktop": "Mostrare il desktop",
  "VoiceDidSearch": "Ricerca aperta",
  "VoiceDidVolumeUp": "Alza il volume",
- "VoiceDidVolumeDown": "Abbassa il volume"
+ "VoiceDidVolumeDown": "Abbassa il volume",
+ "StageSwitch": "Modalità Stage: la finestra in primo piano al centro, le altre come miniature live su un bordo (commutabile con il tasto di scelta rapida)",
+ "StageHotkeyLabel": "Tasto di scelta rapida della modalità Stage",
+ "StageHotkeyTaken": "Il tasto di scelta rapida della modalità Stage viene utilizzato da un'altra app; scegline un altro in Impostazioni.",
+ "StageNoTracker": "Al momento non è possibile monitorare Windows.",
+ "StageNothing": "Non c'è nessuna finestra da mettere in scena.",
+ "StageSkipped": "{0} finestre sono state saltate (amministratore, schermo intero o finestre di dialogo).",
+ "StageStripName": "Modalità Stage: finestre di attesa",
+ "StageSlotName": "{0}, premi per portare sul palco"
 }

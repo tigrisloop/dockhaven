@@ -1668,5 +1668,13 @@
  "VoiceDidDesktop": "Zobrazenie pracovnej plochy",
  "VoiceDidSearch": "Vyhľadávanie bolo otvorené",
  "VoiceDidVolumeUp": "Zvýšte hlasitosť",
- "VoiceDidVolumeDown": "Zníženie hlasitosti"
+ "VoiceDidVolumeDown": "Zníženie hlasitosti",
+ "StageSwitch": "Režim scény: okno vpredu v strede, ostatné ako živé miniatúry na jednom okraji (prepína sa klávesovou skratkou)",
+ "StageHotkeyLabel": "Klávesová skratka režimu fázy",
+ "StageHotkeyTaken": "Klávesovú skratku režimu Stage používa iná aplikácia; vyberte inú v Nastaveniach.",
+ "StageNoTracker": "Systém Windows sa momentálne nedá sledovať.",
+ "StageNothing": "Na javisko nie je žiadne okno.",
+ "StageSkipped": "{0} okien bolo preskočených (administrátor, celá obrazovka alebo dialógové okná).",
+ "StageStripName": "Režim fázy: čakacie okná",
+ "StageSlotName": "{0}, stlačením prejdete na scénu"
 }

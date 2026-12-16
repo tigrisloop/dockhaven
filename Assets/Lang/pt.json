@@ -1659,5 +1659,13 @@
  "VoiceDidDesktop": "Mostrando a área de trabalho",
  "VoiceDidSearch": "Pesquisa aberta",
  "VoiceDidVolumeUp": "Aumentar o volume",
- "VoiceDidVolumeDown": "Diminuir volume"
+ "VoiceDidVolumeDown": "Diminuir volume",
+ "StageSwitch": "Modo palco: a janela na frente no meio, as outras como miniaturas ao vivo em uma borda (alternadas com a tecla de atalho)",
+ "StageHotkeyLabel": "Tecla de atalho do modo palco",
+ "StageHotkeyTaken": "A tecla de atalho do modo Stage é usada por outro aplicativo; escolha outro em Configurações.",
+ "StageNoTracker": "O Windows não pode ser rastreado no momento.",
+ "StageNothing": "Não há janela para colocar no palco.",
+ "StageSkipped": "{0} janelas foram ignoradas (administrador, tela inteira ou caixas de diálogo).",
+ "StageStripName": "Modo de palco: janelas de espera",
+ "StageSlotName": "{0}, pressione para trazer para o palco"
 }

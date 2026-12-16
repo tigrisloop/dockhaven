@@ -1652,5 +1652,13 @@
  "VoiceDidDesktop": "Showing the desktop",
  "VoiceDidSearch": "Search opened",
  "VoiceDidVolumeUp": "Volume up",
- "VoiceDidVolumeDown": "Volume down"
+ "VoiceDidVolumeDown": "Volume down",
+ "StageSwitch": "Stage mode: the window in front in the middle, the others as live thumbnails on one edge (switched with the hotkey)",
+ "StageHotkeyLabel": "Stage mode hotkey",
+ "StageHotkeyTaken": "The Stage mode hotkey is used by another app; pick another in Settings.",
+ "StageNoTracker": "Windows cannot be tracked right now.",
+ "StageNothing": "There is no window to put on stage.",
+ "StageSkipped": "{0} windows were skipped (administrator, full screen or dialogs).",
+ "StageStripName": "Stage mode: waiting windows",
+ "StageSlotName": "{0}, press to bring to the stage"
 }

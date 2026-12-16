@@ -1659,5 +1659,13 @@
  "VoiceDidDesktop": "Mostrando el escritorio",
  "VoiceDidSearch": "Búsqueda abierta",
  "VoiceDidVolumeUp": "Subir volumen",
- "VoiceDidVolumeDown": "Bajar volumen"
+ "VoiceDidVolumeDown": "Bajar volumen",
+ "StageSwitch": "Modo escenario: la ventana al frente en el medio, las demás como miniaturas en vivo en un borde (se cambian con la tecla de acceso rápido)",
+ "StageHotkeyLabel": "Tecla de acceso directo al modo escenario",
+ "StageHotkeyTaken": "Otra aplicación utiliza la tecla de acceso rápido del modo Stage; elige otro en Configuración.",
+ "StageNoTracker": "Windows no se puede rastrear en este momento.",
+ "StageNothing": "No hay ventana para poner en escena.",
+ "StageSkipped": "{0} ventanas fueron omitidas (administrador, pantalla completa o cuadros de diálogo).",
+ "StageStripName": "Modo escenario: ventanas de espera",
+ "StageSlotName": "{0}, presiona para subir al escenario"
 }

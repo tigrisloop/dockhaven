@@ -1679,5 +1679,13 @@
  "VoiceDidDesktop": "Prikaz namizja",
  "VoiceDidSearch": "Iskanje je odprto",
  "VoiceDidVolumeUp": "Povečaj glasnost",
- "VoiceDidVolumeDown": "Zmanjšanje glasnosti"
+ "VoiceDidVolumeDown": "Zmanjšanje glasnosti",
+ "StageSwitch": "Odrski način: okno spredaj na sredini, ostali kot žive sličice na enem robu (preklop z bližnjično tipko)",
+ "StageHotkeyLabel": "Bližnjica za odrski način",
+ "StageHotkeyTaken": "Bližnjico načina Stage uporablja druga aplikacija; izberite drugega v nastavitvah.",
+ "StageNoTracker": "Windows trenutno ni mogoče slediti.",
+ "StageNothing": "Ni okna, ki bi ga postavili na oder.",
+ "StageSkipped": "{0} oken je bilo preskočenih (skrbnik, celozaslonski ali pogovorna okna).",
+ "StageStripName": "Odrski način: čakalna okna",
+ "StageSlotName": "{0}, pritisnite za prikaz na odru"
 }

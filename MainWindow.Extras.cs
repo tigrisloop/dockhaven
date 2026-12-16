@@ -20,7 +20,7 @@ public partial class MainWindow
     // Alt+Shift+Space: QuickSearch · Ctrl+Alt+↑: Window Overview · Ctrl+Alt+↓: AppGrid ·
     // Ctrl+Alt+←: notification center · Ctrl+Alt+→: control center.
     // (Alt+Space and Ctrl+Alt+Space are usually taken by other apps' quick launchers.)
-    private const int HotkeyRadial = 0xB0F1, HotkeyAskAi = 0xB0F2, HotkeyVoice = 0xB0F3, HotkeyQuickSearch = 0xB001, HotkeyWindowOverview = 0xB002, HotkeyAppGrid = 0xB003, HotkeyNotifications = 0xB004, HotkeyControlCenter = 0xB005, HotkeyFiles = 0xB006, HotkeyDockKeys = 0xB007, HotkeyScreenText = 0xB008, HotkeyProfileFirst = 0xB011;
+    private const int HotkeyRadial = 0xB0F1, HotkeyAskAi = 0xB0F2, HotkeyVoice = 0xB0F3, HotkeyStage = 0xB0F4, HotkeyQuickSearch = 0xB001, HotkeyWindowOverview = 0xB002, HotkeyAppGrid = 0xB003, HotkeyNotifications = 0xB004, HotkeyControlCenter = 0xB005, HotkeyFiles = 0xB006, HotkeyDockKeys = 0xB007, HotkeyScreenText = 0xB008, HotkeyProfileFirst = 0xB011;
     private static readonly TimeSpan IdleBeforeTrim = TimeSpan.FromMinutes(2);
 
     private readonly DispatcherTimer _fullScreenWatch = new(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
@@ -104,6 +104,7 @@ public partial class MainWindow
             case HotkeyRadial: RadialMenuWindow.Toggle(); break;
             case HotkeyAskAi: AskAiWindow.Open(_preferences); break;
             case HotkeyVoice: _ = ListenForVoiceAsync(); break;
+            case HotkeyStage: if (StageMode.Shared.Toggle((App)Application.Current) is { } stageNote) Widgets.Ui.ShowHud("IconLayout", stageNote); break;
             case HotkeyWindowOverview: WindowOverviewWindow.Toggle(_windowTracker?.Snapshot ?? []); break;
             case HotkeyAppGrid: AppGridWindow.Toggle(); break;
             case HotkeyNotifications: NotificationCenter.Shared.Toggle(); break;
@@ -130,6 +131,23 @@ public partial class MainWindow
     /// Alt+Shift+T copies text from the screen, when the switch is on. It is not Win+Shift+T (PowerToys' Text Extractor) and not
     /// Ctrl+Alt+T (AltGr+T on Turkish keyboards). If another app already holds the keys, the switch stays on but says so once.
     /// </summary>
+    private bool _stageHotkeyOn;
+    private int _stageHotkeyChoice = -1;
+
+    /// <summary>The Stage mode hotkey exists only while the mode is allowed in Settings; switching it off also leaves the mode.</summary>
+    internal void UpdateStageHotkey()
+    {
+        if (_extrasHandle == 0) return;
+        var prefs = ((App)Application.Current).Prefs;
+        if (_stageHotkeyOn && (!prefs.StageMode || _stageHotkeyChoice != prefs.StageHotkey)) { UnregisterHotKey(_extrasHandle, HotkeyStage); _stageHotkeyOn = false; }
+        if (!prefs.StageMode) { StageMode.Shared.Leave(); return; }
+        if (_stageHotkeyOn) return;
+        uint modifiers = prefs.StageHotkey switch { 1 => ModControl | ModAlt, 2 => 0x0008 | ModAlt, _ => ModAlt | ModShift };
+        _stageHotkeyChoice = prefs.StageHotkey;
+        _stageHotkeyOn = RegisterHotKey(_extrasHandle, HotkeyStage, modifiers | ModNoRepeat, 0x53 /* S */);
+        if (!_stageHotkeyOn) Widgets.Ui.ShowHud("IconLayout", UiText.Get("StageHotkeyTaken"));
+    }
+
     private bool _voiceHotkeyOn;
 
     /// <summary>Alt+Shift+V is registered only while voice control is switched on.</summary>

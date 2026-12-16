@@ -104,6 +104,8 @@ internal sealed class AppOptionsPanel : StackPanel
         Children.Add(Check(UiText.Get("VoiceSwitch"), Prefs.VoiceControl, v => _app.Change(() => Prefs.VoiceControl = v)));
         var voiceHelp = new TextBlock { TextWrapping = TextWrapping.Wrap, Opacity = 0.75, Margin = new(0, 0, 0, 6), MaxWidth = 420, Text = VoiceHelpText() };
         Children.Add(voiceHelp);
+        Children.Add(Check(UiText.Get("StageSwitch"), Prefs.StageMode, v => _app.Change(() => Prefs.StageMode = v)));
+        Row(UiText.Get("StageHotkeyLabel"), Choices(["Alt+Shift+S", "Ctrl+Alt+S", "Win+Alt+S"], Math.Clamp(Prefs.StageHotkey, 0, 2), i => _app.Change(() => Prefs.StageHotkey = i)));
         ClickAction[] clickActions = [ClickAction.Normal, ClickAction.NewWindow, ClickAction.OpenLocation, ClickAction.Hide, ClickAction.Close];
         var clickNames = clickActions.Select(a => UiText.Get("ClickAction" + a)).ToArray();
         void ClickRow(string key, Func<ClickAction> get, Action<ClickAction> set) => Row(UiText.Get(key),

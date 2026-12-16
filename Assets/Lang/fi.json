@@ -1658,5 +1658,13 @@
  "VoiceDidDesktop": "Näytetään työpöytä",
  "VoiceDidSearch": "Haku avattu",
  "VoiceDidVolumeUp": "Lisää äänenvoimakkuutta",
- "VoiceDidVolumeDown": "Vähennä äänenvoimakkuutta"
+ "VoiceDidVolumeDown": "Vähennä äänenvoimakkuutta",
+ "StageSwitch": "Lavatila: ikkuna edessä keskellä, muut livenä pikkukuvina toisella reunalla (vaihdetaan pikanäppäimellä)",
+ "StageHotkeyLabel": "Stage-tilan pikanäppäin",
+ "StageHotkeyTaken": "Toinen sovellus käyttää Stage mode -pikanäppäintä; valitse toinen asetuksista.",
+ "StageNoTracker": "Windowsia ei voi tällä hetkellä seurata.",
+ "StageNothing": "Lavalle ei ole ikkunaa.",
+ "StageSkipped": "{0} ikkunaa ohitettiin (järjestelmänvalvoja, koko näyttö tai valintaikkunat).",
+ "StageStripName": "Lavatila: odotusikkunat",
+ "StageSlotName": "{0}, paina tuodaksesi lavalle"
 }

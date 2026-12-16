@@ -1658,5 +1658,13 @@
  "VoiceDidDesktop": "Viser skrivebordet",
  "VoiceDidSearch": "Søket åpnet",
  "VoiceDidVolumeUp": "Volum opp",
- "VoiceDidVolumeDown": "Volum ned"
+ "VoiceDidVolumeDown": "Volum ned",
+ "StageSwitch": "Scenemodus: vinduet foran i midten, de andre som levende miniatyrbilder på den ene kanten (byttes med hurtigtasten)",
+ "StageHotkeyLabel": "Hurtigtast for scenemodus",
+ "StageHotkeyTaken": "Hurtigtasten for scenemodus brukes av en annen app; velg en annen i Innstillinger.",
+ "StageNoTracker": "Windows kan ikke spores akkurat nå.",
+ "StageNothing": "Det er ikke noe vindu å sette på scenen.",
+ "StageSkipped": "{0} vinduer ble hoppet over (administrator, fullskjerm eller dialogbokser).",
+ "StageStripName": "Scenemodus: ventevinduer",
+ "StageSlotName": "{0}, trykk for å komme til scenen"
 }

@@ -1680,5 +1680,13 @@
  "VoiceDidDesktop": "Showing the desktop",
  "VoiceDidSearch": "Search opened",
  "VoiceDidVolumeUp": "Збільшити гучність",
- "VoiceDidVolumeDown": "Зменшити гучність"
+ "VoiceDidVolumeDown": "Зменшити гучність",
+ "StageSwitch": "Режим сцени: вікно попереду посередині, інші як живі мініатюри з одного краю (перемикаються гарячою клавішею)",
+ "StageHotkeyLabel": "Гаряча клавіша режиму сцени",
+ "StageHotkeyTaken": "Гаряча клавіша режиму Stage використовується іншою програмою; виберіть інший у налаштуваннях.",
+ "StageNoTracker": "Windows зараз неможливо відстежити.",
+ "StageNothing": "Немає вікна, щоб поставити на сцену.",
+ "StageSkipped": "{0} вікон було пропущено (адміністратор, повний екран або діалогові вікна).",
+ "StageStripName": "Режим сцени: вікна очікування",
+ "StageSlotName": "{0}, натисніть, щоб перейти на сцену"
 }

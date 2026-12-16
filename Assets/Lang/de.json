@@ -1659,5 +1659,13 @@
  "VoiceDidDesktop": "Zeigt den Desktop an",
  "VoiceDidSearch": "Suche geöffnet",
  "VoiceDidVolumeUp": "Lautstärke erhöhen",
- "VoiceDidVolumeDown": "Lautstärke verringern"
+ "VoiceDidVolumeDown": "Lautstärke verringern",
+ "StageSwitch": "Bühnenmodus: Das Fenster vorne in der Mitte, die anderen als Live-Thumbnails an einem Rand (umschaltbar mit dem Hotkey)",
+ "StageHotkeyLabel": "Hotkey für den Bühnenmodus",
+ "StageHotkeyTaken": "Der Hotkey für den Bühnenmodus wird von einer anderen App verwendet; Wählen Sie in den Einstellungen eine andere aus.",
+ "StageNoTracker": "Windows kann derzeit nicht verfolgt werden.",
+ "StageNothing": "Es gibt kein Fenster, das man auf die Bühne stellen könnte.",
+ "StageSkipped": "{0} Fenster wurden übersprungen (Administrator, Vollbild oder Dialoge).",
+ "StageStripName": "Bühnenmodus: Wartefenster",
+ "StageSlotName": "{0}, drücken Sie, um auf die Bühne zu gelangen"
 }

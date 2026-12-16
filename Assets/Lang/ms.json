@@ -1648,5 +1648,13 @@
  "VoiceDidDesktop": "Menunjukkan desktop",
  "VoiceDidSearch": "Carian dibuka",
  "VoiceDidVolumeUp": "Naikkan kelantangan",
- "VoiceDidVolumeDown": "Kelantangan turun"
+ "VoiceDidVolumeDown": "Kelantangan turun",
+ "StageSwitch": "Mod pentas: tetingkap di hadapan di tengah, yang lain sebagai lakaran kecil langsung pada satu tepi (bertukar dengan kekunci pintas)",
+ "StageHotkeyLabel": "Kekunci panas mod peringkat",
+ "StageHotkeyTaken": "Kekunci pintas mod Peringkat digunakan oleh aplikasi lain; pilih yang lain dalam Tetapan.",
+ "StageNoTracker": "Windows tidak dapat dikesan sekarang.",
+ "StageNothing": "Tiada tingkap untuk diletakkan di atas pentas.",
+ "StageSkipped": "{0} tetingkap telah dilangkau (pentadbir, skrin penuh atau dialog).",
+ "StageStripName": "Mod pentas: tingkap menunggu",
+ "StageSlotName": "{0}, tekan untuk membawa ke pentas"
 }

@@ -1657,5 +1657,13 @@
  "VoiceDidDesktop": "Het bureaublad tonen",
  "VoiceDidSearch": "Zoeken geopend",
  "VoiceDidVolumeUp": "Volume omhoog",
- "VoiceDidVolumeDown": "Volume lager"
+ "VoiceDidVolumeDown": "Volume lager",
+ "StageSwitch": "Podiummodus: het venster vooraan in het midden, de andere als live thumbnails aan één rand (geschakeld met de sneltoets)",
+ "StageHotkeyLabel": "Sneltoets voor podiummodus",
+ "StageHotkeyTaken": "De sneltoets voor de Stage-modus wordt door een andere app gebruikt; kies een andere in Instellingen.",
+ "StageNoTracker": "Windows kan momenteel niet worden gevolgd.",
+ "StageNothing": "Er is geen raam om op het podium te zetten.",
+ "StageSkipped": "{0} vensters zijn overgeslagen (beheerder, volledig scherm of dialoogvensters).",
+ "StageStripName": "Podiummodus: wachtvensters",
+ "StageSlotName": "{0}, druk hierop om naar het podium te gaan"
 }

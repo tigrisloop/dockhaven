@@ -68,6 +68,10 @@ internal sealed class Preferences
     public bool VoiceControl { get; set; }
     /// <summary>The speech language tag to listen in ("" = the app's language when Windows has it, else English).</summary>
     public string VoiceLanguage { get; set; } = "";
+    /// <summary>Stage mode (the window in front sits in the middle, the others wait as thumbnails on one edge). Off by default; the hotkey switches it.</summary>
+    public bool StageMode { get; set; }
+    /// <summary>Which hotkey toggles Stage mode: 0 Alt+Shift+S, 1 Ctrl+Alt+S, 2 Win+Alt+S.</summary>
+    public int StageHotkey { get; set; }
     /// <summary>A speaker badge on the dock icon of an app playing sound; click it to mute that app. Off by default.</summary>
     public bool AppAudioBadge { get; set; }
     /// <summary>What a middle-click, Shift+click, Ctrl+click and Alt+click on a dock icon do (Alt wins over Ctrl over Shift).</summary>
@@ -135,6 +139,7 @@ internal sealed class Preferences
         prefs.TrayDefaultRule = Services.TrayRules.Safe(prefs.TrayDefaultRule);
         prefs.RunningIndicator = Services.DockLayoutKit.Safe(prefs.RunningIndicator);
         prefs.VoiceLanguage = (prefs.VoiceLanguage ?? "").Trim() is { Length: <= 16 } tag && System.Text.RegularExpressions.Regex.IsMatch(tag, "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$") ? tag : "";
+        prefs.StageHotkey = Math.Clamp(prefs.StageHotkey, 0, 2);
         prefs.RamadanImsakMinutes = Math.Clamp(prefs.RamadanImsakMinutes, 0, 90);
         prefs.RamadanDua = Services.RamadanMode.CleanDua(prefs.RamadanDua);
         // Taskbar replacement is a feature of the full dock: when it is wanted the full dock must start (a saved

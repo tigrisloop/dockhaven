@@ -1658,5 +1658,13 @@
  "VoiceDidDesktop": "Viser skrivebordet",
  "VoiceDidSearch": "Søgning åbnet",
  "VoiceDidVolumeUp": "Lydstyrke op",
- "VoiceDidVolumeDown": "Lydstyrke ned"
+ "VoiceDidVolumeDown": "Lydstyrke ned",
+ "StageSwitch": "Scenetilstand: vinduet foran i midten, de andre som live-thumbnails på den ene kant (skiftes med genvejstasten)",
+ "StageHotkeyLabel": "Stage mode genvejstast",
+ "StageHotkeyTaken": "Genvejstasten Stage mode bruges af en anden app; vælg en anden i Indstillinger.",
+ "StageNoTracker": "Windows kan ikke spores lige nu.",
+ "StageNothing": "Der er ikke noget vindue at sætte på scenen.",
+ "StageSkipped": "{0} vinduer blev sprunget over (administrator, fuld skærm eller dialoger).",
+ "StageStripName": "Scenetilstand: ventende vinduer",
+ "StageSlotName": "{0}, tryk for at bringe til scenen"
 }

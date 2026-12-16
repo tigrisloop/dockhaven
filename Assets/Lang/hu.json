@@ -1658,5 +1658,13 @@
  "VoiceDidDesktop": "Az asztal megjelenítése",
  "VoiceDidSearch": "Keresés megnyitva",
  "VoiceDidVolumeUp": "Hangerő növelése",
- "VoiceDidVolumeDown": "Hangerő csökkentése"
+ "VoiceDidVolumeDown": "Hangerő csökkentése",
+ "StageSwitch": "Színpad mód: az ablak elöl középen, a többi élő bélyegképként az egyik szélén (a gyorsbillentyűvel kapcsolva)",
+ "StageHotkeyLabel": "Színpad mód gyorsbillentyű",
+ "StageHotkeyTaken": "A Stage mode gyorsbillentyűt egy másik alkalmazás használja; válasszon másikat a Beállításokban.",
+ "StageNoTracker": "A Windows jelenleg nem követhető.",
+ "StageNothing": "Nincs ablak, amit fel lehetne tenni a színpadra.",
+ "StageSkipped": "{0} ablak kimaradt (rendszergazda, teljes képernyő vagy párbeszédablak).",
+ "StageStripName": "Színpad mód: várakozó ablakok",
+ "StageSlotName": "{0}, nyomja meg a színpadra lépéshez"
 }

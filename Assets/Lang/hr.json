@@ -1669,5 +1669,13 @@
  "VoiceDidDesktop": "Prikazuje radnu površinu",
  "VoiceDidSearch": "Pretraga je otvorena",
  "VoiceDidVolumeUp": "Glasnoća",
- "VoiceDidVolumeDown": "Stišaj zvuk"
+ "VoiceDidVolumeDown": "Stišaj zvuk",
+ "StageSwitch": "Način rada pozornice: prozor ispred u sredini, ostali kao žive sličice na jednom rubu (prebacuju se tipkom prečaca)",
+ "StageHotkeyLabel": "Tipka prečaca za pozornicu",
+ "StageHotkeyTaken": "Tipku prečaca Stage načina koristi druga aplikacija; odaberite drugu u Postavkama.",
+ "StageNoTracker": "Windows se trenutno ne može pratiti.",
+ "StageNothing": "Nema prozora za staviti na pozornicu.",
+ "StageSkipped": "{0} prozora je preskočeno (administrator, cijeli zaslon ili dijalozi).",
+ "StageStripName": "Pozorni način: prozori čekanja",
+ "StageSlotName": "{0}, pritisnite za dolazak na pozornicu"
 }

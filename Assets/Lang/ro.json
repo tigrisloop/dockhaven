@@ -1669,5 +1669,13 @@
  "VoiceDidDesktop": "Afișează desktopul",
  "VoiceDidSearch": "Căutare deschisă",
  "VoiceDidVolumeUp": "Crește volumul",
- "VoiceDidVolumeDown": "Scăderea volumului"
+ "VoiceDidVolumeDown": "Scăderea volumului",
+ "StageSwitch": "Modul scenă: fereastra din față în mijloc, celelalte ca miniaturi live pe o margine (comutată cu tasta rapidă)",
+ "StageHotkeyLabel": "Tasta rapidă pentru modul scenic",
+ "StageHotkeyTaken": "Tasta rapidă pentru modul Stage este utilizată de o altă aplicație; alegeți altul din Setări.",
+ "StageNoTracker": "Windows nu poate fi urmărit acum.",
+ "StageNothing": "Nu există fereastră de pus pe scenă.",
+ "StageSkipped": "{0} ferestre au fost omise (administrator, ecran complet sau dialoguri).",
+ "StageStripName": "Mod scenă: ferestre de așteptare",
+ "StageSlotName": "{0}, apăsați pentru a trece pe scenă"
 }

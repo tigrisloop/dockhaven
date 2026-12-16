@@ -1666,5 +1666,13 @@
  "VoiceDidDesktop": "מציג את שולחן העבודה",
  "VoiceDidSearch": "החיפוש נפתח",
  "VoiceDidVolumeUp": "הגברת עוצמת הקול",
- "VoiceDidVolumeDown": "הורדת עוצמת הקול"
+ "VoiceDidVolumeDown": "הורדת עוצמת הקול",
+ "StageSwitch": "מצב במה: החלון מלפנים באמצע, האחרים כתמונות ממוזערות חיות בקצה אחד (מוחלף עם מקש הקיצור)",
+ "StageHotkeyLabel": "מקש קיצור של מצב במה",
+ "StageHotkeyTaken": "מקש הקיצור של מצב הבמה משמש אפליקציה אחרת; בחר אחר בהגדרות.",
+ "StageNoTracker": "לא ניתן לעקוב אחר Windows כרגע.",
+ "StageNothing": "אין חלון לשים על הבמה.",
+ "StageSkipped": "{0} חלונות דילגו (מנהל מערכת, מסך מלא או דיאלוגים).",
+ "StageStripName": "מצב במה: חלונות המתנה",
+ "StageSlotName": "{0}, הקש כדי להעלות לבמה"
 }

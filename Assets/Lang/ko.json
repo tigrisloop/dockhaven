@@ -1648,5 +1648,13 @@
  "VoiceDidDesktop": "데스크탑 표시",
  "VoiceDidSearch": "검색이 열렸습니다.",
  "VoiceDidVolumeUp": "볼륨 업",
- "VoiceDidVolumeDown": "볼륨 낮추기"
+ "VoiceDidVolumeDown": "볼륨 낮추기",
+ "StageSwitch": "스테이지 모드: 중앙 앞의 창, 한쪽 가장자리의 라이브 썸네일로 다른 창(단축키로 전환)",
+ "StageHotkeyLabel": "스테이지 모드 단축키",
+ "StageHotkeyTaken": "스테이지 모드 단축키는 다른 앱에서 사용됩니다. 설정에서 다른 것을 선택하세요.",
+ "StageNoTracker": "지금은 Windows를 추적할 수 없습니다.",
+ "StageNothing": "무대에 올릴 창문이 없어요.",
+ "StageSkipped": "{0} 창을 건너뛰었습니다(관리자, 전체 화면 또는 대화 상자).",
+ "StageStripName": "스테이지 모드: 대기 창",
+ "StageSlotName": "{0}, 스테이지로 이동하려면 누르세요."
 }

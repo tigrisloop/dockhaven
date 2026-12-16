@@ -1658,5 +1658,13 @@
  "VoiceDidDesktop": "Visar skrivbordet",
  "VoiceDidSearch": "Sökningen öppnades",
  "VoiceDidVolumeUp": "Volym upp",
- "VoiceDidVolumeDown": "Sänk volymen"
+ "VoiceDidVolumeDown": "Sänk volymen",
+ "StageSwitch": "Scenläge: fönstret framför i mitten, de andra som live-miniatyrer på ena kanten (växlas med snabbtangenten)",
+ "StageHotkeyLabel": "Snabbknapp för scenläge",
+ "StageHotkeyTaken": "Snabbtangenten Stage mode används av en annan app; välj en annan i Inställningar.",
+ "StageNoTracker": "Windows kan inte spåras just nu.",
+ "StageNothing": "Det finns inget fönster att sätta på scenen.",
+ "StageSkipped": "{0} fönster hoppades över (administratör, helskärm eller dialogrutor).",
+ "StageStripName": "Scenläge: väntande fönster",
+ "StageSlotName": "{0}, tryck för att ta till scenen"
 }

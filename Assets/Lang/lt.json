@@ -1669,5 +1669,13 @@
  "VoiceDidDesktop": "Rodomas darbalaukis",
  "VoiceDidSearch": "Paieška atidaryta",
  "VoiceDidVolumeUp": "Padidinti garsumą",
- "VoiceDidVolumeDown": "Sumažinti garsumą"
+ "VoiceDidVolumeDown": "Sumažinti garsumą",
+ "StageSwitch": "Scenos režimas: langas priekyje viduryje, kiti kaip tiesioginės miniatiūros viename krašte (perjungiami sparčiuoju klavišu)",
+ "StageHotkeyLabel": "Scenos režimo spartusis klavišas",
+ "StageHotkeyTaken": "Stage mode spartųjį klavišą naudoja kita programa; Nustatymuose pasirinkite kitą.",
+ "StageNoTracker": "Windows šiuo metu negali būti stebimas.",
+ "StageNothing": "Scenoje nėra lango.",
+ "StageSkipped": "{0} langai buvo praleisti (administratorius, visas ekranas arba dialogai).",
+ "StageStripName": "Scenos režimas: laukimo langai",
+ "StageSlotName": "{0}, paspauskite, kad pakiltumėte į sceną"
 }

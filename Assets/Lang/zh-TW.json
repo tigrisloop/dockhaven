@@ -1648,5 +1648,13 @@
  "VoiceDidDesktop": "顯示桌面",
  "VoiceDidSearch": "搜尋已開啟",
  "VoiceDidVolumeUp": "調高音量",
- "VoiceDidVolumeDown": "降低音量"
+ "VoiceDidVolumeDown": "降低音量",
+ "StageSwitch": "舞台模式：前面的視窗在中間，其他視窗在一側為即時縮圖（透過熱鍵切換）",
+ "StageHotkeyLabel": "舞台模式熱鍵",
+ "StageHotkeyTaken": "舞台模式熱鍵被另一個應用程式使用；在「設定」中選擇另一個。",
+ "StageNoTracker": "目前无法跟踪 Windows。",
+ "StageNothing": "舞台上沒有窗戶。",
+ "StageSkipped": "{0} 視窗被跳過（管理員、全螢幕或對話方塊）。",
+ "StageStripName": "舞台模式：等待窗口",
+ "StageSlotName": "{0}，按下即可上台"
 }

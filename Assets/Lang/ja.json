@@ -1648,5 +1648,13 @@
  "VoiceDidDesktop": "デスクトップを表示する",
  "VoiceDidSearch": "検索が開かれました",
  "VoiceDidVolumeUp": "ボリュームアップ",
- "VoiceDidVolumeDown": "音量を下げる"
+ "VoiceDidVolumeDown": "音量を下げる",
+ "StageSwitch": "ステージ モード: ウィンドウが中央の前面に表示され、その他は一方の端にライブ サムネイルとして表示されます (ホットキーで切り替え)",
+ "StageHotkeyLabel": "ステージモードのホットキー",
+ "StageHotkeyTaken": "ステージ モードのホットキーは別のアプリで使用されています。 [設定] で別のものを選択します。",
+ "StageNoTracker": "現在 Windows を追跡できません。",
+ "StageNothing": "ステージ上に置くための窓はありません。",
+ "StageSkipped": "{0} 個のウィンドウがスキップされました (管理者、全画面、またはダイアログ)。",
+ "StageStripName": "ステージモード: 待機ウィンドウ",
+ "StageSlotName": "{0}、押してステージに移動します"
 }

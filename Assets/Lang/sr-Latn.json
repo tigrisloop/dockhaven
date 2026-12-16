@@ -1669,5 +1669,13 @@
  "VoiceDidDesktop": "Prikaz radne površine",
  "VoiceDidSearch": "Pretraga je otvorena",
  "VoiceDidVolumeUp": "Povećajte jačinu zvuka",
- "VoiceDidVolumeDown": "Smanjite jačinu zvuka"
+ "VoiceDidVolumeDown": "Smanjite jačinu zvuka",
+ "StageSwitch": "Scenski režim: prozor ispred u sredini, ostali kao žive sličice na jednoj ivici (prebacuju se prečicom)",
+ "StageHotkeyLabel": "Prečica za scenski režim",
+ "StageHotkeyTaken": "Interventni taster za Stage mode koristi druga aplikacija; izaberite drugu u podešavanjima.",
+ "StageNoTracker": "Vindovs trenutno nije moguće pratiti.",
+ "StageNothing": "Nema prozora da se stavi na scenu.",
+ "StageSkipped": "{0} prozori su preskočeni (administrator, ceo ekran ili dijalozi).",
+ "StageStripName": "Scenski režim: prozori čekanja",
+ "StageSlotName": "{0}, pritisnite da dođete do bine"
 }

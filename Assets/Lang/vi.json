@@ -1658,5 +1658,13 @@
  "VoiceDidDesktop": "Hiển thị máy tính để bàn",
  "VoiceDidSearch": "Đã mở tìm kiếm",
  "VoiceDidVolumeUp": "Tăng âm lượng",
- "VoiceDidVolumeDown": "Giảm âm lượng"
+ "VoiceDidVolumeDown": "Giảm âm lượng",
+ "StageSwitch": "Chế độ sân khấu: cửa sổ phía trước ở giữa, các cửa sổ khác dưới dạng hình thu nhỏ trực tiếp trên một cạnh (được chuyển bằng phím nóng)",
+ "StageHotkeyLabel": "Phím nóng chế độ sân khấu",
+ "StageHotkeyTaken": "Phím nóng chế độ Giai đoạn được sử dụng bởi một ứng dụng khác; chọn cái khác trong Cài đặt.",
+ "StageNoTracker": "Windows không thể được theo dõi ngay bây giờ.",
+ "StageNothing": "Không có cửa sổ để đưa lên sân khấu.",
+ "StageSkipped": "{0} cửa sổ bị bỏ qua (quản trị viên, toàn màn hình hoặc hộp thoại).",
+ "StageStripName": "Chế độ sân khấu: cửa sổ chờ",
+ "StageSlotName": "{0}, nhấn để đưa lên sân khấu"
 }

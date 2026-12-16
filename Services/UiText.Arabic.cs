@@ -1520,6 +1520,14 @@ public sealed partial class UiText
         ["VoiceDidSearch"] = "فُتح البحث",
         ["VoiceDidVolumeUp"] = "تم رفع الصوت",
         ["VoiceDidVolumeDown"] = "تم خفض الصوت",
+        ["StageSwitch"] = "وضع المسرح: النافذة الأمامية في الوسط والبقية كصور مصغّرة حيّة على حافة واحدة (يُشغَّل بالاختصار)",
+        ["StageHotkeyLabel"] = "اختصار وضع المسرح",
+        ["StageHotkeyTaken"] = "اختصار وضع المسرح مستخدم في تطبيق آخر؛ اختر اختصارًا آخر من الإعدادات.",
+        ["StageNoTracker"] = "لا يمكن تتبع النوافذ الآن.",
+        ["StageNothing"] = "لا توجد نافذة لوضعها على المسرح.",
+        ["StageSkipped"] = "تم تخطي {0} نوافذ (مسؤول أو ملء الشاشة أو مربعات حوار).",
+        ["StageStripName"] = "وضع المسرح: النوافذ المنتظرة",
+        ["StageSlotName"] = "{0}، اضغط لإحضارها إلى المسرح",
     };
 
     internal static string ArabicText(string key) => Arabic[key];

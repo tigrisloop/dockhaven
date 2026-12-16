@@ -1517,7 +1517,15 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["VoiceDidDesktop"] = ("Masaüstü gösteriliyor", "Showing the desktop"),
             ["VoiceDidSearch"] = ("Arama açıldı", "Search opened"),
             ["VoiceDidVolumeUp"] = ("Ses yükseltildi", "Volume up"),
-            ["VoiceDidVolumeDown"] = ("Ses kısıldı", "Volume down")
+            ["VoiceDidVolumeDown"] = ("Ses kısıldı", "Volume down"),
+            ["StageSwitch"] = ("Sahne modu: öndeki pencere ortada, diğerleri kenarda canlı küçük resim (kısayolla açılır)", "Stage mode: the window in front in the middle, the others as live thumbnails on one edge (switched with the hotkey)"),
+            ["StageHotkeyLabel"] = ("Sahne modu kısayolu", "Stage mode hotkey"),
+            ["StageHotkeyTaken"] = ("Sahne modu kısayolu başka bir uygulamada kullanılıyor; Ayarlar'dan başkasını seç.", "The Stage mode hotkey is used by another app; pick another in Settings."),
+            ["StageNoTracker"] = ("Pencereler şu an izlenemiyor.", "Windows cannot be tracked right now."),
+            ["StageNothing"] = ("Sahneye alınacak pencere yok.", "There is no window to put on stage."),
+            ["StageSkipped"] = ("Yönetici olarak çalışan, tam ekran veya iletişim kutusu olan {0} pencere atlandı.", "{0} windows were skipped (administrator, full screen or dialogs)."),
+            ["StageStripName"] = ("Sahne modu: bekleyen pencereler", "Stage mode: waiting windows"),
+            ["StageSlotName"] = ("{0}, sahneye getirmek için seç", "{0}, press to bring to the stage")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

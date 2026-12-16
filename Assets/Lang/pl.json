@@ -1680,5 +1680,13 @@
  "VoiceDidDesktop": "Pokazuję pulpit",
  "VoiceDidSearch": "Wyszukiwanie otwarte",
  "VoiceDidVolumeUp": "Zwiększ głośność",
- "VoiceDidVolumeDown": "Zmniejsz głośność"
+ "VoiceDidVolumeDown": "Zmniejsz głośność",
+ "StageSwitch": "Tryb sceniczny: okno z przodu pośrodku, pozostałe jako miniatury na żywo na jednej krawędzi (przełączane za pomocą klawisza skrótu)",
+ "StageHotkeyLabel": "Klawisz skrótu trybu scenicznego",
+ "StageHotkeyTaken": "Klawisz skrótu trybu Stage jest używany przez inną aplikację; wybierz inny w Ustawieniach.",
+ "StageNoTracker": "W tej chwili nie można śledzić systemu Windows.",
+ "StageNothing": "Nie ma okna, które można by postawić na scenie.",
+ "StageSkipped": "{0} okna zostały pominięte (administrator, pełny ekran lub okna dialogowe).",
+ "StageStripName": "Tryb sceniczny: okna oczekujące",
+ "StageSlotName": "{0}, naciśnij, aby wprowadzić na scenę"
 }

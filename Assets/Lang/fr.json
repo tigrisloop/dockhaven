@@ -1659,5 +1659,13 @@
  "VoiceDidDesktop": "Afficher le bureau",
  "VoiceDidSearch": "Recherche ouverte",
  "VoiceDidVolumeUp": "Augmenter le volume",
- "VoiceDidVolumeDown": "Baisser le volume"
+ "VoiceDidVolumeDown": "Baisser le volume",
+ "StageSwitch": "Mode scène : la fenêtre devant au milieu, les autres sous forme de vignettes dynamiques sur un bord (commutées avec le raccourci clavier)",
+ "StageHotkeyLabel": "Touche de raccourci du mode scène",
+ "StageHotkeyTaken": "Le raccourci clavier du mode Stage est utilisé par une autre application ; choisissez-en un autre dans Paramètres.",
+ "StageNoTracker": "Windows ne peut pas être suivi pour le moment.",
+ "StageNothing": "Il n’y a pas de vitrine à mettre en scène.",
+ "StageSkipped": "{0} fenêtres ont été ignorées (administrateur, plein écran ou boîtes de dialogue).",
+ "StageStripName": "Mode scène : fenêtres d'attente",
+ "StageSlotName": "{0}, appuyez pour accéder à la scène"
 }

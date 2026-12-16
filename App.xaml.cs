@@ -221,6 +221,7 @@ public partial class App : Application
         {
             _reminder = new PrayerReminder(this);
             RamadanHost.AskOncePerRamadan(this);
+            StageMode.RecoverAfterCrash();
             _startKey = BindStartKey();
         }
         Placement.Initialize();
@@ -358,6 +359,7 @@ public partial class App : Application
         if (!Smoke) DockAudioBadges.Shared.Sync(Prefs.AppAudioBadge);
         (_featureDock as MainWindow)?.ApplyAudioBadges();
         (_featureDock as MainWindow)?.UpdateVoiceHotkey();
+        (_featureDock as MainWindow)?.UpdateStageHotkey();
         foreach (var dock in _docks.Values) dock.ApplyOptions();
     }
 

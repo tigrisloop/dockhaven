@@ -1649,5 +1649,13 @@
  "VoiceDidDesktop": "Menampilkan desktop",
  "VoiceDidSearch": "Pencarian dibuka",
  "VoiceDidVolumeUp": "Naikkan volume",
- "VoiceDidVolumeDown": "Volume turun"
+ "VoiceDidVolumeDown": "Volume turun",
+ "StageSwitch": "Mode panggung: jendela di depan di tengah, yang lain sebagai thumbnail langsung di satu sisi (diaktifkan dengan hotkey)",
+ "StageHotkeyLabel": "Tombol pintas mode panggung",
+ "StageHotkeyTaken": "Tombol pintas mode Tahap digunakan oleh aplikasi lain; pilih yang lain di Pengaturan.",
+ "StageNoTracker": "Windows tidak dapat dilacak saat ini.",
+ "StageNothing": "Tidak ada jendela untuk menampilkan panggung.",
+ "StageSkipped": "{0} jendela dilewati (administrator, layar penuh, atau dialog).",
+ "StageStripName": "Mode panggung: jendela tunggu",
+ "StageSlotName": "{0}, tekan untuk membawa ke panggung"
 }
