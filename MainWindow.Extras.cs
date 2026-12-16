@@ -20,7 +20,7 @@ public partial class MainWindow
     // Alt+Shift+Space: QuickSearch · Ctrl+Alt+↑: Window Overview · Ctrl+Alt+↓: AppGrid ·
     // Ctrl+Alt+←: notification center · Ctrl+Alt+→: control center.
     // (Alt+Space and Ctrl+Alt+Space are usually taken by other apps' quick launchers.)
-    private const int HotkeyRadial = 0xB0F1, HotkeyAskAi = 0xB0F2, HotkeyQuickSearch = 0xB001, HotkeyWindowOverview = 0xB002, HotkeyAppGrid = 0xB003, HotkeyNotifications = 0xB004, HotkeyControlCenter = 0xB005, HotkeyFiles = 0xB006, HotkeyDockKeys = 0xB007, HotkeyScreenText = 0xB008, HotkeyProfileFirst = 0xB011;
+    private const int HotkeyRadial = 0xB0F1, HotkeyAskAi = 0xB0F2, HotkeyVoice = 0xB0F3, HotkeyQuickSearch = 0xB001, HotkeyWindowOverview = 0xB002, HotkeyAppGrid = 0xB003, HotkeyNotifications = 0xB004, HotkeyControlCenter = 0xB005, HotkeyFiles = 0xB006, HotkeyDockKeys = 0xB007, HotkeyScreenText = 0xB008, HotkeyProfileFirst = 0xB011;
     private static readonly TimeSpan IdleBeforeTrim = TimeSpan.FromMinutes(2);
 
     private readonly DispatcherTimer _fullScreenWatch = new(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
@@ -103,6 +103,7 @@ public partial class MainWindow
             case HotkeyQuickSearch: QuickSearchWindow.Toggle(); break;
             case HotkeyRadial: RadialMenuWindow.Toggle(); break;
             case HotkeyAskAi: AskAiWindow.Open(_preferences); break;
+            case HotkeyVoice: _ = ListenForVoiceAsync(); break;
             case HotkeyWindowOverview: WindowOverviewWindow.Toggle(_windowTracker?.Snapshot ?? []); break;
             case HotkeyAppGrid: AppGridWindow.Toggle(); break;
             case HotkeyNotifications: NotificationCenter.Shared.Toggle(); break;
@@ -129,6 +130,62 @@ public partial class MainWindow
     /// Alt+Shift+T copies text from the screen, when the switch is on. It is not Win+Shift+T (PowerToys' Text Extractor) and not
     /// Ctrl+Alt+T (AltGr+T on Turkish keyboards). If another app already holds the keys, the switch stays on but says so once.
     /// </summary>
+    private bool _voiceHotkeyOn;
+
+    /// <summary>Alt+Shift+V is registered only while voice control is switched on.</summary>
+    internal void UpdateVoiceHotkey()
+    {
+        if (_extrasHandle == 0) return;
+        var want = ((App)Application.Current).Prefs.VoiceControl;
+        if (want == _voiceHotkeyOn) return;
+        if (!want) { UnregisterHotKey(_extrasHandle, HotkeyVoice); _voiceHotkeyOn = false; return; }
+        _voiceHotkeyOn = RegisterHotKey(_extrasHandle, HotkeyVoice, ModAlt | ModShift | ModNoRepeat, 0x56 /* V */);
+        if (!_voiceHotkeyOn) Widgets.Ui.ShowHud("IconMic", UiText.Get("VoiceHotkeyTaken"));
+    }
+
+    private IReadOnlyList<(string Name, string Target)> VoiceApps() => _pinnedApps.Concat(_runningApps)
+        .Where(a => !a.IsLayoutItem && !Groups.IsGroupTarget(a.ExecutablePath) && Workspaces.IdOf(a.ExecutablePath) is null && ShortcutPolicy.Allowed(a.ExecutablePath))
+        .Select(a => (a.Name, a.ExecutablePath)).ToList();
+
+    private async Task ListenForVoiceAsync()
+    {
+        var app = (App)Application.Current;
+        if (!app.Prefs.VoiceControl || NotificationBanner.IsFullScreenAppInFront()) return;
+        var apps = VoiceApps();
+        await VoiceControl.Shared.ListenOnceAsync(app.Prefs.VoiceLanguage ?? "", apps, RunVoice, Announce);
+    }
+
+    private void Announce(string message)
+    {
+        Widgets.Ui.ShowHud("IconMic", message);
+        VoiceAnnouncer.Say(message);
+    }
+
+    private void RunVoice(VoiceCommand command)
+    {
+        var app = _pinnedApps.Concat(_runningApps).FirstOrDefault(a => command.Target is not null && string.Equals(a.ExecutablePath, command.Target, StringComparison.OrdinalIgnoreCase));
+        switch (command.Kind)
+        {
+            case VoiceKind.OpenApp when app is not null: OpenDockApp(app); Announce(UiText.Format("VoiceDidOpen", command.Name!)); break;
+            case VoiceKind.SwitchApp when app is not null: OpenDockApp(app, toggleIfForeground: false); Announce(UiText.Format("VoiceDidSwitch", command.Name!)); break;
+            case VoiceKind.CloseApp when app is not null:
+                foreach (var window in _windowTracker?.Snapshot.Where(w => w.MatchesTarget(app.ExecutablePath)).ToList() ?? []) NativeWindowTracker.RequestClose(window.Handle);
+                Announce(UiText.Format("VoiceDidClose", command.Name!));
+                break;
+            case VoiceKind.ShowDesktop: HotCornerHost.RunAction("showdesktop"); Announce(UiText.Get("VoiceDidDesktop")); break;
+            case VoiceKind.Search: HotCornerHost.RunAction("quicksearch"); Announce(UiText.Get("VoiceDidSearch")); break;
+            case VoiceKind.VolumeUp or VoiceKind.VolumeDown:
+                using (var endpoint = new Dockhaven.Services.Widgets.AudioEndpoint())
+                    if (endpoint.Read() is { } state)
+                    {
+                        endpoint.SetVolume(Math.Clamp(state.Volume + (command.Kind == VoiceKind.VolumeUp ? 0.1f : -0.1f), 0f, 1f));
+                        Announce(UiText.Get(command.Kind == VoiceKind.VolumeUp ? "VoiceDidVolumeUp" : "VoiceDidVolumeDown"));
+                    }
+                break;
+            default: Announce(UiText.Get("VoiceNotUnderstood")); break;
+        }
+    }
+
     private void UpdateScreenTextHotkey()
     {
         if (_extrasHandle == 0) return;

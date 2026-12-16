@@ -357,6 +357,7 @@ public partial class App : Application
         Internet.SetEnabled(Prefs.Internet);
         if (!Smoke) DockAudioBadges.Shared.Sync(Prefs.AppAudioBadge);
         (_featureDock as MainWindow)?.ApplyAudioBadges();
+        (_featureDock as MainWindow)?.UpdateVoiceHotkey();
         foreach (var dock in _docks.Values) dock.ApplyOptions();
     }
 

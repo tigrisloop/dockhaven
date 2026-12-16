@@ -101,6 +101,9 @@ internal sealed class AppOptionsPanel : StackPanel
         IndicatorStyle[] indicators = [IndicatorStyle.Dot, IndicatorStyle.Line, IndicatorStyle.Glow, IndicatorStyle.Dots, IndicatorStyle.None];
         Row(UiText.Get("IndicatorStyleLabel"), Choices(indicators.Select(i => UiText.Get("Indicator" + i)).ToArray(),
             Math.Max(0, Array.IndexOf(indicators, Prefs.RunningIndicator)), i => _app.Change(() => Prefs.RunningIndicator = indicators[i])));
+        Children.Add(Check(UiText.Get("VoiceSwitch"), Prefs.VoiceControl, v => _app.Change(() => Prefs.VoiceControl = v)));
+        var voiceHelp = new TextBlock { TextWrapping = TextWrapping.Wrap, Opacity = 0.75, Margin = new(0, 0, 0, 6), MaxWidth = 420, Text = VoiceHelpText() };
+        Children.Add(voiceHelp);
         ClickAction[] clickActions = [ClickAction.Normal, ClickAction.NewWindow, ClickAction.OpenLocation, ClickAction.Hide, ClickAction.Close];
         var clickNames = clickActions.Select(a => UiText.Get("ClickAction" + a)).ToArray();
         void ClickRow(string key, Func<ClickAction> get, Action<ClickAction> set) => Row(UiText.Get(key),
@@ -190,6 +193,15 @@ internal sealed class AppOptionsPanel : StackPanel
             BorderThickness = new(1), BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(50, 128, 128, 128)),
             Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(18, 128, 128, 128))
         };
+    }
+
+    /// <summary>What voice control needs: the hotkey, the phrases, the installed speech languages and how to add one.</summary>
+    private static string VoiceHelpText()
+    {
+        var installed = VoiceControl.InstalledLanguages();
+        var text = UiText.Get("VoiceHelp") + " " + UiText.Format("VoiceInstalled", installed.Count == 0 ? UiText.Get("VoiceNone") : string.Join(", ", installed));
+        var missing = new[] { "ar", "tr" }.Where(code => !installed.Any(tag => tag.StartsWith(code, StringComparison.OrdinalIgnoreCase))).ToList();
+        return missing.Count == 0 ? text : text + " " + UiText.Get("VoiceAddLanguage");
     }
 
     private static ComboBox Choices(string[] labels, int index, Action<int> changed)

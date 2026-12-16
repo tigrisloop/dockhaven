@@ -1498,7 +1498,26 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["StudioField_textSecondary"] = ("İkincil metin", "Secondary text"),
             ["StudioField_accent"] = ("Vurgu ve gösterge", "Accent and indicator"),
             ["StudioField_popup"] = ("Açılır paneller", "Pop-up panels"),
-            ["StudioField_edge"] = ("Kenar", "Edge")
+            ["StudioField_edge"] = ("Kenar", "Edge"),
+            ["VoiceSwitch"] = ("Dock için sesli kontrol (Alt+Shift+V, sonra konuş)", "Voice control for the dock (Alt+Shift+V, then speak)"),
+            ["VoiceHelp"] = ("Dinleme yalnızca kısayola bastığında başlar ve adadaki mikrofon simgesi görünür. Söyleyebileceklerin: \"aç/geç/kapat\" + uygulama adı, \"masaüstünü göster\", \"sesi aç\", \"sesi kıs\", \"ara\". Windows'un çevrimdışı konuşma tanıması kullanılır; hiçbir şey kaydedilmez veya gönderilmez.", "Listening starts only when you press the hotkey, and the island shows a microphone while it does. Say: \"open\", \"switch to\" or \"close\" and an app name, \"show desktop\", \"volume up\", \"volume down\" or \"search\". Windows' offline speech recognition is used; nothing is recorded or sent."),
+            ["VoiceInstalled"] = ("Kurulu konuşma dilleri: {0}.", "Installed speech languages: {0}."),
+            ["VoiceNone"] = ("yok", "none"),
+            ["VoiceAddLanguage"] = ("Arapça veya Türkçe eklemek için: Windows Ayarlar > Zaman ve dil > Dil ve bölge > dili ekle ve \"Konuşma\" seçeneğini kur.", "To add Arabic or Turkish: Windows Settings > Time & language > Language & region > add the language and install its \"Speech\" option."),
+            ["VoiceListening"] = ("Dinleniyor", "Listening"),
+            ["VoiceNotUnderstood"] = ("Anlaşılmadı", "Not understood"),
+            ["VoiceUnavailable"] = ("Konuşma tanıma kullanılamıyor (mikrofon veya konuşma dili eksik olabilir).", "Speech recognition is not available (a microphone or a speech language may be missing)."),
+            ["VoicePrivacy"] = ("Windows Ayarlar > Gizlilik ve güvenlik > Konuşma bölümünde konuşma tanımayı aç.", "Turn on speech recognition in Windows Settings > Privacy & security > Speech."),
+            ["VoiceNoLanguage"] = ("Windows'ta kurulu konuşma dili yok.", "No speech language is installed in Windows."),
+            ["VoiceLanguageMissing"] = ("{0} konuşma dili kurulu değil; başka bir dil kullanılıyor.", "The {0} speech language is not installed; another one is used."),
+            ["VoiceHotkeyTaken"] = ("Alt+Shift+V başka bir uygulamada kullanılıyor; sesli kontrol kısayolu atanamadı.", "Alt+Shift+V is used by another app; the voice control hotkey could not be set."),
+            ["VoiceDidOpen"] = ("{0} açılıyor", "Opening {0}"),
+            ["VoiceDidSwitch"] = ("{0} öne alındı", "Switched to {0}"),
+            ["VoiceDidClose"] = ("{0} kapatılıyor", "Closing {0}"),
+            ["VoiceDidDesktop"] = ("Masaüstü gösteriliyor", "Showing the desktop"),
+            ["VoiceDidSearch"] = ("Arama açıldı", "Search opened"),
+            ["VoiceDidVolumeUp"] = ("Ses yükseltildi", "Volume up"),
+            ["VoiceDidVolumeDown"] = ("Ses kısıldı", "Volume down")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

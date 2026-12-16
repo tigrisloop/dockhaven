@@ -64,6 +64,10 @@ internal sealed class Preferences
     public TrayRule TrayDefaultRule { get; set; } = TrayRule.Show;
     /// <summary>The look of the running mark under a dock icon: dot (the old look), line, glow, one dot per window (up to 3) or none.</summary>
     public IndicatorStyle RunningIndicator { get; set; } = IndicatorStyle.Dot;
+    /// <summary>Voice control for the dock (Alt+Shift+V, then speak). Off until switched on; nothing listens otherwise.</summary>
+    public bool VoiceControl { get; set; }
+    /// <summary>The speech language tag to listen in ("" = the app's language when Windows has it, else English).</summary>
+    public string VoiceLanguage { get; set; } = "";
     /// <summary>A speaker badge on the dock icon of an app playing sound; click it to mute that app. Off by default.</summary>
     public bool AppAudioBadge { get; set; }
     /// <summary>What a middle-click, Shift+click, Ctrl+click and Alt+click on a dock icon do (Alt wins over Ctrl over Shift).</summary>
@@ -130,6 +134,7 @@ internal sealed class Preferences
         prefs.TrayRules = Services.TrayRules.Clean(prefs.TrayRules);
         prefs.TrayDefaultRule = Services.TrayRules.Safe(prefs.TrayDefaultRule);
         prefs.RunningIndicator = Services.DockLayoutKit.Safe(prefs.RunningIndicator);
+        prefs.VoiceLanguage = (prefs.VoiceLanguage ?? "").Trim() is { Length: <= 16 } tag && System.Text.RegularExpressions.Regex.IsMatch(tag, "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$") ? tag : "";
         prefs.RamadanImsakMinutes = Math.Clamp(prefs.RamadanImsakMinutes, 0, 90);
         prefs.RamadanDua = Services.RamadanMode.CleanDua(prefs.RamadanDua);
         // Taskbar replacement is a feature of the full dock: when it is wanted the full dock must start (a saved
