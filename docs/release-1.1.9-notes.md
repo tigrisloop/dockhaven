@@ -95,3 +95,7 @@ Branch `v119-quick` merged into `release/1.1.9` (`ed1d80d`, --no-ff). Published 
 ### Phase 2 result
 
 `v119-medium` merged into `release/1.1.9` (`98fe9cb`). Published portable `--check` on the merged tree: first run stopped in the copy-conflict check (`ClickDialogButton` threw `ArgumentException` from UI Automation while a native copy dialog was open; the job's own docs say two window checks can fail once if focus is stolen), second run `PASS all checks.` (2 expected SKIPs). Built: 6 (gap closed), 7 (without phone), 12, 13 (no rename), 15. Left out with reasons: 10, 20. Not started: 1 (Liquid Glass lens). Tests: 1076 pass.
+
+### Decision 2026-12-16 (Abbas): Azkar are Quran only
+
+The Sunni (Hisn al-Muslim set) and Shia (Tasbih of al-Zahra) azkar were removed. The Azkar widget now holds only the Tanzil Quran text (Ayat al-Kursi and the last three surahs as azkar, plus 8 verses). No hadith or other azkar. The Seen Arabic notice was taken out of THIRD_PARTY_NOTICES. Live scores (20) are dropped for good.

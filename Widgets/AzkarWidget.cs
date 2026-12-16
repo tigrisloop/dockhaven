@@ -60,7 +60,7 @@ public sealed class AzkarWidget : DockWidget
 
     private void Build(AzkarPeriod period)
     {
-        var entries = _showAzkar ? AzkarSet.ForPeriod(period, PrayerTimes.IsShia) : AzkarSet.Entries(false);
+        var entries = _showAzkar ? AzkarSet.ForPeriod(period) : AzkarSet.Entries(false);
         _index = Math.Clamp(_index, 0, entries.Count - 1);
         var entry = entries[_index];
         var title = _showAzkar ? UiText.Get(period == AzkarPeriod.Morning ? "AzkarMorning" : "AzkarEvening") : UiText.Get("AzkarVerse");
