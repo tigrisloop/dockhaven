@@ -1617,5 +1617,10 @@
  "ClickActionNewWindow": "Нове вікно",
  "ClickActionOpenLocation": "Відкрити розташування файлу",
  "ClickActionHide": "Сховати додаток",
- "ClickActionClose": "Закрийте програму"
+ "ClickActionClose": "Закрийте програму",
+ "AudioBadgePlaying": "Відтворення звуку, вимкнення звуку",
+ "AudioBadgeMuted": "Вимкнено, увімкнено звук",
+ "AudioBadgeSwitch": "Значок динаміка в програмах, які відтворюють звук (натисніть, щоб вимкнути звук)",
+ "AudioBadgeMenuMute": "Вимкнути цю програму",
+ "AudioBadgeMenuUnmute": "Увімкнути звук цієї програми"
 }

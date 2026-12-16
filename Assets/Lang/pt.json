@@ -1596,5 +1596,10 @@
  "ClickActionNewWindow": "Nova janela",
  "ClickActionOpenLocation": "Abrir local do arquivo",
  "ClickActionHide": "Ocultar o aplicativo",
- "ClickActionClose": "Feche o aplicativo"
+ "ClickActionClose": "Feche o aplicativo",
+ "AudioBadgePlaying": "Reproduzindo som, mudo",
+ "AudioBadgeMuted": "Silenciar, ativar o som",
+ "AudioBadgeSwitch": "Selo de alto-falante em aplicativos que reproduzem som (clique para silenciar)",
+ "AudioBadgeMenuMute": "Silenciar este aplicativo",
+ "AudioBadgeMenuUnmute": "Ativar o som deste aplicativo"
 }

@@ -1595,5 +1595,10 @@
  "ClickActionNewWindow": "Nuova finestra",
  "ClickActionOpenLocation": "Apri il percorso del file",
  "ClickActionHide": "Nascondi l'app",
- "ClickActionClose": "Chiudi l'applicazione"
+ "ClickActionClose": "Chiudi l'applicazione",
+ "AudioBadgePlaying": "Riproduzione del suono, disattivata",
+ "AudioBadgeMuted": "Disattivato, riattivato",
+ "AudioBadgeSwitch": "Badge dell'altoparlante sulle app che riproducono suoni (fai clic per disattivare l'audio)",
+ "AudioBadgeMenuMute": "Disattiva questa app",
+ "AudioBadgeMenuUnmute": "Riattiva l'audio di questa app"
 }

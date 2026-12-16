@@ -1454,7 +1454,12 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["ClickActionNewWindow"] = ("Yeni pencere", "New window"),
             ["ClickActionOpenLocation"] = ("Dosya konumunu aç", "Open file location"),
             ["ClickActionHide"] = ("Uygulamayı gizle", "Hide the app"),
-            ["ClickActionClose"] = ("Uygulamayı kapat", "Close the app")
+            ["ClickActionClose"] = ("Uygulamayı kapat", "Close the app"),
+            ["AudioBadgePlaying"] = ("Ses çalıyor, sessize al", "Playing sound, mute"),
+            ["AudioBadgeMuted"] = ("Sessiz, sesi aç", "Muted, unmute"),
+            ["AudioBadgeSwitch"] = ("Ses çalan uygulamalarda hoparlör simgesi (tıklayınca sessize alır)", "Speaker badge on apps that play sound (click to mute)"),
+            ["AudioBadgeMenuMute"] = ("Bu uygulamayı sessize al", "Mute this app"),
+            ["AudioBadgeMenuUnmute"] = ("Bu uygulamanın sesini aç", "Unmute this app")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

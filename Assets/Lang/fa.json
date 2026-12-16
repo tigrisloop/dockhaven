@@ -1596,5 +1596,10 @@
  "ClickActionNewWindow": "پنجره جدید",
  "ClickActionOpenLocation": "باز کردن مکان فایل",
  "ClickActionHide": "برنامه را مخفی کنید",
- "ClickActionClose": "برنامه را ببندید"
+ "ClickActionClose": "برنامه را ببندید",
+ "AudioBadgePlaying": "پخش صدا، بی صدا",
+ "AudioBadgeMuted": "بی‌صدا، باصدا کردن",
+ "AudioBadgeSwitch": "نشان بلندگو در برنامه‌هایی که صدا پخش می‌کنند (برای بی‌صدا کردن کلیک کنید)",
+ "AudioBadgeMenuMute": "این برنامه را بی صدا کنید",
+ "AudioBadgeMenuUnmute": "این برنامه را باصدا کنید"
 }

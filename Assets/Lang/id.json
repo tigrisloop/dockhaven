@@ -1586,5 +1586,10 @@
  "ClickActionNewWindow": "Jendela baru",
  "ClickActionOpenLocation": "Buka lokasi file",
  "ClickActionHide": "Sembunyikan aplikasinya",
- "ClickActionClose": "Tutup aplikasi"
+ "ClickActionClose": "Tutup aplikasi",
+ "AudioBadgePlaying": "Memutar suara, bisu",
+ "AudioBadgeMuted": "Dibisukan, bersuara",
+ "AudioBadgeSwitch": "Lencana speaker pada aplikasi yang memutar suara (klik untuk mematikan suara)",
+ "AudioBadgeMenuMute": "Bisukan aplikasi ini",
+ "AudioBadgeMenuUnmute": "Suarakan aplikasi ini"
 }

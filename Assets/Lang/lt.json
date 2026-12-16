@@ -1606,5 +1606,10 @@
  "ClickActionNewWindow": "Naujas langas",
  "ClickActionOpenLocation": "Atidaryti failo vietą",
  "ClickActionHide": "Paslėpti programą",
- "ClickActionClose": "Uždarykite programą"
+ "ClickActionClose": "Uždarykite programą",
+ "AudioBadgePlaying": "Groja garsą, nutildo",
+ "AudioBadgeMuted": "Nutildyta, įjungti garsą",
+ "AudioBadgeSwitch": "Garsiakalbio ženklelis programose, kurios atkuria garsą (spustelėkite, kad nutildytumėte)",
+ "AudioBadgeMenuMute": "Nutildyti šią programą",
+ "AudioBadgeMenuUnmute": "Įjungti šios programos garsą"
 }

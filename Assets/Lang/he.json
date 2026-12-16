@@ -1603,5 +1603,10 @@
  "ClickActionNewWindow": "חלון חדש",
  "ClickActionOpenLocation": "פתח את מיקום הקובץ",
  "ClickActionHide": "הסתר את האפליקציה",
- "ClickActionClose": "סגור את האפליקציה"
+ "ClickActionClose": "סגור את האפליקציה",
+ "AudioBadgePlaying": "משמיע קול, משתיק",
+ "AudioBadgeMuted": "מושתק, בטל השתקה",
+ "AudioBadgeSwitch": "תג רמקול באפליקציות שמשמיעות צליל (לחץ כדי להשתיק)",
+ "AudioBadgeMenuMute": "השתק את האפליקציה הזו",
+ "AudioBadgeMenuUnmute": "בטל את השתקת האפליקציה הזו"
 }

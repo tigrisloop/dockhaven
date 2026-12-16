@@ -1595,5 +1595,10 @@
  "ClickActionNewWindow": "Uusi ikkuna",
  "ClickActionOpenLocation": "Avaa tiedoston sijainti",
  "ClickActionHide": "Piilota sovellus",
- "ClickActionClose": "Sulje sovellus"
+ "ClickActionClose": "Sulje sovellus",
+ "AudioBadgePlaying": "Toistaa ääntä, mykistää",
+ "AudioBadgeMuted": "Mykistetty, poista mykistys",
+ "AudioBadgeSwitch": "Kaiutinmerkki sovelluksissa, jotka toistavat ääntä (mykistä napsauttamalla)",
+ "AudioBadgeMenuMute": "Mykistä tämä sovellus",
+ "AudioBadgeMenuUnmute": "Poista tämän sovelluksen mykistys"
 }

@@ -93,6 +93,13 @@
                              Stroke="{DynamicResource SurfacePopup}" StrokeThickness="1"
                              HorizontalAlignment="Right" VerticalAlignment="Top"
                              Visibility="{Binding ShowNotificationDot, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <Border x:Name="SpeakerBadge" Width="18" Height="18" CornerRadius="9" Margin="-4,0,0,-4" Background="{DynamicResource SurfacePopup}"
+                            BorderBrush="{DynamicResource NotificationBrush}" BorderThickness="1" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                            Cursor="Hand" PreviewMouseLeftButtonDown="SpeakerBadge_PreviewMouseLeftButtonDown" PreviewMouseLeftButtonUp="SpeakerBadge_PreviewMouseLeftButtonUp"
+                            Visibility="{Binding ShowSpeaker, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <TextBlock Text="{Binding SpeakerGlyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource TextPrimary}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
                     <Border MinWidth="16" Height="16" CornerRadius="8" Padding="4,0" Margin="0,-4,-4,0" Background="{DynamicResource NotificationBrush}"
                             BorderBrush="{DynamicResource SurfacePopup}" BorderThickness="1" HorizontalAlignment="Right" VerticalAlignment="Top"
                             Visibility="{Binding HasNotificationCount, Converter={StaticResource BooleanToVisibilityConverter}}">

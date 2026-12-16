@@ -1616,5 +1616,10 @@
  "ClickActionNewWindow": "Novo okno",
  "ClickActionOpenLocation": "Odpri lokacijo datoteke",
  "ClickActionHide": "Skrij aplikacijo",
- "ClickActionClose": "Zaprite aplikacijo"
+ "ClickActionClose": "Zaprite aplikacijo",
+ "AudioBadgePlaying": "Predvajanje zvoka, utišanje",
+ "AudioBadgeMuted": "Utišan, vklopljen zvok",
+ "AudioBadgeSwitch": "Značka zvočnika v aplikacijah, ki predvajajo zvok (kliknite za izklop zvoka)",
+ "AudioBadgeMenuMute": "Utišaj to aplikacijo",
+ "AudioBadgeMenuUnmute": "Vklopi zvok te aplikacije"
 }

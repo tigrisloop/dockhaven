@@ -1596,5 +1596,10 @@
  "ClickActionNewWindow": "Nueva ventana",
  "ClickActionOpenLocation": "Abrir ubicación del archivo",
  "ClickActionHide": "Ocultar la aplicación",
- "ClickActionClose": "Cierra la aplicación"
+ "ClickActionClose": "Cierra la aplicación",
+ "AudioBadgePlaying": "Reproduciendo sonido, silencio",
+ "AudioBadgeMuted": "Silenciado, activado",
+ "AudioBadgeSwitch": "Insignia de altavoz en aplicaciones que reproducen sonido (haga clic para silenciar)",
+ "AudioBadgeMenuMute": "Silenciar esta aplicación",
+ "AudioBadgeMenuUnmute": "Activar el silencio de esta aplicación"
 }

@@ -355,6 +355,7 @@ public partial class App : Application
             UiText.Current.SetLanguage(Prefs.Arabic ? Models.AppLanguage.Arabic : Models.AppLanguage.English);
         _caption?.SetEnabled(Prefs.Genie && _featureDock is null && SystemParameters.ClientAreaAnimation);
         Internet.SetEnabled(Prefs.Internet);
+        if (!Smoke) DockAudioBadges.Shared.Sync(Prefs.AppAudioBadge);
         foreach (var dock in _docks.Values) dock.ApplyOptions();
     }
 

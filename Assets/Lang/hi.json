@@ -1596,5 +1596,10 @@
  "ClickActionNewWindow": "नई विंडो",
  "ClickActionOpenLocation": "फ़ाइल स्थान खोलें",
  "ClickActionHide": "ऐप छुपाएं",
- "ClickActionClose": "ऐप बंद करें"
+ "ClickActionClose": "ऐप बंद करें",
+ "AudioBadgePlaying": "ध्वनि बजाना, म्यूट करना",
+ "AudioBadgeMuted": "म्यूट किया गया, अनम्यूट किया गया",
+ "AudioBadgeSwitch": "ध्वनि बजाने वाले ऐप्स पर स्पीकर बैज (म्यूट करने के लिए क्लिक करें)",
+ "AudioBadgeMenuMute": "इस ऐप को म्यूट करें",
+ "AudioBadgeMenuUnmute": "इस ऐप को अनम्यूट करें"
 }

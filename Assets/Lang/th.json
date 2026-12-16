@@ -1585,5 +1585,10 @@
  "ClickActionNewWindow": "หน้าต่างใหม่",
  "ClickActionOpenLocation": "เปิดตำแหน่งไฟล์",
  "ClickActionHide": "ซ่อนแอป",
- "ClickActionClose": "ปิดแอป"
+ "ClickActionClose": "ปิดแอป",
+ "AudioBadgePlaying": "กำลังเล่นเสียง ปิดเสียง",
+ "AudioBadgeMuted": "ปิดเสียง, เปิดเสียง",
+ "AudioBadgeSwitch": "ป้ายลำโพงบนแอปที่เล่นเสียง (คลิกเพื่อปิดเสียง)",
+ "AudioBadgeMenuMute": "ปิดเสียงแอพนี้",
+ "AudioBadgeMenuUnmute": "เปิดเสียงแอปนี้"
 }

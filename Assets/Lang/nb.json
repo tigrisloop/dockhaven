@@ -1595,5 +1595,10 @@
  "ClickActionNewWindow": "Nytt vindu",
  "ClickActionOpenLocation": "Åpne filplassering",
  "ClickActionHide": "Skjul appen",
- "ClickActionClose": "Lukk appen"
+ "ClickActionClose": "Lukk appen",
+ "AudioBadgePlaying": "Spiller lyd, demp",
+ "AudioBadgeMuted": "Dempet, opphev lyden",
+ "AudioBadgeSwitch": "Høyttalermerke på apper som spiller av lyd (klikk for å dempe)",
+ "AudioBadgeMenuMute": "Demp denne appen",
+ "AudioBadgeMenuUnmute": "Slå på lyden for denne appen"
 }

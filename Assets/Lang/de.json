@@ -1596,5 +1596,10 @@
  "ClickActionNewWindow": "Neues Fenster",
  "ClickActionOpenLocation": "Dateispeicherort öffnen",
  "ClickActionHide": "Verstecke die App",
- "ClickActionClose": "Schließen Sie die App"
+ "ClickActionClose": "Schließen Sie die App",
+ "AudioBadgePlaying": "Ton abspielen, stumm",
+ "AudioBadgeMuted": "Stummgeschaltet, Stummschaltung aufgehoben",
+ "AudioBadgeSwitch": "Lautsprecherabzeichen für Apps, die Ton abspielen (zum Stummschalten klicken)",
+ "AudioBadgeMenuMute": "Schalten Sie diese App stumm",
+ "AudioBadgeMenuUnmute": "Heben Sie die Stummschaltung dieser App auf"
 }

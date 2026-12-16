@@ -1595,5 +1595,10 @@
  "ClickActionNewWindow": "Nytt fönster",
  "ClickActionOpenLocation": "Öppna filplatsen",
  "ClickActionHide": "Göm appen",
- "ClickActionClose": "Stäng appen"
+ "ClickActionClose": "Stäng appen",
+ "AudioBadgePlaying": "Spelar ljud, tyst",
+ "AudioBadgeMuted": "Ljudet av, slå på ljudet",
+ "AudioBadgeSwitch": "Högtalarmärke på appar som spelar upp ljud (klicka för att stänga av)",
+ "AudioBadgeMenuMute": "Stäng av den här appen",
+ "AudioBadgeMenuUnmute": "Slå på ljudet för den här appen"
 }

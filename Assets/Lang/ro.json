@@ -1606,5 +1606,10 @@
  "ClickActionNewWindow": "Fereastra noua",
  "ClickActionOpenLocation": "Deschideți locația fișierului",
  "ClickActionHide": "Ascundeți aplicația",
- "ClickActionClose": "Închideți aplicația"
+ "ClickActionClose": "Închideți aplicația",
+ "AudioBadgePlaying": "Se redă sunet, sunet",
+ "AudioBadgeMuted": "Dezactivat, dezactivați sunetul",
+ "AudioBadgeSwitch": "Insigna difuzorului pentru aplicațiile care redă sunet (dați clic pentru a dezactiva sunetul)",
+ "AudioBadgeMenuMute": "Dezactivați această aplicație",
+ "AudioBadgeMenuUnmute": "Activați sunetul acestei aplicații"
 }

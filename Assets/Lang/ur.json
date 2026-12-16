@@ -1596,5 +1596,10 @@
  "ClickActionNewWindow": "نئی ونڈو",
  "ClickActionOpenLocation": "فائل کا مقام کھولیں۔",
  "ClickActionHide": "ایپ کو چھپائیں۔",
- "ClickActionClose": "ایپ بند کریں۔"
+ "ClickActionClose": "ایپ بند کریں۔",
+ "AudioBadgePlaying": "آواز بجانا، خاموش کرنا",
+ "AudioBadgeMuted": "خاموش، چالو",
+ "AudioBadgeSwitch": "آواز چلانے والی ایپس پر اسپیکر بیج (خاموش کرنے کے لیے کلک کریں)",
+ "AudioBadgeMenuMute": "اس ایپ کو خاموش کریں۔",
+ "AudioBadgeMenuUnmute": "اس ایپ کو چالو کریں۔"
 }

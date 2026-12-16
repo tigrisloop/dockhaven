@@ -28,6 +28,7 @@ internal sealed partial class DockWindow : Window
     private readonly ScrollViewer _scroll = new() { Focusable = false };
     private readonly DispatcherTimer _hideTimer = new() { Interval = TimeSpan.FromMilliseconds(340) };
     private readonly List<(Pin App, Button Button, Border Indicator)> _buttons = [];
+    private readonly List<(Pin App, Border Speaker, TextBlock Glyph)> _speakers = [];
     private (Pin App, bool Pinned)[] _entries = [];
     private HwndSource? _source;
     private bool _collapsed;
@@ -104,7 +105,8 @@ internal sealed partial class DockWindow : Window
         ContextMenu = new();
         ContextMenuOpening += (_, _) => BuildMenu();
         GlassQuality.Changed += GlassQualityChanged;
-        Closed += (_, _) => { _hideTimer.Stop(); _app.Internet.Changed -= UpdateNetwork; GlassQuality.Changed -= GlassQualityChanged; };
+        DockAudioBadges.Shared.Changed += ShowSpeakers;
+        Closed += (_, _) => { DockAudioBadges.Shared.Changed -= ShowSpeakers; _hideTimer.Stop(); _app.Internet.Changed -= UpdateNetwork; GlassQuality.Changed -= GlassQualityChanged; };
     }
 
     private void GlassQualityChanged() => Dispatcher.BeginInvoke(UpdateEffect);
@@ -242,6 +244,7 @@ internal sealed partial class DockWindow : Window
     {
         _items.Children.Clear();
         _buttons.Clear();
+        _speakers.Clear();
         _network = null;
         _baseButtons = 3;
         _items.Children.Add(PictureButton(BrandIcons.Start, _app.T("Open app launcher", "فتح مشغّل التطبيقات"), (_, _) => OpenStart()));
@@ -257,6 +260,15 @@ internal sealed partial class DockWindow : Window
                 layer.Children.Add(new TextBlock { Text = Label(pin)[..1].ToUpperInvariant(), FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
             var dot = new Border { Width = 10, Height = 3, CornerRadius = new(2), Background = Active, VerticalAlignment = VerticalAlignment.Bottom };
             layer.Children.Add(dot);
+            var glyph = new TextBlock { FontFamily = new("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 9, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            glyph.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            var speaker = new Border { Width = 16, Height = 16, CornerRadius = new(8), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom,
+                Background = new SolidColorBrush(Color.FromArgb(0xCC, 0x20, 0x20, 0x24)), Cursor = Cursors.Hand, Child = glyph, Visibility = Visibility.Collapsed };
+            speaker.PreviewMouseLeftButtonDown += (_, e) => e.Handled = true;
+            speaker.PreviewMouseLeftButtonUp += (_, e) => { e.Handled = true; DockAudioBadges.Shared.Toggle(pin.Target); };
+            layer.Children.Add(speaker);
+            _speakers.Add((pin, speaker, glyph));
+            ShowSpeakers();
             button.Content = layer;
             button.ContextMenu = new();
             button.ContextMenuOpening += (_, _) => BuildAppMenu(button.ContextMenu, pin, pinned);
@@ -337,6 +349,17 @@ internal sealed partial class DockWindow : Window
         if (_network is null) return;
         _network.Text = _app.Internet.Value > 0 ? $"{_app.Internet.Value} ms" : "0 ms";
         _network.Foreground = _app.Internet.Value > 0 && !SystemParameters.HighContrast ? Positive : Foreground;
+    }
+
+    private void ShowSpeakers()
+    {
+        foreach (var (pin, speaker, glyph) in _speakers)
+        {
+            var badge = DockAudioBadges.Shared.Of(pin.Target);
+            speaker.Visibility = badge == AudioBadge.None ? Visibility.Collapsed : Visibility.Visible;
+            glyph.Text = badge == AudioBadge.Muted ? "\uE74F" : "\uE767";
+            AutomationProperties.SetName(speaker, DockAudioBadges.Describe(badge));
+        }
     }
 
     private bool RunClickAction(Pin pin, MouseButton button)

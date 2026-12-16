@@ -1606,5 +1606,10 @@
  "ClickActionNewWindow": "Nové okno",
  "ClickActionOpenLocation": "Otevřete umístění souboru",
  "ClickActionHide": "Skryjte aplikaci",
- "ClickActionClose": "Zavřete aplikaci"
+ "ClickActionClose": "Zavřete aplikaci",
+ "AudioBadgePlaying": "Přehrávání zvuku, ztlumení",
+ "AudioBadgeMuted": "Ztlumeno, ztlumeno",
+ "AudioBadgeSwitch": "Odznak reproduktoru v aplikacích, které přehrávají zvuk (kliknutím ztlumíte)",
+ "AudioBadgeMenuMute": "Ztlumit tuto aplikaci",
+ "AudioBadgeMenuUnmute": "Zapnout zvuk této aplikace"
 }

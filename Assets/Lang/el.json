@@ -1595,5 +1595,10 @@
  "ClickActionNewWindow": "Νέο παράθυρο",
  "ClickActionOpenLocation": "Ανοίξτε τη θέση του αρχείου",
  "ClickActionHide": "Απόκρυψη της εφαρμογής",
- "ClickActionClose": "Κλείστε την εφαρμογή"
+ "ClickActionClose": "Κλείστε την εφαρμογή",
+ "AudioBadgePlaying": "Αναπαραγωγή ήχου, σίγαση",
+ "AudioBadgeMuted": "Σίγαση, κατάργηση σίγασης",
+ "AudioBadgeSwitch": "Σήμα ηχείου σε εφαρμογές που αναπαράγουν ήχο (κάντε κλικ για σίγαση)",
+ "AudioBadgeMenuMute": "Σίγαση αυτής της εφαρμογής",
+ "AudioBadgeMenuUnmute": "Καταργήστε τη σίγαση αυτής της εφαρμογής"
 }

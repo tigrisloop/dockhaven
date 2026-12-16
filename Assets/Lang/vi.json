@@ -1595,5 +1595,10 @@
  "ClickActionNewWindow": "Cửa sổ mới",
  "ClickActionOpenLocation": "Mở vị trí tệp",
  "ClickActionHide": "Ẩn ứng dụng",
- "ClickActionClose": "Đóng ứng dụng"
+ "ClickActionClose": "Đóng ứng dụng",
+ "AudioBadgePlaying": "Phát âm thanh, tắt tiếng",
+ "AudioBadgeMuted": "Tắt tiếng, bật tiếng",
+ "AudioBadgeSwitch": "Huy hiệu loa trên các ứng dụng phát âm thanh (nhấp để tắt tiếng)",
+ "AudioBadgeMenuMute": "Tắt tiếng ứng dụng này",
+ "AudioBadgeMenuUnmute": "Bật tiếng ứng dụng này"
 }

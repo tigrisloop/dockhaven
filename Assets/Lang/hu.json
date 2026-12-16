@@ -1595,5 +1595,10 @@
  "ClickActionNewWindow": "Új ablak",
  "ClickActionOpenLocation": "Nyissa meg a fájl helyét",
  "ClickActionHide": "Az alkalmazás elrejtése",
- "ClickActionClose": "Zárja be az alkalmazást"
+ "ClickActionClose": "Zárja be az alkalmazást",
+ "AudioBadgePlaying": "Hang lejátszása, némítás",
+ "AudioBadgeMuted": "Némítás, némítás feloldása",
+ "AudioBadgeSwitch": "Hangszóró jelvény a hangot lejátszó alkalmazásokon (kattintson a némításhoz)",
+ "AudioBadgeMenuMute": "Az alkalmazás némítása",
+ "AudioBadgeMenuUnmute": "Az alkalmazás némításának feloldása"
 }

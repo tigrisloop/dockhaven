@@ -1585,5 +1585,10 @@
  "ClickActionNewWindow": "새 창",
  "ClickActionOpenLocation": "파일 위치 열기",
  "ClickActionHide": "앱 숨기기",
- "ClickActionClose": "앱을 닫으세요"
+ "ClickActionClose": "앱을 닫으세요",
+ "AudioBadgePlaying": "소리 재생 중, 음소거",
+ "AudioBadgeMuted": "음소거됨, 음소거 해제됨",
+ "AudioBadgeSwitch": "소리를 재생하는 앱의 스피커 배지(음소거하려면 클릭)",
+ "AudioBadgeMenuMute": "이 앱 음소거",
+ "AudioBadgeMenuUnmute": "이 앱 음소거 해제"
 }

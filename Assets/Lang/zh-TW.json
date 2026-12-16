@@ -1585,5 +1585,10 @@
  "ClickActionNewWindow": "新視窗",
  "ClickActionOpenLocation": "開啟文件位置",
  "ClickActionHide": "隱藏應用程式",
- "ClickActionClose": "關閉應用程式"
+ "ClickActionClose": "關閉應用程式",
+ "AudioBadgePlaying": "播放聲音、靜音",
+ "AudioBadgeMuted": "靜音、取消靜音",
+ "AudioBadgeSwitch": "播放聲音的應用程式上的揚聲器標誌（點擊可靜音）",
+ "AudioBadgeMenuMute": "將此套用靜音",
+ "AudioBadgeMenuUnmute": "取消此應用程式的靜音"
 }

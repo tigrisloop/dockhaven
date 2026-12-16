@@ -1585,5 +1585,10 @@
  "ClickActionNewWindow": "Tetingkap baharu",
  "ClickActionOpenLocation": "Buka lokasi fail",
  "ClickActionHide": "Sembunyikan apl",
- "ClickActionClose": "Tutup apl"
+ "ClickActionClose": "Tutup apl",
+ "AudioBadgePlaying": "Memainkan bunyi, bisu",
+ "AudioBadgeMuted": "Disenyapkan, nyahredam",
+ "AudioBadgeSwitch": "Lencana pembesar suara pada apl yang memainkan bunyi (klik untuk meredam)",
+ "AudioBadgeMenuMute": "Redamkan apl ini",
+ "AudioBadgeMenuUnmute": "Nyahredam apl ini"
 }

@@ -1457,6 +1457,11 @@ public sealed partial class UiText
         ["ClickActionOpenLocation"] = "فتح موقع الملف",
         ["ClickActionHide"] = "إخفاء التطبيق",
         ["ClickActionClose"] = "إغلاق التطبيق",
+        ["AudioBadgePlaying"] = "يشغّل صوتًا، كتم",
+        ["AudioBadgeMuted"] = "مكتوم، إلغاء الكتم",
+        ["AudioBadgeSwitch"] = "شارة مكبّر الصوت على التطبيقات التي تشغّل صوتًا (انقر للكتم)",
+        ["AudioBadgeMenuMute"] = "كتم هذا التطبيق",
+        ["AudioBadgeMenuUnmute"] = "إلغاء كتم هذا التطبيق",
     };
 
     internal static string ArabicText(string key) => Arabic[key];

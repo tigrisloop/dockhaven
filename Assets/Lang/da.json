@@ -1595,5 +1595,10 @@
  "ClickActionNewWindow": "Nyt vindue",
  "ClickActionOpenLocation": "Åbn filplacering",
  "ClickActionHide": "Skjul appen",
- "ClickActionClose": "Luk appen"
+ "ClickActionClose": "Luk appen",
+ "AudioBadgePlaying": "Afspiller lyd, mute",
+ "AudioBadgeMuted": "Slået fra, slå lyden til",
+ "AudioBadgeSwitch": "Højttalermærke på apps, der afspiller lyd (klik for at slå lyden fra)",
+ "AudioBadgeMenuMute": "Slå lyden fra for denne app",
+ "AudioBadgeMenuUnmute": "Slå denne app til"
 }

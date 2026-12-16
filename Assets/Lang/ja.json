@@ -1585,5 +1585,10 @@
  "ClickActionNewWindow": "新しいウィンドウ",
  "ClickActionOpenLocation": "ファイルの場所を開く",
  "ClickActionHide": "アプリを非表示にする",
- "ClickActionClose": "アプリを閉じる"
+ "ClickActionClose": "アプリを閉じる",
+ "AudioBadgePlaying": "再生音、ミュート",
+ "AudioBadgeMuted": "ミュート、ミュート解除",
+ "AudioBadgeSwitch": "サウンドを再生するアプリのスピーカー バッジ (クリックしてミュート)",
+ "AudioBadgeMenuMute": "このアプリをミュートする",
+ "AudioBadgeMenuUnmute": "このアプリのミュートを解除する"
 }

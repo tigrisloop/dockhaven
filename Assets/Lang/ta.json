@@ -1595,5 +1595,10 @@
  "ClickActionNewWindow": "புதிய சாளரம்",
  "ClickActionOpenLocation": "கோப்பு இருப்பிடத்தைத் திறக்கவும்",
  "ClickActionHide": "பயன்பாட்டை மறை",
- "ClickActionClose": "பயன்பாட்டை மூடு"
+ "ClickActionClose": "பயன்பாட்டை மூடு",
+ "AudioBadgePlaying": "ஒலி, ஊமை",
+ "AudioBadgeMuted": "ஒலியடக்கப்பட்டது, ஒலியடக்கப்பட்டது",
+ "AudioBadgeSwitch": "ஒலியை இயக்கும் பயன்பாடுகளில் ஸ்பீக்கர் பேட்ஜ் (முடக்க கிளிக் செய்யவும்)",
+ "AudioBadgeMenuMute": "இந்த ஆப்ஸை முடக்கு",
+ "AudioBadgeMenuUnmute": "இந்த பயன்பாட்டை இயக்கு"
 }

@@ -1619,5 +1619,10 @@
  "ClickActionNewWindow": "Новое окно",
  "ClickActionOpenLocation": "Открыть местоположение файла",
  "ClickActionHide": "Скрыть приложение",
- "ClickActionClose": "Закройте приложение"
+ "ClickActionClose": "Закройте приложение",
+ "AudioBadgePlaying": "Воспроизведение звука, отключение звука",
+ "AudioBadgeMuted": "Отключить, включить звук",
+ "AudioBadgeSwitch": "Значок динамика в приложениях, воспроизводящих звук (нажмите, чтобы отключить звук)",
+ "AudioBadgeMenuMute": "Отключить звук в этом приложении",
+ "AudioBadgeMenuUnmute": "Включить звук этого приложения"
 }
