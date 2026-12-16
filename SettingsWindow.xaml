@@ -459,6 +459,11 @@
                                 <StackPanel x:Name="HotCornerPanel" />
                             </StackPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc Profiles}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc ProfilesHelp}" />
+                                <TextBlock Text="{local:Loc ProfilesHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
+                                <StackPanel x:Name="ProfilesPanel" />
+                            </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
                                 <TextBlock Text="{local:Loc RadialMenu}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc RadialMenuHelp}" />
                                 <TextBlock Text="{local:Loc RadialMenuHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
                                 <StackPanel x:Name="RadialPanel" />

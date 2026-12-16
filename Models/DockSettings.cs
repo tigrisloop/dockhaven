@@ -166,7 +166,9 @@ public sealed record DockSettings(
     // A message when a device battery (laptop, Bluetooth) falls to this percent. 0 = off (default).
     int LowBatteryAlert = 0,
     // The radial menu: up to 8 items as "action:id", "workspace:id" or "app:path". Null: the built-in actions.
-    IReadOnlyList<string>? RadialItems = null)
+    IReadOnlyList<string>? RadialItems = null,
+    // Smart Dock Profiles: named sets of the dock's own pins, chosen by hand or by display, Wi-Fi name or time of day. Off by default.
+    DockProfileSettings? DockProfiles = null)
 {
     /// <summary>Animations as they really run: off while the battery saver is active.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

@@ -430,6 +430,7 @@ public partial class App : Application
         _hotCorners?.Dispose();
         _musicTint?.Dispose();
         _lowBattery?.Dispose();
+        DockProfiles?.Dispose();
         _exiting = true;
         SystemEvents.DisplaySettingsChanged -= DisplayChanged;
         SystemEvents.UserPreferenceChanged -= PreferenceChanged;
