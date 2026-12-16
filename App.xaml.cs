@@ -137,6 +137,13 @@ public partial class App : Application
             return;
         }
         if (e.Args is ["--dump-text", var dumpPath]) { UiText.DumpEnglish(dumpPath); Shutdown(); return; } // template for translators
+        // "--mcp": started by an MCP client (Claude Desktop, Claude Code) on stdin/stdout. No window; it only bridges to the running dock.
+        if (e.Args is ["--mcp"])
+        {
+            var code = Dockhaven.Services.Mcp.McpTransport.RunBridgeAsync(Console.OpenStandardInput(), Console.OpenStandardOutput()).GetAwaiter().GetResult();
+            Environment.Exit(code);
+            return;
+        }
         _smokeReport = e.Args is ["--check", var output] ? output : null;
         if (!Smoke)
         {
@@ -431,6 +438,7 @@ public partial class App : Application
         _musicTint?.Dispose();
         _lowBattery?.Dispose();
         DockProfiles?.Dispose();
+        _mcp?.Dispose();
         _exiting = true;
         SystemEvents.DisplaySettingsChanged -= DisplayChanged;
         SystemEvents.UserPreferenceChanged -= PreferenceChanged;

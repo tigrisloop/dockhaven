@@ -1505,5 +1505,19 @@
  "ProfilesHintDisplay": "Touche d'affichage :",
  "ProfilesHintWifi": "Tapez exactement le nom du Wi-Fi (la casse compte).",
  "ProfilesHintTime": "Plage horaire HH:mm-HH:mm, par exemple 09h00-17h00 ou 22h00-06h00.",
- "ProfilesWifiLocation": "Le nom du Wi-Fi n'a pas pu être lu. Sous Windows 11 24H2, vous devrez peut-être activer Paramètres > Confidentialité > Emplacement pour le nom du réseau. Les règles Wi-Fi ne fonctionneront pas d’ici là."
+ "ProfilesWifiLocation": "Le nom du Wi-Fi n'a pas pu être lu. Sous Windows 11 24H2, vous devrez peut-être activer Paramètres > Confidentialité > Emplacement pour le nom du réseau. Les règles Wi-Fi ne fonctionneront pas d’ici là.",
+ "McpServer": "Dockhaven Serveur MCP (pour les applications d'IA telles que Claude)",
+ "McpHelp": "Permet à une application IA d'utiliser le dock. Tout commence ; chaque outil est allumé séparément. Les outils définis sur « Demander à chaque fois » vous demandent d'abord dans Dockhaven. La lecture du texte de notification demande toujours. Aucun outil n'exécute de commandes et le journal conserve uniquement le nom de l'outil.",
+ "McpOn": "Allumez le serveur MCP",
+ "McpRead": "Lire",
+ "McpAction": "Action",
+ "McpState_off": "Désactivé",
+ "McpState_ask": "Demander à chaque fois",
+ "McpState_allow": "Autoriser sans demander",
+ "McpCopyDesktop": "Copiez la configuration de Claude Desktop",
+ "McpCopyCode": "Copiez la commande Claude Code",
+ "McpAskTitle": "Une application d'IA souhaite utiliser Dockhaven",
+ "McpAskText": "{0}\\n\\nAutoriser ? (Aucune réponse dans les 60 secondes compte comme non.)",
+ "McpAllow": "Autoriser",
+ "McpDeny": "Refuser"
 }

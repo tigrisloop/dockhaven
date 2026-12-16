@@ -1504,5 +1504,19 @@
  "ProfilesHintDisplay": "Kijelző gomb:",
  "ProfilesHintWifi": "Pontosan írja be a Wi-Fi nevét (a kis- és nagybetűk számítanak).",
  "ProfilesHintTime": "Időtartomány ÓÓ:pp-ÓÓ:pp, például 09:00-17:00 vagy 22:00-06:00.",
- "ProfilesWifiLocation": "A Wi-Fi-név nem olvasható. Windows 11 24H2 rendszeren előfordulhat, hogy be kell kapcsolnia a Beállítások > Adatvédelem > Hely lehetőséget a hálózat nevéhez. A Wi-Fi szabályok addig nem működnek."
+ "ProfilesWifiLocation": "A Wi-Fi-név nem olvasható. Windows 11 24H2 rendszeren előfordulhat, hogy be kell kapcsolnia a Beállítások > Adatvédelem > Hely lehetőséget a hálózat nevéhez. A Wi-Fi szabályok addig nem működnek.",
+ "McpServer": "Dockhaven MCP-szerver (AI-alkalmazásokhoz, mint például a Claude)",
+ "McpHelp": "Lehetővé teszi egy MI-alkalmazás számára a dokkoló használatát. Minden úgy kezdődik; minden szerszám külön-külön be van kapcsolva. A „Kérdezzen rá minden alkalommal” beállítású eszközök először Dockhaven-ben kérdeznek rá. Az értesítési szöveg olvasása mindig rákérdez. Egyetlen eszköz sem futtat parancsokat, és a napló csak az eszköz nevét tartja meg.",
+ "McpOn": "Kapcsolja be az MCP-kiszolgálót",
+ "McpRead": "Olvassa el",
+ "McpAction": "Akció",
+ "McpState_off": "Ki",
+ "McpState_ask": "Kérdezd meg minden alkalommal",
+ "McpState_allow": "Engedélyezze kérés nélkül",
+ "McpCopyDesktop": "Másolja a Claude Desktop konfigurációját",
+ "McpCopyCode": "Másolja ki a Claude Code parancsot",
+ "McpAskTitle": "Egy AI-alkalmazás a Dockhaven",
+ "McpAskText": "{0}\\n\\nEngedélyezi? (60 másodpercen belül nincs válasz, az nemnek számít.)",
+ "McpAllow": "Engedélyezze",
+ "McpDeny": "Megtagadás"
 }

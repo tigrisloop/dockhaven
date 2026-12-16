@@ -1504,5 +1504,19 @@
  "ProfilesHintDisplay": "Displaytast:",
  "ProfilesHintWifi": "Indtast Wi-Fi-navnet nøjagtigt (sagtens betydning).",
  "ProfilesHintTime": "Tidsinterval TT:mm-HH:mm, for eksempel 09:00-17:00 eller 22:00-06:00.",
- "ProfilesWifiLocation": "Wi-Fi-navnet kunne ikke læses. På Windows 11 24H2 skal du muligvis slå Indstillinger > Fortrolighed > Placering til for netværksnavnet. Wi-Fi-regler vil ikke fungere indtil da."
+ "ProfilesWifiLocation": "Wi-Fi-navnet kunne ikke læses. På Windows 11 24H2 skal du muligvis slå Indstillinger > Fortrolighed > Placering til for netværksnavnet. Wi-Fi-regler vil ikke fungere indtil da.",
+ "McpServer": "Dockhaven MCP-server (til AI-apps såsom Claude)",
+ "McpHelp": "Lader en AI-app bruge docken. Alt starter; hvert værktøj tændes separat. Værktøjer indstillet til \"Spørg hver gang\" spørger dig først i Dockhaven. Læsning af notifikationstekst spørger altid. Intet værktøj kører kommandoer, og loggen beholder kun værktøjsnavnet.",
+ "McpOn": "Tænd MCP-serveren",
+ "McpRead": "Læs",
+ "McpAction": "Handling",
+ "McpState_off": "Fra",
+ "McpState_ask": "Spørg hver gang",
+ "McpState_allow": "Tillad uden at spørge",
+ "McpCopyDesktop": "Kopier Claude Desktop-konfigurationen",
+ "McpCopyCode": "Kopier kommandoen Claude Code",
+ "McpAskTitle": "En AI-app vil bruge Dockhaven",
+ "McpAskText": "{0}\\n\\nVil du tillade det? (Intet svar inden for 60 sekunder tæller som nej.)",
+ "McpAllow": "Tillad",
+ "McpDeny": "Afvis"
 }

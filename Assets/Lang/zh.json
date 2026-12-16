@@ -1495,5 +1495,19 @@
  "ProfilesHintDisplay": "显示键：",
  "ProfilesHintWifi": "准确输入 Wi-Fi 名称（区分大小写）。",
  "ProfilesHintTime": "时间范围 HH:mm-HH:mm，例如 09:00-17:00 或 22:00-06:00。",
- "ProfilesWifiLocation": "无法读取 Wi-Fi 名称。在 Windows 11 24H2 上，您可能需要打开网络名称的“设置”>“隐私”>“位置”。在此之前，Wi-Fi 规则将不起作用。"
+ "ProfilesWifiLocation": "无法读取 Wi-Fi 名称。在 Windows 11 24H2 上，您可能需要打开网络名称的“设置”>“隐私”>“位置”。在此之前，Wi-Fi 规则将不起作用。",
+ "McpServer": "Dockhaven MCP 服务器（用于 Claude 等 AI 应用）",
+ "McpHelp": "让 AI 应用程序使用扩展坞。一切都开始了；每个工具单独打开。设置为“每次询问”的工具首先在 Dockhaven 中询问您。阅读通知文本总是会询问。没有工具运行命令，日志仅保留工具名称。",
+ "McpOn": "打开MCP服务器",
+ "McpRead": "阅读",
+ "McpAction": "行动",
+ "McpState_off": "关闭",
+ "McpState_ask": "每次都询问",
+ "McpState_allow": "无需询问就允许",
+ "McpCopyDesktop": "复制 Claude 桌面配置",
+ "McpCopyCode": "复制克劳德代码命令",
+ "McpAskTitle": "人工智能应用程序想要使用 Dockhaven",
+ "McpAskText": "{0}\\n\\n允许吗？ （60秒内没有回答则视为否。）",
+ "McpAllow": "允许",
+ "McpDeny": "否认"
 }

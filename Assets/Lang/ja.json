@@ -1494,5 +1494,19 @@
  "ProfilesHintDisplay": "表示キー:",
  "ProfilesHintWifi": "Wi-Fi 名を正確に入力します (大文字と小文字は区別されます)。",
  "ProfilesHintTime": "時間範囲は HH:mm ～ HH:mm、たとえば 09:00 ～ 17:00 または 22:00 ～ 06:00 です。",
- "ProfilesWifiLocation": "Wi-Fi名を読み取れませんでした。 Windows 11 24H2 では、ネットワーク名の [設定] > [プライバシー] > [場所] をオンにする必要がある場合があります。それまでは Wi-Fi ルールは機能しません。"
+ "ProfilesWifiLocation": "Wi-Fi名を読み取れませんでした。 Windows 11 24H2 では、ネットワーク名の [設定] > [プライバシー] > [場所] をオンにする必要がある場合があります。それまでは Wi-Fi ルールは機能しません。",
+ "McpServer": "Dockhaven MCP サーバー (Claude などの AI アプリ用)",
+ "McpHelp": "AI アプリがドックを使用できるようにします。すべては始まります。各ツールは個別にオンになります。 「毎回質問する」に設定されているツールは、最初に Dockhaven で質問します。通知テキストを読むと常に尋ねられます。コマンドを実行するツールはなく、ログにはツール名のみが保持されます。",
+ "McpOn": "MCPサーバーをオンにする",
+ "McpRead": "読む",
+ "McpAction": "アクション",
+ "McpState_off": "オフ",
+ "McpState_ask": "毎回尋ねる",
+ "McpState_allow": "尋ねずに許可する",
+ "McpCopyDesktop": "Claude デスクトップ構成をコピーする",
+ "McpCopyCode": "クロードコードをコピーするコマンド",
+ "McpAskTitle": "AI アプリは Dockhaven を使用したいと考えています",
+ "McpAskText": "{0}\\n\\n許可しますか? （60秒以内に回答がない場合は「いいえ」とカウントされます）",
+ "McpAllow": "許可する",
+ "McpDeny": "拒否する"
 }

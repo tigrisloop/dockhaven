@@ -1515,5 +1515,19 @@
  "ProfilesHintDisplay": "Ekrano klavišas:",
  "ProfilesHintWifi": "Tiksliai įveskite „Wi-Fi“ pavadinimą (svarbu).",
  "ProfilesHintTime": "Laiko intervalas HH:mm-HH:mm, pavyzdžiui, 09:00-17:00 arba 22:00-06:00.",
- "ProfilesWifiLocation": "Nepavyko nuskaityti „Wi-Fi“ pavadinimo. Jei naudojate „Windows 11 24H2“, gali reikėti tinklo pavadinimo įjungti Nustatymai > Privatumas > Vieta. Iki to laiko „Wi-Fi“ taisyklės neveiks."
+ "ProfilesWifiLocation": "Nepavyko nuskaityti „Wi-Fi“ pavadinimo. Jei naudojate „Windows 11 24H2“, gali reikėti tinklo pavadinimo įjungti Nustatymai > Privatumas > Vieta. Iki to laiko „Wi-Fi“ taisyklės neveiks.",
+ "McpServer": "Dockhaven MCP serveris (DI programoms, pvz., Claude)",
+ "McpHelp": "Leidžia AI programai naudoti doką. Viskas prasideda; kiekvienas įrankis įjungiamas atskirai. Įrankiai, nustatyti kaip „Klausti kiekvieną kartą“, pirmiausia paklaus Dockhaven. Skaitant pranešimo tekstą visada klausiama. Joks įrankis nevykdo komandų, o žurnale išsaugomas tik įrankio pavadinimas.",
+ "McpOn": "Įjunkite MCP serverį",
+ "McpRead": "Skaityti",
+ "McpAction": "Veiksmas",
+ "McpState_off": "Išjungta",
+ "McpState_ask": "Klauskite kiekvieną kartą",
+ "McpState_allow": "Leisti neprašant",
+ "McpCopyDesktop": "Nukopijuokite Claude Desktop konfigūraciją",
+ "McpCopyCode": "Nukopijuokite komandą Claude Code",
+ "McpAskTitle": "AI programa nori naudoti Dockhaven",
+ "McpAskText": "{0}\\n\\nLeisti? (Joks atsakymas per 60 sekundžių laikomas Ne.)",
+ "McpAllow": "Leisti",
+ "McpDeny": "Neigti"
 }

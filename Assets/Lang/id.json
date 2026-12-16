@@ -1495,5 +1495,19 @@
  "ProfilesHintDisplay": "Kunci tampilan:",
  "ProfilesHintWifi": "Ketikkan nama Wi-Fi dengan tepat (kasus penting).",
  "ProfilesHintTime": "Rentang waktu HH:mm-HH:mm, misalnya 09:00-17:00 atau 22:00-06:00.",
- "ProfilesWifiLocation": "Nama Wi-Fi tidak dapat dibaca. Di Windows 11 24H2 Anda mungkin perlu mengaktifkan Pengaturan > Privasi > Lokasi untuk nama jaringan. Aturan Wi-Fi tidak akan berfungsi sampai saat itu."
+ "ProfilesWifiLocation": "Nama Wi-Fi tidak dapat dibaca. Di Windows 11 24H2 Anda mungkin perlu mengaktifkan Pengaturan > Privasi > Lokasi untuk nama jaringan. Aturan Wi-Fi tidak akan berfungsi sampai saat itu.",
+ "McpServer": "Dockhaven Server MCP (untuk aplikasi AI seperti Claude)",
+ "McpHelp": "Memungkinkan aplikasi AI menggunakan dok. Semuanya dimulai; setiap alat dinyalakan secara terpisah. Alat yang disetel ke \"Tanyakan setiap kali\" menanyakan Anda di Dockhaven terlebih dahulu. Membaca teks notifikasi selalu bertanya. Tidak ada alat yang menjalankan perintah, dan log hanya menyimpan nama alat.",
+ "McpOn": "Aktifkan server MCP",
+ "McpRead": "Baca",
+ "McpAction": "Tindakan",
+ "McpState_off": "Mati",
+ "McpState_ask": "Tanyakan setiap saat",
+ "McpState_allow": "Izinkan tanpa diminta",
+ "McpCopyDesktop": "Salin konfigurasi Claude Desktop",
+ "McpCopyCode": "Salin perintah Kode Claude",
+ "McpAskTitle": "Aplikasi AI ingin menggunakan Dockhaven",
+ "McpAskText": "{0}\\n\\nIzinkan? (Tidak ada jawaban dalam 60 detik dihitung sebagai Tidak.)",
+ "McpAllow": "Izinkan",
+ "McpDeny": "Tolak"
 }

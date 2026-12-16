@@ -1515,5 +1515,19 @@
  "ProfilesHintDisplay": "Tasta de afișare:",
  "ProfilesHintWifi": "Introduceți exact numele Wi-Fi (cazul contează).",
  "ProfilesHintTime": "Interval de timp HH:mm-HH:mm, de exemplu 09:00-17:00 sau 22:00-06:00.",
- "ProfilesWifiLocation": "Numele Wi-Fi nu a putut fi citit. Pe Windows 11 24H2, poate fi necesar să activați Setări > Confidențialitate > Locație pentru numele rețelei. Regulile Wi-Fi nu vor funcționa până atunci."
+ "ProfilesWifiLocation": "Numele Wi-Fi nu a putut fi citit. Pe Windows 11 24H2, poate fi necesar să activați Setări > Confidențialitate > Locație pentru numele rețelei. Regulile Wi-Fi nu vor funcționa până atunci.",
+ "McpServer": "Dockhaven Server MCP (pentru aplicații AI, cum ar fi Claude)",
+ "McpHelp": "Permite unei aplicații AI să folosească dock-ul. Totul începe; fiecare instrument este pornit separat. Instrumentele setate la „Întreabă de fiecare dată” vă întreabă mai întâi în Dockhaven. Citirea textului de notificare solicită întotdeauna. Niciun instrument nu rulează comenzi, iar jurnalul păstrează doar numele instrumentului.",
+ "McpOn": "Porniți serverul MCP",
+ "McpRead": "Citiți",
+ "McpAction": "Acțiune",
+ "McpState_off": "Oprit",
+ "McpState_ask": "Întreabă de fiecare dată",
+ "McpState_allow": "Permite fără a cere",
+ "McpCopyDesktop": "Copiați configurația Claude Desktop",
+ "McpCopyCode": "Copiați comanda Claude Code",
+ "McpAskTitle": "O aplicație AI dorește să folosească Dockhaven",
+ "McpAskText": "{0}\\n\\nPermiteți? (Niciun răspuns în 60 de secunde contează drept Nu.)",
+ "McpAllow": "Permite",
+ "McpDeny": "Negați"
 }

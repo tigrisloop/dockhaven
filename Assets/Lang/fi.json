@@ -1504,5 +1504,19 @@
  "ProfilesHintDisplay": "Näyttönäppäin:",
  "ProfilesHintWifi": "Kirjoita Wi-Fi-nimi tarkasti (koolla on merkitystä).",
  "ProfilesHintTime": "Aikaväli HH:mm-HH:mm, esimerkiksi 09:00-17:00 tai 22:00-06:00.",
- "ProfilesWifiLocation": "Wi-Fi-nimeä ei voitu lukea. Windows 11 24H2:ssa saatat joutua ottamaan käyttöön Asetukset > Tietosuoja > Sijainti verkon nimeksi. Wi-Fi-säännöt eivät toimi ennen sitä."
+ "ProfilesWifiLocation": "Wi-Fi-nimeä ei voitu lukea. Windows 11 24H2:ssa saatat joutua ottamaan käyttöön Asetukset > Tietosuoja > Sijainti verkon nimeksi. Wi-Fi-säännöt eivät toimi ennen sitä.",
+ "McpServer": "Dockhaven MCP-palvelin (tekoälysovelluksille, kuten Claude)",
+ "McpHelp": "Antaa tekoälysovelluksen käyttää telakkaa. Kaikki alkaa; jokainen työkalu kytketään päälle erikseen. \"Kysy joka kerta\" -tilaan asetettu työkalu kysyy ensin Dockhaven:ssa. Ilmoitustekstin lukeminen kysyy aina. Mikään työkalu ei suorita komentoja, ja loki säilyttää vain työkalun nimen.",
+ "McpOn": "Kytke MCP-palvelin päälle",
+ "McpRead": "Lue",
+ "McpAction": "Toiminta",
+ "McpState_off": "Pois päältä",
+ "McpState_ask": "Kysy joka kerta",
+ "McpState_allow": "Salli kysymättä",
+ "McpCopyDesktop": "Kopioi Claude Desktopin konfiguraatio",
+ "McpCopyCode": "Kopioi Claude Code -komento",
+ "McpAskTitle": "AI-sovellus haluaa käyttää Dockhaven",
+ "McpAskText": "{0}\\n\\nSallitaanko? (Ei vastausta 60 sekunnissa lasketaan ei.)",
+ "McpAllow": "Salli",
+ "McpDeny": "Kiellä"
 }

@@ -1503,5 +1503,19 @@
  "ProfilesHintDisplay": "Displaytoets:",
  "ProfilesHintWifi": "Typ de Wi-Fi-naam precies (hoofdlettergebruik is belangrijk).",
  "ProfilesHintTime": "Tijdbereik UU:mm-UU:mm, bijvoorbeeld 09:00-17:00 of 22:00-06:00.",
- "ProfilesWifiLocation": "De Wi-Fi-naam kon niet worden gelezen. Op Windows 11 24H2 moet u mogelijk Instellingen > Privacy > Locatie inschakelen voor de netwerknaam. Tot die tijd werken de wifi-regels niet."
+ "ProfilesWifiLocation": "De Wi-Fi-naam kon niet worden gelezen. Op Windows 11 24H2 moet u mogelijk Instellingen > Privacy > Locatie inschakelen voor de netwerknaam. Tot die tijd werken de wifi-regels niet.",
+ "McpServer": "Dockhaven MCP-server (voor AI-apps zoals Claude)",
+ "McpHelp": "Laat een AI-app het dock gebruiken. Alles begint; elk gereedschap wordt afzonderlijk ingeschakeld. Tools die zijn ingesteld op \"Elke keer vragen\" vragen u eerst in Dockhaven. Meldingstekst lezen vraagt ​​altijd. Geen enkel gereedschap voert opdrachten uit, en het logboek bewaart alleen de gereedschapsnaam.",
+ "McpOn": "Schakel de MCP-server in",
+ "McpRead": "Lees",
+ "McpAction": "Actie",
+ "McpState_off": "Uit",
+ "McpState_ask": "Vraag het elke keer",
+ "McpState_allow": "Toestaan zonder te vragen",
+ "McpCopyDesktop": "Kopieer de Claude Desktop-configuratie",
+ "McpCopyCode": "Kopieer de Claude Code-opdracht",
+ "McpAskTitle": "Een AI-app wil Dockhaven gebruiken",
+ "McpAskText": "{0}\\n\\nToestaan? (Geen antwoord binnen 60 seconden telt als Nee.)",
+ "McpAllow": "Toestaan",
+ "McpDeny": "Ontkennen"
 }

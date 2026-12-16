@@ -1504,5 +1504,19 @@
  "ProfilesHintDisplay": "Phím hiển thị:",
  "ProfilesHintWifi": "Nhập chính xác tên Wi-Fi (trường hợp quan trọng).",
  "ProfilesHintTime": "Phạm vi thời gian HH:mm-HH:mm, ví dụ 09:00-17:00 hoặc 22:00-06:00.",
- "ProfilesWifiLocation": "Không thể đọc được tên Wi-Fi. Trên Windows 11 24H2, bạn có thể cần bật Cài đặt > Quyền riêng tư > Vị trí cho tên mạng. Quy tắc Wi-Fi sẽ không hoạt động cho đến lúc đó."
+ "ProfilesWifiLocation": "Không thể đọc được tên Wi-Fi. Trên Windows 11 24H2, bạn có thể cần bật Cài đặt > Quyền riêng tư > Vị trí cho tên mạng. Quy tắc Wi-Fi sẽ không hoạt động cho đến lúc đó.",
+ "McpServer": "Dockhaven Máy chủ MCP (dành cho các ứng dụng AI như Claude)",
+ "McpHelp": "Cho phép ứng dụng AI sử dụng dock. Mọi thứ bắt đầu; mỗi công cụ được bật riêng biệt. Công cụ được đặt thành \"Hỏi mỗi lần\" sẽ hỏi bạn trong Dockhaven trước. Đọc văn bản thông báo luôn hỏi. Không có công cụ nào chạy lệnh và nhật ký chỉ giữ tên công cụ.",
+ "McpOn": "Bật máy chủ MCP",
+ "McpRead": "Đọc",
+ "McpAction": "hành động",
+ "McpState_off": "Tắt",
+ "McpState_ask": "Hỏi mỗi lần",
+ "McpState_allow": "Cho phép mà không cần hỏi",
+ "McpCopyDesktop": "Sao chép cấu hình Claude Desktop",
+ "McpCopyCode": "Sao chép lệnh Mã Claude",
+ "McpAskTitle": "Một ứng dụng AI muốn sử dụng Dockhaven",
+ "McpAskText": "{0}\\n\\nCho phép? (Không trả lời trong 60 giây được tính là Không.)",
+ "McpAllow": "Cho phép",
+ "McpDeny": "Từ chối"
 }

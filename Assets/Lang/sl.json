@@ -1525,5 +1525,19 @@
  "ProfilesHintDisplay": "Tipka zaslona:",
  "ProfilesHintWifi": "Natančno vnesite ime Wi-Fi (velike in male črke so pomembne).",
  "ProfilesHintTime": "Časovni razpon HH:mm-HH:mm, na primer 09:00-17:00 ali 22:00-06:00.",
- "ProfilesWifiLocation": "Imena Wi-Fi ni bilo mogoče prebrati. V sistemu Windows 11 24H2 boste morda morali vklopiti Nastavitve > Zasebnost > Lokacija za ime omrežja. Pravila Wi-Fi do takrat ne bodo delovala."
+ "ProfilesWifiLocation": "Imena Wi-Fi ni bilo mogoče prebrati. V sistemu Windows 11 24H2 boste morda morali vklopiti Nastavitve > Zasebnost > Lokacija za ime omrežja. Pravila Wi-Fi do takrat ne bodo delovala.",
+ "McpServer": "Dockhaven Strežnik MCP (za aplikacije AI, kot je Claude)",
+ "McpHelp": "Omogoča aplikaciji AI uporabo priklopne postaje. Vse se začne; vsako orodje se vklopi posebej. Orodja, nastavljena na »Vsakič vprašaj«, vas najprej vprašajo v Dockhaven. Branje besedila obvestila vedno sprašuje. Nobeno orodje ne izvaja ukazov in dnevnik hrani samo ime orodja.",
+ "McpOn": "Vklopite strežnik MCP",
+ "McpRead": "Preberi",
+ "McpAction": "Akcija",
+ "McpState_off": "Izključeno",
+ "McpState_ask": "Vsakič vprašaj",
+ "McpState_allow": "Dovolite brez vprašanja",
+ "McpCopyDesktop": "Kopirajte konfiguracijo Claude Desktop",
+ "McpCopyCode": "Kopirajte ukaz Claude Code",
+ "McpAskTitle": "Aplikacija AI želi uporabiti Dockhaven",
+ "McpAskText": "{0}\\n\\nDovolite? (Noben odgovor v 60 sekundah se šteje kot Ne.)",
+ "McpAllow": "Dovoli",
+ "McpDeny": "Zavrni"
 }

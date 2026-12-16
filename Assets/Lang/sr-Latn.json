@@ -1515,5 +1515,19 @@
  "ProfilesHintDisplay": "Taster ekrana:",
  "ProfilesHintWifi": "Tačno unesite naziv Vi-Fi mreže (veliki i slova su važni).",
  "ProfilesHintTime": "Vremenski opseg HH:mm-HH:mm, na primer 09:00-17:00 ili 22:00-06:00.",
- "ProfilesWifiLocation": "Naziv Vi-Fi mreže nije mogao da se pročita. U operativnom sistemu Vindovs 11 24H2 možda ćete morati da uključite Podešavanja > Privatnost > Lokacija za naziv mreže. Vi-Fi pravila neće funkcionisati do tada."
+ "ProfilesWifiLocation": "Naziv Vi-Fi mreže nije mogao da se pročita. U operativnom sistemu Vindovs 11 24H2 možda ćete morati da uključite Podešavanja > Privatnost > Lokacija za naziv mreže. Vi-Fi pravila neće funkcionisati do tada.",
+ "McpServer": "Dockhaven MCP server (za AI aplikacije kao što je Claude)",
+ "McpHelp": "Omogućava AI aplikaciji da koristi priključnu stanicu. Sve počinje; svaki alat se uključuje posebno. Alati postavljeni na „Pitaj svaki put“ prvo vas pitaju u Dockhaven. Tekst obaveštenja o čitanju uvek pita. Nijedan alat ne pokreće komande, a dnevnik čuva samo ime alata.",
+ "McpOn": "Uključite MCP server",
+ "McpRead": "Čitaj",
+ "McpAction": "Akcija",
+ "McpState_off": "Off",
+ "McpState_ask": "Pitajte svaki put",
+ "McpState_allow": "Dozvolite bez pitanja",
+ "McpCopyDesktop": "Kopirajte Claude Desktop konfiguraciju",
+ "McpCopyCode": "Kopirajte naredbu Claude Code",
+ "McpAskTitle": "AI aplikacija želi da koristi Dockhaven",
+ "McpAskText": "{0}\\n\\nDozvoliti? (Nema odgovora u roku od 60 sekundi se računa kao ne.)",
+ "McpAllow": "Dozvoli",
+ "McpDeny": "Deni"
 }

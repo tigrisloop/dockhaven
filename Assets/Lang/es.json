@@ -1505,5 +1505,19 @@
  "ProfilesHintDisplay": "Tecla de visualización:",
  "ProfilesHintWifi": "Escriba exactamente el nombre de la red Wi-Fi (el caso importa).",
  "ProfilesHintTime": "Rango de tiempo HH:mm-HH:mm, por ejemplo 09:00-17:00 o 22:00-06:00.",
- "ProfilesWifiLocation": "No se pudo leer el nombre de Wi-Fi. En Windows 11 24H2, es posible que deba activar Configuración > Privacidad > Ubicación para el nombre de la red. Las reglas de Wi-Fi no funcionarán hasta entonces."
+ "ProfilesWifiLocation": "No se pudo leer el nombre de Wi-Fi. En Windows 11 24H2, es posible que deba activar Configuración > Privacidad > Ubicación para el nombre de la red. Las reglas de Wi-Fi no funcionarán hasta entonces.",
+ "McpServer": "Dockhaven Servidor MCP (para aplicaciones de IA como Claude)",
+ "McpHelp": "Permite que una aplicación de IA use el muelle. Todo comienza; cada herramienta se enciende por separado. Las herramientas configuradas para \"Preguntar cada vez\" le preguntan primero en Dockhaven. La lectura del texto de notificación siempre pregunta. Ninguna herramienta ejecuta comandos y el registro solo conserva el nombre de la herramienta.",
+ "McpOn": "Encienda el servidor MCP",
+ "McpRead": "leer",
+ "McpAction": "acción",
+ "McpState_off": "Apagado",
+ "McpState_ask": "pregunta cada vez",
+ "McpState_allow": "permitir sin preguntar",
+ "McpCopyDesktop": "Copie la configuración de Claude Desktop",
+ "McpCopyCode": "Copia el comando Claude Code",
+ "McpAskTitle": "Una aplicación de IA quiere usar Dockhaven",
+ "McpAskText": "{0}\\n\\n¿Permitirlo? (No hay respuesta en 60 segundos cuenta como No.)",
+ "McpAllow": "Permitir",
+ "McpDeny": "Negar"
 }

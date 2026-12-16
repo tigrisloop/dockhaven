@@ -99,3 +99,9 @@ Branch `v119-quick` merged into `release/1.1.9` (`ed1d80d`, --no-ff). Published 
 ### Decision 2026-12-16 (Abbas): Azkar are Quran only
 
 The Sunni (Hisn al-Muslim set) and Shia (Tasbih of al-Zahra) azkar were removed. The Azkar widget now holds only the Tanzil Quran text (Ayat al-Kursi and the last three surahs as azkar, plus 8 verses). No hadith or other azkar. The Seen Arabic notice was taken out of THIRD_PARTY_NOTICES. Live scores (20) are dropped for good.
+
+### Phase 3 (branch v119-large)
+
+Threat model written first: `docs/THREAT_MODEL_1.1.9.md` (reviewed by hand in the interrogate style; the gstack/pstack skills were not run as agents here).
+
+**2 Dockhaven MCP server: built.** `Services/Mcp/*`, Settings page, `--mcp` entry, `docs/MCP.md`, `docs/adr/0002-mcp-server.md`, SECURITY.md. 8 tools (5 read, 3 action), per-tool Off/Ask/Allow, notifications always ask, 60 s popup timeout = no, hand-written JSON-RPC, stdio bridge to a user-only pipe. 25 tests including a test client that sends requests through the real bridge and a real pipe. NOT built: a wallpaper tool (the wallpaper library has no id list API I could use safely) and a TCP transport. NOT tested: with real Claude Desktop / Claude Code (needs you; configs are in the docs and copy buttons in Settings).

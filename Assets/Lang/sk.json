@@ -1514,5 +1514,19 @@
  "ProfilesHintDisplay": "Kľúč displeja:",
  "ProfilesHintWifi": "Zadajte názov siete Wi-Fi presne (záleží na veľkosti písmen).",
  "ProfilesHintTime": "Časový rozsah HH:mm-HH:mm, napríklad 09:00-17:00 alebo 22:00-06:00.",
- "ProfilesWifiLocation": "Názov siete Wi-Fi sa nepodarilo prečítať. V systéme Windows 11 24H2 možno budete musieť pre názov siete zapnúť možnosť Nastavenia > Súkromie > Umiestnenie. Pravidlá Wi-Fi dovtedy nebudú fungovať."
+ "ProfilesWifiLocation": "Názov siete Wi-Fi sa nepodarilo prečítať. V systéme Windows 11 24H2 možno budete musieť pre názov siete zapnúť možnosť Nastavenia > Súkromie > Umiestnenie. Pravidlá Wi-Fi dovtedy nebudú fungovať.",
+ "McpServer": "Dockhaven Server MCP (pre aplikácie AI, ako je Claude)",
+ "McpHelp": "Umožňuje aplikácii AI používať dok. Všetko začína; každý nástroj sa zapína samostatne. Nástroje nastavené na \"Opýtať sa zakaždým\" sa vás najskôr opýtajú v Dockhaven. Čítanie textu upozornenia sa vždy pýta. Žiadny nástroj nespúšťa príkazy a protokol uchováva iba názov nástroja.",
+ "McpOn": "Zapnite server MCP",
+ "McpRead": "Prečítajte si",
+ "McpAction": "Akcia",
+ "McpState_off": "Vypnuté",
+ "McpState_ask": "Pýtajte sa zakaždým",
+ "McpState_allow": "Povoliť bez pýtania",
+ "McpCopyDesktop": "Skopírujte konfiguráciu Claude Desktop",
+ "McpCopyCode": "Skopírujte príkaz Claude Code",
+ "McpAskTitle": "Aplikácia AI chce použiť Dockhaven",
+ "McpAskText": "{0}\\n\\nPovoliť? (Žiadna odpoveď do 60 sekúnd sa počíta ako nie.)",
+ "McpAllow": "Povoliť",
+ "McpDeny": "Odmietnuť"
 }

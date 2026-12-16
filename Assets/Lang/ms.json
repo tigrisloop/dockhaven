@@ -1494,5 +1494,19 @@
  "ProfilesHintDisplay": "Kekunci paparan:",
  "ProfilesHintWifi": "Taip nama Wi-Fi dengan tepat (penting kes).",
  "ProfilesHintTime": "Julat masa HH:mm-HH:mm, contohnya 09:00-17:00 atau 22:00-06:00.",
- "ProfilesWifiLocation": "Nama Wi-Fi tidak dapat dibaca. Pada Windows 11 24H2 anda mungkin perlu menghidupkan Tetapan > Privasi > Lokasi untuk nama rangkaian. Peraturan Wi-Fi tidak akan berfungsi sehingga itu."
+ "ProfilesWifiLocation": "Nama Wi-Fi tidak dapat dibaca. Pada Windows 11 24H2 anda mungkin perlu menghidupkan Tetapan > Privasi > Lokasi untuk nama rangkaian. Peraturan Wi-Fi tidak akan berfungsi sehingga itu.",
+ "McpServer": "Dockhaven Pelayan MCP (untuk apl AI seperti Claude)",
+ "McpHelp": "Membenarkan apl AI menggunakan dok. Segala-galanya bermula; setiap alat dihidupkan secara berasingan. Alat ditetapkan kepada \"Tanya setiap kali\" meminta anda dalam Dockhaven dahulu. Membaca teks pemberitahuan sentiasa bertanya. Tiada alat yang menjalankan arahan, dan log hanya menyimpan nama alat.",
+ "McpOn": "Hidupkan pelayan MCP",
+ "McpRead": "Baca",
+ "McpAction": "Tindakan",
+ "McpState_off": "Mati",
+ "McpState_ask": "Tanya setiap kali",
+ "McpState_allow": "Benarkan tanpa meminta",
+ "McpCopyDesktop": "Salin konfigurasi Claude Desktop",
+ "McpCopyCode": "Salin arahan Kod Claude",
+ "McpAskTitle": "Apl AI mahu menggunakan Dockhaven",
+ "McpAskText": "{0}\\n\\nBenarkan? (Tiada jawapan dalam 60 saat dikira sebagai Tidak.)",
+ "McpAllow": "benarkan",
+ "McpDeny": "Nafikan"
 }

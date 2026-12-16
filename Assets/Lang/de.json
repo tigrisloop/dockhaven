@@ -1505,5 +1505,19 @@
  "ProfilesHintDisplay": "Display-Taste:",
  "ProfilesHintWifi": "Geben Sie den WLAN-Namen genau ein (Groß- und Kleinschreibung spielt eine Rolle).",
  "ProfilesHintTime": "Zeitbereich HH:mm-HH:mm, zum Beispiel 09:00-17:00 oder 22:00-06:00.",
- "ProfilesWifiLocation": "Der WLAN-Name konnte nicht gelesen werden. Unter Windows 11 24H2 müssen Sie möglicherweise Einstellungen > Datenschutz > Standort für den Netzwerknamen aktivieren. Bis dahin funktionieren die WLAN-Regeln nicht."
+ "ProfilesWifiLocation": "Der WLAN-Name konnte nicht gelesen werden. Unter Windows 11 24H2 müssen Sie möglicherweise Einstellungen > Datenschutz > Standort für den Netzwerknamen aktivieren. Bis dahin funktionieren die WLAN-Regeln nicht.",
+ "McpServer": "Dockhaven MCP-Server (für KI-Apps wie Claude)",
+ "McpHelp": "Ermöglicht einer KI-App die Nutzung des Docks. Alles beginnt; jedes Werkzeug wird separat eingeschaltet. Werkzeuge, die auf „Jedes Mal fragen“ eingestellt sind, fragen Sie zuerst in Dockhaven. Beim Lesen des Benachrichtigungstexts wird immer gefragt. Kein Werkzeug führt Befehle aus und im Protokoll wird nur der Werkzeugname gespeichert.",
+ "McpOn": "Schalten Sie den MCP-Server ein",
+ "McpRead": "Lesen",
+ "McpAction": "Aktion",
+ "McpState_off": "Aus",
+ "McpState_ask": "Fragen Sie jedes Mal",
+ "McpState_allow": "Erlaube, ohne zu fragen",
+ "McpCopyDesktop": "Kopieren Sie die Claude Desktop-Konfiguration",
+ "McpCopyCode": "Kopieren Sie den Claude Code-Befehl",
+ "McpAskTitle": "Eine KI-App möchte Dockhaven verwenden",
+ "McpAskText": "{0}\\n\\nErlauben? (Keine Antwort innerhalb von 60 Sekunden zählt als Nein.)",
+ "McpAllow": "Erlauben",
+ "McpDeny": "Leugnen"
 }
