@@ -1448,5 +1448,14 @@
  "HotAction_lock": "Lukitusnäyttö",
  "AudioOutputChoose": "Valitse äänilähtö",
  "AudioOutputNone": "Ei äänentoistolaitetta",
- "AudioOutputError": "Äänilähtöä ei voitu muuttaa"
+ "AudioOutputError": "Äänilähtöä ei voitu muuttaa",
+ "Widget_azkar": "Azkar ja säe",
+ "AzkarMorning": "Huomenta azkar",
+ "AzkarEvening": "Ilta azkar",
+ "AzkarVerse": "Tämän hetken runo",
+ "AzkarNext": "Seuraavaksi",
+ "AzkarCopy": "Kopioi teksti",
+ "AzkarSource": "Tanzil Koraanin teksti (tanzil.net)",
+ "AzkarShowVerse": "Näytä jae",
+ "AzkarShowAzkar": "Näytä azkar"
 }

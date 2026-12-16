@@ -1439,5 +1439,14 @@
  "HotAction_lock": "Layar kunci",
  "AudioOutputChoose": "Pilih keluaran suara",
  "AudioOutputNone": "Tidak ada perangkat keluaran suara",
- "AudioOutputError": "Tidak dapat mengubah keluaran suara"
+ "AudioOutputError": "Tidak dapat mengubah keluaran suara",
+ "Widget_azkar": "Azkar dan ayat",
+ "AzkarMorning": "Pagi azkar",
+ "AzkarEvening": "Azkar sore",
+ "AzkarVerse": "Ayat saat ini",
+ "AzkarNext": "Selanjutnya",
+ "AzkarCopy": "Salin teksnya",
+ "AzkarSource": "Teks Tanzil Quran (tanzil.net)",
+ "AzkarShowVerse": "Tunjukkan sebuah ayat",
+ "AzkarShowAzkar": "Tunjukkan Azkar"
 }

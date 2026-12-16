@@ -1438,5 +1438,14 @@
  "HotAction_lock": "ロック画面",
  "AudioOutputChoose": "サウンド出力を選択する",
  "AudioOutputNone": "音声出力デバイスがありません",
- "AudioOutputError": "サウンド出力を変更できませんでした"
+ "AudioOutputError": "サウンド出力を変更できませんでした",
+ "Widget_azkar": "アズカルと詩",
+ "AzkarMorning": "朝のアズカル",
+ "AzkarEvening": "夕方のアズカル",
+ "AzkarVerse": "今の詩",
+ "AzkarNext": "次へ",
+ "AzkarCopy": "テキストをコピーする",
+ "AzkarSource": "タンジル コーラン テキスト (tanzil.net)",
+ "AzkarShowVerse": "詩を表示する",
+ "AzkarShowAzkar": "アズカルを見せる"
 }

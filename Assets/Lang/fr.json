@@ -1449,5 +1449,14 @@
  "HotAction_lock": "Écran de verrouillage",
  "AudioOutputChoose": "Choisissez la sortie sonore",
  "AudioOutputNone": "Aucun périphérique de sortie sonore",
- "AudioOutputError": "Impossible de modifier la sortie audio"
+ "AudioOutputError": "Impossible de modifier la sortie audio",
+ "Widget_azkar": "Azkar et le vers",
+ "AzkarMorning": "Azkar du matin",
+ "AzkarEvening": "Azkar du soir",
+ "AzkarVerse": "Verset du moment",
+ "AzkarNext": "Suivant",
+ "AzkarCopy": "Copiez le texte",
+ "AzkarSource": "Texte du Coran Tanzil (tanzil.net)",
+ "AzkarShowVerse": "Montrer un verset",
+ "AzkarShowAzkar": "Montre l'azkar"
 }

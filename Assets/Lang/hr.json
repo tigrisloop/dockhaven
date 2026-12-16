@@ -1459,5 +1459,14 @@
  "HotAction_lock": "Zaključani zaslon",
  "AudioOutputChoose": "Odaberite izlaz zvuka",
  "AudioOutputNone": "Nema uređaja za izlaz zvuka",
- "AudioOutputError": "Nije moguće promijeniti izlaz zvuka"
+ "AudioOutputError": "Nije moguće promijeniti izlaz zvuka",
+ "Widget_azkar": "Azkar i stih",
+ "AzkarMorning": "Jutarnji azkar",
+ "AzkarEvening": "Večernji azkar",
+ "AzkarVerse": "Stih trenutka",
+ "AzkarNext": "Dalje",
+ "AzkarCopy": "Kopirajte tekst",
+ "AzkarSource": "Tanzil Kur'an tekst (tanzil.net)",
+ "AzkarShowVerse": "Pokaži stih",
+ "AzkarShowAzkar": "Pokažite azkar"
 }

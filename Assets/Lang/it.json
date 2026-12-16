@@ -1448,5 +1448,14 @@
  "HotAction_lock": "Schermata di blocco",
  "AudioOutputChoose": "Scegli l'uscita audio",
  "AudioOutputNone": "Nessun dispositivo di uscita audio",
- "AudioOutputError": "Impossibile modificare l'uscita audio"
+ "AudioOutputError": "Impossibile modificare l'uscita audio",
+ "Widget_azkar": "Azkar e versi",
+ "AzkarMorning": "Azkar mattutino",
+ "AzkarEvening": "Azkar serale",
+ "AzkarVerse": "Versetto del momento",
+ "AzkarNext": "Avanti",
+ "AzkarCopy": "Copia il testo",
+ "AzkarSource": "Testo del Corano di Tanzil (tanzil.net)",
+ "AzkarShowVerse": "Mostra un verso",
+ "AzkarShowAzkar": "Mostra l'azkar"
 }

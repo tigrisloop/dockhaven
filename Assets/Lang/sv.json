@@ -1448,5 +1448,14 @@
  "HotAction_lock": "Låsskärm",
  "AudioOutputChoose": "Välj ljudutgång",
  "AudioOutputNone": "Ingen ljudutgångsenhet",
- "AudioOutputError": "Det gick inte att ändra ljudutgången"
+ "AudioOutputError": "Det gick inte att ändra ljudutgången",
+ "Widget_azkar": "Azkar och vers",
+ "AzkarMorning": "Morgon azkar",
+ "AzkarEvening": "Kväll azkar",
+ "AzkarVerse": "Stundens vers",
+ "AzkarNext": "Nästa",
+ "AzkarCopy": "Kopiera texten",
+ "AzkarSource": "Tanzil Korantext (tanzil.net)",
+ "AzkarShowVerse": "Visa en vers",
+ "AzkarShowAzkar": "Visa azkaren"
 }

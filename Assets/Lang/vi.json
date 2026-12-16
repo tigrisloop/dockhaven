@@ -1448,5 +1448,14 @@
  "HotAction_lock": "Màn hình khóa",
  "AudioOutputChoose": "Chọn đầu ra âm thanh",
  "AudioOutputNone": "Không có thiết bị phát âm thanh",
- "AudioOutputError": "Không thể thay đổi âm thanh phát ra"
+ "AudioOutputError": "Không thể thay đổi âm thanh phát ra",
+ "Widget_azkar": "Azkar và câu thơ",
+ "AzkarMorning": "buổi sáng azkar",
+ "AzkarEvening": "buổi tối azkar",
+ "AzkarVerse": "Câu thơ của thời điểm này",
+ "AzkarNext": "Tiếp theo",
+ "AzkarCopy": "Sao chép văn bản",
+ "AzkarSource": "Văn bản Kinh Qur'an của Tanzania (tanzil.net)",
+ "AzkarShowVerse": "Hiển thị một câu thơ",
+ "AzkarShowAzkar": "Hiển thị azkar"
 }

@@ -1448,5 +1448,14 @@
  "HotAction_lock": "Заключен екран",
  "AudioOutputChoose": "Изберете звуков изход",
  "AudioOutputNone": "Няма устройство за извеждане на звук",
- "AudioOutputError": "Извеждането на звука не може да се промени"
+ "AudioOutputError": "Извеждането на звука не може да се промени",
+ "Widget_azkar": "Азкар и стихове",
+ "AzkarMorning": "Сутрешен азкар",
+ "AzkarEvening": "Вечерен азкар",
+ "AzkarVerse": "Стих на момента",
+ "AzkarNext": "Следваща",
+ "AzkarCopy": "Копирайте текста",
+ "AzkarSource": "Танзил текст на Корана (tanzil.net)",
+ "AzkarShowVerse": "Покажете стих",
+ "AzkarShowAzkar": "Покажете азкара"
 }

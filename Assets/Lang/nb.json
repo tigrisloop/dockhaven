@@ -1448,5 +1448,14 @@
  "HotAction_lock": "Låseskjerm",
  "AudioOutputChoose": "Velg lydutgang",
  "AudioOutputNone": "Ingen lydutgangsenhet",
- "AudioOutputError": "Kunne ikke endre lydutgangen"
+ "AudioOutputError": "Kunne ikke endre lydutgangen",
+ "Widget_azkar": "Azkar og vers",
+ "AzkarMorning": "Morgen azkar",
+ "AzkarEvening": "Kveld azkar",
+ "AzkarVerse": "Øyeblikkets vers",
+ "AzkarNext": "Neste",
+ "AzkarCopy": "Kopier teksten",
+ "AzkarSource": "Tanzil Korantekst (tanzil.net)",
+ "AzkarShowVerse": "Vis et vers",
+ "AzkarShowAzkar": "Vis azkaren"
 }

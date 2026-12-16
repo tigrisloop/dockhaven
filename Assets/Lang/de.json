@@ -1449,5 +1449,14 @@
  "HotAction_lock": "Bildschirm sperren",
  "AudioOutputChoose": "Wählen Sie die Tonausgabe",
  "AudioOutputNone": "Kein Tonausgabegerät",
- "AudioOutputError": "Die Tonausgabe konnte nicht geändert werden"
+ "AudioOutputError": "Die Tonausgabe konnte nicht geändert werden",
+ "Widget_azkar": "Azkar und Vers",
+ "AzkarMorning": "Morgen Azkar",
+ "AzkarEvening": "Abendliches Azkar",
+ "AzkarVerse": "Vers des Augenblicks",
+ "AzkarNext": "Als nächstes",
+ "AzkarCopy": "Kopieren Sie den Text",
+ "AzkarSource": "Tanzil Korantext (tanzil.net)",
+ "AzkarShowVerse": "Zeigen Sie einen Vers",
+ "AzkarShowAzkar": "Zeigen Sie den Azkar"
 }

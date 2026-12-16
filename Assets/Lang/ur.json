@@ -1449,5 +1449,14 @@
  "HotAction_lock": "لاک اسکرین",
  "AudioOutputChoose": "صوتی آؤٹ پٹ کا انتخاب کریں۔",
  "AudioOutputNone": "کوئی ساؤنڈ آؤٹ پٹ ڈیوائس نہیں۔",
- "AudioOutputError": "ساؤنڈ آؤٹ پٹ کو تبدیل نہیں کیا جا سکا"
+ "AudioOutputError": "ساؤنڈ آؤٹ پٹ کو تبدیل نہیں کیا جا سکا",
+ "Widget_azkar": "اذکار اور آیت",
+ "AzkarMorning": "صبح کا اذکار",
+ "AzkarEvening": "شام کا اذکار",
+ "AzkarVerse": "لمحے کی آیت",
+ "AzkarNext": "اگلا",
+ "AzkarCopy": "متن کاپی کریں۔",
+ "AzkarSource": "تنزیل قرآن متن (tanzil.net)",
+ "AzkarShowVerse": "کوئی آیت دکھائیں۔",
+ "AzkarShowAzkar": "اذکار دکھائیں۔"
 }

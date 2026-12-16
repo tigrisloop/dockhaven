@@ -1438,5 +1438,14 @@
  "HotAction_lock": "ล็อคหน้าจอ",
  "AudioOutputChoose": "เลือกเอาต์พุตเสียง",
  "AudioOutputNone": "ไม่มีอุปกรณ์ส่งสัญญาณเสียง",
- "AudioOutputError": "ไม่สามารถเปลี่ยนเอาต์พุตเสียงได้"
+ "AudioOutputError": "ไม่สามารถเปลี่ยนเอาต์พุตเสียงได้",
+ "Widget_azkar": "อัซคาร์และกลอน",
+ "AzkarMorning": "ยามเช้าอัซคาร์",
+ "AzkarEvening": "อัซคาร์ยามเย็น",
+ "AzkarVerse": "กลอนของช่วงเวลา",
+ "AzkarNext": "ถัดไป",
+ "AzkarCopy": "คัดลอกข้อความ",
+ "AzkarSource": "ข้อความอัลกุรอาน Tanzil (tanzil.net)",
+ "AzkarShowVerse": "แสดงข้อ",
+ "AzkarShowAzkar": "แสดงอัซคาร์"
 }

@@ -1438,5 +1438,14 @@
  "HotAction_lock": "鎖定畫面",
  "AudioOutputChoose": "選擇聲音輸出",
  "AudioOutputNone": "沒有聲音輸出設備",
- "AudioOutputError": "無法更改聲音輸出"
+ "AudioOutputError": "無法更改聲音輸出",
+ "Widget_azkar": "阿茲卡和詩句",
+ "AzkarMorning": "早安阿茲卡",
+ "AzkarEvening": "晚上阿茲卡",
+ "AzkarVerse": "此刻的詩句",
+ "AzkarNext": "下一步",
+ "AzkarCopy": "複製文字",
+ "AzkarSource": "坦齊爾古蘭經文本 (tanzil.net)",
+ "AzkarShowVerse": "顯示一首詩",
+ "AzkarShowAzkar": "顯示阿茲卡"
 }

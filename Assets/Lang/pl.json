@@ -1470,5 +1470,14 @@
  "HotAction_lock": "Zablokuj ekran",
  "AudioOutputChoose": "Wybierz wyjście dźwięku",
  "AudioOutputNone": "Brak urządzenia wyjściowego dźwięku",
- "AudioOutputError": "Nie można zmienić wyjścia dźwięku"
+ "AudioOutputError": "Nie można zmienić wyjścia dźwięku",
+ "Widget_azkar": "Azkar i werset",
+ "AzkarMorning": "Dzień dobry Azkarze",
+ "AzkarEvening": "Wieczorny Azkar",
+ "AzkarVerse": "Werset chwili",
+ "AzkarNext": "Następny",
+ "AzkarCopy": "Skopiuj tekst",
+ "AzkarSource": "Tekst Koranu Tanzil (tanzil.net)",
+ "AzkarShowVerse": "Pokaż werset",
+ "AzkarShowAzkar": "Pokaż azkara"
 }

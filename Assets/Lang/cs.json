@@ -1459,5 +1459,14 @@
  "HotAction_lock": "Uzamknout obrazovku",
  "AudioOutputChoose": "Vyberte zvukový výstup",
  "AudioOutputNone": "Žádné zvukové výstupní zařízení",
- "AudioOutputError": "Nelze změnit zvukový výstup"
+ "AudioOutputError": "Nelze změnit zvukový výstup",
+ "Widget_azkar": "Azkar a verš",
+ "AzkarMorning": "Ranní azkar",
+ "AzkarEvening": "Večerní azkar",
+ "AzkarVerse": "Verš okamžiku",
+ "AzkarNext": "Další",
+ "AzkarCopy": "Zkopírujte text",
+ "AzkarSource": "Text Tanzil Koránu (tanzil.net)",
+ "AzkarShowVerse": "Ukaž verš",
+ "AzkarShowAzkar": "Ukaž azkar"
 }

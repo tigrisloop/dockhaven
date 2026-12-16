@@ -1448,5 +1448,14 @@
  "HotAction_lock": "Οθόνη κλειδώματος",
  "AudioOutputChoose": "Επιλέξτε έξοδο ήχου",
  "AudioOutputNone": "Δεν υπάρχει συσκευή εξόδου ήχου",
- "AudioOutputError": "Δεν ήταν δυνατή η αλλαγή της εξόδου ήχου"
+ "AudioOutputError": "Δεν ήταν δυνατή η αλλαγή της εξόδου ήχου",
+ "Widget_azkar": "Αζκάρ και στίχος",
+ "AzkarMorning": "Πρωινό αζκάρ",
+ "AzkarEvening": "Βραδινό αζκάρ",
+ "AzkarVerse": "Στίχος της στιγμής",
+ "AzkarNext": "Επόμενο",
+ "AzkarCopy": "Αντιγράψτε το κείμενο",
+ "AzkarSource": "Κείμενο Τανζίλ Κορανίου (tanzil.net)",
+ "AzkarShowVerse": "Δείξτε έναν στίχο",
+ "AzkarShowAzkar": "Δείξτε το αζκάρ"
 }

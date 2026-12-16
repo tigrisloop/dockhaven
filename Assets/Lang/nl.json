@@ -1447,5 +1447,14 @@
  "HotAction_lock": "Vergrendelscherm",
  "AudioOutputChoose": "Kies geluidsuitvoer",
  "AudioOutputNone": "Geen geluidsuitvoerapparaat",
- "AudioOutputError": "Kan de geluidsuitvoer niet wijzigen"
+ "AudioOutputError": "Kan de geluidsuitvoer niet wijzigen",
+ "Widget_azkar": "Azkar en vers",
+ "AzkarMorning": "Ochtend azkar",
+ "AzkarEvening": "Avond azkar",
+ "AzkarVerse": "Vers van het moment",
+ "AzkarNext": "Volgende",
+ "AzkarCopy": "Kopieer de tekst",
+ "AzkarSource": "Tanzil Korantekst (tanzil.net)",
+ "AzkarShowVerse": "Laat een vers zien",
+ "AzkarShowAzkar": "Laat de azkar zien"
 }

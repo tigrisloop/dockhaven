@@ -1459,5 +1459,14 @@
  "HotAction_lock": "Ecran de blocare",
  "AudioOutputChoose": "Alegeți ieșirea sunetului",
  "AudioOutputNone": "Niciun dispozitiv de ieșire a sunetului",
- "AudioOutputError": "Nu s-a putut modifica ieșirea sunetului"
+ "AudioOutputError": "Nu s-a putut modifica ieșirea sunetului",
+ "Widget_azkar": "Azkar și vers",
+ "AzkarMorning": "Dimineața rapid",
+ "AzkarEvening": "Seara rapid",
+ "AzkarVerse": "Versetul momentului",
+ "AzkarNext": "În continuare",
+ "AzkarCopy": "Copiați textul",
+ "AzkarSource": "Textul Coranului Tanzil (tanzil.net)",
+ "AzkarShowVerse": "Arată un vers",
+ "AzkarShowAzkar": "Arată rapid"
 }

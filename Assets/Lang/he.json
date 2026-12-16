@@ -1456,5 +1456,14 @@
  "HotAction_lock": "מסך נעילה",
  "AudioOutputChoose": "בחר פלט קול",
  "AudioOutputNone": "אין התקן פלט קול",
- "AudioOutputError": "לא ניתן לשנות את פלט הצליל"
+ "AudioOutputError": "לא ניתן לשנות את פלט הצליל",
+ "Widget_azkar": "אזקר ופסוק",
+ "AzkarMorning": "בוקר אזקר",
+ "AzkarEvening": "ערב אזקר",
+ "AzkarVerse": "פסוק הרגע",
+ "AzkarNext": "הבא",
+ "AzkarCopy": "העתק את הטקסט",
+ "AzkarSource": "טקסט הקוראן של טנזיל (tanzil.net)",
+ "AzkarShowVerse": "הראה פסוק",
+ "AzkarShowAzkar": "תראה את האזקר"
 }

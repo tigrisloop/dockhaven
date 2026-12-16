@@ -1459,5 +1459,14 @@
  "HotAction_lock": "Užrakinimo ekranas",
  "AudioOutputChoose": "Pasirinkite garso išvestį",
  "AudioOutputNone": "Nėra garso išvesties įrenginio",
- "AudioOutputError": "Nepavyko pakeisti garso išvesties"
+ "AudioOutputError": "Nepavyko pakeisti garso išvesties",
+ "Widget_azkar": "Azkaras ir eilėraščiai",
+ "AzkarMorning": "Rytas azkaras",
+ "AzkarEvening": "Vakaro azkaras",
+ "AzkarVerse": "Šios akimirkos eilėraštis",
+ "AzkarNext": "Kitas",
+ "AzkarCopy": "Nukopijuokite tekstą",
+ "AzkarSource": "Tanzilo Korano tekstas (tanzil.net)",
+ "AzkarShowVerse": "Parodyk eilėraštį",
+ "AzkarShowAzkar": "Parodyk azkarą"
 }

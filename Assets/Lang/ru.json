@@ -1472,5 +1472,14 @@
  "HotAction_lock": "Экран блокировки",
  "AudioOutputChoose": "Выберите выход звука",
  "AudioOutputNone": "Нет устройства вывода звука",
- "AudioOutputError": "Не удалось изменить вывод звука"
+ "AudioOutputError": "Не удалось изменить вывод звука",
+ "Widget_azkar": "Азкар и стих",
+ "AzkarMorning": "Утренний азкар",
+ "AzkarEvening": "Вечерний азкар",
+ "AzkarVerse": "Стих момента",
+ "AzkarNext": "Далее",
+ "AzkarCopy": "Скопируйте текст",
+ "AzkarSource": "Танзил Текст Корана (tanzil.net)",
+ "AzkarShowVerse": "Показать стих",
+ "AzkarShowAzkar": "Покажи азкар"
 }

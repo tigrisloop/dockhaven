@@ -1449,5 +1449,14 @@
  "HotAction_lock": "صفحه قفل",
  "AudioOutputChoose": "خروجی صدا را انتخاب کنید",
  "AudioOutputNone": "دستگاه خروجی صدا وجود ندارد",
- "AudioOutputError": "نمی توان خروجی صدا را تغییر داد"
+ "AudioOutputError": "نمی توان خروجی صدا را تغییر داد",
+ "Widget_azkar": "اذکار و آیه",
+ "AzkarMorning": "اذکار صبح",
+ "AzkarEvening": "اذکار مغربی",
+ "AzkarVerse": "آیه لحظه",
+ "AzkarNext": "بعدی",
+ "AzkarCopy": "متن را کپی کنید",
+ "AzkarSource": "متن قرآن تنزیل (tanzil.net)",
+ "AzkarShowVerse": "یک آیه را نشان دهید",
+ "AzkarShowAzkar": "اذکار را نشان دهید"
 }

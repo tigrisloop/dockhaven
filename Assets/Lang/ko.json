@@ -1438,5 +1438,14 @@
  "HotAction_lock": "잠금 화면",
  "AudioOutputChoose": "사운드 출력 선택",
  "AudioOutputNone": "사운드 출력 장치 없음",
- "AudioOutputError": "사운드 출력을 변경할 수 없습니다."
+ "AudioOutputError": "사운드 출력을 변경할 수 없습니다.",
+ "Widget_azkar": "아즈카르와 구절",
+ "AzkarMorning": "아침 아즈카르",
+ "AzkarEvening": "저녁 아즈카르",
+ "AzkarVerse": "순간의 구절",
+ "AzkarNext": "다음",
+ "AzkarCopy": "텍스트 복사",
+ "AzkarSource": "탄질 꾸란 텍스트(tanzil.net)",
+ "AzkarShowVerse": "구절을 보여주세요",
+ "AzkarShowAzkar": "아즈카르를 보여줘"
 }

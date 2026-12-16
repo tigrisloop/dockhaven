@@ -1448,5 +1448,14 @@
  "HotAction_lock": "பூட்டு திரை",
  "AudioOutputChoose": "ஒலி வெளியீட்டைத் தேர்ந்தெடுக்கவும்",
  "AudioOutputNone": "ஒலி வெளியீட்டு சாதனம் இல்லை",
- "AudioOutputError": "ஒலி வெளியீட்டை மாற்ற முடியவில்லை"
+ "AudioOutputError": "ஒலி வெளியீட்டை மாற்ற முடியவில்லை",
+ "Widget_azkar": "அஸ்கர் மற்றும் வசனம்",
+ "AzkarMorning": "காலை அஸ்கர்",
+ "AzkarEvening": "மாலை அஸ்கர்",
+ "AzkarVerse": "தருணத்தின் வசனம்",
+ "AzkarNext": "அடுத்து",
+ "AzkarCopy": "உரையை நகலெடுக்கவும்",
+ "AzkarSource": "தன்சில் குரான் உரை (tanzil.net)",
+ "AzkarShowVerse": "ஒரு வசனத்தைக் காட்டு",
+ "AzkarShowAzkar": "அஸ்காரைக் காட்டு"
 }

@@ -1470,5 +1470,14 @@
  "HotAction_lock": "Екран блокування",
  "AudioOutputChoose": "Виберіть вихід звуку",
  "AudioOutputNone": "Немає пристрою виведення звуку",
- "AudioOutputError": "Не вдалося змінити вихід звуку"
+ "AudioOutputError": "Не вдалося змінити вихід звуку",
+ "Widget_azkar": "Азкар і вірш",
+ "AzkarMorning": "Ранковий азкар",
+ "AzkarEvening": "Вечірній азкар",
+ "AzkarVerse": "Вірш моменту",
+ "AzkarNext": "Далі",
+ "AzkarCopy": "Скопіюйте текст",
+ "AzkarSource": "Текст Корану Танзіл (tanzil.net)",
+ "AzkarShowVerse": "Покажіть вірш",
+ "AzkarShowAzkar": "Покажіть азкар"
 }

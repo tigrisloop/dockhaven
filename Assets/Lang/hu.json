@@ -1448,5 +1448,14 @@
  "HotAction_lock": "Lezárási képernyő",
  "AudioOutputChoose": "Válassza ki a hangkimenetet",
  "AudioOutputNone": "Nincs hangkimeneti eszköz",
- "AudioOutputError": "Nem sikerült megváltoztatni a hangkimenetet"
+ "AudioOutputError": "Nem sikerült megváltoztatni a hangkimenetet",
+ "Widget_azkar": "Azkar és vers",
+ "AzkarMorning": "Reggel azkar",
+ "AzkarEvening": "Esti azkar",
+ "AzkarVerse": "A pillanat verse",
+ "AzkarNext": "Következő",
+ "AzkarCopy": "Másolja ki a szöveget",
+ "AzkarSource": "Tanzil Korán szövege (tanzil.net)",
+ "AzkarShowVerse": "Mutass egy verset",
+ "AzkarShowAzkar": "Mutasd meg az azkart"
 }

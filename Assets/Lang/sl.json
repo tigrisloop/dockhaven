@@ -1469,5 +1469,14 @@
  "HotAction_lock": "Zaklenjen zaslon",
  "AudioOutputChoose": "Izberite zvočni izhod",
  "AudioOutputNone": "Ni naprave za izhod zvoka",
- "AudioOutputError": "Zvočnega izhoda ni bilo mogoče spremeniti"
+ "AudioOutputError": "Zvočnega izhoda ni bilo mogoče spremeniti",
+ "Widget_azkar": "Azkar in verz",
+ "AzkarMorning": "Jutranji azkar",
+ "AzkarEvening": "Večerni azkar",
+ "AzkarVerse": "Verz trenutka",
+ "AzkarNext": "Naprej",
+ "AzkarCopy": "Kopirajte besedilo",
+ "AzkarSource": "Tanzil Besedilo Korana (tanzil.net)",
+ "AzkarShowVerse": "Pokaži verz",
+ "AzkarShowAzkar": "Pokaži azkar"
 }

@@ -1439,5 +1439,14 @@
  "HotAction_lock": "锁屏",
  "AudioOutputChoose": "选择声音输出",
  "AudioOutputNone": "没有声音输出设备",
- "AudioOutputError": "无法更改声音输出"
+ "AudioOutputError": "无法更改声音输出",
+ "Widget_azkar": "阿兹卡和诗句",
+ "AzkarMorning": "早上好阿兹卡",
+ "AzkarEvening": "晚上阿兹卡",
+ "AzkarVerse": "此刻的诗句",
+ "AzkarNext": "下一步",
+ "AzkarCopy": "复制文本",
+ "AzkarSource": "坦齐尔古兰经文本 (tanzil.net)",
+ "AzkarShowVerse": "显示一首诗",
+ "AzkarShowAzkar": "显示阿兹卡"
 }
