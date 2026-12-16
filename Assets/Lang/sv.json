@@ -1461,5 +1461,7 @@
  "MusicTint": "Färg följer musiken",
  "MusicTintHelp": "Medan musik spelas kommer accentfärgen från skivomslaget och går tillbaka när musiken slutar. Texten förblir läsbar (minst 4,5:1). Fungerar med glaslooken.",
  "QuickStrip": "Inforemsa i snabbsökning",
- "QuickStripHelp": "Visar vädret, musiken som spelas (med uppspelning/paus) och nästa bönestund medan snabbsökningsrutan är tom. Det gömmer sig när resultat visas."
+ "QuickStripHelp": "Visar vädret, musiken som spelas (med uppspelning/paus) och nästa bönestund medan snabbsökningsrutan är tom. Det gömmer sig när resultat visas.",
+ "AzkarCount": "{0} gånger",
+ "AzkarSourceHisn": "Hisn al-Muslim (Seen Arabic, MIT)"
 }

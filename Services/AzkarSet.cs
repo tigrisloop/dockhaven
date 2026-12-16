@@ -18,6 +18,17 @@ public static class AzkarSet
     /// <summary>The entries for a period: morning and evening both read the azkar verses; the verse list is for the verse of the moment.</summary>
     public static IReadOnlyList<AzkarTexts.Entry> Entries(bool azkar) => AzkarTexts.All.Where(e => e.IsAzkar == azkar).ToList();
 
+    /// <summary>
+    /// The azkar due for a period: the Quran azkar everybody reads, then the set of the user's school (Sunni: Hisn al-Muslim morning/evening items;
+    /// Shia: Tasbih of al-Zahra). Items marked for the other half of the day are left out.
+    /// </summary>
+    public static IReadOnlyList<AzkarTexts.Entry> ForPeriod(AzkarPeriod period, bool shia)
+    {
+        var wanted = period == AzkarPeriod.Morning ? 1 : 2;
+        var own = shia ? AzkarTexts.Shia : AzkarTexts.Sunni;
+        return [.. AzkarTexts.All.Where(e => e.IsAzkar), .. own.Where(e => e.When == 0 || e.When == wanted)];
+    }
+
     /// <summary>The entry after <paramref name="index"/> (wraps). Index outside the list starts at 0.</summary>
     public static int Next(int index, int count) => count <= 0 ? 0 : (index < 0 || index >= count ? 0 : (index + 1) % count);
 }

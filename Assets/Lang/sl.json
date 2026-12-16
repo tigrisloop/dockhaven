@@ -1482,5 +1482,7 @@
  "MusicTint": "Barva sledi glasbi",
  "MusicTintHelp": "Med predvajanjem glasbe poudarjena barva izvira iz naslovnice albuma in se vrne, ko se glasba ustavi. Besedilo ostane berljivo (vsaj 4,5:1). Deluje z videzom Glass.",
  "QuickStrip": "Informacijski trak v hitrem iskanju",
- "QuickStripHelp": "Prikazuje vreme, predvajanje glasbe (s predvajanjem/pavzo) in čas naslednje molitve, ko je polje za hitro iskanje prazno. Skrije se, ko se prikažejo rezultati."
+ "QuickStripHelp": "Prikazuje vreme, predvajanje glasbe (s predvajanjem/pavzo) in čas naslednje molitve, ko je polje za hitro iskanje prazno. Skrije se, ko se prikažejo rezultati.",
+ "AzkarCount": "{0}-krat",
+ "AzkarSourceHisn": "Hisn al-Muslim (gledano arabsko, MIT)"
 }

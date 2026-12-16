@@ -1461,5 +1461,7 @@
  "MusicTint": "Il colore segue la musica",
  "MusicTintHelp": "Durante la riproduzione della musica, il colore in risalto proviene dalla copertina dell'album e ritorna quando la musica si ferma. Il testo rimane leggibile (almeno 4,5:1). Funziona con l'aspetto Vetro.",
  "QuickStrip": "Striscia informativa nella Ricerca rapida",
- "QuickStripHelp": "Mostra il tempo, la musica in riproduzione (con riproduzione/pausa) e l'ora della preghiera successiva mentre la casella di ricerca rapida è vuota. Si nasconde quando vengono visualizzati i risultati."
+ "QuickStripHelp": "Mostra il tempo, la musica in riproduzione (con riproduzione/pausa) e l'ora della preghiera successiva mentre la casella di ricerca rapida è vuota. Si nasconde quando vengono visualizzati i risultati.",
+ "AzkarCount": "{0} volte",
+ "AzkarSourceHisn": "Hisn al-Muslim (visto in arabo, MIT)"
 }

@@ -1472,5 +1472,7 @@
  "MusicTint": "Spalva seka muziką",
  "MusicTintHelp": "Kai muzika groja, akcento spalva atsiranda iš albumo viršelio ir grįžta, kai muzika nutrūksta. Tekstas lieka įskaitomas (bent 4,5:1). Veikia su Glass išvaizda.",
  "QuickStrip": "Greitosios paieškos informacijos juosta",
- "QuickStripHelp": "Rodo orą, grojančią muziką (su paleidimu / pristabdymu) ir kitą maldos laiką, kai greitosios paieškos laukelis tuščias. Pasirodžius rezultatams, jis pasislepia."
+ "QuickStripHelp": "Rodo orą, grojančią muziką (su paleidimu / pristabdymu) ir kitą maldos laiką, kai greitosios paieškos laukelis tuščias. Pasirodžius rezultatams, jis pasislepia.",
+ "AzkarCount": "{0} kartų",
+ "AzkarSourceHisn": "Hisn al-Muslim (matytas arabų k., MIT)"
 }

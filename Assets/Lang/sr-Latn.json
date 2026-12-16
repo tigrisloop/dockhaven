@@ -1472,5 +1472,7 @@
  "MusicTint": "Boja prati muziku",
  "MusicTintHelp": "Dok muzika svira, boja naglaska dolazi sa omota albuma i vraća se kada muzika prestane. Tekst ostaje čitljiv (najmanje 4,5:1). Radi sa staklenim izgledom.",
  "QuickStrip": "Traka sa informacijama u brzoj pretrazi",
- "QuickStripHelp": "Prikazuje vremensku prognozu, muziku koja svira (sa reprodukcijom/pauzom) i vreme sledeće molitve dok je polje za brzu pretragu prazno. Sakriva se kada se pojave rezultati."
+ "QuickStripHelp": "Prikazuje vremensku prognozu, muziku koja svira (sa reprodukcijom/pauzom) i vreme sledeće molitve dok je polje za brzu pretragu prazno. Sakriva se kada se pojave rezultati.",
+ "AzkarCount": "{0} puta",
+ "AzkarSourceHisn": "Hisn al-Muslim (Viđen arapski, MIT)"
 }

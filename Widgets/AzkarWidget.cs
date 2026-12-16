@@ -60,7 +60,7 @@ public sealed class AzkarWidget : DockWidget
 
     private void Build(AzkarPeriod period)
     {
-        var entries = AzkarSet.Entries(_showAzkar);
+        var entries = _showAzkar ? AzkarSet.ForPeriod(period, PrayerTimes.IsShia) : AzkarSet.Entries(false);
         _index = Math.Clamp(_index, 0, entries.Count - 1);
         var entry = entries[_index];
         var title = _showAzkar ? UiText.Get(period == AzkarPeriod.Morning ? "AzkarMorning" : "AzkarEvening") : UiText.Get("AzkarVerse");
@@ -73,9 +73,22 @@ public sealed class AzkarWidget : DockWidget
         text.FlowDirection = FlowDirection.RightToLeft;
         text.FontFamily = DockWindow.Arabic;
         text.Margin = new Thickness(4, 8, 4, 6);
+        text.MaxWidth = 340;
         System.Windows.Automation.AutomationProperties.SetName(text, entry.Title + ": " + entry.Text);
-        root.Children.Add(text);
-        root.Children.Add(Ui.Text(entry.Title + "  ·  " + UiText.Get("AzkarSource"), 11, brushKey: "TextSecondary"));
+        var body = new StackPanel();
+        body.Children.Add(text);
+        var meta = entry.Count > 1 ? UiText.Format("AzkarCount", entry.Count) + "  ·  " : "";
+        body.Children.Add(Ui.Text(meta + entry.Title + "  ·  " + UiText.Get(entry.Sect == 1 ? "AzkarSourceHisn" : "AzkarSource"), 11, brushKey: "TextSecondary"));
+        if (entry.Source.Length > 0)
+        {
+            var source = Ui.Text(entry.Source, 10.5, brushKey: "TextSecondary");
+            source.TextWrapping = TextWrapping.Wrap;
+            source.FlowDirection = FlowDirection.RightToLeft;
+            source.FontFamily = DockWindow.Arabic;
+            source.Margin = new Thickness(0, 4, 0, 0);
+            body.Children.Add(source);
+        }
+        root.Children.Add(new ScrollViewer { Content = body, MaxHeight = 300, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         var switcher = new Button { Content = UiText.Get(_showAzkar ? "AzkarShowVerse" : "AzkarShowAzkar"), Margin = new Thickness(0, 8, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
         switcher.SetResourceReference(FrameworkElement.StyleProperty, "SettingsButton");
         System.Windows.Automation.AutomationProperties.SetName(switcher, UiText.Get(_showAzkar ? "AzkarShowVerse" : "AzkarShowAzkar"));

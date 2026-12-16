@@ -1452,5 +1452,7 @@
  "MusicTint": "Warna mengikuti musik",
  "MusicTintHelp": "Saat musik diputar, warna aksen muncul dari sampul album dan muncul kembali saat musik berhenti. Teks tetap dapat dibaca (setidaknya 4,5:1). Bekerja dengan tampilan Kaca.",
  "QuickStrip": "Strip info di Pencarian Cepat",
- "QuickStripHelp": "Menampilkan cuaca, musik yang diputar (dengan play/pause) dan waktu sholat berikutnya saat kotak Pencarian Cepat kosong. Itu bersembunyi ketika hasilnya muncul."
+ "QuickStripHelp": "Menampilkan cuaca, musik yang diputar (dengan play/pause) dan waktu sholat berikutnya saat kotak Pencarian Cepat kosong. Itu bersembunyi ketika hasilnya muncul.",
+ "AzkarCount": "{0} kali",
+ "AzkarSourceHisn": "Hisn al-Muslim (Dilihat Arab, MIT)"
 }

@@ -1461,5 +1461,7 @@
  "MusicTint": "Väri seuraa musiikkia",
  "MusicTintHelp": "Musiikin toiston aikana korostusväri tulee albumin kannesta ja palaa takaisin, kun musiikki loppuu. Teksti pysyy luettavana (vähintään 4,5:1). Toimii Glass lookin kanssa.",
  "QuickStrip": "Pikahaun tietonauha",
- "QuickStripHelp": "Näyttää sään, soivan musiikin (toisto/tauko) ja seuraavan rukousajan pikahakukentän ollessa tyhjä. Se piiloutuu, kun tulokset näkyvät."
+ "QuickStripHelp": "Näyttää sään, soivan musiikin (toisto/tauko) ja seuraavan rukousajan pikahakukentän ollessa tyhjä. Se piiloutuu, kun tulokset näkyvät.",
+ "AzkarCount": "{0} kertaa",
+ "AzkarSourceHisn": "Hisn al-Muslim (nähty arabiaksi, MIT)"
 }

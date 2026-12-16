@@ -1471,5 +1471,7 @@
  "MusicTint": "Farba nasleduje hudbu",
  "MusicTintHelp": "Pri prehrávaní hudby zvýraznená farba vychádza z obalu albumu a vráti sa späť, keď sa hudba zastaví. Text zostane čitateľný (aspoň 4,5:1). Pracuje so vzhľadom Glass.",
  "QuickStrip": "Informačný pás v rýchlom vyhľadávaní",
- "QuickStripHelp": "Zobrazuje počasie, prehrávanú hudbu (s prehrávaním/pauzou) a čas nasledujúcej modlitby, kým je pole Rýchle vyhľadávanie prázdne. Keď sa objavia výsledky, skryje sa."
+ "QuickStripHelp": "Zobrazuje počasie, prehrávanú hudbu (s prehrávaním/pauzou) a čas nasledujúcej modlitby, kým je pole Rýchle vyhľadávanie prázdne. Keď sa objavia výsledky, skryje sa.",
+ "AzkarCount": "{0}-krát",
+ "AzkarSourceHisn": "Hisn al-Muslim (v arabčine, MIT)"
 }

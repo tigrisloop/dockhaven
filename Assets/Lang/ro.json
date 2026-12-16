@@ -1472,5 +1472,7 @@
  "MusicTint": "Culoarea urmează muzica",
  "MusicTintHelp": "În timp ce se redă muzica, culoarea de accent vine de pe coperta albumului și revine când muzica se oprește. Textul rămâne lizibil (cel puțin 4,5:1). Funcționează cu aspectul Glass.",
  "QuickStrip": "Bandă de informații în Căutare rapidă",
- "QuickStripHelp": "Afișează vremea, muzica redată (cu redare/pauză) și următoarea oră de rugăciune în timp ce caseta de căutare rapidă este goală. Se ascunde când apar rezultate."
+ "QuickStripHelp": "Afișează vremea, muzica redată (cu redare/pauză) și următoarea oră de rugăciune în timp ce caseta de căutare rapidă este goală. Se ascunde când apar rezultate.",
+ "AzkarCount": "de {0} ori",
+ "AzkarSourceHisn": "Hisn al-Muslim (Văzut în arabă, MIT)"
 }

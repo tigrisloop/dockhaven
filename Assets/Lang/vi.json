@@ -1461,5 +1461,7 @@
  "MusicTint": "Màu sắc theo điệu nhạc",
  "MusicTintHelp": "Trong khi nhạc phát, màu nhấn sẽ xuất hiện trên bìa album và trở lại khi nhạc dừng. Văn bản vẫn có thể đọc được (ít nhất là 4,5:1). Hoạt động với giao diện Glass.",
  "QuickStrip": "Dải thông tin trong Tìm kiếm nhanh",
- "QuickStripHelp": "Hiển thị thời tiết, nhạc đang phát (có phát/tạm dừng) và thời gian cầu nguyện tiếp theo khi hộp Tìm kiếm nhanh trống. Nó ẩn khi kết quả xuất hiện."
+ "QuickStripHelp": "Hiển thị thời tiết, nhạc đang phát (có phát/tạm dừng) và thời gian cầu nguyện tiếp theo khi hộp Tìm kiếm nhanh trống. Nó ẩn khi kết quả xuất hiện.",
+ "AzkarCount": "{0} lần",
+ "AzkarSourceHisn": "Hisn al-Muslim (Xem tiếng Ả Rập, MIT)"
 }
