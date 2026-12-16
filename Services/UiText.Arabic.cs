@@ -1469,6 +1469,17 @@ public sealed partial class UiText
         ["TrayRuleOverflow"] = "إبقاء في القائمة فقط",
         ["TrayRuleOnChange"] = "إظهار عند التغيّر فقط",
         ["TrayRuleButton"] = "قاعدة الأيقونة: {0}. اضغط للتغيير.",
+        ["LayoutAddSpacer"] = "إضافة فراغ إلى الشريط",
+        ["LayoutAddSeparator"] = "إضافة خط فاصل إلى الشريط",
+        ["LayoutSpacerName"] = "فراغ",
+        ["LayoutSeparatorName"] = "فاصل",
+        ["LayoutTooMany"] = "يمكن أن يحتوي الشريط على 20 فراغًا أو فاصلًا كحد أقصى.",
+        ["IndicatorStyleLabel"] = "مؤشر التطبيق قيد التشغيل",
+        ["IndicatorDot"] = "نقطة",
+        ["IndicatorLine"] = "خط",
+        ["IndicatorGlow"] = "توهّج",
+        ["IndicatorDots"] = "نقطة لكل نافذة (حتى 3)",
+        ["IndicatorNone"] = "بدون",
     };
 
     internal static string ArabicText(string key) => Arabic[key];

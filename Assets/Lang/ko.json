@@ -1597,5 +1597,16 @@
  "TrayRuleShow": "항상 표시",
  "TrayRuleOverflow": "목록에만 유지",
  "TrayRuleOnChange": "변경될 때만 표시",
- "TrayRuleButton": "아이콘 규칙: {0}. 변경하려면 누르세요."
+ "TrayRuleButton": "아이콘 규칙: {0}. 변경하려면 누르세요.",
+ "LayoutAddSpacer": "도크에 스페이서 추가",
+ "LayoutAddSeparator": "도크에 구분선 추가",
+ "LayoutSpacerName": "스페이서",
+ "LayoutSeparatorName": "구분 기호",
+ "LayoutTooMany": "도크에는 최대 20개의 스페이서와 분리기를 수용할 수 있습니다.",
+ "IndicatorStyleLabel": "실행 중인 앱 표시기",
+ "IndicatorDot": "도트",
+ "IndicatorLine": "라인",
+ "IndicatorGlow": "글로우",
+ "IndicatorDots": "창당 점 1개(최대 3개)",
+ "IndicatorNone": "없음"
 }

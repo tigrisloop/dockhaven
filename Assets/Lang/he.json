@@ -1615,5 +1615,16 @@
  "TrayRuleShow": "תמיד להראות",
  "TrayRuleOverflow": "שמור ברשימה בלבד",
  "TrayRuleOnChange": "הצג רק כאשר הוא משתנה",
- "TrayRuleButton": "כלל סמלים: {0}. לחץ כדי לשנות."
+ "TrayRuleButton": "כלל סמלים: {0}. לחץ כדי לשנות.",
+ "LayoutAddSpacer": "הוסף מרווח לרציף",
+ "LayoutAddSeparator": "הוסף קו מפריד לרציף",
+ "LayoutSpacerName": "מרווח",
+ "LayoutSeparatorName": "מפריד",
+ "LayoutTooMany": "המזח יכול להכיל לכל היותר 20 מרווחים ומפרידים.",
+ "IndicatorStyleLabel": "מחוון אפליקציה פועל",
+ "IndicatorDot": "נקודה",
+ "IndicatorLine": "קו",
+ "IndicatorGlow": "זוהר",
+ "IndicatorDots": "נקודה אחת לכל חלון (עד 3)",
+ "IndicatorNone": "אין"
 }

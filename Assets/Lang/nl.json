@@ -1606,5 +1606,16 @@
  "TrayRuleShow": "Altijd laten zien",
  "TrayRuleOverflow": "Alleen in de lijst bewaren",
  "TrayRuleOnChange": "Alleen weergeven als het verandert",
- "TrayRuleButton": "Pictogramregel: {0}. Druk op om te wijzigen."
+ "TrayRuleButton": "Pictogramregel: {0}. Druk op om te wijzigen.",
+ "LayoutAddSpacer": "Voeg een afstandshouder toe aan het dock",
+ "LayoutAddSeparator": "Voeg een scheidingslijn toe aan het dock",
+ "LayoutSpacerName": "Afstandhouder",
+ "LayoutSeparatorName": "Scheidingsteken",
+ "LayoutTooMany": "Het dock kan maximaal 20 afstandhouders en scheiders bevatten.",
+ "IndicatorStyleLabel": "Actieve app-indicator",
+ "IndicatorDot": "Punt",
+ "IndicatorLine": "Lijn",
+ "IndicatorGlow": "Gloed",
+ "IndicatorDots": "Eén punt per venster (maximaal 3)",
+ "IndicatorNone": "Geen"
 }

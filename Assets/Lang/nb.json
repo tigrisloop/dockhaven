@@ -1607,5 +1607,16 @@
  "TrayRuleShow": "Vis alltid",
  "TrayRuleOverflow": "Hold deg kun på listen",
  "TrayRuleOnChange": "Vises bare når den endres",
- "TrayRuleButton": "Ikonregel: {0}. Trykk for å endre."
+ "TrayRuleButton": "Ikonregel: {0}. Trykk for å endre.",
+ "LayoutAddSpacer": "Legg til et avstandsstykke til dokken",
+ "LayoutAddSeparator": "Legg til en skillelinje i dokken",
+ "LayoutSpacerName": "Avstandsstykke",
+ "LayoutSeparatorName": "Separator",
+ "LayoutTooMany": "Dokken kan inneholde maksimalt 20 avstandsstykker og skillestykker.",
+ "IndicatorStyleLabel": "Indikator for kjørende app",
+ "IndicatorDot": "Prikk",
+ "IndicatorLine": "Linje",
+ "IndicatorGlow": "Glød",
+ "IndicatorDots": "Én prikk per vindu (opptil 3)",
+ "IndicatorNone": "Ingen"
 }

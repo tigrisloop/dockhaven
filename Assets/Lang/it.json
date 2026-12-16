@@ -1607,5 +1607,16 @@
  "TrayRuleShow": "Mostra sempre",
  "TrayRuleOverflow": "Resta solo nell'elenco",
  "TrayRuleOnChange": "Mostra solo quando cambia",
- "TrayRuleButton": "Regola icona: {0}. Premere per modificare."
+ "TrayRuleButton": "Regola icona: {0}. Premere per modificare.",
+ "LayoutAddSpacer": "Aggiungi un distanziatore al dock",
+ "LayoutAddSeparator": "Aggiungi una linea di separazione al dock",
+ "LayoutSpacerName": "Distanziatore",
+ "LayoutSeparatorName": "Separatore",
+ "LayoutTooMany": "Il dock può contenere al massimo 20 distanziatori e separatori.",
+ "IndicatorStyleLabel": "Indicatore dell'app in esecuzione",
+ "IndicatorDot": "Punto",
+ "IndicatorLine": "Linea",
+ "IndicatorGlow": "Bagliore",
+ "IndicatorDots": "Un punto per finestra (fino a 3)",
+ "IndicatorNone": "Nessuno"
 }

@@ -1629,5 +1629,16 @@
  "TrayRuleShow": "Завжди показувати",
  "TrayRuleOverflow": "Зберігати лише в списку",
  "TrayRuleOnChange": "Показувати лише тоді, коли він змінюється",
- "TrayRuleButton": "Правило значка: {0}. Натисніть, щоб змінити."
+ "TrayRuleButton": "Правило значка: {0}. Натисніть, щоб змінити.",
+ "LayoutAddSpacer": "Додайте розпірку до док-станції",
+ "LayoutAddSeparator": "Додайте роздільну лінію до док-станції",
+ "LayoutSpacerName": "Розпірка",
+ "LayoutSeparatorName": "Роздільник",
+ "LayoutTooMany": "Док-станція може вмістити не більше 20 прокладок і роздільників.",
+ "IndicatorStyleLabel": "Індикатор запущеної програми",
+ "IndicatorDot": "Крапка",
+ "IndicatorLine": "лінія",
+ "IndicatorGlow": "Світіння",
+ "IndicatorDots": "Одна точка на вікно (до 3)",
+ "IndicatorNone": "Жодного"
 }

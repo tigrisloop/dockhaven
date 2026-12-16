@@ -1608,5 +1608,16 @@
  "TrayRuleShow": "Immer zeigen",
  "TrayRuleOverflow": "Nur in der Liste behalten",
  "TrayRuleOnChange": "Nur anzeigen, wenn es sich ändert",
- "TrayRuleButton": "Symbolregel: {0}. Zum Ändern drücken."
+ "TrayRuleButton": "Symbolregel: {0}. Zum Ändern drücken.",
+ "LayoutAddSpacer": "Fügen Sie dem Dock einen Abstandshalter hinzu",
+ "LayoutAddSeparator": "Fügen Sie dem Dock eine Trennlinie hinzu",
+ "LayoutSpacerName": "Abstandshalter",
+ "LayoutSeparatorName": "Trennzeichen",
+ "LayoutTooMany": "Das Dock kann maximal 20 Abstandhalter und Trennelemente aufnehmen.",
+ "IndicatorStyleLabel": "Laufende App-Anzeige",
+ "IndicatorDot": "Punkt",
+ "IndicatorLine": "Linie",
+ "IndicatorGlow": "Glühen",
+ "IndicatorDots": "Ein Punkt pro Fenster (bis zu 3)",
+ "IndicatorNone": "Keine"
 }

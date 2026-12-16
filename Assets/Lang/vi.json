@@ -1607,5 +1607,16 @@
  "TrayRuleShow": "Luôn hiển thị",
  "TrayRuleOverflow": "Chỉ giữ trong danh sách",
  "TrayRuleOnChange": "Chỉ hiển thị khi nó thay đổi",
- "TrayRuleButton": "Quy tắc biểu tượng: {0}. Nhấn để thay đổi."
+ "TrayRuleButton": "Quy tắc biểu tượng: {0}. Nhấn để thay đổi.",
+ "LayoutAddSpacer": "Thêm miếng đệm vào dock",
+ "LayoutAddSeparator": "Thêm một dòng phân cách vào dock",
+ "LayoutSpacerName": "Miếng đệm",
+ "LayoutSeparatorName": "Dấu phân cách",
+ "LayoutTooMany": "Dock có thể chứa tối đa 20 miếng đệm và dải phân cách.",
+ "IndicatorStyleLabel": "Chỉ báo ứng dụng đang chạy",
+ "IndicatorDot": "chấm",
+ "IndicatorLine": "dòng",
+ "IndicatorGlow": "phát sáng",
+ "IndicatorDots": "Một dấu chấm trên mỗi cửa sổ (tối đa 3)",
+ "IndicatorNone": "không có"
 }

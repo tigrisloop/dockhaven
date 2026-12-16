@@ -1618,5 +1618,16 @@
  "TrayRuleShow": "Visada rodyti",
  "TrayRuleOverflow": "Laikyti tik sąraše",
  "TrayRuleOnChange": "Rodyti tik pasikeitus",
- "TrayRuleButton": "Piktogramos taisyklė: {0}. Paspauskite norėdami pakeisti."
+ "TrayRuleButton": "Piktogramos taisyklė: {0}. Paspauskite norėdami pakeisti.",
+ "LayoutAddSpacer": "Pridėkite tarpiklį prie doko",
+ "LayoutAddSeparator": "Pridėkite skiriamąją liniją prie doko",
+ "LayoutSpacerName": "Tarpiklis",
+ "LayoutSeparatorName": "Atskyriklis",
+ "LayoutTooMany": "Dokas talpina daugiausia 20 tarpiklių ir separatorių.",
+ "IndicatorStyleLabel": "Veikiančios programos indikatorius",
+ "IndicatorDot": "Taškas",
+ "IndicatorLine": "Linija",
+ "IndicatorGlow": "Švytėjimas",
+ "IndicatorDots": "Vienas taškas viename lange (iki 3)",
+ "IndicatorNone": "Nėra"
 }

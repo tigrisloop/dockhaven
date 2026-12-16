@@ -1608,5 +1608,16 @@
  "TrayRuleShow": "हमेशा दिखाओ",
  "TrayRuleOverflow": "सूची में ही रखें",
  "TrayRuleOnChange": "जब यह बदल जाए तभी दिखाएं",
- "TrayRuleButton": "चिह्न नियम: {0}। बदलने के लिए दबाएँ."
+ "TrayRuleButton": "चिह्न नियम: {0}। बदलने के लिए दबाएँ.",
+ "LayoutAddSpacer": "गोदी में एक स्पेसर जोड़ें",
+ "LayoutAddSeparator": "डॉक में एक विभाजक रेखा जोड़ें",
+ "LayoutSpacerName": "स्पेसर",
+ "LayoutSeparatorName": "विभाजक",
+ "LayoutTooMany": "डॉक अधिकतम 20 स्पेसर और सेपरेटर रख सकता है।",
+ "IndicatorStyleLabel": "रनिंग ऐप इंडिकेटर",
+ "IndicatorDot": "बिंदु",
+ "IndicatorLine": "रेखा",
+ "IndicatorGlow": "चमक",
+ "IndicatorDots": "प्रति विंडो एक बिंदु (3 तक)",
+ "IndicatorNone": "कोई नहीं"
 }

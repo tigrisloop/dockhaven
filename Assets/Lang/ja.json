@@ -1597,5 +1597,16 @@
  "TrayRuleShow": "常に表示",
  "TrayRuleOverflow": "リスト内にのみ残しておきます",
  "TrayRuleOnChange": "変化したときのみ表示",
- "TrayRuleButton": "アイコンルール: {0}。を押して変更します。"
+ "TrayRuleButton": "アイコンルール: {0}。を押して変更します。",
+ "LayoutAddSpacer": "ドックにスペーサーを追加する",
+ "LayoutAddSeparator": "ドックに区切り線を追加する",
+ "LayoutSpacerName": "スペーサー",
+ "LayoutSeparatorName": "セパレータ",
+ "LayoutTooMany": "ドックには最大 20 個のスペーサーとセパレーターを保持できます。",
+ "IndicatorStyleLabel": "実行中のアプリインジケーター",
+ "IndicatorDot": "ドット",
+ "IndicatorLine": "ライン",
+ "IndicatorGlow": "グロー",
+ "IndicatorDots": "1ウィンドウあたり1ドット（最大3つ）",
+ "IndicatorNone": "なし"
 }

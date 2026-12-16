@@ -1597,5 +1597,16 @@
  "TrayRuleShow": "Sentiasa tunjukkan",
  "TrayRuleOverflow": "Simpan dalam senarai sahaja",
  "TrayRuleOnChange": "Tunjukkan hanya apabila ia berubah",
- "TrayRuleButton": "Peraturan ikon: {0}. Tekan untuk menukar."
+ "TrayRuleButton": "Peraturan ikon: {0}. Tekan untuk menukar.",
+ "LayoutAddSpacer": "Tambahkan spacer pada dok",
+ "LayoutAddSeparator": "Tambahkan garis pemisah pada dok",
+ "LayoutSpacerName": "Spacer",
+ "LayoutSeparatorName": "Pemisah",
+ "LayoutTooMany": "Dok boleh memuatkan paling banyak 20 spacer dan pemisah.",
+ "IndicatorStyleLabel": "Penunjuk apl berjalan",
+ "IndicatorDot": "titik",
+ "IndicatorLine": "Talian",
+ "IndicatorGlow": "Bercahaya",
+ "IndicatorDots": "Satu titik setiap tetingkap (sehingga 3)",
+ "IndicatorNone": "tiada"
 }

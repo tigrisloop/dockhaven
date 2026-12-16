@@ -1629,5 +1629,16 @@
  "TrayRuleShow": "Zawsze pokazuj",
  "TrayRuleOverflow": "Zachowaj tylko na liście",
  "TrayRuleOnChange": "Pokaż tylko wtedy, gdy się zmieni",
- "TrayRuleButton": "Reguła ikon: {0}. Naciśnij, aby zmienić."
+ "TrayRuleButton": "Reguła ikon: {0}. Naciśnij, aby zmienić.",
+ "LayoutAddSpacer": "Dodaj element dystansowy do stacji dokującej",
+ "LayoutAddSeparator": "Dodaj linię oddzielającą do stacji dokującej",
+ "LayoutSpacerName": "Przekładka",
+ "LayoutSeparatorName": "Separator",
+ "LayoutTooMany": "Stacja dokująca może pomieścić maksymalnie 20 przekładek i separatorów.",
+ "IndicatorStyleLabel": "Wskaźnik uruchomionej aplikacji",
+ "IndicatorDot": "Kropka",
+ "IndicatorLine": "Linia",
+ "IndicatorGlow": "Blask",
+ "IndicatorDots": "Jedna kropka na okno (do 3)",
+ "IndicatorNone": "Żadne"
 }

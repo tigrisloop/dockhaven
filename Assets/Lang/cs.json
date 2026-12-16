@@ -1618,5 +1618,16 @@
  "TrayRuleShow": "Vždy ukázat",
  "TrayRuleOverflow": "Uchovávejte pouze v seznamu",
  "TrayRuleOnChange": "Zobrazit pouze tehdy, když se změní",
- "TrayRuleButton": "Pravidlo ikony: {0}. Stiskněte pro změnu."
+ "TrayRuleButton": "Pravidlo ikony: {0}. Stiskněte pro změnu.",
+ "LayoutAddSpacer": "Přidejte distanční vložku do doku",
+ "LayoutAddSeparator": "Přidejte do doku oddělovací čáru",
+ "LayoutSpacerName": "Distanční vložka",
+ "LayoutSeparatorName": "Separátor",
+ "LayoutTooMany": "Dokovací stanice pojme maximálně 20 rozpěrek a oddělovačů.",
+ "IndicatorStyleLabel": "Indikátor spuštěné aplikace",
+ "IndicatorDot": "Tečka",
+ "IndicatorLine": "Linka",
+ "IndicatorGlow": "Záře",
+ "IndicatorDots": "Jedna tečka na okno (až 3)",
+ "IndicatorNone": "žádný"
 }

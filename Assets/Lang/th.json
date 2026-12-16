@@ -1597,5 +1597,16 @@
  "TrayRuleShow": "แสดงอยู่เสมอ",
  "TrayRuleOverflow": "ให้อยู่ในรายการเท่านั้น",
  "TrayRuleOnChange": "แสดงเมื่อมีการเปลี่ยนแปลงเท่านั้น",
- "TrayRuleButton": "กฎไอคอน: {0} กดเพื่อเปลี่ยน"
+ "TrayRuleButton": "กฎไอคอน: {0} กดเพื่อเปลี่ยน",
+ "LayoutAddSpacer": "เพิ่มตัวเว้นวรรคที่ท่าเรือ",
+ "LayoutAddSeparator": "เพิ่มเส้นคั่นที่ท่าเรือ",
+ "LayoutSpacerName": "สเปเซอร์",
+ "LayoutSeparatorName": "ตัวคั่น",
+ "LayoutTooMany": "ท่าเรือสามารถรองรับสเปเซอร์และตัวคั่นได้สูงสุด 20 อัน",
+ "IndicatorStyleLabel": "ตัวบ่งชี้การทำงานของแอป",
+ "IndicatorDot": "จุด",
+ "IndicatorLine": "เส้น",
+ "IndicatorGlow": "เรืองแสง",
+ "IndicatorDots": "หนึ่งจุดต่อหน้าต่าง (สูงสุด 3)",
+ "IndicatorNone": "ไม่มี"
 }

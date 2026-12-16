@@ -735,6 +735,7 @@ public partial class MainWindow : Window
     /// <summary>Runs the user's action for a middle-click or a click with Shift, Ctrl or Alt; false means "do the normal click".</summary>
     private bool RunClickAction(DockApp app, System.Windows.Input.MouseButton button)
     {
+        if (app.IsLayoutItem) return true;
         var action = DockClickActions.Resolve(((App)System.Windows.Application.Current).Prefs, button, System.Windows.Input.Keyboard.Modifiers);
         return action != ClickAction.Normal && DockClickActions.Run((App)System.Windows.Application.Current, action, app.ExecutablePath, app.LaunchArguments,
             () => (_windowTracker?.Snapshot.Where(w => w.MatchesTarget(app.ExecutablePath)).Select(w => w.Handle).ToList() ?? []), ShowStatus);
@@ -749,10 +750,14 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Copies the speaker badge state onto the dock icons (called when the audio read changes and when icons are added).</summary>
-    private void ApplyAudioBadges()
+    internal void ApplyAudioBadges()
     {
+        var indicator = ((App)Application.Current).Prefs.RunningIndicator;
         foreach (var app in _pinnedApps.Concat(_runningApps))
+        {
             app.Audio = DockAudioBadges.Shared.Of(app.ExecutablePath);
+            app.Indicator = indicator;
+        }
     }
 
     private void DockApp_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
@@ -1458,6 +1463,7 @@ public partial class MainWindow : Window
 
     private void UpdateWindowIndicators(IReadOnlyList<TrackedWindow> windows)
     {
+        ApplyAudioBadges();
         for (var index = 0; index < _pinnedApps.Count; index++)
         {
             var app = _pinnedApps[index];
@@ -1553,7 +1559,7 @@ public partial class MainWindow : Window
         // Shortcuts added from the menu ("Kısayol ekle") live in the settings, not the pin folder: they are kept too.
         var isPinnedTarget = pinnedApp is { ShortcutPath: not null } or { IsCustomShortcut: true };
         var isRunning = pinnedApp?.IsRunning == true;
-        SetMenuItemVisibility(contextMenu, "ActivateDockApp", hasAppTarget);
+        SetMenuItemVisibility(contextMenu, "ActivateDockApp", hasAppTarget && pinnedApp?.IsLayoutItem != true);
         SetMenuItemVisibility(contextMenu, "CloseDockApp", isRunning);
         SetMenuItemVisibility(contextMenu, "TerminateDockApp", isRunning);
         SetMenuItemVisibility(contextMenu, "PinDockApp", hasAppTarget && !isPinnedTarget);

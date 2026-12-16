@@ -1631,5 +1631,16 @@
  "TrayRuleShow": "Всегда показывать",
  "TrayRuleOverflow": "Оставлять только в списке",
  "TrayRuleOnChange": "Показывать только тогда, когда оно меняется",
- "TrayRuleButton": "Правило значков: {0}. Нажмите, чтобы изменить."
+ "TrayRuleButton": "Правило значков: {0}. Нажмите, чтобы изменить.",
+ "LayoutAddSpacer": "Добавьте проставку в док-станцию",
+ "LayoutAddSeparator": "Добавьте разделительную линию в док-станцию",
+ "LayoutSpacerName": "Проставка",
+ "LayoutSeparatorName": "Сепаратор",
+ "LayoutTooMany": "Док вмещает не более 20 проставок и разделителей.",
+ "IndicatorStyleLabel": "Индикатор запущенного приложения",
+ "IndicatorDot": "Точка",
+ "IndicatorLine": "Линия",
+ "IndicatorGlow": "Свечение",
+ "IndicatorDots": "Одна точка на окно (до 3)",
+ "IndicatorNone": "Нет"
 }

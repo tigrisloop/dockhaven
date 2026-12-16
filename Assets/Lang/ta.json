@@ -1607,5 +1607,16 @@
  "TrayRuleShow": "எப்போதும் காட்டு",
  "TrayRuleOverflow": "பட்டியலில் மட்டும் வைக்கவும்",
  "TrayRuleOnChange": "மாறும்போது மட்டும் காட்டு",
- "TrayRuleButton": "ஐகான் விதி: {0}. மாற்ற அழுத்தவும்."
+ "TrayRuleButton": "ஐகான் விதி: {0}. மாற்ற அழுத்தவும்.",
+ "LayoutAddSpacer": "கப்பல்துறைக்கு ஒரு ஸ்பேசரைச் சேர்க்கவும்",
+ "LayoutAddSeparator": "கப்பல்துறைக்கு ஒரு பிரிப்பான் வரியைச் சேர்க்கவும்",
+ "LayoutSpacerName": "ஸ்பேசர்",
+ "LayoutSeparatorName": "பிரிப்பான்",
+ "LayoutTooMany": "கப்பல்துறை அதிகபட்சம் 20 ஸ்பேசர்கள் மற்றும் பிரிப்பான்களை வைத்திருக்க முடியும்.",
+ "IndicatorStyleLabel": "பயன்பாட்டு காட்டி இயங்குகிறது",
+ "IndicatorDot": "புள்ளி",
+ "IndicatorLine": "வரி",
+ "IndicatorGlow": "ஒளிரும்",
+ "IndicatorDots": "ஒரு சாளரத்திற்கு ஒரு புள்ளி (3 வரை)",
+ "IndicatorNone": "இல்லை"
 }

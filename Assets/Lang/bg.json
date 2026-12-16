@@ -1607,5 +1607,16 @@
  "TrayRuleShow": "Винаги показвай",
  "TrayRuleOverflow": "Запазете само в списъка",
  "TrayRuleOnChange": "Показвай само когато се промени",
- "TrayRuleButton": "Правило за икони: {0}. Натиснете за промяна."
+ "TrayRuleButton": "Правило за икони: {0}. Натиснете за промяна.",
+ "LayoutAddSpacer": "Добавете разделител към докинг станцията",
+ "LayoutAddSeparator": "Добавете разделителна линия към дока",
+ "LayoutSpacerName": "Разделител",
+ "LayoutSeparatorName": "Разделител",
+ "LayoutTooMany": "Докинг станцията може да побере най-много 20 дистанционни елементи и сепаратори.",
+ "IndicatorStyleLabel": "Индикатор за работещо приложение",
+ "IndicatorDot": "Точка",
+ "IndicatorLine": "Линия",
+ "IndicatorGlow": "Сияние",
+ "IndicatorDots": "Една точка на прозорец (до 3)",
+ "IndicatorNone": "Няма"
 }

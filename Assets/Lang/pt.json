@@ -1608,5 +1608,16 @@
  "TrayRuleShow": "Sempre mostrar",
  "TrayRuleOverflow": "Manter apenas na lista",
  "TrayRuleOnChange": "Mostrar apenas quando mudar",
- "TrayRuleButton": "Regra do ícone: {0}. Pressione para alterar."
+ "TrayRuleButton": "Regra do ícone: {0}. Pressione para alterar.",
+ "LayoutAddSpacer": "Adicione um espaçador ao encaixe",
+ "LayoutAddSeparator": "Adicione uma linha separadora ao dock",
+ "LayoutSpacerName": "Espaçador",
+ "LayoutSeparatorName": "Separador",
+ "LayoutTooMany": "A doca pode conter no máximo 20 espaçadores e separadores.",
+ "IndicatorStyleLabel": "Indicador de aplicativo em execução",
+ "IndicatorDot": "Ponto",
+ "IndicatorLine": "Linha",
+ "IndicatorGlow": "Brilho",
+ "IndicatorDots": "Um ponto por janela (até 3)",
+ "IndicatorNone": "Nenhum"
 }

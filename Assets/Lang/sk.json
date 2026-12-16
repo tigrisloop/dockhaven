@@ -1617,5 +1617,16 @@
  "TrayRuleShow": "Vždy ukázať",
  "TrayRuleOverflow": "Ponechajte iba v zozname",
  "TrayRuleOnChange": "Zobraziť iba vtedy, keď sa zmení",
- "TrayRuleButton": "Pravidlo ikony: {0}. Stlačte pre zmenu."
+ "TrayRuleButton": "Pravidlo ikony: {0}. Stlačte pre zmenu.",
+ "LayoutAddSpacer": "Pridajte do doku dištančnú vložku",
+ "LayoutAddSeparator": "Pridajte oddeľovaciu čiaru do doku",
+ "LayoutSpacerName": "Rozperka",
+ "LayoutSeparatorName": "Oddeľovač",
+ "LayoutTooMany": "Dokovacia stanica pojme najviac 20 dištančných vložiek a oddeľovačov.",
+ "IndicatorStyleLabel": "Indikátor spustenej aplikácie",
+ "IndicatorDot": "Bodka",
+ "IndicatorLine": "Linka",
+ "IndicatorGlow": "Žiariť",
+ "IndicatorDots": "Jedna bodka na okno (až 3)",
+ "IndicatorNone": "žiadne"
 }

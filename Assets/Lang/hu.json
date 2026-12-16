@@ -1607,5 +1607,16 @@
  "TrayRuleShow": "Mindig mutasd",
  "TrayRuleOverflow": "Csak a listában maradjon",
  "TrayRuleOnChange": "Csak akkor jelenjen meg, ha megváltozik",
- "TrayRuleButton": "Ikonszabály: {0}. Nyomja meg a módosításhoz."
+ "TrayRuleButton": "Ikonszabály: {0}. Nyomja meg a módosításhoz.",
+ "LayoutAddSpacer": "Adjon hozzá egy távtartót a dokkolóhoz",
+ "LayoutAddSeparator": "Adjon hozzá egy elválasztó vonalat a dokkolóhoz",
+ "LayoutSpacerName": "Távtartó",
+ "LayoutSeparatorName": "Elválasztó",
+ "LayoutTooMany": "A dokkoló legfeljebb 20 távtartót és elválasztót tartalmazhat.",
+ "IndicatorStyleLabel": "Futó alkalmazás jelzője",
+ "IndicatorDot": "Dot",
+ "IndicatorLine": "Vonal",
+ "IndicatorGlow": "Ragyog",
+ "IndicatorDots": "Egy pont ablakonként (legfeljebb 3)",
+ "IndicatorNone": "Egyik sem"
 }

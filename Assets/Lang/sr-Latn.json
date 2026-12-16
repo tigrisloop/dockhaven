@@ -1618,5 +1618,16 @@
  "TrayRuleShow": "Uvek pokazuj",
  "TrayRuleOverflow": "Zadržite samo na listi",
  "TrayRuleOnChange": "Prikaži samo kada se promeni",
- "TrayRuleButton": "Pravilo ikona: {0}. Pritisnite da promenite."
+ "TrayRuleButton": "Pravilo ikona: {0}. Pritisnite da promenite.",
+ "LayoutAddSpacer": "Dodajte odstojnik na dok",
+ "LayoutAddSeparator": "Dodajte liniju razdvajanja na dok",
+ "LayoutSpacerName": "Spacer",
+ "LayoutSeparatorName": "Separator",
+ "LayoutTooMany": "Dock može da primi najviše 20 odstojnika i separatora.",
+ "IndicatorStyleLabel": "Indikator pokrenute aplikacije",
+ "IndicatorDot": "Dot",
+ "IndicatorLine": "Linija",
+ "IndicatorGlow": "Glov",
+ "IndicatorDots": "Jedna tačka po prozoru (do 3)",
+ "IndicatorNone": "Nijedan"
 }

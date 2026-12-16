@@ -1608,5 +1608,16 @@
  "TrayRuleShow": "Montre toujours",
  "TrayRuleOverflow": "Garder dans la liste uniquement",
  "TrayRuleOnChange": "Afficher uniquement lorsque cela change",
- "TrayRuleButton": "Règle d'icône : {0}. Appuyez pour changer."
+ "TrayRuleButton": "Règle d'icône : {0}. Appuyez pour changer.",
+ "LayoutAddSpacer": "Ajouter une entretoise au quai",
+ "LayoutAddSeparator": "Ajouter une ligne de séparation au quai",
+ "LayoutSpacerName": "Entretoise",
+ "LayoutSeparatorName": "Séparateur",
+ "LayoutTooMany": "Le quai peut contenir au maximum 20 entretoises et séparateurs.",
+ "IndicatorStyleLabel": "Indicateur d'application en cours d'exécution",
+ "IndicatorDot": "Point",
+ "IndicatorLine": "Ligne",
+ "IndicatorGlow": "Lueur",
+ "IndicatorDots": "Un point par fenêtre (jusqu'à 3)",
+ "IndicatorNone": "Aucun"
 }

@@ -1601,5 +1601,16 @@
  "TrayRuleShow": "Always show",
  "TrayRuleOverflow": "Keep in the list only",
  "TrayRuleOnChange": "Show only when it changes",
- "TrayRuleButton": "Icon rule: {0}. Press to change."
+ "TrayRuleButton": "Icon rule: {0}. Press to change.",
+ "LayoutAddSpacer": "Add a spacer to the dock",
+ "LayoutAddSeparator": "Add a separator line to the dock",
+ "LayoutSpacerName": "Spacer",
+ "LayoutSeparatorName": "Separator",
+ "LayoutTooMany": "The dock can hold at most 20 spacers and separators.",
+ "IndicatorStyleLabel": "Running app indicator",
+ "IndicatorDot": "Dot",
+ "IndicatorLine": "Line",
+ "IndicatorGlow": "Glow",
+ "IndicatorDots": "One dot per window (up to 3)",
+ "IndicatorNone": "None"
 }

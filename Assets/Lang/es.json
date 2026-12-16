@@ -1608,5 +1608,16 @@
  "TrayRuleShow": "mostrar siempre",
  "TrayRuleOverflow": "Mantener solo en la lista",
  "TrayRuleOnChange": "Mostrar solo cuando cambia",
- "TrayRuleButton": "Regla de icono: {0}. Presione para cambiar."
+ "TrayRuleButton": "Regla de icono: {0}. Presione para cambiar.",
+ "LayoutAddSpacer": "Agregue un espaciador al muelle",
+ "LayoutAddSeparator": "Agregar una línea separadora al muelle",
+ "LayoutSpacerName": "Espaciador",
+ "LayoutSeparatorName": "Separador",
+ "LayoutTooMany": "El muelle puede albergar como máximo 20 espaciadores y separadores.",
+ "IndicatorStyleLabel": "Indicador de aplicación en ejecución",
+ "IndicatorDot": "Punto",
+ "IndicatorLine": "Línea",
+ "IndicatorGlow": "Resplandor",
+ "IndicatorDots": "Un punto por ventana (hasta 3)",
+ "IndicatorNone": "Ninguno"
 }

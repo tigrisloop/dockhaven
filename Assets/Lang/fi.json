@@ -1607,5 +1607,16 @@
  "TrayRuleShow": "Näytä aina",
  "TrayRuleOverflow": "Säilytä vain luettelossa",
  "TrayRuleOnChange": "Näytä vain, kun se muuttuu",
- "TrayRuleButton": "Ikonisääntö: {0}. Paina vaihtaaksesi."
+ "TrayRuleButton": "Ikonisääntö: {0}. Paina vaihtaaksesi.",
+ "LayoutAddSpacer": "Lisää telakkaan välikappale",
+ "LayoutAddSeparator": "Lisää erotinviiva telakkaan",
+ "LayoutSpacerName": "Välikappale",
+ "LayoutSeparatorName": "Erotin",
+ "LayoutTooMany": "Telakkaan mahtuu enintään 20 välikappaletta ja erotinta.",
+ "IndicatorStyleLabel": "Käynnissä olevan sovelluksen ilmaisin",
+ "IndicatorDot": "Piste",
+ "IndicatorLine": "rivi",
+ "IndicatorGlow": "Hehku",
+ "IndicatorDots": "Yksi piste per ikkuna (enintään 3)",
+ "IndicatorNone": "Ei mitään"
 }

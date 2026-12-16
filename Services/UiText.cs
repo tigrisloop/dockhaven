@@ -1466,7 +1466,18 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["TrayRuleShow"] = ("Her zaman göster", "Always show"),
             ["TrayRuleOverflow"] = ("Listede tut (simgede gösterme)", "Keep in the list only"),
             ["TrayRuleOnChange"] = ("Yalnızca değişince göster", "Show only when it changes"),
-            ["TrayRuleButton"] = ("Simge kuralı: {0}. Değiştirmek için basın.", "Icon rule: {0}. Press to change.")
+            ["TrayRuleButton"] = ("Simge kuralı: {0}. Değiştirmek için basın.", "Icon rule: {0}. Press to change."),
+            ["LayoutAddSpacer"] = ("Dock'a boşluk ekle", "Add a spacer to the dock"),
+            ["LayoutAddSeparator"] = ("Dock'a ayırıcı çizgi ekle", "Add a separator line to the dock"),
+            ["LayoutSpacerName"] = ("Boşluk", "Spacer"),
+            ["LayoutSeparatorName"] = ("Ayırıcı", "Separator"),
+            ["LayoutTooMany"] = ("Dock'ta en fazla 20 boşluk veya ayırıcı olabilir.", "The dock can hold at most 20 spacers and separators."),
+            ["IndicatorStyleLabel"] = ("Çalışan uygulama göstergesi", "Running app indicator"),
+            ["IndicatorDot"] = ("Nokta", "Dot"),
+            ["IndicatorLine"] = ("Çizgi", "Line"),
+            ["IndicatorGlow"] = ("Parıltı", "Glow"),
+            ["IndicatorDots"] = ("Pencere başına bir nokta (en fazla 3)", "One dot per window (up to 3)"),
+            ["IndicatorNone"] = ("Hiçbiri", "None")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

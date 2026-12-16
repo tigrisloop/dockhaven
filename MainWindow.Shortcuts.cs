@@ -300,6 +300,7 @@ public partial class MainWindow
     /// <summary>Opens a shortcut that is not an app (file, folder, web page) with its default handler.</summary>
     private bool TryOpenShortcut(DockApp app, FrameworkElement? anchor)
     {
+        if (app.IsLayoutItem) return true; // a spacer or separator: nothing to open
         if (!app.IsCustomShortcut || app.ExecutablePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
             || InstalledApp.IsShellTarget(app.ExecutablePath)) return false;
         // A group is not something Windows can open: only its card (never the shell) handles its click.
@@ -444,6 +445,20 @@ public partial class MainWindow
         ResizeDockToContent();
         _replacementSession?.RefreshPosition();
         Widgets.Ui.ShowHud("IconPin", UiText.Format("ShortcutAdded", added));
+    }
+
+    private void AddSpacer_Click(object sender, RoutedEventArgs e) => AddLayoutItem(separator: false);
+    private void AddSeparator_Click(object sender, RoutedEventArgs e) => AddLayoutItem(separator: true);
+
+    /// <summary>Adds a spacer or a line to the end of the pinned apps; the user drags it into place like an app.</summary>
+    private void AddLayoutItem(bool separator)
+    {
+        if (_pinnedApps.Count(a => a.IsLayoutItem) >= DockLayoutKit.MaxItems) { ShowStatus(UiText.Get("LayoutTooMany")); return; }
+        var app = new DockApp(UiText.Get(separator ? "LayoutSeparatorName" : "LayoutSpacerName"), DockLayoutKit.NewTarget(separator)) { IsCustomShortcut = true, Indicator = ((App)Application.Current).Prefs.RunningIndicator };
+        _pinnedApps.Add(app);
+        SaveShortcuts();
+        ResizeDockToContent();
+        _replacementSession?.RefreshPosition();
     }
 
     private void SaveShortcuts()

@@ -1607,5 +1607,16 @@
  "TrayRuleShow": "সবসময় দেখান",
  "TrayRuleOverflow": "শুধু তালিকায় রাখুন",
  "TrayRuleOnChange": "পরিবর্তন হলেই দেখান",
- "TrayRuleButton": "আইকন নিয়ম: {0}। পরিবর্তন করতে টিপুন।"
+ "TrayRuleButton": "আইকন নিয়ম: {0}। পরিবর্তন করতে টিপুন।",
+ "LayoutAddSpacer": "ডকে একটি স্পেসার যোগ করুন",
+ "LayoutAddSeparator": "ডকে একটি বিভাজক লাইন যোগ করুন",
+ "LayoutSpacerName": "স্পেসার",
+ "LayoutSeparatorName": "বিভাজক",
+ "LayoutTooMany": "ডকটি সর্বাধিক 20টি স্পেসার এবং বিভাজক ধারণ করতে পারে।",
+ "IndicatorStyleLabel": "চলমান অ্যাপ সূচক",
+ "IndicatorDot": "ডট",
+ "IndicatorLine": "লাইন",
+ "IndicatorGlow": "দীপ্তি",
+ "IndicatorDots": "প্রতি উইন্ডোতে একটি বিন্দু (3 পর্যন্ত)",
+ "IndicatorNone": "কোনোটিই নয়"
 }

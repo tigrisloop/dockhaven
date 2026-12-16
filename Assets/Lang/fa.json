@@ -1608,5 +1608,16 @@
  "TrayRuleShow": "همیشه نشان دهید",
  "TrayRuleOverflow": "فقط در لیست نگه دارید",
  "TrayRuleOnChange": "نمایش فقط زمانی که تغییر می کند",
- "TrayRuleButton": "قانون نماد: {0}. برای تغییر فشار دهید."
+ "TrayRuleButton": "قانون نماد: {0}. برای تغییر فشار دهید.",
+ "LayoutAddSpacer": "یک اسپیسر به داک اضافه کنید",
+ "LayoutAddSeparator": "یک خط جداکننده به داک اضافه کنید",
+ "LayoutSpacerName": "اسپیسر",
+ "LayoutSeparatorName": "جداکننده",
+ "LayoutTooMany": "داک می تواند حداکثر 20 اسپیسر و جداکننده را در خود جای دهد.",
+ "IndicatorStyleLabel": "نشانگر برنامه در حال اجرا",
+ "IndicatorDot": "نقطه",
+ "IndicatorLine": "خط",
+ "IndicatorGlow": "درخشش",
+ "IndicatorDots": "یک نقطه در هر پنجره (حداکثر 3)",
+ "IndicatorNone": "هیچ کدام"
 }

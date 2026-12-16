@@ -1607,5 +1607,16 @@
  "TrayRuleShow": "Να δείχνεις πάντα",
  "TrayRuleOverflow": "Διατήρηση μόνο στη λίστα",
  "TrayRuleOnChange": "Εμφάνιση μόνο όταν αλλάζει",
- "TrayRuleButton": "Κανόνας εικονιδίου: {0}. Πατήστε για αλλαγή."
+ "TrayRuleButton": "Κανόνας εικονιδίου: {0}. Πατήστε για αλλαγή.",
+ "LayoutAddSpacer": "Προσθέστε ένα διαχωριστικό στη βάση",
+ "LayoutAddSeparator": "Προσθέστε μια διαχωριστική γραμμή στο dock",
+ "LayoutSpacerName": "Spacer",
+ "LayoutSeparatorName": "Διαχωριστής",
+ "LayoutTooMany": "Η αποβάθρα μπορεί να χωρέσει το πολύ 20 αποστάτες και διαχωριστές.",
+ "IndicatorStyleLabel": "Ένδειξη εφαρμογής που εκτελείται",
+ "IndicatorDot": "Τελεία",
+ "IndicatorLine": "Γραμμή",
+ "IndicatorGlow": "Λάμψη",
+ "IndicatorDots": "Μία κουκκίδα ανά παράθυρο (έως 3)",
+ "IndicatorNone": "Κανένα"
 }

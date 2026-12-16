@@ -1607,5 +1607,16 @@
  "TrayRuleShow": "Visa alltid",
  "TrayRuleOverflow": "Håll bara i listan",
  "TrayRuleOnChange": "Visa endast när det ändras",
- "TrayRuleButton": "Ikonregel: {0}. Tryck för att ändra."
+ "TrayRuleButton": "Ikonregel: {0}. Tryck för att ändra.",
+ "LayoutAddSpacer": "Lägg till ett mellanlägg till dockan",
+ "LayoutAddSeparator": "Lägg till en separatorlinje till dockan",
+ "LayoutSpacerName": "Spacer",
+ "LayoutSeparatorName": "Separator",
+ "LayoutTooMany": "Dockan rymmer högst 20 distanser och separatorer.",
+ "IndicatorStyleLabel": "Indikator för att köra app",
+ "IndicatorDot": "Prick",
+ "IndicatorLine": "Linje",
+ "IndicatorGlow": "Glöd",
+ "IndicatorDots": "En prick per fönster (upp till 3)",
+ "IndicatorNone": "Inga"
 }

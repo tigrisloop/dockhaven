@@ -1608,5 +1608,16 @@
  "TrayRuleShow": "ہمیشہ دکھائیں۔",
  "TrayRuleOverflow": "صرف فہرست میں رکھیں",
  "TrayRuleOnChange": "تب ہی دکھائیں جب یہ بدل جائے۔",
- "TrayRuleButton": "آئیکن اصول: {0}۔ تبدیل کرنے کے لیے دبائیں۔"
+ "TrayRuleButton": "آئیکن اصول: {0}۔ تبدیل کرنے کے لیے دبائیں۔",
+ "LayoutAddSpacer": "گودی میں اسپیسر شامل کریں۔",
+ "LayoutAddSeparator": "گودی میں الگ کرنے والی لائن شامل کریں۔",
+ "LayoutSpacerName": "سپیسر",
+ "LayoutSeparatorName": "الگ کرنے والا",
+ "LayoutTooMany": "گودی میں زیادہ سے زیادہ 20 سپیسرز اور الگ کرنے والے ہو سکتے ہیں۔",
+ "IndicatorStyleLabel": "چل رہا ایپ اشارے",
+ "IndicatorDot": "ڈاٹ",
+ "IndicatorLine": "لائن",
+ "IndicatorGlow": "چمک",
+ "IndicatorDots": "ایک ڈاٹ فی ونڈو (3 تک)",
+ "IndicatorNone": "کوئی نہیں۔"
 }

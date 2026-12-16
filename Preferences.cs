@@ -62,6 +62,8 @@ internal sealed class Preferences
     /// <summary>Tray icon rules by icon GUID or program path (see TrayRules). Icons without a rule use TrayDefaultRule.</summary>
     public Dictionary<string, TrayRule> TrayRules { get; set; } = [];
     public TrayRule TrayDefaultRule { get; set; } = TrayRule.Show;
+    /// <summary>The look of the running mark under a dock icon: dot (the old look), line, glow, one dot per window (up to 3) or none.</summary>
+    public IndicatorStyle RunningIndicator { get; set; } = IndicatorStyle.Dot;
     /// <summary>A speaker badge on the dock icon of an app playing sound; click it to mute that app. Off by default.</summary>
     public bool AppAudioBadge { get; set; }
     /// <summary>What a middle-click, Shift+click, Ctrl+click and Alt+click on a dock icon do (Alt wins over Ctrl over Shift).</summary>
@@ -127,6 +129,7 @@ internal sealed class Preferences
         prefs.ClickAlt = Services.DockClickActions.Safe(prefs.ClickAlt);
         prefs.TrayRules = Services.TrayRules.Clean(prefs.TrayRules);
         prefs.TrayDefaultRule = Services.TrayRules.Safe(prefs.TrayDefaultRule);
+        prefs.RunningIndicator = Services.DockLayoutKit.Safe(prefs.RunningIndicator);
         prefs.RamadanImsakMinutes = Math.Clamp(prefs.RamadanImsakMinutes, 0, 90);
         prefs.RamadanDua = Services.RamadanMode.CleanDua(prefs.RamadanDua);
         // Taskbar replacement is a feature of the full dock: when it is wanted the full dock must start (a saved

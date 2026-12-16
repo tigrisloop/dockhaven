@@ -237,7 +237,7 @@ internal sealed partial class DockWindow : Window
             Reposition();
         }
         foreach (var (pin, _, indicator) in _buttons)
-            indicator.Opacity = Windows(pin).Any() ? 1 : 0;
+            ApplyIndicator(indicator, Windows(pin).Count());
     }
 
     private void RebuildButtons()
@@ -258,7 +258,7 @@ internal sealed partial class DockWindow : Window
                 layer.Children.Add(new Image { Source = icon, Width = IconSize * .61, Height = IconSize * .61 });
             else
                 layer.Children.Add(new TextBlock { Text = Label(pin)[..1].ToUpperInvariant(), FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
-            var dot = new Border { Width = 10, Height = 3, CornerRadius = new(2), Background = Active, VerticalAlignment = VerticalAlignment.Bottom };
+            var dot = new Border { Height = 7, VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Center, Child = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom } };
             layer.Children.Add(dot);
             var glyph = new TextBlock { FontFamily = new("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 9, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             glyph.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
@@ -350,6 +350,23 @@ internal sealed partial class DockWindow : Window
         _network.Text = _app.Internet.Value > 0 ? $"{_app.Internet.Value} ms" : "0 ms";
         _network.Foreground = _app.Internet.Value > 0 && !SystemParameters.HighContrast ? Positive : Foreground;
     }
+
+    /// <summary>Draws the running mark the user chose (the same styles as the main dock) in a box of fixed height, so nothing moves when apps open or close.</summary>
+    private void ApplyIndicator(Border box, int windows)
+    {
+        var style = Prefs.RunningIndicator;
+        var marks = DockLayoutKit.Marks(style, windows > 0, windows);
+        var (width, height) = DockLayoutKit.MarkSize(style);
+        var panel = (StackPanel)box.Child;
+        panel.Children.Clear();
+        for (var i = 0; i < marks; i++)
+            panel.Children.Add(new Border { Width = width, Height = height, CornerRadius = new(2), Margin = new(1, 0, 1, 0), Background = Active, VerticalAlignment = VerticalAlignment.Bottom });
+        box.Background = DockLayoutKit.HasHalo(style) && marks > 0 ? HaloBrush : Brushes.Transparent;
+        box.CornerRadius = new(4);
+        box.Width = DockLayoutKit.HasHalo(style) ? 18 : double.NaN;
+    }
+
+    private static readonly Brush HaloBrush = new SolidColorBrush(Color.FromArgb(0x48, 0xFF, 0xFF, 0xFF));
 
     private void ShowSpeakers()
     {

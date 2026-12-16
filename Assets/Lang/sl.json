@@ -1628,5 +1628,16 @@
  "TrayRuleShow": "Vedno pokaži",
  "TrayRuleOverflow": "Samo na seznamu",
  "TrayRuleOnChange": "Pokaži le, ko se spremeni",
- "TrayRuleButton": "Pravilo ikone: {0}. Pritisnite za spremembo."
+ "TrayRuleButton": "Pravilo ikone: {0}. Pritisnite za spremembo.",
+ "LayoutAddSpacer": "V priklopno postajo dodajte distančnik",
+ "LayoutAddSeparator": "Dodajte ločilno črto na dok",
+ "LayoutSpacerName": "Distančnik",
+ "LayoutSeparatorName": "Ločilo",
+ "LayoutTooMany": "Priključek lahko sprejme največ 20 distančnikov in ločil.",
+ "IndicatorStyleLabel": "Indikator delujoče aplikacije",
+ "IndicatorDot": "Pika",
+ "IndicatorLine": "Linija",
+ "IndicatorGlow": "Sijaj",
+ "IndicatorDots": "Ena pika na okno (do 3)",
+ "IndicatorNone": "Noben"
 }

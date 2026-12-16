@@ -356,6 +356,7 @@ public partial class App : Application
         _caption?.SetEnabled(Prefs.Genie && _featureDock is null && SystemParameters.ClientAreaAnimation);
         Internet.SetEnabled(Prefs.Internet);
         if (!Smoke) DockAudioBadges.Shared.Sync(Prefs.AppAudioBadge);
+        (_featureDock as MainWindow)?.ApplyAudioBadges();
         foreach (var dock in _docks.Values) dock.ApplyOptions();
     }
 

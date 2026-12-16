@@ -1598,5 +1598,16 @@
  "TrayRuleShow": "Selalu tunjukkan",
  "TrayRuleOverflow": "Simpan di daftar saja",
  "TrayRuleOnChange": "Tampilkan hanya jika ada perubahan",
- "TrayRuleButton": "Aturan ikon: {0}. Tekan untuk mengubah."
+ "TrayRuleButton": "Aturan ikon: {0}. Tekan untuk mengubah.",
+ "LayoutAddSpacer": "Tambahkan pengatur jarak ke dok",
+ "LayoutAddSeparator": "Tambahkan garis pemisah ke dok",
+ "LayoutSpacerName": "pengatur jarak",
+ "LayoutSeparatorName": "Pemisah",
+ "LayoutTooMany": "Dermaga dapat menampung paling banyak 20 penjarak dan pemisah.",
+ "IndicatorStyleLabel": "Indikator aplikasi yang sedang berjalan",
+ "IndicatorDot": "titik",
+ "IndicatorLine": "Garis",
+ "IndicatorGlow": "Bersinar",
+ "IndicatorDots": "Satu titik per jendela (hingga 3)",
+ "IndicatorNone": "Tidak ada"
 }

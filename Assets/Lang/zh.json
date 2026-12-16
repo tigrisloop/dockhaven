@@ -1598,5 +1598,16 @@
  "TrayRuleShow": "始终显示",
  "TrayRuleOverflow": "仅保留在列表中",
  "TrayRuleOnChange": "仅在更改时显示",
- "TrayRuleButton": "图标规则：{0}。按即可更改。"
+ "TrayRuleButton": "图标规则：{0}。按即可更改。",
+ "LayoutAddSpacer": "将垫片添加到底座上",
+ "LayoutAddSeparator": "向 Dock 添加分隔线",
+ "LayoutSpacerName": "垫片",
+ "LayoutSeparatorName": "分离器",
+ "LayoutTooMany": "该底座最多可容纳 20 个垫片和隔板。",
+ "IndicatorStyleLabel": "正在运行的应用程序指示器",
+ "IndicatorDot": "点",
+ "IndicatorLine": "线",
+ "IndicatorGlow": "发光",
+ "IndicatorDots": "每个窗口一个点（最多 3 个）",
+ "IndicatorNone": "无"
 }

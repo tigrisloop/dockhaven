@@ -1618,5 +1618,16 @@
  "TrayRuleShow": "Arată mereu",
  "TrayRuleOverflow": "Păstrați doar în listă",
  "TrayRuleOnChange": "Afișează numai când se schimbă",
- "TrayRuleButton": "Regulă pictogramă: {0}. Apăsați pentru a schimba."
+ "TrayRuleButton": "Regulă pictogramă: {0}. Apăsați pentru a schimba.",
+ "LayoutAddSpacer": "Adăugați un distanțier la andocare",
+ "LayoutAddSeparator": "Adăugați o linie de separare la andocare",
+ "LayoutSpacerName": "Distanțiere",
+ "LayoutSeparatorName": "Separator",
+ "LayoutTooMany": "Docul poate ține cel mult 20 de distanțiere și separatoare.",
+ "IndicatorStyleLabel": "Indicator de rulare a aplicației",
+ "IndicatorDot": "Dot",
+ "IndicatorLine": "Linie",
+ "IndicatorGlow": "Strălucire",
+ "IndicatorDots": "Un punct pe fereastră (până la 3)",
+ "IndicatorNone": "Niciuna"
 }
