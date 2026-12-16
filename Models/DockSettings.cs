@@ -160,7 +160,9 @@ public sealed record DockSettings(
     // Hot corners: hold the pointer in a screen corner to run an action. Off by default. Null: off.
     HotCornerSettings? HotCorners = null,
     // The accent follows the album art while music plays. Off by default; the wallpaper accent or the normal accent comes back when it stops.
-    bool MusicTint = false)
+    bool MusicTint = false,
+    // Quick Search shows a strip with the weather, the music playing and the next prayer while the box is empty. Off by default.
+    bool QuickSearchStrip = false)
 {
     /// <summary>Animations as they really run: off while the battery saver is active.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

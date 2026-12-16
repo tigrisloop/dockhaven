@@ -1460,5 +1460,7 @@
  "AzkarShowVerse": "Zeigen Sie einen Vers",
  "AzkarShowAzkar": "Zeigen Sie den Azkar",
  "MusicTint": "Die Farbe folgt der Musik",
- "MusicTintHelp": "Während Musik abgespielt wird, kommt die Akzentfarbe vom Albumcover und geht zurück, wenn die Musik stoppt. Der Text bleibt lesbar (mindestens 4,5:1). Funktioniert mit dem Glas-Look."
+ "MusicTintHelp": "Während Musik abgespielt wird, kommt die Akzentfarbe vom Albumcover und geht zurück, wenn die Musik stoppt. Der Text bleibt lesbar (mindestens 4,5:1). Funktioniert mit dem Glas-Look.",
+ "QuickStrip": "Infoleiste in der Schnellsuche",
+ "QuickStripHelp": "Zeigt das Wetter, die abgespielte Musik (mit Wiedergabe/Pause) und die nächste Gebetszeit an, während das Feld „Schnellsuche“ leer ist. Es wird ausgeblendet, wenn Ergebnisse angezeigt werden."
 }

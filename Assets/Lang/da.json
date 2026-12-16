@@ -1459,5 +1459,7 @@
  "AzkarShowVerse": "Vis et vers",
  "AzkarShowAzkar": "Vis azkaren",
  "MusicTint": "Farven følger musikken",
- "MusicTintHelp": "Mens musikken afspilles, kommer accentfarven fra albumcoveret og går tilbage, når musikken stopper. Tekst forbliver læsbar (mindst 4,5:1). Fungerer med glas-looket."
+ "MusicTintHelp": "Mens musikken afspilles, kommer accentfarven fra albumcoveret og går tilbage, når musikken stopper. Tekst forbliver læsbar (mindst 4,5:1). Fungerer med glas-looket.",
+ "QuickStrip": "Infostrimmel i Hurtigsøgning",
+ "QuickStripHelp": "Viser vejret, musikken, der spilles (med afspilning/pause) og næste bedetid, mens hurtigsøgningsfeltet er tomt. Det skjuler sig, når resultaterne vises."
 }

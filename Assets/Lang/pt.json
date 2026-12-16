@@ -1460,5 +1460,7 @@
  "AzkarShowVerse": "Mostre um versículo",
  "AzkarShowAzkar": "Mostre o azkar",
  "MusicTint": "A cor segue a música",
- "MusicTintHelp": "Enquanto a música toca, a cor de destaque vem da capa do álbum e volta quando a música para. O texto permanece legível (pelo menos 4,5:1). Funciona com o visual Glass."
+ "MusicTintHelp": "Enquanto a música toca, a cor de destaque vem da capa do álbum e volta quando a música para. O texto permanece legível (pelo menos 4,5:1). Funciona com o visual Glass.",
+ "QuickStrip": "Faixa de informações na Pesquisa rápida",
+ "QuickStripHelp": "Mostra o clima, a música tocando (com play/pause) e o próximo horário de oração enquanto a caixa de Pesquisa Rápida está vazia. Ele se esconde quando os resultados aparecem."
 }

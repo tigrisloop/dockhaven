@@ -274,6 +274,11 @@
                                 <TextBlock Text="{local:Loc AccentFromWallpaper}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc AccentFromWallpaperHelp}" />
                             </DockPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="QuickStripToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc QuickStrip}" AutomationProperties.HelpText="{local:Loc QuickStripHelp}" />
+                                <TextBlock Text="{local:Loc QuickStrip}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc QuickStripHelp}" />
+                            </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="MusicTintToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
                                           AutomationProperties.Name="{local:Loc MusicTint}" AutomationProperties.HelpText="{local:Loc MusicTintHelp}" />
                                 <TextBlock Text="{local:Loc MusicTint}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc MusicTintHelp}" />

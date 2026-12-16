@@ -1460,5 +1460,7 @@
  "AzkarShowVerse": "mostrar un verso",
  "AzkarShowAzkar": "mostrar el azkar",
  "MusicTint": "El color sigue la música.",
- "MusicTintHelp": "Mientras suena la música, el color de acento proviene de la portada del álbum y regresa cuando la música se detiene. El texto sigue siendo legible (al menos 4,5:1). Funciona con el aspecto Glass."
+ "MusicTintHelp": "Mientras suena la música, el color de acento proviene de la portada del álbum y regresa cuando la música se detiene. El texto sigue siendo legible (al menos 4,5:1). Funciona con el aspecto Glass.",
+ "QuickStrip": "Tira de información en Búsqueda rápida",
+ "QuickStripHelp": "Muestra el clima, la música que se reproduce (con reproducción/pausa) y el próximo tiempo de oración mientras el cuadro de búsqueda rápida está vacío. Se oculta cuando aparecen los resultados."
 }

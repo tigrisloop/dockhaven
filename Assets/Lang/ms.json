@@ -1449,5 +1449,7 @@
  "AzkarShowVerse": "Tunjukkan ayat",
  "AzkarShowAzkar": "Tunjukkan azkar",
  "MusicTint": "Warna mengikut muzik",
- "MusicTintHelp": "Semasa muzik dimainkan, warna aksen datang daripada kulit album dan kembali apabila muzik berhenti. Teks kekal boleh dibaca (sekurang-kurangnya 4.5:1). Berfungsi dengan rupa Kaca."
+ "MusicTintHelp": "Semasa muzik dimainkan, warna aksen datang daripada kulit album dan kembali apabila muzik berhenti. Teks kekal boleh dibaca (sekurang-kurangnya 4.5:1). Berfungsi dengan rupa Kaca.",
+ "QuickStrip": "Jalur maklumat dalam Carian Pantas",
+ "QuickStripHelp": "Menunjukkan cuaca, muzik yang dimainkan (dengan main/jeda) dan waktu solat seterusnya semasa kotak Carian Pantas kosong. Ia bersembunyi apabila keputusan muncul."
 }

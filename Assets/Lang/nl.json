@@ -1458,5 +1458,7 @@
  "AzkarShowVerse": "Laat een vers zien",
  "AzkarShowAzkar": "Laat de azkar zien",
  "MusicTint": "Kleur volgt de muziek",
- "MusicTintHelp": "Terwijl de muziek speelt, komt de accentkleur van de albumhoes en gaat terug als de muziek stopt. Tekst blijft leesbaar (minimaal 4,5:1). Werkt met de Glass-look."
+ "MusicTintHelp": "Terwijl de muziek speelt, komt de accentkleur van de albumhoes en gaat terug als de muziek stopt. Tekst blijft leesbaar (minimaal 4,5:1). Werkt met de Glass-look.",
+ "QuickStrip": "Infostrook in Snel zoeken",
+ "QuickStripHelp": "Toont het weer, de muziek die wordt afgespeeld (met afspelen/pauzeren) en de volgende gebedstijd terwijl het snelzoekvak leeg is. Het verbergt wanneer de resultaten verschijnen."
 }

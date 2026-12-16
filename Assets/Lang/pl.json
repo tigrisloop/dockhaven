@@ -1481,5 +1481,7 @@
  "AzkarShowVerse": "Pokaż werset",
  "AzkarShowAzkar": "Pokaż azkara",
  "MusicTint": "Kolor podąża za muzyką",
- "MusicTintHelp": "Podczas odtwarzania muzyki kolor akcentu pochodzi z okładki albumu i powraca, gdy muzyka przestaje działać. Tekst pozostaje czytelny (co najmniej 4,5:1). Współpracuje z wyglądem szkła."
+ "MusicTintHelp": "Podczas odtwarzania muzyki kolor akcentu pochodzi z okładki albumu i powraca, gdy muzyka przestaje działać. Tekst pozostaje czytelny (co najmniej 4,5:1). Współpracuje z wyglądem szkła.",
+ "QuickStrip": "Pasek informacyjny w Szybkim wyszukiwaniu",
+ "QuickStripHelp": "Pokazuje pogodę, odtwarzaną muzykę (z odtwarzaniem/pauzą) i czas następnej modlitwy, gdy pole szybkiego wyszukiwania jest puste. Ukrywa się, gdy pojawiają się wyniki."
 }

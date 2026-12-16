@@ -1460,5 +1460,7 @@
  "AzkarShowVerse": "Montrer un verset",
  "AzkarShowAzkar": "Montre l'azkar",
  "MusicTint": "La couleur suit la musique",
- "MusicTintHelp": "Pendant que la musique joue, la couleur d'accent provient de la pochette de l'album et revient lorsque la musique s'arrête. Le texte reste lisible (au moins 4,5:1). Fonctionne avec le look Glass."
+ "MusicTintHelp": "Pendant que la musique joue, la couleur d'accent provient de la pochette de l'album et revient lorsque la musique s'arrête. Le texte reste lisible (au moins 4,5:1). Fonctionne avec le look Glass.",
+ "QuickStrip": "Bande d'informations dans la recherche rapide",
+ "QuickStripHelp": "Affiche la météo, la musique en cours de lecture (avec lecture/pause) et la prochaine heure de prière lorsque la zone de recherche rapide est vide. Il se cache lorsque les résultats apparaissent."
 }
