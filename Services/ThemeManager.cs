@@ -21,6 +21,12 @@ public static class ThemeManager
     /// <summary>The accent comes from the wallpaper (set from the settings before <see cref="Apply"/>).</summary>
     public static bool AccentFromWallpaper { get; set; }
 
+    /// <summary>The accent follows the album art while music plays (set from the settings).</summary>
+    public static bool MusicTint { get; set; }
+
+    /// <summary>The album art of the track playing now (BGRA pixels), or null. Written by the music tint watcher.</summary>
+    public static (byte[] Pixels, int Width, int Height, string Stamp)? MusicPicture { get; set; }
+
     private static string _accentKey = "";
     private static Color? _accent;
 
@@ -73,10 +79,13 @@ public static class ThemeManager
     private static void ApplyAccent()
     {
         foreach (var name in new[] { "AccentBrush", "AccentText", "WidgetAccent" }) Materials.Remove(name);
-        if (!AccentFromWallpaper || SystemParameters.HighContrast || _styleId != ThemeStyles.Glass || _palette is null) return;
-        if (WallpaperTint.Snapshot() is not { } picture) return;
+        if (SystemParameters.HighContrast || _styleId != ThemeStyles.Glass || _palette is null) return;
+        // Music wins over the wallpaper only while a track plays; the wallpaper accent is the second choice.
+        var music = MusicTint ? MusicPicture : null;
+        if (music is null && !AccentFromWallpaper) return;
+        if ((music ?? WallpaperTint.Snapshot()) is not { } picture) return;
         var surface = ((SolidColorBrush)_palette["SurfacePopup"]).Color;
-        var stamp = picture.Stamp + "|" + CurrentTheme;
+        var stamp = (music is null ? "wallpaper|" : "music|") + picture.Stamp + "|" + CurrentTheme;
         if (stamp != _accentKey)
         {
             _accent = WallpaperAccent.Choose(picture.Pixels, picture.Width, picture.Height, surface);

@@ -173,4 +173,9 @@ internal sealed record AppWindowRule(string Display = "", bool Maximize = false,
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsEmpty => string.IsNullOrEmpty(Display) && !Maximize && !HideFromDock && !AutoHideInFront;
 }
-internal sealed record MonitorDock(Edge Edge, int Size, List<Pin> Pins, bool PinsOnly = false);
+/// <summary>The dock of one extra display. AutoHide: null follows the main dock's setting, true/false is this display's own.</summary>
+internal sealed record MonitorDock(Edge Edge, int Size, List<Pin> Pins, bool PinsOnly = false, bool? AutoHide = null)
+{
+    /// <summary>Whether this display's dock hides itself: its own choice, else the main dock's.</summary>
+    internal static bool EffectiveAutoHide(MonitorDock? profile, bool mainAutoHide) => profile?.AutoHide ?? mainAutoHide;
+}

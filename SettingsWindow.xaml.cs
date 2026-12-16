@@ -159,6 +159,8 @@ public partial class SettingsWindow : Window
         ScreenTextHotkeyToggle.IsChecked = settings.ScreenTextHotkey;
         BluetoothToastToggle.IsChecked = settings.BluetoothToast;
         AccentFromWallpaperToggle.IsChecked = settings.AccentFromWallpaper;
+        MusicTintToggle.IsChecked = settings.MusicTint;
+        QuickStripToggle.IsChecked = settings.QuickSearchStrip;
         ModernAppIconsToggle.IsChecked = settings.ModernAppIcons;
         ShowSunStatus();
         PrayerAzanToggle.IsChecked = settings.PrayerAzan;
@@ -170,6 +172,13 @@ public partial class SettingsWindow : Window
         ShowDesktopWallpaper(settings);
         ShowWorkspaces(settings);
         ShowPlugins(settings);
+        ShowHotCorners();
+        ShowLowBattery();
+        ShowRadial();
+        ShowProfiles();
+        ShowMcp();
+        ShowAskAi();
+        ShowLens();
         BatterySaverAutoToggle.IsChecked = settings.BatterySaverAuto;
         DockhavenStartChoice.IsChecked = !settings.UseWindowsStart;
         WindowsStartChoice.IsChecked = settings.UseWindowsStart;
@@ -349,6 +358,8 @@ public partial class SettingsWindow : Window
             BluetoothToast = Pick(BluetoothToastToggle.IsChecked == true, shown.BluetoothToast, now.BluetoothToast),
             ModernAppIcons = Pick(ModernAppIconsToggle.IsChecked == true, shown.ModernAppIcons, now.ModernAppIcons),
             AccentFromWallpaper = Pick(AccentFromWallpaperToggle.IsChecked == true, shown.AccentFromWallpaper, now.AccentFromWallpaper),
+            MusicTint = Pick(MusicTintToggle.IsChecked == true, shown.MusicTint, now.MusicTint),
+            QuickSearchStrip = Pick(QuickStripToggle.IsChecked == true, shown.QuickSearchStrip, now.QuickSearchStrip),
             BatterySaver = Pick(BatterySaverToggle.IsChecked == true, shown.BatterySaver, now.BatterySaver),
             BatterySaverAuto = Pick(BatterySaverAutoToggle.IsChecked == true, shown.BatterySaverAuto, now.BatterySaverAuto),
             UseWindowsStart = Pick(WindowsStartChoice.IsChecked == true, shown.UseWindowsStart, now.UseWindowsStart),

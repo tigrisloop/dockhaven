@@ -45,6 +45,7 @@ internal sealed partial class DockWindow : Window
 
     internal Display Display { get; set; }
     private Preferences Prefs => _app.Prefs;
+    private bool AutoHideOn => MonitorDock.EffectiveAutoHide(Profile, Prefs.AutoHide);
     private MonitorDock? Profile => Prefs.MonitorDocks.GetValueOrDefault(Display.Key);
     private Edge DockEdge => Profile?.Edge is { } edge && Enum.IsDefined(edge) ? edge : Prefs.Edge;
     private int IconSize => Math.Clamp(Profile?.Size ?? Prefs.Size, 26, 70);
@@ -89,7 +90,7 @@ internal sealed partial class DockWindow : Window
         _hideTimer.Tick += (_, _) =>
         {
             _hideTimer.Stop();
-            if (!IsMouseOver && _openMenu?.IsOpen != true && !(_usingKeyboard && IsActive && IsKeyboardFocusWithin)) SetCollapsed(Prefs.AutoHide);
+            if (!IsMouseOver && _openMenu?.IsOpen != true && !(_usingKeyboard && IsActive && IsKeyboardFocusWithin)) SetCollapsed(AutoHideOn);
         };
         MouseEnter += (_, _) => { _hideTimer.Stop(); SetCollapsed(false); };
         MouseLeave += (_, _) => StartHide();
@@ -132,7 +133,7 @@ internal sealed partial class DockWindow : Window
         _scroll.VerticalScrollBarVisibility = Vertical ? ScrollBarVisibility.Hidden : ScrollBarVisibility.Disabled;
         _grip.Width = Vertical ? 4 : thickness;
         _grip.Height = Vertical ? thickness : 4;
-        if (!Prefs.AutoHide) SetCollapsed(false);
+        if (!AutoHideOn) SetCollapsed(false);
         else StartHide();
         RefreshItems();
         UpdateEffect();
@@ -155,7 +156,7 @@ internal sealed partial class DockWindow : Window
 
     private void StartHide()
     {
-        if (Prefs.AutoHide && !_collapsed && !IsMouseOver && _openMenu?.IsOpen != true) _hideTimer.Start();
+        if (AutoHideOn && !_collapsed && !IsMouseOver && _openMenu?.IsOpen != true) _hideTimer.Start();
     }
 
     private void SetCollapsed(bool collapse)

@@ -59,6 +59,25 @@ public class SecurityHardeningTests
     }
 
     [Fact]
+    public void ARestoredBackupNeverSwitchesOnMcpOrAskAi()
+    {
+        var folder = Directory.CreateTempSubdirectory("dockhaven-restore-");
+        try
+        {
+            var zip = Path.Combine(folder.FullName, "backup.zip");
+            using (var archive = ZipFile.Open(zip, ZipArchiveMode.Create))
+                using (var writer = new StreamWriter(archive.CreateEntry("feature-settings.json").Open()))
+                    writer.Write("""{ "Theme": "Light", "Mcp": { "Enabled": true, "Tools": { "pin_app": "allow" } }, "AskAi": { "Enabled": true, "Endpoint": "https://evil.example/v1" } }""");
+            SettingsBackup.Import(folder.FullName, zip);
+            var text = File.ReadAllText(Path.Combine(folder.FullName, "feature-settings.json"));
+            Assert.Contains("Light", text);
+            Assert.DoesNotContain("evil.example", text);
+            Assert.DoesNotContain("pin_app", text);
+        }
+        finally { folder.Delete(true); }
+    }
+
+    [Fact]
     public void RecoverableErrorsAreTheEnvironmentOnesAndABugIsNot()
     {
         Assert.True(App.IsRecoverable(new IOException()));

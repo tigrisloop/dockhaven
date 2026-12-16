@@ -105,6 +105,7 @@ public sealed class DesktopsWidget : DockWidget
         Add("DeskNext", "IconChevronRight", () => Press(VkLWin, VkControl, VkRight));
         Add("DeskNew", "IconPlus", () => Press(VkLWin, VkControl, VkD));
         Add("DeskTaskView", "IconLayout", () => Press(VkLWin, VkTab));
+        Add("DeskOverview", "IconApps", () => { _popup.Close(); DesktopsOverviewWindow.Toggle((Application.Current as App)?.Tracker?.Snapshot ?? []); });
         _card.Children.Add(grid);
     }
 

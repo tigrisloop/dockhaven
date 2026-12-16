@@ -70,6 +70,15 @@ internal static class SettingsBackup
             foreach (var child in array.OfType<System.Text.Json.Nodes.JsonNode>()) Scrub(child);
     }
 
+    /// <summary>A file someone else made must not switch on the MCP server (and its "allow" tools) or point Ask AI at another address: those stay as set on this PC.</summary>
+    private static byte[] WithoutOutsideAccess(byte[] bytes)
+    {
+        if (System.Text.Json.Nodes.JsonNode.Parse(bytes) is not System.Text.Json.Nodes.JsonObject root) return bytes;
+        foreach (var key in root.Select(p => p.Key).ToList())
+            if (key.Equals("Mcp", StringComparison.OrdinalIgnoreCase) || key.Equals("AskAi", StringComparison.OrdinalIgnoreCase)) root.Remove(key);
+        return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+    }
+
     /// <summary>Restores a backup into <paramref name="directory"/>. The current files are first copied to a "backup-before-restore" folder.</summary>
     public static int Import(string directory, string zipPath)
     {
@@ -89,7 +98,7 @@ internal static class SettingsBackup
             if (stream.ReadByte() != -1) throw new InvalidDataException("A settings file exceeds its declared size.");
             using var _ = JsonDocument.Parse(bytes);
             // A backup is shared between people: it must never bring a command line or a script into the dock.
-            contents[name] = ShortcutPolicy.Clean(bytes);
+            contents[name] = name == "feature-settings.json" ? WithoutOutsideAccess(ShortcutPolicy.Clean(bytes)) : ShortcutPolicy.Clean(bytes);
         }
         if (contents.Count == 0) throw new InvalidDataException("This file holds no Dockhaven settings.");
         var safety = Path.Combine(directory, "backup-before-restore");

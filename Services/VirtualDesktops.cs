@@ -117,6 +117,70 @@ public static class VirtualDesktops
 
     [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
 
+    /// <summary>One virtual desktop: its id (32 hex digits) and the name Windows keeps for it (empty when it has none).</summary>
+    public sealed record Desktop(string Id, string Name);
+
+    /// <summary>
+    /// Every desktop in order, from the registry (read only, the same place on Windows 10 and 11): ids, and the names set in Task View.
+    /// Empty when Windows does not say. No undocumented interface is used.
+    /// </summary>
+    public static IReadOnlyList<Desktop> List()
+    {
+        try
+        {
+            const string root = @"Software\Microsoft\Windows\CurrentVersion\Explorer\VirtualDesktops";
+            using var key = Registry.CurrentUser.OpenSubKey(root);
+            if (key?.GetValue("VirtualDesktopIDs") is not byte[] ids || ids.Length < 16 || ids.Length % 16 != 0) return [];
+            var list = new List<Desktop>();
+            for (var offset = 0; offset < ids.Length && list.Count < 20; offset += 16)
+            {
+                var guid = new Guid(ids.AsSpan(offset, 16));
+                using var named = key.OpenSubKey(@"Desktops\{" + guid.ToString().ToUpperInvariant() + "}");
+                list.Add(new Desktop(guid.ToString("N"), (named?.GetValue("Name") as string)?.Trim() ?? ""));
+            }
+            return list;
+        }
+        catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>The desktop a window is on (32 hex digits), or null when Windows does not say.</summary>
+    public static string? DesktopOf(nint window)
+    {
+        try { return Manager is { } manager && manager.GetWindowDesktopId(window, out var id) == 0 && id != Guid.Empty ? id.ToString("N") : null; }
+        catch (COMException) { return null; }
+    }
+
+    /// <summary>How to get from desktop <paramref name="current"/> to <paramref name="target"/> (both from 0): right or left, and how many steps.</summary>
+    public static (bool Right, int Steps) SwitchSteps(int current, int target) => (target > current, Math.Abs(target - current));
+
+    [DllImport("user32.dll")] private static extern void keybd_event(byte key, byte scan, uint flags, nuint extra);
+
+    /// <summary>
+    /// Switches to desktop <paramref name="target"/> (from 0) with Win+Ctrl+Left/Right, once per step. Windows has no public call for this and the
+    /// internal interfaces change between builds, so the shortcut Windows itself documents is used on every build. False when the current desktop is unknown.
+    /// </summary>
+    public static bool SwitchTo(int target)
+    {
+        if (Read() is not { } now || target < 0 || target >= now.Count) return false;
+        var (right, steps) = SwitchSteps(now.Current - 1, target);
+        const byte win = 0x5B, control = 0x11, left = 0x25, rightKey = 0x27;
+        const uint up = 0x2;
+        for (var i = 0; i < steps; i++)
+        {
+            var arrow = right ? rightKey : left;
+            keybd_event(win, 0, 0, 0);
+            keybd_event(control, 0, 0, 0);
+            keybd_event(arrow, 0, 0, 0);
+            keybd_event(arrow, 0, up, 0);
+            keybd_event(control, 0, up, 0);
+            keybd_event(win, 0, up, 0);
+        }
+        return true;
+    }
+
 #if DEBUG
     internal static bool MoveProbeToAnotherDesktop(nint window)
     {

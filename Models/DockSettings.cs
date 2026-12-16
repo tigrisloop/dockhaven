@@ -156,7 +156,25 @@ public sealed record DockSettings(
     // Closing a window from the dock (preview card, "Close windows") plays it shrinking into its tile. Off by default; needs the genie effect.
     bool CloseAnimation = false,
     // Looks imported from theme files (colours only; checked again every time the settings load). Null: none.
-    IReadOnlyList<Dockhaven.Services.ThemeFile>? CustomThemes = null)
+    IReadOnlyList<Dockhaven.Services.ThemeFile>? CustomThemes = null,
+    // Hot corners: hold the pointer in a screen corner to run an action. Off by default. Null: off.
+    HotCornerSettings? HotCorners = null,
+    // The accent follows the album art while music plays. Off by default; the wallpaper accent or the normal accent comes back when it stops.
+    bool MusicTint = false,
+    // Quick Search shows a strip with the weather, the music playing and the next prayer while the box is empty. Off by default.
+    bool QuickSearchStrip = false,
+    // A message when a device battery (laptop, Bluetooth) falls to this percent. 0 = off (default).
+    int LowBatteryAlert = 0,
+    // The radial menu: up to 8 items as "action:id", "workspace:id" or "app:path". Null: the built-in actions.
+    IReadOnlyList<string>? RadialItems = null,
+    // Smart Dock Profiles: named sets of the dock's own pins, chosen by hand or by display, Wi-Fi name or time of day. Off by default.
+    DockProfileSettings? DockProfiles = null,
+    // The Dockhaven MCP server (lets an AI app such as Claude control the dock, tool by tool). Off by default; every tool is off until switched on.
+    Dockhaven.Services.Mcp.McpSettings? Mcp = null,
+    // Ask AI about the window in front (Alt+Shift+A). Off by default; the key is kept apart in a DPAPI file, never here.
+    Dockhaven.Services.Ai.AskAiSettings? AskAi = null,
+    // Glass style "Lens": the dock edges bend what is behind them (pixel shader). Off by default ("Classic").
+    Dockhaven.Services.LensSettings? GlassLens = null)
 {
     /// <summary>Animations as they really run: off while the battery saver is active.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

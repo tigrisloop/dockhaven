@@ -3,6 +3,7 @@ using System.Windows;
 using Dockhaven.Files;
 using Dockhaven.Models;
 using Dockhaven.Services;
+using Dockhaven.Services.Widgets;
 
 namespace Dockhaven;
 
@@ -15,6 +16,11 @@ public partial class App
     private MainWindow? _featureDock;
     private SunTheme? _sunTheme;
     private WallpaperAccentWatcher? _accentWatcher;
+    private HotCornerHost? _hotCorners;
+    private MusicTintWatcher? _musicTint;
+    private LowBatteryWatcher? _lowBattery;
+    private Dockhaven.Services.Mcp.McpHost? _mcp;
+    internal DockProfileHost? DockProfiles { get; private set; }
     /// <summary>Look at the sun again (the saved city or the switch changed).</summary>
     internal void RefreshSunTheme() => _sunTheme?.Refresh();
     private bool _exiting;
@@ -111,9 +117,15 @@ public partial class App
         UiText.Current.SetLanguage(Prefs.Arabic ? AppLanguage.Arabic : features.Current.Language);
         GlassQuality.Set(features.Current.GlassQuality);
         ThemeManager.AccentFromWallpaper = features.Current.AccentFromWallpaper;
+        ThemeManager.MusicTint = features.Current.MusicTint;
         ThemeManager.Apply(AutoTheme.Effective(features.Current), features.Current.SurfaceOpacity, features.Current.Style);
         _sunTheme ??= new SunTheme(features, () => Prefs.PrayerLocation);
         _accentWatcher ??= new WallpaperAccentWatcher(features);
+        _hotCorners ??= new HotCornerHost(features);
+        _musicTint ??= new MusicTintWatcher(features);
+        _lowBattery ??= new LowBatteryWatcher(features);
+        DockProfiles ??= new DockProfileHost(features);
+        _mcp ??= new Dockhaven.Services.Mcp.McpHost(features);
         features.Changed += (_, _) => SyncBluetoothToast();
         SyncBluetoothToast();
         var dock = new MainWindow(features);

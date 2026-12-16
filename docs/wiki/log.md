@@ -8,3 +8,4 @@
 - 2026-12-15: Phase 2: SystemCommands, WebSearchKeywords, KeepAwake, AlwaysOnTop, ProcessTermination, notification counts; CHANGELOG.md created.
 - 2026-12-15: Phase 3: sun theme, theme files, rules, groups, stacks, scenes, Control Center layout, modern icons; see release notes.
 - 2026-12-15: Phase 4: Workspaces and the declarative plugin SDK; final security pass added to docs/security-review-1.1.8.md.
+- 2026-12-16: Phase 3: MCP server, Ask AI; phone bridge and global menu left out (ADR 0003, global-menu-spike).

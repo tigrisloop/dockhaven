@@ -232,6 +232,12 @@ public sealed class QuickSearchWindow : OverlayWindow
         field.Padding = new Thickness(18, 14, 18, 14);
         var column = new StackPanel();
         column.Children.Add(field);
+        // The strip (weather, now playing, next prayer) shows while the box is empty; it gives the room back as soon as results appear.
+        if (((App)Application.Current).FeaturePreferences.Current.QuickSearchStrip)
+        {
+            _strip = new QuickSearchStrip();
+            column.Children.Add(_strip);
+        }
         _results.Margin = new Thickness(8, 0, 8, 8);
         column.Children.Add(_results);
         column.Children.Add(_resultAnnouncement);
@@ -253,6 +259,7 @@ public sealed class QuickSearchWindow : OverlayWindow
         _debounce.Tick += (_, _) => Query();
         box.TextChanged += (_, _) =>
         {
+            if (_strip is not null) _strip.Visibility = box.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             _chosenResult = null;
             _debounce.Stop();
             _debounce.Start();
@@ -288,8 +295,12 @@ public sealed class QuickSearchWindow : OverlayWindow
         base.OnClosed(e);
     }
 
+    private QuickSearchStrip? _strip;
+
     private void StopSearch()
     {
+        _strip?.Dispose();
+        _strip = null;
         _debounce.Stop();
         _indexing?.Cancel();
         _files = null;

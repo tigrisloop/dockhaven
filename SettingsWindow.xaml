@@ -273,6 +273,21 @@
                                           AutomationProperties.Name="{local:Loc AccentFromWallpaper}" AutomationProperties.HelpText="{local:Loc AccentFromWallpaperHelp}" />
                                 <TextBlock Text="{local:Loc AccentFromWallpaper}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc AccentFromWallpaperHelp}" />
                             </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc LowBatteryAlert}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc LowBatteryAlertHelp}" />
+                                <TextBlock Text="{local:Loc LowBatteryAlertHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,6" />
+                                <ComboBox x:Name="LowBatteryBox" HorizontalAlignment="Left" MinWidth="160" AutomationProperties.Name="{local:Loc LowBatteryAlert}" />
+                            </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="QuickStripToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc QuickStrip}" AutomationProperties.HelpText="{local:Loc QuickStripHelp}" />
+                                <TextBlock Text="{local:Loc QuickStrip}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc QuickStripHelp}" />
+                            </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="MusicTintToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc MusicTint}" AutomationProperties.HelpText="{local:Loc MusicTintHelp}" />
+                                <TextBlock Text="{local:Loc MusicTint}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc MusicTintHelp}" />
+                            </DockPanel></Border>
                             <Border Style="{StaticResource SettingsChoiceRow}"><StackPanel>
                                 <DockPanel Margin="0,0,0,6">
                                     <Button DockPanel.Dock="Right" Content="{local:Loc ShuffleTheme}" Style="{StaticResource SettingsButton}"
@@ -437,6 +452,36 @@
                                             AutomationProperties.Name="{local:Loc PluginsRefresh}" />
                                 </WrapPanel>
                                 <StackPanel x:Name="PluginList" />
+                            </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc HotCorners}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc HotCornersHelp}" />
+                                <TextBlock Text="{local:Loc HotCornersHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
+                                <StackPanel x:Name="HotCornerPanel" />
+                            </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc McpServer}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc McpHelp}" />
+                                <TextBlock Text="{local:Loc McpHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
+                                <StackPanel x:Name="McpPanel" />
+                            </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc LensTitle}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc LensHelp}" />
+                                <TextBlock Text="{local:Loc LensHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
+                                <StackPanel x:Name="LensPanel" />
+                            </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc AskAi}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc AskAiHelp}" />
+                                <TextBlock Text="{local:Loc AskAiHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
+                                <StackPanel x:Name="AskAiPanel" />
+                            </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc Profiles}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc ProfilesHelp}" />
+                                <TextBlock Text="{local:Loc ProfilesHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
+                                <StackPanel x:Name="ProfilesPanel" />
+                            </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc RadialMenu}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc RadialMenuHelp}" />
+                                <TextBlock Text="{local:Loc RadialMenuHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
+                                <StackPanel x:Name="RadialPanel" />
                             </StackPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="DropOnItemsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"

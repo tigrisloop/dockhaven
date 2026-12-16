@@ -229,7 +229,7 @@ public sealed partial class ControlCenter : EdgePanel
     {
         if (!_radios.HasBluetooth) return;
         IReadOnlyList<DeviceBattery> found;
-        try { found = await BluetoothBatteries.ReadAsync(); }
+        try { found = await DeviceBatteryHub.ReadAsync(); }
         catch (Exception ex) when (ex is COMException or InvalidOperationException or UnauthorizedAccessException) { found = []; }
         if (found.SequenceEqual(_devices)) return;
         _devices = found;
@@ -242,7 +242,7 @@ public sealed partial class ControlCenter : EdgePanel
         list.Children.Add(Ui.Text(UiText.Get("CcCard_devices"), 12.5, FontWeights.SemiBold));
         foreach (var device in _devices.Take(6))
         {
-            var icon = Ui.Icon(device.Kind switch { "mouse" => "IconMouse", "keyboard" => "IconKeyboard", "headphones" => "IconHeadphones", _ => "IconBluetooth" }, 15);
+            var icon = Ui.Icon(device.Kind switch { "mouse" => "IconMouse", "keyboard" => "IconKeyboard", "headphones" => "IconHeadphones", "laptop" => "IconBattery", _ => "IconBluetooth" }, 15);
             icon.Margin = new Thickness(0, 0, 10, 0);
             var name = Ui.Text(device.Name, 12, brushKey: "TextPrimary");
             name.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -400,7 +400,28 @@ public sealed partial class ControlCenter : EdgePanel
             if (_shownVolume is { } was) _shownVolume = was with { Volume = (float)(value / 100), Muted = value > 0 ? false : was.Muted };
         });
         _volumeSlider = slider;
-        return SliderCard(UiText.Get("CcVolume"), state?.DeviceName, mute, slider);
+        return SliderCard(UiText.Get("CcVolume"), state?.DeviceName, mute, slider, ShowOutputMenu);
+    }
+
+    /// <summary>Menu of the active outputs; picking one makes it the default. Read again on every click, so a plugged-in headset is there.</summary>
+    private void ShowOutputMenu(FrameworkElement anchor)
+    {
+        var outputs = AudioOutputs.List(out var problem);
+        var menu = new ContextMenu { PlacementTarget = anchor, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        if (outputs.Count == 0) menu.Items.Add(new MenuItem { Header = UiText.Get(problem is null ? "AudioOutputNone" : "AudioOutputError"), IsEnabled = false });
+        foreach (var output in outputs)
+        {
+            var item = new MenuItem { Header = output.Name, IsChecked = output.IsDefault };
+            System.Windows.Automation.AutomationProperties.SetName(item, output.Name);
+            var id = output.Id;
+            item.Click += (_, _) =>
+            {
+                if (AudioOutputs.SetDefault(id) is { } failure) { AppLog.Write("Audio output switch failed: " + failure); Ui.ShowHud("IconVolume", UiText.Get("AudioOutputError")); }
+                else Rebuild();
+            };
+            menu.Items.Add(item);
+        }
+        menu.IsOpen = true;
     }
 
     private FrameworkElement BrightnessCard(int level)
@@ -416,7 +437,7 @@ public sealed partial class ControlCenter : EdgePanel
         return SliderCard(UiText.Get("CcBrightness"), null, icon, slider);
     }
 
-    private FrameworkElement SliderCard(string title, string? detail, FrameworkElement icon, Slider slider)
+    private FrameworkElement SliderCard(string title, string? detail, FrameworkElement icon, Slider slider, Action<FrameworkElement>? detailClick = null)
     {
         var header = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
         if (!string.IsNullOrWhiteSpace(detail))
@@ -424,8 +445,17 @@ public sealed partial class ControlCenter : EdgePanel
             var device = Ui.Text(detail, 11, brushKey: "TextSecondary");
             device.TextTrimming = TextTrimming.CharacterEllipsis;
             device.MaxWidth = 170;
-            DockPanel.SetDock(device, Dock.Right);
-            header.Children.Add(device);
+            FrameworkElement shown = device;
+            if (detailClick is not null)
+            {
+                var button = new Button { Content = device, Background = System.Windows.Media.Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(4, 0, 4, 0), Cursor = System.Windows.Input.Cursors.Hand };
+                System.Windows.Automation.AutomationProperties.SetName(button, UiText.Get("AudioOutputChoose") + ": " + detail);
+                button.ToolTip = UiText.Get("AudioOutputChoose");
+                button.Click += (_, _) => detailClick(button);
+                shown = button;
+            }
+            DockPanel.SetDock(shown, Dock.Right);
+            header.Children.Add(shown);
         }
         header.Children.Add(Ui.Text(title, 12.5, FontWeights.SemiBold));
         var row = new DockPanel();

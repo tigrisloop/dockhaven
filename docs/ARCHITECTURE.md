@@ -29,6 +29,12 @@ Workspaces (`Workspaces.cs`, `MainWindow.Workspaces.cs`, `SettingsWindow.Workspa
 
 Win32 and COM calls are written with P/Invoke next to the feature that needs them.
 
+## 1.1.9 additions
+- `Services/Mcp/` the MCP server: `McpServer` (protocol and permissions), `McpTransport` (stdio bridge and the user-only named pipe), `McpHost` (the running app's side). See `docs/MCP.md`, ADR 0002.
+- `Services/Ai/AskAi.cs` and `AskAiWindow.cs`: Ask AI. Pure rules and the HTTP client are separate from the window. ADR 0004.
+- `Services/HotCornerEngine.cs`, `HotCornerHost.cs`; `RadialMenu.cs`, `Services/RadialMenuModel.cs`; `DesktopsOverview.cs`; `Models/DockProfiles.cs`, `Services/DockProfileLogic.cs`, `DockProfileHost.cs`; `Services/AudioOutputs.cs`; `Services/MusicTint.cs`; `Services/KeyboardLayouts.cs`.
+- Left out: phone bridge (ADR 0003), global menu bar (`docs/wiki/global-menu-spike.md`).
+
 ## Text and languages
 
 `Services/UiText.cs` and `UiText.Arabic.cs` hold English, Turkish and Arabic. Other languages are `Assets/Lang/<code>.json`, which fall back to English. The languages are the `[Language]` lines on `AppLanguage` (code, own name, right-to-left flag); every right-to-left language mirrors the layout. Counts go through `UiText.Plural`, which uses the CLDR rules in `Services/PluralRules.cs`. `tools/translate.py` makes machine-translated drafts.
