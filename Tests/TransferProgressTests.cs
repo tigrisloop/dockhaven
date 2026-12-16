@@ -5,6 +5,8 @@ namespace Dockhaven.Tests;
 
 public class TransferProgressTests
 {
+    public TransferProgressTests() => TransferList.DispatcherSource = () => null;
+
     [Theory]
     [InlineData(0, false, 3, 3, true, TransferState.Done)]
     [InlineData(0, false, 3, 3, false, TransferState.Done)]

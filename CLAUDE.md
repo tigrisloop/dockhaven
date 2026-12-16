@@ -20,5 +20,4 @@
 
 ## Gotchas
 - `Dockhaven.exe --check` opens real windows and moves real windows. NEVER run it against the running dock. Run it from a published folder with `LOCALAPPDATA` pointed at a temp folder (settings live in %LOCALAPPDATA%\Dockhaven).
-- The full `dotnet test` run sometimes aborts with "Test host process crashed" (TransferProgressTests, known). Rerun.
 - Git: never commit to main, never tag, never push without being asked.

@@ -62,6 +62,9 @@ internal static class TransferList
     private static readonly object Gate = new();
     private static DispatcherTimer? _cleanup;
 
+    /// <summary>Where updates are shown. Tests set it to null: the test host's Application belongs to a thread that no longer pumps messages.</summary>
+    internal static Func<Dispatcher?> DispatcherSource { get; set; } = () => Application.Current?.Dispatcher;
+
     internal static event Action<TransferProgress>? Changed;
     internal static event Action<TransferProgress>? Removed;
 
@@ -96,7 +99,7 @@ internal static class TransferList
             Changed?.Invoke(job);
             if (!job.IsActive) ScheduleCleanup();
         }
-        var dispatcher = Application.Current?.Dispatcher;
+        var dispatcher = DispatcherSource();
         if (dispatcher is null || dispatcher.CheckAccess()) Apply();
         else if (dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished) return; // nothing is left to show it
         else
@@ -121,7 +124,7 @@ internal static class TransferList
 
     private static void ScheduleCleanup()
     {
-        if (Application.Current?.Dispatcher is not { } dispatcher) return;
+        if (DispatcherSource() is not { } dispatcher) return;
         _cleanup ??= new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromSeconds(1) };
         _cleanup.Tick -= Tick;
         _cleanup.Tick += Tick;
