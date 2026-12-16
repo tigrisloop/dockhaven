@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 1.1.8 (unreleased)
+## 1.1.8 (2026-12-16)
 
 ### Added
 - Quick Search and the Start menu search every Windows Settings page, Control Panel item and Windows tool from one catalog, with names in 37 languages.
