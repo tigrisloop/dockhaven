@@ -91,10 +91,10 @@ public partial class StartMenuWindow : Window
             Shortcut("StartTaskManager", "taskmgr.exe", "IconActivity", "Task Manager إدارة المهام Görev Yöneticisi"),
             Shortcut("StartDownloads", "shell:Downloads", "IconArrowDown", "Downloads التنزيلات İndirilenler")
         ];
-        // Explorer and Downloads plus every Windows Settings page, Control Panel item and tool that exists on this PC (the one catalog Quick Search uses too).
+        // The Start shortcuts (Explorer, Control Panel, Settings, Task Manager, Downloads) plus every Windows Settings page, Control Panel item and tool that exists on this PC (the one catalog Quick Search uses too).
         _settings =
         [
-            shortcuts[0], shortcuts[4],
+            .. shortcuts,
             .. SettingsCatalog.Available().Select(item => new Entry(item.Name, () => Ui.Open(item.Target), Aliases: item.AliasText,
                 Glyph: (Geometry)Application.Current.FindResource(item.Icon), Target: item.Target, Kind: SettingsCatalog.KindLabel(item.Kind))),
             // Lock, sleep, restart... run only when the row is chosen (Enter or a click), and ask first when they close work or delete.
