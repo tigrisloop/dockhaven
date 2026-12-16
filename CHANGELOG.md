@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.9 (unreleased)
+## 1.1.9 (2026-12-16)
 
 ### Added
 - Hot corners: move the pointer into a screen corner and hold to open the launcher, show the desktop, the overview, Quick Search, the desktops view, the radial menu or lock the PC. Off by default.
