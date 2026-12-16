@@ -173,7 +173,7 @@ dotnet publish -c Release -p:PublishProfile=WindowsLightweight # needs the .NET 
 Build the installer with [Inno Setup 6](https://jrsoftware.org/isinfo.php):
 
 ```powershell
-ISCC.exe /DAppVersion=1.1.1 "/DSourceDir=<publish folder>" "/DOutDir=<output folder>" installer\Dockhaven.iss
+ISCC.exe /DAppVersion=1.1.8 "/DSourceDir=<publish folder>" "/DOutDir=<output folder>" installer\Dockhaven.iss
 ```
 
 ### Tests
@@ -197,8 +197,8 @@ The report ends with `PASS all checks` when everything works. Some checks need a
 Set the version in `Dockhaven.csproj`, `installer/Dockhaven.iss` and the `ISCC` line above, commit, then tag and push (the tag must match the version and point at a commit on `main`):
 
 ```powershell
-git tag -a v1.1.1 -m "Dockhaven 1.1.1"
-git push origin main v1.1.1
+git tag -a v1.1.8 -m "Dockhaven 1.1.8"
+git push origin main v1.1.8
 ```
 
 The [release workflow](.github/workflows/release.yml) compiles the installer from the self-contained build, runs the updater checks, and publishes the single setup file (installed or portable, chosen on its first page) to GitHub Releases. For a local portable copy, keep `Dockhaven.exe` and `Dockhaven Recovery.exe` together from the same build.
