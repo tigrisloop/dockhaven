@@ -28,7 +28,7 @@ internal static class SettingsCatalog
     [
         new("settings", SettingsKind.WindowsSettings, "ms-settings:", "IconSettings", "settings|ayarlar|الإعدادات|options"),
         new("system_about", SettingsKind.WindowsSettings, "ms-settings:about", "IconCpu", "about|pc name|specs|device name|version|build|hakkında|معلومات الجهاز|اسم الجهاز"),
-        new("display", SettingsKind.WindowsSettings, "ms-settings:display", "IconMonitor", "screen|monitor|resolution|scale|refresh rate|ekran ayarları|الدقة|شاشة|display settings"),
+        new("display", SettingsKind.WindowsSettings, "ms-settings:display", "IconMonitor", "display|screen|monitor|resolution|scale|refresh rate|ekran ayarları|الدقة|شاشة|display settings"),
         new("sound", SettingsKind.WindowsSettings, "ms-settings:sound", "IconVolume", "audio|volume|speakers|microphone|output|input|ses ayarları|السماعات|الميكروفون|sound settings"),
         new("volume_mixer", SettingsKind.WindowsSettings, "ms-settings:apps-volumemixer", "IconMixer", "app volume|per app|ses düzeyi|مستوى الصوت", 22000),
         new("notifications", SettingsKind.WindowsSettings, "ms-settings:notifications", "IconBell", "notification settings|bildirim ayarları|alerts|تنبيهات"),

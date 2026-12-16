@@ -113,4 +113,13 @@ public class SettingsCatalogTests : IDisposable
         Assert.Empty(SettingsCatalog.Find("--", CultureInfo.InvariantCulture.CompareInfo, SettingsCatalog.All));
         Assert.Empty(SettingsCatalog.Find("devmgmt.msc & cmd.exe", CultureInfo.InvariantCulture.CompareInfo, SettingsCatalog.All));
     }
+
+    [Fact]
+    public void UppercaseDisplayFindsTheDisplayPageFirstInTurkishToo()
+    {
+        // Found by the desktop suite: "display" was only a prefix of three aliases (display language, color management), so the shortest title won.
+        var compare = System.Globalization.CultureInfo.GetCultureInfo("tr-TR").CompareInfo;
+        var first = SettingsCatalog.Find("DISPLAY", compare).OrderBy(m => m.Rank).ThenBy(m => m.Title.Length).First();
+        Assert.Equal("ms-settings:display", first.Item.Target);
+    }
 }
