@@ -1485,5 +1485,11 @@
  "DesktopsAppCount": "{0} aplicații",
  "DesktopsCurrent": "curent",
  "HotAction_desktops": "Prezentare generală a desktopurilor",
- "DeskOverview": "Prezentare generală a desktopurilor"
+ "DeskOverview": "Prezentare generală a desktopurilor",
+ "RadialEmpty": "Meniul radial nu are elemente (adăugați unele în Setări)",
+ "HotAction_radial": "Meniu radial",
+ "RadialMenu": "Meniu radial (Alt+Shift+R)",
+ "RadialMenuHelp": "Până la 8 articole: acțiuni, spații de lucru și programe fixate. Deplasați-vă către un articol și faceți clic sau apăsați pe numărul acestuia.",
+ "RadialSlot": "Elementul {0}",
+ "RadialNone": "(gol)"
 }

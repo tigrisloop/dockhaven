@@ -1475,5 +1475,11 @@
  "DesktopsAppCount": "{0} ایپس",
  "DesktopsCurrent": "موجودہ",
  "HotAction_desktops": "ڈیسک ٹاپس کا جائزہ",
- "DeskOverview": "ڈیسک ٹاپس کا جائزہ"
+ "DeskOverview": "ڈیسک ٹاپس کا جائزہ",
+ "RadialEmpty": "ریڈیل مینو میں کوئی آئٹم نہیں ہے (کچھ سیٹنگز میں شامل کریں)",
+ "HotAction_radial": "ریڈیل مینو",
+ "RadialMenu": "ریڈیل مینو (Alt+Shift+R)",
+ "RadialMenuHelp": "8 آئٹمز تک: ایکشن، ورک اسپیس اور پن کیے ہوئے پروگرام۔ کسی آئٹم کی طرف بڑھیں اور کلک کریں، یا اس کا نمبر دبائیں۔",
+ "RadialSlot": "آئٹم {0}",
+ "RadialNone": "(خالی)"
 }

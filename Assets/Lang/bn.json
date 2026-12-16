@@ -1474,5 +1474,11 @@
  "DesktopsAppCount": "{0} অ্যাপ",
  "DesktopsCurrent": "বর্তমান",
  "HotAction_desktops": "ডেস্কটপ ওভারভিউ",
- "DeskOverview": "ডেস্কটপ ওভারভিউ"
+ "DeskOverview": "ডেস্কটপ ওভারভিউ",
+ "RadialEmpty": "রেডিয়াল মেনুতে কোন আইটেম নেই (সেটিংসে কিছু যোগ করুন)",
+ "HotAction_radial": "রেডিয়াল মেনু",
+ "RadialMenu": "রেডিয়াল মেনু (Alt+Shift+R)",
+ "RadialMenuHelp": "8টি আইটেম পর্যন্ত: অ্যাকশন, ওয়ার্কস্পেস এবং পিন করা প্রোগ্রাম। একটি আইটেমের দিকে যান এবং ক্লিক করুন বা এর নম্বর টিপুন।",
+ "RadialSlot": "আইটেম {0}",
+ "RadialNone": "(খালি)"
 }

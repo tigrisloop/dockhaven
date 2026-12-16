@@ -1474,5 +1474,11 @@
  "DesktopsAppCount": "{0} ứng dụng",
  "DesktopsCurrent": "hiện tại",
  "HotAction_desktops": "Tổng quan về máy tính để bàn",
- "DeskOverview": "Tổng quan về máy tính để bàn"
+ "DeskOverview": "Tổng quan về máy tính để bàn",
+ "RadialEmpty": "Menu xuyên tâm không có mục nào (thêm một số mục trong Cài đặt)",
+ "HotAction_radial": "Trình đơn xuyên tâm",
+ "RadialMenu": "Menu xuyên tâm (Alt+Shift+R)",
+ "RadialMenuHelp": "Tối đa 8 mục: hành động, không gian làm việc và chương trình được ghim. Di chuyển tới một mục và nhấp vào hoặc nhấn số của mục đó.",
+ "RadialSlot": "Mục {0}",
+ "RadialNone": "(trống)"
 }

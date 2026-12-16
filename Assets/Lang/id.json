@@ -1465,5 +1465,11 @@
  "DesktopsAppCount": "{0} aplikasi",
  "DesktopsCurrent": "saat ini",
  "HotAction_desktops": "Ikhtisar desktop",
- "DeskOverview": "Ikhtisar desktop"
+ "DeskOverview": "Ikhtisar desktop",
+ "RadialEmpty": "Menu radial tidak memiliki item (tambahkan beberapa di Pengaturan)",
+ "HotAction_radial": "Menu radial",
+ "RadialMenu": "Menu radial (Alt+Shift+R)",
+ "RadialMenuHelp": "Hingga 8 item: tindakan, ruang kerja, dan program yang disematkan. Bergerak menuju item dan klik, atau tekan nomornya.",
+ "RadialSlot": "Barang {0}",
+ "RadialNone": "(kosong)"
 }

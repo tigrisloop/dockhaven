@@ -1485,5 +1485,11 @@
  "DesktopsAppCount": "{0} aplikací",
  "DesktopsCurrent": "aktuální",
  "HotAction_desktops": "Přehled stolních počítačů",
- "DeskOverview": "Přehled stolních počítačů"
+ "DeskOverview": "Přehled stolních počítačů",
+ "RadialEmpty": "Radiální nabídka neobsahuje žádné položky (některé přidejte v Nastavení)",
+ "HotAction_radial": "Radiální menu",
+ "RadialMenu": "Radiální nabídka (Alt+Shift+R)",
+ "RadialMenuHelp": "Až 8 položek: akce, pracovní plochy a připnuté programy. Přejděte k položce a klikněte nebo stiskněte její číslo.",
+ "RadialSlot": "Položka {0}",
+ "RadialNone": "(prázdný)"
 }

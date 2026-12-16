@@ -1475,5 +1475,11 @@
  "DesktopsAppCount": "{0} aplicaciones",
  "DesktopsCurrent": "actual",
  "HotAction_desktops": "Descripción general de los escritorios",
- "DeskOverview": "Descripción general de los escritorios"
+ "DeskOverview": "Descripción general de los escritorios",
+ "RadialEmpty": "El menú radial no tiene elementos (agregue algunos en Configuración)",
+ "HotAction_radial": "Menú radial",
+ "RadialMenu": "Menú radial (Alt+Mayús+R)",
+ "RadialMenuHelp": "Hasta 8 elementos: acciones, espacios de trabajo y programas anclados. Muévase hacia un elemento y haga clic o presione su número.",
+ "RadialSlot": "Artículo {0}",
+ "RadialNone": "(vacío)"
 }

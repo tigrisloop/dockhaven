@@ -1474,5 +1474,11 @@
  "DesktopsAppCount": "{0} app",
  "DesktopsCurrent": "corrente",
  "HotAction_desktops": "Panoramica dei desktop",
- "DeskOverview": "Panoramica dei desktop"
+ "DeskOverview": "Panoramica dei desktop",
+ "RadialEmpty": "Il menu radiale non ha elementi (aggiungi alcuni in Impostazioni)",
+ "HotAction_radial": "Menù radiale",
+ "RadialMenu": "Menu radiale (Alt+Maiusc+R)",
+ "RadialMenuHelp": "Fino a 8 elementi: azioni, aree di lavoro e programmi aggiunti. Spostarsi verso un elemento e fare clic oppure premere il relativo numero.",
+ "RadialSlot": "Articolo {0}",
+ "RadialNone": "(vuoto)"
 }

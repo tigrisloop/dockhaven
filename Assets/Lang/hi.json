@@ -1475,5 +1475,11 @@
  "DesktopsAppCount": "{0} ऐप्स",
  "DesktopsCurrent": "वर्तमान",
  "HotAction_desktops": "डेस्कटॉप सिंहावलोकन",
- "DeskOverview": "डेस्कटॉप सिंहावलोकन"
+ "DeskOverview": "डेस्कटॉप सिंहावलोकन",
+ "RadialEmpty": "रेडियल मेनू में कोई आइटम नहीं है (सेटिंग्स में कुछ जोड़ें)",
+ "HotAction_radial": "रेडियल मेनू",
+ "RadialMenu": "रेडियल मेनू (Alt+Shift+R)",
+ "RadialMenuHelp": "अधिकतम 8 आइटम: क्रियाएँ, कार्यस्थान और पिन किए गए प्रोग्राम। किसी आइटम की ओर बढ़ें और क्लिक करें, या उसका नंबर दबाएँ।",
+ "RadialSlot": "आइटम {0}",
+ "RadialNone": "(खाली)"
 }

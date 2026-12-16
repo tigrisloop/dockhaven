@@ -1485,5 +1485,11 @@
  "DesktopsAppCount": "{0} programos",
  "DesktopsCurrent": "srovė",
  "HotAction_desktops": "Stalinių kompiuterių apžvalga",
- "DeskOverview": "Stalinių kompiuterių apžvalga"
+ "DeskOverview": "Stalinių kompiuterių apžvalga",
+ "RadialEmpty": "Radialiniame meniu elementų nėra (pridėkite kai kuriuos nustatymuose)",
+ "HotAction_radial": "Radialinis meniu",
+ "RadialMenu": "Radialinis meniu (Alt + Shift + R)",
+ "RadialMenuHelp": "Iki 8 elementų: veiksmai, darbo vietos ir prisegtos programos. Pereikite prie elemento ir spustelėkite arba paspauskite jo numerį.",
+ "RadialSlot": "Prekė {0}",
+ "RadialNone": "(tuščia)"
 }

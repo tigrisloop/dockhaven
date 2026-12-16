@@ -1485,5 +1485,11 @@
  "DesktopsAppCount": "{0} aplikacija",
  "DesktopsCurrent": "struja",
  "HotAction_desktops": "Pregled stonih računara",
- "DeskOverview": "Pregled stonih računara"
+ "DeskOverview": "Pregled stonih računara",
+ "RadialEmpty": "Radijalni meni nema stavki (dodajte neke u podešavanjima)",
+ "HotAction_radial": "Radijalni meni",
+ "RadialMenu": "Radijalni meni (Alt+Shift+R)",
+ "RadialMenuHelp": "Do 8 stavki: radnje, radni prostori i zakačeni programi. Pomerite se prema stavci i kliknite ili pritisnite njen broj.",
+ "RadialSlot": "Stavka {0}",
+ "RadialNone": "(prazno)"
 }

@@ -1464,5 +1464,11 @@
  "DesktopsAppCount": "{0} apl",
  "DesktopsCurrent": "semasa",
  "HotAction_desktops": "Gambaran keseluruhan desktop",
- "DeskOverview": "Gambaran keseluruhan desktop"
+ "DeskOverview": "Gambaran keseluruhan desktop",
+ "RadialEmpty": "Menu jejari tidak mempunyai item (tambah beberapa dalam Tetapan)",
+ "HotAction_radial": "Menu jejari",
+ "RadialMenu": "Menu jejari (Alt+Shift+R)",
+ "RadialMenuHelp": "Sehingga 8 item: tindakan, ruang kerja dan program yang disematkan. Bergerak ke arah item dan klik, atau tekan nombornya.",
+ "RadialSlot": "Item {0}",
+ "RadialNone": "(kosong)"
 }

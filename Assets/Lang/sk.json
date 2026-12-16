@@ -1484,5 +1484,11 @@
  "DesktopsAppCount": "{0} aplikácií",
  "DesktopsCurrent": "prúd",
  "HotAction_desktops": "Prehľad desktopov",
- "DeskOverview": "Prehľad desktopov"
+ "DeskOverview": "Prehľad desktopov",
+ "RadialEmpty": "Radiálna ponuka neobsahuje žiadne položky (pridajte nejaké v Nastaveniach)",
+ "HotAction_radial": "Radiálne menu",
+ "RadialMenu": "Radiálna ponuka (Alt+Shift+R)",
+ "RadialMenuHelp": "Až 8 položiek: akcie, pracovné plochy a pripnuté programy. Prejdite na položku a kliknite alebo stlačte jej číslo.",
+ "RadialSlot": "Položka {0}",
+ "RadialNone": "(prázdne)"
 }

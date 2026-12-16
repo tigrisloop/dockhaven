@@ -1475,5 +1475,11 @@
  "DesktopsAppCount": "{0} Apps",
  "DesktopsCurrent": "aktuell",
  "HotAction_desktops": "Übersicht über Desktops",
- "DeskOverview": "Übersicht über Desktops"
+ "DeskOverview": "Übersicht über Desktops",
+ "RadialEmpty": "Das Radialmenü enthält keine Elemente (fügen Sie einige in den Einstellungen hinzu).",
+ "HotAction_radial": "Radiales Menü",
+ "RadialMenu": "Radialmenü (Alt+Umschalt+R)",
+ "RadialMenuHelp": "Bis zu 8 Elemente: Aktionen, Arbeitsbereiche und angeheftete Programme. Gehen Sie auf ein Element zu und klicken Sie oder drücken Sie die entsprechende Nummer.",
+ "RadialSlot": "Artikel {0}",
+ "RadialNone": "(leer)"
 }

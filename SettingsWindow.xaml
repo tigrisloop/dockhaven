@@ -458,6 +458,11 @@
                                 <TextBlock Text="{local:Loc HotCornersHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
                                 <StackPanel x:Name="HotCornerPanel" />
                             </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc RadialMenu}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc RadialMenuHelp}" />
+                                <TextBlock Text="{local:Loc RadialMenuHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
+                                <StackPanel x:Name="RadialPanel" />
+                            </StackPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="DropOnItemsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
                                           AutomationProperties.Name="{local:Loc DropOnDockItems}" />

@@ -1464,5 +1464,11 @@
  "DesktopsAppCount": "{0} แอป",
  "DesktopsCurrent": "ปัจจุบัน",
  "HotAction_desktops": "ภาพรวมเดสก์ท็อป",
- "DeskOverview": "ภาพรวมเดสก์ท็อป"
+ "DeskOverview": "ภาพรวมเดสก์ท็อป",
+ "RadialEmpty": "เมนูรัศมีไม่มีรายการ (เพิ่มบางส่วนในการตั้งค่า)",
+ "HotAction_radial": "เมนูเรเดียล",
+ "RadialMenu": "เมนูวงกลม (Alt+Shift+R)",
+ "RadialMenuHelp": "มากถึง 8 รายการ: การดำเนินการ พื้นที่ทำงาน และโปรแกรมที่ปักหมุด ย้ายไปที่รายการแล้วคลิกหรือกดหมายเลข",
+ "RadialSlot": "รายการ {0}",
+ "RadialNone": "(ว่าง)"
 }

@@ -1496,5 +1496,11 @@
  "DesktopsAppCount": "{0} aplikacje",
  "DesktopsCurrent": "prąd",
  "HotAction_desktops": "Przegląd komputerów stacjonarnych",
- "DeskOverview": "Przegląd komputerów stacjonarnych"
+ "DeskOverview": "Przegląd komputerów stacjonarnych",
+ "RadialEmpty": "Menu promieniowe nie zawiera żadnych elementów (dodaj je w Ustawieniach)",
+ "HotAction_radial": "Menu promieniowe",
+ "RadialMenu": "Menu kołowe (Alt+Shift+R)",
+ "RadialMenuHelp": "Do 8 elementów: akcje, obszary robocze i przypięte programy. Przejdź w stronę elementu i kliknij lub naciśnij jego numer.",
+ "RadialSlot": "Pozycja {0}",
+ "RadialNone": "(pusty)"
 }

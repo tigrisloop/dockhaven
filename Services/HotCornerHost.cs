@@ -67,7 +67,10 @@ public sealed class HotCornerHost : IDisposable
         _ => "none"
     };
 
-    private static void Run(string action)
+    private static void Run(string action) => RunAction(action);
+
+    /// <summary>Runs one of the corner/radial actions by id.</summary>
+    public static void RunAction(string action)
     {
         var app = (App)System.Windows.Application.Current;
         try
@@ -78,6 +81,7 @@ public sealed class HotCornerHost : IDisposable
                 case "quicksearch": QuickSearchWindow.Toggle(); break;
                 case "overview": WindowOverviewWindow.Toggle(app.Tracker?.Snapshot ?? []); break;
                 case "desktops": DesktopsOverviewWindow.Toggle(app.Tracker?.Snapshot ?? []); break;
+                case "radial": RadialMenuWindow.Toggle(); break;
                 case "showdesktop": ShowDesktop(); break;
                 case "lock": WindowsCommands.Run(WindowsCommands.All.First(c => c.Id == SystemCommandId.Lock)); break;
             }

@@ -1475,5 +1475,11 @@
  "DesktopsAppCount": "{0} برنامه",
  "DesktopsCurrent": "جاری",
  "HotAction_desktops": "نمای کلی دسکتاپ",
- "DeskOverview": "نمای کلی دسکتاپ"
+ "DeskOverview": "نمای کلی دسکتاپ",
+ "RadialEmpty": "منوی شعاعی هیچ آیتمی ندارد (مقداری را در تنظیمات اضافه کنید)",
+ "HotAction_radial": "منوی شعاعی",
+ "RadialMenu": "منوی شعاعی (Alt+Shift+R)",
+ "RadialMenuHelp": "حداکثر 8 مورد: اقدامات، فضاهای کاری و برنامه های پین شده. به سمت یک مورد حرکت کنید و شماره آن را کلیک یا فشار دهید.",
+ "RadialSlot": "مورد {0}",
+ "RadialNone": "(خالی)"
 }

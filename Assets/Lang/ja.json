@@ -1464,5 +1464,11 @@
  "DesktopsAppCount": "{0} 個のアプリ",
  "DesktopsCurrent": "現在の",
  "HotAction_desktops": "デスクトップの概要",
- "DeskOverview": "デスクトップの概要"
+ "DeskOverview": "デスクトップの概要",
+ "RadialEmpty": "ラジアル メニューには項目がありません (設定で項目を追加します)",
+ "HotAction_radial": "ラジアルメニュー",
+ "RadialMenu": "ラジアル メニュー (Alt+Shift+R)",
+ "RadialMenuHelp": "最大 8 つの項目: アクション、ワークスペース、固定されたプログラム。項目に向かって移動してクリックするか、その番号を押します。",
+ "RadialSlot": "アイテム{0}",
+ "RadialNone": "(空)"
 }

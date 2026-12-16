@@ -1465,5 +1465,11 @@
  "DesktopsAppCount": "{0} 应用程序",
  "DesktopsCurrent": "当前",
  "HotAction_desktops": "台式机概述",
- "DeskOverview": "台式机概述"
+ "DeskOverview": "台式机概述",
+ "RadialEmpty": "径向菜单没有项目（在“设置”中添加一些）",
+ "HotAction_radial": "径向菜单",
+ "RadialMenu": "径向菜单（Alt+Shift+R）",
+ "RadialMenuHelp": "最多 8 项：操作、工作区和固定程序。移向某个项目并单击或按其编号。",
+ "RadialSlot": "项目 {0}",
+ "RadialNone": "（空）"
 }

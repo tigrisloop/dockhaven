@@ -1474,5 +1474,11 @@
  "DesktopsAppCount": "{0} sovellusta",
  "DesktopsCurrent": "nykyinen",
  "HotAction_desktops": "Pöytätietokoneiden yleiskatsaus",
- "DeskOverview": "Pöytätietokoneiden yleiskatsaus"
+ "DeskOverview": "Pöytätietokoneiden yleiskatsaus",
+ "RadialEmpty": "Säteittäisessä valikossa ei ole kohteita (lisää joitain asetuksissa)",
+ "HotAction_radial": "Radiaalinen valikko",
+ "RadialMenu": "Radiaalinen valikko (Alt+Shift+R)",
+ "RadialMenuHelp": "Jopa 8 kohdetta: toiminnot, työtilat ja kiinnitetyt ohjelmat. Siirry kohdetta kohti ja napsauta tai paina sen numeroa.",
+ "RadialSlot": "Kohde {0}",
+ "RadialNone": "(tyhjä)"
 }

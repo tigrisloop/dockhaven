@@ -1474,5 +1474,11 @@
  "DesktopsAppCount": "{0} alkalmazások",
  "DesktopsCurrent": "jelenlegi",
  "HotAction_desktops": "Asztali számítógépek áttekintése",
- "DeskOverview": "Asztali számítógépek áttekintése"
+ "DeskOverview": "Asztali számítógépek áttekintése",
+ "RadialEmpty": "A radiális menüben nincsenek elemek (adjon hozzá néhányat a Beállításokban)",
+ "HotAction_radial": "Radiális menü",
+ "RadialMenu": "Radiális menü (Alt+Shift+R)",
+ "RadialMenuHelp": "Legfeljebb 8 elem: műveletek, munkaterületek és rögzített programok. Lépjen egy elemre, és kattintson, vagy nyomja meg a számát.",
+ "RadialSlot": "{0} tétel",
+ "RadialNone": "(üres)"
 }

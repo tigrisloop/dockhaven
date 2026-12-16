@@ -1474,5 +1474,11 @@
  "DesktopsAppCount": "{0} apps",
  "DesktopsCurrent": "nuværende",
  "HotAction_desktops": "Oversigt over skriveborde",
- "DeskOverview": "Oversigt over skriveborde"
+ "DeskOverview": "Oversigt over skriveborde",
+ "RadialEmpty": "Den radiale menu har ingen elementer (tilføj nogle i Indstillinger)",
+ "HotAction_radial": "Radial menu",
+ "RadialMenu": "Radial menu (Alt+Shift+R)",
+ "RadialMenuHelp": "Op til 8 elementer: handlinger, arbejdsområder og fastgjorte programmer. Flyt mod et element, og klik, eller tryk på dets nummer.",
+ "RadialSlot": "Vare {0}",
+ "RadialNone": "(tom)"
 }

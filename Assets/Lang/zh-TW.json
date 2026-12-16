@@ -1464,5 +1464,11 @@
  "DesktopsAppCount": "{0} 應用程式",
  "DesktopsCurrent": "目前",
  "HotAction_desktops": "桌上型電腦概述",
- "DeskOverview": "桌上型電腦概述"
+ "DeskOverview": "桌上型電腦概述",
+ "RadialEmpty": "徑向選單沒有項目（在“設定”中添加一些）",
+ "HotAction_radial": "徑向選單",
+ "RadialMenu": "徑向選單（Alt+Shift+R）",
+ "RadialMenuHelp": "最多 8 項：操作、工作區和固定程序。移向某個項目並點選或按其編號。",
+ "RadialSlot": "項目 {0}",
+ "RadialNone": "（空）"
 }

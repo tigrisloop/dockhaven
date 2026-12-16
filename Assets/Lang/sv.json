@@ -1474,5 +1474,11 @@
  "DesktopsAppCount": "{0} appar",
  "DesktopsCurrent": "nuvarande",
  "HotAction_desktops": "Översikt över stationära datorer",
- "DeskOverview": "Översikt över stationära datorer"
+ "DeskOverview": "Översikt över stationära datorer",
+ "RadialEmpty": "Den radiella menyn har inga objekt (lägg till några i Inställningar)",
+ "HotAction_radial": "Radiell meny",
+ "RadialMenu": "Radiell meny (Alt+Skift+R)",
+ "RadialMenuHelp": "Upp till 8 objekt: åtgärder, arbetsytor och fästa program. Flytta mot ett objekt och klicka, eller tryck på dess nummer.",
+ "RadialSlot": "Objekt {0}",
+ "RadialNone": "(tom)"
 }

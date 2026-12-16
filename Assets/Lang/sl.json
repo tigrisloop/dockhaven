@@ -1495,5 +1495,11 @@
  "DesktopsAppCount": "{0} aplikacij",
  "DesktopsCurrent": "trenutno",
  "HotAction_desktops": "Pregled namiznih računalnikov",
- "DeskOverview": "Pregled namiznih računalnikov"
+ "DeskOverview": "Pregled namiznih računalnikov",
+ "RadialEmpty": "Radialni meni nima elementov (dodajte nekaj v nastavitvah)",
+ "HotAction_radial": "Radialni meni",
+ "RadialMenu": "Radialni meni (Alt+Shift+R)",
+ "RadialMenuHelp": "Do 8 elementov: dejanja, delovni prostori in pripeti programi. Premaknite se proti elementu in kliknite ali pritisnite njegovo številko.",
+ "RadialSlot": "Postavka {0}",
+ "RadialNone": "(prazno)"
 }

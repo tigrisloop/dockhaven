@@ -1464,5 +1464,11 @@
  "DesktopsAppCount": "{0} 앱",
  "DesktopsCurrent": "현재",
  "HotAction_desktops": "데스크탑 개요",
- "DeskOverview": "데스크탑 개요"
+ "DeskOverview": "데스크탑 개요",
+ "RadialEmpty": "방사형 메뉴에 항목이 없습니다(설정에서 일부 추가).",
+ "HotAction_radial": "방사형 메뉴",
+ "RadialMenu": "방사형 메뉴(Alt+Shift+R)",
+ "RadialMenuHelp": "최대 8개 항목: 작업, 작업 영역 및 고정된 프로그램. 항목 쪽으로 이동하여 클릭하거나 해당 번호를 누릅니다.",
+ "RadialSlot": "항목 {0}",
+ "RadialNone": "(비어 있음)"
 }

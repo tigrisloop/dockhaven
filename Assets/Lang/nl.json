@@ -1473,5 +1473,11 @@
  "DesktopsAppCount": "{0} apps",
  "DesktopsCurrent": "actueel",
  "HotAction_desktops": "Overzicht desktops",
- "DeskOverview": "Overzicht desktops"
+ "DeskOverview": "Overzicht desktops",
+ "RadialEmpty": "Het radiale menu heeft geen items (voeg er enkele toe in Instellingen)",
+ "HotAction_radial": "Radiaal menu",
+ "RadialMenu": "Radiaalmenu (Alt+Shift+R)",
+ "RadialMenuHelp": "Maximaal 8 items: acties, werkruimten en vastgezette programma's. Ga naar een item en klik of druk op het nummer ervan.",
+ "RadialSlot": "Artikel {0}",
+ "RadialNone": "(leeg)"
 }
