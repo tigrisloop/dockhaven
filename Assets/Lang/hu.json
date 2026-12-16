@@ -1565,5 +1565,17 @@
  "LensNotHighContrast": "A lencseüveg ki van kapcsolva nagy kontrasztban; klasszikus üveg felhasználásával.",
  "LensNotPowerSaver": "A lencseüveg ki van kapcsolva az akkumulátorkímélő módban; klasszikus üveg felhasználásával.",
  "LensNotSolid": "A lencseüveg le van tiltva tömör üveggel; klasszikus üveg felhasználásával.",
- "LensNoCapture": "A képernyőt nem sikerült rögzíteni; klasszikus üveg felhasználásával."
+ "LensNoCapture": "A képernyőt nem sikerült rögzíteni; klasszikus üveg felhasználásával.",
+ "RamadanTitle": "Ramadán",
+ "RamadanIftarIn": "Iftar itt: {0}",
+ "RamadanImsakIn": "Imsak itt: {0}",
+ "RamadanDay": "Böjti nap {0}",
+ "RamadanAskTitle": "Dockhaven · Ramadán",
+ "RamadanAskText": "Elkezdődött a ramadán. Mutasd az időt az iftarra és az imsakra és a böjt napjára a szigeten? Ezt a Beállításokban módosíthatja.",
+ "RamadanAskYes": "Mutasd meg",
+ "RamadanAskNo": "Most nem",
+ "RamadanSwitch": "Ramadan mód: iftar és imsak visszaszámlálás",
+ "RamadanImsakBefore": "Imsak Fajr előtt",
+ "RamadanMinutes": "{0} min",
+ "RamadanDuaLabel": "Dua szöveg (a szigeten látható)"
 }

@@ -97,6 +97,13 @@ internal sealed class AppOptionsPanel : StackPanel
         Row(T("Remind me before the prayer", "التنبيه قبل الصلاة"), Choices(
             [T("At the time only", "عند الوقت فقط"), T("5 minutes", "5 دقائق"), T("10 minutes", "10 دقائق"), T("15 minutes", "15 دقيقة"), T("30 minutes", "30 دقيقة")],
             Math.Max(0, Array.IndexOf(reminderMinutes, Prefs.PrayerReminderMinutes)), i => _app.Change(() => Prefs.PrayerReminderMinutes = reminderMinutes[i])));
+        Children.Add(Check(UiText.Get("RamadanSwitch"), Prefs.RamadanMode, v => _app.Change(() => Prefs.RamadanMode = v)));
+        int[] imsakMinutes = [0, 5, 10, 15, 20, 30];
+        Row(UiText.Get("RamadanImsakBefore"), Choices(imsakMinutes.Select(m => UiText.Format("RamadanMinutes", m)).ToArray(),
+            Math.Max(0, Array.IndexOf(imsakMinutes, Prefs.RamadanImsakMinutes)), i => _app.Change(() => Prefs.RamadanImsakMinutes = imsakMinutes[i])));
+        var dua = new TextBox { Text = Prefs.RamadanDua, MaxLength = 200, MinWidth = 235, TextWrapping = TextWrapping.Wrap, AcceptsReturn = false };
+        dua.LostFocus += (_, _) => _app.Change(() => Prefs.RamadanDua = RamadanMode.CleanDua(dua.Text));
+        Row(UiText.Get("RamadanDuaLabel"), dua);
         Children.Add(Check(T("Show running apps", "إظهار التطبيقات قيد التشغيل"), Prefs.RunningApps, v => _app.Change(() => Prefs.RunningApps = v)));
         Children.Add(Check(T("Internet latency", "زمن استجابة الإنترنت"), Prefs.Internet, v => _app.Change(() => Prefs.Internet = v)));
         Children.Add(UpdatesCard());

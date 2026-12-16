@@ -1556,5 +1556,17 @@
  "LensNotHighContrast": "Kaca lensa mati dalam kontras tinggi; menggunakan kaca Klasik.",
  "LensNotPowerSaver": "Kaca lensa mati dalam penghemat baterai; menggunakan kaca Klasik.",
  "LensNotSolid": "Kaca lensa dilepas dengan kaca Solid; menggunakan kaca Klasik.",
- "LensNoCapture": "Layar tidak dapat ditangkap; menggunakan kaca Klasik."
+ "LensNoCapture": "Layar tidak dapat ditangkap; menggunakan kaca Klasik.",
+ "RamadanTitle": "Ramadhan",
+ "RamadanIftarIn": "Buka puasa di {0}",
+ "RamadanImsakIn": "Imsak di {0}",
+ "RamadanDay": "Hari puasa {0}",
+ "RamadanAskTitle": "Dockhaven · Ramadhan",
+ "RamadanAskText": "Ramadhan telah dimulai. Tunjukkan waktu buka puasa dan imsak serta hari puasa di pulau tersebut? Anda dapat mengubahnya di Pengaturan.",
+ "RamadanAskYes": "Tunjukkan itu",
+ "RamadanAskNo": "Tidak sekarang",
+ "RamadanSwitch": "Mode Ramadhan: hitung mundur buka puasa dan imsak",
+ "RamadanImsakBefore": "Imsak sebelum Subuh",
+ "RamadanMinutes": "{0} mnt",
+ "RamadanDuaLabel": "Teks Dua (ditampilkan di pulau)"
 }

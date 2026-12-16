@@ -1565,5 +1565,17 @@
  "LensNotHighContrast": "Kính ống kính có độ tương phản cao; sử dụng kính cổ điển.",
  "LensNotPowerSaver": "Kính ống kính tắt trong trình tiết kiệm pin; sử dụng kính cổ điển.",
  "LensNotSolid": "Kính ống kính bị tắt bằng kính nguyên khối; sử dụng kính cổ điển.",
- "LensNoCapture": "Không thể chụp được màn hình; sử dụng kính cổ điển."
+ "LensNoCapture": "Không thể chụp được màn hình; sử dụng kính cổ điển.",
+ "RamadanTitle": "tháng chay Ramadan",
+ "RamadanIftarIn": "Iftar trong {0}",
+ "RamadanImsakIn": "Imsak trong {0}",
+ "RamadanDay": "Ngày ăn chay {0}",
+ "RamadanAskTitle": "Dockhaven · Tháng Ramadan",
+ "RamadanAskText": "Tháng Ramadan đã bắt đầu. Hiển thị thời gian cho iftar và imsak và ngày ăn chay trên đảo? Bạn có thể thay đổi điều này trong Cài đặt.",
+ "RamadanAskYes": "Hiển thị nó",
+ "RamadanAskNo": "Không phải bây giờ",
+ "RamadanSwitch": "Chế độ Ramadan: đếm ngược iftar và imsak",
+ "RamadanImsakBefore": "Imsak trước Fajr",
+ "RamadanMinutes": "{0} phút",
+ "RamadanDuaLabel": "Văn bản Dua (hiển thị trên đảo)"
 }

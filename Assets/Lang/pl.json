@@ -1587,5 +1587,17 @@
  "LensNotHighContrast": "Szkło obiektywu jest wyłączone, co zapewnia wysoki kontrast; przy użyciu klasycznego szkła.",
  "LensNotPowerSaver": "Szkło obiektywu jest wyłączone w trybie oszczędzania baterii; przy użyciu klasycznego szkła.",
  "LensNotSolid": "Szkło obiektywu jest wyłączone w przypadku szkła litego; przy użyciu klasycznego szkła.",
- "LensNoCapture": "Nie udało się przechwycić ekranu; przy użyciu klasycznego szkła."
+ "LensNoCapture": "Nie udało się przechwycić ekranu; przy użyciu klasycznego szkła.",
+ "RamadanTitle": "Ramadan",
+ "RamadanIftarIn": "Iftar w {0}",
+ "RamadanImsakIn": "Imsak w {0}",
+ "RamadanDay": "Dzień postu {0}",
+ "RamadanAskTitle": "Dockhaven · Ramadan",
+ "RamadanAskText": "Rozpoczął się Ramadan. Pokazać czas iftar i imsak oraz dzień postu na wyspie? Możesz to zmienić w Ustawieniach.",
+ "RamadanAskYes": "Pokaż to",
+ "RamadanAskNo": "Nie teraz",
+ "RamadanSwitch": "Tryb Ramadanu: odliczanie iftar i imsak",
+ "RamadanImsakBefore": "Imsak przed Fajrem",
+ "RamadanMinutes": "{0} min",
+ "RamadanDuaLabel": "Tekst Dua (pokazany na wyspie)"
 }

@@ -1555,5 +1555,17 @@
  "LensNotHighContrast": "กระจกเลนส์ปิดอยู่โดยมีคอนทราสต์สูง ใช้กระจกคลาสสิค",
  "LensNotPowerSaver": "กระจกเลนส์ปิดอยู่ในโหมดประหยัดแบตเตอรี่ ใช้กระจกคลาสสิค",
  "LensNotSolid": "กระจกเลนส์ปิดด้วยกระจกแข็ง ใช้กระจกคลาสสิค",
- "LensNoCapture": "ไม่สามารถจับภาพหน้าจอได้ ใช้กระจกคลาสสิค"
+ "LensNoCapture": "ไม่สามารถจับภาพหน้าจอได้ ใช้กระจกคลาสสิค",
+ "RamadanTitle": "รอมฎอน",
+ "RamadanIftarIn": "อิฟตาร์ใน {0}",
+ "RamadanImsakIn": "อิ่มศักดิ์ ใน {0}",
+ "RamadanDay": "วันถือศีลอด {0}",
+ "RamadanAskTitle": "Dockhaven · เดือนรอมฎอน",
+ "RamadanAskText": "รอมฎอนได้เริ่มต้นแล้ว แสดงเวลาละศีลอด อิมสัก และวันถือศีลอดบนเกาะ? คุณสามารถเปลี่ยนสิ่งนี้ได้ในการตั้งค่า",
+ "RamadanAskYes": "แสดงมัน",
+ "RamadanAskNo": "ไม่ใช่ตอนนี้",
+ "RamadanSwitch": "โหมดรอมฎอน: นับถอยหลัง iftar และ imsak",
+ "RamadanImsakBefore": "อิมสักก่อนฟัจรฺ",
+ "RamadanMinutes": "{0} นาที",
+ "RamadanDuaLabel": "ข้อความ Dua (แสดงบนเกาะ)"
 }

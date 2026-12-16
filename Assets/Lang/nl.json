@@ -1564,5 +1564,17 @@
  "LensNotHighContrast": "Het lensglas is uitgeschakeld bij hoog contrast; gebruik van Klassiek glas.",
  "LensNotPowerSaver": "Het lensglas is uitgeschakeld in batterijbesparing; gebruik van Klassiek glas.",
  "LensNotSolid": "Het lensglas is eraf met massief glas; gebruik van Klassiek glas.",
- "LensNoCapture": "Het scherm kon niet worden vastgelegd; gebruik van Klassiek glas."
+ "LensNoCapture": "Het scherm kon niet worden vastgelegd; gebruik van Klassiek glas.",
+ "RamadanTitle": "Ramadan",
+ "RamadanIftarIn": "Iftar in {0}",
+ "RamadanImsakIn": "Imsak in {0}",
+ "RamadanDay": "Vastendag {0}",
+ "RamadanAskTitle": "Dockhaven · Ramadan",
+ "RamadanAskText": "De Ramadan is begonnen. Toon de tijd voor iftar en imsak en de vastendag op het eiland? Je kunt dit wijzigen in Instellingen.",
+ "RamadanAskYes": "Laat het zien",
+ "RamadanAskNo": "Niet nu",
+ "RamadanSwitch": "Ramadan-modus: aftellen van iftar en imsak",
+ "RamadanImsakBefore": "Imsak vóór Fajr",
+ "RamadanMinutes": "{0} min",
+ "RamadanDuaLabel": "Dua-tekst (weergegeven op het eiland)"
 }

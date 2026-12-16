@@ -1556,5 +1556,17 @@
  "LensNotHighContrast": "高对比度时镜头玻璃关闭；使用经典玻璃。",
  "LensNotPowerSaver": "节电模式下镜头玻璃关闭；使用经典玻璃。",
  "LensNotSolid": "镜片玻璃脱落，采用实心玻璃；使用经典玻璃。",
- "LensNoCapture": "无法捕捉屏幕；使用经典玻璃。"
+ "LensNoCapture": "无法捕捉屏幕；使用经典玻璃。",
+ "RamadanTitle": "斋月",
+ "RamadanIftarIn": "{0} 的开斋饭",
+ "RamadanImsakIn": "伊萨克在 {0}",
+ "RamadanDay": "斋戒日 {0}",
+ "RamadanAskTitle": "Dockhaven·斋月",
+ "RamadanAskText": "斋月开始了。显示开斋节和伊萨克节的时间以及岛上的斋戒日？您可以在“设置”中更改此设置。",
+ "RamadanAskYes": "显示它",
+ "RamadanAskNo": "现在不行",
+ "RamadanSwitch": "斋月模式：开斋节和伊萨克倒计时",
+ "RamadanImsakBefore": "晨曦前的伊姆萨克",
+ "RamadanMinutes": "{0} 分钟",
+ "RamadanDuaLabel": "Dua 文本（在岛上显示）"
 }

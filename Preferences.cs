@@ -59,6 +59,14 @@ internal sealed class Preferences
     public CityResult? PrayerLocation { get; set; }
     public int PrayerMethod { get; set; } = 3;
     public bool PrayerHanafi { get; set; }
+    /// <summary>Ramadan mode: time to iftar and imsak and the fasting day on the island. Off until the user says yes.</summary>
+    public bool RamadanMode { get; set; }
+    /// <summary>Imsak is this many minutes before Fajr (0 to 90).</summary>
+    public int RamadanImsakMinutes { get; set; } = 10;
+    /// <summary>A dua the user writes; shown in the island and the prayer card during Ramadan.</summary>
+    public string RamadanDua { get; set; } = "";
+    /// <summary>The Hijri year of the Ramadan the user was already asked about.</summary>
+    public int RamadanAskedYear { get; set; }
     public List<Pin> Pins { get; set; } =
     [
         new("File Explorer", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe")),
@@ -101,6 +109,8 @@ internal sealed class Preferences
         prefs.PrayerCity = string.IsNullOrWhiteSpace(prefs.PrayerCity) ? "Baghdad" : prefs.PrayerCity.Trim();
         prefs.PrayerCountry = prefs.PrayerCountry?.Trim() ?? "";
         prefs.PrayerLocation = CityResult.Clean(prefs.PrayerLocation);
+        prefs.RamadanImsakMinutes = Math.Clamp(prefs.RamadanImsakMinutes, 0, 90);
+        prefs.RamadanDua = Services.RamadanMode.CleanDua(prefs.RamadanDua);
         // Taskbar replacement is a feature of the full dock: when it is wanted the full dock must start (a saved
         // 'compact dock + replace taskbar' pair left the Windows taskbar on screen and no replacement at all).
         prefs.MakeConsistent();

@@ -1555,5 +1555,17 @@
  "LensNotHighContrast": "고대비에서는 렌즈 유리가 꺼져 있습니다. 클래식 유리를 사용합니다.",
  "LensNotPowerSaver": "배터리 절약 모드에서는 렌즈 유리가 꺼져 있습니다. 클래식 유리를 사용합니다.",
  "LensNotSolid": "렌즈 유리는 단단한 유리로 꺼져 있습니다. 클래식 유리를 사용합니다.",
- "LensNoCapture": "화면을 캡처할 수 없습니다. 클래식 유리를 사용합니다."
+ "LensNoCapture": "화면을 캡처할 수 없습니다. 클래식 유리를 사용합니다.",
+ "RamadanTitle": "라마단",
+ "RamadanIftarIn": "{0}의 이프타르",
+ "RamadanImsakIn": "{0}의 임삭",
+ "RamadanDay": "금식일 {0}",
+ "RamadanAskTitle": "Dockhaven · 라마단",
+ "RamadanAskText": "라마단이 시작되었습니다. 이프타르와 임삭의 시간과 섬의 단식일을 보여주시겠어요? 설정에서 이를 변경할 수 있습니다.",
+ "RamadanAskYes": "보여줘",
+ "RamadanAskNo": "지금은 아님",
+ "RamadanSwitch": "라마단 모드: iftar 및 imsak 카운트다운",
+ "RamadanImsakBefore": "파즈르 앞의 임삭",
+ "RamadanMinutes": "{0}분",
+ "RamadanDuaLabel": "두아 텍스트(섬에 표시됨)"
 }

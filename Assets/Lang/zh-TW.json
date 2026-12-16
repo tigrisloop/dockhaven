@@ -1555,5 +1555,17 @@
  "LensNotHighContrast": "高對比時鏡頭玻璃關閉；使用經典玻璃。",
  "LensNotPowerSaver": "節電模式下鏡頭玻璃關閉；使用經典玻璃。",
  "LensNotSolid": "鏡片玻璃脫落，採用實心玻璃；使用經典玻璃。",
- "LensNoCapture": "無法捕捉螢幕；使用經典玻璃。"
+ "LensNoCapture": "無法捕捉螢幕；使用經典玻璃。",
+ "RamadanTitle": "齋戒月",
+ "RamadanIftarIn": "{0} 的開齋飯",
+ "RamadanImsakIn": "伊薩克在 {0}",
+ "RamadanDay": "齋戒日 {0}",
+ "RamadanAskTitle": "Dockhaven·齋月",
+ "RamadanAskText": "齋月開始了。顯示開齋節和伊薩克節的時間以及島上的齋戒日？您可以在“設定”中更改此設定。",
+ "RamadanAskYes": "顯示它",
+ "RamadanAskNo": "現在不行",
+ "RamadanSwitch": "齋戒月模式：開齋節和伊薩克倒數計時",
+ "RamadanImsakBefore": "晨曦前的伊姆薩克",
+ "RamadanMinutes": "{0} 分鐘",
+ "RamadanDuaLabel": "Dua 文字（在島上顯示）"
 }

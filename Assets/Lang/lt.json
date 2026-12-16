@@ -1576,5 +1576,17 @@
  "LensNotHighContrast": "Objektyvo stiklas išjungtas esant dideliam kontrastui; naudojant klasikinį stiklą.",
  "LensNotPowerSaver": "Akumuliatoriaus tausojimo priemonėje objektyvo stiklas išjungtas; naudojant klasikinį stiklą.",
  "LensNotSolid": "Objektyvo stiklas yra nuimtas su kietu stiklu; naudojant klasikinį stiklą.",
- "LensNoCapture": "Ekrano užfiksuoti nepavyko; naudojant klasikinį stiklą."
+ "LensNoCapture": "Ekrano užfiksuoti nepavyko; naudojant klasikinį stiklą.",
+ "RamadanTitle": "Ramadanas",
+ "RamadanIftarIn": "Iftaras {0}",
+ "RamadanImsakIn": "Imsakas {0}",
+ "RamadanDay": "Pasninko diena {0}",
+ "RamadanAskTitle": "Dockhaven · Ramadanas",
+ "RamadanAskText": "Prasidėjo Ramadanas. Parodykite laiką į iftarą ir imsaką bei pasninko dieną saloje? Tai galite pakeisti nustatymuose.",
+ "RamadanAskYes": "Parodyk tai",
+ "RamadanAskNo": "Ne dabar",
+ "RamadanSwitch": "Ramadano režimas: iftar ir imsak atgalinis skaičiavimas",
+ "RamadanImsakBefore": "Imsakas prieš Fajr",
+ "RamadanMinutes": "{0} min",
+ "RamadanDuaLabel": "Dua tekstas (rodomas saloje)"
 }

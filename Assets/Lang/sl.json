@@ -1586,5 +1586,17 @@
  "LensNotHighContrast": "Steklo leče je izključeno v visokem kontrastu; s klasičnim steklom.",
  "LensNotPowerSaver": "V varčevanju z baterijo je steklo leče izklopljeno; s klasičnim steklom.",
  "LensNotSolid": "Steklo leče je izključeno s trdnim steklom; s klasičnim steklom.",
- "LensNoCapture": "Zaslona ni bilo mogoče zajeti; s klasičnim steklom."
+ "LensNoCapture": "Zaslona ni bilo mogoče zajeti; s klasičnim steklom.",
+ "RamadanTitle": "Ramadan",
+ "RamadanIftarIn": "Iftar v {0}",
+ "RamadanImsakIn": "Imsak v {0}",
+ "RamadanDay": "Postni dan {0}",
+ "RamadanAskTitle": "Dockhaven · Ramadan",
+ "RamadanAskText": "Ramadan se je začel. Pokažite čas za iftar in imsak ter postni dan na otoku? To lahko spremenite v nastavitvah.",
+ "RamadanAskYes": "Pokaži",
+ "RamadanAskNo": "Ne zdaj",
+ "RamadanSwitch": "Ramadanski način: iftar in imsak odštevanje",
+ "RamadanImsakBefore": "Imsak pred Fajrom",
+ "RamadanMinutes": "{0} min",
+ "RamadanDuaLabel": "Dua besedilo (prikazano na otoku)"
 }

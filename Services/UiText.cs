@@ -1424,7 +1424,19 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["TasksServiceError"] = ("Windows görev hizmeti başlatılamadı", "Cannot start the Windows task service"),
             ["SkippedPins"] = ("Windows görev çubuğundaki {0} kısayol desteklenmedi veya okunamadı; diğerleri içe aktarıldı.", "{0} Windows taskbar shortcuts were unsupported or unreadable; the others were imported."),
             ["TerminateTitle"] = ("Dockhaven · Süreci sonlandır", "Dockhaven · End process"),
-            ["TerminatePrompt"] = ("{0} uygulamasına ait {1} süreç zorla sonlandırılacak. Kaydedilmemiş çalışmalar kaybolabilir. Devam edilsin?", "Force quit {1} processes belonging to {0}? Unsaved work may be lost. Continue?")
+            ["TerminatePrompt"] = ("{0} uygulamasına ait {1} süreç zorla sonlandırılacak. Kaydedilmemiş çalışmalar kaybolabilir. Devam edilsin?", "Force quit {1} processes belonging to {0}? Unsaved work may be lost. Continue?"),
+            ["RamadanTitle"] = ("Ramazan", "Ramadan"),
+            ["RamadanIftarIn"] = ("İftara {0}", "Iftar in {0}"),
+            ["RamadanImsakIn"] = ("İmsaka {0}", "Imsak in {0}"),
+            ["RamadanDay"] = ("Oruç günü {0}", "Fasting day {0}"),
+            ["RamadanAskTitle"] = ("Dockhaven · Ramazan", "Dockhaven · Ramadan"),
+            ["RamadanAskText"] = ("Ramazan başladı. Adada iftara ve imsaka kalan süre ile oruç gününün gösterilmesini ister misin? Ayarlardan değiştirebilirsin.", "Ramadan has started. Show the time to iftar and imsak and the fasting day on the island? You can change this in Settings."),
+            ["RamadanAskYes"] = ("Göster", "Show it"),
+            ["RamadanAskNo"] = ("Gösterme", "Not now"),
+            ["RamadanSwitch"] = ("Ramazan modu: iftar ve imsak sayacı", "Ramadan mode: iftar and imsak countdown"),
+            ["RamadanImsakBefore"] = ("İmsak, sabah namazından önce", "Imsak before Fajr"),
+            ["RamadanMinutes"] = ("{0} dk", "{0} min"),
+            ["RamadanDuaLabel"] = ("Dua metni (adada görünür)", "Dua text (shown on the island)")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

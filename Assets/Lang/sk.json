@@ -1575,5 +1575,17 @@
  "LensNotHighContrast": "Sklo šošovky je vypnuté vo vysokom kontraste; pomocou klasického skla.",
  "LensNotPowerSaver": "V šetriči batérie je sklo šošovky vypnuté; pomocou klasického skla.",
  "LensNotSolid": "Sklo šošovky je vypnuté s pevným sklom; pomocou klasického skla.",
- "LensNoCapture": "Obrazovku nebolo možné zachytiť; pomocou klasického skla."
+ "LensNoCapture": "Obrazovku nebolo možné zachytiť; pomocou klasického skla.",
+ "RamadanTitle": "Ramadán",
+ "RamadanIftarIn": "Iftar v {0}",
+ "RamadanImsakIn": "Imsak v {0}",
+ "RamadanDay": "Deň pôstu {0}",
+ "RamadanAskTitle": "Dockhaven · Ramadán",
+ "RamadanAskText": "Ramadán sa začal. Ukázať čas iftar a imsak a deň pôstu na ostrove? Môžete to zmeniť v Nastaveniach.",
+ "RamadanAskYes": "Ukážte to",
+ "RamadanAskNo": "Teraz nie",
+ "RamadanSwitch": "Režim Ramadán: odpočítavanie iftar a imsak",
+ "RamadanImsakBefore": "Imsak pred Fajr",
+ "RamadanMinutes": "{0} min",
+ "RamadanDuaLabel": "Dua text (zobrazený na ostrove)"
 }

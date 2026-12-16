@@ -220,6 +220,7 @@ public partial class App : Application
         if (!Smoke)
         {
             _reminder = new PrayerReminder(this);
+            RamadanHost.AskOncePerRamadan(this);
             _startKey = BindStartKey();
         }
         Placement.Initialize();

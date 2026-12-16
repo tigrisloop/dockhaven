@@ -1573,5 +1573,17 @@
  "LensNotHighContrast": "זכוכית העדשה כבויה בניגודיות גבוהה; באמצעות זכוכית קלאסית.",
  "LensNotPowerSaver": "זכוכית העדשה כבויה בחיסכון בסוללה; באמצעות זכוכית קלאסית.",
  "LensNotSolid": "זכוכית העדשה כבויה עם זכוכית מוצקה; באמצעות זכוכית קלאסית.",
- "LensNoCapture": "לא ניתן היה לצלם את המסך; באמצעות זכוכית קלאסית."
+ "LensNoCapture": "לא ניתן היה לצלם את המסך; באמצעות זכוכית קלאסית.",
+ "RamadanTitle": "רמדאן",
+ "RamadanIftarIn": "איפטר ב-{0}",
+ "RamadanImsakIn": "אימסאק ב-{0}",
+ "RamadanDay": "יום צום {0}",
+ "RamadanAskTitle": "Dockhaven · רמדאן",
+ "RamadanAskText": "הרמדאן התחיל. להראות את הזמן לאיפתר ולאימסק ואת יום הצום באי? אתה יכול לשנות זאת בהגדרות.",
+ "RamadanAskYes": "תראה את זה",
+ "RamadanAskNo": "לא עכשיו",
+ "RamadanSwitch": "מצב רמדאן: ספירה לאחור של iftar ואימסק",
+ "RamadanImsakBefore": "אימסק לפני פאג'ר",
+ "RamadanMinutes": "{0} דקות",
+ "RamadanDuaLabel": "טקסט דואה (מוצג על האי)"
 }

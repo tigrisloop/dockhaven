@@ -1565,5 +1565,17 @@
  "LensNotHighContrast": "Il vetro dell'obiettivo è spento in caso di contrasto elevato; utilizzando il vetro Classico.",
  "LensNotPowerSaver": "Il vetro dell'obiettivo è spento in modalità di risparmio batteria; utilizzando il vetro Classico.",
  "LensNotSolid": "Il vetro dell'obiettivo è spento con vetro Solid; utilizzando il vetro Classico.",
- "LensNoCapture": "Non è stato possibile catturare lo schermo; utilizzando il vetro Classico."
+ "LensNoCapture": "Non è stato possibile catturare lo schermo; utilizzando il vetro Classico.",
+ "RamadanTitle": "Ramadan",
+ "RamadanIftarIn": "Iftar a {0}",
+ "RamadanImsakIn": "Mi trovo a {0}",
+ "RamadanDay": "Giorno di digiuno {0}",
+ "RamadanAskTitle": "Dockhaven · Ramadan",
+ "RamadanAskText": "Il Ramadan è iniziato. Mostrare l'ora di iftar e imsak e il giorno di digiuno sull'isola? Puoi modificarlo in Impostazioni.",
+ "RamadanAskYes": "Mostralo",
+ "RamadanAskNo": "Non ora",
+ "RamadanSwitch": "Modalità Ramadan: conto alla rovescia iftar e imsak",
+ "RamadanImsakBefore": "Imsak prima di Fajr",
+ "RamadanMinutes": "{0} min",
+ "RamadanDuaLabel": "Testo Dua (mostrato sull'isola)"
 }

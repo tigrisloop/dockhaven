@@ -1565,5 +1565,17 @@
  "LensNotHighContrast": "Linseglasset er slukket i høj kontrast; ved hjælp af klassisk glas.",
  "LensNotPowerSaver": "Linseglasset er slukket i batterisparefunktion; ved hjælp af klassisk glas.",
  "LensNotSolid": "Linseglasset er slukket med Solid glas; ved hjælp af klassisk glas.",
- "LensNoCapture": "Skærmen kunne ikke fanges; ved hjælp af klassisk glas."
+ "LensNoCapture": "Skærmen kunne ikke fanges; ved hjælp af klassisk glas.",
+ "RamadanTitle": "Ramadan",
+ "RamadanIftarIn": "Iftar i {0}",
+ "RamadanImsakIn": "Imsak i {0}",
+ "RamadanDay": "Fastedag {0}",
+ "RamadanAskTitle": "Dockhaven · Ramadan",
+ "RamadanAskText": "Ramadanen er startet. Vis tiden til iftar og imsak og fastedagen på øen? Du kan ændre dette i Indstillinger.",
+ "RamadanAskYes": "Vis det",
+ "RamadanAskNo": "Ikke nu",
+ "RamadanSwitch": "Ramadan-tilstand: iftar og imsak nedtælling",
+ "RamadanImsakBefore": "Imsak før Fajr",
+ "RamadanMinutes": "{0} min",
+ "RamadanDuaLabel": "Dua-tekst (vist på øen)"
 }

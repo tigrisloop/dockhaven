@@ -1576,5 +1576,17 @@
  "LensNotHighContrast": "Staklo sočiva je isključeno u velikom kontrastu; korišćenjem klasičnog stakla.",
  "LensNotPowerSaver": "Staklo sočiva je isključeno u uštedi baterije; korišćenjem klasičnog stakla.",
  "LensNotSolid": "Staklo sočiva je isključeno sa čvrstim staklom; korišćenjem klasičnog stakla.",
- "LensNoCapture": "Ekran nije mogao da se snimi; korišćenjem klasičnog stakla."
+ "LensNoCapture": "Ekran nije mogao da se snimi; korišćenjem klasičnog stakla.",
+ "RamadanTitle": "Ramazan",
+ "RamadanIftarIn": "Iftar u {0}",
+ "RamadanImsakIn": "Imsak u {0}",
+ "RamadanDay": "Dan posta {0}",
+ "RamadanAskTitle": "Dockhaven · Ramazan",
+ "RamadanAskText": "Ramazan je počeo. Pokažite vrijeme za iftar i imsak i dan posta na ostrvu? Ovo možete promeniti u podešavanjima.",
+ "RamadanAskYes": "Pokaži to",
+ "RamadanAskNo": "Ne sada",
+ "RamadanSwitch": "Ramazanski režim: iftar i imsak odbrojavanje",
+ "RamadanImsakBefore": "Imsak prije sabra",
+ "RamadanMinutes": "{0} min",
+ "RamadanDuaLabel": "Tekst Dua (prikazano na ostrvu)"
 }

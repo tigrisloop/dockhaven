@@ -1559,5 +1559,17 @@
  "PluginProblem_IdMismatch": "The plugin id must be the same as its folder name.",
  "PluginProblem_BadField": "A field is invalid, too long, or has an action or address that is not allowed.",
  "PluginProblem_Link": "The folder or file is a link; it was ignored.",
- "WorkspaceEmpty": "\"{0}\" is empty: nothing to open."
+ "WorkspaceEmpty": "\"{0}\" is empty: nothing to open.",
+ "RamadanTitle": "Ramadan",
+ "RamadanIftarIn": "Iftar in {0}",
+ "RamadanImsakIn": "Imsak in {0}",
+ "RamadanDay": "Fasting day {0}",
+ "RamadanAskTitle": "Dockhaven · Ramadan",
+ "RamadanAskText": "Ramadan has started. Show the time to iftar and imsak and the fasting day on the island? You can change this in Settings.",
+ "RamadanAskYes": "Show it",
+ "RamadanAskNo": "Not now",
+ "RamadanSwitch": "Ramadan mode: iftar and imsak countdown",
+ "RamadanImsakBefore": "Imsak before Fajr",
+ "RamadanMinutes": "{0} min",
+ "RamadanDuaLabel": "Dua text (shown on the island)"
 }

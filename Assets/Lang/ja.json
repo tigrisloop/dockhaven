@@ -1555,5 +1555,17 @@
  "LensNotHighContrast": "ハイコントラストではレンズガラスが外れています。クラシックガラスを使用。",
  "LensNotPowerSaver": "バッテリーセーバーではレンズガラスがオフになっています。クラシックガラスを使用。",
  "LensNotSolid": "レンズガラスはソリッドガラスを使用しています。クラシックガラスを使用。",
- "LensNoCapture": "画面をキャプチャできませんでした。クラシックガラスを使用。"
+ "LensNoCapture": "画面をキャプチャできませんでした。クラシックガラスを使用。",
+ "RamadanTitle": "ラマダン",
+ "RamadanIftarIn": "{0}のイフタール",
+ "RamadanImsakIn": "{0} のイムサック",
+ "RamadanDay": "断食日 {0}",
+ "RamadanAskTitle": "Dockhaven · ラマダン",
+ "RamadanAskText": "ラマダンが始まりました。島のイフタールとイムサク、断食日の時間を教えてください。これは設定で変更できます。",
+ "RamadanAskYes": "見せて",
+ "RamadanAskNo": "今ではありません",
+ "RamadanSwitch": "ラマダンモード: イフタールとイムサクのカウントダウン",
+ "RamadanImsakBefore": "ファジルの前のイムサック",
+ "RamadanMinutes": "{0}分",
+ "RamadanDuaLabel": "Dua テキスト (島に表示)"
 }

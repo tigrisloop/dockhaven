@@ -1565,5 +1565,17 @@
  "LensNotHighContrast": "Linssin lasi on pois päältä suuressa kontrastissa; käyttäen Classic lasia.",
  "LensNotPowerSaver": "Linssin lasi on pois päältä virransäästötilassa; käyttäen Classic lasia.",
  "LensNotSolid": "Linssin lasi on irti kiinteästä lasista; käyttäen Classic lasia.",
- "LensNoCapture": "Näyttöä ei voitu kaapata; käyttäen Classic lasia."
+ "LensNoCapture": "Näyttöä ei voitu kaapata; käyttäen Classic lasia.",
+ "RamadanTitle": "Ramadan",
+ "RamadanIftarIn": "Iftar paikassa {0}",
+ "RamadanImsakIn": "Imsak paikassa {0}",
+ "RamadanDay": "Paastopäivä {0}",
+ "RamadanAskTitle": "Dockhaven · Ramadan",
+ "RamadanAskText": "Ramadan on alkanut. Näytä aika iftarille ja imsakille ja paastopäivä saarella? Voit muuttaa tätä asetuksista.",
+ "RamadanAskYes": "Näytä se",
+ "RamadanAskNo": "Ei nyt",
+ "RamadanSwitch": "Ramadan-tila: iftar- ja imsak-laskenta",
+ "RamadanImsakBefore": "Imsak ennen Fajria",
+ "RamadanMinutes": "{0} min",
+ "RamadanDuaLabel": "Dua-teksti (näkyy saarella)"
 }

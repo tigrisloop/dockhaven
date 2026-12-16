@@ -1427,6 +1427,18 @@ public sealed partial class UiText
         ["SkippedPins"] = "تعذّرت قراءة {0} من اختصارات شريط مهام Windows أو لم تكن مدعومة. تم استيراد البقية.",
         ["TerminateTitle"] = "Dockhaven · إنهاء العمليات",
         ["TerminatePrompt"] = "هل تريد إنهاء {1} من عمليات {0} إجباريًا؟ قد تفقد العمل غير المحفوظ. هل تريد المتابعة؟",
+        ["RamadanTitle"] = "رمضان",
+        ["RamadanIftarIn"] = "الإفطار بعد {0}",
+        ["RamadanImsakIn"] = "الإمساك بعد {0}",
+        ["RamadanDay"] = "اليوم {0} من الصيام",
+        ["RamadanAskTitle"] = "Dockhaven · رمضان",
+        ["RamadanAskText"] = "بدأ شهر رمضان. هل تريد إظهار الوقت المتبقي للإفطار والإمساك ورقم يوم الصيام في الجزيرة؟ يمكنك تغيير ذلك من الإعدادات.",
+        ["RamadanAskYes"] = "إظهار",
+        ["RamadanAskNo"] = "ليس الآن",
+        ["RamadanSwitch"] = "وضع رمضان: العد التنازلي للإفطار والإمساك",
+        ["RamadanImsakBefore"] = "الإمساك قبل الفجر بـ",
+        ["RamadanMinutes"] = "{0} دقيقة",
+        ["RamadanDuaLabel"] = "نص الدعاء (يظهر في الجزيرة)",
     };
 
     internal static string ArabicText(string key) => Arabic[key];

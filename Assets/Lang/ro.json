@@ -1576,5 +1576,17 @@
  "LensNotHighContrast": "Sticla lentilei este oprită în contrast ridicat; folosind sticla clasica.",
  "LensNotPowerSaver": "Sticla lentilei este oprită în economisirea bateriei; folosind sticla clasica.",
  "LensNotSolid": "Sticla lentilei este oprită cu sticlă solidă; folosind sticla clasica.",
- "LensNoCapture": "Ecranul nu a putut fi capturat; folosind sticla clasica."
+ "LensNoCapture": "Ecranul nu a putut fi capturat; folosind sticla clasica.",
+ "RamadanTitle": "Ramadanul",
+ "RamadanIftarIn": "Iftar în {0}",
+ "RamadanImsakIn": "Imsak în {0}",
+ "RamadanDay": "Zi de post {0}",
+ "RamadanAskTitle": "Dockhaven · Ramadan",
+ "RamadanAskText": "Ramadanul a început. Arătați timpul pentru iftar și imsak și ziua de post pe insulă? Puteți schimba acest lucru în Setări.",
+ "RamadanAskYes": "Arată-l",
+ "RamadanAskNo": "Nu acum",
+ "RamadanSwitch": "Modul Ramadan: numărătoare inversă iftar și imsak",
+ "RamadanImsakBefore": "Imsak înainte de Fajr",
+ "RamadanMinutes": "{0} min",
+ "RamadanDuaLabel": "Text Dua (afișat pe insulă)"
 }

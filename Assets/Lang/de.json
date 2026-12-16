@@ -1566,5 +1566,17 @@
  "LensNotHighContrast": "Das Linsenglas weist einen hohen Kontrast auf; mit klassischem Glas.",
  "LensNotPowerSaver": "Das Objektivglas ist im Batteriesparmodus ausgeschaltet. mit klassischem Glas.",
  "LensNotSolid": "Das Linsenglas ist aus massivem Glas; mit klassischem Glas.",
- "LensNoCapture": "Der Bildschirm konnte nicht erfasst werden; mit klassischem Glas."
+ "LensNoCapture": "Der Bildschirm konnte nicht erfasst werden; mit klassischem Glas.",
+ "RamadanTitle": "Ramadan",
+ "RamadanIftarIn": "Iftar in {0}",
+ "RamadanImsakIn": "Imsak in {0}",
+ "RamadanDay": "Fastentag {0}",
+ "RamadanAskTitle": "Dockhaven · Ramadan",
+ "RamadanAskText": "Der Ramadan hat begonnen. Zeigen Sie die Zeit für Iftar und Imsak und den Fastentag auf der Insel an? Sie können dies in den Einstellungen ändern.",
+ "RamadanAskYes": "Zeigen Sie es",
+ "RamadanAskNo": "Nicht jetzt",
+ "RamadanSwitch": "Ramadan-Modus: Iftar- und Imsak-Countdown",
+ "RamadanImsakBefore": "Imsak vor Fajr",
+ "RamadanMinutes": "{0} min",
+ "RamadanDuaLabel": "Dua-Text (auf der Insel angezeigt)"
 }

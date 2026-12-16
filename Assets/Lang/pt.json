@@ -1566,5 +1566,17 @@
  "LensNotHighContrast": "O vidro da lente está desligado em alto contraste; usando vidro clássico.",
  "LensNotPowerSaver": "O vidro da lente está desligado na economia de bateria; usando vidro clássico.",
  "LensNotSolid": "O vidro da lente está desativado com vidro sólido; usando vidro clássico.",
- "LensNoCapture": "A tela não pôde ser capturada; usando vidro clássico."
+ "LensNoCapture": "A tela não pôde ser capturada; usando vidro clássico.",
+ "RamadanTitle": "Ramadã",
+ "RamadanIftarIn": "Iftar em {0}",
+ "RamadanImsakIn": "Imsak em {0}",
+ "RamadanDay": "Dia de jejum {0}",
+ "RamadanAskTitle": "Dockhaven · Ramadã",
+ "RamadanAskText": "O Ramadã começou. Mostrar a hora do iftar e imsak e do dia de jejum na ilha? Você pode alterar isso em Configurações.",
+ "RamadanAskYes": "Mostre",
+ "RamadanAskNo": "Agora não",
+ "RamadanSwitch": "Modo Ramadã: contagem regressiva iftar e imsak",
+ "RamadanImsakBefore": "Imsak antes do Fajr",
+ "RamadanMinutes": "{0} minutos",
+ "RamadanDuaLabel": "Texto Dua (mostrado na ilha)"
 }
