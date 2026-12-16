@@ -1553,5 +1553,18 @@
  "AiUsageSetting": "Límites de IA: leer inicios de sesión de Claude Code/OpenCode",
  "AiUsageSettingHelp": "Desactivado de forma predeterminada: Dockhaven no toca las teclas de inicio de sesión de otras aplicaciones. Cuando está activado, el widget de límites de IA solo lee los archivos de inicio de sesión locales de Claude Code (~/.claude) y OpenCode y envía la clave solo a su propio proveedor (Anthropic, OpenCode). No se escribe ni se almacena nada.",
  "AiDestination": "Se enviará a: {0}",
- "AiKeyHost": "La dirección no es aquella para la que se guardó esta clave. Guarde la clave nuevamente para esta dirección."
+ "AiKeyHost": "La dirección no es aquella para la que se guardó esta clave. Guarde la clave nuevamente para esta dirección.",
+ "LensTitle": "Estilo de cristal: Clásico o Lente",
+ "LensHelp": "La lente dobla lo que está detrás de los bordes de la base, divide ligeramente los colores y agrega un borde delgado y brillante. El vidrio del muelle activo debe estar encendido. Con ahorro de batería, alto contraste o vidrio sólido se utiliza el vidrio Clásico.",
+ "LensStyle": "estilo de vidrio",
+ "LensClassic": "Clásico",
+ "LensLens": "Lente",
+ "LensRefraction": "Doblar",
+ "LensAberration": "División de colores",
+ "LensHighlight": "Resaltado de borde",
+ "LensBlur": "Desenfoque",
+ "LensNotHighContrast": "El cristal de la lente tiene un alto contraste; utilizando vidrio clásico.",
+ "LensNotPowerSaver": "El cristal de la lente está apagado en modo de ahorro de batería; utilizando vidrio clásico.",
+ "LensNotSolid": "El cristal de la lente está apagado con cristal sólido; utilizando vidrio clásico.",
+ "LensNoCapture": "No se pudo capturar la pantalla; utilizando vidrio clásico."
 }

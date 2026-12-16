@@ -1543,5 +1543,18 @@
  "AiUsageSetting": "AI 限制：阅读 Claude Code / OpenCode 登录",
  "AiUsageSettingHelp": "默认关闭：Dockhaven 不会触摸其他应用程序的登录键。启用后，AI 限制小组件仅读取 Claude Code (~/.claude) 和 OpenCode 的本地登录文件，并将密钥仅发送给其自己的提供者（Anthropic、OpenCode）。没有写入或存储任何内容。",
  "AiDestination": "将发送至：{0}",
- "AiKeyHost": "该地址不是保存此密钥的地址。再次保存该地址的密钥。"
+ "AiKeyHost": "该地址不是保存此密钥的地址。再次保存该地址的密钥。",
+ "LensTitle": "玻璃款式：经典或镜片",
+ "LensHelp": "镜头弯曲了底座边缘后面的部分，稍微分离了颜色，并添加了薄薄的明亮边缘。现场码头玻璃必须打开。对于电池保护、高对比度或实心玻璃，使用经典玻璃。",
+ "LensStyle": "玻璃款式",
+ "LensClassic": "经典",
+ "LensLens": "镜头",
+ "LensRefraction": "弯曲",
+ "LensAberration": "颜色分割",
+ "LensHighlight": "边缘高光",
+ "LensBlur": "模糊",
+ "LensNotHighContrast": "高对比度时镜头玻璃关闭；使用经典玻璃。",
+ "LensNotPowerSaver": "节电模式下镜头玻璃关闭；使用经典玻璃。",
+ "LensNotSolid": "镜片玻璃脱落，采用实心玻璃；使用经典玻璃。",
+ "LensNoCapture": "无法捕捉屏幕；使用经典玻璃。"
 }

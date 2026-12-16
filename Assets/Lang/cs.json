@@ -1563,5 +1563,18 @@
  "AiUsageSetting": "Limity AI: přečtěte si přihlášení Claude Code / OpenCode",
  "AiUsageSettingHelp": "Ve výchozím nastavení vypnuto: Dockhaven se nedotýká přihlašovacích kláves jiných aplikací. Když je zapnutý, widget limitů AI čte pouze soubory místního přihlášení Claude Code (~/.claude) a OpenCode a posílá klíč pouze svému vlastnímu poskytovateli (Anthropic, OpenCode). Nic není zapsáno ani uloženo.",
  "AiDestination": "Bude zasláno na: {0}",
- "AiKeyHost": "Adresa není ta, pro kterou byl tento klíč uložen. Uložte klíč znovu pro tuto adresu."
+ "AiKeyHost": "Adresa není ta, pro kterou byl tento klíč uložen. Uložte klíč znovu pro tuto adresu.",
+ "LensTitle": "Styl skla: Classic nebo Lens",
+ "LensHelp": "Čočka ohýbá to, co je za okraji doku, mírně rozděluje barvy a přidává tenký jasný okraj. Musí být zapnuté živé dokovací sklo. Se spořičem baterie, vysokým kontrastem nebo pevným sklem se používá klasické sklo.",
+ "LensStyle": "Skleněný styl",
+ "LensClassic": "klasické",
+ "LensLens": "Objektiv",
+ "LensRefraction": "Ohýbání",
+ "LensAberration": "Barevné rozdělení",
+ "LensHighlight": "Zvýraznění okraje",
+ "LensBlur": "Rozostření",
+ "LensNotHighContrast": "Sklo objektivu je vypnuté ve vysokém kontrastu; pomocí klasického skla.",
+ "LensNotPowerSaver": "V spořiči baterie je sklo objektivu vypnuté; pomocí klasického skla.",
+ "LensNotSolid": "Sklo objektivu je vypnuté s pevným sklem; pomocí klasického skla.",
+ "LensNoCapture": "Obrazovku nebylo možné zachytit; pomocí klasického skla."
 }

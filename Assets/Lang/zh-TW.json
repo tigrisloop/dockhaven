@@ -1542,5 +1542,18 @@
  "AiUsageSetting": "AI 限制：閱讀 Claude Code / OpenCode 登入",
  "AiUsageSettingHelp": "預設為關閉：Dockhaven 不會觸碰其他應用程式的登入鍵。啟用後，AI 限制小元件僅讀取 Claude Code (~/.claude) 和 OpenCode 的本機登入文件，並將金鑰僅傳送給其自己的提供者（Anthropic、OpenCode）。沒有寫入或儲存任何內容。",
  "AiDestination": "將發送至：{0}",
- "AiKeyHost": "該位址不是保存此密鑰的位址。再次儲存該位址的密鑰。"
+ "AiKeyHost": "該位址不是保存此密鑰的位址。再次儲存該位址的密鑰。",
+ "LensTitle": "玻璃款式：經典或鏡片",
+ "LensHelp": "鏡頭彎曲了底座邊緣後面的部分，稍微分離了顏色，並添加了薄薄的明亮邊緣。現場碼頭玻璃必須打開。對於電池保護、高對比或實心玻璃，請使用經典玻璃。",
+ "LensStyle": "玻璃款式",
+ "LensClassic": "經典",
+ "LensLens": "鏡頭",
+ "LensRefraction": "彎曲",
+ "LensAberration": "色彩分割",
+ "LensHighlight": "邊緣高光",
+ "LensBlur": "模糊",
+ "LensNotHighContrast": "高對比時鏡頭玻璃關閉；使用經典玻璃。",
+ "LensNotPowerSaver": "節電模式下鏡頭玻璃關閉；使用經典玻璃。",
+ "LensNotSolid": "鏡片玻璃脫落，採用實心玻璃；使用經典玻璃。",
+ "LensNoCapture": "無法捕捉螢幕；使用經典玻璃。"
 }

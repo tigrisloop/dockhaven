@@ -1552,5 +1552,18 @@
  "AiUsageSetting": "Limiti AI: leggi gli accessi Claude Code / OpenCode",
  "AiUsageSettingHelp": "Disattivato per impostazione predefinita: Dockhaven non tocca i tasti di accesso di altre app. Quando è attivo, il widget dei limiti AI legge solo i file di accesso locali di Claude Code (~/.claude) e OpenCode e invia la chiave solo al proprio provider (Anthropic, OpenCode). Niente viene scritto o memorizzato.",
  "AiDestination": "Verrà inviato a: {0}",
- "AiKeyHost": "L'indirizzo non è quello per cui è stata salvata questa chiave. Salvare nuovamente la chiave per questo indirizzo."
+ "AiKeyHost": "L'indirizzo non è quello per cui è stata salvata questa chiave. Salvare nuovamente la chiave per questo indirizzo.",
+ "LensTitle": "Stile del vetro: Classico o Lente",
+ "LensHelp": "L'obiettivo piega ciò che si trova dietro i bordi del dock, divide leggermente i colori e aggiunge un sottile bordo luminoso. Il vetro del live dock deve essere acceso. Con il risparmio batteria, il contrasto elevato o il vetro solido viene utilizzato il vetro classico.",
+ "LensStyle": "Stile vetro",
+ "LensClassic": "Classico",
+ "LensLens": "Lente",
+ "LensRefraction": "Piegatura",
+ "LensAberration": "Divisione del colore",
+ "LensHighlight": "Evidenziazione dei bordi",
+ "LensBlur": "Sfocatura",
+ "LensNotHighContrast": "Il vetro dell'obiettivo è spento in caso di contrasto elevato; utilizzando il vetro Classico.",
+ "LensNotPowerSaver": "Il vetro dell'obiettivo è spento in modalità di risparmio batteria; utilizzando il vetro Classico.",
+ "LensNotSolid": "Il vetro dell'obiettivo è spento con vetro Solid; utilizzando il vetro Classico.",
+ "LensNoCapture": "Non è stato possibile catturare lo schermo; utilizzando il vetro Classico."
 }

@@ -1552,5 +1552,18 @@
  "AiUsageSetting": "AI-gränser: läs Claude Code / OpenCode-inloggningar",
  "AiUsageSettingHelp": "Av som standard: Dockhaven rör inte andra appars inloggningsknappar. När den är på läser AI limits-widgeten endast Claude Codes (~/.claude) och OpenCodes lokala inloggningsfiler och skickar nyckeln endast till sin egen leverantör (Anthropic, OpenCode). Inget skrivs eller lagras.",
  "AiDestination": "Kommer att skickas till: {0}",
- "AiKeyHost": "Adressen är inte den som denna nyckel sparades för. Spara nyckeln igen för den här adressen."
+ "AiKeyHost": "Adressen är inte den som denna nyckel sparades för. Spara nyckeln igen för den här adressen.",
+ "LensTitle": "Glasstil: Klassisk eller Lens",
+ "LensHelp": "Linsen böjer det som finns bakom dockans kanter, delar upp färgerna något och lägger till en tunn ljus kant. Levande dockningsglas måste vara på. Med batterisparare, högkontrast eller massivt glas används Classic-glaset.",
+ "LensStyle": "Glas stil",
+ "LensClassic": "Klassisk",
+ "LensLens": "Lins",
+ "LensRefraction": "Böjning",
+ "LensAberration": "Färgdelad",
+ "LensHighlight": "Kantmarkering",
+ "LensBlur": "Oskärpa",
+ "LensNotHighContrast": "Linsglaset är avstängt i hög kontrast; med klassiskt glas.",
+ "LensNotPowerSaver": "Linsglaset är avstängt i batterisparläget; med klassiskt glas.",
+ "LensNotSolid": "Linsglaset är av med massivt glas; med klassiskt glas.",
+ "LensNoCapture": "Det gick inte att fånga skärmen; med klassiskt glas."
 }

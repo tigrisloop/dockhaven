@@ -1551,5 +1551,18 @@
  "AiUsageSetting": "AI-limieten: lees Claude Code / OpenCode-aanmeldingen",
  "AiUsageSettingHelp": "Standaard uitgeschakeld: Dockhaven raakt de inlogsleutels van andere apps niet aan. Indien ingeschakeld, leest de AI-limietwidget alleen de lokale aanmeldingsbestanden van Claude Code (~/.claude) en OpenCode en verzendt de sleutel alleen naar zijn eigen provider (Anthropic, OpenCode). Er wordt niets geschreven of opgeslagen.",
  "AiDestination": "Wordt verzonden naar: {0}",
- "AiKeyHost": "Het adres is niet het adres waarvoor deze sleutel is opgeslagen. Bewaar de sleutel opnieuw voor dit adres."
+ "AiKeyHost": "Het adres is niet het adres waarvoor deze sleutel is opgeslagen. Bewaar de sleutel opnieuw voor dit adres.",
+ "LensTitle": "Glasstijl: Klassiek of Lens",
+ "LensHelp": "De lens buigt wat zich achter de dockranden bevindt, splitst de kleuren enigszins en voegt een dunne, heldere rand toe. Live dock-glas moet ingeschakeld zijn. Bij batterijbesparing, hoog contrast of massief glas wordt het Classic glas gebruikt.",
+ "LensStyle": "Glazen stijl",
+ "LensClassic": "Klassiek",
+ "LensLens": "Lens",
+ "LensRefraction": "Buigen",
+ "LensAberration": "Kleur splitsen",
+ "LensHighlight": "Hoogtepunt van de rand",
+ "LensBlur": "Vervagen",
+ "LensNotHighContrast": "Het lensglas is uitgeschakeld bij hoog contrast; gebruik van Klassiek glas.",
+ "LensNotPowerSaver": "Het lensglas is uitgeschakeld in batterijbesparing; gebruik van Klassiek glas.",
+ "LensNotSolid": "Het lensglas is eraf met massief glas; gebruik van Klassiek glas.",
+ "LensNoCapture": "Het scherm kon niet worden vastgelegd; gebruik van Klassiek glas."
 }

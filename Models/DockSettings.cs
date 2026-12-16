@@ -172,7 +172,9 @@ public sealed record DockSettings(
     // The Dockhaven MCP server (lets an AI app such as Claude control the dock, tool by tool). Off by default; every tool is off until switched on.
     Dockhaven.Services.Mcp.McpSettings? Mcp = null,
     // Ask AI about the window in front (Alt+Shift+A). Off by default; the key is kept apart in a DPAPI file, never here.
-    Dockhaven.Services.Ai.AskAiSettings? AskAi = null)
+    Dockhaven.Services.Ai.AskAiSettings? AskAi = null,
+    // Glass style "Lens": the dock edges bend what is behind them (pixel shader). Off by default ("Classic").
+    Dockhaven.Services.LensSettings? GlassLens = null)
 {
     /// <summary>Animations as they really run: off while the battery saver is active.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

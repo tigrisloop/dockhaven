@@ -1553,5 +1553,18 @@
  "AiUsageSetting": "Limites de IA: leia os logins do Claude Code / OpenCode",
  "AiUsageSettingHelp": "Desativado por padrão: Dockhaven não toca nas teclas de login de outros aplicativos. Quando ativado, o widget de limites de IA lê apenas os arquivos de login local do Claude Code (~/.claude) e do OpenCode e envia a chave apenas para seu próprio provedor (Anthropic, OpenCode). Nada é escrito ou armazenado.",
  "AiDestination": "Será enviado para: {0}",
- "AiKeyHost": "O endereço não é aquele para o qual esta chave foi salva. Salve a chave novamente para este endereço."
+ "AiKeyHost": "O endereço não é aquele para o qual esta chave foi salva. Salve a chave novamente para este endereço.",
+ "LensTitle": "Estilo de vidro: Clássico ou Lente",
+ "LensHelp": "A lente dobra o que está atrás das bordas do encaixe, divide ligeiramente as cores e adiciona uma borda fina e brilhante. O vidro da doca ativa deve estar ligado. Com economia de bateria, alto contraste ou vidro sólido, é usado o vidro clássico.",
+ "LensStyle": "Estilo de vidro",
+ "LensClassic": "Clássico",
+ "LensLens": "Lente",
+ "LensRefraction": "Dobrando",
+ "LensAberration": "Divisão de cores",
+ "LensHighlight": "Destaque de borda",
+ "LensBlur": "Desfoque",
+ "LensNotHighContrast": "O vidro da lente está desligado em alto contraste; usando vidro clássico.",
+ "LensNotPowerSaver": "O vidro da lente está desligado na economia de bateria; usando vidro clássico.",
+ "LensNotSolid": "O vidro da lente está desativado com vidro sólido; usando vidro clássico.",
+ "LensNoCapture": "A tela não pôde ser capturada; usando vidro clássico."
 }

@@ -21,6 +21,11 @@ public partial class MainWindow
     private DispatcherTimer? _liveDockGlass;
     private bool _showingLiveDockGlass;
     private bool _dockExcludedFromCapture;
+    private bool _lensMessageShown;
+    private byte[]? _lensPixels;
+    private LensSettings? _lensSettings;
+
+    private double DockSurfaceCornerPixels(System.Windows.Media.CompositionTarget target) => DockSurface.CornerRadius.TopLeft * target.TransformToDevice.M11;
     private bool _maximizedBehindDock;
     private bool _appBehindDock;
 
@@ -171,6 +176,30 @@ public partial class MainWindow
         var left = (int)Math.Floor(pixels.Left);
         var top = (int)Math.Floor(pixels.Top);
         var area = new Int32Rect(left, top, (int)Math.Ceiling(pixels.Right) - left, (int)Math.Ceiling(pixels.Bottom) - top);
+        var lens = (_preferences.Current.GlassLens ?? new LensSettings()).Clean();
+        var lensWhy = lens.Enabled ? LensMath.WhyNot(System.Windows.SystemParameters.HighContrast, PowerSaver.Active, GlassQuality.Effective == GlassLevel.Solid, true) : "off";
+        var sharp = lens.Enabled && lensWhy is null ? ScreenGlass.Copy(area) : null;
+        if (sharp is not null)
+        {
+            // Nothing behind the dock changed (the usual idle case): keep the picture, spend no GPU or CPU.
+            var raw = new byte[sharp.PixelWidth * sharp.PixelHeight * 4];
+            sharp.CopyPixels(raw, sharp.PixelWidth * 4, 0);
+            if (_showingLiveDockGlass && _lensPixels is not null && _lensPixels.AsSpan().SequenceEqual(raw) && _lensSettings == lens) return;
+            _lensPixels = raw; _lensSettings = lens;
+        }
+        if (sharp is not null
+            && GlassLens.Render(sharp, lens, DockSurfaceCornerPixels(target), _maximizedBehindDock) is { } lensFrame)
+        {
+            var toDock = location.Matrix; toDock.Invert();
+            var lensBrush = new ImageBrush(lensFrame) { ViewportUnits = BrushMappingMode.Absolute, Viewport = location.Bounds, Stretch = Stretch.Fill, Transform = new MatrixTransform(toDock) };
+            lensBrush.Freeze();
+            if (!_showingLiveDockGlass) { DockSurface.BorderBrush = GlassLook.Rim; GlassLook.Tiles(Resources, true); }
+            DockSurface.Background = lensBrush;
+            _showingLiveDockGlass = true;
+            _lensMessageShown = false;
+            return;
+        }
+        if (lens.Enabled && !_lensMessageShown) { _lensMessageShown = true; Widgets.Ui.ShowHud("IconApps", UiText.Get(lensWhy ?? "LensNoCapture")); } // falls back to the classic glass below
         if (ScreenGlass.Capture(area, Color.FromArgb(_maximizedBehindDock ? (byte)0x98 : (byte)0x55, 12, 12, 19)) is not { } frame) return;
         var screenToDock = location.Matrix;
         screenToDock.Invert();

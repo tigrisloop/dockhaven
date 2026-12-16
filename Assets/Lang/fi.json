@@ -1552,5 +1552,18 @@
  "AiUsageSetting": "AI-rajoitukset: lue Claude Code- / OpenCode-kirjautumiset",
  "AiUsageSettingHelp": "Oletuksena pois päältä: Dockhaven ei koske muiden sovellusten kirjautumisavaimiin. Kun se on päällä, AI limits -widget lukee vain Claude Coden (~/.claude) ja OpenCoden paikalliset kirjautumistiedostot ja lähettää avaimen vain omalle toimittajalleen (Anthropic, OpenCode). Mitään ei kirjoiteta tai tallenneta.",
  "AiDestination": "Lähetetään osoitteeseen: {0}",
- "AiKeyHost": "Osoite ei ole se, jolle tämä avain on tallennettu. Tallenna tämän osoitteen avain uudelleen."
+ "AiKeyHost": "Osoite ei ole se, jolle tämä avain on tallennettu. Tallenna tämän osoitteen avain uudelleen.",
+ "LensTitle": "Lasityyli: Classic tai Lens",
+ "LensHelp": "Linssi taivuttaa telakan reunojen takana olevaa, jakaa värejä hieman ja lisää ohuen kirkkaan reunan. Live-telakan lasin on oltava päällä. Akunsäästön, suuren kontrastin tai Solid lasin kanssa käytetään Classic-lasia.",
+ "LensStyle": "Tyyli lasi",
+ "LensClassic": "Klassinen",
+ "LensLens": "Linssi",
+ "LensRefraction": "Taivutus",
+ "LensAberration": "Väri jako",
+ "LensHighlight": "Reunan korostus",
+ "LensBlur": "Sumennus",
+ "LensNotHighContrast": "Linssin lasi on pois päältä suuressa kontrastissa; käyttäen Classic lasia.",
+ "LensNotPowerSaver": "Linssin lasi on pois päältä virransäästötilassa; käyttäen Classic lasia.",
+ "LensNotSolid": "Linssin lasi on irti kiinteästä lasista; käyttäen Classic lasia.",
+ "LensNoCapture": "Näyttöä ei voitu kaapata; käyttäen Classic lasia."
 }
