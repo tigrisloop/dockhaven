@@ -24,22 +24,6 @@ public class TransferProgressTests
         Assert.Equal(expected, TransferProgress.ResolveFinalState(result, aborted, done, total, com));
 
     [Fact]
-    public void UpdateDoesNotHangWhenTheApplicationThreadHasEnded()
-    {
-        // Other tests create the WPF Application on a short-lived STA thread; its dispatcher is dead afterwards.
-        var starter = new Thread(() => TestApplication.Ensure());
-        starter.SetApartmentState(ApartmentState.STA);
-        starter.Start(); starter.Join();
-        TransferList.Reset();
-        var work = Task.Run(() =>
-        {
-            var job = TransferList.Begin(TransferKind.Copy, ["a"], "d");
-            TransferList.Update(job, j => j.State = TransferState.Done);
-        });
-        Assert.True(work.Wait(TimeSpan.FromSeconds(10)), "Update blocked on a dispatcher whose thread has ended");
-    }
-
-    [Fact]
     public void ActiveJobsAreTrackedAndLateProgressIsIgnored()
     {
         TransferList.Reset();

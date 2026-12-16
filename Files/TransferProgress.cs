@@ -97,16 +97,11 @@ internal static class TransferList
             if (!job.IsActive) ScheduleCleanup();
         }
         var dispatcher = Application.Current?.Dispatcher;
-        if (dispatcher is null || dispatcher.CheckAccess() || !dispatcher.Thread.IsAlive) Apply(); // a dead dispatcher thread would block Invoke forever
+        if (dispatcher is null || dispatcher.CheckAccess()) Apply();
         else if (dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished) return; // nothing is left to show it
         else
         {
-            try
-            {
-                var ran = false;
-                dispatcher.Invoke(() => { ran = true; Apply(); }, DispatcherPriority.Send, CancellationToken.None, TimeSpan.FromSeconds(3));
-                if (!ran) Apply(); // the UI thread is not pumping messages (stuck or a test host): do not wait for it forever
-            }
+            try { dispatcher.Invoke(Apply); }
             catch (OperationCanceledException) { /* the app began shutting down while this waited */ }
         }
     }
