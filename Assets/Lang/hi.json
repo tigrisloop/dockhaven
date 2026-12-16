@@ -1469,5 +1469,11 @@
  "BatteryLowAlert": "{0}: बैटरी {1}% पर",
  "LowBatteryAlert": "कम बैटरी चेतावनी",
  "LowBatteryAlertHelp": "जब पीसी या ब्लूटूथ डिवाइस इस स्तर तक गिर जाता है तो आपको एक बार बताता है (फिर से तब तक नहीं जब तक कि यह चार्ज न हो जाए)।",
- "LowBatteryOff": "बंद"
+ "LowBatteryOff": "बंद",
+ "DesktopsUnavailable": "विंडोज़ ने वर्चुअल डेस्कटॉप की रिपोर्ट नहीं की",
+ "DesktopsDefaultName": "डेस्कटॉप {0}",
+ "DesktopsAppCount": "{0} ऐप्स",
+ "DesktopsCurrent": "वर्तमान",
+ "HotAction_desktops": "डेस्कटॉप सिंहावलोकन",
+ "DeskOverview": "डेस्कटॉप सिंहावलोकन"
 }

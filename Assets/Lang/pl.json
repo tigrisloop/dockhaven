@@ -1490,5 +1490,11 @@
  "BatteryLowAlert": "{0}: bateria na poziomie {1}%",
  "LowBatteryAlert": "Alarm niskiego poziomu baterii",
  "LowBatteryAlertHelp": "Powiadamia Cię raz, gdy komputer lub urządzenie Bluetooth spadnie do tego poziomu (nie więcej, dopóki nie zostanie naładowane).",
- "LowBatteryOff": "Wyłączony"
+ "LowBatteryOff": "Wyłączony",
+ "DesktopsUnavailable": "System Windows nie zgłosił wirtualnych pulpitów",
+ "DesktopsDefaultName": "Pulpit {0}",
+ "DesktopsAppCount": "{0} aplikacje",
+ "DesktopsCurrent": "prąd",
+ "HotAction_desktops": "Przegląd komputerów stacjonarnych",
+ "DeskOverview": "Przegląd komputerów stacjonarnych"
 }

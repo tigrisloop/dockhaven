@@ -1469,5 +1469,11 @@
  "BatteryLowAlert": "{0}: Akku bei {1} %",
  "LowBatteryAlert": "Warnung bei niedrigem Batteriestand",
  "LowBatteryAlertHelp": "Meldet Sie einmal, wenn der PC oder ein Bluetooth-Gerät diesen Wert erreicht (erst wieder, wenn es aufgeladen ist).",
- "LowBatteryOff": "Aus"
+ "LowBatteryOff": "Aus",
+ "DesktopsUnavailable": "Windows hat die virtuellen Desktops nicht gemeldet",
+ "DesktopsDefaultName": "Desktop {0}",
+ "DesktopsAppCount": "{0} Apps",
+ "DesktopsCurrent": "aktuell",
+ "HotAction_desktops": "Übersicht über Desktops",
+ "DeskOverview": "Übersicht über Desktops"
 }

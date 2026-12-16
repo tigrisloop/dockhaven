@@ -1468,5 +1468,11 @@
  "BatteryLowAlert": "{0}: az akkumulátor {1}%-on",
  "LowBatteryAlert": "Alacsony akkumulátor riasztás",
  "LowBatteryAlertHelp": "Egyszer jelzi, ha a számítógép vagy egy Bluetooth-eszköz erre a szintre esik (nem újra, amíg fel nem töltött).",
- "LowBatteryOff": "Ki"
+ "LowBatteryOff": "Ki",
+ "DesktopsUnavailable": "A Windows nem jelentette a virtuális asztalokat",
+ "DesktopsDefaultName": "Asztali {0}",
+ "DesktopsAppCount": "{0} alkalmazások",
+ "DesktopsCurrent": "jelenlegi",
+ "HotAction_desktops": "Asztali számítógépek áttekintése",
+ "DeskOverview": "Asztali számítógépek áttekintése"
 }

@@ -1469,5 +1469,11 @@
  "BatteryLowAlert": "{0}: batería al {1}%",
  "LowBatteryAlert": "Alerta de batería baja",
  "LowBatteryAlertHelp": "Le avisa una vez cuando la PC o un dispositivo Bluetooth cae a este nivel (no otra vez hasta que se haya cargado).",
- "LowBatteryOff": "Apagado"
+ "LowBatteryOff": "Apagado",
+ "DesktopsUnavailable": "Windows no reportó los escritorios virtuales",
+ "DesktopsDefaultName": "Escritorio {0}",
+ "DesktopsAppCount": "{0} aplicaciones",
+ "DesktopsCurrent": "actual",
+ "HotAction_desktops": "Descripción general de los escritorios",
+ "DeskOverview": "Descripción general de los escritorios"
 }

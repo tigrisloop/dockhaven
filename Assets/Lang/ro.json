@@ -1479,5 +1479,11 @@
  "BatteryLowAlert": "{0}: baterie la {1}%",
  "LowBatteryAlert": "Alertă baterie descărcată",
  "LowBatteryAlertHelp": "Vă spune o dată când computerul sau un dispozitiv Bluetooth scade la acest nivel (nu din nou până când nu s-a încărcat).",
- "LowBatteryOff": "Oprit"
+ "LowBatteryOff": "Oprit",
+ "DesktopsUnavailable": "Windows nu a raportat desktop-urile virtuale",
+ "DesktopsDefaultName": "Desktop {0}",
+ "DesktopsAppCount": "{0} aplicații",
+ "DesktopsCurrent": "curent",
+ "HotAction_desktops": "Prezentare generală a desktopurilor",
+ "DeskOverview": "Prezentare generală a desktopurilor"
 }

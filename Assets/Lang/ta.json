@@ -1468,5 +1468,11 @@
  "BatteryLowAlert": "{0}: பேட்டரி {1}%",
  "LowBatteryAlert": "குறைந்த பேட்டரி எச்சரிக்கை",
  "LowBatteryAlertHelp": "பிசி அல்லது புளூடூத் சாதனம் இந்த நிலைக்கு வரும்போது ஒருமுறை உங்களுக்குச் சொல்லும் (அது சார்ஜ் ஆகும் வரை மீண்டும் இல்லை).",
- "LowBatteryOff": "ஆஃப்"
+ "LowBatteryOff": "ஆஃப்",
+ "DesktopsUnavailable": "விர்ச்சுவல் டெஸ்க்டாப்களை விண்டோஸ் தெரிவிக்கவில்லை",
+ "DesktopsDefaultName": "டெஸ்க்டாப் {0}",
+ "DesktopsAppCount": "{0} பயன்பாடுகள்",
+ "DesktopsCurrent": "தற்போதைய",
+ "HotAction_desktops": "டெஸ்க்டாப் மேலோட்டம்",
+ "DeskOverview": "டெஸ்க்டாப் மேலோட்டம்"
 }

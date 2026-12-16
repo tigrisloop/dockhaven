@@ -1468,5 +1468,11 @@
  "BatteryLowAlert": "{0}: batteria al {1}%",
  "LowBatteryAlert": "Avviso di batteria scarica",
  "LowBatteryAlertHelp": "Ti avvisa una volta quando il PC o il dispositivo Bluetooth scende a questo livello (non più finché non si è caricato).",
- "LowBatteryOff": "Spento"
+ "LowBatteryOff": "Spento",
+ "DesktopsUnavailable": "Windows non ha segnalato i desktop virtuali",
+ "DesktopsDefaultName": "Scrivania {0}",
+ "DesktopsAppCount": "{0} app",
+ "DesktopsCurrent": "corrente",
+ "HotAction_desktops": "Panoramica dei desktop",
+ "DeskOverview": "Panoramica dei desktop"
 }

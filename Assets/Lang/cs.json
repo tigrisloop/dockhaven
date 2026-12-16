@@ -1479,5 +1479,11 @@
  "BatteryLowAlert": "{0}: baterie na {1} %",
  "LowBatteryAlert": "Upozornění na vybitou baterii",
  "LowBatteryAlertHelp": "Oznámí vám jednou, když počítač nebo zařízení Bluetooth klesne na tuto úroveň (neznovu, dokud se nenabije).",
- "LowBatteryOff": "Vypnuto"
+ "LowBatteryOff": "Vypnuto",
+ "DesktopsUnavailable": "Windows nenahlásil virtuální plochy",
+ "DesktopsDefaultName": "Desktop {0}",
+ "DesktopsAppCount": "{0} aplikací",
+ "DesktopsCurrent": "aktuální",
+ "HotAction_desktops": "Přehled stolních počítačů",
+ "DeskOverview": "Přehled stolních počítačů"
 }

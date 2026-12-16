@@ -1459,5 +1459,11 @@
  "BatteryLowAlert": "{0}: baterai pada {1}%",
  "LowBatteryAlert": "Peringatan baterai lemah",
  "LowBatteryAlertHelp": "Memberi tahu Anda sekali saat PC atau perangkat Bluetooth turun ke level ini (tidak lagi sampai dayanya terisi).",
- "LowBatteryOff": "Mati"
+ "LowBatteryOff": "Mati",
+ "DesktopsUnavailable": "Windows tidak melaporkan desktop virtual",
+ "DesktopsDefaultName": "Desktop {0}",
+ "DesktopsAppCount": "{0} aplikasi",
+ "DesktopsCurrent": "saat ini",
+ "HotAction_desktops": "Ikhtisar desktop",
+ "DeskOverview": "Ikhtisar desktop"
 }

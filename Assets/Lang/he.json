@@ -1476,5 +1476,11 @@
  "BatteryLowAlert": "{0}: סוללה ב-{1}%",
  "LowBatteryAlert": "התראת סוללה חלשה",
  "LowBatteryAlertHelp": "אומר לך פעם אחת כאשר המחשב האישי או התקן בלוטות' נופל לרמה זו (לא שוב עד שהוא נטען).",
- "LowBatteryOff": "כבוי"
+ "LowBatteryOff": "כבוי",
+ "DesktopsUnavailable": "Windows לא דיווחה על שולחנות העבודה הווירטואליים",
+ "DesktopsDefaultName": "שולחן עבודה {0}",
+ "DesktopsAppCount": "{0} אפליקציות",
+ "DesktopsCurrent": "הנוכחי",
+ "HotAction_desktops": "סקירה של שולחנות עבודה",
+ "DeskOverview": "סקירה של שולחנות עבודה"
 }

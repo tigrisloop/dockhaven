@@ -1458,5 +1458,11 @@
  "BatteryLowAlert": "{0}: bateri pada {1}%",
  "LowBatteryAlert": "Makluman bateri lemah",
  "LowBatteryAlertHelp": "Memberitahu anda sekali apabila PC atau peranti Bluetooth jatuh ke tahap ini (tidak lagi sehingga ia dicas).",
- "LowBatteryOff": "Mati"
+ "LowBatteryOff": "Mati",
+ "DesktopsUnavailable": "Windows tidak melaporkan desktop maya",
+ "DesktopsDefaultName": "Desktop {0}",
+ "DesktopsAppCount": "{0} apl",
+ "DesktopsCurrent": "semasa",
+ "HotAction_desktops": "Gambaran keseluruhan desktop",
+ "DeskOverview": "Gambaran keseluruhan desktop"
 }

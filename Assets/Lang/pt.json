@@ -1469,5 +1469,11 @@
  "BatteryLowAlert": "{0}: bateria em {1}%",
  "LowBatteryAlert": "Alerta de bateria fraca",
  "LowBatteryAlertHelp": "Informa uma vez quando o PC ou um dispositivo Bluetooth cai para esse nível (não novamente até que seja carregado).",
- "LowBatteryOff": "Desligado"
+ "LowBatteryOff": "Desligado",
+ "DesktopsUnavailable": "O Windows não relatou os desktops virtuais",
+ "DesktopsDefaultName": "Computador {0}",
+ "DesktopsAppCount": "{0} aplicativos",
+ "DesktopsCurrent": "atual",
+ "HotAction_desktops": "Visão geral dos desktops",
+ "DeskOverview": "Visão geral dos desktops"
 }

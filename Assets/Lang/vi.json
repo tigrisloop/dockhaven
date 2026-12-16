@@ -1468,5 +1468,11 @@
  "BatteryLowAlert": "{0}: pin ở mức {1}%",
  "LowBatteryAlert": "Cảnh báo pin yếu",
  "LowBatteryAlertHelp": "Thông báo cho bạn một lần khi PC hoặc thiết bị Bluetooth rơi xuống mức này (không báo lại cho đến khi sạc xong).",
- "LowBatteryOff": "Tắt"
+ "LowBatteryOff": "Tắt",
+ "DesktopsUnavailable": "Windows không báo cáo máy tính để bàn ảo",
+ "DesktopsDefaultName": "Máy tính để bàn {0}",
+ "DesktopsAppCount": "{0} ứng dụng",
+ "DesktopsCurrent": "hiện tại",
+ "HotAction_desktops": "Tổng quan về máy tính để bàn",
+ "DeskOverview": "Tổng quan về máy tính để bàn"
 }

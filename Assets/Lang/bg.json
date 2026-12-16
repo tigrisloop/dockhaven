@@ -1468,5 +1468,11 @@
  "BatteryLowAlert": "{0}: батерия на {1}%",
  "LowBatteryAlert": "Предупреждение за изтощена батерия",
  "LowBatteryAlertHelp": "Казва ви веднъж, когато компютърът или Bluetooth устройството падне до това ниво (не отново, докато не се зареди).",
- "LowBatteryOff": "Изкл"
+ "LowBatteryOff": "Изкл",
+ "DesktopsUnavailable": "Windows не отчете виртуалните настолни компютри",
+ "DesktopsDefaultName": "Настолен компютър {0}",
+ "DesktopsAppCount": "{0} приложения",
+ "DesktopsCurrent": "ток",
+ "HotAction_desktops": "Преглед на настолни компютри",
+ "DeskOverview": "Преглед на настолни компютри"
 }

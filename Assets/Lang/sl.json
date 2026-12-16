@@ -1489,5 +1489,11 @@
  "BatteryLowAlert": "{0}: baterija pri {1}%",
  "LowBatteryAlert": "Opozorilo o nizki bateriji",
  "LowBatteryAlertHelp": "Enkrat vas obvesti, ko računalnik ali naprava Bluetooth pade na to raven (ne znova, dokler se ne napolni).",
- "LowBatteryOff": "Izključeno"
+ "LowBatteryOff": "Izključeno",
+ "DesktopsUnavailable": "Windows ni poročal o virtualnih namizjih",
+ "DesktopsDefaultName": "Namizje {0}",
+ "DesktopsAppCount": "{0} aplikacij",
+ "DesktopsCurrent": "trenutno",
+ "HotAction_desktops": "Pregled namiznih računalnikov",
+ "DeskOverview": "Pregled namiznih računalnikov"
 }

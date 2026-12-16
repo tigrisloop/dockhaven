@@ -1468,5 +1468,11 @@
  "BatteryLowAlert": "{0}: ব্যাটারি {1}% এ",
  "LowBatteryAlert": "কম ব্যাটারি সতর্কতা",
  "LowBatteryAlertHelp": "পিসি বা ব্লুটুথ ডিভাইস যখন এই স্তরে পড়ে তখন আপনাকে একবার বলে (এটি চার্জ না হওয়া পর্যন্ত আবার নয়)।",
- "LowBatteryOff": "বন্ধ"
+ "LowBatteryOff": "বন্ধ",
+ "DesktopsUnavailable": "উইন্ডোজ ভার্চুয়াল ডেস্কটপ রিপোর্ট করেনি",
+ "DesktopsDefaultName": "ডেস্কটপ {0}",
+ "DesktopsAppCount": "{0} অ্যাপ",
+ "DesktopsCurrent": "বর্তমান",
+ "HotAction_desktops": "ডেস্কটপ ওভারভিউ",
+ "DeskOverview": "ডেস্কটপ ওভারভিউ"
 }

@@ -1468,5 +1468,11 @@
  "BatteryLowAlert": "{0}: batteri vid {1}%",
  "LowBatteryAlert": "Varning för lågt batteri",
  "LowBatteryAlertHelp": "Meddelar dig en gång när datorn eller en Bluetooth-enhet faller till denna nivå (inte igen förrän den har laddats).",
- "LowBatteryOff": "Av"
+ "LowBatteryOff": "Av",
+ "DesktopsUnavailable": "Windows rapporterade inte de virtuella skrivborden",
+ "DesktopsDefaultName": "Desktop {0}",
+ "DesktopsAppCount": "{0} appar",
+ "DesktopsCurrent": "nuvarande",
+ "HotAction_desktops": "Översikt över stationära datorer",
+ "DeskOverview": "Översikt över stationära datorer"
 }

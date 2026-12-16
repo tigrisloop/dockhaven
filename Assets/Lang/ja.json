@@ -1458,5 +1458,11 @@
  "BatteryLowAlert": "{0}: バッテリー残量は {1}%",
  "LowBatteryAlert": "バッテリー残量低下アラート",
  "LowBatteryAlertHelp": "PC または Bluetooth デバイスがこのレベルに低下すると、一度通知されます (充電されるまで通知されません)。",
- "LowBatteryOff": "オフ"
+ "LowBatteryOff": "オフ",
+ "DesktopsUnavailable": "Windows は仮想デスクトップを報告しませんでした",
+ "DesktopsDefaultName": "デスクトップ {0}",
+ "DesktopsAppCount": "{0} 個のアプリ",
+ "DesktopsCurrent": "現在の",
+ "HotAction_desktops": "デスクトップの概要",
+ "DeskOverview": "デスクトップの概要"
 }

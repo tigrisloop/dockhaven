@@ -1479,5 +1479,11 @@
  "BatteryLowAlert": "{0}: baterija {1} %",
  "LowBatteryAlert": "Įspėjimas apie išsikrovusią bateriją",
  "LowBatteryAlertHelp": "Vieną kartą praneša, kai kompiuteris arba „Bluetooth“ įrenginys nukrenta iki šio lygio (ne daugiau, kol neįsikraus).",
- "LowBatteryOff": "Išjungta"
+ "LowBatteryOff": "Išjungta",
+ "DesktopsUnavailable": "„Windows“ nepranešė apie virtualius darbalaukius",
+ "DesktopsDefaultName": "Darbalaukis {0}",
+ "DesktopsAppCount": "{0} programos",
+ "DesktopsCurrent": "srovė",
+ "HotAction_desktops": "Stalinių kompiuterių apžvalga",
+ "DeskOverview": "Stalinių kompiuterių apžvalga"
 }

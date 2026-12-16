@@ -1492,5 +1492,11 @@
  "BatteryLowAlert": "{0}: уровень заряда батареи {1}%",
  "LowBatteryAlert": "Оповещение о низком заряде батареи",
  "LowBatteryAlertHelp": "Сообщает вам один раз, когда ПК или устройство Bluetooth падает до этого уровня (не повторно, пока оно не зарядится).",
- "LowBatteryOff": "Выключенный"
+ "LowBatteryOff": "Выключенный",
+ "DesktopsUnavailable": "Windows не сообщала о виртуальных рабочих столах",
+ "DesktopsDefaultName": "Рабочий стол {0}",
+ "DesktopsAppCount": "{0} приложения",
+ "DesktopsCurrent": "текущий",
+ "HotAction_desktops": "Обзор настольных компьютеров",
+ "DeskOverview": "Обзор настольных компьютеров"
 }

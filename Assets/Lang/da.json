@@ -1468,5 +1468,11 @@
  "BatteryLowAlert": "{0}: batteri ved {1} %",
  "LowBatteryAlert": "Advarsel om lavt batteri",
  "LowBatteryAlertHelp": "Fortæller dig én gang, når pc'en eller en Bluetooth-enhed falder til dette niveau (ikke igen, før den er opladet).",
- "LowBatteryOff": "Fra"
+ "LowBatteryOff": "Fra",
+ "DesktopsUnavailable": "Windows rapporterede ikke de virtuelle skriveborde",
+ "DesktopsDefaultName": "Desktop {0}",
+ "DesktopsAppCount": "{0} apps",
+ "DesktopsCurrent": "nuværende",
+ "HotAction_desktops": "Oversigt over skriveborde",
+ "DeskOverview": "Oversigt over skriveborde"
 }

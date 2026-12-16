@@ -77,6 +77,7 @@ public sealed class HotCornerHost : IDisposable
                 case "launcher": AppGridWindow.Toggle(); break;
                 case "quicksearch": QuickSearchWindow.Toggle(); break;
                 case "overview": WindowOverviewWindow.Toggle(app.Tracker?.Snapshot ?? []); break;
+                case "desktops": DesktopsOverviewWindow.Toggle(app.Tracker?.Snapshot ?? []); break;
                 case "showdesktop": ShowDesktop(); break;
                 case "lock": WindowsCommands.Run(WindowsCommands.All.First(c => c.Id == SystemCommandId.Lock)); break;
             }

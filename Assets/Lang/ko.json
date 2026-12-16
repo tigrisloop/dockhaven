@@ -1458,5 +1458,11 @@
  "BatteryLowAlert": "{0}: {1}%의 배터리",
  "LowBatteryAlert": "배터리 부족 경고",
  "LowBatteryAlertHelp": "PC 또는 Bluetooth 장치가 이 수준으로 떨어지면 한 번 알려줍니다(충전될 때까지 다시는 알려주지 않음).",
- "LowBatteryOff": "끄다"
+ "LowBatteryOff": "끄다",
+ "DesktopsUnavailable": "Windows에서 가상 데스크톱을 보고하지 않았습니다.",
+ "DesktopsDefaultName": "데스크탑 {0}",
+ "DesktopsAppCount": "{0} 앱",
+ "DesktopsCurrent": "현재",
+ "HotAction_desktops": "데스크탑 개요",
+ "DeskOverview": "데스크탑 개요"
 }

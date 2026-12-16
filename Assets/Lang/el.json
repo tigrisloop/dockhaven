@@ -1468,5 +1468,11 @@
  "BatteryLowAlert": "{0}: μπαταρία στο {1}%",
  "LowBatteryAlert": "Ειδοποίηση χαμηλής μπαταρίας",
  "LowBatteryAlertHelp": "Σας ενημερώνει μία φορά πότε ο υπολογιστής ή μια συσκευή Bluetooth πέσει σε αυτό το επίπεδο (όχι ξανά μέχρι να φορτιστεί).",
- "LowBatteryOff": "Απενεργοποίηση"
+ "LowBatteryOff": "Απενεργοποίηση",
+ "DesktopsUnavailable": "Τα Windows δεν ανέφεραν τους εικονικούς επιτραπέζιους υπολογιστές",
+ "DesktopsDefaultName": "Επιτραπέζιος υπολογιστής {0}",
+ "DesktopsAppCount": "{0} εφαρμογές",
+ "DesktopsCurrent": "τρέχουσα",
+ "HotAction_desktops": "Επισκόπηση επιτραπέζιων υπολογιστών",
+ "DeskOverview": "Επισκόπηση επιτραπέζιων υπολογιστών"
 }

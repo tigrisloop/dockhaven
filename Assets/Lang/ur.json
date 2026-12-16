@@ -1469,5 +1469,11 @@
  "BatteryLowAlert": "{0}: بیٹری {1}% پر",
  "LowBatteryAlert": "کم بیٹری الرٹ",
  "LowBatteryAlertHelp": "جب PC یا بلوٹوتھ ڈیوائس اس سطح پر گر جائے تو آپ کو ایک بار بتاتا ہے (دوبارہ نہیں جب تک یہ چارج نہ ہو جائے)۔",
- "LowBatteryOff": "آف"
+ "LowBatteryOff": "آف",
+ "DesktopsUnavailable": "ونڈوز نے ورچوئل ڈیسک ٹاپس کی اطلاع نہیں دی۔",
+ "DesktopsDefaultName": "ڈیسک ٹاپ {0}",
+ "DesktopsAppCount": "{0} ایپس",
+ "DesktopsCurrent": "موجودہ",
+ "HotAction_desktops": "ڈیسک ٹاپس کا جائزہ",
+ "DeskOverview": "ڈیسک ٹاپس کا جائزہ"
 }

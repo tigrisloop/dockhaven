@@ -1469,5 +1469,11 @@
  "BatteryLowAlert": "{0} : batterie à {1} %",
  "LowBatteryAlert": "Alerte de batterie faible",
  "LowBatteryAlertHelp": "Vous indique une fois lorsque le PC ou un appareil Bluetooth tombe à ce niveau (pas de nouveau tant qu'il n'est pas chargé).",
- "LowBatteryOff": "Désactivé"
+ "LowBatteryOff": "Désactivé",
+ "DesktopsUnavailable": "Windows n'a pas signalé les bureaux virtuels",
+ "DesktopsDefaultName": "Bureau {0}",
+ "DesktopsAppCount": "{0} applications",
+ "DesktopsCurrent": "courant",
+ "HotAction_desktops": "Présentation des ordinateurs de bureau",
+ "DeskOverview": "Présentation des ordinateurs de bureau"
 }

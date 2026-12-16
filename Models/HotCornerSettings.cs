@@ -13,7 +13,7 @@ public sealed record HotCornerSettings(
     string BottomRight = "none",
     IReadOnlyList<string>? OffDisplays = null)
 {
-    public static readonly string[] Actions = ["none", "launcher", "showdesktop", "overview", "quicksearch", "lock"];
+    public static readonly string[] Actions = ["none", "launcher", "showdesktop", "overview", "quicksearch", "desktops", "lock"];
     public static readonly int[] Delays = [200, 400, 600, 1000];
 
     /// <summary>Settings from a file are untrusted: unknown actions become "none" and the delay is kept in range.</summary>

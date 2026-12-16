@@ -1459,5 +1459,11 @@
  "BatteryLowAlert": "{0}：电池电量为 {1}%",
  "LowBatteryAlert": "低电量警报",
  "LowBatteryAlertHelp": "当电脑或蓝牙设备降至此级别时，会告诉您一次（充电后才会再次通知）。",
- "LowBatteryOff": "离开"
+ "LowBatteryOff": "离开",
+ "DesktopsUnavailable": "Windows 未报告虚拟桌面",
+ "DesktopsDefaultName": "桌面 {0}",
+ "DesktopsAppCount": "{0} 应用程序",
+ "DesktopsCurrent": "当前",
+ "HotAction_desktops": "台式机概述",
+ "DeskOverview": "台式机概述"
 }

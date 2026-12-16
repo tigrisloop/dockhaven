@@ -1458,5 +1458,11 @@
  "BatteryLowAlert": "{0}: แบตเตอรี่อยู่ที่ {1}%",
  "LowBatteryAlert": "การแจ้งเตือนแบตเตอรี่ต่ำ",
  "LowBatteryAlertHelp": "แจ้งให้คุณทราบหนึ่งครั้งเมื่อพีซีหรืออุปกรณ์ Bluetooth ตกลงถึงระดับนี้ (ไม่แจ้งอีกครั้งจนกว่าจะชาร์จเต็ม)",
- "LowBatteryOff": "ปิด"
+ "LowBatteryOff": "ปิด",
+ "DesktopsUnavailable": "Windows ไม่ได้รายงานเดสก์ท็อปเสมือน",
+ "DesktopsDefaultName": "เดสก์ท็อป {0}",
+ "DesktopsAppCount": "{0} แอป",
+ "DesktopsCurrent": "ปัจจุบัน",
+ "HotAction_desktops": "ภาพรวมเดสก์ท็อป",
+ "DeskOverview": "ภาพรวมเดสก์ท็อป"
 }

@@ -1479,5 +1479,11 @@
  "BatteryLowAlert": "{0}: baterija na {1}%",
  "LowBatteryAlert": "Upozorenje o niskoj bateriji",
  "LowBatteryAlertHelp": "Obaveštava vas jednom kada računar ili Bluetooth uređaj padne na ovaj nivo (ne ponovo dok se ne napune).",
- "LowBatteryOff": "Off"
+ "LowBatteryOff": "Off",
+ "DesktopsUnavailable": "Vindovs nije prijavio virtuelne radne površine",
+ "DesktopsDefaultName": "Desktop {0}",
+ "DesktopsAppCount": "{0} aplikacija",
+ "DesktopsCurrent": "struja",
+ "HotAction_desktops": "Pregled stonih računara",
+ "DeskOverview": "Pregled stonih računara"
 }

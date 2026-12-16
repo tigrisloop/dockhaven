@@ -1469,5 +1469,11 @@
  "BatteryLowAlert": "{0}: باتری در {1}٪",
  "LowBatteryAlert": "هشدار باتری کم",
  "LowBatteryAlertHelp": "زمانی که رایانه شخصی یا دستگاه بلوتوث به این سطح می‌افتد، یک بار به شما اطلاع می‌دهد (تا زمانی که شارژ نشده باشد).",
- "LowBatteryOff": "خاموش"
+ "LowBatteryOff": "خاموش",
+ "DesktopsUnavailable": "ویندوز دسکتاپ مجازی را گزارش نکرد",
+ "DesktopsDefaultName": "رومیزی {0}",
+ "DesktopsAppCount": "{0} برنامه",
+ "DesktopsCurrent": "جاری",
+ "HotAction_desktops": "نمای کلی دسکتاپ",
+ "DeskOverview": "نمای کلی دسکتاپ"
 }

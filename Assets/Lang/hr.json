@@ -1479,5 +1479,11 @@
  "BatteryLowAlert": "{0}: baterija na {1}%",
  "LowBatteryAlert": "Upozorenje o niskoj bateriji",
  "LowBatteryAlertHelp": "Javlja vam jednom kada računalo ili Bluetooth uređaj padne na ovu razinu (ne ponovno dok se ne napuni).",
- "LowBatteryOff": "Isključeno"
+ "LowBatteryOff": "Isključeno",
+ "DesktopsUnavailable": "Windows nije prijavio virtualne radne površine",
+ "DesktopsDefaultName": "Stolno računalo {0}",
+ "DesktopsAppCount": "{0} aplikacija",
+ "DesktopsCurrent": "trenutni",
+ "HotAction_desktops": "Pregled stolnih računala",
+ "DeskOverview": "Pregled stolnih računala"
 }

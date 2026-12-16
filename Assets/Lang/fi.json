@@ -1468,5 +1468,11 @@
  "BatteryLowAlert": "{0}: akku {1} %",
  "LowBatteryAlert": "Alhaisen akun varoitus",
  "LowBatteryAlertHelp": "Kertoo, kun tietokone tai Bluetooth-laite laskee tälle tasolle (ei uudelleen ennen kuin se on latautunut).",
- "LowBatteryOff": "Pois päältä"
+ "LowBatteryOff": "Pois päältä",
+ "DesktopsUnavailable": "Windows ei ilmoittanut virtuaalisia työpöytiä",
+ "DesktopsDefaultName": "Työpöytä {0}",
+ "DesktopsAppCount": "{0} sovellusta",
+ "DesktopsCurrent": "nykyinen",
+ "HotAction_desktops": "Pöytätietokoneiden yleiskatsaus",
+ "DeskOverview": "Pöytätietokoneiden yleiskatsaus"
 }

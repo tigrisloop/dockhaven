@@ -1467,5 +1467,11 @@
  "BatteryLowAlert": "{0}: batterij op {1}%",
  "LowBatteryAlert": "Waarschuwing voor lage batterijspanning",
  "LowBatteryAlertHelp": "Vertelt u één keer wanneer de pc of een Bluetooth-apparaat dit niveau bereikt (niet opnieuw voordat deze is opgeladen).",
- "LowBatteryOff": "Uit"
+ "LowBatteryOff": "Uit",
+ "DesktopsUnavailable": "Windows rapporteerde de virtuele desktops niet",
+ "DesktopsDefaultName": "Bureaublad {0}",
+ "DesktopsAppCount": "{0} apps",
+ "DesktopsCurrent": "actueel",
+ "HotAction_desktops": "Overzicht desktops",
+ "DeskOverview": "Overzicht desktops"
 }
