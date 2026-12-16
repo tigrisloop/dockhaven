@@ -151,16 +151,23 @@ public partial class App : Application
             if (!created)
             {
                 if (e.Args.FirstOrDefault() == "--files") Files.FilesLauncher.Signal(e.Args.ElementAtOrDefault(1) ?? "");
+                else if (e.Args.Length == 0)
+                {
+                    // A second copy used to quit without a word, which looks like a crash. Say why (the copy that is already running keeps going).
+                    AppLog.Write("A second copy was started while Dockhaven is already running; it closed itself.");
+                    MessageBox.Show("Dockhaven is already running.\nدوكهافن قيد التشغيل بالفعل.\nDockhaven zaten çalışıyor.", "Dockhaven", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
                 Shutdown(); return;
             }
             _recoveryExit = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Dockhaven.Recovery.Exit");
             _recoveryListener = ThreadPool.RegisterWaitForSingleObject(_recoveryExit,
-                (_, _) => Dispatcher.BeginInvoke(ExitDock), null, Timeout.Infinite, false);
+                (_, _) => { AppLog.Write("Exit requested by Dockhaven Recovery."); Dispatcher.BeginInvoke(ExitDock); }, null, Timeout.Infinite, false);
             Prefs = Preferences.Read();
             TaskbarReplacementSession.RestoreAfterCrash();
             AppDomain.CurrentDomain.UnhandledException += (_, args) =>
             {
                 if (!args.IsTerminating) return;
+                AppLog.Write("Dockhaven is closing because of an unhandled error: " + args.ExceptionObject);
                 if (args.ExceptionObject is Exception exception) DiagnosticReport.Capture(exception);
                 TaskbarReplacementSession.RestoreAfterCrash();
             };
@@ -415,6 +422,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        if (!Smoke) AppLog.Write($"Dockhaven is closing (exit code {e.ApplicationExitCode}{(_restartRequested ? ", restart requested" : "")}).");
         _startKey?.Dispose();
         KeepAwake.Stop(notify: false);
         _sunTheme?.Dispose();

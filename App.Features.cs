@@ -137,6 +137,7 @@ public partial class App
 
     internal void ExitDock()
     {
+        if (!Smoke) AppLog.Write("Exit requested (Exit menu item, restart or Recovery).");
         _exiting = true;
         if (_featureDock is { } dock)
         {
