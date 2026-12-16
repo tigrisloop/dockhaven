@@ -70,6 +70,7 @@
                     Loaded="DockAppButton_Loaded"
                     PreviewMouseLeftButtonDown="DockApp_PreviewMouseLeftButtonDown"
                     PreviewMouseLeftButtonUp="DockApp_PreviewMouseLeftButtonUp"
+                    MouseUp="DockApp_MouseUp"
                     PreviewMouseMove="DockApp_PreviewMouseMove"
                     PreviewKeyDown="DockApp_PreviewKeyDown"
                     AllowDrop="True"

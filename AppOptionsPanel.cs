@@ -97,6 +97,14 @@ internal sealed class AppOptionsPanel : StackPanel
         Row(T("Remind me before the prayer", "التنبيه قبل الصلاة"), Choices(
             [T("At the time only", "عند الوقت فقط"), T("5 minutes", "5 دقائق"), T("10 minutes", "10 دقائق"), T("15 minutes", "15 دقيقة"), T("30 minutes", "30 دقيقة")],
             Math.Max(0, Array.IndexOf(reminderMinutes, Prefs.PrayerReminderMinutes)), i => _app.Change(() => Prefs.PrayerReminderMinutes = reminderMinutes[i])));
+        ClickAction[] clickActions = [ClickAction.Normal, ClickAction.NewWindow, ClickAction.OpenLocation, ClickAction.Hide, ClickAction.Close];
+        var clickNames = clickActions.Select(a => UiText.Get("ClickAction" + a)).ToArray();
+        void ClickRow(string key, Func<ClickAction> get, Action<ClickAction> set) => Row(UiText.Get(key),
+            Choices(clickNames, Math.Max(0, Array.IndexOf(clickActions, get())), i => _app.Change(() => set(clickActions[i]))));
+        ClickRow("ClickMiddleLabel", () => Prefs.ClickMiddle, v => Prefs.ClickMiddle = v);
+        ClickRow("ClickShiftLabel", () => Prefs.ClickShift, v => Prefs.ClickShift = v);
+        ClickRow("ClickCtrlLabel", () => Prefs.ClickCtrl, v => Prefs.ClickCtrl = v);
+        ClickRow("ClickAltLabel", () => Prefs.ClickAlt, v => Prefs.ClickAlt = v);
         Children.Add(Check(UiText.Get("RamadanSwitch"), Prefs.RamadanMode, v => _app.Change(() => Prefs.RamadanMode = v)));
         int[] imsakMinutes = [0, 5, 10, 15, 20, 30];
         Row(UiText.Get("RamadanImsakBefore"), Choices(imsakMinutes.Select(m => UiText.Format("RamadanMinutes", m)).ToArray(),

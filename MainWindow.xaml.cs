@@ -730,6 +730,20 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>Runs the user's action for a middle-click or a click with Shift, Ctrl or Alt; false means "do the normal click".</summary>
+    private bool RunClickAction(DockApp app, System.Windows.Input.MouseButton button)
+    {
+        var action = DockClickActions.Resolve(((App)System.Windows.Application.Current).Prefs, button, System.Windows.Input.Keyboard.Modifiers);
+        return action != ClickAction.Normal && DockClickActions.Run((App)System.Windows.Application.Current, action, app.ExecutablePath, app.LaunchArguments,
+            () => (_windowTracker?.Snapshot.Where(w => w.MatchesTarget(app.ExecutablePath)).Select(w => w.Handle).ToList() ?? []), ShowStatus);
+    }
+
+    private void DockApp_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != System.Windows.Input.MouseButton.Middle || sender is not Button { DataContext: DockApp app }) return;
+        if (RunClickAction(app, System.Windows.Input.MouseButton.Middle)) e.Handled = true;
+    }
+
     private void DockApp_PreviewMouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         _draggedApp = null;
@@ -821,6 +835,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (RunClickAction(app, System.Windows.Input.MouseButton.Left)) { _foregroundAtAppPress = null; return; }
         var foregroundAtPress = _foregroundAtAppPress;
         _foregroundAtAppPress = null;
         _previewCloseTimer.Stop();

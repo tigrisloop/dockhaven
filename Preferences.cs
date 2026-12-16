@@ -59,6 +59,13 @@ internal sealed class Preferences
     public CityResult? PrayerLocation { get; set; }
     public int PrayerMethod { get; set; } = 3;
     public bool PrayerHanafi { get; set; }
+    /// <summary>What a middle-click, Shift+click, Ctrl+click and Alt+click on a dock icon do (Alt wins over Ctrl over Shift).</summary>
+    public ClickAction ClickMiddle { get; set; } = ClickAction.NewWindow;
+    public ClickAction ClickShift { get; set; } = ClickAction.NewWindow;
+    public ClickAction ClickCtrl { get; set; } = ClickAction.Normal;
+    public ClickAction ClickAlt { get; set; } = ClickAction.Normal;
+    /// <summary>The one-time note "this app has only one window" was shown.</summary>
+    public bool ClickSingleNoteShown { get; set; }
     /// <summary>Ramadan mode: time to iftar and imsak and the fasting day on the island. Off until the user says yes.</summary>
     public bool RamadanMode { get; set; }
     /// <summary>Imsak is this many minutes before Fajr (0 to 90).</summary>
@@ -109,6 +116,10 @@ internal sealed class Preferences
         prefs.PrayerCity = string.IsNullOrWhiteSpace(prefs.PrayerCity) ? "Baghdad" : prefs.PrayerCity.Trim();
         prefs.PrayerCountry = prefs.PrayerCountry?.Trim() ?? "";
         prefs.PrayerLocation = CityResult.Clean(prefs.PrayerLocation);
+        prefs.ClickMiddle = Services.DockClickActions.Safe(prefs.ClickMiddle);
+        prefs.ClickShift = Services.DockClickActions.Safe(prefs.ClickShift);
+        prefs.ClickCtrl = Services.DockClickActions.Safe(prefs.ClickCtrl);
+        prefs.ClickAlt = Services.DockClickActions.Safe(prefs.ClickAlt);
         prefs.RamadanImsakMinutes = Math.Clamp(prefs.RamadanImsakMinutes, 0, 90);
         prefs.RamadanDua = Services.RamadanMode.CleanDua(prefs.RamadanDua);
         // Taskbar replacement is a feature of the full dock: when it is wanted the full dock must start (a saved

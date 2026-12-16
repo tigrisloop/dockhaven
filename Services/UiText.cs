@@ -1436,7 +1436,25 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["RamadanSwitch"] = ("Ramazan modu: iftar ve imsak sayacı", "Ramadan mode: iftar and imsak countdown"),
             ["RamadanImsakBefore"] = ("İmsak, sabah namazından önce", "Imsak before Fajr"),
             ["RamadanMinutes"] = ("{0} dk", "{0} min"),
-            ["RamadanDuaLabel"] = ("Dua metni (adada görünür)", "Dua text (shown on the island)")
+            ["RamadanDuaLabel"] = ("Dua metni (adada görünür)", "Dua text (shown on the island)"),
+            ["ClickNotRunning"] = ("Uygulama çalışmıyor.", "The app is not running."),
+            ["ClickSomeFailed"] = ("Bazı pencereler istek alamadı (yönetici olarak çalışıyor olabilirler).", "Some windows did not take the request (they may run as administrator)."),
+            ["ClickNotAllowed"] = ("Bu uygulamayı Dockhaven başlatamaz (güvenlik kuralı).", "Dockhaven cannot start this app (security rule)."),
+            ["ClickNotFound"] = ("Uygulama dosyası bulunamadı.", "The app file was not found."),
+            ["ClickLaunchFailed"] = ("Windows uygulamayı başlatamadı.", "Windows could not start the app."),
+            ["ClickSingleWindow"] = ("Bu uygulama tek pencere kullanıyor; var olan pencere öne getirildi. Bu not bir kez gösterilir.", "This app only has one window, so the existing one was brought forward. You see this note once."),
+            ["ClickNoLocation"] = ("Bu uygulamanın dosya konumu yok.", "This app has no file location to open."),
+            ["ClickOk"] = ("Tamam", "OK"),
+            ["ClickActionsTitle"] = ("Dock simgesi tıklamaları", "Dock icon clicks"),
+            ["ClickMiddleLabel"] = ("Orta tıklama", "Middle-click"),
+            ["ClickShiftLabel"] = ("Shift + tıklama", "Shift + click"),
+            ["ClickCtrlLabel"] = ("Ctrl + tıklama", "Ctrl + click"),
+            ["ClickAltLabel"] = ("Alt + tıklama", "Alt + click"),
+            ["ClickActionNormal"] = ("Normal tıklama gibi", "Same as a normal click"),
+            ["ClickActionNewWindow"] = ("Yeni pencere", "New window"),
+            ["ClickActionOpenLocation"] = ("Dosya konumunu aç", "Open file location"),
+            ["ClickActionHide"] = ("Uygulamayı gizle", "Hide the app"),
+            ["ClickActionClose"] = ("Uygulamayı kapat", "Close the app")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

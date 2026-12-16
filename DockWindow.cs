@@ -248,7 +248,8 @@ internal sealed partial class DockWindow : Window
         _items.Children.Add(AllAppsButton());
         foreach (var (pin, pinned) in _entries)
         {
-            var button = ActionButton("\uECAA", Label(pin), (_, _) => InvokeApp(pin));
+            var button = ActionButton("\uECAA", Label(pin), (_, _) => { if (!RunClickAction(pin, MouseButton.Left)) InvokeApp(pin); });
+            button.MouseUp += (_, e) => { if (e.ChangedButton == MouseButton.Middle && RunClickAction(pin, MouseButton.Middle)) e.Handled = true; };
             var layer = new Grid();
             if (Icons.Get(pin.Target) is { } icon)
                 layer.Children.Add(new Image { Source = icon, Width = IconSize * .61, Height = IconSize * .61 });
@@ -336,6 +337,13 @@ internal sealed partial class DockWindow : Window
         if (_network is null) return;
         _network.Text = _app.Internet.Value > 0 ? $"{_app.Internet.Value} ms" : "0 ms";
         _network.Foreground = _app.Internet.Value > 0 && !SystemParameters.HighContrast ? Positive : Foreground;
+    }
+
+    private bool RunClickAction(Pin pin, MouseButton button)
+    {
+        var action = DockClickActions.Resolve(_app.Prefs, button, Keyboard.Modifiers);
+        return action != ClickAction.Normal && DockClickActions.Run(_app, action, pin.Target, null,
+            () => Windows(pin).Select(w => w.Handle).ToList(), message => GlassDialog.Confirm(Label(pin), message, UiText.Get("ClickOk"), UiText.Get("ClickOk"), defaultYes: true));
     }
 
     private void InvokeApp(Pin pin)
