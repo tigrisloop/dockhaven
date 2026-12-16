@@ -19,13 +19,13 @@ Free · open source · no account · no telemetry
 
 Published Dockhaven 1.1.9 · **[Windows installer (Install or Portable)](https://github.com/tigrisloop/dockhaven/releases/download/v1.1.9/Dockhaven-Setup-1.1.9.exe)** · [All releases](https://github.com/tigrisloop/dockhaven/releases)
 
-**[Watch the full tour (3:04)](docs/media/dockhaven-tour.mp4?raw=true)** · [Features](#features) · [Install](#install) · [Build](#build-from-source) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+**[Watch the overview (1:04)](docs/media/dockhaven-overview.mp4?raw=true)** · [Features](#features) · [Install](#install) · [Build](#build-from-source) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
-<a href="docs/media/dockhaven-tour.mp4?raw=true">
-  <img src="docs/media/showcase.webp" alt="Watch the Dockhaven tour featuring icon magnification, app search, Alt+Tab, weather, music and themes" width="800" />
+<a href="docs/media/dockhaven-overview.mp4?raw=true">
+  <img src="docs/media/overview.webp" alt="Watch the Dockhaven overview featuring the magnifying dock, Alt+Tab layouts, widgets and themes" width="800" />
 </a>
 
-Full tour · 15 chapters · MP4 · 17 MB · [Watch the 27-second launch film](docs/media/dockhaven-launch.mp4)
+Overview · MP4 · 8 MB · [Watch the full tour (3:04)](docs/media/dockhaven-tour.mp4?raw=true) · [Watch the 27-second launch film](docs/media/dockhaven-launch.mp4)
 
 <sub>Previews combine Dockhaven captures with animated examples and sample data.</sub>
 
