@@ -168,7 +168,11 @@ public sealed record DockSettings(
     // The radial menu: up to 8 items as "action:id", "workspace:id" or "app:path". Null: the built-in actions.
     IReadOnlyList<string>? RadialItems = null,
     // Smart Dock Profiles: named sets of the dock's own pins, chosen by hand or by display, Wi-Fi name or time of day. Off by default.
-    DockProfileSettings? DockProfiles = null)
+    DockProfileSettings? DockProfiles = null,
+    // The Dockhaven MCP server (lets an AI app such as Claude control the dock, tool by tool). Off by default; every tool is off until switched on.
+    Dockhaven.Services.Mcp.McpSettings? Mcp = null,
+    // Ask AI about the window in front (Alt+Shift+A). Off by default; the key is kept apart in a DPAPI file, never here.
+    Dockhaven.Services.Ai.AskAiSettings? AskAi = null)
 {
     /// <summary>Animations as they really run: off while the battery saver is active.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

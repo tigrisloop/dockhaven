@@ -20,7 +20,7 @@ public partial class MainWindow
     // Alt+Shift+Space: QuickSearch · Ctrl+Alt+↑: Window Overview · Ctrl+Alt+↓: AppGrid ·
     // Ctrl+Alt+←: notification center · Ctrl+Alt+→: control center.
     // (Alt+Space and Ctrl+Alt+Space are usually taken by other apps' quick launchers.)
-    private const int HotkeyRadial = 0xB0F1, HotkeyQuickSearch = 0xB001, HotkeyWindowOverview = 0xB002, HotkeyAppGrid = 0xB003, HotkeyNotifications = 0xB004, HotkeyControlCenter = 0xB005, HotkeyFiles = 0xB006, HotkeyDockKeys = 0xB007, HotkeyScreenText = 0xB008, HotkeyProfileFirst = 0xB011;
+    private const int HotkeyRadial = 0xB0F1, HotkeyAskAi = 0xB0F2, HotkeyQuickSearch = 0xB001, HotkeyWindowOverview = 0xB002, HotkeyAppGrid = 0xB003, HotkeyNotifications = 0xB004, HotkeyControlCenter = 0xB005, HotkeyFiles = 0xB006, HotkeyDockKeys = 0xB007, HotkeyScreenText = 0xB008, HotkeyProfileFirst = 0xB011;
     private static readonly TimeSpan IdleBeforeTrim = TimeSpan.FromMinutes(2);
 
     private readonly DispatcherTimer _fullScreenWatch = new(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
@@ -45,6 +45,8 @@ public partial class MainWindow
         RegisterHotKey(_extrasHandle, HotkeyDockKeys, ModAlt | ModShift | ModNoRepeat, 0x44 /* D */);
         // Alt+Shift+R: the radial menu.
         RegisterHotKey(_extrasHandle, HotkeyRadial, ModAlt | ModShift | ModNoRepeat, 0x52 /* R */);
+        // Alt+Shift+A: ask an AI about the window in front (off until switched on in Settings).
+        RegisterHotKey(_extrasHandle, HotkeyAskAi, ModAlt | ModShift | ModNoRepeat, 0x41 /* A */);
         UpdateScreenTextHotkey();
         PreviewKeyDown += (_, e) => { if (OnDockKey(e)) e.Handled = true; };
         Deactivated += (_, _) => EndDockKeyboard(restore: false);
@@ -100,6 +102,7 @@ public partial class MainWindow
         {
             case HotkeyQuickSearch: QuickSearchWindow.Toggle(); break;
             case HotkeyRadial: RadialMenuWindow.Toggle(); break;
+            case HotkeyAskAi: AskAiWindow.Open(_preferences); break;
             case HotkeyWindowOverview: WindowOverviewWindow.Toggle(_windowTracker?.Snapshot ?? []); break;
             case HotkeyAppGrid: AppGridWindow.Toggle(); break;
             case HotkeyNotifications: NotificationCenter.Shared.Toggle(); break;
@@ -152,6 +155,7 @@ public partial class MainWindow
         {
             UnregisterHotKey(_extrasHandle, HotkeyQuickSearch);
             UnregisterHotKey(_extrasHandle, HotkeyRadial);
+            UnregisterHotKey(_extrasHandle, HotkeyAskAi);
             UnregisterHotKey(_extrasHandle, HotkeyWindowOverview);
             UnregisterHotKey(_extrasHandle, HotkeyAppGrid);
             UnregisterHotKey(_extrasHandle, HotkeyNotifications);

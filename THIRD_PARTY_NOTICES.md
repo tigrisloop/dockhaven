@@ -94,7 +94,3 @@ The ten 3D wallpaper scenes (`Assets/Scenes/*.frag`, page template `engine.html`
 ## Tanzil Quran Text (Uthmani)
 
 Used verbatim in the Azkar widget (`Services/AzkarTexts.cs`). Copyright (C) Tanzil Project, https://tanzil.net. Tanzil's terms allow copying and distributing the Quran text verbatim, unchanged, with a clear link to tanzil.net. The text in Dockhaven is not edited (only an invisible byte-order mark was removed from the start of one chapter).
-
-## Morning and Evening Adhkar Database (Seen Arabic)
-
-Used in the Azkar widget for the Sunni set (`Services/AzkarTexts.cs`, `AzkarTexts.Sunni`): Arabic text, counts and source notes copied unchanged from https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB (commit of 2026-11-19), which follows "Hisn al-Muslim" by Sa'id bin Ali bin Wahf al-Qahtani. MIT License, Copyright (c) 2024 Seen Arabic.

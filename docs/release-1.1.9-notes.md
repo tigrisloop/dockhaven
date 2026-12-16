@@ -95,3 +95,27 @@ Branch `v119-quick` merged into `release/1.1.9` (`ed1d80d`, --no-ff). Published 
 ### Phase 2 result
 
 `v119-medium` merged into `release/1.1.9` (`98fe9cb`). Published portable `--check` on the merged tree: first run stopped in the copy-conflict check (`ClickDialogButton` threw `ArgumentException` from UI Automation while a native copy dialog was open; the job's own docs say two window checks can fail once if focus is stolen), second run `PASS all checks.` (2 expected SKIPs). Built: 6 (gap closed), 7 (without phone), 12, 13 (no rename), 15. Left out with reasons: 10, 20. Not started: 1 (Liquid Glass lens). Tests: 1076 pass.
+
+### Decision 2026-12-16 (Abbas): Azkar are Quran only
+
+The Sunni (Hisn al-Muslim set) and Shia (Tasbih of al-Zahra) azkar were removed. The Azkar widget now holds only the Tanzil Quran text (Ayat al-Kursi and the last three surahs as azkar, plus 8 verses). No hadith or other azkar. The Seen Arabic notice was taken out of THIRD_PARTY_NOTICES. Live scores (20) are dropped for good.
+
+### Phase 3 (branch v119-large)
+
+Threat model written first: `docs/THREAT_MODEL_1.1.9.md` (reviewed by hand in the interrogate style; the gstack/pstack skills were not run as agents here).
+
+**2 Dockhaven MCP server: built.** `Services/Mcp/*`, Settings page, `--mcp` entry, `docs/MCP.md`, `docs/adr/0002-mcp-server.md`, SECURITY.md. 8 tools (5 read, 3 action), per-tool Off/Ask/Allow, notifications always ask, 60 s popup timeout = no, hand-written JSON-RPC, stdio bridge to a user-only pipe. 25 tests including a test client that sends requests through the real bridge and a real pipe. NOT built: a wallpaper tool (the wallpaper library has no id list API I could use safely) and a TCP transport. NOT tested: with real Claude Desktop / Claude Code (needs you; configs are in the docs and copy buttons in Settings).
+
+**MCP fix (found by running the real exe).** `Dockhaven.exe --mcp` hung with no dock running: the bridge was waited on from the WPF UI thread while its awaits needed that thread. Now run off the UI thread; the real exe answers with the "not running" error (exit 1). Unit tests could not catch it because they have no UI thread.
+
+**5 Ask AI about this window: built.** `Services/Ai/AskAi.cs`, `AskAiWindow.cs`, `SettingsWindow.AskAi.cs`, ADR `docs/adr/0004-ask-ai.md`. Alt+Shift+A, off by default. Own API key (https) or a local server (Ollama, http only for localhost). Key in a DPAPI file, not in settings or backups. The text is shown in full and editable; nothing is sent without Send; password boxes are skipped; private windows warned; answer is a read-only box. 30 tests (endpoint rules, request/answer parsing, wrong key, empty, timeout, no key, bad address, key encryption). Left out: the screenshot option and a dock-icon menu item (hotkey only). NOT tested: with a real key or Ollama, and on screen (needs you).
+
+**3, 4, 18 Phone bridge, clipboard, Edge Beam: left out.** `docs/adr/0003-phone-bridge.md` compares the three options and says why none is built without a real Android phone to test pairing and encryption.
+
+**14 Global menu bar: left out after a spike.** Checked the windows open on this PC: no window had a classic Win32 menu (GetMenu = 0 on all 10); only Notepad exposed a UI Automation MenuBar; Brave/Chromium, Electron (T3 Code), WhatsApp, Settings and the shell exposed none. A menu bar that works for one app in ten is a bad experience, and showing menus from other apps would need either invasive hooks (not allowed) or per-app UIA code. Not built, not shipped as experimental. Learnings are in `docs/wiki/global-menu-spike.md`. Office, VS Code and Explorer were not installed/open for the spike.
+
+**1 Liquid Glass lens: not started** (needs a shader and GPU measurements; waiting for your decision).
+
+### Final security pass (Phase 3)
+
+See `docs/security-review-1.1.9.md`. Fixed: Ask AI key bound to its host; backup restore no longer carries `Mcp` or `AskAi` (decision: a user restoring their own 1.1.9 backup must switch MCP and Ask AI on again); MCP wrong-type messages; `--mcp` hang.
