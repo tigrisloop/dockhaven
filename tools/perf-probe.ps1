@@ -15,6 +15,7 @@ if (-not (Test-Path $exe)) {
     dotnet publish "$root/Dockhaven.csproj" -c Release -p:PublishProfile=WindowsPortable -o $PublishDir | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'publish failed' }
 }
+if (Get-Process Dockhaven -ErrorAction SilentlyContinue) { Write-Host 'FAIL Dockhaven is running (single instance). Close it first.'; exit 1 }
 Add-Type -Namespace Probe -Name Gui -MemberDefinition '[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern uint GetGuiResources(System.IntPtr h, uint flag);'
 
 function Measure-Run($label, $settingsFile) {

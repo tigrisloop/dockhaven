@@ -48,6 +48,9 @@ if ($Full) {
         Report 'warnings' $(if ($warnCount -le $base) { 'PASS' } else { 'FAIL' }) "$warnCount now, baseline $base"
     }
 
+    # The app is single-instance (mutex Local\Dockhaven): --check and the probe need the user's dock closed.
+    $dockRunning = [bool](Get-Process Dockhaven -ErrorAction SilentlyContinue)
+
     # 5 portable publish
     $pub = Join-Path $logs 'publish'
     if (Test-Path $pub) { Remove-Item -Recurse -Force $pub }
@@ -56,7 +59,8 @@ if ($Full) {
     $pubOk = ($p.Code -eq 0) -and (Test-Path $exe)
     Report 'publish' $(if ($pubOk) { 'PASS' } else { 'FAIL' }) $(if ($pubOk) { '{0:N1} MB' -f ((Get-ChildItem $pub -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) } else { $p.Path })
 
-    if ($pubOk) {
+    if ($pubOk -and $dockRunning) { foreach ($s in 'check', 'updater', 'perf') { Report $s 'SKIPPED' 'Dockhaven is running (single instance): close it first' } }
+    elseif ($pubOk) {
         # 6 --check with an isolated data folder (never the real dock's settings)
         $data = Join-Path $logs 'localappdata'
         if (Test-Path $data) { Remove-Item -Recurse -Force $data }
