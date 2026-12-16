@@ -1477,7 +1477,28 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["IndicatorLine"] = ("Çizgi", "Line"),
             ["IndicatorGlow"] = ("Parıltı", "Glow"),
             ["IndicatorDots"] = ("Pencere başına bir nokta (en fazla 3)", "One dot per window (up to 3)"),
-            ["IndicatorNone"] = ("Hiçbiri", "None")
+            ["IndicatorNone"] = ("Hiçbiri", "None"),
+            ["StudioOpen"] = ("Tema Stüdyosu", "Theme Studio"),
+            ["StudioTitle"] = ("Dockhaven · Tema Stüdyosu", "Dockhaven · Theme Studio"),
+            ["StudioName"] = ("Ad", "Name"),
+            ["StudioNewName"] = ("Yeni görünüm", "New look"),
+            ["StudioBase"] = ("Temel", "Base"),
+            ["StudioBaseDark"] = ("Koyu", "Dark"),
+            ["StudioBaseLight"] = ("Açık", "Light"),
+            ["StudioOk"] = ("Okunabilir: metin renkleri koyu, açık ve yoğun duvar kâğıtlarında AA kontrastını geçiyor.", "Readable: the text colours pass AA contrast over dark, light and busy wallpapers."),
+            ["StudioUndo"] = ("Geri al", "Undo"),
+            ["StudioRedo"] = ("Yinele", "Redo"),
+            ["StudioSave"] = ("Kaydet", "Save"),
+            ["StudioClose"] = ("Kapat", "Close"),
+            ["StudioField_dockTop"] = ("Dock üstü", "Dock top"),
+            ["StudioField_dockBottom"] = ("Dock altı", "Dock bottom"),
+            ["StudioField_tile"] = ("Simge karosu", "Icon tile"),
+            ["StudioField_tileStroke"] = ("Karo çizgisi", "Tile outline"),
+            ["StudioField_text"] = ("Metin", "Text"),
+            ["StudioField_textSecondary"] = ("İkincil metin", "Secondary text"),
+            ["StudioField_accent"] = ("Vurgu ve gösterge", "Accent and indicator"),
+            ["StudioField_popup"] = ("Açılır paneller", "Pop-up panels"),
+            ["StudioField_edge"] = ("Kenar", "Edge")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

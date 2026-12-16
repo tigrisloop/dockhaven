@@ -298,6 +298,8 @@
                                 </DockPanel>
                                 <WrapPanel x:Name="StylePicker" Margin="-3,0" />
                                 <WrapPanel Margin="0,6,0,0">
+                                    <Button x:Name="ThemeStudioButton" Content="{local:Loc StudioOpen}" Style="{StaticResource SettingsButton}" Click="ThemeStudio_Click" Margin="0,0,8,4"
+                                            AutomationProperties.Name="{local:Loc StudioOpen}" />
                                     <Button x:Name="ThemeImportButton" Content="{local:Loc ThemeImport}" Style="{StaticResource SettingsButton}" Click="ThemeImport_Click" Margin="0,0,8,4"
                                             AutomationProperties.Name="{local:Loc ThemeImport}" />
                                     <Button x:Name="ThemeExportButton" Content="{local:Loc ThemeExport}" Style="{StaticResource SettingsButton}" Click="ThemeExport_Click" Margin="0,0,8,4"

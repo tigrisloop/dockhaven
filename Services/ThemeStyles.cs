@@ -80,7 +80,24 @@ public static class ThemeStyles
         new("mica", "Mika Kayrağı", "Mica Slate", "أردواز ميكا", AppTheme.Dark, "#FF27364A", "#FF151F2F", "#FF324359", "#448ABDF5", "#FFF2F8FF", "#FFB7C9DE", "#FF90CAFF", "#FF1C293B", "#5592C8FF",
             ["#FF283F58", "#FF90CAFF", "#FFBDD7E9"]),
         new("mintmaterial", "Nane Işığı", "Mint Material", "نعناع مضيء", AppTheme.Light, "#FFE3F5E8", "#FFD0EBDA", "#FFF7FFF8", "#40498263", "#FF163527", "#FF405E4D", "#FF226A43", "#FFEFFAF1", "#55519571",
-            ["#FFB3DDC4", "#FF226A43", "#FFEFF9E7"])
+            ["#FFB3DDC4", "#FF226A43", "#FFEFF9E7"]),
+        // 1.2.0: eight looks made with the Theme Studio (four dark, four light); each passes the same contrast check as a shared theme file.
+        new("midnightbloom", "Gece Çiçeği", "Midnight Bloom", "زهرة منتصف الليل", AppTheme.Dark, "#FF1C1F3D", "#FF11122B", "#FF2B2F5C", "#406C7BFF", "#FFEEF0FF", "#FFB3B9E6", "#FF8E9BFF", "#FF191B38", "#556C7BFF",
+            ["#FF8E9BFF", "#FFFF8FD1", "#FF7CE8E1"]),
+        new("emberdusk", "Kızıl Alacakaranlık", "Ember Dusk", "غسق الجمر", AppTheme.Dark, "#FF3A1A18", "#FF260F0E", "#FF4F2623", "#40FF7A59", "#FFFFF0EB", "#FFE0B5AB", "#FFFF7A59", "#FF321615", "#55FF7A59",
+            ["#FFFF7A59", "#FFFFC15E", "#FFD1495B"]),
+        new("arcticnight", "Kutup Gecesi", "Arctic Night", "ليل قطبي", AppTheme.Dark, "#FF10282E", "#FF0A1A1F", "#FF193A42", "#4056D7E6", "#FFEAFCFF", "#FF9EC9D1", "#FF56D7E6", "#FF0E2227", "#5556D7E6",
+            ["#FF56D7E6", "#FFB6F2D9", "#FF7FA8FF"]),
+        new("moss", "Yosun Taşı", "Moss Stone", "حجر الطحلب", AppTheme.Dark, "#FF232A1F", "#FF161B14", "#FF323C2C", "#4099C97A", "#FFF1F6EA", "#FFB5C4A8", "#FF9CCB7B", "#FF1E241B", "#5599C97A",
+            ["#FF9CCB7B", "#FFD9C27A", "#FF6FA39B"]),
+        new("sandstonelight", "Kumtaşı", "Sandstone", "حجر رملي", AppTheme.Light, "#FFF4E9DD", "#FFE6D5C1", "#FFFFFAF4", "#40916B45", "#FF2E2118", "#FF65503E", "#FF9A4D1F", "#FFFFF9F1", "#40916B45",
+            ["#FFE6D5C1", "#FF9A4D1F", "#FF5F7F6E"]),
+        new("skylinen", "Gökyüzü Keteni", "Sky Linen", "كتان سماوي", AppTheme.Light, "#FFEAF3FB", "#FFD6E6F4", "#FFFAFDFF", "#403A6EA5", "#FF14283D", "#FF3F566E", "#FF1F5FA8", "#FFF3F9FE", "#403A6EA5",
+            ["#FFD6E6F4", "#FF1F5FA8", "#FFE59E4A"]),
+        new("rosequartz", "Gül Kuvars", "Rose Quartz", "كوارتز وردي", AppTheme.Light, "#FFF9E9EE", "#FFEFD3DC", "#FFFFFAFC", "#40A8456B", "#FF35202A", "#FF6B4A58", "#FFA83C68", "#FFFFF5F8", "#40A8456B",
+            ["#FFEFD3DC", "#FFA83C68", "#FF6C8E7B"]),
+        new("limeparchment", "Misket Parşömeni", "Lime Parchment", "رقّ ليموني", AppTheme.Light, "#FFF2F5DC", "#FFE1E8C2", "#FFFCFDF0", "#40697A2E", "#FF232A12", "#FF4F5A32", "#FF4C6E12", "#FFFAFCEC", "#40697A2E",
+            ["#FFE1E8C2", "#FF4C6E12", "#FFB5642F"])
     ];
 
     private static ThemeStyle[] _custom = [];
