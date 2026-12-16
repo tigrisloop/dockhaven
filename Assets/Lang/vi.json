@@ -1429,5 +1429,6 @@
  "PluginProblem_IdMismatch": "Id plugin phải giống với tên thư mục của nó.",
  "PluginProblem_BadField": "Trường không hợp lệ, quá dài hoặc có hành động hoặc địa chỉ không được phép.",
  "PluginProblem_Link": "Thư mục hoặc tập tin là một liên kết; nó đã bị bỏ qua.",
- "WorkspaceEmpty": "\"{0}\" trống: không có gì để mở."
+ "WorkspaceEmpty": "\"{0}\" trống: không có gì để mở.",
+ "Widget_keyboardlayout": "Bố cục bàn phím"
 }

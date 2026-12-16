@@ -1440,5 +1440,6 @@
  "PluginProblem_IdMismatch": "ID dodatka mora biti isti kao naziv njegove mape.",
  "PluginProblem_BadField": "Polje je nevažeće, predugačko ili sadrži radnju ili adresu koja nije dopuštena.",
  "PluginProblem_Link": "Mapa ili datoteka je poveznica; bilo je ignorirano.",
- "WorkspaceEmpty": "\"{0}\" je prazan: ništa za otvoriti."
+ "WorkspaceEmpty": "\"{0}\" je prazan: ništa za otvoriti.",
+ "Widget_keyboardlayout": "Raspored tipkovnice"
 }

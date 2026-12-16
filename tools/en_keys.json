@@ -1286,6 +1286,7 @@
  "AppRuleHideFromDock": "Hide from the dock",
  "AppRuleDockAwayInFront": "Hide the dock while this app is in front",
  "Widget_brightness": "Display brightness",
+ "Widget_keyboardlayout": "Keyboard layout",
  "WidgetDescription_brightness": "One brightness slider for every display: the laptop panel and external monitors that support DDC/CI.",
  "BrightnessReading": "Reading displays…",
  "BrightnessNone": "No brightness controls found. Turn on DDC/CI on external monitors and check the connection.",

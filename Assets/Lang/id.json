@@ -1420,5 +1420,6 @@
  "PluginProblem_IdMismatch": "Id plugin harus sama dengan nama foldernya.",
  "PluginProblem_BadField": "Bidang tidak valid, terlalu panjang, atau berisi tindakan atau alamat yang tidak diperbolehkan.",
  "PluginProblem_Link": "Folder atau file adalah tautan; itu diabaikan.",
- "WorkspaceEmpty": "\"{0}\" kosong: tidak ada yang dibuka."
+ "WorkspaceEmpty": "\"{0}\" kosong: tidak ada yang dibuka.",
+ "Widget_keyboardlayout": "Tata letak papan ketik"
 }

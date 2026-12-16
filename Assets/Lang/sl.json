@@ -1450,5 +1450,6 @@
  "PluginProblem_IdMismatch": "ID vtičnika mora biti enak imenu njegove mape.",
  "PluginProblem_BadField": "Polje je neveljavno, predolgo ali vsebuje dejanje ali naslov, ki ni dovoljen.",
  "PluginProblem_Link": "Mapa ali datoteka je povezava; je bilo prezrto.",
- "WorkspaceEmpty": "\"{0}\" je prazen: nič za odpreti."
+ "WorkspaceEmpty": "\"{0}\" je prazen: nič za odpreti.",
+ "Widget_keyboardlayout": "Razporeditev tipkovnice"
 }

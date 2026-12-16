@@ -623,6 +623,7 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["WorldClockSearchHelp"] = ("Dünyadaki herhangi bir şehri yazın (15.000+ nüfus). Arama çevrimdışıdır.", "Type any city in the world (15,000 people or more). The search works offline."),
             ["WorldClockNoCity"] = ("Bu ada uyan şehir yok.", "No city matches that."),
             ["Widget_brightness"] = ("Ekran parlaklığı", "Display brightness"),
+            ["Widget_keyboardlayout"] = ("Klavye düzeni", "Keyboard layout"),
             ["WidgetDescription_brightness"] = ("Her ekran için bir parlaklık çubuğu: dizüstü paneli ve DDC/CI destekleyen harici monitörler.", "One brightness slider for every display: the laptop panel and external monitors that support DDC/CI."),
             ["BrightnessReading"] = ("Ekranlar okunuyor…", "Reading displays…"),
             ["BrightnessNone"] = ("Parlaklık denetimi bulunamadı. Harici monitörlerde DDC/CI'yı açın ve bağlantıyı kontrol edin.", "No brightness controls found. Turn on DDC/CI on external monitors and check the connection."),

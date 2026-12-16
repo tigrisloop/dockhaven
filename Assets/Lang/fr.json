@@ -1430,5 +1430,6 @@
  "PluginProblem_IdMismatch": "L'identifiant du plugin doit être le même que le nom de son dossier.",
  "PluginProblem_BadField": "Un champ n'est pas valide, est trop long ou comporte une action ou une adresse non autorisée.",
  "PluginProblem_Link": "Le dossier ou le fichier est un lien ; cela a été ignoré.",
- "WorkspaceEmpty": "\"{0}\" est vide : rien à ouvrir."
+ "WorkspaceEmpty": "\"{0}\" est vide : rien à ouvrir.",
+ "Widget_keyboardlayout": "Disposition du clavier"
 }

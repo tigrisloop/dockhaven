@@ -1440,5 +1440,6 @@
  "PluginProblem_IdMismatch": "Papildinio ID turi būti toks pat kaip ir aplanko pavadinimas.",
  "PluginProblem_BadField": "Laukas neteisingas, per ilgas arba jame yra neleistinas veiksmas ar adresas.",
  "PluginProblem_Link": "Aplankas arba failas yra nuoroda; tai buvo ignoruojama.",
- "WorkspaceEmpty": "„{0}“ tuščias: nėra ką atidaryti."
+ "WorkspaceEmpty": "„{0}“ tuščias: nėra ką atidaryti.",
+ "Widget_keyboardlayout": "Klaviatūros išdėstymas"
 }

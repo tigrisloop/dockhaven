@@ -1440,5 +1440,6 @@
  "PluginProblem_IdMismatch": "ID-ul pluginului trebuie să fie același cu numele folderului său.",
  "PluginProblem_BadField": "Un câmp este nevalid, prea lung sau are o acțiune sau o adresă care nu este permisă.",
  "PluginProblem_Link": "Dosarul sau fișierul este un link; a fost ignorat.",
- "WorkspaceEmpty": "„{0}” este gol: nimic de deschis."
+ "WorkspaceEmpty": "„{0}” este gol: nimic de deschis.",
+ "Widget_keyboardlayout": "Dispunerea tastaturii"
 }

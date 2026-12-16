@@ -1440,5 +1440,6 @@
  "PluginProblem_IdMismatch": "ID pluginu musí být stejné jako název jeho složky.",
  "PluginProblem_BadField": "Pole je neplatné, příliš dlouhé nebo obsahuje akci nebo adresu, která není povolena.",
  "PluginProblem_Link": "Složka nebo soubor je odkaz; bylo to ignorováno.",
- "WorkspaceEmpty": "„{0}“ je prázdné: není co otevřít."
+ "WorkspaceEmpty": "„{0}“ je prázdné: není co otevřít.",
+ "Widget_keyboardlayout": "Rozložení klávesnice"
 }

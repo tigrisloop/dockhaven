@@ -1430,5 +1430,6 @@
  "PluginProblem_IdMismatch": "Die Plugin-ID muss mit dem Ordnernamen übereinstimmen.",
  "PluginProblem_BadField": "Ein Feld ist ungültig, zu lang oder enthält eine Aktion oder Adresse, die nicht zulässig ist.",
  "PluginProblem_Link": "Der Ordner oder die Datei ist ein Link; es wurde ignoriert.",
- "WorkspaceEmpty": "„{0}“ ist leer: nichts zum Öffnen."
+ "WorkspaceEmpty": "„{0}“ ist leer: nichts zum Öffnen.",
+ "Widget_keyboardlayout": "Tastaturlayout"
 }

@@ -1428,5 +1428,6 @@
  "PluginProblem_IdMismatch": "De plug-in-ID moet hetzelfde zijn als de mapnaam.",
  "PluginProblem_BadField": "Een veld is ongeldig, te lang, of bevat een actie of adres die niet is toegestaan.",
  "PluginProblem_Link": "De map of het bestand is een link; het werd genegeerd.",
- "WorkspaceEmpty": "\"{0}\" is leeg: niets om te openen."
+ "WorkspaceEmpty": "\"{0}\" is leeg: niets om te openen.",
+ "Widget_keyboardlayout": "Toetsenbordindeling"
 }

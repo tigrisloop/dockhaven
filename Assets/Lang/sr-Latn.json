@@ -1440,5 +1440,6 @@
  "PluginProblem_IdMismatch": "ID dodatka mora biti isti kao i naziv njegove fascikle.",
  "PluginProblem_BadField": "Polje je nevažeće, predugačko ili ima radnju ili adresu koja nije dozvoljena.",
  "PluginProblem_Link": "Fascikla ili datoteka je veza; ignorisano je.",
- "WorkspaceEmpty": "„{0}“ je prazan: ništa za otvaranje."
+ "WorkspaceEmpty": "„{0}“ je prazan: ništa za otvaranje.",
+ "Widget_keyboardlayout": "Raspored tastature"
 }

@@ -1419,5 +1419,6 @@
  "PluginProblem_IdMismatch": "プラグイン ID はフォルダー名と同じである必要があります。",
  "PluginProblem_BadField": "フィールドが無効であるか、長すぎるか、許可されていないアクションまたはアドレスが含まれています。",
  "PluginProblem_Link": "フォルダーまたはファイルはリンクです。無視されました。",
- "WorkspaceEmpty": "「{0}」は空です。開くものはありません。"
+ "WorkspaceEmpty": "「{0}」は空です。開くものはありません。",
+ "Widget_keyboardlayout": "キーボードのレイアウト"
 }

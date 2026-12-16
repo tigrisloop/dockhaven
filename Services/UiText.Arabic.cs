@@ -148,6 +148,7 @@ public sealed partial class UiText
         ["WorldClockSearchHelp"] = "اكتب اسم أي مدينة في العالم (15,000 نسمة فأكثر). البحث يعمل دون اتصال.",
         ["WorldClockNoCity"] = "لا توجد مدينة بهذا الاسم.",
         ["Widget_brightness"] = "سطوع الشاشة",
+        ["Widget_keyboardlayout"] = "تخطيط لوحة المفاتيح",
         ["WidgetDescription_brightness"] = "شريط سطوع لكل شاشة: شاشة الحاسوب المحمول والشاشات الخارجية التي تدعم DDC/CI.",
         ["BrightnessReading"] = "جارٍ قراءة الشاشات…",
         ["BrightnessNone"] = "لم يتم العثور على عناصر تحكم بالسطوع. فعّل DDC/CI على الشاشات الخارجية وتحقق من التوصيل.",

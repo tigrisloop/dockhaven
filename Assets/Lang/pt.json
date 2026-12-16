@@ -1430,5 +1430,6 @@
  "PluginProblem_IdMismatch": "O ID do plugin deve ser igual ao nome da pasta.",
  "PluginProblem_BadField": "Um campo é inválido, muito longo ou possui uma ação ou endereço não permitido.",
  "PluginProblem_Link": "A pasta ou arquivo é um link; foi ignorado.",
- "WorkspaceEmpty": "\"{0}\" está vazio: nada para abrir."
+ "WorkspaceEmpty": "\"{0}\" está vazio: nada para abrir.",
+ "Widget_keyboardlayout": "Layout do teclado"
 }

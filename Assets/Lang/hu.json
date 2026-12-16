@@ -1429,5 +1429,6 @@
  "PluginProblem_IdMismatch": "A beépülő modul azonosítójának meg kell egyeznie a mappa nevével.",
  "PluginProblem_BadField": "Egy mező érvénytelen, túl hosszú, vagy olyan műveletet vagy címet tartalmaz, amely nem engedélyezett.",
  "PluginProblem_Link": "A mappa vagy fájl egy hivatkozás; figyelmen kívül hagyták.",
- "WorkspaceEmpty": "A „{0}” üres: nincs mit megnyitni."
+ "WorkspaceEmpty": "A „{0}” üres: nincs mit megnyitni.",
+ "Widget_keyboardlayout": "Billentyűzetkiosztás"
 }

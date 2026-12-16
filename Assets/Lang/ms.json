@@ -1419,5 +1419,6 @@
  "PluginProblem_IdMismatch": "Id pemalam mestilah sama dengan nama foldernya.",
  "PluginProblem_BadField": "Medan tidak sah, terlalu panjang, atau mempunyai tindakan atau alamat yang tidak dibenarkan.",
  "PluginProblem_Link": "Folder atau fail ialah pautan; ia tidak diendahkan.",
- "WorkspaceEmpty": "\"{0}\" kosong: tiada apa untuk dibuka."
+ "WorkspaceEmpty": "\"{0}\" kosong: tiada apa untuk dibuka.",
+ "Widget_keyboardlayout": "Susun atur papan kekunci"
 }

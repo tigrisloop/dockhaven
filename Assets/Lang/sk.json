@@ -1439,5 +1439,6 @@
  "PluginProblem_IdMismatch": "ID doplnku musí byť rovnaké ako názov jeho priečinka.",
  "PluginProblem_BadField": "Pole je neplatné, príliš dlhé alebo obsahuje akciu alebo adresu, ktoré nie sú povolené.",
  "PluginProblem_Link": "Priečinok alebo súbor je odkaz; bolo to ignorované.",
- "WorkspaceEmpty": "„{0}“ je prázdne: nie je čo otvoriť."
+ "WorkspaceEmpty": "„{0}“ je prázdne: nie je čo otvoriť.",
+ "Widget_keyboardlayout": "Rozloženie klávesnice"
 }

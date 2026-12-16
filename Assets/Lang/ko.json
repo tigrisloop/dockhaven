@@ -1419,5 +1419,6 @@
  "PluginProblem_IdMismatch": "플러그인 ID는 해당 폴더 이름과 동일해야 합니다.",
  "PluginProblem_BadField": "필드가 잘못되었거나, 너무 길거나, 허용되지 않는 작업이나 주소가 있습니다.",
  "PluginProblem_Link": "폴더나 파일은 링크입니다. 그것은 무시되었습니다.",
- "WorkspaceEmpty": "\"{0}\"은 비어 있습니다. 열 수 있는 항목이 없습니다."
+ "WorkspaceEmpty": "\"{0}\"은 비어 있습니다. 열 수 있는 항목이 없습니다.",
+ "Widget_keyboardlayout": "키보드 레이아웃"
 }

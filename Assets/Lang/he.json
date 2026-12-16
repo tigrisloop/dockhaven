@@ -1437,5 +1437,6 @@
  "PluginProblem_IdMismatch": "מזהה הפלאגין חייב להיות זהה לשם התיקייה שלו.",
  "PluginProblem_BadField": "שדה אינו חוקי, ארוך מדי, או שיש לו פעולה או כתובת שאינה מותרת.",
  "PluginProblem_Link": "התיקיה או הקובץ הם קישור; התעלמו ממנו.",
- "WorkspaceEmpty": "\"{0}\" ריק: אין מה לפתוח."
+ "WorkspaceEmpty": "\"{0}\" ריק: אין מה לפתוח.",
+ "Widget_keyboardlayout": "פריסת מקלדת"
 }

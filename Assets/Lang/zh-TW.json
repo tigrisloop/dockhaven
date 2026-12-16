@@ -1419,5 +1419,6 @@
  "PluginProblem_IdMismatch": "插件 ID 必須與其資料夾名稱相同。",
  "PluginProblem_BadField": "欄位無效、太長或包含不允許的操作或位址。",
  "PluginProblem_Link": "資料夾或檔案是一個連結； it was ignored.",
- "WorkspaceEmpty": "「{0}」為空：沒有可開啟的內容。"
+ "WorkspaceEmpty": "「{0}」為空：沒有可開啟的內容。",
+ "Widget_keyboardlayout": "鍵盤佈局"
 }

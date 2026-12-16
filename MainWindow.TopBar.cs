@@ -539,13 +539,14 @@ public partial class MainWindow
     private void HideNewDockWidgets()
     {
         var options = _preferences.Current.WidgetOptions;
-        if (options.LayoutRevision >= 8) return;
-        IEnumerable<string> newWidgets = options.LayoutRevision >= 7 ? Models.WidgetIds.AddedIn118
-            : options.LayoutRevision >= 6 ? [Models.WidgetIds.UsbEject, .. Models.WidgetIds.AddedIn118]
-            : [.. Models.WidgetIds.NewDockWidgets, .. Models.WidgetIds.AddedIn118];
+        if (options.LayoutRevision >= 9) return;
+        IEnumerable<string> newWidgets = options.LayoutRevision >= 8 ? Models.WidgetIds.AddedIn119
+            : options.LayoutRevision >= 7 ? [.. Models.WidgetIds.AddedIn118, .. Models.WidgetIds.AddedIn119]
+            : options.LayoutRevision >= 6 ? [Models.WidgetIds.UsbEject, .. Models.WidgetIds.AddedIn118, .. Models.WidgetIds.AddedIn119]
+            : [.. Models.WidgetIds.NewDockWidgets, .. Models.WidgetIds.AddedIn118, .. Models.WidgetIds.AddedIn119];
         List<string> Hide(IReadOnlyList<string>? list) => (list ?? []).Union(newWidgets).ToList();
         var profiles = options.EffectiveProfiles.Select(profile => profile with { Hidden = Hide(profile.Hidden) }).ToList();
-        SavePreferences(_preferences.Current with { Widgets = options with { Hidden = Hide(options.Hidden), Profiles = profiles, LayoutRevision = 8 } });
+        SavePreferences(_preferences.Current with { Widgets = options with { Hidden = Hide(options.Hidden), Profiles = profiles, LayoutRevision = 9 } });
     }
 
     /// <summary>

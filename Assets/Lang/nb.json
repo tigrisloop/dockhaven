@@ -1429,5 +1429,6 @@
  "PluginProblem_IdMismatch": "Plugin-ID-en må være den samme som mappenavnet.",
  "PluginProblem_BadField": "Et felt er ugyldig, for langt, eller har en handling eller adresse som ikke er tillatt.",
  "PluginProblem_Link": "Mappen eller filen er en lenke; det ble ignorert.",
- "WorkspaceEmpty": "\"{0}\" er tom: ingenting å åpne."
+ "WorkspaceEmpty": "\"{0}\" er tom: ingenting å åpne.",
+ "Widget_keyboardlayout": "Tastaturoppsett"
 }

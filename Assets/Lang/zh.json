@@ -1420,5 +1420,6 @@
  "PluginProblem_IdMismatch": "插件 ID 必须与其文件夹名称相同。",
  "PluginProblem_BadField": "字段无效、太长或包含不允许的操作或地址。",
  "PluginProblem_Link": "文件夹或文件是一个链接；它被忽略了。",
- "WorkspaceEmpty": "“{0}”为空：没有可打开的内容。"
+ "WorkspaceEmpty": "“{0}”为空：没有可打开的内容。",
+ "Widget_keyboardlayout": "键盘布局"
 }

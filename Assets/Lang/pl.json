@@ -1451,5 +1451,6 @@
  "PluginProblem_IdMismatch": "Identyfikator wtyczki musi być taki sam jak nazwa jej folderu.",
  "PluginProblem_BadField": "Pole jest nieprawidłowe, za długie lub zawiera niedozwoloną czynność lub adres.",
  "PluginProblem_Link": "Folder lub plik jest łączem; zostało to zignorowane.",
- "WorkspaceEmpty": "„{0}” jest puste: nie ma nic do otwarcia."
+ "WorkspaceEmpty": "„{0}” jest puste: nie ma nic do otwarcia.",
+ "Widget_keyboardlayout": "Układ klawiatury"
 }

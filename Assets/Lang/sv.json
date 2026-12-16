@@ -1429,5 +1429,6 @@
  "PluginProblem_IdMismatch": "Plugin-id måste vara samma som dess mappnamn.",
  "PluginProblem_BadField": "Ett fält är ogiltigt, för långt eller har en åtgärd eller adress som inte är tillåten.",
  "PluginProblem_Link": "Mappen eller filen är en länk; det ignorerades.",
- "WorkspaceEmpty": "\"{0}\" är tomt: inget att öppna."
+ "WorkspaceEmpty": "\"{0}\" är tomt: inget att öppna.",
+ "Widget_keyboardlayout": "Tangentbordslayout"
 }

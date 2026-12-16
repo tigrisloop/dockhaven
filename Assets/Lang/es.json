@@ -1430,5 +1430,6 @@
  "PluginProblem_IdMismatch": "La identificación del complemento debe ser la misma que el nombre de su carpeta.",
  "PluginProblem_BadField": "Un campo no es válido, es demasiado largo o tiene una acción o dirección que no está permitida.",
  "PluginProblem_Link": "La carpeta o archivo es un enlace; fue ignorado.",
- "WorkspaceEmpty": "\"{0}\" está vacío: no hay nada que abrir."
+ "WorkspaceEmpty": "\"{0}\" está vacío: no hay nada que abrir.",
+ "Widget_keyboardlayout": "Distribución del teclado"
 }

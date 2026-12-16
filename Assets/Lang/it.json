@@ -1429,5 +1429,6 @@
  "PluginProblem_IdMismatch": "L'ID del plugin deve essere uguale al nome della cartella.",
  "PluginProblem_BadField": "Un campo non è valido, è troppo lungo oppure contiene un'azione o un indirizzo non consentito.",
  "PluginProblem_Link": "La cartella o il file è un collegamento; è stato ignorato.",
- "WorkspaceEmpty": "\"{0}\" è vuoto: niente da aprire."
+ "WorkspaceEmpty": "\"{0}\" è vuoto: niente da aprire.",
+ "Widget_keyboardlayout": "Disposizione della tastiera"
 }
