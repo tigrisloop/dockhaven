@@ -8,3 +8,5 @@ obj/
 /publish/
 /portable/
 tools/__pycache__/
+
+Tests/TestResults/
