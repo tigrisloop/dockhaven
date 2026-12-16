@@ -427,6 +427,8 @@ public partial class App : Application
         KeepAwake.Stop(notify: false);
         _sunTheme?.Dispose();
         _accentWatcher?.Dispose();
+        _hotCorners?.Dispose();
+        _musicTint?.Dispose();
         _exiting = true;
         SystemEvents.DisplaySettingsChanged -= DisplayChanged;
         SystemEvents.UserPreferenceChanged -= PreferenceChanged;

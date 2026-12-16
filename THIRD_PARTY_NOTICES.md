@@ -90,3 +90,7 @@ when "Modern app icons" is on: YouTube, Instagram, WhatsApp, Facebook, Messenger
 ## Wallpaper scenes
 
 The ten 3D wallpaper scenes (`Assets/Scenes/*.frag`, page template `engine.html`) are written for Dockhaven. They use no outside code, libraries, textures or network.
+
+## Tanzil Quran Text (Uthmani)
+
+Used verbatim in the Azkar widget (`Services/AzkarTexts.cs`). Copyright (C) Tanzil Project, https://tanzil.net. Tanzil's terms allow copying and distributing the Quran text verbatim, unchanged, with a clear link to tanzil.net. The text in Dockhaven is not edited (only an invisible byte-order mark was removed from the start of one chapter).

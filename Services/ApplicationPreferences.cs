@@ -28,6 +28,7 @@ public sealed class ApplicationPreferences
         GlassQuality.Set(settings.GlassQuality);
         ThemeStyles.SetCustom(settings.CustomThemes);
         ThemeManager.AccentFromWallpaper = settings.AccentFromWallpaper;
+        ThemeManager.MusicTint = settings.MusicTint;
         ThemeManager.Apply(AutoTheme.Effective(settings), settings.SurfaceOpacity, settings.Style);
         Changed?.Invoke(this, EventArgs.Empty);
         return null;
@@ -37,6 +38,7 @@ public sealed class ApplicationPreferences
     public void Reapply()
     {
         ThemeManager.AccentFromWallpaper = Current.AccentFromWallpaper;
+        ThemeManager.MusicTint = Current.MusicTint;
         ThemeManager.Apply(AutoTheme.Effective(Current), Current.SurfaceOpacity, Current.Style);
         Changed?.Invoke(this, EventArgs.Empty);
     }

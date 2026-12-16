@@ -38,16 +38,21 @@ public static class WidgetIds
     public const string Desktops = "desktops";
     public const string Brightness = "brightness";
     public const string Plugins = "plugins";
+    public const string KeyboardLayout = "keyboardlayout";
+    public const string Azkar = "azkar";
 
     public static readonly IReadOnlyList<string> All =
         [Media, Weather, Clock, Battery, AiLimits, System, QuickControls, Folder, Search, Colors, AppVolume, Focus, WorldClock, Todo, Tools,
          Profile, Currency, Stopwatch, Note, AppGroup, Progress, Reminder, VoiceMemo, Clipboard, Nas, Prayer, Calculator, Internet,
-         Shelf, Desktops, UsbEject, Brightness, Plugins, Tray, Notifications, ControlCenter];
+         Shelf, Desktops, UsbEject, Brightness, Plugins, KeyboardLayout, Azkar, Tray, Notifications, ControlCenter];
 
     public static readonly IReadOnlyList<string> NewDockWidgets = [Shelf, Desktops, UsbEject];
 
     /// <summary>Widgets added in 1.1.8 (layout revision 8): off for everyone who already has a layout.</summary>
     public static readonly IReadOnlyList<string> AddedIn118 = [Brightness, Plugins];
+
+    /// <summary>Widgets added in 1.1.9 (layout revision 9): off for everyone who already has a layout.</summary>
+    public static readonly IReadOnlyList<string> AddedIn119 = [KeyboardLayout, Azkar];
     public static readonly IReadOnlyList<string> DockExtras = [AppGroup, .. NewDockWidgets];
 
     /// <summary>Widgets of the second batch: they start hidden (in the add list), so the dock does not overflow.</summary>
@@ -112,8 +117,8 @@ public sealed record WidgetSettings(
     /// </summary>
     public static WidgetSettings Default { get; } = new(
         Hidden: ["appvolume", "colors", "currency", "desktops", "focus", "folder", "nas", "note", "profile", "progress", "quick", "reminder", "search",
-                 "shelf", "stopwatch", "todo", "tools", "usbeject", "voicememo", "worldclock", "clipboard", "media", "battery", "ai", "appgroup", "weather", "brightness"],
-        WeatherCity: "Baghdad", ShowSeconds: false, NotificationBanners: false, LayoutRevision: 8, PrayerCity: "Baghdad", PrayerMethod: 3);
+                 "shelf", "stopwatch", "todo", "tools", "usbeject", "voicememo", "worldclock", "clipboard", "media", "battery", "ai", "appgroup", "weather", "brightness", "keyboardlayout", "azkar"],
+        WeatherCity: "Baghdad", ShowSeconds: false, NotificationBanners: false, LayoutRevision: 9, PrayerCity: "Baghdad", PrayerMethod: 3);
 
     [System.Text.Json.Serialization.JsonIgnore]
     public IReadOnlyList<string> EffectiveOrder
