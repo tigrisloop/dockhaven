@@ -1456,5 +1456,8 @@
  "HotAction_showdesktop": "Arată desktop",
  "HotAction_overview": "Prezentare generală a ferestrei",
  "HotAction_quicksearch": "Căutare rapidă",
- "HotAction_lock": "Ecran de blocare"
+ "HotAction_lock": "Ecran de blocare",
+ "AudioOutputChoose": "Alegeți ieșirea sunetului",
+ "AudioOutputNone": "Niciun dispozitiv de ieșire a sunetului",
+ "AudioOutputError": "Nu s-a putut modifica ieșirea sunetului"
 }

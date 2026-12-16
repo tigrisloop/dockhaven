@@ -1446,5 +1446,8 @@
  "HotAction_showdesktop": "Afficher le bureau",
  "HotAction_overview": "Aperçu des fenêtres",
  "HotAction_quicksearch": "Recherche rapide",
- "HotAction_lock": "Écran de verrouillage"
+ "HotAction_lock": "Écran de verrouillage",
+ "AudioOutputChoose": "Choisissez la sortie sonore",
+ "AudioOutputNone": "Aucun périphérique de sortie sonore",
+ "AudioOutputError": "Impossible de modifier la sortie audio"
 }

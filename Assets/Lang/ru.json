@@ -1469,5 +1469,8 @@
  "HotAction_showdesktop": "Показать рабочий стол",
  "HotAction_overview": "Обзор окна",
  "HotAction_quicksearch": "Быстрый поиск",
- "HotAction_lock": "Экран блокировки"
+ "HotAction_lock": "Экран блокировки",
+ "AudioOutputChoose": "Выберите выход звука",
+ "AudioOutputNone": "Нет устройства вывода звука",
+ "AudioOutputError": "Не удалось изменить вывод звука"
 }

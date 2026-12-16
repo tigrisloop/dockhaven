@@ -1455,5 +1455,8 @@
  "HotAction_showdesktop": "Zobraziť pracovnú plochu",
  "HotAction_overview": "Prehľad okien",
  "HotAction_quicksearch": "Rýchle vyhľadávanie",
- "HotAction_lock": "Uzamknúť obrazovku"
+ "HotAction_lock": "Uzamknúť obrazovku",
+ "AudioOutputChoose": "Vyberte zvukový výstup",
+ "AudioOutputNone": "Žiadne zvukové výstupné zariadenie",
+ "AudioOutputError": "Nie je možné zmeniť zvukový výstup"
 }

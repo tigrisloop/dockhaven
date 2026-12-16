@@ -1453,5 +1453,8 @@
  "HotAction_showdesktop": "הצג את שולחן העבודה",
  "HotAction_overview": "סקירת חלון",
  "HotAction_quicksearch": "חיפוש מהיר",
- "HotAction_lock": "מסך נעילה"
+ "HotAction_lock": "מסך נעילה",
+ "AudioOutputChoose": "בחר פלט קול",
+ "AudioOutputNone": "אין התקן פלט קול",
+ "AudioOutputError": "לא ניתן לשנות את פלט הצליל"
 }

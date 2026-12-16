@@ -1467,5 +1467,8 @@
  "HotAction_showdesktop": "Pokaż pulpit",
  "HotAction_overview": "Przegląd okna",
  "HotAction_quicksearch": "Szybkie wyszukiwanie",
- "HotAction_lock": "Zablokuj ekran"
+ "HotAction_lock": "Zablokuj ekran",
+ "AudioOutputChoose": "Wybierz wyjście dźwięku",
+ "AudioOutputNone": "Brak urządzenia wyjściowego dźwięku",
+ "AudioOutputError": "Nie można zmienić wyjścia dźwięku"
 }

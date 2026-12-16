@@ -1435,5 +1435,8 @@
  "HotAction_showdesktop": "顯示桌面",
  "HotAction_overview": "窗口概覽",
  "HotAction_quicksearch": "快速搜尋",
- "HotAction_lock": "鎖定畫面"
+ "HotAction_lock": "鎖定畫面",
+ "AudioOutputChoose": "選擇聲音輸出",
+ "AudioOutputNone": "沒有聲音輸出設備",
+ "AudioOutputError": "無法更改聲音輸出"
 }

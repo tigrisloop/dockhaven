@@ -1445,5 +1445,8 @@
  "HotAction_showdesktop": "Vis skrivebordet",
  "HotAction_overview": "Vinduesoversigt",
  "HotAction_quicksearch": "Hurtig søgning",
- "HotAction_lock": "Låseskærm"
+ "HotAction_lock": "Låseskærm",
+ "AudioOutputChoose": "Vælg lydoutput",
+ "AudioOutputNone": "Ingen lydudgangsenhed",
+ "AudioOutputError": "Lyden kunne ikke ændres"
 }

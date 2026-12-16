@@ -1436,5 +1436,8 @@
  "HotAction_showdesktop": "显示桌面",
  "HotAction_overview": "窗口概览",
  "HotAction_quicksearch": "快速搜索",
- "HotAction_lock": "锁屏"
+ "HotAction_lock": "锁屏",
+ "AudioOutputChoose": "选择声音输出",
+ "AudioOutputNone": "没有声音输出设备",
+ "AudioOutputError": "无法更改声音输出"
 }

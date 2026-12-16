@@ -1435,5 +1435,8 @@
  "HotAction_showdesktop": "แสดงเดสก์ท็อป",
  "HotAction_overview": "ภาพรวมของหน้าต่าง",
  "HotAction_quicksearch": "ค้นหาด่วน",
- "HotAction_lock": "ล็อคหน้าจอ"
+ "HotAction_lock": "ล็อคหน้าจอ",
+ "AudioOutputChoose": "เลือกเอาต์พุตเสียง",
+ "AudioOutputNone": "ไม่มีอุปกรณ์ส่งสัญญาณเสียง",
+ "AudioOutputError": "ไม่สามารถเปลี่ยนเอาต์พุตเสียงได้"
 }

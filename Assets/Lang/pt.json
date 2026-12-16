@@ -1446,5 +1446,8 @@
  "HotAction_showdesktop": "Mostrar área de trabalho",
  "HotAction_overview": "Visão geral da janela",
  "HotAction_quicksearch": "Pesquisa rápida",
- "HotAction_lock": "Tela de bloqueio"
+ "HotAction_lock": "Tela de bloqueio",
+ "AudioOutputChoose": "Escolha a saída de som",
+ "AudioOutputNone": "Nenhum dispositivo de saída de som",
+ "AudioOutputError": "Não foi possível alterar a saída de som"
 }

@@ -1445,5 +1445,8 @@
  "HotAction_showdesktop": "Εμφάνιση επιφάνειας εργασίας",
  "HotAction_overview": "Επισκόπηση παραθύρου",
  "HotAction_quicksearch": "Γρήγορη αναζήτηση",
- "HotAction_lock": "Οθόνη κλειδώματος"
+ "HotAction_lock": "Οθόνη κλειδώματος",
+ "AudioOutputChoose": "Επιλέξτε έξοδο ήχου",
+ "AudioOutputNone": "Δεν υπάρχει συσκευή εξόδου ήχου",
+ "AudioOutputError": "Δεν ήταν δυνατή η αλλαγή της εξόδου ήχου"
 }

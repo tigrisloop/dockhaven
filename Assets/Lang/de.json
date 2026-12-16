@@ -1446,5 +1446,8 @@
  "HotAction_showdesktop": "Desktop anzeigen",
  "HotAction_overview": "Fensterübersicht",
  "HotAction_quicksearch": "Schnellsuche",
- "HotAction_lock": "Bildschirm sperren"
+ "HotAction_lock": "Bildschirm sperren",
+ "AudioOutputChoose": "Wählen Sie die Tonausgabe",
+ "AudioOutputNone": "Kein Tonausgabegerät",
+ "AudioOutputError": "Die Tonausgabe konnte nicht geändert werden"
 }

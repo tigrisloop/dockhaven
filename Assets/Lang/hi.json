@@ -1446,5 +1446,8 @@
  "HotAction_showdesktop": "डेस्कटॉप दिखाएँ",
  "HotAction_overview": "विंडो सिंहावलोकन",
  "HotAction_quicksearch": "त्वरित खोज",
- "HotAction_lock": "लॉक स्क्रीन"
+ "HotAction_lock": "लॉक स्क्रीन",
+ "AudioOutputChoose": "ध्वनि आउटपुट चुनें",
+ "AudioOutputNone": "कोई ध्वनि आउटपुट डिवाइस नहीं",
+ "AudioOutputError": "ध्वनि आउटपुट नहीं बदला जा सका"
 }

@@ -1435,5 +1435,8 @@
  "HotAction_showdesktop": "데스크탑 표시",
  "HotAction_overview": "창 개요",
  "HotAction_quicksearch": "빠른 검색",
- "HotAction_lock": "잠금 화면"
+ "HotAction_lock": "잠금 화면",
+ "AudioOutputChoose": "사운드 출력 선택",
+ "AudioOutputNone": "사운드 출력 장치 없음",
+ "AudioOutputError": "사운드 출력을 변경할 수 없습니다."
 }

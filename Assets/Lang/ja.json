@@ -1435,5 +1435,8 @@
  "HotAction_showdesktop": "デスクトップを表示",
  "HotAction_overview": "ウィンドウの概要",
  "HotAction_quicksearch": "クイック検索",
- "HotAction_lock": "ロック画面"
+ "HotAction_lock": "ロック画面",
+ "AudioOutputChoose": "サウンド出力を選択する",
+ "AudioOutputNone": "音声出力デバイスがありません",
+ "AudioOutputError": "サウンド出力を変更できませんでした"
 }

@@ -1446,5 +1446,8 @@
  "HotAction_showdesktop": "نمایش دسکتاپ",
  "HotAction_overview": "نمای کلی پنجره",
  "HotAction_quicksearch": "جستجوی سریع",
- "HotAction_lock": "صفحه قفل"
+ "HotAction_lock": "صفحه قفل",
+ "AudioOutputChoose": "خروجی صدا را انتخاب کنید",
+ "AudioOutputNone": "دستگاه خروجی صدا وجود ندارد",
+ "AudioOutputError": "نمی توان خروجی صدا را تغییر داد"
 }

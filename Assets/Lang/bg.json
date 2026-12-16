@@ -1445,5 +1445,8 @@
  "HotAction_showdesktop": "Показване на работния плот",
  "HotAction_overview": "Преглед на прозореца",
  "HotAction_quicksearch": "Бързо търсене",
- "HotAction_lock": "Заключен екран"
+ "HotAction_lock": "Заключен екран",
+ "AudioOutputChoose": "Изберете звуков изход",
+ "AudioOutputNone": "Няма устройство за извеждане на звук",
+ "AudioOutputError": "Извеждането на звука не може да се промени"
 }

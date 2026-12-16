@@ -1445,5 +1445,8 @@
  "HotAction_showdesktop": "டெஸ்க்டாப்பைக் காட்டு",
  "HotAction_overview": "சாளர கண்ணோட்டம்",
  "HotAction_quicksearch": "விரைவான தேடல்",
- "HotAction_lock": "பூட்டு திரை"
+ "HotAction_lock": "பூட்டு திரை",
+ "AudioOutputChoose": "ஒலி வெளியீட்டைத் தேர்ந்தெடுக்கவும்",
+ "AudioOutputNone": "ஒலி வெளியீட்டு சாதனம் இல்லை",
+ "AudioOutputError": "ஒலி வெளியீட்டை மாற்ற முடியவில்லை"
 }

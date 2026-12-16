@@ -1445,5 +1445,8 @@
  "HotAction_showdesktop": "Näytä työpöytä",
  "HotAction_overview": "Ikkunan yleiskatsaus",
  "HotAction_quicksearch": "Pikahaku",
- "HotAction_lock": "Lukitusnäyttö"
+ "HotAction_lock": "Lukitusnäyttö",
+ "AudioOutputChoose": "Valitse äänilähtö",
+ "AudioOutputNone": "Ei äänentoistolaitetta",
+ "AudioOutputError": "Äänilähtöä ei voitu muuttaa"
 }

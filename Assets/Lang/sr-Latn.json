@@ -1456,5 +1456,8 @@
  "HotAction_showdesktop": "Prikaži radnu površinu",
  "HotAction_overview": "Pregled prozora",
  "HotAction_quicksearch": "Kuick Search",
- "HotAction_lock": "Zaključavanje ekrana"
+ "HotAction_lock": "Zaključavanje ekrana",
+ "AudioOutputChoose": "Izaberite izlaz zvuka",
+ "AudioOutputNone": "Nema uređaja za izlaz zvuka",
+ "AudioOutputError": "Nije moguće promeniti izlaz zvuka"
 }

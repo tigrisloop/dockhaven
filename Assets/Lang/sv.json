@@ -1445,5 +1445,8 @@
  "HotAction_showdesktop": "Visa skrivbordet",
  "HotAction_overview": "Fönsteröversikt",
  "HotAction_quicksearch": "Snabbsökning",
- "HotAction_lock": "Låsskärm"
+ "HotAction_lock": "Låsskärm",
+ "AudioOutputChoose": "Välj ljudutgång",
+ "AudioOutputNone": "Ingen ljudutgångsenhet",
+ "AudioOutputError": "Det gick inte att ändra ljudutgången"
 }

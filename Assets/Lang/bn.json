@@ -1445,5 +1445,8 @@
  "HotAction_showdesktop": "ডেস্কটপ দেখান",
  "HotAction_overview": "উইন্ডো ওভারভিউ",
  "HotAction_quicksearch": "দ্রুত অনুসন্ধান",
- "HotAction_lock": "লক স্ক্রীন"
+ "HotAction_lock": "লক স্ক্রীন",
+ "AudioOutputChoose": "শব্দ আউটপুট নির্বাচন করুন",
+ "AudioOutputNone": "কোন সাউন্ড আউটপুট ডিভাইস নেই",
+ "AudioOutputError": "শব্দ আউটপুট পরিবর্তন করা যায়নি"
 }

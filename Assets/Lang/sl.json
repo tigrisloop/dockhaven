@@ -1466,5 +1466,8 @@
  "HotAction_showdesktop": "Pokaži namizje",
  "HotAction_overview": "Pregled okna",
  "HotAction_quicksearch": "Hitro iskanje",
- "HotAction_lock": "Zaklenjen zaslon"
+ "HotAction_lock": "Zaklenjen zaslon",
+ "AudioOutputChoose": "Izberite zvočni izhod",
+ "AudioOutputNone": "Ni naprave za izhod zvoka",
+ "AudioOutputError": "Zvočnega izhoda ni bilo mogoče spremeniti"
 }

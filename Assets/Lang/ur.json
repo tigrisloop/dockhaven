@@ -1446,5 +1446,8 @@
  "HotAction_showdesktop": "ڈیسک ٹاپ دکھائیں۔",
  "HotAction_overview": "ونڈو کا جائزہ",
  "HotAction_quicksearch": "فوری تلاش",
- "HotAction_lock": "لاک اسکرین"
+ "HotAction_lock": "لاک اسکرین",
+ "AudioOutputChoose": "صوتی آؤٹ پٹ کا انتخاب کریں۔",
+ "AudioOutputNone": "کوئی ساؤنڈ آؤٹ پٹ ڈیوائس نہیں۔",
+ "AudioOutputError": "ساؤنڈ آؤٹ پٹ کو تبدیل نہیں کیا جا سکا"
 }

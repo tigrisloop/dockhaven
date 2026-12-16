@@ -1445,5 +1445,8 @@
  "HotAction_showdesktop": "Mostra scrivania",
  "HotAction_overview": "Panoramica della finestra",
  "HotAction_quicksearch": "Ricerca rapida",
- "HotAction_lock": "Schermata di blocco"
+ "HotAction_lock": "Schermata di blocco",
+ "AudioOutputChoose": "Scegli l'uscita audio",
+ "AudioOutputNone": "Nessun dispositivo di uscita audio",
+ "AudioOutputError": "Impossibile modificare l'uscita audio"
 }

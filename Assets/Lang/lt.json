@@ -1456,5 +1456,8 @@
  "HotAction_showdesktop": "Rodyti darbalaukį",
  "HotAction_overview": "Lango apžvalga",
  "HotAction_quicksearch": "Greita paieška",
- "HotAction_lock": "Užrakinimo ekranas"
+ "HotAction_lock": "Užrakinimo ekranas",
+ "AudioOutputChoose": "Pasirinkite garso išvestį",
+ "AudioOutputNone": "Nėra garso išvesties įrenginio",
+ "AudioOutputError": "Nepavyko pakeisti garso išvesties"
 }

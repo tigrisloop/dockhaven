@@ -1445,5 +1445,8 @@
  "HotAction_showdesktop": "Asztal megjelenítése",
  "HotAction_overview": "Ablak áttekintése",
  "HotAction_quicksearch": "Gyors keresés",
- "HotAction_lock": "Lezárási képernyő"
+ "HotAction_lock": "Lezárási képernyő",
+ "AudioOutputChoose": "Válassza ki a hangkimenetet",
+ "AudioOutputNone": "Nincs hangkimeneti eszköz",
+ "AudioOutputError": "Nem sikerült megváltoztatni a hangkimenetet"
 }

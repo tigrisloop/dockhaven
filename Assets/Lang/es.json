@@ -1446,5 +1446,8 @@
  "HotAction_showdesktop": "Mostrar escritorio",
  "HotAction_overview": "Descripción general de la ventana",
  "HotAction_quicksearch": "Búsqueda Rápida",
- "HotAction_lock": "Pantalla de bloqueo"
+ "HotAction_lock": "Pantalla de bloqueo",
+ "AudioOutputChoose": "Elige la salida de sonido",
+ "AudioOutputNone": "Sin dispositivo de salida de sonido",
+ "AudioOutputError": "No se pudo cambiar la salida de sonido."
 }

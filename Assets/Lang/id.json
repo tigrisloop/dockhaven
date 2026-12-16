@@ -1436,5 +1436,8 @@
  "HotAction_showdesktop": "Tampilkan desktop",
  "HotAction_overview": "Ikhtisar jendela",
  "HotAction_quicksearch": "Pencarian Cepat",
- "HotAction_lock": "Layar kunci"
+ "HotAction_lock": "Layar kunci",
+ "AudioOutputChoose": "Pilih keluaran suara",
+ "AudioOutputNone": "Tidak ada perangkat keluaran suara",
+ "AudioOutputError": "Tidak dapat mengubah keluaran suara"
 }

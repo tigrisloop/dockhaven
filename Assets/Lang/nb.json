@@ -1445,5 +1445,8 @@
  "HotAction_showdesktop": "Vis skrivebordet",
  "HotAction_overview": "Vinduoversikt",
  "HotAction_quicksearch": "Hurtigsøk",
- "HotAction_lock": "Låseskjerm"
+ "HotAction_lock": "Låseskjerm",
+ "AudioOutputChoose": "Velg lydutgang",
+ "AudioOutputNone": "Ingen lydutgangsenhet",
+ "AudioOutputError": "Kunne ikke endre lydutgangen"
 }

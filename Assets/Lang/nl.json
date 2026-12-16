@@ -1444,5 +1444,8 @@
  "HotAction_showdesktop": "Bureaublad weergeven",
  "HotAction_overview": "Vensteroverzicht",
  "HotAction_quicksearch": "Snel zoeken",
- "HotAction_lock": "Vergrendelscherm"
+ "HotAction_lock": "Vergrendelscherm",
+ "AudioOutputChoose": "Kies geluidsuitvoer",
+ "AudioOutputNone": "Geen geluidsuitvoerapparaat",
+ "AudioOutputError": "Kan de geluidsuitvoer niet wijzigen"
 }

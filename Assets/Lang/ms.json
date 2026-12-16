@@ -1435,5 +1435,8 @@
  "HotAction_showdesktop": "Tunjukkan desktop",
  "HotAction_overview": "Gambaran keseluruhan tetingkap",
  "HotAction_quicksearch": "Carian Pantas",
- "HotAction_lock": "Kunci skrin"
+ "HotAction_lock": "Kunci skrin",
+ "AudioOutputChoose": "Pilih output bunyi",
+ "AudioOutputNone": "Tiada peranti output bunyi",
+ "AudioOutputError": "Tidak dapat menukar output bunyi"
 }

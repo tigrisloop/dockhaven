@@ -1445,5 +1445,8 @@
  "HotAction_showdesktop": "Hiển thị máy tính để bàn",
  "HotAction_overview": "Tổng quan về cửa sổ",
  "HotAction_quicksearch": "Tìm kiếm nhanh",
- "HotAction_lock": "Màn hình khóa"
+ "HotAction_lock": "Màn hình khóa",
+ "AudioOutputChoose": "Chọn đầu ra âm thanh",
+ "AudioOutputNone": "Không có thiết bị phát âm thanh",
+ "AudioOutputError": "Không thể thay đổi âm thanh phát ra"
 }
