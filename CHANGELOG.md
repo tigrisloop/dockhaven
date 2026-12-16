@@ -1,6 +1,24 @@
 # Changelog
 
-## Unreleased
+## 1.1.9 (unreleased)
+
+### Added
+- Hot corners: move the pointer into a screen corner and hold to open the launcher, show the desktop, the overview, Quick Search, the desktops view, the radial menu or lock the PC. Off by default.
+- A radial menu (Alt+Shift+R) with up to 8 items of your choice: actions, workspaces or pinned programs.
+- A desktops overview that shows every virtual desktop and its windows, and switches desktops.
+- Smart dock profiles: named sets of pins, chosen by hand or by display, Wi-Fi name or time of day.
+- Per-display auto-hide for the docks on extra displays.
+- An audio output switcher in the Control Center.
+- A music-tinted dock: the accent follows the cover of the music that is playing.
+- A keyboard layout widget, an Azkar widget (Quran text only), a Quick Search strip with the next prayer, and a low battery alert for laptops and Bluetooth devices.
+- Dockhaven MCP server (`Dockhaven.exe --mcp`): lets an AI app such as Claude Desktop or Claude Code list apps and workspaces, pin an app, open a workspace or Quick Search. Off by default; every tool is off until switched on; the notification reader always asks. See `docs/MCP.md`.
+- Ask AI about the window in front (Alt+Shift+A): you see the exact text, then click Send; your own API key or a local server such as Ollama. Off by default.
+
+### Changed
+- Restoring a backup no longer brings back MCP or Ask AI settings from the file.
+
+### Left out
+- Phone notifications, universal clipboard and Edge Beam (see `docs/adr/0003-phone-bridge.md`), the global menu bar (`docs/wiki/global-menu-spike.md`), icon progress bars and live scores.
 
 ## 1.1.8 (2026-12-16)
 

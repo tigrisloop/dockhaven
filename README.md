@@ -122,6 +122,9 @@ Shia (Ja'fari / Leva Institute Qum, University of Tehran) and Sunni (Muslim Worl
 ### Accessibility
 Buttons, boxes, widget tiles and app icons have names for screen readers such as Narrator, and the keyboard reaches them: `Alt+Shift+D` puts the arrow keys and Tab on the dock, Enter and Space open things, the volume slider answers the arrow keys, and the All apps grid reads out each icon you reach. See [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) for the list and how to test it with Narrator.
 
+### New in 1.1.9
+Hot corners, a radial menu (`Alt+Shift+R`), a virtual desktops overview, smart dock profiles, per-display auto-hide, an audio output switcher, a music-tinted dock, a keyboard layout widget, a Quran (Azkar) widget and a low battery alert. Two features connect to AI and are **off until you switch them on**: the **MCP server** (`Dockhaven.exe --mcp`, for Claude Desktop and Claude Code; every tool is off until you allow it, see [docs/MCP.md](docs/MCP.md)) and **Ask AI** (`Alt+Shift+A`: you see exactly what will be sent, then click Send; your own API key or a local server such as Ollama).
+
 ### Everything else
 - 40 languages, searchable in Settings and shown in their own names: English, Arabic (RTL), Turkish, Spanish, French, German, Portuguese, Russian, Persian (RTL), Urdu (RTL), Hindi, Indonesian, Chinese (Simplified), Japanese, Korean, Chinese (Traditional), Italian, Dutch, Polish, Ukrainian, Vietnamese, Thai, Hebrew (RTL), Malay, Bangla, Tamil, Swedish, Danish, Norwegian Bokmål, Finnish, Czech, Slovak, Romanian, Hungarian, Greek, Bulgarian, Croatian, Serbian (Latin), Slovenian and Lithuanian. **Russian was reviewed by a native speaker ([@aerewjk](https://github.com/aerewjk)); every other language except English, Arabic and Turkish is machine translated and needs native review**; [corrections are welcome](CONTRIBUTING.md#translations).
 - The dock owns the volume keys, with its own volume card instead of the Windows pop-up.
@@ -211,6 +214,7 @@ The [release workflow](.github/workflows/release.yml) compiles the installer fro
 - Shared backups are treated as untrusted: restoring one drops scripts, network programs and command lines from shortcuts, and a backup you export leaves out your note text and calendar link.
 - Phone link only accepts connections from your local network, and files sent from a phone that look like programs get `.txt` added.
 - Network requests: Open-Meteo, MET Norway and Aladhan (weather and prayer times for the city you choose), place-name lookup, and GitHub (update checks).
+- Ask AI and the MCP server are off by default. Ask AI sends only the text you see in its preview, after you click Send, to the address you set; the key is stored encrypted on this PC, bound to that address, and is not in backups. A restored backup never switches either one on.
 - Found a vulnerability? Please read [SECURITY.md](SECURITY.md) and report it privately.
 
 ## The Shia azan
