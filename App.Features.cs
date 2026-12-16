@@ -15,6 +15,7 @@ public partial class App
     private MainWindow? _featureDock;
     private SunTheme? _sunTheme;
     private WallpaperAccentWatcher? _accentWatcher;
+    private HotCornerHost? _hotCorners;
     /// <summary>Look at the sun again (the saved city or the switch changed).</summary>
     internal void RefreshSunTheme() => _sunTheme?.Refresh();
     private bool _exiting;
@@ -114,6 +115,7 @@ public partial class App
         ThemeManager.Apply(AutoTheme.Effective(features.Current), features.Current.SurfaceOpacity, features.Current.Style);
         _sunTheme ??= new SunTheme(features, () => Prefs.PrayerLocation);
         _accentWatcher ??= new WallpaperAccentWatcher(features);
+        _hotCorners ??= new HotCornerHost(features);
         features.Changed += (_, _) => SyncBluetoothToast();
         SyncBluetoothToast();
         var dock = new MainWindow(features);

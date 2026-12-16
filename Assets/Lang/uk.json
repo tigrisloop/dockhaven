@@ -1452,5 +1452,20 @@
  "PluginProblem_BadField": "Поле недійсне, задовге або містить заборонену дію чи адресу.",
  "PluginProblem_Link": "Папка або файл є посиланням; це було проігноровано.",
  "WorkspaceEmpty": "\"{0}\" порожній: нічого не відкривається.",
- "Widget_keyboardlayout": "Розкладка клавіатури"
+ "Widget_keyboardlayout": "Розкладка клавіатури",
+ "HotCorners": "Гарячі куточки",
+ "HotCornersHelp": "Утримуйте вказівник у кутку екрана, щоб виконати дію. Він нічого не робить, поки ви перетягуєте або коли на передньому плані відображається повноекранна програма.",
+ "HotCornersOn": "Увімкніть гарячі кути",
+ "HotCornersDelay": "Тримайте час",
+ "HotCornersDisplay": "Активний {0}",
+ "HotCornerTopLeft": "Вгорі ліворуч",
+ "HotCornerTopRight": "Вгорі справа",
+ "HotCornerBottomLeft": "Внизу зліва",
+ "HotCornerBottomRight": "Праворуч внизу",
+ "HotAction_none": "нічого",
+ "HotAction_launcher": "Пускач",
+ "HotAction_showdesktop": "Показати робочий стіл",
+ "HotAction_overview": "Огляд вікна",
+ "HotAction_quicksearch": "Швидкий пошук",
+ "HotAction_lock": "Екран блокування"
 }

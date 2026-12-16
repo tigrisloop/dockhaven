@@ -1430,5 +1430,20 @@
  "PluginProblem_BadField": "Ένα πεδίο δεν είναι έγκυρο, πολύ μεγάλο ή έχει ενέργεια ή διεύθυνση που δεν επιτρέπεται.",
  "PluginProblem_Link": "Ο φάκελος ή το αρχείο είναι ένας σύνδεσμος. αγνοήθηκε.",
  "WorkspaceEmpty": "Το \"{0}\" είναι κενό: τίποτα για άνοιγμα.",
- "Widget_keyboardlayout": "Διάταξη πληκτρολογίου"
+ "Widget_keyboardlayout": "Διάταξη πληκτρολογίου",
+ "HotCorners": "Καυτές γωνίες",
+ "HotCornersHelp": "Κρατήστε τον δείκτη σε μια γωνία της οθόνης για να εκτελέσετε μια ενέργεια. Δεν κάνει τίποτα όταν σύρετε ή ενώ μια εφαρμογή πλήρους οθόνης είναι μπροστά.",
+ "HotCornersOn": "Ενεργοποιήστε τις καυτές γωνίες",
+ "HotCornersDelay": "Κρατήστε χρόνο",
+ "HotCornersDisplay": "Ενεργό στις {0}",
+ "HotCornerTopLeft": "Επάνω αριστερά",
+ "HotCornerTopRight": "Πάνω δεξιά",
+ "HotCornerBottomLeft": "Κάτω αριστερά",
+ "HotCornerBottomRight": "Κάτω δεξιά",
+ "HotAction_none": "Τίποτα",
+ "HotAction_launcher": "Εκτοξευτής",
+ "HotAction_showdesktop": "Εμφάνιση επιφάνειας εργασίας",
+ "HotAction_overview": "Επισκόπηση παραθύρου",
+ "HotAction_quicksearch": "Γρήγορη αναζήτηση",
+ "HotAction_lock": "Οθόνη κλειδώματος"
 }

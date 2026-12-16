@@ -1441,5 +1441,20 @@
  "PluginProblem_BadField": "Un câmp este nevalid, prea lung sau are o acțiune sau o adresă care nu este permisă.",
  "PluginProblem_Link": "Dosarul sau fișierul este un link; a fost ignorat.",
  "WorkspaceEmpty": "„{0}” este gol: nimic de deschis.",
- "Widget_keyboardlayout": "Dispunerea tastaturii"
+ "Widget_keyboardlayout": "Dispunerea tastaturii",
+ "HotCorners": "Colțuri fierbinți",
+ "HotCornersHelp": "Țineți indicatorul într-un colț al ecranului pentru a executa o acțiune. Nu face nimic în timp ce trageți sau când o aplicație pe ecran complet este în față.",
+ "HotCornersOn": "Porniți colțurile fierbinți",
+ "HotCornersDelay": "Ține timpul",
+ "HotCornersDisplay": "Activ pe {0}",
+ "HotCornerTopLeft": "Sus stânga",
+ "HotCornerTopRight": "dreapta sus",
+ "HotCornerBottomLeft": "Stânga jos",
+ "HotCornerBottomRight": "dreapta jos",
+ "HotAction_none": "Nimic",
+ "HotAction_launcher": "Lansatorul",
+ "HotAction_showdesktop": "Arată desktop",
+ "HotAction_overview": "Prezentare generală a ferestrei",
+ "HotAction_quicksearch": "Căutare rapidă",
+ "HotAction_lock": "Ecran de blocare"
 }

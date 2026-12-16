@@ -1454,5 +1454,20 @@
  "PluginProblem_BadField": "Поле недействительно, слишком длинное или содержит недопустимое действие или адрес.",
  "PluginProblem_Link": "Папка или файл является ссылкой; это было проигнорировано.",
  "WorkspaceEmpty": "«{0}» пуст: нечего открывать.",
- "Widget_keyboardlayout": "Раскладка клавиатуры"
+ "Widget_keyboardlayout": "Раскладка клавиатуры",
+ "HotCorners": "Горячие углы",
+ "HotCornersHelp": "Удерживайте указатель в углу экрана, чтобы выполнить действие. Он ничего не делает, пока вы перетаскиваете или пока полноэкранное приложение находится впереди.",
+ "HotCornersOn": "Включите горячие углы",
+ "HotCornersDelay": "Время удержания",
+ "HotCornersDisplay": "Активен {0}",
+ "HotCornerTopLeft": "Вверху слева",
+ "HotCornerTopRight": "Вверху справа",
+ "HotCornerBottomLeft": "Внизу слева",
+ "HotCornerBottomRight": "Внизу справа",
+ "HotAction_none": "Ничего",
+ "HotAction_launcher": "пусковая установка",
+ "HotAction_showdesktop": "Показать рабочий стол",
+ "HotAction_overview": "Обзор окна",
+ "HotAction_quicksearch": "Быстрый поиск",
+ "HotAction_lock": "Экран блокировки"
 }

@@ -1431,5 +1431,20 @@
  "PluginProblem_BadField": "Ein Feld ist ungültig, zu lang oder enthält eine Aktion oder Adresse, die nicht zulässig ist.",
  "PluginProblem_Link": "Der Ordner oder die Datei ist ein Link; es wurde ignoriert.",
  "WorkspaceEmpty": "„{0}“ ist leer: nichts zum Öffnen.",
- "Widget_keyboardlayout": "Tastaturlayout"
+ "Widget_keyboardlayout": "Tastaturlayout",
+ "HotCorners": "Heiße Ecken",
+ "HotCornersHelp": "Halten Sie den Zeiger in eine Ecke des Bildschirms, um eine Aktion auszuführen. Es passiert nichts, während Sie ziehen oder eine Vollbild-App im Vordergrund ist.",
+ "HotCornersOn": "Schalten Sie heiße Ecken ein",
+ "HotCornersDelay": "Halte die Zeit",
+ "HotCornersDisplay": "Aktiv am {0}",
+ "HotCornerTopLeft": "Oben links",
+ "HotCornerTopRight": "Oben rechts",
+ "HotCornerBottomLeft": "Unten links",
+ "HotCornerBottomRight": "Unten rechts",
+ "HotAction_none": "Nichts",
+ "HotAction_launcher": "Launcher",
+ "HotAction_showdesktop": "Desktop anzeigen",
+ "HotAction_overview": "Fensterübersicht",
+ "HotAction_quicksearch": "Schnellsuche",
+ "HotAction_lock": "Bildschirm sperren"
 }

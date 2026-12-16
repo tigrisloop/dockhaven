@@ -1438,5 +1438,20 @@
  "PluginProblem_BadField": "שדה אינו חוקי, ארוך מדי, או שיש לו פעולה או כתובת שאינה מותרת.",
  "PluginProblem_Link": "התיקיה או הקובץ הם קישור; התעלמו ממנו.",
  "WorkspaceEmpty": "\"{0}\" ריק: אין מה לפתוח.",
- "Widget_keyboardlayout": "פריסת מקלדת"
+ "Widget_keyboardlayout": "פריסת מקלדת",
+ "HotCorners": "פינות חמות",
+ "HotCornersHelp": "החזק את המצביע בפינת מסך כדי להפעיל פעולה. זה לא עושה כלום בזמן שאתה גרור או בזמן שאפליקציה במסך מלא נמצאת מלפנים.",
+ "HotCornersOn": "הפעל פינות חמות",
+ "HotCornersDelay": "החזק זמן",
+ "HotCornersDisplay": "פעיל ב-{0}",
+ "HotCornerTopLeft": "למעלה משמאל",
+ "HotCornerTopRight": "ימין למעלה",
+ "HotCornerBottomLeft": "משמאל למטה",
+ "HotCornerBottomRight": "מימין למטה",
+ "HotAction_none": "כלום",
+ "HotAction_launcher": "משגר",
+ "HotAction_showdesktop": "הצג את שולחן העבודה",
+ "HotAction_overview": "סקירת חלון",
+ "HotAction_quicksearch": "חיפוש מהיר",
+ "HotAction_lock": "מסך נעילה"
 }

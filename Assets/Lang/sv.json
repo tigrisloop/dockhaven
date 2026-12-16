@@ -1430,5 +1430,20 @@
  "PluginProblem_BadField": "Ett fält är ogiltigt, för långt eller har en åtgärd eller adress som inte är tillåten.",
  "PluginProblem_Link": "Mappen eller filen är en länk; det ignorerades.",
  "WorkspaceEmpty": "\"{0}\" är tomt: inget att öppna.",
- "Widget_keyboardlayout": "Tangentbordslayout"
+ "Widget_keyboardlayout": "Tangentbordslayout",
+ "HotCorners": "Heta hörn",
+ "HotCornersHelp": "Håll pekaren i ett skärmhörn för att köra en åtgärd. Det gör ingenting medan du drar eller medan en helskärmsapp är framme.",
+ "HotCornersOn": "Slå på varma hörn",
+ "HotCornersDelay": "Håll tid",
+ "HotCornersDisplay": "Aktiv på {0}",
+ "HotCornerTopLeft": "Överst till vänster",
+ "HotCornerTopRight": "Överst till höger",
+ "HotCornerBottomLeft": "Nederst till vänster",
+ "HotCornerBottomRight": "Nederst till höger",
+ "HotAction_none": "Ingenting",
+ "HotAction_launcher": "Launcher",
+ "HotAction_showdesktop": "Visa skrivbordet",
+ "HotAction_overview": "Fönsteröversikt",
+ "HotAction_quicksearch": "Snabbsökning",
+ "HotAction_lock": "Låsskärm"
 }

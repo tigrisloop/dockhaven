@@ -1441,5 +1441,20 @@
  "PluginProblem_BadField": "Pole je neplatné, příliš dlouhé nebo obsahuje akci nebo adresu, která není povolena.",
  "PluginProblem_Link": "Složka nebo soubor je odkaz; bylo to ignorováno.",
  "WorkspaceEmpty": "„{0}“ je prázdné: není co otevřít.",
- "Widget_keyboardlayout": "Rozložení klávesnice"
+ "Widget_keyboardlayout": "Rozložení klávesnice",
+ "HotCorners": "Horké rohy",
+ "HotCornersHelp": "Chcete-li spustit akci, podržte ukazatel v rohu obrazovky. Nedělá nic, když přetahujete nebo když je vpředu aplikace na celou obrazovku.",
+ "HotCornersOn": "Zapněte horké rohy",
+ "HotCornersDelay": "Vydržte",
+ "HotCornersDisplay": "Aktivní dne {0}",
+ "HotCornerTopLeft": "Vlevo nahoře",
+ "HotCornerTopRight": "Vpravo nahoře",
+ "HotCornerBottomLeft": "Vlevo dole",
+ "HotCornerBottomRight": "Vpravo dole",
+ "HotAction_none": "Nic",
+ "HotAction_launcher": "Spouštěč",
+ "HotAction_showdesktop": "Zobrazit plochu",
+ "HotAction_overview": "Přehled okna",
+ "HotAction_quicksearch": "Rychlé vyhledávání",
+ "HotAction_lock": "Uzamknout obrazovku"
 }

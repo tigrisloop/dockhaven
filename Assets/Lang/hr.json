@@ -1441,5 +1441,20 @@
  "PluginProblem_BadField": "Polje je nevažeće, predugačko ili sadrži radnju ili adresu koja nije dopuštena.",
  "PluginProblem_Link": "Mapa ili datoteka je poveznica; bilo je ignorirano.",
  "WorkspaceEmpty": "\"{0}\" je prazan: ništa za otvoriti.",
- "Widget_keyboardlayout": "Raspored tipkovnice"
+ "Widget_keyboardlayout": "Raspored tipkovnice",
+ "HotCorners": "Vrući kutovi",
+ "HotCornersHelp": "Za pokretanje radnje držite pokazivač u kutu zaslona. Ne radi ništa dok povlačite ili dok je ispred aplikacije preko cijelog zaslona.",
+ "HotCornersOn": "Uključi vruće uglove",
+ "HotCornersDelay": "Zadrži vrijeme",
+ "HotCornersDisplay": "Aktivno {0}",
+ "HotCornerTopLeft": "Gore lijevo",
+ "HotCornerTopRight": "Gore desno",
+ "HotCornerBottomLeft": "Dolje lijevo",
+ "HotCornerBottomRight": "Dolje desno",
+ "HotAction_none": "ništa",
+ "HotAction_launcher": "Pokretač",
+ "HotAction_showdesktop": "Prikaži radnu površinu",
+ "HotAction_overview": "Pregled prozora",
+ "HotAction_quicksearch": "Brza pretraga",
+ "HotAction_lock": "Zaključani zaslon"
 }

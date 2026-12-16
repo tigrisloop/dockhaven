@@ -1430,5 +1430,20 @@
  "PluginProblem_BadField": "Kenttä on virheellinen, liian pitkä tai siinä on toiminto tai osoite, jota ei sallita.",
  "PluginProblem_Link": "Kansio tai tiedosto on linkki; se jätettiin huomioimatta.",
  "WorkspaceEmpty": "\"{0}\" on tyhjä: ei avattavaa.",
- "Widget_keyboardlayout": "Näppäimistön asettelu"
+ "Widget_keyboardlayout": "Näppäimistön asettelu",
+ "HotCorners": "Kuumat kulmat",
+ "HotCornersHelp": "Pidä osoitinta näytön kulmassa suorittaaksesi toiminnon. Se ei tee mitään, kun vedät tai kun koko näytön sovellus on edessä.",
+ "HotCornersOn": "Kytke kuumat kulmat päälle",
+ "HotCornersDelay": "Pidä aikaa",
+ "HotCornersDisplay": "Aktiivinen {0}",
+ "HotCornerTopLeft": "Ylävasen",
+ "HotCornerTopRight": "Oikea yläkulma",
+ "HotCornerBottomLeft": "Vasemmalla alhaalla",
+ "HotCornerBottomRight": "Alhaalla oikealla",
+ "HotAction_none": "Ei mitään",
+ "HotAction_launcher": "Käynnistysohjelma",
+ "HotAction_showdesktop": "Näytä työpöytä",
+ "HotAction_overview": "Ikkunan yleiskatsaus",
+ "HotAction_quicksearch": "Pikahaku",
+ "HotAction_lock": "Lukitusnäyttö"
 }

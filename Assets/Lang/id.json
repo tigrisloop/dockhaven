@@ -1421,5 +1421,20 @@
  "PluginProblem_BadField": "Bidang tidak valid, terlalu panjang, atau berisi tindakan atau alamat yang tidak diperbolehkan.",
  "PluginProblem_Link": "Folder atau file adalah tautan; itu diabaikan.",
  "WorkspaceEmpty": "\"{0}\" kosong: tidak ada yang dibuka.",
- "Widget_keyboardlayout": "Tata letak papan ketik"
+ "Widget_keyboardlayout": "Tata letak papan ketik",
+ "HotCorners": "Sudut panas",
+ "HotCornersHelp": "Tahan penunjuk di sudut layar untuk menjalankan tindakan. Itu tidak melakukan apa pun saat Anda menyeret atau saat aplikasi layar penuh ada di depan.",
+ "HotCornersOn": "Nyalakan sudut panas",
+ "HotCornersDelay": "Tahan waktu",
+ "HotCornersDisplay": "Aktif pada {0}",
+ "HotCornerTopLeft": "Kiri atas",
+ "HotCornerTopRight": "Kanan atas",
+ "HotCornerBottomLeft": "Kiri bawah",
+ "HotCornerBottomRight": "Kanan bawah",
+ "HotAction_none": "Tidak ada",
+ "HotAction_launcher": "Peluncur",
+ "HotAction_showdesktop": "Tampilkan desktop",
+ "HotAction_overview": "Ikhtisar jendela",
+ "HotAction_quicksearch": "Pencarian Cepat",
+ "HotAction_lock": "Layar kunci"
 }

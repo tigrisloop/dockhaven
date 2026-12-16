@@ -1430,5 +1430,20 @@
  "PluginProblem_BadField": "Un campo non è valido, è troppo lungo oppure contiene un'azione o un indirizzo non consentito.",
  "PluginProblem_Link": "La cartella o il file è un collegamento; è stato ignorato.",
  "WorkspaceEmpty": "\"{0}\" è vuoto: niente da aprire.",
- "Widget_keyboardlayout": "Disposizione della tastiera"
+ "Widget_keyboardlayout": "Disposizione della tastiera",
+ "HotCorners": "Angoli caldi",
+ "HotCornersHelp": "Tieni il puntatore in un angolo dello schermo per eseguire un'azione. Non fa nulla mentre trascini o mentre è in primo piano un'app a schermo intero.",
+ "HotCornersOn": "Accendi gli angoli caldi",
+ "HotCornersDelay": "Tieni il tempo",
+ "HotCornersDisplay": "Attivo il {0}",
+ "HotCornerTopLeft": "In alto a sinistra",
+ "HotCornerTopRight": "In alto a destra",
+ "HotCornerBottomLeft": "In basso a sinistra",
+ "HotCornerBottomRight": "In basso a destra",
+ "HotAction_none": "Niente",
+ "HotAction_launcher": "Lanciatore",
+ "HotAction_showdesktop": "Mostra scrivania",
+ "HotAction_overview": "Panoramica della finestra",
+ "HotAction_quicksearch": "Ricerca rapida",
+ "HotAction_lock": "Schermata di blocco"
 }

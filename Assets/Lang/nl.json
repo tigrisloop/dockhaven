@@ -1429,5 +1429,20 @@
  "PluginProblem_BadField": "Een veld is ongeldig, te lang, of bevat een actie of adres die niet is toegestaan.",
  "PluginProblem_Link": "De map of het bestand is een link; het werd genegeerd.",
  "WorkspaceEmpty": "\"{0}\" is leeg: niets om te openen.",
- "Widget_keyboardlayout": "Toetsenbordindeling"
+ "Widget_keyboardlayout": "Toetsenbordindeling",
+ "HotCorners": "Hete hoeken",
+ "HotCornersHelp": "Houd de aanwijzer in een schermhoek om een actie uit te voeren. Het doet niets terwijl u sleept of terwijl een app op volledig scherm vooraan staat.",
+ "HotCornersOn": "Schakel hete hoeken in",
+ "HotCornersDelay": "Houd tijd vast",
+ "HotCornersDisplay": "Actief op {0}",
+ "HotCornerTopLeft": "Linksboven",
+ "HotCornerTopRight": "Rechtsboven",
+ "HotCornerBottomLeft": "Linksonder",
+ "HotCornerBottomRight": "Rechtsonder",
+ "HotAction_none": "Niets",
+ "HotAction_launcher": "Lanceerder",
+ "HotAction_showdesktop": "Bureaublad weergeven",
+ "HotAction_overview": "Vensteroverzicht",
+ "HotAction_quicksearch": "Snel zoeken",
+ "HotAction_lock": "Vergrendelscherm"
 }

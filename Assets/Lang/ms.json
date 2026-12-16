@@ -1420,5 +1420,20 @@
  "PluginProblem_BadField": "Medan tidak sah, terlalu panjang, atau mempunyai tindakan atau alamat yang tidak dibenarkan.",
  "PluginProblem_Link": "Folder atau fail ialah pautan; ia tidak diendahkan.",
  "WorkspaceEmpty": "\"{0}\" kosong: tiada apa untuk dibuka.",
- "Widget_keyboardlayout": "Susun atur papan kekunci"
+ "Widget_keyboardlayout": "Susun atur papan kekunci",
+ "HotCorners": "Sudut panas",
+ "HotCornersHelp": "Pegang penunjuk di sudut skrin untuk menjalankan tindakan. Ia tidak melakukan apa-apa semasa anda menyeret atau semasa apl skrin penuh berada di hadapan.",
+ "HotCornersOn": "Hidupkan sudut panas",
+ "HotCornersDelay": "Tahan masa",
+ "HotCornersDisplay": "Aktif pada {0}",
+ "HotCornerTopLeft": "Atas kiri",
+ "HotCornerTopRight": "Atas kanan",
+ "HotCornerBottomLeft": "Bawah kiri",
+ "HotCornerBottomRight": "Bawah kanan",
+ "HotAction_none": "tiada apa",
+ "HotAction_launcher": "Pelancar",
+ "HotAction_showdesktop": "Tunjukkan desktop",
+ "HotAction_overview": "Gambaran keseluruhan tetingkap",
+ "HotAction_quicksearch": "Carian Pantas",
+ "HotAction_lock": "Kunci skrin"
 }

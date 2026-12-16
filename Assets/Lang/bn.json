@@ -1430,5 +1430,20 @@
  "PluginProblem_BadField": "একটি ক্ষেত্র অবৈধ, খুব দীর্ঘ, অথবা এমন একটি ক্রিয়া বা ঠিকানা রয়েছে যা অনুমোদিত নয়৷",
  "PluginProblem_Link": "ফোল্ডার বা ফাইল একটি লিঙ্ক; এটা উপেক্ষা করা হয়.",
  "WorkspaceEmpty": "\"{0}\" খালি: খোলার কিছু নেই৷",
- "Widget_keyboardlayout": "কীবোর্ড লেআউট"
+ "Widget_keyboardlayout": "কীবোর্ড লেআউট",
+ "HotCorners": "গরম কোণে",
+ "HotCornersHelp": "একটি ক্রিয়া চালানোর জন্য একটি স্ক্রীন কোণে পয়েন্টারটি ধরে রাখুন। আপনি যখন টেনে আনেন বা একটি পূর্ণ-স্ক্রীন অ্যাপ সামনে থাকে তখন এটি কিছুই করে না।",
+ "HotCornersOn": "গরম কোণগুলি চালু করুন",
+ "HotCornersDelay": "সময় ধরে রাখুন",
+ "HotCornersDisplay": "{0} এ সক্রিয়",
+ "HotCornerTopLeft": "উপরে বাম",
+ "HotCornerTopRight": "উপরে ডানদিকে",
+ "HotCornerBottomLeft": "নীচে বাম",
+ "HotCornerBottomRight": "নীচে ডান",
+ "HotAction_none": "কিছুই না",
+ "HotAction_launcher": "লঞ্চার",
+ "HotAction_showdesktop": "ডেস্কটপ দেখান",
+ "HotAction_overview": "উইন্ডো ওভারভিউ",
+ "HotAction_quicksearch": "দ্রুত অনুসন্ধান",
+ "HotAction_lock": "লক স্ক্রীন"
 }

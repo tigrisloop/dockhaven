@@ -1420,5 +1420,20 @@
  "PluginProblem_BadField": "필드가 잘못되었거나, 너무 길거나, 허용되지 않는 작업이나 주소가 있습니다.",
  "PluginProblem_Link": "폴더나 파일은 링크입니다. 그것은 무시되었습니다.",
  "WorkspaceEmpty": "\"{0}\"은 비어 있습니다. 열 수 있는 항목이 없습니다.",
- "Widget_keyboardlayout": "키보드 레이아웃"
+ "Widget_keyboardlayout": "키보드 레이아웃",
+ "HotCorners": "핫 코너",
+ "HotCornersHelp": "작업을 실행하려면 화면 모서리에 포인터를 놓습니다. 드래그하는 동안이나 전체 화면 앱이 앞에 있는 동안에는 아무 작업도 수행되지 않습니다.",
+ "HotCornersOn": "핫 코너 켜기",
+ "HotCornersDelay": "대기시간",
+ "HotCornersDisplay": "{0}에 활성화됨",
+ "HotCornerTopLeft": "왼쪽 위",
+ "HotCornerTopRight": "오른쪽 상단",
+ "HotCornerBottomLeft": "왼쪽 하단",
+ "HotCornerBottomRight": "오른쪽 하단",
+ "HotAction_none": "아무것도",
+ "HotAction_launcher": "런처",
+ "HotAction_showdesktop": "데스크탑 표시",
+ "HotAction_overview": "창 개요",
+ "HotAction_quicksearch": "빠른 검색",
+ "HotAction_lock": "잠금 화면"
 }

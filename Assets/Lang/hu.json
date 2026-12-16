@@ -1430,5 +1430,20 @@
  "PluginProblem_BadField": "Egy mező érvénytelen, túl hosszú, vagy olyan műveletet vagy címet tartalmaz, amely nem engedélyezett.",
  "PluginProblem_Link": "A mappa vagy fájl egy hivatkozás; figyelmen kívül hagyták.",
  "WorkspaceEmpty": "A „{0}” üres: nincs mit megnyitni.",
- "Widget_keyboardlayout": "Billentyűzetkiosztás"
+ "Widget_keyboardlayout": "Billentyűzetkiosztás",
+ "HotCorners": "Forró sarkok",
+ "HotCornersHelp": "A művelet végrehajtásához tartsa a mutatót a képernyő sarkában. Nem csinál semmit, miközben húzza, vagy amikor egy teljes képernyős alkalmazás van előtte.",
+ "HotCornersOn": "Kapcsolja be a forró sarkokat",
+ "HotCornersDelay": "Tartsa az időt",
+ "HotCornersDisplay": "Aktív itt: {0}",
+ "HotCornerTopLeft": "Balra fent",
+ "HotCornerTopRight": "Jobbra fent",
+ "HotCornerBottomLeft": "Balra lent",
+ "HotCornerBottomRight": "Jobbra lent",
+ "HotAction_none": "Semmit",
+ "HotAction_launcher": "Indító",
+ "HotAction_showdesktop": "Asztal megjelenítése",
+ "HotAction_overview": "Ablak áttekintése",
+ "HotAction_quicksearch": "Gyors keresés",
+ "HotAction_lock": "Lezárási képernyő"
 }

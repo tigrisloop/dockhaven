@@ -1451,5 +1451,20 @@
  "PluginProblem_BadField": "Polje je neveljavno, predolgo ali vsebuje dejanje ali naslov, ki ni dovoljen.",
  "PluginProblem_Link": "Mapa ali datoteka je povezava; je bilo prezrto.",
  "WorkspaceEmpty": "\"{0}\" je prazen: nič za odpreti.",
- "Widget_keyboardlayout": "Razporeditev tipkovnice"
+ "Widget_keyboardlayout": "Razporeditev tipkovnice",
+ "HotCorners": "Vroči koti",
+ "HotCornersHelp": "Za zagon dejanja držite kazalec v kotu zaslona. Med vlečenjem ali ko je pred vami celozaslonska aplikacija, ne naredi ničesar.",
+ "HotCornersOn": "Vklopite vroče kote",
+ "HotCornersDelay": "Zadrži čas",
+ "HotCornersDisplay": "Aktiven {0}",
+ "HotCornerTopLeft": "Zgoraj levo",
+ "HotCornerTopRight": "Desno zgoraj",
+ "HotCornerBottomLeft": "Levo spodaj",
+ "HotCornerBottomRight": "Desno spodaj",
+ "HotAction_none": "nič",
+ "HotAction_launcher": "Zaganjalnik",
+ "HotAction_showdesktop": "Pokaži namizje",
+ "HotAction_overview": "Pregled okna",
+ "HotAction_quicksearch": "Hitro iskanje",
+ "HotAction_lock": "Zaklenjen zaslon"
 }

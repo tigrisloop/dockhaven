@@ -1420,5 +1420,20 @@
  "PluginProblem_BadField": "ช่องไม่ถูกต้อง ยาวเกินไป หรือมีการดำเนินการหรือที่อยู่ที่ไม่ได้รับอนุญาต",
  "PluginProblem_Link": "โฟลเดอร์หรือไฟล์คือลิงก์ มันถูกละเลย",
  "WorkspaceEmpty": "\"{0}\" ว่างเปล่า: ไม่มีอะไรให้เปิด",
- "Widget_keyboardlayout": "รูปแบบแป้นพิมพ์"
+ "Widget_keyboardlayout": "รูปแบบแป้นพิมพ์",
+ "HotCorners": "มุมร้อน",
+ "HotCornersHelp": "จับตัวชี้ไว้ที่มุมหน้าจอเพื่อดำเนินการ มันไม่ทำอะไรเลยในขณะที่คุณลากหรือในขณะที่มีแอปเต็มหน้าจออยู่ด้านหน้า",
+ "HotCornersOn": "เปิดมุมร้อนแรง",
+ "HotCornersDelay": "รอเวลา",
+ "HotCornersDisplay": "ใช้งานเมื่อ {0}",
+ "HotCornerTopLeft": "ซ้ายบน",
+ "HotCornerTopRight": "ขวาบน",
+ "HotCornerBottomLeft": "ซ้ายล่าง",
+ "HotCornerBottomRight": "ล่างขวา",
+ "HotAction_none": "ไม่มีอะไร",
+ "HotAction_launcher": "ตัวเปิด",
+ "HotAction_showdesktop": "แสดงเดสก์ท็อป",
+ "HotAction_overview": "ภาพรวมของหน้าต่าง",
+ "HotAction_quicksearch": "ค้นหาด่วน",
+ "HotAction_lock": "ล็อคหน้าจอ"
 }

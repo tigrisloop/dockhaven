@@ -1452,5 +1452,20 @@
  "PluginProblem_BadField": "Pole jest nieprawidłowe, za długie lub zawiera niedozwoloną czynność lub adres.",
  "PluginProblem_Link": "Folder lub plik jest łączem; zostało to zignorowane.",
  "WorkspaceEmpty": "„{0}” jest puste: nie ma nic do otwarcia.",
- "Widget_keyboardlayout": "Układ klawiatury"
+ "Widget_keyboardlayout": "Układ klawiatury",
+ "HotCorners": "Gorące zakątki",
+ "HotCornersHelp": "Przytrzymaj wskaźnik w rogu ekranu, aby uruchomić akcję. Nie robi nic podczas przeciągania lub gdy z przodu znajduje się aplikacja pełnoekranowa.",
+ "HotCornersOn": "Włącz gorące rogi",
+ "HotCornersDelay": "Przytrzymaj czas",
+ "HotCornersDisplay": "Aktywny w dniu {0}",
+ "HotCornerTopLeft": "U góry po lewej",
+ "HotCornerTopRight": "U góry po prawej",
+ "HotCornerBottomLeft": "Na dole po lewej",
+ "HotCornerBottomRight": "Prawy dolny róg",
+ "HotAction_none": "Nic",
+ "HotAction_launcher": "Program uruchamiający",
+ "HotAction_showdesktop": "Pokaż pulpit",
+ "HotAction_overview": "Przegląd okna",
+ "HotAction_quicksearch": "Szybkie wyszukiwanie",
+ "HotAction_lock": "Zablokuj ekran"
 }

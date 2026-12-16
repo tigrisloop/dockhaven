@@ -1431,5 +1431,20 @@
  "PluginProblem_BadField": "ایک فیلڈ غلط ہے، بہت لمبا ہے، یا اس میں کوئی ایسی کارروائی یا پتہ ہے جس کی اجازت نہیں ہے۔",
  "PluginProblem_Link": "فولڈر یا فائل ایک لنک ہے؛ اسے نظر انداز کر دیا گیا.",
  "WorkspaceEmpty": "\"{0}\" خالی ہے: کھولنے کے لیے کچھ نہیں۔",
- "Widget_keyboardlayout": "کی بورڈ لے آؤٹ"
+ "Widget_keyboardlayout": "کی بورڈ لے آؤٹ",
+ "HotCorners": "گرم کونے",
+ "HotCornersHelp": "ایکشن چلانے کے لیے پوائنٹر کو اسکرین کے کونے میں پکڑیں۔ جب آپ گھسیٹتے ہیں یا فل سکرین ایپ سامنے ہوتی ہے تو یہ کچھ نہیں کرتا ہے۔",
+ "HotCornersOn": "گرم کونوں کو چالو کریں۔",
+ "HotCornersDelay": "وقت پکڑو",
+ "HotCornersDisplay": "پر فعال {0}",
+ "HotCornerTopLeft": "اوپر بائیں",
+ "HotCornerTopRight": "اوپر دائیں",
+ "HotCornerBottomLeft": "نیچے بائیں",
+ "HotCornerBottomRight": "نیچے دائیں طرف",
+ "HotAction_none": "کچھ نہیں",
+ "HotAction_launcher": "لانچر",
+ "HotAction_showdesktop": "ڈیسک ٹاپ دکھائیں۔",
+ "HotAction_overview": "ونڈو کا جائزہ",
+ "HotAction_quicksearch": "فوری تلاش",
+ "HotAction_lock": "لاک اسکرین"
 }

@@ -1431,5 +1431,20 @@
  "PluginProblem_BadField": "Um campo é inválido, muito longo ou possui uma ação ou endereço não permitido.",
  "PluginProblem_Link": "A pasta ou arquivo é um link; foi ignorado.",
  "WorkspaceEmpty": "\"{0}\" está vazio: nada para abrir.",
- "Widget_keyboardlayout": "Layout do teclado"
+ "Widget_keyboardlayout": "Layout do teclado",
+ "HotCorners": "Cantos quentes",
+ "HotCornersHelp": "Mantenha o ponteiro no canto da tela para executar uma ação. Não faz nada enquanto você arrasta ou enquanto um aplicativo em tela inteira está na frente.",
+ "HotCornersOn": "Ative cantos quentes",
+ "HotCornersDelay": "Tempo de espera",
+ "HotCornersDisplay": "Ativo em {0}",
+ "HotCornerTopLeft": "Canto superior esquerdo",
+ "HotCornerTopRight": "Canto superior direito",
+ "HotCornerBottomLeft": "Canto inferior esquerdo",
+ "HotCornerBottomRight": "Canto inferior direito",
+ "HotAction_none": "Nada",
+ "HotAction_launcher": "Lançador",
+ "HotAction_showdesktop": "Mostrar área de trabalho",
+ "HotAction_overview": "Visão geral da janela",
+ "HotAction_quicksearch": "Pesquisa rápida",
+ "HotAction_lock": "Tela de bloqueio"
 }

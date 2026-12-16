@@ -1420,5 +1420,20 @@
  "PluginProblem_BadField": "欄位無效、太長或包含不允許的操作或位址。",
  "PluginProblem_Link": "資料夾或檔案是一個連結； it was ignored.",
  "WorkspaceEmpty": "「{0}」為空：沒有可開啟的內容。",
- "Widget_keyboardlayout": "鍵盤佈局"
+ "Widget_keyboardlayout": "鍵盤佈局",
+ "HotCorners": "熱門角落",
+ "HotCornersHelp": "將指針放在螢幕一角即可運作操作。當您拖曳或全螢幕應用程式位於前面時，它不會執行任何操作。",
+ "HotCornersOn": "打開熱點角",
+ "HotCornersDelay": "保持時間",
+ "HotCornersDisplay": "活躍於 {0}",
+ "HotCornerTopLeft": "左上",
+ "HotCornerTopRight": "右上",
+ "HotCornerBottomLeft": "左下角",
+ "HotCornerBottomRight": "右下角",
+ "HotAction_none": "什麼都沒有",
+ "HotAction_launcher": "啟動器",
+ "HotAction_showdesktop": "顯示桌面",
+ "HotAction_overview": "窗口概覽",
+ "HotAction_quicksearch": "快速搜尋",
+ "HotAction_lock": "鎖定畫面"
 }

@@ -12,7 +12,7 @@ Job: 20 features from "Dockhaven: 20 features - 2026-12-16" (job prompt "1.1.9 U
 
 ## Tools
 
-Not installed yet. Needs Bun/Node/Git Bash for gstack and a network fetch for the four repos; the job says to skip what is missing and use the method by hand. ISCC (Inno Setup) is **not installed** on this PC, so the installer build step will be skipped.
+Installed 2026-12-16 (clones in `C:\Users\abbas\dev-tools`, pinned): mattpocock/skills 4cf254e (setup-matt-pocock-skills, grill-with-docs, to-tickets, tdd, diagnosing-bugs, improve-codebase-architecture, retro; the older `grill-with-docs` and `tdd` were kept as `*.bak-pre119`), pstack 6bece8d (verification skills, blast-radius, interrogate, arena, principles, unslop), gstack 38a9225 / 1.112.0.0 (replaces the older copy, kept as `gstack.bak-pre119`; its Playwright browser download is not needed for a WPF app). Inno Setup 6 was already installed (`ISCC.exe` in `%LOCALAPPDATA%\Programs\Inno Setup 6`). I do not run `/ship`, `/gstack-ship`, `/land-and-deploy` or anything that pushes.
 
 ## Phase 0 audit
 
@@ -44,8 +44,7 @@ From reading the code at `e8b940c`. Island = `IslandWindow.cs` + `MainWindow.Isl
 ## Decisions for Abbas
 
 1. Phase branches of 1.1.8 are not ancestors of `main` (history rewritten before release). I started from `main`, which holds the released 1.1.8.
-2. Inno Setup (ISCC) is not installed: no installer will be built here.
-3. gstack/pstack/mattpocock skills not installed (network and Bun/Node needed); methods are followed by hand where possible.
+2. `--check` on the 1.1.9 portable build (2026-12-16, after features 11 and the hot corner engine): `PASS all checks.` 93 PASS, 2 SKIP (wallpaper click-through needs `DOCKHAVEN_TEST_VIDEO`; Task Manager did not open a window). It used a temp data folder; settings.json was byte-identical afterwards.
 
 ## Release log
 
@@ -55,6 +54,6 @@ Entries are added per phase below.
 
 **11 Keyboard layout switcher: built (widget).** New `KeyboardLayoutWidget` + `Services/KeyboardLayouts.cs`. Shows the layout of the window in front (EN, TR, ع), click = next layout, right-click = menu of all. Switching posts `WM_INPUTLANGCHANGEREQUEST` to the window in front (no key injection). Hidden while one layout is installed. Off by default for existing layouts (layout revision 9, `WidgetIds.AddedIn119`). Strings in tr/en/ar + 37 files. Verified: build 0 warnings, 1000 tests pass (kb tests: labels, wrap-around, one-layout), `check_lang.py` 0 problems. NOT tested: on screen (needs a second layout installed and a real session), Win+Space / Alt+Shift follow (polled every 400 ms). Manual: Settings > widgets > add "Keyboard layout"; switch with Win+Space and watch the label.
 
-**16 Hot corners: engine only, not wired yet.** `Services/HotCornerEngine.cs` (dwell, fire-once-per-visit, blocked while dragging or full screen, per-display hit test) with 10 tests. Still to do: host timer, Settings page (per display, delay, action per corner), actions, `--check`.
+**16 Hot corners: built.** `HotCornerEngine` (dwell, once per visit, per-display hit test) + `HotCornerHost` (50 ms timer, only runs while on) + `HotCornerSettings` (saved in `settings.json`, so it is in backups; untrusted values cleaned) + Settings row (switch, hold time 200/400/600/1000 ms, action per corner, switch per display). Actions: nothing, launcher (App Grid), show desktop (Win+D), window overview, Quick Search, lock. Ignored while a mouse button is held or a full-screen app is in front. Radial menu and desktops overview actions come with features 12 and 13. Verified: 1005 tests pass, build 0 warnings, languages 0 problems. NOT tested on screen (needs a real session): corner hold, second display. Manual: Settings > Dock features > Hot corners, turn on, set top-left to Quick Search, hold the pointer in the corner.
 
 Test host note: `dotnet test` sometimes does not exit (known from 1.1.8); I run it with `--blame-hang-timeout 240s`.

@@ -1430,5 +1430,20 @@
  "PluginProblem_BadField": "Trường không hợp lệ, quá dài hoặc có hành động hoặc địa chỉ không được phép.",
  "PluginProblem_Link": "Thư mục hoặc tập tin là một liên kết; nó đã bị bỏ qua.",
  "WorkspaceEmpty": "\"{0}\" trống: không có gì để mở.",
- "Widget_keyboardlayout": "Bố cục bàn phím"
+ "Widget_keyboardlayout": "Bố cục bàn phím",
+ "HotCorners": "Góc nóng",
+ "HotCornersHelp": "Giữ con trỏ ở góc màn hình để thực hiện một hành động. Nó không làm gì khi bạn kéo hoặc khi ứng dụng toàn màn hình ở phía trước.",
+ "HotCornersOn": "Bật các góc nóng",
+ "HotCornersDelay": "Giữ thời gian",
+ "HotCornersDisplay": "Đang hoạt động trên {0}",
+ "HotCornerTopLeft": "Trên cùng bên trái",
+ "HotCornerTopRight": "Trên cùng bên phải",
+ "HotCornerBottomLeft": "Dưới cùng bên trái",
+ "HotCornerBottomRight": "Dưới cùng bên phải",
+ "HotAction_none": "không có gì",
+ "HotAction_launcher": "Trình khởi chạy",
+ "HotAction_showdesktop": "Hiển thị máy tính để bàn",
+ "HotAction_overview": "Tổng quan về cửa sổ",
+ "HotAction_quicksearch": "Tìm kiếm nhanh",
+ "HotAction_lock": "Màn hình khóa"
 }

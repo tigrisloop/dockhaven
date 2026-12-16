@@ -1441,5 +1441,20 @@
  "PluginProblem_BadField": "Laukas neteisingas, per ilgas arba jame yra neleistinas veiksmas ar adresas.",
  "PluginProblem_Link": "Aplankas arba failas yra nuoroda; tai buvo ignoruojama.",
  "WorkspaceEmpty": "„{0}“ tuščias: nėra ką atidaryti.",
- "Widget_keyboardlayout": "Klaviatūros išdėstymas"
+ "Widget_keyboardlayout": "Klaviatūros išdėstymas",
+ "HotCorners": "Karšti kampai",
+ "HotCornersHelp": "Norėdami atlikti veiksmą, laikykite žymeklį ekrano kampe. Jis nieko nedaro, kol vilkiate arba kai priekyje yra viso ekrano programa.",
+ "HotCornersOn": "Įjunkite karštus kampus",
+ "HotCornersDelay": "Laikykis laiko",
+ "HotCornersDisplay": "Aktyvus {0}",
+ "HotCornerTopLeft": "Viršuje kairėje",
+ "HotCornerTopRight": "Viršuje dešinėje",
+ "HotCornerBottomLeft": "Apačioje kairėje",
+ "HotCornerBottomRight": "Dešinėje apačioje",
+ "HotAction_none": "Nieko",
+ "HotAction_launcher": "Paleidimo priemonė",
+ "HotAction_showdesktop": "Rodyti darbalaukį",
+ "HotAction_overview": "Lango apžvalga",
+ "HotAction_quicksearch": "Greita paieška",
+ "HotAction_lock": "Užrakinimo ekranas"
 }

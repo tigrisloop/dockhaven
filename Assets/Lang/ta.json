@@ -1430,5 +1430,20 @@
  "PluginProblem_BadField": "ஒரு புலம் தவறானது, மிக நீளமானது அல்லது அனுமதிக்கப்படாத செயல் அல்லது முகவரி உள்ளது.",
  "PluginProblem_Link": "கோப்புறை அல்லது கோப்பு ஒரு இணைப்பு; அது புறக்கணிக்கப்பட்டது.",
  "WorkspaceEmpty": "\"{0}\" காலியாக உள்ளது: திறக்க எதுவும் இல்லை.",
- "Widget_keyboardlayout": "விசைப்பலகை அமைப்பு"
+ "Widget_keyboardlayout": "விசைப்பலகை அமைப்பு",
+ "HotCorners": "சூடான மூலைகள்",
+ "HotCornersHelp": "ஒரு செயலை இயக்க திரையின் மூலையில் சுட்டிக்காட்டியைப் பிடிக்கவும். நீங்கள் இழுக்கும் போதோ அல்லது முழுத்திரை ஆப்ஸ் முன்னால் இருக்கும்போதோ இது எதுவும் செய்யாது.",
+ "HotCornersOn": "சூடான மூலைகளை இயக்கவும்",
+ "HotCornersDelay": "நேரம் பிடி",
+ "HotCornersDisplay": "செயலில் உள்ளது {0}",
+ "HotCornerTopLeft": "மேல் இடது",
+ "HotCornerTopRight": "மேல் வலது",
+ "HotCornerBottomLeft": "கீழே இடது",
+ "HotCornerBottomRight": "கீழ் வலது",
+ "HotAction_none": "ஒன்றுமில்லை",
+ "HotAction_launcher": "துவக்கி",
+ "HotAction_showdesktop": "டெஸ்க்டாப்பைக் காட்டு",
+ "HotAction_overview": "சாளர கண்ணோட்டம்",
+ "HotAction_quicksearch": "விரைவான தேடல்",
+ "HotAction_lock": "பூட்டு திரை"
 }

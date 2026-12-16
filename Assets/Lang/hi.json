@@ -1431,5 +1431,20 @@
  "PluginProblem_BadField": "कोई फ़ील्ड अमान्य है, बहुत लंबा है, या उसमें कोई क्रिया या पता है जिसकी अनुमति नहीं है।",
  "PluginProblem_Link": "फ़ोल्डर या फ़ाइल एक लिंक है; इसे नजरअंदाज कर दिया गया.",
  "WorkspaceEmpty": "\"{0}\" खाली है: खोलने के लिए कुछ भी नहीं।",
- "Widget_keyboardlayout": "कीबोर्ड विन्यास"
+ "Widget_keyboardlayout": "कीबोर्ड विन्यास",
+ "HotCorners": "गरम कोने",
+ "HotCornersHelp": "कोई कार्रवाई चलाने के लिए पॉइंटर को स्क्रीन के कोने में दबाए रखें। जब आप खींचते हैं या फ़ुल-स्क्रीन ऐप सामने होता है तो यह कुछ नहीं करता है।",
+ "HotCornersOn": "गर्म कोनों को चालू करें",
+ "HotCornersDelay": "समय पकड़ो",
+ "HotCornersDisplay": "{0} पर सक्रिय",
+ "HotCornerTopLeft": "ऊपर बाएँ",
+ "HotCornerTopRight": "शीर्ष दाईं ओर",
+ "HotCornerBottomLeft": "नीचे बाएँ",
+ "HotCornerBottomRight": "नीचे दाईं ओर",
+ "HotAction_none": "कुछ नहीं",
+ "HotAction_launcher": "लॉन्चर",
+ "HotAction_showdesktop": "डेस्कटॉप दिखाएँ",
+ "HotAction_overview": "विंडो सिंहावलोकन",
+ "HotAction_quicksearch": "त्वरित खोज",
+ "HotAction_lock": "लॉक स्क्रीन"
 }

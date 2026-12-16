@@ -1420,5 +1420,20 @@
  "PluginProblem_BadField": "フィールドが無効であるか、長すぎるか、許可されていないアクションまたはアドレスが含まれています。",
  "PluginProblem_Link": "フォルダーまたはファイルはリンクです。無視されました。",
  "WorkspaceEmpty": "「{0}」は空です。開くものはありません。",
- "Widget_keyboardlayout": "キーボードのレイアウト"
+ "Widget_keyboardlayout": "キーボードのレイアウト",
+ "HotCorners": "ホットコーナー",
+ "HotCornersHelp": "アクションを実行するには、ポインタを画面の隅に置きます。ドラッグしている間、または全画面アプリが前面にある間は何も行われません。",
+ "HotCornersOn": "ホットコーナーをオンにする",
+ "HotCornersDelay": "ホールドタイム",
+ "HotCornersDisplay": "{0} でアクティブです",
+ "HotCornerTopLeft": "左上",
+ "HotCornerTopRight": "右上",
+ "HotCornerBottomLeft": "左下",
+ "HotCornerBottomRight": "右下",
+ "HotAction_none": "何もない",
+ "HotAction_launcher": "ランチャー",
+ "HotAction_showdesktop": "デスクトップを表示",
+ "HotAction_overview": "ウィンドウの概要",
+ "HotAction_quicksearch": "クイック検索",
+ "HotAction_lock": "ロック画面"
 }

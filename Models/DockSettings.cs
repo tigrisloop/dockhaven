@@ -156,7 +156,9 @@ public sealed record DockSettings(
     // Closing a window from the dock (preview card, "Close windows") plays it shrinking into its tile. Off by default; needs the genie effect.
     bool CloseAnimation = false,
     // Looks imported from theme files (colours only; checked again every time the settings load). Null: none.
-    IReadOnlyList<Dockhaven.Services.ThemeFile>? CustomThemes = null)
+    IReadOnlyList<Dockhaven.Services.ThemeFile>? CustomThemes = null,
+    // Hot corners: hold the pointer in a screen corner to run an action. Off by default. Null: off.
+    HotCornerSettings? HotCorners = null)
 {
     /// <summary>Animations as they really run: off while the battery saver is active.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
