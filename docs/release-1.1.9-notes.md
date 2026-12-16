@@ -68,3 +68,7 @@ Test host note: the full `dotnet test` run sometimes aborts with "Test host proc
 4. Audio output switcher uses the undocumented `IPolicyConfig` COM interface (same layout since Windows Vista; it is what Sound settings itself uses). Risk: a Windows update could change it. It is guarded: every failure shows a message and writes a log line, and nothing else depends on it.
 5. Azkar: hadith and non-Quran azkar (Hisn al-Muslim style) are not bundled. Tell me which source you want (or supply texts you have checked) and I add them as a JSON file. I did not type religious text from memory.
 6. Azkar morning/evening boundaries (Fajr to Asr) are fixed in code, not a setting yet.
+
+### Phase 1 result
+
+Branch `v119-quick` merged into `release/1.1.9` (`ed1d80d`, --no-ff). Published portable `--check` on the merged tree (2026-12-16, temp data folder): `PASS all checks.` Built: 8, 9 (verses and Quran azkar only), 11, 16, 17, 19. Tests: 1032 pass (a run sometimes aborts with the pre-existing host crash; rerun).
