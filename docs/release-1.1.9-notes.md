@@ -50,3 +50,11 @@ From reading the code at `e8b940c`. Island = `IslandWindow.cs` + `MainWindow.Isl
 ## Release log
 
 Entries are added per phase below.
+
+### Phase 1 (branch v119-quick), in progress
+
+**11 Keyboard layout switcher: built (widget).** New `KeyboardLayoutWidget` + `Services/KeyboardLayouts.cs`. Shows the layout of the window in front (EN, TR, ع), click = next layout, right-click = menu of all. Switching posts `WM_INPUTLANGCHANGEREQUEST` to the window in front (no key injection). Hidden while one layout is installed. Off by default for existing layouts (layout revision 9, `WidgetIds.AddedIn119`). Strings in tr/en/ar + 37 files. Verified: build 0 warnings, 1000 tests pass (kb tests: labels, wrap-around, one-layout), `check_lang.py` 0 problems. NOT tested: on screen (needs a second layout installed and a real session), Win+Space / Alt+Shift follow (polled every 400 ms). Manual: Settings > widgets > add "Keyboard layout"; switch with Win+Space and watch the label.
+
+**16 Hot corners: engine only, not wired yet.** `Services/HotCornerEngine.cs` (dwell, fire-once-per-visit, blocked while dragging or full screen, per-display hit test) with 10 tests. Still to do: host timer, Settings page (per display, delay, action per corner), actions, `--check`.
+
+Test host note: `dotnet test` sometimes does not exit (known from 1.1.8); I run it with `--blame-hang-timeout 240s`.
