@@ -140,7 +140,7 @@ public partial class App : Application
         // "--mcp": started by an MCP client (Claude Desktop, Claude Code) on stdin/stdout. No window; it only bridges to the running dock.
         if (e.Args is ["--mcp"])
         {
-            var code = Dockhaven.Services.Mcp.McpTransport.RunBridgeAsync(Console.OpenStandardInput(), Console.OpenStandardOutput()).GetAwaiter().GetResult();
+            var code = Task.Run(() => Dockhaven.Services.Mcp.McpTransport.RunBridgeAsync(Console.OpenStandardInput(), Console.OpenStandardOutput())).GetAwaiter().GetResult(); // off the UI thread: its awaits must not need it
             Environment.Exit(code);
             return;
         }
