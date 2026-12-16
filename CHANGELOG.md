@@ -14,6 +14,8 @@
 - Dockhaven MCP server (`Dockhaven.exe --mcp`): lets an AI app such as Claude Desktop or Claude Code list apps and workspaces, pin an app, open a workspace or Quick Search. Off by default; every tool is off until switched on; the notification reader always asks. See `docs/MCP.md`.
 - Ask AI about the window in front (Alt+Shift+A): you see the exact text, then click Send; your own API key or a local server such as Ollama. Off by default.
 
+- Glass style Lens (off by default): the dock edges bend what is behind them, with colour split, a bright rim and sliders in Settings; Classic glass stays the default.
+
 ### Changed
 - Restoring a backup no longer brings back MCP or Ask AI settings from the file.
 

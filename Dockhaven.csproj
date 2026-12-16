@@ -35,6 +35,7 @@
     <EmbeddedResource Include="Assets/Data/world-cities.tsv.gz" LogicalName="world-cities.tsv.gz" />
     <EmbeddedResource Include="Assets/Data/brand-icons.json" LogicalName="brand-icons.json" />
     <EmbeddedResource Include="Assets/Scenes/*.frag" LogicalName="scene-%(Filename).frag" />
+    <EmbeddedResource Include="Assets/Shaders/Lens.ps" LogicalName="lens.ps" />
     <EmbeddedResource Include="Assets/Scenes/engine.html" LogicalName="scene-engine.html" />
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
     <RuntimeHostConfigurationOption Include="System.GC.RetainVM" Value="false" />

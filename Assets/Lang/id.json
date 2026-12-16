@@ -1543,5 +1543,18 @@
  "AiUsageSetting": "Batasan AI: baca proses masuk Kode Claude / OpenCode",
  "AiUsageSettingHelp": "Nonaktif secara default: Dockhaven tidak menyentuh kunci masuk aplikasi lain. Saat aktif, widget batas AI hanya membaca file masuk lokal Claude Code (~/.claude) dan OpenCode dan mengirimkan kunci hanya ke penyedianya sendiri (Anthropic, OpenCode). Tidak ada yang ditulis atau disimpan.",
  "AiDestination": "Akan dikirim ke: {0}",
- "AiKeyHost": "Alamatnya bukanlah alamat tempat kunci ini disimpan. Simpan lagi kunci untuk alamat ini."
+ "AiKeyHost": "Alamatnya bukanlah alamat tempat kunci ini disimpan. Simpan lagi kunci untuk alamat ini.",
+ "LensTitle": "Gaya kaca: Klasik atau Lensa",
+ "LensHelp": "Lensa membengkokkan apa yang ada di belakang tepi dok, sedikit membagi warna dan menambahkan tepi tipis cerah. Kaca live dock harus menyala. Dengan penghemat baterai, kontras tinggi, atau kaca Solid, kaca Klasik digunakan.",
+ "LensStyle": "Gaya kaca",
+ "LensClassic": "Klasik",
+ "LensLens": "Lensa",
+ "LensRefraction": "Membungkuk",
+ "LensAberration": "Perpecahan warna",
+ "LensHighlight": "Sorotan tepi",
+ "LensBlur": "Kabur",
+ "LensNotHighContrast": "Kaca lensa mati dalam kontras tinggi; menggunakan kaca Klasik.",
+ "LensNotPowerSaver": "Kaca lensa mati dalam penghemat baterai; menggunakan kaca Klasik.",
+ "LensNotSolid": "Kaca lensa dilepas dengan kaca Solid; menggunakan kaca Klasik.",
+ "LensNoCapture": "Layar tidak dapat ditangkap; menggunakan kaca Klasik."
 }

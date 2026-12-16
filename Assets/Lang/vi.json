@@ -1552,5 +1552,18 @@
  "AiUsageSetting": "Giới hạn AI: đọc thông tin đăng nhập Mã Claude / OpenCode",
  "AiUsageSettingHelp": "Tắt theo mặc định: Dockhaven không chạm vào phím đăng nhập của ứng dụng khác. Khi bật, tiện ích giới hạn AI chỉ đọc các tệp đăng nhập cục bộ của Claude Code (~/.claude) và OpenCode, đồng thời chỉ gửi khóa đến nhà cung cấp của chính nó (Anthropic, OpenCode). Không có gì được viết hoặc lưu trữ.",
  "AiDestination": "Sẽ được gửi tới: {0}",
- "AiKeyHost": "Địa chỉ không phải là địa chỉ mà khóa này được lưu. Lưu lại khóa cho địa chỉ này."
+ "AiKeyHost": "Địa chỉ không phải là địa chỉ mà khóa này được lưu. Lưu lại khóa cho địa chỉ này.",
+ "LensTitle": "Kiểu kính: Cổ điển hoặc Ống kính",
+ "LensHelp": "Ống kính uốn cong những gì nằm phía sau các cạnh của đế, tách màu một chút và thêm một viền sáng mỏng. Phải bật kính dock trực tiếp. Với trình tiết kiệm pin, độ tương phản cao hoặc Kính nguyên khối, kính Cổ điển được sử dụng.",
+ "LensStyle": "Phong cách kính",
+ "LensClassic": "cổ điển",
+ "LensLens": "Ống kính",
+ "LensRefraction": "uốn",
+ "LensAberration": "Tách màu",
+ "LensHighlight": "Đánh dấu cạnh",
+ "LensBlur": "Làm mờ",
+ "LensNotHighContrast": "Kính ống kính có độ tương phản cao; sử dụng kính cổ điển.",
+ "LensNotPowerSaver": "Kính ống kính tắt trong trình tiết kiệm pin; sử dụng kính cổ điển.",
+ "LensNotSolid": "Kính ống kính bị tắt bằng kính nguyên khối; sử dụng kính cổ điển.",
+ "LensNoCapture": "Không thể chụp được màn hình; sử dụng kính cổ điển."
 }

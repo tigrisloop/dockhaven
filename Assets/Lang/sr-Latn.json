@@ -1563,5 +1563,18 @@
  "AiUsageSetting": "Ograničenja AI: pročitajte prijavu kod Claudea/OpenCode",
  "AiUsageSettingHelp": "Podrazumevano isključeno: Dockhaven ne dodiruje tastere za prijavu drugih aplikacija. Kada je uključen, AI limits vidžet čita samo Claude Code-ove (~/.claude) i OpenCode-ove lokalne datoteke za prijavu i šalje ključ samo svom sopstvenom dobavljaču (Anthropic, OpenCode). Ništa nije zapisano niti sačuvano.",
  "AiDestination": "Biće poslato na: {0}",
- "AiKeyHost": "Adresa nije ona za koju je ovaj ključ sačuvan. Ponovo sačuvajte ključ za ovu adresu."
+ "AiKeyHost": "Adresa nije ona za koju je ovaj ključ sačuvan. Ponovo sačuvajte ključ za ovu adresu.",
+ "LensTitle": "Stil stakla: klasičan ili sočivo",
+ "LensHelp": "Objektiv savija ono što se nalazi iza ivica priključne stanice, blago deli boje i dodaje tanak svetli obod. Staklo za pristajanje uživo mora biti uključeno. Sa uštedom baterije, visokim kontrastom ili čvrstim staklom koristi se klasično staklo.",
+ "LensStyle": "Stakleni stil",
+ "LensClassic": "Classic",
+ "LensLens": "Lens",
+ "LensRefraction": "Savijanje",
+ "LensAberration": "Podela boja",
+ "LensHighlight": "Isticanje ivice",
+ "LensBlur": "Blur",
+ "LensNotHighContrast": "Staklo sočiva je isključeno u velikom kontrastu; korišćenjem klasičnog stakla.",
+ "LensNotPowerSaver": "Staklo sočiva je isključeno u uštedi baterije; korišćenjem klasičnog stakla.",
+ "LensNotSolid": "Staklo sočiva je isključeno sa čvrstim staklom; korišćenjem klasičnog stakla.",
+ "LensNoCapture": "Ekran nije mogao da se snimi; korišćenjem klasičnog stakla."
 }

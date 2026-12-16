@@ -1574,5 +1574,18 @@
  "AiUsageSetting": "Limity AI: przeczytaj logowanie Claude Code / OpenCode",
  "AiUsageSettingHelp": "Domyślnie wyłączone: Dockhaven nie dotyka klawiszy logowania innych aplikacji. Gdy jest włączony, widżet limitów AI odczytuje tylko pliki logowania Claude Code (~/.claude) i lokalne pliki logowania OpenCode i wysyła klucz tylko do własnego dostawcy (Anthropic, OpenCode). Nic nie jest zapisywane ani przechowywane.",
  "AiDestination": "Zostanie wysłany do: {0}",
- "AiKeyHost": "Adres nie jest tym, dla którego zapisano ten klucz. Zapisz klucz ponownie dla tego adresu."
+ "AiKeyHost": "Adres nie jest tym, dla którego zapisano ten klucz. Zapisz klucz ponownie dla tego adresu.",
+ "LensTitle": "Styl szkła: klasyczny lub soczewkowy",
+ "LensHelp": "Obiektyw zagina to, co znajduje się za krawędziami doku, lekko rozdziela kolory i dodaje cienką, jasną obwódkę. Szkło doku na żywo musi być włączone. W przypadku oszczędzania baterii, wysokiego kontrastu lub szkła litego używane jest szkło klasyczne.",
+ "LensStyle": "Styl szkła",
+ "LensClassic": "Klasyczny",
+ "LensLens": "Obiektyw",
+ "LensRefraction": "Zginanie",
+ "LensAberration": "Podział kolorów",
+ "LensHighlight": "Podświetlenie krawędzi",
+ "LensBlur": "Rozmycie",
+ "LensNotHighContrast": "Szkło obiektywu jest wyłączone, co zapewnia wysoki kontrast; przy użyciu klasycznego szkła.",
+ "LensNotPowerSaver": "Szkło obiektywu jest wyłączone w trybie oszczędzania baterii; przy użyciu klasycznego szkła.",
+ "LensNotSolid": "Szkło obiektywu jest wyłączone w przypadku szkła litego; przy użyciu klasycznego szkła.",
+ "LensNoCapture": "Nie udało się przechwycić ekranu; przy użyciu klasycznego szkła."
 }

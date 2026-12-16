@@ -1563,5 +1563,18 @@
  "AiUsageSetting": "Limitele AI: citiți conectările Claude Code / OpenCode",
  "AiUsageSettingHelp": "Dezactivat în mod implicit: Dockhaven nu atinge tastele de conectare ale altor aplicații. Când este activat, widgetul AI limits citește numai fișierele de conectare locale ale lui Claude Code (~/.claude) și OpenCode și trimite cheia numai propriului furnizor (Anthropic, OpenCode). Nimic nu este scris sau stocat.",
  "AiDestination": "Va fi trimis la: {0}",
- "AiKeyHost": "Adresa nu este cea pentru care a fost salvată această cheie. Salvați din nou cheia pentru această adresă."
+ "AiKeyHost": "Adresa nu este cea pentru care a fost salvată această cheie. Salvați din nou cheia pentru această adresă.",
+ "LensTitle": "Stilul sticla: clasic sau lentila",
+ "LensHelp": "Lentila îndoaie ceea ce se află în spatele marginilor de andocare, desparte ușor culorile și adaugă o margine subțire și strălucitoare. Sticla de andocare trebuie să fie aprinsă. Cu economisitor de baterie, contrast ridicat sau sticlă solidă este utilizată sticla Classic.",
+ "LensStyle": "Stilul sticla",
+ "LensClassic": "Clasic",
+ "LensLens": "Lentila",
+ "LensRefraction": "îndoire",
+ "LensAberration": "Divizarea culorii",
+ "LensHighlight": "Evidențierea marginii",
+ "LensBlur": "Estompare",
+ "LensNotHighContrast": "Sticla lentilei este oprită în contrast ridicat; folosind sticla clasica.",
+ "LensNotPowerSaver": "Sticla lentilei este oprită în economisirea bateriei; folosind sticla clasica.",
+ "LensNotSolid": "Sticla lentilei este oprită cu sticlă solidă; folosind sticla clasica.",
+ "LensNoCapture": "Ecranul nu a putut fi capturat; folosind sticla clasica."
 }

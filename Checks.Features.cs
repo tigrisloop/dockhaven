@@ -77,6 +77,7 @@ internal static partial class Checks
         await CheckDockClickThrough(dock, log);
         log.WriteLine("PASS Full-feature dock and widget bar started on the primary display. Main Settings reconciled older mixed preferences and switched English → Arabic live without mixed labels.");
         await CheckStableDockGlass(app, dock, log);
+        await CheckLensGlass(app, dock, log);
 
         void CheckSettingsLanguage(FlowDirection direction, string general, string time, string twelve)
         {
@@ -215,6 +216,44 @@ internal static partial class Checks
             appWindow.Close();
             preferences.Save(saved);
         }
+    }
+
+    private static async Task CheckLensGlass(App app, MainWindow dock, TextWriter log)
+    {
+        var preferences = app.FeaturePreferences;
+        var saved = preferences.Current;
+        var surface = dock.DockSurface;
+        static async Task<double> CpuPercent(int milliseconds)
+        {
+            var process = System.Diagnostics.Process.GetCurrentProcess();
+            var before = process.TotalProcessorTime; var started = DateTime.UtcNow;
+            await Task.Delay(milliseconds);
+            process.Refresh();
+            return (process.TotalProcessorTime - before).TotalMilliseconds / (DateTime.UtcNow - started).TotalMilliseconds * 100;
+        }
+        try
+        {
+            if (preferences.Save(saved with { Style = Services.ThemeStyles.Glass, DockGlass = true, LiveDockGlass = true, GlassLens = new Services.LensSettings(false) }) is { } e1) throw new InvalidOperationException(e1);
+            await Task.Delay(1500);
+            var classic = await CpuPercent(4000);
+            if (preferences.Save(preferences.Current with { GlassLens = new Services.LensSettings(true) }) is { } e2) throw new InvalidOperationException(e2);
+            System.Windows.Media.ImageBrush? frame = null; var updates = 0; var previous = surface.Background;
+            for (var i = 0; i < 40 && updates < 2; i++)
+            {
+                await Task.Delay(100);
+                if (surface.Background is not System.Windows.Media.ImageBrush current || ReferenceEquals(previous, current)) continue;
+                previous = frame = current; updates++;
+            }
+            if (updates < 2) throw new InvalidOperationException("The lens glass did not produce frames.");
+            if (frame!.ImageSource is not System.Windows.Media.Imaging.BitmapSource picture || picture.Format != System.Windows.Media.PixelFormats.Pbgra32)
+                throw new InvalidOperationException("The lens glass frame is not the shader render.");
+            var lens = await CpuPercent(4000);
+            var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "dockhaven-lens"); System.IO.Directory.CreateDirectory(dir);
+            var png = new System.Windows.Media.Imaging.PngBitmapEncoder(); png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(picture));
+            using (var f = System.IO.File.Create(System.IO.Path.Combine(dir, "dock-lens-live.png"))) png.Save(f);
+            log.WriteLine($"PASS Lens glass produced live frames ({picture.PixelWidth}x{picture.PixelHeight}); process CPU while idle: classic {classic:0.0}% of one core, lens {lens:0.0}% of one core.");
+        }
+        finally { preferences.Save(saved); }
     }
 
     private static async Task CheckPackagedStartPin(App app, MainWindow dock, TextWriter log)

@@ -1573,5 +1573,18 @@
  "AiUsageSetting": "Omejitve AI: preberite prijave Claude Code / OpenCode",
  "AiUsageSettingHelp": "Privzeto izklopljeno: Dockhaven se ne dotika tipk za vpis drugih aplikacij. Ko je vklopljen, pripomoček za omejitve umetne inteligence bere samo lokalne prijavne datoteke Claude Code (~/.claude) in OpenCode ter pošlje ključ samo svojemu ponudniku (Anthropic, OpenCode). Nič ni zapisano ali shranjeno.",
  "AiDestination": "Poslano na: {0}",
- "AiKeyHost": "Naslov ni tisti, za katerega je bil shranjen ta ključ. Ponovno shranite ključ za ta naslov."
+ "AiKeyHost": "Naslov ni tisti, za katerega je bil shranjen ta ključ. Ponovno shranite ključ za ta naslov.",
+ "LensTitle": "Stil stekla: Classic ali Lens",
+ "LensHelp": "Objektiv upogne tisto, kar je za robovi priključka, rahlo razdeli barve in doda tanek svetel rob. Live dock steklo mora biti vključeno. Pri varčevanju z baterijo, visokem kontrastu ali trdnem steklu se uporablja klasično steklo.",
+ "LensStyle": "Stil stekla",
+ "LensClassic": "Klasična",
+ "LensLens": "Objektiv",
+ "LensRefraction": "Upogibanje",
+ "LensAberration": "Razdelitev barv",
+ "LensHighlight": "Označevanje robov",
+ "LensBlur": "Zameglitev",
+ "LensNotHighContrast": "Steklo leče je izključeno v visokem kontrastu; s klasičnim steklom.",
+ "LensNotPowerSaver": "V varčevanju z baterijo je steklo leče izklopljeno; s klasičnim steklom.",
+ "LensNotSolid": "Steklo leče je izključeno s trdnim steklom; s klasičnim steklom.",
+ "LensNoCapture": "Zaslona ni bilo mogoče zajeti; s klasičnim steklom."
 }

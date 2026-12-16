@@ -178,6 +178,7 @@ public partial class SettingsWindow : Window
         ShowProfiles();
         ShowMcp();
         ShowAskAi();
+        ShowLens();
         BatterySaverAutoToggle.IsChecked = settings.BatterySaverAuto;
         DockhavenStartChoice.IsChecked = !settings.UseWindowsStart;
         WindowsStartChoice.IsChecked = settings.UseWindowsStart;

@@ -50,7 +50,7 @@ internal static class ScreenGlass
         }
     }
 
-    private static BitmapSource? Copy(Int32Rect area)
+    internal static BitmapSource? Copy(Int32Rect area)
     {
         var screen = GetDC(0);
         if (screen == 0) return null;

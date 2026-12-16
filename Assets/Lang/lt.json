@@ -1563,5 +1563,18 @@
  "AiUsageSetting": "AI apribojimai: skaitykite Claude Code / OpenCode prisijungimus",
  "AiUsageSettingHelp": "Išjungta pagal numatytuosius nustatymus: Dockhaven nepaliečia kitų programų prisijungimo raktų. Kai įjungtas, AI apribojimų valdiklis skaito tik Claude Code (~/.claude) ir OpenCode vietinius prisijungimo failus ir siunčia raktą tik savo teikėjui (Anthropic, OpenCode). Niekas neparašyta ir nesaugoma.",
  "AiDestination": "Bus išsiųsta adresu: {0}",
- "AiKeyHost": "Adresas nėra tas, kuriam šis raktas buvo išsaugotas. Dar kartą išsaugokite šio adreso raktą."
+ "AiKeyHost": "Adresas nėra tas, kuriam šis raktas buvo išsaugotas. Dar kartą išsaugokite šio adreso raktą.",
+ "LensTitle": "Stiklo stilius: klasikinis arba objektyvas",
+ "LensHelp": "Objektyvas sulenkia tai, kas yra už doko kraštų, šiek tiek padalija spalvas ir prideda ploną ryškų apvadą. Turi būti įjungtas tiesioginis doko stiklas. Naudojant akumuliatoriaus tausojimo priemonę, didelio kontrasto arba vientiso stiklo, naudojamas klasikinis stiklas.",
+ "LensStyle": "Stiklo stilius",
+ "LensClassic": "Klasika",
+ "LensLens": "Objektyvas",
+ "LensRefraction": "Lenkimas",
+ "LensAberration": "Spalvų padalijimas",
+ "LensHighlight": "Krašto paryškinimas",
+ "LensBlur": "Suliejimas",
+ "LensNotHighContrast": "Objektyvo stiklas išjungtas esant dideliam kontrastui; naudojant klasikinį stiklą.",
+ "LensNotPowerSaver": "Akumuliatoriaus tausojimo priemonėje objektyvo stiklas išjungtas; naudojant klasikinį stiklą.",
+ "LensNotSolid": "Objektyvo stiklas yra nuimtas su kietu stiklu; naudojant klasikinį stiklą.",
+ "LensNoCapture": "Ekrano užfiksuoti nepavyko; naudojant klasikinį stiklą."
 }

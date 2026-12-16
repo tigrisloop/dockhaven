@@ -1542,5 +1542,18 @@
  "AiUsageSetting": "AI 제한: Claude Code/OpenCode 로그인 읽기",
  "AiUsageSettingHelp": "기본적으로 꺼짐: Dockhaven는 다른 앱의 로그인 키를 건드리지 않습니다. 켜져 있으면 AI 제한 위젯은 Claude Code(~/.claude) 및 OpenCode의 로컬 로그인 파일만 읽고 자체 공급자(Anthropic, OpenCode)에게만 키를 보냅니다. 아무것도 기록되거나 저장되지 않습니다.",
  "AiDestination": "다음 주소로 전송됩니다: {0}",
- "AiKeyHost": "해당 주소는 이 키가 저장된 주소가 아닙니다. 이 주소에 대한 키를 다시 저장하세요."
+ "AiKeyHost": "해당 주소는 이 키가 저장된 주소가 아닙니다. 이 주소에 대한 키를 다시 저장하세요.",
+ "LensTitle": "유리 스타일: 클래식 또는 렌즈",
+ "LensHelp": "렌즈는 도크 가장자리 뒤에 있는 부분을 구부리고 색상을 약간 분할하며 얇고 밝은 테두리를 추가합니다. 라이브 도크 유리가 켜져 있어야 합니다. 배터리 절약, 고대비 또는 솔리드 유리에는 클래식 유리가 사용됩니다.",
+ "LensStyle": "유리 스타일",
+ "LensClassic": "클래식",
+ "LensLens": "렌즈",
+ "LensRefraction": "벤딩",
+ "LensAberration": "색상 분할",
+ "LensHighlight": "가장자리 하이라이트",
+ "LensBlur": "흐림",
+ "LensNotHighContrast": "고대비에서는 렌즈 유리가 꺼져 있습니다. 클래식 유리를 사용합니다.",
+ "LensNotPowerSaver": "배터리 절약 모드에서는 렌즈 유리가 꺼져 있습니다. 클래식 유리를 사용합니다.",
+ "LensNotSolid": "렌즈 유리는 단단한 유리로 꺼져 있습니다. 클래식 유리를 사용합니다.",
+ "LensNoCapture": "화면을 캡처할 수 없습니다. 클래식 유리를 사용합니다."
 }

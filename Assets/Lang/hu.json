@@ -1552,5 +1552,18 @@
  "AiUsageSetting": "AI korlátok: olvassa el a Claude Code / OpenCode bejelentkezéseket",
  "AiUsageSettingHelp": "Alapértelmezés szerint ki: Dockhaven nem érinti meg más alkalmazások bejelentkezési kulcsait. Ha be van kapcsolva, az AI limits widget csak a Claude Code (~/.claude) és az OpenCode helyi bejelentkezési fájljait olvassa, és a kulcsot csak a saját szolgáltatójának küldi el (Anthropic, OpenCode). Semmi nincs írva vagy tárolva.",
  "AiDestination": "Elküldve: {0}",
- "AiKeyHost": "Ez a cím nem az, amelyre a kulcsot elmentették. Mentse el újra a kulcsot ehhez a címhez."
+ "AiKeyHost": "Ez a cím nem az, amelyre a kulcsot elmentették. Mentse el újra a kulcsot ehhez a címhez.",
+ "LensTitle": "Üvegstílus: klasszikus vagy lencse",
+ "LensHelp": "Az objektív meghajlítja azt, ami a dokkoló szélei mögött van, enyhén megosztja a színeket, és vékony fényes peremet ad hozzá. Az élő dokkolóüvegnek bekapcsolva kell lennie. Akkukímélő, nagy kontrasztú vagy tömör üveggel a Classic üveget használják.",
+ "LensStyle": "Üveg stílus",
+ "LensClassic": "Klasszikus",
+ "LensLens": "Lencse",
+ "LensRefraction": "Hajlítás",
+ "LensAberration": "Színhasadás",
+ "LensHighlight": "Élkiemelés",
+ "LensBlur": "Elmosódás",
+ "LensNotHighContrast": "A lencseüveg ki van kapcsolva nagy kontrasztban; klasszikus üveg felhasználásával.",
+ "LensNotPowerSaver": "A lencseüveg ki van kapcsolva az akkumulátorkímélő módban; klasszikus üveg felhasználásával.",
+ "LensNotSolid": "A lencseüveg le van tiltva tömör üveggel; klasszikus üveg felhasználásával.",
+ "LensNoCapture": "A képernyőt nem sikerült rögzíteni; klasszikus üveg felhasználásával."
 }

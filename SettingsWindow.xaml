@@ -464,6 +464,11 @@
                                 <StackPanel x:Name="McpPanel" />
                             </StackPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc LensTitle}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc LensHelp}" />
+                                <TextBlock Text="{local:Loc LensHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
+                                <StackPanel x:Name="LensPanel" />
+                            </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
                                 <TextBlock Text="{local:Loc AskAi}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc AskAiHelp}" />
                                 <TextBlock Text="{local:Loc AskAiHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
                                 <StackPanel x:Name="AskAiPanel" />

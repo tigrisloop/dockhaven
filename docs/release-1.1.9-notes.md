@@ -126,3 +126,7 @@ Threat model written first: `docs/THREAT_MODEL_1.1.9.md` (reviewed by hand in th
 ### Final security pass (Phase 3)
 
 See `docs/security-review-1.1.9.md`. Fixed: Ask AI key bound to its host; backup restore no longer carries `Mcp` or `AskAi` (decision: a user restoring their own 1.1.9 backup must switch MCP and Ask AI on again); MCP wrong-type messages; `--mcp` hang.
+
+### Phase 4 (branch v119-lens)
+
+**1 Liquid Glass lens: built.** `Services/GlassLens.cs`, `Assets/Shaders/Lens.hlsl/.ps`, `tools/compile_shader.ps1`, `SettingsWindow.Lens.cs`, ADR `docs/adr/0005-glass-lens.md`. Settings: Glass style Classic or Lens, four sliders (bending, colour split, edge highlight, blur), off by default. Reuses the live glass capture (dock excluded from capture); falls back to Classic with a message for high contrast, battery saver, Solid glass or a failed capture. 6 tests (veil contrast >= 4.5:1 over pure white, fallback rules, clamping, a real shader render checked pixel by pixel); a `--check` step renders live frames and measures CPU (about 18 percent of one core with the lens against about 14 percent classic on this busy PC). Seen: the rendered test picture and the live dock frame. NOT tested: Windows 10, other GPUs, a busy real wallpaper (the look needs your eye; `arena` was not run).

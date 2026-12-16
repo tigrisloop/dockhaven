@@ -1553,5 +1553,18 @@
  "AiUsageSetting": "Limites de l'IA : lisez les connexions Claude Code / OpenCode",
  "AiUsageSettingHelp": "Désactivé par défaut : Dockhaven ne touche pas les touches de connexion des autres applications. Lorsqu'il est activé, le widget de limites AI lit uniquement les fichiers de connexion locaux de Claude Code (~/.claude) et d'OpenCode et envoie la clé uniquement à son propre fournisseur (Anthropic, OpenCode). Rien n'est écrit ou stocké.",
  "AiDestination": "Sera envoyé à : {0}",
- "AiKeyHost": "L'adresse n'est pas celle pour laquelle cette clé a été enregistrée. Enregistrez à nouveau la clé pour cette adresse."
+ "AiKeyHost": "L'adresse n'est pas celle pour laquelle cette clé a été enregistrée. Enregistrez à nouveau la clé pour cette adresse.",
+ "LensTitle": "Style de verre : Classique ou Objectif",
+ "LensHelp": "L'objectif plie ce qui se trouve derrière les bords du dock, divise légèrement les couleurs et ajoute un fin bord brillant. La vitre du quai sous tension doit être allumée. Avec l'économiseur de batterie, le contraste élevé ou le verre solide, le verre classique est utilisé.",
+ "LensStyle": "Style de verre",
+ "LensClassic": "Classique",
+ "LensLens": "Objectif",
+ "LensRefraction": "Pliage",
+ "LensAberration": "Division des couleurs",
+ "LensHighlight": "Point culminant du bord",
+ "LensBlur": "Flou",
+ "LensNotHighContrast": "Le verre de l'objectif est éteint avec un contraste élevé ; en utilisant du verre classique.",
+ "LensNotPowerSaver": "Le verre de l'objectif est éteint en mode économiseur de batterie ; en utilisant du verre classique.",
+ "LensNotSolid": "Le verre de l'objectif est éteint avec du verre solide ; en utilisant du verre classique.",
+ "LensNoCapture": "L'écran n'a pas pu être capturé ; en utilisant du verre classique."
 }

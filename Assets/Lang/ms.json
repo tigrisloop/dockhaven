@@ -1542,5 +1542,18 @@
  "AiUsageSetting": "Had AI: baca log masuk Claude Code / OpenCode",
  "AiUsageSettingHelp": "Mati secara lalai: Dockhaven tidak menyentuh kekunci log masuk apl lain. Apabila dihidupkan, widget mengehadkan AI hanya membaca fail log masuk setempat Claude Code (~/.claude) dan OpenCode dan menghantar kunci hanya kepada pembekalnya sendiri (Anthropic, OpenCode). Tiada apa yang ditulis atau disimpan.",
  "AiDestination": "Akan dihantar ke: {0}",
- "AiKeyHost": "Alamat bukan untuk kunci ini disimpan. Simpan kunci sekali lagi untuk alamat ini."
+ "AiKeyHost": "Alamat bukan untuk kunci ini disimpan. Simpan kunci sekali lagi untuk alamat ini.",
+ "LensTitle": "Gaya kaca: Klasik atau Lens",
+ "LensHelp": "Kanta membengkokkan apa yang ada di belakang tepi dok, membelah sedikit warna dan menambah rim cerah nipis. Kaca dok hidup mesti dihidupkan. Dengan penjimat bateri, kontras tinggi atau Kaca pepejal, kaca Klasik digunakan.",
+ "LensStyle": "Gaya kaca",
+ "LensClassic": "Klasik",
+ "LensLens": "Lensa",
+ "LensRefraction": "Membongkok",
+ "LensAberration": "Pembahagian warna",
+ "LensHighlight": "Sorotan tepi",
+ "LensBlur": "Kabur",
+ "LensNotHighContrast": "Kaca kanta dimatikan dalam kontras yang tinggi; menggunakan kaca Klasik.",
+ "LensNotPowerSaver": "Kaca kanta dimatikan dalam penjimat bateri; menggunakan kaca Klasik.",
+ "LensNotSolid": "Kaca kanta dimatikan dengan kaca Pepejal; menggunakan kaca Klasik.",
+ "LensNoCapture": "Skrin tidak dapat ditangkap; menggunakan kaca Klasik."
 }
