@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "ask": ["Bash(git push*)"],
+    "deny": [
+      "Bash(git push --force*)", "Bash(git push -f*)", "Bash(git push * --force*)", "Bash(git push * -f*)",
+      "Bash(git push * main*)", "Bash(git tag*)", "Bash(gh release*)", "Bash(gh pr*)",
+      "Bash(gh issue comment*)", "Bash(gh issue close*)", "Read(./.env*)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/release-gate.ps1 -Quick 1>&2 || exit 2" } ] }
+    ]
+  }
+}

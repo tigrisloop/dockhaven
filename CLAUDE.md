@@ -1,0 +1,24 @@
+# Dockhaven (WPF, C#, .NET 10, net10.0-windows10.0.19041.0)
+
+## Commands
+- Build: `dotnet build -c Release`
+- One test file: `dotnet test Tests/Dockhaven.Tests.csproj -c Release --filter "FullyQualifiedName~<ClassName>"`
+- All tests: `dotnet test Tests/Dockhaven.Tests.csproj -c Release`
+- Languages: `python tools/check_lang.py`
+- Portable publish: `dotnet publish -c Release -p:PublishProfile=WindowsPortable -o publish`
+- Gate: `powershell -NoProfile -File tools/release-gate.ps1 -Quick` or `-Full`
+- Perf: `tools/perf-probe.ps1 -Baseline | -Compare`
+
+## Conventions
+- Every user string goes through UiText (tr, en, ar by hand; others via tools/translate.py).
+- Every launch goes through ShortcutPolicy.Allowed.
+- Every new setting goes into SettingsBackup (no private data) and loads safely from old files.
+- No new NuGet package. No injection into other processes.
+- A feature that is off costs nothing: no timers, hooks, listeners, threads.
+- Read docs/wiki/index.md and docs/release-<version>-notes.md before work; update both after.
+- Release job rules: /dockhaven-release.
+
+## Gotchas
+- `Dockhaven.exe --check` opens real windows and moves real windows. NEVER run it against the running dock. Run it from a published folder with `LOCALAPPDATA` pointed at a temp folder (settings live in %LOCALAPPDATA%\Dockhaven).
+- The full `dotnet test` run sometimes aborts with "Test host process crashed" (TransferProgressTests, known). Rerun.
+- Git: never commit to main, never tag, never push without being asked.

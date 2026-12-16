@@ -1,0 +1,105 @@
+# Perf probe. Starts the published build with a fresh test profile, waits 2 minutes, then samples 60 s idle.
+# -Baseline writes docs/baseline/budget.json. -Compare fails if any number is >5% worse than the budget.
+# Run 2 ("all features on") copies docs/baseline/all-features-settings.json into the profile; skipped if that file is missing.
+param(
+    [switch]$Baseline, [switch]$Compare,
+    [string]$PublishDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'artifacts/gate/publish'),
+    [int]$WarmupSeconds = 120, [int]$SampleSeconds = 60)
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$budgetFile = Join-Path $root 'docs/baseline/budget.json'
+$allOn = Join-Path $root 'docs/baseline/all-features-settings.json'
+$exe = Join-Path $PublishDir 'Dockhaven.exe'
+if (-not (Test-Path $exe)) {
+    Write-Host "Publishing portable build to $PublishDir"
+    dotnet publish "$root/Dockhaven.csproj" -c Release -p:PublishProfile=WindowsPortable -o $PublishDir | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'publish failed' }
+}
+Add-Type -Namespace Probe -Name Gui -MemberDefinition '[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern uint GetGuiResources(System.IntPtr h, uint flag);'
+
+function Measure-Run($label, $settingsFile) {
+    $data = Join-Path ([IO.Path]::GetTempPath()) ("dockhaven-probe-" + [guid]::NewGuid().ToString('N'))
+    $profileDir = Join-Path $data 'Dockhaven'
+    New-Item -ItemType Directory -Force $profileDir | Out-Null
+    if ($settingsFile) { Copy-Item $settingsFile (Join-Path $profileDir 'settings.json') }
+    $old = $env:LOCALAPPDATA; $env:LOCALAPPDATA = $data
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    $p = Start-Process $exe -PassThru
+    $env:LOCALAPPDATA = $old
+    try {
+        while ($sw.Elapsed.TotalSeconds -lt 30) { $p.Refresh(); if ($p.MainWindowHandle -ne 0) { break }; Start-Sleep -Milliseconds 25 }
+        $cold = [math]::Round($sw.Elapsed.TotalMilliseconds)
+        Start-Sleep -Seconds $WarmupSeconds
+        $cores = [Environment]::ProcessorCount
+        $cpu = @(); $gpu = @()
+        $p.Refresh(); $last = $p.TotalProcessorTime; $lastAt = Get-Date
+        for ($i = 1; $i -le $SampleSeconds; $i++) {
+            Start-Sleep -Seconds 1
+            $p.Refresh(); $now = Get-Date
+            $cpu += ($p.TotalProcessorTime - $last).TotalSeconds / ($now - $lastAt).TotalSeconds / $cores * 100
+            $last = $p.TotalProcessorTime; $lastAt = $now
+            if ($i % 5 -eq 0) {
+                try {
+                    $s = (Get-Counter "\GPU Engine(pid_$($p.Id)*)\Utilization Percentage" -ErrorAction Stop).CounterSamples
+                    $gpu += ($s | Measure-Object CookedValue -Sum).Sum
+                } catch { $gpu += 0 }
+            }
+        }
+        $p.Refresh()
+        [ordered]@{
+            label = $label
+            coldStartMs = $cold
+            privateMB = [math]::Round($p.PrivateMemorySize64 / 1MB, 1)
+            workingSetMB = [math]::Round($p.WorkingSet64 / 1MB, 1)
+            cpuAvgPct = [math]::Round(($cpu | Measure-Object -Average).Average, 2)
+            cpuPeakPct = [math]::Round(($cpu | Measure-Object -Maximum).Maximum, 2)
+            gpuAvgPct = [math]::Round(($gpu | Measure-Object -Average).Average, 2)
+            gpuPeakPct = [math]::Round(($gpu | Measure-Object -Maximum).Maximum, 2)
+            handles = $p.HandleCount
+            gdiObjects = [int][Probe.Gui]::GetGuiResources($p.Handle, 0)
+            userObjects = [int][Probe.Gui]::GetGuiResources($p.Handle, 1)
+            threads = $p.Threads.Count
+        }
+    } finally {
+        if (-not $p.HasExited) { $p.Kill() }
+        Remove-Item -Recurse -Force $data -ErrorAction SilentlyContinue
+    }
+}
+
+function Dir-MB($path) { if (Test-Path $path) { [math]::Round((Get-ChildItem $path -Recurse -File | Measure-Object Length -Sum).Sum / 1MB, 1) } else { $null } }
+
+$runs = @(Measure-Run 'defaults' $null)
+if (Test-Path $allOn) { $runs += Measure-Run 'all-features' $allOn } else { Write-Host 'SKIPPED run 2: docs/baseline/all-features-settings.json missing' }
+
+$sizes = [ordered]@{ portableDirMB = Dir-MB $PublishDir }
+$light = Join-Path $root 'artifacts/gate/light'
+if (-not (Test-Path $light)) { dotnet publish "$root/Dockhaven.csproj" -c Release -p:PublishProfile=WindowsLightweight -o $light | Out-Null }
+$sizes.lightweightDirMB = Dir-MB $light
+$setup = Get-ChildItem (Join-Path $root 'artifacts/gate/installer') -Filter 'Dockhaven-Setup-*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+$sizes.installerMB = if ($setup) { [math]::Round($setup.Length / 1MB, 1) } else { $null }
+$result = [ordered]@{ pc = "$env:COMPUTERNAME, $([Environment]::ProcessorCount) logical cores"; date = (Get-Date -Format 'yyyy-MM-dd'); runs = $runs; sizes = $sizes }
+
+$runs | ForEach-Object { [pscustomobject]$_ } | Format-Table -AutoSize | Out-String | Write-Host
+[pscustomobject]$sizes | Format-List | Out-String | Write-Host
+
+if ($Baseline) {
+    $result | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 $budgetFile
+    Write-Host "Budget written: $budgetFile"
+}
+elseif ($Compare) {
+    if (-not (Test-Path $budgetFile)) { Write-Host 'No budget yet: run -Baseline'; exit 1 }
+    $budget = Get-Content -Raw $budgetFile | ConvertFrom-Json
+    $bad = @()
+    foreach ($r in $runs) {
+        $b = $budget.runs | Where-Object { $_.label -eq $r.label }
+        if (-not $b) { continue }
+        foreach ($k in $r.Keys) {
+            if ($k -eq 'label' -or $null -eq $b.$k) { continue }
+            $slack = if ($k -match 'Pct') { 0.5 } else { 0 }   # absolute slack for near-zero CPU/GPU
+            if ($r[$k] -gt $b.$k * 1.05 + $slack) { $bad += "$($r.label) $k $($r[$k]) > budget $($b.$k)" }
+        }
+    }
+    foreach ($k in $sizes.Keys) { $bv = $budget.sizes.$k; if ($bv -and $sizes[$k] -gt $bv * 1.05) { $bad += "size $k $($sizes[$k]) > budget $bv" } }
+    if ($bad) { $bad | ForEach-Object { Write-Host "FAIL $_" }; exit 1 }
+    Write-Host 'PASS within budget'
+}
