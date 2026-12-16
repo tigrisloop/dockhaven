@@ -464,6 +464,11 @@
                                 <StackPanel x:Name="McpPanel" />
                             </StackPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc AskAi}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc AskAiHelp}" />
+                                <TextBlock Text="{local:Loc AskAiHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
+                                <StackPanel x:Name="AskAiPanel" />
+                            </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
                                 <TextBlock Text="{local:Loc Profiles}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc ProfilesHelp}" />
                                 <TextBlock Text="{local:Loc ProfilesHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
                                 <StackPanel x:Name="ProfilesPanel" />
