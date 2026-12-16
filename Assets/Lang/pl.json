@@ -1622,5 +1622,12 @@
  "AudioBadgeMuted": "Wyciszony, wyłącz wyciszenie",
  "AudioBadgeSwitch": "Plakietka głośnika w aplikacjach odtwarzających dźwięk (kliknij, aby wyciszyć)",
  "AudioBadgeMenuMute": "Wycisz tę aplikację",
- "AudioBadgeMenuUnmute": "Wyłącz wyciszenie tej aplikacji"
+ "AudioBadgeMenuUnmute": "Wyłącz wyciszenie tej aplikacji",
+ "TraySearch": "Wyszukaj aplikacje działające w tle",
+ "TrayNoMatch": "Brak pasującej aplikacji.",
+ "TrayMore": "Nie pokazane na kafelku ({0})",
+ "TrayRuleShow": "Zawsze pokazuj",
+ "TrayRuleOverflow": "Zachowaj tylko na liście",
+ "TrayRuleOnChange": "Pokaż tylko wtedy, gdy się zmieni",
+ "TrayRuleButton": "Reguła ikon: {0}. Naciśnij, aby zmienić."
 }

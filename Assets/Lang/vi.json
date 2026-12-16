@@ -1600,5 +1600,12 @@
  "AudioBadgeMuted": "Tắt tiếng, bật tiếng",
  "AudioBadgeSwitch": "Huy hiệu loa trên các ứng dụng phát âm thanh (nhấp để tắt tiếng)",
  "AudioBadgeMenuMute": "Tắt tiếng ứng dụng này",
- "AudioBadgeMenuUnmute": "Bật tiếng ứng dụng này"
+ "AudioBadgeMenuUnmute": "Bật tiếng ứng dụng này",
+ "TraySearch": "Tìm kiếm ứng dụng nền",
+ "TrayNoMatch": "Không có ứng dụng phù hợp.",
+ "TrayMore": "Không hiển thị trên ô ({0})",
+ "TrayRuleShow": "Luôn hiển thị",
+ "TrayRuleOverflow": "Chỉ giữ trong danh sách",
+ "TrayRuleOnChange": "Chỉ hiển thị khi nó thay đổi",
+ "TrayRuleButton": "Quy tắc biểu tượng: {0}. Nhấn để thay đổi."
 }

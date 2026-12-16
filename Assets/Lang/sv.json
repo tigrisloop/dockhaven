@@ -1600,5 +1600,12 @@
  "AudioBadgeMuted": "Ljudet av, slå på ljudet",
  "AudioBadgeSwitch": "Högtalarmärke på appar som spelar upp ljud (klicka för att stänga av)",
  "AudioBadgeMenuMute": "Stäng av den här appen",
- "AudioBadgeMenuUnmute": "Slå på ljudet för den här appen"
+ "AudioBadgeMenuUnmute": "Slå på ljudet för den här appen",
+ "TraySearch": "Sök bakgrundsappar",
+ "TrayNoMatch": "Ingen matchande app.",
+ "TrayMore": "Visas inte på brickan ({0})",
+ "TrayRuleShow": "Visa alltid",
+ "TrayRuleOverflow": "Håll bara i listan",
+ "TrayRuleOnChange": "Visa endast när det ändras",
+ "TrayRuleButton": "Ikonregel: {0}. Tryck för att ändra."
 }

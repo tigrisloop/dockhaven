@@ -1601,5 +1601,12 @@
  "AudioBadgeMuted": "Silenciado, activado",
  "AudioBadgeSwitch": "Insignia de altavoz en aplicaciones que reproducen sonido (haga clic para silenciar)",
  "AudioBadgeMenuMute": "Silenciar esta aplicación",
- "AudioBadgeMenuUnmute": "Activar el silencio de esta aplicación"
+ "AudioBadgeMenuUnmute": "Activar el silencio de esta aplicación",
+ "TraySearch": "Buscar aplicaciones en segundo plano",
+ "TrayNoMatch": "No hay ninguna aplicación que coincida.",
+ "TrayMore": "No se muestra en el mosaico ({0})",
+ "TrayRuleShow": "mostrar siempre",
+ "TrayRuleOverflow": "Mantener solo en la lista",
+ "TrayRuleOnChange": "Mostrar solo cuando cambia",
+ "TrayRuleButton": "Regla de icono: {0}. Presione para cambiar."
 }

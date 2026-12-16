@@ -1611,5 +1611,12 @@
  "AudioBadgeMuted": "Isključeno, uključeno",
  "AudioBadgeSwitch": "Značka zvučnika na aplikacijama koje reproduciraju zvuk (kliknite za isključivanje)",
  "AudioBadgeMenuMute": "Isključi zvuk ove aplikacije",
- "AudioBadgeMenuUnmute": "Uključi zvuk ove aplikacije"
+ "AudioBadgeMenuUnmute": "Uključi zvuk ove aplikacije",
+ "TraySearch": "Pretražite pozadinske aplikacije",
+ "TrayNoMatch": "Nema odgovarajuće aplikacije.",
+ "TrayMore": "Nije prikazano na pločici ({0})",
+ "TrayRuleShow": "Uvijek pokaži",
+ "TrayRuleOverflow": "Zadržati samo na popisu",
+ "TrayRuleOnChange": "Prikaži samo kada se promijeni",
+ "TrayRuleButton": "Pravilo ikone: {0}. Pritisnite za promjenu."
 }

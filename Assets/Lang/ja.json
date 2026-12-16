@@ -1590,5 +1590,12 @@
  "AudioBadgeMuted": "ミュート、ミュート解除",
  "AudioBadgeSwitch": "サウンドを再生するアプリのスピーカー バッジ (クリックしてミュート)",
  "AudioBadgeMenuMute": "このアプリをミュートする",
- "AudioBadgeMenuUnmute": "このアプリのミュートを解除する"
+ "AudioBadgeMenuUnmute": "このアプリのミュートを解除する",
+ "TraySearch": "バックグラウンド アプリを検索する",
+ "TrayNoMatch": "マッチングアプリはありません。",
+ "TrayMore": "タイルには表示されません ({0})",
+ "TrayRuleShow": "常に表示",
+ "TrayRuleOverflow": "リスト内にのみ残しておきます",
+ "TrayRuleOnChange": "変化したときのみ表示",
+ "TrayRuleButton": "アイコンルール: {0}。を押して変更します。"
 }

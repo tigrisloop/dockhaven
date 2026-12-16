@@ -1600,5 +1600,12 @@
  "AudioBadgeMuted": "Némítás, némítás feloldása",
  "AudioBadgeSwitch": "Hangszóró jelvény a hangot lejátszó alkalmazásokon (kattintson a némításhoz)",
  "AudioBadgeMenuMute": "Az alkalmazás némítása",
- "AudioBadgeMenuUnmute": "Az alkalmazás némításának feloldása"
+ "AudioBadgeMenuUnmute": "Az alkalmazás némításának feloldása",
+ "TraySearch": "Keresés a háttéralkalmazásokban",
+ "TrayNoMatch": "Nincs megfelelő alkalmazás.",
+ "TrayMore": "Nem látható a csempén ({0})",
+ "TrayRuleShow": "Mindig mutasd",
+ "TrayRuleOverflow": "Csak a listában maradjon",
+ "TrayRuleOnChange": "Csak akkor jelenjen meg, ha megváltozik",
+ "TrayRuleButton": "Ikonszabály: {0}. Nyomja meg a módosításhoz."
 }

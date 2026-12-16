@@ -59,6 +59,9 @@ internal sealed class Preferences
     public CityResult? PrayerLocation { get; set; }
     public int PrayerMethod { get; set; } = 3;
     public bool PrayerHanafi { get; set; }
+    /// <summary>Tray icon rules by icon GUID or program path (see TrayRules). Icons without a rule use TrayDefaultRule.</summary>
+    public Dictionary<string, TrayRule> TrayRules { get; set; } = [];
+    public TrayRule TrayDefaultRule { get; set; } = TrayRule.Show;
     /// <summary>A speaker badge on the dock icon of an app playing sound; click it to mute that app. Off by default.</summary>
     public bool AppAudioBadge { get; set; }
     /// <summary>What a middle-click, Shift+click, Ctrl+click and Alt+click on a dock icon do (Alt wins over Ctrl over Shift).</summary>
@@ -122,6 +125,8 @@ internal sealed class Preferences
         prefs.ClickShift = Services.DockClickActions.Safe(prefs.ClickShift);
         prefs.ClickCtrl = Services.DockClickActions.Safe(prefs.ClickCtrl);
         prefs.ClickAlt = Services.DockClickActions.Safe(prefs.ClickAlt);
+        prefs.TrayRules = Services.TrayRules.Clean(prefs.TrayRules);
+        prefs.TrayDefaultRule = Services.TrayRules.Safe(prefs.TrayDefaultRule);
         prefs.RamadanImsakMinutes = Math.Clamp(prefs.RamadanImsakMinutes, 0, 90);
         prefs.RamadanDua = Services.RamadanMode.CleanDua(prefs.RamadanDua);
         // Taskbar replacement is a feature of the full dock: when it is wanted the full dock must start (a saved

@@ -1590,5 +1590,12 @@
  "AudioBadgeMuted": "Disenyapkan, nyahredam",
  "AudioBadgeSwitch": "Lencana pembesar suara pada apl yang memainkan bunyi (klik untuk meredam)",
  "AudioBadgeMenuMute": "Redamkan apl ini",
- "AudioBadgeMenuUnmute": "Nyahredam apl ini"
+ "AudioBadgeMenuUnmute": "Nyahredam apl ini",
+ "TraySearch": "Cari apl latar belakang",
+ "TrayNoMatch": "Tiada apl yang sepadan.",
+ "TrayMore": "Tidak ditunjukkan pada jubin ({0})",
+ "TrayRuleShow": "Sentiasa tunjukkan",
+ "TrayRuleOverflow": "Simpan dalam senarai sahaja",
+ "TrayRuleOnChange": "Tunjukkan hanya apabila ia berubah",
+ "TrayRuleButton": "Peraturan ikon: {0}. Tekan untuk menukar."
 }

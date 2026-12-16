@@ -1610,5 +1610,12 @@
  "AudioBadgeMuted": "Stlmiť, zapnúť zvuk",
  "AudioBadgeSwitch": "Odznak reproduktora v aplikáciách, ktoré prehrávajú zvuk (kliknutím ho stlmíte)",
  "AudioBadgeMenuMute": "Stlmiť túto aplikáciu",
- "AudioBadgeMenuUnmute": "Zapnúť zvuk tejto aplikácie"
+ "AudioBadgeMenuUnmute": "Zapnúť zvuk tejto aplikácie",
+ "TraySearch": "Vyhľadajte aplikácie na pozadí",
+ "TrayNoMatch": "Žiadna zodpovedajúca aplikácia.",
+ "TrayMore": "Nezobrazuje sa na dlaždici ({0})",
+ "TrayRuleShow": "Vždy ukázať",
+ "TrayRuleOverflow": "Ponechajte iba v zozname",
+ "TrayRuleOnChange": "Zobraziť iba vtedy, keď sa zmení",
+ "TrayRuleButton": "Pravidlo ikony: {0}. Stlačte pre zmenu."
 }

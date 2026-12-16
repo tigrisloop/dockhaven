@@ -1611,5 +1611,12 @@
  "AudioBadgeMuted": "Dezactivat, dezactivați sunetul",
  "AudioBadgeSwitch": "Insigna difuzorului pentru aplicațiile care redă sunet (dați clic pentru a dezactiva sunetul)",
  "AudioBadgeMenuMute": "Dezactivați această aplicație",
- "AudioBadgeMenuUnmute": "Activați sunetul acestei aplicații"
+ "AudioBadgeMenuUnmute": "Activați sunetul acestei aplicații",
+ "TraySearch": "Căutați aplicații de fundal",
+ "TrayNoMatch": "Nicio aplicație care se potrivește.",
+ "TrayMore": "Nu este afișat pe țiglă ({0})",
+ "TrayRuleShow": "Arată mereu",
+ "TrayRuleOverflow": "Păstrați doar în listă",
+ "TrayRuleOnChange": "Afișează numai când se schimbă",
+ "TrayRuleButton": "Regulă pictogramă: {0}. Apăsați pentru a schimba."
 }

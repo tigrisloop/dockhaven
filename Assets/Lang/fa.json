@@ -1601,5 +1601,12 @@
  "AudioBadgeMuted": "بی‌صدا، باصدا کردن",
  "AudioBadgeSwitch": "نشان بلندگو در برنامه‌هایی که صدا پخش می‌کنند (برای بی‌صدا کردن کلیک کنید)",
  "AudioBadgeMenuMute": "این برنامه را بی صدا کنید",
- "AudioBadgeMenuUnmute": "این برنامه را باصدا کنید"
+ "AudioBadgeMenuUnmute": "این برنامه را باصدا کنید",
+ "TraySearch": "جستجوی برنامه های پس زمینه",
+ "TrayNoMatch": "بدون برنامه منطبق",
+ "TrayMore": "روی کاشی نشان داده نشده است ({0})",
+ "TrayRuleShow": "همیشه نشان دهید",
+ "TrayRuleOverflow": "فقط در لیست نگه دارید",
+ "TrayRuleOnChange": "نمایش فقط زمانی که تغییر می کند",
+ "TrayRuleButton": "قانون نماد: {0}. برای تغییر فشار دهید."
 }

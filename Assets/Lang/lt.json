@@ -1611,5 +1611,12 @@
  "AudioBadgeMuted": "Nutildyta, įjungti garsą",
  "AudioBadgeSwitch": "Garsiakalbio ženklelis programose, kurios atkuria garsą (spustelėkite, kad nutildytumėte)",
  "AudioBadgeMenuMute": "Nutildyti šią programą",
- "AudioBadgeMenuUnmute": "Įjungti šios programos garsą"
+ "AudioBadgeMenuUnmute": "Įjungti šios programos garsą",
+ "TraySearch": "Ieškoti foninių programų",
+ "TrayNoMatch": "Nėra atitinkamos programos.",
+ "TrayMore": "Nerodoma plytelėje ({0})",
+ "TrayRuleShow": "Visada rodyti",
+ "TrayRuleOverflow": "Laikyti tik sąraše",
+ "TrayRuleOnChange": "Rodyti tik pasikeitus",
+ "TrayRuleButton": "Piktogramos taisyklė: {0}. Paspauskite norėdami pakeisti."
 }

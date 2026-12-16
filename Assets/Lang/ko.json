@@ -1590,5 +1590,12 @@
  "AudioBadgeMuted": "음소거됨, 음소거 해제됨",
  "AudioBadgeSwitch": "소리를 재생하는 앱의 스피커 배지(음소거하려면 클릭)",
  "AudioBadgeMenuMute": "이 앱 음소거",
- "AudioBadgeMenuUnmute": "이 앱 음소거 해제"
+ "AudioBadgeMenuUnmute": "이 앱 음소거 해제",
+ "TraySearch": "백그라운드 앱 검색",
+ "TrayNoMatch": "일치하는 앱이 없습니다.",
+ "TrayMore": "타일에 표시되지 않음({0})",
+ "TrayRuleShow": "항상 표시",
+ "TrayRuleOverflow": "목록에만 유지",
+ "TrayRuleOnChange": "변경될 때만 표시",
+ "TrayRuleButton": "아이콘 규칙: {0}. 변경하려면 누르세요."
 }

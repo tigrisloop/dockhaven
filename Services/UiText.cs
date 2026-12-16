@@ -1459,7 +1459,14 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["AudioBadgeMuted"] = ("Sessiz, sesi aç", "Muted, unmute"),
             ["AudioBadgeSwitch"] = ("Ses çalan uygulamalarda hoparlör simgesi (tıklayınca sessize alır)", "Speaker badge on apps that play sound (click to mute)"),
             ["AudioBadgeMenuMute"] = ("Bu uygulamayı sessize al", "Mute this app"),
-            ["AudioBadgeMenuUnmute"] = ("Bu uygulamanın sesini aç", "Unmute this app")
+            ["AudioBadgeMenuUnmute"] = ("Bu uygulamanın sesini aç", "Unmute this app"),
+            ["TraySearch"] = ("Arka plan uygulamalarında ara", "Search background apps"),
+            ["TrayNoMatch"] = ("Eşleşen uygulama yok.", "No matching app."),
+            ["TrayMore"] = ("Simgede gösterilmeyenler ({0})", "Not shown on the tile ({0})"),
+            ["TrayRuleShow"] = ("Her zaman göster", "Always show"),
+            ["TrayRuleOverflow"] = ("Listede tut (simgede gösterme)", "Keep in the list only"),
+            ["TrayRuleOnChange"] = ("Yalnızca değişince göster", "Show only when it changes"),
+            ["TrayRuleButton"] = ("Simge kuralı: {0}. Değiştirmek için basın.", "Icon rule: {0}. Press to change.")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

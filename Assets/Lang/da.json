@@ -1600,5 +1600,12 @@
  "AudioBadgeMuted": "Slået fra, slå lyden til",
  "AudioBadgeSwitch": "Højttalermærke på apps, der afspiller lyd (klik for at slå lyden fra)",
  "AudioBadgeMenuMute": "Slå lyden fra for denne app",
- "AudioBadgeMenuUnmute": "Slå denne app til"
+ "AudioBadgeMenuUnmute": "Slå denne app til",
+ "TraySearch": "Søg i baggrundsapps",
+ "TrayNoMatch": "Ingen matchende app.",
+ "TrayMore": "Ikke vist på flisen ({0})",
+ "TrayRuleShow": "Vis altid",
+ "TrayRuleOverflow": "Hold kun på listen",
+ "TrayRuleOnChange": "Vis kun, når det ændrer sig",
+ "TrayRuleButton": "Ikonregel: {0}. Tryk for at ændre."
 }

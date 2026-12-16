@@ -1594,5 +1594,12 @@
  "AudioBadgeMuted": "Muted, unmute",
  "AudioBadgeSwitch": "Speaker badge on apps that play sound (click to mute)",
  "AudioBadgeMenuMute": "Mute this app",
- "AudioBadgeMenuUnmute": "Unmute this app"
+ "AudioBadgeMenuUnmute": "Unmute this app",
+ "TraySearch": "Search background apps",
+ "TrayNoMatch": "No matching app.",
+ "TrayMore": "Not shown on the tile ({0})",
+ "TrayRuleShow": "Always show",
+ "TrayRuleOverflow": "Keep in the list only",
+ "TrayRuleOnChange": "Show only when it changes",
+ "TrayRuleButton": "Icon rule: {0}. Press to change."
 }

@@ -1601,5 +1601,12 @@
  "AudioBadgeMuted": "Mettre en sourdine, réactiver",
  "AudioBadgeSwitch": "Badge de haut-parleur sur les applications qui diffusent du son (cliquez pour désactiver le son)",
  "AudioBadgeMenuMute": "Désactiver cette application",
- "AudioBadgeMenuUnmute": "Activer le son de cette application"
+ "AudioBadgeMenuUnmute": "Activer le son de cette application",
+ "TraySearch": "Rechercher des applications en arrière-plan",
+ "TrayNoMatch": "Aucune application correspondante.",
+ "TrayMore": "Non affiché sur la vignette ({0})",
+ "TrayRuleShow": "Montre toujours",
+ "TrayRuleOverflow": "Garder dans la liste uniquement",
+ "TrayRuleOnChange": "Afficher uniquement lorsque cela change",
+ "TrayRuleButton": "Règle d'icône : {0}. Appuyez pour changer."
 }

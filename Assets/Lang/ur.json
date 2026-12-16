@@ -1601,5 +1601,12 @@
  "AudioBadgeMuted": "خاموش، چالو",
  "AudioBadgeSwitch": "آواز چلانے والی ایپس پر اسپیکر بیج (خاموش کرنے کے لیے کلک کریں)",
  "AudioBadgeMenuMute": "اس ایپ کو خاموش کریں۔",
- "AudioBadgeMenuUnmute": "اس ایپ کو چالو کریں۔"
+ "AudioBadgeMenuUnmute": "اس ایپ کو چالو کریں۔",
+ "TraySearch": "پس منظر کی ایپس تلاش کریں۔",
+ "TrayNoMatch": "کوئی مماثل ایپ نہیں ہے۔",
+ "TrayMore": "ٹائل پر نہیں دکھایا گیا ({0})",
+ "TrayRuleShow": "ہمیشہ دکھائیں۔",
+ "TrayRuleOverflow": "صرف فہرست میں رکھیں",
+ "TrayRuleOnChange": "تب ہی دکھائیں جب یہ بدل جائے۔",
+ "TrayRuleButton": "آئیکن اصول: {0}۔ تبدیل کرنے کے لیے دبائیں۔"
 }

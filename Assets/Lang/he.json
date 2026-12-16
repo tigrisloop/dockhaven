@@ -1608,5 +1608,12 @@
  "AudioBadgeMuted": "מושתק, בטל השתקה",
  "AudioBadgeSwitch": "תג רמקול באפליקציות שמשמיעות צליל (לחץ כדי להשתיק)",
  "AudioBadgeMenuMute": "השתק את האפליקציה הזו",
- "AudioBadgeMenuUnmute": "בטל את השתקת האפליקציה הזו"
+ "AudioBadgeMenuUnmute": "בטל את השתקת האפליקציה הזו",
+ "TraySearch": "חפש אפליקציות ברקע",
+ "TrayNoMatch": "אין אפליקציה תואמת.",
+ "TrayMore": "לא מוצג על האריח ({0})",
+ "TrayRuleShow": "תמיד להראות",
+ "TrayRuleOverflow": "שמור ברשימה בלבד",
+ "TrayRuleOnChange": "הצג רק כאשר הוא משתנה",
+ "TrayRuleButton": "כלל סמלים: {0}. לחץ כדי לשנות."
 }

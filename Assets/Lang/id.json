@@ -1591,5 +1591,12 @@
  "AudioBadgeMuted": "Dibisukan, bersuara",
  "AudioBadgeSwitch": "Lencana speaker pada aplikasi yang memutar suara (klik untuk mematikan suara)",
  "AudioBadgeMenuMute": "Bisukan aplikasi ini",
- "AudioBadgeMenuUnmute": "Suarakan aplikasi ini"
+ "AudioBadgeMenuUnmute": "Suarakan aplikasi ini",
+ "TraySearch": "Cari aplikasi latar belakang",
+ "TrayNoMatch": "Tidak ada aplikasi yang cocok.",
+ "TrayMore": "Tidak ditampilkan pada ubin ({0})",
+ "TrayRuleShow": "Selalu tunjukkan",
+ "TrayRuleOverflow": "Simpan di daftar saja",
+ "TrayRuleOnChange": "Tampilkan hanya jika ada perubahan",
+ "TrayRuleButton": "Aturan ikon: {0}. Tekan untuk mengubah."
 }

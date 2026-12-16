@@ -1600,5 +1600,12 @@
  "AudioBadgeMuted": "Dempet, opphev lyden",
  "AudioBadgeSwitch": "Høyttalermerke på apper som spiller av lyd (klikk for å dempe)",
  "AudioBadgeMenuMute": "Demp denne appen",
- "AudioBadgeMenuUnmute": "Slå på lyden for denne appen"
+ "AudioBadgeMenuUnmute": "Slå på lyden for denne appen",
+ "TraySearch": "Søk i bakgrunnsapper",
+ "TrayNoMatch": "Ingen matchende app.",
+ "TrayMore": "Ikke vist på flisen ({0})",
+ "TrayRuleShow": "Vis alltid",
+ "TrayRuleOverflow": "Hold deg kun på listen",
+ "TrayRuleOnChange": "Vises bare når den endres",
+ "TrayRuleButton": "Ikonregel: {0}. Trykk for å endre."
 }

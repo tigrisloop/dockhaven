@@ -1462,6 +1462,13 @@ public sealed partial class UiText
         ["AudioBadgeSwitch"] = "شارة مكبّر الصوت على التطبيقات التي تشغّل صوتًا (انقر للكتم)",
         ["AudioBadgeMenuMute"] = "كتم هذا التطبيق",
         ["AudioBadgeMenuUnmute"] = "إلغاء كتم هذا التطبيق",
+        ["TraySearch"] = "ابحث في تطبيقات الخلفية",
+        ["TrayNoMatch"] = "لا يوجد تطبيق مطابق.",
+        ["TrayMore"] = "غير ظاهرة على البلاطة ({0})",
+        ["TrayRuleShow"] = "إظهار دائمًا",
+        ["TrayRuleOverflow"] = "إبقاء في القائمة فقط",
+        ["TrayRuleOnChange"] = "إظهار عند التغيّر فقط",
+        ["TrayRuleButton"] = "قاعدة الأيقونة: {0}. اضغط للتغيير.",
     };
 
     internal static string ArabicText(string key) => Arabic[key];

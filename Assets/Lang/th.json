@@ -1590,5 +1590,12 @@
  "AudioBadgeMuted": "ปิดเสียง, เปิดเสียง",
  "AudioBadgeSwitch": "ป้ายลำโพงบนแอปที่เล่นเสียง (คลิกเพื่อปิดเสียง)",
  "AudioBadgeMenuMute": "ปิดเสียงแอพนี้",
- "AudioBadgeMenuUnmute": "เปิดเสียงแอปนี้"
+ "AudioBadgeMenuUnmute": "เปิดเสียงแอปนี้",
+ "TraySearch": "ค้นหาแอปพื้นหลัง",
+ "TrayNoMatch": "ไม่มีแอปที่ตรงกัน",
+ "TrayMore": "ไม่แสดงบนไทล์ ({0})",
+ "TrayRuleShow": "แสดงอยู่เสมอ",
+ "TrayRuleOverflow": "ให้อยู่ในรายการเท่านั้น",
+ "TrayRuleOnChange": "แสดงเมื่อมีการเปลี่ยนแปลงเท่านั้น",
+ "TrayRuleButton": "กฎไอคอน: {0} กดเพื่อเปลี่ยน"
 }

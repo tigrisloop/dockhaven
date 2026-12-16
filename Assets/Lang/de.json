@@ -1601,5 +1601,12 @@
  "AudioBadgeMuted": "Stummgeschaltet, Stummschaltung aufgehoben",
  "AudioBadgeSwitch": "Lautsprecherabzeichen für Apps, die Ton abspielen (zum Stummschalten klicken)",
  "AudioBadgeMenuMute": "Schalten Sie diese App stumm",
- "AudioBadgeMenuUnmute": "Heben Sie die Stummschaltung dieser App auf"
+ "AudioBadgeMenuUnmute": "Heben Sie die Stummschaltung dieser App auf",
+ "TraySearch": "Suchen Sie nach Hintergrund-Apps",
+ "TrayNoMatch": "Keine passende App.",
+ "TrayMore": "Nicht auf der Kachel angezeigt ({0})",
+ "TrayRuleShow": "Immer zeigen",
+ "TrayRuleOverflow": "Nur in der Liste behalten",
+ "TrayRuleOnChange": "Nur anzeigen, wenn es sich ändert",
+ "TrayRuleButton": "Symbolregel: {0}. Zum Ändern drücken."
 }

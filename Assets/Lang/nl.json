@@ -1599,5 +1599,12 @@
  "AudioBadgeMuted": "Gedempt, dempen opheffen",
  "AudioBadgeSwitch": "Luidsprekerbadge bij apps die geluid afspelen (klik om te dempen)",
  "AudioBadgeMenuMute": "Demp deze app",
- "AudioBadgeMenuUnmute": "Zet het dempen van deze app op"
+ "AudioBadgeMenuUnmute": "Zet het dempen van deze app op",
+ "TraySearch": "Zoek achtergrondapps",
+ "TrayNoMatch": "Geen overeenkomende app.",
+ "TrayMore": "Niet weergegeven op de tegel ({0})",
+ "TrayRuleShow": "Altijd laten zien",
+ "TrayRuleOverflow": "Alleen in de lijst bewaren",
+ "TrayRuleOnChange": "Alleen weergeven als het verandert",
+ "TrayRuleButton": "Pictogramregel: {0}. Druk op om te wijzigen."
 }

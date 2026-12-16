@@ -1600,5 +1600,12 @@
  "AudioBadgeMuted": "Mykistetty, poista mykistys",
  "AudioBadgeSwitch": "Kaiutinmerkki sovelluksissa, jotka toistavat ääntä (mykistä napsauttamalla)",
  "AudioBadgeMenuMute": "Mykistä tämä sovellus",
- "AudioBadgeMenuUnmute": "Poista tämän sovelluksen mykistys"
+ "AudioBadgeMenuUnmute": "Poista tämän sovelluksen mykistys",
+ "TraySearch": "Hae taustasovelluksia",
+ "TrayNoMatch": "Ei vastaavaa sovellusta.",
+ "TrayMore": "Ei näy ruudussa ({0})",
+ "TrayRuleShow": "Näytä aina",
+ "TrayRuleOverflow": "Säilytä vain luettelossa",
+ "TrayRuleOnChange": "Näytä vain, kun se muuttuu",
+ "TrayRuleButton": "Ikonisääntö: {0}. Paina vaihtaaksesi."
 }

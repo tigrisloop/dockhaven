@@ -1600,5 +1600,12 @@
  "AudioBadgeMuted": "Disattivato, riattivato",
  "AudioBadgeSwitch": "Badge dell'altoparlante sulle app che riproducono suoni (fai clic per disattivare l'audio)",
  "AudioBadgeMenuMute": "Disattiva questa app",
- "AudioBadgeMenuUnmute": "Riattiva l'audio di questa app"
+ "AudioBadgeMenuUnmute": "Riattiva l'audio di questa app",
+ "TraySearch": "Cerca app in background",
+ "TrayNoMatch": "Nessuna app corrispondente.",
+ "TrayMore": "Non mostrato nel riquadro ({0})",
+ "TrayRuleShow": "Mostra sempre",
+ "TrayRuleOverflow": "Resta solo nell'elenco",
+ "TrayRuleOnChange": "Mostra solo quando cambia",
+ "TrayRuleButton": "Regola icona: {0}. Premere per modificare."
 }

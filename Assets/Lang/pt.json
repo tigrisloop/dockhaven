@@ -1601,5 +1601,12 @@
  "AudioBadgeMuted": "Silenciar, ativar o som",
  "AudioBadgeSwitch": "Selo de alto-falante em aplicativos que reproduzem som (clique para silenciar)",
  "AudioBadgeMenuMute": "Silenciar este aplicativo",
- "AudioBadgeMenuUnmute": "Ativar o som deste aplicativo"
+ "AudioBadgeMenuUnmute": "Ativar o som deste aplicativo",
+ "TraySearch": "Pesquise aplicativos em segundo plano",
+ "TrayNoMatch": "Nenhum aplicativo correspondente.",
+ "TrayMore": "Não mostrado no bloco ({0})",
+ "TrayRuleShow": "Sempre mostrar",
+ "TrayRuleOverflow": "Manter apenas na lista",
+ "TrayRuleOnChange": "Mostrar apenas quando mudar",
+ "TrayRuleButton": "Regra do ícone: {0}. Pressione para alterar."
 }

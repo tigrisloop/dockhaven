@@ -1601,5 +1601,12 @@
  "AudioBadgeMuted": "म्यूट किया गया, अनम्यूट किया गया",
  "AudioBadgeSwitch": "ध्वनि बजाने वाले ऐप्स पर स्पीकर बैज (म्यूट करने के लिए क्लिक करें)",
  "AudioBadgeMenuMute": "इस ऐप को म्यूट करें",
- "AudioBadgeMenuUnmute": "इस ऐप को अनम्यूट करें"
+ "AudioBadgeMenuUnmute": "इस ऐप को अनम्यूट करें",
+ "TraySearch": "पृष्ठभूमि ऐप्स खोजें",
+ "TrayNoMatch": "कोई मेल खाता ऐप नहीं.",
+ "TrayMore": "टाइल पर नहीं दिखाया गया ({0})",
+ "TrayRuleShow": "हमेशा दिखाओ",
+ "TrayRuleOverflow": "सूची में ही रखें",
+ "TrayRuleOnChange": "जब यह बदल जाए तभी दिखाएं",
+ "TrayRuleButton": "चिह्न नियम: {0}। बदलने के लिए दबाएँ."
 }
