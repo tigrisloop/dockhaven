@@ -115,3 +115,7 @@ Threat model written first: `docs/THREAT_MODEL_1.1.9.md` (reviewed by hand in th
 **14 Global menu bar: left out after a spike.** Checked the windows open on this PC: no window had a classic Win32 menu (GetMenu = 0 on all 10); only Notepad exposed a UI Automation MenuBar; Brave/Chromium, Electron (T3 Code), WhatsApp, Settings and the shell exposed none. A menu bar that works for one app in ten is a bad experience, and showing menus from other apps would need either invasive hooks (not allowed) or per-app UIA code. Not built, not shipped as experimental. Learnings are in `docs/wiki/global-menu-spike.md`. Office, VS Code and Explorer were not installed/open for the spike.
 
 **1 Liquid Glass lens: not started** (needs a shader and GPU measurements; waiting for your decision).
+
+### Final security pass (Phase 3)
+
+See `docs/security-review-1.1.9.md`. Fixed: Ask AI key bound to its host; backup restore no longer carries `Mcp` or `AskAi` (decision: a user restoring their own 1.1.9 backup must switch MCP and Ask AI on again); MCP wrong-type messages; `--mcp` hang.

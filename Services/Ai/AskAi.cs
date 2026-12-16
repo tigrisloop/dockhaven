@@ -92,25 +92,38 @@ public static class AskAi
         windowTitle is not null && new[] { "InPrivate", "Incognito", "Private Browsing", "Private window" }.Any(m => windowTitle.Contains(m, StringComparison.OrdinalIgnoreCase));
 }
 
-/// <summary>The API key, encrypted for this Windows user with DPAPI, in its own file. Never logged, never in a backup or an export.</summary>
+/// <summary>The API key, encrypted for this Windows user with DPAPI, in its own file, and bound to the host it was saved for: if the address later changes (for example through an imported settings file) the key is not sent there. Never logged, never in a backup or an export.</summary>
 public static class AiKeyStore
 {
     private static string PathFor(string? directory = null) => Path.Combine(directory ?? App.DataDirectory, "ai-key.bin");
-    private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("Dockhaven.AskAi.v1");
+    private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("Dockhaven.AskAi.v2");
 
     public static bool Has(string? directory = null) => File.Exists(PathFor(directory));
 
-    public static void Save(string key, string? directory = null)
+    public static void Save(string key, string host, string? directory = null)
     {
-        if (string.IsNullOrWhiteSpace(key)) { Clear(directory); return; }
+        if (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(host)) { Clear(directory); return; }
         var path = PathFor(directory);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllBytes(path, ProtectedData.Protect(Encoding.UTF8.GetBytes(key.Trim()), Entropy, DataProtectionScope.CurrentUser));
+        File.WriteAllBytes(path, ProtectedData.Protect(Encoding.UTF8.GetBytes(host.Trim().ToLowerInvariant() + "\n" + key.Trim()), Entropy, DataProtectionScope.CurrentUser));
     }
 
-    public static string? Load(string? directory = null)
+    /// <summary>The host the saved key belongs to, or null.</summary>
+    public static string? HostOf(string? directory = null) => Read(directory)?.Host;
+
+    /// <summary>The key, only when it was saved for this host.</summary>
+    public static string? Load(string host, string? directory = null) =>
+        Read(directory) is { } saved && string.Equals(saved.Host, host.Trim(), StringComparison.OrdinalIgnoreCase) ? saved.Key : null;
+
+    private static (string Host, string Key)? Read(string? directory)
     {
-        try { return File.Exists(PathFor(directory)) ? Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(PathFor(directory)), Entropy, DataProtectionScope.CurrentUser)) : null; }
+        try
+        {
+            if (!File.Exists(PathFor(directory))) return null;
+            var text = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(PathFor(directory)), Entropy, DataProtectionScope.CurrentUser));
+            var cut = text.IndexOf('\n');
+            return cut > 0 ? (text[..cut], text[(cut + 1)..]) : null;
+        }
         catch (Exception ex) when (ex is CryptographicException or IOException or UnauthorizedAccessException) { return null; }
     }
 

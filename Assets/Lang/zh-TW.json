@@ -1540,5 +1540,7 @@
  "AiBadAddress": "地址無效。遠距服務需要https。",
  "AiFailed": "請求失敗。",
  "AiUsageSetting": "AI 限制：閱讀 Claude Code / OpenCode 登入",
- "AiUsageSettingHelp": "預設為關閉：Dockhaven 不會觸碰其他應用程式的登入鍵。啟用後，AI 限制小元件僅讀取 Claude Code (~/.claude) 和 OpenCode 的本機登入文件，並將金鑰僅傳送給其自己的提供者（Anthropic、OpenCode）。沒有寫入或儲存任何內容。"
+ "AiUsageSettingHelp": "預設為關閉：Dockhaven 不會觸碰其他應用程式的登入鍵。啟用後，AI 限制小元件僅讀取 Claude Code (~/.claude) 和 OpenCode 的本機登入文件，並將金鑰僅傳送給其自己的提供者（Anthropic、OpenCode）。沒有寫入或儲存任何內容。",
+ "AiDestination": "將發送至：{0}",
+ "AiKeyHost": "該位址不是保存此密鑰的位址。再次儲存該位址的密鑰。"
 }

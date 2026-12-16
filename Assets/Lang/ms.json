@@ -1540,5 +1540,7 @@
  "AiBadAddress": "Alamat tidak sah. Perkhidmatan jauh memerlukan https.",
  "AiFailed": "Permintaan itu gagal.",
  "AiUsageSetting": "Had AI: baca log masuk Claude Code / OpenCode",
- "AiUsageSettingHelp": "Mati secara lalai: Dockhaven tidak menyentuh kekunci log masuk apl lain. Apabila dihidupkan, widget mengehadkan AI hanya membaca fail log masuk setempat Claude Code (~/.claude) dan OpenCode dan menghantar kunci hanya kepada pembekalnya sendiri (Anthropic, OpenCode). Tiada apa yang ditulis atau disimpan."
+ "AiUsageSettingHelp": "Mati secara lalai: Dockhaven tidak menyentuh kekunci log masuk apl lain. Apabila dihidupkan, widget mengehadkan AI hanya membaca fail log masuk setempat Claude Code (~/.claude) dan OpenCode dan menghantar kunci hanya kepada pembekalnya sendiri (Anthropic, OpenCode). Tiada apa yang ditulis atau disimpan.",
+ "AiDestination": "Akan dihantar ke: {0}",
+ "AiKeyHost": "Alamat bukan untuk kunci ini disimpan. Simpan kunci sekali lagi untuk alamat ini."
 }

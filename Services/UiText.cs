@@ -727,6 +727,8 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["AiEmpty"] = ("Sunucu boş bir cevap verdi.", "The server gave an empty answer."),
             ["AiBadAddress"] = ("Adres geçersiz. Uzak hizmetler için https gerekir.", "The address is not valid. Remote services need https."),
             ["AiFailed"] = ("İstek başarısız oldu.", "The request failed."),
+            ["AiDestination"] = ("Gönderilecek yer: {0}", "Will be sent to: {0}"),
+            ["AiKeyHost"] = ("Adres, anahtarın kaydedildiği adres değil. Anahtarı bu adres için yeniden kaydedin.", "The address is not the one this key was saved for. Save the key again for this address."),
             ["HotCorners"] = ("Sıcak köşeler", "Hot corners"),
             ["HotCornersHelp"] = ("İmleci bir ekran köşesinde bekletince bir eylem çalışır. Sürüklerken ve tam ekran uygulamada çalışmaz.", "Hold the pointer in a screen corner to run an action. It does nothing while you drag or while a full-screen app is in front."),
             ["HotCornersOn"] = ("Sıcak köşeleri aç", "Turn on hot corners"),

@@ -40,7 +40,7 @@ public partial class SettingsWindow
             var save = new Button { Content = UiText.Get("AiKeySave"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0) };
             save.SetResourceReference(StyleProperty, "SettingsButton");
             AutomationProperties.SetName(save, UiText.Get("AiKeySave"));
-            save.Click += (_, _) => { AiKeyStore.Save(key.Password); key.Clear(); status.Text = UiText.Get(AiKeyStore.Has() ? "AiKeySaved" : "AiKeyNone"); };
+            save.Click += (_, _) => { AiKeyStore.Save(key.Password, AskAi.ValidateEndpoint(AskAiNow.Endpoint, AskAiNow.Provider)?.Host ?? ""); key.Clear(); status.Text = UiText.Get(AiKeyStore.Has() ? "AiKeySaved" : "AiKeyNone"); };
             AskAiPanel.Children.Add(new TextBlock { Text = UiText.Get("AiKey"), Margin = new Thickness(0, 8, 0, 0) });
             AskAiPanel.Children.Add(key); AskAiPanel.Children.Add(save); AskAiPanel.Children.Add(status);
         }

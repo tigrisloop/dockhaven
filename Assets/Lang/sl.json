@@ -1571,5 +1571,7 @@
  "AiBadAddress": "Naslov ni veljaven. Oddaljene storitve potrebujejo https.",
  "AiFailed": "Zahteva ni uspela.",
  "AiUsageSetting": "Omejitve AI: preberite prijave Claude Code / OpenCode",
- "AiUsageSettingHelp": "Privzeto izklopljeno: Dockhaven se ne dotika tipk za vpis drugih aplikacij. Ko je vklopljen, pripomoček za omejitve umetne inteligence bere samo lokalne prijavne datoteke Claude Code (~/.claude) in OpenCode ter pošlje ključ samo svojemu ponudniku (Anthropic, OpenCode). Nič ni zapisano ali shranjeno."
+ "AiUsageSettingHelp": "Privzeto izklopljeno: Dockhaven se ne dotika tipk za vpis drugih aplikacij. Ko je vklopljen, pripomoček za omejitve umetne inteligence bere samo lokalne prijavne datoteke Claude Code (~/.claude) in OpenCode ter pošlje ključ samo svojemu ponudniku (Anthropic, OpenCode). Nič ni zapisano ali shranjeno.",
+ "AiDestination": "Poslano na: {0}",
+ "AiKeyHost": "Naslov ni tisti, za katerega je bil shranjen ta ključ. Ponovno shranite ključ za ta naslov."
 }

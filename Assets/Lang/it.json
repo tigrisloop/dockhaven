@@ -1550,5 +1550,7 @@
  "AiBadAddress": "L'indirizzo non è valido. I servizi remoti necessitano di https.",
  "AiFailed": "La richiesta non è riuscita.",
  "AiUsageSetting": "Limiti AI: leggi gli accessi Claude Code / OpenCode",
- "AiUsageSettingHelp": "Disattivato per impostazione predefinita: Dockhaven non tocca i tasti di accesso di altre app. Quando è attivo, il widget dei limiti AI legge solo i file di accesso locali di Claude Code (~/.claude) e OpenCode e invia la chiave solo al proprio provider (Anthropic, OpenCode). Niente viene scritto o memorizzato."
+ "AiUsageSettingHelp": "Disattivato per impostazione predefinita: Dockhaven non tocca i tasti di accesso di altre app. Quando è attivo, il widget dei limiti AI legge solo i file di accesso locali di Claude Code (~/.claude) e OpenCode e invia la chiave solo al proprio provider (Anthropic, OpenCode). Niente viene scritto o memorizzato.",
+ "AiDestination": "Verrà inviato a: {0}",
+ "AiKeyHost": "L'indirizzo non è quello per cui è stata salvata questa chiave. Salvare nuovamente la chiave per questo indirizzo."
 }

@@ -49,6 +49,13 @@ public sealed class McpServer(IMcpBackend backend, Func<McpSettings> settings)
     /// <summary>One JSON-RPC message in, the reply out (null when the message is a notification and needs none).</summary>
     public async Task<string?> HandleAsync(string line, CancellationToken token)
     {
+        // A field with the wrong type (a number where text is expected) must give an error reply, never an exception.
+        try { return await HandleCoreAsync(line, token); }
+        catch (Exception ex) when (ex is InvalidOperationException or FormatException) { return Error(null, -32600, "Invalid request"); }
+    }
+
+    private async Task<string?> HandleCoreAsync(string line, CancellationToken token)
+    {
         if (System.Text.Encoding.UTF8.GetByteCount(line) > MaxMessageBytes) return Error(null, -32600, "Message too large");
         JsonNode? root;
         try { root = JsonNode.Parse(line); }

@@ -1550,5 +1550,7 @@
  "AiBadAddress": "Địa chỉ không hợp lệ. Các dịch vụ từ xa cần https.",
  "AiFailed": "Yêu cầu không thành công.",
  "AiUsageSetting": "Giới hạn AI: đọc thông tin đăng nhập Mã Claude / OpenCode",
- "AiUsageSettingHelp": "Tắt theo mặc định: Dockhaven không chạm vào phím đăng nhập của ứng dụng khác. Khi bật, tiện ích giới hạn AI chỉ đọc các tệp đăng nhập cục bộ của Claude Code (~/.claude) và OpenCode, đồng thời chỉ gửi khóa đến nhà cung cấp của chính nó (Anthropic, OpenCode). Không có gì được viết hoặc lưu trữ."
+ "AiUsageSettingHelp": "Tắt theo mặc định: Dockhaven không chạm vào phím đăng nhập của ứng dụng khác. Khi bật, tiện ích giới hạn AI chỉ đọc các tệp đăng nhập cục bộ của Claude Code (~/.claude) và OpenCode, đồng thời chỉ gửi khóa đến nhà cung cấp của chính nó (Anthropic, OpenCode). Không có gì được viết hoặc lưu trữ.",
+ "AiDestination": "Sẽ được gửi tới: {0}",
+ "AiKeyHost": "Địa chỉ không phải là địa chỉ mà khóa này được lưu. Lưu lại khóa cho địa chỉ này."
 }

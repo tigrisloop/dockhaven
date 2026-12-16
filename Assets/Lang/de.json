@@ -1551,5 +1551,7 @@
  "AiBadAddress": "Die Adresse ist ungültig. Remote-Dienste benötigen https.",
  "AiFailed": "Die Anfrage ist fehlgeschlagen.",
  "AiUsageSetting": "KI-Grenzwerte: Claude Code/OpenCode-Anmeldungen lesen",
- "AiUsageSettingHelp": "Standardmäßig deaktiviert: Dockhaven berührt nicht die Anmeldeschlüssel anderer Apps. Wenn diese Option aktiviert ist, liest das KI-Limit-Widget nur die lokalen Anmeldedateien von Claude Code (~/.claude) und OpenCode und sendet den Schlüssel nur an seinen eigenen Anbieter (Anthropic, OpenCode). Es wird nichts geschrieben oder gespeichert."
+ "AiUsageSettingHelp": "Standardmäßig deaktiviert: Dockhaven berührt nicht die Anmeldeschlüssel anderer Apps. Wenn diese Option aktiviert ist, liest das KI-Limit-Widget nur die lokalen Anmeldedateien von Claude Code (~/.claude) und OpenCode und sendet den Schlüssel nur an seinen eigenen Anbieter (Anthropic, OpenCode). Es wird nichts geschrieben oder gespeichert.",
+ "AiDestination": "Wird gesendet an: {0}",
+ "AiKeyHost": "Die Adresse ist nicht die, für die dieser Schlüssel gespeichert wurde. Speichern Sie den Schlüssel erneut für diese Adresse."
 }

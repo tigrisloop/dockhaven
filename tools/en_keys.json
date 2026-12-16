@@ -1390,6 +1390,8 @@
  "AiEmpty": "The server gave an empty answer.",
  "AiBadAddress": "The address is not valid. Remote services need https.",
  "AiFailed": "The request failed.",
+ "AiDestination": "Will be sent to: {0}",
+ "AiKeyHost": "The address is not the one this key was saved for. Save the key again for this address.",
  "AiUsageSetting": "AI limits: read Claude Code / OpenCode sign-ins",
  "AiUsageSettingHelp": "Off by default: Dockhaven does not touch other apps' sign-in keys. When on, the AI limits widget only reads Claude Code's (~/.claude) and OpenCode's local sign-in files and sends the key only to its own provider (Anthropic, OpenCode). Nothing is written or stored.",
  "HotCorners": "Hot corners",

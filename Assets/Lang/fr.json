@@ -1551,5 +1551,7 @@
  "AiBadAddress": "L'adresse n'est pas valide. Les services à distance nécessitent https.",
  "AiFailed": "La demande a échoué.",
  "AiUsageSetting": "Limites de l'IA : lisez les connexions Claude Code / OpenCode",
- "AiUsageSettingHelp": "Désactivé par défaut : Dockhaven ne touche pas les touches de connexion des autres applications. Lorsqu'il est activé, le widget de limites AI lit uniquement les fichiers de connexion locaux de Claude Code (~/.claude) et d'OpenCode et envoie la clé uniquement à son propre fournisseur (Anthropic, OpenCode). Rien n'est écrit ou stocké."
+ "AiUsageSettingHelp": "Désactivé par défaut : Dockhaven ne touche pas les touches de connexion des autres applications. Lorsqu'il est activé, le widget de limites AI lit uniquement les fichiers de connexion locaux de Claude Code (~/.claude) et d'OpenCode et envoie la clé uniquement à son propre fournisseur (Anthropic, OpenCode). Rien n'est écrit ou stocké.",
+ "AiDestination": "Sera envoyé à : {0}",
+ "AiKeyHost": "L'adresse n'est pas celle pour laquelle cette clé a été enregistrée. Enregistrez à nouveau la clé pour cette adresse."
 }

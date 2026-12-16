@@ -1572,5 +1572,7 @@
  "AiBadAddress": "Adres jest nieprawidłowy. Usługi zdalne wymagają protokołu https.",
  "AiFailed": "Żądanie nie powiodło się.",
  "AiUsageSetting": "Limity AI: przeczytaj logowanie Claude Code / OpenCode",
- "AiUsageSettingHelp": "Domyślnie wyłączone: Dockhaven nie dotyka klawiszy logowania innych aplikacji. Gdy jest włączony, widżet limitów AI odczytuje tylko pliki logowania Claude Code (~/.claude) i lokalne pliki logowania OpenCode i wysyła klucz tylko do własnego dostawcy (Anthropic, OpenCode). Nic nie jest zapisywane ani przechowywane."
+ "AiUsageSettingHelp": "Domyślnie wyłączone: Dockhaven nie dotyka klawiszy logowania innych aplikacji. Gdy jest włączony, widżet limitów AI odczytuje tylko pliki logowania Claude Code (~/.claude) i lokalne pliki logowania OpenCode i wysyła klucz tylko do własnego dostawcy (Anthropic, OpenCode). Nic nie jest zapisywane ani przechowywane.",
+ "AiDestination": "Zostanie wysłany do: {0}",
+ "AiKeyHost": "Adres nie jest tym, dla którego zapisano ten klucz. Zapisz klucz ponownie dla tego adresu."
 }

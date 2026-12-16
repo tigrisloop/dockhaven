@@ -1561,5 +1561,7 @@
  "AiBadAddress": "Adresas negalioja. Nuotolinėms paslaugoms reikia https.",
  "AiFailed": "Prašymas nepavyko.",
  "AiUsageSetting": "AI apribojimai: skaitykite Claude Code / OpenCode prisijungimus",
- "AiUsageSettingHelp": "Išjungta pagal numatytuosius nustatymus: Dockhaven nepaliečia kitų programų prisijungimo raktų. Kai įjungtas, AI apribojimų valdiklis skaito tik Claude Code (~/.claude) ir OpenCode vietinius prisijungimo failus ir siunčia raktą tik savo teikėjui (Anthropic, OpenCode). Niekas neparašyta ir nesaugoma."
+ "AiUsageSettingHelp": "Išjungta pagal numatytuosius nustatymus: Dockhaven nepaliečia kitų programų prisijungimo raktų. Kai įjungtas, AI apribojimų valdiklis skaito tik Claude Code (~/.claude) ir OpenCode vietinius prisijungimo failus ir siunčia raktą tik savo teikėjui (Anthropic, OpenCode). Niekas neparašyta ir nesaugoma.",
+ "AiDestination": "Bus išsiųsta adresu: {0}",
+ "AiKeyHost": "Adresas nėra tas, kuriam šis raktas buvo išsaugotas. Dar kartą išsaugokite šio adreso raktą."
 }

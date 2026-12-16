@@ -1550,5 +1550,7 @@
  "AiBadAddress": "A cím nem érvényes. A távoli szolgáltatásokhoz https szükséges.",
  "AiFailed": "A kérés meghiúsult.",
  "AiUsageSetting": "AI korlátok: olvassa el a Claude Code / OpenCode bejelentkezéseket",
- "AiUsageSettingHelp": "Alapértelmezés szerint ki: Dockhaven nem érinti meg más alkalmazások bejelentkezési kulcsait. Ha be van kapcsolva, az AI limits widget csak a Claude Code (~/.claude) és az OpenCode helyi bejelentkezési fájljait olvassa, és a kulcsot csak a saját szolgáltatójának küldi el (Anthropic, OpenCode). Semmi nincs írva vagy tárolva."
+ "AiUsageSettingHelp": "Alapértelmezés szerint ki: Dockhaven nem érinti meg más alkalmazások bejelentkezési kulcsait. Ha be van kapcsolva, az AI limits widget csak a Claude Code (~/.claude) és az OpenCode helyi bejelentkezési fájljait olvassa, és a kulcsot csak a saját szolgáltatójának küldi el (Anthropic, OpenCode). Semmi nincs írva vagy tárolva.",
+ "AiDestination": "Elküldve: {0}",
+ "AiKeyHost": "Ez a cím nem az, amelyre a kulcsot elmentették. Mentse el újra a kulcsot ehhez a címhez."
 }

@@ -1550,5 +1550,7 @@
  "AiBadAddress": "Adressen är inte giltig. Fjärrtjänster behöver https.",
  "AiFailed": "Begäran misslyckades.",
  "AiUsageSetting": "AI-gränser: läs Claude Code / OpenCode-inloggningar",
- "AiUsageSettingHelp": "Av som standard: Dockhaven rör inte andra appars inloggningsknappar. När den är på läser AI limits-widgeten endast Claude Codes (~/.claude) och OpenCodes lokala inloggningsfiler och skickar nyckeln endast till sin egen leverantör (Anthropic, OpenCode). Inget skrivs eller lagras."
+ "AiUsageSettingHelp": "Av som standard: Dockhaven rör inte andra appars inloggningsknappar. När den är på läser AI limits-widgeten endast Claude Codes (~/.claude) och OpenCodes lokala inloggningsfiler och skickar nyckeln endast till sin egen leverantör (Anthropic, OpenCode). Inget skrivs eller lagras.",
+ "AiDestination": "Kommer att skickas till: {0}",
+ "AiKeyHost": "Adressen är inte den som denna nyckel sparades för. Spara nyckeln igen för den här adressen."
 }

@@ -1551,5 +1551,7 @@
  "AiBadAddress": "La dirección no es válida. Los servicios remotos necesitan https.",
  "AiFailed": "La solicitud falló.",
  "AiUsageSetting": "Límites de IA: leer inicios de sesión de Claude Code/OpenCode",
- "AiUsageSettingHelp": "Desactivado de forma predeterminada: Dockhaven no toca las teclas de inicio de sesión de otras aplicaciones. Cuando está activado, el widget de límites de IA solo lee los archivos de inicio de sesión locales de Claude Code (~/.claude) y OpenCode y envía la clave solo a su propio proveedor (Anthropic, OpenCode). No se escribe ni se almacena nada."
+ "AiUsageSettingHelp": "Desactivado de forma predeterminada: Dockhaven no toca las teclas de inicio de sesión de otras aplicaciones. Cuando está activado, el widget de límites de IA solo lee los archivos de inicio de sesión locales de Claude Code (~/.claude) y OpenCode y envía la clave solo a su propio proveedor (Anthropic, OpenCode). No se escribe ni se almacena nada.",
+ "AiDestination": "Se enviará a: {0}",
+ "AiKeyHost": "La dirección no es aquella para la que se guardó esta clave. Guarde la clave nuevamente para esta dirección."
 }

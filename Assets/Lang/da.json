@@ -1550,5 +1550,7 @@
  "AiBadAddress": "Adressen er ikke gyldig. Fjerntjenester har brug for https.",
  "AiFailed": "Anmodningen mislykkedes.",
  "AiUsageSetting": "AI-grænser: læs Claude Code / OpenCode-login",
- "AiUsageSettingHelp": "Deaktiveret som standard: Dockhaven rører ikke andre apps login-taster. Når den er aktiveret, læser AI limits-widgetten kun Claude Codes (~/.claude) og OpenCodes lokale log-in-filer og sender kun nøglen til sin egen udbyder (Anthropic, OpenCode). Intet er skrevet eller gemt."
+ "AiUsageSettingHelp": "Deaktiveret som standard: Dockhaven rører ikke andre apps login-taster. Når den er aktiveret, læser AI limits-widgetten kun Claude Codes (~/.claude) og OpenCodes lokale log-in-filer og sender kun nøglen til sin egen udbyder (Anthropic, OpenCode). Intet er skrevet eller gemt.",
+ "AiDestination": "Vil blive sendt til: {0}",
+ "AiKeyHost": "Adressen er ikke den, denne nøgle blev gemt til. Gem nøglen igen til denne adresse."
 }

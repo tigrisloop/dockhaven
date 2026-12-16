@@ -1549,5 +1549,7 @@
  "AiBadAddress": "Het adres is niet geldig. Externe services hebben https nodig.",
  "AiFailed": "Het verzoek is mislukt.",
  "AiUsageSetting": "AI-limieten: lees Claude Code / OpenCode-aanmeldingen",
- "AiUsageSettingHelp": "Standaard uitgeschakeld: Dockhaven raakt de inlogsleutels van andere apps niet aan. Indien ingeschakeld, leest de AI-limietwidget alleen de lokale aanmeldingsbestanden van Claude Code (~/.claude) en OpenCode en verzendt de sleutel alleen naar zijn eigen provider (Anthropic, OpenCode). Er wordt niets geschreven of opgeslagen."
+ "AiUsageSettingHelp": "Standaard uitgeschakeld: Dockhaven raakt de inlogsleutels van andere apps niet aan. Indien ingeschakeld, leest de AI-limietwidget alleen de lokale aanmeldingsbestanden van Claude Code (~/.claude) en OpenCode en verzendt de sleutel alleen naar zijn eigen provider (Anthropic, OpenCode). Er wordt niets geschreven of opgeslagen.",
+ "AiDestination": "Wordt verzonden naar: {0}",
+ "AiKeyHost": "Het adres is niet het adres waarvoor deze sleutel is opgeslagen. Bewaar de sleutel opnieuw voor dit adres."
 }

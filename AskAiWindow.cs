@@ -19,6 +19,7 @@ internal sealed class AskAiWindow : Window
     private static AskAiWindow? _open;
     private readonly TextBox _content = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Height = 190 };
     private readonly TextBox _question = new() { MaxLength = AskAi.MaxQuestionChars };
+    private readonly TextBlock _destination = new() { Opacity = 0.7, Margin = new Thickness(0, 4, 0, 0) };
     private readonly TextBlock _warning = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Orange, Margin = new Thickness(0, 6, 0, 0) };
     private readonly TextBox _answer = new() { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Height = 130, Visibility = Visibility.Collapsed };
     private readonly Button _send = new() { Padding = new Thickness(16, 6, 16, 6), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
@@ -37,6 +38,7 @@ internal sealed class AskAiWindow : Window
         var panel = new StackPanel { Margin = new Thickness(16) };
         panel.Children.Add(new TextBlock { Text = UiText.Get("AiPreview"), TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold });
         panel.Children.Add(_content);
+        panel.Children.Add(_destination);
         panel.Children.Add(_warning);
         panel.Children.Add(new TextBlock { Text = UiText.Get("AiQuestion"), Margin = new Thickness(0, 10, 0, 2) });
         panel.Children.Add(_question);
@@ -63,6 +65,8 @@ internal sealed class AskAiWindow : Window
         var read = await Task.Run(() => ReadWindow(handle));
         var window = _open = new AskAiWindow(preferences);
         window._content.Text = read.Text;
+        var set = AskAi.Clean(preferences.Current.AskAi);
+        window._destination.Text = UiText.Format("AiDestination", AskAi.ValidateEndpoint(set.Endpoint, set.Provider)?.Host ?? "?");
         var notes = new List<string>();
         if (read.HadPassword) notes.Add(UiText.Get("AiPassword"));
         if (AskAi.LooksPrivate(title.ToString())) notes.Add(UiText.Get("AiPrivate"));
@@ -77,7 +81,11 @@ internal sealed class AskAiWindow : Window
         if (!settings.Enabled) return;
         _send.IsEnabled = false; _answer.Visibility = Visibility.Visible; _answer.Text = UiText.Get("AiWaiting");
         _request?.Cancel(); _request = new CancellationTokenSource();
-        var (answer, error) = await AskAiClient.AskAsync(settings, AiKeyStore.Load(), _question.Text, _content.Text, _request.Token);
+        var host = AskAi.ValidateEndpoint(settings.Endpoint, settings.Provider)?.Host ?? "";
+        var key = AiKeyStore.Load(host);
+        var (answer, error) = settings.Provider == AskAi.Key && key is null && AiKeyStore.Has()
+            ? (null, "AiKeyHost")   // the address is not the one the key was saved for
+            : await AskAiClient.AskAsync(settings, key, _question.Text, _content.Text, _request.Token);
         if (!IsLoaded) return;
         _answer.Text = answer ?? UiText.Get(error ?? "AiFailed");
         _answer.FlowDirection = answer is not null && AskAi.IsRightToLeft(answer) ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;

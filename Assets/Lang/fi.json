@@ -1550,5 +1550,7 @@
  "AiBadAddress": "Osoite ei kelpaa. Etäpalvelut tarvitsevat https.",
  "AiFailed": "Pyyntö epäonnistui.",
  "AiUsageSetting": "AI-rajoitukset: lue Claude Code- / OpenCode-kirjautumiset",
- "AiUsageSettingHelp": "Oletuksena pois päältä: Dockhaven ei koske muiden sovellusten kirjautumisavaimiin. Kun se on päällä, AI limits -widget lukee vain Claude Coden (~/.claude) ja OpenCoden paikalliset kirjautumistiedostot ja lähettää avaimen vain omalle toimittajalleen (Anthropic, OpenCode). Mitään ei kirjoiteta tai tallenneta."
+ "AiUsageSettingHelp": "Oletuksena pois päältä: Dockhaven ei koske muiden sovellusten kirjautumisavaimiin. Kun se on päällä, AI limits -widget lukee vain Claude Coden (~/.claude) ja OpenCoden paikalliset kirjautumistiedostot ja lähettää avaimen vain omalle toimittajalleen (Anthropic, OpenCode). Mitään ei kirjoiteta tai tallenneta.",
+ "AiDestination": "Lähetetään osoitteeseen: {0}",
+ "AiKeyHost": "Osoite ei ole se, jolle tämä avain on tallennettu. Tallenna tämän osoitteen avain uudelleen."
 }

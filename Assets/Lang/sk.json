@@ -1560,5 +1560,7 @@
  "AiBadAddress": "Adresa nie je platná. Vzdialené služby potrebujú https.",
  "AiFailed": "Žiadosť zlyhala.",
  "AiUsageSetting": "Limity AI: prečítajte si prihlásenia Claude Code / OpenCode",
- "AiUsageSettingHelp": "Predvolene vypnuté: Dockhaven sa nedotýka prihlasovacích tlačidiel iných aplikácií. Keď je zapnutá, miniaplikácia limitov AI načíta iba miestne prihlasovacie súbory Claude Code (~/.claude) a OpenCode a odošle kľúč iba svojmu vlastnému poskytovateľovi (Anthropic, OpenCode). Nič nie je napísané ani uložené."
+ "AiUsageSettingHelp": "Predvolene vypnuté: Dockhaven sa nedotýka prihlasovacích tlačidiel iných aplikácií. Keď je zapnutá, miniaplikácia limitov AI načíta iba miestne prihlasovacie súbory Claude Code (~/.claude) a OpenCode a odošle kľúč iba svojmu vlastnému poskytovateľovi (Anthropic, OpenCode). Nič nie je napísané ani uložené.",
+ "AiDestination": "Bude odoslané na: {0}",
+ "AiKeyHost": "Adresa nie je tá, pre ktorú bol tento kľúč uložený. Znova uložte kľúč pre túto adresu."
 }

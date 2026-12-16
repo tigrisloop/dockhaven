@@ -102,16 +102,18 @@ public sealed class AskAiTests
     [Fact] public async Task BadAddressNeverSends() => Assert.Equal("AiBadAddress", (await AskAiClient.AskAsync(Settings with { Endpoint = "http://evil.example/v1" }, "k", "q", "t", default, new Fake(HttpStatusCode.OK, ""))).ErrorKey);
 
     [Fact]
-    public void TheKeyIsEncryptedOnDisk()
+    public void TheKeyIsEncryptedOnDiskAndBoundToItsHost()
     {
         var dir = Path.Combine(Path.GetTempPath(), "dockhaven-ai-" + Guid.NewGuid().ToString("N"));
         try
         {
-            AiKeyStore.Save("sk-very-secret", dir);
+            AiKeyStore.Save("sk-very-secret", "api.example.com", dir);
             Assert.DoesNotContain("sk-very-secret", System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(Path.Combine(dir, "ai-key.bin"))));
-            Assert.Equal("sk-very-secret", AiKeyStore.Load(dir));
+            Assert.Equal("sk-very-secret", AiKeyStore.Load("api.example.com", dir));
+            Assert.Equal("api.example.com", AiKeyStore.HostOf(dir));
+            Assert.Null(AiKeyStore.Load("evil.example.net", dir));   // an address changed by an imported settings file gets no key
             AiKeyStore.Clear(dir);
-            Assert.Null(AiKeyStore.Load(dir));
+            Assert.Null(AiKeyStore.Load("api.example.com", dir));
         }
         finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }

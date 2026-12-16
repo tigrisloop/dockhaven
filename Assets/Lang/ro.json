@@ -1561,5 +1561,7 @@
  "AiBadAddress": "Adresa nu este validă. Serviciile de la distanță au nevoie de https.",
  "AiFailed": "Solicitarea a eșuat.",
  "AiUsageSetting": "Limitele AI: citiți conectările Claude Code / OpenCode",
- "AiUsageSettingHelp": "Dezactivat în mod implicit: Dockhaven nu atinge tastele de conectare ale altor aplicații. Când este activat, widgetul AI limits citește numai fișierele de conectare locale ale lui Claude Code (~/.claude) și OpenCode și trimite cheia numai propriului furnizor (Anthropic, OpenCode). Nimic nu este scris sau stocat."
+ "AiUsageSettingHelp": "Dezactivat în mod implicit: Dockhaven nu atinge tastele de conectare ale altor aplicații. Când este activat, widgetul AI limits citește numai fișierele de conectare locale ale lui Claude Code (~/.claude) și OpenCode și trimite cheia numai propriului furnizor (Anthropic, OpenCode). Nimic nu este scris sau stocat.",
+ "AiDestination": "Va fi trimis la: {0}",
+ "AiKeyHost": "Adresa nu este cea pentru care a fost salvată această cheie. Salvați din nou cheia pentru această adresă."
 }

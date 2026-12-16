@@ -25,3 +25,7 @@ Report it privately through GitHub: **Security → Report a vulnerability** on t
 ## MCP server (1.1.9)
 
 Off by default. When on, the running dock listens on a named pipe that only the current Windows user can open (network clients are denied); there is no TCP port. Each tool is off until switched on in Settings; actions can ask first; reading notification text always asks. There is no tool that runs a command or opens a path or web address; tools take ids from lists Dockhaven produced. Messages are capped (16 KB in, 64 KB out). The log keeps tool names only. See `docs/MCP.md` and `docs/THREAT_MODEL_1.1.9.md`.
+
+## 1.1.9 review
+
+The findings table for 1.1.9 (MCP server, Ask AI, imported settings) is in [docs/security-review-1.1.9.md](docs/security-review-1.1.9.md). Ask AI stores its key encrypted (DPAPI) bound to the address it was saved for, outside backups; a restored backup never switches on the MCP server or Ask AI.

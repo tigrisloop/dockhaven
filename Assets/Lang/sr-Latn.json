@@ -1561,5 +1561,7 @@
  "AiBadAddress": "Adresa nije važeća. Daljinskim uslugama je potreban https.",
  "AiFailed": "Zahtev nije uspeo.",
  "AiUsageSetting": "Ograničenja AI: pročitajte prijavu kod Claudea/OpenCode",
- "AiUsageSettingHelp": "Podrazumevano isključeno: Dockhaven ne dodiruje tastere za prijavu drugih aplikacija. Kada je uključen, AI limits vidžet čita samo Claude Code-ove (~/.claude) i OpenCode-ove lokalne datoteke za prijavu i šalje ključ samo svom sopstvenom dobavljaču (Anthropic, OpenCode). Ništa nije zapisano niti sačuvano."
+ "AiUsageSettingHelp": "Podrazumevano isključeno: Dockhaven ne dodiruje tastere za prijavu drugih aplikacija. Kada je uključen, AI limits vidžet čita samo Claude Code-ove (~/.claude) i OpenCode-ove lokalne datoteke za prijavu i šalje ključ samo svom sopstvenom dobavljaču (Anthropic, OpenCode). Ništa nije zapisano niti sačuvano.",
+ "AiDestination": "Biće poslato na: {0}",
+ "AiKeyHost": "Adresa nije ona za koju je ovaj ključ sačuvan. Ponovo sačuvajte ključ za ovu adresu."
 }

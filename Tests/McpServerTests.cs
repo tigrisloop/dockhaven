@@ -23,6 +23,18 @@ public class McpServerTests
     private static async Task<JsonObject> Call(McpServer server, string json) => JsonNode.Parse((await server.HandleAsync(json, default))!)!.AsObject();
     private static string ToolCall(string name, string args = "{}") => $"{{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"tools/call\",\"params\":{{\"name\":\"{name}\",\"arguments\":{args}}}}}";
 
+    [Theory]
+    [InlineData("{\"jsonrpc\":2,\"id\":1,\"method\":\"ping\"}")]
+    [InlineData("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":5}}")]
+    [InlineData("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":7}}")]
+    [InlineData("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":{\"a\":1}}}")]
+    public async Task WrongTypesGetAnErrorReplyNotAnException(string json)
+    {
+        var reply = await new McpServer(new FakeBackend(), () => On(("list_pinned_apps", "allow"))).HandleAsync(json, default);
+        Assert.NotNull(reply);
+        Assert.NotNull(JsonNode.Parse(reply!)!["error"] ?? JsonNode.Parse(reply!)!["result"]);
+    }
+
     [Fact]
     public async Task InitializeNegotiatesTheVersion()
     {

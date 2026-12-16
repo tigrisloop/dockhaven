@@ -1540,5 +1540,7 @@
  "AiBadAddress": "アドレスが無効です。リモート サービスには https が必要です。",
  "AiFailed": "リクエストは失敗しました。",
  "AiUsageSetting": "AI の制限: クロード コードの読み取り / OpenCode サインイン",
- "AiUsageSettingHelp": "デフォルトではオフ: Dockhaven は他のアプリのサインイン キーに触れません。オンの場合、AI 制限ウィジェットはクロード コード (~/.claude) と OpenCode のローカル サインイン ファイルのみを読み取り、キーを独自のプロバイダー (Anthropic、OpenCode) にのみ送信します。何も書き込まれたり保存されたりしません。"
+ "AiUsageSettingHelp": "デフォルトではオフ: Dockhaven は他のアプリのサインイン キーに触れません。オンの場合、AI 制限ウィジェットはクロード コード (~/.claude) と OpenCode のローカル サインイン ファイルのみを読み取り、キーを独自のプロバイダー (Anthropic、OpenCode) にのみ送信します。何も書き込まれたり保存されたりしません。",
+ "AiDestination": "送信先: {0}",
+ "AiKeyHost": "このアドレスは、このキーが保存されたアドレスではありません。このアドレスのキーを再度保存します。"
 }

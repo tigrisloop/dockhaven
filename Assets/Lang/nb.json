@@ -1550,5 +1550,7 @@
  "AiBadAddress": "Adressen er ikke gyldig. Eksterne tjenester trenger https.",
  "AiFailed": "Forespørselen mislyktes.",
  "AiUsageSetting": "AI-grenser: les Claude Code / OpenCode-pålogginger",
- "AiUsageSettingHelp": "Av som standard: Dockhaven berører ikke andre appers påloggingsnøkler. Når den er på, leser AI limits-widgeten bare Claude Codes (~/.claude) og OpenCodes lokale påloggingsfiler og sender nøkkelen kun til sin egen leverandør (Anthropic, OpenCode). Ingenting er skrevet eller lagret."
+ "AiUsageSettingHelp": "Av som standard: Dockhaven berører ikke andre appers påloggingsnøkler. Når den er på, leser AI limits-widgeten bare Claude Codes (~/.claude) og OpenCodes lokale påloggingsfiler og sender nøkkelen kun til sin egen leverandør (Anthropic, OpenCode). Ingenting er skrevet eller lagret.",
+ "AiDestination": "Vil bli sendt til: {0}",
+ "AiKeyHost": "Adressen er ikke den denne nøkkelen ble lagret for. Lagre nøkkelen igjen for denne adressen."
 }

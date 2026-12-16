@@ -1541,5 +1541,7 @@
  "AiBadAddress": "Alamatnya tidak valid. Layanan jarak jauh memerlukan https.",
  "AiFailed": "Permintaan gagal.",
  "AiUsageSetting": "Batasan AI: baca proses masuk Kode Claude / OpenCode",
- "AiUsageSettingHelp": "Nonaktif secara default: Dockhaven tidak menyentuh kunci masuk aplikasi lain. Saat aktif, widget batas AI hanya membaca file masuk lokal Claude Code (~/.claude) dan OpenCode dan mengirimkan kunci hanya ke penyedianya sendiri (Anthropic, OpenCode). Tidak ada yang ditulis atau disimpan."
+ "AiUsageSettingHelp": "Nonaktif secara default: Dockhaven tidak menyentuh kunci masuk aplikasi lain. Saat aktif, widget batas AI hanya membaca file masuk lokal Claude Code (~/.claude) dan OpenCode dan mengirimkan kunci hanya ke penyedianya sendiri (Anthropic, OpenCode). Tidak ada yang ditulis atau disimpan.",
+ "AiDestination": "Akan dikirim ke: {0}",
+ "AiKeyHost": "Alamatnya bukanlah alamat tempat kunci ini disimpan. Simpan lagi kunci untuk alamat ini."
 }
