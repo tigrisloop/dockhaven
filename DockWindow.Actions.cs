@@ -61,6 +61,9 @@ internal sealed partial class DockWindow
         Add(displayMenu, Profile?.PinsOnly == true ? _app.T("Show running apps", "إظهار التطبيقات قيد التشغيل")
             : _app.T("Show pinned apps only", "عرض التطبيقات المثبتة فقط"),
             () => SaveProfile(DockEdge, IconSize, Profile?.PinsOnly != true));
+        if (Profile is not null)
+            Add(displayMenu, AutoHideOn ? _app.T("Do not hide this dock", "عدم إخفاء هذا الشريط") : _app.T("Hide this dock automatically", "إخفاء هذا الشريط تلقائيًا"),
+                () => _app.Change(() => Prefs.MonitorDocks[Display.Key] = Profile with { AutoHide = !AutoHideOn }));
         if (Profile is null)
             Add(displayMenu, _app.T("Use separate pins", "استخدام اختصارات منفصلة"), () => SaveProfile(DockEdge, IconSize));
         else
@@ -116,7 +119,7 @@ internal sealed partial class DockWindow
     }
 
     private void SaveProfile(Edge edge, int size, bool? pinsOnly = null) => _app.Change(() =>
-        Prefs.MonitorDocks[Display.Key] = new(edge, size, [.. DockPins], pinsOnly ?? Profile?.PinsOnly ?? false));
+        Prefs.MonitorDocks[Display.Key] = new(edge, size, [.. DockPins], pinsOnly ?? Profile?.PinsOnly ?? false, Profile?.AutoHide));
 
     private void BuildAppMenu(ContextMenu menu, Pin pin, bool pinned)
     {
