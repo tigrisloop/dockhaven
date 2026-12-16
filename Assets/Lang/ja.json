@@ -1453,5 +1453,10 @@
  "QuickStrip": "クイック検索の情報ストリップ",
  "QuickStripHelp": "クイック検索ボックスが空の場合、天気、音楽再生 (再生/一時停止あり)、次の祈りの時間を表示します。結果が表示されると非表示になります。",
  "AzkarCount": "{0}回",
- "AzkarSourceHisn": "ヒスン・アル・ムスリム (アラビア語、MIT)"
+ "AzkarSourceHisn": "ヒスン・アル・ムスリム (アラビア語、MIT)",
+ "BatteryLaptop": "このパソコン",
+ "BatteryLowAlert": "{0}: バッテリー残量は {1}%",
+ "LowBatteryAlert": "バッテリー残量低下アラート",
+ "LowBatteryAlertHelp": "PC または Bluetooth デバイスがこのレベルに低下すると、一度通知されます (充電されるまで通知されません)。",
+ "LowBatteryOff": "オフ"
 }

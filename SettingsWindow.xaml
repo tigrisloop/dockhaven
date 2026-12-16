@@ -273,6 +273,11 @@
                                           AutomationProperties.Name="{local:Loc AccentFromWallpaper}" AutomationProperties.HelpText="{local:Loc AccentFromWallpaperHelp}" />
                                 <TextBlock Text="{local:Loc AccentFromWallpaper}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc AccentFromWallpaperHelp}" />
                             </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc LowBatteryAlert}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc LowBatteryAlertHelp}" />
+                                <TextBlock Text="{local:Loc LowBatteryAlertHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,6" />
+                                <ComboBox x:Name="LowBatteryBox" HorizontalAlignment="Left" MinWidth="160" AutomationProperties.Name="{local:Loc LowBatteryAlert}" />
+                            </StackPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="QuickStripToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
                                           AutomationProperties.Name="{local:Loc QuickStrip}" AutomationProperties.HelpText="{local:Loc QuickStripHelp}" />

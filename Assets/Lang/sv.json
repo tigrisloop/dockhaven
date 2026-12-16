@@ -1463,5 +1463,10 @@
  "QuickStrip": "Inforemsa i snabbsökning",
  "QuickStripHelp": "Visar vädret, musiken som spelas (med uppspelning/paus) och nästa bönestund medan snabbsökningsrutan är tom. Det gömmer sig när resultat visas.",
  "AzkarCount": "{0} gånger",
- "AzkarSourceHisn": "Hisn al-Muslim (Seen Arabic, MIT)"
+ "AzkarSourceHisn": "Hisn al-Muslim (Seen Arabic, MIT)",
+ "BatteryLaptop": "Denna PC",
+ "BatteryLowAlert": "{0}: batteri vid {1}%",
+ "LowBatteryAlert": "Varning för lågt batteri",
+ "LowBatteryAlertHelp": "Meddelar dig en gång när datorn eller en Bluetooth-enhet faller till denna nivå (inte igen förrän den har laddats).",
+ "LowBatteryOff": "Av"
 }

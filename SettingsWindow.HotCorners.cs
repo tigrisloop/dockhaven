@@ -10,6 +10,24 @@ namespace Dockhaven;
 public partial class SettingsWindow
 {
     private bool _fillingHotCorners;
+    private static readonly int[] LowBatteryLevels = [0, 10, 15, 20, 30];
+
+    private void ShowLowBattery()
+    {
+        _fillingHotCorners = true;
+        LowBatteryBox.Items.Clear();
+        foreach (var level in LowBatteryLevels) LowBatteryBox.Items.Add(level == 0 ? UiText.Get("LowBatteryOff") : level + "%");
+        LowBatteryBox.SelectedIndex = Math.Max(0, Array.IndexOf(LowBatteryLevels, _preferences.Current.LowBatteryAlert));
+        LowBatteryBox.SelectionChanged -= LowBatteryChanged;
+        LowBatteryBox.SelectionChanged += LowBatteryChanged;
+        _fillingHotCorners = false;
+    }
+
+    private void LowBatteryChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_fillingHotCorners || LowBatteryBox.SelectedIndex < 0) return;
+        _preferences.Save(_preferences.Current with { LowBatteryAlert = LowBatteryLevels[LowBatteryBox.SelectedIndex] });
+    }
 
     private HotCornerSettings HotCornerNow => _preferences.Current.HotCorners ?? new HotCornerSettings();
 

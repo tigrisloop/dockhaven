@@ -1463,5 +1463,10 @@
  "QuickStrip": "Információs sáv a Gyorskeresésben",
  "QuickStripHelp": "Megjeleníti az időjárást, a zenét (lejátszás/szünet mellett) és a következő imaidőt, amíg a Gyorskereső mező üres. Az eredmények megjelenésekor elrejti.",
  "AzkarCount": "{0} alkalommal",
- "AzkarSourceHisn": "Hisn al-Muslim (látható arab, MIT)"
+ "AzkarSourceHisn": "Hisn al-Muslim (látható arab, MIT)",
+ "BatteryLaptop": "Ez a PC",
+ "BatteryLowAlert": "{0}: az akkumulátor {1}%-on",
+ "LowBatteryAlert": "Alacsony akkumulátor riasztás",
+ "LowBatteryAlertHelp": "Egyszer jelzi, ha a számítógép vagy egy Bluetooth-eszköz erre a szintre esik (nem újra, amíg fel nem töltött).",
+ "LowBatteryOff": "Ki"
 }

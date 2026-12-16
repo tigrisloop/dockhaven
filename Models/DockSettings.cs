@@ -162,7 +162,9 @@ public sealed record DockSettings(
     // The accent follows the album art while music plays. Off by default; the wallpaper accent or the normal accent comes back when it stops.
     bool MusicTint = false,
     // Quick Search shows a strip with the weather, the music playing and the next prayer while the box is empty. Off by default.
-    bool QuickSearchStrip = false)
+    bool QuickSearchStrip = false,
+    // A message when a device battery (laptop, Bluetooth) falls to this percent. 0 = off (default).
+    int LowBatteryAlert = 0)
 {
     /// <summary>Animations as they really run: off while the battery saver is active.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

@@ -1463,5 +1463,10 @@
  "QuickStrip": "Pikahaun tietonauha",
  "QuickStripHelp": "Näyttää sään, soivan musiikin (toisto/tauko) ja seuraavan rukousajan pikahakukentän ollessa tyhjä. Se piiloutuu, kun tulokset näkyvät.",
  "AzkarCount": "{0} kertaa",
- "AzkarSourceHisn": "Hisn al-Muslim (nähty arabiaksi, MIT)"
+ "AzkarSourceHisn": "Hisn al-Muslim (nähty arabiaksi, MIT)",
+ "BatteryLaptop": "Tämä PC",
+ "BatteryLowAlert": "{0}: akku {1} %",
+ "LowBatteryAlert": "Alhaisen akun varoitus",
+ "LowBatteryAlertHelp": "Kertoo, kun tietokone tai Bluetooth-laite laskee tälle tasolle (ei uudelleen ennen kuin se on latautunut).",
+ "LowBatteryOff": "Pois päältä"
 }

@@ -1453,5 +1453,10 @@
  "QuickStrip": "快速搜尋中的資訊條",
  "QuickStripHelp": "當快速搜尋框為空時，顯示天氣、正在播放的音樂（有播放/暫停）和下一個祈禱時間。結果出現時它會隱藏。",
  "AzkarCount": "{0}次",
- "AzkarSourceHisn": "Hisn al-Muslim（見阿拉伯語，麻省理工學院）"
+ "AzkarSourceHisn": "Hisn al-Muslim（見阿拉伯語，麻省理工學院）",
+ "BatteryLaptop": "這台電腦",
+ "BatteryLowAlert": "{0}：電池電量為 {1}%",
+ "LowBatteryAlert": "低電量警報",
+ "LowBatteryAlertHelp": "當電腦或藍牙裝置降至此等級時，會告訴您一次（充電後才會再次通知）。",
+ "LowBatteryOff": "離開"
 }

@@ -1464,5 +1464,10 @@
  "QuickStrip": "Faixa de informações na Pesquisa rápida",
  "QuickStripHelp": "Mostra o clima, a música tocando (com play/pause) e o próximo horário de oração enquanto a caixa de Pesquisa Rápida está vazia. Ele se esconde quando os resultados aparecem.",
  "AzkarCount": "{0} vezes",
- "AzkarSourceHisn": "Hisn al-Muslim (visto em árabe, MIT)"
+ "AzkarSourceHisn": "Hisn al-Muslim (visto em árabe, MIT)",
+ "BatteryLaptop": "Este PC",
+ "BatteryLowAlert": "{0}: bateria em {1}%",
+ "LowBatteryAlert": "Alerta de bateria fraca",
+ "LowBatteryAlertHelp": "Informa uma vez quando o PC ou um dispositivo Bluetooth cai para esse nível (não novamente até que seja carregado).",
+ "LowBatteryOff": "Desligado"
 }

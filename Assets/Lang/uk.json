@@ -1485,5 +1485,10 @@
  "QuickStrip": "Інформаційна стрічка в швидкому пошуку",
  "QuickStripHelp": "Показує погоду, музику, що грає (з відтворенням/паузою) і час наступної молитви, поки поле швидкого пошуку порожнє. Він ховається, коли з’являються результати.",
  "AzkarCount": "{0} разів",
- "AzkarSourceHisn": "Hisn al-Muslim (Seen Arabic, MIT)"
+ "AzkarSourceHisn": "Hisn al-Muslim (Seen Arabic, MIT)",
+ "BatteryLaptop": "Цей ПК",
+ "BatteryLowAlert": "{0}: акумулятор на {1}%",
+ "LowBatteryAlert": "Сповіщення про низький заряд батареї",
+ "LowBatteryAlertHelp": "Повідомляє вас один раз, коли ПК або пристрій Bluetooth падає до цього рівня (не знову, доки він не зарядиться).",
+ "LowBatteryOff": "Вимкнено"
 }

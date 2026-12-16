@@ -1453,5 +1453,10 @@
  "QuickStrip": "빠른 검색의 정보 스트립",
  "QuickStripHelp": "빠른 검색 상자가 비어 있는 동안 날씨, 음악 재생(재생/일시 정지 포함) 및 다음 기도 시간을 표시합니다. 결과가 나타나면 숨겨집니다.",
  "AzkarCount": "{0}회",
- "AzkarSourceHisn": "Hisn al-Muslim (아랍어, MIT)"
+ "AzkarSourceHisn": "Hisn al-Muslim (아랍어, MIT)",
+ "BatteryLaptop": "이 PC",
+ "BatteryLowAlert": "{0}: {1}%의 배터리",
+ "LowBatteryAlert": "배터리 부족 경고",
+ "LowBatteryAlertHelp": "PC 또는 Bluetooth 장치가 이 수준으로 떨어지면 한 번 알려줍니다(충전될 때까지 다시는 알려주지 않음).",
+ "LowBatteryOff": "끄다"
 }

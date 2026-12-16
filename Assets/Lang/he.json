@@ -1471,5 +1471,10 @@
  "QuickStrip": "רצועת מידע בחיפוש מהיר",
  "QuickStripHelp": "מציג את מזג האוויר, המוזיקה המתנגנת (עם הפעלה/השהיה) ואת שעת התפילה הבאה כאשר תיבת החיפוש המהיר ריקה. זה מסתתר כאשר התוצאות מופיעות.",
  "AzkarCount": "{0} פעמים",
- "AzkarSourceHisn": "Hisn al-Muslim (Seen Arabic, MIT)"
+ "AzkarSourceHisn": "Hisn al-Muslim (Seen Arabic, MIT)",
+ "BatteryLaptop": "המחשב הזה",
+ "BatteryLowAlert": "{0}: סוללה ב-{1}%",
+ "LowBatteryAlert": "התראת סוללה חלשה",
+ "LowBatteryAlertHelp": "אומר לך פעם אחת כאשר המחשב האישי או התקן בלוטות' נופל לרמה זו (לא שוב עד שהוא נטען).",
+ "LowBatteryOff": "כבוי"
 }

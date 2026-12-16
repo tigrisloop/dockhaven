@@ -1474,5 +1474,10 @@
  "QuickStrip": "Traka s informacijama u brzom pretraživanju",
  "QuickStripHelp": "Prikazuje vrijeme, glazbu koja svira (s reprodukcijom/pauzom) i vrijeme sljedeće molitve dok je okvir za brzo pretraživanje prazan. Skriva se kada se pojave rezultati.",
  "AzkarCount": "{0} puta",
- "AzkarSourceHisn": "Hisn al-Muslim (gledano na arapskom, MIT)"
+ "AzkarSourceHisn": "Hisn al-Muslim (gledano na arapskom, MIT)",
+ "BatteryLaptop": "Ovaj PC",
+ "BatteryLowAlert": "{0}: baterija na {1}%",
+ "LowBatteryAlert": "Upozorenje o niskoj bateriji",
+ "LowBatteryAlertHelp": "Javlja vam jednom kada računalo ili Bluetooth uređaj padne na ovu razinu (ne ponovno dok se ne napuni).",
+ "LowBatteryOff": "Isključeno"
 }

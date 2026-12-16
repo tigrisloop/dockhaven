@@ -1474,5 +1474,10 @@
  "QuickStrip": "Bandă de informații în Căutare rapidă",
  "QuickStripHelp": "Afișează vremea, muzica redată (cu redare/pauză) și următoarea oră de rugăciune în timp ce caseta de căutare rapidă este goală. Se ascunde când apar rezultate.",
  "AzkarCount": "de {0} ori",
- "AzkarSourceHisn": "Hisn al-Muslim (Văzut în arabă, MIT)"
+ "AzkarSourceHisn": "Hisn al-Muslim (Văzut în arabă, MIT)",
+ "BatteryLaptop": "Acest PC",
+ "BatteryLowAlert": "{0}: baterie la {1}%",
+ "LowBatteryAlert": "Alertă baterie descărcată",
+ "LowBatteryAlertHelp": "Vă spune o dată când computerul sau un dispozitiv Bluetooth scade la acest nivel (nu din nou până când nu s-a încărcat).",
+ "LowBatteryOff": "Oprit"
 }

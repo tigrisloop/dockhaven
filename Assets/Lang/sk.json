@@ -1473,5 +1473,10 @@
  "QuickStrip": "Informačný pás v rýchlom vyhľadávaní",
  "QuickStripHelp": "Zobrazuje počasie, prehrávanú hudbu (s prehrávaním/pauzou) a čas nasledujúcej modlitby, kým je pole Rýchle vyhľadávanie prázdne. Keď sa objavia výsledky, skryje sa.",
  "AzkarCount": "{0}-krát",
- "AzkarSourceHisn": "Hisn al-Muslim (v arabčine, MIT)"
+ "AzkarSourceHisn": "Hisn al-Muslim (v arabčine, MIT)",
+ "BatteryLaptop": "Tento PC",
+ "BatteryLowAlert": "{0}: batéria na {1} %",
+ "LowBatteryAlert": "Upozornenie na slabú batériu",
+ "LowBatteryAlertHelp": "Informuje vás raz, keď počítač alebo zariadenie Bluetooth klesne na túto úroveň (nie znova, kým sa nenabije).",
+ "LowBatteryOff": "Vypnuté"
 }

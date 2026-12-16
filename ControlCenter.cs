@@ -229,7 +229,7 @@ public sealed partial class ControlCenter : EdgePanel
     {
         if (!_radios.HasBluetooth) return;
         IReadOnlyList<DeviceBattery> found;
-        try { found = await BluetoothBatteries.ReadAsync(); }
+        try { found = await DeviceBatteryHub.ReadAsync(); }
         catch (Exception ex) when (ex is COMException or InvalidOperationException or UnauthorizedAccessException) { found = []; }
         if (found.SequenceEqual(_devices)) return;
         _devices = found;
@@ -242,7 +242,7 @@ public sealed partial class ControlCenter : EdgePanel
         list.Children.Add(Ui.Text(UiText.Get("CcCard_devices"), 12.5, FontWeights.SemiBold));
         foreach (var device in _devices.Take(6))
         {
-            var icon = Ui.Icon(device.Kind switch { "mouse" => "IconMouse", "keyboard" => "IconKeyboard", "headphones" => "IconHeadphones", _ => "IconBluetooth" }, 15);
+            var icon = Ui.Icon(device.Kind switch { "mouse" => "IconMouse", "keyboard" => "IconKeyboard", "headphones" => "IconHeadphones", "laptop" => "IconBattery", _ => "IconBluetooth" }, 15);
             icon.Margin = new Thickness(0, 0, 10, 0);
             var name = Ui.Text(device.Name, 12, brushKey: "TextPrimary");
             name.TextTrimming = TextTrimming.CharacterEllipsis;

@@ -1474,5 +1474,10 @@
  "QuickStrip": "Greitosios paieškos informacijos juosta",
  "QuickStripHelp": "Rodo orą, grojančią muziką (su paleidimu / pristabdymu) ir kitą maldos laiką, kai greitosios paieškos laukelis tuščias. Pasirodžius rezultatams, jis pasislepia.",
  "AzkarCount": "{0} kartų",
- "AzkarSourceHisn": "Hisn al-Muslim (matytas arabų k., MIT)"
+ "AzkarSourceHisn": "Hisn al-Muslim (matytas arabų k., MIT)",
+ "BatteryLaptop": "Šis kompiuteris",
+ "BatteryLowAlert": "{0}: baterija {1} %",
+ "LowBatteryAlert": "Įspėjimas apie išsikrovusią bateriją",
+ "LowBatteryAlertHelp": "Vieną kartą praneša, kai kompiuteris arba „Bluetooth“ įrenginys nukrenta iki šio lygio (ne daugiau, kol neįsikraus).",
+ "LowBatteryOff": "Išjungta"
 }

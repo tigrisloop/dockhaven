@@ -1453,5 +1453,10 @@
  "QuickStrip": "แถบข้อมูลในการค้นหาด่วน",
  "QuickStripHelp": "แสดงสภาพอากาศ การเล่นเพลง (พร้อมเล่น/หยุดชั่วคราว) และเวลาละหมาดถัดไปในขณะที่ช่อง Quick Search ว่างเปล่า มันซ่อนไว้เมื่อผลลัพธ์ปรากฏขึ้น",
  "AzkarCount": "{0} ครั้ง",
- "AzkarSourceHisn": "Hisn al-Muslim (เห็นภาษาอาหรับ, MIT)"
+ "AzkarSourceHisn": "Hisn al-Muslim (เห็นภาษาอาหรับ, MIT)",
+ "BatteryLaptop": "พีซีเครื่องนี้",
+ "BatteryLowAlert": "{0}: แบตเตอรี่อยู่ที่ {1}%",
+ "LowBatteryAlert": "การแจ้งเตือนแบตเตอรี่ต่ำ",
+ "LowBatteryAlertHelp": "แจ้งให้คุณทราบหนึ่งครั้งเมื่อพีซีหรืออุปกรณ์ Bluetooth ตกลงถึงระดับนี้ (ไม่แจ้งอีกครั้งจนกว่าจะชาร์จเต็ม)",
+ "LowBatteryOff": "ปิด"
 }

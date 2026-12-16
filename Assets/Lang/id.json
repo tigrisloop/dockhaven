@@ -1454,5 +1454,10 @@
  "QuickStrip": "Strip info di Pencarian Cepat",
  "QuickStripHelp": "Menampilkan cuaca, musik yang diputar (dengan play/pause) dan waktu sholat berikutnya saat kotak Pencarian Cepat kosong. Itu bersembunyi ketika hasilnya muncul.",
  "AzkarCount": "{0} kali",
- "AzkarSourceHisn": "Hisn al-Muslim (Dilihat Arab, MIT)"
+ "AzkarSourceHisn": "Hisn al-Muslim (Dilihat Arab, MIT)",
+ "BatteryLaptop": "PC ini",
+ "BatteryLowAlert": "{0}: baterai pada {1}%",
+ "LowBatteryAlert": "Peringatan baterai lemah",
+ "LowBatteryAlertHelp": "Memberi tahu Anda sekali saat PC atau perangkat Bluetooth turun ke level ini (tidak lagi sampai dayanya terisi).",
+ "LowBatteryOff": "Mati"
 }

@@ -51,7 +51,7 @@ internal sealed class DeviceBatteryWidget : DeskWidget
     {
         if (_reading || !Host.IsLive || _list is not { } panel) return;
         _reading = true;
-        try { _devices = await BluetoothBatteries.ReadAsync(); }
+        try { _devices = await DeviceBatteryHub.ReadAsync(); }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or UnauthorizedAccessException or InvalidOperationException)
         {
             System.Diagnostics.Trace.TraceWarning("Bluetooth batteries: {0}", ex.Message);
@@ -73,6 +73,7 @@ internal sealed class DeviceBatteryWidget : DeskWidget
         "mouse" => "IconMouse",
         "keyboard" => "IconKeyboard",
         "headphones" => "IconHeadphones",
+        DeviceBatteryHub.LaptopKind => "IconBattery",
         _ => "IconBluetooth"
     };
 

@@ -429,6 +429,7 @@ public partial class App : Application
         _accentWatcher?.Dispose();
         _hotCorners?.Dispose();
         _musicTint?.Dispose();
+        _lowBattery?.Dispose();
         _exiting = true;
         SystemEvents.DisplaySettingsChanged -= DisplayChanged;
         SystemEvents.UserPreferenceChanged -= PreferenceChanged;

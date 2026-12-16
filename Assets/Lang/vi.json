@@ -1463,5 +1463,10 @@
  "QuickStrip": "Dải thông tin trong Tìm kiếm nhanh",
  "QuickStripHelp": "Hiển thị thời tiết, nhạc đang phát (có phát/tạm dừng) và thời gian cầu nguyện tiếp theo khi hộp Tìm kiếm nhanh trống. Nó ẩn khi kết quả xuất hiện.",
  "AzkarCount": "{0} lần",
- "AzkarSourceHisn": "Hisn al-Muslim (Xem tiếng Ả Rập, MIT)"
+ "AzkarSourceHisn": "Hisn al-Muslim (Xem tiếng Ả Rập, MIT)",
+ "BatteryLaptop": "Máy tính này",
+ "BatteryLowAlert": "{0}: pin ở mức {1}%",
+ "LowBatteryAlert": "Cảnh báo pin yếu",
+ "LowBatteryAlertHelp": "Thông báo cho bạn một lần khi PC hoặc thiết bị Bluetooth rơi xuống mức này (không báo lại cho đến khi sạc xong).",
+ "LowBatteryOff": "Tắt"
 }

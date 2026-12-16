@@ -1463,5 +1463,10 @@
  "QuickStrip": "Infostrimmel i Hurtigsøgning",
  "QuickStripHelp": "Viser vejret, musikken, der spilles (med afspilning/pause) og næste bedetid, mens hurtigsøgningsfeltet er tomt. Det skjuler sig, når resultaterne vises.",
  "AzkarCount": "{0} gange",
- "AzkarSourceHisn": "Hisn al-Muslim (Seen Arabic, MIT)"
+ "AzkarSourceHisn": "Hisn al-Muslim (Seen Arabic, MIT)",
+ "BatteryLaptop": "Denne pc",
+ "BatteryLowAlert": "{0}: batteri ved {1} %",
+ "LowBatteryAlert": "Advarsel om lavt batteri",
+ "LowBatteryAlertHelp": "Fortæller dig én gang, når pc'en eller en Bluetooth-enhed falder til dette niveau (ikke igen, før den er opladet).",
+ "LowBatteryOff": "Fra"
 }

@@ -73,3 +73,11 @@ Test host note: the full `dotnet test` run sometimes aborts with "Test host proc
 ### Phase 1 result
 
 Branch `v119-quick` merged into `release/1.1.9` (`ed1d80d`, --no-ff). Published portable `--check` on the merged tree (2026-12-16, temp data folder): `PASS all checks.` Built: 8, 9 (verses and Quran azkar only), 11, 16, 17, 19. Tests: 1032 pass (a run sometimes aborts with the pre-existing host crash; rerun).
+
+### Phase 2 (branch v119-medium), in progress
+
+**7 Device Battery Hub: built (partly).** `Services/Widgets/DeviceBatteryHub.cs`: one list = the laptop's own battery + Bluetooth devices from the existing `BluetoothBatteries` (no second Bluetooth reader). Used by the desktop Device Battery widget and the Control Center devices card (both now show the laptop too). Low-battery alert: Settings > Dock features > "Low battery alert" (Off/10/15/20/30 %, off by default); `LowBatteryTracker` gives one message per device per discharge (re-armed by charging or by rising 5+ points above the level; 4 tests); the message uses the existing HUD (the island only shows music, so I used the existing HUD card). A device that does not report a level is not listed (never a guessed number); the "battery not reported" line needs the Bluetooth reader to list those devices, which it does not today. NOT built: the phone entry (needs feature 3, the phone bridge). NOT tested on screen: needs a laptop on battery.
+
+**10 Icon progress bars: left out (decision).** ITaskbarList3 progress is write-only for the app that owns the window; Windows offers no supported call for another process to read it. The taskbar buttons do not expose progress through UI Automation on Windows 10 or 11 (no RangeValue pattern on them), and reading it any other way means injecting into Explorer, which the job forbids. Nothing was built.
+
+**20 Live scores widget: left out (decision).** Every score feed I know that needs no account and no key is either undocumented (ESPN's site API; its terms do not allow third-party apps) or restricted (TheSportsDB's free test key is for personal testing; football-data.org and API-Football need an account and key). The job forbids scraping sites whose terms forbid it and forbids creating accounts. If you pick a provider and make a free key, I can build it with the key kept in DPAPI.

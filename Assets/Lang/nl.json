@@ -1462,5 +1462,10 @@
  "QuickStrip": "Infostrook in Snel zoeken",
  "QuickStripHelp": "Toont het weer, de muziek die wordt afgespeeld (met afspelen/pauzeren) en de volgende gebedstijd terwijl het snelzoekvak leeg is. Het verbergt wanneer de resultaten verschijnen.",
  "AzkarCount": "{0} keer",
- "AzkarSourceHisn": "Hisn al-Muslim (Arabisch gezien, MIT)"
+ "AzkarSourceHisn": "Hisn al-Muslim (Arabisch gezien, MIT)",
+ "BatteryLaptop": "Deze pc",
+ "BatteryLowAlert": "{0}: batterij op {1}%",
+ "LowBatteryAlert": "Waarschuwing voor lage batterijspanning",
+ "LowBatteryAlertHelp": "Vertelt u één keer wanneer de pc of een Bluetooth-apparaat dit niveau bereikt (niet opnieuw voordat deze is opgeladen).",
+ "LowBatteryOff": "Uit"
 }
