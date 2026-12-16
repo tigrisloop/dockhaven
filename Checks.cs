@@ -21,6 +21,8 @@ internal static partial class Checks
         await CheckUsbToast(log);
         await CheckFileTransfers(log);
         await CheckWallpaperClicksPassThrough(log);
+        await CheckWorkspaces(app, log);
+        await CheckScenes(log);
         CheckAltTabRules(log);
         var cases = 0;
         foreach (var screen in new[]

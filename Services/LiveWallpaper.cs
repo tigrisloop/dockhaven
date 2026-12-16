@@ -65,6 +65,8 @@ internal static class LiveWallpaper
     /// <summary>The wallpaper window of the main display and whether its page has loaded (used by the desktop checks).</summary>
     internal static nint Handle => Main?.Handle ?? 0;
     internal static bool Ready => Main?.Ready == true;
+    /// <summary>True when a wallpaper window has drawn its first frame (used by the desktop checks).</summary>
+    internal static bool FrameShown => _surfaces.Any(s => s.Good);
     internal static bool BrowserStarted => Main?.View.CoreWebView2 is not null;
     public static bool UserPaused { get; private set; }
     /// <summary>Raised when a video turned out to be unplayable or slow, or a display came or went (the settings page refreshes).</summary>
