@@ -45,6 +45,13 @@ From reading the code at `e8b940c`. Island = `IslandWindow.cs` + `MainWindow.Isl
 
 1. Phase branches of 1.1.8 are not ancestors of `main` (history rewritten before release). I started from `main`, which holds the released 1.1.8.
 2. `--check` on the 1.1.9 portable build (2026-12-16, after features 11 and the hot corner engine): `PASS all checks.` 93 PASS, 2 SKIP (wallpaper click-through needs `DOCKHAVEN_TEST_VIDEO`; Task Manager did not open a window). It used a temp data folder; settings.json was byte-identical afterwards.
+3. Audio output switcher uses the undocumented `IPolicyConfig` COM interface (the only way to change the default output). It can break in a future Windows update; the switcher then does nothing and the Control Center is unaffected.
+4. Virtual desktops are switched with Win+Ctrl+Arrow key presses (no undocumented interface); desktops cannot be renamed.
+5. Left out: 10 (icon progress bars, no supported API), 20 (live scores, no free no-account source, your decision), 3/4/18 (phone bridge, ADR 0003), 14 (global menu, spike), 1 (Liquid Glass lens, not started).
+6. Azkar are Quran text only (your decision).
+7. Skills installed (mattpocock, gstack, pstack) and Inno Setup was already installed; the installer was built but not run.
+8. Restoring a backup removes the `Mcp` and `AskAi` settings from the file, so a user who restores their own 1.1.9 backup must switch them on again.
+9. Known, not fixed: the test host crash (also in 1.1.8) and the `CheckStableDockGlass` timing flake.
 
 ## Release log
 
