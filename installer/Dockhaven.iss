@@ -2,7 +2,7 @@
 ; startup entry and in-app updates. "Portable" only copies the program files to a folder you pick (no registry, no shortcuts).
 ; Silent runs install by default; add /PORTABLE=1 to copy the portable files. Build: ISCC.exe /DAppVersion=1.1.6 /DSourceDir="<self-contained publish folder>" /DOutDir="<output folder>" Dockhaven.iss
 #ifndef AppVersion
-  #define AppVersion "1.1.8"
+  #define AppVersion "1.1.9"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\publish"
