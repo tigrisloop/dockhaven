@@ -1447,5 +1447,7 @@
  "AzkarCopy": "Salin teks",
  "AzkarSource": "Teks Al-Quran Tanzil (tanzil.net)",
  "AzkarShowVerse": "Tunjukkan ayat",
- "AzkarShowAzkar": "Tunjukkan azkar"
+ "AzkarShowAzkar": "Tunjukkan azkar",
+ "MusicTint": "Warna mengikut muzik",
+ "MusicTintHelp": "Semasa muzik dimainkan, warna aksen datang daripada kulit album dan kembali apabila muzik berhenti. Teks kekal boleh dibaca (sekurang-kurangnya 4.5:1). Berfungsi dengan rupa Kaca."
 }

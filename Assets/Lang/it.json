@@ -1457,5 +1457,7 @@
  "AzkarCopy": "Copia il testo",
  "AzkarSource": "Testo del Corano di Tanzil (tanzil.net)",
  "AzkarShowVerse": "Mostra un verso",
- "AzkarShowAzkar": "Mostra l'azkar"
+ "AzkarShowAzkar": "Mostra l'azkar",
+ "MusicTint": "Il colore segue la musica",
+ "MusicTintHelp": "Durante la riproduzione della musica, il colore in risalto proviene dalla copertina dell'album e ritorna quando la musica si ferma. Il testo rimane leggibile (almeno 4,5:1). Funziona con l'aspetto Vetro."
 }

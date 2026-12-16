@@ -158,7 +158,9 @@ public sealed record DockSettings(
     // Looks imported from theme files (colours only; checked again every time the settings load). Null: none.
     IReadOnlyList<Dockhaven.Services.ThemeFile>? CustomThemes = null,
     // Hot corners: hold the pointer in a screen corner to run an action. Off by default. Null: off.
-    HotCornerSettings? HotCorners = null)
+    HotCornerSettings? HotCorners = null,
+    // The accent follows the album art while music plays. Off by default; the wallpaper accent or the normal accent comes back when it stops.
+    bool MusicTint = false)
 {
     /// <summary>Animations as they really run: off while the battery saver is active.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

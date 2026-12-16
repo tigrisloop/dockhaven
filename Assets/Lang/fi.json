@@ -1457,5 +1457,7 @@
  "AzkarCopy": "Kopioi teksti",
  "AzkarSource": "Tanzil Koraanin teksti (tanzil.net)",
  "AzkarShowVerse": "Näytä jae",
- "AzkarShowAzkar": "Näytä azkar"
+ "AzkarShowAzkar": "Näytä azkar",
+ "MusicTint": "Väri seuraa musiikkia",
+ "MusicTintHelp": "Musiikin toiston aikana korostusväri tulee albumin kannesta ja palaa takaisin, kun musiikki loppuu. Teksti pysyy luettavana (vähintään 4,5:1). Toimii Glass lookin kanssa."
 }

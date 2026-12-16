@@ -159,6 +159,7 @@ public partial class SettingsWindow : Window
         ScreenTextHotkeyToggle.IsChecked = settings.ScreenTextHotkey;
         BluetoothToastToggle.IsChecked = settings.BluetoothToast;
         AccentFromWallpaperToggle.IsChecked = settings.AccentFromWallpaper;
+        MusicTintToggle.IsChecked = settings.MusicTint;
         ModernAppIconsToggle.IsChecked = settings.ModernAppIcons;
         ShowSunStatus();
         PrayerAzanToggle.IsChecked = settings.PrayerAzan;
@@ -350,6 +351,7 @@ public partial class SettingsWindow : Window
             BluetoothToast = Pick(BluetoothToastToggle.IsChecked == true, shown.BluetoothToast, now.BluetoothToast),
             ModernAppIcons = Pick(ModernAppIconsToggle.IsChecked == true, shown.ModernAppIcons, now.ModernAppIcons),
             AccentFromWallpaper = Pick(AccentFromWallpaperToggle.IsChecked == true, shown.AccentFromWallpaper, now.AccentFromWallpaper),
+            MusicTint = Pick(MusicTintToggle.IsChecked == true, shown.MusicTint, now.MusicTint),
             BatterySaver = Pick(BatterySaverToggle.IsChecked == true, shown.BatterySaver, now.BatterySaver),
             BatterySaverAuto = Pick(BatterySaverAutoToggle.IsChecked == true, shown.BatterySaverAuto, now.BatterySaverAuto),
             UseWindowsStart = Pick(WindowsStartChoice.IsChecked == true, shown.UseWindowsStart, now.UseWindowsStart),

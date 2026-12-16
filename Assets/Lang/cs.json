@@ -1468,5 +1468,7 @@
  "AzkarCopy": "Zkopírujte text",
  "AzkarSource": "Text Tanzil Koránu (tanzil.net)",
  "AzkarShowVerse": "Ukaž verš",
- "AzkarShowAzkar": "Ukaž azkar"
+ "AzkarShowAzkar": "Ukaž azkar",
+ "MusicTint": "Barva následuje hudbu",
+ "MusicTintHelp": "Zatímco hudba hraje, zvýrazňující barva vychází z obalu alba a vrací se, když hudba ustane. Text zůstane čitelný (alespoň 4,5:1). Pracuje se vzhledem skla."
 }

@@ -1458,5 +1458,7 @@
  "AzkarCopy": "Kopieren Sie den Text",
  "AzkarSource": "Tanzil Korantext (tanzil.net)",
  "AzkarShowVerse": "Zeigen Sie einen Vers",
- "AzkarShowAzkar": "Zeigen Sie den Azkar"
+ "AzkarShowAzkar": "Zeigen Sie den Azkar",
+ "MusicTint": "Die Farbe folgt der Musik",
+ "MusicTintHelp": "Während Musik abgespielt wird, kommt die Akzentfarbe vom Albumcover und geht zurück, wenn die Musik stoppt. Der Text bleibt lesbar (mindestens 4,5:1). Funktioniert mit dem Glas-Look."
 }

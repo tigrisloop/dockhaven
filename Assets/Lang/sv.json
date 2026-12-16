@@ -1457,5 +1457,7 @@
  "AzkarCopy": "Kopiera texten",
  "AzkarSource": "Tanzil Korantext (tanzil.net)",
  "AzkarShowVerse": "Visa en vers",
- "AzkarShowAzkar": "Visa azkaren"
+ "AzkarShowAzkar": "Visa azkaren",
+ "MusicTint": "Färg följer musiken",
+ "MusicTintHelp": "Medan musik spelas kommer accentfärgen från skivomslaget och går tillbaka när musiken slutar. Texten förblir läsbar (minst 4,5:1). Fungerar med glaslooken."
 }

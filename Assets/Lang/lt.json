@@ -1468,5 +1468,7 @@
  "AzkarCopy": "Nukopijuokite tekstą",
  "AzkarSource": "Tanzilo Korano tekstas (tanzil.net)",
  "AzkarShowVerse": "Parodyk eilėraštį",
- "AzkarShowAzkar": "Parodyk azkarą"
+ "AzkarShowAzkar": "Parodyk azkarą",
+ "MusicTint": "Spalva seka muziką",
+ "MusicTintHelp": "Kai muzika groja, akcento spalva atsiranda iš albumo viršelio ir grįžta, kai muzika nutrūksta. Tekstas lieka įskaitomas (bent 4,5:1). Veikia su Glass išvaizda."
 }

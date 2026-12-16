@@ -1448,5 +1448,7 @@
  "AzkarCopy": "复制文本",
  "AzkarSource": "坦齐尔古兰经文本 (tanzil.net)",
  "AzkarShowVerse": "显示一首诗",
- "AzkarShowAzkar": "显示阿兹卡"
+ "AzkarShowAzkar": "显示阿兹卡",
+ "MusicTint": "色彩跟随音乐",
+ "MusicTintHelp": "当音乐播放时，强调色来自专辑封面，并在音乐停止时恢复。文本保持可读（至少 4.5:1）。适用于玻璃外观。"
 }

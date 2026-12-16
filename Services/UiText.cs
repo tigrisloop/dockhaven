@@ -636,6 +636,8 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["AzkarSource"] = ("Tanzil Kuran metni (tanzil.net)", "Tanzil Quran text (tanzil.net)"),
             ["AzkarShowVerse"] = ("Âyet göster", "Show a verse"),
             ["AzkarShowAzkar"] = ("Ezkârı göster", "Show the azkar"),
+            ["MusicTint"] = ("Müziğe göre renk", "Colour follows the music"),
+            ["MusicTintHelp"] = ("Müzik çalarken vurgu rengi albüm kapağından alınır; müzik durunca eski renge döner. Yazı okunaklı kalır (en az 4,5:1). Cam görünümüyle çalışır.", "While music plays, the accent colour comes from the album cover and goes back when the music stops. Text stays readable (at least 4.5:1). Works with the Glass look."),
             ["HotCorners"] = ("Sıcak köşeler", "Hot corners"),
             ["HotCornersHelp"] = ("İmleci bir ekran köşesinde bekletince bir eylem çalışır. Sürüklerken ve tam ekran uygulamada çalışmaz.", "Hold the pointer in a screen corner to run an action. It does nothing while you drag or while a full-screen app is in front."),
             ["HotCornersOn"] = ("Sıcak köşeleri aç", "Turn on hot corners"),

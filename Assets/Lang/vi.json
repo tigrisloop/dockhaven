@@ -1457,5 +1457,7 @@
  "AzkarCopy": "Sao chép văn bản",
  "AzkarSource": "Văn bản Kinh Qur'an của Tanzania (tanzil.net)",
  "AzkarShowVerse": "Hiển thị một câu thơ",
- "AzkarShowAzkar": "Hiển thị azkar"
+ "AzkarShowAzkar": "Hiển thị azkar",
+ "MusicTint": "Màu sắc theo điệu nhạc",
+ "MusicTintHelp": "Trong khi nhạc phát, màu nhấn sẽ xuất hiện trên bìa album và trở lại khi nhạc dừng. Văn bản vẫn có thể đọc được (ít nhất là 4,5:1). Hoạt động với giao diện Glass."
 }

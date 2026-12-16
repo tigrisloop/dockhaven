@@ -1447,5 +1447,7 @@
  "AzkarCopy": "テキストをコピーする",
  "AzkarSource": "タンジル コーラン テキスト (tanzil.net)",
  "AzkarShowVerse": "詩を表示する",
- "AzkarShowAzkar": "アズカルを見せる"
+ "AzkarShowAzkar": "アズカルを見せる",
+ "MusicTint": "色は音楽に従う",
+ "MusicTintHelp": "音楽の再生中、アクセントカラーはアルバムカバーから来て、音楽が停止すると元に戻ります。テキストは読みやすいままです (少なくとも 4.5:1)。 Glass の外観で動作します。"
 }

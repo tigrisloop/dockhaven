@@ -273,6 +273,11 @@
                                           AutomationProperties.Name="{local:Loc AccentFromWallpaper}" AutomationProperties.HelpText="{local:Loc AccentFromWallpaperHelp}" />
                                 <TextBlock Text="{local:Loc AccentFromWallpaper}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc AccentFromWallpaperHelp}" />
                             </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="MusicTintToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc MusicTint}" AutomationProperties.HelpText="{local:Loc MusicTintHelp}" />
+                                <TextBlock Text="{local:Loc MusicTint}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc MusicTintHelp}" />
+                            </DockPanel></Border>
                             <Border Style="{StaticResource SettingsChoiceRow}"><StackPanel>
                                 <DockPanel Margin="0,0,0,6">
                                     <Button DockPanel.Dock="Right" Content="{local:Loc ShuffleTheme}" Style="{StaticResource SettingsButton}"

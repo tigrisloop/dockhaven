@@ -1457,5 +1457,7 @@
  "AzkarCopy": "Másolja ki a szöveget",
  "AzkarSource": "Tanzil Korán szövege (tanzil.net)",
  "AzkarShowVerse": "Mutass egy verset",
- "AzkarShowAzkar": "Mutasd meg az azkart"
+ "AzkarShowAzkar": "Mutasd meg az azkart",
+ "MusicTint": "A színek követik a zenét",
+ "MusicTintHelp": "Zene lejátszása közben a kiemelő szín az album borítójáról származik, és visszamegy, ha a zene leáll. A szöveg olvasható marad (legalább 4,5:1). Üveg megjelenéssel működik."
 }

@@ -428,6 +428,7 @@ public partial class App : Application
         _sunTheme?.Dispose();
         _accentWatcher?.Dispose();
         _hotCorners?.Dispose();
+        _musicTint?.Dispose();
         _exiting = true;
         SystemEvents.DisplaySettingsChanged -= DisplayChanged;
         SystemEvents.UserPreferenceChanged -= PreferenceChanged;

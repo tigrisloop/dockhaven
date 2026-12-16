@@ -1458,5 +1458,7 @@
  "AzkarCopy": "Copie o texto",
  "AzkarSource": "Texto do Alcorão de Tanzil (tanzil.net)",
  "AzkarShowVerse": "Mostre um versículo",
- "AzkarShowAzkar": "Mostre o azkar"
+ "AzkarShowAzkar": "Mostre o azkar",
+ "MusicTint": "A cor segue a música",
+ "MusicTintHelp": "Enquanto a música toca, a cor de destaque vem da capa do álbum e volta quando a música para. O texto permanece legível (pelo menos 4,5:1). Funciona com o visual Glass."
 }

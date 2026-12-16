@@ -1468,5 +1468,7 @@
  "AzkarCopy": "Kopirajte tekst",
  "AzkarSource": "Tanzil tekst Kur'ana (tanzil.net)",
  "AzkarShowVerse": "Pokaži stih",
- "AzkarShowAzkar": "Pokaži azkar"
+ "AzkarShowAzkar": "Pokaži azkar",
+ "MusicTint": "Boja prati muziku",
+ "MusicTintHelp": "Dok muzika svira, boja naglaska dolazi sa omota albuma i vraća se kada muzika prestane. Tekst ostaje čitljiv (najmanje 4,5:1). Radi sa staklenim izgledom."
 }
