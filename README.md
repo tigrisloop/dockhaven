@@ -17,7 +17,7 @@ Free · open source · no account · no telemetry
 [![Issues](https://img.shields.io/github/issues/tigrisloop/dockhaven)](https://github.com/tigrisloop/dockhaven/issues)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-Published Dockhaven 1.1.8 · **[Windows installer (Install or Portable)](https://github.com/tigrisloop/dockhaven/releases/download/v1.1.8/Dockhaven-Setup-1.1.8.exe)** · [All releases](https://github.com/tigrisloop/dockhaven/releases)
+Published Dockhaven 1.1.9 · **[Windows installer (Install or Portable)](https://github.com/tigrisloop/dockhaven/releases/download/v1.1.9/Dockhaven-Setup-1.1.9.exe)** · [All releases](https://github.com/tigrisloop/dockhaven/releases)
 
 **[Watch the full tour (3:04)](docs/media/dockhaven-tour.mp4?raw=true)** · [Features](#features) · [Install](#install) · [Build](#build-from-source) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
@@ -123,7 +123,16 @@ Shia (Ja'fari / Leva Institute Qum, University of Tehran) and Sunni (Muslim Worl
 Buttons, boxes, widget tiles and app icons have names for screen readers such as Narrator, and the keyboard reaches them: `Alt+Shift+D` puts the arrow keys and Tab on the dock, Enter and Space open things, the volume slider answers the arrow keys, and the All apps grid reads out each icon you reach. See [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) for the list and how to test it with Narrator.
 
 ### New in 1.1.9
-Hot corners, a radial menu (`Alt+Shift+R`), a virtual desktops overview, smart dock profiles, per-display auto-hide, an audio output switcher, a music-tinted dock, a keyboard layout widget, a Quran (Azkar) widget and a low battery alert. Two features connect to AI and are **off until you switch them on**: the **MCP server** (`Dockhaven.exe --mcp`, for Claude Desktop and Claude Code; every tool is off until you allow it, see [docs/MCP.md](docs/MCP.md)) and **Ask AI** (`Alt+Shift+A`: you see exactly what will be sent, then click Send; your own API key or a local server such as Ollama).
+- **Hot corners:** hold the pointer in a screen corner to open the launcher, show the desktop, the overview, Quick Search, the desktops view, the radial menu or lock the PC.
+- **Radial menu** (`Alt+Shift+R`): up to 8 items you choose (actions, workspaces, pinned programs).
+- **Desktops overview:** every virtual desktop and its windows in one view; click to switch.
+- **Smart dock profiles:** sets of pins chosen by hand, by display, Wi-Fi name or time of day. Per-display auto-hide for extra docks.
+- **Audio output switcher** in the Control Center, a **music-tinted dock** that follows the cover art, a **keyboard layout** widget, a **Quran (Azkar)** widget, a Quick Search strip with the next prayer and a **low battery alert**.
+- **Glass style Lens** (off by default): the dock edges bend what is behind them, with colour split and a bright rim; sliders in Settings. Classic glass stays the default.
+- **MCP server** (`Dockhaven.exe --mcp`, for Claude Desktop and Claude Code): every tool is off until you allow it, see [docs/MCP.md](docs/MCP.md).
+- **Ask AI** (`Alt+Shift+A`): you see exactly what will be sent, then click Send; your own API key or a local server such as Ollama.
+
+Everything new is **off until you switch it on**. Not in this release: phone notifications, clipboard sync and Edge Beam ([why](docs/adr/0003-phone-bridge.md)), a global menu bar, icon progress bars and live scores.
 
 ### Everything else
 - 40 languages, searchable in Settings and shown in their own names: English, Arabic (RTL), Turkish, Spanish, French, German, Portuguese, Russian, Persian (RTL), Urdu (RTL), Hindi, Indonesian, Chinese (Simplified), Japanese, Korean, Chinese (Traditional), Italian, Dutch, Polish, Ukrainian, Vietnamese, Thai, Hebrew (RTL), Malay, Bangla, Tamil, Swedish, Danish, Norwegian Bokmål, Finnish, Czech, Slovak, Romanian, Hungarian, Greek, Bulgarian, Croatian, Serbian (Latin), Slovenian and Lithuanian. **Russian was reviewed by a native speaker ([@aerewjk](https://github.com/aerewjk)); every other language except English, Arabic and Turkish is machine translated and needs native review**; [corrections are welcome](CONTRIBUTING.md#translations).
@@ -176,7 +185,7 @@ dotnet publish -c Release -p:PublishProfile=WindowsLightweight # needs the .NET 
 Build the installer with [Inno Setup 6](https://jrsoftware.org/isinfo.php):
 
 ```powershell
-ISCC.exe /DAppVersion=1.1.8 "/DSourceDir=<publish folder>" "/DOutDir=<output folder>" installer\Dockhaven.iss
+ISCC.exe /DAppVersion=1.1.9 "/DSourceDir=<publish folder>" "/DOutDir=<output folder>" installer\Dockhaven.iss
 ```
 
 ### Tests
@@ -200,8 +209,8 @@ The report ends with `PASS all checks` when everything works. Some checks need a
 Set the version in `Dockhaven.csproj`, `installer/Dockhaven.iss` and the `ISCC` line above, commit, then tag and push (the tag must match the version and point at a commit on `main`):
 
 ```powershell
-git tag -a v1.1.8 -m "Dockhaven 1.1.8"
-git push origin main v1.1.8
+git tag -a v1.1.9 -m "Dockhaven 1.1.9"
+git push origin main v1.1.9
 ```
 
 The [release workflow](.github/workflows/release.yml) compiles the installer from the self-contained build, runs the updater checks, and publishes the single setup file (installed or portable, chosen on its first page) to GitHub Releases. For a local portable copy, keep `Dockhaven.exe` and `Dockhaven Recovery.exe` together from the same build.
