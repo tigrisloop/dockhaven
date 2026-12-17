@@ -210,8 +210,8 @@ public partial class App : Application
         GlassQuality.Set(FeaturePreferences.Current.GlassQuality);
         SyncDisplays();
         ApplyOptions();
-        MemorySaver.Start(Dispatcher);
-        UsbStorage.StartWatching(Dispatcher);
+        // Not needed to show the dock: start 10 seconds later so the first seconds are spent on the dock itself.
+        AfterStartup(() => { MemorySaver.Start(Dispatcher); UsbStorage.StartWatching(Dispatcher); });
         if (!Smoke)
         {
             UsbToast.Attach(() => FeaturePreferences.Current.WidgetOptions.NotificationBanners);
@@ -221,6 +221,7 @@ public partial class App : Application
         {
             _reminder = new PrayerReminder(this);
             SessionPause.Start();
+            BackgroundPower.Follow(Dispatcher);
             RamadanHost.AskOncePerRamadan(this);
             StageMode.RecoverAfterCrash();
             _startKey = BindStartKey();
@@ -238,6 +239,15 @@ public partial class App : Application
             _ = Dispatcher.InvokeAsync(FinishUpdateRestartAsync, DispatcherPriority.ApplicationIdle);
         }
         if (!Smoke && ReleaseUpdate.IsRepository(ReleaseUpdate.Repository)) _ = CheckForUpdatesAfterStartupAsync();
+    }
+
+    /// <summary>Runs <paramref name="action"/> 10 seconds after start (at once in the self-test, which has no waiting time to spare).</summary>
+    private void AfterStartup(Action action)
+    {
+        if (Smoke) { action(); return; }
+        var timer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher) { Interval = TimeSpan.FromSeconds(10) };
+        timer.Tick += (_, _) => { timer.Stop(); if (!_exiting) action(); };
+        timer.Start();
     }
 
     private PrayerReminder? _reminder;

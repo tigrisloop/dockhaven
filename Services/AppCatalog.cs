@@ -107,6 +107,7 @@ public static class AppCatalog
         // Shell.Application needs a single-threaded apartment.
         var thread = new Thread(() =>
         {
+            BackgroundPower.EcoThisThread();
             try { done.SetResult(Remember(Read())); }
             catch (Exception ex) when (ex is COMException or InvalidCastException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
             {

@@ -22,8 +22,8 @@ public partial class MainWindow
     private bool _showingLiveDockGlass;
     private bool _dockExcludedFromCapture;
     private bool _lensMessageShown;
-    private byte[]? _lensPixels;
-    private LensSettings? _lensSettings;
+    private byte[]? _lensPixels, _scratchPixels;
+    private (LensSettings, Int32Rect, Rect, bool) _glassState;
 
     private double DockSurfaceCornerPixels(System.Windows.Media.CompositionTarget target) => DockSurface.CornerRadius.TopLeft * target.TransformToDevice.M11;
     private bool _maximizedBehindDock;
@@ -178,17 +178,21 @@ public partial class MainWindow
         var area = new Int32Rect(left, top, (int)Math.Ceiling(pixels.Right) - left, (int)Math.Ceiling(pixels.Bottom) - top);
         var lens = (_preferences.Current.GlassLens ?? new LensSettings()).Clean();
         var lensWhy = lens.Enabled ? LensMath.WhyNot(System.Windows.SystemParameters.HighContrast, PowerSaver.Active, GlassQuality.Effective == GlassLevel.Solid, true) : "off";
-        var sharp = lens.Enabled && lensWhy is null ? ScreenGlass.Copy(area) : null;
+        // One copy of the screen under the dock serves both looks. Nothing behind the dock changed (the usual idle case):
+        // keep the picture and spend no CPU or GPU (no blur, no new brush).
+        var sharp = ScreenGlass.Copy(area);
         if (sharp is not null)
         {
-            // Nothing behind the dock changed (the usual idle case): keep the picture, spend no GPU or CPU.
-            var raw = new byte[sharp.PixelWidth * sharp.PixelHeight * 4];
-            sharp.CopyPixels(raw, sharp.PixelWidth * 4, 0);
-            if (_showingLiveDockGlass && _lensPixels is not null && _lensPixels.AsSpan().SequenceEqual(raw) && _lensSettings == lens) return;
-            _lensPixels = raw; _lensSettings = lens;
+            var size = sharp.PixelWidth * sharp.PixelHeight * 4;
+            var state = (lens, area, location.Bounds, _maximizedBehindDock);
+            var fresh = _scratchPixels is { } scratch && scratch.Length == size ? scratch : new byte[size];
+            sharp.CopyPixels(fresh, sharp.PixelWidth * 4, 0);
+            if (_showingLiveDockGlass && _lensPixels is not null && _glassState == state && _lensPixels.AsSpan().SequenceEqual(fresh)) { _scratchPixels = fresh; return; }
+            _scratchPixels = _lensPixels; _lensPixels = fresh; _glassState = state;
         }
-        if (sharp is not null
-            && GlassLens.Render(sharp, lens, DockSurfaceCornerPixels(target), _maximizedBehindDock) is { } lensFrame)
+        var useLens = sharp is not null && lens.Enabled && lensWhy is null;
+        if (useLens
+            && GlassLens.Render(sharp!, lens, DockSurfaceCornerPixels(target), _maximizedBehindDock) is { } lensFrame)
         {
             var toDock = location.Matrix; toDock.Invert();
             var lensBrush = new ImageBrush(lensFrame) { ViewportUnits = BrushMappingMode.Absolute, Viewport = location.Bounds, Stretch = Stretch.Fill, Transform = new MatrixTransform(toDock) };
@@ -200,7 +204,8 @@ public partial class MainWindow
             return;
         }
         if (lens.Enabled && !_lensMessageShown) { _lensMessageShown = true; Widgets.Ui.ShowHud("IconApps", UiText.Get(lensWhy ?? "LensNoCapture")); } // falls back to the classic glass below
-        if (ScreenGlass.Capture(area, Color.FromArgb(_maximizedBehindDock ? (byte)0x98 : (byte)0x55, 12, 12, 19)) is not { } frame) return;
+        var veil = Color.FromArgb(_maximizedBehindDock ? (byte)0x98 : (byte)0x55, 12, 12, 19);
+        if ((sharp is not null ? ScreenGlass.Capture(sharp, veil) : ScreenGlass.Capture(area, veil)) is not { } frame) { _glassState = default; return; }
         var screenToDock = location.Matrix;
         screenToDock.Invert();
         var brush = new ImageBrush(frame)

@@ -57,7 +57,7 @@ internal static class ShellThumbnails
                 _started = true;
                 for (var i = 0; i < 2; i++)
                 {
-                    var thread = new Thread(Work) { IsBackground = true, Name = "Dockhaven thumbnails", Priority = ThreadPriority.BelowNormal };
+                    var thread = new Thread(() => { Dockhaven.Services.BackgroundPower.EcoThisThread(); Work(); }) { IsBackground = true, Name = "Dockhaven thumbnails", Priority = ThreadPriority.BelowNormal };
                     thread.SetApartmentState(ApartmentState.STA);
                     thread.Start();
                 }

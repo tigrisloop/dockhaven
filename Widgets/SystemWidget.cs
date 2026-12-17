@@ -137,7 +137,7 @@ public sealed class SystemWidget : DockWidget
             {
                 _topBusy = true;
                 var sampler = _cpuSampler;
-                _ = Task.Run(() => (Apps: sampler.Sample(TopAppCount), sampler.UpdatedAt)).ContinueWith(done =>
+                _ = BackgroundPower.Run(() => (Apps: sampler.Sample(TopAppCount), sampler.UpdatedAt)).ContinueWith(done =>
                 {
                     _topBusy = false;
                     if (done.IsFaulted) return;

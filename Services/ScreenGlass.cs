@@ -23,7 +23,13 @@ internal static class ScreenGlass
     {
         if (area.Width < Shrink || area.Height < Shrink) return null;
         var sharp = Copy(area);
-        if (sharp is null) return null;
+        return sharp is null ? null : Capture(sharp, veil, blur);
+    }
+
+    /// <summary>The same picture made from a copy of the screen already taken.</summary>
+    public static BitmapSource? Capture(BitmapSource sharp, Color veil, double blur = 9)
+    {
+        if (sharp.PixelWidth < Shrink || sharp.PixelHeight < Shrink) return null;
         try
         {
             var small = new CachedBitmap(new TransformedBitmap(sharp, new ScaleTransform(1.0 / Shrink, 1.0 / Shrink)), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);

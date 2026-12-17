@@ -26,6 +26,7 @@ public static class ApplicationIconProvider
             var image = new BitmapImage();
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
+            image.DecodePixelWidth = TargetIconResolution; // a dock icon is never drawn larger than this
             image.UriSource = new Uri(file);
             image.EndInit();
             image.Freeze();
@@ -183,6 +184,7 @@ public static class ApplicationIconProvider
             var image = new BitmapImage();
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
+            image.DecodePixelWidth = TargetIconResolution;
             image.UriSource = new Uri(best);
             image.EndInit();
             image.Freeze();

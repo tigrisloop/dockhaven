@@ -79,6 +79,7 @@ internal static class DeskSheet
             var image = new BitmapImage();
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
+            image.DecodePixelWidth = (int)Math.Ceiling(width); // the sheet is one screen wide, not the wallpaper's full size
             image.UriSource = new Uri(file);
             image.EndInit();
             canvas.Background = new ImageBrush(image) { Stretch = Stretch.UniformToFill };
