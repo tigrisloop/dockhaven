@@ -1596,11 +1596,6 @@
  "ClickActionOpenLocation": "Åbn filplacering",
  "ClickActionHide": "Skjul appen",
  "ClickActionClose": "Luk appen",
- "AudioBadgePlaying": "Afspiller lyd, mute",
- "AudioBadgeMuted": "Slået fra, slå lyden til",
- "AudioBadgeSwitch": "Højttalermærke på apps, der afspiller lyd (klik for at slå lyden fra)",
- "AudioBadgeMenuMute": "Slå lyden fra for denne app",
- "AudioBadgeMenuUnmute": "Slå denne app til",
  "TraySearch": "Søg i baggrundsapps",
  "TrayNoMatch": "Ingen matchende app.",
  "TrayMore": "Ikke vist på flisen ({0})",
@@ -1676,5 +1671,6 @@
  "AzanCustomBad": "Denne fil kan ikke bruges: den skal være en lokal mp3, wav eller m4a på højst 15 MB.",
  "AzanCustomFailed": "Filen kunne ikke kopieres.",
  "RecentAppsSectionName": "Nylige apps",
- "RecentAppsSwitch": "Vis de sidste 3 lukkede apps på docken"
+ "RecentAppsSwitch": "Vis de sidste 3 lukkede apps på docken",
+ "RecentAppsForget": "Fjern fra de seneste apps"
 }

@@ -1607,11 +1607,6 @@
  "ClickActionOpenLocation": "Atidaryti failo vietą",
  "ClickActionHide": "Paslėpti programą",
  "ClickActionClose": "Uždarykite programą",
- "AudioBadgePlaying": "Groja garsą, nutildo",
- "AudioBadgeMuted": "Nutildyta, įjungti garsą",
- "AudioBadgeSwitch": "Garsiakalbio ženklelis programose, kurios atkuria garsą (spustelėkite, kad nutildytumėte)",
- "AudioBadgeMenuMute": "Nutildyti šią programą",
- "AudioBadgeMenuUnmute": "Įjungti šios programos garsą",
  "TraySearch": "Ieškoti foninių programų",
  "TrayNoMatch": "Nėra atitinkamos programos.",
  "TrayMore": "Nerodoma plytelėje ({0})",
@@ -1687,5 +1682,6 @@
  "AzanCustomBad": "Šio failo naudoti negalima: jis turi būti ne didesnis kaip 15 MB vietinis mp3, wav arba m4a.",
  "AzanCustomFailed": "Failo nukopijuoti nepavyko.",
  "RecentAppsSectionName": "Naujausios programos",
- "RecentAppsSwitch": "Rodyti paskutines 3 uždarytas programas doke"
+ "RecentAppsSwitch": "Rodyti paskutines 3 uždarytas programas doke",
+ "RecentAppsForget": "Pašalinti iš naujausių programų"
 }

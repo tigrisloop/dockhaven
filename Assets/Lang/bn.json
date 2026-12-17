@@ -1596,11 +1596,6 @@
  "ClickActionOpenLocation": "ফাইলের অবস্থান খুলুন",
  "ClickActionHide": "অ্যাপটি লুকান",
  "ClickActionClose": "অ্যাপটি বন্ধ করুন",
- "AudioBadgePlaying": "শব্দ বাজানো, নিঃশব্দ",
- "AudioBadgeMuted": "নিঃশব্দ, নিঃশব্দ",
- "AudioBadgeSwitch": "শব্দ বাজানো অ্যাপ্লিকেশনগুলিতে স্পিকার ব্যাজ (নিঃশব্দ করতে ক্লিক করুন)",
- "AudioBadgeMenuMute": "এই অ্যাপটি নিঃশব্দ করুন",
- "AudioBadgeMenuUnmute": "এই অ্যাপটি আনমিউট করুন",
  "TraySearch": "পটভূমি অ্যাপ্লিকেশন অনুসন্ধান করুন",
  "TrayNoMatch": "কোনো মিল অ্যাপ।",
  "TrayMore": "টালিতে দেখানো হয়নি ({0})",
@@ -1676,5 +1671,6 @@
  "AzanCustomBad": "এই ফাইলটি ব্যবহার করা যাবে না: এটি একটি স্থানীয় mp3, wav বা m4a হতে হবে সর্বাধিক 15 MB।",
  "AzanCustomFailed": "ফাইলটি কপি করা যায়নি।",
  "RecentAppsSectionName": "সাম্প্রতিক অ্যাপস",
- "RecentAppsSwitch": "ডকে শেষ 3টি বন্ধ অ্যাপ দেখান"
+ "RecentAppsSwitch": "ডকে শেষ 3টি বন্ধ অ্যাপ দেখান",
+ "RecentAppsForget": "সাম্প্রতিক অ্যাপ থেকে সরান"
 }

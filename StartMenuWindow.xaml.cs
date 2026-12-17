@@ -43,7 +43,8 @@ public partial class StartMenuWindow : Window
     private readonly Action<string, string>? _pin;
     private readonly Func<string, bool>? _isPinned;
     private Entry[] _apps = [];
-    private View _view;
+    // Opens on every app (the Back button goes to the pinned ones). It used to open on the pinned ones only.
+    private View _view = View.All;
     private ContextMenu? _power;
     private bool _closed, _dismissing;
     private bool? _tiles;
@@ -375,7 +376,7 @@ public partial class StartMenuWindow : Window
         else if (e.Key == Key.Escape)
         {
             if (Search.Text.Length > 0) Search.Clear();
-            else if (_view != View.Home) { _view = View.Home; Refresh(); Search.Focus(); }
+            else if (_view == View.Recent) { _view = View.Home; Refresh(); Search.Focus(); }
             else Dismiss();
             e.Handled = true;
         }

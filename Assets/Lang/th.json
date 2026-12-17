@@ -1586,11 +1586,6 @@
  "ClickActionOpenLocation": "เปิดตำแหน่งไฟล์",
  "ClickActionHide": "ซ่อนแอป",
  "ClickActionClose": "ปิดแอป",
- "AudioBadgePlaying": "กำลังเล่นเสียง ปิดเสียง",
- "AudioBadgeMuted": "ปิดเสียง, เปิดเสียง",
- "AudioBadgeSwitch": "ป้ายลำโพงบนแอปที่เล่นเสียง (คลิกเพื่อปิดเสียง)",
- "AudioBadgeMenuMute": "ปิดเสียงแอพนี้",
- "AudioBadgeMenuUnmute": "เปิดเสียงแอปนี้",
  "TraySearch": "ค้นหาแอปพื้นหลัง",
  "TrayNoMatch": "ไม่มีแอปที่ตรงกัน",
  "TrayMore": "ไม่แสดงบนไทล์ ({0})",
@@ -1666,5 +1661,6 @@
  "AzanCustomBad": "ไฟล์นี้ไม่สามารถใช้ได้: ต้องเป็นไฟล์ mp3, wav หรือ m4a ในเครื่องที่มีขนาดไม่เกิน 15 MB",
  "AzanCustomFailed": "ไม่สามารถคัดลอกไฟล์ได้",
  "RecentAppsSectionName": "แอพล่าสุด",
- "RecentAppsSwitch": "แสดงแอปที่ปิดไว้ 3 รายการล่าสุดบน Dock"
+ "RecentAppsSwitch": "แสดงแอปที่ปิดไว้ 3 รายการล่าสุดบน Dock",
+ "RecentAppsForget": "ลบออกจากแอพล่าสุด"
 }

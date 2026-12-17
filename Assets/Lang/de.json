@@ -1597,11 +1597,6 @@
  "ClickActionOpenLocation": "Dateispeicherort öffnen",
  "ClickActionHide": "Verstecke die App",
  "ClickActionClose": "Schließen Sie die App",
- "AudioBadgePlaying": "Ton abspielen, stumm",
- "AudioBadgeMuted": "Stummgeschaltet, Stummschaltung aufgehoben",
- "AudioBadgeSwitch": "Lautsprecherabzeichen für Apps, die Ton abspielen (zum Stummschalten klicken)",
- "AudioBadgeMenuMute": "Schalten Sie diese App stumm",
- "AudioBadgeMenuUnmute": "Heben Sie die Stummschaltung dieser App auf",
  "TraySearch": "Suchen Sie nach Hintergrund-Apps",
  "TrayNoMatch": "Keine passende App.",
  "TrayMore": "Nicht auf der Kachel angezeigt ({0})",
@@ -1677,5 +1672,6 @@
  "AzanCustomBad": "Diese Datei kann nicht verwendet werden: Es muss eine lokale MP3-, WAV- oder M4A-Datei mit höchstens 15 MB sein.",
  "AzanCustomFailed": "Die Datei konnte nicht kopiert werden.",
  "RecentAppsSectionName": "Aktuelle Apps",
- "RecentAppsSwitch": "Zeigt die letzten 3 geschlossenen Apps auf dem Dock an"
+ "RecentAppsSwitch": "Zeigt die letzten 3 geschlossenen Apps auf dem Dock an",
+ "RecentAppsForget": "Aus aktuellen Apps entfernen"
 }

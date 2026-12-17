@@ -1618,11 +1618,6 @@
  "ClickActionOpenLocation": "Otwórz lokalizację pliku",
  "ClickActionHide": "Ukryj aplikację",
  "ClickActionClose": "Zamknij aplikację",
- "AudioBadgePlaying": "Odtwarzam dźwięk, wycisz",
- "AudioBadgeMuted": "Wyciszony, wyłącz wyciszenie",
- "AudioBadgeSwitch": "Plakietka głośnika w aplikacjach odtwarzających dźwięk (kliknij, aby wyciszyć)",
- "AudioBadgeMenuMute": "Wycisz tę aplikację",
- "AudioBadgeMenuUnmute": "Wyłącz wyciszenie tej aplikacji",
  "TraySearch": "Wyszukaj aplikacje działające w tle",
  "TrayNoMatch": "Brak pasującej aplikacji.",
  "TrayMore": "Nie pokazane na kafelku ({0})",
@@ -1698,5 +1693,6 @@
  "AzanCustomBad": "Nie można użyć tego pliku: musi to być lokalny plik mp3, wav lub m4a o rozmiarze maksymalnie 15 MB.",
  "AzanCustomFailed": "Nie można skopiować pliku.",
  "RecentAppsSectionName": "Najnowsze aplikacje",
- "RecentAppsSwitch": "Pokaż 3 ostatnie zamknięte aplikacje na stacji dokującej"
+ "RecentAppsSwitch": "Pokaż 3 ostatnie zamknięte aplikacje na stacji dokującej",
+ "RecentAppsForget": "Usuń z ostatnich aplikacji"
 }

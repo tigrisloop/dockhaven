@@ -1586,11 +1586,6 @@
  "ClickActionOpenLocation": "ファイルの場所を開く",
  "ClickActionHide": "アプリを非表示にする",
  "ClickActionClose": "アプリを閉じる",
- "AudioBadgePlaying": "再生音、ミュート",
- "AudioBadgeMuted": "ミュート、ミュート解除",
- "AudioBadgeSwitch": "サウンドを再生するアプリのスピーカー バッジ (クリックしてミュート)",
- "AudioBadgeMenuMute": "このアプリをミュートする",
- "AudioBadgeMenuUnmute": "このアプリのミュートを解除する",
  "TraySearch": "バックグラウンド アプリを検索する",
  "TrayNoMatch": "マッチングアプリはありません。",
  "TrayMore": "タイルには表示されません ({0})",
@@ -1666,5 +1661,6 @@
  "AzanCustomBad": "このファイルは使用できません。最大 15 MB のローカル mp3、wav、または m4a である必要があります。",
  "AzanCustomFailed": "ファイルをコピーできませんでした。",
  "RecentAppsSectionName": "最近のアプリ",
- "RecentAppsSwitch": "ドック上で最後に閉じた 3 つのアプリを表示します"
+ "RecentAppsSwitch": "ドック上で最後に閉じた 3 つのアプリを表示します",
+ "RecentAppsForget": "最近のアプリから削除"
 }

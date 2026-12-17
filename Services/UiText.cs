@@ -1455,11 +1455,6 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["ClickActionOpenLocation"] = ("Dosya konumunu aç", "Open file location"),
             ["ClickActionHide"] = ("Uygulamayı gizle", "Hide the app"),
             ["ClickActionClose"] = ("Uygulamayı kapat", "Close the app"),
-            ["AudioBadgePlaying"] = ("Ses çalıyor, sessize al", "Playing sound, mute"),
-            ["AudioBadgeMuted"] = ("Sessiz, sesi aç", "Muted, unmute"),
-            ["AudioBadgeSwitch"] = ("Ses çalan uygulamalarda hoparlör simgesi (tıklayınca sessize alır)", "Speaker badge on apps that play sound (click to mute)"),
-            ["AudioBadgeMenuMute"] = ("Bu uygulamayı sessize al", "Mute this app"),
-            ["AudioBadgeMenuUnmute"] = ("Bu uygulamanın sesini aç", "Unmute this app"),
             ["TraySearch"] = ("Arka plan uygulamalarında ara", "Search background apps"),
             ["TrayNoMatch"] = ("Eşleşen uygulama yok.", "No matching app."),
             ["TrayMore"] = ("Simgede gösterilmeyenler ({0})", "Not shown on the tile ({0})"),
@@ -1535,7 +1530,8 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["AzanCustomBad"] = ("Bu dosya kullanılamaz: mp3, wav veya m4a olmalı, yerel olmalı ve 15 MB'ı geçmemeli.", "This file cannot be used: it must be a local mp3, wav or m4a of at most 15 MB."),
             ["AzanCustomFailed"] = ("Dosya kopyalanamadı.", "The file could not be copied."),
             ["RecentAppsSectionName"] = ("Son kullanılan uygulamalar", "Recent apps"),
-            ["RecentAppsSwitch"] = ("Dock'ta kapanmış son 3 uygulamayı göster", "Show the last 3 closed apps on the dock")
+            ["RecentAppsSwitch"] = ("Dock'ta kapanmış son 3 uygulamayı göster", "Show the last 3 closed apps on the dock"),
+            ["RecentAppsForget"] = ("Son kullanılanlardan kaldır", "Remove from recent apps")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

@@ -114,7 +114,6 @@ public partial class MainWindow : Window
         _thumbnailPreview.AnimationsEnabled = _preferences.Current.Animate;
         ApplyMagnifyPreference();
         _preferences.Changed += Preferences_Changed;
-        DockAudioBadges.Shared.Changed += ApplyAudioBadges;
         SystemParameters.StaticPropertyChanged += SystemParameters_Changed;
         LoadPinnedApps(_preferences.Current.PinOrder);
         PlaceRunningAppsSection();
@@ -558,7 +557,7 @@ public partial class MainWindow : Window
 
         UpdateRunningAppsDivider();
         UpdateRecentApps(desiredPaths);
-        ApplyAudioBadges();
+        ApplyRunningMarks();
         return layoutChanged;
     }
 
@@ -587,6 +586,16 @@ public partial class MainWindow : Window
                 _recentApps.Add(new DockApp(GetApplicationName(path), path) { Icon = DockIcon(path, false), Indicator = prefs.RunningIndicator });
         }
         RecentAppsSection.Visibility = _recentApps.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Takes one program off the recent-apps list (it comes back only if it runs again).</summary>
+    private void ForgetRecentApp(string path)
+    {
+        var prefs = ((App)Application.Current).Prefs;
+        prefs.RecentApps = prefs.RecentApps.Where(p => !string.Equals(p, path, StringComparison.OrdinalIgnoreCase)).ToList();
+        try { prefs.Save(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        _recentApps.Clear();
+        if (_windowTracker is not null) UpdateRunningApps(_windowTracker.Snapshot);
     }
 
     private void UpdateRunningAppsDivider() =>
@@ -771,21 +780,12 @@ public partial class MainWindow : Window
             () => (_windowTracker?.Snapshot.Where(w => w.MatchesTarget(app.ExecutablePath)).Select(w => w.Handle).ToList() ?? []), ShowStatus);
     }
 
-    private void SpeakerBadge_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e) => e.Handled = true; // not a click on the icon
-
-    private void SpeakerBadge_PreviewMouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
-    {
-        e.Handled = true;
-        if (sender is FrameworkElement { DataContext: DockApp app }) DockAudioBadges.Shared.Toggle(app.ExecutablePath);
-    }
-
-    /// <summary>Copies the speaker badge state onto the dock icons (called when the audio read changes and when icons are added).</summary>
-    internal void ApplyAudioBadges()
+    /// <summary>Gives the dock icons the chosen running-mark style (called when icons are added and when the option changes).</summary>
+    internal void ApplyRunningMarks()
     {
         var indicator = ((App)Application.Current).Prefs.RunningIndicator;
         foreach (var app in _pinnedApps.Concat(_runningApps))
         {
-            app.Audio = DockAudioBadges.Shared.Of(app.ExecutablePath);
             app.Indicator = indicator;
         }
     }
@@ -1493,7 +1493,7 @@ public partial class MainWindow : Window
 
     private void UpdateWindowIndicators(IReadOnlyList<TrackedWindow> windows)
     {
-        ApplyAudioBadges();
+        ApplyRunningMarks();
         for (var index = 0; index < _pinnedApps.Count; index++)
         {
             var app = _pinnedApps[index];
@@ -1605,12 +1605,12 @@ public partial class MainWindow : Window
         SetMenuCommandParameter(contextMenu, pinnedApp.ExecutablePath);
         if (Directory.Exists(pinnedApp.ExecutablePath)) AddFolderStackMenu(contextMenu, pinnedApp.ExecutablePath);
         AddToGroupMenu(contextMenu, pinnedApp);
-        foreach (var old in contextMenu.Items.OfType<MenuItem>().Where(item => item.Tag as string == "AudioMuteItem").ToList()) contextMenu.Items.Remove(old);
-        if (pinnedApp.Audio != AudioBadge.None)
+        foreach (var old in contextMenu.Items.OfType<MenuItem>().Where(item => item.Tag as string == "RecentForgetItem").ToList()) contextMenu.Items.Remove(old);
+        if (_recentApps.Any(a => string.Equals(a.ExecutablePath, pinnedApp.ExecutablePath, StringComparison.OrdinalIgnoreCase)))
         {
-            var mute = new MenuItem { Tag = "AudioMuteItem", Header = UiText.Get(pinnedApp.Audio == AudioBadge.Muted ? "AudioBadgeMenuUnmute" : "AudioBadgeMenuMute") };
-            mute.Click += (_, _) => DockAudioBadges.Shared.Toggle(pinnedApp.ExecutablePath);
-            contextMenu.Items.Add(mute);
+            var forget = new MenuItem { Tag = "RecentForgetItem", Header = UiText.Get("RecentAppsForget") };
+            forget.Click += (_, _) => ForgetRecentApp(pinnedApp.ExecutablePath);
+            contextMenu.Items.Add(forget);
         }
         var targetWindow = FindWindowForExecutable(pinnedApp.ExecutablePath);
         if (targetWindow is not null)
@@ -2344,7 +2344,6 @@ public partial class MainWindow : Window
         Widgets.WidgetPopup.AnyClosed -= WidgetPopupClosed;
         TrayHost.Shared.Stop();
         _preferences.Changed -= Preferences_Changed;
-        DockAudioBadges.Shared.Changed -= ApplyAudioBadges;
         PowerSaver.Changed -= PowerSaver_Changed;
         SystemParameters.StaticPropertyChanged -= SystemParameters_Changed;
         _settingsWindow?.CloseForShutdown();

@@ -1586,11 +1586,6 @@
  "ClickActionOpenLocation": "Buka lokasi fail",
  "ClickActionHide": "Sembunyikan apl",
  "ClickActionClose": "Tutup apl",
- "AudioBadgePlaying": "Memainkan bunyi, bisu",
- "AudioBadgeMuted": "Disenyapkan, nyahredam",
- "AudioBadgeSwitch": "Lencana pembesar suara pada apl yang memainkan bunyi (klik untuk meredam)",
- "AudioBadgeMenuMute": "Redamkan apl ini",
- "AudioBadgeMenuUnmute": "Nyahredam apl ini",
  "TraySearch": "Cari apl latar belakang",
  "TrayNoMatch": "Tiada apl yang sepadan.",
  "TrayMore": "Tidak ditunjukkan pada jubin ({0})",
@@ -1666,5 +1661,6 @@
  "AzanCustomBad": "Fail ini tidak boleh digunakan: ia mestilah mp3, wav atau m4a setempat dengan maksimum 15 MB.",
  "AzanCustomFailed": "Fail tidak dapat disalin.",
  "RecentAppsSectionName": "Apl terbaharu",
- "RecentAppsSwitch": "Tunjukkan 3 apl terakhir yang ditutup pada dok"
+ "RecentAppsSwitch": "Tunjukkan 3 apl terakhir yang ditutup pada dok",
+ "RecentAppsForget": "Alih keluar daripada apl terbaharu"
 }

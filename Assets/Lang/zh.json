@@ -1587,11 +1587,6 @@
  "ClickActionOpenLocation": "打开文件位置",
  "ClickActionHide": "隐藏应用程序",
  "ClickActionClose": "关闭应用程序",
- "AudioBadgePlaying": "播放声音、静音",
- "AudioBadgeMuted": "静音、取消静音",
- "AudioBadgeSwitch": "播放声音的应用程序上的扬声器标志（单击可静音）",
- "AudioBadgeMenuMute": "将此应用静音",
- "AudioBadgeMenuUnmute": "取消此应用程序的静音",
  "TraySearch": "搜索后台应用程序",
  "TrayNoMatch": "没有匹配的应用程序。",
  "TrayMore": "未显示在图块上 ({0})",
@@ -1667,5 +1662,6 @@
  "AzanCustomBad": "无法使用此文件：它必须是最大 15 MB 的本地 mp3、wav 或 m4a。",
  "AzanCustomFailed": "无法复制该文件。",
  "RecentAppsSectionName": "最近的应用程序",
- "RecentAppsSwitch": "显示 Dock 上最近 3 个关闭的应用程序"
+ "RecentAppsSwitch": "显示 Dock 上最近 3 个关闭的应用程序",
+ "RecentAppsForget": "从最近使用的应用程序中删除"
 }

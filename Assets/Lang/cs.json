@@ -1607,11 +1607,6 @@
  "ClickActionOpenLocation": "Otevřete umístění souboru",
  "ClickActionHide": "Skryjte aplikaci",
  "ClickActionClose": "Zavřete aplikaci",
- "AudioBadgePlaying": "Přehrávání zvuku, ztlumení",
- "AudioBadgeMuted": "Ztlumeno, ztlumeno",
- "AudioBadgeSwitch": "Odznak reproduktoru v aplikacích, které přehrávají zvuk (kliknutím ztlumíte)",
- "AudioBadgeMenuMute": "Ztlumit tuto aplikaci",
- "AudioBadgeMenuUnmute": "Zapnout zvuk této aplikace",
  "TraySearch": "Vyhledávejte aplikace na pozadí",
  "TrayNoMatch": "Žádná odpovídající aplikace.",
  "TrayMore": "Nezobrazeno na dlaždici ({0})",
@@ -1687,5 +1682,6 @@
  "AzanCustomBad": "Tento soubor nelze použít: musí to být místní mp3, wav nebo m4a o velikosti maximálně 15 MB.",
  "AzanCustomFailed": "Soubor nelze zkopírovat.",
  "RecentAppsSectionName": "Nedávné aplikace",
- "RecentAppsSwitch": "Zobrazit poslední 3 zavřené aplikace v doku"
+ "RecentAppsSwitch": "Zobrazit poslední 3 zavřené aplikace v doku",
+ "RecentAppsForget": "Odebrat z nedávných aplikací"
 }

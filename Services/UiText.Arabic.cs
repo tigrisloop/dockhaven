@@ -1457,11 +1457,6 @@ public sealed partial class UiText
         ["ClickActionOpenLocation"] = "فتح موقع الملف",
         ["ClickActionHide"] = "إخفاء التطبيق",
         ["ClickActionClose"] = "إغلاق التطبيق",
-        ["AudioBadgePlaying"] = "يشغّل صوتًا، كتم",
-        ["AudioBadgeMuted"] = "مكتوم، إلغاء الكتم",
-        ["AudioBadgeSwitch"] = "شارة مكبّر الصوت على التطبيقات التي تشغّل صوتًا (انقر للكتم)",
-        ["AudioBadgeMenuMute"] = "كتم هذا التطبيق",
-        ["AudioBadgeMenuUnmute"] = "إلغاء كتم هذا التطبيق",
         ["TraySearch"] = "ابحث في تطبيقات الخلفية",
         ["TrayNoMatch"] = "لا يوجد تطبيق مطابق.",
         ["TrayMore"] = "غير ظاهرة على البلاطة ({0})",
@@ -1538,6 +1533,7 @@ public sealed partial class UiText
         ["AzanCustomFailed"] = "تعذّر نسخ الملف.",
         ["RecentAppsSectionName"] = "التطبيقات الأخيرة",
         ["RecentAppsSwitch"] = "إظهار آخر 3 تطبيقات مغلقة على الشريط",
+        ["RecentAppsForget"] = "إزالة من التطبيقات الأخيرة",
     };
 
     internal static string ArabicText(string key) => Arabic[key];

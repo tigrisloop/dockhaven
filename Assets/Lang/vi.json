@@ -1596,11 +1596,6 @@
  "ClickActionOpenLocation": "Mở vị trí tệp",
  "ClickActionHide": "Ẩn ứng dụng",
  "ClickActionClose": "Đóng ứng dụng",
- "AudioBadgePlaying": "Phát âm thanh, tắt tiếng",
- "AudioBadgeMuted": "Tắt tiếng, bật tiếng",
- "AudioBadgeSwitch": "Huy hiệu loa trên các ứng dụng phát âm thanh (nhấp để tắt tiếng)",
- "AudioBadgeMenuMute": "Tắt tiếng ứng dụng này",
- "AudioBadgeMenuUnmute": "Bật tiếng ứng dụng này",
  "TraySearch": "Tìm kiếm ứng dụng nền",
  "TrayNoMatch": "Không có ứng dụng phù hợp.",
  "TrayMore": "Không hiển thị trên ô ({0})",
@@ -1676,5 +1671,6 @@
  "AzanCustomBad": "Không thể sử dụng tệp này: nó phải là tệp mp3, wav hoặc m4a cục bộ có dung lượng tối đa là 15 MB.",
  "AzanCustomFailed": "Không thể sao chép tập tin.",
  "RecentAppsSectionName": "Ứng dụng gần đây",
- "RecentAppsSwitch": "Hiển thị 3 ứng dụng đã đóng gần đây nhất trên dock"
+ "RecentAppsSwitch": "Hiển thị 3 ứng dụng đã đóng gần đây nhất trên dock",
+ "RecentAppsForget": "Xóa khỏi ứng dụng gần đây"
 }

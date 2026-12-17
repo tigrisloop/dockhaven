@@ -1595,11 +1595,6 @@
  "ClickActionOpenLocation": "Bestandslocatie openen",
  "ClickActionHide": "Verberg de app",
  "ClickActionClose": "Sluit de app",
- "AudioBadgePlaying": "Geluid afspelen, dempen",
- "AudioBadgeMuted": "Gedempt, dempen opheffen",
- "AudioBadgeSwitch": "Luidsprekerbadge bij apps die geluid afspelen (klik om te dempen)",
- "AudioBadgeMenuMute": "Demp deze app",
- "AudioBadgeMenuUnmute": "Zet het dempen van deze app op",
  "TraySearch": "Zoek achtergrondapps",
  "TrayNoMatch": "Geen overeenkomende app.",
  "TrayMore": "Niet weergegeven op de tegel ({0})",
@@ -1675,5 +1670,6 @@
  "AzanCustomBad": "Dit bestand kan niet gebruikt worden: het moet een lokale mp3, wav of m4a zijn van maximaal 15 MB.",
  "AzanCustomFailed": "Het bestand kon niet worden gekopieerd.",
  "RecentAppsSectionName": "Recente apps",
- "RecentAppsSwitch": "Toon de laatste 3 gesloten apps op het dock"
+ "RecentAppsSwitch": "Toon de laatste 3 gesloten apps op het dock",
+ "RecentAppsForget": "Verwijderen uit recente apps"
 }

@@ -1597,11 +1597,6 @@
  "ClickActionOpenLocation": "Abrir ubicación del archivo",
  "ClickActionHide": "Ocultar la aplicación",
  "ClickActionClose": "Cierra la aplicación",
- "AudioBadgePlaying": "Reproduciendo sonido, silencio",
- "AudioBadgeMuted": "Silenciado, activado",
- "AudioBadgeSwitch": "Insignia de altavoz en aplicaciones que reproducen sonido (haga clic para silenciar)",
- "AudioBadgeMenuMute": "Silenciar esta aplicación",
- "AudioBadgeMenuUnmute": "Activar el silencio de esta aplicación",
  "TraySearch": "Buscar aplicaciones en segundo plano",
  "TrayNoMatch": "No hay ninguna aplicación que coincida.",
  "TrayMore": "No se muestra en el mosaico ({0})",
@@ -1677,5 +1672,6 @@
  "AzanCustomBad": "Este archivo no se puede utilizar: debe ser un mp3, wav o m4a local de como máximo 15 MB.",
  "AzanCustomFailed": "No se pudo copiar el archivo.",
  "RecentAppsSectionName": "Aplicaciones recientes",
- "RecentAppsSwitch": "Mostrar las últimas 3 aplicaciones cerradas en el dock"
+ "RecentAppsSwitch": "Mostrar las últimas 3 aplicaciones cerradas en el dock",
+ "RecentAppsForget": "Eliminar de aplicaciones recientes"
 }

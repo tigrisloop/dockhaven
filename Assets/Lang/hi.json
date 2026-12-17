@@ -1597,11 +1597,6 @@
  "ClickActionOpenLocation": "फ़ाइल स्थान खोलें",
  "ClickActionHide": "ऐप छुपाएं",
  "ClickActionClose": "ऐप बंद करें",
- "AudioBadgePlaying": "ध्वनि बजाना, म्यूट करना",
- "AudioBadgeMuted": "म्यूट किया गया, अनम्यूट किया गया",
- "AudioBadgeSwitch": "ध्वनि बजाने वाले ऐप्स पर स्पीकर बैज (म्यूट करने के लिए क्लिक करें)",
- "AudioBadgeMenuMute": "इस ऐप को म्यूट करें",
- "AudioBadgeMenuUnmute": "इस ऐप को अनम्यूट करें",
  "TraySearch": "पृष्ठभूमि ऐप्स खोजें",
  "TrayNoMatch": "कोई मेल खाता ऐप नहीं.",
  "TrayMore": "टाइल पर नहीं दिखाया गया ({0})",
@@ -1677,5 +1672,6 @@
  "AzanCustomBad": "इस फ़ाइल का उपयोग नहीं किया जा सकता: यह अधिकतम 15 एमबी की स्थानीय एमपी3, डब्ल्यूएवी या एम4ए होनी चाहिए।",
  "AzanCustomFailed": "फ़ाइल की प्रतिलिपि नहीं बनाई जा सकी.",
  "RecentAppsSectionName": "हाल के ऐप्स",
- "RecentAppsSwitch": "डॉक पर अंतिम 3 बंद ऐप्स दिखाएँ"
+ "RecentAppsSwitch": "डॉक पर अंतिम 3 बंद ऐप्स दिखाएँ",
+ "RecentAppsForget": "हाल के ऐप्स से हटाएँ"
 }
