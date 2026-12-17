@@ -16,7 +16,13 @@ if (-not (Test-Path $exe)) {
     if ($LASTEXITCODE -ne 0) { throw 'publish failed' }
 }
 if (Get-Process Dockhaven -ErrorAction SilentlyContinue) { Write-Host 'FAIL Dockhaven is running (single instance). Close it first.'; exit 1 }
-Add-Type -Namespace Probe -Name Gui -MemberDefinition '[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern uint GetGuiResources(System.IntPtr h, uint flag);'
+Add-Type -Namespace Probe -Name Gui -MemberDefinition '
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern uint GetGuiResources(System.IntPtr h, uint flag);
+public delegate bool EnumProc(System.IntPtr h, System.IntPtr l);
+[System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool EnumWindows(EnumProc p, System.IntPtr l);
+[System.Runtime.InteropServices.DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(System.IntPtr h, out uint pid);
+[System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsWindowVisible(System.IntPtr h);
+public static bool HasVisibleWindow(uint pid) { bool found = false; EnumWindows((h, l) => { uint p; GetWindowThreadProcessId(h, out p); if (p == pid && IsWindowVisible(h)) { found = true; return false; } return true; }, System.IntPtr.Zero); return found; }'
 
 function Measure-Run($label, $settingsFile) {
     $data = Join-Path ([IO.Path]::GetTempPath()) ("dockhaven-probe-" + [guid]::NewGuid().ToString('N'))
@@ -28,7 +34,7 @@ function Measure-Run($label, $settingsFile) {
     $p = Start-Process $exe -PassThru
     $env:LOCALAPPDATA = $old
     try {
-        while ($sw.Elapsed.TotalSeconds -lt 30) { $p.Refresh(); if ($p.MainWindowHandle -ne 0) { break }; Start-Sleep -Milliseconds 25 }
+        while ($sw.Elapsed.TotalSeconds -lt 30) { if ([Probe.Gui]::HasVisibleWindow([uint32]$p.Id)) { break }; Start-Sleep -Milliseconds 25 }
         $cold = [math]::Round($sw.Elapsed.TotalMilliseconds)
         Start-Sleep -Seconds $WarmupSeconds
         $cores = [Environment]::ProcessorCount

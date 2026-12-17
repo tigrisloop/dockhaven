@@ -13,8 +13,6 @@ internal sealed record UsbArrival(UsbKind Kind, string Name, string PnpId, Guid?
 internal static class UsbDeviceWatcher
 {
     private static readonly TimeSpan ArrivalWindow = TimeSpan.FromSeconds(5);
-    /// <summary>WMI polls intrinsic events by enumerating every matching instance, so a longer interval keeps WmiPrvSE idle.</summary>
-    internal const int PollSeconds = 10;
     private static readonly TimeSpan ReconnectWindow = TimeSpan.FromSeconds(2);
     private static readonly List<ManagementEventWatcher> Watchers = [];
     private static readonly Dictionary<string, DateTime> Recent = new(StringComparer.OrdinalIgnoreCase);
@@ -46,77 +44,98 @@ internal static class UsbDeviceWatcher
         return false;
     }
 
+    /// <summary>Kept for the old test and settings text: there is no polling any more, the scan runs only after Windows reports a device change.</summary>
+    internal const int PollSeconds = 10;
+
+    private static readonly TimeSpan Debounce = TimeSpan.FromMilliseconds(1500);
+    private static System.Windows.Interop.HwndSource? _window;
+    private static DispatcherTimer? _timer;
+    private static Dictionary<string, (UsbKind Kind, string Name, string Id)> _known = [];
+
     internal static void Start(Dispatcher dispatcher)
     {
         if (_dispatcher is not null) return;
         _dispatcher = dispatcher;
         var generation = Interlocked.Increment(ref _generation);
-        // WMI registration can block, so it never runs on the UI thread.
-        _ = Task.Run(() =>
-        {
-            Add(generation, $"SELECT * FROM __InstanceOperationEvent WITHIN {PollSeconds} WHERE TargetInstance ISA 'Win32_DiskDrive' AND (TargetInstance.InterfaceType = 'USB' OR " +
-                "TargetInstance.MediaType = 'Removable Media' OR TargetInstance.MediaType = 'External hard disk media')");
-            Add(generation, $"SELECT * FROM __InstanceCreationEvent WITHIN {PollSeconds} WHERE TargetInstance ISA 'Win32_PnPEntity' AND TargetInstance.DeviceID LIKE 'USB%' " +
-                "AND (TargetInstance.PNPClass = 'WPD' OR TargetInstance.PNPClass = 'MEDIA')");
-        });
+        // A message-only window gets WM_DEVICECHANGE; nothing runs between device changes (no WMI polling).
+        _window = new System.Windows.Interop.HwndSource(new System.Windows.Interop.HwndSourceParameters("DockhavenUsb") { ParentWindow = new nint(-3) /* HWND_MESSAGE */, Width = 0, Height = 0 });
+        _window.AddHook(Hook);
+        _timer = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = Debounce };
+        _timer.Tick += (_, _) => { _timer!.Stop(); ScanAsync(generation, announce: true); };
+        // What is plugged in now is known, never announced.
+        ScanAsync(generation, announce: false);
     }
 
-    private static void Add(int generation, string query)
+    private static nint Hook(nint window, int message, nint wParam, nint lParam, ref bool handled)
     {
-        ManagementEventWatcher? watcher = null;
+        const int WmDeviceChange = 0x0219, Arrival = 0x8000, RemoveComplete = 0x8004, NodesChanged = 0x0007;
+        if (message == WmDeviceChange && (int)wParam is Arrival or RemoveComplete or NodesChanged && _timer is { } timer)
+        {
+            timer.Stop();
+            timer.Start();
+        }
+        return 0;
+    }
+
+    /// <summary>Reads the connected USB devices once (off the UI thread) and announces what is new since the last read.</summary>
+    private static void ScanAsync(int generation, bool announce) => _ = Task.Run(() =>
+    {
+        var now = new Dictionary<string, (UsbKind Kind, string Name, string Id)>(StringComparer.OrdinalIgnoreCase);
         try
         {
-            watcher = new ManagementEventWatcher(new WqlEventQuery(query));
-            watcher.EventArrived += (_, e) => OnEvent(generation, e);
-            watcher.Start();
-            // Stop may have run while this registration was in flight.
-            bool stopped;
-            // Stopped, or stopped and started again, while this registration was in flight: it belongs to an older start.
-            lock (Watchers) { stopped = _dispatcher is null || generation != _generation; if (!stopped) Watchers.Add(watcher); }
-            if (stopped) watcher.Stop();
-            else watcher = null;
+            Collect(now, "SELECT * FROM Win32_DiskDrive WHERE InterfaceType = 'USB' OR MediaType = 'Removable Media' OR MediaType = 'External hard disk media'");
+            Collect(now, "SELECT * FROM Win32_PnPEntity WHERE DeviceID LIKE 'USB%' AND (PNPClass = 'WPD' OR PNPClass = 'MEDIA')");
         }
         catch (Exception ex) when (ex is ManagementException or COMException or UnauthorizedAccessException)
         {
-            AppLog.Write($"USB device watcher: {ex.Message}");
+            AppLog.Write($"USB device scan: {ex.Message}");
+            return;
         }
-        finally { watcher?.Dispose(); }
-    }
-
-    private static void OnEvent(int generation, EventArrivedEventArgs e)
-    {
-        try
+        var arrivals = new List<UsbArrival>();
+        var removed = new List<string>();
+        lock (Watchers)
         {
-            using var device = (ManagementBaseObject)e.NewEvent["TargetInstance"];
-            // Win32_DiskDrive and Win32_PnPEntity have different properties; a missing one throws, so read each defensively.
-            var kind = Classify(Read(device, "InterfaceType"), Read(device, "PNPClass"), Read(device, "MediaType"));
-            var id = Read(device, "PNPDeviceID") ?? Read(device, "DeviceID") ?? "";
-            if (kind == UsbKind.None || id.Length == 0) return;
-            var eventType = e.NewEvent.ClassPath.ClassName;
-            var removed = kind == UsbKind.Storage && eventType == "__InstanceDeletionEvent";
-            if (!removed && eventType != "__InstanceCreationEvent") return;
-            var name = DeviceName(Read(device, "Caption"), Read(device, "Name"));
-            // Storage too: the slots of one card reader share a container, so they can be announced once.
-            var container = removed ? null : UsbStorage.DeviceContainer(id);
-            _dispatcher?.BeginInvoke(() =>
+            if (generation != _generation) return;
+            if (announce)
             {
-                if (generation != _generation) return;
-                if (removed)
-                {
-                    var now = DateTime.UtcNow;
-                    var key = DedupeKey(kind, id);
-                    IsRepeat(Recent, key, now, ArrivalWindow);
-                    // A disconnect shortens the suppression window for a fresh plug-in.
-                    Recent[key] = now - (ArrivalWindow - ReconnectWindow);
-                    StorageRemoved?.Invoke(id);
-                }
-                else if (!IsRepeat(Recent, DedupeKey(kind, id, container), DateTime.UtcNow, ArrivalWindow))
-                    Arrived?.Invoke(new UsbArrival(kind, name, id, container));
-            });
+                foreach (var (key, device) in now.Where(pair => !_known.ContainsKey(pair.Key)))
+                    arrivals.Add(new UsbArrival(device.Kind, device.Name, device.Id, UsbStorage.DeviceContainer(device.Id)));
+                removed.AddRange(_known.Where(pair => pair.Value.Kind == UsbKind.Storage && !now.ContainsKey(pair.Key)).Select(pair => pair.Value.Id));
+            }
+            _known = now;
         }
-        catch (Exception ex) when (ex is ManagementException or COMException or InvalidCastException)
+        if (arrivals.Count == 0 && removed.Count == 0) return;
+        _dispatcher?.BeginInvoke(() =>
         {
-            AppLog.Write($"USB device event: {ex.Message}");
+            if (generation != _generation) return;
+            foreach (var id in removed)
+            {
+                var stamp = DateTime.UtcNow;
+                var key = DedupeKey(UsbKind.Storage, id);
+                IsRepeat(Recent, key, stamp, ArrivalWindow);
+                // A disconnect shortens the suppression window for a fresh plug-in.
+                Recent[key] = stamp - (ArrivalWindow - ReconnectWindow);
+                StorageRemoved?.Invoke(id);
+            }
+            foreach (var arrival in arrivals)
+                if (!IsRepeat(Recent, DedupeKey(arrival.Kind, arrival.PnpId, arrival.Container), DateTime.UtcNow, ArrivalWindow))
+                    Arrived?.Invoke(arrival);
+        });
+    });
+
+    private static void Collect(Dictionary<string, (UsbKind Kind, string Name, string Id)> into, string query)
+    {
+        using var searcher = new ManagementObjectSearcher(query);
+        using var results = searcher.Get();
+        foreach (ManagementBaseObject device in results)
+        {
+            using (device)
+            {
+                var kind = Classify(Read(device, "InterfaceType"), Read(device, "PNPClass"), Read(device, "MediaType"));
+                var id = Read(device, "PNPDeviceID") ?? Read(device, "DeviceID") ?? "";
+                if (kind == UsbKind.None || id.Length == 0) continue;
+                into[id] = (kind, DeviceName(Read(device, "Caption"), Read(device, "Name")), id);
+            }
         }
     }
 
@@ -144,16 +163,10 @@ internal static class UsbDeviceWatcher
         _dispatcher = null;
         Interlocked.Increment(ref _generation);
         Recent.Clear();
-        List<ManagementEventWatcher> stopping;
-        lock (Watchers) { stopping = [.. Watchers]; Watchers.Clear(); }
-        _ = Task.Run(() =>
-        {
-            foreach (var watcher in stopping)
-            {
-                try { watcher.Stop(); }
-                catch (Exception ex) when (ex is ManagementException or COMException) { }
-                finally { watcher.Dispose(); }
-            }
-        });
+        _timer?.Stop();
+        _timer = null;
+        _window?.Dispose();
+        _window = null;
+        lock (Watchers) _known = [];
     }
 }
