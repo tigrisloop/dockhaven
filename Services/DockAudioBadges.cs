@@ -48,7 +48,7 @@ internal sealed class DockAudioBadges
     /// <summary>Takes a snapshot of the sessions now. Skipped while the screen is locked or a full-screen app is in front.</summary>
     internal void Refresh()
     {
-        if (_timer is null || NotificationBanner.IsFullScreenAppInFront()) return;
+        if (_timer is null || SessionPause.Paused || NotificationBanner.IsFullScreenAppInFront()) return;
         var next = new Dictionary<string, AudioBadge>(StringComparer.OrdinalIgnoreCase);
         using (var sessions = new AudioSessions())
             foreach (var app in sessions.Read())

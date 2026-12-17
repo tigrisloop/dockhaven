@@ -149,7 +149,7 @@ public sealed class IslandWindow : Window
             _hover.Interval = TimeSpan.FromMilliseconds(220);
             if (_wantOpen != _open && !(_dragging && !_wantOpen)) SetOpen(_wantOpen);
         };
-        _tick.Tick += (_, _) => Update();
+        _tick.Tick += (_, _) => { if (!SessionPause.Paused) Update(); };
         SizeChanged += (_, _) => Center();
         SourceInitialized += (_, _) => NoActivate();
         Loaded += (_, _) => { VoiceControl.Shared.ListeningChanged += MicChanged; MicChanged(); Update(); _tick.Start(); StartMedia(); NotificationFeed.Shared.Changed += Bell; Bell(); };

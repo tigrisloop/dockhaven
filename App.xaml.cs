@@ -220,6 +220,7 @@ public partial class App : Application
         if (!Smoke)
         {
             _reminder = new PrayerReminder(this);
+            SessionPause.Start();
             RamadanHost.AskOncePerRamadan(this);
             StageMode.RecoverAfterCrash();
             _startKey = BindStartKey();

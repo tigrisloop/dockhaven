@@ -41,6 +41,7 @@ public sealed class HotCornerHost : IDisposable
     private void Tick()
     {
         if (Settings is not { } settings) { _timer.Stop(); return; }
+        if (SessionPause.Paused) return; // locked screen: nobody can reach a corner
         if (!GetCursorPos(out var point)) return;
         if (DateTime.UtcNow - _displaysRead > TimeSpan.FromSeconds(5)) { _displays = Displays.Read(); _displaysRead = DateTime.UtcNow; }
         var corner = Corner.None;

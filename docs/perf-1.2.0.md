@@ -12,5 +12,5 @@ One PC (this dev machine), published portable build, fresh profile, 120 s warm-u
 | Handles / GDI objects | 1488 / 125 | 1205 / 133 | |
 | Portable folder | 76 MB | 74.2 MB | -2.3 MB (azan re-encoded to AAC mono 64 kbps, same length) |
 
-Done from the Phase 1 list: L3 azan re-encode, L4 no more WMI polling (the USB watcher scans only after Windows reports a device change), L10 budget (`docs/baseline/budget.json`).
+Done from the Phase 1 list: L3 azan re-encode, L4 no more WMI polling (the USB watcher scans only after Windows reports a device change), L5 (part: the island tick, hot-corner timer and audio badge reads skip work while the session is locked; display-off and the other 180 timers are not covered), L10 budget (`docs/baseline/budget.json`).
 Not done: L2 framework-dependent installer, language/font subsetting, L5 shared clock and pausing on lock/display off, L6 less blur and shadow, L7 icon decode size, L8 live wallpaper suspend, L9 EcoQoS. Idle GPU is 4% (target "near 0%") and the download did not shrink much: targets missed by a wide margin. Nothing here was measured with Windows Performance Recorder.
