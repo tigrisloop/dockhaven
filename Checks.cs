@@ -12,6 +12,8 @@ internal static partial class Checks
     {
         using var log = new StreamWriter(report) { AutoFlush = true };
         log.WriteLine($"Windows build {Environment.OSVersion.Version}, .NET {Environment.Version}, {System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}.");
+        // Developer shortcut: DOCKHAVEN_CHECK_ONLY=stage runs just the Stage mode check (the full suite takes minutes).
+        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "stage") { await CheckStageMode(app, log); log.WriteLine("PASS all checks."); return; }
         var resourceSample = ResourceSample.Measure(TimeSpan.FromSeconds(60), CancellationToken.None);
         await CheckReleaseUpdater(log);
         CheckSecurityPolicies(log);
@@ -23,6 +25,7 @@ internal static partial class Checks
         await CheckWallpaperClicksPassThrough(log);
         await CheckWorkspaces(app, log);
         await CheckScenes(log);
+        await CheckStageMode(app, log);
         CheckAltTabRules(log);
         var cases = 0;
         foreach (var screen in new[]

@@ -165,8 +165,9 @@ internal sealed class StageMode
     private void Park(nint window)
     {
         var (width, height) = Size(window);
-        var placement = new NativePlacement { Length = Marshal.SizeOf<NativePlacement>(), ShowCommand = 4 /* SW_SHOWNOACTIVATE */, Normal = new NativeRect(OffscreenX, 0, OffscreenX + width, height) };
-        SetWindowPlacement(window, ref placement);
+        var placement = new NativePlacement { Length = Marshal.SizeOf<NativePlacement>(), ShowCommand = 4 /* SW_SHOWNOACTIVATE */, Normal = new NativeRect(100, 100, 100 + width, 100 + height) };
+        SetWindowPlacement(window, ref placement); // makes it a normal window first (placement is kept inside a display)
+        SetWindowPos(window, 0, OffscreenX, 0, 0, 0, 0x0001 | 0x0004 | 0x0010); // SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE: SetWindowPos may leave every display
     }
 
     private void Swap(Stage stage, Edge edge, int index)
@@ -299,6 +300,7 @@ internal sealed class StageMode
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindowVisible(nint window);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsIconic(nint window);
     [DllImport("user32.dll")] private static extern nint GetWindow(nint window, uint command);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint window, out uint processId);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool SetForegroundWindow(nint window);
 }

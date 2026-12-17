@@ -92,9 +92,9 @@ public sealed class TrayWidget : DockWidget
         _popup.Toggle();
     }
 
-    private static App? Current => Application.Current as App;
+    private static App? HostApp => Application.Current as App;
 
-    private static TrayRule RuleOf(TrayIcon icon) => Current is { } app
+    private static TrayRule RuleOf(TrayIcon icon) => HostApp is { } app
         ? TrayRules.RuleFor(app.Prefs.TrayRules, app.Prefs.TrayDefaultRule, TrayRules.KeyOf(icon.Guid, icon.Path)) : TrayRule.Show;
 
     private static bool IsShown(TrayIcon icon) => TrayRules.Shown(RuleOf(icon), icon.LastChangeUtc, DateTime.UtcNow);
@@ -178,7 +178,7 @@ public sealed class TrayWidget : DockWidget
 
     private void SetRule(TrayIcon icon, TrayRule rule)
     {
-        if (Current is not { } app || TrayRules.KeyOf(icon.Guid, icon.Path) is not { } key) return;
+        if (HostApp is not { } app || TrayRules.KeyOf(icon.Guid, icon.Path) is not { } key) return;
         app.Change(() =>
         {
             if (app.Prefs.TrayRules.Count >= TrayRules.MaxRules && !app.Prefs.TrayRules.ContainsKey(key)) return;
