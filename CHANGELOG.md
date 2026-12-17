@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.2.0 (2026-12-17)
+
+### Added
+- Stage mode (off by default): the front window in the middle, up to six others as live thumbnails on one edge; swap, group, and leave to put every window back. A recovery file restores windows after a crash.
+- Voice control (off by default, `Alt+Shift+V`): offline Windows speech recognition with a closed list of phrases built from your apps; microphone shown on the island.
+- Theme Studio with live preview, undo and a contrast check; 8 new themes.
+- Tray icon rules (always, list only, only when it changes) and a search box in the tray card.
+- Per-app mute speaker badge on dock icons (off by default).
+- Dock spacers and separators, and running-app mark styles (dot, line, glow, dots per window, none).
+- Dock click actions for middle, Shift, Ctrl and Alt click.
+- Ramadan mode with the iftar and imsak countdown, fasting day and a dua text (opt-in).
+- Choose your own azan file (issue 14).
+- `tools/release-gate.ps1`, `tools/perf-probe.ps1`, `tools/add_strings.py` for developers.
+
+### Changed
+- The version is 1.2.0.
+
+### Fixed
+- The test run no longer hangs in `TransferProgressTests` (the transfer list can be pointed at no window in tests).
+
+### Left out
+- A "recent apps" dock section, event-driven audio badges (they read every 4 seconds), free-text voice search, and the smaller-download and memory work planned for this release (see `docs/release-1.2.0-notes.md`).
+
 ## 1.1.9 (2026-12-16)
 
 ### Added

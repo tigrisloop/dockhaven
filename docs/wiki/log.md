@@ -9,3 +9,5 @@
 - 2026-12-15: Phase 3: sun theme, theme files, rules, groups, stacks, scenes, Control Center layout, modern icons; see release notes.
 - 2026-12-15: Phase 4: Workspaces and the declarative plugin SDK; final security pass added to docs/security-review-1.1.8.md.
 - 2026-12-16: Phase 3: MCP server, Ask AI; phone bridge and global menu left out (ADR 0003, global-menu-spike).
+
+- 2026-12-17: 1.2.0 features added; page stage-voice-and-layout.md.
