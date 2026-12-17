@@ -13,7 +13,13 @@
 - Ramadan mode with the iftar and imsak countdown, fasting day and a dua text (opt-in).
 - Choose your own azan file (issue 14).
 - Optional recent apps section on the dock (up to 3 closed programs).
-- `tools/release-gate.ps1`, `tools/perf-probe.ps1`, `tools/add_strings.py` for developers.
+- `tools/release-gate.ps1`, `tools/perf-probe.ps1`, `tools/add_strings.py`, `tools/subset_fonts.py` for developers.
+
+### Lighter
+- The setup is about 11 MB instead of 69 MB: it installs Microsoft's .NET 10 Desktop Runtime only when it is missing.
+- Idle GPU about 0.35% (was 4%) and CPU 0.13%: the live dock glass no longer redraws when the screen under the dock did not change.
+- Background work runs in efficiency mode; the whole program does while the PC is locked, the display is off or the battery saver is on.
+- Smaller fonts and icon pictures; Windows' "Animation effects" off now stops the dock's animations.
 
 ### Changed
 - The version is 1.2.0.

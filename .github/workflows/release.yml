@@ -72,7 +72,11 @@ jobs:
             "$env:LOCALAPPDATA/Programs/Inno Setup 6/ISCC.exe" -ErrorAction SilentlyContinue |
             Select-Object -First 1 -ExpandProperty FullName
           if (!$compiler) { throw 'Inno Setup 6 compiler was not found.' }
-          & $compiler "/DAppVersion=$version" "/DSourceDir=$publish" "/DOutDir=$assets" installer/Dockhaven.iss
+          # The setup ships the framework-dependent build (it installs the .NET 10 Desktop Runtime only when missing).
+          $light = Join-Path $env:RUNNER_TEMP 'Dockhaven-light'
+          dotnet publish Dockhaven.csproj -c Release -p:PublishProfile=WindowsLightweight "-p:UpdateRepository=$env:GITHUB_REPOSITORY" -o $light
+          if ($LASTEXITCODE -ne 0) { throw 'Framework-dependent publish failed.' }
+          & $compiler "/DAppVersion=$version" "/DSourceDir=$light" "/DOutDir=$assets" installer/Dockhaven.iss
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
           $installer = Join-Path $assets "Dockhaven-Setup-$version.exe"
           if (!(Test-Path -LiteralPath $installer -PathType Leaf)) { throw 'Installer output was not found.' }

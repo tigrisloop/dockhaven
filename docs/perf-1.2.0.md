@@ -12,5 +12,22 @@ One PC (this dev machine), published portable build, fresh profile, 120 s warm-u
 | Handles / GDI objects | 1488 / 125 | 1205 / 133 | |
 | Portable folder | 76 MB | 74.2 MB | -2.3 MB (azan re-encoded to AAC mono 64 kbps, same length) |
 
-Done from the Phase 1 list: L3 azan re-encode, L4 no more WMI polling (the USB watcher scans only after Windows reports a device change), L5 (part: the island tick, hot-corner timer and audio badge reads skip work while the session is locked; display-off and the other 180 timers are not covered), L8 (part: the wallpaper page is suspended and set to low memory while paused by lock, display off, full screen or battery saver; one WebView2 environment per display was not changed), display-off pause (power setting notification), L10 budget (`docs/baseline/budget.json`).
-Not done: L2 framework-dependent installer, language/font subsetting, L5 shared clock, L6 less blur and shadow, L7 icon decode size, L9 EcoQoS. Idle GPU is 4% (target "near 0%") and the download did not shrink much: targets missed by a wide margin. Nothing here was measured with Windows Performance Recorder.
+## Phase 1 finished (branch v120-phase1c)
+
+Same method, same PC, one run (`artifacts/gate/perf-last.json`; the PC was quiet, so treat small differences as noise):
+
+| | 1.1.9 | 1.2.0 before | 1.2.0 now |
+|---|---|---|---|
+| Cold start | 3163 ms | 3114 ms | 2068 ms |
+| Private bytes | 327.5 MB | 298.1 MB | 293 MB |
+| Working set | 130.4 MB | 125.2 MB | 61.7 MB |
+| CPU average / peak | 1.67% / 3.32% | 1.02% / 1.95% | 0.13% / 0.59% |
+| GPU average / peak | 5.26% / 7.65% | 4.16% / 6.39% | 0.35% / 0.44% |
+| Threads | | 21 | 20 |
+| Installer | 69 MB | 69.2 MB | about 11 MB (framework-dependent, installs the .NET 10 Desktop Runtime only if missing) |
+
+Cause of the idle cost: the live dock glass copied the screen under the dock, shrank it, blurred it and built a new brush 8 times a second for ever. It now compares the copied pixels (plus the dock's size and place) and does nothing when they are the same.
+Working set dropped far more than private bytes: the 10 s deferred start leaves the WMI listener and the memory saver out of the first two minutes, and the dock no longer holds new glass frames; do not read it as a promise for a busy day.
+
+Done: L2 (installer), L3 (azan, fonts subset with a test, language files already read one at a time), L4, L5 (lock/display-off pause), L6 (animations off with Windows' setting; the real GPU cost was the glass), L7 (icon and sheet decode sizes; caches were already capped), L8 (wallpaper suspend), L9 (EcoQoS for background work and for the whole program while paused or on battery saver; 10 s deferred start), L10 (budget `docs/baseline/budget.json`).
+Not done: shared clock service, shadow/blur replacement, the 50-time open/close leak check, WPR traces. Idle GPU is near 0% as targeted.
