@@ -29,10 +29,10 @@ function Measure-Run($label, $settingsFile) {
     $profileDir = Join-Path $data 'Dockhaven'
     New-Item -ItemType Directory -Force $profileDir | Out-Null
     if ($settingsFile) { Copy-Item $settingsFile (Join-Path $profileDir 'settings.json') }
-    $old = $env:LOCALAPPDATA; $env:LOCALAPPDATA = $data
+    $old = $env:DOCKHAVEN_DATA; $env:DOCKHAVEN_DATA = $profileDir
     $sw = [Diagnostics.Stopwatch]::StartNew()
     $p = Start-Process $exe -PassThru
-    $env:LOCALAPPDATA = $old
+    $env:DOCKHAVEN_DATA = $old
     try {
         while ($sw.Elapsed.TotalSeconds -lt 30) { if ([Probe.Gui]::HasVisibleWindow([uint32]$p.Id)) { break }; Start-Sleep -Milliseconds 25 }
         $cold = [math]::Round($sw.Elapsed.TotalMilliseconds)

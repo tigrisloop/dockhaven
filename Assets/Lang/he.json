@@ -1604,11 +1604,6 @@
  "ClickActionOpenLocation": "פתח את מיקום הקובץ",
  "ClickActionHide": "הסתר את האפליקציה",
  "ClickActionClose": "סגור את האפליקציה",
- "AudioBadgePlaying": "משמיע קול, משתיק",
- "AudioBadgeMuted": "מושתק, בטל השתקה",
- "AudioBadgeSwitch": "תג רמקול באפליקציות שמשמיעות צליל (לחץ כדי להשתיק)",
- "AudioBadgeMenuMute": "השתק את האפליקציה הזו",
- "AudioBadgeMenuUnmute": "בטל את השתקת האפליקציה הזו",
  "TraySearch": "חפש אפליקציות ברקע",
  "TrayNoMatch": "אין אפליקציה תואמת.",
  "TrayMore": "לא מוצג על האריח ({0})",
@@ -1684,5 +1679,6 @@
  "AzanCustomBad": "לא ניתן להשתמש בקובץ זה: עליו להיות mp3 מקומי, wav או m4a של 15 מגה-בייט לכל היותר.",
  "AzanCustomFailed": "לא ניתן היה להעתיק את הקובץ.",
  "RecentAppsSectionName": "אפליקציות אחרונות",
- "RecentAppsSwitch": "הצג את 3 האפליקציות האחרונות שנסגרו ברציף"
+ "RecentAppsSwitch": "הצג את 3 האפליקציות האחרונות שנסגרו ברציף",
+ "RecentAppsForget": "הסר מהאפליקציות האחרונות"
 }

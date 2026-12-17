@@ -38,7 +38,7 @@ internal static partial class Checks
                 await Task.Delay(700);
                 Save(dock.DockSurface, Path.Combine(folder, $"dock-{tag}-{style}.png"), brush: true);
             }
-            app.Change(() => { app.Prefs.RecentAppsSection = true; app.Prefs.AppAudioBadge = true; });
+            app.Change(() => { app.Prefs.RecentAppsSection = true; });
             foreach (var window in app.Tracker.Snapshot.Where(w => !before.Contains(w.Handle)).ToList()) NativeWindowTracker.RequestClose(window.Handle);
             await Task.Delay(2500);
             Save(dock.DockSurface, Path.Combine(folder, $"dock-{tag}-recent.png"), brush: true);
@@ -62,7 +62,7 @@ internal static partial class Checks
         {
             foreach (var window in app.Tracker.Snapshot.Where(w => !before.Contains(w.Handle)).ToList()) NativeWindowTracker.RequestClose(window.Handle);
             await Task.Delay(1500);
-            app.Change(() => { app.Prefs.RunningIndicator = IndicatorStyle.Dot; app.Prefs.RecentAppsSection = false; app.Prefs.AppAudioBadge = false; });
+            app.Change(() => { app.Prefs.RunningIndicator = IndicatorStyle.Dot; app.Prefs.RecentAppsSection = false; });
         }
 
         static void Save(FrameworkElement element, string path, bool brush = false)

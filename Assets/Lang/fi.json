@@ -1596,11 +1596,6 @@
  "ClickActionOpenLocation": "Avaa tiedoston sijainti",
  "ClickActionHide": "Piilota sovellus",
  "ClickActionClose": "Sulje sovellus",
- "AudioBadgePlaying": "Toistaa ääntä, mykistää",
- "AudioBadgeMuted": "Mykistetty, poista mykistys",
- "AudioBadgeSwitch": "Kaiutinmerkki sovelluksissa, jotka toistavat ääntä (mykistä napsauttamalla)",
- "AudioBadgeMenuMute": "Mykistä tämä sovellus",
- "AudioBadgeMenuUnmute": "Poista tämän sovelluksen mykistys",
  "TraySearch": "Hae taustasovelluksia",
  "TrayNoMatch": "Ei vastaavaa sovellusta.",
  "TrayMore": "Ei näy ruudussa ({0})",
@@ -1676,5 +1671,6 @@
  "AzanCustomBad": "Tätä tiedostoa ei voi käyttää: sen on oltava paikallinen mp3, wav tai m4a, enintään 15 Mt.",
  "AzanCustomFailed": "Tiedostoa ei voitu kopioida.",
  "RecentAppsSectionName": "Viimeaikaiset sovellukset",
- "RecentAppsSwitch": "Näytä 3 viimeistä suljettua sovellusta telakassa"
+ "RecentAppsSwitch": "Näytä 3 viimeistä suljettua sovellusta telakassa",
+ "RecentAppsForget": "Poista viimeaikaisista sovelluksista"
 }

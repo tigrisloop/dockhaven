@@ -7,13 +7,18 @@
 - Voice control (off by default, `Alt+Shift+V`): offline Windows speech recognition with a closed list of phrases built from your apps; microphone shown on the island.
 - Theme Studio with live preview, undo and a contrast check; 8 new themes.
 - Tray icon rules (always, list only, only when it changes) and a search box in the tray card.
-- Per-app mute speaker badge on dock icons (off by default).
 - Dock spacers and separators, and running-app mark styles (dot, line, glow, dots per window, none).
 - Dock click actions for middle, Shift, Ctrl and Alt click.
 - Ramadan mode with the iftar and imsak countdown, fasting day and a dua text (opt-in).
 - Choose your own azan file (issue 14).
 - Optional recent apps section on the dock (up to 3 closed programs).
 - `tools/release-gate.ps1`, `tools/perf-probe.ps1`, `tools/add_strings.py`, `tools/subset_fonts.py` for developers.
+
+### Changed after testing
+- The per-app speaker badge was removed (Abbas: not wanted).
+- The Start menu opens on all apps; Back shows the pinned ones.
+- Recent apps can be removed one by one from the icon's right-click menu.
+- Tests, the self-check and the performance probe run on their own data folder (`DOCKHAVEN_DATA`); before, they overwrote the real settings.
 
 ### Lighter
 - Idle GPU about 0.35% (was 4%) and CPU 0.13%: the live dock glass no longer redraws when the screen under the dock did not change.

@@ -1617,11 +1617,6 @@
  "ClickActionOpenLocation": "Odpri lokacijo datoteke",
  "ClickActionHide": "Skrij aplikacijo",
  "ClickActionClose": "Zaprite aplikacijo",
- "AudioBadgePlaying": "Predvajanje zvoka, utišanje",
- "AudioBadgeMuted": "Utišan, vklopljen zvok",
- "AudioBadgeSwitch": "Značka zvočnika v aplikacijah, ki predvajajo zvok (kliknite za izklop zvoka)",
- "AudioBadgeMenuMute": "Utišaj to aplikacijo",
- "AudioBadgeMenuUnmute": "Vklopi zvok te aplikacije",
  "TraySearch": "Iskanje aplikacij v ozadju",
  "TrayNoMatch": "Ni ustrezne aplikacije.",
  "TrayMore": "Ni prikazano na ploščici ({0})",
@@ -1697,5 +1692,6 @@
  "AzanCustomBad": "Te datoteke ni mogoče uporabiti: biti mora lokalni mp3, wav ali m4a z največ 15 MB.",
  "AzanCustomFailed": "Datoteke ni bilo mogoče kopirati.",
  "RecentAppsSectionName": "Nedavne aplikacije",
- "RecentAppsSwitch": "Prikaži zadnje 3 zaprte aplikacije na doku"
+ "RecentAppsSwitch": "Prikaži zadnje 3 zaprte aplikacije na doku",
+ "RecentAppsForget": "Odstrani iz nedavnih aplikacij"
 }

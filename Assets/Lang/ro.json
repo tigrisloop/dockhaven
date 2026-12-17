@@ -1607,11 +1607,6 @@
  "ClickActionOpenLocation": "Deschideți locația fișierului",
  "ClickActionHide": "Ascundeți aplicația",
  "ClickActionClose": "Închideți aplicația",
- "AudioBadgePlaying": "Se redă sunet, sunet",
- "AudioBadgeMuted": "Dezactivat, dezactivați sunetul",
- "AudioBadgeSwitch": "Insigna difuzorului pentru aplicațiile care redă sunet (dați clic pentru a dezactiva sunetul)",
- "AudioBadgeMenuMute": "Dezactivați această aplicație",
- "AudioBadgeMenuUnmute": "Activați sunetul acestei aplicații",
  "TraySearch": "Căutați aplicații de fundal",
  "TrayNoMatch": "Nicio aplicație care se potrivește.",
  "TrayMore": "Nu este afișat pe țiglă ({0})",
@@ -1687,5 +1682,6 @@
  "AzanCustomBad": "Acest fișier nu poate fi utilizat: trebuie să fie un mp3, wav sau m4a local de cel mult 15 MB.",
  "AzanCustomFailed": "Fișierul nu a putut fi copiat.",
  "RecentAppsSectionName": "Aplicații recente",
- "RecentAppsSwitch": "Afișați ultimele 3 aplicații închise pe dock"
+ "RecentAppsSwitch": "Afișați ultimele 3 aplicații închise pe dock",
+ "RecentAppsForget": "Eliminați din aplicațiile recente"
 }

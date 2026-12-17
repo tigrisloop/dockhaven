@@ -1596,11 +1596,6 @@
  "ClickActionOpenLocation": "Åpne filplassering",
  "ClickActionHide": "Skjul appen",
  "ClickActionClose": "Lukk appen",
- "AudioBadgePlaying": "Spiller lyd, demp",
- "AudioBadgeMuted": "Dempet, opphev lyden",
- "AudioBadgeSwitch": "Høyttalermerke på apper som spiller av lyd (klikk for å dempe)",
- "AudioBadgeMenuMute": "Demp denne appen",
- "AudioBadgeMenuUnmute": "Slå på lyden for denne appen",
  "TraySearch": "Søk i bakgrunnsapper",
  "TrayNoMatch": "Ingen matchende app.",
  "TrayMore": "Ikke vist på flisen ({0})",
@@ -1676,5 +1671,6 @@
  "AzanCustomBad": "Denne filen kan ikke brukes: den må være en lokal mp3, wav eller m4a på maksimalt 15 MB.",
  "AzanCustomFailed": "Filen kunne ikke kopieres.",
  "RecentAppsSectionName": "Nylige apper",
- "RecentAppsSwitch": "Vis de tre siste lukkede appene på kaien"
+ "RecentAppsSwitch": "Vis de tre siste lukkede appene på kaien",
+ "RecentAppsForget": "Fjern fra nylige apper"
 }

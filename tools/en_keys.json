@@ -1590,11 +1590,6 @@
  "ClickActionOpenLocation": "Open file location",
  "ClickActionHide": "Hide the app",
  "ClickActionClose": "Close the app",
- "AudioBadgePlaying": "Playing sound, mute",
- "AudioBadgeMuted": "Muted, unmute",
- "AudioBadgeSwitch": "Speaker badge on apps that play sound (click to mute)",
- "AudioBadgeMenuMute": "Mute this app",
- "AudioBadgeMenuUnmute": "Unmute this app",
  "TraySearch": "Search background apps",
  "TrayNoMatch": "No matching app.",
  "TrayMore": "Not shown on the tile ({0})",
@@ -1670,5 +1665,6 @@
  "AzanCustomBad": "This file cannot be used: it must be a local mp3, wav or m4a of at most 15 MB.",
  "AzanCustomFailed": "The file could not be copied.",
  "RecentAppsSectionName": "Recent apps",
- "RecentAppsSwitch": "Show the last 3 closed apps on the dock"
+ "RecentAppsSwitch": "Show the last 3 closed apps on the dock",
+ "RecentAppsForget": "Remove from recent apps"
 }

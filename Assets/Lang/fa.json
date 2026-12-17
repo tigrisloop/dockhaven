@@ -1597,11 +1597,6 @@
  "ClickActionOpenLocation": "باز کردن مکان فایل",
  "ClickActionHide": "برنامه را مخفی کنید",
  "ClickActionClose": "برنامه را ببندید",
- "AudioBadgePlaying": "پخش صدا، بی صدا",
- "AudioBadgeMuted": "بی‌صدا، باصدا کردن",
- "AudioBadgeSwitch": "نشان بلندگو در برنامه‌هایی که صدا پخش می‌کنند (برای بی‌صدا کردن کلیک کنید)",
- "AudioBadgeMenuMute": "این برنامه را بی صدا کنید",
- "AudioBadgeMenuUnmute": "این برنامه را باصدا کنید",
  "TraySearch": "جستجوی برنامه های پس زمینه",
  "TrayNoMatch": "بدون برنامه منطبق",
  "TrayMore": "روی کاشی نشان داده نشده است ({0})",
@@ -1677,5 +1672,6 @@
  "AzanCustomBad": "این فایل قابل استفاده نیست: باید MP3، wav یا m4a محلی حداکثر 15 مگابایت باشد.",
  "AzanCustomFailed": "فایل کپی نشد.",
  "RecentAppsSectionName": "برنامه های اخیر",
- "RecentAppsSwitch": "آخرین 3 برنامه بسته شده را روی داک نشان دهید"
+ "RecentAppsSwitch": "آخرین 3 برنامه بسته شده را روی داک نشان دهید",
+ "RecentAppsForget": "حذف از برنامه های اخیر"
 }

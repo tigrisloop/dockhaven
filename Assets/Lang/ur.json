@@ -1597,11 +1597,6 @@
  "ClickActionOpenLocation": "فائل کا مقام کھولیں۔",
  "ClickActionHide": "ایپ کو چھپائیں۔",
  "ClickActionClose": "ایپ بند کریں۔",
- "AudioBadgePlaying": "آواز بجانا، خاموش کرنا",
- "AudioBadgeMuted": "خاموش، چالو",
- "AudioBadgeSwitch": "آواز چلانے والی ایپس پر اسپیکر بیج (خاموش کرنے کے لیے کلک کریں)",
- "AudioBadgeMenuMute": "اس ایپ کو خاموش کریں۔",
- "AudioBadgeMenuUnmute": "اس ایپ کو چالو کریں۔",
  "TraySearch": "پس منظر کی ایپس تلاش کریں۔",
  "TrayNoMatch": "کوئی مماثل ایپ نہیں ہے۔",
  "TrayMore": "ٹائل پر نہیں دکھایا گیا ({0})",
@@ -1677,5 +1672,6 @@
  "AzanCustomBad": "اس فائل کو استعمال نہیں کیا جا سکتا: یہ زیادہ سے زیادہ 15 MB کا مقامی mp3، wav یا m4a ہونا چاہیے۔",
  "AzanCustomFailed": "فائل کاپی نہیں کی جا سکی۔",
  "RecentAppsSectionName": "حالیہ ایپس",
- "RecentAppsSwitch": "گودی پر آخری 3 بند ایپس دکھائیں۔"
+ "RecentAppsSwitch": "گودی پر آخری 3 بند ایپس دکھائیں۔",
+ "RecentAppsForget": "حالیہ ایپس سے ہٹا دیں۔"
 }

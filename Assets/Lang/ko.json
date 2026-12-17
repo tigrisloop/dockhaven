@@ -1586,11 +1586,6 @@
  "ClickActionOpenLocation": "파일 위치 열기",
  "ClickActionHide": "앱 숨기기",
  "ClickActionClose": "앱을 닫으세요",
- "AudioBadgePlaying": "소리 재생 중, 음소거",
- "AudioBadgeMuted": "음소거됨, 음소거 해제됨",
- "AudioBadgeSwitch": "소리를 재생하는 앱의 스피커 배지(음소거하려면 클릭)",
- "AudioBadgeMenuMute": "이 앱 음소거",
- "AudioBadgeMenuUnmute": "이 앱 음소거 해제",
  "TraySearch": "백그라운드 앱 검색",
  "TrayNoMatch": "일치하는 앱이 없습니다.",
  "TrayMore": "타일에 표시되지 않음({0})",
@@ -1666,5 +1661,6 @@
  "AzanCustomBad": "이 파일은 사용할 수 없습니다. 최대 15MB의 로컬 mp3, wav 또는 m4a여야 합니다.",
  "AzanCustomFailed": "파일을 복사할 수 없습니다.",
  "RecentAppsSectionName": "최근 앱",
- "RecentAppsSwitch": "도크에 마지막으로 닫힌 앱 3개 표시"
+ "RecentAppsSwitch": "도크에 마지막으로 닫힌 앱 3개 표시",
+ "RecentAppsForget": "최근 앱에서 삭제"
 }

@@ -1587,11 +1587,6 @@
  "ClickActionOpenLocation": "Buka lokasi file",
  "ClickActionHide": "Sembunyikan aplikasinya",
  "ClickActionClose": "Tutup aplikasi",
- "AudioBadgePlaying": "Memutar suara, bisu",
- "AudioBadgeMuted": "Dibisukan, bersuara",
- "AudioBadgeSwitch": "Lencana speaker pada aplikasi yang memutar suara (klik untuk mematikan suara)",
- "AudioBadgeMenuMute": "Bisukan aplikasi ini",
- "AudioBadgeMenuUnmute": "Suarakan aplikasi ini",
  "TraySearch": "Cari aplikasi latar belakang",
  "TrayNoMatch": "Tidak ada aplikasi yang cocok.",
  "TrayMore": "Tidak ditampilkan pada ubin ({0})",
@@ -1667,5 +1662,6 @@
  "AzanCustomBad": "File ini tidak dapat digunakan: harus berupa mp3 lokal, wav atau m4a maksimal 15 MB.",
  "AzanCustomFailed": "File tidak dapat disalin.",
  "RecentAppsSectionName": "Aplikasi terbaru",
- "RecentAppsSwitch": "Tampilkan 3 aplikasi terakhir yang ditutup di dok"
+ "RecentAppsSwitch": "Tampilkan 3 aplikasi terakhir yang ditutup di dok",
+ "RecentAppsForget": "Hapus dari aplikasi terbaru"
 }

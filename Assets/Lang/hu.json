@@ -1596,11 +1596,6 @@
  "ClickActionOpenLocation": "Nyissa meg a fájl helyét",
  "ClickActionHide": "Az alkalmazás elrejtése",
  "ClickActionClose": "Zárja be az alkalmazást",
- "AudioBadgePlaying": "Hang lejátszása, némítás",
- "AudioBadgeMuted": "Némítás, némítás feloldása",
- "AudioBadgeSwitch": "Hangszóró jelvény a hangot lejátszó alkalmazásokon (kattintson a némításhoz)",
- "AudioBadgeMenuMute": "Az alkalmazás némítása",
- "AudioBadgeMenuUnmute": "Az alkalmazás némításának feloldása",
  "TraySearch": "Keresés a háttéralkalmazásokban",
  "TrayNoMatch": "Nincs megfelelő alkalmazás.",
  "TrayMore": "Nem látható a csempén ({0})",
@@ -1676,5 +1671,6 @@
  "AzanCustomBad": "Ez a fájl nem használható: legfeljebb 15 MB méretű helyi mp3, wav vagy m4a lehet.",
  "AzanCustomFailed": "A fájlt nem lehetett másolni.",
  "RecentAppsSectionName": "Legutóbbi alkalmazások",
- "RecentAppsSwitch": "Az utolsó 3 bezárt alkalmazás megjelenítése a dokkon"
+ "RecentAppsSwitch": "Az utolsó 3 bezárt alkalmazás megjelenítése a dokkon",
+ "RecentAppsForget": "Eltávolítás a legutóbbi alkalmazások közül"
 }

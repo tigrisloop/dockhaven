@@ -13,7 +13,7 @@ internal sealed class Preferences
     internal const string AppName = "Dockhaven";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ApprovalKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
-    private static readonly string PathOnDisk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppName, "settings.json");
+    private static readonly string PathOnDisk = Path.Combine(Dockhaven.Services.DataFolder.Root, "settings.json");
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
 
     public string Screen { get; set; } = "primary";
@@ -77,8 +77,6 @@ internal sealed class Preferences
     /// <summary>Show up to three recently used programs that are closed, after the running apps. Off by default.</summary>
     public bool RecentAppsSection { get; set; }
     public List<string> RecentApps { get; set; } = [];
-    /// <summary>A speaker badge on the dock icon of an app playing sound; click it to mute that app. Off by default.</summary>
-    public bool AppAudioBadge { get; set; }
     /// <summary>What a middle-click, Shift+click, Ctrl+click and Alt+click on a dock icon do (Alt wins over Ctrl over Shift).</summary>
     public ClickAction ClickMiddle { get; set; } = ClickAction.NewWindow;
     public ClickAction ClickShift { get; set; } = ClickAction.NewWindow;

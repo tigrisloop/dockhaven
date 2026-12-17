@@ -127,7 +127,6 @@ Buttons, boxes, widget tiles and app icons have names for screen readers such as
 - **Voice control** (off by default; `Alt+Shift+V`, then speak): "open", "switch to" or "close" and an app name, "show desktop", "volume up", "volume down", "search". It uses Windows' offline speech recognition with a fixed list of phrases; nothing is recorded or sent. The island shows a microphone while it listens.
 - **Theme Studio** (Settings, Appearance) with live preview on the real dock, undo, a contrast check that blocks unreadable looks, and **8 new themes** (4 dark, 4 light).
 - **Tray icon rules**: show an icon always, only in the list, or only when it changes; search the background apps.
-- **Per-app mute**: a speaker badge on the icon of an app that plays sound; click it to mute that app only.
 - **Dock layout**: spacers and separator lines, and five running-app marks (dot, line, glow, one dot per window, none).
 - **Dock click actions**: choose what middle-click and Shift, Ctrl or Alt + click do on an icon (new window, open file location, hide, close).
 - **Ramadan mode**: time to iftar and imsak and the fasting day on the island, with your own dua text. It asks once when Ramadan starts.
