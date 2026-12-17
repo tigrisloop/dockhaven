@@ -5,6 +5,7 @@ using Xunit;
 
 namespace Dockhaven.Tests;
 
+[Xunit.Collection("UiText")] // one test reads the current-language section name
 public class WorkspacesTests
 {
     private const string Notepad = @"C:\Windows\System32\notepad.exe";
