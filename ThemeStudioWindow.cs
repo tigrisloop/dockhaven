@@ -18,8 +18,8 @@ internal sealed class ThemeStudioWindow : Window
     private readonly Action _endPreview;
     private readonly Func<ThemeFile, bool> _save;
     private readonly Dictionary<string, (TextBox Box, Border Swatch)> _rows = [];
-    private readonly TextBox _name = new() { MaxLength = ThemeFile.MaxNameLength, MinWidth = 220 };
-    private readonly ComboBox _base = new() { MinWidth = 120 };
+    private readonly TextBox _name = new() { MaxLength = ThemeFile.MaxNameLength, Width = 200, HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly ComboBox _base = new() { Width = 140, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
     private readonly Button _undo, _redo, _saveButton;
     private bool _loading, _saved;
@@ -31,7 +31,7 @@ internal sealed class ThemeStudioWindow : Window
         _endPreview = endPreview;
         _save = save;
         Title = UiText.Get("StudioTitle");
-        Width = 420;
+        Width = 440;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -69,13 +69,14 @@ internal sealed class ThemeStudioWindow : Window
             else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Y) { Move(_state.Redo()); e.Handled = true; }
         };
         Closed += (_, _) => { if (!_saved) _endPreview(); };
-        Show(start);
+        Load(start);
+        Show();
     }
 
     private static FrameworkElement Row(string label, FrameworkElement control)
     {
         var panel = new DockPanel { Margin = new Thickness(0, 3, 0, 3) };
-        var text = new TextBlock { Text = label, Width = 150, VerticalAlignment = VerticalAlignment.Center };
+        var text = new TextBlock { Text = label, Width = 130, VerticalAlignment = VerticalAlignment.Center };
         DockPanel.SetDock(text, Dock.Left);
         panel.Children.Add(text);
         panel.Children.Add(control);
@@ -114,12 +115,11 @@ internal sealed class ThemeStudioWindow : Window
     private void Move(bool changed)
     {
         if (!changed) return;
-        Show(_state.Current);
-        Changed();
+        Load(_state.Current);
     }
 
     /// <summary>Puts a file's values into the controls without treating them as edits.</summary>
-    private void Show(ThemeFile file)
+    private void Load(ThemeFile file)
     {
         _loading = true;
         try
