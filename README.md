@@ -170,7 +170,7 @@ Installed copies check GitHub 20 seconds after startup and every 6 hours, and fr
 | UI framework | **WPF** on **.NET 10** (`net10.0-windows`), Windows 11 x64 |
 | Windows integration | Win32 / DWM interop (P/Invoke), Windows media sessions, WMI |
 | Libraries | [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) (live wallpaper), [System.Management](https://www.nuget.org/packages/System.Management), [QRCoder](https://www.nuget.org/packages/QRCoder) |
-| Packaging | [Inno Setup 6](https://jrsoftware.org/isinfo.php) installer (framework-dependent single-file build; installs the .NET 10 Desktop Runtime only when missing, about 11 MB) |
+| Packaging | [Inno Setup 6](https://jrsoftware.org/isinfo.php) installer, self-contained single-file publish (offline; a smaller framework-dependent setup exists as an option) |
 | Tooling | GitHub Actions (build, release) and CodeQL code scanning (GitHub default setup), Python helper scripts in `tools/` for translations (`translate.py`, `translate_readme.py`, `check_lang.py`), xUnit unit tests in `Tests/` |
 
 ## Build from source
@@ -214,7 +214,7 @@ git tag -a v1.2.0 -m "Dockhaven 1.2.0"
 git push origin main v1.2.0
 ```
 
-The [release workflow](.github/workflows/release.yml) compiles the installer from the framework-dependent build, runs the updater checks, and publishes the single setup file (installed or portable, chosen on its first page) to GitHub Releases. For a local portable copy, keep `Dockhaven.exe` and `Dockhaven Recovery.exe` together from the same build.
+The [release workflow](.github/workflows/release.yml) compiles the installer from the self-contained build, runs the updater checks, and publishes the single setup file (installed or portable, chosen on its first page) to GitHub Releases. For a local portable copy, keep `Dockhaven.exe` and `Dockhaven Recovery.exe` together from the same build.
 
 ## Privacy and security
 

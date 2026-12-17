@@ -24,7 +24,7 @@ Same method, same PC, one run (`artifacts/gate/perf-last.json`; the PC was quiet
 | CPU average / peak | 1.67% / 3.32% | 1.02% / 1.95% | 0.13% / 0.59% |
 | GPU average / peak | 5.26% / 7.65% | 4.16% / 6.39% | 0.35% / 0.44% |
 | Threads | | 21 | 20 |
-| Installer | 69 MB | 69.2 MB | about 11 MB (framework-dependent, installs the .NET 10 Desktop Runtime only if missing) |
+| Installer | 69 MB | 69.2 MB | 69 MB offline setup kept (Abbas's choice); an 11 MB framework-dependent option exists |
 
 Cause of the idle cost: the live dock glass copied the screen under the dock, shrank it, blurred it and built a new brush 8 times a second for ever. It now compares the copied pixels (plus the dock's size and place) and does nothing when they are the same.
 Working set dropped far more than private bytes: the 10 s deferred start leaves the WMI listener and the memory saver out of the first two minutes, and the dock no longer holds new glass frames; do not read it as a promise for a busy day.
