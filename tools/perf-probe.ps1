@@ -79,7 +79,7 @@ $runs = @(Measure-Run 'defaults' $null)
 if (Test-Path $allOn) { $runs += Measure-Run 'all-features' $allOn } else { Write-Host 'SKIPPED run 2: docs/baseline/all-features-settings.json missing' }
 
 $sizes = [ordered]@{ portableDirMB = Dir-MB $PublishDir }
-$light = Join-Path $root 'artifacts/gate/light'
+$light = Join-Path $root 'artifacts/gate/light'   # the gate publishes it fresh; run alone, a missing one is built here
 if (-not (Test-Path $light)) { dotnet publish "$root/Dockhaven.csproj" -c Release -p:PublishProfile=WindowsLightweight -o $light | Out-Null }
 $sizes.lightweightDirMB = Dir-MB $light
 $setup = Get-ChildItem (Join-Path $root 'artifacts/gate/installer') -Filter 'Dockhaven-Setup-*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1

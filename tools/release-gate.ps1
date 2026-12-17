@@ -88,7 +88,29 @@ if ($Full) {
         else {
             $ver = ([xml](Get-Content Dockhaven.csproj -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
             $out = Join-Path $logs 'installer'
-            $i = Run 'installer' 'installer.log' { & $iscc "/DAppVersion=$ver" "/DSourceDir=$pub" "/DOutDir=$out" installer/Dockhaven.iss }
+            # The setup ships the framework-dependent build (it installs the .NET Desktop Runtime only when missing); publish it fresh.
+            $light = Join-Path $logs 'light'
+            if (Test-Path $light) { Remove-Item -Recurse -Force $light }
+            $lp = Run 'light publish' 'light-publish.log' { dotnet publish -c Release -p:PublishProfile=WindowsLightweight -o $light }
+            $lightExe = Join-Path $light 'Dockhaven.exe'
+            if ($lp.Code -ne 0 -or -not (Test-Path $lightExe)) { Report 'light publish' 'FAIL' $lp.Path }
+            else {
+                # It must start and stay up with the runtime found on this PC (isolated profile, so the user's settings stay untouched).
+                $lightData = Join-Path $logs 'light-localappdata'
+                if (Test-Path $lightData) { Remove-Item -Recurse -Force $lightData }
+                New-Item -ItemType Directory -Force $lightData | Out-Null
+                $oldLocal = $env:LOCALAPPDATA; $env:LOCALAPPDATA = $lightData
+                $lproc = if ($dockRunning) { $null } else { Start-Process $lightExe -PassThru }
+                $env:LOCALAPPDATA = $oldLocal
+                if ($null -eq $lproc) { Report 'light start' 'SKIPPED' 'the dock is running (single instance)' }
+                else {
+                    Start-Sleep -Seconds 12
+                    $alive = -not $lproc.HasExited
+                    if ($alive) { $lproc.Kill() }
+                    Report 'light start' $(if ($alive) { 'PASS' } else { 'FAIL' }) $(if ($alive) { '{0:N1} MB framework-dependent build' -f ((Get-ChildItem $light -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) } else { 'exited early' })
+                }
+            }
+            $i = Run 'installer' 'installer.log' { & $iscc "/DAppVersion=$ver" "/DSourceDir=$light" "/DOutDir=$out" installer/Dockhaven.iss }
             $setup = Join-Path $out "Dockhaven-Setup-$ver.exe"
             Report 'installer' $(if ($i.Code -eq 0 -and (Test-Path $setup)) { 'PASS' } else { 'FAIL' }) $(if (Test-Path $setup) { '{0:N1} MB' -f ((Get-Item $setup).Length / 1MB) } else { $i.Path })
         }
