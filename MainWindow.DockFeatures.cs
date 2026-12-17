@@ -98,7 +98,12 @@ public partial class MainWindow
         ?? (_preferences.Current.ModernAppIcons ? BrandIconSet.Render(path) : null)
         ?? (Workspaces.IdOf(path) is { } workspace ? WorkspaceIconFor(workspace)
         : Groups.IdOf(path) is { } group ? GroupIconFor(group)
-        : shortcut ? ShortcutIcon(path) : ApplicationIconProvider.GetForFile(path));
+        : shortcut ? ShortcutIcon(path) : FramedForPack(path, ApplicationIconProvider.GetForFile(path)));
+
+    /// <summary>With the icon pack on, a program's own icon gets the macOS tile; folders and other things stay as they are.</summary>
+    private static BitmapSource? FramedForPack(string path, BitmapSource? icon) =>
+        icon is not null && !System.IO.Directory.Exists(path) && (path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || path.StartsWith(InstalledApp.ShellPrefix, StringComparison.Ordinal))
+            ? MacIconPack.Frame(icon) : icon;
 
     private void RefreshCustomIcons()
     {

@@ -26,6 +26,14 @@ internal static partial class Checks
             log.WriteLine("PASS all checks.");
             return;
         }
+        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "icons")
+        {
+            app.Change(() => app.Prefs.AdvancedDock = true);
+            await Task.Delay(1500);
+            CheckIconPack(app, app.FeatureDock ?? throw new InvalidOperationException("Full-feature dock was not created."), log);
+            log.WriteLine("PASS all checks.");
+            return;
+        }
         // Developer shortcut: DOCKHAVEN_CHECK_ONLY=stage runs just the Stage mode check (the full suite takes minutes).
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "stage") { await CheckStageMode(app, log); log.WriteLine("PASS all checks."); return; }
         var resourceSample = ResourceSample.Measure(TimeSpan.FromSeconds(60), CancellationToken.None);
@@ -41,6 +49,7 @@ internal static partial class Checks
         await CheckScenes(log);
         await CheckStageMode(app, log);
         CheckAltTabRules(log);
+        if (app.FeatureDock is { } iconDock) CheckIconPack(app, iconDock, log);
         var cases = 0;
         foreach (var screen in new[]
         {

@@ -16,7 +16,7 @@
 
 ### Changed after testing
 - The per-app speaker badge was removed (Abbas: not wanted).
-- The macOS Big Sur icon pack is the default look for 44 well-known programs on the dock (Settings, "macOS Big Sur icon pack"; a custom icon always wins).
+- The macOS Big Sur icon pack is the default look for 44 well-known programs on the dock (Settings, "macOS Big Sur icon pack"; a custom icon always wins). Every other program's own icon gets the same rounded macOS tile.
 - The Start menu opens on all apps; Back shows the pinned ones.
 - Recent apps can be removed one by one from the icon's right-click menu.
 - Tests, the self-check and the performance probe run on their own data folder (`DOCKHAVEN_DATA`); before, they overwrote the real settings.
