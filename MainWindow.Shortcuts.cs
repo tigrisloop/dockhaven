@@ -451,7 +451,7 @@ public partial class MainWindow
     private void AddSeparator_Click(object sender, RoutedEventArgs e) => AddLayoutItem(separator: true);
 
     /// <summary>Adds a spacer or a line to the end of the pinned apps; the user drags it into place like an app.</summary>
-    private void AddLayoutItem(bool separator)
+    internal void AddLayoutItem(bool separator)
     {
         if (_pinnedApps.Count(a => a.IsLayoutItem) >= DockLayoutKit.MaxItems) { ShowStatus(UiText.Get("LayoutTooMany")); return; }
         var app = new DockApp(UiText.Get(separator ? "LayoutSeparatorName" : "LayoutSpacerName"), DockLayoutKit.NewTarget(separator)) { IsCustomShortcut = true, Indicator = ((App)Application.Current).Prefs.RunningIndicator };

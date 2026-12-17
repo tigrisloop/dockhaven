@@ -93,7 +93,7 @@ public sealed class DockApp(string name, string executablePath) : INotifyPropert
     [JsonIgnore] public bool ShowHalo => Marks >= 1 && Dockhaven.Services.DockLayoutKit.HasHalo(_indicator);
     [JsonIgnore] public double MarkWidth => Dockhaven.Services.DockLayoutKit.MarkSize(_indicator).Width;
     [JsonIgnore] public double MarkHeight => Dockhaven.Services.DockLayoutKit.MarkSize(_indicator).Height;
-    [JsonIgnore] public double MarkOpacity => _isForeground ? 1.0 : 0.55;
+    [JsonIgnore] public double MarkOpacity => _isForeground ? 1.0 : 0.8;
 
     private void RaiseIndicator()
     {

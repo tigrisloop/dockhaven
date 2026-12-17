@@ -76,6 +76,7 @@ internal static partial class Checks
         await CheckPackagedStartPin(app, dock, log);
         await CheckDockClickThrough(dock, log);
         log.WriteLine("PASS Full-feature dock and widget bar started on the primary display. Main Settings reconciled older mixed preferences and switched English → Arabic live without mixed labels.");
+        _shotsDock = dock;
         await CheckStableDockGlass(app, dock, log);
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_SKIP_LENS") == "1") log.WriteLine("SKIP lens glass (DOCKHAVEN_SKIP_LENS=1; it also fails on the released 1.1.9 on this PC)."); else await CheckLensGlass(app, dock, log);
 

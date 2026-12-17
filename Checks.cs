@@ -12,6 +12,20 @@ internal static partial class Checks
     {
         using var log = new StreamWriter(report) { AutoFlush = true };
         log.WriteLine($"Windows build {Environment.OSVersion.Version}, .NET {Environment.Version}, {System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}.");
+        // DOCKHAVEN_CHECK_ONLY=shots draws Dockhaven's own windows to PNGs (folder in DOCKHAVEN_SHOTS) without the focus-sensitive checks.
+        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "shots")
+        {
+            app.FeaturePreferences.Save(app.FeaturePreferences.Current with { Language = Models.AppLanguage.English, HideDesktopIcons = false });
+            app.Change(() => { app.Prefs.Arabic = false; app.Prefs.AdvancedDock = true; });
+            await Task.Delay(1500);
+            var shotDock = app.FeatureDock ?? throw new InvalidOperationException("Full-feature dock was not created.");
+            await CheckShots(app, shotDock, log, "en");
+            app.Change(() => app.Prefs.Arabic = true);
+            await Task.Delay(1500);
+            await CheckShots(app, shotDock, log, "ar");
+            log.WriteLine("PASS all checks.");
+            return;
+        }
         // Developer shortcut: DOCKHAVEN_CHECK_ONLY=stage runs just the Stage mode check (the full suite takes minutes).
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "stage") { await CheckStageMode(app, log); log.WriteLine("PASS all checks."); return; }
         var resourceSample = ResourceSample.Measure(TimeSpan.FromSeconds(60), CancellationToken.None);
@@ -163,6 +177,13 @@ internal static partial class Checks
         var measurement = await resourceSample;
         if (measurement.Peak <= 0 || measurement.Cpu < 0 || measurement.Seconds < 60) throw new InvalidOperationException("Resource measurement failed.");
         log.WriteLine($"PASS on-demand {measurement.Seconds:F1}s sample during checks: CPU {measurement.Cpu:F2}% of one core, peak {measurement.Peak / 1048576d:F1} MiB.");
+        if (_shotsDock is { } shotsDock && Environment.GetEnvironmentVariable("DOCKHAVEN_SHOTS") is { Length: > 0 })
+        {
+            await CheckShots(app, shotsDock, log, app.Prefs.Arabic ? "ar" : "en");
+            app.Change(() => app.Prefs.Arabic = !app.Prefs.Arabic);
+            await Task.Delay(500);
+            await CheckShots(app, shotsDock, log, app.Prefs.Arabic ? "ar" : "en");
+        }
         log.WriteLine("PASS all checks.");
     }
 
