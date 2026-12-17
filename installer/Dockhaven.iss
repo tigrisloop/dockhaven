@@ -1,6 +1,10 @@
 ; Dockhaven setup: one file, two editions chosen on the first page. "Install" adds Start menu entries, an uninstaller, an optional
 ; startup entry and in-app updates. "Portable" only copies the program files to a folder you pick (no registry, no shortcuts).
-; Silent runs install by default; add /PORTABLE=1 to copy the portable files. Build: ISCC.exe /DAppVersion=1.1.6 /DSourceDir="<self-contained publish folder>" /DOutDir="<output folder>" Dockhaven.iss
+; Silent runs install by default; add /PORTABLE=1 to copy the portable files. Build: ISCC.exe /DAppVersion=1.2.0 /DSourceDir="<framework-dependent publish folder>" /DOutDir="<output folder>" Dockhaven.iss
+; The default build ships the framework-dependent program (WindowsLightweight profile, about a fifth of the size) and installs the
+; ".NET 10 Desktop Runtime" from Microsoft only when it is missing. /DSelfContained=1 with the self-contained publish folder builds
+; the big offline setup instead (no runtime step). For tests: /DRuntimeMajor=99. pretends the runtime is missing, /DRuntimeDryRun=1
+; downloads and checks the signature but does not run the runtime setup, /DRuntimeUrl="..." changes the download address.
 #ifndef AppVersion
   #define AppVersion "1.2.0"
 #endif
@@ -9,6 +13,13 @@
 #endif
 #ifndef OutDir
   #define OutDir "..\installer-out"
+#endif
+#ifndef RuntimeMajor
+  #define RuntimeMajor "10."
+#endif
+#ifndef RuntimeUrl
+  ; Microsoft's own short link: always the latest 10.0 Windows Desktop Runtime installer for x64.
+  #define RuntimeUrl "https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe"
 #endif
 
 #ifndef DockhavenAppId
@@ -93,6 +104,12 @@ SetupSecondCopy=Dockhaven is already installed under a different scope. Continui
 SetupSecondCopyDeclined=Setup canceled. Run Setup again without forcing an install scope to upgrade the existing copy.
 SetupPerUserSkipped=Setup cannot verify that it is running as the signed-in user. Set startup and taskbar preferences in Dockhaven Settings after signing in.
 SetupUpdateHandoffFailed=Setup could not wait for Dockhaven to close. Retry the update from Dockhaven Settings.
+RuntimeReady=The .NET 10 Desktop Runtime (from Microsoft, about 60 MB) is missing. Setup will download and install it first; Windows will ask for administrator approval.
+RuntimeDownloadTitle=Downloading the .NET 10 Desktop Runtime
+RuntimeDownloadHint=Dockhaven needs Microsoft's free .NET 10 Desktop Runtime. It is downloaded from Microsoft and checked before it is installed.
+RuntimeOffline=Dockhaven needs the .NET 10 Desktop Runtime and Setup could not download it (is this PC offline?). Connect to the internet and run Setup again, or install the runtime from https://dotnet.microsoft.com/download/dotnet/10.0 (Desktop Runtime, x64) and then run Setup again.
+RuntimeBadSignature=The downloaded .NET runtime file is not signed by Microsoft, so Setup did not run it. Nothing was installed. Try again later, or install the runtime from https://dotnet.microsoft.com/download/dotnet/10.0.
+RuntimeFailed=The .NET 10 Desktop Runtime setup did not finish (code %1). Dockhaven was not installed. Install the runtime from https://dotnet.microsoft.com/download/dotnet/10.0 (Desktop Runtime, x64) and run Setup again.
 
 [UninstallRun]
 ; Puts the Windows taskbar back before the files are removed.
@@ -109,6 +126,9 @@ var
   StartupInitialized, Upgrading, StartupWasEnabled: Boolean;
   PreviousAppDir: String;
   EditionPage: TInputOptionWizardPage;
+#ifndef SelfContained
+  RuntimePage: TDownloadWizardPage;
+#endif
   EditionBanner: TBitmapImage;
   PortableDirApplied, SecondCopyAccepted, PerUserNoteShown: Boolean;
   CanUseSignedInProfile: Boolean;
@@ -263,6 +283,9 @@ end;
 procedure InitializeWizard();
 begin
   FindSignedInProfile();
+#ifndef SelfContained
+  RuntimePage := CreateDownloadPage(CustomMessage('RuntimeDownloadTitle'), CustomMessage('RuntimeDownloadHint'), nil);
+#endif
   EditionPage := CreateInputOptionPage(wpWelcome, 'Choose an edition',
     'Install Dockhaven, or just copy it to a folder?',
     'Both editions are the same program. Your settings are kept in your user profile either way.',
@@ -342,12 +365,115 @@ begin
   end;
 end;
 
+#ifndef SelfContained
+{ ---- .NET 10 Desktop Runtime: installed only when it is missing ---- }
+
+function DesktopRuntimeInstalled(): Boolean;
+var
+  Names: TArrayOfString;
+  I: Integer;
+begin
+  Result := False;
+  { Every installed shared runtime is a value named after its version (for example 10.0.16). }
+  if RegGetValueNames(HKLM64, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App', Names) then
+    for I := 0 to GetArrayLength(Names) - 1 do
+      if Copy(Names[I], 1, Length('{#RuntimeMajor}')) = '{#RuntimeMajor}' then begin
+        Result := True;
+        exit;
+      end;
+end;
+
+function RuntimeFile(): String;
+begin
+  Result := ExpandConstant('{tmp}\windowsdesktop-runtime-win-x64.exe');
+end;
+
+{ True only when the file carries a valid Authenticode signature whose owner is Microsoft Corporation. }
+function RuntimeSignedByMicrosoft(): Boolean;
+var
+  Code: Integer;
+  Script: String;
+begin
+  Script := '$s = Get-AuthenticodeSignature -LiteralPath ''' + RuntimeFile() + '''; ' +
+    'if ($s.Status -eq ''Valid'' -and $s.SignerCertificate.Subject -match ''O=Microsoft Corporation'') { exit 0 } else { exit 1 }';
+  Result := Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+    '-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "' + Script + '"', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
+end;
+
+{ The download page's next button. The silent route downloads in PrepareToInstall instead. }
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if (CurPageID <> wpReady) or DesktopRuntimeInstalled() or FileExists(RuntimeFile()) then exit;
+  RuntimePage.Clear;
+  RuntimePage.Add('{#RuntimeUrl}', 'windowsdesktop-runtime-win-x64.exe', '');
+  RuntimePage.Show;
+  try
+    try
+      RuntimePage.Download;
+    except
+      if RuntimePage.AbortedByUser then Log('Runtime download canceled.') else SuppressibleMsgBox(CustomMessage('RuntimeOffline'), mbError, MB_OK, IDOK);
+      Result := False;
+    end;
+  finally
+    RuntimePage.Hide;
+  end;
+end;
+
+function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo, MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;
+begin
+  Result := '';
+  if MemoDirInfo <> '' then Result := Result + MemoDirInfo + NewLine + NewLine;
+  if MemoGroupInfo <> '' then Result := Result + MemoGroupInfo + NewLine + NewLine;
+  if MemoTasksInfo <> '' then Result := Result + MemoTasksInfo + NewLine + NewLine;
+  if not DesktopRuntimeInstalled() then Result := Result + CustomMessage('RuntimeReady');
+end;
+
+function EnsureRuntime(): String;
+var
+  Code: Integer;
+begin
+  Result := '';
+  if DesktopRuntimeInstalled() then exit;
+  if not FileExists(RuntimeFile()) then begin
+    try
+      DownloadTemporaryFile('{#RuntimeUrl}', 'windowsdesktop-runtime-win-x64.exe', '', nil);
+    except
+      Log('Runtime download failed: ' + GetExceptionMessage);
+      Result := CustomMessage('RuntimeOffline');
+      exit;
+    end;
+  end;
+  if not RuntimeSignedByMicrosoft() then begin
+    Result := CustomMessage('RuntimeBadSignature');
+    exit;
+  end;
+#ifdef RuntimeDryRun
+  Log('Runtime dry run: signature is Microsoft, setup not run.');
+  exit;
+#endif
+  { The runtime installs for every user, so Windows asks for administrator approval here. }
+  if not ShellExec('runas', RuntimeFile(), '/install /quiet /norestart', '', SW_HIDE, ewWaitUntilTerminated, Code) then
+    Code := -1;
+  { 0 done, 3010 done (restart suggested), 1638 a newer one is already there. }
+  if not ((Code = 0) or (Code = 3010) or (Code = 1638)) then begin
+    Result := FmtMessage(CustomMessage('RuntimeFailed'), [IntToStr(Code)]);
+    exit;
+  end;
+  if not DesktopRuntimeInstalled() then Result := FmtMessage(CustomMessage('RuntimeFailed'), ['not found afterwards']);
+end;
+#endif
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   CurrentDir, OtherDir, Destination, Handoff: String;
   HasCurrent, HasOther: Boolean;
 begin
   Result := '';
+#ifndef SelfContained
+  Result := EnsureRuntime();
+  if Result <> '' then exit;
+#endif
   Destination := CanonicalDirectory(ExpandConstant('{app}'));
   if Destination = '' then begin
     Result := CustomMessage('SetupFolderUntrusted');

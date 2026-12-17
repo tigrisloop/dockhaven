@@ -174,27 +174,27 @@ internal static partial class Checks
         if (preferences.Save(preferences.Current with { Style = Services.ThemeStyles.Glass, DockGlass = true, LiveDockGlass = true }) is { } error)
             throw new InvalidOperationException(error);
         var surface = dock.DockSurface;
-        // The wallpaper fallback is also an ImageBrush. Wait until two screen captures have advanced.
+        // The wallpaper fallback is also an ImageBrush. Wait for the first screen capture. When nothing behind the dock changes,
+        // the glass keeps that frame and spends nothing; a change of the dock's own size or place makes the next capture.
         System.Windows.Media.ImageBrush? frame = null;
         var previous = surface.Background;
-        var updates = 0;
-        for (var i = 0; i < 25 && updates < 2; i++)
+        for (var i = 0; i < 25 && frame is null; i++)
         {
             await Task.Delay(100);
-            if (surface.Background is not System.Windows.Media.ImageBrush current || ReferenceEquals(previous, current))
-                continue;
-            previous = frame = current;
-            updates++;
+            if (surface.Background is System.Windows.Media.ImageBrush current && !ReferenceEquals(previous, current)) frame = current;
         }
-        if (updates < 2) throw new InvalidOperationException("Live Dock Glass did not update its frames.");
+        if (frame is null) throw new InvalidOperationException("Live Dock Glass did not produce a frame.");
         var width = surface.Width;
         surface.Width = width - 8;
         dock.UpdateLayout();
         if (!ReferenceEquals(frame, surface.Background))
             throw new InvalidOperationException("Dock resize replaced the live frame before the next capture.");
+        await Task.Delay(340);
+        if (surface.Background is not System.Windows.Media.ImageBrush resized || ReferenceEquals(frame, resized))
+            throw new InvalidOperationException("Live Dock Glass did not capture again after the dock changed size.");
         surface.Width = width;
         await Task.Delay(340);
-        if (surface.Background is not System.Windows.Media.ImageBrush next || ReferenceEquals(frame, next))
+        if (surface.Background is not System.Windows.Media.ImageBrush next || ReferenceEquals(resized, next))
             throw new InvalidOperationException("Live Dock Glass did not continue capturing after resize.");
         log.WriteLine("PASS Live Dock Glass retained its frame through a resize and continued capturing afterward.");
         var saved = preferences.Current;

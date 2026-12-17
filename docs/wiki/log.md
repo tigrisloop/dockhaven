@@ -11,3 +11,4 @@
 - 2026-12-16: Phase 3: MCP server, Ask AI; phone bridge and global menu left out (ADR 0003, global-menu-spike).
 
 - 2026-12-17: 1.2.0 features added; page stage-voice-and-layout.md.
+- 2026-12-17: Phase 1 lean finished: live glass skips unchanged screens, EcoQoS, framework-dependent installer (11 MB); see docs/perf-1.2.0.md.

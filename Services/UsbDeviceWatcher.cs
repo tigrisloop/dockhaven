@@ -78,7 +78,7 @@ internal static class UsbDeviceWatcher
     }
 
     /// <summary>Reads the connected USB devices once (off the UI thread) and announces what is new since the last read.</summary>
-    private static void ScanAsync(int generation, bool announce) => _ = Task.Run(() =>
+    private static void ScanAsync(int generation, bool announce) => _ = BackgroundPower.Run(() =>
     {
         var now = new Dictionary<string, (UsbKind Kind, string Name, string Id)>(StringComparer.OrdinalIgnoreCase);
         try

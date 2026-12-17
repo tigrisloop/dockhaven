@@ -166,7 +166,7 @@ public sealed class NotificationFeed : IDisposable
 
         _reading = true;
         List<AppNotification>? rows;
-        try { rows = await Task.Run(ReadDatabase); }
+        try { rows = await BackgroundPower.Run(ReadDatabase); }
         finally { _reading = false; }
         if (rows is null)
         {

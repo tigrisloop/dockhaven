@@ -79,13 +79,15 @@ $runs = @(Measure-Run 'defaults' $null)
 if (Test-Path $allOn) { $runs += Measure-Run 'all-features' $allOn } else { Write-Host 'SKIPPED run 2: docs/baseline/all-features-settings.json missing' }
 
 $sizes = [ordered]@{ portableDirMB = Dir-MB $PublishDir }
-$light = Join-Path $root 'artifacts/gate/light'
+$light = Join-Path $root 'artifacts/gate/light'   # the gate publishes it fresh; run alone, a missing one is built here
 if (-not (Test-Path $light)) { dotnet publish "$root/Dockhaven.csproj" -c Release -p:PublishProfile=WindowsLightweight -o $light | Out-Null }
 $sizes.lightweightDirMB = Dir-MB $light
 $setup = Get-ChildItem (Join-Path $root 'artifacts/gate/installer') -Filter 'Dockhaven-Setup-*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
 $sizes.installerMB = if ($setup) { [math]::Round($setup.Length / 1MB, 1) } else { $null }
 $result = [ordered]@{ pc = "$env:COMPUTERNAME, $([Environment]::ProcessorCount) logical cores"; date = (Get-Date -Format 'yyyy-MM-dd'); runs = $runs; sizes = $sizes }
 
+New-Item -ItemType Directory -Force (Join-Path $root 'artifacts/gate') | Out-Null
+$result | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $root 'artifacts/gate/perf-last.json')   # the numbers of this run, whatever the verdict
 $runs | ForEach-Object { [pscustomobject]$_ } | Format-Table -AutoSize | Out-String | Write-Host
 [pscustomobject]$sizes | Format-List | Out-String | Write-Host
 

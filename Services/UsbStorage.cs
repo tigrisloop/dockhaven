@@ -67,7 +67,7 @@ internal static class UsbStorage
     }
 
     /// <summary>Counts the drives again in the background and tells the UI if the number changed.</summary>
-    internal static void Refresh() => Task.Run(() =>
+    internal static void Refresh() => BackgroundPower.Run(() =>
     {
         // One count at a time, posted in order, so a slow older count never overwrites a newer one.
         lock (Gate)

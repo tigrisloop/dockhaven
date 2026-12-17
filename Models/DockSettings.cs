@@ -176,9 +176,9 @@ public sealed record DockSettings(
     // Glass style "Lens": the dock edges bend what is behind them (pixel shader). Off by default ("Classic").
     Dockhaven.Services.LensSettings? GlassLens = null)
 {
-    /// <summary>Animations as they really run: off while the battery saver is active.</summary>
+    /// <summary>Animations as they really run: off while the battery saver is active or Windows' own "Animation effects" is off.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool Animate => AnimationsEnabled && !Dockhaven.Services.PowerSaver.Active;
+    public bool Animate => AnimationsEnabled && !Dockhaven.Services.PowerSaver.Active && System.Windows.SystemParameters.ClientAreaAnimation;
 
     [System.Text.Json.Serialization.JsonIgnore]
     public WidgetSettings WidgetOptions => Widgets ?? WidgetSettings.Default;

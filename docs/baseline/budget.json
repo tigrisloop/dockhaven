@@ -4,22 +4,22 @@
     "runs":  [
                  {
                      "label":  "defaults",
-                     "coldStartMs":  3114,
-                     "privateMB":  298.1,
-                     "workingSetMB":  125.2,
-                     "cpuAvgPct":  1.02,
-                     "cpuPeakPct":  1.95,
-                     "gpuAvgPct":  4.16,
-                     "gpuPeakPct":  6.39,
-                     "handles":  1205,
-                     "gdiObjects":  133,
-                     "userObjects":  73,
-                     "threads":  21
+                     "coldStartMs":  2153,
+                     "privateMB":  295.4,
+                     "workingSetMB":  314.9,
+                     "cpuAvgPct":  0.51,
+                     "cpuPeakPct":  4,
+                     "gpuAvgPct":  0.34,
+                     "gpuPeakPct":  0.41,
+                     "handles":  1266,
+                     "gdiObjects":  112,
+                     "userObjects":  75,
+                     "threads":  24
                  }
              ],
     "sizes":  {
-                  "portableDirMB":  74.2,
-                  "lightweightDirMB":  37.8,
-                  "installerMB":  71.1
+                  "portableDirMB":  74,
+                  "lightweightDirMB":  37.4,
+                  "installerMB":  11
               }
 }

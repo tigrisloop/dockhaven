@@ -403,6 +403,7 @@ public sealed class AppGridWindow : OverlayWindow
             if (ids.Count == 0) return;
             var thread = new Thread(() =>
             {
+                BackgroundPower.EcoThisThread();
                 foreach (var id in ids) Icons.GetOrAdd(id, ReadIcon);
             }) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "AppGrid icon prewarm" };
             thread.SetApartmentState(ApartmentState.STA);
