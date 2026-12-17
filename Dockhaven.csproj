@@ -30,6 +30,7 @@
     <Compile Remove="Tests/**" />
     <Resource Include="Assets/Fonts/*" />
     <Resource Include="Assets/Icons/*.png" />
+    <Resource Include="Assets/IconPacks/BigSur/*.png" />
     <Resource Include="Assets/Audio/azan-sunni.m4a" />
     <Resource Include="Assets/Lang/*.json" />
     <EmbeddedResource Include="Assets/Data/world-cities.tsv.gz" LogicalName="world-cities.tsv.gz" />

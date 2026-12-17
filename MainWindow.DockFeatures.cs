@@ -9,7 +9,7 @@ namespace Dockhaven;
 public partial class MainWindow
 {
     private IReadOnlyDictionary<string, string>? _appliedCustomIcons;
-    private bool _appliedModernIcons;
+    private bool _appliedModernIcons, _appliedMacPack = true;
     private bool _currentDesktopOnly = true;
     private bool _fullScreenDecorationsPaused;
 
@@ -94,6 +94,7 @@ public partial class MainWindow
 
     private BitmapSource? DockIcon(string path, bool shortcut = false) =>
         CustomDockIcons.Find(_preferences.Current.CustomIcons, path)
+        ?? (_preferences.Current.MacIconPack ? MacIconPack.Find(path) : null)
         ?? (_preferences.Current.ModernAppIcons ? BrandIconSet.Render(path) : null)
         ?? (Workspaces.IdOf(path) is { } workspace ? WorkspaceIconFor(workspace)
         : Groups.IdOf(path) is { } group ? GroupIconFor(group)
@@ -103,11 +104,14 @@ public partial class MainWindow
     {
         var icons = _preferences.Current.CustomIcons;
         var modern = _preferences.Current.ModernAppIcons;
-        if (ReferenceEquals(_appliedCustomIcons, icons) && _appliedModernIcons == modern) return;
+        var pack = _preferences.Current.MacIconPack;
+        MacIconPack.Enabled = pack;
+        if (ReferenceEquals(_appliedCustomIcons, icons) && _appliedModernIcons == modern && _appliedMacPack == pack) return;
         var previous = _appliedCustomIcons;
-        var styleChanged = _appliedModernIcons != modern;
+        var styleChanged = _appliedModernIcons != modern || _appliedMacPack != pack;
         _appliedCustomIcons = icons;
         _appliedModernIcons = modern;
+        _appliedMacPack = pack;
         foreach (var app in _pinnedApps.Concat(_runningApps))
         {
             if (!styleChanged && CustomDockIcons.PathFor(previous, app.ExecutablePath) == CustomDockIcons.PathFor(icons, app.ExecutablePath))

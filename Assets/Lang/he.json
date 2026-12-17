@@ -1680,5 +1680,7 @@
  "AzanCustomFailed": "לא ניתן היה להעתיק את הקובץ.",
  "RecentAppsSectionName": "אפליקציות אחרונות",
  "RecentAppsSwitch": "הצג את 3 האפליקציות האחרונות שנסגרו ברציף",
- "RecentAppsForget": "הסר מהאפליקציות האחרונות"
+ "RecentAppsForget": "הסר מהאפליקציות האחרונות",
+ "MacIconPack": "חבילת הסמלים של macOS Big Sur",
+ "MacIconPackHelp": "תוכניות ידועות משתמשות בסמל המעוגל בסגנון macOS Big Sur שלהן על המזח. כבוי: תוכניות מציגות סמל משלהן. אייקון שבחרת בעצמך תמיד מנצח."
 }

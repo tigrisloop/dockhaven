@@ -13,6 +13,7 @@ internal static class Icons
 
     internal static ImageSource? Get(string target)
     {
+        if (MacIconPack.Find(target) is { } pack) return pack;
         if (Cache.TryGetValue(target, out var stored)) return stored;
         if (Cache.Count >= 128) Cache.Clear();
         ImageSource? source = InstalledApp.IsShellTarget(target) ? ApplicationIconProvider.GetForFile(target) : BrandIcons.ForProgram(target);

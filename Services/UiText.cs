@@ -1531,7 +1531,9 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["AzanCustomFailed"] = ("Dosya kopyalanamadı.", "The file could not be copied."),
             ["RecentAppsSectionName"] = ("Son kullanılan uygulamalar", "Recent apps"),
             ["RecentAppsSwitch"] = ("Dock'ta kapanmış son 3 uygulamayı göster", "Show the last 3 closed apps on the dock"),
-            ["RecentAppsForget"] = ("Son kullanılanlardan kaldır", "Remove from recent apps")
+            ["RecentAppsForget"] = ("Son kullanılanlardan kaldır", "Remove from recent apps"),
+            ["MacIconPack"] = ("macOS Big Sur simge paketi", "macOS Big Sur icon pack"),
+            ["MacIconPackHelp"] = ("Tanınmış programlar dock'ta macOS Big Sur tarzı yuvarlak köşeli simgelerini kullanır. Kapalıyken programlar kendi simgesini gösterir. Seçtiğiniz özel simge her zaman önceliklidir.", "Well-known programs use their macOS Big Sur style rounded icon on the dock. Off: programs show their own icon. An icon you chose yourself always wins.")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

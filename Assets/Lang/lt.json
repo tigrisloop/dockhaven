@@ -1683,5 +1683,7 @@
  "AzanCustomFailed": "Failo nukopijuoti nepavyko.",
  "RecentAppsSectionName": "Naujausios programos",
  "RecentAppsSwitch": "Rodyti paskutines 3 uždarytas programas doke",
- "RecentAppsForget": "Pašalinti iš naujausių programų"
+ "RecentAppsForget": "Pašalinti iš naujausių programų",
+ "MacIconPack": "„macOS Big Sur“ piktogramų paketas",
+ "MacIconPackHelp": "Gerai žinomos programos naudoja savo „macOS Big Sur“ stiliaus suapvalintą piktogramą doke. Išjungta: programos rodo savo piktogramą. Piktograma, kurią pasirinkote pats, visada laimi."
 }

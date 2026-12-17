@@ -1666,5 +1666,7 @@
  "AzanCustomFailed": "The file could not be copied.",
  "RecentAppsSectionName": "Recent apps",
  "RecentAppsSwitch": "Show the last 3 closed apps on the dock",
- "RecentAppsForget": "Remove from recent apps"
+ "RecentAppsForget": "Remove from recent apps",
+ "MacIconPack": "macOS Big Sur icon pack",
+ "MacIconPackHelp": "Well-known programs use their macOS Big Sur style rounded icon on the dock. Off: programs show their own icon. An icon you chose yourself always wins."
 }

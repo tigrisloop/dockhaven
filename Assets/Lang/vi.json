@@ -1672,5 +1672,7 @@
  "AzanCustomFailed": "Không thể sao chép tập tin.",
  "RecentAppsSectionName": "Ứng dụng gần đây",
  "RecentAppsSwitch": "Hiển thị 3 ứng dụng đã đóng gần đây nhất trên dock",
- "RecentAppsForget": "Xóa khỏi ứng dụng gần đây"
+ "RecentAppsForget": "Xóa khỏi ứng dụng gần đây",
+ "MacIconPack": "Gói biểu tượng macOS Big Sur",
+ "MacIconPackHelp": "Các chương trình nổi tiếng sử dụng biểu tượng tròn theo phong cách macOS Big Sur trên thanh công cụ. Tắt: chương trình hiển thị biểu tượng riêng. Biểu tượng bạn tự chọn luôn chiến thắng."
 }

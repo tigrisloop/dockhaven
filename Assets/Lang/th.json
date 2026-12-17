@@ -1662,5 +1662,7 @@
  "AzanCustomFailed": "ไม่สามารถคัดลอกไฟล์ได้",
  "RecentAppsSectionName": "แอพล่าสุด",
  "RecentAppsSwitch": "แสดงแอปที่ปิดไว้ 3 รายการล่าสุดบน Dock",
- "RecentAppsForget": "ลบออกจากแอพล่าสุด"
+ "RecentAppsForget": "ลบออกจากแอพล่าสุด",
+ "MacIconPack": "ชุดไอคอน macOS Big Sur",
+ "MacIconPackHelp": "โปรแกรมที่มีชื่อเสียงใช้ไอคอนทรงกลมสไตล์ macOS Big Sur บนด็อค ปิด: โปรแกรมจะแสดงไอคอนของตัวเอง ไอคอนที่คุณเลือกเองจะชนะเสมอ"
 }

@@ -1673,5 +1673,7 @@
  "AzanCustomFailed": "Die Datei konnte nicht kopiert werden.",
  "RecentAppsSectionName": "Aktuelle Apps",
  "RecentAppsSwitch": "Zeigt die letzten 3 geschlossenen Apps auf dem Dock an",
- "RecentAppsForget": "Aus aktuellen Apps entfernen"
+ "RecentAppsForget": "Aus aktuellen Apps entfernen",
+ "MacIconPack": "macOS Big Sur-Symbolpaket",
+ "MacIconPackHelp": "Bekannte Programme verwenden ihr abgerundetes Symbol im macOS Big Sur-Stil auf dem Dock. Aus: Programme zeigen ihr eigenes Symbol. Ein Symbol, das Sie selbst ausgewählt haben, gewinnt immer."
 }

@@ -1662,5 +1662,7 @@
  "AzanCustomFailed": "파일을 복사할 수 없습니다.",
  "RecentAppsSectionName": "최근 앱",
  "RecentAppsSwitch": "도크에 마지막으로 닫힌 앱 3개 표시",
- "RecentAppsForget": "최근 앱에서 삭제"
+ "RecentAppsForget": "최근 앱에서 삭제",
+ "MacIconPack": "macOS Big Sur 아이콘 팩",
+ "MacIconPackHelp": "잘 알려진 프로그램은 도크에 macOS Big Sur 스타일의 둥근 아이콘을 사용합니다. 꺼짐: 프로그램이 자체 아이콘을 표시합니다. 직접 선택한 아이콘이 항상 승리합니다."
 }
