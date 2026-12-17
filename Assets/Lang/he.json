@@ -1674,5 +1674,13 @@
  "StageNothing": "אין חלון לשים על הבמה.",
  "StageSkipped": "{0} חלונות דילגו (מנהל מערכת, מסך מלא או דיאלוגים).",
  "StageStripName": "מצב במה: חלונות המתנה",
- "StageSlotName": "{0}, הקש כדי להעלות לבמה"
+ "StageSlotName": "{0}, הקש כדי להעלות לבמה",
+ "AzanCustomTitle": "הקלטת אזן משלך",
+ "AzanCustomChoose": "בחר קובץ...",
+ "AzanCustomClear": "השתמש ב-azan המובנה",
+ "AzanCustomFilter": "קבצי אודיו",
+ "AzanCustomOn": "ההקלטה שלך תופעל. בחר אחד שיש לך את הזכות להשתמש בו (mp3, wav או m4a, עד 15 MB).",
+ "AzanCustomOff": "משחק האזאן המובנה. אתה יכול לבחור הקלטה משלך (mp3, wav או m4a, עד 15 MB).",
+ "AzanCustomBad": "לא ניתן להשתמש בקובץ זה: עליו להיות mp3 מקומי, wav או m4a של 15 מגה-בייט לכל היותר.",
+ "AzanCustomFailed": "לא ניתן היה להעתיק את הקובץ."
 }

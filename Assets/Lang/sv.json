@@ -1666,5 +1666,13 @@
  "StageNothing": "Det finns inget fönster att sätta på scenen.",
  "StageSkipped": "{0} fönster hoppades över (administratör, helskärm eller dialogrutor).",
  "StageStripName": "Scenläge: väntande fönster",
- "StageSlotName": "{0}, tryck för att ta till scenen"
+ "StageSlotName": "{0}, tryck för att ta till scenen",
+ "AzanCustomTitle": "Din egen azan-inspelning",
+ "AzanCustomChoose": "Välj en fil...",
+ "AzanCustomClear": "Använd den inbyggda azan",
+ "AzanCustomFilter": "Ljudfiler",
+ "AzanCustomOn": "Din egen inspelning kommer att spelas. Välj en du har rätt att använda (mp3, wav eller m4a, upp till 15 MB).",
+ "AzanCustomOff": "Den inbyggda azan spelar. Du kan välja din egen inspelning (mp3, wav eller m4a, upp till 15 MB).",
+ "AzanCustomBad": "Den här filen kan inte användas: den måste vara en lokal mp3, wav eller m4a på högst 15 MB.",
+ "AzanCustomFailed": "Filen kunde inte kopieras."
 }

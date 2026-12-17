@@ -1525,7 +1525,15 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["StageNothing"] = ("Sahneye alınacak pencere yok.", "There is no window to put on stage."),
             ["StageSkipped"] = ("Yönetici olarak çalışan, tam ekran veya iletişim kutusu olan {0} pencere atlandı.", "{0} windows were skipped (administrator, full screen or dialogs)."),
             ["StageStripName"] = ("Sahne modu: bekleyen pencereler", "Stage mode: waiting windows"),
-            ["StageSlotName"] = ("{0}, sahneye getirmek için seç", "{0}, press to bring to the stage")
+            ["StageSlotName"] = ("{0}, sahneye getirmek için seç", "{0}, press to bring to the stage"),
+            ["AzanCustomTitle"] = ("Kendi ezan kaydın", "Your own azan recording"),
+            ["AzanCustomChoose"] = ("Dosya seç...", "Choose a file..."),
+            ["AzanCustomClear"] = ("Yerleşik ezana dön", "Use the built-in azan"),
+            ["AzanCustomFilter"] = ("Ses dosyaları", "Audio files"),
+            ["AzanCustomOn"] = ("Kendi kaydın çalınacak. Kullanım hakkına sahip olduğun bir kayıt seç (mp3, wav veya m4a, en çok 15 MB).", "Your own recording will play. Choose one you have the right to use (mp3, wav or m4a, up to 15 MB)."),
+            ["AzanCustomOff"] = ("Yerleşik ezan çalınıyor. İstersen kendi kaydını seç (mp3, wav veya m4a, en çok 15 MB).", "The built-in azan plays. You can choose your own recording (mp3, wav or m4a, up to 15 MB)."),
+            ["AzanCustomBad"] = ("Bu dosya kullanılamaz: mp3, wav veya m4a olmalı, yerel olmalı ve 15 MB'ı geçmemeli.", "This file cannot be used: it must be a local mp3, wav or m4a of at most 15 MB."),
+            ["AzanCustomFailed"] = ("Dosya kopyalanamadı.", "The file could not be copied.")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

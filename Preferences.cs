@@ -72,6 +72,8 @@ internal sealed class Preferences
     public bool StageMode { get; set; }
     /// <summary>Which hotkey toggles Stage mode: 0 Alt+Shift+S, 1 Ctrl+Alt+S, 2 Win+Alt+S.</summary>
     public int StageHotkey { get; set; }
+    /// <summary>Play the user's own azan recording (azan-custom.* in the data folder) instead of the built-in one.</summary>
+    public bool AzanCustom { get; set; }
     /// <summary>A speaker badge on the dock icon of an app playing sound; click it to mute that app. Off by default.</summary>
     public bool AppAudioBadge { get; set; }
     /// <summary>What a middle-click, Shift+click, Ctrl+click and Alt+click on a dock icon do (Alt wins over Ctrl over Shift).</summary>

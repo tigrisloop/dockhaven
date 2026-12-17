@@ -1656,5 +1656,13 @@
  "StageNothing": "ステージ上に置くための窓はありません。",
  "StageSkipped": "{0} 個のウィンドウがスキップされました (管理者、全画面、またはダイアログ)。",
  "StageStripName": "ステージモード: 待機ウィンドウ",
- "StageSlotName": "{0}、押してステージに移動します"
+ "StageSlotName": "{0}、押してステージに移動します",
+ "AzanCustomTitle": "あなた自身のアザン録音",
+ "AzanCustomChoose": "ファイルを選択してください...",
+ "AzanCustomClear": "組み込みの azan を使用する",
+ "AzanCustomFilter": "音声ファイル",
+ "AzanCustomOn": "自分の録音が再生されます。使用する権利のあるものを選択してください (mp3、wav、または m4a、最大 15 MB)。",
+ "AzanCustomOff": "内蔵のアザンが再生されます。独自の録音 (mp3、wav、または m4a、最大 15 MB) を選択できます。",
+ "AzanCustomBad": "このファイルは使用できません。最大 15 MB のローカル mp3、wav、または m4a である必要があります。",
+ "AzanCustomFailed": "ファイルをコピーできませんでした。"
 }

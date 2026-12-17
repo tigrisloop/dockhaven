@@ -1667,5 +1667,13 @@
  "StageNothing": "Não há janela para colocar no palco.",
  "StageSkipped": "{0} janelas foram ignoradas (administrador, tela inteira ou caixas de diálogo).",
  "StageStripName": "Modo de palco: janelas de espera",
- "StageSlotName": "{0}, pressione para trazer para o palco"
+ "StageSlotName": "{0}, pressione para trazer para o palco",
+ "AzanCustomTitle": "Sua própria gravação azan",
+ "AzanCustomChoose": "Escolha um arquivo...",
+ "AzanCustomClear": "Use o azan integrado",
+ "AzanCustomFilter": "Arquivos de áudio",
+ "AzanCustomOn": "Sua própria gravação será reproduzida. Escolha aquele que você tem direito de usar (mp3, wav ou m4a, até 15 MB).",
+ "AzanCustomOff": "O azan integrado é reproduzido. Você pode escolher sua própria gravação (mp3, wav ou m4a, até 15 MB).",
+ "AzanCustomBad": "Este arquivo não pode ser utilizado: deve ser um mp3, wav ou m4a local de no máximo 15 MB.",
+ "AzanCustomFailed": "O arquivo não pôde ser copiado."
 }

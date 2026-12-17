@@ -1667,5 +1667,13 @@
  "StageNothing": "Il n’y a pas de vitrine à mettre en scène.",
  "StageSkipped": "{0} fenêtres ont été ignorées (administrateur, plein écran ou boîtes de dialogue).",
  "StageStripName": "Mode scène : fenêtres d'attente",
- "StageSlotName": "{0}, appuyez pour accéder à la scène"
+ "StageSlotName": "{0}, appuyez pour accéder à la scène",
+ "AzanCustomTitle": "Votre propre enregistrement azan",
+ "AzanCustomChoose": "Choisissez un fichier...",
+ "AzanCustomClear": "Utilisez l'azan intégré",
+ "AzanCustomFilter": "Fichiers audio",
+ "AzanCustomOn": "Votre propre enregistrement sera lu. Choisissez celui que vous avez le droit d'utiliser (mp3, wav ou m4a, jusqu'à 15 Mo).",
+ "AzanCustomOff": "L'azan intégré joue. Vous pouvez choisir votre propre enregistrement (mp3, wav ou m4a, jusqu'à 15 Mo).",
+ "AzanCustomBad": "Ce fichier ne peut pas être utilisé : il doit s'agir d'un mp3, wav ou m4a local de 15 Mo maximum.",
+ "AzanCustomFailed": "Le fichier n'a pas pu être copié."
 }

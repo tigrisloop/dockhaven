@@ -1660,5 +1660,13 @@
  "StageNothing": "There is no window to put on stage.",
  "StageSkipped": "{0} windows were skipped (administrator, full screen or dialogs).",
  "StageStripName": "Stage mode: waiting windows",
- "StageSlotName": "{0}, press to bring to the stage"
+ "StageSlotName": "{0}, press to bring to the stage",
+ "AzanCustomTitle": "Your own azan recording",
+ "AzanCustomChoose": "Choose a file...",
+ "AzanCustomClear": "Use the built-in azan",
+ "AzanCustomFilter": "Audio files",
+ "AzanCustomOn": "Your own recording will play. Choose one you have the right to use (mp3, wav or m4a, up to 15 MB).",
+ "AzanCustomOff": "The built-in azan plays. You can choose your own recording (mp3, wav or m4a, up to 15 MB).",
+ "AzanCustomBad": "This file cannot be used: it must be a local mp3, wav or m4a of at most 15 MB.",
+ "AzanCustomFailed": "The file could not be copied."
 }

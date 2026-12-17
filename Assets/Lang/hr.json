@@ -1677,5 +1677,13 @@
  "StageNothing": "Nema prozora za staviti na pozornicu.",
  "StageSkipped": "{0} prozora je preskočeno (administrator, cijeli zaslon ili dijalozi).",
  "StageStripName": "Pozorni način: prozori čekanja",
- "StageSlotName": "{0}, pritisnite za dolazak na pozornicu"
+ "StageSlotName": "{0}, pritisnite za dolazak na pozornicu",
+ "AzanCustomTitle": "Vaš vlastiti snimak ezana",
+ "AzanCustomChoose": "Odaberite datoteku...",
+ "AzanCustomClear": "Koristite ugrađeni ezan",
+ "AzanCustomFilter": "Audio datoteke",
+ "AzanCustomOn": "Reproducirat će se vaša vlastita snimka. Odaberite onaj koji imate pravo koristiti (mp3, wav ili m4a, do 15 MB).",
+ "AzanCustomOff": "Ugrađeni ezan svira. Možete odabrati vlastitu snimku (mp3, wav ili m4a, do 15 MB).",
+ "AzanCustomBad": "Ova se datoteka ne može koristiti: mora biti lokalni mp3, wav ili m4a od najviše 15 MB.",
+ "AzanCustomFailed": "Datoteka se nije mogla kopirati."
 }

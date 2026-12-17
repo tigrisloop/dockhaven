@@ -1677,5 +1677,13 @@
  "StageNothing": "Nema prozora da se stavi na scenu.",
  "StageSkipped": "{0} prozori su preskočeni (administrator, ceo ekran ili dijalozi).",
  "StageStripName": "Scenski režim: prozori čekanja",
- "StageSlotName": "{0}, pritisnite da dođete do bine"
+ "StageSlotName": "{0}, pritisnite da dođete do bine",
+ "AzanCustomTitle": "Vaš sopstveni snimak azana",
+ "AzanCustomChoose": "Izaberite datoteku...",
+ "AzanCustomClear": "Koristite ugrađeni azan",
+ "AzanCustomFilter": "Audio datoteke",
+ "AzanCustomOn": "Vaš sopstveni snimak će se reprodukovati. Izaberite onaj na koji imate pravo da koristite (mp3, vav ili m4a, do 15 MB).",
+ "AzanCustomOff": "Ugrađeni ezan svira. Možete odabrati sopstveni snimak (mp3, vav ili m4a, do 15 MB).",
+ "AzanCustomBad": "Ova datoteka se ne može koristiti: mora biti lokalni mp3, vav ili m4a od najviše 15 MB.",
+ "AzanCustomFailed": "Datoteka se ne može kopirati."
 }

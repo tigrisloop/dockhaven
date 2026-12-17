@@ -1667,5 +1667,13 @@
  "StageNothing": "No hay ventana para poner en escena.",
  "StageSkipped": "{0} ventanas fueron omitidas (administrador, pantalla completa o cuadros de diálogo).",
  "StageStripName": "Modo escenario: ventanas de espera",
- "StageSlotName": "{0}, presiona para subir al escenario"
+ "StageSlotName": "{0}, presiona para subir al escenario",
+ "AzanCustomTitle": "Tu propia grabación azan",
+ "AzanCustomChoose": "Elige un archivo...",
+ "AzanCustomClear": "Utilice el azan incorporado",
+ "AzanCustomFilter": "Archivos de audio",
+ "AzanCustomOn": "Se reproducirá su propia grabación. Elige uno que tengas derecho a usar (mp3, wav o m4a, hasta 15 MB).",
+ "AzanCustomOff": "El azan incorporado juega. Puedes elegir tu propia grabación (mp3, wav o m4a, hasta 15 MB).",
+ "AzanCustomBad": "Este archivo no se puede utilizar: debe ser un mp3, wav o m4a local de como máximo 15 MB.",
+ "AzanCustomFailed": "No se pudo copiar el archivo."
 }

@@ -1666,5 +1666,13 @@
  "StageNothing": "Der er ikke noget vindue at sætte på scenen.",
  "StageSkipped": "{0} vinduer blev sprunget over (administrator, fuld skærm eller dialoger).",
  "StageStripName": "Scenetilstand: ventende vinduer",
- "StageSlotName": "{0}, tryk for at bringe til scenen"
+ "StageSlotName": "{0}, tryk for at bringe til scenen",
+ "AzanCustomTitle": "Din egen azan-optagelse",
+ "AzanCustomChoose": "Vælg en fil...",
+ "AzanCustomClear": "Brug den indbyggede azan",
+ "AzanCustomFilter": "Lydfiler",
+ "AzanCustomOn": "Din egen optagelse afspilles. Vælg en du har ret til at bruge (mp3, wav eller m4a, op til 15 MB).",
+ "AzanCustomOff": "Den indbyggede azan spiller. Du kan vælge din egen optagelse (mp3, wav eller m4a, op til 15 MB).",
+ "AzanCustomBad": "Denne fil kan ikke bruges: den skal være en lokal mp3, wav eller m4a på højst 15 MB.",
+ "AzanCustomFailed": "Filen kunne ikke kopieres."
 }

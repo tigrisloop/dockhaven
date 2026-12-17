@@ -1667,5 +1667,13 @@
  "StageNothing": "Es gibt kein Fenster, das man auf die Bühne stellen könnte.",
  "StageSkipped": "{0} Fenster wurden übersprungen (Administrator, Vollbild oder Dialoge).",
  "StageStripName": "Bühnenmodus: Wartefenster",
- "StageSlotName": "{0}, drücken Sie, um auf die Bühne zu gelangen"
+ "StageSlotName": "{0}, drücken Sie, um auf die Bühne zu gelangen",
+ "AzanCustomTitle": "Ihre eigene Azan-Aufnahme",
+ "AzanCustomChoose": "Wählen Sie eine Datei...",
+ "AzanCustomClear": "Verwenden Sie den integrierten Azan",
+ "AzanCustomFilter": "Audiodateien",
+ "AzanCustomOn": "Ihre eigene Aufnahme wird abgespielt. Wählen Sie eines aus, zu dessen Nutzung Sie berechtigt sind (mp3, wav oder m4a, bis zu 15 MB).",
+ "AzanCustomOff": "Der eingebaute Azan spielt. Sie können Ihre eigene Aufnahme wählen (mp3, wav oder m4a, bis zu 15 MB).",
+ "AzanCustomBad": "Diese Datei kann nicht verwendet werden: Es muss eine lokale MP3-, WAV- oder M4A-Datei mit höchstens 15 MB sein.",
+ "AzanCustomFailed": "Die Datei konnte nicht kopiert werden."
 }

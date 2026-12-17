@@ -1656,5 +1656,13 @@
  "StageNothing": "무대에 올릴 창문이 없어요.",
  "StageSkipped": "{0} 창을 건너뛰었습니다(관리자, 전체 화면 또는 대화 상자).",
  "StageStripName": "스테이지 모드: 대기 창",
- "StageSlotName": "{0}, 스테이지로 이동하려면 누르세요."
+ "StageSlotName": "{0}, 스테이지로 이동하려면 누르세요.",
+ "AzanCustomTitle": "나만의 아잔 녹음",
+ "AzanCustomChoose": "파일을 선택하세요...",
+ "AzanCustomClear": "내장된 azan 사용",
+ "AzanCustomFilter": "오디오 파일",
+ "AzanCustomOn": "자신이 녹음한 내용이 재생됩니다. 사용할 권한이 있는 것을 선택하세요(mp3, wav 또는 m4a, 최대 15MB).",
+ "AzanCustomOff": "내장된 azan이 재생됩니다. 자신만의 녹음(mp3, wav 또는 m4a, 최대 15MB)을 선택할 수 있습니다.",
+ "AzanCustomBad": "이 파일은 사용할 수 없습니다. 최대 15MB의 로컬 mp3, wav 또는 m4a여야 합니다.",
+ "AzanCustomFailed": "파일을 복사할 수 없습니다."
 }

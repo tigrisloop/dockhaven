@@ -1665,5 +1665,13 @@
  "StageNothing": "Er is geen raam om op het podium te zetten.",
  "StageSkipped": "{0} vensters zijn overgeslagen (beheerder, volledig scherm of dialoogvensters).",
  "StageStripName": "Podiummodus: wachtvensters",
- "StageSlotName": "{0}, druk hierop om naar het podium te gaan"
+ "StageSlotName": "{0}, druk hierop om naar het podium te gaan",
+ "AzanCustomTitle": "Je eigen azan-opname",
+ "AzanCustomChoose": "Kies een bestand...",
+ "AzanCustomClear": "Gebruik de ingebouwde azan",
+ "AzanCustomFilter": "Audiobestanden",
+ "AzanCustomOn": "Uw eigen opname wordt afgespeeld. Kies er één waarvoor u gebruiksrechten heeft (mp3, wav of m4a, maximaal 15 MB).",
+ "AzanCustomOff": "De ingebouwde azan speelt. Je kunt je eigen opname kiezen (mp3, wav of m4a, tot 15 MB).",
+ "AzanCustomBad": "Dit bestand kan niet gebruikt worden: het moet een lokale mp3, wav of m4a zijn van maximaal 15 MB.",
+ "AzanCustomFailed": "Het bestand kon niet worden gekopieerd."
 }

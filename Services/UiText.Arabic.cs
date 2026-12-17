@@ -1528,6 +1528,14 @@ public sealed partial class UiText
         ["StageSkipped"] = "تم تخطي {0} نوافذ (مسؤول أو ملء الشاشة أو مربعات حوار).",
         ["StageStripName"] = "وضع المسرح: النوافذ المنتظرة",
         ["StageSlotName"] = "{0}، اضغط لإحضارها إلى المسرح",
+        ["AzanCustomTitle"] = "تسجيل الأذان الخاص بك",
+        ["AzanCustomChoose"] = "اختر ملفًا...",
+        ["AzanCustomClear"] = "استخدم الأذان المدمج",
+        ["AzanCustomFilter"] = "ملفات صوتية",
+        ["AzanCustomOn"] = "سيُشغَّل تسجيلك الخاص. اختر تسجيلًا لديك حق استخدامه (mp3 أو wav أو m4a، حتى 15 ميغابايت).",
+        ["AzanCustomOff"] = "يُشغَّل الأذان المدمج. يمكنك اختيار تسجيلك الخاص (mp3 أو wav أو m4a، حتى 15 ميغابايت).",
+        ["AzanCustomBad"] = "لا يمكن استخدام هذا الملف: يجب أن يكون mp3 أو wav أو m4a محليًا وبحجم أقصاه 15 ميغابايت.",
+        ["AzanCustomFailed"] = "تعذّر نسخ الملف.",
     };
 
     internal static string ArabicText(string key) => Arabic[key];

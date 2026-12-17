@@ -1666,5 +1666,13 @@
  "StageNothing": "Nincs ablak, amit fel lehetne tenni a színpadra.",
  "StageSkipped": "{0} ablak kimaradt (rendszergazda, teljes képernyő vagy párbeszédablak).",
  "StageStripName": "Színpad mód: várakozó ablakok",
- "StageSlotName": "{0}, nyomja meg a színpadra lépéshez"
+ "StageSlotName": "{0}, nyomja meg a színpadra lépéshez",
+ "AzanCustomTitle": "Saját azan felvétel",
+ "AzanCustomChoose": "Válasszon egy fájlt...",
+ "AzanCustomClear": "Használja a beépített azant",
+ "AzanCustomFilter": "Audio fájlok",
+ "AzanCustomOn": "A saját felvétele lejátszásra kerül. Válasszon egyet, amelyet jogosult használni (mp3, wav vagy m4a, legfeljebb 15 MB).",
+ "AzanCustomOff": "A beépített azan játszik. Kiválaszthatja saját felvételét (mp3, wav vagy m4a, legfeljebb 15 MB).",
+ "AzanCustomBad": "Ez a fájl nem használható: legfeljebb 15 MB méretű helyi mp3, wav vagy m4a lehet.",
+ "AzanCustomFailed": "A fájlt nem lehetett másolni."
 }

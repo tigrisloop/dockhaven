@@ -1666,5 +1666,13 @@
  "StageNothing": "Non c'è nessuna finestra da mettere in scena.",
  "StageSkipped": "{0} finestre sono state saltate (amministratore, schermo intero o finestre di dialogo).",
  "StageStripName": "Modalità Stage: finestre di attesa",
- "StageSlotName": "{0}, premi per portare sul palco"
+ "StageSlotName": "{0}, premi per portare sul palco",
+ "AzanCustomTitle": "La tua registrazione azan",
+ "AzanCustomChoose": "Scegli un file...",
+ "AzanCustomClear": "Usa l'azan integrato",
+ "AzanCustomFilter": "File audio",
+ "AzanCustomOn": "Verrà riprodotta la tua registrazione. Scegline uno che hai il diritto di utilizzare (mp3, wav o m4a, fino a 15 MB).",
+ "AzanCustomOff": "L'azan integrato suona. Puoi scegliere la tua registrazione (mp3, wav o m4a, fino a 15 MB).",
+ "AzanCustomBad": "Questo file non può essere utilizzato: deve essere un mp3, wav o m4a locale di massimo 15 MB.",
+ "AzanCustomFailed": "Impossibile copiare il file."
 }

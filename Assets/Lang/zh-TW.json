@@ -1656,5 +1656,13 @@
  "StageNothing": "舞台上沒有窗戶。",
  "StageSkipped": "{0} 視窗被跳過（管理員、全螢幕或對話方塊）。",
  "StageStripName": "舞台模式：等待窗口",
- "StageSlotName": "{0}，按下即可上台"
+ "StageSlotName": "{0}，按下即可上台",
+ "AzanCustomTitle": "您自己的阿贊錄音",
+ "AzanCustomChoose": "選擇一個檔案...",
+ "AzanCustomClear": "使用內建的 azan",
+ "AzanCustomFilter": "音訊檔案",
+ "AzanCustomOn": "Your own recording will play.選擇您有權使用的一種（mp3、wav 或 m4a，最多 15 MB）。",
+ "AzanCustomOff": "內建的 azan 播放。您可以選擇自己的錄音（mp3、wav 或 m4a，最大 15 MB）。",
+ "AzanCustomBad": "無法使用此檔案：它必須是最大 15 MB 的本機 mp3、wav 或 m4a。",
+ "AzanCustomFailed": "The file could not be copied."
 }

@@ -106,6 +106,24 @@ internal sealed class AppOptionsPanel : StackPanel
         Children.Add(voiceHelp);
         Children.Add(Check(UiText.Get("StageSwitch"), Prefs.StageMode, v => _app.Change(() => Prefs.StageMode = v)));
         Row(UiText.Get("StageHotkeyLabel"), Choices(["Alt+Shift+S", "Ctrl+Alt+S", "Win+Alt+S"], Math.Clamp(Prefs.StageHotkey, 0, 2), i => _app.Change(() => Prefs.StageHotkey = i)));
+        var azanRow = new WrapPanel();
+        var azanStatus = new TextBlock { Opacity = 0.75, TextWrapping = TextWrapping.Wrap, MaxWidth = 420, Text = UiText.Get(Prefs.AzanCustom ? "AzanCustomOn" : "AzanCustomOff") };
+        var azanPick = new Button { Content = UiText.Get("AzanCustomChoose"), Padding = new(12, 5, 12, 5), Margin = new(0, 0, 8, 4) };
+        azanPick.Click += (_, _) =>
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog { Filter = UiText.Get("AzanCustomFilter") + " (*.mp3;*.wav;*.m4a)|*.mp3;*.wav;*.m4a", CheckFileExists = true };
+            if (dialog.ShowDialog() != true) return;
+            var problem = PrayerAzan.SetCustom(dialog.FileName, out _);
+            if (problem is not null) { azanStatus.Text = UiText.Get(problem); return; }
+            _app.Change(() => Prefs.AzanCustom = true);
+            azanStatus.Text = UiText.Get("AzanCustomOn");
+        };
+        var azanClear = new Button { Content = UiText.Get("AzanCustomClear"), Padding = new(12, 5, 12, 5), Margin = new(0, 0, 8, 4) };
+        azanClear.Click += (_, _) => { PrayerAzan.ClearCustom(); _app.Change(() => Prefs.AzanCustom = false); azanStatus.Text = UiText.Get("AzanCustomOff"); };
+        azanRow.Children.Add(azanPick); azanRow.Children.Add(azanClear);
+        Children.Add(new TextBlock { Text = UiText.Get("AzanCustomTitle"), Margin = new(0, 8, 0, 2) });
+        Children.Add(azanRow);
+        Children.Add(azanStatus);
         ClickAction[] clickActions = [ClickAction.Normal, ClickAction.NewWindow, ClickAction.OpenLocation, ClickAction.Hide, ClickAction.Close];
         var clickNames = clickActions.Select(a => UiText.Get("ClickAction" + a)).ToArray();
         void ClickRow(string key, Func<ClickAction> get, Action<ClickAction> set) => Row(UiText.Get(key),

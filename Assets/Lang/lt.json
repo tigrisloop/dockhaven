@@ -1677,5 +1677,13 @@
  "StageNothing": "Scenoje nėra lango.",
  "StageSkipped": "{0} langai buvo praleisti (administratorius, visas ekranas arba dialogai).",
  "StageStripName": "Scenos režimas: laukimo langai",
- "StageSlotName": "{0}, paspauskite, kad pakiltumėte į sceną"
+ "StageSlotName": "{0}, paspauskite, kad pakiltumėte į sceną",
+ "AzanCustomTitle": "Jūsų paties azano įrašas",
+ "AzanCustomChoose": "Pasirinkite failą...",
+ "AzanCustomClear": "Naudokite įmontuotą azaną",
+ "AzanCustomFilter": "Garso failai",
+ "AzanCustomOn": "Bus paleistas jūsų įrašas. Pasirinkite vieną, kurią turite teisę naudoti (mp3, wav arba m4a, iki 15 MB).",
+ "AzanCustomOff": "Įtaisytas azanas groja. Galite pasirinkti savo įrašą (mp3, wav arba m4a, iki 15 MB).",
+ "AzanCustomBad": "Šio failo naudoti negalima: jis turi būti ne didesnis kaip 15 MB vietinis mp3, wav arba m4a.",
+ "AzanCustomFailed": "Failo nukopijuoti nepavyko."
 }

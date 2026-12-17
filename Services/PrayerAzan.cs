@@ -19,11 +19,48 @@ internal static class PrayerAzan
 
     internal static bool IsPlaying => _player is not null;
 
+    internal const long MaxCustomBytes = 15L * 1024 * 1024;
+    private static readonly string[] CustomExtensions = [".mp3", ".wav", ".m4a"];
+
+    internal static string CustomFolder => App.DataDirectory;
+
+    /// <summary>Is this a recording we accept as the user's own azan: a local mp3, wav or m4a of a sensible size.</summary>
+    internal static bool IsAcceptableCustom(string? path, long length) =>
+        !string.IsNullOrWhiteSpace(path) && Path.IsPathFullyQualified(path) && !path.StartsWith(@"\\", StringComparison.Ordinal)
+        && CustomExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase) && length is > 10_000 and <= MaxCustomBytes;
+
+    /// <summary>Copies the chosen recording next to the settings (so it still plays if the original moves). Returns the problem key, or null on success.</summary>
+    internal static string? SetCustom(string source, out string? copy)
+    {
+        copy = null;
+        try
+        {
+            var info = new FileInfo(source);
+            if (!info.Exists || !IsAcceptableCustom(info.FullName, info.Length)) return "AzanCustomBad";
+            Directory.CreateDirectory(CustomFolder);
+            copy = Path.Combine(CustomFolder, "azan-custom" + info.Extension.ToLowerInvariant());
+            foreach (var old in CustomExtensions) { var f = Path.Combine(CustomFolder, "azan-custom" + old); if (f != copy && File.Exists(f)) File.Delete(f); }
+            File.Copy(info.FullName, copy, overwrite: true);
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return "AzanCustomFailed"; }
+    }
+
+    internal static void ClearCustom()
+    {
+        foreach (var ext in CustomExtensions)
+            try { File.Delete(Path.Combine(CustomFolder, "azan-custom" + ext)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
+    private static string? CustomFile() => CustomExtensions.Select(e => Path.Combine(CustomFolder, "azan-custom" + e))
+        .FirstOrDefault(f => File.Exists(f) && IsAcceptableCustom(f, new FileInfo(f).Length));
+
     private static string ShiaFile => Path.Combine(App.DataDirectory, "azan-shia.mp3");
 
     /// <summary>The file to play and where in it the azan starts.</summary>
     internal static (string Path, double Start) EnsureFile()
     {
+        if (((App)Application.Current).Prefs.AzanCustom && CustomFile() is { } custom) return (custom, 0);
         if (PrayerTimes.IsShia && File.Exists(ShiaFile) && new FileInfo(ShiaFile).Length > 100_000) return (ShiaFile, 5);
         var path = Path.Combine(App.DataDirectory, "azan-sunni.m4a");
         if (File.Exists(path) && new FileInfo(path).Length > 1_000_000) return (path, 0);

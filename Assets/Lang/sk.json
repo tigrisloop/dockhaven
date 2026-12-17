@@ -1676,5 +1676,13 @@
  "StageNothing": "Na javisko nie je žiadne okno.",
  "StageSkipped": "{0} okien bolo preskočených (administrátor, celá obrazovka alebo dialógové okná).",
  "StageStripName": "Režim fázy: čakacie okná",
- "StageSlotName": "{0}, stlačením prejdete na scénu"
+ "StageSlotName": "{0}, stlačením prejdete na scénu",
+ "AzanCustomTitle": "Vaša vlastná azanová nahrávka",
+ "AzanCustomChoose": "Vyberte súbor...",
+ "AzanCustomClear": "Použite vstavaný azan",
+ "AzanCustomFilter": "Zvukové súbory",
+ "AzanCustomOn": "Prehrá sa vaša vlastná nahrávka. Vyberte si ten, ktorý máte právo používať (mp3, wav alebo m4a, do 15 MB).",
+ "AzanCustomOff": "Vstavaný azan hrá. Môžete si zvoliť vlastnú nahrávku (mp3, wav alebo m4a, do 15 MB).",
+ "AzanCustomBad": "Tento súbor nie je možné použiť: musí to byť lokálny mp3, wav alebo m4a s veľkosťou maximálne 15 MB.",
+ "AzanCustomFailed": "Súbor sa nepodarilo skopírovať."
 }

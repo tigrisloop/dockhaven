@@ -1688,5 +1688,13 @@
  "StageNothing": "Nie ma okna, które można by postawić na scenie.",
  "StageSkipped": "{0} okna zostały pominięte (administrator, pełny ekran lub okna dialogowe).",
  "StageStripName": "Tryb sceniczny: okna oczekujące",
- "StageSlotName": "{0}, naciśnij, aby wprowadzić na scenę"
+ "StageSlotName": "{0}, naciśnij, aby wprowadzić na scenę",
+ "AzanCustomTitle": "Twoje własne nagranie Azan",
+ "AzanCustomChoose": "Wybierz plik...",
+ "AzanCustomClear": "Użyj wbudowanego azan",
+ "AzanCustomFilter": "Pliki audio",
+ "AzanCustomOn": "Twoje własne nagranie zostanie odtworzone. Wybierz ten, do którego masz prawo używać (mp3, wav lub m4a, do 15 MB).",
+ "AzanCustomOff": "Wbudowany Azan gra. Możesz wybrać własne nagranie (mp3, wav lub m4a, do 15 MB).",
+ "AzanCustomBad": "Nie można użyć tego pliku: musi to być lokalny plik mp3, wav lub m4a o rozmiarze maksymalnie 15 MB.",
+ "AzanCustomFailed": "Nie można skopiować pliku."
 }

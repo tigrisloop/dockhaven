@@ -1657,5 +1657,13 @@
  "StageNothing": "舞台上没有窗户。",
  "StageSkipped": "{0} 窗口被跳过（管理员、全屏或对话框）。",
  "StageStripName": "舞台模式：等待窗口",
- "StageSlotName": "{0}，按下即可上台"
+ "StageSlotName": "{0}，按下即可上台",
+ "AzanCustomTitle": "您自己的阿赞录音",
+ "AzanCustomChoose": "选择一个文件...",
+ "AzanCustomClear": "使用内置的 azan",
+ "AzanCustomFilter": "音频文件",
+ "AzanCustomOn": "将播放您自己的录音。选择您有权使用的一种（mp3、wav 或 m4a，最多 15 MB）。",
+ "AzanCustomOff": "内置的 azan 播放。您可以选择自己的录音（mp3、wav 或 m4a，最大 15 MB）。",
+ "AzanCustomBad": "无法使用此文件：它必须是最大 15 MB 的本地 mp3、wav 或 m4a。",
+ "AzanCustomFailed": "无法复制该文件。"
 }

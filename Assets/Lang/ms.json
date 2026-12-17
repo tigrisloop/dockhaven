@@ -1656,5 +1656,13 @@
  "StageNothing": "Tiada tingkap untuk diletakkan di atas pentas.",
  "StageSkipped": "{0} tetingkap telah dilangkau (pentadbir, skrin penuh atau dialog).",
  "StageStripName": "Mod pentas: tingkap menunggu",
- "StageSlotName": "{0}, tekan untuk membawa ke pentas"
+ "StageSlotName": "{0}, tekan untuk membawa ke pentas",
+ "AzanCustomTitle": "Rakaman azan anda sendiri",
+ "AzanCustomChoose": "Pilih fail...",
+ "AzanCustomClear": "Gunakan azan terbina dalam",
+ "AzanCustomFilter": "Fail audio",
+ "AzanCustomOn": "Rakaman anda sendiri akan dimainkan. Pilih satu yang anda berhak gunakan (mp3, wav atau m4a, sehingga 15 MB).",
+ "AzanCustomOff": "Azan terbina dalam dimainkan. Anda boleh memilih rakaman anda sendiri (mp3, wav atau m4a, sehingga 15 MB).",
+ "AzanCustomBad": "Fail ini tidak boleh digunakan: ia mestilah mp3, wav atau m4a setempat dengan maksimum 15 MB.",
+ "AzanCustomFailed": "Fail tidak dapat disalin."
 }

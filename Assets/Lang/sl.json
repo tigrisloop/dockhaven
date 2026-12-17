@@ -1687,5 +1687,13 @@
  "StageNothing": "Ni okna, ki bi ga postavili na oder.",
  "StageSkipped": "{0} oken je bilo preskočenih (skrbnik, celozaslonski ali pogovorna okna).",
  "StageStripName": "Odrski način: čakalna okna",
- "StageSlotName": "{0}, pritisnite za prikaz na odru"
+ "StageSlotName": "{0}, pritisnite za prikaz na odru",
+ "AzanCustomTitle": "Vaš lasten posnetek azana",
+ "AzanCustomChoose": "Izberite datoteko ...",
+ "AzanCustomClear": "Uporabite vgrajeni azan",
+ "AzanCustomFilter": "Avdio datoteke",
+ "AzanCustomOn": "Predvajal se bo vaš lastni posnetek. Izberite tisto, ki jo imate pravico uporabljati (mp3, wav ali m4a, do 15 MB).",
+ "AzanCustomOff": "Vgrajeni azan igra. Izberete lahko svoj posnetek (mp3, wav ali m4a, do 15 MB).",
+ "AzanCustomBad": "Te datoteke ni mogoče uporabiti: biti mora lokalni mp3, wav ali m4a z največ 15 MB.",
+ "AzanCustomFailed": "Datoteke ni bilo mogoče kopirati."
 }

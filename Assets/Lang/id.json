@@ -1657,5 +1657,13 @@
  "StageNothing": "Tidak ada jendela untuk menampilkan panggung.",
  "StageSkipped": "{0} jendela dilewati (administrator, layar penuh, atau dialog).",
  "StageStripName": "Mode panggung: jendela tunggu",
- "StageSlotName": "{0}, tekan untuk membawa ke panggung"
+ "StageSlotName": "{0}, tekan untuk membawa ke panggung",
+ "AzanCustomTitle": "Rekaman azan Anda sendiri",
+ "AzanCustomChoose": "Pilih berkas...",
+ "AzanCustomClear": "Gunakan azan bawaan",
+ "AzanCustomFilter": "File audio",
+ "AzanCustomOn": "Rekaman Anda sendiri akan diputar. Pilih salah satu yang berhak Anda gunakan (mp3, wav atau m4a, hingga 15 MB).",
+ "AzanCustomOff": "Suara azan bawaan diputar. Anda dapat memilih rekaman Anda sendiri (mp3, wav atau m4a, hingga 15 MB).",
+ "AzanCustomBad": "File ini tidak dapat digunakan: harus berupa mp3 lokal, wav atau m4a maksimal 15 MB.",
+ "AzanCustomFailed": "File tidak dapat disalin."
 }

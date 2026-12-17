@@ -1666,5 +1666,13 @@
  "StageNothing": "Lavalle ei ole ikkunaa.",
  "StageSkipped": "{0} ikkunaa ohitettiin (järjestelmänvalvoja, koko näyttö tai valintaikkunat).",
  "StageStripName": "Lavatila: odotusikkunat",
- "StageSlotName": "{0}, paina tuodaksesi lavalle"
+ "StageSlotName": "{0}, paina tuodaksesi lavalle",
+ "AzanCustomTitle": "Oma azan-tallennus",
+ "AzanCustomChoose": "Valitse tiedosto...",
+ "AzanCustomClear": "Käytä sisäänrakennettua azaania",
+ "AzanCustomFilter": "Äänitiedostot",
+ "AzanCustomOn": "Oma nauhoitteesi toistetaan. Valitse yksi, johon sinulla on käyttöoikeus (mp3, wav tai m4a, enintään 15 Mt).",
+ "AzanCustomOff": "Sisäänrakennettu azan soi. Voit valita oman tallenteen (mp3, wav tai m4a, enintään 15 Mt).",
+ "AzanCustomBad": "Tätä tiedostoa ei voi käyttää: sen on oltava paikallinen mp3, wav tai m4a, enintään 15 Mt.",
+ "AzanCustomFailed": "Tiedostoa ei voitu kopioida."
 }

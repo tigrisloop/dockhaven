@@ -1677,5 +1677,13 @@
  "StageNothing": "Nu există fereastră de pus pe scenă.",
  "StageSkipped": "{0} ferestre au fost omise (administrator, ecran complet sau dialoguri).",
  "StageStripName": "Mod scenă: ferestre de așteptare",
- "StageSlotName": "{0}, apăsați pentru a trece pe scenă"
+ "StageSlotName": "{0}, apăsați pentru a trece pe scenă",
+ "AzanCustomTitle": "Propria ta înregistrare azan",
+ "AzanCustomChoose": "Alegeți un fișier...",
+ "AzanCustomClear": "Utilizați azanul încorporat",
+ "AzanCustomFilter": "Fișiere audio",
+ "AzanCustomOn": "Se va reda propria înregistrare. Alegeți unul pe care aveți dreptul să îl utilizați (mp3, wav sau m4a, până la 15 MB).",
+ "AzanCustomOff": "Azanul încorporat joacă. Puteți alege propria înregistrare (mp3, wav sau m4a, până la 15 MB).",
+ "AzanCustomBad": "Acest fișier nu poate fi utilizat: trebuie să fie un mp3, wav sau m4a local de cel mult 15 MB.",
+ "AzanCustomFailed": "Fișierul nu a putut fi copiat."
 }
