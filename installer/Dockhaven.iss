@@ -368,13 +368,36 @@ end;
 #ifndef SelfContained
 { ---- .NET 10 Desktop Runtime: installed only when it is missing ---- }
 
+{ True when a folder ...\shared\Microsoft.WindowsDesktop.App\<major>* exists under the given .NET folder. }
+function DesktopRuntimeFolderHas(Root: String): Boolean;
+var
+  Found: TFindRec;
+begin
+  Result := False;
+  if Root = '' then exit;
+  if FindFirst(AddBackslash(Root) + 'shared\Microsoft.WindowsDesktop.App\{#RuntimeMajor}*', Found) then
+    try
+      Result := True;
+    finally
+      FindClose(Found);
+    end;
+end;
+
 function DesktopRuntimeInstalled(): Boolean;
 var
   Names: TArrayOfString;
+  Root: String;
   I: Integer;
 begin
   Result := False;
-  { Every installed shared runtime is a value named after its version (for example 10.0.16). }
+  { Where the .NET host looks: the folder Windows has on record, else the default one; DOTNET_ROOT counts too. }
+  if not RegQueryStringValue(HKLM64, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64', 'InstallLocation', Root) then Root := '';
+  if DesktopRuntimeFolderHas(Root) or DesktopRuntimeFolderHas(ExpandConstant('{commonpf64}\dotnet')) or
+     DesktopRuntimeFolderHas(GetEnv('DOTNET_ROOT')) then begin
+    Result := True;
+    exit;
+  end;
+  { Every installed shared runtime is also a value named after its version (for example 10.0.16). }
   if RegGetValueNames(HKLM64, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App', Names) then
     for I := 0 to GetArrayLength(Names) - 1 do
       if Copy(Names[I], 1, Length('{#RuntimeMajor}')) = '{#RuntimeMajor}' then begin
