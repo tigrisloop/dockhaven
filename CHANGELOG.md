@@ -12,16 +12,18 @@
 - Dock click actions for middle, Shift, Ctrl and Alt click.
 - Ramadan mode with the iftar and imsak countdown, fasting day and a dua text (opt-in).
 - Choose your own azan file (issue 14).
+- Optional recent apps section on the dock (up to 3 closed programs).
 - `tools/release-gate.ps1`, `tools/perf-probe.ps1`, `tools/add_strings.py` for developers.
 
 ### Changed
 - The version is 1.2.0.
+- The USB watcher no longer polls Windows management; the live wallpaper page is suspended while paused; island, hot corners and audio badges pause while the session is locked or the display is off; the azan file is 2 MB smaller.
 
 ### Fixed
 - The test run no longer hangs in `TransferProgressTests` (the transfer list can be pointed at no window in tests).
 
 ### Left out
-- A "recent apps" dock section, event-driven audio badges (they read every 4 seconds), free-text voice search, and the smaller-download and memory work planned for this release (see `docs/release-1.2.0-notes.md`).
+- Event-driven audio badges (they read every 4 seconds), free-text voice search, and the smaller-download and memory work planned for this release (see `docs/release-1.2.0-notes.md`).
 
 ## 1.1.9 (2026-12-16)
 
