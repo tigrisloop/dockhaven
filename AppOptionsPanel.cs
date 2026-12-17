@@ -97,6 +97,48 @@ internal sealed class AppOptionsPanel : StackPanel
         Row(T("Remind me before the prayer", "التنبيه قبل الصلاة"), Choices(
             [T("At the time only", "عند الوقت فقط"), T("5 minutes", "5 دقائق"), T("10 minutes", "10 دقائق"), T("15 minutes", "15 دقيقة"), T("30 minutes", "30 دقيقة")],
             Math.Max(0, Array.IndexOf(reminderMinutes, Prefs.PrayerReminderMinutes)), i => _app.Change(() => Prefs.PrayerReminderMinutes = reminderMinutes[i])));
+        Children.Add(Check(UiText.Get("AudioBadgeSwitch"), Prefs.AppAudioBadge, v => _app.Change(() => Prefs.AppAudioBadge = v)));
+        IndicatorStyle[] indicators = [IndicatorStyle.Dot, IndicatorStyle.Line, IndicatorStyle.Glow, IndicatorStyle.Dots, IndicatorStyle.None];
+        Row(UiText.Get("IndicatorStyleLabel"), Choices(indicators.Select(i => UiText.Get("Indicator" + i)).ToArray(),
+            Math.Max(0, Array.IndexOf(indicators, Prefs.RunningIndicator)), i => _app.Change(() => Prefs.RunningIndicator = indicators[i])));
+        Children.Add(Check(UiText.Get("VoiceSwitch"), Prefs.VoiceControl, v => _app.Change(() => Prefs.VoiceControl = v)));
+        var voiceHelp = new TextBlock { TextWrapping = TextWrapping.Wrap, Opacity = 0.75, Margin = new(0, 0, 0, 6), MaxWidth = 420, Text = VoiceHelpText() };
+        Children.Add(voiceHelp);
+        Children.Add(Check(UiText.Get("StageSwitch"), Prefs.StageMode, v => _app.Change(() => Prefs.StageMode = v)));
+        Row(UiText.Get("StageHotkeyLabel"), Choices(["Alt+Shift+S", "Ctrl+Alt+S", "Win+Alt+S"], Math.Clamp(Prefs.StageHotkey, 0, 2), i => _app.Change(() => Prefs.StageHotkey = i)));
+        var azanRow = new WrapPanel();
+        var azanStatus = new TextBlock { Opacity = 0.75, TextWrapping = TextWrapping.Wrap, MaxWidth = 420, Text = UiText.Get(Prefs.AzanCustom ? "AzanCustomOn" : "AzanCustomOff") };
+        var azanPick = new Button { Content = UiText.Get("AzanCustomChoose"), Padding = new(12, 5, 12, 5), Margin = new(0, 0, 8, 4) };
+        azanPick.Click += (_, _) =>
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog { Filter = UiText.Get("AzanCustomFilter") + " (*.mp3;*.wav;*.m4a)|*.mp3;*.wav;*.m4a", CheckFileExists = true };
+            if (dialog.ShowDialog() != true) return;
+            var problem = PrayerAzan.SetCustom(dialog.FileName, out _);
+            if (problem is not null) { azanStatus.Text = UiText.Get(problem); return; }
+            _app.Change(() => Prefs.AzanCustom = true);
+            azanStatus.Text = UiText.Get("AzanCustomOn");
+        };
+        var azanClear = new Button { Content = UiText.Get("AzanCustomClear"), Padding = new(12, 5, 12, 5), Margin = new(0, 0, 8, 4) };
+        azanClear.Click += (_, _) => { PrayerAzan.ClearCustom(); _app.Change(() => Prefs.AzanCustom = false); azanStatus.Text = UiText.Get("AzanCustomOff"); };
+        azanRow.Children.Add(azanPick); azanRow.Children.Add(azanClear);
+        Children.Add(new TextBlock { Text = UiText.Get("AzanCustomTitle"), Margin = new(0, 8, 0, 2) });
+        Children.Add(azanRow);
+        Children.Add(azanStatus);
+        ClickAction[] clickActions = [ClickAction.Normal, ClickAction.NewWindow, ClickAction.OpenLocation, ClickAction.Hide, ClickAction.Close];
+        var clickNames = clickActions.Select(a => UiText.Get("ClickAction" + a)).ToArray();
+        void ClickRow(string key, Func<ClickAction> get, Action<ClickAction> set) => Row(UiText.Get(key),
+            Choices(clickNames, Math.Max(0, Array.IndexOf(clickActions, get())), i => _app.Change(() => set(clickActions[i]))));
+        ClickRow("ClickMiddleLabel", () => Prefs.ClickMiddle, v => Prefs.ClickMiddle = v);
+        ClickRow("ClickShiftLabel", () => Prefs.ClickShift, v => Prefs.ClickShift = v);
+        ClickRow("ClickCtrlLabel", () => Prefs.ClickCtrl, v => Prefs.ClickCtrl = v);
+        ClickRow("ClickAltLabel", () => Prefs.ClickAlt, v => Prefs.ClickAlt = v);
+        Children.Add(Check(UiText.Get("RamadanSwitch"), Prefs.RamadanMode, v => _app.Change(() => Prefs.RamadanMode = v)));
+        int[] imsakMinutes = [0, 5, 10, 15, 20, 30];
+        Row(UiText.Get("RamadanImsakBefore"), Choices(imsakMinutes.Select(m => UiText.Format("RamadanMinutes", m)).ToArray(),
+            Math.Max(0, Array.IndexOf(imsakMinutes, Prefs.RamadanImsakMinutes)), i => _app.Change(() => Prefs.RamadanImsakMinutes = imsakMinutes[i])));
+        var dua = new TextBox { Text = Prefs.RamadanDua, MaxLength = 200, MinWidth = 235, TextWrapping = TextWrapping.Wrap, AcceptsReturn = false };
+        dua.LostFocus += (_, _) => _app.Change(() => Prefs.RamadanDua = RamadanMode.CleanDua(dua.Text));
+        Row(UiText.Get("RamadanDuaLabel"), dua);
         Children.Add(Check(T("Show running apps", "إظهار التطبيقات قيد التشغيل"), Prefs.RunningApps, v => _app.Change(() => Prefs.RunningApps = v)));
         Children.Add(Check(T("Internet latency", "زمن استجابة الإنترنت"), Prefs.Internet, v => _app.Change(() => Prefs.Internet = v)));
         Children.Add(UpdatesCard());
@@ -171,6 +213,15 @@ internal sealed class AppOptionsPanel : StackPanel
             BorderThickness = new(1), BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(50, 128, 128, 128)),
             Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(18, 128, 128, 128))
         };
+    }
+
+    /// <summary>What voice control needs: the hotkey, the phrases, the installed speech languages and how to add one.</summary>
+    private static string VoiceHelpText()
+    {
+        var installed = VoiceControl.InstalledLanguages();
+        var text = UiText.Get("VoiceHelp") + " " + UiText.Format("VoiceInstalled", installed.Count == 0 ? UiText.Get("VoiceNone") : string.Join(", ", installed));
+        var missing = new[] { "ar", "tr" }.Where(code => !installed.Any(tag => tag.StartsWith(code, StringComparison.OrdinalIgnoreCase))).ToList();
+        return missing.Count == 0 ? text : text + " " + UiText.Get("VoiceAddLanguage");
     }
 
     private static ComboBox Choices(string[] labels, int index, Action<int> changed)

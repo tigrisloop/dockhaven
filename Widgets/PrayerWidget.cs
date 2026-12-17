@@ -284,6 +284,19 @@ public sealed class PrayerWidget : DockWidget
                 _card.Children.Add(text);
             }
         }
+        if (App.Current is App ramadanApp && RamadanHost.Shared.Current(ramadanApp, DateTime.Now) is { } ramadan)
+        {
+            var line = Ui.Text(RamadanHost.Line(ramadan), 12.5, FontWeights.SemiBold);
+            line.Margin = new Thickness(0, 8, 0, 0);
+            _card.Children.Add(line);
+            if (ramadanApp.Prefs.RamadanDua.Length > 0)
+            {
+                var dua = Ui.Text(ramadanApp.Prefs.RamadanDua, 11.5, brushKey: "TextSecondary");
+                dua.TextWrapping = TextWrapping.Wrap;
+                dua.Margin = new Thickness(0, 2, 0, 0);
+                _card.Children.Add(dua);
+            }
+        }
         var place = ScheduleFor(DateTime.Today)?.Place;
         if (place is null && Location is { } selected
             && PrayerSchedule.MatchesPlace(selected, _settings.PrayerCity.Trim(), _settings.PrayerCountry.Trim()))

@@ -28,6 +28,7 @@ internal sealed partial class DockWindow : Window
     private readonly ScrollViewer _scroll = new() { Focusable = false };
     private readonly DispatcherTimer _hideTimer = new() { Interval = TimeSpan.FromMilliseconds(340) };
     private readonly List<(Pin App, Button Button, Border Indicator)> _buttons = [];
+    private readonly List<(Pin App, Border Speaker, TextBlock Glyph)> _speakers = [];
     private (Pin App, bool Pinned)[] _entries = [];
     private HwndSource? _source;
     private bool _collapsed;
@@ -104,7 +105,8 @@ internal sealed partial class DockWindow : Window
         ContextMenu = new();
         ContextMenuOpening += (_, _) => BuildMenu();
         GlassQuality.Changed += GlassQualityChanged;
-        Closed += (_, _) => { _hideTimer.Stop(); _app.Internet.Changed -= UpdateNetwork; GlassQuality.Changed -= GlassQualityChanged; };
+        DockAudioBadges.Shared.Changed += ShowSpeakers;
+        Closed += (_, _) => { DockAudioBadges.Shared.Changed -= ShowSpeakers; _hideTimer.Stop(); _app.Internet.Changed -= UpdateNetwork; GlassQuality.Changed -= GlassQualityChanged; };
     }
 
     private void GlassQualityChanged() => Dispatcher.BeginInvoke(UpdateEffect);
@@ -235,27 +237,38 @@ internal sealed partial class DockWindow : Window
             Reposition();
         }
         foreach (var (pin, _, indicator) in _buttons)
-            indicator.Opacity = Windows(pin).Any() ? 1 : 0;
+            ApplyIndicator(indicator, Windows(pin).Count());
     }
 
     private void RebuildButtons()
     {
         _items.Children.Clear();
         _buttons.Clear();
+        _speakers.Clear();
         _network = null;
         _baseButtons = 3;
         _items.Children.Add(PictureButton(BrandIcons.Start, _app.T("Open app launcher", "فتح مشغّل التطبيقات"), (_, _) => OpenStart()));
         _items.Children.Add(AllAppsButton());
         foreach (var (pin, pinned) in _entries)
         {
-            var button = ActionButton("\uECAA", Label(pin), (_, _) => InvokeApp(pin));
+            var button = ActionButton("\uECAA", Label(pin), (_, _) => { if (!RunClickAction(pin, MouseButton.Left)) InvokeApp(pin); });
+            button.MouseUp += (_, e) => { if (e.ChangedButton == MouseButton.Middle && RunClickAction(pin, MouseButton.Middle)) e.Handled = true; };
             var layer = new Grid();
             if (Icons.Get(pin.Target) is { } icon)
                 layer.Children.Add(new Image { Source = icon, Width = IconSize * .61, Height = IconSize * .61 });
             else
                 layer.Children.Add(new TextBlock { Text = Label(pin)[..1].ToUpperInvariant(), FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
-            var dot = new Border { Width = 10, Height = 3, CornerRadius = new(2), Background = Active, VerticalAlignment = VerticalAlignment.Bottom };
+            var dot = new Border { Height = 7, VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Center, Child = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom } };
             layer.Children.Add(dot);
+            var glyph = new TextBlock { FontFamily = new("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 9, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            glyph.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            var speaker = new Border { Width = 16, Height = 16, CornerRadius = new(8), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom,
+                Background = new SolidColorBrush(Color.FromArgb(0xCC, 0x20, 0x20, 0x24)), Cursor = Cursors.Hand, Child = glyph, Visibility = Visibility.Collapsed };
+            speaker.PreviewMouseLeftButtonDown += (_, e) => e.Handled = true;
+            speaker.PreviewMouseLeftButtonUp += (_, e) => { e.Handled = true; DockAudioBadges.Shared.Toggle(pin.Target); };
+            layer.Children.Add(speaker);
+            _speakers.Add((pin, speaker, glyph));
+            ShowSpeakers();
             button.Content = layer;
             button.ContextMenu = new();
             button.ContextMenuOpening += (_, _) => BuildAppMenu(button.ContextMenu, pin, pinned);
@@ -336,6 +349,41 @@ internal sealed partial class DockWindow : Window
         if (_network is null) return;
         _network.Text = _app.Internet.Value > 0 ? $"{_app.Internet.Value} ms" : "0 ms";
         _network.Foreground = _app.Internet.Value > 0 && !SystemParameters.HighContrast ? Positive : Foreground;
+    }
+
+    /// <summary>Draws the running mark the user chose (the same styles as the main dock) in a box of fixed height, so nothing moves when apps open or close.</summary>
+    private void ApplyIndicator(Border box, int windows)
+    {
+        var style = Prefs.RunningIndicator;
+        var marks = DockLayoutKit.Marks(style, windows > 0, windows);
+        var (width, height) = DockLayoutKit.MarkSize(style);
+        var panel = (StackPanel)box.Child;
+        panel.Children.Clear();
+        for (var i = 0; i < marks; i++)
+            panel.Children.Add(new Border { Width = width, Height = height, CornerRadius = new(2), Margin = new(1, 0, 1, 0), Background = Active, VerticalAlignment = VerticalAlignment.Bottom });
+        box.Background = DockLayoutKit.HasHalo(style) && marks > 0 ? HaloBrush : Brushes.Transparent;
+        box.CornerRadius = new(4);
+        box.Width = DockLayoutKit.HasHalo(style) ? 18 : double.NaN;
+    }
+
+    private static readonly Brush HaloBrush = new SolidColorBrush(Color.FromArgb(0x48, 0xFF, 0xFF, 0xFF));
+
+    private void ShowSpeakers()
+    {
+        foreach (var (pin, speaker, glyph) in _speakers)
+        {
+            var badge = DockAudioBadges.Shared.Of(pin.Target);
+            speaker.Visibility = badge == AudioBadge.None ? Visibility.Collapsed : Visibility.Visible;
+            glyph.Text = badge == AudioBadge.Muted ? "\uE74F" : "\uE767";
+            AutomationProperties.SetName(speaker, DockAudioBadges.Describe(badge));
+        }
+    }
+
+    private bool RunClickAction(Pin pin, MouseButton button)
+    {
+        var action = DockClickActions.Resolve(_app.Prefs, button, Keyboard.Modifiers);
+        return action != ClickAction.Normal && DockClickActions.Run(_app, action, pin.Target, null,
+            () => Windows(pin).Select(w => w.Handle).ToList(), message => GlassDialog.Confirm(Label(pin), message, UiText.Get("ClickOk"), UiText.Get("ClickOk"), defaultYes: true));
     }
 
     private void InvokeApp(Pin pin)

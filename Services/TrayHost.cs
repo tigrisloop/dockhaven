@@ -37,6 +37,8 @@ public sealed class TrayIcon
     public uint CallbackMessage { get; internal set; }
     public uint Version { get; internal set; }
     public bool Hidden { get; internal set; }
+    /// <summary>When the picture or tooltip last changed (for the "only when it changes" rule).</summary>
+    public DateTime LastChangeUtc { get; internal set; } = DateTime.MinValue;
 
     // Windows' own helpers have plain program names ("Windows Gezgini"); their tooltip says what they are.
     public string Title => Name.Length > 0 && (CanClose || Tip.Length == 0) ? Name : FirstLine(Tip);
@@ -394,6 +396,7 @@ public sealed class TrayHost
                         changed = urgent = true;
                     }
                 }
+                if (changed) icon.LastChangeUtc = DateTime.UtcNow;
                 if (changed) Notify(urgent);
                 return true;
             default:

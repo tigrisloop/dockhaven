@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -8,6 +9,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
+using Dockhaven.Services;
 using Dockhaven.Services.Notifications;
 using Dockhaven.Services.Widgets;
 using Dockhaven.Widgets;
@@ -29,6 +31,9 @@ public sealed class IslandWindow : Window
     private readonly TextBlock _battery = Label(12.5, FontWeights.Normal);
     private readonly TextBlock _now = Label(13, FontWeights.SemiBold);
     private readonly TextBlock _date = Label(12, FontWeights.Normal);
+    private readonly TextBlock _ramadan = Label(12.5, FontWeights.SemiBold);
+    private readonly TextBlock _mic = Glyph("\uE720", 15);
+    private readonly TextBlock _dua = Label(12, FontWeights.Normal);
     private readonly TextBlock _play = Glyph("", 16);
     private readonly Slider _volume = new() { Minimum = 0, Maximum = 100, Width = 190, VerticalAlignment = VerticalAlignment.Center };
     private readonly Border _badge;
@@ -73,7 +78,15 @@ public sealed class IslandWindow : Window
         _song.Margin = new Thickness(12, 0, 0, 0);
         _bell.Margin = new Thickness(12, 0, 0, 0);
         _battery.Margin = new Thickness(12, 0, 0, 0);
-        foreach (UIElement item in new UIElement[] { _time, _song, _bell, _battery }) header.Children.Add(item);
+        _ramadan.Margin = new Thickness(12, 0, 0, 0);
+        _ramadan.Visibility = Visibility.Collapsed;
+        AutomationProperties.SetName(_ramadan, UiText.Get("RamadanTitle"));
+        _mic.Foreground = new SolidColorBrush(Color.FromRgb(0xFF, 0x45, 0x3A));
+        _mic.Margin = new Thickness(12, 0, 0, 0);
+        _mic.Visibility = Visibility.Collapsed;
+        AutomationProperties.SetName(_mic, UiText.Get("VoiceListening"));
+        AutomationProperties.SetLiveSetting(_mic, AutomationLiveSetting.Assertive);
+        foreach (UIElement item in new UIElement[] { _time, _mic, _ramadan, _song, _bell, _battery }) header.Children.Add(item);
 
         // Open panel: the player, the volume, the date.
         _now.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -101,6 +114,12 @@ public sealed class IslandWindow : Window
         _detail.Children.Add(_now);
         _detail.Children.Add(buttons);
         _detail.Children.Add(volumeRow);
+        _dua.HorizontalAlignment = HorizontalAlignment.Center;
+        _dua.TextWrapping = TextWrapping.Wrap;
+        _dua.MaxWidth = 300;
+        _dua.Margin = new Thickness(0, 8, 0, 0);
+        _dua.Visibility = Visibility.Collapsed;
+        _detail.Children.Add(_dua);
         _detail.Children.Add(_date);
 
         var stack = new StackPanel { MinWidth = 200 };
@@ -133,10 +152,11 @@ public sealed class IslandWindow : Window
         _tick.Tick += (_, _) => Update();
         SizeChanged += (_, _) => Center();
         SourceInitialized += (_, _) => NoActivate();
-        Loaded += (_, _) => { Update(); _tick.Start(); StartMedia(); NotificationFeed.Shared.Changed += Bell; Bell(); };
+        Loaded += (_, _) => { VoiceControl.Shared.ListeningChanged += MicChanged; MicChanged(); Update(); _tick.Start(); StartMedia(); NotificationFeed.Shared.Changed += Bell; Bell(); };
         Closed += (_, _) =>
         {
             _tick.Stop();
+            VoiceControl.Shared.ListeningChanged -= MicChanged;
             NotificationFeed.Shared.Changed -= Bell;
             Detach();
         };
@@ -206,11 +226,24 @@ public sealed class IslandWindow : Window
         var now = DateTime.Now;
         _time.Text = now.ToString(_app.Prefs.Hour12 ? "h:mm tt" : "HH:mm", CultureInfo.CurrentCulture);
         if (_open) _date.Text = now.ToString("dddd, d MMMM", CultureInfo.CurrentCulture);
+        ShowRamadan(now);
         if ((now - _lastBattery).TotalSeconds < 30) return;
         _lastBattery = now;
         var battery = BatteryStatus.Read();
         _battery.Visibility = battery is null ? Visibility.Collapsed : Visibility.Visible;
         if (battery is not null) _battery.Text = (battery.Charging ? "⚡ " : "") + battery.Percent + "%";
+    }
+
+    private void MicChanged() => Dispatcher.BeginInvoke(() => _mic.Visibility = VoiceControl.Shared.Listening ? Visibility.Visible : Visibility.Collapsed);
+
+    private void ShowRamadan(DateTime now)
+    {
+        var state = RamadanHost.Shared.Current(_app, now);
+        _ramadan.Visibility = state is null ? Visibility.Collapsed : Visibility.Visible;
+        if (state is null) { _dua.Visibility = Visibility.Collapsed; return; }
+        _ramadan.Text = RamadanHost.Line(state);
+        _dua.Text = _app.Prefs.RamadanDua;
+        _dua.Visibility = _open && _dua.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void Bell() => NotificationList.SetBadge(_badge, _badgeText, NotificationFeed.Shared.UnreadCount);

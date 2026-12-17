@@ -112,6 +112,7 @@ public partial class MainWindow : Window
         _thumbnailPreview.AnimationsEnabled = _preferences.Current.Animate;
         ApplyMagnifyPreference();
         _preferences.Changed += Preferences_Changed;
+        DockAudioBadges.Shared.Changed += ApplyAudioBadges;
         SystemParameters.StaticPropertyChanged += SystemParameters_Changed;
         LoadPinnedApps(_preferences.Current.PinOrder);
         PlaceRunningAppsSection();
@@ -554,6 +555,7 @@ public partial class MainWindow : Window
         }
 
         UpdateRunningAppsDivider();
+        ApplyAudioBadges();
         return layoutChanged;
     }
 
@@ -730,6 +732,40 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>Runs the user's action for a middle-click or a click with Shift, Ctrl or Alt; false means "do the normal click".</summary>
+    private bool RunClickAction(DockApp app, System.Windows.Input.MouseButton button)
+    {
+        if (app.IsLayoutItem) return true;
+        var action = DockClickActions.Resolve(((App)System.Windows.Application.Current).Prefs, button, System.Windows.Input.Keyboard.Modifiers);
+        return action != ClickAction.Normal && DockClickActions.Run((App)System.Windows.Application.Current, action, app.ExecutablePath, app.LaunchArguments,
+            () => (_windowTracker?.Snapshot.Where(w => w.MatchesTarget(app.ExecutablePath)).Select(w => w.Handle).ToList() ?? []), ShowStatus);
+    }
+
+    private void SpeakerBadge_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e) => e.Handled = true; // not a click on the icon
+
+    private void SpeakerBadge_PreviewMouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+        if (sender is FrameworkElement { DataContext: DockApp app }) DockAudioBadges.Shared.Toggle(app.ExecutablePath);
+    }
+
+    /// <summary>Copies the speaker badge state onto the dock icons (called when the audio read changes and when icons are added).</summary>
+    internal void ApplyAudioBadges()
+    {
+        var indicator = ((App)Application.Current).Prefs.RunningIndicator;
+        foreach (var app in _pinnedApps.Concat(_runningApps))
+        {
+            app.Audio = DockAudioBadges.Shared.Of(app.ExecutablePath);
+            app.Indicator = indicator;
+        }
+    }
+
+    private void DockApp_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != System.Windows.Input.MouseButton.Middle || sender is not Button { DataContext: DockApp app }) return;
+        if (RunClickAction(app, System.Windows.Input.MouseButton.Middle)) e.Handled = true;
+    }
+
     private void DockApp_PreviewMouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         _draggedApp = null;
@@ -821,6 +857,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (RunClickAction(app, System.Windows.Input.MouseButton.Left)) { _foregroundAtAppPress = null; return; }
         var foregroundAtPress = _foregroundAtAppPress;
         _foregroundAtAppPress = null;
         _previewCloseTimer.Stop();
@@ -1426,6 +1463,7 @@ public partial class MainWindow : Window
 
     private void UpdateWindowIndicators(IReadOnlyList<TrackedWindow> windows)
     {
+        ApplyAudioBadges();
         for (var index = 0; index < _pinnedApps.Count; index++)
         {
             var app = _pinnedApps[index];
@@ -1521,7 +1559,7 @@ public partial class MainWindow : Window
         // Shortcuts added from the menu ("Kısayol ekle") live in the settings, not the pin folder: they are kept too.
         var isPinnedTarget = pinnedApp is { ShortcutPath: not null } or { IsCustomShortcut: true };
         var isRunning = pinnedApp?.IsRunning == true;
-        SetMenuItemVisibility(contextMenu, "ActivateDockApp", hasAppTarget);
+        SetMenuItemVisibility(contextMenu, "ActivateDockApp", hasAppTarget && pinnedApp?.IsLayoutItem != true);
         SetMenuItemVisibility(contextMenu, "CloseDockApp", isRunning);
         SetMenuItemVisibility(contextMenu, "TerminateDockApp", isRunning);
         SetMenuItemVisibility(contextMenu, "PinDockApp", hasAppTarget && !isPinnedTarget);
@@ -1537,6 +1575,13 @@ public partial class MainWindow : Window
         SetMenuCommandParameter(contextMenu, pinnedApp.ExecutablePath);
         if (Directory.Exists(pinnedApp.ExecutablePath)) AddFolderStackMenu(contextMenu, pinnedApp.ExecutablePath);
         AddToGroupMenu(contextMenu, pinnedApp);
+        foreach (var old in contextMenu.Items.OfType<MenuItem>().Where(item => item.Tag as string == "AudioMuteItem").ToList()) contextMenu.Items.Remove(old);
+        if (pinnedApp.Audio != AudioBadge.None)
+        {
+            var mute = new MenuItem { Tag = "AudioMuteItem", Header = UiText.Get(pinnedApp.Audio == AudioBadge.Muted ? "AudioBadgeMenuUnmute" : "AudioBadgeMenuMute") };
+            mute.Click += (_, _) => DockAudioBadges.Shared.Toggle(pinnedApp.ExecutablePath);
+            contextMenu.Items.Add(mute);
+        }
         var targetWindow = FindWindowForExecutable(pinnedApp.ExecutablePath);
         if (targetWindow is not null)
         {
@@ -2269,6 +2314,7 @@ public partial class MainWindow : Window
         Widgets.WidgetPopup.AnyClosed -= WidgetPopupClosed;
         TrayHost.Shared.Stop();
         _preferences.Changed -= Preferences_Changed;
+        DockAudioBadges.Shared.Changed -= ApplyAudioBadges;
         PowerSaver.Changed -= PowerSaver_Changed;
         SystemParameters.StaticPropertyChanged -= SystemParameters_Changed;
         _settingsWindow?.CloseForShutdown();

@@ -32,6 +32,8 @@
         </ContextMenu>
         <ContextMenu x:Key="DockContextMenu" x:Shared="False" Opened="DockContextMenu_Opened" Closed="DockContextMenu_Closed">
             <MenuItem Header="{local:Loc Settings}" Icon="{StaticResource IconSettings}" Click="OpenSettings_Click" />
+            <MenuItem Header="{local:Loc LayoutAddSpacer}" Click="AddSpacer_Click" />
+            <MenuItem Header="{local:Loc LayoutAddSeparator}" Click="AddSeparator_Click" />
             <Separator />
             <MenuItem Header="{local:Loc Exit}" Icon="{StaticResource IconExit}" Click="ExitDockhaven_Click" />
         </ContextMenu>
@@ -64,12 +66,13 @@
         </Style>
 
         <DataTemplate x:Key="DockAppIconTemplate">
-            <Button Style="{StaticResource DockButton}" Tag="{Binding ExecutablePath}"
+            <Button x:Name="ItemButton" Style="{StaticResource DockButton}" Tag="{Binding ExecutablePath}"
                     Click="DockApp_Click" AutomationProperties.Name="{Binding AccessibleName}"
                     ToolTip="{Binding Name}" ToolTipService.InitialShowDelay="650" ToolTipService.Placement="Top" ToolTipService.VerticalOffset="-44" ContextMenu="{StaticResource AppContextMenu}"
                     Loaded="DockAppButton_Loaded"
                     PreviewMouseLeftButtonDown="DockApp_PreviewMouseLeftButtonDown"
                     PreviewMouseLeftButtonUp="DockApp_PreviewMouseLeftButtonUp"
+                    MouseUp="DockApp_MouseUp"
                     PreviewMouseMove="DockApp_PreviewMouseMove"
                     PreviewKeyDown="DockApp_PreviewKeyDown"
                     AllowDrop="True"
@@ -92,6 +95,15 @@
                              Stroke="{DynamicResource SurfacePopup}" StrokeThickness="1"
                              HorizontalAlignment="Right" VerticalAlignment="Top"
                              Visibility="{Binding ShowNotificationDot, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <Rectangle x:Name="SeparatorLine" Width="1.5" Height="26" RadiusX="1" RadiusY="1" Fill="{DynamicResource IndicatorBrush}" Opacity="0.5"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed" />
+                    <Border x:Name="SpeakerBadge" Width="18" Height="18" CornerRadius="9" Margin="-4,0,0,-4" Background="{DynamicResource SurfacePopup}"
+                            BorderBrush="{DynamicResource NotificationBrush}" BorderThickness="1" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                            Cursor="Hand" PreviewMouseLeftButtonDown="SpeakerBadge_PreviewMouseLeftButtonDown" PreviewMouseLeftButtonUp="SpeakerBadge_PreviewMouseLeftButtonUp"
+                            Visibility="{Binding ShowSpeaker, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <TextBlock Text="{Binding SpeakerGlyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource TextPrimary}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
                     <Border MinWidth="16" Height="16" CornerRadius="8" Padding="4,0" Margin="0,-4,-4,0" Background="{DynamicResource NotificationBrush}"
                             BorderBrush="{DynamicResource SurfacePopup}" BorderThickness="1" HorizontalAlignment="Right" VerticalAlignment="Top"
                             Visibility="{Binding HasNotificationCount, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -100,6 +112,18 @@
                     </Border>
                 </Grid>
             </Button>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsLayoutItem}" Value="True">
+                    <Setter TargetName="ItemButton" Property="Width" Value="18" />
+                    <Setter TargetName="ItemButton" Property="IsTabStop" Value="False" />
+                    <Setter TargetName="ItemButton" Property="Focusable" Value="False" />
+                    <Setter TargetName="ItemButton" Property="AutomationProperties.IsOffscreenBehavior" Value="Offscreen" />
+                    <Setter TargetName="IconTile" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsSeparator}" Value="True">
+                    <Setter TargetName="SeparatorLine" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
     </Window.Resources>
 

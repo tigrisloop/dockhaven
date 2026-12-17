@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -29,6 +30,8 @@ public sealed class TrayWidget : DockWidget
     private readonly Dictionary<int, Closing> _closing = [];
     private readonly Dictionary<int, string> _errors = [];
     private readonly DispatcherTimer _refresh = new(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(3) };
+    private readonly TextBox _search = new() { MaxLength = 60 };
+    private readonly DispatcherTimer _expire = new(DispatcherPriority.Background);
     private bool _started;
 
     public TrayWidget()
@@ -45,6 +48,13 @@ public sealed class TrayWidget : DockWidget
         _refresh.Tick += (_, _) => Render();
 
         _card.Children.Add(Ui.Header(UiText.Get("TrayTitle"), () => _popup.Close()));
+        _search.SetResourceReference(FrameworkElement.StyleProperty, "WidgetTextBox");
+        _search.Margin = new Thickness(0, 0, 0, 8);
+        AutomationProperties.SetName(_search, UiText.Get("TraySearch"));
+        _search.ToolTip = UiText.Get("TraySearch");
+        _search.TextChanged += (_, _) => RenderCard(TrayHost.Shared.Icons);
+        _card.Children.Add(_search);
+        _expire.Tick += (_, _) => { _expire.Stop(); Render(); };
         _card.Children.Add(Ui.FadingScroller(_rows, 330));
         var hint = Ui.Text(UiText.Get("TrayHint"), 10.5, brushKey: "TextSecondary");
         hint.TextWrapping = TextWrapping.Wrap;
@@ -82,14 +92,25 @@ public sealed class TrayWidget : DockWidget
         _popup.Toggle();
     }
 
+    private static App? HostApp => Application.Current as App;
+
+    private static TrayRule RuleOf(TrayIcon icon) => HostApp is { } app
+        ? TrayRules.RuleFor(app.Prefs.TrayRules, app.Prefs.TrayDefaultRule, TrayRules.KeyOf(icon.Guid, icon.Path)) : TrayRule.Show;
+
+    private static bool IsShown(TrayIcon icon) => TrayRules.Shown(RuleOf(icon), icon.LastChangeUtc, DateTime.UtcNow);
+
     private void Render()
     {
         var icons = TrayHost.Shared.Icons;
-        RenderTile(icons);
+        RenderTile(icons.Where(IsShown).ToList(), icons.Count);
         RenderCard(icons);
+        // An "only when it changes" icon leaves the tile by itself: one timer, set only while such an icon is on the tile.
+        var left = icons.Where(i => RuleOf(i) == TrayRule.OnChange && IsShown(i)).Select(i => TrayRules.ChangeWindow - (DateTime.UtcNow - i.LastChangeUtc)).DefaultIfEmpty(TimeSpan.Zero).Min();
+        _expire.Stop();
+        if (left > TimeSpan.Zero) { _expire.Interval = left + TimeSpan.FromMilliseconds(250); _expire.Start(); }
     }
 
-    private void RenderTile(IReadOnlyList<TrayIcon> icons)
+    private void RenderTile(IReadOnlyList<TrayIcon> icons, int total)
     {
         _grid.Children.Clear();
         _empty.Visibility = icons.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -108,7 +129,7 @@ public sealed class TrayWidget : DockWidget
             more.VerticalAlignment = VerticalAlignment.Center;
             _grid.Children.Add(more);
         }
-        _tile.ToolTip = icons.Count == 0 ? UiText.Get("TrayEmpty") : UiText.Format("TrayCount", icons.Count);
+        _tile.ToolTip = total == 0 ? UiText.Get("TrayEmpty") : UiText.Format("TrayCount", total);
     }
 
     private void RenderCard(IReadOnlyList<TrayIcon> icons)
@@ -123,7 +144,47 @@ public sealed class TrayWidget : DockWidget
             _rows.Children.Add(none);
             return;
         }
-        foreach (var icon in icons) _rows.Children.Add(Row(icon));
+        var matching = icons.Where(icon => TrayRules.Matches(_search.Text, icon.Title, icon.Tip, icon.Name)).ToList();
+        if (matching.Count == 0)
+        {
+            var none = Ui.Text(UiText.Get("TrayNoMatch"), 11.5, brushKey: "TextSecondary");
+            none.Margin = new Thickness(2, 4, 2, 4);
+            _rows.Children.Add(none);
+            return;
+        }
+        foreach (var icon in matching.Where(IsShown)) _rows.Children.Add(Row(icon));
+        var more = matching.Where(icon => !IsShown(icon)).ToList();
+        if (more.Count == 0) return;
+        var caption = Ui.Text(UiText.Format("TrayMore", more.Count), 10.5, FontWeights.SemiBold, brushKey: "TextSecondary");
+        caption.Margin = new Thickness(2, 10, 2, 4);
+        _rows.Children.Add(caption);
+        foreach (var icon in more) _rows.Children.Add(Row(icon));
+    }
+
+    private static string RuleName(TrayRule rule) => UiText.Get("TrayRule" + rule);
+
+    /// <summary>The small button on a row: shows the icon's rule and goes to the next one when pressed.</summary>
+    private FrameworkElement RuleButton(TrayIcon icon)
+    {
+        var rule = RuleOf(icon);
+        var glyph = rule switch { TrayRule.Show => "IconPin", TrayRule.Overflow => "IconEyeOff", _ => "IconBell" };
+        var button = Ui.IconButton(Ui.Icon(glyph, 11, brushKey: "TextSecondary"),
+            (_, _) => SetRule(icon, TrayRules.Next(rule)), UiText.Format("TrayRuleButton", RuleName(rule)));
+        AutomationProperties.SetName(button, UiText.Format("TrayRuleButton", RuleName(rule)));
+        button.VerticalAlignment = VerticalAlignment.Center;
+        button.Margin = new Thickness(6, 0, 0, 0);
+        return button;
+    }
+
+    private void SetRule(TrayIcon icon, TrayRule rule)
+    {
+        if (HostApp is not { } app || TrayRules.KeyOf(icon.Guid, icon.Path) is not { } key) return;
+        app.Change(() =>
+        {
+            if (app.Prefs.TrayRules.Count >= TrayRules.MaxRules && !app.Prefs.TrayRules.ContainsKey(key)) return;
+            app.Prefs.TrayRules[key] = rule;
+        });
+        Render();
     }
 
     private FrameworkElement Row(TrayIcon icon)
@@ -133,6 +194,13 @@ public sealed class TrayWidget : DockWidget
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
         DockPanel.SetDock(image, Dock.Left);
         row.Children.Add(image);
+
+        if (TrayRules.KeyOf(icon.Guid, icon.Path) is not null)
+        {
+            var ruleButton = RuleButton(icon);
+            DockPanel.SetDock(ruleButton, Dock.Right);
+            row.Children.Add(ruleButton);
+        }
 
         if (icon.CanClose)
         {
