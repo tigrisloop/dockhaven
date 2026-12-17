@@ -12,6 +12,10 @@ One PC (this dev machine), published portable build, fresh profile, 120 s warm-u
 | Handles / GDI objects | 1488 / 125 | 1205 / 133 | |
 | Portable folder | 76 MB | 74.2 MB | -2.3 MB (azan re-encoded to AAC mono 64 kbps, same length) |
 
+## Final numbers on true defaults (2026-12-17, after the data-folder fix)
+
+The earlier probe runs used the real dock's settings (the LOCALAPPDATA variable did not isolate the profile). Re-measured on a fresh default profile with `DOCKHAVEN_DATA`, one run: cold start 1691 ms, private 233.6 MB, working set 102 MB, CPU 0.43% avg / 4.98% peak, GPU 0.26% avg / 0.63% peak, 23 threads, 152 GDI objects, installer 69 MB. This is the new budget (`docs/baseline/budget.json`). The 1.1.9 column below was also measured on the real profile, so treat the comparison as rough.
+
 ## Phase 1 finished (branch v120-phase1c)
 
 Same method, same PC, one run (`artifacts/gate/perf-last.json`; the PC was quiet, so treat small differences as noise):
