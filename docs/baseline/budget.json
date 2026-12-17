@@ -1,25 +1,26 @@
 ﻿{
-    "pc":  "UNKNOWN, 16 logical cores",
-    "date":  "2026-12-17",
-    "runs":  [
-                 {
-                     "label":  "defaults",
-                     "coldStartMs":  1691,
-                     "privateMB":  233.6,
-                     "workingSetMB":  102,
-                     "cpuAvgPct":  0.43,
-                     "cpuPeakPct":  4.98,
-                     "gpuAvgPct":  0.26,
-                     "gpuPeakPct":  0.63,
-                     "handles":  1227,
-                     "gdiObjects":  152,
-                     "userObjects":  77,
-                     "threads":  23
-                 }
-             ],
-    "sizes":  {
-                  "portableDirMB":  74,
-                  "lightweightDirMB":  37.4,
-                  "installerMB":  69
-              }
+    "pc": "UNKNOWN, 16 logical cores",
+    "date": "2026-12-17",
+    "runs": [
+        {
+            "label": "defaults",
+            "coldStartMs": 1824,
+            "privateMB": 304.6,
+            "workingSetMB": 102,
+            "cpuAvgPct": 0.43,
+            "cpuPeakPct": 4.98,
+            "gpuAvgPct": 0.26,
+            "gpuPeakPct": 0.63,
+            "handles": 1227,
+            "gdiObjects": 164,
+            "userObjects": 77,
+            "threads": 23
+        }
+    ],
+    "sizes": {
+        "portableDirMB": 74,
+        "lightweightDirMB": 37.4,
+        "installerMB": 69
+    },
+    "note": "privateMB, coldStartMs and gdiObjects are the highest of 3 runs on the same build (private bytes swing 233-305 MB between runs); the other numbers are from the first true-default run."
 }
