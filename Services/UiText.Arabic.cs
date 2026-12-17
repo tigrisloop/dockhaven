@@ -1536,6 +1536,8 @@ public sealed partial class UiText
         ["AzanCustomOff"] = "يُشغَّل الأذان المدمج. يمكنك اختيار تسجيلك الخاص (mp3 أو wav أو m4a، حتى 15 ميغابايت).",
         ["AzanCustomBad"] = "لا يمكن استخدام هذا الملف: يجب أن يكون mp3 أو wav أو m4a محليًا وبحجم أقصاه 15 ميغابايت.",
         ["AzanCustomFailed"] = "تعذّر نسخ الملف.",
+        ["RecentAppsSectionName"] = "التطبيقات الأخيرة",
+        ["RecentAppsSwitch"] = "إظهار آخر 3 تطبيقات مغلقة على الشريط",
     };
 
     internal static string ArabicText(string key) => Arabic[key];

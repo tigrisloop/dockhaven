@@ -90,6 +90,15 @@ internal static class LiveWallpaper
         else Apply(true, path);
     }
 
+    private static bool _pauseHooked;
+
+    private static void HookSessionPause()
+    {
+        if (_pauseHooked) return;
+        _pauseHooked = true;
+        SessionPause.Changed += () => Application.Current?.Dispatcher.BeginInvoke(Update);
+    }
+
     public static void SetFullScreenPaused(bool paused)
     {
         if (_fullScreenPaused == paused) return;
@@ -278,6 +287,7 @@ internal static class LiveWallpaper
 
     private static void Create(Want want, bool pending)
     {
+        HookSessionPause();
         var surface = new Surface { Key = want.Key, Path = want.Path, Fit = want.Fit, Bounds = want.Bounds, Pending = pending };
         surface.View = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.Black, Focusable = false, IsHitTestVisible = false };
         surface.Window = new Window
@@ -552,13 +562,39 @@ internal static class LiveWallpaper
         if (_surfaces.Count == 0) return;
         if (!AllAttached()) PlaceAll(); // clicking the desktop or Explorer restarting can lift the desktop window above it
         else foreach (var surface in _surfaces) EnsureClickThrough(surface);
-        var play = !PowerSaver.Active && !PowerSaver.OnBattery && !_locked && !_fullScreenPaused;
+        var play = !PowerSaver.Active && !PowerSaver.OnBattery && !_locked && !_fullScreenPaused && !SessionPause.Paused;
         foreach (var surface in _surfaces.ToList())
         {
             if (!surface.Ready || surface.View.CoreWebView2 is null || play == surface.Playing) continue;
             surface.Playing = play;
             AppLog.Write($"Live wallpaper: {(play ? "playing" : "paused")} (battery saver {PowerSaver.Active}, on battery {PowerSaver.OnBattery}, locked {_locked}, fullscreen {_fullScreenPaused})");
             _ = surface.View.CoreWebView2.ExecuteScriptAsync(play ? "if(v.play)v.play()" : "if(v.pause)v.pause()");
+            _ = SuspendAsync(surface, !play);
+        }
+    }
+
+    /// <summary>While paused (locked, full screen, battery saver) the page is suspended and asked to use little memory; playing again resumes it.</summary>
+    private static async Task SuspendAsync(Surface surface, bool suspend)
+    {
+        try
+        {
+            var core = surface.View.CoreWebView2;
+            if (core is null) return;
+            core.MemoryUsageTargetLevel = suspend ? CoreWebView2MemoryUsageTargetLevel.Low : CoreWebView2MemoryUsageTargetLevel.Normal;
+            if (suspend)
+            {
+                surface.View.Visibility = Visibility.Hidden; // WebView2 only suspends a page that is not shown
+                if (!surface.Playing && _surfaces.Contains(surface)) await core.TrySuspendAsync();
+            }
+            else
+            {
+                if (core.IsSuspended) core.Resume();
+                surface.View.Visibility = Visibility.Visible;
+            }
+        }
+        catch (Exception ex) when (ex is COMException or InvalidOperationException or ObjectDisposedException)
+        {
+            AppLog.Write("Live wallpaper suspend: " + ex.Message);
         }
     }
 

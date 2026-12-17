@@ -30,6 +30,7 @@ public partial class MainWindow : Window
 
     private readonly ObservableCollection<DockApp> _pinnedApps = [];
     private readonly ObservableCollection<DockApp> _runningApps = [];
+    private readonly ObservableCollection<DockApp> _recentApps = [];
     private readonly HashSet<string> _exitingRunningPaths = new(StringComparer.OrdinalIgnoreCase);
     private readonly ApplicationPreferences _preferences;
     private SettingsWindow? _settingsWindow;
@@ -82,6 +83,7 @@ public partial class MainWindow : Window
         ApplyDockEffects();
         PinnedApps.ItemsSource = _pinnedApps;
         RunningApps.ItemsSource = _runningApps;
+        RecentAppsList.ItemsSource = _recentApps;
         _thumbnailPreview = new WindowThumbnailPreview((Style)FindResource("PreviewCloseButton"));
         _previewCloseTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher)
         {
@@ -555,8 +557,36 @@ public partial class MainWindow : Window
         }
 
         UpdateRunningAppsDivider();
+        UpdateRecentApps(desiredPaths);
         ApplyAudioBadges();
         return layoutChanged;
+    }
+
+    /// <summary>The optional recent-apps part: remembers programs seen running and offers the ones that are closed now.</summary>
+    private void UpdateRecentApps(IReadOnlySet<string> runningPaths)
+    {
+        var prefs = ((App)Application.Current).Prefs;
+        if (!prefs.RecentAppsSection)
+        {
+            if (_recentApps.Count > 0) _recentApps.Clear();
+            RecentAppsSection.Visibility = Visibility.Collapsed;
+            return;
+        }
+        var stored = RecentApps.Seen(prefs.RecentApps, runningPaths.Where(p => !p.StartsWith(InstalledApp.ShellPrefix, StringComparison.Ordinal) && ShortcutPolicy.Allowed(p)));
+        if (!stored.SequenceEqual(prefs.RecentApps, StringComparer.Ordinal))
+        {
+            prefs.RecentApps = stored;
+            try { prefs.Save(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+        var pinned = _pinnedApps.Select(a => a.ExecutablePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var visible = RecentApps.Visible(stored, new HashSet<string>(runningPaths, StringComparer.OrdinalIgnoreCase), pinned, File.Exists);
+        if (!visible.SequenceEqual(_recentApps.Select(a => a.ExecutablePath), StringComparer.OrdinalIgnoreCase))
+        {
+            _recentApps.Clear();
+            foreach (var path in visible)
+                _recentApps.Add(new DockApp(GetApplicationName(path), path) { Icon = DockIcon(path, false), Indicator = prefs.RunningIndicator });
+        }
+        RecentAppsSection.Visibility = _recentApps.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void UpdateRunningAppsDivider() =>

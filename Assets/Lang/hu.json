@@ -1674,5 +1674,7 @@
  "AzanCustomOn": "A saját felvétele lejátszásra kerül. Válasszon egyet, amelyet jogosult használni (mp3, wav vagy m4a, legfeljebb 15 MB).",
  "AzanCustomOff": "A beépített azan játszik. Kiválaszthatja saját felvételét (mp3, wav vagy m4a, legfeljebb 15 MB).",
  "AzanCustomBad": "Ez a fájl nem használható: legfeljebb 15 MB méretű helyi mp3, wav vagy m4a lehet.",
- "AzanCustomFailed": "A fájlt nem lehetett másolni."
+ "AzanCustomFailed": "A fájlt nem lehetett másolni.",
+ "RecentAppsSectionName": "Legutóbbi alkalmazások",
+ "RecentAppsSwitch": "Az utolsó 3 bezárt alkalmazás megjelenítése a dokkon"
 }

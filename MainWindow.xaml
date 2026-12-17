@@ -311,6 +311,14 @@
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
             </ctl:UnclippedStackPanel>
+            <ctl:UnclippedStackPanel x:Name="RecentAppsSection" Orientation="Horizontal" Visibility="Collapsed">
+                <Border x:Name="RecentAppsDivider" Width="1" Height="22" Background="{DynamicResource StrokeSubtle}" Margin="4,0,4,0" VerticalAlignment="Center" Opacity="0.5" />
+                <ItemsControl x:Name="RecentAppsList" AutomationProperties.Name="{local:Loc RecentAppsSectionName}" ItemTemplate="{StaticResource DockAppIconTemplate}" Opacity="0.82">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </ctl:UnclippedStackPanel>
             <Border x:Name="TrashDivider" Visibility="Collapsed" Width="1" Height="22" Background="{DynamicResource StrokeSubtle}" Margin="4,0,4,0" VerticalAlignment="Center" Opacity="0.7" />
             <!-- Downloads: the newest downloads as a grid; drag them out or open the folder. -->
             <Button x:Name="DownloadsButton" Visibility="Collapsed" Style="{StaticResource DockButton}" Click="DownloadsButton_Click"

@@ -1674,5 +1674,7 @@
  "AzanCustomOn": "Verrà riprodotta la tua registrazione. Scegline uno che hai il diritto di utilizzare (mp3, wav o m4a, fino a 15 MB).",
  "AzanCustomOff": "L'azan integrato suona. Puoi scegliere la tua registrazione (mp3, wav o m4a, fino a 15 MB).",
  "AzanCustomBad": "Questo file non può essere utilizzato: deve essere un mp3, wav o m4a locale di massimo 15 MB.",
- "AzanCustomFailed": "Impossibile copiare il file."
+ "AzanCustomFailed": "Impossibile copiare il file.",
+ "RecentAppsSectionName": "App recenti",
+ "RecentAppsSwitch": "Mostra le ultime 3 app chiuse sul dock"
 }

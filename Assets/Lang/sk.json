@@ -1684,5 +1684,7 @@
  "AzanCustomOn": "Prehrá sa vaša vlastná nahrávka. Vyberte si ten, ktorý máte právo používať (mp3, wav alebo m4a, do 15 MB).",
  "AzanCustomOff": "Vstavaný azan hrá. Môžete si zvoliť vlastnú nahrávku (mp3, wav alebo m4a, do 15 MB).",
  "AzanCustomBad": "Tento súbor nie je možné použiť: musí to byť lokálny mp3, wav alebo m4a s veľkosťou maximálne 15 MB.",
- "AzanCustomFailed": "Súbor sa nepodarilo skopírovať."
+ "AzanCustomFailed": "Súbor sa nepodarilo skopírovať.",
+ "RecentAppsSectionName": "Najnovšie aplikácie",
+ "RecentAppsSwitch": "Zobraziť posledné 3 zatvorené aplikácie v doku"
 }

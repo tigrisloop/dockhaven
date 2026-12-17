@@ -1533,7 +1533,9 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["AzanCustomOn"] = ("Kendi kaydın çalınacak. Kullanım hakkına sahip olduğun bir kayıt seç (mp3, wav veya m4a, en çok 15 MB).", "Your own recording will play. Choose one you have the right to use (mp3, wav or m4a, up to 15 MB)."),
             ["AzanCustomOff"] = ("Yerleşik ezan çalınıyor. İstersen kendi kaydını seç (mp3, wav veya m4a, en çok 15 MB).", "The built-in azan plays. You can choose your own recording (mp3, wav or m4a, up to 15 MB)."),
             ["AzanCustomBad"] = ("Bu dosya kullanılamaz: mp3, wav veya m4a olmalı, yerel olmalı ve 15 MB'ı geçmemeli.", "This file cannot be used: it must be a local mp3, wav or m4a of at most 15 MB."),
-            ["AzanCustomFailed"] = ("Dosya kopyalanamadı.", "The file could not be copied.")
+            ["AzanCustomFailed"] = ("Dosya kopyalanamadı.", "The file could not be copied."),
+            ["RecentAppsSectionName"] = ("Son kullanılan uygulamalar", "Recent apps"),
+            ["RecentAppsSwitch"] = ("Dock'ta kapanmış son 3 uygulamayı göster", "Show the last 3 closed apps on the dock")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

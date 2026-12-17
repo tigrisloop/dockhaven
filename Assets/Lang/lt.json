@@ -1685,5 +1685,7 @@
  "AzanCustomOn": "Bus paleistas jūsų įrašas. Pasirinkite vieną, kurią turite teisę naudoti (mp3, wav arba m4a, iki 15 MB).",
  "AzanCustomOff": "Įtaisytas azanas groja. Galite pasirinkti savo įrašą (mp3, wav arba m4a, iki 15 MB).",
  "AzanCustomBad": "Šio failo naudoti negalima: jis turi būti ne didesnis kaip 15 MB vietinis mp3, wav arba m4a.",
- "AzanCustomFailed": "Failo nukopijuoti nepavyko."
+ "AzanCustomFailed": "Failo nukopijuoti nepavyko.",
+ "RecentAppsSectionName": "Naujausios programos",
+ "RecentAppsSwitch": "Rodyti paskutines 3 uždarytas programas doke"
 }

@@ -1664,5 +1664,7 @@
  "AzanCustomOn": "자신이 녹음한 내용이 재생됩니다. 사용할 권한이 있는 것을 선택하세요(mp3, wav 또는 m4a, 최대 15MB).",
  "AzanCustomOff": "내장된 azan이 재생됩니다. 자신만의 녹음(mp3, wav 또는 m4a, 최대 15MB)을 선택할 수 있습니다.",
  "AzanCustomBad": "이 파일은 사용할 수 없습니다. 최대 15MB의 로컬 mp3, wav 또는 m4a여야 합니다.",
- "AzanCustomFailed": "파일을 복사할 수 없습니다."
+ "AzanCustomFailed": "파일을 복사할 수 없습니다.",
+ "RecentAppsSectionName": "최근 앱",
+ "RecentAppsSwitch": "도크에 마지막으로 닫힌 앱 3개 표시"
 }

@@ -1674,5 +1674,7 @@
  "AzanCustomOn": "Din egen inspelning kommer att spelas. Välj en du har rätt att använda (mp3, wav eller m4a, upp till 15 MB).",
  "AzanCustomOff": "Den inbyggda azan spelar. Du kan välja din egen inspelning (mp3, wav eller m4a, upp till 15 MB).",
  "AzanCustomBad": "Den här filen kan inte användas: den måste vara en lokal mp3, wav eller m4a på högst 15 MB.",
- "AzanCustomFailed": "Filen kunde inte kopieras."
+ "AzanCustomFailed": "Filen kunde inte kopieras.",
+ "RecentAppsSectionName": "Senaste appar",
+ "RecentAppsSwitch": "Visa de tre senaste stängda apparna på dockan"
 }

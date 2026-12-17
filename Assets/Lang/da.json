@@ -1674,5 +1674,7 @@
  "AzanCustomOn": "Din egen optagelse afspilles. Vælg en du har ret til at bruge (mp3, wav eller m4a, op til 15 MB).",
  "AzanCustomOff": "Den indbyggede azan spiller. Du kan vælge din egen optagelse (mp3, wav eller m4a, op til 15 MB).",
  "AzanCustomBad": "Denne fil kan ikke bruges: den skal være en lokal mp3, wav eller m4a på højst 15 MB.",
- "AzanCustomFailed": "Filen kunne ikke kopieres."
+ "AzanCustomFailed": "Filen kunne ikke kopieres.",
+ "RecentAppsSectionName": "Nylige apps",
+ "RecentAppsSwitch": "Vis de sidste 3 lukkede apps på docken"
 }
