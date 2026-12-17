@@ -1,0 +1,25 @@
+﻿{
+    "pc":  "UNKNOWN, 16 logical cores",
+    "date":  "2026-12-17",
+    "runs":  [
+                 {
+                     "label":  "defaults",
+                     "coldStartMs":  3114,
+                     "privateMB":  298.1,
+                     "workingSetMB":  125.2,
+                     "cpuAvgPct":  1.02,
+                     "cpuPeakPct":  1.95,
+                     "gpuAvgPct":  4.16,
+                     "gpuPeakPct":  6.39,
+                     "handles":  1205,
+                     "gdiObjects":  133,
+                     "userObjects":  73,
+                     "threads":  21
+                 }
+             ],
+    "sizes":  {
+                  "portableDirMB":  74.2,
+                  "lightweightDirMB":  37.8,
+                  "installerMB":  71.1
+              }
+}
