@@ -1534,6 +1534,8 @@ public sealed partial class UiText
         ["RecentAppsSectionName"] = "التطبيقات الأخيرة",
         ["RecentAppsSwitch"] = "إظهار آخر 3 تطبيقات مغلقة على الشريط",
         ["RecentAppsForget"] = "إزالة من التطبيقات الأخيرة",
+        ["MacIconPack"] = "حزمة أيقونات macOS Big Sur",
+        ["MacIconPackHelp"] = "تعرض البرامج المعروفة أيقونتها بنمط macOS Big Sur ذات الزوايا المستديرة في الشريط. عند الإيقاف تعرض البرامج أيقونتها الأصلية. الأيقونة التي اخترتها بنفسك لها الأولوية دائمًا.",
     };
 
     internal static string ArabicText(string key) => Arabic[key];

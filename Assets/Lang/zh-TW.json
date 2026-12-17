@@ -1662,5 +1662,7 @@
  "AzanCustomFailed": "The file could not be copied.",
  "RecentAppsSectionName": "最近的應用程式",
  "RecentAppsSwitch": "顯示 Dock 上最近 3 個關閉的應用程式",
- "RecentAppsForget": "從最近使用的應用程式中刪除"
+ "RecentAppsForget": "從最近使用的應用程式中刪除",
+ "MacIconPack": "macOS Big Sur 圖示包",
+ "MacIconPackHelp": "知名程式在 Dock 上使用 macOS Big Sur 風格的圓形圖示。關閉：程式顯示自己的圖示。您自己選擇的圖示總是獲勝。"
 }

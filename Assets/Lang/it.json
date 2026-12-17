@@ -1672,5 +1672,7 @@
  "AzanCustomFailed": "Impossibile copiare il file.",
  "RecentAppsSectionName": "App recenti",
  "RecentAppsSwitch": "Mostra le ultime 3 app chiuse sul dock",
- "RecentAppsForget": "Rimuovi dalle app recenti"
+ "RecentAppsForget": "Rimuovi dalle app recenti",
+ "MacIconPack": "Pacchetto icone macOS Big Sur",
+ "MacIconPackHelp": "I programmi più noti utilizzano l'icona arrotondata in stile macOS Big Sur sul dock. Spento: i programmi mostrano la propria icona. Un'icona che hai scelto tu stesso vince sempre."
 }

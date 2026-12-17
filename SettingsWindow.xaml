@@ -264,6 +264,11 @@
                                 </DockPanel>
                             </StackPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="MacIconPackToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc MacIconPack}" AutomationProperties.HelpText="{local:Loc MacIconPackHelp}" />
+                                <TextBlock Text="{local:Loc MacIconPack}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc MacIconPackHelp}" />
+                            </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="ModernAppIconsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
                                           AutomationProperties.Name="{local:Loc ModernAppIcons}" AutomationProperties.HelpText="{local:Loc ModernAppIconsHelp}" />
                                 <TextBlock Text="{local:Loc ModernAppIcons}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc ModernAppIconsHelp}" />

@@ -1662,5 +1662,7 @@
  "AzanCustomFailed": "ファイルをコピーできませんでした。",
  "RecentAppsSectionName": "最近のアプリ",
  "RecentAppsSwitch": "ドック上で最後に閉じた 3 つのアプリを表示します",
- "RecentAppsForget": "最近のアプリから削除"
+ "RecentAppsForget": "最近のアプリから削除",
+ "MacIconPack": "macOS Big Sur アイコン パック",
+ "MacIconPackHelp": "有名なプログラムは、ドック上で macOS Big Sur スタイルの丸いアイコンを使用します。オフ: プログラムは独自のアイコンを表示します。自分で選んだアイコンが常に勝ちます。"
 }

@@ -1672,5 +1672,7 @@
  "AzanCustomFailed": "Filen kunde inte kopieras.",
  "RecentAppsSectionName": "Senaste appar",
  "RecentAppsSwitch": "Visa de tre senaste stängda apparna på dockan",
- "RecentAppsForget": "Ta bort från de senaste apparna"
+ "RecentAppsForget": "Ta bort från de senaste apparna",
+ "MacIconPack": "macOS Big Sur-ikonpaket",
+ "MacIconPackHelp": "Välkända program använder sin rundade ikon i macOS Big Sur-stil på bryggan. Av: program visar sin egen ikon. En ikon du själv valt vinner alltid."
 }

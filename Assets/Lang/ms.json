@@ -1662,5 +1662,7 @@
  "AzanCustomFailed": "Fail tidak dapat disalin.",
  "RecentAppsSectionName": "Apl terbaharu",
  "RecentAppsSwitch": "Tunjukkan 3 apl terakhir yang ditutup pada dok",
- "RecentAppsForget": "Alih keluar daripada apl terbaharu"
+ "RecentAppsForget": "Alih keluar daripada apl terbaharu",
+ "MacIconPack": "pek ikon macOS Big Sur",
+ "MacIconPackHelp": "Program terkenal menggunakan ikon bulat gaya macOS Big Sur mereka pada dok. Mati: program menunjukkan ikon mereka sendiri. Ikon yang anda pilih sendiri sentiasa menang."
 }

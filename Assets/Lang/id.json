@@ -1663,5 +1663,7 @@
  "AzanCustomFailed": "File tidak dapat disalin.",
  "RecentAppsSectionName": "Aplikasi terbaru",
  "RecentAppsSwitch": "Tampilkan 3 aplikasi terakhir yang ditutup di dok",
- "RecentAppsForget": "Hapus dari aplikasi terbaru"
+ "RecentAppsForget": "Hapus dari aplikasi terbaru",
+ "MacIconPack": "paket ikon macOS Big Sur",
+ "MacIconPackHelp": "Program terkenal menggunakan ikon bulat bergaya macOS Big Sur di dok. Mati: program menampilkan ikonnya sendiri. Ikon yang Anda pilih sendiri selalu menang."
 }

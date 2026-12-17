@@ -1673,5 +1673,7 @@
  "AzanCustomFailed": "فایل کپی نشد.",
  "RecentAppsSectionName": "برنامه های اخیر",
  "RecentAppsSwitch": "آخرین 3 برنامه بسته شده را روی داک نشان دهید",
- "RecentAppsForget": "حذف از برنامه های اخیر"
+ "RecentAppsForget": "حذف از برنامه های اخیر",
+ "MacIconPack": "بسته آیکون macOS Big Sur",
+ "MacIconPackHelp": "برنامه های معروف از نماد گرد به سبک macOS Big Sur در داک استفاده می کنند. خاموش: برنامه ها نماد خود را نشان می دهند. نمادی که خودتان انتخاب کرده اید همیشه برنده است."
 }

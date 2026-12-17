@@ -1683,5 +1683,7 @@
  "AzanCustomFailed": "Fișierul nu a putut fi copiat.",
  "RecentAppsSectionName": "Aplicații recente",
  "RecentAppsSwitch": "Afișați ultimele 3 aplicații închise pe dock",
- "RecentAppsForget": "Eliminați din aplicațiile recente"
+ "RecentAppsForget": "Eliminați din aplicațiile recente",
+ "MacIconPack": "Pachetul de pictograme macOS Big Sur",
+ "MacIconPackHelp": "Programele binecunoscute folosesc pictograma rotunjită în stilul lor macOS Big Sur pe andocare. Oprit: programele afișează propria pictogramă. O pictogramă pe care ați ales-o singur câștigă întotdeauna."
 }

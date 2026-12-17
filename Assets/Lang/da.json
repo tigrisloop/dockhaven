@@ -1672,5 +1672,7 @@
  "AzanCustomFailed": "Filen kunne ikke kopieres.",
  "RecentAppsSectionName": "Nylige apps",
  "RecentAppsSwitch": "Vis de sidste 3 lukkede apps på docken",
- "RecentAppsForget": "Fjern fra de seneste apps"
+ "RecentAppsForget": "Fjern fra de seneste apps",
+ "MacIconPack": "macOS Big Sur ikonpakke",
+ "MacIconPackHelp": "Velkendte programmer bruger deres macOS Big Sur stil afrundede ikon på docken. Fra: programmer viser deres eget ikon. Et ikon, du selv har valgt, vinder altid."
 }

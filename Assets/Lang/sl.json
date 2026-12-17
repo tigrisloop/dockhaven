@@ -1693,5 +1693,7 @@
  "AzanCustomFailed": "Datoteke ni bilo mogoče kopirati.",
  "RecentAppsSectionName": "Nedavne aplikacije",
  "RecentAppsSwitch": "Prikaži zadnje 3 zaprte aplikacije na doku",
- "RecentAppsForget": "Odstrani iz nedavnih aplikacij"
+ "RecentAppsForget": "Odstrani iz nedavnih aplikacij",
+ "MacIconPack": "Paket ikon macOS Big Sur",
+ "MacIconPackHelp": "Znani programi uporabljajo svojo zaobljeno ikono v slogu macOS Big Sur na doku. Izklopljeno: programi prikazujejo svojo ikono. Ikona, ki si jo sam izbereš, vedno zmaga."
 }
