@@ -124,6 +124,7 @@ internal sealed class AppOptionsPanel : StackPanel
         Children.Add(new TextBlock { Text = UiText.Get("AzanCustomTitle"), Margin = new(0, 8, 0, 2) });
         Children.Add(azanRow);
         Children.Add(azanStatus);
+        Children.Add(Check(UiText.Get("RecentAppsSwitch"), Prefs.RecentAppsSection, v => _app.Change(() => Prefs.RecentAppsSection = v)));
         ClickAction[] clickActions = [ClickAction.Normal, ClickAction.NewWindow, ClickAction.OpenLocation, ClickAction.Hide, ClickAction.Close];
         var clickNames = clickActions.Select(a => UiText.Get("ClickAction" + a)).ToArray();
         void ClickRow(string key, Func<ClickAction> get, Action<ClickAction> set) => Row(UiText.Get(key),

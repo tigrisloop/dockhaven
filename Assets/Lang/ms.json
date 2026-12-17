@@ -1664,5 +1664,7 @@
  "AzanCustomOn": "Rakaman anda sendiri akan dimainkan. Pilih satu yang anda berhak gunakan (mp3, wav atau m4a, sehingga 15 MB).",
  "AzanCustomOff": "Azan terbina dalam dimainkan. Anda boleh memilih rakaman anda sendiri (mp3, wav atau m4a, sehingga 15 MB).",
  "AzanCustomBad": "Fail ini tidak boleh digunakan: ia mestilah mp3, wav atau m4a setempat dengan maksimum 15 MB.",
- "AzanCustomFailed": "Fail tidak dapat disalin."
+ "AzanCustomFailed": "Fail tidak dapat disalin.",
+ "RecentAppsSectionName": "Apl terbaharu",
+ "RecentAppsSwitch": "Tunjukkan 3 apl terakhir yang ditutup pada dok"
 }

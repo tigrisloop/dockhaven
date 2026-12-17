@@ -1673,5 +1673,7 @@
  "AzanCustomOn": "Uw eigen opname wordt afgespeeld. Kies er één waarvoor u gebruiksrechten heeft (mp3, wav of m4a, maximaal 15 MB).",
  "AzanCustomOff": "De ingebouwde azan speelt. Je kunt je eigen opname kiezen (mp3, wav of m4a, tot 15 MB).",
  "AzanCustomBad": "Dit bestand kan niet gebruikt worden: het moet een lokale mp3, wav of m4a zijn van maximaal 15 MB.",
- "AzanCustomFailed": "Het bestand kon niet worden gekopieerd."
+ "AzanCustomFailed": "Het bestand kon niet worden gekopieerd.",
+ "RecentAppsSectionName": "Recente apps",
+ "RecentAppsSwitch": "Toon de laatste 3 gesloten apps op het dock"
 }

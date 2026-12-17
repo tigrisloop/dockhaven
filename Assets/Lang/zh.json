@@ -1665,5 +1665,7 @@
  "AzanCustomOn": "将播放您自己的录音。选择您有权使用的一种（mp3、wav 或 m4a，最多 15 MB）。",
  "AzanCustomOff": "内置的 azan 播放。您可以选择自己的录音（mp3、wav 或 m4a，最大 15 MB）。",
  "AzanCustomBad": "无法使用此文件：它必须是最大 15 MB 的本地 mp3、wav 或 m4a。",
- "AzanCustomFailed": "无法复制该文件。"
+ "AzanCustomFailed": "无法复制该文件。",
+ "RecentAppsSectionName": "最近的应用程序",
+ "RecentAppsSwitch": "显示 Dock 上最近 3 个关闭的应用程序"
 }

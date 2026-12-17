@@ -1685,5 +1685,7 @@
  "AzanCustomOn": "Se va reda propria înregistrare. Alegeți unul pe care aveți dreptul să îl utilizați (mp3, wav sau m4a, până la 15 MB).",
  "AzanCustomOff": "Azanul încorporat joacă. Puteți alege propria înregistrare (mp3, wav sau m4a, până la 15 MB).",
  "AzanCustomBad": "Acest fișier nu poate fi utilizat: trebuie să fie un mp3, wav sau m4a local de cel mult 15 MB.",
- "AzanCustomFailed": "Fișierul nu a putut fi copiat."
+ "AzanCustomFailed": "Fișierul nu a putut fi copiat.",
+ "RecentAppsSectionName": "Aplicații recente",
+ "RecentAppsSwitch": "Afișați ultimele 3 aplicații închise pe dock"
 }

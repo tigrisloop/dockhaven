@@ -74,6 +74,9 @@ internal sealed class Preferences
     public int StageHotkey { get; set; }
     /// <summary>Play the user's own azan recording (azan-custom.* in the data folder) instead of the built-in one.</summary>
     public bool AzanCustom { get; set; }
+    /// <summary>Show up to three recently used programs that are closed, after the running apps. Off by default.</summary>
+    public bool RecentAppsSection { get; set; }
+    public List<string> RecentApps { get; set; } = [];
     /// <summary>A speaker badge on the dock icon of an app playing sound; click it to mute that app. Off by default.</summary>
     public bool AppAudioBadge { get; set; }
     /// <summary>What a middle-click, Shift+click, Ctrl+click and Alt+click on a dock icon do (Alt wins over Ctrl over Shift).</summary>
@@ -142,6 +145,7 @@ internal sealed class Preferences
         prefs.RunningIndicator = Services.DockLayoutKit.Safe(prefs.RunningIndicator);
         prefs.VoiceLanguage = (prefs.VoiceLanguage ?? "").Trim() is { Length: <= 16 } tag && System.Text.RegularExpressions.Regex.IsMatch(tag, "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$") ? tag : "";
         prefs.StageHotkey = Math.Clamp(prefs.StageHotkey, 0, 2);
+        prefs.RecentApps = Services.RecentApps.Clean(prefs.RecentApps);
         prefs.RamadanImsakMinutes = Math.Clamp(prefs.RamadanImsakMinutes, 0, 90);
         prefs.RamadanDua = Services.RamadanMode.CleanDua(prefs.RamadanDua);
         // Taskbar replacement is a feature of the full dock: when it is wanted the full dock must start (a saved

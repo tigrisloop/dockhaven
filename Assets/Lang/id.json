@@ -1665,5 +1665,7 @@
  "AzanCustomOn": "Rekaman Anda sendiri akan diputar. Pilih salah satu yang berhak Anda gunakan (mp3, wav atau m4a, hingga 15 MB).",
  "AzanCustomOff": "Suara azan bawaan diputar. Anda dapat memilih rekaman Anda sendiri (mp3, wav atau m4a, hingga 15 MB).",
  "AzanCustomBad": "File ini tidak dapat digunakan: harus berupa mp3 lokal, wav atau m4a maksimal 15 MB.",
- "AzanCustomFailed": "File tidak dapat disalin."
+ "AzanCustomFailed": "File tidak dapat disalin.",
+ "RecentAppsSectionName": "Aplikasi terbaru",
+ "RecentAppsSwitch": "Tampilkan 3 aplikasi terakhir yang ditutup di dok"
 }

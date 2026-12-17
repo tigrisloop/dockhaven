@@ -1674,5 +1674,7 @@
  "AzanCustomOn": "Bản ghi âm của riêng bạn sẽ phát. Chọn một tệp bạn có quyền sử dụng (mp3, wav hoặc m4a, tối đa 15 MB).",
  "AzanCustomOff": "Các vở kịch azan tích hợp. Bạn có thể chọn bản ghi của riêng mình (mp3, wav hoặc m4a, tối đa 15 MB).",
  "AzanCustomBad": "Không thể sử dụng tệp này: nó phải là tệp mp3, wav hoặc m4a cục bộ có dung lượng tối đa là 15 MB.",
- "AzanCustomFailed": "Không thể sao chép tập tin."
+ "AzanCustomFailed": "Không thể sao chép tập tin.",
+ "RecentAppsSectionName": "Ứng dụng gần đây",
+ "RecentAppsSwitch": "Hiển thị 3 ứng dụng đã đóng gần đây nhất trên dock"
 }

@@ -1685,5 +1685,7 @@
  "AzanCustomOn": "Reproducirat će se vaša vlastita snimka. Odaberite onaj koji imate pravo koristiti (mp3, wav ili m4a, do 15 MB).",
  "AzanCustomOff": "Ugrađeni ezan svira. Možete odabrati vlastitu snimku (mp3, wav ili m4a, do 15 MB).",
  "AzanCustomBad": "Ova se datoteka ne može koristiti: mora biti lokalni mp3, wav ili m4a od najviše 15 MB.",
- "AzanCustomFailed": "Datoteka se nije mogla kopirati."
+ "AzanCustomFailed": "Datoteka se nije mogla kopirati.",
+ "RecentAppsSectionName": "Nedavne aplikacije",
+ "RecentAppsSwitch": "Prikaži posljednje 3 zatvorene aplikacije na docku"
 }

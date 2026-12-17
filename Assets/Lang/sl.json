@@ -1695,5 +1695,7 @@
  "AzanCustomOn": "Predvajal se bo vaš lastni posnetek. Izberite tisto, ki jo imate pravico uporabljati (mp3, wav ali m4a, do 15 MB).",
  "AzanCustomOff": "Vgrajeni azan igra. Izberete lahko svoj posnetek (mp3, wav ali m4a, do 15 MB).",
  "AzanCustomBad": "Te datoteke ni mogoče uporabiti: biti mora lokalni mp3, wav ali m4a z največ 15 MB.",
- "AzanCustomFailed": "Datoteke ni bilo mogoče kopirati."
+ "AzanCustomFailed": "Datoteke ni bilo mogoče kopirati.",
+ "RecentAppsSectionName": "Nedavne aplikacije",
+ "RecentAppsSwitch": "Prikaži zadnje 3 zaprte aplikacije na doku"
 }

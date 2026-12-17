@@ -1674,5 +1674,7 @@
  "AzanCustomOn": "Oma nauhoitteesi toistetaan. Valitse yksi, johon sinulla on käyttöoikeus (mp3, wav tai m4a, enintään 15 Mt).",
  "AzanCustomOff": "Sisäänrakennettu azan soi. Voit valita oman tallenteen (mp3, wav tai m4a, enintään 15 Mt).",
  "AzanCustomBad": "Tätä tiedostoa ei voi käyttää: sen on oltava paikallinen mp3, wav tai m4a, enintään 15 Mt.",
- "AzanCustomFailed": "Tiedostoa ei voitu kopioida."
+ "AzanCustomFailed": "Tiedostoa ei voitu kopioida.",
+ "RecentAppsSectionName": "Viimeaikaiset sovellukset",
+ "RecentAppsSwitch": "Näytä 3 viimeistä suljettua sovellusta telakassa"
 }
