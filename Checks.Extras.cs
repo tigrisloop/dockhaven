@@ -228,7 +228,7 @@ internal static partial class Checks
             // ---- battery saver
             var settings = app.FeaturePreferences.Current;
             PowerSaver.Configure(false, false);
-            Expect(!PowerSaver.Active && settings.Animate == settings.AnimationsEnabled, "saver off changes nothing");
+            Expect(!PowerSaver.Active && settings.Animate == (settings.AnimationsEnabled && System.Windows.SystemParameters.ClientAreaAnimation), "saver off changes nothing");
             PowerSaver.Configure(true, false);
             Expect(PowerSaver.Active && !(settings with { AnimationsEnabled = true }).Animate, "saver on stops animations");
             PowerSaver.Configure(false, false);

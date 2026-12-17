@@ -86,6 +86,8 @@ $setup = Get-ChildItem (Join-Path $root 'artifacts/gate/installer') -Filter 'Doc
 $sizes.installerMB = if ($setup) { [math]::Round($setup.Length / 1MB, 1) } else { $null }
 $result = [ordered]@{ pc = "$env:COMPUTERNAME, $([Environment]::ProcessorCount) logical cores"; date = (Get-Date -Format 'yyyy-MM-dd'); runs = $runs; sizes = $sizes }
 
+New-Item -ItemType Directory -Force (Join-Path $root 'artifacts/gate') | Out-Null
+$result | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $root 'artifacts/gate/perf-last.json')   # the numbers of this run, whatever the verdict
 $runs | ForEach-Object { [pscustomobject]$_ } | Format-Table -AutoSize | Out-String | Write-Host
 [pscustomobject]$sizes | Format-List | Out-String | Write-Host
 
