@@ -19,5 +19,5 @@
 - Release job rules: /dockhaven-release.
 
 ## Gotchas
-- `Dockhaven.exe --check` opens real windows and moves real windows. NEVER run it against the running dock. Run it from a published folder with `LOCALAPPDATA` pointed at a temp folder (settings live in %LOCALAPPDATA%\Dockhaven).
+- `Dockhaven.exe --check` opens real windows and moves real windows. NEVER run it against the running dock. It runs on a throw-away data folder by itself; scripts point `DOCKHAVEN_DATA` at a temp folder. The `LOCALAPPDATA` variable does NOT move the settings (.NET reads the Windows known folder): before 2026-12-17 checks, probes and tests silently overwrote the real settings. Tests and checks must never touch %LOCALAPPDATA%\Dockhaven.
 - Git: never commit to main, never tag, never push without being asked.

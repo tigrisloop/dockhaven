@@ -66,10 +66,10 @@ if ($Full) {
         if (Test-Path $data) { Remove-Item -Recurse -Force $data }
         New-Item -ItemType Directory -Force $data | Out-Null
         $report = Join-Path $logs 'check-report.txt'
-        $old = $env:LOCALAPPDATA; $env:LOCALAPPDATA = $data
+        $old = $env:DOCKHAVEN_DATA; $env:DOCKHAVEN_DATA = $data
         $proc = Start-Process $exe -ArgumentList "--check `"$report`"" -PassThru
         if (-not $proc.WaitForExit(1200000)) { $proc.Kill() }
-        $env:LOCALAPPDATA = $old
+        $env:DOCKHAVEN_DATA = $old
         $rt = if (Test-Path $report) { Get-Content -Raw $report } else { '' }
         if ($rt -match 'PASS all checks') {
             $skips = ([regex]::Matches($rt, '(?m)^SKIP')).Count

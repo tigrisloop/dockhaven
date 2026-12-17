@@ -13,7 +13,7 @@ internal sealed class Preferences
     internal const string AppName = "Dockhaven";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ApprovalKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
-    private static readonly string PathOnDisk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppName, "settings.json");
+    private static readonly string PathOnDisk = Path.Combine(Dockhaven.Services.DataFolder.Root, "settings.json");
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
 
     public string Screen { get; set; } = "primary";

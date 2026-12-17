@@ -10,9 +10,7 @@ namespace Dockhaven;
 public partial class App
 {
     private ApplicationPreferences? _featurePreferences;
-    internal static string DataDirectory => Current is App { Smoke: true }
-        ? Path.Combine(Path.GetTempPath(), $"Dockhaven-check-{Environment.ProcessId}")
-        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Preferences.AppName);
+    internal static string DataDirectory => DataFolder.Root;
     private MainWindow? _featureDock;
     private SunTheme? _sunTheme;
     private WallpaperAccentWatcher? _accentWatcher;

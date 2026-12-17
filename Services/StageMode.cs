@@ -33,7 +33,7 @@ internal sealed class StageMode
     internal bool Active { get; private set; }
     internal event Action? ActiveChanged;
 
-    private static string RecoveryPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Dockhaven", "stage-recovery.json");
+    private static string RecoveryPath => Path.Combine(DataFolder.Root, "stage-recovery.json");
 
     /// <summary>Starts or ends the mode. Returns a short note for the user (windows that were skipped, or why nothing happened).</summary>
     internal string? Toggle(App app)

@@ -34,6 +34,9 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        // Every self-check runs on its own throw-away data folder, never on the settings of the dock in use.
+        if (e.Args.FirstOrDefault() is { } first && first.StartsWith("--check", StringComparison.Ordinal) && !DataFolder.IsOverridden)
+            Environment.SetEnvironmentVariable(DataFolder.Variable, DataFolder.NewTemporary());
         if (e.Args.FirstOrDefault() == DeElevatedLauncher.HelperSwitch)
         {
             if (e.Args is [_, var pipe, var parent, var shell] &&
