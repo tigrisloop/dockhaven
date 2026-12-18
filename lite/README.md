@@ -24,7 +24,7 @@ cargo clippy --locked --all-targets -- -D warnings
 pwsh -File tests/smoke.ps1 -Exe target/release/dockhaven-lite.exe
 ```
 
-Run the smoke test in an interactive desktop session with Lite closed. It uses a temporary profile and starts a disposable desktop app. PowerShell 7 runs the test. The Windows .NET Framework compiler builds the test fixture only. You can move the release EXE to another folder and run it directly.
+Run the smoke test in an interactive desktop session with Lite closed. It uses a temporary profile and starts a disposable desktop app. Windows PowerShell 5.1 and PowerShell 7 can run the test. On slow systems or in emulators, pass `-InteractionTimeoutSeconds 90`. The Windows .NET Framework compiler builds the test fixture only. You can move the release EXE to another folder and run it directly.
 
 ## Low-resource test
 
@@ -38,4 +38,12 @@ On Windows 11 build 26200, the release build ran with affinity limited to one lo
 | Peak sampled private memory over 60 seconds idle | 5.86 MiB |
 | Idle CPU, as a percentage of one logical CPU | 0.026% |
 
-The memory limit applied to the dock process. The host ran Windows 11 on its ordinary hardware. Windows 10 runtime, physical low-spec hardware, and secondary-display behavior remain unverified.
+The memory limit applied to the dock process. The host ran Windows 11 on its ordinary hardware. Physical low-spec hardware and secondary-display behavior remain unverified.
+
+## Windows 10 with 2 GiB RAM
+
+The portable release passed the smoke test in an offline QEMU guest running Windows 10 Pro 22H2, build 19045, from the Windows X-Lite Optimum 10 Pro v6 Defender On image. The guest had two virtual CPUs and exactly 2 GiB of configured RAM. Windows reported 2,096,628 KiB of visible RAM and about 1.16 GiB free before the test. The dock also ran with affinity to one guest logical CPU and a 64 MiB process commit cap.
+
+The dock launched and restored the test app, updated its running indicator, revealed from auto-hide, and exited cleanly. Over 61 seconds idle, the sampled working set peaked at **23.01 MiB** and private memory at **4.84 MiB**. Startup to visible dock took **2.57 seconds** under software emulation. The first attempt reached the test app after the 10-second harness deadline. The passing run used a 90-second interaction timeout. Stock Windows 10 and physical hardware still need their own run.
+
+Tested release SHA-256 `2BCF9D7BB50734A70AEF8E338E597BC756E034CD06DF14FD5B56903B9A6FBAC1`.

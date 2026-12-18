@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory)][string]$Exe,
-    [ValidateRange(5, 600)][int]$IdleSeconds = 60
+    [ValidateRange(5, 600)][int]$IdleSeconds = 60,
+    [ValidateRange(5, 300)][int]$InteractionTimeoutSeconds = 10
 )
 $ErrorActionPreference = 'Stop'
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
@@ -77,7 +78,7 @@ public static class LiteSmoke {
 "@
 
 function Wait-Until([scriptblock]$Condition, [string]$Failure) {
-    $deadline = [DateTime]::UtcNow.AddSeconds(10)
+    $deadline = [DateTime]::UtcNow.AddSeconds($InteractionTimeoutSeconds)
     do {
         $value = & $Condition
         if ($value) { return $value }
@@ -108,7 +109,7 @@ function Start-Dock {
 
 function Stop-Dock($Dock) {
     [void][LiteSmoke]::PostMessage($Dock.Window, 0x10, [IntPtr]::Zero, [IntPtr]::Zero)
-    if (-not $Dock.Process.WaitForExit(5000) -or $Dock.Process.ExitCode -ne 0) {
+    if (-not $Dock.Process.WaitForExit($InteractionTimeoutSeconds * 1000) -or $Dock.Process.ExitCode -ne 0) {
         throw 'The dock did not exit cleanly.'
     }
 }
@@ -145,7 +146,7 @@ public sealed class Fixture : Form {
     & $compiler /nologo /target:winexe /reference:System.Windows.Forms.dll "/out:$fixtureExe" $fixtureSource
     if ($LASTEXITCODE -ne 0) { throw 'Could not compile the smoke fixture.' }
 
-    $settings | ConvertTo-Json | Set-Content -LiteralPath $settingsFile -Encoding utf8NoBOM
+    [IO.File]::WriteAllText($settingsFile, ($settings | ConvertTo-Json))
     $dock = Start-Dock
     $button = [LiteSmoke]::GetDlgItem($dock.Window, 100)
     if ([LiteSmoke]::Text($button) -ne $fixtureName) { throw 'Saved pin was not shown.' }
@@ -168,7 +169,7 @@ public sealed class Fixture : Form {
     [void][LiteSmoke]::PostMessage($button, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero)
     $null = Wait-Until { -not [LiteSmoke]::IsIconic($fixtureWindow) } 'Clicking the running app did not restore it.'
     [void][LiteSmoke]::PostMessage($fixtureWindow, 0x10, [IntPtr]::Zero, [IntPtr]::Zero)
-    if (-not $fixture.WaitForExit(5000)) { throw 'Fixture did not close.' }
+    if (-not $fixture.WaitForExit($InteractionTimeoutSeconds * 1000)) { throw 'Fixture did not close.' }
     $null = Wait-Until {
         [LiteSmoke]::Text([LiteSmoke]::GetDlgItem($dock.Window, 100)) -eq $fixtureName
     } 'Running indicator did not clear.'
@@ -204,7 +205,7 @@ public sealed class Fixture : Form {
     $settings.top = $true
     $settings.auto_hide = $true
     $settings.compact = $true
-    $settings | ConvertTo-Json | Set-Content -LiteralPath $settingsFile -Encoding utf8NoBOM
+    [IO.File]::WriteAllText($settingsFile, ($settings | ConvertTo-Json))
     $dock = Start-Dock
     $rect = [LiteSmoke+Rect]::new()
     [void][LiteSmoke]::GetWindowRect($dock.Window, [ref]$rect)
@@ -217,7 +218,11 @@ public sealed class Fixture : Form {
     $report.Passed = 'Pin display, launch, running indicator, restore, close, auto-hide reveal and clean exit'
     [pscustomobject]$report | ConvertTo-Json
 } finally {
-    if ($fixture -and -not $fixture.HasExited) { $fixture.Kill(); $null = $fixture.WaitForExit(3000) }
+    if (-not $fixture) { $fixture = Get-Process -Name $fixtureName -ErrorAction SilentlyContinue | Select-Object -First 1 }
+    if ($fixture -and -not $fixture.HasExited) {
+        $fixture.Kill()
+        $null = $fixture.WaitForExit(3000)
+    }
     if ($dock) { [void][LiteSmoke]::CloseHandle($dock.Job) }
     $env:DOCKHAVEN_LITE_DATA = $previousProfile
     try {
