@@ -4,14 +4,14 @@
   <img src="docs/images/harbor-d.png" alt="Dockhaven" width="800" />
 </h1>
 
-**Dockhaven brings a frosted-glass dock, widgets and a Start launcher to Windows 11.**
+**Dockhaven brings a frosted-glass dock, widgets and a Start launcher to Windows 10 and 11.**
 
 Free · open source · no account · no telemetry
 
 [![Build](https://github.com/tigrisloop/dockhaven/actions/workflows/build.yml/badge.svg)](https://github.com/tigrisloop/dockhaven/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/tigrisloop/dockhaven?sort=semver)](https://github.com/tigrisloop/dockhaven/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Platform](https://img.shields.io/badge/platform-Windows%2011%20x64-0078D4)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0078D4)
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4)
 [![Stars](https://img.shields.io/github/stars/tigrisloop/dockhaven?style=flat)](https://github.com/tigrisloop/dockhaven/stargazers)
 [![Issues](https://img.shields.io/github/issues/tigrisloop/dockhaven)](https://github.com/tigrisloop/dockhaven/issues)
@@ -149,7 +149,7 @@ Starting with 1.1.6, the [release setup](https://github.com/tigrisloop/dockhaven
 - **Installer** — Run the setup file to install for your Windows account (no administrator prompt), add Start menu shortcuts and choose whether Dockhaven starts with Windows. To install for all users instead, pick that option when the setup asks (Windows then shows the UAC prompt), or run it with `/ALLUSERS`; `/CURRENTUSER` forces the no-prompt install.
 - **Portable** — Run the same `Dockhaven-Setup` file and choose **Portable** on the first page. It only copies `Dockhaven.exe` and `Dockhaven Recovery.exe` to the folder you pick: no registry changes, no shortcuts and no uninstaller. Keep both files together so you can restore the Windows taskbar. For a silent portable copy, run the setup with `/PORTABLE=1 /VERYSILENT /DIR="C:\Tools\Dockhaven"`.
 
-**Requirements:** Windows 11, 64-bit. **Windows 10 (version 2004 or later) is under testing:** it runs the same dock with plainer glass (no Windows 11 backdrop or rounded corners). Reports are welcome: [Testing on Windows 10](CONTRIBUTING.md#testing-on-windows-10).
+**Requirements:** Windows 10 (version 2004 or later) or Windows 11, 64-bit. On Windows 10 the dock runs with plainer glass (no Windows 11 backdrop or rounded corners). Reports are welcome: [Testing on Windows 10](CONTRIBUTING.md#testing-on-windows-10).
 
 **WinGet** is pending review for `tigrisloop.Dockhaven` 1.1.4. Use the installer above while [Microsoft's submission is open](https://github.com/microsoft/winget-pkgs/pull/504665).
 
