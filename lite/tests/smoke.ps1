@@ -207,7 +207,7 @@ public sealed class Fixture : Form {
     $settings.compact = $true
     [IO.File]::WriteAllText($settingsFile, ($settings | ConvertTo-Json))
     $dock = Start-Dock
-    $rect = [LiteSmoke+Rect]::new()
+    $rect = (New-Object 'LiteSmoke+Rect')
     [void][LiteSmoke]::GetWindowRect($dock.Window, [ref]$rect)
     if ($rect.Bottom - $rect.Top -gt 12) { throw 'Auto-hide did not start collapsed.' }
     [void][LiteSmoke]::PostMessage($dock.Window, 0x0200, [IntPtr]::Zero, [IntPtr]::Zero)

@@ -1,6 +1,6 @@
 # Dockhaven Lite 1.2.0
 
-A portable native dock for Windows 10 22H2 and Windows 11, x64. It carries over Dockhaven 1.2.0's core dock behavior in a Rust and Win32 app. Windows supplies the controls and application icons. The dock uses window events to update the app list and uses system colors.
+A native x64 dock for Windows. The compatibility build targets Windows 7 SP1, 8, 8.1, 10, and 11. See the test results below for verified editions. It carries over Dockhaven 1.2.0's core dock behavior in a Rust and Win32 app. Windows supplies the controls and application icons. The dock uses window events to update the app list and uses system colors.
 
 ## Use the dock
 
@@ -14,17 +14,20 @@ The pin picker accepts desktop executables. Some packaged Windows apps can appea
 
 ## Build and test
 
-Install Rust for Windows x64 and the native linker and resource compiler for that Rust toolchain. For MSVC, install Visual Studio Build Tools with Desktop development with C++ and a Windows SDK.
+Build the compatibility executable with Rust 1.77.2 and an x64 MinGW-w64 toolchain with GCC and windres on PATH. Rust 1.78 raised the standard Windows targets to Windows 10. The pinned Cargo lockfile keeps the dependencies compatible with the older compiler.
 
 ```powershell
-cd lite
-cargo build --release --locked
-cargo test --locked
-cargo clippy --locked --all-targets -- -D warnings
-pwsh -File tests/smoke.ps1 -Exe target/release/dockhaven-lite.exe
+rustup toolchain install 1.77.2-x86_64-pc-windows-gnu --profile minimal
+cargo +1.77.2-x86_64-pc-windows-gnu build --release --locked --manifest-path lite/Cargo.toml --target-dir lite/target/legacy
+cargo +1.77.2-x86_64-pc-windows-gnu test --locked --manifest-path lite/Cargo.toml
+ISCC.exe installer/Dockhaven-Lite.iss
 ```
 
-Run the smoke test in an interactive desktop session with Lite closed. It uses a temporary profile and starts a disposable desktop app. Windows PowerShell 5.1 and PowerShell 7 can run the test. On slow systems or in emulators, pass `-InteractionTimeoutSeconds 90`. The Windows .NET Framework compiler builds the test fixture only. You can move the release EXE to another folder and run it directly.
+If Cargo 1.77 rejects a newer Git index format, copy the Lite source directory outside the checkout and build it there. Pass `/DLiteExe=<full path to dockhaven-lite.exe>` to ISCC to package that build.
+
+Setup installs per user and adds a Start menu shortcut. The optional desktop shortcut is off by default. The installer and portable EXE use the same Lite settings folder. Uninstall preserves settings.
+
+Run `lite/tests/smoke.ps1` for a portable build or `lite/tests/installer-smoke.ps1` with `-Setup` and `-Exe` for install, runtime, reinstall, and uninstall checks. Use an interactive desktop test account with no existing Lite installation. On slow systems or in emulators, pass `-InteractionTimeoutSeconds 90`.
 
 ## Low-resource test
 

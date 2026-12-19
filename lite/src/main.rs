@@ -5,7 +5,7 @@ mod settings;
 use settings::Settings;
 use std::{
     cell::{Cell, RefCell},
-    ffi::{OsStr, OsString, c_void},
+    ffi::{c_void, OsStr, OsString},
     mem::{size_of, size_of_val},
     os::windows::ffi::{OsStrExt, OsStringExt},
     path::{Path, PathBuf},
@@ -14,11 +14,11 @@ use std::{
 use windows_sys::Win32::{
     Foundation::*,
     Graphics::{Dwm::*, Gdi::*},
-    System::{LibraryLoader::GetModuleHandleW, Threading::*},
-    UI::{
-        Accessibility::*, Controls::Dialogs::*, Controls::*, HiDpi::*, Shell::*,
-        WindowsAndMessaging::*,
+    System::{
+        LibraryLoader::{GetModuleHandleW, GetProcAddress},
+        Threading::*,
     },
+    UI::{Accessibility::*, Controls::Dialogs::*, Controls::*, Shell::*, WindowsAndMessaging::*},
 };
 
 const FIRST_APP: usize = 100;
@@ -31,6 +31,23 @@ const REFRESH: u32 = WM_APP + 1;
 thread_local! {
     static DOCK: Cell<HWND> = const { Cell::new(null_mut()) };
     static STATE: RefCell<Option<Dock>> = const { RefCell::new(None) };
+}
+
+fn window_dpi(window: HWND) -> i32 {
+    unsafe {
+        let user32 = GetModuleHandleW(wide("user32.dll").as_ptr());
+        if let Some(address) = GetProcAddress(user32, b"GetDpiForWindow\0".as_ptr()) {
+            let get_dpi: unsafe extern "system" fn(HWND) -> u32 = std::mem::transmute(address);
+            return get_dpi(window).max(96) as i32;
+        }
+        let dc = GetDC(window);
+        if dc.is_null() {
+            return 96;
+        }
+        let dpi = GetDeviceCaps(dc, LOGPIXELSX as i32).max(96);
+        ReleaseDC(window, dc);
+        dpi
+    }
 }
 
 fn wide(value: impl AsRef<OsStr>) -> Vec<u16> {
@@ -78,7 +95,7 @@ fn same_path(a: &Path, b: &Path) -> bool {
     }
 }
 
-unsafe extern "system" fn collect_window(window: HWND, list: LPARAM) -> windows_sys::core::BOOL {
+unsafe extern "system" fn collect_window(window: HWND, list: LPARAM) -> BOOL {
     unsafe {
         if IsWindowVisible(window) == 0 || window == GetShellWindow() {
             return 1;
@@ -120,8 +137,9 @@ unsafe extern "system" fn collect_window(window: HWND, list: LPARAM) -> windows_
             (result != 0).then(|| PathBuf::from(OsString::from_wide(&buffer[..count as usize])))
         };
         let path = path.filter(|path| {
-            path.file_name()
-                .is_none_or(|name| !name.eq_ignore_ascii_case("ApplicationFrameHost.exe"))
+            path.file_name().map_or(true, |name| {
+                !name.eq_ignore_ascii_case("ApplicationFrameHost.exe")
+            })
         });
         let name = path
             .as_deref()
@@ -214,11 +232,11 @@ impl Dock {
 
     fn layout(&mut self, window: HWND) {
         unsafe {
-            let mut area = RECT::default();
+            let mut area: RECT = std::mem::zeroed();
             if SystemParametersInfoW(SPI_GETWORKAREA, 0, (&mut area as *mut RECT).cast(), 0) == 0 {
                 return;
             }
-            let dpi = GetDpiForWindow(window).max(96) as i32;
+            let dpi = window_dpi(window);
             let scale = |pixels| pixels * dpi / 96;
             let padding = scale(5);
             let menu_width = scale(64);
@@ -392,7 +410,7 @@ impl Dock {
                 add(4, "Compact buttons", self.settings.compact);
                 add(5, "Exit Dockhaven Lite", false);
             }
-            let mut anchor = RECT::default();
+            let mut anchor: RECT = std::mem::zeroed();
             GetWindowRect(button, &mut anchor);
             let alignment = if self.settings.top {
                 TPM_TOPALIGN
@@ -492,7 +510,7 @@ fn add_button(
         );
         let mut images = 0;
         if let Some(path) = path {
-            let mut icon = SHFILEINFOW::default();
+            let mut icon: SHFILEINFOW = std::mem::zeroed();
             SHGetFileInfoW(
                 wide(path).as_ptr(),
                 0,
@@ -538,7 +556,7 @@ fn choose_executable(owner: HWND) -> Option<PathBuf> {
         lpstrFile: path.as_mut_ptr(),
         nMaxFile: path.len() as u32,
         Flags: OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR,
-        ..Default::default()
+        ..unsafe { std::mem::zeroed() }
     };
     let result = unsafe { GetOpenFileNameW(&mut dialog) };
     if result == 0 {
@@ -603,8 +621,8 @@ unsafe extern "system" fn window_proc(
                     dock.refresh(window, false);
                 }
                 WM_TIMER if wparam == HIDE_TIMER => {
-                    let mut point = POINT::default();
-                    let mut rect = RECT::default();
+                    let mut point: POINT = std::mem::zeroed();
+                    let mut rect: RECT = std::mem::zeroed();
                     if GetCursorPos(&mut point) != 0
                         && GetWindowRect(window, &mut rect) != 0
                         && PtInRect(&rect, point) == 0
@@ -684,7 +702,6 @@ unsafe fn run(file: PathBuf) -> Result<(), String> {
     let settings = settings::load(&file)
         .map_err(|problem| format!("Could not read {}. {problem}", file.display()))?;
     unsafe {
-        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         InitCommonControls();
         let instance = GetModuleHandleW(null());
         let class = wide("DockhavenLiteDock");
@@ -694,7 +711,7 @@ unsafe fn run(file: PathBuf) -> Result<(), String> {
             hCursor: LoadCursorW(null_mut(), IDC_ARROW),
             hbrBackground: (COLOR_WINDOW + 1) as _,
             lpszClassName: class.as_ptr(),
-            ..Default::default()
+            ..std::mem::zeroed()
         };
         if RegisterClassW(&definition) == 0 {
             return Err("Could not register the dock window.".into());
@@ -741,7 +758,7 @@ unsafe fn run(file: PathBuf) -> Result<(), String> {
         dock.refresh(window, true);
         STATE.replace(Some(dock));
         ShowWindow(window, SW_SHOWNOACTIVATE);
-        let mut message = MSG::default();
+        let mut message: MSG = std::mem::zeroed();
         loop {
             let result = GetMessageW(&mut message, null_mut(), 0, 0);
             if result <= 0 {

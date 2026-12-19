@@ -17,12 +17,10 @@ pub fn load(path: &Path) -> io::Result<Settings> {
     match fs::read(path) {
         Ok(bytes) => Ok(serde_json::from_slice(&bytes)?),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(Settings {
-            pins: vec![
-                std::env::var_os("WINDIR")
-                    .map(PathBuf::from)
-                    .unwrap_or_else(|| PathBuf::from(r"C:\Windows"))
-                    .join("explorer.exe"),
-            ],
+            pins: vec![std::env::var_os("WINDIR")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from(r"C:\Windows"))
+                .join("explorer.exe")],
             ..Settings::default()
         }),
         Err(error) => Err(error),
