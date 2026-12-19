@@ -66,3 +66,18 @@ The same portable executable passed on an offline QEMU guest running Microsoft W
 Pin display, app launch and restore, running indicators, auto-hide reveal, and clean exit passed. Over 60.3 seconds idle, peak sampled working set was **24.45 MiB**, peak sampled private memory was **4.79 MiB**, and CPU averaged **0.052% of one logical CPU**. The dock appeared in **6.17 seconds** under software emulation. Physical hardware and other Windows 11 editions at 2 GiB remain untested.
 
 The evaluation ISO came from Microsoft. The downloaded build 26100.1742 matched the SHA-256 recorded by Ventoy for that file. Microsoft's verification PDF lists a different hash.
+
+## Compatibility installer verification
+
+The x64 setup and portable executable share the same application payload. Verified install, exact payload, Start menu shortcut, app launch and restore, running indicators, auto-hide, clean exit, reinstall, uninstall, and settings retention on these systems.
+
+| Windows edition | Build | VM memory | Result |
+| --- | --- | --- | --- |
+| Windows Embedded 8 Standard Evaluation | 9200 | 2 GiB | Passed |
+| Windows 8.1 Enterprise Evaluation | 9600 | 4 GiB | Passed |
+| Windows 10 Enterprise Evaluation 22H2 | 19045 | 2 GiB | Passed |
+| Windows 11 IoT Enterprise LTSC 2024 Evaluation | 26100 | 2 GiB | Passed |
+
+The Windows Embedded 8 result covers that edition. The standard Windows 8 desktop editions and 32-bit Windows were outside the tested set.
+
+Windows Embedded Standard 7 SP1's static check resolved all direct imports in both the portable executable and the installer against its guest DLLs. The desktop lifecycle test is tracked separately.

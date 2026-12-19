@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory)][string]$Exe,
+    [Parameter(Mandatory=$true)][string]$Exe,
     [ValidateRange(5, 600)][int]$IdleSeconds = 60,
     [ValidateRange(5, 300)][int]$InteractionTimeoutSeconds = 10
 )
@@ -122,7 +122,8 @@ $settingsFile = Join-Path $profile 'settings.json'
 $fixtureSource = Join-Path $profile 'Fixture.cs'
 $fixtureName = 'LiteSmoke' + [guid]::NewGuid().ToString('N').Substring(0, 8)
 $fixtureExe = Join-Path $profile "$fixtureName.exe"
-$settings = @{ pins = @($fixtureExe) }
+$escapedPath = $fixtureExe.Replace('\', '\\').Replace('"', '\"')
+$pinsJson = '{"pins":["' + $escapedPath + '"]}'
 $dock = $null
 $fixture = $null
 try {
@@ -143,10 +144,13 @@ public sealed class Fixture : Form {
 }
 "@ | Set-Content -LiteralPath $fixtureSource
     $compiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+    if (-not (Test-Path -LiteralPath $compiler)) {
+        $compiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v3.5/csc.exe'
+    }
     & $compiler /nologo /target:winexe /reference:System.Windows.Forms.dll "/out:$fixtureExe" $fixtureSource
     if ($LASTEXITCODE -ne 0) { throw 'Could not compile the smoke fixture.' }
 
-    [IO.File]::WriteAllText($settingsFile, ($settings | ConvertTo-Json))
+    [IO.File]::WriteAllText($settingsFile, $pinsJson)
     $dock = Start-Dock
     $button = [LiteSmoke]::GetDlgItem($dock.Window, 100)
     if ([LiteSmoke]::Text($button) -ne $fixtureName) { throw 'Saved pin was not shown.' }
@@ -187,7 +191,7 @@ public sealed class Fixture : Form {
     } while ($idle.Elapsed.TotalSeconds -lt $IdleSeconds)
     $dock.Process.Refresh()
     $cpu = ($dock.Process.TotalProcessorTime.TotalMilliseconds - $startCpu) / $idle.Elapsed.TotalMilliseconds * 100
-    $report = [ordered]@{
+    $report = @{
         WindowsBuild = [Environment]::OSVersion.Version.ToString()
         LogicalCpuLimit = 1
         ProcessCommitLimitMiB = 64
@@ -202,10 +206,7 @@ public sealed class Fixture : Form {
     [void][LiteSmoke]::CloseHandle($dock.Job)
     $dock = $null
 
-    $settings.top = $true
-    $settings.auto_hide = $true
-    $settings.compact = $true
-    [IO.File]::WriteAllText($settingsFile, ($settings | ConvertTo-Json))
+    [IO.File]::WriteAllText($settingsFile, $pinsJson.TrimEnd("}") + ',"top":true,"auto_hide":true,"compact":true}')
     $dock = Start-Dock
     $rect = (New-Object 'LiteSmoke+Rect')
     [void][LiteSmoke]::GetWindowRect($dock.Window, [ref]$rect)
@@ -216,7 +217,11 @@ public sealed class Fixture : Form {
     } 'The dock did not reveal on mouse entry.'
     Stop-Dock $dock
     $report.Passed = 'Pin display, launch, running indicator, restore, close, auto-hide reveal and clean exit'
-    [pscustomobject]$report | ConvertTo-Json
+    if (Get-Command ConvertTo-Json -ErrorAction SilentlyContinue) {
+        ConvertTo-Json $report
+    } else {
+        $report.GetEnumerator() | ForEach-Object { "{0}={1}" -f $_.Key, $_.Value }
+    }
 } finally {
     if (-not $fixture) { $fixture = Get-Process -Name $fixtureName -ErrorAction SilentlyContinue | Select-Object -First 1 }
     if ($fixture -and -not $fixture.HasExited) {

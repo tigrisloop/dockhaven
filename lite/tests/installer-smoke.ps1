@@ -1,6 +1,6 @@
 param(
-    [Parameter(Mandatory)][string]$Setup,
-    [Parameter(Mandatory)][string]$Exe,
+    [Parameter(Mandatory=$true)][string]$Setup,
+    [Parameter(Mandatory=$true)][string]$Exe,
     [int]$InteractionTimeoutSeconds = 90
 )
 $ErrorActionPreference = 'Stop'
@@ -45,7 +45,7 @@ try {
     $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
     if ($shortcut.TargetPath -ne $installed) { throw 'The Start menu shortcut points at the wrong executable.' }
 
-    & (Join-Path $PSScriptRoot 'smoke.ps1') -Exe $installed -IdleSeconds 5 -InteractionTimeoutSeconds $InteractionTimeoutSeconds
+    & (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) 'smoke.ps1') -Exe $installed -IdleSeconds 5 -InteractionTimeoutSeconds $InteractionTimeoutSeconds
     Invoke-Checked $Setup $setupArguments
     if (([IO.File]::ReadAllText($settingsFile)) -ne $sample) { throw 'Reinstall changed the settings.' }
 
