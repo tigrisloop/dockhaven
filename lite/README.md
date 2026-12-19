@@ -55,3 +55,11 @@ The same portable release passed the smoke test on an offline QEMU guest with an
 Pin display, launch, running indicators, restore, close, auto-hide reveal, and clean exit all passed. Over 60.4 seconds idle, the dock peaked at **22.51 MiB working set** and **4.80 MiB private memory**. The dock appeared in **5.05 seconds** under software emulation. Physical 2 GiB systems remain untested.
 
 Microsoft ISO SHA-256 `EF7312733A9F5D7D51CFA04AC497671995674CA5E1058D5164D6028F0938D668`.
+
+## Windows 11 IoT Enterprise LTSC with 2 GiB RAM
+
+The same portable executable passed on an offline QEMU guest running Microsoft Windows 11 IoT Enterprise LTSC 2024 Evaluation x64 (24H2, build 26100). Setup used 8 GiB. The guest shut down and booted with exactly **2 GiB of RAM and two virtual CPUs** for testing. Windows reported 2,096,628 KiB visible and about 659 MiB free before the run. The test also limited the dock to one guest logical CPU and 64 MiB of process commit.
+
+Pin display, app launch and restore, running indicators, auto-hide reveal, and clean exit passed. Over 60.3 seconds idle, peak sampled working set was **24.45 MiB**, peak sampled private memory was **4.79 MiB**, and CPU averaged **0.052% of one logical CPU**. The dock appeared in **6.17 seconds** under software emulation. Physical hardware and other Windows 11 editions at 2 GiB remain untested.
+
+The evaluation ISO came from Microsoft. The downloaded build 26100.1742 matched the SHA-256 recorded by Ventoy for that file. Microsoft's verification PDF lists a different hash.
