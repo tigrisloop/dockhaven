@@ -74,9 +74,10 @@ public sealed class VoiceMemoWidget : DockWidget
         _popup.Close();
     }
 
-    private string Folder => string.IsNullOrWhiteSpace(Current.MemoFolder)
-        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Ses Kayıtları")
-        : Current.MemoFolder;
+    /// <summary>The chosen folder, or Documents\Ses Kayıtları. A folder from an imported settings file must be a full local path (no network share, no relative path).</summary>
+    private string Folder => Current.MemoFolder is { Length: > 0 } chosen && Path.IsPathFullyQualified(chosen) && !chosen.StartsWith(@"\\", StringComparison.Ordinal)
+        ? chosen
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Ses Kayıtları");
 
     private async Task ToggleRecordingAsync()
     {
