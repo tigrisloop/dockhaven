@@ -50,7 +50,7 @@ internal static class DesktopWallpapers
             if (clean.Count >= MaxDesktops) break;
             if (desktop is null || !Id.IsMatch(desktop) || string.IsNullOrWhiteSpace(path) || path.Length > 260 || path.Any(char.IsControl)) continue;
             var kind = WallpaperKinds.Of(path);
-            if (kind == WallpaperKind.Scene ? !Scenes.Exists(path[WallpaperKinds.ScenePrefix.Length..]) : !Path.IsPathFullyQualified(path)) continue;
+            if (kind == WallpaperKind.Scene || !Path.IsPathFullyQualified(path)) continue;
             clean[desktop] = path;
         }
         return clean.Count == 0 ? null : clean;
@@ -72,8 +72,8 @@ internal static class DesktopWallpaper
     internal static string? Choice(Models.DockSettings settings, string? desktop, Func<string, bool>? exists = null)
     {
         var path = DesktopWallpapers.For(settings.DesktopWallpapers, desktop);
-        if (path is null) return null;
-        exists ??= file => WallpaperKinds.Of(file) == WallpaperKind.Scene || File.Exists(file);
+        if (path is null || WallpaperKinds.Of(path) == WallpaperKind.Scene) return null;
+        exists ??= File.Exists;
         return exists(path) ? path : null;   // a file that is gone falls back to the normal wallpaper
     }
 

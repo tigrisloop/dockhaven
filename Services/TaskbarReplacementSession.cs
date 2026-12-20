@@ -353,21 +353,13 @@ public sealed class TaskbarReplacementSession : IDisposable
         }
         var mon = monitorInfo.rcMonitor;
         var work = monitorInfo.rcWork;
-        // Thickness of the strip the dock stands in, then the headroom where magnified tiles grow into.
-        var reserved = Edge switch
-        {
-            Models.DockEdge.Top => work.Top - mon.Top,
-            Models.DockEdge.Left => work.Left - mon.Left,
-            Models.DockEdge.Right => mon.Right - work.Right,
-            _ => mon.Bottom - work.Bottom
-        };
-        var preferredPixels = (int)Math.Round((Edge == Models.DockEdge.Bottom ? Math.Max(_nativeTaskbarHeight, DockHeightDips) : DockHeightDips) * dpi / 96d);
-        var thickness = reserved > 0 ? Math.Max(reserved, preferredPixels) : Math.Max(1, preferredPixels);
+        var vertical = Edge is Models.DockEdge.Left or Models.DockEdge.Right;
+        var start = vertical ? work.Top : work.Left;
+        var end = vertical ? work.Bottom : work.Right;
+        var alongPixels = Math.Max(1, end - start);
+        var thickness = Math.Max(1, (int)Math.Round((Edge == Models.DockEdge.Bottom ? Math.Max(_nativeTaskbarHeight, DockHeightDips) : DockHeightDips) * dpi / 96d));
         var headroom = (int)Math.Round(DockHeadroomDips * dpi / 96d);
         var total = thickness + headroom;
-        var vertical = Edge is Models.DockEdge.Left or Models.DockEdge.Right;
-        var alongPixels = vertical ? mon.Bottom - mon.Top : mon.Right - mon.Left;
-        // Along the dock and across it (DIPs), as the dock lays itself out.
         var layout = new Size(alongPixels * 96d / dpi, thickness * 96d / dpi);
         var totalDips = total * 96d / dpi;
         if (_lastLayout != layout)
@@ -378,13 +370,13 @@ public sealed class TaskbarReplacementSession : IDisposable
             LayoutChanged?.Invoke(layout);
         }
         UpdateForeground(GetForegroundWindow());
-        // Explorer already reserves the hidden native taskbar's area; another appbar position would reserve a second strip.
+        // The registered rectangle supplies the boundary when another appbar shares this edge.
         var (left, top, width, height) = Edge switch
         {
-            Models.DockEdge.Top => (mon.Left, mon.Top, mon.Right - mon.Left, total),
-            Models.DockEdge.Left => (mon.Left, mon.Top, total, mon.Bottom - mon.Top),
-            Models.DockEdge.Right => (mon.Right - total, mon.Top, total, mon.Bottom - mon.Top),
-            _ => (mon.Left, mon.Bottom - total, mon.Right - mon.Left, total)
+            Models.DockEdge.Top => (start, _hasReservation ? _reservedRect.Top : work.Top, alongPixels, total),
+            Models.DockEdge.Left => (_hasReservation ? _reservedRect.Left : work.Left, start, total, alongPixels),
+            Models.DockEdge.Right => ((_hasReservation ? _reservedRect.Right : work.Right) - total, start, total, alongPixels),
+            _ => (start, mon.Bottom - total, alongPixels, total)
         };
         if (!SetWindowPos(_handle, _fullScreenSuppressed && !_peek ? new nint(1) : HwndTopmost, left, top,
                 width, height,

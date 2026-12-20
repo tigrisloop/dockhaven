@@ -5,6 +5,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using System.Windows.Media.Animation;
 using Dockhaven.Services;
 
 namespace Dockhaven;
@@ -22,18 +23,20 @@ internal sealed class AltTabGrid : DockPanel
     private readonly IReadOnlyList<AltTabSwitcher.Entry> _items;
     private readonly Action<int> _pick;
     private readonly Action<AltTabSwitcher.Entry> _close;
+    private readonly bool _animate;
     private int _selected;
     private int _page = -1;
     private int PageSize => _cards.Columns * _cards.Rows;
     internal int PreviewCount => _tiles.Count(tile => tile.Preview.Source is not null);
 
     internal AltTabGrid(IReadOnlyList<AltTabSwitcher.Entry> items, int selected,
-        Action<int> pick, Action<AltTabSwitcher.Entry> close, Action<int> move)
+        Action<int> pick, Action<AltTabSwitcher.Entry> close, Action<int> move, bool animate = false)
     {
+        _animate = animate;
         _items = items;
         _pick = pick;
         _close = close;
-        Margin = new Thickness(20, 16, 20, 16);
+        Margin = new Thickness(20, 16, 20, 36);
         UseLayoutRounding = true;
         Language = UiText.ContentLanguage;
         var title = new TextBlock
@@ -42,7 +45,7 @@ internal sealed class AltTabGrid : DockPanel
             TextTrimming = TextTrimming.CharacterEllipsis, TextAlignment = TextAlignment.Center,
             FlowDirection = UiText.Current.FlowDirection, Margin = new Thickness(0, 0, 0, 8)
         };
-        title.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+        title.Foreground = Brushes.White;
         SetDock(title, Dock.Top);
         Children.Add(title);
 
@@ -53,7 +56,7 @@ internal sealed class AltTabGrid : DockPanel
         };
         _previous = PageButton("DeskPrevious", -1);
         _next = PageButton("DeskNext", 1);
-        _pageNumber.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+        _pageNumber.Foreground = Brushes.White;
         pager.Children.Add(_previous);
         pager.Children.Add(_pageNumber);
         pager.Children.Add(_next);
@@ -68,8 +71,8 @@ internal sealed class AltTabGrid : DockPanel
             if (columns == _cards.Columns && rows == _cards.Rows) return;
             _cards.Columns = columns;
             _cards.Rows = rows;
-            _cards.MaxWidth = columns * 340;
-            _cards.MaxHeight = rows * 235;
+            _cards.MaxWidth = columns * 416;
+            _cards.MaxHeight = rows * 280;
             _page = -1;
             UpdatePage();
         };
@@ -93,8 +96,8 @@ internal sealed class AltTabGrid : DockPanel
 
     internal static (int Columns, int Rows) GridSize(Size available, int count)
     {
-        var columns = Math.Min(count, Math.Clamp((int)(available.Width / 215), 1, 5));
-        var rows = Math.Clamp((int)(available.Height / 150), 1, 4);
+        var columns = Math.Min(count, Math.Clamp((int)(available.Width / 250), 1, 5));
+        var rows = Math.Clamp((int)(available.Height / 170), 1, 4);
         return (columns, Math.Min(rows, (count + columns - 1) / columns));
     }
 
@@ -131,7 +134,16 @@ internal sealed class AltTabGrid : DockPanel
             RefreshPreviews();
         }
         for (var i = 0; i < _tiles.Count; i++)
-            _tiles[i].Frame.SetResourceReference(Border.BorderBrushProperty, start + i == _selected ? "AccentBrush" : "StrokeSubtle");
+        {
+            var frame = _tiles[i].Frame;
+            var selected = start + i == _selected;
+            frame.SetResourceReference(Border.BorderBrushProperty, selected ? "AccentBrush" : "StrokeSubtle");
+            var opacity = selected ? 1 : 0.82;
+            var previous = frame.Opacity;
+            frame.Opacity = opacity;
+            if (_animate && frame.IsLoaded && previous != opacity)
+                frame.BeginAnimation(OpacityProperty, new DoubleAnimation(previous, opacity, TimeSpan.FromMilliseconds(120)) { FillBehavior = FillBehavior.Stop });
+        }
     }
 
     private Border BuildTile(int index)
@@ -170,7 +182,7 @@ internal sealed class AltTabGrid : DockPanel
         button.Content = content;
         var frame = new Border
         {
-            Margin = new Thickness(5), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(12),
+            Margin = new Thickness(7), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(18),
             Child = button, ClipToBounds = true
         };
         frame.SetResourceReference(Border.BackgroundProperty, "SurfacePopup");

@@ -23,13 +23,10 @@ internal static partial class Checks
             throw new InvalidOperationException("Monitor preferences did not resolve to a unique key for each active display.");
         log.WriteLine($"PASS distinct monitor keys for {displays.Length} active display(s).");
 
-        AppNotification? Parse(string controls) => NotificationFeed.Parse(1, "test", DateTime.UtcNow.ToFileTimeUtc(),
-            Encoding.UTF8.GetBytes($"""<toast><visual><binding><text>Message</text></binding></visual><actions>{controls}</actions></toast>"""));
-        if (Parse("""<input id="reply" type="text"/><action content="Reply" hint-inputId="reply"/>""")?.HasTextReply != true
-            || Parse("""<input id="reply" type="selection"/><action content="Open" hint-inputId="reply"/>""")?.HasTextReply != false
-            || Parse("""<input id="reply" type="text"/><action content="Open" hint-inputId="other"/>""")?.HasTextReply != false)
-            throw new InvalidOperationException("Notification reply action detection failed.");
-        log.WriteLine("PASS notification parser found text reply only for a matching action.");
+        var note = NotificationFeed.Parse(1, "test", DateTime.UtcNow.ToFileTimeUtc(),
+            Encoding.UTF8.GetBytes("""<toast><visual><binding><text>Message</text></binding></visual><actions><input id="reply" type="text"/><action content="Reply" hint-inputId="reply"/></actions></toast>"""));
+        if (note?.Title != "Message") throw new InvalidOperationException("Notification with reply controls lost its message.");
+        log.WriteLine("PASS notification parser retained the message when native reply controls were present.");
 
         var path = Path.GetTempFileName();
         try

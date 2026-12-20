@@ -175,6 +175,7 @@
     <StreamGeometry x:Key="IconDock">M3 17h18 M7 21h10 M12 3v9 M8 8l4 4 4-4</StreamGeometry>
     <StreamGeometry x:Key="IconMoon">M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z</StreamGeometry>
     <StreamGeometry x:Key="IconMonitor">M3 4h18v12H3z M8 20h8 M12 16v4</StreamGeometry>
+    <StreamGeometry x:Key="IconCast">M3 6V4h18v14h-5 M3 10a8 8 0 0 1 8 8 M3 14a4 4 0 0 1 4 4 M3 18h.01</StreamGeometry>
     <StreamGeometry x:Key="IconSparkle">M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z</StreamGeometry>
     <StreamGeometry x:Key="IconPlus">M12 5v14 M5 12h14</StreamGeometry>
     <StreamGeometry x:Key="IconLeaf">M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z M2 21c0-3 1.9-5.4 5.1-6</StreamGeometry>

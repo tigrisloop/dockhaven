@@ -40,11 +40,12 @@ public static class WidgetIds
     public const string Plugins = "plugins";
     public const string KeyboardLayout = "keyboardlayout";
     public const string Azkar = "azkar";
+    public const string Shutdown = "shutdown";
 
     public static readonly IReadOnlyList<string> All =
         [Media, Weather, Clock, Battery, AiLimits, System, QuickControls, Folder, Search, Colors, AppVolume, Focus, WorldClock, Todo, Tools,
          Profile, Currency, Stopwatch, Note, AppGroup, Progress, Reminder, VoiceMemo, Clipboard, Nas, Prayer, Calculator, Internet,
-         Shelf, Desktops, UsbEject, Brightness, Plugins, KeyboardLayout, Azkar, Tray, Notifications, ControlCenter];
+         Shelf, Desktops, UsbEject, Brightness, Plugins, KeyboardLayout, Azkar, Shutdown, Tray, Notifications, ControlCenter];
 
     public static readonly IReadOnlyList<string> NewDockWidgets = [Shelf, Desktops, UsbEject];
 
@@ -59,7 +60,7 @@ public static class WidgetIds
     public static readonly IReadOnlyList<string> SecondBatch = [Currency, Stopwatch, Note, AppGroup, Progress, Reminder, VoiceMemo];
 
     /// <summary>Widgets added after the first release; they start hidden in the default profile.</summary>
-    public static readonly IReadOnlyList<string> Added = [Folder, Search, Colors, AppVolume, Focus, WorldClock, Todo, Tools, Notifications, ControlCenter, Clipboard, Nas, Prayer, Calculator, Internet, .. SecondBatch, .. NewDockWidgets, .. AddedIn118];
+    public static readonly IReadOnlyList<string> Added = [Folder, Search, Colors, AppVolume, Focus, WorldClock, Todo, Tools, Notifications, ControlCenter, Clipboard, Nas, Prayer, Calculator, Internet, .. SecondBatch, .. NewDockWidgets, .. AddedIn118, Shutdown];
 
     /// <summary>
     /// Tiles that repeat something always at hand (the dock bell; Quick controls opens the Control Center).
@@ -117,8 +118,8 @@ public sealed record WidgetSettings(
     /// </summary>
     public static WidgetSettings Default { get; } = new(
         Hidden: ["appvolume", "colors", "currency", "desktops", "focus", "folder", "nas", "note", "profile", "progress", "quick", "reminder", "search",
-                 "shelf", "stopwatch", "todo", "tools", "usbeject", "voicememo", "worldclock", "clipboard", "media", "battery", "ai", "appgroup", "weather", "brightness", "keyboardlayout", "azkar"],
-        WeatherCity: "Baghdad", ShowSeconds: false, NotificationBanners: false, LayoutRevision: 9, PrayerCity: "Baghdad", PrayerMethod: 3);
+                 "shelf", "stopwatch", "todo", "tools", "usbeject", "voicememo", "worldclock", "clipboard", "media", "battery", "ai", "appgroup", "weather", "brightness", "keyboardlayout", "azkar", WidgetIds.Shutdown],
+        WeatherCity: "Baghdad", ShowSeconds: false, NotificationBanners: false, LayoutRevision: 10, PrayerCity: "Baghdad", PrayerMethod: 3);
 
     [System.Text.Json.Serialization.JsonIgnore]
     public IReadOnlyList<string> EffectiveOrder

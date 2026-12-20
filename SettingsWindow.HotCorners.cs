@@ -10,34 +10,6 @@ namespace Dockhaven;
 public partial class SettingsWindow
 {
     private bool _fillingHotCorners;
-    private void ShowRadial()
-    {
-        _fillingHotCorners = true;
-        RadialPanel.Children.Clear();
-        // The choices: nothing, the built-in actions, every workspace, every pinned program.
-        var choices = new List<(string Token, string Title)> { ("", UiText.Get("RadialNone")) };
-        choices.AddRange(RadialMenuModel.Actions.Select(a => ("action:" + a, UiText.Get("HotAction_" + a))));
-        foreach (var w in _preferences.Current.Workspaces ?? []) choices.Add(("workspace:" + w.Id, w.Name));
-        foreach (var app in DockApps?.Invoke() ?? []) if (System.IO.Path.IsPathFullyQualified(app.ExecutablePath) && RadialMenuModel.Valid("app:" + app.ExecutablePath)) choices.Add(("app:" + app.ExecutablePath, app.Name));
-        var current = RadialMenuModel.Clean(_preferences.Current.RadialItems).ToList();
-        foreach (var token in current) if (choices.All(c => c.Token != token)) choices.Add((token, token));
-        var boxes = new List<ComboBox>();
-        for (var slot = 0; slot < RadialMenuModel.MaxItems; slot++)
-        {
-            var label = UiText.Format("RadialSlot", slot + 1);
-            var (row, box) = Combo(label, choices.Select(c => c.Title).ToList(), slot < current.Count ? Math.Max(0, choices.FindIndex(c => c.Token == current[slot])) : 0);
-            boxes.Add(box);
-            box.SelectionChanged += (_, _) =>
-            {
-                if (_fillingHotCorners) return;
-                var items = boxes.Where(b => b.SelectedIndex > 0).Select(b => choices[b.SelectedIndex].Token).ToList();
-                _preferences.Save(_preferences.Current with { RadialItems = items });
-            };
-            RadialPanel.Children.Add(row);
-        }
-        _fillingHotCorners = false;
-    }
-
     private static readonly int[] LowBatteryLevels = [0, 10, 15, 20, 30];
 
     private void ShowLowBattery()

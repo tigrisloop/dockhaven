@@ -84,20 +84,7 @@ public partial class MainWindow
         AlignDockWidgets();
     }
 
-    /// <summary>
-    /// The widgets' place for the dock's edge: a side dock is too narrow for widget tiles (they keep the top strip),
-    /// and a dock on the top edge takes the strip's place (the widgets then join it).
-    /// </summary>
-    private Models.WidgetPlacement CurrentPlacement
-    {
-        get
-        {
-            var placement = _placementOverride ?? _preferences.Current.WidgetPlacement;
-            if (Services.DockGeometry.Vertical) return Models.WidgetPlacement.TopBar;
-            if (Edge == Models.DockEdge.Top && placement == Models.WidgetPlacement.TopBar) return Models.WidgetPlacement.DockRight;
-            return placement;
-        }
-    }
+    private Models.WidgetPlacement CurrentPlacement => _placementOverride ?? _preferences.Current.WidgetPlacement;
 
     private bool WidgetsInDock => CurrentPlacement != Models.WidgetPlacement.TopBar;
 
@@ -114,6 +101,8 @@ public partial class MainWindow
         if (_topBar is null || _placedWidgets == placement) return;
         _placedWidgets = placement;
         _widgetBar.ClosePopups();
+        _widgetBar.SetOrientation(placement != Models.WidgetPlacement.TopBar && Services.DockGeometry.Vertical
+            ? Orientation.Vertical : Orientation.Horizontal);
         _topBar.Bar = null;
         WidgetHost.Content = null;
         _widgetDivider ??= CreateWidgetDivider();
@@ -359,7 +348,7 @@ public partial class MainWindow
         void Magnify(Button tile)
         {
             var at = tile.TranslatePoint(new Point(tile.ActualWidth / 2, tile.ActualHeight / 2), DockContents);
-            MagnifyAt(at.X);
+            MagnifyAt(at.X, GetAllDockButtons().Where(button => button.IsVisible && button.IsHitTestVisible).ToList(), tile);
         }
         void Add(int wait, Action act) => steps.Enqueue((wait, act));
         _holdDockUp = true;
@@ -501,14 +490,14 @@ public partial class MainWindow
     }
 #endif
 
-    /// <summary>The widgets' shrink, and on a top dock the turn undone so they read upright.</summary>
+    /// <summary>Scales inline widgets and keeps them upright on every edge.</summary>
     private void ApplyWidgetHostTransform()
     {
         var matrix = Matrix.Identity;
         // In the dock the widget tiles grow with the dock's size, as the app icons do.
         var grow = WidgetsInDock ? Services.TaskbarReplacementSession.Scale : 1;
         matrix.Scale(_dockWidgetScale * grow, _dockWidgetScale * grow);
-        if (Edge == Models.DockEdge.Top) matrix.Append(Services.DockGeometry.FrameToScreen(Models.DockEdge.Top));
+        if (WidgetsInDock) matrix.Append(UprightTransform().Value);
         WidgetHost.LayoutTransform = matrix.IsIdentity ? Transform.Identity : new MatrixTransform(matrix);
     }
 
@@ -539,14 +528,16 @@ public partial class MainWindow
     private void HideNewDockWidgets()
     {
         var options = _preferences.Current.WidgetOptions;
-        if (options.LayoutRevision >= 9) return;
-        IEnumerable<string> newWidgets = options.LayoutRevision >= 8 ? Models.WidgetIds.AddedIn119
+        if (options.LayoutRevision >= 10) return;
+        IEnumerable<string> newWidgets = options.LayoutRevision >= 9 ? []
+            : options.LayoutRevision >= 8 ? Models.WidgetIds.AddedIn119
             : options.LayoutRevision >= 7 ? [.. Models.WidgetIds.AddedIn118, .. Models.WidgetIds.AddedIn119]
             : options.LayoutRevision >= 6 ? [Models.WidgetIds.UsbEject, .. Models.WidgetIds.AddedIn118, .. Models.WidgetIds.AddedIn119]
             : [.. Models.WidgetIds.NewDockWidgets, .. Models.WidgetIds.AddedIn118, .. Models.WidgetIds.AddedIn119];
+        newWidgets = newWidgets.Append(Models.WidgetIds.Shutdown);
         List<string> Hide(IReadOnlyList<string>? list) => (list ?? []).Union(newWidgets).ToList();
         var profiles = options.EffectiveProfiles.Select(profile => profile with { Hidden = Hide(profile.Hidden) }).ToList();
-        SavePreferences(_preferences.Current with { Widgets = options with { Hidden = Hide(options.Hidden), Profiles = profiles, LayoutRevision = 9 } });
+        SavePreferences(_preferences.Current with { Widgets = options with { Hidden = Hide(options.Hidden), Profiles = profiles, LayoutRevision = 10 } });
     }
 
     /// <summary>

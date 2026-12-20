@@ -22,9 +22,14 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
     private readonly DeskCardFace _face = new();
     private readonly DispatcherTimer _timer = new(DispatcherPriority.Background);
     private NativePoint? _press;
-    private double _pressLeft, _pressTop;
+    private Point _pressPosition;
     private bool _dragging;
+    private bool _resizing;
     private bool _allowActivate;
+    private readonly Viewbox _viewport;
+    private double _scale = 1;
+    internal const double MinScale = 0.75;
+    internal const double MaxScale = 2;
 
     public DeskItem Item { get; }
     public DeskWidget Widget { get; }
@@ -57,11 +62,71 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Ideal);
 
         _face.Root.Margin = new Thickness(Shadow);
-        Content = _face.Root;
+        var canvas = new Grid();
+        canvas.Children.Add(_face.Root);
+        var hitTarget = new FrameworkElementFactory(typeof(Border));
+        hitTarget.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+        var grip = new Thumb
+        {
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom,
+            Margin = new Thickness(0, 0, Shadow + 7, Shadow + 7), Width = 22, Height = 22,
+            Cursor = Cursors.SizeNWSE, ToolTip = Desk.L("Yeniden boyutlandır", "Resize", "تغيير الحجم"),
+            Template = new ControlTemplate(typeof(Thumb))
+            {
+                VisualTree = hitTarget
+            }
+        };
+        System.Windows.Automation.AutomationProperties.SetName(grip, (string)grip.ToolTip);
+        canvas.Children.Add(grip);
+        canvas.MouseEnter += (_, _) => grip.Background = Brushes.White;
+        canvas.MouseLeave += (_, _) => grip.Background = Brushes.Transparent;
+        // The diagonal sits inside the hit target without covering the widget's content.
+        var mark = new System.Windows.Shapes.Path
+        {
+            Data = Geometry.Parse("M 0,7 L 7,0 M 4,7 L 7,4"), StrokeThickness = 1.3,
+            IsHitTestVisible = false, Width = 8, Height = 8,
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom,
+            Margin = new Thickness(0, 0, Shadow + 10, Shadow + 10)
+        };
+        mark.SetBinding(System.Windows.Shapes.Shape.StrokeProperty,
+            new System.Windows.Data.Binding(nameof(Control.Background)) { Source = grip });
+        grip.Background = Brushes.Transparent;
+        canvas.Children.Add(mark);
+        NativePoint resizeStart = default;
+        Point resizeAnchor = default;
+        double resizeScale = 1, resizeDpi = 1;
+        grip.DragStarted += (_, _) =>
+        {
+            if (!GetCursorPos(out resizeStart)) { grip.CancelDrag(); return; }
+            _resizing = true;
+            resizeAnchor = Bounds.Location;
+            resizeScale = _scale;
+            resizeDpi = DpiScale();
+        };
+        grip.DragDelta += (_, _) =>
+        {
+            if (!_resizing || !GetCursorPos(out var cursor)) return;
+            var size = Desk.Dimensions(Item.Size);
+            var delta = new Vector(cursor.X - resizeStart.X, cursor.Y - resizeStart.Y);
+            var diagonal = new Vector(size.Width, size.Height) * resizeDpi;
+            SetScale(Math.Clamp(resizeScale + (delta * diagonal) / diagonal.LengthSquared, MinScale, MaxScale));
+            MoveTo(resizeAnchor);
+        };
+        grip.DragCompleted += (_, e) =>
+        {
+            if (!_resizing) return;
+            _resizing = false;
+            if (!e.Canceled) Item.Scale = _scale;
+            _manager.KeepOnScreen(this, resizeAnchor);
+            Save();
+        };
+        _viewport = new Viewbox { Child = canvas };
+        Content = _viewport;
         ApplySize();
+        SetScale(Item.Scale);
 
-        Left = item.X - Shadow;
-        Top = item.Y - Shadow;
+        Left = (item.PixelPosition ? item.X / SystemScale : item.X) - Shadow;
+        Top = (item.PixelPosition ? item.Y / SystemScale : item.Y) - Shadow;
         // The glass shows the wallpaper behind the card, also while it is being dragged.
         LocationChanged += (_, _) => PlaceGlass();
         // Placed before the window had its place (Left/Top not set yet): place it again once it is on screen.
@@ -72,6 +137,7 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
         PreviewMouseLeftButtonDown += OnPress;
         PreviewMouseMove += OnMove;
         PreviewMouseLeftButtonUp += OnRelease;
+        LostMouseCapture += (_, e) => { if (ReferenceEquals(e.OriginalSource, this) && _dragging) EndDrag(); };
         MouseRightButtonUp += (_, e) =>
         {
             e.Handled = true;
@@ -100,14 +166,25 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
     {
         // Strips are short; keep their content from touching the edges but use the height.
         _face.SetSize(Desk.Dimensions(Item.Size), Desk.Padding(Item.Size), Widget.Bare);
+        SetScale(_scale);
+        PlaceGlass();
+    }
+
+    internal void SetScale(double scale)
+    {
+        _scale = double.IsFinite(scale) && scale > 0 ? Math.Min(scale, MaxScale) : 1;
+        var size = Desk.Dimensions(Item.Size);
+        _viewport.Width = (size.Width + 2 * Shadow) * _scale;
+        _viewport.Height = (size.Height + 2 * Shadow) * _scale;
         PlaceGlass();
     }
 
     private void PlaceGlass()
     {
-        if (double.IsNaN(Left) || double.IsNaN(Top)) return;
-        var size = Desk.Dimensions(Item.Size);
-        _face.Place(new Rect(Left + Shadow, Top + Shadow, size.Width, size.Height));
+        if (Handle == 0) return;
+        var b = Bounds;
+        var scale = SystemScale;
+        _face.Place(new Rect(b.X / scale, b.Y / scale, b.Width / scale, b.Height / scale));
     }
 
     /// <summary>The wallpaper or the glass setting changed.</summary>
@@ -163,13 +240,26 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
     {
         if (Item.Size == size) return;
         Item.Size = size;
+        Item.Scale = 1;
         ApplySize();
         Rebuild();
         _manager.KeepOnScreen(this);
         Save();
     }
 
-    public Rect Bounds => new(Item.X, Item.Y, Desk.Dimensions(Item.Size).Width, Desk.Dimensions(Item.Size).Height);
+    // Screen coordinates stay in physical pixels as the window crosses monitors with different DPI.
+    internal Rect Bounds
+    {
+        get
+        {
+            var screen = Displays.Bounds(Handle);
+            var offset = Shadow * _scale * DpiScale();
+            var size = Desk.Dimensions(Item.Size);
+            return new Rect(screen.X + offset, screen.Y + offset, size.Width * _scale * DpiScale(), size.Height * _scale * DpiScale());
+        }
+    }
+
+    internal bool IsMoving => _dragging || _resizing;
 
     public void FocusInput(IInputElement element)
     {
@@ -184,18 +274,23 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
         var title = new MenuItem { Header = Kind.Name, IsEnabled = false };
         if (Application.Current.TryFindResource("MenuSectionHeading") is Style heading) title.Style = heading;
         menu.Items.Add(title);
-        if (Kind.Sizes.Length > 1)
+        var sizes = Entry("Boyut", "Size", "الحجم", "IconMaximize");
+        foreach (var size in Kind.Sizes)
         {
-            var sizes = Entry("Boyut", "Size", "الحجم", "IconMaximize");
-            foreach (var size in Kind.Sizes)
-            {
-                var entry = new MenuItem { Header = Desk.SizeName(size), IsChecked = size == Item.Size };
-                var chosen = size;
-                entry.Click += (_, _) => ChangeSize(chosen);
-                sizes.Items.Add(entry);
-            }
-            menu.Items.Add(sizes);
+            var entry = new MenuItem { Header = Desk.SizeName(size), IsChecked = size == Item.Size };
+            entry.Click += (_, _) => ChangeSize(size);
+            sizes.Items.Add(entry);
         }
+        sizes.Items.Add(new Separator());
+        var smaller = Entry("Küçült", "Shrink", "تصغير", null);
+        smaller.IsEnabled = _scale > MinScale;
+        smaller.Click += (_, _) => ResizeBy(-0.1);
+        sizes.Items.Add(smaller);
+        var larger = Entry("Büyüt", "Enlarge", "تكبير", null);
+        larger.IsEnabled = _scale < MaxScale;
+        larger.Click += (_, _) => ResizeBy(0.1);
+        sizes.Items.Add(larger);
+        menu.Items.Add(sizes);
         if (CanTurn)
         {
             // Lying (wide) or standing (tall): the widget turns in place and keeps its last wide size for the way back.
@@ -208,7 +303,6 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
             turn.Items.Add(tall);
             menu.Items.Add(turn);
         }
-        var before = menu.Items.Count;
         Widget.AddMenuItems(menu);
         menu.Items.Add(new Separator());
         var glass = Entry("Cam görünüm", "Glass look", "المظهر الزجاجي", null);
@@ -230,6 +324,13 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
     }
 
     private bool CanTurn => Kind.Sizes.Contains(DeskSize.Tall) && Kind.Sizes.Any(s => s is DeskSize.Strip or DeskSize.Medium or DeskSize.Large);
+
+    private void ResizeBy(double delta)
+    {
+        Item.Scale = Math.Clamp(_scale + delta, MinScale, MaxScale);
+        _manager.KeepOnScreen(this);
+        Save();
+    }
 
     public void Turn(bool upright)
     {
@@ -257,8 +358,7 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
     {
         if (IsInteractive(e.OriginalSource as DependencyObject) || !GetCursorPos(out var cursor)) return;
         _press = cursor;
-        _pressLeft = Left;
-        _pressTop = Top;
+        _pressPosition = Bounds.Location;
         _dragging = false;
     }
 
@@ -280,9 +380,7 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
             CaptureMouse();
             Opacity = 0.88;
         }
-        var scale = DpiScale();
-        Left = _pressLeft + dx / scale;
-        Top = _pressTop + dy / scale;
+        MoveTo(new Point(_pressPosition.X + dx, _pressPosition.Y + dy));
     }
 
     private void OnRelease(object sender, MouseButtonEventArgs e)
@@ -299,19 +397,19 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
         if (!moved) return;
         ReleaseMouseCapture();
         Opacity = 1;
-        var snapped = _manager.Snap(this, Left + Shadow, Top + Shadow);
-        Item.X = snapped.X;
-        Item.Y = snapped.Y;
-        MoveTo(snapped);
-        Save();
+        _manager.KeepOnScreen(this, _manager.Snap(this));
     }
 
     public void MoveTo(Point position)
     {
-        Item.X = position.X;
-        Item.Y = position.Y;
-        Left = position.X - Shadow;
-        Top = position.Y - Shadow;
+        var shadow = Shadow * _scale * DpiScale();
+        SetWindowPos(Handle, 0, (int)Math.Round(position.X - shadow), (int)Math.Round(position.Y - shadow), 0, 0, 0x0015);
+        PlaceGlass();
+    }
+
+    internal void RestorePosition()
+    {
+        if (Item.PixelPosition) MoveTo(new Point(Item.X, Item.Y));
     }
 
     private static bool IsInteractive(DependencyObject? node)
@@ -324,7 +422,18 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
         return false;
     }
 
-    private double DpiScale() => PresentationSource.FromVisual(this)?.CompositionTarget?.TransformToDevice.M11 ?? 1;
+    internal double DpiScale() => Handle == 0 ? SystemScale : Math.Max(96, Displays.GetDpiForWindow(Handle)) / 96d;
+    internal static double SystemScale => GetDpiForSystem() / 96d;
+
+    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+    {
+        base.OnDpiChanged(oldDpi, newDpi);
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            if (IsVisible && !IsMoving) _manager.KeepOnScreen(this);
+            PlaceGlass();
+        });
+    }
 
     protected override void OnSourceInitialized(EventArgs e)
     {
@@ -400,6 +509,13 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetCursorPos(out NativePoint point);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForSystem();
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern nint FindWindow(string className, string? windowName);

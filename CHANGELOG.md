@@ -3,8 +3,6 @@
 ## 1.2.0 (2026-12-17)
 
 ### Added
-- Stage mode (off by default): the front window in the middle, up to six others as live thumbnails on one edge; swap, group, and leave to put every window back. A recovery file restores windows after a crash.
-- Voice control (off by default, `Alt+Shift+V`): offline Windows speech recognition with a closed list of phrases built from your apps; microphone shown on the island.
 - Theme Studio with live preview, undo and a contrast check; 8 new themes.
 - Tray icon rules (always, list only, only when it changes) and a search box in the tray card.
 - Dock spacers and separators, and running-app mark styles (dot, line, glow, dots per window, none).
@@ -16,7 +14,9 @@
 
 ### Changed after testing
 - The per-app speaker badge was removed (Abbas: not wanted).
-- The macOS Big Sur icon pack is the default look for 44 well-known programs on the dock (Settings, "macOS Big Sur icon pack"; a custom icon always wins). Every other program's own icon gets the same rounded macOS tile.
+- Refined GoldenGate window controls and app icons, categorized menus and Settings, and removed Stage Mode, Voice Control, Radial Menu and notification replies.
+- GoldenGate and GoldenGateDark follow the effective theme across the dock and app surfaces. The full-color app art is deduplicated and includes the Start icon, with Big Sur as a fallback and custom icons taking precedence. Unmatched app artwork uses transparent edges.
+- Added a Shutdown widget, Cast and Project shortcuts, paired Bluetooth status, direct weather-city controls, and desktop-widget resizing. Updated dock clocks, brightness dragging, desktop music and lyrics, and glass Settings with a language dropdown and WallpapersWide links. Built-in generated wallpaper scenes were removed.
 - The Start menu opens on all apps; Back shows the pinned ones.
 - Recent apps can be removed one by one from the icon's right-click menu.
 - Tests, the self-check and the performance probe run on their own data folder (`DOCKHAVEN_DATA`); before, they overwrote the real settings.

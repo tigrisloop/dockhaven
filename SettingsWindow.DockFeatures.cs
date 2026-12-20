@@ -10,26 +10,18 @@ public partial class SettingsWindow
     internal Func<IEnumerable<DockApp>>? DockApps { get; init; }
     private IReadOnlyDictionary<string, string>? _pendingIcons;
 
-    private static void PopulateEffectPicker(System.Windows.Controls.WrapPanel panel, string? value, Action<string> changed)
+    private void InitEffectPicker()
     {
-        panel.Children.Clear();
-        var active = EffectsLayer.ReadKinds(value);
-        foreach (var kind in EffectsLayer.Kinds)
+        foreach (var kind in EffectsLayer.Kinds.Prepend("off"))
         {
-            var toggle = new System.Windows.Controls.CheckBox
-            {
-                Tag = kind, IsChecked = active.Contains(kind), Margin = new Thickness(0, 5, 14, 5)
-            };
+            var item = new ComboBoxItem { Tag = kind };
             var key = "DockEffect" + char.ToUpperInvariant(kind[0]) + kind[1..];
-            toggle.SetBinding(System.Windows.Controls.ContentControl.ContentProperty, new System.Windows.Data.Binding($"[{key}]") { Source = UiText.Current });
-            toggle.Checked += (_, _) => changed(ReadEffects(panel));
-            toggle.Unchecked += (_, _) => changed(ReadEffects(panel));
-            panel.Children.Add(toggle);
+            item.SetBinding(ContentControl.ContentProperty, new System.Windows.Data.Binding($"[{key}]") { Source = UiText.Current });
+            DockEffectPicker.Items.Add(item);
         }
     }
 
-    private static string ReadEffects(System.Windows.Controls.WrapPanel panel) => EffectsLayer.SaveKinds(panel.Children
-        .OfType<System.Windows.Controls.CheckBox>().Where(toggle => toggle.IsChecked == true).Select(toggle => (string)toggle.Tag));
+    private static string SelectedEffect(string? value) => EffectsLayer.ReadKinds(value).FirstOrDefault() ?? "off";
 
     private void InitTimeFormat()
     {

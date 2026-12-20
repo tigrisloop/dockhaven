@@ -13,39 +13,34 @@ namespace Dockhaven.Services;
 public sealed class EffectsLayer : Grid
 {
     internal static readonly string[] Kinds = ["snow", "fireworks", "rays", "rain", "confetti", "fireflies", "stars", "bubbles", "comets"];
-    private readonly Dictionary<string, DockParticleEffect> _layers = [];
+    private DockParticleEffect? _effect;
+    private string _kind = "off";
 
     public EffectsLayer() => IsHitTestVisible = false;
 
-    internal static IEnumerable<string> ReadKinds(string? value) => Kinds.Intersect((value ?? "").Split(','));
+    internal static IEnumerable<string> ReadKinds(string? value) =>
+        (value ?? "").Split(',').Select(kind => kind.Trim()).Where(kind => Kinds.Contains(kind)).Take(1);
 
-    internal static string SaveKinds(IEnumerable<string> kinds)
-    {
-        var value = string.Join(',', Kinds.Intersect(kinds));
-        return value.Length > 0 ? value : "off";
-    }
+    internal static string SaveKinds(IEnumerable<string> kinds) => kinds.FirstOrDefault(Kinds.Contains) ?? "off";
 
     public void SetKind(string? value, bool allowed)
     {
-        // Without animation (Windows reduced motion, battery saver, full screen, hidden dock) no effect is shown.
-        var active = allowed ? ReadKinds(value).ToHashSet() : [];
-        foreach (var name in _layers.Keys.Except(active).ToArray())
+        var kind = allowed ? SaveKinds(ReadKinds(value)) : "off";
+        if (kind == _kind) return;
+        _kind = kind;
+        if (kind == "off")
         {
-            var layer = _layers[name];
-            layer.SetKind("off");
-            Children.Remove(layer);
-            _layers.Remove(name);
+            _effect?.SetKind(kind);
+            if (_effect is not null) Children.Remove(_effect);
+            _effect = null;
+            return;
         }
-        foreach (var name in active)
+        if (_effect is null)
         {
-            if (!_layers.TryGetValue(name, out var layer))
-            {
-                layer = new DockParticleEffect();
-                _layers.Add(name, layer);
-                Children.Add(layer);
-                layer.SetKind(name);
-            }
+            _effect = new DockParticleEffect();
+            Children.Add(_effect);
         }
+        _effect.SetKind(kind);
     }
 }
 

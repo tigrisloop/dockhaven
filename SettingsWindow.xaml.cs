@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -24,7 +25,6 @@ public partial class SettingsWindow : Window
     private HwndSource? _source;
     private readonly List<string> _widgetOrder;
     private readonly HashSet<string> _hiddenWidgets;
-    private readonly DockPreview _preview = new();
 
     public SettingsWindow(ApplicationPreferences preferences)
     {
@@ -32,31 +32,34 @@ public partial class SettingsWindow : Window
         _applied = preferences.Current;
         InitializeComponent();
         foreach (var (language, info) in UiText.Languages)
-        {
-            var radio = new System.Windows.Controls.RadioButton
-            {
-                GroupName = "Language", Content = info.Name, Tag = language, Style = (Style)FindResource("SettingsListChoice"),
-                HorizontalContentAlignment = HorizontalAlignment.Left
-            };
-            System.Windows.Automation.AutomationProperties.SetName(radio, info.Name);
-            LanguageGrid.Children.Add(radio);
-        }
+            LanguageBox.Items.Add(new ComboBoxItem { Tag = language, Content = info.Name });
+        InitEffectPicker();
         InitTimeFormat();
         InitAbout();
-        // The About panel and the clock-style examples are built in code, so they are rebuilt when the language changes.
+        var app = (App)Application.Current;
+        (Panel Host, AppOptionsPanel.Section Section)[] options =
+        [
+            (GeneralOptionsHost, AppOptionsPanel.Section.General),
+            (DockOptionsHost, AppOptionsPanel.Section.Dock),
+            (WidgetOptionsHost, AppOptionsPanel.Section.Widgets),
+            (PrayerOptionsHost, AppOptionsPanel.Section.Prayer),
+            (AboutOptionsHost, AppOptionsPanel.Section.About)
+        ];
+        foreach (var (host, section) in options)
+            host.Children.Add(new AppOptionsPanel(app, section));
         System.ComponentModel.PropertyChangedEventHandler languageChanged = (_, _) =>
         {
             AboutPanel.Children.Clear();
             InitAbout();
             FillClockCities();
             FillClockStyleExamples();
+            foreach (var (host, _) in options)
+            {
+                foreach (AppOptionsPanel panel in host.Children) panel.Rebuild();
+            }
         };
         Services.UiText.Current.PropertyChanged += languageChanged;
         Closed += (_, _) => Services.UiText.Current.PropertyChanged -= languageChanged;
-        // The options that used to live only in the compact settings window.
-        var app = (App)Application.Current;
-        AppOptionsTab.Header = app.T("App options", "خيارات التطبيق");
-        AppOptionsScroll.Content = new AppOptionsPanel(app) { Margin = (Thickness)FindResource("SettingsPageInset") };
         _preferences.Changed += Preferences_Changed;
         Closed += (_, _) =>
         {
@@ -69,7 +72,6 @@ public partial class SettingsWindow : Window
         _widgetOrder = [];
         _hiddenWidgets = [];
         BuildStylePicker();
-        PreviewHost.Child = _preview;
         AddRowHelp();
         LoadControls(_applied);
         InitWallpaperLibrary();
@@ -175,16 +177,13 @@ public partial class SettingsWindow : Window
         ShowPlugins(settings);
         ShowHotCorners();
         ShowLowBattery();
-        ShowRadial();
         ShowProfiles();
         ShowMcp();
-        ShowAskAi();
         ShowLens();
         BatterySaverAutoToggle.IsChecked = settings.BatterySaverAuto;
         DockhavenStartChoice.IsChecked = !settings.UseWindowsStart;
         WindowsStartChoice.IsChecked = settings.UseWindowsStart;
-        RecentStartToggle.IsChecked = settings.ShowRecentStartApps;
-        PopulateEffectPicker(DockEffectPicker, settings.DockEffect, _ => PreferenceEdited(this, new RoutedEventArgs()));
+        DockEffectPicker.SelectedValue = SelectedEffect(settings.DockEffect);
         DesktopFilterToggle.IsChecked = settings.CurrentDesktopOnly;
         _pendingIcons = null;
         DropOnItemsToggle.IsChecked = settings.DropOnDockItems;
@@ -222,7 +221,6 @@ public partial class SettingsWindow : Window
         UpdateOpacityLabel();
         UpdateGenieAvailability();
         _initializing = wasInitializing;
-        UpdatePreview();
     }
 
     /// <summary>The genie effect needs animations: without them its switch would be on but do nothing.</summary>
@@ -239,13 +237,6 @@ public partial class SettingsWindow : Window
         var magnifyOn = MagnifyToggle.IsChecked == true && MagnifyToggle.IsEnabled;
         MagnifyNote.Visibility = magnifyOn ? Visibility.Visible : Visibility.Collapsed;
         MagnifyNoteText.Text = UiText.Get("MagnifyNote");
-    }
-
-    /// <summary>The dock picture follows the controls (not the saved settings) on every edit.</summary>
-    private void UpdatePreview(bool showMagnify = false)
-    {
-        var settings = ReadSelection();
-        _preview.Show(settings, settings.WidgetOptions.VisibleWidgets.Count(), showMagnify);
     }
 
     /// <summary>
@@ -343,7 +334,7 @@ public partial class SettingsWindow : Window
         return now with
         {
             Theme = Pick(LightTheme.IsChecked == true ? AppTheme.Light : AppTheme.Dark, shown.Theme, now.Theme),
-            Language = Pick(LanguageGrid.Children.OfType<System.Windows.Controls.RadioButton>().FirstOrDefault(r => r.IsChecked == true && r.Tag is AppLanguage)?.Tag as AppLanguage? ?? AppLanguage.English, shown.Language, now.Language),
+            Language = Pick(LanguageBox.SelectedValue as AppLanguage? ?? AppLanguage.English, shown.Language, now.Language),
             Position = Pick(RightPosition.IsChecked == true ? DockPosition.Right : CenterPosition.IsChecked == true ? DockPosition.Center : DockPosition.Left, shown.Position, now.Position),
             Edge = Pick(EdgeTop.IsChecked == true ? DockEdge.Top : EdgeLeft.IsChecked == true ? DockEdge.Left : EdgeRight.IsChecked == true ? DockEdge.Right : DockEdge.Bottom, shown.Edge, now.Edge),
             WidgetPlacement = Pick(WidgetsDockLeft.IsChecked == true ? WidgetPlacement.DockLeft : WidgetsDockRight.IsChecked == true ? WidgetPlacement.DockRight : WidgetPlacement.TopBar, shown.WidgetPlacement, now.WidgetPlacement),
@@ -365,8 +356,7 @@ public partial class SettingsWindow : Window
             BatterySaver = Pick(BatterySaverToggle.IsChecked == true, shown.BatterySaver, now.BatterySaver),
             BatterySaverAuto = Pick(BatterySaverAutoToggle.IsChecked == true, shown.BatterySaverAuto, now.BatterySaverAuto),
             UseWindowsStart = Pick(WindowsStartChoice.IsChecked == true, shown.UseWindowsStart, now.UseWindowsStart),
-            ShowRecentStartApps = Pick(RecentStartToggle.IsChecked == true, shown.ShowRecentStartApps, now.ShowRecentStartApps),
-            DockEffect = Pick(ReadEffects(DockEffectPicker), EffectsLayer.SaveKinds(EffectsLayer.ReadKinds(shown.DockEffect)), now.DockEffect),
+            DockEffect = Pick((string?)DockEffectPicker.SelectedValue ?? "off", SelectedEffect(shown.DockEffect), now.DockEffect),
             CurrentDesktopOnly = Pick(DesktopFilterToggle.IsChecked == true, shown.CurrentDesktopOnly, now.CurrentDesktopOnly),
             CustomIcons = _pendingIcons ?? now.CustomIcons,
             DropOnDockItems = Pick(DropOnItemsToggle.IsChecked == true, shown.DropOnDockItems, now.DropOnDockItems),
@@ -588,34 +578,7 @@ public partial class SettingsWindow : Window
             || (_startupAvailable && StartupToggle.IsChecked != _startupEnabled);
     }
 
-    /// <summary>Chooses a language in the list (it is applied with Apply, like every other option).</summary>
-    internal void SelectLanguage(AppLanguage language)
-    {
-        foreach (var radio in LanguageGrid.Children.OfType<System.Windows.Controls.RadioButton>())
-            radio.IsChecked = radio.Tag is AppLanguage tag && tag == language;
-    }
-
-    private void LanguageSearch_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
-    {
-        var shown = 0;
-        foreach (var radio in LanguageGrid.Children.OfType<System.Windows.Controls.RadioButton>())
-        {
-            var match = radio.Tag is AppLanguage tag && LanguageSearch.Matches(UiText.Languages[tag], LanguageSearchBox.Text);
-            radio.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
-            if (match) shown++;
-        }
-        LanguageNone.Visibility = shown == 0 ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    // The list scrolls itself; at its top or bottom the wheel goes on to the page.
-    private void LanguageScroll_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
-    {
-        var atEnd = e.Delta > 0 ? LanguageScroll.VerticalOffset <= 0 : LanguageScroll.VerticalOffset >= LanguageScroll.ScrollableHeight;
-        if (!atEnd) return;
-        e.Handled = true;
-        var wheel = new System.Windows.Input.MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = UIElement.MouseWheelEvent, Source = sender };
-        ((UIElement)LanguageScroll.Parent).RaiseEvent(wheel);
-    }
+    internal void SelectLanguage(AppLanguage language) => LanguageBox.SelectedValue = language;
 
     private void PreferenceEdited(object sender, RoutedEventArgs e)
     {
@@ -623,7 +586,6 @@ public partial class SettingsWindow : Window
         UpdateGenieAvailability();
         SaveStatus.Visibility = Visibility.Collapsed;
         UpdateApplyState();
-        UpdatePreview(showMagnify: ReferenceEquals(e.OriginalSource, MagnifyToggle) && MagnifyToggle.IsChecked == true);
     }
 
     private void MagnifySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -632,7 +594,6 @@ public partial class SettingsWindow : Window
         UpdateGenieAvailability();
         SaveStatus.Visibility = Visibility.Collapsed;
         UpdateApplyState();
-        UpdatePreview(showMagnify: true);
     }
 
     private void UpdateApplyState() => ApplyButton.IsEnabled = HasEdits() || _preferences.LoadError is not null;
@@ -734,8 +695,7 @@ public partial class SettingsWindow : Window
         var own = DesktopWallpapers.For(settings.DesktopWallpapers, id);
         DesktopWallpaperStatus.Text = id is null ? UiText.Get("DesktopWallpaperUnknown")
             : own is null ? UiText.Format("DesktopWallpaperNormal", which)
-            : UiText.Format("DesktopWallpaperOwn", which, WallpaperKinds.SceneId(own) is { } scene ? UiText.Get("Scene_" + scene) : System.IO.Path.GetFileName(own));
-        FillScenePicker(own);
+            : UiText.Format("DesktopWallpaperOwn", which, System.IO.Path.GetFileName(own));
         DesktopWallpaperChoose.IsEnabled = id is not null;
         DesktopWallpaperClear.IsEnabled = own is not null;
     }
@@ -750,21 +710,6 @@ public partial class SettingsWindow : Window
         };
         if (dialog.ShowDialog(this) != true) return;
         SaveDesktopWallpaper(id, dialog.FileName);
-    }
-
-    /// <summary>Fills the scene list once (names in the current language) and starts on the one this desktop already uses.</summary>
-    private void FillScenePicker(string? current)
-    {
-        if (ScenePicker.Items.Count == 0)
-            foreach (var id in Scenes.Ids) ScenePicker.Items.Add(new System.Windows.Controls.ComboBoxItem { Content = UiText.Get("Scene_" + id), Tag = id });
-        ScenePicker.SelectedItem = ScenePicker.Items.OfType<System.Windows.Controls.ComboBoxItem>().FirstOrDefault(item => (string?)item.Tag == WallpaperKinds.SceneId(current)) ?? ScenePicker.Items[0];
-        SceneUse.IsEnabled = VirtualDesktops.CurrentId() is not null;
-    }
-
-    private void SceneUse_Click(object sender, RoutedEventArgs e)
-    {
-        if (VirtualDesktops.CurrentId() is not { } id || ScenePicker.SelectedItem is not System.Windows.Controls.ComboBoxItem { Tag: string scene }) return;
-        SaveDesktopWallpaper(id, WallpaperKinds.ScenePrefix + scene);
     }
 
     private void DesktopWallpaperClear_Click(object sender, RoutedEventArgs e)

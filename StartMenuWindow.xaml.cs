@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using Dockhaven.Models;
@@ -19,7 +20,16 @@ namespace Dockhaven;
 public partial class StartMenuWindow : Window
 {
     internal sealed record Entry(string Name, Action Open, string? Id = null, ImageSource? Icon = null,
-        string? Aliases = null, Geometry? Glyph = null, string? Target = null, string? Kind = null);
+        string? Aliases = null, Geometry? Glyph = null, string? Target = null, string? Kind = null)
+    {
+        public string Letter => AppLetter(Name);
+    }
+
+    internal static string AppLetter(string name)
+    {
+        var label = name.TrimStart();
+        return label.Length > 0 && char.IsLetter(label[0]) ? StringInfo.GetNextTextElement(label).ToUpper(CultureInfo.CurrentCulture) : "#";
+    }
     private enum View { Home, All, Recent }
 
     /// <summary>The saved workspaces, found by name or by typing "workspace"; read at every search so a new one shows at once.</summary>
@@ -320,8 +330,11 @@ public partial class StartMenuWindow : Window
                 ? _apps.FirstOrDefault(app => app.Id == id)
                 : _favorites.FirstOrDefault(app => app.Name == item.Name)).OfType<Entry>().ToArray()
             : [];
+        var pinned = StartPins.Keys.Select(id => _apps.FirstOrDefault(app => string.Equals(app.Id, id, StringComparison.OrdinalIgnoreCase)))
+            .OfType<Entry>().Concat(_favorites).DistinctBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
         var home = !searching && _view == View.Home;
-        AllApps.Visibility = searching || _view == View.All ? Visibility.Collapsed : Visibility.Visible;
+        var browseList = !searching && (_view == View.All || (home && pinned.Length == 0));
+        AllApps.Visibility = searching || browseList ? Visibility.Collapsed : Visibility.Visible;
         Back.Visibility = home || searching ? Visibility.Collapsed : Visibility.Visible;
         RecentPanel.Visibility = home && recent.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         RecentApps.Visibility = home && recent.Length > RecommendedCount ? Visibility.Visible : Visibility.Collapsed;
@@ -331,22 +344,28 @@ public partial class StartMenuWindow : Window
         {
             View.Recent => "StartRecent",
             View.All => "StartAllApps",
-            _ => _favorites.Length > 0 ? "StartPinned" : "StartAllApps"
+            _ => pinned.Length > 0 ? "StartPinned" : "StartAllApps"
         });
         // Pinned apps are a grid of big icons; search results, all apps and recent apps are a list.
-        var tiles = home && _favorites.Length > 0;
+        var tiles = home && pinned.Length > 0;
         if (tiles != _tiles)
         {
             _tiles = tiles;
             Results.ItemsPanel = (ItemsPanelTemplate)FindResource(tiles ? "TilePanel" : "RowPanel");
             Results.ItemTemplate = (DataTemplate)FindResource(tiles ? "TileTemplate" : "RowTemplate");
         }
-        Results.ItemsSource = searching
+        var entries = searching
             ? WorkspaceEntries().Concat(_settings.Where(entry => entry.Kind is null || query.Length >= 2)).Concat(_favorites).Concat(_apps)
                 .Select(entry => (Entry: entry, Rank: Rank(entry, query))).Where(hit => hit.Rank >= 0)
                 .OrderBy(hit => hit.Rank).Select(hit => hit.Entry).DistinctBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase).ToArray()
-            : _view == View.Recent ? recent : _view == View.All ? _apps
-                : _favorites.Length == 0 ? _apps : _favorites;
+            : _view == View.Recent ? recent : browseList ? _apps : pinned;
+        if (browseList)
+        {
+            var grouped = new ListCollectionView(entries);
+            grouped.GroupDescriptions.Add(new PropertyGroupDescription(nameof(Entry.Letter)));
+            Results.ItemsSource = grouped;
+        }
+        else Results.ItemsSource = entries;
         Empty.Visibility = Results.Items.Count == 0 && (searching || AppList.Cached is not null) ? Visibility.Visible : Visibility.Collapsed;
         Results.SelectedIndex = searching && Results.Items.Count > 0 ? 0 : -1;
     }
@@ -427,12 +446,19 @@ public partial class StartMenuWindow : Window
             var pinned = _isPinned?.Invoke(pinTarget) == true;
             Add(pinned ? "AppGridPinned" : "AppGridPin", () => pin(pinTarget, entry.Name), !pinned);
         }
-        if (entry.Id is { } id && StartPins.ContainsKey(id))
+        if (entry.Id is { Length: > 0 } id)
         {
             var app = (App)Application.Current;
-            var unpin = new MenuItem { Header = app.T("Unpin from Start", "إلغاء التثبيت من ابدأ") };
-            unpin.Click += (_, _) => { app.Change(() => StartPins.Remove(id)); Refresh(); };
-            menu.Items.Add(unpin);
+            var pinned = StartPins.ContainsKey(id);
+            Add(pinned ? "StartUnpinApp" : "StartPinApp", () =>
+            {
+                app.Change(() =>
+                {
+                    if (pinned) StartPins.Remove(id);
+                    else StartPins[id] = entry.Name;
+                });
+                Refresh();
+            });
         }
         OpenContextMenu(menu, anchor);
         return menu;
@@ -470,7 +496,8 @@ public partial class StartMenuWindow : Window
             if (_closed || !image.IsLoaded || !ReferenceEquals(image.DataContext, entry)) return;
             if (!Icons.TryGetValue(key, out var icon))
             {
-                icon = await Task.Run(() => NotificationApps.LoadIcon(id, pixels, exact: true));
+                var packTarget = entry.Target ?? id;
+                icon = await Task.Run(() => MacIconPack.Find(packTarget, pixels) ?? NotificationApps.LoadIcon(id, pixels, exact: true));
                 if (Icons.Count >= 160) Icons.Clear();
                 Icons[key] = icon;
             }

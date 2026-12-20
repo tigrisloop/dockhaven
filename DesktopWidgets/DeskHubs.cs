@@ -290,7 +290,7 @@ internal sealed class MediaHub : HubBase
     private int _version;
     private readonly List<GlobalSystemMediaTransportControlsSession> _watched = [];
     private string? _lastPlayed;
-    private string? _artKey;
+    private (string Player, string Title, string Artist, string Album)? _artKey;
     private string? _artSignature;
 
     public string Title { get; private set; } = "";
@@ -423,11 +423,19 @@ internal sealed class MediaHub : HubBase
             if (PositionAt > DateTime.UtcNow) PositionAt = DateTime.UtcNow;
             // Browsers send their logo first and the real cover a moment later for the same song:
             // read the cover on every change, and once more shortly after a new song.
-            var key = $"{Title}|{Artist}|{properties?.AlbumTitle}";
+            var key = (session.SourceAppUserModelId, Title, Artist, Album);
             var newSong = key != _artKey;
             _artKey = key;
-            await LoadArtAsync(properties?.Thumbnail, version, newSong);
-            if (newSong && version == _version)
+            if (newSong)
+            {
+                Art = null;
+                _artSignature = null;
+                ArtColor = Color.FromRgb(0x5E, 0x3A, 0x8C);
+                Raise();
+            }
+            await LoadArtAsync(properties?.Thumbnail, version);
+            if (version != _version) return;
+            if (newSong)
             {
                 var again = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(2) };
                 again.Tick += (_, _) =>
@@ -441,7 +449,9 @@ internal sealed class MediaHub : HubBase
         catch (Exception ex) when (ex is COMException or InvalidOperationException or UnauthorizedAccessException)
         {
             if (version != _version) return;
-            Title = Artist = "";
+            Title = Artist = Album = App = "";
+            Art = null;
+            _artKey = null;
         }
         Raise();
     }
@@ -459,15 +469,9 @@ internal sealed class MediaHub : HubBase
         return name.Length > 0 ? char.ToUpper(name[0], CultureInfo.CurrentCulture) + name[1..] : name;
     }
 
-    private async Task LoadArtAsync(Windows.Storage.Streams.IRandomAccessStreamReference? reference, int version, bool newSong)
+    private async Task LoadArtAsync(Windows.Storage.Streams.IRandomAccessStreamReference? reference, int version)
     {
-        if (reference is null)
-        {
-            if (!newSong) return;
-            Art = null;
-            _artSignature = null;
-            return;
-        }
+        if (reference is null) return;
         try
         {
             using var winStream = await reference.OpenReadAsync();
@@ -491,7 +495,7 @@ internal sealed class MediaHub : HubBase
         }
         catch (Exception ex) when (ex is COMException or IOException or NotSupportedException or InvalidOperationException or FileFormatException)
         {
-            Art = null;
+            if (version == _version) Art = null;
         }
     }
 

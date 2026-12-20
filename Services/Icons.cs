@@ -11,10 +11,11 @@ internal static class Icons
 {
     private static readonly Dictionary<string, ImageSource?> Cache = new(StringComparer.OrdinalIgnoreCase);
 
-    internal static ImageSource? Get(string target)
+    internal static ImageSource? Get(string target, int pixels = 128)
     {
-        if (MacIconPack.Find(target) is { } pack) return pack;
-        if (Cache.TryGetValue(target, out var stored)) return stored;
+        if (MacIconPack.Find(target, pixels) is { } pack) return pack;
+        var cacheKey = target + "|" + pixels;
+        if (Cache.TryGetValue(cacheKey, out var stored)) return stored;
         if (Cache.Count >= 128) Cache.Clear();
         ImageSource? source = InstalledApp.IsShellTarget(target) ? ApplicationIconProvider.GetForFile(target) : BrandIcons.ForProgram(target);
         if (Path.IsPathFullyQualified(target) && File.Exists(target)
@@ -27,7 +28,7 @@ internal static class Icons
             }
             finally { DestroyIcon(info.Icon); }
         }
-        Cache[target] = source;
+        Cache[cacheKey] = source;
         return source;
     }
 

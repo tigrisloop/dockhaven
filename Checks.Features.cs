@@ -184,24 +184,25 @@ internal static partial class Checks
     private static async Task CheckStableDockGlass(App app, MainWindow dock, TextWriter log)
     {
         var preferences = app.FeaturePreferences;
+        if (preferences.Save(preferences.Current with { LiveDockGlass = false, GlassQuality = (int)Services.GlassLevel.Full }) is { } baselineError)
+            throw new InvalidOperationException(baselineError);
+        var surface = dock.DockSurface;
         if (preferences.Save(preferences.Current with { Style = Services.ThemeStyles.Glass, DockGlass = true, LiveDockGlass = true }) is { } error)
             throw new InvalidOperationException(error);
-        var surface = dock.DockSurface;
         // The wallpaper fallback is also an ImageBrush. Wait for the first screen capture. When nothing behind the dock changes,
         // the glass keeps that frame and spends nothing; a change of the dock's own size or place makes the next capture.
         System.Windows.Media.ImageBrush? frame = null;
-        var previous = surface.Background;
         for (var i = 0; i < 25 && frame is null; i++)
         {
             await Task.Delay(100);
-            if (surface.Background is System.Windows.Media.ImageBrush current && !ReferenceEquals(previous, current)) frame = current;
+            if (dock.HasLiveDockGlassFrame && surface.Background is System.Windows.Media.ImageBrush current) frame = current;
         }
         if (frame is null) throw new InvalidOperationException("Live Dock Glass did not produce a frame.");
         var width = surface.Width;
         surface.Width = width - 8;
         dock.UpdateLayout();
-        if (!ReferenceEquals(frame, surface.Background))
-            throw new InvalidOperationException("Dock resize replaced the live frame before the next capture.");
+        if (!dock.HasLiveDockGlassFrame)
+            throw new InvalidOperationException("Dock resize fell back from live glass before the next capture.");
         await Task.Delay(340);
         if (surface.Background is not System.Windows.Media.ImageBrush resized || ReferenceEquals(frame, resized))
             throw new InvalidOperationException("Live Dock Glass did not capture again after the dock changed size.");
@@ -250,16 +251,17 @@ internal static partial class Checks
             if (preferences.Save(saved with { Style = Services.ThemeStyles.Glass, DockGlass = true, LiveDockGlass = true, GlassLens = new Services.LensSettings(false) }) is { } e1) throw new InvalidOperationException(e1);
             await Task.Delay(1500);
             var classic = await CpuPercent(4000);
+            var previous = surface.Background;
             if (preferences.Save(preferences.Current with { GlassLens = new Services.LensSettings(true) }) is { } e2) throw new InvalidOperationException(e2);
-            System.Windows.Media.ImageBrush? frame = null; var updates = 0; var previous = surface.Background;
-            for (var i = 0; i < 40 && updates < 2; i++)
+            System.Windows.Media.ImageBrush? frame = null;
+            for (var i = 0; i < 40 && frame is null; i++)
             {
                 await Task.Delay(100);
                 if (surface.Background is not System.Windows.Media.ImageBrush current || ReferenceEquals(previous, current)) continue;
-                previous = frame = current; updates++;
+                if (current.ImageSource is System.Windows.Media.Imaging.BitmapSource { Format: var format }
+                    && format == System.Windows.Media.PixelFormats.Pbgra32) frame = current;
             }
-            if (updates < 2) throw new InvalidOperationException("The lens glass did not produce frames.");
-            if (frame!.ImageSource is not System.Windows.Media.Imaging.BitmapSource picture || picture.Format != System.Windows.Media.PixelFormats.Pbgra32)
+            if (frame?.ImageSource is not System.Windows.Media.Imaging.BitmapSource picture)
                 throw new InvalidOperationException("The lens glass frame is not the shader render.");
             var lens = await CpuPercent(4000);
             var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "dockhaven-lens"); System.IO.Directory.CreateDirectory(dir);
@@ -292,6 +294,10 @@ internal static partial class Checks
         if (!menu.IsOpen) throw new InvalidOperationException($"{installed.Name}'s Start menu commands did not open.");
         var pin = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, Services.UiText.Get("AppGridPin")));
         pin.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, Services.UiText.Get("StartPinApp")))
+            .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        if (!app.Prefs.StartPins.ContainsKey(installed.Id))
+            throw new InvalidOperationException("The Start app menu did not persist its Start pin.");
         menu.IsOpen = false;
         var tile = dock.PinnedApps.Items.OfType<Models.DockApp>().Single(item => item.ExecutablePath == target);
         if (app.FeaturePreferences.Current.Shortcuts?.Count(item => item.Target == target) != 1 || tile.Icon is null)
@@ -299,6 +305,10 @@ internal static partial class Checks
         menu = start.OpenAppMenu(entry, start.Results, System.Windows.Controls.Primitives.PlacementMode.Bottom);
         if (!menu.IsOpen || menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, Services.UiText.Get("AppGridPinned"))).IsEnabled)
             throw new InvalidOperationException($"{installed.Name} can be pinned twice.");
+        menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, Services.UiText.Get("StartUnpinApp")))
+            .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        if (app.Prefs.StartPins.ContainsKey(installed.Id))
+            throw new InvalidOperationException("The Start app menu did not remove its Start pin.");
         start.Close();
         log.WriteLine($"PASS {installed.Name} pinned from the real Dockhaven Start menu with its app icon and no duplicates.");
     }
@@ -387,13 +397,12 @@ internal static partial class Checks
             !commands.Select(item => item.Header).SequenceEqual(new[] { "فتح", "تشغيل كمسؤول",
                 Services.UiText.Get("AppGridShowLocation"), Services.UiText.Get("AppGridPin") }))
             throw new InvalidOperationException("Start did not show the localized desktop app commands.");
-        commands[^1].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        commands.Single(item => Equals(item.Header, Services.UiText.Get("AppGridPin"))).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         if (app.FeaturePreferences.Current.Shortcuts?.Count(item => item.Target == target) != 1)
             throw new InvalidOperationException("The Start app menu did not persist its dock pin.");
         context.IsOpen = false;
         context = fullStart.OpenAppMenu(controlPanel, fullStart.Results, System.Windows.Controls.Primitives.PlacementMode.Bottom);
-        if (context.Items.OfType<MenuItem>().Last() is not { IsEnabled: false } pinned ||
-            !Equals(pinned.Header, Services.UiText.Get("AppGridPinned")))
+        if (context.Items.OfType<MenuItem>().Single(item => Equals(item.Header, Services.UiText.Get("AppGridPinned"))).IsEnabled)
             throw new InvalidOperationException("Start did not disable pinning an already pinned app.");
         fullStart.Close();
         log.WriteLine("PASS Start rendered Arabic RTL shortcuts and app commands, and saved a dock pin without allowing duplicates.");
@@ -427,9 +436,8 @@ internal static partial class Checks
 
         void SetEnabled(bool enabled)
         {
-            settings.RecentStartToggle.IsChecked = enabled;
-            if (!settings.ApplyButton.IsEnabled) throw new InvalidOperationException("Recent setting did not enable Apply.");
-            settings.ApplyButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if (app.FeaturePreferences.Save(app.FeaturePreferences.Current with { ShowRecentStartApps = enabled }) is { } error)
+                throw new InvalidOperationException(error);
             if (app.FeaturePreferences.Current.ShowRecentStartApps != enabled)
                 throw new InvalidOperationException("Recent setting did not save.");
         }

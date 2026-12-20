@@ -67,7 +67,7 @@ public partial class MainWindow
         if (changed) { SaveShortcuts(); UpdateRunningAppsDivider(); ResizeDockToContent(); }
     }
 
-    private void AddWorkspaceMenu(ContextMenu menu)
+    private void AddWorkspaceMenu(ItemCollection items)
     {
         var parent = Item(UiText.Get("Workspaces"), "IconApps");
         var save = Item(UiText.Get("WorkspaceSave"), "IconPlus");
@@ -93,6 +93,6 @@ public partial class MainWindow
             item.Items.Add(delete);
             parent.Items.Add(item);
         }
-        menu.Items.Add(parent);
+        items.Add(parent);
     }
 }

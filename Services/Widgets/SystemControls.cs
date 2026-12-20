@@ -334,34 +334,59 @@ public static class PowerMode
     private static readonly Guid BalancedId = Guid.Empty;
     private static readonly Guid PerformanceId = new("ded574b5-45a0-4f42-8737-46345c09c238");
 
+    private static readonly Guid LegacyBalancedId = new("3af9b8d9-7c97-431d-ad78-34a8bfea439f");
+
+    internal static Mode? FromOverlay(Guid overlay) =>
+        overlay == EfficiencyId ? Mode.Efficiency :
+        overlay == PerformanceId ? Mode.Performance :
+        overlay == BalancedId || overlay == LegacyBalancedId ? Mode.Balanced : null;
+
     public static Mode? Read()
     {
         try
         {
-            if (PowerGetEffectiveOverlayScheme(out var overlay) != 0) return null;
-            return overlay == EfficiencyId ? Mode.Efficiency : overlay == PerformanceId ? Mode.Performance : Mode.Balanced;
+            var result = BatteryStatus.Read() is { OnAc: false }
+                ? PowerGetUserConfiguredDCPowerMode(out var mode)
+                : PowerGetUserConfiguredACPowerMode(out mode);
+            return result == 0 ? FromOverlay(mode) : null;
         }
         catch (EntryPointNotFoundException)
         {
-            return null;
+            try { return PowerGetActualOverlayScheme(out var mode) == 0 ? FromOverlay(mode) : null; }
+            catch (EntryPointNotFoundException) { return null; }
         }
     }
 
     public static bool Set(Mode mode)
     {
+        var id = mode switch { Mode.Efficiency => EfficiencyId, Mode.Performance => PerformanceId, _ => BalancedId };
         try
         {
-            var id = mode switch { Mode.Efficiency => EfficiencyId, Mode.Performance => PerformanceId, _ => BalancedId };
-            return PowerSetActiveOverlayScheme(id) == 0;
+            return (BatteryStatus.Read() is { OnAc: false }
+                ? PowerSetUserConfiguredDCPowerMode(in id)
+                : PowerSetUserConfiguredACPowerMode(in id)) == 0;
         }
         catch (EntryPointNotFoundException)
         {
-            return false;
+            try { return PowerSetActiveOverlayScheme(id) == 0; }
+            catch (EntryPointNotFoundException) { return false; }
         }
     }
 
     [DllImport("powrprof.dll")]
-    private static extern uint PowerGetEffectiveOverlayScheme(out Guid overlay);
+    private static extern uint PowerGetUserConfiguredACPowerMode(out Guid mode);
+
+    [DllImport("powrprof.dll")]
+    private static extern uint PowerGetUserConfiguredDCPowerMode(out Guid mode);
+
+    [DllImport("powrprof.dll")]
+    private static extern uint PowerSetUserConfiguredACPowerMode(in Guid mode);
+
+    [DllImport("powrprof.dll")]
+    private static extern uint PowerSetUserConfiguredDCPowerMode(in Guid mode);
+
+    [DllImport("powrprof.dll")]
+    private static extern uint PowerGetActualOverlayScheme(out Guid overlay);
 
     [DllImport("powrprof.dll")]
     private static extern uint PowerSetActiveOverlayScheme(Guid overlay);

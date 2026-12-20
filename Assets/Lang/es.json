@@ -1674,6 +1674,10 @@
  "RecentAppsSectionName": "Aplicaciones recientes",
  "RecentAppsSwitch": "Mostrar las últimas 3 aplicaciones cerradas en el dock",
  "RecentAppsForget": "Eliminar de aplicaciones recientes",
- "MacIconPack": "Paquete de iconos de macOS Big Sur",
- "MacIconPackHelp": "Los programas conocidos utilizan su ícono redondeado estilo macOS Big Sur en el muelle. Apagado: los programas muestran su propio ícono. Un ícono que usted mismo eligió siempre gana."
+ "MacIconPack": "Paquete de iconos de GoldenGate",
+ "MacIconPackHelp": "Los programas conocidos utilizan su ícono redondeado estilo GoldenGate en el muelle. Apagado: los programas muestran su propio ícono. Un ícono que usted mismo eligió siempre gana.",
+ "CcBluetoothEmpty": "No hay dispositivos Bluetooth conectados",
+ "CcBluetoothUnavailable": "Dispositivos Bluetooth no disponibles",
+ "StartPinApp": "Anclar a Inicio",
+ "StartUnpinApp": "Desanclar de Inicio"
 }

@@ -32,7 +32,6 @@ public sealed class IslandWindow : Window
     private readonly TextBlock _now = Label(13, FontWeights.SemiBold);
     private readonly TextBlock _date = Label(12, FontWeights.Normal);
     private readonly TextBlock _ramadan = Label(12.5, FontWeights.SemiBold);
-    private readonly TextBlock _mic = Glyph("\uE720", 15);
     private readonly TextBlock _dua = Label(12, FontWeights.Normal);
     private readonly TextBlock _play = Glyph("", 16);
     private readonly Slider _volume = new() { Minimum = 0, Maximum = 100, Width = 190, VerticalAlignment = VerticalAlignment.Center };
@@ -81,12 +80,7 @@ public sealed class IslandWindow : Window
         _ramadan.Margin = new Thickness(12, 0, 0, 0);
         _ramadan.Visibility = Visibility.Collapsed;
         AutomationProperties.SetName(_ramadan, UiText.Get("RamadanTitle"));
-        _mic.Foreground = new SolidColorBrush(Color.FromRgb(0xFF, 0x45, 0x3A));
-        _mic.Margin = new Thickness(12, 0, 0, 0);
-        _mic.Visibility = Visibility.Collapsed;
-        AutomationProperties.SetName(_mic, UiText.Get("VoiceListening"));
-        AutomationProperties.SetLiveSetting(_mic, AutomationLiveSetting.Assertive);
-        foreach (UIElement item in new UIElement[] { _time, _mic, _ramadan, _song, _bell, _battery }) header.Children.Add(item);
+        foreach (UIElement item in new UIElement[] { _time, _ramadan, _song, _bell, _battery }) header.Children.Add(item);
 
         // Open panel: the player, the volume, the date.
         _now.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -152,11 +146,10 @@ public sealed class IslandWindow : Window
         _tick.Tick += (_, _) => { if (!SessionPause.Paused) Update(); };
         SizeChanged += (_, _) => Center();
         SourceInitialized += (_, _) => NoActivate();
-        Loaded += (_, _) => { VoiceControl.Shared.ListeningChanged += MicChanged; MicChanged(); Update(); _tick.Start(); StartMedia(); NotificationFeed.Shared.Changed += Bell; Bell(); };
+        Loaded += (_, _) => { Update(); _tick.Start(); StartMedia(); NotificationFeed.Shared.Changed += Bell; Bell(); };
         Closed += (_, _) =>
         {
             _tick.Stop();
-            VoiceControl.Shared.ListeningChanged -= MicChanged;
             NotificationFeed.Shared.Changed -= Bell;
             Detach();
         };
@@ -234,7 +227,6 @@ public sealed class IslandWindow : Window
         if (battery is not null) _battery.Text = (battery.Charging ? "⚡ " : "") + battery.Percent + "%";
     }
 
-    private void MicChanged() => Dispatcher.BeginInvoke(() => _mic.Visibility = VoiceControl.Shared.Listening ? Visibility.Visible : Visibility.Collapsed);
 
     private void ShowRamadan(DateTime now)
     {

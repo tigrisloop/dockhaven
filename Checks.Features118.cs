@@ -37,28 +37,4 @@ internal static partial class Checks
         }
     }
 
-    /// <summary>Every built-in 3D scene starts in the real wallpaper window (WebView2, WebGL) and draws a first frame.</summary>
-    private static async Task CheckScenes(TextWriter log)
-    {
-        var drawn = new List<string>();
-        try
-        {
-            foreach (var id in Scenes.Ids)
-            {
-                LiveWallpaper.Apply(false, null);
-                LiveWallpaper.Override = WallpaperKinds.ScenePrefix + id;
-                LiveWallpaper.Apply(true, null);
-                var shown = false;
-                for (var i = 0; i < 80 && !shown; i++) { await Task.Delay(250); shown = LiveWallpaper.FrameShown; }
-                if (!shown) throw new InvalidOperationException($"The scene '{id}' never drew a frame in the wallpaper window.");
-                drawn.Add(id);
-            }
-            log.WriteLine($"PASS All {drawn.Count} built-in 3D scenes drew a frame in the real wallpaper window ({string.Join(", ", drawn)}).");
-        }
-        finally
-        {
-            LiveWallpaper.Apply(false, null);
-            LiveWallpaper.Override = null;
-        }
-    }
 }

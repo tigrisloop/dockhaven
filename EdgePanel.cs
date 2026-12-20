@@ -1102,10 +1102,12 @@ public abstract class EdgePanel : Window
         return capsule;
     }
 
+    protected virtual bool IsMouseOverOwnedPopup => false;
+
     private void WatchOutsideClick()
     {
         var down = AnyButtonDown();
-        if (down && !_buttonWasDown && !IsMouseOver) Close(animated: true);
+        if (down && !_buttonWasDown && !IsMouseOver && !IsMouseOverOwnedPopup) Close(animated: true);
         _buttonWasDown = down;
     }
 

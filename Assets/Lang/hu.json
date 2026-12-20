@@ -1673,6 +1673,10 @@
  "RecentAppsSectionName": "Legutóbbi alkalmazások",
  "RecentAppsSwitch": "Az utolsó 3 bezárt alkalmazás megjelenítése a dokkon",
  "RecentAppsForget": "Eltávolítás a legutóbbi alkalmazások közül",
- "MacIconPack": "macOS Big Sur ikoncsomag",
- "MacIconPackHelp": "A jól ismert programok a macOS Big Sur stílusú lekerekített ikonjukat használják a dokkon. Ki: a programok saját ikonjukat mutatják. Egy ikon, amelyet magad választottál, mindig nyer."
+ "MacIconPack": "GoldenGate ikoncsomag",
+ "MacIconPackHelp": "A jól ismert programok a GoldenGate stílusú lekerekített ikonjukat használják a dokkon. Ki: a programok saját ikonjukat mutatják. Egy ikon, amelyet magad választottál, mindig nyer.",
+ "CcBluetoothEmpty": "No connected devices",
+ "CcBluetoothUnavailable": "Could not read devices",
+ "StartPinApp": "Pin to Start",
+ "StartUnpinApp": "Unpin from Start"
 }

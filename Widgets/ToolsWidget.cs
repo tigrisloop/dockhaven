@@ -35,8 +35,8 @@ public sealed class ToolsWidget : DockWidget
         return button;
     }
 
-    /// <summary>Windows key shortcuts (Win+V clipboard history, Win+. emoji panel).</summary>
-    private static void SendWinKey(byte key)
+    /// <summary>Opens a Windows shell shortcut.</summary>
+    internal static void SendWinKey(byte key)
     {
         keybd_event(0x5B, 0, 0, 0);
         keybd_event(key, 0, 0, 0);

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Dockhaven.Services;
 
 namespace Dockhaven.DesktopWidgets.Kinds;
@@ -7,6 +8,9 @@ namespace Dockhaven.DesktopWidgets.Kinds;
 internal sealed class LyricsDeskWidget : DeskWidget
 {
     private TextBlock _title = null!;
+    private Grid _header = null!;
+    private ContentControl _art = null!;
+    private (string Title, ImageSource? Art)? _shown;
     private StackPanel _body = null!;
     private Lyrics.Line[] _lines = [];
     private (string Title, string Artist, string Album)? _song;
@@ -18,15 +22,21 @@ internal sealed class LyricsDeskWidget : DeskWidget
     {
         _request++;
         _song = null;
+        _shown = null;
         _lines = [];
         _active = -1;
         _title = new TextBlock { Text = UiText.Get("MediaLyrics"), FontWeight = FontWeights.SemiBold,
             TextTrimming = TextTrimming.CharacterEllipsis };
         _body = new StackPanel();
+        _art = new ContentControl { Margin = new Thickness(0, 0, 8, 0), Visibility = Visibility.Collapsed };
+        _header = DeskUi.Grid(columns: "Auto,*");
+        _header.Children.Add(_art);
+        _header.Children.Add(DeskUi.At(_title, 0, 1));
+        _title.VerticalAlignment = VerticalAlignment.Center;
         ShowStatus(UiText.Get("MediaLyricsNone"));
         var root = new DockPanel();
-        DockPanel.SetDock(_title, Dock.Top);
-        root.Children.Add(_title);
+        DockPanel.SetDock(_header, Dock.Top);
+        root.Children.Add(_header);
         root.Children.Add(new ScrollViewer { Content = _body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             Margin = new Thickness(0, 6, 0, 0) });
         return root;
@@ -41,13 +51,26 @@ internal sealed class LyricsDeskWidget : DeskWidget
     protected override void OnDetach()
     {
         MediaHub.Instance.Unsubscribe(Tick);
-        _song = null;
         _request++;
+        _song = null;
+        _lines = [];
+        _active = -1;
+        ShowStatus(UiText.Get("MediaLyricsNone"));
     }
 
     public override void Tick()
     {
         var hub = MediaHub.Instance;
+        var current = (hub.Title, hub.HasMedia ? hub.Art : null);
+        if (_shown != current)
+        {
+            _shown = current;
+            _title.Text = hub.Title.Length > 0 ? hub.Title : UiText.Get("MediaLyrics");
+            _title.ToolTip = _title.Text;
+            _art.Visibility = hub.HasMedia ? Visibility.Visible : Visibility.Collapsed;
+            _art.Content = hub.HasMedia ? MusicWidget.Art(hub.Art, 36, 6) : null;
+            if (hub.HasMedia) Desk.FadeMedia(_header);
+        }
         if (!Lyrics.Enabled || !hub.HasMedia || hub.Title.Length == 0)
         {
             if (_song is not null)
@@ -55,7 +78,7 @@ internal sealed class LyricsDeskWidget : DeskWidget
                 _song = null;
                 _request++;
                 _lines = [];
-                _title.Text = UiText.Get("MediaLyrics");
+                _active = -1;
                 ShowStatus(UiText.Get("MediaLyricsNone"));
             }
             return;
@@ -65,7 +88,6 @@ internal sealed class LyricsDeskWidget : DeskWidget
         if (_song != song)
         {
             _song = song;
-            _title.Text = hub.Title;
             _lines = [];
             _active = -1;
             ShowStatus(UiText.Get("MediaLyricsSearching"));

@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Dockhaven.Tests;
 
-[Xunit.Collection("TimeFormat")]
+[Xunit.Collection("UiText")]
 public class ClockLayoutTests
 {
     private static double Time(string s) => s.Length * 10;
@@ -80,7 +80,7 @@ public class ClockLayoutTests
                     row.Children.Add(widget.View);
                     row.Children.Add(icon);
                     System.Windows.Point? position = null;
-                    for (var style = ClockLayout.Stacked; style <= ClockLayout.Dual; style++)
+                    for (var style = ClockLayout.Stacked; style <= ClockLayout.Minimal; style++)
                     {
                         TimeFormat.ClockStyle = style;
                         widget.UpdateClock(new DateTime(2026, 12, 14, 23, style, 30));
@@ -90,6 +90,24 @@ public class ClockLayoutTests
                         position ??= actual;
                         Assert.Equal(position.Value, actual);
                     }
+                    TimeFormat.ClockStyle = ClockLayout.Dual;
+                    widget.UpdateClock(new DateTime(2026, 12, 14, 23, 59, 30));
+                    var dualWidth = widget.View.Width;
+                    Assert.True(dualWidth > ClockLayout.TileWidth(TimeFormat.DateStyle));
+                    widget.UpdateClock(new DateTime(2026, 12, 15, 0, 0, 30));
+                    Assert.Equal(dualWidth, widget.View.Width);
+                    var dual = Assert.IsType<System.Windows.Controls.Grid>(
+                        Assert.IsType<System.Windows.Controls.Grid>(Assert.IsType<System.Windows.Controls.Button>(widget.View).Content).Children[1]);
+                    var local = Assert.IsType<System.Windows.Controls.StackPanel>(dual.Children[0]);
+                    var remote = Assert.IsType<System.Windows.Controls.StackPanel>(dual.Children[1]);
+                    static System.Windows.Controls.TextBlock Line(System.Windows.Controls.StackPanel zone, int index) =>
+                        Assert.IsType<System.Windows.Controls.TextBlock>(Assert.IsType<System.Windows.Controls.Viewbox>(zone.Children[index]).Child);
+                    Assert.Equal(Line(local, 1).FontSize, Line(remote, 1).FontSize);
+                    var culture = System.Globalization.CultureInfo.GetCultureInfo(UiText.Get("CultureName"));
+                    Assert.Equal(TimeFormat.Digits(new DateTime(2026, 12, 15).ToString("D", culture)), Line(local, 2).Text);
+                    var city = Dockhaven.Widgets.WorldClockWidget.Cities.First(c => c.Key == TimeFormat.ClockCity);
+                    var remoteDate = ClockLayout.InZone(new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 30)), city.Zone);
+                    Assert.Equal(TimeFormat.Digits(remoteDate.ToString("D", culture)), Line(remote, 2).Text);
                     row.Children.Clear();
                 }
                 done.SetResult();
@@ -115,10 +133,10 @@ public class ClockLayoutTests
         Assert.Equal(15, ClockLayout.ReservedWidths(true, false, ["88:88"], [" AM", " PM"], Time, Suffix).Suffix);
 
     [Fact]
-    public void SecondsAddTwoDigitsToTheSuffix()
+    public void SecondsReserveTheirSeparatorAndTwoDigits()
     {
-        Assert.Equal(10, ClockLayout.ReservedWidths(false, true, ["88:88"], [" AM"], Time, Suffix).Suffix);
-        Assert.Equal(25, ClockLayout.ReservedWidths(true, true, ["88:88"], [" AM"], Time, Suffix).Suffix);
+        Assert.Equal(15, ClockLayout.ReservedWidths(false, true, ["88:88"], [" AM"], Time, Suffix).Suffix);
+        Assert.Equal(30, ClockLayout.ReservedWidths(true, true, ["88:88"], [" AM"], Time, Suffix).Suffix);
     }
 
     [Fact]

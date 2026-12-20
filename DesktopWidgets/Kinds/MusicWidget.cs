@@ -14,7 +14,7 @@ internal sealed class MusicWidget : DeskWidget
     private Border? _progressFill;
     private Grid? _progress;
     private DeskButton? _play;
-    private string? _shownKey;
+    private (string Title, string Artist, string Album, string App, ImageSource? Art)? _shown;
     private bool _covers;
 
     public override bool Covers => _covers;
@@ -23,7 +23,7 @@ internal sealed class MusicWidget : DeskWidget
 
     public override FrameworkElement Build()
     {
-        _shownKey = null;
+        _shown = null;
         var padding = Desk.Padding(Size);
         // The cover's colours reach the card's very edge, over its light rim too (the rim made a white line around a
         // dark cover); the card's rounded clip cuts the corners.
@@ -48,17 +48,20 @@ internal sealed class MusicWidget : DeskWidget
     {
         if (_root is null) return;
         var hub = MediaHub.Instance;
-        var key = hub.HasMedia ? $"{hub.Title}|{hub.Artist}|{hub.Art?.GetHashCode()}" : "";
-        if (key != _shownKey)
+        var current = (hub.Title, hub.Artist, hub.Album, hub.App, hub.Art);
+        if (current != _shown)
         {
-            _shownKey = key;
+            var changed = _shown is not null;
+            _shown = current;
             _root.Background = hub.HasMedia ? Backdrop(hub) : null;
             if (_covers != (_root.Background is not null))
             {
                 _covers = _root.Background is not null;
                 RaiseCoversChanged();
             }
-            _root.Child = hub.HasMedia ? Layout(hub) : Idle();
+            var content = hub.HasMedia ? Layout(hub) : Idle();
+            _root.Child = content;
+            if (changed && hub.HasMedia) Desk.FadeMedia(content);
         }
         Tick();
     }
@@ -116,10 +119,10 @@ internal sealed class MusicWidget : DeskWidget
         return Empty("IconMusic", Size is DeskSize.Mini or DeskSize.Strip ? Desk.L("Çalan bir şey yok", "Nothing playing", "لا شيء قيد التشغيل") : Desk.L("Şu an bir şey çalmıyor.\nSpotify ya da tarayıcıda müzik açın.", "Nothing is playing.\nStart music in Spotify or a browser.", "لا شيء قيد التشغيل.\nشغّل الموسيقى في Spotify أو في المتصفح."));
     }
 
-    private FrameworkElement Art(MediaHub hub, double size, double radius)
+    internal static Border Art(ImageSource? art, double size, double radius)
     {
         var border = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(radius), Background = Inset };
-        if (hub.Art is { } art)
+        if (art is not null)
             border.Background = new ImageBrush(art) { Stretch = Stretch.UniformToFill };
         else
             border.Child = DeskUi.Icon("IconMusic", size * 0.36, Secondary);
@@ -160,6 +163,7 @@ internal sealed class MusicWidget : DeskWidget
     private FrameworkElement Layout(MediaHub hub)
     {
         _title = T(hub.Title, 14, FontWeights.SemiBold, Brushes.White);
+        _title.ToolTip = hub.Title;
         _artist = T(hub.Artist, 12.5, FontWeights.Medium, Ui("#C8FFFFFF"));
         switch (Size)
         {
@@ -167,7 +171,7 @@ internal sealed class MusicWidget : DeskWidget
             {
                 _title.FontSize = 12.5;
                 var grid = Grid(columns: "Auto,*,Auto");
-                grid.Children.Add(Art(hub, 48, 10));
+                grid.Children.Add(Art(hub.Art, 40, 10));
                 grid.Children.Add(At(Margin(Column(_title, _artist), 10, 0, 6), 0, 1));
                 _artist.FontSize = 11;
                 _play = DeskButton.Round("GlyphPlay", () => MediaHub.Instance.Command(s => s.TryTogglePlayPauseAsync()), 32, Brushes.White, Brushes.Black, 12);
@@ -178,7 +182,7 @@ internal sealed class MusicWidget : DeskWidget
             case DeskSize.Strip:
             {
                 var grid = Grid(columns: "Auto,*,Auto");
-                grid.Children.Add(Art(hub, 54, 11));
+                grid.Children.Add(Art(hub.Art, 52, 11));
                 var text = Column(_title, _artist, Margin(ProgressBar(false), 0, 7, 8, 0));
                 grid.Children.Add(At(Margin(text, 12, 0, 8), 0, 1));
                 grid.Children.Add(At(Controls(34), 0, 2));
@@ -187,7 +191,7 @@ internal sealed class MusicWidget : DeskWidget
             case DeskSize.Small:
             {
                 var grid = Grid("*,Auto,Auto,Auto");
-                var art = Art(hub, 70, 12);
+                var art = Art(hub.Art, 70, 12);
                 art.HorizontalAlignment = HorizontalAlignment.Left;
                 grid.Children.Add(art);
                 grid.Children.Add(At(_title, 1));
@@ -202,7 +206,7 @@ internal sealed class MusicWidget : DeskWidget
             case DeskSize.Medium:
             {
                 var grid = Grid(columns: "Auto,*");
-                grid.Children.Add(Art(hub, 130, 14));
+                grid.Children.Add(Art(hub.Art, 130, 14));
                 var app = T(hub.App, 11.5, FontWeights.SemiBold, Ui("#A6FFFFFF"));
                 _title.FontSize = 16;
                 var controls = Controls(38);
@@ -223,7 +227,7 @@ internal sealed class MusicWidget : DeskWidget
                 _title.FontSize = tall ? 15 : 18;
                 _title.HorizontalAlignment = HorizontalAlignment.Center;
                 _artist.HorizontalAlignment = HorizontalAlignment.Center;
-                var art = Art(hub, tall ? 132 : 168, tall ? 16 : 18);
+                var art = Art(hub.Art, tall ? 130 : 168, tall ? 16 : 18);
                 art.HorizontalAlignment = HorizontalAlignment.Center;
                 var controls = Controls(tall ? 38 : 44);
                 controls.HorizontalAlignment = HorizontalAlignment.Center;

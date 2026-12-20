@@ -26,13 +26,51 @@ public class MacIconPackTests
     [InlineData(null)]
     public void OtherThingsKeepTheirOwnIcon(string? path) => Assert.Null(MacIconPack.KeyFor(path));
 
+    [Theory]
+    [InlineData("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", "calculator")]
+    [InlineData("Microsoft.WindowsNotepad_8wekyb3d8bbwe!App", "notes")]
+    [InlineData("Microsoft.WindowsTerminal_8wekyb3d8bbwe!App", "terminal")]
+    [InlineData("Microsoft.ScreenSketch_8wekyb3d8bbwe!App", "snippingtool")]
+    [InlineData(@"shell:AppsFolder\Microsoft.Windows.Explorer", "finder")]
+    [InlineData("MSEdge", "edge")]
+    [InlineData("Claude_pzs8sxrjxfjjc!Claude", "claude")]
+    [InlineData("md.obsidian", "obsidian")]
+    [InlineData("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify", "spotify")]
+    public void StoreAppsGetAPackPicture(string appId, string key) => Assert.Equal(key, MacIconPack.KeyFor(appId));
+
+    [Fact]
+    public void GoldenGateProgramsHaveRenditionsInSeveralSizes()
+    {
+        Assert.Equal([32, 48, 64, 128], MacIconPack.SizesFor("finder"));
+        Assert.Equal([32, 48, 64, 128, 256], MacIconPack.SizesFor("brave"));
+        Assert.Equal([32, 48, 64, 128, 256], MacIconPack.SizesFor("vscode"));
+    }
+
+    [Theory]
+    [InlineData(@"C:\Apps\vim.exe", "vim")]
+    [InlineData(@"C:\Apps\brave-bin.exe", "brave-bin")]
+    [InlineData("org.DolphinEmu.dolphin-emu", "org.DolphinEmu.dolphin-emu")]
+    public void TheFullThemeAddsProgramsWithoutAHandWrittenWindowsMapping(string target, string key) =>
+        Assert.Equal(key, MacIconPack.KeyFor(target));
+
     [Fact]
     public void EveryPictureTheTablePointsAtIsInTheRepository()
     {
         var root = AppContext.BaseDirectory;
         while (root is not null && !File.Exists(Path.Combine(root, "Dockhaven.csproj"))) root = Path.GetDirectoryName(root);
         Assert.NotNull(root);
-        Assert.All(MacIconPack.Keys, key => Assert.True(File.Exists(Path.Combine(root!, "Assets", "IconPacks", "BigSur", key + ".png")), key));
+        Assert.Contains(MacIconPack.Keys, key => MacIconPack.HasGoldenGate(key));
+        Assert.Contains(MacIconPack.Keys, key => !MacIconPack.HasGoldenGate(key));
+        foreach (var key in MacIconPack.Keys)
+        {
+            if (MacIconPack.HasGoldenGate(key))
+                foreach (var size in MacIconPack.SizesFor(key))
+                    Assert.True(File.Exists(Path.Combine(root!, "Assets", "IconPacks", "GoldenGate", $"{key}-{size}.png")), $"{key}-{size}");
+            else
+                Assert.True(File.Exists(Path.Combine(root!, "Assets", "IconPacks", "BigSur", key + ".png")), key);
+        }
+        Assert.True(File.Exists(Path.Combine(root!, "Assets", "IconPacks", "GoldenGate", "brave-256.png")));
+        Assert.False(File.Exists(Path.Combine(root!, "Assets", "IconPacks", "GoldenGate", "finder-256.png")));
     }
 }
 

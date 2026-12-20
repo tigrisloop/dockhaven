@@ -244,7 +244,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">
-                    <Grid>
+                    <Grid Background="{TemplateBinding Background}">
                         <Border Height="5" CornerRadius="3" Background="{DynamicResource WidgetTrack}" VerticalAlignment="Center" />
                         <Track x:Name="PART_Track" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value}">
                             <Track.DecreaseRepeatButton>

@@ -209,6 +209,10 @@ internal sealed class WeatherDeskWidget : DeskWidget
 
     public override void AddMenuItems(ItemsControl menu)
     {
+        menu.Items.Add(MenuEntry(string.Format(Dockhaven.Services.UiText.Get("MenuCity"), Desk.Settings().WeatherCity), () =>
+        {
+            if (Application.Current is App app) WeatherWidget.EditCity(app);
+        }));
         menu.Items.Add(MenuEntry(Desk.L("Gökyüzü renginde arka plan", "Sky-colored background", "خلفية بلون السماء"), () =>
         {
             SetOption("plain", Colored ? "1" : null);

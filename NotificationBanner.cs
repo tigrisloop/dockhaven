@@ -53,11 +53,6 @@ public sealed class NotificationBanner
         while (_cards.Count >= MaxCards) Dismiss(_cards[^1]);
         var card = new BannerCard(notification);
         card.Dismissed += () => Dismiss(card);
-        card.ReplyRequested += () =>
-        {
-            Dismiss(card);
-            ReplyDrafts.Open(notification);
-        };
         card.Tapped += () =>
         {
             Dismiss(card);
@@ -197,8 +192,7 @@ internal sealed class BannerCard : Window
         Title = "Dockhaven Notification";
         SetResourceReference(FontFamilyProperty, "InterfaceFont");
         UseLayoutRounding = true;
-        _content = Layout(notification, out var close, out var reply);
-        if (reply is not null) reply.Click += (_, _) => ReplyRequested?.Invoke();
+        _content = Layout(notification, out var close);
         _sheet = new Border { Child = _content, Padding = new Thickness(12, 10, 14, 11), CornerRadius = new CornerRadius(16), Background = Brushes.Transparent, Cursor = Cursors.Hand };
         Content = _sheet;
         close.Click += (_, _) => Dismissed?.Invoke();
@@ -254,7 +248,6 @@ internal sealed class BannerCard : Window
 
     public event Action? Dismissed;
     public event Action? Tapped;
-    public event Action? ReplyRequested;
     public event Action? HoverChanged;
 
     /// <summary>Shows the card just above the top of the screen (its bottom at <paramref name="above"/>).</summary>
@@ -349,7 +342,7 @@ internal sealed class BannerCard : Window
         return point.Y * scale;
     }
 
-    private static FrameworkElement Layout(AppNotification notification, out Button close, out Button? reply)
+    private static FrameworkElement Layout(AppNotification notification, out Button close)
     {
         var icon = new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(8), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 1, 11, 0) };
         icon.Child = NotificationBanner.IconFor(notification, 34);
@@ -379,14 +372,6 @@ internal sealed class BannerCard : Window
         }
         if (notification.Id < 0)
             text.Children.Add(Ui.Text(((App)Application.Current).T("Open Foxmail", "فتح فوكس ميل"), 11, FontWeights.SemiBold));
-        reply = null;
-        if (notification.HasTextReply)
-        {
-            reply = new Button { Content = ((App)Application.Current).T("Reply", "رد"),
-                HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 5, 0, 0) };
-            text.Children.Add(reply);
-        }
-
         var row = new DockPanel();
         DockPanel.SetDock(icon, Dock.Left);
         row.Children.Add(icon);

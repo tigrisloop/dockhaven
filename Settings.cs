@@ -95,23 +95,11 @@ internal sealed class Settings : Window
         _form.Children.Add(Check(T("Live glass", "زجاج شفاف حي"), Prefs.Glass, v => _app.Change(() => Prefs.Glass = v)));
         _form.Children.Add(Check(T("Genie animation", "حركة جيني"), Prefs.Genie, v => _app.Change(() => Prefs.Genie = v)));
         _form.Children.Add(new TextBlock { Text = T("Dock effects", "مؤثرات الشريط"), FontWeight = FontWeights.SemiBold, Margin = new(0, 15, 0, 5) });
-        var effects = new WrapPanel();
-        string[] translated = [T("Snow", "ثلج"), T("Fireworks", "ألعاب نارية"), T("Rays", "أشعة"), T("Rain", "مطر"),
-            T("Confetti", "قصاصات احتفالية"), T("Fireflies", "يراعات"), T("Stars", "نجوم"), T("Bubbles", "فقاعات"), T("Comets", "مذنبات")];
-        for (var i = 0; i < EffectsLayer.Kinds.Length; i++)
-        {
-            var name = EffectsLayer.Kinds[i];
-            var check = Check(translated[i], EffectsLayer.ReadKinds(Prefs.Effects).Contains(name), on => _app.Change(() =>
-            {
-                var active = EffectsLayer.ReadKinds(Prefs.Effects).ToHashSet();
-                if (on) active.Add(name);
-                else active.Remove(name);
-                Prefs.Effects = EffectsLayer.SaveKinds(active);
-            }));
-            check.Margin = new(0, 4, 14, 4);
-            effects.Children.Add(check);
-        }
-        _form.Children.Add(effects);
+        string[] translated = [UiText.Get("Off"), .. EffectsLayer.Kinds.Select(kind =>
+            UiText.Get("DockEffect" + char.ToUpperInvariant(kind[0]) + kind[1..]))];
+        var kindIndex = Array.IndexOf(EffectsLayer.Kinds, EffectsLayer.SaveKinds(EffectsLayer.ReadKinds(Prefs.Effects))) + 1;
+        _form.Children.Add(Choices(translated, kindIndex, index =>
+            _app.Change(() => Prefs.Effects = index == 0 ? "off" : EffectsLayer.Kinds[index - 1])));
         _form.Children.Add(new TextBlock { Text = "© 2026 Created by Abbas Abdulkareem - IT Engineer and Vibe Coder", FontSize = 12, Opacity = .6, FlowDirection = FlowDirection.LeftToRight,
             HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 18, 0, 0) });
     }

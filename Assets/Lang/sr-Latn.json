@@ -1684,6 +1684,10 @@
  "RecentAppsSectionName": "Nedavne aplikacije",
  "RecentAppsSwitch": "Prikaži poslednje 3 zatvorene aplikacije na doku",
  "RecentAppsForget": "Uklonite iz nedavnih aplikacija",
- "MacIconPack": "macOS Big Sur paket ikona",
- "MacIconPackHelp": "Poznati programi koriste svoju macOS Big Sur u stilu zaobljene ikone na doku. Isključeno: programi prikazuju svoju ikonu. Ikona koju ste sami izabrali uvek pobeđuje."
+ "MacIconPack": "GoldenGate paket ikona",
+ "MacIconPackHelp": "Poznati programi koriste svoju GoldenGate u stilu zaobljene ikone na doku. Isključeno: programi prikazuju svoju ikonu. Ikona koju ste sami izabrali uvek pobeđuje.",
+ "CcBluetoothEmpty": "No connected devices",
+ "CcBluetoothUnavailable": "Could not read devices",
+ "StartPinApp": "Pin to Start",
+ "StartUnpinApp": "Unpin from Start"
 }

@@ -5,6 +5,19 @@ public class AltTabOrderTests
     private static AltTabSwitcher.WindowFacts App(nint handle) =>
         new(handle, true, 0, false, false, "App", "Window", 800, 600, false, 0);
 
+    [Theory]
+    [InlineData(3840, 1080)]
+    [InlineData(450, 1600)]
+    [InlineData(1920, 1080)]
+    public void CardFitsWithoutStretchingCapturedFrame(int width, int height)
+    {
+        var size = FlipOverlay.CardSize(width, height);
+        Assert.InRange(size.Width, 0, 1.85);
+        Assert.InRange(size.Height, 0, 1);
+        Assert.Equal((double)width / height, size.Width / size.Height, 8);
+        Assert.True(size.Width == 1.85 || size.Height == 1);
+    }
+
     [Fact]
     public void ForegroundTakesPrecedenceOverItsRootAndRecentHistory()
     {

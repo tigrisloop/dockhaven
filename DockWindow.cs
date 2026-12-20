@@ -251,7 +251,8 @@ internal sealed partial class DockWindow : Window
             var button = ActionButton("\uECAA", Label(pin), (_, _) => { if (!RunClickAction(pin, MouseButton.Left)) InvokeApp(pin); });
             button.MouseUp += (_, e) => { if (e.ChangedButton == MouseButton.Middle && RunClickAction(pin, MouseButton.Middle)) e.Handled = true; };
             var layer = new Grid();
-            if (Icons.Get(pin.Target) is { } icon)
+            var pixels = (int)Math.Ceiling(IconSize * .61 * VisualTreeHelper.GetDpi(this).DpiScaleX);
+            if (Icons.Get(pin.Target, pixels) is { } icon)
                 layer.Children.Add(new Image { Source = icon, Width = IconSize * .61, Height = IconSize * .61 });
             else
                 layer.Children.Add(new TextBlock { Text = Label(pin)[..1].ToUpperInvariant(), FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
@@ -342,16 +343,28 @@ internal sealed partial class DockWindow : Window
     /// <summary>Draws the running mark the user chose (the same styles as the main dock) in a box of fixed height, so nothing moves when apps open or close.</summary>
     private void ApplyIndicator(Border box, int windows)
     {
-        var style = Prefs.RunningIndicator;
+        var style = DockLayoutKit.Safe(Prefs.RunningIndicator);
         var marks = DockLayoutKit.Marks(style, windows > 0, windows);
         var (width, height) = DockLayoutKit.MarkSize(style);
         var panel = (StackPanel)box.Child;
+        box.VerticalAlignment = DockEdge == Edge.Top ? VerticalAlignment.Top : Vertical ? VerticalAlignment.Center : VerticalAlignment.Bottom;
+        box.HorizontalAlignment = DockEdge == Edge.Left ? HorizontalAlignment.Left : DockEdge == Edge.Right ? HorizontalAlignment.Right : HorizontalAlignment.Center;
+        panel.Orientation = Vertical ? Orientation.Vertical : Orientation.Horizontal;
         panel.Children.Clear();
         for (var i = 0; i < marks; i++)
-            panel.Children.Add(new Border { Width = width, Height = height, CornerRadius = new(2), Margin = new(1, 0, 1, 0), Background = Active, VerticalAlignment = VerticalAlignment.Bottom });
+            panel.Children.Add(new Border
+            {
+                Width = Vertical ? height : width,
+                Height = Vertical ? width : height,
+                CornerRadius = new(2),
+                Margin = Vertical ? new(0, 1, 0, 1) : new(1, 0, 1, 0),
+                Background = Active,
+                VerticalAlignment = VerticalAlignment.Bottom
+            });
         box.Background = DockLayoutKit.HasHalo(style) && marks > 0 ? HaloBrush : Brushes.Transparent;
         box.CornerRadius = new(4);
-        box.Width = DockLayoutKit.HasHalo(style) ? 18 : double.NaN;
+        box.Width = Vertical ? 7 : DockLayoutKit.HasHalo(style) ? 18 : double.NaN;
+        box.Height = Vertical ? DockLayoutKit.HasHalo(style) ? 18 : double.NaN : 7;
     }
 
     private static readonly Brush HaloBrush = new SolidColorBrush(Color.FromArgb(0x48, 0xFF, 0xFF, 0xFF));

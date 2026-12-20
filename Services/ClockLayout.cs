@@ -9,8 +9,8 @@ internal static class ClockLayout
 
     internal static int ClampStyle(int value) => Math.Clamp(value, Stacked, Dual);
 
-    // All styles keep the same footprint, including the longer date and the city row.
-    internal static double TileWidth(int dateStyle) => dateStyle == 3 ? 172 : 122;
+    internal static double TileWidth(int dateStyle, int style = Stacked) =>
+        style == Dual ? 300 : dateStyle == 3 ? 172 : 122;
 
     internal static (double Hour, double Minute) HandAngles(DateTime time) =>
         ((time.Hour % 12 + time.Minute / 60d) * 30, (time.Minute + time.Second / 60d) * 6);
@@ -36,7 +36,7 @@ internal static class ClockLayout
 
     /// <summary>
     /// The width of the time block (the widest sample) and of the suffix block (the widest AM/PM sample in 12-hour mode,
-    /// plus the width of two seconds digits when seconds are shown).
+    /// plus the width of the separator and two seconds digits when seconds are shown).
     /// </summary>
     internal static (double Time, double Suffix) ReservedWidths(bool use12, bool seconds,
         IReadOnlyList<string> timeSamples, IReadOnlyList<string> suffixSamples,
@@ -45,7 +45,7 @@ internal static class ClockLayout
         double time = timeSamples.Count == 0 ? 0 : timeSamples.Max(measureTime);
         double suffix = 0;
         if (use12 && suffixSamples.Count > 0) suffix += suffixSamples.Max(measureSuffix);
-        if (seconds) suffix += measureSuffix("88");
+        if (seconds) suffix += measureSuffix(":88");
         return (time, suffix);
     }
 }

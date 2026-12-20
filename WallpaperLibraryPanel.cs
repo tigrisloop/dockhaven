@@ -20,7 +20,10 @@ namespace Dockhaven;
 /// </summary>
 internal sealed class WallpaperLibraryPanel : StackPanel
 {
-    private sealed record DisplayItem(string? Key, string Label, string Name, bool Primary);
+    private sealed record DisplayItem(string? Key, string Label, string Name, bool Primary)
+    {
+        public override string ToString() => Label;
+    }
 
     private static readonly int[] IntervalMinutes = [1, 5, 10, 15, 30, 60, 180, 720, 1440];
 
@@ -74,11 +77,9 @@ internal sealed class WallpaperLibraryPanel : StackPanel
         var buttons = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
         var import = new Button { Content = T("WpImport"), Margin = new Thickness(0, 0, 8, 4) };
         import.Click += (_, _) => PickAndImport();
-        var browse = new Button { Content = T("WpBrowse"), Margin = new Thickness(0, 0, 8, 4), ToolTip = T("WpBrowseHelp") };
-        AutomationProperties.SetHelpText(browse, T("WpBrowseHelp"));
-        browse.Click += (_, _) => OpenMotionBgs();
         buttons.Children.Add(import);
-        buttons.Children.Add(browse);
+        buttons.Children.Add(SiteButton("MotionBGS", T("WpBrowse"), "https://motionbgs.com/", ""));
+        buttons.Children.Add(SiteButton("WallpapersWide", "WallpapersWide", "https://wallpaperswide.com/", ""));
         Children.Add(buttons);
 
         var drop = new Border { Padding = new Thickness(14), Margin = new Thickness(0, 0, 0, 10), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8) };
@@ -398,10 +399,20 @@ internal sealed class WallpaperLibraryPanel : StackPanel
         RefreshRemembered();
     }
 
-    private static void OpenMotionBgs()
+    private static Button SiteButton(string site, string label, string url, string glyph)
     {
-        try { Process.Start(new ProcessStartInfo("https://motionbgs.com/") { UseShellExecute = true }); }
-        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException) { AppLog.Write("Could not open motionbgs.com: " + ex.Message); }
+        var button = new Button
+        {
+            Content = new TextBlock { Text = glyph, FontFamily = new System.Windows.Media.FontFamily("Segoe MDL2 Assets") },
+            ToolTip = label, Margin = new Thickness(0, 0, 8, 4)
+        };
+        AutomationProperties.SetName(button, label);
+        button.Click += (_, _) =>
+        {
+            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException) { AppLog.Write($"Could not open {site}: {ex.Message}"); }
+        };
+        return button;
     }
 
     // ---- import

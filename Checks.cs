@@ -34,8 +34,41 @@ internal static partial class Checks
             log.WriteLine("PASS all checks.");
             return;
         }
-        // Developer shortcut: DOCKHAVEN_CHECK_ONLY=stage runs just the Stage mode check (the full suite takes minutes).
-        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "stage") { await CheckStageMode(app, log); log.WriteLine("PASS all checks."); return; }
+        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "settings")
+        {
+            await CheckSettingsDesign(app, log, Path.GetDirectoryName(report)!);
+            log.WriteLine("PASS all checks.");
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "hotcorners")
+        {
+            await CheckHotCorners(app, log);
+            log.WriteLine("PASS all checks.");
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "switcher")
+        {
+            CheckAltTabRules(log);
+            await CheckAltTab(app, log);
+            log.WriteLine("PASS all checks.");
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "dockglass")
+        {
+            app.Change(() => app.Prefs.AdvancedDock = true);
+            await Task.Delay(1000);
+            var dock = app.FeatureDock ?? throw new InvalidOperationException("The full dock did not start.");
+            await CheckStableDockGlass(app, dock, log);
+            await CheckLensGlass(app, dock, log);
+            log.WriteLine("PASS all checks.");
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "docklayout")
+        {
+            await CheckDockLayouts(app, log);
+            log.WriteLine("PASS all checks.");
+            return;
+        }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "compatibility")
         {
             await CheckFileTransfers(log);
@@ -57,8 +90,6 @@ internal static partial class Checks
         await CheckFileTransfers(log);
         await CheckWallpaperClicksPassThrough(log);
         await CheckWorkspaces(app, log);
-        await CheckScenes(log);
-        await CheckStageMode(app, log);
         CheckAltTabRules(log);
         if (app.FeatureDock is { } iconDock) CheckIconPack(app, iconDock, log);
         var cases = 0;
@@ -146,12 +177,12 @@ internal static partial class Checks
             foreach (var dock in app.Docks)
             {
                 var layer = Find<EffectsLayer>(dock);
-                if (layer?.Children.Count != 2 || layer.Children.OfType<System.Windows.Controls.Canvas>().Any(p => p.Children.Count == 0))
-                    throw new InvalidOperationException("Rain or fireworks were active without visible particles.");
+                if (layer?.Children.Count != 1 || layer.Children.OfType<System.Windows.Controls.Canvas>().Any(p => p.Children.Count == 0))
+                    throw new InvalidOperationException("The first dock effect was missing or more than one effect was active.");
             }
-            log.WriteLine("PASS Rain and fireworks rendered particles on every live dock.");
+            log.WriteLine("PASS The first saved effect rendered particles on every live dock.");
         }
-        else log.WriteLine("SKIP Rain and fireworks due to Windows animation/accessibility preferences.");
+        else log.WriteLine("SKIP Dock effects due to Windows animation/accessibility preferences.");
 
         app.Change(() => { app.Prefs.Arabic = true; app.Prefs.Effects = "off"; });
         app.ShowSettings();

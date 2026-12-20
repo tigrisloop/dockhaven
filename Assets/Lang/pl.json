@@ -1695,6 +1695,10 @@
  "RecentAppsSectionName": "Najnowsze aplikacje",
  "RecentAppsSwitch": "Pokaż 3 ostatnie zamknięte aplikacje na stacji dokującej",
  "RecentAppsForget": "Usuń z ostatnich aplikacji",
- "MacIconPack": "Pakiet ikon macOS Big Sur",
- "MacIconPackHelp": "Dobrze znane programy używają zaokrąglonej ikony w stylu macOS Big Sur na stacji dokującej. Wył.: programy wyświetlają własne ikony. Ikona, którą sam wybrałeś, zawsze wygrywa."
+ "MacIconPack": "Pakiet ikon GoldenGate",
+ "MacIconPackHelp": "Dobrze znane programy używają zaokrąglonej ikony w stylu GoldenGate na stacji dokującej. Wył.: programy wyświetlają własne ikony. Ikona, którą sam wybrałeś, zawsze wygrywa.",
+ "CcBluetoothEmpty": "Brak połączonych urządzeń Bluetooth",
+ "CcBluetoothUnavailable": "Urządzenia Bluetooth są niedostępne",
+ "StartPinApp": "Przypnij do menu Start",
+ "StartUnpinApp": "Odepnij od menu Start"
 }

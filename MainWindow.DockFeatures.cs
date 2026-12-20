@@ -10,6 +10,8 @@ public partial class MainWindow
 {
     private IReadOnlyDictionary<string, string>? _appliedCustomIcons;
     private bool _appliedModernIcons, _appliedMacPack = true;
+    private AppTheme? _appliedIconTheme;
+    private int _appliedIconPixels;
     private bool _currentDesktopOnly = true;
     private bool _fullScreenDecorationsPaused;
 
@@ -92,9 +94,12 @@ public partial class MainWindow
     }
 #endif
 
+    internal int DockIconPixels => Math.Clamp((int)Math.Ceiling(50 * _preferences.Current.DockScale
+        * (_preferences.Current.Magnify ? _preferences.Current.MagnifyScale : 1) * VisualTreeHelper.GetDpi(this).DpiScaleX), 128, 384);
+
     private BitmapSource? DockIcon(string path, bool shortcut = false) =>
         CustomDockIcons.Find(_preferences.Current.CustomIcons, path)
-        ?? (_preferences.Current.MacIconPack ? MacIconPack.Find(path) : null)
+        ?? (_preferences.Current.MacIconPack ? MacIconPack.Find(path, DockIconPixels) : null)
         ?? (_preferences.Current.ModernAppIcons ? BrandIconSet.Render(path) : null)
         ?? (Workspaces.IdOf(path) is { } workspace ? WorkspaceIconFor(workspace)
         : Groups.IdOf(path) is { } group ? GroupIconFor(group)
@@ -111,9 +116,16 @@ public partial class MainWindow
         var modern = _preferences.Current.ModernAppIcons;
         var pack = _preferences.Current.MacIconPack;
         MacIconPack.Enabled = pack;
-        if (ReferenceEquals(_appliedCustomIcons, icons) && _appliedModernIcons == modern && _appliedMacPack == pack) return;
+        var theme = ThemeManager.CurrentTheme;
+        var iconPixels = DockIconPixels;
+        var themeChanged = _appliedIconTheme != theme || _appliedIconPixels != iconPixels;
+        if (ReferenceEquals(_appliedCustomIcons, icons) && _appliedModernIcons == modern && _appliedMacPack == pack && !themeChanged) return;
+        if (themeChanged || _appliedMacPack != pack)
+            StartArtwork.Source = MacIconPack.StartIcon ?? new BitmapImage(new Uri("pack://application:,,,/Assets/Icons/start.png"));
+        _appliedIconTheme = theme;
+        _appliedIconPixels = iconPixels;
         var previous = _appliedCustomIcons;
-        var styleChanged = _appliedModernIcons != modern || _appliedMacPack != pack;
+        var styleChanged = _appliedModernIcons != modern || _appliedMacPack != pack || themeChanged;
         _appliedCustomIcons = icons;
         _appliedModernIcons = modern;
         _appliedMacPack = pack;

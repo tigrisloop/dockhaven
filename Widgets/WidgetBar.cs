@@ -123,7 +123,7 @@ public sealed class WidgetBar : StackPanel, IDisposable
         [
             new MediaWidget(), new WeatherWidget(), new ClockWidget(), new BatteryWidget(), new AiLimitsWidget(), new SystemWidget(), new QuickControlsWidget(),
             new FolderWidget(), new SearchWidget(), new ColorsWidget(), new AppVolumeWidget(), new FocusWidget(), new WorldClockWidget(),
-            new TodoWidget(), new ToolsWidget(), new ProfileWidget(), new CurrencyWidget(), new StopwatchWidget(), new NoteWidget(),
+            new TodoWidget(), new ToolsWidget(), new ShutdownWidget(), new ProfileWidget(), new CurrencyWidget(), new StopwatchWidget(), new NoteWidget(),
             new AppGroupWidget(), new ProgressWidget(), new ReminderWidget(), new VoiceMemoWidget(), new ClipboardWidget(), new NasWidget(), new PrayerWidget(), new CalculatorWidget(), new InternetWidget(), new TrayWidget(),
             new NotificationsWidget(), new ControlCenterWidget(), new ShelfWidget(), new DesktopsWidget(),
             new UsbEjectWidget(), new BrightnessWidget(), new PluginsWidget(), new KeyboardLayoutWidget(), new AzkarWidget()
@@ -152,7 +152,9 @@ public sealed class WidgetBar : StackPanel, IDisposable
         SizeChanged += (_, e) =>
         {
             if (_expanding.Count > 0) return; // a tile opening out: the dock keeps its width meanwhile
-            if (Math.Abs(e.NewSize.Width - e.PreviousSize.Width) > 0.5) LayoutInvalidated?.Invoke(this, EventArgs.Empty);
+            if (Math.Abs(Orientation == Orientation.Vertical
+                ? e.NewSize.Height - e.PreviousSize.Height : e.NewSize.Width - e.PreviousSize.Width) > 0.5)
+                LayoutInvalidated?.Invoke(this, EventArgs.Empty);
         };
     }
 
@@ -198,6 +200,20 @@ public sealed class WidgetBar : StackPanel, IDisposable
         if (_settings.IsVisible(WidgetIds.UsbEject)) Apply(_settings);
     }
 
+    internal void SetOrientation(Orientation orientation)
+    {
+        if (Orientation == orientation) return;
+        Orientation = orientation;
+        _signature = "";
+        Apply(_settings);
+    }
+
+    private void AddTile(FrameworkElement tile)
+    {
+        if (Orientation == Orientation.Horizontal) Children.Add(tile);
+        else Children.Add(new Viewbox { MaxWidth = 42, StretchDirection = StretchDirection.DownOnly, Child = tile });
+    }
+
     public void Apply(WidgetSettings settings)
     {
         _settings = settings;
@@ -209,6 +225,7 @@ public sealed class WidgetBar : StackPanel, IDisposable
             _flyout.IsOpen = false;
             _overflow.Children.Clear();
             _overflowIds = "";
+            foreach (var box in Children.OfType<Viewbox>()) box.Child = null;
             Children.Clear();
             foreach (var wrapper in _wrappers) wrapper.Children.Clear();
             _wrappers.Clear();
@@ -221,7 +238,7 @@ public sealed class WidgetBar : StackPanel, IDisposable
             {
                 var widget = _widgets[visible[index]];
                 widget.View.IsHitTestVisible = !IsEditing;
-                Children.Add(IsEditing ? Wrap(widget, index, visible.Count) : widget.View);
+                AddTile(IsEditing ? Wrap(widget, index, visible.Count) : widget.View);
                 if (_started.Add(widget.Id))
                 {
                     widget.Start();
@@ -233,10 +250,10 @@ public sealed class WidgetBar : StackPanel, IDisposable
                 var add = Pill(UiText.Get("EditAddWidget"), "IconPlus", accent: false);
                 add.Click += (_, _) => AddRequested?.Invoke(this, add);
                 add.IsEnabled = visible.Count < WidgetIds.All.Count;
-                Children.Add(add);
+                AddTile(add);
                 var done = Pill(UiText.Get("EditDone"), "IconCheck", accent: true);
                 done.Click += (_, _) => SetEditing(false);
-                Children.Add(done);
+                AddTile(done);
             }
             LayoutInvalidated?.Invoke(this, EventArgs.Empty);
         }
@@ -255,7 +272,7 @@ public sealed class WidgetBar : StackPanel, IDisposable
 
     internal void FitDock(double width)
     {
-        if (IsEditing || _signature.Length == 0) return;
+        if (Orientation == Orientation.Vertical || IsEditing || _signature.Length == 0) return;
         var visible = Shown(_settings).Select(id => _widgets[id]).ToArray();
         var hidden = new HashSet<string>();
         var sizes = new Dictionary<string, double>();

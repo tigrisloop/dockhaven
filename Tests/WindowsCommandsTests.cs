@@ -25,6 +25,13 @@ public class WindowsCommandsTests : IDisposable
             WindowsCommands.All.Where(c => c.NeedsConfirmation).Select(c => c.Id).ToArray());
 
     [Fact]
+    public void ShutdownWidgetIsAvailableAndHiddenByDefault()
+    {
+        Assert.Contains(WidgetIds.Shutdown, WidgetSettings.Default.EffectiveOrder);
+        Assert.DoesNotContain(WidgetIds.Shutdown, WidgetSettings.Default.VisibleWidgets);
+    }
+
+    [Fact]
     public void HibernateIsOfferedOnlyWhenWindowsHasIt()
     {
         Assert.Contains(WindowsCommands.Available(true), c => c.Id == SystemCommandId.Hibernate);

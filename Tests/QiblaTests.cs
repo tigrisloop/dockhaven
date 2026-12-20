@@ -6,7 +6,7 @@ namespace Dockhaven.Tests;
 /// Reference for Baghdad (33.3152 N, 44.3661 E): Aladhan's Qibla service, https://api.aladhan.com/v1/qibla/33.3152/44.3661,
 /// fetched 2026-12-11, returned 199.8173 degrees clockwise from true north.
 /// </summary>
-[Xunit.Collection("TimeFormat")]
+[Xunit.Collection("UiText")]
 public class QiblaTests : IDisposable
 {
     public QiblaTests() => TimeFormat.ArabicOverride = false;

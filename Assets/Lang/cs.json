@@ -1684,6 +1684,10 @@
  "RecentAppsSectionName": "Nedávné aplikace",
  "RecentAppsSwitch": "Zobrazit poslední 3 zavřené aplikace v doku",
  "RecentAppsForget": "Odebrat z nedávných aplikací",
- "MacIconPack": "Sada ikon macOS Big Sur",
- "MacIconPackHelp": "Známé programy používají svou zaoblenou ikonu ve stylu macOS Big Sur na doku. Vypnuto: programy zobrazují svou vlastní ikonu. Ikona, kterou jste si sami vybrali, vždy vyhrává."
+ "MacIconPack": "Sada ikon GoldenGate",
+ "MacIconPackHelp": "Známé programy používají svou zaoblenou ikonu ve stylu GoldenGate na doku. Vypnuto: programy zobrazují svou vlastní ikonu. Ikona, kterou jste si sami vybrali, vždy vyhrává.",
+ "CcBluetoothEmpty": "No connected devices",
+ "CcBluetoothUnavailable": "Could not read devices",
+ "StartPinApp": "Pin to Start",
+ "StartUnpinApp": "Unpin from Start"
 }

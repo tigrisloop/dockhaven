@@ -1663,6 +1663,10 @@
  "RecentAppsSectionName": "Apl terbaharu",
  "RecentAppsSwitch": "Tunjukkan 3 apl terakhir yang ditutup pada dok",
  "RecentAppsForget": "Alih keluar daripada apl terbaharu",
- "MacIconPack": "pek ikon macOS Big Sur",
- "MacIconPackHelp": "Program terkenal menggunakan ikon bulat gaya macOS Big Sur mereka pada dok. Mati: program menunjukkan ikon mereka sendiri. Ikon yang anda pilih sendiri sentiasa menang."
+ "MacIconPack": "pek ikon GoldenGate",
+ "MacIconPackHelp": "Program terkenal menggunakan ikon bulat gaya GoldenGate mereka pada dok. Mati: program menunjukkan ikon mereka sendiri. Ikon yang anda pilih sendiri sentiasa menang.",
+ "CcBluetoothEmpty": "No connected devices",
+ "CcBluetoothUnavailable": "Could not read devices",
+ "StartPinApp": "Pin to Start",
+ "StartUnpinApp": "Unpin from Start"
 }

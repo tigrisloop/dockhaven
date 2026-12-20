@@ -20,7 +20,6 @@ internal sealed class GlassDialog : Window
         Topmost = true;
         UseLayoutRounding = true;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/Dockhaven;component/Design/Palettes/Dark.xaml", UriKind.Relative) });
         Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/Dockhaven;component/Design/SettingsControls.xaml", UriKind.Relative) });
         SetResourceReference(BackgroundProperty, "SettingsBackground");
         SetResourceReference(ForegroundProperty, "TextPrimary");
@@ -28,7 +27,7 @@ internal sealed class GlassDialog : Window
         SetBinding(FlowDirectionProperty, new System.Windows.Data.Binding(nameof(UiText.FlowDirection)) { Source = UiText.Current });
         SourceInitialized += (_, _) =>
         {
-            if (SettingsBackdrop.TryEnable(this, Models.AppTheme.Dark) && Application.Current.Resources.Contains("SettingsGlassMaterial"))
+            if (SettingsBackdrop.TryEnable(this, ThemeManager.CurrentTheme) && Application.Current.Resources.Contains("SettingsGlassMaterial"))
                 SetResourceReference(BackgroundProperty, "SettingsGlassMaterial");
         };
 

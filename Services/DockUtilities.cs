@@ -10,7 +10,7 @@ namespace Dockhaven.Services;
 
 internal static class DockUtilities
 {
-    internal static void AddTo(ContextMenu menu, App app, Window owner)
+    internal static void AddTo(ItemCollection items, App app, Window owner)
     {
         Add(app.T("Monitor brightness", "سطوع الشاشات"), () => ShowBrightness(app, owner));
         Add(app.T("App audio outputs", "أجهزة إخراج التطبيقات"), () => Dockhaven.Widgets.Ui.Open("ms-settings:apps-volume"));
@@ -20,7 +20,7 @@ internal static class DockUtilities
         {
             var item = new MenuItem { Header = label };
             item.Click += (_, _) => action();
-            menu.Items.Add(item);
+            items.Add(item);
         }
     }
 

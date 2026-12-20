@@ -64,14 +64,6 @@ internal sealed class Preferences
     public TrayRule TrayDefaultRule { get; set; } = TrayRule.Show;
     /// <summary>The look of the running mark under a dock icon: dot (the old look), line, glow, one dot per window (up to 3) or none.</summary>
     public IndicatorStyle RunningIndicator { get; set; } = IndicatorStyle.Dot;
-    /// <summary>Voice control for the dock (Alt+Shift+V, then speak). Off until switched on; nothing listens otherwise.</summary>
-    public bool VoiceControl { get; set; }
-    /// <summary>The speech language tag to listen in ("" = the app's language when Windows has it, else English).</summary>
-    public string VoiceLanguage { get; set; } = "";
-    /// <summary>Stage mode (the window in front sits in the middle, the others wait as thumbnails on one edge). Off by default; the hotkey switches it.</summary>
-    public bool StageMode { get; set; }
-    /// <summary>Which hotkey toggles Stage mode: 0 Alt+Shift+S, 1 Ctrl+Alt+S, 2 Win+Alt+S.</summary>
-    public int StageHotkey { get; set; }
     /// <summary>Play the user's own azan recording (azan-custom.* in the data folder) instead of the built-in one.</summary>
     public bool AzanCustom { get; set; }
     /// <summary>Show up to three recently used programs that are closed, after the running apps. Off by default.</summary>
@@ -141,8 +133,6 @@ internal sealed class Preferences
         prefs.TrayRules = Services.TrayRules.Clean(prefs.TrayRules);
         prefs.TrayDefaultRule = Services.TrayRules.Safe(prefs.TrayDefaultRule);
         prefs.RunningIndicator = Services.DockLayoutKit.Safe(prefs.RunningIndicator);
-        prefs.VoiceLanguage = (prefs.VoiceLanguage ?? "").Trim() is { Length: <= 16 } tag && System.Text.RegularExpressions.Regex.IsMatch(tag, "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$") ? tag : "";
-        prefs.StageHotkey = Math.Clamp(prefs.StageHotkey, 0, 2);
         prefs.RecentApps = Services.RecentApps.Clean(prefs.RecentApps);
         prefs.RamadanImsakMinutes = Math.Clamp(prefs.RamadanImsakMinutes, 0, 90);
         prefs.RamadanDua = Services.RamadanMode.CleanDua(prefs.RamadanDua);

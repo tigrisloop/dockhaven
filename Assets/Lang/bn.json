@@ -1674,5 +1674,9 @@
  "RecentAppsSwitch": "ডকে শেষ 3টি বন্ধ অ্যাপ দেখান",
  "RecentAppsForget": "সাম্প্রতিক অ্যাপ থেকে সরান",
  "MacIconPack": "macOS বিগ সুর আইকন প্যাক",
- "MacIconPackHelp": "সুপরিচিত প্রোগ্রামগুলি ডকে তাদের macOS বিগ সুর শৈলীর গোলাকার আইকন ব্যবহার করে। বন্ধ: প্রোগ্রাম তাদের নিজস্ব আইকন দেখায়। আপনি নিজেকে বেছে নেওয়া একটি আইকন সর্বদা জয়ী হয়।"
+ "MacIconPackHelp": "সুপরিচিত প্রোগ্রামগুলি ডকে তাদের macOS বিগ সুর শৈলীর গোলাকার আইকন ব্যবহার করে। বন্ধ: প্রোগ্রাম তাদের নিজস্ব আইকন দেখায়। আপনি নিজেকে বেছে নেওয়া একটি আইকন সর্বদা জয়ী হয়।",
+ "CcBluetoothEmpty": "No connected devices",
+ "CcBluetoothUnavailable": "Could not read devices",
+ "StartPinApp": "Pin to Start",
+ "StartUnpinApp": "Unpin from Start"
 }

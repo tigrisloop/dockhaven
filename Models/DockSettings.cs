@@ -167,8 +167,6 @@ public sealed record DockSettings(
     bool QuickSearchStrip = false,
     // A message when a device battery (laptop, Bluetooth) falls to this percent. 0 = off (default).
     int LowBatteryAlert = 0,
-    // The radial menu: up to 8 items as "action:id", "workspace:id" or "app:path". Null: the built-in actions.
-    IReadOnlyList<string>? RadialItems = null,
     // Smart Dock Profiles: named sets of the dock's own pins, chosen by hand or by display, Wi-Fi name or time of day. Off by default.
     DockProfileSettings? DockProfiles = null,
     // The Dockhaven MCP server (lets an AI app such as Claude control the dock, tool by tool). Off by default; every tool is off until switched on.

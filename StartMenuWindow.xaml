@@ -160,8 +160,20 @@
                         <ListBox x:Name="Results" Background="Transparent" BorderThickness="0" Margin="-6,0"
                                  ItemsPanel="{StaticResource RowPanel}" ItemTemplate="{StaticResource RowTemplate}"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True"
-                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.IsVirtualizingWhenGrouping="True"
                                  AutomationProperties.Name="{Binding Text, ElementName=Section}">
+                            <ListBox.GroupStyle>
+                                <GroupStyle>
+                                    <GroupStyle.Panel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></GroupStyle.Panel>
+                                    <GroupStyle.HeaderTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Name}" Margin="10,12,10,3" FontSize="13"
+                                                       FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"
+                                                       AutomationProperties.HeadingLevel="Level2" />
+                                        </DataTemplate>
+                                    </GroupStyle.HeaderTemplate>
+                                </GroupStyle>
+                            </ListBox.GroupStyle>
                             <ListBox.ItemContainerStyle>
                                 <Style TargetType="ListBoxItem">
                                     <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />

@@ -1673,6 +1673,10 @@
  "RecentAppsSectionName": "Πρόσφατες εφαρμογές",
  "RecentAppsSwitch": "Εμφάνιση των τελευταίων 3 κλειστών εφαρμογών στο dock",
  "RecentAppsForget": "Κατάργηση από πρόσφατες εφαρμογές",
- "MacIconPack": "Πακέτο εικονιδίων macOS Big Sur",
- "MacIconPackHelp": "Τα γνωστά προγράμματα χρησιμοποιούν το στρογγυλεμένο εικονίδιο στυλ macOS Big Sur στο dock. Απενεργοποίηση: τα προγράμματα εμφανίζουν το δικό τους εικονίδιο. Ένα εικονίδιο που επιλέξατε μόνοι σας κερδίζει πάντα."
+ "MacIconPack": "Πακέτο εικονιδίων GoldenGate",
+ "MacIconPackHelp": "Τα γνωστά προγράμματα χρησιμοποιούν το στρογγυλεμένο εικονίδιο στυλ GoldenGate στο dock. Απενεργοποίηση: τα προγράμματα εμφανίζουν το δικό τους εικονίδιο. Ένα εικονίδιο που επιλέξατε μόνοι σας κερδίζει πάντα.",
+ "CcBluetoothEmpty": "No connected devices",
+ "CcBluetoothUnavailable": "Could not read devices",
+ "StartPinApp": "Pin to Start",
+ "StartUnpinApp": "Unpin from Start"
 }

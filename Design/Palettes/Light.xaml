@@ -8,11 +8,11 @@
     <SolidColorBrush x:Key="MenuStroke" Color="#26000000" />
     <LinearGradientBrush x:Key="MenuMaterial" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#F9FCFCFD" Offset="0" />
-        <GradientStop Color="#FAF2F3F5" Offset="1" />
+        <GradientStop Color="#FAEFF3F8" Offset="1" />
     </LinearGradientBrush>
     <!-- Frosted side panels (notification and control center): the tint over the blurred desktop and the tiles on it. -->
-    <Color x:Key="PanelFrostTint">#C8F2F3F6</Color>
-    <SolidColorBrush x:Key="PanelTile" Color="#A6FFFFFF" />
+    <Color x:Key="PanelFrostTint">#F0F2F5F9</Color>
+    <SolidColorBrush x:Key="PanelTile" Color="#CCFFFFFF" />
     <SolidColorBrush x:Key="PanelTileHover" Color="#D9FFFFFF" />
     <SolidColorBrush x:Key="PanelTileStroke" Color="#14000000" />
     <!-- Widget popups stay nearly opaque regardless of the surface-opacity setting so text behind never shows through. -->

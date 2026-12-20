@@ -1674,6 +1674,10 @@
  "RecentAppsSectionName": "Aktuelle Apps",
  "RecentAppsSwitch": "Zeigt die letzten 3 geschlossenen Apps auf dem Dock an",
  "RecentAppsForget": "Aus aktuellen Apps entfernen",
- "MacIconPack": "macOS Big Sur-Symbolpaket",
- "MacIconPackHelp": "Bekannte Programme verwenden ihr abgerundetes Symbol im macOS Big Sur-Stil auf dem Dock. Aus: Programme zeigen ihr eigenes Symbol. Ein Symbol, das Sie selbst ausgewählt haben, gewinnt immer."
+ "MacIconPack": "GoldenGate-Symbolpaket",
+ "MacIconPackHelp": "Bekannte Programme verwenden ihr abgerundetes Symbol im GoldenGate-Stil auf dem Dock. Aus: Programme zeigen ihr eigenes Symbol. Ein Symbol, das Sie selbst ausgewählt haben, gewinnt immer.",
+ "CcBluetoothEmpty": "Keine Bluetooth-Geräte verbunden",
+ "CcBluetoothUnavailable": "Bluetooth-Geräte sind nicht verfügbar",
+ "StartPinApp": "An Start anheften",
+ "StartUnpinApp": "Von Start lösen"
 }

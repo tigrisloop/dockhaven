@@ -12,6 +12,7 @@ public sealed class HotCornerHost : IDisposable
     private readonly HotCornerEngine _engine = new();
     private Display[] _displays = [];
     private DateTime _displaysRead;
+    private HotCornerSettings? _settings;
 
     [DllImport("user32.dll")] private static extern bool GetCursorPos(out Point point);
     [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int key);
@@ -22,26 +23,33 @@ public sealed class HotCornerHost : IDisposable
     {
         _preferences = preferences;
         _timer.Tick += (_, _) => Tick();
-        preferences.Changed += (_, _) => Sync();
-        Sync();
+        preferences.Changed += Sync;
+        Sync(null, EventArgs.Empty);
     }
 
-    private HotCornerSettings? Settings => _preferences.Current.HotCorners is { Enabled: true } on ? on.Clean() : null;
-
-    private void Sync()
+    private void Sync(object? sender, EventArgs args)
     {
-        if (Settings is { } settings)
+        _settings = _preferences.Current.HotCorners is { Enabled: true } on ? on.Clean() : null;
+        if (_settings is { } settings)
         {
             _engine.Delay = TimeSpan.FromMilliseconds(settings.DelayMs);
             if (!_timer.IsEnabled) _timer.Start();
         }
-        else _timer.Stop();
+        else
+        {
+            _engine.Step(Corner.None, true, DateTime.UtcNow);
+            _timer.Stop();
+        }
     }
 
     private void Tick()
     {
-        if (Settings is not { } settings) { _timer.Stop(); return; }
-        if (SessionPause.Paused) return; // locked screen: nobody can reach a corner
+        if (_settings is not { } settings) return;
+        if (SessionPause.Paused)
+        {
+            _engine.Step(Corner.None, true, DateTime.UtcNow);
+            return;
+        }
         if (!GetCursorPos(out var point)) return;
         if (DateTime.UtcNow - _displaysRead > TimeSpan.FromSeconds(5)) { _displays = Displays.Read(); _displaysRead = DateTime.UtcNow; }
         var corner = Corner.None;
@@ -54,7 +62,7 @@ public sealed class HotCornerHost : IDisposable
             break;
         }
         var blocked = (GetAsyncKeyState(0x01) & 0x8000) != 0 || (GetAsyncKeyState(0x02) & 0x8000) != 0 || (GetAsyncKeyState(0x04) & 0x8000) != 0
-            || NotificationBanner.IsFullScreenAppInFront();
+            || NativeWindowTracker.IsExternalFullScreen(NativeWindowTracker.GetForegroundApplicationWindow());
         var fired = _engine.Step(corner, blocked, DateTime.UtcNow);
         if (fired != Corner.None) Run(ActionOf(settings, fired));
     }
@@ -70,7 +78,7 @@ public sealed class HotCornerHost : IDisposable
 
     private static void Run(string action) => RunAction(action);
 
-    /// <summary>Runs one of the corner/radial actions by id.</summary>
+    /// <summary>Runs one of the hot corner actions by id.</summary>
     public static void RunAction(string action)
     {
         var app = (App)System.Windows.Application.Current;
@@ -82,7 +90,6 @@ public sealed class HotCornerHost : IDisposable
                 case "quicksearch": QuickSearchWindow.Toggle(); break;
                 case "overview": WindowOverviewWindow.Toggle(app.Tracker?.Snapshot ?? []); break;
                 case "desktops": DesktopsOverviewWindow.Toggle(app.Tracker?.Snapshot ?? []); break;
-                case "radial": RadialMenuWindow.Toggle(); break;
                 case "showdesktop": ShowDesktop(); break;
                 case "lock": WindowsCommands.Run(WindowsCommands.All.First(c => c.Id == SystemCommandId.Lock)); break;
             }
@@ -104,5 +111,9 @@ public sealed class HotCornerHost : IDisposable
         keybd_event(win, 0, up, 0);
     }
 
-    public void Dispose() => _timer.Stop();
+    public void Dispose()
+    {
+        _preferences.Changed -= Sync;
+        _timer.Stop();
+    }
 }

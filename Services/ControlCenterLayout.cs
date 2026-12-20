@@ -4,7 +4,7 @@ namespace Dockhaven.Services;
 public sealed record ControlCenterLayout(IReadOnlyList<string>? Order = null, IReadOnlyList<string>? Hidden = null)
 {
     /// <summary>The cards below the fixed top tiles, in the order they show by default.</summary>
-    public static readonly IReadOnlyList<string> Known = ["volume", "brightness", "battery", "devices", "keepawake", "shortcuts"];
+    public static readonly IReadOnlyList<string> Known = ["volume", "brightness", "battery", "keepawake", "shortcuts"];
 
     /// <summary>Shortcuts is the way back to settings and to the layout editor: it can move but cannot be hidden.</summary>
     internal const string Pinned = "shortcuts";

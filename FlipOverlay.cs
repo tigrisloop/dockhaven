@@ -40,7 +40,7 @@ internal sealed class FlipOverlay : Window
     private readonly Action<int> _pick;
     private readonly Action<AltTabSwitcher.Entry> _close;
     private double _pos, _target;
-    private DateTime _last = DateTime.Now;
+    private long _last = System.Diagnostics.Stopwatch.GetTimestamp();
     internal Action<int>? Scroll { get; init; }
 
     internal FlipOverlay(List<AltTabSwitcher.Entry> items, string style, int selected, Action<int> pick, Action<AltTabSwitcher.Entry> close)
@@ -52,7 +52,7 @@ internal sealed class FlipOverlay : Window
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         AllowsTransparency = true;
-        Background = new SolidColorBrush(Color.FromArgb(0xB8, 6, 8, 14));
+        Background = new SolidColorBrush(Color.FromArgb(0xC8, 12, 18, 31));
         ShowInTaskbar = false;
         ShowActivated = false;
         Topmost = true;
@@ -65,7 +65,7 @@ internal sealed class FlipOverlay : Window
         if (style == "grid")
         {
             Title = UiText.Get("AltTabGrid");
-            _grid = new AltTabGrid(items, selected, pick, close, by => Scroll?.Invoke(by));
+            _grid = new AltTabGrid(items, selected, pick, close, by => Scroll?.Invoke(by), _animate);
             var layout = new Grid();
             layout.Children.Add(_grid);
             layout.Children.Add(new TextBlock
@@ -91,12 +91,20 @@ internal sealed class FlipOverlay : Window
         RenderOptions.SetBitmapScalingMode(_view, BitmapScalingMode.HighQuality);
         _view.Camera = new PerspectiveCamera(new Point3D(0, 0.25, 4.6), new Vector3D(0, -0.06, -1), new Vector3D(0, 1, 0), 45);
         _view.Children.Add(new ModelVisual3D { Content = group });
-        var labels = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 70), IsHitTestVisible = false };
+        var labels = new StackPanel();
         labels.Children.Add(_title);
         labels.Children.Add(_app);
         var grid = new Grid();
         grid.Children.Add(_view);
-        grid.Children.Add(labels);
+        grid.Children.Add(new Border
+        {
+            Child = labels, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom,
+            Background = new SolidColorBrush(Color.FromArgb(210, 23, 30, 45)), BorderBrush = new SolidColorBrush(Color.FromArgb(55, 255, 255, 255)),
+            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(20), Padding = new Thickness(24, 9, 24, 9),
+            Margin = new Thickness(16, 0, 16, 20), IsHitTestVisible = false
+        });
+        _view.Margin = new Thickness(0, 0, 0, 94);
+        _view.SizeChanged += (_, e) => _view.MaxWidth = Math.Max(1, e.NewSize.Height * 1.9);
         Content = grid;
 
         MouseLeftButtonUp += (_, e) => { if (Hit(e.GetPosition(_view)) is { } index) _pick(index); };
@@ -106,17 +114,18 @@ internal sealed class FlipOverlay : Window
             CompositionTarget.Rendering += Frame;
             // Icons load after the first frame, one card at a time, so opening never waits for them.
             foreach (var card in _cards)
-                if (card.Entry.Path is { } path && !Icons.ContainsKey(path))
+                if (card.Shown is null && card.Entry.Path is { } path)
                     Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
                     {
-                        GetIcon(path);
-                        if (card.Shown is null) card.Model.Material = card.Model.BackMaterial = new DiffuseMaterial(Placeholder(card.Entry));
+                        if (!IsVisible || card.Shown is not null || GetIcon(path) is not { } icon) return;
+                        card.Model.Material = card.Model.BackMaterial = new DiffuseMaterial(Placeholder(card.Entry, icon));
                     });
         };
     }
 
     internal static BitmapSource? GetIcon(string path)
     {
+        if (MacIconPack.Find(path, 192) is { } pack) return pack;
         if (!Icons.TryGetValue(path, out var icon)) Icons[path] = icon = ApplicationIconProvider.GetForFile(path);
         return icon;
     }
@@ -146,10 +155,9 @@ internal sealed class FlipOverlay : Window
 
     private static Card Build(AltTabSwitcher.Entry entry)
     {
-        var aspect = Aspect(entry);
         var picture = entry.Picture;
         Brush brush = picture is not null ? Picture(picture) : Placeholder(entry);
-        var w = aspect / 2;
+        const double w = 0.5;
         var mesh = new MeshGeometry3D
         {
             Positions = [new Point3D(-w, -0.5, 0), new Point3D(w, -0.5, 0), new Point3D(w, 0.5, 0), new Point3D(-w, 0.5, 0)],
@@ -166,7 +174,11 @@ internal sealed class FlipOverlay : Window
         return card;
     }
 
-    private static double Aspect(AltTabSwitcher.Entry entry) => Math.Clamp((double)entry.Width / entry.Height, 0.6, 2.6);
+    internal static (double Width, double Height) CardSize(int width, int height)
+    {
+        var aspect = (double)width / height;
+        return (Math.Min(aspect, 1.85), Math.Min(1, 1.85 / aspect));
+    }
 
     /// <summary>The window's picture, sampled with mipmaps so it stays sharp at every card size.</summary>
     private static ImageBrush Picture(BitmapSource picture)
@@ -178,18 +190,18 @@ internal sealed class FlipOverlay : Window
     }
 
     /// <summary>Minimized without a saved picture, or not copyable: the program's large icon and the window title.</summary>
-    private static VisualBrush Placeholder(AltTabSwitcher.Entry entry)
+    private static VisualBrush Placeholder(AltTabSwitcher.Entry entry, BitmapSource? icon = null)
     {
         const double width = 960;
         var content = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        if (entry.Path is { } path && Icons.GetValueOrDefault(path) is { } icon)
+        if (icon is not null)
             content.Children.Add(new Image { Source = icon, Width = 192, Height = 192, Margin = new Thickness(0, 0, 0, 28) });
         content.Children.Add(new TextBlock
         {
             Text = entry.Title, Foreground = Brushes.White, FontSize = 40, MaxWidth = width - 120,
             TextTrimming = TextTrimming.CharacterEllipsis, HorizontalAlignment = HorizontalAlignment.Center
         });
-        var card = new Border { Width = width, Height = width / Aspect(entry), Background = new SolidColorBrush(Color.FromRgb(0x24, 0x27, 0x33)), Child = content };
+        var card = new Border { Width = width, Height = width / 1.6, CornerRadius = new CornerRadius(42), Background = new SolidColorBrush(Color.FromRgb(0x24, 0x27, 0x33)), Child = content };
         RenderOptions.SetBitmapScalingMode(card, BitmapScalingMode.HighQuality);
         card.Measure(new Size(card.Width, card.Height)); // not in a window, so lay it out by hand
         card.Arrange(new Rect(0, 0, card.Width, card.Height));
@@ -223,12 +235,12 @@ internal sealed class FlipOverlay : Window
             return;
         }
 
-        var now = DateTime.Now;
-        var dt = Math.Min(0.05, (now - _last).TotalSeconds);
+        var now = System.Diagnostics.Stopwatch.GetTimestamp();
+        var dt = Math.Min(0.05, System.Diagnostics.Stopwatch.GetElapsedTime(_last, now).TotalSeconds);
         _last = now;
         var previous = _pos;
         _pos = !_animate || Math.Abs(_target - _pos) < 0.002
-            ? _target : _pos + (_target - _pos) * (1 - Math.Exp(-dt * 16));
+            ? _target : _pos + (_target - _pos) * (1 - Math.Exp(-dt * 21));
         var n = _cards.Count;
         for (var i = 0; i < n; i++)
         {
@@ -237,8 +249,9 @@ internal sealed class FlipOverlay : Window
             {
                 card.Shown = picture; // a fresh copy replaces the saved one
                 card.Model.Material = card.Model.BackMaterial = new DiffuseMaterial(Picture(picture));
+                Place(card, i, n);
             }
-            if (_pos != previous) Place(card, i, n);
+            else if (_pos != previous) Place(card, i, n);
         }
         var chosen = _cards[(((int)Math.Round(_target) % n) + n) % n].Entry;
         _title.Text = chosen.Title;
@@ -289,13 +302,15 @@ internal sealed class FlipOverlay : Window
             default: // Flip 3D: a stack that recedes up and to the right; the one in front leaves to the left
             {
                 if (rel > n - 1) rel -= n;
-                if (rel < 0) { x = rel * 4.5 - 0.6; y = 0; z = 0.6; yaw = -34; }
-                else { x = -1.2 + rel * 0.5; y = -0.1 + rel * 0.15; z = -rel * 0.95 + 0.3; yaw = -34; scale = CardHeight * 0.92; }
+                if (rel < 0) { x = rel * 4.5 - 0.65; y = -0.1; z = 0.3; yaw = -28; scale *= 0.92; }
+                else { x = -0.65 + rel * 0.5; y = -0.1 + rel * 0.15; z = -rel * 0.95 + 0.3; yaw = -28; scale *= 0.92; }
                 if (rel > 6) scale = 0;
                 break;
             }
         }
-        card.Scale.ScaleX = card.Scale.ScaleY = card.Scale.ScaleZ = Math.Max(0.0001, scale);
+        var size = card.Shown is { } picture ? CardSize(picture.PixelWidth, picture.PixelHeight) : CardSize(16, 10);
+        card.Scale.ScaleX = Math.Max(0.0001, scale * size.Width);
+        card.Scale.ScaleY = Math.Max(0.0001, scale * size.Height);
         card.Yaw.Angle = yaw;
         card.Move.OffsetX = x;
         card.Move.OffsetY = y;

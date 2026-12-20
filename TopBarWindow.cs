@@ -324,9 +324,8 @@ public sealed class TopBarWindow : Window
         if (ActualWidth <= 0) return;
         // The full screen, not the work area: the bar reserves the top of the work area itself (see SyncAppBar).
         Left = Math.Round((SystemParameters.PrimaryScreenWidth - ActualWidth) / 2);
-        Top = Math.Round(TopGap - ShadowRoom);
-        ApplyGlass();
         SyncAppBar(_shown);
+        ApplyGlass();
     }
 
     private bool _appBar;
@@ -356,6 +355,7 @@ public sealed class TopBarWindow : Window
         SHAppBarMessage(2 /* ABM_QUERYPOS */, ref data);
         data.Rect.Bottom = data.Rect.Top + (int)Math.Ceiling((TopGap * 2 + _surface.ActualHeight) * scale);
         SHAppBarMessage(3 /* ABM_SETPOS */, ref data);
+        Top = data.Rect.Top / scale + TopGap - ShadowRoom;
     }
 
     private void WatchPointer()

@@ -12,6 +12,51 @@ internal static partial class Checks
 {
     private static MainWindow? _shotsDock;
 
+    private static async Task CheckSettingsDesign(App app, TextWriter log, string output)
+    {
+        var saved = app.FeaturePreferences.Current;
+        try
+        {
+            foreach (var theme in new[] { Models.AppTheme.Light, Models.AppTheme.Dark })
+            {
+                var language = theme == Models.AppTheme.Light ? Models.AppLanguage.English : Models.AppLanguage.Arabic;
+                UiText.Current.SetLanguage(language);
+                ThemeManager.Apply(theme, style: ThemeStyles.Glass);
+                var settings = new SettingsWindow(app.FeaturePreferences) { ShowActivated = false, ShowInTaskbar = false };
+                try
+                {
+                    settings.Show();
+                    settings.SelectLanguage(language);
+                    if (settings.FindName("LanguageBox") is not ComboBox languages
+                        || languages.Items.Count != UiText.Languages.Count || !Equals(languages.SelectedValue, language))
+                        throw new InvalidOperationException("The language dropdown did not select the requested language.");
+                    if (settings.FindName("SettingsTabs") is TabControl tabs)
+                    {
+                        var languageTab = tabs.Items.OfType<TabItem>().FirstOrDefault(tab => tab.Header?.ToString() == UiText.Get("Appearance"));
+                        if (languageTab is not null) tabs.SelectedItem = languageTab;
+                    }
+                    await Task.Delay(350);
+                    if (!Equals(languages.SelectionBoxItem, UiText.Languages[language].Name))
+                        throw new InvalidOperationException("The language dropdown displayed an internal data value.");
+                    var frame = (FrameworkElement)settings.Content;
+                    var bitmap = new RenderTargetBitmap((int)frame.ActualWidth, (int)frame.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+                    bitmap.Render(frame);
+                    var encoder = new PngBitmapEncoder();
+                    encoder.Frames.Add(BitmapFrame.Create(bitmap));
+                    using var file = File.Create(Path.Combine(output, $"settings-{theme}.png"));
+                    encoder.Save(file);
+                    log.WriteLine($"PASS Settings rendered in {theme}, language dropdown selected {language}.");
+                }
+                finally { settings.CloseForShutdown(); }
+            }
+        }
+        finally
+        {
+            UiText.Current.SetLanguage(saved.Language);
+            app.FeaturePreferences.Reapply();
+        }
+    }
+
     /// <summary>
     /// Draws Dockhaven's own windows to PNG files (only its own visuals, never the screen) when DOCKHAVEN_SHOTS names a folder:
     /// the dock with each running mark style, spacers, a separator and recent apps; Theme Studio; the options panel.

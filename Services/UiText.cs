@@ -457,6 +457,8 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["Widget_todo"] = ("Yapılacaklar", "To-do"),
             ["Widget_shelf"] = ("Raf", "Shelf"),
             ["Widget_tools"] = ("Araçlar", "Tools"),
+            ["Widget_shutdown"] = ("Bilgisayarı kapat", "Shut down"),
+            ["WidgetDescription_shutdown"] = ("Onay aldıktan sonra bilgisayarı kapatır.", "Shuts down the PC after confirmation."),
             ["Widget_notifications"] = ("Bildirimler", "Notifications"),
             ["NotificationsTitle"] = ("Bildirimler", "Notifications"),
             ["NotificationsUnread"] = ("{0} yeni", "{0} new"),
@@ -558,7 +560,6 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["CcCard_volume"] = ("Ses", "Sound"),
             ["CcCard_brightness"] = ("Parlaklık", "Brightness"),
             ["CcCard_battery"] = ("Pil", "Battery"),
-            ["CcCard_devices"] = ("Bluetooth aygıtları", "Bluetooth devices"),
             ["CcCard_keepawake"] = ("Uyanık tut", "Keep awake"),
             ["CcCard_shortcuts"] = ("Kısayollar", "Shortcuts"),
             ["CcEditLayout"] = ("Düzeni düzenle", "Edit layout"),
@@ -889,6 +890,13 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["CcScreenshot"] = ("Ekran alıntısı", "Snip"),
             ["CcLock"] = ("Ekranı kilitle", "Lock screen"),
             ["CcDockSettings"] = ("Dock ayarları", "Dock settings"),
+            ["CcCast"] = ("Yayınla", "Cast"),
+            ["CcProject"] = ("Yansıt", "Project"),
+            ["CcBluetoothDevices"] = ("Bluetooth cihazları", "Bluetooth devices"),
+            ["CcBluetoothLoading"] = ("Cihazlar okunuyor…", "Reading devices…"),
+            ["CcBluetoothEmpty"] = ("Bağlı cihaz yok", "No connected devices"),
+            ["CcBluetoothUnavailable"] = ("Cihazlar okunamadı", "Could not read devices"),
+            ["ClockLocalTime"] = ("Yerel saat", "Local time"),
             ["CcWindowsSettingsTip"] = ("Windows Ayarları", "Windows Settings"),
             ["CcWindowsSettings"] = ("Windows", "Windows"),
             ["AppGridTitle"] = ("Tüm uygulamalar (Ctrl+Alt+↓)", "All apps (Ctrl+Alt+↓)"),
@@ -901,6 +909,8 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["StartRecent"] = ("Son açılan uygulamalar", "Recently opened apps"),
             ["StartRecentButton"] = ("Son açılanlar", "Recent"),
             ["StartPinned"] = ("Sabitlenenler", "Pinned"),
+            ["StartPinApp"] = ("Başlat menüsüne sabitle", "Pin to Start"),
+            ["StartUnpinApp"] = ("Başlat menüsünden kaldır", "Unpin from Start"),
             ["StartSleep"] = ("Uyku", "Sleep"),
             ["StartShowRecent"] = ("Son açılan uygulamaları göster", "Show recently opened apps"),
             ["StartNoResults"] = ("Sonuç bulunamadı", "No results"),
@@ -1532,8 +1542,8 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["RecentAppsSectionName"] = ("Son kullanılan uygulamalar", "Recent apps"),
             ["RecentAppsSwitch"] = ("Dock'ta kapanmış son 3 uygulamayı göster", "Show the last 3 closed apps on the dock"),
             ["RecentAppsForget"] = ("Son kullanılanlardan kaldır", "Remove from recent apps"),
-            ["MacIconPack"] = ("macOS Big Sur simge paketi", "macOS Big Sur icon pack"),
-            ["MacIconPackHelp"] = ("Tanınmış programlar dock'ta macOS Big Sur tarzı yuvarlak köşeli simgelerini kullanır. Kapalıyken programlar kendi simgesini gösterir. Seçtiğiniz özel simge her zaman önceliklidir.", "Well-known programs use their macOS Big Sur style rounded icon on the dock. Off: programs show their own icon. An icon you chose yourself always wins.")
+            ["MacIconPack"] = ("GoldenGate simge paketi", "GoldenGate icon pack"),
+            ["MacIconPackHelp"] = ("Tanınmış programlar dock'ta GoldenGate tarzı yuvarlak köşeli simgelerini kullanır. Kapalıyken programlar kendi simgesini gösterir. Seçtiğiniz özel simge her zaman önceliklidir.", "Well-known programs use their GoldenGate style rounded icon on the dock. Off: programs show their own icon. An icon you chose yourself always wins.")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

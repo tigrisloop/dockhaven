@@ -79,8 +79,7 @@ public sealed class BrightnessWidget : DockWidget
         var problem = Ui.Text("", 10.5, brushKey: "DangerText");
         problem.TextWrapping = TextWrapping.Wrap;
         problem.Visibility = Visibility.Collapsed;
-        var slider = new Slider { Minimum = 0, Maximum = 100, Value = control.Percent, SmallChange = 1, LargeChange = 10, VerticalAlignment = VerticalAlignment.Center };
-        slider.SetResourceReference(FrameworkElement.StyleProperty, "WidgetSlider");
+        var slider = new BrightnessSlider { Value = control.Percent, VerticalAlignment = VerticalAlignment.Center };
         System.Windows.Automation.AutomationProperties.SetName(slider, UiText.Format("BrightnessOf", control.Name));
         var dispatcher = slider.Dispatcher;
         var sender = new LatestValueSender(value => Task.Run(() => MonitorBrightness.Set(control, value)), ok => dispatcher.BeginInvoke(() =>

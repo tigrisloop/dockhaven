@@ -18,8 +18,7 @@ public sealed record AppNotification(
     DateTime Arrived,
     string? Launch,
     bool LaunchIsProtocol,
-    string? LogoPath,
-    bool HasTextReply = false);
+    string? LogoPath);
 
 /// <summary>
 /// Windows notifications, read from Windows' own notification database
@@ -308,16 +307,7 @@ public sealed class NotificationFeed : IDisposable
         try { arrived = DateTime.FromFileTimeUtc(arrival); }
         catch (ArgumentOutOfRangeException) { arrived = DateTime.UtcNow; }
         return new AppNotification(id, appId, texts[0], string.Join(Environment.NewLine, texts.Skip(1)), arrived,
-            string.IsNullOrWhiteSpace(launch) ? null : launch, string.Equals(activation, "protocol", StringComparison.OrdinalIgnoreCase), LocalImage((string?)logo?.Attribute("src")), HasReply(toast));
-    }
-
-    private static bool HasReply(XElement toast)
-    {
-        var actions = toast.Elements().FirstOrDefault(e => e.Name.LocalName == "actions");
-        if (actions is null) return false;
-        var inputs = actions.Elements().Where(e => e.Name.LocalName == "input" && (string?)e.Attribute("type") == "text")
-            .Select(e => (string?)e.Attribute("id")).Where(id => !string.IsNullOrWhiteSpace(id)).ToHashSet();
-        return actions.Elements().Any(e => e.Name.LocalName == "action" && inputs.Contains((string?)e.Attribute("hint-inputId")));
+            string.IsNullOrWhiteSpace(launch) ? null : launch, string.Equals(activation, "protocol", StringComparison.OrdinalIgnoreCase), LocalImage((string?)logo?.Attribute("src")));
     }
 
     private static string? LocalImage(string? source)
@@ -392,7 +382,7 @@ public static class NotificationApps
                     name = Marshal.PtrToStringUni(pointer);
                     Marshal.FreeCoTaskMem(pointer);
                 }
-                icon = ImageOf(item, 64);
+                icon = MacIconPack.Find(appId, 64) ?? ImageOf(item, 64);
             }
             finally { Marshal.ReleaseComObject(item); }
         }
@@ -408,6 +398,7 @@ public static class NotificationApps
     /// </summary>
     public static BitmapSource? LoadIcon(string appId, int size, bool exact = false)
     {
+        if (MacIconPack.Find(appId, size) is { } pack) return pack;
         if (SHCreateItemFromParsingName(@"shell:AppsFolder\" + appId, 0, typeof(IShellItem).GUID, out var item) != 0 || item is null) return null;
         try { return ImageOf(item, size, exact); }
         finally { Marshal.ReleaseComObject(item); }
@@ -570,40 +561,6 @@ public static class NotificationApps
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
     }
 
-    internal static async Task OpenWindowsReplies(AppNotification notification)
-    {
-        // Let the dock panel finish closing before asking Windows to take focus.
-        await System.Windows.Threading.Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
-        var before = GetForegroundWindow();
-        const ushort n = 0x4E;
-        if (WindowsStartKey.Send([
-            WindowsStartKey.Key(WindowsStartKey.Left, WindowsStartKey.Extended), WindowsStartKey.Key(n),
-            WindowsStartKey.Key(n, WindowsStartKey.KeyUp),
-            WindowsStartKey.Key(WindowsStartKey.Left, WindowsStartKey.Extended | WindowsStartKey.KeyUp)
-        ]) == 4)
-        {
-            for (var attempt = 0; attempt < 12; attempt++)
-            {
-                await Task.Delay(75);
-                var foreground = GetForegroundWindow();
-                if (foreground != before && IsNotificationShell(foreground)) return;
-            }
-        }
-        // Some Windows sessions ignore injected Win+N. Keep reply manual by opening the source app.
-        Activate(notification);
-    }
-
-    private static bool IsNotificationShell(nint window)
-    {
-        if (window == 0 || GetWindowThreadProcessId(window, out var pid) == 0) return false;
-        try
-        {
-            using var process = Process.GetProcessById((int)pid);
-            return process.ProcessName is "ShellHost" or "ShellExperienceHost";
-        }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return false; }
-    }
-
     private static nint? FindWindow(string appId)
     {
         nint? found = null;
@@ -634,7 +591,6 @@ public static class NotificationApps
 
     private delegate bool EnumWindowsProc(nint window, nint parameter);
     [DllImport("user32.dll")] private static extern bool EnumWindows(EnumWindowsProc callback, nint parameter);
-    [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint window, out uint pid);
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(nint window);
     [DllImport("user32.dll")] private static extern nint GetWindow(nint window, uint command);

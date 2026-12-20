@@ -1681,6 +1681,10 @@
  "RecentAppsSectionName": "אפליקציות אחרונות",
  "RecentAppsSwitch": "הצג את 3 האפליקציות האחרונות שנסגרו ברציף",
  "RecentAppsForget": "הסר מהאפליקציות האחרונות",
- "MacIconPack": "חבילת הסמלים של macOS Big Sur",
- "MacIconPackHelp": "תוכניות ידועות משתמשות בסמל המעוגל בסגנון macOS Big Sur שלהן על המזח. כבוי: תוכניות מציגות סמל משלהן. אייקון שבחרת בעצמך תמיד מנצח."
+ "MacIconPack": "חבילת הסמלים של GoldenGate",
+ "MacIconPackHelp": "תוכניות ידועות משתמשות בסמל המעוגל בסגנון GoldenGate שלהן על המזח. כבוי: תוכניות מציגות סמל משלהן. אייקון שבחרת בעצמך תמיד מנצח.",
+ "CcBluetoothEmpty": "No connected devices",
+ "CcBluetoothUnavailable": "Could not read devices",
+ "StartPinApp": "Pin to Start",
+ "StartUnpinApp": "Unpin from Start"
 }

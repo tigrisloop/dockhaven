@@ -25,6 +25,10 @@ public class HotCornerSettingsTests
         Assert.Equal(16, new HotCornerSettings(OffDisplays: Enumerable.Range(0, 100).Select(i => "d" + i).ToList()).Clean().OffDisplays!.Count);
 
     [Fact]
+    public void SavedRadialActionBecomesNone() =>
+        Assert.Equal("none", new HotCornerSettings(TopLeft: "radial").Clean().TopLeft);
+
+    [Fact]
     public void SettingsFileWithoutHotCornersLoads()
     {
         var settings = System.Text.Json.JsonSerializer.Deserialize<DockSettings>("{}");

@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Dockhaven.Services;
-using Dockhaven.Services.Notifications;
 using Dockhaven.Models;
 using Dockhaven.Widgets;
 using Windows.Media.Ocr;
@@ -19,24 +18,6 @@ internal static partial class Checks
         if (StartMenuWindow.Rank(entry, "اعدادات 123") != 0 || StartMenuWindow.Rank(entry, "إعْداد") != 1)
             throw new InvalidOperationException("Arabic search variant failed.");
         log.WriteLine("PASS Arabic Start search matched diacritics, alef variants and Arabic-Indic digits.");
-        var note = new AppNotification(1,"test.whatsapp","Test chat","",DateTime.UtcNow,null,false,null,true);
-        ReplyDrafts.Open(note);
-        var editor = app.Windows.OfType<Window>().Single(w => w.Title.EndsWith("Test chat"));
-        editor.UpdateLayout();
-        var box = Find<System.Windows.Controls.TextBox>(editor)!;
-        box.Text = "unsent test";
-        editor.Close();
-        var other = note with { Id = 2 };
-        ReplyDrafts.Save(other, "second");
-        if (ReplyDrafts.Saved.Count() != 2) throw new InvalidOperationException("Draft collision.");
-        ReplyDrafts.Open(note);
-        editor = app.Windows.OfType<Window>().Single(w => w.Title.EndsWith("Test chat"));
-        editor.UpdateLayout();
-        if (Find<System.Windows.Controls.TextBox>(editor)?.Text != "unsent test") throw new InvalidOperationException("Expired draft was lost.");
-        editor.Close();
-        ReplyDrafts.Save(note,"");
-        ReplyDrafts.Save(other,"");
-        log.WriteLine("PASS draft editor reopened the correct text after the alert disappeared; same-name alerts stayed separate.");
 
         using (var bar = new WidgetBar())
         {

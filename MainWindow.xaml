@@ -80,7 +80,7 @@
                     DragOver="DockApp_DragOver"
                     PreviewMouseWheel="DockApp_MouseWheel" MouseEnter="DockApp_MouseEnter" MouseLeave="DockApp_MouseLeave">
                 <!-- Each app sits on its own rounded glass tile; the whole tile magnifies. -->
-                <Grid x:Name="IconTile" Width="{DynamicResource DockTileSize}" Height="{DynamicResource DockTileSize}"
+                <Grid x:Name="IconTile" IsHitTestVisible="False" Width="{DynamicResource DockTileSize}" Height="{DynamicResource DockTileSize}"
                       RenderTransformOrigin="0.5,1">
                     <Grid.RenderTransform>
                         <TransformGroup>
@@ -148,7 +148,7 @@
                     VerticalAlignment="Center">
             <Button x:Name="StartButton" Style="{StaticResource DockButton}" Click="StartButton_Click" PreviewMouseLeftButtonDown="StartButton_PreviewMouseLeftButtonDown"
                     AutomationProperties.Name="{local:Loc Start}" ToolTip="{local:Loc Start}" ToolTipService.InitialShowDelay="650" ToolTipService.Placement="Top" ToolTipService.VerticalOffset="-44">
-                <Grid Width="{DynamicResource DockTileSize}" Height="{DynamicResource DockTileSize}"
+                <Grid IsHitTestVisible="False" Width="{DynamicResource DockTileSize}" Height="{DynamicResource DockTileSize}"
                       RenderTransformOrigin="0.5,1">
                     <Grid.RenderTransform>
                         <TransformGroup>
@@ -156,14 +156,14 @@
                             <TranslateTransform Y="0" />
                         </TransformGroup>
                     </Grid.RenderTransform>
-                    <Image Source="/Assets/Icons/start.png" Margin="3" Stretch="Uniform" FlowDirection="LeftToRight" IsHitTestVisible="False"
+                    <Image x:Name="StartArtwork" Source="/Assets/Icons/start.png" Margin="0" Stretch="Uniform" FlowDirection="LeftToRight" IsHitTestVisible="False"
                            RenderOptions.BitmapScalingMode="HighQuality" />
                 </Grid>
             </Button>
             <!-- AppGrid: every installed app as a full-screen grid (also Ctrl+Alt+Down). -->
             <Button x:Name="AppGridButton" Style="{StaticResource DockButton}" Click="AppGridButton_Click"
                     AutomationProperties.Name="{local:Loc AppGridTitle}" ToolTip="{local:Loc AppGridTitle}" ToolTipService.InitialShowDelay="650" ToolTipService.Placement="Top" ToolTipService.VerticalOffset="-44">
-                <Grid Width="{DynamicResource DockTileSize}" Height="{DynamicResource DockTileSize}" RenderTransformOrigin="0.5,1">
+                <Grid IsHitTestVisible="False" Width="{DynamicResource DockTileSize}" Height="{DynamicResource DockTileSize}" RenderTransformOrigin="0.5,1">
                     <Grid.RenderTransform>
                         <TransformGroup>
                             <ScaleTransform ScaleX="1" ScaleY="1" />
@@ -197,7 +197,7 @@
             <!-- Show desktop: windows step aside, the desktop stays clean (wallpaper and the widget bar). -->
             <Button x:Name="DesktopButton" Visibility="Collapsed" Style="{StaticResource DockButton}" Click="DesktopButton_Click"
                     AutomationProperties.Name="{local:Loc Desktop}" ToolTip="{local:Loc Desktop}" ToolTipService.InitialShowDelay="650" ToolTipService.Placement="Top" ToolTipService.VerticalOffset="-44">
-                <Grid Width="{DynamicResource DockTileSize}" Height="{DynamicResource DockTileSize}" RenderTransformOrigin="0.5,1">
+                <Grid IsHitTestVisible="False" Width="{DynamicResource DockTileSize}" Height="{DynamicResource DockTileSize}" RenderTransformOrigin="0.5,1">
                     <Grid.RenderTransform>
                         <TransformGroup>
                             <ScaleTransform ScaleX="1" ScaleY="1" />
@@ -233,7 +233,7 @@
             <!-- Desktop files: the real desktop with its icons (windows step aside). -->
             <Button x:Name="FilesDesktopButton" Visibility="Collapsed" Style="{StaticResource DockButton}" Click="FilesDesktopButton_Click"
                     AutomationProperties.Name="{local:Loc DesktopFiles}" ToolTip="{local:Loc DesktopFiles}" ToolTipService.InitialShowDelay="650" ToolTipService.Placement="Top" ToolTipService.VerticalOffset="-44">
-                <Grid Width="{DynamicResource DockTileSize}" Height="{DynamicResource DockTileSize}" RenderTransformOrigin="0.5,1">
+                <Grid IsHitTestVisible="False" Width="{DynamicResource DockTileSize}" Height="{DynamicResource DockTileSize}" RenderTransformOrigin="0.5,1">
                     <Grid.RenderTransform>
                         <TransformGroup>
                             <ScaleTransform ScaleX="1" ScaleY="1" />
@@ -263,7 +263,7 @@
             <!-- Notifications: a bell with a red badge for unread ones; click for the list. -->
             <Button x:Name="NotificationsButton" Style="{StaticResource DockButton}" Click="NotificationsButton_Click"
                     AutomationProperties.Name="{local:Loc NotificationsTitle}" ToolTip="{local:Loc NotificationsTitle}" ToolTipService.InitialShowDelay="650" ToolTipService.Placement="Top" ToolTipService.VerticalOffset="-44">
-                <Grid Width="{DynamicResource DockTileSize}" Height="{DynamicResource DockTileSize}" RenderTransformOrigin="0.5,1">
+                <Grid IsHitTestVisible="False" Width="{DynamicResource DockTileSize}" Height="{DynamicResource DockTileSize}" RenderTransformOrigin="0.5,1">
                     <Grid.RenderTransform>
                         <TransformGroup>
                             <ScaleTransform ScaleX="1" ScaleY="1" />
@@ -316,7 +316,7 @@
             <!-- Downloads: the newest downloads as a grid; drag them out or open the folder. -->
             <Button x:Name="DownloadsButton" Visibility="Collapsed" Style="{StaticResource DockButton}" Click="DownloadsButton_Click"
                     AutomationProperties.Name="{local:Loc DownloadsTitle}" ToolTip="{local:Loc DownloadsTitle}" ToolTipService.InitialShowDelay="650" ToolTipService.Placement="Top" ToolTipService.VerticalOffset="-44">
-                <Grid Width="{DynamicResource DockTileSize}" Height="{DynamicResource DockTileSize}" RenderTransformOrigin="0.5,1">
+                <Grid IsHitTestVisible="False" Width="{DynamicResource DockTileSize}" Height="{DynamicResource DockTileSize}" RenderTransformOrigin="0.5,1">
                     <Grid.RenderTransform>
                         <TransformGroup>
                             <ScaleTransform ScaleX="1" ScaleY="1" />
@@ -342,7 +342,7 @@
             <Button x:Name="TrashButton" Visibility="Collapsed" Style="{StaticResource DockButton}" Click="TrashButton_Click" AllowDrop="True"
                     DragOver="TrashButton_DragOver" Drop="TrashButton_Drop" PreviewMouseRightButtonUp="TrashButton_PreviewMouseRightButtonUp"
                     AutomationProperties.Name="{local:Loc RecycleBin}" ToolTip="{local:Loc RecycleBin}" ToolTipService.InitialShowDelay="650" ToolTipService.Placement="Top" ToolTipService.VerticalOffset="-44">
-                <Grid Width="{DynamicResource DockTileSize}" Height="{DynamicResource DockTileSize}" RenderTransformOrigin="0.5,1">
+                <Grid IsHitTestVisible="False" Width="{DynamicResource DockTileSize}" Height="{DynamicResource DockTileSize}" RenderTransformOrigin="0.5,1">
                     <Grid.RenderTransform>
                         <TransformGroup>
                             <ScaleTransform ScaleX="1" ScaleY="1" />

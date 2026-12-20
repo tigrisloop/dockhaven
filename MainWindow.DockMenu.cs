@@ -53,7 +53,7 @@ public partial class MainWindow
             {
                 e.Handled = true;
                 shortcuts.PlacementTarget = AppGridButton;
-                shortcuts.Placement = PlacementMode.Bottom;
+                shortcuts.Placement = DockGeometry.Inward;
                 shortcuts.IsOpen = true;
                 return;
             }
@@ -75,16 +75,33 @@ public partial class MainWindow
         menu.Opened += DockContextMenu_Opened;
         menu.Closed += DockContextMenu_Closed;
 
-        // The layout first: where the widgets live and which edge the dock stands on.
+        MenuItem Category(string tr, string en, string ar, string icon)
+        {
+            var category = Item(DesktopWidgets.Desk.L(tr, en, ar), icon);
+            menu.Items.Add(category);
+            return category;
+        }
+
+        var layoutMenu = Category("Yerleşim", "Layout", "التخطيط", "IconLayout");
+        var widgetsMenu = Category("Widget’lar", "Widgets", "الأدوات", "IconApps");
+        var appsMenu = Category("Uygulamalar ve dosyalar", "Apps & files", "التطبيقات والملفات", "IconFolderOpen");
+        var appearanceMenu = Category("Görünüm ve animasyon", "Appearance & animation", "المظهر والحركة", "IconSparkle");
+        var desktopMenu = Category("Masaüstü ve sistem", "Desktop & system", "سطح المكتب والنظام", "IconMonitor");
+
         var widgetPlace = Item(UiText.Get("WidgetPlacement"), "IconAlignCenter");
         foreach (var (value, key) in new[] { (WidgetPlacement.TopBar, "WidgetPlacementTop"), (WidgetPlacement.DockLeft, "WidgetPlacementDockLeft"), (WidgetPlacement.DockRight, "WidgetPlacementDockRight") })
         {
-            var item = Item(UiText.Get(key), null, current.WidgetPlacement == value);
+            var label = DockGeometry.Vertical ? value switch
+            {
+                WidgetPlacement.DockLeft => DesktopWidgets.Desk.L("Uygulamaların üstünde", "Above apps", "أعلى التطبيقات"),
+                WidgetPlacement.DockRight => DesktopWidgets.Desk.L("Uygulamaların altında", "Below apps", "أسفل التطبيقات"),
+                _ => UiText.Get(key)
+            } : UiText.Get(key);
+            var item = Item(label, null, current.WidgetPlacement == value);
             item.Click += (_, _) => SavePreferences(_preferences.Current with { WidgetPlacement = value });
             widgetPlace.Items.Add(item);
         }
-        widgetPlace.IsEnabled = !Services.DockGeometry.Vertical; // a side dock keeps the widgets in the top bar
-        menu.Items.Add(widgetPlace);
+        widgetsMenu.Items.Add(widgetPlace);
         var edgeMenu = Item(UiText.Get("DockEdge"), "IconDock");
         foreach (var (value, key) in new[] { (DockEdge.Bottom, "DockEdgeBottom"), (DockEdge.Top, "DockEdgeTop"), (DockEdge.Left, "DockEdgeLeft"), (DockEdge.Right, "DockEdgeRight") })
         {
@@ -92,8 +109,7 @@ public partial class MainWindow
             item.Click += (_, _) => SavePreferences(_preferences.Current with { Edge = value });
             edgeMenu.Items.Add(item);
         }
-        menu.Items.Add(edgeMenu);
-        menu.Items.Add(new Separator());
+        layoutMenu.Items.Add(edgeMenu);
 
         // Widgets: tick to show / untick to hide.
         var widgets = Item(UiText.Get("MenuWidgets"), "IconLayout");
@@ -106,19 +122,19 @@ public partial class MainWindow
                 : options with { Hidden = (options.Hidden ?? []).Where(h => h != id).ToList() });
             widgets.Items.Add(item);
         }
-        menu.Items.Add(widgets);
-        menu.Items.Add(ProfileMenu(options));
+        widgetsMenu.Items.Add(widgets);
+        widgetsMenu.Items.Add(ProfileMenu(options));
 
 
         var edit = Item(UiText.Get(_widgetBar.IsEditing ? "MenuEditDone" : "MenuEditDock"), "IconEdit");
         edit.Click += (_, _) => _widgetBar.SetEditing(!_widgetBar.IsEditing);
-        menu.Items.Add(edit);
+        widgetsMenu.Items.Add(edit);
         var layout = Item(DesktopWidgets.Desk.L("Dock düzeni…", "Edit dock layout…", "تعديل تخطيط الشريط…"), "IconLayout");
         layout.Click += (_, _) => EditDockLayout();
-        menu.Items.Add(layout);
+        layoutMenu.Items.Add(layout);
         var addWidget = Item(DesktopWidgets.Desk.L("Widget ekle…", "Add widgets…", "إضافة أدوات…"), "IconPlus");
         addWidget.Click += (_, _) => ShowWidgetPicker();
-        menu.Items.Add(addWidget);
+        widgetsMenu.Items.Add(addWidget);
 
         // Dock shortcuts: apps, files, folders (web links: drag them from the browser onto the dock).
         var shortcuts = Item(UiText.Get("ShortcutAdd"), "IconPlus");
@@ -134,20 +150,20 @@ public partial class MainWindow
         var newGroup = Item(UiText.Get("GroupNew"), "IconPlus");
         newGroup.Click += (_, _) => NewAppGroup_Click();
         shortcuts.Items.Insert(0, newGroup);
-        menu.Items.Add(shortcuts);
+        appsMenu.Items.Add(shortcuts);
 
-        AddWorkspaceMenu(menu);
+        AddWorkspaceMenu(appsMenu.Items);
         var keepAwake = Item(UiText.Get("KeepAwake") + (KeepAwake.Active ? " (" + KeepAwake.StatusText() + ")" : ""), "IconCoffee", KeepAwake.Active);
         KeepAwake.FillMenu(keepAwake.Items, message => Widgets.Ui.ShowHud("IconCoffee", message));
-        menu.Items.Add(keepAwake);
+        desktopMenu.Items.Add(keepAwake);
 
         var files = Item(DesktopWidgets.Desk.L("Dosyalar (Alt+Shift+E)", "Files (Alt+Shift+E)", "الملفات (Alt+Shift+E)"), "IconFolderOpen");
         files.Click += (_, _) => Files.FilesWindow.Open();
-        menu.Items.Add(files);
+        appsMenu.Items.Add(files);
 
         var desktopWidgets = Item(DesktopWidgets.Desk.L("Masaüstüne widget ekle…", "Add desktop widgets…", "إضافة أدوات إلى سطح المكتب…"), "IconApps");
         desktopWidgets.Click += (_, _) => ShowDesktopWidgetGallery();
-        menu.Items.Add(desktopWidgets);
+        widgetsMenu.Items.Add(desktopWidgets);
 
         // Weather city: search any place by name (Arabic or English).
         var city = Item(string.Format(UiText.Get("MenuCity"), options.WeatherCity), "IconMapPin");
@@ -156,11 +172,10 @@ public partial class MainWindow
             var app = (App)Application.Current;
             if (CityPicker.Pick(app) is { } picked) SaveWidgetOptions(app.FeaturePreferences.Current.WidgetOptions with { WeatherCity = picked.Saved });
         };
-        menu.Items.Add(city);
+        widgetsMenu.Items.Add(city);
         var centerClock = Item(UiText.Get("CenterClock"), "IconAlignCenter");
         centerClock.Click += (_, _) => SaveWidgetOptions(CenterClock(options));
-        menu.Items.Add(centerClock);
-        menu.Items.Add(new Separator());
+        widgetsMenu.Items.Add(centerClock);
 
 
         var position = Item(UiText.Get("MenuPosition"), "IconAlignCenter");
@@ -170,7 +185,7 @@ public partial class MainWindow
             item.Click += (_, _) => SavePreferences(_preferences.Current with { Position = value });
             position.Items.Add(item);
         }
-        menu.Items.Add(position);
+        layoutMenu.Items.Add(position);
 
         var size = Item(UiText.Get("MenuDockSize"), "IconMaximize");
         foreach (var (value, key) in new[] { (1.0, "DockSizeNormal"), (1.15, "DockSizeLarge"), (1.3, "DockSizeLarger"), (1.45, "DockSizeHuge") })
@@ -179,7 +194,7 @@ public partial class MainWindow
             item.Click += (_, _) => SavePreferences(_preferences.Current with { DockScale = value });
             size.Items.Add(item);
         }
-        menu.Items.Add(size);
+        layoutMenu.Items.Add(size);
 
         var autoHide = Item(UiText.Get("MenuAutoHide"), "IconDock");
         foreach (var (value, key) in new[] { (AutoHideMode.Disabled, "MenuAutoHideOff"), (AutoHideMode.Smart, "MenuAutoHideSmart"), (AutoHideMode.Always, "MenuAutoHideAlways") })
@@ -188,7 +203,7 @@ public partial class MainWindow
             item.Click += (_, _) => SavePreferences(_preferences.Current with { AutoHide = value });
             autoHide.Items.Add(item);
         }
-        menu.Items.Add(autoHide);
+        layoutMenu.Items.Add(autoHide);
 
         var theme = Item(UiText.Get("MenuTheme"), "IconMoon");
         foreach (var (value, key) in new[] { (AppTheme.Dark, "Dark"), (AppTheme.Light, "Light") })
@@ -205,11 +220,11 @@ public partial class MainWindow
             item.Click += (_, _) => SavePreferences(_preferences.Current with { Style = look.Id });
             theme.Items.Add(item);
         }
-        menu.Items.Add(theme);
+        appearanceMenu.Items.Add(theme);
 
         var cleanDesktop = Item(UiText.Get("MenuHideDesktopIcons"), "IconMonitor", current.HideDesktopIcons);
         cleanDesktop.Click += (_, _) => SavePreferences(_preferences.Current with { HideDesktopIcons = !_preferences.Current.HideDesktopIcons });
-        menu.Items.Add(cleanDesktop);
+        desktopMenu.Items.Add(cleanDesktop);
 
         if (current.LiveWallpaper)
         {
@@ -220,30 +235,30 @@ public partial class MainWindow
                 var wallpaperSettings = _preferences.Current;
                 if (wallpaperSettings.LiveWallpaper) LiveWallpaper.SetUserPaused(!paused, wallpaperSettings.LiveWallpaperPath);
             };
-            menu.Items.Add(wallpaper);
+            desktopMenu.Items.Add(wallpaper);
         }
 
         var peek = Item(UiText.Get("MenuTopBarPeek"), "IconLayout", current.TopBarPeek);
         peek.Click += (_, _) => SavePreferences(_preferences.Current with { TopBarPeek = !_preferences.Current.TopBarPeek });
         peek.IsEnabled = current.WidgetPlacement == WidgetPlacement.TopBar;
-        menu.Items.Add(peek);
+        widgetsMenu.Items.Add(peek);
 
         var glass = Item(UiText.Get("MenuDockGlass"), "IconSparkle", current.DockGlass);
         glass.Click += (_, _) => SavePreferences(_preferences.Current with { DockGlass = !_preferences.Current.DockGlass });
-        menu.Items.Add(glass);
+        appearanceMenu.Items.Add(glass);
 
         var saver = Item(UiText.Get("BatterySaver"), "IconSparkle", current.BatterySaver);
         saver.Click += (_, _) => SavePreferences(_preferences.Current with { BatterySaver = !_preferences.Current.BatterySaver });
-        menu.Items.Add(saver);
+        desktopMenu.Items.Add(saver);
 
         var genie = Item(UiText.Get("GenieEffect"), "IconSparkle", current.GenieEffectEnabled);
         genie.Click += (_, _) => SavePreferences(_preferences.Current with { GenieEffectEnabled = !_preferences.Current.GenieEffectEnabled });
         genie.IsEnabled = current.Animate; // the effect needs animations; on without them it would do nothing
-        menu.Items.Add(genie);
+        appearanceMenu.Items.Add(genie);
         var closeEffect = Item(UiText.Get("CloseAnimation"), "IconSparkle", current.CloseAnimation);
         closeEffect.Click += (_, _) => SavePreferences(_preferences.Current with { CloseAnimation = !_preferences.Current.CloseAnimation });
         closeEffect.IsEnabled = current.Animate && current.GenieEffectEnabled;
-        menu.Items.Add(closeEffect);
+        appearanceMenu.Items.Add(closeEffect);
         var genieSpeed = Item(UiText.Get("GenieSpeed"), "IconTimer");
         foreach (var (milliseconds, key) in new[] { (300, "GenieFast"), (480, "GenieNormal"), (700, "GenieSlow") })
         {
@@ -252,10 +267,22 @@ public partial class MainWindow
             genieSpeed.Items.Add(speed);
         }
         genieSpeed.IsEnabled = current.Animate && current.GenieEffectEnabled;
-        menu.Items.Add(genieSpeed);
-        menu.Items.Add(new Separator());
+        appearanceMenu.Items.Add(genieSpeed);
 
-        DockUtilities.AddTo(menu, (App)Application.Current, this);
+        var indicator = Item(DesktopWidgets.Desk.L("Çalışan uygulama göstergesi", "Running app indicator", "مؤشر التطبيقات قيد التشغيل"), null);
+        foreach (var (value, key) in new[] { (IndicatorStyle.Dot, "IndicatorDot"), (IndicatorStyle.Line, "IndicatorLine"), (IndicatorStyle.Glow, "IndicatorGlow"), (IndicatorStyle.Dots, "IndicatorDots"), (IndicatorStyle.None, "IndicatorNone") })
+        {
+            var mode = Item(UiText.Get(key), null, ((App)Application.Current).Prefs.RunningIndicator == value);
+            mode.Click += (_, _) =>
+            {
+                var app = (App)Application.Current;
+                app.Change(() => app.Prefs.RunningIndicator = value);
+            };
+            indicator.Items.Add(mode);
+        }
+        appearanceMenu.Items.Add(indicator);
+        menu.Items.Add(new Separator());
+        DockUtilities.AddTo(desktopMenu.Items, (App)Application.Current, this);
         var settings = Item(UiText.Get("Settings"), "IconSettings");
         settings.Click += OpenSettings_Click;
         menu.Items.Add(settings);
@@ -265,8 +292,8 @@ public partial class MainWindow
         var update = Item(UiText.Format("UpdateMenu", AboutWindow.Version), "IconRotate");
         update.Click += async (_, _) => await ((App)Application.Current).CheckForUpdatesAsync(this);
         menu.Items.Add(update);
-        menu.Items.Add(new Separator());
         var exit = Item(UiText.Get("Exit"), "IconExit");
+        menu.Items.Add(new Separator());
         exit.Click += ExitDockhaven_Click;
         menu.Items.Add(exit);
 

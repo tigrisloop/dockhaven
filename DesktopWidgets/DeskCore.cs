@@ -21,6 +21,8 @@ public sealed class DeskItem
     public DeskSize Size { get; set; } = DeskSize.Small;
     public double X { get; set; }
     public double Y { get; set; }
+    public bool PixelPosition { get; set; }
+    public double Scale { get; set; } = 1;
     public Dictionary<string, string> Options { get; set; } = new();
 }
 
@@ -146,6 +148,12 @@ internal static class Desk
     public static Func<WidgetSettings> Settings { get; set; } = () => new WidgetSettings();
     public static Action<Func<WidgetSettings, WidgetSettings>> UpdateSettings { get; set; } = _ => { };
     public static Func<IReadOnlyList<string>> DockApps { get; set; } = () => [];
+
+    public static void FadeMedia(UIElement element)
+    {
+        if (Application.Current is App app && app.FeaturePreferences.Current.Animate)
+            element.BeginAnimation(UIElement.OpacityProperty, Motion.FromTo(0.72, 1, 180));
+    }
 }
 
 /// <summary>Context a widget gets from its desktop window.</summary>

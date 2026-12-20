@@ -95,6 +95,12 @@ The ten 3D wallpaper scenes (`Assets/Scenes/*.frag`, page template `engine.html`
 
 Used verbatim in the Azkar widget (`Services/AzkarTexts.cs`). Copyright (C) Tanzil Project, https://tanzil.net. Tanzil's terms allow copying and distributing the Quran text verbatim, unchanged, with a clear link to tanzil.net. The text in Dockhaven is not edited (only an invisible byte-order mark was removed from the start of one chapter).
 
+## GoldenGate and GoldenGateDark icon packs
+
+The GoldenGate icon renditions (`Assets/IconPacks/GoldenGate/<app>-<size>.png`, sizes 32, 48, 64, 128 and 256 px) are resized copies of icons from the "GoldenGate" icon theme by pvzl (KDE/Plasma icon theme; MacTahoe icon theme by Vince Liuice / WhiteSur based). The pack's `AUTHORS` and `index.theme` name those authors. Licensed under the GNU General Public License version 3; the full licence text is in `docs/GOLDENGATE-LICENSE.txt` (copied from the pack's `COPYING`). The icons were resized (LANCZOS) from 1024 px originals; the app logos in them are trademarks of their owners. This is a source-available copyleft licence: check its obligations before redistributing Dockhaven.
+
 ## macOS Big Sur icon pack (Assets/IconPacks/BigSur)
 
 44 icons of well-known programs in the macOS Big Sur look, taken from the "macOS BigSur" collection on https://icon-icons.com (community artists; the artist is named on each icon's page there). The program logos in them are trademarks of their owners. The licence of each icon was not verified before this release: check it before publishing Dockhaven's installer or source, and remove `Assets/IconPacks/BigSur` and `Services/MacIconPack.cs` (the dock then shows each program's own icon) if an icon's terms do not allow it.
+
+The light and dark archives supplied for this build also provide the full-color application artwork in `Assets/IconPacks/GoldenGateThemes`. The importer in `tools/import_goldengate.py` resolves the theme aliases and produces transparent, resized, deduplicated PNG resources. See `docs/GOLDENGATE-LICENSE.txt` for the GPLv3 license.

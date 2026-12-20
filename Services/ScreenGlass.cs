@@ -56,8 +56,11 @@ internal static class ScreenGlass
         }
     }
 
-    internal static BitmapSource? Copy(Int32Rect area)
+    internal static BitmapSource? Copy(Int32Rect area, bool includeLayeredWindows = false)
     {
+        if (area.Width <= 0 || area.Height <= 0) return null;
+        const uint sourceCopy = 0x00CC0020;
+        const uint captureLayered = 0x40000000;
         var screen = GetDC(0);
         if (screen == 0) return null;
         var memory = CreateCompatibleDC(screen);
@@ -66,7 +69,9 @@ internal static class ScreenGlass
         var previous = dib != 0 ? SelectObject(memory, dib) : 0;
         try
         {
-            if (dib == 0 || bits == 0 || !BitBlt(memory, 0, 0, area.Width, area.Height, screen, area.X, area.Y, 0x00CC0020 /* SRCCOPY */)) return null;
+            if (dib == 0 || bits == 0) return null;
+            var operation = sourceCopy | (includeLayeredWindows ? captureLayered : 0);
+            if (!BitBlt(memory, 0, 0, area.Width, area.Height, screen, area.X, area.Y, operation)) return null;
             GdiFlush();
             var image = BitmapSource.Create(area.Width, area.Height, 96, 96, PixelFormats.Bgr32, null, bits, area.Width * area.Height * 4, area.Width * 4);
             image.Freeze();

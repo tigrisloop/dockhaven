@@ -40,6 +40,8 @@ public sealed partial class ControlCenter
     {
         _editing = false;
         _showNetworks = false;
+        if (_bluetoothMenu is { } menu) menu.IsOpen = false;
+        if (_powerModes is { } modes) modes.IsOpen = false;
         _passwordFor = null;
         _joinMessage = null;
         _passwordBox = null;

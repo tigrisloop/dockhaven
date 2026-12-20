@@ -171,7 +171,12 @@ public sealed class WeatherWidget : DockWidget
         titleRow.Children.Add(Ui.Text(_report?.City ?? _city_, 13, FontWeights.SemiBold));
         var change = new Button { Content = UiText.Get("WxChangeCity"), Margin = new Thickness(4, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         change.SetResourceReference(FrameworkElement.StyleProperty, "WidgetLinkButton");
-        change.Click += (_, _) => { _popup.Close(); RequestSettings(); };
+        change.Click += (_, _) =>
+        {
+            var owner = Window.GetWindow(_tile);
+            _popup.Close();
+            if (Application.Current is App app) EditCity(app, owner);
+        };
         titleRow.Children.Add(change);
         header.Children.Add(titleRow);
         root.Children.Add(header);
@@ -277,5 +282,13 @@ public sealed class WeatherWidget : DockWidget
         root.Children.Add(footer);
 
         _popup.SetContent(root, 360);
+    }
+
+    internal static void EditCity(App app, Window? owner = null)
+    {
+        if (CityPicker.Pick(app, owner) is not { } city) return;
+        var current = app.FeaturePreferences.Current;
+        if (app.FeaturePreferences.Save(current with { Widgets = current.WidgetOptions with { WeatherCity = city.Saved } }) is { } error)
+            MessageBox.Show(UiText.LocalizeError(error), UiText.Get("WeatherCity"));
     }
 }

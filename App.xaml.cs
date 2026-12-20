@@ -34,6 +34,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        GoldenGateWindowChrome.Register();
         // Every self-check runs on its own throw-away data folder, never on the settings of the dock in use.
         if (e.Args.FirstOrDefault() is { } first && first.StartsWith("--check", StringComparison.Ordinal) && !DataFolder.IsOverridden)
             Environment.SetEnvironmentVariable(DataFolder.Variable, DataFolder.NewTemporary());
@@ -226,7 +227,7 @@ public partial class App : Application
             SessionPause.Start();
             BackgroundPower.Follow(Dispatcher);
             RamadanHost.AskOncePerRamadan(this);
-            StageMode.RecoverAfterCrash();
+            StageRecovery.RecoverAfterCrash();
             _startKey = BindStartKey();
         }
         Placement.Initialize();
@@ -372,8 +373,6 @@ public partial class App : Application
         Internet.SetEnabled(Prefs.Internet);
         MacIconPack.Enabled = FeaturePreferences.Current.MacIconPack;
         (_featureDock as MainWindow)?.ApplyRunningMarks();
-        (_featureDock as MainWindow)?.UpdateVoiceHotkey();
-        (_featureDock as MainWindow)?.UpdateStageHotkey();
         foreach (var dock in _docks.Values) dock.ApplyOptions();
     }
 

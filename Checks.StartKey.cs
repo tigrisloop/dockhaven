@@ -24,10 +24,19 @@ internal static partial class Checks
             {
                 menu.Search.Text = "Control Panel";
                 Press(Key(0x28, Extended, test: true), Key(0x28, Extended | KeyUp, test: true));
-                await Task.Delay(100);
-                if (!menu.Search.IsKeyboardFocused || menu.Results.SelectedItem is not StartMenuWindow.Entry result ||
-                    UIElementAutomationPeer.FromElement(menu.ResultAnnouncement)?.GetName() != result.Name)
-                    throw new InvalidOperationException("Start did not expose the arrow-selected result through its live region.");
+                // The key is processed on the dispatcher; the dock may be busy for a moment, so wait for the live region to change.
+                StartMenuWindow.Entry? result = null;
+                string? announced = null;
+                for (var i = 0; i < 60; i++)
+                {
+                    await Task.Delay(50);
+                    result = menu.Results.SelectedItem as StartMenuWindow.Entry;
+                    announced = UIElementAutomationPeer.FromElement(menu.ResultAnnouncement)?.GetName();
+                    if (result is not null && announced == result.Name) break;
+                }
+                if (!menu.Search.IsKeyboardFocused || result is null || announced != result.Name)
+                    throw new InvalidOperationException(
+                        $"Start did not expose the arrow-selected result through its live region (selected={result?.Name ?? "none"}, announced={announced ?? "none"}, search focused={menu.Search.IsKeyboardFocused}).");
                 log.WriteLine("PASS Start exposed the arrow-selected result through UI Automation while keeping search focused.");
             }
             Press(Key(key, Extended, test: true), Key(key, Extended | KeyUp, test: true));

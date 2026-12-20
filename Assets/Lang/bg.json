@@ -1673,6 +1673,10 @@
  "RecentAppsSectionName": "Скорошни приложения",
  "RecentAppsSwitch": "Показване на последните 3 затворени приложения на дока",
  "RecentAppsForget": "Премахване от последните приложения",
- "MacIconPack": "Пакет икони на macOS Big Sur",
- "MacIconPackHelp": "Добре познатите програми използват своята закръглена икона в стил macOS Big Sur на дока. Изключено: програмите показват собствена икона. Икона, която сте избрали сами, винаги печели."
+ "MacIconPack": "Пакет икони на GoldenGate",
+ "MacIconPackHelp": "Добре познатите програми използват своята закръглена икона в стил GoldenGate на дока. Изключено: програмите показват собствена икона. Икона, която сте избрали сами, винаги печели.",
+ "CcBluetoothEmpty": "No connected devices",
+ "CcBluetoothUnavailable": "Could not read devices",
+ "StartPinApp": "Pin to Start",
+ "StartUnpinApp": "Unpin from Start"
 }

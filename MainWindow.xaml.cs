@@ -552,7 +552,10 @@ public partial class MainWindow : Window
 
         for (var index = _runningApps.Count - 1; index >= desiredApps.Count; index--)
         {
-            AnimateRunningAppRemoval(_runningApps[index]);
+            var closing = _runningApps[index];
+            closing.WindowCount = 0;
+            closing.IsForeground = false;
+            AnimateRunningAppRemoval(closing);
         }
 
         UpdateRunningAppsDivider();
@@ -783,7 +786,7 @@ public partial class MainWindow : Window
     /// <summary>Gives the dock icons the chosen running-mark style (called when icons are added and when the option changes).</summary>
     internal void ApplyRunningMarks()
     {
-        var indicator = ((App)Application.Current).Prefs.RunningIndicator;
+        var indicator = DockLayoutKit.Safe(((App)Application.Current).Prefs.RunningIndicator);
         foreach (var app in _pinnedApps.Concat(_runningApps))
         {
             app.Indicator = indicator;
@@ -966,23 +969,10 @@ public partial class MainWindow : Window
         yield return FilesDesktopButton;
         yield return NotificationsButton;
 
-        for (var i = 0; i < _pinnedApps.Count; i++)
-        {
-            if (PinnedApps.ItemContainerGenerator.ContainerFromIndex(i) is DependencyObject container
-                && FindVisualChild<Button>(container) is { } button)
-            {
-                yield return button;
-            }
-        }
-
-        for (var i = 0; i < _runningApps.Count; i++)
-        {
-            if (RunningApps.ItemContainerGenerator.ContainerFromIndex(i) is DependencyObject container
-                && FindVisualChild<Button>(container) is { } button)
-            {
-                yield return button;
-            }
-        }
+        foreach (var items in new[] { PinnedApps, RunningApps, RecentAppsList })
+            for (var i = 0; i < items.Items.Count; i++)
+                if (FindVisualChild<Button>(items.ItemContainerGenerator.ContainerFromIndex(i)) is { } button)
+                    yield return button;
 
         yield return DownloadsButton;
         yield return TrashButton;
@@ -1028,15 +1018,20 @@ public partial class MainWindow : Window
             LiftHovered(null);
             return;
         }
-        if (_rowFit < 1 || !_preferences.Current.Magnify || !_preferences.Current.Animate || !SystemParameters.ClientAreaAnimation)
+        var buttons = GetAllDockButtons().Where(button => button.IsVisible && button.IsHitTestVisible).ToList();
+        var hit = buttons.FirstOrDefault(button => button.IsMouseOver);
+        if (_rowFit < 1 || (double)FindResource("DockHoverScale") <= 1 || !_preferences.Current.Animate || !SystemParameters.ClientAreaAnimation)
         {
             // Without magnification the tile under the pointer rises a little, so it is clear which one it is.
-            LiftHovered(GetAllDockButtons().FirstOrDefault(b => b.IsVisible && b.IsMouseOver));
+            LiftHovered(hit);
             return;
         }
 
         LiftHovered(null);
-        MagnifyAt(e.GetPosition(DockContents).X);
+        if (hit is not null)
+            MagnifyAt(e.GetPosition(DockContents).X, buttons, hit);
+        else if (_magnifiedButtons.Count > 0)
+            ResetMagnification();
     }
 
     private Button? _liftedButton;
@@ -1066,29 +1061,26 @@ public partial class MainWindow : Window
         if (button is not null) Move(button, -7);
     }
 
-    private void MagnifyAt(double mouseX)
+    private void MagnifyAt(double mouseX, List<Button> buttons, Button hit)
     {
         var cell = Application.Current.Resources["DockCellSize"] is double size ? size : 50;
         var maxScale = (double)FindResource("DockHoverScale");
         var influenceRadius = cell * 3.2;
 
-        var buttons = GetAllDockButtons().Where(b => b.IsVisible)
-            .OrderBy(b => b.TranslatePoint(new Point(0, 0), DockContents).X).ToList();
-        if (buttons.Count == 0) return;
-        var lefts = new double[buttons.Count];
+        buttons.Sort((a, b) => a.TranslatePoint(new Point(), DockContents).X.CompareTo(b.TranslatePoint(new Point(), DockContents).X));
         var baseLefts = new double[buttons.Count];
         double extra = 0;
         double? baseMouse = null;
         for (var i = 0; i < buttons.Count; i++)
         {
             var width = buttons[i].ActualWidth > 0 ? buttons[i].ActualWidth : cell;
-            lefts[i] = buttons[i].TranslatePoint(new Point(0, 0), DockContents).X;
-            baseLefts[i] = lefts[i] - extra;
-            if (baseMouse is null && mouseX >= lefts[i] && mouseX < lefts[i] + width)
-                baseMouse = baseLefts[i] + (mouseX - lefts[i]) / width * cell;
+            var left = buttons[i].TranslatePoint(new Point(), DockContents).X;
+            baseLefts[i] = left - extra;
+            if (ReferenceEquals(buttons[i], hit))
+                baseMouse = baseLefts[i] + Math.Clamp((mouseX - left) / width, 0, 1) * cell;
             extra += width - cell;
         }
-        baseMouse ??= mouseX < lefts[0] ? mouseX : mouseX - extra;
+        if (baseMouse is not { } pointer) return;
 
         double totalExtra = 0;
         var magnified = new List<Button>();
@@ -1097,7 +1089,7 @@ public partial class MainWindow : Window
             var button = buttons[i];
             var icon = GetButtonIcon(button);
             if (icon is null) continue;
-            var distance = Math.Abs(baseMouse.Value - (baseLefts[i] + cell / 2));
+            var distance = Math.Abs(pointer - (baseLefts[i] + cell / 2));
             var targetScale = 1.0;
             if (distance < influenceRadius)
             {
@@ -2188,7 +2180,7 @@ public partial class MainWindow : Window
         // Fit cells explicitly; a Viewbox would scale every control after transient layout changes.
         var work = SystemParameters.WorkArea;
         var availableWidth = _dockArea.Width > 0 ? _dockArea.Width : DockGeometry.Vertical ? work.Height : work.Width;
-        var count = Math.Max(1, 7 + _pinnedApps.Count + _runningApps.Count); // Start, AppGrid, two desktop tiles, bell, downloads, bin
+        var count = Math.Max(1, 7 + _pinnedApps.Count + _runningApps.Count + _recentApps.Count); // Start, AppGrid, two desktop tiles, bell, downloads, bin
         var frameWidth = DockSurface.Padding.Left + DockSurface.Padding.Right
             + DockSurface.Margin.Left + DockSurface.Margin.Right + 12;
         var statusWidth = string.IsNullOrEmpty(StatusText.Text) ? 0 : 296;

@@ -7,7 +7,7 @@ namespace Dockhaven.Tests;
 /// fetched 2026-12-11) reports 15 Mar 2026 as 26-09-1447 (calendar HJCoSA, Umm al-Qura based). 1 Ramadan 1446 = 1 March 2025 is the
 /// published Umm al-Qura date for the start of Ramadan 1446.
 /// </summary>
-[Xunit.Collection("TimeFormat")] // these tests change the process-wide language setting, so they must not overlap
+[Xunit.Collection("UiText")] // these tests change the process-wide language setting, so they must not overlap
 public class HijriTests : IDisposable
 {
     public HijriTests() => TimeFormat.ArabicOverride = false;

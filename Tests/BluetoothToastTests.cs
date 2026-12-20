@@ -80,4 +80,12 @@ public class BluetoothToastTests
         Assert.Contains(kind, new[] { "other", "mouse" });
         Assert.Null(percent);
     }
+
+    [Fact]
+    public void ConnectedPeripheralListExcludesThisComputer()
+    {
+        Assert.True(Dockhaven.Services.Widgets.BluetoothBatteries.IsLocalDevice("this pc"));
+        Assert.True(Dockhaven.Services.Widgets.BluetoothBatteries.IsLocalDevice(Environment.MachineName));
+        Assert.False(Dockhaven.Services.Widgets.BluetoothBatteries.IsLocalDevice("Wireless Headphones"));
+    }
 }

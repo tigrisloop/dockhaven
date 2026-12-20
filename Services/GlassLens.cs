@@ -64,6 +64,7 @@ internal sealed class LensEffect : ShaderEffect
         var shader = new PixelShader();
         using var stream = typeof(LensEffect).Assembly.GetManifestResourceStream("lens.ps") ?? throw new InvalidOperationException("The lens shader is missing.");
         shader.SetStreamSource(stream);
+        shader.Freeze();
         return shader;
     }
 }
@@ -78,6 +79,7 @@ internal static class GlassLens
         {
             var s = settings.Clean();
             int w = sharp.PixelWidth, h = sharp.PixelHeight;
+            var depth = Math.Min(w, h);
             if (w < 8 || h < 8) return null;
             var image = new Image { Source = sharp, Width = w, Height = h, Stretch = Stretch.Fill };
             if (s.Blur > 0) image.Effect = new BlurEffect { Radius = LensMath.BlurRadius(s.Blur), KernelType = KernelType.Gaussian, RenderingBias = RenderingBias.Performance };
@@ -85,7 +87,7 @@ internal static class GlassLens
             var veil = LensMath.VeilColor;
             holder.Effect = new LensEffect
             {
-                GeometrySet = new Point4D(w, h, Math.Min(cornerPixels, h / 2.0), LensMath.BandPixels(h)),
+                GeometrySet = new Point4D(w, h, Math.Min(cornerPixels, depth / 2.0), LensMath.BandPixels(depth)),
                 OpticsSet = new Point4D(LensMath.RefractionPixels(s.Refraction, h), LensMath.AberrationPixels(s.Aberration), s.Highlight / 100.0, LensMath.VeilAlpha(maximizedBehind)),
                 VeilSet = new Point4D(veil.R / 255.0, veil.G / 255.0, veil.B / 255.0, 0),
             };

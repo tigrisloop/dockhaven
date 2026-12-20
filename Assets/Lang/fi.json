@@ -1673,6 +1673,10 @@
  "RecentAppsSectionName": "Viimeaikaiset sovellukset",
  "RecentAppsSwitch": "Näytä 3 viimeistä suljettua sovellusta telakassa",
  "RecentAppsForget": "Poista viimeaikaisista sovelluksista",
- "MacIconPack": "macOS Big Sur -kuvakepaketti",
- "MacIconPackHelp": "Tunnetut ohjelmat käyttävät macOS Big Sur -tyylistä pyöristettyä kuvaketta telakassa. Pois päältä: ohjelmat näyttävät oman kuvakkeensa. Itse valitsemasi kuvake voittaa aina."
+ "MacIconPack": "GoldenGate -kuvakepaketti",
+ "MacIconPackHelp": "Tunnetut ohjelmat käyttävät GoldenGate -tyylistä pyöristettyä kuvaketta telakassa. Pois päältä: ohjelmat näyttävät oman kuvakkeensa. Itse valitsemasi kuvake voittaa aina.",
+ "CcBluetoothEmpty": "No connected devices",
+ "CcBluetoothUnavailable": "Could not read devices",
+ "StartPinApp": "Pin to Start",
+ "StartUnpinApp": "Unpin from Start"
 }

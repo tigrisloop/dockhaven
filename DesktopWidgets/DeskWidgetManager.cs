@@ -20,6 +20,7 @@ internal sealed class DeskWidgetManager : IDisposable
     private DeskGallery? _gallery;
     private bool _disposed;
     private bool _hidden;
+    private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
 
     public DeskWidgetManager()
     {
@@ -96,6 +97,7 @@ internal sealed class DeskWidgetManager : IDisposable
         DeskCardFace.GlassEnabled = _layout.Glass;
         WallpaperGlass.Refresh();
         Microsoft.Win32.SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplaysChanged;
         Services.WallpaperGallery.Applied += OnWallpaperChosen;
         foreach (var item in _layout.Items.ToList()) Open(item);
     }
@@ -107,6 +109,7 @@ internal sealed class DeskWidgetManager : IDisposable
         var window = new DeskWidgetWindow(this, item, kind);
         _windows.Add(window);
         window.Show();
+        window.RestorePosition();
         KeepOnScreen(window);
         window.SetLive(!_hidden && IsUncovered(window));
         if (_hidden) window.Hide();
@@ -204,10 +207,7 @@ internal sealed class DeskWidgetManager : IDisposable
     private bool IsUncovered(DeskWidgetWindow window)
     {
         if (_covers.Count == 0) return true;
-        var scale = PresentationSource.FromVisual(window)?.CompositionTarget?.TransformToDevice.M11 ?? 1;
-        var b = window.Bounds;
-        var pixels = new Rect(b.X * scale, b.Y * scale, b.Width * scale, b.Height * scale);
-        return !_covers.Any(cover => cover.Contains(pixels));
+        return !_covers.Any(cover => cover.Contains(window.Bounds));
     }
 
     public void ShowGallery()
@@ -224,49 +224,70 @@ internal sealed class DeskWidgetManager : IDisposable
     }
 
     /// <summary>Lines a dragged widget up with its neighbours (edges or one gap apart) and keeps it on screen.</summary>
-    public Point Snap(DeskWidgetWindow window, double x, double y)
+    public Point Snap(DeskWidgetWindow window)
     {
-        const double Magnet = 14;
-        var size = Desk.Dimensions(window.Item.Size);
-        if (!_layout.Snap) return Clamp(new Point(x, y), size);
+        var bounds = window.Bounds;
+        var (x, y) = (bounds.X, bounds.Y);
+        var size = bounds.Size;
+        if (!_layout.Snap) return bounds.Location;
+        var scale = window.DpiScale();
+        var magnet = 14 * scale;
+        var gap = Desk.Gap * scale;
+        var grid = 4 * scale;
         double? bestX = null, bestY = null;
-        double distX = Magnet, distY = Magnet;
+        double distX = magnet, distY = magnet;
         foreach (var other in _windows.Where(w => !ReferenceEquals(w, window)).Select(w => w.Bounds))
         {
-            foreach (var candidate in new[] { other.Left, other.Right + Desk.Gap, other.Left - Desk.Gap - size.Width, other.Right - size.Width })
+            foreach (var candidate in new[] { other.Left, other.Right + gap, other.Left - gap - size.Width, other.Right - size.Width })
             {
                 var d = Math.Abs(x - candidate);
                 if (d < distX) { distX = d; bestX = candidate; }
             }
-            foreach (var candidate in new[] { other.Top, other.Bottom + Desk.Gap, other.Top - Desk.Gap - size.Height, other.Bottom - size.Height })
+            foreach (var candidate in new[] { other.Top, other.Bottom + gap, other.Top - gap - size.Height, other.Bottom - size.Height })
             {
                 var d = Math.Abs(y - candidate);
                 if (d < distY) { distY = d; bestY = candidate; }
             }
         }
-        var point = new Point(bestX ?? Math.Round(x / 4) * 4, bestY ?? Math.Round(y / 4) * 4);
-        return Clamp(point, size);
+        return new Point(bestX ?? Math.Round(x / grid) * grid, bestY ?? Math.Round(y / grid) * grid);
     }
 
-    public void KeepOnScreen(DeskWidgetWindow window)
+    private void OnDisplaysChanged(object? sender, EventArgs e)
     {
-        var clamped = Clamp(new Point(window.Item.X, window.Item.Y), Desk.Dimensions(window.Item.Size));
-        if (clamped.X != window.Item.X || clamped.Y != window.Item.Y)
+        _dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
-            window.MoveTo(clamped);
-            Save();
-        }
+            if (_disposed) return;
+            foreach (var window in _windows.Where(w => !w.IsMoving)) KeepOnScreen(window);
+            UpdateCovers(_covers);
+        });
     }
 
-    private static Point Clamp(Point point, Size size)
+    public void KeepOnScreen(DeskWidgetWindow window, Point? position = null)
     {
-        var left = SystemParameters.VirtualScreenLeft;
-        var top = SystemParameters.VirtualScreenTop;
-        var right = left + SystemParameters.VirtualScreenWidth;
-        var bottom = top + SystemParameters.VirtualScreenHeight;
-        return new Point(
-            Math.Clamp(point.X, left, Math.Max(left, right - size.Width)),
-            Math.Clamp(point.Y, top, Math.Max(top, bottom - size.Height)));
+        var monitor = Displays.MonitorFromWindow(window.Handle, 2);
+        if (!Displays.TryGetAreas(monitor, out _, out var work)) return;
+        var area = new Rect(work.X, work.Y, work.Width, work.Height);
+        var preferredScale = double.IsFinite(window.Item.Scale) ? Math.Clamp(window.Item.Scale, DeskWidgetWindow.MinScale, DeskWidgetWindow.MaxScale) : 1;
+        var size = Desk.Dimensions(window.Item.Size);
+        var dpi = window.DpiScale();
+        var fitted = Fit(position ?? window.Bounds.Location, new Size(size.Width * dpi, size.Height * dpi), area, preferredScale);
+        window.SetScale(fitted.Scale);
+        window.MoveTo(fitted.Position);
+        var actual = window.Bounds.Location;
+        var item = window.Item;
+        if (item.PixelPosition && item.X == actual.X && item.Y == actual.Y) return;
+        item.PixelPosition = true;
+        item.X = actual.X;
+        item.Y = actual.Y;
+        Save();
+    }
+
+    internal static (Point Position, double Scale) Fit(Point point, Size size, Rect area, double preferredScale)
+    {
+        var scale = Math.Min(preferredScale, Math.Min(area.Width / size.Width, area.Height / size.Height));
+        return (new Point(
+            Math.Clamp(point.X, area.Left, Math.Max(area.Left, area.Right - size.Width * scale)),
+            Math.Clamp(point.Y, area.Top, Math.Max(area.Top, area.Bottom - size.Height * scale))), scale);
     }
 
     /// <summary>First free place, filling columns from the left below the widget bar.</summary>
@@ -275,8 +296,14 @@ internal sealed class DeskWidgetManager : IDisposable
         var area = SystemParameters.WorkArea;
         var startX = area.Left + 32;
         var startY = area.Top + 96;
-        var taken = _layout.Items.Select(i => new Rect(i.X - Desk.Gap / 2, i.Y - Desk.Gap / 2,
-            Desk.Dimensions(i.Size).Width + Desk.Gap, Desk.Dimensions(i.Size).Height + Desk.Gap)).ToList();
+        var pixelScale = DeskWidgetWindow.SystemScale;
+        var taken = _windows.Select(w =>
+        {
+            var b = w.Bounds;
+            var rect = new Rect(b.X / pixelScale, b.Y / pixelScale, b.Width / pixelScale, b.Height / pixelScale);
+            rect.Inflate(Desk.Gap / 2, Desk.Gap / 2);
+            return rect;
+        }).ToList();
         const double Step = (Desk.StripHeight + Desk.Gap) / 2;
         for (var x = startX; x + size.Width <= area.Right - 32; x += Desk.Unit + Desk.Gap)
         {
@@ -310,6 +337,7 @@ internal sealed class DeskWidgetManager : IDisposable
     {
         _disposed = true;
         Microsoft.Win32.SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplaysChanged;
         Services.WallpaperGallery.Applied -= OnWallpaperChosen;
         _saveTimer.Stop();
         _recreateTimer.Stop();

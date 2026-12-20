@@ -16,8 +16,11 @@ public sealed class ClockWidget : DockWidget
     private readonly Button _tile;
     private readonly TextBlock _time;
     private readonly TextBlock _seconds;
+    private readonly TextBlock _period;
     private readonly TextBlock _date;
     private readonly StackPanel _digital;
+    private readonly Grid _dual = new() { VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _localTime, _remoteTime, _localDate, _remoteDate, _localLabel, _remoteLabel;
     private readonly Canvas _analog;
     private readonly RotateTransform _hourHand = new(0, 16, 16), _minuteHand = new(0, 16, 16);
     private readonly DispatcherTimer _timer;
@@ -35,14 +38,16 @@ public sealed class ClockWidget : DockWidget
     {
         // Large hours:minutes, small seconds beside them and the date underneath, straight on the dock glass.
         _time = Ui.Text(size: 18, weight: FontWeights.SemiBold);
-        _time.TextAlignment = TextAlignment.Center;
-        // Only AM/PM (12-hour mode) sits beside the time, small; there are no seconds.
+        _time.TextAlignment = TextAlignment.Right;
         _seconds = Ui.Text(size: 9.5, weight: FontWeights.SemiBold, brushKey: "TextSecondary");
         _seconds.VerticalAlignment = VerticalAlignment.Bottom;
-        _seconds.Margin = new Thickness(2, 0, 0, 3);
-        var timeRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        _period = Ui.Text(size: 9.5, weight: FontWeights.SemiBold, brushKey: "TextSecondary");
+        _period.VerticalAlignment = VerticalAlignment.Bottom;
+        _period.Margin = new Thickness(0, 0, 0, 3);
+        var timeRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, FlowDirection = FlowDirection.LeftToRight };
         timeRow.Children.Add(_time);
         timeRow.Children.Add(_seconds);
+        timeRow.Children.Add(_period);
         _date = Ui.Text(size: 10, brushKey: "TextSecondary");
         _date.Margin = new Thickness(0);
         _date.HorizontalAlignment = HorizontalAlignment.Center;
@@ -50,6 +55,8 @@ public sealed class ClockWidget : DockWidget
         _digital = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         _digital.Children.Add(timeRow);
         _digital.Children.Add(_date);
+        (_localLabel, _localTime, _localDate) = AddZone();
+        (_remoteLabel, _remoteTime, _remoteDate) = AddZone();
         _analog = new Canvas { Width = 32, Height = 32, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
             Visibility = Visibility.Collapsed, IsHitTestVisible = false, FlowDirection = FlowDirection.LeftToRight };
         var dial = new System.Windows.Shapes.Ellipse { Width = 32, Height = 32, StrokeThickness = 1.5 };
@@ -59,6 +66,7 @@ public sealed class ClockWidget : DockWidget
         AddHand(_minuteHand, 5, 1.5);
         var stack = new Grid();
         stack.Children.Add(_digital);
+        stack.Children.Add(_dual);
         stack.Children.Add(_analog);
         // A filled tile like the others: big time centred, the date under it.
         _tile = new Button { Content = stack, Padding = new Thickness(7, 0, 7, 0) };
@@ -70,6 +78,24 @@ public sealed class ClockWidget : DockWidget
         _timer.Tick += (_, _) => UpdateClock();
         _feedTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMinutes(15) };
         _feedTimer.Tick += (_, _) => _ = RefreshFeedAsync();
+    }
+
+    private (TextBlock Label, TextBlock Time, TextBlock Date) AddZone()
+    {
+        var label = Ui.Text(size: 9, brushKey: "TextSecondary");
+        var time = Ui.Text(size: 15, weight: FontWeights.SemiBold);
+        var date = Ui.Text(size: 9, brushKey: "TextSecondary");
+        var column = new StackPanel { Margin = new Thickness(3, 0, 3, 0) };
+        foreach (var line in new[] { label, time, date })
+        {
+            line.TextAlignment = TextAlignment.Center;
+            line.TextTrimming = TextTrimming.None;
+            column.Children.Add(new Viewbox { Child = line, StretchDirection = StretchDirection.DownOnly });
+        }
+        Grid.SetColumn(column, _dual.ColumnDefinitions.Count);
+        _dual.ColumnDefinitions.Add(new ColumnDefinition());
+        _dual.Children.Add(column);
+        return (label, time, date);
     }
 
     private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => OnStyleChanged();
@@ -159,33 +185,48 @@ public sealed class ClockWidget : DockWidget
         _lastTime = time + date;
 
         var analog = style == ClockLayout.Analog;
-        _tile.Width = ClockLayout.TileWidth(TimeFormat.DateStyle);
+        var dual = style == ClockLayout.Dual;
+        _tile.Width = ClockLayout.TileWidth(TimeFormat.DateStyle, style);
         _date.MaxWidth = _tile.Width - 14;
-        _digital.Visibility = analog ? Visibility.Collapsed : Visibility.Visible;
+        _digital.Visibility = analog || dual ? Visibility.Collapsed : Visibility.Visible;
+        _dual.Visibility = dual ? Visibility.Visible : Visibility.Collapsed;
         _analog.Visibility = analog ? Visibility.Visible : Visibility.Collapsed;
         if (analog) (_hourHand.Angle, _minuteHand.Angle) = ClockLayout.HandAngles(now);
 
-        _time.FontSize = style switch { ClockLayout.Minimal => 13, ClockLayout.Dual or ClockLayout.Seconds => 15, _ => 18 };
+        _time.FontSize = style switch { ClockLayout.Minimal => 13, ClockLayout.Seconds => 15, _ => 18 };
         _seconds.FontSize = style == ClockLayout.Seconds ? 20 : 9.5;
         _seconds.FontWeight = style == ClockLayout.Seconds ? FontWeights.Bold : FontWeights.SemiBold;
-        _seconds.Margin = style == ClockLayout.Seconds ? new Thickness(0) : new Thickness(2, 0, 0, 3);
+        _seconds.Margin = style == ClockLayout.Seconds ? new Thickness(0) : new Thickness(0, 0, 0, 3);
         _time.Text = TimeFormat.HourMinute(now);
-        _seconds.Text = ((seconds ? TimeFormat.Seconds(now) : "") + TimeFormat.Suffix(now)).Trim();
-        (_time.MinWidth, _seconds.MinWidth) = ClockLayout.ReservedWidths(TimeFormat.Use12, seconds,
+        _seconds.Text = seconds ? TimeFormat.Seconds(now) : "";
+        _period.Text = TimeFormat.Suffix(now);
+        var (timeWidth, secondsWidth) = ClockLayout.ReservedWidths(false, seconds,
             [TimeFormat.Digits("00:00"), TimeFormat.Digits("88:88")],
-            [TimeFormat.Suffix(now.Date), TimeFormat.Suffix(now.Date.AddHours(12))],
+            [],
             s => Measure(s, _time.FontSize, FontWeights.SemiBold), s => Measure(TimeFormat.Digits(s), _seconds.FontSize, _seconds.FontWeight));
-        _seconds.Visibility = TimeFormat.Use12 || seconds ? Visibility.Visible : Visibility.Collapsed;
-        _date.Visibility = style is ClockLayout.Stacked or ClockLayout.Dual ? Visibility.Visible : Visibility.Collapsed;
+        _time.MinWidth = timeWidth;
+        _seconds.MinWidth = secondsWidth;
+        _period.MinWidth = Math.Max(Measure(TimeFormat.Suffix(now.Date), _period.FontSize, _period.FontWeight),
+            Measure(TimeFormat.Suffix(now.Date.AddHours(12)), _period.FontSize, _period.FontWeight));
+        _seconds.Visibility = seconds ? Visibility.Visible : Visibility.Collapsed;
+        _period.Visibility = TimeFormat.Use12 ? Visibility.Visible : Visibility.Collapsed;
+        _date.Visibility = style == ClockLayout.Stacked ? Visibility.Visible : Visibility.Collapsed;
         _date.Text = date;
-        if (style == ClockLayout.Dual)
+        var description = $"{time} · {date}";
+        if (dual)
         {
             var city = WorldClockWidget.Cities.First(c => c.Key == TimeFormat.ClockCity);
-            _date.Text = $"{WorldClockWidget.CityName(city)}  {TimeFormat.Short(ClockLayout.InZone(new DateTimeOffset(now), city.Zone))}";
+            var there = ClockLayout.InZone(new DateTimeOffset(now), city.Zone);
+            _localLabel.Text = UiText.Get("ClockLocalTime");
+            _remoteLabel.Text = WorldClockWidget.CityName(city);
+            _localTime.Text = time;
+            _remoteTime.Text = TimeFormat.Short(there);
+            _localDate.Text = TimeFormat.Digits(now.ToString("D", Culture));
+            _remoteDate.Text = TimeFormat.Digits(there.ToString("D", Culture));
+            description = $"{_localLabel.Text} · {time} · {_localDate.Text}\n{_remoteLabel.Text} · {_remoteTime.Text} · {_remoteDate.Text}";
         }
-        _tile.ToolTip = $"{time} · {now.ToString("D", Culture)}";
-        System.Windows.Automation.AutomationProperties.SetName(_tile,
-            style == ClockLayout.Dual ? $"{time} · {_date.Text}" : $"{time} · {date}");
+        _tile.ToolTip = dual ? description : $"{time} · {now.ToString("D", Culture)}";
+        System.Windows.Automation.AutomationProperties.SetName(_tile, description);
     }
 
     private async Task RefreshFeedAsync()

@@ -123,8 +123,6 @@ Shia (Ja'fari / Leva Institute Qum, University of Tehran) and Sunni (Muslim Worl
 Buttons, boxes, widget tiles and app icons have names for screen readers such as Narrator, and the keyboard reaches them: `Alt+Shift+D` puts the arrow keys and Tab on the dock, Enter and Space open things, the volume slider answers the arrow keys, and the All apps grid reads out each icon you reach. See [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) for the list and how to test it with Narrator.
 
 ### New in 1.2.0
-- **Stage mode** (off by default; hotkey `Alt+Shift+S`, changeable): the window in front sits in the middle, up to six others wait as live thumbnails on one edge. Click one to swap it in, drag one onto the stage to group it. Leaving puts every window back where it was.
-- **Voice control** (off by default; `Alt+Shift+V`, then speak): "open", "switch to" or "close" and an app name, "show desktop", "volume up", "volume down", "search". It uses Windows' offline speech recognition with a fixed list of phrases; nothing is recorded or sent. The island shows a microphone while it listens.
 - **Theme Studio** (Settings, Appearance) with live preview on the real dock, undo, a contrast check that blocks unreadable looks, and **8 new themes** (4 dark, 4 light).
 - **Tray icon rules**: show an icon always, only in the list, or only when it changes; search the background apps.
 - **Dock layout**: spacers and separator lines, and five running-app marks (dot, line, glow, one dot per window, none).

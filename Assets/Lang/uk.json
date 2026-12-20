@@ -1695,6 +1695,10 @@
  "RecentAppsSectionName": "Останні програми",
  "RecentAppsSwitch": "Показати 3 останні закриті програми на панелі",
  "RecentAppsForget": "Видалити з останніх програм",
- "MacIconPack": "Пакет значків macOS Big Sur",
- "MacIconPackHelp": "Відомі програми використовують свій округлий значок у стилі macOS Big Sur на док-станції. Вимкнено: програми показують власну піктограму. Завжди виграє значок, який ви вибрали самі."
+ "MacIconPack": "Пакет значків GoldenGate",
+ "MacIconPackHelp": "Відомі програми використовують свій округлий значок у стилі GoldenGate на док-станції. Вимкнено: програми показують власну піктограму. Завжди виграє значок, який ви вибрали самі.",
+ "CcBluetoothEmpty": "No connected devices",
+ "CcBluetoothUnavailable": "Could not read devices",
+ "StartPinApp": "Pin to Start",
+ "StartUnpinApp": "Unpin from Start"
 }

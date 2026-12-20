@@ -1675,5 +1675,9 @@
  "RecentAppsSwitch": "डॉक पर अंतिम 3 बंद ऐप्स दिखाएँ",
  "RecentAppsForget": "हाल के ऐप्स से हटाएँ",
  "MacIconPack": "macOS बिग सुर आइकन पैक",
- "MacIconPackHelp": "जाने-माने प्रोग्राम डॉक पर अपने macOS बिग सुर शैली के गोलाकार आइकन का उपयोग करते हैं। बंद: प्रोग्राम अपना स्वयं का आइकन दिखाते हैं। आपके द्वारा स्वयं चुना गया आइकन हमेशा जीतता है।"
+ "MacIconPackHelp": "जाने-माने प्रोग्राम डॉक पर अपने macOS बिग सुर शैली के गोलाकार आइकन का उपयोग करते हैं। बंद: प्रोग्राम अपना स्वयं का आइकन दिखाते हैं। आपके द्वारा स्वयं चुना गया आइकन हमेशा जीतता है।",
+ "CcBluetoothEmpty": "No connected devices",
+ "CcBluetoothUnavailable": "Could not read devices",
+ "StartPinApp": "Pin to Start",
+ "StartUnpinApp": "Unpin from Start"
 }

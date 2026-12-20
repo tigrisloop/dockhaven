@@ -63,31 +63,35 @@ public class GlassLensTests
 
     private static byte[] Pixels(BitmapSource s) { var p = new byte[s.PixelWidth * s.PixelHeight * 4]; s.CopyPixels(p, s.PixelWidth * 4, 0); return p; }
 
-    [Fact]
-    public void TheShaderBendsTheEdgesAndKeepsEveryPixelReadable()
+    [Theory]
+    [InlineData(480, 80)]
+    [InlineData(80, 480)]
+    public void TheShaderBendsTheEdgesAndKeepsEveryPixelReadable(int width, int height)
     {
         var (lens, flat, w, h) = OnSta(() =>
         {
-            var frame = Busy(480, 80);
+            var frame = Busy(width, height);
             var a = GlassLens.Render(frame, new LensSettings(true, 100, 100, 100, 0), 24, false)!;
             var b = GlassLens.Render(frame, new LensSettings(true, 0, 0, 0, 0), 24, false)!;
             var png = new PngBitmapEncoder(); png.Frames.Add(BitmapFrame.Create(a));
             var dir = Path.Combine(Path.GetTempPath(), "dockhaven-lens"); Directory.CreateDirectory(dir);
-            using (var f = File.Create(Path.Combine(dir, "lens.png"))) png.Save(f);
+            using (var f = File.Create(Path.Combine(dir, $"lens-{width}x{height}.png"))) png.Save(f);
             var png2 = new PngBitmapEncoder(); png2.Frames.Add(BitmapFrame.Create(b));
-            using (var f = File.Create(Path.Combine(dir, "flat.png"))) png2.Save(f);
+            using (var f = File.Create(Path.Combine(dir, $"flat-{width}x{height}.png"))) png2.Save(f);
             return (Pixels(a), Pixels(b), a.PixelWidth, a.PixelHeight);
         });
         // The middle of the dock is not touched by the lens: same as the flat render.
         var mid = ((h / 2) * w + w / 2) * 4;
         Assert.Equal(flat[mid], lens[mid]); Assert.Equal(flat[mid + 1], lens[mid + 1]);
         // The edge is different (bent, split colours, rim).
-        var edge = (2 * w + w / 2) * 4;
+        var edge = w > h ? (2 * w + w / 2) * 4 : (h / 2 * w + 2) * 4;
         Assert.NotEqual((flat[edge], flat[edge + 1], flat[edge + 2]), (lens[edge], lens[edge + 1], lens[edge + 2]));
         // Even over a black and white checkerboard with the rim at full strength, no pixel is bright enough to hurt white text beyond the veil's limit
         // (the rim is a thin line; the body of the glass stays dark).
         var bodyBrightest = 0;
-        for (var y = 12; y < h - 12; y++) for (var x = 40; x < w - 40; x++) bodyBrightest = Math.Max(bodyBrightest, lens[(y * w + x) * 4 + 1]);
+        var insetX = w > h ? 40 : 12;
+        var insetY = w > h ? 12 : 40;
+        for (var y = insetY; y < h - insetY; y++) for (var x = insetX; x < w - insetX; x++) bodyBrightest = Math.Max(bodyBrightest, lens[(y * w + x) * 4 + 1]);
         Assert.True(LensMath.WhiteContrast(bodyBrightest / 255.0, 0) >= 4.5, "brightest body pixel " + bodyBrightest);
     }
 }

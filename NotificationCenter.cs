@@ -81,13 +81,6 @@ public sealed class NotificationCenter : EdgePanel
         Header.Visibility = Visibility.Visible;
         if (_showOptions) Cards.Children.Add(Keyed("options", Options()));
 
-        foreach (var draft in ReplyDrafts.Saved)
-        {
-            var note = draft;
-            var resume = new Button { Content = ((App)Application.Current).T("Resume draft · ", "متابعة المسودة · ") + note.Title };
-            resume.Click += (_, _) => { Close(animated: false); ReplyDrafts.Open(note); };
-            Cards.Children.Add(Keyed("draft:" + note.Id, resume));
-        }
         if (!feed.Available || feed.Items.Count == 0)
         {
             Cards.Children.Add(Keyed("empty", EmptyCard(!feed.Available ? UiText.Get("NotificationsUnavailable")
@@ -281,18 +274,6 @@ public sealed class NotificationCenter : EdgePanel
         DockPanel.SetDock(icon, Dock.Left);
         row.Children.Add(icon);
         row.Children.Add(text);
-
-        if (notification.HasTextReply)
-        {
-            var reply = new Button { Content = ((App)Application.Current).T("Reply", "رد"),
-                HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 5, 0, 0) };
-            reply.Click += (_, _) =>
-            {
-                Close(animated: false);
-                ReplyDrafts.Open(notification);
-            };
-            text.Children.Add(reply);
-        }
 
         if (notification.Id < 0)
             text.Children.Add(Ui.Text(((App)Application.Current).T("Open Foxmail", "فتح فوكس ميل"), 11, FontWeights.SemiBold));

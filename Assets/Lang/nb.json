@@ -1673,6 +1673,10 @@
  "RecentAppsSectionName": "Nylige apper",
  "RecentAppsSwitch": "Vis de tre siste lukkede appene på kaien",
  "RecentAppsForget": "Fjern fra nylige apper",
- "MacIconPack": "macOS Big Sur-ikonpakke",
- "MacIconPackHelp": "Velkjente programmer bruker deres avrundede ikon i macOS Big Sur-stil på kaien. Av: programmer viser sitt eget ikon. Et ikon du velger selv vinner alltid."
+ "MacIconPack": "GoldenGate-ikonpakke",
+ "MacIconPackHelp": "Velkjente programmer bruker deres avrundede ikon i GoldenGate-stil på kaien. Av: programmer viser sitt eget ikon. Et ikon du velger selv vinner alltid.",
+ "CcBluetoothEmpty": "No connected devices",
+ "CcBluetoothUnavailable": "Could not read devices",
+ "StartPinApp": "Pin to Start",
+ "StartUnpinApp": "Unpin from Start"
 }

@@ -1664,6 +1664,10 @@
  "RecentAppsSectionName": "最近的应用程序",
  "RecentAppsSwitch": "显示 Dock 上最近 3 个关闭的应用程序",
  "RecentAppsForget": "从最近使用的应用程序中删除",
- "MacIconPack": "macOS Big Sur 图标包",
- "MacIconPackHelp": "知名程序在 Dock 上使用 macOS Big Sur 风格的圆形图标。关闭：程序显示自己的图标。您自己选择的图标总是获胜。"
+ "MacIconPack": "GoldenGate 图标包",
+ "MacIconPackHelp": "知名程序在 Dock 上使用 GoldenGate 风格的圆形图标。关闭：程序显示自己的图标。您自己选择的图标总是获胜。",
+ "CcBluetoothEmpty": "No connected devices",
+ "CcBluetoothUnavailable": "Could not read devices",
+ "StartPinApp": "Pin to Start",
+ "StartUnpinApp": "Unpin from Start"
 }

@@ -1673,6 +1673,10 @@
  "RecentAppsSectionName": "Senaste appar",
  "RecentAppsSwitch": "Visa de tre senaste stängda apparna på dockan",
  "RecentAppsForget": "Ta bort från de senaste apparna",
- "MacIconPack": "macOS Big Sur-ikonpaket",
- "MacIconPackHelp": "Välkända program använder sin rundade ikon i macOS Big Sur-stil på bryggan. Av: program visar sin egen ikon. En ikon du själv valt vinner alltid."
+ "MacIconPack": "GoldenGate-ikonpaket",
+ "MacIconPackHelp": "Välkända program använder sin rundade ikon i GoldenGate-stil på bryggan. Av: program visar sin egen ikon. En ikon du själv valt vinner alltid.",
+ "CcBluetoothEmpty": "Inga Bluetooth-enheter är anslutna",
+ "CcBluetoothUnavailable": "Bluetooth-enheter är inte tillgängliga",
+ "StartPinApp": "Fäst på Start",
+ "StartUnpinApp": "Ta bort från Start"
 }

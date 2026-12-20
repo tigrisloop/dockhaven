@@ -77,18 +77,18 @@ public class ControlCenterLayoutTests
     }
 
     [Fact]
-    public void ANewerCardKeepsItsDefaultPlaceInAnOldSavedOrder()
+    public void OldBluetoothCardIsRemovedFromSavedLayouts()
     {
-        // Saved before "devices" existed.
-        var old = new ControlCenterLayout(["shortcuts", "volume", "brightness", "battery", "keepawake"]);
-        var shown = ControlCenterLayout.Arrange(old, All).Shown.ToList();
-        Assert.Equal(shown.IndexOf("battery") + 1, shown.IndexOf("devices"));
+        var old = new ControlCenterLayout(["shortcuts", "volume", "devices", "battery"], ["devices"]);
+        var clean = ControlCenterLayout.Clean(old)!;
+        Assert.Equal(["shortcuts", "volume", "battery"], clean.Order);
+        Assert.Empty(clean.Hidden!);
     }
 
     [Fact]
     public void LayoutSurvivesTheSettingsFile()
     {
-        var layout = ControlCenterLayout.SetHidden(ControlCenterLayout.Move(null, All, "volume", +1), All, "devices", true);
+        var layout = ControlCenterLayout.SetHidden(ControlCenterLayout.Move(null, All, "volume", +1), All, "battery", true);
         var json = JsonSerializer.Serialize(layout);
         var back = JsonSerializer.Deserialize<ControlCenterLayout>(json)!;
         Assert.Equal(ControlCenterLayout.Arrange(layout, All), ControlCenterLayout.Arrange(back, All), (a, b) => a.Shown.SequenceEqual(b.Shown) && a.Hidden.SequenceEqual(b.Hidden));

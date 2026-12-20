@@ -38,21 +38,26 @@ internal sealed partial class DockWindow
         if (ContextMenu is not { } menu) return;
         TrackMenu(menu);
         menu.Items.Clear();
+        var displayMenu = new MenuItem { Header = _app.T("This display’s dock", "شريط هذه الشاشة") };
+        var appsMenu = new MenuItem { Header = _app.T("Apps & files", "التطبيقات والملفات") };
+        var toolsMenu = new MenuItem { Header = _app.T("Desktop & system", "سطح المكتب والنظام") };
+        menu.Items.Add(displayMenu);
+        menu.Items.Add(appsMenu);
+        menu.Items.Add(toolsMenu);
+        menu.Items.Add(new Separator());
         Add(menu, _app.T("Settings", "الإعدادات"), _app.ShowSettings);
         // The wallpaper belongs to the full dock (it starts, stops and pauses it for a full-screen app); the compact dock has no
         // control over it, so Pause/Resume is offered only while the full dock is the one running it.
         if (_app.FeatureDock is not null && _app.FeaturePreferences.Current.LiveWallpaper)
         {
             var paused = LiveWallpaper.UserPaused;
-            Add(menu, UiText.Get(paused ? "LiveWallpaperResume" : "LiveWallpaperPause"), () =>
+            Add(toolsMenu, UiText.Get(paused ? "LiveWallpaperResume" : "LiveWallpaperPause"), () =>
             {
                 var current = _app.FeaturePreferences.Current;
                 if (current.LiveWallpaper) LiveWallpaper.SetUserPaused(!paused, current.LiveWallpaperPath);
             });
         }
-        Add(menu, _app.T("Files", "الملفات"), () => _app.ShowFiles());
-        var displayMenu = new MenuItem { Header = _app.T("This display’s dock", "شريط هذه الشاشة") };
-        menu.Items.Add(displayMenu);
+        Add(appsMenu, _app.T("Files", "الملفات"), () => _app.ShowFiles());
         foreach (var (edge, english, arabic) in new[] { (Edge.Bottom, "Bottom", "أسفل"), (Edge.Top, "Top", "أعلى"),
             (Edge.Left, "Left", "يسار"), (Edge.Right, "Right", "يمين") })
             Add(displayMenu, _app.T(english, arabic), () => SaveProfile(edge, IconSize));
@@ -69,11 +74,11 @@ internal sealed partial class DockWindow
         else
             Add(displayMenu, _app.T("Use shared layout and pins", "استخدام التخطيط والاختصارات المشتركة"),
                 () => _app.Change(() => Prefs.MonitorDocks.Remove(Display.Key)));
-        Add(menu, _app.T("Notifications", "الإشعارات"), () => NotificationCenter.Shared.Toggle());
-        DockUtilities.AddTo(menu, _app, this);
-        Add(menu, _app.T("Pin an app or shortcut…", "تثبيت تطبيق أو اختصار…"), PickPin);
-        Add(menu, "أوقات الصلاة", () => Prayer.Show(_app));
-        Add(menu, string.Format(UiText.Get("MenuCity"), _app.FeaturePreferences.Current.WidgetOptions.WeatherCity), () =>
+        Add(toolsMenu, _app.T("Notifications", "الإشعارات"), () => NotificationCenter.Shared.Toggle());
+        DockUtilities.AddTo(toolsMenu.Items, _app, this);
+        Add(appsMenu, _app.T("Pin an app or shortcut…", "تثبيت تطبيق أو اختصار…"), PickPin);
+        Add(toolsMenu, "أوقات الصلاة", () => Prayer.Show(_app));
+        Add(toolsMenu, string.Format(UiText.Get("MenuCity"), _app.FeaturePreferences.Current.WidgetOptions.WeatherCity), () =>
         {
             if (CityPicker.Pick(_app, this) is not { } city) return;
             var current = _app.FeaturePreferences.Current;
@@ -81,7 +86,7 @@ internal sealed partial class DockWindow
                 MessageBox.Show(this, UiText.LocalizeError(error), Title);
         });
         // Only while a removable USB drive is connected (kept current by device-change events).
-        if (UsbStorage.Count > 0) menu.Items.Add(EjectMenu());
+        if (UsbStorage.Count > 0) toolsMenu.Items.Add(EjectMenu());
         menu.Items.Add(new Separator());
         Add(menu, _app.T("Exit Dockhaven", "إنهاء Dockhaven"), _app.ExitDock);
     }

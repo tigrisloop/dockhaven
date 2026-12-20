@@ -55,7 +55,7 @@ public class DesktopWallpapersTests
             [Two] = "relative\\a.mp4",
             ["22222222222222222222222222222222"] = "",
             ["33333333333333333333333333333333"] = "C:\\w\\bad\u0007.mp4",
-            ["44444444444444444444444444444444"] = "dockhaven-scene:nope",
+            ["44444444444444444444444444444444"] = "dockhaven-scene:aurora",
             ["55555555555555555555555555555555"] = new string('x', 400)
         };
         Assert.Equal([One], DesktopWallpapers.Clean(dirty)!.Keys);

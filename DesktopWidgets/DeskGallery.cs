@@ -48,16 +48,16 @@ internal sealed class DeskGallery : Window
             "Pick a widget and a size to add it to the desktop. Drag widgets to move them; right-click to resize or remove.", "اختر أداة وحجمًا لإضافتها إلى سطح المكتب. اسحبها لنقلها، أو انقر بزر الفأرة الأيمن لتغيير حجمها أو إزالتها."), 12.5, brush: DeskUi.Secondary);
         subtitle.TextWrapping = TextWrapping.Wrap;
         subtitle.Margin = new Thickness(0, 4, 0, 0);
-        var close = DeskButton.Round("IconClose", Close, 32, DeskUi.Inset, outline: true, glyph: 13);
+        var captions = Dockhaven.Services.GoldenGateWindowChrome.CreateControls(this);
         var header = DeskUi.Grid(columns: "*,Auto");
         header.Margin = new Thickness(24, 20, 18, 14);
         header.Children.Add(DeskUi.Column(title, subtitle));
-        header.Children.Add(DeskUi.At(close, 0, 1));
-        close.VerticalAlignment = VerticalAlignment.Top;
+        header.Children.Add(DeskUi.At(captions, 0, 1));
+        captions.VerticalAlignment = VerticalAlignment.Top;
         header.Background = Brushes.Transparent;
         header.MouseLeftButtonDown += (_, e) =>
         {
-            if (e.ButtonState == MouseButtonState.Pressed) DragMove();
+            if (e.ButtonState == MouseButtonState.Pressed && !captions.IsMouseOver) DragMove();
         };
 
         AddChip(null, Desk.L("Tümü", "All", "الكل"));

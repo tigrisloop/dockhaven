@@ -1672,6 +1672,10 @@
  "RecentAppsSectionName": "Recente apps",
  "RecentAppsSwitch": "Toon de laatste 3 gesloten apps op het dock",
  "RecentAppsForget": "Verwijderen uit recente apps",
- "MacIconPack": "macOS Big Sur-pictogrampakket",
- "MacIconPackHelp": "Bekende programma's gebruiken hun afgeronde macOS Big Sur-stijlpictogram op het dock. Uit: programma's tonen hun eigen pictogram. Een icoon dat je zelf kiest, wint altijd."
+ "MacIconPack": "GoldenGate-pictogrampakket",
+ "MacIconPackHelp": "Bekende programma's gebruiken hun afgeronde GoldenGate-stijlpictogram op het dock. Uit: programma's tonen hun eigen pictogram. Een icoon dat je zelf kiest, wint altijd.",
+ "CcBluetoothEmpty": "Geen Bluetooth-apparaten verbonden",
+ "CcBluetoothUnavailable": "Bluetooth-apparaten niet beschikbaar",
+ "StartPinApp": "Aan Start vastmaken",
+ "StartUnpinApp": "Van Start losmaken"
 }

@@ -373,6 +373,8 @@
  "WifiCancel": "Cancel",
  "WifiWindowsList": "Windows network list",
  "CcPowerMode": "Power mode",
+ "CcBluetoothEmpty": "No connected devices",
+ "CcBluetoothUnavailable": "Could not read devices",
  "CcModeEfficiency": "Efficiency",
  "CcModeBalanced": "Balanced",
  "CcModePerformance": "Performance",
@@ -398,6 +400,8 @@
  "StartRecent": "Recently opened apps",
  "StartRecentButton": "Recent",
  "StartPinned": "Pinned",
+ "StartPinApp": "Pin to Start",
+ "StartUnpinApp": "Unpin from Start",
  "StartSleep": "Sleep",
  "StartShowRecent": "Show recently opened apps",
  "StartNoResults": "No results",
@@ -1667,6 +1671,6 @@
  "RecentAppsSectionName": "Recent apps",
  "RecentAppsSwitch": "Show the last 3 closed apps on the dock",
  "RecentAppsForget": "Remove from recent apps",
- "MacIconPack": "macOS Big Sur icon pack",
- "MacIconPackHelp": "Well-known programs use their macOS Big Sur style rounded icon on the dock. Off: programs show their own icon. An icon you chose yourself always wins."
+ "MacIconPack": "GoldenGate icon pack",
+ "MacIconPackHelp": "Well-known programs use their GoldenGate style rounded icon on the dock. Off: programs show their own icon. An icon you chose yourself always wins."
 }
