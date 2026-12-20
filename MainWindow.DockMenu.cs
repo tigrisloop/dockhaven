@@ -132,9 +132,6 @@ public partial class MainWindow
         var layout = Item(DesktopWidgets.Desk.L("Dock düzeni…", "Edit dock layout…", "تعديل تخطيط الشريط…"), "IconLayout");
         layout.Click += (_, _) => EditDockLayout();
         layoutMenu.Items.Add(layout);
-        var addWidget = Item(DesktopWidgets.Desk.L("Widget ekle…", "Add widgets…", "إضافة أدوات…"), "IconPlus");
-        addWidget.Click += (_, _) => ShowWidgetPicker();
-        widgetsMenu.Items.Add(addWidget);
 
         // Dock shortcuts: apps, files, folders (web links: drag them from the browser onto the dock).
         var shortcuts = Item(UiText.Get("ShortcutAdd"), "IconPlus");

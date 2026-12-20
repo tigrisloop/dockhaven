@@ -87,8 +87,8 @@ public class GlassQualityTests
 
     [Theory]
     [InlineData(0, true, false, false, GlassLevel.Full)]
-    [InlineData(1, true, false, false, GlassLevel.Frosted)]
-    [InlineData(2, true, false, false, GlassLevel.Solid)]
+    [InlineData(1, true, false, false, GlassLevel.Full)]   // an old saved Frosted or Solid is ignored
+    [InlineData(2, true, false, false, GlassLevel.Full)]
     [InlineData(0, false, false, false, GlassLevel.Solid)] // Windows transparency off
     [InlineData(1, true, true, false, GlassLevel.Solid)]   // high contrast
     [InlineData(0, true, false, true, GlassLevel.Solid)]   // battery saver

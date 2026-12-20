@@ -117,14 +117,6 @@
                                           AutomationProperties.Name="{local:Loc ScreenTextHotkey}" AutomationProperties.HelpText="{local:Loc ScreenTextHotkeyHelp}" />
                                 <TextBlock Text="{local:Loc ScreenTextHotkey}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc ScreenTextHotkeyHelp}" />
                             </DockPanel></Border>
-                            <StackPanel Margin="0,18,0,0">
-                                <TextBlock Text="{local:Loc WebKeywordsTitle}" FontWeight="SemiBold" Margin="0,0,0,4" />
-                                <TextBlock Text="{local:Loc WebKeywordsHelp}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,8" />
-                                <TextBox x:Name="WebKeywordsBox" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="84" MaxHeight="180" FontFamily="Consolas" FlowDirection="LeftToRight"
-                                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" TextChanged="WebKeywordsBox_TextChanged"
-                                         AutomationProperties.Name="{local:Loc WebKeywordsTitle}" AutomationProperties.HelpText="{local:Loc WebKeywordsHelp}" />
-                                <TextBlock x:Name="WebKeywordsProblem" Foreground="#FFFF453A" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed" />
-                            </StackPanel>
                             <StackPanel x:Name="GeneralOptionsHost" Margin="0,10,0,0" />
                         </StackPanel>
                     </ScrollViewer>
@@ -330,17 +322,7 @@
                                         AutomationProperties.Name="{local:Loc MagnifyScale}"
                                         ValueChanged="MagnifySlider_ValueChanged" />
                             </StackPanel>
-                            <!-- Glass quality -->
-                            <Border Style="{StaticResource SettingsRow}" Margin="0,18,0,0"><DockPanel>
-                                <ComboBox x:Name="GlassQualityBox" DockPanel.Dock="Right" Width="130" SelectedIndex="0"
-                                          AutomationProperties.Name="{local:Loc GlassQuality}" AutomationProperties.HelpText="{local:Loc GlassQualityHelp}"
-                                          SelectionChanged="GlassQuality_Changed">
-                                    <ComboBoxItem Content="{local:Loc GlassFull}" />
-                                    <ComboBoxItem Content="{local:Loc GlassFrosted}" />
-                                    <ComboBoxItem Content="{local:Loc GlassSolid}" />
-                                </ComboBox>
-                                <TextBlock Text="{local:Loc GlassQuality}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc GlassQualityHelp}" />
-                            </DockPanel></Border>
+
                             
                         </StackPanel>
                     </ScrollViewer>

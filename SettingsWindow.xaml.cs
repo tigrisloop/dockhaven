@@ -66,7 +66,6 @@ public partial class SettingsWindow : Window
             _preferences.Changed -= Preferences_Changed;
             EndTrying();
             if (_source is { IsDisposed: false }) _source.RemoveHook(WindowProc);
-            RestoreGlassQuality();
             ThemeManager.SetSurfaceOpacity(_preferences.Current.SurfaceOpacity);
         };
         _widgetOrder = [];
@@ -201,8 +200,6 @@ public partial class SettingsWindow : Window
         AutoHideSmart.IsChecked = settings.AutoHide == AutoHideMode.Smart;
         AutoHideAlways.IsChecked = settings.AutoHide == AutoHideMode.Always;
         OpacitySlider.Value = settings.SurfaceOpacity * 100;
-        LoadGlassQuality(settings);
-        _shownWebKeywords = WebKeywordsBox.Text = WebSearchKeywords.ToLines(WebSearchKeywords.Clean(settings.WebKeywords));
         MagnifyToggle.IsChecked = settings.Magnify;
         MagnifySlider.Value = Math.Clamp(settings.MagnifyScale, 1.1, 2.2) * 100;
         var style = ThemeStyles.Find(settings.Style).Id;
@@ -375,9 +372,6 @@ public partial class SettingsWindow : Window
             Style = Pick(SelectedStyle(), ThemeStyles.Find(shown.Style).Id, now.Style),
             SurfaceOpacity = Pick(Math.Round(OpacitySlider.Value) / 100, Math.Round(shown.SurfaceOpacity * 100) / 100, now.SurfaceOpacity),
             Magnify = Pick(MagnifyToggle.IsChecked == true, shown.Magnify, now.Magnify),
-            GlassQuality = Pick(Math.Max(0, GlassQualityBox.SelectedIndex), shown.GlassQuality, now.GlassQuality),
-            // Only taken from the box when the user typed in it; otherwise what is saved (even "never changed") stays.
-            WebKeywords = WebKeywordsBox.Text == _shownWebKeywords ? now.WebKeywords : WebSearchKeywords.ParseLines(WebKeywordsBox.Text, out _).ToList(),
             MagnifyScale = Pick(Math.Round(MagnifySlider.Value) / 100, Math.Round(Math.Clamp(shown.MagnifyScale, 1.1, 2.2) * 100) / 100, now.MagnifyScale),
             // Keep the fields this window does not edit (profiles, to-dos, colors, shelf…).
             Widgets = KeepUnset(now.Widgets, widgets, widgets with
@@ -609,7 +603,6 @@ public partial class SettingsWindow : Window
     }
 
     private string? _pendingWallpaper;
-    private string _shownWebKeywords = "";
 
     /// <summary>Says which city the sun is read for, and when it rises and sets there (in this PC's time).</summary>
     private void ShowSunStatus()
@@ -636,14 +629,6 @@ public partial class SettingsWindow : Window
         features.Save(features.Current with { Widgets = features.Current.WidgetOptions with { PrayerCity = picked.Name, PrayerCountry = picked.Country } });
         app.RefreshSunTheme();
         ShowSunStatus();
-    }
-
-    private void WebKeywordsBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
-    {
-        WebSearchKeywords.ParseLines(WebKeywordsBox.Text, out var problems);
-        WebKeywordsProblem.Visibility = problems > 0 ? Visibility.Visible : Visibility.Collapsed;
-        WebKeywordsProblem.Text = problems > 0 ? UiText.Plural("WebKeywordsProblem", problems) : "";
-        PreferenceEdited(sender, e);
     }
 
     private (string Name, System.Windows.Controls.CheckBox Box)[] PrayerBoxes() =>

@@ -30,7 +30,7 @@ internal static class GlassQuality
     internal static GlassLevel Resolve(int setting, bool transparencyOn, bool highContrast, bool batterySaver)
     {
         if (!transparencyOn || highContrast || batterySaver) return GlassLevel.Solid;
-        return Enum.IsDefined((GlassLevel)setting) ? (GlassLevel)setting : GlassLevel.Full;
+        return GlassLevel.Full; // Full glass is the only choice now; an older saved Frosted or Solid is ignored.
     }
 
     internal static void Set(int setting)

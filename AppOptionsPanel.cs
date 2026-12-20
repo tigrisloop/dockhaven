@@ -36,7 +36,7 @@ internal sealed class AppOptionsPanel : StackPanel
         if (_section is Section.Prayer or Section.Compact) BuildPrayer();
         if (_section == Section.Compact) Children.Add(UpdatesCard());
         if (_section == Section.About) AddUpdateToggles(this);
-        if (_section is Section.General or Section.Compact) AddReset();
+        if (_section is Section.About or Section.Compact) AddReset();
         _building = false;
     }
 
