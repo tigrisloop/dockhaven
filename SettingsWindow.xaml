@@ -393,6 +393,31 @@
                                           AutomationProperties.Name="{local:Loc ShowSeconds}" />
                                 <TextBlock Text="{local:Loc ShowSeconds}" Style="{StaticResource SettingsRowLabel}" />
                             </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsChoiceRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc ClockLookLabel}" Style="{StaticResource SettingsChoiceLabel}" />
+                                <ComboBox x:Name="ClockLookPicker" SelectedValuePath="Tag" SelectionChanged="ClockLookEdited"
+                                          AutomationProperties.Name="{local:Loc ClockLookLabel}" />
+                                <TextBlock Text="{local:Loc ClockLookHelp}" Foreground="{DynamicResource TextSecondary}"
+                                           TextWrapping="Wrap" Margin="0,6,0,0" FontSize="{StaticResource TextSizeCaption}" />
+                                <Border x:Name="ClockPreviewHost" Margin="0,10,0,0" Height="64" CornerRadius="10" Background="#FF15171C" Visibility="Collapsed"
+                                        AutomationProperties.Name="{local:Loc ClockPreviewLabel}" />
+                            </StackPanel></Border>
+                            <Border x:Name="ClockLookOptions" Style="{StaticResource SettingsChoiceRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc ClockColorLabel}" Style="{StaticResource SettingsChoiceLabel}" />
+                                <ComboBox x:Name="ClockColorPicker" SelectedValuePath="Tag" SelectionChanged="ClockLookEdited"
+                                          AutomationProperties.Name="{local:Loc ClockColorLabel}" />
+                                <TextBlock Text="{local:Loc ClockSizeLabel}" Style="{StaticResource SettingsChoiceLabel}" Margin="0,10,0,0" />
+                                <ComboBox x:Name="ClockSizePicker" SelectedValuePath="Tag" SelectionChanged="ClockLookEdited"
+                                          AutomationProperties.Name="{local:Loc ClockSizeLabel}" />
+                                <TextBlock Text="{local:Loc ClockFontLabel}" Style="{StaticResource SettingsChoiceLabel}" Margin="0,10,0,0" />
+                                <ComboBox x:Name="ClockFontPicker" SelectedValuePath="Tag" SelectionChanged="ClockLookEdited"
+                                          AutomationProperties.Name="{local:Loc ClockFontLabel}" />
+                                <DockPanel Margin="0,10,0,0">
+                                    <CheckBox x:Name="ClockShadowToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                              AutomationProperties.Name="{local:Loc ClockShadowLabel}" Checked="ClockLookEdited" Unchecked="ClockLookEdited" />
+                                    <TextBlock Text="{local:Loc ClockShadowLabel}" Style="{StaticResource SettingsRowLabel}" />
+                                </DockPanel>
+                            </StackPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="LyricsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
                                           AutomationProperties.Name="{local:Loc LyricsSetting}" AutomationProperties.HelpText="{local:Loc LyricsSettingHelp}" />

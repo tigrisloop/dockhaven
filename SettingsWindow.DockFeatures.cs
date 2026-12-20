@@ -37,12 +37,63 @@ public partial class SettingsWindow
         FillChoices(OpenAnimationPicker, WindowEffects.All, "WinEff");
         FillChoices(CloseAnimationPicker, WindowEffects.All, "WinEff");
         FillChoices(PlayerLookPicker, PlayerLooks.All, "PlayerLook");
+        FillChoices(ClockLookPicker, ClockLooks.All, "ClockLook");
+        FillChoices(ClockFontPicker, ClockLooks.Fonts, "ClockFont");
+        for (var i = 0; i < ClockLooks.Colors.Length; i++)
+        {
+            var item = new ComboBoxItem { Tag = ClockLooks.Colors[i] };
+            item.SetBinding(ContentControl.ContentProperty, new System.Windows.Data.Binding($"[ClockColor{ClockLooks.ColorNames[i]}]") { Source = UiText.Current });
+            ClockColorPicker.Items.Add(item);
+        }
+        string[] sizeNames = ["Small", "Normal", "Large"];
+        for (var i = 0; i < ClockLooks.Sizes.Length; i++)
+        {
+            var item = new ComboBoxItem { Tag = ClockLooks.Sizes[i].ToString(System.Globalization.CultureInfo.InvariantCulture) };
+            item.SetBinding(ContentControl.ContentProperty, new System.Windows.Data.Binding($"[ClockSize{sizeNames[i]}]") { Source = UiText.Current });
+            ClockSizePicker.Items.Add(item);
+        }
         var main = new ComboBoxItem { Tag = "" };
         main.SetBinding(ContentControl.ContentProperty, new System.Windows.Data.Binding("[StandbyDisplayMain]") { Source = UiText.Current });
         StandbyDisplayPicker.Items.Add(main);
         var screens = Displays.Read();
         foreach (var display in DisplayIdentity.Connected().Where(d => !d.Primary))
             StandbyDisplayPicker.Items.Add(new ComboBoxItem { Tag = screens.FirstOrDefault(d => d.Handle == display.Handle).Key ?? "", Content = display.Name });
+    }
+
+    private Widgets.ClockLookView? _clockPreview;
+    private System.Windows.Threading.DispatcherTimer? _clockPreviewTimer;
+
+    private int SelectedClockSize() => int.TryParse((string?)ClockSizePicker.SelectedValue, out var size) ? ClockLooks.CleanSize(size) : 100;
+
+    private void ClockLookEdited(object sender, RoutedEventArgs e)
+    {
+        UpdateClockPreview();
+        PreferenceEdited(sender, e);
+    }
+
+    /// <summary>The preview shows the look with the choices on screen (not yet applied); it ticks once a second only while a look is chosen.</summary>
+    private void UpdateClockPreview()
+    {
+        var look = ClockLooks.Clean((string?)ClockLookPicker.SelectedValue);
+        ClockPreviewHost.Visibility = look == "classic" ? Visibility.Collapsed : Visibility.Visible;
+        ClockLookOptions.Visibility = look == "classic" ? Visibility.Collapsed : Visibility.Visible;
+        if (look == "classic")
+        {
+            _clockPreviewTimer?.Stop();
+            return;
+        }
+        _clockPreview ??= new Widgets.ClockLookView();
+        if (_clockPreview.Parent is null) ClockPreviewHost.Child = _clockPreview;
+        var options = new ClockLooks.Options(look, ClockLooks.CleanColor((string?)ClockColorPicker.SelectedValue), SelectedClockSize(),
+            ClockLooks.CleanFont((string?)ClockFontPicker.SelectedValue), ClockShadowToggle.IsChecked == true, TimeFormatBox.SelectedIndex == 1, SecondsToggle.IsChecked == true);
+        _clockPreview.Apply(options, DateTime.Now, animate: false);
+        if (_clockPreviewTimer is null)
+        {
+            _clockPreviewTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            _clockPreviewTimer.Tick += (_, _) => UpdateClockPreview();
+            Closed += (_, _) => _clockPreviewTimer.Stop();
+        }
+        _clockPreviewTimer.Start();
     }
 
     private static string SelectedEffect(string? value) => EffectsLayer.ReadKinds(value).FirstOrDefault() ?? "off";
@@ -56,6 +107,7 @@ public partial class SettingsWindow
             if (TimeFormatBox.SelectedIndex < 0) return;
             app.Change(() => app.Prefs.Hour12 = TimeFormatBox.SelectedIndex == 1);
             FillClockStyleExamples();
+            UpdateClockPreview();
         };
         for (var i = 0; i < ClockLayout.StyleKeys.Length; i++) ClockStyleBox.Items.Add(new ComboBoxItem());
         ClockStyleBox.SelectedIndex = app.Prefs.ClockStyle;
@@ -78,8 +130,8 @@ public partial class SettingsWindow
         ClockStyleBox.DropDownOpened += (_, _) => { FillClockStyleExamples(); timer.Start(); };
         ClockStyleBox.DropDownClosed += (_, _) => timer.Stop();
         Closed += (_, _) => timer.Stop();
-        SecondsToggle.Checked += (_, _) => FillClockStyleExamples();
-        SecondsToggle.Unchecked += (_, _) => FillClockStyleExamples();
+        SecondsToggle.Checked += (_, _) => { FillClockStyleExamples(); UpdateClockPreview(); };
+        SecondsToggle.Unchecked += (_, _) => { FillClockStyleExamples(); UpdateClockPreview(); };
     }
 
     private bool _fillingClockCity;

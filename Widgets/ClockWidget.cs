@@ -22,6 +22,9 @@ public sealed class ClockWidget : DockWidget
     private readonly Grid _dual = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _localTime, _remoteTime, _localDate, _remoteDate, _localLabel, _remoteLabel;
     private readonly Canvas _analog;
+    // The other looks (flip, glass, neon, Arabic digits, ring, minimal, LCD); Classic leaves it hidden and everything below as it was.
+    private readonly ClockLookView _look = new() { Visibility = Visibility.Collapsed };
+    private WidgetSettings _widgetSettings = new();
     private readonly RotateTransform _hourHand = new(0, 16, 16), _minuteHand = new(0, 16, 16);
     private readonly DispatcherTimer _timer;
     private readonly DispatcherTimer _feedTimer;
@@ -68,6 +71,7 @@ public sealed class ClockWidget : DockWidget
         stack.Children.Add(_digital);
         stack.Children.Add(_dual);
         stack.Children.Add(_analog);
+        stack.Children.Add(_look);
         // A filled tile like the others: big time centred, the date under it.
         _tile = new Button { Content = stack, Padding = new Thickness(7, 0, 7, 0) };
         _tile.SetResourceReference(FrameworkElement.StyleProperty, "WidgetTileButton");
@@ -159,6 +163,7 @@ public sealed class ClockWidget : DockWidget
 
     public override void ApplySettings(WidgetSettings settings)
     {
+        _widgetSettings = settings;
         _showSeconds = settings.ShowSeconds;
         _lastTime = "";
         UpdateClock();
@@ -175,6 +180,11 @@ public sealed class ClockWidget : DockWidget
 
     internal void UpdateClock(DateTime now)
     {
+        if (ClockLooks.Clean(_widgetSettings.ClockLook) is var look and not "classic")
+        {
+            UpdateLook(now, look);
+            return;
+        }
         var style = TimeFormat.ClockStyle;
         var seconds = style == ClockLayout.Seconds ||
             (_showSeconds && style is ClockLayout.Stacked or ClockLayout.Compact);
@@ -183,6 +193,7 @@ public sealed class ClockWidget : DockWidget
         var date = TimeFormat.Date(now, Culture, UiText.Get("ClockDateFormat"));
         if (time + date == _lastTime) return;
         _lastTime = time + date;
+        _look.Visibility = Visibility.Collapsed;
 
         var analog = style == ClockLayout.Analog;
         var dual = style == ClockLayout.Dual;
@@ -227,6 +238,20 @@ public sealed class ClockWidget : DockWidget
         }
         _tile.ToolTip = dual ? description : $"{time} · {now.ToString("D", Culture)}";
         System.Windows.Automation.AutomationProperties.SetName(_tile, description);
+    }
+
+    private void UpdateLook(DateTime now, string look)
+    {
+        var options = ClockLooks.Options.From(_widgetSettings, TimeFormat.Use12);
+        _lastTime = "";   // coming back to Classic redraws it
+        _timer.Interval = TimeSpan.FromSeconds(options.Seconds ? 1 : 10);   // once a second only while seconds show
+        _digital.Visibility = _dual.Visibility = _analog.Visibility = Visibility.Collapsed;
+        _look.Visibility = Visibility.Visible;
+        _tile.Width = ClockLooks.TileWidth(look, options.Size, options.Use12, options.Seconds);
+        _look.Apply(options, now, (Application.Current as App)?.FeaturePreferences.Current.Animate == true);
+        var spoken = ClockLooks.Spoken(now, options.Use12, Culture);
+        _tile.ToolTip = $"{spoken} · {now.ToString("D", Culture)}";
+        System.Windows.Automation.AutomationProperties.SetName(_tile, $"{spoken} · {now.ToString("D", Culture)}");
     }
 
     private async Task RefreshFeedAsync()

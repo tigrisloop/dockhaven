@@ -90,6 +90,11 @@ public sealed record WidgetSettings(
     string WeatherCity = "İstanbul",
     string? CalendarFeedUrl = null,
     bool ShowSeconds = true,
+    string ClockLook = "classic",
+    string ClockColor = "",
+    int ClockSize = 100,
+    string ClockFont = "default",
+    bool ClockShadow = true,
     IReadOnlyList<WidgetProfile>? Profiles = null,
     int ActiveProfile = 0,
     string? FolderPath = null,
@@ -226,6 +231,7 @@ public sealed record WidgetSettings(
         && (AppGroup ?? []).SequenceEqual(other.AppGroup ?? [])
         && CurrencyFrom == other.CurrencyFrom && CurrencyTo == other.CurrencyTo
         && string.Equals(CurrencyCustom, other.CurrencyCustom, StringComparison.Ordinal)
+        && ClockLook == other.ClockLook && ClockColor == other.ClockColor && ClockSize == other.ClockSize && ClockFont == other.ClockFont && ClockShadow == other.ClockShadow
         && ProgressKind == other.ProgressKind && string.Equals(MemoFolder, other.MemoFolder, StringComparison.Ordinal)
         && ReminderKind == other.ReminderKind && ReminderMinutes == other.ReminderMinutes
         && CupGoal == other.CupGoal && CupDrink == other.CupDrink && CupsQuietAfter == other.CupsQuietAfter

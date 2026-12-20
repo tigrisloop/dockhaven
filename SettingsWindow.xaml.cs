@@ -225,6 +225,12 @@ public partial class SettingsWindow : Window
         WeatherCityBox.Text = widgets.WeatherCity;
         CalendarFeedBox.Text = widgets.CalendarFeedUrl ?? "";
         SecondsToggle.IsChecked = widgets.ShowSeconds;
+        ClockLookPicker.SelectedValue = ClockLooks.Clean(widgets.ClockLook);
+        ClockColorPicker.SelectedValue = ClockLooks.CleanColor(widgets.ClockColor);
+        ClockSizePicker.SelectedValue = ClockLooks.CleanSize(widgets.ClockSize).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        ClockFontPicker.SelectedValue = ClockLooks.CleanFont(widgets.ClockFont);
+        ClockShadowToggle.IsChecked = widgets.ClockShadow;
+        UpdateClockPreview();
         BuildWidgetList();
         UpdateOpacityLabel();
         UpdateGenieAvailability();
@@ -402,6 +408,11 @@ public partial class SettingsWindow : Window
                 WeatherCity = Pick(city, shownWidgets.WeatherCity, widgets.WeatherCity),
                 CalendarFeedUrl = Pick(feed, shownWidgets.CalendarFeedUrl, widgets.CalendarFeedUrl),
                 ShowSeconds = Pick(SecondsToggle.IsChecked == true, shownWidgets.ShowSeconds, widgets.ShowSeconds),
+                ClockLook = Pick(ClockLooks.Clean((string?)ClockLookPicker.SelectedValue), ClockLooks.Clean(shownWidgets.ClockLook), widgets.ClockLook),
+                ClockColor = Pick(ClockLooks.CleanColor((string?)ClockColorPicker.SelectedValue), ClockLooks.CleanColor(shownWidgets.ClockColor), widgets.ClockColor),
+                ClockSize = Pick(SelectedClockSize(), ClockLooks.CleanSize(shownWidgets.ClockSize), widgets.ClockSize),
+                ClockFont = Pick(ClockLooks.CleanFont((string?)ClockFontPicker.SelectedValue), ClockLooks.CleanFont(shownWidgets.ClockFont), widgets.ClockFont),
+                ClockShadow = Pick(ClockShadowToggle.IsChecked == true, shownWidgets.ClockShadow, widgets.ClockShadow),
             })
         };
     }

@@ -63,6 +63,12 @@ internal static partial class Checks
             log.WriteLine("PASS all checks.");
             return;
         }
+        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "clocklooks")
+        {
+            await CheckClockLooks(app, log, Path.GetDirectoryName(report)!);
+            log.WriteLine("PASS all checks.");
+            return;
+        }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "appbars")
         {
             app.Change(() => app.Prefs.AdvancedDock = false);
