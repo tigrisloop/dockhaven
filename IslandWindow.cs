@@ -46,6 +46,10 @@ public sealed class IslandWindow : Window
     private GlobalSystemMediaTransportControlsSession? _session;
     private bool _open, _wantOpen, _settingVolume, _dragging;
     private DateTime _lastBattery;
+    // The line being sung can replace the song's name in the pill (Settings: lyric line in the island).
+    private Lyrics.Line[] _lyricLines = [];
+    private string? _lyricKey;
+    private bool _songPlaying;
 
     public IslandWindow()
     {
@@ -143,7 +147,7 @@ public sealed class IslandWindow : Window
             _hover.Interval = TimeSpan.FromMilliseconds(220);
             if (_wantOpen != _open && !(_dragging && !_wantOpen)) SetOpen(_wantOpen);
         };
-        _tick.Tick += (_, _) => { if (!SessionPause.Paused) Update(); };
+        _tick.Tick += (_, _) => { if (!SessionPause.Paused) { Update(); ShowLyricLine(); } };
         SizeChanged += (_, _) => Center();
         SourceInitialized += (_, _) => NoActivate();
         Loaded += (_, _) => { Update(); _tick.Start(); StartMedia(); NotificationFeed.Shared.Changed += Bell; Bell(); };
@@ -288,6 +292,38 @@ public sealed class IslandWindow : Window
             Show(playing && !string.IsNullOrWhiteSpace(props.Title) ? "♪ " + props.Title : "", title);
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException) { Show("", UiNothing()); }
+    }
+
+    private static bool WantsLyricLine => Lyrics.Enabled && (Application.Current as App)?.FeaturePreferences.Current.IslandLyric == true;
+
+    private async Task LoadLyricLines(GlobalSystemMediaTransportControlsSession session, string title, string artist, string album)
+    {
+        if (!WantsLyricLine || string.IsNullOrWhiteSpace(title)) { _lyricLines = []; _lyricKey = null; return; }
+        var key = $"{title}|{artist}|{album}";
+        if (key == _lyricKey) return;
+        _lyricKey = key;
+        _lyricLines = [];
+        double length = 0;
+        try { if (session.GetTimelineProperties() is { } t) length = (t.EndTime - t.StartTime).TotalSeconds; }
+        catch (Exception ex) when (ex is COMException or InvalidOperationException) { }
+        var lines = await Lyrics.FindAsync(title, artist, album, length);
+        if (key == _lyricKey) _lyricLines = lines;
+        else return;
+        if (lines.Length == 0) _lyricKey = null; // try again next time (it may only have been the network)
+    }
+
+    /// <summary>With the option on, the pill shows the line being sung instead of the song's name.</summary>
+    private void ShowLyricLine()
+    {
+        if (!_songPlaying || _session is null || _lyricLines.Length == 0 || _lyricLines[0].Seconds < 0 || !WantsLyricLine) return;
+        try
+        {
+            if (_session.GetTimelineProperties() is not { } timeline) return;
+            var position = (timeline.Position - timeline.StartTime).TotalSeconds + (DateTimeOffset.Now - timeline.LastUpdatedTime).TotalSeconds;
+            var index = Lyrics.IndexAt(_lyricLines, position + LyricOffsets.Get(_lyricKey?.Split('|')[0] ?? "", _lyricKey?.Split('|').ElementAtOrDefault(1) ?? "") + 0.25);
+            if (index >= 0 && _lyricLines[index].Text.Length > 0) _song.Text = "♪ " + _lyricLines[index].Text;
+        }
+        catch (Exception ex) when (ex is COMException or InvalidOperationException) { }
     }
 
     private string UiNothing() => _app.T("Nothing playing", "لا شيء قيد التشغيل");

@@ -34,6 +34,7 @@ public partial class SettingsWindow : Window
         foreach (var (language, info) in UiText.Languages)
             LanguageBox.Items.Add(new ComboBoxItem { Tag = language, Content = info.Name });
         InitEffectPicker();
+        InitChoicePickers();
         InitTimeFormat();
         InitAbout();
         var app = (App)Application.Current;
@@ -183,6 +184,10 @@ public partial class SettingsWindow : Window
         DockhavenStartChoice.IsChecked = !settings.UseWindowsStart;
         WindowsStartChoice.IsChecked = settings.UseWindowsStart;
         DockEffectPicker.SelectedValue = SelectedEffect(settings.DockEffect);
+        OpenAnimationPicker.SelectedValue = WindowEffects.Clean(settings.OpenAnimation);
+        CloseAnimationPicker.SelectedValue = WindowEffects.Clean(settings.CloseAnimationStyle);
+        PlayerLookPicker.SelectedValue = PlayerLooks.Clean(settings.PlayerLook);
+        IslandLyricToggle.IsChecked = settings.IslandLyric;
         DesktopFilterToggle.IsChecked = settings.CurrentDesktopOnly;
         _pendingIcons = null;
         DropOnItemsToggle.IsChecked = settings.DropOnDockItems;
@@ -354,6 +359,10 @@ public partial class SettingsWindow : Window
             BatterySaverAuto = Pick(BatterySaverAutoToggle.IsChecked == true, shown.BatterySaverAuto, now.BatterySaverAuto),
             UseWindowsStart = Pick(WindowsStartChoice.IsChecked == true, shown.UseWindowsStart, now.UseWindowsStart),
             DockEffect = Pick((string?)DockEffectPicker.SelectedValue ?? "off", SelectedEffect(shown.DockEffect), now.DockEffect),
+            OpenAnimation = Pick(WindowEffects.Clean((string?)OpenAnimationPicker.SelectedValue), WindowEffects.Clean(shown.OpenAnimation), now.OpenAnimation),
+            CloseAnimationStyle = Pick(WindowEffects.Clean((string?)CloseAnimationPicker.SelectedValue), WindowEffects.Clean(shown.CloseAnimationStyle), now.CloseAnimationStyle),
+            PlayerLook = Pick(PlayerLooks.Clean((string?)PlayerLookPicker.SelectedValue), PlayerLooks.Clean(shown.PlayerLook), now.PlayerLook),
+            IslandLyric = Pick(IslandLyricToggle.IsChecked == true, shown.IslandLyric, now.IslandLyric),
             CurrentDesktopOnly = Pick(DesktopFilterToggle.IsChecked == true, shown.CurrentDesktopOnly, now.CurrentDesktopOnly),
             CustomIcons = _pendingIcons ?? now.CustomIcons,
             DropOnDockItems = Pick(DropOnItemsToggle.IsChecked == true, shown.DropOnDockItems, now.DropOnDockItems),

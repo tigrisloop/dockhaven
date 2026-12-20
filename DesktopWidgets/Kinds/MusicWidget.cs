@@ -16,6 +16,7 @@ internal sealed class MusicWidget : DeskWidget
     private DeskButton? _play;
     private (string Title, string Artist, string Album, string App, ImageSource? Art)? _shown;
     private bool _covers;
+    private Dockhaven.Widgets.PlayerLookView? _look;
 
     public override bool Covers => _covers;
 
@@ -114,9 +115,20 @@ internal sealed class MusicWidget : DeskWidget
     private FrameworkElement Idle()
     {
         _title = _artist = _elapsed = _total = null;
+        _look = null;
         _progress = null;
         _play = null;
         return Empty("IconMusic", Size is DeskSize.Mini or DeskSize.Strip ? Desk.L("Çalan bir şey yok", "Nothing playing", "لا شيء قيد التشغيل") : Desk.L("Şu an bir şey çalmıyor.\nSpotify ya da tarayıcıda müzik açın.", "Nothing is playing.\nStart music in Spotify or a browser.", "لا شيء قيد التشغيل.\nشغّل الموسيقى في Spotify أو في المتصفح."));
+    }
+
+    /// <summary>The cover, or (by the Settings choice) a spinning record or a cassette in its place.</summary>
+    private FrameworkElement LookArt(MediaHub hub, double size, double radius)
+    {
+        var look = Dockhaven.Services.PlayerLooks.Clean((System.Windows.Application.Current as App)?.FeaturePreferences.Current.PlayerLook);
+        if (look == Dockhaven.Services.PlayerLooks.Card) { _look = null; return Art(hub.Art, size, radius); }
+        _look = new Dockhaven.Widgets.PlayerLookView(size);
+        _look.Set(look, hub.Art, hub.Playing);
+        return _look;
     }
 
     internal static Border Art(ImageSource? art, double size, double radius)
@@ -191,7 +203,7 @@ internal sealed class MusicWidget : DeskWidget
             case DeskSize.Small:
             {
                 var grid = Grid("*,Auto,Auto,Auto");
-                var art = Art(hub.Art, 70, 12);
+                var art = LookArt(hub, 70, 12);
                 art.HorizontalAlignment = HorizontalAlignment.Left;
                 grid.Children.Add(art);
                 grid.Children.Add(At(_title, 1));
@@ -206,7 +218,7 @@ internal sealed class MusicWidget : DeskWidget
             case DeskSize.Medium:
             {
                 var grid = Grid(columns: "Auto,*");
-                grid.Children.Add(Art(hub.Art, 130, 14));
+                grid.Children.Add(LookArt(hub, 130, 14));
                 var app = T(hub.App, 11.5, FontWeights.SemiBold, Ui("#A6FFFFFF"));
                 _title.FontSize = 16;
                 var controls = Controls(38);
@@ -227,7 +239,7 @@ internal sealed class MusicWidget : DeskWidget
                 _title.FontSize = tall ? 15 : 18;
                 _title.HorizontalAlignment = HorizontalAlignment.Center;
                 _artist.HorizontalAlignment = HorizontalAlignment.Center;
-                var art = Art(hub.Art, tall ? 130 : 168, tall ? 16 : 18);
+                var art = LookArt(hub, tall ? 130 : 168, tall ? 16 : 18);
                 art.HorizontalAlignment = HorizontalAlignment.Center;
                 var controls = Controls(tall ? 38 : 44);
                 controls.HorizontalAlignment = HorizontalAlignment.Center;
@@ -239,6 +251,9 @@ internal sealed class MusicWidget : DeskWidget
     public override void Tick()
     {
         var hub = MediaHub.Instance;
+        if (_look is not null)
+            _look.Set(Dockhaven.Services.PlayerLooks.Clean((System.Windows.Application.Current as App)?.FeaturePreferences.Current.PlayerLook), hub.Art, hub.Playing,
+                hub.Duration > TimeSpan.Zero ? hub.LivePosition / hub.Duration : 0);
         if (_play is not null) _play.Child = Glyph(hub.Playing ? "GlyphPause" : "GlyphPlay", _play.Width * 0.38, Brushes.Black);
         if (_progress is null || _progressFill is null) return;
         var duration = hub.Duration;

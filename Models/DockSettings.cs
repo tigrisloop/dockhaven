@@ -174,7 +174,16 @@ public sealed record DockSettings(
     // Ask AI about the window in front (Alt+Shift+A). Off by default; the key is kept apart in a DPAPI file, never here.
     Dockhaven.Services.Ai.AskAiSettings? AskAi = null,
     // Glass style "Lens": the dock edges bend what is behind them (pixel shader). Off by default ("Classic").
-    Dockhaven.Services.LensSettings? GlassLens = null)
+    Dockhaven.Services.LensSettings? GlassLens = null,
+    // Lyrics ask once, on first use ("the song title and artist go to LRCLIB"). True for every file that already exists (its ShowLyrics stands); a new install starts with ShowLyrics off and this false.
+    bool LyricsAsked = true,
+    // The line being sung also shows in the island (instead of the artist) while music plays. Off by default.
+    bool IslandLyric = false,
+    // Music card and music desktop widget: "card" (the cover), "vinyl" (a spinning record) or "cassette" (turning reels).
+    string PlayerLook = "card",
+    // How a window opens from, and closes into, its dock tile: genie, zoom, fade, slide, flip or ripple.
+    string OpenAnimation = "genie",
+    string CloseAnimationStyle = "genie")
 {
     /// <summary>Animations as they really run: off while the battery saver is active or Windows' own "Animation effects" is off.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

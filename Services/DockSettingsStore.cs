@@ -22,7 +22,8 @@ public sealed class DockSettingsStore
     {
         if (!File.Exists(_path))
         {
-            return (new DockSettings(), null);
+            // A new install: lyrics start off and are asked about once (they send the song's title and artist to LRCLIB).
+            return (new DockSettings { ShowLyrics = false, LyricsAsked = false }, null);
         }
 
         try
@@ -37,6 +38,9 @@ public sealed class DockSettingsStore
             settings = settings with
             {
                 GlassQuality = settings.GlassQuality is >= 0 and <= 2 ? settings.GlassQuality : 0,
+                PlayerLook = PlayerLooks.Clean(settings.PlayerLook),
+                OpenAnimation = WindowEffects.Clean(settings.OpenAnimation),
+                CloseAnimationStyle = WindowEffects.Clean(settings.CloseAnimationStyle),
                 // A shared or hand-edited file may only bring in web addresses with one {q}; anything else is dropped.
                 WebKeywords = settings.WebKeywords is null ? null : WebSearchKeywords.Clean(settings.WebKeywords),
                 Widgets = CleanWidgets(settings.Widgets),

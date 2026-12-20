@@ -25,6 +25,11 @@ public sealed class GenieAnimator : IDisposable
     /// <summary>How long the genie effect takes (the dock menu offers fast, normal and slow).</summary>
     public static int DurationMilliseconds { get; set; } = 480;
 
+    /// <summary>The effect a window opens with and closes with (see <see cref="WindowEffects"/>); Genie is the original.</summary>
+    public static string OpenStyle { get; set; } = WindowEffects.Genie;
+    public static string CloseStyle { get; set; } = WindowEffects.Genie;
+    private string _style = WindowEffects.Genie;
+
     private static TimeSpan EffectDuration => TimeSpan.FromMilliseconds(Math.Clamp(DurationMilliseconds, 150, 1500));
     private static readonly TimeSpan LaunchWindow = TimeSpan.FromSeconds(8);
 
@@ -103,6 +108,7 @@ public sealed class GenieAnimator : IDisposable
 
     private async Task RunCloseAsync(nint window, BitmapSource image, NativeRect frame, Rect iconPixels)
     {
+        _style = WindowEffects.Clean(CloseStyle);
         try
         {
             var gone = false;
@@ -247,6 +253,7 @@ public sealed class GenieAnimator : IDisposable
 
     private async Task RunOpenAsync(nint window, Rect iconPixels, int originalStyle)
     {
+        _style = WindowEffects.Clean(OpenStyle);
         try
         {
             // The window is invisible but restored; give it a moment to paint before capturing.
@@ -292,6 +299,7 @@ public sealed class GenieAnimator : IDisposable
 
     private async Task RunMinimizeAsync(nint window, BitmapSource image, NativeRect frame, Rect iconPixels, bool alreadyMinimized = false)
     {
+        _style = WindowEffects.Clean(CloseStyle);
         var hidden = false;
         var originalStyle = 0;
         try
@@ -366,6 +374,20 @@ public sealed class GenieAnimator : IDisposable
         if (_mesh is null || _viewport is null) return;
         var w = _fromRect;
         var icon = _iconRect;
+        if (_style != WindowEffects.Genie)
+        {
+            var shaped = new Point3DCollection((Rows + 1) * (Columns + 1));
+            for (var row = 0; row <= Rows; row++)
+                for (var column = 0; column <= Columns; column++)
+                {
+                    var at = WindowEffects.PointAt(_style, p, w, icon, (double)column / Columns, (double)row / Rows);
+                    shaped.Add(new Point3D(at.X, -at.Y, 0));
+                }
+            shaped.Freeze();
+            _mesh.Positions = shaped;
+            _viewport.Opacity = WindowEffects.OpacityAt(_style, p);
+            return;
+        }
         var bend = Smooth(Clamp01(p / 0.42));
         var bottomT = EaseOutCubic(Clamp01(p / 0.62));
         var topT = EaseInCubic(Clamp01((p - 0.16) / 0.84));

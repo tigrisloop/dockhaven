@@ -368,6 +368,11 @@
                                           AutomationProperties.Name="{local:Loc LyricsSetting}" AutomationProperties.HelpText="{local:Loc LyricsSettingHelp}" />
                                 <TextBlock Text="{local:Loc LyricsSetting}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc LyricsSettingHelp}" />
                             </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="IslandLyricToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc IslandLyricSetting}" AutomationProperties.HelpText="{local:Loc IslandLyricHelp}" />
+                                <TextBlock Text="{local:Loc IslandLyricSetting}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc IslandLyricHelp}" />
+                            </DockPanel></Border>
                             <StackPanel x:Name="WidgetOptionsHost" Margin="0,10,0,0" />
                             <StackPanel x:Name="WidgetList" />
                             <StackPanel Margin="0,22,0,0">
@@ -418,6 +423,25 @@
                                 <ComboBox x:Name="DockEffectPicker" SelectedValuePath="Tag" SelectionChanged="PreferenceEdited"
                                           AutomationProperties.Name="{local:Loc DockEffect}" />
                                 <TextBlock Text="{local:Loc DockEffectHelp}" Foreground="{DynamicResource TextSecondary}"
+                                           TextWrapping="Wrap" Margin="0,6,0,0" FontSize="{StaticResource TextSizeCaption}" />
+                            </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsChoiceRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc OpenAnimationTitle}" Style="{StaticResource SettingsChoiceLabel}" />
+                                <ComboBox x:Name="OpenAnimationPicker" SelectedValuePath="Tag" SelectionChanged="PreferenceEdited"
+                                          AutomationProperties.Name="{local:Loc OpenAnimationTitle}" />
+                                <TextBlock Text="{local:Loc WindowAnimationsHelp}" Foreground="{DynamicResource TextSecondary}"
+                                           TextWrapping="Wrap" Margin="0,6,0,0" FontSize="{StaticResource TextSizeCaption}" />
+                            </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsChoiceRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc CloseAnimationStyleTitle}" Style="{StaticResource SettingsChoiceLabel}" />
+                                <ComboBox x:Name="CloseAnimationPicker" SelectedValuePath="Tag" SelectionChanged="PreferenceEdited"
+                                          AutomationProperties.Name="{local:Loc CloseAnimationStyleTitle}" />
+                            </StackPanel></Border>
+                            <Border Style="{StaticResource SettingsChoiceRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc PlayerLookTitle}" Style="{StaticResource SettingsChoiceLabel}" />
+                                <ComboBox x:Name="PlayerLookPicker" SelectedValuePath="Tag" SelectionChanged="PreferenceEdited"
+                                          AutomationProperties.Name="{local:Loc PlayerLookTitle}" />
+                                <TextBlock Text="{local:Loc PlayerLookHelp}" Foreground="{DynamicResource TextSecondary}"
                                            TextWrapping="Wrap" Margin="0,6,0,0" FontSize="{StaticResource TextSizeCaption}" />
                             </StackPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>

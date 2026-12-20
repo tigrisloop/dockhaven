@@ -12,7 +12,8 @@ namespace Dockhaven.Services;
 /// </summary>
 public sealed class EffectsLayer : Grid
 {
-    internal static readonly string[] Kinds = ["snow", "fireworks", "rays", "rain", "confetti", "fireflies", "stars", "bubbles", "comets"];
+    internal static readonly string[] Kinds = ["snow", "fireworks", "rays", "rain", "confetti", "fireflies", "stars", "bubbles", "comets",
+        "aurora", "sakura", "leaves", "embers", "equalizer", "matrix", "waves", "sparkles", "mist", "lanterns"];
     private DockParticleEffect? _effect;
     private string _kind = "off";
 
@@ -44,7 +45,7 @@ public sealed class EffectsLayer : Grid
     }
 }
 
-internal sealed class DockParticleEffect : Canvas
+internal sealed partial class DockParticleEffect : Canvas
 {
     private sealed class Particle
     {
@@ -90,7 +91,7 @@ internal sealed class DockParticleEffect : Canvas
     private double W => Math.Max(ActualWidth, 1);
     private double H => Math.Max(ActualHeight, 1);
 
-    private void Step()
+    internal void Step()
     {
         if (ActualWidth < 20 || ActualHeight < 10) return;
         switch (_kind)
@@ -104,6 +105,7 @@ internal sealed class DockParticleEffect : Canvas
             case "rays": Rays(); break;
             case "bubbles": Drift(false); break;
             case "comets": Drift(true); break;
+            default: StepMore(); break;
         }
     }
 

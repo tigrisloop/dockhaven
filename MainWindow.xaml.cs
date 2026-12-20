@@ -1286,6 +1286,8 @@ public partial class MainWindow : Window
     private bool SyncGenieSpeed()
     {
         Services.GenieAnimator.DurationMilliseconds = _preferences.Current.GenieMilliseconds;
+        Services.GenieAnimator.OpenStyle = Services.WindowEffects.Clean(_preferences.Current.OpenAnimation);
+        Services.GenieAnimator.CloseStyle = Services.WindowEffects.Clean(_preferences.Current.CloseAnimationStyle);
         return true;
     }
 

@@ -21,6 +21,24 @@ public partial class SettingsWindow
         }
     }
 
+    /// <summary>Fills a picker whose items are "<prefix><Name>" texts with the value as the item's Tag.</summary>
+    private static void FillChoices(ComboBox picker, IEnumerable<string> values, string prefix)
+    {
+        foreach (var value in values)
+        {
+            var item = new ComboBoxItem { Tag = value };
+            item.SetBinding(ContentControl.ContentProperty, new System.Windows.Data.Binding($"[{prefix}{char.ToUpperInvariant(value[0])}{value[1..]}]") { Source = UiText.Current });
+            picker.Items.Add(item);
+        }
+    }
+
+    private void InitChoicePickers()
+    {
+        FillChoices(OpenAnimationPicker, WindowEffects.All, "WinEff");
+        FillChoices(CloseAnimationPicker, WindowEffects.All, "WinEff");
+        FillChoices(PlayerLookPicker, PlayerLooks.All, "PlayerLook");
+    }
+
     private static string SelectedEffect(string? value) => EffectsLayer.ReadKinds(value).FirstOrDefault() ?? "off";
 
     private void InitTimeFormat()

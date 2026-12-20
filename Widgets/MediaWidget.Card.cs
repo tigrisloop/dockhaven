@@ -35,6 +35,10 @@ public sealed partial class MediaWidget
     private AudioSessions.App? _playerAudio;
     private AudioEndpoint? _endpoint;
     private Color _coverColor = IdleTop;
+    private Border? _cardArtFrame;
+    private Grid? _coverLayers;
+    private PlayerLookView? _lookView;
+    private double _lastProgress;
 
 #if DEBUG
     /// <summary>Debug snapshot run: opens the card without touching the player.</summary>
@@ -158,6 +162,7 @@ public sealed partial class MediaWidget
             _popup.Closed += (_, _) =>
             {
                 ShowLyrics(false);
+                _lyricTimer?.Stop();
                 Flip(animate: false); // opens on the song again next time
                 CloseAudio();
                 UpdateProgressTimer();
@@ -180,7 +185,11 @@ public sealed partial class MediaWidget
         artLayers.Children.Add(new ContentControl { Content = Ui.Icon("IconMusic", 30, Ui.WhiteSoft), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
         artLayers.Children.Add(_cardArt);
         artLayers.Clip = new RectangleGeometry(new Rect(0, 0, 96, 96), 12, 12);
-        var artFrame = new Border { Width = 96, Height = 96, CornerRadius = new CornerRadius(12), Background = Ui.Solid("#26FFFFFF"), Child = artLayers };
+        _cardArtFrame = new Border { Width = 96, Height = 96, CornerRadius = new CornerRadius(12), Background = Ui.Solid("#26FFFFFF") };
+        _coverLayers = artLayers;
+        _lookView = new PlayerLookView(96) { Visibility = Visibility.Collapsed };
+        _cardArtFrame.Child = new Grid { Children = { artLayers, _lookView } };
+        var artFrame = _cardArtFrame;
 
         _cardTitle = Ui.Text(size: 15.5, weight: FontWeights.SemiBold);
         _cardTitle.TextWrapping = TextWrapping.Wrap;
@@ -262,6 +271,7 @@ public sealed partial class MediaWidget
 
         var body = new StackPanel();
         body.Children.Add(top);
+        body.Children.Add(BuildCardLine());
         body.Children.Add(_seek);
         body.Children.Add(times);
         body.Children.Add(controls);
@@ -308,7 +318,7 @@ public sealed partial class MediaWidget
 
     // ---- The back of the card: the browser's playlist, or the songs played lately ----
 
-    private sealed record Played(string Key, string Title, string Artist, ImageSource? Cover);
+    private sealed record Played(string Key, string Title, string Artist, ImageSource? Cover, string? Player = null);
 
     private readonly List<Played> _played = [];
     private readonly ScaleTransform _turn = new(1, 1);
@@ -342,7 +352,7 @@ public sealed partial class MediaWidget
         }
         if (index == 0 && ReferenceEquals(_played[0].Cover, cover)) return;
         if (index >= 0) _played.RemoveAt(index);
-        _played.Insert(0, new Played(key, title, artist, cover));
+        _played.Insert(0, new Played(key, title, artist, cover, _session?.SourceAppUserModelId));
         if (_played.Count > 20) _played.RemoveAt(_played.Count - 1);
         if (!_flipped) return;
         FillBack();
@@ -382,6 +392,14 @@ public sealed partial class MediaWidget
         if (!await BrowserPlaylist.PlayAsync(song)) return;
         _playlist = _playlist.Select(s => s with { Current = s.Index == song.Index }).ToList();
         FillBack();
+    }
+
+    /// <summary>A song from "recently played": opened on the service it came from (see <see cref="RecentPlay"/>), where it plays.</summary>
+    private async void PlayRecent(Played song)
+    {
+        Ui.ShowHud("IconMusic", UiText.Get("MediaOpeningSong"));
+        var uri = await RecentPlay.ResolveAsync(song.Player, song.Title, song.Artist);
+        if (ShortcutPolicy.Allowed(uri.AbsoluteUri)) Ui.Open(uri.AbsoluteUri);
     }
 
     private async void ShowHiddenTab()
@@ -547,7 +565,7 @@ public sealed partial class MediaWidget
         foreach (var song in _played)
         {
             var playing = song.Key == nowKey || _played.IndexOf(song) == 0 && !_idle;
-            _playedList.Children.Add(Row(song.Cover, song.Title, song.Artist, playing, playing ? () => Flip() : null));
+            _playedList.Children.Add(Row(song.Cover, song.Title, song.Artist, playing, playing ? () => Flip() : () => PlayRecent(song)));
         }
     }
 
@@ -666,6 +684,7 @@ public sealed partial class MediaWidget
         _cardSource!.Text = SourceName();
         _cardSource.Visibility = _cardSource.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _cardArt!.Source = _art.Source;
+        ApplyLook();
         _cardPlayPause!.Data = (Geometry)Application.Current.FindResource(_playing ? "GlyphPause" : "GlyphPlay");
         _cardPrevious!.IsEnabled = _previous.IsEnabled;
         _cardNext!.IsEnabled = _next.IsEnabled;
@@ -673,6 +692,20 @@ public sealed partial class MediaWidget
         UpdateCardProgress();
         ShowVolume();
         RefreshLyrics();
+    }
+
+    /// <summary>The card's picture in the look chosen in Settings: the cover, a spinning record or a cassette.</summary>
+    private void ApplyLook()
+    {
+        if (_cardArtFrame is null || _lookView is null || _coverLayers is null) return;
+        var look = PlayerLooks.Clean((Application.Current as App)?.FeaturePreferences.Current.PlayerLook);
+        var card = look == PlayerLooks.Card;
+        _coverLayers.Visibility = card ? Visibility.Visible : Visibility.Collapsed;
+        _lookView.Visibility = card ? Visibility.Collapsed : Visibility.Visible;
+        _cardArtFrame.Background = card ? Ui.Solid("#26FFFFFF") : Brushes.Transparent;
+        _cardArtFrame.Width = look == PlayerLooks.Cassette ? 144 : 96;
+        if (!card) _lookView.Set(look, _art.Source, _playing, _lastProgress);
+        else _lookView.Set(PlayerLooks.Card, null, false);
     }
 
     private string SourceName()
@@ -716,7 +749,9 @@ public sealed partial class MediaWidget
         _seek.Value = position;
         _elapsed!.Text = Clock(position);
         _remaining!.Text = length > 1 ? "-" + Clock(length - position) : "";
-        FollowLyrics(position);
+        _lastProgress = length > 1 ? position / length : 0;
+        _lookView?.SetProgress(_lastProgress);
+        if (_lyricTimer?.IsEnabled != true) FollowLyrics(position); // the fast timer follows them while the song plays
     }
 
     private static string Clock(double seconds)

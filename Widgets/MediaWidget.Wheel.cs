@@ -35,7 +35,8 @@ public sealed partial class MediaWidget
 
     private nint OnWheel(int code, nint message, nint data)
     {
-        var scroll = _backScroll is { IsVisible: true } ? _backScroll : _lyricsScroll is { IsVisible: true } ? _lyricsScroll : null;
+        // The list of songs scrolls with the wheel; the lyrics follow the song by themselves, so there the wheel is only kept from the windows below.
+        FrameworkElement? scroll = _backScroll is { IsVisible: true } ? _backScroll : _lyricsHost is { IsVisible: true } ? _lyricsHost : null;
         if (code >= 0 && message == WheelMessage && scroll is not null && PresentationSource.FromVisual(scroll) is not null)
         {
             var info = Marshal.PtrToStructure<LowLevelMouse>(data);
@@ -49,7 +50,7 @@ public sealed partial class MediaWidget
                     _wheelSeen = true;
                     AppLog.Write($"Music card: scrolling heard (step {delta})");
                 }
-                scroll.ScrollToVerticalOffset(Math.Clamp(scroll.VerticalOffset - delta * 0.6, 0, scroll.ScrollableHeight));
+                if (scroll is System.Windows.Controls.ScrollViewer list) list.ScrollToVerticalOffset(Math.Clamp(list.VerticalOffset - delta * 0.6, 0, list.ScrollableHeight));
                 return 1; // handled here: the window under the list does not scroll as well
             }
         }
