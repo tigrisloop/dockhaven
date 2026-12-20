@@ -1671,7 +1671,22 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["NotificationsStyleHint"] = ("Tek satır: üzerine gelince açılır.", "One line grows to the full banner when you point at it."),
             ["NotificationsHideText"] = ("İleti metnini gizle", "Hide message text"),
             ["NotificationsHideTextHint"] = ("Afişte ve Narrator'da yalnız uygulamanın adı görünür ve okunur.", "The banner and Narrator show and say only the app's name."),
-            ["NotificationHiddenTitle"] = ("Yeni bildirim", "New notification")
+            ["NotificationHiddenTitle"] = ("Yeni bildirim", "New notification"),
+            ["StandbyTitle"] = ("Bekleme ekranı", "Standby"),
+            ["SysCmd_Standby"] = ("Bekleme ekranını aç", "Open the Standby screen"),
+            ["StandbyHotkey"] = ("Bekleme ekranı kısayolu (Alt+Shift+S)", "Standby shortcut (Alt+Shift+S)"),
+            ["StandbyHotkeyHelp"] = ("Kısayol bekleme ekranını açar. Varsayılan olarak kapalıdır; başka uygulamaların tuşunu almaz.", "The shortcut opens the Standby screen. Off by default, so it never takes a key from other apps."),
+            ["StandbyHotkeyTaken"] = ("Alt+Shift+S başka bir uygulama tarafından kullanılıyor", "Alt+Shift+S is used by another app"),
+            ["StandbyDisplay"] = ("Bekleme ekranının gösterileceği ekran", "Display for the Standby screen"),
+            ["StandbyDisplayMain"] = ("Ana ekran", "Main display"),
+            ["StandbyAuto"] = ("Şarjdayken ve boştayken bekleme ekranını kendiliğinden aç", "Open Standby by itself when charging and idle"),
+            ["StandbyAutoHelp"] = ("PC şarja takılıyken ve 5 dakika dokunulmadığında açılır. Tam ekran uygulamanın, kilit ekranının ve UAC'nin üstüne çıkmaz. Varsayılan olarak kapalıdır.", "Opens when the PC is plugged in and nobody touched it for 5 minutes. Never covers a full-screen app, the lock screen or UAC. Off by default."),
+            ["StandbyKeepAwake"] = ("Şarjdayken bekleme ekranında ekran açık kalsın", "Keep the screen on in Standby while charging"),
+            ["StandbyKeepAwakeHelp"] = ("Varsayılan olarak kapalıdır. Bekleme ekranı kapanınca Windows'un kendi ayarı geri gelir.", "Off by default. When Standby closes, Windows' own setting comes back."),
+            ["StandbyNothingPlaying"] = ("Çalan bir şey yok", "Nothing playing"),
+            ["StandbyPrayerIn"] = ("{0} · {1} sonra", "{0} · in {1}"),
+            ["StandbyPrayerLoading"] = ("Namaz vakitleri yükleniyor…", "Loading prayer times…"),
+            ["StandbyCloseHint"] = ("Kapatmak için bir tuşa bas veya tıkla", "Press a key or click to close")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

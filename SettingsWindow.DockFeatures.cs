@@ -37,6 +37,12 @@ public partial class SettingsWindow
         FillChoices(OpenAnimationPicker, WindowEffects.All, "WinEff");
         FillChoices(CloseAnimationPicker, WindowEffects.All, "WinEff");
         FillChoices(PlayerLookPicker, PlayerLooks.All, "PlayerLook");
+        var main = new ComboBoxItem { Tag = "" };
+        main.SetBinding(ContentControl.ContentProperty, new System.Windows.Data.Binding("[StandbyDisplayMain]") { Source = UiText.Current });
+        StandbyDisplayPicker.Items.Add(main);
+        var screens = Displays.Read();
+        foreach (var display in DisplayIdentity.Connected().Where(d => !d.Primary))
+            StandbyDisplayPicker.Items.Add(new ComboBoxItem { Tag = screens.FirstOrDefault(d => d.Handle == display.Handle).Key ?? "", Content = display.Name });
     }
 
     private static string SelectedEffect(string? value) => EffectsLayer.ReadKinds(value).FirstOrDefault() ?? "off";

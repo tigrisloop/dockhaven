@@ -1936,6 +1936,7 @@ public partial class MainWindow : Window
         UpdateScreenTextHotkey();
         UpdateColorPickerHotkey();
         UpdateQuietHotkey();
+        UpdateStandby();
         ApplyAutoHideHitArea();
         _replacementSession?.UpdateAutoHide(_preferences.Current.AutoHide != AutoHideMode.Disabled);
         _thumbnailPreview.Hide();

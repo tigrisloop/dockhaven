@@ -156,6 +156,9 @@ public partial class MainWindow
         var quiet = Item(UiText.Get("QuietTitle") + " · " + Dockhaven.Services.Notifications.QuietMode.Status(options), "IconMoon", options.QuietMode);
         quiet.Click += (_, _) => Dockhaven.Services.Notifications.QuietMode.Toggle();
         desktopMenu.Items.Add(quiet);
+        var standby = Item(UiText.Get("StandbyTitle"), "IconClock");
+        standby.Click += (_, _) => StandbyWindow.Open();
+        desktopMenu.Items.Add(standby);
 
         var files = Item(DesktopWidgets.Desk.L("Dosyalar (Alt+Shift+E)", "Files (Alt+Shift+E)", "الملفات (Alt+Shift+E)"), "IconFolderOpen");
         files.Click += (_, _) => Files.FilesWindow.Open();

@@ -141,6 +141,11 @@ public sealed record DockSettings(
     bool ColorPickerHotkey = false,
     // Global shortcut Alt+Shift+Q for quiet mode. Off by default (it takes the key from other apps).
     bool QuietHotkey = false,
+    // Standby screen: shortcut Alt+Shift+S (off), the display it opens on ("" = main), opening by itself when charging and idle (off), and keeping the screen on while charging (off).
+    bool StandbyHotkey = false,
+    string StandbyDisplay = "",
+    bool StandbyAuto = false,
+    bool StandbyKeepAwake = false,
     // A toast when a paired Bluetooth device connects (name, kind, battery). On by default; devices already connected at start are never announced.
     bool BluetoothToast = true,
     // Control Center cards: the order and which are hidden (edit mode in the panel). Null: the default layout.

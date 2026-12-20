@@ -1800,5 +1800,20 @@
  "NotificationsStyleHint": "One line grows to the full banner when you point at it.",
  "NotificationsHideText": "Hide message text",
  "NotificationsHideTextHint": "The banner and Narrator show and say only the app's name.",
- "NotificationHiddenTitle": "New notification"
+ "NotificationHiddenTitle": "New notification",
+ "StandbyTitle": "Standby",
+ "SysCmd_Standby": "Open the Standby screen",
+ "StandbyHotkey": "Standby shortcut (Alt+Shift+S)",
+ "StandbyHotkeyHelp": "The shortcut opens the Standby screen. Off by default, so it never takes a key from other apps.",
+ "StandbyHotkeyTaken": "Alt+Shift+S is used by another app",
+ "StandbyDisplay": "Display for the Standby screen",
+ "StandbyDisplayMain": "Main display",
+ "StandbyAuto": "Open Standby by itself when charging and idle",
+ "StandbyAutoHelp": "Opens when the PC is plugged in and nobody touched it for 5 minutes. Never covers a full-screen app, the lock screen or UAC. Off by default.",
+ "StandbyKeepAwake": "Keep the screen on in Standby while charging",
+ "StandbyKeepAwakeHelp": "Off by default. When Standby closes, Windows' own setting comes back.",
+ "StandbyNothingPlaying": "Nothing playing",
+ "StandbyPrayerIn": "{0} · in {1}",
+ "StandbyPrayerLoading": "Loading prayer times…",
+ "StandbyCloseHint": "Press a key or click to close"
 }

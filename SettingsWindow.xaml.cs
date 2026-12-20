@@ -161,6 +161,10 @@ public partial class SettingsWindow : Window
         ScreenTextHotkeyToggle.IsChecked = settings.ScreenTextHotkey;
         ColorPickerHotkeyToggle.IsChecked = settings.ColorPickerHotkey;
         QuietHotkeyToggle.IsChecked = settings.QuietHotkey;
+        StandbyHotkeyToggle.IsChecked = settings.StandbyHotkey;
+        StandbyAutoToggle.IsChecked = settings.StandbyAuto;
+        StandbyKeepAwakeToggle.IsChecked = settings.StandbyKeepAwake;
+        StandbyDisplayPicker.SelectedValue = StandbyDisplayPicker.Items.OfType<ComboBoxItem>().Any(i => (string?)i.Tag == settings.StandbyDisplay) ? settings.StandbyDisplay : "";
         BluetoothToastToggle.IsChecked = settings.BluetoothToast;
         AccentFromWallpaperToggle.IsChecked = settings.AccentFromWallpaper;
         MusicTintToggle.IsChecked = settings.MusicTint;
@@ -353,6 +357,10 @@ public partial class SettingsWindow : Window
             ScreenTextHotkey = Pick(ScreenTextHotkeyToggle.IsChecked == true, shown.ScreenTextHotkey, now.ScreenTextHotkey),
             ColorPickerHotkey = Pick(ColorPickerHotkeyToggle.IsChecked == true, shown.ColorPickerHotkey, now.ColorPickerHotkey),
             QuietHotkey = Pick(QuietHotkeyToggle.IsChecked == true, shown.QuietHotkey, now.QuietHotkey),
+            StandbyHotkey = Pick(StandbyHotkeyToggle.IsChecked == true, shown.StandbyHotkey, now.StandbyHotkey),
+            StandbyAuto = Pick(StandbyAutoToggle.IsChecked == true, shown.StandbyAuto, now.StandbyAuto),
+            StandbyKeepAwake = Pick(StandbyKeepAwakeToggle.IsChecked == true, shown.StandbyKeepAwake, now.StandbyKeepAwake),
+            StandbyDisplay = Pick((string?)StandbyDisplayPicker.SelectedValue ?? "", shown.StandbyDisplay, now.StandbyDisplay),
             BluetoothToast = Pick(BluetoothToastToggle.IsChecked == true, shown.BluetoothToast, now.BluetoothToast),
             ModernAppIcons = Pick(ModernAppIconsToggle.IsChecked == true, shown.ModernAppIcons, now.ModernAppIcons),
             MacIconPack = Pick(MacIconPackToggle.IsChecked == true, shown.MacIconPack, now.MacIconPack),

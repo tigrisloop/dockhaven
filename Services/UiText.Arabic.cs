@@ -1674,6 +1674,21 @@ public sealed partial class UiText
         ["NotificationsHideText"] = "إخفاء نص الرسالة",
         ["NotificationsHideTextHint"] = "تعرض اللافتة والراوي اسم التطبيق فقط.",
         ["NotificationHiddenTitle"] = "إشعار جديد",
+        ["StandbyTitle"] = "شاشة الاستعداد",
+        ["SysCmd_Standby"] = "فتح شاشة الاستعداد",
+        ["StandbyHotkey"] = "اختصار شاشة الاستعداد (Alt+Shift+S)",
+        ["StandbyHotkeyHelp"] = "يفتح الاختصار شاشة الاستعداد. متوقف افتراضياً حتى لا يأخذ مفتاحاً من تطبيقات أخرى.",
+        ["StandbyHotkeyTaken"] = "Alt+Shift+S مستخدم من تطبيق آخر",
+        ["StandbyDisplay"] = "الشاشة التي تعرض شاشة الاستعداد",
+        ["StandbyDisplayMain"] = "الشاشة الرئيسية",
+        ["StandbyAuto"] = "فتح شاشة الاستعداد تلقائياً أثناء الشحن وعدم الاستخدام",
+        ["StandbyAutoHelp"] = "تُفتح عندما يكون الجهاز موصولاً بالشاحن ولم يُلمس 5 دقائق. لا تغطي تطبيق ملء الشاشة ولا شاشة القفل ولا UAC. متوقفة افتراضياً.",
+        ["StandbyKeepAwake"] = "إبقاء الشاشة تعمل في شاشة الاستعداد أثناء الشحن",
+        ["StandbyKeepAwakeHelp"] = "متوقف افتراضياً. عند إغلاق شاشة الاستعداد يعود إعداد ويندوز.",
+        ["StandbyNothingPlaying"] = "لا شيء قيد التشغيل",
+        ["StandbyPrayerIn"] = "{0} · بعد {1}",
+        ["StandbyPrayerLoading"] = "جارٍ تحميل أوقات الصلاة…",
+        ["StandbyCloseHint"] = "اضغط مفتاحاً أو انقر للإغلاق",
     };
 
     internal static string ArabicText(string key) => Arabic[key];

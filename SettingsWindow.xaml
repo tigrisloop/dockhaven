@@ -127,6 +127,26 @@
                                           AutomationProperties.Name="{local:Loc QuietHotkey}" AutomationProperties.HelpText="{local:Loc QuietHotkeyHelp}" />
                                 <TextBlock Text="{local:Loc QuietHotkey}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc QuietHotkeyHelp}" />
                             </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="StandbyHotkeyToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc StandbyHotkey}" AutomationProperties.HelpText="{local:Loc StandbyHotkeyHelp}" />
+                                <TextBlock Text="{local:Loc StandbyHotkey}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc StandbyHotkeyHelp}" />
+                            </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="StandbyAutoToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc StandbyAuto}" AutomationProperties.HelpText="{local:Loc StandbyAutoHelp}" />
+                                <TextBlock Text="{local:Loc StandbyAuto}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc StandbyAutoHelp}" />
+                            </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="StandbyKeepAwakeToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc StandbyKeepAwake}" AutomationProperties.HelpText="{local:Loc StandbyKeepAwakeHelp}" />
+                                <TextBlock Text="{local:Loc StandbyKeepAwake}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc StandbyKeepAwakeHelp}" />
+                            </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsChoiceRow}"><StackPanel>
+                                <TextBlock Text="{local:Loc StandbyDisplay}" Style="{StaticResource SettingsChoiceLabel}" />
+                                <ComboBox x:Name="StandbyDisplayPicker" SelectedValuePath="Tag" SelectionChanged="PreferenceEdited"
+                                          AutomationProperties.Name="{local:Loc StandbyDisplay}" />
+                            </StackPanel></Border>
                             <StackPanel x:Name="GeneralOptionsHost" Margin="0,10,0,0" />
                         </StackPanel>
                     </ScrollViewer>

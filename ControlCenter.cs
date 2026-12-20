@@ -151,6 +151,7 @@ public sealed partial class ControlCenter : EdgePanel
         right.Children.Add(PowerTile());
         right.Children.Add(NotificationsTile());
         right.Children.Add(QuietTile());
+        right.Children.Add(StandbyTile());
         top.Children.Add(right);
         Cards.Children.Add(top);
         if (_showNetworks) Cards.Children.Add(Keyed("networks", NetworksCard()));
@@ -355,6 +356,18 @@ public sealed partial class ControlCenter : EdgePanel
         {
             QuietMode.Toggle(announce: false);
             Dispatcher.BeginInvoke(Refresh, System.Windows.Threading.DispatcherPriority.Background);
+        });
+        tile.Margin = new Thickness(0, 10, 0, 0);
+        return tile;
+    }
+
+    private FrameworkElement StandbyTile()
+    {
+        var tile = Tile("IconClock", UiText.Get("StandbyTitle"), UiText.Get("StandbyCloseHint"), false, () =>
+        {
+            Close(animated: true);
+            // The panel needs a moment to fade out, or it would flash over the Standby screen.
+            Dispatcher.BeginInvoke(StandbyWindow.Open, System.Windows.Threading.DispatcherPriority.Background);
         });
         tile.Margin = new Thickness(0, 10, 0, 0);
         return tile;
