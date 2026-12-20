@@ -150,6 +150,7 @@ public sealed partial class ControlCenter : EdgePanel
         Grid.SetColumn(right, 2);
         right.Children.Add(PowerTile());
         right.Children.Add(NotificationsTile());
+        right.Children.Add(QuietTile());
         top.Children.Add(right);
         Cards.Children.Add(top);
         if (_showNetworks) Cards.Children.Add(Keyed("networks", NetworksCard()));
@@ -346,6 +347,18 @@ public sealed partial class ControlCenter : EdgePanel
         PowerMode.Mode.Balanced => UiText.Get("CcModeBalanced"),
         _ => "—"
     };
+
+    private FrameworkElement QuietTile()
+    {
+        var options = NotificationCenter.Settings();
+        var tile = Tile("IconMoon", UiText.Get("QuietTitle"), QuietMode.Status(options), options.QuietMode, () =>
+        {
+            QuietMode.Toggle(announce: false);
+            Dispatcher.BeginInvoke(Refresh, System.Windows.Threading.DispatcherPriority.Background);
+        });
+        tile.Margin = new Thickness(0, 10, 0, 0);
+        return tile;
+    }
 
     private FrameworkElement NotificationsTile()
     {

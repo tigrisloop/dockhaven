@@ -157,6 +157,17 @@ public sealed class NotificationCenter : EdgePanel
         list.Children.Add(SwitchRow(UiText.Get("NotificationsBanners"), UiText.Get("NotificationsBannersHint"), settings.NotificationBanners, s => s with { NotificationBanners = !s.NotificationBanners }));
         list.Children.Add(SwitchRow(UiText.Get("NotificationsHideWindows"), UiText.Get("NotificationsHideWindowsHint"), settings.HideWindowsToasts, s => s with { HideWindowsToasts = !s.HideWindowsToasts }, settings.NotificationBanners));
         list.Children.Add(SwitchRow(UiText.Get("NotificationsSound"), UiText.Get("NotificationsSoundHint"), settings.NotificationSound, s => s with { NotificationSound = !s.NotificationSound }));
+        list.Children.Add(SwitchRow(UiText.Get("NotificationsHideText"), UiText.Get("NotificationsHideTextHint"), settings.HideNotificationText, s => s with { HideNotificationText = !s.HideNotificationText }));
+        list.Children.Add(Choice(UiText.Get("NotificationsStyle"), UiText.Get("NotificationsStyleHint"),
+            [("full", UiText.Get("NotificationsStyleFull")), ("line", UiText.Get("NotificationsStyleLine"))],
+            QuietMode.CleanStyle(settings.NotificationStyle), id => Update(s => s with { NotificationStyle = id })));
+        list.Children.Add(SwitchRow(UiText.Get("QuietOption"), UiText.Get("QuietOptionHint"), settings.QuietMode, s => s with { QuietMode = !s.QuietMode }));
+        list.Children.Add(SwitchRow(UiText.Get("QuietScheduleOption"), UiText.Format("QuietScheduleHint", settings.QuietFrom, settings.QuietTo), settings.QuietSchedule, s => s with { QuietSchedule = !s.QuietSchedule }));
+        if (settings.QuietSchedule)
+        {
+            list.Children.Add(Choice("", "", new[] { "20:00", "21:00", "22:00", "23:00", "00:00" }.Select(t => (t, t)).ToList(), settings.QuietFrom, t => Update(s => s with { QuietFrom = t })));
+            list.Children.Add(Choice("", "", new[] { "05:00", "06:00", "07:00", "08:00", "09:00" }.Select(t => (t, t)).ToList(), settings.QuietTo, t => Update(s => s with { QuietTo = t })));
+        }
         var link = new Button { Content = UiText.Get("NotificationsWindowsSettings"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-4, 2, 0, 0) };
         link.SetResourceReference(FrameworkElement.StyleProperty, "WidgetLinkButton");
         link.Click += (_, _) =>
@@ -166,6 +177,33 @@ public sealed class NotificationCenter : EdgePanel
         };
         list.Children.Add(link);
         return Spaced(Glass(list, new Thickness(12, 8, 10, 6)), 6);
+    }
+
+    /// <summary>A title (and hint) over a row of pills; the chosen one is tinted.</summary>
+    private FrameworkElement Choice(string title, string hint, IReadOnlyList<(string Id, string Label)> choices, string current, Action<string> choose)
+    {
+        var box = new StackPanel { Margin = new Thickness(0, 3, 0, 5) };
+        if (title.Length > 0) box.Children.Add(Ui.Text(title, 12.5, FontWeights.SemiBold));
+        if (hint.Length > 0)
+        {
+            var detail = Ui.Text(hint, 11, brushKey: "TextSecondary");
+            detail.TextWrapping = TextWrapping.Wrap;
+            box.Children.Add(detail);
+        }
+        var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = choices.Count, Margin = new Thickness(-2, 4, -2, 0) };
+        foreach (var (id, label) in choices)
+        {
+            var pill = Ui.Pill(label, (_, _) =>
+            {
+                choose(id);
+                if (IsOpen) Refresh();
+            });
+            pill.Margin = new Thickness(2);
+            if (id == current) pill.SetResourceReference(Control.BackgroundProperty, "WidgetAccent");
+            grid.Children.Add(pill);
+        }
+        box.Children.Add(grid);
+        return box;
     }
 
     private FrameworkElement SwitchRow(string title, string hint, bool on, Func<WidgetSettings, WidgetSettings> change, bool enabled = true)

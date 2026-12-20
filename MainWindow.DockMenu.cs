@@ -153,6 +153,9 @@ public partial class MainWindow
         var keepAwake = Item(UiText.Get("KeepAwake") + (KeepAwake.Active ? " (" + KeepAwake.StatusText() + ")" : ""), "IconCoffee", KeepAwake.Active);
         KeepAwake.FillMenu(keepAwake.Items, message => Widgets.Ui.ShowHud("IconCoffee", message));
         desktopMenu.Items.Add(keepAwake);
+        var quiet = Item(UiText.Get("QuietTitle") + " · " + Dockhaven.Services.Notifications.QuietMode.Status(options), "IconMoon", options.QuietMode);
+        quiet.Click += (_, _) => Dockhaven.Services.Notifications.QuietMode.Toggle();
+        desktopMenu.Items.Add(quiet);
 
         var files = Item(DesktopWidgets.Desk.L("Dosyalar (Alt+Shift+E)", "Files (Alt+Shift+E)", "الملفات (Alt+Shift+E)"), "IconFolderOpen");
         files.Click += (_, _) => Files.FilesWindow.Open();

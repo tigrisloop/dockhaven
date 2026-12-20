@@ -102,6 +102,12 @@ public sealed record WidgetSettings(
     bool NotificationBanners = true,
     bool NotificationSound = false,
     bool HideWindowsToasts = true,
+    string NotificationStyle = "full",
+    bool QuietMode = false,
+    bool QuietSchedule = false,
+    string QuietFrom = "22:00",
+    string QuietTo = "07:00",
+    bool HideNotificationText = false,
     int LayoutRevision = 0,
     string? Note = null,
     IReadOnlyList<AppLink>? AppGroup = null,
@@ -213,6 +219,8 @@ public sealed record WidgetSettings(
         && NotificationBanners == other.NotificationBanners
         && NotificationSound == other.NotificationSound
         && HideWindowsToasts == other.HideWindowsToasts
+        && NotificationStyle == other.NotificationStyle && QuietMode == other.QuietMode && QuietSchedule == other.QuietSchedule
+        && QuietFrom == other.QuietFrom && QuietTo == other.QuietTo && HideNotificationText == other.HideNotificationText
         && LayoutRevision == other.LayoutRevision
         && string.Equals(Note ?? "", other.Note ?? "", StringComparison.Ordinal)
         && (AppGroup ?? []).SequenceEqual(other.AppGroup ?? [])

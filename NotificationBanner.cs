@@ -35,11 +35,12 @@ public sealed class NotificationBanner
     /// <summary>A card was clicked: its app has been opened; the owner marks it read.</summary>
     public event Action<AppNotification>? Opened;
 
-    public void Present(IReadOnlyList<AppNotification> notifications)
+    /// <summary>Shows the new notifications as banners: full or one line (<paramref name="oneLine"/>), with the text hidden when asked.</summary>
+    public void Present(IReadOnlyList<AppNotification> notifications, bool oneLine = false, bool hideText = false)
     {
         if (IsFullScreenAppInFront()) return; // games and videos are not interrupted; the badge still counts
         foreach (var notification in notifications.OrderBy(n => n.Arrived).TakeLast(MaxCards))
-            Add(notification);
+            Add(notification, oneLine, hideText);
     }
 
     public void Close()
@@ -48,11 +49,12 @@ public sealed class NotificationBanner
         _cards.Clear();
     }
 
-    private void Add(AppNotification notification)
+    private void Add(AppNotification notification, bool oneLine, bool hideText)
     {
         while (_cards.Count >= MaxCards) Dismiss(_cards[^1]);
-        var card = new BannerCard(notification);
+        var card = new BannerCard(QuietMode.Redact(notification, hideText), oneLine);
         card.Dismissed += () => Dismiss(card);
+        card.Resized += Arrange;
         card.Tapped += () =>
         {
             Dismiss(card);
@@ -172,13 +174,14 @@ internal sealed class BannerCard : Window
     private const double CardWidth = 360;
     private readonly Border _sheet;
     private readonly FrameworkElement _content;
+    private readonly FrameworkElement? _line;
     private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
     private (double From, double To, double Start, double Duration, IEasingFunction Ease, Action? Done)? _glide;
     private bool _ticking, _placed, _leaving;
     private double _slot;
     private double? _pressedAt, _pressedTop;
 
-    public BannerCard(AppNotification notification)
+    public BannerCard(AppNotification notification, bool oneLine = false)
     {
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
@@ -193,17 +196,27 @@ internal sealed class BannerCard : Window
         SetResourceReference(FontFamilyProperty, "InterfaceFont");
         UseLayoutRounding = true;
         _content = Layout(notification, out var close);
+        // One line: the app, the title and the text in a single row; pointing at it opens the full banner (and it folds back).
+        if (oneLine)
+        {
+            _line = OneLine(notification);
+            _content.Visibility = Visibility.Collapsed;
+            _content = new Grid { Children = { _line, _content } };
+        }
+        System.Windows.Automation.AutomationProperties.SetName(this, QuietMode.Spoken(NotificationApps.Name(notification.AppId), notification));
         _sheet = new Border { Child = _content, Padding = new Thickness(12, 10, 14, 11), CornerRadius = new CornerRadius(16), Background = Brushes.Transparent, Cursor = Cursors.Hand };
         Content = _sheet;
         close.Click += (_, _) => Dismissed?.Invoke();
         MouseEnter += (_, _) =>
         {
             close.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(140)));
+            Expand(true);
             HoverChanged?.Invoke();
         };
         MouseLeave += (_, _) =>
         {
             close.BeginAnimation(OpacityProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(180)));
+            Expand(false);
             HoverChanged?.Invoke();
         };
         // Click opens the app; dragging the card up sends it away.
@@ -249,6 +262,19 @@ internal sealed class BannerCard : Window
     public event Action? Dismissed;
     public event Action? Tapped;
     public event Action? HoverChanged;
+    /// <summary>The card grew or shrank (one line to full): the others make room.</summary>
+    public event Action? Resized;
+
+    private void Expand(bool open)
+    {
+        if (_line is null || _leaving || _content is not Grid grid) return;
+        var full = grid.Children[1];
+        if ((full.Visibility == Visibility.Visible) == open) return;
+        full.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        _line.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
+        UpdateLayout();
+        Resized?.Invoke();
+    }
 
     /// <summary>Shows the card just above the top of the screen (its bottom at <paramref name="above"/>).</summary>
     public void Appear(double left, double above)
@@ -383,6 +409,20 @@ internal sealed class BannerCard : Window
         content.Children.Add(row);
         content.Children.Add(close);
         return content;
+    }
+
+    /// <summary>"Messages · Anna — Are you coming tonight?" on one trimmed line, with the app's icon.</summary>
+    private static FrameworkElement OneLine(AppNotification notification)
+    {
+        var icon = new Border { Width = 22, Height = 22, CornerRadius = new CornerRadius(6), Margin = new Thickness(0, 0, 9, 0), VerticalAlignment = VerticalAlignment.Center, Child = NotificationBanner.IconFor(notification, 22) };
+        var text = Ui.Text(string.Join("  ·  ", new[] { NotificationApps.Name(notification.AppId), notification.Title, notification.Body }.Where(p => !string.IsNullOrWhiteSpace(p))), 12.5, FontWeights.SemiBold);
+        text.TextTrimming = TextTrimming.CharacterEllipsis;
+        text.VerticalAlignment = VerticalAlignment.Center;
+        var row = new DockPanel();
+        DockPanel.SetDock(icon, Dock.Left);
+        row.Children.Add(icon);
+        row.Children.Add(text);
+        return row;
     }
 
     private static ControlTemplate CloseTemplate()

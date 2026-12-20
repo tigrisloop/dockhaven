@@ -1935,6 +1935,7 @@ public partial class MainWindow : Window
         _autoHideController?.SetMode(_preferences.Current.AutoHide);
         UpdateScreenTextHotkey();
         UpdateColorPickerHotkey();
+        UpdateQuietHotkey();
         ApplyAutoHideHitArea();
         _replacementSession?.UpdateAutoHide(_preferences.Current.AutoHide != AutoHideMode.Disabled);
         _thumbnailPreview.Hide();

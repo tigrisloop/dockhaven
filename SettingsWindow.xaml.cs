@@ -160,6 +160,7 @@ public partial class SettingsWindow : Window
         ThemeBySunToggle.IsChecked = settings.ThemeBySun;
         ScreenTextHotkeyToggle.IsChecked = settings.ScreenTextHotkey;
         ColorPickerHotkeyToggle.IsChecked = settings.ColorPickerHotkey;
+        QuietHotkeyToggle.IsChecked = settings.QuietHotkey;
         BluetoothToastToggle.IsChecked = settings.BluetoothToast;
         AccentFromWallpaperToggle.IsChecked = settings.AccentFromWallpaper;
         MusicTintToggle.IsChecked = settings.MusicTint;
@@ -351,6 +352,7 @@ public partial class SettingsWindow : Window
             ThemeBySun = Pick(ThemeBySunToggle.IsChecked == true, shown.ThemeBySun, now.ThemeBySun),
             ScreenTextHotkey = Pick(ScreenTextHotkeyToggle.IsChecked == true, shown.ScreenTextHotkey, now.ScreenTextHotkey),
             ColorPickerHotkey = Pick(ColorPickerHotkeyToggle.IsChecked == true, shown.ColorPickerHotkey, now.ColorPickerHotkey),
+            QuietHotkey = Pick(QuietHotkeyToggle.IsChecked == true, shown.QuietHotkey, now.QuietHotkey),
             BluetoothToast = Pick(BluetoothToastToggle.IsChecked == true, shown.BluetoothToast, now.BluetoothToast),
             ModernAppIcons = Pick(ModernAppIconsToggle.IsChecked == true, shown.ModernAppIcons, now.ModernAppIcons),
             MacIconPack = Pick(MacIconPackToggle.IsChecked == true, shown.MacIconPack, now.MacIconPack),

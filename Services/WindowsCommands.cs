@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace Dockhaven.Services;
 
-public enum SystemCommandId { Lock, Sleep, Hibernate, SignOut, Restart, Shutdown, EmptyRecycleBin, CopyScreenText }
+public enum SystemCommandId { Lock, Sleep, Hibernate, SignOut, Restart, Shutdown, EmptyRecycleBin, CopyScreenText, QuietMode }
 
 /// <summary>
 /// Lock, sleep, hibernate, sign out, restart, shut down and empty the Recycle Bin: one list for Quick Search and the Start menu.
@@ -28,7 +28,8 @@ internal static class WindowsCommands
         new(SystemCommandId.Restart, "IconRefresh", "restart|reboot|yeniden başlat|إعادة التشغيل|أعد التشغيل|اعادة تشغيل", true),
         new(SystemCommandId.Shutdown, "IconBolt", "shut down|shutdown|power off|turn off|kapat|bilgisayarı kapat|إيقاف التشغيل|اغلاق الجهاز|إطفاء", true),
         new(SystemCommandId.EmptyRecycleBin, "IconTrash", "empty recycle bin|empty trash|recycle bin|geri dönüşüm kutusunu boşalt|çöp kutusu|إفراغ سلة المحذوفات|سلة المحذوفات", true),
-        new(SystemCommandId.CopyScreenText, "IconClipboard", "copy text from screen|screen text|text extractor|extract text|ocr|read text|ekrandan metin kopyala|ekran metni|metin çıkar|نسخ النص من الشاشة|استخراج النص|نص الشاشة", false)
+        new(SystemCommandId.CopyScreenText, "IconClipboard", "copy text from screen|screen text|text extractor|extract text|ocr|read text|ekrandan metin kopyala|ekran metni|metin çıkar|نسخ النص من الشاشة|استخراج النص|نص الشاشة", false),
+        new(SystemCommandId.QuietMode, "IconMoon", "quiet mode|do not disturb|dnd|silence notifications|mute notifications|sessiz mod|rahatsız etme|bildirimleri sustur|الوضع الهادئ|عدم الإزعاج|كتم الإشعارات", false)
     ];
 
     /// <summary>The commands this PC offers: hibernate only when Windows has it turned on.</summary>
@@ -71,6 +72,7 @@ internal static class WindowsCommands
                 case SystemCommandId.Lock: return LockWorkStation();
                 // The window that was just closed (Quick Search, Start) needs a moment to fade out, or it would be in the picture.
                 case SystemCommandId.CopyScreenText: ScreenTextGrab.Start(delayMs: 400); return true;
+                case SystemCommandId.QuietMode: Notifications.QuietMode.Toggle(); return true;
                 case SystemCommandId.Sleep: SetSuspendState(false, false, false); return true;
                 case SystemCommandId.Hibernate: SetSuspendState(true, false, false); return true;
                 case SystemCommandId.EmptyRecycleBin:

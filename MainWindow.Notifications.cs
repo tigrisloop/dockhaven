@@ -94,7 +94,9 @@ public partial class MainWindow
     private void ShowNotifications(IReadOnlyList<AppNotification> added)
     {
         var options = _preferences.Current.WidgetOptions;
-        if (options.NotificationBanners) _notificationBanner?.Present(added);
+        // Quiet mode (by hand, by the schedule, or a full-screen app in front): nothing shows or sounds; the list and the bell still count it.
+        if (QuietMode.IsQuiet(options, DateTime.Now, NotificationBanner.IsFullScreenAppInFront())) return;
+        if (options.NotificationBanners) _notificationBanner?.Present(added, QuietMode.CleanStyle(options.NotificationStyle) == "line", options.HideNotificationText);
         if (options.NotificationSound) PlaySound("Notification.Default", 0, 0x00010000 /* SND_ALIAS */ | 0x0001 /* SND_ASYNC */ | 0x0002 /* SND_NODEFAULT */);
     }
 

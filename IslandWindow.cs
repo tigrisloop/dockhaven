@@ -29,6 +29,8 @@ public sealed class IslandWindow : Window
     private readonly TextBlock _time = Label(15, FontWeights.SemiBold);
     private readonly TextBlock _song = Label(12.5, FontWeights.Normal);
     private readonly TextBlock _battery = Label(12.5, FontWeights.Normal);
+    // A moon while quiet mode (by hand or by the schedule) is on.
+    private readonly FrameworkElement _moon = Widgets.Ui.Icon("IconMoon", 13, Brushes.White);
     private readonly TextBlock _now = Label(13, FontWeights.SemiBold);
     private readonly TextBlock _date = Label(12, FontWeights.Normal);
     private readonly TextBlock _ramadan = Label(12.5, FontWeights.SemiBold);
@@ -84,7 +86,11 @@ public sealed class IslandWindow : Window
         _ramadan.Margin = new Thickness(12, 0, 0, 0);
         _ramadan.Visibility = Visibility.Collapsed;
         AutomationProperties.SetName(_ramadan, UiText.Get("RamadanTitle"));
-        foreach (UIElement item in new UIElement[] { _time, _ramadan, _song, _bell, _battery }) header.Children.Add(item);
+        _moon.Margin = new Thickness(10, 0, 0, 0);
+        _moon.VerticalAlignment = VerticalAlignment.Center;
+        _moon.Visibility = Visibility.Collapsed;
+        AutomationProperties.SetName(_moon, UiText.Get("QuietTitle"));
+        foreach (UIElement item in new UIElement[] { _time, _ramadan, _song, _bell, _moon, _battery }) header.Children.Add(item);
 
         // Open panel: the player, the volume, the date.
         _now.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -224,6 +230,7 @@ public sealed class IslandWindow : Window
         _time.Text = now.ToString(_app.Prefs.Hour12 ? "h:mm tt" : "HH:mm", CultureInfo.CurrentCulture);
         if (_open) _date.Text = now.ToString("dddd, d MMMM", CultureInfo.CurrentCulture);
         ShowRamadan(now);
+        _moon.Visibility = Dockhaven.Services.Notifications.QuietMode.IsChosen(NotificationCenter.Settings(), now) ? Visibility.Visible : Visibility.Collapsed;
         if ((now - _lastBattery).TotalSeconds < 30) return;
         _lastBattery = now;
         var battery = BatteryStatus.Read();

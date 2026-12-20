@@ -122,6 +122,11 @@
                                           AutomationProperties.Name="{local:Loc ColorPickerHotkey}" AutomationProperties.HelpText="{local:Loc ColorPickerHotkeyHelp}" />
                                 <TextBlock Text="{local:Loc ColorPickerHotkey}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc ColorPickerHotkeyHelp}" />
                             </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <CheckBox x:Name="QuietHotkeyToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="{local:Loc QuietHotkey}" AutomationProperties.HelpText="{local:Loc QuietHotkeyHelp}" />
+                                <TextBlock Text="{local:Loc QuietHotkey}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc QuietHotkeyHelp}" />
+                            </DockPanel></Border>
                             <StackPanel x:Name="GeneralOptionsHost" Margin="0,10,0,0" />
                         </StackPanel>
                     </ScrollViewer>

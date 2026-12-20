@@ -1649,7 +1649,29 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["CurrencyRatePerDollar"] = ("1 USD =", "1 USD ="),
             ["CurrencyRateSave"] = ("Kaydet", "Save"),
             ["CurrencyRateRemove"] = ("Kendi kurumu sil", "Remove my rate"),
-            ["CurrencyRateBad"] = ("Üç harfli bir kod ve sıfırdan büyük bir sayı girin", "Enter a 3-letter code and a number above zero")
+            ["CurrencyRateBad"] = ("Üç harfli bir kod ve sıfırdan büyük bir sayı girin", "Enter a 3-letter code and a number above zero"),
+            ["QuietTitle"] = ("Sessiz mod", "Quiet mode"),
+            ["QuietStatusOn"] = ("Açık · afiş ve ses yok", "On · no banners or sounds"),
+            ["QuietStatusSchedule"] = ("Zamanlanmış · {0}", "Scheduled · {0}"),
+            ["QuietStatusOff"] = ("Kapalı", "Off"),
+            ["QuietHudOn"] = ("Sessiz mod açık", "Quiet mode on"),
+            ["QuietHudOff"] = ("Sessiz mod kapalı", "Quiet mode off"),
+            ["QuietOption"] = ("Sessiz mod", "Quiet mode"),
+            ["QuietOptionHint"] = ("Afiş ve ses yok; bildirimler Bildirim Merkezi'nde birikir. Tam ekran uygulamada kendiliğinden açılır.", "No banners or sounds; notifications still collect in the Notification Center. It is on by itself while a full-screen app is in front."),
+            ["QuietScheduleOption"] = ("Sessiz saatler", "Quiet hours"),
+            ["QuietScheduleHint"] = ("Her gün {0} ile {1} arası sessiz.", "Quiet every day from {0} to {1}."),
+            ["QuietFromTo"] = ("{0} – {1}", "{0} – {1}"),
+            ["QuietHotkey"] = ("Sessiz mod kısayolu (Alt+Shift+Q)", "Quiet mode shortcut (Alt+Shift+Q)"),
+            ["QuietHotkeyHelp"] = ("Kısayol sessiz modu açar ve kapatır. Varsayılan olarak kapalıdır; başka uygulamaların tuşunu almaz.", "The shortcut turns quiet mode on and off. Off by default, so it never takes a key from other apps."),
+            ["QuietHotkeyTaken"] = ("Alt+Shift+Q başka bir uygulama tarafından kullanılıyor", "Alt+Shift+Q is used by another app"),
+            ["SysCmd_QuietMode"] = ("Sessiz modu aç / kapat", "Turn quiet mode on or off"),
+            ["NotificationsStyle"] = ("Afiş biçimi", "Banner style"),
+            ["NotificationsStyleFull"] = ("Tam", "Full"),
+            ["NotificationsStyleLine"] = ("Tek satır", "One line"),
+            ["NotificationsStyleHint"] = ("Tek satır: üzerine gelince açılır.", "One line grows to the full banner when you point at it."),
+            ["NotificationsHideText"] = ("İleti metnini gizle", "Hide message text"),
+            ["NotificationsHideTextHint"] = ("Afişte ve Narrator'da yalnız uygulamanın adı görünür ve okunur.", "The banner and Narrator show and say only the app's name."),
+            ["NotificationHiddenTitle"] = ("Yeni bildirim", "New notification")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>
