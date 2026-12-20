@@ -82,3 +82,7 @@ The x64 setup and portable executable share the same application payload. Verifi
 Windows 7 and 8 were verified on the listed Embedded editions. Standard desktop editions of Windows 7 and 8 and 32-bit Windows were outside the tested set.
 
 A static check also resolved the installer and portable EXE direct imports against the Windows Embedded Standard 7 SP1 guest DLLs.
+
+## Repeat testing for each build
+
+Keep the installed Windows images available for future release checks. On the maintainer's Windows test machine, the lab at `D:\Dockhaven-Lite-VM-Lab` prepares new Lite artifacts and boots Windows 7 SP1, 8, 8.1, 10, 10 X-Lite, and 11 from separate overlays. Use its README for the commands and save the per-guest result with each build.
