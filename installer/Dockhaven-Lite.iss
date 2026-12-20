@@ -1,5 +1,5 @@
 #ifndef LiteExe
-  #define LiteExe "..\lite\target\legacy\release\dockhaven-lite.exe"
+  #define LiteExe "..\lite\target\release\dockhaven-lite.exe"
 #endif
 #ifndef LiteOutput
   #define LiteOutput "..\lite\target\installer"
@@ -18,7 +18,7 @@ OutputDir={#LiteOutput}
 OutputBaseFilename=Dockhaven-Lite-Setup-1.2.0-x64
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
-MinVersion=6.1sp1
+MinVersion=10.0
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

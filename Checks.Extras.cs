@@ -328,9 +328,10 @@ internal static partial class Checks
         await Task.CompletedTask;
     }
 
-    private static async Task WaitFor(Func<bool> condition)
+    private static async Task WaitFor(Func<bool> condition, int timeoutSeconds = 4)
     {
-        for (var i = 0; i < 40 && !condition(); i++) await Task.Delay(100);
+        var timeout = System.Diagnostics.Stopwatch.StartNew();
+        while (!condition() && timeout.Elapsed < TimeSpan.FromSeconds(timeoutSeconds)) await Task.Delay(100);
     }
 
     private static void Expect(bool condition, string what)

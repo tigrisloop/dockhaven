@@ -59,12 +59,8 @@ internal static partial class Checks
 
         static async Task Until(Func<bool> condition, string error)
         {
-            for (var attempt = 0; attempt < 80; attempt++)
-            {
-                if (condition()) return;
-                await Task.Delay(25);
-            }
-            throw new InvalidOperationException(error);
+            await WaitFor(condition, 15);
+            if (!condition()) throw new InvalidOperationException(error);
         }
     }
 

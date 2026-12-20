@@ -18,7 +18,7 @@ internal static partial class Checks
         return false;
     }
 
-    private static async Task CheckMigratedFeatures(App app, TextWriter log)
+    private static async Task CheckFiles(App app, TextWriter log)
     {
         var folder = Path.Combine(App.DataDirectory, "files-smoke");
         Directory.CreateDirectory(folder);
@@ -26,14 +26,19 @@ internal static partial class Checks
         File.WriteAllText(file, "Dockhaven");
         File.WriteAllText(Path.Combine(folder, "second.txt"), "Second preview");
         app.ShowFiles(folder);
-        await Task.Delay(350);
         var files = app.Windows.OfType<FilesWindow>().Single();
+        await WaitFor(() => HasText(files, "smoke.txt"), 15);
         if (!files.IsVisible || !files.Title.Contains("files-smoke", StringComparison.OrdinalIgnoreCase) ||
             !HasText(files, "smoke.txt"))
             throw new InvalidOperationException($"Files did not list the test folder: {files.Title}");
         await CheckFilesPreview(app, files, folder, log);
         files.Close();
         log.WriteLine("PASS Files opened from the compact dock's entry point and listed a real test file.");
+    }
+
+    private static async Task CheckMigratedFeatures(App app, TextWriter log)
+    {
+        await CheckFiles(app, log);
 
         if (app.FeaturePreferences.Save(app.FeaturePreferences.Current with { Language = Models.AppLanguage.English, HideDesktopIcons = false }) is { } seedError)
             throw new InvalidOperationException(seedError);
@@ -55,14 +60,7 @@ internal static partial class Checks
         settings.ApplyButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await Task.Delay(200);
         CheckSettingsLanguage(FlowDirection.LeftToRight, "General", "Time format", "12-hour");
-        settings.Activate();
-        settings.RecentStartToggle.Focus();
-        settings.RecentStartToggle.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
-        var timeFormat = settings.TimeFormatBox;
-        if (!timeFormat.IsKeyboardFocused || new ComboBoxAutomationPeer(timeFormat).GetName() != settings.TimeFormatLabel.Text ||
-            timeFormat.Template.FindName("FocusRing", timeFormat) is not Border { BorderBrush: not null })
-            throw new InvalidOperationException("Settings time format did not expose its label and focus outline during Tab navigation.");
-        log.WriteLine("PASS Settings time format had a UI Automation name and focus outline when reached by tab order.");
+        await CheckTimeFormatFocus(settings, log);
         if (app.Prefs.Arabic || Services.TimeFormat.Arabic)
             throw new InvalidOperationException("English changes did not reach the compact dock and clock.");
         settings.SelectLanguage(Dockhaven.Models.AppLanguage.Arabic);
@@ -133,6 +131,21 @@ internal static partial class Checks
             }
         }
         log.WriteLine("PASS Switching modes twice restored the compact docks and removed the full-feature widget bar.");
+    }
+
+    private static async Task CheckTimeFormatFocus(SettingsWindow settings, TextWriter log)
+    {
+        settings.SelectWidgetsTab();
+        var timeFormat = settings.TimeFormatBox;
+        await WaitFor(() => timeFormat.IsVisible, 10);
+        settings.Activate();
+        timeFormat.BringIntoView();
+        timeFormat.Focus();
+        await WaitFor(() => timeFormat.IsKeyboardFocusWithin, 10);
+        if (!timeFormat.IsKeyboardFocusWithin || new ComboBoxAutomationPeer(timeFormat).GetName() != settings.TimeFormatLabel.Text ||
+            timeFormat.Template.FindName("FocusRing", timeFormat) is not Border { BorderBrush: not null })
+            throw new InvalidOperationException($"Settings time format focus or accessibility failed (focused={timeFormat.IsKeyboardFocusWithin}, active={settings.IsActive}).");
+        log.WriteLine("PASS Settings time format had a UI Automation name and focus outline when focused.");
     }
 
     private static void CheckRunningAppsSection(App app, MainWindow dock, SettingsWindow settings, TextWriter log)

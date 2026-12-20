@@ -1,6 +1,4 @@
-; Dockhaven setup: one file, two editions chosen on the first page. "Install" adds Start menu entries, an uninstaller, an optional
-; startup entry and in-app updates. "Portable" only copies the program files to a folder you pick (no registry, no shortcuts).
-; Silent runs install by default; add /PORTABLE=1 to copy the portable files. Build: ISCC.exe /DAppVersion=1.2.0 /DSourceDir="<framework-dependent publish folder>" /DOutDir="<output folder>" Dockhaven.iss
+; Dockhaven setup installs the app, Start menu entries, and an uninstaller.
 ; The default build ships the framework-dependent program (WindowsLightweight profile, about a fifth of the size) and installs the
 ; ".NET 10 Desktop Runtime" from Microsoft only when it is missing. /DSelfContained=1 with the self-contained publish folder builds
 ; the big offline setup instead (no runtime step). For tests: /DRuntimeMajor=99. pretends the runtime is missing, /DRuntimeDryRun=1
@@ -64,9 +62,6 @@ OutputBaseFilename=Dockhaven-Setup-{#AppVersion}
 Compression=lzma2/ultra
 SolidCompression=yes
 WizardStyle=modern
-Uninstallable=not IsPortable
-CreateUninstallRegKey=not IsPortable
-; Always show the folder page: Portable must never silently reuse the installed folder.
 DisableWelcomePage=no
 DisableDirPage=no
 CloseApplications=yes
@@ -74,12 +69,11 @@ CloseApplicationsFilter=Dockhaven.exe
 RestartApplications=no
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked; Check: not IsPortable
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 Name: "startup"; Description: "Start Dockhaven when I sign in to Windows"; GroupDescription: "Startup:"; Check: UsePerUserTasks
 Name: "replacetaskbar"; Description: "Replace the Windows taskbar when Dockhaven runs"; Check: ShowReplaceTaskbarTask
 
 [Files]
-Source: "art\edition-banner.bmp"; Flags: dontcopy
 Source: "{#SourceDir}\Dockhaven.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\Dockhaven Recovery.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
@@ -87,9 +81,9 @@ Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "taskbar-defaults.json"; DestDir: "{localappdata}\Dockhaven"; DestName: "settings.json"; Flags: onlyifdoesntexist uninsneveruninstall; Tasks: replacetaskbar
 
 [Icons]
-Name: "{group}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; IconFilename: "{app}\Dockhaven.exe"; AppUserModelID: "{#DockhavenShellId}"; Check: not IsPortable
-Name: "{group}\Dockhaven Recovery (restore the Windows taskbar)"; Filename: "{app}\Dockhaven Recovery.exe"; IconFilename: "{app}\Dockhaven Recovery.exe"; Check: not IsPortable
-Name: "{group}\Uninstall Dockhaven"; Filename: "{uninstallexe}"; Check: not IsPortable
+Name: "{group}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; IconFilename: "{app}\Dockhaven.exe"; AppUserModelID: "{#DockhavenShellId}"
+Name: "{group}\Dockhaven Recovery (restore the Windows taskbar)"; Filename: "{app}\Dockhaven Recovery.exe"; IconFilename: "{app}\Dockhaven Recovery.exe"
+Name: "{group}\Uninstall Dockhaven"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; IconFilename: "{app}\Dockhaven.exe"; AppUserModelID: "{#DockhavenShellId}"; Tasks: desktopicon
 
 [Run]
@@ -99,7 +93,6 @@ Filename: "{app}\Dockhaven.exe"; Parameters: "--restart"; Flags: nowait skipifno
 [CustomMessages]
 SetupFolderOtherScope=This folder belongs to Dockhaven's other install scope. Choose a different folder or use the existing install scope to upgrade.
 SetupFolderUntrusted=Windows blocked access through a redirect in this path. Choose the actual destination folder.
-SetupFolderInstalled=This folder already contains an installed copy of Dockhaven. Choose another folder for Portable.
 SetupSecondCopy=Dockhaven is already installed under a different scope. Continuing creates a second copy. To upgrade the existing copy, choose No and run Setup again without forcing an install scope. Continue?
 SetupSecondCopyDeclined=Setup canceled. Run Setup again without forcing an install scope to upgrade the existing copy.
 SetupPerUserSkipped=Setup cannot verify that it is running as the signed-in user. Set startup and taskbar preferences in Dockhaven Settings after signing in.
@@ -125,12 +118,10 @@ var
   OtherStartupCommand: String;
   StartupInitialized, Upgrading, StartupWasEnabled: Boolean;
   PreviousAppDir: String;
-  EditionPage: TInputOptionWizardPage;
 #ifndef SelfContained
   RuntimePage: TDownloadWizardPage;
 #endif
-  EditionBanner: TBitmapImage;
-  PortableDirApplied, SecondCopyAccepted, PerUserNoteShown: Boolean;
+  SecondCopyAccepted, PerUserNoteShown: Boolean;
   CanUseSignedInProfile: Boolean;
   ShellUserSid: String;
 
@@ -256,19 +247,6 @@ begin
   end;
 end;
 
-{ True when the portable edition is chosen (first page, or /PORTABLE=1 for silent runs). }
-function IsPortable(): Boolean;
-begin
-  if ExpandConstant('{param:PORTABLE|0}') = '1' then Result := True
-  else if EditionPage = nil then Result := False
-  else Result := EditionPage.Values[1];
-end;
-
-function PortableDefaultDir(): String;
-begin
-  Result := ExpandConstant('{%USERPROFILE}\{#DockhavenGroup} Portable');
-end;
-
 function InstallDefaultDir(Param: String): String;
 var
   Previous: String;
@@ -286,36 +264,6 @@ begin
 #ifndef SelfContained
   RuntimePage := CreateDownloadPage(CustomMessage('RuntimeDownloadTitle'), CustomMessage('RuntimeDownloadHint'), nil);
 #endif
-  EditionPage := CreateInputOptionPage(wpWelcome, 'Choose an edition',
-    'Install Dockhaven, or just copy it to a folder?',
-    'Both editions are the same program. Your settings are kept in your user profile either way.',
-    True, False);
-  EditionPage.Add('Install (recommended): Start menu entries, an uninstaller, optional startup and in-app updates');
-  EditionPage.Add('Portable: only copies the program files to a folder you choose. No registry changes, no shortcuts, no uninstaller');
-  EditionPage.Values[0] := True;
-  { Banner with the Harbor D and the dock, above the two choices. }
-  ExtractTemporaryFile('edition-banner.bmp');
-  EditionBanner := TBitmapImage.Create(WizardForm);
-  EditionBanner.Parent := EditionPage.Surface;
-  EditionBanner.Bitmap.LoadFromFile(ExpandConstant('{tmp}\edition-banner.bmp'));
-  EditionBanner.Stretch := True;
-  EditionBanner.Left := 0;
-  EditionBanner.Top := ScaleY(6);
-  EditionBanner.Width := EditionPage.SurfaceWidth;
-  EditionBanner.Height := (EditionPage.SurfaceWidth * 96) div 497;
-  EditionPage.CheckListBox.Top := EditionBanner.Top + EditionBanner.Height + ScaleY(10);
-  EditionPage.CheckListBox.Height := EditionPage.SurfaceHeight - EditionPage.CheckListBox.Top;
-  { A silent portable run without /DIR= must not reuse the installed folder. }
-  if (ExpandConstant('{param:PORTABLE|0}') = '1') and (ExpandConstant('{param:DIR|}') = '') then
-    WizardForm.DirEdit.Text := PortableDefaultDir();
-end;
-
-function ShouldSkipPage(PageID: Integer): Boolean;
-begin
-  { The edition page is not needed when the edition was passed on the command line. }
-  Result := (EditionPage <> nil) and (PageID = EditionPage.ID) and (ExpandConstant('{param:PORTABLE|}') <> '');
-  { Portable copies have no Start menu group. }
-  if PageID = wpSelectProgramGroup then Result := True;
 end;
 
 function IsDockhavenUpdate(): Boolean;
@@ -330,7 +278,7 @@ end;
 
 function UsePerUserTasks(): Boolean;
 begin
-  Result := CanUseSignedInProfile and not IsPortable();
+  Result := CanUseSignedInProfile;
 end;
 
 function ShowReplaceTaskbarTask(): Boolean;
@@ -511,12 +459,6 @@ begin
     Result := CustomMessage('SetupFolderOtherScope');
     exit;
   end;
-  if IsPortable() then begin
-    if HasCurrent and (CompareText(Destination, CanonicalDirectory(CurrentDir)) = 0) then
-      Result := CustomMessage('SetupFolderInstalled');
-    exit;
-  end;
-
   if HasOther and not HasCurrent and not SecondCopyAccepted then begin
     Log(CustomMessage('SetupSecondCopy'));
     if SuppressibleMsgBox(CustomMessage('SetupSecondCopy'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) <> IDYES then begin
@@ -552,16 +494,6 @@ var
   Command, PreviousCommand, Tasks: String;
   Approval: AnsiString;
 begin
-  if (CurPageID = wpSelectDir) and (ExpandConstant('{param:DIR|}') = '') then begin
-    if IsPortable() and not PortableDirApplied then begin
-      PortableDirApplied := True;
-      WizardForm.DirEdit.Text := PortableDefaultDir();
-    end else if (not IsPortable()) and PortableDirApplied then begin
-      { The user went back and chose Install: put the normal folder back. }
-      PortableDirApplied := False;
-      WizardForm.DirEdit.Text := InstallDefaultDir('');
-    end;
-  end;
   if (CurPageID <> wpSelectTasks) or StartupInitialized or not UsePerUserTasks() then exit;
   StartupInitialized := True;
   Upgrading := ExistingInstallLocation(PreviousAppDir);

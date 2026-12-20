@@ -113,7 +113,8 @@ internal static partial class Checks
             var names = string.Join(" | ", DialogNames());
             throw new InvalidOperationException("The Replace or Skip dialog never offered a Skip choice. Windows showed: " + names);
         }
-        if (await copy.WaitAsync(TimeSpan.FromSeconds(8)))
+        log.WriteLine($"Invoked {clicked} in the native copy conflict dialog.");
+        if (await copy.WaitAsync(TimeSpan.FromSeconds(45)))
             throw new InvalidOperationException("The copy succeeded after Skip was chosen.");
         if (File.ReadAllText(existing) != "old") throw new InvalidOperationException("Skip replaced the existing file.");
         if (job.State == TransferState.Done) throw new InvalidOperationException("A skipped conflict was reported as Done.");
@@ -147,6 +148,7 @@ internal static partial class Checks
         foreach (var exact in new[] { true, false })
         foreach (var window in OwnDialogs())
         {
+            if (!DialogName(window).Contains("Replace or Skip", StringComparison.OrdinalIgnoreCase)) continue;
             foreach (var element in DialogElements(window))
             {
                 try
@@ -201,7 +203,8 @@ internal static partial class Checks
         }
         if (clicked is null)
             throw new InvalidOperationException($"The conflict dialog never offered {button}. Windows showed: " + string.Join(" | ", DialogNames()));
-        if (await transfer.WaitAsync(TimeSpan.FromSeconds(8)) || job.State != TransferState.Partial || job.ItemsDone != 1 ||
+        log.WriteLine($"Invoked {clicked} in the native {kind} conflict dialog.");
+        if (await transfer.WaitAsync(TimeSpan.FromSeconds(45)) || job.State != TransferState.Partial || job.ItemsDone != 1 ||
             File.ReadAllText(Path.Combine(to, Path.GetFileName(fresh))) != "fresh" ||
             File.Exists(fresh) != (kind == TransferKind.Copy) || File.ReadAllText(clash) != "new content" || File.ReadAllText(existing) != "old")
             throw new InvalidOperationException($"{kind} after {button} ended as {job.State} with {job.ItemsDone} transferred, or left unexpected file contents.");

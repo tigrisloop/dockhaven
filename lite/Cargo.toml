@@ -2,7 +2,7 @@
 name = "dockhaven-lite"
 version = "1.2.0"
 edition = "2021"
-rust-version = "1.77"
+rust-version = "1.78"
 
 [dependencies]
 serde = { version = "=1.0.219", features = ["derive"] }

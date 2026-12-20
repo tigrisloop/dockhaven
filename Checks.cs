@@ -36,6 +36,17 @@ internal static partial class Checks
         }
         // Developer shortcut: DOCKHAVEN_CHECK_ONLY=stage runs just the Stage mode check (the full suite takes minutes).
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "stage") { await CheckStageMode(app, log); log.WriteLine("PASS all checks."); return; }
+        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "compatibility")
+        {
+            await CheckFileTransfers(log);
+            await CheckFiles(app, log);
+            var timeFormatSettings = new SettingsWindow(app.FeaturePreferences);
+            timeFormatSettings.Show();
+            try { await CheckTimeFormatFocus(timeFormatSettings, log); }
+            finally { timeFormatSettings.CloseForShutdown(); }
+            log.WriteLine("PASS all checks.");
+            return;
+        }
         var resourceSample = ResourceSample.Measure(TimeSpan.FromSeconds(60), CancellationToken.None);
         await CheckReleaseUpdater(log);
         CheckSecurityPolicies(log);
