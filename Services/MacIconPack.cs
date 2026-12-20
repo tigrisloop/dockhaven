@@ -156,6 +156,27 @@ internal static class MacIconPack
 
     private static readonly ConditionalWeakTable<BitmapSource, BitmapSource> Framed = new();
 
+    /// <summary>A program or app id (not a folder, a document or a web link): the things whose own icon gets the pack's mask (pure, tested).</summary>
+    internal static bool IsProgram(string? target)
+    {
+        if (string.IsNullOrWhiteSpace(target) || target.Length > 1024) return false;
+        var trimmed = target.Trim();
+        if (trimmed.StartsWith(InstalledApp.ShellPrefix, StringComparison.OrdinalIgnoreCase)) return true;
+        if (trimmed.Contains("://") || trimmed.StartsWith("ms-", StringComparison.OrdinalIgnoreCase)) return false;
+        var extension = Path.GetExtension(trimmed);
+        if (extension.Equals(".exe", StringComparison.OrdinalIgnoreCase)) return true;
+        // An app id such as "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App" has no folder and no file extension of its own.
+        return !trimmed.Contains('\\') && !trimmed.Contains('/') && (trimmed.Contains('!') || !trimmed.Contains(' ') && extension.Length is 0 or > 6);
+    }
+
+    /// <summary>
+    /// The picture of a program the pack does not cover, in the pack's shape: so the dock, the Start menu, the app grid and Alt+Tab
+    /// all look alike. A program the pack covers, a folder and anything else are returned as they are (the pack's own picture is
+    /// found with <see cref="Find"/>).
+    /// </summary>
+    internal static BitmapSource? Masked(string? target, BitmapSource? own) =>
+        own is null || !Enabled || KeyFor(target) is not null || !IsProgram(target) || Directory.Exists(target) ? own : Frame(own);
+
     /// <summary>
     /// Keep transparent icons full-sized and round off square artwork without adding a background.
     /// </summary>
@@ -180,7 +201,7 @@ internal static class MacIconPack
 
     private static BitmapSource Draw(BitmapSource icon)
     {
-        const int size = 128;
+        var size = Math.Clamp(Math.Max(icon.PixelWidth, icon.PixelHeight), 64, 256);
         var converted = new FormatConvertedBitmap(icon, PixelFormats.Pbgra32, null, 0);
         var pixels = new byte[converted.PixelWidth * converted.PixelHeight * 4];
         converted.CopyPixels(pixels, converted.PixelWidth * 4, 0);
@@ -190,7 +211,7 @@ internal static class MacIconPack
         using (var dc = visual.RenderOpen())
         {
             RenderOptions.SetBitmapScalingMode(visual, BitmapScalingMode.HighQuality);
-            if (full) dc.PushClip(new RectangleGeometry(tile, 25, 25));
+            if (full) dc.PushClip(new RectangleGeometry(tile, size * 0.195, size * 0.195)); // the pack's corner
             var scale = Math.Min((double)size / icon.PixelWidth, (double)size / icon.PixelHeight);
             var width = icon.PixelWidth * scale;
             var height = icon.PixelHeight * scale;

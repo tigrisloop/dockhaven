@@ -28,6 +28,7 @@ internal static class Icons
             }
             finally { DestroyIcon(info.Icon); }
         }
+        source = MacIconPack.Masked(target, source as BitmapSource) ?? source;
         Cache[cacheKey] = source;
         return source;
     }

@@ -498,6 +498,8 @@ public partial class StartMenuWindow : Window
             {
                 var packTarget = entry.Target ?? id;
                 icon = await Task.Run(() => MacIconPack.Find(packTarget, pixels) ?? NotificationApps.LoadIcon(id, pixels, exact: true));
+                // A program the pack does not cover gets the pack's shape too (drawn here, on the window's own thread).
+                icon = MacIconPack.Masked(packTarget, icon as System.Windows.Media.Imaging.BitmapSource) ?? icon;
                 if (Icons.Count >= 160) Icons.Clear();
                 Icons[key] = icon;
             }

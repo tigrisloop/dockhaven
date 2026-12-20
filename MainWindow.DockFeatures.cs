@@ -105,10 +105,8 @@ public partial class MainWindow
         : Groups.IdOf(path) is { } group ? GroupIconFor(group)
         : shortcut ? ShortcutIcon(path) : FramedForPack(path, ApplicationIconProvider.GetForFile(path)));
 
-    /// <summary>With the icon pack on, a program's own icon gets the macOS tile; folders and other things stay as they are.</summary>
-    private static BitmapSource? FramedForPack(string path, BitmapSource? icon) =>
-        icon is not null && !System.IO.Directory.Exists(path) && (path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || path.StartsWith(InstalledApp.ShellPrefix, StringComparison.Ordinal))
-            ? MacIconPack.Frame(icon) : icon;
+    /// <summary>With the icon pack on, a program's own icon gets the pack's shape; folders and other things stay as they are.</summary>
+    private static BitmapSource? FramedForPack(string path, BitmapSource? icon) => MacIconPack.Masked(path, icon);
 
     private void RefreshCustomIcons()
     {

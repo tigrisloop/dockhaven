@@ -125,7 +125,7 @@ internal sealed class FlipOverlay : Window
     internal static BitmapSource? GetIcon(string path)
     {
         if (MacIconPack.Find(path, 192) is { } pack) return pack;
-        if (!Icons.TryGetValue(path, out var icon)) Icons[path] = icon = ApplicationIconProvider.GetForFile(path);
+        if (!Icons.TryGetValue(path, out var icon)) Icons[path] = icon = MacIconPack.Masked(path, ApplicationIconProvider.GetForFile(path));
         return icon;
     }
 

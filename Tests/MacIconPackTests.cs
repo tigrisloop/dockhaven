@@ -93,3 +93,27 @@ public class MacIconTileTests
         Assert.False(MacIconPack.FillsTheSquare(new byte[10], 64, 64));
     }
 }
+
+public class MacIconMaskTests
+{
+    [Theory]
+    [InlineData(@"C:\Tools\thing.exe", true)]
+    [InlineData(@"shell:AppsFolder\Vendor.App_abc!App", true)]
+    [InlineData("Vendor.App_8wekyb3d8bbwe!App", true)]
+    [InlineData(@"C:\Users\a\Downloads", false)]
+    [InlineData(@"C:\Users\a\report.docx", false)]
+    [InlineData("https://example.com", false)]
+    [InlineData("ms-settings:sound", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void OnlyProgramsGetThePackMask(string? target, bool expected) => Assert.Equal(expected, MacIconPack.IsProgram(target));
+
+    [Fact]
+    public void ProgramsThePackCoversAreNeverMasked() => Sta.Run(() =>
+    {
+        var own = System.Windows.Media.Imaging.BitmapSource.Create(64, 64, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null, Enumerable.Repeat((byte)255, 64 * 64 * 4).ToArray(), 64 * 4);
+        Assert.Same(own, MacIconPack.Masked(@"C:\Windows\explorer.exe", own)); // in the pack
+        Assert.Same(own, MacIconPack.Masked(@"C:\Users\a\Downloads", own));    // not a program
+        Assert.NotSame(own, MacIconPack.Masked(@"C:\Tools\unknownthing.exe", own));
+    });
+}
