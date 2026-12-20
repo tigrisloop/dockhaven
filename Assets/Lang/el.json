@@ -1851,5 +1851,7 @@
  "ClockFontMono": "Μονοδιάστημα",
  "ClockFontSerif": "Σερίφ",
  "ClockShadowLabel": "Σκιά ρολογιού",
- "ClockPreviewLabel": "Προεπισκόπηση"
+ "ClockPreviewLabel": "Προεπισκόπηση",
+ "SysCmdAsk_QuietMode": "Εναλλαγή αθόρυβης λειτουργίας;",
+ "SysCmdAsk_Standby": "Άνοιγμα της οθόνης αναμονής;"
 }

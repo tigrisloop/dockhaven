@@ -1724,14 +1724,11 @@
  "ReminderNow_coffee": "커피 한 잔의 시간",
  "ReminderNow_tea": "차 한잔의 시간",
  "CupsGoal": "일일 목표",
- "CupsGoalValue.one": "하루에 {0}컵",
  "CupsGoalValue.other": "하루에 {0}컵",
  "CupsQuietAfter": "이후 알림 없음",
  "CupsHad": "하나 있었어",
  "CupsUndo": "실행 취소",
- "CupsToday.one": "오늘 {0} 잔",
  "CupsToday.other": "오늘 {0}잔",
- "CupsNarrate.one": "{1} of {0} cup",
  "CupsNarrate.other": "{1} of {0} cups",
  "CupsTileHint": "클릭: 추가 · 마우스 오른쪽 버튼 클릭: 실행 취소 · Ctrl+클릭: 설정",
  "ColorsFormat": "복사 형식",
@@ -1841,5 +1838,7 @@
  "ClockFontMono": "고정폭",
  "ClockFontSerif": "세리프",
  "ClockShadowLabel": "시계 그림자",
- "ClockPreviewLabel": "미리보기"
+ "ClockPreviewLabel": "미리보기",
+ "SysCmdAsk_QuietMode": "무음 모드로 전환하시겠습니까?",
+ "SysCmdAsk_Standby": "대기 화면을 열까요?"
 }

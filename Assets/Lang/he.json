@@ -1859,5 +1859,10 @@
  "ClockFontMono": "מונו-רווח",
  "ClockFontSerif": "סריף",
  "ClockShadowLabel": "צל שעון",
- "ClockPreviewLabel": "תצוגה מקדימה"
+ "ClockPreviewLabel": "תצוגה מקדימה",
+ "SysCmdAsk_QuietMode": "להחליף מצב שקט?",
+ "SysCmdAsk_Standby": "לפתוח את מסך ההמתנה?",
+ "CupsGoalValue.two": "{0} כוסות ביום",
+ "CupsToday.two": "{0} כוסות היום",
+ "CupsNarrate.two": "{1} מתוך {0} כוסות"
 }

@@ -1851,5 +1851,7 @@
  "ClockFontMono": "Egyterű",
  "ClockFontSerif": "Serif",
  "ClockShadowLabel": "Óra árnyéka",
- "ClockPreviewLabel": "Előnézet"
+ "ClockPreviewLabel": "Előnézet",
+ "SysCmdAsk_QuietMode": "Csendes módot váltani?",
+ "SysCmdAsk_Standby": "Megnyitja a Készenléti képernyőt?"
 }

@@ -1725,14 +1725,11 @@
  "ReminderNow_coffee": "Saatnya minum kopi",
  "ReminderNow_tea": "Saatnya minum teh",
  "CupsGoal": "Tujuan harian",
- "CupsGoalValue.one": "{0} cangkir sehari",
  "CupsGoalValue.other": "{0} cangkir sehari",
  "CupsQuietAfter": "Tidak ada pengingat setelahnya",
  "CupsHad": "Punya satu",
  "CupsUndo": "Membatalkan",
- "CupsToday.one": "{0} cangkir hari ini",
  "CupsToday.other": "{0} cangkir hari ini",
- "CupsNarrate.one": "{1} dari {0} cangkir",
  "CupsNarrate.other": "{1} dari {0} cangkir",
  "CupsTileHint": "Klik: tambahkan · Klik kanan: batalkan · Ctrl+klik: pengaturan",
  "ColorsFormat": "Salin formatnya",
@@ -1842,5 +1839,7 @@
  "ClockFontMono": "Berspasi tunggal",
  "ClockFontSerif": "Serif",
  "ClockShadowLabel": "Bayangan jam",
- "ClockPreviewLabel": "Pratinjau"
+ "ClockPreviewLabel": "Pratinjau",
+ "SysCmdAsk_QuietMode": "Ganti mode senyap?",
+ "SysCmdAsk_Standby": "Buka layar Siaga?"
 }

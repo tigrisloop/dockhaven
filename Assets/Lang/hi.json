@@ -1852,5 +1852,7 @@
  "ClockFontMono": "मोनोस्पेस्ड",
  "ClockFontSerif": "सेरिफ़",
  "ClockShadowLabel": "घड़ी की छाया",
- "ClockPreviewLabel": "पूर्वावलोकन"
+ "ClockPreviewLabel": "पूर्वावलोकन",
+ "SysCmdAsk_QuietMode": "शांत मोड स्विच करें?",
+ "SysCmdAsk_Standby": "स्टैंडबाय स्क्रीन खोलें?"
 }

@@ -1852,5 +1852,7 @@
  "ClockFontMono": "monoespaciado",
  "ClockFontSerif": "Serifa",
  "ClockShadowLabel": "Sombra del reloj",
- "ClockPreviewLabel": "Vista previa"
+ "ClockPreviewLabel": "Vista previa",
+ "SysCmdAsk_QuietMode": "¿Cambiar el modo silencioso?",
+ "SysCmdAsk_Standby": "¿Abrir la pantalla de espera?"
 }

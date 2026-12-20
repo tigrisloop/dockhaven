@@ -1862,5 +1862,10 @@
  "ClockFontMono": "Monospaced",
  "ClockFontSerif": "Serif",
  "ClockShadowLabel": "Sjena sata",
- "ClockPreviewLabel": "Pregled"
+ "ClockPreviewLabel": "Pregled",
+ "SysCmdAsk_QuietMode": "Promijeniti tihi način rada?",
+ "SysCmdAsk_Standby": "Otvoriti zaslon u stanju mirovanja?",
+ "CupsGoalValue.few": "{0} šalice dnevno",
+ "CupsToday.few": "{0} šalice danas",
+ "CupsNarrate.few": "{1} od {0} šalice"
 }

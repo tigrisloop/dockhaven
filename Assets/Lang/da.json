@@ -1851,5 +1851,7 @@
  "ClockFontMono": "Monospaced",
  "ClockFontSerif": "Serif",
  "ClockShadowLabel": "Ur skygge",
- "ClockPreviewLabel": "Forhåndsvisning"
+ "ClockPreviewLabel": "Forhåndsvisning",
+ "SysCmdAsk_QuietMode": "Skift stille tilstand?",
+ "SysCmdAsk_Standby": "Åbn standby-skærmen?"
 }

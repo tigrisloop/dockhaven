@@ -1852,5 +1852,7 @@
  "ClockFontMono": "تک فضا",
  "ClockFontSerif": "سریف",
  "ClockShadowLabel": "سایه ساعت",
- "ClockPreviewLabel": "پیش نمایش"
+ "ClockPreviewLabel": "پیش نمایش",
+ "SysCmdAsk_QuietMode": "تغییر حالت بی صدا؟",
+ "SysCmdAsk_Standby": "صفحه آماده به کار باز شود؟"
 }

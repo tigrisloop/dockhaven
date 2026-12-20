@@ -1851,5 +1851,7 @@
  "ClockFontMono": "Еднопространствен",
  "ClockFontSerif": "Serif",
  "ClockShadowLabel": "Сянка на часовник",
- "ClockPreviewLabel": "Преглед"
+ "ClockPreviewLabel": "Преглед",
+ "SysCmdAsk_QuietMode": "Превключване на тих режим?",
+ "SysCmdAsk_Standby": "Отваряне на екрана в режим на готовност?"
 }

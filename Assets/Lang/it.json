@@ -1851,5 +1851,7 @@
  "ClockFontMono": "Monospaziato",
  "ClockFontSerif": "Serif",
  "ClockShadowLabel": "Ombra dell'orologio",
- "ClockPreviewLabel": "Anteprima"
+ "ClockPreviewLabel": "Anteprima",
+ "SysCmdAsk_QuietMode": "Passare alla modalità silenziosa?",
+ "SysCmdAsk_Standby": "Aprire la schermata di standby?"
 }

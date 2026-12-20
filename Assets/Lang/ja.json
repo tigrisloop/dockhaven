@@ -1724,14 +1724,11 @@
  "ReminderNow_coffee": "コーヒーの時間",
  "ReminderNow_tea": "お茶の時間です",
  "CupsGoal": "毎日の目標",
- "CupsGoalValue.one": "1日{0}杯",
  "CupsGoalValue.other": "1日{0}杯",
  "CupsQuietAfter": "その後リマインダーはありません",
  "CupsHad": "1つ持っていました",
  "CupsUndo": "元に戻す",
- "CupsToday.one": "今日は{0}カップ",
  "CupsToday.other": "今日は {0} カップ",
- "CupsNarrate.one": "{1} of {0} cup",
  "CupsNarrate.other": "{1}/{0} カップ",
  "CupsTileHint": "クリック: 追加 · 右クリック: 元に戻す · Ctrl+クリック: 設定",
  "ColorsFormat": "コピー形式",
@@ -1841,5 +1838,7 @@
  "ClockFontMono": "等幅",
  "ClockFontSerif": "セリフ",
  "ClockShadowLabel": "時計の影",
- "ClockPreviewLabel": "プレビュー"
+ "ClockPreviewLabel": "プレビュー",
+ "SysCmdAsk_QuietMode": "静音モードに切り替えますか?",
+ "SysCmdAsk_Standby": "スタンバイ画面を開きますか?"
 }

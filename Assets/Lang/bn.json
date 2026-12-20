@@ -1851,5 +1851,7 @@
  "ClockFontMono": "মনোস্পেসড",
  "ClockFontSerif": "সেরিফ",
  "ClockShadowLabel": "ঘড়ির ছায়া",
- "ClockPreviewLabel": "পূর্বরূপ"
+ "ClockPreviewLabel": "পূর্বরূপ",
+ "SysCmdAsk_QuietMode": "শান্ত মোড পরিবর্তন করবেন?",
+ "SysCmdAsk_Standby": "স্ট্যান্ডবাই স্ক্রিন খুলবেন?"
 }

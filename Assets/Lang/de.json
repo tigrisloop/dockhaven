@@ -1852,5 +1852,7 @@
  "ClockFontMono": "Monospaced",
  "ClockFontSerif": "Serife",
  "ClockShadowLabel": "Uhrschatten",
- "ClockPreviewLabel": "Vorschau"
+ "ClockPreviewLabel": "Vorschau",
+ "SysCmdAsk_QuietMode": "Ruhemodus wechseln?",
+ "SysCmdAsk_Standby": "Den Standby-Bildschirm öffnen?"
 }

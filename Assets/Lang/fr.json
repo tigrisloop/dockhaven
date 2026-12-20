@@ -1852,5 +1852,7 @@
  "ClockFontMono": "Monospace",
  "ClockFontSerif": "Serif",
  "ClockShadowLabel": "Ombre d'horloge",
- "ClockPreviewLabel": "Aperçu"
+ "ClockPreviewLabel": "Aperçu",
+ "SysCmdAsk_QuietMode": "Changer le mode silencieux ?",
+ "SysCmdAsk_Standby": "Ouvrir l'écran de veille ?"
 }

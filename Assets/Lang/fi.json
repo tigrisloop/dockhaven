@@ -1851,5 +1851,7 @@
  "ClockFontMono": "Yksiväliset",
  "ClockFontSerif": "Serif",
  "ClockShadowLabel": "Kellon varjo",
- "ClockPreviewLabel": "Esikatselu"
+ "ClockPreviewLabel": "Esikatselu",
+ "SysCmdAsk_QuietMode": "Switch quiet mode?",
+ "SysCmdAsk_Standby": "Open the Standby screen?"
 }

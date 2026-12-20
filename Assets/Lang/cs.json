@@ -1862,5 +1862,10 @@
  "ClockFontMono": "Monospaced",
  "ClockFontSerif": "Serif",
  "ClockShadowLabel": "Stín hodin",
- "ClockPreviewLabel": "Náhled"
+ "ClockPreviewLabel": "Náhled",
+ "SysCmdAsk_QuietMode": "Přepnout tichý režim?",
+ "SysCmdAsk_Standby": "Otevřít pohotovostní obrazovku?",
+ "CupsGoalValue.few": "{0} šálky denně",
+ "CupsToday.few": "Dnes {0} šálky",
+ "CupsNarrate.few": "{1} ze {0} šálků"
 }
