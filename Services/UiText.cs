@@ -1608,7 +1608,26 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["CupsToday.other"] = ("Bugün {0} fincan", "{0} cups today"),
             ["CupsNarrate.one"] = ("{1} / {0} fincan", "{1} of {0} cup"),
             ["CupsNarrate.other"] = ("{1} / {0} fincan", "{1} of {0} cups"),
-            ["CupsTileHint"] = ("Tıkla: ekle · Sağ tık: geri al · Ctrl+tık: ayarlar", "Click: add · Right-click: undo · Ctrl+click: settings")
+            ["CupsTileHint"] = ("Tıkla: ekle · Sağ tık: geri al · Ctrl+tık: ayarlar", "Click: add · Right-click: undo · Ctrl+click: settings"),
+            ["ColorsFormat"] = ("Kopyalama biçimi", "Copy format"),
+            ["ColorsPinned"] = ("Sabitlenenler", "Pinned"),
+            ["ColorsRecent"] = ("Son seçilenler", "Recent"),
+            ["ColorsPin"] = ("Sabitle", "Pin"),
+            ["ColorsUnpin"] = ("Sabitlemeyi kaldır", "Unpin"),
+            ["ColorsRemove"] = ("Sil", "Remove"),
+            ["ColorsPinFull"] = ("En fazla 12 renk sabitlenir", "Up to 12 colors can be pinned"),
+            ["ColorsSwatchHint"] = ("Tıkla: seç ve kopyala · Shift+tık: karşılaştır · Sağ tık: sil", "Click: select and copy · Shift+click: compare · Right-click: remove"),
+            ["ColorsOnWhite"] = ("Beyaz zeminde", "On white"),
+            ["ColorsOnBlack"] = ("Siyah zeminde", "On black"),
+            ["ColorsAgainst"] = ("{0} ile", "Against {0}"),
+            ["ColorsGradeAAA"] = ("AAA — çok iyi", "AAA — excellent"),
+            ["ColorsGradeAA"] = ("AA — yeterli", "AA — passes"),
+            ["ColorsGradeLarge"] = ("Yalnız büyük yazıda yeterli", "Large text only"),
+            ["ColorsGradeFail"] = ("Yetersiz", "Fails"),
+            ["ColorsContrastValue"] = ("{0}:1", "{0}:1"),
+            ["ColorPickerHotkey"] = ("Renk seçici kısayolu (Alt+Shift+C)", "Color picker shortcut (Alt+Shift+C)"),
+            ["ColorPickerHotkeyHelp"] = ("Kısayola basın, ekranda bir noktaya tıklayın; renk seçtiğiniz biçimde panoya gider ve listeye eklenir.", "Press the shortcut and click any point on the screen; the color goes to the clipboard in the format you chose and joins the list."),
+            ["ColorPickerHotkeyTaken"] = ("Alt+Shift+C başka bir uygulama tarafından kullanılıyor", "Alt+Shift+C is used by another app")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

@@ -66,39 +66,35 @@ public sealed class ColorsWidget : DockWidget
         _popup.Toggle();
     }
 
+    private string? _selected, _compare;
+
     private void Build()
     {
         var root = new StackPanel();
         root.Children.Add(Ui.Header(UiText.Get("ColorsTitle"), () => _popup.Close(),
             Ui.Pill(UiText.Get("ColorsPick"), (_, _) => Pick(), "IconPipette")));
-        if (_colors.Count == 0)
+        var format = ColorTools.CleanFormat(Current.ColorFormat);
+        var formats = new System.Windows.Controls.Primitives.UniformGrid { Columns = 4, Margin = new Thickness(-2, 0, -2, 8) };
+        foreach (var name in ColorTools.Formats)
+        {
+            var button = Ui.Pill(name.ToUpperInvariant(), (_, _) => UpdateSettings(s => s with { ColorFormat = name }));
+            button.ToolTip = UiText.Get("ColorsFormat");
+            button.Margin = new Thickness(2);
+            if (format == name) button.SetResourceReference(Control.BackgroundProperty, "WidgetAccent");
+            formats.Children.Add(button);
+        }
+        root.Children.Add(formats);
+        var pinned = (Current.PinnedColors ?? []).Take(ColorTools.MaxPinned).ToList();
+        if (_colors.Count == 0 && pinned.Count == 0)
         {
             var empty = Ui.Text(UiText.Get("ColorsEmpty"), 12, brushKey: "TextSecondary");
             empty.TextWrapping = TextWrapping.Wrap;
             empty.Margin = new Thickness(2, 0, 0, 8);
             root.Children.Add(empty);
         }
-        var grid = new WrapPanel();
-        foreach (var hex in _colors)
-        {
-            var label = Ui.Text(hex, 10.5, FontWeights.SemiBold, brush: Contrast(hex));
-            label.HorizontalAlignment = HorizontalAlignment.Left;
-            label.VerticalAlignment = VerticalAlignment.Bottom;
-            label.Margin = new Thickness(8, 0, 0, 6);
-            var face = new Border { Width = 92, Height = 58, CornerRadius = new CornerRadius(10), Background = Brush(hex), Child = label, BorderBrush = Ui.Solid("#30FFFFFF"), BorderThickness = new Thickness(1) };
-            var swatch = new Button { Content = face, Margin = new Thickness(3), Cursor = Cursors.Hand, ToolTip = UiText.Get("ColorsCopyHint") };
-            swatch.SetResourceReference(FrameworkElement.StyleProperty, "WidgetIconButton");
-            swatch.Width = 96;
-            swatch.Height = 62;
-            swatch.Click += (_, _) => Copy(hex);
-            swatch.MouseRightButtonUp += (_, e) =>
-            {
-                e.Handled = true;
-                UpdateSettings(s => s with { Colors = (s.Colors ?? []).Where(c => c != hex).ToList() });
-            };
-            grid.Children.Add(swatch);
-        }
-        root.Children.Add(grid);
+        AddSwatches(root, "ColorsPinned", pinned);
+        AddSwatches(root, "ColorsRecent", _colors.Where(c => !pinned.Contains(c, StringComparer.OrdinalIgnoreCase)).ToList());
+        if (_selected is { } hex) AddDetails(root, hex, pinned);
         if (_colors.Count > 0)
         {
             var clear = Ui.Pill(UiText.Get("ColorsClear"), (_, _) => UpdateSettings(s => s with { Colors = [] }));
@@ -107,6 +103,101 @@ public sealed class ColorsWidget : DockWidget
             root.Children.Add(clear);
         }
         _popup.SetContent(root, 440);
+    }
+
+    private void AddSwatches(StackPanel root, string titleKey, IReadOnlyList<string> colors)
+    {
+        if (colors.Count == 0) return;
+        var title = Ui.Text(UiText.Get(titleKey), 11, brushKey: "TextSecondary");
+        title.Margin = new Thickness(3, 4, 0, 2);
+        root.Children.Add(title);
+        var grid = new WrapPanel();
+        foreach (var hex in colors)
+        {
+            var label = Ui.Text(hex, 10.5, FontWeights.SemiBold, brush: Contrast(hex));
+            label.HorizontalAlignment = HorizontalAlignment.Left;
+            label.VerticalAlignment = VerticalAlignment.Bottom;
+            label.Margin = new Thickness(8, 0, 0, 6);
+            var picked = string.Equals(hex, _selected, StringComparison.OrdinalIgnoreCase);
+            var face = new Border
+            {
+                Width = 92, Height = 58, CornerRadius = new CornerRadius(10), Background = Brush(hex), Child = label,
+                BorderBrush = picked ? Ui.White : Ui.Solid("#30FFFFFF"), BorderThickness = new Thickness(picked ? 2 : 1)
+            };
+            var swatch = new Button { Content = face, Margin = new Thickness(3), Cursor = Cursors.Hand, ToolTip = UiText.Get("ColorsSwatchHint") };
+            swatch.SetResourceReference(FrameworkElement.StyleProperty, "WidgetIconButton");
+            swatch.Width = 96;
+            swatch.Height = 62;
+            swatch.Click += (_, _) =>
+            {
+                if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) && _selected is not null) _compare = hex;
+                else
+                {
+                    _selected = hex;
+                    _compare = null;
+                    Copy(ColorTools.Format(hex, Current.ColorFormat));
+                }
+                Build();
+            };
+            swatch.MouseRightButtonUp += (_, e) =>
+            {
+                e.Handled = true;
+                if (string.Equals(_selected, hex, StringComparison.OrdinalIgnoreCase)) _selected = _compare = null;
+                UpdateSettings(s => s with
+                {
+                    Colors = (s.Colors ?? []).Where(c => c != hex).ToList(),
+                    PinnedColors = (s.PinnedColors ?? []).Where(c => c != hex).ToList()
+                });
+            };
+            grid.Children.Add(swatch);
+        }
+        root.Children.Add(grid);
+    }
+
+    /// <summary>The picked colour in all four formats (click copies one), pin/remove, and its WCAG contrast on white, on black and against a second colour.</summary>
+    private void AddDetails(StackPanel root, string hex, IReadOnlyList<string> pinned)
+    {
+        var box = new StackPanel { Margin = new Thickness(3, 10, 3, 0) };
+        var formats = new WrapPanel();
+        foreach (var name in ColorTools.Formats)
+        {
+            var text = ColorTools.Format(hex, name);
+            var pill = Ui.Pill(text, (_, _) => Copy(text));
+            pill.Margin = new Thickness(0, 0, 6, 6);
+            formats.Children.Add(pill);
+        }
+        box.Children.Add(formats);
+        void Contrast(string label, string other)
+        {
+            var ratio = ColorTools.Contrast(hex, other);
+            var grade = ColorTools.Grade(ratio);
+            var row = new DockPanel { Margin = new Thickness(0, 2, 0, 2) };
+            var value = Ui.Text(UiText.Format("ColorsContrastValue", ratio.ToString("0.0#", System.Globalization.CultureInfo.CurrentCulture)) + "  " + UiText.Get(grade switch
+            {
+                "AAA" => "ColorsGradeAAA", "AA" => "ColorsGradeAA", "large" => "ColorsGradeLarge", _ => "ColorsGradeFail"
+            }), 11, FontWeights.SemiBold);
+            DockPanel.SetDock(value, Dock.Right);
+            row.Children.Add(value);
+            row.Children.Add(Ui.Text(label, 11, brushKey: "TextSecondary"));
+            box.Children.Add(row);
+        }
+        Contrast(UiText.Get("ColorsOnWhite"), "#FFFFFF");
+        Contrast(UiText.Get("ColorsOnBlack"), "#000000");
+        if (_compare is { } other) Contrast(UiText.Format("ColorsAgainst", other), other);
+        var isPinned = pinned.Contains(hex, StringComparer.OrdinalIgnoreCase);
+        var pin = Ui.Pill(UiText.Get(isPinned ? "ColorsUnpin" : "ColorsPin"), (_, _) =>
+        {
+            if (!isPinned && pinned.Count >= ColorTools.MaxPinned)
+            {
+                Ui.ShowHud("IconPipette", UiText.Get("ColorsPinFull"));
+                return;
+            }
+            UpdateSettings(s => s with { PinnedColors = ColorTools.TogglePin(s.PinnedColors, hex) });
+        });
+        pin.Margin = new Thickness(0, 6, 0, 0);
+        pin.HorizontalAlignment = HorizontalAlignment.Left;
+        box.Children.Add(pin);
+        root.Children.Add(box);
     }
 
     private static Brush Contrast(string hex)
@@ -119,27 +210,38 @@ public sealed class ColorsWidget : DockWidget
         catch (FormatException) { return Ui.White; }
     }
 
-    private static void Copy(string hex)
+    internal static void Copy(string text)
     {
         try
         {
-            Clipboard.SetText(hex);
-            Ui.ShowHud("IconCopy", UiText.Format("ColorsCopied", hex));
+            Clipboard.SetText(text);
+            Ui.ShowHud("IconCopy", UiText.Format("ColorsCopied", text));
         }
         catch (COMException) { }
+    }
+
+    /// <summary>The recent list with a new colour first, no repeats, at most <see cref="MaxColors"/>.</summary>
+    internal static WidgetSettings Remember(WidgetSettings settings, string hex) =>
+        settings with { Colors = new[] { hex }.Concat((settings.Colors ?? []).Where(c => c != hex)).Take(MaxColors).ToList() };
+
+    /// <summary>The loupe: click a pixel, and the colour is copied in the chosen format and passed on (for the card and for the shortcut).</summary>
+    internal static void PickColor(Action<string> picked)
+    {
+        var overlay = new ColorPickerOverlay();
+        overlay.Picked += picked;
+        overlay.Show();
+        overlay.Activate();
     }
 
     private void Pick()
     {
         _popup.Close();
-        var overlay = new ColorPickerOverlay();
-        overlay.Picked += hex =>
+        PickColor(hex =>
         {
-            Copy(hex);
-            UpdateSettings(s => s with { Colors = new[] { hex }.Concat((s.Colors ?? []).Where(c => c != hex)).Take(MaxColors).ToList() });
-        };
-        overlay.Show();
-        overlay.Activate();
+            _selected = hex;
+            Copy(ColorTools.Format(hex, Current.ColorFormat));
+            UpdateSettings(s => Remember(s, hex));
+        });
     }
 }
 

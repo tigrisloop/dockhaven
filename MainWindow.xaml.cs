@@ -1934,6 +1934,7 @@ public partial class MainWindow : Window
         ApplyMagnifyPreference();
         _autoHideController?.SetMode(_preferences.Current.AutoHide);
         UpdateScreenTextHotkey();
+        UpdateColorPickerHotkey();
         ApplyAutoHideHitArea();
         _replacementSession?.UpdateAutoHide(_preferences.Current.AutoHide != AutoHideMode.Disabled);
         _thumbnailPreview.Hide();

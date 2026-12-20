@@ -137,6 +137,8 @@ public sealed record DockSettings(
     bool AccentFromWallpaper = false,
     // Global shortcut Alt+Shift+T for "copy text from the screen". Off by default (it takes the key from other apps); the Quick Search command always works.
     bool ScreenTextHotkey = false,
+    // Global shortcut Alt+Shift+C for the color picker. Off by default (it takes the key from other apps).
+    bool ColorPickerHotkey = false,
     // A toast when a paired Bluetooth device connects (name, kind, battery). On by default; devices already connected at start are never announced.
     bool BluetoothToast = true,
     // Control Center cards: the order and which are hidden (edit mode in the panel). Null: the default layout.

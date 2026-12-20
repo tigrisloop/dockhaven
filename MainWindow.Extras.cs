@@ -20,7 +20,7 @@ public partial class MainWindow
     // Alt+Shift+Space: QuickSearch · Ctrl+Alt+↑: Window Overview · Ctrl+Alt+↓: AppGrid ·
     // Ctrl+Alt+←: notification center · Ctrl+Alt+→: control center.
     // (Alt+Space and Ctrl+Alt+Space are usually taken by other apps' quick launchers.)
-    private const int HotkeyQuickSearch = 0xB001, HotkeyWindowOverview = 0xB002, HotkeyAppGrid = 0xB003, HotkeyNotifications = 0xB004, HotkeyControlCenter = 0xB005, HotkeyFiles = 0xB006, HotkeyDockKeys = 0xB007, HotkeyScreenText = 0xB008, HotkeyProfileFirst = 0xB011;
+    private const int HotkeyQuickSearch = 0xB001, HotkeyWindowOverview = 0xB002, HotkeyAppGrid = 0xB003, HotkeyNotifications = 0xB004, HotkeyControlCenter = 0xB005, HotkeyFiles = 0xB006, HotkeyDockKeys = 0xB007, HotkeyScreenText = 0xB008, HotkeyColorPicker = 0xB009, HotkeyProfileFirst = 0xB011;
     private static readonly TimeSpan IdleBeforeTrim = TimeSpan.FromMinutes(2);
 
     private readonly DispatcherTimer _fullScreenWatch = new(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
@@ -44,6 +44,7 @@ public partial class MainWindow
         // Alt+Shift+D: the keyboard on the dock.
         RegisterHotKey(_extrasHandle, HotkeyDockKeys, ModAlt | ModShift | ModNoRepeat, 0x44 /* D */);
         UpdateScreenTextHotkey();
+        UpdateColorPickerHotkey();
         PreviewKeyDown += (_, e) => { if (OnDockKey(e)) e.Handled = true; };
         Deactivated += (_, _) => EndDockKeyboard(restore: false);
         // Ctrl+Alt+Shift+1…9: widget profiles (Ctrl+Alt alone is AltGr, which types # $ { [ on Turkish keyboards).
@@ -104,6 +105,12 @@ public partial class MainWindow
             case HotkeyFiles: Files.FilesWindow.Open(); break;
             case HotkeyDockKeys: BeginDockKeyboard(); break;
             case HotkeyScreenText: ScreenTextGrab.Start(); break;
+            case HotkeyColorPicker: Widgets.ColorsWidget.PickColor(hex =>
+            {
+                var options = _preferences.Current.WidgetOptions;
+                Widgets.ColorsWidget.Copy(ColorTools.Format(hex, options.ColorFormat));
+                SaveWidgetOptions(Widgets.ColorsWidget.Remember(options, hex));
+            }); break;
             case >= HotkeyProfileFirst and < HotkeyProfileFirst + 9:
                 var options = _preferences.Current.WidgetOptions;
                 var index = (int)wParam - HotkeyProfileFirst;
@@ -117,7 +124,17 @@ public partial class MainWindow
         return 0;
     }
 
-    private bool _screenTextHotkeyOn;
+    private bool _screenTextHotkeyOn, _colorPickerHotkeyOn;
+
+    private void UpdateColorPickerHotkey()
+    {
+        if (_extrasHandle == 0) return;
+        var want = _preferences.Current.ColorPickerHotkey;
+        if (want == _colorPickerHotkeyOn) return;
+        if (!want) { UnregisterHotKey(_extrasHandle, HotkeyColorPicker); _colorPickerHotkeyOn = false; return; }
+        _colorPickerHotkeyOn = RegisterHotKey(_extrasHandle, HotkeyColorPicker, ModAlt | ModShift | ModNoRepeat, 0x43 /* C */);
+        if (!_colorPickerHotkeyOn) Widgets.Ui.ShowHud("IconPipette", UiText.Get("ColorPickerHotkeyTaken"));
+    }
 
     internal IReadOnlyList<(string Name, string Path)> PinnedPrograms() =>
         _pinnedApps.Where(app => System.IO.Path.IsPathFullyQualified(app.ExecutablePath))
@@ -155,6 +172,7 @@ public partial class MainWindow
             UnregisterHotKey(_extrasHandle, HotkeyFiles);
             UnregisterHotKey(_extrasHandle, HotkeyDockKeys);
             UnregisterHotKey(_extrasHandle, HotkeyScreenText);
+            UnregisterHotKey(_extrasHandle, HotkeyColorPicker);
             for (var i = 0; i < 9; i++) UnregisterHotKey(_extrasHandle, HotkeyProfileFirst + i);
         }
         // Never leave a window off the screen when Dockhaven closes.

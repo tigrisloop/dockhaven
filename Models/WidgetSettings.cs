@@ -94,6 +94,8 @@ public sealed record WidgetSettings(
     int ActiveProfile = 0,
     string? FolderPath = null,
     IReadOnlyList<string>? Colors = null,
+    IReadOnlyList<string>? PinnedColors = null,
+    string ColorFormat = "hex",
     IReadOnlyList<TodoItem>? Todos = null,
     IReadOnlyList<string>? WorldClocks = null,
     int FocusMinutes = 25,
@@ -202,6 +204,7 @@ public sealed record WidgetSettings(
         && EffectiveProfiles.Select(p => p.Name).SequenceEqual(other.EffectiveProfiles.Select(p => p.Name))
         && string.Equals(FolderPath ?? "", other.FolderPath ?? "", StringComparison.Ordinal)
         && (Colors ?? []).SequenceEqual(other.Colors ?? [])
+        && (PinnedColors ?? []).SequenceEqual(other.PinnedColors ?? []) && ColorFormat == other.ColorFormat
         && (Todos ?? []).SequenceEqual(other.Todos ?? [])
         && (WorldClocks ?? []).SequenceEqual(other.WorldClocks ?? [])
         && FocusMinutes == other.FocusMinutes
