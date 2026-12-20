@@ -41,7 +41,7 @@ internal sealed class StandbyWindow : Window
 
     internal static void Open()
     {
-        if (_open is not null || Application.Current is not App app) return;
+        if (_open is not null || Application.Current is not App app || Displays.Read().Length == 0) return;
         var window = new StandbyWindow(app);
         _open = window;
         window.Show();
@@ -96,15 +96,15 @@ internal sealed class StandbyWindow : Window
         Cursor = Cursors.Arrow;
         System.Windows.Automation.AutomationProperties.SetName(this, UiText.Get("StandbyTitle"));
 
-        Style(_date, 0.045, FontWeights.Normal);
-        Style(_hijri, 0.032, FontWeights.Normal, 0.7);
-        Style(_weather, 0.05, FontWeights.SemiBold);
-        Style(_city, 0.024, FontWeights.Normal, 0.7);
-        Style(_prayer, 0.03, FontWeights.SemiBold);
-        Style(_countdown, 0.05, FontWeights.Light);
-        Style(_song, 0.03, FontWeights.SemiBold);
-        Style(_lyric, 0.026, FontWeights.Normal, 0.85);
-        Style(_hint, 0.018, FontWeights.Normal, 0.4);
+        Look(_date, 0.045, FontWeights.Normal);
+        Look(_hijri, 0.032, FontWeights.Normal, 0.7);
+        Look(_weather, 0.05, FontWeights.SemiBold);
+        Look(_city, 0.024, FontWeights.Normal, 0.7);
+        Look(_prayer, 0.03, FontWeights.SemiBold);
+        Look(_countdown, 0.05, FontWeights.Light);
+        Look(_song, 0.03, FontWeights.SemiBold);
+        Look(_lyric, 0.026, FontWeights.Normal, 0.85);
+        Look(_hint, 0.018, FontWeights.Normal, 0.4);
         _time.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding { Source = _ink });
         _hint.Text = UiText.Get("StandbyCloseHint");
         _hint.HorizontalAlignment = HorizontalAlignment.Center;
@@ -179,7 +179,7 @@ internal sealed class StandbyWindow : Window
         }
     }
 
-    private static void Style(TextBlock block, double heightShare, FontWeight weight, double opacity = 1)
+    private static void Look(TextBlock block, double heightShare, FontWeight weight, double opacity = 1)
     {
         block.FontWeight = weight;
         block.Opacity = opacity;

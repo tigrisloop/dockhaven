@@ -34,7 +34,8 @@ Built from `main` at 1.1.9 (tag v1.1.9). Branch `release/1.2.0`.
     - Standby: moving the mouse does not close it (the player buttons would be unreachable); a key, a click, the wheel, losing focus, lock, sleep or a display change close it. Night mode is 22:00-06:00.
     - Clock looks use the existing 12/24-hour and seconds settings; "shadow" for Neon means the glow.
     - Updates: automatic install is on by default and also for all-users installs; Windows' UAC prompt is the consent. The updater only works when the build gets `-p:UpdateRepository=tigrisloop/dockhaven`, and needs public releases there.
-    - Edge docks (top, left, right): per-edge shots are in the `shots` check; code reading found no wrong direction (see the table below for what was seen).
+    - Edge docks (top, left, right): the Genie open/minimize pour was drawn for a bottom dock only; it now turns the window and tile into the bottom picture and back (`WindowEffects.GeniePoint`, tested for all four edges). The dock's own bounce, lift, magnify, marks and the effects layer sit inside the turned dock frame, so they already pointed away from the screen edge; per-edge shots are in the `shots` check.
+    - Auto update: this PC's `settings.json` already has `AutoUpdate: true`, so nothing is migrated; a saved `false` stays `false` (the person's choice).
 
 ## Phase 0 audit
 

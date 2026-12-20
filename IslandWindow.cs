@@ -297,6 +297,9 @@ public sealed class IslandWindow : Window
             var title = string.IsNullOrWhiteSpace(props.Title) ? UiNothing() : props.Title + (string.IsNullOrWhiteSpace(props.Artist) ? "" : " · " + props.Artist);
             _play.Text = playing ? "" : "";
             Show(playing && !string.IsNullOrWhiteSpace(props.Title) ? "♪ " + props.Title : "", title);
+            _songPlaying = playing;
+            if (WantsLyricLine && !string.IsNullOrWhiteSpace(props.Title)) await LoadLyricLines(session, props.Title, props.Artist ?? "", props.AlbumTitle ?? "");
+            else { _lyricLines = []; _lyricKey = null; }
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException) { Show("", UiNothing()); }
     }
