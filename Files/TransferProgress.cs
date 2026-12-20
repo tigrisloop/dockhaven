@@ -101,7 +101,14 @@ internal static class TransferList
         else if (dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished) return; // nothing is left to show it
         else
         {
-            try { dispatcher.Invoke(Apply); }
+            try
+            {
+                // Bounded wait: a dispatcher that is not pumping (a stalled UI, or a test's App whose thread is busy or gone) must not freeze
+                // the copy thread forever. When it never started Apply, take it back and run it here.
+                var operation = dispatcher.InvokeAsync(Apply);
+                if (operation.Wait(TimeSpan.FromSeconds(2)) == DispatcherOperationStatus.Pending && operation.Abort()) Apply();
+                else operation.Wait();
+            }
             catch (OperationCanceledException) { /* the app began shutting down while this waited */ }
         }
     }

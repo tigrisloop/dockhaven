@@ -55,7 +55,8 @@ public class TransferProgressTests
         TransferList.Removed += removed.Add;
         try
         {
-            var end = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+            // Far in the future: the cleanup timer (real clock, runs once an App exists) must never remove these jobs behind the test's back.
+            var end = DateTime.UtcNow.AddYears(10);
             var older = TransferList.Begin(TransferKind.Copy, ["a"], "d");
             var newer = TransferList.Begin(TransferKind.Move, ["b"], "d");
             var active = TransferList.Begin(TransferKind.Copy, ["c"], "d");
