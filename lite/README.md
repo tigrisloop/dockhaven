@@ -73,11 +73,12 @@ The x64 setup and portable executable share the same application payload. Verifi
 
 | Windows edition | Build | VM memory | Result |
 | --- | --- | --- | --- |
+| Windows Embedded Standard 7 SP1 Evaluation | 7601 | 4 GiB | Passed |
 | Windows Embedded 8 Standard Evaluation | 9200 | 2 GiB | Passed |
 | Windows 8.1 Enterprise Evaluation | 9600 | 4 GiB | Passed |
 | Windows 10 Enterprise Evaluation 22H2 | 19045 | 2 GiB | Passed |
 | Windows 11 IoT Enterprise LTSC 2024 Evaluation | 26100 | 2 GiB | Passed |
 
-The Windows Embedded 8 result covers that edition. The standard Windows 8 desktop editions and 32-bit Windows were outside the tested set.
+Windows 7 and 8 were verified on the listed Embedded editions. Standard desktop editions of Windows 7 and 8 and 32-bit Windows were outside the tested set.
 
-Windows Embedded Standard 7 SP1's static check resolved all direct imports in both the portable executable and the installer against its guest DLLs. The desktop lifecycle test is tracked separately.
+A static check also resolved the installer and portable EXE direct imports against the Windows Embedded Standard 7 SP1 guest DLLs.

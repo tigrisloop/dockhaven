@@ -14,20 +14,21 @@ if ((Test-Path $key) -or (Get-Process dockhaven-lite -ErrorAction SilentlyContin
 function Invoke-Checked([string]$Path, [string]$Arguments) {
     $process = Start-Process -FilePath $Path -ArgumentList $Arguments -PassThru -Wait
     if ($process.ExitCode -ne 0) {
-        $details = if (Test-Path -LiteralPath $setupLog) { (Get-Content -LiteralPath $setupLog -Tail 14) -join [Environment]::NewLine }
+        $details = if (Test-Path -LiteralPath $setupLog) { (Get-Content -LiteralPath $setupLog | Select-Object -Last 18) -join [Environment]::NewLine }
         throw "$Path exited with code $($process.ExitCode). $details"
     }
 }
 
-$directory = Join-Path ([IO.Path]::GetTempPath()) ('Dockhaven Lite Setup Test ' + [guid]::NewGuid())
+$directory = Join-Path $env:LOCALAPPDATA ('Programs\Dockhaven Lite Setup Test ' + [guid]::NewGuid())
 $installed = Join-Path $directory 'dockhaven-lite.exe'
 $uninstaller = Join-Path $directory 'unins000.exe'
 $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'Dockhaven Lite\Dockhaven Lite.lnk'
 $testSettings = Join-Path ([IO.Path]::GetTempPath()) ('Dockhaven Lite Settings Test ' + [guid]::NewGuid())
 $oldData = $env:DOCKHAVEN_LITE_DATA
+$uninstallStarted = $false
 $setupLog = Join-Path ([IO.Path]::GetTempPath()) ("Dockhaven-Lite-Setup-" + [guid]::NewGuid() + ".log")
 $setupArguments = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /DIR="' + $directory + '" /LOG="' + $setupLog + '"'
-$removeArguments = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
+$removeArguments = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG="' + $setupLog + '"'
 if (Test-Path -LiteralPath $link) { throw 'The Dockhaven Lite Start menu shortcut already exists.' }
 try {
     $env:DOCKHAVEN_LITE_DATA = $testSettings
@@ -49,7 +50,13 @@ try {
     Invoke-Checked $Setup $setupArguments
     if (([IO.File]::ReadAllText($settingsFile)) -ne $sample) { throw 'Reinstall changed the settings.' }
 
+    $uninstallStarted = $true
     Invoke-Checked $uninstaller $removeArguments
+    # The original uninstaller can exit while its temporary copy removes files.
+    $deadline = [DateTime]::UtcNow.AddSeconds($InteractionTimeoutSeconds)
+    while ((Test-Path -LiteralPath $uninstaller) -and [DateTime]::UtcNow -lt $deadline) {
+        Start-Sleep -Milliseconds 100
+    }
     if ((Test-Path -LiteralPath $installed) -or (Test-Path $key) -or (Test-Path -LiteralPath $link)) {
         throw 'Uninstall left the executable, registration, or shortcut behind.'
     }
@@ -57,8 +64,11 @@ try {
     'Installer checks passed: install, exact payload, shortcut, launch, reinstall, uninstall, settings retained.'
 } finally {
     $env:DOCKHAVEN_LITE_DATA = $oldData
-    if (Test-Path -LiteralPath $uninstaller) { Invoke-Checked $uninstaller $removeArguments }
-    [IO.File]::Delete($setupLog)
+    if (-not $uninstallStarted -and (Test-Path $key) -and (Test-Path -LiteralPath $uninstaller)) {
+        try { Invoke-Checked $uninstaller $removeArguments }
+        catch { Write-Warning "Cleanup failed. $_" }
+    }
+    try { [IO.File]::Delete($setupLog) } catch { Write-Warning "Setup log retained at $setupLog." }
     [IO.File]::Delete((Join-Path $testSettings 'settings.json'))
     if (Test-Path -LiteralPath $testSettings) { [IO.Directory]::Delete($testSettings) }
 }

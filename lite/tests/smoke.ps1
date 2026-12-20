@@ -37,13 +37,13 @@ public static class LiteSmoke {
     public static extern bool CloseHandle(IntPtr handle);
     public static IntPtr LimitMemory(IntPtr process) {
         IntPtr job = CreateJobObject(IntPtr.Zero, null);
-        var limits = new ExtendedLimits();
+        ExtendedLimits limits = new ExtendedLimits();
         limits.Basic.Flags = 0x100 | 0x1000 | 0x2000; // Memory cap, child breakaway and cleanup.
         limits.ProcessMemoryLimit = (UIntPtr)(64u * 1024u * 1024u);
         if (job == IntPtr.Zero) throw new Win32Exception();
         if (!SetInformationJobObject(job, 9, ref limits, (uint)Marshal.SizeOf(limits))
             || !AssignProcessToJobObject(job, process)) {
-            var error = new Win32Exception();
+            Win32Exception error = new Win32Exception();
             CloseHandle(job);
             throw error;
         }
@@ -56,7 +56,7 @@ public static class LiteSmoke {
     [DllImport("user32.dll", CharSet=CharSet.Unicode)]
     static extern int GetWindowText(IntPtr window, System.Text.StringBuilder text, int capacity);
     public static string Text(IntPtr window) {
-        var text = new System.Text.StringBuilder(256);
+        System.Text.StringBuilder text = new System.Text.StringBuilder(256);
         GetWindowText(window, text, text.Capacity);
         return text.ToString();
     }
