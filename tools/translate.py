@@ -2,7 +2,8 @@
 Usage: python tools/translate.py tools/en_keys.json es fr de ...      (full draft of a language)
        python tools/translate.py --missing tools/en_keys.json es fr ...  (only translates keys the file does not have yet)
        python tools/translate.py --plurals tools/en_keys.json ru ...  (only adds missing plural variants to an existing file)
-Placeholders ({0}, {1}) and the word Dockhaven survive. Translations are a starting point: review and correct them (pull requests welcome)."""
+Placeholders ({0}, {1}) and the word Dockhaven survive. Translations are a starting point: review and correct them (pull requests welcome).
+Plural variants are keys "<name>_one", "<name>_few"... next to "<name>_other" (i18next JSON v4). Turkish and Arabic are written by hand and refused here."""
 import json, re, sys, time, urllib.parse, urllib.request, os
 
 SEP = "\n@@\n"
@@ -51,6 +52,7 @@ def finish(text, lang):
     return to_latin(text) if lang == "sr-Latn" else text
 
 SKIP = {"CultureName", "ClockDateFormat", "DeskNumber", "Percent"}  # technical values, never translated
+HAND_WRITTEN = {"tr", "ar"}  # written by hand, never machine translated
 
 # A whole number for each plural category (CLDR rules, Services/PluralRules.cs), used to ask for the word in that form.
 EXAMPLES = {
@@ -89,18 +91,18 @@ def plural_variants(items, lang):
     examples = EXAMPLES.get(lang.split("-")[0], EXAMPLES["default"])
     out = {}
     for key, text in items.items():
-        if not key.endswith(".other") or "{0}" not in text: continue
+        if not key.endswith("_other") or "{0}" not in text: continue
         for category, number in examples.items():
             sample = text.replace("{0}", str(number))
             result = restore(call(protect(sample), lang).strip())
             result = finish(result, lang)
             if len(re.findall(r"(?<!\d)%d(?!\d)" % number, result)) == 1:
-                out[key[:-6] + "." + category] = re.sub(r"(?<!\d)%d(?!\d)" % number, "{0}", result)
+                out[key[:-6] + "_" + category] = re.sub(r"(?<!\d)%d(?!\d)" % number, "{0}", result)
         time.sleep(0.2)
     return out
 
 def mismatches(src, res):
-    return [k for k, v in res.items() if re.findall(r"\{\d+\}", src.get(k.rpartition(".")[0] + ".other" if k.rpartition(".")[2] in ("zero","one","two","few","many") else k, "")) != re.findall(r"\{\d+\}", v)
+    return [k for k, v in res.items() if re.findall(r"\{\d+\}", src.get(k.rpartition("_")[0] + "_other" if k.rpartition("_")[2] in ("zero","one","two","few","many") else k, "")) != re.findall(r"\{\d+\}", v)
             or (BRAND in src.get(k, "") and BRAND not in v)]
 
 if __name__ == "__main__":
@@ -110,10 +112,12 @@ if __name__ == "__main__":
     if only_plurals or only_missing: args = args[1:]
     src = json.load(open(args[0], encoding="utf-8"))
     for lang in args[1:]:
+        if lang in HAND_WRITTEN:
+            print(lang, "is written by hand: skipped"); continue
         path = f"Assets/Lang/{lang}.json"
         if only_missing:
             res = json.load(open(path, encoding="utf-8"))
-            todo = {k: v for k, v in src.items() if k not in res and k not in SKIP}
+            todo = {k: v for k, v in src.items() if k not in res and k not in SKIP and k.rpartition("_")[2] not in ("zero", "one", "two", "few", "many")}
             if todo:
                 added = translate_all(todo, lang)
                 for k in mismatches(src, added): added[k] = src[k]

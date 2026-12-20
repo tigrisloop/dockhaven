@@ -12,4 +12,4 @@ labels: documentation, good first issue
 
 **Better text:**
 
-You can also fix it directly in `Assets/Lang/<code>.json` and open a pull request.
+The quickest way to fix it is on Weblate (<!-- TODO: link once the Weblate project exists -->). You can also fix it directly in `Assets/Lang/<code>.json` and open a pull request; both are fine.

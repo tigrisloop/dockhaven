@@ -5,7 +5,7 @@
 **Files.** `Services/SettingsCatalog.cs` (the list, filtering and matching), `Services/QuickSearchActions.cs` (thin wrapper for Quick Search), `StartMenuWindow.xaml.cs` (`_settings`, `SearchForm`, `Rank`), `Services/ShortcutPolicy.cs` (a catalog target is always allowed, so it can be pinned).
 
 **Invariants.**
-- Names are UiText keys `SetItem_<id>` (Turkish, English, Arabic in code, other languages in `Assets/Lang`). A new item needs its key in `UiText.cs`, `UiText.Arabic.cs`, `tools/en_keys.json` and a `translate.py --missing` run.
+- Names are UiText keys `SetItem_<id>` (English in code, every language in `Assets/Lang`). A new item needs its key in `UiText.cs`, `tools/en_keys.json`, hand-written Turkish and Arabic in `tr.json` and `ar.json`, and a `translate.py --missing` run for the others.
 - A target is either `ms-settings:...` or a file name that is resolved inside the Windows system folder. Nothing from user input is ever run.
 - `Available()` drops pages that need a newer Windows build (`MinBuild`: 22000 = Windows 11) and tools whose file is missing (for example `gpedit.msc` on Home editions).
 - Queries shorter than 2 characters or with no letter or digit find nothing.

@@ -210,7 +210,7 @@ internal sealed class UsbToast : Window
     internal static string BluetoothLine(UsbArrival arrival)
     {
         var (kind, percent) = BluetoothWatcher.ParseDetail(arrival.Detail);
-        var type = UiText.Get("BtKind_" + kind);
+        var type = UiText.Get("BtKind_" + (kind == "other" ? "device" : kind));
         return percent is { } level ? type + "  ·  " + UiText.Format("BtBattery", UiText.Percent(level)) : type;
     }
 

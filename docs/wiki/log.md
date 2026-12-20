@@ -9,3 +9,4 @@
 - 2026-12-15: Phase 3: sun theme, theme files, rules, groups, stacks, scenes, Control Center layout, modern icons; see release notes.
 - 2026-12-15: Phase 4: Workspaces and the declarative plugin SDK; final security pass added to docs/security-review-1.1.8.md.
 - 2026-12-16: Phase 3: MCP server, Ask AI; phone bridge and global menu left out (ADR 0003, global-menu-spike).
+- 2026-12-20: Weblate prep (branch `weblate-prep`): Turkish and Arabic moved to `Assets/Lang/tr.json` and `ar.json`, plural keys renamed to `Name_one`, `tools/en_keys.json` is the one English base with a test, direction from `LanguageInfo.Rtl`; see localization.md.
