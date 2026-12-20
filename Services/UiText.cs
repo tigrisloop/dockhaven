@@ -1638,7 +1638,18 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["MemoFolderReset"] = ("Varsayılan klasöre dön", "Back to the default folder"),
             ["MemoMicBlocked"] = ("Windows mikrofonu engelliyor. Ayarlar > Gizlilik > Mikrofon'da masaüstü uygulamalarına izin verin.", "Windows is blocking the microphone. Allow desktop apps in Settings > Privacy > Microphone."),
             ["MemoOpenPrivacy"] = ("Mikrofon ayarlarını aç", "Open microphone settings"),
-            ["MemoRenameFailed"] = ("Yeniden adlandırılamadı", "Could not rename it")
+            ["MemoRenameFailed"] = ("Yeniden adlandırılamadı", "Could not rename it"),
+            ["CurrencyPickHint"] = ("Para birimine dokun, listeden başkasını seç", "Tap a currency to choose another from the list"),
+            ["CurrencyUpdated"] = ("Kurlar {0} · güncellendi {1}", "Rates of {0} · updated {1}"),
+            ["CurrencyOfflineLast"] = ("Çevrimdışı · son kurlar gösteriliyor ({0}, güncellendi {1})", "Offline · showing the last rates ({0}, updated {1})"),
+            ["CurrencyYourRate"] = ("senin kurun", "your rate"),
+            ["CurrencySetRate"] = ("Kendi kurunu gir", "Set your own rate"),
+            ["CurrencyRateHelp"] = ("Avrupa Merkez Bankası'nın yayımlamadığı paralar için (örneğin IQD). \"senin kurun\" olarak işaretlenir.", "For currencies the European Central Bank does not publish (such as IQD). Marked \"your rate\"."),
+            ["CurrencyRateCode"] = ("Para birimi (3 harf)", "Currency (3 letters)"),
+            ["CurrencyRatePerDollar"] = ("1 USD =", "1 USD ="),
+            ["CurrencyRateSave"] = ("Kaydet", "Save"),
+            ["CurrencyRateRemove"] = ("Kendi kurumu sil", "Remove my rate"),
+            ["CurrencyRateBad"] = ("Üç harfli bir kod ve sıfırdan büyük bir sayı girin", "Enter a 3-letter code and a number above zero")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

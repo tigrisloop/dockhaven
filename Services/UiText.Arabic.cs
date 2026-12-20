@@ -1641,6 +1641,17 @@ public sealed partial class UiText
         ["MemoMicBlocked"] = "ويندوز يمنع الميكروفون. اسمح لتطبيقات سطح المكتب من الإعدادات > الخصوصية > الميكروفون.",
         ["MemoOpenPrivacy"] = "فتح إعدادات الميكروفون",
         ["MemoRenameFailed"] = "تعذّرت إعادة التسمية",
+        ["CurrencyPickHint"] = "اضغط على العملة لاختيار غيرها من القائمة",
+        ["CurrencyUpdated"] = "أسعار {0} · حُدّثت {1}",
+        ["CurrencyOfflineLast"] = "غير متصل · تُعرض آخر الأسعار ({0}، حُدّثت {1})",
+        ["CurrencyYourRate"] = "سعرك",
+        ["CurrencySetRate"] = "أدخل سعرك",
+        ["CurrencyRateHelp"] = "للعملات التي لا ينشرها البنك المركزي الأوروبي (مثل IQD). تُعلَّم بعبارة \"سعرك\".",
+        ["CurrencyRateCode"] = "العملة (3 أحرف)",
+        ["CurrencyRatePerDollar"] = "1 USD =",
+        ["CurrencyRateSave"] = "حفظ",
+        ["CurrencyRateRemove"] = "حذف سعري",
+        ["CurrencyRateBad"] = "أدخل رمزاً من 3 أحرف ورقماً أكبر من الصفر",
     };
 
     internal static string ArabicText(string key) => Arabic[key];

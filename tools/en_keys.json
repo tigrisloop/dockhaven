@@ -1767,5 +1767,16 @@
  "MemoFolderReset": "Back to the default folder",
  "MemoMicBlocked": "Windows is blocking the microphone. Allow desktop apps in Settings > Privacy > Microphone.",
  "MemoOpenPrivacy": "Open microphone settings",
- "MemoRenameFailed": "Could not rename it"
+ "MemoRenameFailed": "Could not rename it",
+ "CurrencyPickHint": "Tap a currency to choose another from the list",
+ "CurrencyUpdated": "Rates of {0} · updated {1}",
+ "CurrencyOfflineLast": "Offline · showing the last rates ({0}, updated {1})",
+ "CurrencyYourRate": "your rate",
+ "CurrencySetRate": "Set your own rate",
+ "CurrencyRateHelp": "For currencies the European Central Bank does not publish (such as IQD). Marked \"your rate\".",
+ "CurrencyRateCode": "Currency (3 letters)",
+ "CurrencyRatePerDollar": "1 USD =",
+ "CurrencyRateSave": "Save",
+ "CurrencyRateRemove": "Remove my rate",
+ "CurrencyRateBad": "Enter a 3-letter code and a number above zero"
 }

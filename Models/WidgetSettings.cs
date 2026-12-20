@@ -107,6 +107,7 @@ public sealed record WidgetSettings(
     IReadOnlyList<AppLink>? AppGroup = null,
     string CurrencyFrom = "USD",
     string CurrencyTo = "TRY",
+    string? CurrencyCustom = null,
     string ProgressKind = "month",
     string? MemoFolder = null,
     string ReminderKind = "water",
@@ -216,6 +217,7 @@ public sealed record WidgetSettings(
         && string.Equals(Note ?? "", other.Note ?? "", StringComparison.Ordinal)
         && (AppGroup ?? []).SequenceEqual(other.AppGroup ?? [])
         && CurrencyFrom == other.CurrencyFrom && CurrencyTo == other.CurrencyTo
+        && string.Equals(CurrencyCustom, other.CurrencyCustom, StringComparison.Ordinal)
         && ProgressKind == other.ProgressKind && string.Equals(MemoFolder, other.MemoFolder, StringComparison.Ordinal)
         && ReminderKind == other.ReminderKind && ReminderMinutes == other.ReminderMinutes
         && CupGoal == other.CupGoal && CupDrink == other.CupDrink && CupsQuietAfter == other.CupsQuietAfter
