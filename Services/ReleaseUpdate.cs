@@ -127,8 +127,13 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
     private static extern uint GetFinalPathNameByHandleW(Microsoft.Win32.SafeHandles.SafeFileHandle file, StringBuilder path,
         uint length, uint flags);
 
+    /// <summary>
+    /// A background (automatic) update is prepared for either kind of install. An all-users install asks Windows for administrator
+    /// approval when its setup starts, so that prompt is the consent; a version that failed (or was refused) is not tried again
+    /// until a newer one is out.
+    /// </summary>
     internal static bool CanPrepare(bool background, InstallScope scope, Version offer, Version? failed) =>
-        !background || (scope == InstallScope.CurrentUser && (failed is null || offer > failed));
+        !background || failed is null || offer > failed;
 
     internal static Task<ReleaseUpdate?> CheckAsync(string repository, Version current, bool installed) =>
         CheckAsync(Client, repository, current, installed);

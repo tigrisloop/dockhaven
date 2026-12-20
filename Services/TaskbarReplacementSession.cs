@@ -612,21 +612,14 @@ public sealed class TaskbarReplacementSession : IDisposable
             return true;
         }
 
-        data.rc = Edge switch
-        {
-            Models.DockEdge.Top => new Rect(monitor.Left, monitor.Top, monitor.Right, monitor.Top + extra),
-            Models.DockEdge.Left => new Rect(monitor.Left, monitor.Top, monitor.Left + extra, monitor.Bottom),
-            Models.DockEdge.Right => new Rect(monitor.Right - extra, monitor.Top, monitor.Right, monitor.Bottom),
-            _ => new Rect(monitor.Left, monitor.Bottom - extra, monitor.Right, monitor.Bottom)
-        };
+        // The same strip maths as the docks on other displays and the top bar (AppBarReservation).
+        var edge = (Dockhaven.Edge)(int)Edge;
+        var area = new Int32Rect((int)monitor.Left, (int)monitor.Top, (int)(monitor.Right - monitor.Left), (int)(monitor.Bottom - monitor.Top));
+        var strip = AppBarReservation.Strip(edge, area, extra);
+        data.rc = new Rect(strip.Left, strip.Top, strip.Right, strip.Bottom);
         SHAppBarMessage(AbmQueryPos, ref data);
-        switch (Edge)
-        {
-            case Models.DockEdge.Top: data.rc.Bottom = data.rc.Top + extra; break;
-            case Models.DockEdge.Left: data.rc.Right = data.rc.Left + extra; break;
-            case Models.DockEdge.Right: data.rc.Left = data.rc.Right - extra; break;
-            default: data.rc.Top = data.rc.Bottom - extra; break;
-        }
+        var settled = AppBarReservation.Settle(edge, ((int)data.rc.Left, (int)data.rc.Top, (int)data.rc.Right, (int)data.rc.Bottom), extra);
+        data.rc = new Rect(settled.Left, settled.Top, settled.Right, settled.Bottom);
         if (_hasReservation && _reservedRect.Left == data.rc.Left && _reservedRect.Top == data.rc.Top
             && _reservedRect.Right == data.rc.Right && _reservedRect.Bottom == data.rc.Bottom)
             return false;

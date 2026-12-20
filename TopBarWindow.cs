@@ -328,34 +328,34 @@ public sealed class TopBarWindow : Window
         ApplyGlass();
     }
 
-    private bool _appBar;
+    private bool _reserve;
+    private Services.AppBarReservation? _reservation;
+
+    /// <summary>The strip the bar covers on the main display, while it is shown.</summary>
+    private Services.AppBarReservation.Spec? ReserveSpec()
+    {
+        if (!_reserve || Handle == 0) return null;
+        var main = Displays.Read().FirstOrDefault(display => display.Primary);
+        if (main.Handle == 0 || !Displays.TryGetAreas(main.Handle, out var monitor, out _)) return null;
+        var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        return new(Edge.Top, monitor, (int)Math.Ceiling((TopGap * 2 + _surface.ActualHeight) * scale));
+    }
 
     /// <summary>
     /// Reserves the strip the bar covers, like the Windows taskbar does: maximized windows start below it instead of
-    /// sliding under it. Removed again when the bar steps aside (full-screen app) or closes.
+    /// sliding under it. Removed again when the bar steps aside (full-screen app) or closes. (The same helper as the docks on other displays.)
     /// </summary>
     private void SyncAppBar(bool on)
     {
-        if (Handle == 0 || (!on && !_appBar)) return;
-        using var explorer = new Services.TrayHost.ExplorerAppBarScope();
-        var data = new AppBarData { Size = Marshal.SizeOf<AppBarData>(), Window = Handle, Edge = 1 /* ABE_TOP */ };
-        if (!on)
+        if (Handle == 0) return;
+        _reserve = on;
+        _reservation ??= new Services.AppBarReservation(this, ReserveSpec);
+        _reservation.Update();
+        if (on && _reservation.Reserved is { } strip)
         {
-            if (_appBar) SHAppBarMessage(1 /* ABM_REMOVE */, ref data);
-            _appBar = false;
-            return;
+            var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+            Top = strip.Y / scale + TopGap - ShadowRoom;
         }
-        if (!_appBar)
-        {
-            SHAppBarMessage(0 /* ABM_NEW */, ref data);
-            _appBar = true;
-        }
-        var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        data.Rect = new NativeRect { Left = 0, Top = 0, Right = (int)Math.Round(SystemParameters.PrimaryScreenWidth * scale), Bottom = (int)Math.Ceiling((TopGap * 2 + _surface.ActualHeight) * scale) };
-        SHAppBarMessage(2 /* ABM_QUERYPOS */, ref data);
-        data.Rect.Bottom = data.Rect.Top + (int)Math.Ceiling((TopGap * 2 + _surface.ActualHeight) * scale);
-        SHAppBarMessage(3 /* ABM_SETPOS */, ref data);
-        Top = data.Rect.Top / scale + TopGap - ShadowRoom;
     }
 
     private void WatchPointer()
@@ -457,14 +457,6 @@ public sealed class TopBarWindow : Window
 
     [DllImport("user32.dll")]
     private static extern int GetSystemMetrics(int index);
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeRect { public int Left, Top, Right, Bottom; }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct AppBarData { public int Size; public nint Window; public uint CallbackMessage, Edge; public NativeRect Rect; public nint Param; }
-
-    [DllImport("shell32.dll")] private static extern nint SHAppBarMessage(uint message, ref AppBarData data);
 
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 

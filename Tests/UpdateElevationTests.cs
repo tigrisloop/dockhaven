@@ -61,9 +61,10 @@ public sealed class UpdateElevationTests
     [InlineData(true, false, "1.1.7", "1.1.6", true)]
     [InlineData(true, false, "1.1.6", null, true)]
     [InlineData(false, false, "1.1.6", "1.1.6", true)]
-    [InlineData(true, true, "1.1.6", null, false)]
+    [InlineData(true, true, "1.1.6", null, true)]    // an all-users install updates by itself too (Windows asks for administrator approval)
+    [InlineData(true, true, "1.1.6", "1.1.6", false)]
     [InlineData(false, true, "1.1.6", null, true)]
-    public void FailedOffersCanBeRetriedManuallyAndAllUsersUpdatesRequireConsent(bool background, bool allUsers,
+    public void FailedOffersCanBeRetriedManuallyAndAllUsersUpdatesAskWindowsForApproval(bool background, bool allUsers,
         string offer, string? failed, bool expected) =>
         Assert.Equal(expected, ReleaseUpdate.CanPrepare(background, allUsers ? InstallScope.AllUsers : InstallScope.CurrentUser,
             Version.Parse(offer), failed is null ? null : Version.Parse(failed)));

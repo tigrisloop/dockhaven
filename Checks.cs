@@ -63,6 +63,14 @@ internal static partial class Checks
             log.WriteLine("PASS all checks.");
             return;
         }
+        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "appbars")
+        {
+            app.Change(() => app.Prefs.AdvancedDock = false);
+            await Task.Delay(1500);
+            await CheckAppBars(app, log);
+            log.WriteLine("PASS all checks.");
+            return;
+        }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "docklayout")
         {
             await CheckDockLayouts(app, log);
@@ -90,6 +98,7 @@ internal static partial class Checks
         await CheckFileTransfers(log);
         await CheckWallpaperClicksPassThrough(log);
         await CheckWorkspaces(app, log);
+        await CheckAppBars(app, log);
         CheckAltTabRules(log);
         if (app.FeatureDock is { } iconDock) CheckIconPack(app, iconDock, log);
         var cases = 0;

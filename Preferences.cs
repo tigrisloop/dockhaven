@@ -26,8 +26,8 @@ internal sealed class Preferences
     public int Size { get; set; } = 42;
     public bool Arabic { get; set; }
     public bool Glass { get; set; } = true;
-    /// <summary>Install new releases without asking (off by default).</summary>
-    public bool AutoUpdate { get; set; }
+    /// <summary>Install new releases without asking (on by default, also for a settings file that never said; switch it off in About).</summary>
+    public bool AutoUpdate { get; set; } = true;
     /// <summary>Tell the user once when a new release appears (on by default).</summary>
     public bool UpdateNotify { get; set; } = true;
     /// <summary>Newest release already announced, so each one is announced once.</summary>

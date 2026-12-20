@@ -83,6 +83,19 @@ internal static partial class Checks
                 await Task.Delay(700);
                 Save(dock.DockSurface, Path.Combine(folder, $"dock-{tag}-{style}.png"), brush: true);
             }
+            // The dock on every edge, with its running marks: the layout is turned to the edge, the marks stay on the screen-edge side.
+            var savedFeatures = app.FeaturePreferences.Current;
+            try
+            {
+                foreach (var edge in new[] { Models.DockEdge.Top, Models.DockEdge.Left, Models.DockEdge.Right })
+                {
+                    app.FeaturePreferences.Save(savedFeatures with { Edge = edge });
+                    await Task.Delay(900);
+                    Save(dock.DockSurface, Path.Combine(folder, $"dock-{tag}-edge-{edge}.png"), brush: true);
+                }
+            }
+            finally { app.FeaturePreferences.Save(savedFeatures); }
+            await Task.Delay(500);
             app.Change(() => { app.Prefs.RecentAppsSection = true; });
             foreach (var window in app.Tracker.Snapshot.Where(w => !before.Contains(w.Handle)).ToList()) NativeWindowTracker.RequestClose(window.Handle);
             await Task.Delay(2500);

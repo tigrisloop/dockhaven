@@ -42,6 +42,7 @@ internal sealed partial class DockWindow : Window
     private TextBlock? _network;
     private ContextMenu? _openMenu;
     private nint _pressedForeground;
+    private AppBarReservation? _reservation;
 
     internal Display Display { get; set; }
     private Preferences Prefs => _app.Prefs;
@@ -99,6 +100,7 @@ internal sealed partial class DockWindow : Window
         Deactivated += (_, _) => { _usingKeyboard = false; StartHide(); };
         IsKeyboardFocusWithinChanged += (_, _) => StartHide();
         _app.Internet.Changed += UpdateNetwork;
+        IsVisibleChanged += (_, _) => Reposition();   // the strip is reserved once the dock is on screen and given back when it is hidden
         AllowDrop = true;
         Drop += OnDrop;
         ContextMenu = new();
@@ -148,11 +150,37 @@ internal sealed partial class DockWindow : Window
         var scale = Math.Max(96u, Displays.MonitorDpi(Display, hwnd)) / 96d;
         var length = _collapsed ? 66 : Math.Max(126, _entries.Length * IconSize + _baseButtons * IconSize + (_showNetwork ? 56 : 0) + 12);
         var depth = _collapsed ? 8 : IconSize + 12;
-        var rect = Displays.Place(Display.Work, DockEdge, scale, length, depth);
+        // Maximized windows stop at this dock: its strip is reserved on this display only, and only while the dock stays out (no auto-hide).
+        _reservation ??= new AppBarReservation(this, ReserveSpec);
+        _reservation.Update();
+        var work = Display.Work;
+        if (_reservation.Reserved is { } strip) work = WithStrip(work, DockEdge, strip);
+        var rect = Displays.Place(work, DockEdge, scale, length, depth);
         if (_laidOut && Displays.Bounds(hwnd) == rect) return;
         Displays.Move(hwnd, rect);
         _laidOut = true;
     }
+
+    internal Edge CurrentEdge => DockEdge;
+    internal bool ReservesStrip => _reservation?.Reserved is not null;
+
+    /// <summary>The strip this dock holds back from maximized windows: the dock's own depth and its gap to the edge, on this display.</summary>
+    private AppBarReservation.Spec? ReserveSpec()
+    {
+        if (_source is null || !AppBarReservation.ShouldReserve(AutoHideOn, IsVisible) || !Displays.TryGetAreas(Display.Handle, out var monitor, out _)) return null;
+        var scale = Math.Max(96u, Displays.MonitorDpi(Display, _source.Handle)) / 96d;
+        var gap = (int)Math.Round(8 * scale);
+        return new AppBarReservation.Spec(DockEdge, monitor, (int)Math.Round((IconSize + 12) * scale) + 2 * gap);
+    }
+
+    /// <summary>The display's work area, grown back out to the outer side of the strip the dock itself reserved (so the dock sits on its own strip).</summary>
+    internal static Int32Rect WithStrip(Int32Rect work, Edge edge, Int32Rect strip) => edge switch
+    {
+        Edge.Top => new(work.X, strip.Y, work.Width, work.Y + work.Height - strip.Y),
+        Edge.Left => new(strip.X, work.Y, work.X + work.Width - strip.X, work.Height),
+        Edge.Right => new(work.X, work.Y, strip.X + strip.Width - work.X, work.Height),
+        _ => new(work.X, work.Y, work.Width, strip.Y + strip.Height - work.Y)
+    };
 
     private void StartHide()
     {
