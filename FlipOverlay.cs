@@ -24,6 +24,8 @@ internal sealed class FlipOverlay : Window
         public readonly AxisAngleRotation3D Yaw = new(new Vector3D(0, 1, 0), 0);
         public readonly TranslateTransform3D Move = new();
         public BitmapSource? Shown;
+        public BitmapSource? Icon;
+        public double Aspect = 1.6; // width over height of the face, the window with its name below it
     }
 
     /// <summary>Program icons for the cards without a picture, by program path (loaded once).</summary>
@@ -35,6 +37,8 @@ internal sealed class FlipOverlay : Window
     private readonly bool _animate = SystemParameters.ClientAreaAnimation &&
         (Application.Current is not App app || app.FeaturePreferences.Current.Animate);
     private readonly Viewport3D _view = new() { ClipToBounds = false };
+    private readonly Model3DGroup _group = new();
+    private readonly AmbientLight _light = new(Colors.White);
     private readonly TextBlock _title = new() { FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 900 };
     private readonly TextBlock _app = new() { FontSize = 14, Foreground = new SolidColorBrush(Color.FromArgb(0xB0, 255, 255, 255)), HorizontalAlignment = HorizontalAlignment.Center };
     private readonly Action<int> _pick;
@@ -79,18 +83,12 @@ internal sealed class FlipOverlay : Window
             return;
         }
 
-        var group = new Model3DGroup();
-        group.Children.Add(new AmbientLight(Colors.White));
-        foreach (var entry in items)
-        {
-            var card = Build(entry);
-            _cards.Add(card);
-            group.Children.Add(card.Model);
-        }
+        foreach (var entry in items) _cards.Add(Build(entry));
         for (var i = 0; i < _cards.Count; i++) Place(_cards[i], i, _cards.Count);
+        SortByDepth();
         RenderOptions.SetBitmapScalingMode(_view, BitmapScalingMode.HighQuality);
         _view.Camera = new PerspectiveCamera(new Point3D(0, 0.25, 4.6), new Vector3D(0, -0.06, -1), new Vector3D(0, 1, 0), 45);
-        _view.Children.Add(new ModelVisual3D { Content = group });
+        _view.Children.Add(new ModelVisual3D { Content = _group });
         var labels = new StackPanel();
         labels.Children.Add(_title);
         labels.Children.Add(_app);
@@ -114,11 +112,12 @@ internal sealed class FlipOverlay : Window
             CompositionTarget.Rendering += Frame;
             // Icons load after the first frame, one card at a time, so opening never waits for them.
             foreach (var card in _cards)
-                if (card.Shown is null && card.Entry.Path is { } path)
+                if (card.Entry.Path is { } path)
                     Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
                     {
-                        if (!IsVisible || card.Shown is not null || GetIcon(path) is not { } icon) return;
-                        card.Model.Material = card.Model.BackMaterial = new DiffuseMaterial(Placeholder(card.Entry, icon));
+                        if (!IsVisible || GetIcon(path) is not { } icon) return;
+                        SetFace(card, card.Entry.Picture, icon);
+                        Place(card, _cards.IndexOf(card), _cards.Count);
                     });
         };
     }
@@ -155,8 +154,6 @@ internal sealed class FlipOverlay : Window
 
     private static Card Build(AltTabSwitcher.Entry entry)
     {
-        var picture = entry.Picture;
-        Brush brush = picture is not null ? Picture(picture) : Placeholder(entry);
         const double w = 0.5;
         var mesh = new MeshGeometry3D
         {
@@ -164,8 +161,8 @@ internal sealed class FlipOverlay : Window
             TextureCoordinates = [new Point(0, 1), new Point(1, 1), new Point(1, 0), new Point(0, 0)],
             TriangleIndices = [0, 1, 2, 0, 2, 3]
         };
-        var material = new DiffuseMaterial(brush); // the far side of the ring shows the window mirrored
-        var card = new Card { Entry = entry, Shown = picture, Model = new GeometryModel3D(mesh, material) { BackMaterial = material } };
+        var card = new Card { Entry = entry, Model = new GeometryModel3D { Geometry = mesh } };
+        SetFace(card, entry.Picture, null);
         var transform = new Transform3DGroup();
         transform.Children.Add(card.Scale);
         transform.Children.Add(new RotateTransform3D(card.Yaw));
@@ -174,40 +171,65 @@ internal sealed class FlipOverlay : Window
         return card;
     }
 
+    /// <summary>Gives the card its face: the window with rounded corners and the app's name below it.</summary>
+    private static void SetFace(Card card, BitmapSource? picture, BitmapSource? icon)
+    {
+        card.Icon = icon ??= card.Icon;
+        var face = Face(card.Entry, picture, icon);
+        var brush = new ImageBrush(face) { Stretch = Stretch.Fill };
+        RenderOptions.SetBitmapScalingMode(brush, BitmapScalingMode.HighQuality); // mipmaps keep it sharp at every card size
+        brush.Freeze();
+        var material = new DiffuseMaterial(brush); // the far side of the ring shows the window mirrored
+        card.Model.Material = card.Model.BackMaterial = material;
+        card.Shown = picture;
+        card.Aspect = (double)face.PixelWidth / face.PixelHeight;
+    }
+
+    private const double FaceWidth = 960, FaceCorner = 28, FaceCaption = 76;
+
+    /// <summary>
+    /// What a card shows: the window's picture (or, with none, the program's icon and the window title on a dark card)
+    /// with rounded corners, then the app's icon and name under it. The corners and the strip under the window are transparent.
+    /// </summary>
+    internal static BitmapSource Face(AltTabSwitcher.Entry entry, BitmapSource? picture, BitmapSource? icon)
+    {
+        var height = picture is { PixelWidth: > 0 } ? FaceWidth * picture.PixelHeight / picture.PixelWidth : FaceWidth / 1.6;
+        height = Math.Clamp(Math.Round(height), 120, FaceWidth * 1.4);
+        var total = (int)(height + FaceCaption);
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            var window = new Rect(0, 0, FaceWidth, height);
+            dc.PushClip(new RectangleGeometry(window, FaceCorner, FaceCorner));
+            if (picture is not null) dc.DrawImage(picture, window);
+            else
+            {
+                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x24, 0x27, 0x33)), null, window);
+                if (icon is not null) dc.DrawImage(icon, new Rect(FaceWidth / 2 - 96, height / 2 - 150, 192, 192));
+                var title = Text(entry.Title, 40, Brushes.White, FaceWidth - 140);
+                dc.DrawText(title, new Point((FaceWidth - title.Width) / 2, height / 2 + 66));
+            }
+            dc.Pop();
+            var name = Text(entry.Process, 34, Brushes.White, FaceWidth - 200);
+            var iconSize = icon is null ? 0 : 44.0;
+            var left = (FaceWidth - name.Width - (icon is null ? 0 : iconSize + 12)) / 2;
+            if (icon is not null) dc.DrawImage(icon, new Rect(left, height + (FaceCaption - iconSize) / 2, iconSize, iconSize));
+            dc.DrawText(name, new Point(left + (icon is null ? 0 : iconSize + 12), height + (FaceCaption - name.Height) / 2));
+        }
+        var bitmap = new RenderTargetBitmap((int)FaceWidth, total, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(visual);
+        bitmap.Freeze();
+        return bitmap;
+
+        static FormattedText Text(string text, double size, Brush brush, double maxWidth) =>
+            new(text, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface("Segoe UI Semibold"), size, brush, 1.0)
+            { MaxTextWidth = maxWidth, MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
+    }
+
     internal static (double Width, double Height) CardSize(int width, int height)
     {
         var aspect = (double)width / height;
         return (Math.Min(aspect, 1.85), Math.Min(1, 1.85 / aspect));
-    }
-
-    /// <summary>The window's picture, sampled with mipmaps so it stays sharp at every card size.</summary>
-    private static ImageBrush Picture(BitmapSource picture)
-    {
-        var brush = new ImageBrush(picture) { Stretch = Stretch.Fill };
-        RenderOptions.SetBitmapScalingMode(brush, BitmapScalingMode.HighQuality);
-        brush.Freeze();
-        return brush;
-    }
-
-    /// <summary>Minimized without a saved picture, or not copyable: the program's large icon and the window title.</summary>
-    private static VisualBrush Placeholder(AltTabSwitcher.Entry entry, BitmapSource? icon = null)
-    {
-        const double width = 960;
-        var content = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        if (icon is not null)
-            content.Children.Add(new Image { Source = icon, Width = 192, Height = 192, Margin = new Thickness(0, 0, 0, 28) });
-        content.Children.Add(new TextBlock
-        {
-            Text = entry.Title, Foreground = Brushes.White, FontSize = 40, MaxWidth = width - 120,
-            TextTrimming = TextTrimming.CharacterEllipsis, HorizontalAlignment = HorizontalAlignment.Center
-        });
-        var card = new Border { Width = width, Height = width / 1.6, CornerRadius = new CornerRadius(42), Background = new SolidColorBrush(Color.FromRgb(0x24, 0x27, 0x33)), Child = content };
-        RenderOptions.SetBitmapScalingMode(card, BitmapScalingMode.HighQuality);
-        card.Measure(new Size(card.Width, card.Height)); // not in a window, so lay it out by hand
-        card.Arrange(new Rect(0, 0, card.Width, card.Height));
-        var brush = new VisualBrush(card);
-        RenderOptions.SetCachingHint(brush, CachingHint.Cache);
-        return brush;
     }
 
     private int? Hit(Point at)
@@ -247,15 +269,25 @@ internal sealed class FlipOverlay : Window
             var card = _cards[i];
             if (card.Entry.Picture is { } picture && picture != card.Shown)
             {
-                card.Shown = picture; // a fresh copy replaces the saved one
-                card.Model.Material = card.Model.BackMaterial = new DiffuseMaterial(Picture(picture));
+                SetFace(card, picture, null); // a fresh copy replaces the saved one
                 Place(card, i, n);
             }
             else if (_pos != previous) Place(card, i, n);
         }
+        if (_pos != previous) SortByDepth();
         var chosen = _cards[(((int)Math.Round(_target) % n) + n) % n].Entry;
         _title.Text = chosen.Title;
         _app.Text = chosen.Process;
+    }
+
+    /// <summary>Far cards first: the transparent corners and name strips of a near card must not hide the cards behind it.</summary>
+    private void SortByDepth()
+    {
+        var ordered = _cards.OrderBy(card => card.Move.OffsetZ).Select(card => card.Model).ToList();
+        if (_group.Children.Count == ordered.Count + 1 && ordered.Select((model, index) => ReferenceEquals(_group.Children[index + 1], model)).All(same => same)) return;
+        _group.Children.Clear();
+        _group.Children.Add(_light);
+        foreach (var model in ordered) _group.Children.Add(model);
     }
 
     private void Place(Card card, int i, int n)
@@ -308,7 +340,7 @@ internal sealed class FlipOverlay : Window
                 break;
             }
         }
-        var size = card.Shown is { } picture ? CardSize(picture.PixelWidth, picture.PixelHeight) : CardSize(16, 10);
+        var size = CardSize((int)Math.Round(card.Aspect * 1000), 1000);
         card.Scale.ScaleX = Math.Max(0.0001, scale * size.Width);
         card.Scale.ScaleY = Math.Max(0.0001, scale * size.Height);
         card.Yaw.Angle = yaw;

@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using System.Windows.Media.Animation;
 using Dockhaven.Services;
@@ -12,7 +13,7 @@ namespace Dockhaven;
 
 internal sealed class AltTabGrid : DockPanel
 {
-    private sealed record Tile(AltTabSwitcher.Entry Entry, Border Frame, Image Preview, StackPanel Placeholder);
+    private sealed record Tile(AltTabSwitcher.Entry Entry, Border Frame, Image Preview, StackPanel Placeholder, Action RoundPreview);
 
     private readonly UniformGrid _cards = new();
     private readonly Grid _area = new();
@@ -166,6 +167,13 @@ internal sealed class AltTabGrid : DockPanel
         };
         text.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
         SetDock(text, Dock.Bottom);
+        var appName = new TextBlock
+        {
+            Text = item.Process, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis,
+            FlowDirection = UiText.Current.FlowDirection, Margin = new Thickness(2, 0, 2, 0)
+        };
+        appName.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+        SetDock(appName, Dock.Bottom);
         var icon = new Image { Width = 40, Height = 40, Visibility = Visibility.Collapsed };
         var placeholder = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         placeholder.Children.Add(icon);
@@ -178,7 +186,16 @@ internal sealed class AltTabGrid : DockPanel
         placeholder.Children.Add(app);
         var preview = new Image { Stretch = Stretch.Uniform };
         RenderOptions.SetBitmapScalingMode(preview, BitmapScalingMode.HighQuality);
-        var content = new DockPanel { Children = { text, new Grid { ClipToBounds = true, Children = { placeholder, preview } } } };
+        // The picture keeps rounded corners: the clip follows the size the picture really takes inside its box.
+        void RoundPreview()
+        {
+            if (preview.Source is not BitmapSource source || preview.ActualWidth <= 0 || source.PixelHeight == 0) return;
+            var fit = Math.Min(preview.ActualWidth / source.PixelWidth, preview.ActualHeight / source.PixelHeight);
+            var (width, height) = (source.PixelWidth * fit, source.PixelHeight * fit);
+            preview.Clip = new RectangleGeometry(new Rect((preview.ActualWidth - width) / 2, (preview.ActualHeight - height) / 2, width, height), 10, 10);
+        }
+        preview.SizeChanged += (_, _) => RoundPreview();
+        var content = new DockPanel { Children = { appName, text, new Grid { ClipToBounds = true, Children = { placeholder, preview } } } };
         button.Content = content;
         var frame = new Border
         {
@@ -186,7 +203,7 @@ internal sealed class AltTabGrid : DockPanel
             Child = button, ClipToBounds = true
         };
         frame.SetResourceReference(Border.BackgroundProperty, "SurfacePopup");
-        _tiles.Add(new Tile(item, frame, preview, placeholder));
+        _tiles.Add(new Tile(item, frame, preview, placeholder, RoundPreview));
         if (item.Picture is null && item.Path is { } path)
             Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
             {
@@ -204,6 +221,7 @@ internal sealed class AltTabGrid : DockPanel
             if (tile.Entry.Picture is not { } picture || picture == tile.Preview.Source) continue;
             tile.Preview.Source = picture;
             tile.Placeholder.Visibility = Visibility.Collapsed;
+            tile.RoundPreview();
         }
     }
 }
