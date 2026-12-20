@@ -5,3 +5,5 @@ Short pages, one per subsystem: what it does, its files, its invariants, known t
 Pages are created as each subsystem is touched: updater, live wallpaper, settings and backups, widgets, Control Center, Quick Search, effects, icons, localization, security.
 
 Starting points: [docs/ARCHITECTURE.md](../ARCHITECTURE.md), [docs/ACCESSIBILITY.md](../ACCESSIBILITY.md).
+
+Pages: [dock-extras-1-2-0.md](dock-extras-1-2-0.md) (the 2026-12-20 batch: appbar helper, lyrics, looks, reminders, color picker, recorder, currency, notifications, Standby, clock looks, updates).

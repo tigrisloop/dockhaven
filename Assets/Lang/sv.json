@@ -7,7 +7,6 @@
  "Settings": "Inställningar",
  "ExtraDockTab": "Dock tillbehör",
  "LiveDockGlass": "Levande dockningsglas",
- "LiveDockGlassHelp": "Suddar ut vad som finns bakom dockan i temat Glas. Medan den är aktiv utesluter skärmdumpar från Windows dockan. Inaktiverad i lågt minnesläge.",
  "Widget_usbeject": "Mata ut USB på ett säkert sätt",
  "WidgetDescription_usbeject": "Välj en flyttbar USB-lagringsenhet för att mata ut den på ett säkert sätt. Visas när en USB-enhet är ansluten.",
  "UsbEjectFailed": "Windows kunde inte mata ut den här enheten. Stäng filer och appar som använder den och försök igen.",

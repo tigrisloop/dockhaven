@@ -7,7 +7,6 @@
  "Settings": "Podešavanja",
  "ExtraDockTab": "Dock ektras",
  "LiveDockGlass": "Staklo za živo pristajanje",
- "LiveDockGlassHelp": "Zamagljuje ono što se nalazi iza priključne stanice u temi Glass. Dok je aktivan, Vindovs snimci ekrana izostavljaju priključnicu. Onemogućeno u režimu male memorije.",
  "Widget_usbeject": "Bezbedno izbaci USB",
  "WidgetDescription_usbeject": "Izaberite prenosivi USB uređaj za skladištenje da biste ga bezbedno izbacili. Prikazuje se kada je USB disk povezan.",
  "UsbEjectFailed": "Vindovs nije mogao da izbaci ovaj disk. Zatvorite datoteke i aplikacije pomoću njega i pokušajte ponovo.",

@@ -7,7 +7,6 @@
  "Settings": "Innstillinger",
  "ExtraDockTab": "Ekstrautstyr til kai",
  "LiveDockGlass": "Levende dockglass",
- "LiveDockGlassHelp": "Slører det som er bak dokken i Glass-temaet. Mens den er aktiv, utelater Windows-skjermbilder dokken. Deaktivert i modus for lavt minne.",
  "Widget_usbeject": "Løs ut USB trygt",
  "WidgetDescription_usbeject": "Velg en flyttbar USB-lagringsenhet for å løse den ut på en sikker måte. Vises når en USB-stasjon er tilkoblet.",
  "UsbEjectFailed": "Windows kunne ikke løse ut denne stasjonen. Lukk filer og apper som bruker den, og prøv igjen.",

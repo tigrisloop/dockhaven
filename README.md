@@ -129,8 +129,17 @@ Buttons, boxes, widget tiles and app icons have names for screen readers such as
 - **Dock click actions**: choose what middle-click and Shift, Ctrl or Alt + click do on an icon (new window, open file location, hide, close).
 - **Ramadan mode**: time to iftar and imsak and the fasting day on the island, with your own dua text. It asks once when Ramadan starts.
 - **Your own azan file** (mp3, wav or m4a).
+- **Music**: lyrics in every language (a local `.lrc` file first, then LRCLIB), word-by-word highlight, a one-line lyric on the card and the island, a timing offset per song, clickable recent songs, and Card, Vinyl or Cassette looks.
+- **Quiet mode and notification styles**: no banners or sound (the Notification Center still collects them) from Control Center, the dock menu, Quick Search, an optional shortcut, a schedule, or by itself while a full-screen app is in front; one-line banners; hide message text.
+- **Standby**: a full-screen clock, weather, next prayer, now playing and lyric line for a charging PC (optional automatic start).
+- **Reminders and tools**: Coffee/Tea time with a daily goal, a color picker with pinned swatches and a contrast check, a voice memo with pause, level and .m4a, and a currency converter that works offline and takes your own rate.
+- **Windows behave**: every dock reserves only its own display's edge, Alt+Tab shows rounded windows with their names, Bluetooth shows paired devices and batteries, and Windows screenshots include the dock.
+- **Updates**: automatic updates are on by default, also for all-users installs (Windows asks for approval).
 
 Everything new is **off until you switch it on** (the click actions use middle-click and Shift+click for "new window" by default). Not in this release: a "recent apps" dock section and the smaller-download work, see the [release notes](docs/release-1.2.0-notes.md).
+
+### Clock styles
+Settings, then the clock options, pick a look and watch the preview: **Flip clock**, **Glass analog**, **Neon** (dimmer at night), **Arabic digits** (Naskh or Kufi font, Arabic-Indic numerals), **Progress ring** (fills with the minutes), **Big hour, small minutes** and **Retro LCD**. Every look has a color, a size, a font and a shadow switch, and follows the 12/24-hour and seconds settings. Animations follow Windows' animation setting and a timer runs once a second only while seconds are shown. Narrator reads the time.
 
 ### Everything else
 - 40 languages, searchable in Settings and shown in their own names: English, Arabic (RTL), Turkish, Spanish, French, German, Portuguese, Russian, Persian (RTL), Urdu (RTL), Hindi, Indonesian, Chinese (Simplified), Japanese, Korean, Chinese (Traditional), Italian, Dutch, Polish, Ukrainian, Vietnamese, Thai, Hebrew (RTL), Malay, Bangla, Tamil, Swedish, Danish, Norwegian Bokmål, Finnish, Czech, Slovak, Romanian, Hungarian, Greek, Bulgarian, Croatian, Serbian (Latin), Slovenian and Lithuanian. **Russian was reviewed by a native speaker ([@aerewjk](https://github.com/aerewjk)); every other language except English, Arabic and Turkish is machine translated and needs native review**; [corrections are welcome](CONTRIBUTING.md#translations).
@@ -219,7 +228,8 @@ The [release workflow](.github/workflows/release.yml) compiles the installer fro
 - The optional **AI limits** widget is off until you allow it in Settings. When on, it only *reads* Claude Code's and OpenCode's local sign-in files and sends that key to its own provider. It never writes to those files.
 - Shared backups are treated as untrusted: restoring one drops scripts, network programs and command lines from shortcuts, and a backup you export leaves out your note text and calendar link.
 - Phone link only accepts connections from your local network, and files sent from a phone that look like programs get `.txt` added.
-- Network requests: Open-Meteo, MET Norway and Aladhan (weather and prayer times for the city you choose), place-name lookup, and GitHub (update checks).
+- Network requests: Open-Meteo, MET Norway and Aladhan (weather and prayer times for the city you choose), place-name lookup, GitHub (update checks), frankfurter.app (currency rates, only while the currency widget is shown), and LRCLIB (the song title and artist, only after you allow lyrics once; nothing is sent while lyrics are off).
+- The dock listens for the Print Screen and Win+Shift+S keys only while live glass is on, to show itself in screenshots. It stores and changes nothing. The optional shortcuts (color picker, quiet mode, Standby) are off until you switch them on.
 - Ask AI and the MCP server are off by default. Ask AI sends only the text you see in its preview, after you click Send, to the address you set; the key is stored encrypted on this PC, bound to that address, and is not in backups. A restored backup never switches either one on.
 - Found a vulnerability? Please read [SECURITY.md](SECURITY.md) and report it privately.
 

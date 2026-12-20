@@ -14,7 +14,7 @@ Report it privately through GitHub: **Security → Report a vulnerability** on t
 ## What Dockhaven does and does not do
 
 - No telemetry, no account, no background uploads.
-- Network use: Open-Meteo, MET Norway and Aladhan (weather and prayer times), place-name lookup, and GitHub (update checks and downloads, verified with SHA-256).
+- Network use: Open-Meteo, MET Norway and Aladhan (weather and prayer times), place-name lookup, and GitHub (update checks and downloads, verified with SHA-256), frankfurter.app (currency rates while that widget is shown) and LRCLIB (song title and artist, only after lyrics are allowed). A low-level keyboard hook that sees only Print Screen and Win+Shift+S runs only while live glass is on; it stores nothing and blocks nothing.
 - It installs a low-level keyboard hook only for Alt+Tab (when the 3D switcher is on) and the volume keys; keystrokes are never stored or sent anywhere.
 - Settings are stored in `%LOCALAPPDATA%\Dockhaven`.
 - Clicking a Windows notification opens its protocol link only for ordinary schemes. Links that run diagnostics, install packages, open remote Office files, search or file paths are refused (`NotificationLinkPolicy`).

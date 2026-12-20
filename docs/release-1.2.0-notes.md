@@ -20,6 +20,21 @@ Built from `main` at 1.1.9 (tag v1.1.9). Branch `release/1.2.0`.
 9. The lens glass check (`CheckLensGlass`) fails on the released 1.1.9 as well on this PC (no frames); I skipped it with `DOCKHAVEN_SKIP_LENS=1`. Cause not found.
 10. Issues: 24 and 8 (Windows 10): the tester has not said which animation fails; nothing to reproduce. Please post: which animation, Windows animation effects on or off, battery saver or high contrast, VM or real PC, and the About diagnostic text. Issue 12: new controls have Automation names and keyboard access (tests pass); a real Narrator pass is on the manual sheet. Issue 14: choose-your-own azan added; no licensed recording can be found by code.
 11. README translations were not regenerated (`docs/readme/source.md` has no version text). Screenshots of themes were not taken.
+12. **Batch of 2026-12-20** (Abbas's list, see `docs/wiki/dock-extras-1-2-0.md`). Choices made without asking, change any of them:
+    - Quick Search web keywords box deleted; the saved list is kept and `g`, `yt`, `w` still work.
+    - Glass quality is always Full Glass (Solid only when transparency is off, high contrast or the battery saver).
+    - GoldenGate masking is a clip to the pack's rounded shape; no tile behind (the older tile version is in git `fd36995`).
+    - Recent songs cannot name an exact track (Windows does not give the URL): a click opens the first YouTube result (or Spotify's search for Spotify).
+    - Lyric offsets live in `lyric-offsets.json`, not in settings, so a backup never carries song names.
+    - Screenshots: a key hook (armed only while live glass is on) drops the capture exclusion for 5 s after Print Screen or Win+Shift+S. Other capture tools may still leave the dock out.
+    - Color "CSS" copy is `color: #rrggbb;`. Color picker, quiet mode and Standby shortcuts are off by default (Alt+Shift+C, Q, S).
+    - Voice memo: rename and delete exist; delete goes to the Recycle Bin. A blocked microphone shows Windows' privacy page. Level uses Core Audio's peak meter.
+    - Currency: your own rate means "1 USD = n CODE" and needs the bank's USD rate.
+    - Quiet mode: "hide message text" applies to the banner and its Narrator name; the Notification Center list stays complete.
+    - Standby: moving the mouse does not close it (the player buttons would be unreachable); a key, a click, the wheel, losing focus, lock, sleep or a display change close it. Night mode is 22:00-06:00.
+    - Clock looks use the existing 12/24-hour and seconds settings; "shadow" for Neon means the glow.
+    - Updates: automatic install is on by default and also for all-users installs; Windows' UAC prompt is the consent. The updater only works when the build gets `-p:UpdateRepository=tigrisloop/dockhaven`, and needs public releases there.
+    - Edge docks (top, left, right): per-edge shots are in the `shots` check; code reading found no wrong direction (see the table below for what was seen).
 
 ## Phase 0 audit
 

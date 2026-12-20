@@ -7,7 +7,7 @@
  "Settings": "Settings",
  "ExtraDockTab": "Dock extras",
  "LiveDockGlass": "Live dock glass",
- "LiveDockGlassHelp": "Blurs what is behind the dock in the Glass theme. While active, Windows screen captures omit the dock. Disabled in low-memory mode.",
+ "LiveDockGlassHelp": "Blurs what is behind the dock in the Glass theme. Screenshots taken with Print Screen or Win+Shift+S include the dock; other capture tools may leave it out. Disabled in low-memory mode.",
  "Widget_usbeject": "Safely eject USB",
  "WidgetDescription_usbeject": "Select a removable USB storage device to eject it safely. Shown when a USB drive is connected.",
  "UsbEjectFailed": "Windows could not eject this drive. Close files and apps using it and try again.",
@@ -1845,5 +1845,7 @@
  "ClockFontMono": "Monospaced",
  "ClockFontSerif": "Serif",
  "ClockShadowLabel": "Clock shadow",
- "ClockPreviewLabel": "Preview"
+ "ClockPreviewLabel": "Preview",
+ "SysCmdAsk_QuietMode": "Switch quiet mode?",
+ "SysCmdAsk_Standby": "Open the Standby screen?"
 }

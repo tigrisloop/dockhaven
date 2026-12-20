@@ -7,7 +7,6 @@
  "Settings": "Nastavenia",
  "ExtraDockTab": "Dokovacie doplnky",
  "LiveDockGlass": "Živé dokovacie sklo",
- "LiveDockGlassHelp": "Rozmaže obsah za dokom v téme Glass. Keď je aktívny, snímky obrazovky systému Windows vynechávajú dok. Deaktivované v režime nedostatku pamäte.",
  "Widget_usbeject": "Bezpečne vysunúť USB",
  "WidgetDescription_usbeject": "Vyberte vymeniteľné úložné zariadenie USB, ktoré chcete bezpečne vysunúť. Zobrazuje sa, keď je pripojená jednotka USB.",
  "UsbEjectFailed": "Systému Windows sa nepodarilo vysunúť túto jednotku. Zatvorte súbory a aplikácie, ktoré ho používajú, a skúste to znova.",

@@ -7,7 +7,6 @@
  "Settings": "Asetukset",
  "ExtraDockTab": "Telakan lisävarusteet",
  "LiveDockGlass": "Live-telakkalasi",
- "LiveDockGlassHelp": "Sumentaa sen, mikä on telakan takana Glass-teemassa. Kun Windows-näytönkaappaukset ovat aktiivisia, telakka jää pois. Ei käytössä vähäisen muistin tilassa.",
  "Widget_usbeject": "Poista USB turvallisesti",
  "WidgetDescription_usbeject": "Valitse irrotettava USB-tallennuslaite poistaaksesi sen turvallisesti. Näkyy, kun USB-asema on kytketty.",
  "UsbEjectFailed": "Windows ei voinut poistaa tätä asemaa. Sulje tiedostot ja sovellukset käyttämällä sitä ja yritä uudelleen.",

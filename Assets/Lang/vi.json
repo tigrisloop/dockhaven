@@ -7,7 +7,6 @@
  "Settings": "Cài đặt",
  "ExtraDockTab": "Tính năng bổ sung của dock",
  "LiveDockGlass": "Kính dock sống",
- "LiveDockGlassHelp": "Làm mờ những gì phía sau dock trong chủ đề Glass. Trong khi hoạt động, ảnh chụp màn hình Windows sẽ bỏ qua dock. Bị tắt ở chế độ bộ nhớ thấp.",
  "Widget_usbeject": "Rút USB an toàn",
  "WidgetDescription_usbeject": "Chọn thiết bị lưu trữ USB có thể tháo rời để tháo nó ra một cách an toàn. Hiển thị khi ổ USB được kết nối.",
  "UsbEjectFailed": "Windows không thể đẩy ổ đĩa này ra. Đóng các tập tin và ứng dụng đang sử dụng nó rồi thử lại.",

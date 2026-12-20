@@ -7,7 +7,6 @@
  "Settings": "tetapan",
  "ExtraDockTab": "Tambahan dok",
  "LiveDockGlass": "Kaca dok hidup",
- "LiveDockGlassHelp": "Mengaburkan perkara di belakang dok dalam tema Kaca. Semasa aktif, tangkapan skrin Windows abaikan dok. Dilumpuhkan dalam mod memori rendah.",
  "Widget_usbeject": "Keluarkan USB dengan selamat",
  "WidgetDescription_usbeject": "Pilih peranti storan USB boleh tanggal untuk mengeluarkannya dengan selamat. Ditunjukkan apabila pemacu USB disambungkan.",
  "UsbEjectFailed": "Windows tidak dapat mengeluarkan pemacu ini. Tutup fail dan apl menggunakannya dan cuba lagi.",

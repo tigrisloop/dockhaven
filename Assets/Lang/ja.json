@@ -7,7 +7,6 @@
  "Settings": "設定",
  "ExtraDockTab": "ドックのエクストラ",
  "LiveDockGlass": "ライブドックガラス",
- "LiveDockGlassHelp": "Glass テーマのドックの背後にあるものをぼかします。アクティブな間、Windows の画面キャプチャではドックが省略されます。低メモリモードでは無効になります。",
  "Widget_usbeject": "USBを安全に取り出す",
  "WidgetDescription_usbeject": "安全に取り出すには、リムーバブル USB ストレージ デバイスを選択してください。 USBドライブが接続されている場合に表示されます。",
  "UsbEjectFailed": "Windows はこのドライブを取り出すことができませんでした。それを使用しているファイルとアプリを閉じて、もう一度試してください。",

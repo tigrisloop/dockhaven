@@ -7,7 +7,6 @@
  "Settings": "postavke",
  "ExtraDockTab": "Dock extras",
  "LiveDockGlass": "Live dock staklo",
- "LiveDockGlassHelp": "Zamućuje ono što je iza priključne stanice u temi Staklo. Dok su aktivne, snimke zaslona sustava Windows izostavljaju dock. Onemogućeno u načinu rada s malo memorije.",
  "Widget_usbeject": "Sigurno izbacite USB",
  "WidgetDescription_usbeject": "Odaberite prijenosni USB uređaj za pohranu da biste ga sigurno izbacili. Prikazuje se kada je priključen USB pogon.",
  "UsbEjectFailed": "Windows nije mogao izbaciti ovaj pogon. Zatvorite datoteke i aplikacije koje ga koriste i pokušajte ponovno.",

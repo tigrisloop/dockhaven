@@ -118,7 +118,7 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["Settings"] = ("Ayarlar", "Settings"),
             ["ExtraDockTab"] = ("Dock ekleri", "Dock extras"),
             ["LiveDockGlass"] = ("Canlı cam", "Live dock glass"),
-            ["LiveDockGlassHelp"] = ("Cam temasında dock arkasındaki ekranı yumuşatır. Etkin olduğunda Windows ekran yakalamalarında dock görünmez. Düşük bellek modunda kapalıdır.", "Blurs what is behind the dock in the Glass theme. While active, Windows screen captures omit the dock. Disabled in low-memory mode."),
+            ["LiveDockGlassHelp"] = ("Cam temasında dock arkasındaki ekranı yumuşatır. Print Screen veya Win+Shift+S ile alınan ekran görüntülerinde dock görünür; diğer yakalama araçları dock'u göstermeyebilir. Düşük bellek modunda kapalıdır.", "Blurs what is behind the dock in the Glass theme. Screenshots taken with Print Screen or Win+Shift+S include the dock; other capture tools may leave it out. Disabled in low-memory mode."),
             ["Widget_usbeject"] = ("USB aygıtını çıkar", "Safely eject USB"),
             ["WidgetDescription_usbeject"] = ("Çıkarılabilir USB depolama aygıtlarını listeler. USB sürücü takılıyken görünür.", "Select a removable USB storage device to eject it safely. Shown when a USB drive is connected."),
             ["UsbEjectFailed"] = ("Windows aygıtı çıkaramadı. Aygıtı kullanan dosyaları ve uygulamaları kapatıp tekrar deneyin.", "Windows could not eject this drive. Close files and apps using it and try again."),
@@ -1716,7 +1716,9 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["ClockFontMono"] = ("Sabit aralıklı", "Monospaced"),
             ["ClockFontSerif"] = ("Serif", "Serif"),
             ["ClockShadowLabel"] = ("Saat gölgesi", "Clock shadow"),
-            ["ClockPreviewLabel"] = ("Önizleme", "Preview")
+            ["ClockPreviewLabel"] = ("Önizleme", "Preview"),
+            ["SysCmdAsk_QuietMode"] = ("Sessiz mod değiştirilsin mi?", "Switch quiet mode?"),
+            ["SysCmdAsk_Standby"] = ("Bekleme ekranı açılsın mı?", "Open the Standby screen?")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

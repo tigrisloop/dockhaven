@@ -7,7 +7,6 @@
  "Settings": "Impostazioni",
  "ExtraDockTab": "Dock extra",
  "LiveDockGlass": "Vetro del dock dal vivo",
- "LiveDockGlassHelp": "Sfoca ciò che si trova dietro il dock nel tema Vetro. Mentre sono attive, le acquisizioni dello schermo di Windows omettono il dock. Disabilitato in modalità memoria insufficiente.",
  "Widget_usbeject": "Espulsione sicura dell'USB",
  "WidgetDescription_usbeject": "Seleziona un dispositivo di archiviazione USB rimovibile per espellerlo in modo sicuro. Visualizzato quando è collegata un'unità USB.",
  "UsbEjectFailed": "Windows non è riuscito a espellere questa unità. Chiudi i file e le app che lo utilizzano e riprova.",

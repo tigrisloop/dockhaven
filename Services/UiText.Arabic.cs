@@ -687,7 +687,7 @@ public sealed partial class UiText
         ["DockGlassSetting"] = "الزجاج المموّه",
         ["DockGlassSettingHelp"] = "استخدم تأثير الزجاج في نمط الشريط الزجاجي.",
         ["LiveDockGlass"] = "زجاج حي",
-        ["LiveDockGlassHelp"] = "يموّه سطح المكتب والنوافذ خلف الشريط الزجاجي. يُستثنى الشريط من لقطات شاشة ويندوز أثناء تشغيل التأثير. يتوقّف في وضع الذاكرة المنخفضة.",
+        ["LiveDockGlassHelp"] = "يموّه سطح المكتب والنوافذ خلف الشريط الزجاجي. يظهر الشريط في لقطات الشاشة بمفتاح Print Screen أو Win+Shift+S؛ وقد تُخفيه أدوات التقاط أخرى. يتوقّف في وضع الذاكرة المنخفضة.",
         ["DockEffect"] = "مؤثّر الشريط",
         ["DockEffectOff"] = "إيقاف",
         ["DockEffectSnow"] = "ثلج",
@@ -1719,6 +1719,8 @@ public sealed partial class UiText
         ["ClockFontSerif"] = "سيريف",
         ["ClockShadowLabel"] = "ظل الساعة",
         ["ClockPreviewLabel"] = "معاينة",
+        ["SysCmdAsk_QuietMode"] = "هل تريد تبديل الوضع الهادئ؟",
+        ["SysCmdAsk_Standby"] = "هل تريد فتح شاشة الاستعداد؟",
     };
 
     internal static string ArabicText(string key) => Arabic[key];

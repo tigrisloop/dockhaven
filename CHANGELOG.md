@@ -11,8 +11,25 @@
 - Choose your own azan file (issue 14).
 - Optional recent apps section on the dock (up to 3 closed programs).
 - `tools/release-gate.ps1`, `tools/perf-probe.ps1`, `tools/add_strings.py`, `tools/subset_fonts.py` for developers.
+- Lyrics for songs in every language (local `.lrc` first, then LRCLIB), word-by-word highlight, a one-line lyric on the music card and optionally the island, per-song timing offset, animated line changes, and clickable recent songs. New installs start with lyrics off and ask once.
+- Player looks for the music card and desktop widget: Card, Vinyl and Cassette.
+- 10 more dock effects, and open and close animation styles (genie, zoom, fade, slide, flip, ripple) in Settings, Dock Extras.
+- Alt+Tab shows each window with rounded corners and the app name under it.
+- Control Center Bluetooth lists paired devices with their battery, searches nearby devices and pairs.
+- One appbar helper: maximized windows stop at each display's own dock, and the top bar uses the same code.
+- Coffee / Tea time reminder with a daily cup goal ("2/4" on the tile), and a shared daily counter with water.
+- Color picker: HEX, RGB, HSL and CSS copy, an optional Alt+Shift+C shortcut, 12 pinned colors, WCAG contrast.
+- Voice memo: .m4a through Windows (.wav when that is not possible), pause, time and level on the tile, rename, delete to the Recycle Bin, folder choice.
+- Currency: any pair of the bank's currencies, last-updated time, last rates offline, and your own rate for currencies the bank lacks (IQD…).
+- Notifications: one-line banner style, quiet mode (Control Center, dock menu, Quick Search, optional Alt+Shift+Q, schedule, automatic in full screen), hide message text, a moon on the island.
+- Standby screen with the clock, weather, next prayer, now playing and the lyric line; optional shortcut and optional automatic start when charging and idle.
+- Clock looks: flip, glass analog, neon, Arabic digits, progress ring, minimal and retro LCD, with color, size, font and shadow.
+- Automatic updates are on by default, also for all-users installs.
 
 ### Changed after testing
+- Settings: the Quick Search web keywords box was removed (g, yt and w still work), "Reset settings" moved to About, and the glass quality choice was removed (always Full Glass; solid only with transparency off, high contrast or the battery saver). "Add widgets…" left the dock menu.
+- Windows screenshots (Print Screen, Win+Shift+S) now include the dock while live glass is on.
+- Programs the GoldenGate pack does not cover get its rounded shape in the dock, Start menu, app grid and Alt+Tab.
 - The per-app speaker badge was removed (Abbas: not wanted).
 - Refined GoldenGate window controls and app icons, categorized menus and Settings, and removed Stage Mode, Voice Control, Radial Menu and notification replies.
 - GoldenGate and GoldenGateDark follow the effective theme across the dock and app surfaces. The full-color app art is deduplicated and includes the Start icon, with Big Sur as a fallback and custom icons taking precedence. Unmatched app artwork uses transparent edges.

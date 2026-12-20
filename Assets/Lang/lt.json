@@ -7,7 +7,6 @@
  "Settings": "Nustatymai",
  "ExtraDockTab": "Dokų priedai",
  "LiveDockGlass": "Gyvas doko stiklas",
- "LiveDockGlassHelp": "Sulieja tai, kas yra už doko stiklo temoje. Kol veikia, „Windows“ ekrano fiksacijose nėra doko. Išjungta mažai atminties režimu.",
  "Widget_usbeject": "Saugiai išimkite USB",
  "WidgetDescription_usbeject": "Pasirinkite išimamą USB atmintinę, kad ją saugiai išimtumėte. Rodoma, kai prijungtas USB diskas.",
  "UsbEjectFailed": "„Windows“ negalėjo išimti šio disko. Naudodami jį uždarykite failus ir programas ir bandykite dar kartą.",

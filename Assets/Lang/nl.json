@@ -7,7 +7,6 @@
  "Settings": "Instellingen",
  "ExtraDockTab": "Dock-extra's",
  "LiveDockGlass": "Levend dokglas",
- "LiveDockGlassHelp": "Vervaagt wat zich achter het dock bevindt in het thema Glas. Terwijl actief, laten Windows-schermopnamen het dock achterwege. Uitgeschakeld in modus met weinig geheugen.",
  "Widget_usbeject": "USB veilig uitwerpen",
  "WidgetDescription_usbeject": "Selecteer een verwijderbaar USB-opslagapparaat om het veilig uit te werpen. Wordt weergegeven wanneer een USB-station is aangesloten.",
  "UsbEjectFailed": "Windows kon deze schijf niet uitwerpen. Sluit bestanden en apps die deze gebruiken en probeer het opnieuw.",

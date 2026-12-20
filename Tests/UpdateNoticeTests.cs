@@ -5,11 +5,11 @@ namespace Dockhaven.Tests;
 public class UpdateNoticeTests
 {
     [Fact]
-    public void Defaults_notify_on_autoinstall_off()
+    public void Defaults_notify_and_autoinstall_on()
     {
         var prefs = new Preferences();
         Assert.True(prefs.UpdateNotify);
-        Assert.False(prefs.AutoUpdate);
+        Assert.True(prefs.AutoUpdate);   // automatic updates are on by default (the person can turn them off)
     }
 
     [Fact]

@@ -7,7 +7,6 @@
  "Settings": "Ustawienia",
  "ExtraDockTab": "Dodatki dokujące",
  "LiveDockGlass": "Szkło doku na żywo",
- "LiveDockGlassHelp": "Rozmywa to, co znajduje się za stacją dokującą w motywie Szkło. Gdy jest aktywny, zrzuty ekranu systemu Windows pomijają stację dokującą. Wyłączone w trybie małej ilości pamięci.",
  "Widget_usbeject": "Bezpiecznie odłącz USB",
  "WidgetDescription_usbeject": "Wybierz wymienne urządzenie pamięci masowej USB, aby je bezpiecznie wysunąć. Wyświetlany, gdy podłączony jest dysk USB.",
  "UsbEjectFailed": "System Windows nie mógł wysunąć tego dysku. Zamknij używające go pliki i aplikacje i spróbuj ponownie.",

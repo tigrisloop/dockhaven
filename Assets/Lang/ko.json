@@ -7,7 +7,6 @@
  "Settings": "설정",
  "ExtraDockTab": "도킹 추가 기능",
  "LiveDockGlass": "라이브 도크 유리",
- "LiveDockGlassHelp": "Glass 테마에서 도크 뒤에 있는 것을 흐리게 합니다. 활성화된 동안 Windows 화면 캡처에서는 도크가 생략됩니다. 메모리 부족 모드에서는 비활성화됩니다.",
  "Widget_usbeject": "안전하게 USB 꺼내기",
  "WidgetDescription_usbeject": "안전하게 꺼내려면 이동식 USB 저장 장치를 선택하세요. USB 드라이브가 연결되면 표시됩니다.",
  "UsbEjectFailed": "Windows에서 이 드라이브를 꺼낼 수 없습니다. 이를 사용하는 파일과 앱을 닫고 다시 시도하세요.",

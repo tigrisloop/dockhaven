@@ -7,7 +7,6 @@
  "Settings": "設定",
  "ExtraDockTab": "碼頭附加功能",
  "LiveDockGlass": "現場碼頭玻璃",
- "LiveDockGlassHelp": "模糊 Glass 主題中碼頭後面的內容。當活動時，Windows 螢幕截圖會忽略擴充座。在低記憶體模式下禁用。",
  "Widget_usbeject": "安全彈出 USB",
  "WidgetDescription_usbeject": "選擇可移動 USB 儲存裝置以將其安全彈出。連接 USB 隨身碟時顯示。",
  "UsbEjectFailed": "Windows 無法彈出該磁碟機。關閉使用它的文件和應用程序，然後重試。",

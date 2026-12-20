@@ -7,7 +7,6 @@
  "Settings": "nastavitve",
  "ExtraDockTab": "Priključni dodatki",
  "LiveDockGlass": "Live dock steklo",
- "LiveDockGlassHelp": "Zamegli tisto, kar je za dokom v temi Glass. Ko so aktivni, zajem zaslona Windows izpusti dok. Onemogočeno v načinu z malo pomnilnika.",
  "Widget_usbeject": "Varno izvrzite USB",
  "WidgetDescription_usbeject": "Izberite izmenljivo pomnilniško napravo USB, da jo varno izvržete. Prikazano, ko je priključen pogon USB.",
  "UsbEjectFailed": "Windows ni mogel izvreči tega pogona. Zaprite datoteke in aplikacije, ki ga uporabljajo, in poskusite znova.",

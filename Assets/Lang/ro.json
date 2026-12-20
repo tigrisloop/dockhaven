@@ -7,7 +7,6 @@
  "Settings": "Setări",
  "ExtraDockTab": "Suplimente de andocare",
  "LiveDockGlass": "Sticla de andocare live",
- "LiveDockGlassHelp": "Estompează ceea ce se află în spatele andocului în tema Glass. În timp ce sunt active, capturile de ecran din Windows omit dock-ul. Dezactivat în modul memorie scăzută.",
  "Widget_usbeject": "Scoateți USB în siguranță",
  "WidgetDescription_usbeject": "Selectați un dispozitiv de stocare USB detașabil pentru a-l scoate în siguranță. Afișat când este conectată o unitate USB.",
  "UsbEjectFailed": "Windows nu a putut scoate această unitate. Închideți fișierele și aplicațiile care le folosesc și încercați din nou.",

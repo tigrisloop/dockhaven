@@ -7,7 +7,6 @@
  "Settings": "Beállítások elemre",
  "ExtraDockTab": "Dokk extrák",
  "LiveDockGlass": "Élő dokkoló üveg",
- "LiveDockGlassHelp": "Elhomályosítja azt, ami az Üveg téma dokkolója mögött van. Amíg aktív, a Windows képernyőfelvételei kihagyják a dokkolót. Kevés memória módban letiltva.",
  "Widget_usbeject": "Biztonságosan vegye ki az USB-t",
  "WidgetDescription_usbeject": "Válasszon ki egy cserélhető USB-tárolóeszközt a biztonságos eltávolításhoz. USB-meghajtó csatlakoztatásakor jelenik meg.",
  "UsbEjectFailed": "A Windows nem tudta kivenni ezt a meghajtót. Zárja be a fájlokat és alkalmazásokat ezzel, majd próbálja újra.",
