@@ -30,6 +30,7 @@ public sealed partial class ControlCenter
     private void ToggleNetworks()
     {
         _showNetworks = !_showNetworks;
+        if (_showNetworks) { _showBluetooth = false; StopBluetoothSearch(); }
         _passwordFor = null;
         _joinMessage = null;
         Rebuild(key => key == "networks" ? new Origin("top") : null);
@@ -40,7 +41,12 @@ public sealed partial class ControlCenter
     {
         _editing = false;
         _showNetworks = false;
-        if (_bluetoothMenu is { } menu) menu.IsOpen = false;
+        _showBluetooth = false;
+        _paired = null;
+        _nearby = [];
+        _searchedOnce = false;
+        _pairing = _bluetoothMessage = null;
+        StopBluetoothSearch();
         if (_powerModes is { } modes) modes.IsOpen = false;
         _passwordFor = null;
         _joinMessage = null;

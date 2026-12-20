@@ -68,6 +68,101 @@ public static partial class BluetoothBatteries
             .OrderBy(device => device.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
     }
 
+    internal sealed record PairedDevice(string Name, bool Connected, int? Percent, string Kind);
+
+    /// <summary>One device as Windows lists it: classic and low-energy entries of one gadget share an address.</summary>
+    internal readonly record struct Listed(string Name, string Address, bool Connected);
+
+    /// <summary>Joins the classic and low-energy entries of one device (same address), connected first, then by name.</summary>
+    internal static IReadOnlyList<PairedDevice> Merge(IEnumerable<Listed> listed, IReadOnlyDictionary<string, int> levels)
+    {
+        var byAddress = new Dictionary<string, Listed>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in listed)
+        {
+            if (string.IsNullOrWhiteSpace(item.Name) || IsLocalDevice(item.Name.Trim())) continue;
+            var key = item.Address.Length > 0 ? item.Address : item.Name.Trim();
+            byAddress[key] = byAddress.TryGetValue(key, out var known)
+                ? known with { Connected = known.Connected || item.Connected }
+                : item with { Name = item.Name.Trim() };
+        }
+        return byAddress.Select(pair => new PairedDevice(pair.Value.Name, pair.Value.Connected,
+                levels.TryGetValue(pair.Key, out var percent) ? percent : null, KindOf(pair.Value.Name, "")))
+            .OrderByDescending(device => device.Connected).ThenBy(device => device.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
+    }
+
+    private const string ProtocolFilter = "(System.Devices.Aep.ProtocolId:=\"{e0cbf06c-cd8b-4647-bb8a-263b43f0f974}\" OR System.Devices.Aep.ProtocolId:=\"{bb7bb05e-5972-42b5-94fc-76eaa7084d49}\")";
+    private const string AepConnected = "System.Devices.Aep.IsConnected", AepAddress = "System.Devices.Aep.DeviceAddress";
+
+    /// <summary>Every device paired with this PC, connected or not, with the battery level Windows knows. Read on request only.</summary>
+    internal static async Task<IReadOnlyList<PairedDevice>> ReadPairedAsync()
+    {
+        var listed = new List<Listed>();
+        foreach (var device in await DeviceInformation.FindAllAsync(ProtocolFilter + " AND System.Devices.Aep.IsPaired:=System.StructuredQueryType.Boolean#True",
+                     [AepConnected, AepAddress], DeviceInformationKind.AssociationEndpoint))
+        {
+            var address = device.Properties.TryGetValue(AepAddress, out var a) && a is string text ? text.Replace(":", "").ToUpperInvariant() : "";
+            listed.Add(new Listed(device.Name ?? "", address, device.Properties.TryGetValue(AepConnected, out var c) && c is true));
+        }
+        var levels = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            foreach (var node in await BatteryNodesAsync())
+                if (node.Properties.TryGetValue(InstanceKey, out var instance) && instance is string id && AddressOfInstance(id) is { } address &&
+                    node.Properties.TryGetValue(BatteryKey, out var value) && value is byte percent && percent <= 100)
+                    levels.TryAdd(address, percent);
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or UnauthorizedAccessException)
+        {
+            AppLog.Write($"Bluetooth battery levels: {ex.Message}");
+        }
+        return Merge(listed, levels);
+    }
+
+    internal sealed record Nearby(string Id, string Name);
+
+    /// <summary>Looks for devices that are not paired yet for <paramref name="duration"/> (Windows scans only while a watcher runs).</summary>
+    internal static async Task<IReadOnlyList<Nearby>> SearchNearbyAsync(TimeSpan duration, CancellationToken cancel)
+    {
+        var found = new Dictionary<string, Nearby>(StringComparer.OrdinalIgnoreCase);
+        var watcher = DeviceInformation.CreateWatcher(ProtocolFilter + " AND System.Devices.Aep.IsPaired:=System.StructuredQueryType.Boolean#False",
+            [AepAddress], DeviceInformationKind.AssociationEndpoint);
+        watcher.Added += (_, device) =>
+        {
+            if (string.IsNullOrWhiteSpace(device.Name)) return; // unnamed advertisements are not something to pair by hand
+            var key = device.Properties.TryGetValue(AepAddress, out var a) && a is string text ? text.Replace(":", "").ToUpperInvariant() : device.Id;
+            lock (found) found.TryAdd(key, new Nearby(device.Id, device.Name.Trim()));
+        };
+        watcher.Start();
+        try { await Task.Delay(duration, cancel); }
+        catch (OperationCanceledException) { }
+        finally
+        {
+            try
+            {
+                if (watcher.Status is DeviceWatcherStatus.Started or DeviceWatcherStatus.EnumerationCompleted) watcher.Stop();
+            }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException) { }
+        }
+        lock (found) return found.Values.OrderBy(device => device.Name, StringComparer.CurrentCultureIgnoreCase).Take(12).ToArray();
+    }
+
+    /// <summary>Pairs with a device found by <see cref="SearchNearbyAsync"/>; false when Windows could not (it may need its own settings page).</summary>
+    internal static async Task<bool> PairAsync(string id)
+    {
+        try
+        {
+            var info = await DeviceInformation.CreateFromIdAsync(id, [], DeviceInformationKind.AssociationEndpoint);
+            if (!info.Pairing.CanPair) return info.Pairing.IsPaired;
+            var result = await info.Pairing.PairAsync();
+            return result.Status is DevicePairingResultStatus.Paired or DevicePairingResultStatus.AlreadyPaired;
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or UnauthorizedAccessException or ArgumentException)
+        {
+            AppLog.Write($"Bluetooth pairing: {ex.Message}");
+            return false;
+        }
+    }
+
     internal static bool IsLocalDevice(string name) =>
         name.Equals("This PC", StringComparison.OrdinalIgnoreCase) ||
         name.Equals(Environment.MachineName, StringComparison.OrdinalIgnoreCase);

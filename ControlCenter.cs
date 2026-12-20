@@ -102,7 +102,7 @@ public sealed partial class ControlCenter : EdgePanel
     /// <summary>Redraws while open, but never under a slider being dragged (that would drop the drag).</summary>
     private void Refresh()
     {
-        if (!IsOpen || _bluetoothMenu?.IsOpen == true || _powerModes?.IsOpen == true) return;
+        if (!IsOpen || _powerModes?.IsOpen == true) return;
         if (_passwordBox is { IsKeyboardFocusWithin: true }) return; // a password being typed is never wiped away
         if (Mouse.Captured is DependencyObject held && Cards.IsAncestorOf(held))
         {
@@ -135,8 +135,11 @@ public sealed partial class ControlCenter : EdgePanel
             radios.Children.Add(RadioRow(_radios.WifiOn ? "IconWifi" : "IconWifiOff", "Wi-Fi", network, _radios.WifiOn, () => _radios.ToggleWifiAsync(), _radios.WifiOn ? ToggleNetworks : null));
         }
         if (_radios.HasBluetooth)
+        {
+            if (!_radios.BluetoothOn) _showBluetooth = false;
             radios.Children.Add(RadioRow(_radios.BluetoothOn ? "IconBluetooth" : "IconBluetoothOff", "Bluetooth", UiText.Get(_radios.BluetoothOn ? "QcOn" : "QcOff"), _radios.BluetoothOn, () => _radios.ToggleBluetoothAsync(),
-                iconAction: ShowBluetoothDevices));
+                _radios.BluetoothOn ? ToggleBluetoothList : null));
+        }
         if (radios.Children.Count == 0)
             radios.Children.Add(RadioRow("IconWifi", UiText.Get("CcNetwork"), RadioControls.CurrentNetworkName() ?? UiText.Get("QcNotConnected"), true, null, ToggleNetworks));
         var left = Glass(radios, new Thickness(12, 10, 10, 10), 16, Half);
@@ -150,6 +153,7 @@ public sealed partial class ControlCenter : EdgePanel
         top.Children.Add(right);
         Cards.Children.Add(top);
         if (_showNetworks) Cards.Children.Add(Keyed("networks", NetworksCard()));
+        if (_showBluetooth) Cards.Children.Add(Keyed("bluetooth", BluetoothCard()));
 
         var cards = new Dictionary<string, FrameworkElement> { ["volume"] = VolumeCard() };
         var battery = BatteryStatus.Read();
@@ -300,7 +304,7 @@ public sealed partial class ControlCenter : EdgePanel
 
     private ContextMenu? _powerModes;
     protected override bool IsMouseOverOwnedPopup =>
-        _bluetoothMenu is { IsOpen: true, IsMouseOver: true } || _powerModes is { IsOpen: true, IsMouseOver: true };
+        _powerModes is { IsOpen: true, IsMouseOver: true };
 
     private FrameworkElement PowerTile()
     {

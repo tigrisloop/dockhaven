@@ -1546,6 +1546,19 @@ public sealed partial class UiText
         ["RecentAppsForget"] = "إزالة من التطبيقات الأخيرة",
         ["MacIconPack"] = "حزمة أيقونات GoldenGate",
         ["MacIconPackHelp"] = "تعرض البرامج المعروفة أيقونتها بنمط GoldenGate ذات الزوايا المستديرة في الشريط. عند الإيقاف تعرض البرامج أيقونتها الأصلية. الأيقونة التي اخترتها بنفسك لها الأولوية دائمًا.",
+        ["BtPaired"] = "الأجهزة المقترنة",
+        ["BtNoPaired"] = "لا توجد أجهزة مقترنة",
+        ["BtConnected"] = "متصل",
+        ["BtNotConnected"] = "غير متصل",
+        ["BtSearch"] = "البحث عن أجهزة",
+        ["BtSearching"] = "جارٍ البحث…",
+        ["BtNearby"] = "أجهزة قريبة",
+        ["BtNoneNearby"] = "لم يتم العثور على أجهزة جديدة. ضع الجهاز في وضع الاقتران وابحث مرة أخرى.",
+        ["BtPairing"] = "جارٍ الاقتران…",
+        ["BtPair"] = "اقتران",
+        ["BtPairFailed"] = "تعذّر الاقتران. افتح إعدادات Bluetooth في Windows لإكماله.",
+        ["BtWindowsSettings"] = "إعدادات Bluetooth في Windows",
+        ["BtReadFailed"] = "تعذّرت قراءة الأجهزة",
     };
 
     internal static string ArabicText(string key) => Arabic[key];

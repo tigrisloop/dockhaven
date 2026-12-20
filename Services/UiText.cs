@@ -1543,7 +1543,20 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["RecentAppsSwitch"] = ("Dock'ta kapanmış son 3 uygulamayı göster", "Show the last 3 closed apps on the dock"),
             ["RecentAppsForget"] = ("Son kullanılanlardan kaldır", "Remove from recent apps"),
             ["MacIconPack"] = ("GoldenGate simge paketi", "GoldenGate icon pack"),
-            ["MacIconPackHelp"] = ("Tanınmış programlar dock'ta GoldenGate tarzı yuvarlak köşeli simgelerini kullanır. Kapalıyken programlar kendi simgesini gösterir. Seçtiğiniz özel simge her zaman önceliklidir.", "Well-known programs use their GoldenGate style rounded icon on the dock. Off: programs show their own icon. An icon you chose yourself always wins.")
+            ["MacIconPackHelp"] = ("Tanınmış programlar dock'ta GoldenGate tarzı yuvarlak köşeli simgelerini kullanır. Kapalıyken programlar kendi simgesini gösterir. Seçtiğiniz özel simge her zaman önceliklidir.", "Well-known programs use their GoldenGate style rounded icon on the dock. Off: programs show their own icon. An icon you chose yourself always wins."),
+            ["BtPaired"] = ("Eşleşmiş cihazlar", "Paired devices"),
+            ["BtNoPaired"] = ("Eşleşmiş cihaz yok", "No paired devices"),
+            ["BtConnected"] = ("Bağlı", "Connected"),
+            ["BtNotConnected"] = ("Bağlı değil", "Not connected"),
+            ["BtSearch"] = ("Cihaz ara", "Search for devices"),
+            ["BtSearching"] = ("Aranıyor…", "Searching…"),
+            ["BtNearby"] = ("Yakındaki cihazlar", "Nearby devices"),
+            ["BtNoneNearby"] = ("Yeni cihaz bulunamadı. Cihazı eşleştirme moduna alıp tekrar arayın.", "No new devices found. Put the device in pairing mode and search again."),
+            ["BtPairing"] = ("Eşleştiriliyor…", "Pairing…"),
+            ["BtPair"] = ("Eşleştir", "Pair"),
+            ["BtPairFailed"] = ("Eşleştirilemedi. Bitirmek için Windows Bluetooth ayarlarını açın.", "Could not pair. Open the Windows Bluetooth settings to finish."),
+            ["BtWindowsSettings"] = ("Windows Bluetooth ayarları", "Windows Bluetooth settings"),
+            ["BtReadFailed"] = ("Cihazlar okunamadı", "Could not read the devices")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

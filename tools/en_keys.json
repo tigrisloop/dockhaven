@@ -1672,5 +1672,18 @@
  "RecentAppsSwitch": "Show the last 3 closed apps on the dock",
  "RecentAppsForget": "Remove from recent apps",
  "MacIconPack": "GoldenGate icon pack",
- "MacIconPackHelp": "Well-known programs use their GoldenGate style rounded icon on the dock. Off: programs show their own icon. An icon you chose yourself always wins."
+ "MacIconPackHelp": "Well-known programs use their GoldenGate style rounded icon on the dock. Off: programs show their own icon. An icon you chose yourself always wins.",
+ "BtPaired": "Paired devices",
+ "BtNoPaired": "No paired devices",
+ "BtConnected": "Connected",
+ "BtNotConnected": "Not connected",
+ "BtSearch": "Search for devices",
+ "BtSearching": "Searching…",
+ "BtNearby": "Nearby devices",
+ "BtNoneNearby": "No new devices found. Put the device in pairing mode and search again.",
+ "BtPairing": "Pairing…",
+ "BtPair": "Pair",
+ "BtPairFailed": "Could not pair. Open the Windows Bluetooth settings to finish.",
+ "BtWindowsSettings": "Windows Bluetooth settings",
+ "BtReadFailed": "Could not read the devices"
 }
