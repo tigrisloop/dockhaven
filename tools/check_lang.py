@@ -17,6 +17,10 @@ HAND_WRITTEN = {"tr", "ar"}
 def placeholders(text):
     return sorted(re.findall(r"\{\d+\}", text))
 
+def placeholders_ok(expected, found, code):
+    """Same placeholders as English; a hand-written plural variant may leave the count out ("one file" written as "a file")."""
+    return found == expected or (base(code) in HAND_WRITTEN and set(found) <= set(expected))
+
 def base(code):
     return code.split("-")[0].lower()
 
@@ -51,6 +55,10 @@ def main():
         family, _, category = key.rpartition("_")
         return (family, category) if category in CATEGORIES and family in families else None
 
+    for key in english:
+        if plural_of(key) and placeholders(english[key]) != placeholders(english[key.rpartition("_")[0] + "_other"]):
+            problems.append(f"en_keys.json: placeholders of {key} differ from its _other text")
+
     codes = {os.path.splitext(os.path.basename(f))[0] for f in files}
     for code, built_in in lines.items():
         if not built_in and code not in codes:
@@ -76,7 +84,7 @@ def main():
                 problems.append(f"{name}: {key} must keep the word {BRAND}")
         for key, value in data.items():
             family, _, category = key.rpartition("_")
-            if category in CATEGORIES and key not in english:
+            if category in CATEGORIES:
                 if family not in families:
                     problems.append(f"{name}: plural key {key} has no English {family}_other")
                     continue
@@ -84,7 +92,7 @@ def main():
                     problems.append(f"{name}: {key} - {code} does not use the plural category '{category}' (it uses {', '.join(allowed)})")
                 if not value.strip():
                     problems.append(f"{name}: empty value for {key}")
-                elif placeholders(english[family + "_other"]) != placeholders(value):
+                elif not placeholders_ok(placeholders(english[family + "_other"]), placeholders(value), code):
                     problems.append(f"{name}: placeholders of {key} are {placeholders(value)}, English has {placeholders(english[family + '_other'])}")
             elif key not in english:
                 problems.append(f"{name}: key {key} is not in en_keys.json")

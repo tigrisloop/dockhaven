@@ -148,6 +148,14 @@ public class LanguageRegistryTests
     }
 
     [Fact]
+    public void AFreshUiTextStartsInTurkishButStillLoadsTurkishWhenAskedFirst()
+    {
+        var fresh = new UiText();
+        fresh.SetLanguage(AppLanguage.Turkish); // the language it starts in: without the guard fix this would load nothing
+        Assert.Equal("Ayarlar", fresh["Settings"]);
+    }
+
+    [Fact]
     public void TurkishAndArabicLoadFromTheirFiles()
     {
         var before = UiText.Current.Language;
