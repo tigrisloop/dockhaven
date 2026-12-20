@@ -1,8 +1,7 @@
 using System.IO;
-using System.Runtime.InteropServices;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Dockhaven.Models;
@@ -11,24 +10,28 @@ using Dockhaven.Services;
 namespace Dockhaven.Widgets;
 
 /// <summary>
-/// Voice memo: one click starts recording from the default microphone, the next saves it as a .wav file in
-/// Documents\Ses Kayıtları. The card lists the latest recordings (click to play) and opens the folder.
-/// Recording uses Windows' own sound recorder (MCI), so nothing extra is installed.
+/// Voice memo: one click starts recording from the default microphone, the next saves it (.m4a through Windows, .wav when
+/// Windows has no encoder). While recording the tile shows a red dot, the time and the microphone level; the card pauses,
+/// resumes and finishes, lists the latest recordings (click to play; rename; move to the Recycle Bin) and picks the folder.
+/// The timer and level run only during a recording.
 /// </summary>
 public sealed class VoiceMemoWidget : DockWidget
 {
-    private const string Alias = "dockhavenmemo";
     private static readonly System.Windows.Media.Brush Red = Ui.Solid("#FFFF453A");
+    private const double LevelWidth = 64;
 
     private readonly Button _tile;
     private readonly WidgetPopup _popup;
     private readonly ContentControl _icon = new() { Focusable = false, Margin = new Thickness(0, 0, 8, 0) };
     private readonly TextBlock _title;
     private readonly TextBlock _caption;
-    private readonly DispatcherTimer _clock = new(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
-    private DateTime _startedAt;
-    private bool _recording;
-    private string? _last;
+    private readonly Border _levelFill = new() { Height = 3, Width = 0, CornerRadius = new CornerRadius(1.5), HorizontalAlignment = HorizontalAlignment.Left, Background = Red };
+    private readonly Grid _level;
+    private readonly DispatcherTimer _clock = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(120) };
+    private readonly VoiceRecorder _recorder = new();
+    private MicLevel? _mic;
+    private string? _renaming;
+    private bool _busy, _blocked;
 
     public VoiceMemoWidget()
     {
@@ -36,13 +39,16 @@ public sealed class VoiceMemoWidget : DockWidget
         _title = Ui.Text("", 12, FontWeights.SemiBold);
         _title.FontFeatures();
         _caption = Ui.Text("", 10, brushKey: "TextSecondary");
+        _level = new Grid { Width = LevelWidth, Height = 10, HorizontalAlignment = HorizontalAlignment.Left, Visibility = Visibility.Collapsed };
+        _level.Children.Add(new Border { Height = 3, CornerRadius = new CornerRadius(1.5), Background = Ui.Solid("#33FFFFFF") });
+        _level.Children.Add(_levelFill);
         text.Children.Add(_title);
         text.Children.Add(_caption);
+        text.Children.Add(_level);
         var record = Ui.IconButton(_icon, (_, e) =>
         {
             e.Handled = true;
-            if (_recording) Finish();
-            else Begin();
+            _ = ToggleRecordingAsync();
         }, UiText.Get("MemoRecordStop"), 30, 30);
         _icon.Margin = new Thickness(0);
         var row = new StackPanel { Orientation = Orientation.Horizontal };
@@ -64,88 +70,95 @@ public sealed class VoiceMemoWidget : DockWidget
     public override void Stop()
     {
         // Hidden while recording: keep what was said.
-        if (_recording) Finish();
+        if (_recorder.Active) _ = FinishAsync();
         _popup.Close();
     }
 
-    private static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Ses Kayıtları");
+    private string Folder => string.IsNullOrWhiteSpace(Current.MemoFolder)
+        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Ses Kayıtları")
+        : Current.MemoFolder;
 
-    [DllImport("winmm.dll", CharSet = CharSet.Unicode)]
-    private static extern int mciSendString(string command, StringBuilder? result, int length, nint callback);
-
-    [DllImport("winmm.dll", CharSet = CharSet.Unicode)]
-    private static extern bool mciGetErrorString(int error, StringBuilder text, int length);
-
-    private static bool Mci(string command)
+    private async Task ToggleRecordingAsync()
     {
-        var error = mciSendString(command, null, 0, 0);
-        if (error == 0) return true;
-        var text = new StringBuilder(256);
-        mciGetErrorString(error, text, text.Capacity);
-        AppLog.Write($"Ses kaydı ({command.Split(' ')[0]}): {text}");
-        return false;
-    }
-
-    private void Begin()
-    {
-        Mci("close " + Alias); // a recording left open by a crash
-        // 16-bit mono 44.1 kHz: clear speech in about 5 MB a minute.
-        if (!Mci($"open new type waveaudio alias {Alias}")
-            || !Mci($"set {Alias} bitspersample 16 channels 1 samplespersec 44100 bytespersec 88200 alignment 2")
-            || !Mci($"record {Alias}"))
-        {
-            Mci("close " + Alias);
-            Ui.ShowHud("IconMic", UiText.Get("MemoNoMic"));
-            return;
-        }
-        _recording = true;
-        _startedAt = DateTime.Now;
-        _clock.Start();
-        Render();
-    }
-
-    private void Finish()
-    {
-        _clock.Stop();
-        _recording = false;
-        Mci("stop " + Alias);
+        if (_busy) return;
+        _busy = true;
         try
         {
-            Directory.CreateDirectory(Folder);
-            var path = Path.Combine(Folder, $"Kayıt {_startedAt:yyyy-MM-dd HH-mm-ss}.wav");
-            if (Mci($"save {Alias} \"{path}\""))
-            {
-                _last = path;
-                Ui.ShowHud("IconMic", UiText.Format("MemoSaved", (DateTime.Now - _startedAt).ToString(@"m\:ss")));
-            }
+            if (_recorder.Active) await FinishAsync();
+            else await BeginAsync();
         }
+        finally { _busy = false; }
+    }
+
+    private async Task BeginAsync()
+    {
+        _blocked = false;
+        RecordStart result;
+        try { result = await _recorder.StartAsync(Folder); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            AppLog.Write("Ses kaydı kaydedilemedi: " + ex.Message);
+            AppLog.Write("Voice memo folder: " + ex.Message);
+            result = RecordStart.Failed;
         }
-        finally
+        if (result != RecordStart.Started)
         {
-            Mci("close " + Alias);
+            _blocked = result == RecordStart.MicDenied;
+            Ui.ShowHud("IconMic", UiText.Get(_blocked ? "MemoMicBlocked" : "MemoNoMic"));
+            Render();
+            if (_blocked) Open(); // the card has the button to Windows' microphone settings
+            return;
         }
+        _mic = new MicLevel();
+        _clock.Start();
+        Render();
+        if (_popup.IsOpen) Build();
+    }
+
+    private async Task FinishAsync()
+    {
+        _clock.Stop();
+        var elapsed = _recorder.Clock.Elapsed(DateTime.Now);
+        var saved = await _recorder.StopAsync();
+        _mic?.Dispose();
+        _mic = null;
+        if (saved is not null) Ui.ShowHud("IconMic", UiText.Format("MemoSaved", elapsed.ToString(@"m\:ss")));
+        Render();
+        if (_popup.IsOpen) Build();
+    }
+
+    private async Task PauseResumeAsync()
+    {
+        if (_busy) return;
+        _busy = true;
+        try
+        {
+            if (_recorder.Paused) await _recorder.ResumeAsync();
+            else await _recorder.PauseAsync();
+        }
+        finally { _busy = false; }
         Render();
         if (_popup.IsOpen) Build();
     }
 
     private void Render()
     {
-        if (_recording)
+        _tile.ToolTip = Folder;
+        if (_recorder.Active)
         {
             var dot = new System.Windows.Shapes.Rectangle { Width = 12, Height = 12, RadiusX = 3, RadiusY = 3, Fill = Red };
             if (_icon.Content is not System.Windows.Shapes.Rectangle)
             {
-                // A slow pulse says the microphone is on.
-                dot.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, 0.45, TimeSpan.FromMilliseconds(700)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
+                // A slow pulse says the microphone is on (still while paused: the recording is open).
+                if (!_recorder.Paused) dot.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, 0.45, TimeSpan.FromMilliseconds(700)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
                 _icon.Content = dot;
             }
-            var elapsed = DateTime.Now - _startedAt;
+            else if (_recorder.Paused && _icon.Content is System.Windows.Shapes.Rectangle shown) shown.BeginAnimation(UIElement.OpacityProperty, null);
+            var elapsed = _recorder.Clock.Elapsed(DateTime.Now);
             _title.Text = elapsed.ToString(elapsed.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss");
             _title.Foreground = Red;
-            _caption.Text = UiText.Get("MemoRecording");
+            _caption.Text = UiText.Get(_recorder.Paused ? "MemoPaused" : "MemoRecording");
+            _level.Visibility = Visibility.Visible;
+            _levelFill.Width = _recorder.Paused ? 0 : LevelWidth * Math.Sqrt(_mic?.Peak() ?? 0);
         }
         else
         {
@@ -153,8 +166,9 @@ public sealed class VoiceMemoWidget : DockWidget
             _title.Text = UiText.Get("MemoTitle");
             _title.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
             _caption.Text = UiText.Get("MemoTapToRecord");
+            _level.Visibility = Visibility.Collapsed;
         }
-        _tile.ToolTip = UiText.Get("MemoHint");
+        System.Windows.Automation.AutomationProperties.SetName(_tile, _recorder.Active ? $"{UiText.Get("MemoTitle")}, {_title.Text}, {_caption.Text}" : UiText.Get("MemoTitle"));
     }
 
     private void Toggle()
@@ -164,8 +178,13 @@ public sealed class VoiceMemoWidget : DockWidget
             _popup.Close();
             return;
         }
+        Open();
+    }
+
+    private void Open()
+    {
         Build();
-        _popup.Toggle();
+        if (!_popup.IsOpen) _popup.Toggle();
     }
 
     private void Build()
@@ -176,9 +195,32 @@ public sealed class VoiceMemoWidget : DockWidget
             Directory.CreateDirectory(Folder);
             Ui.Open(Folder);
         }, UiText.Get("MemoOpenFolder"));
-        root.Children.Add(Ui.Header(UiText.Get("MemoTitle"), () => _popup.Close(), folder));
+        var choose = Ui.IconButton(Ui.Icon("IconFolder", 13), (_, e) => ChooseFolder(Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)), UiText.Get("MemoChooseFolder") + " · Shift: " + UiText.Get("MemoFolderReset"));
+        var tools = new StackPanel { Orientation = Orientation.Horizontal };
+        tools.Children.Add(choose);
+        tools.Children.Add(folder);
+        root.Children.Add(Ui.Header(UiText.Get("MemoTitle"), () => _popup.Close(), tools));
+        if (_blocked)
+        {
+            var blocked = Ui.Text(UiText.Get("MemoMicBlocked"), 11.5, brushKey: "TextSecondary");
+            blocked.TextWrapping = TextWrapping.Wrap;
+            root.Children.Add(blocked);
+            var settings = Ui.Pill(UiText.Get("MemoOpenPrivacy"), (_, _) => Ui.Open("ms-settings:privacy-microphone"), "IconMic");
+            settings.Margin = new Thickness(0, 6, 0, 8);
+            settings.HorizontalAlignment = HorizontalAlignment.Left;
+            root.Children.Add(settings);
+        }
+        if (_recorder.Active)
+        {
+            var controls = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
+            var pause = Ui.Pill(UiText.Get(_recorder.Paused ? "MemoResume" : "MemoPause"), (_, _) => _ = PauseResumeAsync(), _recorder.Paused ? "GlyphPlay" : "GlyphPause");
+            pause.Margin = new Thickness(0, 0, 6, 0);
+            controls.Children.Add(pause);
+            controls.Children.Add(Ui.Pill(UiText.Get("MemoStop"), (_, _) => _ = ToggleRecordingAsync()));
+            root.Children.Add(controls);
+        }
         var files = Directory.Exists(Folder)
-            ? new DirectoryInfo(Folder).EnumerateFiles("*.wav").OrderByDescending(f => f.CreationTime).Take(6).ToList()
+            ? new DirectoryInfo(Folder).EnumerateFiles().Where(f => f.Extension.ToLowerInvariant() is ".m4a" or ".wav").OrderByDescending(f => f.CreationTime).Take(6).ToList()
             : [];
         if (files.Count == 0)
         {
@@ -186,26 +228,102 @@ public sealed class VoiceMemoWidget : DockWidget
             none.TextWrapping = TextWrapping.Wrap;
             root.Children.Add(none);
         }
-        foreach (var file in files)
+        foreach (var file in files) root.Children.Add(Row(file));
+        _popup.SetContent(root, 340);
+    }
+
+    private FrameworkElement Row(FileInfo file)
+    {
+        var path = file.FullName;
+        var row = new DockPanel();
+        var delete = Ui.IconButton(Ui.Icon("IconTrash", 12), (_, e) =>
         {
-            var row = new DockPanel();
-            var play = Ui.Glyph("GlyphPlay", 10);
-            play.Margin = new Thickness(0, 0, 10, 0);
-            DockPanel.SetDock(play, Dock.Left);
-            var size = Ui.Text($"{file.Length / 1024.0 / 1024.0:0.0} MB", 10.5, brushKey: "TextSecondary");
-            DockPanel.SetDock(size, Dock.Right);
-            row.Children.Add(play);
-            row.Children.Add(size);
-            row.Children.Add(Ui.Text(Path.GetFileNameWithoutExtension(file.Name), 12, file.FullName == _last ? FontWeights.SemiBold : FontWeights.Normal));
-            var open = new Button { Content = row, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(6, 5, 6, 5) };
-            open.SetResourceReference(FrameworkElement.StyleProperty, "WidgetIconButton");
-            open.Width = double.NaN;
-            open.Height = double.NaN;
-            open.HorizontalAlignment = HorizontalAlignment.Stretch;
-            var path = file.FullName;
-            open.Click += (_, _) => Ui.Open(path);
-            root.Children.Add(open);
+            e.Handled = true;
+            _ = DeleteAsync(path);
+        }, UiText.Get("MemoDelete"), 24, 22);
+        var rename = Ui.IconButton(Ui.Icon("IconEdit", 12), (_, e) =>
+        {
+            e.Handled = true;
+            _renaming = path;
+            Build();
+        }, UiText.Get("MemoRename"), 24, 22);
+        DockPanel.SetDock(delete, Dock.Right);
+        DockPanel.SetDock(rename, Dock.Right);
+        row.Children.Add(delete);
+        row.Children.Add(rename);
+        if (_renaming == path)
+        {
+            var box = new TextBox { Text = Path.GetFileNameWithoutExtension(file.Name), Margin = new Thickness(0, 2, 6, 2), VerticalContentAlignment = VerticalAlignment.Center };
+            box.Loaded += (_, _) => { box.Focus(); box.SelectAll(); };
+            box.KeyDown += (_, e) =>
+            {
+                if (e.Key == Key.Enter) Rename(path, box.Text);
+                else if (e.Key != Key.Escape) return;
+                else
+                {
+                    _renaming = null;
+                    Build();
+                }
+                e.Handled = true;
+            };
+            row.Children.Add(box);
+            return row;
         }
-        _popup.SetContent(root, 320);
+        var play = Ui.Glyph("GlyphPlay", 10);
+        play.Margin = new Thickness(0, 0, 10, 0);
+        DockPanel.SetDock(play, Dock.Left);
+        var size = Ui.Text($"{file.Length / 1024.0 / 1024.0:0.0} MB", 10.5, brushKey: "TextSecondary");
+        size.Margin = new Thickness(6, 0, 6, 0);
+        DockPanel.SetDock(size, Dock.Right);
+        row.Children.Insert(0, play);
+        row.Children.Add(size);
+        row.Children.Add(Ui.Text(Path.GetFileNameWithoutExtension(file.Name), 12, path == _recorder.LastPath ? FontWeights.SemiBold : FontWeights.Normal));
+        var open = new Button { Content = row, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(6, 3, 2, 3) };
+        open.SetResourceReference(FrameworkElement.StyleProperty, "WidgetIconButton");
+        open.Width = double.NaN;
+        open.Height = double.NaN;
+        open.HorizontalAlignment = HorizontalAlignment.Stretch;
+        open.Click += (_, _) => Ui.Open(path);
+        return open;
+    }
+
+    private void Rename(string path, string typed)
+    {
+        _renaming = null;
+        var name = VoiceRecorder.SafeName(typed, Path.GetExtension(path));
+        try
+        {
+            if (name is not null && !string.Equals(name, Path.GetFileName(path), StringComparison.Ordinal))
+            {
+                var target = Path.Combine(Path.GetDirectoryName(path)!, name);
+                if (File.Exists(target)) throw new IOException("exists");
+                File.Move(path, target);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Ui.ShowHud("IconEdit", UiText.Get("MemoRenameFailed"));
+        }
+        Build();
+    }
+
+    private async Task DeleteAsync(string path)
+    {
+        await Files.FileOperations.DeleteAsync([path], permanently: false, 0);
+        if (_popup.IsOpen) Build();
+    }
+
+    private void ChooseFolder(bool reset)
+    {
+        if (reset)
+        {
+            UpdateSettings(s => s with { MemoFolder = null });
+            Build();
+            return;
+        }
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = UiText.Get("MemoChooseFolder"), InitialDirectory = Directory.Exists(Folder) ? Folder : null };
+        if (dialog.ShowDialog() != true) return;
+        UpdateSettings(s => s with { MemoFolder = dialog.FolderName });
+        Build();
     }
 }

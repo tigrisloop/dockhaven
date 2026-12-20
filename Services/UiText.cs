@@ -1627,7 +1627,18 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["ColorsContrastValue"] = ("{0}:1", "{0}:1"),
             ["ColorPickerHotkey"] = ("Renk seçici kısayolu (Alt+Shift+C)", "Color picker shortcut (Alt+Shift+C)"),
             ["ColorPickerHotkeyHelp"] = ("Kısayola basın, ekranda bir noktaya tıklayın; renk seçtiğiniz biçimde panoya gider ve listeye eklenir.", "Press the shortcut and click any point on the screen; the color goes to the clipboard in the format you chose and joins the list."),
-            ["ColorPickerHotkeyTaken"] = ("Alt+Shift+C başka bir uygulama tarafından kullanılıyor", "Alt+Shift+C is used by another app")
+            ["ColorPickerHotkeyTaken"] = ("Alt+Shift+C başka bir uygulama tarafından kullanılıyor", "Alt+Shift+C is used by another app"),
+            ["MemoPause"] = ("Duraklat", "Pause"),
+            ["MemoResume"] = ("Devam et", "Resume"),
+            ["MemoStop"] = ("Bitir ve kaydet", "Finish and save"),
+            ["MemoPaused"] = ("Duraklatıldı", "Paused"),
+            ["MemoRename"] = ("Yeniden adlandır", "Rename"),
+            ["MemoDelete"] = ("Geri dönüşüm kutusuna taşı", "Move to Recycle Bin"),
+            ["MemoChooseFolder"] = ("Kayıt klasörünü seç", "Choose the recordings folder"),
+            ["MemoFolderReset"] = ("Varsayılan klasöre dön", "Back to the default folder"),
+            ["MemoMicBlocked"] = ("Windows mikrofonu engelliyor. Ayarlar > Gizlilik > Mikrofon'da masaüstü uygulamalarına izin verin.", "Windows is blocking the microphone. Allow desktop apps in Settings > Privacy > Microphone."),
+            ["MemoOpenPrivacy"] = ("Mikrofon ayarlarını aç", "Open microphone settings"),
+            ["MemoRenameFailed"] = ("Yeniden adlandırılamadı", "Could not rename it")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

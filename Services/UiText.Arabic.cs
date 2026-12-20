@@ -1630,6 +1630,17 @@ public sealed partial class UiText
         ["ColorPickerHotkey"] = "اختصار منتقي الألوان (Alt+Shift+C)",
         ["ColorPickerHotkeyHelp"] = "اضغط الاختصار ثم انقر أي نقطة على الشاشة؛ يُنسخ اللون بالصيغة التي اخترتها ويُضاف إلى القائمة.",
         ["ColorPickerHotkeyTaken"] = "Alt+Shift+C مستخدم من تطبيق آخر",
+        ["MemoPause"] = "إيقاف مؤقت",
+        ["MemoResume"] = "متابعة",
+        ["MemoStop"] = "إنهاء وحفظ",
+        ["MemoPaused"] = "متوقف مؤقتاً",
+        ["MemoRename"] = "إعادة تسمية",
+        ["MemoDelete"] = "نقل إلى سلة المحذوفات",
+        ["MemoChooseFolder"] = "اختيار مجلد التسجيلات",
+        ["MemoFolderReset"] = "العودة إلى المجلد الافتراضي",
+        ["MemoMicBlocked"] = "ويندوز يمنع الميكروفون. اسمح لتطبيقات سطح المكتب من الإعدادات > الخصوصية > الميكروفون.",
+        ["MemoOpenPrivacy"] = "فتح إعدادات الميكروفون",
+        ["MemoRenameFailed"] = "تعذّرت إعادة التسمية",
     };
 
     internal static string ArabicText(string key) => Arabic[key];

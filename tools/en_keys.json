@@ -1756,5 +1756,16 @@
  "ColorsContrastValue": "{0}:1",
  "ColorPickerHotkey": "Color picker shortcut (Alt+Shift+C)",
  "ColorPickerHotkeyHelp": "Press the shortcut and click any point on the screen; the color goes to the clipboard in the format you chose and joins the list.",
- "ColorPickerHotkeyTaken": "Alt+Shift+C is used by another app"
+ "ColorPickerHotkeyTaken": "Alt+Shift+C is used by another app",
+ "MemoPause": "Pause",
+ "MemoResume": "Resume",
+ "MemoStop": "Finish and save",
+ "MemoPaused": "Paused",
+ "MemoRename": "Rename",
+ "MemoDelete": "Move to Recycle Bin",
+ "MemoChooseFolder": "Choose the recordings folder",
+ "MemoFolderReset": "Back to the default folder",
+ "MemoMicBlocked": "Windows is blocking the microphone. Allow desktop apps in Settings > Privacy > Microphone.",
+ "MemoOpenPrivacy": "Open microphone settings",
+ "MemoRenameFailed": "Could not rename it"
 }

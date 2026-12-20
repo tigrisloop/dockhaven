@@ -43,7 +43,7 @@ internal static class SettingsBackup
         return count;
     }
 
-    /// <summary>The note text and the private calendar link stay on this PC: a backup is often shared.</summary>
+    /// <summary>The note text, the private calendar link and the recordings folder (a path with the user name) stay on this PC: a backup is often shared.</summary>
     private static byte[] WithoutPrivate(Stream source)
     {
         try
@@ -62,7 +62,7 @@ internal static class SettingsBackup
         {
             foreach (var key in obj.Select(p => p.Key).ToList())
             {
-                if (key.Equals("Note", StringComparison.OrdinalIgnoreCase) || key.Equals("CalendarFeedUrl", StringComparison.OrdinalIgnoreCase)) obj[key] = null;
+                if (key.Equals("Note", StringComparison.OrdinalIgnoreCase) || key.Equals("CalendarFeedUrl", StringComparison.OrdinalIgnoreCase) || key.Equals("MemoFolder", StringComparison.OrdinalIgnoreCase)) obj[key] = null;
                 else if (obj[key] is { } child) Scrub(child);
             }
         }

@@ -108,6 +108,7 @@ public sealed record WidgetSettings(
     string CurrencyFrom = "USD",
     string CurrencyTo = "TRY",
     string ProgressKind = "month",
+    string? MemoFolder = null,
     string ReminderKind = "water",
     int ReminderMinutes = 0,
     int CupGoal = 4,
@@ -215,7 +216,7 @@ public sealed record WidgetSettings(
         && string.Equals(Note ?? "", other.Note ?? "", StringComparison.Ordinal)
         && (AppGroup ?? []).SequenceEqual(other.AppGroup ?? [])
         && CurrencyFrom == other.CurrencyFrom && CurrencyTo == other.CurrencyTo
-        && ProgressKind == other.ProgressKind
+        && ProgressKind == other.ProgressKind && string.Equals(MemoFolder, other.MemoFolder, StringComparison.Ordinal)
         && ReminderKind == other.ReminderKind && ReminderMinutes == other.ReminderMinutes
         && CupGoal == other.CupGoal && CupDrink == other.CupDrink && CupsQuietAfter == other.CupsQuietAfter
         && PrayerCity == other.PrayerCity && PrayerCountry == other.PrayerCountry && PrayerMethod == other.PrayerMethod;
