@@ -46,6 +46,7 @@ public sealed class GenieAnimator : IDisposable
     private DiffuseMaterial? _material;
     private Rect _fromRect;
     private Rect _iconRect;
+    private WindowEffects.Side _side;
     private bool _disposed;
 
     private string? _pendingLaunchPath;
@@ -388,25 +389,14 @@ public sealed class GenieAnimator : IDisposable
             _viewport.Opacity = WindowEffects.OpacityAt(_style, p);
             return;
         }
-        var bend = Smooth(Clamp01(p / 0.42));
-        var bottomT = EaseOutCubic(Clamp01(p / 0.62));
-        var topT = EaseInCubic(Clamp01((p - 0.16) / 0.84));
-        var top = Lerp(w.Top, icon.Top, topT);
-        var bottom = Lerp(w.Bottom, icon.Bottom, bottomT);
-        var span = Math.Max(1, icon.Top - w.Top);
-
         var points = new Point3DCollection((Rows + 1) * (Columns + 1));
         for (var row = 0; row <= Rows; row++)
-        {
-            var y = Lerp(top, bottom, (double)row / Rows);
-            var shape = bend * Smooth(Clamp01((y - w.Top) / span));
-            var left = Lerp(w.Left, icon.Left, shape);
-            var right = Lerp(w.Right, icon.Right, shape);
             for (var column = 0; column <= Columns; column++)
             {
-                points.Add(new Point3D(Lerp(left, right, (double)column / Columns), -y, 0));
+                // The pour runs toward the dock whichever edge it is on.
+                var at = WindowEffects.GeniePoint(p, w, icon, (double)column / Columns, (double)row / Rows, _side);
+                points.Add(new Point3D(at.X, -at.Y, 0));
             }
-        }
 
         points.Freeze();
         _mesh.Positions = points;
@@ -431,6 +421,7 @@ public sealed class GenieAnimator : IDisposable
             (frame.Right - frame.Left) / scale, (frame.Bottom - frame.Top) / scale);
         _iconRect = new Rect((iconPixels.Left - monitor.Left) / scale, (iconPixels.Top - monitor.Top) / scale,
             iconPixels.Width / scale, iconPixels.Height / scale);
+        _side = WindowEffects.SideOf(_iconRect, new Rect(0, 0, width, height));
         _material!.Brush = new ImageBrush(image);
     }
 

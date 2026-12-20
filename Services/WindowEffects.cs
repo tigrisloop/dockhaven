@@ -72,6 +72,60 @@ internal static class WindowEffects
         }
     }
 
+    /// <summary>The screen edge the dock is on, as seen from the window's side: the Genie pours toward it.</summary>
+    internal enum Side { Bottom, Top, Left, Right }
+
+    /// <summary>The edge of <paramref name="screen"/> nearest the tile's centre (the dock sits on it).</summary>
+    internal static Side SideOf(Rect tile, Rect screen)
+    {
+        var x = tile.Left + tile.Width / 2;
+        var y = tile.Top + tile.Height / 2;
+        var best = (Side: Side.Bottom, Distance: screen.Bottom - y);
+        foreach (var candidate in new[] { (Side.Top, y - screen.Top), (Side.Left, x - screen.Left), (Side.Right, screen.Right - x) })
+            if (candidate.Item2 < best.Distance) best = (candidate.Item1, candidate.Item2);
+        return best.Side;
+    }
+
+    // The Genie is drawn as if the dock were at the bottom; these turn the screen into that picture and back ("down" always points at the dock).
+    private static Point Frame(Side side, Point p) => side switch { Side.Top => new Point(p.X, -p.Y), Side.Left => new Point(p.Y, -p.X), Side.Right => new Point(p.Y, p.X), _ => p };
+    private static Point Unframe(Side side, Point p) => side switch { Side.Top => new Point(p.X, -p.Y), Side.Left => new Point(-p.Y, p.X), Side.Right => new Point(p.Y, p.X), _ => p };
+
+    private static Rect FrameRect(Side side, Rect rect)
+    {
+        var a = Frame(side, rect.TopLeft);
+        var b = Frame(side, rect.BottomRight);
+        return new Rect(new Point(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y)), new Point(Math.Max(a.X, b.X), Math.Max(a.Y, b.Y)));
+    }
+
+    private static double Smooth(double t) => t * t * (3 - 2 * t);
+    private static double EaseOutCubic(double t) => 1 - Math.Pow(1 - t, 3);
+    private static double EaseInCubic(double t) => t * t * t;
+
+    /// <summary>
+    /// The Genie: the place of the picture's point (<paramref name="u"/>, <paramref name="v"/>) at progress <paramref name="p"/> when the window pours into
+    /// <paramref name="tile"/> on the dock's edge <paramref name="side"/>. The near end runs ahead and narrows to the tile, the far end follows.
+    /// </summary>
+    internal static Point GeniePoint(double p, Rect window, Rect tile, double u, double v, Side side)
+    {
+        p = Clamp01(p);
+        var w = FrameRect(side, window);
+        var icon = FrameRect(side, tile);
+        var q = Frame(side, new Point(window.Left + window.Width * u, window.Top + window.Height * v));
+        var row = w.Height > 0 ? (q.Y - w.Top) / w.Height : 0;
+        var column = w.Width > 0 ? (q.X - w.Left) / w.Width : 0;
+        var bend = Smooth(Clamp01(p / 0.42));
+        var bottomT = EaseOutCubic(Clamp01(p / 0.62));
+        var topT = EaseInCubic(Clamp01((p - 0.16) / 0.84));
+        var top = Lerp(w.Top, icon.Top, topT);
+        var bottom = Lerp(w.Bottom, icon.Bottom, bottomT);
+        var span = Math.Max(1, icon.Top - w.Top);
+        var y = Lerp(top, bottom, row);
+        var shape = bend * Smooth(Clamp01((y - w.Top) / span));
+        var left = Lerp(w.Left, icon.Left, shape);
+        var right = Lerp(w.Right, icon.Right, shape);
+        return Unframe(side, new Point(Lerp(left, right, column), y));
+    }
+
     /// <summary>How solid the picture is at progress <paramref name="p"/> (it ends faint for every style).</summary>
     internal static double OpacityAt(string style, double p)
     {
