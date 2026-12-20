@@ -108,6 +108,9 @@ public sealed record WidgetSettings(
     string ProgressKind = "month",
     string ReminderKind = "water",
     int ReminderMinutes = 0,
+    int CupGoal = 4,
+    string CupDrink = "coffee",
+    string CupsQuietAfter = "18:00",
     string PrayerCity = "Amarah",
     string PrayerCountry = "Iraq",
     int PrayerMethod = 0)
@@ -211,6 +214,7 @@ public sealed record WidgetSettings(
         && CurrencyFrom == other.CurrencyFrom && CurrencyTo == other.CurrencyTo
         && ProgressKind == other.ProgressKind
         && ReminderKind == other.ReminderKind && ReminderMinutes == other.ReminderMinutes
+        && CupGoal == other.CupGoal && CupDrink == other.CupDrink && CupsQuietAfter == other.CupsQuietAfter
         && PrayerCity == other.PrayerCity && PrayerCountry == other.PrayerCountry && PrayerMethod == other.PrayerMethod;
 
     public override int GetHashCode() => HashCode.Combine(string.Join(",", EffectiveOrder), WeatherCity, CalendarFeedUrl ?? "", ShowSeconds, ActiveProfile);

@@ -1720,5 +1720,22 @@
  "PlayerLookVinyl": "Vinyl record",
  "PlayerLookCassette": "Cassette",
  "IslandLyricSetting": "Show the lyric line in the island",
- "IslandLyricHelp": "While music plays, the line being sung shows in the island in place of the artist. Needs lyrics switched on."
+ "IslandLyricHelp": "While music plays, the line being sung shows in the island in place of the artist. Needs lyrics switched on.",
+ "ReminderKind_coffee": "Coffee time",
+ "ReminderKind_tea": "Tea time",
+ "ReminderShort_coffee": "Coffee",
+ "ReminderShort_tea": "Tea",
+ "ReminderNow_coffee": "Time for a cup of coffee",
+ "ReminderNow_tea": "Time for a cup of tea",
+ "CupsGoal": "Daily goal",
+ "CupsGoalValue.one": "{0} cup a day",
+ "CupsGoalValue.other": "{0} cups a day",
+ "CupsQuietAfter": "No reminders after",
+ "CupsHad": "Had one",
+ "CupsUndo": "Undo",
+ "CupsToday.one": "{0} cup today",
+ "CupsToday.other": "{0} cups today",
+ "CupsNarrate.one": "{1} of {0} cup",
+ "CupsNarrate.other": "{1} of {0} cups",
+ "CupsTileHint": "Click: add · Right-click: undo · Ctrl+click: settings"
 }

@@ -1591,7 +1591,24 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["PlayerLookVinyl"] = ("Plak", "Vinyl record"),
             ["PlayerLookCassette"] = ("Kaset", "Cassette"),
             ["IslandLyricSetting"] = ("Şarkı sözünü adada göster", "Show the lyric line in the island"),
-            ["IslandLyricHelp"] = ("Müzik çalarken söylenen satır, sanatçının yerine adada görünür. Şarkı sözleri açık olmalıdır.", "While music plays, the line being sung shows in the island in place of the artist. Needs lyrics switched on.")
+            ["IslandLyricHelp"] = ("Müzik çalarken söylenen satır, sanatçının yerine adada görünür. Şarkı sözleri açık olmalıdır.", "While music plays, the line being sung shows in the island in place of the artist. Needs lyrics switched on."),
+            ["ReminderKind_coffee"] = ("Kahve vakti", "Coffee time"),
+            ["ReminderKind_tea"] = ("Çay vakti", "Tea time"),
+            ["ReminderShort_coffee"] = ("Kahve", "Coffee"),
+            ["ReminderShort_tea"] = ("Çay", "Tea"),
+            ["ReminderNow_coffee"] = ("Bir fincan kahve zamanı", "Time for a cup of coffee"),
+            ["ReminderNow_tea"] = ("Bir bardak çay zamanı", "Time for a cup of tea"),
+            ["CupsGoal"] = ("Günlük hedef", "Daily goal"),
+            ["CupsGoalValue.one"] = ("Günde {0} fincan", "{0} cup a day"),
+            ["CupsGoalValue.other"] = ("Günde {0} fincan", "{0} cups a day"),
+            ["CupsQuietAfter"] = ("Bundan sonra hatırlatma yok", "No reminders after"),
+            ["CupsHad"] = ("İçtim", "Had one"),
+            ["CupsUndo"] = ("Geri al", "Undo"),
+            ["CupsToday.one"] = ("Bugün {0} fincan", "{0} cup today"),
+            ["CupsToday.other"] = ("Bugün {0} fincan", "{0} cups today"),
+            ["CupsNarrate.one"] = ("{1} / {0} fincan", "{1} of {0} cup"),
+            ["CupsNarrate.other"] = ("{1} / {0} fincan", "{1} of {0} cups"),
+            ["CupsTileHint"] = ("Tıkla: ekle · Sağ tık: geri al · Ctrl+tık: ayarlar", "Click: add · Right-click: undo · Ctrl+click: settings")
         };
 
     private static readonly IReadOnlyDictionary<string, (string English, string Arabic)> ErrorTranslations = new Dictionary<string, (string, string)>

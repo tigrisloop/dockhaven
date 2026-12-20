@@ -1594,6 +1594,23 @@ public sealed partial class UiText
         ["PlayerLookCassette"] = "كاسيت",
         ["IslandLyricSetting"] = "إظهار سطر الكلمات في الجزيرة",
         ["IslandLyricHelp"] = "أثناء تشغيل الموسيقى يظهر السطر الجاري غناؤه في الجزيرة بدل اسم الفنان. يتطلب تفعيل الكلمات.",
+        ["ReminderKind_coffee"] = "وقت القهوة",
+        ["ReminderKind_tea"] = "وقت الشاي",
+        ["ReminderShort_coffee"] = "قهوة",
+        ["ReminderShort_tea"] = "شاي",
+        ["ReminderNow_coffee"] = "حان وقت فنجان قهوة",
+        ["ReminderNow_tea"] = "حان وقت كوب شاي",
+        ["CupsGoal"] = "الهدف اليومي",
+        ["CupsGoalValue.one"] = "فنجان واحد في اليوم",
+        ["CupsGoalValue.other"] = "{0} أكواب في اليوم",
+        ["CupsQuietAfter"] = "لا تذكير بعد",
+        ["CupsHad"] = "شربت واحداً",
+        ["CupsUndo"] = "تراجع",
+        ["CupsToday.one"] = "فنجان واحد اليوم",
+        ["CupsToday.other"] = "{0} أكواب اليوم",
+        ["CupsNarrate.one"] = "{1} من {0} فنجان",
+        ["CupsNarrate.other"] = "{1} من {0} أكواب",
+        ["CupsTileHint"] = "نقرة: إضافة · نقر يمين: تراجع · Ctrl+نقرة: الإعدادات",
     };
 
     internal static string ArabicText(string key) => Arabic[key];
