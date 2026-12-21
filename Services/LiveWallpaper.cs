@@ -96,8 +96,10 @@ internal static class LiveWallpaper
     {
         if (_pauseHooked) return;
         _pauseHooked = true;
-        SessionPause.Changed += () => Application.Current?.Dispatcher.BeginInvoke(Update);
+        SessionPause.Changed += OnSessionPauseChanged;
     }
+
+    private static void OnSessionPauseChanged() => Application.Current?.Dispatcher.BeginInvoke(Update);
 
     public static void SetFullScreenPaused(bool paused)
     {
@@ -453,6 +455,12 @@ internal static class LiveWallpaper
             Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= DisplaysChanged;
         }
         foreach (var surface in _surfaces.ToList()) Close(surface);
+        // Off, the wallpaper listens to nothing: the handler is put back by the next Create.
+        if (_pauseHooked)
+        {
+            _pauseHooked = false;
+            SessionPause.Changed -= OnSessionPauseChanged;
+        }
     }
 
     private static void EnsureTimer()
@@ -577,17 +585,22 @@ internal static class LiveWallpaper
             {
                 surface.View.Visibility = Visibility.Hidden; // WebView2 only suspends a page that is not shown
                 if (!surface.Playing && _surfaces.Contains(surface)) await core.TrySuspendAsync();
+                // The PC may have been unlocked while that ran (Resume does nothing until the suspend has finished): bring it back now.
+                if (surface.Playing && _surfaces.Contains(surface)) Wake(surface, core);
             }
-            else
-            {
-                if (core.IsSuspended) core.Resume();
-                surface.View.Visibility = Visibility.Visible;
-            }
+            else Wake(surface, core);
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException or ObjectDisposedException)
         {
             AppLog.Write("Live wallpaper suspend: " + ex.Message);
         }
+    }
+
+    private static void Wake(Surface surface, CoreWebView2 core)
+    {
+        if (core.IsSuspended) core.Resume();
+        core.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Normal;
+        surface.View.Visibility = Visibility.Visible;
     }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern nint FindWindow(string cls, string? title);
