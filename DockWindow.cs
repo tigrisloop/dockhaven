@@ -106,7 +106,17 @@ internal sealed partial class DockWindow : Window
         ContextMenu = new();
         ContextMenuOpening += (_, _) => BuildMenu();
         GlassQuality.Changed += GlassQualityChanged;
-        Closed += (_, _) => { _hideTimer.Stop(); _app.Internet.Changed -= UpdateNetwork; GlassQuality.Changed -= GlassQualityChanged; };
+        // The effect follows Dockhaven's own animation switch, the battery saver and a locked or dark screen, as the main dock does.
+        PowerSaver.Changed += GlassQualityChanged;
+        SessionPause.Changed += GlassQualityChanged;
+        Closed += (_, _) =>
+        {
+            _hideTimer.Stop();
+            _app.Internet.Changed -= UpdateNetwork;
+            GlassQuality.Changed -= GlassQualityChanged;
+            PowerSaver.Changed -= GlassQualityChanged;
+            SessionPause.Changed -= GlassQualityChanged;
+        };
     }
 
     private void GlassQualityChanged() => Dispatcher.BeginInvoke(UpdateEffect);
@@ -209,7 +219,7 @@ internal sealed partial class DockWindow : Window
 
     private void UpdateEffect()
     {
-        _effects.SetKind(Prefs.Effects, !_collapsed && SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast);
+        _effects.SetKind(Prefs.Effects, !_collapsed && AnimationPolicy.Allowed && !SessionPause.Paused && !SystemParameters.HighContrast);
         var frost = WantsFrost(SystemParameters.HighContrast, _collapsed, Prefs.Glass, GlassQuality.Effective);
         var strongGlass = frost && WindowPlacement.IsZoomed(_app.LastForeground)
             && Displays.MonitorFromWindow(_app.LastForeground, 0) == Display.Handle;

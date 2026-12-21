@@ -111,6 +111,7 @@ public partial class MainWindow : Window
         }, DispatcherPriority.ApplicationIdle);
         PowerSaver.Configure(_preferences.Current.BatterySaver, _preferences.Current.BatterySaverAuto);
         PowerSaver.Changed += PowerSaver_Changed;
+        SessionPause.Changed += SessionPause_Changed;
         _thumbnailPreview.AnimationsEnabled = _preferences.Current.Animate;
         ApplyMagnifyPreference();
         _preferences.Changed += Preferences_Changed;
@@ -2345,6 +2346,7 @@ public partial class MainWindow : Window
         TrayHost.Shared.Stop();
         _preferences.Changed -= Preferences_Changed;
         PowerSaver.Changed -= PowerSaver_Changed;
+        SessionPause.Changed -= SessionPause_Changed;
         SystemParameters.StaticPropertyChanged -= SystemParameters_Changed;
         _settingsWindow?.CloseForShutdown();
         if (Application.Current is App { Placement: { } rulesSource }) rulesSource.RulesChanged -= AppRulesChanged;
