@@ -1,8 +1,13 @@
-; Dockhaven setup installs the app, Start menu entries, and an uninstaller.
-; The default build ships the framework-dependent program (WindowsLightweight profile, about a fifth of the size) and installs the
-; ".NET 10 Desktop Runtime" from Microsoft only when it is missing. /DSelfContained=1 with the self-contained publish folder builds
-; the big offline setup instead (no runtime step). For tests: /DRuntimeMajor=99. pretends the runtime is missing, /DRuntimeDryRun=1
-; downloads and checks the signature but does not run the runtime setup, /DRuntimeUrl="..." changes the download address.
+﻿; Dockhaven Setup: installs the app (self-contained single file, no .NET runtime step), Start menu entries and an uninstaller.
+; There is only this setup (no portable or framework-dependent edition). Needs Inno Setup 6.6 or newer (light/dark wizard).
+; Build: dotnet publish -c Release -p:PublishProfile=WindowsInstaller -o <publish folder>, then
+;   ISCC.exe /DAppVersion=1.2.0 "/DSourceDir=<publish folder>" "/DOutDir=<output folder>" installer\Dockhaven.iss
+; Use absolute paths (a shell may rewrite a leading slash). Wizard art comes from tools/make_installer_art.py.
+; Silent switches the updater and winget rely on: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART, /CURRENTUSER or /ALLUSERS, /DIR=.
+; The file is UTF-8 with a byte order mark so the Turkish and Arabic texts below survive.
+#if Ver < 0x06060000
+  #error Dockhaven Setup needs Inno Setup 6.6 or newer (WizardStyle=modern dynamic). Install the latest from https://jrsoftware.org/isdl.php
+#endif
 #ifndef AppVersion
   #define AppVersion "1.2.0"
 #endif
@@ -11,13 +16,6 @@
 #endif
 #ifndef OutDir
   #define OutDir "..\installer-out"
-#endif
-#ifndef RuntimeMajor
-  #define RuntimeMajor "10."
-#endif
-#ifndef RuntimeUrl
-  ; Microsoft's own short link: always the latest 10.0 Windows Desktop Runtime installer for x64.
-  #define RuntimeUrl "https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe"
 #endif
 
 #ifndef DockhavenAppId
@@ -30,6 +28,7 @@
   #define DockhavenShellId "Dockhaven.QA." + DockhavenAppId
 #endif
 #define UninstallKeyPath "Software\Microsoft\Windows\CurrentVersion\Uninstall\{" + DockhavenAppId + "}_is1"
+#define RepoUrl "https://github.com/tigrisloop/dockhaven"
 #pragma message "Uninstall key: " + UninstallKeyPath
 
 [Setup]
@@ -38,7 +37,16 @@ AppName=Dockhaven
 AppVersion={#AppVersion}
 AppVerName=Dockhaven {#AppVersion}
 AppPublisher=Abbas Abdulkareem
+AppPublisherURL={#RepoUrl}
+AppSupportURL={#RepoUrl}/issues
+AppUpdatesURL={#RepoUrl}/releases
 AppCopyright=Copyright (c) 2026 Created by Abbas Abdulkareem - IT Engineer and Vibe Coder
+VersionInfoVersion={#AppVersion}.0
+VersionInfoProductVersion={#AppVersion}
+VersionInfoProductName=Dockhaven
+VersionInfoCompany=Abbas Abdulkareem
+VersionInfoDescription=Dockhaven Setup
+VersionInfoCopyright=Copyright (c) 2026 Created by Abbas Abdulkareem - IT Engineer and Vibe Coder
 DefaultDirName={code:InstallDefaultDir}
 UsePreviousAppDir=no
 DefaultGroupName={#DockhavenGroup}
@@ -53,25 +61,58 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19041
 LicenseFile=..\LICENSE
 SetupIconFile=..\Assets\Dockhaven.ico
-; Harbor D artwork (regenerate with tools/make_installer_art.py): welcome/finish panel and the small header logo, one file per display scale.
-WizardImageFile=art\wizard-100.bmp,art\wizard-125.bmp,art\wizard-150.bmp,art\wizard-200.bmp
-WizardSmallImageFile=art\small-100.bmp,art\small-125.bmp,art\small-150.bmp,art\small-200.bmp
 UninstallDisplayIcon={app}\Dockhaven.exe
+; Modern wizard that follows the Windows light or dark mode. Harbor D art: one file per display scale (tools/make_installer_art.py).
+WizardStyle=modern dynamic
+WizardImageFile=art\wizard-light-100.png,art\wizard-light-125.png,art\wizard-light-150.png,art\wizard-light-200.png
+WizardImageFileDynamicDark=art\wizard-dark-100.png,art\wizard-dark-125.png,art\wizard-dark-150.png,art\wizard-dark-200.png
+WizardSmallImageFile=art\small-100.png,art\small-125.png,art\small-150.png,art\small-200.png
 OutputDir={#OutDir}
 OutputBaseFilename=Dockhaven-Setup-{#AppVersion}
 Compression=lzma2/ultra
 SolidCompression=yes
-WizardStyle=modern
 DisableWelcomePage=no
 DisableDirPage=no
+; Ask for the language only when none of the languages below matches the Windows display language.
+ShowLanguageDialog=auto
+LanguageDetectionMethod=uilanguage
 CloseApplications=yes
 CloseApplicationsFilter=Dockhaven.exe
 RestartApplications=no
 
+; The app's own languages that Inno Setup ships. The others show English. Arabic is right to left.
+[Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
+Name: "ar"; MessagesFile: "compiler:Languages\Arabic.isl"
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
+Name: "de"; MessagesFile: "compiler:Languages\German.isl"
+Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
+Name: "he"; MessagesFile: "compiler:Languages\Hebrew.isl"
+Name: "bg"; MessagesFile: "compiler:Languages\Bulgarian.isl"
+Name: "cs"; MessagesFile: "compiler:Languages\Czech.isl"
+Name: "da"; MessagesFile: "compiler:Languages\Danish.isl"
+Name: "nl"; MessagesFile: "compiler:Languages\Dutch.isl"
+Name: "fi"; MessagesFile: "compiler:Languages\Finnish.isl"
+Name: "hu"; MessagesFile: "compiler:Languages\Hungarian.isl"
+Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"
+Name: "ja"; MessagesFile: "compiler:Languages\Japanese.isl"
+Name: "ko"; MessagesFile: "compiler:Languages\Korean.isl"
+Name: "nb"; MessagesFile: "compiler:Languages\Norwegian.isl"
+Name: "pl"; MessagesFile: "compiler:Languages\Polish.isl"
+Name: "pt"; MessagesFile: "compiler:Languages\Portuguese.isl"
+Name: "sk"; MessagesFile: "compiler:Languages\Slovak.isl"
+Name: "sl"; MessagesFile: "compiler:Languages\Slovenian.isl"
+Name: "sv"; MessagesFile: "compiler:Languages\Swedish.isl"
+Name: "ta"; MessagesFile: "compiler:Languages\Tamil.isl"
+Name: "th"; MessagesFile: "compiler:Languages\Thai.isl"
+Name: "uk"; MessagesFile: "compiler:Languages\Ukrainian.isl"
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-Name: "startup"; Description: "Start Dockhaven when I sign in to Windows"; GroupDescription: "Startup:"; Check: UsePerUserTasks
-Name: "replacetaskbar"; Description: "Replace the Windows taskbar when Dockhaven runs"; Check: ShowReplaceTaskbarTask
+Name: "startup"; Description: "{cm:TaskStartup}"; GroupDescription: "{cm:TaskGroupStartup}"; Check: UsePerUserTasks
+Name: "replacetaskbar"; Description: "{cm:TaskReplaceTaskbar}"; Check: ShowReplaceTaskbarTask
 
 [Files]
 Source: "{#SourceDir}\Dockhaven.exe"; DestDir: "{app}"; Flags: ignoreversion
@@ -91,19 +132,50 @@ Name: "{autodesktop}\Dockhaven"; Filename: "{app}\Dockhaven.exe"; IconFilename: 
 Filename: "{app}\Dockhaven.exe"; Description: "{cm:LaunchProgram,Dockhaven}"; Flags: nowait postinstall skipifsilent
 Filename: "{app}\Dockhaven.exe"; Parameters: "--restart"; Flags: nowait skipifnotsilent runasoriginaluser; Check: IsDockhavenUpdate
 
+; Welcome and finish pages for the three languages the app writes by hand; the other languages keep Inno Setup's own wording.
+[Messages]
+en.WelcomeLabel2=This will install [name/ver] on your computer.%n%nDockhaven is a frosted-glass dock, widget bar and Start launcher. It can replace the Windows taskbar or run beside it, and Dockhaven Recovery puts the Windows taskbar back at any time.%n%nYour Dockhaven settings are kept when you update or reinstall.
+en.FinishedLabel=Dockhaven is installed. Start it with the box below, or later from the Start menu.%n%nIf the Windows taskbar ever stays hidden, run "Dockhaven Recovery" from the Start menu.
+en.FinishedLabelNoIcons=Dockhaven is installed.
+tr.WelcomeLabel2=Bu sihirbaz [name/ver] uygulamasını bilgisayarınıza kuracak.%n%nDockhaven buzlu cam görünümlü bir dock, widget çubuğu ve Başlat başlatıcısıdır. Windows görev çubuğunun yerine geçebilir veya yanında çalışabilir; Dockhaven Recovery ile Windows görev çubuğunu istediğiniz zaman geri getirebilirsiniz.%n%nGüncelleme veya yeniden kurulumda Dockhaven ayarlarınız korunur.
+tr.FinishedLabel=Dockhaven kuruldu. Aşağıdaki kutuyla şimdi başlatın veya daha sonra Başlat menüsünden açın.%n%nWindows görev çubuğu gizli kalırsa Başlat menüsünden "Dockhaven Recovery" uygulamasını çalıştırın.
+tr.FinishedLabelNoIcons=Dockhaven kuruldu.
+ar.WelcomeLabel2=سيقوم هذا المعالج بتثبيت [name/ver] على جهازك.%n%nDockhaven شريط أيقونات بتأثير الزجاج المصنفر مع شريط أدوات ومشغّل «ابدأ». يمكنه استبدال شريط مهام Windows أو العمل بجانبه، ويمكنك إعادة شريط مهام Windows في أي وقت عبر Dockhaven Recovery.%n%nتبقى إعدادات Dockhaven محفوظة عند التحديث أو إعادة التثبيت.
+ar.FinishedLabel=تم تثبيت Dockhaven. شغّله من الخيار أدناه، أو لاحقًا من قائمة «ابدأ».%n%nإذا بقي شريط مهام Windows مخفيًا، شغّل "Dockhaven Recovery" من قائمة «ابدأ».
+ar.FinishedLabelNoIcons=تم تثبيت Dockhaven.
+
+; The first block (no language prefix) is English and is also what every other language shows.
 [CustomMessages]
+TaskStartup=Start Dockhaven when I sign in to Windows
+TaskGroupStartup=Startup:
+TaskReplaceTaskbar=Replace the Windows taskbar when Dockhaven runs
 SetupFolderOtherScope=This folder belongs to Dockhaven's other install scope. Choose a different folder or use the existing install scope to upgrade.
 SetupFolderUntrusted=Windows blocked access through a redirect in this path. Choose the actual destination folder.
 SetupSecondCopy=Dockhaven is already installed under a different scope. Continuing creates a second copy. To upgrade the existing copy, choose No and run Setup again without forcing an install scope. Continue?
 SetupSecondCopyDeclined=Setup canceled. Run Setup again without forcing an install scope to upgrade the existing copy.
 SetupPerUserSkipped=Setup cannot verify that it is running as the signed-in user. Set startup and taskbar preferences in Dockhaven Settings after signing in.
 SetupUpdateHandoffFailed=Setup could not wait for Dockhaven to close. Retry the update from Dockhaven Settings.
-RuntimeReady=The .NET 10 Desktop Runtime (from Microsoft, about 60 MB) is missing. Setup will download and install it first; Windows will ask for administrator approval.
-RuntimeDownloadTitle=Downloading the .NET 10 Desktop Runtime
-RuntimeDownloadHint=Dockhaven needs Microsoft's free .NET 10 Desktop Runtime. It is downloaded from Microsoft and checked before it is installed.
-RuntimeOffline=Dockhaven needs the .NET 10 Desktop Runtime and Setup could not download it (is this PC offline?). Connect to the internet and run Setup again, or install the runtime from https://dotnet.microsoft.com/download/dotnet/10.0 (Desktop Runtime, x64) and then run Setup again.
-RuntimeBadSignature=The downloaded .NET runtime file is not signed by Microsoft, so Setup did not run it. Nothing was installed. Try again later, or install the runtime from https://dotnet.microsoft.com/download/dotnet/10.0.
-RuntimeFailed=The .NET 10 Desktop Runtime setup did not finish (code %1). Dockhaven was not installed. Install the runtime from https://dotnet.microsoft.com/download/dotnet/10.0 (Desktop Runtime, x64) and run Setup again.
+UninstallAskData=Also delete your Dockhaven settings and data?%n%nThis removes your dock layout, widgets and preferences from this PC. Choose No to keep them for a later install.
+tr.TaskStartup=Windows'ta oturum açtığımda Dockhaven'i başlat
+tr.TaskGroupStartup=Başlangıç:
+tr.TaskReplaceTaskbar=Dockhaven çalışırken Windows görev çubuğunu değiştir
+tr.SetupFolderOtherScope=Bu klasör Dockhaven'in diğer kurulum kapsamına ait. Başka bir klasör seçin veya yükseltmek için mevcut kurulum kapsamını kullanın.
+tr.SetupFolderUntrusted=Windows, bu yoldaki bir yönlendirme üzerinden erişimi engelledi. Gerçek hedef klasörü seçin.
+tr.SetupSecondCopy=Dockhaven başka bir kapsamda zaten kurulu. Devam ederseniz ikinci bir kopya oluşturulur. Mevcut kopyayı yükseltmek için Hayır'ı seçin ve Kurulum'u kurulum kapsamı zorlamadan yeniden çalıştırın. Devam edilsin mi?
+tr.SetupSecondCopyDeclined=Kurulum iptal edildi. Mevcut kopyayı yükseltmek için Kurulum'u kurulum kapsamı zorlamadan yeniden çalıştırın.
+tr.SetupPerUserSkipped=Kurulum, oturum açmış kullanıcı olarak çalıştığını doğrulayamıyor. Oturum açtıktan sonra başlangıç ve görev çubuğu tercihlerini Dockhaven Ayarlar'dan yapın.
+tr.SetupUpdateHandoffFailed=Kurulum, Dockhaven'in kapanmasını bekleyemedi. Güncellemeyi Dockhaven Ayarlar'dan yeniden deneyin.
+tr.UninstallAskData=Dockhaven ayarlarınız ve verileriniz de silinsin mi?%n%nBu, dock düzeninizi, widget'larınızı ve tercihlerinizi bu bilgisayardan kaldırır. Daha sonra yeniden kurarsanız kalmaları için Hayır'ı seçin.
+ar.TaskStartup=تشغيل Dockhaven عند تسجيل الدخول إلى Windows
+ar.TaskGroupStartup=بدء التشغيل:
+ar.TaskReplaceTaskbar=استبدال شريط مهام Windows عند تشغيل Dockhaven
+ar.SetupFolderOtherScope=هذا المجلد يخص نطاق التثبيت الآخر لـ Dockhaven. اختر مجلدًا مختلفًا أو استخدم نطاق التثبيت الحالي للترقية.
+ar.SetupFolderUntrusted=منع Windows الوصول عبر إعادة توجيه في هذا المسار. اختر مجلد الوجهة الفعلي.
+ar.SetupSecondCopy=Dockhaven مثبّت بالفعل ضمن نطاق مختلف. المتابعة ستنشئ نسخة ثانية. لترقية النسخة الحالية اختر «لا» ثم شغّل الإعداد مجددًا دون فرض نطاق التثبيت. هل تريد المتابعة؟
+ar.SetupSecondCopyDeclined=تم إلغاء الإعداد. شغّل الإعداد مجددًا دون فرض نطاق التثبيت لترقية النسخة الحالية.
+ar.SetupPerUserSkipped=تعذّر على الإعداد التحقق من أنه يعمل باسم المستخدم المسجَّل دخوله. اضبط خيارات بدء التشغيل وشريط المهام من إعدادات Dockhaven بعد تسجيل الدخول.
+ar.SetupUpdateHandoffFailed=تعذّر على الإعداد انتظار إغلاق Dockhaven. أعد محاولة التحديث من إعدادات Dockhaven.
+ar.UninstallAskData=هل تريد حذف إعدادات Dockhaven وبياناتك أيضًا؟%n%nسيزيل هذا تخطيط الشريط والأدوات والتفضيلات من هذا الكمبيوتر. اختر «لا» للاحتفاظ بها لتثبيت لاحق.
 
 [UninstallRun]
 ; Puts the Windows taskbar back before the files are removed.
@@ -119,10 +191,7 @@ var
   OtherStartupCommand: String;
   StartupInitialized, Upgrading, StartupWasEnabled: Boolean;
   PreviousAppDir: String;
-#ifndef SelfContained
-  RuntimePage: TDownloadWizardPage;
-#endif
-  SecondCopyAccepted, PerUserNoteShown: Boolean;
+  SecondCopyAccepted, PerUserNoteShown, RemoveUserData: Boolean;
   CanUseSignedInProfile: Boolean;
   ShellUserSid: String;
 
@@ -196,7 +265,7 @@ var
   ProcessId: Cardinal;
   Process: THandle;
 begin
-  CanUseSignedInProfile := not IsAdminLoggedOn;
+  CanUseSignedInProfile := not IsAdmin;
   Shell := GetShellWindow();
   if (Shell = 0) or (GetWindowThreadProcessId(Shell, ProcessId) = 0) then exit;
   Process := OpenProcess($1000, False, ProcessId); { PROCESS_QUERY_LIMITED_INFORMATION }
@@ -262,9 +331,6 @@ end;
 procedure InitializeWizard();
 begin
   FindSignedInProfile();
-#ifndef SelfContained
-  RuntimePage := CreateDownloadPage(CustomMessage('RuntimeDownloadTitle'), CustomMessage('RuntimeDownloadHint'), nil);
-#endif
 end;
 
 function IsDockhavenUpdate(): Boolean;
@@ -314,138 +380,12 @@ begin
   end;
 end;
 
-#ifndef SelfContained
-{ ---- .NET 10 Desktop Runtime: installed only when it is missing ---- }
-
-{ True when a folder ...\shared\Microsoft.WindowsDesktop.App\<major>* exists under the given .NET folder. }
-function DesktopRuntimeFolderHas(Root: String): Boolean;
-var
-  Found: TFindRec;
-begin
-  Result := False;
-  if Root = '' then exit;
-  if FindFirst(AddBackslash(Root) + 'shared\Microsoft.WindowsDesktop.App\{#RuntimeMajor}*', Found) then
-    try
-      Result := True;
-    finally
-      FindClose(Found);
-    end;
-end;
-
-function DesktopRuntimeInstalled(): Boolean;
-var
-  Names: TArrayOfString;
-  Root: String;
-  I: Integer;
-begin
-  Result := False;
-  { Where the .NET host looks: the folder Windows has on record, else the default one; DOTNET_ROOT counts too. }
-  if not RegQueryStringValue(HKLM64, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64', 'InstallLocation', Root) then Root := '';
-  if DesktopRuntimeFolderHas(Root) or DesktopRuntimeFolderHas(ExpandConstant('{commonpf64}\dotnet')) or
-     DesktopRuntimeFolderHas(GetEnv('DOTNET_ROOT')) then begin
-    Result := True;
-    exit;
-  end;
-  { Every installed shared runtime is also a value named after its version (for example 10.0.16). }
-  if RegGetValueNames(HKLM64, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App', Names) then
-    for I := 0 to GetArrayLength(Names) - 1 do
-      if Copy(Names[I], 1, Length('{#RuntimeMajor}')) = '{#RuntimeMajor}' then begin
-        Result := True;
-        exit;
-      end;
-end;
-
-function RuntimeFile(): String;
-begin
-  Result := ExpandConstant('{tmp}\windowsdesktop-runtime-win-x64.exe');
-end;
-
-{ True only when the file carries a valid Authenticode signature whose owner is Microsoft Corporation. }
-function RuntimeSignedByMicrosoft(): Boolean;
-var
-  Code: Integer;
-  Script: String;
-begin
-  Script := '$s = Get-AuthenticodeSignature -LiteralPath ''' + RuntimeFile() + '''; ' +
-    'if ($s.Status -eq ''Valid'' -and $s.SignerCertificate.Subject -match ''O=Microsoft Corporation'') { exit 0 } else { exit 1 }';
-  Result := Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
-    '-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "' + Script + '"', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
-end;
-
-{ The download page's next button. The silent route downloads in PrepareToInstall instead. }
-function NextButtonClick(CurPageID: Integer): Boolean;
-begin
-  Result := True;
-  if (CurPageID <> wpReady) or DesktopRuntimeInstalled() or FileExists(RuntimeFile()) then exit;
-  RuntimePage.Clear;
-  RuntimePage.Add('{#RuntimeUrl}', 'windowsdesktop-runtime-win-x64.exe', '');
-  RuntimePage.Show;
-  try
-    try
-      RuntimePage.Download;
-    except
-      if RuntimePage.AbortedByUser then Log('Runtime download canceled.') else SuppressibleMsgBox(CustomMessage('RuntimeOffline'), mbError, MB_OK, IDOK);
-      Result := False;
-    end;
-  finally
-    RuntimePage.Hide;
-  end;
-end;
-
-function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo, MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;
-begin
-  Result := '';
-  if MemoDirInfo <> '' then Result := Result + MemoDirInfo + NewLine + NewLine;
-  if MemoGroupInfo <> '' then Result := Result + MemoGroupInfo + NewLine + NewLine;
-  if MemoTasksInfo <> '' then Result := Result + MemoTasksInfo + NewLine + NewLine;
-  if not DesktopRuntimeInstalled() then Result := Result + CustomMessage('RuntimeReady');
-end;
-
-function EnsureRuntime(): String;
-var
-  Code: Integer;
-begin
-  Result := '';
-  if DesktopRuntimeInstalled() then exit;
-  if not FileExists(RuntimeFile()) then begin
-    try
-      DownloadTemporaryFile('{#RuntimeUrl}', 'windowsdesktop-runtime-win-x64.exe', '', nil);
-    except
-      Log('Runtime download failed: ' + GetExceptionMessage);
-      Result := CustomMessage('RuntimeOffline');
-      exit;
-    end;
-  end;
-  if not RuntimeSignedByMicrosoft() then begin
-    Result := CustomMessage('RuntimeBadSignature');
-    exit;
-  end;
-#ifdef RuntimeDryRun
-  Log('Runtime dry run: signature is Microsoft, setup not run.');
-  exit;
-#endif
-  { The runtime installs for every user, so Windows asks for administrator approval here. }
-  if not ShellExec('runas', RuntimeFile(), '/install /quiet /norestart', '', SW_HIDE, ewWaitUntilTerminated, Code) then
-    Code := -1;
-  { 0 done, 3010 done (restart suggested), 1638 a newer one is already there. }
-  if not ((Code = 0) or (Code = 3010) or (Code = 1638)) then begin
-    Result := FmtMessage(CustomMessage('RuntimeFailed'), [IntToStr(Code)]);
-    exit;
-  end;
-  if not DesktopRuntimeInstalled() then Result := FmtMessage(CustomMessage('RuntimeFailed'), ['not found afterwards']);
-end;
-#endif
-
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   CurrentDir, OtherDir, Destination, Handoff: String;
   HasCurrent, HasOther: Boolean;
 begin
   Result := '';
-#ifndef SelfContained
-  Result := EnsureRuntime();
-  if Result <> '' then exit;
-#endif
   Destination := CanonicalDirectory(ExpandConstant('{app}'));
   if Destination = '' then begin
     Result := CustomMessage('SetupFolderUntrusted');
@@ -547,12 +487,18 @@ begin
         RegDeleteValue(HKU, ShellUserSid + '' + RunKey, '{#DockhavenShellId}');
       exit;
     end;
+    { Keep the settings unless the user says otherwise: a silent uninstall (or No) always keeps them. }
+    if not UninstallSilent then
+      RemoveUserData := SuppressibleMsgBox(CustomMessage('UninstallAskData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES;
     if RegQueryStringValue(HKCU, RunKey, '{#DockhavenShellId}', Command) then begin
       if IsThisStartup(Command) then RemoveThisStartup()
       else OtherStartupCommand := Command;
     end;
-  end else if (CurUninstallStep = usPostUninstall) and
-    (OtherStartupCommand <> '') and not RegValueExists(HKCU, RunKey, '{#DockhavenShellId}') then
-    { Upgrades can retain the old uninstaller's unconditional registry deletion. }
-    RegWriteStringValue(HKCU, RunKey, '{#DockhavenShellId}', OtherStartupCommand);
+  end else if CurUninstallStep = usPostUninstall then begin
+    if (OtherStartupCommand <> '') and not RegValueExists(HKCU, RunKey, '{#DockhavenShellId}') then
+      { Upgrades can retain the old uninstaller's unconditional registry deletion. }
+      RegWriteStringValue(HKCU, RunKey, '{#DockhavenShellId}', OtherStartupCommand);
+    if RemoveUserData then
+      DelTree(ExpandConstant('{localappdata}\Dockhaven'), True, True, True);
+  end;
 end;
