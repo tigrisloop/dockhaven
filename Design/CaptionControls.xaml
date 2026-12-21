@@ -2,8 +2,9 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:Dockhaven.Services">
     <Style x:Key="CaptionButton" TargetType="Button">
-        <Setter Property="MinWidth" Value="25" />
-        <Setter Property="Width" Value="25" />
+        <Setter Property="MinWidth" Value="28" />
+        <Setter Property="Width" Value="28" />
+        <Setter Property="MinHeight" Value="24" />
         <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
         <Setter Property="FontSize" Value="10" />
         <Setter Property="Foreground" Value="#352514" />
@@ -12,10 +13,20 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Surface" Width="17" Height="17" Background="{TemplateBinding Background}" CornerRadius="8.5" BorderBrush="#40000000" BorderThickness="1">
-                        <ContentPresenter x:Name="Glyph" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0" />
-                    </Border>
+                    <!-- The whole 28 x 24 cell takes the click (the coloured circle alone was 17 px); the glyph is always drawn, only brighter on hover or focus. -->
+                    <Grid Background="Transparent">
+                        <Border x:Name="Surface" Width="20" Height="20" Background="{TemplateBinding Background}" CornerRadius="10" BorderBrush="#40000000" BorderThickness="1">
+                            <ContentPresenter x:Name="Glyph" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.7" />
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
+                        <!-- Windows high contrast: the system's own button colours, not the fixed gold, red and green. -->
+                        <DataTrigger Binding="{Binding Source={x:Static SystemParameters.HighContrast}, Mode=OneWay}" Value="True">
+                            <Setter TargetName="Surface" Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlBrushKey}}" />
+                            <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+                            <Setter TargetName="Surface" Property="TextElement.Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+                            <Setter TargetName="Glyph" Property="Opacity" Value="1" />
+                        </DataTrigger>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Glyph" Property="Opacity" Value="1" /></Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Glyph" Property="Opacity" Value="1" /></Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.32" /></Trigger>
