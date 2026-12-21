@@ -101,6 +101,6 @@ The GoldenGate icon renditions (`Assets/IconPacks/GoldenGate/<app>-<size>.png`, 
 
 ## macOS Big Sur icon pack (Assets/IconPacks/BigSur)
 
-44 icons of well-known programs in the macOS Big Sur look, taken from the "macOS BigSur" collection on https://icon-icons.com (community artists; the artist is named on each icon's page there). The program logos in them are trademarks of their owners. The licence of each icon was not verified before this release: check it before publishing Dockhaven's installer or source, and remove `Assets/IconPacks/BigSur` and `Services/MacIconPack.cs` (the dock then shows each program's own icon) if an icon's terms do not allow it.
+27 icons of well-known programs in the macOS Big Sur look, taken from the "macOS BigSur" collection on https://icon-icons.com (community artists; the artist is named on each icon's page there). The program logos in them are trademarks of their owners. The licence of each icon was not verified before this release: check it before publishing Dockhaven's installer or source, and remove `Assets/IconPacks/BigSur` and `Services/MacIconPack.cs` (the dock then shows each program's own icon) if an icon's terms do not allow it.
 
 The light and dark archives supplied for this build also provide the full-color application artwork in `Assets/IconPacks/GoldenGateThemes`. The importer in `tools/import_goldengate.py` resolves the theme aliases and produces transparent, resized, deduplicated PNG resources. See `docs/GOLDENGATE-LICENSE.txt` for the GPLv3 license.
