@@ -93,3 +93,14 @@ Perf probe (`tools/perf-probe.ps1 -Compare`): the idle numbers swing a lot betwe
 The Start and App grid tiles showed a stray grey pill on top, left and right docks (the template's mark bindings had no fallback, so they defaulted to visible): fixed with `FallbackValue=Collapsed` in `Design/Theme.xaml`, confirmed in the per-edge screen shots. The new `newui` check (`DOCKHAVEN_CHECK_ONLY=newui`) builds the cards no other check opens and found a real crash in Standby (closing a window that is already closing): fixed.
 
 Manual sheet: right-click the dock, Standby; Control Center, Quiet mode and Bluetooth; play a song with lyrics on and off; open Settings, clock looks; record a memo; set a cup goal; add IQD as your own rate; pick a color; change the dock edge to top/left/right and open and minimize a window (Genie).
+
+## Reliability fixes after the 2026-12-21 review (agent fixes-reliability)
+
+Checked by static reading plus `dotnet build -c Release` (0 warnings) and `dotnet test` (isolated data folder, 1419 passed, run 8 times; the new texts `ColorsSelected` and `StudioColourBad` wait in `tools/pending-strings/fixes-reliability.json`). The app, `--check` and the installer were NOT run.
+
+- Crashes fixed: currency card (buttons reused across rebuilds; the real stack traces were in `app.log`), cassette look (tape packs reused), vinyl look (decimal-comma regions), Standby display pick (a struct never null), Standby close guard, Standby leaks after close (media manager handler, lyric timer), null entries in `stage-recovery.json`.
+- Appbar: the full dock now reserves its own strip (not while auto-hide is on or the taskbar mode runs); re-registration after sleep removes first; owners follow a strip Windows moved; the listeners exist only while a strip is held. `--check` (`DOCKHAVEN_CHECK_ONLY=appbars`) now covers the full dock on all four edges and FAILS when nothing is reserved. Not verified on a second display, with a taskbar on the same edge, or at 150% scale.
+- USB watcher: the window was message-only and never got the device broadcast; it is now a hidden top-level window (a test proves it is a top-level window). Still not tested with real hardware.
+- One full-screen helper (`FullScreen.AppInFront`, Windows' own answer): a maximized window no longer counts. Manual Standby also refuses to open over a full-screen app.
+- Desktops (no battery) count as on mains for auto-Standby and keep-awake.
+- Not done: R-20 and P7 (Flip face bitmaps), P5 (the keyboard hook thread; security agent's S-12 overlaps), R-12 for the lyric part, an announcement when the manual Standby is refused over a full-screen app.
