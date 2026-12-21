@@ -10,3 +10,4 @@ Pages: [lyrics-notes.md](../lyrics-notes.md) (lyrics: LRCLIB client, cache, cons
 Pages: [dock-extras-1-2-0.md](dock-extras-1-2-0.md) (the 2026-12-20 batch: appbar helper, lyrics, looks, reminders, color picker, recorder, currency, notifications, Standby, clock looks, updates).
 
 Page: [installer.md](installer.md) (the one setup: build, light/dark wizard, languages, uninstall data choice, what the updater relies on).
+[Size and runtime weight](../size-and-weight.md) covers package measurements, asset verification, publish trade-offs and the manual performance checks.
