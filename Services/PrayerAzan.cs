@@ -26,7 +26,7 @@ internal static class PrayerAzan
 
     /// <summary>Is this a recording we accept as the user's own azan: a local mp3, wav or m4a of a sensible size.</summary>
     internal static bool IsAcceptableCustom(string? path, long length) =>
-        !string.IsNullOrWhiteSpace(path) && Path.IsPathFullyQualified(path) && !path.StartsWith(@"\\", StringComparison.Ordinal)
+        ShortcutPolicy.IsLocalFullPath(path)
         && CustomExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase) && length is > 10_000 and <= MaxCustomBytes;
 
     /// <summary>Copies the chosen recording next to the settings (so it still plays if the original moves). Returns the problem key, or null on success.</summary>

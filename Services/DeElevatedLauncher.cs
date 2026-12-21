@@ -393,7 +393,12 @@ internal sealed class DeElevatedLauncher : IDisposable
             while (!ready.WaitOne(0))
             {
                 if (setupExit.IsCompleted)
+                {
+                    // Setup ended before it said Ready: the administrator prompt was declined (or setup failed). Remember
+                    // this version so the prompt does not come back every six hours; a newer release is tried again.
+                    RememberRefusedVersion(root, version);
                     throw new InvalidOperationException($"Update setup ended before shutdown (exit {installer.ExitCode}).");
+                }
                 if (deadline.Elapsed >= TimeSpan.FromMinutes(2))
                     throw new InvalidOperationException("Update setup did not become ready in time.");
                 await Task.WhenAny(setupExit, Task.Delay(100));
@@ -450,6 +455,14 @@ internal sealed class DeElevatedLauncher : IDisposable
 
     /// <summary>A dock that only exited late is not a setup failure, so it must not block this release's automatic updates.</summary>
     internal static bool ShouldRecordFailedVersion(bool parentExitedLate) => !parentExitedLate;
+
+    /// <summary>Records a version whose setup ended before it was ready (a declined Windows administrator prompt), so automatic updates skip it.</summary>
+    internal static void RememberRefusedVersion(string directory, Version version)
+    {
+        try { WriteFailedVersion(directory, version); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        { AppLog.Write($"Could not save the refused update version: {ex.Message}"); }
+    }
 
     internal static bool ShouldRecoverUpdate(bool shutdownAuthorized, bool parentExited, int? setupExitCode) =>
         shutdownAuthorized && parentExited && setupExitCode is not (0 or 3010); // 3010 is success with a reboot pending.

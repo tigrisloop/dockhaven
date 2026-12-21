@@ -77,5 +77,5 @@ internal static class DockItemDrop
         return true;
     }
 
-    private static bool IsApp(string path) => path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(path);
+    private static bool IsApp(string path) => path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && ShortcutPolicy.Allowed(path) && File.Exists(path);
 }

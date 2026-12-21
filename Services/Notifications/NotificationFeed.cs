@@ -310,11 +310,13 @@ public sealed class NotificationFeed : IDisposable
             string.IsNullOrWhiteSpace(launch) ? null : launch, string.Equals(activation, "protocol", StringComparison.OrdinalIgnoreCase), LocalImage((string?)logo?.Attribute("src")));
     }
 
-    private static string? LocalImage(string? source)
+    internal static string? LocalImage(string? source)
     {
         if (string.IsNullOrWhiteSpace(source)) return null;
         if (Uri.TryCreate(source, UriKind.Absolute, out var uri) && uri.IsFile) source = uri.LocalPath;
-        return Path.IsPathFullyQualified(source) && File.Exists(source) ? source : null;
+        // A logo on a network share (\\host, //host, file://host) is never probed: File.Exists would contact that host.
+        if (uri is { IsFile: true, IsUnc: true } || !ShortcutPolicy.IsLocalFullPath(source)) return null;
+        return File.Exists(source) ? source : null;
     }
 
     // ---- Local state ------------------------------------------------------------------------

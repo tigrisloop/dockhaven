@@ -278,7 +278,7 @@ public sealed class CurrencyWidget : DockWidget
         var save = Ui.Pill(UiText.Get("CurrencyRateSave"), (_, _) =>
         {
             var ok = (double.TryParse(rate.Text.Trim(), NumberStyles.Float, CultureInfo.CurrentCulture, out var value)
-                || double.TryParse(rate.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out value)) && value > 0 && double.IsFinite(value) && CurrencyRates.IsCode(code.Text);
+                || double.TryParse(rate.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out value)) && value > 0 && double.IsFinite(value) && CurrencyRates.CanBeOwn(code.Text);
             if (!ok)
             {
                 Ui.ShowHud("IconSwap", UiText.Get("CurrencyRateBad"));

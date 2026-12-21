@@ -70,7 +70,7 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
         {
             HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom,
             Margin = new Thickness(0, 0, Shadow + 7, Shadow + 7), Width = 22, Height = 22,
-            Cursor = Cursors.SizeNWSE, ToolTip = Desk.L("Yeniden boyutlandır", "Resize", "تغيير الحجم"),
+            Cursor = Cursors.SizeNWSE, ToolTip = Dockhaven.Services.UiText.Get("DeskResize"),
             Template = new ControlTemplate(typeof(Thumb))
             {
                 VisualTree = hitTarget

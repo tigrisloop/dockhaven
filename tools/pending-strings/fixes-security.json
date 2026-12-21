@@ -1,0 +1,82 @@
+{
+  "Widget_shutdown": {
+    "tr": "Bilgisayarı kapat",
+    "en": "Shut down",
+    "ar": "إيقاف التشغيل"
+  },
+  "WidgetDescription_shutdown": {
+    "tr": "Onay aldıktan sonra bilgisayarı kapatır.",
+    "en": "Shuts down the PC after confirmation.",
+    "ar": "يوقف تشغيل الكمبيوتر بعد التأكيد."
+  },
+  "CcCast": {
+    "tr": "Yayınla",
+    "en": "Cast",
+    "ar": "بث الشاشة"
+  },
+  "CcProject": {
+    "tr": "Yansıt",
+    "en": "Project",
+    "ar": "عرض الشاشة"
+  },
+  "CcBluetoothDevices": {
+    "tr": "Bluetooth cihazları",
+    "en": "Bluetooth devices",
+    "ar": "أجهزة البلوتوث"
+  },
+  "CcBluetoothLoading": {
+    "tr": "Cihazlar okunuyor…",
+    "en": "Reading devices…",
+    "ar": "جارٍ قراءة الأجهزة…"
+  },
+  "ClockLocalTime": {
+    "tr": "Yerel saat",
+    "en": "Local time",
+    "ar": "التوقيت المحلي"
+  },
+  "MenuCatLayout": {
+    "tr": "Yerleşim",
+    "en": "Layout",
+    "ar": "التخطيط"
+  },
+  "MenuCatWidgets": {
+    "tr": "Widget’lar",
+    "en": "Widgets",
+    "ar": "الأدوات"
+  },
+  "MenuCatApps": {
+    "tr": "Uygulamalar ve dosyalar",
+    "en": "Apps & files",
+    "ar": "التطبيقات والملفات"
+  },
+  "MenuCatAppearance": {
+    "tr": "Görünüm ve animasyon",
+    "en": "Appearance & animation",
+    "ar": "المظهر والحركة"
+  },
+  "MenuCatDesktop": {
+    "tr": "Masaüstü ve sistem",
+    "en": "Desktop & system",
+    "ar": "سطح المكتب والنظام"
+  },
+  "WidgetPlacementAbove": {
+    "tr": "Uygulamaların üstünde",
+    "en": "Above apps",
+    "ar": "أعلى التطبيقات"
+  },
+  "WidgetPlacementBelow": {
+    "tr": "Uygulamaların altında",
+    "en": "Below apps",
+    "ar": "أسفل التطبيقات"
+  },
+  "DeskResize": {
+    "tr": "Yeniden boyutlandır",
+    "en": "Resize",
+    "ar": "تغيير الحجم"
+  },
+  "MemoFilePrefix": {
+    "tr": "Kayıt",
+    "en": "Recording",
+    "ar": "تسجيل"
+  }
+}
