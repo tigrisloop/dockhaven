@@ -31,7 +31,7 @@ public sealed class VoiceMemoWidget : DockWidget
     private readonly VoiceRecorder _recorder = new();
     private MicLevel? _mic;
     private string? _renaming;
-    private bool _busy, _blocked;
+    private bool _busy, _blocked, _stopped, _pulsing;
 
     public VoiceMemoWidget()
     {
@@ -67,9 +67,13 @@ public sealed class VoiceMemoWidget : DockWidget
     public override bool IsPopupOpen => _popup.IsOpen;
     public override void ClosePopup() => _popup.Close();
 
+    public override void Start() => _stopped = false;
+
     public override void Stop()
     {
-        // Hidden while recording: keep what was said.
+        // Hidden while recording: keep what was said. A recording still starting (the microphone takes a moment) is not Active yet:
+        // BeginAsync sees _stopped when it comes back and ends it at once.
+        _stopped = true;
         if (_recorder.Active) _ = FinishAsync();
         _popup.Close();
     }
@@ -109,6 +113,12 @@ public sealed class VoiceMemoWidget : DockWidget
             if (_blocked) Open(); // the card has the button to Windows' microphone settings
             return;
         }
+        if (_stopped)
+        {
+            // The widget was hidden or removed while the microphone was starting: nothing would show that it is recording.
+            await FinishAsync();
+            return;
+        }
         _mic = new MicLevel();
         _clock.Start();
         Render();
@@ -146,14 +156,30 @@ public sealed class VoiceMemoWidget : DockWidget
         _tile.ToolTip = Folder;
         if (_recorder.Active)
         {
-            var dot = new System.Windows.Shapes.Rectangle { Width = 12, Height = 12, RadiusX = 3, RadiusY = 3, Fill = Red };
-            if (_icon.Content is not System.Windows.Shapes.Rectangle)
+            if (_icon.Content is not System.Windows.Shapes.Rectangle dot)
             {
-                // A slow pulse says the microphone is on (still while paused: the recording is open).
-                if (!_recorder.Paused) dot.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, 0.45, TimeSpan.FromMilliseconds(700)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
+                dot = new System.Windows.Shapes.Rectangle { Width = 12, Height = 12, RadiusX = 3, RadiusY = 3, Fill = Red };
                 _icon.Content = dot;
+                _pulsing = false;
             }
-            else if (_recorder.Paused && _icon.Content is System.Windows.Shapes.Rectangle shown) shown.BeginAnimation(UIElement.OpacityProperty, null);
+            // A slow pulse says the microphone is on; it stops while paused, starts again on resume, and never runs with animations off
+            // (the dock window is layered: an endless animation repaints all of it).
+            var pulse = !_recorder.Paused && AnimationPolicy.Allowed;
+            if (pulse != _pulsing)
+            {
+                _pulsing = pulse;
+                if (pulse)
+                {
+                    var animation = new DoubleAnimation(1, 0.45, TimeSpan.FromMilliseconds(700)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
+                    Timeline.SetDesiredFrameRate(animation, AnimationPolicy.LoopFrameRate);
+                    dot.BeginAnimation(UIElement.OpacityProperty, animation);
+                }
+                else
+                {
+                    dot.BeginAnimation(UIElement.OpacityProperty, null);
+                    dot.Opacity = 1;
+                }
+            }
             var elapsed = _recorder.Clock.Elapsed(DateTime.Now);
             _title.Text = elapsed.ToString(elapsed.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss");
             _title.Foreground = Red;
@@ -163,13 +189,15 @@ public sealed class VoiceMemoWidget : DockWidget
         }
         else
         {
+            _pulsing = false;
             _icon.Content = new System.Windows.Shapes.Ellipse { Width = 13, Height = 13, Fill = Red };
             _title.Text = UiText.Get("MemoTitle");
             _title.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
             _caption.Text = UiText.Get("MemoTapToRecord");
             _level.Visibility = Visibility.Collapsed;
         }
-        System.Windows.Automation.AutomationProperties.SetName(_tile, _recorder.Active ? $"{UiText.Get("MemoTitle")}, {_title.Text}, {_caption.Text}" : UiText.Get("MemoTitle"));
+        // The name carries the state, not the seconds: a name that changes every second is read out again and again.
+        System.Windows.Automation.AutomationProperties.SetName(_tile, _recorder.Active ? $"{UiText.Get("MemoTitle")}, {_caption.Text}" : UiText.Get("MemoTitle"));
     }
 
     private void Toggle()
@@ -193,7 +221,8 @@ public sealed class VoiceMemoWidget : DockWidget
         var root = new StackPanel();
         var folder = Ui.IconButton(Ui.Icon("IconFolderOpen", 13), (_, _) =>
         {
-            Directory.CreateDirectory(Folder);
+            try { Directory.CreateDirectory(Folder); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return; }
             Ui.Open(Folder);
         }, UiText.Get("MemoOpenFolder"));
         var choose = Ui.IconButton(Ui.Icon("IconFolder", 13), (_, e) => ChooseFolder(Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)), UiText.Get("MemoChooseFolder") + " · Shift: " + UiText.Get("MemoFolderReset"));
@@ -220,9 +249,7 @@ public sealed class VoiceMemoWidget : DockWidget
             controls.Children.Add(Ui.Pill(UiText.Get("MemoStop"), (_, _) => _ = ToggleRecordingAsync()));
             root.Children.Add(controls);
         }
-        var files = Directory.Exists(Folder)
-            ? new DirectoryInfo(Folder).EnumerateFiles().Where(f => f.Extension.ToLowerInvariant() is ".m4a" or ".wav").OrderByDescending(f => f.CreationTime).Take(6).ToList()
-            : [];
+        var files = Recordings(Folder);
         if (files.Count == 0)
         {
             var none = Ui.Text(UiText.Get("MemoNone"), 11.5, brushKey: "TextSecondary");
@@ -233,10 +260,26 @@ public sealed class VoiceMemoWidget : DockWidget
         _popup.SetContent(root, 340);
     }
 
+    /// <summary>The latest recordings in the folder. A folder that is gone, unreadable or not a valid path (an imported setting) shows an empty list instead of throwing.</summary>
+    private static List<FileInfo> Recordings(string folder)
+    {
+        try
+        {
+            return Directory.Exists(folder)
+                ? new DirectoryInfo(folder).EnumerateFiles().Where(f => f.Extension.ToLowerInvariant() is ".m4a" or ".wav").OrderByDescending(f => f.CreationTime).Take(6).ToList()
+                : [];
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            AppLog.Write("Voice memo list: " + ex.Message);
+            return [];
+        }
+    }
+
     private FrameworkElement Row(FileInfo file)
     {
         var path = file.FullName;
-        var row = new DockPanel();
+        var row = new DockPanel { LastChildFill = true };
         var delete = Ui.IconButton(Ui.Icon("IconTrash", 12), (_, e) =>
         {
             e.Handled = true;
@@ -250,6 +293,9 @@ public sealed class VoiceMemoWidget : DockWidget
         }, UiText.Get("MemoRename"), 24, 22);
         DockPanel.SetDock(delete, Dock.Right);
         DockPanel.SetDock(rename, Dock.Right);
+        var shortName = Path.GetFileNameWithoutExtension(file.Name);
+        System.Windows.Automation.AutomationProperties.SetName(delete, UiText.Get("MemoDelete") + ": " + shortName);
+        System.Windows.Automation.AutomationProperties.SetName(rename, UiText.Get("MemoRename") + ": " + shortName);
         row.Children.Add(delete);
         row.Children.Add(rename);
         if (_renaming == path)
@@ -270,22 +316,26 @@ public sealed class VoiceMemoWidget : DockWidget
             row.Children.Add(box);
             return row;
         }
+        // The open button holds the file's own name and size only; Rename and Delete are its siblings, not buttons inside a button.
+        var inner = new DockPanel();
         var play = Ui.Glyph("GlyphPlay", 10);
         play.Margin = new Thickness(0, 0, 10, 0);
         DockPanel.SetDock(play, Dock.Left);
         var size = Ui.Text($"{file.Length / 1024.0 / 1024.0:0.0} MB", 10.5, brushKey: "TextSecondary");
         size.Margin = new Thickness(6, 0, 6, 0);
         DockPanel.SetDock(size, Dock.Right);
-        row.Children.Insert(0, play);
-        row.Children.Add(size);
-        row.Children.Add(Ui.Text(Path.GetFileNameWithoutExtension(file.Name), 12, path == _recorder.LastPath ? FontWeights.SemiBold : FontWeights.Normal));
-        var open = new Button { Content = row, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(6, 3, 2, 3) };
+        inner.Children.Add(play);
+        inner.Children.Add(size);
+        inner.Children.Add(Ui.Text(shortName, 12, path == _recorder.LastPath ? FontWeights.SemiBold : FontWeights.Normal));
+        var open = new Button { Content = inner, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(6, 3, 2, 3) };
         open.SetResourceReference(FrameworkElement.StyleProperty, "WidgetIconButton");
         open.Width = double.NaN;
         open.Height = double.NaN;
         open.HorizontalAlignment = HorizontalAlignment.Stretch;
         open.Click += (_, _) => Ui.Open(path);
-        return open;
+        System.Windows.Automation.AutomationProperties.SetName(open, shortName + ", " + size.Text);
+        row.Children.Add(open);
+        return row;
     }
 
     private void Rename(string path, string typed)
