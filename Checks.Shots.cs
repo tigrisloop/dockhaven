@@ -85,6 +85,7 @@ internal static partial class Checks
             }
             // The dock on every edge, with its running marks: the layout is turned to the edge, the marks stay on the screen-edge side.
             var savedFeatures = app.FeaturePreferences.Current;
+            app.Change(() => app.Prefs.RunningIndicator = IndicatorStyle.Dot);   // the loop above ended on "None"
             try
             {
                 foreach (var edge in new[] { Models.DockEdge.Top, Models.DockEdge.Left, Models.DockEdge.Right })
@@ -92,6 +93,17 @@ internal static partial class Checks
                     app.FeaturePreferences.Save(savedFeatures with { Edge = edge });
                     await Task.Delay(900);
                     Save(dock.DockSurface, Path.Combine(folder, $"dock-{tag}-edge-{edge}.png"), brush: true);
+                    // As it stands on the screen: the whole turned layout, icons upright, marks on the screen-edge side.
+                    log.WriteLine($"INFO edge {edge}: window at {dock.Left:0},{dock.Top:0} size {dock.ActualWidth:0}x{dock.ActualHeight:0}, visible {dock.IsVisible}, surface {dock.DockSurface.ActualWidth:0}x{dock.DockSurface.ActualHeight:0}, host {((FrameworkElement)dock.FindName("DockHost")).ActualWidth:0}x{((FrameworkElement)dock.FindName("DockHost")).ActualHeight:0}");
+                    // What is really on the screen, as Windows composes it (the dock window is layered, so CAPTUREBLT).
+                    var bounds = Displays.Bounds(new System.Windows.Interop.WindowInteropHelper(dock).Handle);
+                    if (bounds.Width > 0 && Widgets.ColorPickerOverlay.Capture(bounds.X, bounds.Y, bounds.Width, bounds.Height, 0x40CC0020) is { } grab)
+                    {
+                        var encoder = new PngBitmapEncoder();
+                        encoder.Frames.Add(BitmapFrame.Create(grab));
+                        using var file = File.Create(Path.Combine(folder, $"dock-{tag}-edge-{edge}-screen.png"));
+                        encoder.Save(file);
+                    }
                 }
             }
             finally { app.FeaturePreferences.Save(savedFeatures); }

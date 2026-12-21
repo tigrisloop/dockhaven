@@ -134,7 +134,7 @@ internal sealed class ClockLookView : Grid
         FlipCell[] hour = [Cell(), Cell()], minute = [Cell(), Cell()], second = [Cell(), Cell()];
         var hourPanel = new StackPanel { Orientation = Orientation.Horizontal };
         var minutePanel = new StackPanel { Orientation = Orientation.Horizontal };
-        var secondPanel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(3, 0, 0, 0), RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new ScaleTransform(0.62, 0.62) };
+        var secondPanel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(3, 0, 0, 0), LayoutTransform = new ScaleTransform(0.62, 0.62) };
         foreach (var cell in hour) hourPanel.Children.Add(cell.Card);
         foreach (var cell in minute) minutePanel.Children.Add(cell.Card);
         foreach (var cell in second) secondPanel.Children.Add(cell.Card);
@@ -271,7 +271,8 @@ internal sealed class ClockLookView : Grid
         {
             var p = ClockLooks.Format(now, o.Use12, o.Seconds, arabicDigits: true);   // Arabic-Indic digits in every interface language
             time.Text = $"{p.Hour}:{p.Minute}";
-            small.Text = (o.Seconds ? ":" + p.Seconds : "") + (o.Use12 ? " " + p.Suffix : "");
+            // The marks keep the seconds and AM/PM in order even though the digits and the suffix are right-to-left text.
+            small.Text = (o.Seconds ? "\u200E:" + p.Seconds : "") + (o.Use12 ? "\u200E " + p.Suffix : "");
             System.Windows.Automation.AutomationProperties.SetName(this, Spoken(o, now));
         };
     }

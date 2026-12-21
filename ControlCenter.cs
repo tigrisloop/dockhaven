@@ -363,7 +363,7 @@ public sealed partial class ControlCenter : EdgePanel
 
     private FrameworkElement StandbyTile()
     {
-        var tile = Tile("IconClock", UiText.Get("StandbyTitle"), UiText.Get("StandbyCloseHint"), false, () =>
+        var tile = Tile("IconMonitor", UiText.Get("StandbyTitle"), UiText.Get("StandbyCloseHint"), false, () =>
         {
             Close(animated: true);
             // The panel needs a moment to fade out, or it would flash over the Standby screen.

@@ -23,7 +23,7 @@ internal static partial class Checks
             await Task.Delay(500);
             var edge = dock.CurrentEdge;
             var area = dock.Display.Work;
-            var test = new Window { Title = "Dockhaven appbar check", WindowStyle = WindowStyle.None, ShowInTaskbar = false, ShowActivated = false, Topmost = false, Left = -20000, Top = 0, Width = 300, Height = 200 };
+            var test = new Window { Title = "Dockhaven appbar check", ShowInTaskbar = false, ShowActivated = false, Topmost = false, Left = -20000, Top = 0, Width = 300, Height = 200 };
             test.Show();
             try
             {

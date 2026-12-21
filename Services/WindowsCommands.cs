@@ -30,7 +30,7 @@ internal static class WindowsCommands
         new(SystemCommandId.EmptyRecycleBin, "IconTrash", "empty recycle bin|empty trash|recycle bin|geri dönüşüm kutusunu boşalt|çöp kutusu|إفراغ سلة المحذوفات|سلة المحذوفات", true),
         new(SystemCommandId.CopyScreenText, "IconClipboard", "copy text from screen|screen text|text extractor|extract text|ocr|read text|ekrandan metin kopyala|ekran metni|metin çıkar|نسخ النص من الشاشة|استخراج النص|نص الشاشة", false),
         new(SystemCommandId.QuietMode, "IconMoon", "quiet mode|do not disturb|dnd|silence notifications|mute notifications|sessiz mod|rahatsız etme|bildirimleri sustur|الوضع الهادئ|عدم الإزعاج|كتم الإشعارات", false),
-        new(SystemCommandId.Standby, "IconClock", "standby|standby screen|clock screen|bedside|bekleme ekranı|bekleme|saat ekranı|شاشة الاستعداد|استعداد|شاشة الساعة", false)
+        new(SystemCommandId.Standby, "IconMonitor", "standby|standby screen|clock screen|bedside|bekleme ekranı|bekleme|saat ekranı|شاشة الاستعداد|استعداد|شاشة الساعة", false)
     ];
 
     /// <summary>The commands this PC offers: hibernate only when Windows has it turned on.</summary>

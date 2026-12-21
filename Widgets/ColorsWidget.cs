@@ -326,7 +326,7 @@ internal sealed class ColorPickerOverlay : Window
     }
 
     /// <summary>Screen pixels without layered windows (so this overlay and its loupe never show up).</summary>
-    private static BitmapSource? Capture(int x, int y, int width, int height)
+    internal static BitmapSource? Capture(int x, int y, int width, int height, uint operation = 0x00CC0020 /* SRCCOPY, no CAPTUREBLT */)
     {
         var screen = GetDC(0);
         var memory = CreateCompatibleDC(screen);
@@ -334,7 +334,7 @@ internal sealed class ColorPickerOverlay : Window
         var old = SelectObject(memory, bitmap);
         try
         {
-            if (!BitBlt(memory, 0, 0, width, height, screen, x, y, 0x00CC0020 /* SRCCOPY, no CAPTUREBLT */)) return null;
+            if (!BitBlt(memory, 0, 0, width, height, screen, x, y, operation)) return null;
             SelectObject(memory, old);
             var source = Imaging.CreateBitmapSourceFromHBitmap(bitmap, 0, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
             var converted = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0);

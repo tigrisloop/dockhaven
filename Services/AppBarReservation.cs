@@ -69,7 +69,10 @@ internal sealed class AppBarReservation : IDisposable
     /// <summary>A dock reserves its strip only while it is shown and not hiding itself.</summary>
     internal static bool ShouldReserve(bool autoHide, bool shown) => shown && !autoHide;
 
-    private nint Handle => _source?.Handle ?? new WindowInteropHelper(_window).Handle;
+    // Remembered while the window lives: when it closes, the handle can no longer be asked for, but the strip must still be given back by it.
+    private nint _handle;
+
+    private nint Handle => _handle != 0 ? _handle : _handle = _source?.Handle ?? new WindowInteropHelper(_window).Handle;
 
     /// <summary>Reserves, moves or gives back the strip, as the spec says now. Call after every change of size, edge, display or visibility.</summary>
     internal void Update()

@@ -156,7 +156,7 @@ public partial class MainWindow
         var quiet = Item(UiText.Get("QuietTitle") + " · " + Dockhaven.Services.Notifications.QuietMode.Status(options), "IconMoon", options.QuietMode);
         quiet.Click += (_, _) => Dockhaven.Services.Notifications.QuietMode.Toggle();
         desktopMenu.Items.Add(quiet);
-        var standby = Item(UiText.Get("StandbyTitle"), "IconClock");
+        var standby = Item(UiText.Get("StandbyTitle"), "IconMonitor");
         standby.Click += (_, _) => StandbyWindow.Open();
         desktopMenu.Items.Add(standby);
 
