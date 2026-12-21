@@ -6,4 +6,4 @@ Pages are created as each subsystem is touched: updater, live wallpaper, setting
 
 Starting points: [docs/ARCHITECTURE.md](../ARCHITECTURE.md), [docs/ACCESSIBILITY.md](../ACCESSIBILITY.md).
 
-Pages: [dock-extras-1-2-0.md](dock-extras-1-2-0.md) (the 2026-12-20 batch: appbar helper, lyrics, looks, reminders, color picker, recorder, currency, notifications, Standby, clock looks, updates).
+Pages: [lyrics-notes.md](../lyrics-notes.md) (lyrics: LRCLIB client, cache, consent, manual test steps), [dock-extras-1-2-0.md](dock-extras-1-2-0.md) (the 2026-12-20 batch: appbar helper, lyrics, looks, reminders, color picker, recorder, currency, notifications, Standby, clock looks, updates).

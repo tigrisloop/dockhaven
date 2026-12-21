@@ -30,6 +30,29 @@ Free, reliable lyrics for any player Windows reports (Spotify, a browser playing
 - The duration must fit within 3 s for an entry to be picked (when the player gives a length). A YouTube video that is much longer than the album track therefore finds nothing instead of lyrics that drift.
 - Local `.lrc` "next to the file": Windows never tells other apps the path of the file that plays, so only a folder search is possible (Music tree plus one optional folder).
 
-## Not verifiable here
+## Result
 
-No player may be started while this batch runs, so Spotify, Chrome/YouTube and a desktop player were not tried. The manual steps are at the end of this file once the work is done.
+Built and unit tested: 1480 tests pass (the new strings are still missing from `UiText`, see the pending file, so in a Release build the key itself shows until the lead applies `tools/pending-strings/lyrics.json`).
+
+Files: `Services/LrclibClient.cs`, `LyricsEngine.cs`, `LyricsCache.cs`, `TrackTitle.cs`, `LyricsFile.cs`, `LyricClock.cs`, `LyricsConsent.cs`; changed `Lyrics.cs`, `LocalLyrics.cs`, `LyricOffsets.cs`, `RecentPlay.cs`, `MediaWidget.Lyrics.cs`, `MediaWidget.Card.cs`, `LyricsDeskWidget.cs`, `IslandWindow.cs` and `StandbyWindow.cs` (lyric lines only), `SettingsWindow.xaml`, `SettingsWindow.xaml.cs` (one line), `SettingsWindow.Lyrics.cs`. Outside the lyrics files, small edits: `Models/DockSettings.cs` (`LrclibAppId`), `Services/DockSettingsStore.cs` (a file that cannot be read means lyrics off and not asked), `Services/SettingsBackup.cs` (the app id is scrubbed on export; a restore keeps this PC's `ShowLyrics`, `LyricsAsked`, `LrclibAppId`), `MainWindow.xaml.cs` (two lines: lyrics run only when switched on AND asked).
+
+## Behaviour and limits (honest list)
+
+- `LrclibAppId` has no settings box: put it in `feature-settings.json` by hand. It is sent only if it is letters, digits, dot, dash, underscore.
+- Duration within 3 s is strict. A YouTube video with an intro longer than 3 s than the album track finds nothing rather than drifting lyrics. The raw-title retry does not relax this.
+- Recent songs are best effort. Spotify: the desktop app's `spotify:search:` address (a narrow check in `RecentPlay.IsSafeSpotifyAddress`, because `ShortcutPolicy.Allowed` knows only web addresses and files) opens Spotify's search; it cannot start the song. Without the app the web search opens. A browser song opens the first YouTube result (plays). Any other player: the matching audio file in the Music folder, otherwise the person is told it was not found (no YouTube for a local track any more).
+- "Next to the file" for `.lrc`: Windows does not tell the path of the playing file, so only the Music folder tree is searched (title in the file name, artist in the file name or the two parent folder names).
+- Offsets file from the first 1.2.0 build: the sign is now "later = plus", so values saved before this change run the other way (1.2.0 was not released).
+- The Arabic and Turkish texts of the Earlier and Later buttons were swapped against the English; the pending file fixes them.
+
+## Manual test steps for the lead (no player was run in this batch)
+
+1. Fresh data folder, Spotify playing a song with synced lyrics: music card, lyrics button. The question lists title, artist, album and length. Answer "Not now": no lyrics, no request. Settings, Lyrics switch on: the same question appears; "No" puts the switch back off; "Turn on" then Apply: lyrics appear.
+2. Chrome with a YouTube "Artist - Song (Official Video)" (channel not the artist): lyrics found; the status line is not "no lyrics". Repeat with YouTube Music, and with an Arabic song.
+3. A desktop player (VLC or Media Player) with a local file: lyrics found if LRCLIB has them, else "No lyrics found"; with a `.lrc` of the right name in `Music\<artist>` it is used with no network (watch with a firewall rule or offline).
+4. Seek in the player and pause: the highlighted line follows within a moment, stays still while paused. Press the "+" (Later) timing button: the lines come later; "-" earlier; the number shows the same sign.
+5. An instrumental track: "Instrumental". Play the same song again: no new request (check `lyrics-cache` in the data folder gets a file; Settings, Clear lyrics cache empties it).
+6. Turn lyrics off while a song is loading: nothing more is sent. Desktop lyrics widget on the desktop with lyrics off: no timer (idle CPU unchanged); switch lyrics on in Settings: it starts listening without a restart.
+7. Island with "lyric line in the island": switch the island off and on three times, change tracks: only one lookup per song.
+8. Recent songs list: a Spotify song opens Spotify's search; a YouTube song opens its video; a local player's song opens the file from Music or shows the "not in your Music folder" message.
+9. Restore a backup made on another PC: lyrics on this PC stay as they were.
