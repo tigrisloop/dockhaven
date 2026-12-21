@@ -7,3 +7,5 @@ Pages are created as each subsystem is touched: updater, live wallpaper, setting
 Starting points: [docs/ARCHITECTURE.md](../ARCHITECTURE.md), [docs/ACCESSIBILITY.md](../ACCESSIBILITY.md).
 
 Pages: [dock-extras-1-2-0.md](dock-extras-1-2-0.md) (the 2026-12-20 batch: appbar helper, lyrics, looks, reminders, color picker, recorder, currency, notifications, Standby, clock looks, updates).
+
+Page: [installer.md](installer.md) (the one setup: build, light/dark wizard, languages, uninstall data choice, what the updater relies on).

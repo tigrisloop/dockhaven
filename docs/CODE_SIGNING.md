@@ -43,7 +43,8 @@ Do not buy an EV certificate for SmartScreen: since 2024 it no longer removes th
 
 The `build` job checks the signing configuration before compiling the installer. It requests the signature and verifies it before uploading the final installer. The signing steps require both `SIGNPATH_API_TOKEN` and `SIGNPATH_ORGANIZATION_ID`. Partial configuration fails the workflow. The token is available to the configuration check and the signing action. All actions are pinned to a commit SHA.
 
-- It signs the installer only. The `Dockhaven.exe` inside is not signed, so SmartScreen on the installed program may still warn until it is. Signing it too means a second SignPath request on the publish folder before Inno Setup runs (or Inno's `SignTool`), which is not drafted.
+- It signs the installer. The installer is the only release asset (there is no portable exe to sign). The workflow installs the newest Inno Setup (`choco upgrade innosetup`) because the setup script needs 6.6 or newer. The setup's version resource (company, product, description) is filled in, but only a signature gives Windows a verified publisher name.
+- The `Dockhaven.exe` inside is not signed, so SmartScreen on the installed program may still warn until it is. Signing it too means a second SignPath request on the publish folder before Inno Setup runs (or Inno's `SignTool`), which is not drafted.
 - The signing check was tested locally with optional signing, partial configuration, required signing without credentials, and complete configuration. End-to-end signature verification requires SignPath onboarding.
 
 ## If SignPath says no: OV certificate

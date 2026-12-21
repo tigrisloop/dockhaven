@@ -151,7 +151,7 @@ Settings, then the clock options, pick a look and watch the preview: **Flip cloc
 
 ## Install
 
-There is one download: the Windows setup, `Dockhaven-Setup-<version>.exe`. It installs Dockhaven (the .NET runtime is included, nothing else to download), adds Start menu shortcuts, and lets you choose a desktop icon and whether Dockhaven starts with Windows. The wizard follows the Windows light or dark mode and speaks 28 of the app's languages, including Arabic (right to left).
+There is one download: the Windows setup, `Dockhaven-Setup-<version>.exe`. It installs Dockhaven (the .NET runtime is included, nothing else to download), adds Start menu shortcuts, and lets you choose a desktop icon and whether Dockhaven starts with Windows. The wizard follows the Windows light or dark mode and speaks 26 of the app's languages, including Arabic (right to left).
 
 Setup installs for your Windows account by default. To install for all users, select that option in setup or pass `/ALLUSERS`. Pass `/CURRENTUSER` to install only for your account. For a silent install use `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`.
 

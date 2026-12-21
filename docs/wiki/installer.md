@@ -1,0 +1,15 @@
+# Installer
+
+**What it does.** `installer/Dockhaven.iss` builds the one download, `Dockhaven-Setup-<version>.exe` (Inno Setup 6.6 or newer). It carries the self-contained single-file build, so there is no .NET runtime step. There is no portable zip, no portable exe and no framework-dependent setup: the release workflow uploads the setup only, and the updater asks for `Dockhaven-Setup-<version>.exe` only (`ReleaseUpdate.CheckAsync`).
+
+**Build.** `dotnet publish -c Release -p:PublishProfile=WindowsInstaller -p:UpdateRepository=tigrisloop/dockhaven -o <dir>`, then `ISCC.exe /DAppVersion=<v> "/DSourceDir=<dir>" "/DOutDir=<out>" installer\Dockhaven.iss`. Use absolute paths. `tools/release-gate.ps1 -Full` does both (step "installer") and no longer needs the dock closed.
+
+**Wizard.** `WizardStyle=modern dynamic`: follows the Windows light or dark mode. Art is `installer/art/*.png`, drawn by `tools/make_installer_art.py` (light and dark panel at four display scales, transparent header logo). Only the product name is drawn, so the art fits every language. Languages: the app's 26 languages that Inno ships (Arabic is right to left); the language dialog shows only when none matches Windows. The welcome and finish texts are written by hand for English, Turkish and Arabic (`[Messages]` with a language prefix); other languages keep Inno's own text. Our own texts are `[CustomMessages]` in the .iss (English default, `tr.` and `ar.` overrides), not `UiText`.
+
+**Tasks.** Desktop icon (off), start with Windows (on for a new install; an upgrade keeps what was chosen), replace the Windows taskbar (only on a profile without settings).
+
+**Uninstall.** Removes the program, the startup entry and the shortcuts, and puts the Windows taskbar back first. It then asks whether to delete `%LOCALAPPDATA%\Dockhaven` too (settings, logs, caches); No is the default, and a silent uninstall never deletes it. When another account is signed in than the one running Setup (all-users install elevated as a different admin), it does not ask or delete, because the folder it would see is not the user's.
+
+**Rules the updater depends on** (do not change without `Services/DeElevatedLauncher.cs`): `/SP- /SILENT /NORESTART /DOCKHAVENUPDATE=1 /CURRENTUSER|/ALLUSERS /DIR=...`; the `Local\Dockhaven.Update.Setup*` events in `WaitForDockhavenExit`; `AppId` and the uninstall key; `PrivilegesRequiredOverridesAllowed=dialog commandline`.
+
+**Not verified.** No wizard page was looked at on screen and the setup was not run: the notes in `docs/release-1.2.0-notes.md` list what to click through.
