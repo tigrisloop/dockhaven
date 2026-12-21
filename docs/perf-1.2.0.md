@@ -1,6 +1,6 @@
 # Performance 1.1.9 and 1.2.0 (`tools/perf-probe.ps1`)
 
-One PC (this dev machine), published portable build, fresh profile, 120 s warm-up, then 60 s idle. Defaults only (the "all features on" run needs `docs/baseline/all-features-settings.json`, not made). One run each: differences under 5% are noise.
+One PC (this dev machine), published build (the setup's payload), fresh profile, 120 s warm-up, then 60 s idle. Defaults only (the "all features on" run needs `docs/baseline/all-features-settings.json`, not made). One run each: differences under 5% are noise.
 
 | | 1.1.9 | 1.2.0 | change |
 |---|---|---|---|
@@ -10,7 +10,7 @@ One PC (this dev machine), published portable build, fresh profile, 120 s warm-u
 | CPU average / peak | 1.67% / 3.32% | 1.02% / 1.95% | lower |
 | GPU average / peak | 5.26% / 7.65% | 4.16% / 6.39% | lower |
 | Handles / GDI objects | 1488 / 125 | 1205 / 133 | |
-| Portable folder | 76 MB | 74.2 MB | -2.3 MB (azan re-encoded to AAC mono 64 kbps, same length) |
+| Publish folder | 76 MB | 74.2 MB | -2.3 MB (azan re-encoded to AAC mono 64 kbps, same length) |
 
 ## Final numbers on true defaults (2026-12-17, after the data-folder fix)
 

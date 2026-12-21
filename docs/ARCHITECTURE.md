@@ -45,7 +45,7 @@ The app tests itself: `Dockhaven.exe --check report.txt` runs the `Checks.*.cs` 
 
 ## Packaging and releases
 
-- `Properties/PublishProfiles/` has `WindowsPortable` (self-contained single file) and `WindowsLightweight` (needs the .NET 10 runtime).
+- `Properties/PublishProfiles/WindowsInstaller` publishes the self-contained single file that the setup carries. There is only the setup: no separate portable or framework-dependent download.
 - `Recovery/Recovery.cs` is a tiny separate program that puts the Windows taskbar back.
-- `installer/Dockhaven.iss` builds the Inno Setup installer.
+- `installer/Dockhaven.iss` builds the Inno Setup installer (wizard art: `tools/make_installer_art.py` writes `installer/art`).
 - `.github/workflows/` builds on every push (`build.yml`), scans code with CodeQL, and publishes the installer to GitHub Releases when a `v*` tag is pushed (`release.yml`).

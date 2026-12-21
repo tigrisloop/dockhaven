@@ -59,7 +59,7 @@ jobs:
           }
           $publish = Join-Path $env:RUNNER_TEMP 'Dockhaven-publish'
           $assets = Join-Path $env:RUNNER_TEMP 'Dockhaven-release'
-          dotnet publish Dockhaven.csproj -c Release -p:PublishProfile=WindowsPortable "-p:UpdateRepository=$env:GITHUB_REPOSITORY" -o $publish
+          dotnet publish Dockhaven.csproj -c Release -p:PublishProfile=WindowsInstaller "-p:UpdateRepository=$env:GITHUB_REPOSITORY" -o $publish
           if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed.' }
           $report = Join-Path $env:RUNNER_TEMP 'updater-check.txt'
           $check = Start-Process (Join-Path $publish 'Dockhaven.exe') -ArgumentList "--check-updater `"$report`"" -PassThru -Wait
@@ -67,13 +67,15 @@ jobs:
           if ($check.ExitCode -ne 0 -or !(Select-String -LiteralPath $report -SimpleMatch 'PASS release updater' -Quiet)) {
             throw 'Packaged updater checks failed.'
           }
-          if (!(Test-Path "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe")) { choco install innosetup -y --no-progress; if ($LASTEXITCODE -ne 0) { throw 'Inno Setup install failed.' } }
+          # The setup script needs Inno Setup 6.6 or newer (dark and light wizard): take the newest one.
+          choco upgrade innosetup -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup install failed.' }
           $compiler = Get-ChildItem "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe",
             "$env:LOCALAPPDATA/Programs/Inno Setup 6/ISCC.exe" -ErrorAction SilentlyContinue |
             Select-Object -First 1 -ExpandProperty FullName
           if (!$compiler) { throw 'Inno Setup 6 compiler was not found.' }
-          # The offline setup: the self-contained build, no .NET runtime step.
-          & $compiler "/DAppVersion=$version" /DSelfContained=1 "/DSourceDir=$publish" "/DOutDir=$assets" installer/Dockhaven.iss
+          # One setup: it carries the self-contained build (no .NET runtime step).
+          & $compiler "/DAppVersion=$version" "/DSourceDir=$publish" "/DOutDir=$assets" installer/Dockhaven.iss
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
           $installer = Join-Path $assets "Dockhaven-Setup-$version.exe"
           if (!(Test-Path -LiteralPath $installer -PathType Leaf)) { throw 'Installer output was not found.' }

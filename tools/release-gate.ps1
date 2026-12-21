@@ -51,17 +51,32 @@ if ($Full) {
     # The app is single-instance (mutex Local\Dockhaven): --check and the probe need the user's dock closed.
     $dockRunning = [bool](Get-Process Dockhaven -ErrorAction SilentlyContinue)
 
-    # 5 portable publish
+    # 5 publish (the installer's payload: self-contained single file)
     $pub = Join-Path $logs 'publish'
     if (Test-Path $pub) { Remove-Item -Recurse -Force $pub }
-    $p = Run 'publish' 'publish.log' { dotnet publish -c Release -p:PublishProfile=WindowsPortable -o $pub }
+    $p = Run 'publish' 'publish.log' { dotnet publish -c Release -p:PublishProfile=WindowsInstaller -o $pub }
     $exe = Join-Path $pub 'Dockhaven.exe'
     $pubOk = ($p.Code -eq 0) -and (Test-Path $exe)
     Report 'publish' $(if ($pubOk) { 'PASS' } else { 'FAIL' }) $(if ($pubOk) { '{0:N1} MB' -f ((Get-ChildItem $pub -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) } else { $p.Path })
 
+    # 6 installer (needs only the publish folder, so it runs even while the dock is open; the perf step reads its size)
+    if (-not $pubOk) { Report 'installer' 'SKIPPED' 'publish failed' }
+    else {
+        $iscc = @("${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe", "$env:LOCALAPPDATA/Programs/Inno Setup 6/ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if (-not $iscc) { Report 'installer' 'SKIPPED' 'ISCC not installed' }
+        else {
+            $ver = ([xml](Get-Content Dockhaven.csproj -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+            $out = Join-Path $logs 'installer'
+            # The one setup: it carries the self-contained publish folder, so there is no .NET runtime step.
+            $i = Run 'installer' 'installer.log' { & $iscc "/DAppVersion=$ver" "/DSourceDir=$pub" "/DOutDir=$out" installer/Dockhaven.iss }
+            $setup = Join-Path $out "Dockhaven-Setup-$ver.exe"
+            Report 'installer' $(if ($i.Code -eq 0 -and (Test-Path $setup)) { 'PASS' } else { 'FAIL' }) $(if (Test-Path $setup) { '{0:N1} MB' -f ((Get-Item $setup).Length / 1MB) } else { $i.Path })
+        }
+    }
+
     if ($pubOk -and $dockRunning) { foreach ($s in 'check', 'updater', 'perf') { Report $s 'SKIPPED' 'Dockhaven is running (single instance): close it first' } }
     elseif ($pubOk) {
-        # 6 --check with an isolated data folder (never the real dock's settings)
+        # 7 --check with an isolated data folder (never the real dock's settings)
         $data = Join-Path $logs 'localappdata'
         if (Test-Path $data) { Remove-Item -Recurse -Force $data }
         New-Item -ItemType Directory -Force $data | Out-Null
@@ -76,23 +91,11 @@ if ($Full) {
             Report 'check' 'PASS' "$skips skipped (internet or devices); $report"
         } else { Report 'check' 'FAIL' $report }
 
-        # 7 updater checks
+        # 8 updater checks
         $ur = Join-Path $logs 'updater-check.txt'
         $u = Start-Process $exe -ArgumentList "--check-updater `"$ur`"" -PassThru -Wait
         $ut = if (Test-Path $ur) { Get-Content -Raw $ur } else { '' }
         Report 'updater' $(if ($u.ExitCode -eq 0 -and $ut -match 'PASS release updater') { 'PASS' } else { 'FAIL' }) $(if ($u.ExitCode) { $ur })
-
-        # 8 installer
-        $iscc = @("${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe", "$env:LOCALAPPDATA/Programs/Inno Setup 6/ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
-        if (-not $iscc) { Report 'installer' 'SKIPPED' 'ISCC not installed' }
-        else {
-            $ver = ([xml](Get-Content Dockhaven.csproj -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
-            $out = Join-Path $logs 'installer'
-            # Abbas chose the offline setup: the self-contained build, no runtime step (SelfContained). The framework-dependent setup is the same script without the define.
-            $i = Run 'installer' 'installer.log' { & $iscc "/DAppVersion=$ver" /DSelfContained=1 "/DSourceDir=$pub" "/DOutDir=$out" installer/Dockhaven.iss }
-            $setup = Join-Path $out "Dockhaven-Setup-$ver.exe"
-            Report 'installer' $(if ($i.Code -eq 0 -and (Test-Path $setup)) { 'PASS' } else { 'FAIL' }) $(if (Test-Path $setup) { '{0:N1} MB' -f ((Get-Item $setup).Length / 1MB) } else { $i.Path })
-        }
 
         # 9 perf budget
         if (-not (Test-Path (Join-Path $root 'docs/baseline/budget.json'))) { Report 'perf' 'SKIPPED' 'no docs/baseline/budget.json yet' }
@@ -101,7 +104,7 @@ if ($Full) {
             Report 'perf' $(if ($pf.Code -eq 0) { 'PASS' } else { 'FAIL' }) $pf.Path
         }
     } else {
-        foreach ($s in 'check', 'updater', 'installer', 'perf') { Report $s 'SKIPPED' 'publish failed' }
+        foreach ($s in 'check', 'updater', 'perf') { Report $s 'SKIPPED' 'publish failed' }
     }
 
     # 10 clean tree

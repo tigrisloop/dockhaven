@@ -40,7 +40,7 @@ Add a test there when you change that logic. Run `dotnet build -c Release` from 
 Dockhaven also ships with a built-in self-test that drives the real app (windows, keyboard, display and settings checks). It uses your mouse and keyboard for a few minutes, so leave the PC alone while it runs:
 
 ```powershell
-dotnet publish -c Release -p:PublishProfile=WindowsPortable -o out
+dotnet publish -c Release -p:PublishProfile=WindowsInstaller -o out
 .\out\Dockhaven.exe --check report.txt
 ```
 
@@ -55,10 +55,10 @@ Dockhaven replaces the Windows taskbar. If a test build leaves it hidden, run **
 The installer and the app run on Windows 10 version 2004 (build 19041) or later (`MinVersion=10.0.19041` in `installer/Dockhaven.iss`). Windows 11 only features, such as the system backdrop and rounded window corners, are skipped on Windows 10, and frosted glass and virtual desktop calls may behave differently. Dockhaven is mainly tested on Windows 11. See [issue #8](https://github.com/tigrisloop/dockhaven/issues/8).
 
 1. Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and clone the repo.
-2. Build the portable folder with the `WindowsPortable` publish profile:
+2. Publish the program with the `WindowsInstaller` profile (the same build the setup installs; you can also use the released setup instead of building):
 
    ```powershell
-   dotnet publish -c Release -p:PublishProfile=WindowsPortable -o out
+   dotnet publish -c Release -p:PublishProfile=WindowsInstaller -o out
    ```
 
 3. **Before you start Dockhaven**, find `Dockhaven Recovery.exe` in `out` and keep it handy. Dockhaven hides the Windows taskbar, and Recovery brings it back.

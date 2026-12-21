@@ -135,10 +135,10 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
     internal static bool CanPrepare(bool background, InstallScope scope, Version offer, Version? failed) =>
         !background || failed is null || offer > failed;
 
-    internal static Task<ReleaseUpdate?> CheckAsync(string repository, Version current, bool installed) =>
-        CheckAsync(Client, repository, current, installed);
+    internal static Task<ReleaseUpdate?> CheckAsync(string repository, Version current) =>
+        CheckAsync(Client, repository, current);
 
-    internal static async Task<ReleaseUpdate?> CheckAsync(HttpClient client, string repository, Version current, bool installed)
+    internal static async Task<ReleaseUpdate?> CheckAsync(HttpClient client, string repository, Version current)
     {
         if (!IsRepository(repository)) throw new ArgumentException("Invalid GitHub repository.", nameof(repository));
         using var response = await client.GetAsync($"https://api.github.com/repos/{repository}/releases/latest");
@@ -152,7 +152,7 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
             version.Build < 0 || version.Revision >= 0 || tag != $"v{version}" || version <= current)
             return null;
 
-        var name = installed ? $"Dockhaven-Setup-{version}.exe" : "Dockhaven.exe";
+        var name = $"Dockhaven-Setup-{version}.exe";
         var download = new Uri($"https://github.com/{repository}/releases/download/{tag}/{name}");
         foreach (var asset in release.GetProperty("assets").EnumerateArray())
         {

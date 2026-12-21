@@ -12,8 +12,8 @@ $budgetFile = Join-Path $root 'docs/baseline/budget.json'
 $allOn = Join-Path $root 'docs/baseline/all-features-settings.json'
 $exe = Join-Path $PublishDir 'Dockhaven.exe'
 if (-not (Test-Path $exe)) {
-    Write-Host "Publishing portable build to $PublishDir"
-    dotnet publish "$root/Dockhaven.csproj" -c Release -p:PublishProfile=WindowsPortable -o $PublishDir | Out-Null
+    Write-Host "Publishing the installer payload to $PublishDir"
+    dotnet publish "$root/Dockhaven.csproj" -c Release -p:PublishProfile=WindowsInstaller -o $PublishDir | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'publish failed' }
 }
 if (Get-Process Dockhaven -ErrorAction SilentlyContinue) { Write-Host 'FAIL Dockhaven is running (single instance). Close it first.'; exit 1 }
@@ -91,10 +91,7 @@ function Dir-MB($path) { if (Test-Path $path) { [math]::Round((Get-ChildItem $pa
 $runs = @(Measure-Run 'defaults' $null)
 if (Test-Path $allOn) { $runs += Measure-Run 'all-features' $allOn } else { Write-Host 'SKIPPED run 2: docs/baseline/all-features-settings.json missing' }
 
-$sizes = [ordered]@{ portableDirMB = Dir-MB $PublishDir }
-$light = Join-Path $root 'artifacts/gate/light'   # the gate publishes it fresh; run alone, a missing one is built here
-if (-not (Test-Path $light)) { dotnet publish "$root/Dockhaven.csproj" -c Release -p:PublishProfile=WindowsLightweight -o $light | Out-Null }
-$sizes.lightweightDirMB = Dir-MB $light
+$sizes = [ordered]@{ publishDirMB = Dir-MB $PublishDir }
 $setup = Get-ChildItem (Join-Path $root 'artifacts/gate/installer') -Filter 'Dockhaven-Setup-*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
 $sizes.installerMB = if ($setup) { [math]::Round($setup.Length / 1MB, 1) } else { $null }
 $result = [ordered]@{ pc = "$env:COMPUTERNAME, $([Environment]::ProcessorCount) logical cores"; date = (Get-Date -Format 'yyyy-MM-dd'); runs = $runs; sizes = $sizes }

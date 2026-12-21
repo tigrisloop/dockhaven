@@ -125,7 +125,7 @@ internal sealed class WallpaperLibrary
     }
 
     /// <summary>
-    /// A newer Dockhaven wrote this file (the installed and portable editions share one folder): fields this build does not know are
+    /// A newer Dockhaven wrote this file (an older and a newer Dockhaven can share one data folder): fields this build does not know are
     /// lost when it saves, so the file as it was is kept next to it first (the first copy stays; it is never overwritten).
     /// </summary>
     private static void KeepNewerFile(string file, int version)

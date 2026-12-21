@@ -24,5 +24,5 @@ jobs:
         run: dotnet test Tests/Dockhaven.Tests.csproj -c Release
       - name: Check translations
         run: python tools/check_lang.py
-      - name: Verify self-contained packaging
-        run: dotnet publish -c Release -p:PublishProfile=WindowsPortable -o publish
+      - name: Verify the installer payload publishes
+        run: dotnet publish -c Release -p:PublishProfile=WindowsInstaller -o publish

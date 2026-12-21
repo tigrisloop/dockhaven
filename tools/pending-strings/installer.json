@@ -1,0 +1,17 @@
+{
+  "AboutNotInstalled": {
+    "tr": "Kurulmamış kopya",
+    "en": "Not installed",
+    "ar": "غير مثبّت"
+  },
+  "AboutGetSetup": {
+    "tr": "En son Dockhaven Kurulumunu al",
+    "en": "Get the latest Dockhaven Setup",
+    "ar": "احصل على أحدث ملف إعداد لـ Dockhaven"
+  },
+  "UpdateNotInstalled": {
+    "tr": "Bu Dockhaven kopyası Kurulum ile yüklenmedi, bu yüzden kendini güncelleyemez. Güncelleme almak için en son Dockhaven Kurulumunu yükleyin.",
+    "en": "This copy of Dockhaven was not installed with Setup, so it cannot update itself. Install the latest Dockhaven Setup to receive updates.",
+    "ar": "لم يتم تثبيت نسخة Dockhaven هذه عبر ملف الإعداد، لذلك لا يمكنها تحديث نفسها. ثبّت أحدث ملف إعداد لـ Dockhaven لتلقي التحديثات."
+  }
+}
