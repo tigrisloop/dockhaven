@@ -224,23 +224,11 @@ public partial class MainWindow
         if (_replacementSession is not null || foreground == 0) return;
         GetWindowThreadProcessId(foreground, out var process);
         if (process == Environment.ProcessId) return;
-        var fullScreen = IsFullScreenWindow(foreground);
+        var fullScreen = FullScreen.AppInFront(); // Windows' own answer: a maximized window is not full screen
         if (fullScreen == _ownFullScreenHide) return;
         _ownFullScreenHide = fullScreen;
         if (_extrasHandle != 0) ShowWindow(_extrasHandle, fullScreen ? 0 /* SW_HIDE */ : 4 /* SW_SHOWNOACTIVATE */);
         OnFullScreenChanged(fullScreen);
-    }
-
-    private static bool IsFullScreenWindow(nint window)
-    {
-        if (!IsWindowVisible(window) || IsIconic(window) || IsZoomed(window)) return false;
-        var name = new StringBuilder(64);
-        GetClassName(window, name, name.Capacity);
-        if (name.ToString() is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Windows.UI.Core.CoreWindow") return false;
-        var monitor = new MonitorInfo { Size = (uint)Marshal.SizeOf<MonitorInfo>() };
-        return GetMonitorInfo(MonitorFromWindow(window, 2), ref monitor) && GetWindowRect(window, out var rect)
-            && rect.Left <= monitor.Bounds.Left && rect.Top <= monitor.Bounds.Top
-            && rect.Right >= monitor.Bounds.Right && rect.Bottom >= monitor.Bounds.Bottom;
     }
 
     // ---- Memory ----------------------------------------------------------------------------

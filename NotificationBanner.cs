@@ -145,27 +145,8 @@ public sealed class NotificationBanner
         };
     }
 
-    /// <summary>A game, video or presentation covers the whole monitor.</summary>
-    internal static bool IsFullScreenAppInFront()
-    {
-        var window = GetForegroundWindow();
-        if (window == 0 || !GetWindowRect(window, out var rect)) return false;
-        var className = new System.Text.StringBuilder(64);
-        GetClassName(window, className, className.Capacity);
-        if (className.ToString() is "Progman" or "WorkerW" or "Shell_TrayWnd") return false;
-        var monitor = MonitorFromWindow(window, 2);
-        var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
-        if (!GetMonitorInfo(monitor, ref info)) return false;
-        return rect.Left <= info.Monitor.Left && rect.Top <= info.Monitor.Top && rect.Right >= info.Monitor.Right && rect.Bottom >= info.Monitor.Bottom;
-    }
-
-    [StructLayout(LayoutKind.Sequential)] private struct NativeRect { public int Left, Top, Right, Bottom; }
-    [StructLayout(LayoutKind.Sequential)] private struct MonitorInfo { public int Size; public NativeRect Monitor, Work; public uint Flags; }
-    [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
-    [DllImport("user32.dll")] private static extern bool GetWindowRect(nint window, out NativeRect rect);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(nint window, System.Text.StringBuilder name, int capacity);
-    [DllImport("user32.dll")] private static extern nint MonitorFromWindow(nint window, uint flags);
-    [DllImport("user32.dll")] private static extern bool GetMonitorInfo(nint monitor, ref MonitorInfo info);
+    /// <summary>A game, video or presentation covers the screen (Windows' own answer, shared with the top bar, Standby and the dock: <see cref="FullScreen"/>).</summary>
+    internal static bool IsFullScreenAppInFront() => FullScreen.AppInFront();
 }
 
 /// <summary>One banner: a small frosted window that glides into its place and away.</summary>

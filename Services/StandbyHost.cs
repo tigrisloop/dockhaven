@@ -29,8 +29,8 @@ internal static class StandbyHost
         // Any new input starts a new idle spell: Standby may come back after the person closed it.
         if (idle < TimeSpan.FromSeconds(31)) StandbyWindow.ClosedByPerson = false;
         if (StandbyWindow.IsOpen || idle < StandbyLogic.IdleBeforeAuto) return;
-        var charging = BatteryStatus.Read() is { OnAc: true };
-        if (StandbyLogic.ShouldAutoStart(charging, idle, NotificationBanner.IsFullScreenAppInFront(), SessionPause.Paused, StandbyWindow.IsOpen, StandbyWindow.ClosedByPerson))
+        var charging = BatteryStatus.OnMainsPower();
+        if (StandbyLogic.ShouldAutoStart(charging, idle, FullScreen.AppInFront(), SessionPause.Paused, StandbyWindow.IsOpen, StandbyWindow.ClosedByPerson))
             StandbyWindow.Open();
     }
 

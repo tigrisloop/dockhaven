@@ -406,6 +406,9 @@ public static class BatteryStatus
         return new State(status.BatteryLifePercent, charging, status.ACLineStatus == 1, remaining, status.SystemStatusFlag == 1);
     }
 
+    /// <summary>True on the charger and on a PC without a battery (a desktop): the answer for "only while charging" settings.</summary>
+    public static bool OnMainsPower() => GetSystemPowerStatus(out var status) && Dockhaven.Services.StandbyLogic.OnMains(status.ACLineStatus, status.BatteryFlag);
+
     [StructLayout(LayoutKind.Sequential)]
     private struct SystemPowerStatus
     {
