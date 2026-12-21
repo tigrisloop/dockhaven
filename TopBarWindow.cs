@@ -342,7 +342,11 @@ public sealed class TopBarWindow : Window
     {
         if (Handle == 0) return;
         _reserve = on;
-        _reservation ??= new Services.AppBarReservation(this, ReserveSpec);
+        if (_reservation is null)
+        {
+            _reservation = new Services.AppBarReservation(this, ReserveSpec);
+            _reservation.Changed += () => SyncAppBar(_shown);
+        }
         _reservation.Update();
         if (on && _reservation.Reserved is { } strip)
         {

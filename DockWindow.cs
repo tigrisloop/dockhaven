@@ -151,7 +151,11 @@ internal sealed partial class DockWindow : Window
         var length = _collapsed ? 66 : Math.Max(126, _entries.Length * IconSize + _baseButtons * IconSize + (_showNetwork ? 56 : 0) + 12);
         var depth = _collapsed ? 8 : IconSize + 12;
         // Maximized windows stop at this dock: its strip is reserved on this display only, and only while the dock stays out (no auto-hide).
-        _reservation ??= new AppBarReservation(this, ReserveSpec);
+        if (_reservation is null)
+        {
+            _reservation = new AppBarReservation(this, ReserveSpec);
+            _reservation.Changed += Reposition; // Windows moved the strip by itself (sleep, a display, another bar): stand on the new one
+        }
         _reservation.Update();
         var work = Display.Work;
         if (_reservation.Reserved is { } strip) work = WithStrip(work, DockEdge, strip);

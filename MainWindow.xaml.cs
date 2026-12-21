@@ -224,9 +224,10 @@ public partial class MainWindow : Window
             return;
         }
 
-        var workArea = SystemParameters.WorkArea;
         ResizeDockToContent();
         ApplyDockAlignment();
+        SyncDockStrip();
+        var workArea = DockWorkArea();
         if (Services.DockGeometry.Vertical)
         {
             Width = Math.Min(workArea.Width, (double)FindResource("DockWindowHeight"));
@@ -293,6 +294,7 @@ public partial class MainWindow : Window
         session.LayoutChanged += ApplyTaskbarLayout;
         session.FullScreenChanged += OnFullScreenChanged;
         _replacementSession = session;
+        _dockStrip?.Update(); // the session reserves from here on: the dock's own strip goes back
         try
         {
             // Set the mode first so Start() applies the matching Explorer taskbar state right away.
@@ -2120,6 +2122,7 @@ public partial class MainWindow : Window
             (_replacementSession?.NativeReservedDepth ?? 0) - DockSurface.Margin.Bottom);
         if (Math.Abs(DockSurface.Height - height) < 0.5) return;
         DockSurface.Height = height;
+        if (_replacementSession is null) Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => SyncDockStrip(notify: true)); // the strip follows the dock's depth
         // Reserve the fitted height after the current AppBar layout has finished.
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => _replacementSession?.RefreshPosition());
     }
