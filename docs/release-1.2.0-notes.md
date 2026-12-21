@@ -68,3 +68,28 @@ All features built on branches v120-quick (4, 5, 6, 7, 8), v120-medium work done
 | 14 Azan file | validation tests | playback |
 
 Manual test sheet for Abbas: turn each feature on in Settings and try it once (Stage with 3 windows and a second display; voice in English, Arabic and Turkish with a microphone; Theme Studio edits, save and reopen; spacers by dragging; speaker badge with a browser playing sound; Ramadan after setting the Hijri adjustment so Ramadan is today; azan file playback). Narrator pass over the new controls.
+
+## Batch of 2026-12-20: what was checked
+
+Commands run on release/1.2.0 (Windows 11, one display, 100%-scale checks drawn at 100% and 150%):
+
+| Check | Result |
+|---|---|
+| `dotnet build -c Release` | 0 warnings, 0 errors |
+| `dotnet test` (isolated data folder) | 1372 passed, 0 failed |
+| `python tools/check_lang.py` | 0 problems (29 notes: optional plural variants only) |
+| Published exe `--check` (isolated data folder, `DOCKHAVEN_SKIP_TRANSFERS=1`) | PASS all checks (84 PASS lines) |
+| `DOCKHAVEN_CHECK_ONLY=appbars` | PASS: a normal maximized window stops at the bottom dock's strip (one display) |
+| `DOCKHAVEN_CHECK_ONLY=clocklooks` | PASS: all 7 looks fit the tile in light and dark, 100% and 150%, sizes 80 and 120; PNGs looked at |
+| `DOCKHAVEN_CHECK_ONLY=shots` | PASS; per-edge screen captures looked at: marks sit on the screen-edge side on the left, right and top dock |
+| `--check-updater` | PASS |
+| Installer | `Dockhaven-Setup-1.2.0.exe` (80 MB, self-contained, built with `-p:UpdateRepository=tigrisloop/dockhaven`), installed silently over the old 1.2.0, started; the installed exe matches the published one by SHA-256 |
+
+Bugs the checks found in this batch's own code, fixed: the Standby entry used an icon that does not exist (it would have crashed the dock menu), the top bar did not hand its strip back when it closed (handle was gone), the island never showed the lyric line (song state was never set), the Genie only worked for a bottom dock.
+
+Not verified: a second display (appbar strip per monitor, Standby on the chosen display); a real Bluetooth device (list, battery, pairing); a real microphone (.m4a, pause, level, blocked-microphone message); music playing (lyrics on the card and island, vinyl and cassette, recent-song click); Narrator; Windows 10; the update downloading from a real GitHub release (the repository needs public releases).
+The native copy/move conflict-dialog check (`CheckFileTransfers`) timed out in 6 of 8 runs on this PC (focus-sensitive; the transfer code was not touched); `DOCKHAVEN_SKIP_TRANSFERS=1` skips it. The wallpaper click-through check is skipped as before.
+Perf probe (`tools/perf-probe.ps1 -Compare`): the idle numbers swing a lot between runs on this PC (working set 105 to 157 MB for this build, 311 MB for the build before this batch; GPU average 0.28 to 0.87%); the portable folder is 85.4 MB against the 74 MB budget, and the build before this batch was already 85.2 MB, so the budget file (2026-12-17) is stale. I did not edit `docs/baseline/budget.json`: please decide whether to raise `portableDirMB` and `installerMB`.
+The Start and App grid tiles show a flat grey halo at the screen-edge side on top, left and right docks in the per-edge shots (they have no running mark); not changed, say if it looks wrong to you.
+
+Manual sheet: right-click the dock, Standby; Control Center, Quiet mode and Bluetooth; play a song with lyrics on and off; open Settings, clock looks; record a memo; set a cup goal; add IQD as your own rate; pick a color; change the dock edge to top/left/right and open and minimize a window (Genie).

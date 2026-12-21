@@ -11,3 +11,7 @@
 | gstack /health, /ponytail-debt, /retro, spec-reviewer | not run |
 
 Manual sheet: see `docs/release-1.2.0-notes.md`.
+
+## 2026-12-20 batch (appbar helper, lyrics, looks, reminders, tools, notifications, Standby, clock looks)
+
+See "Batch of 2026-12-20: what was checked" in docs/release-1.2.0-notes.md for the command list and results: 1372 tests pass, languages 0 problems, `--check` PASS all (transfers skipped), appbars, clock looks, shots and updater checks PASS, installer built and installed.
