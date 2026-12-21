@@ -3,9 +3,14 @@ using Xunit;
 
 namespace Dockhaven.Tests;
 
-public class TransferProgressTests
+public class TransferProgressTests : IDisposable
 {
+    private readonly Func<System.Windows.Threading.Dispatcher?> _original = TransferList.DispatcherSource;
+
     public TransferProgressTests() => TransferList.DispatcherSource = () => null;
+
+    /// <summary>The process-wide source goes back as it was, so another test class never sees this one's fake.</summary>
+    public void Dispose() => TransferList.DispatcherSource = _original;
 
     [Theory]
     [InlineData(0, false, 3, 3, true, TransferState.Done)]

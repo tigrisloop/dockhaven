@@ -21,11 +21,23 @@ internal static class ShortcutPolicy
         if (Workspaces.IsWorkspaceTarget(target)) return true;   // a workspace: only an id, its programs are checked when it opens
         if (InstalledApp.IsShellTarget(target)) return true;
         if (Uri.TryCreate(target, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https") return true;
-        if (target.StartsWith(@"\\", StringComparison.Ordinal) || target.StartsWith("//", StringComparison.Ordinal) || !Path.IsPathFullyQualified(target)) return false;
+        if (!IsLocalFullPath(target)) return false;
         // Windows ignores trailing dots and spaces and runs "file::$DATA" as the file, so judge the name as Windows would.
         if (target.IndexOf(':', 2) >= 0) return false;
         return !Scripts.Contains(Path.GetExtension(target.TrimEnd(' ', '.')));
     }
+
+    /// <summary>
+    /// A network or device path: two directory separators of either kind at the start (\\host\share, //host/share, \/host, and the
+    /// \\?\ and \\.\ forms). .NET on Windows treats "/" like "\", so a check for a leading "\\" alone misses "//host/share".
+    /// Probing or writing such a path contacts that host, so a path that came from a settings file must not be one.
+    /// </summary>
+    internal static bool IsNetworkPath(string? path) =>
+        path is { Length: >= 2 } && (path[0] is '\\' or '/') && (path[1] is '\\' or '/');
+
+    /// <summary>A full path on a local drive: absolute, not relative to the current folder or drive, and not a network or device path.</summary>
+    internal static bool IsLocalFullPath(string? path) =>
+        !string.IsNullOrWhiteSpace(path) && Path.IsPathFullyQualified(path) && !IsNetworkPath(path);
 
     /// <summary>
     /// Cleans a settings file that came from outside: removes shortcuts and pins that are not <see cref="Allowed"/> and empties

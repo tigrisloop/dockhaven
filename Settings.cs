@@ -95,7 +95,7 @@ internal sealed class Settings : Window
         _form.Children.Add(Check(T("Live glass", "زجاج شفاف حي"), Prefs.Glass, v => _app.Change(() => Prefs.Glass = v)));
         _form.Children.Add(Check(T("Genie animation", "حركة جيني"), Prefs.Genie, v => _app.Change(() => Prefs.Genie = v)));
         _form.Children.Add(new TextBlock { Text = T("Dock effects", "مؤثرات الشريط"), FontWeight = FontWeights.SemiBold, Margin = new(0, 15, 0, 5) });
-        string[] translated = [UiText.Get("Off"), .. EffectsLayer.Kinds.Select(kind =>
+        string[] translated = [UiText.Get("DockEffectOff"), .. EffectsLayer.Kinds.Select(kind =>
             UiText.Get("DockEffect" + char.ToUpperInvariant(kind[0]) + kind[1..]))];
         var kindIndex = Array.IndexOf(EffectsLayer.Kinds, EffectsLayer.SaveKinds(EffectsLayer.ReadKinds(Prefs.Effects))) + 1;
         _form.Children.Add(Choices(translated, kindIndex, index =>

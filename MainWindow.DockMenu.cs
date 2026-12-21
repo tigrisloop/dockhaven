@@ -75,26 +75,26 @@ public partial class MainWindow
         menu.Opened += DockContextMenu_Opened;
         menu.Closed += DockContextMenu_Closed;
 
-        MenuItem Category(string tr, string en, string ar, string icon)
+        MenuItem Category(string key, string icon)
         {
-            var category = Item(DesktopWidgets.Desk.L(tr, en, ar), icon);
+            var category = Item(UiText.Get(key), icon);
             menu.Items.Add(category);
             return category;
         }
 
-        var layoutMenu = Category("Yerleşim", "Layout", "التخطيط", "IconLayout");
-        var widgetsMenu = Category("Widget’lar", "Widgets", "الأدوات", "IconApps");
-        var appsMenu = Category("Uygulamalar ve dosyalar", "Apps & files", "التطبيقات والملفات", "IconFolderOpen");
-        var appearanceMenu = Category("Görünüm ve animasyon", "Appearance & animation", "المظهر والحركة", "IconSparkle");
-        var desktopMenu = Category("Masaüstü ve sistem", "Desktop & system", "سطح المكتب والنظام", "IconMonitor");
+        var layoutMenu = Category("MenuCatLayout", "IconLayout");
+        var widgetsMenu = Category("MenuCatWidgets", "IconApps");
+        var appsMenu = Category("MenuCatApps", "IconFolderOpen");
+        var appearanceMenu = Category("MenuCatAppearance", "IconSparkle");
+        var desktopMenu = Category("MenuCatDesktop", "IconMonitor");
 
         var widgetPlace = Item(UiText.Get("WidgetPlacement"), "IconAlignCenter");
         foreach (var (value, key) in new[] { (WidgetPlacement.TopBar, "WidgetPlacementTop"), (WidgetPlacement.DockLeft, "WidgetPlacementDockLeft"), (WidgetPlacement.DockRight, "WidgetPlacementDockRight") })
         {
             var label = DockGeometry.Vertical ? value switch
             {
-                WidgetPlacement.DockLeft => DesktopWidgets.Desk.L("Uygulamaların üstünde", "Above apps", "أعلى التطبيقات"),
-                WidgetPlacement.DockRight => DesktopWidgets.Desk.L("Uygulamaların altında", "Below apps", "أسفل التطبيقات"),
+                WidgetPlacement.DockLeft => UiText.Get("WidgetPlacementAbove"),
+                WidgetPlacement.DockRight => UiText.Get("WidgetPlacementBelow"),
                 _ => UiText.Get(key)
             } : UiText.Get(key);
             var item = Item(label, null, current.WidgetPlacement == value);
@@ -272,7 +272,7 @@ public partial class MainWindow
         genieSpeed.IsEnabled = current.Animate && current.GenieEffectEnabled;
         appearanceMenu.Items.Add(genieSpeed);
 
-        var indicator = Item(DesktopWidgets.Desk.L("Çalışan uygulama göstergesi", "Running app indicator", "مؤشر التطبيقات قيد التشغيل"), null);
+        var indicator = Item(UiText.Get("IndicatorStyleLabel"), null);
         foreach (var (value, key) in new[] { (IndicatorStyle.Dot, "IndicatorDot"), (IndicatorStyle.Line, "IndicatorLine"), (IndicatorStyle.Glow, "IndicatorGlow"), (IndicatorStyle.Dots, "IndicatorDots"), (IndicatorStyle.None, "IndicatorNone") })
         {
             var mode = Item(UiText.Get(key), null, ((App)Application.Current).Prefs.RunningIndicator == value);

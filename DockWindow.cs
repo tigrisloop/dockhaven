@@ -164,6 +164,9 @@ internal sealed partial class DockWindow : Window
     internal Edge CurrentEdge => DockEdge;
     internal bool ReservesStrip => _reservation?.Reserved is not null;
 
+    /// <summary>What the settings say: a visible dock that does not auto-hide must reserve its strip (the check compares this with what really happened).</summary>
+    internal bool ShouldReserveStrip => AppBarReservation.ShouldReserve(AutoHideOn, IsVisible);
+
     /// <summary>The strip this dock holds back from maximized windows: the dock's own depth and its gap to the edge, on this display.</summary>
     private AppBarReservation.Spec? ReserveSpec()
     {

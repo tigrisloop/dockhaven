@@ -25,7 +25,10 @@ public class DockEffectsTests
                 effect.Measure(new Size(width, height));
                 effect.Arrange(new Rect(0, 0, width, height));
                 effect.SetKind(kind);
-                for (var step = 0; step < 400; step++) effect.Step();
+                var most = 0;
+                for (var step = 0; step < 400; step++) { effect.Step(); most = Math.Max(most, effect.Children.Count); }
+                // Fireworks need a bar wider than 120 px to burst (DockEffects.Fireworks), so on a narrow side dock it draws nothing by design.
+                if (!(kind == "fireworks" && width <= 120)) Assert.True(most > 0, $"{kind} at {width}x{height} never drew anything");
                 Assert.True(effect.Children.Count < 600, $"{kind} at {width}x{height} drew {effect.Children.Count} things");
                 foreach (UIElement child in effect.Children)
                 {

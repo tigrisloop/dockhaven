@@ -33,5 +33,5 @@ public class VoiceRecorderTests
 
     [Fact]
     public void FileNameNamesTheMoment() =>
-        Assert.Equal("Kayıt 2026-12-20 09-05-03.m4a", VoiceRecorder.FileName(new DateTime(2026, 12, 20, 9, 5, 3), ".m4a"));
+        Assert.Equal("Kayıt 2026-12-20 09-05-03.m4a", VoiceRecorder.FileName(new DateTime(2026, 12, 20, 9, 5, 3), ".m4a", "Kayıt"));
 }

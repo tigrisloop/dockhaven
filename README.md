@@ -55,7 +55,7 @@ Icons show how many Windows notifications an app has waiting (up to 99, then 99+
 
 Choose a light or dark theme, adjust glass opacity and use a still image or video as your wallpaper. Add rain, snow, stars, fireflies, rays, fireworks, confetti, bubbles or comets. Video wallpaper and effects pause while a full-screen app is in front.
 
-Ten built-in 3D scenes (northern lights, ocean, mountains, neon sunset and more) run as live wallpapers, and each virtual desktop can have its own. The theme can follow sunrise and sunset, take its accent colour from your wallpaper, or come from a theme file ([format](docs/THEME_FILES.md)).
+Each virtual desktop can have its own wallpaper (a picture or a video). The theme can follow sunrise and sunset, take its accent colour from your wallpaper, or come from a theme file ([format](docs/THEME_FILES.md)).
 
 Import your own videos into a wallpaper library, give each display its own file with Fill, Fit or Span, and rotate them in playlists: [illustrated walkthrough](docs/wallpaper-walkthrough.md).
 
@@ -78,7 +78,7 @@ Put widgets on the dock or a top bar. You can also arrange desktop widgets on a 
 
 ### Start launcher
 
-Open your pinned apps, search the app grid or turn on recent apps in Settings.
+Open your pinned apps or search the app grid.
 
 <p align="center">
   <img src="docs/media/launcher.webp" alt="Start launcher with pinned apps, a search for Calculator and the Quick Search shortcut" width="640" />
@@ -130,17 +130,17 @@ Buttons, boxes, widget tiles and app icons have names for screen readers such as
 - **Theme Studio** (Settings, Appearance) with live preview on the real dock, undo, a contrast check that blocks unreadable looks, and **8 new themes** (4 dark, 4 light).
 - **Tray icon rules**: show an icon always, only in the list, or only when it changes; search the background apps.
 - **Dock layout**: spacers and separator lines, and five running-app marks (dot, line, glow, one dot per window, none).
-- **Dock click actions**: choose what middle-click and Shift, Ctrl or Alt + click do on an icon (new window, open file location, hide, close).
-- **Ramadan mode**: time to iftar and imsak and the fasting day on the island, with your own dua text. It asks once when Ramadan starts.
+- **Dock click actions**: middle-click and Shift+click on an icon open a new window. (The Settings rows to choose other actions were removed before release; the code for them is still there.)
+- **Ramadan mode**: time to iftar and imsak and the fasting day on the island. It asks once when Ramadan starts. (The own-dua text box was removed before release.)
 - **Your own azan file** (mp3, wav or m4a).
 - **Music**: lyrics in every language (a local `.lrc` file first, then LRCLIB), word-by-word highlight, a one-line lyric on the card and the island, a timing offset per song, clickable recent songs, and Card, Vinyl or Cassette looks.
 - **Quiet mode and notification styles**: no banners or sound (the Notification Center still collects them) from Control Center, the dock menu, Quick Search, an optional shortcut, a schedule, or by itself while a full-screen app is in front; one-line banners; hide message text.
 - **Standby**: a full-screen clock, weather, next prayer, now playing and lyric line for a charging PC (optional automatic start).
 - **Reminders and tools**: Coffee/Tea time with a daily goal, a color picker with pinned swatches and a contrast check, a voice memo with pause, level and .m4a, and a currency converter that works offline and takes your own rate.
-- **Windows behave**: every dock reserves only its own display's edge, Alt+Tab shows rounded windows with their names, Bluetooth shows paired devices and batteries, and Windows screenshots include the dock.
-- **Updates**: automatic updates are on by default, also for all-users installs (Windows asks for approval).
+- **Windows behave**: the docks on extra displays reserve their own edge so maximized windows stop at them (the main full dock reserves its strip only while it replaces the Windows taskbar), Alt+Tab shows rounded windows with their names, Bluetooth shows paired devices and batteries, and Windows screenshots include the dock.
+- **Updates**: a new release is announced; installing it automatically is off until you switch on **Install updates automatically** (also for all-users installs, where Windows asks for approval).
 
-Everything new is **off until you switch it on** (the click actions use middle-click and Shift+click for "new window" by default). Not in this release: a "recent apps" dock section and the smaller-download work, see the [release notes](docs/release-1.2.0-notes.md).
+Everything new is **off until you switch it on**, except: the macOS icon pack, and "new window" on middle-click and Shift+click. Not in this release: a "recent apps" dock section (no switch for it exists; the code is dormant) and the smaller-download work, see the [release notes](docs/release-1.2.0-notes.md).
 
 ### Clock styles
 Settings, then the clock options, pick a look and watch the preview: **Flip clock**, **Glass analog**, **Neon** (dimmer at night), **Arabic digits** (Naskh or Kufi font, Arabic-Indic numerals), **Progress ring** (fills with the minutes), **Big hour, small minutes** and **Retro LCD**. Every look has a color, a size, a font and a shadow switch, and follows the 12/24-hour and seconds settings. Animations follow Windows' animation setting and a timer runs once a second only while seconds are shown. Narrator reads the time.
@@ -169,7 +169,7 @@ On a fresh profile the installer offers to replace the Windows taskbar. You can 
 
 ### Updates
 
-Installed copies check GitHub 20 seconds after startup and every 6 hours, and from **Settings → About Dockhaven → Check for updates**. Each new release is announced once (turn this off in **Settings → App options → Updates**). A per-user installation can install updates automatically when you enable **Install updates automatically**. Automatic installation waits for full-screen apps and active file transfers. All-users installations announce the update and wait for you to choose **Check for updates** before requesting administrator permission. Dockhaven verifies the installer’s SHA-256 and waits for setup to be ready before closing. Once the package is listed in winget, `winget upgrade tigrisloop.Dockhaven` also works.
+Installed copies check GitHub 20 seconds after startup and every 6 hours, and from **Settings → About Dockhaven → Check for updates**. Each new release is announced once (turn this off in **Settings → App options → Updates**). Automatic installation is off by default (switch on **Install updates automatically**) and then waits for full-screen apps and active file transfers. An all-users installation updates in the background too, and Windows asks for administrator approval when the setup starts; if you answer No, that version is not offered again automatically (a newer one is, and **Check for updates** still works). Dockhaven checks the installer against the SHA-256 that GitHub lists for the same release and waits for setup to be ready before closing. That is an integrity check, not a publisher check: the installer is not code-signed, so anyone who can publish to the repository's releases can also publish a matching hash (see [SECURITY.md](SECURITY.md)). Once the package is listed in winget, `winget upgrade tigrisloop.Dockhaven` also works.
 
 ## Built with
 

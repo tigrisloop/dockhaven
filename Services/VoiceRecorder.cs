@@ -38,7 +38,18 @@ internal sealed class VoiceRecorder
     internal bool Paused { get; private set; }
     internal string? LastPath { get; private set; }
 
-    internal static string FileName(DateTime now, string extension) => $"Kayıt {now:yyyy-MM-dd HH-mm-ss}{extension}";
+    /// <summary>The recording's file name: the word for "recording" in the interface language, then the date and time.</summary>
+    internal static string FileName(DateTime now, string extension) => FileName(now, extension, UiText.Get("MemoFilePrefix"));
+
+    internal static string FileName(DateTime now, string extension, string prefix) => $"{SafePrefix(prefix)} {now:yyyy-MM-dd HH-mm-ss}{extension}";
+
+    /// <summary>A translated word must not carry characters Windows refuses in a file name (nor be empty).</summary>
+    private static string SafePrefix(string prefix)
+    {
+        foreach (var bad in Path.GetInvalidFileNameChars()) prefix = prefix.Replace(bad.ToString(), "");
+        prefix = prefix.Trim().TrimEnd('.');
+        return prefix.Length == 0 ? "Recording" : prefix;
+    }
 
     /// <summary>A name typed by the person, made safe: no folders, no characters Windows refuses, the file's own extension kept. Null when nothing usable is left.</summary>
     internal static string? SafeName(string? typed, string extension)

@@ -69,7 +69,8 @@ public partial class MainWindow
             };
             Closed += (_, _) => { _screenshotWindow.Stop(); _screenshotKeys.Dispose(); };
         }
-        if (_screenshotKeys is not null) _screenshotKeys.Armed = exclude;
+        // The key hook is only for lifting the capture exclusion, so it exists only while this window can be excluded at all.
+        if (_screenshotKeys is not null) _screenshotKeys.Armed = exclude && _source is not null;
         if (exclude && Environment.TickCount64 < _screenshotUntil) exclude = false;
         if (_dockExcludedFromCapture == exclude) return;
         if (_source is null || !SetWindowDisplayAffinity(_source.Handle, exclude ? 0x11u : 0u)) return;

@@ -277,7 +277,9 @@ public partial class App : Application
 
     private void PresentCompactNotifications(IReadOnlyList<Services.Notifications.AppNotification> notifications)
     {
-        if (FeaturePreferences.Current.WidgetOptions.NotificationBanners) _compactNotifications?.Present(notifications);
+        // The same plan as the full dock: quiet mode, the one-line style and "hide message text" apply here too.
+        var plan = Services.Notifications.QuietMode.Plan(FeaturePreferences.Current.WidgetOptions, DateTime.Now, NotificationBanner.IsFullScreenAppInFront());
+        if (plan.Banner) _compactNotifications?.Present(notifications, plan.OneLine, plan.HideText);
     }
 
     private void StopCompactNotifications()

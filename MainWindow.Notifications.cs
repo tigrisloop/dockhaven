@@ -95,8 +95,9 @@ public partial class MainWindow
     {
         var options = _preferences.Current.WidgetOptions;
         // Quiet mode (by hand, by the schedule, or a full-screen app in front): nothing shows or sounds; the list and the bell still count it.
-        if (QuietMode.IsQuiet(options, DateTime.Now, NotificationBanner.IsFullScreenAppInFront())) return;
-        if (options.NotificationBanners) _notificationBanner?.Present(added, QuietMode.CleanStyle(options.NotificationStyle) == "line", options.HideNotificationText);
+        var plan = QuietMode.Plan(options, DateTime.Now, NotificationBanner.IsFullScreenAppInFront());
+        if (plan.Quiet) return;
+        if (plan.Banner) _notificationBanner?.Present(added, plan.OneLine, plan.HideText);
         if (options.NotificationSound) PlaySound("Notification.Default", 0, 0x00010000 /* SND_ALIAS */ | 0x0001 /* SND_ASYNC */ | 0x0002 /* SND_NODEFAULT */);
     }
 

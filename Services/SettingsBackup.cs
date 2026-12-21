@@ -12,49 +12,54 @@ internal static class SettingsBackup
 
     public static int Export(string directory, string zipPath)
     {
-        byte[]? featureSettings = null;
-        var featurePath = Path.Combine(directory, "feature-settings.json");
-        if (File.Exists(featurePath))
-        {
-            using var featureSource = new FileStream(featurePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            featureSettings = WithoutPrivate(featureSource);
-        }
-        var count = 0;
-        if (File.Exists(zipPath)) File.Delete(zipPath);
-        using var zip = ZipFile.Open(zipPath, ZipArchiveMode.Create);
+        // Every file is read, checked and scrubbed before the zip is touched: a malformed file never replaces an older backup.
+        var prepared = new List<(string Name, byte[] Bytes)>();
         foreach (var name in Files)
         {
             var path = Path.Combine(directory, name);
-            if (name == "feature-settings.json")
-            {
-                if (featureSettings is null) continue;
-                using var featureTarget = zip.CreateEntry(name, CompressionLevel.Optimal).Open();
-                featureTarget.Write(featureSettings);
-                count++;
-                continue;
-            }
             if (!File.Exists(path)) continue;
             // The files can be open in the dock at this moment; reading with sharing avoids a lock error.
             using var source = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            using var target = zip.CreateEntry(name, CompressionLevel.Optimal).Open();
-            source.CopyTo(target);
-            count++;
+            prepared.Add((name, WithoutPrivate(source, name)));
         }
-        return count;
+        if (File.Exists(zipPath)) File.Delete(zipPath);
+        using var zip = ZipFile.Open(zipPath, ZipArchiveMode.Create);
+        foreach (var (name, bytes) in prepared)
+        {
+            using var target = zip.CreateEntry(name, CompressionLevel.Optimal).Open();
+            target.Write(bytes);
+        }
+        return prepared.Count;
     }
 
-    /// <summary>The note text, the private calendar link and the recordings folder (a path with the user name) stay on this PC: a backup is often shared.</summary>
-    private static byte[] WithoutPrivate(Stream source)
+    /// <summary>
+    /// A backup is often shared, so what is personal stays on this PC: the note text, the private calendar link, the recordings
+    /// folder (a path with the user name), the to-do items, the recent-apps list, the Ramadan dua, tray rules that name a program
+    /// path (they carry the user name) and the text of sticky notes on the desktop. Pins and shortcuts stay: they are the dock itself.
+    /// </summary>
+    private static byte[] WithoutPrivate(Stream source, string fileName)
     {
         try
         {
-            if (System.Text.Json.Nodes.JsonNode.Parse(source) is not System.Text.Json.Nodes.JsonObject root)
-                throw new InvalidDataException("Feature settings are not a JSON object.");
-            Scrub(root);
-            return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+            using var memory = new MemoryStream();
+            source.CopyTo(memory);
+            var original = memory.ToArray();
+            var node = System.Text.Json.Nodes.JsonNode.Parse(original);
+            // The feature settings have always had to be an object. The other files are only checked for valid JSON: a list or a
+            // value there is passed on as it is (a list is scrubbed), so an unusual file never stops the whole export.
+            if (node is System.Text.Json.Nodes.JsonObject or System.Text.Json.Nodes.JsonArray)
+            {
+                Scrub(node);
+                return System.Text.Encoding.UTF8.GetBytes(node.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+            }
+            if (fileName == "feature-settings.json") throw new InvalidDataException(fileName + " is not a JSON object.");
+            return original;
         }
-        catch (JsonException ex) { throw new InvalidDataException("Feature settings could not be read safely.", ex); }
+        catch (JsonException ex) { throw new InvalidDataException(fileName + " could not be read safely.", ex); }
     }
+
+    /// <summary>Key names whose value is personal text or a personal list in any file of a backup (compared without case).</summary>
+    private static readonly string[] PrivateValues = ["Note", "CalendarFeedUrl", "MemoFolder", "LrclibAppId", "Todos", "RamadanDua"];
 
     private static void Scrub(System.Text.Json.Nodes.JsonNode node)
     {
@@ -62,7 +67,17 @@ internal static class SettingsBackup
         {
             foreach (var key in obj.Select(p => p.Key).ToList())
             {
-                if (key.Equals("Note", StringComparison.OrdinalIgnoreCase) || key.Equals("CalendarFeedUrl", StringComparison.OrdinalIgnoreCase) || key.Equals("MemoFolder", StringComparison.OrdinalIgnoreCase) || key.Equals("LrclibAppId", StringComparison.OrdinalIgnoreCase)) obj[key] = null;
+                if (PrivateValues.Contains(key, StringComparer.OrdinalIgnoreCase)) obj[key] = null;
+                else if (key.Equals("RecentApps", StringComparison.OrdinalIgnoreCase)) obj[key] = new System.Text.Json.Nodes.JsonArray();
+                else if (key.Equals("TrayRules", StringComparison.OrdinalIgnoreCase) && obj[key] is System.Text.Json.Nodes.JsonObject rules)
+                {
+                    foreach (var rule in rules.Select(p => p.Key).Where(k => k.StartsWith("path:", StringComparison.OrdinalIgnoreCase)).ToList()) rules.Remove(rule);
+                }
+                else if (key.Equals("Options", StringComparison.OrdinalIgnoreCase) && obj[key] is System.Text.Json.Nodes.JsonObject options)
+                {
+                    // A desktop widget's options: the sticky note keeps its text there.
+                    foreach (var option in options.Select(p => p.Key).Where(k => k.Equals("text", StringComparison.OrdinalIgnoreCase)).ToList()) options.Remove(option);
+                }
                 else if (obj[key] is { } child) Scrub(child);
             }
         }
@@ -70,12 +85,13 @@ internal static class SettingsBackup
             foreach (var child in array.OfType<System.Text.Json.Nodes.JsonNode>()) Scrub(child);
     }
 
-    /// <summary>A file someone else made must not switch on the MCP server (and its "allow" tools) or point Ask AI at another address: those stay as set on this PC.</summary>
+    /// <summary>A file someone else made must not switch on the MCP server (and its "allow" tools), point Ask AI at another address, or choose a recordings folder or calendar link: those stay as set on this PC.</summary>
     private static byte[] WithoutOutsideAccess(byte[] bytes)
     {
         if (System.Text.Json.Nodes.JsonNode.Parse(bytes) is not System.Text.Json.Nodes.JsonObject root) return bytes;
         foreach (var key in root.Select(p => p.Key).ToList())
             if (key.Equals("Mcp", StringComparison.OrdinalIgnoreCase) || key.Equals("AskAi", StringComparison.OrdinalIgnoreCase)) root.Remove(key);
+        NoNetworkTargets(root);
         return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
     }
 
@@ -107,6 +123,24 @@ internal static class SettingsBackup
         root["LyricsAsked"] = asked;
         root["LrclibAppId"] = appId ?? "";
         return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+    }
+
+    /// <summary>
+    /// A restored file must not point the dock at a place chosen by someone else: the recordings folder (a network share would
+    /// receive the microphone audio and see this PC's sign-in hash) and the calendar link are cleared; this PC's own values stay unset until the person picks them.
+    /// </summary>
+    private static void NoNetworkTargets(System.Text.Json.Nodes.JsonNode node)
+    {
+        if (node is System.Text.Json.Nodes.JsonObject obj)
+        {
+            foreach (var key in obj.Select(p => p.Key).ToList())
+            {
+                if (key.Equals("MemoFolder", StringComparison.OrdinalIgnoreCase) || key.Equals("CalendarFeedUrl", StringComparison.OrdinalIgnoreCase)) obj[key] = null;
+                else if (obj[key] is { } child) NoNetworkTargets(child);
+            }
+        }
+        else if (node is System.Text.Json.Nodes.JsonArray array)
+            foreach (var child in array.OfType<System.Text.Json.Nodes.JsonNode>()) NoNetworkTargets(child);
     }
 
     /// <summary>Restores a backup into <paramref name="directory"/>. The current files are first copied to a "backup-before-restore" folder.</summary>

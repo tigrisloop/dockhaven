@@ -31,7 +31,7 @@ public sealed class VoiceMemoWidget : DockWidget
     private readonly VoiceRecorder _recorder = new();
     private MicLevel? _mic;
     private string? _renaming;
-    private bool _busy, _blocked;
+    private bool _busy, _blocked, _stoppedWhileStarting;
 
     public VoiceMemoWidget()
     {
@@ -69,15 +69,22 @@ public sealed class VoiceMemoWidget : DockWidget
 
     public override void Stop()
     {
-        // Hidden while recording: keep what was said.
+        // Hidden while recording: keep what was said. Hidden while the microphone is still starting: BeginAsync stops it as soon as it is on.
         if (_recorder.Active) _ = FinishAsync();
+        else if (_busy) _stoppedWhileStarting = true;
         _popup.Close();
     }
 
     /// <summary>The chosen folder, or Documents\Ses Kayıtları. A folder from an imported settings file must be a full local path (no network share, no relative path).</summary>
-    private string Folder => Current.MemoFolder is { Length: > 0 } chosen && Path.IsPathFullyQualified(chosen) && !chosen.StartsWith(@"\\", StringComparison.Ordinal)
+    private string Folder => ResolveFolder(Current.MemoFolder);
+
+    /// <summary>The chosen folder when it is a full local path (not a network share in any spelling, not a device path, not relative), else Documents\Ses Kayıtları.</summary>
+    internal static string ResolveFolder(string? chosen) => ShortcutPolicy.IsLocalFullPath(chosen) && chosen!.Length <= 260
         ? chosen
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Ses Kayıtları");
+
+    /// <summary>A recording that began after the widget was hidden must be saved and stopped at once: nothing on screen would show the microphone is on.</summary>
+    internal static bool StopAtOnce(bool stoppedWhileStarting, RecordStart result) => stoppedWhileStarting && result == RecordStart.Started;
 
     private async Task ToggleRecordingAsync()
     {
@@ -94,9 +101,10 @@ public sealed class VoiceMemoWidget : DockWidget
     private async Task BeginAsync()
     {
         _blocked = false;
+        _stoppedWhileStarting = false;
         RecordStart result;
         try { result = await _recorder.StartAsync(Folder); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {
             AppLog.Write("Voice memo folder: " + ex.Message);
             result = RecordStart.Failed;
@@ -107,6 +115,12 @@ public sealed class VoiceMemoWidget : DockWidget
             Ui.ShowHud("IconMic", UiText.Get(_blocked ? "MemoMicBlocked" : "MemoNoMic"));
             Render();
             if (_blocked) Open(); // the card has the button to Windows' microphone settings
+            return;
+        }
+        if (StopAtOnce(_stoppedWhileStarting, result))
+        {
+            _stoppedWhileStarting = false;
+            await FinishAsync();
             return;
         }
         _mic = new MicLevel();

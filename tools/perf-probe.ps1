@@ -1,7 +1,8 @@
 # Perf probe. Starts the published build with a fresh test profile, waits 2 minutes, then samples 60 s idle.
 # Cold start is the quickest of 3 fresh starts (one slow start on a busy PC is not a regression).
 # -Baseline writes docs/baseline/budget.json. -Compare fails if any number is >5% worse than the budget.
-# Run 2 ("all features on") copies docs/baseline/all-features-settings.json into the profile; skipped if that file is missing.
+# Run 2 ("all features on") copies docs/baseline/all-features-settings.json into the profile. A budget entry whose run was not measured FAILS.
+# Without -PublishDir the probe always publishes a fresh portable build first (a leftover build of an older commit is never measured).
 param(
     [switch]$Baseline, [switch]$Compare,
     [string]$PublishDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'artifacts/gate/publish'),
@@ -11,11 +12,13 @@ $root = Split-Path -Parent $PSScriptRoot
 $budgetFile = Join-Path $root 'docs/baseline/budget.json'
 $allOn = Join-Path $root 'docs/baseline/all-features-settings.json'
 $exe = Join-Path $PublishDir 'Dockhaven.exe'
-if (-not (Test-Path $exe)) {
-    Write-Host "Publishing portable build to $PublishDir"
+if (-not $PSBoundParameters.ContainsKey('PublishDir')) {
+    Write-Host "Publishing a fresh portable build to $PublishDir"
+    if (Test-Path $PublishDir) { Remove-Item -Recurse -Force $PublishDir }
     dotnet publish "$root/Dockhaven.csproj" -c Release -p:PublishProfile=WindowsPortable -o $PublishDir | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'publish failed' }
 }
+if (-not (Test-Path $exe)) { Write-Host "FAIL no Dockhaven.exe in $PublishDir"; exit 1 }
 if (Get-Process Dockhaven -ErrorAction SilentlyContinue) { Write-Host 'FAIL Dockhaven is running (single instance). Close it first.'; exit 1 }
 Add-Type -Namespace Probe -Name Gui -MemberDefinition '
 [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern uint GetGuiResources(System.IntPtr h, uint flag);
@@ -51,7 +54,7 @@ function Measure-Run($label, $settingsFile) {
         $cold = ($coldRuns | Measure-Object -Minimum).Minimum
         Start-Sleep -Seconds $WarmupSeconds
         $cores = [Environment]::ProcessorCount
-        $cpu = @(); $gpu = @()
+        $cpu = @(); $gpu = @(); $gpuFailed = 0
         $p.Refresh(); $last = $p.TotalProcessorTime; $lastAt = Get-Date
         for ($i = 1; $i -le $SampleSeconds; $i++) {
             Start-Sleep -Seconds 1
@@ -62,7 +65,7 @@ function Measure-Run($label, $settingsFile) {
                 try {
                     $s = (Get-Counter "\GPU Engine(pid_$($p.Id)*)\Utilization Percentage" -ErrorAction Stop).CounterSamples
                     $gpu += ($s | Measure-Object CookedValue -Sum).Sum
-                } catch { $gpu += 0 }
+                } catch { $gpuFailed++ }   # an unreadable counter is not 0 %: it is missing
             }
         }
         $p.Refresh()
@@ -73,8 +76,8 @@ function Measure-Run($label, $settingsFile) {
             workingSetMB = [math]::Round($p.WorkingSet64 / 1MB, 1)
             cpuAvgPct = [math]::Round(($cpu | Measure-Object -Average).Average, 2)
             cpuPeakPct = [math]::Round(($cpu | Measure-Object -Maximum).Maximum, 2)
-            gpuAvgPct = [math]::Round(($gpu | Measure-Object -Average).Average, 2)
-            gpuPeakPct = [math]::Round(($gpu | Measure-Object -Maximum).Maximum, 2)
+            gpuAvgPct = if ($gpu.Count -gt 0) { [math]::Round(($gpu | Measure-Object -Average).Average, 2) } else { $null }
+            gpuPeakPct = if ($gpu.Count -gt 0) { [math]::Round(($gpu | Measure-Object -Maximum).Maximum, 2) } else { $null }
             handles = $p.HandleCount
             gdiObjects = [int][Probe.Gui]::GetGuiResources($p.Handle, 0)
             userObjects = [int][Probe.Gui]::GetGuiResources($p.Handle, 1)
@@ -116,14 +119,16 @@ elseif ($Compare) {
     $bad = @()
     foreach ($r in $runs) {
         $b = $budget.runs | Where-Object { $_.label -eq $r.label }
-        if (-not $b) { continue }
+        if (-not $b) { $bad += "$($r.label): no budget entry (run -Baseline to record one)"; continue }
         foreach ($k in $r.Keys) {
             if ($k -eq 'label' -or $null -eq $b.$k) { continue }
+            if ($null -eq $r[$k]) { $bad += "$($r.label) $k could not be measured (counter unavailable) but the budget has $($b.$k)"; continue }
             $slack = if ($k -match 'Pct') { 0.5 } else { 0 }   # absolute slack for near-zero CPU/GPU
             $limit = if ($tolerancePct.ContainsKey($k)) { $tolerancePct[$k] / 100 } else { 0.05 }
             if ($r[$k] -gt $b.$k * (1 + $limit) + $slack) { $bad += "$($r.label) $k $($r[$k]) > budget $($b.$k)" }
         }
     }
+    foreach ($b in $budget.runs) { if (-not ($runs | Where-Object { $_.label -eq $b.label })) { $bad += "$($b.label): the budget has this run but it was not measured" } }
     foreach ($k in $sizes.Keys) { $bv = $budget.sizes.$k; if ($bv -and $sizes[$k] -gt $bv * 1.05) { $bad += "size $k $($sizes[$k]) > budget $bv" } }
     if ($bad) { $bad | ForEach-Object { Write-Host "FAIL $_" }; exit 1 }
     Write-Host 'PASS within budget'

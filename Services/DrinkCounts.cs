@@ -36,11 +36,18 @@ internal static class DrinkCounts
         try
         {
             if (File.Exists(FilePath) && JsonSerializer.Deserialize<Day>(File.ReadAllText(FilePath)) is { Counts: not null } saved && saved.Date == key)
-                return saved;
+                return Valid(saved);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
         return new Day(key, []);
     }
+
+    /// <summary>A damaged or hand-edited file may hold a negative or huge count or odd names: counts go back into 0-99, names are kept short, the list is capped.</summary>
+    internal static Dictionary<string, int> Valid(Dictionary<string, int> counts) =>
+        counts.Where(pair => !string.IsNullOrWhiteSpace(pair.Key) && pair.Key.Length <= 24).Take(8)
+            .ToDictionary(pair => pair.Key, pair => Math.Clamp(pair.Value, 0, 99));
+
+    private static Day Valid(Day day) => new(day.Date, Valid(day.Counts));
 
     /// <summary>True from the "no reminders after" time until 06:00 the next morning. A time that does not parse never silences.</summary>
     internal static bool IsQuiet(DateTime now, string? after)

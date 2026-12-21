@@ -16,6 +16,16 @@ public static class QuietMode
     /// <summary>Chosen, or a full-screen app is in front: banners and sounds stay away.</summary>
     public static bool IsQuiet(WidgetSettings options, DateTime now, bool fullScreen) => fullScreen || IsChosen(options, now);
 
+    /// <summary>What a new notification may do on screen: shared by the full dock and the compact dock so both honour the same switches.</summary>
+    public readonly record struct DeliveryPlan(bool Quiet, bool Banner, bool OneLine, bool HideText);
+
+    /// <summary>Quiet mode (by hand, by the schedule or a full-screen app) shows and plays nothing; otherwise a banner appears when banners are on, in the chosen style, with the text hidden when asked.</summary>
+    public static DeliveryPlan Plan(WidgetSettings options, DateTime now, bool fullScreen)
+    {
+        var quiet = IsQuiet(options, now, fullScreen);
+        return new(quiet, !quiet && options.NotificationBanners, CleanStyle(options.NotificationStyle) == "line", options.HideNotificationText);
+    }
+
     public static string CleanStyle(string? style) => style == "line" ? "line" : "full";
 
     /// <summary>The notification as the banner may show it: with the text hidden only the app's name is left.</summary>

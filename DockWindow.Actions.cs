@@ -39,8 +39,8 @@ internal sealed partial class DockWindow
         TrackMenu(menu);
         menu.Items.Clear();
         var displayMenu = new MenuItem { Header = _app.T("This display’s dock", "شريط هذه الشاشة") };
-        var appsMenu = new MenuItem { Header = _app.T("Apps & files", "التطبيقات والملفات") };
-        var toolsMenu = new MenuItem { Header = _app.T("Desktop & system", "سطح المكتب والنظام") };
+        var appsMenu = new MenuItem { Header = UiText.Get("MenuCatApps") };
+        var toolsMenu = new MenuItem { Header = UiText.Get("MenuCatDesktop") };
         menu.Items.Add(displayMenu);
         menu.Items.Add(appsMenu);
         menu.Items.Add(toolsMenu);

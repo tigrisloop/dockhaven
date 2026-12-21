@@ -1239,6 +1239,12 @@ public partial class MainWindow : Window
         }
 
         var shellApp = InstalledApp.IsShellTarget(executablePath);
+        // Every launch goes through the policy: a pin, a recent app or a restored backup must not start a script or a network program.
+        if (!ShortcutPolicy.Allowed(executablePath))
+        {
+            ShowStatus(UiText.Get("ClickNotAllowed"));
+            return;
+        }
         if (!shellApp && !File.Exists(executablePath))
         {
             ShowStatus("Uygulama dosyası bulunamadı. Windows görev çubuğundaki kısayolu güncelleyin.");

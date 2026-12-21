@@ -40,7 +40,7 @@ internal static class CurrencyRates
         foreach (var part in (text ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             var pieces = part.Split('=', 2, StringSplitOptions.TrimEntries);
-            if (pieces.Length == 2 && IsCode(pieces[0]) && double.TryParse(pieces[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var rate) && rate > 0 && double.IsFinite(rate))
+            if (pieces.Length == 2 && CanBeOwn(pieces[0]) && double.TryParse(pieces[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var rate) && rate > 0 && double.IsFinite(rate))
                 table[pieces[0].ToUpperInvariant()] = rate;
         }
         return table;
@@ -50,6 +50,12 @@ internal static class CurrencyRates
         string.Join(';', table.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => $"{p.Key}={p.Value.ToString("R", CultureInfo.InvariantCulture)}"));
 
     internal static bool IsCode(string? code) => code is { Length: 3 } && code.All(char.IsAsciiLetter);
+
+    /// <summary>
+    /// A code the person may give an own rate: three letters, and not USD. An own rate is "1 USD = n CODE", so USD itself has no own rate
+    /// (it would redefine the unit every other own rate is measured in).
+    /// </summary>
+    internal static bool CanBeOwn(string? code) => IsCode(code) && !string.Equals(code, "USD", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>One <paramref name="from"/> in <paramref name="to"/>, or null when a rate is missing. A custom rate means 1 USD = n CODE and needs the bank's USD.</summary>
     internal static double? Rate(IReadOnlyDictionary<string, double> bank, IReadOnlyDictionary<string, double> custom, string from, string to)
