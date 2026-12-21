@@ -57,14 +57,24 @@ internal static class UsbDeviceWatcher
         if (_dispatcher is not null) return;
         _dispatcher = dispatcher;
         var generation = Interlocked.Increment(ref _generation);
-        // A message-only window gets WM_DEVICECHANGE; nothing runs between device changes (no WMI polling).
-        _window = new System.Windows.Interop.HwndSource(new System.Windows.Interop.HwndSourceParameters("DockhavenUsb") { ParentWindow = new nint(-3) /* HWND_MESSAGE */, Width = 0, Height = 0 });
+        _window = CreateWindow();
         _window.AddHook(Hook);
         _timer = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = Debounce };
         _timer.Tick += (_, _) => { _timer!.Stop(); ScanAsync(generation, announce: true); };
         // What is plugged in now is known, never announced.
         ScanAsync(generation, announce: false);
     }
+
+    /// <summary>
+    /// WM_DEVICECHANGE (device nodes changed, volume arrival) is broadcast to top-level windows only: a message-only window never gets it.
+    /// So this is a hidden top-level window (a tool window that is never shown, never in the taskbar or Alt+Tab).
+    /// </summary>
+    internal static System.Windows.Interop.HwndSource CreateWindow() => new(new System.Windows.Interop.HwndSourceParameters("DockhavenUsb")
+    {
+        WindowStyle = unchecked((int)0x80000000) /* WS_POPUP, not visible */,
+        ExtendedWindowStyle = 0x00000080 | 0x08000000 /* WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE */,
+        Width = 0, Height = 0
+    });
 
     private static nint Hook(nint window, int message, nint wParam, nint lParam, ref bool handled)
     {
