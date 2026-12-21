@@ -41,8 +41,6 @@ internal sealed class AppBarReservation : IDisposable
         _window = window;
         _spec = spec;
         _later.Tick += (_, _) => { _later.Stop(); Update(notify: true); };
-        SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
-        SystemEvents.PowerModeChanged += OnPower;
         window.Closed += (_, _) => Dispose();
     }
 
@@ -106,6 +104,7 @@ internal sealed class AppBarReservation : IDisposable
                 if (SHAppBarMessage(New, ref data) == 0) { AppLog.Write("Dock appbar could not be registered."); return; }
             }
             _registered = true;
+            Listen(true);
         }
         var strip = Strip(wanted.Edge, wanted.Monitor, wanted.Depth);
         data.Rect = new NativeRect { Left = strip.Left, Top = strip.Top, Right = strip.Right, Bottom = strip.Bottom };
@@ -119,11 +118,35 @@ internal sealed class AppBarReservation : IDisposable
     private void Release()
     {
         Reserved = null;
-        if (!_registered) return;
+        if (!_registered)
+        {
+            Listen(false);
+            return;
+        }
         using var explorer = new TrayHost.ExplorerAppBarScope();
         var data = new AppBarData { Size = Marshal.SizeOf<AppBarData>(), Window = Handle };
         SHAppBarMessage(Remove, ref data);
         _registered = false;
+        Listen(false);
+    }
+
+    private bool _listening;
+
+    /// <summary>The system-wide display and power listeners exist only while a strip is held: a dock that reserves nothing (auto-hide) has no use for them.</summary>
+    private void Listen(bool on)
+    {
+        if (_listening == on) return;
+        _listening = on;
+        if (on)
+        {
+            SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
+            SystemEvents.PowerModeChanged += OnPower;
+        }
+        else
+        {
+            SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
+            SystemEvents.PowerModeChanged -= OnPower;
+        }
     }
 
     private void Hook()
@@ -161,8 +184,7 @@ internal sealed class AppBarReservation : IDisposable
     public void Dispose()
     {
         if (_disposed) return;
-        SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
-        SystemEvents.PowerModeChanged -= OnPower;
+        Listen(false);
         _later.Stop();
         try { Release(); }
         catch (Exception ex) when (ex is COMException or InvalidOperationException) { AppLog.Write($"Dock appbar release: {ex.Message}"); }
