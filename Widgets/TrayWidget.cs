@@ -81,6 +81,8 @@ public sealed class TrayWidget : DockWidget
     {
         _started = false;
         TrayHost.Shared.Changed -= HostChanged;
+        _expire.Stop();
+        _refresh.Stop();
         _popup.Close();
     }
 
@@ -101,6 +103,7 @@ public sealed class TrayWidget : DockWidget
 
     private void Render()
     {
+        if (!_started) return; // a hidden widget does no work (and arms no timer) when the language changes
         var icons = TrayHost.Shared.Icons;
         RenderTile(icons.Where(IsShown).ToList(), icons.Count);
         RenderCard(icons);

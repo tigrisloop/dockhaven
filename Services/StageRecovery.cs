@@ -19,7 +19,8 @@ internal static class StageRecovery
                 if (IsWindow((nint)entry.Handle) && OwnerProcess((nint)entry.Handle) == entry.ProcessId && entry.Placement.Normal.Right > entry.Placement.Normal.Left)
                     Restore((nint)entry.Handle, entry.Placement);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { AppLog.Write("Stage recovery: " + ex.Message); }
+        // Startup must never fail on an old file: whatever is wrong with it, say so in the log and go on.
+        catch (Exception ex) { AppLog.Write("Stage recovery: " + ex.Message); }
         TryDelete();
     }
 
@@ -35,7 +36,8 @@ internal static class StageRecovery
     private static readonly JsonSerializerOptions Json = new() { IncludeFields = true };
 
     internal static string ToJson(IEnumerable<Saved> entries) => JsonSerializer.Serialize(entries.ToList(), Json);
-    internal static List<Saved> FromJson(string json) => JsonSerializer.Deserialize<List<Saved>>(json, Json) ?? [];
+    /// <summary>The saved windows; an entry that is JSON null (a damaged or hand-edited file) is dropped instead of reaching the caller as null.</summary>
+    internal static List<Saved> FromJson(string json) => (JsonSerializer.Deserialize<List<Saved?>>(json, Json) ?? []).OfType<Saved>().ToList();
 
     private static void TryDelete()
     {

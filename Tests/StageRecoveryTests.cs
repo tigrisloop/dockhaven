@@ -23,4 +23,13 @@ public class StageRecoveryTests
     [Fact]
     public void ABrokenRecoveryFileThrowsAJsonErrorThatTheCallerHandles() =>
         Assert.ThrowsAny<System.Text.Json.JsonException>(() => StageRecovery.FromJson("{not json"));
+
+    [Fact]
+    public void NullEntriesInTheRecoveryFileAreDropped()
+    {
+        Assert.Empty(StageRecovery.FromJson("[null]"));
+        Assert.Empty(StageRecovery.FromJson("null"));
+        var kept = StageRecovery.FromJson("[null, {\"Handle\": 5, \"ProcessId\": 6, \"Placement\": {}}, null]");
+        Assert.Equal(5, Assert.Single(kept).Handle);
+    }
 }
