@@ -21,10 +21,6 @@ public partial class MainWindow
     private DispatcherTimer? _liveDockGlass;
     private bool _showingLiveDockGlass;
     internal bool HasLiveDockGlassFrame => _showingLiveDockGlass;
-    private bool _dockExcludedFromCapture;
-    private ScreenshotKeys? _screenshotKeys;
-    private DispatcherTimer? _screenshotWindow;
-    private long _screenshotUntil;
     private bool _lensMessageShown;
     private byte[]? _lensPixels, _scratchPixels;
     private (LensSettings, Int32Rect, Matrix, double, bool) _glassState;
@@ -47,47 +43,6 @@ public partial class MainWindow
 
     private bool CanShowLiveDockGlass => DockSurface.IsVisible && !EdgePanel.StandsOnDock
         && !_ownFullScreenHide && _autoHideController?.IsHidden != true;
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern bool SetWindowDisplayAffinity(nint window, uint affinity);
-
-    /// <summary>
-    /// Live glass hides the dock from screen capture so the glass does not photograph itself. A screenshot should show the dock,
-    /// so a screenshot key lifts the hiding for a few seconds (the live picture is paused meanwhile).
-    /// </summary>
-    private void SetLiveGlassCaptureExclusion(bool exclude)
-    {
-        if (exclude && _screenshotKeys is null)
-        {
-            _screenshotKeys = new ScreenshotKeys();
-            _screenshotKeys.Taken += OnScreenshotKey;
-            _screenshotWindow = new DispatcherTimer(DispatcherPriority.Normal) { Interval = ScreenshotKeys.Window };
-            _screenshotWindow.Tick += (_, _) =>
-            {
-                _screenshotWindow.Stop();
-                if (!_dockGlassClosed) RefreshDockGlass();
-            };
-            Closed += (_, _) => { _screenshotWindow.Stop(); _screenshotKeys.Dispose(); };
-        }
-        // The key hook is only for lifting the capture exclusion, so it exists only while this window can be excluded at all.
-        if (_screenshotKeys is not null) _screenshotKeys.Armed = exclude && _source is not null;
-        if (exclude && Environment.TickCount64 < _screenshotUntil) exclude = false;
-        if (_dockExcludedFromCapture == exclude) return;
-        if (_source is null || !SetWindowDisplayAffinity(_source.Handle, exclude ? 0x11u : 0u)) return;
-        _dockExcludedFromCapture = exclude;
-    }
-
-    private void OnScreenshotKey()
-    {
-        _screenshotUntil = Environment.TickCount64 + (long)ScreenshotKeys.Window.TotalMilliseconds;
-        // At once, from the key hook: the picture is taken a moment after the key.
-        if (_source is not null && SetWindowDisplayAffinity(_source.Handle, 0)) _dockExcludedFromCapture = false;
-        Dispatcher.BeginInvoke(() =>
-        {
-            _screenshotWindow?.Stop();
-            _screenshotWindow?.Start();
-        });
-    }
 
     private void ApplyDockGlass()
     {
@@ -158,7 +113,6 @@ public partial class MainWindow
         var glass = !video && _dockGlassOn && ThemeManager.CurrentStyle == ThemeStyles.Glass && quality != GlassLevel.Solid;
         var live = glass && quality == GlassLevel.Full && _preferences.Current.LiveDockGlass && !PowerSaver.Active
             && !_fullScreenDecorationsPaused && !SessionPause.Paused && DockSurface.IsVisible && !standing;
-        SetLiveGlassCaptureExclusion(live);
         _liveDockGlass!.IsEnabled = live;
         if (!live) _glassState = default;
         var keepLiveFrame = live && CanShowLiveDockGlass && _showingLiveDockGlass;
@@ -214,9 +168,8 @@ public partial class MainWindow
         var lensWhy = lens.Enabled ? LensMath.WhyNot(System.Windows.SystemParameters.HighContrast, PowerSaver.Active, GlassQuality.Effective == GlassLevel.Solid, true) : "off";
         // One copy of the screen under the dock serves both looks. Nothing behind the dock changed (the usual idle case):
         // keep the picture and spend no CPU or GPU (no blur, no new brush).
-        // Without display affinity, SRCCOPY omits layered windows, including the transparent dock.
-        var sharp = (_dockExcludedFromCapture ? ScreenGlass.Copy(area, includeLayeredWindows: true) : null)
-            ?? ScreenGlass.Copy(area);
+        // The dock stays visible to screenshots, recordings and remote desktops: SRCCOPY omits layered windows, including the transparent dock, so the glass does not photograph itself.
+        var sharp = ScreenGlass.Copy(area);
         if (sharp is null)
         {
             _glassState = default;

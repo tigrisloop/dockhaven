@@ -9,7 +9,7 @@
 | Low | DockLayoutKit targets | Fake targets in settings | Strict regex `^[0-9a-f]{8,32}$`; never passed to Process.Start (TryOpenShortcut and click actions return early) |
 | Low | PrayerAzan custom file | Arbitrary file played | local path only, mp3/wav/m4a, 10 KB to 15 MB, copied into the data folder |
 | Info | Network (first pass) | None added | No new network calls |
-| Medium | Services/ScreenshotKeys.cs | A low-level keyboard hook sees every key | Armed only while live glass is on (which is the default: glass, Full quality, live glass and no battery saver) and the window can be hidden from capture; reads only the key code (Print Screen, Win+Shift+S), stores nothing, never swallows a key; torn down with the glass; `IsScreenshot` is pure and tested |
+| Medium | (removed 2026-12-21) | Screenshot key hook | `Services/ScreenshotKeys.cs` is gone: the dock is no longer excluded from screen capture, so no Print Screen / Win+Shift+S hook is needed. |
 | Medium | Services/Lyrics.cs, LocalLyrics.cs | Song title and artist leave the PC; local files are read | New installs ask once and send nothing while lyrics are off; HTTPS to LRCLIB with a timeout and a size cap; local `.lrc` only (depth 4, 6000 files, 512 KB each), no network when found |
 | Low | Services/RecentPlay.cs | Opens a web address for a clicked recent song | The address is built from the song name (escaped), `ShortcutPolicy.Allowed` decides, only https to YouTube or Spotify |
 | Low | Widgets/CurrencyWidget.cs | Network, a cache file, own rates | frankfurter.app only while the widget is shown (10 s timeout); cache and own rates are parsed leniently (bad parts ignored); own rates stay on this PC |
