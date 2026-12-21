@@ -160,7 +160,10 @@ public sealed class IslandWindow : Window
         Closed += (_, _) =>
         {
             _tick.Stop();
+            _closed = true;
             NotificationFeed.Shared.Changed -= Bell;
+            if (_manager is not null) _manager.CurrentSessionChanged -= OnManagerSessionChanged;
+            _manager = null;
             Detach();
         };
     }
@@ -257,16 +260,23 @@ public sealed class IslandWindow : Window
     {
         try
         {
-            _manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-            _manager.CurrentSessionChanged += (_, _) => Dispatcher.BeginInvoke(Attach);
+            var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+            if (_closed) return; // switched off while the manager was being asked for
+            _manager = manager;
+            manager.CurrentSessionChanged += OnManagerSessionChanged;
             Attach();
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException) { _song.Text = ""; }
     }
 
+    private bool _closed;
+
+    private void OnManagerSessionChanged(GlobalSystemMediaTransportControlsSessionManager sender, object args) => Dispatcher.BeginInvoke(Attach);
+
     private void Attach()
     {
         Detach();
+        if (_closed) return;
         _session = _manager?.GetCurrentSession();
         if (_session is not null)
         {

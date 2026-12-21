@@ -387,6 +387,10 @@ internal sealed partial class DockWindow : Window
     {
         var style = DockLayoutKit.Safe(Prefs.RunningIndicator);
         var marks = DockLayoutKit.Marks(style, windows > 0, windows);
+        // Every window change refreshes every icon: when nothing about this mark changed, leave it (no new boxes, no new layout).
+        var signature = (style, marks, Vertical, DockEdge, Active);
+        if (box.Tag is { } shown && shown.Equals(signature)) return;
+        box.Tag = signature;
         var (width, height) = DockLayoutKit.MarkSize(style);
         var panel = (StackPanel)box.Child;
         box.VerticalAlignment = DockEdge == Edge.Top ? VerticalAlignment.Top : Vertical ? VerticalAlignment.Center : VerticalAlignment.Bottom;
