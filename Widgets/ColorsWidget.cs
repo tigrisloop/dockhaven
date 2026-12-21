@@ -22,6 +22,8 @@ public sealed class ColorsWidget : DockWidget
     private readonly WidgetPopup _popup;
     private readonly StackPanel _recent = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
     private IReadOnlyList<string> _colors = [];
+    private IReadOnlyList<string> _pinnedSeen = [];
+    private string _formatSeen = "";
 
     public ColorsWidget()
     {
@@ -46,11 +48,21 @@ public sealed class ColorsWidget : DockWidget
     public override void ApplySettings(WidgetSettings settings)
     {
         var colors = settings.Colors ?? [];
-        if (colors.SequenceEqual(_colors)) return;
-        _colors = colors;
-        _recent.Children.Clear();
-        foreach (var hex in _colors.Take(3))
-            _recent.Children.Add(new Border { Width = 16, Height = 26, CornerRadius = new CornerRadius(5), Margin = new Thickness(2, 0, 0, 0), Background = Brush(hex), BorderBrush = Ui.Solid("#40FFFFFF"), BorderThickness = new Thickness(1) });
+        var pinned = settings.PinnedColors ?? [];
+        var format = ColorTools.CleanFormat(settings.ColorFormat);
+        // The open card shows the format and the pinned colours too: a change of either redraws it, not only a change of the recent list.
+        var cardChanged = format != _formatSeen || !pinned.SequenceEqual(_pinnedSeen);
+        var listChanged = !colors.SequenceEqual(_colors);
+        if (!cardChanged && !listChanged) return;
+        _formatSeen = format;
+        _pinnedSeen = pinned;
+        if (listChanged)
+        {
+            _colors = colors;
+            _recent.Children.Clear();
+            foreach (var hex in _colors.Take(3))
+                _recent.Children.Add(new Border { Width = 16, Height = 26, CornerRadius = new CornerRadius(5), Margin = new Thickness(2, 0, 0, 0), Background = Brush(hex), BorderBrush = Ui.Solid("#40FFFFFF"), BorderThickness = new Thickness(1) });
+        }
         if (_popup.IsOpen) Build();
     }
 
@@ -80,7 +92,12 @@ public sealed class ColorsWidget : DockWidget
             var button = Ui.Pill(name.ToUpperInvariant(), (_, _) => UpdateSettings(s => s with { ColorFormat = name }));
             button.ToolTip = UiText.Get("ColorsFormat");
             button.Margin = new Thickness(2);
-            if (format == name) button.SetResourceReference(Control.BackgroundProperty, "WidgetAccent");
+            if (format == name)
+            {
+                // The accent colour alone tells which format is active: say it to a screen reader as well.
+                button.SetResourceReference(Control.BackgroundProperty, "WidgetAccent");
+                System.Windows.Automation.AutomationProperties.SetItemStatus(button, UiText.Get("ColorsSelected"));
+            }
             formats.Children.Add(button);
         }
         root.Children.Add(formats);
@@ -128,6 +145,8 @@ public sealed class ColorsWidget : DockWidget
             swatch.SetResourceReference(FrameworkElement.StyleProperty, "WidgetIconButton");
             swatch.Width = 96;
             swatch.Height = 62;
+            System.Windows.Automation.AutomationProperties.SetName(swatch, hex);
+            if (picked) System.Windows.Automation.AutomationProperties.SetItemStatus(swatch, UiText.Get("ColorsSelected"));
             swatch.Click += (_, _) =>
             {
                 if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) && _selected is not null) _compare = hex;
@@ -139,15 +158,26 @@ public sealed class ColorsWidget : DockWidget
                 }
                 Build();
             };
-            swatch.MouseRightButtonUp += (_, e) =>
+            void Remove()
             {
-                e.Handled = true;
                 if (string.Equals(_selected, hex, StringComparison.OrdinalIgnoreCase)) _selected = _compare = null;
                 UpdateSettings(s => s with
                 {
                     Colors = (s.Colors ?? []).Where(c => c != hex).ToList(),
                     PinnedColors = (s.PinnedColors ?? []).Where(c => c != hex).ToList()
                 });
+            }
+            swatch.MouseRightButtonUp += (_, e) =>
+            {
+                e.Handled = true;
+                Remove();
+            };
+            // The same removal from the keyboard.
+            swatch.KeyDown += (_, e) =>
+            {
+                if (e.Key is not (Key.Delete or Key.Back)) return;
+                e.Handled = true;
+                Remove();
             };
             grid.Children.Add(swatch);
         }

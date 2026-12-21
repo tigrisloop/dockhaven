@@ -1,5 +1,6 @@
 using Dockhaven.Models;
 using Dockhaven.Services;
+using System.Windows.Input;
 using Xunit;
 
 namespace Dockhaven.Tests;
@@ -49,4 +50,35 @@ public class StandbyLogicTests
         var old = System.Text.Json.JsonSerializer.Deserialize<DockSettings>("{}")!;
         Assert.Equal((false, "", false, false), (old.StandbyHotkey, old.StandbyDisplay, old.StandbyAuto, old.StandbyKeepAwake));
     }
+
+    [Fact]
+    public void DisplayChoiceNeverReturnsAnEmptyStruct()
+    {
+        // Display is a struct: FirstOrDefault(...) ?? first would return default (handle 0) when nothing matches.
+        var main = new Display(1, @"\\.\DISPLAY1", new System.Windows.Int32Rect(0, 0, 1920, 1040), true);
+        var side = new Display(2, @"\\.\DISPLAY2", new System.Windows.Int32Rect(1920, 0, 1920, 1040), false, "iface-2");
+        Display[] displays = [main, side];
+        Assert.Equal(main, StandbyLogic.Pick(displays, d => d.Key, ""));
+        Assert.Equal(main, StandbyLogic.Pick(displays, d => d.Key, null));
+        Assert.Equal(main, StandbyLogic.Pick(displays, d => d.Key, "unplugged"));
+        Assert.Equal(side, StandbyLogic.Pick(displays, d => d.Key, "IFACE-2"));
+        Assert.NotEqual(0, StandbyLogic.Pick(displays, d => d.Key, "").Handle);
+    }
+
+    [Theory]
+    [InlineData(Key.A, false, true), InlineData(Key.Escape, false, true), InlineData(Key.Escape, true, true)]
+    [InlineData(Key.Enter, false, true), InlineData(Key.Space, false, true)]
+    [InlineData(Key.Enter, true, false), InlineData(Key.Space, true, false)]       // pressing a player button
+    [InlineData(Key.Tab, false, false), InlineData(Key.Tab, true, false)]           // moving between the buttons
+    [InlineData(Key.LeftCtrl, false, false), InlineData(Key.RightShift, false, false), InlineData(Key.LWin, false, false)]
+    [InlineData(Key.CapsLock, false, false), InlineData(Key.Insert, false, false)] // Narrator keys
+    public void OnlyRealKeysCloseStandby(Key key, bool onButton, bool closes) => Assert.Equal(closes, StandbyLogic.KeyCloses(key, onButton));
+
+    [Theory]
+    [InlineData(1, 0, true), InlineData(1, 8, true), InlineData(0, 1, false), InlineData(0, 8, false), InlineData(0, 128, true), InlineData(0, 255, false)]
+    public void AComputerWithoutABatteryIsOnMains(int acLine, int flag, bool onMains) => Assert.Equal(onMains, StandbyLogic.OnMains((byte)acLine, (byte)flag));
+
+    [Theory]
+    [InlineData(1, false), InlineData(2, true), InlineData(3, true), InlineData(4, true), InlineData(5, false), InlineData(6, false), InlineData(7, false)]
+    public void OnlyGamesVideosAndPresentationsAreFullScreen(int state, bool busy) => Assert.Equal(busy, FullScreen.IsBusyState(state));
 }

@@ -49,7 +49,7 @@ public sealed class ReminderWidget : DockWidget
         _popup = new WidgetPopup(_tile);
         _due.Tick += (_, _) => Remind();
         _label.Tick += (_, _) => Render();
-        UiText.Current.PropertyChanged += (_, _) => Render();
+        UiText.Current.PropertyChanged += (_, _) => { if (_started) Render(); }; // a hidden widget does no work when the language changes
         Render();
     }
 

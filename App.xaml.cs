@@ -228,6 +228,7 @@ public partial class App : Application
             BackgroundPower.Follow(Dispatcher);
             RamadanHost.AskOncePerRamadan(this);
             StageRecovery.RecoverAfterCrash();
+            GenieRecovery.RecoverAfterCrash();
             _startKey = BindStartKey();
         }
         Placement.Initialize();

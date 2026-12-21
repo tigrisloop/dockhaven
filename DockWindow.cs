@@ -106,7 +106,17 @@ internal sealed partial class DockWindow : Window
         ContextMenu = new();
         ContextMenuOpening += (_, _) => BuildMenu();
         GlassQuality.Changed += GlassQualityChanged;
-        Closed += (_, _) => { _hideTimer.Stop(); _app.Internet.Changed -= UpdateNetwork; GlassQuality.Changed -= GlassQualityChanged; };
+        // The effect follows Dockhaven's own animation switch, the battery saver and a locked or dark screen, as the main dock does.
+        PowerSaver.Changed += GlassQualityChanged;
+        SessionPause.Changed += GlassQualityChanged;
+        Closed += (_, _) =>
+        {
+            _hideTimer.Stop();
+            _app.Internet.Changed -= UpdateNetwork;
+            GlassQuality.Changed -= GlassQualityChanged;
+            PowerSaver.Changed -= GlassQualityChanged;
+            SessionPause.Changed -= GlassQualityChanged;
+        };
     }
 
     private void GlassQualityChanged() => Dispatcher.BeginInvoke(UpdateEffect);
@@ -151,7 +161,11 @@ internal sealed partial class DockWindow : Window
         var length = _collapsed ? 66 : Math.Max(126, _entries.Length * IconSize + _baseButtons * IconSize + (_showNetwork ? 56 : 0) + 12);
         var depth = _collapsed ? 8 : IconSize + 12;
         // Maximized windows stop at this dock: its strip is reserved on this display only, and only while the dock stays out (no auto-hide).
-        _reservation ??= new AppBarReservation(this, ReserveSpec);
+        if (_reservation is null)
+        {
+            _reservation = new AppBarReservation(this, ReserveSpec);
+            _reservation.Changed += Reposition; // Windows moved the strip by itself (sleep, a display, another bar): stand on the new one
+        }
         _reservation.Update();
         var work = Display.Work;
         if (_reservation.Reserved is { } strip) work = WithStrip(work, DockEdge, strip);
@@ -208,7 +222,7 @@ internal sealed partial class DockWindow : Window
 
     private void UpdateEffect()
     {
-        _effects.SetKind(Prefs.Effects, !_collapsed && SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast);
+        _effects.SetKind(Prefs.Effects, !_collapsed && AnimationPolicy.Allowed && !SessionPause.Paused && !SystemParameters.HighContrast);
         var frost = WantsFrost(SystemParameters.HighContrast, _collapsed, Prefs.Glass, GlassQuality.Effective);
         var strongGlass = frost && WindowPlacement.IsZoomed(_app.LastForeground)
             && Displays.MonitorFromWindow(_app.LastForeground, 0) == Display.Handle;
@@ -376,6 +390,10 @@ internal sealed partial class DockWindow : Window
     {
         var style = DockLayoutKit.Safe(Prefs.RunningIndicator);
         var marks = DockLayoutKit.Marks(style, windows > 0, windows);
+        // Every window change refreshes every icon: when nothing about this mark changed, leave it (no new boxes, no new layout).
+        var signature = (style, marks, Vertical, DockEdge, Active);
+        if (box.Tag is { } shown && shown.Equals(signature)) return;
+        box.Tag = signature;
         var (width, height) = DockLayoutKit.MarkSize(style);
         var panel = (StackPanel)box.Child;
         box.VerticalAlignment = DockEdge == Edge.Top ? VerticalAlignment.Top : Vertical ? VerticalAlignment.Center : VerticalAlignment.Bottom;

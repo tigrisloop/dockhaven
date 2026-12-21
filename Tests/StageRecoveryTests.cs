@@ -23,4 +23,26 @@ public class StageRecoveryTests
     [Fact]
     public void ABrokenRecoveryFileThrowsAJsonErrorThatTheCallerHandles() =>
         Assert.ThrowsAny<System.Text.Json.JsonException>(() => StageRecovery.FromJson("{not json"));
+
+    [Fact]
+    public void NullEntriesInTheRecoveryFileAreDropped()
+    {
+        Assert.Empty(StageRecovery.FromJson("[null]"));
+        Assert.Empty(StageRecovery.FromJson("null"));
+        var kept = StageRecovery.FromJson("[null, {\"Handle\": 5, \"ProcessId\": 6, \"Placement\": {}}, null]");
+        Assert.Equal(5, Assert.Single(kept).Handle);
+    }
+}
+
+public class GenieRecoveryTests
+{
+    [Fact]
+    public void TheHiddenWindowJournalRoundTripsAndDropsNullEntries()
+    {
+        var json = GenieRecovery.ToJson([new GenieRecovery.Hidden(1234, 55, 0x100)]);
+        var back = Assert.Single(GenieRecovery.FromJson(json));
+        Assert.Equal((1234L, 55, 0x100), (back.Handle, back.ProcessId, back.Style));
+        Assert.Empty(GenieRecovery.FromJson("[null]"));
+        Assert.Empty(GenieRecovery.FromJson("null"));
+    }
 }

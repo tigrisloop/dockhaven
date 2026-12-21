@@ -1,4 +1,5 @@
 using Path = System.Windows.Shapes.Path;
+using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -42,6 +43,8 @@ internal sealed class StandbyWindow : Window
     internal static void Open()
     {
         if (_open is not null || Application.Current is not App app || Displays.Read().Length == 0) return;
+        // The same rule for the hotkey and the automatic start: Standby never covers a game, a video or a presentation.
+        if (FullScreen.AppInFront()) return;
         var window = new StandbyWindow(app);
         _open = window;
         window.Show();
@@ -65,6 +68,9 @@ internal sealed class StandbyWindow : Window
     private readonly TextBlock _hint = new();
     private readonly StackPanel _controls = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0), Opacity = 0.7 };
     private readonly DispatcherTimer _minute = new(DispatcherPriority.Background);
+    private IDisposable? _prayerWatch;
+    private DateTime _prayerDay = DateTime.Today;
+    private bool _closed;
     private readonly DispatcherTimer _lyricTimer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(300) };
     private readonly CancellationTokenSource _lifetime = new();
     private readonly DateTime _openedAt = DateTime.UtcNow;
@@ -112,9 +118,9 @@ internal sealed class StandbyWindow : Window
         _hint.Margin = new Thickness(0, 0, 0, 18);
 
         _playGlyph = Ui.Glyph("GlyphPlay", 26, _ink, null);
-        _controls.Children.Add(ControlButton("GlyphPrevious", () => Media(s => s.TrySkipPreviousAsync())));
-        _controls.Children.Add(ControlButton(_playGlyph, () => Media(s => s.TryTogglePlayPauseAsync())));
-        _controls.Children.Add(ControlButton("GlyphNext", () => Media(s => s.TrySkipNextAsync())));
+        _controls.Children.Add(ControlButton(Ui.Glyph("GlyphPrevious", 26, _ink, null), "MediaPrevious", () => Media(s => s.TrySkipPreviousAsync())));
+        _controls.Children.Add(ControlButton(_playGlyph, "MediaPlayPause", () => Media(s => s.TryTogglePlayPauseAsync())));
+        _controls.Children.Add(ControlButton(Ui.Glyph("GlyphNext", 26, _ink, null), "MediaNext", () => Media(s => s.TrySkipNextAsync())));
         _controls.MouseEnter += (_, _) => _controls.Opacity = 1;
         _controls.MouseLeave += (_, _) => _controls.Opacity = 0.7;
 
@@ -151,7 +157,14 @@ internal sealed class StandbyWindow : Window
         Content = _root;
         SizeChanged += (_, _) => Fit();
 
-        PreviewKeyDown += (_, e) => { e.Handled = true; CloseByPerson(); };
+        PreviewKeyDown += (_, e) =>
+        {
+            // Modifier and Narrator keys, Tab and Enter or Space on a player button do not close it: a keyboard or screen-reader user can reach the buttons.
+            var onButton = Keyboard.FocusedElement is DependencyObject focused && Inside(focused, _controls);
+            if (!StandbyLogic.KeyCloses(e.Key, onButton)) return;
+            e.Handled = true;
+            CloseByPerson();
+        };
         PreviewMouseDown += (_, e) =>
         {
             if (Inside(e.OriginalSource as DependencyObject, _controls)) return;
@@ -172,7 +185,7 @@ internal sealed class StandbyWindow : Window
         _lyricTimer.Tick += (_, _) => ShowLyric();
 
         // Windows' own setting returns by itself when this bit is cleared on close; off unless asked.
-        if (app.FeaturePreferences.Current.StandbyKeepAwake && BatteryStatus.Read() is { OnAc: true })
+        if (app.FeaturePreferences.Current.StandbyKeepAwake && BatteryStatus.OnMainsPower())
         {
             SetThreadExecutionState(0x80000000 | 0x00000002 /* ES_CONTINUOUS | ES_DISPLAY_REQUIRED */);
             _holdingDisplay = true;
@@ -197,12 +210,14 @@ internal sealed class StandbyWindow : Window
         }
     }
 
-    private FrameworkElement ControlButton(string glyph, Action click) => ControlButton(Ui.Glyph(glyph, 26, _ink, null), click);
-
-    private static FrameworkElement ControlButton(Path glyph, Action click)
+    private static FrameworkElement ControlButton(Path glyph, string nameKey, Action click)
     {
         var button = new Border { Child = glyph, Padding = new Thickness(14, 8, 14, 8), Background = Brushes.Transparent, Cursor = Cursors.Hand, CornerRadius = new CornerRadius(12) };
         button.MouseLeftButtonUp += (_, e) => { e.Handled = true; click(); };
+        // A name for the screen reader, a Tab stop, Enter and Space; a light plate shows where the keyboard focus is.
+        ScreenReader.Press(button, () => UiText.Get(nameKey), click);
+        button.GotKeyboardFocus += (_, _) => button.Background = new SolidColorBrush(Color.FromArgb(0x33, 255, 255, 255));
+        button.LostKeyboardFocus += (_, _) => button.Background = Brushes.Transparent;
         return button;
     }
 
@@ -256,7 +271,8 @@ internal sealed class StandbyWindow : Window
         // The next tick is the next minute (a few milliseconds after it starts).
         _minute.Interval = TimeSpan.FromSeconds(60 - now.Second) - TimeSpan.FromMilliseconds(now.Millisecond) + TimeSpan.FromMilliseconds(40);
         _minute.Start();
-        if (_schedule is null && _minutes % 10 == 0) _ = LoadPrayerAsync();
+        // A new day needs a new schedule (the cached one is for yesterday); a missing one is tried again every ten minutes.
+        if ((_schedule is null && _minutes % 10 == 0) || _prayerDay != DateTime.Today) _ = LoadPrayerAsync();
     }
 
     // ---- Weather and prayer ------------------------------------------------------------------
@@ -281,6 +297,11 @@ internal sealed class StandbyWindow : Window
         var day = DateTime.Today;
         var place = PrayerSchedule.LocationFor(_app.Prefs.PrayerLocation, options.PrayerCity, options.PrayerCountry);
         var key = PrayerSchedule.KeyFor(day, options.PrayerCity, options.PrayerCountry, PrayerSchedule.LocationKey(place));
+        _prayerDay = day;
+        // The schedule is shared by whoever watches its key; without its own watch the load below is refused (and the card stays on
+        // "loading") whenever the prayer reminder, a prayer tile or the quick strip is not showing.
+        _prayerWatch?.Dispose();
+        _prayerWatch = PrayerSchedule.Watch(key, () => !_closing && !_closed, () => Dispatcher.BeginInvoke(() => { if (!_closed) RenderPrayer(DateTime.Now); }));
         _schedule = PrayerSchedule.TryGetCached(key);
         if (_schedule is null)
         {
@@ -291,6 +312,7 @@ internal sealed class StandbyWindow : Window
             }
             catch (Exception ex) when (PrayerSchedule.IsFetchFailure(ex)) { }
         }
+        if (_closed) return;
         RenderPrayer(DateTime.Now);
     }
 
@@ -315,16 +337,21 @@ internal sealed class StandbyWindow : Window
     {
         try
         {
-            _manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-            _manager.CurrentSessionChanged += (_, _) => Dispatcher.BeginInvoke(Attach);
+            var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+            if (_closed) return;
+            _manager = manager;
+            manager.CurrentSessionChanged += OnManagerSessionChanged;
             Attach();
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException) { ShowSong("", false); }
     }
 
+    private void OnManagerSessionChanged(GlobalSystemMediaTransportControlsSessionManager sender, object args) => Dispatcher.BeginInvoke(Attach);
+
     private void Attach()
     {
         Detach();
+        if (_closed) return;
         _session = _manager?.GetCurrentSession();
         if (_session is not null)
         {
@@ -350,6 +377,7 @@ internal sealed class StandbyWindow : Window
         try
         {
             var props = await _session.TryGetMediaPropertiesAsync();
+            if (_closed) return;
             var playing = _session.GetPlaybackInfo()?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
             _title = props.Title ?? "";
             _artist = props.Artist ?? "";
@@ -361,6 +389,7 @@ internal sealed class StandbyWindow : Window
 
     private void ShowSong(string text, bool playing)
     {
+        if (_closed) return;
         _playing = playing;
         _song.Text = text.Length == 0 ? UiText.Get("StandbyNothingPlaying") : text;
         _controls.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -380,7 +409,7 @@ internal sealed class StandbyWindow : Window
         _lines = [];
         _lyric.Text = "";
         var lines = await Lyrics.FindAsync(title, artist, album, LyricClock.Length(session), session.SourceAppUserModelId);
-        if (key != _lyricKey) return;
+        if (_closed || key != _lyricKey) return; // closed meanwhile: do not start the lyric timer on a window that is gone
         _lines = lines;
         if (lines.Length == 0) _lyricKey = null;
         else if (_playing && lines[0].Seconds >= 0) _lyricTimer.Start();
@@ -413,9 +442,16 @@ internal sealed class StandbyWindow : Window
     /// <summary>Close() throws while the window is already closing (a Deactivated arrives during the close), so every close goes here.</summary>
     private void Dismiss()
     {
-        if (_closing) return;
+        if (_closing || _closed) return;
         _closing = true;
         Close();
+    }
+
+    /// <summary>Any close (Dismiss, the application shutting down, a log-off) marks the window as closing, so a Deactivated or a queued Dismiss that follows does nothing.</summary>
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        _closing = true;
+        base.OnClosing(e);
     }
 
     private void OnSessionChanged()
@@ -433,11 +469,16 @@ internal sealed class StandbyWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
+        _closed = true;
         _minute.Stop();
         _lyricTimer.Stop();
         _lifetime.Cancel();
         _lifetime.Dispose();
         Detach();
+        if (_manager is not null) _manager.CurrentSessionChanged -= OnManagerSessionChanged;
+        _manager = null;
+        _prayerWatch?.Dispose();
+        _prayerWatch = null;
         SessionPause.Changed -= OnSessionChanged;
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplaysChanged;
         Microsoft.Win32.SystemEvents.PowerModeChanged -= OnPower;

@@ -157,7 +157,7 @@ public partial class MainWindow
         var quality = GlassQuality.Effective;
         var glass = !video && _dockGlassOn && ThemeManager.CurrentStyle == ThemeStyles.Glass && quality != GlassLevel.Solid;
         var live = glass && quality == GlassLevel.Full && _preferences.Current.LiveDockGlass && !PowerSaver.Active
-            && !_fullScreenDecorationsPaused && DockSurface.IsVisible && !standing;
+            && !_fullScreenDecorationsPaused && !SessionPause.Paused && DockSurface.IsVisible && !standing;
         SetLiveGlassCaptureExclusion(live);
         _liveDockGlass!.IsEnabled = live;
         if (!live) _glassState = default;

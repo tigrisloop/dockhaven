@@ -24,13 +24,21 @@ public partial class MainWindow
         if (_dockGlassHooked) RefreshDockGlass();
     }
 
+    /// <summary>A locked session or a dark display stops the 25 Hz effect timer and the live glass copy; they start again on unlock. (Raised on a pool thread.)</summary>
+    private void SessionPause_Changed() => Dispatcher.BeginInvoke(() =>
+    {
+        if (_source is null) return;
+        ApplyDockEffects();
+        if (_dockGlassHooked) RefreshDockGlass();
+    });
+
     private void ApplyDockEffects() => ApplyDockEffects(SystemParameters.ClientAreaAnimation);
 
     private void ApplyDockEffects(bool windowsAnimations)
     {
         var settings = _preferences.Current;
         DockEffects.SetKind(settings.DockEffect, settings.Animate
-            && windowsAnimations && !_fullScreenDecorationsPaused && _autoHideController?.IsHidden != true);
+            && windowsAnimations && !_fullScreenDecorationsPaused && !SessionPause.Paused && _autoHideController?.IsHidden != true);
     }
 
     private void SystemParameters_Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

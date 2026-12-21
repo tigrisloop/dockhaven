@@ -18,3 +18,4 @@
 - 2026-12-21: Merged the Weblate layout into 1.2.0. Ported the release's text changes and updated `tools/add_strings.py` for the new layout.
 - 2026-12-21: lyrics follow-up (branch of the lyrics area): LRCLIB client with cache, title cleanup, one consent flow, review fixes; see docs/lyrics-notes.md.
 - 2026-12-21: fixes-security batch: recent apps and every dock launch go through ShortcutPolicy; backup export scrubs private data in all four files and import clears the recording folder and calendar link; one network-path test (`ShortcutPolicy.IsNetworkPath`); declined update prompt remembered; one banner plan for both docks; release gate fails on stale or narrow checks; docs corrected for removed features.
+- 2026-12-21: reliability fixes (currency card, player looks, Standby, full dock appbar strip, USB watcher window, one full-screen helper, voice memo, Genie journal); see release-1.2.0-notes.md.

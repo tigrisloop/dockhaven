@@ -62,25 +62,38 @@ internal sealed class VoiceRecorder
 
     internal async Task<RecordStart> StartAsync(string folder)
     {
-        Directory.CreateDirectory(folder);
         var now = DateTime.Now;
+        try { Directory.CreateDirectory(folder); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            // A folder from an imported or hand-edited setting that cannot exist (bad characters, a missing drive).
+            AppLog.Write($"Voice memo folder: {ex.Message}");
+            return RecordStart.Failed;
+        }
+        // Both are declared here so every way out disposes the capture that was made and removes the empty file that was created.
+        MediaCapture? capture = null;
+        StorageFile? file = null;
         try
         {
-            var capture = new MediaCapture();
+            capture = new MediaCapture();
             await capture.InitializeAsync(new MediaCaptureInitializationSettings { StreamingCaptureMode = StreamingCaptureMode.Audio });
             var storage = await StorageFolder.GetFolderFromPathAsync(folder);
-            var file = await storage.CreateFileAsync(FileName(now, ".m4a"), CreationCollisionOption.GenerateUniqueName);
+            file = await storage.CreateFileAsync(FileName(now, ".m4a"), CreationCollisionOption.GenerateUniqueName);
             await capture.StartRecordToStorageFileAsync(MediaEncodingProfile.CreateM4a(AudioEncodingQuality.Medium), file);
             _capture = capture;
             _path = file.Path;
             _mci = false;
             return Began(now);
         }
-        catch (UnauthorizedAccessException) { return RecordStart.MicDenied; }
+        catch (UnauthorizedAccessException)
+        {
+            await DiscardAsync(capture, file);
+            return RecordStart.MicDenied;
+        }
         catch (Exception ex) when (ex is COMException or IOException or ArgumentException or InvalidOperationException or FileNotFoundException)
         {
             AppLog.Write($"Voice memo (m4a): {ex.Message}; using .wav");
-            _capture?.Dispose();
+            await DiscardAsync(capture, file);
             _capture = null;
         }
         // 16-bit mono 44.1 kHz: clear speech in about 5 MB a minute.
@@ -95,6 +108,16 @@ internal sealed class VoiceRecorder
         _mci = true;
         _path = Path.Combine(folder, FileName(now, ".wav"));
         return Began(now);
+    }
+
+    /// <summary>Gives back a capture that never started and deletes the file created for it (it would stay behind as an empty .m4a).</summary>
+    private static async Task DiscardAsync(MediaCapture? capture, StorageFile? file)
+    {
+        try { capture?.Dispose(); }
+        catch (Exception ex) when (ex is COMException or InvalidOperationException or ObjectDisposedException) { }
+        if (file is null) return;
+        try { await file.DeleteAsync(StorageDeleteOption.PermanentDelete); }
+        catch (Exception ex) when (ex is COMException or IOException or UnauthorizedAccessException or FileNotFoundException) { }
     }
 
     private RecordStart Began(DateTime now)

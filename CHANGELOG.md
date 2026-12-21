@@ -46,6 +46,9 @@
 - The USB watcher no longer polls Windows management; the live wallpaper page is suspended while paused; island, hot corners and audio badges pause while the session is locked or the display is off; the azan file is 2 MB smaller.
 
 ### Fixed
+- The currency card, the cassette and vinyl looks and Standby no longer crash the dock (re-used elements, decimal-comma regions, an empty display pick).
+- The dock now holds back its own strip, so a maximized window stops at it; USB plug-in toasts get the Windows device broadcast; a maximized window is no longer taken for a full-screen app; desktops count as on mains for Standby.
+- Voice memos: no empty .m4a left behind, a recording that was still starting stops when its widget is hidden, the pulse stops with animations off.
 - The test run no longer hangs in `TransferProgressTests` (the transfer list can be pointed at no window in tests).
 
 ### Left out

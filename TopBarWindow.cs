@@ -7,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
+using Dockhaven.Services;
 
 namespace Dockhaven;
 
@@ -111,17 +112,9 @@ public sealed class TopBarWindow : Window
 
     private void KeepOnTop()
     {
-        if (Handle == 0 || !IsVisible || ForegroundIsFullScreen()) return;
+        if (Handle == 0 || !IsVisible || FullScreen.AppInFront()) return;
         SetWindowPos(Handle, new nint(-1) /* HWND_TOPMOST */, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 | 0x0200 /* NOSIZE NOMOVE NOACTIVATE NOOWNERZORDER */);
     }
-
-    /// <summary>
-    /// Windows' own answer: a game, video or presentation owns the screen. A maximized window does not count (with
-    /// the Windows taskbar hidden it covers the whole monitor, which a size test would mistake for full screen).
-    /// </summary>
-    private static bool ForegroundIsFullScreen() => SHQueryUserNotificationState(out var state) == 0 && state is 2 or 3 or 4;
-
-    [DllImport("shell32.dll")] private static extern int SHQueryUserNotificationState(out int state);
 
     private void OnSystemParameterChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
@@ -349,7 +342,11 @@ public sealed class TopBarWindow : Window
     {
         if (Handle == 0) return;
         _reserve = on;
-        _reservation ??= new Services.AppBarReservation(this, ReserveSpec);
+        if (_reservation is null)
+        {
+            _reservation = new Services.AppBarReservation(this, ReserveSpec);
+            _reservation.Changed += () => SyncAppBar(_shown);
+        }
         _reservation.Update();
         if (on && _reservation.Reserved is { } strip)
         {

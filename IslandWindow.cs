@@ -52,7 +52,6 @@ public sealed class IslandWindow : Window
     private Lyrics.Line[] _lyricLines = [];
     private string? _lyricKey, _lyricTitle, _lyricArtist;
     private bool _closed;
-    private Windows.Foundation.TypedEventHandler<GlobalSystemMediaTransportControlsSessionManager, CurrentSessionChangedEventArgs>? _currentChanged;
     private bool _songPlaying;
 
     public IslandWindow()
@@ -161,12 +160,14 @@ public sealed class IslandWindow : Window
         Loaded += (_, _) => { Update(); _tick.Start(); StartMedia(); NotificationFeed.Shared.Changed += Bell; Bell(); };
         Closed += (_, _) =>
         {
+            _hover.Stop();
             _closed = true;
             _tick.Stop();
             _hover.Stop();
+            _closed = true;
             NotificationFeed.Shared.Changed -= Bell;
-            // The process-wide media manager outlives this window: take our handler off it, or every switch of the island leaves one behind.
-            if (_manager is not null && _currentChanged is not null) _manager.CurrentSessionChanged -= _currentChanged;
+            if (_manager is not null) _manager.CurrentSessionChanged -= OnManagerSessionChanged;
+            _manager = null;
             Detach();
         };
     }
@@ -264,19 +265,21 @@ public sealed class IslandWindow : Window
         try
         {
             var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-            if (_closed) return; // switched off while Windows was answering
+            if (_closed) return; // switched off while the manager was being asked for
             _manager = manager;
-            _currentChanged = (_, _) => Dispatcher.BeginInvoke(Attach);
-            manager.CurrentSessionChanged += _currentChanged;
+            manager.CurrentSessionChanged += OnManagerSessionChanged;
             Attach();
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException) { _song.Text = ""; }
     }
 
+    private void OnManagerSessionChanged(GlobalSystemMediaTransportControlsSessionManager sender, object args) => Dispatcher.BeginInvoke(Attach);
+
     private void Attach()
     {
         if (_closed) return;
         Detach();
+        if (_closed) return;
         _session = _manager?.GetCurrentSession();
         if (_session is not null)
         {

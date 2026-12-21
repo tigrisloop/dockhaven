@@ -33,13 +33,14 @@ internal sealed class AppBarReservation : IDisposable
     /// <summary>The strip as Windows settled it (screen pixels), or null while nothing is reserved.</summary>
     internal Int32Rect? Reserved { get; private set; }
 
+    /// <summary>Raised on the UI thread when the strip moved or appeared or went away on its own (a display, DPI, sleep or another bar changed it): the owner places its window again.</summary>
+    internal event Action? Changed;
+
     internal AppBarReservation(Window window, Func<Spec?> spec)
     {
         _window = window;
         _spec = spec;
-        _later.Tick += (_, _) => { _later.Stop(); Update(); };
-        SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
-        SystemEvents.PowerModeChanged += OnPower;
+        _later.Tick += (_, _) => { _later.Stop(); Update(notify: true); };
         window.Closed += (_, _) => Dispose();
     }
 
@@ -75,9 +76,16 @@ internal sealed class AppBarReservation : IDisposable
     private nint Handle => _handle != 0 ? _handle : _handle = _source?.Handle ?? new WindowInteropHelper(_window).Handle;
 
     /// <summary>Reserves, moves or gives back the strip, as the spec says now. Call after every change of size, edge, display or visibility.</summary>
-    internal void Update()
+    internal void Update(bool notify = false)
     {
         if (_disposed || Handle == 0) return;
+        var before = Reserved;
+        Place();
+        if (notify && before != Reserved) Changed?.Invoke();
+    }
+
+    private void Place()
+    {
         Hook();
         var spec = _spec();
         if (spec is not { Depth: > 0 } wanted)
@@ -89,8 +97,14 @@ internal sealed class AppBarReservation : IDisposable
         var data = new AppBarData { Size = Marshal.SizeOf<AppBarData>(), Window = Handle, CallbackMessage = CallbackMessage, Edge = AbEdge(wanted.Edge) };
         if (!_registered)
         {
-            if (SHAppBarMessage(New, ref data) == 0) { AppLog.Write("Dock appbar could not be registered."); return; }
+            if (SHAppBarMessage(New, ref data) == 0)
+            {
+                // Windows refuses a second ABM_NEW for a window that is still registered (after sleep, say): remove it, then register once more.
+                SHAppBarMessage(Remove, ref data);
+                if (SHAppBarMessage(New, ref data) == 0) { AppLog.Write("Dock appbar could not be registered."); return; }
+            }
             _registered = true;
+            Listen(true);
         }
         var strip = Strip(wanted.Edge, wanted.Monitor, wanted.Depth);
         data.Rect = new NativeRect { Left = strip.Left, Top = strip.Top, Right = strip.Right, Bottom = strip.Bottom };
@@ -104,11 +118,35 @@ internal sealed class AppBarReservation : IDisposable
     private void Release()
     {
         Reserved = null;
-        if (!_registered) return;
+        if (!_registered)
+        {
+            Listen(false);
+            return;
+        }
         using var explorer = new TrayHost.ExplorerAppBarScope();
         var data = new AppBarData { Size = Marshal.SizeOf<AppBarData>(), Window = Handle };
         SHAppBarMessage(Remove, ref data);
         _registered = false;
+        Listen(false);
+    }
+
+    private bool _listening;
+
+    /// <summary>The system-wide display and power listeners exist only while a strip is held: a dock that reserves nothing (auto-hide) has no use for them.</summary>
+    private void Listen(bool on)
+    {
+        if (_listening == on) return;
+        _listening = on;
+        if (on)
+        {
+            SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
+            SystemEvents.PowerModeChanged += OnPower;
+        }
+        else
+        {
+            SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
+            SystemEvents.PowerModeChanged -= OnPower;
+        }
     }
 
     private void Hook()
@@ -123,7 +161,7 @@ internal sealed class AppBarReservation : IDisposable
     private nint Message(nint hwnd, int message, nint wParam, nint lParam, ref bool handled)
     {
         if (message == CallbackMessage && (uint)wParam == NotifyPosChanged) Later();
-        else if (_taskbarCreated != 0 && (uint)message == _taskbarCreated) { _registered = false; Later(); }   // Explorer started again: its list of appbars is empty
+        else if (_taskbarCreated != 0 && (uint)message == _taskbarCreated) { _registered = false; Later(); }   // Explorer started again: its list of appbars is empty (nothing to remove)
         else if (message is WmDisplayChange or WmDpiChanged or WmSettingChange) Later();
         return 0;
     }
@@ -132,7 +170,8 @@ internal sealed class AppBarReservation : IDisposable
 
     private void OnPower(object sender, PowerModeChangedEventArgs e)
     {
-        if (e.Mode == PowerModes.Resume) _window.Dispatcher.BeginInvoke(() => { _registered = false; Later(); });
+        // After sleep Windows normally still has the registration: give it back first, so the next ABM_NEW is not refused as a second one.
+        if (e.Mode == PowerModes.Resume) _window.Dispatcher.BeginInvoke(() => { Release(); Later(); });
     }
 
     /// <summary>One update shortly after a burst of messages (the displays settle a moment after they change).</summary>
@@ -145,8 +184,7 @@ internal sealed class AppBarReservation : IDisposable
     public void Dispose()
     {
         if (_disposed) return;
-        SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
-        SystemEvents.PowerModeChanged -= OnPower;
+        Listen(false);
         _later.Stop();
         try { Release(); }
         catch (Exception ex) when (ex is COMException or InvalidOperationException) { AppLog.Write($"Dock appbar release: {ex.Message}"); }

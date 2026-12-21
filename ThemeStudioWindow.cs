@@ -23,6 +23,8 @@ internal sealed class ThemeStudioWindow : Window
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
     private readonly Button _undo, _redo, _saveButton;
     private bool _loading, _saved;
+    // One restartable timer: typing a colour applies the theme to the whole app once it settles, not on every key that forms a valid colour.
+    private readonly System.Windows.Threading.DispatcherTimer _previewTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
 
     internal ThemeStudioWindow(ThemeFile start, Action<ThemeFile> preview, Action endPreview, Func<ThemeFile, bool> save)
     {
@@ -68,7 +70,8 @@ internal sealed class ThemeStudioWindow : Window
             else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Z) { Move(_state.Undo()); e.Handled = true; }
             else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Y) { Move(_state.Redo()); e.Handled = true; }
         };
-        Closed += (_, _) => { if (!_saved) _endPreview(); };
+        _previewTimer.Tick += (_, _) => { _previewTimer.Stop(); _preview(_state.Current); };
+        Closed += (_, _) => { _previewTimer.Stop(); if (!_saved) _endPreview(); };
         Load(start);
         Show();
     }
@@ -98,7 +101,19 @@ internal sealed class ThemeStudioWindow : Window
             if (_loading) return;
             var ok = _state.Set(field, box.Text);
             box.BorderBrush = ok || box.Text.Length == 0 ? null : Brushes.OrangeRed;
-            if (ok) Changed();
+            if (ok)
+            {
+                AutomationProperties.SetItemStatus(box, "");
+                Changed();
+                return;
+            }
+            // A red border alone is invisible to a screen reader and to anyone who cannot tell red apart: say it in words, in the status line too.
+            if (box.Text.Length == 0) return;
+            var bad = UiText.Get("StudioColourBad");
+            AutomationProperties.SetItemStatus(box, bad);
+            _status.Text = bad;
+            _status.SetResourceReference(TextBlock.ForegroundProperty, "NotificationBrush");
+            AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
         };
         return Row(UiText.Get("StudioField_" + field), line);
     }
@@ -148,7 +163,7 @@ internal sealed class ThemeStudioWindow : Window
         _saveButton.IsEnabled = problem is null;
         _undo.IsEnabled = _state.CanUndo;
         _redo.IsEnabled = _state.CanRedo;
-        if (problem is null) _preview(_state.Current);
+        if (problem is null) { _previewTimer.Stop(); _previewTimer.Start(); }
     }
 
     private void SaveNow()
