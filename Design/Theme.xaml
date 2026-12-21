@@ -84,14 +84,14 @@
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                             <Grid VerticalAlignment="Bottom" HorizontalAlignment="Center" Height="7" Margin="0,0,0,1" IsHitTestVisible="False">
                                 <Ellipse Width="18" Height="7" Fill="{DynamicResource IndicatorBrush}" Opacity="0.28" VerticalAlignment="Bottom"
-                                         Visibility="{Binding ShowHalo, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                         Visibility="{Binding ShowHalo, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}" />
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Center">
                                     <Border x:Name="Mark1" Width="{Binding MarkWidth}" Height="{Binding MarkHeight}" CornerRadius="2" Margin="1,0" Opacity="{Binding MarkOpacity}"
-                                            Background="{DynamicResource IndicatorBrush}" Visibility="{Binding ShowMark1, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            Background="{DynamicResource IndicatorBrush}" Visibility="{Binding ShowMark1, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}" />
                                     <Border x:Name="Mark2" Width="{Binding MarkWidth}" Height="{Binding MarkHeight}" CornerRadius="2" Margin="1,0" Opacity="{Binding MarkOpacity}"
-                                            Background="{DynamicResource IndicatorBrush}" Visibility="{Binding ShowMark2, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            Background="{DynamicResource IndicatorBrush}" Visibility="{Binding ShowMark2, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}" />
                                     <Border x:Name="Mark3" Width="{Binding MarkWidth}" Height="{Binding MarkHeight}" CornerRadius="2" Margin="1,0" Opacity="{Binding MarkOpacity}"
-                                            Background="{DynamicResource IndicatorBrush}" Visibility="{Binding ShowMark3, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            Background="{DynamicResource IndicatorBrush}" Visibility="{Binding ShowMark3, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}" />
                                 </StackPanel>
                             </Grid>
                         </Grid>

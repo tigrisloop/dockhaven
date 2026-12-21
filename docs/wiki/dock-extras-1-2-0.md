@@ -18,6 +18,7 @@ What it does, where it lives, what to watch for. All of it follows the repo rule
 | Notifications | `NotificationBanner.cs`, `Services/Notifications/QuietMode.cs`, `MainWindow.Notifications.cs` | Full or one-line banner; quiet mode (hand, schedule, full screen); hide message text (banner and Narrator name); moon in the island. |
 | Standby | `StandbyWindow.cs`, `Services/StandbyLogic.cs`, `StandbyHost.cs` | Full-screen face on one display. Closes on key, click, wheel, lost focus, lock, sleep, display change. The auto-start timer exists only while the setting is on. |
 | Clock looks | `Widgets/ClockLookView.cs`, `Services/ClockLooks.cs`, `Widgets/ClockWidget.cs` | Seven looks next to Classic; the tree is rebuilt only when an option changes. `DOCKHAVEN_CHECK_ONLY=clocklooks` draws every look and checks it fits. |
+| New-UI check | `Checks.NewUi.cs` | `DOCKHAVEN_CHECK_ONLY=newui` opens Standby for 2 s and builds the coffee, colors, memo and currency cards, the notification options, Control Center and the dock menu, so a throw there fails the check, not the dock. |
 | Updates | `Services/ReleaseUpdate.cs`, `Preferences.cs` | Automatic update is on by default and also runs for all-users installs (Windows' UAC prompt is the consent). Needs `-p:UpdateRepository=owner/name` at build time. |
 | Masking | `Services/MacIconPack.cs` | Programs the pack does not cover get the pack's rounded shape (clip only, no tile). |
 

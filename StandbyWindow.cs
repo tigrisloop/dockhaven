@@ -35,7 +35,7 @@ internal sealed class StandbyWindow : Window
 
     internal static void Toggle()
     {
-        if (_open is { } open) open.Close();
+        if (_open is { } open) open.Dismiss();
         else Open();
     }
 
@@ -163,7 +163,7 @@ internal sealed class StandbyWindow : Window
         Deactivated += (_, _) =>
         {
             // A moment of grace while Windows hands the focus over; after that, any other window coming forward closes it.
-            if ((DateTime.UtcNow - _openedAt).TotalSeconds > 1.5) Close();
+            if ((DateTime.UtcNow - _openedAt).TotalSeconds > 1.5) Dismiss();
         };
         SessionPause.Changed += OnSessionChanged;
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplaysChanged;
@@ -414,19 +414,29 @@ internal sealed class StandbyWindow : Window
     private void CloseByPerson()
     {
         _closedByPerson = true;
+        Dismiss();
+    }
+
+    private bool _closing;
+
+    /// <summary>Close() throws while the window is already closing (a Deactivated arrives during the close), so every close goes here.</summary>
+    private void Dismiss()
+    {
+        if (_closing) return;
+        _closing = true;
         Close();
     }
 
     private void OnSessionChanged()
     {
-        if (SessionPause.Paused) Dispatcher.BeginInvoke(Close);
+        if (SessionPause.Paused) Dispatcher.BeginInvoke(Dismiss);
     }
 
-    private void OnDisplaysChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(Close);
+    private void OnDisplaysChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(Dismiss);
 
     private void OnPower(object sender, Microsoft.Win32.PowerModeChangedEventArgs e)
     {
-        if (e.Mode == Microsoft.Win32.PowerModes.Suspend) Dispatcher.BeginInvoke(Close);
+        if (e.Mode == Microsoft.Win32.PowerModes.Suspend) Dispatcher.BeginInvoke(Dismiss);
     }
 
     protected override void OnClosed(EventArgs e)

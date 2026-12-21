@@ -69,6 +69,14 @@ internal static partial class Checks
             log.WriteLine("PASS all checks.");
             return;
         }
+        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "newui")
+        {
+            app.Change(() => app.Prefs.AdvancedDock = true);
+            await Task.Delay(1000);
+            await CheckNewUi(app, log);
+            log.WriteLine("PASS all checks.");
+            return;
+        }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "appbars")
         {
             app.Change(() => app.Prefs.AdvancedDock = false);
