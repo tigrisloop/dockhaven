@@ -19,7 +19,7 @@ public sealed class LanguageAttribute(string code, string name) : Attribute
     public string Name { get; } = name;
     public bool Rtl { get; init; }
     public string? Culture { get; init; }
-    /// <summary>True for the languages whose texts are written in the code (Turkish, English, Arabic) and have no JSON file.</summary>
+    /// <summary>True for the language whose texts are written in the code (English) and has no JSON file.</summary>
     public bool BuiltIn { get; init; }
 }
 
@@ -29,9 +29,9 @@ public sealed class LanguageAttribute(string code, string name) : Attribute
 /// </summary>
 public enum AppLanguage
 {
-    [Language("tr", "Türkçe", Culture = "tr-TR", BuiltIn = true)] Turkish,
+    [Language("tr", "Türkçe", Culture = "tr-TR")] Turkish,
     [Language("en", "English", Culture = "en-US", BuiltIn = true)] English,
-    [Language("ar", "العربية", Culture = "ar-IQ", Rtl = true, BuiltIn = true)] Arabic,
+    [Language("ar", "العربية", Culture = "ar-IQ", Rtl = true)] Arabic,
     [Language("es", "Español")] Spanish,
     [Language("fr", "Français")] French,
     [Language("de", "Deutsch")] German,

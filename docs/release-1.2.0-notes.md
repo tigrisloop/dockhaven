@@ -53,6 +53,8 @@ Built from `main` at 1.1.9 (tag v1.1.9). Branch `release/1.2.0`.
 
 ## Release log
 
+The 1.2.0 branch includes Weblate's i18next JSON v4 layout. Turkish and Arabic now load from `tr.json` and `ar.json`. English stays in code and `tools/en_keys.json` supplies the translation catalog. See [Localization](wiki/localization.md) for the contributor workflow.
+
 All features built on branches v120-quick (4, 5, 6, 7, 8), v120-medium work done directly on the same line (1, 2, 3) and v120-issues (14). Verified with unit tests (1224 pass), `check_lang.py` (0 problems), a published-build `--check` with isolated settings (PASS all checks; lens glass and wallpaper click-through skipped) including a real-window Stage mode check.
 
 | Feature | Verified | Not verified |

@@ -83,18 +83,29 @@ Maintainers review as time allows, usually within a week. A review is feedback o
 
 ## Translations
 
-Texts live in `Assets/Lang/<code>.json` (one file per language code, for example `es`, `ja`, `zh-TW`, `sr-Latn`). Each file maps a text key (or an English sentence) to its translation. An empty or missing value falls back to English. Keep `{0}`, `{1}` placeholders as they are. English, Arabic and Turkish live in `Services/UiText.cs` and `Services/UiText.Arabic.cs`.
+Translate on Weblate first: <!-- TODO: add the Weblate project link and badge here once the Weblate project exists. -->
+Until then, and any time you prefer it, a GitHub pull request is just as welcome.
 
-All languages except English, Arabic and Turkish are machine translated and need native review. Open the app in your language, look for awkward or wrong texts, fix them in the JSON file and send a pull request. You do not need to build the app: editing the file on GitHub is enough.
+Texts live in `Assets/Lang/<code>.json` (one file per language code, for example `es`, `ja`, `zh-TW`, `sr-Latn`), in the i18next JSON v4 format Weblate reads. Each file maps a text key (or an English sentence) to its translation. The English base is `tools/en_keys.json`; the English source itself is written in `Services/UiText.cs` (and as inline `T("English", "Arabic")` texts). An empty or missing value falls back to English. Keep `{0}`, `{1}` placeholders as they are. Turkish (`tr.json`) and Arabic (`ar.json`) are written by hand; every other language is machine translated and needs native review.
+
+Open the app in your language, look for awkward or wrong texts, fix them on Weblate, or in the JSON file on GitHub, and send a pull request. You do not need to build the app: editing the file on GitHub is enough. Changing an English text means changing `Services/UiText.cs` and `tools/en_keys.json` together (a test fails when they differ).
 
 To add a new language you touch two places:
 
 1. Create `Assets/Lang/<code>.json`. `python tools/translate.py tools/en_keys.json <code>` makes a machine-translated first draft (it uses a public web translation endpoint; review the result). `Dockhaven.exe --dump-text out.json` writes every English text, which is the template.
-2. Add one member at the END of `AppLanguage` in `Models/DockSettings.cs`, with its line: `[Language("he", "עברית", Rtl = true)] Hebrew`. The line holds the code, the language's own name (shown in the Settings list) and `Rtl = true` for right-to-left languages. Never rename or reorder existing members: Settings saves the member name.
+2. Add one member at the END of `AppLanguage` in `Models/DockSettings.cs`, with its line: `[Language("he", "עברית", Rtl = true)] Hebrew`. The line holds the code, the language's own name (shown in the Settings list) and `Rtl = true` for right-to-left languages (the whole interface then mirrors). Never rename or reorder existing members: Settings saves the member name.
 
-Count texts ("3 files") are written as `Name.one`, `Name.few`, `Name.many` and so on next to `Name.other`, using the CLDR categories of the language (see `Services/PluralRules.cs`). A missing category falls back to `Name.other`, then to English. In code use `UiText.Plural("Name", count)`.
+Count texts ("3 files") are written as `Name_one`, `Name_few`, `Name_many` and so on next to `Name_other`, using the CLDR categories of the language (see `Services/PluralRules.cs`). A missing category falls back to `Name_other`, then to English. In code use `UiText.Plural("Name", count)`. A key that is not a count text must not end in `_one`, `_two`, `_few`, `_many`, `_zero` or `_other`.
 
 Run `python tools/check_lang.py` before you send the change; CI runs it too. It checks that every key exists, no value is empty, placeholders match English, plural categories are valid for the language, and the language has both its JSON file and its `[Language]` line.
+
+To add UI keys, run `python tools/add_strings.py strings.json` with a UTF-8 JSON file containing the English, Turkish and Arabic text for each key.
+
+```json
+{"ExampleKey": {"en": "Example", "tr": "Örnek", "ar": "مثال"}}
+```
+
+The script updates the code, English catalog and language files. It accepts `Name.one` and `Name.other` in the input and stores `Name_one` and `Name_other`. It skips existing keys and fills untranslated required texts with English. See [Localization](docs/wiki/localization.md#adding-ui-keys) for plural and inline text details.
 
 ## Security
 

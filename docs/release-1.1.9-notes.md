@@ -130,3 +130,12 @@ See `docs/security-review-1.1.9.md`. Fixed: Ask AI key bound to its host; backup
 ### Phase 4 (branch v119-lens)
 
 **1 Liquid Glass lens: built.** `Services/GlassLens.cs`, `Assets/Shaders/Lens.hlsl/.ps`, `tools/compile_shader.ps1`, `SettingsWindow.Lens.cs`, ADR `docs/adr/0005-glass-lens.md`. Settings: Glass style Classic or Lens, four sliders (bending, colour split, edge highlight, blur), off by default. Reuses the live glass capture (dock excluded from capture); falls back to Classic with a message for high contrast, battery saver, Solid glass or a failed capture. 6 tests (veil contrast >= 4.5:1 over pure white, fallback rules, clamping, a real shader render checked pixel by pixel); a `--check` step renders live frames and measures CPU (about 18 percent of one core with the lens against about 14 percent classic on this busy PC). Seen: the rendered test picture and the live dock frame. NOT tested: Windows 10, other GPUs, a busy real wallpaper (the look needs your eye; `arena` was not run).
+
+## After 1.1.9: Weblate prep (branch `weblate-prep`, 2026-12-20)
+
+- Turkish and Arabic moved out of `UiText.cs` / `UiText.Arabic.cs` into `Assets/Lang/tr.json` and `ar.json`; English stays in code. `BuiltIn` is now English only. The 10 Arabic-only texts (`OK`, `Cancel`...) had no `Entries` key and were never shown; they are gone.
+- Count texts are `Name_one` / `Name_other` (was `Name.one`) in code, `tools/en_keys.json`, every language file, `PluralRules` users, `check_lang.py` and `translate.py`. `BtKind_other` is now `BtKind_device`.
+- `tools/en_keys.json` is the only English base and `Tests/EnglishKeysTests.cs` keeps it in step with the code. It had 33 stale texts (removed from every language file too), 35 inline `T()` texts missing and 11 `Entries` keys missing (added to every file with their English text).
+- `FlowDirection` comes from the language's `Rtl` flag: **Hebrew now lays out right to left** (it did not before).
+- A `T("English", ...)` text that is also an `Entries` key (`Close`, `Settings`, `Unpin`, `Left`, `Right`) now shows its Turkish text when the interface is Turkish (it showed English before).
+- Not changed: the Arabic argument of inline `T("English", "Arabic")` calls still lives at the call site.

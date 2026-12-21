@@ -9,9 +9,9 @@ internal sealed record LanguageInfo(string Code, string Name, bool Rtl, string C
 public sealed partial class UiText
 {
     /// <summary>
-    /// A text that depends on a count ("3 files"). The texts are stored as "Name.one", "Name.few"… and always "Name.other";
+    /// A text that depends on a count ("3 files"). The texts are stored as "Name_one", "Name_few"… and always "Name_other";
     /// the language's CLDR rules (<see cref="PluralRules"/>) pick one. When the language has no text for the picked category the
-    /// language's "Name.other" is used, and when it has none either, the English one. {0} is the count, {1} onwards are <paramref name="args"/>.
+    /// language's "Name_other" is used, and when it has none either, the English one. {0} is the count, {1} onwards are <paramref name="args"/>.
     /// </summary>
     public static string Plural(string key, long count, params object[] args)
     {
@@ -27,25 +27,11 @@ public sealed partial class UiText
     private string PluralText(string key, long count)
     {
         var category = PluralRules.Category(Languages[_language].Code, count);
-        if (category != "other" && TryOwnText(key + "." + category, out var own)) return own;
-        if (TryOwnText(key + ".other", out own)) return own;
-        if (category != "other" && Entries.TryGetValue(key + "." + category, out var english)) return english.English;
-        if (Entries.TryGetValue(key + ".other", out english)) return english.English;
-        System.Diagnostics.Debug.Fail("Missing UI text: " + key + ".other");
+        if (category != "other" && OwnText(key + "_" + category) is { } own) return own;
+        if (OwnText(key + "_other") is { } other) return other;
+        if (category != "other" && Entries.TryGetValue(key + "_" + category, out var english)) return english;
+        if (Entries.TryGetValue(key + "_other", out english)) return english;
+        System.Diagnostics.Debug.Fail("Missing UI text: " + key + "_other");
         return key;
-    }
-
-    /// <summary>The text in the chosen language itself (not the English fallback), when it has one.</summary>
-    private bool TryOwnText(string key, out string text)
-    {
-        text = "";
-        if (_language == AppLanguage.Arabic) return Arabic.TryGetValue(key, out text!);
-        if (_overlay is { } overlay && overlay.TryGetValue(key, out var translated) && translated.Length > 0) { text = translated; return true; }
-        if (Entries.TryGetValue(key, out var entry) && _language is AppLanguage.Turkish or AppLanguage.English)
-        {
-            text = _language == AppLanguage.Turkish ? entry.Turkish : entry.English;
-            return true;
-        }
-        return false;
     }
 }

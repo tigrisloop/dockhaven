@@ -22,14 +22,15 @@ public class FontCoverageTests
 
     private static IEnumerable<(string Source, int Char)> Texts()
     {
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(Root(), "Assets", "Lang"), "*.json"))
+        var root = Root();
+        var translations = Directory.EnumerateFiles(Path.Combine(root, "Assets", "Lang"), "*.json");
+        foreach (var file in translations.Append(Path.Combine(root, "tools", "en_keys.json")))
         {
             using var document = JsonDocument.Parse(File.ReadAllText(file));
             foreach (var entry in document.RootElement.EnumerateObject())
                 if (entry.Value.ValueKind == JsonValueKind.String)
                     foreach (var rune in entry.Value.GetString()!.EnumerateRunes()) yield return (Path.GetFileName(file), rune.Value);
         }
-        foreach (var rune in File.ReadAllText(Path.Combine(Root(), "Services", "UiText.Arabic.cs")).EnumerateRunes()) yield return ("UiText.Arabic.cs", rune.Value);
     }
 
     [Theory]

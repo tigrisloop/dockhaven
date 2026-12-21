@@ -82,6 +82,9 @@ public class PluralRulesTests
 public class UiTextPluralTests : IDisposable
 {
     private readonly AppLanguage _before = UiText.Current.Language;
+
+    public UiTextPluralTests() => Sta.Run(() => TestApplication.Ensure());
+
     public void Dispose() => UiText.Current.SetLanguage(_before);
 
     [Fact]
@@ -107,8 +110,11 @@ public class UiTextPluralTests : IDisposable
     }
 }
 
+[Collection("UiText")] // changes the process-wide language
 public class LanguageRegistryTests
 {
+    public LanguageRegistryTests() => Sta.Run(() => TestApplication.Ensure());
+
     [Fact]
     public void EveryLanguageIsListedOnceWithAUniqueCode()
     {
@@ -122,12 +128,58 @@ public class LanguageRegistryTests
         Assert.Equal(new[] { AppLanguage.Arabic, AppLanguage.Persian, AppLanguage.Urdu, AppLanguage.Hebrew }.Order(), UiText.Languages.Where(l => l.Value.Rtl).Select(l => l.Key).Order());
 
     [Fact]
-    public void BuiltInLanguagesKeepTheirCultures()
+    public void OnlyEnglishIsBuiltInAndTheCulturesAreKept()
     {
         Assert.Equal("tr-TR", UiText.Languages[AppLanguage.Turkish].Culture);
         Assert.Equal("en-US", UiText.Languages[AppLanguage.English].Culture);
         Assert.Equal("ar-IQ", UiText.Languages[AppLanguage.Arabic].Culture);
-        Assert.Equal(new[] { AppLanguage.Turkish, AppLanguage.English, AppLanguage.Arabic }.Order(), UiText.Languages.Where(l => !l.Value.HasFile).Select(l => l.Key).Order());
+        Assert.Equal(new[] { AppLanguage.English }, UiText.Languages.Where(l => !l.Value.HasFile).Select(l => l.Key));
+    }
+
+    [Fact]
+    public void FlowDirectionAndContentLanguageComeFromTheLanguageLine()
+    {
+        var before = UiText.Current.Language;
+        try
+        {
+            foreach (var (language, info) in UiText.Languages)
+            {
+                UiText.Current.SetLanguage(language);
+                Assert.Equal(info.Rtl ? System.Windows.FlowDirection.RightToLeft : System.Windows.FlowDirection.LeftToRight, UiText.Current.FlowDirection);
+                Assert.Equal(info.Culture, UiText.ContentLanguage.IetfLanguageTag, ignoreCase: true);
+            }
+        }
+        finally { UiText.Current.SetLanguage(before); }
+    }
+
+    [Theory]
+    [InlineData(AppLanguage.Turkish, "Ayarlar", System.Windows.FlowDirection.LeftToRight)]
+    [InlineData(AppLanguage.Arabic, "الإعدادات", System.Windows.FlowDirection.RightToLeft)]
+    [InlineData(AppLanguage.German, "Einstellungen", System.Windows.FlowDirection.LeftToRight)]
+    public void AFirstLanguageSelectionLoadsTheSavedLanguagesFile(
+        AppLanguage language, string settingsText, System.Windows.FlowDirection direction)
+    {
+        var fresh = new UiText();
+        // A fresh instance already defaults to Turkish and must still load its file.
+        fresh.SetLanguage(language);
+        Assert.Equal(settingsText, fresh["Settings"]);
+        Assert.Equal(direction, fresh.FlowDirection);
+    }
+
+    [Fact]
+    public void TurkishAndArabicLoadFromTheirFiles()
+    {
+        var before = UiText.Current.Language;
+        try
+        {
+            UiText.Current.SetLanguage(AppLanguage.English);
+            UiText.Current.SetLanguage(AppLanguage.Turkish);
+            Assert.Equal("Ayarlar", UiText.Get("Settings"));
+            UiText.Current.SetLanguage(AppLanguage.Arabic);
+            Assert.Equal("الإعدادات", UiText.Get("Settings"));
+            Assert.Equal("الإعدادات", UiText.ArabicText("Settings"));
+        }
+        finally { UiText.Current.SetLanguage(before); }
     }
 
     [Fact]

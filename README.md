@@ -4,14 +4,14 @@
   <img src="docs/images/harbor-d.png" alt="Dockhaven" width="800" />
 </h1>
 
-**Dockhaven brings a frosted-glass dock, widgets and a Start launcher to Windows 11.**
+**Dockhaven brings a frosted-glass dock, widgets and a Start launcher to Windows 10 and 11.**
 
 Free · open source · no account · no telemetry
 
 [![Build](https://github.com/tigrisloop/dockhaven/actions/workflows/build.yml/badge.svg)](https://github.com/tigrisloop/dockhaven/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/tigrisloop/dockhaven?sort=semver)](https://github.com/tigrisloop/dockhaven/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Platform](https://img.shields.io/badge/platform-Windows%2011%20x64-0078D4)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0078D4)
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4)
 [![Stars](https://img.shields.io/github/stars/tigrisloop/dockhaven?style=flat)](https://github.com/tigrisloop/dockhaven/stargazers)
 [![Issues](https://img.shields.io/github/issues/tigrisloop/dockhaven)](https://github.com/tigrisloop/dockhaven/issues)
@@ -155,7 +155,7 @@ The Windows setup installs Dockhaven, adds Start menu shortcuts, and lets you ch
 
 Setup installs for your Windows account by default. To install for all users, select that option in setup or pass `/ALLUSERS`. Pass `/CURRENTUSER` to install only for your account.
 
-**Requirements:** 64-bit Windows 11 or Windows 10 version 2004 or later. On Windows 10, Dockhaven uses simpler glass without the Windows 11 system backdrop.
+**Requirements:** 64-bit Windows 11 or Windows 10 version 2004 or later. On Windows 10, Dockhaven uses simpler glass without the Windows 11 system backdrop or rounded corners. See [Testing on Windows 10](CONTRIBUTING.md#testing-on-windows-10) to report an issue.
 
 **WinGet** is pending review for `tigrisloop.Dockhaven` 1.1.4. Use the installer above while [Microsoft's submission is open](https://github.com/microsoft/winget-pkgs/pull/504665).
 
