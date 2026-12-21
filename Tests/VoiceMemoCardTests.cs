@@ -32,7 +32,7 @@ public class VoiceMemoCardTests
         {
             var path = Path.Combine(folder.FullName, "memo one.m4a");
             File.WriteAllBytes(path, [0]);
-            var widget = new VoiceMemoWidget { Current = new WidgetSettings { MemoFolder = folder.FullName } };
+            using var widget = new VoiceMemoWidget { Current = new WidgetSettings { MemoFolder = folder.FullName } };
             var row = (FrameworkElement)typeof(VoiceMemoWidget).GetMethod("Row", Any)!.Invoke(widget, [new FileInfo(path)])!;
             Assert.Equal(0, NestedButtons(row));
             Assert.Equal(3, LogicalTreeHelper.GetChildren(row).OfType<Button>().Count()); // open, rename, delete

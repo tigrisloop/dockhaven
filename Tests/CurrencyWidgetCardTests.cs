@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using Dockhaven.Models;
-using Dockhaven.Services;
 using Dockhaven.Widgets;
 
 namespace Dockhaven.Tests;
@@ -24,6 +23,15 @@ public class CurrencyWidgetCardTests
         }
     }
 
+    private static IEnumerable<TextBox> TextBoxes(DependencyObject root)
+    {
+        foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+        {
+            if (child is TextBox box) yield return box;
+            foreach (var inner in TextBoxes(child)) yield return inner;
+        }
+    }
+
     private static string? Label(Button button) => button.Content is TextBlock text ? text.Text : null;
 
     private static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
@@ -33,7 +41,7 @@ public class CurrencyWidgetCardTests
     {
         TestApplication.Ensure();
         var settings = new WidgetSettings { CurrencyFrom = "TRY", CurrencyTo = "IQD" };
-        var widget = new CurrencyWidget { Current = settings };
+        using var widget = new CurrencyWidget { Current = settings };
         widget.ApplySettings(settings);
         var card = new StackPanel();
         widget.GetType().GetField("_card", Any)!.SetValue(widget, card);
@@ -49,8 +57,9 @@ public class CurrencyWidgetCardTests
             Click(Get<Button>(widget, "_fromButton"));
             Click(Get<Button>(widget, "_fromButton"));          // the same side again closes it
             rebuild.Invoke(widget, null);
-            Click(Buttons(card).First(b => Label(b) == UiText.Get("CurrencySetRate")));
-            Assert.Contains(Buttons(card), b => Label(b) == UiText.Get("CurrencyRateSave"));
+            // Not found by its text: the language is process-wide and other tests change it while this one runs.
+            Click(card.Children.OfType<Button>().Single());   // "set your own rate"
+            Assert.Equal(3, TextBoxes(card).Count());           // the amount, the rate and the code
             Click(Get<Button>(widget, "_toButton"));            // leaves the own-rate form
         }
         // Every button of the card sits in exactly the card that is shown.

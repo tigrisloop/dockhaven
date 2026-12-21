@@ -58,8 +58,20 @@ public sealed class VoiceMemoWidget : DockWidget
         _tile = Ui.Tile(row, (_, _) => Toggle(), 7);
         _popup = new WidgetPopup(_tile);
         _clock.Tick += (_, _) => Render();
-        UiText.Current.PropertyChanged += (_, _) => Render();
+        UiText.Current.PropertyChanged += OnLanguageChanged;
         Render();
+    }
+
+    private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        // The language object is shared by every thread; only the thread that owns this widget may touch it.
+        if (_tile.Dispatcher.CheckAccess()) Render();
+    }
+
+    public override void Dispose()
+    {
+        UiText.Current.PropertyChanged -= OnLanguageChanged; // the language object outlives every widget
+        base.Dispose();
     }
 
     public override string Id => WidgetIds.VoiceMemo;

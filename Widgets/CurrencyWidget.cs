@@ -66,7 +66,19 @@ public sealed class CurrencyWidget : DockWidget
         _result.FontFeatures();
         _result.Margin = new Thickness(2, 10, 0, 2);
         _refresh.Tick += (_, _) => _ = LoadAsync();
-        UiText.Current.PropertyChanged += (_, _) => Render();
+        UiText.Current.PropertyChanged += OnLanguageChanged;
+    }
+
+    private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        // The language object is shared by every thread; only the thread that owns this widget may touch it.
+        if (_tile.Dispatcher.CheckAccess()) Render();
+    }
+
+    public override void Dispose()
+    {
+        UiText.Current.PropertyChanged -= OnLanguageChanged; // the language object outlives every widget
+        base.Dispose();
     }
 
     public override string Id => WidgetIds.Currency;
