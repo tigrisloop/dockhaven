@@ -69,8 +69,7 @@ public partial class App
         if (scope is null)
         {
             if (!background && uncertain) Show(UiText.Get(ambiguous ? "AboutUpdateScopeConflict" : "AboutUpdateScopeUnknown"));
-            else if (owner is not null) Show(T("Update this portable copy with the matching local release files.",
-                "حدّث هذه النسخة المحمولة باستخدام ملفات الإصدار المحلي المطابقة."));
+            else if (owner is not null) Show(UiText.Get("UpdateNotInstalled"));
             return;
         }
         if (!ReleaseUpdate.IsRepository(ReleaseUpdate.Repository))

@@ -1,10 +1,10 @@
 ---
 name: Windows 10 report
-about: Tell us how the portable build runs on Windows 10
+about: Tell us how Dockhaven runs on Windows 10
 labels: windows10
 ---
 
-Thanks for testing. See "Testing on Windows 10" in [CONTRIBUTING.md](https://github.com/tigrisloop/dockhaven/blob/main/CONTRIBUTING.md#testing-on-windows-10). Use the portable build, and keep **Dockhaven Recovery.exe** handy.
+Thanks for testing. See "Testing on Windows 10" in [CONTRIBUTING.md](https://github.com/tigrisloop/dockhaven/blob/main/CONTRIBUTING.md#testing-on-windows-10). Use the latest setup from Releases (or a build from source), and keep **Dockhaven Recovery.exe** handy.
 
 **Dockhaven version** (Settings → About):
 **Windows 10 version and build** (run `winver`, e.g. 22H2, 19045.xxxx):

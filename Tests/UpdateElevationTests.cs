@@ -43,7 +43,7 @@ public sealed class UpdateElevationTests
 
     [Fact]
     public void IgnoresRegistrationsThatDoNotOwnTheRunningExecutable() =>
-        Assert.Null(ReleaseUpdate.ResolveInstallScope(@"C:\Portable\Dockhaven.exe", "Portable", @"C:\Program Files\Dockhaven", out _));
+        Assert.Null(ReleaseUpdate.ResolveInstallScope(@"C:\Elsewhere\Dockhaven.exe", "Elsewhere", @"C:\Program Files\Dockhaven", out _));
 
     [Theory]
     [InlineData(@"C:\Test")]

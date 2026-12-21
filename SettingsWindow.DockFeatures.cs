@@ -182,10 +182,10 @@ public partial class SettingsWindow
 
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
         var check = new Button { Content = Text("AboutCheckNow"), Padding = new Thickness(12, 5, 12, 5), HorizontalAlignment = HorizontalAlignment.Left };
-        var portableLink = new TextBlock { Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed };
+        var setupLink = new TextBlock { Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed };
         var repository = Services.ReleaseUpdate.Repository;
         var installed = Services.ReleaseUpdate.GetInstallScope(Environment.ProcessPath, out bool uncertain, out bool ambiguous) is not null;
-        edition.Text = uncertain ? "" : Text(installed ? "AboutInstalled" : "AboutPortable");
+        edition.Text = uncertain ? "" : Text(installed ? "AboutInstalled" : "AboutNotInstalled");
         check.IsEnabled = !uncertain;
         void Refresh()
         {
@@ -193,7 +193,7 @@ public partial class SettingsWindow
             status.Text = uncertain ? Text(ambiguous ? "AboutUpdateScopeConflict" : "AboutUpdateScopeUnknown") : app.AvailableUpdate is { } version
                 ? string.Format(Text("AboutUpdateAvailable"), version) + last
                 : app.LastUpdateCheck is null ? "" : Text("AboutUpToDate") + last;
-            portableLink.Visibility = !installed && !uncertain && Services.ReleaseUpdate.IsRepository(repository) ? Visibility.Visible : Visibility.Collapsed;
+            setupLink.Visibility = !installed && !uncertain && Services.ReleaseUpdate.IsRepository(repository) ? Visibility.Visible : Visibility.Collapsed;
         }
         AboutCheckButton = check;
         check.Click += async (_, _) =>
@@ -205,8 +205,8 @@ public partial class SettingsWindow
         };
         AboutPanel.Children.Add(check);
         AboutPanel.Children.Add(status);
-        if (Services.ReleaseUpdate.IsRepository(repository)) portableLink.Inlines.Add(Link(Text("AboutGetSetup"), $"https://github.com/{repository}/releases/latest"));
-        AboutPanel.Children.Add(portableLink);
+        if (Services.ReleaseUpdate.IsRepository(repository)) setupLink.Inlines.Add(Link(Text("AboutGetSetup"), $"https://github.com/{repository}/releases/latest"));
+        AboutPanel.Children.Add(setupLink);
         if (_aboutChanged is not null) app.UpdateStateChanged -= _aboutChanged;
         _aboutChanged = () => Dispatcher.BeginInvoke(Refresh);
         app.UpdateStateChanged += _aboutChanged;

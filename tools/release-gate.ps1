@@ -56,10 +56,10 @@ if ($Full) {
     # The app is single-instance (mutex Local\Dockhaven): --check and the probe need the user's dock closed.
     $dockRunning = [bool](Get-Process Dockhaven -ErrorAction SilentlyContinue)
 
-    # 5 portable publish
+    # 5 publish (the installer's payload: self-contained single file)
     $pub = Join-Path $logs 'publish'
     if (Test-Path $pub) { Remove-Item -Recurse -Force $pub }
-    $p = Run 'publish' 'publish.log' { dotnet publish -c Release -p:PublishProfile=WindowsPortable -o $pub }
+    $p = Run 'publish' 'publish.log' { dotnet publish -c Release -p:PublishProfile=WindowsInstaller -o $pub }
     $exe = Join-Path $pub 'Dockhaven.exe'
     $pubOk = ($p.Code -eq 0) -and (Test-Path $exe)
     Report 'publish' $(if ($pubOk) { 'PASS' } else { 'FAIL' }) $(if ($pubOk) { '{0:N1} MB' -f ((Get-ChildItem $pub -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) } else { $p.Path })
@@ -111,7 +111,7 @@ if ($Full) {
         Invoke-Check 'check' $null $AllowSkip
         foreach ($mode in 'appbars', 'clocklooks', 'newui', 'docklayout') { Invoke-Check "check:$mode" $mode @() }
 
-        # 7 updater checks
+        # 8 updater checks
         $ur = Join-Path $logs 'updater-check.txt'
         if (Test-Path $ur) { Remove-Item -Force $ur }
         $u = Start-Process $exe -ArgumentList "--check-updater `"$ur`"" -PassThru -Wait
@@ -126,8 +126,8 @@ if ($Full) {
             $ver = ([xml](Get-Content Dockhaven.csproj -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
             $out = Join-Path $logs 'installer'
             if (Test-Path $out) { Remove-Item -Recurse -Force $out }
-            # Abbas chose the offline setup: the self-contained build, no runtime step (SelfContained). The framework-dependent setup is the same script without the define.
-            $i = Run 'installer' 'installer.log' { & $iscc "/DAppVersion=$ver" /DSelfContained=1 "/DSourceDir=$pub" "/DOutDir=$out" installer/Dockhaven.iss }
+            # The one setup carries the self-contained build: no runtime step.
+            $i = Run 'installer' 'installer.log' { & $iscc "/DAppVersion=$ver" "/DSourceDir=$pub" "/DOutDir=$out" installer/Dockhaven.iss }
             $setup = Join-Path $out "Dockhaven-Setup-$ver.exe"
             Report 'installer' $(if ($i.Code -eq 0 -and (Test-Path $setup)) { 'PASS' } else { 'FAIL' }) $(if (Test-Path $setup) { '{0:N1} MB' -f ((Get-Item $setup).Length / 1MB) } else { $i.Path })
         }

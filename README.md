@@ -155,9 +155,11 @@ Settings, then the clock options, pick a look and watch the preview: **Flip cloc
 
 ## Install
 
-The Windows setup installs Dockhaven, adds Start menu shortcuts, and lets you choose whether it starts with Windows. The release installer includes the .NET runtime.
+There is one download: the Windows setup, `Dockhaven-Setup-<version>.exe`. It installs Dockhaven (the .NET runtime is included, nothing else to download), adds Start menu shortcuts, and lets you choose a desktop icon and whether Dockhaven starts with Windows. The wizard follows the Windows light or dark mode and speaks 26 of the app's languages, including Arabic (right to left).
 
-Setup installs for your Windows account by default. To install for all users, select that option in setup or pass `/ALLUSERS`. Pass `/CURRENTUSER` to install only for your account.
+Setup installs for your Windows account by default. To install for all users, select that option in setup or pass `/ALLUSERS`. Pass `/CURRENTUSER` to install only for your account. For a silent install use `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`.
+
+To remove Dockhaven, use **Settings → Apps → Installed apps**. Uninstall asks whether to keep your Dockhaven settings (the default) or delete them too; a silent uninstall always keeps them.
 
 **Requirements:** 64-bit Windows 11 or Windows 10 version 2004 or later. On Windows 10, Dockhaven uses simpler glass without the Windows 11 system backdrop or rounded corners. See [Testing on Windows 10](CONTRIBUTING.md#testing-on-windows-10) to report an issue.
 
@@ -179,7 +181,7 @@ Installed copies check GitHub 20 seconds after startup and every 6 hours, and fr
 | UI framework | **WPF** on **.NET 10** (`net10.0-windows`), Windows 11 x64 |
 | Windows integration | Win32 / DWM interop (P/Invoke), Windows media sessions, WMI |
 | Libraries | [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) (live wallpaper), [System.Management](https://www.nuget.org/packages/System.Management), [QRCoder](https://www.nuget.org/packages/QRCoder) |
-| Packaging | [Inno Setup 6](https://jrsoftware.org/isinfo.php) installer, self-contained single-file publish (offline; a smaller framework-dependent setup exists as an option) |
+| Packaging | [Inno Setup 6](https://jrsoftware.org/isinfo.php) installer, self-contained single-file publish inside the setup (offline, no runtime step) |
 | Tooling | GitHub Actions (build, release) and CodeQL code scanning (GitHub default setup), Python helper scripts in `tools/` for translations (`translate.py`, `translate_readme.py`, `check_lang.py`), xUnit unit tests in `Tests/` |
 
 ## Build from source
@@ -188,11 +190,10 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on
 
 ```powershell
 dotnet build -c Release
-dotnet publish -c Release -p:PublishProfile=WindowsPortable    # self-contained single file
-dotnet publish -c Release -p:PublishProfile=WindowsLightweight # needs the .NET 10 Desktop Runtime
+dotnet publish -c Release -p:PublishProfile=WindowsInstaller -o publish   # the self-contained single file the setup carries
 ```
 
-Build the installer with [Inno Setup 6](https://jrsoftware.org/isinfo.php):
+Build the setup with [Inno Setup 6.6 or newer](https://jrsoftware.org/isinfo.php) (needed for the dark wizard). Use absolute paths:
 
 ```powershell
 ISCC.exe /DAppVersion=1.2.0 "/DSourceDir=<publish folder>" "/DOutDir=<output folder>" installer\Dockhaven.iss
@@ -223,7 +224,7 @@ git tag -a v1.2.0 -m "Dockhaven 1.2.0"
 git push origin main v1.2.0
 ```
 
-The [release workflow](.github/workflows/release.yml) compiles the installer from the self-contained build, runs the updater checks, and publishes the installer to GitHub Releases.
+The [release workflow](.github/workflows/release.yml) compiles the setup from the `WindowsInstaller` publish, runs the updater checks, and publishes the installer to GitHub Releases.
 
 ## Privacy and security
 

@@ -5,7 +5,7 @@
 - One test file: `dotnet test Tests/Dockhaven.Tests.csproj -c Release --filter "FullyQualifiedName~<ClassName>"`
 - All tests: `dotnet test Tests/Dockhaven.Tests.csproj -c Release`
 - Languages: `python tools/check_lang.py`
-- Portable publish: `dotnet publish -c Release -p:PublishProfile=WindowsPortable -o publish`
+- Installer payload publish: `dotnet publish -c Release -p:PublishProfile=WindowsInstaller -o publish`
 - Gate: `powershell -NoProfile -File tools/release-gate.ps1 -Quick` or `-Full`
 - Perf: `tools/perf-probe.ps1 -Baseline | -Compare`
 

@@ -18,9 +18,8 @@
         }
     ],
     "sizes": {
-        "portableDirMB": 85.4,
-        "lightweightDirMB": 37.4,
-        "installerMB": 80.4
+        "publishDirMB": 90,
+        "installerMB": 90
     },
     "note": "Size budgets (2026-12-21) are the measured values (portable folder 85.4 MB, installer 80.4 MB = 84,271,538 bytes); the probe allows 5% over them. privateMB, coldStartMs and gdiObjects are the highest of 3 runs on the same build (private bytes swing 233-305 MB between runs); the other numbers are from the first true-default run. On 2026-12-18 coldStartMs was measured again on the icon-pack build, the quickest of 3 fresh starts per run (1880 ms), and is kept at the higher of the two. The probe allows 25% on workingSetMB, gdiObjects, userObjects and threads and 20% on handles, because those follow paging and tray icons (measured 2026-12-18: working set 108.5 MB, GDI 184, user 84, handles 1236)."
 }

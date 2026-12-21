@@ -2,7 +2,7 @@
 # Cold start is the quickest of 3 fresh starts (one slow start on a busy PC is not a regression).
 # -Baseline writes docs/baseline/budget.json. -Compare fails if any number is >5% worse than the budget.
 # Run 2 ("all features on") copies docs/baseline/all-features-settings.json into the profile. A budget entry whose run was not measured FAILS.
-# Without -PublishDir the probe always publishes a fresh portable build first (a leftover build of an older commit is never measured).
+# Without -PublishDir the probe always publishes a fresh installer payload first (a leftover build of an older commit is never measured).
 param(
     [switch]$Baseline, [switch]$Compare,
     [string]$PublishDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'artifacts/gate/publish'),
@@ -13,9 +13,9 @@ $budgetFile = Join-Path $root 'docs/baseline/budget.json'
 $allOn = Join-Path $root 'docs/baseline/all-features-settings.json'
 $exe = Join-Path $PublishDir 'Dockhaven.exe'
 if (-not $PSBoundParameters.ContainsKey('PublishDir')) {
-    Write-Host "Publishing a fresh portable build to $PublishDir"
+    Write-Host "Publishing a fresh installer payload to $PublishDir"
     if (Test-Path $PublishDir) { Remove-Item -Recurse -Force $PublishDir }
-    dotnet publish "$root/Dockhaven.csproj" -c Release -p:PublishProfile=WindowsPortable -o $PublishDir | Out-Null
+    dotnet publish "$root/Dockhaven.csproj" -c Release -p:PublishProfile=WindowsInstaller -o $PublishDir | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'publish failed' }
 }
 if (-not (Test-Path $exe)) { Write-Host "FAIL no Dockhaven.exe in $PublishDir"; exit 1 }
@@ -94,10 +94,7 @@ function Dir-MB($path) { if (Test-Path $path) { [math]::Round((Get-ChildItem $pa
 $runs = @(Measure-Run 'defaults' $null)
 if (Test-Path $allOn) { $runs += Measure-Run 'all-features' $allOn } else { Write-Host 'SKIPPED run 2: docs/baseline/all-features-settings.json missing' }
 
-$sizes = [ordered]@{ portableDirMB = Dir-MB $PublishDir }
-$light = Join-Path $root 'artifacts/gate/light'   # the gate publishes it fresh; run alone, a missing one is built here
-if (-not (Test-Path $light)) { dotnet publish "$root/Dockhaven.csproj" -c Release -p:PublishProfile=WindowsLightweight -o $light | Out-Null }
-$sizes.lightweightDirMB = Dir-MB $light
+$sizes = [ordered]@{ publishDirMB = Dir-MB $PublishDir }
 $setup = Get-ChildItem (Join-Path $root 'artifacts/gate/installer') -Filter 'Dockhaven-Setup-*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
 $sizes.installerMB = if ($setup) { [math]::Round($setup.Length / 1MB, 1) } else { $null }
 $result = [ordered]@{ pc = "$env:COMPUTERNAME, $([Environment]::ProcessorCount) logical cores"; date = (Get-Date -Format 'yyyy-MM-dd'); runs = $runs; sizes = $sizes }

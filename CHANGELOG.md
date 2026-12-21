@@ -42,6 +42,8 @@
 - Smaller fonts and icon pictures; Windows' "Animation effects" off now stops the dock's animations.
 
 ### Changed
+- One download: the installer. The portable exe and the framework-dependent setup are gone; the setup carries the self-contained build, so there is no runtime download step. A copy that was not installed with Setup says "Not installed" in About and does not update itself.
+- A new Setup wizard: it follows Windows light or dark mode, speaks 26 languages (Arabic right to left), has new artwork and clearer welcome and finish pages, and Uninstall asks whether to delete your settings too (a silent uninstall keeps them).
 - The version is 1.2.0.
 - The USB watcher no longer polls Windows management; the live wallpaper page is suspended while paused; island, hot corners and audio badges pause while the session is locked or the display is off; the azan file is 2 MB smaller.
 

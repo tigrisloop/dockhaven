@@ -37,23 +37,22 @@ internal static partial class Checks
             throw new InvalidOperationException($"Unexpected update URL {request}.");
         }));
         var current = new Version(9, 0, 0);
-        var update = await ReleaseUpdate.CheckAsync(client, repo, current, installed: true)
+        var update = await ReleaseUpdate.CheckAsync(client, repo, current)
             ?? throw new InvalidOperationException("Installer update was missed.");
-        var portable = await ReleaseUpdate.CheckAsync(client, repo, current, installed: false);
-        if (portable?.Download.AbsoluteUri != releaseUrl + "Dockhaven.exe" ||
-            await ReleaseUpdate.CheckAsync(client, repo, new Version(9, 0, 1), installed: true) is not null ||
-            await ReleaseUpdate.CheckAsync(client, repo, new Version(9, 0, 2), installed: true) is not null ||
+        if (update.Download.AbsoluteUri != setup ||
+            await ReleaseUpdate.CheckAsync(client, repo, new Version(9, 0, 1)) is not null ||
+            await ReleaseUpdate.CheckAsync(client, repo, new Version(9, 0, 2)) is not null ||
             ReleaseUpdate.IsRepository("example/.."))
             throw new InvalidOperationException("Update selection or version checks failed.");
         metadata = Metadata(setup, digest, prerelease: true);
-        if (await ReleaseUpdate.CheckAsync(client, repo, current, installed: true) is not null)
+        if (await ReleaseUpdate.CheckAsync(client, repo, current) is not null)
             throw new InvalidOperationException("The updater accepted a prerelease.");
         foreach (var invalid in new[] { Metadata(setup, "sha256:missing"), Metadata("https://example.org/setup.exe", digest) })
         {
             metadata = invalid;
             try
             {
-                await ReleaseUpdate.CheckAsync(client, repo, current, installed: true);
+                await ReleaseUpdate.CheckAsync(client, repo, current);
                 throw new InvalidOperationException("The updater accepted invalid release metadata.");
             }
             catch (InvalidDataException) { }
@@ -98,13 +97,13 @@ internal static partial class Checks
         using var local = OpenLocalUpdateFixture();
         if (local is not null)
         {
-            var candidate = await ReleaseUpdate.CheckAsync(local, ReleaseUpdate.Repository!, new Version(0, 0, 0), installed: true)
+            var candidate = await ReleaseUpdate.CheckAsync(local, ReleaseUpdate.Repository!, new Version(0, 0, 0))
                 ?? throw new InvalidOperationException("The local QA fixture has no candidate installer.");
             try { await candidate.DownloadAsync(local, path); }
             finally { File.Delete(path); }
             log.WriteLine($"PASS local update fixture verified {candidate.Version} ({candidate.Size} bytes) without running setup.");
         }
-        log.WriteLine("PASS release updater selected installed and portable assets, skipped old and prerelease versions, verified SHA-256 and rejected tampered assets.");
+        log.WriteLine("PASS release updater selected the setup asset (not the bare exe), skipped old and prerelease versions, verified SHA-256 and rejected tampered assets.");
     }
 
     internal static HttpClient? OpenLocalUpdateFixture(string? installDirectory = null)

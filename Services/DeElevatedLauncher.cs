@@ -333,8 +333,8 @@ internal sealed class DeElevatedLauncher : IDisposable
         var repository = ReleaseUpdate.Repository ?? throw new InvalidOperationException("Update feed unavailable.");
         if (!ReleaseUpdate.TryParseBuildVersion(AboutWindow.Version, out var running))
             throw new InvalidOperationException($"Unrecognized Dockhaven version '{AboutWindow.Version}'.");
-        var update = fixture is null ? await ReleaseUpdate.CheckAsync(repository, running, installed: true) :
-            await ReleaseUpdate.CheckAsync(fixture, repository, running, installed: true);
+        var update = fixture is null ? await ReleaseUpdate.CheckAsync(repository, running) :
+            await ReleaseUpdate.CheckAsync(fixture, repository, running);
         writer.WriteLine(update?.Version.ToString() ?? "current");
         if (update is null) return;
         using var consent = new CancellationTokenSource(TimeSpan.FromMinutes(10));

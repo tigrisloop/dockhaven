@@ -1,6 +1,6 @@
 # Performance 1.1.9 and 1.2.0 (`tools/perf-probe.ps1`)
 
-One PC (this dev machine), published portable build, fresh profile, 120 s warm-up, then 60 s idle. Defaults only (the "all features on" run needs `docs/baseline/all-features-settings.json`, not made). One run each: differences under 5% are noise.
+One PC (this dev machine), published build (the setup's payload), fresh profile, 120 s warm-up, then 60 s idle. Defaults only (the "all features on" run needs `docs/baseline/all-features-settings.json`, not made). One run each: differences under 5% are noise.
 
 | | 1.1.9 | 1.2.0 | change |
 |---|---|---|---|
@@ -10,7 +10,7 @@ One PC (this dev machine), published portable build, fresh profile, 120 s warm-u
 | CPU average / peak | 1.67% / 3.32% | 1.02% / 1.95% | lower |
 | GPU average / peak | 5.26% / 7.65% | 4.16% / 6.39% | lower |
 | Handles / GDI objects | 1488 / 125 | 1205 / 133 | |
-| Portable folder | 76 MB | 74.2 MB | -2.3 MB (azan re-encoded to AAC mono 64 kbps, same length) |
+| Publish folder | 76 MB | 74.2 MB | -2.3 MB (azan re-encoded to AAC mono 64 kbps, same length) |
 
 ## Final numbers on true defaults (2026-12-17, after the data-folder fix)
 
@@ -28,7 +28,7 @@ Same method, same PC, one run (`artifacts/gate/perf-last.json`; the PC was quiet
 | CPU average / peak | 1.67% / 3.32% | 1.02% / 1.95% | 0.13% / 0.59% |
 | GPU average / peak | 5.26% / 7.65% | 4.16% / 6.39% | 0.35% / 0.44% |
 | Threads | | 21 | 20 |
-| Installer | 69 MB | 69.2 MB | 69 MB offline setup kept (Abbas's choice); an 11 MB framework-dependent option exists |
+| Installer | 69 MB | 69.2 MB | 69 MB offline setup kept (Abbas's choice); the 11 MB framework-dependent option was removed on 2026-12-21 |
 
 Cause of the idle cost: the live dock glass copied the screen under the dock, shrank it, blurred it and built a new brush 8 times a second for ever. It now compares the copied pixels (plus the dock's size and place) and does nothing when they are the same.
 Working set dropped far more than private bytes: the 10 s deferred start leaves the WMI listener and the memory saver out of the first two minutes, and the dock no longer holds new glass frames; do not read it as a promise for a busy day.
