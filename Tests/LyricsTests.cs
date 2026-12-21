@@ -3,6 +3,7 @@ using Dockhaven.Services;
 
 namespace Dockhaven.Tests;
 
+[Collection("LyricsStatics")] // LocalLyrics.Root and the offsets file are process-wide
 public class LyricsTests
 {
     [Fact]
@@ -38,7 +39,7 @@ public class LyricsTests
     [InlineData("Never Gonna Give You Up", "Rick Astley - Topic", "Never Gonna Give You Up", "Rick Astley")]
     [InlineData("The Weeknd - Blinding Lights (Official Video)", "TheWeekndVEVO", "Blinding Lights", "The Weeknd")]
     [InlineData("An Artist – A Song [Official Audio]", "@AnArtistOfficial", "A Song", "An Artist")]
-    [InlineData("One - Two", "OtherArtistVEVO", "One - Two", "OtherArtistVEVO")]
+    [InlineData("One - Two", "OtherArtistVEVO", "Two", "One")] // a label or VEVO channel is not the artist
     [InlineData("One - Two", "Known Artist", "One - Two", "Known Artist")]
     public void BrowserMetadataIsPreparedForLyricsSearch(string title, string artist, string expectedTitle, string expectedArtist) =>
         Assert.Equal((expectedTitle, expectedArtist), Lyrics.SearchMetadata(title, artist));
@@ -103,7 +104,9 @@ public class LyricsTests
     [Theory]
     [InlineData("Halo - Beyonce.lrc", "Beyonce", "Halo", "Beyonce", true)]
     [InlineData("01 Halo", "Beyonce", "Halo", "Beyonce", true)]   // the artist is the folder
-    [InlineData("Halo", "Albums", "Halo", "Beyonce", true)]       // named only after the song
+    [InlineData("Halo", "Albums", "Halo", "Beyonce", false)]      // named only after the song: it could be another artist's Halo
+    [InlineData("Halo", "Albums", "Halo", "", true)]               // no artist known: the title decides
+    [InlineData("Halo", "Beyonce Albums", "Halo", "Beyonce", true)]
     [InlineData("Halo - Someone Else", "Albums", "Halo", "Beyonce", false)]
     [InlineData("Different", "Beyonce", "Halo", "Beyonce", false)]
     public void LocalFilesAreMatchedByNameAndFolder(string file, string folder, string title, string artist, bool expected) =>

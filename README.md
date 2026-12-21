@@ -108,6 +108,10 @@ Tap Alt+Tab to jump to the previous window. Use the arrow keys, Tab, mouse wheel
 
 Control playback from the dock or a desktop widget. When synced lyrics are available, follow them on the dock or desktop.
 
+#### Lyrics
+
+Lyrics work for any player Windows reports (Spotify, a browser playing YouTube or YouTube Music, desktop players). They are off on a new install and ask once. Order of the search: a `.lrc` file in your Music folder (nothing leaves the PC), then the copy kept on this PC, then [LRCLIB](https://lrclib.net), the free community lyrics library. Only the title, artist, album and length of the song that is playing go to LRCLIB, and nothing is sent while lyrics are off. YouTube titles are cleaned first ("Artist - Song (Official Video) [4K]" becomes the song and the artist). Settings, Lyrics has the switch, the timing offset per song and a button that clears the kept lyrics (up to 50 MB). Lyrics come from LRCLIB and its contributors; thank you to the LRCLIB project.
+
 <p align="center">
   <img src="docs/media/music.webp" alt="Media controls with sample album art, synchronized lyrics and the expanded top island" width="640" />
 </p>
@@ -228,7 +232,7 @@ The [release workflow](.github/workflows/release.yml) compiles the installer fro
 - The optional **AI limits** widget is off until you allow it in Settings. When on, it only *reads* Claude Code's and OpenCode's local sign-in files and sends that key to its own provider. It never writes to those files.
 - Shared backups are treated as untrusted: restoring one drops scripts, network programs and command lines from shortcuts, and a backup you export leaves out your note text and calendar link.
 - Phone link only accepts connections from your local network, and files sent from a phone that look like programs get `.txt` added.
-- Network requests: Open-Meteo, MET Norway and Aladhan (weather and prayer times for the city you choose), place-name lookup, GitHub (update checks), frankfurter.app (currency rates, only while the currency widget is shown), and LRCLIB (the song title and artist, only after you allow lyrics once; nothing is sent while lyrics are off).
+- Network requests: Open-Meteo, MET Norway and Aladhan (weather and prayer times for the city you choose), place-name lookup, GitHub (update checks), frankfurter.app (currency rates, only while the currency widget is shown), and LRCLIB (the title, artist, album and length of the song that is playing, only after you allow lyrics once; nothing is sent while lyrics are off).
 - The dock listens for the Print Screen and Win+Shift+S keys only while live glass is on, to show itself in screenshots. It stores and changes nothing. The optional shortcuts (color picker, quiet mode, Standby) are off until you switch them on.
 - Ask AI and the MCP server are off by default. Ask AI sends only the text you see in its preview, after you click Send, to the address you set; the key is stored encrypted on this PC, bound to that address, and is not in backups. A restored backup never switches either one on.
 - Found a vulnerability? Please read [SECURITY.md](SECURITY.md) and report it privately.

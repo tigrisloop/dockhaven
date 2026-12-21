@@ -16,3 +16,4 @@
 - 2026-12-20: big batch on release/1.2.0 (appbar helper, lyrics for every language, Alt+Tab faces, Bluetooth list, GoldenGate masking, window and dock animations, Coffee/Tea reminder, color picker, voice memo m4a, currency own rates, quiet mode and banner styles, Standby, clock looks, updater for all users); page dock-extras-1-2-0.md.
 - 2026-12-20: Weblate prep (branch `weblate-prep`): Turkish and Arabic moved to `Assets/Lang/tr.json` and `ar.json`, plural keys renamed to `Name_one`, `tools/en_keys.json` is the one English base with a test, direction from `LanguageInfo.Rtl`; see localization.md.
 - 2026-12-21: Merged the Weblate layout into 1.2.0. Ported the release's text changes and updated `tools/add_strings.py` for the new layout.
+- 2026-12-21: lyrics follow-up (branch of the lyrics area): LRCLIB client with cache, title cleanup, one consent flow, review fixes; see docs/lyrics-notes.md.

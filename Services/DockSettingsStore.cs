@@ -18,12 +18,15 @@ public sealed class DockSettingsStore
             "feature-settings.json");
     }
 
+    /// <summary>What is used when the file cannot be read: lyrics off and not asked (they send song names out, so they never start by accident).</summary>
+    private static DockSettings SafeDefaults => new() { ShowLyrics = false, LyricsAsked = false };
+
     public (DockSettings Settings, string? Error) Load()
     {
         if (!File.Exists(_path))
         {
             // A new install: lyrics start off and are asked about once (they send the song's title and artist to LRCLIB).
-            return (new DockSettings { ShowLyrics = false, LyricsAsked = false }, null);
+            return (SafeDefaults, null);
         }
 
         try
@@ -31,7 +34,7 @@ public sealed class DockSettingsStore
             var settings = JsonSerializer.Deserialize<DockSettings>(File.ReadAllText(_path), JsonOptions);
             if (settings is null || !IsValid(settings))
             {
-                return (new DockSettings(), "Dock ayarları geçersiz. Dosyayı düzeltin veya silip uygulamayı yeniden başlatın.");
+                return (SafeDefaults, "Dock ayarları geçersiz. Dosyayı düzeltin veya silip uygulamayı yeniden başlatın.");
             }
 
             // A hand-edited or newer file with a number out of range falls back to the default instead of failing the whole file.
@@ -56,15 +59,15 @@ public sealed class DockSettingsStore
         }
         catch (JsonException)
         {
-            return (new DockSettings(), "Dock ayarları okunamadı. JSON biçimini düzeltin veya dosyayı silip yeniden başlatın.");
+            return (SafeDefaults, "Dock ayarları okunamadı. JSON biçimini düzeltin veya dosyayı silip yeniden başlatın.");
         }
         catch (IOException)
         {
-            return (new DockSettings(), "Dock ayarları diskten okunamadı.");
+            return (SafeDefaults, "Dock ayarları diskten okunamadı.");
         }
         catch (UnauthorizedAccessException)
         {
-            return (new DockSettings(), "Dock ayarlarına erişim izni yok.");
+            return (SafeDefaults, "Dock ayarlarına erişim izni yok.");
         }
     }
 

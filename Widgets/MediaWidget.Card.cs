@@ -394,12 +394,21 @@ public sealed partial class MediaWidget
         FillBack();
     }
 
-    /// <summary>A song from "recently played": opened on the service it came from (see <see cref="RecentPlay"/>), where it plays.</summary>
+    /// <summary>
+    /// A song from "recently played": found again on the service it came from (see <see cref="RecentPlay"/>). Spotify opens its
+    /// search (no song can be started from outside), a browser song opens its first YouTube result, another player's song opens
+    /// the matching audio file in the Music folder, and when there is none the person is told so.
+    /// </summary>
     private async void PlayRecent(Played song)
     {
-        Ui.ShowHud("IconMusic", UiText.Get("MediaOpeningSong"));
-        var uri = await RecentPlay.ResolveAsync(song.Player, song.Title, song.Artist);
-        if (ShortcutPolicy.Allowed(uri.AbsoluteUri)) Ui.Open(uri.AbsoluteUri);
+        try
+        {
+            Ui.ShowHud("IconMusic", UiText.Get("MediaOpeningSong"));
+            var plan = await RecentPlay.PlanAsync(song.Player, song.Title, song.Artist);
+            if (RecentPlay.MayOpen(plan)) Ui.Open(plan.Target!);
+            else Ui.ShowHud("IconMusic", UiText.Get("MediaSongNotFound"));
+        }
+        catch (Exception ex) { AppLog.Write($"Recent song: {ex.GetType().Name}: {ex.Message}"); }
     }
 
     private async void ShowHiddenTab()

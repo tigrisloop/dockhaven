@@ -379,10 +379,7 @@ internal sealed class StandbyWindow : Window
         _lyricKey = key;
         _lines = [];
         _lyric.Text = "";
-        double length = 0;
-        try { if (session.GetTimelineProperties() is { } t) length = (t.EndTime - t.StartTime).TotalSeconds; }
-        catch (Exception ex) when (ex is COMException or InvalidOperationException) { }
-        var lines = await Lyrics.FindAsync(title, artist, album, length);
+        var lines = await Lyrics.FindAsync(title, artist, album, LyricClock.Length(session), session.SourceAppUserModelId);
         if (key != _lyricKey) return;
         _lines = lines;
         if (lines.Length == 0) _lyricKey = null;
@@ -392,15 +389,9 @@ internal sealed class StandbyWindow : Window
     private void ShowLyric()
     {
         if (_session is null || _lines.Length == 0) return;
-        try
-        {
-            if (_session.GetTimelineProperties() is not { } timeline) return;
-            var position = (timeline.Position - timeline.StartTime).TotalSeconds + (DateTimeOffset.Now - timeline.LastUpdatedTime).TotalSeconds;
-            var index = Lyrics.IndexAt(_lines, position + LyricOffsets.Get(_title ?? "", _artist ?? "") + 0.25);
-            _lyric.Text = index >= 0 ? _lines[index].Text : "";
-            _lyric.FlowDirection = index >= 0 && Lyrics.IsRightToLeft(_lines[index].Text) ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
-        }
-        catch (Exception ex) when (ex is COMException or InvalidOperationException) { }
+        var index = Lyrics.IndexAt(_lines, LyricClock.LineTime(LyricClock.Now(_session), LyricOffsets.Get(_title ?? "", _artist ?? "")));
+        _lyric.Text = index >= 0 ? _lines[index].Text : "";
+        _lyric.FlowDirection = index >= 0 && Lyrics.IsRightToLeft(_lines[index].Text) ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
     }
 
     private async void Media(Func<GlobalSystemMediaTransportControlsSession, Windows.Foundation.IAsyncOperation<bool>> command)

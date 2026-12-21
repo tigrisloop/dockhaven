@@ -50,7 +50,9 @@ public sealed class IslandWindow : Window
     private DateTime _lastBattery;
     // The line being sung can replace the song's name in the pill (Settings: lyric line in the island).
     private Lyrics.Line[] _lyricLines = [];
-    private string? _lyricKey;
+    private string? _lyricKey, _lyricTitle, _lyricArtist;
+    private bool _closed;
+    private Windows.Foundation.TypedEventHandler<GlobalSystemMediaTransportControlsSessionManager, CurrentSessionChangedEventArgs>? _currentChanged;
     private bool _songPlaying;
 
     public IslandWindow()
@@ -159,8 +161,12 @@ public sealed class IslandWindow : Window
         Loaded += (_, _) => { Update(); _tick.Start(); StartMedia(); NotificationFeed.Shared.Changed += Bell; Bell(); };
         Closed += (_, _) =>
         {
+            _closed = true;
             _tick.Stop();
+            _hover.Stop();
             NotificationFeed.Shared.Changed -= Bell;
+            // The process-wide media manager outlives this window: take our handler off it, or every switch of the island leaves one behind.
+            if (_manager is not null && _currentChanged is not null) _manager.CurrentSessionChanged -= _currentChanged;
             Detach();
         };
     }
@@ -257,8 +263,11 @@ public sealed class IslandWindow : Window
     {
         try
         {
-            _manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-            _manager.CurrentSessionChanged += (_, _) => Dispatcher.BeginInvoke(Attach);
+            var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+            if (_closed) return; // switched off while Windows was answering
+            _manager = manager;
+            _currentChanged = (_, _) => Dispatcher.BeginInvoke(Attach);
+            manager.CurrentSessionChanged += _currentChanged;
             Attach();
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException) { _song.Text = ""; }
@@ -266,6 +275,7 @@ public sealed class IslandWindow : Window
 
     private void Attach()
     {
+        if (_closed) return;
         Detach();
         _session = _manager?.GetCurrentSession();
         if (_session is not null)
@@ -293,6 +303,7 @@ public sealed class IslandWindow : Window
         try
         {
             var props = await session.TryGetMediaPropertiesAsync();
+            if (_closed) return;
             var playing = session.GetPlaybackInfo()?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
             var title = string.IsNullOrWhiteSpace(props.Title) ? UiNothing() : props.Title + (string.IsNullOrWhiteSpace(props.Artist) ? "" : " · " + props.Artist);
             _play.Text = playing ? "" : "";
@@ -312,28 +323,20 @@ public sealed class IslandWindow : Window
         var key = $"{title}|{artist}|{album}";
         if (key == _lyricKey) return;
         _lyricKey = key;
+        (_lyricTitle, _lyricArtist) = (title, artist);
         _lyricLines = [];
-        double length = 0;
-        try { if (session.GetTimelineProperties() is { } t) length = (t.EndTime - t.StartTime).TotalSeconds; }
-        catch (Exception ex) when (ex is COMException or InvalidOperationException) { }
-        var lines = await Lyrics.FindAsync(title, artist, album, length);
-        if (key == _lyricKey) _lyricLines = lines;
-        else return;
-        if (lines.Length == 0) _lyricKey = null; // try again next time (it may only have been the network)
+        var lines = await Lyrics.FindAsync(title, artist, album, LyricClock.Length(session), session.SourceAppUserModelId);
+        if (_closed || key != _lyricKey) return;
+        _lyricLines = lines;
+        if (lines.Length == 0) _lyricKey = null; // try again next time (it may only have been the network; a "no lyrics" answer is kept, so no request goes out)
     }
 
     /// <summary>With the option on, the pill shows the line being sung instead of the song's name.</summary>
     private void ShowLyricLine()
     {
         if (!_songPlaying || _session is null || _lyricLines.Length == 0 || _lyricLines[0].Seconds < 0 || !WantsLyricLine) return;
-        try
-        {
-            if (_session.GetTimelineProperties() is not { } timeline) return;
-            var position = (timeline.Position - timeline.StartTime).TotalSeconds + (DateTimeOffset.Now - timeline.LastUpdatedTime).TotalSeconds;
-            var index = Lyrics.IndexAt(_lyricLines, position + LyricOffsets.Get(_lyricKey?.Split('|')[0] ?? "", _lyricKey?.Split('|').ElementAtOrDefault(1) ?? "") + 0.25);
-            if (index >= 0 && _lyricLines[index].Text.Length > 0) _song.Text = "♪ " + _lyricLines[index].Text;
-        }
-        catch (Exception ex) when (ex is COMException or InvalidOperationException) { }
+        var index = Lyrics.IndexAt(_lyricLines, LyricClock.LineTime(LyricClock.Now(_session), LyricOffsets.Get(_lyricTitle ?? "", _lyricArtist ?? "")));
+        if (index >= 0 && _lyricLines[index].Text.Length > 0) _song.Text = "♪ " + _lyricLines[index].Text;
     }
 
     private string UiNothing() => _app.T("Nothing playing", "لا شيء قيد التشغيل");
