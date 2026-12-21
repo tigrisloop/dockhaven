@@ -46,7 +46,7 @@ internal static partial class Checks
             await Task.Delay(1500);
             var dock = app.FeatureDock ?? throw new InvalidOperationException("The full dock did not start.");
             if (dock.ReservedStrip is not { } strip)
-                throw new InvalidOperationException($"The full dock on the {edge} edge reserved nothing (it is not hiding itself): a maximized window would run under it.");
+                throw new InvalidOperationException($"The full dock on the {edge} edge reserved nothing (it is not hiding itself): a maximized window would run under it. [{dock.StripReason()}]");
             var surface = dock.SurfaceBounds();
             if (surface.X < strip.X - 4 || surface.Y < strip.Y - 4 || surface.X + surface.Width > strip.X + strip.Width + 4 || surface.Y + surface.Height > strip.Y + strip.Height + 4)
                 throw new InvalidOperationException($"The full dock's surface ({Describe(surface)}) is not inside its strip ({Describe(strip)}) on the {edge} edge.");

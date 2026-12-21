@@ -38,6 +38,9 @@ public partial class MainWindow
         _dockStrip.Update(notify);
     }
 
+    /// <summary>Why the strip is (not) held: shown by the appbar check when it fails.</summary>
+    internal string StripReason() => $"source={_source is not null}, session={_replacementSession is not null}, wanted={_replacementWanted}, visible={IsVisible}, autoHide={_preferences.Current.AutoHide}, depth={DockSurface.ActualHeight + DockSurface.Margin.Bottom}, reservation={_dockStrip is not null}";
+
     private AppBarReservation.Spec? DockStripSpec()
     {
         // The taskbar session reserves for itself (and while it waits for Explorer the dock keeps to the work area as before).
@@ -45,7 +48,7 @@ public partial class MainWindow
         if (!AppBarReservation.ShouldReserve(_preferences.Current.AutoHide != AutoHideMode.Disabled, shown: true)) return null;
         var primary = Displays.Read().FirstOrDefault(display => display.Primary);
         if (primary.Handle == 0 || !Displays.TryGetAreas(primary.Handle, out var monitor, out _)) return null;
-        var depth = DockSurface.Height + DockSurface.Margin.Bottom;
+        var depth = DockSurface.ActualHeight + DockSurface.Margin.Bottom; // ActualHeight: Height is NaN unless the dock was sized by code
         if (double.IsNaN(depth) || depth <= 0) return null;
         var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
         return new AppBarReservation.Spec(ToScreenEdge(Edge), monitor, (int)Math.Ceiling(depth * scale));
