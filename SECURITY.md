@@ -15,7 +15,7 @@ Report it privately through GitHub: **Security → Report a vulnerability** on t
 
 - No telemetry, no account, no background uploads.
 - Network use: Open-Meteo, MET Norway and Aladhan (weather and prayer times), place-name lookup, and GitHub (update checks and downloads; see "Updates" below), frankfurter.app (currency rates while that widget is shown) and LRCLIB (song title and artist, only after lyrics are allowed). A low-level keyboard hook that sees only Print Screen and Win+Shift+S runs only while live glass is on and the dock can be hidden from screen capture; live glass is on by default (Glass theme, Full quality, no battery saver), so by default the hook is installed. It reads the key code only, stores nothing and blocks nothing; its only job is to show the dock in screenshots.
-- It installs a low-level keyboard hook only for Alt+Tab (when the 3D switcher is on) and the volume keys; keystrokes are never stored or sent anywhere.
+- Low-level keyboard hooks exist only for Alt+Tab (when the 3D switcher is on), the volume keys and, while live glass is on, Print Screen and Win+Shift+S (see above); keystrokes are never stored or sent anywhere.
 - Settings are stored in `%LOCALAPPDATA%\Dockhaven`.
 - Clicking a Windows notification opens its protocol link only for ordinary schemes. Links that run diagnostics, install packages, open remote Office files, search or file paths are refused (`NotificationLinkPolicy`).
 - A restored settings backup is checked, stripped of commands, and written beside the real file and moved over it, so a failure never leaves a half-written file.
@@ -25,11 +25,11 @@ Report it privately through GitHub: **Security → Report a vulnerability** on t
 
 ## Updates
 
-Automatic update is on by default (turn it off in Settings, About). For an installed copy Dockhaven reads the latest release from GitHub's API, accepts only a public, non-draft, newer version of the exact asset name, and checks size (at most 256 MB) and a SHA-256 while downloading and again before setup starts.
+Automatic install is off by default (switch it on in Settings, App options); a new release is only announced. For an installed copy Dockhaven reads the latest release from GitHub's API, accepts only a public, non-draft, newer version of the exact asset name, and checks size (at most 256 MB) and a SHA-256 while downloading and again before setup starts.
 
-What that proves: the file is the one GitHub lists for that release, unchanged in transit. What it does **not** prove: who published it. The checksum comes from the same release as the installer, and the installer is not code-signed (see [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md)), so anyone who can publish to the repository's releases (a stolen token, a hijacked account) can publish an installer and a matching checksum. Per-user installs would run it without a prompt; all-users installs show only Windows' administrator prompt, which names no verified publisher. If you answer No to that prompt, that version is not tried again automatically.
+What that proves: the file is the one GitHub lists for that release, unchanged in transit. What it does **not** prove: who published it. The checksum comes from the same release as the installer, and the installer is not code-signed (see [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md)), so anyone who can publish to the repository's releases (a stolen token, a hijacked account) can publish an installer and a matching checksum. With automatic install on, per-user installs run it without a prompt; all-users installs show only Windows' administrator prompt, which names no verified publisher. If you answer No to that prompt, that version is not tried again automatically.
 
-Dockhaven does not check an Authenticode signature yet. A check that accepts unsigned files adds nothing against this attack, and requiring a signature before there is one would block every update, so signature pinning will arrive together with code signing. Until then: protect the GitHub account (two-factor sign-in), and turn automatic update off if you cannot accept this risk.
+Dockhaven does not check an Authenticode signature yet. A check that accepts unsigned files adds nothing against this attack, and requiring a signature before there is one would block every update, so signature pinning will arrive together with code signing. Until then: protect the GitHub account (two-factor sign-in), and keep automatic install off if you cannot accept this risk.
 
 ## MCP server (1.1.9)
 

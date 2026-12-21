@@ -106,11 +106,11 @@ public class FixesSecurityTests
     }
 
     [Fact]
-    public void AutoUpdateKeepsASavedFalseAndDefaultsToOnWhenTheFileNeverSaid()
+    public void AutoUpdateKeepsASavedChoiceAndDefaultsToOffWhenTheFileNeverSaid()
     {
         Assert.False(Preferences.Parse("""{ "Size": 40, "AutoUpdate": false }""")!.AutoUpdate);
-        Assert.True(Preferences.Parse("""{ "Size": 40 }""")!.AutoUpdate);
-        Assert.True(Preferences.Parse("""{ "Size": 40, "AutoUpdate": true }""")!.AutoUpdate);
+        Assert.False(Preferences.Parse("""{ "Size": 40 }""")!.AutoUpdate);                      // never said: the conservative default
+        Assert.True(Preferences.Parse("""{ "Size": 40, "AutoUpdate": true }""")!.AutoUpdate);   // a saved "on" (this PC's file) stays on
     }
 
     // ---- S-05 / R05 / S-11: folders and images that would contact another PC ---------------------------
@@ -326,8 +326,8 @@ public class FixesSecurityTests
 
     [Theory]
     [InlineData("settings.json", "{\"Size\":4")]
-    [InlineData("desktop-widgets.json", "[1,2]")]
-    [InlineData("launchpad.json", "null")]
+    [InlineData("feature-settings.json", "null")]
+    [InlineData("launchpad.json", "{\"Items\":[")]
     public void AMalformedFileStopsTheExportAndNeverReplacesAnOlderBackup(string name, string content)
     {
         var folder = NewFolder();
@@ -338,6 +338,19 @@ public class FixesSecurityTests
             File.WriteAllText(Path.Combine(folder.FullName, name), content);
             Assert.Throws<InvalidDataException>(() => SettingsBackup.Export(folder.FullName, zip));
             Assert.Equal("older backup", File.ReadAllText(zip));
+        }
+        finally { folder.Delete(true); }
+    }
+
+    [Fact]
+    public void AnUnusualButValidLaunchpadOrDesktopFileDoesNotStopTheExport()
+    {
+        var folder = NewFolder();
+        try
+        {
+            File.WriteAllText(Path.Combine(folder.FullName, "desktop-widgets.json"), "[1,2]");
+            File.WriteAllText(Path.Combine(folder.FullName, "launchpad.json"), """{ "Items": [ { "Name": "A", "Id": "x" } ] }""");
+            Assert.Equal(2, SettingsBackup.Export(folder.FullName, Path.Combine(folder.FullName, "b.zip")));
         }
         finally { folder.Delete(true); }
     }
@@ -366,7 +379,7 @@ public class FixesSecurityTests
         Assert.False(Preferences.Parse(samples["1.1.7"])!.AutoUpdate);   // a saved "off" stays off
         Assert.False(Preferences.Parse(samples["1.1.8"])!.AutoUpdate);
         Assert.Equal("Amarah", Preferences.Parse(samples["1.1.8"])!.PrayerCity);
-        Assert.True(Preferences.Parse(samples["1.1.9"])!.AutoUpdate);    // a file that never said gets the new default (on)
+        Assert.False(Preferences.Parse(samples["1.1.9"])!.AutoUpdate);   // a file that never said gets the default (off)
         Assert.Equal(36, Preferences.Parse(samples["1.1.9"])!.Size);
         Preferences.Parse("""{ "Hour12": false }""");                    // leave the process-wide clock format as it was
     }

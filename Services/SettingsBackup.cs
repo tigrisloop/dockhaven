@@ -41,10 +41,19 @@ internal static class SettingsBackup
     {
         try
         {
-            if (System.Text.Json.Nodes.JsonNode.Parse(source) is not System.Text.Json.Nodes.JsonObject root)
-                throw new InvalidDataException(fileName + " is not a JSON object.");
-            Scrub(root);
-            return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+            using var memory = new MemoryStream();
+            source.CopyTo(memory);
+            var original = memory.ToArray();
+            var node = System.Text.Json.Nodes.JsonNode.Parse(original);
+            // The feature settings have always had to be an object. The other files are only checked for valid JSON: a list or a
+            // value there is passed on as it is (a list is scrubbed), so an unusual file never stops the whole export.
+            if (node is System.Text.Json.Nodes.JsonObject or System.Text.Json.Nodes.JsonArray)
+            {
+                Scrub(node);
+                return System.Text.Encoding.UTF8.GetBytes(node.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+            }
+            if (fileName == "feature-settings.json") throw new InvalidDataException(fileName + " is not a JSON object.");
+            return original;
         }
         catch (JsonException ex) { throw new InvalidDataException(fileName + " could not be read safely.", ex); }
     }

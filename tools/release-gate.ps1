@@ -68,9 +68,10 @@ if ($Full) {
     # last line must name the suite: "(full suite)" for the whole run, "(only <mode>)" for a DOCKHAVEN_CHECK_ONLY mode. Every
     # DOCKHAVEN_CHECK_ONLY / DOCKHAVEN_SKIP_* variable of this shell is hidden from the child, then only the asked ones are set.
     function Invoke-Check($name, $mode, $skips) {
-        $report = Join-Path $logs "check-$name-report.txt"
+        $safe = $name -replace '[^A-Za-z0-9_-]', '-'   # "check:appbars" is a step name, not a file name (a colon is not allowed in one)
+        $report = Join-Path $logs "check-$safe-report.txt"
         if (Test-Path $report) { Remove-Item -Force $report }
-        $data = Join-Path $logs "localappdata-$name"
+        $data = Join-Path $logs "localappdata-$safe"
         if (Test-Path $data) { Remove-Item -Recurse -Force $data }
         New-Item -ItemType Directory -Force $data | Out-Null
         $saved = @{}
@@ -82,6 +83,7 @@ if ($Full) {
             if ($mode) { $env:DOCKHAVEN_CHECK_ONLY = $mode }
             foreach ($k in $skips) { [Environment]::SetEnvironmentVariable("DOCKHAVEN_SKIP_$($k.ToUpperInvariant())", '1') }
             $proc = Start-Process $exe -ArgumentList "--check `"$report`"" -PassThru
+            $null = $proc.Handle   # Windows PowerShell 5.1: without this the exit code reads back empty after the process ended
             if (-not $proc.WaitForExit(1200000)) { $proc.Kill(); $proc.WaitForExit() }
         } finally {
             foreach ($v in $saved.Keys) { [Environment]::SetEnvironmentVariable($v, $saved[$v]) }

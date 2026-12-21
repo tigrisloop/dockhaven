@@ -18,6 +18,14 @@ internal static class TestDataFolder
 
     private static readonly string Before = Fingerprint(RealFolder);
 
+    /// <summary>
+    /// The owner's real dock writes these same files when its settings change, so a changed file proves a test leak only when no dock
+    /// runs on this PC. With a dock running the comparison is skipped (and says so) instead of failing at random.
+    /// </summary>
+    internal static bool RealDockRunning => System.Diagnostics.Process.GetProcessesByName("Dockhaven").Length > 0;
+
+    private static readonly bool DockRanAtStart = RealDockRunning;
+
     /// <summary>One line per guarded file: its name and a hash of its bytes (missing files say so). Different before and after means something wrote there.</summary>
     internal static string Fingerprint(string folder) => string.Join("|", Guarded.Select(name =>
     {
@@ -41,10 +49,12 @@ internal static class TestDataFolder
         {
             try { Directory.Delete(folder, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             // A test run that changed the real settings must not end green, whatever test did it.
-            if (Fingerprint(RealFolder) != Before)
+            if (DockRanAtStart || RealDockRunning)
+                Console.Error.WriteLine("Dockhaven test run: a dock is running on this PC, so the real settings files were not compared.");
+            else if (Fingerprint(RealFolder) != Before)
             {
                 Console.Error.WriteLine("DOCKHAVEN TEST RUN CHANGED THE REAL SETTINGS in " + RealFolder + ". A test or the code under test bypassed DataFolder.");
-                Environment.ExitCode = 1;
+                Environment.ExitCode = 1;   // not verified to change the verdict of "dotnet test"; the message above and the test below are the evidence
             }
         };
     }
@@ -62,8 +72,12 @@ public class TestDataFolderTests
     }
 
     [Fact]
-    public void TheRealSettingsFilesAreUntouchedSoFar() =>
+    public void TheRealSettingsFilesAreUntouchedSoFar()
+    {
+        // With the owner's dock running its own writes would look like a leak: compare only when no dock runs.
+        if (TestDataFolder.RealDockRunning) return;
         Assert.Equal(TestDataFolderBefore(), TestDataFolder.Fingerprint(TestDataFolder.RealFolder));
+    }
 
     // The fingerprint taken before any test ran (read through reflection so the field can stay private).
     private static string TestDataFolderBefore() =>
