@@ -29,6 +29,8 @@ internal static partial class Checks
         if (!StandbyWindow.IsOpen) throw new InvalidOperationException("Standby did not stay open.");
         StandbyWindow.Toggle();
         await Task.Delay(300);
+        if (StandbyWindow.IsOpen) throw new InvalidOperationException("Standby did not close.");
+        if (Application.Current.Windows.OfType<StandbyWindow>().Any()) throw new InvalidOperationException("A closed Standby window is still registered with the application.");
         log.WriteLine("PASS Standby opens and closes.");
 
         var temp = Directory.CreateTempSubdirectory("dh-newui");

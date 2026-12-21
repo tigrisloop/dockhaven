@@ -1,6 +1,9 @@
-# Release gate. -Quick: build, tests, languages. -Full: adds warnings, publish, --check, updater, installer, perf, clean tree.
-# One line per step (PASS/FAIL/SKIPPED). Full logs in artifacts/gate/. Exit 1 on any FAIL.
-param([switch]$Quick, [switch]$Full)
+# Release gate. -Quick: build, tests, languages. -Full: adds warnings, publish, --check (full suite plus the named real-window modes),
+# updater, installer, perf, clean tree.
+# One line per step (PASS / FAIL / INCOMPLETE). Full logs in artifacts/gate/.
+# Exit 1 on any FAIL. Exit 2 when nothing failed but a required step did not run or ran narrower than asked (INCOMPLETE): that is NOT a pass.
+# -AllowSkip transfers,clickthrough,lens  runs --check with those known-flaky parts skipped; the gate then ends INCOMPLETE, never PASS.
+param([switch]$Quick, [switch]$Full, [string[]]$AllowSkip = @())
 $ErrorActionPreference = 'Continue'
 if (-not ($Quick -or $Full)) { $Quick = $true }
 $root = Split-Path -Parent $PSScriptRoot
@@ -8,9 +11,11 @@ Set-Location $root
 $logs = Join-Path $root 'artifacts/gate'
 New-Item -ItemType Directory -Force $logs | Out-Null
 $script:failed = $false
+$script:incomplete = $false
 
 function Report($name, $state, $note = '') {
     if ($state -eq 'FAIL') { $script:failed = $true }
+    if ($state -eq 'INCOMPLETE') { $script:incomplete = $true }
     "{0,-8} {1}{2}" -f $state, $name, $(if ($note) { " - $note" } else { '' })
 }
 function Run($name, $log, [scriptblock]$cmd) {
@@ -59,49 +64,80 @@ if ($Full) {
     $pubOk = ($p.Code -eq 0) -and (Test-Path $exe)
     Report 'publish' $(if ($pubOk) { 'PASS' } else { 'FAIL' }) $(if ($pubOk) { '{0:N1} MB' -f ((Get-ChildItem $pub -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) } else { $p.Path })
 
-    if ($pubOk -and $dockRunning) { foreach ($s in 'check', 'updater', 'perf') { Report $s 'SKIPPED' 'Dockhaven is running (single instance): close it first' } }
-    elseif ($pubOk) {
-        # 6 --check with an isolated data folder (never the real dock's settings)
-        $data = Join-Path $logs 'localappdata'
+    # One --check run. The report is deleted first (a report from an older run must never count), the exit code must be 0, and the
+    # last line must name the suite: "(full suite)" for the whole run, "(only <mode>)" for a DOCKHAVEN_CHECK_ONLY mode. Every
+    # DOCKHAVEN_CHECK_ONLY / DOCKHAVEN_SKIP_* variable of this shell is hidden from the child, then only the asked ones are set.
+    function Invoke-Check($name, $mode, $skips) {
+        $report = Join-Path $logs "check-$name-report.txt"
+        if (Test-Path $report) { Remove-Item -Force $report }
+        $data = Join-Path $logs "localappdata-$name"
         if (Test-Path $data) { Remove-Item -Recurse -Force $data }
         New-Item -ItemType Directory -Force $data | Out-Null
-        $report = Join-Path $logs 'check-report.txt'
-        $old = $env:DOCKHAVEN_DATA; $env:DOCKHAVEN_DATA = $data
-        $proc = Start-Process $exe -ArgumentList "--check `"$report`"" -PassThru
-        if (-not $proc.WaitForExit(1200000)) { $proc.Kill() }
-        $env:DOCKHAVEN_DATA = $old
+        $saved = @{}
+        foreach ($v in 'DOCKHAVEN_DATA', 'DOCKHAVEN_CHECK_ONLY', 'DOCKHAVEN_SKIP_TRANSFERS', 'DOCKHAVEN_SKIP_CLICKTHROUGH', 'DOCKHAVEN_SKIP_LENS') {
+            $saved[$v] = [Environment]::GetEnvironmentVariable($v); [Environment]::SetEnvironmentVariable($v, $null)
+        }
+        try {
+            $env:DOCKHAVEN_DATA = $data
+            if ($mode) { $env:DOCKHAVEN_CHECK_ONLY = $mode }
+            foreach ($k in $skips) { [Environment]::SetEnvironmentVariable("DOCKHAVEN_SKIP_$($k.ToUpperInvariant())", '1') }
+            $proc = Start-Process $exe -ArgumentList "--check `"$report`"" -PassThru
+            if (-not $proc.WaitForExit(1200000)) { $proc.Kill(); $proc.WaitForExit() }
+        } finally {
+            foreach ($v in $saved.Keys) { [Environment]::SetEnvironmentVariable($v, $saved[$v]) }
+        }
         $rt = if (Test-Path $report) { Get-Content -Raw $report } else { '' }
-        if ($rt -match 'PASS all checks') {
-            $skips = ([regex]::Matches($rt, '(?m)^SKIP')).Count
-            Report 'check' 'PASS' "$skips skipped (internet or devices); $report"
-        } else { Report 'check' 'FAIL' $report }
+        $want = if ($mode) { "PASS all checks \(only $mode\)\." } else { 'PASS all checks \(full suite\)\.' }
+        $lastLine = ($rt -split "`r?`n" | Where-Object { $_.Trim() } | Select-Object -Last 1)
+        if ($proc.ExitCode -ne 0 -or $lastLine -notmatch "^$want") { Report $name 'FAIL' "$report (exit $($proc.ExitCode))"; return }
+        $skipLines = @($rt -split "`r?`n" | Where-Object { $_ -match '^SKIP' })
+        $names = ($skipLines | ForEach-Object { ($_ -replace '\s*\(.*$', '') }) -join '; '
+        # A skip switched on by an environment variable, or any skip in a named real-window mode, means a required part did not run.
+        $required = @($skipLines | Where-Object { $mode -or $_ -match 'DOCKHAVEN_SKIP_' })
+        if ($skips.Count -gt 0 -or $required.Count -gt 0) { Report $name 'INCOMPLETE' "$($skipLines.Count) skipped: $names; $report" }
+        else { Report $name 'PASS' $(if ($skipLines.Count) { "$($skipLines.Count) skipped (internet or devices): $names; $report" } else { $report }) }
+    }
+
+    if ($pubOk -and $dockRunning) {
+        foreach ($s in 'check', 'check:appbars', 'check:clocklooks', 'check:newui', 'check:docklayout', 'updater', 'perf') {
+            Report $s 'INCOMPLETE' 'Dockhaven is running (single instance): close it first'
+        }
+    }
+    if ($pubOk -and -not $dockRunning) {
+        # 6 --check with an isolated data folder (never the real dock's settings): the full suite, then the real-window modes the
+        # default run does not include.
+        Invoke-Check 'check' $null $AllowSkip
+        foreach ($mode in 'appbars', 'clocklooks', 'newui', 'docklayout') { Invoke-Check "check:$mode" $mode @() }
 
         # 7 updater checks
         $ur = Join-Path $logs 'updater-check.txt'
+        if (Test-Path $ur) { Remove-Item -Force $ur }
         $u = Start-Process $exe -ArgumentList "--check-updater `"$ur`"" -PassThru -Wait
         $ut = if (Test-Path $ur) { Get-Content -Raw $ur } else { '' }
         Report 'updater' $(if ($u.ExitCode -eq 0 -and $ut -match 'PASS release updater') { 'PASS' } else { 'FAIL' }) $(if ($u.ExitCode) { $ur })
-
-        # 8 installer
+    }
+    if ($pubOk) {
+        # 8 installer (needs the published folder only, not the dock's single-instance slot)
         $iscc = @("${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe", "$env:LOCALAPPDATA/Programs/Inno Setup 6/ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
-        if (-not $iscc) { Report 'installer' 'SKIPPED' 'ISCC not installed' }
+        if (-not $iscc) { Report 'installer' 'INCOMPLETE' 'ISCC not installed' }
         else {
             $ver = ([xml](Get-Content Dockhaven.csproj -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
             $out = Join-Path $logs 'installer'
+            if (Test-Path $out) { Remove-Item -Recurse -Force $out }
             # Abbas chose the offline setup: the self-contained build, no runtime step (SelfContained). The framework-dependent setup is the same script without the define.
             $i = Run 'installer' 'installer.log' { & $iscc "/DAppVersion=$ver" /DSelfContained=1 "/DSourceDir=$pub" "/DOutDir=$out" installer/Dockhaven.iss }
             $setup = Join-Path $out "Dockhaven-Setup-$ver.exe"
             Report 'installer' $(if ($i.Code -eq 0 -and (Test-Path $setup)) { 'PASS' } else { 'FAIL' }) $(if (Test-Path $setup) { '{0:N1} MB' -f ((Get-Item $setup).Length / 1MB) } else { $i.Path })
         }
-
-        # 9 perf budget
-        if (-not (Test-Path (Join-Path $root 'docs/baseline/budget.json'))) { Report 'perf' 'SKIPPED' 'no docs/baseline/budget.json yet' }
+        # 9 perf budget (needs the dock closed too)
+        if ($dockRunning) { }
+        elseif (-not (Test-Path (Join-Path $root 'docs/baseline/budget.json'))) { Report 'perf' 'INCOMPLETE' 'no docs/baseline/budget.json yet' }
         else {
             $pf = Run 'perf' 'perf.log' { powershell -NoProfile -ExecutionPolicy Bypass -File tools/perf-probe.ps1 -Compare -PublishDir $pub }
             Report 'perf' $(if ($pf.Code -eq 0) { 'PASS' } else { 'FAIL' }) $pf.Path
         }
     } else {
-        foreach ($s in 'check', 'updater', 'installer', 'perf') { Report $s 'SKIPPED' 'publish failed' }
+        foreach ($s in 'check', 'check:appbars', 'check:clocklooks', 'check:newui', 'check:docklayout', 'updater', 'installer', 'perf') { Report $s 'FAIL' 'publish failed' }
     }
 
     # 10 clean tree
@@ -109,4 +145,7 @@ if ($Full) {
     Report 'clean tree' $(if ($dirty) { 'FAIL' } else { 'PASS' }) $(if ($dirty) { "$(@($dirty).Count) changed files" })
 }
 
-if ($script:failed) { exit 1 } else { exit 0 }
+if ($script:failed) { Write-Output 'GATE FAIL'; exit 1 }
+if ($script:incomplete) { Write-Output 'GATE INCOMPLETE: a required step did not run, or ran narrower than asked. This is not a pass.'; exit 2 }
+Write-Output 'GATE PASS'
+exit 0

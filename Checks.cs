@@ -23,7 +23,7 @@ internal static partial class Checks
             app.Change(() => app.Prefs.Arabic = true);
             await Task.Delay(1500);
             await CheckShots(app, shotDock, log, "ar");
-            log.WriteLine("PASS all checks.");
+            log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
             return;
         }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "icons")
@@ -31,26 +31,26 @@ internal static partial class Checks
             app.Change(() => app.Prefs.AdvancedDock = true);
             await Task.Delay(1500);
             CheckIconPack(app, app.FeatureDock ?? throw new InvalidOperationException("Full-feature dock was not created."), log);
-            log.WriteLine("PASS all checks.");
+            log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
             return;
         }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "settings")
         {
             await CheckSettingsDesign(app, log, Path.GetDirectoryName(report)!);
-            log.WriteLine("PASS all checks.");
+            log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
             return;
         }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "hotcorners")
         {
             await CheckHotCorners(app, log);
-            log.WriteLine("PASS all checks.");
+            log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
             return;
         }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "switcher")
         {
             CheckAltTabRules(log);
             await CheckAltTab(app, log);
-            log.WriteLine("PASS all checks.");
+            log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
             return;
         }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "dockglass")
@@ -60,13 +60,13 @@ internal static partial class Checks
             var dock = app.FeatureDock ?? throw new InvalidOperationException("The full dock did not start.");
             await CheckStableDockGlass(app, dock, log);
             await CheckLensGlass(app, dock, log);
-            log.WriteLine("PASS all checks.");
+            log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
             return;
         }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "clocklooks")
         {
             await CheckClockLooks(app, log, Path.GetDirectoryName(report)!);
-            log.WriteLine("PASS all checks.");
+            log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
             return;
         }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "newui")
@@ -74,7 +74,7 @@ internal static partial class Checks
             app.Change(() => app.Prefs.AdvancedDock = true);
             await Task.Delay(1000);
             await CheckNewUi(app, log);
-            log.WriteLine("PASS all checks.");
+            log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
             return;
         }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "appbars")
@@ -82,13 +82,13 @@ internal static partial class Checks
             app.Change(() => app.Prefs.AdvancedDock = false);
             await Task.Delay(1500);
             await CheckAppBars(app, log);
-            log.WriteLine("PASS all checks.");
+            log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
             return;
         }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "docklayout")
         {
             await CheckDockLayouts(app, log);
-            log.WriteLine("PASS all checks.");
+            log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
             return;
         }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "compatibility")
@@ -99,7 +99,7 @@ internal static partial class Checks
             timeFormatSettings.Show();
             try { await CheckTimeFormatFocus(timeFormatSettings, log); }
             finally { timeFormatSettings.CloseForShutdown(); }
-            log.WriteLine("PASS all checks.");
+            log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
             return;
         }
         var resourceSample = ResourceSample.Measure(TimeSpan.FromSeconds(60), CancellationToken.None);
@@ -260,7 +260,8 @@ internal static partial class Checks
             await Task.Delay(500);
             await CheckShots(app, shotsDock, log, app.Prefs.Arabic ? "ar" : "en");
         }
-        log.WriteLine("PASS all checks.");
+        // The release gate looks for this exact line: a narrower run (DOCKHAVEN_CHECK_ONLY) ends with "(only <name>)" instead.
+        log.WriteLine("PASS all checks (full suite).");
     }
 
     private static T? Find<T>(DependencyObject root) where T : DependencyObject
