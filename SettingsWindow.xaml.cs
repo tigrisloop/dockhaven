@@ -359,6 +359,7 @@ public partial class SettingsWindow : Window
             LiveWallpaper = Pick(LiveWallpaperToggle.IsChecked == true, shown.LiveWallpaper, now.LiveWallpaper),
             LiveWallpaperPath = _pendingWallpaper ?? now.LiveWallpaperPath,
             ShowLyrics = Pick(LyricsToggle.IsChecked == true, shown.ShowLyrics, now.ShowLyrics),
+            LyricsAsked = now.LyricsAsked || LyricsToggle.IsChecked == true, // switching it on asked the question first (LyricsToggle_Click)
             ThemeBySun = Pick(ThemeBySunToggle.IsChecked == true, shown.ThemeBySun, now.ThemeBySun),
             ScreenTextHotkey = Pick(ScreenTextHotkeyToggle.IsChecked == true, shown.ScreenTextHotkey, now.ScreenTextHotkey),
             ColorPickerHotkey = Pick(ColorPickerHotkeyToggle.IsChecked == true, shown.ColorPickerHotkey, now.ColorPickerHotkey),

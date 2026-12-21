@@ -188,6 +188,8 @@ public sealed record DockSettings(
     bool LyricsAsked = true,
     // The line being sung also shows in the island (instead of the artist) while music plays. Off by default.
     bool IslandLyric = false,
+    // LRCLIB's optional public Lrclib-App-Id header (letters, digits, dot, dash, underscore). Empty by default; never an API key. Kept local: a backup does not carry it.
+    string LrclibAppId = "",
     // Music card and music desktop widget: "card" (the cover), "vinyl" (a spinning record) or "cassette" (turning reels).
     string PlayerLook = "card",
     // How a window opens from, and closes into, its dock tile: genie, zoom, fade, slide, flip or ripple.

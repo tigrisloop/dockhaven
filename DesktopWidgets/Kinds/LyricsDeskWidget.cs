@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Dockhaven.Services;
 
 namespace Dockhaven.DesktopWidgets.Kinds;
@@ -15,8 +16,13 @@ internal sealed class LyricsDeskWidget : DeskWidget
     private Lyrics.Line[] _lines = [];
     private (string Title, string Artist, string Album)? _song;
     private int _request, _active = -1;
+    private bool _attached, _listening;
+    private double _offset;
+    private DispatcherTimer? _timer;
 
-    public override TimeSpan? Interval => TimeSpan.FromMilliseconds(350);
+    // The widget keeps its own timer, and only while it is on screen AND lyrics are on: the host starts its timer from this
+    // property only when the widget goes live, so a switch of the lyrics setting is followed in SettingsChanged instead.
+    public override TimeSpan? Interval => null;
 
     public override FrameworkElement Build()
     {
@@ -44,22 +50,57 @@ internal sealed class LyricsDeskWidget : DeskWidget
 
     protected override void OnAttach()
     {
-        MediaHub.Instance.Subscribe(Tick);
-        Tick();
+        _attached = true;
+        Sync();
     }
 
     protected override void OnDetach()
     {
-        MediaHub.Instance.Unsubscribe(Tick);
+        _attached = false;
+        Sync();
+        Reset();
+    }
+
+    /// <summary>The lyrics setting changed (the dock calls this after it applies the settings): start or stop listening.</summary>
+    public override void SettingsChanged() => Sync();
+
+    /// <summary>Listening (the media subscription and the timer) exists only while the widget is shown and lyrics are on.</summary>
+    private void Sync()
+    {
+        var want = _attached && Lyrics.Enabled;
+        if (want == _listening) return;
+        _listening = want;
+        if (want)
+        {
+            MediaHub.Instance.Subscribe(Tick);
+            _timer ??= new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(350) };
+            _timer.Tick -= TimerTick;
+            _timer.Tick += TimerTick;
+            _timer.Start();
+            Tick();
+        }
+        else
+        {
+            MediaHub.Instance.Unsubscribe(Tick);
+            _timer?.Stop();
+            Reset();
+        }
+    }
+
+    private void TimerTick(object? sender, EventArgs e) => Tick();
+
+    private void Reset()
+    {
         _request++;
         _song = null;
         _lines = [];
         _active = -1;
-        ShowStatus(UiText.Get("MediaLyricsNone"));
+        if (_body is not null) ShowStatus(UiText.Get("MediaLyricsNone"));
     }
 
     public override void Tick()
     {
+        if (!_listening) return;
         var hub = MediaHub.Instance;
         var current = (hub.Title, hub.HasMedia ? hub.Art : null);
         if (_shown != current)
@@ -71,7 +112,7 @@ internal sealed class LyricsDeskWidget : DeskWidget
             _art.Content = hub.HasMedia ? MusicWidget.Art(hub.Art, 36, 6) : null;
             if (hub.HasMedia) Desk.FadeMedia(_header);
         }
-        if (!Lyrics.Enabled || !hub.HasMedia || hub.Title.Length == 0)
+        if (!hub.HasMedia || hub.Title.Length == 0)
         {
             if (_song is not null)
             {
@@ -90,15 +131,17 @@ internal sealed class LyricsDeskWidget : DeskWidget
             _song = song;
             _lines = [];
             _active = -1;
+            _offset = LyricOffsets.Get(hub.Title, hub.Artist);
             ShowStatus(UiText.Get("MediaLyricsSearching"));
-            _ = ReadAsync(song, hub.Duration.TotalSeconds, ++_request);
+            _ = ReadAsync(song, hub.Duration.TotalSeconds, hub.App, ++_request);
         }
 
-        var index = Lyrics.IndexAt(_lines, hub.LivePosition.TotalSeconds + 0.4);
+        // MediaHub.LivePosition stops moving while paused and follows a seek, so the line follows both.
+        var index = Lyrics.IndexAt(_lines, LyricClock.LineTime(hub.LivePosition.TotalSeconds, _offset, lead: 0.4));
         if (index == _active) return;
-        if (_active >= 0) ((TextBlock)_body.Children[_active]).FontWeight = FontWeights.Normal;
+        if (_active >= 0 && _active < _body.Children.Count) ((TextBlock)_body.Children[_active]).FontWeight = FontWeights.Normal;
         _active = index;
-        if (index >= 0)
+        if (index >= 0 && index < _body.Children.Count)
         {
             var line = (TextBlock)_body.Children[index];
             line.FontWeight = FontWeights.Bold;
@@ -106,14 +149,16 @@ internal sealed class LyricsDeskWidget : DeskWidget
         }
     }
 
-    private async Task ReadAsync((string Title, string Artist, string Album) song, double seconds, int request)
+    private async Task ReadAsync((string Title, string Artist, string Album) song, double seconds, string player, int request)
     {
-        var lines = await Lyrics.FindAsync(song.Title, song.Artist, song.Album, seconds);
-        if (request != _request) return;
-        _lines = lines;
+        var result = await Lyrics.LookupAsync(song.Title, song.Artist, song.Album, seconds, player);
+        if (request != _request || !_listening) return;
+        _lines = result.Lines;
         _body.Children.Clear();
-        foreach (var line in lines) _body.Children.Add(new TextBlock { Text = line.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 3) });
-        if (lines.Length == 0) ShowStatus(UiText.Get("MediaLyricsNone"));
+        foreach (var line in result.Lines) _body.Children.Add(new TextBlock { Text = line.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 3) });
+        if (result.Status == Lyrics.Status.Instrumental) ShowStatus(UiText.Get("LyricsInstrumental"));
+        else if (result.Lines.Length == 0) ShowStatus(UiText.Get("MediaLyricsNone"));
+        _active = -1;
         Tick();
     }
 
@@ -121,6 +166,13 @@ internal sealed class LyricsDeskWidget : DeskWidget
     {
         _body.Children.Clear();
         _body.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Opacity = 0.7 });
+    }
+
+    public override void Dispose()
+    {
+        _attached = false;
+        Sync();
+        base.Dispose();
     }
 }
 

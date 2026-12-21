@@ -62,7 +62,7 @@ internal static class SettingsBackup
         {
             foreach (var key in obj.Select(p => p.Key).ToList())
             {
-                if (key.Equals("Note", StringComparison.OrdinalIgnoreCase) || key.Equals("CalendarFeedUrl", StringComparison.OrdinalIgnoreCase) || key.Equals("MemoFolder", StringComparison.OrdinalIgnoreCase)) obj[key] = null;
+                if (key.Equals("Note", StringComparison.OrdinalIgnoreCase) || key.Equals("CalendarFeedUrl", StringComparison.OrdinalIgnoreCase) || key.Equals("MemoFolder", StringComparison.OrdinalIgnoreCase) || key.Equals("LrclibAppId", StringComparison.OrdinalIgnoreCase)) obj[key] = null;
                 else if (obj[key] is { } child) Scrub(child);
             }
         }
@@ -76,6 +76,36 @@ internal static class SettingsBackup
         if (System.Text.Json.Nodes.JsonNode.Parse(bytes) is not System.Text.Json.Nodes.JsonObject root) return bytes;
         foreach (var key in root.Select(p => p.Key).ToList())
             if (key.Equals("Mcp", StringComparison.OrdinalIgnoreCase) || key.Equals("AskAi", StringComparison.OrdinalIgnoreCase)) root.Remove(key);
+        return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+    }
+
+    /// <summary>
+    /// A backup somebody else made must not switch lyrics on (they send song names to LRCLIB), skip the question about it, or set the
+    /// LRCLIB app id: those three keep the value this PC has (a PC with no settings yet starts with lyrics off and not asked).
+    /// </summary>
+    internal static byte[] KeepLocalLyricsChoices(byte[] bytes, string directory)
+    {
+        if (System.Text.Json.Nodes.JsonNode.Parse(bytes) is not System.Text.Json.Nodes.JsonObject root) return bytes;
+        bool shown = false, asked = false;
+        string? appId = null;
+        try
+        {
+            var localPath = Path.Combine(directory, "feature-settings.json");
+            if (File.Exists(localPath) && System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(localPath)) is System.Text.Json.Nodes.JsonObject local)
+            {
+                // A file that already exists and does not say: lyrics on and asked (how every older version behaved).
+                shown = local.FirstOrDefault(p => p.Key.Equals("ShowLyrics", StringComparison.OrdinalIgnoreCase)).Value is not { } s || s.GetValueKind() != JsonValueKind.False;
+                asked = local.FirstOrDefault(p => p.Key.Equals("LyricsAsked", StringComparison.OrdinalIgnoreCase)).Value is not { } a || a.GetValueKind() != JsonValueKind.False;
+                appId = local.FirstOrDefault(p => p.Key.Equals("LrclibAppId", StringComparison.OrdinalIgnoreCase)).Value?.GetValueKind() == JsonValueKind.String
+                    ? local.First(p => p.Key.Equals("LrclibAppId", StringComparison.OrdinalIgnoreCase)).Value!.GetValue<string>() : null;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException) { shown = asked = false; appId = null; }
+        foreach (var key in root.Select(p => p.Key).Where(k => k.Equals("ShowLyrics", StringComparison.OrdinalIgnoreCase) || k.Equals("LyricsAsked", StringComparison.OrdinalIgnoreCase) || k.Equals("LrclibAppId", StringComparison.OrdinalIgnoreCase)).ToList())
+            root.Remove(key);
+        root["ShowLyrics"] = shown && asked;
+        root["LyricsAsked"] = asked;
+        root["LrclibAppId"] = appId ?? "";
         return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
     }
 
@@ -98,7 +128,7 @@ internal static class SettingsBackup
             if (stream.ReadByte() != -1) throw new InvalidDataException("A settings file exceeds its declared size.");
             using var _ = JsonDocument.Parse(bytes);
             // A backup is shared between people: it must never bring a command line or a script into the dock.
-            contents[name] = name == "feature-settings.json" ? WithoutOutsideAccess(ShortcutPolicy.Clean(bytes)) : ShortcutPolicy.Clean(bytes);
+            contents[name] = name == "feature-settings.json" ? KeepLocalLyricsChoices(WithoutOutsideAccess(ShortcutPolicy.Clean(bytes)), directory) : ShortcutPolicy.Clean(bytes);
         }
         if (contents.Count == 0) throw new InvalidDataException("This file holds no Dockhaven settings.");
         var safety = Path.Combine(directory, "backup-before-restore");

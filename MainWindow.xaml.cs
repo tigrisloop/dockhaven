@@ -102,7 +102,7 @@ public partial class MainWindow : Window
         _thumbnailPreview.PreviewClicked += ThumbnailPreview_PreviewClicked;
         _thumbnailPreview.CloseRequested += ThumbnailPreview_CloseRequested;
         _dockPosition = _preferences.Current.Position;
-        Lyrics.Enabled = _preferences.Current.ShowLyrics;
+        Lyrics.Enabled = LyricsConsent.Allowed(_preferences.Current);
         PowerSaver.Start(Dispatcher);
         DesktopWallpaper.Start(() => _preferences.Current);
         Dispatcher.BeginInvoke(() =>
@@ -1922,7 +1922,7 @@ public partial class MainWindow : Window
 
     private void Preferences_Changed(object? sender, EventArgs e)
     {
-        Lyrics.Enabled = _preferences.Current.ShowLyrics;
+        Lyrics.Enabled = LyricsConsent.Allowed(_preferences.Current);
         PowerSaver.Configure(_preferences.Current.BatterySaver, _preferences.Current.BatterySaverAuto);
         DesktopWallpaper.Apply(_preferences.Current);
         ApplyDockEffects();

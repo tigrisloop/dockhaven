@@ -118,18 +118,15 @@ public sealed partial class MediaWidget
     }
 
     /// <summary>
-    /// Lyrics are off on a new install: the first press of the lyrics button says where the words go and asks once. Returns true
-    /// when lyrics are on now. A "not now" is remembered (Settings still has the switch).
+    /// Lyrics are off on a new install: the first press of the lyrics button says where the words go and asks once (the same
+    /// question as the Settings switch, see <see cref="LyricsConsent"/>). Returns true when lyrics are on now. A "not now" is
+    /// remembered (Settings still has the switch).
     /// </summary>
     private bool AskForLyrics()
     {
-        if (Application.Current is not App app || app.FeaturePreferences.Current.LyricsAsked) return false;
-        var yes = GlassDialog.Confirm(UiText.Get("LyricsAskTitle"), UiText.Get("LyricsAskText"), UiText.Get("LyricsAskYes"), UiText.Get("LyricsAskNo"), defaultYes: false, owner: null);
-        var features = app.FeaturePreferences;
-        if (features.Save(features.Current with { ShowLyrics = yes, LyricsAsked = true }) is not null) return false;
-        Lyrics.Enabled = yes;
+        if (!LyricsConsent.AskOnFirstUse(owner: null)) return false;
         RefreshLyrics();
-        return yes;
+        return true;
     }
 
     /// <summary>Called whenever the card is filled: shows or hides the button, and follows a song change.</summary>
@@ -164,20 +161,8 @@ public sealed partial class MediaWidget
         else if (!showing && _lyricTimer.IsEnabled) _lyricTimer.Stop();
     }
 
-    private double SongPosition()
-    {
-        try
-        {
-            if (_session?.GetTimelineProperties() is { } timeline)
-            {
-                var position = (timeline.Position - timeline.StartTime).TotalSeconds;
-                if (_playing) position += (DateTimeOffset.Now - timeline.LastUpdatedTime).TotalSeconds;
-                return Math.Max(0, position);
-            }
-        }
-        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException) { }
-        return 0;
-    }
+    /// <summary>Seconds into the song: a seek moves it, a pause stops it (see <see cref="LyricClock"/>).</summary>
+    private double SongPosition() => LyricClock.Now(_session);
 
     private void MoveOffset(double by)
     {
@@ -190,6 +175,18 @@ public sealed partial class MediaWidget
     private void ShowOffset() => _offsetText!.Text = UiText.Format("LyricsOffsetValue", _lyricOffset.ToString("+0.0;-0.0;0.0", System.Globalization.CultureInfo.InvariantCulture));
 
     private async void LoadLyrics()
+    {
+        try { await LoadLyricsAsync(); }
+        catch (Exception ex)
+        {
+            // Lyrics are a nicety: whatever goes wrong while reading or drawing them never takes the dock down.
+            AppLog.Write($"Lyrics card: {ex.GetType().Name}: {ex.Message}");
+            _lyricsKey = null;
+            if (_lyricsStatus is not null) _lyricsStatus.Text = UiText.Get("MediaLyricsNone");
+        }
+    }
+
+    private async Task LoadLyricsAsync()
     {
         var title = _title.Text;
         var artist = _artist.Text;
@@ -208,15 +205,18 @@ public sealed partial class MediaWidget
         ShowOffset();
         _lyricsStatus!.Text = UiText.Get("MediaLyricsSearching");
         if (_session is null || string.IsNullOrWhiteSpace(title)) { _lyricsStatus.Text = UiText.Get("MediaLyricsNone"); return; }
-        double length = 0;
-        try { if (_session.GetTimelineProperties() is { } t) length = (t.EndTime - t.StartTime).TotalSeconds; }
-        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException) { }
-        var lines = await Lyrics.FindAsync(title, artist, _album, length);
+        var result = await Lyrics.LookupAsync(title, artist, _album, LyricClock.Length(_session), _session.SourceAppUserModelId);
         if (key != _lyricsKey) return; // another song started meanwhile
+        var lines = result.Lines;
         _lyricLines = lines;
+        if (result.Status == Lyrics.Status.Instrumental)
+        {
+            _lyricsStatus.Text = UiText.Get("LyricsInstrumental"); // an answer, not a failure: not asked again
+            return;
+        }
         if (lines.Length == 0)
         {
-            _lyricsKey = null; // look again next time (it may only have been the network)
+            _lyricsKey = null; // look again next time (it may only have been the network; a "no lyrics" answer is kept for a day, so this costs no request)
             _lyricsStatus.Text = UiText.Get("MediaLyricsNone");
             return;
         }
@@ -237,7 +237,7 @@ public sealed partial class MediaWidget
             {
                 block.Cursor = Cursors.Hand;
                 var seconds = line.Seconds;
-                block.MouseLeftButtonUp += async (_, e) => { e.Handled = true; await SeekTo(TimeSpan.FromSeconds(Math.Max(0, seconds - _lyricOffset))); };
+                block.MouseLeftButtonUp += async (_, e) => { e.Handled = true; await SeekTo(TimeSpan.FromSeconds(LyricClock.SeekTarget(seconds, _lyricOffset))); };
             }
             _lyricBlocks.Add(block);
             _lyricsList.Children.Add(block);
@@ -251,7 +251,7 @@ public sealed partial class MediaWidget
     private void FollowLyrics(double position)
     {
         if (_lyricLines.Length == 0 || _lyricLines[0].Seconds < 0) return;
-        var time = position + _lyricOffset + 0.25;
+        var time = LyricClock.LineTime(position, _lyricOffset);
         var index = Lyrics.IndexAt(_lyricLines, time);
         if (index != _lyricIndex)
         {
