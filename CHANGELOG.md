@@ -6,10 +6,9 @@
 - Theme Studio with live preview, undo and a contrast check; 8 new themes.
 - Tray icon rules (always, list only, only when it changes) and a search box in the tray card.
 - Dock spacers and separators, and running-app mark styles (dot, line, glow, dots per window, none).
-- Dock click actions for middle, Shift, Ctrl and Alt click.
-- Ramadan mode with the iftar and imsak countdown, fasting day and a dua text (opt-in).
+- Dock click actions in the code (middle-click and Shift+click open a new window); the Settings rows to choose other actions were removed before release.
+- Ramadan mode with the iftar and imsak countdown and the fasting day (opt-in). The own-dua text box was removed before release.
 - Choose your own azan file (issue 14).
-- Optional recent apps section on the dock (up to 3 closed programs).
 - `tools/release-gate.ps1`, `tools/perf-probe.ps1`, `tools/add_strings.py`, `tools/subset_fonts.py` for developers.
 - Lyrics for songs in every language (local `.lrc` first, then LRCLIB), word-by-word highlight, a one-line lyric on the music card and optionally the island, per-song timing offset, animated line changes, and clickable recent songs. New installs start with lyrics off and ask once.
 - Player looks for the music card and desktop widget: Card, Vinyl and Cassette.
@@ -24,7 +23,7 @@
 - Notifications: one-line banner style, quiet mode (Control Center, dock menu, Quick Search, optional Alt+Shift+Q, schedule, automatic in full screen), hide message text, a moon on the island.
 - Standby screen with the clock, weather, next prayer, now playing and the lyric line; optional shortcut and optional automatic start when charging and idle.
 - Clock looks: flip, glass analog, neon, Arabic digits, progress ring, minimal and retro LCD, with color, size, font and shadow.
-- Automatic updates are on by default, also for all-users installs.
+- Automatic updates are on by default, also for all-users installs (Windows asks for approval; a declined prompt is remembered for that version). The installer is checked by the SHA-256 GitHub lists for the same release; it is not code-signed.
 
 ### Changed after testing
 - Settings: the Quick Search web keywords box was removed (g, yt and w still work), "Reset settings" moved to About, and the glass quality choice was removed (always Full Glass; solid only with transparency off, high contrast or the battery saver). "Add widgets…" left the dock menu.
@@ -35,7 +34,6 @@
 - GoldenGate and GoldenGateDark follow the effective theme across the dock and app surfaces. The full-color app art is deduplicated and includes the Start icon, with Big Sur as a fallback and custom icons taking precedence. Unmatched app artwork uses transparent edges.
 - Added a Shutdown widget, Cast and Project shortcuts, paired Bluetooth status, direct weather-city controls, and desktop-widget resizing. Updated dock clocks, brightness dragging, desktop music and lyrics, and glass Settings with a language dropdown and WallpapersWide links. Built-in generated wallpaper scenes were removed.
 - The Start menu opens on all apps; Back shows the pinned ones.
-- Recent apps can be removed one by one from the icon's right-click menu.
 - Tests, the self-check and the performance probe run on their own data folder (`DOCKHAVEN_DATA`); before, they overwrote the real settings.
 
 ### Lighter
