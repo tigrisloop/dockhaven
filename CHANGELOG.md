@@ -23,7 +23,7 @@
 - Notifications: one-line banner style, quiet mode (Control Center, dock menu, Quick Search, optional Alt+Shift+Q, schedule, automatic in full screen), hide message text, a moon on the island.
 - Standby screen with the clock, weather, next prayer, now playing and the lyric line; optional shortcut and optional automatic start when charging and idle.
 - Clock looks: flip, glass analog, neon, Arabic digits, progress ring, minimal and retro LCD, with color, size, font and shadow.
-- Optional automatic updates, also for all-users installs (off unless you switch them on; Windows asks for approval and a declined prompt is remembered for that version). The installer is checked by the SHA-256 GitHub lists for the same release; it is not code-signed.
+- Optional automatic updates, also for all-users installs (on by default, switch off in About; Windows asks for approval and a declined prompt is remembered for that version). The installer is checked by the SHA-256 GitHub lists for the same release; it is not code-signed.
 
 ### Changed after testing
 - Settings: the Quick Search web keywords box was removed (g, yt and w still work), "Reset settings" moved to About, and the glass quality choice was removed (always Full Glass; solid only with transparency off, high contrast or the battery saver). "Add widgets…" left the dock menu.

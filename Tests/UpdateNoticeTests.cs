@@ -9,7 +9,7 @@ public class UpdateNoticeTests
     {
         var prefs = new Preferences();
         Assert.True(prefs.UpdateNotify);
-        Assert.False(prefs.AutoUpdate);   // the installer is unsigned: a new release is announced, installing it is the person's choice
+        Assert.True(prefs.AutoUpdate);   // automatic install is on by default (the owner asked for it); the About switch turns it off
     }
 
     [Fact]

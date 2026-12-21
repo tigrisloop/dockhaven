@@ -27,7 +27,7 @@ Report it privately through GitHub: **Security → Report a vulnerability** on t
 
 ## Updates
 
-Automatic install is off by default (switch it on in Settings, App options); a new release is only announced. For an installed copy Dockhaven reads the latest release from GitHub's API, accepts only a public, non-draft, newer version of the exact asset name, and checks size (at most 256 MB) and a SHA-256 while downloading and again before setup starts.
+Automatic install is on by default for every install, per-user and all-users (switch it off in Settings, App options, or About). The installer is not code-signed, so the SHA-256 check below proves integrity against GitHub's listing, not who published it. For an installed copy Dockhaven reads the latest release from GitHub's API, accepts only a public, non-draft, newer version of the exact asset name, and checks size (at most 256 MB) and a SHA-256 while downloading and again before setup starts.
 
 What that proves: the file is the one GitHub lists for that release, unchanged in transit. What it does **not** prove: who published it. The checksum comes from the same release as the installer, and the installer is not code-signed (see [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md)), so anyone who can publish to the repository's releases (a stolen token, a hijacked account) can publish an installer and a matching checksum. With automatic install on, per-user installs run it without a prompt; all-users installs show only Windows' administrator prompt, which names no verified publisher. If you answer No to that prompt, that version is not tried again automatically.
 

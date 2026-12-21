@@ -27,10 +27,10 @@ internal sealed class Preferences
     public bool Arabic { get; set; }
     public bool Glass { get; set; } = true;
     /// <summary>
-    /// Install new releases without asking. Off unless the person switched it on (a saved "true" stays true): the installer is not
-    /// code-signed, so a release is announced and the person decides (see SECURITY.md, "Updates").
+    /// Install new releases without asking. On by default (the owner asked for automatic install for every install); a saved "false" stays
+    /// off. The installer is not code-signed (see SECURITY.md, "Updates").
     /// </summary>
-    public bool AutoUpdate { get; set; }
+    public bool AutoUpdate { get; set; } = true;
     /// <summary>Tell the user once when a new release appears (on by default).</summary>
     public bool UpdateNotify { get; set; } = true;
     /// <summary>Newest release already announced, so each one is announced once.</summary>

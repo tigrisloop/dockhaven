@@ -106,10 +106,10 @@ public class FixesSecurityTests
     }
 
     [Fact]
-    public void AutoUpdateKeepsASavedChoiceAndDefaultsToOffWhenTheFileNeverSaid()
+    public void AutoUpdateKeepsASavedChoiceAndDefaultsToOnWhenTheFileNeverSaid()
     {
         Assert.False(Preferences.Parse("""{ "Size": 40, "AutoUpdate": false }""")!.AutoUpdate);
-        Assert.False(Preferences.Parse("""{ "Size": 40 }""")!.AutoUpdate);                      // never said: the conservative default
+        Assert.True(Preferences.Parse("""{ "Size": 40 }""")!.AutoUpdate);                      // never said: on, as the owner asked (automatic install for every install)
         Assert.True(Preferences.Parse("""{ "Size": 40, "AutoUpdate": true }""")!.AutoUpdate);   // a saved "on" (this PC's file) stays on
     }
 
@@ -379,7 +379,7 @@ public class FixesSecurityTests
         Assert.False(Preferences.Parse(samples["1.1.7"])!.AutoUpdate);   // a saved "off" stays off
         Assert.False(Preferences.Parse(samples["1.1.8"])!.AutoUpdate);
         Assert.Equal("Amarah", Preferences.Parse(samples["1.1.8"])!.PrayerCity);
-        Assert.False(Preferences.Parse(samples["1.1.9"])!.AutoUpdate);   // a file that never said gets the default (off)
+        Assert.True(Preferences.Parse(samples["1.1.9"])!.AutoUpdate);   // a file that never said gets the default (on)
         Assert.Equal(36, Preferences.Parse(samples["1.1.9"])!.Size);
         Preferences.Parse("""{ "Hour12": false }""");                    // leave the process-wide clock format as it was
     }
