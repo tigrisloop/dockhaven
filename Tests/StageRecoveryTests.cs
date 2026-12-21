@@ -33,3 +33,16 @@ public class StageRecoveryTests
         Assert.Equal(5, Assert.Single(kept).Handle);
     }
 }
+
+public class GenieRecoveryTests
+{
+    [Fact]
+    public void TheHiddenWindowJournalRoundTripsAndDropsNullEntries()
+    {
+        var json = GenieRecovery.ToJson([new GenieRecovery.Hidden(1234, 55, 0x100)]);
+        var back = Assert.Single(GenieRecovery.FromJson(json));
+        Assert.Equal((1234L, 55, 0x100), (back.Handle, back.ProcessId, back.Style));
+        Assert.Empty(GenieRecovery.FromJson("[null]"));
+        Assert.Empty(GenieRecovery.FromJson("null"));
+    }
+}

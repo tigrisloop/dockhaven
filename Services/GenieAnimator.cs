@@ -534,6 +534,7 @@ public sealed class GenieAnimator : IDisposable
     private bool TryHide(nint window, out int originalStyle)
     {
         originalStyle = GetWindowLong(window, GwlExStyle);
+        if (_disposed) return false; // an animation that wakes up after Dispose must not hide a window nobody will give back
         // Windows that are already layered manage their own alpha; leave them alone.
         if (originalStyle == 0 || (originalStyle & WsExLayered) != 0) return false;
         SetWindowLong(window, GwlExStyle, originalStyle | WsExLayered);
@@ -545,12 +546,15 @@ public sealed class GenieAnimator : IDisposable
         }
 
         _hiddenWindows[window] = originalStyle;
+        GenieRecovery.Write(_hiddenWindows); // if Dockhaven dies now, the next start gives the window back
         return true;
     }
 
     private void Reveal(nint window, int originalStyle)
     {
-        if (!_hiddenWindows.Remove(window) || !IsWindow(window)) return;
+        if (!_hiddenWindows.Remove(window)) return;
+        GenieRecovery.Write(_hiddenWindows);
+        if (!IsWindow(window)) return;
         SetLayeredWindowAttributes(window, 0, 255, LwaAlpha);
         SetWindowLong(window, GwlExStyle, originalStyle);
         RedrawWindow(window, 0, 0, RdwErase | RdwInvalidate | RdwFrame | RdwAllChildren);
