@@ -20,6 +20,14 @@ internal static partial class Checks
     private static void Field(object target, string name, object? value) =>
         (target.GetType().GetField(name, Any) ?? throw new InvalidOperationException($"{target.GetType().Name}.{name} is missing.")).SetValue(target, value);
 
+    private static void ClickButton(object target, string field)
+    {
+        var button = (System.Windows.Controls.Primitives.ButtonBase?)target.GetType().GetField(field, Any)?.GetValue(target)
+            ?? throw new InvalidOperationException($"{target.GetType().Name}.{field} is missing or not built.");
+        // RaiseEvent runs the click handlers; one that throws surfaces here and fails the check.
+        button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+    }
+
     /// <summary>Builds the new cards and panels that no other check opens: a throw in any of them would crash the dock on the first click.</summary>
     private static async Task CheckNewUi(App app, TextWriter log)
     {
@@ -56,12 +64,25 @@ internal static partial class Checks
 
         var currency = new CurrencyWidget { Current = settings };
         currency.ApplySettings(settings);
-        Field(currency, "_picking", 1);
+        Field(currency, "_card", new System.Windows.Controls.StackPanel());
         Call(currency, "Rebuild");
-        Field(currency, "_picking", 0);
-        Field(currency, "_ownRate", true);
-        Call(currency, "Rebuild");
-        log.WriteLine("PASS Currency card builds, picker and own rate.");
+        // The clicks a person makes: pick a side, choose a code, swap, open and leave the own-rate form, again and again.
+        for (var round = 0; round < 4; round++)
+        {
+            ClickButton(currency, "_fromButton");
+            ClickButton(currency, "_toButton");
+            Call(currency, "Choose", "USD");
+            ClickButton(currency, "_fromButton");
+            ClickButton(currency, "_fromButton");
+            Field(currency, "_ownRate", true);
+            Call(currency, "Rebuild");
+            Field(currency, "_picking", 1);
+            Call(currency, "Rebuild");
+            Field(currency, "_picking", 0);
+            Field(currency, "_ownRate", false);
+            Call(currency, "Rebuild");
+        }
+        log.WriteLine("PASS Currency card: pick, choose, swap, own rate and rebuild survive repeated clicks.");
 
         var quiet = settings with { QuietSchedule = true, QuietMode = true, NotificationStyle = "line" };
         NotificationCenter.Settings = () => quiet;

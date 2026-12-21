@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -15,7 +16,8 @@ namespace Dockhaven.Widgets;
 internal sealed class PlayerLookView : Grid
 {
     private readonly RotateTransform _disc = new(), _reelLeft = new(), _reelRight = new(), _arm = new(0);
-    private readonly Ellipse _packLeft = new(), _packRight = new();
+    // Made again for every cassette build: the old reels, which still hold the packs, are only detached from the tree.
+    private Ellipse _packLeft = new(), _packRight = new();
     private string _look = PlayerLooks.Card;
     private ImageSource? _cover;
     private bool _playing;
@@ -108,7 +110,7 @@ internal sealed class PlayerLookView : Grid
         foreach (var angle in new[] { 25.0, 205.0 })
             record.Children.Add(new Path
             {
-                Data = Geometry.Parse($"M0,0 L{s * 0.45:0.##},{-s * 0.07:0.##} A{s * 0.45:0.##},{s * 0.45:0.##} 0 0 1 {s * 0.45:0.##},{s * 0.07:0.##} Z"),
+                Data = Geometry.Parse(WedgePath(s)),
                 Fill = new LinearGradientBrush(Color.FromArgb(0x00, 255, 255, 255), Color.FromArgb(0x30, 255, 255, 255), 0),
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 RenderTransform = new RotateTransform(angle), RenderTransformOrigin = new Point(0, 0), Margin = new Thickness(0)
@@ -122,7 +124,7 @@ internal sealed class PlayerLookView : Grid
         arm.Children.Add(new Ellipse { Width = s * 0.13, Height = s * 0.13, Fill = Ui.Solid("#FFB8B8C0"), Margin = new Thickness(pivot.X - s * 0.065, pivot.Y - s * 0.065, 0, 0) });
         var bar = new Path
         {
-            Data = Geometry.Parse($"M{pivot.X:0.##},{pivot.Y:0.##} L{pivot.X:0.##},{s * 0.5:0.##} L{pivot.X - s * 0.1:0.##},{s * 0.66:0.##}"),
+            Data = Geometry.Parse(ArmPath(s)),
             Stroke = Ui.Solid("#FFD8D8E0"), StrokeThickness = Math.Max(2, s * 0.035), StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round
         };
         arm.Children.Add(bar);
@@ -132,6 +134,14 @@ internal sealed class PlayerLookView : Grid
         _arm.Angle = LiftedAngle;
         Children.Add(arm);
     }
+
+    /// <summary>The light wedge on the record as path data. Always with a dot as the decimal mark: the geometry parser reads nothing else, and a comma region (Turkish, German...) would turn 6.72 into "6,72".</summary>
+    internal static string WedgePath(double s) => string.Create(CultureInfo.InvariantCulture,
+        $"M0,0 L{s * 0.45:0.##},{-s * 0.07:0.##} A{s * 0.45:0.##},{s * 0.45:0.##} 0 0 1 {s * 0.45:0.##},{s * 0.07:0.##} Z");
+
+    /// <summary>The tonearm's bar as path data, with a dot as the decimal mark whatever the region.</summary>
+    internal static string ArmPath(double s) => string.Create(CultureInfo.InvariantCulture,
+        $"M{s * 0.9:0.##},{s * 0.12:0.##} L{s * 0.9:0.##},{s * 0.5:0.##} L{s * 0.9 - s * 0.1:0.##},{s * 0.66:0.##}");
 
     private const double LiftedAngle = -34, PlayingAngle = 0;
 
@@ -166,6 +176,8 @@ internal sealed class PlayerLookView : Grid
         };
         var reels = new Grid();
         double hub = h * 0.085;
+        _packLeft = new Ellipse();
+        _packRight = new Ellipse();
         _packLeft.Fill = _packRight.Fill = Ui.Solid("#FF4A3426");
         reels.Children.Add(Reel(w * 0.2, _packLeft, _reelLeft, hub, HorizontalAlignment.Center, -w * 0.215));
         reels.Children.Add(Reel(w * 0.2, _packRight, _reelRight, hub, HorizontalAlignment.Center, w * 0.215));
@@ -204,6 +216,8 @@ internal sealed class PlayerLookView : Grid
 
     private static bool AnimationsAllowed => SystemParameters.ClientAreaAnimation && (Application.Current is not App app || app.FeaturePreferences.Current.Animate);
 
+    internal const int SpinFrameRate = 24;
+
     private static void Spin(RotateTransform transform, bool on, double seconds, bool reverse = false)
     {
         if (!on)
@@ -214,7 +228,9 @@ internal sealed class PlayerLookView : Grid
             return;
         }
         var from = transform.Angle % 360;
-        transform.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(from, from + (reverse ? -360 : 360), TimeSpan.FromSeconds(seconds)) { RepeatBehavior = RepeatBehavior.Forever });
+        var spin = new DoubleAnimation(from, from + (reverse ? -360 : 360), TimeSpan.FromSeconds(seconds)) { RepeatBehavior = RepeatBehavior.Forever };
+        Timeline.SetDesiredFrameRate(spin, SpinFrameRate); // a slow turn needs no 60 fps repaint of a layered window
+        transform.BeginAnimation(RotateTransform.AngleProperty, spin);
     }
 
     private void MoveArm(double target)

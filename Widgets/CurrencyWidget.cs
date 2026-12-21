@@ -29,8 +29,9 @@ public sealed class CurrencyWidget : DockWidget
     private readonly TextBox _amount = new() { Text = "100" };
     private readonly TextBlock _result = Ui.Text("", 26, FontWeights.Bold);
     private readonly TextBlock _status = Ui.Text("", 10.5, brushKey: "TextSecondary");
-    private readonly Button _fromButton;
-    private readonly Button _toButton;
+    // Rebuilt with the card: a button still sitting in the previous card's panel cannot be added to the new one.
+    private Button? _fromButton;
+    private Button? _toButton;
     private readonly System.Windows.Threading.DispatcherTimer _refresh = new() { Interval = TimeSpan.FromHours(1) };
     // Rates against the euro (the bank's base): 1 EUR = rate[code].
     private Dictionary<string, double> _rates = new(StringComparer.OrdinalIgnoreCase);
@@ -64,8 +65,6 @@ public sealed class CurrencyWidget : DockWidget
         _amount.KeyDown += (_, e) => { if (e.Key == Key.Escape) _popup.Close(); };
         _result.FontFeatures();
         _result.Margin = new Thickness(2, 10, 0, 2);
-        _fromButton = Ui.Pill("", (_, _) => Pick(1));
-        _toButton = Ui.Pill("", (_, _) => Pick(2));
         _refresh.Tick += (_, _) => _ = LoadAsync();
         UiText.Current.PropertyChanged += (_, _) => Render();
     }
@@ -164,8 +163,8 @@ public sealed class CurrencyWidget : DockWidget
         var from = Current.CurrencyFrom;
         var to = Current.CurrencyTo;
         var own = Custom;
-        ((TextBlock)_fromButton.Content).Text = from + (own.ContainsKey(from) ? " · " + UiText.Get("CurrencyYourRate") : "");
-        ((TextBlock)_toButton.Content).Text = to + (own.ContainsKey(to) ? " · " + UiText.Get("CurrencyYourRate") : "");
+        if (_fromButton?.Content is TextBlock fromText) fromText.Text = from + (own.ContainsKey(from) ? " · " + UiText.Get("CurrencyYourRate") : "");
+        if (_toButton?.Content is TextBlock toText) toText.Text = to + (own.ContainsKey(to) ? " · " + UiText.Get("CurrencyYourRate") : "");
         var text = _amount.Text.Trim().Replace(" ", "");
         var parsed = double.TryParse(text, NumberStyles.Number, CultureInfo.CurrentCulture, out var amount)
             || double.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out amount);
@@ -198,9 +197,15 @@ public sealed class CurrencyWidget : DockWidget
     private void Rebuild()
     {
         if (_card is null) return;
-        _card.Children.Clear();
-        FillCard(_card);
+        Refill(_card);
         RenderCard();
+    }
+
+    /// <summary>Empties the card and fills it again. Every element that sits below the card's own children is made new.</summary>
+    private void Refill(StackPanel card)
+    {
+        card.Children.Clear();
+        FillCard(card);
     }
 
     private void FillCard(StackPanel root)
@@ -208,6 +213,8 @@ public sealed class CurrencyWidget : DockWidget
         root.Children.Add(Ui.Header(UiText.Get("CurrencyTitle"), () => _popup.Close()));
         root.Children.Add(_amount);
         var pairs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
+        _fromButton = Ui.Pill("", (_, _) => Pick(1));
+        _toButton = Ui.Pill("", (_, _) => Pick(2));
         pairs.Children.Add(_fromButton);
         var swap = Ui.IconButton(Ui.Icon("IconSwap", 13), (_, _) =>
             UpdateSettings(s => s with { CurrencyFrom = s.CurrencyTo, CurrencyTo = s.CurrencyFrom }), UiText.Get("CurrencySwap"), 34, 28);
@@ -314,8 +321,7 @@ public sealed class CurrencyWidget : DockWidget
         _picking = 0;
         _ownRate = false;
         _card ??= new StackPanel();
-        _card.Children.Clear();
-        FillCard(_card);
+        Refill(_card);
         _popup.SetContent(_card, 300);
         _popup.Toggle();
         RenderCard();
