@@ -136,7 +136,11 @@ public sealed partial class ControlCenter : EdgePanel
         }
         if (_radios.HasBluetooth)
         {
-            if (!_radios.BluetoothOn) _showBluetooth = false;
+            if (!_radios.BluetoothOn)
+            {
+                _showBluetooth = false;
+                StopBluetoothSearch(); // the scan has nothing to look for with the radio off
+            }
             radios.Children.Add(RadioRow(_radios.BluetoothOn ? "IconBluetooth" : "IconBluetoothOff", "Bluetooth", UiText.Get(_radios.BluetoothOn ? "QcOn" : "QcOff"), _radios.BluetoothOn, () => _radios.ToggleBluetoothAsync(),
                 _radios.BluetoothOn ? ToggleBluetoothList : null));
         }
