@@ -363,8 +363,8 @@ public sealed partial class MediaWidget : DockWidget
     }
 
     /// <summary>
-    /// Nothing playing: the tile leaves the dock (it comes back with the next song). While the dock is being edited it
-    /// stays, so it can still be moved or removed; its play button sends the keyboard's play key.
+    /// Nothing playing: the tile stays on the dock and says so (its card opens on the recent songs); its play button sends the
+    /// keyboard's play key.
     /// </summary>
     private bool _idle;
 

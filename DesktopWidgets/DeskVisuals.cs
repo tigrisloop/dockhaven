@@ -124,6 +124,9 @@ internal sealed class DeskButton : Border
 {
     public event EventHandler? Click;
 
+    /// <summary>A large button (a cover, a list row): pressing it and moving the pointer still drags the widget.</summary>
+    public bool MovesWidget { get; init; }
+
     public DeskButton(UIElement content, Action? click = null, double size = double.NaN, Brush? background = null, double radius = -1)
     {
         Child = content;

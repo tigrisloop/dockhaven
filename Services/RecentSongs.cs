@@ -223,6 +223,21 @@ internal sealed partial class RecentSongs
         text.TextAlignment = System.Windows.TextAlignment.Right;
     }
 
+    /// <summary>Adds the first rows of a long list to <paramref name="list"/> and returns what adds the next ones (see <see cref="NearEnd"/>).</summary>
+    internal static Action FillInSteps(Panel list, IReadOnlyList<Song> songs, Func<Song, System.Windows.UIElement> row)
+    {
+        var next = 0;
+        void More()
+        {
+            for (var end = Math.Min(next + 30, songs.Count); next < end; next++) list.Children.Add(row(songs[next]));
+        }
+        More();
+        return More;
+    }
+
+    /// <summary>True when the list is scrolled close to the last row there is.</summary>
+    internal static bool NearEnd(ScrollChangedEventArgs e) => e.ViewportHeight > 0 && e.ExtentHeight - e.VerticalOffset - e.ViewportHeight < 300;
+
     /// <summary>Lets the decoded covers go (the lists are closed).</summary>
     internal void ForgetPictures()
     {
@@ -330,7 +345,11 @@ internal sealed partial class RecentSongs
             System.IO.File.WriteAllBytes(temporary, JsonSerializer.SerializeToUtf8Bytes(new Stored(1, [.. songs])));
             System.IO.File.Move(temporary, ListPath, overwrite: true);
             foreach (var name in sizes.Keys)
-                if (!used.Contains(name)) Delete(Path.Combine(_folder, name));
+                if (!used.Contains(name))
+                {
+                    _pictures.Remove(name);
+                    Delete(Path.Combine(_folder, name));
+                }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { AppLog.Write($"Recent songs write: {ex.Message}"); }
     }

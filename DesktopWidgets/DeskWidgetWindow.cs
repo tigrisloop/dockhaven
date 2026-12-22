@@ -416,7 +416,7 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
     {
         while (node is not null and not Window)
         {
-            if (node is DeskButton or ButtonBase or System.Windows.Controls.Primitives.TextBoxBase or Slider or Thumb or ScrollBar or ComboBox) return true;
+            if (node is DeskButton { MovesWidget: false } or ButtonBase or System.Windows.Controls.Primitives.TextBoxBase or Slider or Thumb or ScrollBar or ComboBox) return true;
             node = node is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node);
         }
         return false;

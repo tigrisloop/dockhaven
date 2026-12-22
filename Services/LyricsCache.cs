@@ -82,10 +82,14 @@ internal sealed class LyricsCache
                 // At most one write a day per song.
                 if (status != Lyrics.Status.NotFound && age > TimeSpan.FromDays(1))
                 {
-                    var used = stored with { At = _clock().ToUnixTimeSeconds() };
-                    WriteLocked(path, JsonSerializer.Serialize(used));
-                    // The "length unknown" copy is kept as long as the song is.
-                    if (AnyLength(key) is { } any) WriteLocked(PathFor(any), JsonSerializer.Serialize(used with { Key = any }));
+                    try
+                    {
+                        var used = stored with { At = _clock().ToUnixTimeSeconds() };
+                        WriteLocked(path, JsonSerializer.Serialize(used));
+                        // The "length unknown" copy is kept as long as the song is.
+                        if (AnyLength(key) is { } any) WriteLocked(PathFor(any), JsonSerializer.Serialize(used with { Key = any }));
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { AppLog.Write($"Lyrics cache renew: {ex.Message}"); } // the lyrics were read: they still show
                 }
                 return new Lyrics.Result(status.Value, lines);
             }

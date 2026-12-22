@@ -42,14 +42,27 @@ internal sealed class MusicWidget : DeskWidget
 
     protected override void OnAttach()
     {
-        MediaHub.Instance.Subscribe(Render);
+        MediaHub.Instance.Subscribe(MediaChanged);
         RecentSongs.Shared.Changed += RecentChanged;
+        if (!MediaHub.Instance.HasMedia || _showRecent) _shown = null; // the list may have changed while the widget was covered
         Render();
     }
     protected override void OnDetach()
     {
-        MediaHub.Instance.Unsubscribe(Render);
+        MediaHub.Instance.Unsubscribe(MediaChanged);
         RecentSongs.Shared.Changed -= RecentChanged;
+    }
+
+    /// <summary>
+    /// The player reported something. Only here is a song recorded: while the widget is covered the hub keeps the last song it
+    /// knew, so drawing it again (coming back, another size) must not count as playing it.
+    /// </summary>
+    private void MediaChanged()
+    {
+        var hub = MediaHub.Instance;
+        if (hub.HasMedia && hub.Playing)
+            RecentSongs.Shared.Record(hub.Title, hub.Artist, hub.Album, hub.PlayerId, hub.Duration.TotalSeconds, hub.Art);
+        Render();
     }
 
     private void RecentChanged() => _root?.Dispatcher.InvokeAsync(() =>
@@ -63,8 +76,7 @@ internal sealed class MusicWidget : DeskWidget
     {
         if (_root is null) return;
         var hub = MediaHub.Instance;
-        if (hub.HasMedia && hub.Playing)
-            RecentSongs.Shared.Record(hub.Title, hub.Artist, hub.Album, hub.PlayerId, hub.Duration.TotalSeconds, hub.Art);
+        if (!hub.HasMedia) _showRecent = false; // the next song opens on its own face
         var current = (hub.Title, hub.Artist, hub.Album, hub.App, hub.Art);
         if (current != _shown)
         {
@@ -77,6 +89,7 @@ internal sealed class MusicWidget : DeskWidget
                 RaiseCoversChanged();
             }
             var recent = !hub.HasMedia || _showRecent ? RecentSongs.Shared.All() : [];
+            if (recent.Count == 0) _showRecent = false; // cleared meanwhile
             var content = recent.Count > 0 ? Recent(recent, hub.HasMedia) : hub.HasMedia ? Layout(hub) : Idle();
             _root.Child = content;
             if (changed && hub.HasMedia) Desk.FadeMedia(content);
@@ -150,7 +163,9 @@ internal sealed class MusicWidget : DeskWidget
         _play = null;
         if (Size is DeskSize.Mini or DeskSize.Strip) return RecentRow(songs[0], 40);
         var list = new StackPanel();
-        foreach (var song in songs) list.Children.Add(RecentRow(song, Size is DeskSize.Small ? 30 : 40));
+        var more = RecentSongs.FillInSteps(list, songs, song => RecentRow(song, Size is DeskSize.Small ? 30 : 40));
+        var scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden };
+        scroll.ScrollChanged += (_, e) => { if (RecentSongs.NearEnd(e)) more(); };
         var heading = T(Dockhaven.Services.UiText.Get("MediaRecent"), 12.5, FontWeights.SemiBold, Brushes.White);
         var header = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
         if (hasMedia)
@@ -165,7 +180,7 @@ internal sealed class MusicWidget : DeskWidget
         DockPanel.SetDock(header, Dock.Top);
         var panel = new DockPanel();
         panel.Children.Add(header);
-        panel.Children.Add(new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden });
+        panel.Children.Add(scroll);
         return panel;
     }
 
@@ -187,7 +202,7 @@ internal sealed class MusicWidget : DeskWidget
             // The song that is on already: back to it (and on with it when paused), not a second copy.
             if (!hub.Playing) hub.Command(s => s.TryPlayAsync());
             ShowRecent(false);
-        }) { ToolTip = title, Padding = new Thickness(2) };
+        }) { ToolTip = title, Padding = new Thickness(2), MovesWidget = true };
         System.Windows.Automation.AutomationProperties.SetName(row, $"{song.Title} {song.Artist}".Trim());
         return row;
     }
@@ -202,7 +217,7 @@ internal sealed class MusicWidget : DeskWidget
     /// <summary>A click on the cover opens the recently played songs (sizes with room for a list).</summary>
     private FrameworkElement OpensRecent(FrameworkElement art)
     {
-        var button = new DeskButton(art, () => ShowRecent(true), radius: 14) { ToolTip = Dockhaven.Services.UiText.Get("MediaRecent") };
+        var button = new DeskButton(art, () => ShowRecent(true), radius: 14) { ToolTip = Dockhaven.Services.UiText.Get("MediaRecent"), MovesWidget = true };
         System.Windows.Automation.AutomationProperties.SetName(button, Dockhaven.Services.UiText.Get("MediaRecent"));
         return button;
     }
@@ -250,6 +265,7 @@ internal sealed class MusicWidget : DeskWidget
         }
         _elapsed = Digits("", 11, FontWeights.SemiBold, Ui("#B3FFFFFF"));
         _total = Digits("", 11, FontWeights.SemiBold, Ui("#B3FFFFFF"));
+        _total.FlowDirection = FlowDirection.LeftToRight; // "-4:21", also in right-to-left
         var labels = Grid(columns: "*,Auto");
         labels.Children.Add(_elapsed);
         labels.Children.Add(At(_total, 0, 1));
@@ -264,6 +280,8 @@ internal sealed class MusicWidget : DeskWidget
         _title = T(hub.Title, 14, FontWeights.SemiBold, Brushes.White);
         _title.ToolTip = hub.Title;
         _artist = T(hub.Artist, 12.5, FontWeights.Medium, Ui("#C8FFFFFF"));
+        RecentSongs.ReadsItsOwnWay(_title);
+        RecentSongs.ReadsItsOwnWay(_artist);
         switch (Size)
         {
             case DeskSize.Mini:

@@ -57,6 +57,18 @@ public class LyricsCacheTests : IDisposable
     }
 
     [Fact]
+    public void LyricsThatCannotBeRenewedStillShow()
+    {
+        var cache = Cache();
+        cache.Put("found", Found());
+        _now += TimeSpan.FromDays(2);
+        var file = Assert.Single(new DirectoryInfo(_folder).GetFiles("*.json"));
+        file.IsReadOnly = true;
+        try { Assert.NotNull(cache.TryGet("found")); }
+        finally { file.IsReadOnly = false; }
+    }
+
+    [Fact]
     public void UsingASongAlsoKeepsItsLengthUnknownCopy()
     {
         var cache = Cache();

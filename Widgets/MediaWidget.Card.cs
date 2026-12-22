@@ -231,6 +231,7 @@ public sealed partial class MediaWidget
         _seek.LostMouseCapture += (_, _) => _seeking = false;
         _elapsed = Ui.Text("0:00", 10.5, brushKey: "TextSecondary");
         _remaining = Ui.Text("", 10.5, brushKey: "TextSecondary");
+        _remaining.FlowDirection = FlowDirection.LeftToRight; // "-4:21", also in right-to-left
         var times = _times = new DockPanel { Margin = new Thickness(2, 0, 2, 0) };
         DockPanel.SetDock(_remaining, Dock.Right);
         times.Children.Add(_remaining);
@@ -333,6 +334,7 @@ public sealed partial class MediaWidget
     private ScrollViewer? _backScroll;
     private TextBlock? _backHeading;
     private bool _flipped;
+    private Action? _moreRecent; // adds the next rows of the recent songs
     private IReadOnlyList<PlaylistSong> _playlist = [];
     private System.Windows.Automation.AutomationElement? _hiddenTab;
     private int _playlistRead;
@@ -426,6 +428,7 @@ public sealed partial class MediaWidget
         _playedList = new StackPanel();
         // A slim bar shows there is more below; the wheel moves the list (and never anything behind the card).
         var scroll = _backScroll = new ScrollViewer { Content = _playedList, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        scroll.ScrollChanged += (_, e) => { if (RecentSongs.NearEnd(e)) _moreRecent?.Invoke(); };
         scroll.PreviewMouseWheel += (_, e) =>
         {
             e.Handled = true;
@@ -479,6 +482,7 @@ public sealed partial class MediaWidget
     {
         if (_playedList is null) return;
         _playedList.Children.Clear();
+        _moreRecent = null;
         if (_playlist.Count > 0)
         {
             _backHeading!.Text = UiText.Get("MediaPlaylist");
@@ -525,11 +529,11 @@ public sealed partial class MediaWidget
             return;
         }
         var nowKey = $"{_title.Text}|{_artist.Text}";
-        foreach (var song in recent)
+        _moreRecent = RecentSongs.FillInSteps(_playedList, recent, song =>
         {
             var playing = !_idle && song.Key == nowKey;
-            _playedList.Children.Add(Row(null, song.Title, song.Artist, playing, playing ? () => BackToSong() : () => RecentPlay.Play(song), song));
-        }
+            return Row(null, song.Title, song.Artist, playing, playing ? () => BackToSong() : () => RecentPlay.Play(song), song);
+        });
     }
 
     /// <summary>A click on the song that is on already: back to its face, and on with it when it is paused.</summary>
@@ -620,6 +624,7 @@ public sealed partial class MediaWidget
         var fold = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(140)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn } };
         fold.Completed += (_, _) =>
         {
+            if (!CardOpen) return; // closed half-way: it stays on its front
             Swap();
             _turn.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(170)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
         };
