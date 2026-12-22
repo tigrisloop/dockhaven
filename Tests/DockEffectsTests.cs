@@ -50,7 +50,7 @@ public class DockEffectsTests
                     Assert.Equal(0u, picture.Pixels[0]);           // the dock's round corner stays clear
                 }
                 Assert.True(drawn >= 6, $"{kind} at {width}x{height} showed something in only {drawn} of 12 looks");
-                Assert.True(most < 1700, $"{kind} at {width}x{height} had {most} things");
+                Assert.True(most < 1200, $"{kind} at {width}x{height} had {most} things");
             }
     });
 

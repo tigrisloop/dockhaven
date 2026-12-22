@@ -651,11 +651,11 @@ internal sealed partial class DockParticleEffect
             {
                 var x = px / small.Scale;
                 float swirl = EffectRaster.Noise(x * 0.01f + t * 0.5f, y * 0.018f, t), fold = EffectRaster.Noise(x * 0.011f + swirl * 3.4f, y * 0.022f - swirl * 2.8f - t * 0.6f, t * 0.8f + 17);
-                var thick = fold * 3.1f + swirl * 0.9f + y * 0.006f + t * 0.5f;
-                var crest = 1 - MathF.Abs(fold * 2 - 1) * 5.5f;    // light caught along the folds
+                var thick = fold * 2.3f + swirl * 0.8f + y * 0.006f + t * 0.5f;
+                var crest = 1 - MathF.Abs(fold * 2 - 1) * 4;    // light caught along the folds
                 var shade = 0.5f + 0.5f * FastSin(thick * MathF.Tau * 1.5f + 1);
                 var rgb = FilmColours[(int)(thick * 256) & 255];
-                row[px] = EffectRaster.Pack(crest > 0 ? EffectRaster.Mix(rgb, 0xFFFFFF, crest * 0.75f) : rgb, 0.36f + 0.2f * shade + (crest > 0 ? crest * 0.3f : 0));
+                row[px] = EffectRaster.Pack(crest > 0 ? EffectRaster.Mix(rgb, 0xFFFFFF, crest * 0.6f) : rgb, 0.46f + 0.2f * shade + (crest > 0 ? crest * 0.18f : 0));
             }
         }
         _raster.Stretch(small);
@@ -729,24 +729,22 @@ internal sealed partial class DockParticleEffect
                 }
                 float pane = row == 0 ? 1.5f : 2, gapX = pane * 2, gapY = pane * 2.4f, inset = (wide - (int)((wide - 2) / gapX) * gapX + gapX - pane) / 2;
                 for (var y = top + 3; y < H - 7; y += gapY)
-                    for (var wx = x + inset; wx < x + wide - pane - 0.5f && _count < 1500; wx += gapX)
+                    for (var wx = x + inset; wx < x + wide - pane - 0.5f; wx += gapX)
                     {
                         if (Dice.Next(100) >= 62) continue;
+                        var lit = Dice.Next(100) < 62;
+                        var rgb = WindowColours[Dice.Next(4)];
+                        if (row == 0)                              // far away: part of the picture, so the near row covers them
+                        {
+                            if (lit) _raster.Box(wx, y, pane, pane * 1.25f, rgb, Roll(0.3f, 0.6f));
+                            continue;
+                        }
                         ref var window = ref Spawn();
-                        (window.X, window.Y, window.Size, window.Life, window.Rgb) = (wx, y, pane, Dice.Next(100) < 62 ? 1 : 0, WindowColours[Dice.Next(4)]);
-                        (window.Aux, window.Spin) = (window.Life, row == 0 ? Roll(0.3f, 0.6f) : Roll(0.6f, 0.98f));
+                        (window.X, window.Y, window.Size, window.Rgb, window.Spin) = (wx, y, pane, rgb, Roll(0.6f, 0.98f));
+                        window.Aux = window.Life = lit ? 1 : 0;
                     }
                 x += wide + (Dice.Next(3) == 0 ? Roll(1, 6) : 0);
             }
-            if (row == 0) for (var i = _count - 1; i >= 0; i--) if (_p[i].Kind == 0) _p[i].Layer = 1;       // the far row's windows
-        }
-        // Far windows behind a near building are hidden: keep only those whose place still shows the far wall.
-        for (var i = _count - 1; i >= 0; i--)
-        {
-            ref var p = ref _p[i];
-            if (p.Kind != 0 || p.Layer == 0) continue;
-            int px = (int)((p.X + p.Size / 2) * _raster.Scale), py = (int)((p.Y + p.Size / 2) * _raster.Scale);
-            if ((uint)px >= (uint)_raster.Width || (uint)py >= (uint)_raster.Height || (_raster.Pixels[py * _raster.Width + px] >> 24) > 240) Remove(i);
         }
         _raster.Box(0, H - 5, W, 5, 0x0A0E1C, 0.95f);              // the street
         for (var i = (int)Math.Clamp(W / 60, 2, 26); i > 0; i--)
