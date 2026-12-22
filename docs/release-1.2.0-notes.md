@@ -144,3 +144,7 @@ What was checked (no setup was started, no window opened):
 | The same script with a QA `/DDockhavenAppId` and a dummy payload | compiles |
 
 Not verified (manual sheet for Abbas): run the setup in light mode and in dark mode (Settings, Personalization, Colors) and look at every page: language dialog (set Windows to a language the setup lacks, e.g. Greek), welcome, licence, folder, tasks, ready, progress, finish; the all-users choice at the start (UAC); a silent install `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`; an update from 1.1.9 (settings kept, startup choice kept); the in-app update path (needs a real release); uninstall with Yes and with No on the data question, once while Dockhaven is still running (the settings folder may be recreated by the running app), and `/VERYSILENT` uninstall (keeps the settings); Windows 10 for the wizard's dark mode; the Arabic wizard (right to left). Windows may offer to close Dockhaven during setup (`CloseApplications`), as before.
+
+## Start, All apps and Notifications icons (2026-12-22)
+
+Drawn GoldenGate style icons (the pack has no bell and no launcher grid) with a light and a dark version, and a picker per button in Settings: candidates, all pack icons, own picture, reset. Saved in `CustomIcons` under `dockhaven:` keys; a restored backup drops icons on a network share (app icons too). Checked by off-screen renders and tests; the running app, and so the live change on each dock edge, was not looked at.

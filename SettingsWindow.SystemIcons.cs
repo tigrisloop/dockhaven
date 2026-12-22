@@ -49,7 +49,7 @@ public partial class SettingsWindow
             Buttons(SystemIconPicker).FirstOrDefault(button => Identity(button) == focused)?.Focus();
         }
 
-        static (string, string?) Identity(ButtonBase button) => (AutomationProperties.GetName(button), (button as RadioButton)?.GroupName);
+        static (string, string?, object?) Identity(ButtonBase button) => (AutomationProperties.GetName(button), (button as RadioButton)?.GroupName, button.Tag);
         static IEnumerable<ButtonBase> Buttons(DependencyObject parent) => LogicalTreeHelper.GetChildren(parent).OfType<DependencyObject>()
             .SelectMany(child => child is ButtonBase button ? [button] : Buttons(child));
         TextBlock Label(string text, string style)

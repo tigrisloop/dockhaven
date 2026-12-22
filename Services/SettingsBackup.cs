@@ -138,7 +138,7 @@ internal static class SettingsBackup
                 if (key.Equals("MemoFolder", StringComparison.OrdinalIgnoreCase) || key.Equals("CalendarFeedUrl", StringComparison.OrdinalIgnoreCase)) obj[key] = null;
                 else if (key.Equals("CustomIcons", StringComparison.OrdinalIgnoreCase) && obj[key] is System.Text.Json.Nodes.JsonObject icons)
                 {
-                    foreach (var icon in icons.Where(p => p.Value?.ToString() is { } path && path.Replace('/', '\\').StartsWith(@"\\")).Select(p => p.Key).ToList()) icons.Remove(icon);
+                    foreach (var icon in icons.Where(p => p.Value?.ToString().TrimStart() is ['\\' or '/', ..]).Select(p => p.Key).ToList()) icons.Remove(icon);
                 }
                 else if (obj[key] is { } child) NoNetworkTargets(child);
             }
