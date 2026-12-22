@@ -86,9 +86,12 @@ internal sealed class AppOptionsPanel : StackPanel
     {
         if (_section == Section.Compact)
         {
-            var cities = Widgets.WorldClockWidget.Cities;
-            var cityChoice = Choices(cities.Select(Widgets.WorldClockWidget.CityName).ToArray(),
-                Array.FindIndex(cities, c => c.Key == Prefs.ClockCity), i => _app.Change(() => Prefs.ClockCity = cities[i].Key));
+            var cityChoice = new Button { MinWidth = 235, Padding = new(12, 4, 12, 4), Content = WorldCities.Resolve(Prefs.ClockCity)?.Name };
+            cityChoice.Click += (_, _) => WorldCityDialog.Show(Window.GetWindow(cityChoice), UiText.Get("ClockSecondCity"), () => [Prefs.ClockCity], keys =>
+            {
+                _app.Change(() => Prefs.ClockCity = keys[0]);
+                cityChoice.Content = WorldCities.Resolve(keys[0])?.Name;
+            }, 1);
             var styleChoice = new ComboBox { MinWidth = 235 };
             foreach (var _ in ClockLayout.StyleKeys) styleChoice.Items.Add(new ComboBoxItem());
             styleChoice.SelectedIndex = Prefs.ClockStyle;

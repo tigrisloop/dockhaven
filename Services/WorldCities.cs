@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using Dockhaven.Widgets;
@@ -8,96 +9,199 @@ using Dockhaven.Widgets;
 namespace Dockhaven.Services;
 
 /// <summary>
-/// Any city for the world clock, found offline. The list is GeoNames "cities15000" (every place with 15,000 people or more,
+/// Any city for the world clock. The offline list is GeoNames "cities15000" (capitals and every place with 15,000 people or more,
 /// 34,000 of them), cut down by <c>tools/make_world_cities.py</c> and shipped inside the app; GeoNames data is CC BY 4.0
-/// (credit in THIRD_PARTY_NOTICES.md). A city is saved as "g" and its GeoNames number ("g98182"); the 16 cities the clock
-/// has always offered keep their old keys ("london"). A saved key that no longer resolves is simply skipped.
+/// (credit in THIRD_PARTY_NOTICES.md). A listed city is saved as "g" and its GeoNames number ("g98182"); the 16 cities the clock
+/// has always offered keep their old keys ("london"); a smaller place found online is saved whole ("o|zone|country|region|name"),
+/// so it needs no network again. A saved key that no longer resolves is simply skipped.
 /// </summary>
 internal static class WorldCities
 {
-    /// <summary>Same shape as <see cref="WorldClockWidget.Cities"/>: key, Turkish, English and Arabic name, time zone id.</summary>
-    internal readonly record struct City(string Key, string Tr, string En, string Ar, string Zone)
+    /// <summary>Key, Turkish, English and Arabic name, time zone id, two-letter country and the region (may be empty).</summary>
+    internal readonly record struct City(string Key, string Tr, string En, string Ar, string Zone, string Country = "", string Region = "", string RegionAr = "")
     {
         public string Name => DesktopWidgets.Desk.L(Tr, En, Ar);
     }
 
-    private sealed record Place(int Id, string Name, string Ascii, string Country, string Zone, string Arabic, string AsciiFold, string ArabicFold);
+    private sealed record Place(int Id, string Name, string Country, string Zone, string Arabic, string Region, string RegionArabic,
+        string AsciiFold, string ArabicFold, string RegionFold, string RegionArabicFold);
 
     private static readonly Regex GeoKey = new(@"^g(\d{1,9})$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    private static readonly Regex Article = new(@"(^|[ \-])ال(?=[^ \-])", RegexOptions.Compiled | RegexOptions.CultureInvariant);
     private static readonly Lazy<(Place[] All, Dictionary<int, Place> ById)> Data = new(() => Load(OpenData()));
-    private static readonly Lazy<HashSet<string>> CuratedZones = new(() => WorldClockWidget.Cities
-        .Select(city => city.Zone).ToHashSet(StringComparer.OrdinalIgnoreCase));
+    private static readonly Dictionary<(string Code, string Language), string> Countries = [];
 
-    /// <summary>The city for a saved key: one of the 16 old ones, or "g" and a GeoNames number. Null when unknown.</summary>
+    // The 16 favourites are in the list too (under its own spelling: "New York City"); by number they show once, under the old key.
+    private static readonly Dictionary<string, (int Id, string Country)> CuratedPlaces = new()
+    {
+        ["newyork"] = (5128581, "US"), ["losangeles"] = (5368361, "US"), ["chicago"] = (4887398, "US"), ["saopaulo"] = (3448439, "BR"),
+        ["london"] = (2643743, "GB"), ["paris"] = (2988507, "FR"), ["berlin"] = (2950159, "DE"), ["istanbul"] = (745044, "TR"),
+        ["moscow"] = (524901, "RU"), ["dubai"] = (292223, "AE"), ["baku"] = (587084, "AZ"), ["tashkent"] = (1512569, "UZ"),
+        ["delhi"] = (1273294, "IN"), ["beijing"] = (1816670, "CN"), ["tokyo"] = (1850147, "JP"), ["sydney"] = (2147714, "AU")
+    };
+
+    private static readonly Lazy<Dictionary<int, City>> CuratedIds =
+        new(() => Popular.ToDictionary(city => CuratedPlaces[city.Key].Id));
+
+    /// <summary>The 16 favourites.</summary>
+    internal static IEnumerable<City> Popular => WorldClockWidget.Cities.Select(Curated);
+
+    private static City Curated((string Key, string Tr, string En, string Ar, string Zone) city) =>
+        new(city.Key, city.Tr, city.En, city.Ar, city.Zone, CuratedPlaces[city.Key].Country);
+
+    /// <summary>The city for a saved key. Null when unknown.</summary>
     internal static City? Resolve(string? key)
     {
         if (key is null) return null;
         foreach (var city in WorldClockWidget.Cities)
-            if (city.Key == key) return new City(city.Key, city.Tr, city.En, city.Ar, city.Zone);
+            if (city.Key == key) return Curated(city);
+        if (key.StartsWith("o|", StringComparison.Ordinal))
+        {
+            var part = key.Split('|');
+            return part.Length == 5 && part[2].Length is 0 or 2 && part[4].Length is > 0 and <= 80 && part[3].Length <= 80
+                && !part[3].Concat(part[4]).Any(char.IsControl) && TimeZoneInfo.TryFindSystemTimeZoneById(part[1], out _)
+                ? new City(key, part[4], part[4], part[4], part[1], part[2], part[3], part[3]) : null;
+        }
         if (!GeoKey.IsMatch(key)) return null;
         var id = int.Parse(key.AsSpan(1), CultureInfo.InvariantCulture);
         return Data.Value.ById.TryGetValue(id, out var place) ? ToCity(place) : null;
     }
 
-    /// <summary>Up to <paramref name="limit"/> cities whose name starts with, then contains, what was typed (any accent, Latin or Arabic letters), biggest first.</summary>
-    internal static IReadOnlyList<City> Search(string? query, int limit = 8)
+    /// <summary>A place the online geocoder found: under its usual key when the built-in list has it, else saved whole.</summary>
+    internal static City? FromOnline(CitySearch.OnlinePlace found)
+    {
+        if (Data.Value.ById.TryGetValue(found.Id, out var place))
+            return CuratedIds.Value.TryGetValue(place.Id, out var favourite) ? favourite : ToCity(place);
+        static string Clean(string text)
+        {
+            var clean = new string(text.Where(c => c != '|' && !char.IsControl(c)).ToArray()).Trim();
+            return clean.Length > 80 ? clean[..80] : clean;
+        }
+        var code = found.CountryCode.Length == 2 ? found.CountryCode.ToUpperInvariant() : "";
+        return Resolve($"o|{found.Zone}|{code}|{Clean(found.Region)}|{Clean(found.Name)}");
+    }
+
+    /// <summary>
+    /// Cities for what was typed, in any accent or case, Latin or Arabic letters: names that start with it, then names with a word
+    /// that does, then the cities of a matching region or country, then names that only contain it. Biggest first in each group.
+    /// <c>Strong</c> says one of the first three groups had something.
+    /// </summary>
+    internal static (IReadOnlyList<City> Cities, bool Strong) Find(string? query, int limit = 8)
     {
         var typed = (query ?? "").Trim();
-        if (typed.Length is < 2 or > 40 || limit < 1) return [];
+        if (typed.Length is < 2 or > 60 || limit < 1) return ([], false);
         var latin = Fold(typed);
-        var arabic = StartMenuWindowSearch(typed);
-        var found = new List<(int Score, int Order, City City)>();
-        foreach (var city in WorldClockWidget.Cities)
-        {
-            var score = Score(Fold(city.En), latin);
-            score = Math.Min(score, Math.Min(Score(Fold(city.Tr), latin), Score(StartMenuWindowSearch(city.Ar), arabic)));
-            if (score < 3) found.Add((score, -1, new City(city.Key, city.Tr, city.En, city.Ar, city.Zone)));
-        }
+        var arabic = FoldArabic(typed);
+        var (countries, named) = MatchingCountries(latin, arabic);
+        var found = new List<(int Rank, int Order, City City)>();
         var places = Data.Value.All;
-        for (var i = 0; i < places.Length && found.Count < 400; i++)
+        for (var i = 0; i < places.Length; i++)
         {
             var place = places[i];
-            var score = Math.Min(Score(place.AsciiFold, latin), place.ArabicFold.Length > 0 ? Score(place.ArabicFold, arabic) : 3);
-            if (score >= 3 || IsCuratedDuplicate(place)) continue;
-            found.Add((score, i, ToCity(place)));
+            var name = Math.Min(Score(place.AsciiFold, latin), Score(place.ArabicFold, arabic));
+            // A favourite also answers to its own names ("Londra", "نيويورك") and goes first in its group.
+            var favourite = CuratedIds.Value.TryGetValue(place.Id, out var curated);
+            if (favourite)
+                name = Math.Min(name, Math.Min(Score(Fold(curated.En), latin), Math.Min(Score(Fold(curated.Tr), latin), Score(FoldArabic(curated.Ar), arabic))));
+            // The whole name of a country ("Iraq") puts its cities beside the places spelled that way, biggest first.
+            var rank = Rank(named.Contains(place.Country) ? 0 : name, name > 1 && (countries.Contains(place.Country)
+                || Score(place.RegionFold, latin) <= 1 || Score(place.RegionArabicFold, arabic) <= 1));
+            if (rank < 4) found.Add((rank, favourite ? -1 : i, favourite ? curated : ToCity(place)));
         }
-        return found.OrderBy(match => match.Score).ThenBy(match => match.Order).Take(limit).Select(match => match.City).ToArray();
+        var best = found.OrderBy(match => match.Rank).ThenBy(match => match.Order).Take(limit).ToArray();
+        return (best.Select(match => match.City).ToArray(), best.Length > 0 && best[0].Rank < 3);
     }
 
-    /// <summary>"Baghdad, Iraq": what the search list shows. The curated cities show their name only.</summary>
-    internal static string Describe(City city)
+    internal static IReadOnlyList<City> Search(string? query, int limit = 8) => Find(query, limit).Cities;
+
+    private static int Rank(int name, bool area) => name <= 1 ? name : area ? 2 : name == 2 ? 3 : 4;
+
+    // Countries with a name that starts like what was typed (interface language, English, Arabic), and those typed in full.
+    private static (HashSet<string> Starting, HashSet<string> Named) MatchingCountries(string latin, string arabic)
     {
-        if (!city.Key.StartsWith('g') || !GeoKey.IsMatch(city.Key)) return city.Name;
-        var place = Data.Value.ById.GetValueOrDefault(int.Parse(city.Key.AsSpan(1), CultureInfo.InvariantCulture));
-        return place is null ? city.Name : $"{place.Name}, {CountryName(place.Country)}";
+        var language = UiText.Get("CultureName");
+        HashSet<string> starting = [], named = [];
+        foreach (var code in Data.Value.All.Select(place => place.Country).Distinct())
+            foreach (var other in (string[])[language, "en", "ar"])
+            {
+                var name = CountryName(code, other);
+                var (folded, foldedArabic) = (Fold(name), FoldArabic(name));
+                if (Score(folded, latin) <= 1 || Score(foldedArabic, arabic) <= 1) starting.Add(code);
+                if (folded == latin || foldedArabic == arabic) named.Add(code);
+            }
+        return (starting, named);
     }
 
-    internal static string CountryName(string code)
+    /// <summary>"Amarah, Maysan, Iraq": the name, region and country, in the interface language where the data has it.</summary>
+    internal static string Describe(City city) => string.Join(", ", new[] { city.Name, Where(city) }.Where(part => part.Length > 0));
+
+    /// <summary>"Maysan, Iraq": the region (unless it repeats the name) and the country.</summary>
+    internal static string Where(City city)
     {
-        try { return new RegionInfo(code).EnglishName; }
-        catch (ArgumentException) { return code; }
+        var region = DesktopWidgets.Desk.L(city.Region, city.Region, city.RegionAr.Length > 0 ? city.RegionAr : city.Region);
+        return string.Join(", ", new[] { region == city.Name ? "" : region, CountryName(city.Country, UiText.Get("CultureName")) }.Where(part => part.Length > 0));
+    }
+
+    /// <summary>The country's name in any language, from the ICU that Windows ships (.NET only gives the Windows display language).</summary>
+    internal static string CountryName(string code, string language)
+    {
+        if (code.Length != 2) return "";
+        lock (Countries)
+        {
+            if (Countries.TryGetValue((code, language), out var known)) return known;
+            var buffer = new char[128];
+            var status = 0;
+            var length = uloc_getDisplayCountry("und_" + code, language, buffer, buffer.Length, ref status);
+            return Countries[(code, language)] = status <= 0 && length > 0 && length < buffer.Length ? new string(buffer, 0, length) : code;
+        }
+    }
+
+    [DllImport("icu.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int uloc_getDisplayCountry([MarshalAs(UnmanagedType.LPStr)] string locale, [MarshalAs(UnmanagedType.LPStr)] string displayLocale,
+        [Out, MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U2)] char[] country, int capacity, ref int status);
+
+    /// <summary>The wall time in a zone at this moment (daylight saving included); null when Windows does not know the zone.</summary>
+    internal static DateTime? TimeIn(string zone, DateTimeOffset now) =>
+        TimeZoneInfo.TryFindSystemTimeZoneById(zone, out var info) ? TimeZoneInfo.ConvertTime(now, info).DateTime : null;
+
+    /// <summary>"+2", "−3.5", "+2.75", "±0": the difference in hours between a zone and here.</summary>
+    internal static string Offset(string zone, DateTimeOffset now, TimeZoneInfo? here = null)
+    {
+        if (!TimeZoneInfo.TryFindSystemTimeZoneById(zone, out var info)) return "";
+        var hours = (info.GetUtcOffset(now.UtcDateTime) - (here ?? TimeZoneInfo.Local).GetUtcOffset(now.UtcDateTime)).TotalHours;
+        return hours == 0 ? "±0" : (hours > 0 ? "+" : "−") + Math.Abs(hours).ToString("0.##", CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The chosen list after <paramref name="key"/> is picked: added (the last makes room) or taken off; never empty.</summary>
+    internal static List<string> Toggle(IReadOnlyList<string> chosen, string key, int max)
+    {
+        var keys = chosen.ToList();
+        if (keys.Remove(key)) return keys.Count > 0 ? keys : [key];
+        if (keys.Count >= max) keys.RemoveRange(max - 1, keys.Count - max + 1);
+        keys.Add(key);
+        return keys;
+    }
+
+    /// <summary>The chosen list with <paramref name="key"/> one place up (-1) or down (+1).</summary>
+    internal static List<string> Move(IReadOnlyList<string> chosen, string key, int step)
+    {
+        var keys = chosen.ToList();
+        var at = keys.IndexOf(key);
+        if (at >= 0 && at + step >= 0 && at + step < keys.Count) (keys[at], keys[at + step]) = (keys[at + step], keys[at]);
+        return keys;
     }
 
     /// <summary>0: a name starts with it. 1: a word in it does. 2: it appears inside. 3: not at all.</summary>
     private static int Score(string name, string wanted)
     {
-        var at = name.IndexOf(wanted, StringComparison.Ordinal);
+        var at = name.Length == 0 || wanted.Length == 0 ? -1 : name.IndexOf(wanted, StringComparison.Ordinal);
         if (at < 0) return 3;
         if (at == 0) return 0;
         return name[at - 1] is ' ' or '-' or '\'' ? 1 : 2;
     }
 
-    // Two spellings of one city: the curated cities are in the list too, and are shown once, under their old key.
-    private static bool IsCuratedDuplicate(Place place) =>
-        WorldClockWidget.Cities.Any(city => Fold(city.En) == place.AsciiFold && SameZone(city.Zone, place.Zone));
-
-    private static bool SameZone(string windowsId, string iana)
-    {
-        if (string.Equals(windowsId, iana, StringComparison.OrdinalIgnoreCase)) return true;
-        return TimeZoneInfo.TryConvertIanaIdToWindowsId(iana, out var converted) && string.Equals(converted, windowsId, StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static City ToCity(Place place) => new("g" + place.Id.ToString(CultureInfo.InvariantCulture), place.Name, place.Name, place.Name, place.Zone);
+    private static City ToCity(Place place) => new("g" + place.Id.ToString(CultureInfo.InvariantCulture), place.Name, place.Name,
+        place.Arabic.Length > 0 ? place.Arabic : place.Name, place.Zone, place.Country, place.Region, place.RegionArabic);
 
     /// <summary>Lower case without accents: "São Paulo" and "sao paulo" are the same word.</summary>
     internal static string Fold(string text)
@@ -112,8 +216,10 @@ internal static class WorldCities
         return result.ToString();
     }
 
-    // Arabic as people type it: hamza forms, diacritics and digits as in the Start menu, and ة/ه and ى/ي taken as one letter.
-    private static string StartMenuWindowSearch(string text) => StartMenuWindow.SearchForm(text).ToLowerInvariant().Replace('ة', 'ه').Replace('ى', 'ي');
+    // Arabic as people type it: hamza forms, diacritics and digits as in the Start menu, ة/ه and ى/ي taken as one letter, and
+    // the article "ال" optional (the data writes both "البصرة" and "بصرة").
+    private static string FoldArabic(string text) =>
+        Article.Replace(StartMenuWindow.SearchForm(text).ToLowerInvariant().Replace('ة', 'ه').Replace('ى', 'ي'), "$1");
 
     private static Stream OpenData() =>
         typeof(WorldCities).Assembly.GetManifestResourceStream("world-cities.tsv.gz")
@@ -123,11 +229,13 @@ internal static class WorldCities
     {
         var places = new List<Place>(35000);
         using var reader = new StreamReader(new GZipStream(compressed, CompressionMode.Decompress), Encoding.UTF8);
+        var regions = new Dictionary<(string, string), (string Name, string Arabic, string Fold, string ArabicFold)>();   // one copy per region, not per city
         for (var line = reader.ReadLine(); line is not null; line = reader.ReadLine())
         {
             var f = line.Split('\t');
-            if (f.Length < 7 || !int.TryParse(f[0], NumberStyles.None, CultureInfo.InvariantCulture, out var id) || f[1].Length == 0 || f[4].Length == 0) continue;
-            places.Add(new Place(id, f[1], f[2], f[3], f[4], f[6], Fold(f[2]), f[6].Length == 0 ? "" : StartMenuWindowSearch(f[6])));
+            if (f.Length < 9 || !int.TryParse(f[0], NumberStyles.None, CultureInfo.InvariantCulture, out var id) || f[1].Length == 0 || f[4].Length == 0) continue;
+            if (!regions.TryGetValue((f[7], f[8]), out var region)) regions[(f[7], f[8])] = region = (f[7], f[8], Fold(f[7]), FoldArabic(f[8]));
+            places.Add(new Place(id, f[1], f[3], f[4], f[6], region.Name, region.Arabic, Fold(f[2]), FoldArabic(f[6]), region.Fold, region.ArabicFold));
         }
         var all = places.ToArray();
         return (all, all.GroupBy(place => place.Id).ToDictionary(group => group.Key, group => group.First()));

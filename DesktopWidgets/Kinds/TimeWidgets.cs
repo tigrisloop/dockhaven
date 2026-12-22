@@ -669,10 +669,8 @@ internal sealed class WorldClockDeskWidget : DeskWidget
             face?.SetTime(local);
             if (offset is not null)
             {
-                var hours = (local - DateTime.Now).TotalHours;
-                hours = Math.Round(hours * 2) / 2;
                 var day = local.Date == DateTime.Today ? Desk.L("Bugün", "Today", "اليوم") : local.Date > DateTime.Today ? Desk.L("Yarın", "Tomorrow", "غدًا") : Desk.L("Dün", "Yesterday", "أمس");
-                offset.Text = day + ", " + (hours == 0 ? "±0" : (hours > 0 ? "+" : "−") + Math.Abs(hours).ToString("0.#", CultureInfo.InvariantCulture)) + Desk.L(" sa", " h", " س");
+                offset.Text = day + ", " + Dockhaven.Services.WorldCities.Offset(zone, DateTimeOffset.Now) + Desk.L(" sa", " h", " س");
             }
         }
     }

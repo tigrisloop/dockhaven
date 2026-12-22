@@ -29,7 +29,7 @@ internal static class TimeFormat
         get => _clockCity;
         set
         {
-            var key = Dockhaven.Widgets.WorldClockWidget.Cities.Any(city => city.Key == value) ? value : "london";
+            var key = WorldCities.Resolve(value) is null ? "london" : value;
             if (key == _clockCity) return;
             _clockCity = key;
             StyleChanged?.Invoke();

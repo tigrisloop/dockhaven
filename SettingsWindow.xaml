@@ -384,9 +384,14 @@
                                 <TextBlock Text="{local:Loc ClockStyleLabel}" Style="{StaticResource SettingsRowLabel}" />
                             </DockPanel></Border>
                             <Border x:Name="ClockCityRow" Style="{StaticResource SettingsRow}"><DockPanel>
-                                <ComboBox x:Name="ClockCityBox" DockPanel.Dock="Right" MinWidth="120"
-                                          AutomationProperties.Name="{local:Loc ClockSecondCity}" />
+                                <Button x:Name="ClockCityButton" DockPanel.Dock="Right" Style="{StaticResource SettingsButton}" MinWidth="120"
+                                        AutomationProperties.Name="{local:Loc ClockSecondCity}" />
                                 <TextBlock Text="{local:Loc ClockSecondCity}" Style="{StaticResource SettingsRowLabel}" />
+                            </DockPanel></Border>
+                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
+                                <Button x:Name="WorldClocksButton" DockPanel.Dock="Right" Style="{StaticResource SettingsButton}" Content="{local:Loc WorldClockChoose}"
+                                        AutomationProperties.Name="{local:Loc WorldClockSettingsRow}" />
+                                <TextBlock Text="{local:Loc WorldClockSettingsRow}" Style="{StaticResource SettingsRowLabel}" />
                             </DockPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="SecondsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"

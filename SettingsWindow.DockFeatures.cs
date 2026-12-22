@@ -118,13 +118,20 @@ public partial class SettingsWindow
             app.Change(() => app.Prefs.ClockStyle = ClockStyleBox.SelectedIndex);
             ClockCityRow.Visibility = ClockStyleBox.SelectedIndex == ClockLayout.Dual ? Visibility.Visible : Visibility.Collapsed;
         };
-        ClockCityBox.SelectionChanged += (_, _) =>
+        ClockCityButton.Click += (_, _) => WorldCityDialog.Show(this, UiText.Get("ClockSecondCity"), () => [app.Prefs.ClockCity], keys =>
         {
-            if (_fillingClockCity || ClockCityBox.SelectedIndex < 0) return;
-            app.Change(() => app.Prefs.ClockCity = Widgets.WorldClockWidget.Cities[ClockCityBox.SelectedIndex].Key);
+            app.Change(() => app.Prefs.ClockCity = keys[0]);
+            FillClockCity();
             FillClockStyleExamples();
-        };
-        FillClockCities();
+        }, 1);
+        WorldClocksButton.Click += (_, _) => WorldCityDialog.Show(this, UiText.Get("WorldClockSettingsRow"),
+            () => app.FeaturePreferences.Current.WidgetOptions.WorldClocks is { Count: > 0 } chosen ? chosen : Widgets.WorldClockWidget.Defaults,
+            keys =>
+            {
+                var features = app.FeaturePreferences;
+                features.Save(features.Current with { Widgets = features.Current.WidgetOptions with { WorldClocks = keys } });
+            }, Widgets.WorldClockWidget.MaxCities);
+        FillClockCity();
         var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         timer.Tick += (_, _) => FillClockStyleExamples();
         ClockStyleBox.DropDownOpened += (_, _) => { FillClockStyleExamples(); timer.Start(); };
@@ -134,16 +141,10 @@ public partial class SettingsWindow
         SecondsToggle.Unchecked += (_, _) => { FillClockStyleExamples(); UpdateClockPreview(); };
     }
 
-    private bool _fillingClockCity;
-
-    private void FillClockCities()
+    private void FillClockCity()
     {
-        _fillingClockCity = true;
-        var cities = Widgets.WorldClockWidget.Cities;
-        ClockCityBox.ItemsSource = cities.Select(Widgets.WorldClockWidget.CityName).ToArray();
-        ClockCityBox.SelectedIndex = Array.FindIndex(cities, c => c.Key == ((App)Application.Current).Prefs.ClockCity);
+        ClockCityButton.Content = WorldCities.Resolve(((App)Application.Current).Prefs.ClockCity)?.Name;
         ClockCityRow.Visibility = ClockStyleBox.SelectedIndex == ClockLayout.Dual ? Visibility.Visible : Visibility.Collapsed;
-        _fillingClockCity = false;
     }
 
     /// <summary>Each clock style with an example drawn from the current time and format.</summary>
