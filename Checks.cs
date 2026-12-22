@@ -201,7 +201,7 @@ internal static partial class Checks
             foreach (var dock in app.Docks)
             {
                 var layer = Find<EffectsLayer>(dock);
-                if (layer?.Children.Count != 1 || layer.Children.OfType<System.Windows.Controls.Canvas>().Any(p => p.Children.Count == 0))
+                if (layer?.Children.Count != 1 || layer.Children[0] is not DockParticleEffect { Things: > 0, Picture: not null })
                     throw new InvalidOperationException("The first dock effect was missing or more than one effect was active.");
             }
             log.WriteLine("PASS The first saved effect rendered particles on every live dock.");

@@ -18,6 +18,7 @@
 - 10 more dock effects, and 20 open and close animation styles in Settings, Dock Extras: genie, zoom, fade, slide, flip, ripple, swirl, fold, accordion, page curl, jelly, black hole, tornado, origami, wave, drop and bounce, venetian blinds, shutter, shatter and old TV.
 - Ten player looks for the music card and desktop widget: Card, Vinyl, Cassette, CD, Old radio, Equalizer bars, Wave ring, Gramophone, Reel-to-reel and MP3 player. They take the cover's color, follow the song and stand still when paused.
 - 10 more dock effects, and open and close animation styles (genie, zoom, fade, slide, flip, ripple) in Settings, Dock Extras.
+- Another 11 dock effects, 30 in all: lava lamp, constellations, koi fish, jellyfish, ink in water, neon grid, dandelion seeds, flames, soap film, city at night and paper planes. Settings plays the chosen one under the picker. The effects use far less processor and graphics time, fills the dock up to its rounded ends, shows on a light dock too, and falls downwards on a left or right dock.
 - Alt+Tab shows each window with rounded corners and the app name under it.
 - Control Center Bluetooth lists paired devices with their battery, searches nearby devices and pairs.
 - One appbar helper: maximized windows stop at each display's own dock, and the top bar uses the same code.

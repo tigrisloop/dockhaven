@@ -19,6 +19,22 @@ public partial class SettingsWindow
             item.SetBinding(ContentControl.ContentProperty, new System.Windows.Data.Binding($"[{key}]") { Source = UiText.Current });
             DockEffectPicker.Items.Add(item);
         }
+        DockEffectPicker.SelectionChanged += (_, _) => ShowEffectPreview();
+        StateChanged += (_, _) => ShowEffectPreview();
+        SessionPause.Changed += EffectPreviewPause;
+        PowerSaver.Changed += EffectPreviewPause;
+        Closed += (_, _) => { SessionPause.Changed -= EffectPreviewPause; PowerSaver.Changed -= EffectPreviewPause; };
+    }
+
+    private void EffectPreviewPause() => Dispatcher.BeginInvoke(ShowEffectPreview);
+
+    /// <summary>Plays the chosen effect under the picker. It draws only while that page is on the screen.</summary>
+    private void ShowEffectPreview()
+    {
+        var kind = DockEffectPicker.SelectedValue as string;
+        var allowed = AnimationPolicy.Allowed && !SessionPause.Paused && WindowState != WindowState.Minimized;
+        DockEffectPreviewCard.Visibility = allowed && kind is not (null or "off") ? Visibility.Visible : Visibility.Collapsed;
+        DockEffectPreview.SetKind(kind, allowed);
     }
 
     /// <summary>Fills a picker whose items are "<prefix><Name>" texts with the value as the item's Tag.</summary>

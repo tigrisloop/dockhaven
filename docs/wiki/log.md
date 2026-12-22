@@ -29,3 +29,4 @@
 - 2026-12-22: GoldenGate style Start, All apps and Notifications icons with a picker (Services/SystemIcons.cs); AllAppsGlyph.cs removed.
 - 2026-12-22: world clock finds any place (region and country search, online fallback, list editor in card and Settings); flip clock hour always two cards; see dock-extras-1-2-0.md.
 - 2026-12-22: idle cost: cached dock shadow, live glass from `PrintWindow`, NVIDIA memory from nvml.dll, weak-PC mode (`Services/WeakPc.cs`), errors in window events and single cards no longer close the dock; see docs/perf-1.2.0.md.
+- 2026-12-22: dock effects drawn as one picture per frame (`EffectRaster`) instead of a WPF element per particle; 11 new kinds, 30 in all; live preview in Settings; see dock-extras-1-2-0.

@@ -53,7 +53,7 @@ Icons show how many Windows notifications an app has waiting (up to 99, then 99+
 
 ### Themes and live wallpaper
 
-Choose a light or dark theme, adjust glass opacity and use a still image or video as your wallpaper. Add rain, snow, stars, fireflies, rays, fireworks, confetti, bubbles or comets. Video wallpaper and effects pause while a full-screen app is in front.
+Choose a light or dark theme, adjust glass opacity and use a still image or video as your wallpaper. Pick one of 30 dock effects, from rain, snow and aurora to koi fish, a lava lamp and a city at night. Video wallpaper and effects pause while a full-screen app is in front.
 
 Each virtual desktop can have its own wallpaper (a picture or a video). The theme can follow sunrise and sunset, take its accent colour from your wallpaper, or come from a theme file ([format](docs/THEME_FILES.md)).
 

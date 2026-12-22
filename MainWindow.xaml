@@ -141,7 +141,7 @@
             <Border Margin="-8,0,-8,0" CornerRadius="17" Background="{DynamicResource DockPattern}" IsHitTestVisible="False" />
             <Border Margin="-8,0,-8,0" CornerRadius="0,0,17,17" VerticalAlignment="Bottom" Height="{DynamicResource DockBandHeight}"
                     Background="{DynamicResource DockBand}" IsHitTestVisible="False" />
-            <local:EffectsLayer x:Name="DockEffects" />
+            <local:EffectsLayer x:Name="DockEffects" Margin="-8,0,-8,0" />
         <ctl:UnclippedStackPanel x:Name="DockRow" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
         <ctl:UnclippedStackPanel x:Name="DockContents" Orientation="Horizontal" HorizontalAlignment="Left"
                     VerticalAlignment="Center">
