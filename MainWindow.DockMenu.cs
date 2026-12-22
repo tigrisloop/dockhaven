@@ -421,9 +421,9 @@ public partial class MainWindow
             using var process = Process.GetProcessById((int)processId);
             return process.ProcessName is "StartMenuExperienceHost" or "SearchHost" or "SearchApp" or "ShellExperienceHost";
         }
-        catch (ArgumentException)
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
-            return false;
+            return false; // the program ended just now: this runs at every change of the window in front, and an error here would close the dock
         }
     }
 

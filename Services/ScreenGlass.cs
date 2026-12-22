@@ -82,7 +82,8 @@ internal static class ScreenGlass
 
     /// <summary>
     /// What stands behind <paramref name="surface"/> in <paramref name="area"/>, from the top down, the desktop last. Cheap (no picture is
-    /// taken), so it can be asked often. Dockhaven's own windows and see-through overlays (a layered window) are not counted.
+    /// taken), so it can be asked often. Dockhaven's own windows and see-through overlays (a layered or click-through window) are not counted.
+    /// Empty when the bottom is not found (Explorer hangs or starts again): a picture without it would be black there.
     /// </summary>
     internal static List<Layer> Behind(nint surface, Int32Rect area)
     {
@@ -90,7 +91,7 @@ internal static class ScreenGlass
         var window = GetWindow(surface, 2 /* GW_HWNDNEXT */);
         for (var i = 0; window != 0 && i < 4000; i++, window = GetWindow(window, 2))
         {
-            if (!IsWindowVisible(window) || IsIconic(window) || (GetWindowLong(window, -20) & 0x00080000 /* WS_EX_LAYERED */) != 0) continue;
+            if (!IsWindowVisible(window) || IsIconic(window) || (GetWindowLong(window, -20) & 0x00080020 /* WS_EX_LAYERED, WS_EX_TRANSPARENT */) != 0) continue;
             var place = Displays.Bounds(window);
             if (!Meet(place, area)) continue;
             GetWindowThreadProcessId(window, out var process);
@@ -105,10 +106,10 @@ internal static class ScreenGlass
             if (WindowPlacement.IsZoomed(window) && Displays.TryGetAreas(Displays.MonitorFromWindow(window, 2), out _, out var work)) visible = Common(visible, work);
             if (!Meet(visible, area) || IsHungAppWindow(window)) continue;
             layers.Add(new(window, place, visible, desktop));
-            if (desktop) break;
-            if (visible.X <= area.X && visible.Y <= area.Y && visible.X + visible.Width >= area.X + area.Width && visible.Y + visible.Height >= area.Y + area.Height) break; // nothing below it shows
+            if (desktop) return layers;
+            if (visible.X <= area.X && visible.Y <= area.Y && visible.X + visible.Width >= area.X + area.Width && visible.Y + visible.Height >= area.Y + area.Height) return layers; // nothing below it shows
         }
-        return layers;
+        return [];
     }
 
     /// <summary>The part two areas share; empty when they share none.</summary>
@@ -147,6 +148,10 @@ internal static class ScreenGlass
             }
             var stamp = canvas.Stamp();
             return (stamp == known ? null : canvas.Picture(), stamp);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or COMException or OutOfMemoryException)
+        {
+            return (null, 0); // no memory for a picture: the wallpaper glass stands in, the dock goes on
         }
         finally
         {

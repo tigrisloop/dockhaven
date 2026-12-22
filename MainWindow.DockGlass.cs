@@ -27,10 +27,11 @@ public partial class MainWindow
     private readonly List<ScreenGlass.Layer> _glassLayers = []; // what the live picture shows
     private (LensSettings, Int32Rect, double, bool) _glassState;
     private BitmapSource? _glassFrame;
+    private Int32Rect _glassFrameArea; // the part of the screen (in pixels) _glassFrame shows
     private int _glassStamp;
     private long _glassCopiedAt, _glassWait;
     private bool _glassCopying;
-    private static readonly TimeSpan GlassCheck = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan GlassCheck = TimeSpan.FromMilliseconds(500), GlassSoon = TimeSpan.FromMilliseconds(100);
 
     private double DockSurfaceCornerPixels(System.Windows.Media.CompositionTarget target) => DockSurface.CornerRadius.TopLeft * target.TransformToDevice.M11;
     private bool _maximizedBehindDock;
@@ -123,8 +124,8 @@ public partial class MainWindow
             && !_fullScreenDecorationsPaused && !SessionPause.Paused && DockSurface.IsVisible && !standing;
         if (live)
         {
-            // Something about the dock or what is behind it changed: look soon. (Setting the time again puts the look off, so a dock that is still moving waits.)
-            _liveDockGlass!.Interval = TimeSpan.FromMilliseconds(100);
+            // Something about the dock or what is behind it changed: look soon. (Setting the time again puts the look off, so a look that is already near is left alone: the lens must keep up with a dock that is still growing.)
+            if (_liveDockGlass!.Interval > GlassSoon || !_liveDockGlass.IsEnabled) _liveDockGlass.Interval = GlassSoon;
             _liveDockGlass.Start();
         }
         else
@@ -187,7 +188,7 @@ public partial class MainWindow
         // Only the desktop is behind the dock (the usual case): the picture stands, and this look cost next to nothing. The desktop is
         // still drawn again once a minute, for a wallpaper that changed without Windows saying so.
         var wait = layers is [{ Desktop: true }] ? 60_000 : _glassWait;
-        _liveDockGlass!.Interval = TimeSpan.FromMilliseconds(Math.Min(GlassCheck.TotalMilliseconds, wait));
+        _liveDockGlass!.Interval = TimeSpan.FromMilliseconds(Math.Clamp(wait, GlassSoon.TotalMilliseconds, GlassCheck.TotalMilliseconds));
         if (same && Environment.TickCount64 - _glassCopiedAt < wait) return;
 
         _glassCopying = true;
@@ -240,6 +241,7 @@ public partial class MainWindow
         _glassLayers.Clear();
         _glassLayers.AddRange(layers);
         _glassFrame = frame;
+        _glassFrameArea = area;
         if (!_showingLiveDockGlass)
         {
             DockSurface.BorderBrush = GlassLook.Rim;
@@ -254,8 +256,7 @@ public partial class MainWindow
     {
         if (_glassFrame is null || DockToScreen() is not { } location || !location.Matrix.HasInverse
             || PresentationSource.FromVisual(this)?.CompositionTarget is not { } target) return;
-        var area = _glassState.Item2;
-        var viewport = new Rect(area.X, area.Y, area.Width, area.Height);
+        var viewport = new Rect(_glassFrameArea.X, _glassFrameArea.Y, _glassFrameArea.Width, _glassFrameArea.Height);
         viewport.Transform(target.TransformFromDevice);
         var screenToDock = location.Matrix;
         screenToDock.Invert();

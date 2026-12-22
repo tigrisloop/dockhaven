@@ -51,7 +51,7 @@
 - The USB watcher no longer polls Windows management; the live wallpaper page is suspended while paused; island, hot corners and audio badges pause while the session is locked or the display is off; the azan file is 2 MB smaller.
 
 ### Fixed
-- One card that goes wrong, or a program in front that refuses access, no longer closes the whole dock.
+- One card that goes wrong, or a program in front that refuses access or ends at that very moment, no longer closes the whole dock.
 - Live glass stayed off until the next start when the dock started while a reminder was on screen.
 - After a second copy was opened by mistake, the dock can start again without its message being closed first.
 - The currency card, the cassette and vinyl looks and Standby no longer crash the dock (re-used elements, decimal-comma regions, an empty display pick).

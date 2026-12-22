@@ -24,6 +24,8 @@ public class IdleCostTests
     {
         var errors = new App.CardErrors();
         var wrongCard = new InvalidOperationException("Specified element is already the logical child of another element.");
+        Assert.False(errors.Allow(wrongCard, 0)); // still starting: there may be no dock to keep
+        errors.Started = true;
         Assert.True(errors.Allow(wrongCard, 0));
         Assert.True(errors.Allow(wrongCard, 1_000));
         Assert.False(errors.Allow(wrongCard, 2_000));

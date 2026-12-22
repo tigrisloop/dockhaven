@@ -252,6 +252,7 @@ public partial class App : Application
             _ = Dispatcher.InvokeAsync(FinishUpdateRestartAsync, DispatcherPriority.ApplicationIdle);
         }
         if (!Smoke && ReleaseUpdate.IsRepository(ReleaseUpdate.Repository)) _ = CheckForUpdatesAfterStartupAsync();
+        _cardErrors.Started = true;
     }
 
     /// <summary>Runs <paramref name="action"/> 10 seconds after start (at once in the self-test, which has no waiting time to spare).</summary>
@@ -500,15 +501,17 @@ public partial class App : Application
     /// <summary>
     /// A click that builds a card wrongly (WPF answers with InvalidOperationException: "already the child of another element", "the window is
     /// closing") spoils that card, not the dock: most of the dock's crashes were exactly this. The dock goes on, but not when it keeps
-    /// happening: the third one within a minute closes it as before.
+    /// happening: the third one within a minute closes it as before. An error while starting always closes it: there may be no dock yet,
+    /// and a program without one would only answer "already running" to the next start.
     /// </summary>
     internal sealed class CardErrors
     {
         private readonly Queue<long> _recent = new();
+        internal bool Started { get; set; }
 
         internal bool Allow(Exception exception, long now)
         {
-            if (exception.GetType() != typeof(InvalidOperationException)) return false;
+            if (!Started || exception.GetType() != typeof(InvalidOperationException)) return false;
             while (_recent.TryPeek(out var first) && now - first > 60_000) _recent.Dequeue();
             _recent.Enqueue(now);
             return _recent.Count < 3;

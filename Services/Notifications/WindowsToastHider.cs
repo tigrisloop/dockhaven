@@ -118,8 +118,9 @@ public sealed class WindowsToastHider : IDisposable
         GetWindowThreadProcessId(window, out var pid);
         if (!_processNames.TryGetValue(pid, out var name))
         {
-            try { name = Process.GetProcessById((int)pid).ProcessName; }
-            catch (ArgumentException) { name = ""; }
+            try { using var process = Process.GetProcessById((int)pid); name = process.ProcessName; }
+            // The program can end between the two questions; an error here, in a call from Windows on this thread, would close the dock.
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { name = ""; }
             _processNames[pid] = name;
         }
         if (!Hosts.Contains(name)) return false;
