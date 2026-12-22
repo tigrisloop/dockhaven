@@ -26,7 +26,7 @@ Lossless PNG recompression and removal of 17 unreachable Big Sur icons reduce th
     - Quick Search web keywords box deleted; the saved list is kept and `g`, `yt`, `w` still work.
     - Glass quality is always Full Glass (Solid only when transparency is off, high contrast or the battery saver).
     - GoldenGate masking is a clip to the pack's rounded shape; no tile behind (the older tile version is in git `fd36995`).
-    - Recent songs cannot name an exact track (Windows does not give the URL): a click opens the first YouTube result (or Spotify's search for Spotify).
+    - Recent songs (kept 30 days): Windows does not give the URL, so Spotify songs only open Spotify's search; a browser song plays by its video id when the card's list or an earlier click gave one, else the first YouTube result.
     - Lyric offsets live in `lyric-offsets.json`, not in settings, so a backup never carries song names.
     - Screenshots (changed 2026-12-21): the dock is no longer hidden from screen capture at all (no `WDA_EXCLUDEFROMCAPTURE`, no key hook). Screenshots, recordings and remote desktops such as RustDesk now show it; the live glass samples with a plain copy that skips layered windows, so it does not photograph itself. The Print Screen / Win+Shift+S hook is gone.
     - Color "CSS" copy is `color: #rrggbb;`. Color picker, quiet mode and Standby shortcuts are off by default (Alt+Shift+C, Q, S).
