@@ -114,6 +114,8 @@ if ($Full) {
     }
     if ($pubOk) {
         # 8 installer and updater (both run independently of the installed dock)
+        $velSetup = $null
+        $bridgeSetup = $null
         $ver = ([xml](Get-Content Dockhaven.csproj -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
         $restore = Run 'vpk restore' 'vpk-restore.log' { dotnet tool restore }
         if ($restore.Code -ne 0) {
@@ -123,6 +125,7 @@ if ($Full) {
             $out = Join-Path $logs ('velopack-' + [Guid]::NewGuid().ToString('N'))
             $pack = Run 'installer' 'velopack-pack.log' { pwsh -NoProfile -File tools/pack-velopack.ps1 -Version $ver -PublishDirectory $pub -ReleaseDirectory $out }
             Report 'installer' $(if ($pack.Code -eq 0) { 'PASS' } else { 'FAIL' }) $pack.Path
+            if ($pack.Code -eq 0) { $velSetup = Join-Path $out 'tigrisloop.Dockhaven-win-Setup.exe' }
             $u = Run 'updater' 'updater-check.txt' { pwsh -NoProfile -File tools/check-velopack-feed.ps1 -DockhavenExe $exe }
             Report 'updater' $(if ($u.Code -eq 0 -and $u.Text -match 'PASS Velopack local feed') { 'PASS' } else { 'FAIL' }) $u.Path
         }
@@ -135,13 +138,17 @@ if ($Full) {
                 $i = Run 'bridge' 'inno-bridge.log' { & $iscc "/DAppVersion=$ver" "/DSourceDir=$bridge" "/DOutDir=$bridge" installer/Dockhaven.iss }
             }
             $setup = Join-Path $bridge "Dockhaven-Setup-$ver.exe"
+            if ($i.Code -eq 0 -and (Test-Path -LiteralPath $setup)) { $bridgeSetup = $setup }
             Report 'bridge' $(if ($i.Code -eq 0 -and (Test-Path -LiteralPath $setup)) { 'PASS' } else { 'FAIL' }) $i.Path
         }
         # 9 perf budget (needs the dock closed too)
         if ($dockRunning) { }
         elseif (-not (Test-Path (Join-Path $root 'docs/baseline/budget.json'))) { Report 'perf' 'INCOMPLETE' 'no docs/baseline/budget.json yet' }
         else {
-            $pf = Run 'perf' 'perf.log' { powershell -NoProfile -ExecutionPolicy Bypass -File tools/perf-probe.ps1 -Compare -PublishDir $pub }
+            $options = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'tools/perf-probe.ps1', '-Compare', '-PublishDir', $pub)
+            if ($velSetup) { $options += @('-VelopackSetupPath', $velSetup) }
+            if ($bridgeSetup) { $options += @('-BridgeSetupPath', $bridgeSetup) }
+            $pf = Run 'perf' 'perf.log' { powershell @options }
             Report 'perf' $(if ($pf.Code -eq 0) { 'PASS' } else { 'FAIL' }) $pf.Path
         }
     } else {

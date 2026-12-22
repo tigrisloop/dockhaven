@@ -56,8 +56,7 @@ public partial class App
             if (_featureDock is not null) { _exiting = false; return; }
             try
             {
-                if (action != MigrationAction.PortableNotice)
-                    InnoMigration.SavePendingMigration(action, oldExe);
+                InnoMigration.SavePendingMigration(action, oldExe);
                 var attempt = Guid.NewGuid();
                 using var ready = new EventWaitHandle(false, EventResetMode.ManualReset, InnoMigration.ReadyEvent(attempt));
                 using var next = InnoMigration.Start(AppInstallation.Stub, "--restart", InnoMigration.RestartSwitch, attempt.ToString("N"));
@@ -85,9 +84,11 @@ public partial class App
             var pending = InnoMigration.PendingCleanup;
             if (!InnoMigration.HasNoRedirects(pending) || new FileInfo(pending).Length > 8192 ||
                 File.ReadAllLines(pending) is not [var text, var executable] ||
-                !Enum.TryParse<MigrationAction>(text, out var action) || action is not (MigrationAction.Move or MigrationAction.AllUsersNotice) ||
+                !Enum.TryParse<MigrationAction>(text, out var action) ||
+                action is not (MigrationAction.Move or MigrationAction.AllUsersNotice or MigrationAction.PortableNotice) ||
                 !InnoMigration.IsLocalPath(executable) || !InnoMigration.HasNoRedirects(executable) ||
-                !InnoMigration.SafeOldLocation(executable, DataFolder.DefaultRoot, DataFolder.Root, AppInstallation.Root))
+                (action != MigrationAction.PortableNotice &&
+                    !InnoMigration.SafeOldLocation(executable, DataFolder.DefaultRoot, DataFolder.Root, AppInstallation.Root)))
                 throw new InvalidDataException();
 
             var scope = ReleaseUpdate.GetInstallScope(executable, out var uncertain, out _);
@@ -112,8 +113,12 @@ public partial class App
             }
             else
             {
-                if (scope == InstallScope.AllUsers) Preferences.MoveInstalledStartup(executable, AppInstallation.Stub);
-                using var apps = Process.Start(new ProcessStartInfo("ms-settings:appsfeatures") { UseShellExecute = true });
+                if (action == MigrationAction.AllUsersNotice)
+                {
+                    if (scope == InstallScope.AllUsers) Preferences.MoveInstalledStartup(executable, AppInstallation.Stub);
+                    using var apps = Process.Start(new ProcessStartInfo("ms-settings:appsfeatures") { UseShellExecute = true });
+                }
+                else if (scope is null) Preferences.MoveInstalledStartup(executable, AppInstallation.Stub);
                 InnoMigration.MarkNotified(action);
                 File.Delete(pending);
             }
