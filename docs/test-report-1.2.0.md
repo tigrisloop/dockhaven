@@ -35,4 +35,4 @@ Found by these checks and fixed: a waiting Windows reminder counted as a full-sc
 
 Not tested by hand: a second display, Bluetooth pairing, microphone recording, real players (Spotify, YouTube) with the 30-day list, Narrator, Windows 10, a weak PC, a click on a device in the real Control Center.
 
-Memory: the installed build ran 89 minutes on the owner's PC at 271 to 335 MB private (55 MB really in RAM most of the time) with flat handle, GDI and USER counts. The older 574 MB after about 2.5 hours was not seen again and was not explained.
+Memory: the installed build ran 89 minutes on the owner's PC at 271 to 338 MB private (55 MB really in RAM most of the time) with flat handle, GDI and USER counts. The older 574 MB after about 2.5 hours was not seen again and was not explained.
