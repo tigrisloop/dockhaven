@@ -5,17 +5,9 @@
   "name": "Hello links",
   "version": "1.0.0",
   "author": "Dockhaven",
-  "description": "Sample plugin: two Quick Search entries and a small panel.",
+  "description": "Sample plugin: two Quick Search entries.",
   "search": [
     { "title": "Dockhaven wiki", "keywords": ["wiki", "docs"], "action": { "type": "open-url", "url": "https://github.com/tigrisloop/dockhaven" } },
     { "title": "Copy a greeting", "keywords": ["hello"], "action": { "type": "copy-text", "text": "Hello from a Dockhaven plugin" } }
-  ],
-  "panel": {
-    "title": "Hello links",
-    "lines": ["Two buttons from the sample plugin."],
-    "actions": [
-      { "label": "Open the project page", "action": { "type": "open-url", "url": "https://github.com/tigrisloop/dockhaven" } },
-      { "label": "Copy greeting", "action": { "type": "copy-text", "text": "Hello from a Dockhaven plugin" } }
-    ]
-  }
+  ]
 }

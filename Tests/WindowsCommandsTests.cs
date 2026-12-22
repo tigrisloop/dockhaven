@@ -25,6 +25,11 @@ public class WindowsCommandsTests : IDisposable
             WindowsCommands.All.Where(c => c.NeedsConfirmation).Select(c => c.Id).ToArray());
 
     [Fact]
+    public void TheStartMenuPowerButtonOffersExactlyFourInThisOrder() =>
+        Assert.Equal([SystemCommandId.SignOut, SystemCommandId.Sleep, SystemCommandId.Restart, SystemCommandId.Shutdown],
+            WindowsCommands.PowerMenu.Select(entry => entry.Id).ToArray());
+
+    [Fact]
     public void ShutdownWidgetIsAvailableAndHiddenByDefault()
     {
         Assert.Contains(WidgetIds.Shutdown, WidgetSettings.Default.EffectiveOrder);

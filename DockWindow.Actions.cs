@@ -57,7 +57,6 @@ internal sealed partial class DockWindow
                 if (current.LiveWallpaper) LiveWallpaper.SetUserPaused(!paused, current.LiveWallpaperPath);
             });
         }
-        Add(appsMenu, _app.T("Files", "الملفات"), () => _app.ShowFiles());
         foreach (var (edge, english, arabic) in new[] { (Edge.Bottom, "Bottom", "أسفل"), (Edge.Top, "Top", "أعلى"),
             (Edge.Left, "Left", "يسار"), (Edge.Right, "Right", "يمين") })
             Add(displayMenu, _app.T(english, arabic), () => SaveProfile(edge, IconSize));

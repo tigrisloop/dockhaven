@@ -50,7 +50,7 @@ public partial class App
         bool DeferAutomaticUpdate()
         {
             // A running copy or move must finish before Dockhaven restarts.
-            if (Files.TransferList.HasActiveJobs || Files.FileOperations.HasBackgroundWork)
+            if (Files.FileOperations.HasBackgroundWork)
             {
                 if (background) _deferScheduledUpdate = true;
                 else Show(T("A file copy or move is still running. Try the update again when it finishes.",

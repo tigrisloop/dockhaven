@@ -11,7 +11,7 @@ A short map for contributors. Dockhaven is one WPF application (`Dockhaven.cspro
 | Start launcher | `StartMenuWindow.xaml(.cs)`, `AppGrid.cs`, `Services/AppCatalog.cs` | The Start menu: search, pinned grid, all apps, recent apps. |
 | Alt+Tab switcher | `AltTabSwitcher.cs`, `FlipOverlay.cs`, `AltTabGrid.cs`, `MainWindow.AltTab.cs` | Low-level keyboard hook plus the Flip 3D, Cover Flow, Carousel and Grid overlays. `AltTabSwitcher.Enumerate/Order` decide which windows are listed. |
 | Settings | `SettingsWindow.xaml(.cs)`, `SettingsWindow.DockFeatures.cs`, `AppOptionsPanel.cs` | Appearance, widgets, Alt+Tab, language and more. |
-| Files | `Files/` | The built-in file browser with preview (`FilePreviewWindow.cs`). |
+| File operations | `Files/` | Copy, move and Recycle Bin delete through Windows (`FileOperations.cs`), used by folder stacks and voice memos. |
 
 ## Widgets
 
@@ -25,7 +25,7 @@ A short map for contributors. Dockhaven is one WPF application (`Dockhaven.cspro
 
 Added in 1.1.8: sun and theme (`SunTimes.cs`, `SunTheme.cs`, `ThemeFile.cs`, `WallpaperAccent.cs`), per-app rules and groups (`AppRules.cs`, `Groups.cs`, `FolderStacks.cs`), wallpapers per virtual desktop and built-in scenes (`DesktopWallpapers.cs`, `Scenes.cs` with `Assets/Scenes/`), world cities (`WorldCities.cs`), screen text (`ScreenTextGrab.cs`), Bluetooth toast (`BluetoothWatcher.cs`), Control Center layout (`ControlCenterLayout.cs`) and modern icons (`BrandIconSet.cs`, `Assets/Data/brand-icons.json`).
 
-Workspaces (`Workspaces.cs`, `MainWindow.Workspaces.cs`, `SettingsWindow.Workspaces.cs`) and plugins (`Plugins.cs`, `Widgets/PluginsWidget.cs`, `SettingsWindow.Plugins.cs`, `docs/PLUGIN_SDK.md`).
+Workspaces (`Workspaces.cs`, `MainWindow.Workspaces.cs`, `SettingsWindow.Workspaces.cs`) and plugins (`Plugins.cs`, `SettingsWindow.Plugins.cs`, `docs/PLUGIN_SDK.md`).
 
 Win32 and COM calls are written with P/Invoke next to the feature that needs them.
 

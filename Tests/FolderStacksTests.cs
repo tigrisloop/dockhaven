@@ -17,8 +17,8 @@ public sealed class FolderStacksTests : IDisposable
     [Fact]
     public void AChoiceIsFoundWhateverTheCaseOrTrailingSlash()
     {
-        var saved = FolderStacks.With(null, @"C:\Users\me\Downloads", new FolderStackSetting(FolderStacks.Files));
-        Assert.Equal(FolderStacks.Files, FolderStacks.For(saved, @"c:\users\ME\downloads\")!.Mode);
+        var saved = FolderStacks.With(null, @"C:\Users\me\Downloads", new FolderStackSetting(FolderStacks.Explorer));
+        Assert.Equal(FolderStacks.Explorer, FolderStacks.For(saved, @"c:\users\ME\downloads\")!.Mode);
         Assert.Null(FolderStacks.For(saved, @"C:\Users\me\Documents"));
     }
 
@@ -26,7 +26,7 @@ public sealed class FolderStacksTests : IDisposable
     public void SettingOneFolderKeepsTheOthersAndNullGoesBackToTheMenu()
     {
         var saved = FolderStacks.With(null, @"C:\A", new FolderStackSetting());
-        saved = FolderStacks.With(saved, @"C:\B", new FolderStackSetting(FolderStacks.Files, FolderStacks.ByName));
+        saved = FolderStacks.With(saved, @"C:\B", new FolderStackSetting(FolderStacks.Explorer, FolderStacks.ByName));
         saved = FolderStacks.With(saved, @"c:\a\", new FolderStackSetting(Sort: FolderStacks.ByName));
         Assert.Equal(2, saved!.Count);
         Assert.Equal(FolderStacks.ByName, FolderStacks.For(saved, @"C:\A")!.Sort);
@@ -60,8 +60,8 @@ public sealed class FolderStacksTests : IDisposable
     {
         var path = Path.Combine(_root, "settings.json");
         var store = new DockSettingsStore(path);
-        Assert.Null(store.Save(new Models.DockSettings { FolderStacks = FolderStacks.With(null, @"C:\Stuff", new FolderStackSetting(FolderStacks.Files, FolderStacks.ByName)) }));
-        Assert.Equal(FolderStacks.Files, FolderStacks.For(store.Load().Settings.FolderStacks, @"C:\Stuff")!.Mode);
+        Assert.Null(store.Save(new Models.DockSettings { FolderStacks = FolderStacks.With(null, @"C:\Stuff", new FolderStackSetting(FolderStacks.Explorer, FolderStacks.ByName)) }));
+        Assert.Equal(FolderStacks.Explorer, FolderStacks.For(store.Load().Settings.FolderStacks, @"C:\Stuff")!.Mode);
         File.WriteAllText(path, """{ "GlassQuality": 1 }""");
         Assert.Null(store.Load().Settings.FolderStacks);
     }

@@ -20,7 +20,7 @@ public partial class MainWindow
     // Alt+Shift+Space: QuickSearch · Ctrl+Alt+↑: Window Overview · Ctrl+Alt+↓: AppGrid ·
     // Ctrl+Alt+←: notification center · Ctrl+Alt+→: control center.
     // (Alt+Space and Ctrl+Alt+Space are usually taken by other apps' quick launchers.)
-    private const int HotkeyQuickSearch = 0xB001, HotkeyWindowOverview = 0xB002, HotkeyAppGrid = 0xB003, HotkeyNotifications = 0xB004, HotkeyControlCenter = 0xB005, HotkeyFiles = 0xB006, HotkeyDockKeys = 0xB007, HotkeyScreenText = 0xB008, HotkeyColorPicker = 0xB009, HotkeyQuiet = 0xB00A, HotkeyStandby = 0xB00B, HotkeyProfileFirst = 0xB011;
+    private const int HotkeyQuickSearch = 0xB001, HotkeyWindowOverview = 0xB002, HotkeyAppGrid = 0xB003, HotkeyNotifications = 0xB004, HotkeyControlCenter = 0xB005, HotkeyDockKeys = 0xB007, HotkeyScreenText = 0xB008, HotkeyColorPicker = 0xB009, HotkeyQuiet = 0xB00A, HotkeyStandby = 0xB00B, HotkeyProfileFirst = 0xB011;
     private static readonly TimeSpan IdleBeforeTrim = TimeSpan.FromMinutes(2);
 
     private readonly DispatcherTimer _fullScreenWatch = new(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
@@ -39,8 +39,6 @@ public partial class MainWindow
         RegisterHotKey(_extrasHandle, HotkeyAppGrid, ModControl | ModAlt | ModNoRepeat, 0x28 /* Down */);
         RegisterHotKey(_extrasHandle, HotkeyNotifications, ModControl | ModAlt | ModNoRepeat, 0x25 /* Left */);
         RegisterHotKey(_extrasHandle, HotkeyControlCenter, ModControl | ModAlt | ModNoRepeat, 0x27 /* Right */);
-        // Alt+Shift+E: the Files window (Ctrl+Alt+E would type € on Turkish keyboards).
-        RegisterHotKey(_extrasHandle, HotkeyFiles, ModAlt | ModShift | ModNoRepeat, 0x45 /* E */);
         // Alt+Shift+D: the keyboard on the dock.
         RegisterHotKey(_extrasHandle, HotkeyDockKeys, ModAlt | ModShift | ModNoRepeat, 0x44 /* D */);
         UpdateScreenTextHotkey();
@@ -104,7 +102,6 @@ public partial class MainWindow
             case HotkeyAppGrid: AppGridWindow.Toggle(); break;
             case HotkeyNotifications: NotificationCenter.Shared.Toggle(); break;
             case HotkeyControlCenter: ControlCenter.Shared.Toggle(); break;
-            case HotkeyFiles: Files.FilesWindow.Open(); break;
             case HotkeyDockKeys: BeginDockKeyboard(); break;
             case HotkeyScreenText: ScreenTextGrab.Start(); break;
             case HotkeyStandby: StandbyWindow.Toggle(); break;
@@ -194,7 +191,6 @@ public partial class MainWindow
             UnregisterHotKey(_extrasHandle, HotkeyAppGrid);
             UnregisterHotKey(_extrasHandle, HotkeyNotifications);
             UnregisterHotKey(_extrasHandle, HotkeyControlCenter);
-            UnregisterHotKey(_extrasHandle, HotkeyFiles);
             UnregisterHotKey(_extrasHandle, HotkeyDockKeys);
             UnregisterHotKey(_extrasHandle, HotkeyScreenText);
             UnregisterHotKey(_extrasHandle, HotkeyColorPicker);

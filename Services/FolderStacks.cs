@@ -2,13 +2,14 @@ using System.IO;
 
 namespace Dockhaven.Services;
 
-/// <summary>What a pinned folder does when clicked, besides the dock's older list menu: a grid card ("stack") or Files.</summary>
+/// <summary>What a pinned folder does when clicked, besides the dock's older list menu: a grid card ("stack") or File Explorer.</summary>
 public sealed record FolderStackSetting(string Mode = FolderStacks.Stack, string Sort = FolderStacks.ByDate);
 
-/// <summary>Per-folder choice for dock folders: show a stack (grid card), open in Files, or the older list menu (no entry saved).</summary>
+/// <summary>Per-folder choice for dock folders: show a stack (grid card), open in File Explorer, or the older list menu (no entry saved).</summary>
 public static class FolderStacks
 {
-    public const string Stack = "stack", Files = "files", ByName = "name", ByDate = "date";
+    // "files" is the value older settings saved for the removed Files app; it now means File Explorer.
+    public const string Stack = "stack", Explorer = "files", ByName = "name", ByDate = "date";
     internal const int MaxFolders = 100;
 
     /// <summary>The saved choice for a folder, or null for the older list menu.</summary>
@@ -40,7 +41,7 @@ public static class FolderStacks
         {
             if (clean.Count >= MaxFolders) break;
             if (string.IsNullOrWhiteSpace(path) || path.Length > 260 || path.Any(char.IsControl) || setting is null) continue;
-            clean[path] = new FolderStackSetting(setting.Mode is Stack or Files ? setting.Mode : Stack, setting.Sort is ByName ? ByName : ByDate);
+            clean[path] = new FolderStackSetting(setting.Mode is Stack or Explorer ? setting.Mode : Stack, setting.Sort is ByName ? ByName : ByDate);
         }
         return clean;
     }

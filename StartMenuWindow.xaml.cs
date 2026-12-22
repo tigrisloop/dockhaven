@@ -527,9 +527,10 @@ public partial class StartMenuWindow : Window
     private void OpenPower(Button button)
     {
         var menu = new ContextMenu { PlacementTarget = button, Placement = PlacementMode.Top, FlowDirection = FlowDirection, FontFamily = FontFamily };
-        foreach (var command in WindowsCommands.Available().Where(c => c.Id != SystemCommandId.EmptyRecycleBin))
+        foreach (var (id, label) in WindowsCommands.PowerMenu)
         {
-            var item = new MenuItem { Header = command.Name };
+            var command = WindowsCommands.All.First(c => c.Id == id);
+            var item = new MenuItem { Header = UiText.Get(label) };
             item.Click += (_, _) => { if (!_closed) Close(); WindowsCommands.Run(command); };
             menu.Items.Add(item);
         }

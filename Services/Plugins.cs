@@ -15,15 +15,12 @@ internal sealed record PluginAction(string Type, string Value)
 }
 
 internal sealed record PluginSearchEntry(string Title, IReadOnlyList<string> Keywords, PluginAction Action);
-internal sealed record PluginPanelAction(string Label, PluginAction Action);
-internal sealed record PluginPanel(string Title, IReadOnlyList<string> Lines, IReadOnlyList<PluginPanelAction> Actions);
 
 internal sealed record PluginManifest(string Id, string Name, string Version, string Author, string Description,
-    IReadOnlyList<PluginSearchEntry> Search, PluginPanel? Panel, string Hash)
+    IReadOnlyList<PluginSearchEntry> Search, string Hash)
 {
     /// <summary>The web sites this plugin can open (for the warning and the tooltips).</summary>
-    internal IReadOnlyList<string> Hosts => [.. Search.Select(s => s.Action.Host).Concat((Panel?.Actions ?? []).Select(a => a.Action.Host))
-        .OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)];
+    internal IReadOnlyList<string> Hosts => [.. Search.Select(s => s.Action.Host).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)];
 }
 
 /// <summary>Why a plugin folder could not be used (the text is the UiText key "PluginProblem_" + name).</summary>
@@ -41,7 +38,7 @@ public sealed record PluginApproval(string Id, string Hash);
 /// </summary>
 internal static class Plugins
 {
-    internal const int MaxPlugins = 50, MaxBytes = 64 * 1024, MaxSearch = 50, MaxActions = 20, MaxLines = 20, MaxKeywords = 8;
+    internal const int MaxPlugins = 50, MaxBytes = 64 * 1024, MaxSearch = 50, MaxKeywords = 8;
     internal const string FileName = "plugin.json", Format = "dockhaven-plugin";
     private static readonly Regex Id = new("^[a-z0-9][a-z0-9-]{2,39}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
     private static readonly Regex HashText = new("^[0-9a-f]{32}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -91,36 +88,8 @@ internal static class Plugins
                 }
             }
 
-            PluginPanel? panel = null;
-            if (root.TryGetProperty("panel", out var panelElement))
-            {
-                if (panelElement.ValueKind != JsonValueKind.Object) return (null, PluginProblem.BadField);
-                var title = Clean(Text(panelElement, "title", 60));
-                if (title is null) return (null, PluginProblem.BadField);
-                var lines = new List<string>();
-                if (panelElement.TryGetProperty("lines", out var rows))
-                {
-                    if (rows.ValueKind != JsonValueKind.Array || rows.GetArrayLength() > MaxLines) return (null, PluginProblem.BadField);
-                    foreach (var row in rows.EnumerateArray())
-                        if (row.ValueKind == JsonValueKind.String && Clean(row.GetString(), 200, allowEmpty: true) is { } line) lines.Add(line);
-                        else return (null, PluginProblem.BadField);
-                }
-                var actions = new List<PluginPanelAction>();
-                if (panelElement.TryGetProperty("actions", out var buttons))
-                {
-                    if (buttons.ValueKind != JsonValueKind.Array || buttons.GetArrayLength() > MaxActions) return (null, PluginProblem.BadField);
-                    foreach (var button in buttons.EnumerateArray())
-                    {
-                        var label = Clean(Text(button, "label", 60));
-                        var action = ParseAction(button);
-                        if (label is null || action is null) return (null, PluginProblem.BadField);
-                        actions.Add(new PluginPanelAction(label, action));
-                    }
-                }
-                panel = new PluginPanel(title, lines, actions);
-            }
             return (new PluginManifest(id, name, Clean(Text(root, "version", 40), 40, allowEmpty: true) ?? "", Clean(Text(root, "author", 40), 40, allowEmpty: true) ?? "",
-                Clean(Text(root, "description", 200), 200, allowEmpty: true) ?? "", search, panel, HashOf(bytes)), PluginProblem.None);
+                Clean(Text(root, "description", 200), 200, allowEmpty: true) ?? "", search, HashOf(bytes)), PluginProblem.None);
         }
         catch (JsonException) { return (null, PluginProblem.NotJson); }
     }

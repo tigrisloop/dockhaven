@@ -310,7 +310,7 @@ public partial class MainWindow
         {
             switch (FolderStacks.For(_preferences.Current.FolderStacks, app.ExecutablePath))
             {
-                case { Mode: FolderStacks.Files }: Files.FilesWindow.Open(app.ExecutablePath); break;
+                case { Mode: FolderStacks.Explorer }: Widgets.Ui.Open(app.ExecutablePath); break;
                 case { Mode: FolderStacks.Stack }: ToggleFolderStack(app.ExecutablePath, anchor); break;
                 default: ShowFolderStack(app, anchor); break;
             }
@@ -338,14 +338,14 @@ public partial class MainWindow
         card.Toggle();
     }
 
-    /// <summary>"Open as" for a pinned folder: list (the older menu), grid stack, or Files.</summary>
+    /// <summary>"Open as" for a pinned folder: list (the older menu), grid stack, or File Explorer.</summary>
     private void AddFolderStackMenu(ContextMenu menu, string folder)
     {
         foreach (var old in menu.Items.OfType<MenuItem>().Where(item => Equals(item.Tag, "DockhavenFolderStack")).ToArray()) menu.Items.Remove(old);
         var parent = Item(UiText.Get("FolderOpenAs"), "IconFolder");
         parent.Tag = "DockhavenFolderStack";
         var current = FolderStacks.For(_preferences.Current.FolderStacks, folder)?.Mode;
-        foreach (var (mode, key) in new[] { ((string?)null, "FolderOpenAsList"), (FolderStacks.Stack, "FolderOpenAsStack"), (FolderStacks.Files, "FolderOpenAsFiles") })
+        foreach (var (mode, key) in new[] { ((string?)null, "FolderOpenAsList"), (FolderStacks.Stack, "FolderOpenAsStack"), (FolderStacks.Explorer, "FolderOpenExplorer") })
         {
             var item = Item(UiText.Get(key), null, current == mode);
             item.Click += (_, _) =>
@@ -374,17 +374,7 @@ public partial class MainWindow
         foreach (var entry in entries)
         {
             var row = Item(entry.Name, entry is DirectoryInfo ? "IconFolder" : "IconFile");
-            if (entry is DirectoryInfo)
-                row.Click += (_, _) => Widgets.Ui.Open(entry.FullName);
-            else
-            {
-                var launch = Item(DesktopWidgets.Desk.L("Aç", "Open", "فتح"), "IconOpen");
-                launch.Click += (_, _) => Widgets.Ui.Open(entry.FullName);
-                var preview = Item(Files.FilePreviewWindow.PreviewLabel, "IconEye");
-                preview.Click += (_, _) => Files.FilePreviewWindow.Open(entry.FullName);
-                row.Items.Add(launch);
-                row.Items.Add(preview);
-            }
+            row.Click += (_, _) => Widgets.Ui.Open(entry.FullName);
             menu.Items.Add(row);
         }
         if (entries.Length == 0)
@@ -405,9 +395,6 @@ public partial class MainWindow
         var dialog = new Microsoft.Win32.OpenFolderDialog { Title = UiText.Get("ShortcutPickFolder"), Multiselect = true };
         if (dialog.ShowDialog() == true) AddShortcuts(dialog.FolderNames);
     }
-
-    /// <summary>Pins files or folders chosen in the Files window.</summary>
-    internal void PinToDock(IEnumerable<string> paths) => AddShortcuts(paths);
 
     /// <param name="displayName">The name to show (an app pinned from the app screen keeps its Start menu name).</param>
     internal void PinSearchResult(string path, string title) => AddShortcuts([path], title);

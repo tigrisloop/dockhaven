@@ -1,6 +1,4 @@
-using System.Collections.Specialized;
 using System.IO;
-using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Windows;
 using Dockhaven.Services;
@@ -11,7 +9,7 @@ namespace Dockhaven.Files;
 internal enum TransferEngine { Auto, Classic }
 
 /// <summary>
-/// Copy, move, delete and rename through Windows' own file engine: its progress window, its "replace or skip"
+/// Copy, move and delete through Windows' own file engine: its progress window, its "replace or skip"
 /// questions, the Recycle Bin and undo all work as in Explorer. Each runs on its own thread so a long copy never
 /// freezes the dock (which shares Dockhaven's window thread).
 /// </summary>
@@ -24,11 +22,11 @@ internal static class FileOperations
     {
         // Copying into the folder the items are already in makes "name - Kopya" instead of asking to replace.
         var sameFolder = paths.All(p => string.Equals(Path.GetDirectoryName(p), Path.TrimEndingDirectorySeparator(target), StringComparison.OrdinalIgnoreCase));
-        return RunAsync(Copy, paths, target, owner, (ushort)(AllowUndo | NoConfirmMakeFolder | (sameFolder ? RenameOnCollision : 0)), job);
+        return Tracked(() => RunAsync(Copy, paths, target, owner, (ushort)(AllowUndo | NoConfirmMakeFolder | (sameFolder ? RenameOnCollision : 0)), job));
     }
 
     public static Task<bool> MoveAsync(IReadOnlyList<string> paths, string target, nint owner, TransferProgress? job = null) =>
-        RunAsync(Move, paths, target, owner, AllowUndo | NoConfirmMakeFolder, job);
+        Tracked(() => RunAsync(Move, paths, target, owner, AllowUndo | NoConfirmMakeFolder, job));
 
     /// <summary>To the Recycle Bin, or gone for good when <paramref name="permanently"/> (Windows asks first).</summary>
     public static Task<bool> DeleteAsync(IReadOnlyList<string> paths, bool permanently, nint owner) =>
@@ -36,7 +34,7 @@ internal static class FileOperations
 
     private static int _background;
 
-    /// <summary>True while a delete, zip, unzip or image conversion runs without a transfer job; an automatic update waits for it.</summary>
+    /// <summary>True while a copy, move or delete runs; an automatic update waits for it.</summary>
     internal static bool HasBackgroundWork => Volatile.Read(ref _background) > 0;
 
     internal static async Task<T> Tracked<T>(Func<Task<T>> work)
@@ -45,8 +43,6 @@ internal static class FileOperations
         try { return await work(); }
         finally { Interlocked.Decrement(ref _background); }
     }
-
-    internal static Task Tracked(Func<Task> work) => Tracked(async () => { await work(); return true; });
 
     /// <summary>Which Windows file engine copy and move use.</summary>
     internal static TransferEngine Engine => EngineOverride ?? (Application.Current as App)?.Prefs?.TransferEngine ?? Preferences.DefaultTransferEngine;
@@ -205,133 +201,6 @@ internal static class FileOperations
         }
         catch (IOException) { return false; }
     }
-
-    /// <summary>Renames in place; returns the new path, or an error text.</summary>
-    public static (string? Path, string? Error) Rename(string path, string name)
-    {
-        name = name.Trim();
-        if (name.Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name is "." or "..")
-            return (null, FileKinds.L("Bu ad kullanılamaz (\\ / : * ? \" < > | olamaz).", "That name can't be used (no \\ / : * ? \" < > |).", "لا يمكن استخدام هذا الاسم. يتضمّن حرفًا غير مسموح به."));
-        var folder = Path.GetDirectoryName(path)!;
-        var target = Path.Combine(folder, name);
-        if (string.Equals(target, path, StringComparison.Ordinal)) return (path, null);
-        var caseOnly = string.Equals(target, path, StringComparison.OrdinalIgnoreCase);
-        if (!caseOnly && (File.Exists(target) || Directory.Exists(target)))
-            return (null, FileKinds.L($"Bu klasörde zaten \"{name}\" var.", $"\"{name}\" already exists here.", $"«{name}» موجود بالفعل في هذا المجلد."));
-        try
-        {
-            if (Directory.Exists(path))
-            {
-                if (caseOnly)
-                {
-                    // Windows ignores a change of letter case alone; go through a temporary name.
-                    var step = path + ".dockhaven-rename";
-                    Directory.Move(path, step);
-                    Directory.Move(step, target);
-                }
-                else Directory.Move(path, target);
-            }
-            else File.Move(path, target);
-            return (target, null);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return (null, FileKinds.L("Yeniden adlandırılamadı: ", "Could not rename: ", "تعذّرت إعادة التسمية: ") + ex.Message);
-        }
-    }
-
-    /// <summary>A free name in a folder: "Yeni klasör", "Yeni klasör (2)"…</summary>
-    public static string FreeName(string folder, string name, string extension = "")
-    {
-        var candidate = Path.Combine(folder, name + extension);
-        for (var i = 2; File.Exists(candidate) || Directory.Exists(candidate); i++)
-            candidate = Path.Combine(folder, $"{name} ({i}){extension}");
-        return candidate;
-    }
-
-    // ---- Clipboard (understood by Explorer both ways) -------------------------------------------
-
-    public static void ToClipboard(IReadOnlyList<string> paths, bool cut)
-    {
-        var list = new StringCollection();
-        list.AddRange(paths.ToArray());
-        var data = new DataObject();
-        data.SetFileDropList(list);
-        data.SetData("Preferred DropEffect", new MemoryStream(BitConverter.GetBytes(cut ? 2 : 5)));
-        try { Clipboard.SetDataObject(data, true); }
-        catch (COMException) { }
-    }
-
-    public static (List<string> Paths, bool Cut) FromClipboard()
-    {
-        try
-        {
-            if (Clipboard.GetDataObject() is not { } data || !data.GetDataPresent(DataFormats.FileDrop)) return ([], false);
-            var paths = (data.GetData(DataFormats.FileDrop) as string[])?.ToList() ?? [];
-            var cut = false;
-            if (data.GetData("Preferred DropEffect") is MemoryStream stream && stream.Length >= 4)
-            {
-                var bytes = new byte[4];
-                stream.Position = 0;
-                _ = stream.Read(bytes, 0, 4);
-                var effect = BitConverter.ToInt32(bytes, 0);
-                cut = (effect & 2) != 0 && (effect & 1) == 0;
-            }
-            return (paths, cut);
-        }
-        catch (Exception ex) when (ex is COMException or ExternalException or InvalidOperationException)
-        {
-            return ([], false);
-        }
-    }
-
-    public static bool ClipboardHasFiles()
-    {
-        try { return Clipboard.ContainsFileDropList(); }
-        catch (COMException) { return false; }
-    }
-
-    // ---- Zip (built into .NET, no extra code shipped) -------------------------------------------
-
-    public static Task<string?> ZipAsync(IReadOnlyList<string> paths, string folder) => Tracked(() => Task.Run(() =>
-    {
-        try
-        {
-            var name = paths.Count == 1 ? Path.GetFileNameWithoutExtension(paths[0].TrimEnd('\\')) : FileKinds.L("Arşiv", "Archive", "أرشيف");
-            var target = FreeName(folder, name, ".zip");
-            using var archive = ZipFile.Open(target, ZipArchiveMode.Create);
-            foreach (var path in paths)
-            {
-                if (Directory.Exists(path))
-                {
-                    var root = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(path))!;
-                    foreach (var file in Directory.EnumerateFiles(path, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }))
-                        archive.CreateEntryFromFile(file, Path.GetRelativePath(root, file).Replace('\\', '/'), CompressionLevel.Optimal);
-                }
-                else if (File.Exists(path))
-                    archive.CreateEntryFromFile(path, Path.GetFileName(path), CompressionLevel.Optimal);
-            }
-            return target;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
-        {
-            return null;
-        }
-    }));
-
-    public static Task<string?> UnzipAsync(string zip) => Tracked(() => Task.Run(() =>
-    {
-        try
-        {
-            var target = FreeName(Path.GetDirectoryName(zip)!, Path.GetFileNameWithoutExtension(zip));
-            ZipFile.ExtractToDirectory(zip, target);
-            return target;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
-        {
-            return (string?)null;
-        }
-    }));
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct FileOperation

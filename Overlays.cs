@@ -412,9 +412,8 @@ public sealed class QuickSearchWindow : OverlayWindow
                 }, (PinLabel, () => ((App)Application.Current).PinSearchResult(file.Path, file.Name)),
                    (DesktopWidgets.Desk.L("Konumu aç", "Open file location", "فتح موقع الملف"), () =>
                    {
-                       if (System.IO.Path.GetDirectoryName(file.Path) is { } folder) Files.FilesWindow.Open(folder);
-                   }),
-                   (Files.FilePreviewWindow.PreviewLabel, () => Files.FilePreviewWindow.Open(file.Path)));
+                       if (System.IO.Path.GetDirectoryName(file.Path) is { } folder) Ui.Open(folder);
+                   }));
             }
         }
         else AddNote(UiText.Get("SearchIndexing"));

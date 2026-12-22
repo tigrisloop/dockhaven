@@ -531,8 +531,8 @@
                                 <StackPanel x:Name="WorkspaceList" />
                             </StackPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><StackPanel>
-                                <TextBlock Text="{local:Loc Plugins}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc PluginsHelp}" />
-                                <TextBlock Text="{local:Loc PluginsHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,6" />
+                                <TextBlock Text="{local:Loc Plugins}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc RemovalPluginsHelp}" />
+                                <TextBlock Text="{local:Loc RemovalPluginsHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,6" />
                                 <WrapPanel>
                                     <Button Content="{local:Loc PluginsFolder}" Style="{StaticResource SettingsButton}" Click="PluginsFolder_Click" Margin="0,0,6,0"
                                             AutomationProperties.Name="{local:Loc PluginsFolder}" />

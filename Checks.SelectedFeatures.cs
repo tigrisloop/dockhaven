@@ -27,15 +27,5 @@ internal static partial class Checks
             Encoding.UTF8.GetBytes("""<toast><visual><binding><text>Message</text></binding></visual><actions><input id="reply" type="text"/><action content="Reply" hint-inputId="reply"/></actions></toast>"""));
         if (note?.Title != "Message") throw new InvalidOperationException("Notification with reply controls lost its message.");
         log.WriteLine("PASS notification parser retained the message when native reply controls were present.");
-
-        var path = Path.GetTempFileName();
-        try
-        {
-            using var locked = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
-            if (!FileUsers.Read(path).Any(name => name.EndsWith($"(PID {Environment.ProcessId})", StringComparison.Ordinal)))
-                throw new InvalidOperationException("Restart Manager did not report Dockhaven holding its test file.");
-            log.WriteLine("PASS Windows Restart Manager found a live file lock.");
-        }
-        finally { File.Delete(path); }
     }
 }

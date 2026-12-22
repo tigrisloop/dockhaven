@@ -30,7 +30,6 @@ public class PluginsTests
         Assert.Equal(PluginProblem.None, problem);
         Assert.NotNull(manifest);
         Assert.Equal(2, manifest!.Search.Count);
-        Assert.Equal(2, manifest.Panel!.Actions.Count);
         Assert.Equal(["github.com"], manifest.Hosts);
         Assert.Equal(32, manifest.Hash.Length);
     }
@@ -118,7 +117,7 @@ public class PluginsTests
     {
         foreach (var action in new[] { "{\"type\":\"run\",\"command\":\"calc\"}", "{\"type\":\"open-file\",\"path\":\"C:\\\\x.exe\"}", "\"open-url\"", "{}", "null" })
         {
-            var json = Minimal(",\"panel\":{\"title\":\"t\",\"actions\":[{\"label\":\"x\",\"action\":" + action + "}]}");
+            var json = Minimal(",\"search\":[{\"title\":\"x\",\"action\":" + action + "}]");
             Assert.Equal(PluginProblem.BadField, Plugins.Parse(Bytes(json), "my-plugin").Problem);
         }
     }
@@ -129,8 +128,6 @@ public class PluginsTests
         string Entries(int n) => string.Join(",", Enumerable.Range(0, n).Select(i => "{\"title\":\"t" + i + "\",\"action\":{\"type\":\"copy-text\",\"text\":\"x\"}}"));
         Assert.Equal(PluginProblem.None, Plugins.Parse(Bytes(Minimal(",\"search\":[" + Entries(Plugins.MaxSearch) + "]")), "my-plugin").Problem);
         Assert.Equal(PluginProblem.BadField, Plugins.Parse(Bytes(Minimal(",\"search\":[" + Entries(Plugins.MaxSearch + 1) + "]")), "my-plugin").Problem);
-        var lines = string.Join(",", Enumerable.Repeat("\"line\"", Plugins.MaxLines + 1));
-        Assert.Equal(PluginProblem.BadField, Plugins.Parse(Bytes(Minimal(",\"panel\":{\"title\":\"t\",\"lines\":[" + lines + "]}")), "my-plugin").Problem);
     }
 
     [Fact]
@@ -143,6 +140,18 @@ public class PluginsTests
         Assert.DoesNotContain(manifest.Search[0].Title, char.IsControl);
         Assert.Null(Plugins.Clean("\u0001\u0002"));
         Assert.Equal("", Plugins.Clean("   ", 10, allowEmpty: true));
+    }
+
+    // The dock panel was removed in 1.2.0: a plugin written for it still loads, whatever its "panel" holds.
+    [Theory]
+    [InlineData("{\"title\":\"t\",\"actions\":[{\"label\":\"x\",\"action\":{\"type\":\"open-url\",\"url\":\"https://example.com\"}}]}")]
+    [InlineData("\"anything\"")]
+    public void AnOldPanelIsIgnored(string panel)
+    {
+        var (manifest, problem) = Plugins.Parse(Bytes(Minimal(",\"panel\":" + panel)), "my-plugin");
+        Assert.Equal(PluginProblem.None, problem);
+        Assert.Empty(manifest!.Search);
+        Assert.Empty(manifest.Hosts);
     }
 
     [Fact]
