@@ -100,6 +100,37 @@ public class DockEffectsTests
     });
 
     [Fact]
+    public void ASizeTooSmallForAnEffectNeverThrows() => Sta.Run(() =>
+    {
+        foreach (var kind in EffectsLayer.Kinds)
+            foreach (var (width, height) in new[] { (20d, 10d), (20d, 16d), (300d, 11d), (300d, 16d) })
+            {
+                var effect = Make(kind, width, height);
+                for (var step = 0; step < 40; step++) effect.Step();
+            }
+    });
+
+    [Fact]
+    public void ADockThatChangesItsLengthUnderThePointerKeepsItsEffect()
+    {
+        Assert.True(DockParticleEffect.SameDock(1.05, 1, pointerOn: false));
+        Assert.False(DockParticleEffect.SameDock(1.4, 1, pointerOn: false));
+        Assert.True(DockParticleEffect.SameDock(1.4, 1, pointerOn: true));     // magnifying, bottom or top dock
+        Assert.True(DockParticleEffect.SameDock(1, 1.4, pointerOn: true));     // magnifying, side dock
+        Assert.False(DockParticleEffect.SameDock(12, 0.08, pointerOn: true));  // moved to another edge
+    }
+
+    [Fact]
+    public void ALongRunStartsAgainBeforeTimeStopsCounting() => Sta.Run(() =>
+    {
+        var effect = Make("planes", 100, 30);
+        var most = 0f;
+        for (var step = 0; step < DockParticleEffect.LongRun / 3 + 100; step++) { effect.Step(1000); most = Math.Max(most, effect.Time); }
+        Assert.True(most <= DockParticleEffect.LongRun);
+        Assert.True(effect.Time < 1000);
+    });
+
+    [Fact]
     public void TheOffEffectCostsNothing() => Sta.Run(() =>
     {
         var layer = new EffectsLayer();

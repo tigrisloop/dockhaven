@@ -58,6 +58,7 @@ internal sealed partial class DockParticleEffect : FrameworkElement
 
     private const double TicksPerSecond = 22;                      // speeds are written per tick of the first version's timer
     private const float CornerRadius = 17;                         // the dock's own rounding
+    internal const float LongRun = 500_000;                        // ticks (about 6 hours)
     private static readonly Random Dice = new();
     private static readonly uint[] Party = [0xFF5F57, 0xFFBD2E, 0x28C840, 0x0A84FF, 0xBF5AF2, 0xFF375F];
 
@@ -132,6 +133,7 @@ internal sealed partial class DockParticleEffect : FrameworkElement
     internal BitmapSource? Picture => _picture;
     internal EffectRaster Raster => _raster;
     internal int Things => _count;
+    internal float Time => _time;
 
     protected override void OnRender(DrawingContext context)
     {
@@ -141,9 +143,10 @@ internal sealed partial class DockParticleEffect : FrameworkElement
     /// <summary>Moves everything on by the time that passed and shows the new frame.</summary>
     internal void Step(double milliseconds = 1000 / TicksPerSecond)
     {
-        if (ActualWidth < 20 || ActualHeight < 10) return;
+        if (ActualWidth < 20 || ActualHeight < 16) return;          // no dock is that small, and some effects need the room
         _k = (float)Math.Clamp(milliseconds * TicksPerSecond / 1000, 0.1, 3);
         _time += _k;
+        if (_time > LongRun) (_time, W) = (0, 0);                   // a float stops counting after some days: start again
         FitDock();
         _raster.Clear();
         _draw();
@@ -157,19 +160,26 @@ internal sealed partial class DockParticleEffect : FrameworkElement
     }
 
     /// <summary>
-    /// The effect lives in the size the dock had when it started. A dock that grows a little (magnifying, one more app) only stretches the picture,
-    /// so nothing jumps; when it stays clearly bigger or smaller for a second, the effect starts again in the new size.
+    /// The effect lives in the size the dock had when it started. A dock that grows a little (one more app) or changes its length under the pointer
+    /// (magnifying) only stretches the picture, so nothing jumps; when it stays clearly bigger or smaller for a second, the effect starts again.
     /// </summary>
     private void FitDock()
     {
         var scale = (float)Math.Min(_sharpness, VisualTreeHelper.GetDpi(this).DpiScaleX);
         var light = !_alwaysDark && ThemeManager.CurrentTheme == Models.AppTheme.Light;
-        var fits = Math.Abs(ActualWidth / W - 1) < 0.12 && Math.Abs(ActualHeight / H - 1) < 0.12;
+        var fits = SameDock(ActualWidth / W, ActualHeight / H, Window.GetWindow(this)?.IsMouseOver == true);
         _misfit = fits ? 0 : _misfit + _k;
         if (W > 0 && _misfit < TicksPerSecond && scale == _raster.Scale && light == _light) return;
         (W, H, _light, _misfit) = ((float)ActualWidth, (float)ActualHeight, light, 0);
         _raster.Resize((int)MathF.Ceiling(W * scale), (int)MathF.Ceiling(H * scale), scale);
         Restart();
+    }
+
+    /// <summary>Whether the running effect can stay, given how much wider and taller the dock is now. Magnifying changes one of the two only.</summary>
+    internal static bool SameDock(double wider, double taller, bool pointerOn)
+    {
+        bool width = Math.Abs(wider - 1) < 0.12, height = Math.Abs(taller - 1) < 0.12;
+        return pointerOn ? width || height : width && height;
     }
 
     /// <summary>Forgets every particle, table and stored picture.</summary>

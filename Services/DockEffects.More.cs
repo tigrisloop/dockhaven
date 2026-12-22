@@ -12,7 +12,7 @@ internal sealed partial class DockParticleEffect
     // ---- Aurora: hanging curtains of light with fine upright rays, green at the hem and violet above, that sway and breathe.
     private void Aurora()
     {
-        uint[] hems = [Ink(0x4DFFB0), Ink(0x3FE9D8), Ink(0x7CFF9E)], tips = [Ink(0x4E7BFF), Ink(0xB266FF), Ink(0xE85CC8)];
+        ReadOnlySpan<uint> hems = [Ink(0x4DFFB0), Ink(0x3FE9D8), Ink(0x7CFF9E)], tips = [Ink(0x4E7BFF), Ink(0xB266FF), Ink(0xE85CC8)];
         var tall = H > W * 1.5f;
         var curtains = tall ? (int)Math.Clamp(H / 95, 3, 12) : 3;
         var reach = tall ? 100 : H;

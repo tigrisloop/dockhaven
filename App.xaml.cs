@@ -434,6 +434,7 @@ public partial class App : Application
                 new WindowInteropHelper(dock).EnsureHandle();
                 dock.Reposition();
                 dock.Show();
+                if (_featureDock is MainWindow { FullScreenInFront: true }) dock.SetFullScreen(true);
             }
             dock.Display = display;
             dock.Reposition();

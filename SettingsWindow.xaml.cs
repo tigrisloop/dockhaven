@@ -291,6 +291,7 @@ public partial class SettingsWindow : Window
 
     private void Preferences_Changed(object? sender, EventArgs e)
     {
+        ShowEffectPreview(); // animations or the battery saver may have changed
         if (_reapplying) return;
         if (_applied.Language != _preferences.Current.Language)
         {

@@ -15,6 +15,8 @@ public partial class MainWindow
     private bool _currentDesktopOnly = true;
     private bool _fullScreenDecorationsPaused;
 
+    internal bool FullScreenInFront => _fullScreenDecorationsPaused;
+
     private void SetFullScreenDecorationsPaused(bool paused)
     {
         if (_fullScreenDecorationsPaused == paused) return;
