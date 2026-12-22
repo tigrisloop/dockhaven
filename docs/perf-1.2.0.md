@@ -61,3 +61,14 @@ Back to back with `perf-run.ps1` (dock effect off, everything else as he has it,
 - **nvidia-smi** took 47 ms of processor time every two seconds in a process of its own, so no measurement of Dockhaven showed it. `Services/NvidiaMemory.cs` asks the driver library in microseconds.
 - **Memory.** 330 s with his settings and 60 windows opened and closed: private bytes 313 MB before, about 400 MB during, 306 MB after; managed heap 21.5 MB before and 21.3 MB after; GDI 94 to 90, USER 62 to 61. The hump comes from neither the managed heap nor icon loading (1200 loads off screen stayed at 68 to 77 MB). The installed 1.2.0 was once seen at 574 MB after 2.5 hours; the cause is not known. The old glass is not a proven one: 6000 of its pictures made in a row (not on a visible dock) left nothing behind (95 MB before, 97 MB after), and 400 of the new ones neither. A run of several hours is still to be done.
 - What is left is mostly the flip clock: its animation follows the screen's rate. `Timeline.SetDesiredFrameRate(animation, 30)` in `ClockLookView.FlipCell` should lower it further (not tried).
+
+## Merged build, quiet PC (2026-12-22)
+
+One run each, back to back, 45 s from the 9th second after start, a copy of the owner's settings, 3440x1440, 240 Hz, 200%. CPU is percent of one core.
+
+| Setup | Before (4135961) | After |
+|---|---|---|
+| Rain effect, live glass | 24.5% CPU, 7.7% GPU, 63 MB VRAM, 281 MB private | 11.2% CPU, 1.4% GPU, 51 MB VRAM, 283 MB private |
+| Dock effect off | 12.9% CPU, 2.3% GPU, 60 MB VRAM, 277 MB private | 6.6% CPU, 0.2% GPU, 41 MB VRAM, 268 MB private |
+
+Tried and dropped: limiting the flip clock to 60 frames a second (9.4 and 9.6% before, 8.8 and 9.4% after: within the noise).
