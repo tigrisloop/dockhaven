@@ -45,19 +45,28 @@ public class IdleCostTests
         Assert.Equal((null, 0), ScreenGlass.Copy([], dock, 0));
     }
 
-    /// <summary>The shadow that is drawn once looks like the effect it replaces, outside an opaque surface, and leaves the inside alone.</summary>
-    [Fact]
-    public void The_cached_shadow_looks_like_the_effect_it_replaces() => Sta.Run(() =>
+    /// <summary>The shadow that is drawn once looks like the effect it replaces. Inside a see-through surface the old one also darkened the surface; the new one leaves it clear.</summary>
+    [Theory]
+    [InlineData(255)]
+    [InlineData(172)] // the grey frost
+    [InlineData(69)]  // a dock the user made see-through
+    public void The_cached_shadow_looks_like_the_effect_it_replaces(byte alpha) => Sta.Run(() =>
     {
-        Border Surface() => new() { Width = 300, Height = 60, CornerRadius = new CornerRadius(18), Background = Brushes.SteelBlue, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        Border Surface() => new() { Width = 300, Height = 60, CornerRadius = new CornerRadius(18), Background = new SolidColorBrush(Color.FromArgb(alpha, 70, 130, 180)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         var old = Surface();
         old.Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 20, ShadowDepth = 3, Direction = 270, Opacity = 0.38, RenderingBias = RenderingBias.Performance };
         var now = Surface();
         now.Child = new SurfaceShadow { CornerRadius = new CornerRadius(18) };
         var (before, after) = (Pixels(old, "shadow-old.png"), Pixels(now, "shadow-new.png"));
         var worst = 0;
-        for (var i = 0; i < before.Length; i++) worst = Math.Max(worst, Math.Abs(before[i] - after[i]));
+        for (var i = 0; i < before.Length; i++)
+        {
+            int x = i / 4 % 380, y = i / 4 / 380;
+            if (alpha < 255 && x is >= 40 and < 340 && y is >= 40 and < 100) after[i] = before[i];
+            worst = Math.Max(worst, Math.Abs(before[i] - after[i]));
+        }
         Assert.True(worst <= 40, $"the shadow differs by {worst}"); // a few soft pixels on the round corners themselves
+        Assert.Contains(after.Where((_, i) => i / 4 / 380 is > 100 and < 106), value => value < 250); // there is a shadow at all
         var different = before.Zip(after).Count(p => Math.Abs(p.First - p.Second) > 6);
         Assert.True(different < before.Length / 500, $"{different} of {before.Length} values differ");
 
