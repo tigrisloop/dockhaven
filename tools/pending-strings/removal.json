@@ -1,0 +1,5 @@
+{
+  "RemovalPowerLogOff": { "tr": "Oturumu kapat", "en": "Log off", "ar": "تسجيل الخروج" },
+  "RemovalPowerOff": { "tr": "Bilgisayarı kapat", "en": "Power off", "ar": "إيقاف التشغيل" },
+  "RemovalPluginsHelp": { "tr": "Eklentiler, eklentiler klasöründeki küçük JSON dosyalarıdır (Hızlı Arama satırları). Kod çalıştırmazlar ve hiçbir eklenti kendiliğinden etkinleşmez. Dockhaven eklenti indirmez.", "en": "Plugins are small JSON files in the plugins folder (Quick Search rows). They run no code, and none turns on by itself. Dockhaven never downloads plugins.", "ar": "الإضافات ملفات JSON صغيرة في مجلد الإضافات (صفوف البحث السريع). لا تشغّل أي شيفرة ولا تعمل أي إضافة من تلقاء نفسها. لا ينزّل Dockhaven الإضافات." }
+}

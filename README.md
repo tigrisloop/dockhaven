@@ -86,13 +86,9 @@ Open your pinned apps or search the app grid.
 
 Press **Alt+Shift+Space** for Quick Search. Find apps and files, run calculations, or open any Windows Settings page, Control Panel item or tool (Power Options, Programs and Features, Device Manager, Environment variables and about 100 more, in your language). Type a keyword and words to search the web: `g cats`, `yt lofi`, `w Tigris` (add your own in Settings, General). Lock, sleep, hibernate, sign out, restart, shut down and empty the Recycle Bin are there too; the ones that close work or delete ask first.
 
-### Files preview
-
-Select a file in Dockhaven Files and press Space to preview supported images, plain text, the first page of a PDF, or audio and video. Use the arrow keys to move between files and Esc to close the preview. Media playback starts when you select **Play**.
-
 ### Workspaces and plugins
 
-Save the windows you have open as a workspace (programs with their display, place and size) and open the set again with one click from the dock menu, the Start menu or Quick Search. Small JSON plugins can add Quick Search rows and a dock panel; each is off until you enable it ([plugin guide](docs/PLUGIN_SDK.md)).
+Save the windows you have open as a workspace (programs with their display, place and size) and open the set again with one click from the dock menu, the Start menu or Quick Search. Small JSON plugins can add Quick Search rows; each is off until you enable it ([plugin guide](docs/PLUGIN_SDK.md)).
 
 ### Alt+Tab switcher
 

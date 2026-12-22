@@ -11,7 +11,7 @@ A short map for contributors. Dockhaven is one WPF application (`Dockhaven.cspro
 | Start launcher | `StartMenuWindow.xaml(.cs)`, `AppGrid.cs`, `Services/AppCatalog.cs` | The Start menu: search, pinned grid, all apps, recent apps. |
 | Alt+Tab switcher | `AltTabSwitcher.cs`, `FlipOverlay.cs`, `AltTabGrid.cs`, `MainWindow.AltTab.cs` | Low-level keyboard hook plus the Flip 3D, Cover Flow, Carousel and Grid overlays. `AltTabSwitcher.Enumerate/Order` decide which windows are listed. |
 | Settings | `SettingsWindow.xaml(.cs)`, `SettingsWindow.DockFeatures.cs`, `AppOptionsPanel.cs` | Appearance, widgets, Alt+Tab, language and more. |
-| Files | `Files/` | The built-in file browser with preview (`FilePreviewWindow.cs`). |
+| File operations | `Files/` | Copy, move and Recycle Bin delete through Windows (`FileOperations.cs`), used by folder stacks and voice memos. |
 
 ## Widgets
 

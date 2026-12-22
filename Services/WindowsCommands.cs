@@ -33,6 +33,15 @@ internal static class WindowsCommands
         new(SystemCommandId.Standby, "IconMonitor", "standby|standby screen|clock screen|bedside|bekleme ekranı|bekleme|saat ekranı|شاشة الاستعداد|استعداد|شاشة الساعة", false)
     ];
 
+    /// <summary>The Start menu's Power button: these four in this order, under the names that menu uses (UiText keys).</summary>
+    internal static readonly (SystemCommandId Id, string Label)[] PowerMenu =
+    [
+        (SystemCommandId.SignOut, "RemovalPowerLogOff"),
+        (SystemCommandId.Sleep, "SysCmd_Sleep"),
+        (SystemCommandId.Restart, "SysCmd_Restart"),
+        (SystemCommandId.Shutdown, "RemovalPowerOff")
+    ];
+
     /// <summary>The commands this PC offers: hibernate only when Windows has it turned on.</summary>
     internal static IEnumerable<SystemCommand> Available() => Available(HibernateAllowed());
 

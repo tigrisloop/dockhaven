@@ -25,7 +25,13 @@
 - Clock looks: flip, glass analog, neon, Arabic digits, progress ring, minimal and retro LCD, with color, size, font and shadow.
 - Optional automatic updates, also for all-users installs (on by default, switch off in About; Windows asks for approval and a declined prompt is remembered for that version). The installer is checked by the SHA-256 GitHub lists for the same release; it is not code-signed.
 
+### Removed
+- The built-in Files app and its preview (Alt+Shift+E, the dock menu items, `--files`). A folder pinned to open in Files now opens in File Explorer.
+- The "Azkar and verse" widget. Prayer times, the azan and Ramadan mode stay.
+- The "Plugins" dock tile. Plugins stay as Quick Search rows; a `panel` in a plugin file is ignored.
+
 ### Changed after testing
+- The Start menu's Power button offers Log off, Sleep, Restart and Power off only (Quick Search keeps every command).
 - Settings: the Quick Search web keywords box was removed (g, yt and w still work), "Reset settings" moved to About, and the glass quality choice was removed (always Full Glass; solid only with transparency off, high contrast or the battery saver). "Add widgets…" left the dock menu.
 - Windows screenshots (Print Screen, Win+Shift+S) now include the dock while live glass is on.
 - Programs the GoldenGate pack does not cover get its rounded shape in the dock, Start menu, app grid and Alt+Tab.

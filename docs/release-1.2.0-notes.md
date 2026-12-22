@@ -4,6 +4,10 @@ Built from `main` at 1.1.9 (tag v1.1.9). Branch `release/1.2.0`.
 
 Lossless PNG recompression and removal of 17 unreachable Big Sur icons reduce the offline package while preserving the 27 Big Sur fallbacks. [Package measurements and manual checks](size-and-weight.md)
 
+## Removed in the final batch (2026-12-22)
+
+The built-in Files app, the Azkar and verse widget and the Plugins dock tile are gone; older text below that mentions them is history. Plugins remain as Quick Search rows. The Start menu's Power button has Log off, Sleep, Restart and Power off.
+
 ## Decisions for Abbas
 
 1. 1.1.9 is already in `main` and tagged, so 1.2.0 starts from `main`.

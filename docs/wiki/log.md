@@ -21,3 +21,4 @@
 - 2026-12-21: reliability fixes (currency card, player looks, Standby, full dock appbar strip, USB watcher window, one full-screen helper, voice memo, Genie journal); see release-1.2.0-notes.md.
 - 2026-12-21: installer only: portable edition and framework-dependent setup removed (publish profile `WindowsInstaller`), modern light/dark wizard with 26 languages, uninstall asks to keep or delete settings; page installer.md.
 - 2026-12-21. Measured self-contained package size and documented lossless icon changes and publish settings in [Size and runtime weight](../size-and-weight.md).
+- 2026-12-22: removed the Files app (folders set to "files" open in Explorer), the Azkar widget and the Plugins dock tile (plugins keep Quick Search rows); Start Power has four commands.
