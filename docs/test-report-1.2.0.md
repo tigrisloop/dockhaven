@@ -24,10 +24,15 @@ See "Batch of 2026-12-20: what was checked" in docs/release-1.2.0-notes.md for t
 | `python tools/check_lang.py` | 39 files, 0 problems |
 | `--check` on the published build, isolated data: `newui`, `clocklooks`, `docklayout`, `appbars`, `settings`, `dockglass`, `hotcorners`, `icons`, `genie` | PASS |
 | `genie`: all 20 window styles on a real Notepad window | PASS (the check also reads back which style played) |
-| `--check` full suite | NOT COMPLETE: 71 steps passed, then "Dockhaven Start did not receive focus". A Windows reminder was waiting (Dockhaven keeps Windows pop-ups off screen and shows its own banner) and Windows gave no test window the focus |
-| `switcher` (Alt+Tab) | NOT PASSED for the same reason; the build before this batch failed the same way in the same minutes |
+| `--check` full suite (15:05, run by an independent tester, Codex GPT-6.2 Sol) | PASS, 84 steps; skipped: file transfers, both click-through checks, Task Manager (it did not open a window) |
+| `switcher` (Alt+Tab) | PASS, all six styles. This and the full suite had failed around 13:00 because a Windows reminder was waiting and Windows gave no test window the focus; the build before this batch failed the same way then |
+| `memory` (new: each big window opened ten times) | PASS, no window keeps more memory from the 5th to the 10th opening |
+| Real sound output switched and put back (`DOCKHAVEN_AUDIO_SWITCH=1`) | PASS |
+| `--check-updater` | PASS |
 | File transfers, wallpaper click-through, dock click-through | skipped (see the 2026-12-20 notes) |
 
 Found by these checks and fixed: a waiting Windows reminder counted as a full-screen app (Standby did not open); the compact dock ignored the chosen window animation style and speed. The live-glass check waited 2500 ms for a picture that came after 2515 ms; it now waits up to 10 s and prints the time.
 
-Not tested by hand: a second display, Bluetooth pairing, microphone recording, real players (Spotify, YouTube) with the 30-day list, Narrator, Windows 10, a weak PC, several hours of running.
+Not tested by hand: a second display, Bluetooth pairing, microphone recording, real players (Spotify, YouTube) with the 30-day list, Narrator, Windows 10, a weak PC, a click on a device in the real Control Center.
+
+Memory: the installed build ran 89 minutes on the owner's PC at 271 to 335 MB private (55 MB really in RAM most of the time) with flat handle, GDI and USER counts. The older 574 MB after about 2.5 hours was not seen again and was not explained.
