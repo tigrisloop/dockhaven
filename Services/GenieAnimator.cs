@@ -396,13 +396,15 @@ public sealed class GenieAnimator : IDisposable
     private static (double[] U, double[] V) CutsOf(string style)
     {
         if (style == WindowEffects.Origami) return (FoldCuts, FoldCuts); // its diagonal creases run through the grid's corners
-        var (across, down) = WindowEffects.PiecesOf(style);
-        if (across == 1 && down == 1) return (SheetU, SheetV);
-        // Slats and strips only need their corners.
-        return (Cuts(across, 1), Cuts(down, 1));
+        return PieceCuts.TryGetValue(style, out var cuts) ? cuts : (SheetU, SheetV);
     }
 
     private static readonly double[] SheetU = Cuts(1, Columns), SheetV = Cuts(1, Rows), FoldCuts = Cuts(1, 24);
+
+    // Slats, strips and shards only need their corners. Made once: the shape is asked for on every frame.
+    private static readonly Dictionary<string, (double[] U, double[] V)> PieceCuts = WindowEffects.All
+        .Where(style => WindowEffects.PiecesOf(style) != (1, 1))
+        .ToDictionary(style => style, style => (Cuts(WindowEffects.PiecesOf(style).Across, 1), Cuts(WindowEffects.PiecesOf(style).Down, 1)));
 
     /// <summary>The flat picture as a grid of triangles for <paramref name="style"/>; no triangle spans the gap between two pieces.</summary>
     internal static MeshGeometry3D NewMesh(string style)
@@ -437,9 +439,16 @@ public sealed class GenieAnimator : IDisposable
     {
         var (u, v) = CutsOf(style);
         var points = new Point3DCollection(u.Length * v.Length);
+        var genie = style == WindowEffects.Genie;
         foreach (var down in v)
             foreach (var across in u)
             {
+                if (genie) // the usual style goes straight to its shape, as cheaply as before there were others
+                {
+                    var pour = WindowEffects.GeniePoint(p, from, icon, across, down, side);
+                    points.Add(new Point3D(pour.X, -pour.Y, 0));
+                    continue;
+                }
                 var at = WindowEffects.PointAt(style, p, from, icon, across, down, side);
                 points.Add(new Point3D(at.X, -at.Y, at.Z));
             }

@@ -36,14 +36,14 @@ internal static class WindowEffects
     /// </summary>
     internal static Point3D PointAt(string style, double p, Rect window, Rect tile, double u, double v, Side side = Side.Bottom)
     {
+        // The most used style works out nothing it does not need (this runs for every point of every frame).
+        if (style == Genie) return Flat(GeniePoint(p, window, tile, u, v, side));
         p = Clamp01(p);
         var at = new Point(window.Left + window.Width * u, window.Top + window.Height * v);
         var windowCentre = new Point(window.Left + window.Width / 2, window.Top + window.Height / 2);
         var tileCentre = new Point(tile.Left + tile.Width / 2, tile.Top + tile.Height / 2);
         switch (style)
         {
-            case Genie:
-                return Flat(GeniePoint(p, window, tile, u, v, side));
             case Zoom:
             {
                 var t = EaseIn(p);
@@ -257,7 +257,7 @@ internal static class WindowEffects
                 var k = Smooth(Phase(p, slat * 0.035, slat * 0.035 + 0.4));
                 var middle = window.Top + window.Height * (slat + 0.5) / 8;
                 shape = new Point(at.X + (slat % 2 == 0 ? 1 : -1) * k * window.Width * 0.05, middle + (at.Y - middle) * Math.Cos(k * Math.PI * 0.42));
-                land = EaseIn(Phase(p, 0.55, 1));
+                land = EaseIn(Phase(p, 0.45, 1));
                 break;
             }
             case Shutter:
@@ -276,7 +276,7 @@ internal static class WindowEffects
                 // Thirty shards burst apart, spinning, then are drawn in one by one.
                 var shard = Piece(v, 5) * 6 + Piece(u, 6);
                 var own = new Point(window.Left + window.Width * (Piece(u, 6) + 0.5) / 6, window.Top + window.Height * (Piece(v, 5) + 0.5) / 5);
-                var burst = EaseOut(Phase(p, 0, 0.45));
+                var burst = EaseOut(Phase(p, 0, 0.62));
                 var spun = Turn(at, own, (Hash(shard) - 0.5) * 2.4 * burst, 1 - 0.15 * burst);
                 shape = spun + (own - centre) * burst * (0.15 + 0.3 * Hash(shard + 31)) + new Vector((Hash(shard + 67) - 0.5) * window.Width * 0.07, 0) * burst;
                 depth = Hash(shard + 5);
