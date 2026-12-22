@@ -47,7 +47,14 @@ The numbers above came from a quiet test setup. With his settings (flip clock wi
 | After, everything on (same kind of run) | 3.3% | 1.4% | 0.2% |
 | After, clock off | 4.5% (start-up work still running) | 1.4% | |
 | After, clock and rings off | 0.8% | | |
-| After, final build, 28 to 48 s after start | 4.5% | 3.1% | 0.2% |
+| After, 28 to 48 s after start | 4.5% | 3.1% | 0.2% |
+
+Back to back with `perf-run.ps1` (dock effect off, everything else as he has it, 9 to 49 s after start):
+
+| | CPU | GPU | private memory |
+|---|---|---|---|
+| Before (4135961) | 14.9% | 2.3% | 279 MB |
+| After (2544807) | 4.1% | 0.2% | 265 MB |
 
 - **Shadow.** A `DropShadowEffect` on `DockSurface` made WPF blur the whole 3440 px dock again for each frame of the clock's flip (WPF follows the screen's rate, 240 Hz here; the frames themselves were not counted). `Controls/SurfaceShadow.cs` draws it once and caches it. Never put an Effect on something that contains a clock or a ring.
 - **Live glass** copied the dock itself (61 of 61 looks were "changed" while the clock ran, 0 of 60 with it off). See `ScreenGlass.Behind`. A window that changes ten times a second behind the dock costs about 10% of a core on a background thread; one that stands still about nothing.

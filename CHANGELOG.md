@@ -37,7 +37,7 @@
 - Tests, the self-check and the performance probe run on their own data folder (`DOCKHAVEN_DATA`); before, they overwrote the real settings.
 
 ### Lighter
-- The dock at rest, with no dock effect, costs about a fifth of what it did: its shadow is drawn once instead of with every clock tick, and live glass draws the desktop once and then only looks whether a window came under the dock.
+- The dock at rest, with no dock effect, costs less than a third of what it did: its shadow is drawn once instead of with every clock tick, and live glass draws the desktop once and then only looks whether a window came under the dock.
 - Live glass shows the real wallpaper and windows behind the dock again, without the colored haze around the icons.
 - The CPU / RAM / VRAM rings read video memory from the NVIDIA driver instead of starting a helper program every two seconds.
 - On a weak PC (old or no graphics card, under 5 GB of memory, one or two cores) animations run at 30 frames a second and the glass shows the wallpaper only.
