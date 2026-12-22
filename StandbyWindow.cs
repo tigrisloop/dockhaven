@@ -103,6 +103,7 @@ internal sealed class StandbyWindow : Window
 
         _face = new StandbyFace(() => Media(s => s.TrySkipPreviousAsync()), () => Media(s => s.TryTogglePlayPauseAsync()), () => Media(s => s.TrySkipNextAsync()));
         _face.ShowLyric(null);
+        _face.Animate = app.FeaturePreferences.Current.Animate;
         Content = _face;
 
         PreviewKeyDown += (_, e) =>
@@ -177,13 +178,14 @@ internal sealed class StandbyWindow : Window
             Displays.MoveToDisplay(source.Handle, _display);
             Displays.Move(source.Handle, bounds);
         }
+        // Started before the first picture: started after it, the picture would show, go black and fade in.
+        if (_app.FeaturePreferences.Current.Animate) _face.BeginAnimation(OpacityProperty, Motion.FromTo(0, 1, 400));
     }
 
     protected override void OnContentRendered(EventArgs e)
     {
         base.OnContentRendered(e);
         if (_closed) return;
-        if (_app.FeaturePreferences.Current.Animate) _face.BeginAnimation(OpacityProperty, Motion.FromTo(0, 1, 400));
         Rest(false);
         _settle.Start();
         Tick();
@@ -301,7 +303,8 @@ internal sealed class StandbyWindow : Window
             if (_closed || version != _songVersion) return;
             var (title, artist) = (props.Title?.Trim() ?? "", props.Artist?.Trim() ?? "");
             if (title.Length == 0) { NoSong(); return; }
-            if ((title, artist) != (_title, _artist)) _cover = null;
+            // The cover and the lines on screen belong to the song before this one.
+            if ((title, artist) != (_title, _artist)) (_cover, _lyricKey, _lines) = (null, null, []);
             (_title, _artist) = (title, artist);
             ShowSong();
             if (await ReadCoverAsync(props.Thumbnail) is { } cover && !_closed && version == _songVersion)

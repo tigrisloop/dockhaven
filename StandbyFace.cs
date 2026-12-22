@@ -205,6 +205,9 @@ internal sealed class StandbyFace : Grid
     /// <summary>Moves the picture a few pixels, against burn-in.</summary>
     internal void Drift((int X, int Y) by) => (_shift.X, _shift.Y) = by;
 
+    /// <summary>Dockhaven's own animation setting.</summary>
+    internal bool Animate { get; set; } = true;
+
     /// <summary>Somebody is at the mouse: the "press a key" line shows. It fades when they are gone, so it is not lit all night.</summary>
     internal bool Awake
     {
@@ -213,7 +216,7 @@ internal sealed class StandbyFace : Grid
         {
             if (_awake == value) return;
             _awake = value;
-            _hint.BeginAnimation(OpacityProperty, new DoubleAnimation(value ? 0.45 : 0, TimeSpan.FromMilliseconds(SystemParameters.ClientAreaAnimation ? 400 : 0)));
+            _hint.BeginAnimation(OpacityProperty, new DoubleAnimation(value ? 0.45 : 0, TimeSpan.FromMilliseconds(Animate && SystemParameters.ClientAreaAnimation ? 400 : 0)));
         }
     }
 

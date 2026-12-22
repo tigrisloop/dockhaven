@@ -50,7 +50,8 @@ public static class AudioOutputs
             }
             return HideHandsFreeTwins(list).OrderBy(o => o.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         }
-        catch (Exception ex) when (ex is COMException or InvalidCastException or InvalidOperationException)
+        // Every failure: Windows' refusals arrive as many types (E_ACCESSDENIED, E_INVALIDARG…), and the panel reads this list whenever it is drawn.
+        catch (Exception ex)
         {
             problem = ex.Message;
             AppLog.Write("Audio outputs: " + ex.Message);
@@ -96,7 +97,7 @@ public static class AudioOutputs
             if (roles.Any(role => DefaultId(role) != id)) return "Windows kept another device";
             return null;
         }
-        catch (Exception ex) when (ex is COMException or InvalidCastException)
+        catch (Exception ex) // any type: the caller shows its message whatever Windows threw
         {
             return ex.Message;
         }
