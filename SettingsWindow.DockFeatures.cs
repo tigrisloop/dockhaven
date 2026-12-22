@@ -143,7 +143,9 @@ public partial class SettingsWindow
 
     private void FillClockCity()
     {
-        ClockCityButton.Content = WorldCities.Resolve(((App)Application.Current).Prefs.ClockCity)?.Name;
+        var city = WorldCities.Resolve(((App)Application.Current).Prefs.ClockCity)?.Name;
+        ClockCityButton.Content = city;
+        System.Windows.Automation.AutomationProperties.SetName(ClockCityButton, $"{UiText.Get("ClockSecondCity")}: {city}");
         ClockCityRow.Visibility = ClockStyleBox.SelectedIndex == ClockLayout.Dual ? Visibility.Visible : Visibility.Collapsed;
     }
 

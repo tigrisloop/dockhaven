@@ -25,6 +25,7 @@ internal sealed class WorldCityEditor : StackPanel
     private readonly TextBlock _status = Ui.Text("", 11, brushKey: "TextSecondary");
     private readonly DispatcherTimer _debounce = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(150) };
     private CancellationTokenSource? _search;
+    private string _shownFor = "";   // the text the rows on screen answer
 
     /// <summary>The online search (tests replace it, so they never touch the network).</summary>
     internal Func<string, string, CancellationToken, Task<List<CitySearch.OnlinePlace>>> Online { get; set; } = CitySearch.SearchPlacesAsync;
@@ -55,7 +56,8 @@ internal sealed class WorldCityEditor : StackPanel
         };
         SearchBox.PreviewKeyDown += (_, e) =>
         {
-            if (_results.Children.Count == 0 || _results.Children[0] is not Button first) return;
+            // Rows of an older text must not be picked: Enter right after retyping would add, or remove, the wrong city.
+            if (SearchBox.Text != _shownFor || _results.Children.Count == 0 || _results.Children[0] is not Button first) return;
             if (e.Key == Key.Enter) { first.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); e.Handled = true; }
             else if (e.Key == Key.Down) { first.Focus(); e.Handled = true; }
         };
@@ -137,6 +139,7 @@ internal sealed class WorldCityEditor : StackPanel
     private void Show(IReadOnlyList<WorldCities.City> cities, string? status)
     {
         _results.Children.Clear();
+        _shownFor = SearchBox.Text;
         foreach (var city in cities) _results.Children.Add(ResultRow(city));
         _status.Text = status ?? "";
         _status.Visibility = status is null ? Visibility.Collapsed : Visibility.Visible;

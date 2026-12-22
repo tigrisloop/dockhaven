@@ -180,6 +180,16 @@ public class WorldClockEditorTests : IDisposable
         Press(Results().OfType<Button>().First());
         Assert.Equal(["london", "o|Asia/Baghdad|IQ|Maysan|Qalat Salih Village"], chosen);
 
+        // Enter right after retyping must not click a row that answers the old text.
+        Type("London");
+        editor.SearchBox.Text = "Rome";
+        var before = chosen.ToList();
+        var enter = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, new FakeSource(), 0, System.Windows.Input.Key.Enter)
+        { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent };
+        editor.SearchBox.RaiseEvent(enter);
+        Assert.False(enter.Handled);
+        Assert.Equal(before, chosen);
+
         Type("offline please");
         Assert.Equal(UiText.Get("WorldClockOffline"), Status());
 
@@ -201,6 +211,13 @@ public class WorldClockEditorTests : IDisposable
         static string Name(Button b) => System.Windows.Automation.AutomationProperties.GetName(b);
         static void Press(Button b) => b.RaiseEvent(new System.Windows.RoutedEventArgs(Button.ClickEvent));
     });
+
+    private sealed class FakeSource : System.Windows.PresentationSource
+    {
+        public override System.Windows.Media.Visual RootVisual { get; set; } = null!;
+        public override bool IsDisposed => false;
+        protected override System.Windows.Media.CompositionTarget GetCompositionTargetCore() => null!;
+    }
 
     private static void Pump(Func<bool> done)
     {
