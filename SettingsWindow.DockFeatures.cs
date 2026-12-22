@@ -286,11 +286,7 @@ public partial class SettingsWindow
     {
         var previous = _pendingIcons ?? _preferences.Current.CustomIcons;
         if (CustomDockIcons.PathFor(previous, target) == path) return;
-        var updated = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var item in previous ?? new Dictionary<string, string>()) updated[item.Key] = item.Value;
-        if (path is null) updated.Remove(target);
-        else updated[target] = path;
-        _pendingIcons = updated;
+        _pendingIcons = WithIcon(previous, target, path);
         PreferenceEdited(this, new RoutedEventArgs());
     }
 }

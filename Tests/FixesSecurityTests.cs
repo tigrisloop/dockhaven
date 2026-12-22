@@ -291,7 +291,7 @@ public class FixesSecurityTests
     }
 
     [Fact]
-    public void ARestoredBackupCannotChooseTheRecordingFolderOrTheCalendarLink()
+    public void ARestoredBackupCannotChooseTheRecordingFolderTheCalendarLinkOrANetworkIcon()
     {
         var folder = NewFolder();
         try
@@ -299,11 +299,13 @@ public class FixesSecurityTests
             var zip = Path.Combine(folder.FullName, "backup.zip");
             using (var archive = ZipFile.Open(zip, ZipArchiveMode.Create))
             using (var writer = new StreamWriter(archive.CreateEntry("feature-settings.json").Open()))
-                writer.Write("""{ "Widgets": { "MemoFolder": "//evil-host/share/rec", "CalendarFeedUrl": "https://evil.example/c.ics", "WeatherCity": "Oslo" } }""");
+                writer.Write("""{ "Widgets": { "MemoFolder": "//evil-host/share/rec", "CalendarFeedUrl": "https://evil.example/c.ics", "WeatherCity": "Oslo" }, "CustomIcons": { "dockhaven:start": "\\\\evil-host\\share\\a.png", "dockhaven:apps": "//evil-host/a.png", "b.exe": "\\??\\UNC\\evil-host\\a.png", "dockhaven:notifications": "pack:knotify", "C:\\app.exe": "D:\\Icons\\app.png" } }""");
             SettingsBackup.Import(folder.FullName, zip);
             var text = File.ReadAllText(Path.Combine(folder.FullName, "feature-settings.json"));
             Assert.DoesNotContain("evil", text);
             Assert.Contains("Oslo", text);
+            Assert.Contains("pack:knotify", text);
+            Assert.Contains("app.png", text);
         }
         finally { folder.Delete(true); }
     }

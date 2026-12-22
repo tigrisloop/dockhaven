@@ -41,6 +41,7 @@ internal sealed partial class DockWindow : Window
     private bool _arabic;
     private TextBlock? _network;
     private ContextMenu? _openMenu;
+    private (IReadOnlyDictionary<string, string>? Icons, bool Pack, AppTheme Theme) _iconChoices;
     private nint _pressedForeground;
     private AppBarReservation? _reservation;
 
@@ -100,6 +101,7 @@ internal sealed partial class DockWindow : Window
         Deactivated += (_, _) => { _usingKeyboard = false; StartHide(); };
         IsKeyboardFocusWithinChanged += (_, _) => StartHide();
         _app.Internet.Changed += UpdateNetwork;
+        _app.FeaturePreferences.Changed += IconChoicesChanged;
         IsVisibleChanged += (_, _) => Reposition();   // the strip is reserved once the dock is on screen and given back when it is hidden
         AllowDrop = true;
         Drop += OnDrop;
@@ -113,6 +115,7 @@ internal sealed partial class DockWindow : Window
         {
             _hideTimer.Stop();
             _app.Internet.Changed -= UpdateNetwork;
+            _app.FeaturePreferences.Changed -= IconChoicesChanged;
             GlassQuality.Changed -= GlassQualityChanged;
             PowerSaver.Changed -= GlassQualityChanged;
             SessionPause.Changed -= GlassQualityChanged;
@@ -289,7 +292,9 @@ internal sealed partial class DockWindow : Window
         _buttons.Clear();
         _network = null;
         _baseButtons = 3;
-        _items.Children.Add(PictureButton(BrandIcons.Start, _app.T("Open app launcher", "فتح مشغّل التطبيقات"), (_, _) => OpenStart()));
+        _iconChoices = IconChoices;
+        var (start, _) = SystemIcons.Resolve(SystemIcon.Start, _iconChoices.Icons, _iconChoices.Pack);
+        _items.Children.Add(PictureButton(start, _app.T("Open app launcher", "فتح مشغّل التطبيقات"), (_, _) => OpenStart()));
         _items.Children.Add(AllAppsButton());
         foreach (var (pin, pinned) in _entries)
         {
@@ -330,23 +335,29 @@ internal sealed partial class DockWindow : Window
         _items.Children.Add(settings);
     }
 
-    /// <summary>The All Apps button with the same nine colored squares on a gray tile as the full dock.</summary>
+    /// <summary>The All Apps button with the same picture as the full dock.</summary>
     private Button AllAppsButton()
     {
         var title = Services.UiText.Get("AppGridTitle");
-        var button = ActionButton("", title, (_, _) => AppGridWindow.Toggle());
+        var (picture, classic) = SystemIcons.Resolve(SystemIcon.Apps, _iconChoices.Icons, _iconChoices.Pack);
+        var button = PictureButton(picture, title, (_, _) => AppGridWindow.Toggle());
         var shortcuts = AppGridWindow.DockShortcutMenu();
         shortcuts.Opened += (_, _) => TrackMenu(shortcuts);
         button.ContextMenu = shortcuts;
-        var tile = new Border
-        {
-            Width = IconSize - 6, Height = IconSize - 6, CornerRadius = new CornerRadius(IconSize * .22),
-            BorderBrush = new SolidColorBrush(Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF)), BorderThickness = new Thickness(1),
-            Background = new LinearGradientBrush(Color.FromRgb(0x8E, 0x8E, 0x99), Color.FromRgb(0x4B, 0x4B, 0x55), new Point(0, 0), new Point(1, 1)),
-            Child = new Grid { Margin = new Thickness(5), Children = { Services.AllAppsGlyph.Create() } }
-        };
-        button.Content = tile;
+        if (classic && button.Content is Image art) art.Width = art.Height = IconSize - 6; // the classic picture is its own tile
         return button;
+    }
+
+    private (IReadOnlyDictionary<string, string>?, bool, AppTheme) IconChoices =>
+        (_app.FeaturePreferences.Current.CustomIcons, _app.FeaturePreferences.Current.MacIconPack, ThemeManager.CurrentTheme);
+
+    /// <summary>Another icon chosen in Settings, or the other theme (the pictures have a light and a dark version): new buttons with their running marks.</summary>
+    private void IconChoicesChanged(object? sender, EventArgs e)
+    {
+        if (_baseButtons == 0 || _iconChoices == IconChoices) return;
+        MacIconPack.Enabled = _app.FeaturePreferences.Current.MacIconPack;
+        _baseButtons = 0;
+        RefreshItems();
     }
 
     private string Label(Pin pin) => pin.Name switch

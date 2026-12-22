@@ -1,0 +1,10 @@
+{
+  "IconsSystemTitle": {"tr": "Başlat, Uygulamalar ve Bildirimler simgeleri", "en": "Start, Apps and Notifications icons", "ar": "أيقونات ابدأ والتطبيقات والإشعارات"},
+  "IconsSystemHelp": {"tr": "Bir simgeye tıklayın; dock hemen değişir.", "en": "Click an icon; the dock changes at once.", "ar": "انقر على أيقونة، فيتغيّر الشريط فورًا."},
+  "IconsApps": {"tr": "Uygulamalar", "en": "Apps", "ar": "التطبيقات"},
+  "IconsAllPack": {"tr": "Tüm paket simgeleri", "en": "All pack icons", "ar": "كل أيقونات الحزمة"},
+  "IconsChoosePicture": {"tr": "Resim seç…", "en": "Choose a picture…", "ar": "اختر صورة…"},
+  "IconsStandard": {"tr": "Varsayılan", "en": "Default", "ar": "الافتراضية"},
+  "IconsOtherStyle": {"tr": "Diğer stil", "en": "Other style", "ar": "نمط آخر"},
+  "IconsClassic": {"tr": "Klasik", "en": "Classic", "ar": "الكلاسيكية"}
+}

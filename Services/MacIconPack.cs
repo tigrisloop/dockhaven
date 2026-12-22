@@ -129,8 +129,6 @@ internal static class MacIconPack
         return assets.GetValueOrDefault(mode + name) ?? assets.GetValueOrDefault("light|" + name);
     }
 
-    internal static BitmapSource? StartIcon => Enabled ? Find(@"C:\Windows\menu.exe") : null;
-
     private static readonly ConcurrentDictionary<string, BitmapSource?> Loaded = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The picture's name for a program path or Windows app id, or null when the packs have none (pure, tested).</summary>
@@ -243,6 +241,20 @@ internal static class MacIconPack
     internal static BitmapSource? Find(string? path, int pixels = DefaultPixels)
     {
         if (!Enabled || KeyFor(path) is not { } key) return null;
+        return Load(key, pixels);
+    }
+
+    /// <summary>One name for every different GoldenGate picture of the current light or dark mode (the dock button picker).</summary>
+    internal static IReadOnlyList<string> PackNames() =>
+        ThemeAssets.Value.Keys.Select(key => key[(key.IndexOf('|') + 1)..]).Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(name => name.Length).ThenBy(name => name, StringComparer.OrdinalIgnoreCase)
+            .DistinctBy(ThemeAsset).OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray();
+
+    /// <summary>A pack picture picked by name: shown also with the pack switched off, because the person asked for it.</summary>
+    internal static BitmapSource? Named(string name, int pixels = DefaultPixels) => ThemeAsset(name) is null ? null : Load(name, pixels);
+
+    private static BitmapSource? Load(string key, int pixels)
+    {
         var golden = GoldenGate.Contains(key);
         var asset = ThemeAsset(key);
         var size = asset is not null ? ThemeSizes.First(size => size >= Math.Clamp(pixels, 16, 384))

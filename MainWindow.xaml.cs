@@ -116,6 +116,7 @@ public partial class MainWindow : Window
         ApplyMagnifyPreference();
         _preferences.Changed += Preferences_Changed;
         SystemParameters.StaticPropertyChanged += SystemParameters_Changed;
+        RefreshCustomIcons(); // the Start, All apps and Notifications pictures: nothing changes the settings at start-up
         LoadPinnedApps(_preferences.Current.PinOrder);
         PlaceRunningAppsSection();
         _runningApps.CollectionChanged += (_, _) => UpdateRunningAppsDivider();
