@@ -196,7 +196,10 @@ internal sealed partial class RecentSongs
     {
         try
         {
-            if (await Task.Run(() => LoadCover(song, 96)) is not { } image) return;
+            ImageSource? image = null;
+            if (song.Cover is { } name) lock (_gate) _pictures.TryGetValue(name, out image); // already decoded: no blink
+            image ??= await Task.Run(() => LoadCover(song, 96));
+            if (image is null) return;
             square.Background = new ImageBrush(image) { Stretch = Stretch.UniformToFill };
             square.Child = null;
         }
