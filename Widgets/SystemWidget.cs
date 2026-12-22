@@ -1,6 +1,4 @@
-using System.Diagnostics;
 using System.Globalization;
-using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -27,7 +25,7 @@ public sealed class SystemWidget : DockWidget
     private readonly TextBlock _vramText;
     private GpuMemory? _gpu;
     private bool _gpuBusy;
-    // shortcut: video memory is read from nvidia-smi (NVIDIA only); switch to DXGI/perf counters if an AMD or Intel card ever matters.
+    // shortcut: video memory is read from the NVIDIA driver only; switch to DXGI/perf counters if an AMD or Intel card ever matters.
     private bool _gpuUnavailable;
     private ulong _lastIdle;
     private ulong _lastTotal;
@@ -161,9 +159,9 @@ public sealed class SystemWidget : DockWidget
         _gpuBusy = true;
         try
         {
-            var reading = await Task.Run(ReadGpu);
+            var reading = await Task.Run(NvidiaMemory.Read);
             if (reading is null) _gpuUnavailable = true;
-            _gpu = reading;
+            _gpu = reading is { } card ? new(card.Name, card.UsedMb, card.TotalMb) : null;
             Render();
             if (_popup.IsOpen) BuildPopup();
         }
@@ -176,35 +174,6 @@ public sealed class SystemWidget : DockWidget
     private sealed record GpuMemory(string Name, double UsedMb, double TotalMb)
     {
         public double Percent => TotalMb > 0 ? Math.Clamp(100 * UsedMb / TotalMb, 0, 100) : 0;
-    }
-
-    /// <summary>Name and video memory of the first NVIDIA card from nvidia-smi, or null when the tool is missing or fails.</summary>
-    private static GpuMemory? ReadGpu()
-    {
-        try
-        {
-            var tool = Path.Combine(Environment.SystemDirectory, "nvidia-smi.exe");
-            if (!File.Exists(tool)) return null;
-            var start = new ProcessStartInfo(tool, "--query-gpu=name,memory.used,memory.total --format=csv,noheader,nounits")
-            {
-                RedirectStandardOutput = true,
-                CreateNoWindow = true,
-                UseShellExecute = false
-            };
-            using var process = Process.Start(start);
-            if (process is null) return null;
-            var line = process.StandardOutput.ReadLine();
-            if (!process.WaitForExit(3000)) { process.Kill(); return null; }
-            var parts = line?.Split(',', StringSplitOptions.TrimEntries);
-            if (parts is not { Length: 3 }
-                || !double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var used)
-                || !double.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var total)) return null;
-            return new GpuMemory(parts[0], used, total);
-        }
-        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or InvalidOperationException)
-        {
-            return null;
-        }
     }
 
     private void Render()
@@ -230,9 +199,13 @@ public sealed class SystemWidget : DockWidget
 
     private static void SetBar(Dockhaven.DesktopWidgets.RingGauge ring, double percent)
     {
-        ring.Stroke = Ui.UsageBrush(percent);
-        ring.Value = percent;
-        ring.InvalidateVisual();
+        var stroke = Ui.UsageBrush(percent);
+        if (!ReferenceEquals(ring.Stroke, stroke))
+        {
+            ring.Stroke = stroke;
+            ring.InvalidateVisual();
+        }
+        ring.Value = Math.Round(percent); // drawn again only when the number changes
     }
 
     private void TogglePopup()

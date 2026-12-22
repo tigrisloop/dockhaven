@@ -32,7 +32,7 @@ The built-in Files app, the Azkar and verse widget and the Plugins dock tile are
     - GoldenGate masking is a clip to the pack's rounded shape; no tile behind (the older tile version is in git `fd36995`).
     - Recent songs (kept 30 days): Windows does not give the URL, so Spotify songs only open Spotify's search; a browser song plays by its video id when the card's list or an earlier click gave one, else the first YouTube result.
     - Lyric offsets live in `lyric-offsets.json`, not in settings, so a backup never carries song names.
-    - Screenshots (changed 2026-12-21): the dock is no longer hidden from screen capture at all (no `WDA_EXCLUDEFROMCAPTURE`, no key hook). Screenshots, recordings and remote desktops such as RustDesk now show it; the live glass samples with a plain copy that skips layered windows, so it does not photograph itself. The Print Screen / Win+Shift+S hook is gone.
+    - Screenshots (changed 2026-12-21): the dock is no longer hidden from screen capture at all (no `WDA_EXCLUDEFROMCAPTURE`, no key hook). Screenshots, recordings and remote desktops such as RustDesk now show it; the live glass draws the desktop and the windows below the dock instead of copying the screen (changed 2026-12-22: a plain copy did contain the dock). The Print Screen / Win+Shift+S hook is gone.
     - Color "CSS" copy is `color: #rrggbb;`. Color picker, quiet mode and Standby shortcuts are off by default (Alt+Shift+C, Q, S).
     - Voice memo: rename and delete exist; delete goes to the Recycle Bin. A blocked microphone shows Windows' privacy page. Level uses Core Audio's peak meter.
     - Currency: your own rate means "1 USD = n CODE" and needs the bank's USD rate.

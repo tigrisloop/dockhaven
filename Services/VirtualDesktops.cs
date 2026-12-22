@@ -53,6 +53,8 @@ public static class VirtualDesktops
         }
     }
 
+    private static readonly int Session = System.Diagnostics.Process.GetCurrentProcess().SessionId; // asking takes a list of every process; it never changes
+
     /// <summary>
     /// The current desktop's id as 32 hex digits, or null when Windows does not say. Windows 10 keeps it under Explorer\VirtualDesktops;
     /// Windows 11 also under Explorer\SessionInfo\&lt;session&gt;\VirtualDesktops (and later builds only there), so both are read, newest
@@ -62,10 +64,9 @@ public static class VirtualDesktops
     {
         try
         {
-            var session = System.Diagnostics.Process.GetCurrentProcess().SessionId;
             foreach (var path in new[]
             {
-                $@"Software\Microsoft\Windows\CurrentVersion\Explorer\SessionInfo\{session}\VirtualDesktops",
+                $@"Software\Microsoft\Windows\CurrentVersion\Explorer\SessionInfo\{Session}\VirtualDesktops",
                 @"Software\Microsoft\Windows\CurrentVersion\Explorer\VirtualDesktops"
             })
             {

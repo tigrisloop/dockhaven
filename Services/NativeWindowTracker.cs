@@ -70,7 +70,13 @@ public sealed class NativeWindowTracker : IDisposable
             Interval = TimeSpan.FromMilliseconds(60)
         };
         _refreshTimer.Tick += RefreshTimer_Tick;
-        _eventCallback = OnWinEvent;
+        _eventCallback = (hook, kind, window, item, child, thread, time) =>
+        {
+            // Windows calls this straight from the message loop, past the app's own guard for errors (DispatcherUnhandledException): an
+            // access refused by some window in front closed the whole dock.
+            try { OnWinEvent(hook, kind, window, item, child, thread, time); }
+            catch (Exception ex) when (App.IsRecoverable(ex)) { AppLog.Write($"Window event {kind:X} skipped, {ex.GetType().Name}: {ex.Message}"); }
+        };
         _enumCallback = CollectWindow;
     }
 

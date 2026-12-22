@@ -4,6 +4,8 @@ Status: accepted (1.1.9). Off by default; "Classic" glass stays the default.
 
 **Decision.** The dock's live glass already copies the screen behind the dock every 125 ms with the dock excluded from capture (`SetWindowDisplayAffinity`, `WDA_EXCLUDEFROMCAPTURE`). The lens reuses that capture. The copy goes through a pixel shader (`Assets/Shaders/Lens.hlsl`) that bends the dock's edges toward the inside, splits red/green/blue slightly, draws a thin bright rim and applies a dark veil. The result is one picture used as the dock's background, so icons and text are never inside the effect.
 
+**Update 2026-12-22.** The dock is no longer hidden from capture, and a plain screen copy does contain the dock on Windows 11, so the glass showed itself. Both looks now draw what is behind the dock from the desktop and the windows below it (`ScreenGlass.Behind` and `ScreenGlass.Copy`, `PrintWindow`).
+
 **Why a shader on a rendered picture, not on the dock.** A WPF effect on the dock would also bend the icons. Rendering the picture first keeps the effect on the glass only.
 
 **Shader compile.** There is no Windows SDK `fxc.exe` on the build PC and no package is wanted. `tools/compile_shader.ps1` calls `d3dcompiler_47.dll` (part of Windows) and writes `Assets/Shaders/Lens.ps`, which is committed and embedded. Pixel shader 2.0 is used so WPF can also run it in software when no GPU path exists.

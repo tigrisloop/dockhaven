@@ -161,6 +161,8 @@ public partial class App : Application
             }
             if (!created)
             {
+                _instance?.Dispose(); // let go before any message: a second copy waiting for its OK kept the dock from starting again
+                _instance = null;
                 if (e.Args.Length == 0)
                 {
                     // A second copy used to quit without a word, which looks like a crash. Say why (the copy that is already running keeps going).
@@ -184,12 +186,18 @@ public partial class App : Application
             // An async void handler that hits a full disk, a vanished drive or a refused permission must not close the dock; a real bug still does.
             DispatcherUnhandledException += (_, args) =>
             {
-                if (!IsRecoverable(args.Exception)) return;
-                AppLog.Write($"Recovered from {args.Exception.GetType().Name}: {args.Exception.Message}");
+                if (IsRecoverable(args.Exception)) AppLog.Write($"Recovered from {args.Exception.GetType().Name}: {args.Exception.Message}");
+                else if (_cardErrors.Allow(args.Exception, Environment.TickCount64))
+                {
+                    AppLog.Write("Kept running after an error in one part of the window: " + args.Exception);
+                    DiagnosticReport.Capture(args.Exception);
+                }
+                else return;
                 args.Handled = true;
             };
         }
         else Prefs.Screen = "all";
+        WeakPc.LimitFrameRate();
         Tracker = new NativeWindowTracker(Dispatcher);
         Placement = new(this);
         Placement.RulesChanged += () => { foreach (var dock in _docks.Values) dock.RefreshItems(); };
@@ -241,6 +249,7 @@ public partial class App : Application
             _ = Dispatcher.InvokeAsync(FinishUpdateRestartAsync, DispatcherPriority.ApplicationIdle);
         }
         if (!Smoke && ReleaseUpdate.IsRepository(ReleaseUpdate.Repository)) _ = CheckForUpdatesAfterStartupAsync();
+        _cardErrors.Started = true;
     }
 
     /// <summary>Runs <paramref name="action"/> 10 seconds after start (at once in the self-test, which has no waiting time to spare).</summary>
@@ -482,6 +491,28 @@ public partial class App : Application
         }
         if (_restartRequested && Environment.ProcessPath is { } executable)
             Process.Start(new ProcessStartInfo(executable) { UseShellExecute = true, Arguments = "--restart" });
+    }
+
+    private readonly CardErrors _cardErrors = new();
+
+    /// <summary>
+    /// A click that builds a card wrongly (WPF answers with InvalidOperationException: "already the child of another element", "the window is
+    /// closing") spoils that card, not the dock: most of the dock's crashes were exactly this. The dock goes on, but not when it keeps
+    /// happening: the third one within a minute closes it as before. An error while starting always closes it: there may be no dock yet,
+    /// and a program without one would only answer "already running" to the next start.
+    /// </summary>
+    internal sealed class CardErrors
+    {
+        private readonly Queue<long> _recent = new();
+        internal bool Started { get; set; }
+
+        internal bool Allow(Exception exception, long now)
+        {
+            if (!Started || exception.GetType() != typeof(InvalidOperationException)) return false;
+            while (_recent.TryPeek(out var first) && now - first > 60_000) _recent.Dequeue();
+            _recent.Enqueue(now);
+            return _recent.Count < 3;
+        }
     }
 
     /// <summary>Errors that come from the PC and its files (not from a mistake in Dockhaven): they are logged and the app keeps running.</summary>

@@ -55,13 +55,12 @@ public partial class MainWindow
                     DockSurface.Background = solid;
                     DockSurface.BorderBrush = solid;
                 }
-                _dockShadow ??= DockSurface.Effect;
-                DockSurface.Effect = null;
+                DockShadow.Visibility = Visibility.Collapsed;
             }
             else
             {
                 RefreshDockGlass();
-                if (_dockShadow is not null && App.Shadows) DockSurface.Effect = _dockShadow;
+                if (App.Shadows) DockShadow.Visibility = Visibility.Visible;
             }
         };
         EdgePanel.AnyVisibilityChanged += _edgeVisibility;
