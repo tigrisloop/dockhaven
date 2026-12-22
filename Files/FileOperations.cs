@@ -44,8 +44,6 @@ internal static class FileOperations
         finally { Interlocked.Decrement(ref _background); }
     }
 
-    internal static Task Tracked(Func<Task> work) => Tracked(async () => { await work(); return true; });
-
     /// <summary>Which Windows file engine copy and move use.</summary>
     internal static TransferEngine Engine => EngineOverride ?? (Application.Current as App)?.Prefs?.TransferEngine ?? Preferences.DefaultTransferEngine;
 
