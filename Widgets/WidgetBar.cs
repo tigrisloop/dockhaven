@@ -126,7 +126,7 @@ public sealed class WidgetBar : StackPanel, IDisposable
             new TodoWidget(), new ToolsWidget(), new ShutdownWidget(), new ProfileWidget(), new CurrencyWidget(), new StopwatchWidget(), new NoteWidget(),
             new AppGroupWidget(), new ProgressWidget(), new ReminderWidget(), new VoiceMemoWidget(), new ClipboardWidget(), new NasWidget(), new PrayerWidget(), new CalculatorWidget(), new InternetWidget(), new TrayWidget(),
             new NotificationsWidget(), new ControlCenterWidget(), new ShelfWidget(), new DesktopsWidget(),
-            new UsbEjectWidget(), new BrightnessWidget(), new PluginsWidget(), new KeyboardLayoutWidget(), new AzkarWidget()
+            new UsbEjectWidget(), new BrightnessWidget(), new KeyboardLayoutWidget()
         ];
         _widgets = all.ToDictionary(w => w.Id);
         foreach (var widget in all)

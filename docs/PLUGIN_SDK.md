@@ -9,8 +9,8 @@ A plugin is one folder with one file, `plugin.json`. In v1 it can add:
 | Capability | What the user sees | Built in 1.1.8 |
 |---|---|---|
 | **Quick Search entries** | Extra rows in Quick Search (Alt+Shift+Space), found by title or keywords. Choosing one opens a web address or copies a text. | yes |
-| **A dock panel** (a dock widget) | One shared "Plugins" tile in the dock. Its card shows, for each enabled plugin, a title, a few lines of text and buttons that open a web address or copy a text. | yes |
-| **A desktop widget** | The same panel as a card on the wallpaper. | not yet (planned for v1.1) |
+
+Versions before 1.2.0 also showed a plugin's `panel` in a "Plugins" dock tile. The tile was removed; a `panel` in an old file is ignored.
 
 A plugin **cannot** run a program, a script or a command, read or write files, use the network by itself, read settings, or draw its own window. It only describes entries; Dockhaven draws them and performs the two actions below.
 
@@ -34,9 +34,9 @@ A plugin is data, not code, so it cannot take over your PC, but it can still mis
 
 1. Off by default; each plugin enabled by hand; an enable never survives a change of the file (hash).
 2. Warning text before enabling: "Plugins are written by other people and are not checked by Dockhaven. Only enable plugins from people you trust." The card lists the web sites the plugin can open.
-3. `plugin.json` is treated as untrusted input: at most 64 KB; strict JSON; unknown fields ignored; every string cut to a limit; control characters removed; at most 50 search entries, 20 panel actions and 20 lines; ids must match `[a-z0-9-]{3,40}`.
+3. `plugin.json` is treated as untrusted input: at most 64 KB; strict JSON; unknown fields ignored; every string cut to a limit; control characters removed; at most 50 search entries; ids must match `[a-z0-9-]{3,40}`.
 4. Web addresses: `http`/`https` only, at most 2,048 characters, a host, no user name or password in the address, passed through the same check as dock shortcuts (`ShortcutPolicy`). Nothing else is ever opened.
-5. The site a button opens is shown in its tooltip and in the Quick Search row, so the title cannot hide where it goes.
+5. The site an entry opens is shown in its Quick Search row, so the title cannot hide where it goes.
 6. Only `plugin.json` is read; a folder or file that is a link (reparse point) is ignored; other files in the folder are never touched.
 7. Nothing a plugin says is run as a command. No code from a plugin is loaded, so there is nothing to sandbox.
 8. A broken or hostile plugin is shown as "could not be read" with the reason, and never stops Dockhaven or other plugins.
@@ -51,19 +51,11 @@ A plugin is data, not code, so it cannot take over your PC, but it can still mis
   "name": "Hello links",
   "version": "1.0.0",
   "author": "Dockhaven",
-  "description": "Sample plugin: two Quick Search entries and a small panel.",
+  "description": "Sample plugin: two Quick Search entries.",
   "search": [
     { "title": "Dockhaven wiki", "keywords": ["wiki", "docs"], "action": { "type": "open-url", "url": "https://github.com/tigrisloop/dockhaven" } },
     { "title": "Copy a greeting", "keywords": ["hello"], "action": { "type": "copy-text", "text": "Hello from a Dockhaven plugin" } }
-  ],
-  "panel": {
-    "title": "Hello links",
-    "lines": ["Two buttons from the sample plugin."],
-    "actions": [
-      { "label": "Open the project page", "action": { "type": "open-url", "url": "https://github.com/tigrisloop/dockhaven" } },
-      { "label": "Copy greeting", "action": { "type": "copy-text", "text": "Hello from a Dockhaven plugin" } }
-    ]
-  }
+  ]
 }
 ```
 
@@ -74,11 +66,10 @@ A plugin is data, not code, so it cannot take over your PC, but it can still mis
 | `id` | `[a-z0-9][a-z0-9-]{2,39}`, equals the folder name |
 | `name` | 1 to 60 characters; `version`, `author` up to 40; `description` up to 200 |
 | `search[]` | up to 50; `title` 1 to 80; `keywords` up to 8 words of up to 30 characters; `action` |
-| `panel` | `title` 1 to 60; `lines` up to 20 of up to 200; `actions[]` up to 20 with `label` 1 to 60 and an `action` |
 | `action.url` | `http`/`https`, up to 2,048 characters |
 | `action.text` | up to 2,000 characters |
 
-Translations: a plugin writes its own words; Dockhaven does not translate them. Right-to-left text works (the cards mirror).
+Translations: a plugin writes its own words; Dockhaven does not translate them. Right-to-left text works (Quick Search mirrors).
 
 ## Compared: declarative JSON or .NET assemblies
 
@@ -97,5 +88,5 @@ Translations: a plugin writes its own words; Dockhaven does not translate them. 
 
 1. Copy `docs/sample-plugins/hello-links` to `%LOCALAPPDATA%\Dockhaven\plugins\hello-links`.
 2. Settings, Plugins, Refresh, then Enable. Read the warning.
-3. Quick Search: type `hello`. Add the "Plugins" tile from the dock's widget list to see the panel.
+3. Quick Search: type `hello`.
 4. Change the file: the plugin turns itself off; enable it again.

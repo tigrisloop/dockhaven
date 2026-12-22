@@ -51,7 +51,6 @@ public partial class SettingsWindow
     {
         var parts = new List<string>();
         if (manifest.Search.Count > 0) parts.Add(UiText.Format("PluginHasSearch", manifest.Search.Count));
-        if (manifest.Panel is { } panel) parts.Add(UiText.Format("PluginHasPanel", panel.Actions.Count));
         if (manifest.Hosts.Count > 0) parts.Add(UiText.Format("PluginCanOpen", string.Join(", ", manifest.Hosts)));
         return parts.Count == 0 ? UiText.Get("PluginEmpty") : string.Join(". ", parts) + ".";
     }
