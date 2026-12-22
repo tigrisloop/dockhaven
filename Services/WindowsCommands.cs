@@ -73,7 +73,7 @@ internal static class WindowsCommands
                 case SystemCommandId.Lock: return LockWorkStation();
                 // The window that was just closed (Quick Search, Start) needs a moment to fade out, or it would be in the picture.
                 case SystemCommandId.CopyScreenText: ScreenTextGrab.Start(delayMs: 400); return true;
-                case SystemCommandId.Standby: StandbyWindow.Open(); return true;
+                case SystemCommandId.Standby: StandbyWindow.OpenByPerson(); return true;
                 case SystemCommandId.QuietMode: Notifications.QuietMode.Toggle(); return true;
                 case SystemCommandId.Sleep: SetSuspendState(false, false, false); return true;
                 case SystemCommandId.Hibernate: SetSuspendState(true, false, false); return true;

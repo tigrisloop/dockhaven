@@ -18,7 +18,7 @@ namespace Dockhaven;
 /// </summary>
 public sealed partial class ControlCenter : EdgePanel
 {
-    private const double Half = 155;
+    private const double Gap = 8;
     private static ControlCenter? _shared;
     private static readonly Brush On = Ui.Solid("#FF0A84FF");
     private static readonly Brush Off = Ui.Solid("#FF5A5A5E");
@@ -41,7 +41,7 @@ public sealed partial class ControlCenter : EdgePanel
     private bool _movingVolume;
     private string? _loggedVolumeProblem;
 
-    private ControlCenter() : base(Half * 2 + 10, "Dockhaven Control Center")
+    private ControlCenter() : base(340, "Dockhaven Control Center")
     {
         KeepAwake.Changed += () => Dispatcher.InvokeAsync(Refresh);
         _radios.Changed += (_, _) => Dispatcher.InvokeAsync(Refresh);
@@ -102,7 +102,7 @@ public sealed partial class ControlCenter : EdgePanel
     /// <summary>Redraws while open, but never under a slider being dragged (that would drop the drag).</summary>
     private void Refresh()
     {
-        if (!IsOpen || _powerModes?.IsOpen == true) return;
+        if (!IsOpen || _menu?.IsOpen == true) return;
         if (_passwordBox is { IsKeyboardFocusWithin: true }) return; // a password being typed is never wiped away
         if (Mouse.Captured is DependencyObject held && Cards.IsAncestorOf(held))
         {
@@ -122,42 +122,7 @@ public sealed partial class ControlCenter : EdgePanel
     {
         Cards.Children.Clear();
         _builtWithRadios = _radiosReady?.IsCompleted == true;
-        var top = new Grid { Width = CardWidth, Margin = new Thickness(0, 0, 0, 10), Tag = "top" };
-        top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Half) });
-        top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10) });
-        top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Half) });
-        // Centered in its tile, which is as tall as the two tiles beside it.
-        var radios = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        if (_radios.HasWifi)
-        {
-            var network = _radios.WifiOn ? (RadioControls.IsOnWifi() ? RadioControls.CurrentNetworkName() : null) ?? UiText.Get("QcNotConnected") : UiText.Get("QcOff");
-            if (!_radios.WifiOn) _showNetworks = false;
-            radios.Children.Add(RadioRow(_radios.WifiOn ? "IconWifi" : "IconWifiOff", "Wi-Fi", network, _radios.WifiOn, () => _radios.ToggleWifiAsync(), _radios.WifiOn ? ToggleNetworks : null));
-        }
-        if (_radios.HasBluetooth)
-        {
-            if (!_radios.BluetoothOn)
-            {
-                _showBluetooth = false;
-                StopBluetoothSearch(); // the scan has nothing to look for with the radio off
-            }
-            radios.Children.Add(RadioRow(_radios.BluetoothOn ? "IconBluetooth" : "IconBluetoothOff", "Bluetooth", UiText.Get(_radios.BluetoothOn ? "QcOn" : "QcOff"), _radios.BluetoothOn, () => _radios.ToggleBluetoothAsync(),
-                _radios.BluetoothOn ? ToggleBluetoothList : null));
-        }
-        if (radios.Children.Count == 0)
-            radios.Children.Add(RadioRow("IconWifi", UiText.Get("CcNetwork"), RadioControls.CurrentNetworkName() ?? UiText.Get("QcNotConnected"), true, null, ToggleNetworks));
-        var left = Glass(radios, new Thickness(12, 10, 10, 10), 16, Half);
-        left.VerticalAlignment = VerticalAlignment.Stretch;
-        top.Children.Add(left);
-
-        var right = new StackPanel();
-        Grid.SetColumn(right, 2);
-        right.Children.Add(PowerTile());
-        right.Children.Add(NotificationsTile());
-        right.Children.Add(QuietTile());
-        right.Children.Add(StandbyTile());
-        top.Children.Add(right);
-        Cards.Children.Add(top);
+        Cards.Children.Add(Keyed("top", Tiles(_radios.HasWifi, _radios.HasBluetooth)));
         if (_showNetworks) Cards.Children.Add(Keyed("networks", NetworksCard()));
         if (_showBluetooth) Cards.Children.Add(Keyed("bluetooth", BluetoothCard()));
 
@@ -171,11 +136,12 @@ public sealed partial class ControlCenter : EdgePanel
         if (battery is { } state) cards["battery"] = BatteryCard(state);
         cards["keepawake"] = KeepAwakeCard();
         cards["shortcuts"] = Shortcuts();
-        // The user's order, and the cards they hid (edit mode shows those at the bottom so they can come back).
+        // The user's order. Editing it shows one short row per card, the hidden ones last, so the whole list is in view.
         var layout = Layout();
-        var (shown, hidden) = ControlCenterLayout.Arrange(layout, [.. cards.Keys]);
-        foreach (var key in shown) Cards.Children.Add(Keyed(key, _editing ? EditFrame(key, cards[key], layout, [.. cards.Keys]) : cards[key]));
-        if (_editing) foreach (var key in hidden) Cards.Children.Add(Keyed(key, HiddenChip(key, layout, [.. cards.Keys])));
+        string[] present = [.. cards.Keys];
+        var (shown, hidden) = ControlCenterLayout.Arrange(layout, present);
+        foreach (var key in shown) Cards.Children.Add(Keyed(key, _editing ? EditRow(key, layout, present, shown, hidden: false) : cards[key]));
+        if (_editing) foreach (var key in hidden) Cards.Children.Add(Keyed(key, EditRow(key, layout, present, shown, hidden: true)));
         Cards.Children.Add(Keyed("edit", EditLink()));
     }
 
@@ -194,43 +160,44 @@ public sealed partial class ControlCenter : EdgePanel
         var link = new Button { Content = _editing ? UiText.Get("CcEditDone") : UiText.Get("CcEditLayout"), HorizontalAlignment = HorizontalAlignment.Center, Padding = new Thickness(12, 4, 12, 4) };
         link.SetResourceReference(StyleProperty, "WidgetPillButton");
         System.Windows.Automation.AutomationProperties.SetName(link, (string)link.Content);
-        link.Click += (_, _) => { _editing = !_editing; Refresh(); };
+        link.Click += (_, _) =>
+        {
+            _editing = !_editing;
+            CloseLists();
+            Refresh();
+        };
         var host = new Grid { Width = CardWidth };
         host.Children.Add(link);
         return host;
     }
 
-    /// <summary>A card with a small bar of "up", "down" and "hide" buttons over its top right corner.</summary>
-    private FrameworkElement EditFrame(string key, FrameworkElement card, ControlCenterLayout? layout, string[] present)
+    /// <summary>One card in the layout editor: its name, with up, down and hide, or with show when it is hidden.</summary>
+    private FrameworkElement EditRow(string key, ControlCenterLayout? layout, string[] present, IReadOnlyList<string> shown, bool hidden)
     {
-        var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 4, 6, 0) };
-        void Add(string icon, string name, Action act, bool enabled = true)
+        var row = new DockPanel();
+        var bar = new StackPanel { Orientation = Orientation.Horizontal };
+        DockPanel.SetDock(bar, Dock.Right);
+        row.Children.Add(bar);
+        void Add(string icon, string name, string spoken, Func<ControlCenterLayout> change, bool enabled = true)
         {
-            var button = Ui.IconButton(Ui.Icon(icon, 11), (_, _) => { act(); Refresh(); }, name, 24, 22);
+            var button = Ui.IconButton(Ui.Icon(icon, 12), (_, _) => { SaveLayout(change()); Refresh(); }, name, 30, 28);
             button.IsEnabled = enabled;
-            System.Windows.Automation.AutomationProperties.SetName(button, CardName(key) + ": " + name);
+            if (!enabled) button.Opacity = 0.35;
+            System.Windows.Automation.AutomationProperties.SetName(button, spoken);
             bar.Children.Add(button);
         }
-        var (shown, _) = ControlCenterLayout.Arrange(layout, present);
-        var at = shown.ToList().IndexOf(key);
-        Add("IconArrowUp", UiText.Get("CcMoveUp"), () => SaveLayout(ControlCenterLayout.Move(layout, present, key, -1)), at > 0);
-        Add("IconArrowDown", UiText.Get("CcMoveDown"), () => SaveLayout(ControlCenterLayout.Move(layout, present, key, +1)), at >= 0 && at < shown.Count - 1);
-        if (key != ControlCenterLayout.Pinned) Add("IconClose", UiText.Get("CcHideCard"), () => SaveLayout(ControlCenterLayout.SetHidden(layout, present, key, true)));
-        var frame = new Grid();
-        frame.Children.Add(card);
-        frame.Children.Add(bar);
-        return frame;
-    }
-
-    private FrameworkElement HiddenChip(string key, ControlCenterLayout? layout, string[] present)
-    {
-        var button = new Button { Content = "＋  " + CardName(key), HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(12, 5, 12, 5) };
-        button.SetResourceReference(StyleProperty, "WidgetPillButton");
-        System.Windows.Automation.AutomationProperties.SetName(button, UiText.Format("CcShowCard", CardName(key)));
-        button.Click += (_, _) => { SaveLayout(ControlCenterLayout.SetHidden(layout, present, key, false)); Refresh(); };
-        var host = new Grid { Width = CardWidth };
-        host.Children.Add(button);
-        return host;
+        var name = Ui.Text(CardName(key), 12.5, FontWeights.SemiBold, hidden ? "TextSecondary" : "TextPrimary");
+        row.Children.Add(name);
+        if (hidden) Add("IconPlus", UiText.Format("CcShowCard", CardName(key)), UiText.Format("CcShowCard", CardName(key)), () => ControlCenterLayout.SetHidden(layout, present, key, false));
+        else
+        {
+            var at = shown.ToList().IndexOf(key);
+            Add("IconArrowUp", UiText.Get("CcMoveUp"), CardName(key) + ": " + UiText.Get("CcMoveUp"), () => ControlCenterLayout.Move(layout, present, key, -1), at > 0);
+            Add("IconArrowDown", UiText.Get("CcMoveDown"), CardName(key) + ": " + UiText.Get("CcMoveDown"), () => ControlCenterLayout.Move(layout, present, key, +1), at < shown.Count - 1);
+            // Shortcuts holds the way back to the settings and cannot be hidden; its button stays, greyed, so the columns line up.
+            Add("IconClose", UiText.Get("CcHideCard"), CardName(key) + ": " + UiText.Get("CcHideCard"), () => ControlCenterLayout.SetHidden(layout, present, key, true), key != ControlCenterLayout.Pinned);
+        }
+        return Glass(row, new Thickness(16, 6, 8, 6), 16);
     }
 
     private static FrameworkElement Keyed(string key, FrameworkElement card)
@@ -242,94 +209,136 @@ public sealed partial class ControlCenter : EdgePanel
     // ---- Connectivity and tiles ------------------------------------------------------------
 
     /// <summary>
-    /// A radio's row. With <paramref name="open"/> (Wi-Fi) the round button switches the radio and the rest of the row
-    /// opens the network list; otherwise the whole row switches it.
+    /// The tiles at the top, all one size in two columns: what this PC has of Wi-Fi and Bluetooth (the network alone when it has neither),
+    /// then power, notifications, quiet mode and Standby.
     /// </summary>
-    private FrameworkElement RadioRow(string iconKey, string title, string status, bool on, Func<Task<bool>>? toggle, Action? open = null,
-        Action<FrameworkElement>? iconAction = null)
+    private FrameworkElement Tiles(bool hasWifi, bool hasBluetooth)
     {
-        var circle = new Border { Width = 32, Height = 32, CornerRadius = new CornerRadius(16), Background = on ? On : Off, Child = Centered(Ui.Icon(iconKey, 15, Ui.White, null)), Margin = new Thickness(0, 0, 10, 0) };
-        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        text.Children.Add(Ui.Text(title, 12.5, FontWeights.SemiBold));
-        var detail = Ui.Text(status, 11, brushKey: "TextSecondary");
-        detail.TextTrimming = TextTrimming.CharacterEllipsis;
-        text.Children.Add(detail);
-        FrameworkElement radioIcon = circle;
-        if (iconAction is not null)
+        var tiles = new List<FrameworkElement>();
+        if (hasWifi)
         {
-            radioIcon = Ui.IconButton(circle, (sender, _) => iconAction((FrameworkElement)sender), UiText.Get("CcBluetoothDevices"), 42, 36);
+            var on = _radios.WifiOn;
+            if (!on) _showNetworks = false;
+            var network = on ? (RadioControls.IsOnWifi() ? RadioControls.CurrentNetworkName() : null) ?? UiText.Get("QcNotConnected") : UiText.Get("QcOff");
+            tiles.Add(Tile(on ? "IconWifi" : "IconWifiOff", "Wi-Fi", network, on, on ? ToggleNetworks : null, () => _radios.ToggleWifiAsync(), _showNetworks, UiText.Get("WifiShowNetworks")));
         }
-        var row = new DockPanel { Margin = new Thickness(0, 5, 0, 5), Background = Brushes.Transparent, Cursor = toggle is null && open is null ? null : Cursors.Hand };
-        DockPanel.SetDock(radioIcon, Dock.Left);
-        row.Children.Add(radioIcon);
-        if (open is not null)
+        if (hasBluetooth)
         {
-            var chevron = Ui.Icon("IconChevronRight", 10, brushKey: "TextSecondary");
-            chevron.VerticalAlignment = VerticalAlignment.Center;
-            chevron.Margin = new Thickness(6, 0, 0, 0);
-            chevron.RenderTransformOrigin = new Point(0.5, 0.5);
-            if (_showNetworks) chevron.RenderTransform = new RotateTransform(90);
-            DockPanel.SetDock(chevron, Dock.Right);
-            row.Children.Add(chevron);
-            row.ToolTip = UiText.Get("WifiShowNetworks");
-        }
-        row.Children.Add(text);
-        if (toggle is not null)
-        {
-            var target = iconAction is not null ? text : open is null ? (UIElement)row : circle;
-            circle.Cursor = Cursors.Hand;
-            target.MouseLeftButtonUp += async (_, e) =>
+            var on = _radios.BluetoothOn;
+            if (!on)
             {
-                e.Handled = true;
-                await ToggleAsync();
-            };
-            if (iconAction is not null)
-            {
-                text.Background = Brushes.Transparent;
-                ScreenReader.Press(text, () => $"{title}, {status}", () => _ = ToggleAsync());
+                _showBluetooth = false;
+                StopBluetoothSearch(); // the scan has nothing to look for with the radio off
             }
+            tiles.Add(Tile(on ? "IconBluetooth" : "IconBluetoothOff", "Bluetooth", UiText.Get(on ? "QcOn" : "QcOff"), on, on ? ToggleBluetoothList : null, () => _radios.ToggleBluetoothAsync(), _showBluetooth, UiText.Get("CcBluetoothDevices")));
+        }
+        if (tiles.Count == 0)
+            tiles.Add(Tile("IconWifi", UiText.Get("CcNetwork"), RadioControls.CurrentNetworkName() ?? UiText.Get("QcNotConnected"), true, ToggleNetworks, null, _showNetworks, UiText.Get("WifiShowNetworks")));
+        tiles.AddRange([PowerTile(), NotificationsTile(), QuietTile(), StandbyTile()]);
 
-            async Task ToggleAsync()
-            {
-                if (!await toggle()) Ui.ShowHud(iconKey, UiText.Get("QcRadioDenied"));
-                Refresh();
-            }
-        }
-        if (open is not null)
+        var grid = new Grid { Width = CardWidth };
+        grid.ColumnDefinitions.Add(new ColumnDefinition());
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Gap) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition());
+        for (var i = 0; i < tiles.Count; i++)
         {
-            ScreenReader.Press(row, () => $"{title}, {status}, {row.ToolTip}", open);
-            row.MouseLeftButtonUp += (_, e) =>
-            {
-                if (e.Handled) return;
-                e.Handled = true;
-                open();
-            };
+            var (row, column, wide) = ControlCenterLayout.Cell(i, tiles.Count);
+            if (row >= grid.RowDefinitions.Count) grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            Grid.SetRow(tiles[i], row);
+            Grid.SetColumn(tiles[i], column * 2);
+            if (wide) Grid.SetColumnSpan(tiles[i], 3);
+            if (row > 0) tiles[i].Margin = new Thickness(0, Gap, 0, 0);
+            grid.Children.Add(tiles[i]);
         }
-        return row;
+        return grid;
     }
 
-    private ContextMenu? _powerModes;
-    protected override bool IsMouseOverOwnedPopup =>
-        _powerModes is { IsOpen: true, IsMouseOver: true };
+    /// <summary>
+    /// One tile: a round icon, a name and what it is now. <paramref name="click"/> runs on the tile; with <paramref name="toggle"/> too (a
+    /// radio) the round icon switches it and the rest opens its list, and with only a toggle the whole tile switches. A chevron marks a list.
+    /// </summary>
+    private Border Tile(string iconKey, string title, string status, bool on, Action? click, Func<Task<bool>>? toggle = null, bool expanded = false, string? listName = null)
+    {
+        var circle = new Border { Width = 32, Height = 32, CornerRadius = new CornerRadius(16), Background = on ? On : Off, Child = Centered(Ui.Icon(iconKey, 15, Ui.White, null)), Margin = new Thickness(0, 0, 9, 0), VerticalAlignment = VerticalAlignment.Center };
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        // A long name (German, Russian…) takes a second line; the tile beside it grows with it.
+        var name = Ui.Text(title, 12.5, FontWeights.SemiBold);
+        name.TextWrapping = TextWrapping.Wrap;
+        name.MaxHeight = 32;
+        text.Children.Add(name);
+        text.Children.Add(Ui.Text(status, 11, brushKey: "TextSecondary"));
+        var row = new DockPanel();
+        DockPanel.SetDock(circle, Dock.Left);
+        row.Children.Add(circle);
+        if (listName is not null && click is not null)
+        {
+            var chevron = Chevron(expanded);
+            DockPanel.SetDock(chevron, Dock.Right);
+            row.Children.Add(chevron);
+        }
+        row.Children.Add(text);
+        var tile = Glass(row, new Thickness(10), 16, double.NaN);
+        tile.ToolTip = $"{title}\n{status}";
+        System.Windows.Automation.AutomationProperties.SetName(tile, $"{title}, {status}");
+        if (toggle is not null) Clickable(click is null ? tile : circle, $"{title}, {status}", () => _ = ToggleAsync());
+        if (click is not null) Clickable(tile, listName is null ? $"{title}, {status}" : $"{title}, {status}, {listName}", click);
+        return tile;
+
+        async Task ToggleAsync()
+        {
+            if (!await toggle()) Ui.ShowHud(iconKey, UiText.Get("QcRadioDenied"));
+            Refresh();
+        }
+    }
+
+    /// <summary>Points at the list a row opens; turned down while the list is open.</summary>
+    private static FrameworkElement Chevron(bool expanded)
+    {
+        var chevron = Ui.Icon("IconChevronRight", 10, brushKey: "TextSecondary");
+        chevron.Margin = new Thickness(6, 0, 2, 0);
+        chevron.RenderTransformOrigin = new Point(0.5, 0.5);
+        if (expanded) chevron.RenderTransform = new RotateTransform(90);
+        return chevron;
+    }
+
+    /// <summary>A click, Enter and Space all run <paramref name="action"/>; the screen reader reads <paramref name="name"/>.</summary>
+    private static void Clickable(FrameworkElement element, string name, Action action)
+    {
+        element.Cursor = Cursors.Hand;
+        element.MouseLeftButtonUp += (_, e) =>
+        {
+            if (e.Handled) return;
+            e.Handled = true;
+            action();
+        };
+        ScreenReader.Press(element, () => name, action);
+    }
+
+    /// <summary>The menu open now (power mode, keep awake): a click in it is not a click outside the panel.</summary>
+    private ContextMenu? _menu;
+    protected override bool IsMouseOverOwnedPopup => _menu is { IsOpen: true, IsMouseOver: true };
+
+    private void OpenMenu(ContextMenu menu)
+    {
+        _menu = menu;
+        menu.FlowDirection = UiText.Current.FlowDirection;
+        menu.Closed += (_, _) => { if (_menu == menu) _menu = null; };
+        menu.IsOpen = true;
+    }
 
     private FrameworkElement PowerTile()
     {
         var mode = PowerMode.Read();
         var title = UiText.Get("CcPowerMode");
         var name = PowerModeName(mode);
-        var tile = Tile("IconGauge", title, name, mode is not null, null);
-        if (mode is null) return tile;
-        tile.Cursor = Cursors.Hand;
-        tile.MouseLeftButtonUp += (_, e) => { e.Handled = true; OpenModes(); };
-        ScreenReader.Press(tile, () => $"{title}, {name}", OpenModes);
+        Border? tile = null;
+        tile = Tile("IconGauge", title, name, mode is not null, mode is null ? null : OpenModes);
         return tile;
 
         void OpenModes()
         {
             var current = PowerMode.Read();
-            var menu = new ContextMenu { PlacementTarget = tile, Placement = PlacementMode.Bottom, FlowDirection = FlowDirection };
-            _powerModes = menu;
-            menu.Closed += (_, _) => { if (_powerModes == menu) _powerModes = null; };
+            var menu = new ContextMenu { PlacementTarget = tile, Placement = PlacementMode.Bottom };
             foreach (var choice in Enum.GetValues<PowerMode.Mode>())
             {
                 var item = new MenuItem { Header = PowerModeName(choice), IsCheckable = true, IsChecked = choice == current };
@@ -341,7 +350,7 @@ public sealed partial class ControlCenter : EdgePanel
                 };
                 menu.Items.Add(item);
             }
-            menu.IsOpen = true;
+            OpenMenu(menu);
         }
     }
 
@@ -356,62 +365,22 @@ public sealed partial class ControlCenter : EdgePanel
     private FrameworkElement QuietTile()
     {
         var options = NotificationCenter.Settings();
-        var tile = Tile("IconMoon", UiText.Get("QuietTitle"), QuietMode.Status(options), options.QuietMode, () =>
+        return Tile("IconMoon", UiText.Get("QuietTitle"), QuietMode.Status(options), options.QuietMode, () =>
         {
             QuietMode.Toggle(announce: false);
-            Dispatcher.BeginInvoke(Refresh, System.Windows.Threading.DispatcherPriority.Background);
+            Dispatcher.BeginInvoke(Refresh, DispatcherPriority.Background);
         });
-        tile.Margin = new Thickness(0, 10, 0, 0);
-        return tile;
     }
 
-    private FrameworkElement StandbyTile()
+    private FrameworkElement StandbyTile() => Tile("IconMonitor", UiText.Get("StandbyTitle"), UiText.Get("ControlStandbyStatus"), false, () =>
     {
-        var tile = Tile("IconMonitor", UiText.Get("StandbyTitle"), UiText.Get("StandbyCloseHint"), false, () =>
-        {
-            Close(animated: true);
-            // The panel needs a moment to fade out, or it would flash over the Standby screen.
-            Dispatcher.BeginInvoke(StandbyWindow.Open, System.Windows.Threading.DispatcherPriority.Background);
-        });
-        tile.Margin = new Thickness(0, 10, 0, 0);
-        return tile;
-    }
+        // At once: a panel still sliding away would lie over the Standby screen.
+        Close(animated: false);
+        StandbyWindow.OpenByPerson();
+    });
 
-    private FrameworkElement NotificationsTile()
-    {
-        var unread = NotificationFeed.Shared.UnreadCount;
-        var status = Widgets.NotificationsWidget.StatusText();
-        var tile = Tile("IconBell", UiText.Get("NotificationsTitle"), status, unread > 0, () => NotificationCenter.Shared.Toggle());
-        tile.Margin = new Thickness(0, 10, 0, 0);
-        return tile;
-    }
-
-    private Border Tile(string iconKey, string title, string status, bool highlighted, Action? click)
-    {
-        var circle = new Border { Width = 32, Height = 32, CornerRadius = new CornerRadius(16), Background = highlighted ? On : Off, Child = Centered(Ui.Icon(iconKey, 15, Ui.White, null)), Margin = new Thickness(0, 0, 10, 0) };
-        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        var name = Ui.Text(title, 12.5, FontWeights.SemiBold);
-        name.TextTrimming = TextTrimming.CharacterEllipsis;
-        text.Children.Add(name);
-        var detail = Ui.Text(status, 11, brushKey: "TextSecondary");
-        detail.TextTrimming = TextTrimming.CharacterEllipsis;
-        text.Children.Add(detail);
-        var row = new DockPanel();
-        DockPanel.SetDock(circle, Dock.Left);
-        row.Children.Add(circle);
-        row.Children.Add(text);
-        var tile = Glass(row, new Thickness(12, 10, 10, 10), 16, Half);
-        if (click is not null)
-        {
-            tile.Cursor = Cursors.Hand;
-            tile.MouseLeftButtonUp += (_, e) =>
-            {
-                e.Handled = true;
-                click();
-            };
-        }
-        return tile;
-    }
+    private FrameworkElement NotificationsTile() => Tile("IconBell", UiText.Get("NotificationsTitle"), NotificationsWidget.StatusText(),
+        NotificationFeed.Shared.UnreadCount > 0, () => NotificationCenter.Shared.Toggle());
 
     // ---- Sliders ---------------------------------------------------------------------------
 
@@ -437,28 +406,95 @@ public sealed partial class ControlCenter : EdgePanel
             if (_shownVolume is { } was) _shownVolume = was with { Volume = (float)(value / 100), Muted = value > 0 ? false : was.Muted };
         });
         _volumeSlider = slider;
-        return SliderCard(UiText.Get("CcVolume"), state?.DeviceName, mute, slider, ShowOutputMenu);
+        return SliderCard(UiText.Get("CcVolume"), mute, slider, OutputPicker());
     }
 
-    /// <summary>Menu of the active outputs; picking one makes it the default. Read again on every click, so a plugged-in headset is there.</summary>
-    private void ShowOutputMenu(FrameworkElement anchor)
+    private bool _showOutputs;
+    private string? _outputMessage;
+
+    private void ToggleOutputs()
+    {
+        var open = !_showOutputs;
+        CloseLists();
+        _showOutputs = open;
+        Rebuild();
+    }
+
+    /// <summary>Only one list is open at a time (Wi-Fi networks, Bluetooth devices, sound outputs).</summary>
+    private void CloseLists()
+    {
+        _showNetworks = _showBluetooth = _showOutputs = false;
+        _outputMessage = null;
+        StopBluetoothSearch();
+    }
+
+    /// <summary>
+    /// The row under the volume: the output in use with a chevron; open, every output with a tick at the current one. The list is part of
+    /// the panel, not a menu over it, and is read again with every redraw, so a headset plugged in a moment ago is there.
+    /// </summary>
+    private FrameworkElement OutputPicker()
     {
         var outputs = AudioOutputs.List(out var problem);
-        var menu = new ContextMenu { PlacementTarget = anchor, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
-        if (outputs.Count == 0) menu.Items.Add(new MenuItem { Header = UiText.Get(problem is null ? "AudioOutputNone" : "AudioOutputError"), IsEnabled = false });
+        var used = outputs.FirstOrDefault(output => output.IsDefault);
+        var current = used?.Name ?? UiText.Get(problem is not null ? "ControlOutputListFailed" : outputs.Count == 0 ? "AudioOutputNone" : "AudioOutputChoose");
+        var column = new StackPanel { Margin = new Thickness(-8, 4, -8, 0) };
+        column.Children.Add(OutputRow(current, used?.Headphones == true, Chevron(_showOutputs), $"{UiText.Get("AudioOutputChoose")}: {current}", outputs.Count == 0 ? null : ToggleOutputs));
+        if (!_showOutputs) return column;
+        var rule = new Border { Height = 1, Margin = new Thickness(8, 4, 8, 4) };
+        rule.SetResourceReference(Border.BackgroundProperty, "PanelTileStroke");
+        column.Children.Add(rule);
         foreach (var output in outputs)
         {
-            var item = new MenuItem { Header = output.Name, IsChecked = output.IsDefault };
-            System.Windows.Automation.AutomationProperties.SetName(item, output.Name);
-            var id = output.Id;
-            item.Click += (_, _) =>
-            {
-                if (AudioOutputs.SetDefault(id) is { } failure) { AppLog.Write("Audio output switch failed: " + failure); Ui.ShowHud("IconVolume", UiText.Get("AudioOutputError")); }
-                else Rebuild();
-            };
-            menu.Items.Add(item);
+            var tick = output.IsDefault ? Ui.Icon("IconCheck", 12, On, null, 2.2) : null;
+            column.Children.Add(OutputRow(output.Name, output.Headphones, tick, output.Name, () => ChooseOutput(output), output.IsDefault));
         }
-        menu.IsOpen = true;
+        if (_outputMessage is null) return column;
+        column.Children.Add(Note(_outputMessage, error: true));
+        var settings = Ui.Pill(UiText.Get("ControlSoundSettings"), (_, _) =>
+        {
+            Close(animated: true);
+            Ui.Open("ms-settings:sound");
+        });
+        settings.HorizontalAlignment = HorizontalAlignment.Left;
+        settings.Margin = new Thickness(4, 6, 0, 4);
+        column.Children.Add(settings);
+        return column;
+    }
+
+    private void ChooseOutput(AudioOutput output)
+    {
+        _outputMessage = null;
+        if (!output.IsDefault && AudioOutputs.SetDefault(output.Id) is { } failure)
+        {
+            AppLog.Write("Audio output switch failed: " + failure);
+            _outputMessage = UiText.Format("ControlOutputFailed", output.Name);
+        }
+        Rebuild();
+    }
+
+    /// <summary>A row of the output picker: a speaker or headphones icon, the device's full name and what stands at its end.</summary>
+    private static FrameworkElement OutputRow(string name, bool headphones, FrameworkElement? end, string spoken, Action? click, bool current = false)
+    {
+        var icon = Ui.Icon(headphones ? "IconHeadphones" : "IconVolume", 14, brushKey: "TextSecondary");
+        icon.Margin = new Thickness(0, 0, 10, 0);
+        var row = new DockPanel();
+        DockPanel.SetDock(icon, Dock.Left);
+        row.Children.Add(icon);
+        if (end is not null)
+        {
+            if (click is null) end.Visibility = Visibility.Hidden;
+            DockPanel.SetDock(end, Dock.Right);
+            row.Children.Add(end);
+        }
+        row.Children.Add(Ui.Text(name, 12, current ? FontWeights.SemiBold : FontWeights.Normal));
+        var item = new Border { Child = row, MinHeight = 32, Padding = new Thickness(8, 3, 8, 3), CornerRadius = new CornerRadius(9), Background = Brushes.Transparent, ToolTip = name };
+        System.Windows.Automation.AutomationProperties.SetName(item, spoken);
+        if (click is null) return item;
+        item.MouseEnter += (_, _) => item.SetResourceReference(Border.BackgroundProperty, "SurfaceHover");
+        item.MouseLeave += (_, _) => item.Background = Brushes.Transparent;
+        if (current) System.Windows.Automation.AutomationProperties.SetItemStatus(item, UiText.Get("ControlOutputCurrent"));
+        Clickable(item, spoken, click);
+        return item;
     }
 
     private FrameworkElement BrightnessCard(int level)
@@ -472,39 +508,23 @@ public sealed partial class ControlCenter : EdgePanel
             _pendingBrightness = (int)Math.Round(e.NewValue);
             if (!_brightnessDelay.IsEnabled) _brightnessDelay.Start();
         };
-        return SliderCard(UiText.Get("CcBrightness"), null, icon, slider);
+        return SliderCard(UiText.Get("CcBrightness"), icon, slider);
     }
 
-    private FrameworkElement SliderCard(string title, string? detail, FrameworkElement icon, Slider slider, Action<FrameworkElement>? detailClick = null)
+    private FrameworkElement SliderCard(string title, FrameworkElement icon, Slider slider, FrameworkElement? below = null)
     {
         System.Windows.Automation.AutomationProperties.SetName(slider, title);
-        var header = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
-        if (!string.IsNullOrWhiteSpace(detail))
-        {
-            var device = Ui.Text(detail, 11, brushKey: "TextSecondary");
-            device.TextTrimming = TextTrimming.CharacterEllipsis;
-            device.MaxWidth = 170;
-            FrameworkElement shown = device;
-            if (detailClick is not null)
-            {
-                var button = new Button { Content = device, Background = System.Windows.Media.Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(4, 0, 4, 0), Cursor = System.Windows.Input.Cursors.Hand };
-                System.Windows.Automation.AutomationProperties.SetName(button, UiText.Get("AudioOutputChoose") + ": " + detail);
-                button.ToolTip = UiText.Get("AudioOutputChoose");
-                button.Click += (_, _) => detailClick(button);
-                shown = button;
-            }
-            DockPanel.SetDock(shown, Dock.Right);
-            header.Children.Add(shown);
-        }
-        header.Children.Add(Ui.Text(title, 12.5, FontWeights.SemiBold));
         var row = new DockPanel();
         icon.Margin = new Thickness(-4, 0, 6, 0);
         DockPanel.SetDock(icon, Dock.Left);
         row.Children.Add(icon);
         row.Children.Add(slider);
         var column = new StackPanel();
+        var header = Ui.Text(title, 12.5, FontWeights.SemiBold);
+        header.Margin = new Thickness(0, 0, 0, 4);
         column.Children.Add(header);
         column.Children.Add(row);
+        if (below is not null) column.Children.Add(below);
         return Glass(column, new Thickness(16, 10, 16, 8), 16);
     }
 
@@ -551,25 +571,19 @@ public sealed partial class ControlCenter : EdgePanel
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(title);
         text.Children.Add(status);
-        var circle = new Border { Width = 36, Height = 36, CornerRadius = new CornerRadius(18), Child = Centered(Ui.Icon("IconCoffee", 15)), VerticalAlignment = VerticalAlignment.Center };
-        if (active) circle.Background = On; else circle.SetResourceReference(Border.BackgroundProperty, "SurfaceHover");
-        var row = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.Hand, Focusable = true };
-        DockPanel.SetDock(circle, Dock.Right);
+        var circle = new Border { Width = 32, Height = 32, CornerRadius = new CornerRadius(16), Background = active ? On : Off, Child = Centered(Ui.Icon("IconCoffee", 15, Ui.White, null)), Margin = new Thickness(0, 0, 9, 0) };
+        var row = new DockPanel();
+        DockPanel.SetDock(circle, Dock.Left);
         row.Children.Add(circle);
         row.Children.Add(text);
-        System.Windows.Automation.AutomationProperties.SetName(row, UiText.Get("KeepAwake") + ", " + KeepAwake.StatusText());
-        void Open()
+        var card = Glass(row, new Thickness(10), 16);
+        Clickable(card, UiText.Get("KeepAwake") + ", " + KeepAwake.StatusText(), () =>
         {
-            var menu = new ContextMenu { PlacementTarget = row, Placement = PlacementMode.Bottom };
+            var menu = new ContextMenu { PlacementTarget = card, Placement = PlacementMode.Bottom };
             KeepAwake.FillMenu(menu.Items, message => { Ui.ShowHud("IconCoffee", message); Dispatcher.BeginInvoke(Refresh); });
-            menu.IsOpen = true;
-        }
-        row.MouseLeftButtonUp += (_, e) => { e.Handled = true; Open(); };
-        row.KeyDown += (_, e) =>
-        {
-            if (e.Key is Key.Enter or Key.Space) { e.Handled = true; Open(); }
-        };
-        return Glass(row, new Thickness(16, 10, 16, 10), 16);
+            OpenMenu(menu);
+        });
+        return card;
     }
 
     private FrameworkElement Shortcuts()

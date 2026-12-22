@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace Dockhaven.Services;
 
-public sealed record AudioOutput(string Id, string Name, bool IsDefault);
+public sealed record AudioOutput(string Id, string Name, bool IsDefault, bool Headphones = false);
 
 /// <summary>
 /// Lists the active speakers, headphones and monitors and switches the default one.
@@ -30,7 +30,7 @@ public static class AudioOutputs
             && outputs.Any(other => other != o && !IsHandsFree(other) && Core(other.Name).Equals(Core(o.Name), StringComparison.OrdinalIgnoreCase)))).ToList();
     }
 
-    /// <summary>Active render devices, default first. Empty when there is no audio device or Windows refused.</summary>
+    /// <summary>Active render devices by name (a fixed order: the list does not jump when another one is chosen). Empty when there is no audio device or Windows refused.</summary>
     public static IReadOnlyList<AudioOutput> List(out string? problem)
     {
         problem = null;
@@ -45,9 +45,10 @@ public static class AudioOutputs
             {
                 if (collection.Item(i, out var device) != 0 || device is null) continue;
                 device.GetId(out var id);
-                list.Add(new AudioOutput(id, FriendlyName(device), id == defaultId));
+                var (name, headphones) = Describe(device);
+                list.Add(new AudioOutput(id, name, id == defaultId, headphones));
             }
-            return HideHandsFreeTwins(list).OrderByDescending(o => o.IsDefault).ThenBy(o => o.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+            return HideHandsFreeTwins(list).OrderBy(o => o.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         }
         catch (Exception ex) when (ex is COMException or InvalidCastException or InvalidOperationException)
         {
@@ -107,13 +108,21 @@ public static class AudioOutputs
         Marshal.ThrowExceptionForHR(hr);
     }
 
-    private static string FriendlyName(IMMDevice device)
+    /// <summary>The full name ("Speakers (Realtek Audio)") and whether Windows says it is worn on the head (form factor headphones 3 or headset 5).</summary>
+    private static (string Name, bool Headphones) Describe(IMMDevice device)
     {
-        if (device.OpenPropertyStore(0, out var store) != 0 || store is null) return "?";
-        var key = new PropertyKey { FormatId = new Guid("A45C254E-DF1C-4EFD-8020-67D146A850E0"), PropertyId = 14 };
-        if (store.GetValue(ref key, out var value) != 0) return "?";
-        try { return value.Vt == 31 && value.Pointer != 0 ? Marshal.PtrToStringUni(value.Pointer) ?? "?" : "?"; }
-        finally { PropVariantClear(ref value); }
+        if (device.OpenPropertyStore(0, out var store) != 0 || store is null) return ("?", false);
+        var name = Read(new Guid("A45C254E-DF1C-4EFD-8020-67D146A850E0"), 14, value => value.Vt == 31 && value.Pointer != 0 ? Marshal.PtrToStringUni(value.Pointer) : null);
+        var form = Read(new Guid("1DA5D803-D492-4EDD-8C23-E0C0FFEE7F0E"), 0, value => value.Vt == 19 ? ((uint)value.Pointer).ToString() : null);
+        return (name ?? "?", form is "3" or "5");
+
+        string? Read(Guid format, int id, Func<PropVariant, string?> text)
+        {
+            var key = new PropertyKey { FormatId = format, PropertyId = id };
+            if (store.GetValue(ref key, out var value) != 0) return null;
+            try { return text(value); }
+            finally { PropVariantClear(ref value); }
+        }
     }
 
     [DllImport("ole32.dll")] private static extern int PropVariantClear(ref PropVariant value);

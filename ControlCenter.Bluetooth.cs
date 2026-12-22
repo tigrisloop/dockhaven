@@ -23,10 +23,10 @@ public sealed partial class ControlCenter
 
     private void ToggleBluetoothList()
     {
-        _showBluetooth = !_showBluetooth;
+        var open = !_showBluetooth;
+        CloseLists();
+        _showBluetooth = open;
         _bluetoothMessage = null;
-        if (_showBluetooth) _showNetworks = false;
-        else StopBluetoothSearch();
         Rebuild(key => key == "bluetooth" ? new Origin("top") : null);
         if (_showBluetooth) _ = ReadPairedAsync();
     }
