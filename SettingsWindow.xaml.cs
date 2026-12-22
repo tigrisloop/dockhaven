@@ -75,6 +75,7 @@ public partial class SettingsWindow : Window
         AddRowHelp();
         LoadControls(_applied);
         InitWallpaperLibrary();
+        InitSystemIcons();
         ShowWallpaperRuntimeNote();
         var startup = _startup.Read();
         _startupEnabled = startup.Enabled;

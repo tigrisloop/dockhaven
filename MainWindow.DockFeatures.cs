@@ -126,8 +126,9 @@ public partial class MainWindow
         var iconPixels = DockIconPixels;
         var themeChanged = _appliedIconTheme != theme || _appliedIconPixels != iconPixels;
         if (ReferenceEquals(_appliedCustomIcons, icons) && _appliedModernIcons == modern && _appliedMacPack == pack && !themeChanged) return;
-        if (themeChanged || _appliedMacPack != pack)
-            StartArtwork.Source = MacIconPack.StartIcon ?? new BitmapImage(new Uri("pack://application:,,,/Assets/Icons/start.png"));
+        ShowSystemIcon(SystemIcon.Start, StartArtwork, StartTile);
+        ShowSystemIcon(SystemIcon.Apps, AppGridArtwork, AppGridTile);
+        ShowSystemIcon(SystemIcon.Notifications, NotificationsArtwork, NotificationsTile);
         _appliedIconTheme = theme;
         _appliedIconPixels = iconPixels;
         var previous = _appliedCustomIcons;
@@ -141,6 +142,15 @@ public partial class MainWindow
                 continue;
             app.Icon = DockIcon(app.ExecutablePath, app.IsCustomShortcut);
         }
+    }
+
+    private void ShowSystemIcon(SystemIcon icon, System.Windows.Controls.Image artwork, System.Windows.Controls.Border tile)
+    {
+        var (picture, classic) = SystemIcons.Resolve(icon, _preferences.Current.CustomIcons, _preferences.Current.MacIconPack, DockIconPixels);
+        artwork.Source = picture;
+        artwork.SetResourceReference(WidthProperty, classic ? "DockTileSize" : "DockIconSize");
+        artwork.SetResourceReference(HeightProperty, classic ? "DockTileSize" : "DockIconSize");
+        tile.Visibility = classic ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private IEnumerable<DockApp> EditableDockApps() => _pinnedApps.Concat(_runningApps);

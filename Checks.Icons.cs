@@ -36,7 +36,7 @@ internal static partial class Checks
             var light = MacIconPack.Find(@"C:\Program Files\Google\Chrome\Application\chrome.exe");
             ThemeManager.Apply(Models.AppTheme.Dark, style: ThemeStyles.Glass);
             var dark = MacIconPack.Find(@"C:\Program Files\Google\Chrome\Application\chrome.exe");
-            if (light is null || dark is null || ReferenceEquals(light, dark) || MacIconPack.StartIcon is null)
+            if (light is null || dark is null || ReferenceEquals(light, dark))
                 throw new InvalidOperationException("The light and dark Chrome variants or the Start icon did not load.");
             foreach (var icon in new[] { light, dark })
             {

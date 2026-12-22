@@ -4,6 +4,7 @@
 
 ### Added
 - Theme Studio with live preview, undo and a contrast check; 8 new themes.
+- New GoldenGate style icons for the Start, All apps and Notifications buttons, and a picker in Settings, Widgets to choose others (drawn, any pack icon or your own picture).
 - Tray icon rules (always, list only, only when it changes) and a search box in the tray card.
 - Dock spacers and separators, and running-app mark styles (dot, line, glow, dots per window, none).
 - Dock click actions in the code (middle-click and Shift+click open a new window); the Settings rows to choose other actions were removed before release.
