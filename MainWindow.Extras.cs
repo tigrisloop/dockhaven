@@ -66,7 +66,7 @@ public partial class MainWindow
             prewarm.Stop();
             AppGridWindow.Prewarm();
         };
-        prewarm.Start();
+        if (!WeakPc.Active) prewarm.Start();
 
         _fullScreenWatch.Tick += (_, _) =>
         {

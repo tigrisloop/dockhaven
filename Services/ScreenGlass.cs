@@ -56,33 +56,134 @@ internal static class ScreenGlass
         }
     }
 
-    internal static BitmapSource? Copy(Int32Rect area, bool includeLayeredWindows = false)
+    private const uint SourceCopy = 0x00CC0020;
+
+    private static BitmapSource? Copy(Int32Rect area)
     {
         if (area.Width <= 0 || area.Height <= 0) return null;
-        const uint sourceCopy = 0x00CC0020;
-        const uint captureLayered = 0x40000000;
         var screen = GetDC(0);
         if (screen == 0) return null;
-        var memory = CreateCompatibleDC(screen);
-        var header = new BitmapInfoHeader { Size = 40, Width = area.Width, Height = -area.Height, Planes = 1, BitCount = 32 };
-        var dib = CreateDIBSection(screen, ref header, 0, out var bits, 0, 0);
-        var previous = dib != 0 ? SelectObject(memory, dib) : 0;
         try
         {
-            if (dib == 0 || bits == 0) return null;
-            var operation = sourceCopy | (includeLayeredWindows ? captureLayered : 0);
-            if (!BitBlt(memory, 0, 0, area.Width, area.Height, screen, area.X, area.Y, operation)) return null;
-            GdiFlush();
-            var image = BitmapSource.Create(area.Width, area.Height, 96, 96, PixelFormats.Bgr32, null, bits, area.Width * area.Height * 4, area.Width * 4);
-            image.Freeze();
-            return image;
+            using var canvas = new Canvas(screen, area.Width, area.Height);
+            return canvas.Bits != 0 && BitBlt(canvas.Dc, 0, 0, area.Width, area.Height, screen, area.X, area.Y, SourceCopy) ? canvas.Picture() : null;
         }
         finally
         {
-            if (previous != 0) SelectObject(memory, previous);
-            if (dib != 0) DeleteObject(dib);
-            DeleteDC(memory);
             ReleaseDC(0, screen);
+        }
+    }
+
+    /// <summary>
+    /// A window below a surface, with its place on the screen (all of it, and the part that is really drawn: Windows
+    /// keeps an unseen frame around most windows).
+    /// </summary>
+    internal readonly record struct Layer(nint Window, Int32Rect Place, Int32Rect Visible, bool Desktop);
+
+    /// <summary>
+    /// What stands behind <paramref name="surface"/> in <paramref name="area"/>, from the top down, the desktop last. Cheap (no picture is
+    /// taken), so it can be asked often. Dockhaven's own windows and see-through overlays (a layered window) are not counted.
+    /// </summary>
+    internal static List<Layer> Behind(nint surface, Int32Rect area)
+    {
+        var layers = new List<Layer>();
+        var window = GetWindow(surface, 2 /* GW_HWNDNEXT */);
+        for (var i = 0; window != 0 && i < 4000; i++, window = GetWindow(window, 2))
+        {
+            if (!IsWindowVisible(window) || IsIconic(window) || (GetWindowLong(window, -20) & 0x00080000 /* WS_EX_LAYERED */) != 0) continue;
+            var place = Displays.Bounds(window);
+            if (!Meet(place, area)) continue;
+            GetWindowThreadProcessId(window, out var process);
+            if (process == (uint)Environment.ProcessId || DwmGetWindowAttribute(window, 14 /* DWMWA_CLOAKED */, out var cloaked, 4) == 0 && cloaked != 0) continue;
+            var name = new char[16];
+            var kind = new string(name, 0, GetClassName(window, name, name.Length));
+            // The desktop. Older Windows splits it in two: the window with the icons, which has no picture, above the one with the wallpaper.
+            var desktop = kind == "Progman" || kind == "WorkerW" && FindWindowEx(window, 0, "SHELLDLL_DefView", null) == 0;
+            if (kind == "WorkerW" && !desktop) continue;
+            var visible = desktop ? place : Displays.VisibleBounds(window);
+            if (!Meet(visible, area) || IsHungAppWindow(window)) continue;
+            layers.Add(new(window, place, visible, desktop));
+            if (desktop) break;
+            if (visible.X <= area.X && visible.Y <= area.Y && visible.X + visible.Width >= area.X + area.Width && visible.Y + visible.Height >= area.Y + area.Height) break; // nothing below it shows
+        }
+        return layers;
+    }
+
+    internal static bool Meet(Int32Rect a, Int32Rect b) =>
+        a.X < b.X + b.Width && b.X < a.X + a.Width && a.Y < b.Y + b.Height && b.Y < a.Y + a.Height;
+
+    /// <summary>
+    /// The picture of <paramref name="area"/> made of <paramref name="layers"/> alone, so the surface above them is not in it (a copy of
+    /// the screen shows the surface too, and glass made from that shows itself). Each window hands over its whole picture, which takes
+    /// tens of milliseconds: call it off the UI thread. <paramref name="stamp"/> tells two pictures apart; no picture is made when it is
+    /// still <paramref name="known"/>. Null with stamp 0 when Windows gave nothing.
+    /// </summary>
+    internal static (BitmapSource? Picture, int Stamp) Copy(IReadOnlyList<Layer> layers, Int32Rect area, int known)
+    {
+        if (layers.Count == 0 || area.Width <= 0 || area.Height <= 0) return (null, 0);
+        var screen = GetDC(0);
+        if (screen == 0) return (null, 0);
+        try
+        {
+            using var canvas = new Canvas(screen, area.Width, area.Height);
+            if (canvas.Bits == 0) return (null, 0);
+            for (var i = layers.Count - 1; i >= 0; i--)
+            {
+                var (window, place, visible, _) = layers[i];
+                using var whole = new Canvas(screen, place.Width, place.Height);
+                if (whole.Bits == 0 || !PrintWindow(window, whole.Dc, 2 /* PW_RENDERFULLCONTENT */)) return (null, 0);
+                int left = Math.Max(visible.X, area.X), top = Math.Max(visible.Y, area.Y);
+                int right = Math.Min(visible.X + visible.Width, area.X + area.Width), bottom = Math.Min(visible.Y + visible.Height, area.Y + area.Height);
+                if (!BitBlt(canvas.Dc, left - area.X, top - area.Y, right - left, bottom - top, whole.Dc, left - place.X, top - place.Y, SourceCopy)) return (null, 0);
+            }
+            var stamp = canvas.Stamp();
+            return (stamp == known ? null : canvas.Picture(), stamp);
+        }
+        finally
+        {
+            ReleaseDC(0, screen);
+        }
+    }
+
+    /// <summary>A picture in memory that Windows can draw into.</summary>
+    private sealed class Canvas : IDisposable
+    {
+        private readonly nint _bitmap, _previous;
+        private readonly int _width, _height;
+        public nint Dc { get; }
+        public nint Bits { get; }
+
+        public Canvas(nint screen, int width, int height)
+        {
+            (_width, _height) = (width, height);
+            Dc = CreateCompatibleDC(screen);
+            var header = new BitmapInfoHeader { Size = 40, Width = width, Height = -height, Planes = 1, BitCount = 32 };
+            _bitmap = CreateDIBSection(screen, ref header, 0, out var bits, 0, 0);
+            if (_bitmap == 0) return;
+            _previous = SelectObject(Dc, _bitmap);
+            Bits = bits;
+        }
+
+        /// <summary>Never 0; the same for two equal pictures.</summary>
+        public int Stamp()
+        {
+            GdiFlush();
+            return RtlComputeCrc32(0, Bits, _width * _height * 4) is var stamp and not 0 ? stamp : 1;
+        }
+
+        public BitmapSource Picture()
+        {
+            GdiFlush();
+            var image = BitmapSource.Create(_width, _height, 96, 96, PixelFormats.Bgr32, null, Bits, _width * _height * 4, _width * 4);
+            image.Freeze();
+            return image;
+        }
+
+        public void Dispose()
+        {
+            if (_previous != 0) SelectObject(Dc, _previous);
+            if (_bitmap != 0) DeleteObject(_bitmap);
+            DeleteDC(Dc);
         }
     }
 
@@ -94,6 +195,17 @@ internal static class ScreenGlass
         public int Compression, SizeImage, XPelsPerMeter, YPelsPerMeter, ClrUsed, ClrImportant;
     }
 
+    [DllImport("user32.dll")] private static extern nint GetWindow(nint window, uint next);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindowVisible(nint window);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsIconic(nint window);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsHungAppWindow(nint window);
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLong(nint window, int index);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint window, out uint process);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(nint window, [Out] char[] name, int size);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern nint FindWindowEx(nint parent, nint after, string kind, string? title);
+    [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(nint window, int attribute, out int value, int size);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool PrintWindow(nint window, nint dc, uint flags);
+    [DllImport("ntdll.dll")] private static extern int RtlComputeCrc32(int start, nint bytes, int size);
     [DllImport("user32.dll")] private static extern nint GetDC(nint window);
     [DllImport("user32.dll")] private static extern int ReleaseDC(nint window, nint dc);
     [DllImport("gdi32.dll")] private static extern nint CreateCompatibleDC(nint dc);

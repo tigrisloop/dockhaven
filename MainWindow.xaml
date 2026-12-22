@@ -134,10 +134,9 @@
             <Border.RenderTransform>
                 <TranslateTransform x:Name="DockSurfaceTranslate" Y="0" />
             </Border.RenderTransform>
-            <Border.Effect>
-                <DropShadowEffect Color="#000000" BlurRadius="20" ShadowDepth="3" Direction="270" Opacity="0.38" RenderingBias="Performance" />
-            </Border.Effect>
         <Grid>
+            <!-- The dock's shadow, drawn once: as an effect of the dock itself it was drawn again with every clock tick. -->
+            <ctl:SurfaceShadow x:Name="DockShadow" Margin="-8.5,-0.5,-8.5,-0.5" CornerRadius="{StaticResource DockRadius}" />
             <!-- The theme's own texture and bottom band (none for Glass), under the icons, over the dock's colour. -->
             <Border Margin="-8,0,-8,0" CornerRadius="17" Background="{DynamicResource DockPattern}" IsHitTestVisible="False" />
             <Border Margin="-8,0,-8,0" CornerRadius="0,0,17,17" VerticalAlignment="Bottom" Height="{DynamicResource DockBandHeight}"

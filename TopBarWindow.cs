@@ -5,7 +5,6 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using Dockhaven.Services;
 
@@ -25,6 +24,8 @@ public sealed class TopBarWindow : Window
     private static readonly TimeSpan LeaveDelay = TimeSpan.FromMilliseconds(400);
 
     private readonly Border _surface;
+    private readonly Decorator _bar = new();
+    private readonly SurfaceShadow _shadow = new() { Margin = new Thickness(-7, -6, -7, -6), CornerRadius = new CornerRadius(22), Blur = 18, Strength = 0.34 }; // over the surface's padding and edge
     private readonly Border _tabs;
     private readonly TranslateTransform _slide = new();
     private readonly DispatcherTimer _edgeWatch = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(150) };
@@ -68,9 +69,12 @@ public sealed class TopBarWindow : Window
             CornerRadius = new CornerRadius(22),
             BorderThickness = new Thickness(1),
             RenderTransform = _slide,
-            Opacity = 0,
-            Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 18, ShadowDepth = 3, Direction = 270, Opacity = 0.34, RenderingBias = RenderingBias.Performance }
+            Opacity = 0
         };
+        var inside = new Grid();
+        inside.Children.Add(_shadow);
+        inside.Children.Add(_bar);
+        _surface.Child = inside;
 
         // Profile tabs sit under the bar and fade in while the pointer is over it. Fully transparent
         // pixels let clicks through, so the hidden strip never blocks the desktop.
@@ -138,8 +142,8 @@ public sealed class TopBarWindow : Window
 
     public UIElement? Bar
     {
-        get => _surface.Child;
-        set => _surface.Child = value;
+        get => _bar.Child;
+        set => _bar.Child = value;
     }
 
     public nint Handle { get; private set; }
@@ -188,8 +192,6 @@ public sealed class TopBarWindow : Window
         _surface.OpacityMask = EdgePanel.NotchMask(size, Math.Min(a.X, b.X), Math.Max(a.X, b.X), depth, bottom: true);
     }
 
-    private Effect? _shadow;
-
     /// <summary>While a card stands on the bar the two are one solid piece: no edge line and no shadow.</summary>
     public void SetJoined(Brush? solid)
     {
@@ -205,13 +207,12 @@ public sealed class TopBarWindow : Window
             }
             _surface.Background = solid;
             _surface.BorderBrush = solid;
-            _shadow ??= _surface.Effect;
-            _surface.Effect = null;
+            _shadow.Visibility = Visibility.Collapsed;
             return;
         }
         _surface.SetResourceReference(Border.BackgroundProperty, "DockMaterial");
         _surface.SetResourceReference(Border.BorderBrushProperty, "DockBorderMaterial");
-        if (_shadow is not null && App.Shadows) _surface.Effect = _shadow;
+        if (App.Shadows) _shadow.Visibility = Visibility.Visible;
     }
 
     /// <summary>Things that must keep the bar on screen (open popup, menu, edit mode).</summary>

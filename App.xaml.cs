@@ -185,13 +185,19 @@ public partial class App : Application
             // An async void handler that hits a full disk, a vanished drive or a refused permission must not close the dock; a real bug still does.
             DispatcherUnhandledException += (_, args) =>
             {
-                if (!IsRecoverable(args.Exception)) return;
-                AppLog.Write($"Recovered from {args.Exception.GetType().Name}: {args.Exception.Message}");
+                if (IsRecoverable(args.Exception)) AppLog.Write($"Recovered from {args.Exception.GetType().Name}: {args.Exception.Message}");
+                else if (_cardErrors.Allow(args.Exception, Environment.TickCount64))
+                {
+                    AppLog.Write("Kept running after an error in one part of the window: " + args.Exception);
+                    DiagnosticReport.Capture(args.Exception);
+                }
+                else return;
                 args.Handled = true;
             };
             Files.FilesLauncher.Listen(Dispatcher);
         }
         else Prefs.Screen = "all";
+        WeakPc.LimitFrameRate();
         Tracker = new NativeWindowTracker(Dispatcher);
         Placement = new(this);
         Placement.RulesChanged += () => { foreach (var dock in _docks.Values) dock.RefreshItems(); };
@@ -485,6 +491,26 @@ public partial class App : Application
         }
         if (_restartRequested && Environment.ProcessPath is { } executable)
             Process.Start(new ProcessStartInfo(executable) { UseShellExecute = true, Arguments = "--restart" });
+    }
+
+    private readonly CardErrors _cardErrors = new();
+
+    /// <summary>
+    /// A click that builds a card wrongly (WPF answers with InvalidOperationException: "already the child of another element", "the window is
+    /// closing") spoils that card, not the dock: most of the dock's crashes were exactly this. The dock goes on, but not when it keeps
+    /// happening: the third one within a minute closes it as before.
+    /// </summary>
+    internal sealed class CardErrors
+    {
+        private readonly Queue<long> _recent = new();
+
+        internal bool Allow(Exception exception, long now)
+        {
+            if (exception.GetType() != typeof(InvalidOperationException)) return false;
+            while (_recent.TryPeek(out var first) && now - first > 60_000) _recent.Dequeue();
+            _recent.Enqueue(now);
+            return _recent.Count < 3;
+        }
     }
 
     /// <summary>Errors that come from the PC and its files (not from a mistake in Dockhaven): they are logged and the app keeps running.</summary>

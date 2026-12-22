@@ -60,7 +60,6 @@ public partial class MainWindow : Window
     private Size _dockArea;
     private bool _dockRefitQueued;
     private bool _panelOnTopBar; // the panel standing (or about to stand) on something grows out of the top bar, not the dock
-    private System.Windows.Media.Effects.Effect? _dockShadow;
     private bool _holdDockUp = false; // debug sweeps: the dock stays up to be photographed
     private nint? _foregroundAtAppPress;
     private uint _taskbarCreatedMessage;

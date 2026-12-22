@@ -84,6 +84,13 @@ internal static class DesktopWallpaper
         var forced = Choice(settings, _desktop = VirtualDesktops.CurrentId());
         LiveWallpaper.Override = forced;
         LiveWallpaper.Apply(forced is not null || settings.LiveWallpaper, forced ?? settings.LiveWallpaperPath);
+        Watch(settings);
+    }
+
+    /// <summary>The desktop is only watched while there is something to switch between: some desktop has its own wallpaper.</summary>
+    private static void Watch(Models.DockSettings settings)
+    {
+        if (_timer is not null) _timer.IsEnabled = settings.DesktopWallpapers is { Count: > 0 } || LiveWallpaper.Override is not null;
     }
 
     internal static void Start(Func<Models.DockSettings> settings)
@@ -95,12 +102,9 @@ internal static class DesktopWallpaper
         {
             var now = VirtualDesktops.CurrentId();
             if (now == _desktop || now is null) return;
-            var current = _settings!();
-            // Nothing to switch between: no desktop has its own wallpaper.
-            if (current.DesktopWallpapers is not { Count: > 0 } && LiveWallpaper.Override is null) { _desktop = now; return; }
-            Apply(current);
+            Apply(_settings!());
         };
-        _timer.Start();
+        Watch(settings());
     }
 
     internal static void Stop()
