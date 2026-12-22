@@ -52,6 +52,12 @@ public partial class MainWindow
     private bool CanShowLiveDockGlass => DockSurface.IsVisible && !EdgePanel.StandsOnDock
         && !_ownFullScreenHide && _autoHideController?.IsHidden != true;
 
+    /// <summary>Every condition of the live glass in one line, for the self-check: a failure says which one was in the way.</summary>
+    internal string LiveDockGlassState => $"surface visible {DockSurface.IsVisible}, standing panel {EdgePanel.StandsOnDock}, hidden {_autoHideController?.IsHidden == true}, "
+        + $"own full-screen hide {_ownFullScreenHide}, decorations paused {_fullScreenDecorationsPaused}, session paused {SessionPause.Paused}, glass {_dockGlassOn}/{ThemeManager.CurrentStyle}/{GlassQuality.Effective}, "
+        + $"live {_preferences.Current.LiveDockGlass}, video {_preferences.Current.LiveWallpaper}, saver {PowerSaver.Active}, weak {WeakPc.Active}, timer {_liveDockGlass?.IsEnabled}/{_liveDockGlass?.Interval}, "
+        + $"copying {_glassCopying}, layers {(_source is not null && DockToScreen() is { } at && PresentationSource.FromVisual(this)?.CompositionTarget is { } target ? ScreenGlass.Behind(_source.Handle, LiveGlassArea(at.Bounds, target.TransformToDevice, true)).Count : -1)}";
+
     private void ApplyDockGlass()
     {
         if (!_dockGlassHooked)

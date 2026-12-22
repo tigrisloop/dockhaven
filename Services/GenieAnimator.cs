@@ -30,6 +30,17 @@ public sealed class GenieAnimator : IDisposable
     public static string CloseStyle { get; set; } = WindowEffects.Genie;
     private string _style = WindowEffects.Genie;
 
+    /// <summary>The style of the animation that is playing, or played last.</summary>
+    internal string PlayedStyle => _style;
+
+    /// <summary>The speed and the two styles of the settings, for the full dock and the compact docks alike (called whenever settings are loaded or saved).</summary>
+    internal static void Use(Models.DockSettings settings)
+    {
+        DurationMilliseconds = settings.GenieMilliseconds;
+        OpenStyle = WindowEffects.Clean(settings.OpenAnimation);
+        CloseStyle = WindowEffects.Clean(settings.CloseAnimationStyle);
+    }
+
     private static TimeSpan EffectDuration => TimeSpan.FromMilliseconds(Math.Clamp(DurationMilliseconds, 150, 1500));
     private static readonly TimeSpan LaunchWindow = TimeSpan.FromSeconds(8);
 

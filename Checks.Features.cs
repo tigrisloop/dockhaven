@@ -171,13 +171,16 @@ internal static partial class Checks
             throw new InvalidOperationException(error);
         // The wallpaper fallback is also an ImageBrush. Wait for the first screen capture. When nothing behind the dock changes,
         // the glass keeps that frame and spends nothing; a change of the dock's own size or place makes the next capture.
+        // The copy runs on a pool thread and can wait behind the dock's start-up work; the wallpaper glass shows until then.
         System.Windows.Media.ImageBrush? frame = null;
-        for (var i = 0; i < 25 && frame is null; i++)
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        for (var i = 0; i < 100 && frame is null; i++)
         {
             await Task.Delay(100);
             if (dock.HasLiveDockGlassFrame && surface.Background is System.Windows.Media.ImageBrush current) frame = current;
         }
-        if (frame is null) throw new InvalidOperationException("Live Dock Glass did not produce a frame.");
+        if (frame is null) throw new InvalidOperationException("Live Dock Glass did not produce a frame. " + dock.LiveDockGlassState);
+        log.WriteLine($"Live Dock Glass: first frame after {waited.ElapsedMilliseconds} ms, thread pool queue {ThreadPool.PendingWorkItemCount}, threads {ThreadPool.ThreadCount}.");
         var width = surface.Width;
         surface.Width = width - 8;
         dock.UpdateLayout();

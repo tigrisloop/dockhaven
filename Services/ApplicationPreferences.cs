@@ -14,6 +14,7 @@ public sealed class ApplicationPreferences
         _store = store;
         (Current, LoadError) = store.Load();
         ThemeStyles.SetCustom(Current.CustomThemes);
+        GenieAnimator.Use(Current);
     }
 
     public string? Save(DockSettings settings)
@@ -26,6 +27,7 @@ public sealed class ApplicationPreferences
         // Glass quality depends on the battery saver, so set the saver first or the materials are built with the old power state.
         PowerSaver.Configure(settings.BatterySaver, settings.BatterySaverAuto);
         GlassQuality.Set(settings.GlassQuality);
+        GenieAnimator.Use(settings);
         ThemeStyles.SetCustom(settings.CustomThemes);
         ThemeManager.AccentFromWallpaper = settings.AccentFromWallpaper;
         ThemeManager.MusicTint = settings.MusicTint;

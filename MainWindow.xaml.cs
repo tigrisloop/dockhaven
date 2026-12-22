@@ -1291,17 +1291,8 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Hands the saved genie speed to the animator right before it is used; always true so it can lead the GenieEnabled check.</summary>
-    private bool SyncGenieSpeed()
-    {
-        Services.GenieAnimator.DurationMilliseconds = _preferences.Current.GenieMilliseconds;
-        Services.GenieAnimator.OpenStyle = Services.WindowEffects.Clean(_preferences.Current.OpenAnimation);
-        Services.GenieAnimator.CloseStyle = Services.WindowEffects.Clean(_preferences.Current.CloseAnimationStyle);
-        return true;
-    }
-
     // Drawn on the processor (low-memory mode) the genie's window picture stutters, so windows then minimize plainly.
-    private bool GenieEnabled => SyncGenieSpeed() && _preferences.Current.Animate && _preferences.Current.GenieEffectEnabled
+    private bool GenieEnabled => _preferences.Current.Animate && _preferences.Current.GenieEffectEnabled
         && (
             SystemParameters.MinimizeAnimation && Application.Current is not App { SoftwareRendering: true });
 

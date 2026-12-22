@@ -88,6 +88,34 @@ internal static partial class Checks
                 await Task.Delay(40);
             if (NativeWindowTracker.IsMinimized(hwnd)) throw new InvalidOperationException("Opening a notification did not restore its minimized window.");
             log.WriteLine("PASS notification activation restored a real minimized Notepad window.");
+            // Every style on the real window: it plays, ends, leaves the window minimized and the window comes back.
+            var original = app.FeaturePreferences.Current;
+            var failed = new List<string>();
+            try
+            {
+                foreach (var style in WindowEffects.All)
+                {
+                    if (app.FeaturePreferences.Save(app.FeaturePreferences.Current with { CloseAnimationStyle = style, OpenAnimation = style }) is { } error) throw new InvalidOperationException(error);
+                    var restored = false;
+                    for (var attempt = 0; attempt < 60 && !restored; attempt++, await Task.Delay(20)) restored = !NativeWindowTracker.IsMinimized(hwnd) && !app.Genie.IsBusy;
+                    await Task.Delay(120);
+                    app.Caption.CheckPress(hwnd, x, y);
+                    await Task.Delay(200);
+                    app.Caption.CheckRelease();
+                    await Task.Run(() => ((InvokePattern)minimize.GetCurrentPattern(InvokePattern.Pattern)).Invoke());
+                    var played = false;
+                    for (var attempt = 0; attempt < 150; attempt++, await Task.Delay(10))
+                    {
+                        played |= app.Genie.IsBusy;
+                        if (played && !app.Genie.IsBusy && NativeWindowTracker.IsMinimized(hwnd)) break;
+                    }
+                    if (!restored || !played || app.Genie.PlayedStyle != style || app.Genie.IsBusy || !NativeWindowTracker.IsMinimized(hwnd)) failed.Add($"{style} (played as {app.Genie.PlayedStyle}, restored {restored}, played {played}, busy {app.Genie.IsBusy})");
+                    Services.Notifications.NotificationApps.Activate(new(1, identity, "Test", "", DateTime.UtcNow, null, false, null));
+                }
+            }
+            finally { app.FeaturePreferences.Save(original); }
+            if (failed.Count > 0) throw new InvalidOperationException("Window animations failed on a real window: " + string.Join("; ", failed));
+            log.WriteLine($"PASS all {WindowEffects.All.Length} window animations played on a real window and left it minimized.");
         }
         finally
         {

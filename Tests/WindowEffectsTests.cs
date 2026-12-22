@@ -238,3 +238,17 @@ public class GenieSideTests
         Assert.True(Window.Left - left.X > Window.Right - right.X);
     }
 }
+
+public class WindowEffectSettingsTests
+{
+    [Fact]
+    public void LoadingAndSavingSettingsHandsStyleAndSpeedToTheAnimator()
+    {
+        try
+        {
+            GenieAnimator.Use(new Dockhaven.Models.DockSettings { OpenAnimation = WindowEffects.Swirl, CloseAnimationStyle = "no such style", GenieMilliseconds = 300 });
+            Assert.Equal((WindowEffects.Swirl, WindowEffects.Genie, 300), (GenieAnimator.OpenStyle, GenieAnimator.CloseStyle, GenieAnimator.DurationMilliseconds));
+        }
+        finally { GenieAnimator.Use(new Dockhaven.Models.DockSettings()); }
+    }
+}
