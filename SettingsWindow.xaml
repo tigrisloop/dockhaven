@@ -501,7 +501,7 @@
                                 <TextBlock Text="{local:Loc PlayerLookTitle}" Style="{StaticResource SettingsChoiceLabel}" />
                                 <ComboBox x:Name="PlayerLookPicker" SelectedValuePath="Tag" SelectionChanged="PreferenceEdited"
                                           AutomationProperties.Name="{local:Loc PlayerLookTitle}" />
-                                <TextBlock Text="{local:Loc PlayerLookHelp}" Foreground="{DynamicResource TextSecondary}"
+                                <TextBlock Text="{local:Loc PlayerLookAllHelp}" Foreground="{DynamicResource TextSecondary}"
                                            TextWrapping="Wrap" Margin="0,6,0,0" FontSize="{StaticResource TextSizeCaption}" />
                             </StackPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>

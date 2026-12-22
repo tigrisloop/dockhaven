@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
 using Dockhaven.Services;
 using Dockhaven.Widgets;
 
@@ -15,44 +17,77 @@ public class PlayerLookViewTests
         return picture;
     }
 
-    [Fact]
-    public void TheCassetteCanBeBuiltAgainForTheNextSongAndAfterSwitchingLooks() => Sta.Run(() =>
-    {
-        TestApplication.Ensure();
-        var view = new PlayerLookView(96);
-        view.Set(PlayerLooks.Cassette, Cover(), true, 0.2);
-        view.Set(PlayerLooks.Cassette, Cover(), true, 0.4);   // a new cover: built again
-        view.Set(PlayerLooks.Cassette, null, false, 0.6);
-        view.Set(PlayerLooks.Vinyl, Cover(), true);
-        view.Set(PlayerLooks.Cassette, Cover(), true, 1);     // back to the cassette
-        view.Set(PlayerLooks.Card, null, false);
-        view.Set(PlayerLooks.Cassette, null, true, 0);
-        Assert.Equal(PlayerLooks.Cassette, view.Look);
-    });
+    public static TheoryData<string> Looks => new(PlayerLooks.All);
 
     [Theory]
-    [InlineData("tr-TR")]
-    [InlineData("de-DE")]
-    [InlineData("fr-FR")]
-    [InlineData("ru-RU")]
-    public void TheVinylGeometryParsesInARegionWithADecimalComma(string culture) => Sta.Run(() =>
+    [MemberData(nameof(Looks))]
+    public void EveryLookCanBeBuiltAgainForTheNextSongAndAfterSwitchingLooks(string look) => Sta.Run(() =>
     {
+        TestApplication.Ensure();
         var before = CultureInfo.CurrentCulture;
-        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("tr-TR"); // a decimal comma must not reach the path texts
         try
         {
-            foreach (var size in new[] { 96d, 120d, 150.5 })
-            {
-                Assert.DoesNotContain(",,", PlayerLookView.WedgePath(size));
-                var wedge = Geometry.Parse(PlayerLookView.WedgePath(size));
-                Assert.InRange(wedge.Bounds.Right, size * 0.45, size * 0.47);
-                var arm = Geometry.Parse(PlayerLookView.ArmPath(size));
-                Assert.InRange(arm.Bounds.Right, size * 0.9 - 0.1, size * 0.9 + 0.1);
-                Assert.InRange(arm.Bounds.Bottom, size * 0.66 - 0.1, size * 0.66 + 0.1);
-            }
-            TestApplication.Ensure();
-            new PlayerLookView(96).Set(PlayerLooks.Vinyl, Cover(), true);
+            var view = new PlayerLookView(96);
+            view.Set(look, Cover(), true, 0.2);
+            view.Set(look, Cover(), true, 0.4);   // a new cover: built again
+            view.Set(look, null, false, 0.6);
+            view.Set(PlayerLooks.Vinyl, Cover(), true);
+            view.Set(look, Cover(), true, 1);     // back to it
+            view.Set(PlayerLooks.Card, null, false);
+            view.Set(look, null, true, double.NaN);
+            Assert.Equal(look, view.Look);
+            view.Measure(new Size(500, 500));
+            view.Arrange(new Rect(view.DesiredSize));
+            Assert.Equal((look == PlayerLooks.Cassette ? 144 : 96, 96), (Math.Round(view.ActualWidth), Math.Round(view.ActualHeight)));
+            view.Measure(new Size(120, 500)); // the upright desktop widget is narrower than the cassette
+            Assert.InRange(view.DesiredSize.Width, 0, 120);
         }
         finally { CultureInfo.CurrentCulture = before; }
     });
+
+    [Theory]
+    [MemberData(nameof(Looks))]
+    public void MovementStartsAndLeavesNoClockBehind(string look) => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var view = new PlayerLookView(96);
+        view.Set(look, null, true, 0.5);
+        Assert.Equal(0, Clocks(view)); // not on the screen yet: nothing moves
+        view.Move(true);
+        Assert.Equal(look != PlayerLooks.Card, Clocks(view) > 0);
+        var old = view.Children[0];
+        view.Move(false);
+        Assert.Equal(0, Clocks(view));
+        // The next song while it moves: the old drawing must not go on ticking off the screen.
+        view.Move(true);
+        view.Set(look, Cover(), true, 0);
+        Assert.Equal(0, Clocks(old));
+    });
+
+    /// <summary>How many animated things (elements, or their transforms) are in the drawing.</summary>
+    private static int Clocks(DependencyObject item)
+    {
+        var count = item is UIElement element ? (element.HasAnimatedProperties ? 1 : 0) + (element.RenderTransform is { HasAnimatedProperties: true } ? 1 : 0) : 0;
+        foreach (var child in LogicalTreeHelper.GetChildren(item).OfType<DependencyObject>()) count += Clocks(child);
+        return count;
+    }
+
+    [Fact]
+    public void TheTapeFollowsTheSong() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var view = new PlayerLookView(96);
+        view.Set(PlayerLooks.Cassette, null, false, 0);
+        double[] Packs() => Shapes(view).Select(p => p.Data).OfType<EllipseGeometry>().Where(g => !g.IsFrozen).Select(g => g.RadiusX).ToArray();
+        var start = Packs();
+        view.SetProgress(1);
+        var end = Packs();
+        Assert.Equal(2, start.Length);
+        Assert.Equal((start[0], start[1]), (end[1], end[0]));
+        Assert.True(start[0] > start[1]);
+    });
+
+    private static IEnumerable<Path> Shapes(DependencyObject item) =>
+        LogicalTreeHelper.GetChildren(item).OfType<DependencyObject>().SelectMany(child => child is Path path ? [path] : Shapes(child));
 }

@@ -23,3 +23,4 @@
 - 2026-12-21. Measured self-contained package size and documented lossless icon changes and publish settings in [Size and runtime weight](../size-and-weight.md).
 - 2026-12-22: removed the Files app (folders set to "files" open in Explorer), the Azkar widget and the Plugins dock tile (plugins keep Quick Search rows); Start Power has four commands.
 - 2026-12-22: window open and close styles grown from 6 to 20 (area windowfx); see dock-extras-1-2-0.md.
+- 2026-12-22: ten player looks (seven new, vinyl and cassette redrawn on the same 100-high sheet); see dock-extras-1-2-0.md.
