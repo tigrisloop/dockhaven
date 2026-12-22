@@ -297,6 +297,8 @@ internal sealed class MediaHub : HubBase
     public string Artist { get; private set; } = "";
     public string Album { get; private set; } = "";
     public string App { get; private set; } = "";
+    /// <summary>The player's Windows id (for "play it again"), where <see cref="App"/> is its display name.</summary>
+    public string? PlayerId { get; private set; }
     public bool Playing { get; private set; }
     public bool HasMedia => Title.Length > 0 || Artist.Length > 0;
     public ImageSource? Art { get; private set; }
@@ -414,6 +416,7 @@ internal sealed class MediaHub : HubBase
             Artist = properties?.Artist ?? "";
             Album = properties?.AlbumTitle ?? "";
             App = AppName(session.SourceAppUserModelId);
+            PlayerId = session.SourceAppUserModelId;
             Playing = playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
             if (Playing) _lastPlayed = MediaSessions.PlayerId(session);
             var timeline = session.GetTimelineProperties();

@@ -38,10 +38,43 @@ public class LyricsCacheTests : IDisposable
         Assert.NotNull(cache.TryGet("none"));
         _now += TimeSpan.FromHours(2);
         Assert.Null(cache.TryGet("none"));
-        _now += TimeSpan.FromDays(28);
-        Assert.NotNull(cache.TryGet("found"));
-        _now += TimeSpan.FromDays(2);
+        _now += TimeSpan.FromDays(31);
         Assert.Null(cache.TryGet("found"));
+    }
+
+    [Fact]
+    public void UsingFoundLyricsGivesThemAnother30Days()
+    {
+        var cache = Cache();
+        cache.Put("found", Found());
+        for (var i = 0; i < 3; i++)
+        {
+            _now += TimeSpan.FromDays(29);
+            Assert.NotNull(cache.TryGet("found"));
+        }
+        _now += TimeSpan.FromDays(31);
+        Assert.Null(cache.TryGet("found"));
+    }
+
+    [Fact]
+    public void ALengthAFewSecondsOffStillFindsTheSongButNotItsNoLyrics()
+    {
+        var cache = Cache();
+        cache.Put(LyricsCache.Key("a", "song", 200), Found());
+        cache.Put(LyricsCache.Key("a", "quiet", 200), Lyrics.Result.NotFound);
+        Assert.NotNull(cache.TryGet(LyricsCache.Key("a", "song", 202)));
+        Assert.Null(cache.TryGet(LyricsCache.Key("a", "song", 210)));
+        Assert.Null(cache.TryGet(LyricsCache.Key("a", "quiet", 201)));
+    }
+
+    [Fact]
+    public void FilesUnusedFor30DaysAreTrimmed()
+    {
+        var cache = Cache();
+        cache.Put("x", Found());
+        foreach (var file in new DirectoryInfo(_folder).GetFiles()) file.LastWriteTimeUtc = DateTime.UtcNow.AddDays(-31);
+        cache.Trim();
+        Assert.Equal(0, cache.Size());
     }
 
     [Fact]

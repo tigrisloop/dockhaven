@@ -278,6 +278,7 @@ public sealed partial class MediaWidget : DockWidget
             _title.Text = string.IsNullOrWhiteSpace(title) ? artist : title;
             _artist.Text = string.IsNullOrWhiteSpace(title) ? "" : artist;
             _tile.ToolTip = text;
+            _idle = false;
             var playing = _playing = playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
             if (playing) _lastPlayed = MediaSessions.PlayerId(session);
             _playPause.Content = Ui.Glyph(playing ? "GlyphPause" : "GlyphPlay", 11);
@@ -293,7 +294,12 @@ public sealed partial class MediaWidget : DockWidget
             await LoadArtworkAsync(properties?.Thumbnail, version, newSong);
             if (version != _refreshVersion) return;
             if (newSong) RefreshAgainSoon();
-            Remember(title, artist, _art.Source);
+            if (playing) RecentSongs.Shared.Record(title, artist, _album, session.SourceAppUserModelId, LyricClock.Length(session), _art.Source);
+            if (newSong && _flipped) // another song: the lists moved on
+            {
+                FillBack();
+                ReadPlaylist(tries: 3);
+            }
             UpdateProgressTimer();
             if (CardOpen) FillCard();
         }
@@ -342,7 +348,7 @@ public sealed partial class MediaWidget : DockWidget
             var image = new BitmapImage();
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
-            image.DecodePixelWidth = 192; // sharp in the card's large cover too
+            image.DecodePixelWidth = 256; // sharp in the card's large cover, and the size kept in the recent songs
             image.StreamSource = memory;
             image.EndInit();
             image.Freeze();

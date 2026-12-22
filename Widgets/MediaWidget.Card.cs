@@ -155,6 +155,10 @@ public sealed partial class MediaWidget
             _popup.SetContent(BuildCard(), 340);
             _popup.Opened += (_, _) =>
             {
+                RecentSongs.Shared.Changed += RecentChanged;
+                // Nothing playing (after a restart, say): straight to the recently played songs.
+                if (_idle && RecentSongs.Shared.All().Count > 0)
+                    _tile.Dispatcher.BeginInvoke(() => { if (CardOpen && !_flipped) Flip(); }, System.Windows.Threading.DispatcherPriority.Loaded);
                 OpenAudio();
                 FillCard();
                 UpdateProgressTimer();
@@ -163,7 +167,9 @@ public sealed partial class MediaWidget
             {
                 ShowLyrics(false);
                 _lyricTimer?.Stop();
+                RecentSongs.Shared.Changed -= RecentChanged;
                 Flip(animate: false); // opens on the song again next time
+                RecentSongs.Shared.ForgetPictures();
                 CloseAudio();
                 UpdateProgressTimer();
             };
@@ -318,9 +324,8 @@ public sealed partial class MediaWidget
 
     // ---- The back of the card: the browser's playlist, or the songs played lately ----
 
-    private sealed record Played(string Key, string Title, string Artist, ImageSource? Cover, string? Player = null);
+    private void RecentChanged() => _tile.Dispatcher.InvokeAsync(() => { if (_flipped && _playlist.Count == 0) FillBack(); });
 
-    private readonly List<Played> _played = [];
     private readonly ScaleTransform _turn = new(1, 1);
     private FrameworkElement? _front;
     private DockPanel? _back;
@@ -328,36 +333,12 @@ public sealed partial class MediaWidget
     private ScrollViewer? _backScroll;
     private TextBlock? _backHeading;
     private bool _flipped;
-    private object? _rememberedArt;
     private IReadOnlyList<PlaylistSong> _playlist = [];
     private System.Windows.Automation.AutomationElement? _hiddenTab;
     private int _playlistRead;
     private static bool _wheelSeen;
     // YouTube's small pictures, kept while Dockhaven runs (a few kilobytes each) so the list does not load them again.
     private static readonly Dictionary<string, ImageSource> Thumbnails = [];
-
-    /// <summary>
-    /// Keeps the songs played lately (newest first, at most twenty) with a small copy of each cover. Windows does
-    /// not tell other apps a player's queue, so the back of the card shows what was played, not what comes next.
-    /// </summary>
-    private void Remember(string title, string artist, ImageSource? art)
-    {
-        var key = $"{title}|{artist}";
-        var index = _played.FindIndex(p => p.Key == key);
-        var cover = index >= 0 ? _played[index].Cover : null;
-        if (art is not null && !ReferenceEquals(art, _rememberedArt))
-        {
-            _rememberedArt = art;
-            cover = SmallCover(art) ?? cover;
-        }
-        if (index == 0 && ReferenceEquals(_played[0].Cover, cover)) return;
-        if (index >= 0) _played.RemoveAt(index);
-        _played.Insert(0, new Played(key, title, artist, cover, _session?.SourceAppUserModelId));
-        if (_played.Count > 20) _played.RemoveAt(_played.Count - 1);
-        if (!_flipped) return;
-        FillBack();
-        if (index != 0) ReadPlaylist(tries: 3); // another song: the list moved on
-    }
 
     /// <summary>
     /// Reads the list beside the video in the browser (only while the back is open; reading it makes the browser
@@ -383,6 +364,9 @@ public sealed partial class MediaWidget
         var first = _playlist.Count == 0 && view.Songs.Count > 0;
         _playlist = view.Songs;
         _hiddenTab = view.HiddenTab;
+        // The browser tells the video's id here, and only here: kept, so the song can be played again directly.
+        if (view.Songs.FirstOrDefault(s => s.Current) is { } now && now.Title.Equals(_title.Text, StringComparison.OrdinalIgnoreCase))
+            RecentSongs.Shared.RecordSource(RecentSongs.KeyOf(_title.Text, _artist.Text), now.VideoId, null);
         FillBack(scrollToCurrent: first);
     }
 
@@ -392,23 +376,6 @@ public sealed partial class MediaWidget
         if (!await BrowserPlaylist.PlayAsync(song)) return;
         _playlist = _playlist.Select(s => s with { Current = s.Index == song.Index }).ToList();
         FillBack();
-    }
-
-    /// <summary>
-    /// A song from "recently played": found again on the service it came from (see <see cref="RecentPlay"/>). Spotify opens its
-    /// search (no song can be started from outside), a browser song opens its first YouTube result, another player's song opens
-    /// the matching audio file in the Music folder, and when there is none the person is told so.
-    /// </summary>
-    private async void PlayRecent(Played song)
-    {
-        try
-        {
-            Ui.ShowHud("IconMusic", UiText.Get("MediaOpeningSong"));
-            var plan = await RecentPlay.PlanAsync(song.Player, song.Title, song.Artist);
-            if (RecentPlay.MayOpen(plan)) Ui.Open(plan.Target!);
-            else Ui.ShowHud("IconMusic", UiText.Get("MediaSongNotFound"));
-        }
-        catch (Exception ex) { AppLog.Write($"Recent song: {ex.GetType().Name}: {ex.Message}"); }
     }
 
     private async void ShowHiddenTab()
@@ -432,22 +399,6 @@ public sealed partial class MediaWidget
         image.EndInit();
         Thumbnails[song.VideoId] = image;
         return image;
-    }
-
-    private static ImageSource? SmallCover(ImageSource art)
-    {
-        if (art is not BitmapSource bitmap || bitmap.PixelWidth < 1 || bitmap.PixelHeight < 1) return null;
-        try
-        {
-            var scale = Math.Min(1, 96.0 / Math.Max(bitmap.PixelWidth, bitmap.PixelHeight));
-            var small = new CachedBitmap(new TransformedBitmap(bitmap, new ScaleTransform(scale, scale)), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-            small.Freeze();
-            return small;
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or NotSupportedException or COMException)
-        {
-            return null;
-        }
     }
 
     private DockPanel BuildBack()
@@ -563,7 +514,8 @@ public sealed partial class MediaWidget
             };
             _playedList.Children.Add(button);
         }
-        if (_played.Count == 0)
+        var recent = RecentSongs.Shared.All();
+        if (recent.Count == 0)
         {
             var empty = Ui.Text(UiText.Get("MediaRecentEmpty"), 12, brushKey: "TextSecondary");
             empty.Margin = new Thickness(2, 8, 0, 0);
@@ -571,19 +523,20 @@ public sealed partial class MediaWidget
             return;
         }
         var nowKey = $"{_title.Text}|{_artist.Text}";
-        foreach (var song in _played)
+        foreach (var song in recent)
         {
-            var playing = song.Key == nowKey || _played.IndexOf(song) == 0 && !_idle;
-            _playedList.Children.Add(Row(song.Cover, song.Title, song.Artist, playing, playing ? () => Flip() : () => PlayRecent(song)));
+            var playing = !_idle && song.Key == nowKey;
+            _playedList.Children.Add(Row(null, song.Title, song.Artist, playing, playing ? () => Flip() : () => RecentPlay.Play(song), song));
         }
     }
 
     /// <summary>One song: its small cover, the title and the artist; the playing one is lit and marked.</summary>
-    private static Border Row(ImageSource? coverImage, string title, string artist, bool playing, Action? click)
+    private static Border Row(ImageSource? coverImage, string title, string artist, bool playing, Action? click, RecentSongs.Song? stored = null)
     {
         var cover = new Border { Width = 42, Height = 42, CornerRadius = new CornerRadius(8), Background = Ui.Solid("#26FFFFFF") };
         if (coverImage is not null) cover.Background = new ImageBrush(coverImage) { Stretch = Stretch.UniformToFill };
         else cover.Child = new ContentControl { Content = Ui.Icon("IconMusic", 16, Ui.WhiteSoft), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        if (stored is not null) RecentSongs.Shared.ShowCover(cover, stored);
         var name = Ui.Text(title, 12.5, FontWeights.SemiBold);
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         var by = Ui.Text(artist, 11, brushKey: "TextSecondary");

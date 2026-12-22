@@ -76,7 +76,11 @@ internal sealed class LyricsEngine
         var (cleanTitle, cleanArtist) = TrackTitle.Clean(title, artist, TrackTitle.IsBrowserPlayer(player));
         if (cleanTitle.Length == 0) return Lyrics.Result.NotFound;
         var key = LyricsCache.Key(cleanArtist, cleanTitle, seconds);
-        if (_memory.TryGetValue(key, out var known)) return known;
+        if (_memory.TryGetValue(key, out var known))
+        {
+            _ = Task.Run(() => _cache.TryGet(key)); // still in use: the copy on disk keeps its 30 days
+            return known;
+        }
 
         var rawTitle = TrackTitle.Tidy(title);
         var lazy = _running.GetOrAdd(key, _ => new Lazy<Task<Lyrics.Result>>(() => RunAsync(key, cleanTitle, cleanArtist, rawTitle, TrackTitle.Tidy(album), seconds, token)));

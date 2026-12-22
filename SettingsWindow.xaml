@@ -424,9 +424,9 @@
                                 <TextBlock Text="{local:Loc LyricsSetting}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc LyricsSettingHelp}" />
                             </DockPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
-                                <Button x:Name="LyricsClearCacheButton" DockPanel.Dock="Right" Content="{local:Loc LyricsClearCache}" Style="{StaticResource SettingsButton}"
-                                        Click="LyricsClearCache_Click" Margin="8,0,0,0" AutomationProperties.Name="{local:Loc LyricsClearCache}" AutomationProperties.HelpText="{local:Loc LyricsClearCacheHelp}" />
-                                <TextBlock Text="{local:Loc LyricsClearCacheHelp}" Style="{StaticResource SettingsRowLabel}" TextWrapping="Wrap" />
+                                <Button x:Name="LyricsClearCacheButton" DockPanel.Dock="Right" Content="{local:Loc MediaClearHistory}" Style="{StaticResource SettingsButton}"
+                                        Click="LyricsClearCache_Click" Margin="8,0,0,0" AutomationProperties.Name="{local:Loc MediaClearHistory}" AutomationProperties.HelpText="{local:Loc MediaClearHistoryHelp}" />
+                                <TextBlock Text="{local:Loc MediaClearHistoryHelp}" Style="{StaticResource SettingsRowLabel}" TextWrapping="Wrap" />
                             </DockPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="IslandLyricToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
