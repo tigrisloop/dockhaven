@@ -36,7 +36,8 @@ def write_text(path, content):
 
 
 def write_json(path, data):
-    content = json.dumps(data, ensure_ascii=False, indent=1)
+    own = re.match(rb"\{\r?\n( +)", path.read_bytes())  # keep the file's own indent (tr and ar use 2, the rest 1)
+    content = json.dumps(data, ensure_ascii=False, indent=len(own[1]) if own else 1)
     if path.read_bytes().endswith(b"\n"):
         content += "\n"
     write_text(path, content)
