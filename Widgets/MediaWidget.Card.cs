@@ -481,6 +481,7 @@ public sealed partial class MediaWidget
     private void FillBack(bool scrollToCurrent = false)
     {
         if (_playedList is null) return;
+        var had = _playedList.Children.Count;
         _playedList.Children.Clear();
         _moreRecent = null;
         if (_playlist.Count > 0)
@@ -534,6 +535,7 @@ public sealed partial class MediaWidget
             var playing = !_idle && song.Key == nowKey;
             return Row(null, song.Title, song.Artist, playing, playing ? () => BackToSong() : () => RecentPlay.Play(song), song);
         });
+        while (_playedList.Children.Count < Math.Min(had, recent.Count)) _moreRecent(); // filled again: the scroll place stays
     }
 
     /// <summary>A click on the song that is on already: back to its face, and on with it when it is paused.</summary>
