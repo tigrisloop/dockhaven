@@ -11,9 +11,6 @@ permissions:
 jobs:
   build:
     runs-on: windows-2025
-    permissions:
-      contents: read
-      actions: read   # SignPath reads the job and the uploaded installer (only used when signing is set up)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -23,116 +20,107 @@ jobs:
         shell: pwsh
         run: |
           if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and $env:GITHUB_REF -cne 'refs/heads/main') {
-            throw 'Run signing verification from the main branch.'
+            throw 'Run release verification from the main branch.'
           }
           git merge-base --is-ancestor HEAD origin/main
           if ($LASTEXITCODE -ne 0) { throw 'Release tags must point to a commit on main.' }
-      # Code signing (docs/CODE_SIGNING.md). Set SIGNPATH_REQUIRED after SignPath onboarding.
-      - name: Check whether signing is set up
-        id: signing
-        shell: pwsh
+      - name: Report unsigned packages
         env:
-          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
-          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
           SIGNPATH_REQUIRED: ${{ vars.SIGNPATH_REQUIRED }}
+        shell: pwsh
         run: |
-          $token = -not [string]::IsNullOrWhiteSpace($env:SIGNPATH_API_TOKEN)
-          $organization = -not [string]::IsNullOrWhiteSpace($env:SIGNPATH_ORGANIZATION_ID)
-          if ($token -xor $organization) { throw 'Configure both the SignPath secret and organization variable.' }
-          if (($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -or $env:SIGNPATH_REQUIRED -eq 'true') -and -not $token) {
-            throw 'Signing is required but SignPath is not configured.'
-          }
-          "enabled=$($token.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
-          if (-not $token) { Write-Warning 'SignPath is awaiting configuration. This installer will be unsigned.' }
+          Write-Warning 'SignPath is awaiting configuration for Velopack packaging. These installers will be unsigned.'
+          if ($env:SIGNPATH_REQUIRED -eq 'true') { throw 'Code signing is required, but no Velopack signing command is configured.' }
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
-      - name: Build installer
+      - name: Build and verify Velopack packages and the Inno bridge
         shell: pwsh
+        env:
+          VPK_TOKEN: ${{ github.token }}
         run: |
           $project = [xml](Get-Content Dockhaven.csproj -Raw)
           $version = $project.Project.PropertyGroup.Version
           if ($env:GITHUB_EVENT_NAME -eq 'push' -and
               ($env:GITHUB_REF_NAME -cnotmatch '^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$' -or
                $env:GITHUB_REF_NAME -cne "v$version")) {
-            throw "Release tag must match the version in Dockhaven.csproj."
+            throw 'Release tag must match the version in Dockhaven.csproj.'
           }
           $publish = Join-Path $env:RUNNER_TEMP 'Dockhaven-publish'
+          $bridge = Join-Path $env:RUNNER_TEMP 'Dockhaven-bridge'
           $assets = Join-Path $env:RUNNER_TEMP 'Dockhaven-release'
-          dotnet publish Dockhaven.csproj -c Release -p:PublishProfile=WindowsInstaller "-p:UpdateRepository=$env:GITHUB_REPOSITORY" -o $publish
-          if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed.' }
+          $velopack = Join-Path $assets 'velopack'
+          $inno = Join-Path $assets 'bridge'
+          dotnet tool restore
+          if ($LASTEXITCODE) { throw 'vpk restore failed.' }
+          dotnet publish Dockhaven.csproj -c Release -p:PublishProfile=WindowsInstaller -p:PublishSingleFile=false -p:EnableCompressionInSingleFile=false "-p:UpdateRepository=$env:GITHUB_REPOSITORY" -o $publish
+          if ($LASTEXITCODE) { throw 'Velopack payload publish failed.' }
           $report = Join-Path $env:RUNNER_TEMP 'updater-check.txt'
           $check = Start-Process (Join-Path $publish 'Dockhaven.exe') -ArgumentList "--check-updater `"$report`"" -PassThru -Wait
           Get-Content -LiteralPath $report
           if ($check.ExitCode -ne 0 -or !(Select-String -LiteralPath $report -SimpleMatch 'PASS release updater' -Quiet)) {
             throw 'Packaged updater checks failed.'
           }
-          # The setup script needs Inno Setup 6.6 or newer (dark and light wizard): take the newest one.
+          dotnet tool run vpk download github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --token $env:VPK_TOKEN -o $velopack
+          if ($LASTEXITCODE) { throw 'Could not fetch the previous Velopack package.' }
+          ./tools/pack-velopack.ps1 -Version $version -PublishDirectory $publish -ReleaseDirectory $velopack
+
+          dotnet publish Dockhaven.csproj -c Release -p:PublishProfile=WindowsInstaller "-p:UpdateRepository=$env:GITHUB_REPOSITORY" -o $bridge
+          if ($LASTEXITCODE) { throw 'Inno bridge payload publish failed.' }
           choco upgrade innosetup -y --no-progress
-          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup install failed.' }
+          if ($LASTEXITCODE) { throw 'Inno Setup install failed.' }
           $compiler = Get-ChildItem "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe",
             "$env:LOCALAPPDATA/Programs/Inno Setup 6/ISCC.exe" -ErrorAction SilentlyContinue |
             Select-Object -First 1 -ExpandProperty FullName
           if (!$compiler) { throw 'Inno Setup 6 compiler was not found.' }
-          # One setup: it carries the self-contained build (no .NET runtime step).
-          & $compiler "/DAppVersion=$version" "/DSourceDir=$publish" "/DOutDir=$assets" installer/Dockhaven.iss
-          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
-          $installer = Join-Path $assets "Dockhaven-Setup-$version.exe"
-          if (!(Test-Path -LiteralPath $installer -PathType Leaf)) { throw 'Installer output was not found.' }
-          "DOCKHAVEN_INSTALLER=$installer" >> $env:GITHUB_ENV
-      - name: Upload unsigned installer for SignPath
-        id: unsigned
-        if: steps.signing.outputs.enabled == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: dockhaven-installer-unsigned
-          path: ${{ env.DOCKHAVEN_INSTALLER }}
-          if-no-files-found: error
-          retention-days: 1
-      - name: Sign installer (SignPath Foundation)
-        if: steps.signing.outputs.enabled == 'true'
-        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: dockhaven
-          signing-policy-slug: release-signing
-          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
-          wait-for-completion: true
-          output-artifact-directory: ${{ runner.temp }}\signed
-      - name: Use the signed installer
-        if: steps.signing.outputs.enabled == 'true'
-        shell: pwsh
-        run: |
-          $signed = Join-Path $env:RUNNER_TEMP 'signed' (Split-Path $env:DOCKHAVEN_INSTALLER -Leaf)
-          if (!(Test-Path -LiteralPath $signed -PathType Leaf)) { throw 'SignPath did not return the signed installer.' }
-          $signature = Get-AuthenticodeSignature -LiteralPath $signed
-          if ($signature.Status -ne 'Valid') { throw "The signed installer has no valid signature: $($signature.Status)" }
-          Copy-Item -LiteralPath $signed -Destination $env:DOCKHAVEN_INSTALLER -Force
-          Write-Host "Signed by $($signature.SignerCertificate.Subject)"
+          & $compiler "/DAppVersion=$version" "/DSourceDir=$bridge" "/DOutDir=$inno" installer/Dockhaven.iss
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath (Join-Path $inno "Dockhaven-Setup-$version.exe") -PathType Leaf)) {
+            throw 'Inno Setup bridge compilation failed.'
+          }
+          "DOCKHAVEN_RELEASE_ASSETS=$assets" >> $env:GITHUB_ENV
       - name: Upload release packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dockhaven-release
-          path: |
-            ${{ env.DOCKHAVEN_INSTALLER }}
+          path: ${{ env.DOCKHAVEN_RELEASE_ASSETS }}
           if-no-files-found: error
           retention-days: 7
 
   publish:
     if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: windows-2025
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dockhaven-release
-      - name: Publish GitHub Release
-        shell: bash
+          path: ${{ runner.temp }}/Dockhaven-release
+      - name: Publish both installer formats together
+        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" "Dockhaven-Setup-$version.exe" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          $tag = $env:GITHUB_REF_NAME
+          $version = $tag.Substring(1)
+          $assets = Join-Path $env:RUNNER_TEMP 'Dockhaven-release'
+          $bridge = Join-Path $assets 'bridge' "Dockhaven-Setup-$version.exe"
+          if (!(Test-Path -LiteralPath $bridge -PathType Leaf)) { throw 'Missing Inno bridge.' }
+          gh api "repos/$env:GITHUB_REPOSITORY/git/ref/tags/$tag" --silent
+          if ($LASTEXITCODE) { throw 'The release tag must already exist on GitHub.' }
+          dotnet tool restore
+          if ($LASTEXITCODE) { throw 'vpk restore failed.' }
+          # Keep the release invisible to both updater families until both installers have uploaded.
+          dotnet tool run vpk upload github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --token $env:GH_TOKEN --releaseName "Dockhaven $version" --tag $tag -o (Join-Path $assets 'velopack')
+          if ($LASTEXITCODE) { throw 'Velopack release upload failed.' }
+          gh release upload $tag $bridge --repo $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE) { throw 'The bridge upload failed. The release remains a draft.' }
+          gh release edit $tag --draft=false --repo $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE) { throw 'Could not publish the draft release.' }

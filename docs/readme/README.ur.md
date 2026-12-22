@@ -25,11 +25,11 @@ Dockhaven ونڈوز ٹاسک بار کو پالش، macOS طرز کی گودی 
 
 ## انسٹال کریں۔
 
-انسٹالر کو [ریلیز پیج](https://github.com/tigrisloop/dockhaven/releases/latest) سے ڈاؤن لوڈ کریں۔ یہ آپ کے ونڈوز صارف اکاؤنٹ کے لیے انسٹال ہوتا ہے اور ایک ان انسٹالر کو شامل کرتا ہے۔
+Download `tigrisloop.Dockhaven-win-Setup.exe` from the [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack installs Dockhaven for your Windows account. Setup adds Start menu shortcuts for Dockhaven and Dockhaven Recovery. Your first launch offers startup and taskbar choices.
 
-تقاضے: ونڈوز 11، 64 بٹ; ونڈوز 10 (زیرِ آزمائش)۔
+تقاضے 64 بٹ Windows 11 یا Windows 10 ورژن 2004 یا اس کے بعد کے ہیں۔
 
-تعمیرات ابھی تک کوڈ پر دستخط شدہ نہیں ہیں، لہذا ونڈوز دکھا سکتا ہے "ونڈوز نے آپ کے کمپیوٹر کو محفوظ کیا"۔ "مزید معلومات" کا انتخاب کریں، پھر "بہرحال چلائیں"۔
+اگر آپ صرف دستی جانچ چاہتے ہیں تو دونوں اپ ڈیٹ سوئچز کو بند کرنے کے لیے ترتیبات کا استعمال کریں۔ ان انسٹال کرنے سے آپ کی ترتیبات اور ڈیٹا محفوظ رہتا ہے۔ Windows SmartScreen غیر دستخط شدہ تعمیرات کے بارے میں خبردار کر سکتا ہے۔
 
 ## مدد مطلوب تھی۔
 

@@ -36,3 +36,22 @@ Found by these checks and fixed: a waiting Windows reminder counted as a full-sc
 Not tested by hand: a second display, Bluetooth pairing, microphone recording, real players (Spotify, YouTube) with the 30-day list, Narrator, Windows 10, a weak PC, a click on a device in the real Control Center.
 
 Memory: the installed build ran 89 minutes on the owner's PC at 271 to 338 MB private (55 MB really in RAM most of the time) with flat handle, GDI and USER counts. The older 574 MB after about 2.5 hours was not seen again and was not explained.
+
+## Velopack migration
+
+| Full gate step | Final rerun |
+| --- | --- |
+| Release build | PASS, 0 warnings |
+| xUnit | PASS, 1,722 tests |
+| Languages | PASS, 39 resource files plus built-in English |
+| Publish | PASS, 189.2 MiB self-contained folder |
+| Full desktop check | FAIL, Windows Explorer’s native Move conflict dialog timed out after Skip was invoked |
+| Appbars, clock looks, new UI, dock layout | PASS |
+| Velopack installer and Inno bridge | PASS, 96.0 MiB and 81.2 MiB |
+| Release updater | PASS, verified GitHub metadata and offline native install, local-feed update, stable stub, shortcut removal and uninstall |
+| Performance | FAIL, working set 311.5 MiB and 230 GDI objects exceeded the existing runtime budgets. Cold start 1.50 s, private bytes 202.2 MiB, CPU 0.28% and GPU 0.10%. Package sizes passed. The all-features fixture was unavailable. |
+| Clean tree | PASS |
+
+The previous run stopped at Live Dock Glass and Standby. Both candidate checks passed in focused reruns. The installed Inno baseline also missed Standby once. The original installed Dockhaven was restored after each desktop and performance run and the live settings SHA-256 matched. No artifact was published.
+
+Reviewed the changed sources locally. Synthetic older settings tests passed. Saved profiles from every old release, Narrator, the 1.1.9-to-Velopack transition and the Windows 10 VM remain on the [manual checklist](velopack-notes.md#manual-windows-checklist). GitHub release publishing and the final WinGet digest require the next published release.

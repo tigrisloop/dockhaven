@@ -25,11 +25,11 @@ Dockhaven menggantikan taskbar Windows dengan dock bergaya macOS yang dipoles da
 
 ## Instal
 
-Unduh penginstal dari [Halaman rilis](https://github.com/tigrisloop/dockhaven/releases/latest). Itu menginstal untuk akun pengguna Windows Anda dan menambahkan uninstaller.
+Unduh `tigrisloop.Dockhaven-win-Setup.exe` dari [Halaman rilis](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack menginstal Dockhaven untuk akun Windows Anda. Pengaturan menambahkan pintasan menu Mulai untuk Dockhaven dan Dockhaven Pemulihan. Peluncuran pertama Anda menawarkan pilihan startup dan taskbar.
 
-Persyaratan: Windows 11, 64-bit; Windows 10 (sedang diuji).
+Persyaratannya adalah Windows 11 64-bit atau Windows 10 versi 2004 atau lebih baru.
 
-Versi tersebut belum ditandatangani kodenya, sehingga Windows mungkin menampilkan "Windows melindungi PC Anda". Pilih "Info selengkapnya", lalu "Lagi pula".
+Gunakan Pengaturan untuk mematikan kedua sakelar pembaruan jika Anda hanya ingin pemeriksaan manual. Menghapus instalasi akan mempertahankan pengaturan dan data Anda. Windows SmartScreen mungkin memperingatkan tentang build yang tidak ditandatangani.
 
 ## Dibutuhkan bantuan
 

@@ -23,3 +23,15 @@
 | Info | Settings from old or imported files | New fields | Cleaned on use (look, color, size, font, quiet times, currency table, display key); tests load `{}` and old samples |
 
 No new NuGet package. Not covered: a Narrator and Windows 10 pass.
+
+## Velopack migration review
+
+| Severity | Location | Risk | Fix and evidence |
+| --- | --- | --- | --- |
+| Medium | `App.Updates.cs`, `Services/VerifiedGitHubUpdates.cs` | Velopack can reuse a same-named cached full package without hashing it. | Check the published size and SHA-256 before reusing it. The native local-feed fixture reproduces the SDK cache behavior and verifies that a bad cache is discarded. |
+| High | `Services/InnoMigration.cs`, `Services/ReleaseUpdate.cs` | An untrusted uninstall registration could refer to another executable, redirected storage or a folder that contains user settings. | Use the matching local HKCU registration only. Validate the executable name, canonical parent, paired data file and fixed arguments. Refuse redirects and overlap. Unit tests cover sibling, parent, child and unsafe command paths. |
+| Medium | `App.Migration.cs`, `App.xaml.cs` | Closing the legacy app before the new process starts could interrupt the dock. | Wait for the installed process to acknowledge startup before releasing the existing mutex. Move the Run value only after the new process owns the mutex. Real migration handoff remains on the VM checklist. |
+| Medium | `Services/VerifiedGitHubUpdates.cs`, `SECURITY.md` | An unsigned release can supply a matching digest for its own contents. | Use bounded HTTPS requests and verify names, package identity, sizes and SHA-256 against GitHub. SignPath integration remains open. |
+| Low | `.github/workflows/release.yml` | A partially uploaded release could be visible to older clients without their bridge installer. | Keep both installer formats in the same draft until both uploads have succeeded. Keep the existing tag and main-commit checks. |
+
+The review covered the new process launches, WPF and installer hooks, registry and file writes, network boundaries and existing settings readers. No new preference fields were added. NuGet’s vulnerability listing returned no known vulnerable dependencies for this checkout. The installed migration and Narrator checks are still on the manual checklist.

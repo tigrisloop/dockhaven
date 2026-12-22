@@ -6,6 +6,7 @@
 param(
     [switch]$Baseline, [switch]$Compare,
     [string]$PublishDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'artifacts/gate/publish'),
+    [string]$BridgeSetupPath, [string]$VelopackSetupPath,
     [int]$WarmupSeconds = 120, [int]$SampleSeconds = 60, [int]$ColdTries = 3)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -95,8 +96,11 @@ $runs = @(Measure-Run 'defaults' $null)
 if (Test-Path $allOn) { $runs += Measure-Run 'all-features' $allOn } else { Write-Host 'SKIPPED run 2: docs/baseline/all-features-settings.json missing' }
 
 $sizes = [ordered]@{ publishDirMB = Dir-MB $PublishDir }
-$setup = Get-ChildItem (Join-Path $root 'artifacts/gate/installer') -Filter 'Dockhaven-Setup-*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+$setup = if ($BridgeSetupPath) { Get-Item -LiteralPath $BridgeSetupPath } else {
+    Get-ChildItem (Join-Path $root 'artifacts/gate/installer') -Filter 'Dockhaven-Setup-*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+}
 $sizes.installerMB = if ($setup) { [math]::Round($setup.Length / 1MB, 1) } else { $null }
+if ($VelopackSetupPath) { $sizes.velopackInstallerMB = [math]::Round((Get-Item -LiteralPath $VelopackSetupPath).Length / 1MB, 1) }
 $result = [ordered]@{ pc = "$env:COMPUTERNAME, $([Environment]::ProcessorCount) logical cores"; date = (Get-Date -Format 'yyyy-MM-dd'); runs = $runs; sizes = $sizes }
 
 New-Item -ItemType Directory -Force (Join-Path $root 'artifacts/gate') | Out-Null

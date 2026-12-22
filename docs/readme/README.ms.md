@@ -25,11 +25,11 @@ Dockhaven menggantikan bar tugas Windows dengan dok gaya macOS yang digilap dan 
 
 ## Pasang
 
-Muat turun pemasang dari [Halaman Keluaran](https://github.com/tigrisloop/dockhaven/releases/latest). Ia dipasang untuk akaun pengguna Windows anda dan menambah penyahpasang.
+Muat turun `tigrisloop.Dockhaven-win-Setup.exe` daripada [halaman Keluaran](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack memasang Dockhaven untuk akaun Windows anda. Persediaan menambah pintasan menu Mula untuk Dockhaven dan Dockhaven Pemulihan. Pelancaran pertama anda menawarkan pilihan permulaan dan bar tugas.
 
-Keperluan: Windows 11, 64-bit; Windows 10 (sedang diuji).
+Keperluan ialah Windows 11 64-bit atau Windows 10 versi 2004 atau lebih baru.
 
-Binaan belum ditandatangani kod lagi, jadi Windows mungkin menunjukkan "Windows melindungi PC anda". Pilih "Maklumat lanjut", kemudian "Jalankan juga".
+Gunakan Tetapan untuk mematikan kedua-dua suis kemas kini jika anda mahu semakan manual sahaja. Menyahpasang mengekalkan tetapan dan data anda. Windows SmartScreen mungkin memberi amaran tentang binaan yang tidak ditandatangani.
 
 ## Bantuan dikehendaki
 

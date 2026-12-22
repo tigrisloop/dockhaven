@@ -25,11 +25,11 @@ Dockhaven erstatter Windows-proceslinjen med en poleret dock i macOS-stil og sæ
 
 ## Installer
 
-Download installationsprogrammet fra [Udgivelsessiden](https://github.com/tigrisloop/dockhaven/releases/latest). Den installeres til din Windows-brugerkonto og tilføjer et afinstallationsprogram.
+Download `tigrisloop.Dockhaven-win-Setup.exe` fra [Udgivelsessiden](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack installerer Dockhaven til din Windows-konto. Opsætning tilføjer Start-menugenveje til Dockhaven og Dockhaven Gendannelse. Din første lancering tilbyder start- og proceslinjevalg.
 
-Krav: Windows 11, 64-bit; Windows 10 (under test).
+Kravene er 64-bit Windows 11 eller Windows 10 version 2004 eller nyere.
 
-Bygningerne er endnu ikke kodesigneret, så Windows viser muligvis "Windows beskyttede din pc". Vælg "Mere info" og derefter "Kør alligevel".
+Brug Indstillinger til at slå begge opdateringskontakter fra, hvis du kun ønsker manuelle kontroller. Afinstallation bevarer dine indstillinger og data. Windows SmartScreen kan advare om usignerede builds.
 
 ## Hjælp søges
 

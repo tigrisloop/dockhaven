@@ -2,6 +2,8 @@
 
 ## 1.2.0 (2026-12-17)
 
+- Switch setup and updates to Velopack, with an Inno upgrade bridge that preserves users’ settings, startup and taskbar choices.
+
 ### Added
 - World clock: find any place by city, region or country name (English, Turkish, Arabic, any accent or case); places outside the built-in list of 34,000 cities are looked up through Open-Meteo. Choose, reorder and remove the cities in the clock card or in Settings, and pick any city as the second clock. Cities whose new clock rules Windows does not have yet (Vancouver, Almaty, Casablanca and others) show the right time.
 - Theme Studio with live preview, undo and a contrast check; 8 new themes.

@@ -25,11 +25,11 @@ Dockhaven nadomešča opravilno vrstico sistema Windows z dovršeno postajo v sl
 
 ## Namestite
 
-Prenesite namestitveni program s [strani za izdaje](https://github.com/tigrisloop/dockhaven/releases/latest). Namesti se za vaš uporabniški račun Windows in doda program za odstranjevanje.
+Prenesite `tigrisloop.Dockhaven-win-Setup.exe` s [strani z izdajami](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack namesti Dockhaven za vaš račun Windows. Nastavitev doda bližnjice menija Start za Dockhaven in Dockhaven Recovery. Vaš prvi zagon ponuja izbiro zagona in opravilne vrstice.
 
-Zahteve: Windows 11, 64-bit; Windows 10 (v preizkušanju).
+Zahteve so 64-bitni Windows 11 ali Windows 10 različica 2004 ali novejša.
 
-Graditve še niso podpisane s kodo, zato lahko Windows prikaže »Windows je zaščitil vaš računalnik«. Izberite "Več informacij" in nato "Vseeno zaženi".
+Uporabite nastavitve, da izklopite obe stikali za posodabljanje, če želite samo ročna preverjanja. Odstranitev ohrani vaše nastavitve in podatke. Windows SmartScreen lahko opozori na nepodpisane zgradbe.
 
 ## Iščena pomoč
 

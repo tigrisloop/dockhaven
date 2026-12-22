@@ -25,11 +25,11 @@ Dockhaven korvaa Windowsin tehtäväpalkin kiillotetulla, macOS-tyylisellä tela
 
 ## Asenna
 
-Lataa asennusohjelma [Julkaisut-sivulta](https://github.com/tigrisloop/dockhaven/releases/latest). Se asentuu Windows-käyttäjätilillesi ja lisää asennuksen poistoohjelman.
+Lataa `tigrisloop.Dockhaven-win-Setup.exe` [julkaisut-sivulta](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack asentaa Dockhaven Windows-tilillesi. Asennus lisää Käynnistä-valikon pikakuvakkeet Dockhaven ja Dockhaven Recovery. Ensimmäinen käynnistys tarjoaa käynnistys- ja tehtäväpalkkivaihtoehdot.
 
-Vaatimukset: Windows 11, 64-bittinen; Windows 10 (testattavana).
+Vaatimukset ovat 64-bittinen Windows 11 tai Windows 10 -versio 2004 tai uudempi.
 
-Rakennuksia ei ole vielä allekirjoitettu koodilla, joten Windows saattaa näyttää "Windows suojasi tietokonettasi". Valitse "Lisätietoja" ja sitten "Suorita silti".
+Poista molemmat päivityskytkimet käytöstä asetusten avulla, jos haluat vain manuaalisia tarkistuksia. Asennuksen poistaminen säilyttää asetuksesi ja tietosi. Windows SmartScreen saattaa varoittaa allekirjoittamattomista koontiversioista.
 
 ## Apua kaivattiin
 

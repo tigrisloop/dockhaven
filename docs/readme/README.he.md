@@ -25,11 +25,11 @@ Dockhaven מחליף את שורת המשימות של Windows במעגן מלו
 
 ## התקן
 
-הורד את תוכנית ההתקנה מ[דף השחרורים](https://github.com/tigrisloop/dockhaven/releases/latest). זה מותקן עבור חשבון המשתמש שלך ב-Windows ומוסיף מסיר התקנה.
+הורד את `tigrisloop.Dockhaven-win-Setup.exe` מ[דף ההפצות](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack מתקין את Dockhaven עבור חשבון Windows שלך. ההגדרה מוסיפה קיצורי דרך לתפריט התחל עבור Dockhaven ו-Dockhaven שחזור. ההשקה הראשונה שלך מציעה אפשרויות אתחול ושורת המשימות.
 
-דרישות: Windows 11, 64 סיביות; Windows 10 (בבדיקה).
+הדרישות הן 64 סיביות של Windows 11 או Windows 10 גרסה 2004 ואילך.
 
-ה-builds עדיין לא חתומים בקוד, כך ש-Windows עשוי להציג "Windows הגן על המחשב שלך". בחר "מידע נוסף", ולאחר מכן "הפעל בכל זאת".
+השתמש בהגדרות כדי לכבות את שני מתגי העדכון אם אתה רוצה בדיקות ידניות בלבד. הסרת ההתקנה שומרת על ההגדרות והנתונים שלך. Windows SmartScreen עשוי להתריע על בנייה לא חתומה.
 
 ## דרושה עזרה
 

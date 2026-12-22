@@ -25,11 +25,11 @@ Dockhaven উইন্ডোজ টাস্কবারকে একটি প�
 
 ## ইনস্টল করুন
 
-[রিলিজ পৃষ্ঠা](https://github.com/tigrisloop/dockhaven/releases/latest) থেকে ইনস্টলারটি ডাউনলোড করুন। এটি আপনার উইন্ডোজ ব্যবহারকারী অ্যাকাউন্টের জন্য ইনস্টল করে এবং একটি আনইনস্টলার যোগ করে।
+Download `tigrisloop.Dockhaven-win-Setup.exe` from the [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack installs Dockhaven for your Windows account. Setup adds Start menu shortcuts for Dockhaven and Dockhaven Recovery. Your first launch offers startup and taskbar choices.
 
-প্রয়োজনীয়তা: উইন্ডোজ 11, 64-বিট; Windows 10 (পরীক্ষাধীন)।
+প্রয়োজনীয়তা হল 64-বিট Windows 11 বা Windows 10 সংস্করণ 2004 বা তার পরবর্তী সংস্করণ।
 
-বিল্ডগুলি এখনও কোড-সাইন করা হয়নি, তাই উইন্ডোজ দেখাতে পারে "উইন্ডোজ আপনার পিসি সুরক্ষিত"। "আরো তথ্য" বেছে নিন, তারপরে "যাই হোক চালান"।
+আপনি শুধুমাত্র ম্যানুয়াল চেক করতে চাইলে উভয় আপডেট সুইচ বন্ধ করতে সেটিংস ব্যবহার করুন। আনইনস্টল করা আপনার সেটিংস এবং ডেটা রাখে। Windows SmartScreen স্বাক্ষরবিহীন বিল্ড সম্পর্কে সতর্ক করতে পারে।
 
 ## সাহায্য চেয়েছিলেন
 

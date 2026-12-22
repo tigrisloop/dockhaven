@@ -25,11 +25,11 @@ Dockhaven înlocuiește bara de activități Windows cu un dock elegant, în sti
 
 ## Instalați
 
-Descărcați programul de instalare de pe [pagina Versiuni](https://github.com/tigrisloop/dockhaven/releases/latest). Se instalează pentru contul dvs. de utilizator Windows și adaugă un program de dezinstalare.
+Descărcați `tigrisloop.Dockhaven-win-Setup.exe` de pe [pagina Lansări](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack instalează Dockhaven pentru contul tău Windows. Configurarea adaugă comenzi rapide din meniul Start pentru Dockhaven și Dockhaven Recuperare. Prima lansare oferă opțiuni de pornire și bară de activități.
 
-Cerințe: Windows 11, 64 de biți; Windows 10 (în testare).
+Cerințele sunt Windows 11 pe 64 de biți sau Windows 10 versiunea 2004 sau o versiune ulterioară.
 
-Compilările nu sunt încă semnate de cod, așa că Windows poate afișa „Windows a protejat PC-ul tău”. Alegeți „Mai multe informații”, apoi „Rulați oricum”.
+Utilizați Setări pentru a dezactiva ambele comutatoare de actualizare dacă doriți doar verificări manuale. Dezinstalarea vă păstrează setările și datele. Windows SmartScreen poate avertiza despre versiunile nesemnate.
 
 ## Ajutor dorit
 

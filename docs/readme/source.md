@@ -21,11 +21,11 @@ Dockhaven replaces the Windows taskbar with a polished, macOS-style dock and put
 
 ## Install
 
-Download the installer from the [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). It installs for your Windows user account and adds an uninstaller.
+Download `tigrisloop.Dockhaven-win-Setup.exe` from the [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack installs Dockhaven for your Windows account. Setup adds Start menu shortcuts for Dockhaven and Dockhaven Recovery. Your first launch offers startup and taskbar choices.
 
-Requirements: Windows 11, 64-bit.
+Requirements are 64-bit Windows 11 or Windows 10 version 2004 or later.
 
-The builds are not code-signed yet, so Windows may show "Windows protected your PC". Choose "More info", then "Run anyway".
+Use Settings to turn off both update switches if you want manual checks only. Uninstalling keeps your settings and data. Windows SmartScreen may warn about unsigned builds.
 
 ## Help wanted
 

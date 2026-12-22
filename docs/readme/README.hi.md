@@ -25,11 +25,11 @@ Dockhaven विंडोज टास्कबार को एक पॉलि
 
 ## स्थापित करना
 
-[रिलीज़ पृष्ठ](https://github.com/tigrisloop/dockhaven/releases/latest) से इंस्टॉलर डाउनलोड करें। यह आपके विंडोज़ उपयोगकर्ता खाते के लिए इंस्टॉल होता है और एक अनइंस्टालर जोड़ता है।
+Download `tigrisloop.Dockhaven-win-Setup.exe` from the [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack installs Dockhaven for your Windows account. Setup adds Start menu shortcuts for Dockhaven and Dockhaven Recovery. Your first launch offers startup and taskbar choices.
 
-आवश्यकताएँ: विंडोज़ 11, 64-बिट; Windows 10 (परीक्षण जारी)।
+आवश्यकताएँ 64-बिट विंडोज़ 11 या विंडोज़ 10 संस्करण 2004 या उसके बाद की हैं।
 
-बिल्ड अभी तक कोड-हस्ताक्षरित नहीं हैं, इसलिए विंडोज़ "विंडोज़ ने आपके पीसी को संरक्षित किया" दिखा सकता है। "अधिक जानकारी" चुनें, फिर "फिर भी चलाएँ" चुनें।
+यदि आप केवल मैन्युअल जांच चाहते हैं तो दोनों अपडेट स्विच बंद करने के लिए सेटिंग्स का उपयोग करें। अनइंस्टॉल करने से आपकी सेटिंग्स और डेटा सुरक्षित रहता है। विंडोज़ स्मार्टस्क्रीन अहस्ताक्षरित बिल्ड के बारे में चेतावनी दे सकता है।
 
 ## मदद चाहिए थी
 

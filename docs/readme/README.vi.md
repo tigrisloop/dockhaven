@@ -25,11 +25,11 @@ Dockhaven thay thế thanh tác vụ Windows bằng một dock kiểu macOS bón
 
 ## Cài đặt
 
-Tải xuống trình cài đặt từ [Trang phát hành](https://github.com/tigrisloop/dockhaven/releases/latest). Nó cài đặt cho tài khoản người dùng Windows của bạn và thêm trình gỡ cài đặt.
+Tải xuống `tigrisloop.Dockhaven-win-Setup.exe` từ [Trang phát hành](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack cài đặt Dockhaven cho tài khoản Windows của bạn. Thiết lập thêm các phím tắt menu Bắt đầu cho Dockhaven và Dockhaven Recovery. Lần khởi chạy đầu tiên của bạn cung cấp các lựa chọn khởi động và thanh tác vụ.
 
-Yêu cầu: Windows 11, 64-bit; Windows 10 (đang thử nghiệm).
+Yêu cầu là Windows 11 64-bit hoặc Windows 10 phiên bản 2004 trở lên.
 
-Các bản dựng chưa được ký mã nên Windows có thể hiển thị "Windows protected your PC". Chọn "Thông tin thêm", sau đó "Vẫn chạy".
+Sử dụng Cài đặt để tắt cả hai công tắc cập nhật nếu bạn chỉ muốn kiểm tra thủ công. Việc gỡ cài đặt sẽ giữ nguyên cài đặt và dữ liệu của bạn. Windows SmartScreen có thể cảnh báo về các bản dựng chưa được ký.
 
 ## Cần giúp đỡ
 

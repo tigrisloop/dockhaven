@@ -50,7 +50,8 @@ internal sealed class GlassDialog : Window
         Loaded += (_, _) => (defaultYes ? yesButton : noButton).Focus();
         PreviewKeyDown += (_, e) =>
         {
-            if (e.Key is Key.Left or Key.Right) { (Keyboard.FocusedElement == yesButton ? noButton : yesButton).Focus(); e.Handled = true; }
+            if (e.Key is Key.Left or Key.Right && (yesButton.IsKeyboardFocused || noButton.IsKeyboardFocused))
+            { (yesButton.IsKeyboardFocused ? noButton : yesButton).Focus(); e.Handled = true; }
         };
     }
 
@@ -76,7 +77,8 @@ internal sealed class GlassDialog : Window
         static CheckBox Option(string key)
         {
             var label = UiText.Get(key);
-            var control = new CheckBox { Content = label, IsChecked = true, Margin = new(0, 0, 0, 12) };
+            var control = new CheckBox { Content = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap },
+                IsChecked = true, Margin = new(0, 0, 0, 12) };
             AutomationProperties.SetName(control, label);
             return control;
         }

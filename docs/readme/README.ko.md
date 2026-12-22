@@ -25,11 +25,11 @@ Dockhaven Windows 작업 표시줄을 세련된 macOS 스타일 도크로 대체
 
 ## 설치하다
 
-[릴리스 페이지](https://github.com/tigrisloop/dockhaven/releases/latest)에서 설치 프로그램을 다운로드합니다. Windows 사용자 계정에 대해 설치하고 제거 프로그램을 추가합니다.
+Download `tigrisloop.Dockhaven-win-Setup.exe` from the [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack installs Dockhaven for your Windows account. Setup adds Start menu shortcuts for Dockhaven and Dockhaven Recovery. Your first launch offers startup and taskbar choices.
 
-요구사항: Windows 11, 64비트; Windows 10 (테스트 중).
+요구 사항은 64비트 Windows 11 또는 Windows 10 버전 2004 이상입니다.
 
-빌드가 아직 코드 서명되지 않았으므로 Windows에 "Windows가 PC를 보호했습니다"가 표시될 수 있습니다. "추가 정보"를 선택한 다음 "어쨌든 실행"을 선택하십시오.
+수동 확인만 원하는 경우 설정을 사용하여 두 업데이트 스위치를 모두 끄세요. 제거하면 설정과 데이터가 유지됩니다. Windows SmartScreen은 서명되지 않은 빌드에 대해 경고할 수 있습니다.
 
 ## 도움 구함
 

@@ -25,11 +25,11 @@ Dockhaven substitui a barra de tarefas do Windows por um dock sofisticado no est
 
 ## Instalar
 
-Baixe o instalador na [página de lançamentos](https://github.com/tigrisloop/dockhaven/releases/latest). Ele é instalado na sua conta de usuário do Windows e adiciona um desinstalador.
+Baixe `tigrisloop.Dockhaven-win-Setup.exe` na [página de lançamentos](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack instala Dockhaven para sua conta do Windows. A instalação adiciona atalhos do menu Iniciar para Dockhaven e Dockhaven Recuperação. Seu primeiro lançamento oferece opções de inicialização e barra de tarefas.
 
-Requisitos: Windows 11, 64 bits; Windows 10 (em teste).
+Os requisitos são Windows 11 de 64 bits ou Windows 10 versão 2004 ou posterior.
 
-As compilações ainda não foram assinadas por código, então o Windows pode mostrar "O Windows protegeu seu PC". Escolha "Mais informações" e depois "Executar mesmo assim".
+Use Configurações para desligar ambas as opções de atualização se desejar apenas verificações manuais. A desinstalação mantém suas configurações e dados. O Windows SmartScreen pode alertar sobre compilações não assinadas.
 
 ## Procura-se ajuda
 

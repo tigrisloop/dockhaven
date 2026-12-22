@@ -1,5 +1,9 @@
 # Installer
 
+## Velopack from 1.2.0
+
+Current setup takes the default per-user location, with a root launcher and an updatable `current` folder. The uninstaller keeps user settings. The original Inno setup described below continues as the 1.2.x bridge. See [the implementation and verification notes](../velopack-notes.md).
+
 **What it does.** `installer/Dockhaven.iss` builds the one download, `Dockhaven-Setup-<version>.exe` (Inno Setup 6.6 or newer). It carries the self-contained single-file build, so there is no .NET runtime step. There is no portable zip, no portable exe and no framework-dependent setup: the release workflow uploads the setup only, and the updater asks for `Dockhaven-Setup-<version>.exe` only (`ReleaseUpdate.CheckAsync`).
 
 **Build.** `dotnet publish -c Release -p:PublishProfile=WindowsInstaller -p:UpdateRepository=tigrisloop/dockhaven -o <dir>`, then `ISCC.exe /DAppVersion=<v> "/DSourceDir=<dir>" "/DOutDir=<out>" installer\Dockhaven.iss`. Use absolute paths. `tools/release-gate.ps1 -Full` does both (step "installer") and no longer needs the dock closed.

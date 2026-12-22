@@ -21,7 +21,7 @@ A short map for contributors. Dockhaven is one WPF application (`Dockhaven.cspro
 
 ## Services
 
-`Services/` holds the logic that has no window of its own: theme and glass (`ThemeManager.cs`, `ThemeStyles.cs`), weather, prayer times, lyrics (`Lyrics.cs`, LRCLIB), settings storage and backup (`DockSettingsStore.cs`, `SettingsBackup.cs`), live wallpaper (`LiveWallpaper.cs`, WebView2), the phone link (`PhoneShare.cs`), the updater (`ReleaseUpdate.cs`), power saving, shortcut safety (`ShortcutPolicy.cs`) and Windows notifications (`Notifications/`).
+`Services/` holds the logic that has no window of its own: theme and glass (`ThemeManager.cs`, `ThemeStyles.cs`), weather, prayer times, lyrics (`Lyrics.cs`, LRCLIB), settings storage and backup (`DockSettingsStore.cs`, `SettingsBackup.cs`), live wallpaper (`LiveWallpaper.cs`, WebView2), the phone link (`PhoneShare.cs`), GitHub download verification (`VerifiedGitHubUpdates.cs` and `ReleaseUpdate.cs`) and the Inno handoff (`InnoMigration.cs`), power saving, shortcut safety (`ShortcutPolicy.cs`) and Windows notifications (`Notifications/`).
 
 Added in 1.1.8: sun and theme (`SunTimes.cs`, `SunTheme.cs`, `ThemeFile.cs`, `WallpaperAccent.cs`), per-app rules and groups (`AppRules.cs`, `Groups.cs`, `FolderStacks.cs`), wallpapers per virtual desktop and built-in scenes (`DesktopWallpapers.cs`, `Scenes.cs` with `Assets/Scenes/`), world cities (`WorldCities.cs`), screen text (`ScreenTextGrab.cs`), Bluetooth toast (`BluetoothWatcher.cs`), Control Center layout (`ControlCenterLayout.cs`) and modern icons (`BrandIconSet.cs`, `Assets/Data/brand-icons.json`).
 
@@ -47,5 +47,6 @@ The app tests itself: `Dockhaven.exe --check report.txt` runs the `Checks.*.cs` 
 
 - `Properties/PublishProfiles/WindowsInstaller` publishes the self-contained single file that the setup carries. There is only the setup: no separate portable or framework-dependent download.
 - `Recovery/Recovery.cs` is a tiny separate program that puts the Windows taskbar back.
-- `installer/Dockhaven.iss` builds the Inno Setup installer (wizard art: `tools/make_installer_art.py` writes `installer/art`).
-- `.github/workflows/` builds on every push (`build.yml`), scans code with CodeQL, and publishes the installer to GitHub Releases when a `v*` tag is pushed (`release.yml`).
+- `tools/pack-velopack.ps1` packages the self-contained Windows build. Velopack replaces `current` on update. Its root launcher holds the sign-in target, and the separate `%LocalAppData%\Dockhaven` folder holds user data.
+- `installer/Dockhaven.iss` builds the unchanged Inno upgrade bridge for 1.2.x.
+- `.github/workflows/` builds on every push (`build.yml`), scans code with CodeQL, and publishes both installers together to GitHub Releases when a `v*` tag is pushed (`release.yml`).

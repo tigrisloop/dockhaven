@@ -25,11 +25,11 @@ Dockhaven zamjenjuje programsku traku sustava Windows uglađenom priključnom st
 
 ## Instalirajte
 
-Preuzmite program za instalaciju sa [stranice izdanja](https://github.com/tigrisloop/dockhaven/releases/latest). Instalira se za vaš Windows korisnički račun i dodaje deinstalacijski program.
+Preuzmite `tigrisloop.Dockhaven-win-Setup.exe` sa [stranice izdanja](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack instalira Dockhaven za vaš Windows račun. Postavljanje dodaje prečace izbornika Start za Dockhaven i Dockhaven oporavak. Vaše prvo pokretanje nudi izbor pokretanja i programske trake.
 
-Zahtjevi: Windows 11, 64-bitni; Windows 10 (u testiranju).
+Zahtjevi su 64-bitni Windows 11 ili Windows 10 verzija 2004 ili novija.
 
-Gradnje još nisu potpisane kodom, tako da Windows može prikazati "Windows zaštitio vaše računalo". Odaberite "Više informacija", zatim "Svejedno pokreni".
+Koristite Postavke za isključivanje oba prekidača ažuriranja ako želite samo ručne provjere. Deinstaliranjem se čuvaju vaše postavke i podaci. Windows SmartScreen može upozoriti na nepotpisane međugradnje.
 
 ## Traži se pomoć
 

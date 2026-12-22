@@ -25,11 +25,11 @@ Dockhaven, Windows görev çubuğunu gösterişli, macOS tarzı bir dock ile de�
 
 ## Düzenlemek
 
-Yükleyiciyi [Sürümler sayfasından](https://github.com/tigrisloop/dockhaven/releases/latest) indirin. Windows kullanıcı hesabınız için yüklenir ve bir kaldırıcı ekler.
+`tigrisloop.Dockhaven-win-Setup.exe`'i [Sürümler sayfasından](https://github.com/tigrisloop/dockhaven/releases/latest) indirin. Velopack, Windows hesabınız için Dockhaven yükler. Kurulum, Dockhaven ve Dockhaven Kurtarma için Başlat menüsü kısayollarını ekler. İlk başlatmanız, başlangıç ​​ve görev çubuğu seçenekleri sunar.
 
-Gereksinimler: Windows 11, 64 bit; Windows 10 (test aşamasında).
+Gereksinimler 64 bit Windows 11 veya Windows 10 sürüm 2004 veya üzeridir.
 
-Yapılar henüz kod imzalı olmadığından Windows "Windows bilgisayarınızı korudu" mesajını gösterebilir. "Daha fazla bilgi"yi ve ardından "Yine de çalıştır"ı seçin.
+Yalnızca manuel kontroller istiyorsanız her iki güncelleme anahtarını da kapatmak için Ayarlar'ı kullanın. Kaldırma işlemi, ayarlarınızı ve verilerinizi korur. Windows SmartScreen imzasız yapılar hakkında uyarı verebilir.
 
 ## Yardım aranıyor
 

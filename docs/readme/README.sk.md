@@ -25,11 +25,11 @@ Dockhaven nahrádza panel úloh systému Windows lešteným dokom v štýle macO
 
 ## Inštalovať
 
-Stiahnite si inštalačný program zo stránky [Releases]](https://github.com/tigrisloop/dockhaven/releases/latest). Nainštaluje sa pre váš používateľský účet Windows a pridá odinštalačný program.
+Stiahnite si `tigrisloop.Dockhaven-win-Setup.exe` zo stránky [Vydania](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack nainštaluje Dockhaven pre váš účet Windows. Inštalátor pridá skratky ponuky Štart pre obnovenie Dockhaven a Dockhaven. Vaše prvé spustenie ponúka možnosti spustenia a panela úloh.
 
-Požiadavky: Windows 11, 64-bit; Windows 10 (testuje sa).
+Požiadavky sú 64-bitový Windows 11 alebo Windows 10 verzie 2004 alebo novšej.
 
-Zostavy ešte nie sú podpísané kódom, takže systém Windows môže zobrazovať „Windows ochránil váš počítač“. Vyberte možnosť „Viac informácií“ a potom „Spustiť“.
+Ak chcete iba manuálne kontroly, použite Nastavenia na vypnutie oboch prepínačov aktualizácií. Odinštalovaním sa zachovajú vaše nastavenia a údaje. Windows SmartScreen môže varovať pred nepodpísanými zostavami.
 
 ## Hľadá sa pomoc
 

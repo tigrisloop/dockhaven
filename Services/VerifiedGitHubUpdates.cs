@@ -1,5 +1,6 @@
 using System.IO;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -24,12 +25,32 @@ internal sealed class VerifiedGitHubUpdates(string repository, VerifiedGitHubDow
     {
         if (asset.PackageId != AppInstallation.PackId || asset.Version is null || asset.FileName is not { } fileName ||
             asset.Type is not (VelopackAssetType.Full or VelopackAssetType.Delta) ||
-            !Regex.IsMatch(fileName, @"\A[A-Za-z0-9][A-Za-z0-9._-]{1,150}\.nupkg\z"))
+            !ValidPackageName(fileName))
             return false;
         if (!asset.Release.Assets.Any(item => item.Name == fileName)) return false;
         var url = GetAssetUrlFromName(asset.Release, fileName);
-        return downloads.Find(url) is { } verified && asset.Version.ToString() == verified.Version.ToString() &&
-            asset.Size == verified.Size && string.Equals(asset.SHA256, Convert.ToHexString(verified.Digest), StringComparison.OrdinalIgnoreCase);
+        if (downloads.Find(url) is not { } verified || asset.Version.ToString() != verified.Version.ToString() || asset.Size != verified.Size)
+            return false;
+        var digest = Convert.ToHexString(verified.Digest);
+        if (!string.Equals(asset.SHA256, digest, StringComparison.OrdinalIgnoreCase)) return false;
+        asset.SHA256 = digest;
+        return true;
+    }
+
+    private static bool ValidPackageName(string name) => Regex.IsMatch(name, @"\A[A-Za-z0-9][A-Za-z0-9._-]{1,150}\.nupkg\z");
+
+    internal static async Task CheckCachedPackageAsync(string packages, VelopackAsset asset)
+    {
+        if (!ValidPackageName(asset.FileName)) throw new InvalidDataException("Invalid update package filename.");
+        var path = Path.Combine(packages, asset.FileName);
+        if (!InnoMigration.HasNoRedirects(path)) throw new InvalidDataException("Redirected update package path.");
+        if (!File.Exists(path)) return;
+        bool verified;
+        using (var file = File.OpenRead(path))
+            verified = file.Length == asset.Size && string.Equals(Convert.ToHexString(await SHA256.HashDataAsync(file).ConfigureAwait(false)),
+                asset.SHA256, StringComparison.Ordinal);
+        // The SDK skips existing target files. Discard anything that cannot be verified against the published archive.
+        if (!verified) File.Delete(path);
     }
 }
 
@@ -83,7 +104,7 @@ internal sealed class VerifiedGitHubDownloads(string repository, HttpClient clie
         var asset = Find(url) ?? throw new InvalidDataException("Missing GitHub download digest.");
         if (asset.Size > FeedLimit) throw new InvalidDataException("Update feed is too large.");
         var bytes = await ReadBounded(asset.Download, (int)asset.Size).ConfigureAwait(false);
-        if (bytes.Length != asset.Size || !System.Security.Cryptography.SHA256.HashData(bytes).AsSpan().SequenceEqual(asset.Digest))
+        if (bytes.Length != asset.Size || !SHA256.HashData(bytes).AsSpan().SequenceEqual(asset.Digest))
             throw new InvalidDataException("GitHub update feed failed verification.");
         return bytes;
     }

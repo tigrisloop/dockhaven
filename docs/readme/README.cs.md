@@ -25,11 +25,11 @@ Dockhaven nahrazuje hlavní panel Windows leštěným dokem ve stylu macOS a vkl
 
 ## Instalovat
 
-Stáhněte si instalační program ze stránky [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). Nainstaluje se pro váš uživatelský účet Windows a přidá odinstalační program.
+Stáhněte si `tigrisloop.Dockhaven-win-Setup.exe` ze stránky [Vydání](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack nainstaluje Dockhaven pro váš účet Windows. Instalační program přidá zástupce nabídky Start pro obnovení Dockhaven a Dockhaven. První spuštění nabízí možnosti spuštění a hlavního panelu.
 
-Požadavky: Windows 11, 64-bit; Windows 10 (testuje se).
+Požadavky jsou 64bitový Windows 11 nebo Windows 10 verze 2004 nebo novější.
 
-Sestavení ještě nejsou podepsána kódem, takže Windows může zobrazovat „Windows chráněný váš počítač“. Vyberte „Další informace“ a poté „Přesto spustit“.
+Pokud chcete pouze ruční kontroly, použijte Nastavení k vypnutí obou přepínačů aktualizací. Odinstalování zachová vaše nastavení a data. Windows SmartScreen může varovat před nepodepsanými sestaveními.
 
 ## Hledá se pomoc
 

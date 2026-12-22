@@ -25,11 +25,11 @@ Report it privately through GitHub: **Security → Report a vulnerability** on t
 
 ## Updates
 
-Automatic install is on by default for every install, per-user and all-users (switch it off in Settings, App options, or About). The installer is not code-signed, so the SHA-256 check below proves integrity against GitHub's listing, not who published it. For an installed copy Dockhaven reads the latest release from GitHub's API, accepts only a public, non-draft, newer version of the exact asset name, and checks size (at most 256 MB) and a SHA-256 while downloading and again before setup starts.
+Velopack checks the public GitHub repository named in the build. Turning both update switches off disables background requests. Dockhaven checks asset names and repository URLs, rejects draft and prerelease metadata, and verifies each feed, full or delta package, and migration installer against its size and SHA-256 digest from GitHub. Downloads have size and time limits. An elevated Dockhaven asks to be reopened as a standard user before applying an update.
 
-What that proves: the file is the one GitHub lists for that release, unchanged in transit. What it does **not** prove: who published it. The checksum comes from the same release as the installer, and the installer is not code-signed (see [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md)), so anyone who can publish to the repository's releases (a stolen token, a hijacked account) can publish an installer and a matching checksum. With automatic install on, per-user installs run it without a prompt; all-users installs show only Windows' administrator prompt, which names no verified publisher. If you answer No to that prompt, that version is not tried again automatically.
+Per-user migration runs the verified Setup at its default install location outside the settings folder. Dockhaven checks the old uninstall registration and refuses redirected or overlapping paths. The old program closes before the new copy runs the per-user Inno uninstaller. All-users copies require explicit user action and manual removal through Windows Settings.
 
-Dockhaven does not check an Authenticode signature yet. A check that accepts unsigned files adds nothing against this attack, and requiring a signature before there is one would block every update, so signature pinning will arrive together with code signing. Until then: protect the GitHub account (two-factor sign-in), and keep automatic install off if you cannot accept this risk.
+GitHub provides both the files and their digests. A publisher with control of a release can supply a matching digest for a modified file. Builds are unsigned until an Authenticode signing command is available during Velopack packaging. See [Code signing](docs/CODE_SIGNING.md).
 
 ## MCP server (1.1.9)
 
