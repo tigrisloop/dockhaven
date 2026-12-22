@@ -212,6 +212,17 @@ internal sealed partial class RecentSongs
         catch (Exception ex) { AppLog.Write($"Recent songs cover: {ex.GetType().Name}: {ex.Message}"); }
     }
 
+    /// <summary>
+    /// A Latin title in a right-to-left list reads left to right, so it is cut at its end and not at its start; it stays on the
+    /// cover's side.
+    /// </summary>
+    internal static void ReadsItsOwnWay(TextBlock text)
+    {
+        if (UiText.Current.FlowDirection != System.Windows.FlowDirection.RightToLeft || Lyrics.IsRightToLeft(text.Text)) return;
+        text.FlowDirection = System.Windows.FlowDirection.LeftToRight;
+        text.TextAlignment = System.Windows.TextAlignment.Right;
+    }
+
     /// <summary>Lets the decoded covers go (the lists are closed).</summary>
     internal void ForgetPictures()
     {

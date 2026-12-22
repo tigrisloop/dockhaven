@@ -542,7 +542,7 @@ public sealed partial class MediaWidget
     /// <summary>One song: its small cover, the title and the artist; the playing one is lit and marked.</summary>
     private static Border Row(ImageSource? coverImage, string title, string artist, bool playing, Action? click, RecentSongs.Song? stored = null)
     {
-        var cover = new Border { Width = 42, Height = 42, CornerRadius = new CornerRadius(8), Background = Ui.Solid("#26FFFFFF") };
+        var cover = new Border { Width = 42, Height = 42, CornerRadius = new CornerRadius(8), Background = Ui.Solid("#26FFFFFF"), FlowDirection = FlowDirection.LeftToRight }; // never mirrored
         if (coverImage is not null) cover.Background = new ImageBrush(coverImage) { Stretch = Stretch.UniformToFill };
         else cover.Child = new ContentControl { Content = Ui.Icon("IconMusic", 16, Ui.WhiteSoft), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         if (stored is not null) RecentSongs.Shared.ShowCover(cover, stored);
@@ -553,6 +553,8 @@ public sealed partial class MediaWidget
         var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 6, 0) };
         words.Children.Add(name);
         if (artist.Length > 0) words.Children.Add(by);
+        RecentSongs.ReadsItsOwnWay(name);
+        RecentSongs.ReadsItsOwnWay(by);
         var line = new DockPanel();
         DockPanel.SetDock(cover, Dock.Left);
         line.Children.Add(cover);

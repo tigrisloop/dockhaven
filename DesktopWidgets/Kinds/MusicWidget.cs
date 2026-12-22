@@ -176,6 +176,7 @@ internal sealed class MusicWidget : DeskWidget
         var title = song.Title.Length > 0 ? song.Title : song.Artist;
         var words = Column(T(title, 12, FontWeights.SemiBold, Brushes.White));
         if (song.Title.Length > 0 && song.Artist.Length > 0) words.Children.Add(T(song.Artist, 11, brush: Ui("#C8FFFFFF")));
+        foreach (TextBlock text in words.Children) RecentSongs.ReadsItsOwnWay(text);
         var line = Grid(columns: "Auto,*");
         line.Children.Add(cover);
         line.Children.Add(At(Margin(words, 8), 0, 1));
@@ -219,6 +220,7 @@ internal sealed class MusicWidget : DeskWidget
     internal static Border Art(ImageSource? art, double size, double radius)
     {
         var border = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(radius), Background = Inset };
+        border.FlowDirection = FlowDirection.LeftToRight; // a cover is a picture: right-to-left must not mirror it
         if (art is not null)
             border.Background = new ImageBrush(art) { Stretch = Stretch.UniformToFill };
         else
