@@ -161,8 +161,7 @@ public partial class App : Application
             }
             if (!created)
             {
-                if (e.Args.FirstOrDefault() == "--files") Files.FilesLauncher.Signal(e.Args.ElementAtOrDefault(1) ?? "");
-                else if (e.Args.Length == 0)
+                if (e.Args.Length == 0)
                 {
                     // A second copy used to quit without a word, which looks like a crash. Say why (the copy that is already running keeps going).
                     AppLog.Write("A second copy was started while Dockhaven is already running; it closed itself.");
@@ -189,7 +188,6 @@ public partial class App : Application
                 AppLog.Write($"Recovered from {args.Exception.GetType().Name}: {args.Exception.Message}");
                 args.Handled = true;
             };
-            Files.FilesLauncher.Listen(Dispatcher);
         }
         else Prefs.Screen = "all";
         Tracker = new NativeWindowTracker(Dispatcher);
@@ -235,7 +233,6 @@ public partial class App : Application
         SystemEvents.DisplaySettingsChanged += DisplayChanged;
         SystemEvents.UserPreferenceChanged += PreferenceChanged;
         if (Smoke) RunChecks(_smokeReport!);
-        else if (e.Args.FirstOrDefault() == "--files") ShowFiles(e.Args.ElementAtOrDefault(1));
         else if (e.Args.Contains("--settings")) _ = Dispatcher.InvokeAsync(async () => { await Task.Delay(3500); if (FeatureDock is { } dock) dock.OpenFeatureSettings(); else ShowSettings(); }); // open Settings at start
         if (!Smoke && e.Args.Contains("--restart"))
         {

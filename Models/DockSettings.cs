@@ -150,7 +150,7 @@ public sealed record DockSettings(
     bool BluetoothToast = true,
     // Control Center cards: the order and which are hidden (edit mode in the panel). Null: the default layout.
     Dockhaven.Services.ControlCenterLayout? ControlCenterLayout = null,
-    // Pinned folders that open as a grid card ("stack") or in Files, by folder path. Null: every folder keeps the older list menu.
+    // Pinned folders that open as a grid card ("stack") or in File Explorer, by folder path. Null: every folder keeps the older list menu.
     IReadOnlyDictionary<string, Dockhaven.Services.FolderStackSetting>? FolderStacks = null,
     // Dock groups ("sub-docks"): the apps inside each group item. The group item itself is a pinned shortcut "dockhaven-group:<id>".
     IReadOnlyList<Dockhaven.Services.AppGroup>? AppGroups = null,

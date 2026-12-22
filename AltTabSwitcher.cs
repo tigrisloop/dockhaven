@@ -391,7 +391,7 @@ internal sealed partial class AltTabSwitcher : IDisposable
     internal static List<Entry> Enumerate(IReadOnlyList<nint>? recent = null)
     {
         var own = Environment.ProcessId;
-        // Dockhaven's own windows with a taskbar button (Settings, Files...) are listed; the dock, bars and overlays are not.
+        // Dockhaven's own windows with a taskbar button (Settings...) are listed; the dock, bars and overlays are not.
         var listed = System.Windows.Application.Current?.Windows.OfType<Window>().Where(window => window.ShowInTaskbar)
             .Select(window => new System.Windows.Interop.WindowInteropHelper(window).Handle).ToHashSet() ?? [];
         var facts = new List<WindowFacts>();

@@ -160,10 +160,6 @@ public partial class MainWindow
         standby.Click += (_, _) => StandbyWindow.Open();
         desktopMenu.Items.Add(standby);
 
-        var files = Item(DesktopWidgets.Desk.L("Dosyalar (Alt+Shift+E)", "Files (Alt+Shift+E)", "الملفات (Alt+Shift+E)"), "IconFolderOpen");
-        files.Click += (_, _) => Files.FilesWindow.Open();
-        appsMenu.Items.Add(files);
-
         var desktopWidgets = Item(DesktopWidgets.Desk.L("Masaüstüne widget ekle…", "Add desktop widgets…", "إضافة أدوات إلى سطح المكتب…"), "IconApps");
         desktopWidgets.Click += (_, _) => ShowDesktopWidgetGallery();
         widgetsMenu.Items.Add(desktopWidgets);

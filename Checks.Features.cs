@@ -4,7 +4,6 @@ using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Dockhaven.DesktopWidgets;
-using Dockhaven.Files;
 
 namespace Dockhaven;
 
@@ -18,28 +17,8 @@ internal static partial class Checks
         return false;
     }
 
-    private static async Task CheckFiles(App app, TextWriter log)
-    {
-        var folder = Path.Combine(App.DataDirectory, "files-smoke");
-        Directory.CreateDirectory(folder);
-        var file = Path.Combine(folder, "smoke.txt");
-        File.WriteAllText(file, "Dockhaven");
-        File.WriteAllText(Path.Combine(folder, "second.txt"), "Second preview");
-        app.ShowFiles(folder);
-        var files = app.Windows.OfType<FilesWindow>().Single();
-        await WaitFor(() => HasText(files, "smoke.txt"), 15);
-        if (!files.IsVisible || !files.Title.Contains("files-smoke", StringComparison.OrdinalIgnoreCase) ||
-            !HasText(files, "smoke.txt"))
-            throw new InvalidOperationException($"Files did not list the test folder: {files.Title}");
-        await CheckFilesPreview(app, files, folder, log);
-        files.Close();
-        log.WriteLine("PASS Files opened from the compact dock's entry point and listed a real test file.");
-    }
-
     private static async Task CheckMigratedFeatures(App app, TextWriter log)
     {
-        await CheckFiles(app, log);
-
         if (app.FeaturePreferences.Save(app.FeaturePreferences.Current with { Language = Models.AppLanguage.English, HideDesktopIcons = false }) is { } seedError)
             throw new InvalidOperationException(seedError);
         app.Change(() => { app.Prefs.Arabic = true; app.Prefs.AdvancedDock = true; });

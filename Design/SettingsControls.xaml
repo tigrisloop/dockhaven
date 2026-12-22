@@ -225,7 +225,7 @@
             </Setter.Value>
         </Setter>
     </Style>
-    <!-- Glass controls: every plain button, check box and drop-down in Settings and Files wears the frosted look. -->
+    <!-- Glass controls: every plain button, check box and drop-down in Settings wears the frosted look. -->
     <SolidColorBrush x:Key="GlassFill" Color="#16FFFFFF" />
     <SolidColorBrush x:Key="GlassFillHover" Color="#26FFFFFF" />
     <SolidColorBrush x:Key="GlassFillPressed" Color="#34FFFFFF" />

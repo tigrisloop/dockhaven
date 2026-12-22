@@ -1,6 +1,5 @@
 using System.IO;
 using System.Windows;
-using Dockhaven.Files;
 using Dockhaven.Models;
 using Dockhaven.Services;
 using Dockhaven.Services.Widgets;
@@ -71,15 +70,6 @@ public partial class App
     }
     public bool SoftwareRendering => System.Windows.Media.RenderOptions.ProcessRenderMode == System.Windows.Interop.RenderMode.SoftwareOnly;
     public static bool Shadows => Current is not App { SoftwareRendering: true };
-
-    internal void ShowFiles(string? path = null) => FilesWindow.Open(path);
-
-    internal void PinFiles(IEnumerable<string> paths)
-    {
-        if (_featureDock is not null) { _featureDock.PinToDock(paths); return; }
-        if (_docks.Values.FirstOrDefault() is { } dock)
-            foreach (var path in paths) dock.PinTarget(path);
-    }
 
     internal void PinSearchResult(string path, string title)
     {

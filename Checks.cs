@@ -94,7 +94,6 @@ internal static partial class Checks
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "compatibility")
         {
             await CheckFileTransfers(log);
-            await CheckFiles(app, log);
             var timeFormatSettings = new SettingsWindow(app.FeaturePreferences);
             timeFormatSettings.Show();
             try { await CheckTimeFormatFocus(timeFormatSettings, log); }
