@@ -194,7 +194,7 @@ internal sealed partial class DockParticleEffect
             if (_light) body = EffectRaster.Mix(body, 0xE08A4A, 0.35f);
             // Shadow on the ground of the pond.
             Skin(shape, spine, side, 0, Bones - 1, half, new(3, 5));
-            _raster.Fill(shape, 0x02101C, 0.24f);
+            _raster.Fill(shape, 0x02101C, _light ? 0.1f : 0.24f);      // grey smears on a light dock otherwise
             // Fins: a pair behind the head that paddle, and the split tail.
             var finned = EffectRaster.Mix(body, patch, 0.25f);
             for (var hand = -1; hand <= 1; hand += 2)
