@@ -49,8 +49,8 @@ The numbers above came from a quiet test setup. With his settings (flip clock wi
 | After, clock and rings off | 0.8% | | |
 | After, final build, 28 to 48 s after start | 4.5% | 3.1% | 0.2% |
 
-- **Shadow.** A `DropShadowEffect` on `DockSurface` made WPF blur the whole 3440 px dock again for each frame of the clock's flip, up to 240 a second. `Controls/SurfaceShadow.cs` draws it once and caches it. Never put an Effect on something that contains a clock or a ring.
+- **Shadow.** A `DropShadowEffect` on `DockSurface` made WPF blur the whole 3440 px dock again for each frame of the clock's flip (WPF follows the screen's rate, 240 Hz here; the frames themselves were not counted). `Controls/SurfaceShadow.cs` draws it once and caches it. Never put an Effect on something that contains a clock or a ring.
 - **Live glass** copied the dock itself (61 of 61 looks were "changed" while the clock ran, 0 of 60 with it off). See `ScreenGlass.Behind`. A window that changes ten times a second behind the dock costs about 10% of a core on a background thread; one that stands still about nothing.
 - **nvidia-smi** took 47 ms of processor time every two seconds in a process of its own, so no measurement of Dockhaven showed it. `Services/NvidiaMemory.cs` asks the driver library in microseconds.
 - **Memory.** 330 s with his settings and 60 windows opened and closed: private bytes 313 MB before, about 400 MB during, 306 MB after; managed heap 21.5 MB before and 21.3 MB after; GDI 94 to 90, USER 62 to 61. The old build went from 122 to 173 GDI objects in ten minutes. A run of several hours is still to be done.
-- What is left is mostly the flip clock: its animation follows the screen's rate. `Timeline.SetDesiredFrameRate(animation, 30)` in `ClockLookView.FlipCell` would halve it again.
+- What is left is mostly the flip clock: its animation follows the screen's rate. `Timeline.SetDesiredFrameRate(animation, 30)` in `ClockLookView.FlipCell` should lower it further (not tried).
