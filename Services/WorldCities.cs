@@ -24,12 +24,24 @@ internal static class WorldCities
     }
 
     private sealed record Place(int Id, string Name, string Country, string Zone, string Arabic, string Region, string RegionArabic,
-        string AsciiFold, string ArabicFold, string RegionFold, string RegionArabicFold);
+        string AsciiFold, string PlainFold, string ArabicFold, string RegionFold, string RegionArabicFold);
 
     private static readonly Regex GeoKey = new(@"^g(\d{1,9})$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
     private static readonly Regex Article = new(@"(^|[ \-])ال(?=[^ \-])", RegexOptions.Compiled | RegexOptions.CultureInvariant);
     private static readonly Lazy<(Place[] All, Dictionary<int, Place> ById)> Data = new(() => Load(OpenData()));
     private static readonly Dictionary<(string Code, string Language), string> Countries = [];
+
+    // Zones that Windows (build 26200) does not know or keeps on old rules, each with one it has right. Checked against the
+    // IANA data 2026f; Cuba stays out, as it skips one winter only and Windows is right again from March 2027.
+    private static readonly Dictionary<string, string> CurrentZones = new()
+    {
+        ["America/Ciudad_Juarez"] = "America/Denver", ["America/Ojinaga"] = "America/Chicago", ["America/Chihuahua"] = "America/Mexico_City",
+        ["America/Coyhaique"] = "America/Punta_Arenas", ["America/Scoresbysund"] = "America/Nuuk",
+        ["America/Vancouver"] = "America/Phoenix", ["America/Edmonton"] = "America/Regina", ["America/Yellowknife"] = "America/Regina",
+        ["America/Inuvik"] = "America/Regina", ["America/Winnipeg"] = "America/Panama", ["America/Rainy_River"] = "America/Panama",
+        ["Africa/Casablanca"] = "Africa/Abidjan", ["Africa/El_Aaiun"] = "Africa/Abidjan",
+        ["Asia/Almaty"] = "Asia/Tashkent", ["Asia/Qostanay"] = "Asia/Tashkent", ["Asia/Urumqi"] = "Asia/Dhaka", ["Asia/Kashgar"] = "Asia/Dhaka"
+    };
 
     // The 16 favourites are in the list too (under its own spelling: "New York City"); by number they show once, under the old key.
     private static readonly Dictionary<string, (int Id, string Country)> CuratedPlaces = new()
@@ -58,9 +70,10 @@ internal static class WorldCities
         if (key.StartsWith("o|", StringComparison.Ordinal))
         {
             var part = key.Split('|');
+            var zone = part.Length == 5 ? CurrentZones.GetValueOrDefault(part[1], part[1]) : "";   // the key keeps the real zone
             return part.Length == 5 && part[2].Length is 0 or 2 && part[4].Length is > 0 and <= 80 && part[3].Length <= 80
-                && !part[3].Concat(part[4]).Any(char.IsControl) && TimeZoneInfo.TryFindSystemTimeZoneById(part[1], out _)
-                ? new City(key, part[4], part[4], part[4], part[1], part[2], part[3], part[3]) : null;
+                && !part[3].Concat(part[4]).Any(char.IsControl) && TimeZoneInfo.TryFindSystemTimeZoneById(zone, out _)
+                ? new City(key, part[4], part[4], part[4], zone, part[2], part[3], part[3]) : null;
         }
         if (!GeoKey.IsMatch(key)) return null;
         var id = int.Parse(key.AsSpan(1), CultureInfo.InvariantCulture);
@@ -91,6 +104,7 @@ internal static class WorldCities
         var typed = (query ?? "").Trim();
         if (typed.Length is < 2 or > 60 || limit < 1) return ([], false);
         var latin = Fold(typed);
+        var plain = latin.Replace("'", "");
         var arabic = FoldArabic(typed);
         var (countries, named) = MatchingCountries(latin, arabic);
         var found = new List<(int Rank, int Order, City City)>();
@@ -98,7 +112,7 @@ internal static class WorldCities
         for (var i = 0; i < places.Length; i++)
         {
             var place = places[i];
-            var name = Math.Min(Score(place.AsciiFold, latin), Score(place.ArabicFold, arabic));
+            var name = Math.Min(Math.Min(Score(place.AsciiFold, latin), Score(place.PlainFold, plain)), Score(place.ArabicFold, arabic));
             // A favourite also answers to its own names ("Londra", "نيويورك") and goes first in its group.
             var favourite = CuratedIds.Value.TryGetValue(place.Id, out var curated);
             if (favourite)
@@ -203,7 +217,7 @@ internal static class WorldCities
     private static City ToCity(Place place) => new("g" + place.Id.ToString(CultureInfo.InvariantCulture), place.Name, place.Name,
         place.Arabic.Length > 0 ? place.Arabic : place.Name, place.Zone, place.Country, place.Region, place.RegionArabic);
 
-    /// <summary>Lower case without accents: "São Paulo" and "sao paulo" are the same word.</summary>
+    /// <summary>Lower case without accents, hyphens as spaces, one kind of apostrophe: "São Paulo" and "sao paulo" are the same word.</summary>
     internal static string Fold(string text)
     {
         var decomposed = text.Normalize(NormalizationForm.FormD);
@@ -211,7 +225,7 @@ internal static class WorldCities
         foreach (var c in decomposed)
         {
             if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark) continue;
-            result.Append(c switch { 'ı' or 'İ' => 'i', 'ß' => 's', 'ø' or 'Ø' => 'o', 'đ' or 'Đ' => 'd', 'ł' or 'Ł' => 'l', _ => char.ToLowerInvariant(c) });
+            result.Append(c switch { 'ı' or 'İ' => 'i', 'ß' => 's', 'ø' or 'Ø' => 'o', 'đ' or 'Đ' => 'd', 'ł' or 'Ł' => 'l', '-' => ' ', '’' or '‘' or 'ʼ' or 'ʻ' or '`' => '\'', _ => char.ToLowerInvariant(c) });
         }
         return result.ToString();
     }
@@ -235,7 +249,9 @@ internal static class WorldCities
             var f = line.Split('\t');
             if (f.Length < 9 || !int.TryParse(f[0], NumberStyles.None, CultureInfo.InvariantCulture, out var id) || f[1].Length == 0 || f[4].Length == 0) continue;
             if (!regions.TryGetValue((f[7], f[8]), out var region)) regions[(f[7], f[8])] = region = (f[7], f[8], Fold(f[7]), FoldArabic(f[8]));
-            places.Add(new Place(id, f[1], f[3], f[4], f[6], region.Name, region.Arabic, Fold(f[2]), FoldArabic(f[6]), region.Fold, region.ArabicFold));
+            // The list's ASCII names spell "Köln" as "Koeln" and "Üsküdar" as "UEskuedar", so the real name is matched too (without apostrophes: "Xian").
+            var (ascii, plain) = (Fold(f[2]), Fold(f[1]).Replace("'", ""));
+            places.Add(new Place(id, f[1], f[3], CurrentZones.GetValueOrDefault(f[4], f[4]), f[6], region.Name, region.Arabic, ascii, plain == ascii ? ascii : plain, FoldArabic(f[6]), region.Fold, region.ArabicFold));
         }
         var all = places.ToArray();
         return (all, all.GroupBy(place => place.Id).ToDictionary(group => group.Key, group => group.First()));

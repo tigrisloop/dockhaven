@@ -125,7 +125,7 @@ public partial class SettingsWindow
             FillClockStyleExamples();
         }, 1);
         WorldClocksButton.Click += (_, _) => WorldCityDialog.Show(this, UiText.Get("WorldClockSettingsRow"),
-            () => app.FeaturePreferences.Current.WidgetOptions.WorldClocks is { Count: > 0 } chosen ? chosen : Widgets.WorldClockWidget.Defaults,
+            () => Widgets.WorldClockWidget.Chosen(app.FeaturePreferences.Current.WidgetOptions),
             keys =>
             {
                 var features = app.FeaturePreferences;

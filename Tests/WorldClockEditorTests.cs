@@ -80,6 +80,73 @@ public class WorldClockEditorTests : IDisposable
         Assert.Contains("العراق", WorldCities.Describe(WorldCities.Resolve("g99608")!.Value));
     }
 
+    [Theory] // the list's ASCII column says "Koeln", "UEskuedar", "GJong GJa"; people type the real name, or it without accents and signs
+    [InlineData("Köln", "g2886242")]
+    [InlineData("koln", "g2886242")]
+    [InlineData("Koeln", "g2886242")]
+    [InlineData("Üsküdar", "g738329")]
+    [InlineData("uskudar", "g738329")]
+    [InlineData("Zurich", "g2657896")]
+    [InlineData("Xian", "g1790630")]
+    [InlineData("Xi’an", "g1790630")]
+    [InlineData("Taif", "g107968")]
+    [InlineData("al amarah", "g99608")]
+    [InlineData("Saint Denis", "g935264")]
+    [InlineData("port au prince", "g3718426")]
+    [InlineData("L’Aquila", "g3175121")]
+    [InlineData("aquila", "g3175121")]
+    public void SpellingSignsDoNotMatter(string query, string key) =>
+        Assert.Contains(WorldCities.Search(query, 5), city => city.Key == key);
+
+    [Theory]
+    [InlineData("guinea bissau", "GW")]
+    [InlineData("Cote d'Ivoire", "CI")]
+    public void SignsInCountryNamesDoNotMatter(string query, string country) =>
+        Assert.Contains(WorldCities.Search(query, 5), city => city.Country == country);
+
+    [Fact]
+    public void EveryPlaceInTheListHasATimeZoneThisWindowsKnows()
+    {
+        using var data = new System.IO.StreamReader(new System.IO.Compression.GZipStream(
+            typeof(WorldCities).Assembly.GetManifestResourceStream("world-cities.tsv.gz")!, System.IO.Compression.CompressionMode.Decompress));
+        var ids = data.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.Split('\t')).GroupBy(f => f[4]).Select(zone => "g" + zone.First()[0]);
+        Assert.Equal([], ids.Where(id => WorldCities.TimeIn(WorldCities.Resolve(id)!.Value.Zone, DateTimeOffset.UtcNow) is null));
+    }
+
+    [Theory] // Windows does not know the zone or has its old rules; the hours are from IANA 2026f
+    [InlineData("America/Ciudad_Juarez", -7, -6)]
+    [InlineData("America/Ojinaga", -6, -5)]
+    [InlineData("America/Chihuahua", -6, -6)]
+    [InlineData("America/Coyhaique", -3, -3)]
+    [InlineData("America/Scoresbysund", -2, -1)]
+    [InlineData("America/Vancouver", -7, -7)]
+    [InlineData("America/Edmonton", -6, -6)]
+    [InlineData("America/Yellowknife", -6, -6)]
+    [InlineData("America/Inuvik", -6, -6)]
+    [InlineData("America/Winnipeg", -5, -5)]
+    [InlineData("America/Rainy_River", -5, -5)]
+    [InlineData("Africa/Casablanca", 0, 0)]
+    [InlineData("Africa/El_Aaiun", 0, 0)]
+    [InlineData("Asia/Almaty", 5, 5)]
+    [InlineData("Asia/Qostanay", 5, 5)]
+    [InlineData("Asia/Urumqi", 6, 6)]
+    [InlineData("Asia/Kashgar", 6, 6)]
+    public void ZonesWindowsHasWrongAreCorrected(string zone, int winter, int summer)
+    {
+        var place = WorldCities.Resolve($"o|{zone}|||Somewhere")!.Value;
+        Assert.Contains(zone, place.Key);
+        foreach (var (now, hours) in new[] { (new DateTimeOffset(2026, 12, 22, 12, 0, 0, TimeSpan.Zero), winter), (new DateTimeOffset(2027, 7, 15, 12, 0, 0, TimeSpan.Zero), summer) })
+            Assert.Equal(now.DateTime.AddHours(hours), WorldCities.TimeIn(place.Zone, now));
+    }
+
+    [Fact]
+    public void SavedCitiesThatNoLongerResolveTakeNoPlaceInTheList()
+    {
+        Assert.Equal(["london", "g99608"], WorldClockWidget.Chosen(WidgetSettings.Default with { WorldClocks = ["garbage", "london", "g99608"] }));
+        Assert.Equal(WorldClockWidget.Defaults, WorldClockWidget.Chosen(WidgetSettings.Default with { WorldClocks = ["garbage"] }));
+        Assert.Equal(WorldClockWidget.Defaults, WorldClockWidget.Chosen(WidgetSettings.Default with { WorldClocks = null }));
+    }
+
     [Theory] // fixed "here" (UTC) so the answers do not depend on the PC
     [InlineData("Europe/London", 1, "±0")]
     [InlineData("Europe/London", 7, "+1")]

@@ -77,10 +77,16 @@ public sealed class WorldClockWidget : DockWidget
         _timer.Start();
     }
 
+    /// <summary>The saved cities that still resolve; the defaults when there are none.</summary>
+    internal static List<string> Chosen(WidgetSettings settings)
+    {
+        var keys = (settings.WorldClocks ?? []).Where(k => WorldCities.Resolve(k) is not null).Take(MaxCities).ToList();
+        return keys.Count > 0 ? keys : Defaults.ToList();
+    }
+
     public override void ApplySettings(WidgetSettings settings)
     {
-        var keys = settings.WorldClocks is { Count: > 0 } chosen ? chosen.Where(k => WorldCities.Resolve(k) is not null).Take(MaxCities).ToList() : Defaults.ToList();
-        if (keys.Count == 0) keys = Defaults.ToList();
+        var keys = Chosen(settings);
         if (keys.SequenceEqual(_keys)) return;
         _keys = keys;
         Render();

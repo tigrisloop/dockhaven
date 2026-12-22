@@ -147,4 +147,4 @@ Not verified (manual sheet for Abbas): run the setup in light mode and in dark m
 
 ## World clock and flip clock (2026-12-22)
 - Flip clock shows 08:55 instead of an empty first card; the spoken time is unchanged.
-- World clock: search by city, region or country, online fallback (Open-Meteo), reorder and remove, same editor in Settings. Not verified: a real online search and clicking through the card and dialogs on the running app (checked with a fake online source and off-screen renders).
+- World clock: search by city, region or country, online fallback (Open-Meteo), reorder and remove, same editor in Settings. Real names and names without signs both match ("Köln", "koln", "Saint Denis"). 17 time zones that Windows does not know or still has on old rules (Vancouver, Almaty, Casablanca...) are corrected inside the app. Not verified: clicking through the card and dialogs on the running app (checked with off-screen renders; the online search was tried for real, Arabic input included). Known limits: Havana is one hour behind until 14 March 2027 (Windows has the old rule); old names such as "Kiev" and two-character Chinese or Japanese names are not found.
