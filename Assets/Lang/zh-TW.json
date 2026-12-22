@@ -18,7 +18,6 @@
  "DockEffectOff": "關閉",
  "DockEffectSnow": "雪",
  "DockEffectFireworks": "煙火",
- "DockEffectHelp": "當擴充座可見時，效果就會播放。在 Dockhaven 和 Windows 中啟用動畫，並關閉低記憶體模式。",
  "DockEffectRays": "射線",
  "DockEffectRain": "雨",
  "DockEffectConfetti": "五彩紙屑",
@@ -1967,5 +1966,17 @@
  "WinEffBlinds": "百葉簾",
  "WinEffShutter": "快門",
  "WinEffShatter": "粉碎",
- "WinEffTv": "舊電視"
+ "WinEffTv": "舊電視",
+ "DockEffectLava": "熔岩燈",
+ "DockEffectConstellations": "星座",
+ "DockEffectKoi": "錦鯉魚",
+ "DockEffectJellyfish": "水母",
+ "DockEffectInk": "墨水在水中",
+ "DockEffectNeon": "霓虹燈網格",
+ "DockEffectDandelions": "蒲公英種子",
+ "DockEffectFire": "火焰",
+ "DockEffectSoap": "皂膜",
+ "DockEffectCity": "城市的夜晚",
+ "DockEffectPlanes": "紙飛機",
+ "EffectsPauseHelp": "Effects play while the dock is visible.他們需要在 Dockhaven 和 Windows 中開啟動畫，並且在省電模式開啟時暫停。"
 }

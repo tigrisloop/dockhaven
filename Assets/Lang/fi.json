@@ -18,7 +18,6 @@
  "DockEffectOff": "Pois päältä",
  "DockEffectSnow": "Lunta",
  "DockEffectFireworks": "ilotulitus",
- "DockEffectHelp": "Tehosteet toistuvat, kun telakka on näkyvissä. Ota animaatiot käyttöön Dockhaven:ssä ja Windowsissa ja poista muistin vähäinen tila käytöstä.",
  "DockEffectRays": "Säteet",
  "DockEffectRain": "Sade",
  "DockEffectConfetti": "Konfetti",
@@ -1980,5 +1979,17 @@
  "WinEffBlinds": "Sälekaihtimet",
  "WinEffShutter": "Suljin",
  "WinEffShatter": "Murtua",
- "WinEffTv": "Vanha tv"
+ "WinEffTv": "Vanha tv",
+ "DockEffectLava": "Laava lamppu",
+ "DockEffectConstellations": "Tähtikuvioita",
+ "DockEffectKoi": "Koi kala",
+ "DockEffectJellyfish": "Meduusat",
+ "DockEffectInk": "Muste vedessä",
+ "DockEffectNeon": "Neon verkko",
+ "DockEffectDandelions": "Voikukan siemenet",
+ "DockEffectFire": "Liekit",
+ "DockEffectSoap": "Saippuakalvo",
+ "DockEffectCity": "Kaupunki yöllä",
+ "DockEffectPlanes": "Paperiset lentokoneet",
+ "EffectsPauseHelp": "Tehosteet toistuvat, kun telakka on näkyvissä. He tarvitsevat animaatioita ollakseen päällä Dockhaven:ssä ja Windowsissa, ja ne pysähtyvät, kun virransäästö on päällä."
 }

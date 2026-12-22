@@ -18,7 +18,6 @@
  "DockEffectOff": "ปิด",
  "DockEffectSnow": "หิมะ",
  "DockEffectFireworks": "ดอกไม้ไฟ",
- "DockEffectHelp": "เอฟเฟกต์จะเล่นในขณะที่มองเห็นท่าเรือ เปิดใช้งานภาพเคลื่อนไหวใน Dockhaven และ Windows และปิดโหมด Low Memory",
  "DockEffectRays": "รังสี",
  "DockEffectRain": "ฝน",
  "DockEffectConfetti": "ลูกปา",
@@ -1967,5 +1966,17 @@
  "WinEffBlinds": "มู่ลี่ปรับแสง",
  "WinEffShutter": "ชัตเตอร์",
  "WinEffShatter": "แตกสลาย",
- "WinEffTv": "ทีวีเก่า"
+ "WinEffTv": "ทีวีเก่า",
+ "DockEffectLava": "โคมไฟลาวา",
+ "DockEffectConstellations": "กลุ่มดาว",
+ "DockEffectKoi": "ปลาคราฟ",
+ "DockEffectJellyfish": "แมงกะพรุน",
+ "DockEffectInk": "หมึกในน้ำ",
+ "DockEffectNeon": "ตารางนีออน",
+ "DockEffectDandelions": "เมล็ดดอกแดนดิไลอัน",
+ "DockEffectFire": "เปลวไฟ",
+ "DockEffectSoap": "ฟิล์มสบู่",
+ "DockEffectCity": "เมืองในเวลากลางคืน",
+ "DockEffectPlanes": "เครื่องบินกระดาษ",
+ "EffectsPauseHelp": "เอฟเฟกต์จะเล่นในขณะที่มองเห็นท่าเรือ พวกเขาจำเป็นต้องเปิดภาพเคลื่อนไหวใน Dockhaven และใน Windows และจะหยุดชั่วคราวในขณะที่เปิดโหมดประหยัดแบตเตอรี่"
 }

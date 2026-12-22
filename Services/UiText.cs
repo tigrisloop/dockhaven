@@ -129,7 +129,6 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["DockEffectOff"] = "Off",
             ["DockEffectSnow"] = "Snow",
             ["DockEffectFireworks"] = "Fireworks",
-            ["DockEffectHelp"] = "Effects play while the dock is visible. Enable animations in Dockhaven and Windows, and turn off Low Memory mode.",
             ["DockEffectRays"] = "Rays",
             ["DockEffectRain"] = "Rain",
             ["DockEffectConfetti"] = "Confetti",
@@ -1787,7 +1786,19 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["WinEffBlinds"] = "Venetian blinds",
             ["WinEffShutter"] = "Shutter",
             ["WinEffShatter"] = "Shatter",
-            ["WinEffTv"] = "Old TV"
+            ["WinEffTv"] = "Old TV",
+            ["DockEffectLava"] = "Lava lamp",
+            ["DockEffectConstellations"] = "Constellations",
+            ["DockEffectKoi"] = "Koi fish",
+            ["DockEffectJellyfish"] = "Jellyfish",
+            ["DockEffectInk"] = "Ink in water",
+            ["DockEffectNeon"] = "Neon grid",
+            ["DockEffectDandelions"] = "Dandelion seeds",
+            ["DockEffectFire"] = "Flames",
+            ["DockEffectSoap"] = "Soap film",
+            ["DockEffectCity"] = "City at night",
+            ["DockEffectPlanes"] = "Paper planes",
+            ["EffectsPauseHelp"] = "Effects play while the dock is visible. They need animations to be on in Dockhaven and in Windows, and they pause while the battery saver is on."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

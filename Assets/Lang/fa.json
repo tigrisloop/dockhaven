@@ -20,7 +20,6 @@
  "DockEffectOff": "خاموش",
  "DockEffectSnow": "برف",
  "DockEffectFireworks": "آتش بازی",
- "DockEffectHelp": "افکت ها در حالی پخش می شوند که داک قابل مشاهده است. انیمیشن ها را در Dockhaven و Windows فعال کنید و حالت Low Memory را خاموش کنید.",
  "DockEffectRays": "اشعه ها",
  "DockEffectRain": "باران",
  "DockEffectConfetti": "آبنبات",
@@ -1981,5 +1980,17 @@
  "WinEffBlinds": "پرده ونیزی",
  "WinEffShutter": "شاتر",
  "WinEffShatter": "خرد کردن",
- "WinEffTv": "تلویزیون قدیمی"
+ "WinEffTv": "تلویزیون قدیمی",
+ "DockEffectLava": "لامپ گدازه",
+ "DockEffectConstellations": "صورت های فلکی",
+ "DockEffectKoi": "ماهی کوی",
+ "DockEffectJellyfish": "چتر دریایی",
+ "DockEffectInk": "جوهر در آب",
+ "DockEffectNeon": "شبکه نئون",
+ "DockEffectDandelions": "دانه های قاصدک",
+ "DockEffectFire": "شعله های آتش",
+ "DockEffectSoap": "فیلم صابون",
+ "DockEffectCity": "شهر در شب",
+ "DockEffectPlanes": "هواپیماهای کاغذی",
+ "EffectsPauseHelp": "افکت ها در حالی پخش می شوند که داک قابل مشاهده است. آن‌ها به پویانمایی‌ها نیاز دارند تا در Dockhaven و در ویندوز روشن باشند، و زمانی که بهینه‌ساز باتری روشن است، مکث می‌کنند."
 }

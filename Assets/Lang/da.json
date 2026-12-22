@@ -18,7 +18,6 @@
  "DockEffectOff": "Fra",
  "DockEffectSnow": "Sne",
  "DockEffectFireworks": "Fyrværkeri",
- "DockEffectHelp": "Effekter afspilles, mens docken er synlig. Aktiver animationer i Dockhaven og Windows, og deaktiver tilstanden Lav hukommelse.",
  "DockEffectRays": "Stråler",
  "DockEffectRain": "Regn",
  "DockEffectConfetti": "Konfetti",
@@ -1980,5 +1979,17 @@
  "WinEffBlinds": "persienner",
  "WinEffShutter": "Lukker",
  "WinEffShatter": "Splint",
- "WinEffTv": "Gammelt TV"
+ "WinEffTv": "Gammelt TV",
+ "DockEffectLava": "Lava lampe",
+ "DockEffectConstellations": "Konstellationer",
+ "DockEffectKoi": "Koi fisk",
+ "DockEffectJellyfish": "Vandmænd",
+ "DockEffectInk": "Blæk i vand",
+ "DockEffectNeon": "Neon gitter",
+ "DockEffectDandelions": "Mælkebøttefrø",
+ "DockEffectFire": "Flammer",
+ "DockEffectSoap": "Sæbefilm",
+ "DockEffectCity": "By om natten",
+ "DockEffectPlanes": "Papir fly",
+ "EffectsPauseHelp": "Effekter afspilles, mens docken er synlig. De har brug for animationer for at være tændt i Dockhaven og i Windows, og de holder pause, mens batterispareren er slået til."
 }

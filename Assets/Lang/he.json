@@ -18,7 +18,6 @@
  "DockEffectOff": "כבוי",
  "DockEffectSnow": "שלג",
  "DockEffectFireworks": "זיקוקים",
- "DockEffectHelp": "אפקטים פועלים בזמן שהרציף גלוי. הפעל אנימציות ב-Dockhaven וב-Windows, וכבה את מצב זיכרון נמוך.",
  "DockEffectRays": "קרניים",
  "DockEffectRain": "גשם",
  "DockEffectConfetti": "קונפטי",
@@ -1991,5 +1990,17 @@
  "WinEffBlinds": "וילונות ונציאניים",
  "WinEffShutter": "תריס",
  "WinEffShatter": "נפץ",
- "WinEffTv": "טלוויזיה ישנה"
+ "WinEffTv": "טלוויזיה ישנה",
+ "DockEffectLava": "מנורת לבה",
+ "DockEffectConstellations": "קבוצות כוכבים",
+ "DockEffectKoi": "דגי קוי",
+ "DockEffectJellyfish": "מדוזה",
+ "DockEffectInk": "דיו במים",
+ "DockEffectNeon": "רשת ניאון",
+ "DockEffectDandelions": "זרעי שן הארי",
+ "DockEffectFire": "להבות",
+ "DockEffectSoap": "סרט סבון",
+ "DockEffectCity": "עיר בלילה",
+ "DockEffectPlanes": "מטוסי נייר",
+ "EffectsPauseHelp": "אפקטים פועלים בזמן שהרציף גלוי. הם צריכים להפעיל אנימציות ב-Dockhaven וב-Windows, והם משתהים בזמן שחיסכון הסוללה פועל."
 }

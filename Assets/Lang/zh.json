@@ -20,7 +20,6 @@
  "DockEffectOff": "关闭",
  "DockEffectSnow": "雪",
  "DockEffectFireworks": "烟花",
- "DockEffectHelp": "当扩展坞可见时，效果就会播放。在 Dockhaven 和 Windows 中启用动画，并关闭低内存模式。",
  "DockEffectRays": "射线",
  "DockEffectRain": "雨",
  "DockEffectConfetti": "五彩纸屑",
@@ -1968,5 +1967,17 @@
  "WinEffBlinds": "百叶帘",
  "WinEffShutter": "快门",
  "WinEffShatter": "粉碎",
- "WinEffTv": "旧电视"
+ "WinEffTv": "旧电视",
+ "DockEffectLava": "熔岩灯",
+ "DockEffectConstellations": "星座",
+ "DockEffectKoi": "锦鲤鱼",
+ "DockEffectJellyfish": "水母",
+ "DockEffectInk": "墨水在水中",
+ "DockEffectNeon": "霓虹灯网格",
+ "DockEffectDandelions": "蒲公英种子",
+ "DockEffectFire": "火焰",
+ "DockEffectSoap": "皂膜",
+ "DockEffectCity": "城市的夜晚",
+ "DockEffectPlanes": "纸飞机",
+ "EffectsPauseHelp": "当扩展坞可见时，效果就会播放。他们需要在 Dockhaven 和 Windows 中打开动画，并且在省电模式打开时暂停。"
 }

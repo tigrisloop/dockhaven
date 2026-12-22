@@ -646,7 +646,6 @@
   "DockEffectOff": "إيقاف",
   "DockEffectSnow": "ثلج",
   "DockEffectFireworks": "ألعاب نارية",
-  "DockEffectHelp": "تعمل المؤثرات عندما يكون الشريط ظاهراً. فعّل الحركات في Dockhaven وWindows وأوقف وضع الذاكرة المنخفضة.",
   "DockEffectRays": "أشعّة ضوء",
   "DockEffectRain": "مطر",
   "DockEffectConfetti": "قصاصات ملوّنة",
@@ -1975,5 +1974,17 @@
   "WinEffBlinds": "ستائر معدنية",
   "WinEffShutter": "مصراع",
   "WinEffShatter": "تحطّم",
-  "WinEffTv": "تلفاز قديم"
+  "WinEffTv": "تلفاز قديم",
+  "DockEffectLava": "مصباح الحمم",
+  "DockEffectConstellations": "كوكبات النجوم",
+  "DockEffectKoi": "أسماك الكوي",
+  "DockEffectJellyfish": "قناديل البحر",
+  "DockEffectInk": "حبر في الماء",
+  "DockEffectNeon": "شبكة النيون",
+  "DockEffectDandelions": "بذور الهندباء",
+  "DockEffectFire": "ألسنة اللهب",
+  "DockEffectSoap": "غشاء الصابون",
+  "DockEffectCity": "المدينة ليلاً",
+  "DockEffectPlanes": "طائرات ورقية",
+  "EffectsPauseHelp": "تعمل المؤثرات عندما يكون الشريط ظاهراً. يجب أن تكون الحركات مفعّلة في Dockhaven وفي Windows، وتتوقف أثناء تشغيل موفّر البطارية."
 }

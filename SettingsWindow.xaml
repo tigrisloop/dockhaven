@@ -490,7 +490,7 @@
                                         BorderBrush="{DynamicResource DockBorderMaterial}" BorderThickness="0.5" IsHitTestVisible="False">
                                     <local:EffectsLayer x:Name="DockEffectPreview" />
                                 </Border>
-                                <TextBlock Text="{local:Loc DockEffectHelp}" Foreground="{DynamicResource TextSecondary}"
+                                <TextBlock Text="{local:Loc EffectsPauseHelp}" Foreground="{DynamicResource TextSecondary}"
                                            TextWrapping="Wrap" Margin="0,6,0,0" FontSize="{StaticResource TextSizeCaption}" />
                             </StackPanel></Border>
                             <Border Style="{StaticResource SettingsChoiceRow}"><StackPanel>

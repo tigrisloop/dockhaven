@@ -20,7 +20,6 @@
  "DockEffectOff": "Выкл.",
  "DockEffectSnow": "Снег",
  "DockEffectFireworks": "Фейерверк",
- "DockEffectHelp": "Эффекты воспроизводятся, пока док виден. Включите анимацию в Dockhaven и Windows и отключите режим нехватки памяти.",
  "DockEffectRays": "Лучи",
  "DockEffectRain": "Дождь",
  "DockEffectConfetti": "Конфетти",
@@ -2010,5 +2009,17 @@
  "WinEffBlinds": "жалюзи",
  "WinEffShutter": "Затвор",
  "WinEffShatter": "Разбить",
- "WinEffTv": "Старый телевизор"
+ "WinEffTv": "Старый телевизор",
+ "DockEffectLava": "Лавовая лампа",
+ "DockEffectConstellations": "Созвездия",
+ "DockEffectKoi": "Рыба кои",
+ "DockEffectJellyfish": "Медуза",
+ "DockEffectInk": "Чернила в воде",
+ "DockEffectNeon": "Неоновая сетка",
+ "DockEffectDandelions": "Семена одуванчика",
+ "DockEffectFire": "Пламя",
+ "DockEffectSoap": "Мыльная пленка",
+ "DockEffectCity": "Город ночью",
+ "DockEffectPlanes": "Бумажные самолетики",
+ "EffectsPauseHelp": "Эффекты воспроизводятся, пока док-станция видна. Им нужно, чтобы анимация была включена в Dockhaven и в Windows, и они приостанавливаются, пока включена функция экономии заряда батареи."
 }

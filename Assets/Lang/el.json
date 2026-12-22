@@ -18,7 +18,6 @@
  "DockEffectOff": "Απενεργοποίηση",
  "DockEffectSnow": "χιόνι",
  "DockEffectFireworks": "πυροτεχνήματα",
- "DockEffectHelp": "Τα εφέ αναπαράγονται ενώ η βάση είναι ορατή. Ενεργοποιήστε τα κινούμενα σχέδια σε Dockhaven και Windows και απενεργοποιήστε τη λειτουργία χαμηλής μνήμης.",
  "DockEffectRays": "Ακτίνες",
  "DockEffectRain": "Βροχή",
  "DockEffectConfetti": "Κομφετί",
@@ -1980,5 +1979,17 @@
  "WinEffBlinds": "Βενετσιάνικα στόρια",
  "WinEffShutter": "Κλείστρο",
  "WinEffShatter": "Θραύση",
- "WinEffTv": "Παλιά τηλεόραση"
+ "WinEffTv": "Παλιά τηλεόραση",
+ "DockEffectLava": "Λάμπα λάβας",
+ "DockEffectConstellations": "Αστερισμοί",
+ "DockEffectKoi": "Ψάρια Koi",
+ "DockEffectJellyfish": "Μέδουσες",
+ "DockEffectInk": "Μελάνι σε νερό",
+ "DockEffectNeon": "Πλέγμα νέον",
+ "DockEffectDandelions": "Σπόροι πικραλίδας",
+ "DockEffectFire": "Φλόγες",
+ "DockEffectSoap": "Σαπουνάδα μεμβράνης",
+ "DockEffectCity": "Πόλη τη νύχτα",
+ "DockEffectPlanes": "Χάρτινα αεροπλάνα",
+ "EffectsPauseHelp": "Τα εφέ αναπαράγονται ενώ η βάση είναι ορατή. Χρειάζονται κινούμενα σχέδια για να είναι ενεργοποιημένα στο Dockhaven και στα Windows και διακόπτουν παύση όσο είναι ενεργοποιημένη η εξοικονόμηση μπαταρίας."
 }

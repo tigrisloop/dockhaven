@@ -18,7 +18,6 @@
  "DockEffectOff": "Oprit",
  "DockEffectSnow": "Zăpadă",
  "DockEffectFireworks": "Artificii",
- "DockEffectHelp": "Efectele sunt difuzate în timp ce dock-ul este vizibil. Activați animațiile în Dockhaven și Windows și dezactivați modul Memorie redusă.",
  "DockEffectRays": "Raze",
  "DockEffectRain": "ploaie",
  "DockEffectConfetti": "Confetti",
@@ -1994,5 +1993,17 @@
  "WinEffBlinds": "Jaluzele venețiene",
  "WinEffShutter": "Obturator",
  "WinEffShatter": "Fărâmă",
- "WinEffTv": "televizor vechi"
+ "WinEffTv": "televizor vechi",
+ "DockEffectLava": "Lampă de lavă",
+ "DockEffectConstellations": "Constelații",
+ "DockEffectKoi": "Pește Koi",
+ "DockEffectJellyfish": "meduze",
+ "DockEffectInk": "Cerneală în apă",
+ "DockEffectNeon": "Grilă de neon",
+ "DockEffectDandelions": "Seminte de papadie",
+ "DockEffectFire": "Flăcări",
+ "DockEffectSoap": "Film de săpun",
+ "DockEffectCity": "Oraș noaptea",
+ "DockEffectPlanes": "Avioane de hârtie",
+ "EffectsPauseHelp": "Efectele sunt difuzate în timp ce dock-ul este vizibil. Au nevoie de animații pentru a fi activate în Dockhaven și în Windows și se întrerup în timp ce economisirea bateriei este activată."
 }

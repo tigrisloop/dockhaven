@@ -20,7 +20,6 @@
  "DockEffectOff": "बंद",
  "DockEffectSnow": "हिमपात",
  "DockEffectFireworks": "आतिशबाज़ी",
- "DockEffectHelp": "प्रभाव तब चलते हैं जब डॉक दृश्यमान होता है। Dockhaven और विंडोज़ में एनिमेशन सक्षम करें, और लो मेमोरी मोड बंद करें।",
  "DockEffectRays": "किरणें",
  "DockEffectRain": "वर्षा",
  "DockEffectConfetti": "कंफ़ेद्दी",
@@ -1981,5 +1980,17 @@
  "WinEffBlinds": "विनीशियन ब्लाइंड्स",
  "WinEffShutter": "शटर",
  "WinEffShatter": "चकनाचूर",
- "WinEffTv": "पुराना टीवी"
+ "WinEffTv": "पुराना टीवी",
+ "DockEffectLava": "लावा लैंप",
+ "DockEffectConstellations": "नक्षत्र",
+ "DockEffectKoi": "कोई मछली",
+ "DockEffectJellyfish": "जेलिफ़िश",
+ "DockEffectInk": "पानी में स्याही",
+ "DockEffectNeon": "नियॉन ग्रिड",
+ "DockEffectDandelions": "सिंहपर्णी बीज",
+ "DockEffectFire": "लपटें",
+ "DockEffectSoap": "साबुन फिल्म",
+ "DockEffectCity": "रात में शहर",
+ "DockEffectPlanes": "कागज़ के हवाई जहाज़",
+ "EffectsPauseHelp": "प्रभाव तब चलते हैं जब डॉक दृश्यमान होता है। उन्हें Dockhaven और विंडोज़ में एनिमेशन चालू रखने की आवश्यकता होती है, और बैटरी सेवर चालू होने पर वे रुक जाते हैं।"
 }

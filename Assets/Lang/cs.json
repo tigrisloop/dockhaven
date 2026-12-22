@@ -18,7 +18,6 @@
  "DockEffectOff": "Vypnuto",
  "DockEffectSnow": "Sníh",
  "DockEffectFireworks": "ohňostroje",
- "DockEffectHelp": "Efekty se přehrávají, když je viditelný dok. Povolte animace v Dockhaven a Windows a vypněte režim nedostatku paměti.",
  "DockEffectRays": "Paprsky",
  "DockEffectRain": "déšť",
  "DockEffectConfetti": "konfety",
@@ -1994,5 +1993,17 @@
  "WinEffBlinds": "Žaluzie",
  "WinEffShutter": "Závěrka",
  "WinEffShatter": "Rozbít",
- "WinEffTv": "Stará televize"
+ "WinEffTv": "Stará televize",
+ "DockEffectLava": "Lávová lampa",
+ "DockEffectConstellations": "Souhvězdí",
+ "DockEffectKoi": "Koi ryby",
+ "DockEffectJellyfish": "medúzy",
+ "DockEffectInk": "Inkoust ve vodě",
+ "DockEffectNeon": "Neonová mřížka",
+ "DockEffectDandelions": "Semena pampelišky",
+ "DockEffectFire": "Plameny",
+ "DockEffectSoap": "Mýdlový film",
+ "DockEffectCity": "Město v noci",
+ "DockEffectPlanes": "Papírová letadla",
+ "EffectsPauseHelp": "Efekty se přehrávají, když je viditelný dok. Potřebují, aby byly animace zapnuté v Dockhaven a ve Windows, a pozastaví se, když je zapnutý spořič baterie."
 }

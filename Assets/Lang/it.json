@@ -18,7 +18,6 @@
  "DockEffectOff": "Spento",
  "DockEffectSnow": "Neve",
  "DockEffectFireworks": "Fuochi d'artificio",
- "DockEffectHelp": "Gli effetti vengono riprodotti mentre il dock è visibile. Abilita le animazioni in Dockhaven e Windows e disattiva la modalità Memoria insufficiente.",
  "DockEffectRays": "Raggi",
  "DockEffectRain": "Pioggia",
  "DockEffectConfetti": "Coriandoli",
@@ -1980,5 +1979,17 @@
  "WinEffBlinds": "Tende alla veneziana",
  "WinEffShutter": "Otturatore",
  "WinEffShatter": "Frantumare",
- "WinEffTv": "Vecchia televisione"
+ "WinEffTv": "Vecchia televisione",
+ "DockEffectLava": "Lampada lavica",
+ "DockEffectConstellations": "Costellazioni",
+ "DockEffectKoi": "Pesci Koi",
+ "DockEffectJellyfish": "Meduse",
+ "DockEffectInk": "Inchiostro in acqua",
+ "DockEffectNeon": "Griglia al neon",
+ "DockEffectDandelions": "Semi di tarassaco",
+ "DockEffectFire": "Fiamme",
+ "DockEffectSoap": "Pellicola di sapone",
+ "DockEffectCity": "Città di notte",
+ "DockEffectPlanes": "Aerei di carta",
+ "EffectsPauseHelp": "Gli effetti vengono riprodotti mentre il dock è visibile. Hanno bisogno che le animazioni siano attive in Dockhaven e in Windows e vengono messe in pausa mentre è attivo il risparmio energetico."
 }

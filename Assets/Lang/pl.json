@@ -18,7 +18,6 @@
  "DockEffectOff": "Wyłączone",
  "DockEffectSnow": "Śnieg",
  "DockEffectFireworks": "Fajerwerki",
- "DockEffectHelp": "Efekty są odtwarzane, gdy stacja dokująca jest widoczna. Włącz animacje w Dockhaven i Windows oraz wyłącz tryb Mało pamięci.",
  "DockEffectRays": "Promienie",
  "DockEffectRain": "Deszcz",
  "DockEffectConfetti": "Konfetti",
@@ -2008,5 +2007,17 @@
  "WinEffBlinds": "Żaluzje weneckie",
  "WinEffShutter": "Migawka",
  "WinEffShatter": "Rozbić",
- "WinEffTv": "Stary telewizor"
+ "WinEffTv": "Stary telewizor",
+ "DockEffectLava": "Lampa lawowa",
+ "DockEffectConstellations": "Konstelacje",
+ "DockEffectKoi": "Ryba Koi",
+ "DockEffectJellyfish": "Meduza",
+ "DockEffectInk": "Atrament w wodzie",
+ "DockEffectNeon": "Neonowa siatka",
+ "DockEffectDandelions": "Nasiona mniszka lekarskiego",
+ "DockEffectFire": "Płomienie",
+ "DockEffectSoap": "Film mydlany",
+ "DockEffectCity": "Miasto nocą",
+ "DockEffectPlanes": "Papierowe samoloty",
+ "EffectsPauseHelp": "Efekty są odtwarzane, gdy stacja dokująca jest widoczna. Muszą być włączone animacje w Dockhaven i Windows, i wstrzymują się, gdy włączone jest oszczędzanie baterii."
 }

@@ -18,7 +18,6 @@
  "DockEffectOff": "Изкл",
  "DockEffectSnow": "сняг",
  "DockEffectFireworks": "Фойерверки",
- "DockEffectHelp": "Ефектите се възпроизвеждат, докато докинг станцията е видима. Активирайте анимациите в Dockhaven и Windows и изключете режима с ниска памет.",
  "DockEffectRays": "Лъчи",
  "DockEffectRain": "дъжд",
  "DockEffectConfetti": "Конфети",
@@ -1980,5 +1979,17 @@
  "WinEffBlinds": "Венециански щори",
  "WinEffShutter": "затвор",
  "WinEffShatter": "Разбийте се",
- "WinEffTv": "Стар телевизор"
+ "WinEffTv": "Стар телевизор",
+ "DockEffectLava": "Лава лампа",
+ "DockEffectConstellations": "Съзвездия",
+ "DockEffectKoi": "Кои риба",
+ "DockEffectJellyfish": "медуза",
+ "DockEffectInk": "Мастило във вода",
+ "DockEffectNeon": "Неонова решетка",
+ "DockEffectDandelions": "Семена от глухарче",
+ "DockEffectFire": "Пламъци",
+ "DockEffectSoap": "Сапунен филм",
+ "DockEffectCity": "Град през нощта",
+ "DockEffectPlanes": "Хартиени самолети",
+ "EffectsPauseHelp": "Ефектите се възпроизвеждат, докато докинг станцията е видима. Те се нуждаят от анимации, за да бъдат включени в Dockhaven и в Windows, и те правят пауза, докато режимът за запазване на батерията е включен."
 }

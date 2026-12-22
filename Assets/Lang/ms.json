@@ -18,7 +18,6 @@
  "DockEffectOff": "Mati",
  "DockEffectSnow": "salji",
  "DockEffectFireworks": "Bunga api",
- "DockEffectHelp": "Kesan dimainkan semasa dok kelihatan. Dayakan animasi dalam Dockhaven dan Windows, dan matikan mod Memori Rendah.",
  "DockEffectRays": "sinar",
  "DockEffectRain": "hujan",
  "DockEffectConfetti": "konfeti",
@@ -1967,5 +1966,17 @@
  "WinEffBlinds": "Tirai Venetian",
  "WinEffShutter": "Pengatup",
  "WinEffShatter": "Hancur",
- "WinEffTv": "TV lama"
+ "WinEffTv": "TV lama",
+ "DockEffectLava": "Lampu lava",
+ "DockEffectConstellations": "Buruj",
+ "DockEffectKoi": "Ikan koi",
+ "DockEffectJellyfish": "obor-obor",
+ "DockEffectInk": "Dakwat dalam air",
+ "DockEffectNeon": "Grid neon",
+ "DockEffectDandelions": "Biji dandelion",
+ "DockEffectFire": "Api",
+ "DockEffectSoap": "Filem sabun",
+ "DockEffectCity": "Bandar pada waktu malam",
+ "DockEffectPlanes": "Pesawat kertas",
+ "EffectsPauseHelp": "Kesan dimainkan semasa dok kelihatan. Mereka memerlukan animasi untuk dihidupkan dalam Dockhaven dan dalam Windows, dan mereka berhenti seketika semasa penjimat bateri dihidupkan."
 }

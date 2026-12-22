@@ -18,7 +18,6 @@
  "DockEffectOff": "끄기",
  "DockEffectSnow": "눈",
  "DockEffectFireworks": "불꽃놀이",
- "DockEffectHelp": "도크가 보이는 동안 효과가 재생됩니다. Dockhaven 및 Windows에서 애니메이션을 활성화하고 메모리 부족 모드를 끄십시오.",
  "DockEffectRays": "광선",
  "DockEffectRain": "비",
  "DockEffectConfetti": "색종이",
@@ -1967,5 +1966,17 @@
  "WinEffBlinds": "베네치안 블라인드",
  "WinEffShutter": "셔터",
  "WinEffShatter": "산산조각",
- "WinEffTv": "오래된 TV"
+ "WinEffTv": "오래된 TV",
+ "DockEffectLava": "라바 램프",
+ "DockEffectConstellations": "별자리",
+ "DockEffectKoi": "잉어 물고기",
+ "DockEffectJellyfish": "해파리",
+ "DockEffectInk": "물에 잉크",
+ "DockEffectNeon": "네온 그리드",
+ "DockEffectDandelions": "민들레 씨앗",
+ "DockEffectFire": "화염",
+ "DockEffectSoap": "비누막",
+ "DockEffectCity": "밤에 도시",
+ "DockEffectPlanes": "종이비행기",
+ "EffectsPauseHelp": "도크가 보이는 동안 효과가 재생됩니다. Dockhaven 및 Windows에서 애니메이션을 켜야 하며 배터리 절약 모드가 켜져 있는 동안 일시 중지됩니다."
 }

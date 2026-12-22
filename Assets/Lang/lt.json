@@ -18,7 +18,6 @@
  "DockEffectOff": "Išjungta",
  "DockEffectSnow": "Sniegas",
  "DockEffectFireworks": "Fejerverkai",
- "DockEffectHelp": "Efektai grojami, kol matomas dokas. Įjunkite animacijas Dockhaven ir Windows bei išjunkite mažai atminties režimą.",
  "DockEffectRays": "Spinduliai",
  "DockEffectRain": "Lietus",
  "DockEffectConfetti": "Konfeti",
@@ -1994,5 +1993,17 @@
  "WinEffBlinds": "Venecijos žaliuzės",
  "WinEffShutter": "Užraktas",
  "WinEffShatter": "Sudužti",
- "WinEffTv": "Senas televizorius"
+ "WinEffTv": "Senas televizorius",
+ "DockEffectLava": "Lavos lempa",
+ "DockEffectConstellations": "Žvaigždynai",
+ "DockEffectKoi": "Koi žuvis",
+ "DockEffectJellyfish": "Medūza",
+ "DockEffectInk": "Rašalas vandenyje",
+ "DockEffectNeon": "Neoninis tinklelis",
+ "DockEffectDandelions": "Kiaulpienių sėklos",
+ "DockEffectFire": "Liepsnos",
+ "DockEffectSoap": "Muilo plėvelė",
+ "DockEffectCity": "Miestas naktį",
+ "DockEffectPlanes": "Popierinės plokštumos",
+ "EffectsPauseHelp": "Efektai grojami, kol matomas dokas. Jiems reikia animacijos, kad jos būtų įjungtos Dockhaven ir „Windows“, ir jos pristabdomos, kol įjungta akumuliatoriaus tausojimo priemonė."
 }

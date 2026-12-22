@@ -18,7 +18,6 @@
  "DockEffectOff": "Вимкнено",
  "DockEffectSnow": "сніг",
  "DockEffectFireworks": "Феєрверк",
- "DockEffectHelp": "Ефекти відтворюються, поки видно док-станцію. Увімкніть анімацію в Dockhaven та Windows і вимкніть режим «Мало пам’яті».",
  "DockEffectRays": "Промені",
  "DockEffectRain": "Дощ",
  "DockEffectConfetti": "Конфетті",
@@ -2008,5 +2007,17 @@
  "WinEffBlinds": "Венеціанські жалюзі",
  "WinEffShutter": "Затвор",
  "WinEffShatter": "Розбити",
- "WinEffTv": "Старий телевізор"
+ "WinEffTv": "Старий телевізор",
+ "DockEffectLava": "Лава лампа",
+ "DockEffectConstellations": "Сузір'я",
+ "DockEffectKoi": "риба коі",
+ "DockEffectJellyfish": "Медузи",
+ "DockEffectInk": "Чорнило у воді",
+ "DockEffectNeon": "Неонова сітка",
+ "DockEffectDandelions": "Насіння кульбаби",
+ "DockEffectFire": "Полум'я",
+ "DockEffectSoap": "Мильна плівка",
+ "DockEffectCity": "Місто вночі",
+ "DockEffectPlanes": "Паперові літаки",
+ "EffectsPauseHelp": "Ефекти відтворюються, поки видно док-станцію. Їм потрібна анімація в Dockhaven і Windows, і вони призупиняються, коли ввімкнено режим економії заряду акумулятора."
 }

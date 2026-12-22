@@ -20,7 +20,6 @@
  "DockEffectOff": "Aus",
  "DockEffectSnow": "Schnee",
  "DockEffectFireworks": "Feuerwerk",
- "DockEffectHelp": "Effekte werden abgespielt, während das Dock sichtbar ist. Aktivieren Sie Animationen in Dockhaven und Windows und deaktivieren Sie den Low-Memory-Modus.",
  "DockEffectRays": "Strahlen",
  "DockEffectRain": "Regen",
  "DockEffectConfetti": "Konfetti",
@@ -1981,5 +1980,17 @@
  "WinEffBlinds": "Jalousien",
  "WinEffShutter": "Verschluss",
  "WinEffShatter": "Zerschmettern",
- "WinEffTv": "Alter Fernseher"
+ "WinEffTv": "Alter Fernseher",
+ "DockEffectLava": "Lavalampe",
+ "DockEffectConstellations": "Konstellationen",
+ "DockEffectKoi": "Koi-Fische",
+ "DockEffectJellyfish": "Qualle",
+ "DockEffectInk": "Tinte in Wasser",
+ "DockEffectNeon": "Neongitter",
+ "DockEffectDandelions": "Löwenzahnsamen",
+ "DockEffectFire": "Flammen",
+ "DockEffectSoap": "Seifenfilm",
+ "DockEffectCity": "Stadt bei Nacht",
+ "DockEffectPlanes": "Papierflieger",
+ "EffectsPauseHelp": "Effekte werden abgespielt, während das Dock sichtbar ist. Sie benötigen Animationen, die in Dockhaven und in Windows aktiviert sind, und sie pausieren, während der Energiesparmodus aktiviert ist."
 }

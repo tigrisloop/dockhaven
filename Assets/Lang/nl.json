@@ -18,7 +18,6 @@
  "DockEffectOff": "Uit",
  "DockEffectSnow": "Sneeuw",
  "DockEffectFireworks": "Vuurwerk",
- "DockEffectHelp": "Effecten worden afgespeeld terwijl het dock zichtbaar is. Schakel animaties in Dockhaven en Windows in en schakel de modus voor weinig geheugen uit.",
  "DockEffectRays": "Stralen",
  "DockEffectRain": "Regen",
  "DockEffectConfetti": "Confetti",
@@ -1979,5 +1978,17 @@
  "WinEffBlinds": "Jaloezieën",
  "WinEffShutter": "Sluiter",
  "WinEffShatter": "Verbrijzelen",
- "WinEffTv": "Oude televisie"
+ "WinEffTv": "Oude televisie",
+ "DockEffectLava": "Lavalamp",
+ "DockEffectConstellations": "Sterrenbeelden",
+ "DockEffectKoi": "Koi vissen",
+ "DockEffectJellyfish": "Kwallen",
+ "DockEffectInk": "Inkt in water",
+ "DockEffectNeon": "Neon raster",
+ "DockEffectDandelions": "Paardebloem zaden",
+ "DockEffectFire": "Vlammen",
+ "DockEffectSoap": "Zeep film",
+ "DockEffectCity": "Stad bij nacht",
+ "DockEffectPlanes": "Papieren vliegtuigen",
+ "EffectsPauseHelp": "Effecten worden afgespeeld terwijl het dock zichtbaar is. Ze hebben animaties nodig in Dockhaven en in Windows, en ze pauzeren terwijl de batterijbesparing is ingeschakeld."
 }

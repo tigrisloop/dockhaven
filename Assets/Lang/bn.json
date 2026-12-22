@@ -18,7 +18,6 @@
  "DockEffectOff": "বন্ধ",
  "DockEffectSnow": "তুষার",
  "DockEffectFireworks": "আতশবাজি",
- "DockEffectHelp": "ডক দৃশ্যমান থাকাকালীন প্রভাবগুলি চলে৷ Dockhaven এবং উইন্ডোজে অ্যানিমেশন সক্রিয় করুন এবং লো মেমরি মোড বন্ধ করুন।",
  "DockEffectRays": "রশ্মি",
  "DockEffectRain": "বৃষ্টি",
  "DockEffectConfetti": "কনফেটি",
@@ -1980,5 +1979,17 @@
  "WinEffBlinds": "ভিনিস্বাসী খড়খড়ি",
  "WinEffShutter": "শাটার",
  "WinEffShatter": "ছিন্নভিন্ন",
- "WinEffTv": "পুরনো টিভি"
+ "WinEffTv": "পুরনো টিভি",
+ "DockEffectLava": "লাভা বাতি",
+ "DockEffectConstellations": "নক্ষত্রপুঞ্জ",
+ "DockEffectKoi": "কোই মাছ",
+ "DockEffectJellyfish": "জেলিফিশ",
+ "DockEffectInk": "জলে কালি",
+ "DockEffectNeon": "নিয়ন গ্রিড",
+ "DockEffectDandelions": "ড্যান্ডেলিয়ন বীজ",
+ "DockEffectFire": "শিখা",
+ "DockEffectSoap": "সাবান ফিল্ম",
+ "DockEffectCity": "রাতে শহর",
+ "DockEffectPlanes": "কাগজের প্লেন",
+ "EffectsPauseHelp": "ডক দৃশ্যমান থাকাকালীন প্রভাবগুলি চলে৷ তাদের Dockhaven এবং উইন্ডোজ-এ অ্যানিমেশন চালু থাকতে হবে এবং ব্যাটারি সেভার চালু থাকা অবস্থায় তারা বিরতি দেয়।"
 }

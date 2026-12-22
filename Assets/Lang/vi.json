@@ -18,7 +18,6 @@
  "DockEffectOff": "Tắt",
  "DockEffectSnow": "Tuyết",
  "DockEffectFireworks": "Pháo hoa",
- "DockEffectHelp": "Hiệu ứng phát trong khi dock hiển thị. Bật hoạt ảnh trong Dockhaven và Windows, đồng thời tắt chế độ Bộ nhớ thấp.",
  "DockEffectRays": "Tia",
  "DockEffectRain": "Mưa",
  "DockEffectConfetti": "hoa giấy",
@@ -1980,5 +1979,17 @@
  "WinEffBlinds": "rèm venetian",
  "WinEffShutter": "màn trập",
  "WinEffShatter": "tan vỡ",
- "WinEffTv": "Tivi cũ"
+ "WinEffTv": "Tivi cũ",
+ "DockEffectLava": "Đèn dung nham",
+ "DockEffectConstellations": "Chòm sao",
+ "DockEffectKoi": "cá koi",
+ "DockEffectJellyfish": "sứa",
+ "DockEffectInk": "Mực trong nước",
+ "DockEffectNeon": "Lưới neon",
+ "DockEffectDandelions": "Hạt giống bồ công anh",
+ "DockEffectFire": "Ngọn lửa",
+ "DockEffectSoap": "màng xà phòng",
+ "DockEffectCity": "Thành phố về đêm",
+ "DockEffectPlanes": "Máy bay giấy",
+ "EffectsPauseHelp": "Hiệu ứng phát trong khi dock hiển thị. Họ cần bật hoạt ảnh trong Dockhaven và trong Windows, đồng thời họ tạm dừng khi bật trình tiết kiệm pin."
 }

@@ -18,7 +18,6 @@
  "DockEffectOff": "Izključeno",
  "DockEffectSnow": "sneg",
  "DockEffectFireworks": "Ognjemet",
- "DockEffectHelp": "Učinki se predvajajo, medtem ko je priklopna postaja vidna. Omogočite animacije v Dockhaven in Windows ter izklopite način Low Memory.",
  "DockEffectRays": "žarki",
  "DockEffectRain": "dež",
  "DockEffectConfetti": "Konfeti",
@@ -2007,5 +2006,17 @@
  "WinEffBlinds": "žaluzije",
  "WinEffShutter": "Zaklop",
  "WinEffShatter": "Razbiti",
- "WinEffTv": "Star TV"
+ "WinEffTv": "Star TV",
+ "DockEffectLava": "Lava svetilka",
+ "DockEffectConstellations": "Ozvezdja",
+ "DockEffectKoi": "Koi ribe",
+ "DockEffectJellyfish": "Meduze",
+ "DockEffectInk": "Črnilo v vodi",
+ "DockEffectNeon": "Neonska mreža",
+ "DockEffectDandelions": "Regratova semena",
+ "DockEffectFire": "Plameni",
+ "DockEffectSoap": "Milni film",
+ "DockEffectCity": "Mesto ponoči",
+ "DockEffectPlanes": "Papirnata letala",
+ "EffectsPauseHelp": "Učinki se predvajajo, medtem ko je priklopna postaja vidna. Potrebujejo vklopljene animacije v Dockhaven in v sistemu Windows, medtem ko je varčevanje z baterijo vklopljeno, se ustavijo."
 }

@@ -18,7 +18,6 @@
  "DockEffectOff": "Ki",
  "DockEffectSnow": "hó",
  "DockEffectFireworks": "Tűzijáték",
- "DockEffectHelp": "Az effektusok akkor játszódnak le, amikor a dokkoló látható. Engedélyezze az animációkat Dockhaven és Windows rendszerben, és kapcsolja ki a Kevés memória módot.",
  "DockEffectRays": "Sugarak",
  "DockEffectRain": "Eső",
  "DockEffectConfetti": "Konfetti",
@@ -1980,5 +1979,17 @@
  "WinEffBlinds": "Reluxa",
  "WinEffShutter": "Redőny",
  "WinEffShatter": "Összetörni",
- "WinEffTv": "Régi tévé"
+ "WinEffTv": "Régi tévé",
+ "DockEffectLava": "Láva lámpa",
+ "DockEffectConstellations": "Csillagképek",
+ "DockEffectKoi": "Koi hal",
+ "DockEffectJellyfish": "Medúza",
+ "DockEffectInk": "Tinta vízben",
+ "DockEffectNeon": "Neon rács",
+ "DockEffectDandelions": "Gyermekláncfű mag",
+ "DockEffectFire": "Lángok",
+ "DockEffectSoap": "Szappan film",
+ "DockEffectCity": "Város éjszaka",
+ "DockEffectPlanes": "Papír síkok",
+ "EffectsPauseHelp": "Az effektusok akkor játszódnak le, amikor a dokkoló látható. Animációkra van szükségük ahhoz, hogy be legyenek kapcsolva Dockhaven és Windows rendszerben, és szünetelnek, amíg az akkumulátorkímélő be van kapcsolva."
 }

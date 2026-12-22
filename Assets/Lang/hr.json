@@ -18,7 +18,6 @@
  "DockEffectOff": "Isključeno",
  "DockEffectSnow": "Snijeg",
  "DockEffectFireworks": "Vatromet",
- "DockEffectHelp": "Efekti se reproduciraju dok je dock vidljiv. Omogućite animacije u Dockhaven i Windowsima i isključite način rada s malo memorije.",
  "DockEffectRays": "zrake",
  "DockEffectRain": "kiša",
  "DockEffectConfetti": "Konfeti",
@@ -1994,5 +1993,17 @@
  "WinEffBlinds": "venecijaneri",
  "WinEffShutter": "Zatvarač",
  "WinEffShatter": "Razbiti",
- "WinEffTv": "Stari TV"
+ "WinEffTv": "Stari TV",
+ "DockEffectLava": "Lava lampa",
+ "DockEffectConstellations": "Zviježđa",
+ "DockEffectKoi": "Koi riba",
+ "DockEffectJellyfish": "meduza",
+ "DockEffectInk": "Tinta u vodi",
+ "DockEffectNeon": "Neonska rešetka",
+ "DockEffectDandelions": "Sjemenke maslačka",
+ "DockEffectFire": "plamenovi",
+ "DockEffectSoap": "Sapunski film",
+ "DockEffectCity": "Grad noću",
+ "DockEffectPlanes": "Papirnati avioni",
+ "EffectsPauseHelp": "Efekti se reproduciraju dok je dock vidljiv. Trebaju im animacije da budu uključene u Dockhaven iu Windowsima i pauziraju dok je uključena štednja baterije."
 }

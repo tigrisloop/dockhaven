@@ -18,7 +18,6 @@
  "DockEffectOff": "ஆஃப்",
  "DockEffectSnow": "பனி",
  "DockEffectFireworks": "பட்டாசு",
- "DockEffectHelp": "கப்பல்துறை தெரியும் போது விளைவுகள் இயங்கும். Dockhaven மற்றும் விண்டோஸில் அனிமேஷன்களை இயக்கவும், குறைந்த நினைவக பயன்முறையை முடக்கவும்.",
  "DockEffectRays": "கதிர்கள்",
  "DockEffectRain": "மழை",
  "DockEffectConfetti": "கான்ஃபெட்டி",
@@ -1980,5 +1979,17 @@
  "WinEffBlinds": "வெனிஸ் திரைச்சீலைகள்",
  "WinEffShutter": "ஷட்டர்",
  "WinEffShatter": "நொறுக்கு",
- "WinEffTv": "பழைய டி.வி"
+ "WinEffTv": "பழைய டி.வி",
+ "DockEffectLava": "எரிமலை விளக்கு",
+ "DockEffectConstellations": "விண்மீன்கள்",
+ "DockEffectKoi": "கொய் மீன்",
+ "DockEffectJellyfish": "ஜெல்லிமீன்",
+ "DockEffectInk": "தண்ணீரில் மை",
+ "DockEffectNeon": "நியான் கட்டம்",
+ "DockEffectDandelions": "டேன்டேலியன் விதைகள்",
+ "DockEffectFire": "தீப்பிழம்புகள்",
+ "DockEffectSoap": "சோப்பு படம்",
+ "DockEffectCity": "இரவில் நகரம்",
+ "DockEffectPlanes": "காகித விமானங்கள்",
+ "EffectsPauseHelp": "கப்பல்துறை தெரியும் போது விளைவுகள் இயங்கும். Dockhaven மற்றும் விண்டோஸில் அனிமேஷன்கள் இயக்கப்பட வேண்டும், மேலும் பேட்டரி சேமிப்பான் இயக்கத்தில் இருக்கும் போது அவை இடைநிறுத்தப்படும்."
 }

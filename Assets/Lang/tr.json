@@ -118,7 +118,6 @@
   "DockEffectOff": "Kapalı",
   "DockEffectSnow": "Kar",
   "DockEffectFireworks": "Havai fişek",
-  "DockEffectHelp": "Efektler yalnızca Dock görünürken çalışır. Dockhaven ve Windows animasyonlarını açın, Düşük Bellek modunu kapatın.",
   "DockEffectRays": "Işık huzmeleri",
   "DockEffectRain": "Yağmur",
   "DockEffectConfetti": "Konfeti",
@@ -1975,5 +1974,17 @@
   "WinEffBlinds": "Jaluzi",
   "WinEffShutter": "Kepenk",
   "WinEffShatter": "Parçalanma",
-  "WinEffTv": "Eski TV"
+  "WinEffTv": "Eski TV",
+  "DockEffectLava": "Lav lambası",
+  "DockEffectConstellations": "Takımyıldızlar",
+  "DockEffectKoi": "Koi balıkları",
+  "DockEffectJellyfish": "Denizanaları",
+  "DockEffectInk": "Suda mürekkep",
+  "DockEffectNeon": "Neon ızgara",
+  "DockEffectDandelions": "Karahindiba tohumları",
+  "DockEffectFire": "Alevler",
+  "DockEffectSoap": "Sabun zarı",
+  "DockEffectCity": "Gece şehri",
+  "DockEffectPlanes": "Kâğıt uçaklar",
+  "EffectsPauseHelp": "Efektler Dock görünürken oynar. Dockhaven ve Windows animasyonlarının açık olması gerekir; pil tasarrufu açıkken dururlar."
 }

@@ -20,7 +20,6 @@
  "DockEffectOff": "آف",
  "DockEffectSnow": "برف",
  "DockEffectFireworks": "آتش بازی",
- "DockEffectHelp": "گودی کے نظر آنے کے دوران اثرات چلتے ہیں۔ Dockhaven اور Windows میں اینیمیشنز کو فعال کریں، اور لو میموری موڈ کو آف کریں۔",
  "DockEffectRays": "کرنیں",
  "DockEffectRain": "بارش",
  "DockEffectConfetti": "کنفیٹی",
@@ -1981,5 +1980,17 @@
  "WinEffBlinds": "وینیشین بلائنڈز",
  "WinEffShutter": "شٹر",
  "WinEffShatter": "بکھرنا",
- "WinEffTv": "پرانا ٹی وی"
+ "WinEffTv": "پرانا ٹی وی",
+ "DockEffectLava": "لاوا لیمپ",
+ "DockEffectConstellations": "برج",
+ "DockEffectKoi": "کوئی مچھلی",
+ "DockEffectJellyfish": "جیلی فش",
+ "DockEffectInk": "پانی میں سیاہی ۔",
+ "DockEffectNeon": "نیون گرڈ",
+ "DockEffectDandelions": "ڈینڈیلین کے بیج",
+ "DockEffectFire": "شعلے",
+ "DockEffectSoap": "صابن کی فلم",
+ "DockEffectCity": "رات کو شہر",
+ "DockEffectPlanes": "کاغذی طیارے",
+ "EffectsPauseHelp": "گودی کے نظر آنے کے دوران اثرات چلتے ہیں۔ انہیں Dockhaven اور ونڈوز میں آن ہونے کے لیے اینیمیشنز کی ضرورت ہوتی ہے، اور وہ بیٹری سیور کے آن ہونے پر توقف کرتے ہیں۔"
 }

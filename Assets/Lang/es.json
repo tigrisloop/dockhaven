@@ -20,7 +20,6 @@
  "DockEffectOff": "Apagado",
  "DockEffectSnow": "nieve",
  "DockEffectFireworks": "fuegos artificiales",
- "DockEffectHelp": "Los efectos se reproducen mientras el muelle está visible. Habilite las animaciones en Dockhaven y Windows, y desactive el modo de memoria baja.",
  "DockEffectRays": "rayos",
  "DockEffectRain": "Lluvia",
  "DockEffectConfetti": "confeti",
@@ -1981,5 +1980,17 @@
  "WinEffBlinds": "persianas venecianas",
  "WinEffShutter": "Obturador",
  "WinEffShatter": "romper",
- "WinEffTv": "televisor viejo"
+ "WinEffTv": "televisor viejo",
+ "DockEffectLava": "lámpara de lava",
+ "DockEffectConstellations": "Constelaciones",
+ "DockEffectKoi": "Pez koi",
+ "DockEffectJellyfish": "medusas",
+ "DockEffectInk": "tinta en agua",
+ "DockEffectNeon": "Rejilla de neón",
+ "DockEffectDandelions": "Semillas de diente de león",
+ "DockEffectFire": "Llamas",
+ "DockEffectSoap": "película de jabón",
+ "DockEffectCity": "ciudad de noche",
+ "DockEffectPlanes": "Aviones de papel",
+ "EffectsPauseHelp": "Los efectos se reproducen mientras el muelle está visible. Necesitan que las animaciones estén activadas en Dockhaven y en Windows, y se pausan mientras el ahorro de batería está activado."
 }
