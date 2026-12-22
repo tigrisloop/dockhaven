@@ -133,7 +133,7 @@ Buttons, boxes, widget tiles and app icons have names for screen readers such as
 - **Dock click actions**: middle-click and Shift+click on an icon open a new window. (The Settings rows to choose other actions were removed before release; the code for them is still there.)
 - **Ramadan mode**: time to iftar and imsak and the fasting day on the island. It asks once when Ramadan starts. (The own-dua text box was removed before release.)
 - **Your own azan file** (mp3, wav or m4a).
-- **Music**: lyrics in every language (a local `.lrc` file first, then LRCLIB), word-by-word highlight, a one-line lyric on the card and the island, a timing offset per song, clickable recent songs, and Card, Vinyl or Cassette looks.
+- **Music**: lyrics in every language (a local `.lrc` file first, then LRCLIB), word-by-word highlight, a one-line lyric on the card and the island, a timing offset per song, clickable recent songs, and ten player looks (card, vinyl, cassette, CD, old radio, equalizer bars, wave ring, gramophone, reel-to-reel, MP3 player).
 - **Quiet mode and notification styles**: no banners or sound (the Notification Center still collects them) from Control Center, the dock menu, Quick Search, an optional shortcut, a schedule, or by itself while a full-screen app is in front; one-line banners; hide message text.
 - **Standby**: a full-screen clock, weather, next prayer, now playing and lyric line for a charging PC (optional automatic start).
 - **Reminders and tools**: Coffee/Tea time with a daily goal, a color picker with pinned swatches and a contrast check, a voice memo with pause, level and .m4a, and a currency converter that works offline and takes your own rate.

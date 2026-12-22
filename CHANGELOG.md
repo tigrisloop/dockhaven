@@ -11,7 +11,7 @@
 - Choose your own azan file (issue 14).
 - `tools/release-gate.ps1`, `tools/perf-probe.ps1`, `tools/add_strings.py`, `tools/subset_fonts.py` for developers.
 - Lyrics for songs in every language (local `.lrc` first, then LRCLIB), word-by-word highlight, a one-line lyric on the music card and optionally the island, per-song timing offset, animated line changes, and clickable recent songs. New installs start with lyrics off and ask once. LRCLIB is asked politely (own User-Agent, one request at a time, Retry-After obeyed), answers are kept on the PC (50 MB, "no lyrics" for 24 hours) with a Clear button in Settings, YouTube titles are cleaned before the search, and "Instrumental" is shown for instrumental tracks.
-- Player looks for the music card and desktop widget: Card, Vinyl and Cassette.
+- Ten player looks for the music card and desktop widget: Card, Vinyl, Cassette, CD, Old radio, Equalizer bars, Wave ring, Gramophone, Reel-to-reel and MP3 player. They take the cover's color, follow the song and stand still when paused.
 - 10 more dock effects, and open and close animation styles (genie, zoom, fade, slide, flip, ripple) in Settings, Dock Extras.
 - Alt+Tab shows each window with rounded corners and the app name under it.
 - Control Center Bluetooth lists paired devices with their battery, searches nearby devices and pairs.

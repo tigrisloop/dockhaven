@@ -13,6 +13,23 @@ public class PlayerLooksTests
     public void UnknownLooksFallBackToTheCard(string? look, string expected) => Assert.Equal(expected, PlayerLooks.Clean(look));
 
     [Fact]
+    public void ThereAreTenLooks() => Assert.Equal(10, PlayerLooks.All.Distinct().Count());
+
+    [Theory]
+    [InlineData(20, 40, 90)]   // a dark cover colour, as the card is painted with
+    [InlineData(250, 245, 200)]
+    [InlineData(0, 0, 0)]
+    [InlineData(255, 255, 255)]
+    [InlineData(255, 0, 0)]
+    public void TheAccentIsLightEnoughAndKeepsItsHue(byte r, byte g, byte b)
+    {
+        var bright = PlayerLooks.Bright(System.Windows.Media.Color.FromRgb(r, g, b));
+        var light = (Math.Max(bright.R, Math.Max(bright.G, bright.B)) + Math.Min(bright.R, Math.Min(bright.G, bright.B))) / 510.0;
+        Assert.InRange(light, 0.64, 0.68);
+        Assert.Equal((Math.Sign(r - g), Math.Sign(g - b)), (Math.Sign(bright.R - bright.G), Math.Sign(bright.G - bright.B)));
+    }
+
+    [Fact]
     public void TheTapeMovesFromTheLeftReelToTheRight()
     {
         var (leftStart, rightStart) = PlayerLooks.TapePacks(0, 10, 20);

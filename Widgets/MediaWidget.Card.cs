@@ -876,7 +876,7 @@ public sealed partial class MediaWidget
     /// The cover's main colour: colourful, mid-bright pixels count most (not the black or white background), then
     /// the colour is brought to a depth where white writing reads well on it.
     /// </summary>
-    private static Color CoverColor(BitmapSource cover)
+    internal static Color CoverColor(BitmapSource cover)
     {
         try
         {

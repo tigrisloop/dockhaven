@@ -1,0 +1,42 @@
+{
+  "PlayerLookCd": {
+    "tr": "CD ve kutusu",
+    "en": "CD in its case",
+    "ar": "قرص CD في علبته"
+  },
+  "PlayerLookRadio": {
+    "tr": "Eski radyo",
+    "en": "Old radio",
+    "ar": "راديو قديم"
+  },
+  "PlayerLookEqualizer": {
+    "tr": "Ekolayzer çubukları",
+    "en": "Equalizer bars",
+    "ar": "أعمدة الموازن الصوتي"
+  },
+  "PlayerLookWave": {
+    "tr": "Ses dalgası halkası",
+    "en": "Wave ring",
+    "ar": "حلقة موجات صوتية"
+  },
+  "PlayerLookGramophone": {
+    "tr": "Gramofon",
+    "en": "Gramophone",
+    "ar": "غراموفون"
+  },
+  "PlayerLookReels": {
+    "tr": "Makaralı teyp",
+    "en": "Reel-to-reel tape",
+    "ar": "مسجّل ببكرات"
+  },
+  "PlayerLookMp3": {
+    "tr": "MP3 çalar",
+    "en": "MP3 player",
+    "ar": "مشغّل MP3"
+  },
+  "PlayerLookAllHelp": {
+    "tr": "Müzik kartı ve masaüstü müzik widget'ı için on görünüm. Renklerini albüm kapağından alır ve şarkıyı takip ederler. Duraklatınca, gizlenince, kilitlenince, pil tasarrufunda veya animasyonlar kapalıyken hareket durur.",
+    "en": "Ten looks for the music card and the music desktop widget. They take their color from the cover and follow the song. The movement stops when paused, hidden, locked, on the battery saver or with animations off.",
+    "ar": "عشرة أشكال لبطاقة الموسيقى وأداة الموسيقى على سطح المكتب. تأخذ لونها من الغلاف وتتبع الأغنية. تتوقف الحركة عند الإيقاف المؤقت أو الإخفاء أو القفل أو توفير البطارية أو عند إيقاف الحركة."
+  }
+}
