@@ -3,6 +3,7 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <UseWPF>true</UseWPF>
+    <StartupObject>Dockhaven.App</StartupObject>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -25,6 +26,9 @@
     <AssemblyMetadata Include="InstallAppId" Value="$(InstallAppId)" />
   </ItemGroup>
   <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
     <Compile Remove="Recovery/**/*.cs" />
     <Compile Remove="Tests/**" />
@@ -39,6 +43,7 @@
     <EmbeddedResource Include="Assets/Data/world-cities.tsv.gz" LogicalName="world-cities.tsv.gz" />
     <EmbeddedResource Include="Assets/Data/brand-icons.json" LogicalName="brand-icons.json" />
     <EmbeddedResource Include="Assets/Shaders/Lens.ps" LogicalName="lens.ps" />
+    <EmbeddedResource Include="installer/taskbar-defaults.json" LogicalName="taskbar-defaults.json" />
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
     <RuntimeHostConfigurationOption Include="System.GC.RetainVM" Value="false" />
     <PackageReference Include="System.Management" Version="11.0.1" />

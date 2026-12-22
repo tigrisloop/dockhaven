@@ -1992,5 +1992,15 @@
  "DockEffectSoap": "Filme de sabão",
  "DockEffectCity": "Cidade à noite",
  "DockEffectPlanes": "Aviões de papel",
- "EffectsPauseHelp": "Os efeitos são reproduzidos enquanto o dock está visível. Eles precisam que as animações estejam ativadas no Dockhaven e no Windows, e fazem uma pausa enquanto a economia de bateria está ativada."
+ "EffectsPauseHelp": "Os efeitos são reproduzidos enquanto o dock está visível. Eles precisam que as animações estejam ativadas no Dockhaven e no Windows, e fazem uma pausa enquanto a economia de bateria está ativada.",
+ "InstallOptions": "Dockhaven opções de configuração",
+ "InstallOptionsMessage": "Escolha como Dockhaven funciona com o Windows. Você pode alterar essas opções posteriormente em Configurações.",
+ "InstallStartup": "Iniciar Dockhaven quando eu fizer login",
+ "InstallTaskbar": "Substitua a barra de tarefas do Windows",
+ "InstallRecoveryShortcut": "Dockhaven Recuperação (restaurar a barra de tarefas do Windows)",
+ "InstallOptionsFailed": "Dockhaven não pôde salvar todas as opções de configuração. Verifique essas opções em Configurações.",
+ "UpdateNoFeed": "Esta compilação não possui feed de atualização. Instale uma versão Dockhaven do GitHub para receber atualizações.",
+ "UpdateReopenStandard": "Reabra Dockhaven sem direitos de administrador para instalar atualizações.",
+ "UpdateTransferInProgress": "Uma cópia ou movimentação de arquivo ainda está em execução. Tente a atualização novamente quando terminar.",
+ "UpdatePrepareFailed": "Dockhaven não pôde verificar ou preparar a atualização. Tente novamente em Sobre Dockhaven."
 }

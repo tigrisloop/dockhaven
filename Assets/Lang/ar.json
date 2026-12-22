@@ -1986,5 +1986,15 @@
   "DockEffectSoap": "غشاء الصابون",
   "DockEffectCity": "المدينة ليلاً",
   "DockEffectPlanes": "طائرات ورقية",
-  "EffectsPauseHelp": "تعمل المؤثرات عندما يكون الشريط ظاهراً. يجب أن تكون الحركات مفعّلة في Dockhaven وفي Windows، وتتوقف أثناء تشغيل موفّر البطارية."
+  "EffectsPauseHelp": "تعمل المؤثرات عندما يكون الشريط ظاهراً. يجب أن تكون الحركات مفعّلة في Dockhaven وفي Windows، وتتوقف أثناء تشغيل موفّر البطارية.",
+  "InstallOptions": "خيارات تثبيت Dockhaven",
+  "InstallOptionsMessage": "اختر طريقة عمل Dockhaven مع Windows. يمكنك تغيير هذه الخيارات لاحقًا في الإعدادات.",
+  "InstallStartup": "شغّل Dockhaven عند تسجيل الدخول",
+  "InstallTaskbar": "استبدل شريط مهام Windows",
+  "InstallRecoveryShortcut": "استعادة Dockhaven (استعادة شريط مهام Windows)",
+  "InstallOptionsFailed": "تعذّر على Dockhaven حفظ جميع خيارات التثبيت. راجع هذه الخيارات في الإعدادات.",
+  "UpdateNoFeed": "لا يحتوي هذا البناء على مصدر تحديثات. ثبّت إصدار Dockhaven من GitHub لتلقي التحديثات.",
+  "UpdateReopenStandard": "أعد فتح Dockhaven دون صلاحيات المسؤول لتثبيت التحديثات.",
+  "UpdateTransferInProgress": "لا يزال نسخ أو نقل ملف قيد التنفيذ. حاول التحديث مجددًا عند انتهاء العملية.",
+  "UpdatePrepareFailed": "تعذّر على Dockhaven التحقق من التحديث أو تجهيزه. حاول مجددًا من نافذة «عن Dockhaven»."
 }

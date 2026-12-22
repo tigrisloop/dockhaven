@@ -1979,5 +1979,15 @@
  "DockEffectSoap": "皂膜",
  "DockEffectCity": "城市的夜晚",
  "DockEffectPlanes": "纸飞机",
- "EffectsPauseHelp": "当扩展坞可见时，效果就会播放。他们需要在 Dockhaven 和 Windows 中打开动画，并且在省电模式打开时暂停。"
+ "EffectsPauseHelp": "当扩展坞可见时，效果就会播放。他们需要在 Dockhaven 和 Windows 中打开动画，并且在省电模式打开时暂停。",
+ "InstallOptions": "Dockhaven设置选项",
+ "InstallOptionsMessage": "选择 Dockhaven 如何与 Windows 配合使用。您可以稍后在“设置”中更改这些选项。",
+ "InstallStartup": "当我登录时启动 Dockhaven",
+ "InstallTaskbar": "替换 Windows 任务栏",
+ "InstallRecoveryShortcut": "Dockhaven恢复（恢复Windows任务栏）",
+ "InstallOptionsFailed": "Dockhaven 无法保存所有设置选项。在“设置”中检查这些选项。",
+ "UpdateNoFeed": "此版本没有更新源。从 GitHub 安装 Dockhaven 版本以接收更新。",
+ "UpdateReopenStandard": "在没有管理员权限的情况下重新打开 Dockhaven 来安装更新。",
+ "UpdateTransferInProgress": "文件复制或移动仍在运行。完成后再次尝试更新。",
+ "UpdatePrepareFailed": "Dockhaven 无法检查或准备更新。从关于 Dockhaven 重试。"
 }

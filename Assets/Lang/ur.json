@@ -1992,5 +1992,15 @@
  "DockEffectSoap": "صابن کی فلم",
  "DockEffectCity": "رات کو شہر",
  "DockEffectPlanes": "کاغذی طیارے",
- "EffectsPauseHelp": "گودی کے نظر آنے کے دوران اثرات چلتے ہیں۔ انہیں Dockhaven اور ونڈوز میں آن ہونے کے لیے اینیمیشنز کی ضرورت ہوتی ہے، اور وہ بیٹری سیور کے آن ہونے پر توقف کرتے ہیں۔"
+ "EffectsPauseHelp": "گودی کے نظر آنے کے دوران اثرات چلتے ہیں۔ انہیں Dockhaven اور ونڈوز میں آن ہونے کے لیے اینیمیشنز کی ضرورت ہوتی ہے، اور وہ بیٹری سیور کے آن ہونے پر توقف کرتے ہیں۔",
+ "InstallOptions": "Dockhaven سیٹ اپ کے اختیارات",
+ "InstallOptionsMessage": "منتخب کریں کہ Dockhaven ونڈوز کے ساتھ کیسے کام کرتا ہے۔ آپ ان اختیارات کو بعد میں ترتیبات میں تبدیل کر سکتے ہیں۔",
+ "InstallStartup": "جب میں سائن ان کروں تو Dockhaven شروع کریں۔",
+ "InstallTaskbar": "ونڈوز ٹاسک بار کو تبدیل کریں۔",
+ "InstallRecoveryShortcut": "Dockhaven Recovery (restore the Windows taskbar)",
+ "InstallOptionsFailed": "Dockhaven سیٹ اپ کے تمام انتخاب محفوظ نہیں کر سکے۔ ترتیبات میں ان اختیارات کو چیک کریں۔",
+ "UpdateNoFeed": "اس تعمیر میں کوئی اپ ڈیٹ فیڈ نہیں ہے۔ اپ ڈیٹس حاصل کرنے کے لیے GitHub سے ایک Dockhaven ریلیز انسٹال کریں۔",
+ "UpdateReopenStandard": "اپ ڈیٹس کو انسٹال کرنے کے لیے ایڈمنسٹریٹر کے حقوق کے بغیر Dockhaven دوبارہ کھولیں۔",
+ "UpdateTransferInProgress": "فائل کی کاپی یا حرکت ابھی بھی چل رہی ہے۔ اپ ڈیٹ ختم ہونے پر دوبارہ کوشش کریں۔",
+ "UpdatePrepareFailed": "Dockhaven اپ ڈیٹ چیک یا تیار نہیں کر سکا۔ About Dockhaven سے دوبارہ کوشش کریں۔"
 }

@@ -1986,5 +1986,15 @@
   "DockEffectSoap": "Sabun zarı",
   "DockEffectCity": "Gece şehri",
   "DockEffectPlanes": "Kâğıt uçaklar",
-  "EffectsPauseHelp": "Efektler Dock görünürken oynar. Dockhaven ve Windows animasyonlarının açık olması gerekir; pil tasarrufu açıkken dururlar."
+  "EffectsPauseHelp": "Efektler Dock görünürken oynar. Dockhaven ve Windows animasyonlarının açık olması gerekir; pil tasarrufu açıkken dururlar.",
+  "InstallOptions": "Dockhaven kurulum seçenekleri",
+  "InstallOptionsMessage": "Dockhaven'in Windows ile nasıl çalışacağını seçin. Bu seçenekleri daha sonra Ayarlar'dan değiştirebilirsiniz.",
+  "InstallStartup": "Oturum açtığımda Dockhaven'i başlat",
+  "InstallTaskbar": "Windows görev çubuğunu değiştir",
+  "InstallRecoveryShortcut": "Dockhaven Kurtarma (Windows görev çubuğunu geri yükle)",
+  "InstallOptionsFailed": "Dockhaven tüm kurulum seçeneklerini kaydedemedi. Seçenekleri Ayarlar'dan kontrol edin.",
+  "UpdateNoFeed": "Bu derlemenin güncelleme kaynağı yok. Güncelleme almak için GitHub'dan bir Dockhaven sürümü yükleyin.",
+  "UpdateReopenStandard": "Güncellemeleri yüklemek için Dockhaven'i yönetici yetkileri olmadan yeniden açın.",
+  "UpdateTransferInProgress": "Bir dosya kopyalama veya taşıma işlemi sürüyor. İşlem bitince güncellemeyi yeniden deneyin.",
+  "UpdatePrepareFailed": "Dockhaven güncellemeyi denetleyemedi veya hazırlayamadı. Dockhaven Hakkında bölümünden tekrar deneyin."
 }

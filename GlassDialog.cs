@@ -34,6 +34,8 @@ internal sealed class GlassDialog : Window
         var text = new TextBlock { Text = message, FontSize = 15, TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 22) };
         var yesButton = new Button { Content = yes, Padding = new(22, 7, 22, 7), MinWidth = 90, Margin = new(0, 0, 8, 0), IsDefault = defaultYes };
         var noButton = new Button { Content = no, Padding = new(22, 7, 22, 7), MinWidth = 90, IsCancel = true, IsDefault = !defaultYes };
+        AutomationProperties.SetName(yesButton, yes);
+        AutomationProperties.SetName(noButton, no);
         if (TryFindResource("SettingsButton") is Style style) { yesButton.Style = style; noButton.Style = style; }
         yesButton.Click += (_, _) => { DialogResult = true; };
         noButton.Click += (_, _) => { DialogResult = false; };
@@ -58,5 +60,25 @@ internal sealed class GlassDialog : Window
         var dialog = new GlassDialog(title, message, defaultYes, yes, no);
         if (owner?.IsVisible == true) { dialog.Owner = owner; dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner; }
         return dialog.ShowDialog() == true;
+    }
+
+    internal static (bool Startup, bool ReplaceTaskbar) InstallOptions()
+    {
+        var dialog = new GlassDialog(UiText.Get("InstallOptions"), UiText.Get("InstallOptionsMessage"), true,
+            UiText.Get("ClickOk"), UiText.Get("WifiCancel"));
+        var panel = (StackPanel)dialog.Content;
+        var startup = Option("InstallStartup");
+        var taskbar = Option("InstallTaskbar");
+        panel.Children.Insert(1, startup);
+        panel.Children.Insert(2, taskbar);
+        return dialog.ShowDialog() == true ? (startup.IsChecked == true, taskbar.IsChecked == true) : (false, false);
+
+        static CheckBox Option(string key)
+        {
+            var label = UiText.Get(key);
+            var control = new CheckBox { Content = label, IsChecked = true, Margin = new(0, 0, 0, 12) };
+            AutomationProperties.SetName(control, label);
+            return control;
+        }
     }
 }

@@ -1991,5 +1991,15 @@
  "DockEffectSoap": "Tvålfilm",
  "DockEffectCity": "Stad på natten",
  "DockEffectPlanes": "Pappersflygplan",
- "EffectsPauseHelp": "Effekter spelas upp medan dockan är synlig. De behöver animationer för att vara på i Dockhaven och i Windows, och de pausar medan batterisparläget är på."
+ "EffectsPauseHelp": "Effekter spelas upp medan dockan är synlig. De behöver animationer för att vara på i Dockhaven och i Windows, och de pausar medan batterisparläget är på.",
+ "InstallOptions": "Dockhaven inställningsalternativ",
+ "InstallOptionsMessage": "Välj hur Dockhaven fungerar med Windows. Du kan ändra dessa alternativ senare i Inställningar.",
+ "InstallStartup": "Starta Dockhaven när jag loggar in",
+ "InstallTaskbar": "Byt ut aktivitetsfältet i Windows",
+ "InstallRecoveryShortcut": "Dockhaven Återställning (återställ Windows aktivitetsfält)",
+ "InstallOptionsFailed": "Dockhaven kunde inte spara alla inställningsalternativ. Kontrollera dessa alternativ i Inställningar.",
+ "UpdateNoFeed": "Denna version har inget uppdateringsflöde. Installera en Dockhaven-version från GitHub för att ta emot uppdateringar.",
+ "UpdateReopenStandard": "Öppna Dockhaven igen utan administratörsrättigheter för att installera uppdateringar.",
+ "UpdateTransferInProgress": "En filkopiering eller flyttning körs fortfarande. Försök med uppdateringen igen när den är klar.",
+ "UpdatePrepareFailed": "Dockhaven kunde inte kontrollera eller förbereda uppdateringen. Försök igen från Om Dockhaven."
 }

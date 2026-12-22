@@ -1992,5 +1992,15 @@
  "DockEffectSoap": "Seifenfilm",
  "DockEffectCity": "Stadt bei Nacht",
  "DockEffectPlanes": "Papierflieger",
- "EffectsPauseHelp": "Effekte werden abgespielt, während das Dock sichtbar ist. Sie benötigen Animationen, die in Dockhaven und in Windows aktiviert sind, und sie pausieren, während der Energiesparmodus aktiviert ist."
+ "EffectsPauseHelp": "Effekte werden abgespielt, während das Dock sichtbar ist. Sie benötigen Animationen, die in Dockhaven und in Windows aktiviert sind, und sie pausieren, während der Energiesparmodus aktiviert ist.",
+ "InstallOptions": "Dockhaven Setup-Optionen",
+ "InstallOptionsMessage": "Wählen Sie, wie Dockhaven mit Windows funktioniert. Sie können diese Optionen später in den Einstellungen ändern.",
+ "InstallStartup": "Starten Sie Dockhaven, wenn ich mich anmelde",
+ "InstallTaskbar": "Ersetzen Sie die Windows-Taskleiste",
+ "InstallRecoveryShortcut": "Dockhaven Wiederherstellung (Windows-Taskleiste wiederherstellen)",
+ "InstallOptionsFailed": "Dockhaven konnte nicht alle Setup-Optionen speichern. Überprüfen Sie diese Optionen in den Einstellungen.",
+ "UpdateNoFeed": "Dieser Build verfügt über keinen Update-Feed. Installieren Sie eine Dockhaven-Version von GitHub, um Updates zu erhalten.",
+ "UpdateReopenStandard": "Öffnen Sie Dockhaven ohne Administratorrechte erneut, um Updates zu installieren.",
+ "UpdateTransferInProgress": "Es wird noch eine Datei kopiert oder verschoben. Versuchen Sie das Update erneut, wenn es abgeschlossen ist.",
+ "UpdatePrepareFailed": "Dockhaven konnte das Update nicht prüfen oder vorbereiten. Versuchen Sie es ab ungefähr Dockhaven noch einmal."
 }

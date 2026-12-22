@@ -1991,5 +1991,15 @@
  "DockEffectSoap": "Szappan film",
  "DockEffectCity": "Város éjszaka",
  "DockEffectPlanes": "Papír síkok",
- "EffectsPauseHelp": "Az effektusok akkor játszódnak le, amikor a dokkoló látható. Animációkra van szükségük ahhoz, hogy be legyenek kapcsolva Dockhaven és Windows rendszerben, és szünetelnek, amíg az akkumulátorkímélő be van kapcsolva."
+ "EffectsPauseHelp": "Az effektusok akkor játszódnak le, amikor a dokkoló látható. Animációkra van szükségük ahhoz, hogy be legyenek kapcsolva Dockhaven és Windows rendszerben, és szünetelnek, amíg az akkumulátorkímélő be van kapcsolva.",
+ "InstallOptions": "Dockhaven beállítási lehetőségek",
+ "InstallOptionsMessage": "Válassza ki, hogy a Dockhaven hogyan működjön a Windows rendszerben. Ezeket a beállításokat később módosíthatja a Beállításokban.",
+ "InstallStartup": "Indítsa el a Dockhaven-et, amikor bejelentkezem",
+ "InstallTaskbar": "Cserélje ki a Windows tálcát",
+ "InstallRecoveryShortcut": "Dockhaven Helyreállítás (a Windows tálcájának visszaállítása)",
+ "InstallOptionsFailed": "Dockhaven nem tudta elmenteni az összes beállítási lehetőséget. Ellenőrizze ezeket a beállításokat a Beállításokban.",
+ "UpdateNoFeed": "Ez a build nem tartalmaz frissítési hírcsatornát. A frissítések fogadásához telepítsen Dockhaven kiadást a GitHubról.",
+ "UpdateReopenStandard": "Nyissa meg újra a Dockhaven-t rendszergazdai jogosultságok nélkül a frissítések telepítéséhez.",
+ "UpdateTransferInProgress": "A fájl másolása vagy áthelyezése még mindig fut. Próbálja újra a frissítést, ha befejeződik.",
+ "UpdatePrepareFailed": "Dockhaven nem tudta ellenőrizni vagy előkészíteni a frissítést. Próbálja újra a Névjegy Dockhaven oldalon."
 }

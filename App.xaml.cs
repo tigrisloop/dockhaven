@@ -5,11 +5,31 @@ using System.Windows.Interop;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using Dockhaven.Services;
+using Velopack;
 
 namespace Dockhaven;
 
 public partial class App : Application
 {
+    private static bool _firstInstalledRun;
+
+    [STAThread]
+    public static void Main()
+    {
+        VelopackApp.Build()
+            .SetAppUserModelId(Preferences.AppName)
+            .SetAutoApplyOnStartup(false)
+            .OnAfterInstallFastCallback(_ => AppInstallation.AfterInstall())
+            .OnAfterUpdateFastCallback(_ => AppInstallation.CreateRecoveryShortcut())
+            .OnBeforeUninstallFastCallback(_ => AppInstallation.BeforeUninstall())
+            .OnFirstRun(_ => _firstInstalledRun = true)
+            .Run();
+
+        var app = new App();
+        app.InitializeComponent();
+        app.Run();
+    }
+
     private readonly Dictionary<string, DockWindow> _docks = new();
     private readonly GenieAnimator _genie = new();
     private Mutex? _instance;
@@ -46,11 +66,12 @@ public partial class App : Application
             else Shutdown(1);
             return;
         }
-        SetCurrentProcessExplicitAppUserModelID(Preferences.AppName);
         if (e.Args is ["--report-issue"])
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             Prefs = Preferences.Read();
+            if (AppInstallation.IsInstalled && (_firstInstalledRun || File.Exists(AppInstallation.SetupPending)))
+                CompleteFirstInstall(e.Args.Contains("--migrated-from-inno"));
             DiagnosticReport.Show(this);
             Shutdown();
             return;
@@ -317,9 +338,6 @@ public partial class App : Application
         else if (_featureDock is { } full) full.OpenKeyboardStart();
         else _docks.Values.FirstOrDefault()?.OpenStart();
     }
-
-    [System.Runtime.InteropServices.DllImport("shell32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
-    private static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern nint GetForegroundWindow();

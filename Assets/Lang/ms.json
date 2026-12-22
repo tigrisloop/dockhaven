@@ -1978,5 +1978,15 @@
  "DockEffectSoap": "Filem sabun",
  "DockEffectCity": "Bandar pada waktu malam",
  "DockEffectPlanes": "Pesawat kertas",
- "EffectsPauseHelp": "Kesan dimainkan semasa dok kelihatan. Mereka memerlukan animasi untuk dihidupkan dalam Dockhaven dan dalam Windows, dan mereka berhenti seketika semasa penjimat bateri dihidupkan."
+ "EffectsPauseHelp": "Kesan dimainkan semasa dok kelihatan. Mereka memerlukan animasi untuk dihidupkan dalam Dockhaven dan dalam Windows, dan mereka berhenti seketika semasa penjimat bateri dihidupkan.",
+ "InstallOptions": "Dockhaven pilihan persediaan",
+ "InstallOptionsMessage": "Pilih cara Dockhaven berfungsi dengan Windows. Anda boleh menukar pilihan ini kemudian dalam Tetapan.",
+ "InstallStartup": "Mulakan Dockhaven apabila saya log masuk",
+ "InstallTaskbar": "Gantikan bar tugas Windows",
+ "InstallRecoveryShortcut": "Dockhaven Pemulihan (pulihkan bar tugas Windows)",
+ "InstallOptionsFailed": "Dockhaven tidak dapat menyimpan semua pilihan persediaan. Semak pilihan ini dalam Tetapan.",
+ "UpdateNoFeed": "Binaan ini tidak mempunyai suapan kemas kini. Pasang keluaran Dockhaven daripada GitHub untuk menerima kemas kini.",
+ "UpdateReopenStandard": "Buka semula Dockhaven tanpa hak pentadbir untuk memasang kemas kini.",
+ "UpdateTransferInProgress": "Salinan atau pemindahan fail masih berjalan. Cuba kemas kini sekali lagi apabila ia selesai.",
+ "UpdatePrepareFailed": "Dockhaven tidak dapat menyemak atau menyediakan kemas kini. Cuba lagi dari About Dockhaven."
 }

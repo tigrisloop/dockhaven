@@ -2005,5 +2005,15 @@
  "DockEffectSoap": "Muilo plėvelė",
  "DockEffectCity": "Miestas naktį",
  "DockEffectPlanes": "Popierinės plokštumos",
- "EffectsPauseHelp": "Efektai grojami, kol matomas dokas. Jiems reikia animacijos, kad jos būtų įjungtos Dockhaven ir „Windows“, ir jos pristabdomos, kol įjungta akumuliatoriaus tausojimo priemonė."
+ "EffectsPauseHelp": "Efektai grojami, kol matomas dokas. Jiems reikia animacijos, kad jos būtų įjungtos Dockhaven ir „Windows“, ir jos pristabdomos, kol įjungta akumuliatoriaus tausojimo priemonė.",
+ "InstallOptions": "Dockhaven sąrankos parinktys",
+ "InstallOptionsMessage": "Pasirinkite, kaip Dockhaven veikia su Windows. Vėliau šias parinktis galėsite pakeisti nustatymuose.",
+ "InstallStartup": "Pradėti Dockhaven, kai prisijungiu",
+ "InstallTaskbar": "Pakeiskite „Windows“ užduočių juostą",
+ "InstallRecoveryShortcut": "Dockhaven Atkūrimas (atkurti „Windows“ užduočių juostą)",
+ "InstallOptionsFailed": "Dockhaven nepavyko išsaugoti visų sąrankos parinkčių. Patikrinkite šias parinktis nustatymuose.",
+ "UpdateNoFeed": "Šioje versijoje nėra naujinimų kanalo. Įdiekite Dockhaven leidimą iš „GitHub“, kad gautumėte naujinimų.",
+ "UpdateReopenStandard": "Iš naujo atidarykite Dockhaven be administratoriaus teisių įdiegti naujinimus.",
+ "UpdateTransferInProgress": "Failo kopijavimas arba perkėlimas vis dar vykdomas. Pabandykite atnaujinti dar kartą, kai jis bus baigtas.",
+ "UpdatePrepareFailed": "Dockhaven nepavyko patikrinti ar paruošti naujinimo. Bandykite dar kartą iš Apie Dockhaven."
 }

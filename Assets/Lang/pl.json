@@ -2019,5 +2019,15 @@
  "DockEffectSoap": "Film mydlany",
  "DockEffectCity": "Miasto nocą",
  "DockEffectPlanes": "Papierowe samoloty",
- "EffectsPauseHelp": "Efekty są odtwarzane, gdy stacja dokująca jest widoczna. Muszą być włączone animacje w Dockhaven i Windows, i wstrzymują się, gdy włączone jest oszczędzanie baterii."
+ "EffectsPauseHelp": "Efekty są odtwarzane, gdy stacja dokująca jest widoczna. Muszą być włączone animacje w Dockhaven i Windows, i wstrzymują się, gdy włączone jest oszczędzanie baterii.",
+ "InstallOptions": "Dockhaven opcje konfiguracji",
+ "InstallOptionsMessage": "Wybierz sposób działania Dockhaven w systemie Windows. Możesz zmienić te opcje później w Ustawieniach.",
+ "InstallStartup": "Rozpocznij Dockhaven, kiedy się zaloguję",
+ "InstallTaskbar": "Zamień pasek zadań systemu Windows",
+ "InstallRecoveryShortcut": "Dockhaven Odzyskiwanie (przywróć pasek zadań Windows)",
+ "InstallOptionsFailed": "Dockhaven nie mogło zapisać wszystkich opcji konfiguracji. Sprawdź te opcje w Ustawieniach.",
+ "UpdateNoFeed": "Ta kompilacja nie ma źródła aktualizacji. Zainstaluj wersję Dockhaven z GitHub, aby otrzymywać aktualizacje.",
+ "UpdateReopenStandard": "Otwórz ponownie Dockhaven bez uprawnień administratora, aby zainstalować aktualizacje.",
+ "UpdateTransferInProgress": "Kopiowanie lub przenoszenie pliku nadal trwa. Spróbuj przeprowadzić aktualizację ponownie po jej zakończeniu.",
+ "UpdatePrepareFailed": "Dockhaven nie mógł sprawdzić ani przygotować aktualizacji. Spróbuj ponownie w sekcji Informacje Dockhaven."
 }
