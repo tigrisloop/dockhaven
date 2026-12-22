@@ -20,6 +20,25 @@ public class ClockLooksTests
         Assert.Equal("12", ClockLooks.Format(new DateTime(2026, 12, 20, 12, 0, 0), true, false, false).Hour);
     }
 
+    [Theory]
+    [InlineData(8, 55, true, false, "08")]
+    [InlineData(8, 55, false, false, "08")]
+    [InlineData(20, 55, true, false, "08")]
+    [InlineData(20, 55, false, false, "20")]
+    [InlineData(0, 5, true, false, "12")]
+    [InlineData(12, 5, true, false, "12")]
+    [InlineData(0, 5, false, false, "00")]
+    [InlineData(8, 55, true, true, "٠٨")]
+    [InlineData(8, 55, false, true, "٠٨")]
+    [InlineData(22, 0, true, true, "١٠")]
+    public void TheFlipClockHourAlwaysFillsBothCards(int hour, int minute, bool use12, bool arabic, string cards)
+    {
+        var now = new DateTime(2026, 12, 20, hour, minute, 0);
+        Assert.Equal(cards, ClockLooks.FlipHour(ClockLooks.Format(now, use12, false, arabic).Hour, arabic));
+        // Only the cards are padded: Narrator still says "8:55".
+        if (hour == 8 && use12) Assert.Equal("8:55 AM", ClockLooks.Spoken(now, true, CultureInfo.GetCultureInfo("en-US")));
+    }
+
     [Fact]
     public void ArabicDigitsAreArabicIndicWithArabicSuffix()
     {

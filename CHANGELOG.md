@@ -26,6 +26,7 @@
 - Optional automatic updates, also for all-users installs (on by default, switch off in About; Windows asks for approval and a declined prompt is remembered for that version). The installer is checked by the SHA-256 GitHub lists for the same release; it is not code-signed.
 
 ### Changed after testing
+- Flip clock: a one-digit hour shows a leading 0 (08:55) instead of an empty first card.
 - Settings: the Quick Search web keywords box was removed (g, yt and w still work), "Reset settings" moved to About, and the glass quality choice was removed (always Full Glass; solid only with transparency off, high contrast or the battery saver). "Add widgets…" left the dock menu.
 - Windows screenshots (Print Screen, Win+Shift+S) now include the dock while live glass is on.
 - Programs the GoldenGate pack does not cover get its rounded shape in the dock, Start menu, app grid and Alt+Tab.
