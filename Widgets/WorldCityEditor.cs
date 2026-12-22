@@ -202,7 +202,7 @@ internal sealed class WorldCityEditor : StackPanel
     }
 
     private static string Time(WorldCities.City city) => WorldCities.TimeIn(city.Zone, DateTimeOffset.Now) is { } time
-        ? $"{TimeFormat.Short(time)} · {WorldCities.Offset(city.Zone, DateTimeOffset.Now)}" : "–";
+        ? $"{TimeFormat.Short(time)} · \u200E{WorldCities.Offset(city.Zone, DateTimeOffset.Now)}" : "–";   // the mark keeps "−3" from reading "3−" in Arabic
 
     private static TextBlock Trimmed(string text, double size, FontWeight weight)
     {

@@ -104,7 +104,7 @@ public sealed class WorldClockWidget : DockWidget
             name.TextTrimming = TextTrimming.CharacterEllipsis;
             var clock = Ui.Text(Dockhaven.Services.TimeFormat.Short(time), 10.5, FontWeights.SemiBold);
             clock.Width = Dockhaven.Services.TimeFormat.Use12 ? 64 : 34;
-            var diff = Ui.Text(WorldCities.Offset(city.Zone, DateTimeOffset.Now), 9.5, brushKey: "TextSecondary");
+            var diff = Ui.Text("\u200E" + WorldCities.Offset(city.Zone, DateTimeOffset.Now), 9.5, brushKey: "TextSecondary");
             row.Children.Add(name);
             row.Children.Add(clock);
             row.Children.Add(diff);

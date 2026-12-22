@@ -144,3 +144,7 @@ What was checked (no setup was started, no window opened):
 | The same script with a QA `/DDockhavenAppId` and a dummy payload | compiles |
 
 Not verified (manual sheet for Abbas): run the setup in light mode and in dark mode (Settings, Personalization, Colors) and look at every page: language dialog (set Windows to a language the setup lacks, e.g. Greek), welcome, licence, folder, tasks, ready, progress, finish; the all-users choice at the start (UAC); a silent install `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`; an update from 1.1.9 (settings kept, startup choice kept); the in-app update path (needs a real release); uninstall with Yes and with No on the data question, once while Dockhaven is still running (the settings folder may be recreated by the running app), and `/VERYSILENT` uninstall (keeps the settings); Windows 10 for the wizard's dark mode; the Arabic wizard (right to left). Windows may offer to close Dockhaven during setup (`CloseApplications`), as before.
+
+## World clock and flip clock (2026-12-22)
+- Flip clock shows 08:55 instead of an empty first card; the spoken time is unchanged.
+- World clock: search by city, region or country, online fallback (Open-Meteo), reorder and remove, same editor in Settings. Not verified: a real online search and clicking through the card and dialogs on the running app (checked with a fake online source and off-screen renders).

@@ -71,7 +71,7 @@ Put widgets on the dock or a top bar. You can also arrange desktop widgets on a 
   <img src="docs/media/widgets.webp" alt="Desktop widgets showing clocks in three cities, a weather forecast, focus timer and stopwatch" width="640" />
 </p>
 
-- **Plan your day** with weather, world clocks, calendar, to-do lists, notes, reminders and timers.
+- **Plan your day** with weather, world clocks (any city, region or country), calendar, to-do lists, notes, reminders and timers.
 - **Monitor your PC** with battery, CPU, RAM, VRAM, network and per-app volume controls.
 - **Work with files** using clipboard history with OCR, the file shelf and mapped network drives. Enable Eject USB to see it when a removable drive is available.
 - **Manage your workspace** with virtual desktops, quick controls and the notification center.
@@ -233,7 +233,7 @@ The [release workflow](.github/workflows/release.yml) compiles the setup from th
 - The optional **AI limits** widget is off until you allow it in Settings. When on, it only *reads* Claude Code's and OpenCode's local sign-in files and sends that key to its own provider. It never writes to those files.
 - Shared backups are treated as untrusted: restoring one drops scripts, network programs and command lines from shortcuts, and a backup you export leaves out your note text and calendar link.
 - Phone link only accepts connections from your local network, and files sent from a phone that look like programs get `.txt` added.
-- Network requests: Open-Meteo, MET Norway and Aladhan (weather and prayer times for the city you choose), place-name lookup, GitHub (update checks), frankfurter.app (currency rates, only while the currency widget is shown), and LRCLIB (the title, artist, album and length of the song that is playing, only after you allow lyrics once; nothing is sent while lyrics are off).
+- Network requests: Open-Meteo, MET Norway and Aladhan (weather and prayer times for the city you choose), place-name lookup (what you type in the city search; the world clock sends it only when its built-in list has no good match or you press "Search online too"), GitHub (update checks), frankfurter.app (currency rates, only while the currency widget is shown), and LRCLIB (the title, artist, album and length of the song that is playing, only after you allow lyrics once; nothing is sent while lyrics are off).
 - The dock listens for the Print Screen and Win+Shift+S keys only while live glass is on, to show itself in screenshots. It stores and changes nothing. The optional shortcuts (color picker, quiet mode, Standby) are off until you switch them on.
 - Ask AI and the MCP server are off by default. Ask AI sends only the text you see in its preview, after you click Send, to the address you set; the key is stored encrypted on this PC, bound to that address, and is not in backups. A restored backup never switches either one on.
 - Found a vulnerability? Please read [SECURITY.md](SECURITY.md) and report it privately.

@@ -26,3 +26,6 @@ What it does, where it lives, what to watch for. All of it follows the repo rule
 - `Edge` is internal: unit tests must not put it in a public signature.
 - SHAppBarMessage must run inside `TrayHost.ExplorerAppBarScope`.
 - The data folder: tests and checks always run with `DOCKHAVEN_DATA`.
+
+## World clock search (2026-12-22)
+`Services/WorldCities.cs` (offline list, ranking, names, offsets), `Widgets/WorldCityEditor.cs` (the one search and list editor, used by the card and, through `WorldCityDialog` in `CityPicker.cs`, by Settings), `CitySearch.SearchPlacesAsync` (online). Saved keys: the 16 old names, `g<GeoNames id>`, or `o|zone|country|region|name` for an online place (so it never needs the network again). The 16 are matched to the list by GeoNames id (`CuratedPlaces`); if the data is rebuilt, `EveryFavouriteNumberIsInTheBuiltInList` checks them. Country names come from `icu.dll` (.NET only gives the Windows display language). The list loads on first use (about 110 ms, 11 MB, measured once) and never for the 16. Trap: tests must not pump a dispatcher that holds the real `App` (that runs `OnStartup`).

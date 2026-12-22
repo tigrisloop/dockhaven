@@ -670,7 +670,7 @@ internal sealed class WorldClockDeskWidget : DeskWidget
             if (offset is not null)
             {
                 var day = local.Date == DateTime.Today ? Desk.L("Bugün", "Today", "اليوم") : local.Date > DateTime.Today ? Desk.L("Yarın", "Tomorrow", "غدًا") : Desk.L("Dün", "Yesterday", "أمس");
-                offset.Text = day + ", " + Dockhaven.Services.WorldCities.Offset(zone, DateTimeOffset.Now) + Desk.L(" sa", " h", " س");
+                offset.Text = day + ", \u200E" + Dockhaven.Services.WorldCities.Offset(zone, DateTimeOffset.Now) + Desk.L(" sa", " h", " س");
             }
         }
     }
