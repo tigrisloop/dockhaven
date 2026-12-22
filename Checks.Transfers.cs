@@ -204,7 +204,13 @@ internal static partial class Checks
         if (clicked is null)
             throw new InvalidOperationException($"The conflict dialog never offered {button}. Windows showed: " + string.Join(" | ", DialogNames()));
         log.WriteLine($"Invoked {clicked} in the native {kind} conflict dialog.");
-        if (await transfer.WaitAsync(TimeSpan.FromSeconds(45)) || job.State != TransferState.Partial || job.ItemsDone != 1 ||
+        var completion = transfer.WaitAsync(TimeSpan.FromSeconds(45));
+        // Explorer can leave the single-conflict dialog open after UI Automation returns from Invoke.
+        // Retry that same response once if the transfer is still waiting there.
+        if (button == "Skip" && await Task.WhenAny(completion, Task.Delay(2000)) != completion &&
+            await Task.Run(() => ClickDialogButton(button)) is { } retried)
+            log.WriteLine($"Retried {retried} in the native {kind} conflict dialog.");
+        if (await completion || job.State != TransferState.Partial || job.ItemsDone != 1 ||
             File.ReadAllText(Path.Combine(to, Path.GetFileName(fresh))) != "fresh" ||
             File.Exists(fresh) != (kind == TransferKind.Copy) || File.ReadAllText(clash) != "new content" || File.ReadAllText(existing) != "old")
             throw new InvalidOperationException($"{kind} after {button} ended as {job.State} with {job.ItemsDone} transferred, or left unexpected file contents.");

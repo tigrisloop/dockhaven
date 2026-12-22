@@ -55,3 +55,7 @@ Memory: the installed build ran 89 minutes on the owner's PC at 271 to 338 MB pr
 The previous run stopped at Live Dock Glass and Standby. Both candidate checks passed in focused reruns. The installed Inno baseline also missed Standby once. The original installed Dockhaven was restored after each desktop and performance run and the live settings SHA-256 matched. No artifact was published.
 
 Reviewed the changed sources locally. Synthetic older settings tests passed. Saved profiles from every old release, Narrator, the 1.1.9-to-Velopack transition and the Windows 10 VM remain on the [manual checklist](velopack-notes.md#manual-windows-checklist). GitHub release publishing and the final WinGet digest require the next published release.
+
+### Transfer check follow-up
+
+The installed Inno baseline passed the isolated `compatibility` check. The folder candidate reproduced the Move timeout. Inspecting the isolated candidate window showed that the conflict dialog and its enabled Skip button remained visible after UI Automation returned from invoking Skip. The check now retries the same response once if that dialog is still present. Two fresh folder-candidate runs passed, and both needed the retry. The transfer-state, item-count and file-content assertions still ran in both cases.
