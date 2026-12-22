@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main, "release/**"]
+    branches: [main, "release/**", velopack]
   pull_request:
 
 permissions:
@@ -25,4 +25,10 @@ jobs:
       - name: Check translations
         run: python tools/check_lang.py
       - name: Verify the installer payload publishes
-        run: dotnet publish -c Release -p:PublishProfile=WindowsInstaller -o publish
+        run: dotnet publish -c Release -p:PublishProfile=WindowsInstaller -p:PublishSingleFile=false -p:EnableCompressionInSingleFile=false -o publish
+      - name: Install, update and uninstall a disposable Velopack fixture
+        shell: pwsh
+        run: |
+          dotnet tool restore
+          if ($LASTEXITCODE) { throw 'vpk restore failed.' }
+          ./tools/check-velopack-feed.ps1 -DockhavenExe publish/Dockhaven.exe

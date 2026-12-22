@@ -25,11 +25,11 @@ Dockhaven pakeičia „Windows“ užduočių juostą nugludintu, „MacOS“ st
 
 ## Įdiegti
 
-Atsisiųskite diegimo programą iš [Leidimų puslapio](https://github.com/tigrisloop/dockhaven/releases/latest). Jis įdiegiamas jūsų „Windows“ vartotojo abonementui ir prideda pašalinimo programą.
+Atsisiųskite `tigrisloop.Dockhaven-win-Setup.exe` iš [Leidimų puslapio](https://github.com/tigrisloop/dockhaven/releases/latest). „Velopack“ įdiegia Dockhaven jūsų „Windows“ paskyrai. Sąranka prideda meniu Pradėti sparčiuosius klavišus Dockhaven ir Dockhaven atkūrimui. Pirmą kartą paleidus siūlomi paleisties ir užduočių juostos pasirinkimai.
 
-Reikalavimai: Windows 11, 64 bitų; Windows 10 (testuojama).
+Reikalavimai yra 64 bitų „Windows 11“ arba „Windows 10“ 2004 ar naujesnė versija.
 
-Konstrukcijos dar nepasirašytos kodu, todėl „Windows“ gali rodyti „Windows apsaugojo jūsų kompiuterį“. Pasirinkite „Daugiau informacijos“, tada „Vykdyti vis tiek“.
+Naudodami Nustatymai išjunkite abu naujinimo jungiklius, jei norite tikrinti tik rankiniu būdu. Pašalinus išsaugomi nustatymai ir duomenys. „Windows SmartScreen“ gali įspėti apie nepasirašytas versijas.
 
 ## Norėjosi pagalbos
 

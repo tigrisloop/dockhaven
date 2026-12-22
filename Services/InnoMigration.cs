@@ -15,6 +15,7 @@ internal static class InnoMigration
     internal const string RestartSwitch = "--migrated-from-inno";
     private const string NoticeKey = @"Software\tigrisloop\Dockhaven";
     internal static string PendingCleanup => Path.Combine(AppInstallation.Root, "dockhaven-inno-migration.txt");
+    internal static string ReadyEvent(Guid attempt) => $@"Local\Dockhaven.MigrationReady.{attempt:N}";
 
     internal static MigrationAction Decide(bool installed, bool releaseBuild, InstallScope? scope, bool uncertain) =>
         installed || !releaseBuild ? MigrationAction.None : uncertain ? MigrationAction.Unsafe : scope switch
@@ -126,6 +127,9 @@ internal static class InnoMigration
 
         var offer = await ReleaseUpdate.CheckAsync(ReleaseUpdate.Client, repository, version).ConfigureAwait(false)
             ?? throw new InvalidDataException("No verified Velopack setup is available for this version.");
+        var temp = Path.GetTempPath();
+        if (!HasNoRedirects(temp) || Overlaps(temp, DataFolder.DefaultRoot) || Overlaps(temp, DataFolder.Root))
+            throw new InvalidDataException("The temporary directory overlaps a settings folder or uses a redirect.");
         var staging = Directory.CreateTempSubdirectory("Dockhaven-migrate-").FullName;
         try
         {

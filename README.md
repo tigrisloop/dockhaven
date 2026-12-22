@@ -17,7 +17,7 @@ Free · open source · no account · no telemetry
 [![Issues](https://img.shields.io/github/issues/tigrisloop/dockhaven)](https://github.com/tigrisloop/dockhaven/issues)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-Published Dockhaven 1.2.0 · **[Windows installer](https://github.com/tigrisloop/dockhaven/releases/download/v1.2.0/Dockhaven-Setup-1.2.0.exe)** · [All releases](https://github.com/tigrisloop/dockhaven/releases)
+Dockhaven 1.2.0 · **[Windows downloads](https://github.com/tigrisloop/dockhaven/releases/latest)**
 
 **[Watch the overview (1:04)](docs/media/dockhaven-overview.mp4?raw=true)** · [Features](#features) · [Install](#install) · [Build](#build-from-source) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
@@ -151,23 +151,21 @@ Settings, then the clock options, pick a look and watch the preview: **Flip cloc
 
 ## Install
 
-There is one download: the Windows setup, `Dockhaven-Setup-<version>.exe`. It installs Dockhaven (the .NET runtime is included, nothing else to download), adds Start menu shortcuts, and lets you choose a desktop icon and whether Dockhaven starts with Windows. The wizard follows the Windows light or dark mode and speaks 26 of the app's languages, including Arabic (right to left).
+Download `tigrisloop.Dockhaven-win-Setup.exe` from the [releases page](https://github.com/tigrisloop/dockhaven/releases/latest). Setup installs for your Windows account without an administrator prompt. It includes the .NET runtime and adds Start menu shortcuts for Dockhaven and Dockhaven Recovery. The first launch on a fresh profile offers to start Dockhaven at sign-in and replace the Windows taskbar. Both choices start selected and can be changed in Settings.
 
-Setup installs for your Windows account by default. To install for all users, select that option in setup or pass `/ALLUSERS`. Pass `/CURRENTUSER` to install only for your account. For a silent install use `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`.
+Run the installer with `--silent` for unattended installation without opening Dockhaven. Use the default install location. To uninstall, open **Settings → Apps → Installed apps**. Uninstall restores the taskbar and keeps your settings and data in `%LocalAppData%\Dockhaven`.
 
-To remove Dockhaven, use **Settings → Apps → Installed apps**. Uninstall asks whether to keep your Dockhaven settings (the default) or delete them too; a silent uninstall always keeps them.
+**Requirements** are 64-bit Windows 11 or Windows 10 version 2004 or later. On Windows 10, Dockhaven uses simpler glass without the Windows 11 system backdrop or rounded corners. See [Testing on Windows 10](CONTRIBUTING.md#testing-on-windows-10) to report an issue.
 
-**Requirements:** 64-bit Windows 11 or Windows 10 version 2004 or later. On Windows 10, Dockhaven uses simpler glass without the Windows 11 system backdrop or rounded corners. See [Testing on Windows 10](CONTRIBUTING.md#testing-on-windows-10) to report an issue.
+**WinGet** is pending review for `tigrisloop.Dockhaven`. The release installer is available directly from GitHub. See [the WinGet notes](docs/WINGET.md).
 
-**WinGet** is pending review for `tigrisloop.Dockhaven` 1.1.4. Use the installer above while [Microsoft's submission is open](https://github.com/microsoft/winget-pkgs/pull/504665).
-
-> **SmartScreen:** the builds are not code-signed yet (the plan is in [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md)), so Windows may show "Windows protected your PC". Choose **More info → Run anyway**. You can verify a download against the SHA-256 checksums that GitHub shows for each release asset, or build from source.
-
-On a fresh profile the installer offers to replace the Windows taskbar. You can change it any time under **Settings → App options → Replace the Windows taskbar**. To restore the Windows taskbar manually, run **Dockhaven Recovery**.
+Windows SmartScreen may warn about unsigned builds. See [Code signing](docs/CODE_SIGNING.md).
 
 ### Updates
 
-Installed copies check GitHub 20 seconds after startup and every 6 hours, and from **Settings → About Dockhaven → Check for updates**. Each new release is announced once (turn this off in **Settings → App options → Updates**). Automatic installation is on by default (switch it off under **Install updates automatically**) and waits for full-screen apps and active file transfers. An all-users installation updates in the background too, and Windows asks for administrator approval when the setup starts; if you answer No, that version is not offered again automatically (a newer one is, and **Check for updates** still works). Dockhaven checks the installer against the SHA-256 that GitHub lists for the same release and waits for setup to be ready before closing. That is an integrity check, not a publisher check: the installer is not code-signed, so anyone who can publish to the repository's releases can also publish a matching hash (see [SECURITY.md](SECURITY.md)). Once the package is listed in winget, `winget upgrade tigrisloop.Dockhaven` also works.
+Open **Settings → About Dockhaven → Check for updates** to check manually. With either update switch on, Dockhaven checks GitHub after 20 seconds and every six hours. Turn off **Update notifications** and **Install updates automatically** to disable background requests. Automatic updates wait until Dockhaven can restart safely. GitHub supplies the size and SHA-256 for downloads. See [SECURITY.md](SECURITY.md).
+
+During the 1.2.x transition, older Inno installs receive `Dockhaven-Setup-<version>.exe` through their existing updater. A per-user Inno install then moves to Velopack and keeps its startup and taskbar choices. All-users and portable copies show instructions for installing the new per-user edition.
 
 ## Built with
 
@@ -177,7 +175,7 @@ Installed copies check GitHub 20 seconds after startup and every 6 hours, and fr
 | UI framework | **WPF** on **.NET 10** (`net10.0-windows`), Windows 11 x64 |
 | Windows integration | Win32 / DWM interop (P/Invoke), Windows media sessions, WMI |
 | Libraries | [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) (live wallpaper), [System.Management](https://www.nuget.org/packages/System.Management), [QRCoder](https://www.nuget.org/packages/QRCoder) |
-| Packaging | [Inno Setup 6](https://jrsoftware.org/isinfo.php) installer, self-contained single-file publish inside the setup (offline, no runtime step) |
+| Packaging | [Velopack](https://docs.velopack.io/) with a self-contained Windows payload. Inno Setup 6 builds the temporary upgrade bridge. |
 | Tooling | GitHub Actions (build, release) and CodeQL code scanning (GitHub default setup), Python helper scripts in `tools/` for translations (`translate.py`, `translate_readme.py`, `check_lang.py`), xUnit unit tests in `Tests/` |
 
 ## Build from source
@@ -186,14 +184,12 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on
 
 ```powershell
 dotnet build -c Release
-dotnet publish -c Release -p:PublishProfile=WindowsInstaller -o publish   # the self-contained single file the setup carries
+dotnet tool restore
+dotnet publish -c Release -p:PublishProfile=WindowsInstaller -p:PublishSingleFile=false -p:EnableCompressionInSingleFile=false -o publish
+pwsh -File tools/pack-velopack.ps1 -Version 1.2.0 -PublishDirectory publish -ReleaseDirectory artifacts/velopack
 ```
 
-Build the setup with [Inno Setup 6.6 or newer](https://jrsoftware.org/isinfo.php) (needed for the dark wizard). Use absolute paths:
-
-```powershell
-ISCC.exe /DAppVersion=1.2.0 "/DSourceDir=<publish folder>" "/DOutDir=<output folder>" installer\Dockhaven.iss
-```
+For the bridge, publish with the `WindowsInstaller` profile's default single-file settings and compile `installer/Dockhaven.iss` with Inno Setup 6.6 or later. Use absolute paths for `/DSourceDir` and `/DOutDir`.
 
 ### Tests
 
@@ -213,14 +209,14 @@ The report ends with `PASS all checks` when everything works. Some checks need a
 
 ### Releasing
 
-Set the version in `Dockhaven.csproj`, `installer/Dockhaven.iss` and the `ISCC` line above, commit, then tag and push (the tag must match the version and point at a commit on `main`):
+Set the version in `Dockhaven.csproj`, `installer/Dockhaven.iss` and the packaging example above, commit, then tag and push (the tag must match the version and point at a commit on `main`):
 
 ```powershell
 git tag -a v1.2.0 -m "Dockhaven 1.2.0"
 git push origin main v1.2.0
 ```
 
-The [release workflow](.github/workflows/release.yml) compiles the setup from the `WindowsInstaller` publish, runs the updater checks, and publishes the installer to GitHub Releases.
+The [release workflow](.github/workflows/release.yml) verifies the tag and updater, builds both installers, and publishes them together after uploading the assets.
 
 ## Privacy and security
 

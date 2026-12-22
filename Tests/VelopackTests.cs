@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Dockhaven.Services;
+using Velopack;
 using Xunit;
 
 namespace Dockhaven.Tests;
@@ -87,6 +88,27 @@ public sealed class VelopackTests
         if (tampered) await Assert.ThrowsAsync<InvalidDataException>(() => downloader.DownloadBytes(url));
         else Assert.Equal(bytes, await downloader.DownloadBytes(url));
         await Assert.ThrowsAsync<InvalidDataException>(() => downloader.DownloadBytes("https://example.org/releases.win.json"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CachedPackageMustMatchThePublishedDigestBeforeItCanBeReused(bool tampered)
+    {
+        var folder = Directory.CreateTempSubdirectory();
+        try
+        {
+            const string file = "tigrisloop.Dockhaven-1.2.0-full.nupkg";
+            var path = Path.Combine(folder.FullName, file);
+            byte[] payload = [1, 2, 3];
+            File.WriteAllBytes(path, tampered ? [1, 2, 4] : payload);
+            await VerifiedGitHubUpdates.CheckCachedPackageAsync(folder.FullName, new VelopackAsset
+            {
+                FileName = file, Size = payload.Length, SHA256 = Convert.ToHexString(SHA256.HashData(payload))
+            });
+            Assert.Equal(!tampered, File.Exists(path));
+        }
+        finally { folder.Delete(recursive: true); }
     }
 
     private sealed class ResponseHandler(Func<Uri, HttpContent> respond) : HttpMessageHandler

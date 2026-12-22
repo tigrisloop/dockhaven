@@ -25,11 +25,11 @@ Dockhaven zastępuje pasek zadań systemu Windows dopracowaną stacją dokując�
 
 ## Zainstaluj
 
-Pobierz instalator ze strony [Wydania](https://github.com/tigrisloop/dockhaven/releases/latest). Instaluje się na Twoim koncie użytkownika systemu Windows i dodaje dezinstalator.
+Pobierz `tigrisloop.Dockhaven-win-Setup.exe` ze strony [Wydania](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack instaluje Dockhaven dla Twojego konta Windows. Instalator dodaje skróty do menu Start dla opcji Dockhaven i Dockhaven Recovery. Przy pierwszym uruchomieniu dostępne są opcje uruchamiania i paska zadań.
 
-Wymagania: Windows 11, 64-bitowy; Windows 10 (w testach).
+Wymagania to 64-bitowy system Windows 11 lub Windows 10 w wersji 2004 lub nowszej.
 
-Kompilacje nie są jeszcze podpisane kodem, więc system Windows może wyświetlać komunikat „System Windows chronił Twój komputer”. Wybierz „Więcej informacji”, a następnie „Uruchom mimo to”.
+Użyj Ustawień, aby wyłączyć oba przełączniki aktualizacji, jeśli chcesz tylko sprawdzać ręcznie. Odinstalowanie powoduje zachowanie ustawień i danych. Windows SmartScreen może ostrzegać o niepodpisanych kompilacjach.
 
 ## Potrzebna pomoc
 

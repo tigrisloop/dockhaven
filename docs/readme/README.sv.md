@@ -25,11 +25,11 @@ Dockhaven ersätter Windows aktivitetsfält med en polerad docka i macOS-stil oc
 
 ## Installera
 
-Ladda ner installationsprogrammet från [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). Den installeras för ditt Windows-användarkonto och lägger till ett avinstallationsprogram.
+Ladda ner `tigrisloop.Dockhaven-win-Setup.exe` från [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack installerar Dockhaven för ditt Windows-konto. Setup lägger till genvägar på startmenyn för Dockhaven och Dockhaven återställning. Din första lansering erbjuder start- och aktivitetsfältsval.
 
-Krav: Windows 11, 64-bitars; Windows 10 (under testning).
+Kraven är 64-bitars Windows 11 eller Windows 10 version 2004 eller senare.
 
-Byggnaderna är inte kodsignerade ännu, så Windows kan visa "Windows skyddade din PC". Välj "Mer info" och sedan "Kör ändå".
+Använd Inställningar för att stänga av båda uppdateringsknapparna om du endast vill ha manuella kontroller. Avinstallation behåller dina inställningar och data. Windows SmartScreen kan varna för osignerade builds.
 
 ## Hjälp sökes
 

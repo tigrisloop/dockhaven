@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using Dockhaven.Services;
 using Velopack;
+using Velopack.Sources;
 
 namespace Dockhaven;
 
@@ -98,7 +99,12 @@ public partial class App
         Window? progress = null;
         try
         {
-            var manager = new UpdateManager(new VerifiedGitHubUpdates(repository, new(repository, ReleaseUpdate.Client)));
+            IUpdateSource source = new VerifiedGitHubUpdates(repository, new(repository, ReleaseUpdate.Client));
+#if DOCKHAVEN_VELOPACK_QA
+            if (Environment.GetEnvironmentVariable("DOCKHAVEN_QA_LOCAL_FEED") is { Length: > 0 } feed)
+                source = new SimpleFileSource(new DirectoryInfo(feed));
+#endif
+            var manager = new UpdateManager(source);
             var update = await manager.CheckForUpdatesAsync();
             if (_exiting) return;
             var target = update?.TargetFullRelease;
@@ -122,7 +128,11 @@ public partial class App
             bool CanRestart() => !Files.FileOperations.HasBackgroundWork &&
                 (!background || (Prefs.AutoUpdate && !NotificationBanner.IsFullScreenAppInFront()));
 
-            if (!background && !CanRestart()) { Show(UiText.Get("UpdateTransferInProgress")); return; }
+            if (!CanRestart()) { Show(UiText.Get("UpdateTransferInProgress")); return; }
+            InnoMigration.VerifyDefaultDestination();
+            if (!InnoMigration.HasNoRedirects(AppInstallation.Current) ||
+                !InnoMigration.HasNoRedirects(Path.Combine(AppInstallation.Root, "Update.exe"))) throw new InvalidDataException();
+            await VerifiedGitHubUpdates.CheckCachedPackageAsync(Path.Combine(AppInstallation.Root, "packages"), target);
             using var cancel = new CancellationTokenSource();
             Action<int>? report = null;
             if (!background)

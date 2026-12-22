@@ -58,7 +58,11 @@ public partial class App
             {
                 if (action != MigrationAction.PortableNotice)
                     InnoMigration.SavePendingMigration(action, oldExe);
-                using var next = InnoMigration.Start(AppInstallation.Stub, "--restart", InnoMigration.RestartSwitch);
+                var attempt = Guid.NewGuid();
+                using var ready = new EventWaitHandle(false, EventResetMode.ManualReset, InnoMigration.ReadyEvent(attempt));
+                using var next = InnoMigration.Start(AppInstallation.Stub, "--restart", InnoMigration.RestartSwitch, attempt.ToString("N"));
+                if (!await Task.Run(() => ready.WaitOne(TimeSpan.FromSeconds(15)))) throw new IOException();
+                if (Files.FileOperations.HasBackgroundWork) throw new IOException();
             }
             catch
             {
@@ -110,6 +114,7 @@ public partial class App
             {
                 if (scope == InstallScope.AllUsers) Preferences.MoveInstalledStartup(executable, AppInstallation.Stub);
                 using var apps = Process.Start(new ProcessStartInfo("ms-settings:appsfeatures") { UseShellExecute = true });
+                InnoMigration.MarkNotified(action);
                 File.Delete(pending);
             }
         }

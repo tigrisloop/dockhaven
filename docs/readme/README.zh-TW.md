@@ -25,11 +25,11 @@ Dockhaven 用精美的 macOS 風格的底座取代了 Windows 工作欄，並將
 
 ## 安裝
 
-從[發佈頁面](https://github.com/tigrisloop/dockhaven/releases/latest)下載安裝程式。它會為您的 Windows 使用者帳戶安裝並新增解除安裝程式。
+Download `tigrisloop.Dockhaven-win-Setup.exe` from the [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack installs Dockhaven for your Windows account. Setup adds Start menu shortcuts for Dockhaven and Dockhaven Recovery. Your first launch offers startup and taskbar choices.
 
-需求：Windows 11，64 位元; Windows 10（測試中）。
+要求是 64 位元 Windows 11 或 Windows 10 版本 2004 或更高版本。
 
-此版本尚未經過程式碼簽名，因此 Windows 可能會顯示「Windows 保護了您的電腦」。選擇“更多資訊”，然後選擇“仍然運行”。
+如果您只想手動檢查，請使用「設定」關閉兩個更新開關。 Uninstalling keeps your settings and data. Windows SmartScreen 可能會警告未簽署的版本。
 
 ## 需要幫助
 

@@ -25,11 +25,11 @@ Dockhaven vervangt de Windows-taakbalk door een gepolijst dock in macOS-stijl en
 
 ## Installeren
 
-Download het installatieprogramma van de [Releasespagina](https://github.com/tigrisloop/dockhaven/releases/latest). Het wordt geïnstalleerd voor uw Windows-gebruikersaccount en voegt een verwijderprogramma toe.
+Download `tigrisloop.Dockhaven-win-Setup.exe` van de [Releasepagina](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack installeert Dockhaven voor uw Windows-account. Setup voegt snelkoppelingen in het Startmenu toe voor Dockhaven en Dockhaven Herstel. Uw eerste lancering biedt opstart- en taakbalkkeuzes.
 
-Vereisten: Windows 11, 64-bit; Windows 10 (wordt getest).
+Vereisten zijn 64-bit Windows 11 of Windows 10 versie 2004 of hoger.
 
-De builds zijn nog niet met code ondertekend, dus Windows kan de melding "Windows protected your PC" weergeven. Kies 'Meer info' en vervolgens 'Toch uitvoeren'.
+Gebruik Instellingen om beide updateschakelaars uit te schakelen als u alleen handmatige controles wilt. Als u de installatie ongedaan maakt, blijven uw instellingen en gegevens behouden. Windows SmartScreen waarschuwt mogelijk voor niet-ondertekende builds.
 
 ## Hulp gezocht
 

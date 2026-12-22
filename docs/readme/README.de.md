@@ -25,11 +25,11 @@ Dockhaven ersetzt die Windows-Taskleiste durch ein elegantes Dock im macOS-Stil 
 
 ## Installieren
 
-Laden Sie das Installationsprogramm von der [Releases-Seite](https://github.com/tigrisloop/dockhaven/releases/latest) herunter. Es wird für Ihr Windows-Benutzerkonto installiert und fügt ein Deinstallationsprogramm hinzu.
+Laden Sie `tigrisloop.Dockhaven-win-Setup.exe` von der [Releases-Seite](https://github.com/tigrisloop/dockhaven/releases/latest) herunter. Velopack installiert Dockhaven für Ihr Windows-Konto. Setup fügt Startmenü-Verknüpfungen für die Wiederherstellung Dockhaven und Dockhaven hinzu. Ihr erster Start bietet Start- und Taskleistenoptionen.
 
-Anforderungen: Windows 11, 64-Bit; Windows 10 (in Erprobung).
+Voraussetzungen sind 64-Bit Windows 11 oder Windows 10 Version 2004 oder höher.
 
-Die Builds sind noch nicht mit Code signiert, daher zeigt Windows möglicherweise „Windows hat Ihren PC geschützt“ an. Wählen Sie „Weitere Informationen“ und dann „Trotzdem ausführen“.
+Verwenden Sie die Einstellungen, um beide Update-Schalter zu deaktivieren, wenn Sie nur manuelle Überprüfungen wünschen. Bei der Deinstallation bleiben Ihre Einstellungen und Daten erhalten. Windows SmartScreen warnt möglicherweise vor nicht signierten Builds.
 
 ## Hilfe gesucht
 

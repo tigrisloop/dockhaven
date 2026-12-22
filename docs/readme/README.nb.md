@@ -25,11 +25,11 @@ Dockhaven erstatter Windows-oppgavelinjen med en polert dokkingstasjon i macOS-s
 
 ## Installer
 
-Last ned installasjonsprogrammet fra [Utgivelsessiden](https://github.com/tigrisloop/dockhaven/releases/latest). Den installeres for Windows-brukerkontoen din og legger til et avinstalleringsprogram.
+Last ned `tigrisloop.Dockhaven-win-Setup.exe` fra [Utgivelsessiden](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack installerer Dockhaven for Windows-kontoen din. Oppsett legger til snarveier på startmenyen for Dockhaven og Dockhaven gjenoppretting. Din første lansering tilbyr oppstart og oppgavelinjevalg.
 
-Krav: Windows 11, 64-bit; Windows 10 (under testing).
+Kravene er 64-biters Windows 11 eller Windows 10 versjon 2004 eller nyere.
 
-Byggene er ikke kodesignert ennå, så Windows kan vise "Windows beskyttet din PC". Velg "Mer info", deretter "Kjør likevel".
+Bruk Innstillinger for å slå av begge oppdateringsbryterne hvis du kun vil ha manuelle kontroller. Avinstallering beholder innstillingene og dataene dine. Windows SmartScreen kan advare om usignerte bygg.
 
 ## Hjelp ønskes
 

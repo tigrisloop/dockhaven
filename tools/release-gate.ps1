@@ -56,10 +56,10 @@ if ($Full) {
     # The app is single-instance (mutex Local\Dockhaven): --check and the probe need the user's dock closed.
     $dockRunning = [bool](Get-Process Dockhaven -ErrorAction SilentlyContinue)
 
-    # 5 publish (the installer's payload: self-contained single file)
+    # 5 publish (the self-contained Velopack payload)
     $pub = Join-Path $logs 'publish'
     if (Test-Path $pub) { Remove-Item -Recurse -Force $pub }
-    $p = Run 'publish' 'publish.log' { dotnet publish -c Release -p:PublishProfile=WindowsInstaller -o $pub }
+    $p = Run 'publish' 'publish.log' { dotnet publish -c Release -p:PublishProfile=WindowsInstaller -p:PublishSingleFile=false -p:EnableCompressionInSingleFile=false -o $pub }
     $exe = Join-Path $pub 'Dockhaven.exe'
     $pubOk = ($p.Code -eq 0) -and (Test-Path $exe)
     Report 'publish' $(if ($pubOk) { 'PASS' } else { 'FAIL' }) $(if ($pubOk) { '{0:N1} MB' -f ((Get-ChildItem $pub -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) } else { $p.Path })
@@ -101,7 +101,7 @@ if ($Full) {
     }
 
     if ($pubOk -and $dockRunning) {
-        foreach ($s in 'check', 'check:appbars', 'check:clocklooks', 'check:newui', 'check:docklayout', 'updater', 'perf') {
+        foreach ($s in 'check', 'check:appbars', 'check:clocklooks', 'check:newui', 'check:docklayout', 'perf') {
             Report $s 'INCOMPLETE' 'Dockhaven is running (single instance): close it first'
         }
     }
@@ -111,25 +111,31 @@ if ($Full) {
         Invoke-Check 'check' $null $AllowSkip
         foreach ($mode in 'appbars', 'clocklooks', 'newui', 'docklayout') { Invoke-Check "check:$mode" $mode @() }
 
-        # 8 updater checks
-        $ur = Join-Path $logs 'updater-check.txt'
-        if (Test-Path $ur) { Remove-Item -Force $ur }
-        $u = Start-Process $exe -ArgumentList "--check-updater `"$ur`"" -PassThru -Wait
-        $ut = if (Test-Path $ur) { Get-Content -Raw $ur } else { '' }
-        Report 'updater' $(if ($u.ExitCode -eq 0 -and $ut -match 'PASS release updater') { 'PASS' } else { 'FAIL' }) $(if ($u.ExitCode) { $ur })
     }
     if ($pubOk) {
-        # 8 installer (needs the published folder only, not the dock's single-instance slot)
+        # 8 installer and updater (both run independently of the installed dock)
+        $ver = ([xml](Get-Content Dockhaven.csproj -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+        $restore = Run 'vpk restore' 'vpk-restore.log' { dotnet tool restore }
+        if ($restore.Code -ne 0) {
+            Report 'installer' 'INCOMPLETE' $restore.Path
+            Report 'updater' 'INCOMPLETE' $restore.Path
+        } else {
+            $out = Join-Path $logs ('velopack-' + [Guid]::NewGuid().ToString('N'))
+            $pack = Run 'installer' 'velopack-pack.log' { pwsh -NoProfile -File tools/pack-velopack.ps1 -Version $ver -PublishDirectory $pub -ReleaseDirectory $out }
+            Report 'installer' $(if ($pack.Code -eq 0) { 'PASS' } else { 'FAIL' }) $pack.Path
+            $u = Run 'updater' 'updater-check.txt' { pwsh -NoProfile -File tools/check-velopack-feed.ps1 -DockhavenExe $exe }
+            Report 'updater' $(if ($u.Code -eq 0 -and $u.Text -match 'PASS Velopack local feed') { 'PASS' } else { 'FAIL' }) $u.Path
+        }
         $iscc = @("${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe", "$env:LOCALAPPDATA/Programs/Inno Setup 6/ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
-        if (-not $iscc) { Report 'installer' 'INCOMPLETE' 'ISCC not installed' }
+        if (-not $iscc) { Report 'bridge' 'INCOMPLETE' 'ISCC not installed' }
         else {
-            $ver = ([xml](Get-Content Dockhaven.csproj -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
-            $out = Join-Path $logs 'installer'
-            if (Test-Path $out) { Remove-Item -Recurse -Force $out }
-            # The one setup carries the self-contained build: no runtime step.
-            $i = Run 'installer' 'installer.log' { & $iscc "/DAppVersion=$ver" "/DSourceDir=$pub" "/DOutDir=$out" installer/Dockhaven.iss }
-            $setup = Join-Path $out "Dockhaven-Setup-$ver.exe"
-            Report 'installer' $(if ($i.Code -eq 0 -and (Test-Path $setup)) { 'PASS' } else { 'FAIL' }) $(if (Test-Path $setup) { '{0:N1} MB' -f ((Get-Item $setup).Length / 1MB) } else { $i.Path })
+            $bridge = Join-Path $logs ('bridge-' + [Guid]::NewGuid().ToString('N'))
+            $i = Run 'bridge publish' 'bridge-publish.log' { dotnet publish -c Release -p:PublishProfile=WindowsInstaller -o $bridge }
+            if ($i.Code -eq 0) {
+                $i = Run 'bridge' 'inno-bridge.log' { & $iscc "/DAppVersion=$ver" "/DSourceDir=$bridge" "/DOutDir=$bridge" installer/Dockhaven.iss }
+            }
+            $setup = Join-Path $bridge "Dockhaven-Setup-$ver.exe"
+            Report 'bridge' $(if ($i.Code -eq 0 -and (Test-Path -LiteralPath $setup)) { 'PASS' } else { 'FAIL' }) $i.Path
         }
         # 9 perf budget (needs the dock closed too)
         if ($dockRunning) { }
@@ -139,7 +145,7 @@ if ($Full) {
             Report 'perf' $(if ($pf.Code -eq 0) { 'PASS' } else { 'FAIL' }) $pf.Path
         }
     } else {
-        foreach ($s in 'check', 'check:appbars', 'check:clocklooks', 'check:newui', 'check:docklayout', 'updater', 'installer', 'perf') { Report $s 'FAIL' 'publish failed' }
+        foreach ($s in 'check', 'check:appbars', 'check:clocklooks', 'check:newui', 'check:docklayout', 'updater', 'installer', 'bridge', 'perf') { Report $s 'FAIL' 'publish failed' }
     }
 
     # 10 clean tree

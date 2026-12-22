@@ -25,11 +25,11 @@ Dockhaven は、Windows タスクバーを洗練された macOS スタイルの�
 
 ## インストール
 
-インストーラーは[リリースページ](https://github.com/tigrisloop/dockhaven/releases/latest)]からダウンロードしてください。 Windows ユーザー アカウント用にインストールされ、アンインストーラーが追加されます。
+Download `tigrisloop.Dockhaven-win-Setup.exe` from the [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack installs Dockhaven for your Windows account. Setup adds Start menu shortcuts for Dockhaven and Dockhaven Recovery. Your first launch offers startup and taskbar choices.
 
-要件: Windows 11、64 ビット; Windows 10 (テスト中)。
+要件は、64 ビット Windows 11 または Windows 10 バージョン 2004 以降です。
 
-ビルドはまだコード署名されていないため、Windows に「Windows が PC を保護しました」と表示される場合があります。 「詳細」を選択し、「とにかく実行」を選択します。
+手動チェックのみが必要な場合は、設定を使用して両方の更新スイッチをオフにします。アンインストールしても設定とデータは保持されます。 Windows SmartScreen は、署名されていないビルドについて警告する場合があります。
 
 ## 助けが必要です
 

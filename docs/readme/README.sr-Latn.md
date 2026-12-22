@@ -25,11 +25,11 @@ Dockhaven zamenjuje Vindovs traku zadataka uglađenom baznom stanicom u stilu ma
 
 ## Instaliraj
 
-Preuzmite instalacioni program sa [stranice izdanja](https://github.com/tigrisloop/dockhaven/releases/latest). Instalira se za vaš Vindovs korisnički nalog i dodaje program za deinstalaciju.
+Preuzmite `tigrisloop.Dockhaven-win-Setup.exe` sa [stranice izdanja](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack instalira Dockhaven za vaš Vindovs nalog. Setup dodaje prečice menija Start za Dockhaven i Dockhaven Recoveri. Vaše prvo pokretanje nudi izbor pokretanja i trake zadataka.
 
-Zahtevi: Vindovs 11, 64-bit; Windows 10 (u testiranju).
+Zahtevi su 64-bitni Vindovs 11 ili Vindovs 10 verzija 2004 ili novija.
 
-Verzije još nisu potpisane kodom, tako da Vindovs može prikazati „Vindovs je zaštitio vaš računar“. Izaberite „Više informacija“, a zatim „Pokreni svejedno“.
+Koristite Podešavanja da isključite oba prekidača za ažuriranje ako želite samo ručne provere. Deinstaliranje zadržava vaša podešavanja i podatke. Vindovs SmartScreen može upozoriti na nepotpisane verzije.
 
 ## Traži se pomoć
 

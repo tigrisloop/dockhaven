@@ -25,11 +25,11 @@ Dockhaven lecseréli a Windows tálcáját egy csiszolt, macOS-stílusú dokkol�
 
 ## Telepítés
 
-Töltse le a telepítőt a [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest) oldalról. Települ a Windows felhasználói fiókjához, és hozzáad egy eltávolítót.
+Töltse le a `tigrisloop.Dockhaven-win-Setup.exe`-et a [Releases oldalról](https://github.com/tigrisloop/dockhaven/releases/latest). A Velopack telepíti a Dockhaven-et a Windows-fiókodhoz. A telepítő hozzáadja a Start menü parancsikonjait a Dockhaven és Dockhaven helyreállításhoz. Az első indításkor az indítási és a tálcai lehetőségek közül választhat.
 
-Követelmények: Windows 11, 64 bites; Windows 10 (tesztelés alatt).
+A követelmények 64 bites Windows 11 vagy Windows 10 2004 vagy újabb verzió.
 
-A buildek még nincsenek kóddal aláírva, ezért előfordulhat, hogy a Windows a „Windows Protect your PC” feliratot jelenít meg. Válassza a "További információ", majd a "Futtatás mindenképpen" lehetőséget.
+A Beállítások segítségével kapcsolja ki mindkét frissítési kapcsolót, ha csak kézi ellenőrzést szeretne. Az eltávolítás során a beállítások és az adatok megmaradnak. A Windows SmartScreen figyelmeztethet az aláíratlan buildekre.
 
 ## Segítség kért
 

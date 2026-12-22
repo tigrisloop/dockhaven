@@ -29,28 +29,18 @@ Do not buy an EV certificate for SmartScreen: since 2024 it no longer removes th
 - A "Code signing policy" section on the README with the line "Free code signing provided by SignPath.io, certificate by SignPath Foundation", the team roles and the privacy statement.
 - The Foundation can pause the subscription or revoke the certificate if the rules are broken. It accepts no liability for software signed with its certificate.
 
-## Steps to apply (you do these)
+## Velopack signing in CI
 
-1. Read <https://signpath.org/terms> and apply from <https://signpath.org/>. Turn on MFA on GitHub first.
-2. Add the "Code signing policy" section to the README (after SignPath accepts, with their wording).
-3. In SignPath: create the project `dockhaven`, a signing policy `release-signing` and an artifact configuration that signs `Dockhaven-Setup-*.exe` (a zip containing the installer). Copy the organization ID.
-4. In GitHub, Settings, Secrets and variables, Actions: add the secret `SIGNPATH_API_TOKEN` and the variable `SIGNPATH_ORGANIZATION_ID`. Set the Actions variable `SIGNPATH_REQUIRED` to `true` to block releases if the signing configuration goes missing.
-5. Connect the [SignPath GitHub App and trusted build system](https://docs.signpath.io/trusted-build-systems/github). If the signing policy restricts source refs, allow this release workflow on `main` as well as the release tags.
-6. On GitHub, open **Actions → Release Dockhaven → Run workflow** and select `main`. The run requires SignPath, verifies the installer's Authenticode signature, and uploads the installer to the workflow run. Only a tag push can publish a release.
-7. After signing verification passes, push a release tag that matches the version in `Dockhaven.csproj`. Download the published installer and verify its Authenticode signature.
+The release workflow warns that SignPath is awaiting configuration. It produces unsigned packages and stops if `SIGNPATH_REQUIRED` is on. SmartScreen can warn when users run these builds.
 
-## What `release.yml` does now
+Apply to SignPath Foundation and ask for an approved command that waits for signing, signs each path passed through `{{file}}`, and returns the signed file to Velopack in place. Run that command during `vpk pack` through `--signTemplate` so the application, `Update.exe` and Setup.exe are signed as part of packaging. Confirm the command can run on GitHub-hosted Windows runners with SignPath's approvals and artifact provenance rules.
 
-The `build` job checks the signing configuration before compiling the installer. It requests the signature and verifies it before uploading the final installer. The signing steps require both `SIGNPATH_API_TOKEN` and `SIGNPATH_ORGANIZATION_ID`. Partial configuration fails the workflow. The token is available to the configuration check and the signing action. All actions are pinned to a commit SHA.
-
-- It signs the installer. The installer is the only release asset (there is no portable exe to sign). The workflow installs the newest Inno Setup (`choco upgrade innosetup`) because the setup script needs 6.6 or newer. The setup's version resource (company, product, description) is filled in, but only a signature gives Windows a verified publisher name.
-- The `Dockhaven.exe` inside is not signed, so SmartScreen on the installed program may still warn until it is. Signing it too means a second SignPath request on the publish folder before Inno Setup runs (or Inno's `SignTool`), which is not drafted.
-- The signing check was tested locally with optional signing, partial configuration, required signing without credentials, and complete configuration. End-to-end signature verification requires SignPath onboarding.
+The previous post-build GitHub Action could sign the outer installer only. Velopack also supports `--signParams` for SignTool and `--azureTrustedSignFile` for Azure Artifact Signing. Configure and verify signatures for the application, updater and setup before enabling `SIGNPATH_REQUIRED`. Include the Inno bridge in the signing plan until the bridge is retired.
 
 ## If SignPath says no: OV certificate
 
 1. Pick a CA that validates individuals or sole proprietors in your country and offers cloud signing (ask each before paying).
-2. Use its GitHub Action or CLI in the same place as the SignPath step, signing `Dockhaven.exe` before Inno Setup and the installer after.
+2. Use the CA’s CLI through `--signTemplate` during Velopack packaging. Sign the Inno bridge using its separate build step.
 3. Budget $150 to $300 a year; expect SmartScreen warnings to fade only after enough downloads.
 
 ## Sources

@@ -164,8 +164,11 @@ public partial class App : Application
         _smokeReport = e.Args is ["--check", var output] ? output : null;
         if (!Smoke)
         {
+            var migrating = AppInstallation.IsInstalled && e.Args is ["--restart", InnoMigration.RestartSwitch, var attemptId] &&
+                Guid.TryParseExact(attemptId, "N", out var attempt) &&
+                EventWaitHandle.TryOpenExisting(InnoMigration.ReadyEvent(attempt), out var ready) && SignalMigrationReady(ready);
             var created = false;
-            for (var attempt = 0; attempt < (e.Args.Contains("--restart") ? 30 : 1); attempt++)
+            for (var retry = 0; retry < (migrating ? 150 : e.Args.Contains("--restart") ? 30 : 1); retry++)
             {
                 _instance?.Dispose();
                 _instance = new Mutex(false, @"Local\Dockhaven", out created);
@@ -261,6 +264,11 @@ public partial class App : Application
                 _ = Dispatcher.InvokeAsync(FinishInnoMigrationAsync, DispatcherPriority.ApplicationIdle);
         }
         _cardErrors.Started = true;
+    }
+
+    private static bool SignalMigrationReady(EventWaitHandle ready)
+    {
+        using (ready) return ready.Set();
     }
 
     /// <summary>Runs <paramref name="action"/> 10 seconds after start (at once in the self-test, which has no waiting time to spare).</summary>
