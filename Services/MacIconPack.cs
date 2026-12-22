@@ -123,8 +123,8 @@ internal static class MacIconPack
 
     private static string? ThemeAsset(string key)
     {
-        var assets = ThemeAssets.Value;
         var name = ThemeAliases.GetValueOrDefault(key, key);
+        var assets = ThemeAssets.Value;
         var mode = ThemeManager.CurrentTheme == AppTheme.Light ? "light|" : "dark|";
         return assets.GetValueOrDefault(mode + name) ?? assets.GetValueOrDefault("light|" + name);
     }

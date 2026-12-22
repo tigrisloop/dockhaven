@@ -127,7 +127,7 @@ internal static class SettingsBackup
 
     /// <summary>
     /// A restored file must not point the dock at a place chosen by someone else: the recordings folder (a network share would
-    /// receive the microphone audio and see this PC's sign-in hash) and the calendar link are cleared; this PC's own values stay unset until the person picks them.
+    /// receive the microphone audio and see this PC's sign-in hash), an icon on a network share and the calendar link are cleared; this PC's own values stay unset until the person picks them.
     /// </summary>
     private static void NoNetworkTargets(System.Text.Json.Nodes.JsonNode node)
     {
@@ -136,6 +136,10 @@ internal static class SettingsBackup
             foreach (var key in obj.Select(p => p.Key).ToList())
             {
                 if (key.Equals("MemoFolder", StringComparison.OrdinalIgnoreCase) || key.Equals("CalendarFeedUrl", StringComparison.OrdinalIgnoreCase)) obj[key] = null;
+                else if (key.Equals("CustomIcons", StringComparison.OrdinalIgnoreCase) && obj[key] is System.Text.Json.Nodes.JsonObject icons)
+                {
+                    foreach (var icon in icons.Where(p => p.Value?.ToString() is { } path && path.Replace('/', '\\').StartsWith(@"\\")).Select(p => p.Key).ToList()) icons.Remove(icon);
+                }
                 else if (obj[key] is { } child) NoNetworkTargets(child);
             }
         }

@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using Dockhaven.Models;
 using Dockhaven.Services;
@@ -10,7 +12,7 @@ namespace Dockhaven;
 /// <summary>Pictures for the dock's Start, All apps and Notifications buttons. A click saves at once: the dock is the preview.</summary>
 public partial class SettingsWindow
 {
-    private readonly HashSet<SystemIcon> _allPackOpen = [];
+    private readonly Dictionary<SystemIcon, ScrollViewer> _allPackOpen = [];
     private (object? Icons, bool Pack, AppTheme Theme) _systemIconsShown;
 
     private void InitSystemIcons()
@@ -35,11 +37,21 @@ public partial class SettingsWindow
     {
         var settings = _preferences.Current;
         _systemIconsShown = (settings.CustomIcons, settings.MacIconPack, ThemeManager.CurrentTheme);
+        var focused = SystemIconPicker.IsKeyboardFocusWithin && Keyboard.FocusedElement is ButtonBase button ? Identity(button) : default;
         SystemIconPicker.Children.Clear();
         SystemIconPicker.Children.Add(Label(UiText.Get("IconsSystemTitle"), "SettingsRowLabel"));
         SystemIconPicker.Children.Add(new TextBlock { Text = UiText.Get("IconsSystemHelp"), TextWrapping = TextWrapping.Wrap, Opacity = 0.7, Margin = new Thickness(0, 4, 0, 0) });
         foreach (var icon in Enum.GetValues<SystemIcon>()) SystemIconPicker.Children.Add(SystemIconSection(icon));
+        if (focused != default)
+        {
+            // The pressed button was replaced: the keyboard stays on its successor.
+            SystemIconPicker.UpdateLayout();
+            Buttons(SystemIconPicker).FirstOrDefault(button => Identity(button) == focused)?.Focus();
+        }
 
+        static (string, string?) Identity(ButtonBase button) => (AutomationProperties.GetName(button), (button as RadioButton)?.GroupName);
+        static IEnumerable<ButtonBase> Buttons(DependencyObject parent) => LogicalTreeHelper.GetChildren(parent).OfType<DependencyObject>()
+            .SelectMany(child => child is ButtonBase button ? [button] : Buttons(child));
         TextBlock Label(string text, string style)
         {
             var block = new TextBlock { Text = text };
@@ -52,6 +64,7 @@ public partial class SettingsWindow
     {
         var name = UiText.Get(icon switch { SystemIcon.Start => "Start", SystemIcon.Apps => "IconsApps", _ => "NotificationsTitle" });
         var chosen = SystemIcons.Chosen(icon, _preferences.Current.CustomIcons, _preferences.Current.MacIconPack);
+        if (SystemIcons.Picture(icon, chosen, 96) is null) chosen = SystemIcons.Default(icon, _preferences.Current.MacIconPack); // the dock shows the default for a picture that is gone
         var candidates = SystemIcons.Candidates(icon).ToList();
         if (!candidates.Contains(chosen)) candidates.Insert(0, chosen); // a picture file or a pack icon from the full list
 
@@ -65,17 +78,22 @@ public partial class SettingsWindow
         var scroll = new ScrollViewer { MaxHeight = 232, Content = all, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Margin = new Thickness(0, 4, 0, 4), Visibility = Visibility.Collapsed };
         void ShowAll()
         {
+            _allPackOpen[icon] = scroll;
             scroll.Visibility = Visibility.Visible;
             if (all.Children.Count == 0)
                 foreach (var pack in MacIconPack.PackNames()) AddIconChoice(all, icon, name, "pack:" + pack, chosen);
         }
-        if (_allPackOpen.Contains(icon)) ShowAll();
+        if (_allPackOpen.TryGetValue(icon, out var before))
+        {
+            ShowAll();
+            scroll.ScrollToVerticalOffset(before.VerticalOffset);
+        }
 
         var buttons = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
         buttons.Children.Add(SystemIconButton("IconsAllPack", name, () =>
         {
-            if (_allPackOpen.Add(icon)) ShowAll();
-            else { _allPackOpen.Remove(icon); scroll.Visibility = Visibility.Collapsed; }
+            if (_allPackOpen.Remove(icon)) scroll.Visibility = Visibility.Collapsed;
+            else ShowAll();
         }));
         buttons.Children.Add(SystemIconButton("IconsChoosePicture", name, () => ChooseSystemPicture(icon)));
         buttons.Children.Add(SystemIconButton("ResetDockIcon", name, () => SetSystemIcon(icon, null)));
@@ -97,8 +115,8 @@ public partial class SettingsWindow
     {
         if (SystemIcons.Picture(icon, choice, 96) is not { } picture) return;
         var label = choice.StartsWith("pack:", StringComparison.Ordinal) ? choice[5..]
+            : choice == SystemIcons.Default(icon, _preferences.Current.MacIconPack) ? UiText.Get("IconsStandard")
             : choice == SystemIcons.Classic ? UiText.Get("IconsClassic")
-            : choice == SystemIcons.Candidates(icon)[0] ? UiText.Get("IconsStandard")
             : choice.StartsWith("drawn:", StringComparison.Ordinal) ? UiText.Get("IconsOtherStyle")
             : System.IO.Path.GetFileName(choice);
         var button = new RadioButton
@@ -136,7 +154,11 @@ public partial class SettingsWindow
         var key = SystemIcons.Key(icon);
         var saved = WithIcon(_preferences.Current.CustomIcons, key, choice);
         if (_pendingIcons is not null) _pendingIcons = WithIcon(_pendingIcons, key, choice);
-        if (_preferences.Save(_preferences.Current with { CustomIcons = saved }) is { } error) ShowResult(UiText.LocalizeError(error), error: true);
+        if (_preferences.Save(_preferences.Current with { CustomIcons = saved }) is { } error)
+        {
+            BuildSystemIcons(); // not saved: the old choice stays selected
+            ShowResult(UiText.LocalizeError(error), error: true);
+        }
         UpdateApplyState();
     }
 

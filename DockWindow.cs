@@ -41,7 +41,7 @@ internal sealed partial class DockWindow : Window
     private bool _arabic;
     private TextBlock? _network;
     private ContextMenu? _openMenu;
-    private DockSettings? _iconChoices;
+    private (IReadOnlyDictionary<string, string>? Icons, bool Pack, AppTheme Theme) _iconChoices;
     private nint _pressedForeground;
     private AppBarReservation? _reservation;
 
@@ -292,8 +292,8 @@ internal sealed partial class DockWindow : Window
         _buttons.Clear();
         _network = null;
         _baseButtons = 3;
-        _iconChoices = _app.FeaturePreferences.Current;
-        var (start, _) = SystemIcons.Resolve(SystemIcon.Start, _iconChoices.CustomIcons, _iconChoices.MacIconPack);
+        _iconChoices = IconChoices;
+        var (start, _) = SystemIcons.Resolve(SystemIcon.Start, _iconChoices.Icons, _iconChoices.Pack);
         _items.Children.Add(PictureButton(start, _app.T("Open app launcher", "فتح مشغّل التطبيقات"), (_, _) => OpenStart()));
         _items.Children.Add(AllAppsButton());
         foreach (var (pin, pinned) in _entries)
@@ -339,7 +339,7 @@ internal sealed partial class DockWindow : Window
     private Button AllAppsButton()
     {
         var title = Services.UiText.Get("AppGridTitle");
-        var (picture, classic) = SystemIcons.Resolve(SystemIcon.Apps, _iconChoices!.CustomIcons, _iconChoices.MacIconPack);
+        var (picture, classic) = SystemIcons.Resolve(SystemIcon.Apps, _iconChoices.Icons, _iconChoices.Pack);
         var button = PictureButton(picture, title, (_, _) => AppGridWindow.Toggle());
         var shortcuts = AppGridWindow.DockShortcutMenu();
         shortcuts.Opened += (_, _) => TrackMenu(shortcuts);
@@ -348,12 +348,16 @@ internal sealed partial class DockWindow : Window
         return button;
     }
 
-    /// <summary>Another icon chosen for Start or All apps in Settings: rebuild the buttons.</summary>
+    private (IReadOnlyDictionary<string, string>?, bool, AppTheme) IconChoices =>
+        (_app.FeaturePreferences.Current.CustomIcons, _app.FeaturePreferences.Current.MacIconPack, ThemeManager.CurrentTheme);
+
+    /// <summary>Another icon chosen in Settings, or the other theme (the pictures have a light and a dark version): new buttons with their running marks.</summary>
     private void IconChoicesChanged(object? sender, EventArgs e)
     {
-        var now = _app.FeaturePreferences.Current;
-        if (_iconChoices is not { } shown || (ReferenceEquals(shown.CustomIcons, now.CustomIcons) && shown.MacIconPack == now.MacIconPack)) return;
-        RebuildButtons();
+        if (_baseButtons == 0 || _iconChoices == IconChoices) return;
+        MacIconPack.Enabled = _app.FeaturePreferences.Current.MacIconPack;
+        _baseButtons = 0;
+        RefreshItems();
     }
 
     private string Label(Pin pin) => pin.Name switch

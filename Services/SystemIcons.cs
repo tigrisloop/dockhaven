@@ -116,7 +116,12 @@ internal static class SystemIcons
                 art.Children.Add(Shape(Geometry.Parse("M41,77.5 C42,83 45.5,86 50,86 C54.5,86 58,83 59,77.5 Z"), bell));
                 break;
         }
-        return Frozen(art);
+        // The pack's tiles leave a margin in their square: the same one here, or these three look bigger than the app icons.
+        art.Transform = new MatrixTransform(0.93, 0, 0, 0.93, 3.5, 3.5);
+        var icon = new DrawingGroup();
+        icon.Children.Add(Shape(new RectangleGeometry(new Rect(0, 0, 100, 100)), Brushes.Transparent));
+        icon.Children.Add(art);
+        return Frozen(icon);
     }
 
     private static ImageSource Frozen(Drawing art)

@@ -30,11 +30,14 @@ public class SystemIconsTests
     [Fact]
     public void EveryDrawnCandidateAndPackNameExists() => Sta.Run(() =>
     {
-        var names = MacIconPack.PackNames();
-        Assert.True(names.Count > 40);
+        Assert.True(MacIconPack.PackNames().Count > 40);
+        // The pictures themselves load only inside the app (pack URIs name its assembly): the pack's own list says which exist.
+        using var reader = new StreamReader(typeof(MacIconPack).Assembly.GetManifestResourceStream("GoldenGate.index")!);
+        var index = reader.ReadToEnd().Split('\n').Select(line => line.Split('\t')).Where(fields => fields.Length > 1).Select(fields => fields[1]).ToHashSet();
         foreach (var icon in Enum.GetValues<SystemIcon>())
             foreach (var choice in SystemIcons.Candidates(icon))
                 if (choice.StartsWith("drawn:", StringComparison.Ordinal)) Assert.NotNull(SystemIcons.Picture(icon, choice));
+                else if (choice.StartsWith("pack:", StringComparison.Ordinal)) Assert.Contains(choice[5..], index);
     });
 
     [Fact]
