@@ -10,9 +10,9 @@
   "ar": "تعذّرت قراءة مخارج الصوت"
  },
  "ControlOutputFailed": {
-  "tr": "Windows sesi {0} aygıtına geçirmedi. Tekrar dene veya Windows ses ayarlarından seç.",
-  "en": "Windows did not switch the sound to {0}. Try again, or choose it in Windows sound settings.",
-  "ar": "لم يحوّل Windows الصوت إلى {0}. حاول مجدداً أو اختره من إعدادات الصوت في Windows."
+  "tr": "Windows ses çıkışını değiştirmedi. Tekrar dene veya Windows ses ayarlarından seç.",
+  "en": "Windows did not switch the sound output. Try again, or choose it in Windows sound settings.",
+  "ar": "لم يغيّر Windows مخرج الصوت. حاول مجدداً أو اختره من إعدادات الصوت في Windows."
  },
  "ControlOutputCurrent": {
   "tr": "Kullanılıyor",

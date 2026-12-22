@@ -260,12 +260,14 @@ internal sealed class StandbyWindow : Window
             if (_closed) return;
             _manager = manager;
             manager.CurrentSessionChanged += OnManagerSessionChanged;
+            manager.SessionsChanged += OnManagerSessionsChanged; // the player on the card need not be Windows' current one
             Attach();
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException) { NoSong(); }
     }
 
     private void OnManagerSessionChanged(GlobalSystemMediaTransportControlsSessionManager sender, object args) => Dispatcher.BeginInvoke(Attach);
+    private void OnManagerSessionsChanged(GlobalSystemMediaTransportControlsSessionManager sender, SessionsChangedEventArgs args) => Dispatcher.BeginInvoke(Attach);
 
     private void Attach()
     {
@@ -439,7 +441,11 @@ internal sealed class StandbyWindow : Window
         _lifetime.Cancel();
         _lifetime.Dispose();
         Detach();
-        if (_manager is not null) _manager.CurrentSessionChanged -= OnManagerSessionChanged;
+        if (_manager is not null)
+        {
+            _manager.CurrentSessionChanged -= OnManagerSessionChanged;
+            _manager.SessionsChanged -= OnManagerSessionsChanged;
+        }
         _manager = null;
         _prayerWatch?.Dispose();
         _prayerWatch = null;

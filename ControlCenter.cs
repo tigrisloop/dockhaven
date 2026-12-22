@@ -485,7 +485,7 @@ public sealed partial class ControlCenter : EdgePanel
         if (!output.IsDefault && AudioOutputs.SetDefault(output.Id) is { } failure)
         {
             AppLog.Write("Audio output switch failed: " + failure);
-            _outputMessage = UiText.Format("ControlOutputFailed", $"\u200E{output.Name}\u200E"); // the marks keep its brackets in place in Arabic
+            _outputMessage = UiText.Get("ControlOutputFailed"); // without the device's name: a long one breaks up across lines in Arabic
         }
         Rebuild();
     }
