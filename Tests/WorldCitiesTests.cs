@@ -118,10 +118,10 @@ public class WorldCitiesTests : IDisposable
     }
 
     [Fact]
-    public void CuratedCityNamesFollowTheLanguageAndOthersStayLatin()
+    public void CityNamesFollowTheLanguageWhereTheDataHasThem()
     {
         UiText.Current.SetLanguage(AppLanguage.Arabic);
         Assert.Equal("لندن", WorldCities.Resolve("london")!.Value.Name);
-        Assert.Equal("Baghdad", WorldCities.Resolve("g98182")!.Value.Name);
+        Assert.Equal("بغداد", WorldCities.Resolve("g98182")!.Value.Name);
     }
 }

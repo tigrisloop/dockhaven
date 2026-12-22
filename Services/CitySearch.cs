@@ -48,10 +48,32 @@ internal static class CitySearch
     public static async Task<List<CityResult>> SearchAsync(string query, bool arabic, CancellationToken token)
     {
         query = query.Trim();
-        if (query.Length < 2) return [];
-        var url = "https://geocoding-api.open-meteo.com/v1/search?count=10&format=json&language=" + SearchLanguage(query, arabic ? "ar" : "en") + "&name=" + Uri.EscapeDataString(query);
-        var json = await WidgetHttp.Client.GetStringAsync(url, token).ConfigureAwait(false);
-        return Parse(json);
+        return query.Length < 2 ? [] : Parse(await GetAsync(query, arabic ? "ar" : "en", token).ConfigureAwait(false));
+    }
+
+    /// <summary>A place with its time zone, for the world clock (places the built-in city list does not have).</summary>
+    internal sealed record OnlinePlace(int Id, string Name, string Region, string CountryCode, string Zone);
+
+    public static async Task<List<OnlinePlace>> SearchPlacesAsync(string query, string language, CancellationToken token) =>
+        ParsePlaces(await GetAsync(query.Trim(), language, token).ConfigureAwait(false));
+
+    private static Task<string> GetAsync(string query, string language, CancellationToken token) =>
+        WidgetHttp.Client.GetStringAsync("https://geocoding-api.open-meteo.com/v1/search?count=10&format=json&language="
+            + SearchLanguage(query, language) + "&name=" + Uri.EscapeDataString(query), token);
+
+    internal static List<OnlinePlace> ParsePlaces(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var found = new List<OnlinePlace>();
+        if (!document.RootElement.TryGetProperty("results", out var results)) return found;
+        foreach (var item in results.EnumerateArray())
+        {
+            string Text(string name) => item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString()! : "";
+            var id = item.TryGetProperty("id", out var number) && number.TryGetInt32(out var parsed) ? parsed : 0;
+            if (Text("name").Length > 0 && Text("timezone").Length > 0)
+                found.Add(new OnlinePlace(id, Text("name"), Text("admin1"), Text("country_code"), Text("timezone")));
+        }
+        return found;
     }
 
     internal static string SearchLanguage(string query, string fallback) =>

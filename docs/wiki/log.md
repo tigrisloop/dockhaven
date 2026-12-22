@@ -27,3 +27,4 @@
 - 2026-12-22: media: recent songs and covers kept 30 days (`Services/RecentSongs.cs`), shown by the dock card and the desktop music widget; found lyrics slide their 30 days; see lyrics-notes.md. Trap: a test must never pump the test `App`'s dispatcher, which runs the app's start-up.
 - 2026-12-22: sound output list and switch fixed, Control Center tiles evened out, Standby redesigned (`StandbyFace.cs`); see dock-extras-1-2-0.md.
 - 2026-12-22: GoldenGate style Start, All apps and Notifications icons with a picker (Services/SystemIcons.cs); AllAppsGlyph.cs removed.
+- 2026-12-22: world clock finds any place (region and country search, online fallback, list editor in card and Settings); flip clock hour always two cards; see dock-extras-1-2-0.md.

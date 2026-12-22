@@ -153,12 +153,10 @@ internal sealed class ClockLookView : Grid
         return now =>
         {
             var p = ClockLooks.Format(now, o.Use12, o.Seconds, TimeFormat.Arabic);
-            var hours = o.Use12 && p.Hour.Length == 1 ? " " + p.Hour : p.Hour;   // a 12-hour single digit sits on the right card
-            Set(hour, hours);
+            Set(hour, ClockLooks.FlipHour(p.Hour, TimeFormat.Arabic));
             Set(minute, p.Minute);
             Set(second, p.Seconds.Length == 0 ? "  " : p.Seconds);
             secondPanel.Visibility = o.Seconds ? Visibility.Visible : Visibility.Collapsed;
-            hour[0].Card.Opacity = hours[0] == ' ' ? 0.28 : 1;
             suffix.Text = p.Suffix;
             suffix.Visibility = o.Use12 ? Visibility.Visible : Visibility.Collapsed;
             System.Windows.Automation.AutomationProperties.SetName(this, Spoken(o, now));

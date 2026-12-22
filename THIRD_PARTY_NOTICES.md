@@ -73,7 +73,8 @@ Open-Meteo (weather and place search, CC BY 4.0 data, free for non-commercial us
 ## GeoNames city list
 
 The World clock's offline city search uses `Assets/Data/world-cities.tsv.gz`, built by `tools/make_world_cities.py` from the GeoNames
-"cities15000" dump (places with 15,000 people or more: name, country, time zone, population, and one Arabic-script name where GeoNames has one).
+"cities15000" dump (capitals and places with 15,000 people or more: name, country, time zone, population), with Arabic names from
+"alternateNamesV2" and region names from "admin1CodesASCII".
 
 Data from [GeoNames](https://www.geonames.org), licensed under the
 [Creative Commons Attribution 4.0 License](https://creativecommons.org/licenses/by/4.0/). Changes: only the columns listed above were kept.

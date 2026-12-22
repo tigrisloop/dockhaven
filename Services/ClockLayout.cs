@@ -26,11 +26,11 @@ internal static class ClockLayout
         var culture = System.Globalization.CultureInfo.GetCultureInfo(UiText.Get("CultureName"));
         var date = TimeFormat.Date(now, culture, UiText.Get("ClockDateFormat"));
         var time = TimeFormat.Short(now, seconds);
-        var city = Dockhaven.Widgets.WorldClockWidget.Cities.First(c => c.Key == TimeFormat.ClockCity);
+        var city = WorldCities.Resolve(TimeFormat.ClockCity) ?? WorldCities.Popular.First(c => c.Key == "london");
         var there = InZone(new DateTimeOffset(now), city.Zone);
         var face = char.ConvertFromUtf32((now.Minute < 30 ? 0x1F550 : 0x1F55C) + (now.Hour + 11) % 12);
         string[] values = [$"{time} / {date}", time, TimeFormat.Short(now, true), face, TimeFormat.Short(now),
-            $"{TimeFormat.Short(now)} / {Dockhaven.Widgets.WorldClockWidget.CityName(city)} {TimeFormat.Short(there)}"];
+            $"{TimeFormat.Short(now)} / {city.Name} {TimeFormat.Short(there)}"];
         return StyleKeys.Select((key, i) => $"{UiText.Get(key)}  ·  {values[i]}").ToArray();
     }
 

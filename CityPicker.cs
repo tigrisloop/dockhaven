@@ -115,3 +115,33 @@ internal sealed class CityPicker : Window
         return picker.ShowDialog() == true ? picker._chosen : null;
     }
 }
+
+/// <summary>The world clock's city search in a window of its own, for Settings (one city, or the clock's list).</summary>
+internal static class WorldCityDialog
+{
+    internal static Window Create(string title, Func<IReadOnlyList<string>> chosen, Action<List<string>> save, int max)
+    {
+        var window = new Window
+        {
+            Title = title, Width = 420, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false,
+            UseLayoutRounding = true, WindowStartupLocation = WindowStartupLocation.CenterScreen
+        };
+        window.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/Dockhaven;component/Design/Palettes/Dark.xaml", UriKind.Relative) });
+        window.SetResourceReference(Window.BackgroundProperty, "SettingsBackground");
+        window.SetResourceReference(Window.ForegroundProperty, "TextPrimary");
+        window.SetResourceReference(Window.FontFamilyProperty, "InterfaceFont");
+        window.SetBinding(FrameworkElement.FlowDirectionProperty, new System.Windows.Data.Binding(nameof(UiText.FlowDirection)) { Source = UiText.Current });
+        var editor = new Widgets.WorldCityEditor(chosen, save, max) { Width = 340, Margin = new(20, 16, 20, 18) };
+        window.Content = editor;
+        window.Loaded += (_, _) => editor.SearchBox.Focus();
+        window.PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) window.Close(); };
+        return window;
+    }
+
+    internal static void Show(Window? owner, string title, Func<IReadOnlyList<string>> chosen, Action<List<string>> save, int max)
+    {
+        var window = Create(title, chosen, save, max);
+        if (owner?.IsVisible == true) { window.Owner = owner; window.WindowStartupLocation = WindowStartupLocation.CenterOwner; }
+        window.ShowDialog();
+    }
+}

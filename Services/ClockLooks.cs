@@ -41,6 +41,9 @@ internal static class ClockLooks
             seconds ? Digits(now.Second.ToString("00", CultureInfo.InvariantCulture), arabicDigits) : "", suffix);
     }
 
+    /// <summary>The flip clock's hour: always two cards, so a one-digit 12-hour time shows "08", never an empty card.</summary>
+    internal static string FlipHour(string hour, bool arabicDigits) => hour.PadLeft(2, arabicDigits ? '٠' : '0');
+
     internal static string Digits(string text, bool arabic) => !arabic ? text : string.Concat(text.Select(c => c is >= '0' and <= '9' ? (char)('٠' + (c - '0')) : c));
 
     /// <summary>The time as Narrator should say it, in the interface language's own style ("5:03 PM", "17:03").</summary>

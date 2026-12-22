@@ -3,6 +3,7 @@
 ## 1.2.0 (2026-12-17)
 
 ### Added
+- World clock: find any place by city, region or country name (English, Turkish, Arabic, any accent or case); places outside the built-in list of 34,000 cities are looked up through Open-Meteo. Choose, reorder and remove the cities in the clock card or in Settings, and pick any city as the second clock. Cities whose new clock rules Windows does not have yet (Vancouver, Almaty, Casablanca and others) show the right time.
 - Theme Studio with live preview, undo and a contrast check; 8 new themes.
 - New GoldenGate style icons for the Start, All apps and Notifications buttons, and a picker in Settings, Dock extras to choose others (drawn, any pack icon or your own picture).
 - Tray icon rules (always, list only, only when it changes) and a search box in the tray card.
@@ -39,6 +40,7 @@
 - The Start menu's Power button offers Log off, Sleep, Restart and Power off only (Quick Search keeps every command).
 - Standby redesigned: time, date and Hijri date over equal cards for weather, next prayer with the time left, and the song with cover, buttons and lyric line; an empty card is hidden. It fits wide, square and portrait screens, and says so when a full-screen app keeps it closed.
 - Control Center: Wi-Fi, Bluetooth, power, notifications, quiet mode and Standby are even tiles, and long texts take a second line instead of being cut.
+- Flip clock: a one-digit hour shows a leading 0 (08:55) instead of an empty first card.
 - Settings: the Quick Search web keywords box was removed (g, yt and w still work), "Reset settings" moved to About, and the glass quality choice was removed (always Full Glass; solid only with transparency off, high contrast or the battery saver). "Add widgets…" left the dock menu.
 - Windows screenshots (Print Screen, Win+Shift+S) now include the dock while live glass is on.
 - Programs the GoldenGate pack does not cover get its rounded shape in the dock, Start menu, app grid and Alt+Tab.

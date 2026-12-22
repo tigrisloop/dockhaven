@@ -226,10 +226,10 @@ public sealed class ClockWidget : DockWidget
         var description = $"{time} · {date}";
         if (dual)
         {
-            var city = WorldClockWidget.Cities.First(c => c.Key == TimeFormat.ClockCity);
+            var city = Dockhaven.Services.WorldCities.Resolve(TimeFormat.ClockCity) ?? Dockhaven.Services.WorldCities.Popular.First(c => c.Key == "london");
             var there = ClockLayout.InZone(new DateTimeOffset(now), city.Zone);
             _localLabel.Text = UiText.Get("ClockLocalTime");
-            _remoteLabel.Text = WorldClockWidget.CityName(city);
+            _remoteLabel.Text = city.Name;
             _localTime.Text = time;
             _remoteTime.Text = TimeFormat.Short(there);
             _localDate.Text = TimeFormat.Digits(now.ToString("D", Culture));

@@ -52,7 +52,7 @@ public partial class SettingsWindow : Window
         {
             AboutPanel.Children.Clear();
             InitAbout();
-            FillClockCities();
+            FillClockCity();
             FillClockStyleExamples();
             foreach (var (host, _) in options)
             {
