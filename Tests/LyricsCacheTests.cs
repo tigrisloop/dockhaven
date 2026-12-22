@@ -57,6 +57,17 @@ public class LyricsCacheTests : IDisposable
     }
 
     [Fact]
+    public void UsingASongAlsoKeepsItsLengthUnknownCopy()
+    {
+        var cache = Cache();
+        cache.Put(LyricsCache.Key("a", "b", 200), Found());
+        _now += TimeSpan.FromDays(29);
+        Assert.NotNull(cache.TryGet(LyricsCache.Key("a", "b", 200)));
+        _now += TimeSpan.FromDays(29);
+        Assert.NotNull(cache.TryGet(LyricsCache.Key("a", "b", 0)));
+    }
+
+    [Fact]
     public void ALengthAFewSecondsOffStillFindsTheSongButNotItsNoLyrics()
     {
         var cache = Cache();
@@ -120,5 +131,24 @@ public class LyricsCacheTests : IDisposable
         cache.Put("b", Found());
         Assert.Equal(2, cache.Clear());
         Assert.Equal(0, cache.Size());
+    }
+}
+
+public class LyricsOfflineTests
+{
+    [Fact]
+    public async Task KeptLyricsShowOfflineWhateverLengthThePlayerReports()
+    {
+        var offline = false;
+        using var rig = new LyricsRig(_ => offline ? throw new System.Net.Http.HttpRequestException("offline") : FakeHandler.Json(LyricsRig.Synced));
+        Assert.Equal(Lyrics.Status.Found, (await rig.Find(seconds: 200)).Status);
+        offline = true;
+        foreach (var length in new[] { 0d, 320 })
+        {
+            rig.Restart();
+            Assert.Equal(Lyrics.Status.Found, (await rig.Find(seconds: length)).Status);
+            // And again in the same run, after the failed request.
+            Assert.Equal(Lyrics.Status.Found, (await rig.Find(seconds: length)).Status);
+        }
     }
 }

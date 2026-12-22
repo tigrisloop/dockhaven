@@ -81,7 +81,12 @@ internal sealed class LyricsCache
                 if (status == Lyrics.Status.Found && lines.Length == 0) { info.Delete(); return null; }
                 // At most one write a day per song.
                 if (status != Lyrics.Status.NotFound && age > TimeSpan.FromDays(1))
-                    WriteLocked(path, JsonSerializer.Serialize(stored with { At = _clock().ToUnixTimeSeconds() }));
+                {
+                    var used = stored with { At = _clock().ToUnixTimeSeconds() };
+                    WriteLocked(path, JsonSerializer.Serialize(used));
+                    // The "length unknown" copy is kept as long as the song is.
+                    if (AnyLength(key) is { } any) WriteLocked(PathFor(any), JsonSerializer.Serialize(used with { Key = any }));
+                }
                 return new Lyrics.Result(status.Value, lines);
             }
         }
@@ -97,6 +102,13 @@ internal sealed class LyricsCache
         var temporary = path + ".tmp";
         File.WriteAllText(temporary, json);
         File.Move(temporary, path, overwrite: true);
+    }
+
+    /// <summary>The same song's key for an unknown length, or null when the key has no length to drop.</summary>
+    internal static string? AnyLength(string key)
+    {
+        var split = key.LastIndexOf('|');
+        return split >= 0 && long.TryParse(key.AsSpan(split + 1), out var seconds) && seconds > 0 ? key[..(split + 1)] + "0" : null;
     }
 
     /// <summary>Keeps a found, instrumental or "no lyrics" answer. Nothing else (a failed request) is ever kept.</summary>
@@ -116,6 +128,9 @@ internal sealed class LyricsCache
             {
                 Directory.CreateDirectory(_folder);
                 WriteLocked(PathFor(key), json);
+                // Also under "length unknown": what a later play falls back on when its length is off and there is no network.
+                if (result.Status != Lyrics.Status.NotFound && AnyLength(key) is { } any)
+                    WriteLocked(PathFor(any), JsonSerializer.Serialize(stored with { Key = any }));
                 if (++_writes % 10 == 1) TrimLocked();
             }
         }

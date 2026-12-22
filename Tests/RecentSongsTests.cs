@@ -57,6 +57,41 @@ public class RecentSongsTests : IDisposable
     }
 
     [Fact]
+    public void ALiveStreamsGrowingLengthIsNotWrittenEveryTime()
+    {
+        var store = Store();
+        store.Remember("live", "a", "", "Chrome", 100, null);
+        var written = File.GetLastWriteTimeUtc(List);
+        Assert.False(store.Remember("live", "a", "", "Chrome", 160, null));
+        Assert.Equal(written, File.GetLastWriteTimeUtc(List));
+        Assert.Equal(160, store.All()[0].Seconds);
+    }
+
+    [Fact]
+    public void TheSamePictureDecodedTwiceIsOneFile()
+    {
+        var store = Store();
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(Art(1)));
+        var bytes = new MemoryStream();
+        encoder.Save(bytes);
+        BitmapImage Decode()
+        {
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.DecodePixelWidth = 300; // as the music card and the media hub both do
+            image.StreamSource = new MemoryStream(bytes.ToArray());
+            image.EndInit();
+            image.Freeze();
+            return image;
+        }
+        store.Remember("a", "b", "", "Chrome", 1, Decode());
+        Assert.False(store.Remember("a", "b", "", "Chrome", 1, Decode()));
+        Assert.Single(Covers());
+    }
+
+    [Fact]
     public void SongsOfOneAlbumShareTheirCoverFile()
     {
         var store = Store();

@@ -101,7 +101,9 @@ internal sealed class LyricsEngine
             token.ThrowIfCancellationRequested();
             var result = await FromLibraryAsync(title, artist, rawTitle, album, seconds, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested(); // lyrics were switched off while waiting: the answer is dropped
-            if (result.Status == Lyrics.Status.Unavailable) return result;
+            // Offline: lyrics kept for this song under another length (a player can still report the last song's) are better than none.
+            if (result.Status == Lyrics.Status.Unavailable)
+                return LyricsCache.AnyLength(key) is { } any && _cache.TryGet(any) is { Status: not Lyrics.Status.NotFound } other ? other : result;
             _cache.Put(key, result);
             return result.Status == Lyrics.Status.NotFound ? result : Remember(key, result);
         }

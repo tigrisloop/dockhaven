@@ -123,6 +123,12 @@ internal sealed partial class RecentSongs
                 seconds > 1 && seconds < 86400 ? (int)Math.Round(seconds) : old?.Seconds ?? 0,
                 index == 0 && now - DateTimeOffset.FromUnixTimeSeconds(old!.At) < BumpAfter ? old.At : now.ToUnixTimeSeconds(),
                 cover, old?.Video, old?.File);
+            // A live stream's length grows all the time: a new length alone is kept in memory and written with the next change.
+            if (index == 0 && old!.Seconds > 0 && song with { Seconds = old.Seconds } == old)
+            {
+                songs[0] = song;
+                return false;
+            }
             if (index == 0 && song == old) return false;
             if (index >= 0) songs.RemoveAt(index);
             songs.Insert(0, song);

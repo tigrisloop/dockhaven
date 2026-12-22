@@ -348,8 +348,10 @@ public sealed partial class MediaWidget
     {
         if (!BrowserPlaylist.IsBrowser(_session?.SourceAppUserModelId))
         {
+            var stale = _playlist.Count > 0 || _hiddenTab is not null;
             _playlist = [];
             _hiddenTab = null;
+            if (stale && _flipped) FillBack(); // the browser is gone: its list's links are dead
             return;
         }
         var read = ++_playlistRead;
@@ -526,8 +528,15 @@ public sealed partial class MediaWidget
         foreach (var song in recent)
         {
             var playing = !_idle && song.Key == nowKey;
-            _playedList.Children.Add(Row(null, song.Title, song.Artist, playing, playing ? () => Flip() : () => RecentPlay.Play(song), song));
+            _playedList.Children.Add(Row(null, song.Title, song.Artist, playing, playing ? () => BackToSong() : () => RecentPlay.Play(song), song));
         }
+    }
+
+    /// <summary>A click on the song that is on already: back to its face, and on with it when it is paused.</summary>
+    private async void BackToSong()
+    {
+        Flip();
+        if (!_playing) await Run(s => s.TryPlayAsync());
     }
 
     /// <summary>One song: its small cover, the title and the artist; the playing one is lit and marked.</summary>

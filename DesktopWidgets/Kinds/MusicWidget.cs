@@ -169,7 +169,7 @@ internal sealed class MusicWidget : DeskWidget
         return panel;
     }
 
-    private static DeskButton RecentRow(RecentSongs.Song song, double size)
+    private DeskButton RecentRow(RecentSongs.Song song, double size)
     {
         var cover = Art(null, size, 7);
         RecentSongs.Shared.ShowCover(cover, song);
@@ -179,7 +179,14 @@ internal sealed class MusicWidget : DeskWidget
         var line = Grid(columns: "Auto,*");
         line.Children.Add(cover);
         line.Children.Add(At(Margin(words, 8), 0, 1));
-        var row = new DeskButton(line, () => RecentPlay.Play(song)) { ToolTip = title, Padding = new Thickness(2) };
+        var row = new DeskButton(line, () =>
+        {
+            var hub = MediaHub.Instance;
+            if (!hub.HasMedia || song.Key != RecentSongs.KeyOf(hub.Title, hub.Artist)) { RecentPlay.Play(song); return; }
+            // The song that is on already: back to it (and on with it when paused), not a second copy.
+            if (!hub.Playing) hub.Command(s => s.TryPlayAsync());
+            ShowRecent(false);
+        }) { ToolTip = title, Padding = new Thickness(2) };
         System.Windows.Automation.AutomationProperties.SetName(row, $"{song.Title} {song.Artist}".Trim());
         return row;
     }

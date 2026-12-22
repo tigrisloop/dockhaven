@@ -348,7 +348,7 @@ public sealed partial class MediaWidget : DockWidget
             var image = new BitmapImage();
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
-            image.DecodePixelWidth = 256; // sharp in the card's large cover, and the size kept in the recent songs
+            image.DecodePixelWidth = 300; // sharp in the card's large cover; as MediaHub decodes, so both keep the same file in the recent songs
             image.StreamSource = memory;
             image.EndInit();
             image.Freeze();
