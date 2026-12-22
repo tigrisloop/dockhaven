@@ -90,6 +90,40 @@ public class WindowEffectsTests
     }
 
     [Fact]
+    public void AtLeastHalfThePictureIsAlwaysOnTheScreen()
+    {
+        var bad = new List<string>();
+        foreach (var style in WindowEffects.All)
+            foreach (var side in Enum.GetValues<WindowEffects.Side>())
+                foreach (var window in new[] { Normal, Maximized })
+                {
+                    var (worst, when) = (1.0, 0.0);
+                    for (var i = 0; i <= 100; i++)
+                    {
+                        var on = 0;
+                        for (var u = 0; u < 20; u++)
+                            for (var v = 0; v < 20; v++)
+                            {
+                                var at = WindowEffects.PointAt(style, i / 100.0, window, Dock(side), (u + 0.5) / 20, (v + 0.5) / 20, side);
+                                if (Screen.Contains(at.X, at.Y)) on++;
+                            }
+                        if (on / 400.0 < worst) (worst, when) = (on / 400.0, i / 100.0);
+                    }
+                    if (worst < 0.5) bad.Add($"{style} {side} {(window == Normal ? "normal" : "maximized")}: {worst:P0} at {when}");
+                }
+        Assert.True(bad.Count == 0, string.Join("\n", bad));
+    }
+
+    [Fact]
+    public void ShutterStartsWithTheStripNearestASideDock()
+    {
+        // Otherwise the far strip would have to pass through all the others.
+        double Travel(WindowEffects.Side side, double u) => Math.Abs(WindowEffects.PointAt(WindowEffects.Shutter, 0.5, Normal, Dock(side), u, 0.5, side).X - Normal.Left - Normal.Width * u);
+        Assert.True(Travel(WindowEffects.Side.Left, 0.05) > Travel(WindowEffects.Side.Left, 0.95));
+        Assert.True(Travel(WindowEffects.Side.Right, 0.95) > Travel(WindowEffects.Side.Right, 0.05));
+    }
+
+    [Fact]
     public void NoTwoStylesLookTheSame()
     {
         foreach (var side in Enum.GetValues<WindowEffects.Side>())

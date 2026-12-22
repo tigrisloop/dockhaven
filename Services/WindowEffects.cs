@@ -191,7 +191,7 @@ internal static class WindowEffects
                 var along = new Vector(0.24, 0.971);
                 var length = Math.Max(1, w.Width * along.X + w.Height * along.Y);
                 var s = (q.X - w.Left) * along.X + (q.Y - w.Top) * along.Y;
-                var front = length * 0.9 * Smooth(Phase(p, 0, 0.7));
+                var front = Math.Min(length * 0.9, w.Height * along.Y) * Smooth(Phase(p, 0, 0.7)); // the roll stops at the window's near edge
                 var rolled = front - s;
                 if (rolled > 0)
                 {
@@ -235,7 +235,7 @@ internal static class WindowEffects
                 var squash = 0.0;
                 foreach (var hit in (ReadOnlySpan<double>)[1 / 2.75, 2 / 2.75, 2.5 / 2.75])
                     squash += Math.Max(0, 1 - Math.Abs(fall - hit) / 0.07) * (hit < 0.5 ? 0.35 : 0.18);
-                var high = icon.Bottom - w.Height * 0.95;
+                var high = Math.Max(icon.Bottom - w.Height * 0.95, w.Top + w.Height * 0.32); // the card never hops off the far side of the screen
                 var floor = p < 0.3 ? Lerp(w.Bottom, high, Smooth(p / 0.3)) : Lerp(high, icon.Bottom, Bounce(fall));
                 var middle = Lerp(w.Left + w.Width / 2, icon.Left + icon.Width / 2, Smooth(p));
                 shape = Framed(middle + (x - 0.5) * w.Width * scale * (1 + squash), floor - (1 - y) * w.Height * scale * (1 - squash));
@@ -264,11 +264,12 @@ internal static class WindowEffects
             {
                 // Six upright strips part, then drop into the dock one after another.
                 var strip = Piece(u, 6);
+                var turn = side == Side.Right ? 5 - strip : strip; // the strip nearest a side dock goes first, so none passes through the others
                 var middle = window.Left + window.Width * (strip + 0.5) / 6;
                 var thin = new Point(middle + (at.X - middle) * Lerp(1, 0.72, Smooth(Phase(p, 0, 0.18))), at.Y);
                 var f = Frame(side, thin);
-                shape = Framed(f.X, f.Y - Math.Sin(Math.PI * Phase(p, strip * 0.09, strip * 0.09 + 0.4)) * w.Height * 0.09);
-                land = EaseIn(Phase(p, 0.15 + strip * 0.09, 0.55 + strip * 0.09));
+                shape = Framed(f.X, f.Y - Math.Sin(Math.PI * Phase(p, turn * 0.09, turn * 0.09 + 0.4)) * w.Height * 0.09);
+                land = EaseIn(Phase(p, 0.15 + turn * 0.09, 0.55 + turn * 0.09));
                 break;
             }
             case Shatter:
