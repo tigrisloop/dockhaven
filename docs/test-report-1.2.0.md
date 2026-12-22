@@ -59,3 +59,15 @@ Reviewed the changed sources locally. Synthetic older settings tests passed. Sav
 ### Transfer check follow-up
 
 The installed Inno baseline passed the isolated `compatibility` check. The folder candidate reproduced the Move timeout. Inspecting the isolated candidate window showed that the conflict dialog and its enabled Skip button remained visible after UI Automation returned from invoking Skip. The check now retries the same response once if that dialog is still present. Two fresh folder-candidate runs passed, and both needed the retry. The transfer-state, item-count and file-content assertions still ran in both cases.
+
+### Passing release gate
+
+`pwsh -NoProfile -File tools/release-gate.ps1 -Full` exited 0 on `cd32948`. The build had zero warnings, all 1,722 tests and the language check passed, and the full desktop suite, focused UI checks, both installers, native updater fixture, performance probe and clean-tree check passed. The desktop suite recorded built-in skips for wallpaper click-through and Task Manager, which did not open a window. An all-features performance fixture was unavailable.
+
+| Default profile | Cold start | Private bytes | Working set | GDI objects |
+| --- | ---: | ---: | ---: | ---: |
+| Installed Inno baseline, paired idle probe | 1.68 s | 229.0 MiB | 35.1 MiB | 165 |
+| Velopack candidate, paired idle probe | 1.41 s | 159.6 MiB | 36.6 MiB | 163 |
+| Velopack candidate, full gate | 1.42 s | 160.8 MiB | 31.7 MiB | 166 |
+
+The idle probes used the standard 120-second warm-up and 60-second sample. The full gate passed the existing runtime limits without changing those limits. Both installers also passed the size checks. The original installed Dockhaven reopened and its settings SHA-256 matched. All changes remain local.

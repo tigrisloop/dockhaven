@@ -159,4 +159,4 @@ Drawn GoldenGate style icons (the pack has no bell and no launcher grid) with a 
 
 ## Velopack
 
-The three Velopack phase branches were integrated locally. The build keeps the 1.2.0 version number. The [Velopack notes](velopack-notes.md) cover design decisions and VM checks. The [test report](test-report-1.2.0.md#velopack-migration) records the passing package checks and the full release-gate blockers.
+The three Velopack phase branches were integrated locally. The build keeps the 1.2.0 version number. The [Velopack notes](velopack-notes.md) cover design decisions and VM checks. The [test report](test-report-1.2.0.md#passing-release-gate) records the passing full release gate, installer checks and remaining manual cases.

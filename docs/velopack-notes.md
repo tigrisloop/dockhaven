@@ -28,6 +28,8 @@ This work started from the local `release/1.2.0` at `65c9a6f`. The app version i
 
 ## Automated verification
 
+The latest full release gate passed after fixing the desktop harness’s handling of a missed Explorer dialog response. Default-profile performance passed the existing runtime limits. See the [passing rerun and remaining manual checks](test-report-1.2.0.md#passing-release-gate). The earlier runs below record how the two blockers were investigated.
+
 - `velopack-app` passed the Release build, 1,763 xUnit tests, all language checks and the standalone updater check before merge.
 - `velopack-migrate` passed the Release build, 1,720 xUnit tests, all language checks and the standalone updater check before merge. The total includes the new migration checks and excludes cases for deleted Inno handoff code.
 - `vpk download github` exited successfully with no prior Velopack package in the public Dockhaven feed. Packing produced `tigrisloop.Dockhaven-win-Setup.exe`, a full package and a delta for the test version pair, with no portable ZIP.
