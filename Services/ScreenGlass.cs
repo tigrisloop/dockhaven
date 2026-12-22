@@ -101,12 +101,22 @@ internal static class ScreenGlass
             var desktop = kind == "Progman" || kind == "WorkerW" && FindWindowEx(window, 0, "SHELLDLL_DefView", null) == 0;
             if (kind == "WorkerW" && !desktop) continue;
             var visible = desktop ? place : Displays.VisibleBounds(window);
+            // A maximized window claims a frame's width more than its screen's work area, so it seems to reach under the dock; that part is never shown.
+            if (WindowPlacement.IsZoomed(window) && Displays.TryGetAreas(Displays.MonitorFromWindow(window, 2), out _, out var work)) visible = Common(visible, work);
             if (!Meet(visible, area) || IsHungAppWindow(window)) continue;
             layers.Add(new(window, place, visible, desktop));
             if (desktop) break;
             if (visible.X <= area.X && visible.Y <= area.Y && visible.X + visible.Width >= area.X + area.Width && visible.Y + visible.Height >= area.Y + area.Height) break; // nothing below it shows
         }
         return layers;
+    }
+
+    /// <summary>The part two areas share; empty when they share none.</summary>
+    internal static Int32Rect Common(Int32Rect a, Int32Rect b)
+    {
+        int left = Math.Max(a.X, b.X), top = Math.Max(a.Y, b.Y);
+        int right = Math.Min(a.X + a.Width, b.X + b.Width), bottom = Math.Min(a.Y + a.Height, b.Y + b.Height);
+        return right > left && bottom > top ? new(left, top, right - left, bottom - top) : Int32Rect.Empty;
     }
 
     internal static bool Meet(Int32Rect a, Int32Rect b) =>
@@ -132,9 +142,8 @@ internal static class ScreenGlass
                 var (window, place, visible, _) = layers[i];
                 using var whole = new Canvas(screen, place.Width, place.Height);
                 if (whole.Bits == 0 || !PrintWindow(window, whole.Dc, 2 /* PW_RENDERFULLCONTENT */)) return (null, 0);
-                int left = Math.Max(visible.X, area.X), top = Math.Max(visible.Y, area.Y);
-                int right = Math.Min(visible.X + visible.Width, area.X + area.Width), bottom = Math.Min(visible.Y + visible.Height, area.Y + area.Height);
-                if (!BitBlt(canvas.Dc, left - area.X, top - area.Y, right - left, bottom - top, whole.Dc, left - place.X, top - place.Y, SourceCopy)) return (null, 0);
+                var part = Common(visible, area);
+                if (!BitBlt(canvas.Dc, part.X - area.X, part.Y - area.Y, part.Width, part.Height, whole.Dc, part.X - place.X, part.Y - place.Y, SourceCopy)) return (null, 0);
             }
             var stamp = canvas.Stamp();
             return (stamp == known ? null : canvas.Picture(), stamp);

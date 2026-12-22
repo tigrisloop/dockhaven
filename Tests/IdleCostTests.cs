@@ -39,6 +39,9 @@ public class IdleCostTests
         Assert.False(ScreenGlass.Meet(new Int32Rect(0, 0, 3440, 1294), dock)); // a maximized window ends where the dock begins
         Assert.True(ScreenGlass.Meet(new Int32Rect(500, 900, 800, 400), dock));
         Assert.False(ScreenGlass.Meet(new Int32Rect(-1000, 1200, 1000, 200), dock)); // the next screen
+        // The frame a maximized window claims past the work area is cut off before it is compared with the dock.
+        Assert.False(ScreenGlass.Meet(ScreenGlass.Common(new Int32Rect(-13, -13, 3466, 1320), new Int32Rect(0, 0, 3440, 1294)), dock));
+        Assert.Equal(Int32Rect.Empty, ScreenGlass.Common(new Int32Rect(0, 0, 10, 10), new Int32Rect(10, 0, 10, 10)));
         Assert.Equal((null, 0), ScreenGlass.Copy([], dock, 0));
     }
 
