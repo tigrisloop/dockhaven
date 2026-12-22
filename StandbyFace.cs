@@ -31,6 +31,7 @@ internal sealed class StandbyFace : Grid
         internal Card()
         {
             Visibility = Visibility.Collapsed;
+            Picture.FlowDirection = FlowDirection.LeftToRight; // a cover is never mirrored
             Text.Children.Add(Head);
             Text.Children.Add(Sub);
             DockPanel.SetDock(Picture, Dock.Left);
@@ -54,7 +55,7 @@ internal sealed class StandbyFace : Grid
     private readonly TranslateTransform _shift = new();
     private readonly StackPanel _stack = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly StackPanel _cards = new() { HorizontalAlignment = HorizontalAlignment.Center };
-    private readonly TextBlock _time = new() { FontWeight = FontWeights.Light, HorizontalAlignment = HorizontalAlignment.Center, FlowDirection = FlowDirection.LeftToRight, LineStackingStrategy = LineStackingStrategy.BlockLineHeight };
+    private readonly TextBlock _time = new() { HorizontalAlignment = HorizontalAlignment.Center, FlowDirection = FlowDirection.LeftToRight, LineStackingStrategy = LineStackingStrategy.BlockLineHeight };
     private readonly TextBlock _date = Line(), _hijri = Line(opacity: 0.68), _hint = Line(opacity: 0.45), _city = Line(opacity: 0.85);
     private readonly Card _weather = new(), _prayer = new(), _music = new();
     private readonly Path _prayerIcon, _noCover, _play;
@@ -122,6 +123,14 @@ internal sealed class StandbyFace : Grid
         FontWeight = weight ?? FontWeights.Normal, Opacity = opacity, TextTrimming = TextTrimming.CharacterEllipsis
     };
 
+    /// <summary>A song's own words read in their own direction, whatever the language of the app.</summary>
+    private static void PutSongText(TextBlock block, string text)
+    {
+        block.Text = text;
+        block.FlowDirection = Lyrics.IsRightToLeft(text) ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        block.HorizontalAlignment = HorizontalAlignment.Left; // from the side the card starts on
+    }
+
     // ---- What it shows ---------------------------------------------------------------------
 
     internal void ShowClock(DateTime now, int hijriAdjust)
@@ -175,8 +184,8 @@ internal sealed class StandbyFace : Grid
     internal void ShowSong(string title, string artist, ImageSource? cover, bool playing)
     {
         _music.Visibility = string.IsNullOrWhiteSpace(title) ? Visibility.Collapsed : Visibility.Visible;
-        _music.Head.Text = title;
-        _music.Sub.Text = artist;
+        PutSongText(_music.Head, title);
+        PutSongText(_music.Sub, artist);
         _music.Sub.Visibility = string.IsNullOrWhiteSpace(artist) ? Visibility.Collapsed : Visibility.Visible;
         _cover.Background = cover is null ? _plate : new ImageBrush(cover) { Stretch = Stretch.UniformToFill };
         _noCover.Visibility = cover is null ? Visibility.Visible : Visibility.Collapsed;
@@ -190,8 +199,7 @@ internal sealed class StandbyFace : Grid
         _music.Bottom.LastChildFill = line is not null;
         _controls.HorizontalAlignment = line is null ? HorizontalAlignment.Center : HorizontalAlignment.Right;
         DockPanel.SetDock(_controls, line is null ? Dock.Top : Dock.Right);
-        _music.Foot.Text = line ?? "";
-        _music.Foot.FlowDirection = Lyrics.IsRightToLeft(line ?? "") ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        PutSongText(_music.Foot, line ?? "");
     }
 
     /// <summary>Moves the picture a few pixels, against burn-in.</summary>
@@ -245,6 +253,7 @@ internal sealed class StandbyFace : Grid
             card.Rule.Margin = new Thickness(0, s.Pad * 0.6, 0, 0);
             card.Bottom.Margin = new Thickness(0, s.Pad * 0.5, 0, 0);
             card.Head.FontSize = s.Head;
+            card.Sub.Margin = new Thickness(0, s.Unit * 0.006, 0, 0); // Arabic letters reach below their line
             card.Sub.FontSize = card.Foot.FontSize = s.Sub;
         }
         _prayerIcon.Width = _prayerIcon.Height = _noCover.Width = _noCover.Height = s.Picture * 0.46;

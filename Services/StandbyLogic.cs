@@ -62,10 +62,10 @@ internal static class StandbyLogic
         var gap = unit * 0.024;
         double Text(double share) => Math.Max(12, unit * share);
         return new Sizes(stacked, unit,
-            Time: stacked ? Math.Min(width * 0.33, height * 0.2) : Math.Min(height * 0.3, width * 0.22),
+            Time: stacked ? Math.Min(width * 0.29, height * 0.2) : Math.Min(height * 0.3, width * 0.22),
             Date: Text(0.042), Hijri: Text(0.028), Small: Text(0.02),
             CardWidth: stacked ? Math.Min(width * 0.86, unit * 0.8) : Math.Min(unit * 0.62, (width * 0.94 - 3 * gap) / 3),
-            CardHeight: unit * 0.222, Gap: gap, Pad: unit * 0.024, Picture: unit * 0.092,
+            CardHeight: unit * 0.23, Gap: gap, Pad: unit * 0.024, Picture: unit * 0.092,
             Head: Text(0.036), Sub: Text(0.024), Lyric: Text(0.0215), Button: unit * 0.05);
     }
 

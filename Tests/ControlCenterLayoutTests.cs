@@ -93,4 +93,16 @@ public class ControlCenterLayoutTests
         var back = JsonSerializer.Deserialize<ControlCenterLayout>(json)!;
         Assert.Equal(ControlCenterLayout.Arrange(layout, All), ControlCenterLayout.Arrange(back, All), (a, b) => a.Shown.SequenceEqual(b.Shown) && a.Hidden.SequenceEqual(b.Hidden));
     }
+
+    [Theory]
+    [InlineData(5), InlineData(6)] // one or no radio, both radios
+    public void TopTilesLeaveNoHole(int count)
+    {
+        var cells = Enumerable.Range(0, count).Select(i => ControlCenterLayout.Cell(i, count)).ToArray();
+        var filled = cells.SelectMany(c => c.Wide ? new[] { (c.Row, 0), (c.Row, 1) } : [(c.Row, c.Column)]).ToArray();
+        Assert.Equal(filled.Length, filled.Distinct().Count());
+        Assert.Equal(2 * (cells.Max(c => c.Row) + 1), filled.Length);
+        Assert.Equal(count % 2 == 1, cells[0].Wide);
+        Assert.DoesNotContain(cells.Skip(1), c => c.Wide);
+    }
 }

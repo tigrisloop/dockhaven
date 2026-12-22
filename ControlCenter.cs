@@ -233,7 +233,7 @@ public sealed partial class ControlCenter : EdgePanel
             tiles.Add(Tile(on ? "IconBluetooth" : "IconBluetoothOff", "Bluetooth", UiText.Get(on ? "QcOn" : "QcOff"), on, on ? ToggleBluetoothList : null, () => _radios.ToggleBluetoothAsync(), _showBluetooth, UiText.Get("CcBluetoothDevices")));
         }
         if (tiles.Count == 0)
-            tiles.Add(Tile("IconWifi", UiText.Get("CcNetwork"), RadioControls.CurrentNetworkName() ?? UiText.Get("QcNotConnected"), true, ToggleNetworks, null, _showNetworks, UiText.Get("WifiShowNetworks")));
+            tiles.Add(Tile(RadioControls.IsOnWifi() ? "IconWifi" : "IconGlobe", UiText.Get("CcNetwork"), RadioControls.CurrentNetworkName() ?? UiText.Get("QcNotConnected"), true, ToggleNetworks, null, _showNetworks, UiText.Get("WifiShowNetworks")));
         tiles.AddRange([PowerTile(), NotificationsTile(), QuietTile(), StandbyTile()]);
 
         var grid = new Grid { Width = CardWidth };
@@ -261,12 +261,10 @@ public sealed partial class ControlCenter : EdgePanel
     {
         var circle = new Border { Width = 32, Height = 32, CornerRadius = new CornerRadius(16), Background = on ? On : Off, Child = Centered(Ui.Icon(iconKey, 15, Ui.White, null)), Margin = new Thickness(0, 0, 9, 0), VerticalAlignment = VerticalAlignment.Center };
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        // A long name (German, Russian…) takes a second line; the tile beside it grows with it.
+        // Long texts (German, Russian…) take a second line and the tile beside grows with them; one long word is drawn a little smaller.
         var name = Ui.Text(title, 12.5, FontWeights.SemiBold);
-        name.TextWrapping = TextWrapping.Wrap;
-        name.MaxHeight = 32;
-        text.Children.Add(name);
-        text.Children.Add(Ui.Text(status, 11, brushKey: "TextSecondary"));
+        text.Children.Add(title.Contains(' ') ? TwoLines(name, 40) : new Viewbox { Child = name, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left });
+        text.Children.Add(OwnDirection(TwoLines(Ui.Text(status, 11, brushKey: "TextSecondary"), 34)));
         var row = new DockPanel();
         DockPanel.SetDock(circle, Dock.Left);
         row.Children.Add(circle);
@@ -289,6 +287,21 @@ public sealed partial class ControlCenter : EdgePanel
             if (!await toggle()) Ui.ShowHud(iconKey, UiText.Get("QcRadioDenied"));
             Refresh();
         }
+    }
+
+    private static TextBlock TwoLines(TextBlock text, double maxHeight)
+    {
+        text.TextWrapping = TextWrapping.WrapWithOverflow;
+        text.MaxHeight = maxHeight;
+        return text;
+    }
+
+    /// <summary>A device's or network's own name reads in its own direction: "Speakers (Realtek)" keeps its last bracket at the end in Arabic.</summary>
+    private static TextBlock OwnDirection(TextBlock text)
+    {
+        text.FlowDirection = Lyrics.IsRightToLeft(text.Text) ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        text.HorizontalAlignment = HorizontalAlignment.Left; // beside its icon, whichever side that is on
+        return text;
     }
 
     /// <summary>Points at the list a row opens; turned down while the list is open.</summary>
@@ -379,7 +392,7 @@ public sealed partial class ControlCenter : EdgePanel
         StandbyWindow.OpenByPerson();
     });
 
-    private FrameworkElement NotificationsTile() => Tile("IconBell", UiText.Get("NotificationsTitle"), NotificationsWidget.StatusText(),
+    private FrameworkElement NotificationsTile() => Tile("IconBell", UiText.Get("NotificationsTitle"), NotificationFeed.Shared.Items.Count == 0 ? UiText.Get("ControlNotificationsNone") : NotificationsWidget.StatusText(),
         NotificationFeed.Shared.UnreadCount > 0, () => NotificationCenter.Shared.Toggle());
 
     // ---- Sliders ---------------------------------------------------------------------------
@@ -430,7 +443,8 @@ public sealed partial class ControlCenter : EdgePanel
 
     /// <summary>
     /// The row under the volume: the output in use with a chevron; open, every output with a tick at the current one. The list is part of
-    /// the panel, not a menu over it, and is read again with every redraw, so a headset plugged in a moment ago is there.
+    /// the panel, not a menu over it, and is read again with every redraw, so a headset plugged in a moment ago is there. With no output to
+    /// show, the row says so and opens Windows' own sound settings.
     /// </summary>
     private FrameworkElement OutputPicker()
     {
@@ -438,8 +452,8 @@ public sealed partial class ControlCenter : EdgePanel
         var used = outputs.FirstOrDefault(output => output.IsDefault);
         var current = used?.Name ?? UiText.Get(problem is not null ? "ControlOutputListFailed" : outputs.Count == 0 ? "AudioOutputNone" : "AudioOutputChoose");
         var column = new StackPanel { Margin = new Thickness(-8, 4, -8, 0) };
-        column.Children.Add(OutputRow(current, used?.Headphones == true, Chevron(_showOutputs), $"{UiText.Get("AudioOutputChoose")}: {current}", outputs.Count == 0 ? null : ToggleOutputs));
-        if (!_showOutputs) return column;
+        column.Children.Add(OutputRow(current, used?.Headphones == true, Chevron(_showOutputs), $"{UiText.Get("AudioOutputChoose")}: {current}", outputs.Count == 0 ? OpenSoundSettings : ToggleOutputs));
+        if (!_showOutputs || outputs.Count == 0) return column;
         var rule = new Border { Height = 1, Margin = new Thickness(8, 4, 8, 4) };
         rule.SetResourceReference(Border.BackgroundProperty, "PanelTileStroke");
         column.Children.Add(rule);
@@ -449,16 +463,20 @@ public sealed partial class ControlCenter : EdgePanel
             column.Children.Add(OutputRow(output.Name, output.Headphones, tick, output.Name, () => ChooseOutput(output), output.IsDefault));
         }
         if (_outputMessage is null) return column;
-        column.Children.Add(Note(_outputMessage, error: true));
-        var settings = Ui.Pill(UiText.Get("ControlSoundSettings"), (_, _) =>
-        {
-            Close(animated: true);
-            Ui.Open("ms-settings:sound");
-        });
+        var message = Note(_outputMessage, error: true);
+        message.Margin = new Thickness(8, 4, 8, 2);
+        column.Children.Add(message);
+        var settings = Ui.Pill(UiText.Get("ControlSoundSettings"), (_, _) => OpenSoundSettings());
         settings.HorizontalAlignment = HorizontalAlignment.Left;
-        settings.Margin = new Thickness(4, 6, 0, 4);
+        settings.Margin = new Thickness(8, 6, 0, 4);
         column.Children.Add(settings);
         return column;
+    }
+
+    private void OpenSoundSettings()
+    {
+        Close(animated: true);
+        Ui.Open("ms-settings:sound");
     }
 
     private void ChooseOutput(AudioOutput output)
@@ -467,13 +485,13 @@ public sealed partial class ControlCenter : EdgePanel
         if (!output.IsDefault && AudioOutputs.SetDefault(output.Id) is { } failure)
         {
             AppLog.Write("Audio output switch failed: " + failure);
-            _outputMessage = UiText.Format("ControlOutputFailed", output.Name);
+            _outputMessage = UiText.Format("ControlOutputFailed", $"\u200E{output.Name}\u200E"); // the marks keep its brackets in place in Arabic
         }
         Rebuild();
     }
 
     /// <summary>A row of the output picker: a speaker or headphones icon, the device's full name and what stands at its end.</summary>
-    private static FrameworkElement OutputRow(string name, bool headphones, FrameworkElement? end, string spoken, Action? click, bool current = false)
+    private static FrameworkElement OutputRow(string name, bool headphones, FrameworkElement? end, string spoken, Action click, bool current = false)
     {
         var icon = Ui.Icon(headphones ? "IconHeadphones" : "IconVolume", 14, brushKey: "TextSecondary");
         icon.Margin = new Thickness(0, 0, 10, 0);
@@ -482,14 +500,11 @@ public sealed partial class ControlCenter : EdgePanel
         row.Children.Add(icon);
         if (end is not null)
         {
-            if (click is null) end.Visibility = Visibility.Hidden;
             DockPanel.SetDock(end, Dock.Right);
             row.Children.Add(end);
         }
-        row.Children.Add(Ui.Text(name, 12, current ? FontWeights.SemiBold : FontWeights.Normal));
+        row.Children.Add(OwnDirection(Ui.Text(name, 12, current ? FontWeights.SemiBold : FontWeights.Normal)));
         var item = new Border { Child = row, MinHeight = 32, Padding = new Thickness(8, 3, 8, 3), CornerRadius = new CornerRadius(9), Background = Brushes.Transparent, ToolTip = name };
-        System.Windows.Automation.AutomationProperties.SetName(item, spoken);
-        if (click is null) return item;
         item.MouseEnter += (_, _) => item.SetResourceReference(Border.BackgroundProperty, "SurfaceHover");
         item.MouseLeave += (_, _) => item.Background = Brushes.Transparent;
         if (current) System.Windows.Automation.AutomationProperties.SetItemStatus(item, UiText.Get("ControlOutputCurrent"));

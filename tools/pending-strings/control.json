@@ -88,5 +88,10 @@
   "tr": "Zilhicce",
   "en": "Dhu al-Hijjah",
   "ar": "ذو الحجة"
+ },
+ "ControlNotificationsNone": {
+  "tr": "Yeni bildirim yok",
+  "en": "None new",
+  "ar": "لا جديد"
  }
 }

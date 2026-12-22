@@ -81,4 +81,43 @@ public class StandbyLogicTests
     [Theory]
     [InlineData(1, false), InlineData(2, true), InlineData(3, true), InlineData(4, true), InlineData(5, false), InlineData(6, false), InlineData(7, false)]
     public void OnlyGamesVideosAndPresentationsAreFullScreen(int state, bool busy) => Assert.Equal(busy, FullScreen.IsBusyState(state));
+
+    [Fact]
+    public void AHeldShortcutKeyDoesNotCloseWhatItOpened()
+    {
+        Assert.False(StandbyLogic.KeyCloses(Key.S, playerButtonFocused: false, repeat: true));
+        Assert.True(StandbyLogic.KeyCloses(Key.S, playerButtonFocused: false));
+    }
+
+    [Theory]
+    [InlineData(1920, 1080), InlineData(1720, 720), InlineData(3440, 1440), InlineData(5120, 1440), InlineData(1280, 1024), InlineData(1080, 1920), InlineData(1440, 3440), InlineData(960, 540), InlineData(540, 960), InlineData(1000, 1000)]
+    public void ThePictureFitsTheScreen(double width, double height)
+    {
+        var s = StandbyLogic.Measure(width, height);
+        var across = s.Stacked ? s.CardWidth : 3 * (s.CardWidth + s.Gap);
+        var down = s.Stacked ? 3 * (s.CardHeight + s.Gap) : s.CardHeight + s.Gap;
+        Assert.InRange(across, 1, width);
+        Assert.InRange(s.Time * 3.1, 1, width); // "20:48", the widest clock, in the app's font
+        // Clock, date, Hijri date, the space over the cards, the cards, and the hint under them with the 14 pixel drift.
+        var used = s.Time * 1.12 + (s.Date + s.Hijri) * 1.4 + s.Unit * 0.081 + down;
+        Assert.InRange(used / 2 + 14 + s.Unit * 0.03 + s.Small * 1.4, 1, height / 2);
+        Assert.True(s.Small >= 12 && s.Sub >= 12 && s.Lyric >= 12);
+    }
+
+    [Theory]
+    [InlineData("en-US", "Tuesday, 22 December"), InlineData("tr-TR", "22 Aralık Salı"), InlineData("de-DE", "Dienstag, 22. Dezember")]
+    public void TheDateIsWrittenTheLanguagesWay(string culture, string text)
+    {
+        var info = System.Globalization.CultureInfo.GetCultureInfo(culture);
+        Assert.Equal(text, new DateTime(2026, 12, 22).ToString(StandbyLogic.DateFormat(info), info));
+    }
+
+    [Fact]
+    public void TheLyricIsLookedAtWhenTheNextLineComesAndAtLeastEverySecond()
+    {
+        Assert.Equal(TimeSpan.FromSeconds(0.5), StandbyLogic.NextLyricCheck(10, 10.5));
+        Assert.Equal(TimeSpan.FromSeconds(1), StandbyLogic.NextLyricCheck(10, 60));
+        Assert.Equal(TimeSpan.FromSeconds(1), StandbyLogic.NextLyricCheck(10, null));
+        Assert.Equal(TimeSpan.FromSeconds(0.05), StandbyLogic.NextLyricCheck(10, 9));
+    }
 }
