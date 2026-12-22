@@ -58,14 +58,6 @@ public partial class App : Application
         // Every self-check runs on its own throw-away data folder, never on the settings of the dock in use.
         if (e.Args.FirstOrDefault() is { } first && first.StartsWith("--check", StringComparison.Ordinal) && !DataFolder.IsOverridden)
             Environment.SetEnvironmentVariable(DataFolder.Variable, DataFolder.NewTemporary());
-        if (e.Args.FirstOrDefault() == DeElevatedLauncher.HelperSwitch)
-        {
-            if (e.Args is [_, var pipe, var parent, var shell] &&
-                uint.TryParse(parent, out var parentPid) && uint.TryParse(shell, out var shellPid))
-                _ = RunStandardUpdateHelperAsync(pipe, parentPid, shellPid);
-            else Shutdown(1);
-            return;
-        }
         if (e.Args is ["--report-issue"])
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -263,13 +255,11 @@ public partial class App : Application
         SystemEvents.UserPreferenceChanged += PreferenceChanged;
         if (Smoke) RunChecks(_smokeReport!);
         else if (e.Args.Contains("--settings")) _ = Dispatcher.InvokeAsync(async () => { await Task.Delay(3500); if (FeatureDock is { } dock) dock.OpenFeatureSettings(); else ShowSettings(); }); // open Settings at start
-        if (!Smoke && e.Args.Contains("--restart"))
+        if (!Smoke)
         {
-            if (e.Args is ["--restart", DeElevatedLauncher.RecoverySwitch, var version])
-                Version.TryParse(version, out _failedUpdateOnRestart);
-            _ = Dispatcher.InvokeAsync(FinishUpdateRestartAsync, DispatcherPriority.ApplicationIdle);
+            if (AppInstallation.IsInstalled && File.Exists(InnoMigration.PendingCleanup))
+                _ = Dispatcher.InvokeAsync(FinishInnoMigrationAsync, DispatcherPriority.ApplicationIdle);
         }
-        if (!Smoke && ReleaseUpdate.IsRepository(ReleaseUpdate.Repository)) _ = CheckForUpdatesAfterStartupAsync();
         _cardErrors.Started = true;
     }
 
@@ -393,6 +383,7 @@ public partial class App : Application
 
     private void ApplyOptions()
     {
+        SyncUpdateSchedule();
         SyncUsbToasts();
         if (_featureDock is null)
             UiText.Current.SetLanguage(Prefs.Arabic ? Models.AppLanguage.Arabic : Models.AppLanguage.English);
@@ -487,6 +478,7 @@ public partial class App : Application
         DockProfiles?.Dispose();
         _mcp?.Dispose();
         _exiting = true;
+        _updateTimer?.Stop();
         SystemEvents.DisplaySettingsChanged -= DisplayChanged;
         SystemEvents.UserPreferenceChanged -= PreferenceChanged;
         _caption?.Dispose();
@@ -503,12 +495,7 @@ public partial class App : Application
         _recoveryExit?.Dispose();
         _instance?.Dispose();
         base.OnExit(e);
-        if (_updateHandoff is { } handoff)
-        {
-            handoff.Dispose();
-            return;
-        }
-        if (_restartRequested && Environment.ProcessPath is { } executable)
+        if (_restartRequested && AppInstallation.LaunchPath is { } executable)
             Process.Start(new ProcessStartInfo(executable) { UseShellExecute = true, Arguments = "--restart" });
     }
 

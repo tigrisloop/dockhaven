@@ -18,7 +18,7 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
 {
     internal const long MaximumInstallerSize = 256 * 1024 * 1024;
     private const string DefaultInstallAppId = "6B7D3F52-1C0E-4C8A-9D6B-5A1E2F7C9D10";
-    private static readonly string UninstallKey = UninstallKeyFor(typeof(ReleaseUpdate).Assembly
+    internal static readonly string UninstallKey = UninstallKeyFor(typeof(ReleaseUpdate).Assembly
         .GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(item => item.Key == "InstallAppId")?.Value);
     internal static readonly HttpClient Client = new()
     {
@@ -76,7 +76,7 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
 
     /// <summary>A key without a usable location does not belong to this copy; only a failed read is unreadable.</summary>
     internal static (string? Directory, bool Readable) ParseInstallLocation(object? value) =>
-        value is string directory && Path.IsPathFullyQualified(directory) ? (directory, true) : (null, true);
+        value is string directory && ShortcutPolicy.IsLocalFullPath(directory) ? (directory, true) : (null, true);
 
     internal static InstallScope? ResolveInstallScope(string? executable, string? userDirectory, string? machineDirectory,
         out bool ambiguous, bool userReadable = true, bool machineReadable = true)
@@ -86,7 +86,7 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
 
         bool Matches(string? directory)
         {
-            if (string.IsNullOrWhiteSpace(directory) || !Path.IsPathFullyQualified(directory)) return false;
+            if (directory is null || !ShortcutPolicy.IsLocalFullPath(directory)) return false;
             try
             {
                 return executable is not null && string.Equals(CanonicalPath(Path.Combine(directory, "Dockhaven.exe")),
@@ -127,45 +127,22 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
     private static extern uint GetFinalPathNameByHandleW(Microsoft.Win32.SafeHandles.SafeFileHandle file, StringBuilder path,
         uint length, uint flags);
 
-    /// <summary>
-    /// A background (automatic) update is prepared for either kind of install. An all-users install asks Windows for administrator
-    /// approval when its setup starts, so that prompt is the consent; a version that failed (or was refused) is not tried again
-    /// until a newer one is out.
-    /// </summary>
-    internal static bool CanPrepare(bool background, InstallScope scope, Version offer, Version? failed) =>
-        !background || failed is null || offer > failed;
-
-    internal static Task<ReleaseUpdate?> CheckAsync(string repository, Version current) =>
-        CheckAsync(Client, repository, current);
-
-    internal static async Task<ReleaseUpdate?> CheckAsync(HttpClient client, string repository, Version current)
+    internal static async Task<ReleaseUpdate?> CheckAsync(HttpClient client, string repository, Version bridgeVersion)
     {
         if (!IsRepository(repository)) throw new ArgumentException("Invalid GitHub repository.", nameof(repository));
-        using var response = await client.GetAsync($"https://api.github.com/repos/{repository}/releases/latest");
+        using var response = await client.GetAsync($"https://api.github.com/repos/{repository}/releases/tags/v{bridgeVersion}");
         if (response.StatusCode == HttpStatusCode.NotFound) throw new IOException("The public release feed is unavailable.");
         response.EnsureSuccessStatusCode();
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var release = document.RootElement;
         var tag = release.GetProperty("tag_name").GetString();
-        if (release.GetProperty("draft").GetBoolean() || release.GetProperty("prerelease").GetBoolean() ||
-            tag is null || !tag.StartsWith('v') || !Version.TryParse(tag[1..], out var version) ||
-            version.Build < 0 || version.Revision >= 0 || tag != $"v{version}" || version <= current)
+        if (release.GetProperty("draft").GetBoolean() || release.GetProperty("prerelease").GetBoolean() || tag != $"v{bridgeVersion}")
             return null;
 
-        var name = $"Dockhaven-Setup-{version}.exe";
-        var download = new Uri($"https://github.com/{repository}/releases/download/{tag}/{name}");
         foreach (var asset in release.GetProperty("assets").EnumerateArray())
-        {
-            if (asset.GetProperty("name").GetString() != name || asset.GetProperty("state").GetString() != "uploaded" ||
-                !string.Equals(asset.GetProperty("browser_download_url").GetString(), download.AbsoluteUri, StringComparison.OrdinalIgnoreCase))
-                continue;
-            var size = asset.GetProperty("size").GetInt64();
-            var digest = asset.TryGetProperty("digest", out var value) ? value.GetString() : null;
-            if (size is > 0 and <= MaximumInstallerSize && digest is not null &&
-                Regex.IsMatch(digest, @"\Asha256:[0-9a-fA-F]{64}\z"))
-                return new(version, download, size, Convert.FromHexString(digest[7..]));
-        }
-        throw new InvalidDataException("The release has no verifiable Dockhaven download.");
+            if (asset.GetProperty("name").ValueEquals(InnoMigration.SetupAsset) &&
+                VerifiedGitHubDownloads.ParseAsset(repository, bridgeVersion, asset) is { } verified) return verified;
+        throw new InvalidDataException("The release has no verifiable Velopack setup.");
     }
 
     internal Task DownloadAsync(string path) => DownloadAsync(Client, path);

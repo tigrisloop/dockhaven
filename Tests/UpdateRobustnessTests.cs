@@ -74,33 +74,6 @@ public sealed class UpdateRobustnessTests
     public void GarbageBuildVersionIsRejected() => Assert.False(ReleaseUpdate.TryParseBuildVersion("dev", out _));
 
     [Fact]
-    public void ALateDockExitIsNotRecordedAsAFailedUpdate()
-    {
-        Assert.False(DeElevatedLauncher.ShouldRecordFailedVersion(parentExitedLate: true));
-        Assert.True(DeElevatedLauncher.ShouldRecordFailedVersion(parentExitedLate: false));
-    }
-
-    [Fact]
-    public async Task CleanupRemovesStagedFilesEvenWithoutAMarkerOrLockFile()
-    {
-        var folder = Directory.CreateTempSubdirectory();
-        try
-        {
-            var staging = Directory.CreateDirectory(Path.Combine(folder.FullName, "standard-user"));
-            var files = new[]
-            {
-                Path.Combine(staging.FullName, "Dockhaven-Setup.exe"),
-                Path.Combine(folder.FullName, "Dockhaven.UpdateHelper.exe"),
-                Path.Combine(folder.FullName, "Dockhaven.UpdateHelper.0123456789abcdef.exe")
-            };
-            foreach (var file in files) File.WriteAllText(file, "fixture");
-            await DeElevatedLauncher.CleanStagedUpdateAsync(folder.FullName);
-            Assert.All(files, file => Assert.False(File.Exists(file)));
-        }
-        finally { folder.Delete(recursive: true); }
-    }
-
-    [Fact]
     public async Task BackgroundFileWorkHoldsBackAnAutomaticUpdateUntilItFinishes()
     {
         var gate = new TaskCompletionSource<bool>();

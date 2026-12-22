@@ -1382,14 +1382,6 @@
   "About Dockhaven": "About Dockhaven",
   "Check for updates": "Check for updates",
   "Report an issue": "Report an issue",
-  "A file copy or move is still running. Try the update again when it finishes.": "A file copy or move is still running. Try the update again when it finishes.",
-  "This build has no update feed. Install a Dockhaven release from GitHub to receive updates.": "This build has no update feed. Install a Dockhaven release from GitHub to receive updates.",
-  "An update check is in progress.": "An update check is in progress.",
-  "Dockhaven is up to date.": "Dockhaven is up to date.",
-  "Dockhaven {0} is available. Open Settings, App options to update.": "Dockhaven {0} is available. Open Settings, App options to update.",
-  "Dockhaven could not hand off the update to your standard Windows session. Reopen Dockhaven without administrator privileges and try again.": "Dockhaven could not hand off the update to your standard Windows session. Reopen Dockhaven without administrator privileges and try again.",
-  "Dockhaven could not check or prepare the update. Try again from About Dockhaven.": "Dockhaven could not check or prepare the update. Try again from About Dockhaven.",
-  "Dockhaven updated and restarted without administrator rights. Use Run as administrator to elevate again.": "Dockhaven updated and restarted without administrator rights. Use Run as administrator to elevate again.",
   "Settings could not be saved. Changes apply until Dockhaven exits.": "Settings could not be saved. Changes apply until Dockhaven exits.",
   "Display": "Display",
   "Monitor setup…": "Monitor setup…",
@@ -1996,5 +1988,12 @@
   "UpdateNoFeed": "Bu derlemenin güncelleme kaynağı yok. Güncelleme almak için GitHub'dan bir Dockhaven sürümü yükleyin.",
   "UpdateReopenStandard": "Güncellemeleri yüklemek için Dockhaven'i yönetici yetkileri olmadan yeniden açın.",
   "UpdateTransferInProgress": "Bir dosya kopyalama veya taşıma işlemi sürüyor. İşlem bitince güncellemeyi yeniden deneyin.",
-  "UpdatePrepareFailed": "Dockhaven güncellemeyi denetleyemedi veya hazırlayamadı. Dockhaven Hakkında bölümünden tekrar deneyin."
+  "UpdatePrepareFailed": "Dockhaven güncellemeyi denetleyemedi veya hazırlayamadı. Dockhaven Hakkında bölümünden tekrar deneyin.",
+  "MigrationAllUsers": "Dockhaven tüm kullanıcılar için kurulu. Yeni kopyayı hesabınıza yükleyin, ardından eski kopyayı Windows Yüklü uygulamalar'dan kaldırın. Dockhaven ayarlarınız bu bilgisayarda kalır.",
+  "MigrationPortable": "Taşınabilir sürüm sona erdi. Güncelleme almak için Dockhaven'i Windows hesabınıza yükleyin. Eski kopyanız ve Dockhaven ayarlarınız bu bilgisayarda kalır.",
+  "MigrationInstall": "Dockhaven'i hesabıma yükle",
+  "MigrationSuccess": "Dockhaven yeni güncelleme sistemine geçti ve ayarlarınızı korudu.",
+  "MigrationUnsafe": "Dockhaven eski kurulumu, yeni kurulum dosyasını veya güvenli bir hedefi doğrulayamadı. Ayarlarınız korundu. Dockhaven Hakkında bölümünden tekrar deneyin.",
+  "MigrationDownloadFailed": "Dockhaven yeni kurulum dosyasını GitHub'dan indiremedi. Bağlantıyı kontrol edin ve Dockhaven Hakkında bölümünden tekrar deneyin.",
+  "MigrationFailed": "Dockhaven yeni güncelleme sistemine geçişi tamamlayamadı. Ayarlarınız korundu. Tekrar denemek için Dockhaven'i Başlat menüsünden açın."
 }
