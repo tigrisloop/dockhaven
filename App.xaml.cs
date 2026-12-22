@@ -161,6 +161,8 @@ public partial class App : Application
             }
             if (!created)
             {
+                _instance?.Dispose(); // let go before any message: a second copy waiting for its OK kept the dock from starting again
+                _instance = null;
                 if (e.Args.FirstOrDefault() == "--files") Files.FilesLauncher.Signal(e.Args.ElementAtOrDefault(1) ?? "");
                 else if (e.Args.Length == 0)
                 {

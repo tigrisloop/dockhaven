@@ -221,7 +221,19 @@ public partial class MainWindow
     /// </summary>
     private void UpdateFullScreenAwareness(nint foreground)
     {
-        if (_replacementSession is not null || foreground == 0) return;
+        if (_replacementSession is not null)
+        {
+            // From here on the session follows full-screen apps. What was seen before it took over must not stay: a dock started while Windows
+            // was "busy" (a reminder on screen is enough) kept its live glass off until the next start.
+            if (!_ownFullScreenHide) return;
+            _ownFullScreenHide = false;
+            var covered = _replacementSession.FullScreenSuppressed;
+            if (_extrasHandle != 0 && !covered) ShowWindow(_extrasHandle, 4 /* SW_SHOWNOACTIVATE */);
+            OnFullScreenChanged(covered);
+            RefreshDockGlass();
+            return;
+        }
+        if (foreground == 0) return;
         GetWindowThreadProcessId(foreground, out var process);
         if (process == Environment.ProcessId) return;
         var fullScreen = FullScreen.AppInFront(); // Windows' own answer: a maximized window is not full screen

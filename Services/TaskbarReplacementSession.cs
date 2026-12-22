@@ -92,6 +92,9 @@ public sealed class TaskbarReplacementSession : IDisposable
     public event Action<Size>? LayoutChanged;
     public event Action<bool>? FullScreenChanged;
 
+    /// <summary>A full-screen app is in front and the dock is hidden for it.</summary>
+    internal bool FullScreenSuppressed => _fullScreenSuppressed;
+
     public void UpdateForeground(nint windowHandle)
     {
         if (!_active || Volatile.Read(ref _stopInProgress) != 0) return;
