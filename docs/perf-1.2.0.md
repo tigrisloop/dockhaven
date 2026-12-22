@@ -35,3 +35,22 @@ Working set dropped far more than private bytes: the 10 s deferred start leaves 
 
 Done: L2 (installer), L3 (azan, fonts subset with a test, language files already read one at a time), L4, L5 (lock/display-off pause), L6 (animations off with Windows' setting; the real GPU cost was the glass), L7 (icon and sheet decode sizes; caches were already capped), L8 (wallpaper suspend), L9 (EcoQoS for background work and for the whole program while paused or on battery saver; 10 s deferred start), L10 (budget `docs/baseline/budget.json`).
 Not done: shared clock service, shadow/blur replacement, the 50-time open/close leak check, WPR traces. Idle GPU is near 0% as targeted.
+
+## 2026-12-22: the owner's settings on a 3440x1440, 240 Hz screen at 200%
+
+The numbers above came from a quiet test setup. With his settings (flip clock with seconds, system rings, live glass) the dock still used a fifth of a core. Measured with one core = 100%, dock effect off, other builds running on the PC; every part switched off in turn inside one run:
+
+| | CPU | render thread | GPU |
+|---|---|---|---|
+| Before, everything on | 27.7% | 16.9% | 2.7% |
+| Before, without the dock's shadow | 12.7% | 7.2% | |
+| After, everything on (same kind of run) | 3.3% | 1.4% | 0.2% |
+| After, clock off | 4.5% (start-up work still running) | 1.4% | |
+| After, clock and rings off | 0.8% | | |
+| After, final build, 28 to 48 s after start | 4.5% | 3.1% | 0.2% |
+
+- **Shadow.** A `DropShadowEffect` on `DockSurface` made WPF blur the whole 3440 px dock again for each frame of the clock's flip, up to 240 a second. `Controls/SurfaceShadow.cs` draws it once and caches it. Never put an Effect on something that contains a clock or a ring.
+- **Live glass** copied the dock itself (61 of 61 looks were "changed" while the clock ran, 0 of 60 with it off). See `ScreenGlass.Behind`. A window that changes ten times a second behind the dock costs about 10% of a core on a background thread; one that stands still about nothing.
+- **nvidia-smi** took 47 ms of processor time every two seconds in a process of its own, so no measurement of Dockhaven showed it. `Services/NvidiaMemory.cs` asks the driver library in microseconds.
+- **Memory.** 330 s with his settings and 60 windows opened and closed: private bytes 313 MB before, about 400 MB during, 306 MB after; managed heap 21.5 MB before and 21.3 MB after; GDI 94 to 90, USER 62 to 61. The old build went from 122 to 173 GDI objects in ten minutes. A run of several hours is still to be done.
+- What is left is mostly the flip clock: its animation follows the screen's rate. `Timeline.SetDesiredFrameRate(animation, 30)` in `ClockLookView.FlipCell` would halve it again.

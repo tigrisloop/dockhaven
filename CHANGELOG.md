@@ -37,7 +37,10 @@
 - Tests, the self-check and the performance probe run on their own data folder (`DOCKHAVEN_DATA`); before, they overwrote the real settings.
 
 ### Lighter
-- Idle GPU about 0.35% (was 4%) and CPU 0.13%: the live dock glass no longer redraws when the screen under the dock did not change.
+- The dock at rest costs about a fifth of what it did: its shadow is drawn once instead of with every clock tick, and live glass draws the desktop once and then only looks whether a window came under the dock.
+- Live glass shows the real wallpaper and windows behind the dock again, without the colored haze around the icons.
+- The CPU / RAM / VRAM rings read video memory from the NVIDIA driver instead of starting a helper program every two seconds.
+- On a weak PC (old or no graphics card, under 5 GB of memory, one or two cores) animations run at 30 frames a second and the glass shows the wallpaper only.
 - Background work runs in efficiency mode; the whole program does while the PC is locked, the display is off or the battery saver is on.
 - Smaller fonts and icon pictures; Windows' "Animation effects" off now stops the dock's animations.
 
@@ -48,6 +51,9 @@
 - The USB watcher no longer polls Windows management; the live wallpaper page is suspended while paused; island, hot corners and audio badges pause while the session is locked or the display is off; the azan file is 2 MB smaller.
 
 ### Fixed
+- One card that goes wrong, or a program in front that refuses access, no longer closes the whole dock.
+- Live glass stayed off until the next start when the dock started while a reminder was on screen.
+- After a second copy was opened by mistake, the dock can start again without its message being closed first.
 - The currency card, the cassette and vinyl looks and Standby no longer crash the dock (re-used elements, decimal-comma regions, an empty display pick).
 - The dock now holds back its own strip, so a maximized window stops at it; USB plug-in toasts get the Windows device broadcast; a maximized window is no longer taken for a full-screen app; desktops count as on mains for Standby.
 - Voice memos: no empty .m4a left behind, a recording that was still starting stops when its widget is hidden, the pulse stops with animations off.
