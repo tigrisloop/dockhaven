@@ -47,7 +47,7 @@ Drag an app onto the dock to pin it. Hover to magnify icons and preview windows.
   <img src="docs/media/dock.webp" alt="Icons grow under the pointer as it travels across the dock, then the dock moves to each screen edge" width="640" />
 </p>
 
-Choose any screen edge. The dock scales to fit, keeps maximized windows clear and supports smart auto-hide and a Genie minimize animation.
+Choose any screen edge. The dock scales to fit, keeps maximized windows clear and supports smart auto-hide and 20 window open and close animations, the Genie among them.
 
 Icons show how many Windows notifications an app has waiting (up to 99, then 99+). Right-click an icon for **Always on top**, **End process…** and window placement. Scroll over an icon to cycle through that app's windows. Turn on Settings, Drop on dock items to open files by dropping them on an icon; this works on every display's dock. **Keep awake** (30 minutes, 1 or 2 hours, or until turned off, optionally with the screen on) is in the dock menu and the Control Center.
 

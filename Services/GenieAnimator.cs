@@ -43,7 +43,7 @@ public sealed class GenieAnimator : IDisposable
     private Viewport3D? _viewport;
     private OrthographicCamera? _camera;
     private MeshGeometry3D? _mesh;
-    private DiffuseMaterial? _material;
+    private ModelVisual3D? _visual;
     private Rect _fromRect;
     private Rect _iconRect;
     private WindowEffects.Side _side;
@@ -373,34 +373,91 @@ public sealed class GenieAnimator : IDisposable
     private void UpdateMesh(double p)
     {
         if (_mesh is null || _viewport is null) return;
-        var w = _fromRect;
-        var icon = _iconRect;
-        if (_style != WindowEffects.Genie)
+        _mesh.Positions = ShapeAt(_style, p, _fromRect, _iconRect, _side);
+        _viewport.Opacity = WindowEffects.OpacityAt(_style, p);
+    }
+
+    // The points the picture is cut at, across or down: an even grid for one sheet; for a style in pieces, the two edges of each piece
+    // (a hair apart, so the pure shape knows which piece a point belongs to).
+    private static double[] Cuts(int pieces, int even)
+    {
+        if (pieces == 1) return [.. Enumerable.Range(0, even + 1).Select(i => (double)i / even)];
+        var cuts = new double[pieces * 2];
+        for (var i = 0; i < pieces; i++)
         {
-            var shaped = new Point3DCollection((Rows + 1) * (Columns + 1));
-            for (var row = 0; row <= Rows; row++)
-                for (var column = 0; column <= Columns; column++)
-                {
-                    var at = WindowEffects.PointAt(_style, p, w, icon, (double)column / Columns, (double)row / Rows);
-                    shaped.Add(new Point3D(at.X, -at.Y, 0));
-                }
-            shaped.Freeze();
-            _mesh.Positions = shaped;
-            _viewport.Opacity = WindowEffects.OpacityAt(_style, p);
-            return;
+            cuts[i * 2] = (double)i / pieces;
+            cuts[i * 2 + 1] = (double)(i + 1) / pieces - (i == pieces - 1 ? 0 : Seam);
         }
-        var points = new Point3DCollection((Rows + 1) * (Columns + 1));
-        for (var row = 0; row <= Rows; row++)
-            for (var column = 0; column <= Columns; column++)
+        return cuts;
+    }
+
+    private const double Seam = 1e-7;
+
+    private static (double[] U, double[] V) CutsOf(string style)
+    {
+        if (style == WindowEffects.Origami) return (FoldCuts, FoldCuts); // its diagonal creases run through the grid's corners
+        var (across, down) = WindowEffects.PiecesOf(style);
+        if (across == 1 && down == 1) return (SheetU, SheetV);
+        // Slats and strips only need their corners.
+        return (Cuts(across, 1), Cuts(down, 1));
+    }
+
+    private static readonly double[] SheetU = Cuts(1, Columns), SheetV = Cuts(1, Rows), FoldCuts = Cuts(1, 24);
+
+    /// <summary>The flat picture as a grid of triangles for <paramref name="style"/>; no triangle spans the gap between two pieces.</summary>
+    internal static MeshGeometry3D NewMesh(string style)
+    {
+        var (u, v) = CutsOf(style);
+        var textureCoordinates = new PointCollection(u.Length * v.Length);
+        var indices = new Int32Collection((u.Length - 1) * (v.Length - 1) * 6);
+        for (var row = 0; row < v.Length; row++)
+            for (var column = 0; column < u.Length; column++)
             {
-                // The pour runs toward the dock whichever edge it is on.
-                var at = WindowEffects.GeniePoint(p, w, icon, (double)column / Columns, (double)row / Rows, _side);
-                points.Add(new Point3D(at.X, -at.Y, 0));
+                textureCoordinates.Add(new Point(u[column], v[row]));
+                if (row == v.Length - 1 || column == u.Length - 1) continue;
+                if (u[column + 1] - u[column] < 2 * Seam || v[row + 1] - v[row] < 2 * Seam) continue;
+                var a = row * u.Length + column;
+                var below = a + u.Length;
+                // Origami's creases run the other way in two quarters, so those cells are split along the other diagonal.
+                if (style == WindowEffects.Origami && u[column] < 0.5 != v[row] < 0.5)
+                {
+                    indices.Add(a); indices.Add(below); indices.Add(below + 1);
+                    indices.Add(a); indices.Add(below + 1); indices.Add(a + 1);
+                    continue;
+                }
+                indices.Add(a); indices.Add(below); indices.Add(a + 1);
+                indices.Add(a + 1); indices.Add(below); indices.Add(below + 1);
+            }
+
+        return new MeshGeometry3D { TextureCoordinates = textureCoordinates, TriangleIndices = indices };
+    }
+
+    /// <summary>Where the mesh of <see cref="NewMesh"/> is at progress <paramref name="p"/> (screen y runs down, the 3D world's up).</summary>
+    internal static Point3DCollection ShapeAt(string style, double p, Rect from, Rect icon, WindowEffects.Side side)
+    {
+        var (u, v) = CutsOf(style);
+        var points = new Point3DCollection(u.Length * v.Length);
+        foreach (var down in v)
+            foreach (var across in u)
+            {
+                var at = WindowEffects.PointAt(style, p, from, icon, across, down, side);
+                points.Add(new Point3D(at.X, -at.Y, at.Z));
             }
 
         points.Freeze();
-        _mesh.Positions = points;
-        _viewport.Opacity = p > 0.86 ? 1 - Clamp01((p - 0.86) / 0.14) * 0.85 : 1;
+        return points;
+    }
+
+    /// <summary>The model: the picture on both faces, the back one a little darker so folds and turns read.</summary>
+    internal static Model3DGroup Scene(MeshGeometry3D mesh, Brush picture)
+    {
+        var group = new Model3DGroup();
+        group.Children.Add(new AmbientLight(Colors.White));
+        group.Children.Add(new GeometryModel3D(mesh, new DiffuseMaterial(picture))
+        {
+            BackMaterial = new DiffuseMaterial(picture) { AmbientColor = Color.FromRgb(0xB4, 0xB4, 0xB4) }
+        });
+        return group;
     }
 
     private void Prepare(nint window, BitmapSource image, NativeRect frame, Rect iconPixels)
@@ -422,7 +479,8 @@ public sealed class GenieAnimator : IDisposable
         _iconRect = new Rect((iconPixels.Left - monitor.Left) / scale, (iconPixels.Top - monitor.Top) / scale,
             iconPixels.Width / scale, iconPixels.Height / scale);
         _side = WindowEffects.SideOf(_iconRect, new Rect(0, 0, width, height));
-        _material!.Brush = new ImageBrush(image);
+        _mesh = NewMesh(_style);
+        _visual!.Content = Scene(_mesh, new ImageBrush(image));
     }
 
     private void ShowOverlay()
@@ -443,7 +501,7 @@ public sealed class GenieAnimator : IDisposable
         _viewport = null;
         _camera = null;
         _mesh = null;
-        _material = null;
+        _visual = null;
         overlay?.Dispatcher.BeginInvoke(DispatcherPriority.Background, () => overlay.Close());
         // Hand the texture and render surfaces back right away instead of whenever the GC next runs.
         overlay?.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () =>
@@ -456,27 +514,6 @@ public sealed class GenieAnimator : IDisposable
     private void EnsureOverlay()
     {
         if (_overlay is not null) return;
-        var textureCoordinates = new PointCollection((Rows + 1) * (Columns + 1));
-        var indices = new Int32Collection(Rows * Columns * 6);
-        for (var row = 0; row <= Rows; row++)
-        {
-            var v = (double)row / Rows;
-            for (var column = 0; column <= Columns; column++)
-            {
-                textureCoordinates.Add(new Point((double)column / Columns, v));
-                if (row == Rows || column == Columns) continue;
-                var a = row * (Columns + 1) + column;
-                var below = a + Columns + 1;
-                indices.Add(a); indices.Add(below); indices.Add(a + 1);
-                indices.Add(a + 1); indices.Add(below); indices.Add(below + 1);
-            }
-        }
-
-        _mesh = new MeshGeometry3D { TextureCoordinates = textureCoordinates, TriangleIndices = indices };
-        _material = new DiffuseMaterial();
-        var group = new Model3DGroup();
-        group.Children.Add(new AmbientLight(Colors.White));
-        group.Children.Add(new GeometryModel3D(_mesh, _material) { BackMaterial = _material });
         _camera = new OrthographicCamera
         {
             LookDirection = new Vector3D(0, 0, -1),
@@ -485,7 +522,8 @@ public sealed class GenieAnimator : IDisposable
             FarPlaneDistance = 100
         };
         _viewport = new Viewport3D { Camera = _camera, IsHitTestVisible = false };
-        _viewport.Children.Add(new ModelVisual3D { Content = group });
+        _visual = new ModelVisual3D();
+        _viewport.Children.Add(_visual);
         RenderOptions.SetBitmapScalingMode(_viewport, BitmapScalingMode.Linear);
         // No multisampling: an MSAA full-screen 3D surface is costly on integrated GPUs; the dense mesh
         // and the short duration keep the edges looking clean.
@@ -666,12 +704,6 @@ public sealed class GenieAnimator : IDisposable
             }
         }
     }
-
-    private static double Clamp01(double value) => Math.Clamp(value, 0, 1);
-    private static double Lerp(double from, double to, double t) => from + (to - from) * t;
-    private static double Smooth(double t) => t * t * (3 - 2 * t);
-    private static double EaseOutCubic(double t) => 1 - Math.Pow(1 - t, 3);
-    private static double EaseInCubic(double t) => t * t * t;
 
     public void Dispose()
     {
