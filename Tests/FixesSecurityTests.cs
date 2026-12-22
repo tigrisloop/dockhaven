@@ -73,38 +73,6 @@ public class FixesSecurityTests
         Assert.True(ShortcutPolicy.Allowed(Path.Combine(Environment.SystemDirectory, "notepad.exe")));
     }
 
-    // ---- S-02 / F4: a declined administrator prompt is remembered per version --------------------------
-
-    [Fact]
-    public void ADeclinedUpdatePromptBlocksTheNextAutomaticTryForThatVersionOnly()
-    {
-        var folder = Directory.CreateTempSubdirectory("dockhaven-refused-");
-        try
-        {
-            var offer = Version.Parse("1.2.1");
-            Assert.Null(DeElevatedLauncher.ReadFailedVersion(folder.FullName));
-            Assert.True(ReleaseUpdate.CanPrepare(true, InstallScope.AllUsers, offer, DeElevatedLauncher.ReadFailedVersion(folder.FullName)));
-
-            DeElevatedLauncher.RememberRefusedVersion(folder.FullName, offer);   // setup ended before it was ready: the person said No
-
-            var failed = DeElevatedLauncher.ReadFailedVersion(folder.FullName);
-            Assert.Equal(offer, failed);
-            Assert.False(ReleaseUpdate.CanPrepare(true, InstallScope.AllUsers, offer, failed));                       // the 6-hourly check stays quiet
-            Assert.True(ReleaseUpdate.CanPrepare(false, InstallScope.AllUsers, offer, failed));                       // the person can still choose "Check for updates"
-            Assert.True(ReleaseUpdate.CanPrepare(true, InstallScope.AllUsers, Version.Parse("1.2.2"), failed));       // a newer release is offered again
-        }
-        finally { folder.Delete(true); }
-    }
-
-    [Fact]
-    public void RememberingARefusalNeverThrowsWhenTheFolderIsUnusable()
-    {
-        var file = Path.Combine(Path.GetTempPath(), "dh-refused-" + Guid.NewGuid().ToString("N"));
-        File.WriteAllText(file, "not a folder");
-        try { DeElevatedLauncher.RememberRefusedVersion(file, Version.Parse("1.2.1")); }   // a file where the folder should be: logged, not thrown
-        finally { File.Delete(file); }
-    }
-
     [Fact]
     public void AutoUpdateKeepsASavedChoiceAndDefaultsToOnWhenTheFileNeverSaid()
     {

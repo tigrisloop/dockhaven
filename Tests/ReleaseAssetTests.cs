@@ -32,17 +32,17 @@ public sealed class ReleaseAssetTests
     }
 
     [Fact]
-    public async Task TheUpdateIsAlwaysTheSetupNeverTheBareExe()
+    public async Task MigrationSelectsOnlyTheVelopackSetup()
     {
-        using var client = new HttpClient(new Fixture(Release("Dockhaven.exe", "Dockhaven-Setup-9.0.1.exe")));
-        var update = await ReleaseUpdate.CheckAsync(client, Repo, new Version(9, 0, 0));
-        Assert.Equal($"https://github.com/{Repo}/releases/download/v9.0.1/Dockhaven-Setup-9.0.1.exe", update?.Download.AbsoluteUri);
+        using var client = new HttpClient(new Fixture(Release("Dockhaven.exe", "Dockhaven-Setup-9.0.1.exe", InnoMigration.SetupAsset)));
+        var update = await ReleaseUpdate.CheckAsync(client, Repo, new Version(9, 0, 1));
+        Assert.Equal($"https://github.com/{Repo}/releases/download/v9.0.1/{InnoMigration.SetupAsset}", update?.Download.AbsoluteUri);
     }
 
     [Fact]
     public async Task AReleaseWithOnlyTheBareExeOffersNoUpdate()
     {
         using var client = new HttpClient(new Fixture(Release("Dockhaven.exe")));
-        await Assert.ThrowsAsync<InvalidDataException>(() => ReleaseUpdate.CheckAsync(client, Repo, new Version(9, 0, 0)));
+        await Assert.ThrowsAsync<InvalidDataException>(() => ReleaseUpdate.CheckAsync(client, Repo, new Version(9, 0, 1)));
     }
 }

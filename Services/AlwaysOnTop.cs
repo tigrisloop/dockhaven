@@ -30,7 +30,7 @@ internal static class AlwaysOnTop
         var wantTop = !IsTopmost(window);
         var ok = SetWindowPos(window, wantTop ? TopMost : NotTopMost, 0, 0, 0, 0, NoSize | NoMove | NoActivate);
         var error = Marshal.GetLastWin32Error();
-        var outcome = Classify(ok, error, wantTop, DeElevatedLauncher.IsElevated());
+        var outcome = Classify(ok, error, wantTop, InnoMigration.IsElevated());
         // Trust Windows, not the call: report what the window really is now.
         if (outcome is Outcome.Pinned or Outcome.Released && IsTopmost(window) != wantTop) outcome = Outcome.Failed;
         if (outcome is Outcome.NeedsAdministrator or Outcome.Failed) AppLog.Write($"Always on top: {outcome} (Windows error {error}).");

@@ -1382,14 +1382,6 @@
   "About Dockhaven": "عن Dockhaven",
   "Check for updates": "التحقق من التحديثات",
   "Report an issue": "الإبلاغ عن مشكلة",
-  "A file copy or move is still running. Try the update again when it finishes.": "ما زال نسخ أو نقل ملفات قيد التنفيذ. أعد محاولة التحديث بعد انتهائه.",
-  "This build has no update feed. Install a Dockhaven release from GitHub to receive updates.": "لا يحتوي هذا الإصدار على مصدر تحديثات. ثبّت إصدار Dockhaven من GitHub لتلقي التحديثات.",
-  "An update check is in progress.": "جارٍ التحقق من التحديثات.",
-  "Dockhaven is up to date.": "لديك أحدث إصدار من Dockhaven.",
-  "Dockhaven {0} is available. Open Settings, App options to update.": "يتوفر Dockhaven {0}. افتح الإعدادات ثم خيارات التطبيق للتحديث.",
-  "Dockhaven could not hand off the update to your standard Windows session. Reopen Dockhaven without administrator privileges and try again.": "تعذّر تمرير التحديث إلى جلسة Windows العادية. أعد فتح Dockhaven دون صلاحيات المسؤول وحاول مجددًا.",
-  "Dockhaven could not check or prepare the update. Try again from About Dockhaven.": "تعذّر على Dockhaven التحقق من التحديث أو تجهيزه. أعد المحاولة من نافذة «عن Dockhaven».",
-  "Dockhaven updated and restarted without administrator rights. Use Run as administrator to elevate again.": "تم تحديث Dockhaven وإعادة تشغيله دون صلاحيات المسؤول. اختر «تشغيل كمسؤول» لرفع الصلاحيات مرة أخرى.",
   "Settings could not be saved. Changes apply until Dockhaven exits.": "تعذّر حفظ الإعدادات. ستبقى التغييرات حتى إغلاق Dockhaven.",
   "Display": "الشاشة",
   "Monitor setup…": "إعداد الشاشات…",
@@ -1996,5 +1988,12 @@
   "UpdateNoFeed": "لا يحتوي هذا البناء على مصدر تحديثات. ثبّت إصدار Dockhaven من GitHub لتلقي التحديثات.",
   "UpdateReopenStandard": "أعد فتح Dockhaven دون صلاحيات المسؤول لتثبيت التحديثات.",
   "UpdateTransferInProgress": "لا يزال نسخ أو نقل ملف قيد التنفيذ. حاول التحديث مجددًا عند انتهاء العملية.",
-  "UpdatePrepareFailed": "تعذّر على Dockhaven التحقق من التحديث أو تجهيزه. حاول مجددًا من نافذة «عن Dockhaven»."
+  "UpdatePrepareFailed": "تعذّر على Dockhaven التحقق من التحديث أو تجهيزه. حاول مجددًا من نافذة «عن Dockhaven».",
+  "MigrationAllUsers": "Dockhaven مثبّت لجميع المستخدمين. ثبّت النسخة الجديدة لحسابك ثم أزل النسخة القديمة من التطبيقات المثبّتة في Windows. ستبقى إعدادات Dockhaven على هذا الكمبيوتر.",
+  "MigrationPortable": "انتهى الإصدار المحمول. ثبّت Dockhaven لحساب Windows لتلقي التحديثات. ستبقى النسخة القديمة وإعدادات Dockhaven على هذا الكمبيوتر.",
+  "MigrationInstall": "ثبّت Dockhaven لحسابي",
+  "MigrationSuccess": "انتقل Dockhaven إلى نظام التحديث الجديد واحتفظ بإعداداتك.",
+  "MigrationUnsafe": "تعذّر على Dockhaven التحقق من التثبيت القديم أو برنامج التثبيت الجديد أو وجهة آمنة. تم الاحتفاظ بإعداداتك. حاول مجددًا من نافذة «عن Dockhaven».",
+  "MigrationDownloadFailed": "تعذّر على Dockhaven تنزيل برنامج التثبيت الجديد من GitHub. تحقق من الاتصال وحاول مجددًا من نافذة «عن Dockhaven».",
+  "MigrationFailed": "تعذّر على Dockhaven إكمال الانتقال إلى نظام التحديث الجديد. تم الاحتفاظ بإعداداتك. افتح Dockhaven من قائمة ابدأ لإعادة المحاولة."
 }

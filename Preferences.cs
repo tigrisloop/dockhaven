@@ -177,6 +177,20 @@ internal sealed class Preferences
         }
     }
 
+    internal static void MoveInstalledStartup(string oldExecutable, string stub)
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
+        using var approved = Registry.CurrentUser.OpenSubKey(ApprovalKey);
+        var status = approved?.GetValue(AppName) as byte[];
+        var command = key?.GetValue(AppName) as string;
+        if (MigratedStartupCommand(command, status, oldExecutable, stub) is { } replacement)
+            key?.SetValue(AppName, replacement);
+    }
+
+    internal static string? MigratedStartupCommand(string? command, byte[]? approval, string oldExecutable, string stub) =>
+        IsCurrentStartupCommand(command, oldExecutable) && (approval is not { Length: > 0 } || (approval[0] & 1) == 0)
+            ? $"\"{stub}\"" : null;
+
     internal static bool IsCurrentStartupCommand(string? command, string? path) =>
         !string.IsNullOrEmpty(path) &&
         ($"\"{path}\"".Equals(command, StringComparison.OrdinalIgnoreCase) ||

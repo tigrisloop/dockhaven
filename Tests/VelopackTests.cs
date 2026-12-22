@@ -27,6 +27,48 @@ public sealed class VelopackTests
     }
 
     [Theory]
+    [InlineData(true, true, (int)InstallScope.CurrentUser, false, (int)MigrationAction.None)]
+    [InlineData(false, false, null, false, (int)MigrationAction.None)]
+    [InlineData(false, true, (int)InstallScope.CurrentUser, false, (int)MigrationAction.Move)]
+    [InlineData(false, true, (int)InstallScope.AllUsers, false, (int)MigrationAction.AllUsersNotice)]
+    [InlineData(false, true, null, false, (int)MigrationAction.PortableNotice)]
+    [InlineData(false, true, null, true, (int)MigrationAction.Unsafe)]
+    [InlineData(false, true, (int)InstallScope.CurrentUser, true, (int)MigrationAction.Unsafe)]
+    public void OnlyAHealthyCurrentUserRegistrationAllowsAutomaticMigration(bool installed, bool release,
+        int? scope, bool uncertain, int expected) => Assert.Equal((MigrationAction)expected, InnoMigration.Decide(installed, release, (InstallScope?)scope, uncertain));
+
+    [Theory]
+    [InlineData(null, 0, false)]
+    [InlineData("\"C:\\Legacy\\Dockhaven.exe\"", 0, true)]
+    [InlineData("\"C:\\Legacy\\Dockhaven.exe\" --startup", 0, true)]
+    [InlineData("\"C:\\Legacy\\Dockhaven.exe\"", 3, false)]
+    [InlineData("\"C:\\Other\\Dockhaven.exe\"", 0, false)]
+    public void StartupIsMovedOnlyWhenEnabledForOldCopy(string? command, byte approval, bool moved) =>
+        Assert.Equal(moved ? "\"C:\\New\\Dockhaven.exe\"" : null,
+            Preferences.MigratedStartupCommand(command, [approval], @"C:\Legacy\Dockhaven.exe", @"C:\New\Dockhaven.exe"));
+
+    [Theory]
+    [InlineData("\"C:\\Legacy Dockhaven\\unins000.exe\"", true)]
+    [InlineData(@"C:\Legacy Dockhaven\unins001.exe", true)]
+    [InlineData("\"C:\\Legacy Dockhaven\\unins000.exe\" /SILENT", false)]
+    [InlineData(@"C:\Legacy Dockhaven\..\Elsewhere\unins000.exe", false)]
+    [InlineData(@"\\server\Legacy Dockhaven\unins000.exe", false)]
+    [InlineData(@"C:\Legacy Dockhaven\unins000.exe:stream", false)]
+    [InlineData(@"C:\Legacy Dockhaven\Dockhaven.exe", false)]
+    public void OnlyDirectLocalInnoUninstallerIsAccepted(string command, bool valid) =>
+        Assert.Equal(valid, InnoMigration.ValidateUninstallCommand(@"C:\Legacy Dockhaven", command) is not null);
+
+    [Theory]
+    [InlineData(@"C:\Local", false)]
+    [InlineData(@"C:\Local\Dockhaven", false)]
+    [InlineData(@"C:\Local\Dockhaven\custom", false)]
+    [InlineData(@"C:\Local\tigrisloop.Dockhaven", false)]
+    [InlineData(@"C:\Local\Dockhaven-old", true)]
+    public void MigrationMayNeverUninstallInsideOrAroundSettings(string folder, bool safe) =>
+        Assert.Equal(safe, InnoMigration.SafeOldLocation(Path.Combine(folder, "Dockhaven.exe"),
+            @"C:\Local\Dockhaven", @"C:\TestProfile", @"C:\Local\tigrisloop.Dockhaven"));
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task GithubFeedIsVerifiedBeforeUse(bool tampered)
