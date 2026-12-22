@@ -157,7 +157,7 @@ public partial class MainWindow
         quiet.Click += (_, _) => Dockhaven.Services.Notifications.QuietMode.Toggle();
         desktopMenu.Items.Add(quiet);
         var standby = Item(UiText.Get("StandbyTitle"), "IconMonitor");
-        standby.Click += (_, _) => StandbyWindow.Open();
+        standby.Click += (_, _) => StandbyWindow.OpenByPerson();
         desktopMenu.Items.Add(standby);
 
         var desktopWidgets = Item(DesktopWidgets.Desk.L("Masaüstüne widget ekle…", "Add desktop widgets…", "إضافة أدوات إلى سطح المكتب…"), "IconApps");

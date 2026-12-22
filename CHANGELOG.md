@@ -25,6 +25,7 @@
 - Currency: any pair of the bank's currencies, last-updated time, last rates offline, and your own rate for currencies the bank lacks (IQD…).
 - Notifications: one-line banner style, quiet mode (Control Center, dock menu, Quick Search, optional Alt+Shift+Q, schedule, automatic in full screen), hide message text, a moon on the island.
 - Standby screen with the clock, weather, next prayer, now playing and the lyric line; optional shortcut and optional automatic start when charging and idle.
+- Control Center: choose the sound output under the volume slider (every device by name, the current one ticked).
 - Clock looks: flip, glass analog, neon, Arabic digits, progress ring, minimal and retro LCD, with color, size, font and shadow.
 - Optional automatic updates, also for all-users installs (on by default, switch off in About; Windows asks for approval and a declined prompt is remembered for that version). The installer is checked by the SHA-256 GitHub lists for the same release; it is not code-signed.
 
@@ -35,6 +36,8 @@
 
 ### Changed after testing
 - The Start menu's Power button offers Log off, Sleep, Restart and Power off only (Quick Search keeps every command).
+- Standby redesigned: time, date and Hijri date over equal cards for weather, next prayer with the time left, and the song with cover, buttons and lyric line; an empty card is hidden. It fits wide, square and portrait screens, and says so when a full-screen app keeps it closed.
+- Control Center: Wi-Fi, Bluetooth, power, notifications, quiet mode and Standby are even tiles, and long texts take a second line instead of being cut.
 - Settings: the Quick Search web keywords box was removed (g, yt and w still work), "Reset settings" moved to About, and the glass quality choice was removed (always Full Glass; solid only with transparency off, high contrast or the battery saver). "Add widgets…" left the dock menu.
 - Windows screenshots (Print Screen, Win+Shift+S) now include the dock while live glass is on.
 - Programs the GoldenGate pack does not cover get its rounded shape in the dock, Start menu, app grid and Alt+Tab.
@@ -57,6 +60,7 @@
 - The USB watcher no longer polls Windows management; the live wallpaper page is suspended while paused; island, hot corners and audio badges pause while the session is locked or the display is off; the azan file is 2 MB smaller.
 
 ### Fixed
+- Choosing another sound output works (the list failed with "Specified cast is not valid", and the switch called the wrong Windows function).
 - The currency card, the cassette and vinyl looks and Standby no longer crash the dock (re-used elements, decimal-comma regions, an empty display pick).
 - The dock now holds back its own strip, so a maximized window stops at it; USB plug-in toasts get the Windows device broadcast; a maximized window is no longer taken for a full-screen app; desktops count as on mains for Standby.
 - Voice memos: no empty .m4a left behind, a recording that was still starting stops when its widget is hidden, the pulse stops with animations off.

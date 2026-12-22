@@ -11,7 +11,8 @@ internal sealed class MicLevel : IDisposable
     {
         try
         {
-            var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
+            // Made by its class id, not through a [ComImport] class: see AudioOutputs.Enumerator.
+            var enumerator = (IMMDeviceEnumerator)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("BCDE0395-E52F-467C-8E3D-C4579291692E"), throwOnError: true)!)!;
             if (enumerator.GetDefaultAudioEndpoint(1 /* eCapture */, 0 /* eConsole */, out var device) != 0) return;
             var iid = typeof(IAudioMeterInformation).GUID;
             if (device.Activate(ref iid, 0x17 /* CLSCTX_ALL */, 0, out var meter) == 0) _meter = (IAudioMeterInformation)meter;
@@ -30,9 +31,6 @@ internal sealed class MicLevel : IDisposable
         if (_meter is not null) Marshal.ReleaseComObject(_meter);
         _meter = null;
     }
-
-    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]
-    private class MMDeviceEnumerator { }
 
     [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IMMDeviceEnumerator

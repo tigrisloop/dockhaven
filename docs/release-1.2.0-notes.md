@@ -129,7 +129,7 @@ Checked by static reading plus `dotnet build -c Release` (0 warnings) and `dotne
 - USB watcher: the window was message-only and never got the device broadcast; it is now a hidden top-level window (a test proves it is a top-level window). Still not tested with real hardware.
 - One full-screen helper (`FullScreen.AppInFront`, Windows' own answer): a maximized window no longer counts. Manual Standby also refuses to open over a full-screen app.
 - Desktops (no battery) count as on mains for auto-Standby and keep-awake.
-- Not done: R-20 and P7 (Flip face bitmaps), P5 (the keyboard hook thread; security agent's S-12 overlaps), R-12 for the lyric part, an announcement when the manual Standby is refused over a full-screen app.
+- Not done: R-20 and P7 (Flip face bitmaps), P5 (the keyboard hook thread; security agent's S-12 overlaps), R-12 for the lyric part. (Since 2026-12-22 a manual Standby that is refused over a full-screen app says so.)
 ## Installer only and a new Setup wizard (2026-12-21)
 
 What changed (branch worktree-wf_2f4005c0-7d2-4, installer area):

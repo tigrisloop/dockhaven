@@ -1,0 +1,4 @@
+AudioOutputError
+StandbyNothingPlaying
+StandbyPrayerIn
+StandbyPrayerLoading

@@ -9,6 +9,17 @@ public sealed record ControlCenterLayout(IReadOnlyList<string>? Order = null, IR
     /// <summary>Shortcuts is the way back to settings and to the layout editor: it can move but cannot be hidden.</summary>
     internal const string Pinned = "shortcuts";
 
+    /// <summary>
+    /// Where a top tile goes in the two columns: left, right, next row. With an odd number the first one (the network) takes a whole row,
+    /// so no tile is left alone beside a hole.
+    /// </summary>
+    internal static (int Row, int Column, bool Wide) Cell(int index, int count)
+    {
+        var wide = count % 2;
+        if (index < wide) return (0, 0, true);
+        return ((index + wide) / 2, (index + wide) % 2, false);
+    }
+
     /// <summary>Only known cards, each once; an unknown or repeated name from a hand-edited file is dropped.</summary>
     internal static ControlCenterLayout? Clean(ControlCenterLayout? layout)
     {

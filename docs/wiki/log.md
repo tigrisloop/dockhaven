@@ -25,3 +25,4 @@
 - 2026-12-22: window open and close styles grown from 6 to 20 (area windowfx); see dock-extras-1-2-0.md.
 - 2026-12-22: ten player looks (seven new, vinyl and cassette redrawn on the same 100-high sheet); see dock-extras-1-2-0.md.
 - 2026-12-22: media: recent songs and covers kept 30 days (`Services/RecentSongs.cs`), shown by the dock card and the desktop music widget; found lyrics slide their 30 days; see lyrics-notes.md. Trap: a test must never pump the test `App`'s dispatcher, which runs the app's start-up.
+- 2026-12-22: sound output list and switch fixed, Control Center tiles evened out, Standby redesigned (`StandbyFace.cs`); see dock-extras-1-2-0.md.

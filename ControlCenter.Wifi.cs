@@ -29,8 +29,9 @@ public sealed partial class ControlCenter
 
     private void ToggleNetworks()
     {
-        _showNetworks = !_showNetworks;
-        if (_showNetworks) { _showBluetooth = false; StopBluetoothSearch(); }
+        var open = !_showNetworks;
+        CloseLists();
+        _showNetworks = open;
         _passwordFor = null;
         _joinMessage = null;
         Rebuild(key => key == "networks" ? new Origin("top") : null);
@@ -40,14 +41,12 @@ public sealed partial class ControlCenter
     protected override void OnHidden()
     {
         _editing = false;
-        _showNetworks = false;
-        _showBluetooth = false;
+        CloseLists();
         _paired = null;
         _nearby = [];
         _searchedOnce = false;
         _pairing = _bluetoothMessage = null;
-        StopBluetoothSearch();
-        if (_powerModes is { } modes) modes.IsOpen = false;
+        if (_menu is { } menu) menu.IsOpen = false;
         _passwordFor = null;
         _joinMessage = null;
         _passwordBox = null;
