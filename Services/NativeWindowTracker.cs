@@ -223,10 +223,13 @@ public sealed class NativeWindowTracker : IDisposable
         ForegroundFullScreenChanged.Invoke(fullScreen);
     }
 
-    internal static bool IsExternalFullScreen(nint window)
+    internal static bool IsExternalFullScreen(nint window) => !WindowPlacement.IsZoomed(window) && CoversAScreen(window);
+
+    /// <summary>Another program's visible window as large as its whole display.</summary>
+    internal static bool CoversAScreen(nint window)
     {
         if (window == 0 || GetWindowThreadProcessId(window, out var process) == 0 || process == (uint)Environment.ProcessId
-            || !IsWindowVisible(window) || IsIconic(window) || WindowPlacement.IsZoomed(window) || IsCloaked(window)) return false;
+            || !IsWindowVisible(window) || IsIconic(window) || IsCloaked(window)) return false;
         var name = new StringBuilder(64);
         if (GetClassName(window, name, name.Capacity) == 0
             || name.ToString() is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd") return false;

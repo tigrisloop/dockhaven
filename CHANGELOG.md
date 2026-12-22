@@ -39,6 +39,7 @@
 - The Start menu's Power button offers Log off, Sleep, Restart and Power off only (Quick Search keeps every command).
 - Standby redesigned: time, date and Hijri date over equal cards for weather, next prayer with the time left, and the song with cover, buttons and lyric line; an empty card is hidden. It fits wide, square and portrait screens, and says so when a full-screen app keeps it closed.
 - Control Center: Wi-Fi, Bluetooth, power, notifications, quiet mode and Standby are even tiles, and long texts take a second line instead of being cut.
+- An open reminder or alarm pop-up is no longer mistaken for a full-screen app (it kept Standby from opening, hid the top bar and silenced notifications).
 - Flip clock: a one-digit hour shows a leading 0 (08:55) instead of an empty first card.
 - Settings: the Quick Search web keywords box was removed (g, yt and w still work), "Reset settings" moved to About, and the glass quality choice was removed (always Full Glass; solid only with transparency off, high contrast or the battery saver). "Add widgets…" left the dock menu.
 - Windows screenshots (Print Screen, Win+Shift+S) now include the dock while live glass is on.

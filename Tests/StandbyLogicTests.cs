@@ -82,6 +82,11 @@ public class StandbyLogicTests
     [InlineData(1, false), InlineData(2, true), InlineData(3, true), InlineData(4, true), InlineData(5, false), InlineData(6, false), InlineData(7, false)]
     public void OnlyGamesVideosAndPresentationsAreFullScreen(int state, bool busy) => Assert.Equal(busy, FullScreen.IsBusyState(state));
 
+    [Theory]
+    [InlineData(2, false, false)] // a reminder pop-up: "busy", but nothing covers a display
+    [InlineData(2, true, true), InlineData(3, false, true), InlineData(4, false, true), InlineData(5, true, false)]
+    public void AReminderPopUpIsNotAFullScreenApp(int state, bool covered, bool expected) => Assert.Equal(expected, FullScreen.Covered(state, () => covered));
+
     [Fact]
     public void AHeldShortcutKeyDoesNotCloseWhatItOpened()
     {
