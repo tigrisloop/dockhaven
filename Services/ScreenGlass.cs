@@ -91,7 +91,7 @@ internal static class ScreenGlass
         var window = GetWindow(surface, 2 /* GW_HWNDNEXT */);
         for (var i = 0; window != 0 && i < 4000; i++, window = GetWindow(window, 2))
         {
-            if (!IsWindowVisible(window) || IsIconic(window) || (GetWindowLong(window, -20) & 0x00080020 /* WS_EX_LAYERED, WS_EX_TRANSPARENT */) != 0) continue;
+            if (!IsWindowVisible(window) || IsIconic(window) || (GetWindowLong(window, -20) & 0x00080000 /* WS_EX_LAYERED */) != 0) continue;
             var place = Displays.Bounds(window);
             if (!Meet(place, area)) continue;
             GetWindowThreadProcessId(window, out var process);
@@ -101,6 +101,7 @@ internal static class ScreenGlass
             // The desktop. Older Windows splits it in two: the window with the icons, which has no picture, above the one with the wallpaper.
             var desktop = kind == "Progman" || kind == "WorkerW" && FindWindowEx(window, 0, "SHELLDLL_DefView", null) == 0;
             if (kind == "WorkerW" && !desktop) continue;
+            if (!desktop && (GetWindowLong(window, -20) & 0x20 /* WS_EX_TRANSPARENT: clicks go through */) != 0) continue;
             var visible = desktop ? place : Displays.VisibleBounds(window);
             // A maximized window claims a frame's width more than its screen's work area, so it seems to reach under the dock; that part is never shown.
             if (WindowPlacement.IsZoomed(window) && Displays.TryGetAreas(Displays.MonitorFromWindow(window, 2), out _, out var work)) visible = Common(visible, work);
