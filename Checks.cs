@@ -40,6 +40,12 @@ internal static partial class Checks
             log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
             return;
         }
+        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "memory")
+        {
+            await CheckMemory(app, log);
+            log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
+            return;
+        }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "genie")
         {
             await CheckGenie(app, log);
