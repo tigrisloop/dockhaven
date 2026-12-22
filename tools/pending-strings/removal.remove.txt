@@ -24,3 +24,5 @@ Widget_plugins
 PluginsNoPanel
 PluginsHelp
 PluginHasPanel
+PluginOpens
+PluginCopies

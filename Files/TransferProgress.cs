@@ -7,7 +7,7 @@ public enum TransferKind { Copy, Move }
 
 public enum TransferState { Preparing, Working, Done, Canceled, Partial, Failed }
 
-/// <summary>One copy or move request as Files shows it: what, where, and how it ended.</summary>
+/// <summary>One copy or move request: what, where, and how it ended. The self-checks read it; the dock itself passes none.</summary>
 internal sealed class TransferProgress
 {
     private static int _next;
@@ -38,7 +38,6 @@ internal sealed class TransferProgress
     internal DateTime? EndedAt { get; set; }
 
     internal bool IsActive => State is TransferState.Preparing or TransferState.Working;
-    internal double? WorkFraction => WorkTotal > 0 ? Math.Clamp(WorkDone / WorkTotal, 0, 1) : null;
 
     /// <summary>
     /// How a finished request is reported. A COM run that finished some but not all sources is Partial; otherwise an abort is
@@ -54,7 +53,7 @@ internal sealed class TransferProgress
     }
 }
 
-/// <summary>The transfers Files is showing. Changes are applied in order on the UI thread (inline when there is no dispatcher).</summary>
+/// <summary>The tracked transfers. Changes are applied in order on the UI thread (inline when there is no dispatcher).</summary>
 internal static class TransferList
 {
     private static readonly TimeSpan KeepFinished = TimeSpan.FromSeconds(5);
@@ -73,7 +72,7 @@ internal static class TransferList
         get { lock (Gate) return [.. Items]; }
     }
 
-    /// <summary>True while any transfer is preparing or running; an automatic update waits for it.</summary>
+    /// <summary>True while any transfer is preparing or running.</summary>
     internal static bool HasActiveJobs
     {
         get { lock (Gate) return Items.Any(job => job.IsActive); }
