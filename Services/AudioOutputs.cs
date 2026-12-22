@@ -7,7 +7,7 @@ public sealed record AudioOutput(string Id, string Name, bool IsDefault);
 /// <summary>
 /// Lists the active speakers, headphones and monitors and switches the default one.
 /// Windows has no documented call for setting the default device. This uses the undocumented
-/// IPolicyConfig COM interface (the one Windows' own Sound settings use; it has kept the same layout from Windows Vista to Windows 11).
+/// IPolicyConfig COM interface (the one Windows' own Sound settings use; it has kept the same layout from Windows 7 to Windows 11).
 /// Any failure is returned as a message, never swallowed.
 /// </summary>
 public static class AudioOutputs
@@ -36,10 +36,8 @@ public static class AudioOutputs
         problem = null;
         try
         {
-            var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
-            Check(enumerator.GetDefaultAudioEndpoint(0, 1, out var defaultDevice), true);
-            string? defaultId = null;
-            if (defaultDevice is not null) { defaultDevice.GetId(out defaultId); }
+            var enumerator = Enumerator();
+            var defaultId = DefaultId(enumerator, 1);
             Check(enumerator.EnumAudioEndpoints(0, 1, out var collection), false);
             collection!.GetCount(out var count);
             var list = new List<AudioOutput>();
@@ -59,23 +57,46 @@ public static class AudioOutputs
         }
     }
 
-    /// <summary>Makes <paramref name="id"/> the default for every role (apps, media, calls). Null on success, otherwise why not.</summary>
-    public static string? SetDefault(string id)
+    /// <summary>What a default device is for: apps and system sounds, media, calls.</summary>
+    internal static readonly int[] Roles = [0, 1, 2];
+
+    /// <summary>The default output's id for a role, or null when there is no output.</summary>
+    internal static string? DefaultId(int role) => DefaultId(Enumerator(), role);
+
+    private static string? DefaultId(IMMDeviceEnumerator enumerator, int role)
+    {
+        Check(enumerator.GetDefaultAudioEndpoint(0, role, out var device), true);
+        if (device is null) return null;
+        device.GetId(out var id);
+        return id;
+    }
+
+    /// <summary>
+    /// Windows hands every caller in the process the same enumerator and .NET gives back the wrapper it already made for it (the volume
+    /// watcher holds one). It is made by its class id: made through a [ComImport] class, that existing wrapper cannot be cast.
+    /// </summary>
+    private static IMMDeviceEnumerator Enumerator() =>
+        (IMMDeviceEnumerator)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("BCDE0395-E52F-467C-8E3D-C4579291692E"), throwOnError: true)!)!;
+
+    /// <summary>Makes <paramref name="id"/> the default for the given roles, or for every role. Null when Windows switched, otherwise why not (for the log).</summary>
+    public static string? SetDefault(string id, params int[] roles)
     {
         if (string.IsNullOrWhiteSpace(id) || id.Length > 200) return "Invalid device";
         try
         {
-            var policy = (IPolicyConfig)new PolicyConfigClient();
-            foreach (var role in new[] { 0, 1, 2 }) // console, multimedia, communications
+            var policy = (IPolicyConfig)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("870AF99C-171D-4F9E-AF0D-E63DF40C2BC9"), throwOnError: true)!)!;
+            if (roles.Length == 0) roles = Roles;
+            foreach (var role in roles)
             {
                 var hr = policy.SetDefaultEndpoint(id, role);
                 if (hr != 0) return "Windows refused (0x" + hr.ToString("X8") + ")";
             }
+            // Windows' answer is not taken on trust: the default is read back.
+            if (roles.Any(role => DefaultId(role) != id)) return "Windows kept another device";
             return null;
         }
         catch (Exception ex) when (ex is COMException or InvalidCastException)
         {
-            AppLog.Write("Audio output switch: " + ex.Message);
             return ex.Message;
         }
     }
@@ -99,9 +120,6 @@ public static class AudioOutputs
 
     [StructLayout(LayoutKind.Sequential)] private struct PropertyKey { public Guid FormatId; public int PropertyId; }
     [StructLayout(LayoutKind.Sequential)] private struct PropVariant { public ushort Vt; public ushort R1, R2, R3; public nint Pointer; public nint Extra; }
-
-    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] private class MMDeviceEnumerator;
-    [ComImport, Guid("294935CE-F637-4E7C-A41B-AB255460B862")] private class PolicyConfigClient;
 
     [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IMMDeviceEnumerator
@@ -133,8 +151,11 @@ public static class AudioOutputs
         [PreserveSig] int GetValue(ref PropertyKey key, out PropVariant value);
     }
 
-    /// <summary>The Vista-layout IPolicyConfig; only SetDefaultEndpoint is called, the others are placeholders that keep the vtable in order.</summary>
-    [ComImport, Guid("568B9108-44BF-40B4-9006-86AFE5B5A620"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    /// <summary>
+    /// IPolicyConfig of Windows 7 and later. Only SetDefaultEndpoint is called; the others are placeholders that keep it in its place (the 11th).
+    /// The Vista interface (568B9108) has no ResetDeviceFormat, so with this list its 11th call would be SetEndpointVisibility.
+    /// </summary>
+    [ComImport, Guid("F8679F50-850A-41CF-9C72-430F290290C8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IPolicyConfig
     {
         [PreserveSig] int GetMixFormat(nint a, nint b);
