@@ -22,6 +22,7 @@ public partial class MainWindow
         LiveWallpaper.SetFullScreenPaused(paused);
         ApplyDockEffects();
         if (_dockGlassHooked) RefreshDockGlass();
+        if (Application.Current is App app) foreach (var dock in app.Docks) dock.SetFullScreen(paused); // the docks on the other displays
     }
 
     /// <summary>A locked session or a dark display stops the effect timer and the live glass copy; they start again on unlock. (Raised on a pool thread.)</summary>

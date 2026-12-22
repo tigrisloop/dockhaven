@@ -21,13 +21,18 @@ public partial class SettingsWindow
         }
         DockEffectPicker.SelectionChanged += (_, _) => ShowEffectPreview();
         StateChanged += (_, _) => ShowEffectPreview();
+        SessionPause.Changed += EffectPreviewPause;
+        PowerSaver.Changed += EffectPreviewPause;
+        Closed += (_, _) => { SessionPause.Changed -= EffectPreviewPause; PowerSaver.Changed -= EffectPreviewPause; };
     }
+
+    private void EffectPreviewPause() => Dispatcher.BeginInvoke(ShowEffectPreview);
 
     /// <summary>Plays the chosen effect under the picker. It draws only while that page is on the screen.</summary>
     private void ShowEffectPreview()
     {
         var kind = DockEffectPicker.SelectedValue as string;
-        var allowed = AnimationPolicy.Allowed && WindowState != WindowState.Minimized;
+        var allowed = AnimationPolicy.Allowed && !SessionPause.Paused && WindowState != WindowState.Minimized;
         DockEffectPreviewCard.Visibility = allowed && kind is not (null or "off") ? Visibility.Visible : Visibility.Collapsed;
         DockEffectPreview.SetKind(kind, allowed);
     }

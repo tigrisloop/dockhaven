@@ -31,6 +31,7 @@ internal sealed partial class DockWindow : Window
     private (Pin App, bool Pinned)[] _entries = [];
     private HwndSource? _source;
     private bool _collapsed;
+    private bool _fullScreen;
     private bool _usingKeyboard;
     private bool _laidOut;
     private bool _frost;
@@ -214,7 +215,14 @@ internal sealed partial class DockWindow : Window
         Reposition();
     }
 
-    internal void RefreshGlass() { if (Prefs.Glass || Prefs.Effects != "off") UpdateEffect(); }
+    internal void RefreshGlass() { if (Prefs.Glass) UpdateEffect(); }
+
+    /// <summary>A full-screen app came to the front or left (the main dock's tracker says so): the moving effect waits meanwhile.</summary>
+    internal void SetFullScreen(bool inFront)
+    {
+        _fullScreen = inFront;
+        UpdateEffect();
+    }
 
     /// <summary>The frost behind the compact dock: only when glass is on, nothing forces it off and the effective quality is not Solid.</summary>
     internal static bool WantsFrost(bool highContrast, bool collapsed, bool glassSetting, GlassLevel quality) =>
@@ -222,7 +230,7 @@ internal sealed partial class DockWindow : Window
 
     private void UpdateEffect()
     {
-        _effects.SetKind(Prefs.Effects, !_collapsed && AnimationPolicy.Allowed && !SessionPause.Paused && !SystemParameters.HighContrast && !FullScreen.AppInFront());
+        _effects.SetKind(Prefs.Effects, !_collapsed && AnimationPolicy.Allowed && !SessionPause.Paused && !SystemParameters.HighContrast && !_fullScreen);
         var frost = WantsFrost(SystemParameters.HighContrast, _collapsed, Prefs.Glass, GlassQuality.Effective);
         var strongGlass = frost && WindowPlacement.IsZoomed(_app.LastForeground)
             && Displays.MonitorFromWindow(_app.LastForeground, 0) == Display.Handle;
