@@ -1,367 +1,336 @@
+using System.Globalization;
+using System.Numerics;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Shapes;
+using System.Windows.Media.Imaging;
 
 namespace Dockhaven.Services;
 
-/// <summary>
-/// Ten more soft animations for the dock's background: aurora, sakura petals, autumn leaves, embers, an equalizer, matrix rain, waves,
-/// sparkles, mist and paper lanterns. Like the older ones they are plain vector shapes, never take a click, and stop when switched off.
-/// </summary>
+/// <summary>Ten more effects: aurora, sakura petals, autumn leaves, embers, an equalizer, matrix rain, waves, sparkles, mist and paper lanterns.</summary>
 internal sealed partial class DockParticleEffect
 {
-    private void StepMore()
-    {
-        switch (_kind)
-        {
-            case "aurora": Aurora(); break;
-            case "sakura": Petals(sakura: true); break;
-            case "leaves": Petals(sakura: false); break;
-            case "embers": Embers(); break;
-            case "equalizer": Equalizer(); break;
-            case "matrix": Matrix(); break;
-            case "waves": Waves(); break;
-            case "sparkles": Sparkles(); break;
-            case "mist": Mist(); break;
-            case "lanterns": Lanterns(); break;
-        }
-    }
-
-    private static Brush Ribbon(Color colour)
-    {
-        // Clear at the sides and at the top and bottom of the band: a soft ribbon of light.
-        var brush = new RadialGradientBrush { GradientOrigin = new Point(0.5, 0.5), Center = new Point(0.5, 0.5), RadiusX = 0.5, RadiusY = 0.5 };
-        brush.GradientStops.Add(new GradientStop(Color.FromArgb(150, colour.R, colour.G, colour.B), 0));
-        brush.GradientStops.Add(new GradientStop(Color.FromArgb(70, colour.R, colour.G, colour.B), 0.55));
-        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0, colour.R, colour.G, colour.B), 1));
-        brush.Freeze();
-        return brush;
-    }
-
-    // ---- Aurora: wide soft bands of green, teal and violet that sway and breathe across the dock.
-    private static readonly Brush[] AuroraBrushes = [Ribbon(Color.FromRgb(70, 255, 170)), Ribbon(Color.FromRgb(60, 200, 255)), Ribbon(Color.FromRgb(170, 110, 255)), Ribbon(Color.FromRgb(90, 255, 210))];
-
+    // ---- Aurora: hanging curtains of light with fine upright rays, green at the hem and violet above, that sway and breathe.
     private void Aurora()
     {
-        if (_particles.Count == 0)
-            for (var i = 0; i < AuroraBrushes.Length; i++)
-            {
-                var band = Spawn(new Ellipse { Fill = AuroraBrushes[i], RenderTransformOrigin = new Point(0.5, 0.5) });
-                band.Phase = i * 1.6;
-                band.Spin = 0.012 + Dice.NextDouble() * 0.012;
-                band.Aux = 0.15 + i * 0.23;   // resting place across the width
-                band.Layer = i;
-            }
-        foreach (var band in _particles)
+        uint[] hems = [Ink(0x4DFFB0), Ink(0x3FE9D8), Ink(0x7CFF9E)], tips = [Ink(0x4E7BFF), Ink(0xB266FF), Ink(0xE85CC8)];
+        var tall = H > W * 1.5f;
+        var curtains = tall ? (int)Math.Clamp(H / 95, 3, 12) : 3;
+        var reach = tall ? 100 : H;
+        var t = _time * 0.02f;
+        const float scale = 0.5f;
+        var small = Small(scale);
+        for (var c = 0; c < curtains; c++)
         {
-            band.Phase += band.Spin;
-            var shape = (Ellipse)band.Visual;
-            shape.Width = W * (0.55 + 0.12 * Math.Sin(band.Phase * 1.7));
-            shape.Height = Math.Max(10, H * (0.9 + 0.35 * Math.Sin(band.Phase * 2.3 + band.Layer)));
-            band.X = (band.Aux + 0.1 * Math.Sin(band.Phase)) * W - shape.Width / 2;
-            band.Y = H * (0.15 + 0.1 * Math.Sin(band.Phase * 1.3)) - shape.Height / 2 + H * 0.3;
-            shape.RenderTransform = new RotateTransform(Math.Sin(band.Phase * 0.9) * 7);
-            shape.Opacity = 0.55 + 0.4 * (0.5 + 0.5 * Math.Sin(band.Phase * 2.1 + band.Layer * 1.3));
-            Place(band);
+            uint hem = hems[c % 3], tip = tips[c % 3];
+            for (var px = 0; px < small.Width; px++)
+            {
+                var x = px / scale;
+                var sway = EffectRaster.Noise(x * 0.006f + c * 13, t * 0.55f, c * 5.5f) - 0.5f;
+                var glow = EffectRaster.Noise(x * 0.0085f - t * 0.32f + c * 31, c * 9, t * 0.5f);     // where this curtain is lit at all
+                glow = Math.Clamp((glow - 0.28f) * 2.1f, 0, 1);
+                if (glow <= 0.01f) continue;
+                var ray = 0.45f + 0.55f * EffectRaster.Noise((x + sway * 90) * 0.11f + c * 7, t * 0.9f, c + t * 0.7f);
+                var foot = (tall ? (c + 1) * H / curtains : H * (0.98f - c * 0.13f)) + sway * reach * 0.5f;
+                var length = reach * (0.55f + 0.5f * ray);
+                var power = glow * ray * 0.78f;
+                int bottom = Math.Min(small.Height - 1, (int)((foot + 4) * scale)), top = Math.Max(0, (int)((foot - length) * scale));
+                for (var py = top; py <= bottom; py++)
+                {
+                    var up = (foot - (py + 0.5f) / scale) / length;                                 // 0 at the hem, 1 at the tip
+                    var light = up < 0 ? 1 + up * length / 4 : (1 - up) * (1 - up);
+                    if (light <= 0.01f) continue;
+                    EffectRaster.Over(ref small.Pixels[py * small.Width + px], EffectRaster.Pack(EffectRaster.Mix(hem, tip, up * 1.25f), power * light));
+                }
+            }
         }
+        _raster.Stretch(small);
     }
 
     // ---- Sakura and autumn leaves: petals and leaves that tumble and sway on their way down.
-    private static readonly Geometry PetalShape = Geometry.Parse("M0,0 C4,-5 10,-3 9,3 C8,8 2,9 0,5 C-2,9 -7,8 -8,3 C-9,-3 -4,-5 0,0 Z");
-    private static readonly Geometry LeafShape = Geometry.Parse("M0,-8 C7,-6 9,2 0,9 C-9,2 -7,-6 0,-8 Z M0,-8 L0,9");
-    private static readonly Color[] Sakura = [Color.FromRgb(255, 196, 214), Color.FromRgb(255, 170, 200), Color.FromRgb(255, 222, 232), Color.FromRgb(250, 150, 185)];
-    private static readonly Color[] Autumn = [Color.FromRgb(232, 117, 36), Color.FromRgb(204, 74, 28), Color.FromRgb(240, 168, 40), Color.FromRgb(168, 92, 40)];
+    private static readonly Vector2[] Petal = Outline("M0,7 C-5.5,4 -7,-2.5 -3.2,-7 L0,-4.6 L3.2,-7 C7,-2.5 5.5,4 0,7 Z");
+    private static readonly Vector2[] PetalHeart = Outline("M0,6.5 C-2.2,4 -2,0.5 0,-2.5 C2,0.5 2.2,4 0,6.5 Z");
+    private static readonly Vector2[] Leaf = Outline("M0,-9 C5.5,-6 6.5,1 0.5,7 L0.5,11 L-0.5,11 L-0.5,7 C-6.5,1 -5.5,-6 0,-9 Z");
+    private static readonly Vector2[] Maple = Outline("M0,-10 L2,-6 L4.4,-7.2 L4,-2.6 L6.4,-4.8 L7.2,-3 L10,-3.4 L8.4,-0.4 L9.6,0.8 L4.6,4.6 L5,6.2 L0.5,5.6 L0.6,11 L-0.6,11 L-0.5,5.6 L-5,6.2 L-4.6,4.6 L-9.6,0.8 L-8.4,-0.4 L-10,-3.4 L-7.2,-3 L-6.4,-4.8 L-4,-2.6 L-4.4,-7.2 L-2,-6 Z");
+    private static readonly uint[] SakuraColours = [0xFFC4D6, 0xFFAAC8, 0xFFDEE8, 0xFA96B9];
+    private static readonly uint[] SakuraDeep = [0xF58FB4, 0xFF7BA8, 0xF9ACC8, 0xE8608F];     // on a light dock
+    private static readonly uint[] AutumnColours = [0xE87524, 0xCC4A1C, 0xF0A828, 0xB4622A];
+
+    private void Sakura() => Petals(sakura: true);
+    private void Leaves() => Petals(sakura: false);
 
     private void Petals(bool sakura)
     {
         Wind();
-        var wanted = (int)Math.Clamp(W / 32, 10, 30);
-        var palette = sakura ? Sakura : Autumn;
-        while (_particles.Count < wanted)
+        for (var wanted = Room(sakura ? 2300 : 2900, 10, 48); _count < wanted;)
         {
-            var colour = palette[Dice.Next(palette.Length)];
-            var size = 0.8 + Dice.NextDouble() * 0.7;
-            var shape = new Path
-            {
-                Data = sakura ? PetalShape : LeafShape, Fill = Frozen(colour), RenderTransformOrigin = new Point(0, 0),
-                Stroke = sakura ? null : Frozen(Color.FromArgb(120, 90, 40, 10)), StrokeThickness = 0.6, Opacity = 0
-            };
-            var particle = Spawn(shape);
-            particle.X = Dice.NextDouble() * W;
-            particle.Y = -Dice.NextDouble() * H;
-            particle.VY = (sakura ? 0.55 : 0.8) + Dice.NextDouble() * 0.5;
-            particle.Phase = Dice.NextDouble() * 6.28;
-            particle.Spin = 0.05 + Dice.NextDouble() * 0.07;
-            particle.Aux = Dice.NextDouble() * 360;
-            particle.VX = (Dice.NextDouble() - 0.5) * 2.4;
-            particle.Layer = (int)(size * 100);
+            ref var p = ref Spawn();
+            p.Rgb = (sakura ? _light ? SakuraDeep : SakuraColours : AutumnColours)[Dice.Next(4)];
+            p.Size = sakura ? Roll(0.55f, 1) : Roll(0.6f, 1.05f);
+            (p.X, p.Y, p.Phase, p.Spin, p.Aux) = (Roll(0, W), Roll(-H * 0.3f, H), Turn(), Roll(0.05f, 0.12f), Turn());
+            p.VY = Roll(sakura ? 0.45f : 0.65f, sakura ? 0.95f : 1.2f);
+            p.VX = Roll(-0.02f, 0.02f);
+            p.Kind = sakura ? 0 : 1 + Dice.Next(2);
         }
-        foreach (var particle in _particles)
+        for (var i = 0; i < _count; i++)
         {
-            particle.Phase += particle.Spin;
-            particle.Aux += particle.VX + Math.Sin(particle.Phase) * 1.6;
-            particle.Y += particle.VY;
-            particle.X += Math.Sin(particle.Phase * 0.8) * (sakura ? 0.8 : 0.6) + _wind * 0.6;
-            var size = particle.Layer / 100.0;
-            // Tumbling: the shape turns partly edge-on and back as it spins.
-            var flip = 0.45 + 0.55 * Math.Abs(Math.Cos(particle.Phase * 1.3));
-            particle.Visual.RenderTransform = new TransformGroup { Children = [new ScaleTransform(size, size * flip), new RotateTransform(particle.Aux)] };
-            particle.Visual.Opacity = Math.Clamp(Math.Min(1, (particle.Y + 8) / 24) * (particle.Y > H * 0.85 ? Math.Max(0, 1 - (particle.Y - H * 0.85) / (H * 0.2)) : 1) * (0.55 + 0.4 * flip), 0, 1);
-            if (particle.Y > H + 6 || particle.X < -20 || particle.X > W + 20) { particle.Y = -10; particle.X = Dice.NextDouble() * W; }
-            Place(particle);
+            ref var p = ref _p[i];
+            p.Phase += p.Spin * _k;
+            p.Aux += (p.VX + MathF.Sin(p.Phase) * 0.028f) * _k;
+            p.Y += (p.VY + MathF.Sin(p.Phase * 1.6f) * 0.22f) * _k;
+            p.X += (MathF.Sin(p.Phase * 0.8f) * (sakura ? 0.8f : 0.6f) + _wind * 0.6f) * _k;
+            if (p.Y > H + 10) { p.Y = -10; p.X = Roll(0, W); }
+            p.X = Around(p.X, 10);
+            var turn = MathF.Cos(p.Phase * 1.3f);                  // tumbling: partly edge-on and back
+            var wide = 0.3f + 0.7f * MathF.Abs(turn);
+            var face = turn > 0 ? p.Rgb : EffectRaster.Mix(p.Rgb, 0, 0.14f);
+            var light = EffectRaster.Mix(face, 0xFFFFFF, sakura ? 0.3f : 0.16f);
+            if (sakura)
+            {
+                Shape(Petal, p.X, p.Y, p.Aux, p.Size, p.Size * wide, light, 0.95f, face, 0.95f);
+                Shape(PetalHeart, p.X, p.Y, p.Aux, p.Size, p.Size * wide, Ink(0xE86A98), 0.32f, Ink(0xE86A98), 0.32f);
+                continue;
+            }
+            var maple = p.Kind == 2;
+            Shape(maple ? Maple : Leaf, p.X, p.Y, p.Aux, p.Size * (maple ? 0.9f : wide), p.Size * (maple ? 0.9f * wide : 1), light, 0.96f, EffectRaster.Mix(face, 0, 0.1f), 0.96f);
+            var (sin, cos) = MathF.SinCos(p.Aux);                  // the rib along the middle
+            float stretch = p.Size * (maple ? 0.9f * wide : 1), from = -7 * stretch, to = 6 * stretch;
+            var rib = EffectRaster.Mix(p.Rgb, 0x3A1400, 0.55f);
+            _raster.Line(p.X - from * sin, p.Y + from * cos, p.X - to * sin, p.Y + to * cos, 0.4f, 0.9f, rib, 0.5f, rib, 0.7f);
         }
     }
 
     // ---- Embers: sparks rising from the bottom, glowing orange to red, swaying and fading as they climb.
-    private static readonly Brush[] EmberBrushes = [Glow(Color.FromArgb(255, 255, 190, 80), 0.5), Glow(Color.FromArgb(255, 255, 130, 40), 0.5), Glow(Color.FromArgb(255, 255, 80, 40), 0.5)];
+    private static readonly uint[] EmberColours = [0xFFBE50, 0xFF8228, 0xFF5028];
 
     private void Embers()
     {
-        var wanted = (int)Math.Clamp(W / 26, 14, 44);
-        while (_particles.Count < wanted)
+        for (var wanted = Room(1700, 14, 70); _count < wanted;)
         {
-            var size = 3 + Dice.NextDouble() * 6;
-            var particle = Spawn(new Ellipse { Width = size, Height = size, Fill = EmberBrushes[Dice.Next(EmberBrushes.Length)] });
-            particle.X = Dice.NextDouble() * W;
-            particle.Y = H * (0.4 + Dice.NextDouble() * 0.7);
-            particle.VY = -(0.35 + Dice.NextDouble() * 0.7);
-            particle.Phase = Dice.NextDouble() * 6.28;
-            particle.Spin = 0.05 + Dice.NextDouble() * 0.08;
-            particle.Life = 0.6 + Dice.NextDouble() * 0.4;
+            ref var p = ref Spawn();
+            (p.Size, p.X, p.Y, p.VY, p.Phase) = (Roll(1.4f, 4.2f), Roll(0, W), Roll(0, H), -Roll(0.4f, 1.3f), Turn());
+            (p.Spin, p.Life, p.Rgb) = (Roll(0.05f, 0.13f), Roll(0.7f, 1), Ink(EmberColours[Dice.Next(3)]));
         }
-        foreach (var particle in _particles)
+        // The heat they come from.
+        var heat = MathF.Min(H * 0.5f, 34);
+        _raster.Box(0, H - heat, W, heat, Ink(0xFF6A20), 0, Ink(0xFF5A18), 0.2f + 0.05f * MathF.Sin(_time * 0.09f));
+        var hot = _light ? 0xD83A00u : 0xFFF0C0u;
+        for (var i = 0; i < _count; i++)
         {
-            particle.Phase += particle.Spin;
-            particle.Y += particle.VY;
-            particle.X += Math.Sin(particle.Phase) * 0.55;
-            var height = Math.Clamp(1 - particle.Y / H, 0, 1);       // 0 at the bottom, 1 at the top
-            particle.Visual.Opacity = Math.Clamp(Math.Min(1, (H - particle.Y) / 10) * (1 - Math.Pow(height, 1.6)) * (0.65 + 0.35 * Math.Sin(particle.Phase * 3)) * particle.Life + 0.05, 0, 1);
-            if (particle.Y < -8) { particle.Y = H + 4; particle.X = Dice.NextDouble() * W; }
-            Place(particle);
+            ref var p = ref _p[i];
+            p.Phase += p.Spin * _k;
+            var side = MathF.Sin(p.Phase) * 0.6f + MathF.Sin(p.Phase * 0.43f) * 0.35f;
+            p.Y += p.VY * _k;
+            p.X += side * _k;
+            if (p.Y < -8) { p.Y = H + 4; p.X = Roll(0, W); }
+            var climb = Math.Clamp(1 - p.Y / H, 0, 1);             // 0 at the bottom, 1 at the top
+            var alpha = Math.Clamp((1 - climb * climb) * (0.72f + 0.28f * MathF.Sin(p.Phase * 3)) * p.Life + 0.05f, 0, 1);
+            _raster.Glow(p.X, p.Y, p.Size * 2, p.Rgb, alpha * 0.75f);
+            _raster.Line(p.X - side * 7, p.Y - p.VY * 8, p.X, p.Y, 0.3f, p.Size * 0.4f, p.Rgb, 0, EffectRaster.Mix(hot, p.Rgb, climb), alpha);
         }
     }
 
-    // ---- Equalizer: slim bars along the bottom that dance like music, with a bright cap on each.
-    private static readonly Brush BarBrush = EqualizerFill();
-
-    private static Brush EqualizerFill()
-    {
-        var brush = new LinearGradientBrush(
-            [new GradientStop(Color.FromArgb(230, 120, 255, 200), 0), new GradientStop(Color.FromArgb(200, 90, 170, 255), 0.55), new GradientStop(Color.FromArgb(60, 150, 100, 255), 1)],
-            new Point(0.5, 0), new Point(0.5, 1));
-        brush.Freeze();
-        return brush;
-    }
-
+    // ---- Equalizer: slim bars that dance like music, each with a cap that falls slowly after a peak. A tall dock gets bars from its side.
     private void Equalizer()
     {
-        var bars = (int)Math.Clamp(W / 9, 16, 90);
-        if (_particles.Count != bars)
+        var tall = H > W;
+        float along = tall ? H : W, across = tall ? W : H;
+        var bars = (int)Math.Clamp(along / 9, 4, 190);
+        while (_count < bars)
         {
-            Children.Clear();
-            _particles.Clear();
-            for (var i = 0; i < bars; i++)
+            ref var bar = ref Spawn();
+            (bar.Phase, bar.Spin, bar.Aux) = (Turn(), Roll(0.07f, 0.17f), Roll(0.55f, 1));
+        }
+        uint low = Ink(0x9A6BFF), middle = Ink(0x4FA8FF), high = Ink(0x7CFFC9), cap = _light ? 0x14618Cu : 0xF0FFFAu;
+        var beat = MathF.Pow(MathF.Max(0, MathF.Sin(_time * 0.17f)), 6);
+        for (var i = 0; i < _count; i++)
+        {
+            ref var bar = ref _p[i];
+            bar.Phase += bar.Spin * _k;
+            var place = i / (float)bars;
+            // Two waves and a slow swell make a pattern that does not repeat; the beat lifts the bass.
+            var level = 0.44f + 0.24f * MathF.Sin(bar.Phase) + 0.17f * MathF.Sin(bar.Phase * 2.7f + i) + 0.2f * MathF.Sin(_time * 0.04f + place * 9) + beat * 0.3f * (0.5f + 0.5f * MathF.Cos(place * 19));
+            level = Math.Clamp(level * bar.Aux, 0.05f, 0.92f);
+            bar.Life += (level - bar.Life) * MathF.Min(1, 0.55f * _k);
+            bar.Size = MathF.Max(bar.Life, bar.Size - 0.012f * _k);          // the cap
+            var at = (i + 0.5f) * along / bars;
+            var length = bar.Life * across;
+            var tip = bar.Life > 0.5f ? EffectRaster.Mix(middle, high, bar.Life * 2 - 1) : EffectRaster.Mix(low, middle, bar.Life * 2);
+            if (tall)
             {
-                var bar = Spawn(new Rectangle { Width = 4, Fill = BarBrush, RadiusX = 2, RadiusY = 2 });
-                bar.Phase = Dice.NextDouble() * 6.28;
-                bar.Spin = 0.07 + Dice.NextDouble() * 0.12;
-                bar.Aux = 0.4 + Dice.NextDouble() * 0.6;
-                bar.X = (i + 0.5) * W / bars - 2;
+                _raster.Line(2, at, MathF.Max(length, 3), at, 4.4f, 4.4f, low, 0.35f, tip, 0.88f);
+                _raster.Box(bar.Size * across + 2, at - 2.2f, 1.6f, 4.4f, cap, 0.85f);
+                continue;
             }
+            _raster.Box(at - 2.2f, H - length, 4.4f, length, tip, 0.88f, low, 0.35f);
+            _raster.Box(at - 1.4f, H - length - 0.8f, 2.8f, 0.8f, tip, 0.88f);                      // a rounder top
+            _raster.Box(at - 2.2f, H - bar.Size * H - 3.6f, 4.4f, 1.5f, cap, 0.85f);
         }
-        foreach (var bar in _particles)
-        {
-            bar.Phase += bar.Spin;
-            // Two waves and a slow swell make a pattern that does not repeat.
-            var level = Math.Clamp(0.5 + 0.28 * Math.Sin(bar.Phase) + 0.2 * Math.Sin(bar.Phase * 2.7 + bar.Aux * 5) + 0.12 * Math.Sin(_windT * 2 + bar.X * 0.02), 0.08, 1);
-            var height = Math.Max(3, H * 0.9 * level * bar.Aux);
-            var rectangle = (Rectangle)bar.Visual;
-            rectangle.Height = height;
-            bar.Y = H - height;
-            Place(bar);
-        }
-        _windT += 0.02;
     }
 
     // ---- Matrix: falling columns of green characters with a bright head and a fading trail.
     private const string MatrixGlyphs = "01アイウエオカキクケコサシスセソ<>=+*";
-    private static readonly Brush MatrixHead = Frozen(Color.FromRgb(214, 255, 224)), MatrixBody = Frozen(Color.FromRgb(60, 220, 110));
+    private byte[][]? _letters;
+    private int _letterWidth;
 
     private void Matrix()
     {
-        const double Cell = 11;
-        var columns = (int)Math.Clamp(W / 14, 10, 80);
-        while (_particles.Count(p => p.Kind == 0) < columns)
+        const float Across = 11, Down = 12;
+        if (_letters is null) CutLetters((int)(Across * _raster.Scale), (int)(Down * _raster.Scale));
+        int columns = Math.Max(2, (int)(W / Across)), rows = (int)(H / Down) + 1, drops = columns * Math.Max(1, rows / 12);
+        // Each cell keeps its letter; now and then one changes.
+        var letters = Buffer(columns * rows);
+        if (_count == 0)
         {
-            var column = Spawn(new Canvas { Width = Cell, Height = H });
-            column.Kind = 0;
-            column.X = Dice.NextDouble() * W;
-            column.Y = -Dice.NextDouble() * H;
-            column.VY = 1.2 + Dice.NextDouble() * 2.4;
-            column.Life = 5 + Dice.Next(7);                 // trail length in characters
-            column.Aux = 0;
+            for (var i = 0; i < letters.Length; i++) letters[i] = Dice.Next(MatrixGlyphs.Length);
+            while (_count < drops)
+            {
+                ref var p = ref Spawn();
+                (p.Layer, p.Y, p.VY, p.Life) = ((_count - 1) % columns, Roll(-rows * 0.5f, rows * 1.3f), Roll(0.09f, 0.3f), Dice.Next(5, 12));
+            }
         }
-        foreach (var column in _particles)
+        for (var i = columns * rows / 60 + 1; i > 0; i--) letters[Dice.Next(columns * rows)] = Dice.Next(MatrixGlyphs.Length);
+        uint head = _light ? 0x003A14u : 0xDCFFE6u, body = Ink(0x3CDC6E), old = Ink(0x1E9A5A);
+        var inset = (W - columns * Across) / 2;
+        for (var i = 0; i < _count; i++)
         {
-            column.Y += column.VY;
-            var panel = (Canvas)column.Visual;
-            panel.Height = H;
-            // A new character each time the head moves down one cell.
-            column.Aux += column.VY;
-            if (column.Aux >= Cell)
+            ref var p = ref _p[i];
+            p.Y += p.VY * _k;
+            if (p.Y - p.Life > rows) (p.Y, p.VY, p.Life) = (-Roll(0, rows * 0.6f), Roll(0.09f, 0.3f), Dice.Next(5, 12));
+            var first = (int)MathF.Floor(p.Y);
+            var x = inset + p.Layer * Across;
+            if (first >= 0 && first < rows) _raster.Glow(x + Across / 2, (first + 0.5f) * Down, 10, body, 0.4f);
+            for (var back = 0; back <= p.Life; back++)
             {
-                column.Aux = 0;
-                foreach (UIElement old in panel.Children) old.Opacity *= 0.72;
-                for (var i = panel.Children.Count - 1; i >= 0; i--) if (panel.Children[i].Opacity < 0.08) panel.Children.RemoveAt(i);
-                var glyph = new TextBlock { Text = MatrixGlyphs[Dice.Next(MatrixGlyphs.Length)].ToString(), FontFamily = new FontFamily("Consolas"), FontSize = 11, Foreground = MatrixHead };
-                SetLeft(glyph, 0);
-                SetTop(glyph, column.Y);
-                foreach (UIElement old in panel.Children) if (old is TextBlock text) text.Foreground = MatrixBody;
-                panel.Children.Add(glyph);
+                var row = first - back;
+                if (row < 0 || row >= rows) continue;
+                var fade = 1 - (p.Y - row) / (p.Life + 1);
+                if (fade <= 0) continue;
+                _raster.Stamp(_letters![(int)letters[p.Layer * rows + row]], _letterWidth, (int)(x * _raster.Scale), (int)(row * Down * _raster.Scale),
+                    back == 0 ? head : EffectRaster.Mix(old, body, fade * 1.4f), back == 0 ? 1 : 0.95f * MathF.Pow(fade, 1.2f));
             }
-            panel.Opacity = 0.85;
-            if (column.Y > H + 8)
-            {
-                panel.Children.Clear();
-                column.Y = -Dice.NextDouble() * H * 0.5;
-                column.X = Dice.NextDouble() * W;
-                column.VY = 1.2 + Dice.NextDouble() * 2.4;
-            }
-            SetLeft(panel, column.X);
-            SetTop(panel, 0);
         }
     }
 
-    // ---- Waves: layered translucent sine waves along the bottom, rolling at different speeds.
-    private static readonly Brush[] WaveBrushes = [Frozen(Color.FromArgb(70, 80, 170, 255)), Frozen(Color.FromArgb(80, 60, 200, 230)), Frozen(Color.FromArgb(95, 120, 150, 255))];
+    /// <summary>Draws the letters once; from then on they are only stamped.</summary>
+    private void CutLetters(int width, int height)
+    {
+        _letterWidth = width;
+        var face = new Typeface(new FontFamily("Consolas, Yu Gothic, MS Gothic, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+        var pixels = new byte[width * height * 4];
+        _letters = [.. MatrixGlyphs.Select(letter =>
+        {
+            var visual = new DrawingVisual();
+            using (var context = visual.RenderOpen())
+            {
+                var text = new FormattedText(letter.ToString(), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, height * 0.86, Brushes.White, 1);
+                context.DrawText(text, new Point((width - text.Width) / 2, (height - text.Height) / 2));
+            }
+            var picture = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+            picture.Render(visual);
+            picture.CopyPixels(pixels, width * 4, 0);
+            var mask = new byte[width * height];
+            for (var i = 0; i < mask.Length; i++) mask[i] = pixels[i * 4 + 3];
+            return mask;
+        })];
+    }
+
+    // ---- Waves: layered translucent swells along the bottom with bright crests, rolling at different speeds.
+    private static readonly uint[] WaveColours = [0x3E8BFF, 0x35C6E6, 0x7C9CFF];
 
     private void Waves()
     {
-        if (_particles.Count == 0)
-            for (var i = 0; i < WaveBrushes.Length; i++)
-            {
-                var wave = Spawn(new Polygon { Fill = WaveBrushes[i] });
-                wave.Layer = i;
-                wave.Phase = i * 2.1;
-                wave.Spin = 0.035 + i * 0.02;
-            }
-        foreach (var wave in _particles)
+        var tops = Buffer(_raster.Width);
+        var swell = MathF.Min(H, 110);
+        var crest = _light ? 0x2D6FD0u : 0xE4FAFFu;
+        for (var layer = 0; layer < 3; layer++)
         {
-            wave.Phase += wave.Spin;
-            var polygon = (Polygon)wave.Visual;
-            var points = new PointCollection();
-            var steps = (int)Math.Clamp(W / 12, 16, 120);
-            var amplitude = H * (0.16 - wave.Layer * 0.03);
-            var baseline = H * (0.58 + wave.Layer * 0.12);
-            for (var i = 0; i <= steps; i++)
+            var phase = _time * (0.035f + layer * 0.02f) + layer * 2.1f;
+            float height = swell * (0.15f - layer * 0.028f), level = H - swell * (0.5f - layer * 0.14f), length = 0.021f + layer * 0.006f;
+            for (var px = 0; px < _raster.Width; px++)
             {
-                var x = W * i / steps;
-                points.Add(new Point(x, baseline + Math.Sin(x / W * Math.PI * (3 + wave.Layer) + wave.Phase) * amplitude + Math.Sin(x / W * Math.PI * 7 - wave.Phase * 1.4) * amplitude * 0.3));
+                var x = px / _raster.Scale;
+                var y = level + (MathF.Sin(x * length + phase) + 0.35f * MathF.Sin(x * length * 2.3f - phase * 1.4f) + 0.3f * MathF.Sin(x * length * 0.41f + phase * 0.6f)) * height;
+                tops[px] = y * _raster.Scale;
             }
-            points.Add(new Point(W, H));
-            points.Add(new Point(0, H));
-            polygon.Points = points;
+            _raster.Below(tops.AsSpan(0, _raster.Width), Ink(WaveColours[layer]), 0.36f, 0.2f, crest, 0.42f);
         }
     }
 
     // ---- Sparkles: four-point glints that flash and fade in place, like glitter.
-    private static readonly Geometry GlintShape = Geometry.Parse("M0,-8 C1,-2 2,-1 8,0 C2,1 1,2 0,8 C-1,2 -2,1 -8,0 C-2,-1 -1,-2 0,-8 Z");
-    private static readonly Brush[] GlintBrushes = [Frozen(Color.FromRgb(255, 255, 255)), Frozen(Color.FromRgb(255, 240, 190)), Frozen(Color.FromRgb(200, 230, 255))];
+    private static readonly Vector2[] Glint = Outline("M0,-8 C0.6,-1.8 1.8,-0.6 8,0 C1.8,0.6 0.6,1.8 0,8 C-0.6,1.8 -1.8,0.6 -8,0 C-1.8,-0.6 -0.6,-1.8 0,-8 Z");
+    private static readonly uint[] GlintColours = [0xFFFFFF, 0xFFF0BE, 0xC8E6FF, 0xFFD6F2];
 
     private void Sparkles()
     {
-        var wanted = (int)Math.Clamp(W / 40, 10, 34);
-        while (_particles.Count < wanted)
+        for (var wanted = Room(1900, 10, 64); _count < wanted;)
         {
-            var glint = Spawn(new Path { Data = GlintShape, Fill = GlintBrushes[Dice.Next(GlintBrushes.Length)], RenderTransformOrigin = new Point(0, 0), Opacity = 0 });
-            glint.X = Dice.NextDouble() * W;
-            glint.Y = Dice.NextDouble() * H;
-            glint.Phase = Dice.NextDouble() * 6.28;
-            glint.Spin = 0.05 + Dice.NextDouble() * 0.09;
-            glint.Aux = 0.5 + Dice.NextDouble() * 0.9;
+            ref var p = ref Spawn();
+            (p.X, p.Y, p.Phase, p.Spin, p.Aux, p.Rgb) = (Roll(0, W), Roll(0, H), Turn(), Roll(0.05f, 0.13f), Roll(0.45f, 1.35f), Ink(GlintColours[Dice.Next(4)]));
         }
-        foreach (var glint in _particles)
+        for (var i = 0; i < _count; i++)
         {
-            glint.Phase += glint.Spin;
-            var flash = Math.Pow(Math.Max(0, Math.Sin(glint.Phase)), 6);      // mostly dark, a short bright flash
-            var size = glint.Aux * (0.3 + 0.9 * flash);
-            glint.Visual.RenderTransform = new TransformGroup { Children = [new ScaleTransform(size, size), new RotateTransform(flash * 25)] };
-            glint.Visual.Opacity = flash;
-            if (glint.Phase > 6.28 * 3 && flash < 0.01) { glint.Phase = 0; glint.X = Dice.NextDouble() * W; glint.Y = Dice.NextDouble() * H; }
-            Place(glint);
+            ref var p = ref _p[i];
+            p.Phase += p.Spin * _k;
+            if (p.Phase > MathF.Tau) { p.Phase -= MathF.Tau; p.X = Roll(0, W); p.Y = Roll(2, H - 2); }
+            var flash = MathF.Pow(MathF.Max(0, MathF.Sin(p.Phase)), 4);        // mostly dark, a short bright flash
+            _raster.Glow(p.X, p.Y, 1.6f, p.Rgb, 0.3f);                         // a speck of glitter stays between two flashes
+            if (flash < 0.02f) continue;
+            var size = p.Aux * (0.25f + 0.85f * flash);
+            _raster.Glow(p.X, p.Y, 8 * size, p.Rgb, flash * 0.4f);
+            Shape(Glint, p.X, p.Y, flash * 0.35f, size, size, p.Rgb, flash, p.Rgb, flash);
         }
     }
 
-    // ---- Mist: slow, wide patches of fog that drift sideways and thicken and thin.
-    private static readonly Brush MistBrush = Glow(Color.FromArgb(120, 225, 235, 250), 0.6);
-
+    // ---- Mist: slow banks of fog that drift past each other and thicken and thin.
     private void Mist()
     {
-        var wanted = (int)Math.Clamp(W / 130, 4, 12);
-        while (_particles.Count < wanted)
+        uint near = Ink(0xE6EEFB), far = Ink(0xBFD2EE);
+        var t = _time * 0.01f;
+        var small = Small(0.25f);
+        for (var py = 0; py < small.Height; py++)
         {
-            var patch = Spawn(new Ellipse { Fill = MistBrush });
-            patch.X = Dice.NextDouble() * W;
-            patch.Aux = 0.5 + Dice.NextDouble() * 0.9;
-            patch.VX = (Dice.NextDouble() < 0.5 ? -1 : 1) * (0.12 + Dice.NextDouble() * 0.22);
-            patch.Phase = Dice.NextDouble() * 6.28;
-            patch.Spin = 0.01 + Dice.NextDouble() * 0.015;
-            patch.Y = H * (Dice.NextDouble() * 0.6);
+            var y = (py + 0.5f) / small.Scale;
+            var low = H > 120 ? 1 : 0.62f + 0.5f * y / H;                                            // thicker near the ground
+            var row = small.Pixels.AsSpan(py * small.Width, small.Width);
+            for (var px = 0; px < row.Length; px++)
+            {
+                var x = px / small.Scale;
+                var wisp = EffectRaster.Noise(x * 0.0085f - t * 1.1f, y * 0.021f, t * 0.6f) * 0.62f + EffectRaster.Noise(x * 0.024f - t * 2, y * 0.05f + t * 0.4f, t + 9) * 0.38f;
+                var bank = EffectRaster.Noise(x * 0.006f + t * 0.8f + 40, y * 0.017f + 7, t * 0.5f + 5) * 0.66f + EffectRaster.Noise(x * 0.019f + t * 1.6f, y * 0.043f, t * 0.9f + 30) * 0.34f;
+                float a = Math.Clamp((bank - 0.36f) * 2.4f, 0, 1) * 0.42f * low, b = Math.Clamp((wisp - 0.4f) * 2.6f, 0, 1) * 0.62f * low;
+                row[px] = EffectRaster.Pack(far, a);
+                EffectRaster.Over(ref row[px], EffectRaster.Pack(near, b));
+            }
         }
-        foreach (var patch in _particles)
-        {
-            patch.Phase += patch.Spin;
-            var shape = (Ellipse)patch.Visual;
-            shape.Width = Math.Max(30, 150 * patch.Aux + 40 * Math.Sin(patch.Phase));
-            shape.Height = Math.Max(14, H * 0.9 * patch.Aux);
-            patch.X += patch.VX;
-            if (patch.X < -shape.Width) patch.X = W;
-            else if (patch.X > W) patch.X = -shape.Width;
-            patch.Visual.Opacity = 0.4 + 0.45 * (0.5 + 0.5 * Math.Sin(patch.Phase * 1.7));
-            Place(patch);
-        }
+        _raster.Stretch(small);
     }
 
     // ---- Lanterns: warm paper lanterns that glow and float slowly upward.
-    private static readonly Brush LanternBody = LanternFill(), LanternGlow = Glow(Color.FromArgb(150, 255, 190, 90), 0.45);
-
-    private static Brush LanternFill()
-    {
-        var brush = new LinearGradientBrush(
-            [new GradientStop(Color.FromRgb(255, 214, 120), 0), new GradientStop(Color.FromRgb(240, 130, 50), 0.6), new GradientStop(Color.FromRgb(200, 80, 40), 1)],
-            new Point(0.5, 0), new Point(0.5, 1));
-        brush.Freeze();
-        return brush;
-    }
+    private static readonly Vector2[] LanternBody = Outline("M-4.2,6.4 C-5.4,2.5 -6,-2 -5.4,-4.6 C-4.8,-7 -2.6,-7.8 0,-7.8 C2.6,-7.8 4.8,-7 5.4,-4.6 C6,-2 5.4,2.5 4.2,6.4 Z");
+    private static readonly Vector2[] LanternFlame = Outline("M-3.6,6 C-3.4,2 -2,-1.5 0,-2.6 C2,-1.5 3.4,2 3.6,6 Z");
 
     private void Lanterns()
     {
-        var wanted = (int)Math.Clamp(W / 90, 5, 16);
-        while (_particles.Count < wanted)
+        for (var wanted = Room(6200, 5, 26); _count < wanted;)
         {
-            var size = 9 + Dice.NextDouble() * 7;
-            var lantern = new Grid { Width = size * 2.6, Height = size * 2.6, RenderTransformOrigin = new Point(0.5, 0.5) };
-            lantern.Children.Add(new Ellipse { Fill = LanternGlow });
-            lantern.Children.Add(new Border { Width = size, Height = size * 1.25, CornerRadius = new CornerRadius(size * 0.45, size * 0.45, size * 0.3, size * 0.3), Background = LanternBody });
-            var particle = Spawn(lantern);
-            particle.X = Dice.NextDouble() * W;
-            particle.Y = H * (0.3 + Dice.NextDouble() * 0.8);
-            particle.VY = -(0.18 + Dice.NextDouble() * 0.28);
-            particle.Phase = Dice.NextDouble() * 6.28;
-            particle.Spin = 0.02 + Dice.NextDouble() * 0.025;
+            ref var p = ref Spawn();
+            (p.Size, p.X, p.Y, p.Phase, p.Spin) = (Roll(0.65f, 1.5f), Roll(0, W), Roll(0, H), Turn(), Roll(0.02f, 0.045f));
+            p.VY = -(0.12f + p.Size * 0.16f + Roll(0, 0.12f));
         }
-        foreach (var lantern in _particles)
+        for (var i = 0; i < _count; i++)
         {
-            lantern.Phase += lantern.Spin;
-            lantern.Y += lantern.VY;
-            lantern.X += Math.Sin(lantern.Phase) * 0.35;
-            var fadeIn = Math.Min(1, (H - lantern.Y) / 14);
-            var fadeOut = Math.Min(1, (lantern.Y + 30) / 40);
-            lantern.Visual.Opacity = Math.Clamp(fadeIn * fadeOut * (0.8 + 0.2 * Math.Sin(lantern.Phase * 5)), 0, 1);   // the flame flickers
-            lantern.Visual.RenderTransform = new RotateTransform(Math.Sin(lantern.Phase * 1.3) * 6);
-            if (lantern.Y < -40) { lantern.Y = H + 6; lantern.X = Dice.NextDouble() * W; }
-            Place(lantern);
+            ref var p = ref _p[i];
+            p.Phase += p.Spin * _k;
+            p.Y += p.VY * _k;
+            p.X += MathF.Sin(p.Phase) * 0.32f * _k;
+            if (p.Y < -14 * p.Size) { p.Y = H + 12 * p.Size; p.X = Roll(0, W); }
+            var flicker = 0.86f + 0.09f * MathF.Sin(p.Phase * 9) + 0.05f * MathF.Sin(p.Phase * 23);
+            var turn = MathF.Sin(p.Phase * 1.3f) * 0.13f;
+            _raster.Glow(p.X, p.Y, 19 * p.Size, Ink(0xFFB050), 0.5f * flicker);
+            Shape(LanternBody, p.X, p.Y, turn, p.Size, p.Size, 0xE9682E, 0.94f, 0xFFC765, 0.97f);
+            Shape(LanternFlame, p.X, p.Y, turn, p.Size, p.Size, 0xFFE08A, 0.25f * flicker, 0xFFF9DC, 0.95f * flicker);
+            float w = 4.2f * p.Size, y = p.Y + 6.4f * p.Size;
+            _raster.Line(p.X - w, y - turn * w, p.X + w, y + turn * w, 1.1f, 1.1f, 0x8A3412, 0.9f, 0x8A3412, 0.9f);   // the ring at the opening
         }
     }
 }

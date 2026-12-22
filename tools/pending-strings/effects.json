@@ -1,0 +1,57 @@
+{
+ "DockEffectLava": {
+  "tr": "Lav lambası",
+  "en": "Lava lamp",
+  "ar": "مصباح الحمم"
+ },
+ "DockEffectConstellations": {
+  "tr": "Takımyıldızlar",
+  "en": "Constellations",
+  "ar": "كوكبات النجوم"
+ },
+ "DockEffectKoi": {
+  "tr": "Koi balıkları",
+  "en": "Koi fish",
+  "ar": "أسماك الكوي"
+ },
+ "DockEffectJellyfish": {
+  "tr": "Denizanaları",
+  "en": "Jellyfish",
+  "ar": "قناديل البحر"
+ },
+ "DockEffectInk": {
+  "tr": "Suda mürekkep",
+  "en": "Ink in water",
+  "ar": "حبر في الماء"
+ },
+ "DockEffectNeon": {
+  "tr": "Neon ızgara",
+  "en": "Neon grid",
+  "ar": "شبكة النيون"
+ },
+ "DockEffectDandelions": {
+  "tr": "Karahindiba tohumları",
+  "en": "Dandelion seeds",
+  "ar": "بذور الهندباء"
+ },
+ "DockEffectFire": {
+  "tr": "Alevler",
+  "en": "Flames",
+  "ar": "ألسنة اللهب"
+ },
+ "DockEffectSoap": {
+  "tr": "Sabun zarı",
+  "en": "Soap film",
+  "ar": "غشاء الصابون"
+ },
+ "DockEffectCity": {
+  "tr": "Gece şehri",
+  "en": "City at night",
+  "ar": "المدينة ليلاً"
+ },
+ "DockEffectPlanes": {
+  "tr": "Kâğıt uçaklar",
+  "en": "Paper planes",
+  "ar": "طائرات ورقية"
+ }
+}

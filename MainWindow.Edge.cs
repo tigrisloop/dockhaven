@@ -30,6 +30,7 @@ public partial class MainWindow
         _thumbnailPreview.Hide();
         DockHost.LayoutTransform = edge == DockEdge.Bottom ? Transform.Identity : new MatrixTransform(DockGeometry.FrameToScreen(edge));
         StatusText.LayoutTransform = UprightTransform();
+        DockEffects.LayoutTransform = UprightTransform(); // rain falls down on a side dock too
         OrientAllIcons();
         _placedWidgets = null;
         ApplyWidgetPlacement();

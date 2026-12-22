@@ -23,7 +23,7 @@ internal sealed partial class DockWindow : Window
     private readonly Grid _root = new() { ClipToBounds = true };
     private readonly Border _panel = new() { CornerRadius = new(17), BorderThickness = new(0.5), BorderBrush = Stroke, Background = Panel };
     private readonly Border _grip = new() { Background = Active, CornerRadius = new(3), Width = 40, Height = 4, Visibility = Visibility.Collapsed };
-    private readonly EffectsLayer _effects = new();
+    private readonly EffectsLayer _effects = new() { AlwaysDark = true };
     private readonly StackPanel _items = new();
     private readonly ScrollViewer _scroll = new() { Focusable = false };
     private readonly DispatcherTimer _hideTimer = new() { Interval = TimeSpan.FromMilliseconds(340) };
@@ -214,7 +214,7 @@ internal sealed partial class DockWindow : Window
         Reposition();
     }
 
-    internal void RefreshGlass() { if (Prefs.Glass) UpdateEffect(); }
+    internal void RefreshGlass() { if (Prefs.Glass || Prefs.Effects != "off") UpdateEffect(); }
 
     /// <summary>The frost behind the compact dock: only when glass is on, nothing forces it off and the effective quality is not Solid.</summary>
     internal static bool WantsFrost(bool highContrast, bool collapsed, bool glassSetting, GlassLevel quality) =>
@@ -222,7 +222,7 @@ internal sealed partial class DockWindow : Window
 
     private void UpdateEffect()
     {
-        _effects.SetKind(Prefs.Effects, !_collapsed && AnimationPolicy.Allowed && !SessionPause.Paused && !SystemParameters.HighContrast);
+        _effects.SetKind(Prefs.Effects, !_collapsed && AnimationPolicy.Allowed && !SessionPause.Paused && !SystemParameters.HighContrast && !FullScreen.AppInFront());
         var frost = WantsFrost(SystemParameters.HighContrast, _collapsed, Prefs.Glass, GlassQuality.Effective);
         var strongGlass = frost && WindowPlacement.IsZoomed(_app.LastForeground)
             && Displays.MonitorFromWindow(_app.LastForeground, 0) == Display.Handle;

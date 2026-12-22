@@ -21,3 +21,4 @@
 - 2026-12-21: reliability fixes (currency card, player looks, Standby, full dock appbar strip, USB watcher window, one full-screen helper, voice memo, Genie journal); see release-1.2.0-notes.md.
 - 2026-12-21: installer only: portable edition and framework-dependent setup removed (publish profile `WindowsInstaller`), modern light/dark wizard with 26 languages, uninstall asks to keep or delete settings; page installer.md.
 - 2026-12-21. Measured self-contained package size and documented lossless icon changes and publish settings in [Size and runtime weight](../size-and-weight.md).
+- 2026-12-22: dock effects drawn as one picture per frame (`EffectRaster`) instead of a WPF element per particle; 11 new kinds, 30 in all; live preview in Settings; see dock-extras-1-2-0.
