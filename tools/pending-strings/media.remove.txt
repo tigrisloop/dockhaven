@@ -1,3 +1,0 @@
-LyricsClearCache
-LyricsClearCacheHelp
-LyricsCacheCleared

@@ -1,6 +1,0 @@
-{
-  "MediaClearHistory": {"tr": "Şarkı sözlerini ve geçmişi temizle", "en": "Clear lyrics and song history", "ar": "مسح كلمات الأغاني وسجلّها"},
-  "MediaClearHistoryHelp": {"tr": "Çaldığınız şarkılar (kapaklarıyla) ve bulunan sözleri bu bilgisayarda 30 gün tutulur, yedeğe girmez. Bu düğme ikisini de siler.", "en": "Songs you played (with their covers) and their lyrics are kept on this PC for 30 days, never in a backup. This deletes both.", "ar": "تُحفظ الأغاني التي شغّلتها (مع أغلفتها) وكلماتها على هذا الجهاز 30 يومًا، ولا تدخل في النسخ الاحتياطي. هذا الزر يحذفهما معًا."},
-  "MediaHistoryCleared": {"tr": "Şarkı sözleri ve geçmiş silindi.", "en": "Lyrics and song history cleared.", "ar": "مُسحت كلمات الأغاني وسجلّها."},
-  "MediaSearchOnly": {"tr": "Yalnızca arama açılabildi: şarkıyı oradan başlatın.", "en": "Only a search could be opened: start the song there.", "ar": "تعذّر فتح غير البحث: شغّل الأغنية من هناك."}
-}

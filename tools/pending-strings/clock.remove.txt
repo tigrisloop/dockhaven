@@ -1,3 +1,0 @@
-WorldClockHint
-WorldClockSearch
-WorldClockSearchHelp

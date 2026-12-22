@@ -15,7 +15,7 @@ internal sealed class MusicWidget : DeskWidget
     private Border? _progressFill;
     private Grid? _progress;
     private DeskButton? _play;
-    private (string Title, string Artist, string Album, string App, ImageSource? Art)? _shown;
+    private (string Title, string Artist, string Album, string App, ImageSource? Art, string Look)? _shown;
     private bool _covers;
     private Dockhaven.Widgets.PlayerLookView? _look;
     private bool _showRecent; // the list was asked for while a song is on
@@ -51,6 +51,7 @@ internal sealed class MusicWidget : DeskWidget
     {
         MediaHub.Instance.Unsubscribe(MediaChanged);
         RecentSongs.Shared.Changed -= RecentChanged;
+        _look?.Move(false); // covered by a window: nothing moves until the next Tick
     }
 
     /// <summary>
@@ -77,7 +78,7 @@ internal sealed class MusicWidget : DeskWidget
         if (_root is null) return;
         var hub = MediaHub.Instance;
         if (!hub.HasMedia) _showRecent = false; // the next song opens on its own face
-        var current = (hub.Title, hub.Artist, hub.Album, hub.App, hub.Art);
+        var current = (hub.Title, hub.Artist, hub.Album, hub.App, hub.Art, ChosenLook);
         if (current != _shown)
         {
             var changed = _shown is not null;
@@ -222,11 +223,16 @@ internal sealed class MusicWidget : DeskWidget
         return button;
     }
 
-    /// <summary>The cover, or (by the Settings choice) a spinning record or a cassette in its place.</summary>
+    private static string ChosenLook =>
+        Dockhaven.Services.PlayerLooks.Clean((System.Windows.Application.Current as App)?.FeaturePreferences.Current.PlayerLook);
+
+    /// <summary>The cover, or the player look chosen in Settings in its place.</summary>
     private FrameworkElement LookArt(MediaHub hub, double size, double radius)
     {
-        var look = Dockhaven.Services.PlayerLooks.Clean((System.Windows.Application.Current as App)?.FeaturePreferences.Current.PlayerLook);
+        var look = ChosenLook;
         if (look == Dockhaven.Services.PlayerLooks.Card) { _look = null; return Art(hub.Art, size, radius); }
+        // The cassette is half as wide again as the square looks: smaller here, so the controls beside it keep their room.
+        if (look == Dockhaven.Services.PlayerLooks.Cassette && (Size is DeskSize.Small or DeskSize.Medium)) size *= 0.8;
         _look = new Dockhaven.Widgets.PlayerLookView(size);
         _look.Set(look, hub.Art, hub.Playing);
         return _look;
@@ -356,8 +362,9 @@ internal sealed class MusicWidget : DeskWidget
     public override void Tick()
     {
         var hub = MediaHub.Instance;
+        if (_shown is { } shown && shown.Look != ChosenLook) { Render(); return; } // another look was chosen in Settings
         if (_look is not null)
-            _look.Set(Dockhaven.Services.PlayerLooks.Clean((System.Windows.Application.Current as App)?.FeaturePreferences.Current.PlayerLook), hub.Art, hub.Playing,
+            _look.Set(ChosenLook, hub.Art, hub.Playing,
                 hub.Duration > TimeSpan.Zero ? hub.LivePosition / hub.Duration : 0);
         if (_play is not null) _play.Child = Glyph(hub.Playing ? "GlyphPause" : "GlyphPlay", _play.Width * 0.38, Brushes.Black);
         if (_progress is null || _progressFill is null) return;
