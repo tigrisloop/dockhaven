@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
+using Dockhaven.Services;
 using static Dockhaven.DesktopWidgets.DeskUi;
 
 namespace Dockhaven.DesktopWidgets.Kinds;
@@ -17,6 +18,7 @@ internal sealed class MusicWidget : DeskWidget
     private (string Title, string Artist, string Album, string App, ImageSource? Art)? _shown;
     private bool _covers;
     private Dockhaven.Widgets.PlayerLookView? _look;
+    private bool _showRecent; // the list was asked for while a song is on
 
     public override bool Covers => _covers;
 
@@ -40,15 +42,41 @@ internal sealed class MusicWidget : DeskWidget
 
     protected override void OnAttach()
     {
-        MediaHub.Instance.Subscribe(Render);
+        MediaHub.Instance.Subscribe(MediaChanged);
+        RecentSongs.Shared.Changed += RecentChanged;
+        if (!MediaHub.Instance.HasMedia || _showRecent) _shown = null; // the list may have changed while the widget was covered
         Render();
     }
-    protected override void OnDetach() => MediaHub.Instance.Unsubscribe(Render);
+    protected override void OnDetach()
+    {
+        MediaHub.Instance.Unsubscribe(MediaChanged);
+        RecentSongs.Shared.Changed -= RecentChanged;
+    }
+
+    /// <summary>
+    /// The player reported something. Only here is a song recorded: while the widget is covered the hub keeps the last song it
+    /// knew, so drawing it again (coming back, another size) must not count as playing it.
+    /// </summary>
+    private void MediaChanged()
+    {
+        var hub = MediaHub.Instance;
+        if (hub.HasMedia && hub.Playing)
+            RecentSongs.Shared.Record(hub.Title, hub.Artist, hub.Album, hub.PlayerId, hub.Duration.TotalSeconds, hub.Art);
+        Render();
+    }
+
+    private void RecentChanged() => _root?.Dispatcher.InvokeAsync(() =>
+    {
+        if (MediaHub.Instance.HasMedia && !_showRecent) return; // the list is not on screen
+        _shown = null;
+        Render();
+    });
 
     private void Render()
     {
         if (_root is null) return;
         var hub = MediaHub.Instance;
+        if (!hub.HasMedia) _showRecent = false; // the next song opens on its own face
         var current = (hub.Title, hub.Artist, hub.Album, hub.App, hub.Art);
         if (current != _shown)
         {
@@ -60,7 +88,9 @@ internal sealed class MusicWidget : DeskWidget
                 _covers = _root.Background is not null;
                 RaiseCoversChanged();
             }
-            var content = hub.HasMedia ? Layout(hub) : Idle();
+            var recent = !hub.HasMedia || _showRecent ? RecentSongs.Shared.All() : [];
+            if (recent.Count == 0) _showRecent = false; // cleared meanwhile
+            var content = recent.Count > 0 ? Recent(recent, hub.HasMedia) : hub.HasMedia ? Layout(hub) : Idle();
             _root.Child = content;
             if (changed && hub.HasMedia) Desk.FadeMedia(content);
         }
@@ -121,6 +151,77 @@ internal sealed class MusicWidget : DeskWidget
         return Empty("IconMusic", Size is DeskSize.Mini or DeskSize.Strip ? Desk.L("Çalan bir şey yok", "Nothing playing", "لا شيء قيد التشغيل") : Desk.L("Şu an bir şey çalmıyor.\nSpotify ya da tarayıcıda müzik açın.", "Nothing is playing.\nStart music in Spotify or a browser.", "لا شيء قيد التشغيل.\nشغّل الموسيقى في Spotify أو في المتصفح."));
     }
 
+    /// <summary>
+    /// The songs played lately, shown when nothing plays (and on a click on the cover). Small sizes have room for the last song
+    /// only; a click on a row plays it again (<see cref="RecentPlay"/>).
+    /// </summary>
+    private FrameworkElement Recent(IReadOnlyList<RecentSongs.Song> songs, bool hasMedia)
+    {
+        _title = _artist = _elapsed = _total = null;
+        _look = null;
+        _progress = null;
+        _play = null;
+        if (Size is DeskSize.Mini or DeskSize.Strip) return RecentRow(songs[0], 40);
+        var list = new StackPanel();
+        var more = RecentSongs.FillInSteps(list, songs, song => RecentRow(song, Size is DeskSize.Small ? 30 : 40));
+        var scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden };
+        scroll.ScrollChanged += (_, e) => { if (RecentSongs.NearEnd(e)) more(); };
+        var heading = T(Dockhaven.Services.UiText.Get("MediaRecent"), 12.5, FontWeights.SemiBold, Brushes.White);
+        var header = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
+        if (hasMedia)
+        {
+            var back = new DeskButton(Icon("IconChevronLeft", 12, Brushes.White), () => ShowRecent(false), 24)
+            { ToolTip = Dockhaven.Services.UiText.Get("MediaShowPlaying") };
+            System.Windows.Automation.AutomationProperties.SetName(back, Dockhaven.Services.UiText.Get("MediaShowPlaying"));
+            DockPanel.SetDock(back, Dock.Left);
+            header.Children.Add(back);
+        }
+        header.Children.Add(heading);
+        DockPanel.SetDock(header, Dock.Top);
+        var panel = new DockPanel();
+        panel.Children.Add(header);
+        panel.Children.Add(scroll);
+        return panel;
+    }
+
+    private DeskButton RecentRow(RecentSongs.Song song, double size)
+    {
+        var cover = Art(null, size, 7);
+        RecentSongs.Shared.ShowCover(cover, song);
+        var title = song.Title.Length > 0 ? song.Title : song.Artist;
+        var words = Column(T(title, 12, FontWeights.SemiBold, Brushes.White));
+        if (song.Title.Length > 0 && song.Artist.Length > 0) words.Children.Add(T(song.Artist, 11, brush: Ui("#C8FFFFFF")));
+        foreach (TextBlock text in words.Children) RecentSongs.ReadsItsOwnWay(text);
+        var line = Grid(columns: "Auto,*");
+        line.Children.Add(cover);
+        line.Children.Add(At(Margin(words, 8), 0, 1));
+        var row = new DeskButton(line, () =>
+        {
+            var hub = MediaHub.Instance;
+            if (!hub.HasMedia || song.Key != RecentSongs.KeyOf(hub.Title, hub.Artist)) { RecentPlay.Play(song); return; }
+            // The song that is on already: back to it (and on with it when paused), not a second copy.
+            if (!hub.Playing) hub.Command(s => s.TryPlayAsync());
+            ShowRecent(false);
+        }) { ToolTip = title, Padding = new Thickness(2), MovesWidget = true };
+        System.Windows.Automation.AutomationProperties.SetName(row, $"{song.Title} {song.Artist}".Trim());
+        return row;
+    }
+
+    private void ShowRecent(bool show)
+    {
+        _showRecent = show;
+        _shown = null;
+        Render();
+    }
+
+    /// <summary>A click on the cover opens the recently played songs (sizes with room for a list).</summary>
+    private FrameworkElement OpensRecent(FrameworkElement art)
+    {
+        var button = new DeskButton(art, () => ShowRecent(true), radius: 14) { ToolTip = Dockhaven.Services.UiText.Get("MediaRecent"), MovesWidget = true };
+        System.Windows.Automation.AutomationProperties.SetName(button, Dockhaven.Services.UiText.Get("MediaRecent"));
+        return button;
+    }
+
     /// <summary>The cover, or (by the Settings choice) a spinning record or a cassette in its place.</summary>
     private FrameworkElement LookArt(MediaHub hub, double size, double radius)
     {
@@ -134,6 +235,7 @@ internal sealed class MusicWidget : DeskWidget
     internal static Border Art(ImageSource? art, double size, double radius)
     {
         var border = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(radius), Background = Inset };
+        border.FlowDirection = FlowDirection.LeftToRight; // a cover is a picture: right-to-left must not mirror it
         if (art is not null)
             border.Background = new ImageBrush(art) { Stretch = Stretch.UniformToFill };
         else
@@ -163,6 +265,7 @@ internal sealed class MusicWidget : DeskWidget
         }
         _elapsed = Digits("", 11, FontWeights.SemiBold, Ui("#B3FFFFFF"));
         _total = Digits("", 11, FontWeights.SemiBold, Ui("#B3FFFFFF"));
+        _total.FlowDirection = FlowDirection.LeftToRight; // "-4:21", also in right-to-left
         var labels = Grid(columns: "*,Auto");
         labels.Children.Add(_elapsed);
         labels.Children.Add(At(_total, 0, 1));
@@ -177,6 +280,8 @@ internal sealed class MusicWidget : DeskWidget
         _title = T(hub.Title, 14, FontWeights.SemiBold, Brushes.White);
         _title.ToolTip = hub.Title;
         _artist = T(hub.Artist, 12.5, FontWeights.Medium, Ui("#C8FFFFFF"));
+        RecentSongs.ReadsItsOwnWay(_title);
+        RecentSongs.ReadsItsOwnWay(_artist);
         switch (Size)
         {
             case DeskSize.Mini:
@@ -203,7 +308,7 @@ internal sealed class MusicWidget : DeskWidget
             case DeskSize.Small:
             {
                 var grid = Grid("*,Auto,Auto,Auto");
-                var art = LookArt(hub, 70, 12);
+                var art = OpensRecent(LookArt(hub, 70, 12));
                 art.HorizontalAlignment = HorizontalAlignment.Left;
                 grid.Children.Add(art);
                 grid.Children.Add(At(_title, 1));
@@ -218,7 +323,7 @@ internal sealed class MusicWidget : DeskWidget
             case DeskSize.Medium:
             {
                 var grid = Grid(columns: "Auto,*");
-                grid.Children.Add(LookArt(hub, 130, 14));
+                grid.Children.Add(OpensRecent(LookArt(hub, 130, 14)));
                 var app = T(hub.App, 11.5, FontWeights.SemiBold, Ui("#A6FFFFFF"));
                 _title.FontSize = 16;
                 var controls = Controls(38);
@@ -239,7 +344,7 @@ internal sealed class MusicWidget : DeskWidget
                 _title.FontSize = tall ? 15 : 18;
                 _title.HorizontalAlignment = HorizontalAlignment.Center;
                 _artist.HorizontalAlignment = HorizontalAlignment.Center;
-                var art = LookArt(hub, tall ? 130 : 168, tall ? 16 : 18);
+                var art = OpensRecent(LookArt(hub, tall ? 130 : 168, tall ? 16 : 18));
                 art.HorizontalAlignment = HorizontalAlignment.Center;
                 var controls = Controls(tall ? 38 : 44);
                 controls.HorizontalAlignment = HorizontalAlignment.Center;

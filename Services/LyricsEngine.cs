@@ -76,7 +76,11 @@ internal sealed class LyricsEngine
         var (cleanTitle, cleanArtist) = TrackTitle.Clean(title, artist, TrackTitle.IsBrowserPlayer(player));
         if (cleanTitle.Length == 0) return Lyrics.Result.NotFound;
         var key = LyricsCache.Key(cleanArtist, cleanTitle, seconds);
-        if (_memory.TryGetValue(key, out var known)) return known;
+        if (_memory.TryGetValue(key, out var known))
+        {
+            _ = Task.Run(() => _cache.TryGet(key)); // still in use: the copy on disk keeps its 30 days
+            return known;
+        }
 
         var rawTitle = TrackTitle.Tidy(title);
         var lazy = _running.GetOrAdd(key, _ => new Lazy<Task<Lyrics.Result>>(() => RunAsync(key, cleanTitle, cleanArtist, rawTitle, TrackTitle.Tidy(album), seconds, token)));
@@ -97,7 +101,9 @@ internal sealed class LyricsEngine
             token.ThrowIfCancellationRequested();
             var result = await FromLibraryAsync(title, artist, rawTitle, album, seconds, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested(); // lyrics were switched off while waiting: the answer is dropped
-            if (result.Status == Lyrics.Status.Unavailable) return result;
+            // Offline: lyrics kept for this song under another length (a player can still report the last song's) are better than none.
+            if (result.Status == Lyrics.Status.Unavailable)
+                return LyricsCache.AnyLength(key) is { } any && _cache.TryGet(any) is { Status: not Lyrics.Status.NotFound } other ? other : result;
             _cache.Put(key, result);
             return result.Status == Lyrics.Status.NotFound ? result : Remember(key, result);
         }

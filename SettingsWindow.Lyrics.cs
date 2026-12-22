@@ -18,6 +18,7 @@ public partial class SettingsWindow
     private void LyricsClearCache_Click(object sender, RoutedEventArgs e)
     {
         Lyrics.Engine.ClearCache();
-        ShowResult(UiText.Get("LyricsCacheCleared"), error: false);
+        RecentSongs.Shared.Clear();
+        ShowResult(UiText.Get("MediaHistoryCleared"), error: false);
     }
 }

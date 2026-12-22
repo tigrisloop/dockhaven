@@ -8,7 +8,7 @@ namespace Dockhaven.Services;
 /// <summary>
 /// Lyrics already found (or not found) kept on this PC, so a song is asked about once: one small file per song in
 /// <c>lyrics-cache</c> inside the data folder, keyed by the cleaned artist, title and length. At most 50 MB, the oldest files go
-/// first. "No lyrics" is remembered for 24 hours, found lyrics for 30 days. Time comes from a clock parameter (tests set it).
+/// first. "No lyrics" is remembered for 24 hours, found lyrics until 30 days after they were last used. Time comes from a clock parameter (tests set it).
 /// </summary>
 internal sealed class LyricsCache
 {
@@ -39,8 +39,23 @@ internal sealed class LyricsCache
     private sealed record StoredLine(double S, string T, StoredWord[]? W);
     private sealed record StoredWord(double S, string T);
 
-    /// <summary>The kept answer for the song, or null when there is none or it has expired (an expired file is deleted).</summary>
+    /// <summary>
+    /// The kept answer for the song, or null when there is none or it has expired (an expired file is deleted). Players report
+    /// lengths a second or two apart from one play to the next, so found lyrics of a length within 3 s count as the same song
+    /// (also offline). Using found lyrics gives them another 30 days.
+    /// </summary>
     internal Lyrics.Result? TryGet(string key)
+    {
+        if (TryRead(key) is { } exact) return exact;
+        var split = key.LastIndexOf('|');
+        if (split < 0 || !long.TryParse(key.AsSpan(split + 1), out var seconds) || seconds <= 0) return null;
+        for (var off = 1; off <= 3; off++)
+            foreach (var near in new[] { seconds - off, seconds + off })
+                if (near > 0 && TryRead(key[..(split + 1)] + near) is { Status: not Lyrics.Status.NotFound } close) return close;
+        return null;
+    }
+
+    private Lyrics.Result? TryRead(string key)
     {
         try
         {
@@ -64,6 +79,18 @@ internal sealed class LyricsCache
                 var lines = (stored.Lines ?? []).Take(5000).Select(l => new Lyrics.Line(l.S, l.T ?? "",
                     l.W is { Length: > 0 } words ? words.Take(200).Select(w => new Lyrics.Word(w.S, w.T ?? "")).ToArray() : null)).ToArray();
                 if (status == Lyrics.Status.Found && lines.Length == 0) { info.Delete(); return null; }
+                // At most one write a day per song.
+                if (status != Lyrics.Status.NotFound && age > TimeSpan.FromDays(1))
+                {
+                    try
+                    {
+                        var used = stored with { At = _clock().ToUnixTimeSeconds() };
+                        WriteLocked(path, JsonSerializer.Serialize(used));
+                        // The "length unknown" copy is kept as long as the song is.
+                        if (AnyLength(key) is { } any) WriteLocked(PathFor(any), JsonSerializer.Serialize(used with { Key = any }));
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { AppLog.Write($"Lyrics cache renew: {ex.Message}"); } // the lyrics were read: they still show
+                }
                 return new Lyrics.Result(status.Value, lines);
             }
         }
@@ -72,6 +99,20 @@ internal sealed class LyricsCache
             AppLog.Write($"Lyrics cache read: {ex.Message}");
             return null;
         }
+    }
+
+    private static void WriteLocked(string path, string json)
+    {
+        var temporary = path + ".tmp";
+        File.WriteAllText(temporary, json);
+        File.Move(temporary, path, overwrite: true);
+    }
+
+    /// <summary>The same song's key for an unknown length, or null when the key has no length to drop.</summary>
+    internal static string? AnyLength(string key)
+    {
+        var split = key.LastIndexOf('|');
+        return split >= 0 && long.TryParse(key.AsSpan(split + 1), out var seconds) && seconds > 0 ? key[..(split + 1)] + "0" : null;
     }
 
     /// <summary>Keeps a found, instrumental or "no lyrics" answer. Nothing else (a failed request) is ever kept.</summary>
@@ -90,17 +131,17 @@ internal sealed class LyricsCache
             lock (_gate)
             {
                 Directory.CreateDirectory(_folder);
-                var path = PathFor(key);
-                var temporary = path + ".tmp";
-                File.WriteAllText(temporary, json);
-                File.Move(temporary, path, overwrite: true);
+                WriteLocked(PathFor(key), json);
+                // Also under "length unknown": what a later play falls back on when its length is off and there is no network.
+                if (result.Status != Lyrics.Status.NotFound && AnyLength(key) is { } any)
+                    WriteLocked(PathFor(any), JsonSerializer.Serialize(stored with { Key = any }));
                 if (++_writes % 10 == 1) TrimLocked();
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { AppLog.Write($"Lyrics cache write: {ex.Message}"); }
     }
 
-    /// <summary>Deletes the oldest files until the folder is within its limit.</summary>
+    /// <summary>Deletes files unused for 30 days, then the oldest until the folder is within its limit.</summary>
     internal void Trim()
     {
         lock (_gate) TrimLocked();
@@ -113,9 +154,10 @@ internal sealed class LyricsCache
             if (!Directory.Exists(_folder)) return;
             var files = new DirectoryInfo(_folder).EnumerateFiles("*.json").OrderBy(f => f.LastWriteTimeUtc).ThenBy(f => f.Name, StringComparer.Ordinal).ToList();
             var total = files.Sum(f => f.Length);
+            var oldest = DateTime.UtcNow - FoundLifetime; // file times are real ones
             foreach (var file in files)
             {
-                if (total <= _maximumBytes) break;
+                if (total <= _maximumBytes && file.LastWriteTimeUtc >= oldest) break;
                 total -= file.Length;
                 file.Delete();
             }
