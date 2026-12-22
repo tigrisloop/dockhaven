@@ -14,6 +14,7 @@ internal sealed class Preferences
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ApprovalKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
     private static readonly string PathOnDisk = Path.Combine(Dockhaven.Services.DataFolder.Root, "settings.json");
+    internal static bool HasSavedSettings => File.Exists(PathOnDisk);
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
 
     public string Screen { get; set; } = "primary";
@@ -158,7 +159,7 @@ internal sealed class Preferences
         using var key = Registry.CurrentUser.OpenSubKey(RunKey);
         using var approved = Registry.CurrentUser.OpenSubKey(ApprovalKey);
         var disabled = approved?.GetValue(AppName) is byte[] { Length: > 0 } status && (status[0] & 1) != 0;
-        return !disabled && IsCurrentStartupCommand(key?.GetValue(AppName) as string, Environment.ProcessPath);
+        return !disabled && IsCurrentStartupCommand(key?.GetValue(AppName) as string, AppInstallation.LaunchPath);
     }
 
     internal static void SetStartup(bool enabled)
@@ -168,7 +169,7 @@ internal sealed class Preferences
         {
             using var approved = Registry.CurrentUser.OpenSubKey(ApprovalKey, writable: true);
             approved?.DeleteValue(AppName, throwOnMissingValue: false);
-            key.SetValue(AppName, LoginCommand);
+            key.SetValue(AppName, $"\"{AppInstallation.LaunchPath}\"");
         }
         else
         {
@@ -181,7 +182,13 @@ internal sealed class Preferences
         ($"\"{path}\"".Equals(command, StringComparison.OrdinalIgnoreCase) ||
          $"\"{path}\" --startup".Equals(command, StringComparison.OrdinalIgnoreCase));
 
-    private static string LoginCommand => $"\"{Environment.ProcessPath}\"";
+    internal static void RemoveInstalledStartup(string stub, string current)
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
+        var command = key?.GetValue(AppName) as string;
+        if (IsCurrentStartupCommand(command, stub) || IsCurrentStartupCommand(command, current))
+            key?.DeleteValue(AppName, throwOnMissingValue: false);
+    }
 }
 
 internal sealed class TransferEngineConverter : JsonConverter<TransferEngine>

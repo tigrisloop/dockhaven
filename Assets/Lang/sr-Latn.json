@@ -2005,5 +2005,15 @@
  "DockEffectSoap": "Film za sapun",
  "DockEffectCity": "Grad noću",
  "DockEffectPlanes": "Papirni avioni",
- "EffectsPauseHelp": "Efekti se reprodukuju dok je dok je vidljiv. Potrebno im je da animacije budu uključene u Dockhaven i u Vindovs-u, i pauziraju dok je uključena ušteda baterije."
+ "EffectsPauseHelp": "Efekti se reprodukuju dok je dok je vidljiv. Potrebno im je da animacije budu uključene u Dockhaven i u Vindovs-u, i pauziraju dok je uključena ušteda baterije.",
+ "InstallOptions": "Dockhaven opcije podešavanja",
+ "InstallOptionsMessage": "Izaberite kako Dockhaven radi sa Vindovs-om. Ove opcije možete promeniti kasnije u podešavanjima.",
+ "InstallStartup": "Pokreni Dockhaven kada se prijavim",
+ "InstallTaskbar": "Zamenite Vindovs traku zadataka",
+ "InstallRecoveryShortcut": "Dockhaven Oporavak (vratite Vindovs traku zadataka)",
+ "InstallOptionsFailed": "Dockhaven nije mogao da sačuva sve izbore podešavanja. Proverite ove opcije u podešavanjima.",
+ "UpdateNoFeed": "Ova verzija nema fid ažuriranja. Instalirajte Dockhaven izdanje sa GitHub-a da biste primali ažuriranja.",
+ "UpdateReopenStandard": "Ponovo otvorite Dockhaven bez administratorskih prava da biste instalirali ažuriranja.",
+ "UpdateTransferInProgress": "Kopiranje ili premeštanje datoteke je još uvek u toku. Pokušajte ponovo sa ažuriranjem kada se završi.",
+ "UpdatePrepareFailed": "Dockhaven nije mogao da proveri ili pripremi ažuriranje. Pokušajte ponovo iz About Dockhaven."
 }

@@ -1986,5 +1986,15 @@
  "DockEffectSoap": "Soap film",
  "DockEffectCity": "City at night",
  "DockEffectPlanes": "Paper planes",
- "EffectsPauseHelp": "Effects play while the dock is visible. They need animations to be on in Dockhaven and in Windows, and they pause while the battery saver is on."
+ "EffectsPauseHelp": "Effects play while the dock is visible. They need animations to be on in Dockhaven and in Windows, and they pause while the battery saver is on.",
+  "InstallOptions": "Dockhaven setup options",
+  "InstallOptionsMessage": "Choose how Dockhaven works with Windows. You can change these options later in Settings.",
+  "InstallStartup": "Start Dockhaven when I sign in",
+  "InstallTaskbar": "Replace the Windows taskbar",
+  "InstallRecoveryShortcut": "Dockhaven Recovery (restore the Windows taskbar)",
+  "InstallOptionsFailed": "Dockhaven could not save all setup choices. Check these options in Settings.",
+  "UpdateNoFeed": "This build has no update feed. Install a Dockhaven release from GitHub to receive updates.",
+  "UpdateReopenStandard": "Reopen Dockhaven without administrator rights to install updates.",
+  "UpdateTransferInProgress": "A file copy or move is still running. Try the update again when it finishes.",
+  "UpdatePrepareFailed": "Dockhaven could not check or prepare the update. Try again from About Dockhaven."
 }

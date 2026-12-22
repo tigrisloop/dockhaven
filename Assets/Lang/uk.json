@@ -2019,5 +2019,15 @@
  "DockEffectSoap": "Мильна плівка",
  "DockEffectCity": "Місто вночі",
  "DockEffectPlanes": "Паперові літаки",
- "EffectsPauseHelp": "Ефекти відтворюються, поки видно док-станцію. Їм потрібна анімація в Dockhaven і Windows, і вони призупиняються, коли ввімкнено режим економії заряду акумулятора."
+ "EffectsPauseHelp": "Ефекти відтворюються, поки видно док-станцію. Їм потрібна анімація в Dockhaven і Windows, і вони призупиняються, коли ввімкнено режим економії заряду акумулятора.",
+ "InstallOptions": "Dockhaven параметри налаштування",
+ "InstallOptionsMessage": "Виберіть, як Dockhaven працює з Windows. Ви можете змінити ці параметри пізніше в налаштуваннях.",
+ "InstallStartup": "Почати Dockhaven, коли я ввійду",
+ "InstallTaskbar": "Замініть панель завдань Windows",
+ "InstallRecoveryShortcut": "Dockhaven Recovery (відновити панель завдань Windows)",
+ "InstallOptionsFailed": "Dockhaven не вдалося зберегти всі параметри. Перевірте ці параметри в налаштуваннях.",
+ "UpdateNoFeed": "Ця збірка не має каналу оновлень. Установіть випуск Dockhaven з GitHub, щоб отримувати оновлення.",
+ "UpdateReopenStandard": "Повторно відкрийте Dockhaven без прав адміністратора, щоб установити оновлення.",
+ "UpdateTransferInProgress": "Копіювання або переміщення файлу все ще виконується. Спробуйте оновити ще раз, коли воно завершиться.",
+ "UpdatePrepareFailed": "Dockhaven не вдалося перевірити або підготувати оновлення. Спробуйте знову з Про Dockhaven."
 }

@@ -1978,5 +1978,15 @@
  "DockEffectSoap": "石鹸膜",
  "DockEffectCity": "夜の街",
  "DockEffectPlanes": "紙飛行機",
- "EffectsPauseHelp": "ドックが表示されている間、エフェクトが再生されます。 Dockhaven と Windows ではアニメーションをオンにする必要があり、バッテリー セーバーがオンになっている間はアニメーションが一時停止します。"
+ "EffectsPauseHelp": "ドックが表示されている間、エフェクトが再生されます。 Dockhaven と Windows ではアニメーションをオンにする必要があり、バッテリー セーバーがオンになっている間はアニメーションが一時停止します。",
+ "InstallOptions": "Dockhaven セットアップ オプション",
+ "InstallOptionsMessage": "Dockhaven が Windows でどのように動作するかを選択します。これらのオプションは、後で [設定] で変更できます。",
+ "InstallStartup": "サインイン時に Dockhaven を開始します",
+ "InstallTaskbar": "Windows タスクバーを置き換える",
+ "InstallRecoveryShortcut": "Dockhaven リカバリ (Windows タスクバーの復元)",
+ "InstallOptionsFailed": "Dockhaven はすべてのセットアップ選択を保存できませんでした。設定でこれらのオプションを確認してください。",
+ "UpdateNoFeed": "このビルドには更新フィードがありません。更新を受信するには、GitHub から Dockhaven リリースをインストールします。",
+ "UpdateReopenStandard": "アップデートをインストールするための管理者権限を持たずに Dockhaven を再度開きます。",
+ "UpdateTransferInProgress": "ファイルのコピーまたは移動がまだ実行中です。アップデートが完了したら、もう一度アップデートを試してください。",
+ "UpdatePrepareFailed": "Dockhaven はアップデートを確認または準備できませんでした。 Dockhavenについてから再度お試しください。"
 }

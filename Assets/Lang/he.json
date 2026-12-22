@@ -2002,5 +2002,15 @@
  "DockEffectSoap": "סרט סבון",
  "DockEffectCity": "עיר בלילה",
  "DockEffectPlanes": "מטוסי נייר",
- "EffectsPauseHelp": "אפקטים פועלים בזמן שהרציף גלוי. הם צריכים להפעיל אנימציות ב-Dockhaven וב-Windows, והם משתהים בזמן שחיסכון הסוללה פועל."
+ "EffectsPauseHelp": "אפקטים פועלים בזמן שהרציף גלוי. הם צריכים להפעיל אנימציות ב-Dockhaven וב-Windows, והם משתהים בזמן שחיסכון הסוללה פועל.",
+ "InstallOptions": "Dockhaven אפשרויות הגדרה",
+ "InstallOptionsMessage": "בחר כיצד Dockhaven עובד עם Windows. תוכל לשנות אפשרויות אלה מאוחר יותר בהגדרות.",
+ "InstallStartup": "התחל את Dockhaven כשאני נכנס",
+ "InstallTaskbar": "החלף את שורת המשימות של Windows",
+ "InstallRecoveryShortcut": "Dockhaven שחזור (שחזר את שורת המשימות של Windows)",
+ "InstallOptionsFailed": "Dockhaven לא הצליח לשמור את כל אפשרויות ההגדרה. סמן את האפשרויות האלה בהגדרות.",
+ "UpdateNoFeed": "למבנה הזה אין עדכון עדכון. התקן מהדורה Dockhaven מ-GitHub כדי לקבל עדכונים.",
+ "UpdateReopenStandard": "פתח מחדש את Dockhaven ללא הרשאות מנהל להתקנת עדכונים.",
+ "UpdateTransferInProgress": "העתקה או העברה של קובץ עדיין פועלת. נסה את העדכון שוב כשיסתיים.",
+ "UpdatePrepareFailed": "Dockhaven לא הצליח לבדוק או להכין את העדכון. נסה שוב מתוך אודות Dockhaven."
 }

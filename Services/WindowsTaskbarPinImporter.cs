@@ -176,8 +176,12 @@ public static class WindowsTaskbarPinImporter
             safeName = Path.GetFileNameWithoutExtension(executablePath);
         }
 
-        var shortcutPath = Path.Combine(pinDirectory, safeName + ".lnk");
+        return CreateShortcut(Path.Combine(pinDirectory, safeName + ".lnk"), executablePath, launchArguments);
+    }
 
+    internal static (string? ShortcutPath, string? Error) CreateShortcut(string shortcutPath, string executablePath,
+        string? launchArguments = null)
+    {
         Type? shellType;
         object? shell;
         try

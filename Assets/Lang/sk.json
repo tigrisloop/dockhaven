@@ -2004,5 +2004,15 @@
  "DockEffectSoap": "Mydlový film",
  "DockEffectCity": "Mesto v noci",
  "DockEffectPlanes": "Papierové lietadlá",
- "EffectsPauseHelp": "Efekty sa prehrávajú, keď je dok viditeľný. Potrebujú, aby boli zapnuté animácie v Dockhaven a vo Windowse a pozastavia sa, kým je zapnutý šetrič batérie."
+ "EffectsPauseHelp": "Efekty sa prehrávajú, keď je dok viditeľný. Potrebujú, aby boli zapnuté animácie v Dockhaven a vo Windowse a pozastavia sa, kým je zapnutý šetrič batérie.",
+ "InstallOptions": "Dockhaven možnosti nastavenia",
+ "InstallOptionsMessage": "Vyberte spôsob fungovania Dockhaven so systémom Windows. Tieto možnosti môžete neskôr zmeniť v Nastaveniach.",
+ "InstallStartup": "Spustiť Dockhaven, keď sa prihlásim",
+ "InstallTaskbar": "Vymeňte panel úloh systému Windows",
+ "InstallRecoveryShortcut": "Dockhaven Obnova (obnovenie panela úloh systému Windows)",
+ "InstallOptionsFailed": "Dockhaven nemohol uložiť všetky voľby nastavenia. Skontrolujte tieto možnosti v Nastaveniach.",
+ "UpdateNoFeed": "Táto zostava nemá žiadny aktualizačný kanál. Ak chcete dostávať aktualizácie, nainštalujte si vydanie Dockhaven z GitHubu.",
+ "UpdateReopenStandard": "Znova otvorte Dockhaven bez oprávnení správcu na inštaláciu aktualizácií.",
+ "UpdateTransferInProgress": "Stále prebieha kopírovanie alebo presun súboru. Po dokončení skúste aktualizáciu znova.",
+ "UpdatePrepareFailed": "Dockhaven nemohol skontrolovať alebo pripraviť aktualizáciu. Skúste to znova z časti O Dockhaven."
 }

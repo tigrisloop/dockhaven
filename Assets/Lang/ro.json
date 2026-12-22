@@ -2005,5 +2005,15 @@
  "DockEffectSoap": "Film de săpun",
  "DockEffectCity": "Oraș noaptea",
  "DockEffectPlanes": "Avioane de hârtie",
- "EffectsPauseHelp": "Efectele sunt difuzate în timp ce dock-ul este vizibil. Au nevoie de animații pentru a fi activate în Dockhaven și în Windows și se întrerup în timp ce economisirea bateriei este activată."
+ "EffectsPauseHelp": "Efectele sunt difuzate în timp ce dock-ul este vizibil. Au nevoie de animații pentru a fi activate în Dockhaven și în Windows și se întrerup în timp ce economisirea bateriei este activată.",
+ "InstallOptions": "Dockhaven opțiuni de configurare",
+ "InstallOptionsMessage": "Alegeți cum funcționează Dockhaven cu Windows. Puteți modifica aceste opțiuni mai târziu în Setări.",
+ "InstallStartup": "Începeți Dockhaven când mă conectez",
+ "InstallTaskbar": "Înlocuiți bara de activități Windows",
+ "InstallRecoveryShortcut": "Dockhaven Recuperare (restaurează bara de activități Windows)",
+ "InstallOptionsFailed": "Dockhaven nu a putut salva toate opțiunile de configurare. Verificați aceste opțiuni în Setări.",
+ "UpdateNoFeed": "Această versiune nu are un feed de actualizare. Instalați o versiune Dockhaven din GitHub pentru a primi actualizări.",
+ "UpdateReopenStandard": "Redeschideți Dockhaven fără drepturi de administrator pentru a instala actualizări.",
+ "UpdateTransferInProgress": "O copiere sau o mutare a fișierului încă rulează. Încercați din nou actualizarea când se termină.",
+ "UpdatePrepareFailed": "Dockhaven nu a putut verifica sau pregăti actualizarea. Încercați din nou de la Despre Dockhaven."
 }

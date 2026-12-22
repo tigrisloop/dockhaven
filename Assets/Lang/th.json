@@ -1978,5 +1978,15 @@
  "DockEffectSoap": "ฟิล์มสบู่",
  "DockEffectCity": "เมืองในเวลากลางคืน",
  "DockEffectPlanes": "เครื่องบินกระดาษ",
- "EffectsPauseHelp": "เอฟเฟกต์จะเล่นในขณะที่มองเห็นท่าเรือ พวกเขาจำเป็นต้องเปิดภาพเคลื่อนไหวใน Dockhaven และใน Windows และจะหยุดชั่วคราวในขณะที่เปิดโหมดประหยัดแบตเตอรี่"
+ "EffectsPauseHelp": "เอฟเฟกต์จะเล่นในขณะที่มองเห็นท่าเรือ พวกเขาจำเป็นต้องเปิดภาพเคลื่อนไหวใน Dockhaven และใน Windows และจะหยุดชั่วคราวในขณะที่เปิดโหมดประหยัดแบตเตอรี่",
+ "InstallOptions": "ตัวเลือกการตั้งค่า Dockhaven",
+ "InstallOptionsMessage": "เลือกวิธีการทำงานของ Dockhaven กับ Windows คุณสามารถเปลี่ยนตัวเลือกเหล่านี้ได้ในภายหลังในการตั้งค่า",
+ "InstallStartup": "เริ่ม Dockhaven เมื่อฉันลงชื่อเข้าใช้",
+ "InstallTaskbar": "แทนที่ทาสก์บาร์ของ Windows",
+ "InstallRecoveryShortcut": "Dockhaven การกู้คืน (กู้คืนทาสก์บาร์ของ Windows)",
+ "InstallOptionsFailed": "Dockhaven ไม่สามารถบันทึกตัวเลือกการตั้งค่าทั้งหมดได้ ตรวจสอบตัวเลือกเหล่านี้ในการตั้งค่า",
+ "UpdateNoFeed": "โครงสร้างนี้ไม่มีฟีดอัปเดต ติดตั้งรุ่น Dockhaven จาก GitHub เพื่อรับการอัปเดต",
+ "UpdateReopenStandard": "เปิด Dockhaven อีกครั้งโดยไม่มีสิทธิ์ของผู้ดูแลระบบในการติดตั้งการอัปเดต",
+ "UpdateTransferInProgress": "การคัดลอกหรือย้ายไฟล์ยังคงทำงานอยู่ ลองอัปเดตอีกครั้งเมื่อเสร็จสิ้น",
+ "UpdatePrepareFailed": "Dockhaven ไม่สามารถตรวจสอบหรือเตรียมการอัพเดตได้ ลองอีกครั้งจากเกี่ยวกับ Dockhaven"
 }

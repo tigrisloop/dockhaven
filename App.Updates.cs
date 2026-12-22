@@ -3,7 +3,10 @@ using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
 using Dockhaven.Services;
+using Velopack;
 
 namespace Dockhaven;
 
@@ -24,6 +27,35 @@ public partial class App
     internal static bool ShouldAnnounce(Preferences prefs, string version) =>
         prefs.UpdateNotify && prefs.NotifiedUpdate != version;
 
+    internal static bool ShouldCheckUpdates(Preferences prefs, bool background) =>
+        !background || prefs.UpdateNotify || prefs.AutoUpdate;
+
+    private void CompleteFirstInstall(bool migrated)
+    {
+        try
+        {
+            if (!migrated && !Preferences.HasSavedSettings)
+            {
+                var options = GlassDialog.InstallOptions();
+                if (options.ReplaceTaskbar)
+                {
+                    using var defaults = typeof(App).Assembly.GetManifestResourceStream("taskbar-defaults.json")!;
+                    using var reader = new StreamReader(defaults);
+                    Prefs.ReplaceTaskbar = Preferences.Parse(reader.ReadToEnd())!.ReplaceTaskbar;
+                    Prefs.MakeConsistent();
+                }
+                Prefs.Save();
+                if (options.Startup) Preferences.SetStartup(true);
+            }
+            File.Delete(AppInstallation.SetupPending);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            AppLog.Write($"Could not save first-run choices: {ex.GetType().Name}.");
+            MessageBox.Show(UiText.Get("InstallOptionsFailed"), Preferences.AppName);
+        }
+    }
+
     private async Task CheckForUpdatesAfterStartupAsync()
     {
         await Task.Delay(TimeSpan.FromSeconds(20));
@@ -39,6 +71,12 @@ public partial class App
 
     internal async Task CheckForUpdatesAsync(Window? owner = null, bool background = false)
     {
+        if (_exiting || !ShouldCheckUpdates(Prefs, background)) return;
+        if (AppInstallation.IsInstalled)
+        {
+            await CheckVelopackUpdatesAsync(owner, background);
+            return;
+        }
         MessageBoxResult Show(string message, MessageBoxButton buttons = MessageBoxButton.OK)
         {
             var defaultResult = buttons == MessageBoxButton.YesNo ? MessageBoxResult.No : MessageBoxResult.OK;
@@ -145,6 +183,98 @@ public partial class App
             helper?.Dispose();
             _checkingUpdate = false;
         }
+    }
+
+    private async Task CheckVelopackUpdatesAsync(Window? owner, bool background)
+    {
+        void Show(string text)
+        {
+            if (background) return;
+            if (owner?.IsVisible == true) MessageBox.Show(owner, text, Preferences.AppName);
+            else MessageBox.Show(text, Preferences.AppName);
+        }
+
+        if (_checkingUpdate) { Show(UiText.Get("UpdateChecking")); return; }
+        if (!ReleaseUpdate.IsRepository(ReleaseUpdate.Repository)) { Show(UiText.Get("UpdateNoFeed")); return; }
+        if (DeElevatedLauncher.IsElevated()) { Show(UiText.Get("UpdateReopenStandard")); return; }
+        var repository = ReleaseUpdate.Repository!;
+        _checkingUpdate = true;
+        Window? progress = null;
+        try
+        {
+            var manager = new UpdateManager(new VerifiedGitHubUpdates(repository, new(repository, ReleaseUpdate.Client)));
+            var update = await manager.CheckForUpdatesAsync();
+            if (_exiting) return;
+            var target = update?.TargetFullRelease;
+            LastUpdateCheck = DateTime.Now;
+            AvailableUpdate = target?.Version.ToString();
+            UpdateStateChanged?.Invoke();
+            if (update is null || target is null) { Show(UiText.Format("UpdateUpToDate", AboutWindow.Version)); return; }
+
+            if (background)
+            {
+                if (ShouldAnnounce(Prefs, AvailableUpdate!))
+                {
+                    Change(() => Prefs.NotifiedUpdate = AvailableUpdate!);
+                    Widgets.Ui.ShowHud("IconBell", UiText.Format("UpdateAvailableHud", AvailableUpdate!));
+                }
+                if (!Prefs.AutoUpdate) return;
+            }
+            else if (!GlassDialog.Confirm(Preferences.AppName, UiText.Format("UpdatePrompt", AvailableUpdate!,
+                AboutWindow.Version, (target.Size + 1048575) / 1048576), UiText.Get("ClickOk"), UiText.Get("WifiCancel"), owner: owner)) return;
+
+            bool CanRestart() => !Files.FileOperations.HasBackgroundWork &&
+                (!background || (Prefs.AutoUpdate && !NotificationBanner.IsFullScreenAppInFront()));
+
+            if (!background && !CanRestart()) { Show(UiText.Get("UpdateTransferInProgress")); return; }
+            using var cancel = new CancellationTokenSource();
+            Action<int>? report = null;
+            if (!background)
+            {
+                var label = new TextBlock { Margin = new Thickness(18), Text = UiText.Format("UpdateDownloading", 0) };
+                AutomationProperties.SetName(label, label.Text);
+                progress = new Window { Title = Preferences.AppName, Content = label, SizeToContent = SizeToContent.WidthAndHeight,
+                    ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.CenterScreen };
+                AutomationProperties.SetName(progress, label.Text);
+                if (owner?.IsVisible == true) { progress.Owner = owner; progress.WindowStartupLocation = WindowStartupLocation.CenterOwner; }
+                progress.Closed += (_, _) => cancel.Cancel();
+                progress.Show();
+                report = value => Dispatcher.BeginInvoke(() =>
+                {
+                    label.Text = UiText.Format("UpdateDownloading", value);
+                    AutomationProperties.SetName(label, label.Text);
+                });
+            }
+            try { await manager.DownloadUpdatesAsync(update, report, cancel.Token); }
+            catch (OperationCanceledException) when (cancel.IsCancellationRequested) { return; }
+            finally { if (progress?.IsVisible == true) progress.Close(); }
+            if (_exiting) return;
+            if (!CanRestart())
+            {
+                Show(UiText.Get("UpdateTransferInProgress"));
+                _deferScheduledUpdate = background && Prefs.AutoUpdate;
+                return;
+            }
+
+            _exiting = true;
+            var dock = _featureDock;
+            dock?.Close();
+            if (_featureDock is not null) { _exiting = false; return; }
+            try { manager.WaitExitThenApplyUpdates(target, silent: background, restartArgs: ["--restart"]); }
+            catch
+            {
+                _exiting = false;
+                if (dock is not null) SyncDisplays();
+                throw;
+            }
+            Shutdown();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            AppLog.Write($"Velopack update failed: {ex.GetType().Name}.");
+            Show(UiText.Get("UpdatePrepareFailed"));
+        }
+        finally { _checkingUpdate = false; }
     }
 
     private bool TryExitForUpdate(DeElevatedLauncher helper)

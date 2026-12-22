@@ -1990,5 +1990,15 @@
  "DockEffectSoap": "Zeep film",
  "DockEffectCity": "Stad bij nacht",
  "DockEffectPlanes": "Papieren vliegtuigen",
- "EffectsPauseHelp": "Effecten worden afgespeeld terwijl het dock zichtbaar is. Ze hebben animaties nodig in Dockhaven en in Windows, en ze pauzeren terwijl de batterijbesparing is ingeschakeld."
+ "EffectsPauseHelp": "Effecten worden afgespeeld terwijl het dock zichtbaar is. Ze hebben animaties nodig in Dockhaven en in Windows, en ze pauzeren terwijl de batterijbesparing is ingeschakeld.",
+ "InstallOptions": "Dockhaven instelopties",
+ "InstallOptionsMessage": "Kies hoe Dockhaven werkt met Windows. Je kunt deze opties later wijzigen in Instellingen.",
+ "InstallStartup": "Start Dockhaven wanneer ik me aanmeld",
+ "InstallTaskbar": "Vervang de Windows-taakbalk",
+ "InstallRecoveryShortcut": "Dockhaven Herstel (de Windows-taakbalk herstellen)",
+ "InstallOptionsFailed": "Dockhaven kon niet alle instellingskeuzes opslaan. Controleer deze opties in Instellingen.",
+ "UpdateNoFeed": "Deze build heeft geen updatefeed. Installeer een release van Dockhaven van GitHub om updates te ontvangen.",
+ "UpdateReopenStandard": "Open Dockhaven opnieuw zonder beheerdersrechten om updates te installeren.",
+ "UpdateTransferInProgress": "Er wordt nog steeds een bestand gekopieerd of verplaatst. Probeer de update opnieuw als deze is voltooid.",
+ "UpdatePrepareFailed": "Dockhaven kon de update niet controleren of voorbereiden. Probeer het opnieuw vanaf Over Dockhaven."
 }

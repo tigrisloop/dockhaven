@@ -1991,5 +1991,15 @@
  "DockEffectSoap": "Saippuakalvo",
  "DockEffectCity": "Kaupunki yöllä",
  "DockEffectPlanes": "Paperiset lentokoneet",
- "EffectsPauseHelp": "Tehosteet toistuvat, kun telakka on näkyvissä. He tarvitsevat animaatioita ollakseen päällä Dockhaven:ssä ja Windowsissa, ja ne pysähtyvät, kun virransäästö on päällä."
+ "EffectsPauseHelp": "Tehosteet toistuvat, kun telakka on näkyvissä. He tarvitsevat animaatioita ollakseen päällä Dockhaven:ssä ja Windowsissa, ja ne pysähtyvät, kun virransäästö on päällä.",
+ "InstallOptions": "Dockhaven asetusvaihtoehdot",
+ "InstallOptionsMessage": "Valitse, kuinka Dockhaven toimii Windowsin kanssa. Voit muuttaa näitä asetuksia myöhemmin asetuksissa.",
+ "InstallStartup": "Aloita Dockhaven, kun kirjaudun sisään",
+ "InstallTaskbar": "Vaihda Windowsin tehtäväpalkki",
+ "InstallRecoveryShortcut": "Dockhaven Palautus (palauta Windowsin tehtäväpalkki)",
+ "InstallOptionsFailed": "Dockhaven ei voinut tallentaa kaikkia asetusvaihtoehtoja. Tarkista nämä vaihtoehdot asetuksista.",
+ "UpdateNoFeed": "Tässä koontiversiossa ei ole päivityssyötettä. Asenna Dockhaven-julkaisu GitHubista saadaksesi päivityksiä.",
+ "UpdateReopenStandard": "Avaa Dockhaven uudelleen ilman järjestelmänvalvojan oikeuksia asentaa päivityksiä.",
+ "UpdateTransferInProgress": "Tiedoston kopiointi tai siirto on edelleen käynnissä. Yritä päivitystä uudelleen, kun se on valmis.",
+ "UpdatePrepareFailed": "Dockhaven ei voinut tarkistaa tai valmistella päivitystä. Yritä uudelleen kohdasta Tietoja Dockhaven."
 }

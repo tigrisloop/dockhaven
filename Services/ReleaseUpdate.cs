@@ -16,11 +16,11 @@ internal enum InstallScope { CurrentUser, AllUsers }
 
 internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, byte[] Digest)
 {
-    private const long MaximumInstallerSize = 256 * 1024 * 1024;
+    internal const long MaximumInstallerSize = 256 * 1024 * 1024;
     private const string DefaultInstallAppId = "6B7D3F52-1C0E-4C8A-9D6B-5A1E2F7C9D10";
     private static readonly string UninstallKey = UninstallKeyFor(typeof(ReleaseUpdate).Assembly
         .GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(item => item.Key == "InstallAppId")?.Value);
-    private static readonly HttpClient Client = new()
+    internal static readonly HttpClient Client = new()
     {
         Timeout = TimeSpan.FromSeconds(20),
         MaxResponseContentBufferSize = 1024 * 1024
@@ -170,9 +170,11 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
 
     internal Task DownloadAsync(string path) => DownloadAsync(Client, path);
 
-    internal async Task DownloadAsync(HttpClient client, string path)
+    internal async Task DownloadAsync(HttpClient client, string path, Action<int>? progress = null,
+        CancellationToken cancellation = default, bool overwrite = false)
     {
-        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        timeout.CancelAfter(TimeSpan.FromMinutes(10));
         using var response = await client.GetAsync(Download, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
         response.EnsureSuccessStatusCode();
         if (response.Content.Headers.ContentLength is long length && length != Size)
@@ -180,7 +182,7 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
 
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         using var input = await response.Content.ReadAsStreamAsync(timeout.Token);
-        using var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, useAsync: true);
+        using var output = new FileStream(path, overwrite ? FileMode.Create : FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, useAsync: true);
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var buffer = new byte[65536];
         long written = 0;
@@ -191,6 +193,7 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
             if (written > Size) throw new InvalidDataException("The installer exceeds the release size.");
             hash.AppendData(buffer, 0, read);
             await output.WriteAsync(buffer.AsMemory(0, read), timeout.Token);
+            progress?.Invoke((int)(written * 100 / Size));
         }
         if (written != Size || !hash.GetHashAndReset().AsSpan().SequenceEqual(Digest))
             throw new InvalidDataException("The installer failed release verification.");

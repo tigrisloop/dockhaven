@@ -2018,5 +2018,15 @@
  "DockEffectSoap": "Milni film",
  "DockEffectCity": "Mesto ponoči",
  "DockEffectPlanes": "Papirnata letala",
- "EffectsPauseHelp": "Učinki se predvajajo, medtem ko je priklopna postaja vidna. Potrebujejo vklopljene animacije v Dockhaven in v sistemu Windows, medtem ko je varčevanje z baterijo vklopljeno, se ustavijo."
+ "EffectsPauseHelp": "Učinki se predvajajo, medtem ko je priklopna postaja vidna. Potrebujejo vklopljene animacije v Dockhaven in v sistemu Windows, medtem ko je varčevanje z baterijo vklopljeno, se ustavijo.",
+ "InstallOptions": "Dockhaven možnosti nastavitve",
+ "InstallOptionsMessage": "Izberite, kako Dockhaven deluje z Windows. Te možnosti lahko pozneje spremenite v nastavitvah.",
+ "InstallStartup": "Začni Dockhaven, ko se prijavim",
+ "InstallTaskbar": "Zamenjajte opravilno vrstico Windows",
+ "InstallRecoveryShortcut": "Dockhaven Obnovitev (obnovi opravilno vrstico Windows)",
+ "InstallOptionsFailed": "Dockhaven ni mogel shraniti vseh izbir nastavitev. Preverite te možnosti v nastavitvah.",
+ "UpdateNoFeed": "Ta zgradba nima vira posodobitev. Če želite prejemati posodobitve, namestite izdajo Dockhaven z GitHub.",
+ "UpdateReopenStandard": "Za namestitev posodobitev znova odprite Dockhaven brez skrbniških pravic.",
+ "UpdateTransferInProgress": "Kopiranje ali premikanje datoteke se še vedno izvaja. Poskusite posodobitev znova, ko se konča.",
+ "UpdatePrepareFailed": "Dockhaven ni mogel preveriti ali pripraviti posodobitve. Poskusite znova od About Dockhaven."
 }
