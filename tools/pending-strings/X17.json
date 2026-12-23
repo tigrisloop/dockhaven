@@ -1,0 +1,22 @@
+{
+  "BackupRestartRefused": {
+    "tr": "Dockhaven yeniden başlatılamadı, bu yüzden geri yükleme geri alındı. Ayarlarınız eskisi gibi.",
+    "en": "Dockhaven could not restart, so the restore was undone. Your settings are as before.",
+    "ar": "تعذّرت إعادة تشغيل Dockhaven، لذلك أُلغيت الاستعادة. إعداداتك كما كانت."
+  },
+  "BackupRestoreFailed": {
+    "tr": "Yedek geri yüklenemedi. Ayarlarınız eskisi gibi.",
+    "en": "The backup could not be restored. Your settings are as before.",
+    "ar": "تعذّرت استعادة النسخة الاحتياطية. إعداداتك كما كانت."
+  },
+  "BackupUndoFailed": {
+    "tr": "Geri yükleme başarısız oldu ve bazı dosyalar eski hâline döndürülemedi. Önceki ayarlarınız şu klasörde:\n{0}",
+    "en": "The restore failed and some files could not be put back. Your previous settings are in this folder:\n{0}",
+    "ar": "فشلت الاستعادة وتعذّر إرجاع بعض الملفات. إعداداتك السابقة في هذا المجلد:\n{0}"
+  },
+  "BackupRelaunchFailed": {
+    "tr": "Dockhaven kapandı ama yeniden başlatılamadı. Ayarlarınız kaydedildi. Dockhaven'ı yeniden açın.",
+    "en": "Dockhaven closed but could not start again. Your settings are saved. Open Dockhaven again.",
+    "ar": "أُغلق Dockhaven لكن تعذّرت إعادة تشغيله. إعداداتك محفوظة. افتح Dockhaven من جديد."
+  }
+}

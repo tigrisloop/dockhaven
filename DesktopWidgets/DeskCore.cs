@@ -66,6 +66,7 @@ internal static class DeskStore
 
     public static void Save(DeskLayout layout)
     {
+        if (RestoredFiles.Keeps(FilePath)) return;
         try
         {
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(FilePath)!);

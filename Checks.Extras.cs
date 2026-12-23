@@ -179,7 +179,7 @@ internal static partial class Checks
                 var zip = Path.Combine(root, "backup.zip");
                 Expect(SettingsBackup.Export(source, zip) == 2, "export count");
                 Expect(SettingsBackup.Import(target, zip) == 2 && JsonDocument.Parse(File.ReadAllText(Path.Combine(target, "settings.json"))).RootElement.GetProperty("Size").GetInt32() == 55
-                    && File.Exists(Path.Combine(target, "backup-before-restore", "settings.json")), "import");
+                    && Directory.GetFiles(Path.Combine(target, "backup-before-restore"), "settings.json", SearchOption.AllDirectories).Length == 1, "import");
                 var evil = Path.Combine(root, "evil.zip");
                 using (var archive = ZipFile.Open(evil, ZipArchiveMode.Create))
                     using (var writer = new StreamWriter(archive.CreateEntry("..\\evil.json").Open())) writer.Write("{}");

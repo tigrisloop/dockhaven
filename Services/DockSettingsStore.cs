@@ -83,6 +83,7 @@ public sealed class DockSettingsStore
                 return "Dock ayarları için kayıt yolu oluşturulamadı.";
             }
 
+            if (RestoredFiles.Keeps(_path)) return null;
             Directory.CreateDirectory(directory);
             var temporaryPath = _path + ".tmp";
             File.WriteAllText(temporaryPath, JsonSerializer.Serialize(settings, JsonOptions));

@@ -504,7 +504,7 @@ public partial class App : Application
         _instance?.Dispose();
         base.OnExit(e);
         if (_restartRequested && AppInstallation.LaunchPath is { } executable)
-            Process.Start(new ProcessStartInfo(executable) { UseShellExecute = true, Arguments = "--restart" });
+            Relaunch(executable, message => MessageBox.Show(message, "Dockhaven", MessageBoxButton.OK, MessageBoxImage.Warning));
     }
 
     private readonly CardErrors _cardErrors = new();

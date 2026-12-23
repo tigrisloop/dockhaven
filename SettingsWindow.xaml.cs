@@ -698,12 +698,20 @@ public partial class SettingsWindow : Window
         if (MessageBox.Show(this, UiText.Get("BackupRestoreAsk"), "Dockhaven", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         try
         {
-            SettingsBackup.Import(App.DataDirectory, dialog.FileName);
-            ((App)Application.Current).Restart();
+            if (!SettingsBackup.ImportAndRestart(App.DataDirectory, dialog.FileName, ((App)Application.Current).TryRestart))
+                ShowResult(UiText.Get("BackupRestartRefused"), error: true);
         }
-        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException or System.Text.Json.JsonException)
+        catch (RestoreUndoException ex)
+        {
+            ShowResult(UiText.Format("BackupUndoFailed", ex.Folder), error: true);
+        }
+        catch (Exception ex) when (ex is System.IO.InvalidDataException or System.Text.Json.JsonException)
         {
             ShowResult(UiText.Get("BackupBad"), error: true);
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            ShowResult(UiText.Get("BackupRestoreFailed"), error: true);
         }
     }
 

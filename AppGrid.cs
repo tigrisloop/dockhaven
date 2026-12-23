@@ -56,6 +56,7 @@ internal static class LaunchStore
 
     public static void Save(List<LaunchEntry> items)
     {
+        if (RestoredFiles.Keeps(FilePath)) return;
         try
         {
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(FilePath)!);
