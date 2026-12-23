@@ -295,6 +295,7 @@ public partial class SettingsWindow : Window
     private void Preferences_Changed(object? sender, EventArgs e)
     {
         ShowEffectPreview(); // animations or the battery saver may have changed
+        RefreshFeatures(); // these places save at once, so unapplied edits do not matter to them
         if (_reapplying) return;
         if (_applied.Language != _preferences.Current.Language)
         {
