@@ -127,11 +127,13 @@ public sealed class ClipboardWidget : DockWidget
             if (Clipboard.ContainsText())
             {
                 var text = Clipboard.GetText();
+                if (GetClipboardSequenceNumber() != sequence) return; // replaced since the check: the next tick checks and reads the new content
                 if (!string.IsNullOrWhiteSpace(text) && text.Length <= MaxLength) Add(new Clip(text));
                 return;
             }
             if (_clips.Count(clip => clip.Image is not null && clip.Pinned) >= 6 || !Clipboard.ContainsImage()
                 || Clipboard.GetImage() is not { PixelWidth: > 0, PixelHeight: > 0 } bitmap) return;
+            if (GetClipboardSequenceNumber() != sequence) return;
             var bytes = (long)bitmap.PixelWidth * bitmap.PixelHeight * 4;
             if (bytes + _clips.Where(clip => clip.Pinned).Sum(clip => clip.ImageBytes) > ImageBudget) return;
             var pixels = new FormatConvertedBitmap(bitmap, System.Windows.Media.PixelFormats.Bgra32, null, 0);
