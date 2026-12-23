@@ -10,7 +10,8 @@ namespace Dockhaven.Services;
 /// </summary>
 internal static class BackgroundPower
 {
-    private const int ThreadPowerThrottling = 4, ProcessPowerThrottling = 4;
+    // The two calls number their kinds differently.
+    private const int ThreadPowerThrottling = 3, ProcessPowerThrottling = 4;
     private const uint ControlExecutionSpeed = 0x1;
 
     [StructLayout(LayoutKind.Sequential)]
@@ -26,9 +27,11 @@ internal static class BackgroundPower
     /// <summary>Whether the whole program is in efficiency mode right now.</summary>
     internal static bool ProcessEco => _processEco;
 
-    private static bool SetThread(bool eco)
+    internal static bool SetThread(bool eco)
     {
-        var state = new PowerThrottlingState { Version = 1, ControlMask = ControlExecutionSpeed, StateMask = eco ? ControlExecutionSpeed : 0 };
+        // Off hands the choice back to Windows (control mask 0); a set control mask with a clear state would pin the thread to full speed.
+        var mask = eco ? ControlExecutionSpeed : 0;
+        var state = new PowerThrottlingState { Version = 1, ControlMask = mask, StateMask = mask };
         return SetThreadInformation(GetCurrentThread(), ThreadPowerThrottling, ref state, Marshal.SizeOf<PowerThrottlingState>());
     }
 

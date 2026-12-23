@@ -204,7 +204,8 @@ public partial class MainWindow
         try
         {
             var known = same ? _glassStamp : 0;
-            (sharp, stamp) = await BackgroundPower.Run(() => ScreenGlass.Copy(layers, area, known));
+            // Not in efficiency mode: the person watches this picture follow what is behind the dock.
+            (sharp, stamp) = await Task.Run(() => ScreenGlass.Copy(layers, area, known));
         }
         finally
         {
