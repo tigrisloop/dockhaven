@@ -41,3 +41,11 @@ FINAL GATE AND PUSH
 4. `tools/release-gate.ps1 -Full` passes. Paste each step's result line into docs/test-report-<version>.md (style of docs/test-report-1.1.8.md) with /health before and after, CPU and RAM numbers, the spec-reviewer result, /ponytail-debt and /retro, and a manual test sheet for me (Windows 10, standard and admin, 2 to 3 displays, devices or accounts a feature needs).
 5. Every phase branch merged, `git status` clean. Give me one table: phase | branch | item | built / partly / left out | what I test or decide.
 6. Ask me: "Push release/<version> to origin?" Push only after I answer yes: `git push -u origin release/<version>` (no force, no tags, nothing to main). If gh is installed and signed in, watch the CI run (`gh run watch`), fix any failure with a new commit, run the gate again and ask again before pushing the fix.
+
+FOR 1.2.1 (the 1.2.1 update plan wins where it differs; PHASE LOOP and FINAL GATE above do not apply)
+- "Phase" means one feature, fix or foundation; branches are v121-f01..f53, v121-x01..x17, v121-s1..s8. In the final table write Feature, Fix or Foundation in the phase column.
+- Instead of "consult the advisor", ask one fresh Opus agent, and only when a bug survives two fixes or a design choice is hard to undo.
+- Set <Version> in Dockhaven.csproj and AppVersion in installer/Dockhaven.iss. The setup that ships is Velopack (tools/pack-velopack.ps1); the Inno setup is only the bridge for existing Inno installs. There is no portable edition.
+- Settings files from 1.1.7 to 1.2.0 load unchanged.
+- /health is not used: record the Quick gate, the warning count and the perf-probe numbers before and after.
+- /document-release is not used (it pushes and touches pull requests): the documentation check of the plan's final gate replaces it.
