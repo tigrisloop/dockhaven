@@ -172,7 +172,8 @@ public partial class App
                 if (dock is not null) SyncDisplays();
                 throw;
             }
-            Shutdown();
+            ShutDownFor($"installing update {target.Version}", background ? "the automatic update" : "the user (check for updates)",
+                "yes, the updater starts the new version");
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {

@@ -699,7 +699,7 @@ public partial class SettingsWindow : Window
         try
         {
             SettingsBackup.Import(App.DataDirectory, dialog.FileName);
-            ((App)Application.Current).Restart();
+            ((App)Application.Current).Restart("restart after a settings restore", "the user (restore a backup)");
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException or System.Text.Json.JsonException)
         {

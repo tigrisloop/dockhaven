@@ -87,7 +87,7 @@ internal sealed partial class DockWindow
         // Only while a removable USB drive is connected (kept current by device-change events).
         if (UsbStorage.Count > 0) toolsMenu.Items.Add(EjectMenu());
         menu.Items.Add(new Separator());
-        Add(menu, _app.T("Exit Dockhaven", "إنهاء Dockhaven"), _app.ExitDock);
+        Add(menu, _app.T("Exit Dockhaven", "إنهاء Dockhaven"), _app.ExitFromMenu);
     }
 
     private MenuItem EjectMenu()

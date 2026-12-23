@@ -69,7 +69,7 @@ public partial class App
                 if (dock is not null) SyncDisplays();
                 throw;
             }
-            Shutdown();
+            ShutDownFor("moving to the new installation", "the one-time migration from the old installer", "yes, the new copy is already started");
         }
         catch (Exception ex) when (IsMigrationFailure(ex)) { ReportMigrationFailure(ex, owner); }
         finally { _checkingUpdate = false; }

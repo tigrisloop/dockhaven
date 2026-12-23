@@ -129,27 +129,27 @@ public partial class App
         FeatureLanguageChanged(features, EventArgs.Empty);
     }
 
-    public void Restart()
+    internal void Restart(string why, string askedBy)
     {
         _restartRequested = true;
-        ExitDock();
+        ExitDock(why, askedBy);
     }
 
-    internal void ExitDock()
+    internal void ExitDock(string why, string askedBy)
     {
-        if (!Smoke) AppLog.Write("Exit requested (Exit menu item, restart or Recovery).");
         _exiting = true;
         if (_featureDock is { } dock)
         {
             dock.Close();
             if (_featureDock is not null)
             {
+                if (Exits is not null) AppLog.Write($"Dockhaven stays open: asked to close ({why}; by {askedBy}), but the Windows taskbar could not be restored.");
                 _restartRequested = false;
                 _exiting = false;
                 return;
             }
         }
-        Shutdown();
+        ShutDownFor(why, askedBy, _restartRequested ? "yes, Dockhaven starts itself again" : "no");
     }
 }
 
