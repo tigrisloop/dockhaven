@@ -402,10 +402,11 @@ public partial class App : Application
         foreach (var dock in _docks.Values) dock.ApplyOptions();
     }
 
-    internal void ShowSettings()
+    /// <summary>Opens Settings; with <paramref name="feature"/> (a <see cref="FeaturePage"/> id) at that feature's place.</summary>
+    internal void ShowSettings(string? feature = null)
     {
         // One settings window: the full one whenever the full dock is running.
-        if (FeatureDock is { } dock) { dock.OpenFeatureSettings(); return; }
+        if (FeatureDock is { } dock) { dock.OpenFeatureSettings(feature); return; }
         if (_settings is null)
         {
             _settings = new(this);

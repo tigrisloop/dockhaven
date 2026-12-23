@@ -54,6 +54,7 @@ public partial class SettingsWindow : Window
             InitAbout();
             FillClockCity();
             FillClockStyleExamples();
+            BuildFeaturePanels();
             foreach (var (host, _) in options)
             {
                 foreach (AppOptionsPanel panel in host.Children) panel.Rebuild();
@@ -73,6 +74,7 @@ public partial class SettingsWindow : Window
         _hiddenWidgets = [];
         BuildStylePicker();
         AddRowHelp();
+        BuildFeaturePanels();
         LoadControls(_applied);
         InitWallpaperLibrary();
         InitSystemIcons();

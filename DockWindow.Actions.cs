@@ -45,7 +45,7 @@ internal sealed partial class DockWindow
         menu.Items.Add(appsMenu);
         menu.Items.Add(toolsMenu);
         menu.Items.Add(new Separator());
-        Add(menu, _app.T("Settings", "الإعدادات"), _app.ShowSettings);
+        Add(menu, _app.T("Settings", "الإعدادات"), () => _app.ShowSettings());
         // The wallpaper belongs to the full dock (it starts, stops and pauses it for a full-screen app); the compact dock has no
         // control over it, so Pause/Resume is offered only while the full dock is the one running it.
         if (_app.FeatureDock is not null && _app.FeaturePreferences.Current.LiveWallpaper)
