@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Diagnostics;
+using System.IO;
 using System.Windows.Media.Imaging;
 using System.Windows;
 using System.Windows.Controls;
@@ -11,7 +12,7 @@ namespace Dockhaven.Widgets;
 
 /// <summary>
 /// Clipboard history: remembers the last copied texts (this session only, never written to disk), pin the ones you
-/// keep reusing, click one to copy it again. Text copied by password managers (they mark it) is skipped.
+/// keep reusing, click one to copy it again. Copies an app marks as private (password managers do) are skipped.
 /// </summary>
 public sealed class ClipboardWidget : DockWidget
 {
@@ -122,7 +123,7 @@ public sealed class ClipboardWidget : DockWidget
         _sequence = sequence;
         try
         {
-            if (Clipboard.ContainsData("ExcludeClipboardContentFromMonitorProcessing") || ExcludedOwner()) return;
+            if (Clipboard.GetDataObject() is not { } content || IsPrivate(content) || ExcludedOwner()) return;
             if (Clipboard.ContainsText())
             {
                 var text = Clipboard.GetText();
@@ -145,6 +146,22 @@ public sealed class ClipboardWidget : DockWidget
         {
             // Another app holds the clipboard right now; the next copy is caught normally.
         }
+    }
+
+    /// <summary>
+    /// The two marks Windows documents for content a history must leave alone. The monitor mark counts by being there;
+    /// the history mark holds a number and only 1 allows the copy. A mark that cannot be read counts as private.
+    /// </summary>
+    internal static bool IsPrivate(IDataObject data)
+    {
+        const string history = "CanIncludeInClipboardHistory";
+        try
+        {
+            if (data.GetDataPresent("ExcludeClipboardContentFromMonitorProcessing", false)) return true;
+            if (!data.GetDataPresent(history, false)) return false;
+            return data.GetData(history, false) is not MemoryStream value || value.Length < 4 || BitConverter.ToInt32(value.ToArray()) != 1;
+        }
+        catch (Exception) { return true; } // whatever went wrong, the answer is unknown
     }
 
     private static bool ExcludedOwner()
