@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Background work inside Dockhaven now really runs in Windows' efficiency mode. The live dock glass and the app list stay at normal speed.
+
 ## 1.2.0 (2026-12-17)
 
 ### Added
