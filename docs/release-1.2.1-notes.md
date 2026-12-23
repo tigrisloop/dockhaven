@@ -1,0 +1,35 @@
+# Dockhaven 1.2.1 notes
+
+## Decisions for Abbas
+
+Still open from earlier releases and touching 1.2.1:
+- 1.1.9/1.2.0: restoring a backup removes the `Mcp` and `AskAi` settings, so they have to be switched on again.
+- 1.2.0: the lens glass check fails on this PC, also on the released 1.1.9; the cause was not found.
+- 1.2.0: voice control was not tried with a real microphone.
+- Issues 7, 10, 11, 12 and 14 are open on GitHub (checked 2026-12-23). 14 (a Shia azan recording) and 11 (code signing) need you; no code fix covers them.
+- 1.2.1 build: the orchestrator is Claude Sonnet 5.6, not the Opus 5.6 the plan names, because of the thread's model.
+
+## What the plan leaves to you
+
+**Wait for his answer (only that step waits, the rest of the job goes on)**
+- Push, tag, publish, or anything on GitHub.
+- Deleting old worktrees, branches or build output.
+- Anything that costs money, needs an account or signs something in his name: the certificate or SignPath application, the winget submission, the theme gallery repo.
+
+**Choices already made with the safe default. List them under "Decisions for Abbas"; he can change any of them later**
+1. Mars takes the place of the old Ask AI window. In 1.2.0 nothing opens that window any more. (Abbas agreed on Dec 23.)
+2. Voice input for Mars exists only after the user downloads Local Whisper. Windows' own dictation sends speech to Microsoft, and the plan says no cloud. (Abbas was not sure, so the safe default stands: typing works at once, and the microphone button appears after the one-time download.)
+3. The top island gets its on/off switch back in Settings, off at first. 1.2.0 has no switch for it, although the README describes the island. Features 8, 31, 34, 35, 36, 41 and 46 need it.
+4. Everything that moves other apps' windows by itself is off until switched on: features 11, 12, 17, 23, 24, 25 and 29.
+5. Snippet texts stay out of settings backups, because they can be private. They have their own export and import.
+6. The holiday list comes as the service gives it. For Iraq 2026 it has seven days and no Eid. Settings says that lists can be incomplete. Dockhaven is non-commercial (Abbas, Dec 23), which the service's terms require.
+7. No plugin gallery and no new plugin format (Abbas, Dec 23); feature 47 is a theme gallery. The plugin support already in 1.2.0 is left alone until he says to remove it.
+8. The gallery address is empty until Abbas creates the repo.
+9. Wind stays in km/h; fix 9 changes temperatures only.
+10. The screenshot buttons in Control Center and the widgets keep opening Windows' own tool. Capture Studio has its own shortcut and command.
+11. Per-app window rules stay in backups as in 1.2.0. They hold program paths.
+12. There is no portable edition and no Inno release besides the bridge, as in 1.2.0.
+
+## Changes and checks
+
+(Added wave by wave.)

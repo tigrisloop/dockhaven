@@ -9,7 +9,7 @@
   #error Dockhaven Setup needs Inno Setup 6.6 or newer (WizardStyle=modern dynamic). Install the latest from https://jrsoftware.org/isdl.php
 #endif
 #ifndef AppVersion
-  #define AppVersion "1.2.0"
+  #define AppVersion "1.2.1"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\publish"
