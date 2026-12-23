@@ -179,7 +179,7 @@ public partial class MainWindow
         _fullScreenWatch.Stop();
         _memoryTrim.Stop();
         OverlayWindow.AnyClosed -= TrimMemory;
-        ControlCenter.OpenAppSettings = ((App)Application.Current).ShowSettings;
+        ControlCenter.OpenAppSettings = () => ((App)Application.Current).ShowSettings();
         ControlCenter.LayoutSource = () => null;
         ControlCenter.SaveLayout = _ => { };
         AppGridWindow.PinToDock = null;
