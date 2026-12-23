@@ -148,6 +148,7 @@ internal sealed class Preferences
 
     internal void Save()
     {
+        if (RestoredFiles.Keeps(PathOnDisk)) return;
         Directory.CreateDirectory(Path.GetDirectoryName(PathOnDisk)!);
         var temporary = PathOnDisk + ".tmp";
         File.WriteAllText(temporary, JsonSerializer.Serialize(this, JsonOptions));

@@ -180,6 +180,8 @@ internal static class SettingsBackup
             File.WriteAllBytes(temporary, bytes);
             File.Move(temporary, path, overwrite: true);
         }
+        // Only once every file is in place: after a failed restore the dock goes on saving as before.
+        foreach (var name in contents.Keys) RestoredFiles.Keep(Path.Combine(directory, name));
         return contents.Count;
     }
 }
