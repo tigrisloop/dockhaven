@@ -34,3 +34,4 @@
 - 2026-12-23: X17: a restore replaces all files or none (Services/RestoreAttempt.cs) and nothing saves over them until the restart (Services/RestoredFiles.cs); page settings-and-backups.md.
 - 2026-12-23: X16: first-run choices are asked on the normal start (Services/FirstRun.cs); see installer.md.
 - 2026-12-23: X08: one privacy rule for both clipboard marks (ClipboardWidget.IsPrivate); content that changed since the check is dropped.
+- 2026-12-23: S4: settings places, see settings-features.md: one method and one record per feature.
