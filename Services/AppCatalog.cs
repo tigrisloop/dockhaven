@@ -105,9 +105,9 @@ public static class AppCatalog
     {
         var done = new TaskCompletionSource<List<InstalledApp>>();
         // Shell.Application needs a single-threaded apartment.
+        // Not in efficiency mode: the first opening of an app list waits for this read.
         var thread = new Thread(() =>
         {
-            BackgroundPower.EcoThisThread();
             try { done.SetResult(Remember(Read())); }
             catch (Exception ex) when (ex is COMException or InvalidCastException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
             {
