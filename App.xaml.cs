@@ -62,8 +62,6 @@ public partial class App : Application
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             Prefs = Preferences.Read();
-            if (AppInstallation.IsInstalled && (_firstInstalledRun || File.Exists(AppInstallation.SetupPending)))
-                CompleteFirstInstall(e.Args.Contains("--migrated-from-inno"));
             DiagnosticReport.Show(this);
             Shutdown();
             return;
@@ -211,6 +209,9 @@ public partial class App : Application
                 else return;
                 args.Handled = true;
             };
+            // Before anything saves settings: saved settings are how a returning user is recognised.
+            CompleteFirstInstall(e.Args.Contains(InnoMigration.RestartSwitch));
+            if (_exiting) return; // closed while the question was open
         }
         else Prefs.Screen = "all";
         WeakPc.LimitFrameRate();
