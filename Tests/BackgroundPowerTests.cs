@@ -20,11 +20,11 @@ public class BackgroundPowerTests
     [DllImport("kernel32.dll")] private static extern bool GetThreadInformation(nint thread, int kind, ref ThrottlingState state, int size);
     [DllImport("kernel32.dll")] private static extern nint GetCurrentThread();
 
-    private static (uint Control, uint State) ThreadThrottling()
+    /// <summary>What Windows says the thread is set to; null where it does not answer (Microsoft does not promise that this can be read).</summary>
+    private static (uint Control, uint State)? ThreadThrottling()
     {
         var state = new ThrottlingState { Version = 1 };
-        Assert.True(GetThreadInformation(GetCurrentThread(), 3, ref state, Marshal.SizeOf<ThrottlingState>()));
-        return (state.ControlMask, state.StateMask);
+        return GetThreadInformation(GetCurrentThread(), 3, ref state, Marshal.SizeOf<ThrottlingState>()) ? (state.ControlMask, state.StateMask) : null;
     }
 
     [Fact]
@@ -32,7 +32,7 @@ public class BackgroundPowerTests
     {
         // On a thread of its own, so no pool thread is left in efficiency mode if the second call fails.
         bool on = false, off = false;
-        (uint, uint) eco = default, after = default;
+        (uint, uint)? eco = null, after = null;
         var thread = new Thread(() =>
         {
             on = BackgroundPower.SetThread(true);
@@ -44,8 +44,9 @@ public class BackgroundPowerTests
         thread.Join();
         Assert.True(on);
         Assert.True(off);
-        Assert.Equal((1u, 1u), eco);
-        Assert.Equal((0u, 0u), after); // Windows decides again, as before: not pinned to full speed
+        if (eco is null || after is null) return;
+        Assert.Equal((1u, 1u), eco.Value);
+        Assert.Equal((0u, 0u), after.Value); // Windows decides again, as before: not pinned to full speed
     }
 
     [Fact]
