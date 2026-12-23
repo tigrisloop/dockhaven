@@ -14,7 +14,6 @@ internal sealed class Preferences
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ApprovalKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
     private static readonly string PathOnDisk = Path.Combine(Dockhaven.Services.DataFolder.Root, "settings.json");
-    internal static bool HasSavedSettings => File.Exists(PathOnDisk);
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
 
     public string Screen { get; set; } = "primary";

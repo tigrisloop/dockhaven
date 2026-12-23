@@ -38,6 +38,7 @@ function Measure-Run($label, $settingsFile) {
             $data = Join-Path ([IO.Path]::GetTempPath()) ("dockhaven-probe-" + [guid]::NewGuid().ToString('N'))
             $profileDir = Join-Path $data 'Dockhaven'
             New-Item -ItemType Directory -Force $profileDir | Out-Null
+            Set-Content (Join-Path $profileDir 'settings.json') '{}'   # a returning user: the first-run question never waits in a probe
             if ($settingsFile) { Copy-Item $settingsFile (Join-Path $profileDir 'feature-settings.json') }
             $old = $env:DOCKHAVEN_DATA; $env:DOCKHAVEN_DATA = $profileDir
             $sw = [Diagnostics.Stopwatch]::StartNew()

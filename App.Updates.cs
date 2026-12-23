@@ -28,22 +28,24 @@ public partial class App
 
     private void CompleteFirstInstall(bool migrated)
     {
+        if (!AppInstallation.IsInstalled) return;
         try
         {
-            if (!migrated && !Preferences.HasSavedSettings)
-            {
-                var options = GlassDialog.InstallOptions();
-                if (options.ReplaceTaskbar)
+            FirstRun.Run(AppInstallation.SetupPending, _firstInstalledRun, migrated || File.Exists(InnoMigration.PendingCleanup),
+                DataDirectory, Preferences.StartsAtLogin,
+                () => { var choice = GlassDialog.InstallOptions(); return _exiting ? null : choice; },
+                choice =>
                 {
-                    using var defaults = typeof(App).Assembly.GetManifestResourceStream("taskbar-defaults.json")!;
-                    using var reader = new StreamReader(defaults);
-                    Prefs.ReplaceTaskbar = Preferences.Parse(reader.ReadToEnd())!.ReplaceTaskbar;
-                    Prefs.MakeConsistent();
-                }
-                Prefs.Save();
-                if (options.Startup) Preferences.SetStartup(true);
-            }
-            File.Delete(AppInstallation.SetupPending);
+                    if (choice.ReplaceTaskbar)
+                    {
+                        using var defaults = typeof(App).Assembly.GetManifestResourceStream("taskbar-defaults.json")!;
+                        using var reader = new StreamReader(defaults);
+                        Prefs.ReplaceTaskbar = Preferences.Parse(reader.ReadToEnd())!.ReplaceTaskbar;
+                        Prefs.MakeConsistent();
+                    }
+                    Prefs.Save();
+                    if (choice.Startup) Preferences.SetStartup(true);
+                });
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
