@@ -16,6 +16,12 @@ internal static class RestoredFiles
         lock (Kept) Kept.Add(Path.GetFullPath(path));
     }
 
+    /// <summary>A restore was undone: the file is saved as before.</summary>
+    internal static void Release(string path)
+    {
+        lock (Kept) Kept.Remove(Path.GetFullPath(path));
+    }
+
     internal static bool Keeps(string path)
     {
         lock (Kept) return Kept.Contains(Path.GetFullPath(path));
