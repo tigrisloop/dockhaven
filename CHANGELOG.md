@@ -2,8 +2,6 @@
 
 ## 1.2.0 (2026-12-17)
 
-- Switch setup and updates to Velopack, with an Inno upgrade bridge that preserves users’ settings, startup and taskbar choices.
-
 ### Added
 - World clock: find any place by city, region or country name (English, Turkish, Arabic, any accent or case); places outside the built-in list of 34,000 cities are looked up through Open-Meteo. Choose, reorder and remove the cities in the clock card or in Settings, and pick any city as the second clock. Cities whose new clock rules Windows does not have yet (Vancouver, Almaty, Casablanca and others) show the right time.
 - Theme Studio with live preview, undo and a contrast check; 8 new themes.
@@ -30,7 +28,7 @@
 - Standby screen with the clock, weather, next prayer, now playing and the lyric line; optional shortcut and optional automatic start when charging and idle.
 - Control Center: choose the sound output under the volume slider (every device by name, the current one ticked).
 - Clock looks: flip, glass analog, neon, Arabic digits, progress ring, minimal and retro LCD, with color, size, font and shadow.
-- Optional automatic updates, also for all-users installs (on by default, switch off in About; Windows asks for approval and a declined prompt is remembered for that version). The installer is checked by the SHA-256 GitHub lists for the same release; it is not code-signed.
+- First-run choices for new profiles cover starting Dockhaven at sign-in and replacing the Windows taskbar.
 
 ### Removed
 - The built-in Files app and its preview (Alt+Shift+E, the dock menu items, `--files`). A folder pinned to open in Files now opens in File Explorer.
@@ -63,8 +61,9 @@
 - Smaller fonts and icon pictures; Windows' "Animation effects" off now stops the dock's animations.
 
 ### Changed
-- One download: the installer. The portable exe and the framework-dependent setup are gone; the setup carries the self-contained build, so there is no runtime download step. A copy that was not installed with Setup says "Not installed" in About and does not update itself.
-- A new Setup wizard: it follows Windows light or dark mode, speaks 26 languages (Arabic right to left), has new artwork and clearer welcome and finish pages, and Uninstall asks whether to delete your settings too (a silent uninstall keeps them).
+- Velopack provides per-user setup and delta updates. The installer includes the .NET runtime, adds Dockhaven and Recovery shortcuts, and keeps settings and data on uninstall. Portable and framework-dependent downloads were retired.
+- The Inno bridge remains available through 1.2.x for existing updaters. Per-user Inno installs migrate with their settings, startup and taskbar choices preserved. All-users and legacy portable users receive instructions for switching to the per-user installer.
+- The updater verifies the size and SHA-256 of GitHub downloads. Automatic installation starts enabled and waits for file transfers and full-screen apps. Turn off both update switches to disable background checks.
 - The version is 1.2.0.
 - The USB watcher no longer polls Windows management; the live wallpaper page is suspended while paused; island, hot corners and audio badges pause while the session is locked or the display is off; the azan file is 2 MB smaller.
 
@@ -79,7 +78,7 @@
 - The test run no longer hangs in `TransferProgressTests` (the transfer list can be pointed at no window in tests).
 
 ### Left out
-- Event-driven audio badges (they read every 4 seconds), free-text voice search, and the smaller-download and memory work planned for this release (see `docs/release-1.2.0-notes.md`).
+- Event-driven audio badges (they read every 4 seconds) and free-text voice search. See the [release notes](docs/release-1.2.0-notes.md) for other deferred work.
 
 ## 1.1.9 (2026-12-16)
 

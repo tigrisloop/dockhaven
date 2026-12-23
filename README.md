@@ -134,9 +134,14 @@ Buttons, boxes, widget tiles and app icons have names for screen readers such as
 - **Standby**: a full-screen clock, weather, next prayer, now playing and lyric line for a charging PC (optional automatic start).
 - **Reminders and tools**: Coffee/Tea time with a daily goal, a color picker with pinned swatches and a contrast check, a voice memo with pause, level and .m4a, and a currency converter that works offline and takes your own rate.
 - **Windows behave**: the docks on extra displays reserve their own edge so maximized windows stop at them (the main full dock reserves its strip only while it replaces the Windows taskbar), Alt+Tab shows rounded windows with their names, Bluetooth shows paired devices and batteries, and Windows screenshots include the dock.
-- **Updates**: a new release is announced; installing it automatically is off until you switch on **Install updates automatically** (also for all-users installs, where Windows asks for approval).
+- **Dock and clocks** now include 30 dock effects, 20 window animations, customizable Start, All apps and Notifications icons, and a world clock with offline search.
+- **Velopack setup and updates** add per-user installation, smaller delta downloads, and an upgrade bridge for older Inno installs. Automatic updates start enabled. Both update switches are in **Settings → App options → Updates**.
 
-Everything new is **off until you switch it on**, except: the macOS icon pack, and "new window" on middle-click and Shift+click. Not in this release: a "recent apps" dock section (no switch for it exists; the code is dormant) and the smaller-download work, see the [release notes](docs/release-1.2.0-notes.md).
+See the [full changelog](CHANGELOG.md#120-2026-12-17) for the changes, fixes and removals in 1.2.0.
+
+### Size and resource use
+
+The unsigned Velopack installer measured 96.0 MiB and the Inno bridge measured 81.2 MiB. On the test PC, the default profile started in 1.42 s and used 31.7 MiB working set, 0.02% CPU and 0.03% GPU in the idle release-gate sample. See the [test report](docs/test-report-1.2.0.md#passing-release-gate) for the test conditions.
 
 ### Clock styles
 Settings, then the clock options, pick a look and watch the preview: **Flip clock**, **Glass analog**, **Neon** (dimmer at night), **Arabic digits** (Naskh or Kufi font, Arabic-Indic numerals), **Progress ring** (fills with the minutes), **Big hour, small minutes** and **Retro LCD**. Every look has a color, a size, a font and a shadow switch, and follows the 12/24-hour and seconds settings. Animations follow Windows' animation setting and a timer runs once a second only while seconds are shown. Narrator reads the time.
