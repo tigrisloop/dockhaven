@@ -9,13 +9,13 @@ Lets an AI app (Claude Desktop, Claude Code, any MCP client) use your dock, only
 ## Claude Desktop (`claude_desktop_config.json`)
 
 ```json
-{ "mcpServers": { "dockhaven": { "command": "C:\\Users\\YOU\\AppData\\Local\\Programs\\Dockhaven\\Dockhaven.exe", "args": ["--mcp"] } } }
+{ "mcpServers": { "dockhaven": { "command": "C:\\Users\\YOU\\AppData\\Local\\tigrisloop.Dockhaven\\current\\Dockhaven.exe", "args": ["--mcp"] } } }
 ```
 
 ## Claude Code
 
 ```
-claude mcp add dockhaven -- "C:\Users\YOU\AppData\Local\Programs\Dockhaven\Dockhaven.exe" --mcp
+claude mcp add dockhaven -- "C:\Users\YOU\AppData\Local\tigrisloop.Dockhaven\current\Dockhaven.exe" --mcp
 ```
 
 The Settings page has buttons that copy both with your real path. Protocol versions spoken: 2025-06-18, 2025-03-26, 2024-11-05 (tools only).

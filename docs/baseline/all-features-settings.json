@@ -1,0 +1,15 @@
+{
+  "Island": true,
+  "IslandLyric": true,
+  "AltTabSwitcher": true,
+  "CloseAnimation": true,
+  "ShowRecentStartApps": true,
+  "QuickSearchStrip": true,
+  "MusicTint": true,
+  "ThemeBySun": true,
+  "AccentFromWallpaper": true,
+  "ScreenTextHotkey": true,
+  "ColorPickerHotkey": true,
+  "QuietHotkey": true,
+  "StandbyHotkey": true
+}
