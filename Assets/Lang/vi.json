@@ -2000,5 +2000,9 @@
  "MigrationSuccess": "Dockhaven đã chuyển sang bản cập nhật mới và giữ nguyên cài đặt của bạn.",
  "MigrationUnsafe": "Dockhaven không thể xác minh cài đặt cũ, thiết lập mới hoặc đích đến an toàn. Cài đặt của bạn đã được lưu giữ. Hãy thử lại từ Giới thiệu Dockhaven.",
  "MigrationDownloadFailed": "Dockhaven không thể tải xuống thiết lập mới từ GitHub. Hãy kiểm tra kết nối và thử lại từ phần Giới thiệu Dockhaven.",
- "MigrationFailed": "Dockhaven không thể hoàn tất việc chuyển sang bản cập nhật mới. Cài đặt của bạn đã được lưu giữ. Mở Dockhaven từ Bắt đầu để thử lại."
+ "MigrationFailed": "Dockhaven không thể hoàn tất việc chuyển sang bản cập nhật mới. Cài đặt của bạn đã được lưu giữ. Mở Dockhaven từ Bắt đầu để thử lại.",
+ "BackupRestartRefused": "Dockhaven không thể khởi động lại nên quá trình khôi phục đã bị hủy. Cài đặt của bạn vẫn như trước.",
+ "BackupRestoreFailed": "Không thể khôi phục bản sao lưu. Cài đặt của bạn vẫn như trước.",
+ "BackupUndoFailed": "Quá trình khôi phục không thành công và không thể khôi phục một số tệp. Cài đặt trước đó của bạn nằm trong thư mục này:\n{0}",
+ "BackupRelaunchFailed": "Dockhaven đã đóng nhưng không thể bắt đầu lại. Cài đặt của bạn đã được lưu. Mở Dockhaven lại."
 }

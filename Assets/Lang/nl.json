@@ -1999,5 +1999,9 @@
  "MigrationSuccess": "Dockhaven is overgestapt naar de nieuwe updater en heeft je instellingen behouden.",
  "MigrationUnsafe": "Dockhaven kon de oude installatie, de nieuwe installatie of een veilige bestemming niet verifiëren. Uw instellingen zijn behouden. Probeer het opnieuw vanaf Over Dockhaven.",
  "MigrationDownloadFailed": "Dockhaven kon de nieuwe installatie niet downloaden van GitHub. Controleer de verbinding en probeer het opnieuw vanaf Over Dockhaven.",
- "MigrationFailed": "Dockhaven kon de overstap naar de nieuwe updater niet voltooien. Uw instellingen zijn behouden. Open Dockhaven vanuit Start om het opnieuw te proberen."
+ "MigrationFailed": "Dockhaven kon de overstap naar de nieuwe updater niet voltooien. Uw instellingen zijn behouden. Open Dockhaven vanuit Start om het opnieuw te proberen.",
+ "BackupRestartRefused": "Dockhaven kon niet opnieuw opstarten, dus het herstel werd ongedaan gemaakt. Uw instellingen zijn zoals voorheen.",
+ "BackupRestoreFailed": "De back-up kon niet worden hersteld. Uw instellingen zijn zoals voorheen.",
+ "BackupUndoFailed": "Het herstel is mislukt en sommige bestanden konden niet worden teruggezet. Uw vorige instellingen staan in deze map:\n{0}",
+ "BackupRelaunchFailed": "Dockhaven sloot af maar kon niet opnieuw beginnen. Uw instellingen worden opgeslagen. Open Dockhaven opnieuw."
 }

@@ -2000,5 +2000,9 @@
  "MigrationSuccess": "Dockhaven flyttade till den nya uppdateraren och behöll dina inställningar.",
  "MigrationUnsafe": "Dockhaven kunde inte verifiera den gamla installationen, den nya installationen eller en säker destination. Dina inställningar behölls. Försök igen från Om Dockhaven.",
  "MigrationDownloadFailed": "Dockhaven kunde inte ladda ner den nya installationen från GitHub. Kontrollera anslutningen och försök igen från Om Dockhaven.",
- "MigrationFailed": "Dockhaven kunde inte slutföra flytta till den nya uppdateringen. Dina inställningar behölls. Öppna Dockhaven från Start för att försöka igen."
+ "MigrationFailed": "Dockhaven kunde inte slutföra flytta till den nya uppdateringen. Dina inställningar behölls. Öppna Dockhaven från Start för att försöka igen.",
+ "BackupRestartRefused": "Dockhaven kunde inte starta om, så återställningen ångrades. Dina inställningar är som tidigare.",
+ "BackupRestoreFailed": "Säkerhetskopieringen kunde inte återställas. Dina inställningar är som tidigare.",
+ "BackupUndoFailed": "Återställningen misslyckades och vissa filer kunde inte återställas. Dina tidigare inställningar finns i denna mapp:\n{0}",
+ "BackupRelaunchFailed": "Dockhaven stängde men kunde inte starta igen. Dina inställningar sparas. Öppna Dockhaven igen."
 }

@@ -2001,5 +2001,9 @@
  "MigrationSuccess": "Dockhaven a migré vers le nouveau programme de mise à jour et a conservé vos paramètres.",
  "MigrationUnsafe": "Dockhaven n'a pas pu vérifier l'ancienne installation, la nouvelle configuration ou une destination sûre. Vos paramètres ont été conservés. Réessayez à partir de À propos de Dockhaven.",
  "MigrationDownloadFailed": "Dockhaven n'a pas pu télécharger la nouvelle configuration depuis GitHub. Vérifiez la connexion et réessayez à partir de À propos de Dockhaven.",
- "MigrationFailed": "Dockhaven n'a pas pu terminer la migration vers le nouveau programme de mise à jour. Vos paramètres ont été conservés. Ouvrez Dockhaven depuis Démarrer pour réessayer."
+ "MigrationFailed": "Dockhaven n'a pas pu terminer la migration vers le nouveau programme de mise à jour. Vos paramètres ont été conservés. Ouvrez Dockhaven depuis Démarrer pour réessayer.",
+ "BackupRestartRefused": "Dockhaven n'a pas pu redémarrer, la restauration a donc été annulée. Vos paramètres sont comme avant.",
+ "BackupRestoreFailed": "La sauvegarde n'a pas pu être restaurée. Vos paramètres sont comme avant.",
+ "BackupUndoFailed": "La restauration a échoué et certains fichiers n'ont pas pu être restaurés. Vos paramètres précédents se trouvent dans ce dossier :\n{0}",
+ "BackupRelaunchFailed": "Dockhaven s'est fermé mais n'a pas pu redémarrer. Vos paramètres sont enregistrés. Ouvrez à nouveau Dockhaven."
 }

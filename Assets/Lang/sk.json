@@ -2013,5 +2013,9 @@
  "MigrationSuccess": "Dockhaven sa presunul na nový nástroj na aktualizáciu a ponechal si vaše nastavenia.",
  "MigrationUnsafe": "Dockhaven nemohol overiť starú inštaláciu, nové nastavenie alebo bezpečný cieľ. Vaše nastavenia boli zachované. Skúste to znova z časti O Dockhaven.",
  "MigrationDownloadFailed": "Dockhaven sa nepodarilo stiahnuť nové nastavenie z GitHubu. Skontrolujte pripojenie a skúste to znova v časti Informácie o Dockhaven.",
- "MigrationFailed": "Dockhaven nemohol dokončiť presun na nový aktualizátor. Vaše nastavenia boli zachované. Otvorte Dockhaven od Štart a skúste to znova."
+ "MigrationFailed": "Dockhaven nemohol dokončiť presun na nový aktualizátor. Vaše nastavenia boli zachované. Otvorte Dockhaven od Štart a skúste to znova.",
+ "BackupRestartRefused": "Dockhaven sa nepodarilo reštartovať, takže obnovenie bolo vrátené. Vaše nastavenia sú ako predtým.",
+ "BackupRestoreFailed": "Zálohu nebolo možné obnoviť. Vaše nastavenia sú ako predtým.",
+ "BackupUndoFailed": "Obnova zlyhala a niektoré súbory nebolo možné vrátiť späť. Vaše predchádzajúce nastavenia sú v tomto priečinku:\n{0}",
+ "BackupRelaunchFailed": "Dockhaven zatvorené, ale nepodarilo sa znova spustiť. Vaše nastavenia sa uložia. Znova otvorte Dockhaven."
 }

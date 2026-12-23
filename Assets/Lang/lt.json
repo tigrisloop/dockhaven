@@ -2014,5 +2014,9 @@
  "MigrationSuccess": "Dockhaven persikėlė į naują atnaujinimo programą ir išsaugojo jūsų nustatymus.",
  "MigrationUnsafe": "Dockhaven negalėjo patikrinti seno diegimo, naujos sąrankos arba saugios paskirties vietos. Jūsų nustatymai buvo išsaugoti. Bandykite dar kartą iš Apie Dockhaven.",
  "MigrationDownloadFailed": "Dockhaven nepavyko atsisiųsti naujos sąrankos iš „GitHub“. Patikrinkite ryšį ir bandykite dar kartą iš Apie Dockhaven.",
- "MigrationFailed": "Dockhaven negalėjo baigti pereiti prie naujos naujinimo priemonės. Jūsų nustatymai buvo išsaugoti. Atidarykite Dockhaven nuo pradžios ir bandykite dar kartą."
+ "MigrationFailed": "Dockhaven negalėjo baigti pereiti prie naujos naujinimo priemonės. Jūsų nustatymai buvo išsaugoti. Atidarykite Dockhaven nuo pradžios ir bandykite dar kartą.",
+ "BackupRestartRefused": "Dockhaven nepavyko paleisti iš naujo, todėl atkūrimas buvo anuliuotas. Jūsų nustatymai yra kaip anksčiau.",
+ "BackupRestoreFailed": "Nepavyko atkurti atsarginės kopijos. Jūsų nustatymai yra kaip anksčiau.",
+ "BackupUndoFailed": "Atkurti nepavyko ir kai kurių failų nepavyko grąžinti. Ankstesni nustatymai yra šiame aplanke:\n{0}",
+ "BackupRelaunchFailed": "Dockhaven uždarytas, bet negalėjo vėl pradėti. Jūsų nustatymai išsaugoti. Dar kartą atidarykite Dockhaven."
 }

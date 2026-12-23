@@ -2027,5 +2027,9 @@
  "MigrationSuccess": "Dockhaven se je preselil v nov program za posodabljanje in ohranil vaše nastavitve.",
  "MigrationUnsafe": "Dockhaven ni mogel preveriti stare namestitve, nove nastavitve ali varnega cilja. Vaše nastavitve so bile ohranjene. Poskusite znova od About Dockhaven.",
  "MigrationDownloadFailed": "Dockhaven ni mogel prenesti nove nastavitve iz GitHuba. Preverite povezavo in poskusite znova od About Dockhaven.",
- "MigrationFailed": "Dockhaven ni mogel dokončati premikanja na nov program za posodabljanje. Vaše nastavitve so bile ohranjene. Odprite Dockhaven od začetka za ponovni poskus."
+ "MigrationFailed": "Dockhaven ni mogel dokončati premikanja na nov program za posodabljanje. Vaše nastavitve so bile ohranjene. Odprite Dockhaven od začetka za ponovni poskus.",
+ "BackupRestartRefused": "Dockhaven ni bilo mogoče znova zagnati, zato je bila obnovitev razveljavljena. Vaše nastavitve so kot prej.",
+ "BackupRestoreFailed": "Varnostne kopije ni bilo mogoče obnoviti. Vaše nastavitve so kot prej.",
+ "BackupUndoFailed": "Obnovitev ni uspela in nekaterih datotek ni bilo mogoče vrniti. Vaše prejšnje nastavitve so v tej mapi:\n{0}",
+ "BackupRelaunchFailed": "Dockhaven zaprto, vendar ni bilo mogoče znova začeti. Vaše nastavitve so shranjene. Ponovno odprite Dockhaven."
 }

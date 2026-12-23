@@ -1987,5 +1987,9 @@
  "MigrationSuccess": "Dockhaven 已移至新的更新程式並保留您的設定。",
  "MigrationUnsafe": "Dockhaven 無法驗證舊安裝、新設定或安全目的地。您的設定已保留。從關於 Dockhaven 重試。",
  "MigrationDownloadFailed": "Dockhaven 無法從 GitHub 下載新設定。檢查連接並從關於 Dockhaven 重試。",
- "MigrationFailed": "Dockhaven 無法完成向新更新程式的遷移。您的設定已保留。從開始開啟 Dockhaven 重試。"
+ "MigrationFailed": "Dockhaven 無法完成向新更新程式的遷移。您的設定已保留。從開始開啟 Dockhaven 重試。",
+ "BackupRestartRefused": "Dockhaven 無法重新啟動，因此恢復被撤銷。您的設定與以前一樣。",
+ "BackupRestoreFailed": "無法恢復備份。您的設定與以前一樣。",
+ "BackupUndoFailed": "恢復失敗，部分檔案無法恢復。您先前的設定位於此資料夾：\n {0}",
+ "BackupRelaunchFailed": "Dockhaven 已關閉但無法再次啟動。您的設定已儲存。再打開Dockhaven。"
 }

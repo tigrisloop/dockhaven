@@ -1987,5 +1987,9 @@
  "MigrationSuccess": "Dockhaven berpindah ke pengemas kini baharu dan mengekalkan tetapan anda.",
  "MigrationUnsafe": "Dockhaven tidak dapat mengesahkan pemasangan lama, persediaan baharu atau destinasi selamat. Tetapan anda telah disimpan. Cuba lagi dari About Dockhaven.",
  "MigrationDownloadFailed": "Dockhaven tidak dapat memuat turun persediaan baharu daripada GitHub. Semak sambungan dan cuba lagi dari About Dockhaven.",
- "MigrationFailed": "Dockhaven tidak dapat menyelesaikan pemindahan ke pengemas kini baharu. Tetapan anda telah disimpan. Buka Dockhaven dari Mula untuk mencuba semula."
+ "MigrationFailed": "Dockhaven tidak dapat menyelesaikan pemindahan ke pengemas kini baharu. Tetapan anda telah disimpan. Buka Dockhaven dari Mula untuk mencuba semula.",
+ "BackupRestartRefused": "Dockhaven tidak dapat dimulakan semula, jadi pemulihan telah dibuat asal. Tetapan anda adalah seperti sebelum ini.",
+ "BackupRestoreFailed": "Sandaran tidak dapat dipulihkan. Tetapan anda adalah seperti sebelum ini.",
+ "BackupUndoFailed": "Pemulihan gagal dan beberapa fail tidak dapat disimpan semula. Tetapan sebelumnya anda berada dalam folder ini:\n{0}",
+ "BackupRelaunchFailed": "Dockhaven ditutup tetapi tidak dapat dimulakan semula. Tetapan anda disimpan. Buka Dockhaven sekali lagi."
 }

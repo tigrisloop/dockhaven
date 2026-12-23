@@ -2000,5 +2000,9 @@
  "MigrationSuccess": "Dockhaven átkerült az új frissítőre, és megtartotta a beállításait.",
  "MigrationUnsafe": "Dockhaven nem tudta ellenőrizni a régi telepítést, az új beállítást vagy a biztonságos célhelyet. A beállítások megmaradtak. Próbálja újra a Névjegy Dockhaven oldalon.",
  "MigrationDownloadFailed": "Dockhaven nem tudta letölteni az új beállítást a GitHubról. Ellenőrizze a kapcsolatot, és próbálja újra a Névjegy Dockhaven oldalon.",
- "MigrationFailed": "Dockhaven nem tudta befejezni az új frissítőre való költözést. A beállítások megmaradtak. Nyissa meg a Dockhaven-ot a Kezdésből az újrapróbálkozáshoz."
+ "MigrationFailed": "Dockhaven nem tudta befejezni az új frissítőre való költözést. A beállítások megmaradtak. Nyissa meg a Dockhaven-ot a Kezdésből az újrapróbálkozáshoz.",
+ "BackupRestartRefused": "Dockhaven nem tudta újraindítani, ezért a visszaállítás visszavonásra került. A beállítások ugyanazok, mint korábban.",
+ "BackupRestoreFailed": "A biztonsági másolatot nem lehetett visszaállítani. A beállítások ugyanazok, mint korábban.",
+ "BackupUndoFailed": "A visszaállítás nem sikerült, és néhány fájlt nem sikerült visszatenni. A korábbi beállításai ebben a mappában találhatók:\n{0}",
+ "BackupRelaunchFailed": "Dockhaven bezárt, de nem tudta újraindítani. A beállítások mentésre kerülnek. Nyissa meg újra a Dockhaven-ot."
 }

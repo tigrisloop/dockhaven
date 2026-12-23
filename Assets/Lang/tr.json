@@ -1995,5 +1995,9 @@
   "MigrationSuccess": "Dockhaven yeni güncelleme sistemine geçti ve ayarlarınızı korudu.",
   "MigrationUnsafe": "Dockhaven eski kurulumu, yeni kurulum dosyasını veya güvenli bir hedefi doğrulayamadı. Ayarlarınız korundu. Dockhaven Hakkında bölümünden tekrar deneyin.",
   "MigrationDownloadFailed": "Dockhaven yeni kurulum dosyasını GitHub'dan indiremedi. Bağlantıyı kontrol edin ve Dockhaven Hakkında bölümünden tekrar deneyin.",
-  "MigrationFailed": "Dockhaven yeni güncelleme sistemine geçişi tamamlayamadı. Ayarlarınız korundu. Tekrar denemek için Dockhaven'i Başlat menüsünden açın."
+  "MigrationFailed": "Dockhaven yeni güncelleme sistemine geçişi tamamlayamadı. Ayarlarınız korundu. Tekrar denemek için Dockhaven'i Başlat menüsünden açın.",
+  "BackupRestartRefused": "Dockhaven yeniden başlatılamadı, bu yüzden geri yükleme geri alındı. Ayarlarınız eskisi gibi.",
+  "BackupRestoreFailed": "Yedek geri yüklenemedi. Ayarlarınız eskisi gibi.",
+  "BackupUndoFailed": "Geri yükleme başarısız oldu ve bazı dosyalar eski hâline döndürülemedi. Önceki ayarlarınız şu klasörde:\n{0}",
+  "BackupRelaunchFailed": "Dockhaven kapandı ama yeniden başlatılamadı. Ayarlarınız kaydedildi. Dockhaven'ı yeniden açın."
 }

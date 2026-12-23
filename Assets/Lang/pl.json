@@ -2028,5 +2028,9 @@
  "MigrationSuccess": "Dockhaven przeniesiono do nowego aktualizatora i zachowano ustawienia.",
  "MigrationUnsafe": "Dockhaven nie mógł zweryfikować starej instalacji, nowej konfiguracji ani bezpiecznego miejsca docelowego. Twoje ustawienia zostały zachowane. Spróbuj ponownie w sekcji Informacje Dockhaven.",
  "MigrationDownloadFailed": "Dockhaven nie mógł pobrać nowej konfiguracji z GitHub. Sprawdź połączenie i spróbuj ponownie w sekcji Informacje Dockhaven.",
- "MigrationFailed": "Dockhaven nie mógł zakończyć migracji do nowego aktualizatora. Twoje ustawienia zostały zachowane. Otwórz Dockhaven w menu Start, aby spróbować ponownie."
+ "MigrationFailed": "Dockhaven nie mógł zakończyć migracji do nowego aktualizatora. Twoje ustawienia zostały zachowane. Otwórz Dockhaven w menu Start, aby spróbować ponownie.",
+ "BackupRestartRefused": "Dockhaven nie mógł zostać ponownie uruchomiony, więc przywracanie zostało cofnięte. Twoje ustawienia są takie jak poprzednio.",
+ "BackupRestoreFailed": "Nie udało się przywrócić kopii zapasowej. Twoje ustawienia są takie jak poprzednio.",
+ "BackupUndoFailed": "Przywracanie nie powiodło się i niektórych plików nie można było przywrócić. Twoje poprzednie ustawienia znajdują się w tym folderze:\n{0}",
+ "BackupRelaunchFailed": "Dockhaven zamknięto, ale nie można było uruchomić ponownie. Twoje ustawienia zostały zapisane. Otwórz ponownie Dockhaven."
 }

@@ -4,6 +4,7 @@
 
 ### Fixed
 - Background work inside Dockhaven now really runs in Windows' efficiency mode. The live dock glass and the app list stay at normal speed.
+- Restoring a backup could lose the desktop widgets and other restored settings, because the closing dock saved its old ones over them. A restore that fails half way, or whose restart is refused, is now undone, and Settings says so.
 
 ## 1.2.0 (2026-12-17)
 

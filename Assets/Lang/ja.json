@@ -1987,5 +1987,9 @@
  "MigrationSuccess": "Dockhaven は新しいアップデーターに移動し、設定を維持しました。",
  "MigrationUnsafe": "Dockhaven は、古いインストール、新しいセットアップ、または安全な保存先を検証できませんでした。設定は保持されました。 Dockhavenについてから再度お試しください。",
  "MigrationDownloadFailed": "Dockhaven は GitHub から新しいセットアップをダウンロードできませんでした。接続を確認し、Dockhavenについてから再度お試しください。",
- "MigrationFailed": "Dockhaven は新しいアップデータへの移行を完了できませんでした。設定は保持されました。スタートからDockhavenを開いて再試行してください。"
+ "MigrationFailed": "Dockhaven は新しいアップデータへの移行を完了できませんでした。設定は保持されました。スタートからDockhavenを開いて再試行してください。",
+ "BackupRestartRefused": "Dockhaven を再起動できなかったため、復元は取り消されました。設定は以前と同じです。",
+ "BackupRestoreFailed": "バックアップを復元できませんでした。設定は以前と同じです。",
+ "BackupUndoFailed": "復元が失敗し、一部のファイルを元に戻すことができませんでした。以前の設定はこのフォルダーにあります:\n{0}",
+ "BackupRelaunchFailed": "Dockhaven は閉じられましたが、再度開始できませんでした。設定が保存されます。 Dockhavenを再度開きます。"
 }

@@ -2000,5 +2000,9 @@
  "MigrationSuccess": "Dockhaven è passato al nuovo programma di aggiornamento e ha mantenuto le impostazioni.",
  "MigrationUnsafe": "Dockhaven non è riuscito a verificare la vecchia installazione, la nuova configurazione o una destinazione sicura. Le tue impostazioni sono state mantenute. Riprovare da Informazioni Dockhaven.",
  "MigrationDownloadFailed": "Dockhaven non è riuscito a scaricare la nuova configurazione da GitHub. Controllare la connessione e riprovare da Informazioni Dockhaven.",
- "MigrationFailed": "Dockhaven non è riuscito a completare il passaggio al nuovo programma di aggiornamento. Le tue impostazioni sono state mantenute. Apri Dockhaven da Start per riprovare."
+ "MigrationFailed": "Dockhaven non è riuscito a completare il passaggio al nuovo programma di aggiornamento. Le tue impostazioni sono state mantenute. Apri Dockhaven da Start per riprovare.",
+ "BackupRestartRefused": "Dockhaven non è riuscito a riavviarsi, quindi il ripristino è stato annullato. Le tue impostazioni sono come prima.",
+ "BackupRestoreFailed": "Impossibile ripristinare il backup. Le tue impostazioni sono come prima.",
+ "BackupUndoFailed": "Il ripristino non è riuscito e non è stato possibile ripristinare alcuni file. Le impostazioni precedenti si trovano in questa cartella:\n{0}",
+ "BackupRelaunchFailed": "Dockhaven ha chiuso ma non è stato possibile riavviarlo. Le tue impostazioni vengono salvate. Apri di nuovo Dockhaven."
 }

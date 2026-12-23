@@ -2001,5 +2001,9 @@
  "MigrationSuccess": "Dockhaven mudou para o novo atualizador e manteve suas configurações.",
  "MigrationUnsafe": "Dockhaven não conseguiu verificar a instalação antiga, a nova configuração ou um destino seguro. Suas configurações foram mantidas. Tente novamente em Sobre Dockhaven.",
  "MigrationDownloadFailed": "Dockhaven não foi possível baixar a nova configuração do GitHub. Verifique a conexão e tente novamente em Sobre Dockhaven.",
- "MigrationFailed": "Dockhaven não conseguiu concluir a mudança para o novo atualizador. Suas configurações foram mantidas. Abra Dockhaven em Iniciar para tentar novamente."
+ "MigrationFailed": "Dockhaven não conseguiu concluir a mudança para o novo atualizador. Suas configurações foram mantidas. Abra Dockhaven em Iniciar para tentar novamente.",
+ "BackupRestartRefused": "Dockhaven não pôde reiniciar, então a restauração foi desfeita. Suas configurações são como antes.",
+ "BackupRestoreFailed": "O backup não pôde ser restaurado. Suas configurações são como antes.",
+ "BackupUndoFailed": "A restauração falhou e alguns arquivos não puderam ser recuperados. Suas configurações anteriores estão nesta pasta:\n{0}",
+ "BackupRelaunchFailed": "Dockhaven fechou mas não pôde iniciar novamente. Suas configurações são salvas. Abra Dockhaven novamente."
 }

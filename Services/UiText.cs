@@ -1815,7 +1815,11 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["DockEffectSoap"] = "Soap film",
             ["DockEffectCity"] = "City at night",
             ["DockEffectPlanes"] = "Paper planes",
-            ["EffectsPauseHelp"] = "Effects play while the dock is visible. They need animations to be on in Dockhaven and in Windows, and they pause while the battery saver is on."
+            ["EffectsPauseHelp"] = "Effects play while the dock is visible. They need animations to be on in Dockhaven and in Windows, and they pause while the battery saver is on.",
+            ["BackupRestartRefused"] = "Dockhaven could not restart, so the restore was undone. Your settings are as before.",
+            ["BackupRestoreFailed"] = "The backup could not be restored. Your settings are as before.",
+            ["BackupUndoFailed"] = "The restore failed and some files could not be put back. Your previous settings are in this folder:\n{0}",
+            ["BackupRelaunchFailed"] = "Dockhaven closed but could not start again. Your settings are saved. Open Dockhaven again."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

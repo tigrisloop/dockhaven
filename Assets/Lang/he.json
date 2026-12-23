@@ -2011,5 +2011,9 @@
  "MigrationSuccess": "Dockhaven עבר לעדכון החדש ושמר על ההגדרות שלך.",
  "MigrationUnsafe": "Dockhaven לא הצליח לאמת את ההתקנה הישנה, את ההגדרה החדשה או יעד בטוח. ההגדרות שלך נשמרו. נסה שוב מתוך אודות Dockhaven.",
  "MigrationDownloadFailed": "Dockhaven לא הצליח להוריד את ההגדרה החדשה מ-GitHub. בדוק את החיבור ונסה שוב מתוך אודות Dockhaven.",
- "MigrationFailed": "Dockhaven לא הצליח לסיים את המעבר לעדכון החדש. ההגדרות שלך נשמרו. פתח את Dockhaven מההתחלה כדי לנסות שוב."
+ "MigrationFailed": "Dockhaven לא הצליח לסיים את המעבר לעדכון החדש. ההגדרות שלך נשמרו. פתח את Dockhaven מההתחלה כדי לנסות שוב.",
+ "BackupRestartRefused": "Dockhaven לא הצליח להפעיל מחדש, ולכן השחזור בוטל. ההגדרות שלך הן כמו קודם.",
+ "BackupRestoreFailed": "לא ניתן היה לשחזר את הגיבוי. ההגדרות שלך הן כמו קודם.",
+ "BackupUndoFailed": "השחזור נכשל ולא ניתן היה להחזיר חלק מהקבצים. ההגדרות הקודמות שלך נמצאות בתיקייה זו:\n{0}",
+ "BackupRelaunchFailed": "Dockhaven נסגר אך לא יכול היה להתחיל שוב. ההגדרות שלך נשמרות. פתח את Dockhaven שוב."
 }

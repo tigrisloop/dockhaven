@@ -2014,5 +2014,9 @@
  "MigrationSuccess": "Dockhaven je prešao na novi program za ažuriranje i zadržao vaša podešavanja.",
  "MigrationUnsafe": "Dockhaven nije mogao da proveri staru instalaciju, novo podešavanje ili bezbedno odredište. Vaša podešavanja su sačuvana. Pokušajte ponovo iz About Dockhaven.",
  "MigrationDownloadFailed": "Dockhaven nije mogao da preuzme novu postavku sa GitHub-a. Proverite vezu i pokušajte ponovo iz About Dockhaven.",
- "MigrationFailed": "Dockhaven nije mogao da završi prelazak na novi program za ažuriranje. Vaša podešavanja su sačuvana. Otvorite Dockhaven sa Start da biste pokušali ponovo."
+ "MigrationFailed": "Dockhaven nije mogao da završi prelazak na novi program za ažuriranje. Vaša podešavanja su sačuvana. Otvorite Dockhaven sa Start da biste pokušali ponovo.",
+ "BackupRestartRefused": "Dockhaven nije mogao ponovo da se pokrene, pa je vraćanje poništeno. Vaša podešavanja su kao i pre.",
+ "BackupRestoreFailed": "Nije moguće vratiti rezervnu kopiju. Vaša podešavanja su kao i pre.",
+ "BackupUndoFailed": "Vraćanje nije uspelo i neke datoteke nisu mogle da se vrate. Vaša prethodna podešavanja su u ovom folderu:\n{0}",
+ "BackupRelaunchFailed": "Dockhaven zatvoreno, ali nije moglo ponovo da se pokrene. Vaša podešavanja su sačuvana. Ponovo otvorite Dockhaven."
 }

@@ -1988,5 +1988,9 @@
  "MigrationSuccess": "Dockhaven pindah ke pembaru baru dan menyimpan pengaturan Anda.",
  "MigrationUnsafe": "Dockhaven tidak dapat memverifikasi instalasi lama, pengaturan baru, atau tujuan aman. Pengaturan Anda disimpan. Coba lagi dari Tentang Dockhaven.",
  "MigrationDownloadFailed": "Dockhaven tidak dapat mengunduh pengaturan baru dari GitHub. Periksa koneksi dan coba lagi dari Tentang Dockhaven.",
- "MigrationFailed": "Dockhaven tidak dapat menyelesaikan perpindahan ke pembaru baru. Pengaturan Anda disimpan. Buka Dockhaven dari Mulai untuk mencoba lagi."
+ "MigrationFailed": "Dockhaven tidak dapat menyelesaikan perpindahan ke pembaru baru. Pengaturan Anda disimpan. Buka Dockhaven dari Mulai untuk mencoba lagi.",
+ "BackupRestartRefused": "Dockhaven tidak dapat memulai ulang, sehingga pemulihan dibatalkan. Pengaturan Anda seperti sebelumnya.",
+ "BackupRestoreFailed": "Cadangan tidak dapat dipulihkan. Pengaturan Anda seperti sebelumnya.",
+ "BackupUndoFailed": "Pemulihan gagal dan beberapa file tidak dapat dikembalikan. Pengaturan Anda sebelumnya ada di folder ini:\n{0}",
+ "BackupRelaunchFailed": "Dockhaven ditutup tetapi tidak dapat memulai lagi. Pengaturan Anda disimpan. Buka Dockhaven lagi."
 }

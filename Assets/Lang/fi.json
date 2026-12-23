@@ -2000,5 +2000,9 @@
  "MigrationSuccess": "Dockhaven siirtyi uuteen päivitysohjelmaan ja säilytti asetuksesi.",
  "MigrationUnsafe": "Dockhaven ei voinut vahvistaa vanhaa asennusta, uutta asennusta tai turvallista kohdetta. Asetuksesi säilytettiin. Yritä uudelleen kohdasta Tietoja Dockhaven.",
  "MigrationDownloadFailed": "Dockhaven ei voinut ladata uutta asennusta GitHubista. Tarkista yhteys ja yritä uudelleen kohdasta Tietoja Dockhaven.",
- "MigrationFailed": "Dockhaven ei voinut lopettaa siirtymistä uuteen päivitysohjelmaan. Asetuksesi säilytettiin. Avaa Dockhaven kohdasta Aloita ja yritä uudelleen."
+ "MigrationFailed": "Dockhaven ei voinut lopettaa siirtymistä uuteen päivitysohjelmaan. Asetuksesi säilytettiin. Avaa Dockhaven kohdasta Aloita ja yritä uudelleen.",
+ "BackupRestartRefused": "Dockhaven ei voinut käynnistyä uudelleen, joten palautus peruutettiin. Asetuksesi ovat kuten ennenkin.",
+ "BackupRestoreFailed": "Varmuuskopiota ei voitu palauttaa. Asetuksesi ovat kuten ennenkin.",
+ "BackupUndoFailed": "Palautus epäonnistui ja joitain tiedostoja ei voitu palauttaa. Aiemmat asetuksesi ovat tässä kansiossa:\n{0}",
+ "BackupRelaunchFailed": "Dockhaven sulki, mutta ei voinut aloittaa uudelleen. Asetuksesi tallennetaan. Avaa Dockhaven uudelleen."
 }
