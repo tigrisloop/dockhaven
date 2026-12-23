@@ -32,3 +32,4 @@
 - 2026-12-22: dock effects drawn as one picture per frame (`EffectRaster`) instead of a WPF element per particle; 11 new kinds, 30 in all; live preview in Settings; see dock-extras-1-2-0.
 - 2026-12-23: X15: thread power throttling is kind 3 (the process one is 4); no efficiency mode for work a person waits for (live glass, app list).
 - 2026-12-23: X17: a restore replaces all files or none (Services/RestoreAttempt.cs) and nothing saves over them until the restart (Services/RestoredFiles.cs); page settings-and-backups.md.
+- 2026-12-23: X16: first-run choices are asked on the normal start (Services/FirstRun.cs); see installer.md.
