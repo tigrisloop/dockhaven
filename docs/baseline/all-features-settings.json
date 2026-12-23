@@ -11,5 +11,6 @@
   "ScreenTextHotkey": true,
   "ColorPickerHotkey": true,
   "QuietHotkey": true,
-  "StandbyHotkey": true
+  "StandbyHotkey": true,
+  "StandbyAuto": true
 }

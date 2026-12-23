@@ -14,12 +14,14 @@ New-Item -ItemType Directory -Force $logs | Out-Null
 $passFile = Join-Path $logs 'quick-pass.json'
 if ($Quick -and -not $Full -and (Test-Path $passFile) -and -not (git status --porcelain)) {
     $last = (Get-Content -Raw $passFile | ConvertFrom-Json).commit
-    $changed = git diff --name-only $last HEAD 2>$null
+    $changed = git diff --name-only --no-renames $last HEAD 2>$null
     if ($LASTEXITCODE -eq 0 -and -not ($changed | Where-Object { $_ -notlike 'docs/tickets/*' })) {
         Write-Output "GATE PASS (quick checks already passed at $last)"
         exit 0
     }
 }
+# The commit a pass may be recorded for: the one this run started on, clean.
+$startCommit = if (-not (git status --porcelain)) { "$(git rev-parse HEAD)" }
 $script:failed = $false
 $script:incomplete = $false
 
@@ -172,6 +174,6 @@ if ($Full) {
 
 if ($script:failed) { Write-Output 'GATE FAIL'; exit 1 }
 if ($script:incomplete) { Write-Output 'GATE INCOMPLETE: a required step did not run, or ran narrower than asked. This is not a pass.'; exit 2 }
-if (-not (git status --porcelain)) { @{ commit = "$(git rev-parse HEAD)" } | ConvertTo-Json | Set-Content -Encoding utf8 $passFile }
+if ($startCommit -and -not (git status --porcelain) -and "$(git rev-parse HEAD)" -eq $startCommit) { @{ commit = $startCommit } | ConvertTo-Json | Set-Content -Encoding utf8 $passFile }
 Write-Output 'GATE PASS'
 exit 0
