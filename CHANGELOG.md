@@ -14,6 +14,7 @@
 - Phone link no longer cuts off a long transfer.
 - MCP no longer writes the same error to the log every two seconds when four clients are connected.
 - Every end of the dock is now written to app.log with its reason, and a run that was cut off is reported at the next start. An installer that closes the dock can start it again, and a cancelled shutdown or sign-out no longer closes it. Notes keep what was typed in the last moment before the dock closes.
+- Restoring a backup no longer erases what the backup leaves out (notes, to-dos, sticky notes, recent apps, calendar link, recordings folder, MCP and Ask AI settings), and takes no network path from it. A settings file that cannot be read is no longer replaced without a copy. Backups now also hold hidden apps, app categories and the wallpaper library.
 
 ## 1.2.0 (2026-12-17)
 
