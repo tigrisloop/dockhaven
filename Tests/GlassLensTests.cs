@@ -74,7 +74,7 @@ public class GlassLensTests
             var a = GlassLens.Render(frame, new LensSettings(true, 100, 100, 100, 0), 24, false)!;
             var b = GlassLens.Render(frame, new LensSettings(true, 0, 0, 0, 0), 24, false)!;
             var png = new PngBitmapEncoder(); png.Frames.Add(BitmapFrame.Create(a));
-            var dir = Path.Combine(Path.GetTempPath(), "dockhaven-lens"); Directory.CreateDirectory(dir);
+            var dir = Path.Combine(App.DataDirectory, "lens"); Directory.CreateDirectory(dir);
             using (var f = File.Create(Path.Combine(dir, $"lens-{width}x{height}.png"))) png.Save(f);
             var png2 = new PngBitmapEncoder(); png2.Frames.Add(BitmapFrame.Create(b));
             using (var f = File.Create(Path.Combine(dir, $"flat-{width}x{height}.png"))) png2.Save(f);
