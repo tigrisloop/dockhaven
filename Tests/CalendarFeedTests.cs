@@ -1,0 +1,187 @@
+using System.Globalization;
+using Dockhaven.Services.Widgets;
+
+namespace Dockhaven.Tests;
+
+public class CalendarFeedTests
+{
+    // Every test says which zone this PC is in. Baghdad has no clock changes.
+    private const string Baghdad = "Asia/Baghdad";
+    private const string Berlin = "Europe/Berlin";
+
+    private static List<string> Starts(string pcZone, string from, string to, params string[] events)
+    {
+        var feed = new CalendarFeedService(TimeZoneInfo.FindSystemTimeZoneById(pcZone));
+        feed.Load("BEGIN:VCALENDAR\r\n" + string.Concat(events) + "END:VCALENDAR\r\n");
+        return feed.GetOccurrences(Day(from), Day(to))
+            .Select(o => o.Start.ToString("MM-dd HH:mm", CultureInfo.InvariantCulture))
+            .ToList();
+    }
+
+    private static DateTime Day(string day) => DateTime.ParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private static string Event(params string[] lines) =>
+        "BEGIN:VEVENT\r\nUID:a\r\nSUMMARY:Meeting\r\n" + string.Join("\r\n", lines) + "\r\nEND:VEVENT\r\n";
+
+    [Fact]
+    public void Weekdays_are_those_of_the_event_zone_not_of_this_pc()
+    {
+        // Monday 20:00 in New York is Tuesday morning in Baghdad.
+        var starts = Starts(Baghdad, "2026-06-01", "2026-06-20", Event(
+            "DTSTART;TZID=America/New_York:20260601T200000",
+            "RRULE:FREQ=WEEKLY;BYDAY=MO,TH"));
+        Assert.Equal(["06-02 03:00", "06-05 03:00", "06-09 03:00", "06-12 03:00", "06-16 03:00", "06-19 03:00"], starts);
+    }
+
+    [Fact]
+    public void The_event_keeps_its_hour_over_the_spring_clock_change()
+    {
+        var starts = Starts(Baghdad, "2026-03-22", "2026-04-06", Event(
+            "DTSTART;TZID=Europe/Berlin:20260322T090000",
+            "RRULE:FREQ=WEEKLY"));
+        Assert.Equal(["03-22 11:00", "03-29 10:00", "04-05 10:00"], starts);
+    }
+
+    [Fact]
+    public void The_event_keeps_its_hour_over_the_autumn_clock_change()
+    {
+        var starts = Starts(Baghdad, "2026-10-18", "2026-11-02", Event(
+            "DTSTART;TZID=Europe/Berlin:20261018T090000",
+            "RRULE:FREQ=WEEKLY"));
+        Assert.Equal(["10-18 10:00", "10-25 11:00", "11-01 11:00"], starts);
+    }
+
+    [Theory]
+    // 02:30 does not exist on 29 March: RFC 5545 reads it with the offset from before the gap.
+    [InlineData("20260328T023000", "2026-03-28", "2026-03-31", "03-28 04:30", "03-29 04:30", "03-30 03:30")]
+    // 02:30 happens twice on 25 October: the first one counts.
+    [InlineData("20261024T023000", "2026-10-24", "2026-10-27", "10-24 03:30", "10-25 03:30", "10-26 04:30")]
+    public void A_missing_or_doubled_hour_of_the_event_zone_still_shows(string start, string from, string to, params string[] expected)
+    {
+        var starts = Starts(Baghdad, from, to, Event($"DTSTART;TZID={Berlin}:{start}", "RRULE:FREQ=DAILY;COUNT=3"));
+        Assert.Equal(expected, starts);
+    }
+
+    [Fact]
+    public void A_UTC_event_follows_the_clock_change_of_this_pc()
+    {
+        var starts = Starts("America/New_York", "2026-03-01", "2026-03-16", Event(
+            "DTSTART:20260301T150000Z", "RRULE:FREQ=WEEKLY"));
+        Assert.Equal(["03-01 10:00", "03-08 11:00", "03-15 11:00"], starts);
+    }
+
+    [Fact]
+    public void A_cancelled_date_of_a_series_is_gone()
+    {
+        var starts = Starts(Baghdad, "2026-06-01", "2026-06-05",
+            Event("DTSTART;TZID=Europe/Berlin:20260601T090000", "RRULE:FREQ=DAILY;COUNT=3"),
+            Event("RECURRENCE-ID;TZID=Europe/Berlin:20260602T090000", "DTSTART;TZID=Europe/Berlin:20260602T090000",
+                "STATUS:CANCELLED"));
+        Assert.Equal(["06-01 10:00", "06-03 10:00"], starts);
+    }
+
+    [Fact]
+    public void A_moved_date_shows_once_at_its_new_time_even_with_a_UTC_recurrence_id()
+    {
+        var starts = Starts(Baghdad, "2026-06-01", "2026-06-05",
+            Event("DTSTART;TZID=Europe/Berlin:20260601T090000", "RRULE:FREQ=DAILY;COUNT=3"),
+            Event("RECURRENCE-ID:20260602T070000Z", "DTSTART;TZID=Europe/Berlin:20260604T150000"));
+        Assert.Equal(["06-01 10:00", "06-03 10:00", "06-04 16:00"], starts);
+    }
+
+    [Fact]
+    public void A_cancelled_single_event_does_not_show()
+    {
+        Assert.Empty(Starts(Baghdad, "2026-06-01", "2026-06-05",
+            Event("DTSTART:20260602T090000", "STATUS:CANCELLED")));
+    }
+
+    [Theory]
+    [InlineData("FREQ=MONTHLY;BYDAY=-1FR")]
+    [InlineData("FREQ=MONTHLY;BYDAY=FR;BYSETPOS=-1")]
+    public void Last_Friday_of_the_month(string rule)
+    {
+        var starts = Starts(Baghdad, "2026-01-01", "2026-04-01",
+            Event("DTSTART:20260130T090000", "RRULE:" + rule));
+        Assert.Equal(["01-30 09:00", "02-27 09:00", "03-27 09:00"], starts);
+    }
+
+    [Theory]
+    [InlineData("20260130", "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1", "01-30 00:00", "02-27 00:00", "03-31 00:00")]
+    [InlineData("20260102", "FREQ=MONTHLY;BYDAY=FR;BYSETPOS=1,3;COUNT=3", "01-02 00:00", "01-16 00:00", "02-06 00:00")]
+    [InlineData("20260131", "FREQ=MONTHLY;BYMONTHDAY=-1", "01-31 00:00", "02-28 00:00", "03-31 00:00")]
+    [InlineData("20260105", "FREQ=WEEKLY;BYDAY=MO,WE,FR;BYSETPOS=-1;COUNT=3", "01-09 00:00", "01-16 00:00", "01-23 00:00")]
+    [InlineData("20260105", "FREQ=MONTHLY;BYDAY=MO;COUNT=3", "01-05 00:00", "01-12 00:00", "01-19 00:00")]
+    [InlineData("20260102", "FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR;COUNT=3", "01-02 00:00", "01-05 00:00", "01-06 00:00")]
+    [InlineData("20260329", "FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "03-29 00:00")]
+    [InlineData("20260115", "FREQ=YEARLY;BYMONTH=1,3", "01-15 00:00", "03-15 00:00")]
+    // RFC 5545's own example of why the week start matters.
+    [InlineData("20260106", "FREQ=WEEKLY;INTERVAL=2;BYDAY=TU,SU;WKST=SU;COUNT=4", "01-06 00:00", "01-18 00:00", "01-20 00:00", "02-01 00:00")]
+    public void Rules_that_pick_days(string start, string rule, params string[] expected)
+    {
+        var starts = Starts(Baghdad, "2026-01-01", "2026-04-01",
+            Event("DTSTART;VALUE=DATE:" + start, "RRULE:" + rule));
+        Assert.Equal(expected, starts);
+    }
+
+    [Fact]
+    public void Excluded_dates_are_gone_whatever_zone_they_are_written_in()
+    {
+        var starts = Starts(Baghdad, "2026-06-01", "2026-06-10",
+            Event("DTSTART;TZID=Europe/Berlin:20260601T090000", "RRULE:FREQ=DAILY;COUNT=4",
+                "EXDATE;TZID=Europe/Berlin:20260602T090000", "EXDATE:20260603T070000Z"));
+        Assert.Equal(["06-01 10:00", "06-04 10:00"], starts);
+    }
+
+    [Fact]
+    public void A_UTC_until_keeps_the_last_date()
+    {
+        var starts = Starts(Baghdad, "2026-06-01", "2026-06-10",
+            Event("DTSTART;TZID=America/New_York:20260601T200000", "RRULE:FREQ=DAILY;UNTIL=20260603T000000Z"));
+        Assert.Equal(["06-02 03:00", "06-03 03:00"], starts);
+    }
+
+    [Theory]
+    [InlineData("UNTIL=20260602", "EXDATE:19990101T000000")]
+    [InlineData("UNTIL=20260603T000000", "EXDATE:20260603T200000")]
+    public void A_date_written_without_a_zone_belongs_to_the_event_zone(string until, string excluded)
+    {
+        var starts = Starts(Baghdad, "2026-06-01", "2026-06-10",
+            Event("DTSTART;TZID=America/New_York:20260601T200000", "RRULE:FREQ=DAILY;" + until, excluded));
+        Assert.Equal(["06-02 03:00", "06-03 03:00"], starts);
+    }
+
+    [Theory]
+    [InlineData("Asia/Baghdad")]
+    [InlineData("America/New_York")]
+    [InlineData("Pacific/Kiritimati")]
+    public void All_day_events_stay_on_their_date_in_every_zone(string pcZone)
+    {
+        var starts = Starts(pcZone, "2026-06-01", "2026-06-20",
+            Event("DTSTART;VALUE=DATE:20260602", "DTEND;VALUE=DATE:20260603", "RRULE:FREQ=WEEKLY;UNTIL=20260616",
+                "EXDATE;VALUE=DATE:20260609"));
+        Assert.Equal(["06-02 00:00", "06-16 00:00"], starts);
+    }
+
+    [Fact]
+    public void The_end_is_as_far_from_the_start_as_in_the_feed()
+    {
+        var feed = new CalendarFeedService(TimeZoneInfo.FindSystemTimeZoneById(Baghdad));
+        feed.Load("BEGIN:VCALENDAR\r\n" +
+            Event("DTSTART;TZID=Europe/Berlin:20260601T090000", "DTEND;TZID=Europe/London:20260601T100000") +
+            "END:VCALENDAR\r\n");
+        var item = Assert.Single(feed.GetOccurrences(Day("2026-06-01"), Day("2026-06-02")));
+        Assert.Equal(TimeSpan.FromHours(2), item.End - item.Start);
+    }
+
+    [Theory]
+    [InlineData("FREQ=MONTHLY;BYDAY=FR;BYSETPOS=9")]
+    [InlineData("FREQ=YEARLY;INTERVAL=2000000000")]
+    [InlineData("FREQ=DAILY;INTERVAL=2000000000")]
+    public void A_rule_that_can_never_hit_again_ends_quietly(string rule)
+    {
+        var starts = Starts(Baghdad, "2026-07-01", "2026-08-01",
+            Event("DTSTART:20260602T090000", "RRULE:" + rule));
+        Assert.Empty(starts);
+    }
+}
