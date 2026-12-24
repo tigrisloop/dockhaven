@@ -23,7 +23,7 @@ public sealed class WeatherWidget : DockWidget
     private WeatherReport? _report => _weather.Report;
     private string? _error => _weather.ErrorKey is { } key ? UiText.Get(key) : null;
     private string _city_ = "";
-    private bool _fahrenheit = RegionUnits.IsFahrenheit(null);
+    private string? _unit;
     private bool _started;
 
     public WeatherWidget()
@@ -83,10 +83,9 @@ public sealed class WeatherWidget : DockWidget
     public override void ApplySettings(WidgetSettings settings)
     {
         var city = string.IsNullOrWhiteSpace(settings.WeatherCity) ? "İstanbul" : settings.WeatherCity.Trim();
-        var fahrenheit = RegionUnits.IsFahrenheit(settings.TemperatureUnit);
-        if (fahrenheit != _fahrenheit)
+        if (settings.TemperatureUnit != _unit)
         {
-            _fahrenheit = fahrenheit;
+            _unit = settings.TemperatureUnit;
             RenderForecast();
         }
         if (city == _city_) return;
@@ -112,7 +111,7 @@ public sealed class WeatherWidget : DockWidget
 
     private static CultureInfo Culture => CultureInfo.GetCultureInfo(UiText.Get("CultureName"));
 
-    private string Degrees(double value) => RegionUnits.Degrees(value, _fahrenheit);
+    private string Degrees(double value) => RegionUnits.Degrees(value, RegionUnits.IsFahrenheit(_unit));
 
     private void Render()
     {
