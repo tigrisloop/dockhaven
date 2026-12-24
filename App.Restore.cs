@@ -9,7 +9,7 @@ public partial class App
     /// <summary>Restarts, and says whether the restart goes ahead: closing is refused while the Windows taskbar cannot be put back.</summary>
     internal bool TryRestart()
     {
-        Restart();
+        Restart("restart after a settings restore", "the user (restore a backup)");
         return _restartRequested;
     }
 

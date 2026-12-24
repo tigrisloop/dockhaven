@@ -166,7 +166,9 @@ public partial class App
             _exiting = true;
             var dock = _featureDock;
             dock?.Close();
-            if (_featureDock is not null) { _exiting = false; return; }
+            var why = $"installing update {target.Version}";
+            var askedBy = background ? "the automatic update" : "the user (check for updates)";
+            if (_featureDock is not null) { Exits?.StaysOpen(why, askedBy); _exiting = false; return; }
             try { manager.WaitExitThenApplyUpdates(target, silent: background, restartArgs: ["--restart"]); }
             catch
             {
@@ -174,7 +176,7 @@ public partial class App
                 if (dock is not null) SyncDisplays();
                 throw;
             }
-            Shutdown();
+            ShutDownFor(why, askedBy, "yes, the updater starts the new version");
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {

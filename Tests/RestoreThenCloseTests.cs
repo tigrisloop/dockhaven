@@ -8,6 +8,7 @@ using Dockhaven.Services;
 namespace Dockhaven.Tests;
 
 /// <summary>A restore restarts the dock. What the closing dock still holds in memory must not go over the restored files.</summary>
+[Collection("UiText")] // NoteExitTests uses the same desktop-widgets.json
 public class RestoreThenCloseTests
 {
     private static readonly Dictionary<string, string> Backup = new()

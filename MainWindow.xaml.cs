@@ -2104,7 +2104,7 @@ public partial class MainWindow : Window
         ResetMagnification();
     }
 
-    private string? _lastFitNote;
+    private static readonly Services.FitNotes LayoutLines = new();
     private double _dockFullCell, _dockChrome;
 
     /// <summary>
@@ -2225,9 +2225,9 @@ public partial class MainWindow : Window
         SetDockWidgetScale(widgetScale);
         FillDockHeight();
         var fitNote = $"{count}|{Math.Round(widgetWidth)}|{Math.Round(availableWidth)}|{widgetScale:0.00}|{cellSize:0.0}|{_tileSizeForHeight}";
-        if (fitNote != _lastFitNote)
+        // The widgets' width moves with their content (clock, speeds): it is not a new layout on its own.
+        if (LayoutLines.Worth($"{count}|{widgetWidth > 0}|{Math.Round(availableWidth)}|{widgetScale:0.00}|{cellSize:0.0}|{_tileSizeForHeight}"))
         {
-            _lastFitNote = fitNote;
             Services.AppLog.Write("Dock sığdırma (simge|widget gen.|alan|widget ölçek|hücre|tam simge): " + fitNote);
         }
         var previousCell = Application.Current.Resources["DockCellSize"] is double cell ? cell : double.NaN;
@@ -2299,7 +2299,7 @@ public partial class MainWindow : Window
 
     private void ExitDockhaven_Click(object sender, RoutedEventArgs e)
     {
-        ((App)Application.Current).ExitDock();
+        ((App)Application.Current).ExitFromMenu();
     }
 
     internal string? RestoreWindowsTaskbar()
