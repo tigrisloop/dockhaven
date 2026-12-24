@@ -65,7 +65,7 @@ public sealed class TrayIconRectTests
     [Fact]
     public void OnlyShownAndClickedIconsAreAnswered() => Sta.Run(() =>
     {
-        using var app = new HwndSource(new HwndSourceParameters("tray app") { Width = 0, Height = 0 });
+        using var app = new HwndSource(new HwndSourceParameters("tray app") { ParentWindow = -3 /* message-only: nothing shows */ });
         var window = (int)app.Handle;
         var guid = Guid.NewGuid();
         var host = new TrayHost(); // no window: only its list of icons is used
@@ -93,7 +93,7 @@ public sealed class TrayIconRectTests
     [Fact]
     public void AClickKeepsWhereItWas() => Sta.Run(() =>
     {
-        using var app = new HwndSource(new HwndSourceParameters("tray app") { Width = 0, Height = 0 });
+        using var app = new HwndSource(new HwndSourceParameters("tray app") { ParentWindow = -3 /* message-only: nothing shows */ });
         var icon = new TrayIcon(app.Handle, 7, null) { CallbackMessage = 0x8000 };
         var known = GetCursorPos(out var before); // fails on a locked PC
         TrayHost.Click(icon); // posts to this test's own window
@@ -151,6 +151,15 @@ public sealed class TrayIconRectTests
                     plain.dwState = plain.dwStateMask = 1; // NIS_HIDDEN
                     Assert.True(Shell_NotifyIcon(1 /* NIM_MODIFY */, ref plain));
                     Assert.True(Rect(app, 7).Result < 0);
+
+                    // The window class keeps the first procedure for good, so a second start must not let go of it: a message
+                    // to a collected delegate ends the whole dock.
+                    var procedure = typeof(TrayHost).GetField("_proc", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+                    var first = procedure.GetValue(TrayHost.Shared);
+                    TrayHost.Shared.Stop();
+                    TrayHost.Shared.Start();
+                    Assert.True(TrayHost.Shared.IsRunning);
+                    Assert.Same(first, procedure.GetValue(TrayHost.Shared));
                 }
                 finally { TrayHost.Shared.Stop(); }
             });

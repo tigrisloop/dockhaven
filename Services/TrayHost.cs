@@ -102,7 +102,7 @@ public sealed class TrayHost
     private const int Magic = 0x34753423;
 
     private readonly List<TrayIcon> _icons = [];
-    private WndProc? _proc; // kept alive while the window lives
+    private WndProc? _proc; // one for the whole run: the window class, registered once, keeps pointing to it
     private nint _tray, _notify;
     private uint _taskbarCreated;
     private DispatcherTimer? _keepInFront;
@@ -185,7 +185,7 @@ public sealed class TrayHost
         try
         {
             _taskbarCreated = RegisterWindowMessage("TaskbarCreated");
-            _proc = Procedure;
+            _proc ??= Procedure;
             var instance = GetModuleHandle(null);
             var cls = new WndClassEx { cbSize = (uint)Marshal.SizeOf<WndClassEx>(), lpfnWndProc = _proc, hInstance = instance, lpszClassName = "Shell_TrayWnd" };
             RegisterClassEx(ref cls);
