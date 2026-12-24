@@ -15,3 +15,5 @@
 - Open a place from elsewhere with `((App)Application.Current).ShowSettings("<Id>")`.
 
 **Traps.** Records are compared by value to find unapplied edits. A list inside a record is compared by reference, so reuse the same list when nothing changed. A setting with private data must also go into the lists in `Services/SettingsBackup.cs`.
+
+**Temperature unit (`Units`).** It has no record of its own: the value is `WidgetSettings.TemperatureUnit` ("auto", "c", "f"), beside the weather city, and goes into the backup with the widgets. Weather reports stay in °C; every temperature is written through `Services/RegionUnits.cs`, which also answers whether the Windows region is metric.

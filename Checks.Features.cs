@@ -49,6 +49,7 @@ internal static partial class Checks
         if (!app.Prefs.Arabic || !Services.TimeFormat.Arabic)
             throw new InvalidOperationException("Arabic changes did not reach the compact dock and clock.");
         CheckRecentStart(app, dock, settings, log);
+        await CheckFirstFeaturePlace(app, settings, log);
         settings.Close();
         await CheckPackagedStartPin(app, dock, log);
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_SKIP_CLICKTHROUGH") == "1") log.WriteLine("SKIP dock click-through (DOCKHAVEN_SKIP_CLICKTHROUGH=1; its fixture assumes a display where the dock leaves a 64-pixel transparent strip, which this PC's 1720x720 display no longer gives, also on the build before this batch).");
@@ -111,6 +112,26 @@ internal static partial class Checks
             }
         }
         log.WriteLine("PASS Switching modes twice restored the compact docks and removed the full-feature widget bar.");
+    }
+
+    /// <summary>The first place of a feature that is filled: Settings finds it, shows it and saves from it.</summary>
+    private static async Task CheckFirstFeaturePlace(App app, SettingsWindow settings, TextWriter log)
+    {
+        var page = Services.FeaturePages.All.First(p => p.Id == "Units");
+        var saved = app.FeaturePreferences.Current;
+        settings.SelectFeature(page.Id);
+        ComboBox? picker = null;
+        await WaitFor(() => (picker = settings.WidgetsFeatures.Children.OfType<StackPanel>().Where(p => p.Name == "Feature" + page.Id)
+            .SelectMany(p => p.Children.OfType<StackPanel>()).SelectMany(p => p.Children.OfType<ComboBox>()).FirstOrDefault()) is { IsVisible: true }, 10);
+        if (picker is not { IsVisible: true }) throw new InvalidOperationException("The temperature unit has no place on the Widgets tab.");
+        try
+        {
+            picker.SelectedIndex = 2;
+            if (app.FeaturePreferences.Current.WidgetOptions.TemperatureUnit != "f")
+                throw new InvalidOperationException("The temperature unit picked in Settings was not saved.");
+        }
+        finally { app.FeaturePreferences.Save(saved); }
+        log.WriteLine("PASS Settings showed the temperature unit's place on the Widgets tab and saved the pick at once.");
     }
 
     private static async Task CheckTimeFormatFocus(SettingsWindow settings, TextWriter log)

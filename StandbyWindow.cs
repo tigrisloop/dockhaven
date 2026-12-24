@@ -192,6 +192,7 @@ internal sealed class StandbyWindow : Window
         var weather = WeatherRefresh.Shared;
         weather.SetCity(_app.FeaturePreferences.Current.WidgetOptions.WeatherCity);
         weather.Updated += RenderWeather;
+        _app.FeaturePreferences.Changed += OnPreferencesChanged;
         weather.Start();
         _weatherStarted = true;
         RenderWeather();
@@ -215,7 +216,10 @@ internal sealed class StandbyWindow : Window
 
     // ---- Weather and prayer ------------------------------------------------------------------
 
-    private void RenderWeather() => _face.ShowWeather(WeatherRefresh.Shared.Report);
+    private void RenderWeather() => _face.ShowWeather(WeatherRefresh.Shared.Report,
+        RegionUnits.IsFahrenheit(_app.FeaturePreferences.Current.WidgetOptions.TemperatureUnit));
+
+    private void OnPreferencesChanged(object? sender, EventArgs e) => RenderWeather();
 
     private async Task LoadPrayerAsync()
     {
@@ -453,6 +457,7 @@ internal sealed class StandbyWindow : Window
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplaysChanged;
         Microsoft.Win32.SystemEvents.PowerModeChanged -= OnPower;
         WeatherRefresh.Shared.Updated -= RenderWeather;
+        _app.FeaturePreferences.Changed -= OnPreferencesChanged;
         if (_weatherStarted) WeatherRefresh.Shared.Stop(); // counted: one more stop than starts would stop the dock's own weather
         if (_holdingDisplay) SetThreadExecutionState(0x80000000 /* ES_CONTINUOUS: back to Windows' own setting */);
         if (ReferenceEquals(_open, this)) _open = null;
