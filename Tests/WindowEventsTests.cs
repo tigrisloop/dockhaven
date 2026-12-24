@@ -1,4 +1,7 @@
 using System.ComponentModel;
+using System.Diagnostics;
+using System.Windows.Interop;
+using System.Windows.Threading;
 using Dockhaven.Services;
 using Xunit;
 
@@ -28,6 +31,42 @@ public class WindowEventsTests
         {
             foreach (var (hook, set) in Hooks.ToArray())
                 if (kind >= set.First && kind <= set.Last) set.Callback(hook, kind, window, objectId, childId, 0, 0);
+        }
+    }
+
+    /// <summary>The real hooks, with a window that is never shown.</summary>
+    [Fact]
+    public void TheRealHooksDeliverAWindowsBirthAndEnd() => Sta.Run(() =>
+    {
+        var heard = new List<(uint, nint)>();
+        var others = new List<nint>();
+        using var own = WindowEvents.Shared.Listen(WindowEvents.Create, WindowEvents.Destroy, e => heard.Add((e.Kind, e.Window)), ownProcess: true);
+        using var foreign = WindowEvents.Shared.Listen(WindowEvents.Create, WindowEvents.Destroy, e => others.Add(e.Window));
+        Assert.NotNull(own);
+        Assert.NotNull(foreign);
+
+        nint parent, child;
+        using (var top = new HwndSource(new HwndSourceParameters("events test") { WindowStyle = 0x00CF0000 /* overlapped, not shown */ }))
+        using (var inside = new HwndSource(new HwndSourceParameters("child") { WindowStyle = 0x40000000 /* child */, ParentWindow = top.Handle }))
+        {
+            (parent, child) = (top.Handle, inside.Handle);
+            Pump(() => heard.Contains((WindowEvents.Create, parent)));
+        }
+        Pump(() => heard.Contains((WindowEvents.Destroy, parent)));
+
+        Assert.Contains((WindowEvents.Create, parent), heard);
+        Assert.Contains((WindowEvents.Destroy, parent), heard);
+        Assert.DoesNotContain((WindowEvents.Create, child), heard);
+        Assert.DoesNotContain(parent, others); // our own windows are left out unless asked for
+    });
+
+    private static void Pump(Func<bool> done)
+    {
+        for (var clock = Stopwatch.StartNew(); !done() && clock.Elapsed < TimeSpan.FromSeconds(5); Thread.Sleep(10))
+        {
+            var frame = new DispatcherFrame();
+            Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, () => frame.Continue = false);
+            Dispatcher.PushFrame(frame);
         }
     }
 
