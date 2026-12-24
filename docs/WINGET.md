@@ -40,3 +40,9 @@ The checksum exists only after the release is published. Until then the new mani
 - The installer is not code signed yet (see `docs/CODE_SIGNING.md`). The bot may flag it or SmartScreen may warn on a test install; unsigned packages are accepted but reviewers sometimes ask.
 - The package needs Windows 10 2004 (build 19041) or later. `MinimumOSVersion` says so, so older Windows users are told instead of getting a broken install.
 - Velopack's `--silent` switch skips launching Dockhaven. Users see setup choices when they open Dockhaven on a fresh profile.
+
+## Open before the first submission: updating from 1.1.x
+
+Versions 1.1.x were installed with Inno Setup, 1.2.0 and later with Velopack, in another folder and under another uninstall entry. When winget updates such a PC, `UpgradeBehavior: install` puts the new copy beside the old one and leaves the old one, with its sign-in entry, in place. Dockhaven's own updater removes the old copy; winget does not go through it.
+
+Try the update from 1.1.8 or 1.1.9 in a disposable Windows profile before submitting. If both copies stay, `UpgradeBehavior: uninstallPrevious` in the 1.2.0 manifest is the likely answer (the Inno uninstaller keeps the settings); check then whether start at sign-in has to be chosen again. Do not carry that value over to 1.2.1 without a test: it would also uninstall a Velopack copy first.
