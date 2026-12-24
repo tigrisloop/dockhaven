@@ -62,8 +62,6 @@ public partial class App : Application
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             Prefs = Preferences.Read();
-            if (AppInstallation.IsInstalled && (_firstInstalledRun || File.Exists(AppInstallation.SetupPending)))
-                CompleteFirstInstall(e.Args.Contains("--migrated-from-inno"));
             DiagnosticReport.Show(this);
             Shutdown();
             return;
@@ -214,6 +212,9 @@ public partial class App : Application
                 else return;
                 args.Handled = true;
             };
+            // Before anything saves settings: saved settings are how a returning user is recognised.
+            CompleteFirstInstall(e.Args.Contains(InnoMigration.RestartSwitch));
+            if (_exiting) return; // closed while the question was open
         }
         else Prefs.Screen = "all";
         WeakPc.LimitFrameRate();
@@ -405,10 +406,11 @@ public partial class App : Application
         foreach (var dock in _docks.Values) dock.ApplyOptions();
     }
 
-    internal void ShowSettings()
+    /// <summary>Opens Settings; with <paramref name="feature"/> (a <see cref="FeaturePage"/> id) at that feature's place.</summary>
+    internal void ShowSettings(string? feature = null)
     {
         // One settings window: the full one whenever the full dock is running.
-        if (FeatureDock is { } dock) { dock.OpenFeatureSettings(); return; }
+        if (FeatureDock is { } dock) { dock.OpenFeatureSettings(feature); return; }
         if (_settings is null)
         {
             _settings = new(this);
@@ -509,7 +511,7 @@ public partial class App : Application
         _instance?.Dispose();
         base.OnExit(e);
         if (_restartRequested && AppInstallation.LaunchPath is { } executable)
-            Process.Start(new ProcessStartInfo(executable) { UseShellExecute = true, Arguments = "--restart" });
+            Relaunch(executable, message => MessageBox.Show(message, "Dockhaven", MessageBoxButton.OK, MessageBoxImage.Warning));
     }
 
     private readonly CardErrors _cardErrors = new();

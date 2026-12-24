@@ -52,7 +52,7 @@ public class SecurityHardeningTests
                 using (var writer = new StreamWriter(archive.CreateEntry("feature-settings.json").Open())) writer.Write("""{ "Theme": "Light" }""");
             Assert.Equal(1, SettingsBackup.Import(folder.FullName, zip));
             Assert.Contains("Light", File.ReadAllText(settings));
-            Assert.Contains("Dark", File.ReadAllText(Path.Combine(folder.FullName, "backup-before-restore", "feature-settings.json")));
+            Assert.Contains("Dark", File.ReadAllText(Assert.Single(Directory.GetFiles(Path.Combine(folder.FullName, "backup-before-restore"), "feature-settings.json", SearchOption.AllDirectories))));
             Assert.Empty(Directory.GetFiles(folder.FullName, "*.tmp")); // the temporary file was moved over, not left behind
         }
         finally { folder.Delete(true); }

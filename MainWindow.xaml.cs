@@ -1903,7 +1903,7 @@ public partial class MainWindow : Window
 
     private void OpenSettings_Click(object sender, RoutedEventArgs e) => OpenFeatureSettings();
 
-    internal void OpenFeatureSettings()
+    internal void OpenFeatureSettings(string? feature = null)
     {
         if (_settingsWindow is null)
         {
@@ -1913,6 +1913,7 @@ public partial class MainWindow : Window
         }
         if (_settingsWindow.WindowState == WindowState.Minimized) _settingsWindow.WindowState = WindowState.Normal;
         _settingsWindow.Activate();
+        if (feature is not null) _settingsWindow.SelectFeature(feature);
     }
 
     private void PowerSaver_Changed() => Dispatcher.BeginInvoke(() =>

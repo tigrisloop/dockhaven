@@ -173,7 +173,9 @@
                     <Grid KeyboardNavigation.TabNavigation="Local">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="164" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                         <Border Background="{DynamicResource SettingsSidebarOverlay}" BorderBrush="{DynamicResource StrokeSubtle}" BorderThickness="1" CornerRadius="16" Margin="10,10,0,10" Padding="0,10">
-                            <TabPanel IsItemsHost="True" KeyboardNavigation.TabIndex="1" KeyboardNavigation.TabNavigation="Once" />
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                                <TabPanel IsItemsHost="True" KeyboardNavigation.TabIndex="1" KeyboardNavigation.TabNavigation="Once" />
+                            </ScrollViewer>
                         </Border>
                         <ContentPresenter Grid.Column="1" ContentSource="SelectedContent" KeyboardNavigation.TabIndex="2" />
                     </Grid>

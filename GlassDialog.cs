@@ -65,6 +65,13 @@ internal sealed class GlassDialog : Window
 
     internal static (bool Startup, bool ReplaceTaskbar) InstallOptions()
     {
+        var (dialog, startup, taskbar) = BuildInstallOptions();
+        return dialog.ShowDialog() == true ? (startup.IsChecked == true, taskbar.IsChecked == true) : (false, false);
+    }
+
+    /// <summary>The first-run question, not shown yet (tests look at it without a window on screen).</summary>
+    internal static (GlassDialog Dialog, CheckBox Startup, CheckBox Taskbar) BuildInstallOptions()
+    {
         var dialog = new GlassDialog(UiText.Get("InstallOptions"), UiText.Get("InstallOptionsMessage"), true,
             UiText.Get("ClickOk"), UiText.Get("WifiCancel"));
         var panel = (StackPanel)dialog.Content;
@@ -72,7 +79,7 @@ internal sealed class GlassDialog : Window
         var taskbar = Option("InstallTaskbar");
         panel.Children.Insert(1, startup);
         panel.Children.Insert(2, taskbar);
-        return dialog.ShowDialog() == true ? (startup.IsChecked == true, taskbar.IsChecked == true) : (false, false);
+        return (dialog, startup, taskbar);
 
         static CheckBox Option(string key)
         {

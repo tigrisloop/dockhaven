@@ -147,12 +147,23 @@ internal static class SettingsBackup
             foreach (var child in array.OfType<System.Text.Json.Nodes.JsonNode>()) NoNetworkTargets(child);
     }
 
-    /// <summary>Restores a backup into <paramref name="directory"/>. The current files are first copied to a "backup-before-restore" folder.</summary>
-    public static int Import(string directory, string zipPath)
+    /// <summary>Restores a backup into <paramref name="directory"/>; see <see cref="Restore"/>.</summary>
+    public static int Import(string directory, string zipPath) => Restore(directory, Read(zipPath)).Count;
+
+    /// <summary>Restores a backup and restarts the dock. When the restart is refused the restore is undone: the dock stays open and saves as before.</summary>
+    internal static bool ImportAndRestart(string directory, string zipPath, Func<bool> restart)
+    {
+        var attempt = Restore(directory, Read(zipPath));
+        if (restart()) return true;
+        attempt.Undo();
+        return false;
+    }
+
+    /// <summary>The settings files of a backup zip, by name, as they are in it.</summary>
+    private static Dictionary<string, byte[]> Read(string zipPath)
     {
         using var zip = ZipFile.OpenRead(zipPath);
-        // Check every file is valid JSON before anything is replaced.
-        var contents = new Dictionary<string, byte[]>();
+        var files = new Dictionary<string, byte[]>();
         foreach (var name in Files)
         {
             var entry = zip.GetEntry(name);
@@ -164,22 +175,27 @@ internal static class SettingsBackup
             var bytes = new byte[(int)entry.Length];
             stream.ReadExactly(bytes);
             if (stream.ReadByte() != -1) throw new InvalidDataException("A settings file exceeds its declared size.");
+            files[name] = bytes;
+        }
+        return files;
+    }
+
+    /// <summary>
+    /// The restore itself, for a set of files of a backup by name (other names are ignored). Each one is checked and cleaned before
+    /// anything is replaced; then all are replaced or none (<see cref="RestoreAttempt"/>), and nothing saves over them.
+    /// </summary>
+    internal static RestoreAttempt Restore(string directory, IReadOnlyDictionary<string, byte[]> files)
+    {
+        // Check every file is valid JSON before anything is replaced.
+        var contents = new List<(string Name, byte[] Bytes)>();
+        foreach (var name in Files)
+        {
+            if (!files.TryGetValue(name, out var bytes)) continue;
             using var _ = JsonDocument.Parse(bytes);
             // A backup is shared between people: it must never bring a command line or a script into the dock.
-            contents[name] = name == "feature-settings.json" ? KeepLocalLyricsChoices(WithoutOutsideAccess(ShortcutPolicy.Clean(bytes)), directory) : ShortcutPolicy.Clean(bytes);
+            contents.Add((name, name == "feature-settings.json" ? KeepLocalLyricsChoices(WithoutOutsideAccess(ShortcutPolicy.Clean(bytes)), directory) : ShortcutPolicy.Clean(bytes)));
         }
         if (contents.Count == 0) throw new InvalidDataException("This file holds no Dockhaven settings.");
-        var safety = Path.Combine(directory, "backup-before-restore");
-        Directory.CreateDirectory(safety);
-        foreach (var (name, bytes) in contents)
-        {
-            var path = Path.Combine(directory, name);
-            if (File.Exists(path)) File.Copy(path, Path.Combine(safety, name), overwrite: true);
-            // Written beside the target and moved over it, so a crash or full disk never leaves a half-written settings file.
-            var temporary = path + ".restore.tmp";
-            File.WriteAllBytes(temporary, bytes);
-            File.Move(temporary, path, overwrite: true);
-        }
-        return contents.Count;
+        return RestoreAttempt.Replace(directory, contents);
     }
 }

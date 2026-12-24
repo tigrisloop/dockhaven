@@ -54,6 +54,7 @@ public partial class SettingsWindow : Window
             InitAbout();
             FillClockCity();
             FillClockStyleExamples();
+            BuildFeaturePanels();
             foreach (var (host, _) in options)
             {
                 foreach (AppOptionsPanel panel in host.Children) panel.Rebuild();
@@ -73,6 +74,7 @@ public partial class SettingsWindow : Window
         _hiddenWidgets = [];
         BuildStylePicker();
         AddRowHelp();
+        BuildFeaturePanels();
         LoadControls(_applied);
         InitWallpaperLibrary();
         InitSystemIcons();
@@ -293,6 +295,7 @@ public partial class SettingsWindow : Window
     private void Preferences_Changed(object? sender, EventArgs e)
     {
         ShowEffectPreview(); // animations or the battery saver may have changed
+        RefreshFeatures(); // these places save at once, so unapplied edits do not matter to them
         if (_reapplying) return;
         if (_applied.Language != _preferences.Current.Language)
         {
@@ -698,12 +701,20 @@ public partial class SettingsWindow : Window
         if (MessageBox.Show(this, UiText.Get("BackupRestoreAsk"), "Dockhaven", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         try
         {
-            SettingsBackup.Import(App.DataDirectory, dialog.FileName);
-            ((App)Application.Current).Restart("restart after a settings restore", "the user (restore a backup)");
+            if (!SettingsBackup.ImportAndRestart(App.DataDirectory, dialog.FileName, ((App)Application.Current).TryRestart))
+                ShowResult(UiText.Get("BackupRestartRefused"), error: true);
         }
-        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException or System.Text.Json.JsonException)
+        catch (RestoreUndoException ex)
+        {
+            ShowResult(UiText.Format("BackupUndoFailed", ex.Folder), error: true);
+        }
+        catch (Exception ex) when (ex is System.IO.InvalidDataException or System.Text.Json.JsonException)
         {
             ShowResult(UiText.Get("BackupBad"), error: true);
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            ShowResult(UiText.Get("BackupRestoreFailed"), error: true);
         }
     }
 
