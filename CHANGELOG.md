@@ -13,6 +13,7 @@
 - Clipboard history no longer misses copies made while the dock or top bar is hidden.
 - Phone link no longer cuts off a long transfer.
 - MCP no longer writes the same error to the log every two seconds when four clients are connected.
+- Every end of the dock is now written to app.log with its reason, and a run that was cut off is reported at the next start. An installer that closes the dock can start it again, and a cancelled shutdown or sign-out no longer closes it. Notes keep what was typed in the last moment before the dock closes.
 
 ## 1.2.0 (2026-12-17)
 
