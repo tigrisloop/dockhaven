@@ -179,7 +179,8 @@ public sealed class IslandWindow : Window
         _tick.Tick += (_, _) => { if (!SessionPause.Paused) { Update(); ShowLyricLine(); _cards.Tick(); } };
         SizeChanged += (_, _) => Center();
         SourceInitialized += (_, _) => NoActivate();
-        Loaded += (_, _) => { Update(); _tick.Start(); StartMedia(); NotificationFeed.Shared.Changed += Bell; Bell(); LiveActivities.Shared.Turn(true); };
+        _cards.NoCardLeft = () => _buttons.FirstOrDefault(b => b.IsVisible)?.Focus();
+        Loaded += (_, _) => { Update(); if (!_suppressed) _tick.Start(); StartMedia(); NotificationFeed.Shared.Changed += Bell; Bell(); LiveActivities.Shared.Turn(true); };
         Closed += (_, _) =>
         {
             _closed = true;

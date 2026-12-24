@@ -91,11 +91,11 @@ public partial class MainWindow
     {
         if (!_keyboardOnDock) return false;
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
-        if (key == Key.I && KeyboardToIsland()) return true;
         var buttons = DockKeyButtons();
         if (buttons.Count == 0) return false;
         var current = Keyboard.FocusedElement as Button;
         var at = current is null ? -1 : buttons.IndexOf(current);
+        if (key == Key.I && at >= 0 && KeyboardToIsland()) return true; // on a dock button only: "i" typed in a popup stays there
         if ((key == Key.Apps || key == Key.F10 && Keyboard.Modifiers == ModifierKeys.Shift) &&
             current is { ContextMenu: null } && current.DataContext is not Models.DockApp && current != TrashButton)
         {

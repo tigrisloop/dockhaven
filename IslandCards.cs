@@ -30,6 +30,9 @@ internal sealed class IslandCards : StackPanel
     private readonly TextBlock _live = new() { Width = 1, Height = 1, Opacity = 0, IsHitTestVisible = false };
     private bool _open, _keyboard;
 
+    /// <summary>The last card left while the keyboard was on it: the island takes the focus elsewhere.</summary>
+    internal Action? NoCardLeft { get; set; }
+
     internal IslandCards(LiveActivities board)
     {
         _board = board;
@@ -75,7 +78,7 @@ internal sealed class IslandCards : StackPanel
 
     private void Update()
     {
-        var focused = System.Windows.Input.Keyboard.FocusedElement as FrameworkElement;
+        var focused = _keyboard && System.Windows.Input.Keyboard.FocusedElement is FrameworkElement element && IsAncestorOf(element) ? element : null;
         var (shown, more) = _board.Top();
         foreach (var (id, card) in _views.Where(v => shown.All(c => c.Id != v.Key)).ToList())
         {
@@ -98,11 +101,14 @@ internal sealed class IslandCards : StackPanel
         _more.Visibility = more > 0 ? Visibility.Visible : Visibility.Collapsed;
         AutomationProperties.SetName(_more, UiText.Format("LiveActivitiesMore", more));
         FlowDirection = UiText.Current.FlowDirection;
-        Visibility = shown.Count > 0 || _said.Count > 0 ? Visibility.Visible : Visibility.Collapsed; // the last "ended" is still to be said
         Tick();
 
         // Moving or removing a card drops the keyboard focus: put it back, or on the first card when its card is gone.
-        if (_keyboard && focused is not null && !focused.IsKeyboardFocused && !focused.Focus()) FocusFirst();
+        if (focused is not null)
+        {
+            if (IsAncestorOf(focused)) focused.Focus();
+            else if (!FocusFirst()) NoCardLeft?.Invoke();
+        }
 
         var news = LiveActivities.News(_said, _board.Cards);
         if (news.Count > 0) ScreenReader.Announce(_live, string.Join(". ", news), polite: true);
@@ -190,8 +196,12 @@ internal sealed class IslandCards : StackPanel
             AutomationProperties.SetName(this, _time.Text.Length == 0 ? _card.Title : _card.Title + ", " + _time.Text);
         }
 
-        /// <summary>"Glyph…" icons are filled shapes, the others are drawn with a line.</summary>
-        private static FrameworkElement Picture(string key, double size) =>
-            key.StartsWith("Glyph", StringComparison.Ordinal) ? Ui.Glyph(key, size, Brushes.White, null) : Ui.Icon(key, size + 1, Brushes.White, null);
+        /// <summary>"Glyph…" icons are filled shapes, the others are drawn with a line. Neither is mirrored in Arabic.</summary>
+        private static FrameworkElement Picture(string key, double size)
+        {
+            var picture = key.StartsWith("Glyph", StringComparison.Ordinal) ? Ui.Glyph(key, size, Brushes.White, null) : Ui.Icon(key, size + 1, Brushes.White, null);
+            picture.FlowDirection = FlowDirection.LeftToRight;
+            return picture;
+        }
     }
 }

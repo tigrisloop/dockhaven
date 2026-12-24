@@ -128,6 +128,25 @@ public sealed class LiveActivitiesTests : IDisposable
     }
 
     [Fact]
+    public void TheRealAlarmRings() => Sta.Run(() =>
+    {
+        var frame = new System.Windows.Threading.DispatcherFrame();
+        var limit = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+        limit.Tick += (_, _) => frame.Continue = false;
+        limit.Start();
+        var rang = false;
+        var countdown = Countdowns.Get("real", TimeSpan.FromMilliseconds(50), () => { rang = true; frame.Continue = false; });
+        countdown.Start();
+
+        System.Windows.Threading.Dispatcher.PushFrame(frame);
+
+        limit.Stop();
+        Assert.True(rang);
+        Assert.False(countdown.Started);
+        System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown();
+    });
+
+    [Fact]
     public void AnAlarmThatComesTooSoonDoesNotRing()
     {
         var rang = 0;
