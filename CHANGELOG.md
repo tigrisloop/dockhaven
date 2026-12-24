@@ -8,6 +8,11 @@
 - A new install is asked once whether Dockhaven starts at sign-in and replaces the Windows taskbar. 1.2.0 never showed the question.
 - The clipboard widget also skips items that a program keeps out of the Windows clipboard history, such as passwords from some password managers.
 - Online calendar events show on the right day and hour, across time zones and clock changes. Cancelled dates of a repeating event no longer show, and rules such as "last Friday of the month" work.
+- End process no longer closes apps that were started from the program, such as apps opened from File Explorer or a terminal.
+- A voice memo is saved before Dockhaven closes or Windows signs out, and no update restarts Dockhaven while recording.
+- Clipboard history no longer misses copies made while the dock or top bar is hidden.
+- Phone link no longer cuts off a long transfer.
+- MCP no longer writes the same error to the log every two seconds when four clients are connected.
 
 ## 1.2.0 (2026-12-17)
 

@@ -37,3 +37,4 @@
 - 2026-12-23: S4: settings places, see settings-features.md: one method and one record per feature.
 - 2026-12-24: X05: winget manifest of 1.2.0 has the published checksum; docs/WINGET.md describes the Velopack setup and the open 1.1.x update test.
 - 2026-12-24: X19: calendar feed series are expanded in the event's own time zone; cancelled dates, BYSETPOS and BYDAY with BYMONTHDAY are read; see calendar-feed.md.
+- 2026-12-24: X20: End process ends only the program's own processes; voice memo saved on exit; clipboard history listens instead of polling; phone link stays open during transfers; MCP pipe error logged once.
