@@ -9,31 +9,24 @@ namespace Dockhaven.Services.Notifications;
 internal sealed class FoxmailAlerts : IDisposable
 {
     internal static FoxmailAlerts Shared { get; } = new();
-    private readonly WinEventProc _callback;
-    private nint _hook;
+    private IDisposable? _shown;
     private long _lastAlert = -1000;
 
-    private FoxmailAlerts() => _callback = OnWindowShown;
+    private FoxmailAlerts() { }
 
     internal event Action<string>? Arrived;
 
-    internal void Start()
-    {
-        const uint objectShow = 0x8002, skipOwnProcess = 2;
-        if (_hook == 0)
-            _hook = SetWinEventHook(objectShow, objectShow, 0, _callback, 0, 0, skipOwnProcess);
-    }
+    internal void Start() => _shown ??= WindowEvents.Shared.Listen(WindowEvents.Show, WindowEvents.Show, OnWindowShown);
 
     public void Dispose()
     {
-        if (_hook == 0) return;
-        UnhookWinEvent(_hook);
-        _hook = 0;
+        _shown?.Dispose();
+        _shown = null;
     }
 
-    private void OnWindowShown(nint hook, uint change, nint window, int objectId, int childId, uint thread, uint time)
+    private void OnWindowShown(WindowEvent shown)
     {
-        if (window == 0 || objectId != 0 || childId != 0) return;
+        var window = shown.Window;
         var name = new StringBuilder(64);
         if (GetClassName(window, name, name.Capacity) == 0 || name.ToString() != "TNewMailNotifier.UnicodeClass") return;
         GetWindowThreadProcessId(window, out var pid);
@@ -47,7 +40,7 @@ internal sealed class FoxmailAlerts : IDisposable
             _lastAlert = now;
             System.Windows.Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
             {
-                if (_hook != 0) Arrived?.Invoke(path);
+                if (_shown is not null) Arrived?.Invoke(path);
             });
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
@@ -56,9 +49,6 @@ internal sealed class FoxmailAlerts : IDisposable
         }
     }
 
-    private delegate void WinEventProc(nint hook, uint change, nint window, int objectId, int childId, uint thread, uint time);
-    [DllImport("user32.dll")] private static extern nint SetWinEventHook(uint min, uint max, nint module, WinEventProc callback, uint pid, uint thread, uint flags);
-    [DllImport("user32.dll")] private static extern bool UnhookWinEvent(nint hook);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(nint window, StringBuilder name, int size);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint window, out uint pid);
 }
