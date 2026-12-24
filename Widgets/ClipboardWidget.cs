@@ -4,7 +4,6 @@ using System.IO;
 using System.Windows.Media.Imaging;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Threading;
 using Dockhaven.Models;
 using Dockhaven.Services;
 
@@ -41,12 +40,16 @@ public sealed class ClipboardWidget : DockWidget
     private readonly StackPanel _list = new();
     private readonly StackPanel _card = new();
     private readonly TextBox _filter = new();
-    // shortcut: polls the clipboard sequence number twice a second instead of a clipboard-format listener; switch if it ever shows in CPU use.
-    private readonly DispatcherTimer _timer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(500) };
+    private readonly Func<Action, IDisposable> _listen;
+    private IDisposable? _listening; // only while the widget is on
     private uint _sequence;
 
-    public ClipboardWidget()
+    public ClipboardWidget() : this(changed => new ClipboardListener(changed)) { }
+
+    /// <summary>The source of "the clipboard changed" is given, so a test need not listen to the real one.</summary>
+    internal ClipboardWidget(Func<Action, IDisposable> listen)
     {
+        _listen = listen;
         var icon = Ui.Icon("IconClipboard", 15);
         icon.Margin = new Thickness(0, 0, 9, 0);
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -88,9 +91,16 @@ public sealed class ClipboardWidget : DockWidget
         _card.Children.Add(apply);
         _list.Margin = new Thickness(0, 2, 0, 0);
         _card.Children.Add(Ui.FadingScroller(_list, 340));
-        _timer.Tick += (_, _) => Poll();
-        UiText.Current.PropertyChanged += (_, _) => Render();
+        UiText.Current.PropertyChanged += OnLanguageChanged;
         Render();
+    }
+
+    private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => Render();
+
+    public override void Dispose()
+    {
+        UiText.Current.PropertyChanged -= OnLanguageChanged; // the language object outlives every widget
+        base.Dispose();
     }
 
     public override string Id => WidgetIds.Clipboard;
@@ -100,23 +110,21 @@ public sealed class ClipboardWidget : DockWidget
 
     public override void Start()
     {
-        _sequence = GetClipboardSequenceNumber();
-        _timer.Start();
+        if (_listening is not null) return;
+        _sequence = GetClipboardSequenceNumber(); // what was copied while the widget was off stays out
+        _listening = _listen(Read);
     }
 
     public override void Stop()
     {
-        _timer.Stop();
+        _listening?.Dispose();
+        _listening = null;
         _popup.Close();
     }
 
-    public override void SetLive(bool live)
-    {
-        if (live) _timer.Start();
-        else _timer.Stop();
-    }
+    // SetLive is not overridden on purpose: copies made while the dock or top bar is hidden belong in the history too.
 
-    private void Poll()
+    private void Read()
     {
         var sequence = GetClipboardSequenceNumber();
         if (sequence == _sequence) return;
@@ -127,7 +135,7 @@ public sealed class ClipboardWidget : DockWidget
             if (Clipboard.ContainsText())
             {
                 var text = Clipboard.GetText();
-                if (GetClipboardSequenceNumber() != sequence) return; // replaced since the check: the next tick checks and reads the new content
+                if (GetClipboardSequenceNumber() != sequence) return; // replaced since the check: its own notice checks and reads the new content
                 if (!string.IsNullOrWhiteSpace(text) && text.Length <= MaxLength) Add(new Clip(text));
                 return;
             }
