@@ -13,15 +13,13 @@ internal sealed class WindowPlacement(App app) : IDisposable
     private readonly Dictionary<nint, (string Display, Int32Rect Area, uint Pid)> _disconnected = [];
     private readonly HashSet<nint> _seen = [];
     private Display[] _displays = [];
-    private WinEvent? _moved;
-    private nint _hook;
+    private IDisposable? _moved;
 
     internal void Initialize()
     {
         _displays = Displays.Read();
         foreach (var window in app.Tracker.Snapshot) Remember(window.Handle);
-        _moved = (_, _, window, _, _, _, _) => Remember(window);
-        _hook = SetWinEventHook(0x000B, 0x000B, 0, _moved, 0, 0, 2);
+        _moved = WindowEvents.Shared.Listen(WindowEvents.MoveSizeEnd, WindowEvents.MoveSizeEnd, moved => Remember(moved.Window));
     }
 
     internal void TrackWindows(IReadOnlyList<TrackedWindow> windows)
@@ -183,10 +181,7 @@ internal sealed class WindowPlacement(App app) : IDisposable
     /// <summary>A per-app rule was changed from a menu: docks look at their running apps and the dock's auto-hide again.</summary>
     internal event Action? RulesChanged;
 
-    public void Dispose() { if (_hook != 0) UnhookWinEvent(_hook); }
-    private delegate void WinEvent(nint hook, uint kind, nint window, int obj, int child, uint thread, uint time);
-    [DllImport("user32.dll")] private static extern nint SetWinEventHook(uint from, uint to, nint module, WinEvent callback, uint pid, uint thread, uint flags);
-    [DllImport("user32.dll")] private static extern bool UnhookWinEvent(nint hook);
+    public void Dispose() => _moved?.Dispose();
     [DllImport("user32.dll")] internal static extern bool IsZoomed(nint window);
     [DllImport("user32.dll")] internal static extern bool IsWindow(nint window);
     internal static void Restore(nint window) => ShowWindowAsync(window, 9);
