@@ -28,7 +28,11 @@ internal static class Recovery
             if (args.Length == 1 && args[0] == "--restore-taskbar") // used by the uninstaller: no window
             {
                 if (AnotherCopyIsRunning()) return 0;
-                using (var guard = StopDock()) RestoreTaskbar();
+                using (var guard = StopDock())
+                {
+                    RestoreWindows(Path.Combine(DataDir, "window-places.txt"));
+                    RestoreTaskbar();
+                }
                 return 0;
             }
             var exe = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Dockhaven.exe");
@@ -48,6 +52,7 @@ internal static class Recovery
                     throw new InvalidDataException(T("The backup is not a Dockhaven executable.", "ملف النسخة الاحتياطية غير صالح."));
                 using (var guard = StopDock())
                 {
+                    RestoreWindows(Path.Combine(DataDir, "window-places.txt"));
                     RestoreTaskbar();
                     if (choice == DialogResult.Retry) Swap(exe, old);
                 }
@@ -146,6 +151,78 @@ internal static class Recovery
         if ((SHAppBarMessage(4, ref data).ToUInt64() & 3) != state) throw new IOException(T("Windows could not restore the saved taskbar settings.", "تعذّرت استعادة إعدادات شريط المهام."));
         File.Delete(journal);
     }
+
+    // The windows Dockhaven moved, as Services/WindowMover.cs writes them, one per line: handle, program start, movers, last mover,
+    // maximized, then the window rectangle and the restore rectangle (x y width height each).
+    static void RestoreWindows(string journal)
+    {
+        try
+        {
+            if (!File.Exists(journal)) return;
+            var left = new System.Collections.Generic.List<string>();
+            var previous = SetThreadDpiAwarenessContext(new IntPtr(-4)); // the saved places are in real pixels
+            try
+            {
+                foreach (var line in File.ReadAllLines(journal))
+                    if (!PutWindowBack(line)) left.Add(line);
+            }
+            finally { SetThreadDpiAwarenessContext(previous); }
+            if (left.Count == 0) File.Delete(journal); else File.WriteAllLines(journal, left.ToArray());
+        }
+        catch (IOException) { } // the taskbar is still to be restored
+        catch (UnauthorizedAccessException) { }
+    }
+
+    // False: the window is there but cannot be moved now, so its line is kept.
+    static bool PutWindowBack(string line)
+    {
+        var parts = line.Split(' ');
+        var v = new long[13];
+        if (parts.Length != v.Length) return true;
+        for (var i = 0; i < v.Length; i++)
+            if (!long.TryParse(parts[i], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out v[i])) return true;
+        var window = new IntPtr(v[0]);
+        if (!IsWindow(window) || Started(window) != v[1]) return true; // gone, or the handle is another window's now
+        if (!IsWindowVisible(window) || IsHungAppWindow(window)) return false;
+        var maximized = v[4] == 1;
+        var minimized = IsIconic(window);
+        if (maximized || minimized || IsZoomed(window))
+        {
+            var place = new Placement
+            {
+                Length = Marshal.SizeOf(typeof(Placement)), Flags = minimized && maximized ? 2 : 0, Show = minimized ? 7 : maximized ? 3 : 4,
+                Left = (int)v[9], Top = (int)v[10], Right = (int)(v[9] + v[11]), Bottom = (int)(v[10] + v[12])
+            };
+            if (!SetWindowPlacement(window, ref place)) return false;
+            if (maximized || minimized) return true;
+        }
+        // Twice: a window that crosses to a display with another scale resizes itself on the way.
+        return SetWindowPos(window, IntPtr.Zero, (int)v[5], (int)v[6], (int)v[7], (int)v[8], 0x0014)
+            && SetWindowPos(window, IntPtr.Zero, (int)v[5], (int)v[6], (int)v[7], (int)v[8], 0x0014);
+    }
+
+    static long Started(IntPtr window)
+    {
+        uint pid;
+        GetWindowThreadProcessId(window, out pid);
+        var process = OpenProcess(0x1000, false, pid);
+        if (process == IntPtr.Zero) return 0;
+        long created, exited, kernel, user;
+        try { return GetProcessTimes(process, out created, out exited, out kernel, out user) ? created : 0; }
+        finally { CloseHandle(process); }
+    }
+
+    [StructLayout(LayoutKind.Sequential)] struct Placement { public int Length, Flags, Show, MinX, MinY, MaxX, MaxY, Left, Top, Right, Bottom; }
+    [DllImport("user32")] static extern bool IsWindow(IntPtr hwnd);
+    [DllImport("user32")] static extern bool IsIconic(IntPtr hwnd);
+    [DllImport("user32")] static extern bool IsZoomed(IntPtr hwnd);
+    [DllImport("user32")] static extern bool IsHungAppWindow(IntPtr hwnd);
+    [DllImport("user32")] static extern bool SetWindowPlacement(IntPtr hwnd, ref Placement placement);
+    [DllImport("user32")] static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int width, int height, uint flags);
+    [DllImport("user32")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+    [DllImport("kernel32")] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+    [DllImport("kernel32")] static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32")] static extern bool GetProcessTimes(IntPtr process, out long created, out long exited, out long kernel, out long user);
 
     static void SelfCheck()
     {
