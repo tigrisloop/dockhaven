@@ -70,7 +70,7 @@ internal sealed class QuickSearchStrip : Border, IDisposable
         Dispatcher.BeginInvoke(() =>
         {
             var report = WeatherRefresh.Shared.Report;
-            _weather.Text = report is null ? "" : $"{report.City}  {Math.Round(report.Temperature)}°  {WeatherService.Describe(report.Code)}";
+            _weather.Text = report is null ? "" : $"{report.City}  {RegionUnits.Degrees(report.Temperature, RegionUnits.IsFahrenheit(Options.TemperatureUnit))}  {WeatherService.Describe(report.Code)}";
         });
     }
 

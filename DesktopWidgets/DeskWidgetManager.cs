@@ -166,7 +166,7 @@ internal sealed class DeskWidgetManager : IDisposable
 
     public void SettingsChanged()
     {
-        WeatherHub.Instance.CityMayHaveChanged();
+        WeatherHub.Instance.SettingsMayHaveChanged();
         CalendarHub.Instance.UrlMayHaveChanged();
         foreach (var window in _windows) window.Widget.SettingsChanged();
         _gallery?.SettingsChanged();

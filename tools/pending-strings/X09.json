@@ -1,0 +1,6 @@
+{
+  "UnitsAuto": { "tr": "Otomatik (Windows bölgesine göre)", "en": "Automatic (follow the Windows region)", "ar": "تلقائي (حسب منطقة Windows)" },
+  "UnitsCelsius": { "tr": "Santigrat (°C)", "en": "Celsius (°C)", "ar": "مئوية (°C)" },
+  "UnitsFahrenheit": { "tr": "Fahrenheit (°F)", "en": "Fahrenheit (°F)", "ar": "فهرنهايت (°F)" },
+  "UnitsHelp": { "tr": "Her yerde kullanılır: hava durumu araç takımları, Bekleme ekranı ve Hızlı Arama.", "en": "Used everywhere: the weather widgets, Standby and Quick Search.", "ar": "تُستخدم في كل مكان: أدوات الطقس ووضع الاستعداد والبحث السريع." }
+}
