@@ -53,7 +53,8 @@ public partial class App
             _exiting = true;
             var dock = _featureDock;
             dock?.Close();
-            if (_featureDock is not null) { _exiting = false; return; }
+            const string why = "moving to the new installation", askedBy = "the one-time migration from the old installer";
+            if (_featureDock is not null) { Exits?.StaysOpen(why, askedBy); _exiting = false; return; }
             try
             {
                 InnoMigration.SavePendingMigration(action, oldExe);
@@ -69,7 +70,7 @@ public partial class App
                 if (dock is not null) SyncDisplays();
                 throw;
             }
-            Shutdown();
+            ShutDownFor(why, askedBy, "yes, the new copy is already started");
         }
         catch (Exception ex) when (IsMigrationFailure(ex)) { ReportMigrationFailure(ex, owner); }
         finally { _checkingUpdate = false; }

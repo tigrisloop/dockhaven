@@ -31,7 +31,7 @@ public partial class App
             return false;
         }
 
-        Restart();
+        Restart("restart after a settings reset", "the user (reset settings)");
         if (_restartRequested) return true;
 
         // A taskbar restore error can cancel a restart.

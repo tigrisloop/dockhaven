@@ -10,6 +10,7 @@ using Xunit;
 namespace Dockhaven.Tests;
 
 /// <summary>The 2026-12-21 security and rules follow-up: paths from settings files, the backup scrub, banners, updates and voice memos.</summary>
+[Collection("UiText")] // reads texts, and shares drink-counts.json with DrinkCountsTests
 public class FixesSecurityTests
 {
     private const char Back = '\\';

@@ -342,7 +342,6 @@ internal sealed class DeskWidgetManager : IDisposable
         _saveTimer.Stop();
         _recreateTimer.Stop();
         _wallpaperTimer.Stop();
-        DeskStore.Save(_layout);
         _gallery?.Close();
         foreach (var window in _windows.ToList())
         {
@@ -350,5 +349,7 @@ internal sealed class DeskWidgetManager : IDisposable
             window.Close();
         }
         _windows.Clear();
+        // After the windows: a sticky note hands over what was typed last when it closes.
+        DeskStore.Save(_layout);
     }
 }

@@ -177,23 +177,26 @@ public partial class App : Application
             {
                 _instance?.Dispose(); // let go before any message: a second copy waiting for its OK kept the dock from starting again
                 _instance = null;
+                // A second copy used to quit without a word, which looks like a crash. Say why (the copy that is already running keeps going).
+                AppLog.Write($"Dockhaven was already running, so a second copy{(e.Args.Contains("--restart") ? " (a restart)" : "")} stopped at once; the running dock goes on.");
                 if (e.Args.Length == 0)
                 {
-                    // A second copy used to quit without a word, which looks like a crash. Say why (the copy that is already running keeps going).
-                    AppLog.Write("A second copy was started while Dockhaven is already running; it closed itself.");
                     MessageBox.Show("Dockhaven is already running.\nدوكهافن قيد التشغيل بالفعل.\nDockhaven zaten çalışıyor.", "Dockhaven", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 Shutdown(); return;
             }
             _recoveryExit = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Dockhaven.Recovery.Exit");
             _recoveryListener = ThreadPool.RegisterWaitForSingleObject(_recoveryExit,
-                (_, _) => { AppLog.Write("Exit requested by Dockhaven Recovery."); Dispatcher.BeginInvoke(ExitDock); }, null, Timeout.Infinite, false);
+                (_, _) => Dispatcher.BeginInvoke(() => ExitDock("Dockhaven Recovery asked it to close",
+                    "Dockhaven Recovery (its button, or an uninstaller, installer or script running it with --restore-taskbar)")), null, Timeout.Infinite, false);
+            StartExitRecord();
             Prefs = Preferences.Read();
             TaskbarReplacementSession.RestoreAfterCrash();
             AppDomain.CurrentDomain.UnhandledException += (_, args) =>
             {
                 if (!args.IsTerminating) return;
-                AppLog.Write("Dockhaven is closing because of an unhandled error: " + args.ExceptionObject);
+                Exits?.Closing($"an unhandled {args.ExceptionObject.GetType().Name}", "Dockhaven itself (a crash)", "no");
+                AppLog.Write("Unhandled error: " + args.ExceptionObject);
                 if (args.ExceptionObject is Exception exception) DiagnosticReport.Capture(exception);
                 TaskbarReplacementSession.RestoreAfterCrash();
             };
@@ -468,9 +471,11 @@ public partial class App : Application
         SyncCompactNotifications();
     }
 
+    /// <summary>WPF's own path, at the question and not at the end. The dock only takes it when <see cref="SessionEndWatch"/> found no window.</summary>
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
     {
         _exiting = true;
+        LogSessionEnd(e.ReasonSessionEnding);
         _featureDock?.RestoreWindowsTaskbar(); // first: Windows may end the program while the memo is still being written
         Services.VoiceRecorder.SaveBeforeExit(Services.VoiceRecorder.SessionEndLimit);
         base.OnSessionEnding(e);
@@ -478,7 +483,8 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        if (!Smoke) AppLog.Write($"Dockhaven is closing (exit code {e.ApplicationExitCode}{(_restartRequested ? ", restart requested" : "")}).");
+        LogExit(e.ApplicationExitCode);
+        _sessionEnd?.Dispose();
         _startKey?.Dispose();
         KeepAwake.Stop(notify: false);
         _sunTheme?.Dispose();
@@ -508,6 +514,7 @@ public partial class App : Application
         base.OnExit(e);
         if (_restartRequested && AppInstallation.LaunchPath is { } executable)
             Relaunch(executable, message => MessageBox.Show(message, "Dockhaven", MessageBoxButton.OK, MessageBoxImage.Warning));
+        LeaveAfterSessionEnd();
     }
 
     private readonly CardErrors _cardErrors = new();

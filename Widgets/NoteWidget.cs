@@ -57,7 +57,7 @@ public sealed class NoteWidget : DockWidget
         var hint = Ui.Text(UiText.Get("NoteSavedHint"), 10.5, brushKey: "TextSecondary");
         hint.Margin = new Thickness(0, 6, 0, 0);
         _card.Children.Add(hint);
-        UiText.Current.PropertyChanged += (_, _) => Render(Current.Note ?? "");
+        UiText.Current.PropertyChanged += LanguageChanged;
         Render("");
     }
 
@@ -65,7 +65,20 @@ public sealed class NoteWidget : DockWidget
     public override FrameworkElement View => _tile;
     public override bool IsPopupOpen => _popup.IsOpen;
     public override void ClosePopup() => _popup.Close();
-    public override void Stop() => _popup.Close();
+    public override void Stop()
+    {
+        // The card's own closing comes too late, or not at all, when the dock ends.
+        if (_save.IsEnabled) Flush();
+        _popup.Close();
+    }
+
+    public override void Dispose()
+    {
+        UiText.Current.PropertyChanged -= LanguageChanged;
+        base.Dispose();
+    }
+
+    private void LanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => Render(Current.Note ?? "");
 
     public override void ApplySettings(WidgetSettings settings)
     {
