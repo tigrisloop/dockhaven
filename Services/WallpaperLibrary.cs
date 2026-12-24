@@ -70,7 +70,7 @@ internal sealed class WallpaperLibraryData
 /// <summary>
 /// The wallpaper library: the videos the user imported, favorites, recently used, one choice per display and playlists.
 /// All the rules live here (pure, tested); <see cref="Save"/> writes the file and <see cref="Load"/> reads it back,
-/// keeping a damaged file aside instead of throwing it away.
+/// keeping a copy of a damaged file and never saving over one that could not be read.
 /// </summary>
 internal sealed class WallpaperLibrary
 {
@@ -110,7 +110,8 @@ internal sealed class WallpaperLibrary
         if (!File.Exists(file)) return library;
         try
         {
-            library.Data = JsonSerializer.Deserialize<WallpaperLibraryData>(File.ReadAllText(file), Json) ?? new();
+            if (JsonSerializer.Deserialize<WallpaperLibraryData>(File.ReadAllText(file), Json) is { } data) library.Data = data;
+            else UnreadableFile.Keep(file);
             if (library.Data.Version > CurrentVersion) KeepNewerFile(file, library.Data.Version);
             library.Clean();
         }
@@ -118,7 +119,7 @@ internal sealed class WallpaperLibrary
         {
             library.LoadError = ex.Message;
             library.Data = new();
-            try { File.Copy(file, file + ".unreadable", overwrite: true); } catch (Exception copy) when (copy is IOException or UnauthorizedAccessException) { }
+            UnreadableFile.Keep(file, ex);
             AppLog.Write("Wallpaper library could not be read: " + ex.Message);
         }
         return library;
@@ -220,6 +221,8 @@ internal sealed class WallpaperLibrary
     /// <summary>Writes the file (to a temporary file first, so a crash never leaves half a library). Returns an error text or null.</summary>
     internal string? Save()
     {
+        if (UnreadableFile.Holds(_file)) return LoadError ?? "Wallpaper library could not be read.";
+        if (RestoredFiles.Keeps(_file)) return null;   // the restored file is what the next start reads
         try
         {
             var folder = System.IO.Path.GetDirectoryName(_file);

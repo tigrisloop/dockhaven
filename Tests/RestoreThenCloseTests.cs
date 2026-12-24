@@ -16,7 +16,10 @@ public class RestoreThenCloseTests
         ["settings.json"] = """{ "Size": 58 }""",
         ["feature-settings.json"] = """{ "Theme": "Light" }""",
         ["desktop-widgets.json"] = """{ "Initialized": true, "Items": [ { "Id": "widget-from-backup", "Kind": "analog", "Size": "Small" } ] }""",
-        ["launchpad.json"] = """{ "Items": [ { "App": "app-from-backup" } ] }"""
+        ["launchpad.json"] = """{ "Items": [ { "App": "app-from-backup" } ] }""",
+        ["hidden-apps.json"] = """[ "hidden-from-backup" ]""",
+        ["app-categories.json"] = """{ "shelved-from-backup": "Games" }""",
+        ["wallpaper-library.json"] = """{ "Version": 1, "Videos": [ { "Id": "v", "Path": "C:\\videos\\video-from-backup.mp4" } ] }"""
     };
 
     /// <summary>What shows that a file holds the backup's content and not what was there before.</summary>
@@ -25,7 +28,10 @@ public class RestoreThenCloseTests
         ["settings.json"] = "58",
         ["feature-settings.json"] = "Light",
         ["desktop-widgets.json"] = "widget-from-backup",
-        ["launchpad.json"] = "app-from-backup"
+        ["launchpad.json"] = "app-from-backup",
+        ["hidden-apps.json"] = "hidden-from-backup",
+        ["app-categories.json"] = "shelved-from-backup",
+        ["wallpaper-library.json"] = "video-from-backup"
     };
 
     [Fact]
@@ -38,7 +44,7 @@ public class RestoreThenCloseTests
     });
 
     [Fact]
-    public void ClosingAfterARestoreLeavesAllFourRestoredFilesAsTheyAre() => Run(Backup.Keys, manager =>
+    public void ClosingAfterARestoreLeavesAllRestoredFilesAsTheyAre() => Run(Backup.Keys, manager =>
     {
         // A file added to the backup must be added here too, and its saver must ask RestoredFiles first.
         Assert.Equal(SettingsBackup.Files.Order(), Backup.Keys.Order());
@@ -70,6 +76,7 @@ public class RestoreThenCloseTests
         {
             RestoredFiles.Clear();
             foreach (var name in Backup.Keys) File.Delete(Full(name));
+            AppCategories.UseForTests(null);
             File.Delete(Full("backup.zip"));
             if (Directory.Exists(Full("backup-before-restore"))) Directory.Delete(Full("backup-before-restore"), true);
         }
@@ -189,6 +196,10 @@ public class RestoreThenCloseTests
         new Preferences().Save();
         Assert.Null(new DockSettingsStore().Save(new DockSettings()));
         LaunchStore.Save([new LaunchEntry { App = "old" }]);
+        new HiddenApps(Full("hidden-apps.json")).Set("old", true);
+        AppCategories.UseForTests(null);   // read again, as a saver in the closing dock would hold it
+        AppCategories.Choose("old", "Media");
+        WallpaperLibrary.Load(Full("wallpaper-library.json")).Save();
     }
 
     private static void Pump(TimeSpan time)

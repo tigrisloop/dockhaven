@@ -70,18 +70,25 @@ internal static class AppCategories
 
     private static Dictionary<string, string>? _choices;
 
-    private static string FilePath => Path.Combine(Dockhaven.App.DataDirectory, "app-categories.json");
+    private static string? _testFile;
+    private static string FilePath => _testFile ?? Path.Combine(Dockhaven.App.DataDirectory, "app-categories.json");
+
+    /// <summary>Lets a test use its own file instead of the user's; null goes back.</summary>
+    internal static void UseForTests(string? file) => (_testFile, _choices) = (file, null);
 
     private static Dictionary<string, string> Choices()
     {
         if (_choices is not null) return _choices;
+        _choices = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         try
         {
-            if (File.Exists(FilePath) && JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(FilePath)) is { } saved)
-                return _choices = new Dictionary<string, string>(saved, StringComparer.OrdinalIgnoreCase);
+            if (!File.Exists(FilePath)) return _choices;
+            if (JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(FilePath)) is { } saved)
+                foreach (var (id, category) in saved) _choices[id] = category;   // ids that differ only in case are one app
+            else UnreadableFile.Keep(FilePath);
         }
-        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { }
-        return _choices = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { UnreadableFile.Keep(FilePath, ex); }
+        return _choices;
     }
 
     /// <summary>Puts an app on a shelf by hand (null: back to the guess).</summary>
@@ -90,6 +97,7 @@ internal static class AppCategories
         var choices = Choices();
         if (category is null) choices.Remove(appId);
         else choices[appId] = category;
+        if (RestoredFiles.Keeps(FilePath) || UnreadableFile.Holds(FilePath)) return;
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);

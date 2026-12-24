@@ -1,6 +1,9 @@
 using System.IO;
 using System.IO.Compression;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using Dockhaven.Models;
 
 namespace Dockhaven.Services;
 
@@ -8,7 +11,8 @@ namespace Dockhaven.Services;
 internal static class SettingsBackup
 {
     /// <summary>The only files a backup holds (and the only names a restore accepts).</summary>
-    internal static readonly string[] Files = ["settings.json", "feature-settings.json", "desktop-widgets.json", "launchpad.json"];
+    internal static readonly string[] Files = ["settings.json", "feature-settings.json", "desktop-widgets.json", "launchpad.json",
+        "hidden-apps.json", "app-categories.json", "wallpaper-library.json"];
 
     public static int Export(string directory, string zipPath)
     {
@@ -20,7 +24,7 @@ internal static class SettingsBackup
             if (!File.Exists(path)) continue;
             // The files can be open in the dock at this moment; reading with sharing avoids a lock error.
             using var source = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            prepared.Add((name, WithoutPrivate(source, name)));
+            prepared.Add((name, Exported(source, name)));
         }
         if (File.Exists(zipPath)) File.Delete(zipPath);
         using var zip = ZipFile.Open(zipPath, ZipArchiveMode.Create);
@@ -31,6 +35,34 @@ internal static class SettingsBackup
         }
         return prepared.Count;
     }
+
+    /// <summary>What a backup holds of one file.</summary>
+    private static byte[] Exported(Stream source, string fileName)
+    {
+        if (!IsAppList(fileName)) return WithoutPrivate(source, fileName);
+        using var memory = new MemoryStream();
+        source.CopyTo(memory);
+        try { return AppList(fileName, memory.ToArray(), exporting: true); }
+        catch (Exception ex) when (ex is JsonException or ArgumentException) { throw new InvalidDataException(fileName + " could not be read safely.", ex); }
+    }
+
+    /// <summary>
+    /// What a restore lets through of one file of a backup. <paramref name="mine"/> is this PC's file: where a path is refused,
+    /// what this PC has in the same place goes in instead.
+    /// </summary>
+    private static byte[] Cleaned(string fileName, byte[] bytes, JsonNode? mine = null)
+    {
+        var cleaned = IsAppList(fileName) ? AppList(fileName, bytes, exporting: false)
+            : fileName == "feature-settings.json" ? WithoutOutsideAccess(ShortcutPolicy.Clean(bytes))
+            : ShortcutPolicy.Clean(bytes);
+        if (Parse(fileName, cleaned) is not { } node) return cleaned;
+        RefuseNetworkPaths(node, mine);
+        return Bytes(node);
+    }
+
+    /// <summary>The wallpaper library reads its names without case, so it is parsed that way too: a name given twice then throws.</summary>
+    private static JsonNode? Parse(string fileName, byte[] bytes) => JsonNode.Parse(bytes,
+        new JsonNodeOptions { PropertyNameCaseInsensitive = fileName == "wallpaper-library.json" });
 
     /// <summary>
     /// A backup is often shared, so what is personal stays on this PC: the note text, the private calendar link, the recordings
@@ -91,8 +123,88 @@ internal static class SettingsBackup
         if (System.Text.Json.Nodes.JsonNode.Parse(bytes) is not System.Text.Json.Nodes.JsonObject root) return bytes;
         foreach (var key in root.Select(p => p.Key).ToList())
             if (key.Equals("Mcp", StringComparison.OrdinalIgnoreCase) || key.Equals("AskAi", StringComparison.OrdinalIgnoreCase)) root.Remove(key);
-        NoNetworkTargets(root);
+        NoChosenPlaces(root);
         return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+    }
+
+    /// <summary>The recordings folder and the calendar link decide where the microphone audio goes and what the dock fetches: a restore never takes them from a backup.</summary>
+    private static void NoChosenPlaces(System.Text.Json.Nodes.JsonNode node)
+    {
+        if (node is System.Text.Json.Nodes.JsonObject obj)
+        {
+            foreach (var key in obj.Select(p => p.Key).ToList())
+            {
+                if (key.Equals("MemoFolder", StringComparison.OrdinalIgnoreCase) || key.Equals("CalendarFeedUrl", StringComparison.OrdinalIgnoreCase)) obj[key] = null;
+                else if (obj[key] is { } child) NoChosenPlaces(child);
+            }
+        }
+        else if (node is System.Text.Json.Nodes.JsonArray array)
+            foreach (var child in array.OfType<System.Text.Json.Nodes.JsonNode>()) NoChosenPlaces(child);
+    }
+
+    /// <summary>
+    /// A backup somebody else made must not point the dock at a server: opening or only probing such a path contacts it and offers
+    /// this user's sign-in hash. The rule is for every text value of every file, whatever its name. Where this PC has a value in the
+    /// same place it goes in, else the value is dropped and the default applies.
+    /// </summary>
+    private static void RefuseNetworkPaths(JsonNode node, JsonNode? mine)
+    {
+        if (node is JsonObject obj)
+        {
+            foreach (var key in obj.Select(p => p.Key).ToList())
+            {
+                var own = (mine as JsonObject)?[key];
+                if (Text(obj[key]) is { } text)
+                {
+                    var safe = Safe(key, text, Text(own));
+                    if (safe == text) continue;
+                    if (safe is not null) obj[key] = safe;
+                    else if (own is not null) obj[key] = own.DeepClone();
+                    else obj.Remove(key);
+                }
+                else if (obj[key] is { } child) RefuseNetworkPaths(child, own);
+            }
+        }
+        else if (node is JsonArray array)
+        {
+            var own = ByIdentity(mine as JsonArray);
+            for (var i = array.Count - 1; i >= 0; i--)
+            {
+                if (Text(array[i]) is { } text) { if (Safe("", text) != text) array.RemoveAt(i); }
+                else if (array[i] is { } child)
+                    RefuseNetworkPaths(child, Identity(child) is { } id && own.TryGetValue(id, out var same) && same.Count > 0 ? same.Peek() : null);
+            }
+        }
+    }
+
+    /// <summary>What people type and nothing opens: it may well begin with two slashes.</summary>
+    private static readonly string[] TypedText = ["Note", "Text", "RamadanDua", "Name", "Folder"];
+
+    /// <summary>The part of a restored value that may stay, or null for none of it.</summary>
+    private static string? Safe(string key, string text, string? own = null)
+    {
+        if (TypedText.Contains(key, StringComparer.OrdinalIgnoreCase)) return text;
+        if (key.Equals("apps", StringComparison.OrdinalIgnoreCase))
+        {
+            // The desktop app launcher keeps one target per line and opens it on a click, so each line is judged like a pin.
+            // A line this PC's list has too brings nothing new.
+            var lines = text.Split('\n');
+            var mine = own?.Split('\n') ?? [];
+            var allowed = lines.Where(line => mine.Contains(line) || !IsNetworkTarget(line) && ShortcutPolicy.Allowed(line)).ToArray();
+            return allowed.Length == lines.Length ? text : allowed.Length == 0 ? null : string.Join('\n', allowed);
+        }
+        return text.Split('\n').Any(IsNetworkTarget) ? null : text;
+    }
+
+    /// <summary>A display or other device name (\\.\DISPLAY1, \\?\DISPLAY#...): one part behind the device prefix, so no server can be named in it.</summary>
+    private static readonly Regex DeviceName = new(@"^\\\\[.?]\\[^\\/]+$", RegexOptions.CultureInvariant);
+
+    private static bool IsNetworkTarget(string line)
+    {
+        line = line.Trim();
+        if (DeviceName.IsMatch(line)) return false;
+        return ShortcutPolicy.IsNetworkPath(line) || line.StartsWith(@"\??\", StringComparison.Ordinal) // the same in the form of the Windows kernel
+            || Uri.TryCreate(line, UriKind.Absolute, out var uri) && uri.IsUnc; // file://server/share too
     }
 
     /// <summary>
@@ -125,27 +237,169 @@ internal static class SettingsBackup
         return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
     }
 
+    private static bool IsAppList(string fileName) => fileName is "hidden-apps.json" or "app-categories.json" or "wallpaper-library.json";
+
+    private const string ProfileToken = "%USERPROFILE%";
+
     /// <summary>
-    /// A restored file must not point the dock at a place chosen by someone else: the recordings folder (a network share would
-    /// receive the microphone audio and see this PC's sign-in hash), an icon on a network share and the calendar link are cleared; this PC's own values stay unset until the person picks them.
+    /// Hidden apps, chosen categories and the wallpaper library. A backup holds their paths without the user name (the profile folder
+    /// as %USERPROFILE%; any other path that names a user is left out). A restore accepts only the expected shape.
     /// </summary>
-    private static void NoNetworkTargets(System.Text.Json.Nodes.JsonNode node)
+    private static byte[] AppList(string fileName, byte[] bytes, bool exporting)
     {
-        if (node is System.Text.Json.Nodes.JsonObject obj)
+        Func<string?, string?> path = exporting ? WithoutUserName : OfThisUser;
+        JsonNode result = (fileName, Parse(fileName, bytes)) switch
         {
-            foreach (var key in obj.Select(p => p.Key).ToList())
+            ("hidden-apps.json", JsonArray ids) => new JsonArray(ids.Select(id => path(Text(id))).Where(id => !string.IsNullOrWhiteSpace(id))
+                .Select(id => (JsonNode?)JsonValue.Create(id)).ToArray()),
+            // A shelf this build does not know is dropped, as is an app whose id names a user.
+            ("app-categories.json", JsonObject choices) => new JsonObject(choices
+                .Where(c => AppCategories.Order.Contains(Text(c.Value)) && path(c.Key) is not null)
+                .Select(c => KeyValuePair.Create(path(c.Key)!, (JsonNode?)JsonValue.Create(Text(c.Value))))
+                .DistinctBy(c => c.Key, StringComparer.OrdinalIgnoreCase)),
+            ("wallpaper-library.json", JsonObject library) => Videos(library, path, exporting),
+            _ => throw new InvalidDataException(fileName + " does not have the expected shape.")
+        };
+        return Bytes(result);
+    }
+
+    /// <summary>The library's file paths. A restore drops a video that is not on a local drive: probing a share contacts its host.</summary>
+    private static JsonObject Videos(JsonObject library, Func<string?, string?> path, bool exporting)
+    {
+        string? Safe(JsonNode? value) => path(Text(value)) is { } safe && (exporting || ShortcutPolicy.IsLocalFullPath(safe)) ? safe : null;
+
+        if (library["Videos"] is JsonArray list)
+            for (var i = list.Count - 1; i >= 0; i--)
             {
-                if (key.Equals("MemoFolder", StringComparison.OrdinalIgnoreCase) || key.Equals("CalendarFeedUrl", StringComparison.OrdinalIgnoreCase)) obj[key] = null;
-                else if (key.Equals("CustomIcons", StringComparison.OrdinalIgnoreCase) && obj[key] is System.Text.Json.Nodes.JsonObject icons)
+                if (list[i] is JsonObject video && Safe(video["Path"]) is { } safe) video["Path"] = safe;
+                else list.RemoveAt(i);
+            }
+        if (library["PreviousMainPath"] is { } previous) library["PreviousMainPath"] = Safe(previous);
+        return library;
+    }
+
+    private static string? WithoutUserName(string? value)
+    {
+        if (value is null) return null;
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (profile.Length > 0 && value.StartsWith(profile + @"\", StringComparison.OrdinalIgnoreCase)) value = ProfileToken + value[profile.Length..];
+        var parts = value.Split('\\', '/');
+        string[] names = [Environment.UserName, Path.GetFileName(profile)];
+        for (var i = 0; i < parts.Length; i++)
+        {
+            if (parts[i] == ProfileToken) continue;
+            // In a path the name counts inside a longer folder or file name too ("Videos of ..."); an id without a separator is not a path.
+            if (names.Any(name => parts[i].Equals(name, StringComparison.OrdinalIgnoreCase)
+                    || parts.Length > 1 && name.Length >= 3 && parts[i].Contains(name, StringComparison.OrdinalIgnoreCase)))
+                return null;
+            if (i > 0 && parts[i - 1].Equals("Users", StringComparison.OrdinalIgnoreCase) && !parts[i].Equals("Public", StringComparison.OrdinalIgnoreCase))
+                return null;
+        }
+        return value;
+    }
+
+    private static string? OfThisUser(string? value) => value?.StartsWith(ProfileToken + @"\", StringComparison.OrdinalIgnoreCase) == true
+        ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + value[ProfileToken.Length..]
+        : value;
+
+    /// <summary>
+    /// The one rule for this PC's own values: whatever the lists here take from them (left out of a backup, or refused by a restore)
+    /// stays as this PC has it. It is found by putting the local file through both and comparing, so a key added to a list later is
+    /// kept too.
+    /// </summary>
+    private static byte[] KeepLocal(string fileName, byte[] restored, byte[]? local)
+    {
+        if (local is null) return restored;
+        try
+        {
+            using var source = new MemoryStream(local);
+            var exported = Exported(source, fileName);
+            var target = Parse(fileName, restored);
+            Keep(target, Parse(fileName, local), Parse(fileName, exported), Parse(fileName, Cleaned(fileName, exported)));
+            return target is null ? restored : Bytes(target);
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidDataException or ArgumentException or InvalidOperationException)
+        {
+            // A damaged local file holds nothing that can be picked out; the restore still copies it to backup-before-restore.
+            AppLog.Write($"A restore could not keep the local values of {fileName}: {ex.Message}");
+            return restored;
+        }
+    }
+
+    /// <summary>The dock reads a file an editor saved with a byte order mark; the JSON parser for bytes does not.</summary>
+    private static byte[] WithoutByteOrderMark(byte[] bytes) => bytes is [0xEF, 0xBB, 0xBF, ..] ? bytes[3..] : bytes;
+
+    /// <summary>This PC's file to take a value from where the backup's is refused; null when there is none or it is damaged.</summary>
+    private static JsonNode? Own(byte[]? local)
+    {
+        // A name given twice is refused here, not later where it would look like the backup's fault.
+        try { return local is null ? null : JsonNode.Parse(local, null, new JsonDocumentOptions { AllowDuplicateProperties = false }); }
+        catch (JsonException) { return null; }
+    }
+
+    /// <summary>
+    /// Puts into <paramref name="to"/> what <paramref name="mine"/> has and <paramref name="left"/> (mine after a backup and a restore)
+    /// has lost. <paramref name="sent"/> is mine after the backup only: what is gone there already is private.
+    /// </summary>
+    private static void Keep(JsonNode? to, JsonNode? mine, JsonNode? sent, JsonNode? left)
+    {
+        if (to is JsonObject into && mine is JsonObject own)
+        {
+            foreach (var (key, value) in own)
+            {
+                var kept = (left as JsonObject)?[key];
+                if (JsonNode.DeepEquals(value, kept)) continue;   // a backup carries this, so what the backup says stands
+                var now = into[key];
+                var inBackup = (sent as JsonObject)?[key];
+                // Private as a whole (a to-do list, a note, a tray rule by path): this PC's, also when the backup still carries one,
+                // as every backup of 1.1.x does. What only a restore refuses (a network place) fills a gap, no more.
+                if (inBackup is null && value is not JsonObject && !Empty(value) || Empty(now) && Empty(kept)) into[key] = value?.DeepClone();
+                else if (now is null && value is JsonObject)
                 {
-                    foreach (var icon in icons.Where(p => p.Value?.ToString().TrimStart() is ['\\' or '/', ..]).Select(p => p.Key).ToList()) icons.Remove(icon);
+                    // The backup has no such object: what is private goes into a new one. A backup without widget settings means
+                    // the default widgets, not that the note may go.
+                    var made = key == "Widgets" ? JsonSerializer.SerializeToNode(WidgetSettings.Default)! : new JsonObject();
+                    into[key] = made;
+                    Keep(made, value, inBackup, kept);
+                    if (made is JsonObject { Count: 0 }) into.Remove(key);
                 }
-                else if (obj[key] is { } child) NoNetworkTargets(child);
+                else Keep(now, value, inBackup, kept);
             }
         }
-        else if (node is System.Text.Json.Nodes.JsonArray array)
-            foreach (var child in array.OfType<System.Text.Json.Nodes.JsonNode>()) NoNetworkTargets(child);
+        else if (to is JsonArray list && mine is JsonArray items)
+        {
+            // Entries are matched by id (a desktop widget), else by target and name. One that the backup does not have is gone,
+            // unless a restore would have refused it.
+            var lost = ByIdentity(left as JsonArray);
+            var carried = ByIdentity(sent as JsonArray);
+            var present = ByIdentity(list);
+            for (var i = 0; i < items.Count; i++)
+            {
+                if (Identity(items[i]) is not { } id) continue;
+                var kept = lost.TryGetValue(id, out var keptQueue) && keptQueue.TryDequeue(out var k) ? k : null;
+                var inBackup = carried.TryGetValue(id, out var sentQueue) && sentQueue.TryDequeue(out var s) ? s : null;
+                var now = present.TryGetValue(id, out var nowQueue) && nowQueue.TryDequeue(out var n) ? n : null;
+                if (kept is null) { if (now is null) list.Insert(Math.Min(i, list.Count), items[i]!.DeepClone()); }
+                else if (!JsonNode.DeepEquals(items[i], kept)) Keep(now, items[i], inBackup, kept);
+            }
+        }
     }
+
+    private static Dictionary<string, Queue<JsonNode>> ByIdentity(JsonArray? items) => (items ?? [])
+        .Where(item => Identity(item) is not null)
+        .GroupBy(item => Identity(item)!, StringComparer.OrdinalIgnoreCase)
+        .ToDictionary(group => group.Key, group => new Queue<JsonNode>(group!), StringComparer.OrdinalIgnoreCase);
+
+    private static string? Identity(JsonNode? item) => item is JsonObject o
+        ? Text(o["Id"]) ?? (Text(o["Target"]) is { } target ? target + "\n" + Text(o["Name"]) : Text(o["Name"]))
+            ?? Text(o["App"]) ?? (Text(o["Folder"]) is { } folder ? "folder\n" + folder : null) // an entry of the app screen
+        : Text(item);
+
+    private static string? Text(JsonNode? node) => node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
+    private static bool Empty(JsonNode? node) => node is null or JsonArray { Count: 0 } or JsonObject { Count: 0 } || Text(node) is { Length: 0 };
+
+    private static byte[] Bytes(JsonNode node) => System.Text.Encoding.UTF8.GetBytes(node.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
 
     /// <summary>Restores a backup into <paramref name="directory"/>; see <see cref="Restore"/>.</summary>
     public static int Import(string directory, string zipPath) => Restore(directory, Read(zipPath)).Count;
@@ -192,8 +446,15 @@ internal static class SettingsBackup
         {
             if (!files.TryGetValue(name, out var bytes)) continue;
             using var _ = JsonDocument.Parse(bytes);
-            // A backup is shared between people: it must never bring a command line or a script into the dock.
-            contents.Add((name, name == "feature-settings.json" ? KeepLocalLyricsChoices(WithoutOutsideAccess(ShortcutPolicy.Clean(bytes)), directory) : ShortcutPolicy.Clean(bytes)));
+            var localPath = Path.Combine(directory, name);
+            // A local file that cannot be read stops the restore here: replacing it would lose its private values.
+            var local = File.Exists(localPath) ? WithoutByteOrderMark(File.ReadAllBytes(localPath)) : null;
+            // A backup is shared between people: it must never bring a command line, a script or a server's path into the dock.
+            byte[] cleaned;
+            try { cleaned = Cleaned(name, bytes, Own(local)); }
+            catch (ArgumentException ex) { throw new InvalidDataException(name + " holds a setting twice.", ex); }
+            if (name == "feature-settings.json") cleaned = KeepLocalLyricsChoices(cleaned, directory);
+            contents.Add((name, KeepLocal(name, cleaned, local)));
         }
         if (contents.Count == 0) throw new InvalidDataException("This file holds no Dockhaven settings.");
         return RestoreAttempt.Replace(directory, contents);

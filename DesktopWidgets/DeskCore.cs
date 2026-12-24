@@ -50,29 +50,34 @@ internal static class DeskStore
     private static string FilePath => System.IO.Path.Combine(
         Dockhaven.App.DataDirectory, "desktop-widgets.json");
 
-    public static DeskLayout Load()
+    public static DeskLayout Load(string? path = null)
     {
+        path ??= FilePath;
         try
         {
-            if (!File.Exists(FilePath)) return new DeskLayout();
-            return JsonSerializer.Deserialize<DeskLayout>(File.ReadAllText(FilePath), Json) ?? new DeskLayout();
+            if (!File.Exists(path)) return new DeskLayout();
+            if (JsonSerializer.Deserialize<DeskLayout>(File.ReadAllText(path), Json) is { } layout) return layout;
+            UnreadableFile.Keep(path);
+            return new DeskLayout();
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
+            UnreadableFile.Keep(path, ex);
             System.Diagnostics.Trace.TraceWarning("Desktop widgets could not be read: {0}", ex.Message);
             return new DeskLayout();
         }
     }
 
-    public static void Save(DeskLayout layout)
+    public static void Save(DeskLayout layout, string? path = null)
     {
-        if (RestoredFiles.Keeps(FilePath)) return;
+        path ??= FilePath;
+        if (RestoredFiles.Keeps(path) || UnreadableFile.Holds(path)) return;
         try
         {
-            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(FilePath)!);
-            var temp = FilePath + ".tmp";
+            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
+            var temp = path + ".tmp";
             File.WriteAllText(temp, JsonSerializer.Serialize(layout, Json));
-            File.Move(temp, FilePath, true);
+            File.Move(temp, path, true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

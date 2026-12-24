@@ -372,7 +372,11 @@ public partial class App : Application
         try { Prefs.Save(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(T("Settings could not be saved. Changes apply until Dockhaven exits.", "تعذّر حفظ الإعدادات. ستبقى التغييرات حتى إغلاق Dockhaven."), "Dockhaven");
+            // A file held since start fails every save; one box is enough.
+            if (!UnreadableFile.Tell(Preferences.PathOnDisk)) return;
+            var text = T("Settings could not be saved. Changes apply until Dockhaven exits.", "تعذّر حفظ الإعدادات. ستبقى التغييرات حتى إغلاق Dockhaven.");
+            // Queued: a modal box inside OnStartup would hold back the dock and the Start key until it is closed.
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => MessageBox.Show(text, "Dockhaven"));
         }
     }
 
