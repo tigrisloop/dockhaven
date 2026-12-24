@@ -93,6 +93,17 @@ public class QuickSearchOrderTests
     public void AWindowsToolIsFoundByItsFileName() =>
         Assert.Equal(["action:" + Path.Combine(Environment.SystemDirectory, "devmgmt.msc"), "web"], Shown("devmgmt.msc", [], []));
 
+    /// <summary>The Quick Search part of "--check" (Checks.QuickSearch.cs), which tests cannot start as a whole.</summary>
+    [Fact]
+    public void TheSelfCheckOfQuickSearchPasses() => Sta.Run(() =>
+    {
+        var log = new StringWriter();
+        typeof(QuickSearchWindow).Assembly.GetType("Dockhaven.Checks")!
+            .GetMethod("CheckQuickSearchActions", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!
+            .Invoke(null, [log]);
+        Assert.StartsWith("PASS", log.ToString());
+    });
+
     private static InstalledApp App(string name) => new(name, name);
     private static SearchWidget.Entry File(string name) => new(name, @"C:\qzx-test\" + name, false);
     private static SearchWidget.Entry Link(string name) => new(name, @"C:\qzx-test\" + name + ".lnk", true);

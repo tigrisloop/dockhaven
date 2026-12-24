@@ -344,7 +344,7 @@ public sealed class QuickSearchWindow : OverlayWindow
     private bool Press(Key key)
     {
         if (_indexing?.IsCancellationRequested == true) return true;   // closing
-        if (_held.Count == 0 && _shownFor == _box.Text.Trim() && (_complete || key != Key.Enter || _chosenResult is not null)) return Act(key);
+        if (_held.Count == 0 && _shownFor == _box.Text.Trim() && (_complete || key != Key.Enter || _rows.ElementAtOrDefault(_selected)?.Id == _chosenResult)) return Act(key);
         _held.Add(key);
         if (_debounce.IsEnabled) Query();
         return true;
@@ -401,6 +401,7 @@ public sealed class QuickSearchWindow : OverlayWindow
         _complete = found.Complete;
         _list.ItemsSource = lines;
         Select(_chosenResult is null ? 0 : _rows.FindIndex(row => row.Id == _chosenResult));
+        if (_rows.Count > 0) Reveal(_selected);   // a new answer starts at its top, or at the picked row
         if (!found.Complete) return;
         var keys = _held.ToArray();
         _held.Clear();

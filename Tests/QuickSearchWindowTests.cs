@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using Dockhaven.Services;
 using Dockhaven.Widgets;
@@ -77,13 +78,76 @@ public class QuickSearchWindowTests
         list.MaxHeight = 120;                 // room for two or three rows
         Box(window).Text = "x";
         Pump(() => Titles(window).Count == 7);
-        var content = (FrameworkElement)window.Content;
-        content.Measure(new Size(1920, 1080));
-        content.Arrange(new Rect(0, 0, 1920, 1080));
-        content.UpdateLayout();
+        LayOut(window);
 
         var built = Descendants(list).OfType<Border>().Count(b => System.Windows.Automation.AutomationProperties.GetName(b).Length > 0);
         Assert.InRange(built, 1, 5);
+    });
+
+    [Fact]
+    public void ANewAnswerStartsAtItsTop() => Run(window =>
+    {
+        Fake(window, query => [.. Enumerable.Range(0, 7).Select(i => query + i + ".txt")]);
+        var list = Field<ItemsControl>(window, "_list");
+        list.MaxHeight = 120;
+        Box(window).Text = "x";
+        Pump(() => Titles(window).FirstOrDefault() == "x0.txt");
+        LayOut(window);
+        var scroll = Descendants(list).OfType<ScrollViewer>().Single();
+        Press(window, Key.Up);                // the last row
+        list.UpdateLayout();
+        Assert.True(scroll.VerticalOffset > 0);
+
+        Box(window).Text = "y";
+        Pump(() => Titles(window).FirstOrDefault() == "y0.txt");
+        list.UpdateLayout();
+        Assert.Equal(0, scroll.VerticalOffset);
+    });
+
+    [Fact]
+    public void EnterWaitsForTheSlowSourceUnlessARowWasPicked() => Run(window =>
+    {
+        using var gate = new ManualResetEventSlim();
+        var opened = Fake(window, _ => []);
+        Set(window, "_engine", new QuickSearchEngine(
+            new Source(_ => { Assert.True(gate.Wait(5000)); return ["slow.txt"]; }),
+            new Source(_ => ["fast.txt"])));
+        Box(window).Text = "a";
+        Press(window, Key.Enter);
+        Pump(() => Titles(window).SequenceEqual(["fast.txt"]));
+        Assert.Empty(opened);                 // the slow source may hold the row that belongs on top
+
+        gate.Set();
+        Pump(() => opened.Count > 0);
+        Assert.Equal([@"C:\qzx-test\slow.txt"], opened);
+
+        opened.Clear();
+        gate.Reset();
+        Box(window).Text = "b";
+        Pump(() => !Field<bool>(window, "_complete") && Field<string>(window, "_shownFor") == "b");
+        Press(window, Key.Down);              // the user picks the row that is there
+        Press(window, Key.Enter);
+        Assert.Equal([@"C:\qzx-test\fast.txt"], opened);
+        gate.Set();
+    });
+
+    [Fact]
+    public void APickedRowThatIsNotThereDoesNotLetEnterGoEarly() => Run(window =>
+    {
+        using var gate = new ManualResetEventSlim();
+        var opened = Fake(window, _ => []);
+        Set(window, "_engine", new QuickSearchEngine(
+            new Source(_ => { Assert.True(gate.Wait(5000)); return ["picked.txt"]; }),
+            new Source(_ => ["other.txt"])));
+        Box(window).Text = "a";
+        Pump(() => Titles(window).SequenceEqual(["other.txt"]));
+        Set(window, "_chosenResult", @"file:C:\qzx-test\picked.txt");   // picked before this answer, as by a pointer over an old row
+        Press(window, Key.Enter);
+        Assert.Empty(opened);
+
+        gate.Set();
+        Pump(() => opened.Count > 0);
+        Assert.Equal([@"C:\qzx-test\picked.txt"], opened);
     });
 
     /// <summary>Replaces the window's sources by one that gives these file names, and records what a row opens.</summary>
@@ -102,6 +166,17 @@ public class QuickSearchWindowTests
 
     private static void Press(QuickSearchWindow window, Key key) =>
         typeof(QuickSearchWindow).GetMethod("Press", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(window, [key]);
+
+    /// <summary>Lays the window's content out in a window handle that is never shown: scrolling needs a presentation source.</summary>
+    private static void LayOut(QuickSearchWindow window)
+    {
+        var content = (FrameworkElement)window.Content;
+        window.Content = null;
+        _ = new HwndSource(new HwndSourceParameters("quick-search-test") { WindowStyle = 0, Width = 1920, Height = 1080 }) { RootVisual = content };
+        content.Measure(new Size(1920, 1080));
+        content.Arrange(new Rect(0, 0, 1920, 1080));
+        content.UpdateLayout();
+    }
 
     private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
     {

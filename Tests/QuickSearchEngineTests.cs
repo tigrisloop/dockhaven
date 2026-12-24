@@ -5,6 +5,7 @@ using Dockhaven.Widgets;
 namespace Dockhaven.Tests;
 
 /// <summary>Quick Search asks its sources off the caller's thread, shows what is in, and drops a search that was overtaken.</summary>
+[Collection("UiText")] // the names of the real actions follow the language
 public class QuickSearchEngineTests
 {
     [Fact]
@@ -110,14 +111,21 @@ public class QuickSearchEngineTests
         finally { root.Delete(true); }
     }
 
-    /// <summary>The settings, tools and commands of the real list are read off the UI thread.</summary>
+    /// <summary>
+    /// Everything the real actions read (the app's workspaces, the settings, tools, commands and Dockhaven's own pages, with their
+    /// names) is read off the UI thread: nothing of it belongs to that thread.
+    /// </summary>
     [Fact]
     public async Task TheRealActionsAreReadOffTheUiThread()
     {
+        Sta.Run(() => TestApplication.Ensure());
         QuickSnapshot? last = null;
         await new QuickSearchEngine(new ActionSource()).SearchAsync("devmgmt.msc", found => last = found, CancellationToken.None);
-
         Assert.Equal(["action:" + Path.Combine(Environment.SystemDirectory, "devmgmt.msc")], last!.Results.Select(r => r.Id));
+
+        var compare = System.Globalization.CultureInfo.InvariantCulture.CompareInfo;
+        Assert.NotEmpty(await Task.Run(() => FeaturePages.Find("hot corner", compare, _ => true).ToList()));
+        Assert.Null(await Record.ExceptionAsync(() => Task.Run(() => FeaturePages.Find("اختصار", compare).ToList())));
     }
 
     private static FileResult File(string name) => new(new SearchWidget.Entry(name, @"C:\qzx-test\" + name, false));
