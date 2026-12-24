@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows;
 
 namespace Dockhaven.Services;
@@ -23,6 +24,10 @@ internal sealed class ExitLog(string folder, Action<string> write)
         File.WriteAllText(_marker, $"started {DateTime.Now:yyyy-MM-dd HH:mm:ss}, process {Environment.ProcessId}");
     });
 
+    /// <summary>A close that was refused: the log must show why the dock is still there.</summary>
+    internal void StaysOpen(string why, string askedBy) =>
+        write($"Dockhaven stays open: asked to close ({why}; by {askedBy}), but the Windows taskbar could not be restored.");
+
     /// <summary>Writes the closing line; only the first call counts.</summary>
     internal void Closing(string why, string askedBy, string restart)
     {
@@ -40,26 +45,42 @@ internal sealed class ExitLog(string folder, Action<string> write)
 }
 
 /// <summary>
-/// WPF reports a Restart Manager close (an installer asking apps to close) and a Windows shutdown alike, and then shuts the app down.
-/// Only the lParam of WM_QUERYENDSESSION tells them apart, and WPF gets that message on a hidden window of its own: a hook on our
-/// own UI thread (no other process) reads it first.
+/// WPF shuts the app down as soon as Windows asks whether the session may end (WM_QUERYENDSESSION), also when the shutdown or
+/// sign-out is then cancelled, and it reports a Restart Manager close like a shutdown. It gets that question on a hidden window of
+/// its own, so this subclasses that window (our process, our window): the answer is yes without WPF seeing it, and only
+/// WM_ENDSESSION with TRUE ends the dock.
 /// </summary>
 internal sealed class SessionEndWatch : IDisposable
 {
-    private const int WhCallWndProc = 4;
-    private const int WmQueryEndSession = 0x0011;
+    private const int WmQueryEndSession = 0x0011, WmEndSession = 0x0016, WmNcDestroy = 0x0082;
     internal const long CloseApp = 0x1, Critical = 0x40000000, Logoff = 0x80000000;
 
-    private readonly HookProc _proc;
-    private nint _hook;
+    private readonly SubclassProc _proc;
+    private readonly List<nint> _windows = [];
+    private Action<long>? _ended;
 
-    /// <summary>The lParam of the last WM_QUERYENDSESSION sent to a window of this thread.</summary>
-    internal long? Flags { get; private set; }
-
-    internal SessionEndWatch()
+    private SessionEndWatch(Action<long> ended)
     {
+        _ended = ended;
         _proc = OnMessage;
-        _hook = SetWindowsHookEx(WhCallWndProc, _proc, 0, GetCurrentThreadId());
+    }
+
+    /// <summary>
+    /// Takes over the end of the session on this thread's WPF windows; at the start of the app that is the hidden one. Null when
+    /// there is none to watch: WPF's own handling then stays.
+    /// </summary>
+    internal static SessionEndWatch? Attach(Action<long> ended)
+    {
+        var watch = new SessionEndWatch(ended);
+        EnumThreadWindows(GetCurrentThreadId(), (window, _) =>
+        {
+            var name = new StringBuilder(64);
+            GetClassName(window, name, name.Capacity);
+            if (name.ToString().StartsWith("HwndWrapper[", StringComparison.Ordinal) && SetWindowSubclass(window, watch._proc, 1, 0))
+                watch._windows.Add(window);
+            return true;
+        }, 0);
+        return watch._windows.Count > 0 ? watch : null;
     }
 
     internal static (string Why, string AskedBy) Describe(long? flags, ReasonSessionEnding reason)
@@ -73,23 +94,33 @@ internal sealed class SessionEndWatch : IDisposable
         return ((set & Critical) != 0 ? why + ", forced (ENDSESSION_CRITICAL)" : why, who);
     }
 
-    private nint OnMessage(int code, nint wParam, nint lParam)
+    private nint OnMessage(nint window, int message, nint wParam, nint lParam, nint id, nint data)
     {
-        // CWPSTRUCT: lParam, wParam, message, window.
-        if (code >= 0 && Marshal.ReadInt32(lParam, IntPtr.Size * 2) == WmQueryEndSession) Flags = Marshal.ReadIntPtr(lParam);
-        return CallNextHookEx(_hook, code, wParam, lParam);
+        if (message == WmQueryEndSession) return 1;
+        if (message == WmEndSession && wParam != 0)
+        {
+            var ended = _ended;
+            _ended = null; // Windows tells every window: act once
+            ended?.Invoke(lParam);
+            return 0;
+        }
+        if (message == WmNcDestroy) RemoveWindowSubclass(window, _proc, 1);
+        return DefSubclassProc(window, message, wParam, lParam);
     }
 
     public void Dispose()
     {
-        if (_hook != 0) UnhookWindowsHookEx(_hook);
-        _hook = 0;
+        foreach (var window in _windows) RemoveWindowSubclass(window, _proc, 1);
+        _windows.Clear();
     }
 
-    private delegate nint HookProc(int code, nint wParam, nint lParam);
-    [DllImport("user32.dll", EntryPoint = "SetWindowsHookExW")] private static extern nint SetWindowsHookEx(int hook, HookProc proc, nint module, uint thread);
-    [DllImport("user32.dll")] private static extern bool UnhookWindowsHookEx(nint hook);
-    [DllImport("user32.dll")] private static extern nint CallNextHookEx(nint hook, int code, nint wParam, nint lParam);
+    private delegate nint SubclassProc(nint window, int message, nint wParam, nint lParam, nint id, nint data);
+    private delegate bool EnumProc(nint window, nint lParam);
+    [DllImport("comctl32.dll")] private static extern bool SetWindowSubclass(nint window, SubclassProc proc, nint id, nint data);
+    [DllImport("comctl32.dll")] private static extern bool RemoveWindowSubclass(nint window, SubclassProc proc, nint id);
+    [DllImport("comctl32.dll")] private static extern nint DefSubclassProc(nint window, int message, nint wParam, nint lParam);
+    [DllImport("user32.dll")] private static extern bool EnumThreadWindows(uint thread, EnumProc proc, nint lParam);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(nint window, StringBuilder name, int length);
     [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
 }
 

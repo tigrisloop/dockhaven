@@ -84,16 +84,66 @@ public class ExitLogTests : IDisposable
         Assert.Contains("not seen", SessionEndWatch.Describe(null, ReasonSessionEnding.Shutdown).Why);
 
     [Fact]
-    public void TheWatchSeesTheCloseAppFlagOfARestartManagerRequest() => Sta.Run(() =>
+    public void ACancelledShutdownLeavesTheDockRunning() => Sta.Run(() =>
     {
-        using var watch = new SessionEndWatch();
-        using var window = new HwndSource(new HwndSourceParameters("x14") { WindowStyle = 0 });
-        Assert.Null(watch.Flags);
+        var log = Log();
+        log.Started();
+        var asked = 0;
+        using var window = SessionWindow(() => asked++); // where WPF would hear the question and shut the app down
+        using var watch = SessionEndWatch.Attach(_ => log.Closing("the session ended", "Windows", "no"));
+        Assert.NotNull(watch);
 
-        SendMessage(window.Handle, 0x0011 /* WM_QUERYENDSESSION */, 0, 0x1 /* ENDSESSION_CLOSEAPP */);
+        var answer = SendMessage(window.Handle, QueryEndSession, 0, 0);
+        SendMessage(window.Handle, EndSession, 0 /* cancelled */, 0);
 
-        Assert.Equal(0x1, watch.Flags);
+        Assert.Equal(1, answer); // Windows may go on: the dock never holds a shutdown up
+        Assert.Equal(0, asked);
+        Assert.Empty(_lines);
     });
+
+    [Fact]
+    public void ASessionThatReallyEndsIsActedOnOnceWithItsFlags() => Sta.Run(() =>
+    {
+        var ended = new List<long>();
+        using var first = SessionWindow(() => { });
+        using var second = SessionWindow(() => { });
+        using var watch = SessionEndWatch.Attach(ended.Add);
+
+        // Windows tells every top-level window, one after the other.
+        SendMessage(first.Handle, EndSession, 1, 0x1 /* ENDSESSION_CLOSEAPP */);
+        SendMessage(second.Handle, EndSession, 1, 0x1);
+
+        Assert.Equal(0x1, Assert.Single(ended));
+    });
+
+    [Fact]
+    public void WithoutAWindowToWatchTheAppKeepsItsOwnPath() => Sta.Run(() => Assert.Null(SessionEndWatch.Attach(_ => { })));
+
+    [Fact]
+    public void ARefusedCloseSaysTheDockStaysAndLeavesTheClosingLineForLater()
+    {
+        var log = Log();
+        log.Started();
+        log.StaysOpen("installing update 9.9.9", "the automatic update");
+        log.Closing("Exit was chosen in the dock menu", "the user", "no");
+
+        Assert.Equal("Dockhaven stays open: asked to close (installing update 9.9.9; by the automatic update), " +
+            "but the Windows taskbar could not be restored.", _lines[0]);
+        Assert.StartsWith("Dockhaven is closing", _lines[1]);
+    }
+
+    private const int QueryEndSession = 0x0011, EndSession = 0x0016;
+
+    private static HwndSource SessionWindow(Action asked)
+    {
+        var window = new HwndSource(new HwndSourceParameters("x14") { WindowStyle = 0 });
+        window.AddHook((nint _, int message, nint _, nint _, ref bool _) =>
+        {
+            if (message == QueryEndSession) asked();
+            return 0;
+        });
+        return window;
+    }
 
     [Fact]
     public void TheDockAsksWindowsToStartItAgainAfterAnInstallerClosedIt()

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using Dockhaven.Services;
 
@@ -9,13 +10,15 @@ public partial class App
     internal ExitLog? Exits { get; set; }
     private SessionEndWatch? _sessionEnd;
     private bool _restartsAfterInstaller;
+    private bool _sessionOver;
     private (string Why, string AskedBy, string Restart)? _closeCause;
 
     private void StartExitRecord()
     {
         Exits = new(DataDirectory, AppLog.Write);
         Exits.Started();
-        _sessionEnd = new();
+        _sessionEnd = SessionEndWatch.Attach(EndSession);
+        if (_sessionEnd is null) AppLog.Write("The end of the Windows session cannot be watched: a cancelled shutdown will close Dockhaven.");
         _restartsAfterInstaller = RestartRegistration.Register();
     }
 
@@ -28,10 +31,37 @@ public partial class App
         Shutdown();
     }
 
-    /// <summary>Written at once, not in OnExit: after a session end Windows may stop the process before OnExit runs.</summary>
-    internal void LogSessionEnd(ReasonSessionEnding reason)
+    /// <summary>
+    /// The session really ends (WM_ENDSESSION): a shutdown, a sign-out, or an installer that goes on to replace us. Windows may stop
+    /// the process as soon as this returns, so the line and the taskbar cannot wait for the shutdown that follows.
+    /// </summary>
+    private void EndSession(long flags)
     {
-        var flags = _sessionEnd?.Flags;
+        _exiting = _sessionOver = true;
+        LogSessionEnd((flags & SessionEndWatch.Logoff) != 0 ? ReasonSessionEnding.Logoff : ReasonSessionEnding.Shutdown, flags);
+        try
+        {
+            _featureDock?.RestoreWindowsTaskbar();
+            _featureDock?.Close();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { AppLog.Write("The dock did not close cleanly: " + ex); }
+        Shutdown();
+    }
+
+    /// <summary>
+    /// Last step of OnExit. An open message box without an owner keeps the process up after its windows and dispatcher are gone,
+    /// and an installer waits for it. So a run that ended with the session ends the process itself.
+    /// </summary>
+    private void LeaveAfterSessionEnd()
+    {
+        if (!_sessionOver) return;
+        TaskbarReplacementSession.RestoreAfterCrash(); // does nothing unless the taskbar could not be restored above
+        Process.GetCurrentProcess().Kill();
+    }
+
+    /// <summary>Written at once, not in OnExit: after a session end Windows may stop the process before OnExit runs.</summary>
+    internal void LogSessionEnd(ReasonSessionEnding reason, long? flags = null)
+    {
         var (why, askedBy) = SessionEndWatch.Describe(flags, reason);
         var restart = _restartsAfterInstaller && (flags & SessionEndWatch.CloseApp) > 0
             ? "yes, if that program asks Windows to start Dockhaven again" : "no";

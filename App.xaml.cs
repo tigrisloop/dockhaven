@@ -471,6 +471,7 @@ public partial class App : Application
         SyncCompactNotifications();
     }
 
+    /// <summary>WPF's own path, at the question and not at the end. The dock only takes it when <see cref="SessionEndWatch"/> found no window.</summary>
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
     {
         _exiting = true;
@@ -512,6 +513,7 @@ public partial class App : Application
         base.OnExit(e);
         if (_restartRequested && AppInstallation.LaunchPath is { } executable)
             Relaunch(executable, message => MessageBox.Show(message, "Dockhaven", MessageBoxButton.OK, MessageBoxImage.Warning));
+        LeaveAfterSessionEnd();
     }
 
     private readonly CardErrors _cardErrors = new();

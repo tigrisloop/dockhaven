@@ -143,7 +143,7 @@ public partial class App
             dock.Close();
             if (_featureDock is not null)
             {
-                if (Exits is not null) AppLog.Write($"Dockhaven stays open: asked to close ({why}; by {askedBy}), but the Windows taskbar could not be restored.");
+                Exits?.StaysOpen(why, askedBy);
                 _restartRequested = false;
                 _exiting = false;
                 return;
