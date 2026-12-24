@@ -12,7 +12,8 @@ namespace Dockhaven.Tests;
 internal static class TestDataFolder
 {
     /// <summary>The settings files a test could overwrite by mistake. The dock's own logs are left out: a running dock writes those all the time.</summary>
-    private static readonly string[] Guarded = ["settings.json", "feature-settings.json", "desktop-widgets.json", "launchpad.json"];
+    private static readonly string[] Guarded = ["settings.json", "feature-settings.json", "desktop-widgets.json", "launchpad.json",
+        "hidden-apps.json", "app-categories.json", "wallpaper-library.json"];
 
     internal static string RealFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Dockhaven");
 

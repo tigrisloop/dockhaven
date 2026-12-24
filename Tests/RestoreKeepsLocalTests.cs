@@ -15,11 +15,9 @@ public sealed class RestoreKeepsLocalTests : IDisposable
 
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("dockhaven-keep-");
 
-    public void Dispose()
-    {
-        RestoredFiles.Clear();
-        _root.Delete(true);
-    }
+    // The restored paths stay marked (RestoredFiles): they are this test's own folders, and clearing the list would
+    // pull it away under a test that runs at the same time.
+    public void Dispose() => _root.Delete(true);
 
     [Fact]
     public void RestoringABackupMadeOnThisPcChangesNothing()
@@ -27,6 +25,26 @@ public sealed class RestoreKeepsLocalTests : IDisposable
         var pc = Folder("pc", ThisPc());
         var zip = Export(pc);
         var before = Read(pc);
+
+        SettingsBackup.Import(pc, zip);
+
+        var after = Read(pc);
+        Assert.All(SettingsBackup.Files, name => Assert.True(JsonNode.DeepEquals(before[name], after[name]),
+            name + " changed:\n" + before[name]?.ToJsonString() + "\n" + after[name]?.ToJsonString()));
+    }
+
+    [Fact]
+    public void FilesAsTheDockItselfWritesThemComeThroughUnchanged()
+    {
+        var pc = Folder("pc", []);
+        Assert.Null(new DockSettingsStore(Path.Combine(pc, "feature-settings.json")).Save(new Models.DockSettings(
+            Widgets: Models.WidgetSettings.Default with { Note = "n", Todos = [new("t")], MemoFolder = @"C:\memos" },
+            Shortcuts: [new("One", @"C:\tools\one.exe", "--profile 1")],
+            Mcp: new Services.Mcp.McpSettings(), AskAi: new Services.Ai.AskAiSettings(), LrclibAppId: "id")));
+        new Preferences { RamadanDua = "d", RecentApps = [@"C:\a\b.exe"] }.Save(Path.Combine(pc, "settings.json"));
+        DesktopWidgets.DeskStore.Save(new() { Items = [new() { Kind = "note", Options = new() { ["text"] = "s" } }] }, Path.Combine(pc, "desktop-widgets.json"));
+        var before = Read(pc);
+        var zip = Export(pc);
 
         SettingsBackup.Import(pc, zip);
 

@@ -42,7 +42,7 @@ internal static class SettingsBackup
         using var memory = new MemoryStream();
         source.CopyTo(memory);
         try { return AppList(fileName, memory.ToArray(), exporting: true); }
-        catch (JsonException ex) { throw new InvalidDataException(fileName + " could not be read safely.", ex); }
+        catch (Exception ex) when (ex is JsonException or ArgumentException) { throw new InvalidDataException(fileName + " could not be read safely.", ex); }
     }
 
     /// <summary>What a restore lets through of one file of a backup.</summary>
@@ -184,7 +184,8 @@ internal static class SettingsBackup
             // A shelf this build does not know is dropped, as is an app whose id names a user.
             ("app-categories.json", JsonObject choices) => new JsonObject(choices
                 .Where(c => AppCategories.Order.Contains(Text(c.Value)) && path(c.Key) is not null)
-                .Select(c => KeyValuePair.Create(path(c.Key)!, (JsonNode?)JsonValue.Create(Text(c.Value))))),
+                .Select(c => KeyValuePair.Create(path(c.Key)!, (JsonNode?)JsonValue.Create(Text(c.Value))))
+                .DistinctBy(c => c.Key, StringComparer.OrdinalIgnoreCase)),
             ("wallpaper-library.json", JsonObject library) => Videos(library, path, exporting),
             _ => throw new InvalidDataException(fileName + " does not have the expected shape.")
         };
@@ -352,7 +353,9 @@ internal static class SettingsBackup
             if (!files.TryGetValue(name, out var bytes)) continue;
             using var _ = JsonDocument.Parse(bytes);
             // A backup is shared between people: it must never bring a command line or a script into the dock.
-            var cleaned = Cleaned(name, bytes);
+            byte[] cleaned;
+            try { cleaned = Cleaned(name, bytes); }
+            catch (ArgumentException ex) { throw new InvalidDataException(name + " holds a setting twice.", ex); }
             if (name == "feature-settings.json") cleaned = KeepLocalLyricsChoices(cleaned, directory);
             contents.Add((name, KeepLocal(name, cleaned, directory)));
         }

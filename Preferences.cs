@@ -99,15 +99,19 @@ internal sealed class Preferences
         if (ReplaceTaskbar) AdvancedDock = true;
     }
 
-    internal static Preferences Read()
+    internal static Preferences Read(string? path = null)
     {
+        path ??= PathOnDisk;
         try
         {
-            if (File.Exists(PathOnDisk) && Parse(File.ReadAllText(PathOnDisk)) is { } prefs) return prefs;
+            if (!File.Exists(path)) return new();
+            if (Parse(File.ReadAllText(path)) is { } prefs) return prefs;
+            UnreadableFile.Keep(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
             Trace.WriteLine(ex);
+            UnreadableFile.Keep(path, ex);
         }
         return new();
     }
@@ -145,13 +149,16 @@ internal sealed class Preferences
         return prefs;
     }
 
-    internal void Save()
+    internal void Save(string? path = null)
     {
-        if (RestoredFiles.Keeps(PathOnDisk)) return;
-        Directory.CreateDirectory(Path.GetDirectoryName(PathOnDisk)!);
-        var temporary = PathOnDisk + ".tmp";
+        path ??= PathOnDisk;
+        // Thrown, so the callers say what they say for any failed save: the change applies until Dockhaven exits.
+        if (UnreadableFile.Holds(path)) throw new IOException("settings.json could not be read, so it is not saved over.");
+        if (RestoredFiles.Keeps(path)) return;
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var temporary = path + ".tmp";
         File.WriteAllText(temporary, JsonSerializer.Serialize(this, JsonOptions));
-        File.Move(temporary, PathOnDisk, overwrite: true);
+        File.Move(temporary, path, overwrite: true);
     }
 
     internal static bool StartsAtLogin()

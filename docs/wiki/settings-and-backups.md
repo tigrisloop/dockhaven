@@ -1,7 +1,7 @@
 # Settings and backups
 
 ## Files
-A backup holds four files of the data folder (`SettingsBackup.Files`), each with its own saver:
+A backup holds seven files of the data folder (`SettingsBackup.Files`), each with its own saver:
 
 | File | Saved by | When |
 | --- | --- | --- |
@@ -9,6 +9,24 @@ A backup holds four files of the data folder (`SettingsBackup.Files`), each with
 | `feature-settings.json` | `DockSettingsStore.Save` | at once (some callers wait first, like the note card) |
 | `desktop-widgets.json` | `DeskStore.Save` | 400 ms after a change, and when the desktop widgets close |
 | `launchpad.json` | `LaunchStore.Save` | at once |
+| `hidden-apps.json` | `HiddenApps.Set` | at once |
+| `app-categories.json` | `AppCategories.Choose` | at once |
+| `wallpaper-library.json` | `WallpaperLibrary.Save` | at once, and when the playlist moves on |
+
+## What stays on this PC
+- A backup leaves out private values (`SettingsBackup.Scrub`) and, in the last three files, paths that name a user (the
+  profile folder travels as `%USERPROFILE%`). A restore refuses scripts, network targets, command lines, MCP, Ask AI and the
+  calendar link and recordings folder of a file.
+- None of that erases this PC's own value. `KeepLocal` puts the local file through the same export and restore cleaning and
+  keeps whatever that would have taken away, so a key added to a list later is kept too. Do not add a second list for it.
+- Entries of a list are matched by id (desktop widgets), else by target and name. A desktop widget that is not in the backup
+  is gone, note text and all; the file as it was is in `backup-before-restore`.
+- A settings record that is missing from a backup and holds a private value must get its defaults in `Keep`, as `Widgets` does.
+
+## Files that cannot be read
+`Services/UnreadableFile.cs`. A damaged file is copied to `<name>.bad` before defaults are used. A file that cannot be read
+(locked, access denied) or copied is not saved over until Dockhaven starts again. A new loader of a settings file calls
+`UnreadableFile.Keep`, and its saver asks `UnreadableFile.Holds`.
 
 Code: `Services/SettingsBackup.cs` (export, import), `Services/RestoreAttempt.cs` (replace all or none, undo),
 `Services/RestoredFiles.cs` (the save guard), `App.Restore.cs` (restart).
@@ -24,8 +42,8 @@ Code: `Services/SettingsBackup.cs` (export, import), `Services/RestoreAttempt.cs
 - After a restore has written its files, nothing in that process saves over them. The running dock still holds the old
   settings and saves them while it closes. Every saver in the table asks `RestoredFiles.Keeps` first.
 - A file the backup does not hold is saved as before.
-- A new file in a backup needs that check in its saver and a line in `Tests/RestoreThenCloseTests.cs` (the test fails
-  until the line is there).
+- A new file in a backup needs that check in its saver, a line in `Tests/RestoreThenCloseTests.cs` and one in
+  `Tests/UnreadableFileTests.cs` (the tests fail until the lines are there).
 
 ## Traps
 - Between the restore and the restart nothing saves the restored files, so a restore must end in a restart or an `Undo`.

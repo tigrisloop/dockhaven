@@ -34,6 +34,7 @@ public sealed class DockSettingsStore
             var settings = JsonSerializer.Deserialize<DockSettings>(File.ReadAllText(_path), JsonOptions);
             if (settings is null || !IsValid(settings))
             {
+                UnreadableFile.Keep(_path);
                 return (SafeDefaults, "Dock ayarları geçersiz. Dosyayı düzeltin veya silip uygulamayı yeniden başlatın.");
             }
 
@@ -97,14 +98,17 @@ public sealed class DockSettingsStore
         }
         catch (JsonException)
         {
+            UnreadableFile.Keep(_path);
             return (SafeDefaults, "Dock ayarları okunamadı. JSON biçimini düzeltin veya dosyayı silip yeniden başlatın.");
         }
-        catch (IOException)
+        catch (IOException ex)
         {
+            UnreadableFile.Keep(_path, ex);
             return (SafeDefaults, "Dock ayarları diskten okunamadı.");
         }
-        catch (UnauthorizedAccessException)
+        catch (UnauthorizedAccessException ex)
         {
+            UnreadableFile.Keep(_path, ex);
             return (SafeDefaults, "Dock ayarlarına erişim izni yok.");
         }
     }
@@ -121,6 +125,7 @@ public sealed class DockSettingsStore
                 return "Dock ayarları için kayıt yolu oluşturulamadı.";
             }
 
+            if (UnreadableFile.Holds(_path)) return "Dock ayarları diskten okunamadı.";
             if (RestoredFiles.Keeps(_path)) return null;
             Directory.CreateDirectory(directory);
             var temporaryPath = _path + ".tmp";

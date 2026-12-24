@@ -70,7 +70,7 @@ public sealed class WallpaperLibraryTests : IDisposable
 
         Assert.NotNull(loaded.LoadError);
         Assert.Empty(loaded.Videos);
-        Assert.True(File.Exists(LibraryFile + ".unreadable"));
+        Assert.True(File.Exists(LibraryFile + ".bad"));
     }
 
     [Fact]

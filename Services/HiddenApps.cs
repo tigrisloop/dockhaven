@@ -16,6 +16,7 @@ internal sealed class HiddenApps(string path)
         if (string.IsNullOrWhiteSpace(id)) return false;
         var next = new HashSet<string>(_ids, StringComparer.OrdinalIgnoreCase);
         if (!(hidden ? next.Add(id) : next.Remove(id))) return true;
+        if (RestoredFiles.Keeps(path) || UnreadableFile.Holds(path)) return false;
         var temporary = path + ".tmp";
         try
         {
@@ -37,12 +38,17 @@ internal sealed class HiddenApps(string path)
     {
         try
         {
-            var ids = JsonSerializer.Deserialize<string[]>(File.ReadAllText(path)) ?? [];
-            return new HashSet<string>(ids.Where(id => !string.IsNullOrWhiteSpace(id)), StringComparer.OrdinalIgnoreCase);
+            if (File.Exists(path))
+            {
+                if (JsonSerializer.Deserialize<string[]>(File.ReadAllText(path)) is { } ids)
+                    return new HashSet<string>(ids.Where(id => !string.IsNullOrWhiteSpace(id)), StringComparer.OrdinalIgnoreCase);
+                UnreadableFile.Keep(path);
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            UnreadableFile.Keep(path, ex);
         }
+        return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     }
 }

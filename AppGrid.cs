@@ -41,28 +41,34 @@ internal static class LaunchStore
         Dockhaven.App.DataDirectory, "launchpad.json");
 
     /// <summary>The saved arrangement, or null while the user has never moved anything (alphabetical then).</summary>
-    public static List<LaunchEntry>? Load()
+    public static List<LaunchEntry>? Load(string? path = null)
     {
+        path ??= FilePath;
         try
         {
-            return File.Exists(FilePath) ? JsonSerializer.Deserialize<Data>(File.ReadAllText(FilePath), Json)?.Items : null;
+            if (!File.Exists(path)) return null;
+            if (JsonSerializer.Deserialize<Data>(File.ReadAllText(path), Json) is { } data) return data.Items;
+            UnreadableFile.Keep(path);
+            return null;
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
+            UnreadableFile.Keep(path, ex);
             System.Diagnostics.Trace.TraceWarning("App screen layout could not be read: {0}", ex.Message);
             return null;
         }
     }
 
-    public static void Save(List<LaunchEntry> items)
+    public static void Save(List<LaunchEntry> items, string? path = null)
     {
-        if (RestoredFiles.Keeps(FilePath)) return;
+        path ??= FilePath;
+        if (RestoredFiles.Keeps(path) || UnreadableFile.Holds(path)) return;
         try
         {
-            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(FilePath)!);
-            var temp = FilePath + ".tmp";
+            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
+            var temp = path + ".tmp";
             File.WriteAllText(temp, JsonSerializer.Serialize(new Data { Items = items }, Json));
-            File.Move(temp, FilePath, true);
+            File.Move(temp, path, true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
