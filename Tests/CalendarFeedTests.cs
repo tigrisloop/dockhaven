@@ -11,7 +11,7 @@ public class CalendarFeedTests
 
     private static List<string> Starts(string pcZone, string from, string to, params string[] events)
     {
-        var feed = new CalendarFeedService(TimeZoneInfo.FindSystemTimeZoneById(pcZone));
+        var feed = new CalendarFeedService(() => TimeZoneInfo.FindSystemTimeZoneById(pcZone));
         feed.Load("BEGIN:VCALENDAR\r\n" + string.Concat(events) + "END:VCALENDAR\r\n");
         return feed.GetOccurrences(Day(from), Day(to))
             .Select(o => o.Start.ToString("MM-dd HH:mm", CultureInfo.InvariantCulture))
@@ -166,7 +166,7 @@ public class CalendarFeedTests
     [Fact]
     public void The_end_is_as_far_from_the_start_as_in_the_feed()
     {
-        var feed = new CalendarFeedService(TimeZoneInfo.FindSystemTimeZoneById(Baghdad));
+        var feed = new CalendarFeedService(() => TimeZoneInfo.FindSystemTimeZoneById(Baghdad));
         feed.Load("BEGIN:VCALENDAR\r\n" +
             Event("DTSTART;TZID=Europe/Berlin:20260601T090000", "DTEND;TZID=Europe/London:20260601T100000") +
             "END:VCALENDAR\r\n");
@@ -183,5 +183,110 @@ public class CalendarFeedTests
         var starts = Starts(Baghdad, "2026-07-01", "2026-08-01",
             Event("DTSTART:20260602T090000", "RRULE:" + rule));
         Assert.Empty(starts);
+    }
+
+    [Fact]
+    public void A_zone_change_of_this_pc_is_seen_without_a_restart()
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(Berlin);
+        var feed = new CalendarFeedService(() => zone);
+        feed.Load("BEGIN:VCALENDAR\r\n" + Event("DTSTART:20260602T090000Z") + "END:VCALENDAR\r\n");
+        int Hour() => Assert.Single(feed.GetOccurrences(Day("2026-06-02"), Day("2026-06-03"))).Start.Hour;
+
+        Assert.Equal(11, Hour());
+        zone = TimeZoneInfo.FindSystemTimeZoneById(Baghdad);
+        Assert.Equal(12, Hour());
+    }
+
+    // Some programs write the exceptions and the end of an all-day series as date-times.
+    [Theory]
+    [InlineData("RRULE:FREQ=WEEKLY", "EXDATE;TZID=Asia/Baghdad:20260609T000000", "06-02 00:00", "06-16 00:00")]
+    [InlineData("RRULE:FREQ=WEEKLY", "EXDATE:20260608T210000Z", "06-02 00:00", "06-16 00:00")]
+    [InlineData("RRULE:FREQ=WEEKLY;UNTIL=20260615T210000Z", "EXDATE:19990101", "06-02 00:00", "06-09 00:00", "06-16 00:00")]
+    public void An_all_day_series_reads_date_times_as_their_date(string rule, string excluded, params string[] expected)
+    {
+        var starts = Starts(Baghdad, "2026-06-01", "2026-06-17",
+            Event("DTSTART;VALUE=DATE:20260602", rule, excluded));
+        Assert.Equal(expected, starts);
+    }
+
+    [Theory]
+    [InlineData("RECURRENCE-ID;TZID=Asia/Baghdad:20260609T000000")]
+    [InlineData("RECURRENCE-ID:20260608T210000Z")]
+    public void A_date_time_recurrence_id_replaces_its_all_day_date(string id)
+    {
+        var starts = Starts(Baghdad, "2026-06-01", "2026-06-17",
+            Event("DTSTART;VALUE=DATE:20260602", "RRULE:FREQ=WEEKLY"),
+            Event(id, "DTSTART;VALUE=DATE:20260611"));
+        Assert.Equal(["06-02 00:00", "06-11 00:00", "06-16 00:00"], starts);
+    }
+
+    [Fact]
+    public void A_midnight_series_drops_a_date_excluded_as_a_plain_date()
+    {
+        var starts = Starts(Baghdad, "2026-06-01", "2026-06-17",
+            Event("DTSTART:20260602T000000", "RRULE:FREQ=WEEKLY", "EXDATE;VALUE=DATE:20260609"));
+        Assert.Equal(["06-02 00:00", "06-16 00:00"], starts);
+    }
+
+    // BYDAY and BYMONTHDAY together name the days that are both.
+    [Theory]
+    [InlineData("20261103", "FREQ=YEARLY;BYMONTH=11;BYDAY=TU;BYMONTHDAY=2,3,4,5,6,7,8", "2026-11-03", "2027-11-02")]
+    [InlineData("20260213", "FREQ=MONTHLY;BYDAY=FR;BYMONTHDAY=13;COUNT=3", "2026-02-13", "2026-03-13", "2026-11-13")]
+    [InlineData("20260131", "FREQ=MONTHLY;BYDAY=SA,SU;BYMONTHDAY=-1;COUNT=3", "2026-01-31", "2026-02-28", "2026-05-31")]
+    public void BYDAY_and_BYMONTHDAY_both_have_to_match(string start, string rule, params string[] expected)
+    {
+        var feed = new CalendarFeedService(() => TimeZoneInfo.FindSystemTimeZoneById(Baghdad));
+        feed.Load("BEGIN:VCALENDAR\r\n" + Event("DTSTART;VALUE=DATE:" + start, "RRULE:" + rule) + "END:VCALENDAR\r\n");
+        var days = feed.GetOccurrences(Day("2026-01-01"), Day("2028-01-01"))
+            .Select(o => o.Start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        Assert.Equal(expected, days);
+    }
+
+    // A feed is untrusted text and is expanded on the UI thread: a long list must not stall it.
+    [Theory]
+    [InlineData("FREQ=YEARLY;BYMONTH=", "1", 300, ";BYDAY=", "MO", 300)]
+    [InlineData("FREQ=DAILY;BYDAY=", "{n}MO", 300_000, "", "", 0)]
+    [InlineData("FREQ=MONTHLY;BYMONTHDAY=", "1", 100_000, "", "", 0)]
+    [InlineData("FREQ=DAILY;BYSETPOS=", "1", 100_000, "", "", 0)]
+    public void Long_lists_in_a_rule_cost_little(string head, string item, int times, string next, string other, int otherTimes)
+    {
+        static string List(string item, int times) =>
+            string.Join(",", Enumerable.Range(1, times).Select(n => item.Replace("{n}", n.ToString(CultureInfo.InvariantCulture))));
+        var rule = head + List(item, times) + next + List(other, otherTimes);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+
+        Starts(Baghdad, "2026-06-01", "2026-07-01", Event("DTSTART:16010101T090000", "RRULE:" + rule));
+
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(3), $"took {clock.Elapsed}");
+    }
+
+    [Theory]
+    [InlineData("20260602T090000", "RRULE:FREQ=YEARLY;UNTIL=99991231", "06-02 09:00")]
+    [InlineData("20260602T090000", "DTEND:99991231T235959", "06-02 09:00")]
+    [InlineData("99991231", "DTEND:99991231")]
+    [InlineData("99991231", "SUMMARY:No end")]
+    public void Dates_at_the_end_of_the_calendar_do_not_throw(string start, string line, params string[] expected)
+    {
+        var starts = Starts(Baghdad, "2026-06-01", "2026-06-05", Event("DTSTART:" + start, line));
+        Assert.Equal(expected, starts);
+    }
+
+    [Fact]
+    public void A_long_length_in_a_series_does_not_throw()
+    {
+        var starts = Starts(Baghdad, "2026-06-01", "2026-06-03",
+            Event("DTSTART:20260601T090000", "DTEND:99991231T235959", "RRULE:FREQ=DAILY"));
+        Assert.Equal(["06-01 09:00", "06-02 09:00"], starts);
+    }
+
+    [Theory]
+    [InlineData("FREQ=DAILY;WKST=SU")]
+    [InlineData("FREQ=WEEKLY;WKST=SU")]
+    [InlineData("FREQ=YEARLY;WKST=SU", "01-01 09:00")]
+    public void A_series_from_year_one_does_not_throw(string rule, params string[] expected)
+    {
+        var starts = Starts(Baghdad, "2026-01-01", "2026-02-01", Event("DTSTART:00010101T090000", "RRULE:" + rule));
+        Assert.Equal(expected, starts);
     }
 }

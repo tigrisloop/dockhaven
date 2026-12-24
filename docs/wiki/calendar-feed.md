@@ -6,10 +6,12 @@
 
 **Invariants.**
 - A series is followed on the clock of its own zone (TZID, UTC, or this PC for a time written without one). Each date is converted to this PC's time afterwards.
-- All-day events are plain dates and are never converted.
+- All-day events are plain dates and are never converted. A date-time EXDATE, UNTIL or RECURRENCE-ID of an all-day series is read as its date (a UTC one as the date it has on this PC).
 - An UNTIL or EXDATE written without a zone belongs to the event's zone.
 - A changed or cancelled date (RECURRENCE-ID) takes the original date's place.
 - A skipped hour keeps the offset from before the gap; a doubled hour means the first one (RFC 5545).
-- Work per feed stays limited: 20000 periods and 800 shown dates per event.
+- BYDAY together with BYMONTHDAY names the days that are both.
+- This PC's zone is asked for at each use, so a zone change is seen without a restart.
+- The feed is untrusted: 20000 periods and 800 shown dates per event, repeated list values are dropped, a month is scanned once whatever the list length, and dates at either end of the calendar must not throw.
 
-**Not read.** RANGE=THISANDFUTURE, RDATE, BYWEEKNO, BYYEARDAY, BYHOUR and finer, BYMONTH outside YEARLY, the feed's own VTIMEZONE blocks (a TZID Windows does not know counts as this PC's time). A YEARLY rule with BYDAY counts inside its months, not across the whole year.
+**Not read.** RANGE=THISANDFUTURE, RDATE, BYWEEKNO, BYYEARDAY, BYHOUR and finer, BYMONTH outside YEARLY, BYMONTHDAY in daily rules, the feed's own VTIMEZONE blocks (a TZID Windows does not know counts as this PC's time). A YEARLY rule with BYDAY counts inside its months, not across the whole year.

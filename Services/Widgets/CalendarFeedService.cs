@@ -16,11 +16,13 @@ public sealed class CalendarFeedService
     private const int MaxOccurrencesPerEvent = 800;
     private List<IcsEvent> _events = [];
 
-    private readonly TimeZoneInfo _local;
+    // Asked for at each use: the PC's zone can change while the dock runs.
+    private readonly Func<TimeZoneInfo> _zone;
+    private TimeZoneInfo Local => _zone();
 
-    public CalendarFeedService() : this(TimeZoneInfo.Local) { }
+    public CalendarFeedService() : this(() => TimeZoneInfo.Local) { }
 
-    internal CalendarFeedService(TimeZoneInfo local) => _local = local;
+    internal CalendarFeedService(Func<TimeZoneInfo> zone) => _zone = zone;
 
     internal void Load(string text)
     {
@@ -72,7 +74,7 @@ public sealed class CalendarFeedService
         var result = new List<CalendarOccurrence>();
         // A changed or cancelled date of a series takes the original date's place.
         var overrides = _events.Where(e => e.RecurrenceId is not null)
-            .Select(e => (e.Uid, Instant(e.RecurrenceId!.Value)))
+            .SelectMany(e => new[] { (e.Uid, false, Instant(e.RecurrenceId!.Value)), (e.Uid, true, PlainDate(e.RecurrenceId!.Value)) })
             .ToHashSet();
 
         foreach (var item in _events)
@@ -81,9 +83,9 @@ public sealed class CalendarFeedService
             var length = Length(item);
             foreach (var start in Expand(item, length, from, to))
             {
-                if (item.RecurrenceId is null && item.Rule is not null && overrides.Contains((item.Uid, start))) continue;
+                if (item.RecurrenceId is null && item.Rule is not null && overrides.Contains((item.Uid, item.Start.AllDay, start))) continue;
                 var shown = ToPc(start, item.Start.AllDay);
-                var end = ToPc(start + length, item.Start.AllDay);
+                var end = ToPc(Later(start, length), item.Start.AllDay);
                 if (end <= from || shown >= to) continue;
                 result.Add(new CalendarOccurrence(item.Summary, item.Location, shown, end, item.Start.AllDay));
             }
@@ -94,9 +96,17 @@ public sealed class CalendarFeedService
     }
 
     // An "instant" is UTC for a timed event and the plain date for an all-day one.
-    private DateTime Instant(Stamp stamp) => stamp.AllDay ? stamp.Wall : ToUtc(stamp.Wall, stamp.Zone ?? _local);
+    private DateTime Instant(Stamp stamp) => stamp.AllDay ? stamp.Wall : ToUtc(stamp.Wall, stamp.Zone ?? Local);
 
-    private DateTime ToPc(DateTime instant, bool allDay) => allDay ? instant : TimeZoneInfo.ConvertTimeFromUtc(instant, _local);
+    // The date an all-day series means by a stamp; some programs write one as a date-time.
+    private DateTime PlainDate(Stamp stamp) =>
+        stamp.Zone == TimeZoneInfo.Utc ? ToPc(ToUtc(stamp.Wall, stamp.Zone), false).Date : stamp.Wall.Date;
+
+    private DateTime ToPc(DateTime instant, bool allDay) => allDay ? instant : TimeZoneInfo.ConvertTimeFromUtc(instant, Local);
+
+    // A feed may name a date at the very end of the calendar.
+    private static DateTime Later(DateTime date, TimeSpan length) =>
+        length < DateTime.MaxValue - date ? date + length : DateTime.SpecifyKind(DateTime.MaxValue, date.Kind);
 
     private static DateTime ToUtc(DateTime wall, TimeZoneInfo zone)
     {
@@ -124,10 +134,10 @@ public sealed class CalendarFeedService
             yield break;
         }
 
-        var zone = item.Start.Zone ?? _local;
+        var zone = item.Start.Zone ?? Local;
         // A date written without a zone is on the event's clock.
-        DateTime OfSeries(Stamp stamp) => allDay ? stamp.Wall : ToUtc(stamp.Wall, stamp.Zone ?? zone);
-        var excluded = item.Exclusions.Where(e => e.AllDay == allDay).Select(OfSeries).ToHashSet();
+        DateTime OfSeries(Stamp stamp) => allDay ? PlainDate(stamp) : ToUtc(stamp.Wall, stamp.Zone ?? zone);
+        var excluded = item.Exclusions.Select(OfSeries).ToHashSet();
         DateTime? until = rule.Until is { } last ? OfSeries(last) : null;
         // Two days of margin cover any difference between the event's zone and this PC's.
         var windowEnd = to < DateTime.MaxValue.AddDays(-2) ? to.AddDays(2) : to;
@@ -143,7 +153,7 @@ public sealed class CalendarFeedService
             if (rule.Count is { } count && produced >= count) yield break;
             produced++;
             if (excluded.Contains(instant)) continue;
-            if (ToPc(instant + length, allDay) <= from) continue;
+            if (ToPc(Later(instant, length), allDay) <= from) continue;
             if (++yielded > MaxOccurrencesPerEvent) yield break;
             yield return instant;
         }
@@ -153,7 +163,9 @@ public sealed class CalendarFeedService
     {
         var interval = Math.Clamp(rule.Interval, 1, 100_000);
         var time = anchor.TimeOfDay;
-        var weekStart = anchor.Date.AddDays(-(((int)anchor.DayOfWeek - (int)rule.WeekStart + 7) % 7));
+        // Counted in days from year 1: the first week can begin before the calendar does.
+        var firstWeek = anchor.Date.Ticks / TimeSpan.TicksPerDay - ((int)anchor.DayOfWeek - (int)rule.WeekStart + 7) % 7;
+        var weekdays = rule.ByDay.Select(d => d.Day).Distinct().ToArray();
         var month = new DateTime(anchor.Year, anchor.Month, 1);
 
         for (var period = 0; period < 20000; period++)
@@ -166,15 +178,16 @@ public sealed class CalendarFeedService
                 {
                     var day = anchor.Date.AddDays(step);
                     if (day > windowEnd) yield break;
-                    days = rule.ByDay.Count == 0 || rule.ByDay.Any(d => d.Day == day.DayOfWeek) ? [day] : [];
+                    days = weekdays.Length == 0 || weekdays.Contains(day.DayOfWeek) ? [day] : [];
                     break;
                 }
                 case "WEEKLY":
                 {
-                    var week = weekStart.AddDays(step * 7L);
-                    if (week > windowEnd) yield break;
-                    var weekDays = rule.ByDay.Count > 0 ? rule.ByDay.Select(d => d.Day) : [anchor.DayOfWeek];
-                    days = weekDays.Select(d => week.AddDays(((int)d - (int)rule.WeekStart + 7) % 7)).ToList();
+                    var week = firstWeek + step * 7L;
+                    if (week * TimeSpan.TicksPerDay > windowEnd.Ticks) yield break;
+                    days = (weekdays.Length > 0 ? weekdays : [anchor.DayOfWeek])
+                        .Select(d => week + ((int)d - (int)rule.WeekStart + 7) % 7)
+                        .Where(n => n >= 0).Select(n => new DateTime(n * TimeSpan.TicksPerDay)).ToList();
                     break;
                 }
                 case "MONTHLY":
@@ -206,22 +219,20 @@ public sealed class CalendarFeedService
     private static List<DateTime> MonthDays(DateTime month, RecurrenceRule rule, int anchorDay)
     {
         var count = DateTime.DaysInMonth(month.Year, month.Month);
-        if (rule.ByDay.Count == 0)
-        {
-            return (rule.ByMonthDay.Count > 0 ? rule.ByMonthDay : [anchorDay])
-                .Select(d => d < 0 ? count + d + 1 : d)
-                .Where(d => d >= 1 && d <= count)
-                .Select(d => month.AddDays(d - 1))
-                .ToList();
-        }
+        // BYDAY and BYMONTHDAY must both match. With neither, it is the day of the first date.
+        var numbers = rule.ByMonthDay.Count > 0 ? rule.ByMonthDay : rule.ByDay.Count == 0 ? [anchorDay] : null;
+        var numbered = numbers?.Select(d => d < 0 ? count + d + 1 : d).ToHashSet();
 
+        // One look at each day, however long the lists are.
         var result = new List<DateTime>();
-        foreach (var (ordinal, weekday) in rule.ByDay)
+        for (var day = 1; day <= count; day++)
         {
-            var matches = Enumerable.Range(0, count).Select(i => month.AddDays(i)).Where(d => d.DayOfWeek == weekday).ToList();
-            var index = ordinal > 0 ? ordinal - 1 : matches.Count + ordinal;
-            if (ordinal == 0) result.AddRange(matches);
-            else if (index >= 0 && index < matches.Count) result.Add(matches[index]);
+            if (numbered?.Contains(day) == false) continue;
+            var date = month.AddDays(day - 1);
+            var weekday = date.DayOfWeek;
+            if (rule.ByDay.Count == 0 || rule.ByDay.Contains((0, weekday))
+                || rule.ByDay.Contains(((day - 1) / 7 + 1, weekday)) || rule.ByDay.Contains((-((count - day) / 7 + 1), weekday)))
+                result.Add(date);
         }
         return result;
     }
@@ -232,7 +243,7 @@ public sealed class CalendarFeedService
     private readonly record struct Stamp(DateTime Wall, TimeZoneInfo? Zone, bool AllDay);
 
     private sealed record RecurrenceRule(string Frequency, int Interval, int? Count, Stamp? Until,
-        IReadOnlyList<(int Ordinal, DayOfWeek Day)> ByDay, IReadOnlyList<int> ByMonthDay, IReadOnlyList<int> ByMonth,
+        IReadOnlySet<(int Ordinal, DayOfWeek Day)> ByDay, IReadOnlyList<int> ByMonthDay, IReadOnlyList<int> ByMonth,
         IReadOnlyList<int> BySetPos, DayOfWeek WeekStart);
 
     private sealed class IcsEvent
@@ -420,12 +431,12 @@ public sealed class CalendarFeedService
             {
                 var stamp = ParseDate(u, new Dictionary<string, string>());
                 // A bare date includes that whole day.
-                until = stamp.AllDay ? stamp with { Wall = stamp.Wall.AddDays(1).AddTicks(-1) } : stamp;
+                until = stamp.AllDay ? stamp with { Wall = stamp.Wall.AddTicks(TimeSpan.TicksPerDay - 1) } : stamp;
             }
             catch (FormatException) { }
         }
 
-        var byDay = new List<(int, DayOfWeek)>();
+        var byDay = new HashSet<(int, DayOfWeek)>();
         if (parts.TryGetValue("BYDAY", out var days))
         {
             foreach (var token in days.Split(',', StringSplitOptions.RemoveEmptyEntries))
@@ -444,7 +455,7 @@ public sealed class CalendarFeedService
             Numbers("BYSETPOS"), weekStart);
 
         List<int> Numbers(string key) => !parts.TryGetValue(key, out var list) ? []
-            : list.Split(',').Select(t => int.TryParse(t, out var n) ? n : 0).Where(n => n is not 0 and >= -366 and <= 366).ToList();
+            : list.Split(',').Select(t => int.TryParse(t, out var n) ? n : 0).Where(n => n is not 0 and >= -366 and <= 366).Distinct().ToList();
     }
 
     private static DayOfWeek? Weekday(string code) => code.ToUpperInvariant() switch
