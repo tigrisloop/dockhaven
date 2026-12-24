@@ -156,10 +156,10 @@ internal static class SettingsBackup
                 var own = (mine as JsonObject)?[key];
                 if (Text(obj[key]) is { } text)
                 {
-                    var safe = Safe(key, text);
+                    var safe = Safe(key, text, Text(own));
                     if (safe == text) continue;
-                    if (own is not null) obj[key] = own.DeepClone();
-                    else if (safe is not null) obj[key] = safe;
+                    if (safe is not null) obj[key] = safe;
+                    else if (own is not null) obj[key] = own.DeepClone();
                     else obj.Remove(key);
                 }
                 else if (obj[key] is { } child) RefuseNetworkPaths(child, own);
@@ -181,14 +181,16 @@ internal static class SettingsBackup
     private static readonly string[] TypedText = ["Note", "Text", "RamadanDua", "Name", "Folder"];
 
     /// <summary>The part of a restored value that may stay, or null for none of it.</summary>
-    private static string? Safe(string key, string text)
+    private static string? Safe(string key, string text, string? own = null)
     {
         if (TypedText.Contains(key, StringComparer.OrdinalIgnoreCase)) return text;
         if (key.Equals("apps", StringComparison.OrdinalIgnoreCase))
         {
             // The desktop app launcher keeps one target per line and opens it on a click, so each line is judged like a pin.
+            // A line this PC's list has too brings nothing new.
             var lines = text.Split('\n');
-            var allowed = lines.Where(line => !IsNetworkTarget(line) && ShortcutPolicy.Allowed(line)).ToArray();
+            var mine = own?.Split('\n') ?? [];
+            var allowed = lines.Where(line => mine.Contains(line) || !IsNetworkTarget(line) && ShortcutPolicy.Allowed(line)).ToArray();
             return allowed.Length == lines.Length ? text : allowed.Length == 0 ? null : string.Join('\n', allowed);
         }
         return text.Split('\n').Any(IsNetworkTarget) ? null : text;
@@ -233,28 +235,6 @@ internal static class SettingsBackup
         root["LyricsAsked"] = asked;
         root["LrclibAppId"] = appId ?? "";
         return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
-    }
-
-    /// <summary>
-    /// A restored file must not point the dock at a place chosen by someone else: the recordings folder (a network share would
-    /// receive the microphone audio and see this PC's sign-in hash), an icon on a network share and the calendar link are cleared; this PC's own values stay unset until the person picks them.
-    /// </summary>
-    private static void NoNetworkTargets(System.Text.Json.Nodes.JsonNode node)
-    {
-        if (node is System.Text.Json.Nodes.JsonObject obj)
-        {
-            foreach (var key in obj.Select(p => p.Key).ToList())
-            {
-                if (key.Equals("MemoFolder", StringComparison.OrdinalIgnoreCase) || key.Equals("CalendarFeedUrl", StringComparison.OrdinalIgnoreCase)) obj[key] = null;
-                else if (key.Equals("CustomIcons", StringComparison.OrdinalIgnoreCase) && obj[key] is System.Text.Json.Nodes.JsonObject icons)
-                {
-                    foreach (var icon in icons.Where(p => p.Value?.ToString().TrimStart() is ['\\' or '/', ..]).Select(p => p.Key).ToList()) icons.Remove(icon);
-                }
-                else if (obj[key] is { } child) NoNetworkTargets(child);
-            }
-        }
-        else if (node is System.Text.Json.Nodes.JsonArray array)
-            foreach (var child in array.OfType<System.Text.Json.Nodes.JsonNode>()) NoNetworkTargets(child);
     }
 
     private static bool IsAppList(string fileName) => fileName is "hidden-apps.json" or "app-categories.json" or "wallpaper-library.json";
@@ -333,9 +313,9 @@ internal static class SettingsBackup
         try
         {
             using var source = new MemoryStream(local);
-            var left = Parse(fileName, Cleaned(fileName, Exported(source, fileName)));
+            var exported = Exported(source, fileName);
             var target = Parse(fileName, restored);
-            Keep(target, Parse(fileName, local), left);
+            Keep(target, Parse(fileName, local), Parse(fileName, exported), Parse(fileName, Cleaned(fileName, exported)));
             return target is null ? restored : Bytes(target);
         }
         catch (Exception ex) when (ex is JsonException or InvalidDataException or ArgumentException or InvalidOperationException)
@@ -357,8 +337,11 @@ internal static class SettingsBackup
         catch (JsonException) { return null; }
     }
 
-    /// <summary>Puts into <paramref name="to"/> what <paramref name="mine"/> has and <paramref name="left"/> (mine after a backup and a restore) has lost.</summary>
-    private static void Keep(JsonNode? to, JsonNode? mine, JsonNode? left)
+    /// <summary>
+    /// Puts into <paramref name="to"/> what <paramref name="mine"/> has and <paramref name="left"/> (mine after a backup and a restore)
+    /// has lost. <paramref name="sent"/> is mine after the backup only: what is gone there already is private.
+    /// </summary>
+    private static void Keep(JsonNode? to, JsonNode? mine, JsonNode? sent, JsonNode? left)
     {
         if (to is JsonObject into && mine is JsonObject own)
         {
@@ -367,19 +350,20 @@ internal static class SettingsBackup
                 var kept = (left as JsonObject)?[key];
                 if (JsonNode.DeepEquals(value, kept)) continue;   // a backup carries this, so what the backup says stands
                 var now = into[key];
-                // Gone as a whole (a to-do list, a note, a tray rule by path): this PC's, also when the backup still carries one,
-                // as every backup of 1.1.x does.
-                if (kept is null && value is not JsonObject && !Empty(value) || Empty(now) && Empty(kept)) into[key] = value?.DeepClone();
+                var inBackup = (sent as JsonObject)?[key];
+                // Private as a whole (a to-do list, a note, a tray rule by path): this PC's, also when the backup still carries one,
+                // as every backup of 1.1.x does. What only a restore refuses (a network place) fills a gap, no more.
+                if (inBackup is null && value is not JsonObject && !Empty(value) || Empty(now) && Empty(kept)) into[key] = value?.DeepClone();
                 else if (now is null && value is JsonObject)
                 {
                     // The backup has no such object: what is private goes into a new one. A backup without widget settings means
                     // the default widgets, not that the note may go.
                     var made = key == "Widgets" ? JsonSerializer.SerializeToNode(WidgetSettings.Default)! : new JsonObject();
                     into[key] = made;
-                    Keep(made, value, kept);
+                    Keep(made, value, inBackup, kept);
                     if (made is JsonObject { Count: 0 }) into.Remove(key);
                 }
-                else Keep(now, value, kept);
+                else Keep(now, value, inBackup, kept);
             }
         }
         else if (to is JsonArray list && mine is JsonArray items)
@@ -387,14 +371,16 @@ internal static class SettingsBackup
             // Entries are matched by id (a desktop widget), else by target and name. One that the backup does not have is gone,
             // unless a restore would have refused it.
             var lost = ByIdentity(left as JsonArray);
+            var carried = ByIdentity(sent as JsonArray);
             var present = ByIdentity(list);
             for (var i = 0; i < items.Count; i++)
             {
                 if (Identity(items[i]) is not { } id) continue;
                 var kept = lost.TryGetValue(id, out var keptQueue) && keptQueue.TryDequeue(out var k) ? k : null;
+                var inBackup = carried.TryGetValue(id, out var sentQueue) && sentQueue.TryDequeue(out var s) ? s : null;
                 var now = present.TryGetValue(id, out var nowQueue) && nowQueue.TryDequeue(out var n) ? n : null;
                 if (kept is null) { if (now is null) list.Insert(Math.Min(i, list.Count), items[i]!.DeepClone()); }
-                else if (!JsonNode.DeepEquals(items[i], kept)) Keep(now, items[i], kept);
+                else if (!JsonNode.DeepEquals(items[i], kept)) Keep(now, items[i], inBackup, kept);
             }
         }
     }
@@ -406,6 +392,7 @@ internal static class SettingsBackup
 
     private static string? Identity(JsonNode? item) => item is JsonObject o
         ? Text(o["Id"]) ?? (Text(o["Target"]) is { } target ? target + "\n" + Text(o["Name"]) : Text(o["Name"]))
+            ?? Text(o["App"]) ?? (Text(o["Folder"]) is { } folder ? "folder\n" + folder : null) // an entry of the app screen
         : Text(item);
 
     private static string? Text(JsonNode? node) => node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;

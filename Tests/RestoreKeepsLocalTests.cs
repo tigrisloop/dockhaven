@@ -284,7 +284,7 @@ public sealed class RestoreKeepsLocalTests : IDisposable
                 { "LiveWallpaperPath": "C:\\mine.mp4", "DesktopWallpapers": { "0123456789abcdef0123456789abcdef": "\\\\nas\\mine.mp4" },
                   "CustomIcons": { "a.exe": "C:\\icons\\a.png" }, "Widgets": { "FolderPath": "D:\\mine" } }
                 """,
-            ["desktop-widgets.json"] = """{ "Items": [ { "Id": "l1", "Kind": "apps", "Options": { "apps": "C:\\mine.exe" } } ] }"""
+            ["desktop-widgets.json"] = """{ "Items": [ { "Id": "l1", "Kind": "apps", "Options": { "apps": "C:\\mine.exe" } }, { "Id": "l2", "Kind": "apps", "Options": { "apps": "C:\\mine2.exe" } } ] }"""
         });
 
         SettingsBackup.Restore(pc, Hostile());
@@ -294,8 +294,37 @@ public sealed class RestoreKeepsLocalTests : IDisposable
         Assert.Equal(@"\\nas\mine.mp4", settings.DesktopWallpapers!["0123456789abcdef0123456789abcdef"]);
         Assert.Equal(@"C:\icons\a.png", settings.CustomIcons!["a.exe"]);
         Assert.Equal(@"D:\mine", settings.Widgets!.FolderPath);
-        // A list of targets with a refused line counts as refused: this PC's list stays.
-        Assert.Equal(@"C:\mine.exe", Read(pc)["desktop-widgets.json"]!["Items"]![0]!["Options"]!["apps"]!.GetValue<string>());
+        // A list with a good line is the backup's; only one with nothing left of it gives way to this PC's.
+        Assert.Equal([@"C:\ok.exe", @"C:\mine2.exe"], Read(pc)["desktop-widgets.json"]!["Items"]!.AsArray().Select(i => i!["Options"]!["apps"]!.GetValue<string>()));
+    }
+
+    [Fact]
+    public void ALocalPlaceInTheBackupComesBackOverANetworkPlaceOfThisPc()
+    {
+        var pc = Folder("pc", new()
+        {
+            ["feature-settings.json"] = """
+                { "LiveWallpaperPath": "C:\\old\\sea.mp4", "DesktopWallpapers": { "0123456789abcdef0123456789abcdef": "C:\\old\\b.mp4" },
+                  "CustomIcons": { "a.exe": "C:\\old\\a.png" }, "Widgets": { "FolderPath": "C:\\old" } }
+                """,
+            ["desktop-widgets.json"] = """{ "Items": [ { "Id": "l1", "Kind": "apps", "Options": { "apps": "C:\\a.exe\nC:\\b.exe\nC:\\c.appref-ms\n\\\\nas\\d.exe" } } ] }"""
+        });
+        var zip = Export(pc);
+        File.WriteAllText(Path.Combine(pc, "feature-settings.json"), """
+            { "LiveWallpaperPath": "\\\\nas\\v.mp4", "DesktopWallpapers": { "0123456789abcdef0123456789abcdef": "\\\\nas\\d.mp4" },
+              "CustomIcons": { "a.exe": "\\\\nas\\a.png" }, "Widgets": { "FolderPath": "\\\\nas\\films" } }
+            """);
+        File.WriteAllText(Path.Combine(pc, "desktop-widgets.json"), """{ "Items": [ { "Id": "l1", "Kind": "apps", "Options": { "apps": "\\\\nas\\d.exe" } } ] }""");
+
+        SettingsBackup.Import(pc, zip);
+
+        var settings = new DockSettingsStore(Path.Combine(pc, "feature-settings.json")).Load().Settings;
+        Assert.Equal(@"C:\old\sea.mp4", settings.LiveWallpaperPath);
+        Assert.Equal(@"C:\old\b.mp4", settings.DesktopWallpapers!["0123456789abcdef0123456789abcdef"]);
+        Assert.Equal(@"C:\old\a.png", settings.CustomIcons!["a.exe"]);
+        Assert.Equal(@"C:\old", settings.Widgets!.FolderPath);
+        // The network program comes back too, because this PC has that very line; the refused .appref-ms does not.
+        Assert.Equal("C:\\a.exe\nC:\\b.exe\n\\\\nas\\d.exe", Read(pc)["desktop-widgets.json"]!["Items"]![0]!["Options"]!["apps"]!.GetValue<string>());
     }
 
     [Fact]
@@ -308,7 +337,10 @@ public sealed class RestoreKeepsLocalTests : IDisposable
                   "CustomIcons": { "a.exe": "\\\\nas\\a.png" }, "Widgets": { "FolderPath": "\\\\nas\\films" },
                   "ShowLyrics": false, "LyricsAsked": false, "LrclibAppId": "" }
                 """,
-            ["desktop-widgets.json"] = """{ "Items": [ { "Id": "l1", "Kind": "apps", "Options": { "apps": "C:\\a.appref-ms\n\\\\nas\\tool.exe\nC:\\b.exe" } } ] }"""
+            ["desktop-widgets.json"] = """{ "Items": [ { "Id": "l1", "Kind": "apps", "Options": { "apps": "C:\\a.appref-ms\n\\\\nas\\tool.exe\nC:\\b.exe" } } ] }""",
+            ["launchpad.json"] = """
+                { "Items": [ { "Folder": "Work", "Apps": [ "one", "\\\\nas\\tools\\x.exe" ] }, { "App": "\\\\nas\\tools\\y.exe" }, { "App": "two" } ] }
+                """
         });
         var before = Read(pc);
         var zip = Export(pc);
