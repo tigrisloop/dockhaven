@@ -6,6 +6,7 @@ using Dockhaven.DesktopWidgets;
 using Dockhaven.Models;
 using Dockhaven.Services;
 using Dockhaven.Services.Widgets;
+using Dockhaven.Widgets;
 
 namespace Dockhaven.Tests;
 
@@ -109,5 +110,40 @@ public class RegionUnitsTests
         box.SelectedIndex = 0;
         Assert.Equal(["c", "auto"], chosen);
         Assert.Equal(0, SettingsWindow.TemperaturePicker("kelvin", chosen.Add).SelectedIndex);
+    });
+
+    [Fact]
+    public void ANewUnitShowsAtOnce() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+        var tile = new WeatherWidget();
+        var feed = typeof(WeatherWidget).GetField("_weather", hidden)!.GetValue(tile)!;
+        var settings = new WidgetSettings(TemperatureUnit: "c");
+        tile.ApplySettings(settings);
+        typeof(WeatherRefresh).GetProperty("Report", hidden)!.SetValue(feed, new WeatherReport("Oslo", 20, 0, true, 10, 25, [], [], DateTime.Now));
+        tile.ApplySettings(settings with { TemperatureUnit = "f" });
+        Assert.Equal("68°", ((TextBlock)typeof(WeatherWidget).GetField("_temperature", hidden)!.GetValue(tile)!).Text);
+
+        // The desktop widgets that show the weather beside a clock or an agenda hear of it from the hub.
+        var desk = Desk.Settings;
+        var told = 0;
+        void Count() => told++;
+        try
+        {
+            Desk.Settings = () => settings;
+            WeatherHub.Instance.SettingsMayHaveChanged();
+            WeatherHub.Instance.Updated += Count;
+            WeatherHub.Instance.SettingsMayHaveChanged();
+            Assert.Equal(0, told);
+            Desk.Settings = () => settings with { TemperatureUnit = "f" };
+            WeatherHub.Instance.SettingsMayHaveChanged();
+            Assert.Equal(1, told);
+        }
+        finally
+        {
+            WeatherHub.Instance.Updated -= Count;
+            Desk.Settings = desk;
+        }
     });
 }
