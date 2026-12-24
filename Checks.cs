@@ -106,6 +106,7 @@ internal static partial class Checks
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "compatibility")
         {
             await CheckFileTransfers(log);
+            await CheckFilesPreview(app, log);
             var timeFormatSettings = new SettingsWindow(app.FeaturePreferences);
             timeFormatSettings.Show();
             try { await CheckTimeFormatFocus(timeFormatSettings, log); }
@@ -121,6 +122,7 @@ internal static partial class Checks
         CheckQuickSearchActions(log);
         await CheckUsbToast(log);
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_SKIP_TRANSFERS") == "1") log.WriteLine("SKIP file transfers (DOCKHAVEN_SKIP_TRANSFERS=1; the native conflict-dialog check is focus-sensitive and timed out on this PC in 6 of 8 runs, with the transfer code unchanged)."); else await CheckFileTransfers(log);
+        await CheckFilesPreview(app, log);
         await CheckWallpaperClicksPassThrough(log);
         await CheckWorkspaces(app, log);
         await CheckAppBars(app, log);

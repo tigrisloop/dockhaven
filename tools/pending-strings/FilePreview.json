@@ -1,0 +1,13 @@
+{
+  "FilePreviewTitle": {"tr": "Önizleme", "en": "Preview", "ar": "معاينة"},
+  "FilePreviewPrevious": {"tr": "Önceki dosya", "en": "Previous file", "ar": "الملف السابق"},
+  "FilePreviewNext": {"tr": "Sonraki dosya", "en": "Next file", "ar": "الملف التالي"},
+  "FilePreviewPlay": {"tr": "Oynat", "en": "Play", "ar": "تشغيل"},
+  "FilePreviewPause": {"tr": "Duraklat", "en": "Pause", "ar": "إيقاف مؤقت"},
+  "FilePreviewLoading": {"tr": "Yükleniyor…", "en": "Loading…", "ar": "جارٍ التحميل…"},
+  "FilePreviewUnavailable": {"tr": "Önizleme kullanılamıyor", "en": "Preview unavailable", "ar": "المعاينة غير متاحة"},
+  "FilePreviewFirstPage": {"tr": "İlk sayfa", "en": "First page", "ar": "الصفحة الأولى"},
+  "FilePreviewAudio": {"tr": "Ses", "en": "Audio", "ar": "صوت"},
+  "FilePreviewRemote": {"tr": "Bu dosya ağda veya yalnızca çevrimiçi depoda. Önizlemek onu indirir.", "en": "This file is on the network or only online. Previewing it downloads it.", "ar": "هذا الملف على الشبكة أو متاح عبر الإنترنت فقط. معاينته تؤدي إلى تنزيله."},
+  "FilePreviewLoad": {"tr": "Önizlemeyi yükle", "en": "Load preview", "ar": "تحميل المعاينة"}
+}
