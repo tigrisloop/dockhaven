@@ -36,3 +36,4 @@
 - 2026-12-23: X08: one privacy rule for both clipboard marks (ClipboardWidget.IsPrivate); content that changed since the check is dropped.
 - 2026-12-23: S4: settings places, see settings-features.md: one method and one record per feature.
 - 2026-12-24: X05: winget manifest of 1.2.0 has the published checksum; docs/WINGET.md describes the Velopack setup and the open 1.1.x update test.
+- 2026-12-24: X19: calendar feed series are expanded in the event's own time zone; cancelled dates, BYSETPOS and BYDAY with BYMONTHDAY are read; see calendar-feed.md.
