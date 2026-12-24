@@ -10,6 +10,7 @@ Pages: [lyrics-notes.md](../lyrics-notes.md) (lyrics: LRCLIB client, cache, cons
 Pages: [dock-extras-1-2-0.md](dock-extras-1-2-0.md) (the 2026-12-20 batch: appbar helper, lyrics, looks, reminders, color picker, recorder, currency, notifications, Standby, clock looks, updates).
 
 Page: [calendar-feed.md](calendar-feed.md) (the online calendar feed: parsing, time zones, repeat rules).
+Page: [exit-log.md](exit-log.md) (how the dock ends: exit lines, session end, Restart Manager).
 Page: [settings-and-backups.md](settings-and-backups.md) (backup files, what a restore keeps, unreadable files) and [settings-features.md](settings-features.md) (a feature's place in Settings).
 Page: [installer.md](installer.md) (the one setup: build, light/dark wizard, languages, uninstall data choice, what the updater relies on).
 [Size and runtime weight](../size-and-weight.md) covers package measurements, asset verification, publish trade-offs and the manual performance checks.
