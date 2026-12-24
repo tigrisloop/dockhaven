@@ -1,0 +1,197 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Markup;
+using System.Windows.Media;
+using Dockhaven.Services;
+using Dockhaven.Widgets;
+
+namespace Dockhaven;
+
+/// <summary>
+/// The island's live cards: at most three, then "+N". They are changed in place, so the keyboard focus and Narrator stay where
+/// they are, and changes are announced politely. The cards take the focus only while the keyboard is in the island: a click
+/// must not take it from the app being used.
+/// </summary>
+internal sealed class IslandCards : StackPanel
+{
+    /// <summary>The keyboard's focus on the black pill, for every control in the island.</summary>
+    internal static readonly Style FocusRing = (Style)XamlReader.Parse(
+        "<Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'><Setter Property='Control.Template'><Setter.Value>" +
+        "<ControlTemplate><Rectangle Stroke='White' StrokeThickness='2' RadiusX='9' RadiusY='9' Margin='-2' SnapsToDevicePixels='True'/></ControlTemplate>" +
+        "</Setter.Value></Setter></Style>");
+
+    private readonly LiveActivities _board;
+    private readonly Dictionary<string, Card> _views = [];
+    private readonly Dictionary<string, string> _said = [];
+    private readonly StackPanel _list = new();
+    private readonly TextBlock _more = Ui.Text("", 12, FontWeights.SemiBold, null, Brushes.White);
+    private readonly TextBlock _live = new() { Width = 1, Height = 1, Opacity = 0, IsHitTestVisible = false };
+    private bool _open, _keyboard;
+
+    internal IslandCards(LiveActivities board)
+    {
+        _board = board;
+        _more.HorizontalAlignment = HorizontalAlignment.Center;
+        _more.Margin = new Thickness(0, 4, 0, 0);
+        Children.Add(_list);
+        Children.Add(_more);
+        Children.Add(_live);
+        _board.Changed += Update;
+        Update();
+    }
+
+    /// <summary>The island is closing.</summary>
+    internal void Detach() => _board.Changed -= Update;
+
+    /// <summary>With the panel open the cards show their buttons.</summary>
+    internal bool Open
+    {
+        set
+        {
+            _open = value;
+            foreach (var card in _views.Values) card.Show(_open, _keyboard);
+        }
+    }
+
+    internal bool Keyboard
+    {
+        set
+        {
+            _keyboard = value;
+            foreach (var card in _views.Values) card.Show(_open, _keyboard);
+        }
+    }
+
+    internal bool FocusFirst() => _list.Children.Count > 0 && ((Card)_list.Children[0]).Focus();
+
+    /// <summary>The time left and the progress move on.</summary>
+    internal void Tick()
+    {
+        var now = DateTimeOffset.Now;
+        foreach (var card in _views.Values) card.Tick(now);
+    }
+
+    private void Update()
+    {
+        var focused = System.Windows.Input.Keyboard.FocusedElement as FrameworkElement;
+        var (shown, more) = _board.Top();
+        foreach (var (id, card) in _views.Where(v => shown.All(c => c.Id != v.Key)).ToList())
+        {
+            _views.Remove(id);
+            _list.Children.Remove(card);
+        }
+        for (var i = 0; i < shown.Count; i++)
+        {
+            if (!_views.TryGetValue(shown[i].Id, out var card))
+            {
+                _views[shown[i].Id] = card = new Card();
+                card.Show(_open, _keyboard);
+            }
+            card.Set(shown[i]);
+            if (_list.Children.IndexOf(card) == i) continue;
+            _list.Children.Remove(card);
+            _list.Children.Insert(i, card);
+        }
+        _more.Text = "+" + more;
+        _more.Visibility = more > 0 ? Visibility.Visible : Visibility.Collapsed;
+        AutomationProperties.SetName(_more, UiText.Format("LiveActivitiesMore", more));
+        FlowDirection = UiText.Current.FlowDirection;
+        Visibility = shown.Count > 0 || _said.Count > 0 ? Visibility.Visible : Visibility.Collapsed; // the last "ended" is still to be said
+        Tick();
+
+        // Moving or removing a card drops the keyboard focus: put it back, or on the first card when its card is gone.
+        if (_keyboard && focused is not null && !focused.IsKeyboardFocused && !focused.Focus()) FocusFirst();
+
+        var news = LiveActivities.News(_said, _board.Cards);
+        if (news.Count > 0) ScreenReader.Announce(_live, string.Join(". ", news), polite: true);
+    }
+
+    /// <summary>One card: icon, title, time left and buttons over a thin progress line. A UserControl, so that Narrator finds it.</summary>
+    internal sealed class Card : UserControl
+    {
+        private readonly ContentControl _icon = new() { Focusable = false, Width = 16, VerticalAlignment = VerticalAlignment.Center };
+        private readonly TextBlock _title = Ui.Text("", 12.5, FontWeights.SemiBold, null, Brushes.White);
+        private readonly TextBlock _time = Ui.Text("", 13, FontWeights.SemiBold, null, Brushes.White);
+        private readonly StackPanel _actions = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 0, 0, 0) };
+        private readonly Border _track = new() { Height = 2, CornerRadius = new CornerRadius(1), Margin = new Thickness(0, 3, 0, 0), Background = Ui.Solid(0x33, 255, 255, 255) };
+        private readonly Border _fill = new() { Background = Brushes.White, CornerRadius = new CornerRadius(1), HorizontalAlignment = HorizontalAlignment.Left };
+        private LiveActivity? _card;
+        private bool _keyboard;
+
+        internal Card()
+        {
+            Focusable = false;
+            FocusVisualStyle = FocusRing;
+            MaxWidth = 340;
+            Margin = new Thickness(0, 6, 0, 0);
+            var row = new DockPanel { LastChildFill = true };
+            DockPanel.SetDock(_icon, Dock.Left);
+            DockPanel.SetDock(_actions, Dock.Right);
+            DockPanel.SetDock(_time, Dock.Right);
+            _title.Margin = new Thickness(8, 0, 12, 0);
+            _title.TextTrimming = TextTrimming.CharacterEllipsis;
+            _title.VerticalAlignment = _time.VerticalAlignment = VerticalAlignment.Center;
+            _time.FontFeatures();
+            _time.FlowDirection = FlowDirection.LeftToRight;
+            row.Children.Add(_icon);
+            row.Children.Add(_actions);
+            row.Children.Add(_time);
+            row.Children.Add(_title);
+            _track.Child = _fill;
+            _track.SizeChanged += (_, _) => Tick(DateTimeOffset.Now);
+            Content = new StackPanel { Children = { row, _track } };
+        }
+
+        internal void Set(LiveActivity card)
+        {
+            if (_card?.Icon != card.Icon)
+                _icon.Content = Picture(card.Icon, 14);
+            _card = card;
+            _title.Text = card.Title;
+
+            // The buttons are reused: one that has the focus keeps it when Pause becomes Play.
+            while (_actions.Children.Count > card.Actions.Count) _actions.Children.RemoveAt(_actions.Children.Count - 1);
+            while (_actions.Children.Count < card.Actions.Count)
+            {
+                var button = Ui.IconButton(new Grid(), (sender, _) => ((sender as Button)?.Tag as Action)?.Invoke(), null, 28, 24);
+                button.FocusVisualStyle = FocusRing;
+                button.Focusable = _keyboard;
+                _actions.Children.Add(button);
+            }
+            for (var i = 0; i < card.Actions.Count; i++)
+            {
+                var (action, button) = (card.Actions[i], (Button)_actions.Children[i]);
+                button.Tag = action.Run;
+                button.ToolTip = action.Name;
+                AutomationProperties.SetName(button, action.Name);
+                if (button.Uid == action.Icon) continue;
+                button.Uid = action.Icon;
+                button.Content = Picture(action.Icon, 11);
+            }
+        }
+
+        internal void Show(bool open, bool keyboard)
+        {
+            _keyboard = keyboard;
+            _actions.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+            Focusable = keyboard;
+            foreach (Button button in _actions.Children) button.Focusable = keyboard;
+        }
+
+        internal void Tick(DateTimeOffset now)
+        {
+            if (_card is null) return;
+            _time.Text = _card.Ends is { } end ? LiveActivities.TimeLeft(end - now) : "";
+            var progress = _card.ProgressAt(now);
+            _track.Visibility = progress is null ? Visibility.Collapsed : Visibility.Visible;
+            _fill.Width = Math.Clamp(progress ?? 0, 0, 1) * _track.ActualWidth;
+            AutomationProperties.SetName(this, _time.Text.Length == 0 ? _card.Title : _card.Title + ", " + _time.Text);
+        }
+
+        /// <summary>"Glyph…" icons are filled shapes, the others are drawn with a line.</summary>
+        private static FrameworkElement Picture(string key, double size) =>
+            key.StartsWith("Glyph", StringComparison.Ordinal) ? Ui.Glyph(key, size, Brushes.White, null) : Ui.Icon(key, size + 1, Brushes.White, null);
+    }
+}
