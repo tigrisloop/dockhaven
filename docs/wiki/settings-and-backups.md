@@ -15,13 +15,19 @@ A backup holds seven files of the data folder (`SettingsBackup.Files`), each wit
 
 ## What stays on this PC
 - A backup leaves out private values (`SettingsBackup.Scrub`) and, in the last three files, paths that name a user (the
-  profile folder travels as `%USERPROFILE%`). A restore refuses scripts, network targets, command lines, MCP, Ask AI and the
-  calendar link and recordings folder of a file.
+  profile folder travels as `%USERPROFILE%`; the user name inside a longer folder or file name counts too). A restore refuses
+  scripts, command lines, MCP, Ask AI and the calendar link and recordings folder of a file.
+- A restore takes no network path from any file (`RefuseNetworkPaths`): every text value is checked, whatever its name, so a
+  new setting needs no line there. Exempt are typed texts (`TypedText`) and device names such as `\\.\DISPLAY1`. A new typed
+  text under another name, or a setting where a backup may bring a server's path, must be added there.
+- Older releases (1.1.x) wrote to-dos, sticky note texts and more into backups. A value the lists take away as a whole is this
+  PC's even when the backup carries one.
 - None of that erases this PC's own value. `KeepLocal` puts the local file through the same export and restore cleaning and
   keeps whatever that would have taken away, so a key added to a list later is kept too. Do not add a second list for it.
 - Entries of a list are matched by id (desktop widgets), else by target and name. A desktop widget that is not in the backup
   is gone, note text and all; the file as it was is in `backup-before-restore`.
-- A settings record that is missing from a backup and holds a private value must get its defaults in `Keep`, as `Widgets` does.
+- A settings record that is missing from a backup and holds a private value is made in `Keep` with only that value. One whose
+  other fields have no defaults must start from them, as `Widgets` does.
 
 ## Files that cannot be read
 `Services/UnreadableFile.cs`. A damaged file is copied to `<name>.bad` before defaults are used. A file that cannot be read

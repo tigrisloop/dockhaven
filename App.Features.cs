@@ -77,6 +77,13 @@ public partial class App
         else _docks.Values.FirstOrDefault()?.PinTarget(path, title);
     }
 
+    /// <summary>
+    /// Whether the full dock's settings are written now from the compact dock's. Not while those are held: their defaults would be
+    /// copied, and the file that then exists stops the person's own pins from ever moving over.
+    /// </summary>
+    internal static bool CopiesIntoFullDock(string fullDockFile, string compactFile) =>
+        !File.Exists(fullDockFile) && !UnreadableFile.Holds(compactFile);
+
     private void SyncFeatureDock()
     {
         if (!Prefs.AdvancedDock)
@@ -87,7 +94,7 @@ public partial class App
 
         if (_featureDock is not null) return;
         var features = FeaturePreferences;
-        if (!File.Exists(Path.Combine(DataDirectory, "feature-settings.json")))
+        if (CopiesIntoFullDock(Path.Combine(DataDirectory, "feature-settings.json"), Preferences.PathOnDisk))
         {
             features.Save(features.Current with
             {

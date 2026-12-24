@@ -12,6 +12,7 @@ public sealed class RestoreKeepsLocalTests : IDisposable
 {
     private static readonly string Profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
     private static readonly string Elsewhere = @"D:\" + Environment.UserName + @"\portable"; // names the user, outside the profile
+    private static readonly string Named = @"D:\" + Environment.UserName + @"-games\game.exe"; // the name inside a longer folder name
 
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("dockhaven-keep-");
 
@@ -70,6 +71,8 @@ public sealed class RestoreKeepsLocalTests : IDisposable
             {
                 Assert.DoesNotContain(Json(Profile), text, StringComparison.OrdinalIgnoreCase);
                 Assert.DoesNotContain(Json(Elsewhere), text, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain("-games", text);
+                Assert.DoesNotContain("Videos of", text);
             }
         }
     }
@@ -165,6 +168,213 @@ public sealed class RestoreKeepsLocalTests : IDisposable
         Assert.Equal("c", Assert.Single(WallpaperLibrary.Load(Path.Combine(pc, "wallpaper-library.json")).Videos).Id);
     }
 
+    [Fact]
+    public void AnOldBackupThatStillHoldsPrivateValuesDoesNotReplaceThisPcs()
+    {
+        // As 1.1.8 wrote it: only the note and the calendar link were emptied, to-dos and sticky note texts travelled.
+        var zip = Zip("""
+            { "Size": 40, "RamadanDua": "old dua", "Pins": [] }
+            """, """
+            { "Theme": "Light", "Widgets": { "Note": "old note", "CalendarFeedUrl": null, "Todos": [ { "Text": "old to-do", "Done": true } ] } }
+            """, """
+            { "Initialized": true, "Items": [ { "Id": "n1", "Kind": "note", "Options": { "text": "old sticky", "color": "blue" } } ] }
+            """);
+        var pc = Folder("pc", new()
+        {
+            ["settings.json"] = """{ "Size": 50, "RamadanDua": "my dua" }""",
+            ["feature-settings.json"] = """{ "Theme": "Dark", "Widgets": { "Note": "my note", "Todos": [ { "Text": "my to-do", "Done": false } ] } }""",
+            ["desktop-widgets.json"] = """{ "Initialized": true, "Items": [ { "Id": "n1", "Kind": "note", "Options": { "text": "my sticky", "color": "pink" } } ] }"""
+        });
+
+        SettingsBackup.Import(pc, zip);
+
+        var after = Read(pc);
+        Assert.Equal("my dua", after["settings.json"]!["RamadanDua"]!.GetValue<string>());
+        Assert.Equal("my note", after["feature-settings.json"]!["Widgets"]!["Note"]!.GetValue<string>());
+        Assert.Equal("my to-do", Assert.Single(after["feature-settings.json"]!["Widgets"]!["Todos"]!.AsArray())!["Text"]!.GetValue<string>());
+        var options = after["desktop-widgets.json"]!["Items"]![0]!["Options"]!;
+        Assert.Equal("my sticky", options["text"]!.GetValue<string>());
+        // What is not private is the backup's.
+        Assert.Equal("blue", options["color"]!.GetValue<string>());
+        Assert.Equal(40, after["settings.json"]!["Size"]!.GetValue<int>());
+        Assert.Equal("Light", after["feature-settings.json"]!["Theme"]!.GetValue<string>());
+    }
+
+    [Theory]
+    [InlineData("""{ "Theme": "Light" }""")]
+    [InlineData("""{ "Theme": "Light", "CustomIcons": null, "TrayRules": null }""")]
+    public void PrivateTrayRulesAndIconsSurviveABackupWithoutAnyOfThem(string features)
+    {
+        var zip = Zip("""{ "Size": 40 }""", features, null);
+        var pc = Folder("pc", new()
+        {
+            ["settings.json"] = """{ "TrayRules": { "some-guid": "Hide", "path:c:\\apps\\x.exe": "Hide" } }""",
+            ["feature-settings.json"] = """{ "CustomIcons": { "a.exe": "\\\\server\\icons\\a.png", "b.exe": "C:\\icons\\b.png" } }"""
+        });
+
+        SettingsBackup.Import(pc, zip);
+
+        var after = Read(pc);
+        Assert.Equal("""{"path:c:\\apps\\x.exe":"Hide"}""", after["settings.json"]!["TrayRules"]!.ToJsonString());
+        Assert.Equal(@"\\server\icons\a.png", after["feature-settings.json"]!["CustomIcons"]!["a.exe"]!.GetValue<string>());
+        Assert.Null(after["feature-settings.json"]!["CustomIcons"]!["b.exe"]);
+    }
+
+    [Fact]
+    public void AFileSavedByAnEditorWithAByteOrderMarkKeepsItsPrivateValuesToo()
+    {
+        // The dock reads such a file, so its values are as real as any.
+        var zip = Zip("""{ "Size": 40 }""", """{ "Widgets": { "Note": "old note" } }""", null);
+        var pc = Folder("pc", []);
+        File.WriteAllText(Path.Combine(pc, "settings.json"), """{ "RamadanDua": "my dua" }""", System.Text.Encoding.UTF8);
+        File.WriteAllText(Path.Combine(pc, "feature-settings.json"), """{ "Widgets": { "Note": "my note" } }""", System.Text.Encoding.UTF8);
+
+        SettingsBackup.Import(pc, zip);
+
+        var after = Read(pc);
+        Assert.Equal("my dua", after["settings.json"]!["RamadanDua"]!.GetValue<string>());
+        Assert.Equal("my note", after["feature-settings.json"]!["Widgets"]!["Note"]!.GetValue<string>());
+    }
+
+    /// <summary>Every place where a file of a backup can name a file or a folder, pointed at someone else's server.</summary>
+    private static Dictionary<string, byte[]> Hostile() => new Dictionary<string, string>
+    {
+        ["settings.json"] = """
+            { "Screen": "primary", "Pins": [ { "Name": "x", "Target": "\\\\attacker\\s\\pin.exe" } ],
+              "PrayerLocation": null, "ClipboardExcludedApps": "//attacker/s/list" }
+            """,
+        ["feature-settings.json"] = """
+            { "LiveWallpaper": true, "LiveWallpaperPath": "\\\\attacker\\s\\a.mp4",
+              "DesktopWallpapers": { "0123456789abcdef0123456789abcdef": "//attacker/s/b.mp4" },
+              "CustomIcons": { "a.exe": "file://attacker/s/a.png", "b.exe": "\\\\?\\UNC\\attacker\\s\\b.png", "c.exe": " \\/attacker\\s\\c.png" },
+              "Shortcuts": [ { "Name": "x", "Target": "\\\\attacker\\s\\run.exe" } ],
+              "Widgets": { "FolderPath": "\\\\.\\UNC\\attacker\\s", "MemoFolder": "\\\\attacker\\s" } }
+            """,
+        ["desktop-widgets.json"] = """
+            { "Items": [ { "Id": "l1", "Kind": "apps", "Options": { "apps": "C:\\ok.exe\n\\\\attacker\\s\\a.exe\nfile://attacker/s/b.exe\nC:\\x\\evil.bat\n//attacker/s/c.exe" } },
+                         { "Id": "l2", "Kind": "apps", "Options": { "apps": "\\\\attacker\\s\\only.exe" } } ] }
+            """,
+        ["launchpad.json"] = """{ "Items": [ { "App": "\\\\attacker\\s\\a.exe" }, { "Folder": "f", "Apps": [ "one", "\\\\attacker\\s\\b.exe" ] } ] }""",
+        ["hidden-apps.json"] = """[ "\\\\attacker\\s\\a.exe", "ok" ]""",
+        ["wallpaper-library.json"] = """{ "Videos": [ { "Id": "a", "Path": "\\\\attacker\\s\\a.mp4" } ], "PreviousMainPath": "//attacker/x.mp4" }"""
+    }.ToDictionary(file => file.Key, file => System.Text.Encoding.UTF8.GetBytes(file.Value));
+
+    [Fact]
+    public void ARestoreBringsNoNetworkPathInAnyFile()
+    {
+        var pc = Folder("pc", []);
+
+        SettingsBackup.Restore(pc, Hostile());
+
+        Assert.All(SettingsBackup.Files.Where(name => File.Exists(Path.Combine(pc, name))),
+            name => Assert.DoesNotContain("attacker", File.ReadAllText(Path.Combine(pc, name))));
+        Assert.Equal(@"C:\ok.exe", Read(pc)["desktop-widgets.json"]!["Items"]![0]!["Options"]!["apps"]!.GetValue<string>());
+        var loaded = new DockSettingsStore(Path.Combine(pc, "feature-settings.json")).Load();
+        Assert.Null(loaded.Error);
+        Assert.Equal("", loaded.Settings.LiveWallpaperPath);
+        Assert.Null(loaded.Settings.Widgets?.FolderPath);
+    }
+
+    [Fact]
+    public void WhereARestoreRefusesAPathThisPcsOwnStays()
+    {
+        var pc = Folder("pc", new()
+        {
+            ["feature-settings.json"] = """
+                { "LiveWallpaperPath": "C:\\mine.mp4", "DesktopWallpapers": { "0123456789abcdef0123456789abcdef": "\\\\nas\\mine.mp4" },
+                  "CustomIcons": { "a.exe": "C:\\icons\\a.png" }, "Widgets": { "FolderPath": "D:\\mine" } }
+                """,
+            ["desktop-widgets.json"] = """{ "Items": [ { "Id": "l1", "Kind": "apps", "Options": { "apps": "C:\\mine.exe" } } ] }"""
+        });
+
+        SettingsBackup.Restore(pc, Hostile());
+
+        var settings = new DockSettingsStore(Path.Combine(pc, "feature-settings.json")).Load().Settings;
+        Assert.Equal(@"C:\mine.mp4", settings.LiveWallpaperPath);
+        Assert.Equal(@"\\nas\mine.mp4", settings.DesktopWallpapers!["0123456789abcdef0123456789abcdef"]);
+        Assert.Equal(@"C:\icons\a.png", settings.CustomIcons!["a.exe"]);
+        Assert.Equal(@"D:\mine", settings.Widgets!.FolderPath);
+        // A list of targets with a refused line counts as refused: this PC's list stays.
+        Assert.Equal(@"C:\mine.exe", Read(pc)["desktop-widgets.json"]!["Items"]![0]!["Options"]!["apps"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void RestoringABackupMadeOnThisPcKeepsItsOwnNetworkPlaces()
+    {
+        var pc = Folder("pc", new()
+        {
+            ["feature-settings.json"] = """
+                { "LiveWallpaperPath": "\\\\nas\\v.mp4", "DesktopWallpapers": { "0123456789abcdef0123456789abcdef": "\\\\nas\\d.mp4" },
+                  "CustomIcons": { "a.exe": "\\\\nas\\a.png" }, "Widgets": { "FolderPath": "\\\\nas\\films" },
+                  "ShowLyrics": false, "LyricsAsked": false, "LrclibAppId": "" }
+                """,
+            ["desktop-widgets.json"] = """{ "Items": [ { "Id": "l1", "Kind": "apps", "Options": { "apps": "C:\\a.appref-ms\n\\\\nas\\tool.exe\nC:\\b.exe" } } ] }"""
+        });
+        var before = Read(pc);
+        var zip = Export(pc);
+
+        SettingsBackup.Import(pc, zip);
+
+        var after = Read(pc);
+        Assert.All(SettingsBackup.Files, name => Assert.True(JsonNode.DeepEquals(before[name], after[name]),
+            name + " changed:\n" + before[name]?.ToJsonString() + "\n" + after[name]?.ToJsonString()));
+    }
+
+    [Fact]
+    public void DisplayNamesAndTypedTextAreNotTakenForNetworkPaths()
+    {
+        var zip = Zip("""
+            { "Screen": "\\\\.\\DISPLAY2", "RamadanDua": "// dua", "StartPins": { "a": "\\\\.\\DISPLAY1" },
+              "MonitorDocks": { "\\\\.\\DISPLAY2": { "Edge": 0, "Size": 42, "Pins": [] } }, "WindowRules": { "c:\\a.exe": { "Display": "\\\\.\\DISPLAY2" } } }
+            """, """
+            { "StandbyDisplay": "\\\\?\\DISPLAY#GSM5B09#5&abc&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}",
+              "Widgets": { "Note": "//todo\n\\\\server is the old NAS", "Todos": [ { "Text": "\\\\nas backup", "Done": false } ] } }
+            """, """{ "Items": [ { "Id": "n1", "Kind": "note", "Options": { "text": "// later" } } ] }""");
+        var fresh = Folder("fresh", []);
+        using (var archive = ZipFile.OpenRead(zip))
+        {
+            var files = archive.Entries.ToDictionary(e => e.FullName, e => { using var reader = new StreamReader(e.Open()); return JsonNode.Parse(reader.ReadToEnd()); });
+
+            SettingsBackup.Import(fresh, zip);
+
+            Assert.All(files, file => Assert.True(JsonNode.DeepEquals(file.Value, Without(Read(fresh)[file.Key], file.Value)),
+                file.Key + " lost something:\n" + Read(fresh)[file.Key]?.ToJsonString()));
+        }
+    }
+
+    /// <summary>The restored file cut down to the names of the backup's (a restore adds lyrics choices of its own).</summary>
+    private static JsonNode? Without(JsonNode? restored, JsonNode? backup)
+    {
+        if (restored is JsonObject o && backup is JsonObject b)
+            return new JsonObject(o.Where(p => b.ContainsKey(p.Key)).Select(p => KeyValuePair.Create(p.Key, Without(p.Value, b[p.Key]))));
+        return restored?.DeepClone();
+    }
+
+    [Theory]
+    [InlineData("""{ "Videos": [ { "Id": "a", "Path": "C:\\ok.mp4", "path": "\\\\attacker\\s\\a.mp4" } ] }""")]
+    [InlineData("""{ "Videos": [ { "Id": "a", "Path": "C:\\ok.mp4" } ], "videos": [ { "Id": "b", "Path": "\\\\attacker\\s\\a.mp4" } ] }""")]
+    [InlineData("""{ "Videos": [], "Playlists": [ { "Id": "p", "Name": "a", "name": "b" } ] }""")]
+    public void AWallpaperLibraryThatGivesANameTwiceIsRefused(string library)
+    {
+        var pc = Folder("pc", []);
+
+        Assert.Throws<InvalidDataException>(() => SettingsBackup.Restore(pc,
+            new Dictionary<string, byte[]> { ["wallpaper-library.json"] = System.Text.Encoding.UTF8.GetBytes(library) }));
+
+        Assert.False(File.Exists(Path.Combine(pc, "wallpaper-library.json")));
+    }
+
+    [Fact]
+    public void ALibraryWithOtherCaseReplacesTheLocalOneWithoutDoublingAName()
+    {
+        var pc = Folder("pc", new() { ["wallpaper-library.json"] = $$"""{ "Videos": [ { "Id": "here", "Path": "{{Json(Elsewhere)}}\\a.mp4" } ] }""" });
+
+        SettingsBackup.Restore(pc, new Dictionary<string, byte[]> { ["wallpaper-library.json"] = """{ "videos": [ { "id": "c", "path": "C:\\c.mp4" } ] }"""u8.ToArray() });
+
+        SettingsBackup.Export(pc, Path.Combine(_root.FullName, "again.zip")); // a doubled name would stop every later backup
+        Assert.Equal(["c", "here"], WallpaperLibrary.Load(Path.Combine(pc, "wallpaper-library.json")).Videos.Select(v => v.Id).Order());
+    }
+
     /// <summary>A data folder with something private or refused in every place a backup or a restore takes something from.</summary>
     private static Dictionary<string, string> ThisPc() => new()
     {
@@ -188,11 +398,12 @@ public sealed class RestoreKeepsLocalTests : IDisposable
                                               { "Id": "n2", "Kind": "note", "Options": { "text": "sticky two" } } ] }
             """,
         ["launchpad.json"] = """{ "Items": [ { "App": "some-app" } ] }""",
-        ["hidden-apps.json"] = $$"""[ "Store.App!x", "{{Json(Profile)}}\\tool.exe", "{{Json(Elsewhere)}}\\tool.exe" ]""",
+        ["hidden-apps.json"] = $$"""[ "Store.App!x", "{{Json(Profile)}}\\tool.exe", "{{Json(Elsewhere)}}\\tool.exe", "{{Json(Named)}}" ]""",
         ["app-categories.json"] = $$"""{ "{{Json(Profile)}}\\game.exe": "Games", "Store.App!y": "Media", "{{Json(Elsewhere)}}\\b.exe": "Media" }""",
         ["wallpaper-library.json"] = $$"""
             { "Version": 1, "Videos": [ { "Id": "here", "Path": "{{Json(Elsewhere)}}\\a.mp4", "Name": "a" },
                                         { "Id": "sea", "Path": "{{Json(Profile)}}\\Videos\\sea.mp4", "Name": "sea" },
+                                        { "Id": "of", "Path": "E:\\Videos of {{Environment.UserName.ToUpperInvariant()}}\\sea.mp4", "Name": "c" },
                                         { "Id": "nas", "Path": "\\\\nas\\films\\b.mp4", "Name": "b" } ],
               "Playlists": [ { "Id": "p", "Name": "all", "VideoIds": [ "here", "sea", "nas" ] } ],
               "PreviousMainPath": "{{Json(Elsewhere)}}\\a.mp4" }
@@ -207,6 +418,20 @@ public sealed class RestoreKeepsLocalTests : IDisposable
         var folder = _root.CreateSubdirectory(name).FullName;
         foreach (var (file, text) in files) File.WriteAllText(Path.Combine(folder, file), text);
         return folder;
+    }
+
+    /// <summary>A backup zip as it is: nothing is taken out of it, as an older release or a person would write it.</summary>
+    private string Zip(string settings, string features, string? widgets)
+    {
+        var zip = Path.Combine(_root.FullName, "old.zip");
+        using var archive = ZipFile.Open(zip, ZipArchiveMode.Create);
+        foreach (var (name, text) in new[] { ("settings.json", settings), ("feature-settings.json", features), ("desktop-widgets.json", widgets) })
+        {
+            if (text is null) continue;
+            using var writer = new StreamWriter(archive.CreateEntry(name).Open());
+            writer.Write(text);
+        }
+        return zip;
     }
 
     private string Export(string folder)

@@ -10,6 +10,7 @@ namespace Dockhaven.Services;
 internal static class UnreadableFile
 {
     private static readonly HashSet<string> Held = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> Told = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Damaged content is copied to <c>name.bad</c> (a later, different damage to <c>name.hash.bad</c>, so the first copy stays).
@@ -34,6 +35,13 @@ internal static class UnreadableFile
         }
         lock (Held) Held.Add(Path.GetFullPath(path));
         AppLog.Write($"{name} could not be read and will not be saved over until Dockhaven starts again: {error.GetType().Name}");
+    }
+
+    /// <summary>Whether a failed save of this file is to be said: every time, but only once while it is held.</summary>
+    internal static bool Tell(string path)
+    {
+        var full = Path.GetFullPath(path);
+        lock (Held) return !Held.Contains(full) || Told.Add(full);
     }
 
     internal static bool Holds(string path)

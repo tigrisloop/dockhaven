@@ -126,6 +126,35 @@ public sealed class UnreadableFileTests : IDisposable
         Assert.Equal("damaged", File.ReadAllText(path));
     }
 
+    [Fact]
+    public void AHeldFileIsSaidOnceAndEveryOtherFailedSaveEveryTime()
+    {
+        var path = Write("settings.json", "what was there");
+        Assert.True(UnreadableFile.Tell(path));
+        Assert.True(UnreadableFile.Tell(path));
+
+        using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) Preferences.Read(path);
+
+        Assert.True(UnreadableFile.Tell(path));
+        Assert.False(UnreadableFile.Tell(path));
+        Assert.False(UnreadableFile.Tell(path));
+    }
+
+    [Fact]
+    public void TheFullDocksFirstSettingsWaitWhileTheCompactOnesAreHeld()
+    {
+        var compact = Write("settings.json", """{ "AdvancedDock": false }""");
+        var full = Path.Combine(_root.FullName, "feature-settings.json");
+        Assert.True(App.CopiesIntoFullDock(full, compact));
+
+        using (new FileStream(compact, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) Preferences.Read(compact);
+
+        // Defaults would be written now, and the person's own pins would never move into the full dock.
+        Assert.False(App.CopiesIntoFullDock(full, compact));
+        File.WriteAllText(full, "{}");
+        Assert.False(App.CopiesIntoFullDock(full, Path.Combine(_root.FullName, "other.json")));
+    }
+
     private string Write(string name, string content)
     {
         var path = Path.Combine(_root.FullName, name);
