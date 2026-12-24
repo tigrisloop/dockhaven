@@ -255,6 +255,7 @@ public partial class App : Application
             RamadanHost.AskOncePerRamadan(this);
             StageRecovery.RecoverAfterCrash();
             GenieRecovery.RecoverAfterCrash();
+            Services.WindowMover.Shared.RecoverAfterCrash();
             _startKey = BindStartKey();
         }
         Placement.Initialize();
@@ -488,6 +489,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         LogExit(e.ApplicationExitCode);
+        Services.WindowMover.PutBackOnExit();
         _sessionEnd?.Dispose();
         _startKey?.Dispose();
         KeepAwake.Stop(notify: false);
