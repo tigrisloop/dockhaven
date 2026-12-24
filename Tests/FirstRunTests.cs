@@ -4,6 +4,7 @@ using Dockhaven.Services;
 
 namespace Dockhaven.Tests;
 
+[Collection("UiText")] // compares texts; must not run while a language test switches the language
 public sealed class FirstRunTests : IDisposable
 {
     private readonly string _folder = Directory.CreateTempSubdirectory("dh-firstrun-").FullName;
