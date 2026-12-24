@@ -36,7 +36,7 @@ internal sealed class VoiceRecorder
     private Task<string?> _saving = Task.FromResult<string?>(null);
 
     /// <summary>How long an exit waits for the file to be written.</summary>
-    private static readonly TimeSpan ExitLimit = TimeSpan.FromSeconds(5);
+    internal static readonly TimeSpan ExitLimit = TimeSpan.FromSeconds(5);
 
     /// <summary>A recording runs, or its file is still being written: no restart for an update meanwhile.</summary>
     internal static bool Unsaved => _latest is { } recorder && (recorder.Active || !recorder._saving.IsCompleted);
