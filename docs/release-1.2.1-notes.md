@@ -7,7 +7,10 @@ Still open from earlier releases and touching 1.2.1:
 - 1.2.0: the lens glass check fails on this PC, also on the released 1.1.9; the cause was not found.
 - 1.2.0: voice control was not tried with a real microphone.
 - Issues 7, 10, 11, 12 and 14 are open on GitHub (checked 2026-12-23). 14 (a Shia azan recording) and 11 (code signing) need you; no code fix covers them.
-- 1.2.1 build: the orchestrator is Claude Sonnet 5.6, not the Opus 5.6 the plan names, because of the thread's model.
+- 1.2.1 build: since Dec 24 2026 all reviews are done by fresh Claude Opus 5.6 agents instead of Codex (your decision).
+- winget: the 1.1.4 submission (winget-pkgs 504665) was still open on Dec 23. Wait for it, or replace it with 1.2.0? Before 1.2.0 is submitted, the update from 1.1.x has to be tried: the old copy probably stays installed (docs/WINGET.md).
+- Automatic updates are on by default, but docs/security-review-1.2.0.md accepted the risk of unsigned installers on the ground that they are off. Keep them on, or off until releases are signed?
+- Three fixes were added to the plan from a code audit of 1.2.0 (18 to 20): restore erased private notes, wrong calendar events, and five small faults that lose work.
 
 ## What the plan leaves to you
 

@@ -471,7 +471,8 @@ public partial class App : Application
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
     {
         _exiting = true;
-        _featureDock?.RestoreWindowsTaskbar();
+        _featureDock?.RestoreWindowsTaskbar(); // first: Windows may end the program while the memo is still being written
+        Services.VoiceRecorder.SaveBeforeExit(Services.VoiceRecorder.SessionEndLimit);
         base.OnSessionEnding(e);
     }
 

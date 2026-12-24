@@ -9,7 +9,8 @@ namespace Dockhaven.Services;
 /// <summary>
 /// Files between the PC and a phone on the same Wi-Fi, with no app and no account: the phone opens a link (from a QR
 /// code) in its browser, downloads the files that were put on the shelf and can send files back. The link holds a
-/// random secret, the server only runs while the window is open (or 15 minutes after the last request), and it only
+/// random secret, the server only runs while the window is open (or until 15 minutes pass with no request and no
+/// file on its way), and it only
 /// ever serves the files that were handed to it. Plain HTTP: anyone who can read the Wi-Fi traffic can read the link.
 /// </summary>
 internal sealed class PhoneShare : IDisposable
@@ -17,6 +18,11 @@ internal sealed class PhoneShare : IDisposable
     private const long MaxUpload = 4L * 1024 * 1024 * 1024;
 
     private const long MaxSession = 8L * 1024 * 1024 * 1024;
+    private static readonly TimeSpan IdleLimit = TimeSpan.FromMinutes(15);
+
+    /// <summary>A connection that moves nothing for this long is dropped. A file that is still moving has no limit.</summary>
+    internal TimeSpan StallLimit { get; set; } = TimeSpan.FromMinutes(30);
+    private int _running; // files on their way right now
     private static readonly HashSet<string> Risky = new(StringComparer.OrdinalIgnoreCase)
     { ".exe", ".scr", ".com", ".pif", ".lnk", ".url", ".bat", ".cmd", ".ps1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".hta", ".msi", ".msix", ".msp", ".jar", ".reg", ".dll", ".cpl", ".appx" };
 
@@ -64,10 +70,28 @@ internal sealed class PhoneShare : IDisposable
             while (!_stop.IsCancellationRequested)
             {
                 await Task.Delay(TimeSpan.FromMinutes(1), _stop.Token);
-                if (DateTime.UtcNow - _lastUse > TimeSpan.FromMinutes(15)) { Dispose(); return; }
+                if (Expired(DateTime.UtcNow)) { Dispose(); return; }
             }
         }
         catch (OperationCanceledException) { }
+    }
+
+    internal bool Expired(DateTime now) => Volatile.Read(ref _running) == 0 && now - _lastUse > IdleLimit;
+
+    /// <summary>A file starts to move: the share stays open until the returned mark is disposed, and the quiet time starts then.</summary>
+    private Transfer Moving()
+    {
+        Interlocked.Increment(ref _running);
+        return new Transfer(this);
+    }
+
+    private readonly struct Transfer(PhoneShare share) : IDisposable
+    {
+        public void Dispose()
+        {
+            share._lastUse = DateTime.UtcNow;
+            Interlocked.Decrement(ref share._running);
+        }
     }
 
     private async Task Accept()
@@ -103,7 +127,7 @@ internal sealed class PhoneShare : IDisposable
             try
             {
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
-                timeout.CancelAfter(TimeSpan.FromMinutes(30)); // a big file over slow Wi-Fi
+                timeout.CancelAfter(StallLimit); // counted anew each time a piece of a file moves
                 var stream = client.GetStream();
                 using var headTimeout = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token);
                 headTimeout.CancelAfter(TimeSpan.FromSeconds(10)); // a request line that never arrives holds nothing for long
@@ -116,7 +140,7 @@ internal sealed class PhoneShare : IDisposable
                 foreach (var line in lines.Skip(1))
                     if (line.IndexOf(':') is > 0 and var colon) headers[line[..colon].Trim()] = line[(colon + 1)..].Trim();
                 var (path, query) = request[1].Split('?', 2) is { Length: 2 } parts ? (parts[0], parts[1]) : (request[1], "");
-                await Route(stream, request[0], path.Trim('/').Split('/'), query, headers, rest, timeout.Token);
+                await Route(stream, request[0], path.Trim('/').Split('/'), query, headers, rest, timeout);
             }
             catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException or UnauthorizedAccessException) { }
         }
@@ -137,8 +161,9 @@ internal sealed class PhoneShare : IDisposable
         return (null, []);
     }
 
-    private async Task Route(NetworkStream stream, string method, string[] path, string query, Dictionary<string, string> headers, byte[] rest, CancellationToken token)
+    private async Task Route(NetworkStream stream, string method, string[] path, string query, Dictionary<string, string> headers, byte[] rest, CancellationTokenSource stall)
     {
+        var token = stall.Token;
         // Every address starts with the secret; anything else looks like nothing is here.
         if (path.Length == 0 || !TokenMatches(path[0], _token)) { await Reply(stream, 404, "text/plain", "Not found", token); return; }
         _lastUse = DateTime.UtcNow; // only a request that knew the secret keeps the share open
@@ -149,9 +174,16 @@ internal sealed class PhoneShare : IDisposable
             if (!info.Exists) { await Reply(stream, 404, "text/plain", "Not found", token); return; }
             var head = $"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {info.Length}\r\n"
                 + $"Content-Disposition: attachment; filename*=UTF-8''{Uri.EscapeDataString(info.Name)}\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n";
+            using var sending = Moving();
             await stream.WriteAsync(Encoding.ASCII.GetBytes(head), token);
             await using var file = new FileStream(info.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            await file.CopyToAsync(stream, token);
+            var piece = new byte[81920];
+            int got;
+            while ((got = await file.ReadAsync(piece, token)) > 0)
+            {
+                await stream.WriteAsync(piece.AsMemory(0, got), token);
+                stall.CancelAfter(StallLimit);
+            }
             return;
         }
         if (method is "PUT" or "POST" && path.Length == 2 && path[1] == "up")
@@ -165,6 +197,7 @@ internal sealed class PhoneShare : IDisposable
                 await Reply(stream, 413, "text/plain", "Too large", token);
                 return;
             }
+            using var receiving = Moving();
             var partial = Path.Combine(_folder, $".dockhaven-{Guid.NewGuid():N}.part");
             string target;
             var ownsPartial = false;
@@ -184,6 +217,7 @@ internal sealed class PhoneShare : IDisposable
                         if (read == 0) throw new IOException("The phone stopped sending.");
                         await file.WriteAsync(buffer.AsMemory(0, read), token);
                         left -= read;
+                        stall.CancelAfter(StallLimit);
                     }
                 }
                 target = PublishUpload(partial, name);

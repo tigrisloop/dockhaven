@@ -22,7 +22,7 @@ internal static class ProcessTermination
                 else process.Dispose();
             }
             catch (Win32Exception) { inaccessible++; process.Dispose(); }
-            catch (InvalidOperationException) { process.Dispose(); }
+            catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException) { process.Dispose(); }
         }
         return (matching, inaccessible);
     }
@@ -53,19 +53,29 @@ internal static class ProcessTermination
             foreach (var process in processes) process.Dispose();
             return Result.Cancelled;
         }
-        int ended = 0, failed = inaccessible;
+        var (ended, failed) = End(processes);
+        return Classify(processes.Count, inaccessible, ended, failed + inaccessible);
+    }
+
+    /// <summary>
+    /// Ends the processes given (the program's own, as <see cref="Find"/> lists them) and never what they started: an app
+    /// opened from File Explorer or a terminal stays open.
+    /// </summary>
+    internal static (int Ended, int Failed) End(IEnumerable<Process> processes)
+    {
+        int ended = 0, failed = 0;
         foreach (var process in processes)
         {
             try
             {
                 if (process.Id == Environment.ProcessId) { failed++; continue; }
-                process.Kill(entireProcessTree: true);
+                process.Kill();
                 ended++;
             }
             catch (InvalidOperationException) { /* it ended while the menu was open */ }
-            catch (Win32Exception) { failed++; }
+            catch (Exception ex) when (ex is Win32Exception or NotSupportedException) { failed++; }
             finally { process.Dispose(); }
         }
-        return Classify(processes.Count, inaccessible, ended, failed);
+        return (ended, failed);
     }
 }
