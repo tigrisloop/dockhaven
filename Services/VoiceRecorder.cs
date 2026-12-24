@@ -38,11 +38,23 @@ internal sealed class VoiceRecorder
     /// <summary>How long an exit waits for the file to be written.</summary>
     internal static readonly TimeSpan ExitLimit = TimeSpan.FromSeconds(5);
 
+    /// <summary>The same when Windows ends the session: it gives a program about 5 seconds for everything.</summary>
+    internal static readonly TimeSpan SessionEndLimit = TimeSpan.FromSeconds(3);
+
     /// <summary>A recording runs, or its file is still being written: no restart for an update meanwhile.</summary>
     internal static bool Unsaved => _latest is { } recorder && (recorder.Active || !recorder._saving.IsCompleted);
 
-    /// <summary>Saves whatever is recording before Dockhaven or the Windows session goes.</summary>
-    internal static void SaveBeforeExit() => _latest?.SaveNow(ExitLimit);
+    /// <summary>Saves whatever is recording before the Windows session goes.</summary>
+    internal static void SaveBeforeExit(TimeSpan limit) => _latest?.SaveOnExit(limit);
+
+    /// <summary>One wait per exit: a save that did not finish in time is not waited for again when the widget closes after it.</summary>
+    internal void SaveOnExit(TimeSpan limit)
+    {
+        if (_gaveUp) return;
+        _gaveUp = !SaveNow(limit);
+    }
+
+    private bool _gaveUp;
 
     internal RecordingClock Clock { get; } = new();
     internal bool Active { get; private set; }

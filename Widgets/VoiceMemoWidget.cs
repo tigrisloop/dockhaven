@@ -73,7 +73,7 @@ public sealed class VoiceMemoWidget : DockWidget
         _closing = true;
         UiText.Current.PropertyChanged -= OnLanguageChanged; // the language object outlives every widget
         base.Dispose();
-        _recorder.SaveNow(VoiceRecorder.ExitLimit); // the program may end right after this
+        _recorder.SaveOnExit(VoiceRecorder.ExitLimit); // the program may end right after this
     }
 
     public override string Id => WidgetIds.VoiceMemo;

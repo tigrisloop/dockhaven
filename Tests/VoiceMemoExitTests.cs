@@ -63,11 +63,25 @@ public class VoiceMemoExitTests
         var written = false;
         new VoiceRecorder().Began(DateTime.Now, Slow(() => written = true));
 
-        VoiceRecorder.SaveBeforeExit();
+        VoiceRecorder.SaveBeforeExit(TimeSpan.FromSeconds(10));
 
         Assert.True(written);
         Assert.False(VoiceRecorder.Unsaved);
     });
+
+    [Fact]
+    public void AStuckSaveIsWaitedForOnlyOncePerExit()
+    {
+        var recorder = new VoiceRecorder();
+        var file = new TaskCompletionSource<string?>();
+        recorder.Began(DateTime.Now, () => file.Task);
+        recorder.SaveOnExit(TimeSpan.FromMilliseconds(50));
+
+        var again = System.Diagnostics.Stopwatch.StartNew();
+        recorder.SaveOnExit(TimeSpan.FromSeconds(20));
+        Assert.True(again.Elapsed < TimeSpan.FromSeconds(5));
+        file.SetResult(null);
+    }
 
     [Fact]
     public void ClosingTheDockWaitsForTheRecordingToBeSaved() => OnUiThread(() =>
