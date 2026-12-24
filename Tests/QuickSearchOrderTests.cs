@@ -1,9 +1,6 @@
-using System.Globalization;
 using System.IO;
-using System.Reflection;
 using System.Windows.Controls;
 using System.Windows.Threading;
-using Dockhaven.Models;
 using Dockhaven.Services;
 using Dockhaven.Widgets;
 
@@ -107,51 +104,27 @@ public class QuickSearchOrderTests
     private static List<string> Shown(string query, List<InstalledApp> apps, List<SearchWidget.Entry>? files, params string[] workspaces)
     {
         var shown = new List<string>();
-        Sta.Run(() =>
+        QuickSearchHarness.Run(window =>
         {
-            TestApplication.Ensure();
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
-            var language = UiText.Current.Language;
             var source = QuickSearchActions.WorkspaceSource;
-            UiText.Current.SetLanguage(AppLanguage.English);
             QuickSearchActions.WorkspaceSource = () => [.. workspaces.Select((name, i) => new Services.Workspace(WorkspaceId(i), name))];
-            var dispatcher = Dispatcher.CurrentDispatcher;
-            SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(dispatcher));
             try
             {
-                var window = (QuickSearchWindow)Activator.CreateInstance(typeof(QuickSearchWindow), nonPublic: true)!;
-                // The window's own reads of this PC's apps and files are dropped: the fake lists stay.
-                Field<CancellationTokenSource>(window, "_indexing").Cancel();
-                Set(window, "_apps", apps);
-                Set(window, "_files", files);
-                Field<TextBox>(window, "_box").Text = query;
-                typeof(QuickSearchWindow).GetMethod("Query", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(window, null);
-                Read(window, shown);
+                QuickSearchHarness.Set(window, "_apps", apps);
+                QuickSearchHarness.Set(window, "_files", files);
+                QuickSearchHarness.Box(window).Text = query;
+                QuickSearchHarness.Pump(() => QuickSearchHarness.Field<string>(window, "_shownFor") == query.Trim() && QuickSearchHarness.Field<bool>(window, "_complete"));
+                if (query.Trim().Length == 0) QuickSearchHarness.Pump(() => !QuickSearchHarness.Field<DispatcherTimer>(window, "_debounce").IsEnabled);
+                foreach (var row in QuickSearchHarness.Field<ItemsControl>(window, "_list").Items)
+                {
+                    var (id, title) = (Text(row, "Id"), Text(row, "Title"));
+                    shown.Add(id.Length == 0 ? "note" : id == "math" ? "math " + title : id);
+                }
             }
-            finally
-            {
-                QuickSearchActions.WorkspaceSource = source;
-                UiText.Current.SetLanguage(language);
-                dispatcher.InvokeShutdown();
-            }
+            finally { QuickSearchActions.WorkspaceSource = source; }
         });
         return shown;
+
+        static string Text(object row, string property) => (string)row.GetType().GetProperty(property)!.GetValue(row)!;
     }
-
-    private static void Read(QuickSearchWindow window, List<string> shown)
-    {
-        var rows = Field<System.Collections.IList>(window, "_rows").Cast<(Border Row, Action Open, string Id)>().ToList();
-        foreach (var child in Field<StackPanel>(window, "_results").Children)
-        {
-            if (child is TextBlock) { shown.Add("note"); continue; }
-            var row = rows.Single(r => ReferenceEquals(r.Row, child));
-            shown.Add(row.Id == "math" ? "math " + System.Windows.Automation.AutomationProperties.GetName(row.Row).Split(", ")[0] : row.Id);
-        }
-    }
-
-    private static T Field<T>(object owner, string name) =>
-        (T)owner.GetType().GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(owner)!;
-
-    private static void Set(object owner, string name, object? value) =>
-        owner.GetType().GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(owner, value);
 }
