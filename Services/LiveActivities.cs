@@ -1,0 +1,175 @@
+using System.ComponentModel;
+using System.Globalization;
+
+namespace Dockhaven.Services;
+
+/// <summary>A button on a card: its name for the tooltip and Narrator, its icon and what it does.</summary>
+internal sealed record LiveAction(string Name, string Icon, Action Run);
+
+/// <summary>One card in the island.</summary>
+/// <param name="Id">The same id replaces the card.</param>
+/// <param name="Priority">The higher one comes first.</param>
+internal sealed record LiveActivity(string Id, string Icon, string Title, int Priority)
+{
+    /// <summary>0 to 1, or none.</summary>
+    public double? Progress { get; init; }
+
+    /// <summary>When it ends; the island shows the time left.</summary>
+    public DateTimeOffset? Ends { get; init; }
+
+    /// <summary>With <see cref="Ends"/>: the progress follows the clock, so the card need not be sent again every second.</summary>
+    public TimeSpan? Length { get; init; }
+
+    public IReadOnlyList<LiveAction> Actions { get; init; } = [];
+
+    public double? ProgressAt(DateTimeOffset now) =>
+        Ends is { } end && Length is { Ticks: > 0 } length ? Math.Clamp(1 - (end - now) / length, 0, 1) : Progress;
+}
+
+/// <summary>
+/// The one service every feature shows its island card through. A feature calls <see cref="Show"/> and <see cref="Remove"/>;
+/// while the island is off both do nothing and no source runs. A source starts listening and returns what stops it.
+/// Used on the UI thread only.
+/// </summary>
+internal sealed class LiveActivities(params Func<LiveActivities, Action>[] sources)
+{
+    internal const int MostShown = 3;
+    internal const int RunningTimer = 50, PausedTimer = 20;
+
+    private readonly Dictionary<string, LiveActivity> _cards = [];
+    private Action[] _stops = [];
+
+    internal static LiveActivities Shared { get; } = new(TimerCards.Start);
+
+    internal bool On { get; private set; }
+
+    internal event Action? Changed;
+
+    /// <summary>Every card: priority, then the soonest end (none last), then the id.</summary>
+    internal IReadOnlyList<LiveActivity> Cards =>
+        [.. _cards.Values.OrderByDescending(c => c.Priority).ThenBy(c => c.Ends ?? DateTimeOffset.MaxValue).ThenBy(c => c.Id, StringComparer.Ordinal)];
+
+    /// <summary>The cards the island has room for, and how many more there are ("+N").</summary>
+    internal (IReadOnlyList<LiveActivity> Shown, int More) Top()
+    {
+        var all = Cards;
+        return ([.. all.Take(MostShown)], Math.Max(0, all.Count - MostShown));
+    }
+
+    /// <summary>The island came on or went off.</summary>
+    internal void Turn(bool on)
+    {
+        if (On == on) return;
+        On = on;
+        if (on)
+        {
+            _stops = [.. sources.Select(start => start(this))];
+            return;
+        }
+        foreach (var stop in _stops) stop();
+        _stops = [];
+        _cards.Clear();
+        Changed?.Invoke();
+    }
+
+    internal void Show(LiveActivity card)
+    {
+        if (!On) return;
+        _cards[card.Id] = card;
+        Changed?.Invoke();
+    }
+
+    internal void Remove(string id)
+    {
+        if (_cards.Remove(id)) Changed?.Invoke();
+    }
+
+    /// <summary>What a screen reader should hear: new cards, new titles and ended cards, never the passing time. <paramref name="said"/> keeps what was heard.</summary>
+    internal static IReadOnlyList<string> News(Dictionary<string, string> said, IReadOnlyList<LiveActivity> cards)
+    {
+        var news = new List<string>();
+        foreach (var card in cards)
+        {
+            if (said.TryGetValue(card.Id, out var title) && title == card.Title) continue;
+            said[card.Id] = card.Title;
+            news.Add(card.Title);
+        }
+        foreach (var (id, title) in said.Where(s => cards.All(c => c.Id != s.Key)).ToList())
+        {
+            said.Remove(id);
+            news.Add(UiText.Format("LiveActivitiesEnded", title));
+        }
+        return news;
+    }
+
+    /// <summary>"4:05" or "1:00:00", rounded up: it reads 0:01 until the very end.</summary>
+    internal static string TimeLeft(TimeSpan left)
+    {
+        var seconds = (int)Math.Ceiling(Math.Max(0, left.TotalSeconds) - 0.0001);
+        return seconds >= 3600
+            ? string.Create(CultureInfo.InvariantCulture, $"{seconds / 3600}:{seconds / 60 % 60:00}:{seconds % 60:00}")
+            : string.Create(CultureInfo.InvariantCulture, $"{seconds / 60}:{seconds % 60:00}");
+    }
+}
+
+/// <summary>The first source: the focus timer and every started countdown.</summary>
+internal static class TimerCards
+{
+    private const string CountdownPrefix = "countdown:", FocusId = "focus";
+
+    internal static Action Start(LiveActivities board)
+    {
+        void Counting()
+        {
+            var running = Countdowns.All;
+            foreach (var card in board.Cards.Where(c => c.Id.StartsWith(CountdownPrefix, StringComparison.Ordinal)))
+                if (running.All(c => CountdownPrefix + c.Id != card.Id)) board.Remove(card.Id);
+            foreach (var countdown in running) board.Show(Card(countdown));
+        }
+        void Focus()
+        {
+            if (FocusTimer.Started) board.Show(FocusCard());
+            else board.Remove(FocusId);
+        }
+        void FocusChanged(object? sender, EventArgs e) => Focus();
+        void LanguageChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            Counting();
+            Focus();
+        }
+
+        Countdowns.Changed += Counting;
+        FocusTimer.Changed += FocusChanged;
+        UiText.Current.PropertyChanged += LanguageChanged;
+        Counting();
+        Focus();
+        return () =>
+        {
+            Countdowns.Changed -= Counting;
+            FocusTimer.Changed -= FocusChanged;
+            UiText.Current.PropertyChanged -= LanguageChanged;
+        };
+    }
+
+    private static LiveActivity Card(Countdown countdown) => Timed(
+        CountdownPrefix + countdown.Id, "IconTimer", UiText.Format("StopwatchCountdownLabel", (int)countdown.Length.TotalMinutes),
+        countdown.Running, countdown.Remaining, countdown.Length,
+        new(UiText.Get("StopwatchStartPause"), countdown.Running ? "GlyphPause" : "GlyphPlay", countdown.Toggle),
+        new(UiText.Get("StopwatchReset"), "IconRotate", countdown.Reset));
+
+    private static LiveActivity FocusCard() => Timed(
+        FocusId, FocusTimer.OnBreak ? "IconLeaf" : "IconTimer",
+        UiText.Get(FocusTimer.OnBreak ? "FocusOnBreak" : FocusTimer.Running ? "FocusRunning" : "FocusLabel"),
+        FocusTimer.Running, FocusTimer.Remaining, FocusTimer.PhaseLength,
+        new(UiText.Get("FocusStartPause"), FocusTimer.Running ? "GlyphPause" : "GlyphPlay", FocusTimer.Toggle),
+        new(UiText.Get("FocusReset"), "IconRotate", FocusTimer.Reset));
+
+    /// <summary>A running timer has an end; a paused one says so, with the time left, in its title.</summary>
+    private static LiveActivity Timed(string id, string icon, string name, bool running, TimeSpan left, TimeSpan length, params LiveAction[] actions) => running
+        ? new(id, icon, name, LiveActivities.RunningTimer) { Ends = DateTimeOffset.Now + left, Length = length, Actions = actions }
+        : new(id, icon, UiText.Format("LiveActivitiesPaused", name, LiveActivities.TimeLeft(left)), LiveActivities.PausedTimer)
+        {
+            Progress = Math.Clamp(1 - left / length, 0, 1),
+            Actions = actions
+        };
+}
