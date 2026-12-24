@@ -628,7 +628,9 @@ public sealed partial class MediaWidget
         {
             if (!CardOpen) return; // closed half-way: it stays on its front
             Swap();
-            _turn.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(170)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            var widen = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(170)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } };
+            widen.Completed += (_, _) => TrackWheelList(); // the list was measured while the card was still an edge
+            _turn.BeginAnimation(ScaleTransform.ScaleXProperty, widen);
         };
         _turn.BeginAnimation(ScaleTransform.ScaleXProperty, fold);
     }
