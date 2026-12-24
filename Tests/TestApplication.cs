@@ -10,14 +10,21 @@ internal static class TestApplication
 {
     private static readonly object Gate = new();
 
-    /// <summary>The application, created (with its resources) by the first caller. Call on an STA thread.</summary>
+    /// <summary>
+    /// The application, created (with its resources) by the first caller. It gets a thread of its own that never handles messages:
+    /// a new Application queues its start-up there, and a test that pumped that thread would start a real dock.
+    /// </summary>
     internal static App Ensure()
     {
         lock (Gate)
         {
             if (Application.Current is App existing) return existing;
-            var app = new App();
-            app.InitializeComponent();
+            App app = null!;
+            Sta.Run(() =>
+            {
+                app = new App();
+                app.InitializeComponent();
+            });
             return app;
         }
     }
