@@ -21,11 +21,19 @@ public sealed record InstalledApp(string Name, string Id, string? Target = null,
     internal static bool IsBrowser(string? executable) => Path.GetFileName(executable)?.ToLowerInvariant()
         is "msedge.exe" or "chrome.exe" or "brave.exe" or "vivaldi.exe" or "opera.exe" or "chromium.exe";
 
+    /// <summary>
+    /// A shell:AppsFolder target becomes command-line text for explorer.exe, which reads a comma or a quote as the start of
+    /// something else: a target that holds one, or a control character, is not an app.
+    /// </summary>
     internal static bool IsShellTarget(string target) =>
-        target.StartsWith(ShellPrefix, StringComparison.OrdinalIgnoreCase) && target.Length > ShellPrefix.Length;
+        target.StartsWith(ShellPrefix, StringComparison.OrdinalIgnoreCase) && target.Length > ShellPrefix.Length
+        && !target.Any(c => c is ',' or '"' || char.IsControl(c));
 
-    internal static void LaunchShellTarget(string target) =>
-        Process.Start(new ProcessStartInfo("explorer.exe", target) { UseShellExecute = true })?.Dispose();
+    internal static void LaunchShellTarget(string target)
+    {
+        // Widgets and lists hand over ids straight from a settings file, so the check is made here too.
+        if (IsShellTarget(target)) Process.Start(new ProcessStartInfo("explorer.exe", target) { UseShellExecute = true })?.Dispose();
+    }
 
     /// <summary>Starts the app's program file as administrator (Windows asks for permission first).</summary>
     public void LaunchAsAdministrator()

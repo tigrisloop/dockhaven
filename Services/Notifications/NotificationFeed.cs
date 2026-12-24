@@ -558,7 +558,7 @@ public static class NotificationApps
             }
             if (FindWindow(notification.AppId) is { } window && NativeWindowTracker.Activate(window)) return;
             if (notification.AppId.Length > 0)
-                Process.Start(new ProcessStartInfo("explorer.exe", @"shell:AppsFolder\" + notification.AppId) { UseShellExecute = true });
+                InstalledApp.LaunchShellTarget(InstalledApp.ShellPrefix + notification.AppId);
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
     }
