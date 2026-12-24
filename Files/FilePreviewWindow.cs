@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -102,8 +103,9 @@ internal sealed class FilePreviewWindow : Window
             switch (e.Key)
             {
                 case Key.Escape: Close(); break;
-                case Key.Left: Move(rtl ? 1 : -1); break;
-                case Key.Right: Move(rtl ? -1 : 1); break;
+                // With one file, or in the text, the arrows are not the window's: they move the caret.
+                case Key.Left when _files.Length > 1 && e.OriginalSource is not TextBox: Move(rtl ? 1 : -1); break;
+                case Key.Right when _files.Length > 1 && e.OriginalSource is not TextBox: Move(rtl ? -1 : 1); break;
                 default: return;
             }
             e.Handled = true;
@@ -197,37 +199,47 @@ internal sealed class FilePreviewWindow : Window
         _heading.ToolTip = file.Name;
         _previous.IsEnabled = _index > 0;
         _next.IsEnabled = _index < _files.Length - 1;
-        Body.Child = Message("FilePreviewLoading");
+        Say(Message("FilePreviewLoading"));
         var load = _load = new CancellationTokenSource();
         var token = load.Token;
         // Devices and pipes (\\.\) and relative names are not files to preview.
         if (IsDevice(file.Path) || !Path.IsPathFullyQualified(file.Path))
         {
-            Body.Child = Message("FilePreviewUnavailable");
+            Say(Message("FilePreviewUnavailable"));
             return;
         }
         try
         {
             if (!clicked && await Task.Run(() => NeedsClick(file.Path, _drive), token))
             {
-                if (!token.IsCancellationRequested) Body.Child = AskFirst();
+                if (!token.IsCancellationRequested) AskFirst();
                 return;
             }
             token.ThrowIfCancellationRequested();
             if (file.Kind is FileKind.Audio or FileKind.Video)
             {
                 ShowMedia(file);
+                if (clicked) Play.Focus();
                 return;
             }
 
             var result = await Task.Run(() => Read(file, token), token);
             token.ThrowIfCancellationRequested();
-            Body.Child = result switch
+            FrameworkElement? content = result switch
             {
-                BitmapSource picture => new Image { Source = picture, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly },
+                BitmapSource picture => PicturePreview(picture),
                 string text => TextPreview(text),
-                _ => Message("FilePreviewUnavailable")
+                _ => null
             };
+            if (content is null)
+            {
+                Say(Message("FilePreviewUnavailable"));
+                return;
+            }
+            AutomationProperties.SetName(content, file.Name);
+            Body.Child = content;
+            // The button that was pressed is gone: the focus goes to what it loaded.
+            if (clicked) content.Focus();
             if (file.Kind == FileKind.Pdf && result is BitmapSource)
                 _heading.Text = file.Name + " · " + UiText.Get("FilePreviewFirstPage");
         }
@@ -236,7 +248,7 @@ internal sealed class FilePreviewWindow : Window
         catch (Exception ex)
         {
             AppLog.Write("File preview: " + ex.GetType().Name);
-            if (!token.IsCancellationRequested) Body.Child = Message("FilePreviewUnavailable");
+            if (!token.IsCancellationRequested) Say(Message("FilePreviewUnavailable"));
         }
     }
 
@@ -294,6 +306,7 @@ internal sealed class FilePreviewWindow : Window
         var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0];
         var (width, height) = (frame.PixelWidth, frame.PixelHeight);
         if (width <= 0 || height <= 0 || (long)width * height > PixelLimit) return null;
+        var turn = ExifTurn(frame);
         stream.Position = 0;
         var picture = new BitmapImage();
         picture.BeginInit();
@@ -304,8 +317,35 @@ internal sealed class FilePreviewWindow : Window
             if (width >= height) picture.DecodePixelWidth = ImageEdge;
             else picture.DecodePixelHeight = ImageEdge;
         }
+        picture.Rotation = turn;
         picture.EndInit();
         picture.Freeze();
+        return picture;
+    }
+
+    /// <summary>A phone stores a portrait photo lying down and says in its EXIF how to turn it.</summary>
+    private static Rotation ExifTurn(BitmapFrame frame)
+    {
+        try
+        {
+            return (frame.Metadata as BitmapMetadata)?.GetQuery("/app1/ifd/{ushort=274}") switch
+            {
+                (ushort)3 => Rotation.Rotate180,
+                (ushort)6 => Rotation.Rotate90,
+                (ushort)8 => Rotation.Rotate270,
+                _ => Rotation.Rotate0
+            };
+        }
+        catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or ArgumentException or System.Runtime.InteropServices.COMException)
+        {
+            return Rotation.Rotate0; // a format with no such place, or damaged tags: the picture is still shown
+        }
+    }
+
+    private static Image PicturePreview(BitmapSource source)
+    {
+        var picture = new Image { Source = source, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Focusable = true };
+        picture.SetResourceReference(FocusVisualStyleProperty, SystemParameters.FocusVisualStyleKey);
         return picture;
     }
 
@@ -313,7 +353,7 @@ internal sealed class FilePreviewWindow : Window
     {
         var box = new TextBox
         {
-            Text = value, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontFamily = new FontFamily("Consolas"),
+            Text = value, IsReadOnly = true, IsReadOnlyCaretVisible = true, TextWrapping = TextWrapping.Wrap, FontFamily = new FontFamily("Consolas"),
             FontSize = 13, Padding = new Thickness(10), BorderThickness = new Thickness(0), Background = Brushes.Transparent,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto
         };
@@ -327,10 +367,21 @@ internal sealed class FilePreviewWindow : Window
         message.TextWrapping = TextWrapping.Wrap;
         message.TextAlignment = TextAlignment.Center;
         message.HorizontalAlignment = HorizontalAlignment.Center;
+        AutomationProperties.SetLiveSetting(message, AutomationLiveSetting.Polite);
         return message;
     }
 
-    private FrameworkElement AskFirst()
+    private void Say(TextBlock message)
+    {
+        Body.Child = message;
+        Announce(message);
+    }
+
+    /// <summary>A screen reader hears a message only when told, and only once it is in the tree.</summary>
+    private static void Announce(TextBlock message) =>
+        UIElementAutomationPeer.CreatePeerForElement(message)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+
+    private void AskFirst()
     {
         var button = new Button
         {
@@ -340,9 +391,11 @@ internal sealed class FilePreviewWindow : Window
         UseStyle(button, "WidgetPillButton");
         button.Click += (_, _) => Pending = Load(clicked: true);
         var panel = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        panel.Children.Add(Message("FilePreviewRemote"));
+        var message = Message("FilePreviewRemote");
+        panel.Children.Add(message);
         panel.Children.Add(button);
-        return panel;
+        Body.Child = panel;
+        Announce(message);
     }
 
     private void ShowMedia(PreviewFile file)
@@ -352,7 +405,7 @@ internal sealed class FilePreviewWindow : Window
         {
             if (!ReferenceEquals(_media, media)) return;
             StopPreview();
-            Body.Child = Message("FilePreviewUnavailable");
+            Say(Message("FilePreviewUnavailable"));
         };
         media.MediaEnded += (_, _) =>
         {
@@ -380,7 +433,7 @@ internal sealed class FilePreviewWindow : Window
             if (!safe)
             {
                 StopPreview();
-                Body.Child = Message("FilePreviewUnavailable");
+                Say(Message("FilePreviewUnavailable"));
                 return;
             }
             media.Source = new Uri(path, UriKind.Absolute);
@@ -388,14 +441,24 @@ internal sealed class FilePreviewWindow : Window
         SetPlayback(!_playing);
     }
 
-    /// <summary>The Windows player follows addresses in a playlist whatever the file is called; playlists are text, media is not.</summary>
-    private static bool IsMediaData(string path)
+    /// <summary>
+    /// The Windows player follows addresses in a playlist whatever the file is called, so only the first bytes of the offered
+    /// sound and video formats pass: everything else is refused.
+    /// </summary>
+    internal static bool IsMediaData(string path)
     {
-        using var reader = new StreamReader(path);
-        var start = new char[64];
-        var text = new string(start, 0, reader.ReadBlock(start)).TrimStart();
-        return text.Length > 0 && text[0] is not ('<' or '[' or '#') && !text.StartsWith("http", StringComparison.OrdinalIgnoreCase)
-               && !text.StartsWith("rtsp", StringComparison.OrdinalIgnoreCase) && !text.StartsWith("mms", StringComparison.OrdinalIgnoreCase);
+        using var stream = Open(path);
+        Span<byte> head = stackalloc byte[8];
+        head = head[..stream.ReadAtLeast(head, head.Length, throwOnEndOfStream: false)];
+        // MPEG and AAC frames begin with eleven set bits; FF FE is the mark of a UTF-16 text.
+        if (head.Length > 1 && head[0] == 0xFF && head[1] >= 0xE0 && head[1] != 0xFE) return true;
+        if (head.StartsWith("RIFF"u8) || head.StartsWith("ID3"u8) || head.StartsWith("fLaC"u8) || head.StartsWith((ReadOnlySpan<byte>)[0x30, 0x26, 0xB2, 0x75]))
+            return true;
+        // MP4 and QuickTime: the size of the first box, then its type. A size begins with a byte no line of text has.
+        if (head.Length < 8 || head[0] >= 0x09) return false;
+        var box = head[4..];
+        return box.SequenceEqual("ftyp"u8) || box.SequenceEqual("moov"u8) || box.SequenceEqual("mdat"u8)
+               || box.SequenceEqual("wide"u8) || box.SequenceEqual("free"u8) || box.SequenceEqual("skip"u8);
     }
 
     private void SetPlayback(bool play)
