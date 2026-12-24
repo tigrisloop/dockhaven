@@ -2061,5 +2061,9 @@
  "SetPage_WhatsNew": "מה חדש וסיור",
  "SetPage_QuickNote": "פינת הערה מהירה",
  "SetPage_ThemeGallery": "גלריית נושאים",
- "SettingsKindDockhaven": "הגדרה Dockhaven"
+ "SettingsKindDockhaven": "הגדרה Dockhaven",
+ "UnitsAuto": "אוטומטי (עקוב אחר אזור Windows)",
+ "UnitsCelsius": "צלזיוס (°C)",
+ "UnitsFahrenheit": "פרנהייט (°F)",
+ "UnitsHelp": "בשימוש בכל מקום: ווידג'טים של מזג האוויר, המתנה וחיפוש מהיר."
 }

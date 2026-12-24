@@ -2045,5 +2045,9 @@
   "SetPage_WhatsNew": "الجديد والجولة",
   "SetPage_QuickNote": "زاوية الملاحظة السريعة",
   "SetPage_ThemeGallery": "معرض السمات",
-  "SettingsKindDockhaven": "إعداد Dockhaven"
+  "SettingsKindDockhaven": "إعداد Dockhaven",
+  "UnitsAuto": "تلقائي (حسب منطقة Windows)",
+  "UnitsCelsius": "مئوية (°C)",
+  "UnitsFahrenheit": "فهرنهايت (°F)",
+  "UnitsHelp": "تُستخدم في كل مكان: أدوات الطقس ووضع الاستعداد والبحث السريع."
 }

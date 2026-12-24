@@ -2051,5 +2051,9 @@
  "SetPage_WhatsNew": "نیا کیا ہے اور ٹور",
  "SetPage_QuickNote": "فوری نوٹ کارنر",
  "SetPage_ThemeGallery": "تھیم گیلری",
- "SettingsKindDockhaven": "Dockhaven ترتیب"
+ "SettingsKindDockhaven": "Dockhaven ترتیب",
+ "UnitsAuto": "خودکار (ونڈوز کے علاقے کی پیروی کریں)",
+ "UnitsCelsius": "سیلسیس (°C)",
+ "UnitsFahrenheit": "فارن ہائیٹ (°F)",
+ "UnitsHelp": "ہر جگہ استعمال کیا جاتا ہے: موسم کے ویجٹ، اسٹینڈ بائی اور فوری تلاش۔"
 }

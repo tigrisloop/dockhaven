@@ -1865,7 +1865,11 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["SetPage_WhatsNew"] = "What's new and tour",
             ["SetPage_QuickNote"] = "Quick Note corner",
             ["SetPage_ThemeGallery"] = "Theme gallery",
-            ["SettingsKindDockhaven"] = "Dockhaven setting"
+            ["SettingsKindDockhaven"] = "Dockhaven setting",
+            ["UnitsAuto"] = "Automatic (follow the Windows region)",
+            ["UnitsCelsius"] = "Celsius (°C)",
+            ["UnitsFahrenheit"] = "Fahrenheit (°F)",
+            ["UnitsHelp"] = "Used everywhere: the weather widgets, Standby and Quick Search."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

@@ -2064,5 +2064,9 @@
  "SetPage_WhatsNew": "Što je novo i turneja",
  "SetPage_QuickNote": "Quick Note kutak",
  "SetPage_ThemeGallery": "Galerija tema",
- "SettingsKindDockhaven": "Dockhaven postavka"
+ "SettingsKindDockhaven": "Dockhaven postavka",
+ "UnitsAuto": "Automatski (pratite Windows regiju)",
+ "UnitsCelsius": "Celzija (°C)",
+ "UnitsFahrenheit": "Fahrenheit (°F)",
+ "UnitsHelp": "Koristi se posvuda: widgeti za vremensku prognozu, stanje čekanja i brzo pretraživanje."
 }

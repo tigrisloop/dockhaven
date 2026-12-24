@@ -2050,5 +2050,9 @@
  "SetPage_WhatsNew": "Какво ново и обиколка",
  "SetPage_QuickNote": "Ъгъл за бързи бележки",
  "SetPage_ThemeGallery": "Галерия с теми",
- "SettingsKindDockhaven": "Dockhaven настройка"
+ "SettingsKindDockhaven": "Dockhaven настройка",
+ "UnitsAuto": "Автоматично (следвайте региона на Windows)",
+ "UnitsCelsius": "Целзий (°C)",
+ "UnitsFahrenheit": "Фаренхайт (°F)",
+ "UnitsHelp": "Използва се навсякъде: джаджи за времето, режим на готовност и бързо търсене."
 }

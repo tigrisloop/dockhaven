@@ -2037,5 +2037,9 @@
  "SetPage_WhatsNew": "มีอะไรใหม่และทัวร์",
  "SetPage_QuickNote": "มุมบันทึกย่อ",
  "SetPage_ThemeGallery": "แกลเลอรี่ธีม",
- "SettingsKindDockhaven": "การตั้งค่า Dockhaven"
+ "SettingsKindDockhaven": "การตั้งค่า Dockhaven",
+ "UnitsAuto": "อัตโนมัติ (ตามภูมิภาค Windows)",
+ "UnitsCelsius": "เซลเซียส (°C)",
+ "UnitsFahrenheit": "ฟาเรนไฮต์ (°F)",
+ "UnitsHelp": "ใช้ได้ทุกที่: วิดเจ็ตสภาพอากาศ, สแตนด์บายและการค้นหาด่วน"
 }

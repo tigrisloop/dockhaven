@@ -2064,5 +2064,9 @@
  "SetPage_WhatsNew": "Co je nového a prohlídka",
  "SetPage_QuickNote": "Rychlá poznámka roh",
  "SetPage_ThemeGallery": "Galerie motivů",
- "SettingsKindDockhaven": "nastavení Dockhaven"
+ "SettingsKindDockhaven": "nastavení Dockhaven",
+ "UnitsAuto": "Automaticky (sledujte oblast Windows)",
+ "UnitsCelsius": "Celsia (°C)",
+ "UnitsFahrenheit": "Fahrenheit (°F)",
+ "UnitsHelp": "Používá se všude: widgety počasí, pohotovostní režim a rychlé vyhledávání."
 }

@@ -2051,5 +2051,9 @@
  "SetPage_WhatsNew": "چیزهای جدید و تور",
  "SetPage_QuickNote": "گوشه یادداشت سریع",
  "SetPage_ThemeGallery": "گالری تم",
- "SettingsKindDockhaven": "Dockhaven تنظیم"
+ "SettingsKindDockhaven": "Dockhaven تنظیم",
+ "UnitsAuto": "خودکار (منطقه ویندوز را دنبال کنید)",
+ "UnitsCelsius": "درجه سانتیگراد (درجه سانتیگراد)",
+ "UnitsFahrenheit": "فارنهایت (درجه فارنهایت)",
+ "UnitsHelp": "در همه جا استفاده می شود: ویجت های آب و هوا، آماده به کار و جستجوی سریع."
 }

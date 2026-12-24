@@ -2050,5 +2050,9 @@
  "SetPage_WhatsNew": "Novità e tour",
  "SetPage_QuickNote": "Angolo delle note rapide",
  "SetPage_ThemeGallery": "Galleria tematica",
- "SettingsKindDockhaven": "Dockhaven impostazione"
+ "SettingsKindDockhaven": "Dockhaven impostazione",
+ "UnitsAuto": "Automatico (segui la regione di Windows)",
+ "UnitsCelsius": "Celsius (°C)",
+ "UnitsFahrenheit": "Fahrenheit (°F)",
+ "UnitsHelp": "Usato ovunque: widget meteo, Standby e Ricerca rapida."
 }

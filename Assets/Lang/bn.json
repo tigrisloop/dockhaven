@@ -2050,5 +2050,9 @@
  "SetPage_WhatsNew": "নতুন কি এবং সফর",
  "SetPage_QuickNote": "দ্রুত নোট কোণে",
  "SetPage_ThemeGallery": "থিম গ্যালারি",
- "SettingsKindDockhaven": "Dockhaven সেটিং"
+ "SettingsKindDockhaven": "Dockhaven সেটিং",
+ "UnitsAuto": "স্বয়ংক্রিয় (উইন্ডোজ অঞ্চল অনুসরণ করুন)",
+ "UnitsCelsius": "সেলসিয়াস (°সে)",
+ "UnitsFahrenheit": "ফারেনহাইট (°ফা)",
+ "UnitsHelp": "সর্বত্র ব্যবহৃত: আবহাওয়া উইজেট, স্ট্যান্ডবাই এবং দ্রুত অনুসন্ধান।"
 }

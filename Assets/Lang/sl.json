@@ -2077,5 +2077,9 @@
  "SetPage_WhatsNew": "Kaj je novega in ogled",
  "SetPage_QuickNote": "Quick Note kotiček",
  "SetPage_ThemeGallery": "Galerija tem",
- "SettingsKindDockhaven": "Dockhaven nastavitev"
+ "SettingsKindDockhaven": "Dockhaven nastavitev",
+ "UnitsAuto": "Samodejno (sledi regiji Windows)",
+ "UnitsCelsius": "Celzija (°C)",
+ "UnitsFahrenheit": "Fahrenheit (°F)",
+ "UnitsHelp": "Uporablja se povsod: vremenski pripomočki, stanje pripravljenosti in hitro iskanje."
 }

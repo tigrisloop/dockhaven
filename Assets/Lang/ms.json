@@ -2037,5 +2037,9 @@
  "SetPage_WhatsNew": "Perkara baharu dan lawatan",
  "SetPage_QuickNote": "Sudut Nota Pantas",
  "SetPage_ThemeGallery": "Galeri tema",
- "SettingsKindDockhaven": "Dockhaven tetapan"
+ "SettingsKindDockhaven": "Dockhaven tetapan",
+ "UnitsAuto": "Automatik (ikut kawasan Windows)",
+ "UnitsCelsius": "Celsius (°C)",
+ "UnitsFahrenheit": "Fahrenheit (°F)",
+ "UnitsHelp": "Digunakan di mana-mana: widget cuaca, Tunggu Sedia dan Carian Pantas."
 }

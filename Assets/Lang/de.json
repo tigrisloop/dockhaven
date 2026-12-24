@@ -2051,5 +2051,9 @@
  "SetPage_WhatsNew": "Was ist neu und Tour",
  "SetPage_QuickNote": "Quick-Note-Ecke",
  "SetPage_ThemeGallery": "Themengalerie",
- "SettingsKindDockhaven": "Dockhaven-Einstellung"
+ "SettingsKindDockhaven": "Dockhaven-Einstellung",
+ "UnitsAuto": "Automatisch (folgen Sie der Windows-Region)",
+ "UnitsCelsius": "Celsius (°C)",
+ "UnitsFahrenheit": "Fahrenheit (°F)",
+ "UnitsHelp": "Überall im Einsatz: die Wetter-Widgets, Standby und Schnellsuche."
 }

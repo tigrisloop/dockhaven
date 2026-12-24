@@ -2037,5 +2037,9 @@
  "SetPage_WhatsNew": "新機能とツアー",
  "SetPage_QuickNote": "クイックノートコーナー",
  "SetPage_ThemeGallery": "テーマギャラリー",
- "SettingsKindDockhaven": "Dockhaven setting"
+ "SettingsKindDockhaven": "Dockhaven setting",
+ "UnitsAuto": "自動 (Windows のリージョンに従う)",
+ "UnitsCelsius": "摂氏 (°C)",
+ "UnitsFahrenheit": "華氏 (°F)",
+ "UnitsHelp": "天気ウィジェット、スタンバイ、クイック検索など、あらゆる場所で使用されます。"
 }

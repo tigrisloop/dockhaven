@@ -2045,5 +2045,9 @@
   "SetPage_WhatsNew": "Yenilikler ve tur",
   "SetPage_QuickNote": "Hızlı Not köşesi",
   "SetPage_ThemeGallery": "Tema galerisi",
-  "SettingsKindDockhaven": "Dockhaven ayarı"
+  "SettingsKindDockhaven": "Dockhaven ayarı",
+  "UnitsAuto": "Otomatik (Windows bölgesine göre)",
+  "UnitsCelsius": "Santigrat (°C)",
+  "UnitsFahrenheit": "Fahrenheit (°F)",
+  "UnitsHelp": "Her yerde kullanılır: hava durumu araç takımları, Bekleme ekranı ve Hızlı Arama."
 }

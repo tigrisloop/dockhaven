@@ -2037,5 +2037,9 @@
  "SetPage_WhatsNew": "最新動態和遊覽",
  "SetPage_QuickNote": "快速筆記角",
  "SetPage_ThemeGallery": "主題畫廊",
- "SettingsKindDockhaven": "Dockhaven設定"
+ "SettingsKindDockhaven": "Dockhaven設定",
+ "UnitsAuto": "自動（遵循Windows區域）",
+ "UnitsCelsius": "攝氏 (°C)",
+ "UnitsFahrenheit": "華氏度 (°F)",
+ "UnitsHelp": "無所不在：天氣小工具、待機和快速搜尋。"
 }

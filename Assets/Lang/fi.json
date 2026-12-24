@@ -2050,5 +2050,9 @@
  "SetPage_WhatsNew": "Mitä uutta ja kiertue",
  "SetPage_QuickNote": "Quick Note -kulma",
  "SetPage_ThemeGallery": "Teemagalleria",
- "SettingsKindDockhaven": "Dockhaven asetus"
+ "SettingsKindDockhaven": "Dockhaven asetus",
+ "UnitsAuto": "Automaattinen (seuraa Windows-aluetta)",
+ "UnitsCelsius": "Celsius (°C)",
+ "UnitsFahrenheit": "Fahrenheit (°F)",
+ "UnitsHelp": "Käytetään kaikkialla: sääwidgetit, valmiustila ja pikahaku."
 }

@@ -41,3 +41,4 @@
 - 2026-12-24: X14: X14: exit log, restart registration, cancelled shutdown (exit-log.md)
 - 2026-12-24: X18: X18: restore keeps this PC's private values, unreadable settings files are copied first
 - 2026-12-24: X07: X07: the tray host answers where an icon is; one window procedure per run
+- 2026-12-24: X09: X09: temperature unit, one shared formatter (settings-features.md)

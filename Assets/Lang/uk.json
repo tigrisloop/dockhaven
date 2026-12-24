@@ -2078,5 +2078,9 @@
  "SetPage_WhatsNew": "Що нового та тур",
  "SetPage_QuickNote": "Куточок швидкого запису",
  "SetPage_ThemeGallery": "Тематична галерея",
- "SettingsKindDockhaven": "налаштування Dockhaven."
+ "SettingsKindDockhaven": "налаштування Dockhaven.",
+ "UnitsAuto": "Автоматично (дотримуйтеся регіону Windows)",
+ "UnitsCelsius": "Цельсій (°C)",
+ "UnitsFahrenheit": "Фаренгейт (°F)",
+ "UnitsHelp": "Використовується всюди: віджети погоди, режим очікування та швидкий пошук."
 }

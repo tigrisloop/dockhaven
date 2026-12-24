@@ -2038,5 +2038,9 @@
  "SetPage_WhatsNew": "Apa yang baru dan tur",
  "SetPage_QuickNote": "Pojok Catatan Singkat",
  "SetPage_ThemeGallery": "Galeri tema",
- "SettingsKindDockhaven": "Dockhaven pengaturan"
+ "SettingsKindDockhaven": "Dockhaven pengaturan",
+ "UnitsAuto": "Otomatis (ikuti wilayah Windows)",
+ "UnitsCelsius": "Celcius (°C)",
+ "UnitsFahrenheit": "Fahrenheit (°F)",
+ "UnitsHelp": "Digunakan di mana saja: widget cuaca, Siaga, dan Pencarian Cepat."
 }

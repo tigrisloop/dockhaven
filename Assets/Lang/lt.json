@@ -2064,5 +2064,9 @@
  "SetPage_WhatsNew": "Kas naujo ir turas",
  "SetPage_QuickNote": "Greito užrašo kampas",
  "SetPage_ThemeGallery": "Temų galerija",
- "SettingsKindDockhaven": "Dockhaven nustatymas"
+ "SettingsKindDockhaven": "Dockhaven nustatymas",
+ "UnitsAuto": "Automatinis (sekite „Windows“ regioną)",
+ "UnitsCelsius": "Celsijaus (°C)",
+ "UnitsFahrenheit": "Farenheito (°F)",
+ "UnitsHelp": "Naudojamas visur: orų valdikliai, budėjimo režimas ir greitoji paieška."
 }

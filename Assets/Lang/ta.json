@@ -2050,5 +2050,9 @@
  "SetPage_WhatsNew": "புதியது என்ன மற்றும் சுற்றுப்பயணம்",
  "SetPage_QuickNote": "விரைவு குறிப்பு மூலை",
  "SetPage_ThemeGallery": "தீம் கேலரி",
- "SettingsKindDockhaven": "Dockhaven அமைப்பு"
+ "SettingsKindDockhaven": "Dockhaven அமைப்பு",
+ "UnitsAuto": "தானியங்கி (விண்டோஸ் பகுதியைப் பின்பற்றவும்)",
+ "UnitsCelsius": "செல்சியஸ் (°C)",
+ "UnitsFahrenheit": "பாரன்ஹீட் (°F)",
+ "UnitsHelp": "எல்லா இடங்களிலும் பயன்படுத்தப்படுகிறது: வானிலை விட்ஜெட்டுகள், காத்திருப்பு மற்றும் விரைவான தேடல்."
 }

@@ -2037,5 +2037,9 @@
  "SetPage_WhatsNew": "새로운 소식 및 둘러보기",
  "SetPage_QuickNote": "빠른 노트 코너",
  "SetPage_ThemeGallery": "테마갤러리",
- "SettingsKindDockhaven": "Dockhaven 설정"
+ "SettingsKindDockhaven": "Dockhaven 설정",
+ "UnitsAuto": "자동(Windows 지역을 따름)",
+ "UnitsCelsius": "섭씨(°C)",
+ "UnitsFahrenheit": "화씨(°F)",
+ "UnitsHelp": "날씨 위젯, 대기, 빠른 검색 등 모든 곳에서 사용됩니다."
 }

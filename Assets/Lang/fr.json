@@ -2051,5 +2051,9 @@
  "SetPage_WhatsNew": "Quoi de neuf et tournée",
  "SetPage_QuickNote": "Coin de notes rapides",
  "SetPage_ThemeGallery": "Galerie thématique",
- "SettingsKindDockhaven": "réglage Dockhaven"
+ "SettingsKindDockhaven": "réglage Dockhaven",
+ "UnitsAuto": "Automatique (suivre la région Windows)",
+ "UnitsCelsius": "Celsius (°C)",
+ "UnitsFahrenheit": "Fahrenheit (°F)",
+ "UnitsHelp": "Utilisé partout : les widgets météo, Veille et Recherche rapide."
 }

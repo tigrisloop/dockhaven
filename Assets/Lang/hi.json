@@ -2051,5 +2051,9 @@
  "SetPage_WhatsNew": "नया और भ्रमण क्या है",
  "SetPage_QuickNote": "त्वरित नोट कोने",
  "SetPage_ThemeGallery": "थीम गैलरी",
- "SettingsKindDockhaven": "Dockhaven सेटिंग"
+ "SettingsKindDockhaven": "Dockhaven सेटिंग",
+ "UnitsAuto": "स्वचालित (विंडोज़ क्षेत्र का अनुसरण करें)",
+ "UnitsCelsius": "सेल्सियस (डिग्री सेल्सियस)",
+ "UnitsFahrenheit": "फ़ारेनहाइट (°F)",
+ "UnitsHelp": "हर जगह उपयोग किया जाता है: मौसम विजेट, स्टैंडबाय और त्वरित खोज।"
 }

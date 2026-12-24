@@ -2049,5 +2049,9 @@
  "SetPage_WhatsNew": "Wat is er nieuw en rondleiding",
  "SetPage_QuickNote": "Snelle notitiehoek",
  "SetPage_ThemeGallery": "Themagalerij",
- "SettingsKindDockhaven": "Dockhaven instelling"
+ "SettingsKindDockhaven": "Dockhaven instelling",
+ "UnitsAuto": "Automatisch (volg de Windows-regio)",
+ "UnitsCelsius": "Celsius (°C)",
+ "UnitsFahrenheit": "Fahrenheit (°F)",
+ "UnitsHelp": "Overal gebruikt: de weerwidgets, Stand-by en Snel zoeken."
 }

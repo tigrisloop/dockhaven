@@ -2050,5 +2050,9 @@
  "SetPage_WhatsNew": "Újdonságok és turné",
  "SetPage_QuickNote": "Quick Note sarok",
  "SetPage_ThemeGallery": "Témagaléria",
- "SettingsKindDockhaven": "Dockhaven beállítás"
+ "SettingsKindDockhaven": "Dockhaven beállítás",
+ "UnitsAuto": "Automatikus (kövesse a Windows régiót)",
+ "UnitsCelsius": "Celsius (°C)",
+ "UnitsFahrenheit": "Fahrenheit (°F)",
+ "UnitsHelp": "Mindenhol használható: időjárás widgetek, készenléti állapot és gyorskeresés."
 }

@@ -2050,5 +2050,9 @@
  "SetPage_WhatsNew": "Τι νέο υπάρχει και περιήγηση",
  "SetPage_QuickNote": "Γωνία Quick Note",
  "SetPage_ThemeGallery": "Γκαλερί θεμάτων",
- "SettingsKindDockhaven": "Dockhaven ρύθμιση"
+ "SettingsKindDockhaven": "Dockhaven ρύθμιση",
+ "UnitsAuto": "Αυτόματο (ακολουθήστε την περιοχή των Windows)",
+ "UnitsCelsius": "Κελσίου (°C)",
+ "UnitsFahrenheit": "Φαρενάιτ (°F)",
+ "UnitsHelp": "Χρησιμοποιείται παντού: τα γραφικά στοιχεία καιρού, την αναμονή και τη γρήγορη αναζήτηση."
 }

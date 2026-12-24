@@ -2064,5 +2064,9 @@
  "SetPage_WhatsNew": "Ce este nou și turneu",
  "SetPage_QuickNote": "Colț de notă rapidă",
  "SetPage_ThemeGallery": "Galeria tematica",
- "SettingsKindDockhaven": "setare Dockhaven."
+ "SettingsKindDockhaven": "setare Dockhaven.",
+ "UnitsAuto": "Automat (urmăriți regiunea Windows)",
+ "UnitsCelsius": "Celsius (°C)",
+ "UnitsFahrenheit": "Fahrenheit (°F)",
+ "UnitsHelp": "Folosit peste tot: widget-urile meteo, Standby și Căutare rapidă."
 }

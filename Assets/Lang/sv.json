@@ -2050,5 +2050,9 @@
  "SetPage_WhatsNew": "Vad är nytt och turné",
  "SetPage_QuickNote": "Quick Note hörn",
  "SetPage_ThemeGallery": "Temagalleri",
- "SettingsKindDockhaven": "Dockhaven inställning"
+ "SettingsKindDockhaven": "Dockhaven inställning",
+ "UnitsAuto": "Automatisk (följ Windows-regionen)",
+ "UnitsCelsius": "Celsius (°C)",
+ "UnitsFahrenheit": "Fahrenheit (°F)",
+ "UnitsHelp": "Används överallt: väderwidgetarna, standby och snabbsökning."
 }

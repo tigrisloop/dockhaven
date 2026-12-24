@@ -2064,5 +2064,9 @@
  "SetPage_WhatsNew": "Šta ima novo i obilazak",
  "SetPage_QuickNote": "Kutak za brze beleške",
  "SetPage_ThemeGallery": "Galerija tema",
- "SettingsKindDockhaven": "Dockhaven podešavanje"
+ "SettingsKindDockhaven": "Dockhaven podešavanje",
+ "UnitsAuto": "Automatski (pratite Vindovs region)",
+ "UnitsCelsius": "Celzijus (°C)",
+ "UnitsFahrenheit": "Farenhajt (°F)",
+ "UnitsHelp": "Koristi se svuda: vidžeti za vremensku prognozu, stanje pripravnosti i brza pretraga."
 }
