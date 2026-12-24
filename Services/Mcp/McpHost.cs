@@ -30,29 +30,35 @@ internal sealed class McpHost : IMcpBackend, IDisposable
         if (on && _running is null)
         {
             _running = new CancellationTokenSource();
-            _ = Task.Run(() => ListenAsync(_running.Token));
+            var token = _running.Token;
+            _ = Task.Run(() => ListenAsync(() => McpTransport.CreateServer(), ServeAsync, AppLog.Write, TimeSpan.FromSeconds(2), token));
             AppLog.Write("MCP server on");
         }
         else if (!on && _running is not null) { _running.Cancel(); _running = null; AppLog.Write("MCP server off"); }
     }
 
-    private async Task ListenAsync(CancellationToken token)
+    /// <summary>Waits for one client after another, each on its own pipe. The pipe's name, the log and the pause are given, so a test needs none of the real ones.</summary>
+    internal static async Task ListenAsync(Func<NamedPipeServerStream> create, Func<NamedPipeServerStream, CancellationToken, Task> serve,
+        Action<string> log, TimeSpan retry, CancellationToken token)
     {
+        var said = false; // the same failure comes back at every retry (all four pipes taken, say): say it once
         while (!token.IsCancellationRequested)
         {
             NamedPipeServerStream? pipe = null;
             try
             {
-                pipe = McpTransport.CreateServer();
+                pipe = create();
+                said = false;
                 await pipe.WaitForConnectionAsync(token);
-                _ = Task.Run(() => ServeAsync(pipe, token), token);
+                _ = Task.Run(() => serve(pipe, token), token);
             }
             catch (OperationCanceledException) { pipe?.Dispose(); return; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
             {
                 pipe?.Dispose();
-                AppLog.Write("MCP pipe: " + ex.Message);
-                await Task.Delay(2000, token).ContinueWith(_ => { });
+                if (!said) log("MCP pipe: " + ex.Message);
+                said = true;
+                await Task.Delay(retry, token).ContinueWith(_ => { });
             }
         }
     }

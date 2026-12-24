@@ -476,7 +476,8 @@ public partial class App : Application
     {
         _exiting = true;
         LogSessionEnd(e.ReasonSessionEnding);
-        _featureDock?.RestoreWindowsTaskbar();
+        _featureDock?.RestoreWindowsTaskbar(); // first: Windows may end the program while the memo is still being written
+        Services.VoiceRecorder.SaveBeforeExit(Services.VoiceRecorder.SessionEndLimit);
         base.OnSessionEnding(e);
     }
 

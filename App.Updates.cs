@@ -127,7 +127,7 @@ public partial class App
             else if (!GlassDialog.Confirm(Preferences.AppName, UiText.Format("UpdatePrompt", AvailableUpdate!,
                 AboutWindow.Version, (target.Size + 1048575) / 1048576), UiText.Get("ClickOk"), UiText.Get("WifiCancel"), owner: owner)) return;
 
-            bool CanRestart() => !Files.FileOperations.HasBackgroundWork &&
+            bool CanRestart() => !Files.FileOperations.HasBackgroundWork && !VoiceRecorder.Unsaved &&
                 (!background || (Prefs.AutoUpdate && !NotificationBanner.IsFullScreenAppInFront()));
 
             if (!CanRestart()) { Show(UiText.Get("UpdateTransferInProgress")); return; }

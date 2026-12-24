@@ -42,6 +42,7 @@ public partial class App
         try
         {
             _featureDock?.RestoreWindowsTaskbar();
+            VoiceRecorder.SaveBeforeExit(VoiceRecorder.SessionEndLimit); // after the taskbar: a memo can take seconds
             _featureDock?.Close();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException) { AppLog.Write("The dock did not close cleanly: " + ex); }

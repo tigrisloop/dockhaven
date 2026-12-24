@@ -47,7 +47,7 @@ public partial class App
                 (action == MigrationAction.Move && InnoMigration.GetUninstaller(oldExe) is null)) throw new InvalidDataException();
 
             await InnoMigration.InstallAsync(ReleaseUpdate.Repository!, version);
-            if (_exiting || Files.FileOperations.HasBackgroundWork) return;
+            if (_exiting || Files.FileOperations.HasBackgroundWork || Services.VoiceRecorder.Unsaved) return;
             if (!InnoMigration.HasCompleteInstallation()) throw new IOException();
 
             _exiting = true;
