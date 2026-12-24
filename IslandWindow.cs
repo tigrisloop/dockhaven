@@ -5,6 +5,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
@@ -19,8 +20,9 @@ namespace Dockhaven;
 
 /// <summary>
 /// A black pill at the top centre of the primary screen, like the Mac menu bar's island: the clock, what is playing,
-/// the notification bell and the battery. Pointing at it (or clicking it) opens a panel with the player controls, the
-/// volume and the notifications. Built in, no other program needed.
+/// the notification bell and the battery, with the live cards (<see cref="LiveActivities"/>) under them. Pointing at it (or
+/// clicking it) opens a panel with the player controls, the volume and the notifications. A click never takes the focus;
+/// the keyboard comes in from the dock keyboard (Alt+Shift+D, then I). Built in, no other program needed.
 /// </summary>
 public sealed class IslandWindow : Window
 {
@@ -46,6 +48,12 @@ public sealed class IslandWindow : Window
     private readonly DispatcherTimer _hover = new() { Interval = TimeSpan.FromMilliseconds(220) };
     private GlobalSystemMediaTransportControlsSessionManager? _manager;
     private GlobalSystemMediaTransportControlsSession? _session;
+    private readonly List<GlobalSystemMediaTransportControlsSession> _watched = [];
+    private string? _lastPlayed;
+    private readonly IslandCards _cards = new(LiveActivities.Shared);
+    private readonly List<System.Windows.Controls.Button> _buttons = [];
+    private bool _keyboard, _suppressed;
+    private nint _back;
     private bool _open, _wantOpen, _settingVolume, _dragging;
     private DateTime _lastBattery;
     // The line being sung can replace the song's name in the pill (Settings: lyric line in the island).
@@ -76,13 +84,14 @@ public sealed class IslandWindow : Window
         _bell = bell;
         _badge = badge;
         _badgeText = count;
-        _bell.Cursor = Cursors.Hand;
+        var bellButton = Button(_bell, UiText.Get("NotificationsTitle"), () => NotificationCenter.Shared.ToggleFrom(_pill!));
+        bellButton.Style = BareButton;
 
         var header = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
         _song.MaxWidth = 170;
         _song.TextTrimming = TextTrimming.CharacterEllipsis;
         _song.Margin = new Thickness(12, 0, 0, 0);
-        _bell.Margin = new Thickness(12, 0, 0, 0);
+        bellButton.Margin = new Thickness(12, 0, 0, 0);
         _battery.Margin = new Thickness(12, 0, 0, 0);
         _ramadan.Margin = new Thickness(12, 0, 0, 0);
         _ramadan.Visibility = Visibility.Collapsed;
@@ -91,19 +100,24 @@ public sealed class IslandWindow : Window
         _moon.VerticalAlignment = VerticalAlignment.Center;
         _moon.Visibility = Visibility.Collapsed;
         AutomationProperties.SetName(_moon, UiText.Get("QuietTitle"));
-        foreach (UIElement item in new UIElement[] { _time, _ramadan, _song, _bell, _moon, _battery }) header.Children.Add(item);
+        foreach (UIElement item in new UIElement[] { _time, _ramadan, _song, bellButton, _moon, _battery }) header.Children.Add(item);
 
         // Open panel: the player, the volume, the date.
         _now.TextTrimming = TextTrimming.CharacterEllipsis;
         _now.MaxWidth = 300;
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) };
-        buttons.Children.Add(Button("", () => Media(s => s.TrySkipPreviousAsync())));
-        buttons.Children.Add(Button(_play, () => Media(s => s.TryTogglePlayPauseAsync())));
-        buttons.Children.Add(Button("", () => Media(s => s.TrySkipNextAsync())));
+        buttons.Children.Add(Button("", UiText.Get("MediaPrevious"), () => Media(s => s.TrySkipPreviousAsync())));
+        var play = Button(_play, UiText.Get("MediaPlayPause"), () => Media(s => s.TryTogglePlayPauseAsync()));
+        (play.Width, play.Height, play.Margin) = (44, 32, new Thickness(3, 0, 3, 0));
+        buttons.Children.Add(play);
+        buttons.Children.Add(Button("", UiText.Get("MediaNext"), () => Media(s => s.TrySkipNextAsync())));
         var volumeRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 10, 0, 0) };
         volumeRow.Children.Add(Glyph("", 15));
         volumeRow.Children.Add(new Border { Width = 8 });
         volumeRow.Children.Add(_volume);
+        AutomationProperties.SetName(_volume, UiText.Get("HudVolume"));
+        _volume.Focusable = false;
+        _volume.FocusVisualStyle = IslandCards.FocusRing;
         _volume.PreviewMouseLeftButtonDown += (_, _) => _dragging = true;
         _volume.PreviewMouseLeftButtonUp += (_, _) => _dragging = false;
         _volume.ValueChanged += (_, e) =>
@@ -129,6 +143,7 @@ public sealed class IslandWindow : Window
 
         var stack = new StackPanel { MinWidth = 200 };
         stack.Children.Add(header);
+        stack.Children.Add(_cards);
         stack.Children.Add(_detail);
         _pill = new Border
         {
@@ -142,7 +157,14 @@ public sealed class IslandWindow : Window
             Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 16, ShadowDepth = 3, Direction = 270, Opacity = 0.45, RenderingBias = RenderingBias.Performance }
         };
         Content = _pill;
-        _bell.MouseLeftButtonUp += (_, e) => { e.Handled = true; NotificationCenter.Shared.ToggleFrom(_pill); };
+        KeyboardNavigation.SetTabNavigation(_pill, KeyboardNavigationMode.Cycle);
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Escape || !_keyboard) return;
+            e.Handled = true;
+            LeaveKeyboard(restore: true);
+        };
+        Deactivated += (_, _) => LeaveKeyboard(restore: false);
         Foreground = Brushes.White;
 
         _pill.MouseEnter += (_, _) => { _wantOpen = true; _hover.Start(); };
@@ -152,22 +174,27 @@ public sealed class IslandWindow : Window
         {
             _hover.Stop();
             _hover.Interval = TimeSpan.FromMilliseconds(220);
-            if (_wantOpen != _open && !(_dragging && !_wantOpen)) SetOpen(_wantOpen);
+            if (_wantOpen != _open && !((_dragging || _keyboard) && !_wantOpen)) SetOpen(_wantOpen);
         };
-        _tick.Tick += (_, _) => { if (!SessionPause.Paused) { Update(); ShowLyricLine(); } };
+        _tick.Tick += (_, _) => { if (!SessionPause.Paused) { Update(); ShowLyricLine(); _cards.Tick(); } };
         SizeChanged += (_, _) => Center();
         SourceInitialized += (_, _) => NoActivate();
-        Loaded += (_, _) => { Update(); _tick.Start(); StartMedia(); NotificationFeed.Shared.Changed += Bell; Bell(); };
+        Loaded += (_, _) => { Update(); _tick.Start(); StartMedia(); NotificationFeed.Shared.Changed += Bell; Bell(); LiveActivities.Shared.Turn(true); };
         Closed += (_, _) =>
         {
-            _hover.Stop();
             _closed = true;
             _tick.Stop();
             _hover.Stop();
-            _closed = true;
+            _cards.Detach(); // before the service goes off, so that nothing is announced as ended
+            LiveActivities.Shared.Turn(false);
             NotificationFeed.Shared.Changed -= Bell;
-            if (_manager is not null) _manager.CurrentSessionChanged -= OnManagerSessionChanged;
+            if (_manager is not null)
+            {
+                _manager.CurrentSessionChanged -= OnCurrentSessionChanged;
+                _manager.SessionsChanged -= OnSessionsChanged;
+            }
             _manager = null;
+            Watch([]);
             Detach();
         };
     }
@@ -178,18 +205,33 @@ public sealed class IslandWindow : Window
     private static TextBlock Glyph(string text, double size) => new()
     { Text = text, FontFamily = Icons, FontSize = size, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
 
-    private static Border Button(string glyph, Action click) => Button(Glyph(glyph, 16), click);
+    private static readonly Style PillButton = (Style)XamlReader.Parse(
+        "<Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='Button'>" +
+        "<Setter Property='Background' Value='#24FFFFFF'/><Setter Property='Cursor' Value='Hand'/><Setter Property='Template'><Setter.Value>" +
+        "<ControlTemplate TargetType='Button'><Border x:Name='Surface' Background='{TemplateBinding Background}' CornerRadius='16'>" +
+        "<ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/></Border><ControlTemplate.Triggers>" +
+        "<Trigger Property='IsMouseOver' Value='True'><Setter TargetName='Surface' Property='Background' Value='#44FFFFFF'/></Trigger>" +
+        "</ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>");
 
-    private static Border Button(UIElement content, Action click)
+    // The bell in the header: a button for the keyboard and Narrator that looks like the icon alone.
+    private static readonly Style BareButton = (Style)XamlReader.Parse(
+        "<Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'>" +
+        "<Setter Property='Cursor' Value='Hand'/><Setter Property='Template'><Setter.Value><ControlTemplate TargetType='Button'>" +
+        "<Border Background='Transparent'><ContentPresenter/></Border></ControlTemplate></Setter.Value></Setter></Style>");
+
+    private System.Windows.Controls.Button Button(string glyph, string name, Action click)
     {
-        var button = new Border
-        {
-            Width = 44, Height = 32, CornerRadius = new CornerRadius(16), Margin = new Thickness(3, 0, 3, 0), Cursor = Cursors.Hand,
-            Background = new SolidColorBrush(Color.FromArgb(0x24, 255, 255, 255)), Child = content
-        };
-        button.MouseEnter += (_, _) => button.Background = new SolidColorBrush(Color.FromArgb(0x44, 255, 255, 255));
-        button.MouseLeave += (_, _) => button.Background = new SolidColorBrush(Color.FromArgb(0x24, 255, 255, 255));
-        button.MouseLeftButtonUp += (_, e) => { e.Handled = true; click(); };
+        var button = Button(Glyph(glyph, 16), name, click);
+        (button.Width, button.Height, button.Margin) = (44, 32, new Thickness(3, 0, 3, 0));
+        return button;
+    }
+
+    private System.Windows.Controls.Button Button(UIElement content, string name, Action click)
+    {
+        var button = new System.Windows.Controls.Button { Content = content, Style = PillButton, Focusable = false, FocusVisualStyle = IslandCards.FocusRing };
+        AutomationProperties.SetName(button, name);
+        button.Click += (_, _) => click();
+        _buttons.Add(button);
         return button;
     }
 
@@ -200,12 +242,71 @@ public sealed class IslandWindow : Window
     }
 
     // Keep the click from taking focus away from the app being used.
-    private void NoActivate()
+    private void NoActivate(bool on = true)
     {
         var handle = new WindowInteropHelper(this).Handle;
         const int style = -20, noActivate = 0x08000000, toolWindow = 0x80;
-        SetWindowLong(handle, style, GetWindowLong(handle, style) | noActivate | toolWindow);
+        var now = GetWindowLong(handle, style) | toolWindow;
+        SetWindowLong(handle, style, on ? now | noActivate : now & ~noActivate);
     }
+
+    // ---- Keyboard ----------------------------------------------------------------------------
+
+    /// <summary>Opens the panel and puts the keyboard on the first card. <paramref name="back"/> is the window Esc returns to.</summary>
+    internal bool TakeKeyboard(nint back)
+    {
+        if (!IsVisible) return false;
+        _back = back;
+        SetKeyboard(true);
+        SetOpen(true);
+        Activate();
+        SetForegroundWindow(new WindowInteropHelper(this).Handle);
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
+        {
+            if (_keyboard && !_cards.FocusFirst()) _buttons.FirstOrDefault(b => b.IsVisible)?.Focus();
+        });
+        return true;
+    }
+
+    private void LeaveKeyboard(bool restore)
+    {
+        if (!_keyboard) return;
+        Keyboard.ClearFocus();
+        SetKeyboard(false);
+        if (!_pill.IsMouseOver) SetOpen(false);
+        if (restore && _back != 0) SetForegroundWindow(_back);
+        _back = 0;
+    }
+
+    private void SetKeyboard(bool on)
+    {
+        _keyboard = on;
+        NoActivate(!on);
+        _cards.Keyboard = on;
+        foreach (var button in _buttons) button.Focusable = on;
+        _volume.Focusable = on;
+    }
+
+    /// <summary>A full-screen app owns the screen: the island leaves it and stops ticking.</summary>
+    internal void SetSuppressed(bool suppressed)
+    {
+        if (_suppressed == suppressed || _closed) return;
+        _suppressed = suppressed;
+        if (suppressed)
+        {
+            LeaveKeyboard(restore: false);
+            _tick.Stop();
+            _hover.Stop();
+            Hide();
+            return;
+        }
+        Show();
+        Update();
+        _cards.Tick();
+        _tick.Start();
+    }
+
+    [DllImport("user32.dll")] private static extern bool SetForegroundWindow(nint window);
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLong(nint hwnd, int index);
     [DllImport("user32.dll", EntryPoint = "SetWindowLongW")] private static extern int SetWindowLong(nint hwnd, int index, int value);
@@ -213,6 +314,7 @@ public sealed class IslandWindow : Window
     private void SetOpen(bool open)
     {
         _open = open;
+        _cards.Open = open;
         _detail.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
         if (open)
         {
@@ -267,33 +369,57 @@ public sealed class IslandWindow : Window
             var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
             if (_closed) return; // switched off while the manager was being asked for
             _manager = manager;
-            manager.CurrentSessionChanged += OnManagerSessionChanged;
+            manager.CurrentSessionChanged += OnCurrentSessionChanged;
+            manager.SessionsChanged += OnSessionsChanged;
             Attach();
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException) { _song.Text = ""; }
     }
 
-    private void OnManagerSessionChanged(GlobalSystemMediaTransportControlsSessionManager sender, object args) => Dispatcher.BeginInvoke(Attach);
+    private void OnCurrentSessionChanged(GlobalSystemMediaTransportControlsSessionManager sender, object args) => Dispatcher.BeginInvoke(Attach);
 
+    private void OnSessionsChanged(GlobalSystemMediaTransportControlsSessionManager sender, object args) => Dispatcher.BeginInvoke(Attach);
+
+    private void OnPlaybackChanged(GlobalSystemMediaTransportControlsSession sender, object args) => Dispatcher.BeginInvoke(Attach);
+
+    /// <summary>Follows the same player as the music card: <see cref="MediaSessions.Choose"/>, not only Windows' own choice.</summary>
     private void Attach()
     {
-        if (_closed) return;
-        Detach();
-        if (_closed) return;
-        _session = _manager?.GetCurrentSession();
-        if (_session is not null)
+        if (_closed || _manager is null) return;
+        GlobalSystemMediaTransportControlsSession? session;
+        try
         {
-            _session.MediaPropertiesChanged += Changed;
-            _session.PlaybackInfoChanged += Changed;
+            var all = _manager.GetSessions().ToList();
+            Watch(all);
+            session = MediaSessions.Choose(_manager.GetCurrentSession(), all, _lastPlayed);
+        }
+        catch (COMException) { session = null; }
+        if (!ReferenceEquals(session, _session))
+        {
+            Detach();
+            _session = session;
+            if (session is not null) session.MediaPropertiesChanged += Changed;
         }
         _ = Refresh();
+    }
+
+    // Every player is watched: one that starts or stops can move the island to it.
+    private void Watch(List<GlobalSystemMediaTransportControlsSession> sessions)
+    {
+        if (_watched.SequenceEqual(sessions)) return;
+        foreach (var old in _watched) old.PlaybackInfoChanged -= OnPlaybackChanged;
+        _watched.Clear();
+        foreach (var session in sessions)
+        {
+            session.PlaybackInfoChanged += OnPlaybackChanged;
+            _watched.Add(session);
+        }
     }
 
     private void Detach()
     {
         if (_session is null) return;
         _session.MediaPropertiesChanged -= Changed;
-        _session.PlaybackInfoChanged -= Changed;
         _session = null;
     }
 
@@ -306,8 +432,9 @@ public sealed class IslandWindow : Window
         try
         {
             var props = await session.TryGetMediaPropertiesAsync();
-            if (_closed) return;
+            if (_closed || !ReferenceEquals(session, _session)) return;
             var playing = session.GetPlaybackInfo()?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+            if (playing) _lastPlayed = MediaSessions.PlayerId(session);
             var title = string.IsNullOrWhiteSpace(props.Title) ? UiNothing() : props.Title + (string.IsNullOrWhiteSpace(props.Artist) ? "" : " · " + props.Artist);
             _play.Text = playing ? "" : "";
             Show(playing && !string.IsNullOrWhiteSpace(props.Title) ? "♪ " + props.Title : "", title);

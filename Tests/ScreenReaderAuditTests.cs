@@ -108,6 +108,7 @@ public class ScreenReaderAuditTests
                 }
                 GlassQuality.Set(0);
                 ThemeManager.Apply(AppTheme.Dark, 0.9, ThemeStyles.Glass);
+                bar.Dispose(); // the widgets also listen to the timers, which later tests start
             }
             catch (Exception ex) { error = ex; }
         });

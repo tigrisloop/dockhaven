@@ -2096,6 +2096,7 @@ public partial class MainWindow : Window
     private void OnFullScreenChanged(bool suppressed)
     {
         _topBar?.SetSuppressed(suppressed);
+        _island?.SetSuppressed(suppressed);
         if (!suppressed) return;
         _widgetBar.ClosePopups();
         _previewCloseTimer.Stop();

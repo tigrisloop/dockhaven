@@ -91,6 +91,7 @@ public partial class MainWindow
     {
         if (!_keyboardOnDock) return false;
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (key == Key.I && KeyboardToIsland()) return true;
         var buttons = DockKeyButtons();
         if (buttons.Count == 0) return false;
         var current = Keyboard.FocusedElement as Button;

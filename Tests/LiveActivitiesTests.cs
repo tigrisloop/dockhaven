@@ -6,12 +6,14 @@ namespace Dockhaven.Tests;
 public sealed class LiveActivitiesTests : IDisposable
 {
     private static readonly DateTimeOffset Noon = new(2026, 3, 1, 12, 0, 0, TimeSpan.Zero);
+    private readonly List<LiveActivities> _boards = [];
     private TimeSpan _now;
 
     public LiveActivitiesTests() => UiText.Current.SetLanguage(Models.AppLanguage.English);
 
     public void Dispose()
     {
+        foreach (var board in _boards) board.Turn(false);
         foreach (var countdown in Countdowns.All.ToList()) countdown.Reset();
         FocusTimer.Reset();
     }
@@ -19,9 +21,10 @@ public sealed class LiveActivitiesTests : IDisposable
     private static LiveActivity Card(string id, int priority = LiveActivities.RunningTimer, int? seconds = null) =>
         new(id, "IconTimer", id, priority) { Ends = seconds is { } s ? Noon.AddSeconds(s) : null };
 
-    private static LiveActivities On(params Func<LiveActivities, Action>[] sources)
+    private LiveActivities On(params Func<LiveActivities, Action>[] sources)
     {
         var board = new LiveActivities(sources);
+        _boards.Add(board);
         board.Turn(true);
         return board;
     }
