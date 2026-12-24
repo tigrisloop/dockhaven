@@ -24,6 +24,12 @@ public partial class App
     private bool _restartRequested;
     internal MainWindow? FeatureDock => _featureDock;
 
+    /// <summary>The global shortcuts of both docks.</summary>
+    internal ShortcutHost? Shortcuts { get; private set; }
+
+    /// <summary>The settings if something has read them already: a text that only wants to name a shortcut must not load them.</summary>
+    internal ApplicationPreferences? LoadedPreferences => _featurePreferences;
+
     /// <summary>Opens a workspace and says what was placed, what was left because it was already open, and what failed.</summary>
     internal async void RunWorkspace(string id, bool openAgain)
     {
@@ -129,11 +135,13 @@ public partial class App
         dock.Closed += (_, _) =>
         {
             _featureDock = null;
+            if (!_exiting) Shortcuts?.Sync(); // the rows that need the full dock are released
             if (!_exiting && Prefs.AdvancedDock)
                 Dispatcher.BeginInvoke(() => Change(() => Prefs.AdvancedDock = false));
         };
         dock.Show();
         FeatureLanguageChanged(features, EventArgs.Empty);
+        Shortcuts?.Sync(); // and registered when it appears
     }
 
     internal void Restart(string why, string askedBy)

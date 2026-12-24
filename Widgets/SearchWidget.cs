@@ -28,6 +28,7 @@ public sealed class SearchWidget : DockWidget
         row.Children.Add(hint);
         _tile = Ui.Tile(row, (_, _) => QuickSearchWindow.Toggle(), 12);
         _tile.ToolTip = QuickSearchActions.TileTip;
+        _tile.ToolTipOpening += (_, _) => _tile.ToolTip = QuickSearchActions.TileTip; // the shortcut may have been changed since
         UiText.Current.PropertyChanged += (_, _) =>
         {
             hint.Text = UiText.Get("SearchHint");

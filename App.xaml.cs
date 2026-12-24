@@ -258,6 +258,7 @@ public partial class App : Application
             _startKey = BindStartKey();
         }
         Placement.Initialize();
+        Shortcuts = Services.ShortcutHost.Start(this);
         SystemEvents.DisplaySettingsChanged += DisplayChanged;
         SystemEvents.UserPreferenceChanged += PreferenceChanged;
         if (Smoke) RunChecks(_smokeReport!);
@@ -490,6 +491,7 @@ public partial class App : Application
         LogExit(e.ApplicationExitCode);
         _sessionEnd?.Dispose();
         _startKey?.Dispose();
+        Shortcuts?.Dispose();
         KeepAwake.Stop(notify: false);
         _sunTheme?.Dispose();
         _accentWatcher?.Dispose();

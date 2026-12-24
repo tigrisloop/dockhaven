@@ -135,8 +135,12 @@ internal static class ShortcutActions
 
     /// <summary>The keys to show beside a command, or null when the shortcut does not work (off, cleared, or another row has its keys).</summary>
     internal static KeyChord? Shown(string id, DockSettings? settings = null) =>
-        Resolve(settings ?? (System.Windows.Application.Current as App)?.FeaturePreferences.Current ?? new(), fullDock: true)
+        Resolve(settings ?? (System.Windows.Application.Current as App)?.LoadedPreferences?.Current ?? new(), fullDock: true)
             .FirstOrDefault(row => row.Action?.Id == id && row.Active).Chord;
+
+    /// <summary>A tip that names its shortcut: <paramref name="key"/> with the keys in it, or <paramref name="plain"/> when there are none.</summary>
+    internal static string Tip(string id, string key, string plain, DockSettings? settings = null) =>
+        Shown(id, settings) is { } chord ? UiText.Format(key, chord.Display) : plain;
 
     /// <summary>Runs an action by its id; an id that is not in the table ("none") does nothing.</summary>
     internal static void Run(string id)

@@ -346,7 +346,7 @@ internal sealed partial class DockWindow : Window
     /// <summary>The All Apps button with the same picture as the full dock.</summary>
     private Button AllAppsButton()
     {
-        var title = Services.UiText.Get("AppGridTitle");
+        var title = Services.ShortcutActions.Tip("launcher", "HotkeysAllApps", Services.UiText.Get("HotkeysAllAppsPlain"));
         var (picture, classic) = SystemIcons.Resolve(SystemIcon.Apps, _iconChoices.Icons, _iconChoices.Pack);
         var button = PictureButton(picture, title, (_, _) => AppGridWindow.Toggle());
         var shortcuts = AppGridWindow.DockShortcutMenu();

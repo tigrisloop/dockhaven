@@ -1934,10 +1934,8 @@ public partial class MainWindow : Window
         _thumbnailPreview.AnimationsEnabled = _preferences.Current.Animate;
         ApplyMagnifyPreference();
         _autoHideController?.SetMode(_preferences.Current.AutoHide);
-        UpdateScreenTextHotkey();
-        UpdateColorPickerHotkey();
-        UpdateQuietHotkey();
         UpdateStandby();
+        ShowShortcutTips();
         ApplyAutoHideHitArea();
         _replacementSession?.UpdateAutoHide(_preferences.Current.AutoHide != AutoHideMode.Disabled);
         _thumbnailPreview.Hide();
