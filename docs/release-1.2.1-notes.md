@@ -35,4 +35,4 @@ Still open from earlier releases and touching 1.2.1:
 
 ## Changes and checks
 
-**Wave 0 (foundations and urgent fixes):** S1, S4, X05, X08, X14 to X20 are merged. Each was built by one agent and reviewed by another; the details, and what was not tested, are in `docs/tickets/1.2.1/`. The full suite has 1912 tests and passes.
+**Wave 0 (foundations and urgent fixes):** S1, S4, X05, X08, X14 to X20 are merged. Each was built by one agent and reviewed by another; the details, and what was not tested, are in `docs/tickets/1.2.1/`. The full suite has 1912 tests and passes. The full check of the running app passes too, with two parts skipped: click-through on a live wallpaper and the Task Manager window.
