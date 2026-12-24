@@ -20,7 +20,7 @@ public partial class MainWindow
     private nint _foregroundBeforeKeys;
     private Button? _lastKeyButton;
 
-    private void BeginDockKeyboard()
+    internal void BeginDockKeyboard()
     {
         if (_keyboardOnDock)
         {

@@ -13,6 +13,21 @@ internal sealed partial class AltTabSwitcher
 {
     private Window? _search;
 
+    private static AltTabSwitcher? _fromShortcut;
+
+    /// <summary>No keyboard hook and no thread: only for the list a recorded shortcut opens.</summary>
+    private AltTabSwitcher()
+    {
+    }
+
+    /// <summary>A recorded shortcut cannot be held like Alt+Tab, so it opens the search list of the open windows, which stays until one is picked.</summary>
+    internal static void OpenFromShortcut()
+    {
+        var switcher = _fromShortcut ??= new AltTabSwitcher();
+        if (switcher._search is null) switcher._items = Enumerate();
+        switcher.OpenGridSearch();
+    }
+
     private void OpenGridSearch()
     {
         if (_search is { } existing) { End(); existing.Activate(); return; }

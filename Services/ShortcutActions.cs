@@ -1,0 +1,176 @@
+using Dockhaven.Models;
+using Dockhaven.Widgets;
+
+namespace Dockhaven.Services;
+
+/// <summary>One thing a shortcut can do: its id, its name, its built-in keys and what it runs.</summary>
+internal sealed record ShortcutAction(string Id, Func<string> Title, KeyChord? Default, Action<App> Run)
+{
+    /// <summary>Works on the full dock only (it moves the keyboard or the widgets that only that dock has).</summary>
+    internal bool FullDockOnly { get; init; }
+
+    /// <summary>The switch on this row, where 1.2.0 had one.</summary>
+    internal ShortcutSwitch? Switch { get; init; }
+}
+
+/// <summary>
+/// A row's switch. <paramref name="Gates"/>: it turns the shortcut itself on and off (the four shortcuts that are off by default).
+/// Otherwise it is the switch of what Windows' own keys do (Start, Alt+Tab), and a recorded shortcut works either way.
+/// </summary>
+internal sealed record ShortcutSwitch(Func<string> Label, Func<DockSettings, bool> Get, Func<DockSettings, bool, DockSettings> Set, bool Gates, string Icon = "IconKeyboard");
+
+/// <summary>What one row's keys are under the given settings, and whether they work.</summary>
+internal readonly record struct ShortcutBinding(ShortcutAction Action, KeyChord? Chord, bool Custom, bool On, string? TakenBy)
+{
+    internal bool Active => On && Chord is not null && TakenBy is null;
+}
+
+/// <summary>Every shortcut of Dockhaven, in one table. The settings page, the registration and the hot corners all read it.</summary>
+internal static class ShortcutActions
+{
+    private const uint AltShift = KeyChord.Alt | KeyChord.Shift, CtrlAlt = KeyChord.Ctrl | KeyChord.Alt;
+
+    internal static readonly IReadOnlyList<ShortcutAction> All = Build();
+
+    private static List<ShortcutAction> Build()
+    {
+        static Func<string> Text(string key) => () => UiText.Get(key);
+        // (Alt+Space and Ctrl+Alt+Space are usually taken by other apps' quick launchers.)
+        List<ShortcutAction> all =
+        [
+            new("quicksearch", Text("HotAction_quicksearch"), new(AltShift, 0x20 /* Space */), _ => QuickSearchWindow.Toggle()),
+            new("overview", Text("HotAction_overview"), new(CtrlAlt, 0x26 /* Up */), app => WindowOverviewWindow.Toggle(Windows(app))),
+            new("launcher", Text("HotkeysAppGrid"), new(CtrlAlt, 0x28 /* Down */), _ => AppGridWindow.Toggle()),
+            new("notifications", Text("NotificationsTitle"), new(CtrlAlt, 0x25 /* Left */), _ => NotificationCenter.Shared.Toggle()),
+            new("controlcenter", Text("ControlCenterTitle"), new(CtrlAlt, 0x27 /* Right */), _ => ControlCenter.Shared.Toggle()),
+            new("dockkeys", Text("HotkeysDockKeyboard"), new(AltShift, 'D'), app => app.FeatureDock?.BeginDockKeyboard()) { FullDockOnly = true },
+            new("screentext", Text("HotkeysScreenTextName"), new(AltShift, 'T'), _ => ScreenTextGrab.Start())
+                { Switch = new(Text("HotkeysScreenTextName"), s => s.ScreenTextHotkey, (s, on) => s with { ScreenTextHotkey = on }, true, "IconClipboard") },
+            new("colorpicker", Text("HotkeysColorPickerName"), new(AltShift, 'C'), PickColor)
+                { Switch = new(Text("HotkeysColorPickerName"), s => s.ColorPickerHotkey, (s, on) => s with { ColorPickerHotkey = on }, true, "IconPipette") },
+            new("quiet", Text("QuietTitle"), new(AltShift, 'Q'), ToggleQuiet)
+                { Switch = new(Text("QuietTitle"), s => s.QuietHotkey, (s, on) => s with { QuietHotkey = on }, true, "IconMoon") },
+            new("standby", Text("StandbyTitle"), new(AltShift, 'S'), _ => StandbyWindow.Toggle())
+                { Switch = new(Text("StandbyTitle"), s => s.StandbyHotkey, (s, on) => s with { StandbyHotkey = on }, true, "IconMoon") }
+        ];
+        // Ctrl+Alt+Shift+1…9: widget profiles (Ctrl+Alt alone is AltGr, which types # $ { [ on Turkish keyboards).
+        for (var i = 0; i < 9; i++)
+        {
+            var index = i;
+            all.Add(new("profile" + (i + 1), () => UiText.Format("HotkeysProfile", index + 1), new(CtrlAlt | KeyChord.Shift, '1' + index),
+                app => SwitchProfile(app, index)) { FullDockOnly = true });
+        }
+        all.AddRange(
+        [
+            new("showdesktop", Text("HotAction_showdesktop"), null, _ => HotCornerHost.ShowDesktop()),
+            new("desktops", Text("HotAction_desktops"), null, app => DesktopsOverviewWindow.Toggle(Windows(app))),
+            new("lock", Text("HotAction_lock"), null, _ => WindowsCommands.Run(WindowsCommands.All.First(c => c.Id == SystemCommandId.Lock))),
+            // Start is a tap on the Windows key and Alt+Tab is held down: neither is a shortcut of this kind, so these two only add one.
+            new("start", Text("HotkeysStart"), null, app => app.OpenKeyboardStart())
+                { Switch = new(Text("HotkeysStartSwitch"), s => !s.UseWindowsStart, (s, on) => s with { UseWindowsStart = !on }, false) },
+            new("alttab", Text("HotkeysAltTab"), null, _ => AltTabSwitcher.OpenFromShortcut())
+                { Switch = new(Text("AltTabSetting"), s => s.AltTabSwitcher, (s, on) => s with { AltTabSwitcher = on }, false) }
+        ]);
+        return all;
+    }
+
+    internal static ShortcutAction? ById(string? id) => All.FirstOrDefault(action => action.Id == id);
+
+    /// <summary>The row's keys: the recorded ones, else the built-in ones.</summary>
+    internal static KeyChord? ChordOf(DockSettings settings, ShortcutAction action)
+    {
+        if (settings.Hotkeys?.Keys?.TryGetValue(action.Id, out var text) != true) return action.Default;
+        return KeyChord.TryParse(text, out var chord) ? chord : null;
+    }
+
+    /// <summary>
+    /// Every row in table order with who gets which keys: the recorded shortcuts are handed out first, then the built-in ones, and a row
+    /// that comes too late says who has its keys. A row that is switched off, or that this dock cannot run, takes none.
+    /// </summary>
+    internal static IReadOnlyList<ShortcutBinding> Resolve(DockSettings settings, bool fullDock)
+    {
+        var rows = All.Select(action => new ShortcutBinding(action, ChordOf(settings, action),
+            settings.Hotkeys?.Keys?.ContainsKey(action.Id) == true,
+            (fullDock || !action.FullDockOnly) && (action.Switch is not { Gates: true } gate || gate.Get(settings)), null)).ToArray();
+        var owners = new Dictionary<KeyChord, string>();
+        foreach (var custom in new[] { true, false })
+            for (var i = 0; i < rows.Length; i++)
+            {
+                var row = rows[i];
+                if (row.Custom != custom || !row.On || row.Chord is not { } chord) continue;
+                if (!owners.TryAdd(chord, row.Action.Id)) rows[i] = row with { TakenBy = owners[chord] };
+            }
+        return rows;
+    }
+
+    /// <summary>The other rows that have these keys now, switched on or not: what the user is told before saving.</summary>
+    internal static IEnumerable<ShortcutAction> Users(DockSettings settings, KeyChord chord, string exceptId) =>
+        All.Where(action => action.Id != exceptId && ChordOf(settings, action) == chord);
+
+    /// <summary>
+    /// The settings with these keys recorded for one row. Another row that had recorded the same keys loses them; a built-in shortcut is
+    /// only passed over while the keys are taken. A switched-off row is switched on, or the new keys would do nothing.
+    /// </summary>
+    internal static DockSettings Assign(DockSettings settings, string id, KeyChord chord)
+    {
+        var action = ById(id) ?? throw new ArgumentException("Unknown shortcut " + id, nameof(id));
+        var keys = new Dictionary<string, string>(settings.Hotkeys?.Keys ?? []);
+        foreach (var (other, text) in keys.ToArray())
+            if (other != id && text == chord.ToString()) keys[other] = "";
+        if (chord == action.Default) keys.Remove(id);
+        else keys[id] = chord.ToString();
+        if (action.Switch is { Gates: true } gate) settings = gate.Set(settings, true);
+        return With(settings, keys);
+    }
+
+    /// <summary>The settings with the built-in keys back on one row.</summary>
+    internal static DockSettings Reset(DockSettings settings, string id)
+    {
+        var keys = new Dictionary<string, string>(settings.Hotkeys?.Keys ?? []);
+        return keys.Remove(id) ? With(settings, keys) : settings;
+    }
+
+    private static DockSettings With(DockSettings settings, Dictionary<string, string> keys) =>
+        settings with { Hotkeys = (settings.Hotkeys ?? new()) with { Keys = keys.Count == 0 ? null : keys } };
+
+    /// <summary>The keys to show beside a command, or null when the shortcut does not work (off, cleared, or another row has its keys).</summary>
+    internal static KeyChord? Shown(string id, DockSettings? settings = null) =>
+        Resolve(settings ?? (System.Windows.Application.Current as App)?.FeaturePreferences.Current ?? new(), fullDock: true)
+            .FirstOrDefault(row => row.Action?.Id == id && row.Active).Chord;
+
+    /// <summary>Runs an action by its id; an id that is not in the table ("none") does nothing.</summary>
+    internal static void Run(string id)
+    {
+        if (ById(id) is { } action && System.Windows.Application.Current is App app) action.Run(app);
+    }
+
+    private static IReadOnlyList<Models.TrackedWindow> Windows(App app) => app.FeatureDock?.OpenWindows ?? app.Tracker?.Snapshot ?? [];
+
+    private static void Save(App app, WidgetSettings widgets)
+    {
+        var preferences = app.FeaturePreferences;
+        if (preferences.Save(preferences.Current with { Widgets = widgets }) is { } error) AppLog.Write("Shortcut: " + error);
+    }
+
+    private static void PickColor(App app) => ColorsWidget.PickColor(hex =>
+    {
+        var options = app.FeaturePreferences.Current.WidgetOptions;
+        ColorsWidget.Copy(ColorTools.Format(hex, options.ColorFormat));
+        Save(app, ColorsWidget.Remember(options, hex));
+    });
+
+    private static void ToggleQuiet(App app)
+    {
+        var options = app.FeaturePreferences.Current.WidgetOptions;
+        Save(app, options with { QuietMode = !options.QuietMode });
+        Ui.ShowHud("IconMoon", UiText.Get(options.QuietMode ? "QuietHudOff" : "QuietHudOn"));
+    }
+
+    private static void SwitchProfile(App app, int index)
+    {
+        var options = app.FeaturePreferences.Current.WidgetOptions;
+        if (index >= options.EffectiveProfiles.Count) return;
+        if (index != options.EffectiveActiveProfile) Save(app, options.SwitchProfile(index));
+        Ui.ShowHud("IconPerson", options.EffectiveProfiles[index].Name);
+    }
+}

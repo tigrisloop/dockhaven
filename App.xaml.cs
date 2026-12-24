@@ -326,7 +326,7 @@ public partial class App : Application
             (_featureDock is not null || _docks.Count > 0), OpenKeyboardStart);
     }
 
-    private void OpenKeyboardStart()
+    internal void OpenKeyboardStart()
     {
         var monitor = Displays.MonitorFromWindow(GetForegroundWindow(), 2);
         if (Prefs.KeyboardStartDisplay != "active")
