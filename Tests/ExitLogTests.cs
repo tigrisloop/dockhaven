@@ -8,6 +8,7 @@ using Dockhaven.Services;
 namespace Dockhaven.Tests;
 
 /// <summary>Every way the dock ends says why, and an end that could not say so is noticed at the next start.</summary>
+[Collection("UiText")]
 public class ExitLogTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "dh-exit-" + Guid.NewGuid().ToString("N"));
