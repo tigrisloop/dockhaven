@@ -34,6 +34,8 @@ public sealed class TrayIcon
     public string Tip { get; internal set; } = "";
     public ImageSource? Image { get; internal set; }
     internal nint Handle { get; set; }
+    /// <summary>Where the dock was last clicked on this icon, in screen pixels.</summary>
+    internal (int X, int Y)? ClickedAt { get; set; }
     public uint CallbackMessage { get; internal set; }
     public uint Version { get; internal set; }
     public bool Hidden { get; internal set; }
@@ -100,7 +102,7 @@ public sealed class TrayHost
     private const int Magic = 0x34753423;
 
     private readonly List<TrayIcon> _icons = [];
-    private WndProc? _proc; // kept alive while the window lives
+    private WndProc? _proc; // one for the whole run: the window class, registered once, keeps pointing to it
     private nint _tray, _notify;
     private uint _taskbarCreated;
     private DispatcherTimer? _keepInFront;
@@ -183,7 +185,7 @@ public sealed class TrayHost
         try
         {
             _taskbarCreated = RegisterWindowMessage("TaskbarCreated");
-            _proc = Procedure;
+            _proc ??= Procedure;
             var instance = GetModuleHandle(null);
             var cls = new WndClassEx { cbSize = (uint)Marshal.SizeOf<WndClassEx>(), lpfnWndProc = _proc, hInstance = instance, lpszClassName = "Shell_TrayWnd" };
             RegisterClassEx(ref cls);
@@ -298,7 +300,8 @@ public sealed class TrayHost
                 Forward(message, wParam, lParam);
                 return handled ? 1 : 0;
             }
-            // Desk bars (dwData 0) and icon places (3) are answered by Explorer itself.
+            if (data.dwData == 3 && Locate(data.lpData, data.cbData) is { } place) return place;
+            // Desk bars (dwData 0) and the places of icons the dock cannot tell (3) are answered by Explorer itself.
             return Forward(message, wParam, lParam);
         }
         if (hwnd == _tray && message >= WmUser && message < 0x8000) return Forward(message, wParam, lParam);
@@ -325,7 +328,7 @@ public sealed class TrayHost
     /// Reads one icon message. The layout is the 32-bit one Windows uses between processes: a magic number, the
     /// command, then NOTIFYICONDATA with every handle cut to 32 bits.
     /// </summary>
-    private bool Take(nint data, int size)
+    internal bool Take(nint data, int size)
     {
         const int n = 8; // NOTIFYICONDATA starts here
         if (size < n + 24 || Marshal.ReadInt32(data, 0) != Magic) return false;
@@ -340,7 +343,7 @@ public sealed class TrayHost
             Marshal.Copy(data + n + 936, bytes, 0, 16);
             guid = new Guid(bytes);
         }
-        var icon = _icons.FirstOrDefault(i => i.Matches(window, id, guid));
+        var icon = Find(window, id, guid);
 
         switch (command)
         {
@@ -404,6 +407,19 @@ public sealed class TrayHost
         }
     }
 
+    internal TrayIcon? Find(nint window, uint id, Guid? guid) => _icons.FirstOrDefault(i => i.Matches(window, id, guid));
+
+    /// <summary>
+    /// Where an icon is, for Shell_NotifyIconGetRect. Explorer's hidden taskbar only answers with a failure, and apps
+    /// built with the tray-icon library then drop the click. Null leaves the question to Explorer.
+    /// </summary>
+    internal nint? Locate(nint data, int size)
+    {
+        if (TrayIconRect.Read(data, size) is not { } request) return null;
+        if (Find(request.Window, request.Id, request.Guid) is not { Hidden: false, ClickedAt: { } at }) return null;
+        return TrayIconRect.Answer(request.Message, at.X, at.Y, Displays.DpiAt(at.X, at.Y));
+    }
+
     /// <summary>Copies the app's icon at once: the app may destroy its handle right after sending it.</summary>
     private static ImageSource? Picture(nint handle)
     {
@@ -439,7 +455,8 @@ public sealed class TrayHost
         if (icon.CallbackMessage == 0 || !icon.IsAlive) return;
         // The app brings its window or menu to the front itself; it may, since the click came to us.
         AllowSetForegroundWindow(icon.ProcessId);
-        GetCursorPos(out var point);
+        // Kept before the click is sent: the app asks where its icon is while it handles the click.
+        if (GetCursorPos(out var point)) icon.ClickedAt = (point.X, point.Y);
         foreach (var message in messages)
         {
             if (icon.Version >= 4)
