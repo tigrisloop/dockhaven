@@ -50,7 +50,9 @@ public class WindowEventsTests
         using (var inside = new HwndSource(new HwndSourceParameters("child") { WindowStyle = 0x40000000 /* child */, ParentWindow = top.Handle }))
         {
             (parent, child) = (top.Handle, inside.Handle);
-            Pump(() => heard.Contains((WindowEvents.Create, parent)));
+            // Events come in order: once a later window has been heard, the child's has been too, while the child still stood.
+            using var later = new HwndSource(new HwndSourceParameters("later") { WindowStyle = 0x00CF0000 });
+            Pump(() => heard.Contains((WindowEvents.Create, later.Handle)));
         }
         Pump(() => heard.Contains((WindowEvents.Destroy, parent)));
 

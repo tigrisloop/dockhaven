@@ -347,7 +347,7 @@ public sealed class WindowMoverTests : IDisposable
     [Fact]
     public void ADamagedJournalIsReadAsFarAsItGoes()
     {
-        File.WriteAllText(Journal, "nonsense\n1 1 4 2 0 5 6 700 500 5 6 700 500\n2 1 4 2 0 5 6 -1 500 5 6 700 500\n\n3 1 4");
+        File.WriteAllText(Journal, "nonsense\n1 1 4 2 0 5 6 700 500 5 6 700 500\n2 1 4 2 0 5 6 -1 500 5 6 700 500\n2 1 4 2 0 5 6 4294967295 500 5 6 700 500\n\n3 1 4");
         Mover().RecoverAfterCrash();
         Assert.Equal(new Int32Rect(5, 6, 700, 500), _windows[1].Bounds);
         Assert.Equal(Start, _windows[2].Bounds);

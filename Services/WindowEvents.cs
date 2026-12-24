@@ -33,12 +33,10 @@ internal sealed class WindowEvents(Func<uint, uint, WindowEvents.Callback, uint,
         var key = (first, last, ownProcess);
         if (!_ranges.TryGetValue(key, out var range))
         {
-            range = new Range();
+            _ranges[key] = range = new Range();
             range.Callback = (_, kind, window, objectId, childId, _, _) => Raise(range, new(kind, window, objectId, childId));
-            range.Handle = hook(first, last, range.Callback, ownProcess ? 0 : SkipOwnProcess);
-            if (range.Handle == 0) return null;
-            _ranges.Add(key, range);
         }
+        if (range.Handle == 0 && (range.Handle = hook(first, last, range.Callback, ownProcess ? 0 : SkipOwnProcess)) == 0) return null;
         var listener = new Listener(this, key, handler);
         range.Listeners.Add(listener);
         return listener;
@@ -65,13 +63,13 @@ internal sealed class WindowEvents(Func<uint, uint, WindowEvents.Callback, uint,
     {
         if (!_ranges.TryGetValue(listener.Key, out var range) || !range.Listeners.Remove(listener) || range.Listeners.Count > 0) return;
         unhook(range.Handle);
-        _ranges.Remove(listener.Key);
+        range.Handle = 0;
     }
 
     private sealed class Range
     {
         internal nint Handle;
-        internal Callback Callback = null!; // kept here: Windows calls it as long as the hook stands
+        internal Callback Callback = null!; // kept for good: an event already on its way must not find it collected
         internal readonly List<Listener> Listeners = [];
     }
 

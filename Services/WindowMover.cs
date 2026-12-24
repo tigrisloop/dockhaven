@@ -217,6 +217,7 @@ internal sealed class WindowMover
                 var v = new long[13];
                 if (parts.Length != v.Length
                     || !parts.Select((part, i) => long.TryParse(part, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out v[i])).All(ok => ok)
+                    || v.Skip(5).Any(number => number is < int.MinValue or > int.MaxValue)
                     || v[7] <= 0 || v[8] <= 0 || v[11] < 0 || v[12] < 0) continue;
                 var place = new WindowPlace(v[4] == 1, new((int)v[5], (int)v[6], (int)v[7], (int)v[8]), new((int)v[9], (int)v[10], (int)v[11], (int)v[12]));
                 _entries[v[0]] = new(new(v[0], v[1]), (int)v[2], (MoveSource)v[3], place);
