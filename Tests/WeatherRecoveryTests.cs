@@ -4,6 +4,7 @@ using Dockhaven.Services.Widgets;
 
 namespace Dockhaven.Tests;
 
+[Collection("UiText")] // the cache key holds the language
 public class WeatherRecoveryTests
 {
     private static WeatherReport Report(string city) => new(city, 22, 0, true, 16, 24, [], [], DateTime.Now);

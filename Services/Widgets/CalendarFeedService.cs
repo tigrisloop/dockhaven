@@ -63,7 +63,8 @@ public sealed class CalendarFeedService
         {
             throw;
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or FormatException or UriFormatException or InvalidOperationException)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or FormatException or UriFormatException or InvalidOperationException
+            or ArgumentException or OverflowException) // a malformed line anywhere in the feed
         {
             LastError = UiText.Get("CalendarFeedError");
         }
