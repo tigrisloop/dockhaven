@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using System.Runtime.InteropServices;
 using Dockhaven.Services.Widgets;
 
 namespace Dockhaven.Services;
@@ -10,30 +8,40 @@ namespace Dockhaven.Services;
 /// </summary>
 internal sealed class VolumeKeys : IDisposable
 {
-    private const int KeyboardLowLevel = 13;
     private const float Step = 0.02f;
-    private readonly Hook _callback;
-    private readonly nint _handle;
+    private readonly Func<bool> _enabled;
+    private readonly InputHooks _hooks;
+    private readonly Action<uint> _change;
     private readonly AudioEndpoint _endpoint = new();
     private readonly object _gate = new();
+    private IDisposable? _listening;
 
-    internal VolumeKeys(Func<bool> enabled)
+    internal VolumeKeys(Func<bool> enabled, bool on = true, InputHooks? hooks = null, Action<uint>? change = null)
     {
-        _callback = (code, message, data) =>
+        _enabled = enabled;
+        _hooks = hooks ?? InputHooks.Shared;
+        _change = change ?? Apply;
+        Listen(on);
+    }
+
+    /// <summary>Off means no hook: the keys are only listened for while the dock is to show them.</summary>
+    internal void Listen(bool on)
+    {
+        if (on == (_listening is not null)) return;
+        if (on) _listening = _hooks.Keyboard(OnKey);
+        else
         {
-            if (code == 0 && enabled())
-            {
-                var key = Marshal.PtrToStructure<HookEvent>(data);
-                if (key.VirtualKey is 0xAD or 0xAE or 0xAF)
-                {
-                    if ((uint)message is 0x100 or 0x104) Apply(key.VirtualKey);   // key down; the release is swallowed too
-                    return 1;
-                }
-            }
-            return CallNextHookEx(0, code, message, data);
-        };
-        _handle = SetWindowsHookExW(KeyboardLowLevel, _callback, GetModuleHandleW(null), 0);
-        if (_handle == 0) Trace.TraceWarning("Volume key hook failed: {0}", Marshal.GetLastWin32Error());
+            _listening!.Dispose();
+            _listening = null;
+        }
+    }
+
+    // On the hook thread.
+    private bool OnKey(in HookKey key)
+    {
+        if (key.Vk is not (0xAD or 0xAE or 0xAF) || !_enabled()) return false;
+        if (key.Message is 0x100 or 0x104) _change(key.Vk);   // key down; the release is swallowed too
+        return true;
     }
 
     // The audio service is asked off the hook (a slow hook makes typing lag), one change at a time.
@@ -48,16 +56,7 @@ internal sealed class VolumeKeys : IDisposable
 
     public void Dispose()
     {
-        if (_handle != 0) UnhookWindowsHookEx(_handle);
+        Listen(false);
         lock (_gate) _endpoint.Dispose();
     }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct HookEvent { internal uint VirtualKey, Scan, Flags, Time; internal nuint Extra; }
-
-    private delegate nint Hook(int code, nint message, nint data);
-    [DllImport("user32.dll", SetLastError = true)] private static extern nint SetWindowsHookExW(int type, Hook callback, nint module, uint thread);
-    [DllImport("user32.dll")] private static extern bool UnhookWindowsHookEx(nint hook);
-    [DllImport("user32.dll")] private static extern nint CallNextHookEx(nint hook, int code, nint message, nint data);
-    [DllImport("kernel32.dll")] private static extern nint GetModuleHandleW(string? module);
 }
