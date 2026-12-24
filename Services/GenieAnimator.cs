@@ -63,8 +63,7 @@ public sealed class GenieAnimator : IDisposable
     private string? _pendingLaunchPath;
     private Rect _pendingLaunchIcon;
     private DateTime _pendingLaunchUntil;
-    private nint _showHook;
-    private WinEventDelegate? _hookProc;
+    private IDisposable? _showEvents;
     private DispatcherTimer? _launchTimer;
     private (nint Window, Rect Icon)? _captionPress;
     private Task<(BitmapSource? Image, NativeRect Frame)>? _captionCapture;
@@ -215,12 +214,7 @@ public sealed class GenieAnimator : IDisposable
         _pendingLaunchPath = executablePath;
         _pendingLaunchIcon = iconPixels;
         _pendingLaunchUntil = DateTime.UtcNow + LaunchWindow;
-        if (_showHook == 0)
-        {
-            _hookProc ??= OnWindowShown;
-            _showHook = SetWinEventHook(EventObjectShow, EventObjectShow, 0, _hookProc, 0, 0,
-                WinEventOutOfContext | WinEventSkipOwnProcess);
-        }
+        _showEvents ??= WindowEvents.Shared.Listen(WindowEvents.Show, WindowEvents.Show, OnWindowShown);
 
         _launchTimer ??= new DispatcherTimer { Interval = LaunchWindow };
         _launchTimer.Tick -= LaunchTimer_Tick;
@@ -235,16 +229,14 @@ public sealed class GenieAnimator : IDisposable
     {
         _launchTimer?.Stop();
         _pendingLaunchPath = null;
-        if (_showHook != 0)
-        {
-            UnhookWinEvent(_showHook);
-            _showHook = 0;
-        }
+        _showEvents?.Dispose();
+        _showEvents = null;
     }
 
-    private void OnWindowShown(nint hook, uint eventType, nint window, int objectId, int childId, uint thread, uint time)
+    private void OnWindowShown(WindowEvent shown)
     {
-        if (objectId != 0 || window == 0 || _pendingLaunchPath is null) return;
+        var window = shown.Window;
+        if (_pendingLaunchPath is null) return;
         if (DateTime.UtcNow > _pendingLaunchUntil)
         {
             StopWaitingForLaunch();
@@ -764,13 +756,8 @@ public sealed class GenieAnimator : IDisposable
     private const int DwmwaWindowCornerPreference = 33;
     private const int DwmwaBorderColor = 34;
     private const uint MonitorDefaultToNearest = 2;
-    private const uint EventObjectShow = 0x8002;
-    private const uint WinEventOutOfContext = 0x0;
-    private const uint WinEventSkipOwnProcess = 0x2;
     private const uint GaRoot = 2;
     private const uint GwOwner = 4;
-
-    private delegate void WinEventDelegate(nint hook, uint eventType, nint window, int objectId, int childId, uint thread, uint time);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct NativeRect(int left, int top, int right, int bottom)
@@ -836,8 +823,6 @@ public sealed class GenieAnimator : IDisposable
     [DllImport("user32.dll")] private static extern nint GetWindow(nint window, uint command);
     [DllImport("user32.dll")] private static extern nint GetDC(nint window);
     [DllImport("user32.dll")] private static extern int ReleaseDC(nint window, nint dc);
-    [DllImport("user32.dll")] private static extern nint SetWinEventHook(uint eventMin, uint eventMax, nint module, WinEventDelegate callback, uint process, uint thread, uint flags);
-    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool UnhookWinEvent(nint hook);
     [DllImport("gdi32.dll")] private static extern nint CreateCompatibleDC(nint dc);
     [DllImport("gdi32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool DeleteDC(nint dc);
     [DllImport("gdi32.dll")] private static extern nint SelectObject(nint dc, nint gdiObject);
