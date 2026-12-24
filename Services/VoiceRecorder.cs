@@ -31,7 +31,18 @@ internal sealed class VoiceRecorder
     private const string Alias = "dockhavenmemo";
     private MediaCapture? _capture;
     private bool _mci;
-    private string? _path;
+    private static VoiceRecorder? _latest;
+    private Func<Task<string?>>? _save;
+    private Task<string?> _saving = Task.FromResult<string?>(null);
+
+    /// <summary>How long an exit waits for the file to be written.</summary>
+    private static readonly TimeSpan ExitLimit = TimeSpan.FromSeconds(5);
+
+    /// <summary>A recording runs, or its file is still being written: no restart for an update meanwhile.</summary>
+    internal static bool Unsaved => _latest is { } recorder && (recorder.Active || !recorder._saving.IsCompleted);
+
+    /// <summary>Saves whatever is recording before Dockhaven or the Windows session goes.</summary>
+    internal static void SaveBeforeExit() => _latest?.SaveNow(ExitLimit);
 
     internal RecordingClock Clock { get; } = new();
     internal bool Active { get; private set; }
@@ -81,9 +92,18 @@ internal sealed class VoiceRecorder
             file = await storage.CreateFileAsync(FileName(now, ".m4a"), CreationCollisionOption.GenerateUniqueName);
             await capture.StartRecordToStorageFileAsync(MediaEncodingProfile.CreateM4a(AudioEncodingQuality.Medium), file);
             _capture = capture;
-            _path = file.Path;
             _mci = false;
-            return Began(now);
+            var started = capture;
+            var target = file.Path;
+            return Began(now, async () =>
+            {
+                try
+                {
+                    await started.StopRecordAsync();
+                    return target;
+                }
+                finally { started.Dispose(); }
+            });
         }
         catch (UnauthorizedAccessException)
         {
@@ -106,8 +126,15 @@ internal sealed class VoiceRecorder
             return RecordStart.Failed;
         }
         _mci = true;
-        _path = Path.Combine(folder, FileName(now, ".wav"));
-        return Began(now);
+        var wav = Path.Combine(folder, FileName(now, ".wav"));
+        return Began(now, () =>
+        {
+            // Without an await: Windows ties this recorder to the thread that opened it.
+            Mci("stop " + Alias);
+            var saved = Mci($"save {Alias} \"{wav}\"") ? wav : null;
+            Mci("close " + Alias);
+            return Task.FromResult(saved);
+        });
     }
 
     /// <summary>Gives back a capture that never started and deletes the file created for it (it would stay behind as an empty .m4a).</summary>
@@ -120,8 +147,11 @@ internal sealed class VoiceRecorder
         catch (Exception ex) when (ex is COMException or IOException or UnauthorizedAccessException or FileNotFoundException) { }
     }
 
-    private RecordStart Began(DateTime now)
+    /// <summary>A recording is on; <paramref name="save"/> ends it and returns the file.</summary>
+    internal RecordStart Began(DateTime now, Func<Task<string?>> save)
     {
+        _save = save;
+        _latest = this;
         Active = true;
         Paused = false;
         Clock.Start(now);
@@ -147,38 +177,41 @@ internal sealed class VoiceRecorder
     }
 
     /// <summary>Ends the recording and returns the saved file, or null when it could not be saved.</summary>
-    internal async Task<string?> StopAsync()
+    internal Task<string?> StopAsync()
     {
-        if (!Active) return null;
+        if (!Active) return Task.FromResult<string?>(null);
         Active = false;
         Paused = false;
         Clock.Pause(DateTime.Now);
+        // The save must not need this thread to go on: an exit waits for it right here (SaveNow).
+        var context = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(null);
+        try { return _saving = SaveAsync(); }
+        finally { SynchronizationContext.SetSynchronizationContext(context); }
+    }
+
+    private async Task<string?> SaveAsync()
+    {
         string? saved = null;
-        try
-        {
-            if (_mci)
-            {
-                Mci("stop " + Alias);
-                if (Mci($"save {Alias} \"{_path}\"")) saved = _path;
-            }
-            else if (_capture is not null)
-            {
-                await _capture.StopRecordAsync();
-                saved = _path;
-            }
-        }
-        catch (Exception ex) when (ex is COMException or IOException or UnauthorizedAccessException)
+        try { saved = await _save!(); }
+        catch (Exception ex) when (ex is COMException or IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             AppLog.Write("Voice memo could not be saved: " + ex.Message);
         }
-        finally
-        {
-            if (_mci) Mci("close " + Alias);
-            _capture?.Dispose();
-            _capture = null;
-        }
         LastPath = saved;
         return saved;
+    }
+
+    /// <summary>
+    /// Ends a running recording and waits, at most <paramref name="limit"/>, until its file is written; also for a save that
+    /// was already on its way. False when the time ran out.
+    /// </summary>
+    internal bool SaveNow(TimeSpan limit)
+    {
+        if (Active) _ = StopAsync();
+        if (Task.WaitAny([_saving], limit) == 0) return true;
+        AppLog.Write("Voice memo: the file was not written in time.");
+        return false;
     }
 
     [DllImport("winmm.dll", CharSet = CharSet.Unicode)]

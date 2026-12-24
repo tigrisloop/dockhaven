@@ -31,7 +31,7 @@ public sealed class VoiceMemoWidget : DockWidget
     private readonly VoiceRecorder _recorder = new();
     private MicLevel? _mic;
     private string? _renaming;
-    private bool _busy, _blocked, _stoppedWhileStarting, _pulsing;
+    private bool _busy, _blocked, _stoppedWhileStarting, _pulsing, _closing;
 
     public VoiceMemoWidget()
     {
@@ -70,8 +70,10 @@ public sealed class VoiceMemoWidget : DockWidget
 
     public override void Dispose()
     {
+        _closing = true;
         UiText.Current.PropertyChanged -= OnLanguageChanged; // the language object outlives every widget
         base.Dispose();
+        VoiceRecorder.SaveBeforeExit(); // the program may end right after this
     }
 
     public override string Id => WidgetIds.VoiceMemo;
@@ -150,6 +152,7 @@ public sealed class VoiceMemoWidget : DockWidget
         var saved = await _recorder.StopAsync();
         _mic?.Dispose();
         _mic = null;
+        if (_closing) return; // the dock is going: nothing left to show
         if (saved is not null) Ui.ShowHud("IconMic", UiText.Format("MemoSaved", elapsed.ToString(@"m\:ss")));
         Render();
         if (_popup.IsOpen) Build();

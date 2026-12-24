@@ -471,6 +471,7 @@ public partial class App : Application
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
     {
         _exiting = true;
+        Services.VoiceRecorder.SaveBeforeExit(); // Windows may not give the windows time to close
         _featureDock?.RestoreWindowsTaskbar();
         base.OnSessionEnding(e);
     }
