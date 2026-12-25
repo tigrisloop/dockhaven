@@ -85,6 +85,7 @@ internal sealed class StandbyWindow : Window
 
     private StandbyWindow(App app)
     {
+        Services.MinimizeGuard.Watch(this);
         _app = app;
         var displays = Displays.Read();
         _display = StandbyLogic.Pick(displays, d => d.Key, app.FeaturePreferences.Current.StandbyDisplay);

@@ -71,6 +71,7 @@ internal sealed partial class DockWindow : Window
         Foreground = Brushes.White;
         Width = Height = 64;
         GpuTransparency.Prepare(this);
+        MinimizeGuard.Watch(this, Reposition);
         _scroll.Content = _items;
         _scroll.Padding = new(5);
         _scroll.PreviewMouseWheel += (_, e) =>
@@ -133,6 +134,7 @@ internal sealed partial class DockWindow : Window
         base.OnSourceInitialized(e);
         _source = HwndSource.FromHwnd(Displays.Handle(this))!;
         _source.AddHook(Message);
+        MainWindow.ExcludeFromTaskSwitcher(_source.Handle); // a tool window, as the main dock: "minimize all" passes it by
         Loaded += (_, _) => GpuTransparency.Apply(this);
     }
 
