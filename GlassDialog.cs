@@ -63,6 +63,34 @@ internal sealed class GlassDialog : Window
         return dialog.ShowDialog() == true;
     }
 
+    /// <summary>
+    /// A question that answers itself with "no": it counts <paramref name="seconds"/> down and closes at the end, or as soon as
+    /// <paramref name="over"/> says there is nothing left to ask. Enter and Esc answer "no" too.
+    /// </summary>
+    internal static bool ConfirmWithin(string title, Func<int, string> message, int seconds, Func<bool> over, string yes, string no)
+    {
+        var (dialog, tick) = BuildCountdown(title, message, seconds, over, yes, no);
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        timer.Tick += (_, _) => tick();
+        timer.Start();
+        try { return dialog.ShowDialog() == true; }
+        finally { timer.Stop(); }
+    }
+
+    /// <summary>The counting question, not shown yet, and what one second does to it.</summary>
+    internal static (GlassDialog Dialog, Action Tick) BuildCountdown(string title, Func<int, string> message, int seconds, Func<bool> over,
+        string yes, string no)
+    {
+        var dialog = new GlassDialog(title, message(seconds), false, yes, no);
+        var text = (TextBlock)((StackPanel)dialog.Content).Children[0];
+        var left = seconds;
+        return (dialog, () =>
+        {
+            if (--left <= 0 || over()) dialog.Close();
+            else text.Text = message(left);
+        });
+    }
+
     internal static (bool Startup, bool ReplaceTaskbar) InstallOptions()
     {
         var (dialog, startup, taskbar) = BuildInstallOptions();

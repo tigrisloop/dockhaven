@@ -44,6 +44,7 @@ public partial class App
         try
         {
             _featureDock?.RestoreWindowsTaskbar();
+            DisplayMode.GoBackNow(); // an unanswered display change, before its guard is ended with the session
             VoiceRecorder.SaveBeforeExit(VoiceRecorder.SessionEndLimit); // after the taskbar: a memo can take seconds
             _featureDock?.Close();
         }

@@ -1,0 +1,12 @@
+{
+  "DisplayModePcOnly": {"tr": "Yalnızca bilgisayar ekranı", "en": "PC screen only", "ar": "شاشة الكمبيوتر فقط"},
+  "DisplayModeDuplicate": {"tr": "Çoğalt", "en": "Duplicate", "ar": "تكرار"},
+  "DisplayModeExtend": {"tr": "Genişlet", "en": "Extend", "ar": "توسيع"},
+  "DisplayModeSecondOnly": {"tr": "Yalnızca ikinci ekran", "en": "Second screen only", "ar": "الشاشة الثانية فقط"},
+  "DisplayModeKeepTitle": {"tr": "Bu ekran düzeni kalsın mı?", "en": "Keep this display setup?", "ar": "هل تريد الاحتفاظ بإعداد العرض هذا؟"},
+  "DisplayModeCountdown": {"tr": "Kendiliğinden geri dönülecek. Kalan saniye: {0}", "en": "Going back by itself. Seconds left: {0}", "ar": "ستتم العودة تلقائيًا. الثواني المتبقية: {0}"},
+  "DisplayModeKeep": {"tr": "Koru", "en": "Keep", "ar": "احتفاظ"},
+  "DisplayModeGoBack": {"tr": "Geri dön", "en": "Go back", "ar": "العودة"},
+  "DisplayModeFailed": {"tr": "Görüntü modu değiştirilemedi. Hiçbir şey değişmedi.", "en": "The display mode could not be changed. Nothing was changed.", "ar": "تعذّر تغيير وضع العرض. لم يتغير أي شيء."},
+  "DisplayModeBackFailed": {"tr": "Önceki ekran düzeni geri yüklenemedi. Windows+P tuşlarına basın.", "en": "The previous display setup could not be restored. Press Windows+P.", "ar": "تعذّرت استعادة إعداد العرض السابق. اضغط Windows+P."}
+}

@@ -611,11 +611,13 @@ public sealed partial class ControlCenter : EdgePanel
         row.Children.Add(windowsSettings);
         row.Children.Add(Shortcut("IconDock", UiText.Get("CcDockSettings"), () => OpenAppSettings()));
         row.Children.Add(Shortcut("IconCast", UiText.Get("CcCast"), () => ToolsWidget.SendWinKey(0x4B)));
-        row.Children.Add(Shortcut("IconMonitor", UiText.Get("CcProject"), () => ToolsWidget.SendWinKey(0x50)));
+        FrameworkElement? project = null;
+        project = Shortcut("IconMonitor", UiText.Get("CcProject"), () => OpenDisplayModes(project!), closes: false);
+        row.Children.Add(project);
         return Glass(row, new Thickness(6, 10, 6, 8), 16);
     }
 
-    private FrameworkElement Shortcut(string iconKey, string label, Action run)
+    private FrameworkElement Shortcut(string iconKey, string label, Action run, bool closes = true)
     {
         var circle = new Border { Width = 36, Height = 36, CornerRadius = new CornerRadius(18), Child = Centered(Ui.Icon(iconKey, 15)), HorizontalAlignment = HorizontalAlignment.Center };
         circle.SetResourceReference(Border.BackgroundProperty, "SurfaceHover");
@@ -631,7 +633,7 @@ public sealed partial class ControlCenter : EdgePanel
         System.Windows.Automation.AutomationProperties.SetName(button, label);
         button.Click += (_, _) =>
         {
-            Close(animated: true);
+            if (closes) Close(animated: true);
             run();
         };
         return button;
