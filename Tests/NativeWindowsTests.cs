@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Threading;
 using Dockhaven.Services;
 using Xunit;
 
@@ -46,7 +47,7 @@ public class NativeWindowsTests
         Directory.CreateDirectory(folder);
         try
         {
-            var restore = CompileRecovery(folder).GetType("Recovery")!.GetMethod("RestoreWindows", BindingFlags.Static | BindingFlags.NonPublic)!;
+            var restore = Recovery();
             var journal = Path.Combine(folder, WindowMover.JournalName);
             Sta.Run(() =>
             {
@@ -76,11 +77,296 @@ public class NativeWindowsTests
                 finally { SetThreadDpiAwarenessContext(previous); }
             });
         }
-        finally
+        finally { Directory.Delete(folder, true); }
+    }
+
+    /// <summary>A display for Dockhaven Recovery that is off every real one, so that no window of a test can be seen.</summary>
+    private static readonly int[] Unseen = [-7000, -7000, -3000, -4000];
+
+    private static readonly Lazy<Type> RecoveryType = new(() =>
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "dh-recovery-build-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        return CompileRecovery(folder).GetType("Recovery")!; // the loaded dll stays in the temporary folder
+    });
+
+    private static MethodInfo Recovery(int[]? display = null)
+    {
+        const BindingFlags any = BindingFlags.Static | BindingFlags.NonPublic;
+        RecoveryType.Value.GetField("WorkAreas", any)!.SetValue(null, (Func<int[][]>)(() => [display ?? Unseen]));
+        return RecoveryType.Value.GetMethod("RestoreWindows", any)!;
+    }
+
+    /// <summary>A window of the test on a thread of its own, which can be made to stop answering.</summary>
+    private sealed class OwnThreadWindow : IDisposable
+    {
+        private readonly Thread _thread;
+        private readonly ManualResetEventSlim _release = new();
+        private Dispatcher _dispatcher = null!;
+        private HwndSource _source = null!;
+        internal nint Handle { get; private set; }
+
+        internal OwnThreadWindow(bool shownFarOff = false)
         {
-            try { Directory.Delete(folder, true); } catch (UnauthorizedAccessException) { } catch (IOException) { } // the loaded dll stays
+            using var ready = new ManualResetEventSlim();
+            _thread = new Thread(() =>
+            {
+                SetThreadDpiAwarenessContext(-4);
+                _source = new HwndSource(new HwndSourceParameters("stuck test")
+                {
+                    WindowStyle = shownFarOff ? 0x10CF0000 : 0x00CF0000, ExtendedWindowStyle = 0x08000080 /* no activate, tool window */,
+                    PositionX = -6000, PositionY = -6000, Width = 640, Height = 480
+                });
+                (Handle, _dispatcher) = (_source.Handle, Dispatcher.CurrentDispatcher);
+                ready.Set();
+                Dispatcher.Run();
+            }) { IsBackground = true };
+            _thread.SetApartmentState(ApartmentState.STA);
+            _thread.Start();
+            ready.Wait();
+            // A first move takes a new window long by itself (more than the mover waits), so it has had one before the test.
+            _dispatcher.Invoke(() =>
+            {
+                SetWindowPos(Handle, 0, -6001, -6000, 640, 480, 0x0014);
+                SetWindowPos(Handle, 0, -6000, -6000, 640, 480, 0x0014);
+            }, DispatcherPriority.ApplicationIdle);
+        }
+
+        /// <summary>The window answers what is asked, but does not let itself be moved or sized.</summary>
+        internal void RefuseMoves() => _dispatcher.Invoke(() => _source.AddHook((nint window, int message, nint w, nint l, ref bool handled) =>
+        {
+            var flags = 2 * IntPtr.Size + 4 * sizeof(int); // WINDOWPOS.flags
+            if (message == 0x46 /* WM_WINDOWPOSCHANGING */) Marshal.WriteInt32(l, flags, Marshal.ReadInt32(l, flags) | 0x3 /* NOSIZE, NOMOVE */);
+            return 0;
+        }));
+
+        /// <summary>
+        /// On its next move the window takes a moment and then picks another size, as a program does on a display with another scale.
+        /// </summary>
+        internal void ResizeItselfOnTheNextMove(int width, int height) => _dispatcher.Invoke(() =>
+        {
+            var done = false;
+            _source.AddHook((nint window, int message, nint w, nint l, ref bool handled) =>
+            {
+                if (message == 0x47 /* WM_WINDOWPOSCHANGED */ && !done)
+                {
+                    done = true;
+                    Thread.Sleep(50);
+                    SetWindowPos(window, 0, 0, 0, width, height, 0x0016 /* no move, z order or activation */);
+                }
+                return 0;
+            });
+        });
+
+        /// <summary>Stops answering, for four seconds at most.</summary>
+        internal void Stick()
+        {
+            var stuck = new ManualResetEventSlim();
+            _dispatcher.BeginInvoke(() =>
+            {
+                stuck.Set();
+                // Sleep: a managed wait on this kind of thread would still take what is sent to the window.
+                for (var watch = Stopwatch.StartNew(); !_release.IsSet && watch.ElapsedMilliseconds < 4000;) Thread.Sleep(5);
+            });
+            stuck.Wait();
+        }
+
+        /// <summary>Answers again, and has done what was posted to it in the meantime.</summary>
+        internal void Unstick()
+        {
+            _release.Set();
+            _dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        }
+
+        public void Dispose()
+        {
+            _release.Set();
+            _dispatcher.Invoke(_source.Dispose);
+            _dispatcher.InvokeShutdown();
+            _thread.Join();
         }
     }
+
+    private static long Milliseconds(Action call)
+    {
+        var watch = Stopwatch.StartNew();
+        call();
+        return watch.ElapsedMilliseconds;
+    }
+
+    [Fact]
+    public void AWindowOfAnotherThreadIsWhereItWasPutWhenTheCallReturns()
+    {
+        using var other = new OwnThreadWindow();
+        var previous = SetThreadDpiAwarenessContext(-4);
+        try
+        {
+            var windows = new NativeWindows();
+            for (var step = 0; step < 20; step++)
+            {
+                var bounds = new Int32Rect(-6000 + step, -6000, 500, 400);
+                Assert.True(windows.SetBounds(other.Handle, bounds));
+                Assert.Equal(bounds, windows.Rects(other.Handle)!.Value.Bounds);
+            }
+        }
+        finally { SetThreadDpiAwarenessContext(previous); }
+    }
+
+    [Fact]
+    public void AMoveIsOverWhenTheProgramIsDoneWithIt()
+    {
+        using var other = new OwnThreadWindow();
+        var previous = SetThreadDpiAwarenessContext(-4);
+        try
+        {
+            var windows = new NativeWindows();
+            other.ResizeItselfOnTheNextMove(420, 320);
+            Assert.True(windows.SetBounds(other.Handle, new(-5000, -5000, 500, 400)));
+            Assert.Equal(new Int32Rect(-5000, -5000, 420, 320), windows.Rects(other.Handle)!.Value.Bounds);
+        }
+        finally { SetThreadDpiAwarenessContext(previous); }
+    }
+
+    [Fact]
+    public void AMoveTheProgramDoesNotTakeIsNotCalledDone()
+    {
+        using var other = new OwnThreadWindow();
+        var previous = SetThreadDpiAwarenessContext(-4);
+        try
+        {
+            var windows = new NativeWindows();
+            other.RefuseMoves();
+            var taken = true;
+            Assert.InRange(Milliseconds(() => taken = windows.SetBounds(other.Handle, new(-5000, -5000, 500, 400))), 0, 800);
+            Assert.False(taken);
+        }
+        finally { SetThreadDpiAwarenessContext(previous); }
+    }
+
+    [Fact]
+    public void AProgramThatStopsAnsweringIsNotWaitedFor()
+    {
+        using var other = new OwnThreadWindow();
+        var previous = SetThreadDpiAwarenessContext(-4);
+        try
+        {
+            var windows = new NativeWindows();
+            var window = other.Handle;
+            var place = windows.Place(window)!;
+            var moved = new Int32Rect(-5000, -5000, 500, 400);
+            other.Stick();
+
+            var traits = WindowTraits.None;
+            Assert.InRange(Milliseconds(() => traits = windows.Traits(window)), 0, 800);
+            Assert.True(traits.HasFlag(WindowTraits.Hung));
+            var taken = true;
+            Assert.InRange(Milliseconds(() => taken = windows.SetBounds(window, moved)), 0, 800);
+            Assert.False(taken);
+            Assert.InRange(Milliseconds(() => windows.Unmaximize(window)), 0, 800);
+            Assert.InRange(Milliseconds(() => windows.PutBack(window, place with { Bounds = moved with { X = -5500 } })), 0, 800);
+            Assert.InRange(Milliseconds(() => windows.Activate(window)), 0, 800);
+
+            other.Unstick(); // what was asked in the meantime happens now
+            Assert.Equal(moved with { X = -5500 }, windows.Rects(window)!.Value.Bounds);
+        }
+        finally { SetThreadDpiAwarenessContext(previous); }
+    }
+
+    [Theory]
+    [InlineData(0x10CF0000, false)] // overlapped with a title bar, as large as the display: a moved or maximized window
+    [InlineData(0x17C00000, false)]
+    [InlineData(unchecked((int)0x90000000), true)] // a popup without one: a game, a video, F11
+    [InlineData(0x10040000, true)] // only the resize border left
+    public void AWindowWithATitleBarIsNotFullScreenHoweverLargeItIs(int style, bool fullScreen) =>
+        Assert.Equal(fullScreen, NativeWindows.IsFullScreen(style, () => true));
+
+    [Fact]
+    public void RecoveryBringsAPlaceOnNoDisplayOntoOne() => RecoveryOnAWindow((windows, window, journal) =>
+    {
+        // Saved on a display that is gone now.
+        File.WriteAllText(journal, Line(windows, window, "20000 20000 640 480 20000 20000 640 480"));
+        Recovery().Invoke(null, [journal]);
+        Assert.Equal(new Int32Rect(-5320, -5740, 640, 480), windows.Rects(window)!.Value.Bounds); // the middle of the display
+        Assert.False(File.Exists(journal));
+    });
+
+    [Fact]
+    public void RecoveryLeavesAWindowThePersonChangedSince() => RecoveryOnAWindow((windows, window, journal) =>
+    {
+        var here = windows.Rects(window)!.Value.Bounds;
+        File.WriteAllText(journal, Line(windows, window, "-5000 -5000 640 480 -5000 -5000 640 480 -4000 -4000 500 400 -4000 -4000 500 400"));
+        Recovery().Invoke(null, [journal]);
+        Assert.Equal(here, windows.Rects(window)!.Value.Bounds);
+        Assert.False(File.Exists(journal));
+
+        // Still where the mover left it: it goes back.
+        var left = $"{here.X} {here.Y} {here.Width} {here.Height}";
+        File.WriteAllText(journal, Line(windows, window, $"-5000 -5000 640 480 -5000 -5000 640 480 {left} {left}"));
+        Recovery().Invoke(null, [journal]);
+        Assert.Equal(new Int32Rect(-5000, -5000, 640, 480), windows.Rects(window)!.Value.Bounds);
+    });
+
+    [Fact]
+    public void RecoveryDoesNotWaitForProgramsThatStoppedAnswering()
+    {
+        using var other = new OwnThreadWindow(shownFarOff: true);
+        var journal = Path.Combine(Path.GetTempPath(), "dh-stuck-" + Guid.NewGuid().ToString("N"));
+        var previous = SetThreadDpiAwarenessContext(-4);
+        try
+        {
+            var line = Line(new NativeWindows(), other.Handle, "-5000 -5000 640 480 -5000 -5000 640 480");
+            File.WriteAllLines(journal, Enumerable.Repeat(line, 15));
+            var restore = Recovery();
+            other.Stick();
+
+            Assert.InRange(Milliseconds(() => restore.Invoke(null, [journal])), 0, 2500);
+
+            Assert.Equal(Enumerable.Repeat(line, 15), File.ReadAllLines(journal)); // all kept for the next time
+        }
+        finally
+        {
+            SetThreadDpiAwarenessContext(previous);
+            File.Delete(journal);
+        }
+    }
+
+    [Fact]
+    public void RecoveryReadsTheSameDisplaysAsTheDock() => Sta.Run(() =>
+    {
+        var previous = SetThreadDpiAwarenessContext(-4);
+        try
+        {
+            var read = (int[][])RecoveryType.Value.GetMethod("ReadWorkAreas", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, null)!;
+            var displays = new NativeWindows().Screens();
+            Assert.Equal(displays.Select(d => (d.Work.X, d.Work.Y, d.Work.X + d.Work.Width, d.Work.Y + d.Work.Height)).Order(),
+                read.Select(a => (a[0], a[1], a[2], a[3])).Order());
+            Assert.Equal((displays[0].Work.X, displays[0].Work.Y), (read[0][0], read[0][1])); // the primary one first
+        }
+        finally { SetThreadDpiAwarenessContext(previous); }
+    });
+
+    private static void RecoveryOnAWindow(Action<NativeWindows, nint, string> test) => Sta.Run(() =>
+    {
+        var journal = Path.Combine(Path.GetTempPath(), "dh-journal-" + Guid.NewGuid().ToString("N"));
+        var previous = SetThreadDpiAwarenessContext(-4); // real pixels, as in the dock
+        try
+        {
+            using var source = new HwndSource(new HwndSourceParameters("recovery test")
+            {
+                WindowStyle = 0x10CF0000 /* overlapped, visible */, ExtendedWindowStyle = 0x08000080 /* no activate, tool window */,
+                PositionX = -6000, PositionY = -6000, Width = 640, Height = 480
+            });
+            test(new NativeWindows(), source.Handle, journal);
+        }
+        finally
+        {
+            SetThreadDpiAwarenessContext(previous);
+            File.Delete(journal);
+        }
+    });
+
+    private static string Line(NativeWindows windows, nint window, string places) =>
+        $"{window} {windows.Identify(window)!.Value.Started} 4 2 0 {places}";
 
     /// <summary>The real calls, without the two things that are true of a test window: it is ours, and it is far off the screen.</summary>
     private sealed class OffScreenWindows(NativeWindows real) : IWindowSystem
@@ -93,6 +379,9 @@ public class NativeWindowsTests
         public void Unmaximize(nint window) => real.Unmaximize(window);
         public bool SetBounds(nint window, Int32Rect bounds) => real.SetBounds(window, bounds);
         public bool PutBack(nint window, WindowPlace place) => real.PutBack(window, place);
+        public Display[] Screens() => [new(1, "off", new(-7000, -7000, 4000, 3000), true)];
+        public nint Foreground() => 0;
+        public void Activate(nint window) { }
     }
 
     private static Assembly CompileRecovery(string folder)
@@ -111,4 +400,5 @@ public class NativeWindowsTests
     }
 
     [DllImport("user32.dll")] private static extern nint SetThreadDpiAwarenessContext(nint context);
+    [DllImport("user32.dll")] private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 }

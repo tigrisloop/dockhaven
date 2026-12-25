@@ -4,7 +4,10 @@ using System.Windows;
 
 namespace Dockhaven.Services;
 
-/// <summary>What <see cref="WindowMover"/> asks of Windows.</summary>
+/// <summary>
+/// What <see cref="WindowMover"/> asks of Windows. No call here waits for another program: it may have stopped answering.
+/// What changes a window is posted to it (and done there when it answers again); reading is Windows' own.
+/// </summary>
 internal sealed class NativeWindows : IWindowSystem
 {
     public WindowId? Identify(nint window)
@@ -27,17 +30,29 @@ internal sealed class NativeWindows : IWindowSystem
         var maximized = WindowPlacement.IsZoomed(window);
         if (minimized) traits |= WindowTraits.Minimized;
         if (maximized) traits |= WindowTraits.Maximized;
-        // A maximized window with its title bar is not full screen, even where it covers the whole display (see FullScreen).
-        if (!(maximized && (GetWindowLong(window, -16 /* GWL_STYLE */) & 0x00C00000 /* WS_CAPTION */) == 0x00C00000)
-            && NativeWindowTracker.CoversAScreen(window)) traits |= WindowTraits.FullScreen;
+        if (IsFullScreen(GetWindowLong(window, -16 /* GWL_STYLE */), () => NativeWindowTracker.CoversAScreen(window)))
+            traits |= WindowTraits.FullScreen;
         if (NativeWindowTracker.IsElevated(window)) traits |= WindowTraits.Elevated;
-        if (IsHungAppWindow(window)) traits |= WindowTraits.Hung;
+        // Windows calls a program hung after five seconds only, so it is asked as well.
+        if (IsHungAppWindow(window) || !Answers(window)) traits |= WindowTraits.Hung;
         // Minimized windows sit far off the screen too; Show desktop moves the others there.
         if (!minimized && Displays.Bounds(window) is { IsEmpty: false, X: <= -30000 }) traits |= WindowTraits.Parked;
         var gui = new GuiThread { Size = Marshal.SizeOf<GuiThread>() };
         if (GetGUIThreadInfo(thread, ref gui) && (gui.Flags & 0x2 /* GUI_INMOVESIZE */) != 0 && gui.MoveSize == window) traits |= WindowTraits.Dragged;
         return traits;
     }
+
+    public Display[] Screens() => Displays.Read();
+    public nint Foreground() => GetForegroundWindow();
+
+    public void Activate(nint window)
+    {
+        if (IsWindow(window) && Answers(window)) SetForegroundWindow(window);
+    }
+
+    /// <summary>A window with its title bar is not full screen, however large it is: a tiled or maximized one can cover a display.</summary>
+    internal static bool IsFullScreen(int style, Func<bool> coversAScreen) =>
+        (style & 0x00C00000 /* WS_CAPTION */) != 0x00C00000 && coversAScreen();
 
     public (Int32Rect Bounds, Int32Rect Frame)? Rects(nint window) =>
         Displays.Bounds(window) is { IsEmpty: false } bounds ? (bounds, Displays.VisibleBounds(window)) : null;
@@ -48,16 +63,47 @@ internal sealed class NativeWindows : IWindowSystem
         var bounds = Displays.Bounds(window);
         if (bounds.Width <= 0 || bounds.Height <= 0 || !GetWindowPlacement(window, ref placement)) return null;
         var normal = placement.Normal;
-        return new(WindowPlacement.IsZoomed(window), bounds, new(normal.Left, normal.Top, normal.Right - normal.Left, normal.Bottom - normal.Top));
+        var maximized = WindowPlacement.IsZoomed(window) || IsIconic(window) && (placement.Flags & 0x2 /* WPF_RESTORETOMAXIMIZED */) != 0;
+        return new(maximized, bounds, new(normal.Left, normal.Top, normal.Right - normal.Left, normal.Bottom - normal.Top));
     }
 
-    public void Unmaximize(nint window) => ShowWindow(window, 4 /* SW_SHOWNOACTIVATE */);
+    public void Unmaximize(nint window)
+    {
+        ShowWindowAsync(window, 4 /* SW_SHOWNOACTIVATE */);
+        if (Wait(() => !WindowPlacement.IsZoomed(window))) Answers(window);
+    }
 
+    /// <summary>True when the program has taken the move and is done with it. False when Windows refuses it or the program does not take it now.</summary>
     public bool SetBounds(nint window, Int32Rect bounds)
     {
-        try { Displays.Move(window, bounds); return true; }
+        var before = Displays.Bounds(window);
+        if (!Post(window, bounds)) return false;
+        // Any change counts: a program may change the place asked for (a smallest size, whole text cells).
+        var seen = Wait(() => Displays.Bounds(window) is var now && (now == bounds || now != before));
+        // The answer comes when the program is done with the move, a size of its own choosing included.
+        return Answers(window) && seen;
+    }
+
+    private static bool Post(nint window, Int32Rect bounds)
+    {
+        try { Displays.Move(window, bounds, 0x4000 /* SWP_ASYNCWINDOWPOS */); return true; }
         catch (Win32Exception ex) { AppLog.Write("Window move: " + ex.Message); return false; }
     }
+
+    /// <summary>A posted call is done when the window shows it. A busy program is not waited for.</summary>
+    private static bool Wait(Func<bool> done)
+    {
+        var since = Environment.TickCount64;
+        while (!done())
+        {
+            if (Environment.TickCount64 - since >= 200) return false;
+            Thread.Sleep(5);
+        }
+        return true;
+    }
+
+    private static bool Answers(nint window) =>
+        SendMessageTimeout(window, 0 /* WM_NULL */, 0, 0, 0x2 /* SMTO_ABORTIFHUNG */, 200, out _) != 0;
 
     public bool PutBack(nint window, WindowPlace place)
     {
@@ -70,14 +116,16 @@ internal sealed class NativeWindows : IWindowSystem
                 Length = Marshal.SizeOf<Placement>(),
                 Normal = new() { Left = normal.X, Top = normal.Y, Right = normal.X + normal.Width, Bottom = normal.Y + normal.Height },
                 // A minimized window stays minimized and comes back maximized or at its old restore rectangle.
-                Flags = minimized && place.Maximized ? 0x2 /* WPF_RESTORETOMAXIMIZED */ : 0,
+                Flags = (minimized && place.Maximized ? 0x2 /* WPF_RESTORETOMAXIMIZED */ : 0) | 0x4 /* WPF_ASYNCWINDOWPLACEMENT */,
                 Show = minimized ? 7 /* SW_SHOWMINNOACTIVE */ : place.Maximized ? 3 /* SW_SHOWMAXIMIZED */ : 4 /* SW_SHOWNOACTIVATE */
             };
             if (!SetWindowPlacement(window, ref placement)) return false;
+            // Maximizing activates the window: it has happened before the mover gives the focus back.
+            if (!minimized && place.Maximized && Wait(() => WindowPlacement.IsZoomed(window))) Answers(window);
             if (minimized || place.Maximized) return true;
         }
         // Twice at most: a window that crosses to a display with another scale resizes itself on the way.
-        return SetBounds(window, place.Bounds) && (Displays.Bounds(window) == place.Bounds || SetBounds(window, place.Bounds));
+        return Post(window, place.Bounds) && (Displays.Bounds(window) == place.Bounds || Post(window, place.Bounds));
     }
 
     [StructLayout(LayoutKind.Sequential)] private struct Rectangle { public int Left, Top, Right, Bottom; }
@@ -89,7 +137,11 @@ internal sealed class NativeWindows : IWindowSystem
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindowVisible(nint window);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsIconic(nint window);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsHungAppWindow(nint window);
-    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool ShowWindow(nint window, int command);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool ShowWindowAsync(nint window, int command);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool SetForegroundWindow(nint window);
+    [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
+    [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW")]
+    private static extern nint SendMessageTimeout(nint window, uint message, nint w, nint l, uint flags, uint milliseconds, out nint result);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetWindowPlacement(nint window, ref Placement placement);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool SetWindowPlacement(nint window, ref Placement placement);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetGUIThreadInfo(uint thread, ref GuiThread info);

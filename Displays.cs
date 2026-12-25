@@ -58,9 +58,9 @@ internal static class Displays
         int Inset(int available, int size) => Math.Min(gap, (available - size) / 2);
     }
 
-    internal static void Move(nint handle, Int32Rect area)
+    internal static void Move(nint handle, Int32Rect area, uint extraFlags = 0)
     {
-        if (!SetWindowPos(handle, 0, area.X, area.Y, area.Width, area.Height, 0x0014))
+        if (!SetWindowPos(handle, 0, area.X, area.Y, area.Width, area.Height, 0x0014 | extraFlags))
             throw new Win32Exception(Marshal.GetLastWin32Error());
     }
 

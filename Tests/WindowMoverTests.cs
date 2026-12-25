@@ -14,12 +14,12 @@ public sealed class WindowMoverTests : IDisposable
     public WindowMoverTests() => Directory.CreateDirectory(_folder);
     public void Dispose() => Directory.Delete(_folder, true);
 
-    private WindowMover Mover() => new(_windows, Journal);
+    private WindowMover Mover() => new(_windows, Journal, () => _windows.Now);
 
     private static readonly Int32Rect Start = new(100, 100, 800, 600), Left = new(0, 0, 960, 1040), Right = new(960, 0, 960, 1040);
 
     /// <summary>Windows as the mover sees them: a rectangle with an invisible border around the visible frame.</summary>
-    private sealed class FakeWindows : IWindowSystem
+    internal sealed class FakeWindows : IWindowSystem
     {
         internal sealed class Window
         {
@@ -30,6 +30,8 @@ public sealed class WindowMoverTests : IDisposable
             internal int Moves;
             internal bool Stubborn, Refuses;
             internal Action? BeforeMove;
+            internal Int32Rect? Normal; // the restore rectangle, when it is not the window's own
+            internal int TakesMilliseconds;
         }
 
         internal readonly Dictionary<nint, Window> All = new() { [1] = new(), [2] = new() };
@@ -45,7 +47,8 @@ public sealed class WindowMoverTests : IDisposable
             return (w.Bounds, new(w.Bounds.X + border, w.Bounds.Y, w.Bounds.Width - 2 * border, w.Bounds.Height - border));
         }
 
-        public WindowPlace? Place(nint window) => new(All[window].Traits.HasFlag(WindowTraits.Maximized), All[window].Bounds, All[window].Bounds);
+        public WindowPlace? Place(nint window) =>
+            new(All[window].Traits.HasFlag(WindowTraits.Maximized), All[window].Bounds, All[window].Normal ?? All[window].Bounds);
         public void Unmaximize(nint window) => All[window].Traits &= ~WindowTraits.Maximized;
 
         public bool SetBounds(nint window, Int32Rect bounds)
@@ -61,11 +64,21 @@ public sealed class WindowMoverTests : IDisposable
         public bool PutBack(nint window, WindowPlace place)
         {
             var w = All[window];
+            Now += w.TakesMilliseconds;
             if (w.Refuses) return false;
             w.Bounds = place.Bounds;
-            if (place.Maximized) w.Traits |= WindowTraits.Maximized;
+            // Windows activates a window it maximizes.
+            if (place.Maximized) { w.Traits |= WindowTraits.Maximized; Front = window; }
             return true;
         }
+
+        internal static readonly Display Primary = new(100, "A", new(0, 0, 1920, 1040), true);
+        internal Display[] Displays = [Primary];
+        internal nint Front;
+        internal long Now;
+        public Display[] Screens() => Displays;
+        public nint Foreground() => Front;
+        public void Activate(nint window) => Front = window;
     }
 
     // ---- The border ----
@@ -194,6 +207,154 @@ public sealed class WindowMoverTests : IDisposable
         _windows[1].Started = 2;
         Assert.True(mover.FirstTime(1, "start")); // a new program got the old handle
         Assert.False(mover.FirstTime(99, "start"));
+    }
+
+    // ---- What the review found ----
+
+    [Theory]
+    [InlineData("off")]
+    [InlineData("exit")]
+    [InlineData("crash")]
+    public void APlaceOnNoDisplayIsBroughtOntoOne(string way)
+    {
+        _windows.Displays = [FakeWindows.Primary, new(200, "B", new(1920, 0, 1920, 1040), false)];
+        _windows[1].Bounds = new(2500, 100, 800, 600); // on the second display
+        var mover = Mover();
+        mover.Move(1, Right, MoveSource.Tiling);
+        _windows.Displays = [FakeWindows.Primary]; // unplugged
+
+        if (way == "off") mover.PutBack(MoveSource.Tiling);
+        else if (way == "exit") mover.PutBackAll();
+        else Mover().RecoverAfterCrash();
+
+        Assert.Equal(new Int32Rect(560, 220, 800, 600), _windows[1].Bounds);
+    }
+
+    [Fact]
+    public void APlaceOnADisplayThatIsStillThereIsKept()
+    {
+        _windows.Displays = [FakeWindows.Primary, new(200, "B", new(1920, 0, 1920, 1040), false)];
+        _windows[1].Bounds = new(2500, 100, 800, 600);
+        var mover = Mover();
+        mover.Move(1, Right, MoveSource.Tiling);
+        mover.PutBackAll();
+        Assert.Equal(new Int32Rect(2500, 100, 800, 600), _windows[1].Bounds);
+    }
+
+    private static readonly Int32Rect Theirs = new(300, 200, 700, 500);
+
+    /// <summary>What the person does to a window after a feature has moved it.</summary>
+    private void Person(string did)
+    {
+        var window = _windows[1];
+        if (did == "moved") window.Bounds = Theirs;
+        else if (did == "sized") window.Bounds = Right with { Width = 600 };
+        else if (did == "maximized") { window.Traits = WindowTraits.Maximized; window.Normal = window.Bounds; window.Bounds = new(-8, -8, 1936, 1056); }
+        else { window.Traits = WindowTraits.Minimized; window.Normal = Theirs; window.Bounds = new(-32000, -32000, 160, 28); } // moved, then minimized
+    }
+
+    [Theory]
+    [InlineData("moved", false)]
+    [InlineData("sized", false)]
+    [InlineData("maximized", false)]
+    [InlineData("moved and minimized", false)]
+    [InlineData("moved", true)]
+    [InlineData("maximized", true)]
+    public void AWindowThePersonChangedSinceStaysWhereThePersonPutIt(string did, bool afterACrash)
+    {
+        var mover = Mover();
+        mover.Move(1, Right, MoveSource.Tiling);
+        Person(did);
+        var (bounds, traits) = (_windows[1].Bounds, _windows[1].Traits);
+
+        if (afterACrash) Mover().RecoverAfterCrash();
+        else mover.PutBack(MoveSource.Tiling);
+
+        Assert.Equal((bounds, traits), (_windows[1].Bounds, _windows[1].Traits));
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Fact]
+    public void AWindowThatWasOnlyMinimizedOrParkedStillGoesBack()
+    {
+        var mover = Mover();
+        mover.Move(1, Right, MoveSource.Tiling);
+        mover.Move(2, Right, MoveSource.Tiling);
+        _windows[1].Traits = WindowTraits.Minimized;
+        (_windows[1].Normal, _windows[1].Bounds) = (Right, new(-32000, -32000, 160, 28));
+        _windows[2].Traits = WindowTraits.Parked;
+        _windows[2].Bounds = Right with { X = -32000 };
+
+        Mover().RecoverAfterCrash();
+
+        Assert.Equal(Start, _windows[1].Bounds);
+        Assert.Equal(Start, _windows[2].Bounds);
+    }
+
+    [Fact]
+    public void TheJournalKeepsWhereTheMoverLeftTheWindow()
+    {
+        Mover().Move(1, Right, MoveSource.Tiling);
+        Assert.Equal("1 1 4 2 0 100 100 800 600 100 100 800 600 960 0 960 1040 960 0 960 1040", File.ReadAllLines(Journal).Single());
+    }
+
+    [Fact]
+    public void AMoveTheProgramDidNotTakeIsNotTriedAgain()
+    {
+        _windows[1].Refuses = true; // as a program that stopped answering
+        Assert.Equal(MoveResult.Failed, Mover().Move(1, Right, MoveSource.Tiling));
+        Assert.Equal(1, _windows[1].Moves);
+        Assert.Equal(13, File.ReadAllLines(Journal).Single().Split(' ').Length); // where it ends up is not known: it goes back anyway
+    }
+
+    [Fact]
+    public void PuttingBackManySlowWindowsStopsInTimeAndKeepsTheRest()
+    {
+        var mover = Mover();
+        for (var window = 1; window <= 12; window++)
+        {
+            _windows.All[window] = new() { TakesMilliseconds = 500 };
+            mover.Move(window, Right, MoveSource.Tiling);
+        }
+
+        mover.PutBackAll();
+
+        Assert.InRange(_windows.Now, 1, 2000);
+        var left = File.ReadAllLines(Journal).Length;
+        Assert.InRange(left, 8, 11);
+        mover.PutBack(MoveSource.Tiling); // the next time goes on with the rest
+        Assert.InRange(_windows.Now, 1, 4000);
+        Assert.InRange(File.ReadAllLines(Journal).Length, 1, left - 1);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void NothingIsPutBackWhileTheSessionEnds(bool sessionEnds)
+    {
+        var mover = Mover();
+        mover.Move(1, Right, MoveSource.Tiling);
+        mover.PutBackAtExit(sessionEnds);
+        Assert.Equal(sessionEnds ? Right : Start, _windows[1].Bounds);
+        Assert.Equal(sessionEnds, File.Exists(Journal)); // the next start reads it
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PuttingBackMaximizedWindowsLeavesTheFocusWhereItWas(bool featureOff)
+    {
+        var mover = Mover();
+        _windows[1].Traits = _windows[2].Traits = WindowTraits.Maximized;
+        mover.Move(1, Right, MoveSource.Tiling);
+        mover.Move(2, Left, MoveSource.Tiling);
+        _windows.Front = 7; // the window the person is in
+
+        if (featureOff) mover.PutBack(MoveSource.Tiling);
+        else mover.PutBackAll();
+
+        Assert.True(_windows[2].Traits.HasFlag(WindowTraits.Maximized));
+        Assert.Equal(7, _windows.Front);
     }
 
     // ---- The journal ----

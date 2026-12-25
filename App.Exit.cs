@@ -11,6 +11,8 @@ public partial class App
     private SessionEndWatch? _sessionEnd;
     private bool _restartsAfterInstaller;
     private bool _sessionOver;
+    /// <summary>Set on WPF's own path at a session end (see <see cref="OnSessionEnding"/>), which does not end the process itself.</summary>
+    private bool _sessionAsked;
     private (string Why, string AskedBy, string Restart)? _closeCause;
 
     private void StartExitRecord()

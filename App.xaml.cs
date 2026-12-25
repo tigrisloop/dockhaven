@@ -479,7 +479,7 @@ public partial class App : Application
     /// <summary>WPF's own path, at the question and not at the end. The dock only takes it when <see cref="SessionEndWatch"/> found no window.</summary>
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
     {
-        _exiting = true;
+        _exiting = _sessionAsked = true;
         LogSessionEnd(e.ReasonSessionEnding);
         _featureDock?.RestoreWindowsTaskbar(); // first: Windows may end the program while the memo is still being written
         Services.VoiceRecorder.SaveBeforeExit(Services.VoiceRecorder.SessionEndLimit);
@@ -489,7 +489,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         LogExit(e.ApplicationExitCode);
-        Services.WindowMover.PutBackOnExit();
+        Services.WindowMover.PutBackOnExit(_sessionOver || _sessionAsked);
         _sessionEnd?.Dispose();
         _startKey?.Dispose();
         KeepAwake.Stop(notify: false);

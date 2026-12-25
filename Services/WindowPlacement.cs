@@ -7,12 +7,13 @@ using Dockhaven.Models;
 
 namespace Dockhaven.Services;
 
-internal sealed class WindowPlacement(App app) : IDisposable
+internal sealed class WindowPlacement(App app, WindowMover? mover = null, Display[]? displays = null,
+    Action<nint, Display, bool>? applyRule = null) : IDisposable
 {
     private readonly Dictionary<nint, (string Display, Int32Rect Area, uint Pid)> _positions = [];
     private readonly Dictionary<nint, (string Display, Int32Rect Area, uint Pid)> _disconnected = [];
     private readonly HashSet<nint> _seen = [];
-    private Display[] _displays = [];
+    private Display[] _displays = displays ?? [];
     private IDisposable? _moved;
 
     internal void Initialize()
@@ -36,7 +37,10 @@ internal sealed class WindowPlacement(App app) : IDisposable
             if (AppRules.Find(app.Prefs.WindowRules, window) is { Display.Length: > 0 } rule)
             {
                 var target = _displays.FirstOrDefault(d => d.Key == rule.Display);
-                if (target.Handle != 0) ApplyRule(window.Handle, target, rule.Maximize);
+                // Once per window: one that was away on another virtual desktop stays where the person has put it since. A rule
+                // whose display is missing is not used up.
+                if (target.Handle != 0 && (mover ?? WindowMover.Shared).FirstTime(window.Handle, "app-rule"))
+                    (applyRule ?? ApplyRule)(window.Handle, target, rule.Maximize);
             }
             Remember(window.Handle);
         }
@@ -80,7 +84,7 @@ internal sealed class WindowPlacement(App app) : IDisposable
         foreach (var window in _seen) Remember(window);
     }
 
-    private static bool VisibleOn(Int32Rect bounds, Display[] displays) => displays.Any(display =>
+    internal static bool VisibleOn(Int32Rect bounds, Display[] displays) => displays.Any(display =>
         Math.Min(bounds.X + bounds.Width, display.Work.X + display.Work.Width) - Math.Max(bounds.X, display.Work.X) >= 48 &&
         Math.Min(bounds.Y + bounds.Height, display.Work.Y + display.Work.Height) - Math.Max(bounds.Y, display.Work.Y) >= 32);
 

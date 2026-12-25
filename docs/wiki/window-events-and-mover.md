@@ -12,19 +12,32 @@ from a thread of its own while the interface thread is busy.
 
 **Moving.** `Move(window, visibleFrame, source)` takes screen pixels of the visible frame and adds the invisible border. It skips hidden,
 minimized, full-screen, elevated, hung, own and parked windows and windows on another virtual desktop, restores a maximized one first,
-and tries at most three times.
+and tries at most three times. Full screen means a window without a title bar that covers its display: a tiled window as large as the
+work area is not.
 
 **Order** (`MoveSource`, highest first): User, DisplayRestore, TabGroup, Tiling, StartPosition, SlideBack. A feature holds a window with
 `Hold` while it owns it and calls `Release` after. A window in a move or resize loop counts as held by User. A window command or a
 workspace that must not be undone by a feature holds User, or moves with `MoveSource.User`.
 
-**Journal** (`window-places.txt` in the data folder). The old place is written before the first move; no write, no move. `PutBack(source)`
-when a feature is switched off, `PutBackOnExit`, `RecoverAfterCrash` at start, and `RestoreWindows` in Dockhaven Recovery. A window that is
-hidden, full screen, elevated or hung stays in the journal for later. What moves with `MoveSource.User` is forgotten, not put back.
+**Nothing waits for another program.** It may have stopped answering, and Windows calls it hung only after five seconds. It is asked
+first (200 ms at most), moves are posted to it (done when it answers again), and `SetBounds` is true only when the change was seen and
+the program answered after it. Putting many windows back stops after 1.5 seconds; the rest stays in the journal. While the Windows
+session ends nothing is put back: the next start does it.
+
+**Journal** (`window-places.txt` in the data folder). The old place is written before the first move; no write, no move. After the move
+the line also gets where the window was left. `PutBack(source)` when a feature is switched off, `PutBackOnExit`, `RecoverAfterCrash` at
+start, and `RestoreWindows` in Dockhaven Recovery. A window that is hidden, full screen, elevated or hung stays in the journal for
+later. What moves with `MoveSource.User` is forgotten, not put back, and a window that is no longer where the mover left it, or is
+maximized now, stays where it is. A saved place that no display shows goes to the middle of the primary one. The window that had the
+focus gets it back (maximizing a window takes it).
 
 **Traps.**
-- `Recovery/Recovery.cs` reads the same journal and is built by the C# 5 compiler of Windows: change the format in both.
-  `Tests/NativeWindowsTests.cs` builds it and checks that.
+- `Recovery/Recovery.cs` reads the same journal, has its own copy of the "still on a display" rule, and is built by the C# 5 compiler of
+  Windows: change both. `Tests/NativeWindowsTests.cs` builds it and checks that.
+- A posted move changes the window's rectangle before the program is done with it (another display scale: it resizes itself
+  afterwards), and a ping does not wait for a posted move that has not started. So: first see the change, then ping.
+- A test window on a thread of its own must be stuck with `Thread.Sleep`: a managed wait on an STA thread still takes what is sent and
+  posted moves. Its first move takes over 150 ms.
 - Never use `Displays.MoveToDisplay` on another program's window: it makes it 1 by 1 pixel.
 - `FirstTime(window, rule)` remembers a window by handle and program start time, so a rule is applied once, also after the window was
-  on another virtual desktop. The per-app window rule of `WindowPlacement` does not use it yet.
+  on another virtual desktop. The per-app window rule of `WindowPlacement` uses it.

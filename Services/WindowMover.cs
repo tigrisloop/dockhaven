@@ -38,12 +38,18 @@ internal interface IWindowSystem
     void Unmaximize(nint window);
     bool SetBounds(nint window, Int32Rect bounds);
     bool PutBack(nint window, WindowPlace place);
+    /// <summary>The displays, the primary one first.</summary>
+    Display[] Screens();
+    /// <summary>The window in front.</summary>
+    nint Foreground();
+    void Activate(nint window);
 }
 
 /// <summary>
 /// The one place that moves other programs' windows. Before the first move the old place goes into a journal in the data
 /// folder, so the window can be put back: when the feature that moved it is switched off, on exit, at the next start after
-/// a crash, and by Dockhaven Recovery (Recovery/Recovery.cs reads the same file). What the person moves stays there.
+/// a crash, and by Dockhaven Recovery (Recovery/Recovery.cs reads the same file). What the person moves, sizes or maximizes
+/// afterwards stays there.
 /// Never use <see cref="Displays.MoveToDisplay"/> on another program's window: it makes it 1 by 1 pixel.
 /// Use it on the interface thread.
 /// </summary>
@@ -54,24 +60,28 @@ internal sealed class WindowMover
     /// <summary>A window that could not be moved now is kept in the journal for a later try.</summary>
     private const WindowTraits NotNow = WindowTraits.Hidden | WindowTraits.FullScreen | WindowTraits.Elevated | WindowTraits.Hung;
     private const WindowTraits LeftAlone = NotNow | WindowTraits.Cloaked | WindowTraits.Minimized | WindowTraits.Parked | WindowTraits.Own;
+    /// <summary>After this long no further window is put back, so that exit never waits much longer; the rest stays in the journal.</summary>
+    private const long Patience = 1500;
 
     private static WindowMover? _shared;
     internal static WindowMover Shared => _shared ??= new(new NativeWindows(), Path.Combine(DataFolder.Root, JournalName));
 
     /// <summary>On exit. A run that never used the mover (a second copy) has nothing to put back and leaves the journal alone.</summary>
-    internal static void PutBackOnExit() => _shared?.PutBackAll();
+    internal static void PutBackOnExit(bool sessionEnds) => _shared?.PutBackAtExit(sessionEnds);
 
     private readonly IWindowSystem _windows;
     private readonly string _journal;
+    private readonly Func<long> _milliseconds;
     private readonly Dictionary<long, Entry> _entries = [];
     private readonly Dictionary<WindowId, int> _holds = [];
     private readonly HashSet<(WindowId, string)> _applied = [];
 
-    private sealed record Entry(WindowId Id, int Movers, MoveSource Last, WindowPlace Place);
+    /// <summary>Where the window was, and where the last move left it (null when that is not known).</summary>
+    private sealed record Entry(WindowId Id, int Movers, MoveSource Last, WindowPlace Place, WindowPlace? Left = null);
 
-    internal WindowMover(IWindowSystem windows, string journal)
+    internal WindowMover(IWindowSystem windows, string journal, Func<long>? milliseconds = null)
     {
-        (_windows, _journal) = (windows, journal);
+        (_windows, _journal, _milliseconds) = (windows, journal, milliseconds ?? (() => Environment.TickCount64));
         Load();
     }
 
@@ -107,11 +117,18 @@ internal sealed class WindowMover
         else if (!Remember(window, id, source)) return MoveResult.Failed;
         if (maximized) _windows.Unmaximize(window);
         // Three tries: the border is another one on a display with another scale, and an app may resize itself on the way there.
-        for (var attempt = 0; attempt < 3; attempt++)
+        var taken = true;
+        for (var attempt = 0; taken && attempt < 3; attempt++)
         {
             if (_windows.Rects(window) is not { } rects) return MoveResult.Failed;
-            if (Near(rects.Frame, visible)) return MoveResult.Moved;
-            _windows.SetBounds(window, Outer(visible, rects.Bounds, rects.Frame));
+            if (Near(rects.Frame, visible)) break;
+            taken = _windows.SetBounds(window, Outer(visible, rects.Bounds, rects.Frame));
+        }
+        // Where the window is now tells later whether the person has moved it since. Not known when the program did not take the move.
+        if (taken && _entries.TryGetValue(id.Handle, out var entry) && _windows.Place(window) is { } left)
+        {
+            _entries[id.Handle] = entry with { Left = left };
+            Save();
         }
         return _windows.Rects(window) is { } last && Near(last.Frame, visible) ? MoveResult.Moved : MoveResult.Failed;
     }
@@ -122,19 +139,27 @@ internal sealed class WindowMover
         Math.Max(1, visible.Width + window.Width - frame.Width), Math.Max(1, visible.Height + window.Height - frame.Height));
 
     /// <summary>The feature was switched off: its windows go back, except those another source has moved since and still has.</summary>
-    internal void PutBack(MoveSource source)
+    internal void PutBack(MoveSource source) => KeepingTheFocus(inTime =>
     {
         foreach (var (handle, entry) in _entries.ToArray())
         {
             if ((entry.Movers & Bit(source)) == 0) continue;
             var rest = entry.Movers & ~Bit(source);
             if (rest != 0 && entry.Last != source) _entries[handle] = entry with { Movers = rest };
-            else if (!Owned(entry.Id, source) && Restore(entry, parkedToo: false)) _entries.Remove(handle);
+            else if (!Owned(entry.Id, source) && inTime() && Restore(entry, parkedToo: false)) _entries.Remove(handle);
         }
-        Save();
-    }
+    });
 
     internal void PutBackAll() => PutBackAll(parkedToo: false);
+
+    /// <summary>
+    /// Nothing is put back while the Windows session ends: every program is closing or busy then, and Windows waits for none of
+    /// them. The journal stays for the next start.
+    /// </summary>
+    internal void PutBackAtExit(bool sessionEnds)
+    {
+        if (!sessionEnds) PutBackAll();
+    }
 
     /// <summary>At start: puts back what a run that ended without doing so has moved, parked off screen or not.</summary>
     internal void RecoverAfterCrash() => PutBackAll(parkedToo: true);
@@ -142,9 +167,21 @@ internal sealed class WindowMover
     private void PutBackAll(bool parkedToo)
     {
         if (_entries.Count == 0) return;
-        foreach (var (handle, entry) in _entries.ToArray())
-            if (Restore(entry, parkedToo)) _entries.Remove(handle);
+        KeepingTheFocus(inTime =>
+        {
+            foreach (var (handle, entry) in _entries.ToArray())
+                if (inTime() && Restore(entry, parkedToo)) _entries.Remove(handle);
+        });
+    }
+
+    /// <summary>Windows activates a window it maximizes; the person goes on in the window they were in.</summary>
+    private void KeepingTheFocus(Action<Func<bool>> putBack)
+    {
+        var front = _windows.Foreground();
+        var since = _milliseconds();
+        putBack(() => _milliseconds() - since < Patience);
         Save();
+        if (front != 0 && _windows.Foreground() != front) _windows.Activate(front);
     }
 
     /// <summary>True when the entry is done with: the window is back, or it is gone.</summary>
@@ -153,14 +190,31 @@ internal sealed class WindowMover
         var window = (nint)entry.Id.Handle;
         if (_windows.Identify(window) != entry.Id) return true;
         var wait = NotNow | WindowTraits.Dragged | (parkedToo ? WindowTraits.None : WindowTraits.Parked);
-        return (_windows.Traits(window) & wait) == 0 && _windows.PutBack(window, entry.Place);
+        var traits = _windows.Traits(window);
+        if ((traits & wait) != 0) return false;
+        // Moved, sized or maximized by the person since: it stays. A parked window cannot be told, and it must come back.
+        if (entry.Left is { } left && !traits.HasFlag(WindowTraits.Parked))
+        {
+            if (_windows.Place(window) is not { } now) return false;
+            if (now.Maximized || !(traits.HasFlag(WindowTraits.Minimized) ? Near(now.Normal, left.Normal) : Near(now.Bounds, left.Bounds)))
+                return true;
+        }
+        return _windows.PutBack(window, OnADisplay(entry.Place));
+    }
+
+    /// <summary>The saved place, or the middle of the primary display when no display shows it any more.</summary>
+    private WindowPlace OnADisplay(WindowPlace place)
+    {
+        var displays = _windows.Screens();
+        return displays.Length == 0 || WindowPlacement.VisibleOn(place.Bounds, displays) ? place
+            : place with { Bounds = WindowPlacement.Fit(place.Bounds, displays[0].Work, center: true) };
     }
 
     private bool Remember(nint window, WindowId id, MoveSource source)
     {
         _entries.TryGetValue(id.Handle, out var old);
         Entry entry;
-        if (old?.Id == id) entry = old with { Movers = old.Movers | Bit(source), Last = source };
+        if (old?.Id == id) entry = old with { Movers = old.Movers | Bit(source), Last = source, Left = null };
         else if (_windows.Place(window) is { } place) entry = new(id, Bit(source), source, place);
         else return false;
         _entries[id.Handle] = entry;
@@ -182,7 +236,8 @@ internal sealed class WindowMover
     private static bool Near(Int32Rect a, Int32Rect b) =>
         Math.Abs(a.X - b.X) <= 1 && Math.Abs(a.Y - b.Y) <= 1 && Math.Abs(a.Width - b.Width) <= 2 && Math.Abs(a.Height - b.Height) <= 2;
 
-    // One line per window: handle, program start, movers, last mover, maximized, the window rectangle, the restore rectangle.
+    // One line per window: handle, program start, movers, last mover, maximized, the window rectangle, the restore rectangle,
+    // and, once the move is done, the window and restore rectangles it left (lines without those are read too).
 
     private bool Save()
     {
@@ -191,11 +246,10 @@ internal sealed class WindowMover
             if (_entries.Count == 0) { File.Delete(_journal); return true; }
             var temporary = _journal + ".tmp";
             File.WriteAllLines(temporary, _entries.Values.Select(entry => string.Join(' ', new long[]
-            {
-                entry.Id.Handle, entry.Id.Started, entry.Movers, (int)entry.Last, entry.Place.Maximized ? 1 : 0,
-                entry.Place.Bounds.X, entry.Place.Bounds.Y, entry.Place.Bounds.Width, entry.Place.Bounds.Height,
-                entry.Place.Normal.X, entry.Place.Normal.Y, entry.Place.Normal.Width, entry.Place.Normal.Height
-            }.Select(value => value.ToString(CultureInfo.InvariantCulture)))));
+                { entry.Id.Handle, entry.Id.Started, entry.Movers, (int)entry.Last, entry.Place.Maximized ? 1 : 0 }
+                .Concat(Numbers(entry.Place))
+                .Concat(entry.Left is { } left ? Numbers(left) : [])
+                .Select(value => value.ToString(CultureInfo.InvariantCulture)))));
             File.Move(temporary, _journal, overwrite: true);
             return true;
         }
@@ -206,6 +260,12 @@ internal sealed class WindowMover
         }
     }
 
+    private static long[] Numbers(WindowPlace place) =>
+    [
+        place.Bounds.X, place.Bounds.Y, place.Bounds.Width, place.Bounds.Height,
+        place.Normal.X, place.Normal.Y, place.Normal.Width, place.Normal.Height
+    ];
+
     private void Load()
     {
         try
@@ -214,16 +274,21 @@ internal sealed class WindowMover
             foreach (var line in File.ReadAllLines(_journal))
             {
                 var parts = line.Split(' ');
-                var v = new long[13];
-                if (parts.Length != v.Length
+                var v = new long[parts.Length];
+                if (v.Length is not (13 or 21)
                     || !parts.Select((part, i) => long.TryParse(part, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out v[i])).All(ok => ok)
                     || v.Skip(5).Any(number => number is < int.MinValue or > int.MaxValue)
-                    || v[7] <= 0 || v[8] <= 0 || v[11] < 0 || v[12] < 0) continue;
-                var place = new WindowPlace(v[4] == 1, new((int)v[5], (int)v[6], (int)v[7], (int)v[8]), new((int)v[9], (int)v[10], (int)v[11], (int)v[12]));
-                _entries[v[0]] = new(new(v[0], v[1]), (int)v[2], (MoveSource)v[3], place);
+                    || v[7] <= 0 || v[8] <= 0 || v[11] < 0 || v[12] < 0
+                    || v.Length == 21 && (v[15] < 0 || v[16] < 0 || v[19] < 0 || v[20] < 0)) continue;
+                _entries[v[0]] = new(new(v[0], v[1]), (int)v[2], (MoveSource)v[3], Read(v, 5, v[4] == 1),
+                    v.Length == 21 ? Read(v, 13, maximized: false) : null);
             }
         }
         // Startup must never fail on a damaged file.
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { AppLog.Write("Window journal: " + ex.Message); }
     }
+
+    private static WindowPlace Read(long[] v, int at, bool maximized) => new(maximized,
+        new((int)v[at], (int)v[at + 1], (int)v[at + 2], (int)v[at + 3]),
+        new((int)v[at + 4], (int)v[at + 5], (int)v[at + 6], (int)v[at + 7]));
 }
