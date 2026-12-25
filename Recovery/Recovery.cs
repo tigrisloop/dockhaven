@@ -28,7 +28,7 @@ internal static class Recovery
             if (args.Length == 1 && args[0] == "--restore-taskbar") // used by the uninstaller: no window
             {
                 if (AnotherCopyIsRunning()) return 0;
-                using (var guard = StopDock()) RestoreTaskbar();
+                using (var guard = StopDock()) RestoreDesktop();
                 return 0;
             }
             var exe = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Dockhaven.exe");
@@ -48,7 +48,7 @@ internal static class Recovery
                     throw new InvalidDataException(T("The backup is not a Dockhaven executable.", "ملف النسخة الاحتياطية غير صالح."));
                 using (var guard = StopDock())
                 {
-                    RestoreTaskbar();
+                    RestoreDesktop();
                     if (choice == DialogResult.Retry) Swap(exe, old);
                 }
                 if (choice == DialogResult.Retry) Process.Start(exe);
@@ -146,6 +146,178 @@ internal static class Recovery
         if ((SHAppBarMessage(4, ref data).ToUInt64() & 3) != state) throw new IOException(T("Windows could not restore the saved taskbar settings.", "تعذّرت استعادة إعدادات شريط المهام."));
         File.Delete(journal);
     }
+
+    // The taskbar first: it must come back whatever another program's window does.
+    static void RestoreDesktop()
+    {
+        try { RestoreTaskbar(); }
+        finally { RestoreWindows(Path.Combine(DataDir, "window-places.txt")); }
+    }
+
+    // The windows Dockhaven moved, as Services/WindowMover.cs writes them, one per line: handle, program start, movers, last mover,
+    // maximized, then the window rectangle and the restore rectangle (x y width height each), and in most lines the two
+    // rectangles the move left the window with.
+    static void RestoreWindows(string journal)
+    {
+        try
+        {
+            if (!File.Exists(journal)) return;
+            var left = new System.Collections.Generic.List<string>();
+            var previous = SetThreadDpiAwarenessContext(new IntPtr(-4)); // the saved places are in real pixels
+            try
+            {
+                var watch = Stopwatch.StartNew(); // programs that do not answer cost time: after 1.5 seconds the rest is kept for later
+                foreach (var line in File.ReadAllLines(journal))
+                    if (watch.ElapsedMilliseconds >= 1500 || !PutWindowBack(line)) left.Add(line);
+            }
+            finally { SetThreadDpiAwarenessContext(previous); }
+            if (left.Count == 0) File.Delete(journal); else File.WriteAllLines(journal, left.ToArray());
+        }
+        catch (IOException) { } // the taskbar is still to be restored
+        catch (UnauthorizedAccessException) { }
+    }
+
+    static Func<int[][]> WorkAreas = ReadWorkAreas; // left, top, right, bottom of each display, the primary one first; a test puts its own here
+    static int[][] ReadWorkAreas()
+    {
+        var areas = new System.Collections.Generic.List<int[]>();
+        MonitorCallback each = delegate(IntPtr monitor, IntPtr dc, IntPtr rectangle, IntPtr data)
+        {
+            var info = new MonitorInfo { Size = Marshal.SizeOf(typeof(MonitorInfo)) };
+            if (GetMonitorInfo(monitor, ref info) && info.WorkRight > info.WorkLeft && info.WorkBottom > info.WorkTop)
+                areas.Insert((info.Flags & 1) != 0 ? 0 : areas.Count, new[] { info.WorkLeft, info.WorkTop, info.WorkRight, info.WorkBottom });
+            return true;
+        };
+        EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, each, IntPtr.Zero);
+        return areas.ToArray();
+    }
+
+    // The same rule as the dock's (WindowPlacement.VisibleOn and Fit): a place that no display shows any more goes to the middle of
+    // the primary one.
+    static void OnADisplay(ref int x, ref int y, ref int width, ref int height)
+    {
+        var areas = WorkAreas();
+        if (areas.Length == 0) return;
+        foreach (var area in areas)
+            if (Math.Min(x + width, area[2]) - Math.Max(x, area[0]) >= 48 && Math.Min(y + height, area[3]) - Math.Max(y, area[1]) >= 32) return;
+        var first = areas[0];
+        width = Math.Max(1, Math.Min(width, first[2] - first[0]));
+        height = Math.Max(1, Math.Min(height, first[3] - first[1]));
+        x = first[0] + (first[2] - first[0] - width) / 2;
+        y = first[1] + (first[3] - first[1] - height) / 2;
+    }
+
+    // The restore rectangle is in workspace coordinates, which count from the top left of the work area of its display (tool windows
+    // keep screen pixels); the journal holds screen pixels. The same rule as the dock's (NativeWindows.BetweenScreenAndWorkspace).
+    static Func<int, int, int, int, int[]> WorkOffset = ReadWorkOffset; // x and y at a rectangle; a test puts its own here
+    static int[] ReadWorkOffset(int left, int top, int right, int bottom)
+    {
+        var area = new Box { Left = left, Top = top, Right = right, Bottom = bottom };
+        var info = new MonitorInfo { Size = Marshal.SizeOf(typeof(MonitorInfo)) };
+        return GetMonitorInfo(MonitorFromRect(ref area, 2), ref info)
+            ? new[] { info.WorkLeft - info.Left, info.WorkTop - info.Top } : new[] { 0, 0 };
+    }
+
+    static int[] Offset(IntPtr window, int left, int top, int right, int bottom)
+    {
+        return (GetWindowLong(window, -20) & 0x80) != 0 ? new[] { 0, 0 } : WorkOffset(left, top, right, bottom);
+    }
+
+    // The person has moved, sized or maximized the window since the dock moved it. Show desktop's parked ones cannot be told.
+    static bool ChangedSince(IntPtr window, long[] v, bool minimized)
+    {
+        Box now;
+        var place = new Placement { Length = Marshal.SizeOf(typeof(Placement)) };
+        if (!GetWindowRect(window, out now) || !GetWindowPlacement(window, ref place) || !minimized && now.Left <= -30000) return false;
+        if (IsZoomed(window) || minimized && (place.Flags & 2) != 0) return true;
+        if (!minimized) return !Near(v, 13, now.Left, now.Top, now.Right, now.Bottom);
+        var offset = Offset(window, place.Left, place.Top, place.Right, place.Bottom);
+        return !Near(v, 17, place.Left + offset[0], place.Top + offset[1], place.Right + offset[0], place.Bottom + offset[1]);
+    }
+
+    static bool Near(long[] v, int at, int left, int top, int right, int bottom)
+    {
+        return Math.Abs(left - v[at]) <= 1 && Math.Abs(top - v[at + 1]) <= 1
+            && Math.Abs(right - left - v[at + 2]) <= 2 && Math.Abs(bottom - top - v[at + 3]) <= 2;
+    }
+
+    // A program that stopped answering a moment ago is not yet called hung by Windows, so it is asked.
+    static bool Answers(IntPtr window)
+    {
+        IntPtr result;
+        return SendMessageTimeout(window, 0, IntPtr.Zero, IntPtr.Zero, 2, 200, out result) != IntPtr.Zero;
+    }
+
+    // False: the window is there but cannot be moved now, so its line is kept.
+    static bool PutWindowBack(string line)
+    {
+        var parts = line.Split(' ');
+        var v = new long[parts.Length];
+        if (v.Length != 13 && v.Length != 21) return true;
+        for (var i = 0; i < v.Length; i++)
+            if (!long.TryParse(parts[i], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out v[i])) return true;
+        var window = new IntPtr(v[0]);
+        if (!IsWindow(window) || Started(window) != v[1]) return true; // gone, or the handle is another window's now
+        if (!IsWindowVisible(window) || IsHungAppWindow(window) || !Answers(window)) return false;
+        var maximized = v[4] == 1;
+        var minimized = IsIconic(window);
+        if (v.Length == 21 && ChangedSince(window, v, minimized)) return true;
+        if (maximized || minimized || IsZoomed(window))
+        {
+            int left = (int)v[9], top = (int)v[10], right = (int)(v[9] + v[11]), bottom = (int)(v[10] + v[12]);
+            var offset = Offset(window, left, top, right, bottom);
+            var place = new Placement
+            {
+                Length = Marshal.SizeOf(typeof(Placement)), Flags = (minimized && maximized ? 2 : 0) | 4, Show = minimized ? 7 : maximized ? 3 : 4,
+                Left = left - offset[0], Top = top - offset[1], Right = right - offset[0], Bottom = bottom - offset[1]
+            };
+            if (!SetWindowPlacement(window, ref place)) return false;
+            if (maximized || minimized) return true;
+        }
+        int x = (int)v[5], y = (int)v[6], width = (int)v[7], height = (int)v[8];
+        OnADisplay(ref x, ref y, ref width, ref height);
+        // Posted to the window (0x4000), so nothing waits for its program. Twice: a window that crosses to a display with another
+        // scale resizes itself on the way.
+        return SetWindowPos(window, IntPtr.Zero, x, y, width, height, 0x4014)
+            && SetWindowPos(window, IntPtr.Zero, x, y, width, height, 0x4014);
+    }
+
+    static long Started(IntPtr window)
+    {
+        uint pid;
+        GetWindowThreadProcessId(window, out pid);
+        var process = OpenProcess(0x1000, false, pid);
+        if (process == IntPtr.Zero) return 0;
+        long created, exited, kernel, user;
+        try { return GetProcessTimes(process, out created, out exited, out kernel, out user) ? created : 0; }
+        finally { CloseHandle(process); }
+    }
+
+    [StructLayout(LayoutKind.Sequential)] struct Placement { public int Length, Flags, Show, MinX, MinY, MaxX, MaxY, Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)] struct Box { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)] struct MonitorInfo
+    {
+        public int Size, Left, Top, Right, Bottom, WorkLeft, WorkTop, WorkRight, WorkBottom, Flags;
+    }
+    delegate bool MonitorCallback(IntPtr monitor, IntPtr dc, IntPtr rectangle, IntPtr data);
+    [DllImport("user32")] static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, MonitorCallback callback, IntPtr data);
+    [DllImport("user32", EntryPoint = "GetMonitorInfoW")] static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+    [DllImport("user32")] static extern bool GetWindowRect(IntPtr hwnd, out Box rectangle);
+    [DllImport("user32")] static extern IntPtr MonitorFromRect(ref Box rectangle, uint flags);
+    [DllImport("user32", EntryPoint = "GetWindowLongW")] static extern int GetWindowLong(IntPtr hwnd, int index);
+    [DllImport("user32")] static extern bool GetWindowPlacement(IntPtr hwnd, ref Placement placement);
+    [DllImport("user32", EntryPoint = "SendMessageTimeoutW")]
+    static extern IntPtr SendMessageTimeout(IntPtr hwnd, uint message, IntPtr w, IntPtr l, uint flags, uint milliseconds, out IntPtr result);
+    [DllImport("user32")] static extern bool IsWindow(IntPtr hwnd);
+    [DllImport("user32")] static extern bool IsIconic(IntPtr hwnd);
+    [DllImport("user32")] static extern bool IsZoomed(IntPtr hwnd);
+    [DllImport("user32")] static extern bool IsHungAppWindow(IntPtr hwnd);
+    [DllImport("user32")] static extern bool SetWindowPlacement(IntPtr hwnd, ref Placement placement);
+    [DllImport("user32")] static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int width, int height, uint flags);
+    [DllImport("user32")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+    [DllImport("kernel32")] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+    [DllImport("kernel32")] static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32")] static extern bool GetProcessTimes(IntPtr process, out long created, out long exited, out long kernel, out long user);
 
     static void SelfCheck()
     {

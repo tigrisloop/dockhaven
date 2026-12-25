@@ -19,8 +19,7 @@ public partial class MainWindow
     private VolumeHud? _volumeHud;
     private VolumeWatcher? _volumeWatcher;
     private DispatcherTimer? _desktopCheck;
-    private nint _minimizeHook;
-    private TopNative.WinEventProc? _minimizeProc;
+    private IDisposable? _minimizeEvents;
 
     private void InitializeTopBar()
     {
@@ -50,11 +49,10 @@ public partial class MainWindow
             _desktopCheck.Stop();
             RefreshDesktopClean();
         };
-        _minimizeProc = (_, _, _, objectId, _, _, _) =>
+        _minimizeEvents = Services.WindowEvents.Shared.Listen(Services.WindowEvents.MinimizeStart, Services.WindowEvents.MinimizeEnd, minimized =>
         {
-            if (objectId == 0) ScheduleDesktopCheck();
-        };
-        _minimizeHook = TopNative.SetWinEventHook(0x0016, 0x0017, 0, _minimizeProc, 0, 0, 0);
+            if (minimized.ObjectId == 0) ScheduleDesktopCheck();
+        }, ownProcess: true); // Dockhaven's own windows are minimized and restored too
         RefreshDesktopClean();
         InitializeTrash();
 
@@ -770,11 +768,8 @@ public partial class MainWindow
         _island = null;
         _altTab?.Dispose();
         _altTab = null;
-        if (_minimizeHook != 0)
-        {
-            TopNative.UnhookWinEvent(_minimizeHook);
-            _minimizeHook = 0;
-        }
+        _minimizeEvents?.Dispose();
+        _minimizeEvents = null;
         _desktopCheck?.Stop();
         _trashTimer?.Stop();
         _volumeKeys?.Dispose();
@@ -794,13 +789,9 @@ public partial class MainWindow
 
     private static class TopNative
     {
-        public delegate void WinEventProc(nint hook, uint eventType, nint window, int objectId, int childId, uint thread, uint time);
-
         [StructLayout(LayoutKind.Sequential)]
         public struct Point { public int X, Y; }
 
-        [DllImport("user32.dll")] public static extern nint SetWinEventHook(uint eventMin, uint eventMax, nint module, WinEventProc callback, uint processId, uint threadId, uint flags);
-        [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool UnhookWinEvent(nint hook);
         [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool IsWindow(nint window);
         [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool IsWindowVisible(nint window);
         [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool IsIconic(nint window);

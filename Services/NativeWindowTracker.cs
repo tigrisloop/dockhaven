@@ -20,7 +20,6 @@ public sealed class NativeWindowTracker : IDisposable
     private const uint EventSystemMinimizeEnd = 0x0017;
     private const uint EventSystemAlert = 0x0002;
     private const uint EventSystemForeground = 0x0003;
-    private const uint WineventSkipOwnProcess = 0x0002;
     private const int ObjectWindow = 0;
     private const int ChildIdSelf = 0;
     private const int WindowOwner = 4;
@@ -46,14 +45,13 @@ public sealed class NativeWindowTracker : IDisposable
 
     private readonly Dispatcher _dispatcher;
     private readonly DispatcherTimer _refreshTimer;
-    private readonly WinEventDelegate _eventCallback;
     private readonly EnumWindowsDelegate _enumCallback;
     private readonly HashSet<nint> _notificationWindows = [];
-    private nint _windowHook;
-    private nint _nameChangeHook;
-    private nint _systemEventHook;
-    private nint _minimizeHook;
-    private nint _locationHook;
+    private IDisposable? _windowHook;
+    private IDisposable? _nameChangeHook;
+    private IDisposable? _systemEventHook;
+    private IDisposable? _minimizeHook;
+    private IDisposable? _locationHook;
     private nint _excludedWindow;
     private int _refreshQueued;
     private int _urgentRefresh;
@@ -70,13 +68,6 @@ public sealed class NativeWindowTracker : IDisposable
             Interval = TimeSpan.FromMilliseconds(60)
         };
         _refreshTimer.Tick += RefreshTimer_Tick;
-        _eventCallback = (hook, kind, window, item, child, thread, time) =>
-        {
-            // Windows calls this straight from the message loop, past the app's own guard for errors (DispatcherUnhandledException): an
-            // access refused by some window in front closed the whole dock.
-            try { OnWinEvent(hook, kind, window, item, child, thread, time); }
-            catch (Exception ex) when (App.IsRecoverable(ex)) { AppLog.Write($"Window event {kind:X} skipped, {ex.GetType().Name}: {ex.Message}"); }
-        };
         _enumCallback = CollectWindow;
     }
 
@@ -85,7 +76,7 @@ public sealed class NativeWindowTracker : IDisposable
     public event Action<nint>? ForegroundWindowChanged;
 
     internal event Action<bool>? ForegroundFullScreenChanged;
-    internal bool FullScreenEventsAvailable => _systemEventHook != 0 && _locationHook != 0 && _minimizeHook != 0;
+    internal bool FullScreenEventsAvailable => _systemEventHook is not null && _locationHook is not null && _minimizeHook is not null;
 
     public IReadOnlyList<TrackedWindow> Snapshot { get; private set; } = [];
     internal IReadOnlyList<TrackedWindow> OtherDesktopWindows { get; private set; } = [];
@@ -98,34 +89,31 @@ public sealed class NativeWindowTracker : IDisposable
         QueueRefresh(urgent: true);
     }
 
-    public bool NotificationsAvailable => _systemEventHook != 0;
+    public bool NotificationsAvailable => _systemEventHook is not null;
 
     public void Start(nint excludedWindow)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _excludedWindow = excludedWindow;
-        _windowHook = SetWinEventHook(EventObjectCreate, EventObjectHide, 0, _eventCallback, 0, 0, WineventSkipOwnProcess);
-        if (_windowHook == 0)
+        _windowHook = Listen(EventObjectCreate, EventObjectHide);
+        if (_windowHook is null)
         {
             throw new InvalidOperationException("Windows pencere bildirimleri dinlenemedi.");
         }
 
-        _nameChangeHook = SetWinEventHook(EventObjectNameChange, EventObjectNameChange, 0, _eventCallback, 0, 0, WineventSkipOwnProcess);
-        if (_nameChangeHook == 0)
+        _nameChangeHook = Listen(EventObjectNameChange, EventObjectNameChange);
+        if (_nameChangeHook is null)
         {
-            UnhookWinEvent(_windowHook);
-            _windowHook = 0;
+            _windowHook.Dispose();
+            _windowHook = null;
             throw new InvalidOperationException("Pencere başlığı değişiklikleri dinlenemedi.");
         }
 
         var trackFullScreen = ForegroundFullScreenChanged is not null;
         // Fullscreen evaluation also needs the focus transition from an external app to Dockhaven.
-        _systemEventHook = SetWinEventHook(EventSystemAlert, EventSystemForeground, 0, _eventCallback, 0, 0,
-            trackFullScreen ? 0u : WineventSkipOwnProcess);
-        _minimizeHook = SetWinEventHook(trackFullScreen ? EventSystemMinimizeStart : EventSystemMinimizeEnd,
-            EventSystemMinimizeEnd, 0, _eventCallback, 0, 0, WineventSkipOwnProcess);
-        if (trackFullScreen)
-            _locationHook = SetWinEventHook(EventObjectStateChange, EventObjectLocationChange, 0, _eventCallback, 0, 0, WineventSkipOwnProcess);
+        _systemEventHook = Listen(EventSystemAlert, EventSystemForeground, ownProcess: trackFullScreen);
+        _minimizeHook = Listen(trackFullScreen ? EventSystemMinimizeStart : EventSystemMinimizeEnd, EventSystemMinimizeEnd);
+        if (trackFullScreen) _locationHook = Listen(EventObjectStateChange, EventObjectLocationChange);
         RefreshWindows();
         RefreshForegroundFullScreen();
         var foregroundWindow = GetForegroundWindow();
@@ -135,12 +123,17 @@ public sealed class NativeWindowTracker : IDisposable
         }
     }
 
-    private void OnWinEvent(nint hook, uint eventType, nint windowHandle, int objectId, int childId, uint eventThread, uint eventTime)
+    // Both trackers that run at once share these hooks.
+    private IDisposable? Listen(uint first, uint last, bool ownProcess = false) => WindowEvents.Shared.Listen(first, last, OnWinEvent, ownProcess);
+
+    private void OnWinEvent(WindowEvent e)
     {
         if (_disposed)
         {
             return;
         }
+
+        var (eventType, windowHandle, objectId, childId) = e;
 
         if (eventType is EventSystemMinimizeStart or EventSystemMinimizeEnd)
         {
@@ -522,41 +515,20 @@ public sealed class NativeWindowTracker : IDisposable
         }
 
         _disposed = true;
-        if (_minimizeHook != 0) UnhookWinEvent(_minimizeHook);
-        if (_locationHook != 0) UnhookWinEvent(_locationHook);
+        _minimizeHook?.Dispose();
+        _locationHook?.Dispose();
         _refreshTimer.Stop();
         _refreshTimer.Tick -= RefreshTimer_Tick;
-        if (_windowHook != 0)
-        {
-            UnhookWinEvent(_windowHook);
-            _windowHook = 0;
-        }
-
-        if (_nameChangeHook != 0)
-        {
-            UnhookWinEvent(_nameChangeHook);
-            _nameChangeHook = 0;
-        }
-
-        if (_systemEventHook != 0)
-        {
-            UnhookWinEvent(_systemEventHook);
-            _systemEventHook = 0;
-        }
+        _windowHook?.Dispose();
+        _nameChangeHook?.Dispose();
+        _systemEventHook?.Dispose();
+        (_windowHook, _nameChangeHook, _systemEventHook, _minimizeHook, _locationHook) = (null, null, null, null, null);
     }
 
-    private delegate void WinEventDelegate(nint hook, uint eventType, nint windowHandle, int objectId, int childId, uint eventThread, uint eventTime);
     private delegate bool EnumWindowsDelegate(nint windowHandle, nint state);
 
     private sealed record WindowCollectionState(List<TrackedWindow> Windows, List<TrackedWindow> OtherDesktops,
         IReadOnlyDictionary<nint, TrackedWindow> Previous);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern nint SetWinEventHook(uint eventMin, uint eventMax, nint eventHookModule, WinEventDelegate callback, uint processId, uint threadId, uint flags);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool UnhookWinEvent(nint hook);
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

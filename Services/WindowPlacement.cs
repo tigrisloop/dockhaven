@@ -7,21 +7,20 @@ using Dockhaven.Models;
 
 namespace Dockhaven.Services;
 
-internal sealed class WindowPlacement(App app) : IDisposable
+internal sealed class WindowPlacement(App app, WindowMover? mover = null, Display[]? displays = null,
+    Action<nint, Display, bool>? applyRule = null) : IDisposable
 {
     private readonly Dictionary<nint, (string Display, Int32Rect Area, uint Pid)> _positions = [];
     private readonly Dictionary<nint, (string Display, Int32Rect Area, uint Pid)> _disconnected = [];
     private readonly HashSet<nint> _seen = [];
-    private Display[] _displays = [];
-    private WinEvent? _moved;
-    private nint _hook;
+    private Display[] _displays = displays ?? [];
+    private IDisposable? _moved;
 
     internal void Initialize()
     {
         _displays = Displays.Read();
         foreach (var window in app.Tracker.Snapshot) Remember(window.Handle);
-        _moved = (_, _, window, _, _, _, _) => Remember(window);
-        _hook = SetWinEventHook(0x000B, 0x000B, 0, _moved, 0, 0, 2);
+        _moved = WindowEvents.Shared.Listen(WindowEvents.MoveSizeEnd, WindowEvents.MoveSizeEnd, moved => Remember(moved.Window));
     }
 
     internal void TrackWindows(IReadOnlyList<TrackedWindow> windows)
@@ -38,7 +37,10 @@ internal sealed class WindowPlacement(App app) : IDisposable
             if (AppRules.Find(app.Prefs.WindowRules, window) is { Display.Length: > 0 } rule)
             {
                 var target = _displays.FirstOrDefault(d => d.Key == rule.Display);
-                if (target.Handle != 0) ApplyRule(window.Handle, target, rule.Maximize);
+                // Once per window: one that was away on another virtual desktop stays where the person has put it since. A rule
+                // whose display is missing, or whose window is minimized (nothing is applied to it), is not used up.
+                if (target.Handle != 0 && !IsIconic(window.Handle) && (mover ?? WindowMover.Shared).FirstTime(window.Handle, "app-rule"))
+                    (applyRule ?? ApplyRule)(window.Handle, target, rule.Maximize);
             }
             Remember(window.Handle);
         }
@@ -82,7 +84,7 @@ internal sealed class WindowPlacement(App app) : IDisposable
         foreach (var window in _seen) Remember(window);
     }
 
-    private static bool VisibleOn(Int32Rect bounds, Display[] displays) => displays.Any(display =>
+    internal static bool VisibleOn(Int32Rect bounds, Display[] displays) => displays.Any(display =>
         Math.Min(bounds.X + bounds.Width, display.Work.X + display.Work.Width) - Math.Max(bounds.X, display.Work.X) >= 48 &&
         Math.Min(bounds.Y + bounds.Height, display.Work.Y + display.Work.Height) - Math.Max(bounds.Y, display.Work.Y) >= 32);
 
@@ -183,10 +185,7 @@ internal sealed class WindowPlacement(App app) : IDisposable
     /// <summary>A per-app rule was changed from a menu: docks look at their running apps and the dock's auto-hide again.</summary>
     internal event Action? RulesChanged;
 
-    public void Dispose() { if (_hook != 0) UnhookWinEvent(_hook); }
-    private delegate void WinEvent(nint hook, uint kind, nint window, int obj, int child, uint thread, uint time);
-    [DllImport("user32.dll")] private static extern nint SetWinEventHook(uint from, uint to, nint module, WinEvent callback, uint pid, uint thread, uint flags);
-    [DllImport("user32.dll")] private static extern bool UnhookWinEvent(nint hook);
+    public void Dispose() => _moved?.Dispose();
     [DllImport("user32.dll")] internal static extern bool IsZoomed(nint window);
     [DllImport("user32.dll")] internal static extern bool IsWindow(nint window);
     internal static void Restore(nint window) => ShowWindowAsync(window, 9);
