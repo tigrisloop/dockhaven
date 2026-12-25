@@ -62,7 +62,7 @@ internal sealed class AppOptionsPanel : StackPanel
         {
             if (startDisplay.SelectedIndex >= 0) _app.Change(() => Prefs.KeyboardStartDisplay = destinations[startDisplay.SelectedIndex]);
         };
-        Row(T("Windows key opens Start on", "يفتح مفتاح ويندوز القائمة على"), startDisplay);
+        Row(T("Windows key opens Start on", "يفتح مفتاح Windows القائمة على"), startDisplay);
         // Turning it on starts the full dock and replaces the taskbar in one step.
         Children.Add(Check(T("Replace the Windows taskbar", "استبدال شريط مهام Windows"), Prefs.ReplaceTaskbar, on =>
         {

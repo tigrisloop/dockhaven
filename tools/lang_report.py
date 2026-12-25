@@ -124,7 +124,7 @@ def main(args):
     known = desk["literals"] & set(english.values())
     print(f"\nDesk.L texts (Turkish, English, Arabic only): {desk['calls']} calls, {desk['interpolated']} of them interpolated; "
           f"{len(desk['literals'])} different English texts, {len(known)} already in the language files, {len(desk['literals'] - known)} not.")
-    return 1 if failed or broken else 0
+    return 1 if failed or broken or interpolated else 0
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
