@@ -2108,5 +2108,6 @@
  "FilePreviewFirstPage": "Pirmas puslapis",
  "FilePreviewAudio": "Garsas",
  "FilePreviewRemote": "Šis failas yra tinkle arba tik internete. Peržiūrėjus jis atsisiunčiamas.",
- "FilePreviewLoad": "Įkelti peržiūrą"
+ "FilePreviewLoad": "Įkelti peržiūrą",
+ "ResourceSampleResult": "Vidutinis centrinis procesorius (vienas branduolys) {0} %\nDidžiausias atrankos darbo rinkinys {1} MiB"
 }

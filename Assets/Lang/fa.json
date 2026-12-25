@@ -2095,5 +2095,6 @@
  "FilePreviewFirstPage": "صفحه اول",
  "FilePreviewAudio": "صوتی",
  "FilePreviewRemote": "این فایل در شبکه یا فقط آنلاین است. پیش نمایش آن، آن را دانلود می کند.",
- "FilePreviewLoad": "بارگیری پیش نمایش"
+ "FilePreviewLoad": "بارگیری پیش نمایش",
+ "ResourceSampleResult": "میانگین CPU (یک هسته) {0}%\nحداکثر مجموعه کاری نمونه برداری شده {1} مگابایت"
 }

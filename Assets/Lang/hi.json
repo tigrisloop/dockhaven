@@ -2095,5 +2095,6 @@
  "FilePreviewFirstPage": "पहला पन्ना",
  "FilePreviewAudio": "ऑडियो",
  "FilePreviewRemote": "यह फ़ाइल नेटवर्क पर या केवल ऑनलाइन है. इसका पूर्वावलोकन करने पर यह डाउनलोड हो जाता है।",
- "FilePreviewLoad": "पूर्वावलोकन लोड करें"
+ "FilePreviewLoad": "पूर्वावलोकन लोड करें",
+ "ResourceSampleResult": "औसत सीपीयू (एक कोर) {0}%\nपीक सैंपल वर्किंग सेट {1} एमआईबी"
 }

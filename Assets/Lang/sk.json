@@ -2107,5 +2107,6 @@
  "FilePreviewFirstPage": "Prvá strana",
  "FilePreviewAudio": "Zvuk",
  "FilePreviewRemote": "Tento súbor je v sieti alebo iba online. Po zobrazení ukážky sa stiahne.",
- "FilePreviewLoad": "Načítať ukážku"
+ "FilePreviewLoad": "Načítať ukážku",
+ "ResourceSampleResult": "Priemerný procesor (jedno jadro) {0} %\nŠpičkový vzorkovaný pracovný set {1} MiB"
 }

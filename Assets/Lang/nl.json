@@ -2093,5 +2093,6 @@
  "FilePreviewFirstPage": "Eerste pagina",
  "FilePreviewAudio": "Audio",
  "FilePreviewRemote": "Dit bestand bevindt zich op het netwerk of alleen online. Als u een voorbeeld ervan bekijkt, wordt het gedownload.",
- "FilePreviewLoad": "Voorbeeld laden"
+ "FilePreviewLoad": "Voorbeeld laden",
+ "ResourceSampleResult": "Gemiddelde CPU (één core) {0}%\nPiek bemonsterde werkset {1} MiB"
 }

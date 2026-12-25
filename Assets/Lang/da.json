@@ -2094,5 +2094,6 @@
  "FilePreviewFirstPage": "Første side",
  "FilePreviewAudio": "Lyd",
  "FilePreviewRemote": "Denne fil er på netværket eller kun online. Forhåndsvisning downloader det.",
- "FilePreviewLoad": "Indlæs forhåndsvisning"
+ "FilePreviewLoad": "Indlæs forhåndsvisning",
+ "ResourceSampleResult": "Gennemsnitlig CPU (én kerne) {0}%\nPeak samplet arbejdssæt {1} MiB"
 }

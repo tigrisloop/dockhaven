@@ -2094,5 +2094,6 @@
  "FilePreviewFirstPage": "Prima pagina",
  "FilePreviewAudio": "Audio",
  "FilePreviewRemote": "Questo file è sulla rete o solo online. L'anteprima lo scarica.",
- "FilePreviewLoad": "Carica anteprima"
+ "FilePreviewLoad": "Carica anteprima",
+ "ResourceSampleResult": "CPU media (un core) {0}%\nSet di lavoro campionato di picco {1} MiB"
 }

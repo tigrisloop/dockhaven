@@ -2094,5 +2094,6 @@
  "FilePreviewFirstPage": "Első oldal",
  "FilePreviewAudio": "Hang",
  "FilePreviewRemote": "Ez a fájl a hálózaton vagy csak online található. Az előnézet megtekintésével letölti.",
- "FilePreviewLoad": "Előnézet betöltése"
+ "FilePreviewLoad": "Előnézet betöltése",
+ "ResourceSampleResult": "Átlagos CPU (egy mag) {0}%\nCsúcsmintavételezett munkakészlet {1} MiB"
 }

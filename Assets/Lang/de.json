@@ -2095,5 +2095,6 @@
  "FilePreviewFirstPage": "Erste Seite",
  "FilePreviewAudio": "Audio",
  "FilePreviewRemote": "Diese Datei befindet sich im Netzwerk oder nur online. Durch die Vorschau wird es heruntergeladen.",
- "FilePreviewLoad": "Vorschau laden"
+ "FilePreviewLoad": "Vorschau laden",
+ "ResourceSampleResult": "Durchschnittliche CPU (ein Kern) {0} %\nMaximaler abgetasteter Arbeitssatz {1} MiB"
 }

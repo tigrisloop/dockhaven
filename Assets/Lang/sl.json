@@ -2121,5 +2121,6 @@
  "FilePreviewFirstPage": "Prva stran",
  "FilePreviewAudio": "Avdio",
  "FilePreviewRemote": "Ta datoteka je v omrežju ali samo v spletu. Predogled ga prenese.",
- "FilePreviewLoad": "Naloži predogled"
+ "FilePreviewLoad": "Naloži predogled",
+ "ResourceSampleResult": "Povprečni CPU (eno jedro) {0} %\nNajvečji vzorčeni delovni niz {1} MiB"
 }

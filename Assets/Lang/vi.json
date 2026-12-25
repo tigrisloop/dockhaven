@@ -2094,5 +2094,6 @@
  "FilePreviewFirstPage": "Trang đầu tiên",
  "FilePreviewAudio": "Âm thanh",
  "FilePreviewRemote": "Tệp này có trên mạng hoặc chỉ trực tuyến. Xem trước nó tải nó xuống.",
- "FilePreviewLoad": "Tải bản xem trước"
+ "FilePreviewLoad": "Tải bản xem trước",
+ "ResourceSampleResult": "CPU trung bình (một lõi) {0}%\nBộ công việc lấy mẫu đỉnh {1} MiB"
 }

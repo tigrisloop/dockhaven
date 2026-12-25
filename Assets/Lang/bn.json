@@ -2094,5 +2094,6 @@
  "FilePreviewFirstPage": "প্রথম পাতা",
  "FilePreviewAudio": "অডিও",
  "FilePreviewRemote": "এই ফাইলটি নেটওয়ার্কে বা শুধুমাত্র অনলাইনে। এটি প্রিভিউ করে ডাউনলোড করে।",
- "FilePreviewLoad": "পূর্বরূপ লোড করুন"
+ "FilePreviewLoad": "পূর্বরূপ লোড করুন",
+ "ResourceSampleResult": "গড় CPU (এক কোর) {0}%\nপিক স্যাম্পল ওয়ার্কিং সেট {1} MiB"
 }

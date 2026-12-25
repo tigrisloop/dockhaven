@@ -2082,5 +2082,6 @@
  "FilePreviewFirstPage": "第一页",
  "FilePreviewAudio": "音频",
  "FilePreviewRemote": "该文件位于网络上或仅在线。预览即可下载。",
- "FilePreviewLoad": "加载预览"
+ "FilePreviewLoad": "加载预览",
+ "ResourceSampleResult": "平均 CPU（一个核心）{0}%\n峰值采样工作集 {1} MiB"
 }

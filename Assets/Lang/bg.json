@@ -2094,5 +2094,6 @@
  "FilePreviewFirstPage": "Първа страница",
  "FilePreviewAudio": "аудио",
  "FilePreviewRemote": "Този файл е в мрежата или само онлайн. Предварителният преглед го изтегля.",
- "FilePreviewLoad": "Заредете визуализация"
+ "FilePreviewLoad": "Заредете визуализация",
+ "ResourceSampleResult": "Среден CPU (едно ядро) {0}%\nРаботен набор от пикови проби {1} MiB"
 }

@@ -2094,5 +2094,6 @@
  "FilePreviewFirstPage": "Første side",
  "FilePreviewAudio": "Lyd",
  "FilePreviewRemote": "Denne filen er på nettverket eller bare online. Forhåndsvisning laster den ned.",
- "FilePreviewLoad": "Last inn forhåndsvisning"
+ "FilePreviewLoad": "Last inn forhåndsvisning",
+ "ResourceSampleResult": "Gjennomsnittlig prosessor (én kjerne) {0}%\nToppsamplet arbeidssett {1} MiB"
 }

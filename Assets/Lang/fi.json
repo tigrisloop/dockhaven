@@ -2094,5 +2094,6 @@
  "FilePreviewFirstPage": "Ensimmäinen sivu",
  "FilePreviewAudio": "Ääni",
  "FilePreviewRemote": "Tämä tiedosto on verkossa tai vain verkossa. Sen esikatselu lataa sen.",
- "FilePreviewLoad": "Lataa esikatselu"
+ "FilePreviewLoad": "Lataa esikatselu",
+ "ResourceSampleResult": "Keskimääräinen prosessori (ydin) {0} %\nHuippunäytteistetty toimintasarja {1} MiB"
 }

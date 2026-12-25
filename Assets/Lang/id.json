@@ -2082,5 +2082,6 @@
  "FilePreviewFirstPage": "Halaman pertama",
  "FilePreviewAudio": "Audio",
  "FilePreviewRemote": "File ini ada di jaringan atau hanya online. Pratinjaunya akan mengunduhnya.",
- "FilePreviewLoad": "Muat pratinjau"
+ "FilePreviewLoad": "Muat pratinjau",
+ "ResourceSampleResult": "CPU rata-rata (satu inti) {0}%\nKumpulan kerja sampel puncak {1} MiB"
 }

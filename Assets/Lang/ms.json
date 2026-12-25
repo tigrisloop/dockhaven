@@ -2081,5 +2081,6 @@
  "FilePreviewFirstPage": "Muka surat pertama",
  "FilePreviewAudio": "Audio",
  "FilePreviewRemote": "Fail ini berada pada rangkaian atau hanya dalam talian. Mempratontonnya memuat turunnya.",
- "FilePreviewLoad": "Muatkan pratonton"
+ "FilePreviewLoad": "Muatkan pratonton",
+ "ResourceSampleResult": "Purata CPU (satu teras) {0}%\nSet kerja sampel puncak {1} MiB"
 }

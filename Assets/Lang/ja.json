@@ -2081,5 +2081,6 @@
  "FilePreviewFirstPage": "最初のページ",
  "FilePreviewAudio": "オーディオ",
  "FilePreviewRemote": "このファイルはネットワーク上にあるか、オンラインのみにあります。プレビューするとダウンロードされます。",
- "FilePreviewLoad": "プレビューをロードする"
+ "FilePreviewLoad": "プレビューをロードする",
+ "ResourceSampleResult": "平均 CPU (1 コア) {0}%\nピーク サンプリングされたワーキング セット {1} MiB"
 }

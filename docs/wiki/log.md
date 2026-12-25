@@ -49,3 +49,4 @@
 - 2026-12-25: F14: one table of shortcuts, registered by the app, with a recorder (shortcuts.md)
 - 2026-12-25: S3: S3: shared window events, one window mover with an order and a put-back journal (window-events-and-mover.md)
 - 2026-12-25: F22: F22: .icns files as icons (Services/IcnsFile.cs)
+- 2026-12-25: X02: X02: tools/lang_report.py and docs/translation-glossary.md; texts corrected (localization.md)

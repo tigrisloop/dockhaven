@@ -2105,5 +2105,6 @@
  "FilePreviewFirstPage": "עמוד ראשון",
  "FilePreviewAudio": "אודיו",
  "FilePreviewRemote": "קובץ זה נמצא ברשת או רק מקוון. תצוגה מקדימה שלו מורידה אותו.",
- "FilePreviewLoad": "טען תצוגה מקדימה"
+ "FilePreviewLoad": "טען תצוגה מקדימה",
+ "ResourceSampleResult": "מעבד ממוצע (ליבה אחת) {0}%\nסט עבודה מדגם שיא {1} MiB"
 }

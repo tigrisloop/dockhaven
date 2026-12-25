@@ -2108,5 +2108,6 @@
  "FilePreviewFirstPage": "Prva stranica",
  "FilePreviewAudio": "Audio",
  "FilePreviewRemote": "Ova je datoteka na mreži ili samo na mreži. Pretpregled ga preuzima.",
- "FilePreviewLoad": "Učitaj pregled"
+ "FilePreviewLoad": "Učitaj pregled",
+ "ResourceSampleResult": "Prosječni CPU (jedna jezgra) {0}%\nVršni radni skup uzoraka {1} MiB"
 }

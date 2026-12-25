@@ -2094,5 +2094,6 @@
  "FilePreviewFirstPage": "Πρώτη σελίδα",
  "FilePreviewAudio": "Ήχος",
  "FilePreviewRemote": "Αυτό το αρχείο βρίσκεται στο δίκτυο ή μόνο στο διαδίκτυο. Η λήψη του γίνεται σε προεπισκόπηση.",
- "FilePreviewLoad": "Φόρτωση προεπισκόπησης"
+ "FilePreviewLoad": "Φόρτωση προεπισκόπησης",
+ "ResourceSampleResult": "Μέση CPU (ένας πυρήνας) {0}%\nΜέγιστη δειγματοληψία σετ εργασίας {1} MiB"
 }

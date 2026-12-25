@@ -2095,5 +2095,6 @@
  "FilePreviewFirstPage": "Primeira página",
  "FilePreviewAudio": "Áudio",
  "FilePreviewRemote": "Este arquivo está na rede ou apenas online. Visualizá-lo faz o download.",
- "FilePreviewLoad": "Carregar visualização"
+ "FilePreviewLoad": "Carregar visualização",
+ "ResourceSampleResult": "CPU média (um núcleo) {0}%\nConjunto de trabalho amostrado de pico {1} MiB"
 }

@@ -1909,7 +1909,8 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["FilePreviewFirstPage"] = "First page",
             ["FilePreviewAudio"] = "Audio",
             ["FilePreviewRemote"] = "This file is on the network or only online. Previewing it downloads it.",
-            ["FilePreviewLoad"] = "Load preview"
+            ["FilePreviewLoad"] = "Load preview",
+            ["ResourceSampleResult"] = "Average CPU (one core) {0}%\nPeak sampled working set {1} MiB"
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

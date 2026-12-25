@@ -2108,5 +2108,6 @@
  "FilePreviewFirstPage": "Prima pagină",
  "FilePreviewAudio": "Audio",
  "FilePreviewRemote": "Acest fișier este în rețea sau doar online. Previzualizarea acestuia îl descarcă.",
- "FilePreviewLoad": "Încărcați previzualizarea"
+ "FilePreviewLoad": "Încărcați previzualizarea",
+ "ResourceSampleResult": "CPU medie (un nucleu) {0}%\nSetul de lucru eșantionat de vârf {1} MiB"
 }

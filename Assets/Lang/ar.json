@@ -2089,5 +2089,6 @@
   "FilePreviewFirstPage": "الصفحة الأولى",
   "FilePreviewAudio": "صوت",
   "FilePreviewRemote": "هذا الملف على الشبكة أو متاح عبر الإنترنت فقط. معاينته تؤدي إلى تنزيله.",
-  "FilePreviewLoad": "تحميل المعاينة"
+  "FilePreviewLoad": "تحميل المعاينة",
+  "ResourceSampleResult": "متوسط استخدام نواة واحدة {0}%\nذروة الذاكرة المقاسة {1} ميبيبايت"
 }

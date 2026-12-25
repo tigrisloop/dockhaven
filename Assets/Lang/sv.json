@@ -2094,5 +2094,6 @@
  "FilePreviewFirstPage": "Första sidan",
  "FilePreviewAudio": "Ljud",
  "FilePreviewRemote": "Den här filen finns på nätverket eller endast online. Om du förhandsgranskar den laddas den ned.",
- "FilePreviewLoad": "Ladda förhandsgranskning"
+ "FilePreviewLoad": "Ladda förhandsgranskning",
+ "ResourceSampleResult": "Genomsnittlig CPU (en kärna) {0}%\nHögsta samplade arbetsuppsättning {1} MiB"
 }
