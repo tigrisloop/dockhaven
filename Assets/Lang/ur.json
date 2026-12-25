@@ -2051,5 +2051,13 @@
  "SetPage_WhatsNew": "نیا کیا ہے اور ٹور",
  "SetPage_QuickNote": "فوری نوٹ کارنر",
  "SetPage_ThemeGallery": "تھیم گیلری",
- "SettingsKindDockhaven": "Dockhaven ترتیب"
+ "SettingsKindDockhaven": "Dockhaven ترتیب",
+ "UnitsAuto": "خودکار (ونڈوز کے علاقے کی پیروی کریں)",
+ "UnitsCelsius": "سیلسیس (°C)",
+ "UnitsFahrenheit": "فارن ہائیٹ (°F)",
+ "UnitsHelp": "ہر جگہ استعمال کیا جاتا ہے: موسم کے ویجٹ، اسٹینڈ بائی اور فوری تلاش۔",
+ "LiveActivitiesPaused": "{0} روک دیا گیا، {1} چھوڑ دیا گیا۔",
+ "LiveActivitiesEnded": "{0} ختم ہوا۔",
+ "LiveActivitiesMore": "{0} مزید",
+ "LiveActivitiesKeysHelp": "اسے کی بورڈ کے ساتھ استعمال کرنے کے لیے، دبائیں {0}، پھر I۔ ٹیب کارڈز اور بٹنوں کے درمیان حرکت کرتا ہے، اور Esc واپس چلا جاتا ہے۔"
 }

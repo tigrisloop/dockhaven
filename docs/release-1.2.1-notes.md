@@ -9,7 +9,7 @@ Still open from earlier releases and touching 1.2.1:
 - 1.2.1 build: since Dec 24 2026 all reviews are done by fresh Claude Opus 5.6 agents instead of Codex (your decision).
 - winget: the 1.1.4 submission (winget-pkgs 504665) was still open on Dec 23. Wait for it, or replace it with 1.2.0? Before 1.2.0 is submitted, the update from 1.1.x has to be tried: the old copy probably stays installed (docs/WINGET.md).
 - Automatic updates are on by default, but docs/security-review-1.2.0.md accepted the risk of unsigned installers on the ground that they are off. Keep them on, or off until releases are signed?
-- "The dock exits by itself" (fix 14): the cause is not proven. The lines every six hours came from a second copy started by the old updater, not from the dock. Two real ways to disappear were found and closed: an installer that closes the dock and does not bring it back, and a shutdown or sign-out that is cancelled. From 1.2.1 on, every end is written to app.log with its reason. Questions if it happens again: does the Windows taskbar come back, does the dock return by itself, and were you installing, updating or cancelling a shutdown just then?
+- "The dock exits by itself" (fix 14): the cause is not proven. The lines every six hours came from a second copy started by the old updater, not from the dock. Three real ways to disappear were found and closed: an installer that closes the dock and does not bring it back, a shutdown or sign-out that is cancelled, and a crash some time after the taskbar replacement was switched off and on again (found by reading the code, not reproduced). From 1.2.1 on, every end is written to app.log with its reason. Questions if it happens again: does the Windows taskbar come back, does the dock return by itself, and were you installing, updating or cancelling a shutdown just then?
 - Three fixes were added to the plan from a code audit of 1.2.0 (18 to 20): restore erased private notes, wrong calendar events, and five small faults that lose work.
 
 ## What the plan leaves to you
@@ -35,4 +35,4 @@ Still open from earlier releases and touching 1.2.1:
 
 ## Changes and checks
 
-**Wave 0 (foundations and urgent fixes):** S1, S4, X05, X08, X14 to X20 are merged. Each was built by one agent and reviewed by another; the details, and what was not tested, are in `docs/tickets/1.2.1/`. The full suite has 1912 tests and passes.
+**Wave 0 (foundations and urgent fixes):** S1, S4, X05, X08, X14 to X20 are merged. Each was built by one agent and reviewed by another; the details, and what was not tested, are in `docs/tickets/1.2.1/`. The full suite has 1912 tests and passes. The full check of the running app passes too, with two parts skipped: click-through on a live wallpaper and the Task Manager window.

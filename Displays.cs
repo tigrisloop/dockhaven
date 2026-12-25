@@ -87,6 +87,10 @@ internal static class Displays
     internal static uint MonitorDpi(Display display, nint window) =>
         GetDpiForMonitor(display.Handle, 0, out var dpi, out _) == 0 ? dpi : GetDpiForWindow(window);
 
+    /// <summary>The scaling of the display at a point in screen pixels (96 is 100%).</summary>
+    internal static uint DpiAt(int x, int y) =>
+        GetDpiForMonitor(MonitorFromPoint(((long)y << 32) | (uint)x, 2 /* nearest */), 0, out var dpi, out _) == 0 ? dpi : 96;
+
     [DllImport("shcore.dll")] private static extern int GetDpiForMonitor(nint monitor, int type, out uint x, out uint y);
 
     internal static nint Handle(Window window) => new WindowInteropHelper(window).Handle;

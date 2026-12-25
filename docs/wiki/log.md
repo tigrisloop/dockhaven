@@ -40,3 +40,9 @@
 - 2026-12-24: X20: End process ends only the program's own processes; voice memo saved on exit; clipboard history listens instead of polling; phone link stays open during transfers; MCP pipe error logged once.
 - 2026-12-24: X14: X14: exit log, restart registration, cancelled shutdown (exit-log.md)
 - 2026-12-24: X18: X18: restore keeps this PC's private values, unreadable settings files are copied first
+- 2026-12-24: X07: X07: the tray host answers where an icon is; one window procedure per run
+- 2026-12-24: X09: X09: temperature unit, one shared formatter (settings-features.md)
+- 2026-12-24: S5: S5: the file preview window is back for later features (file-preview.md)
+- 2026-12-25: S6: S6: Quick Search engine with separate sources (quick-search-and-settings-catalog.md)
+- 2026-12-25: S2: S2: one host for the low-level keyboard and mouse hooks (input-hooks.md)
+- 2026-12-25: S7: S7: the island's switch, one card service, countdowns in one place (island.md)

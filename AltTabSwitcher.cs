@@ -12,7 +12,7 @@ using static Dockhaven.Services.WindowsStartKey;
 namespace Dockhaven;
 
 /// <summary>
-/// Replaces Alt+Tab with a switcher for open windows. A keyboard hook takes Alt+Tab and the windows are copied
+/// Replaces Alt+Tab with a switcher for open windows. <see cref="InputHooks"/> hands it Alt+Tab and the windows are copied
 /// once when it opens (PrintWindow), then drawn by <see cref="FlipOverlay"/>.
 /// A quick Alt+Tab tap switches to the previous window without showing anything. Alt released picks, Esc cancels.
 /// </summary>
@@ -46,7 +46,10 @@ internal sealed partial class AltTabSwitcher : IDisposable
         internal volatile bool AltReleased;
     }
 
-    private volatile Dispatcher? _keyboard;
+    private readonly Func<int, bool> _isDown;
+    private readonly Func<bool> _canIntercept;
+    private readonly Action<Action> _post;
+    private readonly IDisposable _listening;
     private volatile bool _disposed;
     private volatile nint _allowedForeground;
     private readonly List<nint> _recentWindows = [];
@@ -62,18 +65,21 @@ internal sealed partial class AltTabSwitcher : IDisposable
     private volatile string _style = "flip";
     internal string Style { get => _style; set => _style = value; }
 
-    internal AltTabSwitcher(string style)
+    internal AltTabSwitcher(string style, InputHooks? hooks = null, Func<int, bool>? isDown = null,
+        Func<bool>? canIntercept = null, Action<Action>? post = null)
     {
         Style = style;
+        _isDown = isDown ?? (key => N.GetAsyncKeyState(key) < 0);
+        _canIntercept = canIntercept ?? CanInterceptForeground;
+        _post = post ?? (action => _ui.BeginInvoke(action));
         UpdateForeground(N.GetForegroundWindow());
-        // Windows can silently drop a low-level hook if its message thread stalls.
-        new Thread(RunKeyboard) { IsBackground = true, Name = "Dockhaven Alt+Tab" }.Start();
+        _listening = (hooks ?? InputHooks.Shared).Keyboard(OnKey);
     }
 
     public void Dispose()
     {
         _disposed = true;
-        _keyboard?.BeginInvokeShutdown(DispatcherPriority.Normal);
+        _listening.Dispose();
         End();
         _search?.Close();
     }
@@ -89,80 +95,68 @@ internal sealed partial class AltTabSwitcher : IDisposable
     }
 
     // ---- Keyboard ------------------------------------------------------------------------------
+    // On the hook thread: read, decide, queue. A lambda that captures sits in a method of its own, so that an
+    // ordinary key allocates nothing.
 
-    private void RunKeyboard()
+    private bool OnKey(in HookKey key)
     {
-        var dispatcher = Dispatcher.CurrentDispatcher;
-        _keyboard = dispatcher;
-        if (_disposed) return;
-        N.HookProc callback = HookCallback;
-        var hook = N.SetWindowsHookEx(13, callback, N.GetModuleHandle(null), 0);
-        if (hook == 0)
+        if (_disposed) return false;
+        var vk = key.Vk;
+        if (key.Up)
         {
-            AppLog.Write($"Alt+Tab keyboard hook failed: {Marshal.GetLastWin32Error()}.");
-            return;
-        }
-        try { Dispatcher.Run(); }
-        finally
-        {
-            N.UnhookWindowsHookEx(hook);
-            GC.KeepAlive(callback);
-        }
-    }
-
-    private nint HookCallback(int code, nint wParam, nint lParam)
-    {
-        if (code != 0 || _disposed) return N.CallNextHookEx(0, code, wParam, lParam);
-        var key = Marshal.PtrToStructure<N.KeyData>(lParam);
-        if (key.Extra == InputMarker) return N.CallNextHookEx(0, code, wParam, lParam);
-        if ((key.Flags & 0x80) != 0)
-        {
-            if (key.Vk is 0xA4 or 0xA5 && _keyboardGesture is { } gesture &&
-                N.GetAsyncKeyState(key.Vk == 0xA4 ? 0xA5 : 0xA4) >= 0)
+            if (vk is 0xA4 or 0xA5 && _keyboardGesture is { } released && !_isDown(vk == 0xA4 ? 0xA5 : 0xA4))
             {
                 _keyboardGesture = null;
-                gesture.AltReleased = true;
-                if (!gesture.PassThrough) Queue(() => { if (_activeGesture == gesture) Commit(); });
+                released.AltReleased = true;
+                if (!released.PassThrough) QueueCommit(released);
             }
-            if (_swallowedKeys.Remove(key.Vk)) return 1;
+            if (_swallowedKeys.Remove(vk)) return true;
         }
-        else if (key.Vk == 0x09 && (key.Flags & 0x20) != 0)
+        else if (vk == 0x09 && (key.Flags & 0x20) != 0)
         {
             var gesture = _keyboardGesture ??= new Gesture
             {
-                PassThrough = N.GetAsyncKeyState(0x11) < 0 || !CanInterceptForeground()
+                PassThrough = _isDown(0x11) || !_canIntercept()
             };
             if (!gesture.PassThrough)
             {
-                var direction = N.GetAsyncKeyState(0x10) < 0 ? -1 : 1;
-                Queue(() => Step(gesture, direction));
-                _swallowedKeys.Add(key.Vk);
-                return 1;
+                QueueStep(gesture, _isDown(0x10) ? -1 : 1);
+                _swallowedKeys.Add(vk);
+                return true;
             }
         }
-        else if (_keyboardGesture is { PassThrough: false } gesture)
+        else if (_keyboardGesture is { PassThrough: false } active && QueueGestureKey(active, vk))
         {
-            Action? action = key.Vk switch
-            {
-                0x46 when Style == "grid" => OpenGridSearch,
-                0x27 => () => Move(1),
-                0x25 => () => Move(-1),
-                0x28 => () => Move(_overlay?.VerticalStep(1) ?? 1),
-                0x26 => () => Move(_overlay?.VerticalStep(-1) ?? -1),
-                0x0D or 0x20 => Commit,
-                0x1B => End,
-                _ => null
-            };
-            if (action is not null)
-            {
-                Queue(() => { if (_activeGesture == gesture) action(); });
-                _swallowedKeys.Add(key.Vk);
-                return 1;
-            }
+            _swallowedKeys.Add(vk);
+            return true;
         }
-        if (key.Vk != 0x09 && _swallowedKeys.Contains(key.Vk)) return 1;
-        _swallowedKeys.Remove(key.Vk);
-        return N.CallNextHookEx(0, code, wParam, lParam);
+        if (vk != 0x09 && _swallowedKeys.Contains(vk)) return true;
+        _swallowedKeys.Remove(vk);
+        return false;
+    }
+
+    private void QueueCommit(Gesture gesture) => Queue(() => { if (_activeGesture == gesture) Commit(); });
+
+    private void QueueStep(Gesture gesture, int direction) => Queue(() => Step(gesture, direction));
+
+    private bool QueueGestureKey(Gesture gesture, uint key)
+    {
+        if (key is not (0x27 or 0x25 or 0x28 or 0x26 or 0x0D or 0x20 or 0x1B) && !(key == 0x46 && Style == "grid")) return false;
+        Queue(() =>
+        {
+            if (_activeGesture != gesture) return;
+            switch (key)
+            {
+                case 0x46: OpenGridSearch(); break;
+                case 0x27: Move(1); break;
+                case 0x25: Move(-1); break;
+                case 0x28: Move(_overlay?.VerticalStep(1) ?? 1); break;
+                case 0x26: Move(_overlay?.VerticalStep(-1) ?? -1); break;
+                case 0x1B: End(); break;
+                default: Commit(); break; // Enter or Space
+            }
+        });
+        return true;
     }
 
     private bool CanInterceptForeground()
@@ -175,7 +169,7 @@ internal sealed partial class AltTabSwitcher : IDisposable
         return process == Environment.ProcessId;
     }
 
-    private void Queue(Action action) => _ui.BeginInvoke(() => { if (!_disposed) action(); });
+    private void Queue(Action action) => _post(() => { if (!_disposed) action(); });
 
     // ---- Opening, moving, closing --------------------------------------------------------------
 
@@ -567,19 +561,13 @@ internal sealed partial class AltTabSwitcher : IDisposable
 
 internal static class N
 {
-    internal delegate nint HookProc(int code, nint wParam, nint lParam);
     internal delegate bool EnumProc(nint hwnd, nint lParam);
 
-    [StructLayout(LayoutKind.Sequential)] internal struct KeyData { public uint Vk, Scan, Flags, Time; public nuint Extra; }
     [StructLayout(LayoutKind.Sequential)] internal struct Rect { public int Left, Top, Right, Bottom; }
     [StructLayout(LayoutKind.Sequential)] internal struct Point { public int X, Y; }
     [StructLayout(LayoutKind.Sequential)] internal struct MonitorInfo { public int Size; public Rect Monitor, Work; public int Flags; }
     [StructLayout(LayoutKind.Sequential)] internal struct Placement { public int Length, Flags, ShowCmd; public Point Min, Max; public Rect Normal; }
 
-    [DllImport("user32.dll", SetLastError = true)] internal static extern nint SetWindowsHookEx(int id, HookProc proc, nint module, uint thread);
-    [DllImport("user32.dll")] internal static extern bool UnhookWindowsHookEx(nint hook);
-    [DllImport("user32.dll")] internal static extern nint CallNextHookEx(nint hook, int code, nint wParam, nint lParam);
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] internal static extern nint GetModuleHandle(string? name);
     [DllImport("user32.dll")] internal static extern short GetAsyncKeyState(int key);
     [DllImport("user32.dll")] internal static extern bool EnumWindows(EnumProc proc, nint lParam);
     [DllImport("user32.dll")] internal static extern bool IsWindowVisible(nint hwnd);

@@ -2050,5 +2050,13 @@
  "SetPage_WhatsNew": "Hva er nytt og tur",
  "SetPage_QuickNote": "Quick Note hjørne",
  "SetPage_ThemeGallery": "Temagalleri",
- "SettingsKindDockhaven": "Dockhaven innstilling"
+ "SettingsKindDockhaven": "Dockhaven innstilling",
+ "UnitsAuto": "Automatisk (følg Windows-regionen)",
+ "UnitsCelsius": "Celsius (°C)",
+ "UnitsFahrenheit": "Fahrenheit (°F)",
+ "UnitsHelp": "Brukes overalt: Værwidgetene, Standby og Hurtigsøk.",
+ "LiveActivitiesPaused": "{0} satt på pause, {1} igjen",
+ "LiveActivitiesEnded": "{0} avsluttet",
+ "LiveActivitiesMore": "{0} mer",
+ "LiveActivitiesKeysHelp": "For å bruke det med tastaturet, trykk {0}, deretter I. Tab flytter mellom kortene og knappene, og Esc går tilbake."
 }

@@ -207,10 +207,13 @@ internal sealed class WeatherHub : HubBase
     public string? Error => _weather.ErrorKey is { } key ? UiText.Get(key) : null;
     public bool Stale => _weather.Stale;
 
+    private bool _fahrenheit;
+
     private WeatherHub() => _weather.Updated += Raise;
 
     protected override void Activate()
     {
+        _fahrenheit = Fahrenheit;
         _weather.SetCity(City);
         _weather.Start();
     }
@@ -226,11 +229,19 @@ internal sealed class WeatherHub : HubBase
         }
     }
 
-    public void CityMayHaveChanged() => _weather.SetCity(City);
+    public void SettingsMayHaveChanged()
+    {
+        _weather.SetCity(City);
+        // Widgets that show the weather beside something else (clock, date, agenda) only hear of it from here.
+        if (_fahrenheit == (_fahrenheit = Fahrenheit)) return;
+        Raise();
+    }
 
     public Task RefreshAsync() => _weather.RefreshAsync();
 
-    public static string Temp(double value) => double.IsNaN(value) ? "–" : Math.Round(value).ToString(CultureInfo.InvariantCulture) + "°";
+    public static string Temp(double value) => RegionUnits.Degrees(value, Fahrenheit);
+
+    private static bool Fahrenheit => RegionUnits.IsFahrenheit(Desk.Settings().TemperatureUnit);
 }
 
 /// <summary>The iCal feed from the widget settings, refreshed every 15 minutes while shown.</summary>

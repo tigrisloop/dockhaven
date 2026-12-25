@@ -12,11 +12,21 @@ public partial class MainWindow
         {
             _island = new IslandWindow();
             _island.Show();
+            _island.SetSuppressed(_ownFullScreenHide || _replacementSession?.FullScreenSuppressed == true);
         }
         else if (!on && _island is not null)
         {
             _island.Close();
             _island = null;
         }
+    }
+
+    /// <summary>I on the dock keyboard: on to the island and its cards, when it is there.</summary>
+    private bool KeyboardToIsland()
+    {
+        if (_island is not { IsVisible: true } island) return false;
+        var back = _foregroundBeforeKeys;
+        EndDockKeyboard(restore: false);
+        return island.TakeKeyboard(back);
     }
 }

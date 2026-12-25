@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Dockhaven.Services;
 using Dockhaven.Services.Widgets;
 using Dockhaven.Widgets;
 using static Dockhaven.DesktopWidgets.DeskUi;
@@ -402,29 +403,21 @@ internal sealed class ProgressWidget : DeskWidget
     }
 }
 
-/// <summary>Countdown timer; tells you when time is up even while covered by windows.</summary>
+/// <summary>Countdown timer; tells you when time is up even while covered by windows. The end lives in <see cref="Countdowns"/>.</summary>
 internal sealed class TimerWidget : DeskWidget
 {
     private static readonly int[] Presets = [1, 3, 5, 10, 15, 20, 30, 45, 60];
-    private readonly DispatcherTimer _done = new(DispatcherPriority.Normal);
-    private TimeSpan _remaining;
-    private DateTime _endsAt;
-    private bool _running;
     private RingGauge? _ring;
     private TextBlock? _text;
     private DeskButton? _play;
 
-    public TimerWidget()
-    {
-        _done.Tick += (_, _) => Finish();
-    }
-
     private TimeSpan Length => TimeSpan.FromMinutes(Math.Clamp(OptionInt("minutes", 5), 1, 180));
     public override TimeSpan? Interval => TimeSpan.FromMilliseconds(500);
+    private string CountdownId => "desk:" + Host.Item.Id;
+    private Countdown Timer => Countdowns.Get(CountdownId, Length, Ring);
 
     public override FrameworkElement Build()
     {
-        if (_remaining == TimeSpan.Zero && !_running) _remaining = Length;
         _ring = new RingGauge { Stroke = Orange, Thickness = Size == DeskSize.Small ? 8 : 4 };
         _text = Digits("", Size switch { DeskSize.Small => 30, DeskSize.Mini => 28, _ => 36 });
         _play = DeskButton.Round("GlyphPlay", Toggle, Size == DeskSize.Small ? 40 : 36, Orange, Brushes.White);
@@ -467,49 +460,27 @@ internal sealed class TimerWidget : DeskWidget
 
     public override void Tick()
     {
-        var remaining = _running ? _endsAt - DateTime.Now : _remaining;
-        if (remaining < TimeSpan.Zero) remaining = TimeSpan.Zero;
+        var timer = Timer;
+        var remaining = timer.Remaining;
         if (_text is not null)
             _text.Text = remaining.TotalHours >= 1 ? remaining.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture) : $"{(int)remaining.TotalMinutes}:{remaining.Seconds:00}";
-        if (_ring is not null) _ring.Value = remaining.TotalSeconds / Length.TotalSeconds * 100;
-        if (_play is not null) _play.Child = Glyph(_running ? "GlyphPause" : "GlyphPlay", 13, Brushes.White);
+        if (_ring is not null) _ring.Value = remaining.TotalSeconds / timer.Length.TotalSeconds * 100;
+        if (_play is not null) _play.Child = Glyph(timer.Running ? "GlyphPause" : "GlyphPlay", 13, Brushes.White);
     }
 
     private void Toggle()
     {
-        if (_running)
-        {
-            _remaining = _endsAt - DateTime.Now;
-            _running = false;
-            _done.Stop();
-        }
-        else
-        {
-            if (_remaining <= TimeSpan.Zero) _remaining = Length;
-            _endsAt = DateTime.Now + _remaining;
-            _running = true;
-            _done.Interval = _remaining;
-            _done.Start();
-        }
+        Timer.Toggle();
         Tick();
     }
 
     private void Reset()
     {
-        _running = false;
-        _done.Stop();
-        _remaining = Length;
+        Timer.Reset();
         Tick();
     }
 
-    private void Finish()
-    {
-        _done.Stop();
-        _running = false;
-        _remaining = Length;
-        Desk.Notify("IconTimer", Desk.L("Süre doldu", "Time is up", "انتهى الوقت"));
-        if (Host.IsLive) Tick();
-    }
+    private static void Ring() => Desk.Notify("IconTimer", Desk.L("Süre doldu", "Time is up", "انتهى الوقت"));
 
     public override void AddMenuItems(ItemsControl menu)
     {
@@ -523,11 +494,8 @@ internal sealed class TimerWidget : DeskWidget
         menu.Items.Add(length);
     }
 
-    public override void Dispose()
-    {
-        _done.Stop();
-        base.Dispose();
-    }
+    /// <summary>Taking the widget off the desktop stops its countdown; a window that Windows dropped and that opens again does not.</summary>
+    public override void Removed() => Countdowns.Find(CountdownId)?.Reset();
 }
 
 /// <summary>Stopwatch with tenths of a second.</summary>

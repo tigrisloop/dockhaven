@@ -2078,5 +2078,13 @@
  "SetPage_WhatsNew": "Co nowego i wycieczka",
  "SetPage_QuickNote": "Kącik szybkich notatek",
  "SetPage_ThemeGallery": "Galeria tematyczna",
- "SettingsKindDockhaven": "ustawienie Dockhaven."
+ "SettingsKindDockhaven": "ustawienie Dockhaven.",
+ "UnitsAuto": "Automatyczny (zgodnie z regionem Windows)",
+ "UnitsCelsius": "Celsjusza (°C)",
+ "UnitsFahrenheit": "Fahrenheita (°F)",
+ "UnitsHelp": "Używany wszędzie: widżety pogodowe, tryb gotowości i szybkie wyszukiwanie.",
+ "LiveActivitiesPaused": "{0} wstrzymane, {1} pozostawione",
+ "LiveActivitiesEnded": "{0} zakończyło się",
+ "LiveActivitiesMore": "{0} więcej",
+ "LiveActivitiesKeysHelp": "Aby używać go z klawiaturą, naciśnij {0}, a następnie I. Tab przesuwa się pomiędzy kartami i przyciskami, a Esc cofa."
 }

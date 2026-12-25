@@ -131,6 +131,7 @@ internal sealed class DeskWidgetManager : IDisposable
     {
         _layout.Items.Remove(window.Item);
         _windows.Remove(window);
+        window.Widget.Removed();
         window.ClosingByManager = true;
         window.Close();
         Save();
@@ -166,7 +167,7 @@ internal sealed class DeskWidgetManager : IDisposable
 
     public void SettingsChanged()
     {
-        WeatherHub.Instance.CityMayHaveChanged();
+        WeatherHub.Instance.SettingsMayHaveChanged();
         CalendarHub.Instance.UrlMayHaveChanged();
         foreach (var window in _windows) window.Widget.SettingsChanged();
         _gallery?.SettingsChanged();

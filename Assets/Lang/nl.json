@@ -2049,5 +2049,13 @@
  "SetPage_WhatsNew": "Wat is er nieuw en rondleiding",
  "SetPage_QuickNote": "Snelle notitiehoek",
  "SetPage_ThemeGallery": "Themagalerij",
- "SettingsKindDockhaven": "Dockhaven instelling"
+ "SettingsKindDockhaven": "Dockhaven instelling",
+ "UnitsAuto": "Automatisch (volg de Windows-regio)",
+ "UnitsCelsius": "Celsius (°C)",
+ "UnitsFahrenheit": "Fahrenheit (°F)",
+ "UnitsHelp": "Overal gebruikt: de weerwidgets, Stand-by en Snel zoeken.",
+ "LiveActivitiesPaused": "{0} pauzeerde, {1} ging weg",
+ "LiveActivitiesEnded": "{0} is geëindigd",
+ "LiveActivitiesMore": "{0} meer",
+ "LiveActivitiesKeysHelp": "Om het met het toetsenbord te gebruiken, drukt u op {0} en vervolgens op I. Tab beweegt tussen de kaarten en knoppen en Esc gaat terug."
 }

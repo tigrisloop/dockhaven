@@ -257,6 +257,8 @@ public partial class App : Application
             GenieRecovery.RecoverAfterCrash();
             Services.WindowMover.Shared.RecoverAfterCrash();
             _startKey = BindStartKey();
+            // With Windows' own Start chosen there is no keyboard hook for it.
+            FeaturePreferences.Changed += (_, _) => _startKey?.Listen(!FeaturePreferences.Current.UseWindowsStart);
         }
         Placement.Initialize();
         SystemEvents.DisplaySettingsChanged += DisplayChanged;
@@ -324,7 +326,7 @@ public partial class App : Application
     {
         var preferences = FeaturePreferences;
         return new(Dispatcher, () => !_exiting && !preferences.Current.UseWindowsStart &&
-            (_featureDock is not null || _docks.Count > 0), OpenKeyboardStart);
+            (_featureDock is not null || _docks.Count > 0), OpenKeyboardStart, on: !preferences.Current.UseWindowsStart);
     }
 
     private void OpenKeyboardStart()

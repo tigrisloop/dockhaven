@@ -7,6 +7,7 @@ Dockhaven names its controls for screen readers (Windows Narrator, NVDA, JAWS) a
 | Area | What a screen reader reads | Keyboard |
 |---|---|---|
 | Dock | Each pin, running app and button by its name (existing) | `Alt+Shift+D` puts the keys on the dock; arrows or Tab move, Enter or Space opens, the menu key opens the menu, Esc goes back |
+| Top island and its live cards (when switched on) | The bell and player buttons and the volume by name; each card by its title and time left; new, changed and ended cards are announced without interrupting | `Alt+Shift+D`, then I on a dock item; Tab moves between cards and buttons, Esc goes back |
 | Widgets (about 30 tiles) | The tile's name ("Clock", "File Shelf"…); icon-only buttons by their tooltip; boxes by their tooltip or hint | Tab reaches tiles and buttons; Enter or Space on a clickable tile does what a click does |
 | Widget cards (popups) | Every button, box and tile in the card, named when the card opens | Tab, Enter, Space |
 | Volume slider (Quick controls) | "Volume" with the percent | Arrow keys change it in 2% steps |

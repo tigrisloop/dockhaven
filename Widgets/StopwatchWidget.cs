@@ -11,13 +11,14 @@ namespace Dockhaven.Widgets;
 /// <summary>
 /// Stopwatch and countdown in one tile: the tile shows whichever runs, with start/pause and reset; the card picks
 /// stopwatch or a countdown length. A finished countdown chimes and shows a message at the top of the screen.
-/// The display ticks only while something runs and the widget is on screen.
+/// The countdown's end lives in <see cref="Countdowns"/>; the display ticks only while something runs and the widget is on screen.
 /// </summary>
 public sealed class StopwatchWidget : DockWidget
 {
-    private static readonly int[] Countdowns = [1, 3, 5, 10, 15, 30, 45, 60];
+    private static readonly int[] CountdownMinutes = [1, 3, 5, 10, 15, 30, 45, 60];
     private static readonly System.Windows.Media.Brush Accent = Ui.Solid("#FF0A84FF");
     private static readonly System.Windows.Media.Brush CountAccent = Ui.Solid("#FFFF9F0A");
+    private const string CountdownId = "dock";
 
     private readonly Button _tile;
     private readonly WidgetPopup _popup;
@@ -26,10 +27,10 @@ public sealed class StopwatchWidget : DockWidget
     private readonly ContentControl _playIcon = new() { Focusable = false };
     private readonly Button _reset;
     private readonly DispatcherTimer _tick = new(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(100) };
-    private readonly DispatcherTimer _alarm = new(DispatcherPriority.Normal);
     private readonly Stopwatch _watch = new();
     private TimeSpan? _countdown; // null: stopwatch mode
     private bool _live = true;
+    private readonly Action _changed;
 
     public StopwatchWidget()
     {
@@ -56,8 +57,15 @@ public sealed class StopwatchWidget : DockWidget
         _tile = Ui.Tile(row, (_, _) => Toggle(), 10);
         _popup = new WidgetPopup(_tile);
         _tick.Tick += (_, _) => Render();
-        _alarm.Tick += (_, _) => Finished();
         UiText.Current.PropertyChanged += (_, _) => Render();
+        _countdown = Countdowns.Find(CountdownId)?.Length; // one that still runs from before
+        _changed = () =>
+        {
+            UpdateTicking();
+            Render();
+        };
+        Countdowns.Changed += _changed; // it can also be paused or reset in the island
+        UpdateTicking();
         Render();
     }
 
@@ -67,6 +75,12 @@ public sealed class StopwatchWidget : DockWidget
     public override void ClosePopup() => _popup.Close();
     public override void Stop() => _popup.Close();
 
+    public override void Dispose()
+    {
+        Countdowns.Changed -= _changed;
+        base.Dispose();
+    }
+
     public override void SetLive(bool live)
     {
         _live = live;
@@ -74,22 +88,24 @@ public sealed class StopwatchWidget : DockWidget
         Render();
     }
 
-    private TimeSpan Shown => _countdown is { } length ? (length - _watch.Elapsed) is var left && left > TimeSpan.Zero ? left : TimeSpan.Zero : _watch.Elapsed;
+    private Countdown? Timer => _countdown is { } length ? Countdowns.Get(CountdownId, length, Ring) : null;
+
+    private TimeSpan Shown => Timer?.Remaining ?? _watch.Elapsed;
+
+    private bool Running => Timer?.Running ?? _watch.IsRunning;
 
     private void StartPause()
     {
-        if (_watch.IsRunning) _watch.Stop();
-        else
-        {
-            if (_countdown is not null && Shown <= TimeSpan.Zero) _watch.Reset();
-            _watch.Start();
-        }
+        if (Timer is { } timer) timer.Toggle();
+        else if (_watch.IsRunning) _watch.Stop();
+        else _watch.Start();
         UpdateTicking();
         Render();
     }
 
     private void Reset()
     {
+        Timer?.Reset();
         _watch.Reset();
         UpdateTicking();
         Render();
@@ -97,25 +113,13 @@ public sealed class StopwatchWidget : DockWidget
 
     private void UpdateTicking()
     {
-        // The countdown's end is a single timer, so it fires while the dock is hidden; the display ticks only when seen.
-        _alarm.Stop();
-        if (_watch.IsRunning && _countdown is not null && Shown > TimeSpan.Zero)
-        {
-            _alarm.Interval = Shown;
-            _alarm.Start();
-        }
         _tick.Interval = TimeSpan.FromMilliseconds(_countdown is null ? 100 : 250);
-        if (_watch.IsRunning && _live) _tick.Start();
+        if (Running && _live) _tick.Start();
         else _tick.Stop();
     }
 
-    private void Finished()
+    private static void Ring()
     {
-        _alarm.Stop();
-        _watch.Stop();
-        _watch.Reset();
-        UpdateTicking();
-        Render();
         SystemSounds.Exclamation.Play();
         Ui.ShowHud("IconTimer", UiText.Get("StopwatchDone"));
     }
@@ -133,10 +137,11 @@ public sealed class StopwatchWidget : DockWidget
         }
         _label.Text = _countdown is { } length ? UiText.Format("StopwatchCountdownLabel", (int)length.TotalMinutes) : UiText.Get("StopwatchLabel");
         var accent = _countdown is null ? Accent : CountAccent;
-        if (_watch.IsRunning) _time.Foreground = accent;
+        var running = Running;
+        if (running) _time.Foreground = accent;
         else _time.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
-        _playIcon.Content = Ui.Glyph(_watch.IsRunning ? "GlyphPause" : "GlyphPlay", 12, _watch.IsRunning ? accent : null);
-        _reset.Visibility = _watch.Elapsed > TimeSpan.Zero ? Visibility.Visible : Visibility.Collapsed;
+        _playIcon.Content = Ui.Glyph(running ? "GlyphPause" : "GlyphPlay", 12, running ? accent : null);
+        _reset.Visibility = (Timer?.Started ?? _watch.Elapsed > TimeSpan.Zero) ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void Toggle()
@@ -156,7 +161,7 @@ public sealed class StopwatchWidget : DockWidget
         hint.Margin = new Thickness(0, 12, 0, 6);
         root.Children.Add(hint);
         var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 4, Margin = new Thickness(-2, 0, -2, 0) };
-        foreach (var minutes in Countdowns)
+        foreach (var minutes in CountdownMinutes)
         {
             var button = Ui.Pill(UiText.Format("FocusMinutes", minutes), (_, _) => Choose(TimeSpan.FromMinutes(minutes)));
             button.Margin = new Thickness(2);
@@ -171,9 +176,10 @@ public sealed class StopwatchWidget : DockWidget
     /// <summary>Switches to the stopwatch (null) or a countdown of the given length; a countdown starts at once.</summary>
     private void Choose(TimeSpan? countdown)
     {
+        Countdowns.Find(CountdownId)?.Reset();
         _countdown = countdown;
         _watch.Reset();
-        if (countdown is not null) _watch.Start();
+        Timer?.Start();
         UpdateTicking();
         Render();
         _popup.Close();
