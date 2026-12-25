@@ -210,6 +210,7 @@ internal sealed partial class DockWindow
 
     internal void OpenStart(bool dockhaven = false)
     {
+        using var busy = UiWatchdog.Doing(UiWork.StartMenu);
         var settings = _app.FeaturePreferences.Current with { DockGlass = Prefs.Glass };
         if (App.OpensWindowsStart(settings, dockhaven))
         {

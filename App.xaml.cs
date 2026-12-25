@@ -160,6 +160,7 @@ public partial class App : Application
             return;
         }
         _smokeReport = e.Args is ["--check", var output] ? output : null;
+        using var starting = Services.UiWatchdog.Doing(Services.UiWork.Start);
         if (!Smoke)
         {
             var migrating = AppInstallation.IsInstalled && e.Args is ["--restart", InnoMigration.RestartSwitch, var attemptId] &&
@@ -190,6 +191,7 @@ public partial class App : Application
                 (_, _) => Dispatcher.BeginInvoke(() => ExitDock("Dockhaven Recovery asked it to close",
                     "Dockhaven Recovery (its button, or an uninstaller, installer or script running it with --restore-taskbar)")), null, Timeout.Infinite, false);
             StartExitRecord();
+            Services.UiWatchdog.Start(Dispatcher);
             Prefs = Preferences.Read();
             TaskbarReplacementSession.RestoreAfterCrash();
             AppDomain.CurrentDomain.UnhandledException += (_, args) =>
@@ -410,6 +412,7 @@ public partial class App : Application
 
     private void ApplyOptions()
     {
+        using var busy = UiWatchdog.Doing(UiWork.Options);
         SyncUpdateSchedule();
         SyncUsbToasts();
         if (_featureDock is null)
@@ -424,6 +427,7 @@ public partial class App : Application
     /// <summary>Opens Settings; with <paramref name="feature"/> (a <see cref="FeaturePage"/> id) at that feature's place.</summary>
     internal void ShowSettings(string? feature = null)
     {
+        using var busy = UiWatchdog.Doing(UiWork.Settings);
         // One settings window: the full one whenever the full dock is running.
         if (FeatureDock is { } dock) { dock.OpenFeatureSettings(feature); return; }
         if (_settings is null)
@@ -456,6 +460,7 @@ public partial class App : Application
 
     private void SyncDisplays()
     {
+        using var busy = UiWatchdog.Doing(UiWork.Docks);
         var displays = Displays.Read();
         SyncFeatureDock();
         var desired = Displays.Select(displays, Prefs.Screen);

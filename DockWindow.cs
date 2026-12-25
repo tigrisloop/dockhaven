@@ -274,6 +274,7 @@ internal sealed partial class DockWindow : Window
 
     internal void RefreshItems()
     {
+        using var busy = UiWatchdog.Doing(UiWork.DockItems);
         var entries = DockPins.Select(p => (App: p, Pinned: true));
         if (Prefs.RunningApps && Profile?.PinsOnly != true)
             entries = entries.Concat(_app.Tracker.Snapshot

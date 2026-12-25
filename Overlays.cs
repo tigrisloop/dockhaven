@@ -232,6 +232,7 @@ public sealed class QuickSearchWindow : OverlayWindow
         // Read before anything of ours comes up.
         var before = NativeWindowTracker.GetForegroundApplicationWindow();
         if (CloseIfOpen<QuickSearchWindow>()) return;
+        using var busy = UiWatchdog.Doing(UiWork.Search);
         new QuickSearchWindow { WindowBefore = before }.Present();
     }
 
