@@ -530,6 +530,7 @@ internal static class Ui
 #if DEBUG
         if (WidgetPopup.Rehearsal is not null) return; // a snapshot run never opens anything on the user's screen
 #endif
+        using var busy = Dockhaven.Services.UiWatchdog.DoingHere(Dockhaven.Services.UiWork.Launch);
         try
         {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(target) { UseShellExecute = true })?.Dispose();

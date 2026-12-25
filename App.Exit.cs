@@ -39,6 +39,7 @@ public partial class App
     /// </summary>
     private void EndSession(long flags)
     {
+        using var busy = UiWatchdog.Doing(UiWork.Exit);
         _exiting = _sessionOver = true;
         LogSessionEnd((flags & SessionEndWatch.Logoff) != 0 ? ReasonSessionEnding.Logoff : ReasonSessionEnding.Shutdown, flags);
         try

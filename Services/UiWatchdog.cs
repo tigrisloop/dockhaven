@@ -7,7 +7,8 @@ namespace Dockhaven.Services;
 
 /// <summary>
 /// What the window thread is working on. A fixed list on purpose: these words go into the log and into the public issue
-/// draft, so no window title, file name, address or typed text can ever be one.
+/// draft, so no window title, file name, address or typed text can ever be one. Start is not noted any more (the watchdog
+/// begins after it); the name stays so that older log lines still read.
 /// </summary>
 internal enum UiWork
 {
@@ -37,6 +38,12 @@ internal sealed partial class UiWatchdog
         _doing = work;
         return new(before);
     }
+
+    /// <summary>Whether this is the window thread. A test hands in its own answer: the test application's thread is gone.</summary>
+    internal static Func<bool> OnWindowThread = () => System.Windows.Application.Current?.Dispatcher.CheckAccess() == true;
+
+    /// <summary><see cref="Doing"/> for a shared helper that a worker thread could call as well: there it notes nothing.</summary>
+    internal static Scope? DoingHere(UiWork work) => OnWindowThread() ? Doing(work) : null;
 
     internal readonly struct Scope(UiWork before) : IDisposable
     {
@@ -75,7 +82,7 @@ internal sealed partial class UiWatchdog
         }
         SessionPause.Changed += Follow;
         Follow();
-        new Thread(() =>
+        var thread = new Thread(() =>
         {
             while (!dispatcher.HasShutdownStarted)
             {
@@ -83,7 +90,9 @@ internal sealed partial class UiWatchdog
                 watchdog._awake.Wait(); // locked or dark: the thread sleeps here and nothing wakes it
                 if (!dispatcher.HasShutdownStarted) watchdog.Check();
             }
-        }) { IsBackground = true, Name = "Dockhaven UI watchdog" }.Start();
+        }) { IsBackground = true, Name = "Dockhaven UI watchdog" };
+        // The first check waits until the window thread is idle: a slow start is not a hang, and it cannot answer before then.
+        dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => thread.Start());
     }
 
     internal void Check()
@@ -117,20 +126,27 @@ internal sealed partial class UiWatchdog
     [GeneratedRegex(@"^(\d{4}-\d{2}-\d{2}) \S+ UI hang: the window thread ran nothing for 1 s while: ([A-Za-z]+)$")]
     private static partial Regex Logged();
 
-    /// <summary>The last hang in the log, as "work, date". Nothing else of the log comes out: this goes into a public draft.</summary>
+    /// <summary>
+    /// The last hang in the log, as "work, date". A hang at the start or the exit is named only when the log holds no
+    /// other. Nothing else of the log comes out: this goes into a public draft.
+    /// </summary>
     internal static string? LastHang(string log)
     {
-        foreach (var path in new[] { log, log + ".old" })
+        Match? any = null, work = null;
+        foreach (var path in new[] { log + ".old", log }) // oldest first
         {
             try
             {
                 if (!File.Exists(path)) continue;
-                var last = File.ReadLines(path).Select(line => Logged().Match(line))
-                    .LastOrDefault(match => match.Success && Enum.GetNames<UiWork>().Contains(match.Groups[2].Value));
-                if (last is not null) return $"{last.Groups[2].Value}, {last.Groups[1].Value}";
+                foreach (var match in File.ReadLines(path).Select(line => Logged().Match(line)))
+                {
+                    if (!match.Success || !Enum.GetNames<UiWork>().Contains(match.Groups[2].Value)) continue;
+                    any = match;
+                    if (match.Groups[2].Value is not (nameof(UiWork.Start) or nameof(UiWork.Exit))) work = match;
+                }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
-        return null;
+        return (work ?? any) is { } last ? $"{last.Groups[2].Value}, {last.Groups[1].Value}" : null;
     }
 }

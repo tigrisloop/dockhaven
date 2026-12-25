@@ -462,6 +462,7 @@ internal sealed partial class DockWindow : Window
 
     private void InvokeApp(Pin pin)
     {
+        using var busy = UiWatchdog.Doing(UiWork.Launch);
         var foreground = _pressedForeground;
         _pressedForeground = 0;
         var windows = Windows(pin).ToArray();

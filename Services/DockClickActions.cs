@@ -52,6 +52,7 @@ internal static class DockClickActions
 
     private static void NewWindow(App app, string target, string? arguments, int before, Func<IReadOnlyList<nint>> windows, Action<string> note)
     {
+        using var busy = UiWatchdog.Doing(UiWork.Launch);
         if (!ShortcutPolicy.Allowed(target)) { note(UiText.Get("ClickNotAllowed")); return; }
         try
         {

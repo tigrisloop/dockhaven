@@ -31,6 +31,7 @@ public sealed record InstalledApp(string Name, string Id, string? Target = null,
 
     internal static void LaunchShellTarget(string target)
     {
+        using var busy = UiWatchdog.DoingHere(UiWork.Launch);
         // Widgets and lists hand over ids straight from a settings file, so the check is made here too.
         if (IsShellTarget(target)) Process.Start(new ProcessStartInfo("explorer.exe", target) { UseShellExecute = true })?.Dispose();
     }

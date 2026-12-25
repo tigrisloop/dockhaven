@@ -160,7 +160,6 @@ public partial class App : Application
             return;
         }
         _smokeReport = e.Args is ["--check", var output] ? output : null;
-        using var starting = Services.UiWatchdog.Doing(Services.UiWork.Start);
         if (!Smoke)
         {
             var migrating = AppInstallation.IsInstalled && e.Args is ["--restart", InnoMigration.RestartSwitch, var attemptId] &&
@@ -191,7 +190,6 @@ public partial class App : Application
                 (_, _) => Dispatcher.BeginInvoke(() => ExitDock("Dockhaven Recovery asked it to close",
                     "Dockhaven Recovery (its button, or an uninstaller, installer or script running it with --restore-taskbar)")), null, Timeout.Infinite, false);
             StartExitRecord();
-            Services.UiWatchdog.Start(Dispatcher);
             Prefs = Preferences.Read();
             TaskbarReplacementSession.RestoreAfterCrash();
             AppDomain.CurrentDomain.UnhandledException += (_, args) =>
@@ -274,6 +272,7 @@ public partial class App : Application
                 _ = Dispatcher.InvokeAsync(FinishInnoMigrationAsync, DispatcherPriority.ApplicationIdle);
         }
         _cardErrors.Started = true;
+        if (!Smoke) Services.UiWatchdog.Start(Dispatcher); // last: the start itself is not watched
     }
 
     private static bool SignalMigrationReady(EventWaitHandle ready)
@@ -494,6 +493,7 @@ public partial class App : Application
     /// <summary>WPF's own path, at the question and not at the end. The dock only takes it when <see cref="SessionEndWatch"/> found no window.</summary>
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
     {
+        using var busy = UiWatchdog.Doing(UiWork.Exit);
         _exiting = _sessionAsked = true;
         LogSessionEnd(e.ReasonSessionEnding);
         _featureDock?.RestoreWindowsTaskbar(); // first: Windows may end the program while the memo is still being written
@@ -503,6 +503,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        using var busy = UiWatchdog.Doing(UiWork.Exit);
         LogExit(e.ApplicationExitCode);
         Services.WindowMover.PutBackOnExit(_sessionOver || _sessionAsked);
         _sessionEnd?.Dispose();

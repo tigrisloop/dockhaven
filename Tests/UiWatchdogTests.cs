@@ -1,6 +1,9 @@
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
 using Dockhaven.Services;
@@ -242,6 +245,129 @@ public class UiWatchdogTests(ITestOutputHelper output)
                 .Invoke(null, [nint.Zero, 0x0218, (nint)0x8013, data, false]);
         }
         finally { Marshal.FreeHGlobal(data); }
+    }
+
+    [Fact]
+    public void The_start_is_not_counted()
+    {
+        var (thread, dispatcher) = WindowThread();
+        var lines = new List<string>();
+        // What App.OnStartup is: one long piece of work on the window thread that the watchdog is started from.
+        dispatcher.Invoke(() =>
+        {
+            UiWatchdog.Start(dispatcher, line => { lock (lines) lines.Add(line); });
+            Thread.Sleep(2500);
+        });
+        Thread.Sleep(600);
+        lock (lines) Assert.Empty(lines);
+
+        dispatcher.Invoke(() =>
+        {
+            using var doing = UiWatchdog.Doing(UiWork.Search);
+            Thread.Sleep(2500);
+        });
+        lock (lines) Assert.Contains("Search", Assert.Single(lines));
+
+        dispatcher.InvokeShutdown();
+        thread.Join();
+    }
+
+    [Fact]
+    public void The_draft_names_real_work_before_a_start_or_an_exit()
+    {
+        var folder = Directory.CreateTempSubdirectory().FullName;
+        var log = Path.Combine(folder, "app.log");
+        try
+        {
+            File.WriteAllLines(log,
+            [
+                "2026-03-01 10:00:00 " + UiWatchdog.Line(UiWork.Settings),
+                "2026-03-02 10:00:00 " + UiWatchdog.Line(UiWork.Start),
+                "2026-03-03 10:00:00 " + UiWatchdog.Line(UiWork.Exit),
+            ]);
+            Assert.Equal("Settings, 2026-03-01", UiWatchdog.LastHang(log));
+
+            File.WriteAllLines(log, ["2026-03-02 10:00:00 " + UiWatchdog.Line(UiWork.Start)]);
+            File.WriteAllLines(log + ".old", ["2026-02-01 10:00:00 " + UiWatchdog.Line(UiWork.Search)]);
+            Assert.Equal("Search, 2026-02-01", UiWatchdog.LastHang(log));
+
+            File.WriteAllLines(log + ".old", ["2026-02-01 10:00:00 " + UiWatchdog.Line(UiWork.Exit)]);
+            Assert.Equal("Start, 2026-03-02", UiWatchdog.LastHang(log));
+        }
+        finally
+        {
+            File.Delete(log);
+            File.Delete(log + ".old");
+            Directory.Delete(folder);
+        }
+    }
+
+    [Fact]
+    public void The_date_in_the_log_does_not_follow_the_region()
+    {
+        var before = CultureInfo.CurrentCulture;
+        var mark = Guid.NewGuid().ToString("N");
+        var from = DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("ar-SA"); // Um Al Qura calendar: the year is 14xx
+            AppLog.Write(mark);
+        }
+        finally { CultureInfo.CurrentCulture = before; }
+        var to = DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var line = File.ReadAllLines(Path.Combine(Dockhaven.App.DataDirectory, "app.log")).Single(l => l.Contains(mark));
+        Assert.Contains(line[..10], new[] { from, to });
+    }
+
+    [Fact]
+    public void Opening_something_is_noted_as_a_launch_on_the_window_thread_only()
+    {
+        var missing = Path.Combine(Path.GetTempPath(), "dockhaven-no-such-" + Guid.NewGuid().ToString("N") + ".exe");
+        var me = Environment.CurrentManagedThreadId;
+        var during = new List<UiWork>();
+        // Windows refuses a file that is not there: the label in force at that moment is read, and nothing is opened.
+        void Look(object? sender, FirstChanceExceptionEventArgs e)
+        {
+            if (e.Exception is Win32Exception && Environment.CurrentManagedThreadId == me) during.Add(UiWatchdog.Current);
+        }
+        var real = UiWatchdog.OnWindowThread;
+        AppDomain.CurrentDomain.FirstChanceException += Look;
+        try
+        {
+            Dockhaven.Widgets.Ui.Open(missing); // not the window thread
+            Assert.Equal(UiWork.Unnoted, Assert.Single(during));
+
+            during.Clear();
+            UiWatchdog.OnWindowThread = () => true;
+            Dockhaven.Widgets.Ui.Open(missing);
+            Assert.Equal(UiWork.Launch, Assert.Single(during));
+            Assert.Equal(UiWork.Unnoted, UiWatchdog.Current);
+        }
+        finally
+        {
+            UiWatchdog.OnWindowThread = real;
+            AppDomain.CurrentDomain.FirstChanceException -= Look;
+        }
+    }
+
+    /// <summary>These cannot be run in a test (they start programs or end the dock), so their first line is read instead.</summary>
+    [Theory]
+    [InlineData(@"Services\AppCatalog.cs", "static void LaunchShellTarget(string target)", "DoingHere(UiWork.Launch)")]
+    [InlineData(@"DockWindow.Actions.cs", "private void Launch(string target)", "Doing(UiWork.Launch)")]
+    [InlineData(@"DockWindow.cs", "private void InvokeApp(Pin pin)", "Doing(UiWork.Launch)")]
+    [InlineData(@"Services\DockClickActions.cs", "private static void NewWindow(", "Doing(UiWork.Launch)")]
+    [InlineData(@"App.Exit.cs", "private void EndSession(long flags)", "Doing(UiWork.Exit)")]
+    [InlineData(@"App.xaml.cs", "protected override void OnSessionEnding(", "Doing(UiWork.Exit)")]
+    [InlineData(@"App.xaml.cs", "protected override void OnExit(", "Doing(UiWork.Exit)")]
+    public void Work_that_can_hold_the_window_thread_starts_with_its_label(string file, string method, string label)
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "Dockhaven.csproj"))) root = Path.GetDirectoryName(root)!;
+        var source = File.ReadAllText(Path.Combine(root, file));
+        var at = source.IndexOf(method, StringComparison.Ordinal);
+        Assert.True(at >= 0, method + " is gone from " + file);
+        var body = source[(source.IndexOf('{', at) + 1)..].TrimStart();
+        Assert.StartsWith($"using var busy = UiWatchdog.{label};", body);
     }
 
     [Fact]

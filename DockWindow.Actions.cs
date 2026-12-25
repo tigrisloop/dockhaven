@@ -196,6 +196,7 @@ internal sealed partial class DockWindow
 
     private void Launch(string target)
     {
+        using var busy = UiWatchdog.Doing(UiWork.Launch);
         if (!ShortcutPolicy.Allowed(target)) return;
         try
         {
