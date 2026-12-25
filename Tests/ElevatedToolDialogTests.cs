@@ -25,4 +25,21 @@ public sealed class ElevatedToolDialogTests
         Assert.False(buttons[0].IsDefault);
         Assert.True(buttons[1].IsDefault && buttons[1].IsCancel);
     });
+
+    // Without the marks, two Arabic parts of a key swap places on screen and the person agrees to another path.
+    [Fact]
+    public void ArabicPartsOfAPathKeepTheirOrderOnScreen() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        const string command = @"C:\Windows\System32\reg.exe delete HKLM\SOFTWARE\شركة\تطبيق /f";
+
+        var (_, box) = GlassDialog.BuildCommand("Title", "Message", command, "Continue", "Cancel");
+
+        box.Measure(new Size(900, 200));
+        box.Arrange(new Rect(0, 0, 900, 200));
+        box.UpdateLayout();
+        Assert.True(box.GetRectFromCharacterIndex(box.Text.IndexOf("شركة")).Left < box.GetRectFromCharacterIndex(box.Text.IndexOf("تطبيق")).Left);
+        Assert.Equal(command, System.Windows.Automation.AutomationProperties.GetName(box));
+        Assert.Equal(command, box.Text.Replace("\u200E", ""));
+    });
 }

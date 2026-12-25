@@ -69,9 +69,11 @@ internal sealed class GlassDialog : Window
         var dialog = new GlassDialog(title, message, false, yes, no);
         var panel = (StackPanel)dialog.Content;
         // Left to right in every language: a path read right to left is not the path. A text box, so it can be selected and copied.
+        // Two Arabic or Hebrew parts of a path would still swap places; a left-to-right mark after each backslash keeps them in order.
+        var shown = command.Any(c => c >= '\u0590') ? command.Replace("\\", "\\\u200E") : command;
         var box = new TextBox
         {
-            Text = command, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FlowDirection = FlowDirection.LeftToRight,
+            Text = shown, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FlowDirection = FlowDirection.LeftToRight,
             FontFamily = new System.Windows.Media.FontFamily("Consolas"), Margin = new(0, -8, 0, 22)
         };
         AutomationProperties.SetName(box, command);

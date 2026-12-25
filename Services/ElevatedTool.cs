@@ -21,7 +21,8 @@ internal static partial class ElevatedTool
     private const int Cancelled = 1223; // ERROR_CANCELLED: the person said no to Windows' prompt
 
     // Keys below HKLM\SOFTWARE that many programs and Windows share: never removed as a whole.
-    private static readonly string[] SharedKeys = ["Microsoft", "Classes", "Policies", "Clients", "RegisteredApplications", "ODBC", "WOW6432Node", "WowAA32Node"];
+    private static readonly string[] SharedKeys = ["Microsoft", "Classes", "Policies", "Clients", "RegisteredApplications", "ODBC", "WOW6432Node", "WowAA32Node",
+        "Khronos", "OpenSSH", "Setup", "DefaultUserEnvironment", "SyncIntegrationClients", "IM Providers", "MozillaPlugins", "dotnet"];
 
     /// <summary>How the tool would be started, or null when the program or the arguments are not on the list.</summary>
     internal static ProcessStartInfo? StartInfo(string tool, IReadOnlyList<string> arguments)
@@ -102,10 +103,10 @@ internal static partial class ElevatedTool
 
     private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
-    // No quote, so quoting cannot be broken out of; nothing invisible, so the person reads what will run.
+    // No quote, so quoting cannot be broken out of; nothing invisible and no space but the ordinary one, so the person reads what will run.
     private static bool Plain(string text, int longest) => text.Length > 0 && text.Length <= longest && !text.Contains('"')
-        && !text.EnumerateRunes().Any(r => r == Rune.ReplacementChar || Rune.GetUnicodeCategory(r) is UnicodeCategory.Control
-            or UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator);
+        && !text.EnumerateRunes().Any(r => r == Rune.ReplacementChar || r.Value != ' ' && Rune.GetUnicodeCategory(r) is UnicodeCategory.Control
+            or UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator or UnicodeCategory.SpaceSeparator);
 
     private static bool Part(string part) => part.Length is > 0 and <= 255 && part == part.Trim() && part is not ("." or "..")
         && part.IndexOfAny(['*', '?']) < 0;
