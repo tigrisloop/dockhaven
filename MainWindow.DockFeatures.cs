@@ -33,6 +33,8 @@ public partial class MainWindow
         if (_source is null) return;
         ApplyDockEffects();
         if (_dockGlassHooked) RefreshDockGlass();
+        // A window that closed meanwhile was not looked at (DockAutoHideController.QueueCheck), and it sends nothing more.
+        if (!SessionPause.Paused) _autoHideController?.CheckWindows();
     });
 
     private void ApplyDockEffects() => ApplyDockEffects(SystemParameters.ClientAreaAnimation);

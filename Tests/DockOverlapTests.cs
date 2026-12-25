@@ -66,8 +66,6 @@ public class DockOverlapTests
     }
 
     [Theory]
-    [InlineData("Progman", 0)]
-    [InlineData("WorkerW", 0)]
     [InlineData("Shell_TrayWnd", Topmost)]
     [InlineData("Shell_SecondaryTrayWnd", Topmost)]
     [InlineData("Overlay", Topmost | Transparent)]      // drawn over the screen, clicks go through
@@ -77,6 +75,17 @@ public class DockOverlapTests
         var above = Window(1, Whole, style: style, kind: kind);
         Assert.Equal((false, (nint)2), DockOverlap.Find([above, Window(2, Clear)], Place));
         Assert.Equal((true, (nint)9), DockOverlap.Find([above, Maximized], Place));
+    }
+
+    // Win+D raises the desktop above the windows it cannot minimize; Progman spans all displays, so it may count to another one.
+    [Theory]
+    [InlineData("Progman", true)]
+    [InlineData("Progman", false)]
+    [InlineData("WorkerW", true)]
+    public void TheDesktopOnTopHidesWhatIsBelowIt(string kind, bool here)
+    {
+        Assert.Equal((false, (nint)0), DockOverlap.Find([Window(1, Whole, here: here, kind: kind), Maximized], Place));
+        Assert.Equal((true, (nint)9), DockOverlap.Find([Window(1, new(-1920, 0, 1920, 1080), here: false, kind: kind), Maximized], Place));
     }
 
     [Fact]

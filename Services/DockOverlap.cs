@@ -25,6 +25,9 @@ internal static class DockOverlap
     {
         foreach (var window in fromTop)
         {
+            // The desktop is the lowest window, and after Win+D it lies above what could not be minimized: nothing below it is seen.
+            // It spans every display, so it is asked before the display.
+            if (window.Class is "Progman" or "WorkerW" && ScreenGlass.Meet(window.Bounds, dockPlace)) return (false, 0);
             // Overlays that clicks go through, or that never become the window in front, lie over the whole screen on many PCs.
             if (window.Own || !window.OnDockDisplay || window.Bounds.Width <= 0 || window.Bounds.Height <= 0
                 || (window.ExStyle & (ClickThrough | NeverActivates)) != 0
