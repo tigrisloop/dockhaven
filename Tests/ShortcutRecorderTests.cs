@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Automation.Provider;
 using Dockhaven.Models;
 using Dockhaven.Services;
 
@@ -168,8 +169,20 @@ public class ShortcutRecorderTests
         var row = page.Row("quiet");
         Assert.False(row.SwitchBox!.IsChecked);
         row.SwitchBox.IsChecked = true;
-        row.SwitchBox.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         Assert.True(page.Settings.QuietHotkey);
         Assert.Contains(page.Held.Values, chord => chord.ToString() == "Alt+Shift+Q");
+    });
+
+    /// <summary>Narrator flips a switch through UI Automation, which checks it without a click.</summary>
+    [Fact]
+    public void AScreenReaderCanFlipTheSwitchToo() => Sta.Run(() =>
+    {
+        var page = new Page();
+        var row = page.Row("quiet");
+        var peer = (IToggleProvider)new System.Windows.Automation.Peers.CheckBoxAutomationPeer(row.SwitchBox!);
+        peer.Toggle();
+        Assert.True(page.Settings.QuietHotkey);
+        peer.Toggle();
+        Assert.False(page.Settings.QuietHotkey);
     });
 }

@@ -65,8 +65,16 @@ internal sealed class ShortcutRecorderBox : StackPanel
             var spoken = $"{title}: {(toggle.Gates ? UiText.Get("HotkeysSwitchName") : label)}";
             AutomationProperties.SetName(SwitchBox, spoken);
             SwitchBox.ToolTip = spoken;
-            SwitchBox.Click += (_, _) => _save(s => toggle.Set(s, SwitchBox.IsChecked == true));
-            SwitchBox.Click += (_, _) => Refresh();
+            // Not Click: a screen reader checks the box without one. Refresh sets it to what is saved, which is no change to save.
+            RoutedEventHandler flipped = (_, _) =>
+            {
+                var on = SwitchBox.IsChecked == true;
+                if (on == toggle.Get(_settings())) return;
+                _save(s => toggle.Set(s, on));
+                Refresh();
+            };
+            SwitchBox.Checked += flipped;
+            SwitchBox.Unchecked += flipped;
             DockPanel.SetDock(SwitchBox, Dock.Right);
             line.Children.Add(SwitchBox);
             if (!toggle.Gates) name.Children.Add(new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap, FontSize = 12, Opacity = 0.7 });
@@ -89,6 +97,8 @@ internal sealed class ShortcutRecorderBox : StackPanel
         ResetButton.Click += (_, _) => { ClearQuestion(); _save(s => ShortcutActions.Reset(s, _action.Id)); Refresh(); };
         SaveButton.Click += (_, _) => { if (Pending is { } chord) Commit(chord); RecordButton.Focus(); };
         CancelButton.Click += (_, _) => { ClearQuestion(); Refresh(); RecordButton.Focus(); };
+        // The focus moves to Save while the recorded keys are still down: a held Enter must not answer the question by itself.
+        SaveButton.PreviewKeyDown += (_, e) => e.Handled = e.IsRepeat;
         RecordButton.PreviewKeyDown += (_, e) => KeyDownWhileRecording(e);
         RecordButton.PreviewKeyUp += (_, e) =>
         {
@@ -236,6 +246,6 @@ internal sealed class ShortcutRecorderBox : StackPanel
         Message.Text = text;
         Message.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         AutomationProperties.SetHelpText(RecordButton, text);
-        if (changed && text.Length > 0) UIElementAutomationPeer.FromElement(Message)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        if (changed && text.Length > 0) UIElementAutomationPeer.CreatePeerForElement(Message)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
     }
 }

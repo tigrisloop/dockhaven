@@ -301,6 +301,10 @@ public partial class App : Application
             NotificationCenter.Settings = () => FeaturePreferences.Current.WidgetOptions;
             NotificationCenter.Update = action => FeaturePreferences.Save(FeaturePreferences.Current with
                 { Widgets = action(FeaturePreferences.Current.WidgetOptions) });
+            // Control Center has a shortcut here too; without the full dock's window nobody else wires it.
+            ControlCenter.OpenAppSettings = () => ShowSettings();
+            ControlCenter.LayoutSource = () => FeaturePreferences.Current.ControlCenterLayout;
+            ControlCenter.SaveLayout = layout => FeaturePreferences.Save(FeaturePreferences.Current with { ControlCenterLayout = layout });
             feed.Start();
         }
         else StopCompactNotifications();

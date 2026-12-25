@@ -48,7 +48,7 @@ internal static class ShortcutActions
                 { Switch = new(Text("HotkeysScreenTextName"), s => s.ScreenTextHotkey, (s, on) => s with { ScreenTextHotkey = on }, true, "IconClipboard") },
             new("colorpicker", Text("HotkeysColorPickerName"), new(AltShift, 'C'), PickColor)
                 { Switch = new(Text("HotkeysColorPickerName"), s => s.ColorPickerHotkey, (s, on) => s with { ColorPickerHotkey = on }, true, "IconPipette") },
-            new("quiet", Text("QuietTitle"), new(AltShift, 'Q'), ToggleQuiet)
+            new("quiet", Text("QuietTitle"), new(AltShift, 'Q'), _ => Notifications.QuietMode.Toggle())
                 { Switch = new(Text("QuietTitle"), s => s.QuietHotkey, (s, on) => s with { QuietHotkey = on }, true, "IconMoon") },
             new("standby", Text("StandbyTitle"), new(AltShift, 'S'), _ => StandbyWindow.Toggle())
                 { Switch = new(Text("StandbyTitle"), s => s.StandbyHotkey, (s, on) => s with { StandbyHotkey = on }, true, "IconMoon") }
@@ -153,7 +153,9 @@ internal static class ShortcutActions
     private static void Save(App app, WidgetSettings widgets)
     {
         var preferences = app.FeaturePreferences;
-        if (preferences.Save(preferences.Current with { Widgets = widgets }) is { } error) AppLog.Write("Shortcut: " + error);
+        if (preferences.Save(preferences.Current with { Widgets = widgets }) is not { } error) return;
+        AppLog.Write("Shortcut: " + error);
+        Ui.ShowHud("IconKeyboard", error);
     }
 
     private static void PickColor(App app) => ColorsWidget.PickColor(hex =>
@@ -162,13 +164,6 @@ internal static class ShortcutActions
         ColorsWidget.Copy(ColorTools.Format(hex, options.ColorFormat));
         Save(app, ColorsWidget.Remember(options, hex));
     });
-
-    private static void ToggleQuiet(App app)
-    {
-        var options = app.FeaturePreferences.Current.WidgetOptions;
-        Save(app, options with { QuietMode = !options.QuietMode });
-        Ui.ShowHud("IconMoon", UiText.Get(options.QuietMode ? "QuietHudOff" : "QuietHudOn"));
-    }
 
     private static void SwitchProfile(App app, int index)
     {
