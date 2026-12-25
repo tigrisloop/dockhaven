@@ -107,7 +107,7 @@ internal static class Desk
     {
         AppLanguage.Turkish => turkish,
         AppLanguage.Arabic => arabic,
-        _ => english
+        _ => UiText.Translate(english) ?? english // where another part of the app already has the text
     };
 
     public static string SizeName(DeskSize size) => size switch

@@ -35,8 +35,7 @@ internal static class ResourceSample
         try
         {
             var sample = await Measure(TimeSpan.FromSeconds(60), cancel.Token);
-            result.Text = app.T($"Average CPU (one core) {sample.Cpu:F2}%\nPeak sampled working set {sample.Peak / 1048576d:F1} MiB",
-                $"متوسط استخدام نواة واحدة {sample.Cpu:F2}%\nذروة الذاكرة المقاسة {sample.Peak / 1048576d:F1} ميبيبايت");
+            result.Text = UiText.Format("ResourceSampleResult", sample.Cpu.ToString("F2"), (sample.Peak / 1048576d).ToString("F1"));
         }
         catch (OperationCanceledException) { }
     }

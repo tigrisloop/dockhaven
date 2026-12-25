@@ -1,0 +1,7 @@
+{
+ "ResourceSampleResult": {
+  "tr": "Ortalama CPU (tek çekirdek) %{0}\nÖlçülen en yüksek bellek {1} MiB",
+  "en": "Average CPU (one core) {0}%\nPeak sampled working set {1} MiB",
+  "ar": "متوسط استخدام نواة واحدة {0}%\nذروة الذاكرة المقاسة {1} ميبيبايت"
+ }
+}
