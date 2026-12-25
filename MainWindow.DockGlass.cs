@@ -126,6 +126,7 @@ public partial class MainWindow
         var video = _preferences.Current.LiveWallpaper;
         var quality = GlassQuality.Effective;
         var glass = !video && _dockGlassOn && ThemeManager.CurrentStyle == ThemeStyles.Glass && quality != GlassLevel.Solid;
+        if (_autoHideController is { } controller) controller.FollowForGlass = glass;
         var live = glass && quality == GlassLevel.Full && _preferences.Current.LiveDockGlass && !PowerSaver.Active && !WeakPc.Active
             && !_fullScreenDecorationsPaused && !SessionPause.Paused && DockSurface.IsVisible && !standing;
         if (live)

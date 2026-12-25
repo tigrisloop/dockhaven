@@ -1,0 +1,35 @@
+# Tester sheet: issue 7, more than one display
+
+For people with two or more displays. The unit tests cover the rules and the numbers; only a real set of displays shows
+whether the dock behaves. Takes about 10 minutes.
+
+**Before you start**
+
+1. Install Dockhaven 1.2.1 or newer and let it start.
+2. In Settings set Auto-hide to **When a window overlaps**.
+3. Note your displays for the report: how many, which one has the dock, where the others stand (left, right, above, below),
+   any portrait display, and the scaling of each (Windows Settings, System, Display, Scale).
+
+**Steps** ("dock display" is the display with the main dock, "other display" any other one)
+
+| # | Do this | Expected |
+|---|---|---|
+| 1 | Maximize a window on the dock display. | The dock hides. |
+| 2 | Click a window on the other display. Wait three seconds. | The dock stays hidden. |
+| 3 | Minimize the maximized window with its minimize button. | The dock comes back, if nothing else reaches it. |
+| 4 | Restore it, then click the other display again. | The dock hides again and stays hidden. |
+| 5 | Close the maximized window. | The dock comes back. |
+| 6 | Open a small window on the dock display, away from the dock. | The dock stays. |
+| 7 | With the pointer on the other display, drag a window over the dock's place and back. | The dock hides while the window reaches it, then comes back. |
+| 8 | Put a maximized window behind a small one on the dock display, the small one clicked last. | The dock stays (only the window on top is tested). |
+| 9 | Full screen (F11 in a browser) on the dock display, click the other display, leave full screen with its own button. | No dock over the full-screen page; afterwards the dock matches what is on the display. |
+| 10 | If you have an always-on-top tool (a picture-in-picture video, a sticky note), put it away from the dock, over a maximized window. | The dock stays hidden. |
+| 11 | With Glass look on: repeat steps 2 and 3 with Auto-hide **Off**. | The dock's glass is plain grey while the window is behind it, also after the click on the other display, and takes the wallpaper's colours again after step 3. |
+
+Repeat steps 1 to 3 once with the dock on another screen edge (top, left or right), and once with the dock on a second
+display if it can stand there.
+
+**Report** the step number, what you saw, your display setup, the app on each display and the Windows version. A dock that
+stays hidden with an empty display is worth a report too: name every program running, also overlays and screen tools.
+
+The docks on the other displays only hide when the pointer leaves them; they never test for windows.

@@ -1,6 +1,4 @@
-using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -11,8 +9,6 @@ namespace Dockhaven.Services;
 
 public sealed class DockAutoHideController : IDisposable
 {
-    private const uint MonitorDefaultToNearest = 2;
-
     private readonly Window _window;
     private readonly nint _windowHandle;
     private readonly TranslateTransform _dockTranslate;
@@ -22,6 +18,10 @@ public sealed class DockAutoHideController : IDisposable
     // The pointer has to rest on the bottom edge briefly; brushing past it does nothing.
     private readonly DispatcherTimer _revealTimer;
     private bool _disposed;
+    private readonly List<IDisposable> _listeners = [];
+    private nint _tested; // the window that gave the last answer
+    private bool _checkQueued;
+    private bool _followForGlass;
 
     public AutoHideMode Mode { get; private set; } = AutoHideMode.Disabled;
     public bool IsHidden { get; private set; }
@@ -30,6 +30,12 @@ public sealed class DockAutoHideController : IDisposable
     public bool HasOverlap { get; private set; }
 
     public event Action<bool>? VisibilityChanged;
+
+    // What it asks of Windows; tests put their own in.
+    internal WindowEvents Events { get; init; } = WindowEvents.Shared;
+    internal Func<(bool Behind, nint Window)> Look { get; set; }
+    internal Func<nint> Foreground { get; init; } = GetForegroundWindow;
+    internal Func<bool> Asleep { get; set; }
 
     public DockAutoHideController(
         Window window,
@@ -43,6 +49,8 @@ public sealed class DockAutoHideController : IDisposable
         _dockTranslate = dockTranslate;
         _dockSurface = dockSurface;
         _isInteractionLocked = isInteractionLocked;
+        Look = () => DockOverlap.Look(_windowHandle);
+        Asleep = () => !_window.IsVisible || SessionPause.Paused;
 
         _hideTimer = new DispatcherTimer(DispatcherPriority.Normal)
         {
@@ -83,6 +91,8 @@ public sealed class DockAutoHideController : IDisposable
     {
         if (Mode == mode) return;
         Mode = mode;
+        Listen();
+        if (Mode == AutoHideMode.Smart) QueueCheck(); // queued: at the start the dock is not in its place yet
         if (Mode == AutoHideMode.Disabled && !_stepAside)
         {
             _hideTimer.Stop();
@@ -129,18 +139,29 @@ public sealed class DockAutoHideController : IDisposable
         EvaluateState();
     }
 
-    /// <summary>The window in front reaches behind the dock (the dock's glass then turns plain grey).</summary>
+    /// <summary>A window on the dock's display reaches behind the dock (the dock's glass then turns plain grey).</summary>
     public bool WindowBehind { get; private set; }
 
     public event Action? WindowBehindChanged;
 
-    public void CheckForegroundWindow(nint foregroundHwnd)
+    /// <summary>The dock's glass wants to know what is behind it, also when smart auto-hide is off.</summary>
+    internal bool FollowForGlass
     {
-        // Dockhaven's own windows (the app grid, cards, menus) come and go over the dock: the window behind it is still
-        // the one that was there, so the dock's glass does not flash between grey and the wallpaper.
-        GetWindowThreadProcessId(foregroundHwnd, out var process);
-        var own = process == (uint)Environment.ProcessId;
-        var behind = own ? WindowBehind : EvaluateWindowOverlap(foregroundHwnd);
+        set
+        {
+            if (_followForGlass == value) return;
+            _followForGlass = value;
+            Listen();
+            if (value) QueueCheck(); // queued: the caller is drawing the glass now
+        }
+    }
+
+    /// <summary>Looks what is behind the dock now; called when another window comes to the front.</summary>
+    public void CheckWindows()
+    {
+        if (_disposed) return;
+        var (behind, tested) = Look();
+        _tested = tested;
         if (behind != WindowBehind)
         {
             WindowBehind = behind;
@@ -149,6 +170,48 @@ public sealed class DockAutoHideController : IDisposable
         if (Mode != AutoHideMode.Smart) return;
         HasOverlap = behind;
         EvaluateState();
+    }
+
+    // The window on top moving, closing or minimizing changes the answer without another window coming to the front. These are the
+    // ranges the window tracker listens to anyway (only the cloak is one more), and only while the answer is used.
+    private void Listen()
+    {
+        var wanted = !_disposed && (Mode == AutoHideMode.Smart || _followForGlass);
+        if (wanted == (_listeners.Count > 0)) return;
+        if (!wanted)
+        {
+            foreach (var listener in _listeners) listener.Dispose();
+            _listeners.Clear();
+            return;
+        }
+        foreach (var (first, last) in new[]
+        {
+            (WindowEvents.Create, WindowEvents.Hide), (WindowEvents.StateChange, WindowEvents.LocationChange),
+            (WindowEvents.MinimizeStart, WindowEvents.MinimizeEnd), (WindowEvents.Cloaked, WindowEvents.Cloaked)
+        })
+        {
+            if (Events.Listen(first, last, OnWindowEvent) is { } listener) _listeners.Add(listener);
+        }
+    }
+
+    private void OnWindowEvent(WindowEvent e)
+    {
+        if (DockOverlap.Concerns(e, _tested, Foreground())) QueueCheck();
+    }
+
+    /// <summary>
+    /// A move or a close sends many events: one look answers them all. Nothing is looked at while the dock is hidden or the session is
+    /// locked; that is asked when the look is made, after a dock that a full-screen app had hidden is back.
+    /// </summary>
+    private void QueueCheck()
+    {
+        if (_checkQueued) return;
+        _checkQueued = true;
+        _window.Dispatcher.BeginInvoke(() =>
+        {
+            _checkQueued = false;
+            if (!Asleep()) CheckWindows();
+        }, DispatcherPriority.Background);
     }
 
     public void EvaluateState()
@@ -219,95 +282,16 @@ public sealed class DockAutoHideController : IDisposable
         VisibilityChanged?.Invoke(false);
     }
 
-    private bool EvaluateWindowOverlap(nint hwnd)
-    {
-        if (hwnd == 0 || !IsWindow(hwnd) || !IsWindowVisible(hwnd) || IsIconic(hwnd))
-            return false;
-
-        if (hwnd == _windowHandle)
-            return false;
-
-        var className = new StringBuilder(64);
-        GetClassName(hwnd, className, 64);
-        var cls = className.ToString();
-        if (cls is "Progman" or "WorkerW" or "Shell_TrayWnd")
-            return false;
-
-        var dockMonitor = MonitorFromWindow(_windowHandle, MonitorDefaultToNearest);
-        var windowMonitor = MonitorFromWindow(hwnd, MonitorDefaultToNearest);
-        if (dockMonitor != windowMonitor)
-            return false;
-
-        if (IsZoomed(hwnd))
-            return true;
-
-        if (GetWindowRect(hwnd, out var winRect) && GetWindowRect(_windowHandle, out var dockRect))
-        {
-            // The dock window's inner part is headroom (room for grown icons), not dock: a window may reach into it.
-            var headroom = (int)Math.Round(TaskbarReplacementSession.DockHeadroomDips * GetDpiForWindow(_windowHandle) / 96d);
-            switch (DockGeometry.Edge)
-            {
-                case Models.DockEdge.Top: dockRect.Bottom -= headroom; break;
-                case Models.DockEdge.Left: dockRect.Right -= headroom; break;
-                case Models.DockEdge.Right: dockRect.Left += headroom; break;
-                default: dockRect.Top += headroom; break;
-            }
-            return winRect.Left < dockRect.Right
-                && winRect.Right > dockRect.Left
-                && winRect.Bottom > dockRect.Top
-                && winRect.Top < dockRect.Bottom;
-        }
-
-        return false;
-    }
-
     public void Dispose()
     {
         if (_disposed) return;
         _disposed = true;
+        Listen();
         _hideTimer.Stop();
         _hideTimer.Tick -= HideTimer_Tick;
         _revealTimer.Stop();
     }
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Rect
-    {
-        public int Left;
-        public int Top;
-        public int Right;
-        public int Bottom;
-    }
-
     [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool GetWindowRect(nint hWnd, out Rect lpRect);
-
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool IsZoomed(nint hWnd);
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern uint GetDpiForWindow(nint hWnd);
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern uint GetWindowThreadProcessId(nint hWnd, out uint processId);
-
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool IsWindow(nint hWnd);
-
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool IsWindowVisible(nint hWnd);
-
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool IsIconic(nint hWnd);
-
-    [DllImport("user32.dll")]
-    private static extern nint MonitorFromWindow(nint hWnd, uint dwFlags);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern int GetClassName(nint hWnd, StringBuilder lpClassName, int nMaxCount);
+    private static extern nint GetForegroundWindow();
 }
