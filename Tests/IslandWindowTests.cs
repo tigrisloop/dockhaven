@@ -26,6 +26,30 @@ public sealed class IslandWindowTests
     public void EscAndAltF4LeaveTheKeyboard(Key key, Key systemKey, bool leaves) =>
         Assert.Equal(leaves, IslandWindow.LeavesKeyboard(key, systemKey));
 
+    /// <summary>The dock keys pressed while the keyboard is in the island must lead back to the app used before, not to the island.</summary>
+    [Fact]
+    public void TheWindowToGiveBackIsTheOneBeforeTheIsland() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var island = new IslandWindow();
+        try
+        {
+            var keys = typeof(IslandWindow).GetMethod("SetKeyboard", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            typeof(IslandWindow).GetField("_back", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(island, (nint)42);
+            Assert.Equal(0, island.KeyboardBack);
+            keys.Invoke(island, [true]);
+            Assert.Equal(42, island.KeyboardBack);
+
+            Assert.Equal(42, MainWindow.WindowBeforeKeys(island.KeyboardBack, 7));
+            Assert.Equal(7, MainWindow.WindowBeforeKeys(0, 7));
+        }
+        finally
+        {
+            island.Close();
+            Dispatcher.CurrentDispatcher.InvokeShutdown();
+        }
+    });
+
     /// <summary>The island is built but not shown. Set DOCKHAVEN_ISLAND_PNG to a file to see it open.</summary>
     [Fact]
     public void EveryButtonHasANameAndTakesTheKeyboardOnlyWhenAsked() => Sta.Run(() =>

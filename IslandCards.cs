@@ -28,7 +28,8 @@ internal sealed class IslandCards : StackPanel
     private readonly StackPanel _list = new();
     private readonly TextBlock _more = Ui.Text("", 12, FontWeights.SemiBold, null, Brushes.White);
     private readonly TextBlock _live = new() { Width = 1, Height = 1, Opacity = 0, IsHitTestVisible = false };
-    private bool _open, _keyboard;
+    private readonly HashSet<string> _failed = [];
+    private bool _open, _keyboard, _stale;
 
     /// <summary>The last card left while the keyboard was on it: the island takes the focus elsewhere.</summary>
     internal Action? NoCardLeft { get; set; }
@@ -42,12 +43,20 @@ internal sealed class IslandCards : StackPanel
         Children.Add(_list);
         Children.Add(_more);
         Children.Add(_live);
-        _board.Changed += Update;
+        _board.Changed += Changed;
         Update();
     }
 
+    /// <summary>The island is off the screen (a full-screen app has it).</summary>
+    internal bool Hidden { get; set; }
+
+    /// <summary>The session is locked or the display is off.</summary>
+    internal Func<bool> Paused { get; set; } = () => SessionPause.Paused;
+
+    private bool Unseen => Hidden || Paused();
+
     /// <summary>The island is closing.</summary>
-    internal void Detach() => _board.Changed -= Update;
+    internal void Detach() => _board.Changed -= Changed;
 
     /// <summary>With the panel open the cards show their buttons.</summary>
     internal bool Open
@@ -73,12 +82,27 @@ internal sealed class IslandCards : StackPanel
     /// <summary>The time left and the progress move on.</summary>
     internal void Tick()
     {
+        if (Unseen) return;
+        if (_stale) Update();
+        else Move();
+    }
+
+    // Cards nobody can see are not redrawn; the next tick that can be seen catches up.
+    private void Changed()
+    {
+        if (Unseen) _stale = true;
+        else Update();
+    }
+
+    private void Move()
+    {
         var now = DateTimeOffset.Now;
         foreach (var card in _views.Values) card.Tick(now);
     }
 
     private void Update()
     {
+        _stale = false;
         var focused = _keyboard && System.Windows.Input.Keyboard.FocusedElement is FrameworkElement element && IsAncestorOf(element) ? element : null;
         var (shown, more) = _board.Top();
         foreach (var (id, card) in _views.Where(v => shown.All(c => c.Id != v.Key)).ToList())
@@ -86,23 +110,31 @@ internal sealed class IslandCards : StackPanel
             _views.Remove(id);
             _list.Children.Remove(card);
         }
-        for (var i = 0; i < shown.Count; i++)
+        var at = 0;
+        foreach (var activity in shown)
         {
-            if (!_views.TryGetValue(shown[i].Id, out var card))
+            var card = _views.GetValueOrDefault(activity.Id) ?? new Card();
+            try { card.Set(activity); }
+            catch (Exception ex) // a feature's faulty card must not take the others, or a countdown's alarm, with it
             {
-                _views[shown[i].Id] = card = new Card();
-                card.Show(_open, _keyboard);
+                if (_failed.Add(activity.Id)) AppLog.Write($"Island card {activity.Id} could not be shown: {ex.GetType().Name}");
+                _views.Remove(activity.Id);
+                _list.Children.Remove(card);
+                continue;
             }
-            card.Set(shown[i]);
-            if (_list.Children.IndexOf(card) == i) continue;
-            _list.Children.Remove(card);
-            _list.Children.Insert(i, card);
+            if (_views.TryAdd(activity.Id, card)) card.Show(_open, _keyboard);
+            if (_list.Children.IndexOf(card) != at)
+            {
+                _list.Children.Remove(card);
+                _list.Children.Insert(at, card);
+            }
+            at++;
         }
         _more.Text = "+" + more;
         _more.Visibility = more > 0 ? Visibility.Visible : Visibility.Collapsed;
         AutomationProperties.SetName(_more, UiText.Format("LiveActivitiesMore", more));
         FlowDirection = UiText.Current.FlowDirection;
-        Tick();
+        Move();
 
         // Moving or removing a card drops the keyboard focus: put it back, or on the first card when its card is gone.
         if (focused is not null)
@@ -127,7 +159,8 @@ internal sealed class IslandCards : StackPanel
         private readonly Border _track = new() { Height = 2, CornerRadius = new CornerRadius(1), Margin = new Thickness(0, 3, 0, 0), Background = Ui.Solid(0x33, 255, 255, 255) };
         private readonly Border _fill = new() { Background = Brushes.White, CornerRadius = new CornerRadius(1), HorizontalAlignment = HorizontalAlignment.Left };
         private LiveActivity? _card;
-        private bool _keyboard;
+        private string? _namedTitle;
+        private bool _keyboard, _focused;
 
         internal Card()
         {
@@ -151,6 +184,16 @@ internal sealed class IslandCards : StackPanel
             _track.Child = _fill;
             _track.SizeChanged += (_, _) => Tick(DateTimeOffset.Now);
             Content = new StackPanel { Children = { row, _track } };
+            GotKeyboardFocus += FocusMoved;
+            LostKeyboardFocus += FocusMoved;
+        }
+
+        // The card's own focus, not a button's in it.
+        private void FocusMoved(object sender, KeyboardFocusChangedEventArgs e)
+        {
+            _focused = e.NewFocus == this;
+            _namedTitle = null;
+            Tick(DateTimeOffset.Now);
         }
 
         internal void Set(LiveActivity card)
@@ -196,6 +239,9 @@ internal sealed class IslandCards : StackPanel
             var progress = _card.ProgressAt(now);
             _track.Visibility = progress is null ? Visibility.Collapsed : Visibility.Visible;
             _fill.Width = Math.Clamp(progress ?? 0, 0, 1) * _track.ActualWidth;
+            // A screen reader reads the focused element's new name aloud: not every second.
+            if (_focused && _namedTitle == _card.Title) return;
+            _namedTitle = _card.Title;
             AutomationProperties.SetName(this, _time.Text.Length == 0 ? _card.Title : _card.Title + ", " + _time.Text);
         }
 

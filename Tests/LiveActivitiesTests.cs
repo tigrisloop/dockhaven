@@ -215,6 +215,52 @@ public sealed class LiveActivitiesTests : IDisposable
     }
 
     [Fact]
+    public void AListenerThatThrowsDoesNotSilenceTheAlarm()
+    {
+        var rang = 0;
+        var countdown = Start("a", 1, () => rang++);
+        void Broken() => throw new InvalidOperationException("broken card");
+        _now = TimeSpan.FromMinutes(1);
+        Countdowns.Changed += Broken;
+        try { Assert.Throws<InvalidOperationException>(countdown.Elapsed); }
+        finally { Countdowns.Changed -= Broken; }
+
+        Assert.Equal(1, rang);
+    }
+
+    [Fact]
+    public void ASourceThatThrowsIsLoggedAndTheOthersStillStop()
+    {
+        var stopped = 0;
+        Func<LiveActivities, Action> good = _ => () => stopped++;
+
+        var board = On(good, BrokenSource, good);
+        board.Turn(false);
+
+        Assert.Equal(2, stopped);
+        var log = System.IO.File.ReadAllText(System.IO.Path.Combine(Dockhaven.App.DataDirectory, "app.log"));
+        Assert.Contains(nameof(BrokenSource), log);
+        Assert.DoesNotContain("private words", log);
+    }
+
+    private static Action BrokenSource(LiveActivities board) => throw new InvalidOperationException("private words");
+
+    [Fact]
+    public void ACountdownCardFollowsAChangedPcClockAndStopsListeningWithTheIsland()
+    {
+        EventHandler? clockSet = null;
+        var board = On(b => TimerCards.Start(b, h => clockSet += h, h => clockSet -= h));
+        Start("a", 10);
+        _now = TimeSpan.FromMinutes(5); // as if the PC's time had moved on while the countdown's clock did not
+
+        clockSet?.Invoke(null, EventArgs.Empty);
+
+        Assert.InRange(Assert.Single(board.Cards).Ends!.Value, DateTimeOffset.Now.AddMinutes(4), DateTimeOffset.Now.AddMinutes(5));
+        board.Turn(false);
+        Assert.Null(clockSet);
+    }
+
+    [Fact]
     public void TurningTheIslandOnShowsWhatAlreadyRuns()
     {
         Start("a", 5);

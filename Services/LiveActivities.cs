@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
+using System.Windows.Threading;
+using Microsoft.Win32;
 
 namespace Dockhaven.Services;
 
@@ -40,7 +42,7 @@ internal sealed class LiveActivities(params Func<LiveActivities, Action>[] sourc
     internal const int RunningTimer = 50, PausedTimer = 20;
 
     private readonly Dictionary<string, LiveActivity> _cards = [];
-    private Action[] _stops = [];
+    private readonly List<Action> _stops = [];
 
     internal static LiveActivities Shared { get; } = new(TimerCards.Start);
 
@@ -66,11 +68,18 @@ internal sealed class LiveActivities(params Func<LiveActivities, Action>[] sourc
         On = on;
         if (on)
         {
-            _stops = [.. sources.Select(start => start(this))];
+            foreach (var start in sources)
+            {
+                try { _stops.Add(start(this)); }
+                catch (Exception ex) // the others still start, and are stopped with the island
+                {
+                    AppLog.Write($"Island source {start.Method.DeclaringType?.Name}.{start.Method.Name} could not start: {ex.GetType().Name}");
+                }
+            }
             return;
         }
         foreach (var stop in _stops) stop();
-        _stops = [];
+        _stops.Clear();
         _cards.Clear();
         Changed?.Invoke();
     }
@@ -120,7 +129,10 @@ internal static class TimerCards
 {
     private const string CountdownPrefix = "countdown:", FocusId = "focus";
 
-    internal static Action Start(LiveActivities board)
+    internal static Action Start(LiveActivities board) =>
+        Start(board, changed => SystemEvents.TimeChanged += changed, changed => SystemEvents.TimeChanged -= changed);
+
+    internal static Action Start(LiveActivities board, Action<EventHandler> listen, Action<EventHandler> forget)
     {
         void Counting()
         {
@@ -141,6 +153,15 @@ internal static class TimerCards
             Focus();
         }
 
+        // A countdown does not follow the PC's clock, its card's end is a time of day: worked out again when the clock is set.
+        var ui = Dispatcher.CurrentDispatcher;
+        void TimeChanged(object? sender, EventArgs e)
+        {
+            if (ui.CheckAccess()) Counting();
+            else ui.BeginInvoke(Counting);
+        }
+
+        listen(TimeChanged);
         Countdowns.Changed += Counting;
         FocusTimer.Changed += FocusChanged;
         UiText.Current.PropertyChanged += LanguageChanged;
@@ -151,6 +172,7 @@ internal static class TimerCards
             Countdowns.Changed -= Counting;
             FocusTimer.Changed -= FocusChanged;
             UiText.Current.PropertyChanged -= LanguageChanged;
+            forget(TimeChanged);
         };
     }
 

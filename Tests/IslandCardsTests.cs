@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -148,6 +149,70 @@ public sealed class IslandCardsTests
         board.Show(Card("b") with { Title = "Title a" }); // two timers of the same length
 
         Assert.Equal("Title a", said.LastOrDefault());
+    });
+
+    private static void Focus(UIElement card, RoutedEvent change, IInputElement? from, IInputElement? to) =>
+        card.RaiseEvent(new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, 0, from, to) { RoutedEvent = change });
+
+    /// <summary>A screen reader reads a changed name of the focused element again, so it stays while only the time passes.</summary>
+    [Fact]
+    public void TheFocusedCardsNameDoesNotChangeWithTheTime() => Run(() =>
+    {
+        var (board, cards) = Island();
+        var card = Card("a") with { Ends = DateTimeOffset.Now.AddSeconds(90) };
+        board.Show(card);
+        var view = Assert.Single(Shown(cards));
+        Focus(view, Keyboard.GotKeyboardFocusEvent, null, view);
+
+        board.Show(card with { Ends = DateTimeOffset.Now.AddSeconds(30) });
+        Assert.Matches("^Title a, 1:(30|29)$", PeerName(view));
+        Assert.Contains(Texts(view), t => t is "0:30" or "0:29");
+
+        board.Show(card with { Title = "New", Ends = DateTimeOffset.Now.AddSeconds(20) });
+        Assert.Matches("^New, 0:(20|19)$", PeerName(view));
+
+        board.Show(card with { Title = "New", Ends = DateTimeOffset.Now.AddSeconds(10) });
+        Focus(view, Keyboard.LostKeyboardFocusEvent, view, null);
+        Assert.Matches("^New, 0:(10|09)$", PeerName(view));
+    });
+
+    [Theory]
+    [InlineData(true)] // under a full-screen app
+    [InlineData(false)] // locked, or the display off
+    public void CardsNobodyCanSeeAreLeftAloneAndAreRightAtTheNextLook(bool hidden) => Run(() =>
+    {
+        var (board, cards) = Island();
+        var paused = false;
+        cards.Paused = () => paused;
+        board.Show(Card("a"));
+        var live = LiveText(cards);
+        if (hidden) cards.Hidden = true;
+        else paused = true;
+
+        board.Remove("a");
+        board.Show(Card("b"));
+        cards.Tick();
+        Assert.Equal(["Title a"], Shown(cards).Select(PeerName));
+        Assert.Equal("Title a", live.Text);
+
+        cards.Hidden = paused = false;
+        cards.Tick();
+        Assert.Equal(["Title b"], Shown(cards).Select(PeerName));
+        Assert.Contains(UiText.Format("LiveActivitiesEnded", "Title a"), live.Text); // what ended meanwhile is still said
+    });
+
+    [Fact]
+    public void ACardThatCannotBeDrawnIsLoggedWithoutItsTextsAndTheOthersShow() => Run(() =>
+    {
+        var (board, cards) = Island();
+
+        board.Show(Card("broken-card", 90) with { Icon = "IconThatIsNotThere", Title = "private words" });
+        board.Show(Card("fine"));
+
+        Assert.Equal(["Title fine"], Shown(cards).Select(PeerName));
+        var log = File.ReadAllText(Path.Combine(Dockhaven.App.DataDirectory, "app.log"));
+        Assert.Contains("broken-card", log);
+        Assert.DoesNotContain("private words", log);
     });
 
     private static TextBlock LiveText(IslandCards cards) =>

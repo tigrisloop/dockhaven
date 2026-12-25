@@ -74,8 +74,8 @@ internal sealed class Countdown(string id, TimeSpan length, Action ring, Func<Ti
             Arm(left); // it came too soon
             return;
         }
-        Reset();
-        ring();
+        try { Reset(); } // tells the listeners: one that throws must not silence the alarm
+        finally { ring(); }
     }
 
     private void Arm(TimeSpan wait)

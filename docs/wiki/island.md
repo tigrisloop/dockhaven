@@ -14,7 +14,11 @@
 - A title is what Narrator announces (politely) when it changes, so it must not contain anything that changes every second. The time left comes from `Ends`.
 - A title that says a state (paused) also sets `Name`, what it is without the state: that is what is heard with "ended".
 - A click never takes the focus. The keyboard comes in from the dock keyboard (Alt+Shift+D, then I); only then are the controls focusable. Esc (or Alt+F4, which must not close the island) goes back to the window used before.
-- The island hides under a full-screen app.
+- The island hides under a full-screen app. While it is hidden, or the session is locked or the display off, the cards are not redrawn; the next tick that can be seen catches up.
+- While a card has the keyboard focus its screen reader name changes only with its title, or the time left would be read every second.
+- A card that cannot be drawn and a source that cannot start are logged by id, without their texts, and the rest goes on. A countdown rings even if a listener of `Countdowns.Changed` throws.
+- A countdown card's end is a time of day, so it is worked out again when the PC's clock is changed.
+- The dock keys pressed while the keyboard is in the island give back the window that was in front before the island.
 - The player is the one `MediaSessions.Choose` picks, as on the music card.
 
 **Traps.**

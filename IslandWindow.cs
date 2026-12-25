@@ -269,6 +269,9 @@ public sealed class IslandWindow : Window
         return true;
     }
 
+    /// <summary>While the keyboard is in the island: the window it goes back to. 0 otherwise.</summary>
+    internal nint KeyboardBack => _keyboard ? _back : 0;
+
     /// <summary>Esc leaves the island. So does Alt+F4, which would otherwise close it while its switch stays on.</summary>
     internal static bool LeavesKeyboard(Key key, Key systemKey) => key == Key.Escape || key == Key.System && systemKey == Key.F4;
 
@@ -296,6 +299,7 @@ public sealed class IslandWindow : Window
     {
         if (_suppressed == suppressed || _closed) return;
         _suppressed = suppressed;
+        _cards.Hidden = suppressed;
         if (suppressed)
         {
             LeaveKeyboard(restore: false);

@@ -29,7 +29,7 @@ public partial class MainWindow
         }
         var buttons = DockKeyButtons();
         if (buttons.Count == 0) return;
-        _foregroundBeforeKeys = KeyNative.GetForegroundWindow();
+        _foregroundBeforeKeys = WindowBeforeKeys(_island?.KeyboardBack ?? 0, KeyNative.GetForegroundWindow()); // before Activate
         _keyboardOnDock = true;
         _autoHideController?.OnMouseEnterDock();
         // The dock never takes focus from a click; for the keyboard it has to.
@@ -41,6 +41,9 @@ public partial class MainWindow
         Dispatcher.BeginInvoke(DispatcherPriority.Input, () => FocusDockButton(start));
         Widgets.Ui.ShowHud("IconKeyboard", UiText.Get("DockKeysHint"));
     }
+
+    /// <summary>With the keyboard in the island the window in front is the island: what to give back is what it would have.</summary>
+    internal static nint WindowBeforeKeys(nint islandBack, nint foreground) => islandBack != 0 ? islandBack : foreground;
 
     private void EndDockKeyboard(bool restore)
     {
