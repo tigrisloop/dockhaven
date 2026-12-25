@@ -74,6 +74,7 @@ public partial class SettingsWindow : Window
         _hiddenWidgets = [];
         BuildStylePicker();
         AddRowHelp();
+        TrackShortcutLabels();
         BuildFeaturePanels();
         LoadControls(_applied);
         InitWallpaperLibrary();

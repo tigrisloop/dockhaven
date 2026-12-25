@@ -57,7 +57,7 @@ internal static class ShortcutActions
         for (var i = 0; i < 9; i++)
         {
             var index = i;
-            all.Add(new("profile" + (i + 1), () => UiText.Format("HotkeysProfile", index + 1), new(CtrlAlt | KeyChord.Shift, '1' + index),
+            all.Add(new("profile" + (i + 1), () => $"{UiText.Get("ProfileCaption")} {index + 1}", new(CtrlAlt | KeyChord.Shift, '1' + index),
                 app => SwitchProfile(app, index)) { FullDockOnly = true });
         }
         all.AddRange(
