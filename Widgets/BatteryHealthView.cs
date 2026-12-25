@@ -59,7 +59,11 @@ internal static class BatteryHealthView
             DockPanel.SetDock(amount, Dock.Right);
             row.Children.Add(month);
             row.Children.Add(amount);
-            row.Children.Add(share is { } percent ? Ui.Bar(percent, 110, 6, Ui.Solid("#FF30D158")) : new Grid());
+            var bar = share is { } percent ? Ui.Bar(percent, 110, 6, Ui.Solid("#FF30D158")) : new Grid();
+            // Beside the month, not centred in what the amount leaves: the amounts are not equally wide.
+            bar.HorizontalAlignment = HorizontalAlignment.Left;
+            bar.Margin = new Thickness(8, 0, 0, 0);
+            row.Children.Add(bar);
             root.Children.Add(row);
         }
     }

@@ -184,4 +184,23 @@ public sealed class BatteryHealthViewTests
             Assert.Contains(UiText.Get("BatteryTipLenovo"), texts);
         });
     }
+
+    [Fact]
+    public void TheHistoryBarsStartAtOnePlaceHoweverWideTheAmountIs()
+    {
+        TestApplication.Ensure();
+        Sta.Run(() =>
+        {
+            var view = BatteryHealthView.Build(new BatteryHealth("", [new(1, 41600, 1, true)],
+                [new(new DateTime(2025, 1, 1), 2000000000, null), new(new DateTime(2025, 2, 1), 40000, null)]));
+            view.Measure(new Size(280, 900));
+            view.Arrange(new Rect(0, 0, 280, view.DesiredSize.Height));
+            var starts = ((StackPanel)view).Children.OfType<DockPanel>()
+                .Where(row => row.Children.Count == 3)
+                .Select(row => row.Children[2].TranslatePoint(new Point(), view).X)
+                .ToList();
+            Assert.Equal(2, starts.Count);
+            Assert.Equal(starts[0], starts[1]);
+        });
+    }
 }
