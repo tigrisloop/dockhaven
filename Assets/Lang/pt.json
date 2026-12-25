@@ -2084,5 +2084,16 @@
  "HotkeysWinKey": "O Windows usa muitos atalhos com a tecla Windows e pode usar este.",
  "HotkeysWindowsUses": "O próprio Windows usa esse atalho.",
  "HotkeysAppsUse": "Muitos aplicativos usam esse atalho. Eles não entenderão mais.",
- "IconsIcnsNoPng": "Este arquivo .icns não possui imagem PNG que o Windows possa mostrar."
+ "IconsIcnsNoPng": "Este arquivo .icns não possui imagem PNG que o Windows possa mostrar.",
+ "FilePreviewTitle": "Visualização",
+ "FilePreviewPrevious": "Arquivo anterior",
+ "FilePreviewNext": "Próximo arquivo",
+ "FilePreviewPlay": "Jogar",
+ "FilePreviewPause": "Pausa",
+ "FilePreviewLoading": "Carregando…",
+ "FilePreviewUnavailable": "Visualização indisponível",
+ "FilePreviewFirstPage": "Primeira página",
+ "FilePreviewAudio": "Áudio",
+ "FilePreviewRemote": "Este arquivo está na rede ou apenas online. Visualizá-lo faz o download.",
+ "FilePreviewLoad": "Carregar visualização"
 }

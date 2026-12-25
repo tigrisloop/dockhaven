@@ -2083,5 +2083,16 @@
  "HotkeysWinKey": "Windows käyttää monia pikanäppäimiä Windows-näppäimen kanssa ja saattaa käyttää tätä.",
  "HotkeysWindowsUses": "Windows itself uses this shortcut.",
  "HotkeysAppsUse": "Many apps use this shortcut. They will not get it any more.",
- "IconsIcnsNoPng": "Tässä .icns-tiedostossa ei ole PNG-kuvaa, jota Windows voisi näyttää."
+ "IconsIcnsNoPng": "Tässä .icns-tiedostossa ei ole PNG-kuvaa, jota Windows voisi näyttää.",
+ "FilePreviewTitle": "Esikatselu",
+ "FilePreviewPrevious": "Edellinen tiedosto",
+ "FilePreviewNext": "Seuraava tiedosto",
+ "FilePreviewPlay": "Pelaa",
+ "FilePreviewPause": "Tauko",
+ "FilePreviewLoading": "Ladataan…",
+ "FilePreviewUnavailable": "Esikatselu ei ole käytettävissä",
+ "FilePreviewFirstPage": "Ensimmäinen sivu",
+ "FilePreviewAudio": "Ääni",
+ "FilePreviewRemote": "Tämä tiedosto on verkossa tai vain verkossa. Sen esikatselu lataa sen.",
+ "FilePreviewLoad": "Lataa esikatselu"
 }

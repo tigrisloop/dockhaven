@@ -2113,5 +2113,16 @@
  "HotkeysWinKey": "Windows использует множество сочетаний клавиш с клавишей Windows и может воспользоваться этим.",
  "HotkeysWindowsUses": "Сама Windows использует этот ярлык.",
  "HotkeysAppsUse": "Многие приложения используют этот ярлык. Больше они этого не получат.",
- "IconsIcnsNoPng": "В этом файле .icns нет PNG-изображения, которое может показать Windows."
+ "IconsIcnsNoPng": "В этом файле .icns нет PNG-изображения, которое может показать Windows.",
+ "FilePreviewTitle": "Предварительный просмотр",
+ "FilePreviewPrevious": "Предыдущий файл",
+ "FilePreviewNext": "Следующий файл",
+ "FilePreviewPlay": "Играть",
+ "FilePreviewPause": "Пауза",
+ "FilePreviewLoading": "Загрузка…",
+ "FilePreviewUnavailable": "Предварительный просмотр недоступен",
+ "FilePreviewFirstPage": "Первая страница",
+ "FilePreviewAudio": "Аудио",
+ "FilePreviewRemote": "Этот файл есть в сети или только онлайн. Предварительный просмотр загружает его.",
+ "FilePreviewLoad": "Загрузить предварительный просмотр"
 }

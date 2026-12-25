@@ -2083,5 +2083,16 @@
  "HotkeysWinKey": "Windows bruger mange genveje med Windows-tasten og kan tage denne.",
  "HotkeysWindowsUses": "Windows selv bruger denne genvej.",
  "HotkeysAppsUse": "Mange apps bruger denne genvej. De får det ikke mere.",
- "IconsIcnsNoPng": "Denne .icns-fil har ikke noget PNG-billede, som Windows kan vise."
+ "IconsIcnsNoPng": "Denne .icns-fil har ikke noget PNG-billede, som Windows kan vise.",
+ "FilePreviewTitle": "Forhåndsvisning",
+ "FilePreviewPrevious": "Forrige fil",
+ "FilePreviewNext": "Næste fil",
+ "FilePreviewPlay": "Spil",
+ "FilePreviewPause": "Pause",
+ "FilePreviewLoading": "Indlæser...",
+ "FilePreviewUnavailable": "Forhåndsvisning er ikke tilgængelig",
+ "FilePreviewFirstPage": "Første side",
+ "FilePreviewAudio": "Lyd",
+ "FilePreviewRemote": "Denne fil er på netværket eller kun online. Forhåndsvisning downloader det.",
+ "FilePreviewLoad": "Indlæs forhåndsvisning"
 }

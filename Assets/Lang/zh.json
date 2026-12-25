@@ -2071,5 +2071,16 @@
  "HotkeysWinKey": "Windows 使用许多带有 Windows 键的快捷方式，可能会采用这一快捷方式。",
  "HotkeysWindowsUses": "Windows 本身就使用这个快捷方式。",
  "HotkeysAppsUse": "许多应用程序都使用此快捷方式。他们不会再得到它了。",
- "IconsIcnsNoPng": "此 .icns 文件没有 Windows 可以显示的 PNG 图片。"
+ "IconsIcnsNoPng": "此 .icns 文件没有 Windows 可以显示的 PNG 图片。",
+ "FilePreviewTitle": "预览",
+ "FilePreviewPrevious": "上一个文件",
+ "FilePreviewNext": "下一个文件",
+ "FilePreviewPlay": "玩",
+ "FilePreviewPause": "暂停",
+ "FilePreviewLoading": "加载中...",
+ "FilePreviewUnavailable": "预览不可用",
+ "FilePreviewFirstPage": "第一页",
+ "FilePreviewAudio": "音频",
+ "FilePreviewRemote": "该文件位于网络上或仅在线。预览即可下载。",
+ "FilePreviewLoad": "加载预览"
 }

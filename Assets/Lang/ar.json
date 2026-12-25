@@ -2078,5 +2078,16 @@
   "HotkeysWinKey": "يستخدم ويندوز كثيرًا من اختصارات مفتاح ويندوز وقد يأخذ هذا الاختصار.",
   "HotkeysWindowsUses": "ويندوز نفسه يستخدم هذا الاختصار.",
   "HotkeysAppsUse": "تستخدم تطبيقات كثيرة هذا الاختصار، ولن يصل إليها بعد الآن.",
-  "IconsIcnsNoPng": "لا يحتوي ملف ‎.icns هذا على صورة PNG يستطيع Windows عرضها."
+  "IconsIcnsNoPng": "لا يحتوي ملف ‎.icns هذا على صورة PNG يستطيع Windows عرضها.",
+  "FilePreviewTitle": "معاينة",
+  "FilePreviewPrevious": "الملف السابق",
+  "FilePreviewNext": "الملف التالي",
+  "FilePreviewPlay": "تشغيل",
+  "FilePreviewPause": "إيقاف مؤقت",
+  "FilePreviewLoading": "جارٍ التحميل…",
+  "FilePreviewUnavailable": "المعاينة غير متاحة",
+  "FilePreviewFirstPage": "الصفحة الأولى",
+  "FilePreviewAudio": "صوت",
+  "FilePreviewRemote": "هذا الملف على الشبكة أو متاح عبر الإنترنت فقط. معاينته تؤدي إلى تنزيله.",
+  "FilePreviewLoad": "تحميل المعاينة"
 }

@@ -2070,5 +2070,16 @@
  "HotkeysWinKey": "Windows ใช้ปุ่มลัดหลายปุ่มกับปุ่ม Windows และอาจใช้ปุ่มลัดนี้",
  "HotkeysWindowsUses": "Windows เองก็ใช้ทางลัดนี้",
  "HotkeysAppsUse": "แอพจำนวนมากใช้ทางลัดนี้ พวกเขาจะไม่ได้รับมันอีกต่อไป",
- "IconsIcnsNoPng": "ไฟล์ .icns นี้ไม่มีรูปภาพ PNG ที่ Windows สามารถแสดงได้"
+ "IconsIcnsNoPng": "ไฟล์ .icns นี้ไม่มีรูปภาพ PNG ที่ Windows สามารถแสดงได้",
+ "FilePreviewTitle": "ดูตัวอย่าง",
+ "FilePreviewPrevious": "ไฟล์ก่อนหน้า",
+ "FilePreviewNext": "ไฟล์ถัดไป",
+ "FilePreviewPlay": "เล่น",
+ "FilePreviewPause": "หยุดชั่วคราว",
+ "FilePreviewLoading": "กำลังโหลด...",
+ "FilePreviewUnavailable": "ดูตัวอย่างไม่พร้อมใช้งาน",
+ "FilePreviewFirstPage": "หน้าแรก",
+ "FilePreviewAudio": "เสียง",
+ "FilePreviewRemote": "ไฟล์นี้อยู่บนเครือข่ายหรือออนไลน์เท่านั้น การดูตัวอย่างจะเป็นการดาวน์โหลด",
+ "FilePreviewLoad": "โหลดตัวอย่าง"
 }

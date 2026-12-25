@@ -2097,5 +2097,16 @@
  "HotkeysWinKey": "Windows folosește multe comenzi rapide cu tasta Windows și poate lua aceasta.",
  "HotkeysWindowsUses": "Windows însuși folosește această comandă rapidă.",
  "HotkeysAppsUse": "Multe aplicații folosesc această comandă rapidă. Nu o vor mai primi.",
- "IconsIcnsNoPng": "Acest fișier .icns nu are nicio imagine PNG pe care Windows o poate afișa."
+ "IconsIcnsNoPng": "Acest fișier .icns nu are nicio imagine PNG pe care Windows o poate afișa.",
+ "FilePreviewTitle": "Previzualizare",
+ "FilePreviewPrevious": "Fișierul anterior",
+ "FilePreviewNext": "Următorul fișier",
+ "FilePreviewPlay": "Joacă",
+ "FilePreviewPause": "Pauză",
+ "FilePreviewLoading": "Se încarcă…",
+ "FilePreviewUnavailable": "Previzualizare indisponibilă",
+ "FilePreviewFirstPage": "Prima pagină",
+ "FilePreviewAudio": "Audio",
+ "FilePreviewRemote": "Acest fișier este în rețea sau doar online. Previzualizarea acestuia îl descarcă.",
+ "FilePreviewLoad": "Încărcați previzualizarea"
 }

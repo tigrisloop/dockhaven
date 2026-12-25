@@ -2084,5 +2084,16 @@
  "HotkeysWinKey": "Windows utilise de nombreux raccourcis avec la touche Windows et peut utiliser celui-ci.",
  "HotkeysWindowsUses": "Windows lui-même utilise ce raccourci.",
  "HotkeysAppsUse": "De nombreuses applications utilisent ce raccourci. Ils ne l'obtiendront plus.",
- "IconsIcnsNoPng": "Ce fichier .icns ne contient aucune image PNG que Windows peut afficher."
+ "IconsIcnsNoPng": "Ce fichier .icns ne contient aucune image PNG que Windows peut afficher.",
+ "FilePreviewTitle": "Aperçu",
+ "FilePreviewPrevious": "Fichier précédent",
+ "FilePreviewNext": "Fichier suivant",
+ "FilePreviewPlay": "Jouer",
+ "FilePreviewPause": "Pause",
+ "FilePreviewLoading": "Chargement…",
+ "FilePreviewUnavailable": "Aperçu indisponible",
+ "FilePreviewFirstPage": "Première page",
+ "FilePreviewAudio": "Audio",
+ "FilePreviewRemote": "Ce fichier est sur le réseau ou uniquement en ligne. Le prévisualiser le télécharge.",
+ "FilePreviewLoad": "Charger l'aperçu"
 }

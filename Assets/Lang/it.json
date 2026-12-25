@@ -2083,5 +2083,16 @@
  "HotkeysWinKey": "Windows utilizza molte scorciatoie con il tasto Windows e potrebbe accettare questa.",
  "HotkeysWindowsUses": "Windows stesso utilizza questa scorciatoia.",
  "HotkeysAppsUse": "Molte app utilizzano questa scorciatoia. Non lo capiranno più.",
- "IconsIcnsNoPng": "Questo file .icns non contiene immagini PNG che Windows possa mostrare."
+ "IconsIcnsNoPng": "Questo file .icns non contiene immagini PNG che Windows possa mostrare.",
+ "FilePreviewTitle": "Anteprima",
+ "FilePreviewPrevious": "Fascicolo precedente",
+ "FilePreviewNext": "Fascicolo successivo",
+ "FilePreviewPlay": "Gioca",
+ "FilePreviewPause": "Pausa",
+ "FilePreviewLoading": "Caricamento…",
+ "FilePreviewUnavailable": "Anteprima non disponibile",
+ "FilePreviewFirstPage": "Prima pagina",
+ "FilePreviewAudio": "Audio",
+ "FilePreviewRemote": "Questo file è sulla rete o solo online. L'anteprima lo scarica.",
+ "FilePreviewLoad": "Carica anteprima"
 }

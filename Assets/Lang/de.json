@@ -2084,5 +2084,16 @@
  "HotkeysWinKey": "Windows verwendet viele Tastenkombinationen mit der Windows-Taste und verwendet möglicherweise diese.",
  "HotkeysWindowsUses": "Windows selbst verwendet diese Verknüpfung.",
  "HotkeysAppsUse": "Viele Apps verwenden diese Verknüpfung. Sie werden es nicht mehr bekommen.",
- "IconsIcnsNoPng": "Diese .icns-Datei enthält kein PNG-Bild, das Windows anzeigen kann."
+ "IconsIcnsNoPng": "Diese .icns-Datei enthält kein PNG-Bild, das Windows anzeigen kann.",
+ "FilePreviewTitle": "Vorschau",
+ "FilePreviewPrevious": "Vorherige Datei",
+ "FilePreviewNext": "Nächste Datei",
+ "FilePreviewPlay": "Spielen",
+ "FilePreviewPause": "Pause",
+ "FilePreviewLoading": "Laden…",
+ "FilePreviewUnavailable": "Vorschau nicht verfügbar",
+ "FilePreviewFirstPage": "Erste Seite",
+ "FilePreviewAudio": "Audio",
+ "FilePreviewRemote": "Diese Datei befindet sich im Netzwerk oder nur online. Durch die Vorschau wird es heruntergeladen.",
+ "FilePreviewLoad": "Vorschau laden"
 }

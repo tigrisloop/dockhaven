@@ -2070,5 +2070,16 @@
  "HotkeysWinKey": "Windows는 Windows 키와 함께 많은 단축키를 사용하며 이 단축키를 사용할 수도 있습니다.",
  "HotkeysWindowsUses": "Windows 자체에서는 이 바로가기를 사용합니다.",
  "HotkeysAppsUse": "많은 앱이 이 단축키를 사용합니다. 그들은 더 이상 그것을 얻지 못할 것입니다.",
- "IconsIcnsNoPng": "이 .icns 파일에는 Windows에서 표시할 수 있는 PNG 그림이 없습니다."
+ "IconsIcnsNoPng": "이 .icns 파일에는 Windows에서 표시할 수 있는 PNG 그림이 없습니다.",
+ "FilePreviewTitle": "미리보기",
+ "FilePreviewPrevious": "이전 파일",
+ "FilePreviewNext": "다음 파일",
+ "FilePreviewPlay": "플레이",
+ "FilePreviewPause": "일시중지",
+ "FilePreviewLoading": "로드 중…",
+ "FilePreviewUnavailable": "미리보기를 사용할 수 없습니다.",
+ "FilePreviewFirstPage": "첫 페이지",
+ "FilePreviewAudio": "오디오",
+ "FilePreviewRemote": "이 파일은 네트워크에 있거나 온라인에만 있습니다. 미리보기하면 다운로드됩니다.",
+ "FilePreviewLoad": "미리보기 로드"
 }
