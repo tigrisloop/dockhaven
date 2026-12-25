@@ -8,7 +8,7 @@ namespace Dockhaven.Services;
 /// Hears apps flash their taskbar button and tells it once per request: a request is every flash of one window until it comes to
 /// the front or closes. Nothing is registered until <see cref="Start"/>. Start and stop it on the interface thread.
 /// </summary>
-internal sealed class TaskbarFlashWatcher(Func<nint> foreground, Func<nint, bool> register, Action<nint> deregister,
+internal sealed class TaskbarFlashWatcher(Func<nint> foreground, Func<nint, nint> rootOwner, Func<nint, bool> register, Action<nint> deregister,
     WindowEvents events, Action<string> log) : IDisposable
 {
     // HSHELL_WINDOWDESTROYED, and HSHELL_REDRAW with the high bit, which is HSHELL_FLASH.
@@ -20,7 +20,7 @@ internal sealed class TaskbarFlashWatcher(Func<nint> foreground, Func<nint, bool
     private int _message;
 
     internal static TaskbarFlashWatcher ForWindows() =>
-        new(GetForegroundWindow, RegisterShellHookWindow, window => DeregisterShellHookWindow(window), WindowEvents.Shared, AppLog.Write);
+        new(GetForegroundWindow, window => GetAncestor(window, 3 /* GA_ROOTOWNER */), RegisterShellHookWindow, window => DeregisterShellHookWindow(window), WindowEvents.Shared, AppLog.Write);
 
     internal event Action<nint>? Requested;
 
@@ -71,7 +71,12 @@ internal sealed class TaskbarFlashWatcher(Func<nint> foreground, Func<nint, bool
         else if (code == Flash && window != 0 && window != foreground() && _open.Add(window)) Requested?.Invoke(window);
     }
 
-    internal void CameToFront(nint window) => _open.Remove(window);
+    /// <summary>A dialog that comes to the front answers for the window it belongs to.</summary>
+    internal void CameToFront(nint window)
+    {
+        _open.Remove(window);
+        _open.Remove(rootOwner(window));
+    }
 
     private nint Hook(nint window, int message, nint wParam, nint lParam, ref bool handled)
     {
@@ -95,4 +100,5 @@ internal sealed class TaskbarFlashWatcher(Func<nint> foreground, Func<nint, bool
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool DeregisterShellHookWindow(nint window);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int RegisterWindowMessage(string name);
     [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern nint GetAncestor(nint window, uint flags);
 }

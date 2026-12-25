@@ -29,7 +29,7 @@ public class AttentionBounceTests
     {
         var events = new WindowEvents((first, _, callback, _) => { _events.Add(first); _callbacks.Add(callback); return 5; },
             _ => _events.Clear(), window => window);
-        var watcher = new TaskbarFlashWatcher(() => _foreground,
+        var watcher = new TaskbarFlashWatcher(() => _foreground, window => window == 101 ? 100 : window, // 101 is a dialog of 100
             window => { if (_refuse) return false; _registered.Add(window); return true; }, _removed.Add, events, _log.Add);
         watcher.Requested += _requests.Add;
         return watcher;
@@ -54,6 +54,16 @@ public class AttentionBounceTests
         watcher.Heard(Destroyed, 100);
         watcher.Heard(Flash, 100);
         Assert.Equal([100, 100, 100], _requests);
+    }
+
+    [Fact]
+    public void ADialogOfTheWindowEndsItsRequestToo()
+    {
+        var watcher = Watcher();
+        watcher.Heard(Flash, 100);
+        watcher.CameToFront(101);
+        watcher.Heard(Flash, 100);
+        Assert.Equal([100, 100], _requests);
     }
 
     [Fact]

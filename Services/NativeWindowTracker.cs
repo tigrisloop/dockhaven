@@ -170,6 +170,7 @@ public sealed class NativeWindowTracker : IDisposable
         if (eventType == EventSystemForeground && windowHandle != 0)
         {
             _notificationWindows.Remove(windowHandle);
+            _notificationWindows.Remove(GetAncestor(windowHandle, GaRootOwner)); // a dialog answers for the window it belongs to
             QueueRefresh(urgent: true);
             _lastReportedForeground = windowHandle;
             ForegroundWindowChanged?.Invoke(windowHandle);
