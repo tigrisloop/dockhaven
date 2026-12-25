@@ -256,6 +256,7 @@ public sealed class AppGridWindow : OverlayWindow
 
     private List<LaunchEntry> _items = [];    // the arrangement: folders and the apps outside them
     private List<LaunchEntry> _frequent = []; // the most used apps, after the folders on top
+    private Dictionary<string, double> _scores = []; // how much each app is used, read once per opening (Load)
     private List<LaunchEntry> _order = [];    // what the panel shows, in reading order
     private string _category = AppCategories.All;
     private double _scroll, _contentHeight, _lineY = -1, _thumbAt;
@@ -701,7 +702,7 @@ public sealed class AppGridWindow : OverlayWindow
         _known.Clear();
         foreach (var app in apps) _known.TryAdd(app.Id, app);
         _items = LaunchStore.Merge(LaunchStore.Load(), apps);
-        var scores = AppUsage.Scores();
+        var scores = _scores = AppUsage.Scores();
 #if DEBUG
         if (Services.Promo.On)
         {
@@ -791,8 +792,7 @@ public sealed class AppGridWindow : OverlayWindow
     {
         if (!AppCategories.SortByUse)
             return entries.OrderBy(e => NameOfApp(e.App!), StringComparer.CurrentCultureIgnoreCase).ToList();
-        var scores = AppUsage.Scores();
-        return entries.OrderByDescending(e => scores.GetValueOrDefault(e.App!)).ThenBy(e => NameOfApp(e.App!), StringComparer.CurrentCultureIgnoreCase).ToList();
+        return entries.OrderByDescending(e => _scores.GetValueOrDefault(e.App!)).ThenBy(e => NameOfApp(e.App!), StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
     /// <summary>An app wherever it sits (inside a folder too) as its own tile, for searches and categories.</summary>
