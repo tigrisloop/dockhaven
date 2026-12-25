@@ -166,7 +166,7 @@ public class ShortcutRecorderTests
         var page = new Page();
         page.Elsewhere.Add("Alt+Shift+Space");
         var row = page.Row("quicksearch");
-        Assert.Equal(UiText.Format("HotkeysNotRegistered", "Alt+Shift+Space"), row.Message.Text);
+        Assert.Equal(UiText.Format("HotkeysNotRegistered", new KeyChord(Alt | Shift, 0x20).Display), row.Message.Text);
         Assert.Equal(row.Message.Text, AutomationProperties.GetHelpText(row.RecordButton));
 
         page.Settings = ShortcutActions.Assign(page.Settings, "lock", new KeyChord(Ctrl | Alt, 0x28 /* Down */));
