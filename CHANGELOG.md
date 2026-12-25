@@ -4,6 +4,7 @@
 
 ### Added
 - Weather temperatures can be shown in Celsius or Fahrenheit (Settings, Widgets). Automatic follows the Windows region.
+- The top island can be switched on again (Settings, Widgets, Live activities in the island; off by default). It shows live cards for the focus timer and countdowns, follows the same player as the music card, and works with the keyboard (Alt+Shift+D, then I) and a screen reader.
 
 ### Changed
 - Quick Search looks in all its sources at once and never holds up typing; a key pressed early waits for the results. A script or a file on a network in the results opens its folder instead of running. On small screens the list scrolls.

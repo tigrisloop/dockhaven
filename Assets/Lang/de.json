@@ -2055,5 +2055,9 @@
  "UnitsAuto": "Automatisch (folgen Sie der Windows-Region)",
  "UnitsCelsius": "Celsius (°C)",
  "UnitsFahrenheit": "Fahrenheit (°F)",
- "UnitsHelp": "Überall im Einsatz: die Wetter-Widgets, Standby und Schnellsuche."
+ "UnitsHelp": "Überall im Einsatz: die Wetter-Widgets, Standby und Schnellsuche.",
+ "LiveActivitiesPaused": "{0} pausiert, {1} übrig",
+ "LiveActivitiesEnded": "{0} beendet",
+ "LiveActivitiesMore": "{0} mehr",
+ "LiveActivitiesKeysHelp": "Um es mit der Tastatur zu verwenden, drücken Sie {0} und dann I. Die Tabulatortaste bewegt sich zwischen den Karten und Schaltflächen und Esc geht zurück."
 }

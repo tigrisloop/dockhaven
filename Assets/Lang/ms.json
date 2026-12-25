@@ -2041,5 +2041,9 @@
  "UnitsAuto": "Automatik (ikut kawasan Windows)",
  "UnitsCelsius": "Celsius (°C)",
  "UnitsFahrenheit": "Fahrenheit (°F)",
- "UnitsHelp": "Digunakan di mana-mana: widget cuaca, Tunggu Sedia dan Carian Pantas."
+ "UnitsHelp": "Digunakan di mana-mana: widget cuaca, Tunggu Sedia dan Carian Pantas.",
+ "LiveActivitiesPaused": "{0} dijeda, {1} kiri",
+ "LiveActivitiesEnded": "{0} tamat",
+ "LiveActivitiesMore": "{0} lagi",
+ "LiveActivitiesKeysHelp": "Untuk menggunakannya dengan papan kekunci, tekan {0}, kemudian I. Tab bergerak antara kad dan butang, dan Esc kembali."
 }

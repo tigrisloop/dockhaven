@@ -2042,5 +2042,9 @@
  "UnitsAuto": "Otomatis (ikuti wilayah Windows)",
  "UnitsCelsius": "Celcius (°C)",
  "UnitsFahrenheit": "Fahrenheit (°F)",
- "UnitsHelp": "Digunakan di mana saja: widget cuaca, Siaga, dan Pencarian Cepat."
+ "UnitsHelp": "Digunakan di mana saja: widget cuaca, Siaga, dan Pencarian Cepat.",
+ "LiveActivitiesPaused": "{0} dijeda, {1} kiri",
+ "LiveActivitiesEnded": "{0} berakhir",
+ "LiveActivitiesMore": "{0} lagi",
+ "LiveActivitiesKeysHelp": "Untuk menggunakannya dengan keyboard, tekan {0}, lalu I. Tab berpindah di antara kartu dan tombol, dan Esc kembali."
 }

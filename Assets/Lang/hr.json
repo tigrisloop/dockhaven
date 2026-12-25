@@ -2068,5 +2068,9 @@
  "UnitsAuto": "Automatski (pratite Windows regiju)",
  "UnitsCelsius": "Celzija (°C)",
  "UnitsFahrenheit": "Fahrenheit (°F)",
- "UnitsHelp": "Koristi se posvuda: widgeti za vremensku prognozu, stanje čekanja i brzo pretraživanje."
+ "UnitsHelp": "Koristi se posvuda: widgeti za vremensku prognozu, stanje čekanja i brzo pretraživanje.",
+ "LiveActivitiesPaused": "{0} pauzirano, {1} lijevo",
+ "LiveActivitiesEnded": "{0} je završio",
+ "LiveActivitiesMore": "{0} više",
+ "LiveActivitiesKeysHelp": "Za korištenje s tipkovnicom pritisnite {0}, zatim I. Tab se pomiče između kartica i gumba, a Esc vraća natrag."
 }

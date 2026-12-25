@@ -2068,5 +2068,9 @@
  "UnitsAuto": "Automat (urmăriți regiunea Windows)",
  "UnitsCelsius": "Celsius (°C)",
  "UnitsFahrenheit": "Fahrenheit (°F)",
- "UnitsHelp": "Folosit peste tot: widget-urile meteo, Standby și Căutare rapidă."
+ "UnitsHelp": "Folosit peste tot: widget-urile meteo, Standby și Căutare rapidă.",
+ "LiveActivitiesPaused": "{0} întrerupt, {1} plecat",
+ "LiveActivitiesEnded": "{0} s-a încheiat",
+ "LiveActivitiesMore": "{0} mai mult",
+ "LiveActivitiesKeysHelp": "Pentru a-l folosi cu tastatura, apăsați {0}, apoi I. Tab se deplasează între cărți și butoane, iar Esc se întoarce."
 }

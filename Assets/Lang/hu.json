@@ -2054,5 +2054,9 @@
  "UnitsAuto": "Automatikus (kövesse a Windows régiót)",
  "UnitsCelsius": "Celsius (°C)",
  "UnitsFahrenheit": "Fahrenheit (°F)",
- "UnitsHelp": "Mindenhol használható: időjárás widgetek, készenléti állapot és gyorskeresés."
+ "UnitsHelp": "Mindenhol használható: időjárás widgetek, készenléti állapot és gyorskeresés.",
+ "LiveActivitiesPaused": "{0} szünetel, {1} elment",
+ "LiveActivitiesEnded": "{0} véget ért",
+ "LiveActivitiesMore": "{0} további",
+ "LiveActivitiesKeysHelp": "A billentyűzettel való használathoz nyomja meg a {0}, majd az I gombot. A Tab a kártyák és a gombok között mozog, az Esc pedig visszalép."
 }

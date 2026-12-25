@@ -2081,5 +2081,9 @@
  "UnitsAuto": "Samodejno (sledi regiji Windows)",
  "UnitsCelsius": "Celzija (°C)",
  "UnitsFahrenheit": "Fahrenheit (°F)",
- "UnitsHelp": "Uporablja se povsod: vremenski pripomočki, stanje pripravljenosti in hitro iskanje."
+ "UnitsHelp": "Uporablja se povsod: vremenski pripomočki, stanje pripravljenosti in hitro iskanje.",
+ "LiveActivitiesPaused": "{0} zaustavljeno, {1} levo",
+ "LiveActivitiesEnded": "{0} se je končalo",
+ "LiveActivitiesMore": "{0} več",
+ "LiveActivitiesKeysHelp": "Če ga želite uporabljati s tipkovnico, pritisnite {0}, nato I. Tab se premika med karticami in gumbi, Esc pa se vrne nazaj."
 }

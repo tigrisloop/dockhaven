@@ -2049,5 +2049,9 @@
   "UnitsAuto": "تلقائي (حسب منطقة Windows)",
   "UnitsCelsius": "مئوية (°C)",
   "UnitsFahrenheit": "فهرنهايت (°F)",
-  "UnitsHelp": "تُستخدم في كل مكان: أدوات الطقس ووضع الاستعداد والبحث السريع."
+  "UnitsHelp": "تُستخدم في كل مكان: أدوات الطقس ووضع الاستعداد والبحث السريع.",
+  "LiveActivitiesPaused": "{0}: متوقف مؤقتًا، تبقّى {1}",
+  "LiveActivitiesEnded": "انتهى: {0}",
+  "LiveActivitiesMore": "{0} أخرى",
+  "LiveActivitiesKeysHelp": "لاستخدامها بلوحة المفاتيح، اضغط {0} ثم I. ينقلك Tab بين البطاقات والأزرار، ويعيدك Esc."
 }

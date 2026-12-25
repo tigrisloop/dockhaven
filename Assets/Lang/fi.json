@@ -2054,5 +2054,9 @@
  "UnitsAuto": "Automaattinen (seuraa Windows-aluetta)",
  "UnitsCelsius": "Celsius (°C)",
  "UnitsFahrenheit": "Fahrenheit (°F)",
- "UnitsHelp": "Käytetään kaikkialla: sääwidgetit, valmiustila ja pikahaku."
+ "UnitsHelp": "Käytetään kaikkialla: sääwidgetit, valmiustila ja pikahaku.",
+ "LiveActivitiesPaused": "{0} keskeytetty, {1} poistunut",
+ "LiveActivitiesEnded": "{0} päättyi",
+ "LiveActivitiesMore": "{0} lisää",
+ "LiveActivitiesKeysHelp": "Voit käyttää sitä näppäimistön kanssa painamalla {0} ja sitten I. Tab siirtyy korttien ja painikkeiden välillä ja Esc palaa takaisin."
 }

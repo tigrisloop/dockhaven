@@ -2049,5 +2049,9 @@
   "UnitsAuto": "Otomatik (Windows bölgesine göre)",
   "UnitsCelsius": "Santigrat (°C)",
   "UnitsFahrenheit": "Fahrenheit (°F)",
-  "UnitsHelp": "Her yerde kullanılır: hava durumu araç takımları, Bekleme ekranı ve Hızlı Arama."
+  "UnitsHelp": "Her yerde kullanılır: hava durumu araç takımları, Bekleme ekranı ve Hızlı Arama.",
+  "LiveActivitiesPaused": "{0} duraklatıldı, {1} kaldı",
+  "LiveActivitiesEnded": "{0} sona erdi",
+  "LiveActivitiesMore": "{0} tane daha",
+  "LiveActivitiesKeysHelp": "Klavyeyle kullanmak için {0}, ardından I tuşuna basın. Tab kartlar ve düğmeler arasında gezer, Esc geri döner."
 }

@@ -2068,5 +2068,9 @@
  "UnitsAuto": "Automatinis (sekite „Windows“ regioną)",
  "UnitsCelsius": "Celsijaus (°C)",
  "UnitsFahrenheit": "Farenheito (°F)",
- "UnitsHelp": "Naudojamas visur: orų valdikliai, budėjimo režimas ir greitoji paieška."
+ "UnitsHelp": "Naudojamas visur: orų valdikliai, budėjimo režimas ir greitoji paieška.",
+ "LiveActivitiesPaused": "{0} pristabdyta, {1} išėjo",
+ "LiveActivitiesEnded": "{0} baigėsi",
+ "LiveActivitiesMore": "{0} daugiau",
+ "LiveActivitiesKeysHelp": "Norėdami jį naudoti su klaviatūra, paspauskite {0}, tada I. Tab juda tarp kortelių ir mygtukų, o Esc grįžta atgal."
 }

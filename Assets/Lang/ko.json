@@ -2041,5 +2041,9 @@
  "UnitsAuto": "자동(Windows 지역을 따름)",
  "UnitsCelsius": "섭씨(°C)",
  "UnitsFahrenheit": "화씨(°F)",
- "UnitsHelp": "날씨 위젯, 대기, 빠른 검색 등 모든 곳에서 사용됩니다."
+ "UnitsHelp": "날씨 위젯, 대기, 빠른 검색 등 모든 곳에서 사용됩니다.",
+ "LiveActivitiesPaused": "{0} 일시중지됨, {1} 남음",
+ "LiveActivitiesEnded": "{0} 종료됨",
+ "LiveActivitiesMore": "{0} 더 보기",
+ "LiveActivitiesKeysHelp": "키보드와 함께 사용하려면 {0}을 누른 다음 I를 누릅니다. Tab은 카드와 버튼 사이를 이동하고 Esc는 뒤로 이동합니다."
 }

@@ -2041,5 +2041,9 @@
  "UnitsAuto": "自動（遵循Windows區域）",
  "UnitsCelsius": "攝氏 (°C)",
  "UnitsFahrenheit": "華氏度 (°F)",
- "UnitsHelp": "無所不在：天氣小工具、待機和快速搜尋。"
+ "UnitsHelp": "無所不在：天氣小工具、待機和快速搜尋。",
+ "LiveActivitiesPaused": "{0} 已暫停，{1} 已離開",
+ "LiveActivitiesEnded": "{0}結束",
+ "LiveActivitiesMore": "{0}更多",
+ "LiveActivitiesKeysHelp": "若要透過鍵盤使用它，請按 {0}，然後按 I。 Tab 在卡片和按鈕之間移動，然後按 Esc 返回。"
 }

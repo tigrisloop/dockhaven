@@ -2055,5 +2055,9 @@
  "UnitsAuto": "Automático (siga a região do Windows)",
  "UnitsCelsius": "Celsius (°C)",
  "UnitsFahrenheit": "Fahrenheit (°F)",
- "UnitsHelp": "Usado em todos os lugares: widgets de clima, Standby e Pesquisa Rápida."
+ "UnitsHelp": "Usado em todos os lugares: widgets de clima, Standby e Pesquisa Rápida.",
+ "LiveActivitiesPaused": "{0} pausado, {1} esquerda",
+ "LiveActivitiesEnded": "{0} terminou",
+ "LiveActivitiesMore": "{0} mais",
+ "LiveActivitiesKeysHelp": "Para usá-lo com o teclado, pressione {0} e depois I. Tab se move entre os cartões e botões e Esc volta."
 }

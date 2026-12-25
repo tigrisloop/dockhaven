@@ -2054,5 +2054,9 @@
  "UnitsAuto": "Automatisk (följ Windows-regionen)",
  "UnitsCelsius": "Celsius (°C)",
  "UnitsFahrenheit": "Fahrenheit (°F)",
- "UnitsHelp": "Används överallt: väderwidgetarna, standby och snabbsökning."
+ "UnitsHelp": "Används överallt: väderwidgetarna, standby och snabbsökning.",
+ "LiveActivitiesPaused": "{0} pausad, {1} kvar",
+ "LiveActivitiesEnded": "{0} slutade",
+ "LiveActivitiesMore": "{0} till",
+ "LiveActivitiesKeysHelp": "För att använda den med tangentbordet, tryck på {0} och sedan I. Tab flyttas mellan korten och knapparna, och Esc går tillbaka."
 }

@@ -2067,5 +2067,9 @@
  "UnitsAuto": "Automaticky (sledujte oblasť Windows)",
  "UnitsCelsius": "Celzia (°C)",
  "UnitsFahrenheit": "Fahrenheit (°F)",
- "UnitsHelp": "Používa sa všade: widgety počasia, pohotovostný režim a rýchle vyhľadávanie."
+ "UnitsHelp": "Používa sa všade: widgety počasia, pohotovostný režim a rýchle vyhľadávanie.",
+ "LiveActivitiesPaused": "{0} pozastavené, {1} vľavo",
+ "LiveActivitiesEnded": "{0} skončilo",
+ "LiveActivitiesMore": "{0} viac",
+ "LiveActivitiesKeysHelp": "Ak ju chcete použiť s klávesnicou, stlačte {0}, potom I. Tab sa pohybuje medzi kartami a tlačidlami a Esc sa vracia späť."
 }

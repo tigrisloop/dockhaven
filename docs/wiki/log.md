@@ -45,3 +45,4 @@
 - 2026-12-24: S5: S5: the file preview window is back for later features (file-preview.md)
 - 2026-12-25: S6: S6: Quick Search engine with separate sources (quick-search-and-settings-catalog.md)
 - 2026-12-25: S2: S2: one host for the low-level keyboard and mouse hooks (input-hooks.md)
+- 2026-12-25: S7: S7: the island's switch, one card service, countdowns in one place (island.md)

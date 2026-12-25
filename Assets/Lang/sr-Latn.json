@@ -2068,5 +2068,9 @@
  "UnitsAuto": "Automatski (pratite Vindovs region)",
  "UnitsCelsius": "Celzijus (°C)",
  "UnitsFahrenheit": "Farenhajt (°F)",
- "UnitsHelp": "Koristi se svuda: vidžeti za vremensku prognozu, stanje pripravnosti i brza pretraga."
+ "UnitsHelp": "Koristi se svuda: vidžeti za vremensku prognozu, stanje pripravnosti i brza pretraga.",
+ "LiveActivitiesPaused": "{0} pauzirano, {1} levo",
+ "LiveActivitiesEnded": "{0} završeno",
+ "LiveActivitiesMore": "{0} više",
+ "LiveActivitiesKeysHelp": "Da biste ga koristili sa tastaturom, pritisnite {0}, a zatim I. Tab se kreće između kartica i dugmadi, a Esc se vraća nazad."
 }
