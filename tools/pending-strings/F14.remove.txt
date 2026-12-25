@@ -1,7 +1,0 @@
-AppGridTitle
-SearchTileTip
-ProfileShortcut
-ScreenTextHotkeyTaken
-ColorPickerHotkeyTaken
-QuietHotkeyTaken
-StandbyHotkeyTaken
