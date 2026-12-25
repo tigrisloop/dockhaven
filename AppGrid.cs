@@ -107,80 +107,6 @@ internal static class LaunchStore
 }
 
 /// <summary>
-/// How much each app is used, for the row of most used apps: what Windows itself counts (how
-/// often an app was started and how long it was in front, kept for the Start menu) plus the
-/// launches from the app screen, which Dockhaven counts in app-usage.json.
-/// </summary>
-internal static class AppUsage
-{
-    private const string UserAssist = @"Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}\Count";
-
-    private static string FilePath => System.IO.Path.Combine(
-        Dockhaven.App.DataDirectory, "app-usage.json");
-
-    /// <summary>A score per app id: starts (at most 50, so one app started by a shortcut key all day does not crowd out the rest) plus minutes in front / 20.</summary>
-    public static Dictionary<string, double> Scores()
-    {
-        var scores = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
-        try
-        {
-            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(UserAssist);
-            foreach (var name in key?.GetValueNames() ?? [])
-            {
-                if (key!.GetValue(name) is not byte[] { Length: >= 16 } data) continue;
-                var starts = BitConverter.ToInt32(data, 4);
-                var focusMinutes = BitConverter.ToInt32(data, 12) / 60000.0;
-                var score = Math.Min(Math.Max(starts, 0), 50) + Math.Max(focusMinutes, 0) / 20;
-                if (score > 0) scores[Rot13(name)] = score;
-            }
-        }
-        catch (Exception ex) when (ex is System.Security.SecurityException or IOException or UnauthorizedAccessException)
-        {
-            System.Diagnostics.Trace.TraceWarning("App usage could not be read: {0}", ex.Message);
-        }
-        foreach (var (id, launches) in Own())
-            scores[id] = scores.GetValueOrDefault(id) + launches * 2;
-        return scores;
-    }
-
-    /// <summary>Counts a launch from the app screen.</summary>
-    public static void Record(string id)
-    {
-        var own = Own();
-        own[id] = own.GetValueOrDefault(id) + 1;
-        try
-        {
-            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(FilePath)!);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(own));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-    }
-
-    private static Dictionary<string, int> Own()
-    {
-        try
-        {
-            if (File.Exists(FilePath) && JsonSerializer.Deserialize<Dictionary<string, int>>(File.ReadAllText(FilePath)) is { } saved)
-                return new Dictionary<string, int>(saved, StringComparer.OrdinalIgnoreCase);
-        }
-        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { }
-        return new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-    }
-
-    // Windows keeps these names with every letter moved 13 places along the alphabet.
-    private static string Rot13(string text) => string.Create(text.Length, text, (span, source) =>
-    {
-        for (var i = 0; i < source.Length; i++)
-        {
-            var c = source[i];
-            span[i] = c is >= 'a' and <= 'z' ? (char)('a' + (c - 'a' + 13) % 26)
-                : c is >= 'A' and <= 'Z' ? (char)('A' + (c - 'A' + 13) % 26)
-                : c;
-        }
-    });
-}
-
-/// <summary>
 /// Every installed app in a glass panel over the blurred desktop: a large search pill on top, category chips, the
 /// user's folders and most used apps first, then every app from A to Z below a thin line. Scroll with the wheel,
 /// the touchpad or the keys; type to search; drop an icon on another to make a folder. Only the rows in view (and a
@@ -522,6 +448,8 @@ public sealed class AppGridWindow : OverlayWindow
             Refill();
         };
         ShowSortTip();
+        // With the usage switch off there is no order by use to choose.
+        if (!AppUsage.Enabled()) _sortButton.Visibility = Visibility.Collapsed;
         ScreenReader.Press(_sortButton, () => _sortButton.ToolTip as string ?? "", () =>
         {
             AppCategories.SortByUse = !AppCategories.SortByUse;

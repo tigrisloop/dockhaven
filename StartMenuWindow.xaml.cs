@@ -20,8 +20,10 @@ namespace Dockhaven;
 public partial class StartMenuWindow : Window
 {
     internal sealed record Entry(string Name, Action Open, string? Id = null, ImageSource? Icon = null,
-        string? Aliases = null, Geometry? Glyph = null, string? Target = null, string? Kind = null)
+        string? Aliases = null, Geometry? Glyph = null, string? Target = null, string? Kind = null, string? Usage = null)
     {
+        /// <summary>What <see cref="AppUsage"/> counts this row as; an app by its id.</summary>
+        internal string? UsageKey => Usage ?? Id;
         public string Letter => AppLetter(Name);
     }
 
@@ -36,7 +38,7 @@ public partial class StartMenuWindow : Window
     private static IEnumerable<Entry> WorkspaceEntries() =>
         ((App)Application.Current).FeaturePreferences.Current.Workspaces?.Select(workspace => new Entry(workspace.Name,
             () => ((App)Application.Current).RunWorkspace(workspace.Id, openAgain: false), Aliases: UiText.Get("Workspaces") + " workspace",
-            Glyph: (Geometry)Application.Current.FindResource("IconApps"), Kind: UiText.Get("Workspaces"))) ?? [];
+            Glyph: (Geometry)Application.Current.FindResource("IconApps"), Kind: UiText.Get("Workspaces"), Usage: AppUsage.KeyOf(Services.Workspaces.TargetFor(workspace.Id)))) ?? [];
     private const int PinnedColumns = 6, RecommendedCount = 6;
     private Dictionary<string, string> StartPins => ((App)Application.Current).Prefs.StartPins;
 
@@ -53,6 +55,7 @@ public partial class StartMenuWindow : Window
     private readonly Action<string, string>? _pin;
     private readonly Func<string, bool>? _isPinned;
     private Entry[] _apps = [];
+    private IReadOnlyDictionary<string, double> _scores = new Dictionary<string, double>();
     // Opens on every app (the Back button goes to the pinned ones). It used to open on the pinned ones only.
     private View _view = View.All;
     private ContextMenu? _power;
@@ -107,13 +110,14 @@ public partial class StartMenuWindow : Window
         [
             .. shortcuts,
             .. SettingsCatalog.Available().Select(item => new Entry(item.Name, () => Ui.Open(item.Target), Aliases: item.AliasText,
-                Glyph: (Geometry)Application.Current.FindResource(item.Icon), Target: item.Target, Kind: SettingsCatalog.KindLabel(item.Kind))),
+                Glyph: (Geometry)Application.Current.FindResource(item.Icon), Target: item.Target, Kind: SettingsCatalog.KindLabel(item.Kind), Usage: AppUsage.KeyOf(item.Target))),
             // Lock, sleep, restart... run only when the row is chosen (Enter or a click), and ask first when they close work or delete.
             .. WindowsCommands.Available().Select(command => new Entry(command.Name, () => WindowsCommands.Run(command), Aliases: command.Aliases.Replace('|', ' '),
-                Glyph: (Geometry)Application.Current.FindResource(command.Icon), Kind: SettingsCatalog.KindLabel(SettingsKind.Command)))
+                Glyph: (Geometry)Application.Current.FindResource(command.Icon), Kind: SettingsCatalog.KindLabel(SettingsKind.Command), Usage: AppUsage.KeyOf(QuickSearchActions.CommandPrefix + command.Id)))
         ];
 
         InitializeComponent();
+        LoadScores();
         Results.PreviewMouseRightButtonUp += (_, e) =>
         {
             if (e.OriginalSource is not DependencyObject source ||
@@ -288,7 +292,8 @@ public partial class StartMenuWindow : Window
 
     private static Entry Shortcut(string name, string target, string glyph, string aliases) =>
         new(UiText.Get(name), () => Ui.Open(target), Aliases: aliases, Glyph: (Geometry)Application.Current.FindResource(glyph),
-            Target: target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? Path.Combine(Environment.SystemDirectory, target) : null);
+            Target: target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? Path.Combine(Environment.SystemDirectory, target) : null,
+            Usage: AppUsage.KeyOf(target));
 
     internal static string SearchForm(string value)
     {
@@ -319,6 +324,23 @@ public partial class StartMenuWindow : Window
         if (compare.IsPrefix(name, query, options)) return 1;
         if (compare.IndexOf(name, query, options) >= 0) return 2;
         return item.Aliases is { } aliases && compare.IndexOf(SearchForm(aliases), query, options) >= 0 ? 3 : -1;
+    }
+
+    /// <summary>The rows that match: by name match, then the most used; one row per name.</summary>
+    internal static Entry[] Ranked(IEnumerable<Entry> entries, string query, IReadOnlyDictionary<string, double> scores) =>
+        entries.Select(entry => (Entry: entry, Rank: Rank(entry, query))).Where(hit => hit.Rank >= 0)
+            .OrderBy(hit => hit.Rank).ThenByDescending(hit => hit.Entry.UsageKey is { } key ? scores.GetValueOrDefault(key) : 0)
+            .Select(hit => hit.Entry).DistinctBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
+
+    /// <summary>Once per opening, off the UI thread.</summary>
+    private async void LoadScores()
+    {
+        try
+        {
+            _scores = await Task.Run(AppUsage.Scores);
+            if (!_closed && Search.Text.Trim().Length > 0) Refresh();
+        }
+        catch (Exception ex) { Trace.TraceWarning("Start menu usage order: {0}", ex.Message); }
     }
 
     private void Refresh()
@@ -355,9 +377,7 @@ public partial class StartMenuWindow : Window
             Results.ItemTemplate = (DataTemplate)FindResource(tiles ? "TileTemplate" : "RowTemplate");
         }
         var entries = searching
-            ? WorkspaceEntries().Concat(_settings.Where(entry => entry.Kind is null || query.Length >= 2)).Concat(_favorites).Concat(_apps)
-                .Select(entry => (Entry: entry, Rank: Rank(entry, query))).Where(hit => hit.Rank >= 0)
-                .OrderBy(hit => hit.Rank).Select(hit => hit.Entry).DistinctBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase).ToArray()
+            ? Ranked(WorkspaceEntries().Concat(_settings.Where(entry => entry.Kind is null || query.Length >= 2)).Concat(_favorites).Concat(_apps), query, _scores)
             : _view == View.Recent ? recent : browseList ? _apps : pinned;
         if (browseList)
         {
