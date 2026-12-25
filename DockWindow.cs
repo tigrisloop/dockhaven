@@ -134,7 +134,6 @@ internal sealed partial class DockWindow : Window
         base.OnSourceInitialized(e);
         _source = HwndSource.FromHwnd(Displays.Handle(this))!;
         _source.AddHook(Message);
-        MainWindow.ExcludeFromTaskSwitcher(_source.Handle); // a tool window, as the main dock: "minimize all" passes it by
         Loaded += (_, _) => GpuTransparency.Apply(this);
     }
 
