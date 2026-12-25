@@ -2083,5 +2083,6 @@
  "HotkeysAltGr": "Sur les claviers turcs, arabes et autres, AltGr est Ctrl+Alt : cela peut prendre un caractère que vous tapez.",
  "HotkeysWinKey": "Windows utilise de nombreux raccourcis avec la touche Windows et peut utiliser celui-ci.",
  "HotkeysWindowsUses": "Windows lui-même utilise ce raccourci.",
- "HotkeysAppsUse": "De nombreuses applications utilisent ce raccourci. Ils ne l'obtiendront plus."
+ "HotkeysAppsUse": "De nombreuses applications utilisent ce raccourci. Ils ne l'obtiendront plus.",
+ "IconsIcnsNoPng": "Ce fichier .icns ne contient aucune image PNG que Windows peut afficher."
 }

@@ -2082,5 +2082,6 @@
  "HotkeysAltGr": "On Turkish, Arabic and other keyboards AltGr is Ctrl+Alt: this may take a character you type.",
  "HotkeysWinKey": "Windows käyttää monia pikanäppäimiä Windows-näppäimen kanssa ja saattaa käyttää tätä.",
  "HotkeysWindowsUses": "Windows itself uses this shortcut.",
- "HotkeysAppsUse": "Many apps use this shortcut. They will not get it any more."
+ "HotkeysAppsUse": "Many apps use this shortcut. They will not get it any more.",
+ "IconsIcnsNoPng": "Tässä .icns-tiedostossa ei ole PNG-kuvaa, jota Windows voisi näyttää."
 }

@@ -1897,7 +1897,8 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["HotkeysAltGr"] = "On Turkish, Arabic and other keyboards AltGr is Ctrl+Alt: this may take a character you type.",
             ["HotkeysWinKey"] = "Windows uses many shortcuts with the Windows key and may take this one.",
             ["HotkeysWindowsUses"] = "Windows itself uses this shortcut.",
-            ["HotkeysAppsUse"] = "Many apps use this shortcut. They will not get it any more."
+            ["HotkeysAppsUse"] = "Many apps use this shortcut. They will not get it any more.",
+            ["IconsIcnsNoPng"] = "This .icns file has no PNG picture that Windows can show."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

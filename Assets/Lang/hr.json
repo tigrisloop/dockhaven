@@ -2096,5 +2096,6 @@
  "HotkeysAltGr": "Na turskoj, arapskoj i drugim tipkovnicama AltGr je Ctrl+Alt: ovo može uzeti znak koji upisujete.",
  "HotkeysWinKey": "Windows koristi mnogo prečaca s tipkom Windows i može prihvatiti ovaj.",
  "HotkeysWindowsUses": "Sam Windows koristi ovaj prečac.",
- "HotkeysAppsUse": "Mnoge aplikacije koriste ovaj prečac. Više ga neće dobiti."
+ "HotkeysAppsUse": "Mnoge aplikacije koriste ovaj prečac. Više ga neće dobiti.",
+ "IconsIcnsNoPng": "Ova .icns datoteka nema PNG sliku koju Windows može prikazati."
 }

@@ -2082,5 +2082,6 @@
  "HotkeysAltGr": "På tyrkiske, arabiske og andre tastaturer er AltGr Ctrl+Alt: dette kan tage et tegn, du skriver.",
  "HotkeysWinKey": "Windows bruger mange genveje med Windows-tasten og kan tage denne.",
  "HotkeysWindowsUses": "Windows selv bruger denne genvej.",
- "HotkeysAppsUse": "Mange apps bruger denne genvej. De får det ikke mere."
+ "HotkeysAppsUse": "Mange apps bruger denne genvej. De får det ikke mere.",
+ "IconsIcnsNoPng": "Denne .icns-fil har ikke noget PNG-billede, som Windows kan vise."
 }

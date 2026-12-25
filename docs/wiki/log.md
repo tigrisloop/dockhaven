@@ -48,3 +48,4 @@
 - 2026-12-25: S7: S7: the island's switch, one card service, countdowns in one place (island.md)
 - 2026-12-25: F14: one table of shortcuts, registered by the app, with a recorder (shortcuts.md)
 - 2026-12-25: S3: S3: shared window events, one window mover with an order and a put-back journal (window-events-and-mover.md)
+- 2026-12-25: F22: F22: .icns files as icons (Services/IcnsFile.cs)

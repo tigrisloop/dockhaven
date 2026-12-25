@@ -2069,5 +2069,6 @@
  "HotkeysAltGr": "Pada papan kekunci Turki, Arab dan lain-lain AltGr ialah Ctrl+Alt: ini mungkin memerlukan aksara yang anda taip.",
  "HotkeysWinKey": "Windows menggunakan banyak pintasan dengan kekunci Windows dan mungkin mengambil yang ini.",
  "HotkeysWindowsUses": "Windows sendiri menggunakan pintasan ini.",
- "HotkeysAppsUse": "Banyak apl menggunakan pintasan ini. Mereka tidak akan mendapatkannya lagi."
+ "HotkeysAppsUse": "Banyak apl menggunakan pintasan ini. Mereka tidak akan mendapatkannya lagi.",
+ "IconsIcnsNoPng": "Fail .icns ini tidak mempunyai gambar PNG yang boleh ditunjukkan oleh Windows."
 }

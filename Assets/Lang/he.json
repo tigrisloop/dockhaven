@@ -2093,5 +2093,6 @@
  "HotkeysAltGr": "במקלדות טורקית, ערבית ואחרות AltGr הוא Ctrl+Alt: זה עשוי לקחת תו שאתה מקליד.",
  "HotkeysWinKey": "Windows משתמש בקיצורי דרך רבים עם מקש Windows ועשויים לקחת את זה.",
  "HotkeysWindowsUses": "Windows עצמו משתמש בקיצור זה.",
- "HotkeysAppsUse": "אפליקציות רבות משתמשות בקיצור זה. הם לא יקבלו את זה יותר."
+ "HotkeysAppsUse": "אפליקציות רבות משתמשות בקיצור זה. הם לא יקבלו את זה יותר.",
+ "IconsIcnsNoPng": "לקובץ icns זה אין תמונת PNG ש-Windows יכול להציג."
 }
