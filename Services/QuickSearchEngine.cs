@@ -156,9 +156,9 @@ internal sealed class FileSource(Func<IReadOnlyList<SearchWidget.Entry>?> files,
         return
         [
             .. list.TakeWhile(_ => !cancel.IsCancellationRequested)
-                .Select(f => (File: f, At: compare.IndexOf(f.Name, query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace)))
-                .Where(m => m.At >= 0)
-                .OrderBy(m => m.File.IsApp ? 0 : 1).ThenBy(m => m.At == 0 ? 0 : 1)
+                .Select(f => (File: f, Rank: QuickSearchActions.NameRank(f.Name, query, compare)))
+                .Where(m => m.Rank != int.MaxValue)
+                .OrderBy(m => m.File.IsApp ? 0 : 1).ThenBy(m => m.Rank)
                 .ThenByDescending(m => scores?.Invoke().GetValueOrDefault(AppUsage.FileKey(m.File.Path)) ?? 0).ThenBy(m => m.File.Name.Length)
                 // More than there is room for: the engine still leaves out links to apps it shows.
                 .Take(QuickSearchEngine.MaxResults * 2)

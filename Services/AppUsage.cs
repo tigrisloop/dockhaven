@@ -12,7 +12,7 @@ namespace Dockhaven.Services;
 /// </summary>
 internal static class AppUsage
 {
-    /// <summary>How many entries that are not apps the file holds; the least used one makes room for a new one.</summary>
+    /// <summary>How many entries that are not apps the file holds; the least used one makes room for a new one, and the others' counts are halved.</summary>
     internal const int MaxOther = 100;
 
     private const string UserAssist = @"Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}\Count";
@@ -46,26 +46,39 @@ internal static class AppUsage
     public static void Record(string id)
     {
         if (!Enabled()) return;
+        var path = FilePath();
         var own = Own();
+        if (UnreadableFile.Holds(path)) return; // asked after the read, which is what finds that out
         own[id] = own.GetValueOrDefault(id) + 1;
-        var others = own.Where(entry => IsOther(entry.Key)).ToList();
-        foreach (var (key, _) in others.Where(entry => !entry.Key.Equals(id, StringComparison.OrdinalIgnoreCase))
-                     .OrderBy(entry => entry.Value).Take(others.Count - MaxOther))
-            own.Remove(key);
+        var excess = own.Keys.Count(IsOther) - MaxOther;
+        if (excess > 0)
+        {
+            var others = own.Keys.Where(key => IsOther(key) && !key.Equals(id, StringComparison.OrdinalIgnoreCase)).ToList();
+            // A stable sort: among equally used entries the oldest goes first.
+            var dropped = others.OrderBy(key => own[key]).Take(excess).ToHashSet();
+            // The rest fade, or a full list of old counts would push out everything new.
+            foreach (var key in others)
+                if (dropped.Contains(key)) own.Remove(key);
+                else own[key] = Math.Max(1, own[key] / 2);
+        }
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath())!);
-            File.WriteAllText(FilePath(), JsonSerializer.Serialize(own));
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(own));
+            File.Move(path + ".tmp", path, true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
-    /// <summary>Forgets what Dockhaven counted. Windows keeps its own counts. False when the file could not be removed.</summary>
+    /// <summary>Forgets what Dockhaven counted, with the copies of a damaged file. Windows keeps its own counts. False when a file could not be removed.</summary>
     public static bool Clear()
     {
         try
         {
-            File.Delete(FilePath());
+            var path = FilePath();
+            // The file, a leftover .tmp and the .bad copies: all of them name what was opened.
+            foreach (var file in Directory.GetFiles(Path.GetDirectoryName(path)!, Path.GetFileName(path) + "*"))
+                File.Delete(file);
             return true;
         }
         catch (DirectoryNotFoundException) { return true; }
@@ -77,12 +90,15 @@ internal static class AppUsage
     private static Dictionary<string, int> Own()
     {
         var own = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var path = FilePath();
         try
         {
-            if (File.Exists(FilePath()) && JsonSerializer.Deserialize<Dictionary<string, int>>(File.ReadAllText(FilePath())) is { } saved)
+            if (!File.Exists(path)) return own;
+            if (JsonSerializer.Deserialize<Dictionary<string, int>>(File.ReadAllText(path)) is { } saved)
                 foreach (var (id, opens) in saved) own[id] = opens;
+            else UnreadableFile.Keep(path);
         }
-        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { UnreadableFile.Keep(path, ex); }
         return own;
     }
 

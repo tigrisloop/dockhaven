@@ -338,7 +338,8 @@ public partial class StartMenuWindow : Window
         try
         {
             _scores = await Task.Run(AppUsage.Scores);
-            if (!_closed && Search.Text.Trim().Length > 0) Refresh();
+            // Rows do not move under a choice already made; the next typed letter uses the counts.
+            if (!_closed && Search.Text.Trim().Length > 0 && Results.SelectedIndex <= 0) Refresh();
         }
         catch (Exception ex) { Trace.TraceWarning("Start menu usage order: {0}", ex.Message); }
     }
