@@ -91,6 +91,12 @@ public sealed class NativeWindowTracker : IDisposable
 
     public bool NotificationsAvailable => _systemEventHook is not null;
 
+    /// <summary>A flash on the taskbar: the window has the alert dot until it comes to the front or closes, as after a Windows alert.</summary>
+    internal void Flagged(nint window)
+    {
+        if (!_disposed && _notificationWindows.Add(window)) QueueRefresh(urgent: true);
+    }
+
     public void Start(nint excludedWindow)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
