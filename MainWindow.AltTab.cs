@@ -4,6 +4,9 @@ public partial class MainWindow
 {
     private AltTabSwitcher? _altTab;
 
+    /// <summary>The windows the dock knows of, for the window overviews.</summary>
+    internal IReadOnlyList<Models.TrackedWindow> OpenWindows => _windowTracker?.Snapshot ?? [];
+
     /// <summary>Starts or stops the 3D Alt+Tab switcher to match the setting, and applies its style.</summary>
     private void ApplyAltTab()
     {

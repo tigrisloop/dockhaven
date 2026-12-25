@@ -17,6 +17,7 @@ public sealed class HotCornerHost : IDisposable
     [DllImport("user32.dll")] private static extern bool GetCursorPos(out Point point);
     [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int key);
     [DllImport("user32.dll")] private static extern void keybd_event(byte key, byte scan, uint flags, nuint extra);
+    [DllImport("user32.dll", EntryPoint = "PostMessageW")] private static extern bool PostMessage(nint window, uint message, nint wParam, nint lParam);
     [StructLayout(LayoutKind.Sequential)] private struct Point { public int X, Y; }
 
     public HotCornerHost(ApplicationPreferences preferences)
@@ -78,21 +79,12 @@ public sealed class HotCornerHost : IDisposable
 
     private static void Run(string action) => RunAction(action);
 
-    /// <summary>Runs one of the hot corner actions by id.</summary>
+    /// <summary>Runs one of the hot corner actions by id: a row of <see cref="ShortcutActions"/>.</summary>
     public static void RunAction(string action)
     {
-        var app = (App)System.Windows.Application.Current;
         try
         {
-            switch (action)
-            {
-                case "launcher": AppGridWindow.Toggle(); break;
-                case "quicksearch": QuickSearchWindow.Toggle(); break;
-                case "overview": WindowOverviewWindow.Toggle(app.Tracker?.Snapshot ?? []); break;
-                case "desktops": DesktopsOverviewWindow.Toggle(app.Tracker?.Snapshot ?? []); break;
-                case "showdesktop": ShowDesktop(); break;
-                case "lock": WindowsCommands.Run(WindowsCommands.All.First(c => c.Id == SystemCommandId.Lock)); break;
-            }
+            ShortcutActions.Run(action);
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or COMException)
         {
@@ -100,9 +92,14 @@ public sealed class HotCornerHost : IDisposable
         }
     }
 
-    /// <summary>Win+D, the same as the taskbar's show-desktop (Windows has no other supported call for it).</summary>
-    private static void ShowDesktop()
+    /// <summary>
+    /// Show desktop, as Win+D does it: the message goes straight to Explorer's taskbar, which also works while the keys of a shortcut
+    /// are still held. Without that taskbar, Win+D itself (Windows has no supported call for it).
+    /// </summary>
+    internal static void ShowDesktop()
     {
+        if (TrayHost.FindExplorerTaskbar() is var taskbar and not 0 && PostMessage(taskbar, 0x0111 /* WM_COMMAND */, 407 /* toggle desktop */, 0))
+            return;
         const byte win = 0x5B, d = 0x44;
         const uint up = 0x2;
         keybd_event(win, 0, 0, 0);

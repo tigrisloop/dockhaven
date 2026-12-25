@@ -13,10 +13,7 @@ internal static class QuickSearchActions
 
     internal static string Hint => Localize("Search apps, files, and settings, or calculate", "Uygulama, dosya ve ayar ara ya da hesapla",
         "ابحث عن التطبيقات والملفات والإعدادات أو احسب", "QuickSearchHint");
-    internal static string TileTip => Localize(
-        "Search apps, files, and Windows settings, or calculate (Alt+Shift+Space)",
-        "Uygulama, dosya ve Windows ayarlarını ara ya da hesapla (Alt+Shift+Boşluk)",
-        "ابحث عن التطبيقات والملفات وإعدادات ويندوز أو أجرِ عملية حسابية (Alt+Shift+Space)", "SearchTileTip");
+    internal static string TileTip => ShortcutActions.Tip("quicksearch", "HotkeysSearchTile", Hint);
 
     /// <summary>Prefix of the target of a result that runs a Windows command (lock, restart...) instead of opening something.</summary>
     internal const string CommandPrefix = "dockhaven-command:";
