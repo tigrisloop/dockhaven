@@ -62,10 +62,11 @@ public partial class MainWindow
         _volumeWatcher = new VolumeWatcher(Dispatcher);
         if (PresentationSource.FromVisual(this) is System.Windows.Interop.HwndSource hudSource) InitializeHud(hudSource);
         _volumeWatcher.Start();
-        _volumeKeys = new Services.VolumeKeys(() => _preferences.Current.DockHud && _volumeWatcher is not null && !Smoke());
+        _volumeKeys = new Services.VolumeKeys(() => _preferences.Current.DockHud && _volumeWatcher is not null && !Smoke(), on: WantsVolumeKeys);
     }
 
     private Services.VolumeKeys? _volumeKeys;
+    private bool WantsVolumeKeys => _preferences.Current.DockHud && !Smoke();
     private static bool Smoke() => Application.Current is App { Smoke: true };
 
     private Models.WidgetPlacement? _placedWidgets;

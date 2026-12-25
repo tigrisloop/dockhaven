@@ -1928,6 +1928,7 @@ public partial class MainWindow : Window
         DesktopWallpaper.Apply(_preferences.Current);
         ApplyDockEffects();
         UpdateCaptionMinimizeHook();
+        _volumeKeys?.Listen(WantsVolumeKeys);
         RefreshCustomIcons();
         RefreshWorkspaceItems();
         _dockPosition = _preferences.Current.Position;
