@@ -15,7 +15,7 @@ internal readonly record struct WindowEvent(uint Kind, nint Window, int ObjectId
 internal sealed class WindowEvents(Func<uint, uint, WindowEvents.Callback, uint, nint> hook, Action<nint> unhook, Func<nint, nint> root)
 {
     internal const uint Alert = 0x0002, Foreground = 0x0003, MoveSizeEnd = 0x000B, MinimizeStart = 0x0016, MinimizeEnd = 0x0017,
-        Create = 0x8000, Destroy = 0x8001, Show = 0x8002, Hide = 0x8003, StateChange = 0x800A, LocationChange = 0x800B, NameChange = 0x800C;
+        Create = 0x8000, Destroy = 0x8001, Show = 0x8002, Hide = 0x8003, StateChange = 0x800A, LocationChange = 0x800B, NameChange = 0x800C, Cloaked = 0x8017;
     private const uint SkipOwnProcess = 0x0002; // WINEVENT_SKIPOWNPROCESS; WINEVENT_OUTOFCONTEXT is 0
 
     internal delegate void Callback(nint hook, uint kind, nint window, int objectId, int childId, uint thread, uint time);

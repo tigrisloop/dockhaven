@@ -1523,7 +1523,7 @@ public partial class MainWindow : Window
         if (windowHandle == 0) return;
         _replacementSession?.UpdateForeground(windowHandle);
         UpdateFullScreenAwareness(windowHandle);
-        _autoHideController?.CheckForegroundWindow(windowHandle);
+        _autoHideController?.CheckWindows();
         GetWindowThreadProcessId(windowHandle, out var processId);
         // Our own windows (menus, cards) are not "the app in front": the dock keeps stepping aside for the app behind them.
         if (processId != Environment.ProcessId) UpdateStepAside(windowHandle);

@@ -6,9 +6,18 @@ moves other programs' windows (`Services/NativeWindows.cs` holds its Windows cal
 **Events.** `WindowEvents.Shared.Listen(first, last, handler, ownProcess)` returns an `IDisposable`, or null when Windows refuses the hook.
 Listeners of one range share one out-of-context hook; the last one to leave removes it. Object events come for top-level windows only
 (destroy and hide always come). An error from the PC in one listener is logged and the others still hear the event.
-Hearing through it: both window trackers, the remembered window places, the top bar's clean-desktop check, the opening effect and the
-Foxmail alert. `WindowsToastHider` keeps its own hooks: Windows delivers events to the thread that set the hook, and it moves the pop-up
+Hearing through it: both window trackers, the remembered window places, the top bar's clean-desktop check, the opening effect, the
+Foxmail alert and what is behind the dock (below). `WindowsToastHider` keeps its own hooks: Windows delivers events to the thread that set the hook, and it moves the pop-up
 from a thread of its own while the interface thread is busy.
+
+**Behind the dock.** `Services/DockOverlap.cs` answers smart auto-hide and the grey glass of the main dock: it walks the window stack
+from the top down to the first app window of the dock's display (issue 7). Above it, topmost, tool and owned windows are passed over
+unless they reach the dock's place. Click-through and never-activate windows, the shell and Dockhaven's own windows are not seen:
+full-screen overlays of these kinds are common and would keep the dock hidden for good. `DockAutoHideController` runs it when another
+window comes to the front, and again when the window that gave the answer, or the one in front, moves, hides, closes, is cloaked or
+minimized. It listens only while smart auto-hide or the glass uses the answer, and looks at nothing while the dock is hidden or the
+session is locked (asked when the look is made: a full-screen app's last events arrive before the dock is back).
+`docs/tester-sheet-issue-7.md` has the hand test.
 
 **Moving.** `Move(window, visibleFrame, source)` takes screen pixels of the visible frame and adds the invisible border. It skips hidden,
 minimized, full-screen, elevated, hung, own and parked windows and windows on another virtual desktop, restores a maximized one first,
