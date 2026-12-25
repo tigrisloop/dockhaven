@@ -28,7 +28,9 @@ public sealed class WindowMoverTests : IDisposable
             internal Int32Rect Bounds = Start;
             internal Func<Int32Rect, int> Border = _ => 0; // left, right and bottom, like Windows 11's resize border
             internal int Moves;
-            internal bool Stubborn, Refuses;
+            internal bool Refuses;
+            /// <summary>Where the window goes when a place is asked of it: a program may choose its own.</summary>
+            internal Func<Int32Rect, Int32Rect> Takes = asked => asked;
             internal Action? BeforeMove;
             internal Int32Rect? Normal; // the restore rectangle, when it is not the window's own
             internal int TakesMilliseconds;
@@ -57,8 +59,9 @@ public sealed class WindowMoverTests : IDisposable
             w.BeforeMove?.Invoke();
             w.Moves++;
             if (w.Refuses) return false;
-            if (!w.Stubborn) w.Bounds = bounds;
-            return true;
+            var before = w.Bounds;
+            w.Bounds = w.Takes(bounds);
+            return w.Bounds == bounds || w.Bounds != before; // as the real call: a move that changes nothing is not seen
         }
 
         public bool PutBack(nint window, WindowPlace place)
@@ -112,7 +115,8 @@ public sealed class WindowMoverTests : IDisposable
     [Fact]
     public void AWindowThatDoesNotGoIsTriedThreeTimesAtMost()
     {
-        _windows[1].Stubborn = true;
+        var window = _windows[1];
+        window.Takes = asked => asked with { X = asked.X + 10 * window.Moves }; // somewhere else each time, never there
         Assert.Equal(MoveResult.Failed, Mover().Move(1, Right, MoveSource.Tiling));
         Assert.Equal(3, _windows[1].Moves);
     }
@@ -301,10 +305,31 @@ public sealed class WindowMoverTests : IDisposable
     [Fact]
     public void AMoveTheProgramDidNotTakeIsNotTriedAgain()
     {
-        _windows[1].Refuses = true; // as a program that stopped answering
+        _windows[1].Refuses = true;
+        _windows[1].BeforeMove = () => _windows[1].Traits = WindowTraits.Hung; // the program stops answering
         Assert.Equal(MoveResult.Failed, Mover().Move(1, Right, MoveSource.Tiling));
         Assert.Equal(1, _windows[1].Moves);
         Assert.Equal(13, File.ReadAllLines(Journal).Single().Split(' ').Length); // where it ends up is not known: it goes back anyway
+    }
+
+    [Theory]
+    [InlineData("moved", 1)]
+    [InlineData("maximized", 1)]
+    [InlineData("moved", 2)] // tiled a second time, the window does not change at all
+    [InlineData("maximized", 2)]
+    public void AWindowThatSettledOnItsOwnSizeStaysWhereThePersonPutIt(string did, int times)
+    {
+        _windows[1].Takes = asked => asked with { Width = Math.Max(asked.Width, 940) }; // the program's smallest width
+        var mover = Mover();
+        for (var time = 0; time < times; time++)
+            Assert.Equal(MoveResult.Failed, mover.Move(1, new(0, 0, 640, 1040), MoveSource.Tiling));
+        Person(did);
+        var (bounds, traits) = (_windows[1].Bounds, _windows[1].Traits);
+
+        mover.PutBack(MoveSource.Tiling);
+
+        Assert.Equal((bounds, traits), (_windows[1].Bounds, _windows[1].Traits));
+        Assert.False(File.Exists(Journal));
     }
 
     [Fact]

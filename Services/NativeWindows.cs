@@ -54,6 +54,26 @@ internal sealed class NativeWindows : IWindowSystem
     internal static bool IsFullScreen(int style, Func<bool> coversAScreen) =>
         (style & 0x00C00000 /* WS_CAPTION */) != 0x00C00000 && coversAScreen();
 
+    /// <summary>
+    /// Windows gives and takes a window's restore rectangle in workspace coordinates, which count from the top left of the work
+    /// area of its display, so a bar on the top or left edge shifts them. A <see cref="WindowPlace"/> holds screen pixels, which
+    /// stay true when such a bar comes or goes. Recovery/Recovery.cs does the same.
+    /// </summary>
+    internal static Int32Rect BetweenScreenAndWorkspace(Int32Rect rect, Int32Rect display, Int32Rect work, bool toScreen)
+    {
+        var sign = toScreen ? 1 : -1;
+        return new(rect.X + sign * (work.X - display.X), rect.Y + sign * (work.Y - display.Y), rect.Width, rect.Height);
+    }
+
+    /// <summary>A tool window's restore rectangle is in screen pixels already.</summary>
+    private static Int32Rect Converted(nint window, Int32Rect rect, bool toScreen)
+    {
+        if ((GetWindowLong(window, -20 /* GWL_EXSTYLE */) & 0x80 /* WS_EX_TOOLWINDOW */) != 0) return rect;
+        var area = new Rectangle { Left = rect.X, Top = rect.Y, Right = rect.X + rect.Width, Bottom = rect.Y + rect.Height };
+        return Displays.TryGetAreas(MonitorFromRect(ref area, 2 /* nearest */), out var display, out var work)
+            ? BetweenScreenAndWorkspace(rect, display, work, toScreen) : rect;
+    }
+
     public (Int32Rect Bounds, Int32Rect Frame)? Rects(nint window) =>
         Displays.Bounds(window) is { IsEmpty: false } bounds ? (bounds, Displays.VisibleBounds(window)) : null;
 
@@ -64,7 +84,8 @@ internal sealed class NativeWindows : IWindowSystem
         if (bounds.Width <= 0 || bounds.Height <= 0 || !GetWindowPlacement(window, ref placement)) return null;
         var normal = placement.Normal;
         var maximized = WindowPlacement.IsZoomed(window) || IsIconic(window) && (placement.Flags & 0x2 /* WPF_RESTORETOMAXIMIZED */) != 0;
-        return new(maximized, bounds, new(normal.Left, normal.Top, normal.Right - normal.Left, normal.Bottom - normal.Top));
+        return new(maximized, bounds,
+            Converted(window, new(normal.Left, normal.Top, normal.Right - normal.Left, normal.Bottom - normal.Top), toScreen: true));
     }
 
     public void Unmaximize(nint window)
@@ -110,7 +131,7 @@ internal sealed class NativeWindows : IWindowSystem
         var minimized = IsIconic(window);
         if (place.Maximized || minimized || WindowPlacement.IsZoomed(window))
         {
-            var normal = place.Normal;
+            var normal = Converted(window, place.Normal, toScreen: false);
             var placement = new Placement
             {
                 Length = Marshal.SizeOf<Placement>(),
@@ -146,6 +167,7 @@ internal sealed class NativeWindows : IWindowSystem
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool SetWindowPlacement(nint window, ref Placement placement);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetGUIThreadInfo(uint thread, ref GuiThread info);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint window, out uint process);
+    [DllImport("user32.dll")] private static extern nint MonitorFromRect(ref Rectangle rectangle, uint flags);
     [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLong(nint window, int index);
     [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(nint window, int attribute, out int value, int size);
     [DllImport("kernel32.dll")] private static extern nint OpenProcess(uint access, bool inherit, uint process);

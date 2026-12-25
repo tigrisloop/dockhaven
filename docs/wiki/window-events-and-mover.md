@@ -25,7 +25,8 @@ the program answered after it. Putting many windows back stops after 1.5 seconds
 session ends nothing is put back: the next start does it.
 
 **Journal** (`window-places.txt` in the data folder). The old place is written before the first move; no write, no move. After the move
-the line also gets where the window was left. `PutBack(source)` when a feature is switched off, `PutBackOnExit`, `RecoverAfterCrash` at
+the line also gets where the window was left, also when the program settled on a size of its own; not when the move was not seen and the
+program does not answer. All places are screen pixels, the restore rectangle too. `PutBack(source)` when a feature is switched off, `PutBackOnExit`, `RecoverAfterCrash` at
 start, and `RestoreWindows` in Dockhaven Recovery. A window that is hidden, full screen, elevated or hung stays in the journal for
 later. What moves with `MoveSource.User` is forgotten, not put back, and a window that is no longer where the mover left it, or is
 maximized now, stays where it is. A saved place that no display shows goes to the middle of the primary one. The window that had the
@@ -34,10 +35,15 @@ focus gets it back (maximizing a window takes it).
 **Traps.**
 - `Recovery/Recovery.cs` reads the same journal, has its own copy of the "still on a display" rule, and is built by the C# 5 compiler of
   Windows: change both. `Tests/NativeWindowsTests.cs` builds it and checks that.
+- Windows gives and takes a window's restore rectangle (`WINDOWPLACEMENT.rcNormalPosition`) in workspace coordinates, counted from the
+  top left of its display's work area, except for tool windows. It keeps the spot on the screen, so the number it reports changes when a
+  bar on the top or left edge comes or goes. `NativeWindows` and `Recovery.cs` convert at both ends. With the taskbar at the bottom the
+  two are the same, so a test on such a PC does not see a wrong sign.
 - A posted move changes the window's rectangle before the program is done with it (another display scale: it resizes itself
   afterwards), and a ping does not wait for a posted move that has not started. So: first see the change, then ping.
 - A test window on a thread of its own must be stuck with `Thread.Sleep`: a managed wait on an STA thread still takes what is sent and
   posted moves. Its first move takes over 150 ms.
 - Never use `Displays.MoveToDisplay` on another program's window: it makes it 1 by 1 pixel.
 - `FirstTime(window, rule)` remembers a window by handle and program start time, so a rule is applied once, also after the window was
-  on another virtual desktop. The per-app window rule of `WindowPlacement` uses it.
+  on another virtual desktop. The per-app window rule of `WindowPlacement` uses it, and only for a window that is not minimized: nothing is
+  applied to a minimized one.

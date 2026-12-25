@@ -207,6 +207,22 @@ internal static class Recovery
         y = first[1] + (first[3] - first[1] - height) / 2;
     }
 
+    // The restore rectangle is in workspace coordinates, which count from the top left of the work area of its display (tool windows
+    // keep screen pixels); the journal holds screen pixels. The same rule as the dock's (NativeWindows.BetweenScreenAndWorkspace).
+    static Func<int, int, int, int, int[]> WorkOffset = ReadWorkOffset; // x and y at a rectangle; a test puts its own here
+    static int[] ReadWorkOffset(int left, int top, int right, int bottom)
+    {
+        var area = new Box { Left = left, Top = top, Right = right, Bottom = bottom };
+        var info = new MonitorInfo { Size = Marshal.SizeOf(typeof(MonitorInfo)) };
+        return GetMonitorInfo(MonitorFromRect(ref area, 2), ref info)
+            ? new[] { info.WorkLeft - info.Left, info.WorkTop - info.Top } : new[] { 0, 0 };
+    }
+
+    static int[] Offset(IntPtr window, int left, int top, int right, int bottom)
+    {
+        return (GetWindowLong(window, -20) & 0x80) != 0 ? new[] { 0, 0 } : WorkOffset(left, top, right, bottom);
+    }
+
     // The person has moved, sized or maximized the window since the dock moved it. Show desktop's parked ones cannot be told.
     static bool ChangedSince(IntPtr window, long[] v, bool minimized)
     {
@@ -214,7 +230,9 @@ internal static class Recovery
         var place = new Placement { Length = Marshal.SizeOf(typeof(Placement)) };
         if (!GetWindowRect(window, out now) || !GetWindowPlacement(window, ref place) || !minimized && now.Left <= -30000) return false;
         if (IsZoomed(window) || minimized && (place.Flags & 2) != 0) return true;
-        return minimized ? !Near(v, 17, place.Left, place.Top, place.Right, place.Bottom) : !Near(v, 13, now.Left, now.Top, now.Right, now.Bottom);
+        if (!minimized) return !Near(v, 13, now.Left, now.Top, now.Right, now.Bottom);
+        var offset = Offset(window, place.Left, place.Top, place.Right, place.Bottom);
+        return !Near(v, 17, place.Left + offset[0], place.Top + offset[1], place.Right + offset[0], place.Bottom + offset[1]);
     }
 
     static bool Near(long[] v, int at, int left, int top, int right, int bottom)
@@ -246,10 +264,12 @@ internal static class Recovery
         if (v.Length == 21 && ChangedSince(window, v, minimized)) return true;
         if (maximized || minimized || IsZoomed(window))
         {
+            int left = (int)v[9], top = (int)v[10], right = (int)(v[9] + v[11]), bottom = (int)(v[10] + v[12]);
+            var offset = Offset(window, left, top, right, bottom);
             var place = new Placement
             {
                 Length = Marshal.SizeOf(typeof(Placement)), Flags = (minimized && maximized ? 2 : 0) | 4, Show = minimized ? 7 : maximized ? 3 : 4,
-                Left = (int)v[9], Top = (int)v[10], Right = (int)(v[9] + v[11]), Bottom = (int)(v[10] + v[12])
+                Left = left - offset[0], Top = top - offset[1], Right = right - offset[0], Bottom = bottom - offset[1]
             };
             if (!SetWindowPlacement(window, ref place)) return false;
             if (maximized || minimized) return true;
@@ -283,6 +303,8 @@ internal static class Recovery
     [DllImport("user32")] static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, MonitorCallback callback, IntPtr data);
     [DllImport("user32", EntryPoint = "GetMonitorInfoW")] static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
     [DllImport("user32")] static extern bool GetWindowRect(IntPtr hwnd, out Box rectangle);
+    [DllImport("user32")] static extern IntPtr MonitorFromRect(ref Box rectangle, uint flags);
+    [DllImport("user32", EntryPoint = "GetWindowLongW")] static extern int GetWindowLong(IntPtr hwnd, int index);
     [DllImport("user32")] static extern bool GetWindowPlacement(IntPtr hwnd, ref Placement placement);
     [DllImport("user32", EntryPoint = "SendMessageTimeoutW")]
     static extern IntPtr SendMessageTimeout(IntPtr hwnd, uint message, IntPtr w, IntPtr l, uint flags, uint milliseconds, out IntPtr result);

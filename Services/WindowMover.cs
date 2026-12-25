@@ -24,7 +24,7 @@ internal enum WindowTraits
     Dragged = 256, Own = 512
 }
 
-/// <summary>Where a window was: its rectangle on screen, the rectangle it restores to (Windows' own coordinates), and whether it was maximized.</summary>
+/// <summary>Where a window was: its rectangle and the rectangle it restores to (both in screen pixels), and whether it was maximized.</summary>
 internal sealed record WindowPlace(bool Maximized, Int32Rect Bounds, Int32Rect Normal);
 
 internal interface IWindowSystem
@@ -124,8 +124,10 @@ internal sealed class WindowMover
             if (Near(rects.Frame, visible)) break;
             taken = _windows.SetBounds(window, Outer(visible, rects.Bounds, rects.Frame));
         }
-        // Where the window is now tells later whether the person has moved it since. Not known when the program did not take the move.
-        if (taken && _entries.TryGetValue(id.Handle, out var entry) && _windows.Place(window) is { } left)
+        // Where the window is now tells later whether the person has moved it since, also when the program chose a size of its own.
+        // Not known when the program did not take the move and does not answer: it may still make it.
+        if ((taken || (_windows.Traits(window) & WindowTraits.Hung) == 0)
+            && _entries.TryGetValue(id.Handle, out var entry) && _windows.Place(window) is { } left)
         {
             _entries[id.Handle] = entry with { Left = left };
             Save();

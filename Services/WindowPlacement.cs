@@ -38,8 +38,8 @@ internal sealed class WindowPlacement(App app, WindowMover? mover = null, Displa
             {
                 var target = _displays.FirstOrDefault(d => d.Key == rule.Display);
                 // Once per window: one that was away on another virtual desktop stays where the person has put it since. A rule
-                // whose display is missing is not used up.
-                if (target.Handle != 0 && (mover ?? WindowMover.Shared).FirstTime(window.Handle, "app-rule"))
+                // whose display is missing, or whose window is minimized (nothing is applied to it), is not used up.
+                if (target.Handle != 0 && !IsIconic(window.Handle) && (mover ?? WindowMover.Shared).FirstTime(window.Handle, "app-rule"))
                     (applyRule ?? ApplyRule)(window.Handle, target, rule.Maximize);
             }
             Remember(window.Handle);

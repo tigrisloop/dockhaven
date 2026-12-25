@@ -330,6 +330,84 @@ public class NativeWindowsTests
         }
     }
 
+    // ---- The restore rectangle ----
+
+    [Fact]
+    public void ARestoreRectangleStaysOnItsSpotWhenTheBarAboveItGoes()
+    {
+        var display = new Int32Rect(1920, 0, 1920, 1080);
+        var barred = new Int32Rect(1980, 40, 1860, 1040); // a strip on the left and on the top edge
+        var saved = NativeWindows.BetweenScreenAndWorkspace(new(2000, 60, 800, 600), display, barred, toScreen: true);
+        Assert.Equal(new Int32Rect(2060, 100, 800, 600), saved);
+        // The bar is still there, or gone: Windows is asked for the same spot on the screen.
+        Assert.Equal(new Int32Rect(2000, 60, 800, 600), NativeWindows.BetweenScreenAndWorkspace(saved, display, barred, toScreen: false));
+        Assert.Equal(saved, NativeWindows.BetweenScreenAndWorkspace(saved, display, display, toScreen: false));
+    }
+
+    [Fact]
+    public void AMinimizedWindowsRestoreRectangleIsInScreenPixels() => OnAnUnseenWindow((windows, window) =>
+    {
+        var shown = windows.Rects(window.Handle)!.Value.Bounds;
+        Assert.Equal(shown, windows.Place(window.Handle)!.Normal);
+        window.Minimize();
+        var place = windows.Place(window.Handle)!;
+        Assert.Equal(shown, place.Normal);
+
+        var moved = shown with { X = shown.X + 30, Y = shown.Y + 20 };
+        Assert.True(windows.PutBack(window.Handle, place with { Normal = moved }));
+        window.Restore();
+        Assert.Equal(moved, windows.Rects(window.Handle)!.Value.Bounds);
+    });
+
+    /// <summary>Recovery is told of a bar 40 pixels high above the work area, whatever this PC has.</summary>
+    [Fact]
+    public void RecoveryCountsTheRestoreRectangleFromTheWorkArea() => OnAnUnseenWindow((windows, window) =>
+    {
+        var journal = Path.Combine(Path.GetTempPath(), "dh-strip-" + Guid.NewGuid().ToString("N"));
+        var restore = Recovery();
+        var offset = RecoveryType.Value.GetField("WorkOffset", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var real = offset.GetValue(null);
+        try
+        {
+            offset.SetValue(null, (Func<int, int, int, int, int[]>)((_, _, _, _) => [0, 40]));
+            window.Minimize();
+            var raw = RestoreRectangle(window.Handle); // as Windows gives it
+            // The dock journals screen pixels: where it left the window, and the old place 50 to the right and 60 further down.
+            var left = $"{raw.X} {raw.Y + 40} {raw.Width} {raw.Height}";
+            var old = $"{raw.X + 50} {raw.Y + 100} {raw.Width} {raw.Height}";
+            File.WriteAllText(journal, Line(windows, window.Handle, $"{old} {old} {left} {left}"));
+
+            restore.Invoke(null, [journal]);
+
+            Assert.False(File.Exists(journal));
+            Assert.Equal(raw with { X = raw.X + 50, Y = raw.Y + 60 }, RestoreRectangle(window.Handle));
+        }
+        finally
+        {
+            offset.SetValue(null, real);
+            File.Delete(journal);
+        }
+    });
+
+    private static void OnAnUnseenWindow(Action<NativeWindows, UnseenWindow> test) => Sta.Run(() =>
+    {
+        var previous = SetThreadDpiAwarenessContext(-4); // real pixels, as in the dock
+        try
+        {
+            using var window = new UnseenWindow();
+            test(new NativeWindows(), window);
+        }
+        finally { SetThreadDpiAwarenessContext(previous); }
+    });
+
+    private static Int32Rect RestoreRectangle(nint window)
+    {
+        var placement = new int[11]; // WINDOWPLACEMENT: the last four are the restore rectangle
+        placement[0] = 44;
+        Assert.True(GetWindowPlacement(window, placement));
+        return new(placement[7], placement[8], placement[9] - placement[7], placement[10] - placement[8]);
+    }
+
     [Fact]
     public void RecoveryReadsTheSameDisplaysAsTheDock() => Sta.Run(() =>
     {
@@ -400,5 +478,6 @@ public class NativeWindowsTests
     }
 
     [DllImport("user32.dll")] private static extern nint SetThreadDpiAwarenessContext(nint context);
+    [DllImport("user32.dll")] private static extern bool GetWindowPlacement(nint window, [In, Out] int[] placement);
     [DllImport("user32.dll")] private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 }
