@@ -36,6 +36,7 @@ internal sealed class IslandCards : StackPanel
     internal IslandCards(LiveActivities board)
     {
         _board = board;
+        _more.FlowDirection = FlowDirection.LeftToRight; // "+2", not "2+", in Arabic
         _more.HorizontalAlignment = HorizontalAlignment.Center;
         _more.Margin = new Thickness(0, 4, 0, 0);
         Children.Add(_list);
