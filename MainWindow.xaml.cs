@@ -75,6 +75,7 @@ public partial class MainWindow : Window
     {
         _preferences = preferences;
         InitializeComponent();
+        Services.MinimizeGuard.Watch(this, () => { PositionDock(); _replacementSession?.RefreshPosition(); });
         var allAppsMenu = AppGridWindow.DockShortcutMenu();
         allAppsMenu.Opened += DockContextMenu_Opened;
         allAppsMenu.Closed += DockContextMenu_Closed;

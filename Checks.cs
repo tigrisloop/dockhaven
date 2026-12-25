@@ -126,6 +126,7 @@ internal static partial class Checks
         await CheckWallpaperClicksPassThrough(log);
         await CheckWorkspaces(app, log);
         await CheckAppBars(app, log);
+        await CheckMinimizeAll(app, log);
         CheckAltTabRules(log);
         if (app.FeatureDock is { } iconDock) CheckIconPack(app, iconDock, log);
         var cases = 0;

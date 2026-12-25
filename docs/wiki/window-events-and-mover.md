@@ -47,3 +47,9 @@ focus gets it back (maximizing a window takes it).
 - `FirstTime(window, rule)` remembers a window by handle and program start time, so a rule is applied once, also after the window was
   on another virtual desktop. The per-app window rule of `WindowPlacement` uses it, and only for a window that is not minimized: nothing is
   applied to a minimized one.
+
+## Dockhaven's own windows stay up (MinimizeGuard)
+
+`Services/MinimizeGuard.cs`: a surface that must not stay minimized calls `MinimizeGuard.Watch(this, putBack)` in its constructor. It
+listens to that window's own messages only. Hidden stays hidden. Settings and dialogs are not watched. Never test it with Win+M or
+"minimize all": `Checks.MinimizeAll.cs` minimizes Dockhaven's watched windows one by one.
