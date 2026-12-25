@@ -526,6 +526,9 @@ public partial class SettingsWindow : Window
         SaveStatus.Text = UiText.LocalizeError(message);
         SaveStatus.Visibility = Visibility.Visible;
         SaveStatus.SetResourceReference(ForegroundProperty, error ? "DangerText" : "TextSecondary");
+        // A screen reader hears a changed text only when told.
+        System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(SaveStatus)?
+            .RaiseAutomationEvent(System.Windows.Automation.Peers.AutomationEvents.LiveRegionChanged);
     }
 
     private void Window_Closing(object? sender, CancelEventArgs e)

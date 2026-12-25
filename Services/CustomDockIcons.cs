@@ -27,17 +27,23 @@ internal static class CustomDockIcons
         {
             using Stream file = File.OpenRead(path);
             if (!path.EndsWith(".icns", StringComparison.OrdinalIgnoreCase)) return Decode(file, pixels);
-            if (IcnsFile.Picture(file, pixels, out noPicture) is not { } png) return null;
-            using var picture = new MemoryStream(png);
-            return Decode(picture, pixels);
-        }
-        // The dock reads these while it starts: whatever a damaged picture makes the decoder throw, the dock goes on without it.
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or FormatException
-            or ArgumentException or InvalidOperationException or ArithmeticException or ExternalException or OutOfMemoryException)
-        {
+            foreach (var png in IcnsFile.Pictures(file, pixels, out noPicture))
+            {
+                try
+                {
+                    using var picture = new MemoryStream(png);
+                    return Decode(picture, pixels);
+                }
+                catch (Exception ex) when (Unreadable(ex)) { } // damaged: the next best one
+            }
             return null;
         }
+        catch (Exception ex) when (Unreadable(ex)) { return null; }
     }
+
+    /// <summary>The dock reads these while it starts: whatever a damaged picture makes the decoder throw, the dock goes on without it.</summary>
+    private static bool Unreadable(Exception ex) => ex is IOException or UnauthorizedAccessException or NotSupportedException or FormatException
+        or ArgumentException or InvalidOperationException or ArithmeticException or ExternalException or OutOfMemoryException;
 
     private static BitmapSource Decode(Stream stream, int pixels)
     {

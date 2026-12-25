@@ -13,33 +13,31 @@ internal static class IcnsFile
     internal const int MaxBytes = 10 * 1024 * 1024, MaxBlocks = 256, MaxPictureSize = 1024;
 
     /// <summary>
-    /// The PNG of the smallest picture that is at least <paramref name="pixels"/> wide, else of the largest one. Null when the file
-    /// cannot be used; <paramref name="noPicture"/> says that it is sound but holds no PNG.
+    /// The PNG pictures, best first: the smallest that is at least <paramref name="pixels"/> wide, the larger ones, then the smaller
+    /// ones from the largest down. None when the file cannot be used; <paramref name="noPicture"/> says that it is sound but holds no PNG.
     /// </summary>
-    internal static byte[]? Picture(Stream file, int pixels, out bool noPicture)
+    internal static IEnumerable<byte[]> Pictures(Stream file, int pixels, out bool noPicture)
     {
         noPicture = false;
-        if (file.Length is < 8 or > MaxBytes) return null;
+        if (file.Length is < 8 or > MaxBytes) return [];
         var bytes = new byte[file.Length];
         file.ReadExactly(bytes);
-        if (!bytes.AsSpan().StartsWith("icns"u8)) return null;
+        if (!bytes.AsSpan().StartsWith("icns"u8)) return [];
         var end = BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(4));
-        if (end < 8 || end > bytes.Length) return null;
+        if (end < 8 || end > bytes.Length) return [];
 
-        Range? best = null;
-        var bestSize = 0;
+        var found = new List<(int Size, Range Data)>();
         for (int at = 8, blocks = 0; at < end; blocks++)
         {
-            if (blocks == MaxBlocks || end - at < 8) return null;
+            if (blocks == MaxBlocks || end - at < 8) return [];
             var length = BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(at + 4));
-            if (length < 8 || length > end - at) return null;
+            if (length < 8 || length > end - at) return [];
             var size = PngSize(bytes.AsSpan(at + 8, (int)length - 8));
-            if (size > 0 && (best is null || (bestSize < pixels ? size > bestSize : size >= pixels && size < bestSize)))
-                (best, bestSize) = ((at + 8)..(at + (int)length), size);
+            if (size > 0) found.Add((size, (at + 8)..(at + (int)length)));
             at += (int)length;
         }
-        noPicture = best is null;
-        return best is { } range ? bytes[range] : null;
+        noPicture = found.Count == 0;
+        return found.OrderBy(p => p.Size < pixels).ThenBy(p => p.Size < pixels ? -p.Size : p.Size).Select(p => bytes[p.Data]);
     }
 
     /// <summary>The width of a square PNG of a sensible size, else 0.</summary>

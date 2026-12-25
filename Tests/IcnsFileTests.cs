@@ -160,6 +160,23 @@ public class IcnsFileTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData(128)]
+    [InlineData(384)]
+    public void ADamagedPictureGivesWayToTheNextBestOne(int pixels)
+    {
+        byte[] Broken(int size) => [.. Png(size, Large)[..33], .. new byte[100]]; // sound up to its size, then nothing to decode
+        foreach (var path in new[]
+        {
+            Icns(Block("ic07", Png(128, Middle)), Block("ic09", Broken(512))),
+            Icns(Block("ic07", Broken(128)), Block("ic09", Png(512, Middle)))
+        })
+        {
+            Assert.Null(CustomDockIcons.Problem(path));
+            Assert.Equal(Middle, Pixel(CustomDockIcons.Read(path, pixels)!));
+        }
+    }
+
     [Fact]
     public void ASystemButtonTakesAnIcnsPictureToo() => Sta.Run(() =>
     {

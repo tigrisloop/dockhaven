@@ -151,6 +151,7 @@ public partial class SettingsWindow
     /// <summary>Saved at once (null: back to the default). Unapplied app icon choices stay pending.</summary>
     internal void SetSystemIcon(SystemIcon icon, string? choice)
     {
+        SaveStatus.Visibility = Visibility.Collapsed; // a refusal of the file before does not stay under the accepted one
         var key = SystemIcons.Key(icon);
         var saved = WithIcon(_preferences.Current.CustomIcons, key, choice);
         if (_pendingIcons is not null) _pendingIcons = WithIcon(_pendingIcons, key, choice);
