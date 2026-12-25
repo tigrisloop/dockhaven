@@ -189,6 +189,27 @@ public class QuickSearchWindowTests
         Assert.Equal([@"C:\qzx-test\b.txt"], opened);
     });
 
+    [Fact]
+    public void AnAnswerThatIsStillComingReplacesTheWaitingRow() => Run(window =>
+    {
+        var reply = new TaskCompletionSource<string>();
+        var file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "dh-rates-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            var opened = Fake(window, _ => []);
+            var rates = new DailyRates(() => reply.Task, () => new DateTime(2026, 12, 25, 8, 0, 0, DateTimeKind.Utc), file);
+            Set(window, "_engine", new QuickSearchEngine(new CalculatorSource(TimeProvider.System, metric: true, fahrenheit: false, null, "IQD", rates)));
+            Box(window).Text = "100 usd to iqd";
+            Pump(() => Titles(window).SequenceEqual([UiText.Get("CalcRatesFetching")]));
+            Press(window, Key.Enter);                       // nothing to copy yet
+            Assert.Empty(opened);
+
+            reply.SetResult(DailyRatesTests.Reply);
+            Pump(() => Titles(window).Count == 1 && Titles(window)[0].EndsWith(" IQD", StringComparison.Ordinal));
+        }
+        finally { System.IO.File.Delete(file); }
+    });
+
     private static void PointerOver(QuickSearchWindow window, int row, Point at) =>
         typeof(QuickSearchWindow).GetMethod("PointerOver", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
             .Invoke(window, [Field<ItemsControl>(window, "_list").Items[row], at]);

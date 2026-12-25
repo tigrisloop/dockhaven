@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -7,7 +8,8 @@ namespace Dockhaven.Services;
 
 /// <summary>One row Quick Search can show. Plain data: a source makes it off the UI thread, the window draws and opens it.</summary>
 internal abstract record QuickResult(string Id, string Title);
-internal sealed record SumResult(string Value) : QuickResult("math", Value);
+/// <summary>An answer of the calculator. <paramref name="Copy"/> is null while there is none yet; <paramref name="Pending"/> ends when to ask again.</summary>
+internal sealed record SumResult(string Value, string Detail = "", string? Copy = null, Task? Pending = null) : QuickResult("math", Value);
 /// <summary>A web search. A <paramref name="Keyword"/> one ("yt lofi") is shown first, the plain one last.</summary>
 internal sealed record WebResult(string Id, string Title, string Detail, string Url, bool Keyword) : QuickResult(Id, Title);
 /// <summary>An action or an app. These share one list, ordered by <paramref name="Rank"/>: how well the name matches.</summary>
@@ -86,26 +88,27 @@ internal sealed class QuickSearchEngine(params IQuickSource[] sources)
     }
 }
 
-/// <summary>"12*4+3" → "51" for simple sums typed into the box (digits, + - * / and parentheses).</summary>
-internal sealed class CalculatorSource : IQuickSource
+/// <summary>
+/// The calculator: times and days, units and currencies first (<see cref="CalcEngine"/> would read every "x" as a times sign),
+/// then sums. What it needs from the settings and the region is read once, when the window opens.
+/// </summary>
+internal sealed class CalculatorSource(TimeProvider clock, bool metric, bool fahrenheit, string? ownRates, string regionCurrency, DailyRates rates) : IQuickSource
 {
-    public IReadOnlyList<QuickResult> Find(string query, CancellationToken cancel) => Calculate(query) is { } sum ? [new SumResult(sum)] : [];
+    private static readonly SearchValues<char> Operators = SearchValues.Create("+-*/×÷−–^%xX");
+    private readonly Dictionary<string, double> _own = CurrencyRates.ParseCustom(ownRates);
 
-    private static string? Calculate(string query)
+    public IReadOnlyList<QuickResult> Find(string query, CancellationToken cancel) =>
+        (DateAndZoneQuery.Answer(query, clock) ?? UnitConvert.Answer(query, metric, fahrenheit)
+            ?? CurrencyQuery.Answer(query, rates, _own, regionCurrency) ?? Sum(query)) is { } answer
+            ? [new SumResult(answer.Value, answer.Detail, answer.Copy, answer.Pending)] : [];
+
+    /// <summary>A number alone is not a sum: it takes an operator too.</summary>
+    private static CalcAnswer? Sum(string query)
     {
-        var expression = query.Replace(',', '.').Replace('x', '*').Replace('×', '*').Replace('÷', '/');
-        if (!expression.Any(char.IsDigit) || !expression.Any(c => "+-*/".Contains(c))) return null;
-        if (expression.Any(c => !(char.IsDigit(c) || "+-*/(). ".Contains(c)))) return null;
-        try
-        {
-            var value = Convert.ToDouble(new System.Data.DataTable().Compute(expression, null), CultureInfo.InvariantCulture);
-            if (double.IsNaN(value) || double.IsInfinity(value)) return null;
-            return Math.Round(value, 8).ToString("#,0.########", CultureInfo.CurrentCulture);
-        }
-        catch (Exception ex) when (ex is System.Data.EvaluateException or System.Data.SyntaxErrorException or InvalidCastException or OverflowException or DivideByZeroException or FormatException)
-        {
-            return null;
-        }
+        if (!query.Any(char.IsDigit) || !query.AsSpan().ContainsAny(Operators) && !query.Contains("sqrt", StringComparison.OrdinalIgnoreCase)) return null;
+        if (CalcEngine.Evaluate(query) is not { } value) return null;
+        var shown = Math.Round(value, 8).ToString("#,0.########", CultureInfo.CurrentCulture);
+        return new(shown, Copy: shown);
     }
 }
 
