@@ -140,11 +140,11 @@ public partial class SettingsWindow
         var picker = new Microsoft.Win32.OpenFileDialog
         {
             Title = UiText.Get("IconsChoosePicture"),
-            Filter = UiText.Get("DockIconFiles") + "|*.png;*.jpg;*.jpeg;*.ico;*.bmp",
+            Filter = UiText.Get("DockIconFiles") + "|*.png;*.jpg;*.jpeg;*.ico;*.bmp;*.icns",
             CheckFileExists = true
         };
         if (picker.ShowDialog(this) != true) return;
-        if (CustomDockIcons.Read(picker.FileName) is null) ShowResult(UiText.Get("InvalidDockIcon"), error: true);
+        if (CustomDockIcons.Problem(picker.FileName) is { } problem) ShowResult(UiText.Get(problem), error: true);
         else SetSystemIcon(icon, picker.FileName);
     }
 

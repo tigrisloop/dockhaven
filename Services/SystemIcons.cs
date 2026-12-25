@@ -39,7 +39,7 @@ internal static class SystemIcons
         if (choice.StartsWith("drawn:", StringComparison.Ordinal))
             return Candidates(icon).Contains(choice) ? Drawn(choice[6..], ThemeManager.CurrentTheme == AppTheme.Light) : null;
         if (choice.StartsWith("pack:", StringComparison.Ordinal)) return MacIconPack.Named(choice[5..], pixels);
-        return CustomDockIcons.Read(choice);
+        return CustomDockIcons.Read(choice, pixels);
     }
 
     /// <summary>The button's picture. Classic art fills the whole tile; the others sit on it like app icons.</summary>
