@@ -448,7 +448,10 @@ public sealed class ClockWidget : DockWidget
 
     private static readonly Brush EventBrush = Ui.Solid("#FF3B9BFF");
     private static readonly Brush AllDayBrush = Ui.Solid("#FF8E7CFF");
-    private static readonly Brush HolidayBrush = Ui.Solid("#FFFF9F0A");
+    private static readonly Brush HolidayOnDark = Ui.Solid("#FFFF9F0A");
+    private static readonly Brush HolidayOnLight = Ui.Solid("#FFB25000"); // the bright orange is under 3:1 on a light card
+    private static Brush HolidayBrush => ThemeManager.CurrentTheme == AppTheme.Light ? HolidayOnLight : HolidayOnDark;
+    internal static Color HolidayColor(AppTheme theme) => ((SolidColorBrush)(theme == AppTheme.Light ? HolidayOnLight : HolidayOnDark)).Color;
 
     private static UIElement LegendDot(Brush brush, string text)
     {

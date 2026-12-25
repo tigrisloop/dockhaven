@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.IO;
+using System.Net;
 using System.Net.Http;
 using System.Text.Json;
 
@@ -15,6 +16,7 @@ internal sealed class PublicHolidays(string folder, HttpClient client, Func<Date
 {
     internal const int MaxBytes = 256 * 1024;
     private static readonly TimeSpan RetryAfter = TimeSpan.FromHours(1);
+    private static readonly TimeSpan NoListAfter = TimeSpan.FromDays(1);
 
     public static PublicHolidays Shared { get; } =
         new(Path.Combine(DataFolder.Root, "holidays"), WidgetHttp.Client, () => DateTime.Now);
@@ -25,7 +27,7 @@ internal sealed class PublicHolidays(string folder, HttpClient client, Func<Date
 
     // Null: no file, or one that cannot be read.
     private readonly ConcurrentDictionary<(string Code, int Year), Saved?> _years = new();
-    private readonly Dictionary<(string, int), DateTime> _asked = [];
+    private readonly Dictionary<(string, int), DateTime> _notBefore = [];
     private readonly Dictionary<(string, int), Task<bool>> _running = [];
 
     /// <summary>The two-letter country code in capitals, or "" (off) for anything else.</summary>
@@ -68,8 +70,8 @@ internal sealed class PublicHolidays(string folder, HttpClient client, Func<Date
                 if (!_running.TryGetValue(key, out task))
                 {
                     if (Cached(code, year) is { } saved && saved.Fetched.Year >= now().Year) continue;
-                    if (_asked.TryGetValue(key, out var last) && now() - last < RetryAfter) continue;
-                    _asked[key] = now();
+                    if (_notBefore.TryGetValue(key, out var next) && now() < next) continue;
+                    _notBefore[key] = now() + RetryAfter;
                     _running[key] = task = DownloadAsync(code, year);
                 }
             }
@@ -87,6 +89,12 @@ internal sealed class PublicHolidays(string folder, HttpClient client, Func<Date
             // The client's own timeout ends with the headers, so the body has a limit of time and of size here.
             using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(20));
             using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);
+            // No list for this country: the service answers 204. It will hardly have one within the hour.
+            if (response.StatusCode is HttpStatusCode.NoContent or HttpStatusCode.NotFound)
+            {
+                lock (_running) _notBefore[(code, year)] = now() + NoListAfter;
+                return false;
+            }
             response.EnsureSuccessStatusCode();
             await response.Content.LoadIntoBufferAsync(MaxBytes, limit.Token).ConfigureAwait(false);
             var days = Parse(await response.Content.ReadAsStringAsync(limit.Token).ConfigureAwait(false), year);

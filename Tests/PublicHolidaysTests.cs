@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
@@ -142,6 +142,25 @@ public sealed class PublicHolidaysTests : IDisposable
         _reply = () => Ok(Answer);
         _now = _now.AddMinutes(2);
         Assert.True(await service.RefreshAsync("IQ", [2026]));
+        Assert.Equal(2, _asked.Count);
+    }
+
+    /// <summary>The service answers 204 for a country it has no list for (seen for AQ); a 404 means the same.</summary>
+    [Theory]
+    [InlineData(HttpStatusCode.NoContent)]
+    [InlineData(HttpStatusCode.NotFound)]
+    public async Task ACountryWithoutAListIsAskedForAgainOnlyADayLater(HttpStatusCode status)
+    {
+        _reply = () => new HttpResponseMessage(status);
+        var service = Service();
+        Assert.False(await service.RefreshAsync("AQ", [2026]));
+        _now = _now.AddHours(23);
+        Assert.False(await service.RefreshAsync("AQ", [2026]));
+        Assert.Single(_asked);
+        Assert.Empty(_folder.GetFiles());
+
+        _now = _now.AddHours(2);
+        await service.RefreshAsync("AQ", [2026]);
         Assert.Equal(2, _asked.Count);
     }
 
