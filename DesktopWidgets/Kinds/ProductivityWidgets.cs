@@ -328,6 +328,17 @@ internal sealed class CalendarDeskWidget : DeskWidget
         return grid;
     }
 
+    private static string? HolidayOn(DateTime day) =>
+        CalendarHub.Instance.Holidays(day, day.AddDays(1)).GetValueOrDefault(DateOnly.FromDateTime(day));
+
+    /// <summary>Says a marked day's holiday, for the mouse and for a screen reader.</summary>
+    private static void NameHoliday(FrameworkElement mark, TextBlock text, DateTime day, string holiday)
+    {
+        mark.ToolTip = holiday;
+        // The name goes on the text: a screen reader does not see a border or a grid.
+        System.Windows.Automation.AutomationProperties.SetName(text, day.ToString("D", Desk.Culture) + ", " + holiday);
+    }
+
     private static FrameworkElement NoEvents()
     {
         var text = CalendarHub.Instance.HasFeed
@@ -365,6 +376,13 @@ internal sealed class CalendarDeskWidget : DeskWidget
                 Padding = new Thickness(0, 1, 0, 2),
                 Child = Column(name, number)
             };
+            if (HolidayOn(day) is { } holiday)
+            {
+                cell.BorderBrush = Orange;
+                cell.BorderThickness = new Thickness(0, 0, 0, 2);
+                cell.Padding = new Thickness(0, 1, 0, 0); // the line takes the bottom padding, so the strip grows no taller
+                NameHoliday(cell, number, day, holiday);
+            }
             days.Children.Add(At(cell, 0, i));
         }
         var grid = Grid("Auto,*");
@@ -378,11 +396,23 @@ internal sealed class CalendarDeskWidget : DeskWidget
         var today = DateTime.Today;
         var culture = Desk.Culture;
         var stack = new StackPanel();
-        stack.Children.Add(T(today.ToString("dddd", culture).ToUpper(culture), 12, FontWeights.Bold, Red));
+        var holiday = HolidayOn(today);
+        // The small card has no room for a line of its own: the holiday stands beside the short day name.
+        var weekday = compact && holiday is not null ? today.ToString("ddd", culture).ToUpper(culture) + " · " + holiday
+            : today.ToString("dddd", culture).ToUpper(culture);
+        var head = T(weekday, 12, FontWeights.Bold, holiday is null ? Red : Orange);
+        if (holiday is not null) NameHoliday(head, head, today, holiday);
+        stack.Children.Add(head);
         stack.Children.Add(Margin(Digits(today.Day.ToString(CultureInfo.InvariantCulture), compact ? 38 : 52, FontWeights.Normal), 0, -4, 0, compact ? 2 : 0));
         if (!compact)
         {
             stack.Children.Add(T(today.ToString("MMMM yyyy", culture), 12.5, FontWeights.SemiBold, Secondary));
+            if (holiday is not null)
+            {
+                var line = T(holiday, 12, FontWeights.SemiBold, Orange);
+                NameHoliday(line, line, today, holiday);
+                stack.Children.Add(line);
+            }
             return stack;
         }
         var upcoming = Upcoming(1);
@@ -439,6 +469,7 @@ internal sealed class CalendarDeskWidget : DeskWidget
         var days = DateTime.DaysInMonth(today.Year, today.Month);
         var rows = (int)Math.Ceiling((offset + days) / 7.0);
         var busy = CalendarHub.Instance.Between(start, start.AddMonths(1)).Select(o => o.Start.Date).ToHashSet();
+        var holidays = CalendarHub.Instance.Holidays(start, start.AddMonths(1));
         for (var r = 0; r < rows; r++) grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(24) });
         for (var d = 1; d <= days; d++)
         {
@@ -449,6 +480,13 @@ internal sealed class CalendarDeskWidget : DeskWidget
             number.HorizontalAlignment = HorizontalAlignment.Center;
             var cell = new Grid();
             if (isToday) cell.Children.Add(new Border { Width = 24, Height = 24, CornerRadius = new CornerRadius(12), Background = Red });
+            // A holiday is a ring around the number: a shape, not color alone, and clear of the event dot and today's disc.
+            if (holidays.GetValueOrDefault(DateOnly.FromDateTime(date)) is { } holiday)
+            {
+                cell.Children.Add(new Border { Width = 24, Height = 24, CornerRadius = new CornerRadius(12), BorderBrush = Orange, BorderThickness = new Thickness(2) });
+                cell.Background = Brushes.Transparent; // the whole cell shows the tooltip
+                NameHoliday(cell, number, date, holiday);
+            }
             cell.Children.Add(number);
             if (busy.Contains(date) && !isToday)
                 cell.Children.Add(new Border { Width = 4, Height = 4, CornerRadius = new CornerRadius(2), Background = Blue, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 0) });

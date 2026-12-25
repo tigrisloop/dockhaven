@@ -275,10 +275,16 @@ public sealed class ClockWidget : DockWidget
             _visibleMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
             _selectedDay = DateTime.Today;
             BuildPopup();
+            _ = RefreshHolidaysAsync();
             if (_feed.HasFeed && (_feed.LastUpdated is null || DateTime.Now - _feed.LastUpdated > TimeSpan.FromMinutes(5)))
                 _ = RefreshFeedAsync();
         }
         _popup.Toggle();
+    }
+
+    private async Task RefreshHolidaysAsync()
+    {
+        if (await PublicHolidays.Shared.RefreshAsync(_widgetSettings.HolidayCountry, [_visibleMonth.Year]) && _popup.IsOpen) BuildPopup();
     }
 
     private const double CellWidth = 44;
@@ -322,7 +328,9 @@ public sealed class ClockWidget : DockWidget
         var legend = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(3, 0, 0, 10) };
         legend.Children.Add(LegendDot(EventBrush, UiText.Get("CalEvents")));
         legend.Children.Add(LegendDot(AllDayBrush, UiText.Get("CalAllDay")));
-        if (_feed.HasFeed) month.Children.Add(legend); // a key for colors that can't show yet is noise
+        if (!_feed.HasFeed) legend.Children.Clear(); // a key for colors that can't show yet is noise
+        if (PublicHolidays.Code(_widgetSettings.HolidayCountry).Length > 0) legend.Children.Add(LegendDot(HolidayBrush, UiText.Get("HolidaysOne")));
+        if (legend.Children.Count > 0) month.Children.Add(legend);
 
         var weekdays = new UniformGrid { Columns = 7, Margin = new Thickness(0, 0, 0, 4) };
         var firstDay = culture.DateTimeFormat.FirstDayOfWeek;
@@ -355,12 +363,14 @@ public sealed class ClockWidget : DockWidget
             }
         }
 
+        var holidays = PublicHolidays.Shared.Between(_widgetSettings.HolidayCountry, DateOnly.FromDateTime(gridStart), DateOnly.FromDateTime(gridEnd));
         var days = new UniformGrid { Columns = 7, Rows = weeks };
         for (var i = 0; i < weeks * 7; i++)
         {
             var date = gridStart.AddDays(i);
             perDay.TryGetValue(date, out var count);
-            days.Children.Add(date.Month == _visibleMonth.Month ? CreateDayCell(date, count.Timed, count.AllDay) : new Border());
+            days.Children.Add(date.Month == _visibleMonth.Month
+                ? CreateDayCell(date, count.Timed, count.AllDay, holidays.GetValueOrDefault(DateOnly.FromDateTime(date))) : new Border());
         }
         month.Children.Add(days);
         root.Children.Add(month);
@@ -409,6 +419,10 @@ public sealed class ClockWidget : DockWidget
         var scroller = new ScrollViewer { Content = list, MaxHeight = 250, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         agenda.Children.Add(scroller);
 
+        var holiday = holidays.GetValueOrDefault(DateOnly.FromDateTime(_selectedDay));
+        if (holiday is not null)
+            list.Children.Add(CreateEventRow(new CalendarOccurrence(holiday, null, _selectedDay, _selectedDay.AddDays(1), true), culture, HolidayBrush, UiText.Get("HolidaysOne")));
+
         if (!_feed.HasFeed)
         {
             var hint = Ui.Text(UiText.Get("CalNoFeed"), 11.5, brushKey: "TextSecondary");
@@ -434,6 +448,7 @@ public sealed class ClockWidget : DockWidget
 
     private static readonly Brush EventBrush = Ui.Solid("#FF3B9BFF");
     private static readonly Brush AllDayBrush = Ui.Solid("#FF8E7CFF");
+    private static readonly Brush HolidayBrush = Ui.Solid("#FFFF9F0A");
 
     private static UIElement LegendDot(Brush brush, string text)
     {
@@ -452,7 +467,7 @@ public sealed class ClockWidget : DockWidget
         return $"https://calendar.google.com/calendar/r/eventedit?dates={date}/{day.AddDays(1).ToString("yyyyMMdd", CultureInfo.InvariantCulture)}";
     }
 
-    private UIElement CreateDayCell(DateTime date, int timed, int allDay)
+    private UIElement CreateDayCell(DateTime date, int timed, int allDay, string? holiday)
     {
         var isToday = date == DateTime.Today;
         var isSelected = date == _selectedDay;
@@ -476,6 +491,12 @@ public sealed class ClockWidget : DockWidget
         number.HorizontalAlignment = HorizontalAlignment.Center;
         number.VerticalAlignment = VerticalAlignment.Center;
         badge.Child = number;
+        // A holiday is a ring around the number: a shape, so it does not rest on color alone, and it leaves the chips to the events.
+        if (holiday is not null)
+        {
+            badge.BorderBrush = HolidayBrush;
+            badge.BorderThickness = new Thickness(2);
+        }
         grid.Children.Add(badge);
 
         // Event chips along the bottom: blue for timed events, violet for all-day ones.
@@ -491,6 +512,11 @@ public sealed class ClockWidget : DockWidget
         tile.Child = grid;
 
         var button = new Button { Content = tile, ToolTip = date.ToString("D", Culture) };
+        if (holiday is not null)
+        {
+            button.ToolTip = date.ToString("D", Culture) + "\n" + holiday;
+            System.Windows.Automation.AutomationProperties.SetName(button, date.ToString("D", Culture) + ", " + holiday);
+        }
         button.SetResourceReference(FrameworkElement.StyleProperty, "WidgetDayButton");
         button.Click += (_, _) =>
         {
@@ -505,7 +531,7 @@ public sealed class ClockWidget : DockWidget
         Width = 8, Height = 5, CornerRadius = new CornerRadius(2.5), Background = brush, Margin = new Thickness(1, 0, 1, 0), VerticalAlignment = VerticalAlignment.Center
     };
 
-    private static UIElement CreateEventRow(CalendarOccurrence item, CultureInfo culture)
+    private static UIElement CreateEventRow(CalendarOccurrence item, CultureInfo culture, Brush? color = null, string? kind = null)
     {
         var row = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
         var time = Ui.Text(item.AllDay ? UiText.Get("CalAllDay") : Dockhaven.Services.TimeFormat.Short(item.Start), 10.5, brushKey: "TextSecondary");
@@ -515,7 +541,7 @@ public sealed class ClockWidget : DockWidget
         DockPanel.SetDock(time, Dock.Left);
         row.Children.Add(time);
 
-        var icon = new Border { Width = 24, Height = 24, CornerRadius = new CornerRadius(7), Background = item.AllDay ? AllDayBrush : EventBrush, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 9, 0) };
+        var icon = new Border { Width = 24, Height = 24, CornerRadius = new CornerRadius(7), Background = color ?? (item.AllDay ? AllDayBrush : EventBrush), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 9, 0) };
         icon.Child = Ui.Icon("IconCalendar", 12, Brushes.White, stroke: 2.1);
         DockPanel.SetDock(icon, Dock.Left);
         row.Children.Add(icon);
@@ -524,7 +550,7 @@ public sealed class ClockWidget : DockWidget
         var title = Ui.Text(item.Title, 12, FontWeights.SemiBold);
         title.ToolTip = item.Title;
         text.Children.Add(title);
-        var when = item.AllDay ? UiText.Get("CalAllDay")
+        var when = item.AllDay ? kind ?? UiText.Get("CalAllDay")
             : $"{Dockhaven.Services.TimeFormat.Short(item.Start)} – {Dockhaven.Services.TimeFormat.Short(item.End)}";
         if (!string.IsNullOrWhiteSpace(item.Location)) when += " · " + item.Location;
         var detail = Ui.Text(when, 10.5, brushKey: "TextSecondary");
@@ -540,5 +566,6 @@ public sealed class ClockWidget : DockWidget
         _selectedDay = _visibleMonth.Month == DateTime.Today.Month && _visibleMonth.Year == DateTime.Today.Year
             ? DateTime.Today : _visibleMonth;
         BuildPopup();
+        _ = RefreshHolidaysAsync();
     }
 }
