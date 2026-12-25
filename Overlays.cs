@@ -200,26 +200,39 @@ internal static class AppList
     }
 }
 
-/// <summary>A search box for apps, files, Windows actions and quick sums.</summary>
+/// <summary>A search box for apps, files, Windows actions and quick sums. <see cref="QuickSearchEngine"/> finds, this window shows.</summary>
 public sealed class QuickSearchWindow : OverlayWindow
 {
-    private const int MaxResults = 8;
     private readonly TextBox _box;
-    private readonly StackPanel _results = new();
+    private readonly ItemsControl _list = ResultList();
     private readonly TextBlock _resultAnnouncement = new() { Opacity = 0, Height = 1, IsHitTestVisible = false };
     private readonly Border _card;
     private readonly DispatcherTimer _debounce;
     private List<InstalledApp>? _apps = AppList.Cached;
     private List<SearchWidget.Entry>? _files;
     private CancellationTokenSource? _indexing;
-    private readonly List<(Border Row, Action Open, string Id)> _rows = [];
+    private CancellationTokenSource? _search;
+    private QuickSearchEngine _engine;
+    private Action<string> _launch = Ui.Open;
+    private readonly List<Row> _rows = [];      // the ones that can be picked, top to bottom
+    private readonly List<Key> _held = [];      // keys pressed before the rows for this text were in
+    private string _shownFor = "";              // the text the rows answer
+    private bool _complete = true;
     private string? _chosenResult;
     private int _selected;
+    private Point? _pointer;
+
+    /// <summary>
+    /// The window that was in front when Quick Search opened, for commands that act on it. Never one of Dockhaven's own: 0 then.
+    /// </summary>
+    internal nint WindowBefore { get; private init; }
 
     public static void Toggle()
     {
+        // Read before anything of ours comes up.
+        var before = NativeWindowTracker.GetForegroundApplicationWindow();
         if (CloseIfOpen<QuickSearchWindow>()) return;
-        new QuickSearchWindow().Present();
+        new QuickSearchWindow { WindowBefore = before }.Present();
     }
 
     private QuickSearchWindow() : base(Ui.Solid("#01000000"))
@@ -232,14 +245,16 @@ public sealed class QuickSearchWindow : OverlayWindow
         field.Padding = new Thickness(18, 14, 18, 14);
         var column = new StackPanel();
         column.Children.Add(field);
+        var features = ((App)Application.Current).FeaturePreferences.Current;
         // The strip (weather, now playing, next prayer) shows while the box is empty; it gives the room back as soon as results appear.
-        if (((App)Application.Current).FeaturePreferences.Current.QuickSearchStrip)
+        if (features.QuickSearchStrip)
         {
             _strip = new QuickSearchStrip();
             column.Children.Add(_strip);
         }
-        _results.Margin = new Thickness(8, 0, 8, 8);
-        column.Children.Add(_results);
+        // The card starts 22% down the screen; past this height the list scrolls instead of running off it.
+        _list.MaxHeight = Math.Max(150, Height * 0.78 - 150);
+        column.Children.Add(_list);
         column.Children.Add(_resultAnnouncement);
         _card = new Border
         {
@@ -255,11 +270,15 @@ public sealed class QuickSearchWindow : OverlayWindow
         _card.SetResourceReference(Border.BackgroundProperty, "WidgetPopupFill");
         _card.SetResourceReference(Border.BorderBrushProperty, "DockBorderMaterial");
         Root.Children.Add(_card);
+        _engine = new(new CalculatorSource(), new WebSource(WebSearchKeywords.Clean(features.WebKeywords)), new ActionSource(),
+            new AppSource(() => _apps), new FileSource(() => _files));
         _debounce = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(90) };
         _debounce.Tick += (_, _) => Query();
         box.TextChanged += (_, _) =>
         {
             if (_strip is not null) _strip.Visibility = box.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            _search?.Cancel();
+            _held.Clear();
             _chosenResult = null;
             _debounce.Stop();
             _debounce.Start();
@@ -302,6 +321,7 @@ public sealed class QuickSearchWindow : OverlayWindow
         _strip?.Dispose();
         _strip = null;
         _debounce.Stop();
+        _search?.Cancel();
         _indexing?.Cancel();
         _files = null;
     }
@@ -310,167 +330,232 @@ public sealed class QuickSearchWindow : OverlayWindow
     {
         if ((e.Key == Key.F10 && Keyboard.Modifiers == ModifierKeys.Shift) || e.Key == Key.Apps)
         {
-            if (_debounce.IsEnabled) Query();
-            if (_rows.Count != 0 && _rows[_selected].Row.ContextMenu is { } menu)
-            {
-                menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
-                menu.PlacementTarget = _rows[_selected].Row;
-                menu.IsOpen = true;
-                e.Handled = true;
-            }
+            e.Handled = Press(Key.Apps);
             return;
         }
         if (e.Key is not (Key.Down or Key.Up or Key.Enter) || Keyboard.Modifiers != ModifierKeys.None) return;
         e.Handled = true;
-        if (_indexing?.IsCancellationRequested == true || (e.Key == Key.Enter && e.IsRepeat)) return;
+        if (e.Key != Key.Enter || !e.IsRepeat) Press(e.Key);
+    }
 
-        if (_debounce.IsEnabled || _rows.Count == 0) Query();
-        if (_rows.Count == 0) return;
-        if (e.Key == Key.Enter) _rows[_selected].Open();
-        else Choose((_selected + (e.Key == Key.Up ? -1 : 1) + _rows.Count) % _rows.Count);
+    /// <summary>
+    /// Acts on the rows when they answer what is typed; else the key waits for the answer, so typing never waits for a source.
+    /// Enter also waits for the slowest source, unless the user picked a row. False when the key is not ours.
+    /// </summary>
+    private bool Press(Key key)
+    {
+        if (_indexing?.IsCancellationRequested == true) return true;   // closing
+        if (_held.Count == 0 && _shownFor == _box.Text.Trim() && (_complete || _rows.Count > 0 && (key != Key.Enter || _rows[_selected].Id == _chosenResult))) return Act(key);
+        _held.Add(key);
+        if (_debounce.IsEnabled) Query();
+        return true;
+    }
+
+    private bool Act(Key key)
+    {
+        if (_rows.Count == 0) return false;
+        if (key == Key.Enter) _rows[_selected].Open();
+        else if (key is Key.Down or Key.Up)
+        {
+            Choose((_selected + (key == Key.Up ? -1 : 1) + _rows.Count) % _rows.Count);
+            Reveal(_selected);
+        }
+        else
+        {
+            if (_rows[_selected].Menu.Length == 0 || Reveal(_selected) is not { ContextMenu: { } menu } view) return false;
+            menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+            menu.PlacementTarget = view;
+            menu.IsOpen = true;
+        }
+        return true;
     }
 
     private void Query()
     {
         _debounce.Stop();
-        _results.Children.Clear();
-        _rows.Clear();
+        _search?.Cancel();
         var query = _box.Text.Trim();
-        if (query.Length == 0) return;
-        if (Calculate(query) is { } sum)
+        if (query.Length == 0)
         {
-            AddRow("math", Ui.Icon("IconCalculator", 18), sum, UiText.Get("QuickSearchCopy"), () =>
+            _held.Clear();
+            Fill(query, new QuickSnapshot([], false, true));
+        }
+        else Search(query, (_search = new CancellationTokenSource()).Token);
+    }
+
+    // "async void" on purpose: a failure while the rows are built or a held key opens one reaches the app's handler.
+    private async void Search(string query, CancellationToken cancel) => await _engine.SearchAsync(query, found => Fill(query, found), cancel);
+
+    private void Fill(string query, QuickSnapshot found)
+    {
+        _rows.Clear();
+        _rows.AddRange(found.Results.Select(RowFor));
+        var lines = _rows.ToList();
+        // The note sits above the web search.
+        if (found.Indexing)
+        {
+            var note = new Row("", UiText.Get("SearchIndexing"), "", null, () => { });
+            note.Build = () => View(note);
+            lines.Insert(found.Results is [.., WebResult { Keyword: false }] ? lines.Count - 1 : lines.Count, note);
+        }
+        _shownFor = query;
+        _complete = found.Complete;
+        _list.ItemsSource = lines;
+        Select(_chosenResult is null ? 0 : _rows.FindIndex(row => row.Id == _chosenResult));
+        if (_rows.Count > 0) Reveal(_selected);   // a new answer starts at its top, or at the picked row
+        if (!found.Complete) return;
+        var keys = _held.ToArray();
+        _held.Clear();
+        foreach (var key in keys)
+            if (_indexing?.IsCancellationRequested != true) Act(key);
+    }
+
+    private Row RowFor(QuickResult result)
+    {
+        Row row = result switch
+        {
+            SumResult sum => new(sum.Id, sum.Value, UiText.Get("QuickSearchCopy"), () => Ui.Icon("IconCalculator", 18), () =>
             {
-                try { Clipboard.SetText(sum); } catch (COMException) { }
+                try { Clipboard.SetText(sum.Value); } catch (COMException) { }
                 Dismiss();
-            });
-        }
-        // "g cats", "yt lofi": a keyword and words open the web search at once (the list is in Settings).
-        var keywords = WebSearchKeywords.Clean(((App)Application.Current).FeaturePreferences.Current.WebKeywords);
-        if (WebSearchKeywords.TryBuildUrl(query, keywords) is { } webUrl && keywords.First(k => k.Keyword.Equals(query.Split(' ')[0], StringComparison.OrdinalIgnoreCase)) is { } site)
-        {
-            AddRow("web:" + site.Keyword, Ui.Icon("IconGlobe", 18), UiText.Format("WebSearchRow", query[(query.IndexOf(' ') + 1)..].Trim(), WebSearchKeywords.SiteName(site)),
-                UiText.Get("WebSearchKind"), () =>
-                {
-                    Dismiss();
-                    Ui.Open(webUrl);
-                });
-        }
-        var compare = CultureInfo.GetCultureInfo(UiText.ContentLanguage.IetfLanguageTag).CompareInfo;
-        var actions = QuickSearchActions.Find(query, compare)
-            .OrderBy(m => m.Rank).ThenBy(m => m.Title.Length).Take(3)
-            .Select(m => (m.Rank, App: (InstalledApp?)null, Action: (QuickSearchActions.Entry?)m.Action, m.Title));
-        var apps = (_apps ?? [])
-            .Select(app => (App: app, Rank: QuickSearchActions.NameRank(app.Name, query, CultureInfo.CurrentCulture.CompareInfo)))
-            .Where(m => m.Rank != int.MaxValue)
-            .OrderBy(m => m.Rank).ThenBy(m => m.App.Name.Length).Take(5)
-            .Select(m => (m.Rank, App: (InstalledApp?)m.App, Action: (QuickSearchActions.Entry?)null, Title: m.App.Name));
-        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var match in actions.Concat(apps).OrderBy(m => m.Rank).ThenBy(m => m.Action is null).ThenBy(m => m.Title.Length)
-            .Take(MaxResults - _rows.Count - 1))
-        {
-            if (match.Action is { } action)
+            }),
+            WebResult web => new(web.Id, web.Title, web.Detail, () => Ui.Icon("IconGlobe", 18), () =>
             {
-                var isCommand = action.Kind == SettingsKind.Command;
-                var isWorkspace = action.Kind == SettingsKind.Workspace;
-                var isPlugin = action.Kind == SettingsKind.Plugin;
-                var isOwnPage = action.Kind == SettingsKind.Dockhaven;
-                AddRow("action:" + action.Target, Ui.Icon(action.Icon, 18), match.Title, SettingsCatalog.KindLabel(action.Kind), () =>
-                {
-                    Dismiss();
-                    // A command asks first (restart, shut down, sign out, empty bin) and only ever runs from Enter or a click.
-                    if (isCommand && Enum.TryParse<SystemCommandId>(action.Target[QuickSearchActions.CommandPrefix.Length..], out var id)
-                        && WindowsCommands.All.FirstOrDefault(c => c.Id == id) is { } command) WindowsCommands.Run(command);
-                    else if (isWorkspace) { if (Workspaces.IdOf(action.Target) is { } workspaceId) ((App)Application.Current).RunWorkspace(workspaceId, openAgain: false); }
-                    else if (isPlugin) { if (Plugins.ActionFor(action.Target) is { } requested) Plugins.Run(requested, Ui.ShowHud); }
-                    else if (isOwnPage) ((App)Application.Current).ShowSettings(action.Target[FeaturePage.TargetPrefix.Length..]);
-                    else if (!isCommand) Ui.Open(action.Target);
-                }, isCommand || isWorkspace || isPlugin || isOwnPage ? [] : [(PinLabel, () => ((App)Application.Current).PinSearchResult(action.Target, match.Title))]);
-            }
-            else if (match.App is { } app)
-            {
-                names.Add(app.Name);
-                var icon = new Image { Source = NotificationApps.Icon(app.Id), Width = 28, Height = 28 };
-                AddRow("app:" + app.Id, icon, app.Name, UiText.Get("SearchApp"), () =>
+                Dismiss();
+                Open(web.Url);
+            }),
+            ActionResult match => ActionRow(match),
+            AppResult { App: var app } => new(result.Id, app.Name, UiText.Get("SearchApp"),
+                () => new Image { Source = NotificationApps.Icon(app.Id), Width = 28, Height = 28 }, () =>
                 {
                     Dismiss();
                     app.Launch();
-                });
-            }
-        }
-        if (_files is not null)
-        {
-            var files = _files
-                .Select(f => (File: f, At: CultureInfo.CurrentCulture.CompareInfo.IndexOf(f.Name, query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace)))
-                .Where(m => m.At >= 0 && !(m.File.IsApp && names.Contains(m.File.Name)))
-                .OrderBy(m => m.File.IsApp ? 0 : 1).ThenBy(m => m.At == 0 ? 0 : 1).ThenBy(m => m.File.Name.Length)
-                .Take(Math.Max(0, MaxResults - _rows.Count - 1)).Select(m => m.File);
-            foreach (var file in files)
-            {
-                AddRow("file:" + file.Path, Ui.FileIcon(file.Path, 28), file.Name, file.IsApp ? UiText.Get("SearchApp") : System.IO.Path.GetDirectoryName(file.Path) ?? "", () =>
-                {
-                    Dismiss();
-                    Ui.Open(file.Path);
-                }, (PinLabel, () => ((App)Application.Current).PinSearchResult(file.Path, file.Name)),
-                   (DesktopWidgets.Desk.L("Konumu aç", "Open file location", "فتح موقع الملف"), () =>
-                   {
-                       if (System.IO.Path.GetDirectoryName(file.Path) is { } folder) Ui.Open(folder);
-                   }));
-            }
-        }
-        else AddNote(UiText.Get("SearchIndexing"));
-        AddRow("web", Ui.Icon("IconGlobe", 18), UiText.Format("QuickSearchWeb", query), "", () =>
-        {
-            Dismiss();
-            Ui.Open("https://www.google.com/search?q=" + Uri.EscapeDataString(query));
-        });
-        Select(_chosenResult is null ? 0 : _rows.FindIndex(row => row.Id == _chosenResult));
+                }),
+            FileResult { File: var file } => FileRow(result.Id, file),
+            _ => throw new InvalidOperationException("Unknown Quick Search result.")
+        };
+        row.Build = () => View(row);
+        return row;
     }
 
-    private void AddNote(string text)
+    private Row ActionRow(ActionResult match)
     {
-        var note = Ui.Text(text, 11.5, brushKey: "TextSecondary");
-        note.Margin = new Thickness(12, 4, 0, 4);
-        _results.Children.Add(note);
+        var action = match.Action;
+        var isCommand = action.Kind == SettingsKind.Command;
+        var isWorkspace = action.Kind == SettingsKind.Workspace;
+        var isPlugin = action.Kind == SettingsKind.Plugin;
+        var isOwnPage = action.Kind == SettingsKind.Dockhaven;
+        return new(match.Id, match.Title, SettingsCatalog.KindLabel(action.Kind), () => Ui.Icon(action.Icon, 18), () =>
+        {
+            Dismiss();
+            // A command asks first (restart, shut down, sign out, empty bin) and only ever runs from Enter or a click.
+            if (isCommand && Enum.TryParse<SystemCommandId>(action.Target[QuickSearchActions.CommandPrefix.Length..], out var id)
+                && WindowsCommands.All.FirstOrDefault(c => c.Id == id) is { } command) WindowsCommands.Run(command);
+            else if (isWorkspace) { if (Workspaces.IdOf(action.Target) is { } workspaceId) ((App)Application.Current).RunWorkspace(workspaceId, openAgain: false); }
+            else if (isPlugin) { if (Plugins.ActionFor(action.Target) is { } requested) Plugins.Run(requested, Ui.ShowHud); }
+            else if (isOwnPage) ((App)Application.Current).ShowSettings(action.Target[FeaturePage.TargetPrefix.Length..]);
+            else if (!isCommand) Open(action.Target);
+        }, isCommand || isWorkspace || isPlugin || isOwnPage ? [] : [(PinLabel, () => ((App)Application.Current).PinSearchResult(action.Target, match.Title))]);
+    }
+
+    private Row FileRow(string id, SearchWidget.Entry file) =>
+        new(id, file.Name, file.IsApp ? UiText.Get("SearchApp") : System.IO.Path.GetDirectoryName(file.Path) ?? "", () => Ui.FileIcon(file.Path, 28), () =>
+        {
+            Dismiss();
+            if (FileSource.Opens(file.Path) is { } target) _launch(target);
+        }, (PinLabel, () => ((App)Application.Current).PinSearchResult(file.Path, file.Name)),
+           (DesktopWidgets.Desk.L("Konumu aç", "Open file location", "فتح موقع الملف"), () =>
+           {
+               if (FileSource.Folder(System.IO.Path.GetDirectoryName(file.Path)) is { } folder) _launch(folder);
+           }));
+
+    /// <summary>Opens a web address or a Windows page; anything a launch is not allowed for stays shut.</summary>
+    private void Open(string target)
+    {
+        if (ShortcutPolicy.Allowed(target)) _launch(target);
     }
 
     private static string PinLabel => DesktopWidgets.Desk.L("Dock'a sabitle", "Pin to dock", "تثبيت على الشريط");
 
-    private void AddRow(string id, FrameworkElement icon, string title, string detail, Action open,
-        params (string Name, Action Run)[] actions)
+    /// <summary>The list builds the controls of a row only when it comes into sight.</summary>
+    private static ItemsControl ResultList()
     {
+        var scroll = new FrameworkElementFactory(typeof(ScrollViewer));
+        scroll.SetValue(ScrollViewer.CanContentScrollProperty, true);
+        scroll.SetValue(ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Auto);
+        scroll.SetValue(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Disabled);
+        scroll.SetValue(FocusableProperty, false);
+        scroll.AppendChild(new FrameworkElementFactory(typeof(ItemsPresenter)));
+        var list = new ItemsControl
+        {
+            Focusable = false,
+            Margin = new Thickness(8, 0, 8, 8),
+            ItemsPanel = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(VirtualizingStackPanel))),
+            ItemTemplate = new DataTemplate { VisualTree = new FrameworkElementFactory(typeof(RowHost)) },
+            Template = new ControlTemplate(typeof(ItemsControl)) { VisualTree = scroll }
+        };
+        VirtualizingPanel.SetIsVirtualizing(list, true);
+        return list;
+    }
+
+    /// <summary>Scrolls a row into sight, building it if the list had not, and gives its control.</summary>
+    private Border? Reveal(int index)
+    {
+        _list.UpdateLayout();
+        if (Panel(_list) is { } panel && _list.ItemsSource is List<Row> lines) panel.BringIndexIntoViewPublic(lines.IndexOf(_rows[index]));
+        _list.UpdateLayout();
+        return _rows[index].View;
+
+        static VirtualizingStackPanel? Panel(DependencyObject root)
+        {
+            if (root is VirtualizingStackPanel found) return found;
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+                if (Panel(VisualTreeHelper.GetChild(root, i)) is { } deeper) return deeper;
+            return null;
+        }
+    }
+
+    private FrameworkElement View(Row row)
+    {
+        if (row.Icon is null)
+        {
+            var note = Ui.Text(row.Title, 11.5, brushKey: "TextSecondary");
+            note.Margin = new Thickness(12, 4, 0, 4);
+            return note;
+        }
+        var icon = row.Icon();
         icon.HorizontalAlignment = HorizontalAlignment.Center;
         icon.VerticalAlignment = VerticalAlignment.Center;
         var iconBox = new Grid { Width = 28, Height = 28, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
         iconBox.Children.Add(icon);
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        var name = Ui.Text(title, 14, FontWeights.SemiBold);
+        var name = Ui.Text(row.Title, 14, FontWeights.SemiBold);
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         text.Children.Add(name);
-        if (detail.Length > 0)
+        if (row.Detail.Length > 0)
         {
-            var sub = Ui.Text(detail, 11.5, brushKey: "TextSecondary");
+            var sub = Ui.Text(row.Detail, 11.5, brushKey: "TextSecondary");
             sub.TextTrimming = TextTrimming.CharacterEllipsis;
             text.Children.Add(sub);
         }
         var content = new DockPanel();
         DockPanel.SetDock(iconBox, Dock.Left);
         content.Children.Add(iconBox);
-        var row = new Border { Child = content, Padding = new Thickness(12, 7, 12, 7), CornerRadius = new CornerRadius(10), Background = Brushes.Transparent, Cursor = Cursors.Hand };
-        ScreenReader.Press(row, () => detail.Length == 0 ? title : title + ", " + detail, open);
-        if (actions.Length > 0)
+        var view = new Border { Child = content, Padding = new Thickness(12, 7, 12, 7), CornerRadius = new CornerRadius(10), Background = Brushes.Transparent, Cursor = Cursors.Hand };
+        ScreenReader.Press(view, () => row.Name, row.Open);
+        if (row.Menu.Length > 0)
         {
-            var menu = new ContextMenu { PlacementTarget = row };
-            foreach (var action in actions)
+            var menu = new ContextMenu { PlacementTarget = view };
+            foreach (var action in row.Menu)
             {
                 var item = new MenuItem { Header = action.Name };
                 item.Click += (_, _) => { Dismiss(); action.Run(); };
                 menu.Items.Add(item);
             }
-            row.ContextMenu = menu;
+            view.ContextMenu = menu;
             var more = new Button { Content = "⋯", Width = 30, Height = 28, Margin = new Thickness(8, 0, 0, 0) };
             System.Windows.Automation.AutomationProperties.SetName(more,
-                DesktopWidgets.Desk.L("Diğer işlemler", "More actions", "إجراءات أخرى") + " · " + title);
+                DesktopWidgets.Desk.L("Diğer işlemler", "More actions", "إجراءات أخرى") + " · " + row.Title);
             more.Click += (_, _) =>
             {
                 menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
@@ -480,16 +565,25 @@ public sealed class QuickSearchWindow : OverlayWindow
             content.Children.Add(more);
         }
         content.Children.Add(text);
-        var index = _rows.Count;
-        row.GotKeyboardFocus += (_, _) => Choose(index);
-        row.MouseEnter += (_, _) => Choose(index);
-        row.MouseLeftButtonUp += (_, e) =>
+        view.GotKeyboardFocus += (_, _) => Choose(_rows.IndexOf(row));
+        view.MouseEnter += (_, e) => PointerOver(row, e.GetPosition(this));
+        view.MouseMove += (_, e) => PointerOver(row, e.GetPosition(this));
+        view.MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true;
-            open();
+            row.Open();
         };
-        _rows.Add((row, open, id));
-        _results.Children.Add(row);
+        return view;
+    }
+
+    /// <summary>
+    /// Only a pointer that moves picks a row. One that rests is reported too, when the list appears or scrolls under it.
+    /// </summary>
+    private void PointerOver(Row row, Point at)
+    {
+        var moved = _pointer is { } last && last != at;
+        _pointer = at;
+        if (moved && _chosenResult != row.Id) Choose(_rows.IndexOf(row));
     }
 
     private void Choose(int index)
@@ -497,36 +591,60 @@ public sealed class QuickSearchWindow : OverlayWindow
         if (index < 0 || index >= _rows.Count) return;
         Select(index);
         _chosenResult = _rows[_selected].Id;
-        if (_box.IsKeyboardFocused)
-            ScreenReader.Announce(_resultAnnouncement, System.Windows.Automation.AutomationProperties.GetName(_rows[_selected].Row));
+        if (_box.IsKeyboardFocused) ScreenReader.Announce(_resultAnnouncement, _rows[_selected].Name);
     }
 
     private void Select(int index)
     {
         _selected = Math.Clamp(index, 0, Math.Max(0, _rows.Count - 1));
-        for (var i = 0; i < _rows.Count; i++)
-        {
-            if (i == _selected) _rows[i].Row.SetResourceReference(Border.BackgroundProperty, "SurfaceSelected");
-            else _rows[i].Row.Background = Brushes.Transparent;
-        }
+        for (var i = 0; i < _rows.Count; i++) _rows[i].Selected = i == _selected;
     }
 
-    /// <summary>"12*4+3" → "51" for simple sums typed into the box (digits, + - * / and parentheses).</summary>
-    private static string? Calculate(string query)
+    /// <summary>One line of the list: a result, or the note under them (no icon). Its controls live only while it is in sight.</summary>
+    private sealed class Row(string id, string title, string detail, Func<FrameworkElement>? icon, Action open, params (string Name, Action Run)[] menu)
     {
-        var expression = query.Replace(',', '.').Replace('x', '*').Replace('×', '*').Replace('÷', '/');
-        if (!expression.Any(char.IsDigit) || !expression.Any(c => "+-*/".Contains(c))) return null;
-        if (expression.Any(c => !(char.IsDigit(c) || "+-*/(). ".Contains(c)))) return null;
-        try
+        private bool _selected;
+
+        public string Id => id;
+        public string Title => title;
+        public string Detail => detail;
+        public Func<FrameworkElement>? Icon => icon;
+        public Action Open => open;
+        public (string Name, Action Run)[] Menu => menu;
+        /// <summary>What a screen reader says.</summary>
+        public string Name => detail.Length == 0 ? title : title + ", " + detail;
+        public Func<FrameworkElement> Build { get; set; } = null!;
+        public Border? View { get; private set; }
+
+        public bool Selected
         {
-            var value = Convert.ToDouble(new System.Data.DataTable().Compute(expression, null), CultureInfo.InvariantCulture);
-            if (double.IsNaN(value) || double.IsInfinity(value)) return null;
-            return Math.Round(value, 8).ToString("#,0.########", CultureInfo.CurrentCulture);
+            set
+            {
+                _selected = value;
+                Paint();
+            }
         }
-        catch (Exception ex) when (ex is System.Data.EvaluateException or System.Data.SyntaxErrorException or InvalidCastException or OverflowException or DivideByZeroException or FormatException)
+
+        public FrameworkElement Show()
         {
-            return null;
+            var built = Build();
+            View = built as Border;
+            Paint();
+            return built;
         }
+
+        private void Paint()
+        {
+            if (View is null) return;
+            if (_selected) View.SetResourceReference(Border.BackgroundProperty, "SurfaceSelected");
+            else View.Background = Brushes.Transparent;
+        }
+
+    }
+
+    private sealed class RowHost : Decorator
+    {
+        public RowHost() => DataContextChanged += (_, e) => Child = (e.NewValue as Row)?.Show();
     }
 }
 
