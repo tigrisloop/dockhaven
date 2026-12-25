@@ -40,6 +40,7 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
 
     public DeskWidgetWindow(DeskWidgetManager manager, DeskItem item, DeskKind kind)
     {
+        Dockhaven.Services.MinimizeGuard.Watch(this, () => { AttachToDesktop(); RestorePosition(); });
         _manager = manager;
         Item = item;
         Kind = kind;

@@ -64,6 +64,7 @@ public sealed class IslandWindow : Window
 
     public IslandWindow()
     {
+        Services.MinimizeGuard.Watch(this, Center);
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         AllowsTransparency = true;

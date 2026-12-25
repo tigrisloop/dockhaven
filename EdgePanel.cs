@@ -310,6 +310,7 @@ public abstract class EdgePanel : Window
 
     protected EdgePanel(double cardWidth, string title)
     {
+        Services.MinimizeGuard.Watch(this);
         CardWidth = cardWidth;
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;

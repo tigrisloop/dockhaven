@@ -48,6 +48,7 @@ public sealed class TopBarWindow : Window
 
     public TopBarWindow()
     {
+        Services.MinimizeGuard.Watch(this, Reposition);
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         AllowsTransparency = true;
