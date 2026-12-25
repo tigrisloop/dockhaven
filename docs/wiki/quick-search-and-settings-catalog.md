@@ -12,6 +12,15 @@ new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSea
 - A key pressed before the answer is in waits for it (`Press`); Enter also waits for the slowest source unless a row was picked.
 - A file opens through `FileSource.Opens`: what may not be launched opens its folder only.
 
+**Order by use (`Services/AppUsage.cs`).** Inside a name-match tier the most used comes first, in Quick Search, the Start menu
+and the app screen; the tier always decides first, and the order is applied before a list is cut.
+- One store, `app-usage.json`: an app by its id, other entries as `action:`, `file:`, `command:`, `workspace:` (at most
+  `MaxOther`, the least used one makes room). Windows' own UserAssist counts are added for apps. 2 points per counted open.
+- Quick Search and the app screen count opens. The Start menu only reads.
+- Scores are read once per opening, off the UI thread. One switch (`UsageRanking.Off`, on unless turned off) and one Clear
+  button in Settings. Off: nothing is read or written.
+- Private: never in a backup (not in `SettingsBackup.Files`), a log or the diagnostic report.
+
 **Files.** `Services/SettingsCatalog.cs` (the list, filtering and matching), `Services/QuickSearchActions.cs` (thin wrapper for Quick Search), `StartMenuWindow.xaml.cs` (`_settings`, `SearchForm`, `Rank`), `Services/ShortcutPolicy.cs` (a catalog target is always allowed, so it can be pinned).
 
 **Invariants.**

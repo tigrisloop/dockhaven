@@ -270,8 +270,10 @@ public sealed class QuickSearchWindow : OverlayWindow
         _card.SetResourceReference(Border.BackgroundProperty, "WidgetPopupFill");
         _card.SetResourceReference(Border.BorderBrushProperty, "DockBorderMaterial");
         Root.Children.Add(_card);
-        _engine = new(new CalculatorSource(), new WebSource(WebSearchKeywords.Clean(features.WebKeywords)), new ActionSource(),
-            new AppSource(() => _apps), new FileSource(() => _files));
+        // Read once per opening, by the first source that needs it (they run off the UI thread).
+        var scores = new Lazy<Dictionary<string, double>>(AppUsage.Scores);
+        _engine = new(new CalculatorSource(), new WebSource(WebSearchKeywords.Clean(features.WebKeywords)), new ActionSource(() => scores.Value),
+            new AppSource(() => _apps, () => scores.Value), new FileSource(() => _files, () => scores.Value));
         _debounce = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(90) };
         _debounce.Tick += (_, _) => Query();
         box.TextChanged += (_, _) =>
@@ -430,6 +432,7 @@ public sealed class QuickSearchWindow : OverlayWindow
                 {
                     Dismiss();
                     app.Launch();
+                    AppUsage.Record(app.Id);
                 }),
             FileResult { File: var file } => FileRow(result.Id, file),
             _ => throw new InvalidOperationException("Unknown Quick Search result.")
@@ -448,13 +451,16 @@ public sealed class QuickSearchWindow : OverlayWindow
         return new(match.Id, match.Title, SettingsCatalog.KindLabel(action.Kind), () => Ui.Icon(action.Icon, 18), () =>
         {
             Dismiss();
+            var opened = true;
             // A command asks first (restart, shut down, sign out, empty bin) and only ever runs from Enter or a click.
             if (isCommand && Enum.TryParse<SystemCommandId>(action.Target[QuickSearchActions.CommandPrefix.Length..], out var id)
-                && WindowsCommands.All.FirstOrDefault(c => c.Id == id) is { } command) WindowsCommands.Run(command);
+                && WindowsCommands.All.FirstOrDefault(c => c.Id == id) is { } command) opened = WindowsCommands.Run(command);
             else if (isWorkspace) { if (Workspaces.IdOf(action.Target) is { } workspaceId) ((App)Application.Current).RunWorkspace(workspaceId, openAgain: false); }
             else if (isPlugin) { if (Plugins.ActionFor(action.Target) is { } requested) Plugins.Run(requested, Ui.ShowHud); }
             else if (isOwnPage) ((App)Application.Current).ShowSettings(action.Target[FeaturePage.TargetPrefix.Length..]);
-            else if (!isCommand) Open(action.Target);
+            else opened = !isCommand && Open(action.Target);
+            // A command the user said no to was not used.
+            if (opened) AppUsage.Record(AppUsage.KeyOf(action.Target));
         }, isCommand || isWorkspace || isPlugin || isOwnPage ? [] : [(PinLabel, () => ((App)Application.Current).PinSearchResult(action.Target, match.Title))]);
     }
 
@@ -462,7 +468,9 @@ public sealed class QuickSearchWindow : OverlayWindow
         new(id, file.Name, file.IsApp ? UiText.Get("SearchApp") : System.IO.Path.GetDirectoryName(file.Path) ?? "", () => Ui.FileIcon(file.Path, 28), () =>
         {
             Dismiss();
-            if (FileSource.Opens(file.Path) is { } target) _launch(target);
+            if (FileSource.Opens(file.Path) is not { } target) return;
+            _launch(target);
+            AppUsage.Record(AppUsage.FileKey(file.Path));
         }, (PinLabel, () => ((App)Application.Current).PinSearchResult(file.Path, file.Name)),
            (DesktopWidgets.Desk.L("Konumu aç", "Open file location", "فتح موقع الملف"), () =>
            {
@@ -470,9 +478,11 @@ public sealed class QuickSearchWindow : OverlayWindow
            }));
 
     /// <summary>Opens a web address or a Windows page; anything a launch is not allowed for stays shut.</summary>
-    private void Open(string target)
+    private bool Open(string target)
     {
-        if (ShortcutPolicy.Allowed(target)) _launch(target);
+        if (!ShortcutPolicy.Allowed(target)) return false;
+        _launch(target);
+        return true;
     }
 
     private static string PinLabel => DesktopWidgets.Desk.L("Dock'a sabitle", "Pin to dock", "تثبيت على الشريط");
