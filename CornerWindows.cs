@@ -43,6 +43,8 @@ internal static class CornerGeometry
 /// </summary>
 internal sealed class CornerWindows : IDisposable
 {
+    internal const string WindowTitle = "Dockhaven Screen Corner";
+
     private readonly Dispatcher _dispatcher;
     private readonly Func<IReadOnlyList<(Int32Rect Bounds, uint Dpi)>> _screens;
     private readonly Func<bool> _fullScreen, _paused;
@@ -50,7 +52,7 @@ internal sealed class CornerWindows : IDisposable
     private readonly DispatcherTimer _timer;
     private readonly List<Window> _windows = [];
     private ScreenCornersSettings? _on;
-    private bool _queued, _closing;
+    private bool _queued, _closing, _closingOne;
 
     internal CornerWindows(Dispatcher dispatcher, Func<IReadOnlyList<(Int32Rect Bounds, uint Dpi)>>? screens = null,
         Func<bool>? fullScreen = null, Func<bool>? paused = null, Action<nint>? created = null)
@@ -131,12 +133,14 @@ internal sealed class CornerWindows : IDisposable
     {
         var window = new Window
         {
-            Title = "Dockhaven Screen Corner", WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, AllowsTransparency = true,
+            Title = WindowTitle, WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, AllowsTransparency = true,
             Background = Brushes.Transparent, ShowInTaskbar = false, ShowActivated = false, Topmost = true, IsHitTestVisible = false,
             Focusable = false, WindowStartupLocation = WindowStartupLocation.Manual,
             Content = new Path { Data = CornerGeometry.Shape(corner), Fill = Brushes.Black, Stretch = Stretch.Fill }
         };
         MinimizeGuard.Watch(window, Later);
+        // Another program may ask every window of Dockhaven to close; a closed one could not be shown again.
+        window.Closing += (_, e) => e.Cancel = !_closingOne;
         var handle = new WindowInteropHelper(window).EnsureHandle();
         // Click-through for every program, never active, and not in Alt+Tab.
         SetWindowLong(handle, -20, GetWindowLong(handle, -20) | 0x20 /* TRANSPARENT */ | 0x80 /* TOOLWINDOW */ | 0x08000000 /* NOACTIVATE */);
@@ -164,7 +168,9 @@ internal sealed class CornerWindows : IDisposable
 
     private void Close(int index)
     {
+        _closingOne = true;
         _windows[index].Close();
+        _closingOne = false;
         _windows.RemoveAt(index);
     }
 

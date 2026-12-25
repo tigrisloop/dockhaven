@@ -214,6 +214,29 @@ public class CornerGeometryTests
         Assert.False(run.Corners.Running);
     });
 
+    [Fact]
+    public void AnotherProgramCannotCloseThem() => OnCorners(run =>
+    {
+        run.Corners.Apply(On(10));
+        SendMessage(run.Live()[1], 0x0010 /* WM_CLOSE, as taskkill without /F sends it */, 0, 0);
+        Pump();
+        run.Corners.Tick();
+        Assert.Equal(4, run.Live().Count(IsWindowVisible));
+    });
+
+    [Fact]
+    public void AMinimizedCornerComesBackToItsPlace() => OnCorners(run =>
+    {
+        run.Corners.Apply(On(10));
+        var corner = run.Live()[3];
+        var place = Placed(corner);
+        ShowWindow(corner, 7 /* SW_SHOWMINNOACTIVE */);
+        Pump();
+        Assert.False(IsIconic(corner));
+        Assert.Equal(place, Placed(corner));
+        Assert.NotEqual(corner, GetForegroundWindow());
+    });
+
     private static ScreenCornersSettings On(int radius) => new() { Enabled = true, Radius = radius };
 
     private sealed class Run
@@ -277,6 +300,8 @@ public class CornerGeometryTests
     [DllImport("user32.dll")] private static extern uint GetDpiForWindow(nint window);
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(nint window);
     [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern bool ShowWindow(nint window, int command);
+    [DllImport("user32.dll")] private static extern bool IsIconic(nint window);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(nint window, out NativeRect rect);
     [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLong(nint window, int index);
     [DllImport("user32.dll")] private static extern bool GetWindowDisplayAffinity(nint window, out uint affinity);
