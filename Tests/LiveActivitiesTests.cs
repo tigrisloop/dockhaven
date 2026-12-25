@@ -204,6 +204,7 @@ public sealed class LiveActivitiesTests : IDisposable
         var paused = Assert.Single(board.Cards);
         Assert.False(countdown.Running);
         Assert.Null(paused.Ends);
+        Assert.Equal(UiText.Format("StopwatchCountdownLabel", 5), paused.Name); // "ended" says this, not "paused, 4:00 left"
         Assert.Equal(LiveActivities.PausedTimer, paused.Priority);
         Assert.Equal(0.2, paused.Progress!.Value, 3);
         Assert.Equal(UiText.Format("LiveActivitiesPaused", UiText.Format("StopwatchCountdownLabel", 5), "4:00"), paused.Title);
@@ -272,7 +273,7 @@ public sealed class LiveActivitiesTests : IDisposable
     [Fact]
     public void OnlyNewCardsNewTitlesAndEndedCardsAreAnnounced()
     {
-        var said = new Dictionary<string, string>();
+        var said = new Dictionary<string, LiveActivity>();
         Assert.Equal(["a", "b"], LiveActivities.News(said, [Card("a"), Card("b")]));
         Assert.Empty(LiveActivities.News(said, [Card("b", seconds: 4), Card("a", seconds: 9)])); // time and order alone are not news
         Assert.Equal(["a paused"], LiveActivities.News(said, [Card("a") with { Title = "a paused" }, Card("b")]));

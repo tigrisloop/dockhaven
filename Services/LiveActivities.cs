@@ -14,6 +14,9 @@ internal sealed record LiveActivity(string Id, string Icon, string Title, int Pr
     /// <summary>0 to 1, or none.</summary>
     public double? Progress { get; init; }
 
+    /// <summary>What it is, without its state: a screen reader hears it with "ended". The title when none.</summary>
+    public string? Name { get; init; }
+
     /// <summary>When it ends; the island shows the time left.</summary>
     public DateTimeOffset? Ends { get; init; }
 
@@ -85,19 +88,19 @@ internal sealed class LiveActivities(params Func<LiveActivities, Action>[] sourc
     }
 
     /// <summary>What a screen reader should hear: new cards, new titles and ended cards, never the passing time. <paramref name="said"/> keeps what was heard.</summary>
-    internal static IReadOnlyList<string> News(Dictionary<string, string> said, IReadOnlyList<LiveActivity> cards)
+    internal static IReadOnlyList<string> News(Dictionary<string, LiveActivity> said, IReadOnlyList<LiveActivity> cards)
     {
         var news = new List<string>();
         foreach (var card in cards)
         {
-            if (said.TryGetValue(card.Id, out var title) && title == card.Title) continue;
-            said[card.Id] = card.Title;
-            news.Add(card.Title);
+            var old = said.GetValueOrDefault(card.Id);
+            said[card.Id] = card;
+            if (old?.Title != card.Title) news.Add(card.Title);
         }
-        foreach (var (id, title) in said.Where(s => cards.All(c => c.Id != s.Key)).ToList())
+        foreach (var (id, card) in said.Where(s => cards.All(c => c.Id != s.Key)).ToList())
         {
             said.Remove(id);
-            news.Add(UiText.Format("LiveActivitiesEnded", title));
+            news.Add(UiText.Format("LiveActivitiesEnded", card.Name ?? card.Title));
         }
         return news;
     }
@@ -169,6 +172,7 @@ internal static class TimerCards
         ? new(id, icon, name, LiveActivities.RunningTimer) { Ends = DateTimeOffset.Now + left, Length = length, Actions = actions }
         : new(id, icon, UiText.Format("LiveActivitiesPaused", name, LiveActivities.TimeLeft(left)), LiveActivities.PausedTimer)
         {
+            Name = name,
             Progress = Math.Clamp(1 - left / length, 0, 1),
             Actions = actions
         };

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
@@ -116,6 +117,41 @@ public sealed class IslandCardsTests
         board.Remove("a");
         Assert.Equal(UiText.Format("LiveActivitiesEnded", "Title a"), live.Text);
     });
+
+    [Fact]
+    public void APausedTimerThatIsResetIsAnnouncedEndedByItsNameAlone() => Run(() =>
+    {
+        var board = new LiveActivities(TimerCards.Start);
+        board.Turn(true);
+        var cards = new IslandCards(board);
+        try
+        {
+            var countdown = Countdowns.Get("said", TimeSpan.FromMinutes(5), () => { });
+            countdown.Start();
+            countdown.Pause();
+            countdown.Reset();
+
+            Assert.Equal(UiText.Format("LiveActivitiesEnded", UiText.Format("StopwatchCountdownLabel", 5)), LiveText(cards).Text);
+        }
+        finally { board.Turn(false); }
+    });
+
+    [Fact]
+    public void ASecondCardWithTheSameTitleIsAnnouncedToo() => Run(() =>
+    {
+        var (board, cards) = Island();
+        board.Show(Card("a"));
+        var live = LiveText(cards);
+        var said = new List<string>();
+        DependencyPropertyDescriptor.FromProperty(TextBlock.TextProperty, typeof(TextBlock)).AddValueChanged(live, (_, _) => said.Add(live.Text));
+
+        board.Show(Card("b") with { Title = "Title a" }); // two timers of the same length
+
+        Assert.Equal("Title a", said.LastOrDefault());
+    });
+
+    private static TextBlock LiveText(IslandCards cards) =>
+        Assert.Single(All<TextBlock>(cards), t => AutomationProperties.GetLiveSetting(t) != AutomationLiveSetting.Off);
 
     /// <summary>Set DOCKHAVEN_CARDS_PNG to a file to see them.</summary>
     [Fact]

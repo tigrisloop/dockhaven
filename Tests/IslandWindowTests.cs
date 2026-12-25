@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -15,6 +16,15 @@ public sealed class IslandWindowTests
 {
     private static object? Field(object target, string name) =>
         target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(target);
+
+    /// <summary>Alt+F4 would close the island while its switch stays on: it only leaves it, as Esc does.</summary>
+    [Theory]
+    [InlineData(Key.Escape, Key.None, true)]
+    [InlineData(Key.System, Key.F4, true)]
+    [InlineData(Key.F4, Key.None, false)]
+    [InlineData(Key.System, Key.Tab, false)]
+    public void EscAndAltF4LeaveTheKeyboard(Key key, Key systemKey, bool leaves) =>
+        Assert.Equal(leaves, IslandWindow.LeavesKeyboard(key, systemKey));
 
     /// <summary>The island is built but not shown. Set DOCKHAVEN_ISLAND_PNG to a file to see it open.</summary>
     [Fact]

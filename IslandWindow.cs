@@ -160,7 +160,7 @@ public sealed class IslandWindow : Window
         KeyboardNavigation.SetTabNavigation(_pill, KeyboardNavigationMode.Cycle);
         PreviewKeyDown += (_, e) =>
         {
-            if (e.Key != Key.Escape || !_keyboard) return;
+            if (!_keyboard || !LeavesKeyboard(e.Key, e.SystemKey)) return;
             e.Handled = true;
             LeaveKeyboard(restore: true);
         };
@@ -268,6 +268,9 @@ public sealed class IslandWindow : Window
         });
         return true;
     }
+
+    /// <summary>Esc leaves the island. So does Alt+F4, which would otherwise close it while its switch stays on.</summary>
+    internal static bool LeavesKeyboard(Key key, Key systemKey) => key == Key.Escape || key == Key.System && systemKey == Key.F4;
 
     private void LeaveKeyboard(bool restore)
     {

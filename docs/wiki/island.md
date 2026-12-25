@@ -12,7 +12,8 @@
 - With the island off no source runs and no card is kept.
 - The timers do not depend on the island: the focus timer and the countdowns own their alarms.
 - A title is what Narrator announces (politely) when it changes, so it must not contain anything that changes every second. The time left comes from `Ends`.
-- A click never takes the focus. The keyboard comes in from the dock keyboard (Alt+Shift+D, then I); only then are the controls focusable. Esc goes back to the window used before.
+- A title that says a state (paused) also sets `Name`, what it is without the state: that is what is heard with "ended".
+- A click never takes the focus. The keyboard comes in from the dock keyboard (Alt+Shift+D, then I); only then are the controls focusable. Esc (or Alt+F4, which must not close the island) goes back to the window used before.
 - The island hides under a full-screen app.
 - The player is the one `MediaSessions.Choose` picks, as on the music card.
 

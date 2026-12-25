@@ -24,7 +24,7 @@ internal sealed class IslandCards : StackPanel
 
     private readonly LiveActivities _board;
     private readonly Dictionary<string, Card> _views = [];
-    private readonly Dictionary<string, string> _said = [];
+    private readonly Dictionary<string, LiveActivity> _said = [];
     private readonly StackPanel _list = new();
     private readonly TextBlock _more = Ui.Text("", 12, FontWeights.SemiBold, null, Brushes.White);
     private readonly TextBlock _live = new() { Width = 1, Height = 1, Opacity = 0, IsHitTestVisible = false };
@@ -111,7 +111,9 @@ internal sealed class IslandCards : StackPanel
         }
 
         var news = LiveActivities.News(_said, _board.Cards);
-        if (news.Count > 0) ScreenReader.Announce(_live, string.Join(". ", news), polite: true);
+        if (news.Count == 0) return;
+        _live.Text = ""; // two timers of one length read the same: the second is news too
+        ScreenReader.Announce(_live, string.Join(". ", news), polite: true);
     }
 
     /// <summary>One card: icon, title, time left and buttons over a thin progress line. A UserControl, so that Narrator finds it.</summary>
