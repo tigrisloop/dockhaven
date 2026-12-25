@@ -14,7 +14,13 @@ public class CalcEngineTests
     [InlineData("15% of 2400000", 360000)]
     [InlineData("200 + 10%", 220)]         // a bare percent after + means a share of the left side
     [InlineData("200 - 10%", 180)]
-    [InlineData("1,000 + 1", 1001)]        // commas are thousands separators
+    [InlineData("1,000 + 1", 1001)]        // a comma before exactly three digits separates thousands
+    [InlineData("1,5+1", 2.5)]             // any other comma is a decimal point
+    [InlineData("1,234,567 + 1", 1234568)]
+    [InlineData("0,25 * 8", 2)]
+    [InlineData("1,5000 + 1", 2.5)]
+    [InlineData("٣٫٥ + 1", 4.5)]           // the Arabic decimal sign
+    [InlineData("١٬٠٠٠ + ١", 1001)]        // the Arabic thousands sign
     [InlineData("2 x 3", 6)]
     [InlineData("6 × 7", 42)]
     [InlineData("9 ÷ 3", 3)]
@@ -37,6 +43,9 @@ public class CalcEngineTests
     [InlineData("1 2")]
     [InlineData("1e999")]
     public void Rejects(string text) => Assert.Null(CalcEngine.Evaluate(text));
+
+    [Fact]
+    public void ATextTooLongToBeASumIsRefused() => Assert.Null(CalcEngine.Evaluate(new string('(', 200_000) + "1"));
 
     [Theory]
     [InlineData(1234.5, "1,234.5")]

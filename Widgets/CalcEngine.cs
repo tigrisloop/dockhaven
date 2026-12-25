@@ -1,16 +1,23 @@
 using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Dockhaven.Widgets;
 
 /// <summary>
 /// Tiny calculator for the dock: + - * / ^ ( ) sqrt() and percents ("15% of 2400000", "200 + 10%" = 220).
-/// Commas are thousands separators, "x" and "×" multiply, Arabic-Indic digits are accepted.
+/// A comma before exactly three digits separates thousands and any other comma is a decimal point; "x" and "×" multiply;
+/// Arabic-Indic and Persian digits and the Arabic decimal and thousands signs are accepted.
 /// </summary>
 internal static class CalcEngine
 {
+    /// <summary>Longer than any sum a person types; the parser calls itself for every bracket and sign.</summary>
+    internal const int MaxLength = 256;
+
     /// <summary>The value of <paramref name="text"/>, or null when it is empty or not a valid expression.</summary>
     public static double? Evaluate(string text)
     {
+        if (text.Length > MaxLength) return null;
         var parser = new Parser(Normalize(text));
         try
         {
@@ -29,20 +36,36 @@ internal static class CalcEngine
         return rounded.ToString("#,0.##########", CultureInfo.InvariantCulture);
     }
 
-    private static string Normalize(string text)
+    /// <summary>Arabic-Indic and Persian digits as 0-9, the Arabic decimal sign as a point, its thousands sign left out.</summary>
+    internal static string AsciiDigits(string text)
     {
-        var chars = new List<char>();
+        var chars = new StringBuilder(text.Length);
         foreach (var c in text)
         {
-            if (c is >= '٠' and <= '٩') chars.Add((char)('0' + (c - '٠')));
-            else if (c is >= '۰' and <= '۹') chars.Add((char)('0' + (c - '۰')));
-            else if (c is '×' or 'x' or 'X') chars.Add('*');
-            else if (c is '÷') chars.Add('/');
-            else if (c is '−' or '–') chars.Add('-');
-            else if (c is ',' or '٬' || char.IsWhiteSpace(c)) { if (char.IsWhiteSpace(c)) chars.Add(' '); }
-            else chars.Add(char.ToLowerInvariant(c));
+            if (c is >= '٠' and <= '٩') chars.Append((char)('0' + (c - '٠')));
+            else if (c is >= '۰' and <= '۹') chars.Append((char)('0' + (c - '۰')));
+            else if (c == '٫') chars.Append('.');
+            else if (c != '٬') chars.Append(c);
         }
-        return new string(chars.ToArray());
+        return chars.ToString();
+    }
+
+    /// <summary>The one rule for numbers as typed: "1,000" is a thousand, "1,5" is one and a half; digits are made ASCII.</summary>
+    internal static string Numbers(string text) => ThousandsComma.Replace(AsciiDigits(text), "").Replace(',', '.');
+
+    private static readonly Regex ThousandsComma = new(@",(?=\d{3}(?!\d))", RegexOptions.Compiled);
+
+    private static string Normalize(string text)
+    {
+        var chars = new StringBuilder(text.Length);
+        foreach (var c in Numbers(text))
+        {
+            if (c is '×' or 'x' or 'X') chars.Append('*');
+            else if (c is '÷') chars.Append('/');
+            else if (c is '−' or '–') chars.Append('-');
+            else chars.Append(char.IsWhiteSpace(c) ? ' ' : char.ToLowerInvariant(c));
+        }
+        return chars.ToString();
     }
 
     private sealed class Parser(string text)
