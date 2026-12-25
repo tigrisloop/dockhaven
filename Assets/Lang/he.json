@@ -2094,5 +2094,16 @@
  "HotkeysWinKey": "Windows משתמש בקיצורי דרך רבים עם מקש Windows ועשויים לקחת את זה.",
  "HotkeysWindowsUses": "Windows עצמו משתמש בקיצור זה.",
  "HotkeysAppsUse": "אפליקציות רבות משתמשות בקיצור זה. הם לא יקבלו את זה יותר.",
- "IconsIcnsNoPng": "לקובץ icns זה אין תמונת PNG ש-Windows יכול להציג."
+ "IconsIcnsNoPng": "לקובץ icns זה אין תמונת PNG ש-Windows יכול להציג.",
+ "FilePreviewTitle": "תצוגה מקדימה",
+ "FilePreviewPrevious": "הקובץ הקודם",
+ "FilePreviewNext": "הקובץ הבא",
+ "FilePreviewPlay": "שחק",
+ "FilePreviewPause": "השהה",
+ "FilePreviewLoading": "טוען...",
+ "FilePreviewUnavailable": "תצוגה מקדימה לא זמינה",
+ "FilePreviewFirstPage": "עמוד ראשון",
+ "FilePreviewAudio": "אודיו",
+ "FilePreviewRemote": "קובץ זה נמצא ברשת או רק מקוון. תצוגה מקדימה שלו מורידה אותו.",
+ "FilePreviewLoad": "טען תצוגה מקדימה"
 }

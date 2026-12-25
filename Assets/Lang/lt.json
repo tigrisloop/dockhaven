@@ -2097,5 +2097,16 @@
  "HotkeysWinKey": "„Windows“ naudoja daug sparčiųjų klavišų su „Windows“ klavišu ir gali naudoti šį.",
  "HotkeysWindowsUses": "Windows itself uses this shortcut.",
  "HotkeysAppsUse": "Many apps use this shortcut. They will not get it any more.",
- "IconsIcnsNoPng": "Šiame .icns faile nėra PNG paveikslėlio, kurį „Windows“ galėtų rodyti."
+ "IconsIcnsNoPng": "Šiame .icns faile nėra PNG paveikslėlio, kurį „Windows“ galėtų rodyti.",
+ "FilePreviewTitle": "Peržiūra",
+ "FilePreviewPrevious": "Ankstesnis failas",
+ "FilePreviewNext": "Kitas failas",
+ "FilePreviewPlay": "Žaisti",
+ "FilePreviewPause": "Pauzė",
+ "FilePreviewLoading": "Įkeliama…",
+ "FilePreviewUnavailable": "Peržiūra negalima",
+ "FilePreviewFirstPage": "Pirmas puslapis",
+ "FilePreviewAudio": "Garsas",
+ "FilePreviewRemote": "Šis failas yra tinkle arba tik internete. Peržiūrėjus jis atsisiunčiamas.",
+ "FilePreviewLoad": "Įkelti peržiūrą"
 }

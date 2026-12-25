@@ -2097,5 +2097,16 @@
  "HotkeysWinKey": "Vindovs koristi mnoge prečice sa Vindovs tasterom i može uzeti ovu.",
  "HotkeysWindowsUses": "Sam Vindovs koristi ovu prečicu.",
  "HotkeysAppsUse": "Mnoge aplikacije koriste ovu prečicu. Oni to više neće dobiti.",
- "IconsIcnsNoPng": "Ova .icns datoteka nema PNG sliku koju Vindovs može da prikaže."
+ "IconsIcnsNoPng": "Ova .icns datoteka nema PNG sliku koju Vindovs može da prikaže.",
+ "FilePreviewTitle": "Pregled",
+ "FilePreviewPrevious": "Prethodni fajl",
+ "FilePreviewNext": "Sledeći fajl",
+ "FilePreviewPlay": "Igraj",
+ "FilePreviewPause": "Pauza",
+ "FilePreviewLoading": "Učitavanje…",
+ "FilePreviewUnavailable": "Pregled nije dostupan",
+ "FilePreviewFirstPage": "Prva stranica",
+ "FilePreviewAudio": "Audio",
+ "FilePreviewRemote": "Ova datoteka je na mreži ili samo na mreži. Pregledom se preuzima.",
+ "FilePreviewLoad": "Učitaj pregled"
 }

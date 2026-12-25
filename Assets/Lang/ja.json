@@ -2070,5 +2070,16 @@
  "HotkeysWinKey": "Windows では Windows キーを使用した多くのショートカットが使用されており、これが使用される場合があります。",
  "HotkeysWindowsUses": "Windows 自体がこのショートカットを使用します。",
  "HotkeysAppsUse": "多くのアプリがこのショートカットを使用します。彼らはもうそれを手に入れることはできません。",
- "IconsIcnsNoPng": "この .icns ファイルには、Windows で表示できる PNG 画像がありません。"
+ "IconsIcnsNoPng": "この .icns ファイルには、Windows で表示できる PNG 画像がありません。",
+ "FilePreviewTitle": "プレビュー",
+ "FilePreviewPrevious": "前のファイル",
+ "FilePreviewNext": "次のファイル",
+ "FilePreviewPlay": "遊ぶ",
+ "FilePreviewPause": "一時停止",
+ "FilePreviewLoading": "読み込み中…",
+ "FilePreviewUnavailable": "プレビューは利用できません",
+ "FilePreviewFirstPage": "最初のページ",
+ "FilePreviewAudio": "オーディオ",
+ "FilePreviewRemote": "このファイルはネットワーク上にあるか、オンラインのみにあります。プレビューするとダウンロードされます。",
+ "FilePreviewLoad": "プレビューをロードする"
 }

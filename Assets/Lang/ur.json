@@ -2084,5 +2084,16 @@
  "HotkeysWinKey": "ونڈوز ونڈوز کلید کے ساتھ بہت سے شارٹ کٹ استعمال کرتا ہے اور اسے لے سکتا ہے۔",
  "HotkeysWindowsUses": "ونڈوز خود یہ شارٹ کٹ استعمال کرتی ہے۔",
  "HotkeysAppsUse": "بہت سی ایپس اس شارٹ کٹ کو استعمال کرتی ہیں۔ انہیں مزید نہیں ملے گا۔",
- "IconsIcnsNoPng": "اس .icns فائل میں کوئی PNG تصویر نہیں ہے جسے ونڈوز دکھا سکے۔"
+ "IconsIcnsNoPng": "اس .icns فائل میں کوئی PNG تصویر نہیں ہے جسے ونڈوز دکھا سکے۔",
+ "FilePreviewTitle": "پیش نظارہ",
+ "FilePreviewPrevious": "پچھلی فائل",
+ "FilePreviewNext": "اگلی فائل",
+ "FilePreviewPlay": "کھیلیں",
+ "FilePreviewPause": "توقف",
+ "FilePreviewLoading": "لوڈ ہو رہا ہے…",
+ "FilePreviewUnavailable": "پیش نظارہ دستیاب نہیں ہے۔",
+ "FilePreviewFirstPage": "پہلا صفحہ",
+ "FilePreviewAudio": "آڈیو",
+ "FilePreviewRemote": "یہ فائل نیٹ ورک پر ہے یا صرف آن لائن ہے۔ اس کا پیش نظارہ اسے ڈاؤن لوڈ کرتا ہے۔",
+ "FilePreviewLoad": "پیش نظارہ لوڈ کریں۔"
 }

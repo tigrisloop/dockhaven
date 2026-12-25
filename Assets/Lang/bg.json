@@ -2083,5 +2083,16 @@
  "HotkeysWinKey": "Windows използва много преки пътища с клавиша Windows и може да приеме този.",
  "HotkeysWindowsUses": "Самият Windows използва този пряк път.",
  "HotkeysAppsUse": "Много приложения използват този пряк път. Повече няма да го получат.",
- "IconsIcnsNoPng": "Този .icns файл няма PNG картина, която Windows може да покаже."
+ "IconsIcnsNoPng": "Този .icns файл няма PNG картина, която Windows може да покаже.",
+ "FilePreviewTitle": "Преглед",
+ "FilePreviewPrevious": "Предишен файл",
+ "FilePreviewNext": "Следващ файл",
+ "FilePreviewPlay": "Играйте",
+ "FilePreviewPause": "Пауза",
+ "FilePreviewLoading": "Зарежда се...",
+ "FilePreviewUnavailable": "Предварителният преглед не е наличен",
+ "FilePreviewFirstPage": "Първа страница",
+ "FilePreviewAudio": "аудио",
+ "FilePreviewRemote": "Този файл е в мрежата или само онлайн. Предварителният преглед го изтегля.",
+ "FilePreviewLoad": "Заредете визуализация"
 }

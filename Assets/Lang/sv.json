@@ -2083,5 +2083,16 @@
  "HotkeysWinKey": "Windows använder många genvägar med Windows-tangenten och kan ta den här.",
  "HotkeysWindowsUses": "Windows själv använder denna genväg.",
  "HotkeysAppsUse": "Många appar använder denna genväg. De kommer inte att få det längre.",
- "IconsIcnsNoPng": "Denna .icns-fil har ingen PNG-bild som Windows kan visa."
+ "IconsIcnsNoPng": "Denna .icns-fil har ingen PNG-bild som Windows kan visa.",
+ "FilePreviewTitle": "Förhandsgranska",
+ "FilePreviewPrevious": "Föregående fil",
+ "FilePreviewNext": "Nästa fil",
+ "FilePreviewPlay": "Spela",
+ "FilePreviewPause": "Pausa",
+ "FilePreviewLoading": "Laddar...",
+ "FilePreviewUnavailable": "Förhandsgranskning inte tillgänglig",
+ "FilePreviewFirstPage": "Första sidan",
+ "FilePreviewAudio": "Ljud",
+ "FilePreviewRemote": "Den här filen finns på nätverket eller endast online. Om du förhandsgranskar den laddas den ned.",
+ "FilePreviewLoad": "Ladda förhandsgranskning"
 }

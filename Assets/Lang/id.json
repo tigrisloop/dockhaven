@@ -2071,5 +2071,16 @@
  "HotkeysWinKey": "Windows menggunakan banyak pintasan dengan tombol Windows dan mungkin menggunakan yang ini.",
  "HotkeysWindowsUses": "Windows sendiri menggunakan pintasan ini.",
  "HotkeysAppsUse": "Banyak aplikasi menggunakan pintasan ini. Mereka tidak akan mendapatkannya lagi.",
- "IconsIcnsNoPng": "File .icns ini tidak memiliki gambar PNG yang dapat ditampilkan oleh Windows."
+ "IconsIcnsNoPng": "File .icns ini tidak memiliki gambar PNG yang dapat ditampilkan oleh Windows.",
+ "FilePreviewTitle": "Pratinjau",
+ "FilePreviewPrevious": "Berkas sebelumnya",
+ "FilePreviewNext": "Berkas berikutnya",
+ "FilePreviewPlay": "Mainkan",
+ "FilePreviewPause": "Jeda",
+ "FilePreviewLoading": "Memuat…",
+ "FilePreviewUnavailable": "Pratinjau tidak tersedia",
+ "FilePreviewFirstPage": "Halaman pertama",
+ "FilePreviewAudio": "Audio",
+ "FilePreviewRemote": "File ini ada di jaringan atau hanya online. Pratinjaunya akan mengunduhnya.",
+ "FilePreviewLoad": "Muat pratinjau"
 }

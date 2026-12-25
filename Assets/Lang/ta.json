@@ -2083,5 +2083,16 @@
  "HotkeysWinKey": "விண்டோஸ் விசையுடன் பல ஷார்ட்கட்களை விண்டோஸ் பயன்படுத்துகிறது மற்றும் இதை எடுக்கலாம்.",
  "HotkeysWindowsUses": "விண்டோஸே இந்த குறுக்குவழியைப் பயன்படுத்துகிறது.",
  "HotkeysAppsUse": "பல பயன்பாடுகள் இந்த குறுக்குவழியைப் பயன்படுத்துகின்றன. அவர்கள் இனி அதைப் பெற மாட்டார்கள்.",
- "IconsIcnsNoPng": "இந்த .icns கோப்பில் Windows காட்டக்கூடிய PNG படம் இல்லை."
+ "IconsIcnsNoPng": "இந்த .icns கோப்பில் Windows காட்டக்கூடிய PNG படம் இல்லை.",
+ "FilePreviewTitle": "முன்னோட்டம்",
+ "FilePreviewPrevious": "முந்தைய கோப்பு",
+ "FilePreviewNext": "அடுத்த கோப்பு",
+ "FilePreviewPlay": "விளையாடு",
+ "FilePreviewPause": "இடைநிறுத்தம்",
+ "FilePreviewLoading": "ஏற்றுகிறது…",
+ "FilePreviewUnavailable": "முன்னோட்டம் கிடைக்கவில்லை",
+ "FilePreviewFirstPage": "முதல் பக்கம்",
+ "FilePreviewAudio": "ஆடியோ",
+ "FilePreviewRemote": "இந்தக் கோப்பு நெட்வொர்க்கில் உள்ளது அல்லது ஆன்லைனில் மட்டுமே உள்ளது. அதை முன்னோட்டமிடுவது பதிவிறக்குகிறது.",
+ "FilePreviewLoad": "முன்னோட்டத்தை ஏற்றவும்"
 }

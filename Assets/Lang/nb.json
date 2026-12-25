@@ -2083,5 +2083,16 @@
  "HotkeysWinKey": "Windows bruker mange snarveier med Windows-tasten og kan ta denne.",
  "HotkeysWindowsUses": "Windows selv bruker denne snarveien.",
  "HotkeysAppsUse": "Mange apper bruker denne snarveien. De får det ikke lenger.",
- "IconsIcnsNoPng": "Denne .icns-filen har ikke noe PNG-bilde som Windows kan vise."
+ "IconsIcnsNoPng": "Denne .icns-filen har ikke noe PNG-bilde som Windows kan vise.",
+ "FilePreviewTitle": "Forhåndsvisning",
+ "FilePreviewPrevious": "Forrige fil",
+ "FilePreviewNext": "Neste fil",
+ "FilePreviewPlay": "Spill",
+ "FilePreviewPause": "Pause",
+ "FilePreviewLoading": "Laster inn …",
+ "FilePreviewUnavailable": "Forhåndsvisning utilgjengelig",
+ "FilePreviewFirstPage": "Første side",
+ "FilePreviewAudio": "Lyd",
+ "FilePreviewRemote": "Denne filen er på nettverket eller bare online. Forhåndsvisning laster den ned.",
+ "FilePreviewLoad": "Last inn forhåndsvisning"
 }

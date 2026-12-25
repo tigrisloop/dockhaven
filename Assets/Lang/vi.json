@@ -2083,5 +2083,16 @@
  "HotkeysWinKey": "Windows sử dụng nhiều phím tắt với phím Windows và có thể dùng phím tắt này.",
  "HotkeysWindowsUses": "Bản thân Windows sử dụng phím tắt này.",
  "HotkeysAppsUse": "Nhiều ứng dụng sử dụng phím tắt này. Họ sẽ không nhận được nó nữa.",
- "IconsIcnsNoPng": "Tệp .icns này không có hình ảnh PNG mà Windows có thể hiển thị."
+ "IconsIcnsNoPng": "Tệp .icns này không có hình ảnh PNG mà Windows có thể hiển thị.",
+ "FilePreviewTitle": "Xem trước",
+ "FilePreviewPrevious": "tập tin trước",
+ "FilePreviewNext": "Tệp tiếp theo",
+ "FilePreviewPlay": "Chơi",
+ "FilePreviewPause": "Tạm dừng",
+ "FilePreviewLoading": "Đang tải…",
+ "FilePreviewUnavailable": "Xem trước không có sẵn",
+ "FilePreviewFirstPage": "Trang đầu tiên",
+ "FilePreviewAudio": "Âm thanh",
+ "FilePreviewRemote": "Tệp này có trên mạng hoặc chỉ trực tuyến. Xem trước nó tải nó xuống.",
+ "FilePreviewLoad": "Tải bản xem trước"
 }

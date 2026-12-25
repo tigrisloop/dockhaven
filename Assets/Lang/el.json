@@ -2083,5 +2083,16 @@
  "HotkeysWinKey": "Τα Windows χρησιμοποιούν πολλές συντομεύσεις με το κλειδί των Windows και μπορεί να χρησιμοποιήσουν αυτήν.",
  "HotkeysWindowsUses": "Τα ίδια τα Windows χρησιμοποιούν αυτήν τη συντόμευση.",
  "HotkeysAppsUse": "Πολλές εφαρμογές χρησιμοποιούν αυτήν τη συντόμευση. Δεν θα το πάρουν άλλο.",
- "IconsIcnsNoPng": "Αυτό το αρχείο .icns δεν έχει εικόνα PNG που μπορούν να εμφανίσουν τα Windows."
+ "IconsIcnsNoPng": "Αυτό το αρχείο .icns δεν έχει εικόνα PNG που μπορούν να εμφανίσουν τα Windows.",
+ "FilePreviewTitle": "Προεπισκόπηση",
+ "FilePreviewPrevious": "Προηγούμενο αρχείο",
+ "FilePreviewNext": "Επόμενο αρχείο",
+ "FilePreviewPlay": "Παίξτε",
+ "FilePreviewPause": "Παύση",
+ "FilePreviewLoading": "Φόρτωση…",
+ "FilePreviewUnavailable": "Η προεπισκόπηση δεν είναι διαθέσιμη",
+ "FilePreviewFirstPage": "Πρώτη σελίδα",
+ "FilePreviewAudio": "Ήχος",
+ "FilePreviewRemote": "Αυτό το αρχείο βρίσκεται στο δίκτυο ή μόνο στο διαδίκτυο. Η λήψη του γίνεται σε προεπισκόπηση.",
+ "FilePreviewLoad": "Φόρτωση προεπισκόπησης"
 }

@@ -2083,5 +2083,16 @@
  "HotkeysWinKey": "A Windows számos billentyűparancsot használ a Windows billentyűvel, és ezt is igénybe veheti.",
  "HotkeysWindowsUses": "Maga a Windows használja ezt a parancsikont.",
  "HotkeysAppsUse": "Sok alkalmazás használja ezt a parancsikont. Többé nem kapják meg.",
- "IconsIcnsNoPng": "Ennek az .icns fájlnak nincs PNG-képe, amelyet a Windows tudna megjeleníteni."
+ "IconsIcnsNoPng": "Ennek az .icns fájlnak nincs PNG-képe, amelyet a Windows tudna megjeleníteni.",
+ "FilePreviewTitle": "Előnézet",
+ "FilePreviewPrevious": "Előző fájl",
+ "FilePreviewNext": "Következő fájl",
+ "FilePreviewPlay": "Játssz",
+ "FilePreviewPause": "Szünet",
+ "FilePreviewLoading": "Betöltés…",
+ "FilePreviewUnavailable": "Az előnézet nem érhető el",
+ "FilePreviewFirstPage": "Első oldal",
+ "FilePreviewAudio": "Hang",
+ "FilePreviewRemote": "Ez a fájl a hálózaton vagy csak online található. Az előnézet megtekintésével letölti.",
+ "FilePreviewLoad": "Előnézet betöltése"
 }

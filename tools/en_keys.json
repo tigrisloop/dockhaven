@@ -2078,5 +2078,16 @@
  "HotkeysWinKey": "Windows uses many shortcuts with the Windows key and may take this one.",
  "HotkeysWindowsUses": "Windows itself uses this shortcut.",
  "HotkeysAppsUse": "Many apps use this shortcut. They will not get it any more.",
- "IconsIcnsNoPng": "This .icns file has no PNG picture that Windows can show."
+ "IconsIcnsNoPng": "This .icns file has no PNG picture that Windows can show.",
+ "FilePreviewTitle": "Preview",
+ "FilePreviewPrevious": "Previous file",
+ "FilePreviewNext": "Next file",
+ "FilePreviewPlay": "Play",
+ "FilePreviewPause": "Pause",
+ "FilePreviewLoading": "Loading…",
+ "FilePreviewUnavailable": "Preview unavailable",
+ "FilePreviewFirstPage": "First page",
+ "FilePreviewAudio": "Audio",
+ "FilePreviewRemote": "This file is on the network or only online. Previewing it downloads it.",
+ "FilePreviewLoad": "Load preview"
 }

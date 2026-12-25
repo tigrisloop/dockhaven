@@ -2111,5 +2111,16 @@
  "HotkeysWinKey": "Windows використовує багато ярликів із клавішею Windows і може використовувати цей.",
  "HotkeysWindowsUses": "Сама Windows використовує цей ярлик.",
  "HotkeysAppsUse": "Багато програм використовують цей ярлик. Вони більше не отримають.",
- "IconsIcnsNoPng": "Цей файл .icns не містить зображення PNG, яке Windows може показати."
+ "IconsIcnsNoPng": "Цей файл .icns не містить зображення PNG, яке Windows може показати.",
+ "FilePreviewTitle": "Попередній перегляд",
+ "FilePreviewPrevious": "Попередній файл",
+ "FilePreviewNext": "Наступний файл",
+ "FilePreviewPlay": "грати",
+ "FilePreviewPause": "Пауза",
+ "FilePreviewLoading": "Завантаження…",
+ "FilePreviewUnavailable": "Попередній перегляд недоступний",
+ "FilePreviewFirstPage": "Перша сторінка",
+ "FilePreviewAudio": "Аудіо",
+ "FilePreviewRemote": "Цей файл знаходиться в мережі або лише онлайн. Попередній перегляд завантажує його.",
+ "FilePreviewLoad": "Завантажити попередній перегляд"
 }

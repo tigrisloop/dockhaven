@@ -2084,5 +2084,16 @@
  "HotkeysWinKey": "ویندوز از میانبرهای زیادی با کلید ویندوز استفاده می کند و ممکن است از این میانبر استفاده کند.",
  "HotkeysWindowsUses": "خود ویندوز از این میانبر استفاده می کند.",
  "HotkeysAppsUse": "بسیاری از برنامه ها از این میانبر استفاده می کنند. آنها دیگر آن را دریافت نخواهند کرد.",
- "IconsIcnsNoPng": "این فایل .icns هیچ تصویر PNG ندارد که ویندوز بتواند آن را نشان دهد."
+ "IconsIcnsNoPng": "این فایل .icns هیچ تصویر PNG ندارد که ویندوز بتواند آن را نشان دهد.",
+ "FilePreviewTitle": "پیش نمایش",
+ "FilePreviewPrevious": "فایل قبلی",
+ "FilePreviewNext": "فایل بعدی",
+ "FilePreviewPlay": "بازی کنید",
+ "FilePreviewPause": "مکث کنید",
+ "FilePreviewLoading": "در حال بارگیری…",
+ "FilePreviewUnavailable": "پیش نمایش در دسترس نیست",
+ "FilePreviewFirstPage": "صفحه اول",
+ "FilePreviewAudio": "صوتی",
+ "FilePreviewRemote": "این فایل در شبکه یا فقط آنلاین است. پیش نمایش آن، آن را دانلود می کند.",
+ "FilePreviewLoad": "بارگیری پیش نمایش"
 }

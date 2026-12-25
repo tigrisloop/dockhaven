@@ -2070,5 +2070,16 @@
  "HotkeysWinKey": "Windows 使用許多具有 Windows 鍵的快捷方式，可能會採用此快捷方式。",
  "HotkeysWindowsUses": "Windows 本身就使用這個快捷方式。",
  "HotkeysAppsUse": "許多應用程式都使用此快捷方式。他們不會再得到它了。",
- "IconsIcnsNoPng": "此 .icns 檔案沒有 Windows 可以顯示的 PNG 圖片。"
+ "IconsIcnsNoPng": "此 .icns 檔案沒有 Windows 可以顯示的 PNG 圖片。",
+ "FilePreviewTitle": "預覽",
+ "FilePreviewPrevious": "上一個文件",
+ "FilePreviewNext": "下一個文件",
+ "FilePreviewPlay": "玩",
+ "FilePreviewPause": "暫停",
+ "FilePreviewLoading": "加載中...",
+ "FilePreviewUnavailable": "預覽不可用",
+ "FilePreviewFirstPage": "第一頁",
+ "FilePreviewAudio": "音訊",
+ "FilePreviewRemote": "該文件位於網路上或僅在線。預覽即可下載。",
+ "FilePreviewLoad": "載入預覽"
 }

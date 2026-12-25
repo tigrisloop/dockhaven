@@ -2084,5 +2084,16 @@
  "HotkeysWinKey": "विंडोज़ विंडोज़ कुंजी के साथ कई शॉर्टकट का उपयोग करता है और यह एक ले सकता है।",
  "HotkeysWindowsUses": "विंडोज़ स्वयं इस शॉर्टकट का उपयोग करता है।",
  "HotkeysAppsUse": "कई ऐप्स इस शॉर्टकट का उपयोग करते हैं। अब उन्हें यह नहीं मिलेगा.",
- "IconsIcnsNoPng": "इस .icns फ़ाइल में कोई PNG चित्र नहीं है जिसे Windows दिखा सके।"
+ "IconsIcnsNoPng": "इस .icns फ़ाइल में कोई PNG चित्र नहीं है जिसे Windows दिखा सके।",
+ "FilePreviewTitle": "पूर्वावलोकन",
+ "FilePreviewPrevious": "पिछली फ़ाइल",
+ "FilePreviewNext": "अगली फ़ाइल",
+ "FilePreviewPlay": "खेलो",
+ "FilePreviewPause": "विराम",
+ "FilePreviewLoading": "लोड हो रहा है...",
+ "FilePreviewUnavailable": "पूर्वावलोकन अनुपलब्ध",
+ "FilePreviewFirstPage": "पहला पन्ना",
+ "FilePreviewAudio": "ऑडियो",
+ "FilePreviewRemote": "यह फ़ाइल नेटवर्क पर या केवल ऑनलाइन है. इसका पूर्वावलोकन करने पर यह डाउनलोड हो जाता है।",
+ "FilePreviewLoad": "पूर्वावलोकन लोड करें"
 }

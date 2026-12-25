@@ -2082,5 +2082,16 @@
  "HotkeysWinKey": "Windows gebruikt veel snelkoppelingen met de Windows-toets en kan deze gebruiken.",
  "HotkeysWindowsUses": "Windows zelf gebruikt deze snelkoppeling.",
  "HotkeysAppsUse": "Veel apps gebruiken deze snelkoppeling. Ze zullen het niet meer krijgen.",
- "IconsIcnsNoPng": "Dit .icns-bestand heeft geen PNG-afbeelding die Windows kan weergeven."
+ "IconsIcnsNoPng": "Dit .icns-bestand heeft geen PNG-afbeelding die Windows kan weergeven.",
+ "FilePreviewTitle": "Voorbeeld",
+ "FilePreviewPrevious": "Vorig bestand",
+ "FilePreviewNext": "Volgend bestand",
+ "FilePreviewPlay": "Spelen",
+ "FilePreviewPause": "Pauze",
+ "FilePreviewLoading": "Laden…",
+ "FilePreviewUnavailable": "Voorbeeld niet beschikbaar",
+ "FilePreviewFirstPage": "Eerste pagina",
+ "FilePreviewAudio": "Audio",
+ "FilePreviewRemote": "Dit bestand bevindt zich op het netwerk of alleen online. Als u een voorbeeld ervan bekijkt, wordt het gedownload.",
+ "FilePreviewLoad": "Voorbeeld laden"
 }

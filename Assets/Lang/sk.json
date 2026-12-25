@@ -2096,5 +2096,16 @@
  "HotkeysWinKey": "Windows používa veľa skratiek s klávesom Windows a môže použiť túto.",
  "HotkeysWindowsUses": "Samotný systém Windows používa túto skratku.",
  "HotkeysAppsUse": "Mnoho aplikácií používa túto skratku. Už to viac nedostanú.",
- "IconsIcnsNoPng": "Tento súbor .icns nemá žiadny obrázok PNG, ktorý by systém Windows mohol zobraziť."
+ "IconsIcnsNoPng": "Tento súbor .icns nemá žiadny obrázok PNG, ktorý by systém Windows mohol zobraziť.",
+ "FilePreviewTitle": "Ukážka",
+ "FilePreviewPrevious": "Predchádzajúci súbor",
+ "FilePreviewNext": "Ďalší súbor",
+ "FilePreviewPlay": "Hrať",
+ "FilePreviewPause": "Pauza",
+ "FilePreviewLoading": "Načítava sa…",
+ "FilePreviewUnavailable": "Ukážka nie je k dispozícii",
+ "FilePreviewFirstPage": "Prvá strana",
+ "FilePreviewAudio": "Zvuk",
+ "FilePreviewRemote": "Tento súbor je v sieti alebo iba online. Po zobrazení ukážky sa stiahne.",
+ "FilePreviewLoad": "Načítať ukážku"
 }

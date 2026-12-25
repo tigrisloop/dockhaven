@@ -2111,5 +2111,16 @@
  "HotkeysWinKey": "System Windows używa wielu skrótów za pomocą klawisza Windows i może skorzystać z tego.",
  "HotkeysWindowsUses": "Sam system Windows używa tego skrótu.",
  "HotkeysAppsUse": "Wiele aplikacji korzysta z tego skrótu. Więcej tego nie dostaną.",
- "IconsIcnsNoPng": "Ten plik .icns nie zawiera obrazu PNG, który mógłby wyświetlić system Windows."
+ "IconsIcnsNoPng": "Ten plik .icns nie zawiera obrazu PNG, który mógłby wyświetlić system Windows.",
+ "FilePreviewTitle": "Podgląd",
+ "FilePreviewPrevious": "Poprzedni plik",
+ "FilePreviewNext": "Następny plik",
+ "FilePreviewPlay": "Zagraj",
+ "FilePreviewPause": "Pauza",
+ "FilePreviewLoading": "Ładowanie…",
+ "FilePreviewUnavailable": "Podgląd niedostępny",
+ "FilePreviewFirstPage": "Pierwsza strona",
+ "FilePreviewAudio": "Dźwięk",
+ "FilePreviewRemote": "Ten plik znajduje się w sieci lub tylko online. Wyświetlenie podglądu powoduje jego pobranie.",
+ "FilePreviewLoad": "Załaduj podgląd"
 }

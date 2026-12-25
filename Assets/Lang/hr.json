@@ -2097,5 +2097,16 @@
  "HotkeysWinKey": "Windows koristi mnogo prečaca s tipkom Windows i može prihvatiti ovaj.",
  "HotkeysWindowsUses": "Sam Windows koristi ovaj prečac.",
  "HotkeysAppsUse": "Mnoge aplikacije koriste ovaj prečac. Više ga neće dobiti.",
- "IconsIcnsNoPng": "Ova .icns datoteka nema PNG sliku koju Windows može prikazati."
+ "IconsIcnsNoPng": "Ova .icns datoteka nema PNG sliku koju Windows može prikazati.",
+ "FilePreviewTitle": "Pregled",
+ "FilePreviewPrevious": "Prethodna datoteka",
+ "FilePreviewNext": "Sljedeća datoteka",
+ "FilePreviewPlay": "igrati",
+ "FilePreviewPause": "Pauza",
+ "FilePreviewLoading": "učitavanje...",
+ "FilePreviewUnavailable": "Pregled nije dostupan",
+ "FilePreviewFirstPage": "Prva stranica",
+ "FilePreviewAudio": "Audio",
+ "FilePreviewRemote": "Ova je datoteka na mreži ili samo na mreži. Pretpregled ga preuzima.",
+ "FilePreviewLoad": "Učitaj pregled"
 }

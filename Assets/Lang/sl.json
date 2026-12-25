@@ -2110,5 +2110,16 @@
  "HotkeysWinKey": "Windows uporablja veliko bližnjic s tipko Windows in lahko sprejme to.",
  "HotkeysWindowsUses": "Sam Windows uporablja to bližnjico.",
  "HotkeysAppsUse": "Številne aplikacije uporabljajo to bližnjico. Ne bodo ga več dobili.",
- "IconsIcnsNoPng": "Ta datoteka .icns nima slike PNG, ki bi jo Windows lahko prikazal."
+ "IconsIcnsNoPng": "Ta datoteka .icns nima slike PNG, ki bi jo Windows lahko prikazal.",
+ "FilePreviewTitle": "Predogled",
+ "FilePreviewPrevious": "Prejšnja datoteka",
+ "FilePreviewNext": "Naslednja datoteka",
+ "FilePreviewPlay": "Igraj",
+ "FilePreviewPause": "Premor",
+ "FilePreviewLoading": "Nalaganje ...",
+ "FilePreviewUnavailable": "Predogled ni na voljo",
+ "FilePreviewFirstPage": "Prva stran",
+ "FilePreviewAudio": "Avdio",
+ "FilePreviewRemote": "Ta datoteka je v omrežju ali samo v spletu. Predogled ga prenese.",
+ "FilePreviewLoad": "Naloži predogled"
 }
