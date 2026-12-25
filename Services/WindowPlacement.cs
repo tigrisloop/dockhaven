@@ -153,7 +153,7 @@ internal sealed class WindowPlacement(App app, WindowMover? mover = null, Displa
         }
         foreach (var (display, index) in Displays.Read().Select((display, index) => (display, index)))
         {
-            var choices = new MenuItem { Header = app.T($"Display {index + 1}", $"الشاشة {index + 1}") };
+            var choices = new MenuItem { Header = app.T("Display ", "الشاشة ") + (index + 1) };
             parent.Items.Add(choices);
             foreach (var maximize in new[] { false, true })
             {

@@ -61,7 +61,7 @@ internal sealed partial class DockWindow
             (Edge.Left, "Left", "يسار"), (Edge.Right, "Right", "يمين") })
             Add(displayMenu, _app.T(english, arabic), () => SaveProfile(edge, IconSize));
         foreach (var size in new[] { 32, 42, 54, 64 })
-            Add(displayMenu, _app.T($"Icon size {size}", $"حجم الأيقونة {size}"), () => SaveProfile(DockEdge, size));
+            Add(displayMenu, _app.T("Icon size", "حجم الأيقونات") + " " + size, () => SaveProfile(DockEdge, size));
         Add(displayMenu, Profile?.PinsOnly == true ? _app.T("Show running apps", "إظهار التطبيقات قيد التشغيل")
             : _app.T("Show pinned apps only", "عرض التطبيقات المثبتة فقط"),
             () => SaveProfile(DockEdge, IconSize, Profile?.PinsOnly != true));
