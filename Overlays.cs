@@ -220,6 +220,7 @@ public sealed class QuickSearchWindow : OverlayWindow
     private bool _complete = true;
     private string? _chosenResult;
     private int _selected;
+    private Point? _pointer;
 
     /// <summary>
     /// The window that was in front when Quick Search opened, for commands that act on it. Never one of Dockhaven's own: 0 then.
@@ -344,7 +345,7 @@ public sealed class QuickSearchWindow : OverlayWindow
     private bool Press(Key key)
     {
         if (_indexing?.IsCancellationRequested == true) return true;   // closing
-        if (_held.Count == 0 && _shownFor == _box.Text.Trim() && (_complete || key != Key.Enter || _rows.ElementAtOrDefault(_selected)?.Id == _chosenResult)) return Act(key);
+        if (_held.Count == 0 && _shownFor == _box.Text.Trim() && (_complete || _rows.Count > 0 && (key != Key.Enter || _rows[_selected].Id == _chosenResult))) return Act(key);
         _held.Add(key);
         if (_debounce.IsEnabled) Query();
         return true;
@@ -565,13 +566,24 @@ public sealed class QuickSearchWindow : OverlayWindow
         }
         content.Children.Add(text);
         view.GotKeyboardFocus += (_, _) => Choose(_rows.IndexOf(row));
-        view.MouseEnter += (_, _) => Choose(_rows.IndexOf(row));
+        view.MouseEnter += (_, e) => PointerOver(row, e.GetPosition(this));
+        view.MouseMove += (_, e) => PointerOver(row, e.GetPosition(this));
         view.MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true;
             row.Open();
         };
         return view;
+    }
+
+    /// <summary>
+    /// Only a pointer that moves picks a row. One that rests is reported too, when the list appears or scrolls under it.
+    /// </summary>
+    private void PointerOver(Row row, Point at)
+    {
+        var moved = _pointer is { } last && last != at;
+        _pointer = at;
+        if (moved && _chosenResult != row.Id) Choose(_rows.IndexOf(row));
     }
 
     private void Choose(int index)

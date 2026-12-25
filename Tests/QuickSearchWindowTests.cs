@@ -150,6 +150,49 @@ public class QuickSearchWindowTests
         Assert.Equal([@"C:\qzx-test\picked.txt"], opened);
     });
 
+    [Fact]
+    public void APointerThatRestsPicksNothing() => Run(window =>
+    {
+        using var gate = new ManualResetEventSlim();
+        var opened = Fake(window, _ => []);
+        Set(window, "_engine", new QuickSearchEngine(
+            new Source(_ => { Assert.True(gate.Wait(5000)); return ["slow.txt"]; }),
+            new Source(_ => ["a.txt", "b.txt"])));
+        Box(window).Text = "a";
+        Press(window, Key.Enter);
+        Pump(() => Titles(window).SequenceEqual(["a.txt", "b.txt"]));
+        PointerOver(window, 1, new Point(500, 400));    // the list appeared under it
+        PointerOver(window, 1, new Point(500, 400));
+
+        gate.Set();
+        Pump(() => opened.Count > 0);
+        Assert.Equal([@"C:\qzx-test\slow.txt"], opened);
+
+        PointerOver(window, 2, new Point(500, 401));    // now it moves
+        Press(window, Key.Enter);
+        Assert.Equal(@"C:\qzx-test\b.txt", opened[^1]);
+    });
+
+    [Fact]
+    public void AKeyPressedWhileNoRowIsInYetWaits() => Run(window =>
+    {
+        using var gate = new ManualResetEventSlim();
+        var opened = Fake(window, _ => { Assert.True(gate.Wait(5000)); return ["a.txt", "b.txt"]; });
+        Box(window).Text = "a";
+        Pump(() => !Field<bool>(window, "_complete") && Field<string>(window, "_shownFor") == "a");
+        Assert.Empty(Titles(window));
+        Press(window, Key.Down);
+        Press(window, Key.Enter);
+
+        gate.Set();
+        Pump(() => opened.Count > 0);
+        Assert.Equal([@"C:\qzx-test\b.txt"], opened);
+    });
+
+    private static void PointerOver(QuickSearchWindow window, int row, Point at) =>
+        typeof(QuickSearchWindow).GetMethod("PointerOver", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .Invoke(window, [Field<ItemsControl>(window, "_list").Items[row], at]);
+
     /// <summary>Replaces the window's sources by one that gives these file names, and records what a row opens.</summary>
     private static List<string> Fake(QuickSearchWindow window, Func<string, string[]> names)
     {
