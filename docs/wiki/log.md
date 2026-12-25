@@ -51,3 +51,4 @@
 - 2026-12-25: F22: F22: .icns files as icons (Services/IcnsFile.cs)
 - 2026-12-25: X02: X02: tools/lang_report.py and docs/translation-glossary.md; texts corrected (localization.md)
 - 2026-12-25: S8: one helper that starts reg, schtasks or pnputil as administrator, with checked arguments (elevated-tool.md)
+- 2026-12-25: X12: MinimizeGuard brings Dockhaven's own surfaces back after a minimize
