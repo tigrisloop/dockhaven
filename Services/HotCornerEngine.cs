@@ -4,7 +4,7 @@ public enum Corner { None, TopLeft, TopRight, BottomLeft, BottomRight }
 
 /// <summary>
 /// Decides when a held pointer in a screen corner should fire. Pure logic (no timers, no Windows calls): the host feeds it the
-/// pointer position about every 50 ms and acts when <see cref="Step"/> returns a corner. A corner fires once per visit: the
+/// pointer position (about every 50 ms near a corner, 200 ms elsewhere) and acts when <see cref="Step"/> returns a corner. A corner fires once per visit: the
 /// pointer has to leave the corner area before it can fire again.
 /// </summary>
 internal sealed class HotCornerEngine

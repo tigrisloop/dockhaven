@@ -292,7 +292,8 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
         Topmost = false;
         AttachToDesktop();
         SetWindowPos(Handle, HwndBottom, 0, 0, 0, 0, 0x0013 /* no size, no move, no activation */);
-        if (_manager.Hidden) Hide();
+        // Closing by the manager deactivates too, and a closing window cannot be hidden.
+        if (_manager.Hidden && !ClosingByManager) Hide();
     }
 
     private void ShowMenu()
