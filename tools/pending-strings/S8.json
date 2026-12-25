@@ -1,0 +1,5 @@
+{
+  "ElevatedToolTitle": {"tr": "Yönetici olarak çalıştır", "en": "Run as administrator", "ar": "التشغيل كمسؤول"},
+  "ElevatedToolAsk": {"tr": "Dockhaven bu Windows aracını yönetici olarak çalıştırmak istiyor. Devam ederseniz Windows sizden izin ister.", "en": "Dockhaven wants to run this Windows tool as administrator. If you continue, Windows asks you to allow it.", "ar": "يريد Dockhaven تشغيل أداة Windows هذه كمسؤول. إذا تابعت، سيطلب منك Windows السماح بذلك."},
+  "ElevatedToolRun": {"tr": "Devam", "en": "Continue", "ar": "متابعة"}
+}

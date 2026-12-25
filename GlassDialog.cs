@@ -56,11 +56,35 @@ internal sealed class GlassDialog : Window
     }
 
     /// <summary>Asks the question; "No" is the default so Enter never confirms by accident unless <paramref name="defaultYes"/> is set.</summary>
-    internal static bool Confirm(string title, string message, string yes, string no, bool defaultYes = false, Window? owner = null)
+    internal static bool Confirm(string title, string message, string yes, string no, bool defaultYes = false, Window? owner = null) =>
+        new GlassDialog(title, message, defaultYes, yes, no).Ask(owner);
+
+    /// <summary>A question about a command line, which is shown under the message; "No" is the default.</summary>
+    internal static bool ConfirmCommand(string title, string message, string command, string yes, string no, Window? owner = null) =>
+        BuildCommand(title, message, command, yes, no).Dialog.Ask(owner);
+
+    /// <summary>The command question, not shown yet (tests look at it without a window on screen).</summary>
+    internal static (GlassDialog Dialog, TextBox Command) BuildCommand(string title, string message, string command, string yes, string no)
     {
-        var dialog = new GlassDialog(title, message, defaultYes, yes, no);
-        if (owner?.IsVisible == true) { dialog.Owner = owner; dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner; }
-        return dialog.ShowDialog() == true;
+        var dialog = new GlassDialog(title, message, false, yes, no);
+        var panel = (StackPanel)dialog.Content;
+        // Left to right in every language: a path read right to left is not the path. A text box, so it can be selected and copied.
+        // Two Arabic or Hebrew parts of a path would still swap places; a left-to-right mark after each backslash keeps them in order.
+        var shown = command.Any(c => c >= '\u0590') ? command.Replace("\\", "\\\u200E") : command;
+        var box = new TextBox
+        {
+            Text = shown, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FlowDirection = FlowDirection.LeftToRight,
+            FontFamily = new System.Windows.Media.FontFamily("Consolas"), Margin = new(0, -8, 0, 22)
+        };
+        AutomationProperties.SetName(box, command);
+        panel.Children.Insert(1, box);
+        return (dialog, box);
+    }
+
+    private bool Ask(Window? owner)
+    {
+        if (owner?.IsVisible == true) { Owner = owner; WindowStartupLocation = WindowStartupLocation.CenterOwner; }
+        return ShowDialog() == true;
     }
 
     internal static (bool Startup, bool ReplaceTaskbar) InstallOptions()
