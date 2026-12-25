@@ -1,6 +1,9 @@
 using System.Diagnostics;
 using System.IO;
+using System.Windows;
+using System.Windows.Controls;
 using Dockhaven.Services;
+using Dockhaven.Widgets;
 
 namespace Dockhaven.Tests;
 
@@ -158,5 +161,27 @@ public sealed class BatteryReportTests : IDisposable
         var watch = Stopwatch.StartNew();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => BatteryReport.RunAsync(start, limit.Token));
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10));
+    }
+}
+
+[Collection("UiText")]
+public sealed class BatteryHealthViewTests
+{
+    private static string Texts(FrameworkElement view) =>
+        string.Join("|", ScreenReader.Walk(view).OfType<TextBlock>().Select(t => t.Text));
+
+    [Fact]
+    public void SaysNotReportedForAMissingCycleCountAndShowsTheMakersTip()
+    {
+        TestApplication.Ensure();
+        Sta.Run(() =>
+        {
+            var health = new BatteryHealth("LENOVO", [new(50000, 43000, null, false)], [new(new DateTime(2025, 3, 1), 43000, null)]);
+            var texts = Texts(BatteryHealthView.Build(health));
+            Assert.Contains(UiText.Percent(14), texts);
+            Assert.Contains(UiText.Get("BatteryHealthNotReported"), texts);
+            Assert.Contains("2025-03", texts);
+            Assert.Contains(UiText.Get("BatteryTipLenovo"), texts);
+        });
     }
 }

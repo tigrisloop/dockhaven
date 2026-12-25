@@ -24,6 +24,9 @@ public sealed class BatteryWidget : DockWidget
     private readonly WidgetPopup _popup;
     private BatteryStatus.State? _state;
     private string _last = "";
+    // The card shows the health view, not the charge: the half-minute refresh leaves it alone.
+    private bool _health;
+    private int _healthRun;
 
     public BatteryWidget()
     {
@@ -89,7 +92,7 @@ public sealed class BatteryWidget : DockWidget
             _tile.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
             RaiseLayoutChanged();
         }
-        if (_popup.IsOpen) BuildPopup();
+        if (_popup.IsOpen && !_health) BuildPopup();
         if (state is null) return;
         var color = state.Percent <= 15 && !state.OnAc ? Red : state.Percent <= 30 && !state.OnAc ? Yellow : Green;
         _ring.Stroke = color;
@@ -106,6 +109,7 @@ public sealed class BatteryWidget : DockWidget
     {
         if (!_popup.IsOpen)
         {
+            _health = false;
             _last = "";
             Update();
             BuildPopup();
@@ -179,7 +183,50 @@ public sealed class BatteryWidget : DockWidget
             _popup.Close();
             Ui.Open("ms-settings:batterysaver");
         };
-        root.Children.Add(settings);
+        var health = new Button { Content = UiText.Get("BatteryHealthTitle"), HorizontalAlignment = HorizontalAlignment.Left };
+        health.SetResourceReference(FrameworkElement.StyleProperty, "WidgetPillButton");
+        health.Click += (_, _) => ShowHealth();
+        var buttons = new WrapPanel();
+        settings.Margin = new Thickness(0, 0, 8, 0);
+        buttons.Children.Add(settings);
+        buttons.Children.Add(health);
+        root.Children.Add(buttons);
+        _popup.SetContent(root, 300);
+    }
+
+    /// <summary>Turns the card into the health view; the report is asked for now and only now.</summary>
+    private async void ShowHealth()
+    {
+        _health = true;
+        var run = ++_healthRun;
+        var status = BatteryHealthView.Wrapped("", 12, "TextSecondary");
+        SetHealth(status);
+        ScreenReader.Announce(status, UiText.Get("BatteryHealthReading"), polite: true);
+        var report = await BatteryReport.ReadAsync();
+        // Closed, left or asked again while Windows was writing.
+        if (run != _healthRun || !_health || !_popup.IsOpen) return;
+        if (report is null) ScreenReader.Announce(status, UiText.Get("BatteryHealthFailed"), polite: true);
+        else SetHealth(BatteryHealthView.Build(report));
+    }
+
+    private void SetHealth(FrameworkElement body)
+    {
+        var header = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
+        var back = Ui.IconButton(Ui.Icon("IconChevronLeft", 12, brushKey: "TextSecondary"), (_, _) =>
+        {
+            _health = false;
+            BuildPopup();
+        }, UiText.Get("FolderBack"));
+        back.Margin = new Thickness(0, 0, 6, 0);
+        var close = Ui.IconButton(Ui.Icon("IconClose", 12, brushKey: "TextSecondary"), (_, _) => _popup.Close(), UiText.Get("Close"));
+        DockPanel.SetDock(back, Dock.Left);
+        DockPanel.SetDock(close, Dock.Right);
+        header.Children.Add(back);
+        header.Children.Add(close);
+        header.Children.Add(Ui.Text(UiText.Get("BatteryHealthTitle"), 14, FontWeights.SemiBold));
+        var root = new StackPanel();
+        root.Children.Add(header);
+        root.Children.Add(new ScrollViewer { Content = body, MaxHeight = 420, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         _popup.SetContent(root, 300);
     }
 }
