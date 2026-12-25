@@ -245,6 +245,9 @@ public abstract class DeskWidget : IDisposable
         return item;
     }
 
+    /// <summary>The user took the widget off the desktop (a closing window alone does not mean that).</summary>
+    public virtual void Removed() { }
+
     public virtual void Dispose() => Detach();
 }
 

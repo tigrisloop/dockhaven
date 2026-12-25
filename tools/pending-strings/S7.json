@@ -1,0 +1,22 @@
+{
+  "LiveActivitiesPaused": {
+    "tr": "{0} duraklatıldı, {1} kaldı",
+    "en": "{0} paused, {1} left",
+    "ar": "{0}: متوقف مؤقتًا، تبقّى {1}"
+  },
+  "LiveActivitiesEnded": {
+    "tr": "{0} sona erdi",
+    "en": "{0} ended",
+    "ar": "انتهى: {0}"
+  },
+  "LiveActivitiesMore": {
+    "tr": "{0} tane daha",
+    "en": "{0} more",
+    "ar": "{0} أخرى"
+  },
+  "LiveActivitiesKeysHelp": {
+    "tr": "Klavyeyle kullanmak için {0}, ardından I tuşuna basın. Tab kartlar ve düğmeler arasında gezer, Esc geri döner.",
+    "en": "To use it with the keyboard, press {0}, then I. Tab moves between the cards and buttons, and Esc goes back.",
+    "ar": "لاستخدامها بلوحة المفاتيح، اضغط {0} ثم I. ينقلك Tab بين البطاقات والأزرار، ويعيدك Esc."
+  }
+}

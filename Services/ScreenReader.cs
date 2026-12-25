@@ -133,12 +133,15 @@ internal static class ScreenReader
         };
     }
 
-    /// <summary>Makes a text block a live region and says <paramref name="text"/> through it (the app grid reads the icon the arrow keys reach).</summary>
-    internal static void Announce(TextBlock live, string text)
+    /// <summary>
+    /// Makes a text block a live region and says <paramref name="text"/> through it (the app grid reads the icon the arrow keys reach).
+    /// It interrupts what is being read; <paramref name="polite"/> waits for it, for news the person did not ask for.
+    /// </summary>
+    internal static void Announce(TextBlock live, string text, bool polite = false)
     {
         if (live.Text == text) return;
         live.Text = text;
-        AutomationProperties.SetLiveSetting(live, AutomationLiveSetting.Assertive);
+        AutomationProperties.SetLiveSetting(live, polite ? AutomationLiveSetting.Polite : AutomationLiveSetting.Assertive);
         UIElementAutomationPeer.CreatePeerForElement(live)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
     }
 

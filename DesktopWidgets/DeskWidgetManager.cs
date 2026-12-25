@@ -131,6 +131,7 @@ internal sealed class DeskWidgetManager : IDisposable
     {
         _layout.Items.Remove(window.Item);
         _windows.Remove(window);
+        window.Widget.Removed();
         window.ClosingByManager = true;
         window.Close();
         Save();
