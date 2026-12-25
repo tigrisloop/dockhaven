@@ -9,6 +9,9 @@ What it does: every interface text comes from `UiText` (`Services/UiText.cs`); E
 - `tools/en_keys.json`: the English base of all those files. It holds the `Entries`, the English of each error message, and the English first argument of every inline `T("English", "Arabic")`.
 - `Models/DockSettings.cs`: the `[Language]` lines of `AppLanguage` (code, own name, `Rtl`, culture). `BuiltIn` is true for English only.
 
+- `tools/lang_report.py`: per language untranslated (also "identical to English"), placeholder mismatches and long short labels; the inline Arabic; interpolated `T($"...")` calls; the `Desk.L` count. It exits 1 when Turkish or Arabic has an untranslated or broken text. Texts that are rightly English are in its `ALLOWED` list. Its tests: `python -m unittest discover -s tools -p "test_*.py"`.
+- [translation-glossary.md](../translation-glossary.md): the Turkish and Arabic word for the 20 most used terms.
+
 ## Invariants
 
 - `tools/en_keys.json` has exactly the code's texts: `Tests/EnglishKeysTests.cs` fails on a missing, stale or changed one. `python tools/gather.py` adds missing inline texts.
@@ -27,6 +30,8 @@ For inline `T("English", "Arabic")` calls, run `python tools/gather.py` and upda
 
 ## Traps
 
+- A `T($"...", $"...")` call cannot be looked up in a language file: every language except Arabic sees English. Build the text from a fixed `T` call plus the value.
+- `Desk.L(turkish, english, arabic)` knows three languages; the others see English (plan in ticket 1.2.1/X02).
 - The first language is Turkish before `SetLanguage` runs: `SetLanguage(Turkish)` must still load `tr.json` (the guard checks the overlay).
 - Texts that no translator has written yet are filled with their English text in the JSON files (check_lang wants every key); Weblate shows them as translated. Review them before calling a language complete.
 - `T("English", "Arabic")` still carries its Arabic inline (`ar.json` holds the same Arabic by English text); the inline Arabic is not read from `ar.json` yet.
