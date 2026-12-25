@@ -20,6 +20,7 @@ internal sealed partial class DockWindow
 
     private void ShowAlertDots()
     {
+        if (_buttons.Count == 0) return; // no icons yet: nothing to mark
         var settings = _app.FeaturePreferences.Current;
         var flagged = settings.NotificationBadgesEnabled ? _app.Tracker.Snapshot.Where(window => window.HasNotification).ToArray() : [];
         foreach (var (pin, button, _) in _buttons)
