@@ -18,3 +18,6 @@
 - Show desktop posts a message to Explorer's taskbar (undocumented), because Win+D typed while the shortcut's keys are held is another shortcut. The shell's `ToggleDesktop` would find Dockhaven's hidden tray window first.
 - The page is in the full dock's Settings. A compact dock has the shortcuts but no place to record them.
 - A switch must react to `Checked`/`Unchecked`, not `Click`: a screen reader flips it without a click.
+- A window hears a key before the focused control does (`PreviewKeyDown` tunnels). A window that closes on Esc must leave it to a recorder that is listening (`SettingsWindow.CloseOnEsc`; the recorder's button carries its row in `Tag`).
+- The recorded shortcut of the Start row opens Dockhaven Start also when the Windows key is set to Windows' Start: `OpenKeyboardStart(dockhaven: true)`.
+- A button or help text that names keys must follow a recording: no other settings change rebuilds it (the compact dock's All apps button, the island's help).

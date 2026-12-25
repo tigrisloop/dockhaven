@@ -208,10 +208,10 @@ internal sealed partial class DockWindow
         }
     }
 
-    internal void OpenStart()
+    internal void OpenStart(bool dockhaven = false)
     {
         var settings = _app.FeaturePreferences.Current with { DockGlass = Prefs.Glass };
-        if (settings.UseWindowsStart)
+        if (App.OpensWindowsStart(settings, dockhaven))
         {
             ShowNativeStart();
             return;

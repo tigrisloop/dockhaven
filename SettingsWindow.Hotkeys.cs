@@ -25,6 +25,14 @@ public partial class SettingsWindow
         OnFeatureRefresh(() => rows.ForEach(row => row.Refresh()));
     }
 
+    /// <summary>What a switch label puts after its name: the row's keys, or who has them, since they would not work here.</summary>
+    internal static string SwitchKeys(Models.DockSettings settings, string id)
+    {
+        var row = ShortcutActions.Resolve(settings, fullDock: true).First(b => b.Action.Id == id);
+        return row.TakenBy is { } owner ? UiText.Format("HotkeysTakenBy", ShortcutActions.ById(owner)!.Title())
+            : row.Chord?.Display ?? UiText.Get("HotkeysNone");
+    }
+
     /// <summary>The four switches that were here before name their keys as they are now, also after a change or a new language.</summary>
     private void TrackShortcutLabels()
     {
@@ -32,9 +40,7 @@ public partial class SettingsWindow
         {
             foreach (var (box, id) in new[] { (ScreenTextHotkeyToggle, "screentext"), (ColorPickerHotkeyToggle, "colorpicker"), (QuietHotkeyToggle, "quiet"), (StandbyHotkeyToggle, "standby") })
             {
-                var action = ShortcutActions.ById(id)!;
-                var keys = ShortcutActions.ChordOf(_preferences.Current, action)?.Display ?? UiText.Get("HotkeysNone");
-                var text = UiText.Format("HotkeysSwitch", action.Title(), keys);
+                var text = UiText.Format("HotkeysSwitch", ShortcutActions.ById(id)!.Title(), SwitchKeys(_preferences.Current, id));
                 AutomationProperties.SetName(box, text);
                 if (FindLogicalChildren<TextBlock>((DependencyObject)box.Parent).FirstOrDefault() is { } label) label.Text = text;
             }

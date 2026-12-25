@@ -38,6 +38,7 @@ internal sealed partial class DockWindow : Window
     private bool _strongGlass;
     private int _itemSize;
     private int _baseButtons;
+    private Button? _allApps;
     private bool _showNetwork;
     private bool _arabic;
     private TextBlock? _network;
@@ -103,6 +104,7 @@ internal sealed partial class DockWindow : Window
         IsKeyboardFocusWithinChanged += (_, _) => StartHide();
         _app.Internet.Changed += UpdateNetwork;
         _app.FeaturePreferences.Changed += IconChoicesChanged;
+        _app.FeaturePreferences.Changed += ShowShortcutTips;
         IsVisibleChanged += (_, _) => Reposition();   // the strip is reserved once the dock is on screen and given back when it is hidden
         AllowDrop = true;
         Drop += OnDrop;
@@ -117,6 +119,7 @@ internal sealed partial class DockWindow : Window
             _hideTimer.Stop();
             _app.Internet.Changed -= UpdateNetwork;
             _app.FeaturePreferences.Changed -= IconChoicesChanged;
+            _app.FeaturePreferences.Changed -= ShowShortcutTips;
             GlassQuality.Changed -= GlassQualityChanged;
             PowerSaver.Changed -= GlassQualityChanged;
             SessionPause.Changed -= GlassQualityChanged;
@@ -343,12 +346,24 @@ internal sealed partial class DockWindow : Window
         _items.Children.Add(settings);
     }
 
+    private string AllAppsTitle => Services.ShortcutActions.Tip("launcher", "HotkeysAllApps",
+        Services.UiText.Get("HotkeysAllAppsPlain"), _app.FeaturePreferences.Current);
+
+    /// <summary>The All apps button names its keys, so a recording renames it: no other change rebuilds it.</summary>
+    private void ShowShortcutTips(object? sender, EventArgs e)
+    {
+        if (_allApps is null) return;
+        var title = AllAppsTitle;
+        _allApps.ToolTip = title;
+        AutomationProperties.SetName(_allApps, title);
+    }
+
     /// <summary>The All Apps button with the same picture as the full dock.</summary>
     private Button AllAppsButton()
     {
-        var title = Services.ShortcutActions.Tip("launcher", "HotkeysAllApps", Services.UiText.Get("HotkeysAllAppsPlain"));
+        var title = AllAppsTitle;
         var (picture, classic) = SystemIcons.Resolve(SystemIcon.Apps, _iconChoices.Icons, _iconChoices.Pack);
-        var button = PictureButton(picture, title, (_, _) => AppGridWindow.Toggle());
+        var button = _allApps = PictureButton(picture, title, (_, _) => AppGridWindow.Toggle());
         var shortcuts = AppGridWindow.DockShortcutMenu();
         shortcuts.Opened += (_, _) => TrackMenu(shortcuts);
         button.ContextMenu = shortcuts;

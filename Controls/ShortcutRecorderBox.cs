@@ -89,6 +89,7 @@ internal sealed class ShortcutRecorderBox : StackPanel
         _question.Children.Add(SaveButton);
         _question.Children.Add(CancelButton);
         RecordButton.FlowDirection = FlowDirection.LeftToRight; // keys read "Ctrl+Alt+↑" in every language
+        RecordButton.Tag = this; // the window asks whose button has the focus before it takes Esc for itself
         Children.Add(line);
         Children.Add(Message);
         Children.Add(_question);
@@ -174,7 +175,8 @@ internal sealed class ShortcutRecorderBox : StackPanel
         }
         var settings = _settings();
         var users = ShortcutActions.Users(settings, chord, _action.Id).ToList();
-        if (ShortcutActions.ChordOf(settings, _action) == chord && users.Count == 0)
+        // Nothing to change, unless the row is off: the keys it shows do nothing yet, and recording them switches it on.
+        if (ShortcutActions.ChordOf(settings, _action) == chord && users.Count == 0 && (_action.Switch is not { Gates: true } gate || gate.Get(settings)))
         {
             Stop();
             return;

@@ -83,6 +83,57 @@ public class ShortcutRecorderTests
         Assert.Contains(page.Held.Values, chord => chord.ToString() == "Alt+Shift+Space");
     });
 
+    /// <summary>The window hears a key before the control that has the focus does: its own Esc must leave a recording alone.</summary>
+    [Fact]
+    public void EscWhileRecordingGivesUpTheRecordingAndNotTheWindow() => Sta.Run(() =>
+    {
+        var page = new Page();
+        var row = page.Row("lock");
+        var window = new Window { Content = row, ShowActivated = false, ShowInTaskbar = false };
+        var closed = false;
+        window.Closed += (_, _) => closed = true;
+        window.PreviewKeyDown += (_, e) => SettingsWindow.CloseOnEsc(window, e);
+        void PressEsc() => row.RecordButton.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+            new NoScreen(), 0, System.Windows.Input.Key.Escape) { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
+
+        row.Begin();
+        PressEsc();
+        Assert.False(closed);
+        Assert.False(row.Recording);
+        row.Begin();
+        row.Press(Shift, Esc); // Shift+Esc is no shortcut: the recorder says so and keeps listening
+        Assert.True(row.Recording);
+        PressEsc();
+        Assert.False(closed);
+        PressEsc(); // nothing is being recorded now
+        Assert.True(closed);
+    });
+
+    private sealed class NoScreen : PresentationSource
+    {
+        public override System.Windows.Media.Visual RootVisual { get; set; } = null!;
+        public override bool IsDisposed => false;
+        protected override System.Windows.Media.CompositionTarget GetCompositionTargetCore() => null!;
+    }
+
+    /// <summary>A switched-off row shows its built-in keys; recording exactly those still switches it on.</summary>
+    [Theory]
+    [InlineData("screentext", 'T')]
+    [InlineData("colorpicker", 'C')]
+    [InlineData("quiet", 'Q')]
+    [InlineData("standby", 'S')]
+    public void RecordingTheShownKeysOfASwitchedOffRowSwitchesItOn(string id, char key) => Sta.Run(() =>
+    {
+        var page = new Page();
+        var row = page.Row(id);
+        Assert.False(row.SwitchBox!.IsChecked);
+        row.Begin();
+        row.Press(Alt | Shift, key);
+        Assert.False(row.Recording);
+        Assert.True(row.SwitchBox.IsChecked);
+        Assert.Contains(page.Held.Values, chord => chord == new KeyChord(Alt | Shift, key));
+    });
+
     [Fact]
     public void ClosingTheWindowWhileRecordingBringsTheShortcutsBack() => Sta.Run(() =>
     {

@@ -904,18 +904,21 @@ public partial class MainWindow : Window
         OpenDockApp(app, toggleIfForeground: true, foregroundAtPress, (Button)sender);
     }
 
-    internal void OpenKeyboardStart()
+    internal void OpenKeyboardStart(bool dockhaven = false)
     {
         if (_autoHideController?.IsHidden == true) _autoHideController.AnimateReveal();
-        StartButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (dockhaven) OpenStart(dockhaven);
+        else StartButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     }
 
-    private void StartButton_Click(object sender, RoutedEventArgs e)
+    private void StartButton_Click(object sender, RoutedEventArgs e) => OpenStart(dockhaven: false);
+
+    private void OpenStart(bool dockhaven)
     {
         _previewCloseTimer.Stop();
         _thumbnailPreview.Hide();
         var settings = _preferences.Current;
-        if (!settings.UseWindowsStart)
+        if (!App.OpensWindowsStart(settings, dockhaven))
         {
             StartMenuWindow.Toggle(StartButton, (Edge)settings.Edge, settings,
                 _pinnedApps.Select(app => new StartMenuWindow.Entry(app.Name, () => OpenDockApp(app),

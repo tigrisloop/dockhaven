@@ -66,7 +66,7 @@ internal static class ShortcutActions
             new("desktops", Text("HotAction_desktops"), null, app => DesktopsOverviewWindow.Toggle(Windows(app))),
             new("lock", Text("HotAction_lock"), null, _ => WindowsCommands.Run(WindowsCommands.All.First(c => c.Id == SystemCommandId.Lock))),
             // Start is a tap on the Windows key and Alt+Tab is held down: neither is a shortcut of this kind, so these two only add one.
-            new("start", Text("HotkeysStart"), null, app => app.OpenKeyboardStart())
+            new("start", Text("HotkeysStart"), null, app => app.OpenKeyboardStart(dockhaven: true))
                 { Switch = new(Text("HotkeysStartSwitch"), s => !s.UseWindowsStart, (s, on) => s with { UseWindowsStart = !on }, false) },
             new("alttab", Text("HotkeysAltTab"), null, _ => AltTabSwitcher.OpenFromShortcut())
                 { Switch = new(Text("AltTabSetting"), s => s.AltTabSwitcher, (s, on) => s with { AltTabSwitcher = on }, false) }

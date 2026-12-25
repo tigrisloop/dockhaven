@@ -330,10 +330,13 @@ public partial class App : Application
     {
         var preferences = FeaturePreferences;
         return new(Dispatcher, () => !_exiting && !preferences.Current.UseWindowsStart &&
-            (_featureDock is not null || _docks.Count > 0), OpenKeyboardStart, on: !preferences.Current.UseWindowsStart);
+            (_featureDock is not null || _docks.Count > 0), () => OpenKeyboardStart(), on: !preferences.Current.UseWindowsStart);
     }
 
-    internal void OpenKeyboardStart()
+    /// <summary>The Windows key and the Start button follow the chosen Start menu; a recorded shortcut asks for Dockhaven's own.</summary>
+    internal static bool OpensWindowsStart(Models.DockSettings settings, bool dockhaven) => settings.UseWindowsStart && !dockhaven;
+
+    internal void OpenKeyboardStart(bool dockhaven = false)
     {
         var monitor = Displays.MonitorFromWindow(GetForegroundWindow(), 2);
         if (Prefs.KeyboardStartDisplay != "active")
@@ -343,9 +346,9 @@ public partial class App : Application
             if (monitor == 0) monitor = displays.FirstOrDefault(d => d.Primary).Handle;
         }
         var compact = _docks.Values.FirstOrDefault(dock => dock.Display.Handle == monitor);
-        if (compact is not null) compact.OpenStart();
-        else if (_featureDock is { } full) full.OpenKeyboardStart();
-        else _docks.Values.FirstOrDefault()?.OpenStart();
+        if (compact is not null) compact.OpenStart(dockhaven);
+        else if (_featureDock is { } full) full.OpenKeyboardStart(dockhaven);
+        else _docks.Values.FirstOrDefault()?.OpenStart(dockhaven);
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
