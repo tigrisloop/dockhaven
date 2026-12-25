@@ -126,7 +126,8 @@ public sealed record WidgetSettings(
     string CupsQuietAfter = "18:00",
     string PrayerCity = "Amarah",
     string PrayerCountry = "Iraq",
-    int PrayerMethod = 0)
+    int PrayerMethod = 0,
+    string TemperatureUnit = "auto")
 {
     /// <summary>
     /// The layout everybody starts with: the clock, system meters, prayer times, calculator, internet speed, the control
@@ -233,7 +234,7 @@ public sealed record WidgetSettings(
         && ProgressKind == other.ProgressKind && string.Equals(MemoFolder, other.MemoFolder, StringComparison.Ordinal)
         && ReminderKind == other.ReminderKind && ReminderMinutes == other.ReminderMinutes
         && CupGoal == other.CupGoal && CupDrink == other.CupDrink && CupsQuietAfter == other.CupsQuietAfter
-        && PrayerCity == other.PrayerCity && PrayerCountry == other.PrayerCountry && PrayerMethod == other.PrayerMethod;
+        && PrayerCity == other.PrayerCity && PrayerCountry == other.PrayerCountry && PrayerMethod == other.PrayerMethod && TemperatureUnit == other.TemperatureUnit;
 
     public override int GetHashCode() => HashCode.Combine(string.Join(",", EffectiveOrder), WeatherCity, CalendarFeedUrl ?? "", ShowSeconds, ActiveProfile);
 }

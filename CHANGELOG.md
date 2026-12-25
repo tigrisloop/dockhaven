@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+- Weather temperatures can be shown in Celsius or Fahrenheit (Settings, Widgets). Automatic follows the Windows region.
+- The top island can be switched on again (Settings, Widgets, Live activities in the island; off by default). It shows live cards for the focus timer and countdowns, follows the same player as the music card, and works with the keyboard (Alt+Shift+D, then I) and a screen reader.
+
+### Changed
+- Quick Search looks in all its sources at once and never holds up typing; a key pressed early waits for the results. A script or a file on a network in the results opens its folder instead of running. On small screens the list scrolls.
+- One keyboard hook and one mouse hook for the whole app. The hooks for the Windows key and the volume keys are gone while their features are off.
+
 ### Fixed
 - Background work inside Dockhaven now really runs in Windows' efficiency mode. The live dock glass and the app list stay at normal speed.
 - Restoring a backup could lose the desktop widgets and other restored settings, because the closing dock saved its old ones over them. A restore that fails half way, or whose restart is refused, is now undone, and Settings says so.
@@ -15,6 +23,7 @@
 - MCP no longer writes the same error to the log every two seconds when four clients are connected.
 - Every end of the dock is now written to app.log with its reason, and a run that was cut off is reported at the next start. An installer that closes the dock can start it again, and a cancelled shutdown or sign-out no longer closes it. Notes keep what was typed in the last moment before the dock closes.
 - Restoring a backup no longer erases what the backup leaves out (notes, to-dos, sticky notes, recent apps, calendar link, recordings folder, MCP and Ask AI settings), and takes no network path from it. A settings file that cannot be read is no longer replaced without a copy. Backups now also hold hidden apps, app categories and the wallpaper library.
+- Tray icons of apps that ask where their icon is before they react to a click (such as apps made with Tauri) no longer ignore the click. Switching the taskbar replacement off and on again can no longer end the dock.
 
 ## 1.2.0 (2026-12-17)
 

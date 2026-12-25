@@ -2050,5 +2050,13 @@
  "SetPage_WhatsNew": "Có gì mới và chuyến tham quan",
  "SetPage_QuickNote": "Góc ghi chú nhanh",
  "SetPage_ThemeGallery": "Thư viện chủ đề",
- "SettingsKindDockhaven": "cài đặt Dockhaven"
+ "SettingsKindDockhaven": "cài đặt Dockhaven",
+ "UnitsAuto": "Tự động (theo khu vực Windows)",
+ "UnitsCelsius": "độ C (°C)",
+ "UnitsFahrenheit": "Độ F (°F)",
+ "UnitsHelp": "Được sử dụng ở mọi nơi: các tiện ích thời tiết, Chế độ chờ và Tìm kiếm nhanh.",
+ "LiveActivitiesPaused": "{0} đã tạm dừng, {1} còn lại",
+ "LiveActivitiesEnded": "{0} đã kết thúc",
+ "LiveActivitiesMore": "{0} thêm",
+ "LiveActivitiesKeysHelp": "Để sử dụng nó với bàn phím, hãy nhấn {0}, sau đó I. Tab di chuyển giữa các thẻ và nút và Esc quay lại."
 }

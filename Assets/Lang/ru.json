@@ -2080,5 +2080,13 @@
  "SetPage_WhatsNew": "Что нового и тур",
  "SetPage_QuickNote": "Уголок быстрых заметок",
  "SetPage_ThemeGallery": "Галерея тем",
- "SettingsKindDockhaven": "Dockhaven настройка"
+ "SettingsKindDockhaven": "Dockhaven настройка",
+ "UnitsAuto": "Автоматически (следуйте региону Windows)",
+ "UnitsCelsius": "Цельсия (°С)",
+ "UnitsFahrenheit": "Фаренгейт (°F)",
+ "UnitsHelp": "Используется везде: виджеты погоды, режим ожидания и быстрый поиск.",
+ "LiveActivitiesPaused": "{0} приостановлено, {1} осталось",
+ "LiveActivitiesEnded": "{0} закончилось",
+ "LiveActivitiesMore": "{0} подробнее",
+ "LiveActivitiesKeysHelp": "Чтобы использовать его с клавиатурой, нажмите {0}, затем I. Tab перемещается между карточками и кнопками, а Esc — назад."
 }

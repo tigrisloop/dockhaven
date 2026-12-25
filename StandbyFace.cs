@@ -148,7 +148,7 @@ internal sealed class StandbyFace : Grid
         _stack.Opacity = night ? 0.55 : 1;
     }
 
-    internal void ShowWeather(WeatherReport? report)
+    internal void ShowWeather(WeatherReport? report, bool fahrenheit = false)
     {
         _report = report;
         _weather.Visibility = report is null ? Visibility.Collapsed : Visibility.Visible;
@@ -159,7 +159,7 @@ internal sealed class StandbyFace : Grid
         _weather.Foot.Text = $"{Degrees(report.TodayMax)} / {Degrees(report.TodayMin)}";
         DrawWeather();
 
-        static string Degrees(double value) => double.IsFinite(value) ? TimeFormat.Digits(Math.Round(value).ToString("0", CultureInfo.InvariantCulture)) + "°" : "–";
+        string Degrees(double value) => TimeFormat.Digits(RegionUnits.Degrees(value, fahrenheit));
     }
 
     private void DrawWeather()

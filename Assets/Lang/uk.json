@@ -2078,5 +2078,13 @@
  "SetPage_WhatsNew": "Що нового та тур",
  "SetPage_QuickNote": "Куточок швидкого запису",
  "SetPage_ThemeGallery": "Тематична галерея",
- "SettingsKindDockhaven": "налаштування Dockhaven."
+ "SettingsKindDockhaven": "налаштування Dockhaven.",
+ "UnitsAuto": "Автоматично (дотримуйтеся регіону Windows)",
+ "UnitsCelsius": "Цельсій (°C)",
+ "UnitsFahrenheit": "Фаренгейт (°F)",
+ "UnitsHelp": "Використовується всюди: віджети погоди, режим очікування та швидкий пошук.",
+ "LiveActivitiesPaused": "{0} призупинено, {1} залишилося",
+ "LiveActivitiesEnded": "{0} закінчено",
+ "LiveActivitiesMore": "ще {0}.",
+ "LiveActivitiesKeysHelp": "Щоб використовувати його з клавіатурою, натисніть {0}, а потім I. Tab переміщається між картками та кнопками, а Esc повертає назад."
 }

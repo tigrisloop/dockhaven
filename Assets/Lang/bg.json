@@ -2050,5 +2050,13 @@
  "SetPage_WhatsNew": "Какво ново и обиколка",
  "SetPage_QuickNote": "Ъгъл за бързи бележки",
  "SetPage_ThemeGallery": "Галерия с теми",
- "SettingsKindDockhaven": "Dockhaven настройка"
+ "SettingsKindDockhaven": "Dockhaven настройка",
+ "UnitsAuto": "Автоматично (следвайте региона на Windows)",
+ "UnitsCelsius": "Целзий (°C)",
+ "UnitsFahrenheit": "Фаренхайт (°F)",
+ "UnitsHelp": "Използва се навсякъде: джаджи за времето, режим на готовност и бързо търсене.",
+ "LiveActivitiesPaused": "{0} на пауза, {1} наляво",
+ "LiveActivitiesEnded": "{0} приключи",
+ "LiveActivitiesMore": "{0} още",
+ "LiveActivitiesKeysHelp": "За да го използвате с клавиатурата, натиснете {0}, след това I. Tab се движи между картите и бутоните, а Esc се връща назад."
 }

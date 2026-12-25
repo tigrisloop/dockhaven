@@ -2037,5 +2037,13 @@
  "SetPage_WhatsNew": "มีอะไรใหม่และทัวร์",
  "SetPage_QuickNote": "มุมบันทึกย่อ",
  "SetPage_ThemeGallery": "แกลเลอรี่ธีม",
- "SettingsKindDockhaven": "การตั้งค่า Dockhaven"
+ "SettingsKindDockhaven": "การตั้งค่า Dockhaven",
+ "UnitsAuto": "อัตโนมัติ (ตามภูมิภาค Windows)",
+ "UnitsCelsius": "เซลเซียส (°C)",
+ "UnitsFahrenheit": "ฟาเรนไฮต์ (°F)",
+ "UnitsHelp": "ใช้ได้ทุกที่: วิดเจ็ตสภาพอากาศ, สแตนด์บายและการค้นหาด่วน",
+ "LiveActivitiesPaused": "{0} หยุดชั่วคราว ออกไป {1}",
+ "LiveActivitiesEnded": "{0} สิ้นสุดแล้ว",
+ "LiveActivitiesMore": "{0} เพิ่มเติม",
+ "LiveActivitiesKeysHelp": "หากต้องการใช้กับแป้นพิมพ์ ให้กด {0} จากนั้น I. Tab จะย้ายไปมาระหว่างการ์ดและปุ่ม จากนั้น Esc จะย้อนกลับไป"
 }

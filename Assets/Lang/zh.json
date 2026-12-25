@@ -2038,5 +2038,13 @@
  "SetPage_WhatsNew": "最新动态和游览",
  "SetPage_QuickNote": "快速笔记角",
  "SetPage_ThemeGallery": "主题画廊",
- "SettingsKindDockhaven": "Dockhaven设置"
+ "SettingsKindDockhaven": "Dockhaven设置",
+ "UnitsAuto": "自动（遵循Windows区域）",
+ "UnitsCelsius": "摄氏度 (°C)",
+ "UnitsFahrenheit": "华氏度 (°F)",
+ "UnitsHelp": "无处不在：天气小部件、待机和快速搜索。",
+ "LiveActivitiesPaused": "{0} 已暂停，{1} 已离开",
+ "LiveActivitiesEnded": "{0}结束",
+ "LiveActivitiesMore": "{0}更多",
+ "LiveActivitiesKeysHelp": "要通过键盘使用它，请按 {0}，然后按 I。Tab 在卡和按钮之间移动，然后按 Esc 返回。"
 }

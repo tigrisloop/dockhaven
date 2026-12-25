@@ -1928,6 +1928,7 @@ public partial class MainWindow : Window
         DesktopWallpaper.Apply(_preferences.Current);
         ApplyDockEffects();
         UpdateCaptionMinimizeHook();
+        _volumeKeys?.Listen(WantsVolumeKeys);
         RefreshCustomIcons();
         RefreshWorkspaceItems();
         _dockPosition = _preferences.Current.Position;
@@ -2094,6 +2095,7 @@ public partial class MainWindow : Window
     private void OnFullScreenChanged(bool suppressed)
     {
         _topBar?.SetSuppressed(suppressed);
+        _island?.SetSuppressed(suppressed);
         if (!suppressed) return;
         _widgetBar.ClosePopups();
         _previewCloseTimer.Stop();

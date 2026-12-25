@@ -2064,5 +2064,13 @@
  "SetPage_WhatsNew": "Co je nového a prohlídka",
  "SetPage_QuickNote": "Rychlá poznámka roh",
  "SetPage_ThemeGallery": "Galerie motivů",
- "SettingsKindDockhaven": "nastavení Dockhaven"
+ "SettingsKindDockhaven": "nastavení Dockhaven",
+ "UnitsAuto": "Automaticky (sledujte oblast Windows)",
+ "UnitsCelsius": "Celsia (°C)",
+ "UnitsFahrenheit": "Fahrenheit (°F)",
+ "UnitsHelp": "Používá se všude: widgety počasí, pohotovostní režim a rychlé vyhledávání.",
+ "LiveActivitiesPaused": "{0} pozastaveno, {1} vlevo",
+ "LiveActivitiesEnded": "{0} skončilo",
+ "LiveActivitiesMore": "{0} více",
+ "LiveActivitiesKeysHelp": "Chcete-li jej použít s klávesnicí, stiskněte {0}, poté I. Tab se pohybuje mezi kartami a tlačítky a Esc se vrátí zpět."
 }

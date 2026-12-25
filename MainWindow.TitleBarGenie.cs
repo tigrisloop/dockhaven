@@ -8,17 +8,18 @@ namespace Dockhaven;
 
 public partial class MainWindow
 {
-    private nint _minimizeMouseHook;
-    private CaptionMouseCallback? _captionMouseCallback;
+    private IDisposable? _captionClicks;
     private nint _captionPress;
 
     private void UpdateCaptionMinimizeHook()
     {
         if (GenieEnabled && _source is not null)
         {
-            if (_minimizeMouseHook != 0) return;
-            _captionMouseCallback ??= OnCaptionMouse;
-            _minimizeMouseHook = SetWindowsHookExW(14, _captionMouseCallback, GetModuleHandleW(null), 0);
+            // The press and release come here on the window thread: looking at the window is not for the hook.
+            _captionClicks ??= InputHooks.Shared.LeftButton(Dispatcher, (x, y) =>
+            {
+                if (_captionClicks is not null) CaptionMouseDown(new CaptionPoint { X = x, Y = y });
+            }, CaptionMouseUp);
             return;
         }
         StopCaptionMinimizeHook();
@@ -26,18 +27,11 @@ public partial class MainWindow
 
     private void StopCaptionMinimizeHook()
     {
-        if (_minimizeMouseHook == 0) return;
-        UnhookWindowsHookEx(_minimizeMouseHook);
-        _minimizeMouseHook = 0;
+        if (_captionClicks is null) return;
+        _captionClicks.Dispose();
+        _captionClicks = null;
         _captionPress = 0;
         _genie.CancelCaptionMinimize();
-    }
-
-    private nint OnCaptionMouse(int code, nint message, nint data)
-    {
-        if (code >= 0 && message == 0x0201) CaptionMouseDown(Marshal.PtrToStructure<CaptionPoint>(data));
-        else if (code >= 0 && message == 0x0202) CaptionMouseUp();
-        return CallNextHookEx(0, code, message, data);
     }
 
     private void CaptionMouseDown(CaptionPoint point)
@@ -75,7 +69,7 @@ public partial class MainWindow
 
     private void PrepareCaptionMinimize(nint window)
     {
-        if (_minimizeMouseHook == 0 || !GenieEnabled || _autoHideController?.IsHidden == true) return;
+        if (_captionClicks is null || !GenieEnabled || _autoHideController?.IsHidden == true) return;
         var path = NativeWindowTracker.ExecutablePathOf(window);
         if (path is null) return;
         foreach (var button in GetAllDockButtons())
@@ -94,14 +88,9 @@ public partial class MainWindow
     private struct CaptionPoint { public int X, Y; }
     [StructLayout(LayoutKind.Sequential)]
     private struct CaptionRect { public int Left, Top, Right, Bottom; }
-    private delegate nint CaptionMouseCallback(int code, nint message, nint data);
     [DllImport("user32.dll")] private static extern nint WindowFromPoint(CaptionPoint point);
     [DllImport("user32.dll", EntryPoint = "GetWindowRect")] private static extern bool GetWindowRectForCaption(nint window, out CaptionRect rect);
     [DllImport("user32.dll")] private static extern nint GetAncestor(nint window, uint flags);
     [DllImport("user32.dll")] private static extern int GetDpiForWindow(nint window);
     [DllImport("user32.dll")] private static extern nint SendMessageTimeoutW(nint window, uint message, nint wParam, nint lParam, uint flags, uint timeout, out nint result);
-    [DllImport("user32.dll")] private static extern nint SetWindowsHookExW(int type, CaptionMouseCallback callback, nint module, uint thread);
-    [DllImport("user32.dll")] private static extern bool UnhookWindowsHookEx(nint hook);
-    [DllImport("user32.dll")] private static extern nint CallNextHookEx(nint hook, int code, nint wParam, nint lParam);
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern nint GetModuleHandleW(string? name);
 }

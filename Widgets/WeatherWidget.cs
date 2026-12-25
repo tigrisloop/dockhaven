@@ -23,6 +23,7 @@ public sealed class WeatherWidget : DockWidget
     private WeatherReport? _report => _weather.Report;
     private string? _error => _weather.ErrorKey is { } key ? UiText.Get(key) : null;
     private string _city_ = "";
+    private string? _unit;
     private bool _started;
 
     public WeatherWidget()
@@ -82,6 +83,11 @@ public sealed class WeatherWidget : DockWidget
     public override void ApplySettings(WidgetSettings settings)
     {
         var city = string.IsNullOrWhiteSpace(settings.WeatherCity) ? "İstanbul" : settings.WeatherCity.Trim();
+        if (settings.TemperatureUnit != _unit)
+        {
+            _unit = settings.TemperatureUnit;
+            RenderForecast();
+        }
         if (city == _city_) return;
         _city_ = city;
         _weather.SetCity(city);
@@ -105,8 +111,7 @@ public sealed class WeatherWidget : DockWidget
 
     private static CultureInfo Culture => CultureInfo.GetCultureInfo(UiText.Get("CultureName"));
 
-    private static string Degrees(double value) => double.IsFinite(value)
-        ? Math.Round(value).ToString("0", CultureInfo.InvariantCulture) + "°" : "–";
+    private string Degrees(double value) => RegionUnits.Degrees(value, RegionUnits.IsFahrenheit(_unit));
 
     private void Render()
     {
@@ -131,7 +136,7 @@ public sealed class WeatherWidget : DockWidget
     }
 
     /// <summary>"Per", the day's icon and its high, stacked.</summary>
-    private static FrameworkElement DayColumn(WeatherDay day)
+    private FrameworkElement DayColumn(WeatherDay day)
     {
         var name = Ui.Text(day.Date.ToString("ddd", Culture), 9.5, FontWeights.SemiBold, brushKey: "TextSecondary");
         name.HorizontalAlignment = HorizontalAlignment.Center;

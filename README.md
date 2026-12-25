@@ -114,7 +114,7 @@ Lyrics work for any player Windows reports (Spotify, a browser playing YouTube o
 
 ### Top island
 
-The optional island shows the time, current track, notifications and battery at the top of your screen. Hover to reveal playback and volume controls.
+The optional island shows the time, current track, notifications and battery at the top of your screen. Hover to reveal playback and volume controls. It is off by default (Settings, Widgets, Live activities in the island). While on, it also shows up to three live cards, such as the focus timer and countdowns; Alt+Shift+D, then I, moves the keyboard into it.
 
 ### Prayer times
 Shia (Ja'fari / Leva Institute Qum, University of Tehran) and Sunni (Muslim World League, Umm al-Qura, Egyptian, ISNA, Karachi, with the Hanafi Asr option) methods, Hijri date, Qibla direction, reminders and an azan at Dhuhr and Maghrib.

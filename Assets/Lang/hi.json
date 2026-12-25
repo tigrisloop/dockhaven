@@ -2051,5 +2051,13 @@
  "SetPage_WhatsNew": "नया और भ्रमण क्या है",
  "SetPage_QuickNote": "त्वरित नोट कोने",
  "SetPage_ThemeGallery": "थीम गैलरी",
- "SettingsKindDockhaven": "Dockhaven सेटिंग"
+ "SettingsKindDockhaven": "Dockhaven सेटिंग",
+ "UnitsAuto": "स्वचालित (विंडोज़ क्षेत्र का अनुसरण करें)",
+ "UnitsCelsius": "सेल्सियस (डिग्री सेल्सियस)",
+ "UnitsFahrenheit": "फ़ारेनहाइट (°F)",
+ "UnitsHelp": "हर जगह उपयोग किया जाता है: मौसम विजेट, स्टैंडबाय और त्वरित खोज।",
+ "LiveActivitiesPaused": "{0} रुका, {1} बाएँ",
+ "LiveActivitiesEnded": "{0} समाप्त हो गया",
+ "LiveActivitiesMore": "{0} और अधिक",
+ "LiveActivitiesKeysHelp": "कीबोर्ड के साथ इसका उपयोग करने के लिए, {0} दबाएं, फिर I. टैब कार्ड और बटन के बीच चलता है, और Esc वापस चला जाता है।"
 }
