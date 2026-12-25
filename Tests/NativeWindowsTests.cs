@@ -11,6 +11,7 @@ using Xunit;
 namespace Dockhaven.Tests;
 
 /// <summary>The real calls behind <see cref="WindowMover"/> and Dockhaven Recovery, on windows of the test that nobody sees.</summary>
+[Collection(Timed.Name)]
 public class NativeWindowsTests
 {
     [Fact]
@@ -267,6 +268,7 @@ public class NativeWindowsTests
             Assert.InRange(Milliseconds(() => windows.Activate(window)), 0, 800);
 
             other.Unstick(); // what was asked in the meantime happens now
+            SpinWait.SpinUntil(() => windows.Rects(window)?.Bounds == moved with { X = -5500 }, 5000);
             Assert.Equal(moved with { X = -5500 }, windows.Rects(window)!.Value.Bounds);
         }
         finally { SetThreadDpiAwarenessContext(previous); }
