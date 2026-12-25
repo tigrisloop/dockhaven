@@ -10,6 +10,8 @@ Still open from earlier releases and touching 1.2.1:
 - winget: the 1.1.4 submission (winget-pkgs 504665) was still open on Dec 23. Wait for it, or replace it with 1.2.0? Before 1.2.0 is submitted, the update from 1.1.x has to be tried: the old copy probably stays installed (docs/WINGET.md).
 - Automatic updates are on by default, but docs/security-review-1.2.0.md accepted the risk of unsigned installers on the ground that they are off. Keep them on, or off until releases are signed?
 - "The dock exits by itself" (fix 14): the cause is not proven. The lines every six hours came from a second copy started by the old updater, not from the dock. Three real ways to disappear were found and closed: an installer that closes the dock and does not bring it back, a shutdown or sign-out that is cancelled, and a crash some time after the taskbar replacement was switched off and on again (found by reading the code, not reproduced). From 1.2.1 on, every end is written to app.log with its reason. Questions if it happens again: does the Windows taskbar come back, does the dock return by itself, and were you installing, updating or cancelling a shutdown just then?
+- Shortcuts (feature 14): the compact dock has the shortcuts, but they are recorded in the full dock's Settings. "Show desktop" uses a message to the taskbar that Microsoft does not document (1.2.0 already did), with Win+D as the way out.
+- Island (foundation 7): a desktop timer goes on and rings when the desktop widgets are switched off; in 1.2.0 it was stopped. It stops when its widget is removed.
 - Three fixes were added to the plan from a code audit of 1.2.0 (18 to 20): restore erased private notes, wrong calendar events, and five small faults that lose work.
 
 ## What the plan leaves to you

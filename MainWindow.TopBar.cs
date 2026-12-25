@@ -654,7 +654,7 @@ public partial class MainWindow
         {
             var index = i;
             var item = Item(profiles[i].Name, null, i == active);
-            if (i < 9) item.InputGestureText = "Ctrl+Alt+Shift+" + (i + 1);
+            item.InputGestureText = Services.ShortcutActions.Shown("profile" + (i + 1), _preferences.Current)?.Display ?? "";
             item.Click += (_, _) =>
             {
                 var now = _preferences.Current.WidgetOptions;

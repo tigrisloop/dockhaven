@@ -98,9 +98,9 @@ public sealed class ProfileWidget : DockWidget
                 DockPanel.SetDock(check, Dock.Right);
                 line.Children.Add(check);
             }
-            if (index < 9)
+            if (ShortcutActions.Shown("profile" + (index + 1)) is { } chord)
             {
-                var keys = Ui.Text(UiText.Format("ProfileShortcut", index + 1), 10.5, brushKey: "TextSecondary");
+                var keys = Ui.Text(chord.Display, 10.5, brushKey: "TextSecondary");
                 keys.Margin = new Thickness(10, 0, 0, 0);
                 DockPanel.SetDock(keys, Dock.Right);
                 line.Children.Add(keys);

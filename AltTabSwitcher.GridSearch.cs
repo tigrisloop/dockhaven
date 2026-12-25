@@ -13,15 +13,37 @@ internal sealed partial class AltTabSwitcher
 {
     private Window? _search;
 
+    private static Window? _fromShortcut;
+
+    /// <summary>
+    /// A recorded shortcut cannot be held like Alt+Tab, so it opens the search list of the open windows, which stays until one is picked.
+    /// It needs no switcher, so it works with the switcher off and adds nothing to the keyboard hook.
+    /// </summary>
+    internal static void OpenFromShortcut()
+    {
+        if (_fromShortcut is { } open)
+        {
+            open.Activate();
+            return;
+        }
+        _fromShortcut = ShowGridSearch([.. Enumerate()]);
+        _fromShortcut.Closed += (_, _) => _fromShortcut = null;
+    }
+
     private void OpenGridSearch()
     {
         if (_search is { } existing) { End(); existing.Activate(); return; }
         var entries = _items.ToArray();
         End();
+        _search = ShowGridSearch(entries);
+        _search.Closed += (_, _) => _search = null;
+    }
+
+    private static Window ShowGridSearch(Entry[] entries)
+    {
         N.GetCursorPos(out var cursor);
         var monitor = N.MonitorFromPoint(cursor, 2);
         var window = MainWindow.LayoutDialog(UiText.Get("AltTabGrid"), out var body);
-        _search = window;
         window.Topmost = true;
         var search = new TextBox { Margin = new Thickness(0, 0, 0, 8) };
         AutomationProperties.SetName(search, L("Pencere ara", "Search open windows", "البحث في النوافذ المفتوحة"));
@@ -46,7 +68,6 @@ internal sealed partial class AltTabSwitcher
                 else if (e.Key == Key.Enter) { e.Handled = true; first.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); }
             }
         };
-        window.Closed += (_, _) => _search = null;
         window.Loaded += (_, _) => search.Focus();
         window.SourceInitialized += (_, _) =>
         {
@@ -68,6 +89,7 @@ internal sealed partial class AltTabSwitcher
         scope.SelectionChanged += (_, _) => Refresh();
         Refresh();
         window.Show();
+        return window;
 
         void Refresh()
         {

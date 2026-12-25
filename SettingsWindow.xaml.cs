@@ -74,6 +74,7 @@ public partial class SettingsWindow : Window
         _hiddenWidgets = [];
         BuildStylePicker();
         AddRowHelp();
+        TrackShortcutLabels();
         BuildFeaturePanels();
         LoadControls(_applied);
         InitWallpaperLibrary();
@@ -807,11 +808,14 @@ public partial class SettingsWindow : Window
         Close();
     }
 
-    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e) => CloseOnEsc(this, e);
+
+    /// <summary>Esc closes Settings, except while a shortcut is being recorded: the window hears the key first, and there it means "give up".</summary>
+    internal static void CloseOnEsc(Window window, KeyEventArgs e)
     {
-        if (e.Key != Key.Escape) return;
+        if (e.Key != Key.Escape || e.OriginalSource is FrameworkElement { Tag: ShortcutRecorderBox { Recording: true } }) return;
         e.Handled = true;
-        Close();
+        window.Close();
     }
 
     [StructLayout(LayoutKind.Sequential)] private struct NativePoint(int x, int y) { public int X = x; public int Y = y; }

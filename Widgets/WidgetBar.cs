@@ -62,10 +62,11 @@ public sealed class WidgetBar : StackPanel, IDisposable
         for (var index = 0; index < profiles.Count; index++)
         {
             var position = index;
-            // The name and, for the first nine, its shortcut (Ctrl+Alt+Shift+1…9) in a small key cap.
+            // The name and, for the first nine, its shortcut in a small key cap.
             var content = new StackPanel { Orientation = Orientation.Horizontal };
             content.Children.Add(new TextBlock { Text = profiles[index].Name, VerticalAlignment = VerticalAlignment.Center });
-            if (index < 9)
+            var keys = ShortcutActions.Shown("profile" + (index + 1)); // there is a row for the first nine only
+            if (keys is { } chord)
             {
                 var cap = new Border
                 {
@@ -74,11 +75,11 @@ public sealed class WidgetBar : StackPanel, IDisposable
                     Margin = new Thickness(7, 0, -4, 0),
                     Background = Ui.Solid("#26808080"),
                     VerticalAlignment = VerticalAlignment.Center,
-                    Child = new TextBlock { Text = "⌃⌥⇧" + (index + 1), FontSize = 9.5, FontWeight = FontWeights.Normal, Opacity = 0.8 }
+                    Child = new TextBlock { Text = chord.Symbols, FontSize = 9.5, FontWeight = FontWeights.Normal, Opacity = 0.8 }
                 };
                 content.Children.Add(cap);
             }
-            var tab = new System.Windows.Controls.Primitives.ToggleButton { Content = content, IsChecked = index == active, ToolTip = index < 9 ? UiText.Format("ProfileShortcut", index + 1) : null };
+            var tab = new System.Windows.Controls.Primitives.ToggleButton { Content = content, IsChecked = index == active, ToolTip = keys?.Display };
             tab.SetResourceReference(FrameworkElement.StyleProperty, "WidgetProfileTab");
             tab.Click += (_, _) =>
             {

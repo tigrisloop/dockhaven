@@ -12,15 +12,11 @@ using Dockhaven.Widgets;
 namespace Dockhaven;
 
 /// <summary>
-/// AppGrid, QuickSearch and Window Overview on global shortcuts, the Downloads stack on the dock,
+/// The Downloads stack on the dock,
 /// hiding the dock and bar while a full-screen app is in front, and giving memory back while idle.
 /// </summary>
 public partial class MainWindow
 {
-    // Alt+Shift+Space: QuickSearch · Ctrl+Alt+↑: Window Overview · Ctrl+Alt+↓: AppGrid ·
-    // Ctrl+Alt+←: notification center · Ctrl+Alt+→: control center.
-    // (Alt+Space and Ctrl+Alt+Space are usually taken by other apps' quick launchers.)
-    private const int HotkeyQuickSearch = 0xB001, HotkeyWindowOverview = 0xB002, HotkeyAppGrid = 0xB003, HotkeyNotifications = 0xB004, HotkeyControlCenter = 0xB005, HotkeyDockKeys = 0xB007, HotkeyScreenText = 0xB008, HotkeyColorPicker = 0xB009, HotkeyQuiet = 0xB00A, HotkeyStandby = 0xB00B, HotkeyProfileFirst = 0xB011;
     private static readonly TimeSpan IdleBeforeTrim = TimeSpan.FromMinutes(2);
 
     private readonly DispatcherTimer _fullScreenWatch = new(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
@@ -33,23 +29,10 @@ public partial class MainWindow
     private void InitializeExtras(HwndSource source)
     {
         _extrasHandle = source.Handle;
-        source.AddHook(ExtrasHook);
-        RegisterHotKey(_extrasHandle, HotkeyQuickSearch, ModAlt | ModShift | ModNoRepeat, 0x20 /* Space */);
-        RegisterHotKey(_extrasHandle, HotkeyWindowOverview, ModControl | ModAlt | ModNoRepeat, 0x26 /* Up */);
-        RegisterHotKey(_extrasHandle, HotkeyAppGrid, ModControl | ModAlt | ModNoRepeat, 0x28 /* Down */);
-        RegisterHotKey(_extrasHandle, HotkeyNotifications, ModControl | ModAlt | ModNoRepeat, 0x25 /* Left */);
-        RegisterHotKey(_extrasHandle, HotkeyControlCenter, ModControl | ModAlt | ModNoRepeat, 0x27 /* Right */);
-        // Alt+Shift+D: the keyboard on the dock.
-        RegisterHotKey(_extrasHandle, HotkeyDockKeys, ModAlt | ModShift | ModNoRepeat, 0x44 /* D */);
-        UpdateScreenTextHotkey();
-        UpdateColorPickerHotkey();
-        UpdateQuietHotkey();
         UpdateStandby();
+        ShowShortcutTips();
         PreviewKeyDown += (_, e) => { if (OnDockKey(e)) e.Handled = true; };
         Deactivated += (_, _) => EndDockKeyboard(restore: false);
-        // Ctrl+Alt+Shift+1…9: widget profiles (Ctrl+Alt alone is AltGr, which types # $ { [ on Turkish keyboards).
-        for (var i = 0; i < 9; i++)
-            RegisterHotKey(_extrasHandle, HotkeyProfileFirst + i, ModControl | ModAlt | ModShift | ModNoRepeat, (uint)(0x31 + i));
         ControlCenter.OpenAppSettings = () => OpenSettings_Click(this, new RoutedEventArgs());
         ControlCenter.LayoutSource = () => _preferences.Current.ControlCenterLayout;
         ControlCenter.SaveLayout = layout => SavePreferences(_preferences.Current with { ControlCenterLayout = layout });
@@ -92,85 +75,20 @@ public partial class MainWindow
         OverlayWindow.AnyClosed += TrimMemory;
     }
 
-    private nint ExtrasHook(nint window, int message, nint wParam, nint lParam, ref bool handled)
-    {
-        if (message != 0x0312 /* WM_HOTKEY */) return 0;
-        switch ((int)wParam)
-        {
-            case HotkeyQuickSearch: QuickSearchWindow.Toggle(); break;
-            case HotkeyWindowOverview: WindowOverviewWindow.Toggle(_windowTracker?.Snapshot ?? []); break;
-            case HotkeyAppGrid: AppGridWindow.Toggle(); break;
-            case HotkeyNotifications: NotificationCenter.Shared.Toggle(); break;
-            case HotkeyControlCenter: ControlCenter.Shared.Toggle(); break;
-            case HotkeyDockKeys: BeginDockKeyboard(); break;
-            case HotkeyScreenText: ScreenTextGrab.Start(); break;
-            case HotkeyStandby: StandbyWindow.Toggle(); break;
-            case HotkeyQuiet: Dockhaven.Services.Notifications.QuietMode.Toggle(); break;
-            case HotkeyColorPicker: Widgets.ColorsWidget.PickColor(hex =>
-            {
-                var options = _preferences.Current.WidgetOptions;
-                Widgets.ColorsWidget.Copy(ColorTools.Format(hex, options.ColorFormat));
-                SaveWidgetOptions(Widgets.ColorsWidget.Remember(options, hex));
-            }); break;
-            case >= HotkeyProfileFirst and < HotkeyProfileFirst + 9:
-                var options = _preferences.Current.WidgetOptions;
-                var index = (int)wParam - HotkeyProfileFirst;
-                if (index >= options.EffectiveProfiles.Count) return 0;
-                if (index != options.EffectiveActiveProfile) SaveWidgetOptions(options.SwitchProfile(index));
-                Widgets.Ui.ShowHud("IconPerson", options.EffectiveProfiles[index].Name);
-                break;
-            default: return 0;
-        }
-        handled = true;
-        return 0;
-    }
+    /// <summary>The shortcuts themselves belong to the app (<see cref="ShortcutHost"/>); only Standby's automatic start is the dock's.</summary>
+    private void UpdateStandby() => StandbyHost.Apply(_preferences.Current.StandbyAuto);
 
-    private bool _screenTextHotkeyOn, _colorPickerHotkeyOn, _quietHotkeyOn, _standbyHotkeyOn;
-
-    private void UpdateStandby()
+    /// <summary>The tips that name a shortcut, with the keys as they are now.</summary>
+    private void ShowShortcutTips()
     {
-        StandbyHost.Apply(_preferences.Current.StandbyAuto);
-        if (_extrasHandle == 0) return;
-        var want = _preferences.Current.StandbyHotkey;
-        if (want == _standbyHotkeyOn) return;
-        if (!want) { UnregisterHotKey(_extrasHandle, HotkeyStandby); _standbyHotkeyOn = false; return; }
-        _standbyHotkeyOn = RegisterHotKey(_extrasHandle, HotkeyStandby, ModAlt | ModShift | ModNoRepeat, 0x53 /* S */);
-        if (!_standbyHotkeyOn) Widgets.Ui.ShowHud("IconMoon", UiText.Get("StandbyHotkeyTaken"));
-    }
-
-    private void UpdateQuietHotkey()
-    {
-        if (_extrasHandle == 0) return;
-        var want = _preferences.Current.QuietHotkey;
-        if (want == _quietHotkeyOn) return;
-        if (!want) { UnregisterHotKey(_extrasHandle, HotkeyQuiet); _quietHotkeyOn = false; return; }
-        _quietHotkeyOn = RegisterHotKey(_extrasHandle, HotkeyQuiet, ModAlt | ModShift | ModNoRepeat, 0x51 /* Q */);
-        if (!_quietHotkeyOn) Widgets.Ui.ShowHud("IconMoon", UiText.Get("QuietHotkeyTaken"));
-    }
-
-    private void UpdateColorPickerHotkey()
-    {
-        if (_extrasHandle == 0) return;
-        var want = _preferences.Current.ColorPickerHotkey;
-        if (want == _colorPickerHotkeyOn) return;
-        if (!want) { UnregisterHotKey(_extrasHandle, HotkeyColorPicker); _colorPickerHotkeyOn = false; return; }
-        _colorPickerHotkeyOn = RegisterHotKey(_extrasHandle, HotkeyColorPicker, ModAlt | ModShift | ModNoRepeat, 0x43 /* C */);
-        if (!_colorPickerHotkeyOn) Widgets.Ui.ShowHud("IconPipette", UiText.Get("ColorPickerHotkeyTaken"));
+        var allApps = ShortcutActions.Tip("launcher", "HotkeysAllApps", UiText.Get("HotkeysAllAppsPlain"), _preferences.Current);
+        System.Windows.Automation.AutomationProperties.SetName(AppGridButton, allApps);
+        AppGridButton.ToolTip = allApps;
     }
 
     internal IReadOnlyList<(string Name, string Path)> PinnedPrograms() =>
         _pinnedApps.Where(app => System.IO.Path.IsPathFullyQualified(app.ExecutablePath))
             .Select(app => (app.Name, app.ExecutablePath)).ToList();
-
-    private void UpdateScreenTextHotkey()
-    {
-        if (_extrasHandle == 0) return;
-        var want = _preferences.Current.ScreenTextHotkey;
-        if (want == _screenTextHotkeyOn) return;
-        if (!want) { UnregisterHotKey(_extrasHandle, HotkeyScreenText); _screenTextHotkeyOn = false; return; }
-        _screenTextHotkeyOn = RegisterHotKey(_extrasHandle, HotkeyScreenText, ModAlt | ModShift | ModNoRepeat, 0x54 /* T */);
-        if (!_screenTextHotkeyOn) Widgets.Ui.ShowHud("IconClipboard", UiText.Get("ScreenTextHotkeyTaken"));
-    }
 
     private void AppGridButton_Click(object sender, RoutedEventArgs e) => AppGridWindow.Toggle();
 
@@ -184,21 +102,7 @@ public partial class MainWindow
         ControlCenter.SaveLayout = _ => { };
         AppGridWindow.PinToDock = null;
         AppGridWindow.IsPinned = null;
-        if (_extrasHandle != 0)
-        {
-            UnregisterHotKey(_extrasHandle, HotkeyQuickSearch);
-            UnregisterHotKey(_extrasHandle, HotkeyWindowOverview);
-            UnregisterHotKey(_extrasHandle, HotkeyAppGrid);
-            UnregisterHotKey(_extrasHandle, HotkeyNotifications);
-            UnregisterHotKey(_extrasHandle, HotkeyControlCenter);
-            UnregisterHotKey(_extrasHandle, HotkeyDockKeys);
-            UnregisterHotKey(_extrasHandle, HotkeyScreenText);
-            UnregisterHotKey(_extrasHandle, HotkeyColorPicker);
-            UnregisterHotKey(_extrasHandle, HotkeyQuiet);
-            UnregisterHotKey(_extrasHandle, HotkeyStandby);
-            StandbyHost.Apply(false);
-            for (var i = 0; i < 9; i++) UnregisterHotKey(_extrasHandle, HotkeyProfileFirst + i);
-        }
+        if (_extrasHandle != 0) StandbyHost.Apply(false);
         // Never leave a window off the screen when Dockhaven closes.
         BringBackForcedAside(activate: false);
         _downloadsPopup?.Close();
@@ -341,13 +245,9 @@ public partial class MainWindow
 
     // ---- Native ----------------------------------------------------------------------------
 
-    private const uint ModAlt = 0x1, ModControl = 0x2, ModShift = 0x4, ModNoRepeat = 0x4000;
-
     [StructLayout(LayoutKind.Sequential)] private struct LastInputInfo { public uint Size; public uint Time; }
     [StructLayout(LayoutKind.Sequential)] private struct MonitorInfo { public uint Size; public NativeRect Bounds; public NativeRect Work; public uint Flags; }
 
-    [DllImport("user32.dll")] private static extern bool RegisterHotKey(nint window, int id, uint modifiers, uint key);
-    [DllImport("user32.dll")] private static extern bool UnregisterHotKey(nint window, int id);
     [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
     [DllImport("user32.dll")] private static extern bool ShowWindow(nint window, int command);
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(nint window);

@@ -18,7 +18,6 @@ public partial class SettingsWindow
         // Not Click: Narrator's toggle does not raise it.
         on.Checked += (_, _) => SaveFeature(s => s with { Island = true });
         on.Unchecked += (_, _) => SaveFeature(s => s with { Island = false });
-        OnFeatureRefresh(() => on.IsChecked = _preferences.Current.Island);
 
         var label = new TextBlock { Text = UiText.Get("IslandSetting") };
         label.SetResourceReference(StyleProperty, "SettingsRowLabel");
@@ -26,11 +25,24 @@ public partial class SettingsWindow
         row.SetResourceReference(StyleProperty, "SettingsRow");
         panel.Children.Add(row);
 
-        foreach (var text in new[] { UiText.Get("IslandSettingHelp"), UiText.Format("LiveActivitiesKeysHelp", "Alt+Shift+D") })
+        TextBlock Help(string text)
         {
             var help = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 12, Margin = new Thickness(0, 6, 0, 0) };
             help.SetResourceReference(ForegroundProperty, "TextSecondary");
             panel.Children.Add(help);
+            return help;
         }
+        Help(UiText.Get("IslandSettingHelp"));
+        // The keyboard way in starts with the dock keyboard's shortcut, which the user can change or give away.
+        var keys = Help("");
+        void Show()
+        {
+            on.IsChecked = _preferences.Current.Island;
+            var chord = ShortcutActions.Shown("dockkeys", _preferences.Current);
+            keys.Text = chord is { } shown ? UiText.Format("LiveActivitiesKeysHelp", shown.Display) : "";
+            keys.Visibility = chord is null ? Visibility.Collapsed : Visibility.Visible;
+        }
+        OnFeatureRefresh(Show);
+        Show();
     }
 }

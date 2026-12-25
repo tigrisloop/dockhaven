@@ -11,6 +11,7 @@ Pages: [dock-extras-1-2-0.md](dock-extras-1-2-0.md) (the 2026-12-20 batch: appba
 
 Page: [calendar-feed.md](calendar-feed.md) (the online calendar feed: parsing, time zones, repeat rules).
 Page: [exit-log.md](exit-log.md) (how the dock ends: exit lines, session end, Restart Manager).
+Page: [shortcuts.md](shortcuts.md) (global shortcuts: the one table, registration, the record control).
 Page: [island.md](island.md) (the top island, its live cards and the one card service).
 Page: [input-hooks.md](input-hooks.md) (the one keyboard and mouse hook: how to use it, its rules, traps).
 Page: [file-preview.md](file-preview.md) (the file preview window: what it reads, when it asks first).
