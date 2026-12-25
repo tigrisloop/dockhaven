@@ -134,7 +134,8 @@ internal static class SettingsBackup
         {
             foreach (var key in obj.Select(p => p.Key).ToList())
             {
-                if (key.Equals("MemoFolder", StringComparison.OrdinalIgnoreCase) || key.Equals("CalendarFeedUrl", StringComparison.OrdinalIgnoreCase)) obj[key] = null;
+                if (key.Equals("MemoFolder", StringComparison.OrdinalIgnoreCase) || key.Equals("CalendarFeedUrl", StringComparison.OrdinalIgnoreCase)
+                    || key.Equals("HolidayCountry", StringComparison.OrdinalIgnoreCase)) obj[key] = null; // a country makes the dock ask a server
                 else if (obj[key] is { } child) NoChosenPlaces(child);
             }
         }
