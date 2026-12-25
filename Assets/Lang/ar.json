@@ -2090,5 +2090,8 @@
   "FilePreviewAudio": "صوت",
   "FilePreviewRemote": "هذا الملف على الشبكة أو متاح عبر الإنترنت فقط. معاينته تؤدي إلى تنزيله.",
   "FilePreviewLoad": "تحميل المعاينة",
-  "ResourceSampleResult": "متوسط استخدام نواة واحدة {0}%\nذروة الذاكرة المقاسة {1} ميبيبايت"
+  "ResourceSampleResult": "متوسط استخدام نواة واحدة {0}%\nذروة الذاكرة المقاسة {1} ميبيبايت",
+  "ElevatedToolTitle": "التشغيل كمسؤول",
+  "ElevatedToolAsk": "يريد Dockhaven تشغيل أداة Windows هذه كمسؤول. إذا تابعت، سيطلب منك Windows السماح بذلك.",
+  "ElevatedToolRun": "متابعة"
 }

@@ -2096,5 +2096,8 @@
  "FilePreviewAudio": "Audio",
  "FilePreviewRemote": "Diese Datei befindet sich im Netzwerk oder nur online. Durch die Vorschau wird es heruntergeladen.",
  "FilePreviewLoad": "Vorschau laden",
- "ResourceSampleResult": "Durchschnittliche CPU (ein Kern) {0} %\nMaximaler abgetasteter Arbeitssatz {1} MiB"
+ "ResourceSampleResult": "Durchschnittliche CPU (ein Kern) {0} %\nMaximaler abgetasteter Arbeitssatz {1} MiB",
+ "ElevatedToolTitle": "Als Administrator ausführen",
+ "ElevatedToolAsk": "Dockhaven möchte dieses Windows-Tool als Administrator ausführen. Wenn Sie fortfahren, werden Sie von Windows aufgefordert, dies zuzulassen.",
+ "ElevatedToolRun": "Weitermachen"
 }

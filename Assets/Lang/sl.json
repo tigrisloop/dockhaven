@@ -2122,5 +2122,8 @@
  "FilePreviewAudio": "Avdio",
  "FilePreviewRemote": "Ta datoteka je v omrežju ali samo v spletu. Predogled ga prenese.",
  "FilePreviewLoad": "Naloži predogled",
- "ResourceSampleResult": "Povprečni CPU (eno jedro) {0} %\nNajvečji vzorčeni delovni niz {1} MiB"
+ "ResourceSampleResult": "Povprečni CPU (eno jedro) {0} %\nNajvečji vzorčeni delovni niz {1} MiB",
+ "ElevatedToolTitle": "Zaženi kot skrbnik",
+ "ElevatedToolAsk": "Dockhaven želi zagnati to orodje Windows kot skrbnik. Če nadaljujete, vas Windows prosi, da to dovolite.",
+ "ElevatedToolRun": "Nadaljuj"
 }

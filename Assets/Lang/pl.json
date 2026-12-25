@@ -2123,5 +2123,8 @@
  "FilePreviewAudio": "Dźwięk",
  "FilePreviewRemote": "Ten plik znajduje się w sieci lub tylko online. Wyświetlenie podglądu powoduje jego pobranie.",
  "FilePreviewLoad": "Załaduj podgląd",
- "ResourceSampleResult": "Średni procesor (jeden rdzeń) {0}%\nSzczytowy próbkowany zestaw roboczy {1} MiB"
+ "ResourceSampleResult": "Średni procesor (jeden rdzeń) {0}%\nSzczytowy próbkowany zestaw roboczy {1} MiB",
+ "ElevatedToolTitle": "Uruchom jako administrator",
+ "ElevatedToolAsk": "Dockhaven chce uruchomić to narzędzie Windows jako administrator. Jeśli będziesz kontynuować, system Windows poprosi Cię o zezwolenie.",
+ "ElevatedToolRun": "Kontynuować"
 }

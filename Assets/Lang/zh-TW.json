@@ -2082,5 +2082,8 @@
  "FilePreviewAudio": "音訊",
  "FilePreviewRemote": "該文件位於網路上或僅在線。預覽即可下載。",
  "FilePreviewLoad": "載入預覽",
- "ResourceSampleResult": "平均 CPU（一個核心）{0}%\n峰值採樣工作集 {1} MiB"
+ "ResourceSampleResult": "平均 CPU（一個核心）{0}%\n峰值採樣工作集 {1} MiB",
+ "ElevatedToolTitle": "以管理員身份執行",
+ "ElevatedToolAsk": "Dockhaven 想要以管理員身分執行此 Windows 工具。如果繼續，Windows 會要求您允許。",
+ "ElevatedToolRun": "繼續"
 }

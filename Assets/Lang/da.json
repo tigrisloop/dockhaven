@@ -2095,5 +2095,8 @@
  "FilePreviewAudio": "Lyd",
  "FilePreviewRemote": "Denne fil er på netværket eller kun online. Forhåndsvisning downloader det.",
  "FilePreviewLoad": "Indlæs forhåndsvisning",
- "ResourceSampleResult": "Gennemsnitlig CPU (én kerne) {0}%\nPeak samplet arbejdssæt {1} MiB"
+ "ResourceSampleResult": "Gennemsnitlig CPU (én kerne) {0}%\nPeak samplet arbejdssæt {1} MiB",
+ "ElevatedToolTitle": "Kør som administrator",
+ "ElevatedToolAsk": "Dockhaven ønsker at køre dette Windows-værktøj som administrator. Hvis du fortsætter, beder Windows dig om at tillade det.",
+ "ElevatedToolRun": "Fortsæt"
 }

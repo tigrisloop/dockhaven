@@ -2106,5 +2106,8 @@
  "FilePreviewAudio": "אודיו",
  "FilePreviewRemote": "קובץ זה נמצא ברשת או רק מקוון. תצוגה מקדימה שלו מורידה אותו.",
  "FilePreviewLoad": "טען תצוגה מקדימה",
- "ResourceSampleResult": "מעבד ממוצע (ליבה אחת) {0}%\nסט עבודה מדגם שיא {1} MiB"
+ "ResourceSampleResult": "מעבד ממוצע (ליבה אחת) {0}%\nסט עבודה מדגם שיא {1} MiB",
+ "ElevatedToolTitle": "הפעל כמנהל",
+ "ElevatedToolAsk": "Dockhaven רוצה להפעיל את כלי Windows זה כמנהל. אם תמשיך, Windows יבקש ממך לאפשר זאת.",
+ "ElevatedToolRun": "המשך"
 }

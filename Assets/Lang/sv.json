@@ -2095,5 +2095,8 @@
  "FilePreviewAudio": "Ljud",
  "FilePreviewRemote": "Den här filen finns på nätverket eller endast online. Om du förhandsgranskar den laddas den ned.",
  "FilePreviewLoad": "Ladda förhandsgranskning",
- "ResourceSampleResult": "Genomsnittlig CPU (en kärna) {0}%\nHögsta samplade arbetsuppsättning {1} MiB"
+ "ResourceSampleResult": "Genomsnittlig CPU (en kärna) {0}%\nHögsta samplade arbetsuppsättning {1} MiB",
+ "ElevatedToolTitle": "Kör som administratör",
+ "ElevatedToolAsk": "Dockhaven vill köra detta Windows-verktyg som administratör. Om du fortsätter ber Windows dig att tillåta det.",
+ "ElevatedToolRun": "Fortsätt"
 }

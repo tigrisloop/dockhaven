@@ -2090,5 +2090,8 @@
   "FilePreviewAudio": "Ses",
   "FilePreviewRemote": "Bu dosya ağda veya yalnızca çevrimiçi depoda. Önizlemek onu indirir.",
   "FilePreviewLoad": "Önizlemeyi yükle",
-  "ResourceSampleResult": "Ortalama CPU (tek çekirdek) %{0}\nÖlçülen en yüksek bellek {1} MiB"
+  "ResourceSampleResult": "Ortalama CPU (tek çekirdek) %{0}\nÖlçülen en yüksek bellek {1} MiB",
+  "ElevatedToolTitle": "Yönetici olarak çalıştır",
+  "ElevatedToolAsk": "Dockhaven bu Windows aracını yönetici olarak çalıştırmak istiyor. Devam ederseniz Windows sizden izin ister.",
+  "ElevatedToolRun": "Devam"
 }

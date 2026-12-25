@@ -2094,5 +2094,8 @@
  "FilePreviewAudio": "Audio",
  "FilePreviewRemote": "Dit bestand bevindt zich op het netwerk of alleen online. Als u een voorbeeld ervan bekijkt, wordt het gedownload.",
  "FilePreviewLoad": "Voorbeeld laden",
- "ResourceSampleResult": "Gemiddelde CPU (één core) {0}%\nPiek bemonsterde werkset {1} MiB"
+ "ResourceSampleResult": "Gemiddelde CPU (één core) {0}%\nPiek bemonsterde werkset {1} MiB",
+ "ElevatedToolTitle": "Uitvoeren als beheerder",
+ "ElevatedToolAsk": "Dockhaven wil deze Windows-tool uitvoeren als beheerder. Als u doorgaat, vraagt ​​Windows u dit toe te staan.",
+ "ElevatedToolRun": "Doorgaan"
 }

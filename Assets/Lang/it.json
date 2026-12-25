@@ -2095,5 +2095,8 @@
  "FilePreviewAudio": "Audio",
  "FilePreviewRemote": "Questo file è sulla rete o solo online. L'anteprima lo scarica.",
  "FilePreviewLoad": "Carica anteprima",
- "ResourceSampleResult": "CPU media (un core) {0}%\nSet di lavoro campionato di picco {1} MiB"
+ "ResourceSampleResult": "CPU media (un core) {0}%\nSet di lavoro campionato di picco {1} MiB",
+ "ElevatedToolTitle": "Esegui come amministratore",
+ "ElevatedToolAsk": "Dockhaven desidera eseguire questo strumento Windows come amministratore. Se continui, Windows ti chiederà di consentirlo.",
+ "ElevatedToolRun": "Continua"
 }

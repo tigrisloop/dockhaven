@@ -2083,5 +2083,8 @@
  "FilePreviewAudio": "Audio",
  "FilePreviewRemote": "File ini ada di jaringan atau hanya online. Pratinjaunya akan mengunduhnya.",
  "FilePreviewLoad": "Muat pratinjau",
- "ResourceSampleResult": "CPU rata-rata (satu inti) {0}%\nKumpulan kerja sampel puncak {1} MiB"
+ "ResourceSampleResult": "CPU rata-rata (satu inti) {0}%\nKumpulan kerja sampel puncak {1} MiB",
+ "ElevatedToolTitle": "Jalankan sebagai administrator",
+ "ElevatedToolAsk": "Dockhaven ingin menjalankan alat Windows ini sebagai administrator. Jika Anda melanjutkan, Windows meminta Anda untuk mengizinkannya.",
+ "ElevatedToolRun": "Melanjutkan"
 }

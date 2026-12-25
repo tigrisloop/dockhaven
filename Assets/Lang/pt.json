@@ -2096,5 +2096,8 @@
  "FilePreviewAudio": "Áudio",
  "FilePreviewRemote": "Este arquivo está na rede ou apenas online. Visualizá-lo faz o download.",
  "FilePreviewLoad": "Carregar visualização",
- "ResourceSampleResult": "CPU média (um núcleo) {0}%\nConjunto de trabalho amostrado de pico {1} MiB"
+ "ResourceSampleResult": "CPU média (um núcleo) {0}%\nConjunto de trabalho amostrado de pico {1} MiB",
+ "ElevatedToolTitle": "Executar como administrador",
+ "ElevatedToolAsk": "Dockhaven deseja executar esta ferramenta do Windows como administrador. Se você continuar, o Windows solicitará que você permita.",
+ "ElevatedToolRun": "Continuar"
 }

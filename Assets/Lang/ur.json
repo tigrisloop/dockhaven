@@ -2096,5 +2096,8 @@
  "FilePreviewAudio": "آڈیو",
  "FilePreviewRemote": "یہ فائل نیٹ ورک پر ہے یا صرف آن لائن ہے۔ اس کا پیش نظارہ اسے ڈاؤن لوڈ کرتا ہے۔",
  "FilePreviewLoad": "پیش نظارہ لوڈ کریں۔",
- "ResourceSampleResult": "اوسط CPU (ایک کور) {0}%\nچوٹی کے نمونے والے ورکنگ سیٹ {1} MiB"
+ "ResourceSampleResult": "اوسط CPU (ایک کور) {0}%\nچوٹی کے نمونے والے ورکنگ سیٹ {1} MiB",
+ "ElevatedToolTitle": "ایڈمنسٹریٹر کے طور پر چلائیں۔",
+ "ElevatedToolAsk": "Dockhaven اس ونڈوز ٹول کو بطور ایڈمنسٹریٹر چلانا چاہتا ہے۔ اگر آپ جاری رکھتے ہیں، تو ونڈوز آپ سے اجازت دینے کو کہتا ہے۔",
+ "ElevatedToolRun": "جاری رکھیں"
 }

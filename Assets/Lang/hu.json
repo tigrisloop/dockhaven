@@ -2095,5 +2095,8 @@
  "FilePreviewAudio": "Hang",
  "FilePreviewRemote": "Ez a fájl a hálózaton vagy csak online található. Az előnézet megtekintésével letölti.",
  "FilePreviewLoad": "Előnézet betöltése",
- "ResourceSampleResult": "Átlagos CPU (egy mag) {0}%\nCsúcsmintavételezett munkakészlet {1} MiB"
+ "ResourceSampleResult": "Átlagos CPU (egy mag) {0}%\nCsúcsmintavételezett munkakészlet {1} MiB",
+ "ElevatedToolTitle": "Futtassa rendszergazdaként",
+ "ElevatedToolAsk": "Dockhaven rendszergazdaként szeretné futtatni ezt a Windows-eszközt. Ha folytatja, a Windows kéri, hogy engedélyezze.",
+ "ElevatedToolRun": "Folytatás"
 }

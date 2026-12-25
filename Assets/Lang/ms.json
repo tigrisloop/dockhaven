@@ -2082,5 +2082,8 @@
  "FilePreviewAudio": "Audio",
  "FilePreviewRemote": "Fail ini berada pada rangkaian atau hanya dalam talian. Mempratontonnya memuat turunnya.",
  "FilePreviewLoad": "Muatkan pratonton",
- "ResourceSampleResult": "Purata CPU (satu teras) {0}%\nSet kerja sampel puncak {1} MiB"
+ "ResourceSampleResult": "Purata CPU (satu teras) {0}%\nSet kerja sampel puncak {1} MiB",
+ "ElevatedToolTitle": "Jalankan sebagai pentadbir",
+ "ElevatedToolAsk": "Dockhaven mahu menjalankan alat Windows ini sebagai pentadbir. Jika anda meneruskan, Windows meminta anda membenarkannya.",
+ "ElevatedToolRun": "teruskan"
 }

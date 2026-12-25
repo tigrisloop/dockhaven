@@ -2095,5 +2095,8 @@
  "FilePreviewAudio": "অডিও",
  "FilePreviewRemote": "এই ফাইলটি নেটওয়ার্কে বা শুধুমাত্র অনলাইনে। এটি প্রিভিউ করে ডাউনলোড করে।",
  "FilePreviewLoad": "পূর্বরূপ লোড করুন",
- "ResourceSampleResult": "গড় CPU (এক কোর) {0}%\nপিক স্যাম্পল ওয়ার্কিং সেট {1} MiB"
+ "ResourceSampleResult": "গড় CPU (এক কোর) {0}%\nপিক স্যাম্পল ওয়ার্কিং সেট {1} MiB",
+ "ElevatedToolTitle": "প্রশাসক হিসাবে চালান",
+ "ElevatedToolAsk": "Dockhaven প্রশাসক হিসাবে এই উইন্ডোজ টুল চালাতে চায়। আপনি চালিয়ে গেলে, উইন্ডোজ আপনাকে অনুমতি দিতে বলে।",
+ "ElevatedToolRun": "চালিয়ে যান"
 }

@@ -2109,5 +2109,8 @@
  "FilePreviewAudio": "Audio",
  "FilePreviewRemote": "Ova je datoteka na mreži ili samo na mreži. Pretpregled ga preuzima.",
  "FilePreviewLoad": "Učitaj pregled",
- "ResourceSampleResult": "Prosječni CPU (jedna jezgra) {0}%\nVršni radni skup uzoraka {1} MiB"
+ "ResourceSampleResult": "Prosječni CPU (jedna jezgra) {0}%\nVršni radni skup uzoraka {1} MiB",
+ "ElevatedToolTitle": "Pokreni kao administrator",
+ "ElevatedToolAsk": "Dockhaven želi pokrenuti ovaj Windows alat kao administrator. Ako nastavite, Windows će vas pitati da to dopustite.",
+ "ElevatedToolRun": "nastavi"
 }

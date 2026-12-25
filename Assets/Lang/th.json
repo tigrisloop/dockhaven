@@ -2082,5 +2082,8 @@
  "FilePreviewAudio": "เสียง",
  "FilePreviewRemote": "ไฟล์นี้อยู่บนเครือข่ายหรือออนไลน์เท่านั้น การดูตัวอย่างจะเป็นการดาวน์โหลด",
  "FilePreviewLoad": "โหลดตัวอย่าง",
- "ResourceSampleResult": "CPU เฉลี่ย (หนึ่งคอร์) {0}%\nชุดการทำงานตัวอย่างสูงสุด {1} MiB"
+ "ResourceSampleResult": "CPU เฉลี่ย (หนึ่งคอร์) {0}%\nชุดการทำงานตัวอย่างสูงสุด {1} MiB",
+ "ElevatedToolTitle": "ทำงานในฐานะผู้ดูแลระบบ",
+ "ElevatedToolAsk": "Dockhaven ต้องการเรียกใช้เครื่องมือ Windows นี้ในฐานะผู้ดูแลระบบ หากคุณดำเนินการต่อ Windows จะขอให้คุณอนุญาต",
+ "ElevatedToolRun": "ดำเนินการต่อ"
 }

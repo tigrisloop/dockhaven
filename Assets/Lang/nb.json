@@ -2095,5 +2095,8 @@
  "FilePreviewAudio": "Lyd",
  "FilePreviewRemote": "Denne filen er på nettverket eller bare online. Forhåndsvisning laster den ned.",
  "FilePreviewLoad": "Last inn forhåndsvisning",
- "ResourceSampleResult": "Gjennomsnittlig prosessor (én kjerne) {0}%\nToppsamplet arbeidssett {1} MiB"
+ "ResourceSampleResult": "Gjennomsnittlig prosessor (én kjerne) {0}%\nToppsamplet arbeidssett {1} MiB",
+ "ElevatedToolTitle": "Kjør som administrator",
+ "ElevatedToolAsk": "Dockhaven ønsker å kjøre dette Windows-verktøyet som administrator. Hvis du fortsetter, ber Windows deg om å tillate det.",
+ "ElevatedToolRun": "Fortsett"
 }

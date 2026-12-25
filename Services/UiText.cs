@@ -1910,7 +1910,10 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["FilePreviewAudio"] = "Audio",
             ["FilePreviewRemote"] = "This file is on the network or only online. Previewing it downloads it.",
             ["FilePreviewLoad"] = "Load preview",
-            ["ResourceSampleResult"] = "Average CPU (one core) {0}%\nPeak sampled working set {1} MiB"
+            ["ResourceSampleResult"] = "Average CPU (one core) {0}%\nPeak sampled working set {1} MiB",
+            ["ElevatedToolTitle"] = "Run as administrator",
+            ["ElevatedToolAsk"] = "Dockhaven wants to run this Windows tool as administrator. If you continue, Windows asks you to allow it.",
+            ["ElevatedToolRun"] = "Continue"
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

@@ -2109,5 +2109,8 @@
  "FilePreviewAudio": "Audio",
  "FilePreviewRemote": "Acest fișier este în rețea sau doar online. Previzualizarea acestuia îl descarcă.",
  "FilePreviewLoad": "Încărcați previzualizarea",
- "ResourceSampleResult": "CPU medie (un nucleu) {0}%\nSetul de lucru eșantionat de vârf {1} MiB"
+ "ResourceSampleResult": "CPU medie (un nucleu) {0}%\nSetul de lucru eșantionat de vârf {1} MiB",
+ "ElevatedToolTitle": "Rulați ca administrator",
+ "ElevatedToolAsk": "Dockhaven dorește să ruleze acest instrument Windows ca administrator. Dacă continuați, Windows vă cere să permiteți acest lucru.",
+ "ElevatedToolRun": "Continuă"
 }

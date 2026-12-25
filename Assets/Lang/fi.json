@@ -2095,5 +2095,8 @@
  "FilePreviewAudio": "Ääni",
  "FilePreviewRemote": "Tämä tiedosto on verkossa tai vain verkossa. Sen esikatselu lataa sen.",
  "FilePreviewLoad": "Lataa esikatselu",
- "ResourceSampleResult": "Keskimääräinen prosessori (ydin) {0} %\nHuippunäytteistetty toimintasarja {1} MiB"
+ "ResourceSampleResult": "Keskimääräinen prosessori (ydin) {0} %\nHuippunäytteistetty toimintasarja {1} MiB",
+ "ElevatedToolTitle": "Suorita järjestelmänvalvojana",
+ "ElevatedToolAsk": "Dockhaven haluaa käyttää tätä Windows-työkalua järjestelmänvalvojana. Jos jatkat, Windows pyytää sinua sallimaan sen.",
+ "ElevatedToolRun": "Jatka"
 }
