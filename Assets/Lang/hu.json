@@ -2082,5 +2082,6 @@
  "HotkeysAltGr": "Török, arab és más billentyűzeteken az AltGr a Ctrl+Alt: ez egy beírt karaktert igényelhet.",
  "HotkeysWinKey": "A Windows számos billentyűparancsot használ a Windows billentyűvel, és ezt is igénybe veheti.",
  "HotkeysWindowsUses": "Maga a Windows használja ezt a parancsikont.",
- "HotkeysAppsUse": "Sok alkalmazás használja ezt a parancsikont. Többé nem kapják meg."
+ "HotkeysAppsUse": "Sok alkalmazás használja ezt a parancsikont. Többé nem kapják meg.",
+ "IconsIcnsNoPng": "Ennek az .icns fájlnak nincs PNG-képe, amelyet a Windows tudna megjeleníteni."
 }

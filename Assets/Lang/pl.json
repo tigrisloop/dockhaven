@@ -2110,5 +2110,6 @@
  "HotkeysAltGr": "Na klawiaturze tureckiej, arabskiej i innych AltGr to Ctrl+Alt: może to wymagać wpisania znaku.",
  "HotkeysWinKey": "System Windows używa wielu skrótów za pomocą klawisza Windows i może skorzystać z tego.",
  "HotkeysWindowsUses": "Sam system Windows używa tego skrótu.",
- "HotkeysAppsUse": "Wiele aplikacji korzysta z tego skrótu. Więcej tego nie dostaną."
+ "HotkeysAppsUse": "Wiele aplikacji korzysta z tego skrótu. Więcej tego nie dostaną.",
+ "IconsIcnsNoPng": "Ten plik .icns nie zawiera obrazu PNG, który mógłby wyświetlić system Windows."
 }

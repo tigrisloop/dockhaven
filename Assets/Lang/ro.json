@@ -2096,5 +2096,6 @@
  "HotkeysAltGr": "Pe tastaturile turcești, arabe și alte tastaturi AltGr este Ctrl+Alt: poate lua un caracter pe care îl tastați.",
  "HotkeysWinKey": "Windows folosește multe comenzi rapide cu tasta Windows și poate lua aceasta.",
  "HotkeysWindowsUses": "Windows însuși folosește această comandă rapidă.",
- "HotkeysAppsUse": "Multe aplicații folosesc această comandă rapidă. Nu o vor mai primi."
+ "HotkeysAppsUse": "Multe aplicații folosesc această comandă rapidă. Nu o vor mai primi.",
+ "IconsIcnsNoPng": "Acest fișier .icns nu are nicio imagine PNG pe care Windows o poate afișa."
 }

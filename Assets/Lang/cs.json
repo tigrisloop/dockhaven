@@ -2096,5 +2096,6 @@
  "HotkeysAltGr": "Na turecké, arabské a jiné klávesnici je AltGr Ctrl+Alt: to může vyžadovat zadaný znak.",
  "HotkeysWinKey": "Windows používá mnoho zkratek s klávesou Windows a může použít tuto.",
  "HotkeysWindowsUses": "Samotný systém Windows používá tuto zkratku.",
- "HotkeysAppsUse": "Tuto zkratku používá mnoho aplikací. Už to nedostanou."
+ "HotkeysAppsUse": "Tuto zkratku používá mnoho aplikací. Už to nedostanou.",
+ "IconsIcnsNoPng": "Tento soubor .icns nemá žádný obrázek PNG, který by systém Windows mohl zobrazit."
 }

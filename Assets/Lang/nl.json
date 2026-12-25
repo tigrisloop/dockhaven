@@ -2081,5 +2081,6 @@
  "HotkeysAltGr": "Op Turkse, Arabische en andere toetsenborden is AltGr Ctrl+Alt: hiervoor kan een teken nodig zijn dat u typt.",
  "HotkeysWinKey": "Windows gebruikt veel snelkoppelingen met de Windows-toets en kan deze gebruiken.",
  "HotkeysWindowsUses": "Windows zelf gebruikt deze snelkoppeling.",
- "HotkeysAppsUse": "Veel apps gebruiken deze snelkoppeling. Ze zullen het niet meer krijgen."
+ "HotkeysAppsUse": "Veel apps gebruiken deze snelkoppeling. Ze zullen het niet meer krijgen.",
+ "IconsIcnsNoPng": "Dit .icns-bestand heeft geen PNG-afbeelding die Windows kan weergeven."
 }

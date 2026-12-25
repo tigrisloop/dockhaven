@@ -2077,5 +2077,6 @@
   "HotkeysAltGr": "Türkçe, Arapça ve başka klavyelerde AltGr, Ctrl+Alt demektir: yazdığınız bir karakter elinizden gidebilir.",
   "HotkeysWinKey": "Windows, Windows tuşlu pek çok kısayolu kullanır ve bunu da alabilir.",
   "HotkeysWindowsUses": "Bu kısayolu Windows'un kendisi kullanır.",
-  "HotkeysAppsUse": "Pek çok uygulama bu kısayolu kullanır; artık onlara ulaşmaz."
+  "HotkeysAppsUse": "Pek çok uygulama bu kısayolu kullanır; artık onlara ulaşmaz.",
+  "IconsIcnsNoPng": "Bu .icns dosyasında Windows'un gösterebileceği bir PNG resmi yok."
 }

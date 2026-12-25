@@ -2096,5 +2096,6 @@
  "HotkeysAltGr": "Na turskim, arapskim i drugim tastaturama AltGr je Ctrl+Alt: ovo može uzeti znak koji unesete.",
  "HotkeysWinKey": "Vindovs koristi mnoge prečice sa Vindovs tasterom i može uzeti ovu.",
  "HotkeysWindowsUses": "Sam Vindovs koristi ovu prečicu.",
- "HotkeysAppsUse": "Mnoge aplikacije koriste ovu prečicu. Oni to više neće dobiti."
+ "HotkeysAppsUse": "Mnoge aplikacije koriste ovu prečicu. Oni to više neće dobiti.",
+ "IconsIcnsNoPng": "Ova .icns datoteka nema PNG sliku koju Vindovs može da prikaže."
 }

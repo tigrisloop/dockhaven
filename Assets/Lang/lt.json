@@ -2096,5 +2096,6 @@
  "HotkeysAltGr": "Turkų, arabų ir kitose klaviatūrose AltGr yra Ctrl+Alt: tai gali užtrukti įvestą simbolį.",
  "HotkeysWinKey": "„Windows“ naudoja daug sparčiųjų klavišų su „Windows“ klavišu ir gali naudoti šį.",
  "HotkeysWindowsUses": "Windows itself uses this shortcut.",
- "HotkeysAppsUse": "Many apps use this shortcut. They will not get it any more."
+ "HotkeysAppsUse": "Many apps use this shortcut. They will not get it any more.",
+ "IconsIcnsNoPng": "Šiame .icns faile nėra PNG paveikslėlio, kurį „Windows“ galėtų rodyti."
 }

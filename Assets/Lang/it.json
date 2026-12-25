@@ -2082,5 +2082,6 @@
  "HotkeysAltGr": "Sulle tastiere turche, arabe e altre tastiere AltGr è Ctrl+Alt: potrebbe richiedere un carattere digitato.",
  "HotkeysWinKey": "Windows utilizza molte scorciatoie con il tasto Windows e potrebbe accettare questa.",
  "HotkeysWindowsUses": "Windows stesso utilizza questa scorciatoia.",
- "HotkeysAppsUse": "Molte app utilizzano questa scorciatoia. Non lo capiranno più."
+ "HotkeysAppsUse": "Molte app utilizzano questa scorciatoia. Non lo capiranno più.",
+ "IconsIcnsNoPng": "Questo file .icns non contiene immagini PNG che Windows possa mostrare."
 }

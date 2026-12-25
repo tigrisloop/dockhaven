@@ -24,6 +24,8 @@ What it does, where it lives, what to watch for. All of it follows the repo rule
 | Updates | `Services/ReleaseUpdate.cs`, `Preferences.cs` | Automatic update can run for per-user and all-users installs when switched on (Windows' UAC prompt is the consent); it is ON by default (the owner asked for automatic install for all users); the installer is unsigned, so the SHA-256 is an integrity check only. Needs `-p:UpdateRepository=owner/name` at build time. |
 | Masking | `Services/MacIconPack.cs` | Programs the pack does not cover get the pack's rounded shape (clip only, no tile). |
 
+**Custom picture files (1.2.1).** `Services/CustomDockIcons.cs` reads every picked picture (app icons and the three buttons), decoded to the width the caller asks for. `.icns` goes through `Services/IcnsFile.cs`: only square PNG blocks up to 1024 px, the smallest that is large enough; at most 10 MB and 256 blocks, any broken length refuses the file. The file is untrusted, and no exception may leave `CustomDockIcons`, because the dock reads these while it starts.
+
 ## Traps
 - `Edge` is internal: unit tests must not put it in a public signature.
 - SHAppBarMessage must run inside `TrayHost.ExplorerAppBarScope`.

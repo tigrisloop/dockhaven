@@ -2069,5 +2069,6 @@
  "HotkeysAltGr": "在土耳其語、阿拉伯語和其他鍵盤上，AltGr 是 Ctrl+Alt：這可能會佔用您鍵入的字元。",
  "HotkeysWinKey": "Windows 使用許多具有 Windows 鍵的快捷方式，可能會採用此快捷方式。",
  "HotkeysWindowsUses": "Windows 本身就使用這個快捷方式。",
- "HotkeysAppsUse": "許多應用程式都使用此快捷方式。他們不會再得到它了。"
+ "HotkeysAppsUse": "許多應用程式都使用此快捷方式。他們不會再得到它了。",
+ "IconsIcnsNoPng": "此 .icns 檔案沒有 Windows 可以顯示的 PNG 圖片。"
 }

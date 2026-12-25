@@ -2109,5 +2109,6 @@
  "HotkeysAltGr": "Na turški, arabski in drugih tipkovnicah je AltGr Ctrl+Alt: to lahko sprejme znak, ki ga vnesete.",
  "HotkeysWinKey": "Windows uporablja veliko bližnjic s tipko Windows in lahko sprejme to.",
  "HotkeysWindowsUses": "Sam Windows uporablja to bližnjico.",
- "HotkeysAppsUse": "Številne aplikacije uporabljajo to bližnjico. Ne bodo ga več dobili."
+ "HotkeysAppsUse": "Številne aplikacije uporabljajo to bližnjico. Ne bodo ga več dobili.",
+ "IconsIcnsNoPng": "Ta datoteka .icns nima slike PNG, ki bi jo Windows lahko prikazal."
 }

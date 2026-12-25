@@ -2082,5 +2082,6 @@
  "HotkeysAltGr": "På tyrkiske, arabiske og andre tastaturer er AltGr Ctrl+Alt: dette kan ta et tegn du skriver.",
  "HotkeysWinKey": "Windows bruker mange snarveier med Windows-tasten og kan ta denne.",
  "HotkeysWindowsUses": "Windows selv bruker denne snarveien.",
- "HotkeysAppsUse": "Mange apper bruker denne snarveien. De får det ikke lenger."
+ "HotkeysAppsUse": "Mange apper bruker denne snarveien. De får det ikke lenger.",
+ "IconsIcnsNoPng": "Denne .icns-filen har ikke noe PNG-bilde som Windows kan vise."
 }

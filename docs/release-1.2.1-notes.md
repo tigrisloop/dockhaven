@@ -38,3 +38,7 @@ Still open from earlier releases and touching 1.2.1:
 ## Changes and checks
 
 **Wave 0 (foundations and urgent fixes):** S1, S4, X05, X08, X14 to X20 are merged. Each was built by one agent and reviewed by another; the details, and what was not tested, are in `docs/tickets/1.2.1/`. The full suite has 1912 tests and passes. The full check of the running app passes too, with two parts skipped: click-through on a live wallpaper and the Task Manager window.
+
+**Wave 1 (the shared parts):** S2, S3, S5, S6, S7, feature 14, fixes 7 and 9 are merged, each reviewed by another agent. The suite has 2303 tests and passes. The full check of the running app passes with the same two parts skipped. Speed: docs/perf-1.2.1.md.
+
+**Wave 2:** fix 11 (graphics driver reset, Win+Ctrl+Shift+B) needed no code: you tried it on Dec 25 with 1.2.0 and the dock came back.

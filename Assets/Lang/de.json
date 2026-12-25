@@ -2083,5 +2083,6 @@
  "HotkeysAltGr": "Auf türkischen, arabischen und anderen Tastaturen ist AltGr Strg+Alt: Dies kann ein von Ihnen eingegebenes Zeichen erfordern.",
  "HotkeysWinKey": "Windows verwendet viele Tastenkombinationen mit der Windows-Taste und verwendet möglicherweise diese.",
  "HotkeysWindowsUses": "Windows selbst verwendet diese Verknüpfung.",
- "HotkeysAppsUse": "Viele Apps verwenden diese Verknüpfung. Sie werden es nicht mehr bekommen."
+ "HotkeysAppsUse": "Viele Apps verwenden diese Verknüpfung. Sie werden es nicht mehr bekommen.",
+ "IconsIcnsNoPng": "Diese .icns-Datei enthält kein PNG-Bild, das Windows anzeigen kann."
 }

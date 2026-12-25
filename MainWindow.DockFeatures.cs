@@ -54,7 +54,7 @@ public partial class MainWindow
         * (_preferences.Current.Magnify ? _preferences.Current.MagnifyScale : 1) * VisualTreeHelper.GetDpi(this).DpiScaleX), 128, 384);
 
     private BitmapSource? DockIcon(string path, bool shortcut = false) =>
-        CustomDockIcons.Find(_preferences.Current.CustomIcons, path)
+        CustomDockIcons.Find(_preferences.Current.CustomIcons, path, DockIconPixels)
         ?? (_preferences.Current.MacIconPack ? MacIconPack.Find(path, DockIconPixels) : null)
         ?? (_preferences.Current.ModernAppIcons ? BrandIconSet.Render(path) : null)
         ?? (Workspaces.IdOf(path) is { } workspace ? WorkspaceIconFor(workspace)

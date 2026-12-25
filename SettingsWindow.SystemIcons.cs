@@ -140,17 +140,18 @@ public partial class SettingsWindow
         var picker = new Microsoft.Win32.OpenFileDialog
         {
             Title = UiText.Get("IconsChoosePicture"),
-            Filter = UiText.Get("DockIconFiles") + "|*.png;*.jpg;*.jpeg;*.ico;*.bmp",
+            Filter = UiText.Get("DockIconFiles") + "|*.png;*.jpg;*.jpeg;*.ico;*.bmp;*.icns",
             CheckFileExists = true
         };
         if (picker.ShowDialog(this) != true) return;
-        if (CustomDockIcons.Read(picker.FileName) is null) ShowResult(UiText.Get("InvalidDockIcon"), error: true);
+        if (CustomDockIcons.Problem(picker.FileName) is { } problem) ShowResult(UiText.Get(problem), error: true);
         else SetSystemIcon(icon, picker.FileName);
     }
 
     /// <summary>Saved at once (null: back to the default). Unapplied app icon choices stay pending.</summary>
     internal void SetSystemIcon(SystemIcon icon, string? choice)
     {
+        SaveStatus.Visibility = Visibility.Collapsed; // a refusal of the file before does not stay under the accepted one
         var key = SystemIcons.Key(icon);
         var saved = WithIcon(_preferences.Current.CustomIcons, key, choice);
         if (_pendingIcons is not null) _pendingIcons = WithIcon(_pendingIcons, key, choice);

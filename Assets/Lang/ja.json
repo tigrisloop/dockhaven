@@ -2069,5 +2069,6 @@
  "HotkeysAltGr": "トルコ語、アラビア語、その他のキーボードでは、AltGr は Ctrl+Alt です。これには、入力した文字が使用される場合があります。",
  "HotkeysWinKey": "Windows では Windows キーを使用した多くのショートカットが使用されており、これが使用される場合があります。",
  "HotkeysWindowsUses": "Windows 自体がこのショートカットを使用します。",
- "HotkeysAppsUse": "多くのアプリがこのショートカットを使用します。彼らはもうそれを手に入れることはできません。"
+ "HotkeysAppsUse": "多くのアプリがこのショートカットを使用します。彼らはもうそれを手に入れることはできません。",
+ "IconsIcnsNoPng": "この .icns ファイルには、Windows で表示できる PNG 画像がありません。"
 }
