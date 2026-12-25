@@ -47,14 +47,23 @@ public partial class MainWindow
         _deskWidgets.UpdateCovers(covers);
     }
 
-    internal void ShowDesktopWidgetGallery()
+    internal void ShowDesktopWidgetGallery() => DeskWidgets().ShowGallery();
+
+    /// <summary>A new note in front, ready to type, near the corner that was used (from a shortcut: bottom right of the pointer's display).</summary>
+    internal void NewQuickNote(Services.Corner corner = Services.Corner.BottomRight, Display? display = null)
+    {
+        var on = display ?? (DeskNative.GetCursorPos(out var at) ? Displays.FromPoint(new Point(at.X, at.Y)) : Displays.Read().First());
+        DeskWidgets().NewNote(corner, on);
+    }
+
+    private DeskWidgetManager DeskWidgets()
     {
         if (_deskWidgets is null)
         {
             _deskWidgets = new DeskWidgetManager();
             _deskWidgets.Start();
         }
-        _deskWidgets.ShowGallery();
+        return _deskWidgets;
     }
 
     private void DisposeDesktopWidgets()

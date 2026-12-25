@@ -229,6 +229,14 @@ internal sealed class NotesWidget : DeskWidget
         return grid;
     }
 
+    /// <summary>Takes the keyboard, with the caret behind the text.</summary>
+    internal void Edit()
+    {
+        if (_box is null) return;
+        _box.CaretIndex = _box.Text.Length;
+        Host.FocusInput(_box);
+    }
+
     public override void AddMenuItems(ItemsControl menu)
     {
         var colors = new MenuItem { Header = Desk.L("Renk", "Color", "اللون") };

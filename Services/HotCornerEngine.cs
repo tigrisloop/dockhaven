@@ -13,6 +13,9 @@ internal sealed class HotCornerEngine
     private DateTime _since;
     private bool _fired;
 
+    /// <summary>The corner that had fired and that the last sample saw the pointer leave, else None.</summary>
+    public Corner Left { get; private set; }
+
     /// <summary>Size of the corner area in pixels (a square).</summary>
     public int Size { get; set; } = 6;
 
@@ -35,10 +38,17 @@ internal sealed class HotCornerEngine
 
     /// <summary>
     /// One sample. <paramref name="blocked"/> is true while a full-screen app is in front or a mouse button is held (dragging);
-    /// it resets the dwell so a drag that ends in a corner does not fire. Returns the corner to run, or None.
+    /// it resets the dwell so a drag that ends in a corner does not fire. A corner that has fired stays spent until the pointer
+    /// leaves it, so a click in it does not arm it again. Returns the corner to run, or None.
     /// </summary>
     public Corner Step(Corner hit, bool blocked, DateTime now)
     {
+        Left = Corner.None;
+        if (_fired)
+        {
+            if (hit == _current) return Corner.None;
+            Left = _current;
+        }
         if (blocked || hit == Corner.None)
         {
             _current = Corner.None;

@@ -64,6 +64,8 @@ internal static class ShortcutActions
         [
             new("showdesktop", Text("HotAction_showdesktop"), null, _ => HotCornerHost.ShowDesktop()),
             new("desktops", Text("HotAction_desktops"), null, app => DesktopsOverviewWindow.Toggle(Windows(app))),
+            // In a hot corner this one lifts a tile first (HotCornerHost); a shortcut opens the note at once.
+            new("quicknote", Text("HotAction_quicknote"), null, app => app.FeatureDock?.NewQuickNote()) { FullDockOnly = true },
             new("lock", Text("HotAction_lock"), null, _ => WindowsCommands.Run(WindowsCommands.All.First(c => c.Id == SystemCommandId.Lock))),
             // Start is a tap on the Windows key and Alt+Tab is held down: neither is a shortcut of this kind, so these two only add one.
             new("start", Text("HotkeysStart"), null, app => app.OpenKeyboardStart(dockhaven: true))

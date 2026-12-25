@@ -70,4 +70,39 @@ public class HotCornerEngineTests
         Assert.Equal(Corner.None, engine.Step(Corner.TopRight, false, T0.AddMilliseconds(500)));
         Assert.Equal(Corner.TopRight, engine.Step(Corner.TopRight, false, T0.AddMilliseconds(700)));
     }
+
+    [Fact]
+    public void APressAfterTheCornerFiredDoesNotArmItAgain()
+    {
+        var engine = new HotCornerEngine();
+        engine.Step(Corner.TopLeft, false, T0);
+        Assert.Equal(Corner.TopLeft, engine.Step(Corner.TopLeft, false, T0.AddSeconds(1)));
+        engine.Step(Corner.TopLeft, true, T0.AddSeconds(2)); // the button goes down
+        Assert.Equal(Corner.None, engine.Step(Corner.TopLeft, false, T0.AddSeconds(3)));
+        Assert.Equal(Corner.None, engine.Step(Corner.TopLeft, false, T0.AddSeconds(9)));
+    }
+
+    [Fact]
+    public void SaysOnceThatThePointerLeftAFiredCorner()
+    {
+        var engine = new HotCornerEngine();
+        engine.Step(Corner.TopLeft, false, T0);
+        engine.Step(Corner.None, false, T0.AddMilliseconds(100));
+        Assert.Equal(Corner.None, engine.Left); // it never fired
+        engine.Step(Corner.TopLeft, false, T0.AddSeconds(1));
+        engine.Step(Corner.TopLeft, false, T0.AddSeconds(2));
+        Assert.Equal(Corner.None, engine.Left);
+        engine.Step(Corner.None, false, T0.AddSeconds(3));
+        Assert.Equal(Corner.TopLeft, engine.Left);
+        engine.Step(Corner.None, false, T0.AddSeconds(4));
+        Assert.Equal(Corner.None, engine.Left);
+    }
+
+    [Theory]
+    [InlineData(150, 150, true)]    // close to the corner that has an action
+    [InlineData(960, 540, false)]
+    [InlineData(1900, 10, false)]   // close to a corner without one
+    [InlineData(-10, 10, false)]    // another display
+    public void OnlyNearACornerWithAnActionIsThePointerWatchedClosely(int x, int y, bool near) =>
+        Assert.Equal(near, HotCornerHost.IsNear(new Models.HotCornerSettings(true, TopLeft: "quicknote"), x, y, 0, 0, 1920, 1080));
 }
