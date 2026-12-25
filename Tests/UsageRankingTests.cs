@@ -195,6 +195,26 @@ public sealed class UsageRankingTests : IDisposable
         Assert.DoesNotContain("app-usage.json", SettingsBackup.Files);
     }
 
+    [Fact]
+    public void TheSettingsPlaceSwitchesAndClears() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        Assert.NotNull(FeaturePages.ById("UsageRanking")!.Builder);
+        var switched = new List<bool>();
+        var clears = 0;
+        var panel = new StackPanel();
+
+        var box = SettingsWindow.UsageRankingControls(panel, on: true, switched.Add, () => clears++);
+        box.IsChecked = false;
+        box.IsChecked = true;
+        var clear = panel.Children.OfType<Button>().Single();
+        clear.RaiseEvent(new System.Windows.RoutedEventArgs(Button.ClickEvent));
+
+        Assert.Equal([false, true], switched);
+        Assert.Equal(1, clears);
+        Assert.All(new System.Windows.Controls.Control[] { box, clear }, c => Assert.NotEmpty(System.Windows.Automation.AutomationProperties.GetName(c)));
+    });
+
     private static InstalledApp App(string name) => new(name, name);
     private static string Id(int index) => new((char)('a' + index), 12);
     private static string Workspace(int index) => "action:" + Services.Workspaces.TargetFor(Id(index));
