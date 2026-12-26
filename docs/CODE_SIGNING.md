@@ -68,7 +68,7 @@ Nothing here has been done. Do the steps in this order.
 3. **Add the secrets** on GitHub: the repository → Settings → Secrets and variables → Actions → Secrets → New repository secret.
    - `SIGN_COMMAND`: the signing command from the step above.
    - `SIGNPATH_API_TOKEN`: the token, if the command uses it (SignPath, or any other token under this name).
-4. **Rehearse.** Actions → Release Dockhaven → Run workflow, on `main`. This builds and signs but publishes nothing. Download the `dockhaven-release` files, right-click each setup → Properties → Digital Signatures.
+4. **Rehearse.** Do this only while the version in `Dockhaven.csproj` on `main` is higher than the latest release: the same version is refused with "Velopack packaging failed", which has nothing to do with signing. Actions → Release Dockhaven → Run workflow, on `main`. This builds and signs but publishes nothing. Download the `dockhaven-release` files, right-click each setup → Properties → Digital Signatures.
 5. **Only when that works, require it:** the same Settings page → Variables → New repository variable, name `SIGNPATH_REQUIRED`, value `true`.
 
 ## Sources

@@ -46,8 +46,15 @@ jobs:
           SIGN_COMMAND: ${{ secrets.SIGN_COMMAND }}
           SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
         run: |
-          # Never print these: the command can carry a token.
+          # Never print these: the command can carry a token. NuGet, the app and Inno Setup run in this step too, so both leave
+          # the environment at once; the token is back only while something is signed.
           $sign = @{ SignTemplate = $env:SIGN_COMMAND; RequireSignature = $env:SIGNPATH_REQUIRED -eq 'true' }
+          $token = $env:SIGNPATH_API_TOKEN
+          Remove-Item Env:SIGN_COMMAND, Env:SIGNPATH_API_TOKEN -ErrorAction Ignore
+          function Invoke-WithToken([scriptblock]$Step) {
+            $env:SIGNPATH_API_TOKEN = $token
+            try { & $Step } finally { Remove-Item Env:SIGNPATH_API_TOKEN -ErrorAction Ignore }
+          }
           $project = [xml](Get-Content Dockhaven.csproj -Raw)
           $version = $project.Project.PropertyGroup.Version
           if ($env:GITHUB_EVENT_NAME -eq 'push' -and
@@ -72,11 +79,11 @@ jobs:
           }
           dotnet tool run vpk download github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --token $env:VPK_TOKEN -o $velopack
           if ($LASTEXITCODE) { throw 'Could not fetch the previous Velopack package.' }
-          ./tools/pack-velopack.ps1 -Version $version -PublishDirectory $publish -ReleaseDirectory $velopack @sign
+          Invoke-WithToken { ./tools/pack-velopack.ps1 -Version $version -PublishDirectory $publish -ReleaseDirectory $velopack @sign }
 
           dotnet publish Dockhaven.csproj -c Release -p:PublishProfile=WindowsInstaller "-p:UpdateRepository=$env:GITHUB_REPOSITORY" -o $bridge
           if ($LASTEXITCODE) { throw 'Inno bridge payload publish failed.' }
-          ./tools/sign-files.ps1 -Path (Join-Path $bridge 'Dockhaven.exe'), (Join-Path $bridge 'Dockhaven Recovery.exe') @sign
+          Invoke-WithToken { ./tools/sign-files.ps1 -Path (Join-Path $bridge 'Dockhaven.exe'), (Join-Path $bridge 'Dockhaven Recovery.exe') @sign }
           choco upgrade innosetup -y --no-progress
           if ($LASTEXITCODE) { throw 'Inno Setup install failed.' }
           $compiler = Get-ChildItem "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe",
@@ -87,7 +94,7 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath (Join-Path $inno "Dockhaven-Setup-$version.exe") -PathType Leaf)) {
             throw 'Inno Setup bridge compilation failed.'
           }
-          ./tools/sign-files.ps1 -Path (Join-Path $inno "Dockhaven-Setup-$version.exe") @sign
+          Invoke-WithToken { ./tools/sign-files.ps1 -Path (Join-Path $inno "Dockhaven-Setup-$version.exe") @sign }
           "DOCKHAVEN_RELEASE_ASSETS=$assets" >> $env:GITHUB_ENV
       - name: Upload release packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

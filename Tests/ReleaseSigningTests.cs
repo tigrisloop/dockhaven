@@ -169,6 +169,20 @@ public sealed class ReleaseSigningTests : IDisposable
         Assert.Contains("SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}", workflow);
     }
 
+    /// <summary>The build step also runs NuGet, the app and a downloaded Inno Setup: none of them may find a signing secret in its environment.</summary>
+    [Fact]
+    public void OnlyTheSigningCallsSeeTheSecrets()
+    {
+        var workflow = File.ReadAllText(Path.Combine(Root(), ".github", "workflows", "release.yml"));
+        var lines = workflow.Split('\n').Select(line => line.Trim()).ToArray();
+
+        var removed = Array.IndexOf(lines, "Remove-Item Env:SIGN_COMMAND, Env:SIGNPATH_API_TOKEN -ErrorAction Ignore");
+        Assert.InRange(removed, 0, Array.IndexOf(lines, "dotnet tool restore") - 1);
+        var signing = lines.Where(line => line.Contains("@sign")).ToArray();
+        Assert.Equal(3, signing.Length);
+        Assert.All(signing, line => Assert.StartsWith("Invoke-WithToken { ./tools/", line));
+    }
+
     /// <summary>SignPath refuses to sign a file that does not name its product and version.</summary>
     [Fact]
     public void TheRecoveryToolCarriesTheAppsNameAndVersion()
