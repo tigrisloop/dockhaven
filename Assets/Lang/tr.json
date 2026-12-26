@@ -2110,5 +2110,6 @@
   "HolidaysHelp": "Takvimler bu ülkenin resmi tatillerini işaretler. nagerholidays.com adresine yalnızca ülke kodu ve yıl gönderilir. Listeler eksik olabilir; örneğin dini bayramlar bulunmayabilir. Tatil adları İngilizcedir.",
   "HolidaysCount": "Bu yılki tatil günü sayısı: {0}",
   "HolidaysNone": "Liste alınamadı. İnternet bağlantısını kontrol edin; hizmette bu ülkenin listesi olmayabilir.",
-  "HolidaysOne": "Resmi tatil"
+  "HolidaysOne": "Resmi tatil",
+  "HotAction_quicknote": "Hızlı not"
 }

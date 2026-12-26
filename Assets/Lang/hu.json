@@ -2115,5 +2115,6 @@
  "HolidaysHelp": "A naptárak az ország ünnepnapjait jelölik. Csak az országkódot és az évet küldi el a nagerholidays.com. A listák hiányosak lehetnek: hiányozhatnak például a vallási ünnepek. A nevek angol nyelvűek.",
  "HolidaysCount": "Ünnepek ebben az évben: {0}",
  "HolidaysNone": "Nem sikerült betölteni a listát. Ellenőrizze az internetkapcsolatot; előfordulhat, hogy a szolgáltatásnak nincs listája ehhez az országhoz.",
- "HolidaysOne": "Munkaszüneti nap"
+ "HolidaysOne": "Munkaszüneti nap",
+ "HotAction_quicknote": "Gyors megjegyzés"
 }

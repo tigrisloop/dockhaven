@@ -2115,5 +2115,6 @@
  "HolidaysHelp": "Lịch đánh dấu các ngày nghỉ lễ của đất nước này. Chỉ có mã quốc gia và năm được gửi đến nagerholidays.com. Danh sách có thể không đầy đủ: ví dụ: các ngày lễ tôn giáo có thể bị thiếu. Tên đều bằng tiếng Anh.",
  "HolidaysCount": "Ngày lễ năm nay: {0}",
  "HolidaysNone": "Không có danh sách có thể được tải. Kiểm tra kết nối internet; dịch vụ có thể không có danh sách cho quốc gia này.",
- "HolidaysOne": "Ngày nghỉ lễ"
+ "HolidaysOne": "Ngày nghỉ lễ",
+ "HotAction_quicknote": "Ghi chú nhanh"
 }

@@ -2115,5 +2115,6 @@
  "HolidaysHelp": "Kalenderne markerer dette landets helligdager. Kun landskode og årstall sendes til nagerholidays.com. Listene kan være ufullstendige: religiøse høytider, for eksempel, kan mangle. Navnene er på engelsk.",
  "HolidaysCount": "Helligdager i år: {0}",
  "HolidaysNone": "Ingen liste kunne lastes. Sjekk internettforbindelsen; tjenesten har kanskje ingen liste for dette landet.",
- "HolidaysOne": "Offentlig fridag"
+ "HolidaysOne": "Offentlig fridag",
+ "HotAction_quicknote": "Rask notat"
 }

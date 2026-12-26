@@ -2103,5 +2103,6 @@
  "HolidaysHelp": "Kalender menandai hari libur nasional di negara ini. Hanya kode negara dan tahun yang dikirimkan ke nagerholidays.com. Daftarnya mungkin tidak lengkap: hari raya keagamaan, misalnya, mungkin tidak ada. Nama-namanya dalam bahasa Inggris.",
  "HolidaysCount": "Liburan tahun ini: {0}",
  "HolidaysNone": "Tidak ada daftar yang dapat dimuat. Periksa koneksi internet; layanan ini mungkin tidak memiliki daftar untuk negara ini.",
- "HolidaysOne": "Hari libur umum"
+ "HolidaysOne": "Hari libur umum",
+ "HotAction_quicknote": "Catatan singkat"
 }

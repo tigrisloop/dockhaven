@@ -2128,5 +2128,6 @@
  "HolidaysHelp": "Kalendáre označujú štátne sviatky tejto krajiny. Na adresu nagerholidays.com sa posiela iba kód krajiny a rok. Zoznamy môžu byť neúplné: môžu chýbať napríklad náboženské sviatky. Názvy sú v angličtine.",
  "HolidaysCount": "Sviatky v tomto roku: {0}",
  "HolidaysNone": "Nepodarilo sa načítať žiadny zoznam. Skontrolujte internetové pripojenie; služba nemusí mať žiadny zoznam pre túto krajinu.",
- "HolidaysOne": "Štátny sviatok"
+ "HolidaysOne": "Štátny sviatok",
+ "HotAction_quicknote": "Rýchla poznámka"
 }

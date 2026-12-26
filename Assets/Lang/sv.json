@@ -2115,5 +2115,6 @@
  "HolidaysHelp": "Kalendrarna markerar det här landets helgdagar. Endast landskod och årtal skickas till nagerholidays.com. Listorna kan vara ofullständiga: religiösa helgdagar kan till exempel saknas. Namnen är på engelska.",
  "HolidaysCount": "Helgdagar i år: {0}",
  "HolidaysNone": "Ingen lista kunde laddas. Kontrollera internetanslutningen; tjänsten kanske inte har någon lista för det här landet.",
- "HolidaysOne": "Allmän helgdag"
+ "HolidaysOne": "Allmän helgdag",
+ "HotAction_quicknote": "Snabb notering"
 }

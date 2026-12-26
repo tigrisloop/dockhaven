@@ -2129,5 +2129,6 @@
  "HolidaysHelp": "Kalendoriai žymi šios šalies valstybines šventes. Nagerholidays.com siunčiamas tik šalies kodas ir metai. Sąrašai gali būti neišsamūs: gali trūkti, pavyzdžiui, religinių švenčių. Vardai yra anglų kalba.",
  "HolidaysCount": "Šių metų šventės: {0}",
  "HolidaysNone": "Nepavyko įkelti sąrašo. Patikrinkite interneto ryšį; paslauga gali neturėti šios šalies sąrašo.",
- "HolidaysOne": "Valstybinė šventė"
+ "HolidaysOne": "Valstybinė šventė",
+ "HotAction_quicknote": "Greita pastaba"
 }

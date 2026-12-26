@@ -2102,5 +2102,6 @@
  "HolidaysHelp": "日曆標記了這個國家的公共假期。僅將國家/地區代碼和年份發送至 nagerholidays.com。清單可能不完整：例如，可能缺少宗教節日。名字都是英文的。",
  "HolidaysCount": "今年假期：{0}",
  "HolidaysNone": "無法載入列表。檢查網路連線；該服務可能沒有該國家/地區的清單。",
- "HolidaysOne": "國定假日"
+ "HolidaysOne": "國定假日",
+ "HotAction_quicknote": "快速說明"
 }

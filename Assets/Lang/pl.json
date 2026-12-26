@@ -2143,5 +2143,6 @@
  "HolidaysHelp": "Kalendarze wyznaczają święta państwowe w tym kraju. Do nagerholidays.com wysyłany jest tylko kod kraju i rok. Listy mogą być niekompletne: może brakować na przykład świąt religijnych. Nazwy są w języku angielskim.",
  "HolidaysCount": "Święta w tym roku: {0}",
  "HolidaysNone": "Nie udało się wczytać żadnej listy. Sprawdź połączenie internetowe; usługa może nie mieć listy dla tego kraju.",
- "HolidaysOne": "Święto państwowe"
+ "HolidaysOne": "Święto państwowe",
+ "HotAction_quicknote": "Szybka notatka"
 }

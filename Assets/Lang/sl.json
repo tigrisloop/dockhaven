@@ -2142,5 +2142,6 @@
  "HolidaysHelp": "Koledarji označujejo državne praznike te države. Na nagerholidays.com se pošljeta samo koda države in leto. Seznami so lahko nepopolni: morda manjkajo na primer verski prazniki. Imena so v angleščini.",
  "HolidaysCount": "Letošnje počitnice: {0}",
  "HolidaysNone": "Nobenega seznama ni bilo mogoče naložiti. Preverite internetno povezavo; storitev morda nima seznama za to državo.",
- "HolidaysOne": "Državni praznik"
+ "HolidaysOne": "Državni praznik",
+ "HotAction_quicknote": "Hitra opomba"
 }

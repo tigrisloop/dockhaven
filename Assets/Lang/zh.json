@@ -2103,5 +2103,6 @@
  "HolidaysHelp": "日历标记了这个国家的公共假期。仅将国家/地区代码和年份发送至 nagerholidays.com。列表可能不完整：例如，可能缺少宗教节日。名字都是英文的。",
  "HolidaysCount": "今年假期：{0}",
  "HolidaysNone": "无法加载列表。检查互联网连接；该服务可能没有该国家/地区的列表。",
- "HolidaysOne": "公众假期"
+ "HolidaysOne": "公众假期",
+ "HotAction_quicknote": "快速说明"
 }

@@ -2116,5 +2116,6 @@
  "HolidaysHelp": "Los calendarios marcan los días festivos de este país. Sólo el código del país y el año se envían a nagerholidays.com. Las listas pueden estar incompletas: es posible que falten días festivos religiosos, por ejemplo. Los nombres están en inglés.",
  "HolidaysCount": "Vacaciones este año: {0}",
  "HolidaysNone": "No se pudo cargar ninguna lista. Verifique la conexión a Internet; Es posible que el servicio no tenga una lista para este país.",
- "HolidaysOne": "Día festivo"
+ "HolidaysOne": "Día festivo",
+ "HotAction_quicknote": "nota rápida"
 }

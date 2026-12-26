@@ -2115,5 +2115,6 @@
  "HolidaysHelp": "Kalenterit merkitsevät tämän maan yleisiä vapaapäiviä. Vain maakoodi ja vuosi lähetetään osoitteeseen nagerholidays.com. Listat voivat olla epätäydellisiä: esimerkiksi uskonnolliset juhlapäivät voivat puuttua. Nimet ovat englanniksi.",
  "HolidaysCount": "Lomat tänä vuonna: {0}",
  "HolidaysNone": "Listaa ei voitu ladata. Tarkista Internet-yhteys; palvelulla ei ehkä ole luetteloa tälle maalle.",
- "HolidaysOne": "Yleinen vapaapäivä"
+ "HolidaysOne": "Yleinen vapaapäivä",
+ "HotAction_quicknote": "Nopea huomautus"
 }

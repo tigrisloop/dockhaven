@@ -2116,5 +2116,6 @@
  "HolidaysHelp": "Les calendriers marquent les jours fériés de ce pays. Seuls le code du pays et l'année sont envoyés à nagerholidays.com. Les listes peuvent être incomplètes : des fêtes religieuses, par exemple, peuvent manquer. Les noms sont en anglais.",
  "HolidaysCount": "Jours fériés cette année : {0}",
  "HolidaysNone": "Aucune liste n'a pu être chargée. Vérifiez la connexion Internet ; le service peut ne pas avoir de liste pour ce pays.",
- "HolidaysOne": "Jour férié"
+ "HolidaysOne": "Jour férié",
+ "HotAction_quicknote": "Note rapide"
 }

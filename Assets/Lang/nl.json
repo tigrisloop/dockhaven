@@ -2114,5 +2114,6 @@
  "HolidaysHelp": "De kalenders markeren de officiële feestdagen van dit land. Alleen de landcode en het jaartal worden naar nagerholidays.com verzonden. Lijsten kunnen onvolledig zijn: religieuze feestdagen kunnen bijvoorbeeld ontbreken. De namen zijn in het Engels.",
  "HolidaysCount": "Feestdagen dit jaar: {0}",
  "HolidaysNone": "Er kon geen lijst worden geladen. Controleer de internetverbinding; de service heeft mogelijk geen lijst voor dit land.",
- "HolidaysOne": "Feestdag"
+ "HolidaysOne": "Feestdag",
+ "HotAction_quicknote": "Snelle opmerking"
 }

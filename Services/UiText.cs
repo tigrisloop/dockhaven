@@ -1930,7 +1930,8 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["HolidaysHelp"] = "The calendars mark this country's public holidays. Only the country code and the year are sent to nagerholidays.com. Lists can be incomplete: religious holidays, for example, may be missing. The names are in English.",
             ["HolidaysCount"] = "Holidays this year: {0}",
             ["HolidaysNone"] = "No list could be loaded. Check the internet connection; the service may have no list for this country.",
-            ["HolidaysOne"] = "Public holiday"
+            ["HolidaysOne"] = "Public holiday",
+            ["HotAction_quicknote"] = "Quick note"
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

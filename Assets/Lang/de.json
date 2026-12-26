@@ -2116,5 +2116,6 @@
  "HolidaysHelp": "Die Kalender markieren die Feiertage dieses Landes. An nagerholidays.com werden lediglich der Ländercode und das Jahr übermittelt. Listen können unvollständig sein: Beispielsweise können religiöse Feiertage fehlen. Die Namen sind auf Englisch.",
  "HolidaysCount": "Feiertage dieses Jahr: {0}",
  "HolidaysNone": "Es konnte keine Liste geladen werden. Überprüfen Sie die Internetverbindung. Der Dienst verfügt möglicherweise nicht über eine Liste für dieses Land.",
- "HolidaysOne": "Feiertag"
+ "HolidaysOne": "Feiertag",
+ "HotAction_quicknote": "Kurze Anmerkung"
 }

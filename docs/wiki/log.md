@@ -58,3 +58,4 @@
 - 2026-12-26: F13: TaskbarFlashWatcher and the attention bounce
 - 2026-12-26: F21: public holidays (holidays.md)
 - 2026-12-26: X10: UiWatchdog notes hangs of the window thread (ui-watchdog.md)
+- 2026-12-26: F20: Quick Note corner; a fired corner stays spent until the pointer leaves it
