@@ -91,7 +91,7 @@ internal static class SettingsBackup
     }
 
     /// <summary>Key names whose value is personal text or a personal list in any file of a backup (compared without case).</summary>
-    private static readonly string[] PrivateValues = ["Note", "CalendarFeedUrl", "MemoFolder", "LrclibAppId", "Todos", "RamadanDua"];
+    private static readonly string[] PrivateValues = ["Note", "CalendarFeedUrl", "MemoFolder", "LrclibAppId", "Todos", "RamadanDua", "ExcludedFolders"];
 
     private static void Scrub(System.Text.Json.Nodes.JsonNode node)
     {

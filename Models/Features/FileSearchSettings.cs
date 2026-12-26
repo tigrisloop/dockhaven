@@ -1,8 +1,33 @@
+using System.IO;
+
 namespace Dockhaven.Models;
 
-/// <summary>Settings of "File search". A missing record means the feature is off.</summary>
+/// <summary>
+/// Settings of "File search". The search of the Windows index is on unless <see cref="Off"/>: it asks what Windows already
+/// has and stores nothing. The excluded folders hold for every source of files in Quick Search. They are private: never in a backup.
+/// </summary>
 public sealed record FileSearchSettings
 {
+    private const int MaxFolders = 100, MaxPath = 1000;
+
+    public bool Off { get; init; }
+
+    public IReadOnlyList<string> ExcludedFolders { get; init; } = [];
+
+    /// <summary>True for an excluded folder and everything in it. Only the text of the path is compared.</summary>
+    public bool Excludes(string path) => ExcludedFolders.Any(folder => path.StartsWith(folder, StringComparison.OrdinalIgnoreCase)
+        && (path.Length == folder.Length || Path.EndsInDirectorySeparator(folder) || path[folder.Length] == '\\'));
+
     /// <summary>Settings from a file are untrusted: put every value back into its allowed range here.</summary>
-    public FileSearchSettings Clean() => this;
+    public FileSearchSettings Clean()
+    {
+        var folders = (ExcludedFolders ?? []).Select(Folder).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxFolders).ToList();
+        // The same record when nothing changed: a list is compared by reference.
+        return ExcludedFolders is not null && folders.SequenceEqual(ExcludedFolders) ? this : this with { ExcludedFolders = folders };
+    }
+
+    /// <summary>A full folder path in one spelling, or null for what is none.</summary>
+    private static string? Folder(string? path) =>
+        string.IsNullOrWhiteSpace(path) || path.Length > MaxPath || path.Any(char.IsControl) || !Path.IsPathFullyQualified(path)
+            ? null : Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
 }
