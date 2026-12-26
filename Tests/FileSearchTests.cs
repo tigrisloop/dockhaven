@@ -104,6 +104,7 @@ public class FileSearchSettingsTests
         var settings = new FileSearchSettings();
 
         Assert.False(settings.Off);
+        Assert.False(settings.EverythingOff);
         Assert.Empty(settings.ExcludedFolders);
         Assert.False(settings.Excludes(@"C:\qzx\a.txt"));
     }
@@ -148,9 +149,10 @@ public class FileSearchSettingsTests
             var path = Path.Combine(folder.FullName, "feature-settings.json");
             var store = new DockSettingsStore(path);
             Assert.Null(store.Load().Settings.FileSearch);
-            Assert.Null(store.Save(new DockSettings { FileSearch = new() { Off = true, ExcludedFolders = [@"C:\qzx\a"] } }));
+            Assert.Null(store.Save(new DockSettings { FileSearch = new() { Off = true, EverythingOff = true, ExcludedFolders = [@"C:\qzx\a"] } }));
             var loaded = store.Load().Settings.FileSearch!;
             Assert.True(loaded.Off);
+            Assert.True(loaded.EverythingOff);
             Assert.Equal([@"C:\qzx\a"], loaded.ExcludedFolders);
 
             File.WriteAllText(path, """{"FileSearch":{"ExcludedFolders":null}}""");
@@ -414,6 +416,26 @@ public class FileSearchOpeningTests
         finally { folder.Delete(true); }
     }
 
+    /// <summary>Everything also lists shares and cloud folders: a row must not read them just to draw its picture.</summary>
+    [Fact]
+    public void AFileWhoseBytesAreElsewhereGetsAPlainPicture()
+    {
+        var folder = Directory.CreateTempSubdirectory("qzx-");
+        try
+        {
+            var path = Path.Combine(folder.FullName, "qzx.txt");
+            File.WriteAllText(path, "qzx");
+            File.SetAttributes(path, FileAttributes.Offline);
+            Run(path, (window, launched, previewed) =>
+            {
+                var row = QuickSearchHarness.Field<ItemsControl>(window, "_list").Items[0]!;
+                var icon = (Func<System.Windows.FrameworkElement>)row.GetType().GetProperty("Icon")!.GetValue(row)!;
+                Assert.IsNotType<Image>(icon());
+            });
+        }
+        finally { folder.Delete(true); }
+    }
+
     [Fact]
     public void WithNoIndexTheRowOpensTheIndexingSettings() => QuickSearchHarness.Run(window =>
     {
@@ -472,18 +494,23 @@ public class FileSearchSettingsPanelTests
         var refresh = SettingsWindow.FileSearchControls(panel, () => saved, change => saved = change(saved),
             () => @"C:\qzx\b\", () => indexing++);
         var all = Descendants(panel).ToList();
-        var box = all.OfType<CheckBox>().Single();
+        var boxes = all.OfType<CheckBox>().ToList();
+        var box = boxes[0];
+        var everything = boxes[1];
         var list = all.OfType<ListBox>().Single();
         var buttons = all.OfType<Button>().ToList();
         void Click(Button button) => button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
 
         Assert.True(box.IsChecked);
         Assert.Equal([@"C:\qzx\a"], list.Items.Cast<string>());
-        Assert.All(new System.Windows.FrameworkElement[] { box, list }.Concat(buttons),
+        Assert.All(new System.Windows.FrameworkElement[] { box, everything, list }.Concat(buttons),
             control => Assert.NotEqual("", System.Windows.Automation.AutomationProperties.GetName(control)));
 
         box.IsChecked = false;
         Assert.True(saved.Off);
+        Assert.True(everything.IsChecked);
+        everything.IsChecked = false;
+        Assert.True(saved.EverythingOff);
 
         Click(buttons[0]);                                   // add a folder
         Assert.Equal([@"C:\qzx\a", @"C:\qzx\b"], saved.ExcludedFolders);
@@ -501,6 +528,7 @@ public class FileSearchSettingsPanelTests
         saved = new();                                       // changed elsewhere (a restore, reset)
         refresh();
         Assert.True(box.IsChecked);
+        Assert.True(everything.IsChecked);
         Assert.Empty(list.Items);
     });
 

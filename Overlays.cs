@@ -217,6 +217,7 @@ public sealed class QuickSearchWindow : OverlayWindow
     private Action<string> _preview;            // how a file result is shown first
     private Action _indexSettings = WindowsSearchIndex.OpenSettings;
     private WindowsSearchIndex? _windows;       // the Windows index, for as long as this window is open
+    private EverythingIpc? _everything;         // and Everything, where it runs
     private readonly List<Row> _rows = [];      // the ones that can be picked, top to bottom
     private readonly List<Key> _held = [];      // keys pressed before the rows for this text were in
     private string _shownFor = "";              // the text the rows answer
@@ -282,9 +283,11 @@ public sealed class QuickSearchWindow : OverlayWindow
             options.CurrencyCustom, RegionInfo.CurrentRegion.ISOCurrencySymbol, DailyRates.Shared);
         var fileSearch = features.FileSearch?.Clean() ?? new();
         if (!fileSearch.Off) _windows = new WindowsSearchIndex();
+        if (!fileSearch.EverythingOff) _everything = new EverythingIpc();
         _preview = path => Files.FilePreviewWindow.Open(path, actions: FileActions(path, _launch));
         _engine = new(calculator, new WebSource(WebSearchKeywords.Clean(features.WebKeywords)), new ActionSource(() => scores.Value),
             new AppSource(() => _apps, () => scores.Value), new FileSource(() => _files, () => scores.Value, fileSearch.Excludes),
+            new EverythingSource(() => _everything, fileSearch, () => scores.Value),
             new WindowsSearchSource(() => _windows, fileSearch, contents: false, () => scores.Value),
             new WindowsSearchSource(() => _windows, fileSearch, contents: true));
         _debounce = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(90) };
@@ -345,6 +348,8 @@ public sealed class QuickSearchWindow : OverlayWindow
         _files = null;
         _windows?.Dispose();
         _windows = null;
+        _everything?.Dispose();
+        _everything = null;
     }
 
     private void Box_KeyDown(object sender, KeyEventArgs e)
@@ -527,7 +532,9 @@ public sealed class QuickSearchWindow : OverlayWindow
         {
             if (FileSource.Folder(System.IO.Path.GetDirectoryName(file.Path)) is { } folder) _launch(folder);
         });
-        return new(id, file.Name, file.IsApp ? UiText.Get("SearchApp") : System.IO.Path.GetDirectoryName(file.Path) ?? "", () => Ui.FileIcon(file.Path, 28), Open,
+        // A picture of a file on a share or in the cloud would read it on the window's thread: those get the plain one.
+        FrameworkElement Picture() => Files.FilePreviewWindow.NeedsClick(file.Path) ? Ui.Icon("IconFile", 18) : Ui.FileIcon(file.Path, 28);
+        return new(id, file.Name, file.IsApp ? UiText.Get("SearchApp") : System.IO.Path.GetDirectoryName(file.Path) ?? "", Picture, Open,
             ShortcutPolicy.Allowed(file.Path)
                 ? [(UiText.Get("OpenItem"), InApp), (PinLabel, () => ((App)Application.Current).PinSearchResult(file.Path, file.Name)), location]
                 : [location])

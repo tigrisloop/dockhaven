@@ -1,11 +1,12 @@
 {
   "FileSearchSwitch": { "en": "Find files with the Windows index (names and contents)", "tr": "Windows diziniyle dosya bul (ad ve içerik)", "ar": "البحث عن الملفات بفهرس ويندوز (الأسماء والمحتوى)" },
   "FileSearchHelp": { "en": "Quick Search asks Windows' own index while you type. Dockhaven copies and stores nothing.", "tr": "Hızlı Arama, siz yazarken Windows'un kendi dizinine sorar. Dockhaven hiçbir şeyi kopyalamaz ve saklamaz.", "ar": "يسأل البحث السريع فهرس ويندوز نفسه أثناء الكتابة. لا ينسخ Dockhaven شيئًا ولا يخزنه." },
+  "FileSearchEverything": { "en": "Also find names with Everything while it is running", "tr": "Everything çalışırken adları onunla da bul", "ar": "البحث عن الأسماء أيضًا بواسطة Everything أثناء تشغيله" },
   "FileSearchExcluded": { "en": "Excluded folders", "tr": "Hariç tutulan klasörler", "ar": "المجلدات المستثناة" },
   "FileSearchExcludedHelp": { "en": "Files in these folders never show in Quick Search. The list stays on this PC and is not in backups.", "tr": "Bu klasörlerdeki dosyalar Hızlı Arama'da hiç gösterilmez. Liste bu bilgisayarda kalır, yedeklere girmez.", "ar": "لا تظهر ملفات هذه المجلدات في البحث السريع أبدًا. تبقى القائمة على هذا الكمبيوتر ولا تدخل في النسخ الاحتياطية." },
   "FileSearchAddFolder": { "en": "Add folder…", "tr": "Klasör ekle…", "ar": "إضافة مجلد…" },
   "FileSearchRemoveFolder": { "en": "Remove", "tr": "Kaldır", "ar": "إزالة" },
   "FileSearchIndexSettings": { "en": "Windows indexing settings", "tr": "Windows dizin oluşturma ayarları", "ar": "إعدادات فهرسة ويندوز" },
   "FileSearchOff": { "en": "Windows Search did not answer", "tr": "Windows Search yanıt vermedi", "ar": "لم يستجب بحث ويندوز" },
-  "FileSearchOffHint": { "en": "Only the usual folders were searched. Select to open Indexing Options.", "tr": "Yalnızca bilinen klasörlerde arandı. Dizin Oluşturma Seçenekleri'ni açmak için seçin.", "ar": "جرى البحث في المجلدات المعتادة فقط. اختر هذا لفتح خيارات الفهرسة." }
+  "FileSearchOffHint": { "en": "Some files may be missing from the results. Select to open Indexing Options.", "tr": "Bazı dosyalar sonuçlarda eksik olabilir. Dizin Oluşturma Seçenekleri'ni açmak için seçin.", "ar": "قد تغيب بعض الملفات عن النتائج. اختر هذا لفتح خيارات الفهرسة." }
 }

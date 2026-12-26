@@ -137,12 +137,16 @@ internal sealed class WindowsSearchIndex : IDisposable
     /// <summary>The provider takes no parameters: every value of a query goes through here.</summary>
     internal static string Literal(string value) => "'" + new string([.. value.Where(c => !char.IsControl(c))]).Replace("'", "''") + "'";
 
+    /// <summary>The typed text as the condition of CONTAINS: each word as a prefix, all of them needed. Null: nothing to search for.</summary>
+    internal static string? Condition(string typed) =>
+        Words(typed) is { } words ? Literal(string.Join(" AND ", words.Select(w => "\"" + w + "*\""))) : null;
+
     /// <summary>
-    /// The typed text as the condition of CONTAINS: each word as a prefix, all of them needed. Only letters, digits, their marks
-    /// and an apostrophe inside a word get through, so no quote, bracket, wildcard or operator of the query language can.
+    /// The words of the typed text, for every search language it is put into. Only letters, digits, their marks and an
+    /// apostrophe inside a word get through, so no quote, bracket, wildcard or operator of such a language can.
     /// Null when there is too little to search for (no word of two letters or digits).
     /// </summary>
-    internal static string? Condition(string typed)
+    internal static IReadOnlyList<string>? Words(string typed)
     {
         var words = new List<string>();
         var word = new StringBuilder();
@@ -162,7 +166,7 @@ internal sealed class WindowsSearchIndex : IDisposable
                 if (words.Count == MaxWords) break;
             }
         }
-        return !words.Any(w => w.EnumerateRunes().Count(Rune.IsLetterOrDigit) >= 2) ? null : Literal(string.Join(" AND ", words.Select(w => "\"" + w + "*\"")));
+        return words.Any(w => w.EnumerateRunes().Count(Rune.IsLetterOrDigit) >= 2) ? words : null;
     }
 
     /// <summary>The newest files whose name has these words. Null: nothing to search for.</summary>
@@ -250,12 +254,21 @@ internal sealed class WindowsSearchSource(Func<WindowsSearchIndex?> index, FileS
         }
         catch (OperationCanceledException) { return []; }
         if (asked.Result is not { } paths) return contents ? [] : [new IndexOffResult()];
+        return Rows(paths, contents ? null : query, settings, scores);
+    }
+
+    /// <summary>
+    /// The rows of the paths a file index answered, without the excluded folders. With <paramref name="byName"/>, the typed text:
+    /// a name that starts with it first, then the most used, else in the order they came.
+    /// </summary>
+    internal static IReadOnlyList<QuickResult> Rows(IReadOnlyList<string> paths, string? byName, FileSearchSettings settings,
+        Func<IReadOnlyDictionary<string, double>>? scores)
+    {
         var found = paths.Where(path => !settings.Excludes(path)).Select(path => new SearchWidget.Entry(Path.GetFileName(path), path, false));
-        if (!contents)
+        if (byName is not null)
         {
-            // Newest first as they came; before that, a name that starts with the typed text, then the most used.
             var compare = CultureInfo.CurrentCulture.CompareInfo;
-            found = found.OrderBy(f => QuickSearchActions.NameRank(f.Name, query, compare))
+            found = found.OrderBy(f => QuickSearchActions.NameRank(f.Name, byName, compare))
                 .ThenByDescending(f => scores?.Invoke().GetValueOrDefault(AppUsage.FileKey(f.Path)) ?? 0);
         }
         return [.. found.Take(QuickSearchEngine.MaxResults * 2).Select(f => new FileResult(f))];

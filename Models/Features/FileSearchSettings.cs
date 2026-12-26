@@ -4,7 +4,7 @@ namespace Dockhaven.Models;
 
 /// <summary>
 /// Settings of "File search". The search of the Windows index is on unless <see cref="Off"/>: it asks what Windows already
-/// has and stores nothing. The excluded folders hold for every source of files in Quick Search. They are private: never in a backup.
+/// has and stores nothing. Everything, where the person runs it, is asked too unless <see cref="EverythingOff"/>. The excluded folders hold for every source of files in Quick Search. They are private: never in a backup.
 /// </summary>
 public sealed record FileSearchSettings
 {
@@ -12,6 +12,9 @@ public sealed record FileSearchSettings
     private const int MaxPath = 1000;
 
     public bool Off { get; init; }
+
+    /// <summary>Everything, where it runs, is asked for names too unless this is set.</summary>
+    public bool EverythingOff { get; init; }
 
     public IReadOnlyList<string> ExcludedFolders { get; init; } = [];
 

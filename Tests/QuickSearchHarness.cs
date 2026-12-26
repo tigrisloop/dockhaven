@@ -34,6 +34,7 @@ internal static class QuickSearchHarness
             Field<CancellationTokenSource>(window, "_indexing").Cancel();
             Set(window, "_indexing", new CancellationTokenSource());
             Set(window, "_windows", null);           // nor is the Windows index of this PC ever asked
+            Set(window, "_everything", null);        // nor an Everything that runs on it
             body(window);
         }
         finally
