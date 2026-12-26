@@ -2153,5 +2153,11 @@
  "CalcDays_one": "{0} nap",
  "QuickLookSetting": "Fájlok előnézete a Space segítségével",
  "QuickLookHelp": "A Fájlkezelőben vagy az asztalon válasszon ki egy fájlt, és nyomja meg a Szóköz billentyűt. A szóköz vagy az Esc bezárja az előnézetet. Átnevezés vagy gépelés közben semmi sem nyílik meg. A hálózaton lévő vagy online tárolt fájl csak kattintás után töltődik be.",
- "QuickLookPeek": "A PowerToys Peek a Space-t használja ezen a számítógépen, így Dockhaven a Peek-re hagyja. Ha inkább ezt az előnézetet szeretné használni, kapcsolja ki a Peek funkciót vagy a szóköz billentyűt a PowerToys alkalmazásban."
+ "QuickLookPeek": "A PowerToys Peek a Space-t használja ezen a számítógépen, így Dockhaven a Peek-re hagyja. Ha inkább ezt az előnézetet szeretné használni, kapcsolja ki a Peek funkciót vagy a szóköz billentyűt a PowerToys alkalmazásban.",
+ "MenuSearchNone": "Nem található menü",
+ "MenuSearchNoMatch": "Nincs egyezés a Dockhaven menüparancsok között",
+ "MenuSearchElevated": "Ez az alkalmazás rendszergazdaként fut, így a Windows nem engedi Dockhaven használni a menüit",
+ "MenuSearchNotResponding": "Az alkalmazás nem válaszol",
+ "MenuSearchReading": "Menük olvasása…",
+ "MenuSearchGone": "Ez a parancs most nem futtatható"
 }

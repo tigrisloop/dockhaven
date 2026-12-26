@@ -2139,5 +2139,11 @@
  "CurrencyOwnRateHelp": "อัตราของคุณเองจะถูกใช้แทนอัตรารายวัน เช่น เมื่ออัตราตลาดของคุณแตกต่างออกไป ทำเครื่องหมาย \"อัตราของคุณ\"",
  "QuickLookSetting": "ดูตัวอย่างไฟล์ด้วย Space",
  "QuickLookHelp": "ใน File Explorer หรือบนเดสก์ท็อป ให้เลือกไฟล์แล้วกด Space Space หรือ Esc จะปิดการแสดงตัวอย่าง ไม่มีสิ่งใดเปิดขึ้นในขณะที่คุณเปลี่ยนชื่อหรือพิมพ์ ไฟล์บนเครือข่ายหรือเก็บไว้ออนไลน์จะโหลดหลังจากการคลิกเท่านั้น",
- "QuickLookPeek": "PowerToys Peek ใช้ Space บนพีซีเครื่องนี้ ดังนั้น Dockhaven จึงปล่อยให้เป็น Peek หากต้องการใช้การแสดงตัวอย่างนี้แทน ให้ปิด Peek หรือตัวเลือกปุ่ม Space ใน PowerToys"
+ "QuickLookPeek": "PowerToys Peek ใช้ Space บนพีซีเครื่องนี้ ดังนั้น Dockhaven จึงปล่อยให้เป็น Peek หากต้องการใช้การแสดงตัวอย่างนี้แทน ให้ปิด Peek หรือตัวเลือกปุ่ม Space ใน PowerToys",
+ "MenuSearchNone": "ไม่พบเมนู",
+ "MenuSearchNoMatch": "ไม่ตรงกันระหว่างคำสั่งเมนูที่ Dockhaven สามารถมองเห็นได้",
+ "MenuSearchElevated": "แอปนี้ทำงานในฐานะผู้ดูแลระบบ ดังนั้น Windows จึงไม่อนุญาตให้ Dockhaven ใช้เมนูต่างๆ",
+ "MenuSearchNotResponding": "แอพไม่ตอบสนอง",
+ "MenuSearchReading": "กำลังอ่านเมนู...",
+ "MenuSearchGone": "คำสั่งนั้นไม่สามารถรันได้ในขณะนี้"
 }

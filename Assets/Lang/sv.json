@@ -2153,5 +2153,11 @@
  "CalcDays_one": "{0} dagar",
  "QuickLookSetting": "Förhandsgranska filer med Space",
  "QuickLookHelp": "Välj en fil i Utforskaren eller på skrivbordet och tryck på blanksteg. Mellanslag eller Esc stänger förhandsvisningen. Inget öppnas medan du byter namn eller skriver. En fil på ett nätverk eller hålls online laddas först efter ett klick.",
- "QuickLookPeek": "PowerToys Peek använder Space på den här datorn, så Dockhaven överlåter det åt Peek. För att använda den här förhandsvisningen istället, stäng av Peek eller dess mellanslagstangentalternativ i PowerToys."
+ "QuickLookPeek": "PowerToys Peek använder Space på den här datorn, så Dockhaven överlåter det åt Peek. För att använda den här förhandsvisningen istället, stäng av Peek eller dess mellanslagstangentalternativ i PowerToys.",
+ "MenuSearchNone": "Inga menyer hittades",
+ "MenuSearchNoMatch": "Ingen matchning bland menykommandona Dockhaven kan se",
+ "MenuSearchElevated": "Den här appen körs som administratör, så Windows låter inte Dockhaven använda dess menyer",
+ "MenuSearchNotResponding": "Appen svarar inte",
+ "MenuSearchReading": "Läser menyer...",
+ "MenuSearchGone": "Det kommandot kan inte köras nu"
 }

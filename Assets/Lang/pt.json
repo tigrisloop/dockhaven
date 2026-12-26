@@ -2154,5 +2154,11 @@
  "CalcDays_one": "{0} dia",
  "QuickLookSetting": "Visualize arquivos com o Space",
  "QuickLookHelp": "No File Explorer ou na área de trabalho, selecione um arquivo e pressione Espaço. Espaço ou Esc fecha a visualização. Nada abre enquanto você renomeia ou digita. Um arquivo em rede ou mantido online só carrega após um clique.",
- "QuickLookPeek": "PowerToys Peek usa espaço neste PC, então Dockhaven deixa isso para Peek. Para usar esta visualização, desative Peek ou sua opção de tecla Espaço nos PowerToys."
+ "QuickLookPeek": "PowerToys Peek usa espaço neste PC, então Dockhaven deixa isso para Peek. Para usar esta visualização, desative Peek ou sua opção de tecla Espaço nos PowerToys.",
+ "MenuSearchNone": "Nenhum menu encontrado",
+ "MenuSearchNoMatch": "Nenhuma correspondência entre os comandos do menu Dockhaven pode ver",
+ "MenuSearchElevated": "Este aplicativo é executado como administrador, portanto o Windows não permite que Dockhaven use seus menus",
+ "MenuSearchNotResponding": "O aplicativo não está respondendo",
+ "MenuSearchReading": "Lendo cardápios…",
+ "MenuSearchGone": "Esse comando não pode ser executado agora"
 }

@@ -2182,5 +2182,11 @@
  "CalcDays_few": "{0} dni",
  "QuickLookSetting": "Predogled datotek s prostorom",
  "QuickLookHelp": "V Raziskovalcu ali na namizju izberite datoteko in pritisnite preslednico. Preslednica ali Esc zapre predogled. Med preimenovanjem ali tipkanjem se nič ne odpre. Datoteka v omrežju ali v spletu se naloži šele po kliku.",
- "QuickLookPeek": "PowerToys Peek uporablja Space na tem računalniku, zato Dockhaven to prepušča Peeku. Če želite namesto tega uporabiti ta predogled, izklopite Peek ali njegovo možnost preslednice v PowerToys."
+ "QuickLookPeek": "PowerToys Peek uporablja Space na tem računalniku, zato Dockhaven to prepušča Peeku. Če želite namesto tega uporabiti ta predogled, izklopite Peek ali njegovo možnost preslednice v PowerToys.",
+ "MenuSearchNone": "Ni menijev",
+ "MenuSearchNoMatch": "Med menijskimi ukazi, ki jih Dockhaven ne vidi, ni ujemanja",
+ "MenuSearchElevated": "Ta aplikacija deluje kot skrbnik, zato Windows Dockhaven ne dovoljuje uporabe svojih menijev",
+ "MenuSearchNotResponding": "Aplikacija se ne odziva",
+ "MenuSearchReading": "Branje menijev …",
+ "MenuSearchGone": "Tega ukaza zdaj ni mogoče zagnati"
 }

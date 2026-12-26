@@ -2139,5 +2139,11 @@
  "CurrencyOwnRateHelp": "たとえば、市場レートが異なる場合には、日次レートの代わりに独自のレートが使用されます。 「あなたのレート」とマークされています。",
  "QuickLookSetting": "スペースを使用してファイルをプレビューする",
  "QuickLookHelp": "ファイル エクスプローラーまたはデスクトップでファイルを選択し、スペースを押します。 Space または Esc でプレビューを閉じます。名前を変更したり入力したりしている間は何も開きません。ネットワーク上のファイル、またはオンラインに保持されているファイルは、クリックした後にのみ読み込まれます。",
- "QuickLookPeek": "PowerToys Peek はこの PC 上のスペースを使用するため、Dockhaven は Peek に任せます。代わりにこのプレビューを使用するには、PowerToys で Peek またはその Space キー オプションをオフにします。"
+ "QuickLookPeek": "PowerToys Peek はこの PC 上のスペースを使用するため、Dockhaven は Peek に任せます。代わりにこのプレビューを使用するには、PowerToys で Peek またはその Space キー オプションをオフにします。",
+ "MenuSearchNone": "メニューが見つかりません",
+ "MenuSearchNoMatch": "Dockhaven が表示できるメニュー コマンド間に一致するものはありません",
+ "MenuSearchElevated": "このアプリは管理者として実行されるため、Windows は Dockhaven にそのメニューを使用させません",
+ "MenuSearchNotResponding": "アプリが応答しません",
+ "MenuSearchReading": "メニューを読んでいます…",
+ "MenuSearchGone": "そのコマンドは現在実行できません"
 }

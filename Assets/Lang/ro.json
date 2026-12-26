@@ -2168,5 +2168,11 @@
  "CalcDays_few": "{0} zile",
  "QuickLookSetting": "Previzualizează fișierele cu Space",
  "QuickLookHelp": "În File Explorer sau pe desktop, selectați un fișier și apăsați Space. Space sau Esc închide previzualizarea. Nu se deschide nimic în timp ce redenumești sau tastați. Un fișier dintr-o rețea sau păstrat online se încarcă numai după un clic.",
- "QuickLookPeek": "PowerToys Peek folosește Space pe acest computer, așa că Dockhaven îl lasă pe Peek. Pentru a utiliza această previzualizare, dezactivați Peek sau opțiunea tasta Space din PowerToys."
+ "QuickLookPeek": "PowerToys Peek folosește Space pe acest computer, așa că Dockhaven îl lasă pe Peek. Pentru a utiliza această previzualizare, dezactivați Peek sau opțiunea tasta Space din PowerToys.",
+ "MenuSearchNone": "Nu s-au găsit meniuri",
+ "MenuSearchNoMatch": "Nicio potrivire între comenzile de meniu Dockhaven nu poate vedea",
+ "MenuSearchElevated": "Această aplicație rulează ca administrator, așa că Windows nu permite Dockhaven să-și folosească meniurile",
+ "MenuSearchNotResponding": "Aplicația nu răspunde",
+ "MenuSearchReading": "Se citesc meniuri...",
+ "MenuSearchGone": "Această comandă nu poate fi executată acum"
 }

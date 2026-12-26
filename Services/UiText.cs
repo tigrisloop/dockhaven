@@ -1968,7 +1968,13 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["CurrencyOwnRateHelp"] = "Your own rate is used instead of the daily one, for example when your market rate differs. Marked \"your rate\".",
             ["QuickLookSetting"] = "Preview files with Space",
             ["QuickLookHelp"] = "In File Explorer or on the desktop, select a file and press Space. Space or Esc closes the preview. Nothing opens while you rename or type. A file on a network or kept online only loads after a click.",
-            ["QuickLookPeek"] = "PowerToys Peek uses Space on this PC, so Dockhaven leaves it to Peek. To use this preview instead, turn off Peek or its Space key option in PowerToys."
+            ["QuickLookPeek"] = "PowerToys Peek uses Space on this PC, so Dockhaven leaves it to Peek. To use this preview instead, turn off Peek or its Space key option in PowerToys.",
+            ["MenuSearchNone"] = "No menus found",
+            ["MenuSearchNoMatch"] = "No match among the menu commands Dockhaven can see",
+            ["MenuSearchElevated"] = "This app runs as administrator, so Windows does not let Dockhaven use its menus",
+            ["MenuSearchNotResponding"] = "The app is not responding",
+            ["MenuSearchReading"] = "Reading menus…",
+            ["MenuSearchGone"] = "That command cannot be run now"
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

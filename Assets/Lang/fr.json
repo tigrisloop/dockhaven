@@ -2154,5 +2154,11 @@
  "CalcDays_one": "{0} jours",
  "QuickLookSetting": "Prévisualiser les fichiers avec Space",
  "QuickLookHelp": "Dans l'Explorateur de fichiers ou sur le bureau, sélectionnez un fichier et appuyez sur Espace. Espace ou Échap ferme l'aperçu. Rien ne s'ouvre pendant que vous renommez ou tapez. Un fichier sur un réseau ou conservé en ligne ne se charge qu'après un clic.",
- "QuickLookPeek": "PowerToys Peek utilise l'espace sur ce PC, donc Dockhaven laisse Peek s'en charger. Pour utiliser cet aperçu à la place, désactivez Peek ou son option de touche Espace dans PowerToys."
+ "QuickLookPeek": "PowerToys Peek utilise l'espace sur ce PC, donc Dockhaven laisse Peek s'en charger. Pour utiliser cet aperçu à la place, désactivez Peek ou son option de touche Espace dans PowerToys.",
+ "MenuSearchNone": "Aucun menu trouvé",
+ "MenuSearchNoMatch": "Aucune correspondance entre les commandes de menu que Dockhaven peut voir",
+ "MenuSearchElevated": "Cette application s'exécute en tant qu'administrateur, Windows ne permet donc pas à Dockhaven d'utiliser ses menus",
+ "MenuSearchNotResponding": "L'application ne répond pas",
+ "MenuSearchReading": "Lecture des menus…",
+ "MenuSearchGone": "Cette commande ne peut pas être exécutée maintenant"
 }

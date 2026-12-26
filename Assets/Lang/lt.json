@@ -2168,5 +2168,11 @@
  "CalcDays_few": "{0} dienos",
  "QuickLookSetting": "Peržiūrėkite failus naudodami tarpą",
  "QuickLookHelp": "Programoje „File Explorer“ arba darbalaukyje pasirinkite failą ir paspauskite tarpo klavišą. Tarpo klavišas arba Esc uždaro peržiūrą. Niekas neatsidaro, kai pervardijate arba įvedate. Failas tinkle arba internete laikomas įkeliamas tik spustelėjus.",
- "QuickLookPeek": "„PowerToys Peek“ šiame kompiuteryje naudoja „Space“, todėl Dockhaven palieka „Peek“. Jei norite naudoti šią peržiūrą, išjunkite „Peek“ arba jo tarpo klavišo parinktį „PowerToys“."
+ "QuickLookPeek": "„PowerToys Peek“ šiame kompiuteryje naudoja „Space“, todėl Dockhaven palieka „Peek“. Jei norite naudoti šią peržiūrą, išjunkite „Peek“ arba jo tarpo klavišo parinktį „PowerToys“.",
+ "MenuSearchNone": "Meniu nerasta",
+ "MenuSearchNoMatch": "Nematote jokių atitikmenų tarp meniu komandų Dockhaven",
+ "MenuSearchElevated": "Ši programa veikia kaip administratorius, todėl „Windows“ neleidžia Dockhaven naudoti savo meniu",
+ "MenuSearchNotResponding": "Programėlė nereaguoja",
+ "MenuSearchReading": "Skaityti meniu…",
+ "MenuSearchGone": "Šios komandos dabar paleisti negalima"
 }

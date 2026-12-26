@@ -2153,5 +2153,11 @@
  "CalcDays_one": "{0} giorni",
  "QuickLookSetting": "Anteprima dei file con Space",
  "QuickLookHelp": "In Esplora file o sul desktop, seleziona un file e premi Spazio. Spazio o Esc chiudono l'anteprima. Non si apre nulla mentre rinomini o digiti. Un file in rete o mantenuto online viene caricato solo dopo un clic.",
- "QuickLookPeek": "PowerToys Peek utilizza lo spazio su questo PC, quindi Dockhaven lo lascia a Peek. Per utilizzare invece questa anteprima, disattiva Peek o la sua opzione tasto Spazio in PowerToys."
+ "QuickLookPeek": "PowerToys Peek utilizza lo spazio su questo PC, quindi Dockhaven lo lascia a Peek. Per utilizzare invece questa anteprima, disattiva Peek o la sua opzione tasto Spazio in PowerToys.",
+ "MenuSearchNone": "Nessun menu trovato",
+ "MenuSearchNoMatch": "Nessuna corrispondenza tra i comandi di menu Dockhaven può vedere",
+ "MenuSearchElevated": "Questa app funziona come amministratore, quindi Windows non consente a Dockhaven di utilizzare i suoi menu",
+ "MenuSearchNotResponding": "L'app non risponde",
+ "MenuSearchReading": "Lettura dei menu...",
+ "MenuSearchGone": "Questo comando non può essere eseguito ora"
 }

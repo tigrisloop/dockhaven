@@ -2154,5 +2154,11 @@
  "CalcDays_one": "{0} روز",
  "QuickLookSetting": "پیش نمایش فایل ها با Space",
  "QuickLookHelp": "در File Explorer یا روی دسکتاپ، یک فایل را انتخاب کنید و Space را فشار دهید. Space یا Esc پیش نمایش را می بندد. هنگام تغییر نام یا تایپ چیزی باز نمی شود. یک فایل در شبکه یا آنلاین نگه داشته شده تنها پس از یک کلیک بارگیری می شود.",
- "QuickLookPeek": "PowerToys Peek از Space در این رایانه شخصی استفاده می کند، بنابراین Dockhaven آن را به Peek واگذار می کند. برای استفاده از این پیش‌نمایش، Peek یا گزینه Space key آن را در PowerToys خاموش کنید."
+ "QuickLookPeek": "PowerToys Peek از Space در این رایانه شخصی استفاده می کند، بنابراین Dockhaven آن را به Peek واگذار می کند. برای استفاده از این پیش‌نمایش، Peek یا گزینه Space key آن را در PowerToys خاموش کنید.",
+ "MenuSearchNone": "هیچ منویی پیدا نشد",
+ "MenuSearchNoMatch": "هیچ تطابقی در میان دستورات منو Dockhaven قابل مشاهده نیست",
+ "MenuSearchElevated": "این برنامه به‌عنوان سرپرست اجرا می‌شود، بنابراین ویندوز به Dockhaven اجازه نمی‌دهد از منوهای آن استفاده کند",
+ "MenuSearchNotResponding": "برنامه پاسخ نمی دهد",
+ "MenuSearchReading": "خواندن منوها…",
+ "MenuSearchGone": "این دستور اکنون قابل اجرا نیست"
 }
