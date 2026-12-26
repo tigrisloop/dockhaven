@@ -20,14 +20,16 @@ internal sealed class ShortcutHost : IDisposable
     private readonly Action<int> _unregister;
     private readonly Action<ShortcutAction, KeyChord> _taken;
     private readonly Dictionary<int, KeyChord> _held = [];
-    private readonly HashSet<string> _failed = [];
+    private readonly HashSet<string> _failed = [], _yielded = [];
+    private readonly Func<Func<KeyChord, bool>> _fancyZones;
     private HwndSource? _window;
     private bool _paused, _disposed;
 
     /// <summary>The owner calls <see cref="Sync"/> after every change. <paramref name="taken"/> tells the user that keys they switched on belong to someone else.</summary>
     internal ShortcutHost(Func<DockSettings> settings, Func<bool> fullDock, Func<int, KeyChord, bool> register, Action<int> unregister,
-        Action<ShortcutAction, KeyChord> taken)
+        Action<ShortcutAction, KeyChord> taken, Func<Func<KeyChord, bool>>? fancyZones = null)
     {
+        _fancyZones = fancyZones ?? FancyZones.Now;
         _settings = settings;
         _fullDock = fullDock;
         _register = register;
@@ -61,6 +63,9 @@ internal sealed class ShortcutHost : IDisposable
     /// <summary>The rows whose keys Windows would not give: another app (or Windows) has them.</summary>
     internal IReadOnlyCollection<string> Failed => _failed;
 
+    /// <summary>The window commands whose keys were left to PowerToys FancyZones when the shortcuts were last registered.</summary>
+    internal IReadOnlyCollection<string> LeftToFancyZones => _yielded;
+
     internal ShortcutAction? ActionOf(int id) => _held.ContainsKey(id) ? ShortcutActions.All[id - FirstId] : null;
 
     /// <summary>Makes what is registered match the settings. Keys that were refused are tried again.</summary>
@@ -69,8 +74,16 @@ internal sealed class ShortcutHost : IDisposable
         if (_disposed) return;
         var wanted = new Dictionary<int, ShortcutBinding>();
         if (!_paused)
+        {
+            _yielded.Clear();
+            Func<KeyChord, bool>? fancyZones = null; // looked for only when a window command has keys
             foreach (var row in ShortcutActions.Resolve(_settings(), _fullDock()))
-                if (row.Active) wanted[FirstId + Index(row.Action)] = row;
+            {
+                if (!row.Active) continue;
+                if (row.Action.YieldsToFancyZones && (fancyZones ??= _fancyZones())(row.Chord!.Value)) _yielded.Add(row.Action.Id);
+                else wanted[FirstId + Index(row.Action)] = row;
+            }
+        }
         // First every release, then every registration: two rows may have swapped their keys.
         foreach (var (id, chord) in _held.ToArray())
             if (!wanted.TryGetValue(id, out var row) || row.Chord != chord) Release(id);

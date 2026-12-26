@@ -71,6 +71,21 @@ public class QuickSearchWindowTests
     });
 
     [Fact]
+    public void AWindowCommandRunsOnTheWindowThatWasInFront() => Run(window =>
+    {
+        var ran = new List<(WindowCommandId, nint)>();
+        Set(window, "_windowCommand", new Action<WindowCommandId, nint>((id, target) => ran.Add((id, target))));
+        typeof(QuickSearchWindow).GetProperty("WindowBefore", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .SetValue(window, (nint)42);
+        Set(window, "_engine", new QuickSearchEngine(new WindowCommandSource()));
+        Box(window).Text = "right half";
+        Press(window, Key.Enter);
+
+        Pump(() => ran.Count > 0);
+        Assert.Equal([(WindowCommandId.RightHalf, (nint)42)], ran);
+    });
+
+    [Fact]
     public void RowsOutOfSightAreNotBuilt() => Run(window =>
     {
         Fake(window, _ => [.. Enumerable.Range(0, 7).Select(i => i + ".txt")]);

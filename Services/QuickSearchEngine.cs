@@ -17,6 +17,8 @@ internal sealed record WebResult(string Id, string Title, string Detail, string 
 internal abstract record MatchResult(string Id, string Title, int Rank, double Use) : QuickResult(Id, Title);
 internal sealed record ActionResult(QuickSearchActions.Entry Action, string Name, int Rank, double Use = 0) : MatchResult("action:" + Action.Target, Name, Rank, Use);
 internal sealed record AppResult(InstalledApp App, int Rank, double Use = 0) : MatchResult("app:" + App.Id, App.Name, Rank, Use);
+/// <summary>A command for the window that was in front when Quick Search opened.</summary>
+internal sealed record WindowResult(WindowCommand Command, string Name, int Rank, double Use = 0) : MatchResult("window:" + Command.Id, Name, Rank, Use);
 internal sealed record FileResult(SearchWidget.Entry File) : QuickResult("file:" + File.Path, File.Name);
 
 /// <summary>What is known about one typed text: the rows, whether files are still being listed, and whether every source answered.</summary>
@@ -137,6 +139,17 @@ internal sealed class ActionSource(Func<IReadOnlyDictionary<string, double>>? sc
     [
         .. QuickSearchActions.Find(query, CultureInfo.GetCultureInfo(UiText.ContentLanguage.IetfLanguageTag).CompareInfo)
             .Select(m => new ActionResult(m.Action, m.Title, m.Rank, scores?.Invoke().GetValueOrDefault(AppUsage.KeyOf(m.Action.Target)) ?? 0))
+            .OrderBy(m => m.Rank).ThenByDescending(m => m.Use).ThenBy(m => m.Title.Length).Take(3)
+    ];
+}
+
+/// <summary>Half, third, centre and the other window commands: the best three.</summary>
+internal sealed class WindowCommandSource(Func<IReadOnlyDictionary<string, double>>? scores = null) : IQuickSource
+{
+    public IReadOnlyList<QuickResult> Find(string query, CancellationToken cancel) =>
+    [
+        .. WindowCommands.Find(query, CultureInfo.GetCultureInfo(UiText.ContentLanguage.IetfLanguageTag).CompareInfo)
+            .Select(m => new WindowResult(m.Command, m.Title, m.Rank, scores?.Invoke().GetValueOrDefault(m.Command.UsageKey) ?? 0))
             .OrderBy(m => m.Rank).ThenByDescending(m => m.Use).ThenBy(m => m.Title.Length).Take(3)
     ];
 }

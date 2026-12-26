@@ -2,12 +2,12 @@
 
 **What it does.** One list of Windows Settings pages, Control Panel items and Windows tools (`Services/SettingsCatalog.cs`) feeds both Quick Search (`Overlays.cs`, through `Services/QuickSearchActions.cs`) and the Start menu search (`StartMenuWindow.xaml.cs`).
 
-**The search engine.** `Services/QuickSearchEngine.cs` has one `IQuickSource` each for calculator, web, actions, apps and
-files. `QuickSearchWindow` (`Overlays.cs`) asks them on every change of the text and draws the rows. A new kind of result is a
+**The search engine.** `Services/QuickSearchEngine.cs` has one `IQuickSource` each for calculator, web, actions, apps,
+files and window commands (which act on `QuickSearchWindow.WindowBefore`, the window that was in front). `QuickSearchWindow` (`Overlays.cs`) asks them on every change of the text and draws the rows. A new kind of result is a
 new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSearchWindow.RowFor`.
 
 - `Find` runs off the UI thread: read only what belongs to no thread, stop when the token says so, return null for "not ready".
-- Order: sum, web keyword, actions and apps by name match (actions first, shorter first, 3 and 5 at most), files, web search;
+- Order: sum, web keyword, actions, window commands and apps by name match (actions first, shorter first, 3 and 5 at most), files, web search;
   eight rows. `Tests/QuickSearchOrderTests.cs` holds it.
 - A key pressed before the answer is in waits for it (`Press`); Enter also waits for the slowest source unless a row was picked.
 - A file opens through `FileSource.Opens`: what may not be launched opens its folder only.
@@ -16,9 +16,10 @@ new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSea
 **Menu search (`Services/MenuSearch.cs`, `Services/ApplicationWindowMenu.cs`).** A text that starts with ">" searches the
 commands of the window that was in front when Quick Search opened (`WindowBefore`), with an engine of its own: no apps, files or
 web. Nothing is read, and nothing runs, until that first ">".
-- That window comes from `NativeWindowTracker.GetCommandTarget`: never one of Dockhaven's own; with the keyboard on the dock or
-  the island, the one the keys were taken from (`MainWindow.WindowBehindKeys`); the screen itself when a hidden main window owns
-  it. Use it for anything else in Quick Search that acts on the program in front.
+- That window comes from `WindowCommands.Target`, which is `NativeWindowTracker.GetCommandTarget` without the desktop, the
+  taskbars and Windows' own panels: never one of Dockhaven's own; with the keyboard on the dock or the island, the one the keys
+  were taken from (`MainWindow.WindowBehindKeys`); the screen itself when a hidden main window owns it, and when it has a taskbar
+  button of its own. The window-command hotkeys take it the same way. Use it for anything else that acts on the program in front.
 - The classic menu first. Submenus are filled with `WM_INITMENU` and `WM_INITMENUPOPUP`; each message has 200 ms, the whole read
   1.5 s. Without a menu (or with nothing that can run), UI Automation: menu items and buttons, top levels first, 2000 elements
   and 1.5 s at most, on a thread that is left behind when it is late. Title bar, documents, lists and trees are not entered.
