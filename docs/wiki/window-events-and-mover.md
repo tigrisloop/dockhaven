@@ -133,3 +133,25 @@ full-screen and hung windows are left alone with a note; a window without a sizi
 `Services/MinimizeGuard.cs`: a surface that must not stay minimized calls `MinimizeGuard.Watch(this, putBack)` in its constructor. It
 listens to that window's own messages only. Hidden stays hidden. Settings and dialogs are not watched. Never test it with Win+M or
 "minimize all": `Checks.MinimizeAll.cs` minimizes Dockhaven's watched windows one by one.
+
+## Per-app window rules (opacity, always on top, starting place)
+
+`AppWindowRule` (Preferences.cs, saved in `settings.json`) holds `Opacity` (percent, 0 = unchanged, never below 30), `OnTop` and
+`Position` (parts of a work area; `Display` says which). `Services/AppRules.cs` cleans what a file holds. The list is in Settings,
+Windows (`SettingsWindow.WindowRules.cs`).
+
+- `Services/WindowOpacity.cs` gives windows their look, from the window list (`WindowPlacement.TrackWindows`) and on a rule change
+  (`NotifyRulesChanged`). No hook or timer of its own; without a look in any rule and nothing changed, no window is asked.
+- It writes `window-looks.txt` (handle, program start, 1 see-through, 2 on top) before the first change. Only a window that was
+  neither is changed, so putting back is: not layered, not topmost. It runs when the rule is cleared, on exit (not at session end),
+  at the next start and in Dockhaven Recovery.
+- A look is given once per window and rule value, so what the person changes afterwards stays.
+- Refused, with a note in the list: windows that are layered already, classes with `CS_OWNDC` or `CS_CLASSDC`, programs running as
+  administrator, and programs that take the style away again. **WPF windows do that** (their `WM_STYLECHANGING` handler removes
+  `WS_EX_LAYERED` set from outside), so WPF apps cannot be made see-through this way. Always on top works on them.
+- The minimize and open effects treat a window Dockhaven layered like any other and give it its opacity back
+  (`GenieAnimator.OwnAlpha`). A window an effect has hidden when its rule is due gets it at `WindowOpacity.Shown`.
+- The dock glass (`ScreenGlass`) keeps counting such a window as a window, not as an overlay.
+- The starting place goes through the mover (`StartPosition`, `FirstTime(window, "app-position")`), so it is put back like any move
+  and a window the person has moved since stays. A window without a sizing border is moved, not sized. `Maximize` goes before it.
+- Windows that are open when the dock starts get their rules then. `TrackWindows` does nothing until `Start` has the displays.
