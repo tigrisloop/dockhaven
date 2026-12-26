@@ -20,20 +20,32 @@ internal static class ScreenTextGrab
     private static bool _active;
     private static List<RegionPicker> _pickers = [];
 
-    /// <summary>Starts a selection. <paramref name="delayMs"/> lets a window that is closing (Quick Search, Start) fade out first.</summary>
+    /// <summary>Starts a selection and copies its text. <paramref name="delayMs"/> lets a window that is closing (Quick Search, Start) fade out first.</summary>
     internal static async void Start(int delayMs = 0)
     {
-        if (_active) return;
+        var (text, error) = await ReadRegionAsync(delayMs);
+        if (text is not null && !SetClipboard(text)) error = "ScreenTextFailed";
+        if (error is not null) Ui.ShowHud("IconClipboard", UiText.Get(error));
+        else if (text is not null) Ui.ShowHud("IconCheck", UiText.Get("ScreenTextCopied"));
+    }
+
+    /// <summary>
+    /// Lets the person drag over a part of the screen and reads its text; the clipboard is not touched. Both values are null when
+    /// nothing was chosen or a selection is already open; an error is a UiText key.
+    /// </summary>
+    internal static async Task<(string? Text, string? ErrorKey)> ReadRegionAsync(int delayMs = 0)
+    {
+        if (_active) return (null, null);
         _active = true;
         try
         {
             if (delayMs > 0) await Task.Delay(delayMs);
-            if (await Pick() is { } image) await Read(image);
+            return await Pick() is { } image ? await Read(image) : (null, null);
         }
         catch (Exception ex) when (ex is COMException or ExternalException or InvalidOperationException or ArgumentException or UnauthorizedAccessException)
         {
             AppLog.Write($"Screen text: {ex.GetType().Name}: {ex.Message}");
-            Ui.ShowHud("IconClipboard", UiText.Get("ScreenTextFailed"));
+            return (null, "ScreenTextFailed");
         }
         finally { _active = false; }
     }
@@ -70,12 +82,12 @@ internal static class ScreenTextGrab
 
     // ---- reading it ----
 
-    private static async Task Read(BitmapSource image)
+    private static async Task<(string? Text, string? ErrorKey)> Read(BitmapSource image)
     {
         var languages = Windows.Media.Ocr.OcrEngine.AvailableRecognizerLanguages;
         var tag = PickLanguage(languages.Select(l => l.LanguageTag).ToArray(), UiText.ContentLanguage.IetfLanguageTag,
             Windows.System.UserProfile.GlobalizationPreferences.Languages.ToArray());
-        if (tag is null) { Ui.ShowHud("IconClipboard", UiText.Get("ScreenTextNoLanguage")); return; }
+        if (tag is null) return (null, "ScreenTextNoLanguage");
         var language = languages.First(l => l.LanguageTag == tag);
         // Small selections read better when enlarged.
         if (Math.Min(image.PixelWidth, image.PixelHeight) < 100)
@@ -86,9 +98,7 @@ internal static class ScreenTextGrab
             image = bigger;
         }
         var text = (await ClipboardOcr.Read(image, language)).Trim();
-        if (text.Length == 0) { Ui.ShowHud("IconClipboard", UiText.Get("ScreenTextNone")); return; }
-        if (!SetClipboard(text)) { Ui.ShowHud("IconClipboard", UiText.Get("ScreenTextFailed")); return; }
-        Ui.ShowHud("IconCheck", UiText.Get("ScreenTextCopied"));
+        return text.Length == 0 ? (null, "ScreenTextNone") : (text, null);
     }
 
     /// <summary>The recognizer to use: the interface language if Windows has it, else the first of the user's languages that has one, else any.</summary>

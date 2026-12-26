@@ -1,0 +1,397 @@
+{
+  "MarsRefused": {
+    "tr": "Sağlayıcı bu isteği yanıtlamayı reddetti.",
+    "en": "The provider declined to answer this.",
+    "ar": "رفض المزوّد الإجابة عن هذا الطلب."
+  },
+  "MarsCutOff": {
+    "tr": "Yanıt çok uzun olduğu için yarıda kesildi.",
+    "en": "The answer was too long and was cut off.",
+    "ar": "كانت الإجابة طويلة جدًا فانقطعت."
+  },
+  "MarsStopped": {
+    "tr": "Durduruldu.",
+    "en": "Stopped.",
+    "ar": "تم الإيقاف."
+  },
+  "MarsAction_translate": {
+    "tr": "Çevir",
+    "en": "Translate",
+    "ar": "ترجمة"
+  },
+  "MarsAction_explain": {
+    "tr": "Açıkla",
+    "en": "Explain",
+    "ar": "شرح"
+  },
+  "MarsAction_examples": {
+    "tr": "Örnekler",
+    "en": "Examples",
+    "ar": "أمثلة"
+  },
+  "MarsAction_synonyms": {
+    "tr": "Eş anlamlılar",
+    "en": "Synonyms",
+    "ar": "مرادفات"
+  },
+  "MarsAction_rewrite": {
+    "tr": "Yeniden yaz",
+    "en": "Rewrite",
+    "ar": "إعادة صياغة"
+  },
+  "MarsAction_summarize": {
+    "tr": "Özetle",
+    "en": "Summarize",
+    "ar": "تلخيص"
+  },
+  "MarsAction_fix": {
+    "tr": "Düzelt",
+    "en": "Fix",
+    "ar": "تصحيح"
+  },
+  "MarsAction_simplify": {
+    "tr": "Sadeleştir",
+    "en": "Simplify",
+    "ar": "تبسيط"
+  },
+  "MarsShortcut": {
+    "tr": "Mars’ı aç",
+    "en": "Open Mars",
+    "ar": "فتح Mars"
+  },
+  "MarsCopyKey": {
+    "tr": "Mars: yanıtı kopyala",
+    "en": "Mars: copy the answer",
+    "ar": "Mars: نسخ الإجابة"
+  },
+  "MarsReplaceKey": {
+    "tr": "Mars: seçimi değiştir",
+    "en": "Mars: replace the selection",
+    "ar": "Mars: استبدال التحديد"
+  },
+  "MarsFollowUpKey": {
+    "tr": "Mars: ek soru sor",
+    "en": "Mars: follow-up question",
+    "ar": "Mars: سؤال متابعة"
+  },
+  "MarsCopy": {
+    "tr": "Kopyala",
+    "en": "Copy",
+    "ar": "نسخ"
+  },
+  "MarsReplace": {
+    "tr": "Seçimi değiştir",
+    "en": "Replace selection",
+    "ar": "استبدال التحديد"
+  },
+  "MarsFollowUp": {
+    "tr": "Ek soru",
+    "en": "Follow-up",
+    "ar": "متابعة"
+  },
+  "MarsStop": {
+    "tr": "Durdur",
+    "en": "Stop",
+    "ar": "إيقاف"
+  },
+  "MarsCopied": {
+    "tr": "Kopyalandı.",
+    "en": "Copied.",
+    "ar": "تم النسخ."
+  },
+  "MarsCopyFailed": {
+    "tr": "Pano meşgul. Tekrar deneyin.",
+    "en": "The clipboard is in use. Try again.",
+    "ar": "الحافظة مشغولة. حاول مرة أخرى."
+  },
+  "MarsDone": {
+    "tr": "Yanıt hazır.",
+    "en": "The answer is ready.",
+    "ar": "الإجابة جاهزة."
+  },
+  "MarsGoesTo": {
+    "tr": "{0} adresine gönderilir. Metin bu bilgisayardan çıkar.",
+    "en": "Goes to {0}. The text leaves this PC.",
+    "ar": "يُرسل إلى {0}. يغادر النص هذا الحاسوب."
+  },
+  "MarsStaysHere": {
+    "tr": "Bu bilgisayarda kalır: {0}.",
+    "en": "Stays on this PC: {0}.",
+    "ar": "يبقى على هذا الحاسوب: {0}."
+  },
+  "MarsSelected": {
+    "tr": "Seçilen metin",
+    "en": "Selected text",
+    "ar": "النص المحدد"
+  },
+  "MarsClipped": {
+    "tr": "Uzun seçimin yalnızca ilk bölümü kullanıldı, bu yüzden değiştirilemez.",
+    "en": "Only the first part of a long selection is used, so it cannot be replaced.",
+    "ar": "استُخدم الجزء الأول فقط من تحديد طويل، لذلك لا يمكن استبداله."
+  },
+  "MarsNothing": {
+    "tr": "Seçili bir şey yok. Bir metin seçip kısayola yeniden basın.",
+    "en": "Nothing is selected. Select some text, then press the shortcut again.",
+    "ar": "لا يوجد نص محدد. حدّد نصًا ثم اضغط الاختصار مرة أخرى."
+  },
+  "MarsElevated": {
+    "tr": "Öndeki pencere yönetici olarak çalışıyor; Windows, Mars’ın ondan kopyalamasına izin vermiyor.",
+    "en": "The window in front runs as administrator, so Windows does not let Mars copy from it.",
+    "ar": "النافذة الأمامية تعمل بصلاحيات المسؤول، لذلك لا يسمح Windows لـ Mars بالنسخ منها."
+  },
+  "MarsPasswordField": {
+    "tr": "Mars parola kutusunu hiçbir zaman okumaz.",
+    "en": "Mars never reads a password box.",
+    "ar": "لا يقرأ Mars مربع كلمة المرور أبدًا."
+  },
+  "MarsReplaceFailed": {
+    "tr": "Seçim değiştirilemedi. Kopyala’yı kullanıp kendiniz yapıştırın.",
+    "en": "The selection could not be replaced. Use Copy and paste it yourself.",
+    "ar": "تعذّر استبدال التحديد. استخدم «نسخ» والصقه بنفسك."
+  },
+  "MarsTimeout": {
+    "tr": "Zamanında yanıt gelmedi.",
+    "en": "No answer came in time.",
+    "ar": "لم يصل رد في الوقت المناسب."
+  },
+  "MarsLinkRefused": {
+    "tr": "Bağlantı açılmadı: güvenli ve herkese açık bir https adresi değil.",
+    "en": "This link was not opened: it is not a safe public https address.",
+    "ar": "لم يُفتح الرابط: ليس عنوان https عامًا وآمنًا."
+  },
+  "MarsIntro": {
+    "tr": "Herhangi bir yerde metin seçip Mars kısayoluna basın. Yalnızca o metin ya da ekrandan okuttuğunuz veya sohbete yazdığınız metin, yalnızca bir eylem seçtikten veya Gönder’e bastıktan sonra, burada belirlediğiniz sağlayıcıya gönderilir. Bir sağlayıcı seçilene kadar kapalıdır.",
+    "en": "Select text anywhere and press the Mars shortcut. Only that text, or what you read from the screen or type into the chat, is sent, only after you pick an action or press Send, to the provider you choose here. Off until a provider is chosen.",
+    "ar": "حدّد نصًا في أي مكان واضغط اختصار Mars. لا يُرسل إلا ذلك النص، أو ما تقرؤه من الشاشة أو تكتبه في الدردشة، وبعد اختيارك إجراءً أو ضغطك على إرسال فقط، إلى المزوّد الذي تختاره هنا. الميزة متوقفة حتى تختار مزوّدًا."
+  },
+  "MarsOff": {
+    "tr": "Kapalı",
+    "en": "Off",
+    "ar": "متوقف"
+  },
+  "MarsLoadModels": {
+    "tr": "Modelleri listele",
+    "en": "Load the list of models",
+    "ar": "تحميل قائمة النماذج"
+  },
+  "MarsModels": {
+    "tr": "Bu sağlayıcının modelleri",
+    "en": "Models of this provider",
+    "ar": "نماذج هذا المزوّد"
+  },
+  "MarsLanguage": {
+    "tr": "Çeviri ve yanıt dili",
+    "en": "Language of translations and answers",
+    "ar": "لغة الترجمة والإجابات"
+  },
+  "MarsSameLanguage": {
+    "tr": "Dockhaven ile aynı",
+    "en": "Same as Dockhaven",
+    "ar": "نفس لغة Dockhaven"
+  },
+  "MarsKeys": {
+    "tr": "Kısayollar",
+    "en": "Shortcuts",
+    "ar": "الاختصارات"
+  },
+  "MarsCustom": {
+    "tr": "Kendi eylemleriniz",
+    "en": "Your own actions",
+    "ar": "إجراءاتك الخاصة"
+  },
+  "MarsCustomName": {
+    "tr": "{0}. eylemin adı",
+    "en": "Name of action {0}",
+    "ar": "اسم الإجراء {0}"
+  },
+  "MarsCustomPrompt": {
+    "tr": "{0}. eylem ne yapsın",
+    "en": "What action {0} should do",
+    "ar": "ما يفعله الإجراء {0}"
+  },
+  "MarsCredit": {
+    "tr": "Mars, Yasine8710’un Orbit programından uyarlanmıştır.",
+    "en": "Mars is adapted from Orbit by Yasine8710.",
+    "ar": "Mars مقتبس من برنامج Orbit من تطوير Yasine8710."
+  },
+  "MarsNoModel": {
+    "tr": "Henüz model seçilmedi. Ayarlar, Mars bölümünden bir model seçin.",
+    "en": "No model is chosen yet. Choose one in Settings, Mars.",
+    "ar": "لم يُختر نموذج بعد. اختر نموذجًا من الإعدادات، Mars."
+  },
+  "MarsTranslateReadKey": {
+    "tr": "Mars: çevir ve sesli oku",
+    "en": "Mars: translate and read aloud",
+    "ar": "Mars: ترجمة وقراءة بصوت عالٍ"
+  },
+  "MarsReadKey": {
+    "tr": "Mars: sesli oku",
+    "en": "Mars: read aloud",
+    "ar": "Mars: قراءة بصوت عالٍ"
+  },
+  "MarsTranslateRead": {
+    "tr": "Çevir ve sesli oku",
+    "en": "Translate and read aloud",
+    "ar": "ترجمة وقراءة بصوت عالٍ"
+  },
+  "MarsRead": {
+    "tr": "Sesli oku",
+    "en": "Read aloud",
+    "ar": "قراءة بصوت عالٍ"
+  },
+  "MarsStopReading": {
+    "tr": "Okumayı durdur",
+    "en": "Stop reading",
+    "ar": "إيقاف القراءة"
+  },
+  "MarsNoVoice": {
+    "tr": "Windows’ta bu dil için bir ses yok. Windows Ayarları > Zaman ve dil > Konuşma bölümünden ekleyebilirsiniz.",
+    "en": "Windows has no voice for this language. You can add one in Windows Settings > Time & language > Speech.",
+    "ar": "لا يوجد في Windows صوت لهذه اللغة. يمكنك إضافته من إعدادات Windows > الوقت واللغة > الكلام."
+  },
+  "MarsSpeakFailed": {
+    "tr": "Metin sesli okunamadı.",
+    "en": "The text could not be read aloud.",
+    "ar": "تعذّرت قراءة النص بصوت عالٍ."
+  },
+  "MarsReadScreen": {
+    "tr": "Ekrandaki metni oku",
+    "en": "Read text from the screen",
+    "ar": "قراءة نص من الشاشة"
+  },
+  "MarsChat": {
+    "tr": "Sohbet",
+    "en": "Chat",
+    "ar": "دردشة"
+  },
+  "MarsMessage": {
+    "tr": "İletiniz",
+    "en": "Your message",
+    "ar": "رسالتك"
+  },
+  "MarsSpeak": {
+    "tr": "Sesle yaz",
+    "en": "Speak",
+    "ar": "تحدّث"
+  },
+  "MarsSpeakStop": {
+    "tr": "Kaydı bitir",
+    "en": "Stop recording",
+    "ar": "إنهاء التسجيل"
+  },
+  "MarsListening": {
+    "tr": "Dinliyor. Bitirince düğmeye yeniden basın.",
+    "en": "Listening. Press the button again when you are done.",
+    "ar": "جارٍ الاستماع. اضغط الزر مرة أخرى عند الانتهاء."
+  },
+  "MarsWriting": {
+    "tr": "Konuşma yazıya dökülüyor…",
+    "en": "Writing down what you said…",
+    "ar": "جارٍ كتابة ما قلته…"
+  },
+  "MarsMicDenied": {
+    "tr": "Windows mikrofona erişime izin vermiyor. Ayarlar > Gizlilik ve güvenlik > Mikrofon’u açın.",
+    "en": "Windows does not allow the microphone. Open Settings > Privacy & security > Microphone.",
+    "ar": "لا يسمح Windows باستخدام الميكروفون. افتح الإعدادات > الخصوصية والأمان > الميكروفون."
+  },
+  "MarsVoiceFailed": {
+    "tr": "Ses yazıya dökülemedi.",
+    "en": "The voice could not be turned into text.",
+    "ar": "تعذّر تحويل الصوت إلى نص."
+  },
+  "MarsVoiceNothing": {
+    "tr": "Konuşma duyulmadı.",
+    "en": "No speech was heard.",
+    "ar": "لم يُسمع أي كلام."
+  },
+  "MarsVoiceNoRuntime": {
+    "tr": "Whisper için Microsoft Visual C++ Redistributable (x64) gerekir. Kurup yeniden deneyin.",
+    "en": "Whisper needs the Microsoft Visual C++ Redistributable (x64). Install it and try again.",
+    "ar": "يحتاج Whisper إلى Microsoft Visual C++ Redistributable (x64). ثبّته ثم أعد المحاولة."
+  },
+  "MarsVoice": {
+    "tr": "Sesle giriş (Yerel Whisper)",
+    "en": "Voice input (Local Whisper)",
+    "ar": "الإدخال الصوتي (Whisper محليًا)"
+  },
+  "MarsVoiceIntro": {
+    "tr": "Mikrofon düğmesi yalnızca indirmeden sonra görünür. Ses bu bilgisayarda yazıya dökülür ve hiçbir yere gönderilmez. Program github.com’dan, model huggingface.co’dan indirilir.",
+    "en": "A microphone button appears only after the download. Your voice is turned into text on this PC and is sent nowhere. The program is downloaded from github.com, the model from huggingface.co.",
+    "ar": "يظهر زر الميكروفون بعد التنزيل فقط. يُحوَّل صوتك إلى نص على هذا الحاسوب ولا يُرسل إلى أي مكان. يُنزَّل البرنامج من github.com والنموذج من huggingface.co."
+  },
+  "MarsVoiceModel": {
+    "tr": "Model (büyük olan daha doğru ve daha yavaştır)",
+    "en": "Model (a larger one is more accurate and slower)",
+    "ar": "النموذج (الأكبر أدق وأبطأ)"
+  },
+  "MarsVoiceItem": {
+    "tr": "{0} · {1} MB",
+    "en": "{0} · {1} MB",
+    "ar": "{0} · \u200f{1} م.ب"
+  },
+  "MarsVoiceSize": {
+    "tr": "İndirilecek: {0} MB",
+    "en": "To download: {0} MB",
+    "ar": "حجم التنزيل: {0} م.ب"
+  },
+  "MarsVoiceDownload": {
+    "tr": "İndir ve aç",
+    "en": "Download and switch on",
+    "ar": "تنزيل وتشغيل"
+  },
+  "MarsVoiceCancel": {
+    "tr": "İndirmeyi iptal et",
+    "en": "Cancel download",
+    "ar": "إلغاء التنزيل"
+  },
+  "MarsVoiceRemove": {
+    "tr": "Whisper’ı kaldır",
+    "en": "Remove Whisper",
+    "ar": "إزالة Whisper"
+  },
+  "MarsVoiceDownloading": {
+    "tr": "İndiriliyor… %{0}",
+    "en": "Downloading… {0}%",
+    "ar": "جارٍ التنزيل… {0}%"
+  },
+  "MarsVoiceInstalled": {
+    "tr": "Kurulu: {0}",
+    "en": "Installed: {0}",
+    "ar": "المثبّت: {0}"
+  },
+  "MarsVoiceNotInstalled": {
+    "tr": "Kurulu değil.",
+    "en": "Not installed.",
+    "ar": "غير مثبّت."
+  },
+  "MarsVoiceDownloadFailed": {
+    "tr": "İndirme tamamlanamadı. Bağlantıyı ve boş disk alanını denetleyip yeniden deneyin.",
+    "en": "The download did not finish. Check the connection and the free disk space, then try again.",
+    "ar": "لم يكتمل التنزيل. تحقّق من الاتصال ومن المساحة الفارغة على القرص ثم أعد المحاولة."
+  },
+  "MarsVoiceBadFile": {
+    "tr": "İndirilen dosya beklenen dosya değildi ve silindi.",
+    "en": "The downloaded file was not the expected one and was deleted.",
+    "ar": "لم يكن الملف الذي نُزِّل هو الملف المتوقع، فحُذف."
+  },
+  "MarsVoiceRemoveFailed": {
+    "tr": "Kaldırılamadı: dosyalar kullanımda olabilir.",
+    "en": "It could not be removed: its files may be in use.",
+    "ar": "تعذّرت الإزالة: ربما تكون ملفاته قيد الاستخدام."
+  },
+  "MarsPasted": {
+    "tr": "Yapıştırıldı. Metin değişmediyse Kopyala’yı kullanın.",
+    "en": "Pasted. If the text did not change, use Copy.",
+    "ar": "تم اللصق. إذا لم يتغير النص، فاستخدم «نسخ»."
+  },
+  "MarsSavedKeys": {
+    "tr": "Kayıtlı anahtarlar",
+    "en": "Saved keys",
+    "ar": "المفاتيح المحفوظة"
+  },
+  "MarsRemoveKey": {
+    "tr": "Anahtarı kaldır",
+    "en": "Remove key",
+    "ar": "إزالة المفتاح"
+  }
+}

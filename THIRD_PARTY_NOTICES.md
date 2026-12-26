@@ -101,3 +101,32 @@ The GoldenGate icon renditions (`Assets/IconPacks/GoldenGate/<app>-<size>.png`, 
 27 icons of well-known programs in the macOS Big Sur look, taken from the "macOS BigSur" collection on https://icon-icons.com (community artists; the artist is named on each icon's page there). The program logos in them are trademarks of their owners. The licence of each icon was not verified before this release: check it before publishing Dockhaven's installer or source, and remove `Assets/IconPacks/BigSur` and `Services/MacIconPack.cs` (the dock then shows each program's own icon) if an icon's terms do not allow it.
 
 The light and dark archives supplied for this build also provide the full-color application artwork in `Assets/IconPacks/GoldenGateThemes`. The importer in `tools/import_goldengate.py` resolves the theme aliases and produces transparent, resized, deduplicated PNG resources. See `docs/GOLDENGATE-LICENSE.txt` for the GPLv3 license.
+
+## Mars: adapted from Orbit
+
+The built-in actions of Mars, their tasks and the system message of its chat (`Services/Ai/MarsActions.cs`) and the rule that places its box beside the pointer
+(`Services/Ai/MarsLayout.cs`) are adapted from [Orbit](https://github.com/Yasine8710/orbit) by Yasine8710 (read at commit 7f37de1), under the MIT License:
+
+```
+MIT License
+
+Copyright (c) 2026 Yasine8710
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

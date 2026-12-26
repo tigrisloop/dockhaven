@@ -41,3 +41,5 @@ Dockhaven is built in the open and everyone is welcome to help, with or without 
 ## License
 
 MIT. See [LICENSE](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).
+
+Mars is adapted from [Orbit](https://github.com/Yasine8710/orbit) by Yasine8710 (MIT).
