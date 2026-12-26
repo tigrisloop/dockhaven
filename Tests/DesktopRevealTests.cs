@@ -595,8 +595,16 @@ public sealed class DesktopRevealWindowsTests
         finally { pictures.Clear(); }
     });
 
+    // Not "right above": another program can put a window of its own in between at any moment.
+    private static bool IsAbove(nint window, nint below)
+    {
+        while ((below = GetWindow(below, 3 /* GW_HWNDPREV */)) != 0)
+            if (below == window) return true;
+        return false;
+    }
+
     [Fact]
-    public void The_strip_of_an_always_on_top_window_lies_right_above_it() => Sta.Run(() =>
+    public void The_strip_of_an_always_on_top_window_lies_above_it() => Sta.Run(() =>
     {
         using var onTop = Window(Away, 0x8 /* WS_EX_TOPMOST */);
         var pictures = new RevealPictures(Dispatcher.CurrentDispatcher);
@@ -604,7 +612,7 @@ public sealed class DesktopRevealWindowsTests
         {
             pictures.Strips([new(onTop.Handle, new(Away, Away, 400, 300), new(Away + 376, Away, 24, 300))], _ => { });
             var picture = Assert.Single(Pictures());
-            Assert.Equal(picture, GetWindow(onTop.Handle, 3 /* GW_HWNDPREV */));
+            Assert.True(IsAbove(picture, onTop.Handle));
             Assert.Equal(0x8, GetWindowLong(picture, -20) & 0x8);
         }
         finally { pictures.Clear(); }

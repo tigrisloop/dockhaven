@@ -2220,5 +2220,7 @@
  "SnippetsSaveFailed": "Het bestand kon niet worden geschreven.",
  "SnippetsImported": "{0} toegevoegd, {1} overgeslagen.",
  "SnippetsImportFailed": "Dit bestand kon niet worden geïmporteerd. Kies een fragmentbestand dat kleiner is dan 16 MB.",
- "SnippetsExported": "Fragmenten geëxporteerd."
+ "SnippetsExported": "Fragmenten geëxporteerd.",
+ "SlideBack_Switch": "Schuif vensters terug in het scherm",
+ "SlideBack_Help": "Een venster dat je gedeeltelijk onder de dock of van het scherm laat vallen, of een nieuw venster dat daar opengaat, schuift weer naar binnen. Vastgezette, gemaximaliseerde en volledig schermvensters worden met rust gelaten, net als vensters op twee beeldschermen en vensters van programma's die als beheerder worden uitgevoerd."
 }

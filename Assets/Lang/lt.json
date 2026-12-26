@@ -2236,5 +2236,7 @@
  "SnippetsSaveFailed": "Failo įrašyti nepavyko.",
  "SnippetsImported": "{0} pridėta, {1} praleista.",
  "SnippetsImportFailed": "Šio failo importuoti nepavyko. Pasirinkite mažesnį nei 16 MB fragmento failą.",
- "SnippetsExported": "Fragmentai eksportuoti."
+ "SnippetsExported": "Fragmentai eksportuoti.",
+ "SlideBack_Switch": "Stumkite langus atgal ekrano viduje",
+ "SlideBack_Help": "Langas, kurį iš dalies nuleidžiate po doku arba iš ekrano, arba ten atsidaro naujas langas, slysta atgal į vidų. Užfiksuoti, maksimaliai padidinti ir viso ekrano langai paliekami ramybėje, taip pat langai dviejuose ekranuose ir programų, veikiančių kaip administratorius, langai."
 }

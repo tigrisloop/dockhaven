@@ -2222,5 +2222,7 @@
  "SnippetsSaveFailed": "No se pudo escribir el archivo.",
  "SnippetsImported": "{0} agregado, {1} omitido.",
  "SnippetsImportFailed": "Este archivo no se pudo importar. Elija un archivo de fragmento de menos de 16 MB.",
- "SnippetsExported": "Fragmentos exportados."
+ "SnippetsExported": "Fragmentos exportados.",
+ "SlideBack_Switch": "Desliza las ventanas nuevamente dentro de la pantalla.",
+ "SlideBack_Help": "Una ventana que colocas parcialmente debajo del muelle o fuera de la pantalla, o una nueva que se abre allí, se desliza hacia adentro. Las ventanas ajustadas, maximizadas y de pantalla completa se dejan solas, al igual que las ventanas en dos pantallas y las ventanas de programas que se ejecutan como administrador."
 }

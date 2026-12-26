@@ -2221,5 +2221,7 @@
  "SnippetsSaveFailed": "Tiedostoa ei voitu kirjoittaa.",
  "SnippetsImported": "{0} lisäsi, {1} ohitettiin.",
  "SnippetsImportFailed": "Tätä tiedostoa ei voitu tuoda. Valitse katkelmatiedosto, joka on pienempi kuin 16 Mt.",
- "SnippetsExported": "Katkelmat vietiin."
+ "SnippetsExported": "Katkelmat vietiin.",
+ "SlideBack_Switch": "Liu'uta ikkunat takaisin näytön sisään",
+ "SlideBack_Help": "Ikkuna, jonka pudotat osittain telakan alle tai pois näytöltä, tai uusi, joka avautuu sinne, liukuu takaisin sisään. Napsautetut, suurennetut ja koko näytön ikkunat jätetään yksin, samoin kuin kahden näytön ikkunat ja järjestelmänvalvojana toimivien ohjelmien ikkunat."
 }

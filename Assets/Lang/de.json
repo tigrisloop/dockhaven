@@ -2222,5 +2222,7 @@
  "SnippetsSaveFailed": "Die Datei konnte nicht geschrieben werden.",
  "SnippetsImported": "{0} hinzugefügt, {1} übersprungen.",
  "SnippetsImportFailed": "Diese Datei konnte nicht importiert werden. Wählen Sie eine Snippet-Datei, die kleiner als 16 MB ist.",
- "SnippetsExported": "Snippets exportiert."
+ "SnippetsExported": "Snippets exportiert.",
+ "SlideBack_Switch": "Schieben Sie die Fenster wieder in den Bildschirm hinein",
+ "SlideBack_Help": "Ein Fenster, das Sie teilweise unter dem Dock oder außerhalb des Bildschirms ablegen, oder ein neues, das sich dort öffnet, gleitet wieder hinein. Gerastete, maximierte und Vollbildfenster bleiben unverändert, ebenso wie Fenster über zwei Displays und Fenster von Programmen, die als Administrator ausgeführt werden."
 }

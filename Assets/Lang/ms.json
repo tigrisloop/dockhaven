@@ -2207,5 +2207,7 @@
  "SnippetsSaveFailed": "Fail tidak dapat ditulis.",
  "SnippetsImported": "{0} menambah, {1} melangkau.",
  "SnippetsImportFailed": "Fail ini tidak dapat diimport. Pilih fail coretan yang lebih kecil daripada 16 MB.",
- "SnippetsExported": "Coretan dieksport."
+ "SnippetsExported": "Coretan dieksport.",
+ "SlideBack_Switch": "Luncurkan tingkap kembali ke dalam skrin",
+ "SlideBack_Help": "Tetingkap yang anda lepaskan sebahagiannya di bawah dok atau di luar skrin, atau tetingkap baharu yang terbuka di sana, meluncur kembali ke dalam. Tetingkap snap, maksimum dan skrin penuh dibiarkan begitu sahaja, begitu juga tetingkap merentas dua paparan dan tetingkap program yang dijalankan sebagai pentadbir."
 }

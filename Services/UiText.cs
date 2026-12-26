@@ -2036,7 +2036,9 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["SnippetsSaveFailed"] = "The file could not be written.",
             ["SnippetsImported"] = "{0} added, {1} skipped.",
             ["SnippetsImportFailed"] = "This file could not be imported. Choose a snippet file smaller than 16 MB.",
-            ["SnippetsExported"] = "Snippets exported."
+            ["SnippetsExported"] = "Snippets exported.",
+            ["SlideBack_Switch"] = "Slide windows back inside the screen",
+            ["SlideBack_Help"] = "A window you drop partly under the dock or off the screen, or a new one that opens there, slides back inside. Snapped, maximized and full-screen windows are left alone, and so are windows across two displays and windows of programs that run as administrator."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

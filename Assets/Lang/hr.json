@@ -2236,5 +2236,7 @@
  "SnippetsSaveFailed": "Datoteka se nije mogla napisati.",
  "SnippetsImported": "{0} dodano, {1} preskočeno.",
  "SnippetsImportFailed": "Ovu datoteku nije moguće uvesti. Odaberite datoteku isječka manju od 16 MB.",
- "SnippetsExported": "Isječci su izvezeni."
+ "SnippetsExported": "Isječci su izvezeni.",
+ "SlideBack_Switch": "Gurnite prozore natrag unutar zaslona",
+ "SlideBack_Help": "Prozor koji djelomično ispustite ispod priključne stanice ili izvan zaslona, ili novi koji se tamo otvori, klizi natrag unutra. Snimljeni, maksimizirani prozori i prozori na cijelom zaslonu ostaju sami, kao i prozori na dva zaslona i prozori programa koji se pokreću kao administrator."
 }

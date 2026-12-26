@@ -2216,5 +2216,7 @@
   "SnippetsSaveFailed": "Dosya yazılamadı.",
   "SnippetsImported": "{0} eklendi, {1} atlandı.",
   "SnippetsImportFailed": "Bu dosya içe aktarılamadı. 16 MB'den küçük bir parçacık dosyası seçin.",
-  "SnippetsExported": "Parçacıklar dışa aktarıldı."
+  "SnippetsExported": "Parçacıklar dışa aktarıldı.",
+  "SlideBack_Switch": "Pencereleri ekranın içine geri kaydır",
+  "SlideBack_Help": "Bir kısmı Dock'un altında ya da ekranın dışında kalacak şekilde bıraktığınız bir pencere, veya orada açılan yeni bir pencere, içeri geri kayar. Yaslanmış, ekranı kaplayan ve tam ekran pencerelere, iki ekrana yayılan pencerelere ve yönetici olarak çalışan programların pencerelerine dokunulmaz."
 }

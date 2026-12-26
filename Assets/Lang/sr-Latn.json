@@ -2236,5 +2236,7 @@
  "SnippetsSaveFailed": "Nije moguće napisati datoteku.",
  "SnippetsImported": "{0} dodato, {1} preskočeno.",
  "SnippetsImportFailed": "Nije moguće uvesti ovu datoteku. Izaberite datoteku fragmenta manju od 16 MB.",
- "SnippetsExported": "Isečci su izvezeni."
+ "SnippetsExported": "Isečci su izvezeni.",
+ "SlideBack_Switch": "Povucite prozore nazad u ekran",
+ "SlideBack_Help": "Prozor koji delimično spustite ispod priključne stanice ili sa ekrana, ili novi koji se tamo otvori, klizi nazad unutra. Snimljeni, uvećani prozori i prozori preko celog ekrana ostaju sami, kao i prozori na dva ekrana i prozori programa koji se pokreću kao administrator."
 }

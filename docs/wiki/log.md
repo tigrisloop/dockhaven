@@ -69,3 +69,4 @@
 - 2026-12-26: F16: mouse tools (mouse-tools.md); PowerToys.cs reads PowerToys' settings for Quick Look too
 - 2026-12-26: F06: window commands on the window mover (window-events-and-mover.md)
 - 2026-12-26: F04: text snippets (text-snippets.md)
+- 2026-12-26: F12: windows slide back inside the screen (window-events-and-mover.md)
