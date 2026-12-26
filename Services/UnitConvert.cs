@@ -58,7 +58,8 @@ internal static class UnitConvert
         else value = amount * from.Factor / to.Factor;
         if (!double.IsFinite(value)) return null;
         var result = SmartCalc.Sensible(value);
-        return new($"{result} {to.Symbol}", $"{SmartCalc.Sensible(amount)} {from.Symbol} = {result} {to.Symbol}", result);
+        // The left-to-right mark keeps the first number beside its unit in a right-to-left interface.
+        return new($"{result} {to.Symbol}", $"\u200E{SmartCalc.Sensible(amount)} {from.Symbol} = {result} {to.Symbol}", result);
     }
 
     private static Dictionary<string, Unit> Table()
