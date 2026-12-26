@@ -1,0 +1,101 @@
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Dockhaven.Services;
+using Xunit;
+
+namespace Dockhaven.Tests;
+
+/// <summary>No test here captures the screen: the picker is replaced by a function that gives a picture.</summary>
+public class ScreenCaptureTests
+{
+    private static BitmapSource Picture() => BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, new byte[4], 4);
+    private static Func<string, Task<BitmapSource?>> Gives(BitmapSource? picture) => _ => Task.FromResult(picture);
+
+    [Fact]
+    public async Task TheChosenPictureGoesToTheCallerAndTheHintToThePicker()
+    {
+        var picture = Picture();
+        string? hint = null;
+        var got = await ScreenCapture.RegionAsync("Drag here", 0, Task.FromResult, text => { hint = text; return Task.FromResult<BitmapSource?>(picture); });
+        Assert.Same(picture, got);
+        Assert.Equal("Drag here", hint);
+    }
+
+    [Fact]
+    public async Task ACancelledSelectionIsNeverUsed()
+    {
+        var used = false;
+        var got = await ScreenCapture.RegionAsync("", 0, _ => { used = true; return Task.FromResult("read"); }, Gives(null));
+        Assert.Null(got);
+        Assert.False(used);
+    }
+
+    [Fact]
+    public async Task OnlyOneSelectionIsOpenAtATimeAlsoWhileItIsStillBeingRead()
+    {
+        var reading = new TaskCompletionSource<string>();
+        var first = ScreenCapture.RegionAsync("", 0, _ => reading.Task, Gives(Picture()));
+        var asked = false;
+        var second = await ScreenCapture.RegionAsync("", 0, _ => Task.FromResult("second"), _ => { asked = true; return Task.FromResult<BitmapSource?>(Picture()); });
+        Assert.Null(second);
+        Assert.False(asked);
+        reading.SetResult("first");
+        Assert.Equal("first", await first);
+        Assert.Equal("third", await ScreenCapture.RegionAsync("", 0, _ => Task.FromResult("third"), Gives(Picture())));
+    }
+
+    [Fact]
+    public async Task AFailureDoesNotKeepTheSelectionOpen()
+    {
+        await Assert.ThrowsAsync<InvalidOperationException>(() => ScreenCapture.RegionAsync<string>("", 0, _ => throw new InvalidOperationException(), Gives(Picture())));
+        Assert.Equal("next", await ScreenCapture.RegionAsync("", 0, _ => Task.FromResult("next"), Gives(Picture())));
+    }
+
+    [Fact]
+    public void ADragInAnyDirectionGivesTheSameRectangle()
+    {
+        var a = ScreenCapture.Selection(new Point(10, 20), new Point(110, 70), 1, 1, 1920, 1080);
+        var b = ScreenCapture.Selection(new Point(110, 70), new Point(10, 20), 1, 1, 1920, 1080);
+        var c = ScreenCapture.Selection(new Point(110, 20), new Point(10, 70), 1, 1, 1920, 1080);
+        Assert.Equal(new Int32Rect(10, 20, 100, 50), a);
+        Assert.Equal(a, b);
+        Assert.Equal(a, c);
+    }
+
+    [Fact]
+    public void ScalingTurnsDeviceIndependentUnitsIntoPixels()
+    {
+        // A 150% screen: the window is 1280 wide for a 1920-pixel picture.
+        var rect = ScreenCapture.Selection(new Point(100, 40), new Point(300, 80), 1.5, 1.5, 1920, 1080);
+        Assert.Equal(new Int32Rect(150, 60, 300, 60), rect);
+    }
+
+    [Fact]
+    public void ADragPastTheEdgeIsKeptInsideThePicture()
+    {
+        var rect = ScreenCapture.Selection(new Point(-50, -50), new Point(5000, 4000), 1, 1, 1920, 1080)!.Value;
+        Assert.Equal(new Int32Rect(0, 0, 1920, 1080), rect);
+    }
+
+    [Theory]
+    [InlineData(5, 5, 6, 6)]       // a click
+    [InlineData(5, 5, 100, 6)]     // a line
+    [InlineData(5, 5, 5, 5)]
+    public void AClickOrAThinSliverIsNotASelection(double x1, double y1, double x2, double y2) =>
+        Assert.Null(ScreenCapture.Selection(new Point(x1, y1), new Point(x2, y2), 1, 1, 1920, 1080));
+
+    [Theory]
+    [InlineData(double.NaN, 0)]
+    [InlineData(0, double.PositiveInfinity)]
+    public void NonsenseNumbersAreRefused(double x, double y) =>
+        Assert.Null(ScreenCapture.Selection(new Point(x, y), new Point(100, 100), 1, 1, 1920, 1080));
+
+    [Fact]
+    public void BadScalesOrSizesAreRefused()
+    {
+        Assert.Null(ScreenCapture.Selection(new Point(0, 0), new Point(100, 100), 0, 1, 1920, 1080));
+        Assert.Null(ScreenCapture.Selection(new Point(0, 0), new Point(100, 100), 1, -1, 1920, 1080));
+        Assert.Null(ScreenCapture.Selection(new Point(0, 0), new Point(100, 100), 1, 1, 0, 1080));
+    }
+}
