@@ -97,6 +97,14 @@ internal static partial class Checks
             log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
             return;
         }
+        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "minimize")
+        {
+            app.Change(() => app.Prefs.AdvancedDock = false);
+            await Task.Delay(1500);
+            await CheckMinimizeAll(app, log);
+            log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
+            return;
+        }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "docklayout")
         {
             await CheckDockLayouts(app, log);

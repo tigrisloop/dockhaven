@@ -75,6 +75,7 @@ public partial class MainWindow : Window
     {
         _preferences = preferences;
         InitializeComponent();
+        ShowActivated = false;   // it appears at sign-in, after an update or a new look: the keyboard stays with the app in front
         Services.MinimizeGuard.Watch(this, () => { PositionDock(); _replacementSession?.RefreshPosition(); });
         var allAppsMenu = AppGridWindow.DockShortcutMenu();
         allAppsMenu.Opened += DockContextMenu_Opened;

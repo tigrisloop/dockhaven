@@ -35,14 +35,23 @@ internal static partial class Checks
                     var handle = new WindowInteropHelper(surface).Handle;
                     if (!MinimizeNative.IsWindowVisible(handle)) continue; // hidden for a full-screen app: the guard's test covers it
                     var name = surface.GetType() == typeof(Window) ? surface.Title : surface.GetType().Name;
+                    var tries = 0;
+                again:
                     var before = Displays.Bounds(handle);
                     MinimizeNative.ShowWindow(handle, 7 /* SW_SHOWMINNOACTIVE */);
                     await Task.Delay(600);
                     if (MinimizeNative.IsIconic(handle)) throw new InvalidOperationException($"{name} stayed minimized.");
                     if (MinimizeNative.GetForegroundWindow() == handle) throw new InvalidOperationException($"{name} took the focus when it came back.");
                     var after = Displays.Bounds(handle);
+                    // An app started or ended meanwhile: the dock is wider or narrower, so its edge is elsewhere. Ask again.
+                    if ((after.Width != before.Width || after.Height != before.Height) && ++tries < 4)
+                    {
+                        log.WriteLine($"{name} changed its size from {before} to {after} while it was checked: once more.");
+                        await Task.Delay(1500);
+                        goto again;
+                    }
                     if (after.X != before.X || after.Y != before.Y)
-                        throw new InvalidOperationException($"{name} came back at {after.X},{after.Y} instead of {before.X},{before.Y}.");
+                        throw new InvalidOperationException($"{name} came back at {after} instead of {before}.");
                     checkedNames.Add(name);
                 }
                 log.WriteLine($"PASS minimized surfaces came back in place without the focus: {string.Join(", ", checkedNames)}.");
