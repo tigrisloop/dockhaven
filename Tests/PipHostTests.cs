@@ -44,6 +44,7 @@ public class PipHostTests
         var other = (View)pc.Host.Open(11)!;
 
         pc.Raise(WindowEvents.Destroy, 10);
+        pc.Turn();
 
         Assert.True(view.Closed);
         Assert.False(other.Closed);
@@ -59,10 +60,55 @@ public class PipHostTests
         pc.Gone.Add(10);
 
         pc.Raise(WindowEvents.Foreground, 99);
+        pc.Turn();
 
         Assert.True(view.Closed);
         Assert.Single(pc.Reports);
     }
+
+    [Fact]
+    public void WindowsThatCloseTogetherAreNamedInOneNote()
+    {
+        var pc = new Pc();
+        foreach (var window in new[] { 10, 11, 12 }) pc.Host.Open(window);
+
+        pc.Raise(WindowEvents.Destroy, 10);
+        pc.Raise(WindowEvents.Destroy, 11);
+        Assert.Empty(pc.Reports); // each note would replace the one before it
+        pc.Turn();
+        Assert.Equal([("Pip_SourcesClosed", "Window 10, Window 11")], pc.Reports);
+
+        pc.Reports.Clear();
+        pc.Raise(WindowEvents.Destroy, 12);
+        pc.Turn();
+        Assert.Equal([("Pip_SourceClosed", "Window 12")], pc.Reports);
+    }
+
+    [Fact]
+    public void ALongTitleIsCutSoThatTheNotesLastWordsStayInSight()
+    {
+        var pc = new Pc { Titles = { [10] = "How to repair a phone screen - YouTube - Google Chrome" } };
+        pc.Host.Open(10);
+        pc.Raise(WindowEvents.Destroy, 10);
+        pc.Turn();
+
+        var title = pc.Reports.Single().Title!;
+        Assert.Equal("How to repair\u2026\u200E", title);
+    }
+
+    [Theory]
+    [InlineData("Notepad", "Notepad")]
+    [InlineData("Exactly 14 cha", "Exactly 14 cha")]
+    [InlineData("", "")]
+    // Whole characters only: a family of five code points, a flag and a letter with two marks are one each.
+    [InlineData("abcdefghijklm\U0001F468\u200D\U0001F469\u200D\U0001F467xyz", "abcdefghijklm\U0001F468\u200D\U0001F469\u200D\U0001F467\u2026\u200E")]
+    [InlineData("abcdefghijklm\U0001F1EE\U0001F1F6xyz", "abcdefghijklm\U0001F1EE\U0001F1F6\u2026\u200E")]
+    [InlineData("abcdefghijklme\u0301\u0323xyz", "abcdefghijklme\u0301\u0323\u2026\u200E")]
+    // The dots, or a bracket, stay with the title's own direction inside a note of the other one.
+    [InlineData("Report (final)", "Report (final)\u200E")]
+    [InlineData("(3) Inbox", "\u200E(3) Inbox")]
+    [InlineData("\u0645\u0631\u062D\u0628\u0627 (1)", "\u0645\u0631\u062D\u0628\u0627 (1)\u200F")]
+    public void ATitleInANote(string title, string shown) => Assert.Equal(shown, PipHost.Short(title));
 
     [Fact]
     public void AMinimizedOrHiddenSourceStaysPinnedAndSaysSo()
@@ -173,10 +219,10 @@ public class PipHostTests
         Assert.Empty(pc.Host.Items);
     }
 
-    private sealed class View(nint source, PipCorner corner) : IPipView
+    private sealed class View(nint source, PipCorner corner, string title) : IPipView
     {
         public nint Source => source;
-        public string Title => "Window " + source;
+        public string Title => title;
         public PipCorner Corner { get; private set; } = corner;
         public bool ClickThrough { get; set; }
         public int Alpha { get; set; } = 100;
@@ -197,6 +243,8 @@ public class PipHostTests
         internal bool RefuseHooks;
         private readonly Dictionary<nint, (uint First, uint Last, WindowEvents.Callback Callback)> _hooks = [];
         private Action? _pause;
+        private readonly List<Action> _waiting = [];
+        internal readonly Dictionary<nint, string> Titles = [];
         private nint _next;
 
         internal PipHost Host { get; }
@@ -227,8 +275,18 @@ public class PipHostTests
         public bool Exists(nint window) => !Gone.Contains(window);
         public bool Minimized(nint window) => Iconic.Contains(window);
         public bool Shown(nint window) => !Invisible.Contains(window);
-        public IPipView? Create(nint source, PipCorner corner) => Refused.Contains(source) ? null : new View(source, corner);
+        public IPipView? Create(nint source, PipCorner corner) => Refused.Contains(source) ? null
+            : new View(source, corner, Titles.GetValueOrDefault(source, "Window " + source));
         public void Report(string key, string? title) => Reports.Add((key, title));
+        public void Later(Action action) => _waiting.Add(action);
+
+        /// <summary>What was put off runs now.</summary>
+        internal void Turn()
+        {
+            var waiting = _waiting.ToArray();
+            _waiting.Clear();
+            foreach (var action in waiting) action();
+        }
 
         public IDisposable WatchPause(Action changed)
         {

@@ -32,6 +32,23 @@ public class PipGeometryTests
         }
     }
 
+    [Theory, MemberData(nameof(Displays))]
+    public void AfterADisplayChangeItIsInItsCornerUnlessThePersonDraggedIt(int x, int y, int width, int height, double scale)
+    {
+        var work = new Int32Rect(x, y, width, height);
+        var old = new Int32Rect(x + 50, y + 60, 200, 120);
+
+        Assert.Equal(PipGeometry.Place(work, PipCorner.TopRight, 360, 203, scale),
+            PipGeometry.After(old, work, PipCorner.TopRight, 360, 203, scale, dragged: false));
+        Assert.Equal(new Int32Rect(x + 50, y + 60, 360, 203), PipGeometry.After(old, work, PipCorner.TopRight, 360, 203, scale, dragged: true));
+
+        // Out past each edge: brought back to that edge, no further.
+        var out1 = new Int32Rect(x - 500, y - 500, 360, 203);
+        var out2 = new Int32Rect(x + width + 500, y + height + 500, 360, 203);
+        Assert.Equal(new Int32Rect(x, y, 360, 203), PipGeometry.After(out1, work, PipCorner.TopRight, 360, 203, scale, dragged: true));
+        Assert.Equal(new Int32Rect(x + width - 360, y + height - 203, 360, 203), PipGeometry.After(out2, work, PipCorner.TopRight, 360, 203, scale, dragged: true));
+    }
+
     [Fact]
     public void ATallPictureFitsTheHeightAndAThinStripKeepsAWindowOneCanClick()
     {

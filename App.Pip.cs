@@ -43,6 +43,8 @@ public partial class App
         public bool Paused => SessionPause.Paused;
         public void Report(string key, string? title) => Ui.ShowHud("IconPin", title is null ? UiText.Get(key) : UiText.Format(key, title));
 
+        public void Later(Action action) => app.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, action);
+
         public IDisposable WatchPause(Action changed)
         {
             void Later() => app.Dispatcher.BeginInvoke(changed); // raised on another thread

@@ -46,6 +46,14 @@ internal static class PipGeometry
     }
 
     /// <summary>
+    /// Where the window goes after its display or work area changed: back into its corner. One the person has dragged stays where it
+    /// is, brought inside the work area.
+    /// </summary>
+    internal static Int32Rect After(Int32Rect current, Int32Rect work, PipCorner corner, int width, int height, double scale, bool dragged) =>
+        dragged ? new(Math.Clamp(current.X, work.X, work.X + work.Width - width), Math.Clamp(current.Y, work.Y, work.Y + work.Height - height), width, height)
+            : Place(work, corner, width, height, scale);
+
+    /// <summary>
     /// The chosen screen area as shares of the window's rectangle, cut to what is visible of the window; null when less than
     /// 16 pixels either way are left. Shares stay right when the window moves, and for a program that Windows stretches.
     /// </summary>

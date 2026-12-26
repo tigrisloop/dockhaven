@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using System.Windows;
 
 namespace Dockhaven.Services;
@@ -34,6 +36,8 @@ internal interface IPipSystem
     /// <summary>A window showing <paramref name="source"/>, or null when Windows gives no picture of it.</summary>
     IPipView? Create(nint source, PipCorner corner);
     void Report(string key, string? title);
+    /// <summary>Runs it once what is already waiting has been handled.</summary>
+    void Later(Action action);
 }
 
 /// <summary>
@@ -46,8 +50,25 @@ internal sealed class PipHost(WindowEvents events, IPipSystem system)
 
     private readonly List<IPipView> _items = [];
     private readonly List<IDisposable> _listening = [];
+    private readonly List<string> _lost = []; // closed sources not told yet
 
     internal IReadOnlyList<IPipView> Items => _items;
+
+    private const int TitleLength = 14; // with the words after it, what the dock's one-line card holds
+
+    /// <summary>
+    /// A title short enough that the words after it stay in sight: cut by whole characters, so that no letter or emoji is broken.
+    /// A direction mark keeps its dots and brackets on their side in a note that reads the other way.
+    /// </summary>
+    internal static string Short(string title)
+    {
+        var whole = new StringInfo(title);
+        if (whole.LengthInTextElements > TitleLength) title = whole.SubstringByTextElements(0, TitleLength).TrimEnd() + "\u2026";
+        if (title.Length == 0) return title;
+        var first = title.EnumerateRunes().FirstOrDefault(Rune.IsLetter).Value;
+        var mark = first is >= 0x0590 and <= 0x08FF or >= 0xFB1D and <= 0xFDFF or >= 0xFE70 and <= 0xFEFF ? "\u200F" : "\u200E";
+        return (char.IsLetter(title[0]) ? "" : mark) + title + (char.IsLetterOrDigit(title[^1]) ? "" : mark);
+    }
 
     internal IPipView? Find(nint source) => _items.FirstOrDefault(view => view.Source == source);
 
@@ -160,7 +181,15 @@ internal sealed class PipHost(WindowEvents events, IPipSystem system)
 
     private void Lost(IPipView view)
     {
-        system.Report("Pip_SourceClosed", view.Title);
+        _lost.Add(Short(view.Title));
+        if (_lost.Count == 1) system.Later(TellLost);
         view.Close();
+    }
+
+    /// <summary>One note for all that closed together: a note replaces the one before it.</summary>
+    private void TellLost()
+    {
+        system.Report(_lost.Count == 1 ? "Pip_SourceClosed" : "Pip_SourcesClosed", string.Join(", ", _lost));
+        _lost.Clear();
     }
 }

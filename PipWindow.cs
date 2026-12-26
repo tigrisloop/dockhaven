@@ -29,12 +29,15 @@ internal sealed class PipWindow : Window, IPipView
     private (int Width, int Height) _shape; // the picture's size the window was last sized for
     private Rect? _area;
     private int _alpha = 100;
-    private bool _clickThrough, _closed;
+    private bool _clickThrough, _closed, _dragging, _queued;
 
     public nint Source { get; }
     public PipCorner Corner { get; private set; }
     public event Action? Gone;
     internal bool HasPicture => _thumbnail != 0;
+    /// <summary>The person has dragged it: a change of the display leaves it where it is.</summary>
+    internal bool Dragged;
+    internal Action<nint, Int32Rect> Mover = static (window, area) => Displays.Move(window, area);
     internal string Note => _note.Visibility == Visibility.Visible ? _note.Text : "";
 
     public bool ClickThrough
@@ -90,7 +93,7 @@ internal sealed class PipWindow : Window, IPipView
             fill(surface.ContextMenu);
         };
         Activated += (_, _) => surface.Focus();
-        MouseLeftButtonDown += (_, e) => { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); };
+        MouseLeftButtonDown += (_, e) => { if (e.ButtonState == MouseButtonState.Pressed) Drag(); };
         KeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
         SizeChanged += (_, _) => Draw();
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(Draw);
@@ -99,6 +102,7 @@ internal sealed class PipWindow : Window, IPipView
         {
             _handle = new WindowInteropHelper(this).Handle;
             SetWindowSubclass(_handle, KeepLayered, 1, 0);
+            HwndSource.FromHwnd(_handle)!.AddHook(Hear);
             Restyle();
         };
         Closed += (_, _) =>
@@ -130,9 +134,42 @@ internal sealed class PipWindow : Window, IPipView
     public void MoveTo(PipCorner corner)
     {
         Corner = corner;
+        Dragged = false;
         if (Work() is not { } area) return;
         var bounds = Displays.Bounds(_handle);
-        Displays.Move(_handle, PipGeometry.Place(area.Work, corner, bounds.Width, bounds.Height, area.Scale));
+        Mover(_handle, PipGeometry.Place(area.Work, corner, bounds.Width, bounds.Height, area.Scale));
+    }
+
+    /// <summary>A click moves nothing; only a picture that was really moved stops following its corner.</summary>
+    private void Drag()
+    {
+        var before = Displays.Bounds(_handle);
+        _dragging = true;
+        DragMove(); // returns when the button is let go
+        _dragging = false;
+        if (Displays.Bounds(_handle) != before) Dragged = true;
+    }
+
+    /// <summary>A display or its work area changed: looked at once the message and what else is waiting are handled.</summary>
+    private nint Hear(nint window, int message, nint wParam, nint lParam, ref bool handled)
+    {
+        var changed = message is 0x007E /* WM_DISPLAYCHANGE */ or 0x02E0 /* WM_DPICHANGED */
+            || message == 0x001A /* WM_SETTINGCHANGE */ && wParam == 0x002F /* SPI_SETWORKAREA */;
+        // Not during a drag: it crosses displays, and the picture is in the person's hand.
+        if (changed && !_queued && !_dragging)
+        {
+            _queued = true;
+            Dispatcher.BeginInvoke(Settle);
+        }
+        return 0;
+    }
+
+    private void Settle()
+    {
+        _queued = false;
+        if (_closed || _shape == default || Work() is not { } area) return;
+        var (width, height) = PipGeometry.Size(_shape.Width, _shape.Height, area.Work, area.Scale);
+        Mover(_handle, PipGeometry.After(Displays.Bounds(_handle), area.Work, Corner, width, height, area.Scale, Dragged));
     }
 
     private void Render()
@@ -174,7 +211,9 @@ internal sealed class PipWindow : Window, IPipView
         if (shape == _shape) return;
         _shape = shape;
         var (width, height) = PipGeometry.Size(shape.Width, shape.Height, area.Work, area.Scale);
-        Displays.Move(_handle, first ? PipGeometry.Place(area.Work, Corner, width, height, area.Scale)
+        // First onto that display, then the size: coming from a display with another scale, Windows resizes the window on the way.
+        if (first) Mover(_handle, new Int32Rect(area.Work.X + area.Work.Width / 2, area.Work.Y + area.Work.Height / 2, 1, 1));
+        Mover(_handle, first ? PipGeometry.Place(area.Work, Corner, width, height, area.Scale)
             : PipGeometry.Resize(Displays.Bounds(_handle), area.Work, width, height));
     }
 

@@ -17,6 +17,7 @@
   "Pip_Minimized": {"tr": "Pencere simge durumunda.", "en": "The window is minimized.", "ar": "النافذة مصغّرة."},
   "Pip_Hidden": {"tr": "Pencere gizli.", "en": "The window is hidden.", "ar": "النافذة مخفية."},
   "Pip_SourceClosed": {"tr": "“{0}” kapandı, küçük penceresi de kapatıldı.", "en": "“{0}” was closed, so its picture was closed too.", "ar": "أُغلقت «{0}»، فأُغلقت صورتها أيضًا."},
+  "Pip_SourcesClosed": {"tr": "Kapanan pencereler: {0}", "en": "Windows closed: {0}", "ar": "أُغلقت النوافذ: {0}"},
   "Pip_Limit": {"tr": "Aynı anda en fazla 4 pencere sabitlenebilir.", "en": "4 windows can be pinned at most.", "ar": "يمكن تثبيت 4 نوافذ كحد أقصى."},
   "Pip_Failed": {"tr": "Windows bu pencerenin görüntüsünü vermiyor.", "en": "Windows gives no picture of this window.", "ar": "لا يوفّر Windows صورة لهذه النافذة."},
   "Pip_None": {"tr": "Sabitlenmiş pencere yok.", "en": "No window is pinned.", "ar": "لا توجد نافذة مثبّتة."},

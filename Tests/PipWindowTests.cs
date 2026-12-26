@@ -82,6 +82,64 @@ public class PipWindowTests
     });
 
     [Fact]
+    public void ItIsMovedOntoItsDisplayBeforeItGetsItsSize() => OnPip((pip, handle) =>
+    {
+        var moves = Record(pip);
+
+        pip.Update(PipState.Live);
+
+        // Coming from a display with another scale, Windows resizes the window on the way: first there as a dot, then the size.
+        Assert.Equal(2, moves.Count);
+        Assert.Equal((1, 1), (moves[0].Width, moves[0].Height));
+        Assert.True(Displays.TryGetAreas(Displays.MonitorFromWindow(handle, 2), out _, out var work));
+        Assert.True(moves[0].X > work.X && moves[0].X < work.X + work.Width && moves[0].Y > work.Y && moves[0].Y < work.Y + work.Height, moves[0].ToString());
+        Assert.True(moves[1].Width > 1 && moves[1] == Displays.Bounds(handle), moves[1].ToString());
+    });
+
+    [Theory]
+    [InlineData(0x007E, 0)] // WM_DISPLAYCHANGE
+    [InlineData(0x001A, 0x002F)] // WM_SETTINGCHANGE, SPI_SETWORKAREA
+    public void AfterAChangeOfTheDisplayItIsBackInItsCorner(int message, int what) => OnPip((pip, handle) =>
+    {
+        pip.Update(PipState.Live);
+        Pump();
+        var corner = Displays.Bounds(handle);
+        Displays.Move(handle, new Int32Rect(corner.X / 3, corner.Y / 3, corner.Width / 2, corner.Height / 2)); // left as the old display had it
+        var moves = Record(pip);
+
+        for (var n = 0; n < 3; n++) SendMessage(handle, message, what, 0);
+        Assert.Empty(moves); // after the message, and after what WPF itself does with it
+        Pump();
+
+        Assert.Equal([corner], moves);
+        Assert.Equal(corner, Displays.Bounds(handle));
+    });
+
+    [Fact]
+    public void ADraggedOneStaysWhereItIsButNeverOutsideTheWorkArea() => OnPip((pip, handle) =>
+    {
+        pip.Update(PipState.Live);
+        Pump();
+        Assert.True(Displays.TryGetAreas(Displays.MonitorFromWindow(handle, 2), out _, out var work));
+        var size = Displays.Bounds(handle);
+        pip.Dragged = true;
+
+        var inside = new Int32Rect(work.X + 100, work.Y + 120, size.Width, size.Height);
+        Displays.Move(handle, inside);
+        SendMessage(handle, 0x007E, 0, 0);
+        Pump();
+        Assert.Equal(inside, Displays.Bounds(handle));
+
+        Displays.Move(handle, new Int32Rect(work.X + work.Width - 40, work.Y + 120, size.Width, size.Height));
+        SendMessage(handle, 0x007E, 0, 0);
+        Pump();
+        Assert.Equal(new Int32Rect(work.X + work.Width - size.Width, work.Y + 120, size.Width, size.Height), Displays.Bounds(handle));
+
+        pip.MoveTo(PipCorner.TopLeft); // a corner chosen from the menu: it follows the corner again
+        Assert.False(pip.Dragged);
+    });
+
+    [Fact]
     public void ClosingItSaysSoOnceAndLetsTheThumbnailGo() => OnPip((pip, handle) =>
     {
         var gone = 0;
@@ -138,6 +196,7 @@ public class PipWindowTests
         public IDisposable WatchPause(Action changed) => new System.IO.MemoryStream();
         public IPipView Create(nint source, PipCorner corner) => new View(source, corner);
         public void Report(string key, string? title) { }
+        public void Later(Action action) => action();
     }
 
     private sealed class View(nint source, PipCorner corner) : IPipView
@@ -152,6 +211,17 @@ public class PipWindowTests
         public void Update(PipState state) { }
         public void MoveTo(PipCorner to) { }
         public void Close() => Gone?.Invoke();
+    }
+
+    private static List<Int32Rect> Record(PipWindow pip)
+    {
+        var moves = new List<Int32Rect>();
+        pip.Mover = (window, area) =>
+        {
+            moves.Add(area);
+            Displays.Move(window, area);
+        };
+        return moves;
     }
 
     private static void OnPip(Action<PipWindow, nint> body) => Sta.Run(() =>
@@ -191,6 +261,7 @@ public class PipWindowTests
 
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(nint window, int attribute, ref int value, int size);
     [DllImport("user32.dll")] private static extern bool ShowWindow(nint window, int command);
+    [DllImport("user32.dll", EntryPoint = "SendMessageW")] private static extern nint SendMessage(nint window, int message, nint wParam, nint lParam);
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] private static extern nint GetWindowLongPtr(nint window, int index);
     [DllImport("user32.dll")] private static extern bool GetLayeredWindowAttributes(nint window, out uint key, out byte alpha, out uint flags);
 }
