@@ -1,0 +1,7 @@
+{
+  "UsageRankingSwitch": {"tr": "Sık kullandıklarımı önce göster", "en": "Show what I use most first", "ar": "إظهار الأكثر استخدامًا أولًا"},
+  "UsageRankingHelp": {"tr": "Hızlı Arama, Başlat menüsü ve uygulama ekranı için geçerlidir. Açtıklarınızın sayısı yalnızca bu bilgisayarda kalır, yedeğe girmez. Temizle, Dockhaven'ın kendi saydıklarını siler; Windows kendi sayımlarını tutmaya devam eder ve bunlar kalır. Kapalıyken hiçbir şey okunmaz veya yazılmaz.", "en": "For Quick Search, the Start menu and the app screen. The count of what you open stays on this PC and is never in a backup. Clear removes what Dockhaven counted; Windows keeps its own counts, and those stay. When off, nothing is read or written.", "ar": "يشمل البحث السريع وقائمة البدء وشاشة التطبيقات. يبقى عدد مرات ما تفتحه على هذا الكمبيوتر فقط ولا يدخل في النسخ الاحتياطية. زر المسح يحذف ما عدّه Dockhaven، أما Windows فيحتفظ بأعداده الخاصة وتبقى كما هي. عند الإيقاف لا يُقرأ أي شيء ولا يُكتب."},
+  "UsageRankingClear": {"tr": "Kullanım sayılarını temizle", "en": "Clear usage counts", "ar": "مسح أعداد الاستخدام"},
+  "UsageRankingCleared": {"tr": "Kullanım sayıları temizlendi.", "en": "Usage counts cleared.", "ar": "تم مسح أعداد الاستخدام."},
+  "UsageRankingClearFailed": {"tr": "Kullanım sayıları temizlenemedi.", "en": "The usage counts could not be cleared.", "ar": "تعذّر مسح أعداد الاستخدام."}
+}

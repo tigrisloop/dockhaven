@@ -13,5 +13,6 @@
   "QuietHotkey": true,
   "StandbyHotkey": true,
   "StandbyAuto": true,
-  "ScreenCorners": { "Enabled": true }
+  "ScreenCorners": { "Enabled": true },
+  "UsageRanking": {"Off": false}
 }

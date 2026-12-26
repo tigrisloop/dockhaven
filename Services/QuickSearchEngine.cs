@@ -11,9 +11,9 @@ internal sealed record SumResult(string Value) : QuickResult("math", Value);
 /// <summary>A web search. A <paramref name="Keyword"/> one ("yt lofi") is shown first, the plain one last.</summary>
 internal sealed record WebResult(string Id, string Title, string Detail, string Url, bool Keyword) : QuickResult(Id, Title);
 /// <summary>An action or an app. These share one list, ordered by <paramref name="Rank"/>: how well the name matches.</summary>
-internal abstract record MatchResult(string Id, string Title, int Rank) : QuickResult(Id, Title);
-internal sealed record ActionResult(QuickSearchActions.Entry Action, string Name, int Rank) : MatchResult("action:" + Action.Target, Name, Rank);
-internal sealed record AppResult(InstalledApp App, int Rank) : MatchResult("app:" + App.Id, App.Name, Rank);
+internal abstract record MatchResult(string Id, string Title, int Rank, double Use) : QuickResult(Id, Title);
+internal sealed record ActionResult(QuickSearchActions.Entry Action, string Name, int Rank, double Use = 0) : MatchResult("action:" + Action.Target, Name, Rank, Use);
+internal sealed record AppResult(InstalledApp App, int Rank, double Use = 0) : MatchResult("app:" + App.Id, App.Name, Rank, Use);
 internal sealed record FileResult(SearchWidget.Entry File) : QuickResult("file:" + File.Path, File.Name);
 
 /// <summary>What is known about one typed text: the rows, whether files are still being listed, and whether every source answered.</summary>
@@ -68,7 +68,7 @@ internal sealed class QuickSearchEngine(params IQuickSource[] sources)
     }
 
     /// <summary>
-    /// Sum, web keyword, then actions and apps by match, actions first, shorter names first; files in the rows that are left (a
+    /// Sum, web keyword, then actions and apps by match, the most used first, then actions first, shorter names first; files in the rows that are left (a
     /// link to an app that is shown is left out), and the plain web search always last.
     /// </summary>
     private static QuickSnapshot Merge(IEnumerable<(IReadOnlyList<QuickResult> Results, bool NotReady)> answers, bool complete)
@@ -77,7 +77,7 @@ internal sealed class QuickSearchEngine(params IQuickSource[] sources)
         var all = given.SelectMany(answer => answer.Results).ToList();
         var rows = all.OfType<SumResult>().Cast<QuickResult>()
             .Concat(all.OfType<WebResult>().Where(web => web.Keyword))
-            .Concat(all.OfType<MatchResult>().OrderBy(m => m.Rank).ThenBy(m => m is AppResult).ThenBy(m => m.Title.Length))
+            .Concat(all.OfType<MatchResult>().OrderBy(m => m.Rank).ThenByDescending(m => m.Use).ThenBy(m => m is AppResult).ThenBy(m => m.Title.Length))
             .Take(MaxResults - 1).ToList();
         var apps = rows.OfType<AppResult>().Select(app => app.Title).ToHashSet(StringComparer.OrdinalIgnoreCase);
         rows.AddRange(all.OfType<FileResult>().Where(f => !(f.File.IsApp && apps.Contains(f.File.Name))).Take(MaxResults - 1 - rows.Count));
@@ -124,30 +124,30 @@ internal sealed class WebSource(IReadOnlyList<WebKeyword> keywords) : IQuickSour
 }
 
 /// <summary>Windows pages and tools, commands, workspaces, plugins and Dockhaven's own pages: the best three.</summary>
-internal sealed class ActionSource : IQuickSource
+internal sealed class ActionSource(Func<IReadOnlyDictionary<string, double>>? scores = null) : IQuickSource
 {
     public IReadOnlyList<QuickResult> Find(string query, CancellationToken cancel) =>
     [
         .. QuickSearchActions.Find(query, CultureInfo.GetCultureInfo(UiText.ContentLanguage.IetfLanguageTag).CompareInfo)
-            .OrderBy(m => m.Rank).ThenBy(m => m.Title.Length).Take(3)
-            .Select(m => new ActionResult(m.Action, m.Title, m.Rank))
+            .Select(m => new ActionResult(m.Action, m.Title, m.Rank, scores?.Invoke().GetValueOrDefault(AppUsage.KeyOf(m.Action.Target)) ?? 0))
+            .OrderBy(m => m.Rank).ThenByDescending(m => m.Use).ThenBy(m => m.Title.Length).Take(3)
     ];
 }
 
 /// <summary>The installed apps: the best five.</summary>
-internal sealed class AppSource(Func<IReadOnlyList<InstalledApp>?> apps) : IQuickSource
+internal sealed class AppSource(Func<IReadOnlyList<InstalledApp>?> apps, Func<IReadOnlyDictionary<string, double>>? scores = null) : IQuickSource
 {
     public IReadOnlyList<QuickResult> Find(string query, CancellationToken cancel) =>
     [
         .. (apps() ?? [])
-            .Select(app => new AppResult(app, QuickSearchActions.NameRank(app.Name, query, CultureInfo.CurrentCulture.CompareInfo)))
+            .Select(app => new AppResult(app, QuickSearchActions.NameRank(app.Name, query, CultureInfo.CurrentCulture.CompareInfo), scores?.Invoke().GetValueOrDefault(app.Id) ?? 0))
             .Where(m => m.Rank != int.MaxValue)
-            .OrderBy(m => m.Rank).ThenBy(m => m.Title.Length).Take(5)
+            .OrderBy(m => m.Rank).ThenByDescending(m => m.Use).ThenBy(m => m.Title.Length).Take(5)
     ];
 }
 
 /// <summary>Start menu links and the files of the user's own folders.</summary>
-internal sealed class FileSource(Func<IReadOnlyList<SearchWidget.Entry>?> files) : IQuickSource
+internal sealed class FileSource(Func<IReadOnlyList<SearchWidget.Entry>?> files, Func<IReadOnlyDictionary<string, double>>? scores = null) : IQuickSource
 {
     public IReadOnlyList<QuickResult>? Find(string query, CancellationToken cancel)
     {
@@ -156,9 +156,10 @@ internal sealed class FileSource(Func<IReadOnlyList<SearchWidget.Entry>?> files)
         return
         [
             .. list.TakeWhile(_ => !cancel.IsCancellationRequested)
-                .Select(f => (File: f, At: compare.IndexOf(f.Name, query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace)))
-                .Where(m => m.At >= 0)
-                .OrderBy(m => m.File.IsApp ? 0 : 1).ThenBy(m => m.At == 0 ? 0 : 1).ThenBy(m => m.File.Name.Length)
+                .Select(f => (File: f, Rank: QuickSearchActions.NameRank(f.Name, query, compare)))
+                .Where(m => m.Rank != int.MaxValue)
+                .OrderBy(m => m.File.IsApp ? 0 : 1).ThenBy(m => m.Rank)
+                .ThenByDescending(m => scores?.Invoke().GetValueOrDefault(AppUsage.FileKey(m.File.Path)) ?? 0).ThenBy(m => m.File.Name.Length)
                 // More than there is room for: the engine still leaves out links to apps it shows.
                 .Take(QuickSearchEngine.MaxResults * 2)
                 .Select(m => new FileResult(m.File))
