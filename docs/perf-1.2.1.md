@@ -24,6 +24,23 @@ The usual run of the wave 1 build was over two limits: cold start 2.04 s with de
 
 Idle CPU is lower than in 1.2.0 in every run. With default settings the start was 0.1 s slower in both runs and memory higher in both; with all features neither was. 1.2.0 itself was slower on this day than on Dec 23 (1.44 s). To watch at the next measurement, after wave 3.
 
+## After wave 3 (2026-12-26)
+
+Both builds in turns, once in each order, 45 s warm-up, 20 s sample:
+
+| Build | Settings | Cold start | Private memory | Working set | CPU average | GDI objects |
+|---|---|---|---|---|---|---|
+| 1.2.0 | default | 1.82 / 1.82 s | 258 / 258 MB | 65 / 52 MB | 0.15 / 0.22% | 172 / 170 |
+| wave 3 | default | 1.86 / 1.88 s | 268 / 306 MB | 25 / 30 MB | 0.01 / 0.03% | 162 / 162 |
+| 1.2.0 | all features | 1.73 / 1.73 s | 258 / 261 MB | 53 / 57 MB | 0.12 / 0.20% | 166 / 180 |
+| wave 3 | all features | 1.78 / 1.75 s | 307 / 304 MB | 26 / 26 MB | 0.04 / 0.04% | 223 / 223 |
+
+Every number is inside the limits of `docs/baseline/budget.json` with the allowance of the probe (start 1.92 s, memory 320 MB,
+238 GDI objects with all features). The start is 0.02 to 0.06 s slower than 1.2.0. With all features on the dock holds about
+45 MB and 50 GDI objects more than 1.2.0; 1.2.0 ignores the switches of the new features, so this is what those features cost
+together (which one costs most was not measured). The own file name index is off in this run. To watch after wave 5: with all
+features there are about 13 MB and 15 GDI objects left to the limit.
+
 ## UI hang watchdog (fix 10)
 
 The one thing in the dock that polls. Every 250 ms a background thread queues one empty piece of work on the window

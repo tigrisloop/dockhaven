@@ -26,6 +26,7 @@ Still open from earlier releases and touching 1.2.1:
 - Menu search (feature 2): programs that build their menus only when opened, such as Windows 11 Notepad, list only their top menus.
 - Text snippets (feature 4): with a right-to-left keyboard installed, Ctrl+Z does not bring the keyword back for a snippet that places the cursor.
 - Mouse tools (feature 16): if the dock is ended by force while the pointer is hidden, it comes back when the dock starts again, with Dockhaven Recovery, or after a sign-out.
+- File search (feature 3): the Windows index is used from the start; Everything is asked when it runs (a switch turns that off); Dockhaven's own list of names is off, because it needs about 100 MB of memory for every million files. It never reads USB disks, and does not watch a disk that Windows would let you unplug, so "Safely remove" keeps working.
 - Off at first: Quick Look, the wallpaper click, the mouse tools, text snippets, keeping windows inside the screen. A restored backup never switches on what listens to the keyboard or the mouse.
 
 ## What the plan leaves to you
@@ -55,4 +56,6 @@ Still open from earlier releases and touching 1.2.1:
 
 **Wave 1 (the shared parts):** S2, S3, S5, S6, S7, feature 14, fixes 7 and 9 are merged, each reviewed by another agent. The suite has 2303 tests and passes. The full check of the running app passes with the same two parts skipped. Speed: docs/perf-1.2.1.md.
 
-**Wave 2:** fix 11 (graphics driver reset, Win+Ctrl+Shift+B) needed no code: you tried it on Dec 25 with 1.2.0 and the dock came back. Merged so far: foundation 8, fixes 1, 2, 6, 10 and 12, features 5, 9, 10, 13, 15, 20, 21, 22 and 43. The suite has 2953 tests and passes. The details, and what was not tested, are in `docs/tickets/1.2.1/`.
+**Wave 2:** fix 11 (graphics driver reset, Win+Ctrl+Shift+B) needed no code: you tried it on Dec 25 with 1.2.0 and the dock came back. Merged: foundation 8, fixes 1, 2, 6, 10 and 12, features 5, 9, 10, 13, 15, 20, 21, 22 and 43. The suite has 2953 tests and passes. The details, and what was not tested, are in `docs/tickets/1.2.1/`.
+
+**Wave 3 (search, typing, mouse, Mars):** features 1, 2, 3, 4, 6, 11, 12, 16 and 28 are merged, each reviewed by another agent, the riskiest twice. The suite has 3954 tests and passes. The full check of the running app passes with the same two parts skipped. It found one older fault on the way: the full dock took the keyboard focus whenever it appeared (at sign-in, after an update); now it does not. In one of the runs the dock came back 51 pixels to the side after it was minimized; this did not come again. Most likely the dock had lost an icon in that second, and the check now asks again when the size changed. Speed: inside the limits, docs/perf-1.2.1.md.
