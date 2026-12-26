@@ -98,6 +98,42 @@ public class HotCornerEngineTests
         Assert.Equal(Corner.None, engine.Left);
     }
 
+    [Fact]
+    public void AFiredCornerStaysSpentOverAPauseUntilThePointerLeavesIt()
+    {
+        var engine = new HotCornerEngine();
+        engine.Step(Corner.TopLeft, false, T0);
+        Assert.Equal(Corner.TopLeft, engine.Step(Corner.TopLeft, false, T0.AddSeconds(1))); // "lock", say
+        engine.Pause();
+        Assert.Equal(Corner.None, engine.Left);
+        // Unlocked without touching the mouse: the pointer is still in the corner.
+        Assert.Equal(Corner.None, engine.Step(Corner.TopLeft, false, T0.AddSeconds(60)));
+        Assert.Equal(Corner.None, engine.Step(Corner.TopLeft, false, T0.AddSeconds(62)));
+        engine.Step(Corner.None, false, T0.AddSeconds(63));
+        engine.Step(Corner.TopLeft, false, T0.AddSeconds(64));
+        Assert.Equal(Corner.TopLeft, engine.Step(Corner.TopLeft, false, T0.AddSeconds(65)));
+    }
+
+    [Fact]
+    public void APauseStartsAnUnfinishedHoldOver()
+    {
+        var engine = new HotCornerEngine { Delay = TimeSpan.FromMilliseconds(400) };
+        engine.Step(Corner.TopLeft, false, T0);
+        engine.Pause();
+        Assert.Equal(Corner.None, engine.Step(Corner.TopLeft, false, T0.AddSeconds(60)));
+        Assert.Equal(Corner.TopLeft, engine.Step(Corner.TopLeft, false, T0.AddSeconds(61)));
+    }
+
+    [Fact]
+    public void WithoutAnActionNothingRuns()
+    {
+        Assert.Null(HotCornerHost.Live(null));
+        Assert.Null(HotCornerHost.Live(new(false, TopLeft: "lock")));
+        Assert.Null(HotCornerHost.Live(new(true)));
+        Assert.Null(HotCornerHost.Live(new(true, BottomLeft: "format-disk")));
+        Assert.NotNull(HotCornerHost.Live(new(true, BottomRight: "lock")));
+    }
+
     [Theory]
     [InlineData(150, 150, true)]    // close to the corner that has an action
     [InlineData(960, 540, false)]

@@ -37,6 +37,16 @@ internal sealed class HotCornerEngine
     }
 
     /// <summary>
+    /// The session is locked or the display is off: a hold starts over. A corner that has fired stays spent, or a pointer that
+    /// rests in the "lock" corner would lock the PC again right after the unlock.
+    /// </summary>
+    public void Pause()
+    {
+        Left = Corner.None;
+        if (!_fired) _current = Corner.None;
+    }
+
+    /// <summary>
     /// One sample. <paramref name="blocked"/> is true while a full-screen app is in front or a mouse button is held (dragging);
     /// it resets the dwell so a drag that ends in a corner does not fire. A corner that has fired stays spent until the pointer
     /// leaves it, so a click in it does not arm it again. Returns the corner to run, or None.

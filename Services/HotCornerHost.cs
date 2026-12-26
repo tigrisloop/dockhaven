@@ -39,7 +39,7 @@ public sealed class HotCornerHost : IDisposable
 
     private void Sync(object? sender, EventArgs args)
     {
-        _settings = _preferences.Current.HotCorners is { Enabled: true } on ? on.Clean() : null;
+        _settings = Live(_preferences.Current.HotCorners);
         if (_settings is { } settings)
         {
             _engine.Delay = TimeSpan.FromMilliseconds(settings.DelayMs);
@@ -53,6 +53,11 @@ public sealed class HotCornerHost : IDisposable
         if (_tile is { } tile && (_settings is null || ActionOf(_settings, tile.Corner) != QuickNoteCorner.Action)) CloseTile();
     }
 
+    /// <summary>The cleaned settings while a corner can do something, else null: then no timer runs.</summary>
+    internal static HotCornerSettings? Live(HotCornerSettings? saved) =>
+        saved is { Enabled: true } && saved.Clean() is var clean
+        && (clean.TopLeft, clean.TopRight, clean.BottomLeft, clean.BottomRight) != ("none", "none", "none", "none") ? clean : null;
+
     internal static bool IsNear(HotCornerSettings settings, int x, int y, int left, int top, int right, int bottom) =>
         ActionOf(settings, HotCornerEngine.Hit(x, y, left, top, right, bottom, NearPixels)) != "none";
 
@@ -61,7 +66,7 @@ public sealed class HotCornerHost : IDisposable
         if (_settings is not { } settings) return;
         if (SessionPause.Paused)
         {
-            _engine.Step(Corner.None, true, DateTime.UtcNow);
+            _engine.Pause();
             CloseTile();
             Pace(Seldom);
             return;

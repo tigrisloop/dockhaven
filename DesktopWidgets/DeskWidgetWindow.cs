@@ -283,6 +283,8 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
         SetWindowLongPtr(Handle, GwlpHwndParent, 0);
         Topmost = true;
         note.Edit();
+        // Windows can refuse the focus (an open menu, say). Without it no "focus lost" ever comes, so the note must not stay on top.
+        if (GetForegroundWindow() != Handle) Topmost = false;
     }
 
     private void DropBack()
@@ -551,6 +553,8 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetForegroundWindow(nint window);
+    [DllImport("user32.dll")]
+    private static extern nint GetForegroundWindow();
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
     private static extern nint GetWindowLongPtr(nint window, int index);
