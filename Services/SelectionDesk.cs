@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Automation;
@@ -11,7 +11,7 @@ namespace Dockhaven.Services;
 /// <summary>This PC for <see cref="SelectionGrab"/>: the window in front, UI Automation, the keys and the clipboard. Make and dispose it on the window thread.</summary>
 internal sealed class WindowsSelectionDesk : ISelectionDesk, IClipboardApi
 {
-    private const ushort Control = 0x11, C = 0x43;
+    private const ushort Control = 0x11, C = 0x43, V = 0x56;
     private static readonly string[] Terminals =
         ["ConsoleWindowClass", "CASCADIA_HOSTING_WINDOW_CLASS", "PseudoConsoleWindow", "mintty", "VirtualConsoleClass", "PuTTY", "org.wezfurlong.wezterm"];
     private HwndSource? _owner; // the clipboard takes data only from a window
@@ -53,10 +53,16 @@ internal sealed class WindowsSelectionDesk : ISelectionDesk, IClipboardApi
 
     public bool IsKeyDown(int key) => key != 0 && GetAsyncKeyState(key) < 0;
 
-    public bool SendCopy()
+    public bool SendCopy() => SendWithControl(C);
+
+    public bool SendPaste() => SendWithControl(V);
+
+    public void Activate(nint window) => SetForegroundWindow(window);
+
+    private static bool SendWithControl(ushort key)
     {
-        WindowsStartKey.Input[] up = [WindowsStartKey.Key(C, WindowsStartKey.KeyUp), WindowsStartKey.Key(Control, WindowsStartKey.KeyUp)];
-        if (WindowsStartKey.Send([WindowsStartKey.Key(Control), WindowsStartKey.Key(C), .. up]) == 4) return true;
+        WindowsStartKey.Input[] up = [WindowsStartKey.Key(key, WindowsStartKey.KeyUp), WindowsStartKey.Key(Control, WindowsStartKey.KeyUp)];
+        if (WindowsStartKey.Send([WindowsStartKey.Key(Control), WindowsStartKey.Key(key), .. up]) == 4) return true;
         WindowsStartKey.Send(up); // never leave Ctrl held down
         return false;
     }
@@ -92,6 +98,8 @@ internal sealed class WindowsSelectionDesk : ISelectionDesk, IClipboardApi
 
     nint IClipboardApi.Get(uint format) => GetClipboardData(format);
 
+    uint IClipboardApi.Register(string name) => RegisterClipboardFormat(name);
+
     bool IClipboardApi.Empty() => EmptyClipboard();
 
     bool IClipboardApi.Set(uint format, nint handle) => SetClipboardData(format, handle) != 0;
@@ -99,6 +107,8 @@ internal sealed class WindowsSelectionDesk : ISelectionDesk, IClipboardApi
     public void Dispose() => _owner?.Dispose();
 
     [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern bool SetForegroundWindow(nint window);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern uint RegisterClipboardFormat(string name);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(nint window, StringBuilder name, int count);
     [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int key);
     [DllImport("user32.dll")] private static extern uint GetClipboardSequenceNumber();

@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Text;
 using Dockhaven.Services.Ai;
 
@@ -18,6 +18,7 @@ internal interface IClipboardApi
     IReadOnlyList<uint> Formats();
     string Name(uint format);
     nint Get(uint format);
+    uint Register(string name);
     bool Empty();
     bool Set(uint format, nint handle);
 }
@@ -31,6 +32,8 @@ internal interface ISelectionDesk : IDisposable
     Task<(string Text, bool Password)> ReadByAutomationAsync();
     bool IsKeyDown(int key);
     bool SendCopy();
+    void Activate(nint window);
+    bool SendPaste();
     IClipboardApi Clipboard { get; }
     Task DelayAsync(int milliseconds);
 }
@@ -105,6 +108,50 @@ internal static class SelectionGrab
         }
     }
 
+    /// <summary>
+    /// "Replace selection", only ever when the person asked for it: brings <paramref name="window"/> back, pastes
+    /// <paramref name="text"/> over what is selected there and puts the clipboard back. False when nothing was pasted.
+    /// Call on the window thread. <paramref name="triggerKey"/> is the key of the shortcut that asked, or 0 for a click.
+    /// </summary>
+    internal static async Task<bool> PasteAsync(nint window, string text, int triggerKey, ISelectionDesk desk)
+    {
+        text = text.Trim().ReplaceLineEndings("\r\n");
+        if (_busy || window == 0 || text.Length == 0) return false;
+        _busy = true;
+        try
+        {
+            // In a terminal every line of a paste can run as a command.
+            if (desk.IsElevated(window) || desk.IsTerminal(window)) return false;
+            // With the shortcut still down the program would get Ctrl+Alt+V.
+            int[] keys = [.. Modifiers, triggerKey];
+            if (!await UntilAsync(desk, 100, () => !keys.Any(desk.IsKeyDown))) return false;
+            desk.Activate(window);
+            if (!await UntilAsync(desk, 25, () => desk.ForegroundWindow() == window)) return false;
+
+            var clipboard = desk.Clipboard;
+            List<ClipboardCopy.Item>? saved = null;
+            if (!await UntilAsync(desk, 10, () => (saved = ClipboardCopy.Save(clipboard)) is not null)) return false;
+            var before = clipboard.Sequence;
+            _copying = true;
+            try
+            {
+                if (!ClipboardCopy.Restore(clipboard, ClipboardCopy.Unlisted(clipboard, text)) || !desk.SendPaste()) return false;
+                await desk.DelayAsync(500); // the program reads the clipboard when it gets to the keys
+                return true;
+            }
+            finally
+            {
+                if (clipboard.Sequence != before)
+                {
+                    await UntilAsync(desk, 50, () => ClipboardCopy.Restore(clipboard, saved!));
+                    _putBack = clipboard.Sequence;
+                }
+                _copying = false;
+            }
+        }
+        finally { _busy = false; }
+    }
+
     private static Selection Cut(string text)
     {
         var most = AskAi.MaxContextChars;
@@ -161,6 +208,10 @@ internal static class ClipboardCopy
         }
         finally { clipboard.Close(); }
     }
+
+    /// <summary>A text with the marks that keep it out of clipboard histories and the cloud clipboard (each of them zero).</summary>
+    internal static List<Item> Unlisted(IClipboardApi clipboard, string text) =>
+        [new(UnicodeText, Encoding.Unicode.GetBytes(text + "\0"), false), .. Marks.Select(name => new Item(clipboard.Register(name), new byte[4], true))];
 
     internal static bool Restore(IClipboardApi clipboard, List<Item> saved)
     {

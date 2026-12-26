@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Text;
 using Dockhaven.Services;
 using Dockhaven.Services.Ai;
@@ -34,6 +34,7 @@ public sealed class MarsSelectionTests
         public IReadOnlyList<uint> Formats() => Items.Select(i => i.Format).ToList();
         public string Name(uint format) => Names.GetValueOrDefault(format, "");
         public nint Get(uint format) => Items.FirstOrDefault(i => i.Format == format).Handle;
+        public uint Register(string name) => Names.First(n => n.Value == name).Key;
         public bool Empty() { Assert.True(_open); Clear(); return true; }
 
         public bool Set(uint format, nint handle)
@@ -67,6 +68,13 @@ public sealed class MarsSelectionTests
         public bool IsKeyDown(int key) => key == 0x20 && HeldPolls > 0;
         public bool SendCopy() { Copies++; KeyWasDownAtCopy = HeldPolls > 0; App?.Invoke(Board); return true; }
         public IClipboardApi Clipboard => Board;
+        public bool Stays;                   // the window cannot be brought to the front
+        public int Pastes;
+        public nint PastedInto;
+        public bool KeyWasDownAtPaste;
+        public List<(uint, string)> PasteSaw = [];
+        public void Activate(nint window) { if (!Stays) Window = window; }
+        public bool SendPaste() { Pastes++; PastedInto = Window; KeyWasDownAtPaste = HeldPolls > 0; PasteSaw = Board.Content(); return true; }
         public Task DelayAsync(int milliseconds) { Delays++; if (HeldPolls > 0) HeldPolls--; var pause = Pause; Pause = null; return pause?.Task ?? Task.CompletedTask; }
         public void Dispose() { }
     }
@@ -244,6 +252,8 @@ public sealed class MarsSelectionTests
         public Task<(string Text, bool Password)> ReadByAutomationAsync() => inner.ReadByAutomationAsync();
         public bool IsKeyDown(int key) => inner.IsKeyDown(key);
         public bool SendCopy() => inner.SendCopy();
+        public void Activate(nint window) => inner.Activate(window);
+        public bool SendPaste() => inner.SendPaste();
         public IClipboardApi Clipboard => inner.Clipboard;
         public Task DelayAsync(int milliseconds) { waited(); return Task.CompletedTask; }
         public void Dispose() { }
@@ -371,4 +381,51 @@ public sealed class MarsSelectionTests
     [DllImport("gdi32.dll")] private static extern nint CloseEnhMetaFile(nint context);
     [DllImport("gdi32.dll")] private static extern bool DeleteEnhMetaFile(nint metafile);
     [DllImport("gdi32.dll")] private static extern uint GetEnhMetaFileBits(nint metafile, uint size, byte[]? bits);
+
+    // "Replace selection": only when the person asks for it (the box), and never into a place where a paste could run something.
+
+    [Fact]
+    public async Task ReplacingPastesIntoTheWindowItWasReadFromAndPutsTheClipboardBack()
+    {
+        var desk = new FakeDesk { Window = 99, HeldPolls = 3 };
+        desk.Board.Put(UnicodeText, Text("mine"));
+        desk.Board.Put(Html, "<b>mine</b>"u8.ToArray());
+        var before = desk.Board.Content();
+
+        Assert.True(await SelectionGrab.PasteAsync(7, "  line one\nline two\n", 0x20, desk));
+
+        Assert.Equal((1, (nint)7, false), (desk.Pastes, desk.PastedInto, desk.KeyWasDownAtPaste));
+        Assert.Contains((UnicodeText, Convert.ToHexString(Text("line one\r\nline two"))), desk.PasteSaw);
+        // Kept out of clipboard histories and the cloud clipboard while it is there.
+        foreach (var mark in new[] { Exclude, History, Cloud }) Assert.Contains(desk.PasteSaw, item => item.Item1 == mark);
+        Assert.Equal(before, desk.Board.Content());
+        Assert.True(SelectionGrab.OwnsClipboard(desk.Board.Sequence)); // Dockhaven's history leaves both changes alone
+    }
+
+    [Theory]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(false, false, true)]
+    public async Task NothingIsPastedIntoATerminalAnElevatedWindowOrAWindowThatDoesNotComeToTheFront(bool elevated, bool terminal, bool stays)
+    {
+        var desk = new FakeDesk { Window = 99, Elevated = elevated, Terminal = terminal, Stays = stays };
+        desk.Board.Put(UnicodeText, Text("mine"));
+        var sequence = desk.Board.Sequence;
+
+        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk));
+
+        Assert.Equal((0, sequence), (desk.Pastes, desk.Board.Sequence));
+    }
+
+    [Fact]
+    public async Task NothingIsPastedWithoutAWindowOrAnAnswerOrWhileAKeyStaysDown()
+    {
+        var desk = new FakeDesk { HeldPolls = 1000 };
+
+        Assert.False(await SelectionGrab.PasteAsync(0, "answer", 0x20, desk));
+        Assert.False(await SelectionGrab.PasteAsync(7, "  \n", 0x20, desk));
+        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk));
+
+        Assert.Equal(0, desk.Pastes);
+    }
 }
