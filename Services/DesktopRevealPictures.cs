@@ -40,6 +40,12 @@ internal sealed class RevealPictures(Dispatcher dispatcher) : IRevealPictures
         DwmFlush(); // the pictures are on the screen before the windows move behind them
         _covered = null;
         covered();
+        // A window that was maximized has another invisible border now.
+        foreach (var (picture, from, _) in _sliding)
+        {
+            var frame = Displays.VisibleBounds(picture.Source);
+            picture.Aim(new Int32Rect(frame.X, frame.Y, from.Width, from.Height));
+        }
         _watch.Restart();
         CompositionTarget.Rendering += Frame;
     }
@@ -136,19 +142,7 @@ internal sealed class RevealPictures(Dispatcher dispatcher) : IRevealPictures
                 return null;
             }
 
-            var properties = new Thumbnail
-            {
-                Flags = 0x1 | 0x2 | 0x4 | 0x8 /* destination, source, opacity, visible */,
-                Destination = new() { Right = place.Width, Bottom = place.Height },
-                From = new()
-                {
-                    Left = place.X - bounds.X, Top = place.Y - bounds.Y,
-                    Right = place.X - bounds.X + place.Width, Bottom = place.Y - bounds.Y + place.Height
-                },
-                Opacity = 255,
-                Visible = true
-            };
-            DwmUpdateThumbnailProperties(picture._thumbnail, ref properties);
+            picture.Aim(place, bounds);
             picture.MoveTo(place);
             // Right above its window: below the dock, the taskbar and whatever else lies over that window. After an
             // always-on-top window it would become one itself.
@@ -157,6 +151,24 @@ internal sealed class RevealPictures(Dispatcher dispatcher) : IRevealPictures
             SetWindowPos(picture._window.Handle, onTop ? -1 /* HWND_TOPMOST */ : above, 0, 0, 0, 0, 0x0053 /* show; no move, size or activation */);
             return picture;
         }
+
+        /// <summary>Shows the part of the window that is at <paramref name="place"/> while the window is at <paramref name="bounds"/>.</summary>
+        private void Aim(Int32Rect place, Int32Rect bounds)
+        {
+            var (x, y) = (place.X - bounds.X, place.Y - bounds.Y);
+            var properties = new Thumbnail
+            {
+                Flags = 0x1 | 0x2 | 0x4 | 0x8 /* destination, source, opacity, visible */,
+                Destination = new() { Right = place.Width, Bottom = place.Height },
+                From = new() { Left = x, Top = y, Right = x + place.Width, Bottom = y + place.Height },
+                Opacity = 255,
+                Visible = true
+            };
+            DwmUpdateThumbnailProperties(_thumbnail, ref properties);
+        }
+
+        /// <summary>The window has moved: shows what was its visible frame again.</summary>
+        internal void Aim(Int32Rect frame) => Aim(frame, Displays.Bounds(Source));
 
         internal void MoveTo(Int32Rect place) =>
             SetWindowPos(_window.Handle, 0, place.X, place.Y, place.Width, place.Height, 0x0014 /* no z-order, no activation */);
