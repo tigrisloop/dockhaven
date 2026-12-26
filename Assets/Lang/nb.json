@@ -2106,5 +2106,9 @@
  "UsageRankingHelp": "For hurtigsøk, startmenyen og appskjermen. Antallet av det du åpner forblir på denne PC-en og er aldri i en sikkerhetskopi. Clear fjerner det som Dockhaven telte; Windows holder sine egne tellinger, og de blir værende. Når den er av, blir ingenting lest eller skrevet.",
  "UsageRankingClear": "Klare bruksteller",
  "UsageRankingCleared": "Brukstallene er slettet.",
- "UsageRankingClearFailed": "Brukstallene kunne ikke slettes."
+ "UsageRankingClearFailed": "Brukstallene kunne ikke slettes.",
+ "AttentionBounceSetting": "Sprett ikonet når en app blinker",
+ "AttentionBounceHelp": "Når en app blinker på oppgavelinjeknappen for å få oppmerksomheten din, spretter dock-ikonet en gang og får en prikk. Ikonet spretter ikke mens dokken er skjult, animasjoner er av eller batterispareren er på.",
+ "AttentionBounceUnavailable": "Windows lot ikke Dockhaven høre app-blink på denne PC-en.",
+ "AttentionBounceNeedsYou": "Trenger din oppmerksomhet"
 }

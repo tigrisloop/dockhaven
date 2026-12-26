@@ -2106,5 +2106,9 @@
  "UsageRankingHelp": "Per la ricerca rapida, il menu Start e la schermata dell'app. Il conteggio di ciò che apri rimane su questo PC e non è mai in un backup. Cancella rimuove ciò che contava Dockhaven; Windows mantiene i propri conteggi e quelli rimangono. Quando è spento, non viene letto o scritto nulla.",
  "UsageRankingClear": "Cancella i conteggi di utilizzo",
  "UsageRankingCleared": "Conteggi di utilizzo cancellati.",
- "UsageRankingClearFailed": "Non è stato possibile cancellare i conteggi di utilizzo."
+ "UsageRankingClearFailed": "Non è stato possibile cancellare i conteggi di utilizzo.",
+ "AttentionBounceSetting": "Fai rimbalzare l'icona quando un'app lampeggia",
+ "AttentionBounceHelp": "Quando un'app fa lampeggiare il pulsante sulla barra delle applicazioni per attirare la tua attenzione, l'icona del dock rimbalza una volta e ottiene un punto. L'icona non rimbalza mentre il dock è nascosto, le animazioni sono disattivate o il risparmio energetico è attivo.",
+ "AttentionBounceUnavailable": "Windows non ha consentito a Dockhaven di sentire i flash delle app su questo PC.",
+ "AttentionBounceNeedsYou": "Ha bisogno della tua attenzione"
 }

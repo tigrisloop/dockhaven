@@ -1921,7 +1921,11 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["UsageRankingHelp"] = "For Quick Search, the Start menu and the app screen. The count of what you open stays on this PC and is never in a backup. Clear removes what Dockhaven counted; Windows keeps its own counts, and those stay. When off, nothing is read or written.",
             ["UsageRankingClear"] = "Clear usage counts",
             ["UsageRankingCleared"] = "Usage counts cleared.",
-            ["UsageRankingClearFailed"] = "The usage counts could not be cleared."
+            ["UsageRankingClearFailed"] = "The usage counts could not be cleared.",
+            ["AttentionBounceSetting"] = "Bounce the icon when an app flashes",
+            ["AttentionBounceHelp"] = "When an app flashes its taskbar button to get your attention, its dock icon bounces once and gets a dot. The icon does not bounce while the dock is hidden, animations are off or the battery saver is on.",
+            ["AttentionBounceUnavailable"] = "Windows did not let Dockhaven hear app flashes on this PC.",
+            ["AttentionBounceNeedsYou"] = "Needs your attention"
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

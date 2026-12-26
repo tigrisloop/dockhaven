@@ -2107,5 +2107,9 @@
  "UsageRankingHelp": "Para Pesquisa Rápida, o menu Iniciar e a tela do aplicativo. A contagem do que você abre permanece neste PC e nunca está em um backup. Clear remove o que Dockhaven contou; O Windows mantém suas próprias contagens e elas permanecem. Quando desligado, nada é lido ou escrito.",
  "UsageRankingClear": "Limpar contagens de uso",
  "UsageRankingCleared": "Contagens de uso apagadas.",
- "UsageRankingClearFailed": "As contagens de uso não puderam ser apagadas."
+ "UsageRankingClearFailed": "As contagens de uso não puderam ser apagadas.",
+ "AttentionBounceSetting": "Salte o ícone quando um aplicativo pisca",
+ "AttentionBounceHelp": "Quando um aplicativo pisca o botão da barra de tarefas para chamar sua atenção, o ícone do dock salta uma vez e ganha um ponto. O ícone não salta enquanto o dock está oculto, as animações estão desativadas ou a economia de bateria está ativada.",
+ "AttentionBounceUnavailable": "O Windows não permitiu que Dockhaven ouvisse flashes de aplicativos neste PC.",
+ "AttentionBounceNeedsYou": "Precisa de sua atenção"
 }

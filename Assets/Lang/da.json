@@ -2106,5 +2106,9 @@
  "UsageRankingHelp": "For hurtig søgning, startmenuen og appskærmen. Antallet af, hvad du åbner, forbliver på denne pc og er aldrig i en sikkerhedskopi. Ryd fjerner det Dockhaven talte; Windows holder sine egne tæller, og de bliver. Når den er slukket, bliver der ikke læst eller skrevet noget.",
  "UsageRankingClear": "Klare brug tæller",
  "UsageRankingCleared": "Brugstællinger er ryddet.",
- "UsageRankingClearFailed": "Brugstællingerne kunne ikke ryddes."
+ "UsageRankingClearFailed": "Brugstællingerne kunne ikke ryddes.",
+ "AttentionBounceSetting": "Bounce ikonet, når en app blinker",
+ "AttentionBounceHelp": "Når en app blinker på sin proceslinjeknap for at få din opmærksomhed, hopper dens dockikon én gang og får en prik. Ikonet hopper ikke, mens docken er skjult, animationer er slået fra, eller batterispareren er slået til.",
+ "AttentionBounceUnavailable": "Windows lod ikke Dockhaven høre app-blink på denne pc.",
+ "AttentionBounceNeedsYou": "Har brug for din opmærksomhed"
 }

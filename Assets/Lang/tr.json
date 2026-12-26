@@ -2101,5 +2101,9 @@
   "UsageRankingHelp": "Hızlı Arama, Başlat menüsü ve uygulama ekranı için geçerlidir. Açtıklarınızın sayısı yalnızca bu bilgisayarda kalır, yedeğe girmez. Temizle, Dockhaven'ın kendi saydıklarını siler; Windows kendi sayımlarını tutmaya devam eder ve bunlar kalır. Kapalıyken hiçbir şey okunmaz veya yazılmaz.",
   "UsageRankingClear": "Kullanım sayılarını temizle",
   "UsageRankingCleared": "Kullanım sayıları temizlendi.",
-  "UsageRankingClearFailed": "Kullanım sayıları temizlenemedi."
+  "UsageRankingClearFailed": "Kullanım sayıları temizlenemedi.",
+  "AttentionBounceSetting": "Uygulama yanıp sönünce simgesi zıplasın",
+  "AttentionBounceHelp": "Bir uygulama dikkatinizi istemek için görev çubuğunda yanıp söndüğünde, dock simgesi bir kez zıplar ve bir nokta alır. Dock gizliyken, animasyonlar kapalıyken veya pil tasarrufu açıkken simge zıplamaz.",
+  "AttentionBounceUnavailable": "Windows, Dockhaven'ın bu bilgisayarda uygulamaların yanıp sönmesini duymasına izin vermedi.",
+  "AttentionBounceNeedsYou": "Dikkatinizi istiyor"
 }

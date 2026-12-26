@@ -2120,5 +2120,9 @@
  "UsageRankingHelp": "Greitai paieškai – meniu Pradėti ir programos ekrane. Atidarytų dalykų skaičius lieka šiame kompiuteryje ir niekada nėra atsarginėje kopijoje. Clear pašalina tai, kas Dockhaven suskaičiuota; „Windows“ laikosi savo skaičiavimų, o jie išlieka. Išjungus nieko neskaitoma ir nerašoma.",
  "UsageRankingClear": "Aiškūs naudojimo skaičiai",
  "UsageRankingCleared": "Naudojimo skaičiai išvalyti.",
- "UsageRankingClearFailed": "Nepavyko išvalyti naudojimo skaičių."
+ "UsageRankingClearFailed": "Nepavyko išvalyti naudojimo skaičių.",
+ "AttentionBounceSetting": "Blykčioja programai piktograma",
+ "AttentionBounceHelp": "Kai programa mirksi užduočių juostos mygtuku, kad atkreiptų jūsų dėmesį, jos doko piktograma vieną kartą atšoks ir bus rodomas taškas. Piktograma nešokinėja, kai dokas paslėptas, animacija išjungta arba akumuliatoriaus tausojimo priemonė įjungta.",
+ "AttentionBounceUnavailable": "„Windows“ neleido Dockhaven išgirsti programėlių blyksnių šiame kompiuteryje.",
+ "AttentionBounceNeedsYou": "Reikia jūsų dėmesio"
 }

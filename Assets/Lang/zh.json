@@ -2094,5 +2094,9 @@
  "UsageRankingHelp": "对于快速搜索、开始菜单和应用程序屏幕。您打开的内容计数保留在这台电脑上，并且永远不会备份。清除删除 Dockhaven 计数的内容； Windows 会保留自己的计数，并且这些计数会保留下来。关闭时，不会读取或写入任何内容。",
  "UsageRankingClear": "清除使用计数",
  "UsageRankingCleared": "使用计数已清除。",
- "UsageRankingClearFailed": "无法清除使用计数。"
+ "UsageRankingClearFailed": "无法清除使用计数。",
+ "AttentionBounceSetting": "当应用程序闪烁时弹起图标",
+ "AttentionBounceHelp": "当应用程序闪烁其任务栏按钮以引起您的注意时，其停靠栏图标会弹起一次并出现一个点。当扩展坞隐藏、动画关闭或省电模式打开时，图标不会弹起。",
+ "AttentionBounceUnavailable": "Windows 不允许 Dockhaven 在这台电脑上听到应用程序闪烁的声音。",
+ "AttentionBounceNeedsYou": "需要你的关注"
 }

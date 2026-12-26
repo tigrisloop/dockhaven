@@ -2120,5 +2120,9 @@
  "UsageRankingHelp": "Pro Rychlé vyhledávání, nabídku Start a obrazovku aplikace. Počet toho, co otevřete, zůstává v tomto počítači a nikdy není v záloze. Clear odstraní to, co Dockhaven počítalo; Windows si ponechává své vlastní počty a ty zůstávají. Když je vypnuto, nic se nečte ani nezapisuje.",
  "UsageRankingClear": "Jasné počty využití",
  "UsageRankingCleared": "Počty využití byly vymazány.",
- "UsageRankingClearFailed": "Počty využití nelze vymazat."
+ "UsageRankingClearFailed": "Počty využití nelze vymazat.",
+ "AttentionBounceSetting": "Odrazit ikonu, když aplikace bliká",
+ "AttentionBounceHelp": "Když aplikace zabliká tlačítkem na hlavním panelu, aby upoutala vaši pozornost, její ikona doku jednou poskočí a zobrazí se tečka. Ikona neposkakuje, když je dok skrytý, animace jsou vypnuté nebo je zapnutý spořič baterie.",
+ "AttentionBounceUnavailable": "Systém Windows neumožnil Dockhaven slyšet záblesky aplikací na tomto počítači.",
+ "AttentionBounceNeedsYou": "Vyžaduje vaši pozornost"
 }

@@ -2107,5 +2107,9 @@
  "UsageRankingHelp": "Para la búsqueda rápida, el menú Inicio y la pantalla de la aplicación. El recuento de lo que abres permanece en esta PC y nunca está en una copia de seguridad. Borrar elimina lo que Dockhaven contó; Windows lleva sus propios recuentos, y esos se quedan. Cuando está apagado, no se lee ni se escribe nada.",
  "UsageRankingClear": "Borrar recuentos de uso",
  "UsageRankingCleared": "Se borraron los recuentos de uso.",
- "UsageRankingClearFailed": "No se pudieron borrar los recuentos de uso."
+ "UsageRankingClearFailed": "No se pudieron borrar los recuentos de uso.",
+ "AttentionBounceSetting": "Rebota el ícono cuando una aplicación parpadea",
+ "AttentionBounceHelp": "Cuando una aplicación muestra su botón de la barra de tareas para llamar su atención, el ícono de su base rebota una vez y obtiene un punto. El ícono no rebota mientras la base está oculta, las animaciones están desactivadas o el ahorro de batería está activado.",
+ "AttentionBounceUnavailable": "Windows no permitió que Dockhaven escuchara los flashes de las aplicaciones en esta PC.",
+ "AttentionBounceNeedsYou": "Necesita tu atención"
 }

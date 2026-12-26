@@ -2107,5 +2107,9 @@
  "UsageRankingHelp": "Für die Schnellsuche das Startmenü und den App-Bildschirm. Die Anzahl der von Ihnen geöffneten Dateien bleibt auf diesem PC und wird nie in einem Backup gespeichert. Clear entfernt, was Dockhaven gezählt hat; Windows behält seine eigenen Zählungen bei, und diese bleiben bestehen. Im ausgeschalteten Zustand wird nichts gelesen oder geschrieben.",
  "UsageRankingClear": "Klare Nutzung zählt",
  "UsageRankingCleared": "Nutzungszählungen gelöscht.",
- "UsageRankingClearFailed": "Die Nutzungszählungen konnten nicht gelöscht werden."
+ "UsageRankingClearFailed": "Die Nutzungszählungen konnten nicht gelöscht werden.",
+ "AttentionBounceSetting": "Lassen Sie das Symbol springen, wenn eine App blinkt",
+ "AttentionBounceHelp": "Wenn die Taskleistenschaltfläche einer App blinkt, um Ihre Aufmerksamkeit zu erregen, springt das Dock-Symbol einmal und erhält einen Punkt. Das Symbol springt nicht, wenn das Dock ausgeblendet ist, die Animationen deaktiviert sind oder der Energiesparmodus aktiviert ist.",
+ "AttentionBounceUnavailable": "Windows ließ Dockhaven App-Flashs auf diesem PC nicht hören.",
+ "AttentionBounceNeedsYou": "Braucht Ihre Aufmerksamkeit"
 }

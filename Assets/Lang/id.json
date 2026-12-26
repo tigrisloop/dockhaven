@@ -2094,5 +2094,9 @@
  "UsageRankingHelp": "Untuk Pencarian Cepat, menu Mulai dan layar aplikasi. Jumlah data yang Anda buka tetap ada di PC ini dan tidak pernah ada dalam cadangan. Clear menghapus apa yang Dockhaven hitung; Windows terus menghitungnya, dan itu tetap ada. Saat mati, tidak ada yang dibaca atau ditulis.",
  "UsageRankingClear": "Hapus jumlah penggunaan",
  "UsageRankingCleared": "Jumlah penggunaan dihapus.",
- "UsageRankingClearFailed": "Jumlah penggunaan tidak dapat dihapus."
+ "UsageRankingClearFailed": "Jumlah penggunaan tidak dapat dihapus.",
+ "AttentionBounceSetting": "Pantulkan ikon saat aplikasi berkedip",
+ "AttentionBounceHelp": "Saat aplikasi mengedipkan tombol bilah tugas untuk menarik perhatian Anda, ikon doknya akan memantul satu kali dan mendapat titik. Ikon tidak memantul saat dok disembunyikan, animasi mati, atau penghemat baterai aktif.",
+ "AttentionBounceUnavailable": "Windows tidak membiarkan Dockhaven mendengar aplikasi berkedip pada PC ini.",
+ "AttentionBounceNeedsYou": "Membutuhkan perhatian Anda"
 }

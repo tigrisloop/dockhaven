@@ -2106,5 +2106,9 @@
  "UsageRankingHelp": "Pikahakua varten Käynnistä-valikko ja sovellusnäyttö. Avaamiesi kohteiden määrä pysyy tässä tietokoneessa, eikä se ole koskaan varmuuskopiossa. Clear poistaa mitä Dockhaven laski; Windows pitää omat arvonsa, ja ne pysyvät. Kun se on pois päältä, mitään ei lueta tai kirjoiteta.",
  "UsageRankingClear": "Selkeät käyttömäärät",
  "UsageRankingCleared": "Käyttömäärät tyhjennetty.",
- "UsageRankingClearFailed": "Käyttömääriä ei voitu tyhjentää."
+ "UsageRankingClearFailed": "Käyttömääriä ei voitu tyhjentää.",
+ "AttentionBounceSetting": "Pomppaa kuvaketta, kun sovellus vilkkuu",
+ "AttentionBounceHelp": "Kun sovellus vilkuttaa tehtäväpalkin painiketta kiinnittääkseen huomiosi, sen telakointikuvake pomppii kerran ja saa pisteen. Kuvake ei heilu, kun telakka on piilotettu, animaatiot ovat pois päältä tai virransäästö on päällä.",
+ "AttentionBounceUnavailable": "Windows ei antanut Dockhaven kuulla sovellusten välähdyksiä tässä tietokoneessa.",
+ "AttentionBounceNeedsYou": "Tarvitsee huomiotasi"
 }

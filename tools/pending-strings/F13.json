@@ -1,6 +1,0 @@
-{
-  "AttentionBounceSetting": {"tr": "Uygulama yanıp sönünce simgesi zıplasın", "en": "Bounce the icon when an app flashes", "ar": "اقفز بالأيقونة عندما يومض التطبيق"},
-  "AttentionBounceHelp": {"tr": "Bir uygulama dikkatinizi istemek için görev çubuğunda yanıp söndüğünde, dock simgesi bir kez zıplar ve bir nokta alır. Dock gizliyken, animasyonlar kapalıyken veya pil tasarrufu açıkken simge zıplamaz.", "en": "When an app flashes its taskbar button to get your attention, its dock icon bounces once and gets a dot. The icon does not bounce while the dock is hidden, animations are off or the battery saver is on.", "ar": "عندما يومض زر تطبيق على شريط المهام ليلفت انتباهك، تقفز أيقونته في الـ Dock مرة واحدة وتظهر عليها نقطة. لا تقفز الأيقونة عندما يكون الـ Dock مخفيًا أو الحركات متوقفة أو موفر البطارية قيد التشغيل."},
-  "AttentionBounceUnavailable": {"tr": "Windows, Dockhaven'ın bu bilgisayarda uygulamaların yanıp sönmesini duymasına izin vermedi.", "en": "Windows did not let Dockhaven hear app flashes on this PC.", "ar": "لم يسمح Windows لـ Dockhaven برصد وميض التطبيقات على هذا الكمبيوتر."},
-  "AttentionBounceNeedsYou": {"tr": "Dikkatinizi istiyor", "en": "Needs your attention", "ar": "يحتاج إلى انتباهك"}
-}

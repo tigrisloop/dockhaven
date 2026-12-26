@@ -2120,5 +2120,9 @@
  "UsageRankingHelp": "Za brzo pretraživanje, izbornik Start i zaslon aplikacije. Broj onoga što otvorite ostaje na ovom računalu i nikada nije u sigurnosnoj kopiji. Clear uklanja ono što je Dockhaven prebrojano; Windows vodi svoje račune, a oni ostaju. Kada je isključeno, ništa se ne čita niti piše.",
  "UsageRankingClear": "Brisanje brojača upotrebe",
  "UsageRankingCleared": "Brojevi korištenja izbrisani.",
- "UsageRankingClearFailed": "Nije moguće obrisati brojanje korištenja."
+ "UsageRankingClearFailed": "Nije moguće obrisati brojanje korištenja.",
+ "AttentionBounceSetting": "Odbijanje ikone kada aplikacija treperi",
+ "AttentionBounceHelp": "Kada neka aplikacija zatreperi gumb programske trake kako bi privukla vašu pozornost, njezina ikona doka jednom poskoči i dobije točku. Ikona ne poskakuje dok je dock skriven, animacije su isključene ili je uključena štednja baterije.",
+ "AttentionBounceUnavailable": "Windows nije dopustio Dockhaven da čuje treptanje aplikacije na ovom računalu.",
+ "AttentionBounceNeedsYou": "Treba vašu pažnju"
 }

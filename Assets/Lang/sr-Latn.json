@@ -2120,5 +2120,9 @@
  "UsageRankingHelp": "Za brzu pretragu, meni Start i ekran aplikacije. Broj onoga što otvorite ostaje na ovom računaru i nikada nije u rezervnoj kopiji. Clear uklanja ono što je Dockhaven izbrojano; Vindovs vodi svoje račune, a oni ostaju. Kada je isključen, ništa se ne čita i ne piše.",
  "UsageRankingClear": "Brisanje brojača korišćenja",
  "UsageRankingCleared": "Brojevi korišćenja su obrisani.",
- "UsageRankingClearFailed": "Brojevi korišćenja nisu mogli da se obrišu."
+ "UsageRankingClearFailed": "Brojevi korišćenja nisu mogli da se obrišu.",
+ "AttentionBounceSetting": "Odbijte ikonu kada aplikacija treperi",
+ "AttentionBounceHelp": "Kada aplikacija treperi dugme na traci zadataka da bi privukla vašu pažnju, njena ikona na priključnoj stanici odskoči jednom i dobije tačku. Ikona ne poskakuje dok je dok je skrivena, animacije su isključene ili je uključena ušteda baterije.",
+ "AttentionBounceUnavailable": "Vindovs nije dozvolio Dockhaven da čuje treptanje aplikacija na ovom računaru.",
+ "AttentionBounceNeedsYou": "Potrebna je vaša pažnja"
 }

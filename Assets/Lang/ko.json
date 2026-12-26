@@ -2093,5 +2093,9 @@
  "UsageRankingHelp": "빠른 검색의 경우 시작 메뉴와 앱 화면. 열어본 항목의 개수는 이 PC에 유지되며 백업되지 않습니다. Clear는 Dockhaven 계산된 것을 제거합니다. Windows는 자체 개수를 유지하며 그대로 유지됩니다. 꺼져 있으면 아무것도 읽거나 쓰지 않습니다.",
  "UsageRankingClear": "사용 횟수 지우기",
  "UsageRankingCleared": "사용 횟수가 삭제되었습니다.",
- "UsageRankingClearFailed": "사용 횟수를 삭제할 수 없습니다."
+ "UsageRankingClearFailed": "사용 횟수를 삭제할 수 없습니다.",
+ "AttentionBounceSetting": "앱이 깜박일 때 아이콘을 바운스합니다.",
+ "AttentionBounceHelp": "앱이 사용자의 주의를 끌기 위해 작업 표시줄 버튼을 깜박이면 해당 도크 아이콘이 한 번 튕기고 점이 표시됩니다. 도크가 숨겨져 있거나, 애니메이션이 꺼져 있거나, 배터리 절약 기능이 켜져 있는 동안에는 아이콘이 튀지 않습니다.",
+ "AttentionBounceUnavailable": "Windows에서는 Dockhaven 이 PC에서 앱 플래시가 들리는 것을 허용하지 않았습니다.",
+ "AttentionBounceNeedsYou": "주의가 필요합니다"
 }

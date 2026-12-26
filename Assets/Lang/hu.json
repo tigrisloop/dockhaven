@@ -2106,5 +2106,9 @@
  "UsageRankingHelp": "A Gyorskereséshez a Start menü és az alkalmazás képernyője. A megnyitott tartalmak száma ezen a számítógépen marad, és soha nem kerül mentésre. A Clear eltávolítja, amit Dockhaven számolt; A Windows megtartja a saját számításait, és azok maradnak. Kikapcsolt állapotban semmit sem olvasnak vagy írnak.",
  "UsageRankingClear": "Tiszta felhasználási számok",
  "UsageRankingCleared": "A használati számlák törölve.",
- "UsageRankingClearFailed": "A használati számokat nem lehetett törölni."
+ "UsageRankingClearFailed": "A használati számokat nem lehetett törölni.",
+ "AttentionBounceSetting": "Ugráljon az ikonra, amikor egy alkalmazás villog",
+ "AttentionBounceHelp": "Amikor egy alkalmazás felvillantja a tálca gombját, hogy felhívja a figyelmet, a dokkoló ikonja egyszer felugrik, és egy pontot kap. Az ikon nem ugrál, ha a dokkoló el van rejtve, az animációk ki vannak kapcsolva vagy az akkumulátorkímélő be van kapcsolva.",
+ "AttentionBounceUnavailable": "A Windows nem engedte, hogy Dockhaven meghallja az alkalmazások villogását ezen a számítógépen.",
+ "AttentionBounceNeedsYou": "Szüksége van a figyelmedre"
 }

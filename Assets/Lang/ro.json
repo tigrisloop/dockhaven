@@ -2120,5 +2120,9 @@
  "UsageRankingHelp": "Pentru căutare rapidă, meniul Start și ecranul aplicației. Numărul a ceea ce deschideți rămâne pe acest computer și nu este niciodată într-o copie de rezervă. Clear elimină ceea ce Dockhaven a contat; Windows își păstrează propriile numere, iar acestea rămân. Când este oprit, nimic nu este citit sau scris.",
  "UsageRankingClear": "Ștergeți numărul de utilizare",
  "UsageRankingCleared": "Numărul de utilizare a fost șters.",
- "UsageRankingClearFailed": "Numărul de utilizare nu a putut fi șters."
+ "UsageRankingClearFailed": "Numărul de utilizare nu a putut fi șters.",
+ "AttentionBounceSetting": "Apăsați pictograma atunci când o aplicație clipește",
+ "AttentionBounceHelp": "Când o aplicație afișează butonul din bara de activități pentru a vă atrage atenția, pictograma ei de andocare sare o dată și primește un punct. Pictograma nu sare în timp ce stația de andocare este ascunsă, animațiile sunt dezactivate sau economisirea bateriei este activată.",
+ "AttentionBounceUnavailable": "Windows nu a lăsat Dockhaven să audă intermitențe ale aplicației pe acest computer.",
+ "AttentionBounceNeedsYou": "Are nevoie de atenția ta"
 }

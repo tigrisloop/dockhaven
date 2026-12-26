@@ -2107,5 +2107,9 @@
  "UsageRankingHelp": "Pour la recherche rapide, le menu Démarrer et l'écran de l'application. Le nombre de ce que vous ouvrez reste sur ce PC et n'est jamais sauvegardé. Clear supprime ce que Dockhaven comptait ; Windows conserve ses propres comptes, et ceux-ci restent. Lorsqu'il est éteint, rien n'est lu ou écrit.",
  "UsageRankingClear": "Effacer les décomptes d'utilisation",
  "UsageRankingCleared": "Les comptes d'utilisation ont été effacés.",
- "UsageRankingClearFailed": "Les décomptes d'utilisation n'ont pas pu être effacés."
+ "UsageRankingClearFailed": "Les décomptes d'utilisation n'ont pas pu être effacés.",
+ "AttentionBounceSetting": "Faire rebondir l'icône lorsqu'une application clignote",
+ "AttentionBounceHelp": "Lorsqu'une application fait clignoter le bouton de sa barre des tâches pour attirer votre attention, son icône de dock rebondit une fois et reçoit un point. L'icône ne rebondit pas lorsque le dock est masqué, que les animations sont désactivées ou que l'économiseur de batterie est activé.",
+ "AttentionBounceUnavailable": "Windows n'a pas laissé Dockhaven entendre les flashs d'application sur ce PC.",
+ "AttentionBounceNeedsYou": "A besoin de votre attention"
 }

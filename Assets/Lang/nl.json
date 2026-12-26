@@ -2105,5 +2105,9 @@
  "UsageRankingHelp": "Voor Snel zoeken: het Startmenu en het app-scherm. De telling van wat u opent, blijft op deze pc staan ​​en staat nooit in een back-up. Clear verwijdert wat Dockhaven telde; Windows houdt zijn eigen tellingen bij, en die blijven. Wanneer uitgeschakeld, wordt er niets gelezen of geschreven.",
  "UsageRankingClear": "Duidelijke gebruiksaantallen",
  "UsageRankingCleared": "Gebruikstellingen gewist.",
- "UsageRankingClearFailed": "De gebruikstellingen konden niet worden gewist."
+ "UsageRankingClearFailed": "De gebruikstellingen konden niet worden gewist.",
+ "AttentionBounceSetting": "Laat het pictogram stuiteren wanneer een app knippert",
+ "AttentionBounceHelp": "Wanneer een app met de taakbalkknop knippert om uw aandacht te trekken, stuitert het dockpictogram één keer en krijgt het een punt. Het pictogram stuitert niet terwijl het dock verborgen is, de animaties zijn uitgeschakeld of de batterijbesparing is ingeschakeld.",
+ "AttentionBounceUnavailable": "Windows liet Dockhaven geen app-flitsen horen op deze pc.",
+ "AttentionBounceNeedsYou": "Heeft uw aandacht nodig"
 }

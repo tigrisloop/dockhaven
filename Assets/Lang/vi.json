@@ -2106,5 +2106,9 @@
  "UsageRankingHelp": "Đối với Tìm kiếm nhanh, menu Bắt đầu và màn hình ứng dụng. Số lượng nội dung bạn mở vẫn còn trên PC này và không bao giờ có trong bản sao lưu. Xóa sẽ xóa những gì Dockhaven được tính; Windows giữ số lượng riêng của nó và số lượng đó sẽ được giữ nguyên. Khi tắt, không có gì được đọc hoặc viết.",
  "UsageRankingClear": "Xóa số lần sử dụng",
  "UsageRankingCleared": "Đã xóa số lượng sử dụng.",
- "UsageRankingClearFailed": "Không thể xóa số lượng sử dụng."
+ "UsageRankingClearFailed": "Không thể xóa số lượng sử dụng.",
+ "AttentionBounceSetting": "Trả lại biểu tượng khi ứng dụng nhấp nháy",
+ "AttentionBounceHelp": "Khi một ứng dụng nhấp nháy nút trên thanh tác vụ để thu hút sự chú ý của bạn, biểu tượng dock của ứng dụng đó sẽ nảy lên một lần và có một dấu chấm. Biểu tượng không nảy khi thanh dock bị ẩn, hình động tắt hoặc trình tiết kiệm pin được bật.",
+ "AttentionBounceUnavailable": "Windows không cho Dockhaven nghe thấy tiếng nhấp nháy của ứng dụng trên PC này.",
+ "AttentionBounceNeedsYou": "Cần sự chú ý của bạn"
 }

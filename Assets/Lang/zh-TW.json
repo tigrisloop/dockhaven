@@ -2093,5 +2093,9 @@
  "UsageRankingHelp": "適用於快速搜尋、開始功能表和應用程式畫面。您打開的內容計數保留在這台電腦上，並且永遠不會備份。清除刪除 Dockhaven 計數的內容； Windows 會保留自己的計數，而這些計數會保留下來。關閉時，不會讀取或寫入任何內容。",
  "UsageRankingClear": "清除使用計數",
  "UsageRankingCleared": "使用計數已清除。",
- "UsageRankingClearFailed": "無法清除使用計數。"
+ "UsageRankingClearFailed": "無法清除使用計數。",
+ "AttentionBounceSetting": "當應用程式閃爍時彈起圖標",
+ "AttentionBounceHelp": "當應用程式閃爍其工作列按鈕以引起您的注意時，其停靠列圖示會彈起一次並出現一個點。當擴充座隱藏、動畫關閉或省電模式開啟時，圖示不會彈起。",
+ "AttentionBounceUnavailable": "Windows 不允許 Dockhaven 在這台電腦上聽到應用程式閃爍的聲音。",
+ "AttentionBounceNeedsYou": "需要你的關注"
 }
