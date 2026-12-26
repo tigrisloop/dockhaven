@@ -254,6 +254,7 @@ public partial class App : Application
         // Not needed to show the dock: start 10 seconds later so the first seconds are spent on the dock itself.
         AfterStartup(() => { MemorySaver.Start(Dispatcher); UsbStorage.StartWatching(Dispatcher); });
         StartAttentionBounce();
+        StartSlideBack();
         if (!Smoke)
         {
             UsbToast.Attach(() => FeaturePreferences.Current.WidgetOptions.NotificationBanners);
