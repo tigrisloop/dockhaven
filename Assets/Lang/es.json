@@ -2151,5 +2151,8 @@
  "CalcRatesFetching": "Obteniendo tipos de cambio...",
  "CalcRatesNone": "Aún no hay tipos de cambio: verifique la conexión a Internet",
  "CurrencyOwnRateHelp": "Se utiliza su propia tarifa en lugar de la diaria, por ejemplo cuando su tarifa de mercado difiere. Marcado \"tu tarifa\".",
- "CalcDays_one": "{0} dias"
+ "CalcDays_one": "{0} dias",
+ "QuickLookSetting": "Vista previa de archivos con espacio",
+ "QuickLookHelp": "En el Explorador de archivos o en el escritorio, seleccione un archivo y presione Espacio. Espacio o Esc cierra la vista previa. No se abre nada mientras cambias el nombre o escribes. Un archivo en una red o mantenido en línea solo se carga después de un clic.",
+ "QuickLookPeek": "PowerToys Peek usa Space en esta PC, por lo que Dockhaven se lo deja a Peek. Para utilizar esta vista previa, desactive Peek o su opción de tecla Espacio en PowerToys."
 }

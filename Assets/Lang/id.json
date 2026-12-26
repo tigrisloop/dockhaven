@@ -2137,5 +2137,8 @@
  "CalcRatesOffline": "Offline · tarif {0}",
  "CalcRatesFetching": "Mendapatkan nilai tukar…",
  "CalcRatesNone": "Belum ada nilai tukar: periksa koneksi internet",
- "CurrencyOwnRateHelp": "Kurs Anda sendiri yang digunakan, bukan kurs harian, misalnya saat kurs pasar Anda berbeda. Ditandai \"tarif Anda\"."
+ "CurrencyOwnRateHelp": "Kurs Anda sendiri yang digunakan, bukan kurs harian, misalnya saat kurs pasar Anda berbeda. Ditandai \"tarif Anda\".",
+ "QuickLookSetting": "Pratinjau file dengan Space",
+ "QuickLookHelp": "Di File Explorer atau di desktop, pilih file dan tekan Spasi. Spasi atau Esc menutup pratinjau. Tidak ada yang terbuka saat Anda mengganti nama atau mengetik. File di jaringan atau disimpan online hanya dimuat setelah satu klik.",
+ "QuickLookPeek": "PowerToys Peek menggunakan Space di PC ini, jadi Dockhaven menyerahkannya kepada Peek. Untuk menggunakan pratinjau ini, matikan opsi Peek atau tombol Spasi di PowerToys."
 }

@@ -2136,5 +2136,8 @@
  "CalcRatesOffline": "離線 · 率 {0}",
  "CalcRatesFetching": "獲取匯率...",
  "CalcRatesNone": "尚無匯率：檢查網路連接",
- "CurrencyOwnRateHelp": "例如，當您的市場匯率不同時，將使用您自己的匯率而不是每日匯率。標記為“您的費率”。"
+ "CurrencyOwnRateHelp": "例如，當您的市場匯率不同時，將使用您自己的匯率而不是每日匯率。標記為“您的費率”。",
+ "QuickLookSetting": "使用空格預覽文件",
+ "QuickLookHelp": "在檔案總管或桌面上，選擇一個檔案並按下空白鍵。空白鍵或 Esc 關閉預覽。當您重新命名或鍵入時，不會開啟任何內容。網路上的檔案或線上儲存的檔案僅在點擊後載入。",
+ "QuickLookPeek": "PowerToys Peek 在這台 PC 上使用 Space，因此 Dockhaven 將其留給 Peek。若要使用此預覽，請關閉 PowerToys 中的 Peek 或其空白鍵選項。"
 }

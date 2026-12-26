@@ -2151,5 +2151,8 @@
  "CalcRatesFetching": "Wechselkurse abrufen…",
  "CalcRatesNone": "Noch keine Wechselkurse: Überprüfen Sie die Internetverbindung",
  "CurrencyOwnRateHelp": "Anstelle des Tageskurses wird Ihr eigener Kurs verwendet, beispielsweise wenn Ihr Marktkurs abweicht. Mit „Ihr Tarif“ gekennzeichnet.",
- "CalcDays_one": "{0} Tage"
+ "CalcDays_one": "{0} Tage",
+ "QuickLookSetting": "Vorschau von Dateien mit Space",
+ "QuickLookHelp": "Wählen Sie im Datei-Explorer oder auf dem Desktop eine Datei aus und drücken Sie die Leertaste. Leertaste oder Esc schließen die Vorschau. Beim Umbenennen oder Eingeben wird nichts geöffnet. Eine Datei in einem Netzwerk oder online gehalten wird erst nach einem Klick geladen.",
+ "QuickLookPeek": "PowerToys Peek nutzt den Speicherplatz auf diesem PC, also überlässt Dockhaven ihn Peek. Um stattdessen diese Vorschau zu verwenden, deaktivieren Sie Peek oder die Leertaste-Option in PowerToys."
 }

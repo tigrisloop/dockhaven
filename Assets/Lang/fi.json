@@ -2150,5 +2150,8 @@
  "CalcRatesFetching": "Haetaan valuuttakursseja…",
  "CalcRatesNone": "Ei vielä valuuttakursseja: tarkista Internet-yhteys",
  "CurrencyOwnRateHelp": "Päivittäisen kurssin sijaan käytetään omaa kurssiasi esimerkiksi silloin, kun markkinakurssisi eroaa. Merkitty \"oma hinta\".",
- "CalcDays_one": "{0} päivää"
+ "CalcDays_one": "{0} päivää",
+ "QuickLookSetting": "Esikatsele tiedostoja Spacella",
+ "QuickLookHelp": "Valitse tiedosto Resurssienhallinnassa tai työpöydällä ja paina välilyöntiä. Välilyönti tai Esc sulkee esikatselun. Mikään ei avaudu, kun nimeät uudelleen tai kirjoitat. Verkossa oleva tai verkossa oleva tiedosto latautuu vasta napsautuksen jälkeen.",
+ "QuickLookPeek": "PowerToys Peek käyttää Spacea tällä PC:llä, joten Dockhaven jättää sen Peekille. Jos haluat käyttää tätä esikatselua, poista Peek tai sen välilyöntipainike käytöstä PowerToysissa."
 }

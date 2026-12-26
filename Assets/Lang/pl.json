@@ -2180,5 +2180,8 @@
  "CurrencyOwnRateHelp": "Zamiast stawki dziennej używana jest Twoja własna stawka, na przykład gdy Twój kurs rynkowy jest inny. Oznaczono „Twoja stawka”.",
  "CalcDays_one": "{0} dni",
  "CalcDays_few": "{0} dni",
- "CalcDays_many": "{0} dni"
+ "CalcDays_many": "{0} dni",
+ "QuickLookSetting": "Podgląd plików za pomocą Space",
+ "QuickLookHelp": "W Eksploratorze plików lub na pulpicie wybierz plik i naciśnij spację. Spacja lub Esc zamykają podgląd. Podczas zmiany nazwy lub pisania nic się nie otwiera. Plik w sieci lub przechowywany online ładuje się dopiero po kliknięciu.",
+ "QuickLookPeek": "PowerToys Peek wykorzystuje przestrzeń na tym komputerze, więc Dockhaven pozostawia ją Peekowi. Aby zamiast tego użyć tego podglądu, wyłącz opcję Peek lub klawisz spacji w PowerToys."
 }

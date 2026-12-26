@@ -2145,5 +2145,8 @@
   "CalcRatesOffline": "Çevrimdışı · {0} tarihli kurlar",
   "CalcRatesFetching": "Döviz kurları alınıyor…",
   "CalcRatesNone": "Henüz kur yok: internet bağlantısını denetleyin",
-  "CurrencyOwnRateHelp": "Günlük kurun yerine senin kurun kullanılır; örneğin piyasa kurun farklıysa. \"senin kurun\" olarak işaretlenir."
+  "CurrencyOwnRateHelp": "Günlük kurun yerine senin kurun kullanılır; örneğin piyasa kurun farklıysa. \"senin kurun\" olarak işaretlenir.",
+  "QuickLookSetting": "Dosyaları Boşluk tuşuyla önizle",
+  "QuickLookHelp": "Dosya Gezgini'nde veya masaüstünde bir dosya seçip Boşluk tuşuna basın. Boşluk veya Esc önizlemeyi kapatır. Ad değiştirirken veya yazarken hiçbir şey açılmaz. Ağdaki veya yalnızca çevrimiçi tutulan bir dosya, bir tıklamadan sonra yüklenir.",
+  "QuickLookPeek": "Bu bilgisayarda Boşluk tuşunu PowerToys Peek kullanıyor, bu yüzden Dockhaven o tuşu ona bırakır. Bunun yerine bu önizlemeyi kullanmak için PowerToys'ta Peek'i veya Boşluk tuşu seçeneğini kapatın."
 }

@@ -2150,5 +2150,8 @@
  "CalcRatesFetching": "Árfolyamok lekérése…",
  "CalcRatesNone": "Még nincsenek árfolyamok: ellenőrizze az internetkapcsolatot",
  "CurrencyOwnRateHelp": "A rendszer a saját árfolyamát használja a napi árfolyam helyett, például ha a piaci árfolyam eltér. Megjelölve \"az ön árfolyama\".",
- "CalcDays_one": "{0} nap"
+ "CalcDays_one": "{0} nap",
+ "QuickLookSetting": "Fájlok előnézete a Space segítségével",
+ "QuickLookHelp": "A Fájlkezelőben vagy az asztalon válasszon ki egy fájlt, és nyomja meg a Szóköz billentyűt. A szóköz vagy az Esc bezárja az előnézetet. Átnevezés vagy gépelés közben semmi sem nyílik meg. A hálózaton lévő vagy online tárolt fájl csak kattintás után töltődik be.",
+ "QuickLookPeek": "A PowerToys Peek a Space-t használja ezen a számítógépen, így Dockhaven a Peek-re hagyja. Ha inkább ezt az előnézetet szeretné használni, kapcsolja ki a Peek funkciót vagy a szóköz billentyűt a PowerToys alkalmazásban."
 }

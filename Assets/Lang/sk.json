@@ -2164,5 +2164,8 @@
  "CalcRatesNone": "Zatiaľ žiadne výmenné kurzy: skontrolujte internetové pripojenie",
  "CurrencyOwnRateHelp": "Namiesto denného kurzu sa použije váš vlastný kurz, napríklad keď sa váš trhový kurz líši. Označené ako „vaša sadzba“.",
  "CalcDays_one": "{0} deň",
- "CalcDays_few": "{0} dni"
+ "CalcDays_few": "{0} dni",
+ "QuickLookSetting": "Ukážka súborov pomocou priestoru",
+ "QuickLookHelp": "V Prieskumníkovi súborov alebo na pracovnej ploche vyberte súbor a stlačte medzerník. Medzerník alebo Esc zatvorí náhľad. Počas premenovania alebo písania sa nič neotvorí. Súbor v sieti alebo uložený online sa načíta iba po kliknutí.",
+ "QuickLookPeek": "PowerToys Peek využíva priestor na tomto počítači, takže Dockhaven to necháva na Peeka. Ak chcete namiesto toho použiť túto ukážku, vypnite možnosť Peek alebo jej medzerník v aplikácii PowerToys."
 }

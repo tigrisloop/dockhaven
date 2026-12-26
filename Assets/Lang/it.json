@@ -2150,5 +2150,8 @@
  "CalcRatesFetching": "Ottenere i tassi di cambio...",
  "CalcRatesNone": "Nessun tasso di cambio ancora: controlla la connessione internet",
  "CurrencyOwnRateHelp": "Viene utilizzata la tua tariffa anziché quella giornaliera, ad esempio quando la tariffa di mercato è diversa. Contrassegnato \"la tua tariffa\".",
- "CalcDays_one": "{0} giorni"
+ "CalcDays_one": "{0} giorni",
+ "QuickLookSetting": "Anteprima dei file con Space",
+ "QuickLookHelp": "In Esplora file o sul desktop, seleziona un file e premi Spazio. Spazio o Esc chiudono l'anteprima. Non si apre nulla mentre rinomini o digiti. Un file in rete o mantenuto online viene caricato solo dopo un clic.",
+ "QuickLookPeek": "PowerToys Peek utilizza lo spazio su questo PC, quindi Dockhaven lo lascia a Peek. Per utilizzare invece questa anteprima, disattiva Peek o la sua opzione tasto Spazio in PowerToys."
 }

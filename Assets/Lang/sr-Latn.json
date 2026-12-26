@@ -2165,5 +2165,8 @@
  "CalcRatesNone": "Još uvek nema kursa: proverite internet vezu",
  "CurrencyOwnRateHelp": "Vaš sopstveni kurs se koristi umesto dnevne, na primer kada se vaša tržišna stopa razlikuje. Označeno kao \"vaša stopa\".",
  "CalcDays_one": "{0} dana",
- "CalcDays_few": "{0} dana"
+ "CalcDays_few": "{0} dana",
+ "QuickLookSetting": "Pregledajte datoteke pomoću Space-a",
+ "QuickLookHelp": "U File Ekplorer-u ili na radnoj površini izaberite datoteku i pritisnite razmak. Razmak ili Esc zatvara pregled. Ništa se ne otvara dok preimenujete ili kucate. Datoteka na mreži ili na mreži učitava se samo nakon klika.",
+ "QuickLookPeek": "PoverTois Peek koristi prostor na ovom računaru, tako da Dockhaven to ostavlja Peek-u. Da biste umesto toga koristili ovaj pregled, isključite Peek ili njegovu opciju tastera za razmak u PoverTois-u."
 }
