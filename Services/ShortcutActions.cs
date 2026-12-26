@@ -9,6 +9,9 @@ internal sealed record ShortcutAction(string Id, Func<string> Title, KeyChord? D
     /// <summary>Works on the full dock only (it moves the keyboard or the widgets that only that dock has).</summary>
     internal bool FullDockOnly { get; init; }
 
+    /// <summary>A window command: its keys are not taken while PowerToys FancyZones runs and uses them too.</summary>
+    internal bool YieldsToFancyZones { get; init; }
+
     /// <summary>The switch on this row, where 1.2.0 had one.</summary>
     internal ShortcutSwitch? Switch { get; init; }
 }
@@ -73,6 +76,9 @@ internal static class ShortcutActions
             new("alttab", Text("HotkeysAltTab"), null, _ => AltTabSwitcher.OpenFromShortcut())
                 { Switch = new(Text("AltTabSetting"), s => s.AltTabSwitcher, (s, on) => s with { AltTabSwitcher = on }, false) }
         ]);
+        // The window commands: no keys until the person records some.
+        all.AddRange(WindowCommands.All.Select(command => new ShortcutAction(command.ShortcutId, () => command.Name, null,
+            _ => WindowCommands.Run(command.Id, WindowCommands.Target())) { YieldsToFancyZones = true }));
         return all;
     }
 

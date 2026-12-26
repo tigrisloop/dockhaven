@@ -238,6 +238,7 @@ internal sealed class ShortcutRecorderBox : StackPanel
         AutomationProperties.SetName(RecordButton, $"{_action.Title()}: {keys}");
         ResetButton.IsEnabled = row.Custom;
         Say(row.TakenBy is { } owner ? UiText.Format("HotkeysTakenBy", ShortcutActions.ById(owner)!.Title())
+            : row.Chord is not null && _host()?.LeftToFancyZones.Contains(_action.Id) == true ? UiText.Format("WindowCommands_FancyZonesKeys", keys)
             : row.Chord is not null && _host()?.Failed.Contains(_action.Id) == true ? UiText.Format("HotkeysNotRegistered", keys)
             : "");
     }
