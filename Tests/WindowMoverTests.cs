@@ -51,7 +51,11 @@ public sealed class WindowMoverTests : IDisposable
 
         public WindowPlace? Place(nint window) =>
             new(All[window].Traits.HasFlag(WindowTraits.Maximized), All[window].Bounds, All[window].Normal ?? All[window].Bounds);
-        public void Unmaximize(nint window) => All[window].Traits &= ~WindowTraits.Maximized;
+        public void Unmaximize(nint window)
+        {
+            All[window].Traits &= ~WindowTraits.Maximized;
+            if (All[window].Normal is { } normal) All[window].Bounds = normal; // Windows puts it back on its restore rectangle
+        }
 
         public bool SetBounds(nint window, Int32Rect bounds)
         {
@@ -72,6 +76,7 @@ public sealed class WindowMoverTests : IDisposable
             w.Bounds = place.Bounds;
             // Windows activates a window it maximizes.
             if (place.Maximized) { w.Traits |= WindowTraits.Maximized; Front = window; }
+            else w.Traits &= ~WindowTraits.Maximized;
             return true;
         }
 

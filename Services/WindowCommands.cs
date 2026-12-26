@@ -1,0 +1,183 @@
+using System.Windows;
+
+namespace Dockhaven.Services;
+
+internal enum WindowCommandId { LeftHalf, RightHalf, FirstThird, MiddleThird, LastThird, Centre, AlmostMaximize, NextDisplay, Restore, MaximizeAll, MinimizeOthers }
+
+internal static class WindowCommands
+{
+    /// <summary>
+    /// Where a sizing command puts the window on a display, from its work area alone: what the dock and the taskbar leave, in that
+    /// display's own pixels, so its scale is already in it. The thirds follow the long side: from the left, or from the top on a
+    /// portrait display.
+    /// </summary>
+    internal static Int32Rect Area(WindowCommandId id, Int32Rect work) => id switch
+    {
+        WindowCommandId.LeftHalf => Part(work, 0, 2, across: true),
+        WindowCommandId.RightHalf => Part(work, 1, 2, across: true),
+        WindowCommandId.FirstThird => Part(work, 0, 3, work.Width >= work.Height),
+        WindowCommandId.MiddleThird => Part(work, 1, 3, work.Width >= work.Height),
+        WindowCommandId.LastThird => Part(work, 2, 3, work.Width >= work.Height),
+        WindowCommandId.AlmostMaximize => Workspaces.Pixels(new("", X: 0.05, Y: 0.05, Width: 0.9, Height: 0.9), work),
+        _ => throw new ArgumentOutOfRangeException(nameof(id))
+    };
+
+    /// <summary>One of <paramref name="parts"/> equal parts, cut at whole pixels so neighbours meet without a gap or an overlap.</summary>
+    private static Int32Rect Part(Int32Rect work, int part, int parts, bool across)
+    {
+        var size = across ? work.Width : work.Height;
+        var from = (int)Math.Round((double)size * part / parts);
+        var to = (int)Math.Round((double)size * (part + 1) / parts);
+        var (start, length) = ((double)from / size, (double)(to - from) / size);
+        return Workspaces.Pixels(across ? new("", X: start, Width: length) : new("", Y: start, Height: length), work);
+    }
+
+    /// <summary>In the middle of the work area in its own size, made smaller only when it does not fit.</summary>
+    internal static Int32Rect Centred(Int32Rect window, Int32Rect work) => WindowPlacement.Fit(window, work, center: true);
+
+    /// <summary>The same share of another display's work area, so a half stays a half whatever the two sizes and scales are.</summary>
+    internal static Int32Rect Across(Int32Rect window, Int32Rect from, Int32Rect to) => Workspaces.Pixels(new("",
+        X: (double)(window.X - from.X) / from.Width, Y: (double)(window.Y - from.Y) / from.Height,
+        Width: (double)window.Width / from.Width, Height: (double)window.Height / from.Height), to);
+}
+
+/// <summary>
+/// Runs the window commands. A window moves through <see cref="WindowMover"/> as the person's own move, so no feature undoes it.
+/// Where a window was before the first command is kept here, in memory only: until it is restored, the window closes or Dockhaven ends.
+/// </summary>
+internal sealed class WindowCommandRunner(IWindowSystem windows, WindowMover mover, Func<IReadOnlyList<nint>> open,
+    Func<nint, int> style, Action<nint> minimize, Action<string, int> note)
+{
+    private const int ThickFrame = 0x00040000, MaximizeBox = 0x00010000, MinimizeBox = 0x00020000;
+    /// <summary>No command touches these.</summary>
+    private const WindowTraits LeftAlone = WindowTraits.Hidden | WindowTraits.Cloaked | WindowTraits.Minimized | WindowTraits.Parked
+        | WindowTraits.Own | WindowTraits.FullScreen;
+    /// <summary>After this long no further window of "all" is asked, so programs that answer slowly cannot hold the dock.</summary>
+    private const long Patience = 1500;
+
+    /// <summary>Per window: where it was before the first command (and that place's visible frame), and where the last one left it.</summary>
+    private readonly Dictionary<WindowId, (WindowPlace Before, Int32Rect Frame, WindowPlace Left)> _moved = [];
+
+    internal void Run(WindowCommandId id, nint window)
+    {
+        if (id == WindowCommandId.MaximizeAll) { MaximizeAll(window); return; }
+        if (window == 0 || windows.Identify(window) is not { } known) { note("WindowCommands_NoWindow", 0); return; }
+        if (id == WindowCommandId.MinimizeOthers) { MinimizeOthers(window); return; }
+        var traits = windows.Traits(window);
+        // Asked first: Windows lets nothing through to an elevated program, so it also looks as if it did not answer.
+        if (traits.HasFlag(WindowTraits.Elevated)) { note("WindowCommands_Elevated", 0); return; }
+        if ((traits & (LeftAlone | WindowTraits.Hung)) != 0) { note("WindowCommands_CannotMove", 0); return; }
+        var displays = windows.Screens();
+        if (displays.Length == 0) return;
+        var maximized = traits.HasFlag(WindowTraits.Maximized);
+        if (id == WindowCommandId.Restore) Restore(window, known, maximized, displays);
+        else Place(id, window, known, maximized, displays);
+        windows.Activate(window);
+    }
+
+    private void Place(WindowCommandId id, nint window, WindowId known, bool maximized, Display[] displays)
+    {
+        if (windows.Place(window) is not { } before || windows.Rects(window) is not { } rects) return;
+        var next = id == WindowCommandId.NextDisplay;
+        if (next && displays.Length < 2) { note("WindowCommands_OneDisplay", 0); return; }
+        var shown = On(rects.Frame, displays);
+        var fixedSize = (style(window) & ThickFrame) == 0;
+        // Where the window's own size is wanted, a maximized one is restored first.
+        var own = rects.Frame;
+        if (maximized && (next || fixedSize || id == WindowCommandId.Centre))
+        {
+            windows.Unmaximize(window);
+            if (windows.Rects(window) is not { } restored) return;
+            own = restored.Frame;
+        }
+        var target = next ? WindowCommands.Across(own, On(own, displays).Work, After(shown, displays).Work)
+            : id == WindowCommandId.Centre ? WindowCommands.Centred(own, shown.Work)
+            : WindowCommands.Area(id, shown.Work);
+        // A window of a fixed size is not stretched: it goes to the middle of the place, inside the work area.
+        if (fixedSize && id != WindowCommandId.Centre)
+            target = WindowPlacement.Fit(new(target.X + (target.Width - own.Width) / 2, target.Y + (target.Height - own.Height) / 2,
+                own.Width, own.Height), next ? After(shown, displays).Work : shown.Work, center: false);
+        var result = mover.Move(window, target, MoveSource.User);
+        if (next && maximized && windows.Place(window) is { } there) windows.PutBack(window, there with { Maximized = true });
+        if (result == MoveResult.Failed && windows.Place(window) == before) note("WindowCommands_CannotMove", 0);
+        Remember(window, known, before, rects.Frame);
+    }
+
+    private void Restore(nint window, WindowId known, bool maximized, Display[] displays)
+    {
+        var found = _moved.Remove(known, out var run);
+        if (found && run.Before.Maximized)
+        {
+            if (!maximized) windows.PutBack(window, run.Before);
+            return;
+        }
+        if (!found && !maximized) { note("WindowCommands_NothingToRestore", 0); return; }
+        if (maximized) windows.Unmaximize(window);
+        if (windows.Rects(window) is not { } now) return;
+        var target = found ? run.Frame : now.Frame;
+        // Out of maximized it lands inside the work area, never under a dock.
+        if (maximized) target = WindowPlacement.Fit(target, On(target, displays).Work, center: false);
+        else if (!WindowPlacement.VisibleOn(target, displays)) target = WindowPlacement.Fit(target, displays[0].Work, center: true);
+        mover.Move(window, target, MoveSource.User);
+    }
+
+    private void MaximizeAll(nint front)
+    {
+        Each(except: 0, LeftAlone | WindowTraits.Maximized, MaximizeBox, (window, known) =>
+        {
+            if (windows.Place(window) is { } before && windows.Rects(window) is { } rects
+                && windows.PutBack(window, before with { Maximized = true }))
+                Remember(window, known, before, rects.Frame);
+        });
+        if (front != 0) windows.Activate(front); // each window that is maximized comes to the front
+    }
+
+    private void MinimizeOthers(nint front)
+    {
+        Each(except: front, LeftAlone, MinimizeBox, (window, _) => minimize(window));
+        windows.Activate(front);
+    }
+
+    /// <summary>Every open window of another program that a command for all of them may touch. The elevated ones are told about once.</summary>
+    private void Each(nint except, WindowTraits skip, int button, Action<nint, WindowId> act)
+    {
+        var elevated = 0;
+        var since = Environment.TickCount64;
+        foreach (var window in open())
+        {
+            if (window == except || windows.Identify(window) is not { } known) continue;
+            var traits = windows.Traits(window);
+            if ((traits & skip) != 0) continue;
+            if (traits.HasFlag(WindowTraits.Elevated)) elevated++;
+            else if (!traits.HasFlag(WindowTraits.Hung) && (style(window) & button) != 0 && Environment.TickCount64 - since < Patience)
+                act(window, known);
+        }
+        if (elevated > 0) note("WindowCommands_SomeElevated", elevated);
+    }
+
+    private void Remember(nint window, WindowId known, WindowPlace before, Int32Rect frame)
+    {
+        if (windows.Place(window) is not { } left) return;
+        // Still where the last command left it: the run of commands goes on and its start stays. Moved by the person: a new start.
+        if (_moved.TryGetValue(known, out var run) && Same(run.Left, before)) (before, frame) = (run.Before, run.Frame);
+        else if (left == before) return;
+        foreach (var gone in _moved.Keys.Where(id => windows.Identify((nint)id.Handle) != id).ToArray()) _moved.Remove(gone);
+        _moved[known] = (before, frame, left);
+    }
+
+    private static bool Same(WindowPlace a, WindowPlace b) => a.Maximized == b.Maximized
+        && Math.Abs(a.Bounds.X - b.Bounds.X) <= 2 && Math.Abs(a.Bounds.Y - b.Bounds.Y) <= 2
+        && Math.Abs(a.Bounds.Width - b.Bounds.Width) <= 2 && Math.Abs(a.Bounds.Height - b.Bounds.Height) <= 2;
+
+    /// <summary>The display that shows the most of a window.</summary>
+    private static Display On(Int32Rect window, Display[] displays) => displays.MaxBy(display =>
+        (long)Math.Max(0, Math.Min(window.X + window.Width, display.Work.X + display.Work.Width) - Math.Max(window.X, display.Work.X))
+        * Math.Max(0, Math.Min(window.Y + window.Height, display.Work.Y + display.Work.Height) - Math.Max(window.Y, display.Work.Y)));
+
+    /// <summary>The display after this one, from left to right and round again.</summary>
+    private static Display After(Display current, Display[] displays)
+    {
+        var row = displays.OrderBy(display => display.Work.X).ThenBy(display => display.Work.Y).ToList();
+        return row[(row.FindIndex(display => display.Handle == current.Handle) + 1) % row.Count];
+    }
+}
