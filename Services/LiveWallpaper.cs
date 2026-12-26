@@ -154,6 +154,7 @@ internal static class LiveWallpaper
 
     public static void Apply(bool on, string? path)
     {
+        using var busy = UiWatchdog.Doing(UiWork.Wallpaper);
         // Picking another video or switching the wallpaper off and on counts as a new request: it resumes playback.
         if (_lastRequest is { } last && last != (on, path)) UserPaused = false;
         _lastRequest = (on, path);
@@ -559,6 +560,7 @@ internal static class LiveWallpaper
     /// <summary>Plays only while the wallpaper can be seen, and keeps the desktop window under the video.</summary>
     private static void Update()
     {
+        using var busy = UiWatchdog.Doing(UiWork.Wallpaper);
         if (_surfaces.Count == 0) return;
         if (!AllAttached()) PlaceAll(); // clicking the desktop or Explorer restarting can lift the desktop window above it
         else foreach (var surface in _surfaces) EnsureClickThrough(surface);

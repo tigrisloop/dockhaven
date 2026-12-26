@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 
 namespace Dockhaven.Services;
@@ -38,7 +39,8 @@ public static class AppLog
                 Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path)!);
                 var file = new FileInfo(Path);
                 if (file.Exists && file.Length > 512 * 1024) File.Move(Path, Path + ".old", overwrite: true);
-                File.AppendAllText(Path, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {message}{Environment.NewLine}");
+                // Invariant: the date goes into the issue draft, and a region with another calendar would write year 1448 or 2569.
+                File.AppendAllText(Path, string.Create(CultureInfo.InvariantCulture, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} ") + message + Environment.NewLine);
             }
         }
         catch

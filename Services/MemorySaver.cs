@@ -21,7 +21,9 @@ internal static class MemorySaver
         {
             _timer.Interval = TimeSpan.FromSeconds(60);
             // Never while you are typing or clicking: a compacting collection takes a few milliseconds.
-            if (IdleSeconds() >= 5) TrimNow();
+            if (IdleSeconds() < 5) return;
+            using var busy = UiWatchdog.Doing(UiWork.MemoryTrim);
+            TrimNow();
         };
         _timer.Start();
     }

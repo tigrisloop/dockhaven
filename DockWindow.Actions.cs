@@ -196,6 +196,7 @@ internal sealed partial class DockWindow
 
     private void Launch(string target)
     {
+        using var busy = UiWatchdog.Doing(UiWork.Launch);
         if (!ShortcutPolicy.Allowed(target)) return;
         try
         {
@@ -204,12 +205,14 @@ internal sealed partial class DockWindow
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
         {
+            using var box = UiWatchdog.Doing(UiWork.Unnoted); // it runs its own message loop: the launch is over
             MessageBox.Show(_app.T("Windows could not open this shortcut.", "تعذّر على Windows فتح هذا الاختصار."), "Dockhaven");
         }
     }
 
     internal void OpenStart(bool dockhaven = false)
     {
+        using var busy = UiWatchdog.Doing(UiWork.StartMenu);
         var settings = _app.FeaturePreferences.Current with { DockGlass = Prefs.Glass };
         if (App.OpensWindowsStart(settings, dockhaven))
         {

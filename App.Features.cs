@@ -153,6 +153,7 @@ public partial class App
 
     internal void ExitDock(string why, string askedBy)
     {
+        using var busy = UiWatchdog.Doing(UiWork.Exit);
         _exiting = true;
         if (_featureDock is { } dock)
         {

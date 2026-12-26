@@ -276,6 +276,7 @@ public partial class App : Application
                 _ = Dispatcher.InvokeAsync(FinishInnoMigrationAsync, DispatcherPriority.ApplicationIdle);
         }
         _cardErrors.Started = true;
+        if (!Smoke) Services.UiWatchdog.Start(Dispatcher); // last: the start itself is not watched
     }
 
     private static bool SignalMigrationReady(EventWaitHandle ready)
@@ -414,6 +415,7 @@ public partial class App : Application
 
     private void ApplyOptions()
     {
+        using var busy = UiWatchdog.Doing(UiWork.Options);
         SyncUpdateSchedule();
         SyncUsbToasts();
         if (_featureDock is null)
@@ -428,6 +430,7 @@ public partial class App : Application
     /// <summary>Opens Settings; with <paramref name="feature"/> (a <see cref="FeaturePage"/> id) at that feature's place.</summary>
     internal void ShowSettings(string? feature = null)
     {
+        using var busy = UiWatchdog.Doing(UiWork.Settings);
         // One settings window: the full one whenever the full dock is running.
         if (FeatureDock is { } dock) { dock.OpenFeatureSettings(feature); return; }
         if (_settings is null)
@@ -460,6 +463,7 @@ public partial class App : Application
 
     private void SyncDisplays()
     {
+        using var busy = UiWatchdog.Doing(UiWork.Docks);
         var displays = Displays.Read();
         SyncFeatureDock();
         var desired = Displays.Select(displays, Prefs.Screen);
@@ -493,6 +497,7 @@ public partial class App : Application
     /// <summary>WPF's own path, at the question and not at the end. The dock only takes it when <see cref="SessionEndWatch"/> found no window.</summary>
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
     {
+        using var busy = UiWatchdog.Doing(UiWork.Exit);
         _exiting = _sessionAsked = true;
         LogSessionEnd(e.ReasonSessionEnding);
         _featureDock?.RestoreWindowsTaskbar(); // first: Windows may end the program while the memo is still being written
@@ -502,6 +507,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        using var busy = UiWatchdog.Doing(UiWork.Exit);
         LogExit(e.ApplicationExitCode);
         Services.WindowMover.PutBackOnExit(_sessionOver || _sessionAsked);
         _sessionEnd?.Dispose();

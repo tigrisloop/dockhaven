@@ -23,3 +23,20 @@ The usual run of the wave 1 build was over two limits: cold start 2.04 s with de
 | wave 1 | all features | 1.72 / 1.80 s | 251 / 257 MB | 46 / 28 MB | 0.04 / 0.04% | 0.00 / 0.01% |
 
 Idle CPU is lower than in 1.2.0 in every run. With default settings the start was 0.1 s slower in both runs and memory higher in both; with all features neither was. 1.2.0 itself was slower on this day than on Dec 23 (1.44 s). To watch at the next measurement, after wave 3.
+
+## UI hang watchdog (fix 10)
+
+The one thing in the dock that polls. Every 250 ms a background thread queues one empty piece of work on the window
+thread; while the session is locked or the display is off the thread is asleep and nothing wakes it.
+
+Measured by `UiWatchdogTests.One_check_is_very_little_work` (20 000 checks in a tight loop, so a check at 4 a second,
+with cold caches, can cost more):
+
+| Per check | Measured |
+|---|---|
+| Watchdog thread | 7 to 13 us, 360 bytes allocated |
+| Until the window thread has answered | 36 to 56 us |
+
+Four checks a second are then about 0.2 ms of each second (0.02% of one core) and 5 MB of short-lived objects an hour,
+with four extra wake-ups a second on each of the two threads. The idle CPU of the running dock has not been measured
+with the watchdog in it: run `tools/perf-probe.ps1 -Compare`. If it got worse, raise `UiWatchdog.CheckMs`.

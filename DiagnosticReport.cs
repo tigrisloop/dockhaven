@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using Dockhaven.Services;
 using Dockhaven.Widgets;
 
 namespace Dockhaven;
@@ -37,12 +38,14 @@ internal static class DiagnosticReport
         return null;
     }
 
-    internal static string DraftBody(string? crash) =>
+    internal static string DraftBody(string? crash, string? hang = null) =>
         $"### What happened?\n\n\n### Steps to reproduce\n\n\n### Diagnostics\n- Dockhaven: {AboutWindow.Version}\n- Windows build: {Environment.OSVersion.Version.Build}"
-        + (crash is null ? "" : $"\n- Last captured crash code: {crash}");
+        + (crash is null ? "" : $"\n- Last captured crash code: {crash}")
+        + (hang is null ? "" : $"\n- Last UI hang: {hang}");
 
     internal static void Show(App app, Window? owner = null)
     {
+        var hang = UiWatchdog.LastHang(Path.Combine(App.DataDirectory, "app.log"));
         var panel = new StackPanel { Margin = new Thickness(20) };
         var window = new Window
         {
@@ -70,11 +73,11 @@ internal static class DiagnosticReport
         };
         var preview = new TextBox
         {
-            Text = DraftBody(null), IsReadOnly = true, AcceptsReturn = true, Height = 170,
+            Text = DraftBody(null, hang), IsReadOnly = true, AcceptsReturn = true, Height = 170,
             Margin = new Thickness(0, 12, 0, 12), VerticalScrollBarVisibility = ScrollBarVisibility.Auto
         };
         AutomationProperties.SetName(preview, app.T("GitHub issue draft", "مسودة بلاغ GitHub"));
-        include.Click += (_, _) => preview.Text = DraftBody(include.IsChecked == true ? ReadCrash(CrashPath) : null);
+        include.Click += (_, _) => preview.Text = DraftBody(include.IsChecked == true ? ReadCrash(CrashPath) : null, hang);
         consent.Click += (_, _) =>
         {
             try
@@ -90,14 +93,14 @@ internal static class DiagnosticReport
                     File.Delete(ConsentPath);
                     File.Delete(CrashPath);
                     include.IsChecked = include.IsEnabled = false;
-                    preview.Text = DraftBody(null);
+                    preview.Text = DraftBody(null, hang);
                 }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 consent.IsChecked = File.Exists(ConsentPath);
                 include.IsEnabled = consent.IsChecked == true && ReadCrash(CrashPath) is not null;
-                if (!include.IsEnabled) { include.IsChecked = false; preview.Text = DraftBody(null); }
+                if (!include.IsEnabled) { include.IsChecked = false; preview.Text = DraftBody(null, hang); }
                 MessageBox.Show(window, app.T("Could not update local diagnostics.", "تعذر تحديث إعدادات التشخيص المحلي."), window.Title);
             }
         };

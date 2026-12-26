@@ -21,6 +21,7 @@ public partial class MainWindow
     {
         if (_fullScreenDecorationsPaused == paused) return;
         _fullScreenDecorationsPaused = paused;
+        UiWatchdog.FullScreen = paused;
         LiveWallpaper.SetFullScreenPaused(paused);
         ApplyDockEffects();
         if (_dockGlassHooked) RefreshDockGlass();

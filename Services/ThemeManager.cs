@@ -42,6 +42,7 @@ public static class ThemeManager
     /// </summary>
     public static void Apply(AppTheme theme, double opacity = 0.9, string? style = null)
     {
+        using var busy = UiWatchdog.Doing(UiWork.Theme);
         var look = ThemeStyles.Find(style ?? _styleId);
         if (look.Id != ThemeStyles.Glass) theme = look.Base;
         CurrentTheme = theme;

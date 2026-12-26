@@ -463,6 +463,7 @@ public partial class MainWindow : Window
 
     private bool UpdateRunningApps(IReadOnlyList<TrackedWindow> windows, bool includesDesktopFilter = false)
     {
+        using var busy = UiWatchdog.Doing(UiWork.DockItems);
         if (!includesDesktopFilter) windows = DockWindows(windows);
         var pinnedPaths = _pinnedApps.Select(app => app.ExecutablePath)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -916,6 +917,7 @@ public partial class MainWindow : Window
 
     private void OpenStart(bool dockhaven)
     {
+        using var busy = UiWatchdog.Doing(UiWork.StartMenu);
         _previewCloseTimer.Stop();
         _thumbnailPreview.Hide();
         var settings = _preferences.Current;
@@ -1215,6 +1217,7 @@ public partial class MainWindow : Window
 
     private void OpenDockApp(DockApp app, bool toggleIfForeground = false, nint? foregroundAtPress = null, FrameworkElement? anchor = null)
     {
+        using var busy = UiWatchdog.Doing(UiWork.Launch);
         if (TryOpenShortcut(app, anchor)) return;
         var executablePath = app.ExecutablePath;
         var existingWindow = foregroundAtPress is { } pressedWindow
@@ -1360,6 +1363,7 @@ public partial class MainWindow : Window
 
     private void ShowPreviewFor(Button sender)
     {
+        using var busy = UiWatchdog.Doing(UiWork.WindowPreview);
         if (!_preferences.Current.PreviewsEnabled)
         {
             if (sender is Button button) ToolTipService.SetIsEnabled(button, true);
@@ -1911,6 +1915,7 @@ public partial class MainWindow : Window
 
     internal void OpenFeatureSettings(string? feature = null)
     {
+        using var busy = UiWatchdog.Doing(UiWork.Settings);
         if (_settingsWindow is null)
         {
             _settingsWindow = new SettingsWindow(_preferences) { DockApps = EditableDockApps };
@@ -1929,6 +1934,7 @@ public partial class MainWindow : Window
 
     private void Preferences_Changed(object? sender, EventArgs e)
     {
+        using var busy = UiWatchdog.Doing(UiWork.Options);
         Lyrics.Enabled = LyricsConsent.Allowed(_preferences.Current);
         PowerSaver.Configure(_preferences.Current.BatterySaver, _preferences.Current.BatterySaverAuto);
         DesktopWallpaper.Apply(_preferences.Current);
@@ -2382,6 +2388,7 @@ public partial class MainWindow : Window
             _windowTracker.WindowsChanged -= WindowTracker_WindowsChanged;
             _windowTracker.ForegroundWindowChanged -= WindowTracker_ForegroundWindowChanged;
             _windowTracker.ForegroundFullScreenChanged -= SetFullScreenDecorationsPaused;
+            UiWatchdog.FullScreen = false; // nobody tracks it any more
             _windowTracker.Dispose();
             _windowTracker = null;
         }

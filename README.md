@@ -226,7 +226,7 @@ The [release workflow](.github/workflows/release.yml) verifies the tag and updat
 ## Privacy and security
 
 - Settings live in `%LOCALAPPDATA%\Dockhaven`. There is **no telemetry** and no account.
-- Open **About → Report an issue** to preview a public GitHub issue draft with your Dockhaven version and Windows build. You can opt in to saving the last crash code locally and choose whether to include it in each draft. You submit the issue on GitHub.
+- Open **About → Report an issue** to preview a public GitHub issue draft with your Dockhaven version, your Windows build and, if the dock ever stopped answering, a fixed word for what it was doing and the date of that. You can opt in to saving the last crash code locally and choose whether to include it in each draft. You submit the issue on GitHub.
 - The optional **AI limits** widget is off until you allow it in Settings. When on, it only *reads* Claude Code's and OpenCode's local sign-in files and sends that key to its own provider. It never writes to those files.
 - Shared backups are treated as untrusted: restoring one drops scripts, network programs and command lines from shortcuts, and a backup you export leaves out your note text and calendar link.
 - Phone link only accepts connections from your local network, and files sent from a phone that look like programs get `.txt` added.
