@@ -457,7 +457,11 @@ internal sealed partial class DockWindow : Window
     {
         var action = DockClickActions.Resolve(_app.Prefs, button, Keyboard.Modifiers);
         return action != ClickAction.Normal && DockClickActions.Run(_app, action, pin.Target, null,
-            () => Windows(pin).Select(w => w.Handle).ToList(), message => GlassDialog.Confirm(Label(pin), message, UiText.Get("ClickOk"), UiText.Get("ClickOk"), defaultYes: true));
+            () => Windows(pin).Select(w => w.Handle).ToList(), message =>
+            {
+                using var box = UiWatchdog.Doing(UiWork.Unnoted); // it runs its own message loop: the launch is over
+                GlassDialog.Confirm(Label(pin), message, UiText.Get("ClickOk"), UiText.Get("ClickOk"), defaultYes: true);
+            });
     }
 
     private void InvokeApp(Pin pin)

@@ -370,6 +370,20 @@ public class UiWatchdogTests(ITestOutputHelper output)
         Assert.StartsWith($"using var busy = UiWatchdog.{label};", body);
     }
 
+    [Theory]
+    [InlineData(@"DockWindow.Actions.cs", "MessageBox.Show(_app.T(\"Windows could not open this shortcut.\"")]
+    [InlineData(@"DockWindow.cs", "GlassDialog.Confirm(Label(pin), message")]
+    public void A_box_of_the_launch_is_not_named_launch(string file, string box)
+    {
+        // The box runs its own message loop for as long as it is open: what blocks then is not the launch.
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "Dockhaven.csproj"))) root = Path.GetDirectoryName(root)!;
+        var source = File.ReadAllText(Path.Combine(root, file));
+        var at = source.IndexOf(box, StringComparison.Ordinal);
+        Assert.True(at >= 0, box + " is gone from " + file);
+        Assert.Contains("using var box = UiWatchdog.Doing(UiWork.Unnoted);", source[(at - 160)..at]);
+    }
+
     [Fact]
     public void One_check_is_very_little_work()
     {

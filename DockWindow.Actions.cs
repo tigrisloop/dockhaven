@@ -205,6 +205,7 @@ internal sealed partial class DockWindow
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
         {
+            using var box = UiWatchdog.Doing(UiWork.Unnoted); // it runs its own message loop: the launch is over
             MessageBox.Show(_app.T("Windows could not open this shortcut.", "تعذّر على Windows فتح هذا الاختصار."), "Dockhaven");
         }
     }
