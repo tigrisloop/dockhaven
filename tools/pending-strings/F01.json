@@ -158,5 +158,60 @@
     "tr": "Bağlantı açılmadı: güvenli ve herkese açık bir https adresi değil.",
     "en": "This link was not opened: it is not a safe public https address.",
     "ar": "لم يُفتح الرابط: ليس عنوان https عامًا وآمنًا."
+  },
+  "MarsIntro": {
+    "tr": "Herhangi bir yerde metin seçip Mars kısayoluna basın. Yalnızca o metin, yalnızca bir eylem seçtikten sonra, burada belirlediğiniz sağlayıcıya gönderilir. Bir sağlayıcı seçilene kadar kapalıdır.",
+    "en": "Select text anywhere and press the Mars shortcut. Only that text is sent, only after you pick an action, to the provider you choose here. Off until a provider is chosen.",
+    "ar": "حدّد نصًا في أي مكان واضغط اختصار Mars. لا يُرسل إلا ذلك النص، وبعد اختيارك إجراءً فقط، إلى المزوّد الذي تختاره هنا. الميزة متوقفة حتى تختار مزوّدًا."
+  },
+  "MarsOff": {
+    "tr": "Kapalı",
+    "en": "Off",
+    "ar": "متوقف"
+  },
+  "MarsLoadModels": {
+    "tr": "Modelleri listele",
+    "en": "Load the list of models",
+    "ar": "تحميل قائمة النماذج"
+  },
+  "MarsModels": {
+    "tr": "Bu sağlayıcının modelleri",
+    "en": "Models of this provider",
+    "ar": "نماذج هذا المزوّد"
+  },
+  "MarsLanguage": {
+    "tr": "Çeviri ve yanıt dili",
+    "en": "Language of translations and answers",
+    "ar": "لغة الترجمة والإجابات"
+  },
+  "MarsSameLanguage": {
+    "tr": "Dockhaven ile aynı",
+    "en": "Same as Dockhaven",
+    "ar": "نفس لغة Dockhaven"
+  },
+  "MarsKeys": {
+    "tr": "Kısayollar",
+    "en": "Shortcuts",
+    "ar": "الاختصارات"
+  },
+  "MarsCustom": {
+    "tr": "Kendi eylemleriniz",
+    "en": "Your own actions",
+    "ar": "إجراءاتك الخاصة"
+  },
+  "MarsCustomName": {
+    "tr": "{0}. eylemin adı",
+    "en": "Name of action {0}",
+    "ar": "اسم الإجراء {0}"
+  },
+  "MarsCustomPrompt": {
+    "tr": "{0}. eylem ne yapsın",
+    "en": "What action {0} should do",
+    "ar": "ما يفعله الإجراء {0}"
+  },
+  "MarsCredit": {
+    "tr": "Mars, Yasine8710’un Orbit programından uyarlanmıştır.",
+    "en": "Mars is adapted from Orbit by Yasine8710.",
+    "ar": "Mars مقتبس من برنامج Orbit من تطوير Yasine8710."
   }
 }
