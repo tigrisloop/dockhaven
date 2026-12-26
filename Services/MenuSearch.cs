@@ -43,15 +43,24 @@ internal static class MenuSearch
         return menu.Length > 0 || cancel.IsCancellationRequested ? menu : ReadAutomation(window, cancel);
     }
 
-    /// <summary>Runs a picked command: the window comes to the front first. Says so when the command is gone.</summary>
-    internal static void Run(MenuResult result)
+    /// <summary>Runs a picked command: the window comes to the front first. Says so when that cannot be done.</summary>
+    internal static void Run(MenuResult result) =>
+        Run(result, NativeWindowTracker.Activate, key => Ui.ShowHud("IconApps", UiText.Get(key)));
+
+    /// <summary>
+    /// Everything that touches the other program runs off the calling thread: bringing a window to the front waits for its
+    /// program, and one that stopped answering must not hold the dock. <paramref name="report"/> is called on the calling thread.
+    /// The right to change the window in front belongs to the process, so another of its threads has it too.
+    /// </summary>
+    internal static void Run(MenuResult result, Func<nint, bool> activate, Action<string> report)
     {
-        var activated = IsWindowEnabled(result.Window) && NativeWindowTracker.Activate(result.Window);
         var ui = Dispatcher.CurrentDispatcher;
+        var window = result.Window;
         Task.Run(() =>
         {
-            if (activated && result.Command.Run()) return;
-            ui.BeginInvoke(() => Ui.ShowHud("IconApps", UiText.Get("MenuSearchGone")));
+            if (!IsHungAppWindow(window) && IsWindowEnabled(window) && activate(window) && result.Command.Run()) return;
+            var why = IsHungAppWindow(window) ? "MenuSearchNotResponding" : "MenuSearchGone";
+            ui.BeginInvoke(() => report(why));
         });
     }
 
@@ -139,6 +148,7 @@ internal static class MenuSearch
         ex is ElementNotAvailableException or ElementNotEnabledException or InvalidOperationException or ArgumentException or COMException or TimeoutException;
 
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindowEnabled(nint window);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] internal static extern bool IsHungAppWindow(nint window);
 }
 
 /// <summary>
@@ -157,7 +167,7 @@ internal sealed class MenuSource(nint window, Func<nint, bool>? elevated = null)
         if (window == 0 || !IsWindow(window)) return [new MenuNote("MenuSearchNone")];
         // Windows keeps messages and UI Automation away from a program with more rights (UIPI).
         if ((elevated ?? NativeWindowTracker.IsElevated)(window)) return [new MenuNote("MenuSearchElevated")];
-        if (IsHungAppWindow(window)) return [new MenuNote("MenuSearchNotResponding")];
+        if (MenuSearch.IsHungAppWindow(window)) return [new MenuNote("MenuSearchNotResponding")];
         IReadOnlyList<AppCommand> commands;
         lock (_reading)
         {
@@ -196,5 +206,4 @@ internal sealed class MenuSource(nint window, Func<nint, bool>? elevated = null)
     }
 
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindow(nint window);
-    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsHungAppWindow(nint window);
 }

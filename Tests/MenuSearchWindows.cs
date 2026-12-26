@@ -87,7 +87,28 @@ internal sealed class MenuTarget : TestTarget
 
     internal nint Bar, File, Recent, Edit;
 
-    internal MenuTarget() : base(build: target => ((MenuTarget)target).Build()) { }
+    internal MenuTarget(bool visible = false) : base(visible, target => ((MenuTarget)target).Build()) { }
+
+    /// <summary>
+    /// Gives the window an owner that is never shown, as many business programs do with their main window. The screen becomes a
+    /// popup: Windows names the owner of no other kind of window as its root owner.
+    /// </summary>
+    internal nint OwnByAHiddenWindow()
+    {
+        nint owner = 0;
+        Do(() =>
+        {
+            owner = CreateWindowEx(0, "STATIC", "hidden main", 0x00CF0000, 0, 0, 10, 10, 0, 0, 0, 0);
+            SetWindowLongPtr(Handle, -8 /* GWLP_HWNDPARENT: the owner */, owner);
+            SetWindowLongPtr(Handle, -16 /* GWL_STYLE */, unchecked((nint)0x90CF0000) /* a shown popup with a title bar */);
+        });
+        return owner;
+    }
+
+    [DllImport("user32.dll", EntryPoint = "CreateWindowExW", CharSet = CharSet.Unicode)]
+    private static extern nint CreateWindowEx(int extended, string type, string text, int style, int x, int y, int width, int height,
+        nint parent, nint menu, nint instance, nint state);
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] private static extern nint SetWindowLongPtr(nint window, int index, nint value);
 
     private void Build()
     {

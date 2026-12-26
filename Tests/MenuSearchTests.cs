@@ -1,4 +1,8 @@
 using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Windows.Threading;
 using Dockhaven.Services;
 
 namespace Dockhaven.Tests;
@@ -89,6 +93,106 @@ public class MenuSearchTests
 
         Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5), clock.Elapsed.ToString());
     });
+
+    private static MenuResult Picked(nint window, Func<bool> run) => new(window, new AppCommand("Save", "File", "", run), 0);
+
+    [Fact]
+    public void RunningACommandNeverWaitsForTheProgram() => Sta.Run(() =>
+    {
+        using var target = new MenuTarget();
+        using var answers = new ManualResetEventSlim();
+        using var done = new ManualResetEventSlim();
+        target.Freeze();
+        var clock = Stopwatch.StartNew();
+
+        // Bringing a window to the front waits for its program, as this stand-in does.
+        MenuSearch.Run(Picked(target.Handle, () => { done.Set(); return true; }), _ => answers.Wait(3000) || true, _ => { });
+        var took = clock.Elapsed;
+        answers.Set();
+
+        Assert.True(took < TimeSpan.FromSeconds(1), took.ToString());
+        Assert.True(done.Wait(5000));
+    });
+
+    [Fact]
+    public void AProgramThatStoppedAnsweringIsNotBroughtForwardAndTheUserIsTold() => Sta.Run(() =>
+    {
+        using var target = new MenuTarget();
+        target.Freeze();
+        Assert.True(SpinWait.SpinUntil(() => IsHungAppWindow(target.Handle), 15000), "Windows did not call the window hung.");
+        var touched = false;
+        var said = new List<(string Key, int Thread)>();
+        var frame = new DispatcherFrame();
+
+        MenuSearch.Run(Picked(target.Handle, () => touched = true), _ => touched = true,
+            key => { said.Add((key, Environment.CurrentManagedThreadId)); frame.Continue = false; });
+        var timeout = new DispatcherTimer(TimeSpan.FromSeconds(5), DispatcherPriority.Normal, (_, _) => frame.Continue = false,
+            Dispatcher.CurrentDispatcher);
+        Dispatcher.PushFrame(frame);
+        timeout.Stop();
+
+        Assert.Equal([("MenuSearchNotResponding", Environment.CurrentManagedThreadId)], said);
+        Assert.False(touched);
+        Dispatcher.CurrentDispatcher.InvokeShutdown();
+    });
+
+    [Fact]
+    public void TheCommandTargetOfAHiddenOwnersScreenIsTheScreen() => Sta.Run(() =>
+    {
+        using var target = new MenuTarget(visible: true);
+        var owner = target.OwnByAHiddenWindow();
+        Assert.Equal(owner, GetAncestor(target.Handle, 3 /* GA_ROOTOWNER */));
+
+        var found = NativeWindowTracker.CommandTarget(target.Handle, 0, _ => false);
+
+        Assert.NotEqual(owner, found);
+        Assert.Equal(target.Handle, found);
+        Assert.Equal(["Save | File \u00B7 Ctrl+S"], Find(new MenuSource(found), ">sav"));
+    });
+
+    [Fact]
+    public void WithTheKeyboardOnTheDockTheCommandTargetIsTheWindowBeforeIt() => Sta.Run(() =>
+    {
+        using var program = new MenuTarget();
+        using var dock = new TestTarget();
+
+        // The window in front is ours: what the keys were taken from is meant, and never another window of ours.
+        Assert.Equal(program.Handle, NativeWindowTracker.CommandTarget(dock.Handle, program.Handle, window => window == dock.Handle));
+        Assert.Equal(0, NativeWindowTracker.CommandTarget(dock.Handle, dock.Handle, window => window == dock.Handle));
+        Assert.Equal(0, NativeWindowTracker.CommandTarget(dock.Handle, 0, window => window == dock.Handle));
+        // With another program in front, that one.
+        Assert.Equal(program.Handle, NativeWindowTracker.CommandTarget(program.Handle, dock.Handle, window => window == dock.Handle));
+    });
+
+    [Fact]
+    public void AClickMadeWithTheDockKeyboardStillKnowsTheWindow() => Sta.Run(() =>
+    {
+        var button = new System.Windows.Controls.Button();
+        nint during = -1;
+        button.Click += (_, _) => during = MainWindow.ClickedFromKeys;
+
+        MainWindow.ClickFromKeys(button, 42);
+
+        Assert.Equal(42, during);
+        Assert.Equal(0, MainWindow.ClickedFromKeys);
+    });
+
+    [Fact]
+    public void TheDockNamesTheWindowItsKeyboardWasTakenFrom()
+    {
+        // A dock that was never started: only the two fields the answer is made of are set.
+        var dock = (MainWindow)RuntimeHelpers.GetUninitializedObject(typeof(MainWindow));
+        void Set(string field, object value) => typeof(MainWindow).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(dock, value);
+        Set("_foregroundBeforeKeys", (nint)42);
+        Assert.Equal(0, dock.WindowBehindKeys);
+
+        Set("_keyboardOnDock", true);
+
+        Assert.Equal(42, dock.WindowBehindKeys);
+    }
+
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsHungAppWindow(nint window);
+    [DllImport("user32.dll")] private static extern nint GetAncestor(nint window, uint flags);
 
     private static List<string> Find(MenuSource source, string query) =>
     [

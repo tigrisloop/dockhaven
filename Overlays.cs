@@ -233,7 +233,7 @@ public sealed class QuickSearchWindow : OverlayWindow
     public static void Toggle()
     {
         // Read before anything of ours comes up.
-        var before = NativeWindowTracker.GetForegroundApplicationWindow();
+        var before = NativeWindowTracker.GetCommandTarget((Application.Current as App)?.FeatureDock?.WindowBehindKeys ?? 0);
         if (CloseIfOpen<QuickSearchWindow>()) return;
         using var busy = UiWatchdog.Doing(UiWork.Search);
         new QuickSearchWindow { WindowBefore = before }.Present();
