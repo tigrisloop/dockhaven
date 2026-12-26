@@ -18,6 +18,7 @@ internal static class MarsSession
 {
     private static MarsRingWindow? _ring;
     private static MarsBoxWindow? _box, _chat;
+    private static MarsSettings? _chatSettings;
     private static bool _starting; // the selection, or a part of the screen, is being read
 
     internal static async void Toggle(App app)
@@ -98,18 +99,22 @@ internal static class MarsSession
         }
     }
 
-    /// <summary>One chat at a time: a second request brings the open one to the front.</summary>
+    /// <summary>One chat at a time: a second request brings the open one to the front, unless the settings have changed since.</summary>
     private static void OpenChat(MarsSettings settings, Point pointer)
     {
         if (_chat is { } open)
         {
-            open.Activate();
-            return;
+            if (_chatSettings == settings)
+            {
+                open.Activate();
+                return;
+            }
+            open.Close(); // it names, and would send to, what was set before
         }
         var view = new MarsChatView(settings, (prompt, onText, token) => AskAiClient.StreamAsync(settings, prompt, onText, token));
         var chat = new MarsBoxWindow(view, pointer);
         chat.Closed += (_, _) => { if (_chat == chat) _chat = null; };
-        _chat = chat;
+        (_chat, _chatSettings) = (chat, settings);
         chat.Present();
     }
 

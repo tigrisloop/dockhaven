@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
-using Microsoft.Win32;
 using Windows.Media.Core;
 using Windows.Media.Playback;
 using Windows.Media.SpeechSynthesis;
@@ -9,7 +8,7 @@ namespace Dockhaven.Services.Ai;
 
 /// <summary>
 /// Reads a text aloud with a voice that Windows has on this PC. The text stays on the PC and no sound is saved. Nothing is kept
-/// open: the voice and the player live while one text is read, and reading ends when the PC is locked.
+/// open: the voice and the player live while one text is read, and reading ends when the PC is locked or the display goes off.
 /// </summary>
 internal static class MarsSpeech
 {
@@ -52,21 +51,21 @@ internal static class MarsSpeech
     }
 
     /// <summary>
-    /// Speaks the text and returns when it has been said, was stopped by <paramref name="token"/> or the PC was locked.
+    /// Speaks the text and returns when it has been said, was stopped by <paramref name="token"/>, or the PC was locked or its
+    /// display switched off (<see cref="SessionPause"/>).
     /// The result is a UiText key when it could not be read, else null.
     /// </summary>
     internal static async Task<string?> SpeakAsync(string text, string preferred, CancellationToken token)
     {
         var plain = Plain(text);
-        if (plain.Length == 0 || token.IsCancellationRequested) return null;
+        if (plain.Length == 0 || token.IsCancellationRequested || SessionPause.Paused) return null;
         var done = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
         // Locked, nobody is meant to hear it: the text may be private.
-        void Locked(object sender, SessionSwitchEventArgs e)
+        void Paused()
         {
-            if (e.Reason is SessionSwitchReason.SessionLock or SessionSwitchReason.ConsoleDisconnect or SessionSwitchReason.RemoteDisconnect)
-                done.TrySetResult(null);
+            if (SessionPause.Paused) done.TrySetResult(null);
         }
-        SystemEvents.SessionSwitch += Locked;
+        SessionPause.Changed += Paused;
         try
         {
             var voices = SpeechSynthesizer.AllVoices.ToList();
@@ -92,7 +91,7 @@ internal static class MarsSpeech
             AppLog.Write("Mars speech: " + ex.GetType().Name); // the message could hold the text
             return "MarsSpeakFailed";
         }
-        finally { SystemEvents.SessionSwitch -= Locked; }
+        finally { SessionPause.Changed -= Paused; }
     }
 
     // ---- which language a text is in: Windows' own detection (Extended Linguistic Services) ----

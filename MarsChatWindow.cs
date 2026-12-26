@@ -97,7 +97,7 @@ internal sealed class MarsChatView : MarsPanel
         Busy(false);
 
         // A part of an answer is what the person sees, so it is part of the talk. With none, or a refusal, the message goes back.
-        if (error is null || text.Length > 0 && error != "MarsRefused")
+        if (error is null || !string.IsNullOrWhiteSpace(text) && error != "MarsRefused")
         {
             _talk = (prompt, text);
             answer.Text = text;

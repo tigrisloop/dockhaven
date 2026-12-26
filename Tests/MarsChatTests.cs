@@ -80,6 +80,7 @@ public sealed class MarsChatTests
     [Theory]
     [InlineData("", "AiBusy")]
     [InlineData("I will", "MarsRefused")]
+    [InlineData("\n\n", "AiEmpty")]
     public void AMessageThatGotNoAnswerGoesBackIntoTheField(string text, string error) => Sta.Run(() =>
     {
         var stand = new Stand();

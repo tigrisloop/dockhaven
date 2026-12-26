@@ -104,7 +104,7 @@ The light and dark archives supplied for this build also provide the full-color 
 
 ## Mars: adapted from Orbit
 
-The built-in actions of Mars and their tasks (`Services/Ai/MarsActions.cs`) and the rule that places its box beside the pointer
+The built-in actions of Mars, their tasks and the system message of its chat (`Services/Ai/MarsActions.cs`) and the rule that places its box beside the pointer
 (`Services/Ai/MarsLayout.cs`) are adapted from [Orbit](https://github.com/Yasine8710/orbit) by Yasine8710 (read at commit 7f37de1), under the MIT License:
 
 ```

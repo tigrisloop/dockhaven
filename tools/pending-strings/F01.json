@@ -160,9 +160,9 @@
     "ar": "لم يُفتح الرابط: ليس عنوان https عامًا وآمنًا."
   },
   "MarsIntro": {
-    "tr": "Herhangi bir yerde metin seçip Mars kısayoluna basın. Yalnızca o metin, yalnızca bir eylem seçtikten sonra, burada belirlediğiniz sağlayıcıya gönderilir. Bir sağlayıcı seçilene kadar kapalıdır.",
-    "en": "Select text anywhere and press the Mars shortcut. Only that text is sent, only after you pick an action, to the provider you choose here. Off until a provider is chosen.",
-    "ar": "حدّد نصًا في أي مكان واضغط اختصار Mars. لا يُرسل إلا ذلك النص، وبعد اختيارك إجراءً فقط، إلى المزوّد الذي تختاره هنا. الميزة متوقفة حتى تختار مزوّدًا."
+    "tr": "Herhangi bir yerde metin seçip Mars kısayoluna basın. Yalnızca o metin ya da ekrandan okuttuğunuz veya sohbete yazdığınız metin, yalnızca bir eylem seçtikten veya Gönder’e bastıktan sonra, burada belirlediğiniz sağlayıcıya gönderilir. Bir sağlayıcı seçilene kadar kapalıdır.",
+    "en": "Select text anywhere and press the Mars shortcut. Only that text, or what you read from the screen or type into the chat, is sent, only after you pick an action or press Send, to the provider you choose here. Off until a provider is chosen.",
+    "ar": "حدّد نصًا في أي مكان واضغط اختصار Mars. لا يُرسل إلا ذلك النص، أو ما تقرؤه من الشاشة أو تكتبه في الدردشة، وبعد اختيارك إجراءً أو ضغطك على إرسال فقط، إلى المزوّد الذي تختاره هنا. الميزة متوقفة حتى تختار مزوّدًا."
   },
   "MarsOff": {
     "tr": "Kapalı",
