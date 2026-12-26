@@ -101,7 +101,7 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
     private const WindowTraits Passing = WindowTraits.Cloaked | WindowTraits.Hung;
 
     private readonly Dictionary<string, Dictionary<WindowId, WindowPlace>> _saved = [];
-    private readonly HashSet<WindowId> _owed = [];
+    private readonly HashSet<WindowId> _owed = [], _byHand = [];
     private readonly Queue<nint> _queue = [];
     private List<(WindowId Id, WindowPlace Place)>? _reading;
     private IDisposable? _timer;
@@ -135,6 +135,16 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
         Arm();
     }
 
+    /// <summary>The person has moved or sized a window: while a change settles, that decides where it goes.</summary>
+    internal void PersonMoved(nint window)
+    {
+        if (_changing && windows.Identify(window) is { } id)
+        {
+            _byHand.Add(id);
+            _owed.Remove(id);
+        }
+    }
+
     /// <summary>A window left the dock's list: when it is closed, it is forgotten.</summary>
     internal void Forget(nint window)
     {
@@ -150,6 +160,7 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
         _timer = null;
         _saved.Clear();
         _owed.Clear();
+        _byHand.Clear();
         _queue.Clear();
         _reading = null;
     }
@@ -226,13 +237,14 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
                 return;
             }
         _changing = _restoring = false;
+        _byHand.Clear();
         Touched();
     }
 
     /// <summary>Puts one window back if it is out of place. True when Windows was asked to move it.</summary>
     private bool Put(nint window, DisplaySetup now)
     {
-        if (windows.Identify(window) is not { } id || windows.Place(window) is not { } place) return false;
+        if (windows.Identify(window) is not { } id || _byHand.Contains(id) || windows.Place(window) is not { } place) return false;
         var traits = windows.Traits(window);
         var minimized = traits.HasFlag(WindowTraits.Minimized);
         var saved = _saved.GetValueOrDefault(now.Key)?.GetValueOrDefault(id);

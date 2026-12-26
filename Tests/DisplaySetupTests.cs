@@ -312,6 +312,31 @@ public sealed class DisplaySetupTests : IDisposable
         Assert.Equal(OnB, w.Bounds);
     }
 
+    /// <summary>Dragged or sized while the displays settle: the person has decided where it goes.</summary>
+    [Fact]
+    public void AWindowThePersonMovesMeanwhileStays()
+    {
+        var w = _desk.Add(1, OnB);
+        var other = _desk.Add(2, OnB with { X = 2400 });
+        Start(A, B);
+        Change([A], () => { w.Bounds = OnA; other.Bounds = Elsewhere; });
+        _desk.Pass(5000);
+        Change([A, B]);
+        _desk.Pass(500);
+        w.Bounds = Elsewhere;
+        _memory.PersonMoved(1);
+        _desk.Pass(5000);
+        Assert.Equal(Elsewhere, w.Bounds);
+        Assert.Equal(OnB with { X = 2400 }, other.Bounds);
+        // From then on that is its place.
+        Change([A]);
+        _desk.Pass(5000);
+        w.Bounds = OnA;
+        Change([A, B]);
+        _desk.Pass(5000);
+        Assert.Equal(Elsewhere, w.Bounds);
+    }
+
     /// <summary>Every monitor off: nothing is moved until one is back.</summary>
     [Fact]
     public void WithNoDisplayNothingMoves()

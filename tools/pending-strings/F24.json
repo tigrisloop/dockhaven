@@ -1,0 +1,12 @@
+{
+  "DisplayRestore_Switch": {
+    "tr": "Ekranlar değişince pencereleri yerine koy",
+    "en": "Put windows back when the displays change",
+    "ar": "إعادة النوافذ إلى أماكنها عند تغيّر الشاشات"
+  },
+  "DisplayRestore_Help": {
+    "tr": "Bir ekran takılıp çıkarıldığında, kapatıldığında veya bilgisayar uykudan uyandığında pencereler, aynı ekranlar son bağlı olduğundaki yerlerine döner. Yerler yalnızca Dockhaven açıkken hatırlanır. Yönetici olarak çalışan programların pencereleri taşınmaz.",
+    "en": "After you plug in or unplug a display, switch one off or wake the PC, windows go back to where they were the last time the same displays were connected. The places are remembered only while Dockhaven runs. Windows of programs that run as administrator are not moved.",
+    "ar": "بعد توصيل شاشة أو فصلها أو إيقاف تشغيلها أو إيقاظ الحاسوب من السكون، تعود النوافذ إلى حيث كانت آخر مرة كانت فيها الشاشات نفسها متصلة. لا يتذكر Dockhaven الأماكن إلا أثناء تشغيله. ولا تُنقل نوافذ البرامج التي تعمل بصلاحيات المسؤول."
+  }
+}
