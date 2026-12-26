@@ -1,0 +1,8 @@
+{
+  "MenuSearchNone": { "tr": "Menü bulunamadı", "en": "No menus found", "ar": "لم يتم العثور على قوائم" },
+  "MenuSearchNoMatch": { "tr": "Dockhaven'ın görebildiği menü komutlarında eşleşme yok", "en": "No match among the menu commands Dockhaven can see", "ar": "لا يوجد تطابق بين أوامر القوائم التي يستطيع Dockhaven رؤيتها" },
+  "MenuSearchElevated": { "tr": "Bu uygulama yönetici olarak çalışıyor; Windows, Dockhaven'ın menülerini kullanmasına izin vermiyor", "en": "This app runs as administrator, so Windows does not let Dockhaven use its menus", "ar": "يعمل هذا التطبيق كمسؤول، لذلك لا يسمح Windows لـ Dockhaven باستخدام قوائمه" },
+  "MenuSearchNotResponding": { "tr": "Uygulama yanıt vermiyor", "en": "The app is not responding", "ar": "التطبيق لا يستجيب" },
+  "MenuSearchReading": { "tr": "Menüler okunuyor…", "en": "Reading menus…", "ar": "جارٍ قراءة القوائم…" },
+  "MenuSearchGone": { "tr": "Bu komut şu anda çalıştırılamıyor", "en": "That command cannot be run now", "ar": "لا يمكن تشغيل هذا الأمر الآن" }
+}

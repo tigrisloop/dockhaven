@@ -45,6 +45,21 @@ public partial class MainWindow
     /// <summary>With the keyboard in the island the window in front is the island: what to give back is what it would have.</summary>
     internal static nint WindowBeforeKeys(nint islandBack, nint foreground) => islandBack != 0 ? islandBack : foreground;
 
+    /// <summary>While a click made with the dock keyboard runs: the window the keys were taken from. 0 otherwise.</summary>
+    internal static nint ClickedFromKeys { get; private set; }
+
+    /// <summary>The window the dock or the island took the keyboard from, for a command that acts on it; 0 when neither did.</summary>
+    internal nint WindowBehindKeys =>
+        ClickedFromKeys != 0 ? ClickedFromKeys : _keyboardOnDock ? _foregroundBeforeKeys : _island?.KeyboardBack ?? 0;
+
+    /// <summary>Clicks a button for the keyboard: the dock has given the keys up by then, so the window is kept for the click.</summary>
+    internal static void ClickFromKeys(Button button, nint back)
+    {
+        ClickedFromKeys = back;
+        try { button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, button)); }
+        finally { ClickedFromKeys = 0; }
+    }
+
     private void EndDockKeyboard(bool restore)
     {
         if (!_keyboardOnDock) return;
@@ -124,9 +139,9 @@ public partial class MainWindow
         switch (key)
         {
             case Key.Enter or Key.Space when current is not null:
-                var button = current;
+                var back = _foregroundBeforeKeys;
                 EndDockKeyboard(restore: false);
-                button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, button));
+                ClickFromKeys(current, back);
                 return true;
             case Key.Escape:
                 EndDockKeyboard(restore: true);
