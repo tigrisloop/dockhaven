@@ -1,6 +1,4 @@
 using System.Globalization;
-using System.Net.Http;
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -11,16 +9,14 @@ namespace Dockhaven.Widgets;
 
 /// <summary>
 /// Currency converter: the tile shows one unit of the first currency in the second (1 USD = 34,21 ₺); the card
-/// converts any amount between any two of the bank's currencies. Rates are the European Central Bank's daily reference
-/// rates (frankfurter.app, no key, no personal data sent), fetched at most every six hours and only while the widget is
-/// shown; the last ones are kept on disk and shown, with their time, when there is no network. A currency the bank does
-/// not publish (IQD…) can be given the person's own rate, marked "your rate".
+/// converts any amount between any two currencies of the table. The rates are the central banks' daily ones
+/// (<see cref="DailyRates"/>: frankfurter.dev, no key, no personal data sent), asked for at most once a day and only while
+/// the widget is shown; the last ones are kept on disk and shown, with their day, when there is no network. The person's
+/// own rate for a currency wins over the table's and is marked "your rate".
 /// </summary>
 public sealed class CurrencyWidget : DockWidget
 {
     private static readonly string[] Common = ["TRY", "USD", "EUR", "GBP", "CHF", "JPY"];
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
-    private static readonly TimeSpan Fresh = TimeSpan.FromHours(6);
 
     private readonly Button _tile;
     private readonly WidgetPopup _popup;
@@ -33,12 +29,8 @@ public sealed class CurrencyWidget : DockWidget
     private Button? _fromButton;
     private Button? _toButton;
     private readonly System.Windows.Threading.DispatcherTimer _refresh = new() { Interval = TimeSpan.FromHours(1) };
-    // Rates against the euro (the bank's base): 1 EUR = rate[code].
-    private Dictionary<string, double> _rates = new(StringComparer.OrdinalIgnoreCase);
-    private DateTime _fetchedAt;      // UTC, of the rates in memory (from the network or the disk)
-    private DateTime _checkedAt;      // UTC, of the last network try that worked
-    private string? _rateDate;
-    private bool _loading, _offline, _started;
+    private CurrencyRates.Saved? _table;    // rates against the euro (the table's base): 1 EUR = rate[code]
+    private bool _loading, _started;
     private int _picking;             // 0 none, 1 choosing the first currency, 2 the second
     private bool _ownRate;
     private StackPanel? _card;
@@ -90,13 +82,7 @@ public sealed class CurrencyWidget : DockWidget
     {
         _started = true;
         // The last rates first, so the tile has a number before (and without) the network.
-        if (_rates.Count == 0 && CurrencyRates.Load() is { } saved)
-        {
-            _rates = new Dictionary<string, double>(saved.Rates, StringComparer.OrdinalIgnoreCase);
-            _rateDate = saved.Date;
-            _fetchedAt = saved.FetchedUtc;
-            Render();
-        }
+        if ((_table ??= DailyRates.Shared.Current) is not null) Render();
         _refresh.Start();
         _ = LoadAsync();
     }
@@ -114,38 +100,22 @@ public sealed class CurrencyWidget : DockWidget
 
     private async Task LoadAsync()
     {
-        if (_loading || !_started || (DateTime.UtcNow - _checkedAt < Fresh && _rates.Count > 0)) return;
+        if (_loading || !_started) return;
         _loading = true;
-        try
-        {
-            using var stream = await Http.GetStreamAsync("https://api.frankfurter.app/latest?from=EUR");
-            using var json = await JsonDocument.ParseAsync(stream);
-            var rates = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase) { ["EUR"] = 1 };
-            foreach (var rate in json.RootElement.GetProperty("rates").EnumerateObject()) rates[rate.Name] = rate.Value.GetDouble();
-            _rates = rates;
-            _rateDate = json.RootElement.TryGetProperty("date", out var date) ? date.GetString() : null;
-            _fetchedAt = _checkedAt = DateTime.UtcNow;
-            _offline = false;
-            CurrencyRates.Save(new CurrencyRates.Saved(_fetchedAt, _rateDate, rates));
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException or InvalidOperationException)
-        {
-            AppLog.Write("Döviz kurları alınamadı: " + ex.Message);
-            _offline = true;
-        }
-        finally
-        {
-            _loading = false;
-        }
+        await DailyRates.Shared.Refresh();
+        _loading = false;
+        _table = DailyRates.Shared.Current;
         Render();
     }
 
+    private IReadOnlyDictionary<string, double> Bank => _table?.Rates ?? new Dictionary<string, double>();
+
     /// <summary>How many <paramref name="to"/> one <paramref name="from"/> is worth; null until the rates are in.</summary>
-    private double? Rate(string from, string to) => CurrencyRates.Rate(_rates, Custom, from, to);
+    private double? Rate(string from, string to) => CurrencyRates.Rate(Bank, Custom, from, to);
 
     /// <summary>The currencies to choose from: the usual six, the rest of the bank's list, then the person's own.</summary>
     private IEnumerable<string> Codes() =>
-        Common.Concat(_rates.Keys.Concat(Custom.Keys).Select(c => c.ToUpperInvariant()).Where(c => !Common.Contains(c)).Distinct().Order(StringComparer.Ordinal));
+        Common.Concat(Bank.Keys.Concat(Custom.Keys).Select(c => c.ToUpperInvariant()).Where(c => !Common.Contains(c)).Distinct().Order(StringComparer.Ordinal));
 
     private static string Symbol(string code) => code switch
     {
@@ -155,18 +125,22 @@ public sealed class CurrencyWidget : DockWidget
     private static string Money(double value, string code) =>
         value.ToString(value >= 1000 ? "N0" : value >= 10 ? "N2" : "N4", CultureInfo.CurrentCulture) + " " + Symbol(code);
 
-    private string Updated() => _fetchedAt == default ? "" : _fetchedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+    /// <summary>The day of the rates behind the pair on show, and when they were fetched.</summary>
+    private string Stamp(string key) => _table is { } table
+        ? UiText.Format(key, CurrencyRates.DateOf(table, Custom, Current.CurrencyFrom, Current.CurrencyTo) ?? table.Date ?? "",
+            table.FetchedUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
+        : "";
 
     private void Render()
     {
         var from = Current.CurrencyFrom;
         var to = Current.CurrencyTo;
         _pair.Text = $"1 {from}";
-        _rate.Text = Rate(from, to) is { } rate ? Money(rate, to) : _loading || _fetchedAt == default ? "…" : "—";
+        _rate.Text = Rate(from, to) is { } rate ? Money(rate, to) : _loading || _table is null ? "…" : "—";
         var own = Custom;
         _tile.ToolTip = UiText.Get("CurrencyTileHint")
             + (own.ContainsKey(from) || own.ContainsKey(to) ? " · " + UiText.Get("CurrencyYourRate") : "")
-            + (_offline && _fetchedAt != default ? " · " + UiText.Format("CurrencyOfflineLast", _rateDate ?? "", Updated()) : "");
+            + (DailyRates.Shared.Offline && _table is not null ? " · " + Stamp("CurrencyOfflineLast") : "");
         if (_popup.IsOpen) RenderCard();
     }
 
@@ -181,10 +155,9 @@ public sealed class CurrencyWidget : DockWidget
         var parsed = double.TryParse(text, NumberStyles.Number, CultureInfo.CurrentCulture, out var amount)
             || double.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out amount);
         _result.Text = !parsed ? "—" : Rate(from, to) is { } rate ? Money(amount * rate, to) : "…";
-        _status.Text = _rates.Count == 0
+        _status.Text = _table is null
             ? UiText.Get(_loading ? "CurrencyLoading" : "CurrencyOffline")
-            : _offline ? UiText.Format("CurrencyOfflineLast", _rateDate ?? "", Updated())
-            : UiText.Format("CurrencyUpdated", _rateDate ?? "", Updated());
+            : Stamp(DailyRates.Shared.Offline ? "CurrencyOfflineLast" : "CurrencyUpdated");
     }
 
     private void Pick(int which)
@@ -257,11 +230,11 @@ public sealed class CurrencyWidget : DockWidget
         AddOwnRate(root);
     }
 
-    /// <summary>"Set your own rate": 1 USD = n CODE, for a currency the bank does not publish. Opens for the currency of the pair that has no bank rate.</summary>
+    /// <summary>"Set your own rate": 1 USD = n CODE, used instead of the table's. Opens for the currency of the pair that has an own rate or none at all.</summary>
     private void AddOwnRate(StackPanel root)
     {
         var own = Custom;
-        var missing = new[] { Current.CurrencyFrom, Current.CurrencyTo }.FirstOrDefault(c => !_rates.ContainsKey(c) || own.ContainsKey(c));
+        var missing = new[] { Current.CurrencyFrom, Current.CurrencyTo }.FirstOrDefault(c => !Bank.ContainsKey(c) || own.ContainsKey(c));
         if (!_ownRate)
         {
             var open = Ui.Pill(UiText.Get("CurrencySetRate"), (_, _) =>
@@ -271,11 +244,11 @@ public sealed class CurrencyWidget : DockWidget
             });
             open.Margin = new Thickness(0, 8, 0, 0);
             open.HorizontalAlignment = HorizontalAlignment.Left;
-            open.ToolTip = UiText.Get("CurrencyRateHelp");
+            open.ToolTip = UiText.Get("CurrencyOwnRateHelp");
             root.Children.Add(open);
             return;
         }
-        var help = Ui.Text(UiText.Get("CurrencyRateHelp"), 10.5, brushKey: "TextSecondary");
+        var help = Ui.Text(UiText.Get("CurrencyOwnRateHelp"), 10.5, brushKey: "TextSecondary");
         help.TextWrapping = TextWrapping.Wrap;
         help.Margin = new Thickness(0, 10, 0, 4);
         root.Children.Add(help);

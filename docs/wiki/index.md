@@ -16,6 +16,7 @@ Page: [shortcuts.md](shortcuts.md) (global shortcuts: the one table, registratio
 Page: [island.md](island.md) (the top island, its live cards and the one card service).
 Page: [input-hooks.md](input-hooks.md) (the one keyboard and mouse hook: how to use it, its rules, traps).
 Page: [file-preview.md](file-preview.md) (the file preview window: what it reads, when it asks first).
+Page: [smart-calculator.md](smart-calculator.md) (Quick Search sums, units, currencies, city times and dates; the daily rate table).
 Page: [settings-and-backups.md](settings-and-backups.md) (backup files, what a restore keeps, unreadable files) and [settings-features.md](settings-features.md) (a feature's place in Settings).
 Page: [installer.md](installer.md) (the one setup: build, light/dark wizard, languages, uninstall data choice, what the updater relies on).
 Page: [updater.md](updater.md) (how updates are found, checked and installed).

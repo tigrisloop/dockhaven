@@ -277,7 +277,7 @@ internal sealed class ColorsDeskWidget : DeskWidget
     }
 }
 
-/// <summary>Currency converter with European Central Bank rates.</summary>
+/// <summary>Currency converter with the shared daily rate table (<see cref="Services.DailyRates"/>).</summary>
 internal sealed class CurrencyWidget : DeskWidget
 {
     private TextBox? _amount;
@@ -375,14 +375,14 @@ internal sealed class CurrencyWidget : DeskWidget
         }
         var rate = await RatesHub.RateAsync(From, To);
         if (version != _version) return;
-        if (rate is not { } value)
+        if (rate is not { Rate: var value, Date: var date })
         {
             _result.Text = "–";
             _rate.Text = Desk.L("Kur alınamadı", "Rate unavailable", "سعر الصرف غير متاح");
             return;
         }
         _result.Text = (amount * value).ToString("N2", Desk.Culture);
-        _rate.Text = $"1 {From} = {value.ToString("N4", Desk.Culture)} {To}";
+        _rate.Text = $"1 {From} = {value.ToString("N4", Desk.Culture)} {To}" + (date is null ? "" : " · " + date);
     }
 }
 

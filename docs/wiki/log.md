@@ -62,3 +62,4 @@
 - 2026-12-26: F43: battery health from powercfg (battery-health.md)
 - 2026-12-26: F15: Project button with a way back in its own process (display-mode.md)
 - 2026-12-26: X06: release signing through one secret, SIGN_COMMAND (CODE_SIGNING.md)
+- 2026-12-25: F05: the smart calculator in Quick Search, one daily rate table (smart-calculator.md).

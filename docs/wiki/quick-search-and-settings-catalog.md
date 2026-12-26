@@ -11,6 +11,7 @@ new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSea
   eight rows. `Tests/QuickSearchOrderTests.cs` holds it.
 - A key pressed before the answer is in waits for it (`Press`); Enter also waits for the slowest source unless a row was picked.
 - A file opens through `FileSource.Opens`: what may not be launched opens its folder only.
+- The calculator source also converts units, currencies, city times and dates: [smart-calculator.md](smart-calculator.md).
 
 **Order by use (`Services/AppUsage.cs`).** Inside a name-match tier the most used comes first, in Quick Search, the Start menu
 and the app screen; the tier always decides first, and the order is applied before a list is cut.

@@ -221,6 +221,7 @@ public sealed class QuickSearchWindow : OverlayWindow
     private string? _chosenResult;
     private int _selected;
     private Point? _pointer;
+    private Task? _awaited;                     // the fetch the shown answer waits for
 
     /// <summary>
     /// The window that was in front when Quick Search opened, for commands that act on it. Never one of Dockhaven's own: 0 then.
@@ -273,7 +274,10 @@ public sealed class QuickSearchWindow : OverlayWindow
         Root.Children.Add(_card);
         // Read once per opening, by the first source that needs it (they run off the UI thread).
         var scores = new Lazy<Dictionary<string, double>>(AppUsage.Scores);
-        _engine = new(new CalculatorSource(), new WebSource(WebSearchKeywords.Clean(features.WebKeywords)), new ActionSource(() => scores.Value),
+        var options = features.WidgetOptions;
+        var calculator = new CalculatorSource(TimeProvider.System, RegionUnits.Metric, RegionUnits.IsFahrenheit(options.TemperatureUnit),
+            options.CurrencyCustom, RegionInfo.CurrentRegion.ISOCurrencySymbol, DailyRates.Shared);
+        _engine = new(calculator, new WebSource(WebSearchKeywords.Clean(features.WebKeywords)), new ActionSource(() => scores.Value),
             new AppSource(() => _apps, () => scores.Value), new FileSource(() => _files, () => scores.Value));
         _debounce = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(90) };
         _debounce.Tick += (_, _) => Query();
@@ -403,6 +407,7 @@ public sealed class QuickSearchWindow : OverlayWindow
         }
         _shownFor = query;
         _complete = found.Complete;
+        if (found.Results.OfType<SumResult>().FirstOrDefault()?.Pending is { } pending && pending != _awaited) AskAgainAfter(_awaited = pending);
         _list.ItemsSource = lines;
         Select(_chosenResult is null ? 0 : _rows.FindIndex(row => row.Id == _chosenResult));
         if (_rows.Count > 0) Reveal(_selected);   // a new answer starts at its top, or at the picked row
@@ -413,13 +418,23 @@ public sealed class QuickSearchWindow : OverlayWindow
             if (_indexing?.IsCancellationRequested != true) Act(key);
     }
 
+    /// <summary>The exchange rates are on their way: the same text is asked again when they are in.</summary>
+    private void AskAgainAfter(Task pending) => pending.ContinueWith(_ => Dispatcher.BeginInvoke(() =>
+    {
+        if (_indexing?.IsCancellationRequested != true && !_debounce.IsEnabled && _box.Text.Trim().Length > 0) Query();
+    }), TaskScheduler.Default);
+
+    private static string SumDetail(SumResult sum) => sum.Copy is null ? sum.Detail
+        : sum.Detail.Length == 0 ? UiText.Get("QuickSearchCopy") : sum.Detail + " · " + UiText.Get("QuickSearchCopy");
+
     private Row RowFor(QuickResult result)
     {
         Row row = result switch
         {
-            SumResult sum => new(sum.Id, sum.Value, UiText.Get("QuickSearchCopy"), () => Ui.Icon("IconCalculator", 18), () =>
+            SumResult sum => new(sum.Id, sum.Value, SumDetail(sum), () => Ui.Icon("IconCalculator", 18), () =>
             {
-                try { Clipboard.SetText(sum.Value); } catch (COMException) { }
+                if (sum.Copy is not { } copied) return;
+                try { Clipboard.SetText(copied); } catch (COMException) { }
                 Dismiss();
             }),
             WebResult web => new(web.Id, web.Title, web.Detail, () => Ui.Icon("IconGlobe", 18), () =>

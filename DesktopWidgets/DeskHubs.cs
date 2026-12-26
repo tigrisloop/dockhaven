@@ -556,35 +556,19 @@ internal sealed class MediaHub : HubBase
     }
 }
 
-/// <summary>Exchange rates from the European Central Bank via Frankfurter (free, no key); cached for 6 hours.</summary>
+/// <summary>The desktop converter's rates: the shared daily table (<see cref="DailyRates"/>), with the person's own rates first.</summary>
 internal static class RatesHub
 {
-    private static readonly Dictionary<string, (DateTime At, Dictionary<string, double> Rates)> Cache = new(StringComparer.OrdinalIgnoreCase);
-
     public static readonly string[] Currencies = ["TRY", "USD", "EUR", "GBP", "CHF", "JPY", "CNY", "RUB", "SAR", "AED", "AUD", "CAD"];
 
-    public static async Task<double?> RateAsync(string from, string to)
+    /// <summary>One <paramref name="from"/> in <paramref name="to"/> and the day of the rates used (null: the person's own alone).</summary>
+    public static async Task<(double Rate, string? Date)?> RateAsync(string from, string to)
     {
-        if (string.Equals(from, to, StringComparison.OrdinalIgnoreCase)) return 1;
-        if (!Cache.TryGetValue(from, out var entry) || DateTime.Now - entry.At > TimeSpan.FromHours(6))
-        {
-            try
-            {
-                using var token = new CancellationTokenSource(TimeSpan.FromSeconds(15));
-                using var response = await WidgetHttp.Client.GetAsync("https://api.frankfurter.app/latest?from=" + Uri.EscapeDataString(from.ToUpperInvariant()), token.Token);
-                response.EnsureSuccessStatusCode();
-                await using var stream = await response.Content.ReadAsStreamAsync(token.Token);
-                using var json = await JsonDocument.ParseAsync(stream, cancellationToken: token.Token);
-                var rates = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
-                foreach (var rate in json.RootElement.GetProperty("rates").EnumerateObject()) rates[rate.Name] = rate.Value.GetDouble();
-                entry = (DateTime.Now, rates);
-                Cache[from] = entry;
-            }
-            catch (Exception ex) when (ex is OperationCanceledException or System.Net.Http.HttpRequestException or JsonException or KeyNotFoundException or InvalidOperationException)
-            {
-                return Cache.TryGetValue(from, out var stale) && stale.Rates.TryGetValue(to, out var old) ? old : null;
-            }
-        }
-        return entry.Rates.TryGetValue(to, out var value) ? value : null;
+        if (string.Equals(from, to, StringComparison.OrdinalIgnoreCase)) return (1, null);
+        var daily = DailyRates.Shared;
+        await daily.Refresh();
+        var own = CurrencyRates.ParseCustom(Desk.Settings().CurrencyCustom);
+        return daily.Current is { } table && CurrencyRates.Rate(table.Rates, own, from, to) is { } rate
+            ? (rate, CurrencyRates.DateOf(table, own, from, to)) : null;
     }
 }
