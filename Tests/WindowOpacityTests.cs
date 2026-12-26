@@ -445,6 +445,7 @@ public sealed class WindowStartPlaceTests : IDisposable
 }
 
 /// <summary>The real calls, Dockhaven Recovery and the minimize effect, on windows of the test that are far off every display.</summary>
+[Collection(Timed.Name)]
 public sealed class NativeLooksTests
 {
     /// <summary>A window of the test on a thread of its own, as another program's window is.</summary>
