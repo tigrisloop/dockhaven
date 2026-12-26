@@ -19,6 +19,7 @@
 - One keyboard hook and one mouse hook for the whole app. The hooks for the Windows key and the volume keys are gone while their features are off.
 - Turkish: about 165 texts that still showed English or read oddly are translated properly, and two Arabic ones are corrected. Desktop widgets show more texts in the other languages.
 - Quick Search and the Start menu put what you use most first among equally good name matches, as the app screen already did. One switch turns it off, and one button clears what Dockhaven counted (Settings).
+- Release builds can be code signed once a certificate is set up (releases are still unsigned). Dockhaven Recovery now shows its name and version in its file properties.
 
 ### Fixed
 - Background work inside Dockhaven now really runs in Windows' efficiency mode. The live dock glass and the app list stay at normal speed.
