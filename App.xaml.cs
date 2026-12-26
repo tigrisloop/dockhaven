@@ -266,6 +266,9 @@ public partial class App : Application
             GenieRecovery.RecoverAfterCrash();
             Services.WindowMover.Shared.RecoverAfterCrash();
             _startKey = BindStartKey();
+            _quickLook = new();
+            _quickLook.Apply(FeaturePreferences.Current.QuickLook);
+            FeaturePreferences.Changed += (_, _) => _quickLook.Apply(FeaturePreferences.Current.QuickLook);
             _corners = new(Dispatcher);
             _corners.Apply(FeaturePreferences.Current.ScreenCorners);
             FeaturePreferences.Changed += (_, _) => _corners.Apply(FeaturePreferences.Current.ScreenCorners);
@@ -528,6 +531,7 @@ public partial class App : Application
         _hotCorners?.Dispose();
         _musicTint?.Dispose();
         _corners?.Dispose();
+        _quickLook?.Dispose();
         _lowBattery?.Dispose();
         DockProfiles?.Dispose();
         _mcp?.Dispose();
