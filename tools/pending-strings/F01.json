@@ -218,5 +218,50 @@
     "tr": "Henüz model seçilmedi. Ayarlar, Mars bölümünden bir model seçin.",
     "en": "No model is chosen yet. Choose one in Settings, Mars.",
     "ar": "لم يُختر نموذج بعد. اختر نموذجًا من الإعدادات، Mars."
+  },
+  "MarsTranslateReadKey": {
+    "tr": "Mars: çevir ve sesli oku",
+    "en": "Mars: translate and read aloud",
+    "ar": "Mars: ترجمة وقراءة بصوت عالٍ"
+  },
+  "MarsReadKey": {
+    "tr": "Mars: sesli oku",
+    "en": "Mars: read aloud",
+    "ar": "Mars: قراءة بصوت عالٍ"
+  },
+  "MarsTranslateRead": {
+    "tr": "Çevir ve sesli oku",
+    "en": "Translate and read aloud",
+    "ar": "ترجمة وقراءة بصوت عالٍ"
+  },
+  "MarsRead": {
+    "tr": "Sesli oku",
+    "en": "Read aloud",
+    "ar": "قراءة بصوت عالٍ"
+  },
+  "MarsStopReading": {
+    "tr": "Okumayı durdur",
+    "en": "Stop reading",
+    "ar": "إيقاف القراءة"
+  },
+  "MarsNoVoice": {
+    "tr": "Windows’ta bu dil için bir ses yok. Windows Ayarları > Zaman ve dil > Konuşma bölümünden ekleyebilirsiniz.",
+    "en": "Windows has no voice for this language. You can add one in Windows Settings > Time & language > Speech.",
+    "ar": "لا يوجد في Windows صوت لهذه اللغة. يمكنك إضافته من إعدادات Windows > الوقت واللغة > الكلام."
+  },
+  "MarsSpeakFailed": {
+    "tr": "Metin sesli okunamadı.",
+    "en": "The text could not be read aloud.",
+    "ar": "تعذّرت قراءة النص بصوت عالٍ."
+  },
+  "MarsReadScreen": {
+    "tr": "Ekrandaki metni oku",
+    "en": "Read text from the screen",
+    "ar": "قراءة نص من الشاشة"
+  },
+  "MarsChat": {
+    "tr": "Sohbet",
+    "en": "Chat",
+    "ar": "دردشة"
   }
 }

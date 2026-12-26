@@ -88,7 +88,9 @@ internal static class ShortcutActions
             new("mars", Text("MarsShortcut"), new(CtrlAlt, 0x20 /* Space */), MarsSession.Toggle) { While = Mars },
             BoxKey("marscopy", "MarsCopyKey", 'C'),
             BoxKey("marsreplace", "MarsReplaceKey", 'V'),
-            BoxKey("marsfollowup", "MarsFollowUpKey", 'F')
+            BoxKey("marsfollowup", "MarsFollowUpKey", 'F'),
+            BoxKey("marstranslate", "MarsTranslateReadKey", 'T'),
+            BoxKey("marsread", "MarsReadKey", 'R')
         ]);
         return all;
     }

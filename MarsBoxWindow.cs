@@ -12,27 +12,113 @@ using Dockhaven.Widgets;
 
 namespace Dockhaven;
 
-/// <summary>What one box of Mars works with. Everything that reaches outside (the provider, the clipboard, a paste, the browser) is handed in.</summary>
+/// <summary>
+/// What one box of Mars works with. Everything that reaches outside (the provider, the clipboard, a paste, the browser, the voice)
+/// is handed in. <paramref name="Replace"/> is null when the text was read from the screen: there is no selection to replace.
+/// </summary>
 internal sealed record MarsBox(MarsSettings Settings, string Title, string Selected, bool Clipped, bool Private,
     Func<MarsPrompt, Action<string>, CancellationToken, Task<(string Text, string? ErrorKey)>> Ask,
-    Func<string, bool> Copy, Func<string, Task<bool>> Replace, Func<string, Task<bool>> OpenLink);
+    Func<string, bool> Copy, Func<string, Task<bool>>? Replace, Func<string, Task<bool>> OpenLink,
+    string Translate, Func<string, CancellationToken, Task<string?>> Speak);
+
+/// <summary>What a glass window of Mars beside the pointer holds: the box or the chat.</summary>
+internal abstract class MarsPanel : Border
+{
+    internal event Action? CloseRequested;
+
+    /// <summary>The title row: the window can be dragged by it.</summary>
+    internal FrameworkElement Header { get; }
+
+    internal Button CloseButton { get; }
+
+    /// <summary>What takes the keyboard when the window opens.</summary>
+    internal virtual FrameworkElement FirstFocus => CloseButton;
+
+    private protected MarsPanel(string title)
+    {
+        Padding = new Thickness(14);
+        CornerRadius = new CornerRadius(12);
+        var header = Ui.Header(title, Close);
+        header.Background = Brushes.Transparent; // the whole row can be dragged
+        CloseButton = (Button)((StackPanel)header.Children[0]).Children[^1];
+        Header = header;
+    }
+
+    private protected void Close() => CloseRequested?.Invoke();
+
+    /// <summary>Stops whatever runs: the window is going away.</summary>
+    internal virtual void Cancel()
+    {
+    }
+
+    /// <summary>Who gets the text, and whether it leaves this PC.</summary>
+    internal static string DestinationOf(MarsSettings settings) =>
+        // The mark keeps the closing bracket with the host: in an Arabic sentence it would turn around.
+        UiText.Format(Mars.LeavesPc(settings) ? "MarsGoesTo" : "MarsStaysHere", $"{Mars.Name(settings.Provider)} ({Mars.Address(settings)?.Host ?? "?"})\u200E");
+
+    private protected static FlowDirection DirectionOf(string text) => AskAi.IsRightToLeft(text) ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+
+    private protected static TextBlock Line(double size)
+    {
+        var line = new TextBlock { FontSize = size, TextWrapping = TextWrapping.Wrap };
+        line.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+        return line;
+    }
+
+    private protected static TextBox Field(double most)
+    {
+        var box = new TextBox
+        {
+            IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = most, Background = Brushes.Transparent, BorderThickness = new Thickness(0),
+            Padding = new Thickness(0), VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+        };
+        box.SetResourceReference(TextBox.ForegroundProperty, "TextPrimary");
+        box.SetResourceReference(TextBox.CaretBrushProperty, "TextPrimary");
+        return box;
+    }
+
+    /// <summary>A field the person types in.</summary>
+    private protected static TextBox Input(double most, string name)
+    {
+        var box = Field(most);
+        box.IsReadOnly = false;
+        box.MaxLength = AskAi.MaxQuestionChars;
+        box.BorderThickness = new Thickness(0, 0, 0, 1);
+        box.SetResourceReference(BorderBrushProperty, "TextSecondary");
+        AutomationProperties.SetName(box, name);
+        return box;
+    }
+
+    /// <summary>Writes to a status line and has Narrator say it.</summary>
+    private protected static void Say(TextBlock status, string text)
+    {
+        var changed = status.Text != text;
+        status.Text = text;
+        status.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        if (changed && text.Length > 0) UIElementAutomationPeer.CreatePeerForElement(status)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+    }
+
+    /// <summary>The words on a pill, with or without an icon.</summary>
+    private protected static void Label(Button button, string text)
+    {
+        var label = button.Content as TextBlock ?? ((StackPanel)button.Content).Children.OfType<TextBlock>().Single();
+        label.Text = text;
+        AutomationProperties.SetName(button, text);
+    }
+}
 
 /// <summary>
 /// What the box beside the pointer shows: who gets the text, the text that was read, the answer as it arrives and what can be done
 /// with it. The answer is only shown; copying it, replacing the selection with it and opening a link in it are each an act of the
 /// person (ADR 0006). Nothing is logged.
 /// </summary>
-internal sealed class MarsBoxView : Border
+internal sealed class MarsBoxView : MarsPanel
 {
     private readonly MarsBox? _box;
-    private CancellationTokenSource? _request;
+    private CancellationTokenSource? _request, _speech;
     private (MarsPrompt Prompt, string Answer)? _talk; // the last complete answer: what a follow-up is about
     private bool _complete, _busy;
 
-    internal event Action? CloseRequested;
-
-    internal FrameworkElement Header { get; }
-    internal Button CloseButton { get; }
     internal TextBlock Destination { get; } = Line(12);
     internal TextBlock Note { get; } = Line(12);
     internal TextBox SelectedBox { get; } = Field(54);
@@ -40,42 +126,60 @@ internal sealed class MarsBoxView : Border
     internal TextBlock Status { get; } = Line(12);
     internal StackPanel Links { get; } = new();
     internal DockPanel QuestionRow { get; } = new() { Visibility = Visibility.Collapsed, Margin = new Thickness(0, 8, 0, 0) };
-    internal TextBox QuestionBox { get; } = Field(72);
+    internal TextBox QuestionBox { get; } = Input(72, UiText.Get("AiQuestion"));
     internal Button SendButton { get; }
     internal Button CopyButton { get; }
     internal Button ReplaceButton { get; }
     internal Button FollowUpButton { get; }
+    internal Button TranslateButton { get; }
+    internal Button ReadButton { get; }
     internal Button StopButton { get; }
+    internal List<Button> Offers { get; } = [];
+
+    internal override FrameworkElement FirstFocus => _box is not null ? AnswerBox : Offers.Count > 0 ? Offers[0] : CloseButton;
 
     internal MarsBoxView(MarsBox box) : this(box, box.Title)
     {
     }
 
-    /// <summary>A box that only says why there is nothing to work on.</summary>
-    internal static MarsBoxView Message(string text)
+    /// <summary>
+    /// A box that only says why there is nothing to work on. With the two actions it offers what can be done instead: the box closes
+    /// first, then the action runs.
+    /// </summary>
+    internal static MarsBoxView Message(string text, Action? readScreen = null, Action? chat = null)
     {
         var view = new MarsBoxView(null, "Mars");
         view.Say(text);
+        var row = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
+        foreach (var (name, icon, offered) in new[] { ("MarsReadScreen", "IconClipboard", readScreen), ("MarsChat", "IconEdit", chat) })
+        {
+            if (offered is null) continue;
+            var button = Ui.Pill(UiText.Get(name), (_, _) =>
+            {
+                view.Close();
+                offered();
+            }, icon);
+            AutomationProperties.SetName(button, UiText.Get(name));
+            button.Margin = new Thickness(0, 0, 6, 4);
+            view.Offers.Add(button);
+            row.Children.Add(button);
+        }
+        ((StackPanel)view.Child).Children.Add(row);
         return view;
     }
 
-    private MarsBoxView(MarsBox? box, string title)
+    private MarsBoxView(MarsBox? box, string title) : base(title)
     {
         _box = box;
-        Padding = new Thickness(14);
-        CornerRadius = new CornerRadius(12);
 
         SendButton = Ui.Pill(UiText.Get("AiSend"), async (_, _) => await AskFollowUpAsync());
         CopyButton = Action("MarsCopy", "marscopy", "IconCopy");
         ReplaceButton = Action("MarsReplace", "marsreplace", "IconSwap");
         FollowUpButton = Action("MarsFollowUp", "marsfollowup", "IconEdit");
+        TranslateButton = Action("MarsTranslateRead", "marstranslate", "IconGlobe");
+        ReadButton = Action("MarsRead", "marsread", "IconVolume");
         StopButton = Ui.Pill(UiText.Get("MarsStop"), (_, _) => _request?.Cancel());
         foreach (var button in new[] { SendButton, StopButton }) AutomationProperties.SetName(button, ((TextBlock)button.Content).Text);
-
-        var header = Ui.Header(title, () => CloseRequested?.Invoke());
-        header.Background = Brushes.Transparent; // the whole row can be dragged
-        CloseButton = (Button)((StackPanel)header.Children[0]).Children[^1];
-        Header = header;
 
         Destination.Margin = new Thickness(0, 0, 0, 4);
         Note.Foreground = Ui.Solid("#FFFFB340");
@@ -86,13 +190,8 @@ internal sealed class MarsBoxView : Border
         Status.Margin = new Thickness(0, 6, 0, 0);
         AutomationProperties.SetName(SelectedBox, UiText.Get("MarsSelected"));
         AutomationProperties.SetName(AnswerBox, UiText.Get("AiAnswer"));
-        AutomationProperties.SetName(QuestionBox, UiText.Get("AiQuestion"));
         AutomationProperties.SetLiveSetting(Status, AutomationLiveSetting.Polite);
 
-        QuestionBox.IsReadOnly = false;
-        QuestionBox.MaxLength = AskAi.MaxQuestionChars;
-        QuestionBox.BorderThickness = new Thickness(0, 0, 0, 1);
-        QuestionBox.SetResourceReference(BorderBrushProperty, "TextSecondary");
         QuestionBox.PreviewKeyDown += async (_, e) =>
         {
             if (e.Key != Key.Enter) return;
@@ -105,25 +204,28 @@ internal sealed class MarsBoxView : Border
         QuestionRow.Children.Add(QuestionBox);
 
         var buttons = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
-        foreach (var button in new[] { CopyButton, ReplaceButton, FollowUpButton, StopButton })
+        Button[] actions = [CopyButton, ReplaceButton, FollowUpButton, TranslateButton, ReadButton, StopButton];
+        foreach (var button in actions)
         {
             button.Margin = new Thickness(0, 0, 6, 4);
             buttons.Children.Add(button);
         }
 
         var panel = new StackPanel();
-        foreach (var child in new UIElement[] { header, Destination, Note, SelectedBox, AnswerBox, Status, Links, QuestionRow, buttons })
+        foreach (var child in new UIElement[] { Header, Destination, Note, SelectedBox, AnswerBox, Status, Links, QuestionRow, buttons })
             panel.Children.Add(child);
         Child = panel;
 
         CopyButton.Click += (_, _) => Copy();
         ReplaceButton.Click += async (_, _) => await ReplaceAsync();
         FollowUpButton.Click += (_, _) => OpenQuestion();
+        TranslateButton.Click += async (_, _) => await TranslateAndReadAsync();
+        ReadButton.Click += async (_, _) => await ReadOrStopAsync();
 
         if (box is null)
         {
             foreach (var part in new FrameworkElement[] { Destination, SelectedBox, AnswerBox, buttons }) part.Visibility = Visibility.Collapsed;
-            foreach (var button in new[] { CopyButton, ReplaceButton, FollowUpButton, StopButton }) button.Visibility = Visibility.Collapsed;
+            foreach (var button in actions) button.Visibility = Visibility.Collapsed;
         }
         else
         {
@@ -131,38 +233,13 @@ internal sealed class MarsBoxView : Border
             if (Mars.LeavesPc(box.Settings)) Destination.Foreground = Ui.Solid("#FFFFB340");
             SelectedBox.Text = box.Selected;
             SelectedBox.FlowDirection = DirectionOf(box.Selected);
+            if (box.Replace is null) ReplaceButton.Visibility = Visibility.Collapsed;
         }
         var notes = new[] { box?.Private == true ? UiText.Get("AiPrivate") : null, box?.Clipped == true ? UiText.Get("MarsClipped") : null };
         Note.Text = string.Join("\n", notes.OfType<string>());
         Note.Visibility = Note.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         Say("");
         Update();
-    }
-
-    /// <summary>Who gets the text, and whether it leaves this PC.</summary>
-    internal static string DestinationOf(MarsSettings settings) =>
-        // The mark keeps the closing bracket with the host: in an Arabic sentence it would turn around.
-        UiText.Format(Mars.LeavesPc(settings) ? "MarsGoesTo" : "MarsStaysHere", $"{Mars.Name(settings.Provider)} ({Mars.Address(settings)?.Host ?? "?"})\u200E");
-
-    private static FlowDirection DirectionOf(string text) => AskAi.IsRightToLeft(text) ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
-
-    private static TextBlock Line(double size)
-    {
-        var line = new TextBlock { FontSize = size, TextWrapping = TextWrapping.Wrap };
-        line.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
-        return line;
-    }
-
-    private static TextBox Field(double most)
-    {
-        var box = new TextBox
-        {
-            IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = most, Background = Brushes.Transparent, BorderThickness = new Thickness(0),
-            Padding = new Thickness(0), VerticalScrollBarVisibility = ScrollBarVisibility.Auto
-        };
-        box.SetResourceReference(TextBox.ForegroundProperty, "TextPrimary");
-        box.SetResourceReference(TextBox.CaretBrushProperty, "TextPrimary");
-        return box;
     }
 
     /// <summary>A button of the answer, with its shortcut in the tip.</summary>
@@ -183,11 +260,15 @@ internal sealed class MarsBoxView : Border
         if (id == "marscopy" && CopyButton.IsEnabled) Copy();
         else if (id == "marsreplace" && ReplaceButton.IsEnabled) _ = ReplaceAsync();
         else if (id == "marsfollowup" && FollowUpButton.IsEnabled) OpenQuestion();
+        else if (id == "marstranslate" && TranslateButton.IsEnabled) _ = TranslateAndReadAsync();
+        else if (id == "marsread" && ReadButton.IsEnabled) _ = ReadOrStopAsync();
     }
 
-    internal async Task SendAsync(MarsPrompt prompt)
+    /// <summary>True when the whole answer arrived.</summary>
+    internal async Task<bool> SendAsync(MarsPrompt prompt)
     {
-        if (_box is null || _busy) return;
+        if (_box is null || _busy) return false;
+        StopReading();
         var (before, wasComplete) = (AnswerBox.Text, _complete);
         using var request = _request = new CancellationTokenSource();
         _busy = true;
@@ -228,6 +309,42 @@ internal sealed class MarsBoxView : Border
             _ => error
         }));
         Update();
+        return error is null;
+    }
+
+    /// <summary>Reads the answer if it is the translation of the selection; else asks for that translation first and reads it.</summary>
+    private async Task TranslateAndReadAsync()
+    {
+        StopReading();
+        var translated = _complete && _talk is { } talk && talk.Prompt.Turns.Count == 1 && talk.Prompt.System.StartsWith(_box!.Translate, StringComparison.Ordinal);
+        if (translated || await SendAsync(Mars.Ask(_box!.Translate, _box.Selected))) await ReadAloudAsync();
+    }
+
+    private Task ReadOrStopAsync()
+    {
+        if (_speech is null) return ReadAloudAsync();
+        StopReading();
+        return Task.CompletedTask;
+    }
+
+    private async Task ReadAloudAsync()
+    {
+        using var speech = _speech = new CancellationTokenSource();
+        Update();
+        var error = await _box!.Speak(AnswerBox.Text, speech.Token);
+        if (_speech != speech) return; // stopped, or another reading took its place
+        _speech = null;
+        if (error is not null) Say(UiText.Get(error));
+        Update();
+    }
+
+    private void StopReading()
+    {
+        var speech = _speech;
+        if (speech is null) return;
+        _speech = null;
+        speech.Cancel();
+        Update();
     }
 
     private void Show(string text)
@@ -255,7 +372,10 @@ internal sealed class MarsBoxView : Border
     {
         var any = !_busy && AnswerBox.Text.Length > 0;
         CopyButton.IsEnabled = any;
-        ReplaceButton.IsEnabled = any && _complete && _box is { Clipped: false };
+        ReplaceButton.IsEnabled = any && _complete && _box is { Clipped: false, Replace: not null };
+        TranslateButton.IsEnabled = !_busy && _box is { Selected.Length: > 0 };
+        ReadButton.IsEnabled = _speech is not null || any;
+        Label(ReadButton, UiText.Get(_speech is null ? "MarsRead" : "MarsStopReading"));
         FollowUpButton.IsEnabled = !_busy && _talk is not null;
         SendButton.IsEnabled = !_busy;
         if (_box is not null) StopButton.Visibility = _busy ? Visibility.Visible : Visibility.Collapsed;
@@ -266,9 +386,9 @@ internal sealed class MarsBoxView : Border
     private async Task ReplaceAsync()
     {
         ReplaceButton.IsEnabled = false;
-        if (await _box!.Replace(AnswerBox.Text))
+        if (await _box!.Replace!(AnswerBox.Text))
         {
-            CloseRequested?.Invoke();
+            Close();
             return;
         }
         Say(UiText.Get("MarsReplaceFailed"));
@@ -289,30 +409,29 @@ internal sealed class MarsBoxView : Border
         return _talk is not { } talk || question.Length == 0 ? Task.CompletedTask : SendAsync(Mars.FollowUp(talk.Prompt, talk.Answer, question));
     }
 
-    /// <summary>Stops a request that is running: the box is going away.</summary>
-    internal void Cancel() => _request?.Cancel();
-
-    private void Say(string text)
+    /// <summary>Stops a request that is running and the reading: the box is going away.</summary>
+    internal override void Cancel()
     {
-        var changed = Status.Text != text;
-        Status.Text = text;
-        Status.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
-        if (changed && text.Length > 0) UIElementAutomationPeer.CreatePeerForElement(Status)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        _request?.Cancel();
+        StopReading();
     }
+
+    private void Say(string text) => Say(Status, text);
 }
 
 /// <summary>
-/// The glass box beside the pointer. It grows with the answer, on the side of the pointer that has room for the tallest it gets, and
-/// stays until Esc or its close button, so that the program in front can be used meanwhile. It can be dragged by its title.
+/// The glass window beside the pointer that holds the box or the chat. It grows with the answer, on the side of the pointer that has
+/// room for the tallest it gets, and stays until Esc or its close button, so that the program in front can be used meanwhile. It can
+/// be dragged by its title.
 /// </summary>
 internal sealed class MarsBoxWindow : Window
 {
-    private readonly MarsBoxView _view;
+    private readonly MarsPanel _view;
     private readonly Point _pointer;
     private bool _moved;
 
     /// <param name="pointer">In screen pixels.</param>
-    internal MarsBoxWindow(MarsBoxView view, Point pointer)
+    internal MarsBoxWindow(MarsPanel view, Point pointer)
     {
         _view = view;
         _pointer = pointer;
@@ -367,7 +486,7 @@ internal sealed class MarsBoxWindow : Window
         }
         Place();
         Activate();
-        (_view.AnswerBox.IsVisible ? (FrameworkElement)_view.AnswerBox : _view.CloseButton).Focus();
+        _view.FirstFocus.Focus();
     }
 
     private void Place()

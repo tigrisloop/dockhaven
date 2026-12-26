@@ -91,7 +91,7 @@ internal sealed class MarsSettingsView : StackPanel
         Labelled(this, "MarsLanguage", LanguageBox);
 
         Heading("MarsKeys");
-        Shortcuts = new[] { "mars", "marscopy", "marsreplace", "marsfollowup" }
+        Shortcuts = new[] { "mars", "marscopy", "marsreplace", "marsfollowup", "marstranslate", "marsread" }
             .Select(id => new ShortcutRecorderBox(id, settings, save, host) { Margin = new Thickness(0, 0, 0, 8) }).ToList();
         foreach (var row in Shortcuts) Children.Add(row);
 

@@ -84,7 +84,9 @@ internal static class MarsSession
                 (prompt, onText, token) => AskAiClient.StreamAsync(settings, prompt, onText, token),
                 Copy,
                 answer => ReplaceAsync(app, source, answer),
-                link => OpenLinkAsync(link, (text, token) => LinkGuard.AllowedAsync(text, token), Ui.Open)));
+                link => OpenLinkAsync(link, (text, token) => LinkGuard.AllowedAsync(text, token), Ui.Open),
+                MarsActions.All(settings, UiText.Current.Language)[0].Instruction,
+                (text, token) => MarsSpeech.SpeakAsync(text, LanguageOf(settings), token)));
             ShowBox(app, box, pointer, keys: true);
             _ = box.SendAsync(Mars.Ask(action.Instruction, read.Text));
         };
@@ -106,6 +108,10 @@ internal static class MarsSession
         box.Present();
         if (keys) app.Shortcuts?.OpenBox(press);
     }
+
+    /// <summary>The language the person expects answers in, as a tag: the one set for Mars, else the interface's.</summary>
+    private static string LanguageOf(MarsSettings settings) =>
+        UiText.Languages[Enum.TryParse<AppLanguage>(settings.Language, out var chosen) ? chosen : UiText.Current.Language].Culture;
 
     private static bool Copy(string answer)
     {

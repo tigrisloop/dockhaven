@@ -6,7 +6,7 @@ namespace Dockhaven.Tests;
 /// <summary>Mars' shortcuts are rows of the one table. Nothing is registered with Windows: a stand-in takes the keys.</summary>
 public sealed class MarsShortcutTests
 {
-    private static readonly string[] BoxRows = ["marscopy", "marsreplace", "marsfollowup"];
+    private static readonly string[] BoxRows = ["marscopy", "marsreplace", "marsfollowup", "marstranslate", "marsread"];
     private static readonly DockSettings On = new() { Mars = new MarsSettings("ollama") };
 
     private sealed class Keys
@@ -34,6 +34,8 @@ public sealed class MarsShortcutTests
     [InlineData("marscopy", "Ctrl+Alt+C")]
     [InlineData("marsreplace", "Ctrl+Alt+V")]
     [InlineData("marsfollowup", "Ctrl+Alt+F")]
+    [InlineData("marstranslate", "Ctrl+Alt+T")]
+    [InlineData("marsread", "Ctrl+Alt+R")]
     public void TheKeysWorkOnlyWhileAProviderIsSetAlsoOnTheCompactDock(string id, string keys)
     {
         Assert.Null(Active(new DockSettings(), id));
@@ -56,6 +58,8 @@ public sealed class MarsShortcutTests
         Assert.DoesNotContain("Ctrl+Alt+C", keys.Registered);
         Assert.DoesNotContain("Ctrl+Alt+V", keys.Registered);
         Assert.DoesNotContain("Ctrl+Alt+F", keys.Registered);
+        Assert.DoesNotContain("Ctrl+Alt+T", keys.Registered);
+        Assert.DoesNotContain("Ctrl+Alt+R", keys.Registered);
     }
 
     [Fact]
@@ -70,6 +74,8 @@ public sealed class MarsShortcutTests
         Assert.Contains("Ctrl+Alt+C", keys.Registered);
         Assert.Contains("Ctrl+Alt+V", keys.Registered);
         Assert.Contains("Ctrl+Alt+F", keys.Registered);
+        Assert.Contains("Ctrl+Alt+T", keys.Registered);
+        Assert.Contains("Ctrl+Alt+R", keys.Registered);
         foreach (var id in BoxRows) host.BoxKey(id);
         Assert.Equal(BoxRows, pressed);
 
@@ -77,7 +83,7 @@ public sealed class MarsShortcutTests
         Assert.DoesNotContain("Ctrl+Alt+C", keys.Registered);
         Assert.Contains("Ctrl+Alt+Space", keys.Registered);
         host.BoxKey("marscopy");
-        Assert.Equal(3, pressed.Count);
+        Assert.Equal(5, pressed.Count);
     }
 
     [Fact]

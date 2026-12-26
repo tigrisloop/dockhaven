@@ -24,6 +24,10 @@ public sealed class MarsBoxTests
         internal (string Text, string? Error) Answer = ("The answer", null);
         internal bool Replaces = true, Opens = true;
         internal int Closed;
+        internal readonly List<(string Text, CancellationToken Token)> Said = [];
+        internal TaskCompletionSource<string?>? Talking;
+        internal string? SpeakError;
+        internal bool FromScreen;
 
         internal MarsBoxView View(MarsSettings? settings = null, string selected = "picked words", bool clipped = false, bool isPrivate = false)
         {
@@ -39,8 +43,14 @@ public sealed class MarsBoxTests
                     return Task.FromResult<(string, string?)>(Answer.Error == "MarsRefused" ? ("", Answer.Error) : Answer);
                 },
                 text => { Copied.Add(text); return true; },
-                text => { Replaced.Add(text); return Task.FromResult(Replaces); },
-                link => { Opened.Add(link); return Task.FromResult(Opens); }));
+                FromScreen ? null : text => { Replaced.Add(text); return Task.FromResult(Replaces); },
+                link => { Opened.Add(link); return Task.FromResult(Opens); },
+                "Translate it.",
+                (text, token) =>
+                {
+                    Said.Add((text, token));
+                    return Talking?.Task ?? Task.FromResult(SpeakError);
+                }));
             view.CloseRequested += () => Closed++;
             return view;
         }
@@ -52,6 +62,12 @@ public sealed class MarsBoxTests
             return view;
         }
     }
+
+    /// <summary>Lets what waits for this thread run.</summary>
+    private static void Pump() => System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+
+    private static string Label(Button button) =>
+        (button.Content as TextBlock ?? ((StackPanel)button.Content).Children.OfType<TextBlock>().Single()).Text;
 
     private static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
 
@@ -266,6 +282,144 @@ public sealed class MarsBoxTests
         view.Press("marsfollowup");
         Click(view.CloseButton);
         Assert.Equal(1, closed);
+    });
+
+    [Fact]
+    public void TheAnswerIsReadAloudOnlyWhenAskedAndTheSameButtonStopsIt() => Sta.Run(() =>
+    {
+        var stand = new Stand { Talking = new() };
+        var view = stand.Sent();
+        Assert.Empty(stand.Said);
+
+        Click(view.ReadButton);
+
+        Assert.Equal("The answer", Assert.Single(stand.Said).Text);
+        Assert.Equal(UiText.Get("MarsStopReading"), Label(view.ReadButton));
+        Assert.True(view.ReadButton.IsEnabled);
+
+        view.Press("marsread");
+
+        Assert.True(stand.Said[0].Token.IsCancellationRequested);
+        Assert.Single(stand.Said);
+        stand.Talking.SetResult(null);
+        Pump();
+        Assert.Equal(UiText.Get("MarsRead"), Label(view.ReadButton));
+    });
+
+    [Fact]
+    public void ANewRequestOrClosingStopsTheReading() => Sta.Run(() =>
+    {
+        var stand = new Stand { Talking = new() };
+        var view = stand.Sent();
+        view.Press("marsread");
+
+        view.Press("marsfollowup");
+        view.QuestionBox.Text = "more";
+        Click(view.SendButton);
+        Assert.True(stand.Said[0].Token.IsCancellationRequested);
+        stand.Talking.SetResult(null);
+        Pump();
+
+        stand.Talking = new();
+        view.Press("marsread");
+        view.Cancel();
+        Assert.True(stand.Said[1].Token.IsCancellationRequested);
+    });
+
+    [Fact]
+    public void WithoutAVoiceTheBoxSaysSo() => Sta.Run(() =>
+    {
+        var stand = new Stand { SpeakError = "MarsNoVoice" };
+        var view = stand.Sent();
+
+        view.Press("marsread");
+
+        Assert.Equal(UiText.Get("MarsNoVoice"), view.Status.Text);
+    });
+
+    [Fact]
+    public void ThereIsNothingToReadWhileTheAnswerIsOnItsWay() => Sta.Run(() =>
+    {
+        var stand = new Stand { Later = new() };
+        var view = stand.View();
+        var sending = view.SendAsync(Mars.Ask("x", "y"));
+        stand.Piece("Half");
+
+        view.Press("marsread");
+        view.Press("marstranslate");
+
+        Assert.False(view.ReadButton.IsEnabled || view.TranslateButton.IsEnabled);
+        Assert.Empty(stand.Said);
+        Assert.Single(stand.Asked);
+        stand.Later.SetResult(("Half", null));
+        sending.GetAwaiter().GetResult();
+    });
+
+    [Fact]
+    public void TranslateAndReadAloudTranslatesTheSelectionAndReadsTheResult() => Sta.Run(() =>
+    {
+        var stand = new Stand();
+        var view = stand.Sent();
+
+        stand.Answer = ("La respuesta", null);
+        Click(view.TranslateButton);
+        Pump();
+
+        Assert.StartsWith("Translate it.", stand.Asked[1].System);
+        Assert.Contains("picked words", Assert.Single(stand.Asked[1].Turns).Text);
+        Assert.Equal("La respuesta", view.AnswerBox.Text);
+        Assert.Equal("La respuesta", Assert.Single(stand.Said).Text);
+
+        view.Press("marstranslate"); // the translation is there: nothing is sent a second time
+        Pump();
+
+        Assert.Equal(2, stand.Asked.Count);
+        Assert.Equal(2, stand.Said.Count);
+    });
+
+    [Fact]
+    public void AFailedTranslationDoesNotReadTheAnswerBeforeIt() => Sta.Run(() =>
+    {
+        var stand = new Stand();
+        var view = stand.Sent();
+        stand.Answer = ("", "AiBusy");
+
+        view.Press("marstranslate");
+        Pump();
+
+        Assert.Equal("The answer", view.AnswerBox.Text);
+        Assert.Empty(stand.Said);
+    });
+
+    [Fact]
+    public void TextReadFromTheScreenHasNothingToReplace() => Sta.Run(() =>
+    {
+        var stand = new Stand { FromScreen = true };
+        var view = stand.Sent();
+
+        view.Press("marsreplace");
+
+        Assert.Equal(Visibility.Collapsed, view.ReplaceButton.Visibility);
+        Assert.False(view.ReplaceButton.IsEnabled);
+        Assert.Empty(stand.Replaced);
+        Assert.True(view.CopyButton.IsEnabled);
+    });
+
+    [Fact]
+    public void WithNoSelectionTheBoxOffersToReadTheScreenOrToChat() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var did = new List<string>();
+        var view = MarsBoxView.Message(UiText.Get("MarsNothing"), () => did.Add("screen"), () => did.Add("chat"));
+        view.CloseRequested += () => did.Add("close");
+
+        Assert.Equal([UiText.Get("MarsReadScreen"), UiText.Get("MarsChat")], view.Offers.Select(Label));
+        Assert.Same(view.Offers[0], view.FirstFocus);
+        Click(view.Offers[0]);
+        Click(view.Offers[1]);
+
+        Assert.Equal(["close", "screen", "close", "chat"], did);
+        Assert.Empty(MarsBoxView.Message("x").Offers);
     });
 
     [Fact]

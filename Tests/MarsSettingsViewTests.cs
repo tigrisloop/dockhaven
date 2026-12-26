@@ -194,7 +194,7 @@ public sealed class MarsSettingsViewTests
     });
 
     [Fact]
-    public void TheFourShortcutsCanBeRecorded() => Sta.Run(() => Assert.Equal(4, new Page().View().Shortcuts.Count));
+    public void EveryMarsShortcutCanBeRecorded() => Sta.Run(() => Assert.Equal(6, new Page().View().Shortcuts.Count));
 
     [Fact]
     public void SettingsChangedElsewhereShowWithoutASave() => Sta.Run(() =>
