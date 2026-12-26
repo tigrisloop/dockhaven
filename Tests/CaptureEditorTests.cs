@@ -1,0 +1,258 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Dockhaven.Models;
+using Dockhaven.Services;
+using Xunit;
+using static Dockhaven.Tests.CaptureMarksTests;
+
+namespace Dockhaven.Tests;
+
+/// <summary>The editor on made-up pictures. No window is shown and nothing of the screen is captured.</summary>
+[Collection("UiText")]
+public class CaptureEditorTests : IDisposable
+{
+    private readonly AppLanguage _before = UiText.Current.Language;
+    public void Dispose() => UiText.Current.SetLanguage(_before);
+
+    private static BitmapSource Page() => Picture(400, 300, (x, y) => (x + y) % 2 == 0 ? Colors.Black : Colors.White);
+
+    private static void With(Action<CaptureEditorWindow> body, Func<bool>? discard = null) => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var editor = new CaptureEditorWindow(Page(), discard ?? (() => true));
+        try { body(editor); }
+        finally { editor.Close(); Pump(); }
+    });
+
+    /// <summary>Runs what was posted to this test's own thread.</summary>
+    private static void Pump() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.Background);
+
+    private static void Drag(CaptureEditorWindow editor, double x1, double y1, double x2, double y2)
+    {
+        editor.Press(new Point(x1, y1));
+        editor.Drag(new Point(x2, y2));
+        editor.Release(new Point(x2, y2));
+    }
+
+    private static List<T> All<T>(CaptureEditorWindow editor) where T : DependencyObject =>
+        ScreenReader.Walk((DependencyObject)editor.Content).OfType<T>().ToList();
+
+    [Fact]
+    public void EveryToolAndButtonIsNamedAndThePictureTakesTheKeyboard() => With(editor =>
+    {
+        var buttons = All<ButtonBase>(editor);
+        Assert.Equal(6, buttons.OfType<RadioButton>().Count());
+        Assert.All(buttons, button => Assert.NotEmpty(AutomationProperties.GetName(button)));
+        Assert.Equal(buttons.Count, buttons.Select(AutomationProperties.GetName).Distinct().Count());
+        Assert.True(editor.Surface.Focusable);
+        Assert.NotEmpty(AutomationProperties.GetName(editor.Surface));
+        Assert.NotEmpty(AutomationProperties.GetHelpText(editor.Surface));
+        Assert.NotNull(System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(editor.Surface));
+    });
+
+    [Fact]
+    public void TheDigitsChooseATool() => With(editor =>
+    {
+        foreach (var (key, tool) in new[] { (Key.D2, MarkKind.Text), (Key.D3, MarkKind.Step), (Key.NumPad4, MarkKind.Highlight), (Key.D5, MarkKind.Blur), (Key.D6, MarkKind.Cover), (Key.D1, MarkKind.Arrow) })
+        {
+            Assert.True(editor.Command(key, ModifierKeys.None));
+            Assert.Equal(tool, editor.Tool);
+            Assert.Equal(tool, All<RadioButton>(editor).Single(b => b.IsChecked == true).Tag);
+        }
+        Assert.False(editor.Command(Key.D7, ModifierKeys.None));
+    });
+
+    [Fact]
+    public void WhatIsShownHasTheBlurInItsPixelsAndUndoTakesItOutAgain() => With(editor =>
+    {
+        var original = Pixels(editor.Shown!);
+        editor.Tool = MarkKind.Blur;
+        Drag(editor, 40, 40, 240, 100);
+        Assert.Equal(MarkKind.Blur, Assert.Single(editor.Marks.All).Kind);
+        var shown = Pixels(editor.Shown!);
+        Assert.Single(shown.Skip(40).Take(60).SelectMany(r => r.Skip(40).Take(200)).Distinct());
+        Assert.True(editor.Command(Key.Z, ModifierKeys.Control));
+        Assert.Equal(original, Pixels(editor.Shown!));
+        Assert.True(editor.Command(Key.Y, ModifierKeys.Control));
+        Assert.Equal(shown, Pixels(editor.Shown!));
+        editor.Command(Key.Z, ModifierKeys.Control);
+        Assert.True(editor.Command(Key.Z, ModifierKeys.Control | ModifierKeys.Shift)); // redo as well
+        Assert.Single(editor.Marks.All);
+    });
+
+    [Fact]
+    public void AClickWithADragToolMakesNoMarkButPlacesAStep() => With(editor =>
+    {
+        foreach (var tool in new[] { MarkKind.Arrow, MarkKind.Highlight, MarkKind.Blur, MarkKind.Cover })
+        {
+            editor.Tool = tool;
+            Drag(editor, 50, 50, 51, 52);
+        }
+        Assert.Empty(editor.Marks.All);
+        editor.Tool = MarkKind.Step;
+        Drag(editor, 50, 50, 50, 50);
+        Assert.Equal(new Point(50, 50), Assert.Single(editor.Marks.All).From);
+        editor.RemoveAt(new Point(52, 52));
+        Assert.Empty(editor.Marks.All);
+    });
+
+    [Fact]
+    public void TextIsTypedOnThePictureAndArabicRunsRightToLeft() => With(editor =>
+    {
+        UiText.Current.SetLanguage(AppLanguage.English);
+        editor.Tool = MarkKind.Text;
+        editor.Press(new Point(200, 50));
+        var box = editor.Typing!;
+        Assert.NotEmpty(AutomationProperties.GetName(box));
+        box.Text = "احفظ هنا";
+        Assert.Equal(FlowDirection.RightToLeft, box.FlowDirection);
+        Assert.Equal(400 - 200, Canvas.GetRight(box));
+        box.Text = "Save";
+        Assert.Equal(FlowDirection.LeftToRight, box.FlowDirection);
+        Assert.Equal(200, Canvas.GetLeft(box));
+        Assert.False(editor.Command(Key.D5, ModifierKeys.None)); // a digit is typed, it chooses nothing
+        Assert.False(editor.Command(Key.Z, ModifierKeys.Control)); // the box undoes its own typing
+        Assert.True(editor.Command(Key.Enter, ModifierKeys.None));
+        Assert.Null(editor.Typing);
+        Assert.Equal("Save", Assert.Single(editor.Marks.All).Text);
+
+        editor.Press(new Point(20, 20));
+        editor.Typing!.Text = "gone";
+        Assert.True(editor.Command(Key.Escape, ModifierKeys.None));
+        editor.Press(new Point(20, 20));
+        editor.Typing!.Text = "   ";
+        editor.CommitText();
+        Assert.Single(editor.Marks.All);
+    });
+
+    [Fact]
+    public void TextStillBeingTypedIsKeptWhenAnotherToolOrPlaceIsChosen() => With(editor =>
+    {
+        editor.Tool = MarkKind.Text;
+        editor.Press(new Point(20, 20));
+        editor.Typing!.Text = "one";
+        editor.Press(new Point(20, 90));
+        editor.Typing!.Text = "two";
+        editor.Tool = MarkKind.Arrow;
+        Assert.Equal(["one", "two"], editor.Marks.All.Select(m => m.Text));
+    });
+
+    [Fact]
+    public void TheKeyboardAloneDrawsAndRemovesAMark() => With(editor =>
+    {
+        editor.Tool = MarkKind.Blur;
+        Assert.True(editor.OnPicture(Key.Enter, ModifierKeys.None));      // start in the middle
+        for (var i = 0; i < 4; i++) editor.OnPicture(Key.Right, ModifierKeys.Control);
+        for (var i = 0; i < 4; i++) editor.OnPicture(Key.Down, ModifierKeys.None);
+        editor.OnPicture(Key.Right, ModifierKeys.Shift);
+        Assert.True(editor.OnPicture(Key.Space, ModifierKeys.None));
+        var mark = Assert.Single(editor.Marks.All);
+        Assert.Equal((new Point(200, 150), new Point(200 + 4 * 48 + 1, 150 + 4 * 8)), (mark.From, mark.To));
+        editor.OnPicture(Key.Up, ModifierKeys.None);
+        editor.OnPicture(Key.Left, ModifierKeys.None);
+        Assert.True(editor.OnPicture(Key.Delete, ModifierKeys.None));
+        Assert.Empty(editor.Marks.All);
+        for (var i = 0; i < 99; i++) editor.OnPicture(Key.Left, ModifierKeys.Control);
+        for (var i = 0; i < 99; i++) editor.OnPicture(Key.Up, ModifierKeys.Control);
+        editor.Tool = MarkKind.Step;
+        editor.OnPicture(Key.Enter, ModifierKeys.None);
+        Assert.Equal(new Point(0, 0), editor.Marks.All.Single().From); // the cursor stays on the picture
+    });
+
+    [Fact]
+    public void EscGivesUpTheDragBeforeItClosesAnything()
+    {
+        var asked = 0;
+        With(editor =>
+        {
+            editor.Tool = MarkKind.Arrow;
+            Drag(editor, 10, 10, 100, 100);
+            editor.Press(new Point(5, 5));
+            editor.Drag(new Point(90, 20));
+            Assert.True(editor.Command(Key.Escape, ModifierKeys.None));
+            editor.Release(new Point(90, 20));
+            Assert.Single(editor.Marks.All);
+            Assert.Equal(0, asked);
+        }, () => { asked++; return true; });
+        Assert.Equal(1, asked); // the closing at the end of the test
+    }
+
+    [Fact]
+    public void ClosingWithMarksAsksAndNoKeepsEverything()
+    {
+        var (asked, answer) = (0, false);
+        With(editor =>
+        {
+            var closed = false;
+            editor.Closed += (_, _) => closed = true;
+            editor.Tool = MarkKind.Step;
+            editor.Press(new Point(9, 9));
+            editor.Close();
+            Pump();
+            Assert.Equal((1, false), (asked, closed));
+            Assert.Single(editor.Marks.All);
+            Assert.NotNull(editor.Shown);
+            answer = true;
+            editor.Command(Key.Escape, ModifierKeys.None);
+            Pump();
+            Assert.Equal((2, true), (asked, closed));
+            Assert.Null(editor.Shown); // the pictures are let go
+            Assert.Empty(editor.Marks.All);
+        }, () => { asked++; return answer; });
+    }
+
+    [Fact]
+    public void AnUnmarkedCaptureClosesWithoutAQuestion()
+    {
+        var asked = 0;
+        With(editor =>
+        {
+            var closed = false;
+            editor.Closed += (_, _) => closed = true;
+            editor.Close();
+            Assert.True(closed);
+        }, () => { asked++; return true; });
+        Assert.Equal(0, asked);
+    }
+
+    [Fact]
+    public void ThePictureIsNotMirroredInArabic()
+    {
+        UiText.Current.SetLanguage(AppLanguage.Arabic);
+        With(editor =>
+        {
+            Assert.Equal(FlowDirection.RightToLeft, editor.FlowDirection);
+            Assert.Equal(FlowDirection.LeftToRight, editor.Surface.FlowDirection);
+        });
+    }
+
+    // ---- how it is started ----
+
+    [Theory]
+    [InlineData("capturearea")]
+    [InlineData("capturewindow")]
+    [InlineData("capturescreen")]
+    public void EveryCaptureHasAShortcutRowThatTakesNoKeyByItself(string id) => Assert.Null(ShortcutActions.ById(id)!.Default);
+
+    [Theory]
+    [InlineData(AppLanguage.English, "screenshot", SystemCommandId.CaptureArea)]
+    [InlineData(AppLanguage.English, "capture window", SystemCommandId.CaptureWindow)]
+    [InlineData(AppLanguage.English, "full screen screenshot", SystemCommandId.CaptureScreen)]
+    [InlineData(AppLanguage.Turkish, "ekran görüntüsü", SystemCommandId.CaptureArea)]
+    [InlineData(AppLanguage.Arabic, "التقاط نافذة", SystemCommandId.CaptureWindow)]
+    public void QuickSearchFindsTheCaptureCommands(AppLanguage language, string query, SystemCommandId expected)
+    {
+        UiText.Current.SetLanguage(language);
+        var compare = CultureInfo.GetCultureInfo(UiText.ContentLanguage.IetfLanguageTag).CompareInfo;
+        var hit = WindowsCommands.Find(query, compare, WindowsCommands.Available(true)).OrderBy(m => m.Rank).First();
+        Assert.Equal(expected, hit.Command.Id);
+        Assert.False(hit.Command.NeedsConfirmation);
+    }
+}
