@@ -265,6 +265,7 @@ public partial class App : Application
             StageRecovery.RecoverAfterCrash();
             GenieRecovery.RecoverAfterCrash();
             Services.WindowMover.Shared.RecoverAfterCrash();
+            StartDesktopReveal(); // after the recovery: what an earlier run left aside is back before the next click
             _startKey = BindStartKey();
             _corners = new(Dispatcher);
             _corners.Apply(FeaturePreferences.Current.ScreenCorners);

@@ -1,5 +1,13 @@
 using System.IO;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Threading;
+using Dockhaven.Models;
 using Dockhaven.Services;
 
 namespace Dockhaven.Tests;
@@ -367,4 +375,176 @@ public sealed class DesktopRevealTests : IDisposable
         Assert.Equal((First, Second), (_windows[1].Bounds, _windows[2].Bounds));
         Assert.Equal(WindowTraits.Maximized, _windows[1].Traits);
     }
+}
+
+[Collection("UiText")]
+public sealed class DesktopRevealSettingsTests : IDisposable
+{
+    private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("dockhaven-reveal-");
+    private string File_ => Path.Combine(_folder.FullName, "feature-settings.json");
+
+    public void Dispose() => _folder.Delete(true);
+
+    [Fact]
+    public void It_is_off_at_first_and_survives_saving()
+    {
+        File.WriteAllText(File_, """{ "Size": 40 }"""); // a file from before the feature
+        var store = new DockSettingsStore(File_);
+        Assert.NotEqual(true, store.Load().Settings.DesktopReveal?.Enabled);
+        Assert.Null(store.Save(store.Load().Settings with { DesktopReveal = new() { Enabled = true } }));
+        Assert.True(store.Load().Settings.DesktopReveal!.Enabled);
+    }
+
+    [Fact]
+    public void A_restored_backup_never_switches_the_mouse_listening_on()
+    {
+        var backup = new Dictionary<string, byte[]> { ["feature-settings.json"] = """{ "DesktopReveal": { "Enabled": true } }"""u8.ToArray() };
+        SettingsBackup.Restore(_folder.FullName, backup);
+        Assert.NotEqual(true, new DockSettingsStore(File_).Load().Settings.DesktopReveal?.Enabled);
+
+        // A second folder: a restored file takes no more saves until the dock has restarted.
+        var mine = _folder.CreateSubdirectory("mine").FullName;
+        File.WriteAllText(Path.Combine(mine, "feature-settings.json"), """{ "DesktopReveal": { "Enabled": true } }""");
+        SettingsBackup.Restore(mine, new Dictionary<string, byte[]> { ["feature-settings.json"] = """{ "DesktopReveal": { "Enabled": false } }"""u8.ToArray() });
+        Assert.True(new DockSettingsStore(Path.Combine(mine, "feature-settings.json")).Load().Settings.DesktopReveal!.Enabled); // this PC's own choice stays
+    }
+
+    [Fact]
+    public void The_switch_saves_and_follows_changes_made_elsewhere() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        UiText.Current.SetLanguage(AppLanguage.English);
+        var preferences = new ApplicationPreferences(new DockSettingsStore(File_));
+        // Only the panel's builder is run: the whole window cannot load its pictures inside the test host.
+        var window = (SettingsWindow)RuntimeHelpers.GetUninitializedObject(typeof(SettingsWindow));
+        void Set(string field, object value) => typeof(SettingsWindow).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(window, value);
+        var refreshes = new List<Action>();
+        Set("_preferences", preferences);
+        Set("_featureRefreshes", refreshes);
+        var panel = new StackPanel();
+        try
+        {
+            typeof(SettingsWindow).GetMethod("BuildDesktopRevealPanel", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, [panel]);
+            var toggle = Assert.Single(ScreenReader.Walk(panel).OfType<CheckBox>());
+            Assert.False(toggle.IsChecked);
+            Assert.Equal(UiText.Get("DesktopRevealSetting"), AutomationProperties.GetName(toggle));
+            toggle.IsChecked = true;
+            Assert.True(preferences.Current.DesktopReveal!.Enabled);
+            toggle.IsChecked = false;
+            Assert.False(preferences.Current.DesktopReveal!.Enabled);
+            preferences.Save(preferences.Current with { DesktopReveal = new() { Enabled = true } });
+            Assert.Single(refreshes)();
+            Assert.True(toggle.IsChecked);
+        }
+        finally { Dispatcher.CurrentDispatcher.InvokeShutdown(); }
+    });
+}
+
+/// <summary>
+/// The real calls, on windows of the test that lie far off every display: the pictures, their place above their window, the
+/// click on a strip and the order on top of each other. No window of anyone else is touched.
+/// </summary>
+public sealed class DesktopRevealWindowsTests
+{
+    private const int Away = -20000;
+
+    private static HwndSource Window(int x) => new(new HwndSourceParameters("reveal test")
+        { WindowStyle = unchecked((int)0x80000000), ExtendedWindowStyle = 0x08000000, PositionX = x, PositionY = Away, Width = 400, Height = 300 });
+
+    private static List<nint> Pictures()
+    {
+        var found = new List<nint>();
+        EnumThreadWindows(GetCurrentThreadId(), (window, _) =>
+        {
+            var title = new System.Text.StringBuilder(32);
+            GetWindowText(window, title, title.Capacity);
+            if (title.ToString() == "Dockhaven" && IsWindowVisible(window)) found.Add(window);
+            return true;
+        }, 0);
+        return found;
+    }
+
+    private static void Pump()
+    {
+        var frame = new DispatcherFrame();
+        Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, () => frame.Continue = false);
+        Dispatcher.PushFrame(frame);
+    }
+
+    [Fact]
+    public void A_strip_lies_right_above_its_window_takes_the_click_and_goes_when_dropped() => Sta.Run(() =>
+    {
+        using var first = Window(Away);
+        var pictures = new RevealPictures(Dispatcher.CurrentDispatcher);
+        var clicked = new List<nint>();
+        var strip = new Int32Rect(Away + 376, Away, 24, 300);
+        try
+        {
+            pictures.Strips([new(first.Handle, new(Away, Away, 400, 300), strip)], clicked.Add);
+            var picture = Assert.Single(Pictures());
+            Assert.Equal(strip, Displays.Bounds(picture));
+            Assert.Equal(picture, GetWindow(first.Handle, 3 /* GW_HWNDPREV */));
+            Assert.Equal(0, GetWindowLong(picture, -20) & 0x8); // not on top of everything
+            SendMessage(picture, 0x0202 /* WM_LBUTTONUP */, 0, 0);
+            Assert.Empty(clicked); // posted: the click closes the strip it came from
+            Pump();
+            Assert.Equal([first.Handle], clicked);
+            pictures.Drop(first.Handle);
+            Assert.Empty(Pictures());
+        }
+        finally { pictures.Clear(); }
+    });
+
+    [Fact]
+    public void The_pictures_of_a_slide_cover_first_and_go_after_the_windows_arrived() => Sta.Run(() =>
+    {
+        using var first = Window(Away);
+        var pictures = new RevealPictures(Dispatcher.CurrentDispatcher);
+        var steps = new List<(string, int)>();
+        var frame = new Int32Rect(Away, Away, 400, 300);
+        RevealSlide[] slides = [new(first.Handle, frame, new(Away - 376, Away, 400, 300))];
+        try
+        {
+            pictures.Slide(slides, animate: true, () => steps.Add(("covered", Pictures().Count)), () => steps.Add(("arrived", Pictures().Count)));
+            Assert.Equal([("covered", 1)], steps);
+            pictures.Finish();
+            Assert.Equal([("covered", 1), ("arrived", 1)], steps);
+            Assert.Empty(Pictures());
+
+            steps.Clear();
+            pictures.Slide(slides, animate: false, () => steps.Add(("covered", Pictures().Count)), () => steps.Add(("arrived", Pictures().Count)));
+            Assert.Equal([("covered", 0), ("arrived", 0)], steps);
+        }
+        finally { pictures.Clear(); }
+    });
+
+    [Fact]
+    public void Restacking_puts_each_window_under_the_one_before_it() => Sta.Run(() =>
+    {
+        using var a = Window(Away);
+        using var b = Window(Away);
+        using var c = Window(Away);
+        // Without the constructor: that one hooks the mouse.
+        var host = (IRevealDesk)RuntimeHelpers.GetUninitializedObject(typeof(DesktopRevealHost));
+        foreach (var order in new[] { new[] { a.Handle, b.Handle, c.Handle }, [c.Handle, a.Handle, b.Handle] })
+        {
+            host.Restack(order);
+            Pump(); // posted
+            // Walked, since Windows keeps helper windows of its own in between.
+            var seen = new List<nint>();
+            for (var window = GetWindow(order[0], 0 /* GW_HWNDFIRST */); window != 0; window = GetWindow(window, 2 /* GW_HWNDNEXT */))
+                if (order.Contains(window)) seen.Add(window);
+            Assert.Equal(order, seen);
+        }
+        Assert.All(host.Screens(), screen => Assert.True(screen.Strip >= 24 && screen.Work.Width > 0));
+    });
+
+    private delegate bool WindowCallback(nint window, nint data);
+    [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll")] private static extern bool EnumThreadWindows(uint thread, WindowCallback callback, nint data);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(nint window, System.Text.StringBuilder text, int capacity);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(nint window);
+    [DllImport("user32.dll")] private static extern nint GetWindow(nint window, uint command);
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLong(nint window, int index);
+    [DllImport("user32.dll")] private static extern nint SendMessage(nint window, int message, nint w, nint l);
 }
