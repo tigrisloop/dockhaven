@@ -1,5 +1,12 @@
 using System.IO;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Threading;
+using Dockhaven.Models;
 using Dockhaven.Services;
 using Xunit;
 
@@ -389,4 +396,84 @@ public sealed class WindowSlideBackTests : IDisposable
         _mover.PutBack(MoveSource.Tiling); // tiling switched off
         Assert.Equal(Inside, At());
     }
+}
+
+public sealed class SlideBackPcTests
+{
+    /// <summary>The real calls, which only read, on a window of the test that is never shown.</summary>
+    [Fact]
+    public void WindowsAnswersWhatIsAsked() => Sta.Run(() =>
+    {
+        using (var own = new HwndSource(new HwndSourceParameters("slide back test") { WindowStyle = 0x00CF0000 /* overlapped, not shown */ }))
+        {
+            var pc = new SlideBackPc();
+            Assert.True(WindowSlideBack.AppWindow(pc.Styles(own.Handle).Style, pc.Styles(own.Handle).ExStyle));
+            Assert.False(pc.Snapped(own.Handle));
+            Assert.DoesNotContain(own.Handle, pc.Shown()); // never shown
+            var screens = pc.Screens();
+            Assert.NotEmpty(screens);
+            Assert.All(screens, screen => Assert.True(screen.Work.Width > 0 && screen.Work.Width <= screen.Display.Width));
+        }
+        Dispatcher.CurrentDispatcher.InvokeShutdown();
+    });
+}
+
+public sealed class SlideBackRecordTests
+{
+    [Fact]
+    public void TheSwitchIsOffAtFirstAndSurvivesSaving()
+    {
+        var folder = Directory.CreateTempSubdirectory("dockhaven-slide-");
+        try
+        {
+            var store = new DockSettingsStore(Path.Combine(folder.FullName, "settings.json"));
+            Assert.NotEqual(true, store.Load().Settings.SlideBack?.Enabled);
+            Assert.Null(store.Save(store.Load().Settings with { SlideBack = new() { Enabled = true } }));
+            Assert.True(store.Load().Settings.SlideBack!.Enabled);
+        }
+        finally { folder.Delete(true); }
+    }
+}
+
+[Collection("UiText")]
+public sealed class SlideBackSettingsTests
+{
+    private static void Set(SettingsWindow window, string field, object value) =>
+        typeof(SettingsWindow).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(window, value);
+
+    [Fact]
+    public void TheSwitchSavesAndFollowsChangesMadeElsewhere() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        UiText.Current.SetLanguage(AppLanguage.English);
+        var folder = Directory.CreateTempSubdirectory("dockhaven-slide-");
+        try
+        {
+            var preferences = new ApplicationPreferences(new DockSettingsStore(Path.Combine(folder.FullName, "settings.json")));
+            // Only the panel's builder is run: the whole window cannot load its pictures inside the test host.
+            var window = (SettingsWindow)RuntimeHelpers.GetUninitializedObject(typeof(SettingsWindow));
+            Set(window, "_preferences", preferences);
+            var refreshes = new List<Action>();
+            Set(window, "_featureRefreshes", refreshes);
+            var panel = new StackPanel();
+            typeof(SettingsWindow).GetMethod("BuildSlideBackPanel", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, [panel]);
+            var toggle = Assert.Single(ScreenReader.Walk(panel).OfType<CheckBox>());
+
+            Assert.False(toggle.IsChecked);
+            Assert.Equal(UiText.Get("SlideBack_Switch"), AutomationProperties.GetName(toggle));
+            toggle.IsChecked = true;
+            Assert.True(preferences.Current.SlideBack!.Enabled);
+            toggle.IsChecked = false;
+            Assert.False(preferences.Current.SlideBack!.Enabled);
+
+            preferences.Save(preferences.Current with { SlideBack = new() { Enabled = true } });
+            Assert.Single(refreshes)();
+            Assert.True(toggle.IsChecked);
+        }
+        finally
+        {
+            folder.Delete(true);
+            Dispatcher.CurrentDispatcher.InvokeShutdown();
+        }
+    });
 }

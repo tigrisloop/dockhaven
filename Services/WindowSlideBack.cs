@@ -1,4 +1,6 @@
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace Dockhaven.Services;
 
@@ -29,6 +31,22 @@ internal sealed class WindowSlideBack(ISlideBackPc pc, IWindowSystem windows, Wi
     /// <summary>Windows snaps after a drop, and a program places a new window after showing it: both get this long first.</summary>
     private static readonly TimeSpan AfterDrop = TimeSpan.FromMilliseconds(100), AfterShow = TimeSpan.FromMilliseconds(250),
         Step = TimeSpan.FromMilliseconds(15), AfterSlide = TimeSpan.FromMilliseconds(300);
+
+    internal static WindowSlideBack ForWindows() => new(new SlideBackPc(), new NativeWindows(), WindowMover.Shared,
+        WindowEvents.Shared, OnceAfter, () => Environment.TickCount64);
+
+    private static IDisposable OnceAfter(TimeSpan time, Action then)
+    {
+        var timer = new DispatcherTimer(DispatcherPriority.Normal) { Interval = time };
+        timer.Tick += (_, _) => { timer.Stop(); then(); };
+        timer.Start();
+        return new Stopper(timer);
+    }
+
+    private sealed class Stopper(DispatcherTimer timer) : IDisposable
+    {
+        public void Dispose() => timer.Stop();
+    }
 
     private readonly Dictionary<nint, IDisposable> _waiting = [];
     private readonly HashSet<WindowId> _givenUp = [];
@@ -170,4 +188,43 @@ internal sealed class WindowSlideBack(ISlideBackPc pc, IWindowSystem windows, Wi
         return Math.Abs(x - frame.X) <= Slop && Math.Abs(y - frame.Y) <= Slop
             && frame.Width - w <= Slop && frame.Height - h <= Slop ? null : new(x, y, w, h);
     }
+}
+
+/// <summary>The real answers. All of them only read.</summary>
+internal sealed class SlideBackPc : ISlideBackPc
+{
+    public (int Style, int ExStyle) Styles(nint window) => (GetWindowLong(window, -16 /* GWL_STYLE */), GetWindowLong(window, -20 /* GWL_EXSTYLE */));
+
+    /// <summary>Snapped to a half, a quarter or a place of Snap layouts.</summary>
+    public bool Snapped(nint window) => IsWindowArranged(window);
+
+    public IReadOnlyList<(Int32Rect Display, Int32Rect Work)> Screens() => Displays.Read().Select(display =>
+    {
+        Displays.TryGetAreas(display.Handle, out var bounds, out var work);
+        return (bounds, work);
+    }).ToList();
+
+    public IEnumerable<nint> Shown()
+    {
+        var shown = new List<nint>();
+        EnumWindows((window, _) =>
+        {
+            if (IsWindowVisible(window)) shown.Add(window);
+            return true;
+        }, 0);
+        return shown;
+    }
+
+    /// <summary>Locked, the display off, a full-screen app, or a mouse button held: a program may be dragging its window itself.</summary>
+    public bool Busy => SessionPause.Paused || FullScreen.AppInFront()
+        || (GetAsyncKeyState(1 /* VK_LBUTTON */) & 0x8000) != 0 || (GetAsyncKeyState(2 /* VK_RBUTTON, the main one when swapped */) & 0x8000) != 0;
+
+    public bool Animate => AnimationPolicy.Allowed;
+
+    private delegate bool Each(nint window, nint data);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool EnumWindows(Each each, nint data);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindowVisible(nint window);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindowArranged(nint window);
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLong(nint window, int index);
+    [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int key);
 }
