@@ -1,8 +1,8 @@
 # Mars (AI actions on selected text)
 
-**State.** The shortcut opens the ring, the box streams the answer and reads it aloud, and Settings, Mars holds the provider, key, model, language, shortcuts and the person's own actions. With nothing selected, or an administrator window in front, the box offers to read text from the screen or to chat. Not there yet: Local Whisper. Rules and reasons: [ADR 0006](../adr/0006-mars.md).
+**State.** The shortcut opens the ring, the box streams the answer and reads it aloud, and Settings, Mars holds the provider, key, model, language, shortcuts and the person's own actions. With nothing selected, or an administrator window in front, the box offers to read text from the screen or to chat. After the Local Whisper download, the chat and the box's follow-up field have a microphone button. Rules and reasons: [ADR 0006](../adr/0006-mars.md).
 
-**Files.** `Services/Ai/Mars.cs` (providers, address, "leaves the PC", how a prompt is built), `Services/Ai/AskAi.cs` (the one client `AskAiClient`, the key store `AiKeyStore`), `Models/Features/MarsSettings.cs`, `Services/SelectionGrab.cs` (selection and clipboard), `Services/SelectionDesk.cs` (the Windows calls), `Services/LinkGuard.cs`. The UI: `MarsSession.cs` (what the shortcut does), `MarsRingWindow.cs`, `MarsBoxWindow.cs`, `SettingsWindow.Mars.cs`, `MarsChatWindow.cs` (the chat), `Services/Ai/MarsSpeech.cs` (reading aloud), `Services/Ai/MarsActions.cs` (the actions, their tasks and the chat's system message), `Services/Ai/MarsLayout.cs` (where the windows go).
+**Files.** `Services/Ai/Mars.cs` (providers, address, "leaves the PC", how a prompt is built), `Services/Ai/AskAi.cs` (the one client `AskAiClient`, the key store `AiKeyStore`), `Models/Features/MarsSettings.cs`, `Services/SelectionGrab.cs` (selection and clipboard), `Services/SelectionDesk.cs` (the Windows calls), `Services/LinkGuard.cs`, `Services/Ai/LocalWhisper.cs` (voice input: pinned download, recording, transcription). The UI: `MarsSession.cs` (what the shortcut does), `MarsRingWindow.cs`, `MarsBoxWindow.cs`, `SettingsWindow.Mars.cs`, `MarsChatWindow.cs` (the chat), `Services/Ai/MarsSpeech.cs` (reading aloud), `Services/Ai/MarsActions.cs` (the actions, their tasks and the chat's system message), `Services/Ai/MarsLayout.cs` (where the windows go).
 
 Each window is a thin host around a view (`MarsRingView`, `MarsBoxView`, `MarsChatView`, `MarsSettingsView`) that tests build off screen. The box and the chat are both a `MarsPanel` and share the window `MarsBoxWindow`. What reaches outside (provider, clipboard, paste, browser, voice) is handed to `MarsBoxView` in `MarsBox`; the chat gets only the provider call.
 
@@ -16,6 +16,8 @@ Each window is a thin host around a view (`MarsRingView`, `MarsBoxView`, `MarsCh
 - `MarsBoxView.Message(text, readScreen, chat)` is the box for "nothing to work on"; without the two actions it only says why (password box).
 - `ScreenTextGrab.ReadRegionAsync()` gives the text of a dragged part of the screen and leaves the clipboard alone; `MarsSession.FromScreen` makes a selection of it. Then there is no window to paste into: `MarsBox.Replace` is null.
 - `await MarsSpeech.SpeakAsync(text, preferredTag, token)` returns when the text is said or stopped; the value is a UiText key or null. The language comes from Windows' language detection (`elscore.dll`), the voice from the voices Windows has.
+- `LocalWhisper.Shared.Installed` is null until the program and one model are there; only then does a window get `HearAsync` (a `MarsHear`) and show the microphone. `InstallAsync` and `Remove` are called from Settings, Mars only. There is no setting: the files are the setting.
+- A new whisper.cpp version or model revision: change the constants in `LocalWhisper` (address, size, SHA-256 of the release asset; size and Git LFS SHA-256 of each model, not the SHA-1 list in the model repository).
 - A new box key: a `BoxKey` row in `ShortcutActions`, a case in `MarsBoxView.Press`, and a recorder row in `MarsSettingsView`.
 
 **Invariants.** Nothing is sent without an act of the person. No text or answer is logged. A key goes only to its host. An address that is not safe is refused, never replaced by the default one. The clipboard is put back after every copy made here.
@@ -28,3 +30,6 @@ Each window is a thin host around a view (`MarsRingView`, `MarsBoxView`, `MarsCh
 - `OpenClipboard` without a window makes `SetClipboardData` fail after `EmptyClipboard`, hence the message-only window.
 - Ctrl+C in a terminal with nothing selected stops the running program. A terminal inside an editor window cannot be told apart.
 - Tests must never send a key or open the clipboard: `ISelectionDesk` and `IClipboardApi` are the seams.
+- Tests never download, open the microphone or start whisper: `LocalWhisper` takes a `HttpMessageHandler`, a recorder and a runner.
+- `whisper-cli` reads its arguments in the PC's code page: it is started in the `whisper` folder with plain file names, not full paths.
+- The Windows release of whisper.cpp needs the Microsoft Visual C++ runtime; without it the program ends with 0xC0000135, which is said as such.
