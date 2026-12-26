@@ -2236,5 +2236,7 @@
  "SnippetsSaveFailed": "Fișierul nu a putut fi scris.",
  "SnippetsImported": "{0} adăugat, {1} omis.",
  "SnippetsImportFailed": "Acest fișier nu a putut fi importat. Alegeți un fișier fragment mai mic de 16 MB.",
- "SnippetsExported": "Fragmente exportate."
+ "SnippetsExported": "Fragmente exportate.",
+ "SlideBack_Switch": "Glisați ferestrele înapoi în interiorul ecranului",
+ "SlideBack_Help": "O fereastră pe care o aruncați parțial sub andocare sau de pe ecran, sau una nouă care se deschide acolo, alunecă înapoi înăuntru. Ferestrele rupte, maximizate și pe ecran complet sunt lăsate singure, la fel și ferestrele pe două ecrane și ferestre de programe care rulează ca administrator."
 }

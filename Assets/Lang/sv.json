@@ -2221,5 +2221,7 @@
  "SnippetsSaveFailed": "Filen kunde inte skrivas.",
  "SnippetsImported": "{0} lade till, {1} hoppade över.",
  "SnippetsImportFailed": "Den här filen kunde inte importeras. Välj en utdragsfil som är mindre än 16 MB.",
- "SnippetsExported": "Utdrag har exporterats."
+ "SnippetsExported": "Utdrag har exporterats.",
+ "SlideBack_Switch": "Skjut fönstren tillbaka in i skärmen",
+ "SlideBack_Help": "Ett fönster du släpper delvis under bryggan eller från skärmen, eller ett nytt som öppnas där, glider in igen. Knäppta, maximerade och helskärmsfönster lämnas ifred, och detsamma gäller fönster över två skärmar och fönster för program som körs som administratör."
 }

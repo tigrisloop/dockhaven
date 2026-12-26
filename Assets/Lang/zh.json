@@ -2208,5 +2208,7 @@
  "SnippetsSaveFailed": "无法写入该文件。",
  "SnippetsImported": "{0} added, {1} skipped.",
  "SnippetsImportFailed": "This file could not be imported. Choose a snippet file smaller than 16 MB.",
- "SnippetsExported": "导出的片段。"
+ "SnippetsExported": "导出的片段。",
+ "SlideBack_Switch": "将窗口滑回屏幕内",
+ "SlideBack_Help": "您将部分窗口放在停靠栏下方或屏幕外的窗口，或者在此处打开的新窗口，都会滑回内部。对齐、最大化和全屏窗口将被保留，跨两个显示器的窗口以及以管理员身份运行的程序窗口也是如此。"
 }

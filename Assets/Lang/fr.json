@@ -2222,5 +2222,7 @@
  "SnippetsSaveFailed": "Le fichier n'a pas pu être écrit.",
  "SnippetsImported": "{0} ajouté, {1} ignoré.",
  "SnippetsImportFailed": "Ce fichier n'a pas pu être importé. Choisissez un fichier d'extrait de code inférieur à 16 Mo.",
- "SnippetsExported": "Extraits exportés."
+ "SnippetsExported": "Extraits exportés.",
+ "SlideBack_Switch": "Faites glisser les fenêtres à l'intérieur de l'écran",
+ "SlideBack_Help": "Une fenêtre que vous déposez en partie sous le dock ou hors de l'écran, ou une nouvelle qui s'y ouvre, glisse vers l'intérieur. Les fenêtres capturées, agrandies et plein écran sont laissées seules, tout comme les fenêtres sur deux écrans et les fenêtres des programmes exécutés en tant qu'administrateur."
 }

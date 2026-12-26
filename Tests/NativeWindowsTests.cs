@@ -213,6 +213,30 @@ public class NativeWindowsTests
         finally { SetThreadDpiAwarenessContext(previous); }
     }
 
+    /// <summary>What the slide back asks: less patience for the answer, and a move nobody waits for.</summary>
+    [Fact]
+    public void AStuckProgramCostsASlideBackNoWaiting()
+    {
+        using var other = new OwnThreadWindow();
+        var previous = SetThreadDpiAwarenessContext(-4);
+        try
+        {
+            IWindowSystem windows = new NativeWindows();
+            other.Stick();
+            var traits = WindowTraits.None;
+            Assert.InRange(Milliseconds(() => traits = windows.Traits(other.Handle, 40)), 0, 120);
+            Assert.True(traits.HasFlag(WindowTraits.Hung));
+            Assert.InRange(Milliseconds(() => traits = windows.Traits(other.Handle, 0)), 0, 30);
+            Assert.False(traits.HasFlag(WindowTraits.Hung)); // Windows itself says so after five seconds only
+            var posted = false;
+            Assert.InRange(Milliseconds(() => posted = windows.Post(other.Handle, new(-5000, -5000, 500, 400))), 0, 30);
+            Assert.True(posted);
+            other.Unstick();
+            Assert.Equal(new Int32Rect(-5000, -5000, 500, 400), windows.Rects(other.Handle)!.Value.Bounds);
+        }
+        finally { SetThreadDpiAwarenessContext(previous); }
+    }
+
     [Fact]
     public void AMoveIsOverWhenTheProgramIsDoneWithIt()
     {

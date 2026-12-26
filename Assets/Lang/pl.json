@@ -2251,5 +2251,7 @@
  "SnippetsSaveFailed": "Nie można zapisać pliku.",
  "SnippetsImported": "{0} dodano, {1} pominięto.",
  "SnippetsImportFailed": "Nie można zaimportować tego pliku. Wybierz plik fragmentu mniejszy niż 16 MB.",
- "SnippetsExported": "Wyeksportowano fragmenty."
+ "SnippetsExported": "Wyeksportowano fragmenty.",
+ "SlideBack_Switch": "Wsuń okna z powrotem na ekran",
+ "SlideBack_Help": "Okno, które upuścisz częściowo pod stację dokującą lub poza ekranem, lub nowe, które się tam otworzy, wsuwa się z powrotem do środka. Okna przyciągnięte, zmaksymalizowane i pełnoekranowe pozostają same, podobnie jak okna na dwóch wyświetlaczach i okna programów uruchomionych jako administrator."
 }

@@ -2221,5 +2221,7 @@
  "SnippetsSaveFailed": "Filen kunne ikke skrives.",
  "SnippetsImported": "{0} la til, {1} hoppet over.",
  "SnippetsImportFailed": "Denne filen kunne ikke importeres. Velg en kodebit som er mindre enn 16 MB.",
- "SnippetsExported": "Utdrag eksportert."
+ "SnippetsExported": "Utdrag eksportert.",
+ "SlideBack_Switch": "Skyv vinduene tilbake inn i skjermen",
+ "SlideBack_Help": "Et vindu du slipper delvis under dokken eller av skjermen, eller et nytt som åpnes der, glir inn igjen. Snappede, maksimerte og fullskjermsvinduer blir stående alene, og det samme er vinduer over to skjermer og vinduer med programmer som kjører som administrator."
 }

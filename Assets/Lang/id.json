@@ -2208,5 +2208,7 @@
  "SnippetsSaveFailed": "File tidak dapat ditulis.",
  "SnippetsImported": "{0} ditambahkan, {1} dilewati.",
  "SnippetsImportFailed": "File ini tidak dapat diimpor. Pilih file cuplikan yang lebih kecil dari 16 MB.",
- "SnippetsExported": "Cuplikan diekspor."
+ "SnippetsExported": "Cuplikan diekspor.",
+ "SlideBack_Switch": "Geser jendela kembali ke dalam layar",
+ "SlideBack_Help": "Jendela yang Anda letakkan sebagian di bawah dok atau di luar layar, atau jendela baru yang terbuka di sana, akan meluncur kembali ke dalam. Jendela yang dijepret, dimaksimalkan, dan layar penuh dibiarkan begitu saja, begitu pula jendela di dua tampilan dan jendela program yang dijalankan sebagai administrator."
 }

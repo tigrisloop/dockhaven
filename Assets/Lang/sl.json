@@ -2250,5 +2250,7 @@
  "SnippetsSaveFailed": "Datoteke ni bilo mogoče zapisati.",
  "SnippetsImported": "{0} dodano, {1} preskočeno.",
  "SnippetsImportFailed": "Te datoteke ni bilo mogoče uvoziti. Izberite datoteko izrezka, manjšo od 16 MB.",
- "SnippetsExported": "Delčki izvoženi."
+ "SnippetsExported": "Delčki izvoženi.",
+ "SlideBack_Switch": "Potisnite okna nazaj v notranjost zaslona",
+ "SlideBack_Help": "Okno, ki ga delno spustite pod dok ali z zaslona, ali novo, ki se tam odpre, zdrsne nazaj v notranjost. Zaskočena, povečana in celozaslonska okna ostanejo sama, prav tako okna na dveh zaslonih in okna programov, ki se izvajajo kot skrbnik."
 }

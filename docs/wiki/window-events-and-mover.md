@@ -29,7 +29,7 @@ is refused, that is logged once, the switch says so and nothing else changes. No
 
 **Moving.** `Move(window, visibleFrame, source)` takes screen pixels of the visible frame and adds the invisible border. It skips hidden,
 minimized, full-screen, elevated, hung, own and parked windows and windows on another virtual desktop, restores a maximized one first,
-and tries at most three times. Full screen means a window without a title bar that covers its display: a tiled window as large as the
+and tries at most three times (`SlideBack` is different: below). Full screen means a window without a title bar that covers its display: a tiled window as large as the
 work area is not.
 
 **Order** (`MoveSource`, highest first): User, Reveal, DisplayRestore, TabGroup, Tiling, StartPosition, SlideBack. A feature holds a window with
@@ -38,10 +38,12 @@ workspace that must not be undone by a feature holds User, or moves with `MoveSo
 
 **Nothing waits for another program.** It may have stopped answering, and Windows calls it hung only after five seconds. It is asked
 first (200 ms at most), moves are posted to it (done when it answers again), and `SetBounds` is true only when the change was seen and
-the program answered after it. Putting many windows back stops after 1.5 seconds; the rest stays in the journal. While the Windows
-session ends the exit path puts nothing back: the next start does it (the wallpaper click below is the exception).
+the program answered after it. A `SlideBack` move is not asked and not waited for: it is posted (`Post`) and
+reported `Moved`, and a maximized window is `Skipped`. Putting many windows back stops after 1.5 seconds; the rest stays in the journal.
+While the Windows session ends the exit path puts nothing back: the next start does it (the wallpaper click below is the exception).
 
-**Journal** (`window-places.txt` in the data folder). The old place is written before the first move; no write, no move. After the move
+**Journal** (`window-places.txt` in the data folder). The old place is written before the first move; no write, no move.
+Moves with `User` or `SlideBack` write none: there is nothing to put back. After the move
 the line also gets where the window was left, also when the program settled on a size of its own; not when the move was not seen and the
 program does not answer. All places are screen pixels, the restore rectangle too. `PutBack(source)` when a feature is switched off, `PutBackOnExit`, `RecoverAfterCrash` at
 start, and `RestoreWindows` in Dockhaven Recovery. A window that is hidden, full screen, elevated or hung stays in the journal for
@@ -86,6 +88,25 @@ are aside.
 - Asked whether the session may end, or closed by an installer, the windows go back at once (`PutBackNow`), before programs save the
   place at the edge.
 - A switch to one of Dockhaven's own windows counts only when it has a taskbar button (`InAltTab`): the listener hears our own process.
+
+## Keep windows inside the screen (slide back)
+
+`Services/WindowSlideBack.cs`, off at first (Settings, Windows); `App.SlideBack.cs` starts and stops it. It hears the end of a move
+and a window being shown. A drop waits 100 ms (Windows snaps after it), a new window 250 ms (its program may still place it). Then
+`WindowSlideBack.Target`, a pure function, says where the visible frame belongs in the work area of the display that shows most of it,
+or nothing: hidden, cloaked, minimized, maximized, full-screen, elevated, hung, parked, dragged, snapped (`IsWindowArranged`), own,
+tool, never-activate and child windows, windows without a title bar or sizing border, windows on two displays (48 by 32 pixels on
+each) and windows no display shows are left alone. "New" is `FirstTime`: what is visible at switch-on is not new.
+
+A window that only a missing answer or cloaking keeps where it is (a program still loading) is looked at again after 0.5, 1 and
+2 s, which are no slides. A window the open effect has made invisible (`GenieAnimator.Hides`) is looked at once it is shown.
+
+The slide is a posted move through the mover about every 15 ms for 200 ms (one move when animations are off). The next step goes
+out when the window is where the last one asked (a program may settle on a size of its own); not moved for 500 ms, or anywhere
+else, and it is looked at afresh. So the interface thread waits for the other program only in that look, 40 ms at most for its
+answer. Three slides that did not last and the window is left for good. A held window is left alone, as `SlideBack` is the lowest
+source. Nothing is looked at or moved on while the session is locked, the display is off, a full-screen app is in front or a mouse
+button is held (a program may drag its own window without a move loop); what happens then is not caught up later.
 
 ## Window commands
 

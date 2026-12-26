@@ -2221,5 +2221,7 @@
  "SnippetsSaveFailed": "Filen kunne ikke skrives.",
  "SnippetsImported": "{0} tilføjet, {1} sprunget over.",
  "SnippetsImportFailed": "Denne fil kunne ikke importeres. Vælg en uddragsfil, der er mindre end 16 MB.",
- "SnippetsExported": "Uddrag blev eksporteret."
+ "SnippetsExported": "Uddrag blev eksporteret.",
+ "SlideBack_Switch": "Skub vinduerne tilbage ind i skærmen",
+ "SlideBack_Help": "Et vindue, du taber delvist under docken eller væk fra skærmen, eller et nyt, der åbnes der, glider ind igen. Snappede, maksimerede og fuldskærmsvinduer efterlades alene, og det samme er vinduer på tværs af to skærme og vinduer i programmer, der kører som administrator."
 }

@@ -2236,5 +2236,7 @@
  "SnippetsSaveFailed": "Soubor nelze zapsat.",
  "SnippetsImported": "{0} přidáno, {1} přeskočeno.",
  "SnippetsImportFailed": "Tento soubor nelze importovat. Vyberte soubor úryvku menší než 16 MB.",
- "SnippetsExported": "Úryvky exportovány."
+ "SnippetsExported": "Úryvky exportovány.",
+ "SlideBack_Switch": "Posuňte okna zpět na obrazovku",
+ "SlideBack_Help": "Okno, které částečně pustíte pod dok nebo mimo obrazovku, nebo nové, které se tam otevře, se zasune zpět dovnitř. Přichycená, maximalizovaná a celoobrazovková okna jsou ponechána sama, stejně jako okna na dvou obrazovkách a okna programů, které běží jako správce."
 }

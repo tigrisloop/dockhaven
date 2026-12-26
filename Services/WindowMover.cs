@@ -33,11 +33,15 @@ internal interface IWindowSystem
     /// <summary>Null when the window is gone.</summary>
     WindowId? Identify(nint window);
     WindowTraits Traits(nint window);
+    /// <summary><see cref="Traits(nint)"/> with less patience: <paramref name="ping"/> milliseconds to answer, 0 to not ask.</summary>
+    WindowTraits Traits(nint window, int ping) => Traits(window);
     /// <summary>The window's rectangle and its visible frame, which is smaller by the invisible resize border.</summary>
     (Int32Rect Bounds, Int32Rect Frame)? Rects(nint window);
     WindowPlace? Place(nint window);
     void Unmaximize(nint window);
     bool SetBounds(nint window, Int32Rect bounds);
+    /// <summary>Posts the move and does not wait until the program has taken it. False when Windows refuses it.</summary>
+    bool Post(nint window, Int32Rect bounds) => SetBounds(window, bounds);
     bool PutBack(nint window, WindowPlace place);
     /// <summary>The displays, the primary one first.</summary>
     Display[] Screens();
@@ -50,7 +54,7 @@ internal interface IWindowSystem
 /// The one place that moves other programs' windows. Before the first move the old place goes into a journal in the data
 /// folder, so the window can be put back: when the feature that moved it is switched off, on exit, at the next start after
 /// a crash, and by Dockhaven Recovery (Recovery/Recovery.cs reads the same file). What the person moves, sizes or maximizes
-/// afterwards stays there.
+/// afterwards stays there, and so does what <see cref="MoveSource.SlideBack"/> brought back inside the screen.
 /// Never use <see cref="Displays.MoveToDisplay"/> on another program's window: it makes it 1 by 1 pixel.
 /// Use it on the interface thread.
 /// </summary>
@@ -106,7 +110,8 @@ internal sealed class WindowMover
     internal MoveResult Move(nint window, Int32Rect visible, MoveSource source)
     {
         if (visible.Width <= 0 || visible.Height <= 0 || _windows.Identify(window) is not { } id) return MoveResult.Skipped;
-        var traits = _windows.Traits(window);
+        // A slide back never waits for the program: it is not asked, and the move is only posted.
+        var traits = source == MoveSource.SlideBack ? _windows.Traits(window, 0) : _windows.Traits(window);
         if (Owned(id, source) || source != MoveSource.User && traits.HasFlag(WindowTraits.Dragged))
             return MoveResult.Outranked;
         if ((traits & LeftAlone) != 0) return MoveResult.Skipped;
@@ -114,8 +119,14 @@ internal sealed class WindowMover
         var maximized = traits.HasFlag(WindowTraits.Maximized);
         if (!maximized && Near(now.Frame, visible)) return MoveResult.Moved;
 
+        // A slide back is a rescue: there is nothing to put back to, and another source's entry keeps what it had, so that a
+        // window the person has dragged since is left where it is.
+        var journaled = source is not (MoveSource.User or MoveSource.SlideBack);
         if (source == MoveSource.User) Forget(id);
-        else if (!Remember(window, id, source)) return MoveResult.Failed;
+        else if (journaled && !Remember(window, id, source)) return MoveResult.Failed;
+        // Posted, and the slide looks at its next step where the window got to. It never restores a maximized one.
+        if (source == MoveSource.SlideBack)
+            return maximized ? MoveResult.Skipped : _windows.Post(window, Outer(visible, now.Bounds, now.Frame)) ? MoveResult.Moved : MoveResult.Failed;
         if (maximized) _windows.Unmaximize(window);
         // Three tries: the border is another one on a display with another scale, and an app may resize itself on the way there.
         var taken = true;
@@ -127,7 +138,7 @@ internal sealed class WindowMover
         }
         // Where the window is now tells later whether the person has moved it since, also when the program chose a size of its own.
         // Not known when the program did not take the move and does not answer: it may still make it.
-        if ((taken || (_windows.Traits(window) & WindowTraits.Hung) == 0)
+        if (journaled && (taken || (_windows.Traits(window) & WindowTraits.Hung) == 0)
             && _entries.TryGetValue(id.Handle, out var entry) && _windows.Place(window) is { } left)
         {
             _entries[id.Handle] = entry with { Left = left };

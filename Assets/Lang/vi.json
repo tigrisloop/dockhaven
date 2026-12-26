@@ -2221,5 +2221,7 @@
  "SnippetsSaveFailed": "Không thể ghi tập tin.",
  "SnippetsImported": "{0} đã thêm, {1} đã bỏ qua.",
  "SnippetsImportFailed": "Không thể nhập tập tin này. Chọn một tệp đoạn mã nhỏ hơn 16 MB.",
- "SnippetsExported": "Đã xuất các đoạn mã."
+ "SnippetsExported": "Đã xuất các đoạn mã.",
+ "SlideBack_Switch": "Trượt các cửa sổ trở lại bên trong màn hình",
+ "SlideBack_Help": "Cửa sổ bạn thả một phần xuống dưới đế hoặc ngoài màn hình hoặc cửa sổ mới mở ở đó sẽ trượt trở lại bên trong. Các cửa sổ được chụp nhanh, phóng to và toàn màn hình được giữ nguyên, cũng như các cửa sổ trên hai màn hình và cửa sổ của các chương trình chạy với tư cách quản trị viên."
 }

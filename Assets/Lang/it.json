@@ -2221,5 +2221,7 @@
  "SnippetsSaveFailed": "Impossibile scrivere il file.",
  "SnippetsImported": "{0} aggiunto, {1} saltato.",
  "SnippetsImportFailed": "Impossibile importare questo file. Scegli un file snippet di dimensioni inferiori a 16 MB.",
- "SnippetsExported": "Snippet esportati."
+ "SnippetsExported": "Snippet esportati.",
+ "SlideBack_Switch": "Fai scorrere le finestre nuovamente all'interno dello schermo",
+ "SlideBack_Help": "Una finestra che metti parzialmente sotto il dock o fuori dallo schermo, o una nuova che si apre lì, ritorna all'interno. Le finestre spezzate, ingrandite e a schermo intero vengono lasciate intatte, così come le finestre su due display e le finestre dei programmi eseguiti come amministratore."
 }

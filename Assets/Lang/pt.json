@@ -2222,5 +2222,7 @@
  "SnippetsSaveFailed": "O arquivo não pôde ser gravado.",
  "SnippetsImported": "{0} adicionado, {1} ignorado.",
  "SnippetsImportFailed": "Este arquivo não pôde ser importado. Escolha um arquivo de snippet menor que 16 MB.",
- "SnippetsExported": "Trechos exportados."
+ "SnippetsExported": "Trechos exportados.",
+ "SlideBack_Switch": "Deslize as janelas de volta para dentro da tela",
+ "SlideBack_Help": "Uma janela que você coloca parcialmente sob o dock ou fora da tela, ou uma nova que se abre lá, desliza de volta para dentro. As janelas ajustadas, maximizadas e em tela inteira são deixadas em paz, assim como as janelas em dois monitores e as janelas de programas executados como administrador."
 }

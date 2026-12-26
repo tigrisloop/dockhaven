@@ -2221,5 +2221,7 @@
  "SnippetsSaveFailed": "A fájl nem írható.",
  "SnippetsImported": "{0} hozzáadta, {1} kihagyta.",
  "SnippetsImportFailed": "Ezt a fájlt nem lehetett importálni. Válasszon egy 16 MB-nál kisebb részletfájlt.",
- "SnippetsExported": "Kivonatok exportálva."
+ "SnippetsExported": "Kivonatok exportálva.",
+ "SlideBack_Switch": "Csúsztassa vissza az ablakokat a képernyő belsejébe",
+ "SlideBack_Help": "A részben a dokkoló alá vagy a képernyőről ledobott ablak, illetve az ott megnyíló új ablak visszacsúszik. A bepattintott, maximalizált és teljes képernyős ablakok magukra maradnak, csakúgy, mint a két képernyőn lévő ablakok és a rendszergazdaként futó programok ablakai."
 }
