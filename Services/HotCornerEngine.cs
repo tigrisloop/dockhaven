@@ -4,7 +4,7 @@ public enum Corner { None, TopLeft, TopRight, BottomLeft, BottomRight }
 
 /// <summary>
 /// Decides when a held pointer in a screen corner should fire. Pure logic (no timers, no Windows calls): the host feeds it the
-/// pointer position about every 50 ms and acts when <see cref="Step"/> returns a corner. A corner fires once per visit: the
+/// pointer position (about every 50 ms near a corner, 200 ms elsewhere) and acts when <see cref="Step"/> returns a corner. A corner fires once per visit: the
 /// pointer has to leave the corner area before it can fire again.
 /// </summary>
 internal sealed class HotCornerEngine
@@ -12,6 +12,9 @@ internal sealed class HotCornerEngine
     private Corner _current;
     private DateTime _since;
     private bool _fired;
+
+    /// <summary>The corner that had fired and that the last sample saw the pointer leave, else None.</summary>
+    public Corner Left { get; private set; }
 
     /// <summary>Size of the corner area in pixels (a square).</summary>
     public int Size { get; set; } = 6;
@@ -34,11 +37,28 @@ internal sealed class HotCornerEngine
     }
 
     /// <summary>
+    /// The session is locked or the display is off: a hold starts over. A corner that has fired stays spent, or a pointer that
+    /// rests in the "lock" corner would lock the PC again right after the unlock.
+    /// </summary>
+    public void Pause()
+    {
+        Left = Corner.None;
+        if (!_fired) _current = Corner.None;
+    }
+
+    /// <summary>
     /// One sample. <paramref name="blocked"/> is true while a full-screen app is in front or a mouse button is held (dragging);
-    /// it resets the dwell so a drag that ends in a corner does not fire. Returns the corner to run, or None.
+    /// it resets the dwell so a drag that ends in a corner does not fire. A corner that has fired stays spent until the pointer
+    /// leaves it, so a click in it does not arm it again. Returns the corner to run, or None.
     /// </summary>
     public Corner Step(Corner hit, bool blocked, DateTime now)
     {
+        Left = Corner.None;
+        if (_fired)
+        {
+            if (hit == _current) return Corner.None;
+            Left = _current;
+        }
         if (blocked || hit == Corner.None)
         {
             _current = Corner.None;

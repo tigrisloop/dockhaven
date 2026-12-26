@@ -26,6 +26,7 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
     private bool _dragging;
     private bool _resizing;
     private bool _allowActivate;
+    private bool _inFront;
     private readonly Viewbox _viewport;
     private double _scale = 1;
     internal const double MinScale = 0.75;
@@ -144,7 +145,11 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
             e.Handled = true;
             ShowMenu();
         };
-        Deactivated += (_, _) => _allowActivate = false;
+        Deactivated += (_, _) =>
+        {
+            _allowActivate = false;
+            DropBack();
+        };
         Rebuild();
     }
 
@@ -267,6 +272,31 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
         _allowActivate = true;
         if (Handle != 0) SetForegroundWindow(Handle);
         Dispatcher.BeginInvoke(DispatcherPriority.Input, () => Keyboard.Focus(element));
+    }
+
+    /// <summary>A new note: in front of the apps, with the caret in it, until the focus goes elsewhere.</summary>
+    internal void TypeInFront()
+    {
+        if (Widget is not Kinds.NotesWidget note || Handle == 0) return;
+        _inFront = true;
+        if (!IsVisible) Show();
+        // The desktop owns the window; on its own it can stand above the apps without taking the desktop along.
+        SetWindowLongPtr(Handle, GwlpHwndParent, 0);
+        Topmost = true;
+        note.Edit();
+        // Windows can refuse the focus (an open menu, say). Without it no "focus lost" ever comes, so the note must not stay on top.
+        if (GetForegroundWindow() != Handle) Topmost = false;
+    }
+
+    private void DropBack()
+    {
+        if (!_inFront) return;
+        _inFront = false;
+        Topmost = false;
+        AttachToDesktop();
+        SetWindowPos(Handle, HwndBottom, 0, 0, 0, 0, 0x0013 /* no size, no move, no activation */);
+        // Closing by the manager deactivates too, and a closing window cannot be hidden.
+        if (_manager.Hidden && !ClosingByManager) Hide();
     }
 
     private void ShowMenu()
@@ -451,7 +481,7 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
     public void AttachToDesktop()
     {
         var progman = FindWindow("Progman", null);
-        if (Handle != 0 && progman != 0) SetWindowLongPtr(Handle, GwlpHwndParent, progman);
+        if (Handle != 0 && progman != 0 && !_inFront) SetWindowLongPtr(Handle, GwlpHwndParent, progman);
     }
 
     private IntPtr WindowProc(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -464,7 +494,7 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
             handled = true;
             return new IntPtr(MaNoActivate);
         }
-        if (message == WmWindowPosChanging)
+        if (message == WmWindowPosChanging && !_inFront)
         {
             // Stay at the bottom of the z-order: clicks or activation must not lift the widget over apps.
             var pos = Marshal.PtrToStructure<WindowPos>(lParam);
@@ -524,6 +554,8 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetForegroundWindow(nint window);
+    [DllImport("user32.dll")]
+    private static extern nint GetForegroundWindow();
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
     private static extern nint GetWindowLongPtr(nint window, int index);

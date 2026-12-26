@@ -127,6 +127,31 @@ internal sealed class DeskWidgetManager : IDisposable
         Save();
     }
 
+    /// <summary>Quick Note: one more notes widget near a corner of a display, in front of the apps while it is typed in.</summary>
+    public void NewNote(Services.Corner corner, Display display)
+    {
+        if (!Displays.TryGetAreas(display.Handle, out _, out var work)) return;
+        var item = NewNoteItem(corner, new Rect(work.X, work.Y, work.Width, work.Height),
+            Displays.MonitorDpi(display, 0) / 96d);
+        Open(item)?.TypeInFront();
+    }
+
+    internal DeskItem NewNoteItem(Services.Corner corner, Rect work, double dpiScale)
+    {
+        var item = new DeskItem { Kind = "notes", Size = DeskCatalog.Find("notes")!.DefaultSize, PixelPosition = true };
+        var card = Desk.Dimensions(item.Size);
+        var spot = Services.QuickNoteCorner.Spot(corner, work, new Size(card.Width * dpiScale, card.Height * dpiScale), Desk.Gap * dpiScale,
+            _windows.Select(window => window.Bounds).ToList());
+        item.X = Math.Round(spot.X);
+        item.Y = Math.Round(spot.Y);
+        _layout.Items.Add(item);
+        Save();
+        return item;
+    }
+
+    /// <summary>The widgets have stepped away (the desktop shows its folders).</summary>
+    internal bool Hidden => _hidden;
+
     public void Remove(DeskWidgetWindow window)
     {
         _layout.Items.Remove(window.Item);

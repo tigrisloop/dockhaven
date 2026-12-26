@@ -1,14 +1,23 @@
 using System.Runtime.InteropServices;
+using System.Windows;
 using System.Windows.Threading;
 using Dockhaven.Models;
 
 namespace Dockhaven.Services;
 
-/// <summary>Samples the pointer every 50 ms while hot corners are on and runs the action of a corner after the hold. The timer does not run while they are off.</summary>
+/// <summary>
+/// Samples the pointer while hot corners are on and runs the action of a corner after the hold: often near a corner that has an
+/// action, slowly elsewhere. The timer does not run while they are off.
+/// </summary>
 public sealed class HotCornerHost : IDisposable
 {
+    /// <summary>How close to a corner counts as near (screen pixels), and how often the pointer is read near it and elsewhere.</summary>
+    private const int NearPixels = 200;
+    private static readonly TimeSpan Often = TimeSpan.FromMilliseconds(50), Seldom = TimeSpan.FromMilliseconds(200);
+
     private readonly ApplicationPreferences _preferences;
-    private readonly DispatcherTimer _timer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(50) };
+    private readonly DispatcherTimer _timer = new(DispatcherPriority.Background) { Interval = Seldom };
+    private QuickNoteCorner? _tile;
     private readonly HotCornerEngine _engine = new();
     private Display[] _displays = [];
     private DateTime _displaysRead;
@@ -30,7 +39,7 @@ public sealed class HotCornerHost : IDisposable
 
     private void Sync(object? sender, EventArgs args)
     {
-        _settings = _preferences.Current.HotCorners is { Enabled: true } on ? on.Clean() : null;
+        _settings = Live(_preferences.Current.HotCorners);
         if (_settings is { } settings)
         {
             _engine.Delay = TimeSpan.FromMilliseconds(settings.DelayMs);
@@ -41,31 +50,84 @@ public sealed class HotCornerHost : IDisposable
             _engine.Step(Corner.None, true, DateTime.UtcNow);
             _timer.Stop();
         }
+        if (_tile is { } tile && (_settings is null || ActionOf(_settings, tile.Corner) != QuickNoteCorner.Action)) CloseTile();
     }
+
+    /// <summary>The cleaned settings while a corner can do something, else null: then no timer runs.</summary>
+    internal static HotCornerSettings? Live(HotCornerSettings? saved) =>
+        saved is { Enabled: true } && saved.Clean() is var clean
+        && (clean.TopLeft, clean.TopRight, clean.BottomLeft, clean.BottomRight) != ("none", "none", "none", "none") ? clean : null;
+
+    internal static bool IsNear(HotCornerSettings settings, int x, int y, int left, int top, int right, int bottom) =>
+        ActionOf(settings, HotCornerEngine.Hit(x, y, left, top, right, bottom, NearPixels)) != "none";
 
     private void Tick()
     {
         if (_settings is not { } settings) return;
         if (SessionPause.Paused)
         {
-            _engine.Step(Corner.None, true, DateTime.UtcNow);
+            _engine.Pause();
+            CloseTile();
+            Pace(Seldom);
             return;
         }
         if (!GetCursorPos(out var point)) return;
         if (DateTime.UtcNow - _displaysRead > TimeSpan.FromSeconds(5)) { _displays = Displays.Read(); _displaysRead = DateTime.UtcNow; }
         var corner = Corner.None;
+        var near = false;
+        Display on = default;
+        var screen = Int32Rect.Empty;
         foreach (var display in _displays)
         {
             if (!Displays.TryGetAreas(display.Handle, out var bounds, out _)) continue;
-            var hit = HotCornerEngine.Hit(point.X, point.Y, bounds.X, bounds.Y, bounds.X + bounds.Width, bounds.Y + bounds.Height, _engine.Size);
-            if (hit == Corner.None) continue;
-            if (settings.OffDisplays?.Contains(display.Key) != true) corner = hit;
+            if (point.X < bounds.X || point.X >= bounds.X + bounds.Width || point.Y < bounds.Y || point.Y >= bounds.Y + bounds.Height) continue;
+            if (settings.OffDisplays?.Contains(display.Key) == true) break;
+            (on, screen) = (display, bounds);
+            corner = HotCornerEngine.Hit(point.X, point.Y, bounds.X, bounds.Y, bounds.X + bounds.Width, bounds.Y + bounds.Height, _engine.Size);
+            near = IsNear(settings, point.X, point.Y, bounds.X, bounds.Y, bounds.X + bounds.Width, bounds.Y + bounds.Height);
             break;
         }
-        var blocked = (GetAsyncKeyState(0x01) & 0x8000) != 0 || (GetAsyncKeyState(0x02) & 0x8000) != 0 || (GetAsyncKeyState(0x04) & 0x8000) != 0
-            || NativeWindowTracker.IsExternalFullScreen(NativeWindowTracker.GetForegroundApplicationWindow());
-        var fired = _engine.Step(corner, blocked, DateTime.UtcNow);
-        if (fired != Corner.None) Run(ActionOf(settings, fired));
+        if (_tile is { } shown) corner = QuickNoteCorner.Hit(shown.Corner, shown.Area, point.X, point.Y, corner);
+        Pace(near || corner != Corner.None || _tile is not null ? Often : Seldom);
+        // Asked only where it matters: nothing can fire or stand on the screen away from the corners.
+        var fullScreen = corner != Corner.None && (NativeWindowTracker.IsExternalFullScreen(NativeWindowTracker.GetForegroundApplicationWindow())
+            || _tile is not null && FullScreen.AppInFront());
+        var pressed = (GetAsyncKeyState(0x01) & 0x8000) != 0 || (GetAsyncKeyState(0x02) & 0x8000) != 0 || (GetAsyncKeyState(0x04) & 0x8000) != 0;
+        var fired = _engine.Step(corner, pressed || fullScreen, DateTime.UtcNow);
+        if (fullScreen || _engine.Left != Corner.None) CloseTile();
+        if (fired != Corner.None) RunAction(ActionOf(settings, fired), fired, on, screen);
+    }
+
+    private void Pace(TimeSpan interval)
+    {
+        // Setting the interval starts it over, so only when it changes.
+        if (_timer.Interval != interval) _timer.Interval = interval;
+    }
+
+    /// <summary>Runs what a corner of a display holds. Quick Note lifts its tile there; every other action runs at once.</summary>
+    private void RunAction(string action, Corner corner, Display display, Int32Rect screen)
+    {
+        if (action != QuickNoteCorner.Action)
+        {
+            RunAction(action);
+            return;
+        }
+        // Games do not always look full screen to the size test, so Windows is asked as well.
+        if (System.Windows.Application.Current is not App { FeatureDock: { } dock } || FullScreen.AppInFront()) return;
+        CloseTile();
+        _tile = new QuickNoteCorner(corner, screen, Displays.MonitorDpi(display, 0) / 96d, _preferences.Current.Animate, () =>
+        {
+            CloseTile();
+            dock.NewQuickNote(corner, display);
+        });
+        _tile.Show();
+    }
+
+    private void CloseTile()
+    {
+        var tile = _tile;
+        _tile = null;
+        tile?.Close();
     }
 
     public static string ActionOf(HotCornerSettings settings, Corner corner) => corner switch
@@ -76,8 +138,6 @@ public sealed class HotCornerHost : IDisposable
         Corner.BottomRight => settings.BottomRight,
         _ => "none"
     };
-
-    private static void Run(string action) => RunAction(action);
 
     /// <summary>Runs one of the hot corner actions by id: a row of <see cref="ShortcutActions"/>.</summary>
     public static void RunAction(string action)
@@ -112,5 +172,6 @@ public sealed class HotCornerHost : IDisposable
     {
         _preferences.Changed -= Sync;
         _timer.Stop();
+        CloseTile();
     }
 }

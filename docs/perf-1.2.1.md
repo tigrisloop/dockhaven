@@ -40,3 +40,17 @@ with cold caches, can cost more):
 Four checks a second are then about 0.2 ms of each second (0.02% of one core) and 5 MB of short-lived objects an hour,
 with four extra wake-ups a second on each of the two threads. The idle CPU of the running dock has not been measured
 with the watchdog in it: run `tools/perf-probe.ps1 -Compare`. If it got worse, raise `UiWatchdog.CheckMs`.
+
+## Hot corners: how often the pointer is read (F20)
+
+1.2.0 read the pointer every 50 ms while hot corners were on. 1.2.1 reads it every 50 ms within 200 screen pixels of a corner that has an action (and while the Quick Note tile stands), and every 200 ms elsewhere. Off still means no timer.
+
+Measured in the test host, not in the released app: the host's own `Tick` driven by a dispatcher timer for 60 s per row, one corner set to Quick Note, process CPU time, 16 logical cores, a PC that was not quiet.
+
+| Timer | Ticks in 60 s | CPU in 60 s, first round | CPU in 60 s, second round |
+|---|---|---|---|
+| none | 0 | 1375 ms (includes start-up work) | 31 ms |
+| 200 ms (away from the corners) | about 290 | 469 ms | 63 ms |
+| 50 ms (near a corner, and 1.2.0 everywhere) | about 958 | 453 ms | 359 ms |
+
+The first round is disturbed by start-up work and shows no difference. In the second, 50 ms costs about 0.6% of one core and 200 ms about 0.1%. Process CPU time comes in steps of 15.6 ms, so these are rough figures. The price of the slow pace is that a pointer thrown into a corner can be seen up to 200 ms later than in 1.2.0, before the hold time starts.
