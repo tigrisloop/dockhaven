@@ -446,6 +446,30 @@ public sealed class NativeWindowTracker : IDisposable
     }
 
     /// <summary>
+    /// The program window that a command from Quick Search acts on; 0 when there is none, never one of Dockhaven's own. Ask
+    /// before anything of ours comes up. <paramref name="behindKeys"/> is the window the dock or the island took the keyboard
+    /// from: it is meant when the window in front is ours.
+    /// </summary>
+    internal static nint GetCommandTarget(nint behindKeys) => CommandTarget(GetForegroundWindow(), behindKeys, window =>
+    {
+        GetWindowThreadProcessId(window, out var processId);
+        return processId == Environment.ProcessId;
+    });
+
+    internal static nint CommandTarget(nint foreground, nint behindKeys, Func<nint, bool> own)
+    {
+        var window = own(foreground) ? behindKeys : foreground;
+        if (window == 0 || own(window)) return 0;
+        var top = GetAncestor(window, GaRoot);
+        // A window with a taskbar button of its own is meant itself, also when another window owns it.
+        if (top != 0 && ((long)(uint)ReadWindowStyle(top, GwlExStyle) & WsExAppWindow) != 0) return top;
+        var root = GetAncestor(window, GaRootOwner);
+        // A program whose hidden main window owns its screens: the screen itself, not the hidden window.
+        if (root != 0 && !IsWindowVisible(root)) root = top;
+        return root != 0 ? root : window;
+    }
+
+    /// <summary>
     /// The window a dock click should minimize: the foreground window when it belongs to the clicked
     /// app, otherwise 0 (the click should bring the app forward instead).
     /// </summary>

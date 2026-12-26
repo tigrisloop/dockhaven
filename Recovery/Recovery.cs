@@ -84,16 +84,22 @@ internal static class Recovery
         return other;
     }
 
-    static Mutex StopDock()
+    static Mutex StopDock() { return StopDock(@"Local\Dockhaven", Path.Combine(DataDir, PointerNote)); }
+
+    // The name and the note are given so that a test can stand in for a dock: it never asks the real one to exit.
+    static Mutex StopDock(string name, string note)
     {
+        // A hung dock is not ended by this: the pointer it hid or enlarged comes back first, or there is nothing to click with.
+        // The note stays: a dock still running can change the pointer again, so RestorePointer reloads once more when it has ended.
+        if (File.Exists(note)) ReloadPointer();
         for (int attempt = 0; attempt < 50; attempt++)
         {
             bool created;
-            var guard = new Mutex(false, @"Local\Dockhaven", out created);
+            var guard = new Mutex(false, name, out created);
             if (created) return guard;
             guard.Dispose();
             if (attempt == 0)
-                try { using (var stop = EventWaitHandle.OpenExisting(@"Local\Dockhaven.Recovery.Exit")) stop.Set(); }
+                try { using (var stop = EventWaitHandle.OpenExisting(name + ".Recovery.Exit")) stop.Set(); }
                 catch (WaitHandleCannotBeOpenedException) { break; }
             Thread.Sleep(100);
         }
@@ -147,9 +153,22 @@ internal static class Recovery
         File.Delete(journal);
     }
 
-    // The taskbar first: it must come back whatever another program's window does.
+    // The mouse tools hide or enlarge the pointer for every program; Services/CursorControl.cs leaves this note before it does.
+    const string PointerNote = "pointer-changed.txt";
+    static Func<bool> ReloadPointer = ReloadSystemPointer; // a test puts its own here
+    static bool ReloadSystemPointer() { return SystemParametersInfo(0x0057, 0, IntPtr.Zero, 0); } // SPI_SETCURSORS
+    static void RestorePointer(string note)
+    {
+        try { if (File.Exists(note) && ReloadPointer()) File.Delete(note); }
+        catch (IOException) { } // the taskbar is still to be restored
+        catch (UnauthorizedAccessException) { }
+    }
+    [DllImport("user32", EntryPoint = "SystemParametersInfoW")] static extern bool SystemParametersInfo(uint action, uint parameter, IntPtr value, uint flags);
+
+    // The pointer first, it costs nothing. Then the taskbar: it must come back whatever another program's window does.
     static void RestoreDesktop()
     {
+        RestorePointer(Path.Combine(DataDir, PointerNote));
         try { RestoreTaskbar(); }
         finally { RestoreWindows(Path.Combine(DataDir, "window-places.txt")); }
     }

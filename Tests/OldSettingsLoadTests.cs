@@ -20,7 +20,7 @@ public class OldSettingsLoadTests
             Assert.Equal(0.8, settings.SurfaceOpacity, 3);
             Assert.Null(settings.Mcp);
             Assert.Null(settings.AskAi);
-            Assert.False(Dockhaven.Services.Ai.AskAi.Clean(settings.AskAi).Enabled);
+            Assert.Null(settings.Mars);
             Assert.False(Dockhaven.Services.Mcp.McpPermissions.Clean(settings.Mcp).Enabled);
             Assert.False(settings.QuickSearchStrip);
             Assert.Equal(0, settings.LowBatteryAlert);

@@ -29,19 +29,21 @@ is refused, that is logged once, the switch says so and nothing else changes. No
 
 **Moving.** `Move(window, visibleFrame, source)` takes screen pixels of the visible frame and adds the invisible border. It skips hidden,
 minimized, full-screen, elevated, hung, own and parked windows and windows on another virtual desktop, restores a maximized one first,
-and tries at most three times. Full screen means a window without a title bar that covers its display: a tiled window as large as the
+and tries at most three times (`SlideBack` is different: below). Full screen means a window without a title bar that covers its display: a tiled window as large as the
 work area is not.
 
-**Order** (`MoveSource`, highest first): User, DisplayRestore, TabGroup, Tiling, StartPosition, SlideBack. A feature holds a window with
+**Order** (`MoveSource`, highest first): User, Reveal, DisplayRestore, TabGroup, Tiling, StartPosition, SlideBack. A feature holds a window with
 `Hold` while it owns it and calls `Release` after. A window in a move or resize loop counts as held by User. A window command or a
 workspace that must not be undone by a feature holds User, or moves with `MoveSource.User`.
 
 **Nothing waits for another program.** It may have stopped answering, and Windows calls it hung only after five seconds. It is asked
 first (200 ms at most), moves are posted to it (done when it answers again), and `SetBounds` is true only when the change was seen and
-the program answered after it. Putting many windows back stops after 1.5 seconds; the rest stays in the journal. While the Windows
-session ends nothing is put back: the next start does it.
+the program answered after it. A `SlideBack` move is not asked and not waited for: it is posted (`Post`) and
+reported `Moved`, and a maximized window is `Skipped`. Putting many windows back stops after 1.5 seconds; the rest stays in the journal.
+While the Windows session ends the exit path puts nothing back: the next start does it (the wallpaper click below is the exception).
 
-**Journal** (`window-places.txt` in the data folder). The old place is written before the first move; no write, no move. After the move
+**Journal** (`window-places.txt` in the data folder). The old place is written before the first move; no write, no move.
+Moves with `User` or `SlideBack` write none: there is nothing to put back. After the move
 the line also gets where the window was left, also when the program settled on a size of its own; not when the move was not seen and the
 program does not answer. All places are screen pixels, the restore rectangle too. `PutBack(source)` when a feature is switched off, `PutBackOnExit`, `RecoverAfterCrash` at
 start, and `RestoreWindows` in Dockhaven Recovery. A window that is hidden, full screen, elevated or hung stays in the journal for
@@ -64,6 +66,67 @@ focus gets it back (maximizing a window takes it).
 - `FirstTime(window, rule)` remembers a window by handle and program start time, so a rule is applied once, also after the window was
   on another virtual desktop. The per-app window rule of `WindowPlacement` uses it, and only for a window that is not minimized: nothing is
   applied to a minimized one.
+
+## Click the wallpaper to show the desktop
+
+Off at first (Settings, Windows). `Services/DesktopReveal.cs` holds the rules and states and is tested without real windows;
+`DesktopRevealWindows.cs` (mouse, hit test, window list, events) and `DesktopRevealPictures.cs` (the DWM thumbnails) do the rest, and
+`App.DesktopReveal.cs` makes them only while the switch is on. `docs/tickets/1.2.1/F11.md` has the table of what happens while windows
+are aside.
+
+- Windows go aside with `MoveSource.Reveal` and are held, so no automatic feature drags one back. A window command (User) still moves
+  one, and it then stays there.
+- A maximized window is restored to stand aside and maximized again on the way back. A window another feature had moved goes back to
+  where the click found it, not to the place before that feature: `PutBack(source, before)`.
+- The desktop is asked at the press, not at the release: a click on a menu item or a close button uncovers it in between.
+- The pictures are plain `HwndSource` windows, not WPF windows: placed in screen pixels, never activated. A per-pixel transparent
+  window cannot show a DWM thumbnail, so each picture is a window of its own size instead of one large overlay.
+- The strips stay covered by a picture that takes the click: a window slid to the left leaves its close button in sight. The picture of
+  an always-on-top window is always-on-top itself. The window above the source can close or
+  change places while the picture is put after it, so `Picture.Show` looks again; and `SetWindowPos` after itself succeeds without
+  showing anything, so showing is a call of its own.
+- Windows moves and sizes windows itself when the displays change, which would read as a move by the person: `ForgetLeft` first.
+- Asked whether the session may end, or closed by an installer, the windows go back at once (`PutBackNow`), before programs save the
+  place at the edge.
+- A switch to one of Dockhaven's own windows counts only when it has a taskbar button (`InAltTab`): the listener hears our own process.
+
+## Keep windows inside the screen (slide back)
+
+`Services/WindowSlideBack.cs`, off at first (Settings, Windows); `App.SlideBack.cs` starts and stops it. It hears the end of a move
+and a window being shown. A drop waits 100 ms (Windows snaps after it), a new window 250 ms (its program may still place it). Then
+`WindowSlideBack.Target`, a pure function, says where the visible frame belongs in the work area of the display that shows most of it,
+or nothing: hidden, cloaked, minimized, maximized, full-screen, elevated, hung, parked, dragged, snapped (`IsWindowArranged`), own,
+tool, never-activate and child windows, windows without a title bar or sizing border, windows on two displays (48 by 32 pixels on
+each) and windows no display shows are left alone. "New" is `FirstTime`: what is visible at switch-on is not new.
+
+A window that only a missing answer or cloaking keeps where it is (a program still loading) is looked at again after 0.5, 1 and
+2 s, which are no slides. A window the open effect has made invisible (`GenieAnimator.Hides`) is looked at once it is shown.
+
+The slide is a posted move through the mover about every 15 ms for 200 ms (one move when animations are off). The next step goes
+out when the window is where the last one asked (a program may settle on a size of its own); not moved for 500 ms, or anywhere
+else, and it is looked at afresh. So the interface thread waits for the other program only in that look, 40 ms at most for its
+answer. Three slides that did not last and the window is left for good. A held window is left alone, as `SlideBack` is the lowest
+source. Nothing is looked at or moved on while the session is locked, the display is off, a full-screen app is in front or a mouse
+button is held (a program may drag its own window without a move loop); what happens then is not caught up later.
+
+## Window commands
+
+`Services/WindowCommands.cs`: half, third, centre, almost maximize, next display, restore, maximize all and minimize others, from
+Quick Search and from rows of the shortcut table. The geometry is a pure function of a display's work area (which already leaves out
+what the docks reserve); the thirds follow the long side of the display, and the next display gets the same share of its work area.
+`WindowCommandRunner` moves with `MoveSource.User`, so no feature undoes a command, and keeps where each window was before the first
+one in memory only (until Restore, until the window closes or Dockhaven ends; a move by hand in between starts anew). Elevated,
+full-screen and hung windows are left alone with a note; a window without a sizing border is moved but not stretched. The target is
+`WindowCommands.Target(windowBehindKeys)`, asked before anything of Dockhaven's comes to the front: never the desktop or the taskbar.
+
+**Traps of window commands.**
+- A program with a smallest size takes the place but not the size: after a failed move the frame it kept is moved back inside the
+  work area.
+- A window without a sizing border goes to the next display in that display's scaling (its size times the two DPIs): the size from
+  before would be forced back on it by the mover's second try, with the content drawn for the other scaling.
+- Windows leaves a maximized window on its display whatever place it is given. Restore it first, then put it back.
+- Minimizing a window takes the windows it owns along. "Minimize others" passes over every owner of the target, asked one by one
+  (`GW_OWNER`): `GA_ROOTOWNER` names an owner for popup windows only, not for an owned form.
 
 ## Dockhaven's own windows stay up (MinimizeGuard)
 

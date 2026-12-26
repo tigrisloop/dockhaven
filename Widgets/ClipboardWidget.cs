@@ -129,6 +129,7 @@ public sealed class ClipboardWidget : DockWidget
         var sequence = GetClipboardSequenceNumber();
         if (sequence == _sequence) return;
         _sequence = sequence;
+        if (SelectionGrab.OwnsClipboard(sequence)) return; // reading a selection copies and puts back: neither is the person's copy
         try
         {
             if (Clipboard.GetDataObject() is not { } content || IsPrivate(content) || ExcludedOwner()) return;

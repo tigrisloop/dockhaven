@@ -33,14 +33,33 @@ public sealed class WindowMoverTests : IDisposable
             internal Func<Int32Rect, Int32Rect> Takes = asked => asked;
             internal Action? BeforeMove;
             internal Int32Rect? Normal; // the restore rectangle, when it is not the window's own
+            internal bool PutBackOntoMaximized; // asked to maximize a window that is maximized already
             internal int TakesMilliseconds;
+            /// <summary>A put back is only posted: the window shows it at <see cref="Arrive"/>.</summary>
+            internal bool Later;
+            private Int32Rect? _posted;
+            internal void Post(Int32Rect bounds) => _posted = bounds;
+            internal void Arrive() => Bounds = _posted!.Value;
+            /// <summary>How long the program takes to answer what is sent to it.</summary>
+            internal int AnswersAfter;
+            /// <summary>When the program carries out a posted move.</summary>
+            internal Action<Action> Lands = move => move();
         }
 
         internal readonly Dictionary<nint, Window> All = new() { [1] = new(), [2] = new() };
         internal Window this[nint window] => All[window];
 
         public WindowId? Identify(nint window) => All.TryGetValue(window, out var w) ? new(window, w.Started) : null;
-        public WindowTraits Traits(nint window) => All[window].Traits;
+        public WindowTraits Traits(nint window) => Traits(window, 200);
+
+        /// <summary>As the real call: it waits for the answer, and a program that gives none in time counts as hung.</summary>
+        public WindowTraits Traits(nint window, int ping)
+        {
+            var w = All[window];
+            if (ping == 0) return w.Traits;
+            Now += Math.Min(ping, w.AnswersAfter);
+            return w.AnswersAfter > ping ? w.Traits | WindowTraits.Hung : w.Traits;
+        }
 
         public (Int32Rect Bounds, Int32Rect Frame)? Rects(nint window)
         {
@@ -51,13 +70,27 @@ public sealed class WindowMoverTests : IDisposable
 
         public WindowPlace? Place(nint window) =>
             new(All[window].Traits.HasFlag(WindowTraits.Maximized), All[window].Bounds, All[window].Normal ?? All[window].Bounds);
-        public void Unmaximize(nint window) => All[window].Traits &= ~WindowTraits.Maximized;
+        public void Unmaximize(nint window)
+        {
+            All[window].Traits &= ~WindowTraits.Maximized;
+            if (All[window].Normal is { } normal) All[window].Bounds = normal; // Windows puts it back on its restore rectangle
+        }
+
+        public bool Post(nint window, Int32Rect bounds)
+        {
+            var w = All[window];
+            w.BeforeMove?.Invoke();
+            w.Moves++;
+            if (!w.Refuses) w.Lands(() => w.Bounds = w.Takes(bounds));
+            return true;
+        }
 
         public bool SetBounds(nint window, Int32Rect bounds)
         {
             var w = All[window];
             w.BeforeMove?.Invoke();
             w.Moves++;
+            Now += w.Refuses ? 200 : Math.Min(200, w.AnswersAfter); // the real call waits for the change and the answer
             if (w.Refuses) return false;
             var before = w.Bounds;
             w.Bounds = w.Takes(bounds);
@@ -69,9 +102,12 @@ public sealed class WindowMoverTests : IDisposable
             var w = All[window];
             Now += w.TakesMilliseconds;
             if (w.Refuses) return false;
-            w.Bounds = place.Bounds;
+            w.PutBackOntoMaximized |= place.Maximized && w.Traits.HasFlag(WindowTraits.Maximized);
+            if (w.Later) w.Post(place.Bounds);
+            else w.Bounds = place.Bounds;
             // Windows activates a window it maximizes.
             if (place.Maximized) { w.Traits |= WindowTraits.Maximized; Front = window; }
+            else w.Traits &= ~WindowTraits.Maximized;
             return true;
         }
 
@@ -158,8 +194,8 @@ public sealed class WindowMoverTests : IDisposable
     // ---- The order ----
 
     [Fact]
-    public void TheOrderIsUserDisplayRestoreTabGroupTilingStartPositionSlideBack() =>
-        Assert.Equal([MoveSource.SlideBack, MoveSource.StartPosition, MoveSource.Tiling, MoveSource.TabGroup, MoveSource.DisplayRestore, MoveSource.User],
+    public void TheOrderIsUserRevealDisplayRestoreTabGroupTilingStartPositionSlideBack() =>
+        Assert.Equal([MoveSource.SlideBack, MoveSource.StartPosition, MoveSource.Tiling, MoveSource.TabGroup, MoveSource.DisplayRestore, MoveSource.Reveal, MoveSource.User],
             Enum.GetValues<MoveSource>().Order());
 
     [Fact]
@@ -180,6 +216,15 @@ public sealed class WindowMoverTests : IDisposable
         Assert.Equal(MoveResult.Outranked, mover.Move(1, Right, MoveSource.Tiling)); // the tab group still holds it
         mover.Release(1, MoveSource.TabGroup);
         Assert.Equal(MoveResult.Moved, mover.Move(1, Right, MoveSource.Tiling));
+    }
+
+    [Fact]
+    public void ASlideBackDoesNotRestoreAMaximizedWindow()
+    {
+        _windows[1].Traits = WindowTraits.Maximized; // maximized after the slide last looked
+        Assert.Equal(MoveResult.Skipped, Mover().Move(1, Right, MoveSource.SlideBack));
+        Assert.Equal(WindowTraits.Maximized, _windows[1].Traits);
+        Assert.Equal(0, _windows[1].Moves);
     }
 
     [Fact]

@@ -9,8 +9,17 @@ internal sealed record ShortcutAction(string Id, Func<string> Title, KeyChord? D
     /// <summary>Works on the full dock only (it moves the keyboard or the widgets that only that dock has).</summary>
     internal bool FullDockOnly { get; init; }
 
+    /// <summary>A window command: its keys are not taken while PowerToys FancyZones runs and uses them too.</summary>
+    internal bool YieldsToFancyZones { get; init; }
+
     /// <summary>The switch on this row, where 1.2.0 had one.</summary>
     internal ShortcutSwitch? Switch { get; init; }
+
+    /// <summary>The row of a feature that is switched on elsewhere: it has its keys only while this is true.</summary>
+    internal Func<DockSettings, bool>? While { get; init; }
+
+    /// <summary>A key of the Mars box: taken only while the box is open (<see cref="ShortcutHost.OpenBox"/>).</summary>
+    internal bool BoxKey { get; init; }
 }
 
 /// <summary>
@@ -73,6 +82,22 @@ internal static class ShortcutActions
             new("alttab", Text("HotkeysAltTab"), null, _ => AltTabSwitcher.OpenFromShortcut())
                 { Switch = new(Text("AltTabSetting"), s => s.AltTabSwitcher, (s, on) => s with { AltTabSwitcher = on }, false) }
         ]);
+        // Mars: the key that opens the ring, and the box's own keys. All of them only once a provider is set.
+        static bool Mars(DockSettings s) => s.Mars is { } mars && Ai.Mars.IsProvider(mars.Provider);
+        ShortcutAction BoxKey(string id, string title, char key) =>
+            new(id, Text(title), new(CtrlAlt, key), app => app.Shortcuts?.BoxKey(id)) { While = Mars, BoxKey = true };
+        all.AddRange(
+        [
+            new("mars", Text("MarsShortcut"), new(CtrlAlt, 0x20 /* Space */), MarsSession.Toggle) { While = Mars },
+            BoxKey("marscopy", "MarsCopyKey", 'C'),
+            BoxKey("marsreplace", "MarsReplaceKey", 'V'),
+            BoxKey("marsfollowup", "MarsFollowUpKey", 'F'),
+            BoxKey("marstranslate", "MarsTranslateReadKey", 'T'),
+            BoxKey("marsread", "MarsReadKey", 'R')
+        ]);
+        // The window commands: no keys until the person records some.
+        all.AddRange(WindowCommands.All.Select(command => new ShortcutAction(command.ShortcutId, () => command.Name, null,
+            app => WindowCommands.Run(command.Id, WindowCommands.Target(app.FeatureDock?.WindowBehindKeys ?? 0))) { YieldsToFancyZones = true }));
         return all;
     }
 
@@ -93,7 +118,7 @@ internal static class ShortcutActions
     {
         var rows = All.Select(action => new ShortcutBinding(action, ChordOf(settings, action),
             settings.Hotkeys?.Keys?.ContainsKey(action.Id) == true,
-            (fullDock || !action.FullDockOnly) && (action.Switch is not { Gates: true } gate || gate.Get(settings)), null)).ToArray();
+            (fullDock || !action.FullDockOnly) && (action.While?.Invoke(settings) ?? true) && (action.Switch is not { Gates: true } gate || gate.Get(settings)), null)).ToArray();
         var owners = new Dictionary<KeyChord, string>();
         foreach (var custom in new[] { true, false })
             for (var i = 0; i < rows.Length; i++)

@@ -62,6 +62,10 @@ internal static class LiveWallpaper
 
     private static Surface? Main => _surfaces.FirstOrDefault();
     public static bool Active => _surfaces.Count > 0;
+
+    /// <summary>A video that has drawn a frame lies over the desktop at this point (screen pixels), icons and all.</summary>
+    internal static bool Covers(int x, int y) => _surfaces.Any(s => s.Good && IsWindowVisible(s.Handle)
+        && x >= s.Bounds.X && x < s.Bounds.X + s.Bounds.Width && y >= s.Bounds.Y && y < s.Bounds.Y + s.Bounds.Height);
     /// <summary>The wallpaper window of the main display and whether its page has loaded (used by the desktop checks).</summary>
     internal static nint Handle => Main?.Handle ?? 0;
     internal static bool Ready => Main?.Ready == true;
