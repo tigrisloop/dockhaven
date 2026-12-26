@@ -158,8 +158,8 @@ public sealed class WindowMoverTests : IDisposable
     // ---- The order ----
 
     [Fact]
-    public void TheOrderIsUserDisplayRestoreTabGroupTilingStartPositionSlideBack() =>
-        Assert.Equal([MoveSource.SlideBack, MoveSource.StartPosition, MoveSource.Tiling, MoveSource.TabGroup, MoveSource.DisplayRestore, MoveSource.User],
+    public void TheOrderIsUserRevealDisplayRestoreTabGroupTilingStartPositionSlideBack() =>
+        Assert.Equal([MoveSource.SlideBack, MoveSource.StartPosition, MoveSource.Tiling, MoveSource.TabGroup, MoveSource.DisplayRestore, MoveSource.Reveal, MoveSource.User],
             Enum.GetValues<MoveSource>().Order());
 
     [Fact]
