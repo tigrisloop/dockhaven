@@ -44,6 +44,7 @@ internal sealed class NativeWindows : IWindowSystem
         return traits;
     }
 
+    internal static bool Minimized(nint window) => IsIconic(window);
     public Display[] Screens() => Displays.Read();
     public nint Foreground() => GetForegroundWindow();
 

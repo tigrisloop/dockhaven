@@ -1,6 +1,10 @@
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using Dockhaven.Models;
@@ -235,6 +239,27 @@ public sealed class WindowOpacityTests : IDisposable
         _windows[1].Traits = WindowTraits.None;
         looks.Sync(Rules(new() { Opacity = 50 }), Open);
         Assert.True(_windows[1].Layered);
+    }
+
+    [Fact]
+    public void AWindowAnEffectIsAnimatingGetsItsLookWhenItIsShown()
+    {
+        var animating = (HashSet<nint>)typeof(GenieAnimator).GetField("Hiding",
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetValue(null)!;
+        const int window = 990_001; // a handle no other test hides
+        _windows.All[window] = new();
+        var looks = Looks();
+        animating.Add(window);
+        try
+        {
+            looks.Sync(Rules(new() { Opacity = 50 }), [new(window, "A", App)]);
+            Assert.Equal(0, _windows.Changes);
+        }
+        finally { animating.Remove(window); }
+        looks.Again(window); // what the effect says when it gives the window back
+        Assert.True(_windows[window].Layered);
+        looks.Again(window);
+        Assert.Equal(1, _windows.Changes);
     }
 
     [Fact]
@@ -600,4 +625,115 @@ public sealed class NativeLooksTests
     [DllImport("user32.dll", EntryPoint = "CreateWindowExW", CharSet = CharSet.Unicode)]
     private static extern nint CreateWindowEx(int extended, string name, string title, int style, int x, int y, int width, int height, nint parent, nint menu, nint module, nint parameter);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool DestroyWindow(nint window);
+}
+
+[Collection("UiText")]
+public sealed class WindowRulesSettingsPageTests
+{
+    private const string App = @"c:\apps\notes.exe", Other = @"c:\apps\paint.exe";
+
+    private sealed class Page
+    {
+        internal readonly Dictionary<string, AppWindowRule> Rules = new(StringComparer.OrdinalIgnoreCase);
+        internal List<(string Key, string Name)> Open = [(Other, "paint")];
+        internal (AppWindowPosition, string)? Here;
+        internal LookRefusal? Refused;
+        internal int Saves;
+        internal readonly StackPanel Panel = new();
+        internal readonly Action Refresh;
+
+        internal Page(AppWindowRule? saved = null)
+        {
+            if (saved is not null) Rules[App] = saved;
+            Refresh = SettingsWindow.WindowRulesControls(Panel, () => Rules,
+                (key, rule) => { Saves++; AppRules.Set(Rules, key, rule); }, () => Open, _ => Here, _ => Refused);
+        }
+
+        internal T Named<T>(string name, string app = "notes") where T : FrameworkElement =>
+            Assert.Single(All<T>(), control => AutomationProperties.GetName(control) == UiText.Get(name) + ", " + app);
+        internal List<T> All<T>() where T : DependencyObject => Walk(Panel).OfType<T>().ToList();
+        internal void Press(string name) => Named<Button>(name).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        internal List<string> Shown() => All<TextBlock>().Where(text => text.Visibility == Visibility.Visible).Select(text => text.Text).ToList();
+
+        private static IEnumerable<DependencyObject> Walk(DependencyObject node) =>
+            LogicalTreeHelper.GetChildren(node).OfType<DependencyObject>().SelectMany(Walk).Prepend(node);
+    }
+
+    [Fact]
+    public void EveryRuleIsListedWithItsControls() => Sta.Run(() =>
+    {
+        Assert.NotNull(FeaturePages.ById("WindowRules")!.Builder);
+        var page = new Page(new() { Opacity = 45, OnTop = true, HideFromDock = true });
+        var opacity = page.Named<ComboBox>("WindowRules_Opacity");
+        Assert.Equal(45, ((ComboBoxItem)opacity.SelectedItem).Tag); // a value from a hand-edited file is shown as it is
+        Assert.True(page.Named<CheckBox>("AlwaysOnTop").IsChecked);
+        Assert.Contains(page.Shown(), text => text.Contains(UiText.Get("AppRuleHideFromDock")));
+        Assert.Equal(0, page.Saves);
+    });
+
+    [Fact]
+    public void WhatIsChosenIsSavedAndWhatItDoesNotShowStays() => Sta.Run(() =>
+    {
+        var page = new Page(new() { HideFromDock = true });
+        var opacity = page.Named<ComboBox>("WindowRules_Opacity");
+        opacity.SelectedItem = opacity.Items.Cast<ComboBoxItem>().Single(item => (int)item.Tag == 70);
+        page.Named<CheckBox>("AlwaysOnTop").IsChecked = true;
+        Assert.Equal(new AppWindowRule(HideFromDock: true) { Opacity = 70, OnTop = true }, page.Rules[App]);
+
+        opacity.SelectedIndex = 0; // 100 percent
+        page.Named<CheckBox>("AlwaysOnTop").IsChecked = false;
+        Assert.Equal(new AppWindowRule(HideFromDock: true), page.Rules[App]);
+    });
+
+    [Fact]
+    public void TheStartingPlaceIsWhereTheWindowIsNow() => Sta.Run(() =>
+    {
+        var page = new Page(new() { Maximize = true, Display = "A" });
+        page.Press("WindowRules_SavePlace");
+        Assert.Contains(UiText.Get("WindowRules_NoWindow"), page.Shown());
+        Assert.Equal(0, page.Saves);
+
+        page.Here = (new(0, 0, 0.5, 1), "B");
+        page.Press("WindowRules_SavePlace");
+        Assert.Equal(new AppWindowRule("B") { Position = new(0, 0, 0.5, 1) }, page.Rules[App]);
+        Assert.DoesNotContain(UiText.Get("WindowRules_NoWindow"), page.Shown());
+
+        page.Press("WindowRules_ForgetPlace");
+        Assert.False(page.Rules.ContainsKey(App));
+        Assert.NotNull(page.Named<ComboBox>("WindowRules_Opacity")); // the line stays, so the keyboard does not lose its place
+    });
+
+    [Fact]
+    public void AnOpenAppIsAddedAndARuleIsRemoved() => Sta.Run(() =>
+    {
+        var page = new Page(new() { OnTop = true });
+        var add = Assert.Single(page.All<ComboBox>(), list => AutomationProperties.GetName(list) == UiText.Get("WindowRules_Add"));
+        add.SelectedIndex = 0; // the arrow keys do this on a closed list, so it adds nothing
+        Assert.Single(page.All<Button>(), button => AutomationProperties.GetName(button).StartsWith(UiText.Get("WindowRules_Remove")));
+        Assert.Single(page.All<Button>(), button => Equals(button.Content, UiText.Get("WindowRules_AddButton")))
+            .RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Assert.Equal(0, page.Saves); // nothing is chosen for it yet
+        page.Named<CheckBox>("AlwaysOnTop", "paint").IsChecked = true;
+        Assert.True(page.Rules[Other].OnTop);
+
+        page.Press("WindowRules_Remove");
+        Assert.False(page.Rules.ContainsKey(App));
+        Assert.DoesNotContain(page.All<TextBlock>(), text => text.Text == "notes");
+    });
+
+    [Fact]
+    public void AnAppThatRefusesHasItsNoteAndChangesFromElsewhereAreShown() => Sta.Run(() =>
+    {
+        var page = new Page(new() { Opacity = 50 });
+        var opacity = page.Named<ComboBox>("WindowRules_Opacity");
+        page.Refused = LookRefusal.Administrator;
+        page.Rules[App] = new() { Opacity = 80 };
+        page.Rules[Other] = new() { OnTop = true };
+        page.Refresh();
+        Assert.Contains(UiText.Get("WindowRules_RefusedAdmin"), page.Shown());
+        Assert.Same(opacity, page.Named<ComboBox>("WindowRules_Opacity"));
+        Assert.Equal(80, ((ComboBoxItem)opacity.SelectedItem).Tag);
+        Assert.True(page.Named<CheckBox>("AlwaysOnTop", "paint").IsChecked);
+        Assert.Equal(0, page.Saves);
+    });
 }

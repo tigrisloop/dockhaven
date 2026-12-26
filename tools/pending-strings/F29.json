@@ -1,0 +1,51 @@
+{
+  "WindowRules_Help": {
+    "tr": "Bir uygulamanın pencerelerine kendi görünümünü ve başlangıç yerini verin. Saydamlık ve her zaman üstte hemen uygulanır; başlangıç yeri yeni pencerelere ve Dockhaven başlarken açık olanlara uygulanır.",
+    "en": "Give an app's windows their own look and starting place. Opacity and always on top apply at once; the starting place applies to new windows, and to open ones when Dockhaven starts.",
+    "ar": "امنح نوافذ التطبيق مظهرًا خاصًا ومكان بدء خاصًا بها. تُطبَّق الشفافية والبقاء في المقدمة فورًا، أما مكان البدء فيُطبَّق على النوافذ الجديدة وعلى المفتوحة عند تشغيل Dockhaven."
+  },
+  "WindowRules_Add": { "tr": "Açık bir uygulama ekle", "en": "Add an open app", "ar": "إضافة تطبيق مفتوح" },
+  "WindowRules_AddButton": { "tr": "Ekle", "en": "Add", "ar": "إضافة" },
+  "WindowRules_None": {
+    "tr": "Henüz kural yok. Yukarıdan açık bir uygulama seçin veya dock'taki simgesine sağ tıklayın.",
+    "en": "No rules yet. Pick an open app above, or right-click its icon in the dock.",
+    "ar": "لا توجد قواعد بعد. اختر تطبيقًا مفتوحًا أعلاه، أو انقر بزر الماوس الأيمن على أيقونته في الشريط."
+  },
+  "WindowRules_Opacity": { "tr": "Opaklık", "en": "Opacity", "ar": "العتامة" },
+  "WindowRules_SavePlace": { "tr": "Pencerenin şimdiki yerini kullan", "en": "Use where the window is now", "ar": "استخدام مكان النافذة الحالي" },
+  "WindowRules_ForgetPlace": { "tr": "Başlangıç yerini unut", "en": "Forget the starting place", "ar": "نسيان مكان البدء" },
+  "WindowRules_PlaceSaved": {
+    "tr": "Kayıtlı başlangıç yeri: çalışma alanının genişliğinin {0} kadarı, yüksekliğinin {1} kadarı",
+    "en": "Starting place saved: {0} of the work area's width, {1} of its height",
+    "ar": "تم حفظ مكان البدء: {0} من عرض منطقة العمل و{1} من ارتفاعها"
+  },
+  "WindowRules_NoPlace": { "tr": "Başlangıç yeri yok", "en": "No starting place", "ar": "لا يوجد مكان بدء" },
+  "WindowRules_NoWindow": {
+    "tr": "Önce uygulamayı normal bir pencerede açın; simge durumunda veya ekranı kaplamış olmasın.",
+    "en": "First open the app in a normal window, not minimized or maximized.",
+    "ar": "افتح التطبيق أولًا في نافذة عادية، غير مصغّرة وغير مكبّرة."
+  },
+  "WindowRules_Display": { "tr": "Seçilen ekranda açılır", "en": "Opens on a chosen display", "ar": "يفتح على شاشة محددة" },
+  "WindowRules_Maximized": { "tr": "Ekranı kaplayarak açılır", "en": "Opens maximized", "ar": "يفتح بحجم مكبّر" },
+  "WindowRules_Remove": { "tr": "Kuralı kaldır", "en": "Remove rule", "ar": "إزالة القاعدة" },
+  "WindowRules_RefusedDrawing": {
+    "tr": "Bu uygulama penceresini Windows'un saydam yapamayacağı bir şekilde çiziyor.",
+    "en": "This app draws its window in a way Windows cannot make see-through.",
+    "ar": "يرسم هذا التطبيق نافذته بطريقة لا يستطيع Windows جعلها شفافة."
+  },
+  "WindowRules_RefusedLayered": {
+    "tr": "Bu uygulama saydamlığını kendisi ayarlıyor, bu yüzden olduğu gibi bırakılıyor.",
+    "en": "This app sets its own transparency, so it is left as it is.",
+    "ar": "يضبط هذا التطبيق شفافيته بنفسه، لذلك يُترك كما هو."
+  },
+  "WindowRules_RefusedAdmin": {
+    "tr": "Bu uygulama yönetici olarak çalışıyor, bu yüzden Dockhaven pencerelerini değiştiremiyor.",
+    "en": "This app runs as administrator, so Dockhaven cannot change its windows.",
+    "ar": "يعمل هذا التطبيق بصلاحيات المسؤول، لذلك لا يستطيع Dockhaven تغيير نوافذه."
+  },
+  "WindowRules_Refused": {
+    "tr": "Bu uygulama pencerelerinin değiştirilmesine izin vermiyor.",
+    "en": "This app does not let its windows be changed.",
+    "ar": "لا يسمح هذا التطبيق بتغيير نوافذه."
+  }
+}

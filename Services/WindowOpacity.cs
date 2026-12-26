@@ -47,6 +47,8 @@ internal sealed class WindowOpacity
     internal static WindowOpacity Shared => _shared ??= new(new NativeLooks(), Path.Combine(DataFolder.Root, JournalName));
     /// <summary>On exit. A run that never gave a window a look (a second copy) leaves the journal alone.</summary>
     internal static void PutBackOnExit(bool sessionEnds) { if (!sessionEnds) _shared?.PutBackAll(); }
+    /// <summary>An effect that had made a window invisible has given it back.</summary>
+    internal static void Shown(nint window) => _shared?.Again(window);
     /// <summary>The opacity Dockhaven gave the window, or null when it did not make it see-through.</summary>
     internal static byte? AlphaOf(nint window) => _shared?.Alpha(window);
 
@@ -55,6 +57,8 @@ internal sealed class WindowOpacity
     private readonly Dictionary<long, Look> _looks = [];
     private readonly Dictionary<long, Asked> _asked = [];
     private readonly Dictionary<long, byte> _alphas = [];
+    /// <summary>Windows an effect was animating when their rule was due.</summary>
+    private readonly Dictionary<long, (string? Key, AppWindowRule? Rule)> _animating = [];
     private readonly Dictionary<string, LookRefusal> _refusals = new(StringComparer.OrdinalIgnoreCase);
 
     internal WindowOpacity(IWindowLooks windows, string journal)
@@ -95,6 +99,11 @@ internal sealed class WindowOpacity
         }
     }
 
+    internal void Again(nint window)
+    {
+        if (_animating.Remove(window, out var due)) Apply(window, due.Key, due.Rule);
+    }
+
     private static bool Wants(AppWindowRule rule) => rule.Opacity > 0 || rule.OnTop || rule.Position is not null;
 
     private void Apply(nint window, string? key, AppWindowRule? rule)
@@ -115,9 +124,10 @@ internal sealed class WindowOpacity
             _asked[window] = want;
             return;
         }
-        // Later: a stuck program, a game or video that fills the screen, a window an effect is just animating.
-        if (traits.HasFlag(WindowTraits.Hung) || (opacity > 0 || onTop) && traits.HasFlag(WindowTraits.FullScreen)
-            || GenieAnimator.Hides(window)) return;
+        // Later, at the next change of the window list: a stuck program, a game or video that fills the screen.
+        if (traits.HasFlag(WindowTraits.Hung) || (opacity > 0 || onTop) && traits.HasFlag(WindowTraits.FullScreen)) return;
+        // The open effect hides a new window just as its rule is due, and no window event follows.
+        if (GenieAnimator.Hides(window)) { _animating[window] = (key, rule); return; }
         var done = SetOpacity(window, id, key, opacity);
         if (SetOnTop(window, id, key, onTop) && done) _asked[window] = want;
     }
@@ -203,6 +213,7 @@ internal sealed class WindowOpacity
 
     private void Drop(nint window)
     {
+        _animating.Remove(window);
         _asked.Remove(window);
         _alphas.Remove(window);
         if (_looks.Remove(window)) Save();

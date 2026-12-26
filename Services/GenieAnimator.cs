@@ -615,6 +615,7 @@ public sealed class GenieAnimator : IDisposable
         SetLayeredWindowAttributes(window, 0, OwnAlpha(window) ?? 255, LwaAlpha);
         SetWindowLong(window, GwlExStyle, originalStyle);
         RedrawWindow(window, 0, 0, RdwErase | RdwInvalidate | RdwFrame | RdwAllChildren);
+        WindowOpacity.Shown(window);
     }
 
     /// <summary>Captures the visible frame of a window (no invisible resize borders) as an opaque bitmap.</summary>
