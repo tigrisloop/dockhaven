@@ -17,6 +17,8 @@ Report it privately through GitHub: **Security → Report a vulnerability** on t
 - It installs a low-level keyboard hook only for Alt+Tab (when the 3D switcher is on) and the volume keys; keystrokes are never stored or sent anywhere.
 - Settings are stored in `%LOCALAPPDATA%\Dockhaven`.
 - The songs you played (title, artist, album, player, cover, and the video id or file that plays them again) are kept there too, in `recent-songs`, for 30 days after the last play. They are never sent anywhere by themselves, are not part of a backup, and Settings, Lyrics deletes them. Clicking a browser song without a kept video looks it up on YouTube; a Spotify song opens Spotify's search.
+- Public holidays are off until a country is chosen. Then only that country and the year are sent to Nager.Date, about once a year; the answer is limited in size and time.
+- The battery health view asks Windows for a report that holds serial numbers. It is written to the temporary folder, read and deleted at once, and never logged.
 - Clicking a Windows notification opens its protocol link only for ordinary schemes. Links that run diagnostics, install packages, open remote Office files, search or file paths are refused (`NotificationLinkPolicy`).
 - A restored settings backup is checked, stripped of commands, and written beside the real file and moved over it, so a failure never leaves a half-written file.
 - Phone Link uses HTTP on the local network while a share is open. Use it on a trusted network and close the share afterward. Anyone who can read its network traffic can read the link and the files in transit.

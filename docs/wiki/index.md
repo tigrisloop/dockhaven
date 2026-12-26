@@ -18,4 +18,14 @@ Page: [input-hooks.md](input-hooks.md) (the one keyboard and mouse hook: how to 
 Page: [file-preview.md](file-preview.md) (the file preview window: what it reads, when it asks first).
 Page: [settings-and-backups.md](settings-and-backups.md) (backup files, what a restore keeps, unreadable files) and [settings-features.md](settings-features.md) (a feature's place in Settings).
 Page: [installer.md](installer.md) (the one setup: build, light/dark wizard, languages, uninstall data choice, what the updater relies on).
+Page: [updater.md](updater.md) (how updates are found, checked and installed).
+Page: [quick-search-and-settings-catalog.md](quick-search-and-settings-catalog.md) (Quick Search sources, ranking, the settings catalog).
+Page: [stage-voice-and-layout.md](stage-voice-and-layout.md) (stage mode, voice control, the layout kit).
+Page: [plugins-and-workspaces.md](plugins-and-workspaces.md) (plugins and saved workspaces).
+Page: [global-menu-spike.md](global-menu-spike.md) (what was tried for a global menu bar).
+Page: [elevated-tool.md](elevated-tool.md) (the one way to start reg, schtasks or pnputil as administrator).
+Page: [ui-watchdog.md](ui-watchdog.md) (how a hang of the window thread is noted).
+Page: [screen-corners.md](screen-corners.md) (rounded corners on every display).
+Page: [holidays.md](holidays.md) (public holidays on both calendars).
+Page: [battery-health.md](battery-health.md) (battery health from powercfg: parsing, privacy of the report, maker tips).
 [Size and runtime weight](../size-and-weight.md) covers package measurements, asset verification, publish trade-offs and the manual performance checks.

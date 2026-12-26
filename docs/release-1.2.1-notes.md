@@ -15,6 +15,11 @@ Still open from earlier releases and touching 1.2.1:
 - Translations: about 100 texts of the desktop widgets exist only in Turkish, English and Arabic, so the other 37 languages show English there. Moving them is a job of its own (plan in docs/tickets/1.2.1/X02.md). No native speaker has read the new Turkish and Arabic texts.
 - Three fixes were added to the plan from a code audit of 1.2.0 (18 to 20): restore erased private notes, wrong calendar events, and five small faults that lose work.
 
+- Attention bounce (feature 13) and rounded screen corners (feature 10) are off at first. The order by use in Quick Search and Start (feature 9) is on; one switch turns it off.
+- Public holidays (feature 21): Nager.Date is free for private and non-profit use only, and only its nationwide "Public" days are shown. Restoring a backup never changes the country of this PC.
+- Minimize all (fix 12): the docks come back at once. Compact docks stay in Alt+Tab, because that is their only way in without a mouse.
+- Hot corners: a corner runs its action once until the pointer has left it. A click there no longer runs it again.
+
 ## What the plan leaves to you
 
 **Wait for his answer (only that step waits, the rest of the job goes on)**
@@ -42,4 +47,4 @@ Still open from earlier releases and touching 1.2.1:
 
 **Wave 1 (the shared parts):** S2, S3, S5, S6, S7, feature 14, fixes 7 and 9 are merged, each reviewed by another agent. The suite has 2303 tests and passes. The full check of the running app passes with the same two parts skipped. Speed: docs/perf-1.2.1.md.
 
-**Wave 2:** fix 11 (graphics driver reset, Win+Ctrl+Shift+B) needed no code: you tried it on Dec 25 with 1.2.0 and the dock came back.
+**Wave 2:** fix 11 (graphics driver reset, Win+Ctrl+Shift+B) needed no code: you tried it on Dec 25 with 1.2.0 and the dock came back. Merged so far: foundation 8, fixes 1, 2, 10 and 12, features 9, 10, 13, 20, 21, 22 and 43. The details, and what was not tested, are in `docs/tickets/1.2.1/`.
