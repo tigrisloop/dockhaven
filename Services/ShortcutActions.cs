@@ -80,7 +80,9 @@ internal static class ShortcutActions
             new("start", Text("HotkeysStart"), null, app => app.OpenKeyboardStart(dockhaven: true))
                 { Switch = new(Text("HotkeysStartSwitch"), s => !s.UseWindowsStart, (s, on) => s with { UseWindowsStart = !on }, false) },
             new("alttab", Text("HotkeysAltTab"), null, _ => AltTabSwitcher.OpenFromShortcut())
-                { Switch = new(Text("AltTabSetting"), s => s.AltTabSwitcher, (s, on) => s with { AltTabSwitcher = on }, false) }
+                { Switch = new(Text("AltTabSetting"), s => s.AltTabSwitcher, (s, on) => s with { AltTabSwitcher = on }, false) },
+            // The held key shows the sheet without the keyboard; this one, if recorded, opens it ready for typing.
+            new("shortcutsheet", Text("ShortcutSheetShortcut"), null, _ => ShortcutSheetWindow.Toggle()) { While = s => s.ShortcutSheet?.Enabled == true }
         ]);
         // Mars: the key that opens the ring, and the box's own keys. All of them only once a provider is set.
         static bool Mars(DockSettings s) => s.Mars is { } mars && Ai.Mars.IsProvider(mars.Provider);

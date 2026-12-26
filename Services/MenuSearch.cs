@@ -15,7 +15,7 @@ internal abstract record MenuRow(string Id, string Title) : QuickResult(Id, Titl
 internal sealed record MenuResult(nint Window, AppCommand Command, int Index) : MenuRow("menu:" + Index, Shown(Command.Label))
 {
     /// <summary>"Open..." stays "Open..." in a right-to-left list: a mark keeps the dots of a left-to-right text at its end.</summary>
-    private static string Shown(string label) =>
+    internal static string Shown(string label) =>
         char.IsLetterOrDigit(label[^1]) || label.Any(c => c is >= '\u0590' and <= '\u08FF') ? label : label + "\u200E";
 
     /// <summary>The menus on the way to the command, and its shortcut text when the program shows one.</summary>
