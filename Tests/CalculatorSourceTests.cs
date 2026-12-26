@@ -45,8 +45,23 @@ public sealed class CalculatorSourceTests : IDisposable
     {
         var answer = Ask(text)!;
         Assert.Equal(value, answer.Title);
-        Assert.Equal(value, answer.Copy);
+        Assert.Equal(value.Replace(",", ""), answer.Copy);
     }
+
+    [Theory]
+    [InlineData("tr-TR", "1000+234,5", "1234,5")]
+    [InlineData("en-US", "5-1239.5", "-1234.5")]
+    [InlineData("ar-IQ", "1-2", "-1")]
+    [InlineData("he-IL", "1-2", "-1")]
+    [InlineData("fi-FI", "1-2", "-1")]
+    public void WhatIsCopiedIsAPlainNumber(string culture, string text, string copy)
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+        Assert.Equal(copy, Ask(text)!.Copy);
+    }
+
+    [Fact]
+    public void ADateWithSpacesIsStillASum() => Assert.Equal("1,989", Ask("2026 - 12 - 25")!.Title);
 
     [Theory]
     [InlineData("5 miles to km", "8.04672 km")]
@@ -59,7 +74,7 @@ public sealed class CalculatorSourceTests : IDisposable
     {
         var language = UiText.Current.Language;
         UiText.Current.SetLanguage(Models.AppLanguage.English);
-        try { Assert.EndsWith("London", Ask("9am Baghdad in London")!.Title); }
+        try { Assert.EndsWith("London, United Kingdom", Ask("9am Baghdad in London")!.Title); }
         finally { UiText.Current.SetLanguage(language); }
         Assert.Equal("66", Ask("days until 1 March")!.Copy);
     }
@@ -72,5 +87,14 @@ public sealed class CalculatorSourceTests : IDisposable
     [InlineData("10 / 0")]
     [InlineData("2 +")]
     [InlineData("notepad++")]
+    [InlineData("2026-12-25")]              // files with the day in their name
+    [InlineData("2026-1-5")]
+    [InlineData("25-12-2026")]
+    [InlineData("٢٠٢٦-١٢-٢٥")]
+    [InlineData("0770-123-4567")]           // phone numbers
+    [InlineData("+964-770-123-4567")]
+    [InlineData("25.12.2026")]
+    [InlineData("1.2.1")]                   // a version
+    [InlineData("192.168.1.1")]             // an address
     public void StaysOutOfTheWayOtherwise(string text) => Assert.Null(Ask(text));
 }

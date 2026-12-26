@@ -128,6 +128,22 @@ internal static class WorldCities
 
     internal static IReadOnlyList<City> Search(string? query, int limit = 8) => Find(query, limit).Cities;
 
+    /// <summary>
+    /// The city whose name was typed in full, or the first (favourites, then biggest) of the region or country whose name was;
+    /// null for a part of a name. Case, accents and apostrophes do not count.
+    /// </summary>
+    internal static City? Named(string query)
+    {
+        static string Whole(string name) => Fold(name).Replace("'", "");
+        var (latin, arabic) = (Whole(query.Trim()), FoldArabic(query.Trim()));
+        var countries = MatchingCountries(Fold(query.Trim()), arabic).Named;
+        foreach (var city in Find(query, int.MaxValue).Cities)
+            if (countries.Contains(city.Country) || new[] { city.Tr, city.En, city.Ar, city.Region, city.RegionAr }
+                    .Any(name => name.Length > 0 && (Whole(name) == latin || FoldArabic(name) == arabic)))
+                return city;
+        return null;
+    }
+
     private static int Rank(int name, bool area) => name <= 1 ? name : area ? 2 : name == 2 ? 3 : 4;
 
     // Countries with a name that starts like what was typed (interface language, English, Arabic), and those typed in full.

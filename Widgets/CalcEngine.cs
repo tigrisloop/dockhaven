@@ -6,7 +6,7 @@ namespace Dockhaven.Widgets;
 
 /// <summary>
 /// Tiny calculator for the dock: + - * / ^ ( ) sqrt() and percents ("15% of 2400000", "200 + 10%" = 220).
-/// A comma before exactly three digits separates thousands and any other comma is a decimal point; "x" and "×" multiply;
+/// A comma before exactly three digits separates thousands and any other comma is a decimal point (so is the one in "0,125"); "x" and "×" multiply;
 /// Arabic-Indic and Persian digits and the Arabic decimal and thousands signs are accepted.
 /// </summary>
 internal static class CalcEngine
@@ -53,7 +53,8 @@ internal static class CalcEngine
     /// <summary>The one rule for numbers as typed: "1,000" is a thousand, "1,5" is one and a half; digits are made ASCII.</summary>
     internal static string Numbers(string text) => ThousandsComma.Replace(AsciiDigits(text), "").Replace(',', '.');
 
-    private static readonly Regex ThousandsComma = new(@",(?=\d{3}(?!\d))", RegexOptions.Compiled);
+    // Not after a lone zero: nobody writes a thousand as "0,125".
+    private static readonly Regex ThousandsComma = new(@"(?<!(?<!\d)0),(?=\d{3}(?!\d))", RegexOptions.Compiled);
 
     private static string Normalize(string text)
     {
@@ -121,26 +122,19 @@ internal static class CalcEngine
 
         private (double Value, bool Percent) Term()
         {
-            var (left, percent) = Power();
+            var (left, percent) = Unary();
             while (true)
             {
                 var times = Take('*');
                 if (!times && !Take('/')) return (left, percent);
-                var (right, _) = Power();
+                var (right, _) = Unary();
                 if (!times && right == 0) throw new FormatException();
                 left = times ? left * right : left / right;
                 percent = false;
             }
         }
 
-        private (double Value, bool Percent) Power()
-        {
-            var (value, percent) = Unary();
-            if (!Take('^')) return (value, percent);
-            var (exponent, _) = Power();
-            return (Math.Pow(value, exponent), false);
-        }
-
+        // A sign and "n% of" apply to the whole power: -2^2 is -4.
         private (double Value, bool Percent) Unary()
         {
             if (Take('-'))
@@ -149,6 +143,19 @@ internal static class CalcEngine
                 return (-value, percent);
             }
             Take('+');
+            return Power();
+        }
+
+        private (double Value, bool Percent) Power()
+        {
+            var (value, percent) = Share();
+            if (!Take('^')) return (value, percent);
+            var (exponent, _) = Unary();
+            return (Math.Pow(value, exponent), false);
+        }
+
+        private (double Value, bool Percent) Share()
+        {
             var (primary, _) = Primary();
             Skip();
             if (!Take('%')) return (primary, false);

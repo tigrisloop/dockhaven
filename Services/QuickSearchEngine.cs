@@ -2,6 +2,7 @@ using System.Buffers;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Text.RegularExpressions;
 using Dockhaven.Widgets;
 
 namespace Dockhaven.Services;
@@ -95,6 +96,8 @@ internal sealed class QuickSearchEngine(params IQuickSource[] sources)
 internal sealed class CalculatorSource(TimeProvider clock, bool metric, bool fahrenheit, string? ownRates, string regionCurrency, DailyRates rates) : IQuickSource
 {
     private static readonly SearchValues<char> Operators = SearchValues.Create("+-*/×÷−–^%xX");
+    // A date ("2026-12-25") or a phone number ("0770-123-4567", "+964-770-123-4567") is typed to find something. With spaces it is a sum.
+    private static readonly Regex DateOrPhone = new(@"^(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}-\d{1,2}-\d{4}|(0\d{2,}|\+\d+-\d+)(-\d+)+)$", RegexOptions.Compiled);
     private readonly Dictionary<string, double> _own = CurrencyRates.ParseCustom(ownRates);
 
     public IReadOnlyList<QuickResult> Find(string query, CancellationToken cancel) =>
@@ -106,9 +109,9 @@ internal sealed class CalculatorSource(TimeProvider clock, bool metric, bool fah
     private static CalcAnswer? Sum(string query)
     {
         if (!query.Any(char.IsDigit) || !query.AsSpan().ContainsAny(Operators) && !query.Contains("sqrt", StringComparison.OrdinalIgnoreCase)) return null;
-        if (CalcEngine.Evaluate(query) is not { } value) return null;
+        if (DateOrPhone.IsMatch(CalcEngine.AsciiDigits(query).Trim()) || CalcEngine.Evaluate(query) is not { } value) return null;
         var shown = Math.Round(value, 8).ToString("#,0.########", CultureInfo.CurrentCulture);
-        return new(shown, Copy: shown);
+        return new(shown, Copy: SmartCalc.Copied(shown));
     }
 }
 

@@ -35,24 +35,59 @@ public class DateAndZoneQueryTests
     private static string Plain(string text) => text.Replace('\u202F', ' ').Replace('\u00A0', ' ');
 
     [Theory]
-    [InlineData("9am Baghdad in London", "6:00 AM · London")]
-    [InlineData("9am بغداد in لندن", "6:00 AM · London")]
-    [InlineData("9:30 pm london to baghdad", "12:30 AM · 26 Dec · Baghdad")]   // the next day there
-    [InlineData("14:00 london in tokyo", "11:00 PM · Tokyo")]
-    [InlineData("٩am baghdad in london", "6:00 AM · London")]
-    [InlineData("9 am in London", "6:00 AM · London")]                          // from here
-    [InlineData("noon new york to london", "5:00 PM · London")]
-    [InlineData("time in London", "8:00 AM · London")]
-    [InlineData("now in tokyo", "5:00 PM · Tokyo")]
+    [InlineData("9am Baghdad in London", "6:00 AM · London, United Kingdom")]
+    [InlineData("9am بغداد in لندن", "6:00 AM · London, United Kingdom")]
+    [InlineData("9:30 pm london to baghdad", "12:30 AM · 26 Dec · Baghdad, Iraq")]   // the next day there
+    [InlineData("14:00 london in tokyo", "11:00 PM · Tokyo, Japan")]
+    [InlineData("٩am baghdad in london", "6:00 AM · London, United Kingdom")]
+    [InlineData("9 am in London", "6:00 AM · London, United Kingdom")]                          // from here
+    [InlineData("noon new york to london", "5:00 PM · London, United Kingdom")]
+    [InlineData("time in London", "8:00 AM · London, United Kingdom")]
+    [InlineData("now in tokyo", "5:00 PM · Tokyo, Japan")]
     public void TimeInAnotherCity(string text, string expected) => Assert.Equal(expected, Plain(Ask(text)!.Value));
 
     [Fact]
-    public void TheTimeSaysWhereItCameFrom() => Assert.Equal("9:00 AM Baghdad", Plain(Ask("9am Baghdad in London")!.Detail));
+    public void TheTimeSaysWhereItCameFrom() => Assert.Equal("9:00 AM Baghdad, Iraq", Plain(Ask("9am Baghdad in London")!.Detail));
 
     [Theory]
-    [InlineData("2026-07-01T08:00:00Z", "7:00 AM · London")]   // summer: London is +1, Baghdad stays +3
-    [InlineData("2026-12-25T08:00:00Z", "6:00 AM · London")]
+    [InlineData("2026-07-01T08:00:00Z", "7:00 AM · London, United Kingdom")]   // summer: London is +1, Baghdad stays +3
+    [InlineData("2026-12-25T08:00:00Z", "6:00 AM · London, United Kingdom")]
     public void DaylightSavingIsThatDaysOwn(string now, string expected) => Assert.Equal(expected, Plain(Ask("9am baghdad in london", now)!.Value));
+
+    [Theory]
+    [InlineData("9am ist in london")]           // three zones, and not the start of "Istanbul"
+    [InlineData("9am est in london")]           // a region of Burkina Faso has this name
+    [InlineData("9am est in baghdad")]
+    [InlineData("9am cet to london")]
+    [InlineData("time in usa")]                 // a town in Japan has this name
+    [InlineData("time to read")]
+    [InlineData("time in lond")]
+    [InlineData("9am baghd in london")]
+    public void APartOfANameAndAZonesShortFormAreNoCity(string text) => Assert.Null(Ask(text));
+
+    [Theory]
+    [InlineData("9am utc in london", "9:00 AM · London, United Kingdom")]
+    [InlineData("9am gmt in baghdad", "12:00 PM · Baghdad, Iraq")]
+    [InlineData("time in utc", "8:00 AM · UTC")]
+    public void UtcAndGmtAreZones(string text, string expected) => Assert.Equal(expected, Plain(Ask(text)!.Value));
+
+    [Theory]
+    [InlineData("time in japan", "5:00 PM · Tokyo, Japan")]            // a country: its city, by name
+    [InlineData("time in BAGHDAD", "11:00 AM · Baghdad, Iraq")]
+    [InlineData("time in طوكيو", "5:00 PM · Tokyo, Japan")]
+    public void AWholeNameIsEnough(string text, string expected) => Assert.Equal(expected, Plain(Ask(text)!.Value));
+
+    [Theory]
+    [InlineData("time in basra", "Iraq")]          // the region's name; the city is written "Basrah"
+    [InlineData("time in zurich", "Switzerland")]  // without the accent
+    public void RegionsAndAccentsStillCount(string text, string country) => Assert.EndsWith(country, Ask(text)!.Value);
+
+    [Fact]
+    public void ANameThatExistsTwiceSaysWhichCityWasTaken()
+    {
+        Assert.EndsWith("Venezuela", Ask("time in valencia")!.Value);
+        Assert.EndsWith("Venezuela", Ask("9am valencia in london")!.Detail);
+    }
 
     [Theory]
     [InlineData("days until 1 March", 66)]

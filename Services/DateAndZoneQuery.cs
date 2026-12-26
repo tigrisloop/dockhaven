@@ -6,7 +6,7 @@ namespace Dockhaven.Services;
 
 /// <summary>
 /// "9am Baghdad in London", "time in Tokyo", "days until 1 March", "30 days from now". The question words are English; city names
-/// are those of <see cref="WorldCities"/> and month names also those of the Windows region. All of it works offline.
+/// are those of <see cref="WorldCities"/>, written in full, and month names also those of the Windows region. All of it works offline.
 /// </summary>
 internal static class DateAndZoneQuery
 {
@@ -19,6 +19,12 @@ internal static class DateAndZoneQuery
     private static readonly Regex Numeric = new(@"^(?<a>\d{1,2})[/.](?<b>\d{1,2})(?:[/.](?<year>\d{4}))?$", RegexOptions.Compiled);
     private static readonly Regex DayMonth = new(@"^(?<day>\d{1,2})(?:st|nd|rd|th)? (?<month>[^\d]+?)(?: (?<year>\d{4}))?$", RegexOptions.Compiled);
     private static readonly Regex MonthDay = new(@"^(?<month>[^\d]+?) (?<day>\d{1,2})(?:st|nd|rd|th)?(?: (?<year>\d{4}))?$", RegexOptions.Compiled);
+
+    // Short forms that are several time zones ("IST") or only by chance a place ("Est" in Burkina Faso, "Usa" in Japan).
+    private static readonly HashSet<string> NoPlace = new(StringComparer.Ordinal)
+    {
+        "ist", "est", "edt", "cst", "cdt", "mst", "mdt", "pst", "pdt", "bst", "ast", "cet", "cest", "eet", "usa"
+    };
 
     internal static CalcAnswer? Answer(string text, TimeProvider clock)
     {
@@ -77,17 +83,21 @@ internal static class DateAndZoneQuery
             var culture = CultureInfo.CurrentCulture;
             var shown = there.ToString("t", culture);
             var day = there.Date == sourceTime.Date ? "" : " · " + there.ToString("d MMM", culture);
-            var asWas = sourceTime.ToString("t", culture) + (source is { } named ? " " + named.Name : "");
-            return new($"{shown}{day} · {target.Name}", now ? "" : asWas, shown);
+            // With the country: two cities share many a name, and the biggest one was taken.
+            var asWas = sourceTime.ToString("t", culture) + (source is { } named ? " " + WorldCities.Describe(named) : "");
+            return new($"{shown}{day} · {WorldCities.Describe(target)}", now ? "" : asWas, shown);
         }
         return null;
     }
 
     private static WorldCities.City? City(string name)
     {
-        if (name.Length < 3) return null;
-        var (cities, strong) = WorldCities.Find(name, 1);
-        return strong ? cities[0] : null;
+        if (name is "utc" or "gmt")
+        {
+            var zone = name.ToUpperInvariant();
+            return new("utc", zone, zone, zone, "UTC");
+        }
+        return name.Length < 3 || NoPlace.Contains(name) ? null : WorldCities.Named(name);
     }
 
     private static CalcAnswer? Count(Match counted, DateTime today)

@@ -14,6 +14,16 @@ internal static class CurrencyQuery
     private static readonly Regex Amount = new(@"^(?<pre>[$€£¥₺₹])?\s*(?<n>\d+(\.\d*)?|\.\d+)?\s*(?<post>[$€£¥₺₹])?\s*(?<rest>.*)$", RegexOptions.Compiled);
     private static readonly Regex Pair = new(@"^(?<from>[a-z]+)?\s*(?:(?<link>(?<![a-z])(?:to|in|into|as)(?![a-z])|->|→|=)\s*(?<to>[a-z]+|[$€£¥₺₹]))?$", RegexOptions.Compiled);
 
+    /// <summary>
+    /// Codes that are also everyday English or Turkish words: after a number alone ("10 top", "2 zar") they are search text.
+    /// With a second currency they are money like any other.
+    /// </summary>
+    private static readonly HashSet<string> Words = new(StringComparer.Ordinal)
+    {
+        "ada", "all", "amd", "apt", "bam", "bob", "cmd", "cop", "dot", "etc", "fil", "gel", "imp", "kes", "lak", "mad", "mop", "pen",
+        "php", "ron", "sol", "sos", "top", "uni", "yer", "zar"
+    };
+
     /// <summary>The currencies of the countries Windows knows.</summary>
     private static readonly Lazy<HashSet<string>> Regions = new(() => CultureInfo.GetCultures(CultureTypes.SpecificCultures)
         .Select(culture => new RegionInfo(culture.Name).ISOCurrencySymbol).ToHashSet(StringComparer.Ordinal));
@@ -31,7 +41,7 @@ internal static class CurrencyQuery
         // "usd" alone is a word; "usd to iqd" and "100 usd" are questions.
         if (named.Length != 1 || !number.Success && !linked) return null;
         // "5 kgs" alone is a weight in the region's own units already, not money.
-        if (!linked && UnitConvert.IsUnit(named[0])) return null;
+        if (!linked && (UnitConvert.IsUnit(named[0]) || Words.Contains(named[0]))) return null;
         var amount = number.Success ? double.Parse(number.Value, NumberStyles.Float, CultureInfo.InvariantCulture) : 1;
         if (Code(named[0], rates, own) is not { } from) return null;
         var to = linked ? Code(pair.Groups["to"].Value, rates, own) : region;
@@ -50,7 +60,7 @@ internal static class CurrencyQuery
         var day = CurrencyRates.DateOf(table!, own, from, to);
         var note = day is null ? "" : UiText.Format(rates.Offline ? "CalcRatesOffline" : "CalcRatesDate", day);
         if (own.ContainsKey(from) || own.ContainsKey(to)) note = (note.Length == 0 ? "" : note + " · ") + UiText.Get("CurrencyYourRate");
-        return new($"{shown} {to}", $"{SmartCalc.Sensible(amount)} {from} · {note}", shown, pending);
+        return new($"{shown} {to}", $"{SmartCalc.Sensible(amount)} {from} · {note}", SmartCalc.Copied(shown), pending);
     }
 
     private static string? Code(string word, DailyRates rates, IReadOnlyDictionary<string, double> own)

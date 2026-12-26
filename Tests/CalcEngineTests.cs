@@ -27,6 +27,15 @@ public class CalcEngineTests
     [InlineData("٣ + ٤", 7)]              // Arabic-Indic digits
     [InlineData("۳ + ۴", 7)]              // Persian digits
     [InlineData("1.5 * 4", 6)]
+    [InlineData("0,125*8", 1)]             // "0,125" is never a thousands group
+    [InlineData("-0,125*8", -1)]
+    [InlineData("0.125*8", 1)]
+    [InlineData("10,000+1", 10001)]
+    [InlineData("-2^2", -4)]               // the sign is applied to the power
+    [InlineData("(-2)^2", 4)]
+    [InlineData("2^-1", 0.5)]
+    [InlineData("10% of 2^3", 0.8)]        // and so is "n% of"
+    [InlineData("200 + -10%", 180)]
     public void Evaluates(string text, double expected)
     {
         Assert.Equal(expected, CalcEngine.Evaluate(text)!.Value, 9);

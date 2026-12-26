@@ -31,6 +31,8 @@ internal static class UnitConvert
                 return from.Kind == to.Kind ? Convert(amount, from, to) : null;
 
         if (Find(rest, metric, fahrenheit) is not { } source) return null;
+        // "4k" and "1st" are search words far more often than kelvin and stone: those two want a second unit written.
+        if (source.Symbol == "K" || rest == "st") return null;
         var target = source.Kind == Kind.Temperature ? Units[fahrenheit ? "f" : "c"]
             : source.Us == metric && source.Other is { } other ? Units[other] : null;
         return target is null || target == source ? null : Convert(amount, source, target);
@@ -62,7 +64,7 @@ internal static class UnitConvert
         if (!double.IsFinite(value)) return null;
         var result = SmartCalc.Sensible(value);
         // The left-to-right mark keeps the first number beside its unit in a right-to-left interface.
-        return new($"{result} {to.Symbol}", $"\u200E{SmartCalc.Sensible(amount)} {from.Symbol} = {result} {to.Symbol}", result);
+        return new($"{result} {to.Symbol}", $"\u200E{SmartCalc.Sensible(amount)} {from.Symbol} = {result} {to.Symbol}", SmartCalc.Copied(result));
     }
 
     private static Dictionary<string, Unit> Table()

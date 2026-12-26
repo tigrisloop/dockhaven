@@ -52,7 +52,7 @@ public sealed class CurrencyQueryTests : IDisposable
     {
         var answer = Ask(text, await Fetched())!;
         Assert.Equal(expected, answer.Value);
-        Assert.Equal(expected[..expected.IndexOf(' ')], answer.Copy);
+        Assert.Equal(expected[..expected.IndexOf(' ')].Replace(",", ""), answer.Copy);
         Assert.Null(answer.Pending);
     }
 
@@ -69,10 +69,31 @@ public sealed class CurrencyQueryTests : IDisposable
     [InlineData("open calculator")]
     [InlineData("5 kgs")]                            // kilograms, not the som of Kyrgyzstan
     [InlineData("1 cup")]                            // a measure, not the peso of Cuba
+    [InlineData("10 top")]                           // "10 top songs" on the way
+    [InlineData("5 all")]
+    [InlineData("8 php")]
+    [InlineData("2 zar")]                            // Turkish: two dice
+    [InlineData("3 yer")]                            // Turkish: three places
     public void WhatIsNoCurrencyAsksForNothing(string text)
     {
         Assert.Null(Ask(text, Rates()));
         Assert.Equal(0, _asked);
+    }
+
+    [Theory]
+    [InlineData("10 top")]
+    [InlineData("5 mad")]
+    [InlineData("2 sol")]
+    [InlineData("3 cmd")]
+    public async Task AnOrdinaryWordIsNoMoneyEvenWhenTheTableHasItsCode(string text)
+    {
+        var table = "[" + string.Join(',', new[] { "USD", "IQD", "TOP", "MAD", "SOL", "CMD" }.Select(code =>
+            $$"""{"date":"2026-12-23","base":"EUR","quote":"{{code}}","rate":2}""")) + "]";
+        var rates = new DailyRates(() => Task.FromResult(table), () => _now, _file);
+        await rates.Refresh();
+
+        Assert.Null(Ask(text, rates));
+        Assert.EndsWith(" USD", Ask(text + " to usd", rates)!.Value);    // with a second currency it is money
     }
 
     [Fact]

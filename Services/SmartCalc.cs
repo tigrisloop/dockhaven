@@ -14,4 +14,12 @@ internal static class SmartCalc
         var digits = value == 0 ? 1 : (int)Math.Floor(Math.Log10(Math.Abs(value))) + 1;
         return value.ToString("#,0." + new string('#', Math.Clamp(6 - digits, 0, 15)), CultureInfo.CurrentCulture);
     }
+
+    /// <summary>A shown number as Enter copies it: the same digits and decimal mark, no grouping, a plain "-", no direction marks.</summary>
+    internal static string Copied(string shown)
+    {
+        var format = CultureInfo.CurrentCulture.NumberFormat;
+        if (format.NumberGroupSeparator.Length > 0) shown = shown.Replace(format.NumberGroupSeparator, "");
+        return string.Concat(shown.Replace(format.NegativeSign, "-").Where(c => char.GetUnicodeCategory(c) != UnicodeCategory.Format));
+    }
 }

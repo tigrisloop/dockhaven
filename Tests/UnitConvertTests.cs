@@ -30,6 +30,9 @@ public class UnitConvertTests
     [InlineData("2 weeks to days", "14 d")]
     [InlineData("1 mg to kg", "0.000001 kg")]
     [InlineData("5 KM -> MILES", "3.10686 mi")]
+    [InlineData("300 k to c", "26.85 °C")]
+    [InlineData("11 st to kg", "69.8532 kg")]
+    [InlineData("0,500 kg to g", "500 g")]
     public void Converts(string text, string expected) => Assert.Equal(expected, UnitConvert.Answer(text, metric: true, fahrenheit: false)!.Value);
 
     [Theory]
@@ -71,9 +74,24 @@ public class UnitConvertTests
     }
 
     [Theory]
+    [InlineData("en-US", "1.5 kg in g", "1500")]
+    [InlineData("tr-TR", "1234,5 m to km", "1,2345")]
+    [InlineData("tr-TR", "1,5 km to m", "1500")]
+    public void WhatIsCopiedHasNoGrouping(string culture, string text, string copy)
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+        Assert.Equal(copy, UnitConvert.Answer(text, metric: true, fahrenheit: false)!.Copy);
+    }
+
+    [Theory]
     [InlineData("5 km")]               // already the region's own unit
     [InlineData("20 c")]
     [InlineData("3 days")]
+    [InlineData("4k")]                 // on the way to "4K Video Downloader"
+    [InlineData("10k")]
+    [InlineData("300 kelvin")]
+    [InlineData("1st")]
+    [InlineData("21st")]
     [InlineData("5 kg to km")]         // two different things
     [InlineData("100 usd to iqd")]     // money is not a unit
     [InlineData("2 x 3")]

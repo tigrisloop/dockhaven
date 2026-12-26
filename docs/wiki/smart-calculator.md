@@ -1,6 +1,6 @@
 # Smart calculator (Quick Search)
 
-Quick Search answers sums, unit and currency conversions, times in other cities and counted days. Enter copies the number (for a time or a date, the time or the date).
+Quick Search answers sums, unit and currency conversions, times in other cities and counted days. Enter copies the number as shown but without grouping, with the region's decimal mark and a plain `-` (`SmartCalc.Copied`); for a time or a date, the time or the date.
 
 ## Files
 
@@ -15,10 +15,13 @@ Quick Search answers sums, unit and currency conversions, times in other cities 
 ## Rules
 
 - The parsers run before `CalcEngine`, which reads every `x` as a times sign.
-- A comma before exactly three digits separates thousands, any other comma is a decimal point (`1,000+1` is 1001, `1,5+1` is 2.5). Arabic and Persian digits and the Arabic decimal and thousands signs are accepted. A point is always a decimal point.
+- A comma before exactly three digits separates thousands, any other comma is a decimal point (`1,000+1` is 1001, `1,5+1` is 2.5). Arabic and Persian digits and the Arabic decimal and thousands signs are accepted. A point is always a decimal point. A comma after a lone zero (`0,125`) is a decimal point too.
+- A sign and `n% of` apply to the whole power: `-2^2` is -4, `10% of 2^3` is 0.8.
 - A word that is both a unit and a currency code ("kgs", "cup") is the unit unless a second side is written ("100 cup to usd").
-- A number alone is not a sum; it takes an operator, `%` or `sqrt`.
-- The question words are English. City names are those of the world clock; month names are English or those of the Windows region.
+- A number alone is not a sum; it takes an operator, `%` or `sqrt`. A date (`2026-12-25`, `25-12-2026`) or a phone number (`0770-123-4567`) without spaces is search text, not a sum.
+- A code that is also an everyday English or Turkish word (`Words` in `CurrencyQuery`: top, all, zar ...) is money only beside a second currency.
+- Kelvin and the short form `st` convert only when a second unit is written (`4k` and `1st` are searches).
+- The question words are English. City names are those of the world clock and must be written in full (`WorldCities.Named`); a region's or country's name gives its first city (favourites, then biggest), and the row names the city with its country. `UTC` and `GMT` are zones; `IST`, `EST`, `CET` and the other short forms give no row. month names are English or those of the Windows region.
 - A unit without a second unit is converted to the units of the Windows region (`Services/RegionUnits.cs`), a temperature to the chosen temperature unit. A currency without a second one goes to the region's currency.
 - Volume measures (cup, gallon, pint) are the US ones; bytes are counted in steps of 1024.
 
