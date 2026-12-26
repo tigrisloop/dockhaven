@@ -103,4 +103,13 @@ public sealed class QuickLookTests : IDisposable
     [InlineData("[1]", """{ "properties": 5 }""", true, false)]
     public void PowerToysPeekKeepsSpaceWhenItsOptionIsOn(string? general, string? peek, bool running, bool expected) =>
         Assert.Equal(expected, QuickLookHost.PeekHoldsSpace(general, peek, running));
+
+    [Fact]
+    public void ThePowerToysSettingsAreReadFromItsFolder()
+    {
+        Assert.True(QuickLookHost.PeekHoldsSpace(_folder, running: true)); // nothing saved yet: PowerToys starts with both on
+        Directory.CreateDirectory(Path.Combine(_folder, "Peek"));
+        File.WriteAllText(Path.Combine(_folder, "Peek", "settings.json"), """{ "properties": { "EnableSpaceToActivate": { "value": false } } }""");
+        Assert.False(QuickLookHost.PeekHoldsSpace(_folder, running: true));
+    }
 }
