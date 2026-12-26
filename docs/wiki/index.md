@@ -12,6 +12,7 @@ Pages: [dock-extras-1-2-0.md](dock-extras-1-2-0.md) (the 2026-12-20 batch: appba
 Page: [calendar-feed.md](calendar-feed.md) (the online calendar feed: parsing, time zones, repeat rules).
 Page: [exit-log.md](exit-log.md) (how the dock ends: exit lines, session end, Restart Manager).
 Page: [window-events-and-mover.md](window-events-and-mover.md) (the shared window hooks, the window mover, its order and journal).
+Page: [mars.md](mars.md) (AI actions on selected text: the ring, the box, the one AI client, the link guard).
 Page: [shortcuts.md](shortcuts.md) (global shortcuts: the one table, registration, the record control).
 Page: [island.md](island.md) (the top island, its live cards and the one card service).
 Page: [input-hooks.md](input-hooks.md) (the one keyboard and mouse hook: how to use it, its rules, traps).

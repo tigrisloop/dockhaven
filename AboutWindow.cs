@@ -15,6 +15,7 @@ namespace Dockhaven;
 internal static class AboutWindow
 {
     private static Window? _open;
+    private const string CreditAddress = "https://github.com/Yasine8710/orbit";
 
     internal static string Version
     {
@@ -49,10 +50,20 @@ internal static class AboutWindow
         panel.Children.Add(new TextBlock { Text = "© 2026 Created by Abbas Abdulkareem - IT Engineer and Vibe Coder", FontWeight = FontWeights.SemiBold, FlowDirection = FlowDirection.LeftToRight,
             HorizontalAlignment = arabic ? HorizontalAlignment.Right : HorizontalAlignment.Left });
 
+        // The credit the author of the ported ideas asked for.
+        var credit = new Button
+        {
+            Content = new TextBlock { Text = UiText.Get("MarsCredit") + " " + CreditAddress, TextWrapping = TextWrapping.Wrap },
+            HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0), Padding = new Thickness(12, 5, 12, 5)
+        };
+        System.Windows.Automation.AutomationProperties.SetName(credit, UiText.Get("MarsCredit"));
+        credit.Click += (_, _) => Dockhaven.Widgets.Ui.Open(CreditAddress);
+        panel.Children.Add(credit);
+
         var window = new Window
         {
             Title = T("About Dockhaven", "عن Dockhaven"), Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
-            Width = 440, Height = 290, MinWidth = 340, MinHeight = 200, WindowStartupLocation = WindowStartupLocation.CenterScreen, FontSize = 14,
+            Width = 440, Height = 360, MinWidth = 340, MinHeight = 200, WindowStartupLocation = WindowStartupLocation.CenterScreen, FontSize = 14,
             FontFamily = arabic ? DockWindow.Arabic : new FontFamily("Segoe UI"),
             FlowDirection = arabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
             Language = XmlLanguage.GetLanguage(arabic ? "ar-IQ" : "en-US"), Icon = new BitmapImage(new Uri("pack://application:,,,/Assets/Icons/app.png"))

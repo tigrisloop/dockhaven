@@ -230,7 +230,9 @@ internal sealed class MarsSettingsView : StackPanel
 
     private void StoreKey()
     {
-        if (Mars.Address(Now) is not { } address)
+        SaveAddress();
+        // A typed address that was refused is not the saved one: the key would be kept for, and sent to, the wrong host.
+        if (AddressRow.Visibility == Visibility.Visible && Address.Text.Trim() != Now.Endpoint || Mars.Address(Now) is not { } address)
         {
             Say("AiBadAddress");
             return;

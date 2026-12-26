@@ -36,7 +36,7 @@ internal sealed class MarsBoxView : Border
     internal TextBlock Destination { get; } = Line(12);
     internal TextBlock Note { get; } = Line(12);
     internal TextBox SelectedBox { get; } = Field(54);
-    internal TextBox AnswerBox { get; } = Field(240);
+    internal TextBox AnswerBox { get; } = Field(220);
     internal TextBlock Status { get; } = Line(12);
     internal StackPanel Links { get; } = new();
     internal DockPanel QuestionRow { get; } = new() { Visibility = Visibility.Collapsed, Margin = new Thickness(0, 8, 0, 0) };
@@ -220,7 +220,13 @@ internal sealed class MarsBoxView : Border
         }
         else Show(text);
         // The older text for a timeout names the 30 seconds of the old window.
-        Say(UiText.Get(error switch { null => "MarsDone", "AiTimeout" => "MarsTimeout", _ => error }));
+        Say(UiText.Get(error switch
+        {
+            null => "MarsDone",
+            "AiTimeout" => "MarsTimeout",
+            "AiWrongModel" when _box.Settings.Model.Length == 0 => "MarsNoModel", // none is preset
+            _ => error
+        }));
         Update();
     }
 
@@ -316,7 +322,7 @@ internal sealed class MarsBoxWindow : Window
         ShowInTaskbar = false;
         Topmost = true;
         Width = 420;
-        MaxHeight = 560;
+        MaxHeight = 640; // room for the longest answer and all that stands around it
         SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.Manual;
         Left = Top = -4000; // shown once it is measured, then moved beside the pointer
@@ -328,8 +334,9 @@ internal sealed class MarsBoxWindow : Window
         view.Header.MouseLeftButtonDown += (_, e) =>
         {
             if (e.LeftButton != MouseButtonState.Pressed) return;
-            _moved = true;
+            var from = (Left, Top);
             DragMove();
+            _moved |= from != (Left, Top); // a click alone leaves it beside the pointer
         };
         PreviewKeyDown += (_, e) =>
         {

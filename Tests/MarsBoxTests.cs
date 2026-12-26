@@ -132,6 +132,15 @@ public sealed class MarsBoxTests
     });
 
     [Fact]
+    public void WithNoModelChosenTheBoxSaysWhereToChooseOne() => Sta.Run(() =>
+    {
+        var stand = new Stand { Answer = ("", "AiWrongModel") };
+
+        Assert.Equal(UiText.Get("MarsNoModel"), stand.Sent(new MarsSettings("ollama")).Status.Text);
+        Assert.Equal(UiText.Get("AiWrongModel"), stand.Sent(Here).Status.Text); // a name the provider does not know
+    });
+
+    [Fact]
     public void ReplacingIsAnActOfItsOwnAndClosesTheBoxWhenItWorked() => Sta.Run(() =>
     {
         var stand = new Stand { Replaces = false };

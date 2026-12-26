@@ -132,6 +132,20 @@ public sealed class MarsTests : IDisposable
         Assert.Equal(new MarsSettings("anthropic", "", "my-model"), Read(mine));
     }
 
+    [Fact]
+    public void ARestoreBringsOwnActionsAndTheAnswerLanguage()
+    {
+        var zip = Path.Combine(_root.FullName, "own.zip");
+        SettingsBackup.Export(Pc("theirs", new MarsSettings("openai", Language: "French", Custom: [new("Poem", "Make it a poem")])), zip);
+        var mine = Pc("mine", new MarsSettings("ollama", "", "my-model"));
+
+        SettingsBackup.Import(mine, zip);
+
+        var read = Read(mine)!;
+        Assert.Equal(("ollama", "my-model", "French"), (read.Provider, read.Model, read.Language));
+        Assert.Equal([new MarsCustomAction("Poem", "Make it a poem")], read.Custom!);
+    }
+
     private string Pc(string name, MarsSettings? mars)
     {
         var dir = Directory.CreateDirectory(Path.Combine(_root.FullName, name)).FullName;

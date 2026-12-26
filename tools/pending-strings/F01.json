@@ -213,5 +213,10 @@
     "tr": "Mars, Yasine8710’un Orbit programından uyarlanmıştır.",
     "en": "Mars is adapted from Orbit by Yasine8710.",
     "ar": "Mars مقتبس من برنامج Orbit من تطوير Yasine8710."
+  },
+  "MarsNoModel": {
+    "tr": "Henüz model seçilmedi. Ayarlar, Mars bölümünden bir model seçin.",
+    "en": "No model is chosen yet. Choose one in Settings, Mars.",
+    "ar": "لم يُختر نموذج بعد. اختر نموذجًا من الإعدادات، Mars."
   }
 }

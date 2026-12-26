@@ -116,6 +116,28 @@ public sealed class MarsSettingsViewTests
         Assert.Equal(Services.UiText.Get("AiKeyNone"), view.KeyStatus.Text); // the other key is not this host's
     });
 
+    /// <summary>Otherwise a key meant for the typed service would be kept for, and later sent to, the one saved before.</summary>
+    [Fact]
+    public void NoKeyIsSavedWhileTheTypedAddressIsNotTheSavedOne() => Sta.Run(() =>
+    {
+        var page = new Page();
+        var view = page.View();
+        Choose(view, "openai");
+        view.Address.Text = "http://router.example/v1"; // refused: not https
+        view.SaveAddress();
+
+        view.KeyBox.Password = "for-the-router";
+        Click(view.SaveKey);
+
+        Assert.Empty(page.Keys);
+        Assert.Equal(Services.UiText.Get("AiBadAddress"), view.Message.Text);
+        Assert.Equal("for-the-router", view.KeyBox.Password);
+
+        view.Address.Text = "https://router.example/v1";
+        Click(view.SaveKey);
+        Assert.Equal("router.example", Assert.Single(page.Keys).Key);
+    });
+
     [Fact]
     public void TheModelsAreReadFromTheProviderOnlyWhenAsked() => Sta.Run(() =>
     {
