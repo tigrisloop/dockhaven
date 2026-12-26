@@ -235,6 +235,14 @@ The [release workflow](.github/workflows/release.yml) verifies the tag and updat
 - Ask AI and the MCP server are off by default. Ask AI sends only the text you see in its preview, after you click Send, to the address you set; the key is stored encrypted on this PC, bound to that address, and is not in backups. A restored backup never switches either one on.
 - Found a vulnerability? Please read [SECURITY.md](SECURITY.md) and report it privately.
 
+## Code signing policy
+
+Releases are not signed yet, so Windows SmartScreen can warn on the first run. [Code signing](docs/CODE_SIGNING.md) says how the release signs once a certificate is in place.
+
+- **What gets signed:** Dockhaven's programs and installers, including the updater and launcher that Velopack puts into them. `QRCoder.dll` and `Velopack.dll`, libraries of other projects, are left as they are.
+- **Team:** committer, reviewer and release approver: [tigrisloop](https://github.com/tigrisloop).
+- **Privacy:** there is no telemetry and no account. What Dockhaven sends over the network, and when, is listed under [Privacy and security](#privacy-and-security).
+
 ## The Shia azan
 
 Dockhaven ships a CC0 (public domain) azan recording. If you have a Shia azan recording you have the right to use, copy it to `%LOCALAPPDATA%\Dockhaven\azan-shia.mp3` and Dockhaven plays it for the Shia methods.

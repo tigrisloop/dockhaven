@@ -169,6 +169,21 @@ public sealed class ReleaseSigningTests : IDisposable
         Assert.Contains("SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}", workflow);
     }
 
+    /// <summary>SignPath refuses to sign a file that does not name its product and version.</summary>
+    [Fact]
+    public void TheRecoveryToolCarriesTheAppsNameAndVersion()
+    {
+        var project = Path.Combine(Root(), "Dockhaven.csproj");
+        var version = System.Xml.Linq.XDocument.Load(project).Descendants("Version").Single().Value;
+
+        var (code, output) = PowerShell($"dotnet msbuild {Quote(project)} -nologo -t:PublishRecovery -p:Configuration=Release "
+            + $"{Quote("-p:PublishDir=" + _folder + Path.DirectorySeparatorChar)}; exit $LASTEXITCODE");
+
+        Assert.True(code == 0, output);
+        var built = FileVersionInfo.GetVersionInfo(Path.Combine(_folder, "Dockhaven Recovery.exe"));
+        Assert.Equal(("Dockhaven", version), (built.ProductName, built.ProductVersion));
+    }
+
     private string Put(string name, string source)
     {
         var path = Path.Combine(_folder, name);
