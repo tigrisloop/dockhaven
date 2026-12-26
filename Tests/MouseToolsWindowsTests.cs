@@ -28,10 +28,64 @@ public class MouseToolsWindowsTests
         try
         {
             if (settings is not null) File.WriteAllText(Path.Combine(folder.FullName, "settings.json"), settings);
-            Assert.Equal((find, hide), PowerToys.MouseTools(folder.FullName));
+            Assert.Equal((find, hide), PowerToys.MouseTools(folder.FullName, () => true));
             if (settings is not null) Assert.Equal(settings, File.ReadAllText(Path.Combine(folder.FullName, "settings.json"))); // read only
         }
         finally { folder.Delete(true); }
+    }
+
+    /// <summary>PowerToys closed or removed leaves its settings behind: they count only while it runs.</summary>
+    [Fact]
+    public void PowerToysThatDoesNotRunHasNoToolOn()
+    {
+        var folder = Directory.CreateTempSubdirectory("dockhaven-powertoys-");
+        try
+        {
+            var settings = Path.Combine(folder.FullName, "settings.json");
+            var asked = 0;
+            bool Running() { asked++; return false; }
+            File.WriteAllText(settings, """{"enabled":{}}""");
+            Assert.Equal((false, false), PowerToys.MouseTools(folder.FullName, Running));
+            Assert.Equal(0, asked); // with neither tool on, the processes are not looked through
+            File.WriteAllText(settings, """{"enabled":{"FindMyMouse":true,"AutoHideCursor":true}}""");
+            Assert.Equal((false, false), PowerToys.MouseTools(folder.FullName, Running));
+            Assert.Equal(1, asked);
+            File.WriteAllText(settings, """{"enabled":{"FindMyMouse":true}}""" + new string(' ', 1024 * 1024));
+            Assert.Equal((false, false), PowerToys.MouseTools(folder.FullName, () => true)); // no settings file is that large
+        }
+        finally { folder.Delete(true); }
+    }
+
+    [Fact]
+    public void ASwitchOfDesktopIsHeardUntilTheListenerLeaves() => Sta.Run(() =>
+    {
+        const uint DesktopSwitch = 0x0020; // EVENT_SYSTEM_DESKTOPSWITCH
+        var hooks = new List<(uint First, uint Last, uint Flags, WindowEvents.Callback Callback)>();
+        var unhooked = 0;
+        var events = new WindowEvents((first, last, callback, flags) => { hooks.Add((first, last, flags, callback)); return hooks.Count; }, _ => unhooked++, window => window);
+        var heard = 0;
+        var listening = MouseTools.WatchSwitches(Dispatcher.CurrentDispatcher, () => heard++, events);
+        var hook = Assert.Single(hooks);
+        Assert.Equal((DesktopSwitch, DesktopSwitch, 0u), (hook.First, hook.Last, hook.Flags)); // our own windows too
+        hook.Callback(1, DesktopSwitch, 0, 0, 0, 0, 0); // Windows names no window for it
+        Assert.Equal(1, heard);
+        listening.Dispose();
+        Assert.Equal(1, unhooked);
+    });
+
+    [Theory]
+    [InlineData("overview", true)]
+    [InlineData("lock", true)]
+    [InlineData("quicknote", false)]
+    [InlineData("dockkeys", false)]
+    [InlineData("profile1", false)]
+    public void TheCompactDockRunsNoActionOfTheFullDock(string action, bool compact)
+    {
+        var full = false;
+        var here = MouseTools.InThisDock(() => full);
+        Assert.Equal(compact, here(action));
+        full = true;
+        Assert.True(here(action));
     }
 
     [Fact]

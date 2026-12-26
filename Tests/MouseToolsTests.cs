@@ -19,8 +19,9 @@ public sealed class MouseToolsTests : IDisposable
     private readonly List<(int X, int Y, bool Right)> _rings = [];
     private readonly List<Action> _timers = [];
     private Action<bool>? _changed;
-    private bool _covered, _paused, _own, _toysFind, _toysHide;
-    private int _focus, _dropped;
+    private Action? _switched;
+    private bool _covered, _paused, _own, _toysFind, _toysHide, _compact;
+    private int _focus, _dropped, _asked;
     private long _now = 10_000;
     private readonly MouseTools _tools;
 
@@ -31,6 +32,8 @@ public sealed class MouseToolsTests : IDisposable
             Queue = _queued.Enqueue,
             After = (_, action) => { _timers.Add(action); return new Cancel(() => _timers.Remove(action)); },
             Watch = changed => { _changed = changed; return new Cancel(() => _changed = null); },
+            Switched = switched => { _switched = switched; return new Cancel(() => _switched = null); },
+            Here = id => !_compact || id != "quicknote",
             Covered = () => _covered,
             Paused = () => _paused,
             OwnWindow = (_, _) => _own,
@@ -38,7 +41,7 @@ public sealed class MouseToolsTests : IDisposable
             Run = _ran.Add,
             Ring = (x, y, right) => _rings.Add((x, y, right)),
             DropRing = () => _dropped++,
-            PowerToys = () => (_toysFind, _toysHide),
+            PowerToys = () => { _asked++; return (_toysFind, _toysHide); },
             Clock = () => _now
         });
     }
@@ -437,6 +440,110 @@ public sealed class MouseToolsTests : IDisposable
         Events();
         Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
         Assert.Empty(_queued);
+    }
+
+    /// <summary>A game can take the whole screen without any window event: what a button or a click would do is asked about again.</summary>
+    [Fact]
+    public void AButtonInAFullScreenSeenLateDoesNothing()
+    {
+        _tools.Apply(new() { Back = "overview", ClickRings = true });
+        _covered = true; // no window event has said so yet
+        Point(XDown, data: Back); // this one may be lost to the game
+        Assert.True(Point(XUp, data: Back)); // and with it its release, never half of it
+        Assert.Empty(_ran);
+        Assert.Empty(_rings);
+        Assert.False(Installed);
+        Assert.False(Point(XDown, data: Back));
+    }
+
+    [Fact]
+    public void AClickInAFullScreenSeenLateGetsNoRing()
+    {
+        _tools.Apply(new() { ClickRings = true });
+        _covered = true;
+        Assert.False(Point(LeftDown));
+        Assert.Empty(_rings);
+        Assert.False(Installed);
+    }
+
+    /// <summary>A UAC prompt, Ctrl+Alt+Del or another user takes the mouse away from the hook: no pointer stays hidden there.</summary>
+    [Fact]
+    public void ASwitchOfDesktopOrSessionPutsThePointerBackAndForgetsHeldKeys()
+    {
+        _tools.Apply(new() { HideWhileTyping = true });
+        Tap(A);
+        Press(Ctrl); // its release goes to the other desktop
+        _switched?.Invoke();
+        Assert.Equal(["hide", "reload"], _pointer.Calls);
+        Assert.True(Installed);
+        Tap(A);
+        Assert.Equal(["hide", "reload", "hide"], _pointer.Calls);
+    }
+
+    [Theory]
+    [InlineData("shake", true)]
+    [InlineData("ctrl", true)]
+    [InlineData("hide", true)]
+    [InlineData("rings", false)]
+    [InlineData("middle", false)]
+    public void DesktopSwitchesAreHeardOnlyWhileAToolChangesThePointer(string tool, bool heard)
+    {
+        _tools.Apply(One(tool));
+        Assert.Equal(heard, _switched is not null);
+        _tools.Apply(new MouseToolsSettings());
+        Assert.Null(_switched);
+        _tools.Apply(new() { Shake = true });
+        _tools.Dispose();
+        Assert.Null(_switched);
+    }
+
+    /// <summary>The dock can start before PowerToys: it is asked again before the pointer is changed, but not at every turn.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PowerToysStartedLaterWinsBeforeThePointerIsChanged(bool shake)
+    {
+        _tools.Apply(shake ? new() { Shake = true } : new MouseToolsSettings { HideWhileTyping = true });
+        (_toysFind, _toysHide) = (true, true);
+        _now += 5_000;
+        if (shake) Shake();
+        else Tap(A);
+        Assert.Empty(_pointer.Calls);
+        Assert.False(Installed);
+    }
+
+    [Fact]
+    public void PowerToysIsAskedAtMostEveryFewSeconds()
+    {
+        _tools.Apply(new() { Shake = true, HideWhileTyping = true });
+        for (var i = 0; i < 5; i++)
+        {
+            Tap(A);
+            Shake();
+        }
+        Assert.Equal(1, _asked);
+        _now += 5_000;
+        Shake();
+        Shake();
+        Assert.Equal(2, _asked);
+        Assert.Equal("enlarge 6", _pointer.Calls[^1]); // nothing changed, so the tools go on
+    }
+
+    /// <summary>Quick note needs the full dock: in the compact one the button stays Windows'.</summary>
+    [Fact]
+    public void AnActionThisDockCannotRunLeavesTheButtonToWindows()
+    {
+        _compact = true;
+        _tools.Apply(new() { Middle = "quicknote", Back = "overview", ClickRings = true });
+        Assert.False(Point(MiddleDown));
+        Assert.False(Point(MiddleUp));
+        Assert.Empty(_ran);
+        Assert.Equal(0, _focus);
+        Assert.Single(_rings);
+        Assert.True(Point(XDown, data: Back));
+        _compact = false;
+        Assert.True(Point(MiddleDown));
+        Assert.Equal(["overview", "quicknote"], _ran);
     }
 
     [Fact]

@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Dockhaven.Models;
+using Microsoft.Win32;
 
 namespace Dockhaven.Services;
 
@@ -23,6 +24,10 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
         /// <summary>Calls back on the tools' own thread until disposed: true when another window came to the front,
         /// false when the front one changed or the session was locked or unlocked.</summary>
         public required Func<Action<bool>, IDisposable> Watch { get; init; }
+        /// <summary>Calls back on the tools' own thread until disposed when another desktop or session takes over, and when it comes back.</summary>
+        public required Func<Action, IDisposable> Switched { get; init; }
+        /// <summary>Whether this dock can run the action. Called from the hook thread.</summary>
+        public required Func<string, bool> Here { get; init; }
         /// <summary>A game, a video or a presentation owns the screen.</summary>
         public required Func<bool> Covered { get; init; }
         public required Func<bool> Paused { get; init; }
@@ -48,21 +53,25 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
     }
 
     private static readonly TimeSpan LargeFor = TimeSpan.FromSeconds(1.2);
+    private const long AskPowerToysAfterMs = 5_000;
 
+    private MouseToolsSettings _settings = new();
+    private long _asked;
     private Tools _on;
     private Listener? _listener;
-    private IDisposable? _watching, _shrink;
+    private IDisposable? _watching, _switching, _shrink;
     private bool _disposed;
 
     /// <summary>Takes the settings as they are now; a missing record switches everything off.</summary>
     internal void Apply(MouseToolsSettings? settings)
     {
         if (_disposed) return;
-        var s = (settings ?? new()).Clean();
+        var s = _settings = (settings ?? new()).Clean();
         var tools = new Tools(s.Shake, s.CtrlTwice, s.HideWhileTyping, s.ClickRings, s.Middle, s.Back, s.Forward);
         if (tools.Any)
         {
             var (find, hide) = world.PowerToys();
+            _asked = world.Clock();
             tools = tools with { Shake = tools.Shake && !find, CtrlTwice = tools.CtrlTwice && !find, Hide = tools.Hide && !hide };
         }
         var changed = tools != _on;
@@ -75,7 +84,13 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
             _watching = null;
         }
         Update(changed);
-        if (!_on.ChangesPointer) pointer.Release();
+        if (_on.ChangesPointer) _switching ??= world.Switched(Switched);
+        else
+        {
+            _switching?.Dispose();
+            _switching = null;
+            pointer.Release();
+        }
     }
 
     /// <summary>Hooks what is wanted right now.</summary>
@@ -97,6 +112,12 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
         Update();
     }
 
+    // Another desktop or session: the pointer comes back, and the listener is made anew, since a release of a key or a button may be lost there.
+    private void Switched()
+    {
+        if (!_disposed) Update(anew: true);
+    }
+
     /// <summary>The pointer as the person has it.</summary>
     private void Calm()
     {
@@ -114,9 +135,16 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
         return false;
     }
 
+    // PowerToys can start after the dock: asked again before the pointer is changed, off the hook and not at every turn.
+    private bool MayChange(Listener listener)
+    {
+        if (world.Clock() - _asked >= AskPowerToysAfterMs) Apply(_settings);
+        return Still(listener);
+    }
+
     private void Grow(Listener listener)
     {
-        if (!Still(listener)) return;
+        if (!MayChange(listener)) return;
         listener.Hidden = false;
         pointer.Grow();
         _shrink?.Dispose();
@@ -130,7 +158,7 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
 
     private void Hide(Listener listener)
     {
-        if (!Still(listener)) return;
+        if (!MayChange(listener)) return;
         listener.Hidden = true; // a show queued before this one has cleared it: the next move must still be heard
         pointer.Hide();
     }
@@ -147,6 +175,8 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
         _disposed = true;
         _watching?.Dispose();
         _watching = null;
+        _switching?.Dispose();
+        _switching = null;
         _listener?.Dispose();
         _listener = null;
         Calm();
@@ -171,6 +201,8 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
                 return new Leaving(timer.Stop);
             },
             Watch = changed => WatchWindows(dispatcher, changed),
+            Switched = switched => WatchSwitches(dispatcher, switched, WindowEvents.Shared),
+            Here = InThisDock(() => (System.Windows.Application.Current as App)?.FeatureDock is not null),
             Covered = FullScreen.AppInFront,
             Paused = () => SessionPause.Paused,
             OwnWindow = IsOwnWindowAt,
@@ -189,6 +221,32 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
             PowerToys = () => Services.PowerToys.MouseTools(),
             Clock = () => Environment.TickCount64
         });
+    }
+
+    /// <summary>
+    /// A UAC prompt or Ctrl+Alt+Del is on a desktop of its own, and another user or a remote connection takes the session:
+    /// the hook hears nothing there, and the events of <see cref="WatchWindows"/> do not say so.
+    /// </summary>
+    internal static IDisposable WatchSwitches(Dispatcher dispatcher, Action switched, WindowEvents events)
+    {
+        const uint DesktopSwitch = 0x0020; // EVENT_SYSTEM_DESKTOPSWITCH
+        var done = false;
+        var desktop = events.Listen(DesktopSwitch, DesktopSwitch, _ => switched(), ownProcess: true);
+        void Session(object sender, SessionSwitchEventArgs e) => dispatcher.BeginInvoke(() => { if (!done) switched(); }); // raised on another thread
+        SystemEvents.SessionSwitch += Session;
+        return new Leaving(() =>
+        {
+            done = true;
+            desktop?.Dispose();
+            SystemEvents.SessionSwitch -= Session;
+        });
+    }
+
+    /// <summary>The compact dock cannot run some actions of the table. The answer is made for the hook: it allocates nothing.</summary>
+    internal static Func<string, bool> InThisDock(Func<bool> fullDock)
+    {
+        var needFull = ShortcutActions.All.Where(action => action.FullDockOnly).Select(action => action.Id).ToHashSet();
+        return id => !needFull.Contains(id) || fullDock();
     }
 
     private static IDisposable WatchWindows(Dispatcher dispatcher, Action<bool> changed)
@@ -267,7 +325,8 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
             if (on.CtrlTwice || on.Hide) _keys = hooks.Keyboard(OnKey);
         }
 
-        private Action? Runs(string? id) => id is null ? null : () => _tools.Run(id);
+        // A button and a click ask about a full screen again too: no window event may have said so.
+        private Action? Runs(string? id) => id is null ? null : () => { if (_tools.Still(this)) _tools.Run(id); };
 
         public void Dispose()
         {
@@ -308,8 +367,11 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
             if (!down) return false;
             if (_on.Rings) Ring(mouse.X, mouse.Y, message == RightDown);
 
-            var run = message == MiddleDown ? _middle : message == XDown ? side == 1 ? _back : side == 2 ? _forward : null : null;
-            if (run is null || _tools.OwnWindow(mouse.X, mouse.Y)) return false;
+            var (id, run) = message == MiddleDown ? (_on.Middle, _middle)
+                : message == XDown && side == 1 ? (_on.Back, _back)
+                : message == XDown && side == 2 ? (_on.Forward, _forward)
+                : default;
+            if (run is null || !_tools.Here(id!) || _tools.OwnWindow(mouse.X, mouse.Y)) return false;
             _tools.TakeFocus();
             _tools.Queue(run);
             return true; // the host keeps the release too
@@ -322,7 +384,7 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
         }
 
         // A method of its own, so that only a click makes the closure.
-        private void Ring(int x, int y, bool right) => _tools.Queue(() => _tools.DrawRing(x, y, right));
+        private void Ring(int x, int y, bool right) => _tools.Queue(() => { if (_tools.Still(this)) _tools.DrawRing(x, y, right); });
 
         private bool OnKey(in HookKey key)
         {
@@ -416,6 +478,7 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
     private long Now => world.Clock();
     private void Queue(Action action) => world.Queue(action);
     private bool OwnWindow(int x, int y) => world.OwnWindow(x, y);
+    private bool Here(string id) => world.Here(id);
     private void TakeFocus() => world.TakeFocus();
     private void Run(string id) => world.Run(id);
     private void DrawRing(int x, int y, bool right) => world.Ring(x, y, right);

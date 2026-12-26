@@ -6,10 +6,13 @@
 
 **Invariants.**
 - The mouse hook runs only while a tool or a button needs it; the keyboard hook only for "Ctrl twice" and "hide while typing". A full-screen app, a lock or a dark display removes both.
+- A full screen that no window event reported is found when a tool is about to act (pointer, button, ring). That first button press is lost to the game, with its release; nothing opens.
+- While a tool that hides or grows the pointer is on, another desktop (UAC, Ctrl+Alt+Del) or a session switch puts the pointer back and makes the listener anew, so no lost key release stays held.
 - `SetSystemCursor` outlives the program. `CursorControl` writes `pointer-changed.txt` before its first change and changes nothing if it cannot. The pointer is reloaded on exit, lock, switching off, at the next start and by Dockhaven Recovery.
-- Only the press of an assigned button is kept (the host keeps its release). A press over one of Dockhaven's own windows passes.
+- Only the press of an assigned button is kept (the host keeps its release). A press over one of Dockhaven's own windows passes, and so does one whose action this dock cannot run (Quick note, Dock keyboard, widget profiles in the compact dock).
 - A restored backup brings no mouse tool: they hook input.
-- While PowerToys Find My Mouse or CursorHide is on, the matching tool here rests.
+- While PowerToys runs with Find My Mouse or CursorHide on, the matching tool here rests. It is asked when the settings are applied or the page is shown, and again before the pointer is changed, at most every 5 s. `Services/PowerToys.cs` is the one place that looks for the process and reads its files.
+- Recovery reloads the pointer before it asks the dock to end (a hung dock does not end), keeps the note, and reloads again afterwards.
 
 **Using the ring elsewhere.** `new MouseHighlightOverlay()`, `Show(x, y, colour)` in screen pixels, `Dispose()`. It knows nothing of the mouse tools and is visible to screen recorders.
 

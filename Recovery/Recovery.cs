@@ -84,16 +84,22 @@ internal static class Recovery
         return other;
     }
 
-    static Mutex StopDock()
+    static Mutex StopDock() { return StopDock(@"Local\Dockhaven", Path.Combine(DataDir, PointerNote)); }
+
+    // The name and the note are given so that a test can stand in for a dock: it never asks the real one to exit.
+    static Mutex StopDock(string name, string note)
     {
+        // A hung dock is not ended by this: the pointer it hid or enlarged comes back first, or there is nothing to click with.
+        // The note stays: a dock still running can change the pointer again, so RestorePointer reloads once more when it has ended.
+        if (File.Exists(note)) ReloadPointer();
         for (int attempt = 0; attempt < 50; attempt++)
         {
             bool created;
-            var guard = new Mutex(false, @"Local\Dockhaven", out created);
+            var guard = new Mutex(false, name, out created);
             if (created) return guard;
             guard.Dispose();
             if (attempt == 0)
-                try { using (var stop = EventWaitHandle.OpenExisting(@"Local\Dockhaven.Recovery.Exit")) stop.Set(); }
+                try { using (var stop = EventWaitHandle.OpenExisting(name + ".Recovery.Exit")) stop.Set(); }
                 catch (WaitHandleCannotBeOpenedException) { break; }
             Thread.Sleep(100);
         }
