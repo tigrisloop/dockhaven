@@ -55,10 +55,22 @@ public sealed class ReleaseSigningTests : IDisposable
     [Fact]
     public void RequiredRefusesAFileTheCommandLeftUnsigned()
     {
-        var (code, output) = SignFiles([Put("Dockhaven.exe", Unsigned)], StandIn(), required: true);
+        var (code, output) = SignFiles([Put("Dockhaven.exe", Unsigned)], StandIn() + " /password do-not-print", required: true);
 
         Assert.NotEqual(0, code);
         Assert.Contains("Dockhaven.exe", output);
+        Assert.DoesNotContain("do-not-print", output);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WithoutACommandTheFilesStayUnsignedUnlessASignatureIsRequired(bool required)
+    {
+        var (code, output) = SignFiles([Put("Dockhaven.exe", Unsigned)], "", required);
+
+        Assert.True(required == (code != 0), output);
+        Assert.Contains(required ? "no signing command" : "unsigned", output);
     }
 
     [Fact]
@@ -86,6 +98,16 @@ public sealed class ReleaseSigningTests : IDisposable
         Assert.Matches(exclude, @"C:\temp\velopack\Velopack.dll");
         Assert.DoesNotMatch(exclude, @"C:\temp\velopack\Dockhaven.dll");
         Assert.DoesNotMatch(exclude, @"C:\temp\velopack\tigrisloop.Dockhaven-win-Setup.exe");
+    }
+
+    [Fact]
+    public void ThePackageIsNotBuiltWithACommandThatNamesNoFile()
+    {
+        var (code, output) = Pack("echo signed", required: false);
+
+        Assert.NotEqual(0, code);
+        Assert.Contains("{{file}}", output);
+        Assert.False(File.Exists(Path.Combine(_folder, "vpk.txt")));
     }
 
     [Fact]
@@ -125,6 +147,26 @@ public sealed class ReleaseSigningTests : IDisposable
 
         Assert.NotEqual(0, code);
         Assert.Contains("Setup.exe", output);
+    }
+
+    /// <summary>The workflow runs only at a release, so this holds its order: what goes into a setup is signed before it is packed.</summary>
+    [Fact]
+    public void TheWorkflowSignsEveryStepAndKeepsTheSecretsInTheEnvironment()
+    {
+        var workflow = File.ReadAllText(Path.Combine(Root(), ".github", "workflows", "release.yml"));
+
+        var order = new[]
+        {
+            "-ReleaseDirectory $velopack @sign",
+            "./tools/sign-files.ps1 -Path (Join-Path $bridge 'Dockhaven.exe'), (Join-Path $bridge 'Dockhaven Recovery.exe') @sign",
+            "& $compiler ",
+            "./tools/sign-files.ps1 -Path (Join-Path $inno \"Dockhaven-Setup-$version.exe\") @sign",
+        }.Select(line => workflow.IndexOf(line, StringComparison.Ordinal)).ToArray();
+
+        Assert.DoesNotContain(-1, order);
+        Assert.Equal(order.Order(), order);
+        Assert.Contains("SIGN_COMMAND: ${{ secrets.SIGN_COMMAND }}", workflow);
+        Assert.Contains("SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}", workflow);
     }
 
     private string Put(string name, string source)
@@ -170,11 +212,13 @@ public sealed class ReleaseSigningTests : IDisposable
             + (command is null ? "" : $" -SignTemplate {Quote(command)}") + (required ? " -RequireSignature" : ""));
     }
 
-    private static string Tool(string name)
+    private static string Tool(string name) => Path.Combine(Root(), "tools", name);
+
+    private static string Root()
     {
         var root = AppContext.BaseDirectory;
         while (root is not null && !File.Exists(Path.Combine(root, "Dockhaven.csproj"))) root = Path.GetDirectoryName(root);
-        return Path.Combine(root!, "tools", name);
+        return root!;
     }
 
     private static string Quote(string text) => "'" + text.Replace("'", "''") + "'";

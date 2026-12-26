@@ -24,13 +24,17 @@ jobs:
           }
           git merge-base --is-ancestor HEAD origin/main
           if ($LASTEXITCODE -ne 0) { throw 'Release tags must point to a commit on main.' }
-      - name: Report unsigned packages
+      # See docs/CODE_SIGNING.md. Stops here, before the long build, when signing is required and cannot happen.
+      - name: Check the signing setting
         env:
           SIGNPATH_REQUIRED: ${{ vars.SIGNPATH_REQUIRED }}
+          SIGN_COMMAND_SET: ${{ secrets.SIGN_COMMAND != '' }}
         shell: pwsh
         run: |
-          Write-Warning 'SignPath is awaiting configuration for Velopack packaging. These installers will be unsigned.'
-          if ($env:SIGNPATH_REQUIRED -eq 'true') { throw 'Code signing is required, but no Velopack signing command is configured.' }
+          if ($env:SIGN_COMMAND_SET -ne 'true') {
+            if ($env:SIGNPATH_REQUIRED -eq 'true') { throw 'Code signing is required, but the repository secret SIGN_COMMAND is not set.' }
+            Write-Warning 'The repository secret SIGN_COMMAND is not set. These installers will be unsigned.'
+          }
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
@@ -38,7 +42,12 @@ jobs:
         shell: pwsh
         env:
           VPK_TOKEN: ${{ github.token }}
+          SIGNPATH_REQUIRED: ${{ vars.SIGNPATH_REQUIRED }}
+          SIGN_COMMAND: ${{ secrets.SIGN_COMMAND }}
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
         run: |
+          # Never print these: the command can carry a token.
+          $sign = @{ SignTemplate = $env:SIGN_COMMAND; RequireSignature = $env:SIGNPATH_REQUIRED -eq 'true' }
           $project = [xml](Get-Content Dockhaven.csproj -Raw)
           $version = $project.Project.PropertyGroup.Version
           if ($env:GITHUB_EVENT_NAME -eq 'push' -and
@@ -63,10 +72,11 @@ jobs:
           }
           dotnet tool run vpk download github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --token $env:VPK_TOKEN -o $velopack
           if ($LASTEXITCODE) { throw 'Could not fetch the previous Velopack package.' }
-          ./tools/pack-velopack.ps1 -Version $version -PublishDirectory $publish -ReleaseDirectory $velopack
+          ./tools/pack-velopack.ps1 -Version $version -PublishDirectory $publish -ReleaseDirectory $velopack @sign
 
           dotnet publish Dockhaven.csproj -c Release -p:PublishProfile=WindowsInstaller "-p:UpdateRepository=$env:GITHUB_REPOSITORY" -o $bridge
           if ($LASTEXITCODE) { throw 'Inno bridge payload publish failed.' }
+          ./tools/sign-files.ps1 -Path (Join-Path $bridge 'Dockhaven.exe'), (Join-Path $bridge 'Dockhaven Recovery.exe') @sign
           choco upgrade innosetup -y --no-progress
           if ($LASTEXITCODE) { throw 'Inno Setup install failed.' }
           $compiler = Get-ChildItem "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe",
@@ -77,6 +87,7 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath (Join-Path $inno "Dockhaven-Setup-$version.exe") -PathType Leaf)) {
             throw 'Inno Setup bridge compilation failed.'
           }
+          ./tools/sign-files.ps1 -Path (Join-Path $inno "Dockhaven-Setup-$version.exe") @sign
           "DOCKHAVEN_RELEASE_ASSETS=$assets" >> $env:GITHUB_ENV
       - name: Upload release packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
