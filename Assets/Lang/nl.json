@@ -2149,5 +2149,14 @@
  "CalcRatesFetching": "Wisselkoersen ophalen...",
  "CalcRatesNone": "Nog geen wisselkoersen: controleer de internetverbinding",
  "CurrencyOwnRateHelp": "In plaats van het dagtarief wordt uw eigen tarief gehanteerd, bijvoorbeeld als uw markttarief afwijkt. Gemarkeerd met \"uw tarief\".",
- "CalcDays_one": "{0} dagen"
+ "CalcDays_one": "{0} dagen",
+ "QuickLookSetting": "Bekijk een voorbeeld van bestanden met Spatie",
+ "QuickLookHelp": "Selecteer in Verkenner of op het bureaublad een bestand en druk op de spatiebalk. Spatie of Esc sluit het voorbeeld. Er wordt niets geopend terwijl u de naam wijzigt of typt. Een bestand op een netwerk of online bewaard, wordt pas na een klik geladen.",
+ "QuickLookPeek": "PowerToys Peek gebruikt ruimte op deze pc, dus Dockhaven laat dit aan Peek over. Om in plaats daarvan dit voorbeeld te gebruiken, schakelt u Peek of de spatietoetsoptie in PowerToys uit.",
+ "MenuSearchNone": "Geen menu's gevonden",
+ "MenuSearchNoMatch": "Er is geen overeenkomst tussen de menuopdrachten die Dockhaven kan zien",
+ "MenuSearchElevated": "Deze app werkt als beheerder, dus Windows laat Dockhaven de menu's niet gebruiken",
+ "MenuSearchNotResponding": "De app reageert niet",
+ "MenuSearchReading": "Menu's lezen…",
+ "MenuSearchGone": "Dat commando kan nu niet worden uitgevoerd"
 }

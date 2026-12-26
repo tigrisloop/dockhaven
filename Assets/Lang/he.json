@@ -2162,5 +2162,14 @@
  "CalcRatesNone": "עדיין אין שערי חליפין: בדוק את חיבור האינטרנט",
  "CurrencyOwnRateHelp": "התעריף שלך משמש במקום היומי, למשל כאשר שער השוק שלך שונה. מסומן \"השיעור שלך\".",
  "CalcDays_one": "{0} ימים",
- "CalcDays_two": "{0} ימים"
+ "CalcDays_two": "{0} ימים",
+ "QuickLookSetting": "תצוגה מקדימה של קבצים עם Space",
+ "QuickLookHelp": "בסייר הקבצים או בשולחן העבודה, בחר קובץ והקש על רווח. Space או Esc סוגרים את התצוגה המקדימה. שום דבר לא נפתח בזמן שאתה משנה שם או מקליד. קובץ ברשת או שמור באינטרנט נטען רק לאחר לחיצה.",
+ "QuickLookPeek": "PowerToys Peek משתמש ב-Space במחשב הזה, אז Dockhaven משאיר את זה ל-Peek. כדי להשתמש בתצוגה מקדימה זו במקום זאת, כבה את ה-Peek או את אפשרות מקש הרווח שלה ב-PowerToys.",
+ "MenuSearchNone": "לא נמצאו תפריטים",
+ "MenuSearchNoMatch": "שום התאמה בין פקודות התפריט Dockhaven לא יכולה לראות",
+ "MenuSearchElevated": "אפליקציה זו פועלת כמנהל מערכת, כך ש-Windows לא מאפשרת לDockhaven להשתמש בתפריטים שלה",
+ "MenuSearchNotResponding": "האפליקציה לא מגיבה",
+ "MenuSearchReading": "קורא תפריטים...",
+ "MenuSearchGone": "לא ניתן להפעיל את הפקודה הזו כעת"
 }

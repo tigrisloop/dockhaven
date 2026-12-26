@@ -2136,5 +2136,14 @@
  "CalcRatesOffline": "Luar talian · kadar {0}",
  "CalcRatesFetching": "Mendapatkan kadar pertukaran…",
  "CalcRatesNone": "Tiada kadar pertukaran lagi: semak sambungan internet",
- "CurrencyOwnRateHelp": "Kadar anda sendiri digunakan dan bukannya kadar harian, contohnya apabila kadar pasaran anda berbeza. Ditandakan \"kadar anda\"."
+ "CurrencyOwnRateHelp": "Kadar anda sendiri digunakan dan bukannya kadar harian, contohnya apabila kadar pasaran anda berbeza. Ditandakan \"kadar anda\".",
+ "QuickLookSetting": "Pratonton fail dengan Space",
+ "QuickLookHelp": "Dalam File Explorer atau pada desktop, pilih fail dan tekan Space. Space atau Esc menutup pratonton. Tiada apa-apa yang terbuka semasa anda menamakan semula atau menaip. Fail pada rangkaian atau disimpan dalam talian hanya dimuatkan selepas satu klik.",
+ "QuickLookPeek": "PowerToys Peek menggunakan Space pada PC ini, jadi Dockhaven menyerahkannya kepada Peek. Untuk menggunakan pratonton ini sebaliknya, matikan Peek atau pilihan kekunci Spacenya dalam PowerToys.",
+ "MenuSearchNone": "Tiada menu ditemui",
+ "MenuSearchNoMatch": "Tiada padanan antara arahan menu Dockhaven boleh lihat",
+ "MenuSearchElevated": "Apl ini berjalan sebagai pentadbir, jadi Windows tidak membenarkan Dockhaven menggunakan menunya",
+ "MenuSearchNotResponding": "Apl tidak bertindak balas",
+ "MenuSearchReading": "Membaca menu…",
+ "MenuSearchGone": "Perintah itu tidak boleh dijalankan sekarang"
 }

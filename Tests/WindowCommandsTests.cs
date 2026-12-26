@@ -292,6 +292,21 @@ public sealed class WindowCommandsTests
     public void EveryCommandHasItsOwnEntry() =>
         Assert.Equal(Enum.GetValues<WindowCommandId>().Order(), WindowCommands.All.Select(command => command.Id).Order());
 
+    [Fact]
+    public void WithTheKeyboardOnTheDockACommandIsForTheWindowBeforeIt() => Sta.Run(() =>
+    {
+        using var program = new TestTarget();
+        using var dock = new TestTarget();
+        // Which window is in front is made up: ours, as it is while the dock or the island has the keyboard.
+        nint InFront(nint behind) => NativeWindowTracker.CommandTarget(dock.Handle, behind, window => window == dock.Handle);
+
+        Assert.Equal(program.Handle, WindowCommands.Target(program.Handle, InFront));
+        Assert.Equal(0, WindowCommands.Target(0, InFront));
+        Assert.Equal(0, WindowCommands.Target(0, _ => GetShellWindow())); // the desktop is never meant
+    });
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern nint GetShellWindow();
+
     [Theory]
     [InlineData("Progman")]
     [InlineData("WorkerW")]

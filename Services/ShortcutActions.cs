@@ -78,7 +78,7 @@ internal static class ShortcutActions
         ]);
         // The window commands: no keys until the person records some.
         all.AddRange(WindowCommands.All.Select(command => new ShortcutAction(command.ShortcutId, () => command.Name, null,
-            _ => WindowCommands.Run(command.Id, WindowCommands.Target())) { YieldsToFancyZones = true }));
+            app => WindowCommands.Run(command.Id, WindowCommands.Target(app.FeatureDock?.WindowBehindKeys ?? 0))) { YieldsToFancyZones = true }));
         return all;
     }
 

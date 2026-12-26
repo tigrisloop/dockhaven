@@ -61,14 +61,14 @@ internal static class WindowCommands
         ? [.. (app.FeatureDock?.OpenWindows ?? app.Tracker?.Snapshot ?? []).Select(window => window.Handle)] : [];
 
     /// <summary>
-    /// The window a command is meant for: the one in front, never one of Dockhaven's own and never the desktop or the taskbar; 0
-    /// when there is none. Ask before anything of ours comes to the front.
+    /// The window a command from Quick Search or a hotkey is meant for: <see cref="NativeWindowTracker.GetCommandTarget"/> (never
+    /// one of Dockhaven's own; <paramref name="behindKeys"/> while the dock or the island has the keyboard), and never the desktop or
+    /// the taskbar; 0 when there is none. Ask before anything of ours comes to the front. <paramref name="inFront"/> stands in for
+    /// that call in a test.
     /// </summary>
-    internal static nint Target()
+    internal static nint Target(nint behindKeys, Func<nint, nint>? inFront = null)
     {
-        var window = NativeWindowTracker.GetForegroundApplicationWindow();
-        // Some programs own their windows by one that is never shown: the window that is on the screen is meant.
-        if (window != 0 && !IsWindowVisible(window)) window = GetAncestor(GetForegroundWindow(), 2 /* GA_ROOT */);
+        var window = (inFront ?? NativeWindowTracker.GetCommandTarget)(behindKeys);
         var name = new StringBuilder(64);
         return window == 0 || GetClassName(window, name, name.Capacity) == 0 || IsShell(name.ToString()) ? 0 : window;
     }
@@ -77,10 +77,7 @@ internal static class WindowCommands
     internal static bool IsShell(string windowClass) =>
         windowClass is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "Windows.UI.Core.CoreWindow";
 
-    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindowVisible(nint window);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool ShowWindowAsync(nint window, int command);
-    [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
-    [DllImport("user32.dll")] private static extern nint GetAncestor(nint window, uint flags);
     [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLong(nint window, int index);
     [DllImport("user32.dll", EntryPoint = "GetClassNameW", CharSet = CharSet.Unicode)]
     private static extern int GetClassName(nint window, StringBuilder name, int capacity);

@@ -1,6 +1,6 @@
 # File preview
 
-**What it does.** A window that shows one file: a picture, the start of a text, the first page of a PDF, or sound and video with a Play button. It came back in 1.2.1 from the removed Files app. Nothing in the dock opens it yet; other features do.
+**What it does.** A window that shows one file: a picture, the start of a text, the first page of a PDF, or sound and video with a Play button. It came back in 1.2.1 from the removed Files app. [Quick Look](quick-look.md) opens it for the selection in Explorer.
 
 **Files.** `Files/FilePreviewWindow.cs`, `Files/FileKinds.cs` (kind by extension), `Checks.FilesPreview.cs`, `Tests/FilePreviewTests.cs`.
 

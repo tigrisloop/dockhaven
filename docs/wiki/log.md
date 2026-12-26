@@ -63,3 +63,5 @@
 - 2026-12-26: F15: Project button with a way back in its own process (display-mode.md)
 - 2026-12-26: X06: release signing through one secret, SIGN_COMMAND (CODE_SIGNING.md)
 - 2026-12-25: F05: the smart calculator in Quick Search, one daily rate table (smart-calculator.md).
+- 2026-12-26: F28: Quick Look for Explorer (quick-look.md)
+- 2026-12-26: F02: menu search with > (quick-search-and-settings-catalog.md); ApplicationWindowMenu reads and runs classic menus

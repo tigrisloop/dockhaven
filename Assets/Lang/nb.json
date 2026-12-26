@@ -2150,5 +2150,14 @@
  "CalcRatesFetching": "Henter valutakurser …",
  "CalcRatesNone": "Ingen valutakurser ennå: sjekk internettforbindelsen",
  "CurrencyOwnRateHelp": "Din egen kurs brukes i stedet for den daglige, for eksempel når markedskursen din avviker. Merket \"din sats\".",
- "CalcDays_one": "{0} dager"
+ "CalcDays_one": "{0} dager",
+ "QuickLookSetting": "Forhåndsvis filer med Space",
+ "QuickLookHelp": "I Filutforsker eller på skrivebordet velger du en fil og trykker mellomrom. Mellomrom eller Esc lukker forhåndsvisningen. Ingenting åpnes mens du gir nytt navn eller skriver. En fil på et nettverk eller som holdes på nettet lastes bare inn etter et klikk.",
+ "QuickLookPeek": "PowerToys Peek bruker Space på denne PC-en, så Dockhaven overlater det til Peek. For å bruke denne forhåndsvisningen i stedet, slå av Peek eller dets Space-tastalternativ i PowerToys.",
+ "MenuSearchNone": "Ingen menyer funnet",
+ "MenuSearchNoMatch": "Ingen samsvar mellom menykommandoene Dockhaven kan se",
+ "MenuSearchElevated": "Denne appen kjører som administrator, så Windows lar ikke Dockhaven bruke menyene",
+ "MenuSearchNotResponding": "Appen svarer ikke",
+ "MenuSearchReading": "Leser menyer...",
+ "MenuSearchGone": "Den kommandoen kan ikke kjøres nå"
 }

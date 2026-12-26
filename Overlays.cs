@@ -213,6 +213,8 @@ public sealed class QuickSearchWindow : OverlayWindow
     private CancellationTokenSource? _indexing;
     private CancellationTokenSource? _search;
     private QuickSearchEngine _engine;
+    private QuickSearchEngine? _menus;          // for a ">" search, made at the first one
+    private Action<MenuResult> _runMenu = MenuSearch.Run;
     private Action<string> _launch = Ui.Open;
     private Action<WindowCommandId, nint> _windowCommand = WindowCommands.Run;
     private readonly List<Row> _rows = [];      // the ones that can be picked, top to bottom
@@ -225,14 +227,14 @@ public sealed class QuickSearchWindow : OverlayWindow
     private Task? _awaited;                     // the fetch the shown answer waits for
 
     /// <summary>
-    /// The window that was in front when Quick Search opened, for commands that act on it. Never one of Dockhaven's own: 0 then.
+    /// The window that was in front when Quick Search opened, for commands that act on it (<see cref="WindowCommands.Target"/>).
     /// </summary>
     internal nint WindowBefore { get; private init; }
 
     public static void Toggle()
     {
         // Read before anything of ours comes up.
-        var before = WindowCommands.Target();
+        var before = WindowCommands.Target((Application.Current as App)?.FeatureDock?.WindowBehindKeys ?? 0);
         if (CloseIfOpen<QuickSearchWindow>()) return;
         using var busy = UiWatchdog.Doing(UiWork.Search);
         new QuickSearchWindow { WindowBefore = before }.Present();
@@ -393,7 +395,8 @@ public sealed class QuickSearchWindow : OverlayWindow
     }
 
     // "async void" on purpose: a failure while the rows are built or a held key opens one reaches the app's handler.
-    private async void Search(string query, CancellationToken cancel) => await _engine.SearchAsync(query, found => Fill(query, found), cancel);
+    private async void Search(string query, CancellationToken cancel) =>
+        await (query[0] == MenuSource.Prefix ? _menus ??= new(new MenuSource(WindowBefore)) : _engine).SearchAsync(query, found => Fill(query, found), cancel);
 
     private void Fill(string query, QuickSnapshot found)
     {
@@ -401,9 +404,10 @@ public sealed class QuickSearchWindow : OverlayWindow
         _rows.AddRange(found.Results.Select(RowFor));
         var lines = _rows.ToList();
         // The note sits above the web search.
-        if (found.Indexing)
+        var waiting = found.Indexing ? "SearchIndexing" : !found.Complete && query[0] == MenuSource.Prefix ? "MenuSearchReading" : null;
+        if (waiting is not null)
         {
-            var note = new Row("", UiText.Get("SearchIndexing"), "", null, () => { });
+            var note = new Row("", UiText.Get(waiting), "", null, () => { });
             note.Build = () => View(note);
             lines.Insert(found.Results is [.., WebResult { Keyword: false }] ? lines.Count - 1 : lines.Count, note);
         }
@@ -459,6 +463,12 @@ public sealed class QuickSearchWindow : OverlayWindow
                     AppUsage.Record(app.Id);
                 }),
             FileResult { File: var file } => FileRow(result.Id, file),
+            MenuResult menu => new(menu.Id, menu.Title, menu.Detail, () => Ui.Icon("IconApps", 18), () =>
+            {
+                Dismiss();
+                _runMenu(menu);
+            }),
+            MenuNote note => new(note.Id, note.Title, "", null, () => { }),
             _ => throw new InvalidOperationException("Unknown Quick Search result.")
         };
         row.Build = () => View(row);

@@ -2165,5 +2165,14 @@
  "CalcRatesNone": "Još nema tečaja: provjerite internetsku vezu",
  "CurrencyOwnRateHelp": "Umjesto dnevnog koristi se vaš vlastiti tečaj, primjerice kada se vaš tržišni tečaj razlikuje. Označeno kao \"vaša stopa\".",
  "CalcDays_one": "{0} dan",
- "CalcDays_few": "{0} dana"
+ "CalcDays_few": "{0} dana",
+ "QuickLookSetting": "Pregledajte datoteke pomoću Space",
+ "QuickLookHelp": "U File Exploreru ili na radnoj površini odaberite datoteku i pritisnite razmaknicu. Razmaknica ili Esc zatvaraju pregled. Ništa se ne otvara dok mijenjate naziv ili tipkate. Datoteka na mreži ili koja se čuva na mreži učitava se tek nakon klika.",
+ "QuickLookPeek": "PowerToys Peek koristi prostor na ovom računalu, pa Dockhaven to prepušta Peeku. Da biste umjesto toga koristili ovaj pregled, isključite Peek ili njegovu opciju tipke Space u PowerToys.",
+ "MenuSearchNone": "Nema pronađenih jelovnika",
+ "MenuSearchNoMatch": "Nema podudaranja među naredbama izbornika Dockhaven koje može vidjeti",
+ "MenuSearchElevated": "Ova aplikacija radi kao administrator, tako da Windows ne dopušta Dockhaven korištenje svojih izbornika",
+ "MenuSearchNotResponding": "Aplikacija ne reagira",
+ "MenuSearchReading": "Čitanje jelovnika…",
+ "MenuSearchGone": "Ta se naredba sada ne može pokrenuti"
 }

@@ -73,7 +73,7 @@ what the docks reserve); the thirds follow the long side of the display, and the
 `WindowCommandRunner` moves with `MoveSource.User`, so no feature undoes a command, and keeps where each window was before the first
 one in memory only (until Restore, until the window closes or Dockhaven ends; a move by hand in between starts anew). Elevated,
 full-screen and hung windows are left alone with a note; a window without a sizing border is moved but not stretched. The target is
-`WindowCommands.Target()`, asked before anything of Dockhaven's comes to the front: never the desktop or the taskbar.
+`WindowCommands.Target(windowBehindKeys)`, asked before anything of Dockhaven's comes to the front: never the desktop or the taskbar.
 
 ## Dockhaven's own windows stay up (MinimizeGuard)
 

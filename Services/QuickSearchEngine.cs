@@ -87,6 +87,7 @@ internal sealed class QuickSearchEngine(params IQuickSource[] sources)
         var apps = rows.OfType<AppResult>().Select(app => app.Title).ToHashSet(StringComparer.OrdinalIgnoreCase);
         rows.AddRange(all.OfType<FileResult>().Where(f => !(f.File.IsApp && apps.Contains(f.File.Name))).Take(MaxResults - 1 - rows.Count));
         rows.AddRange(all.OfType<WebResult>().Where(web => !web.Keyword));
+        rows.AddRange(all.OfType<MenuRow>());     // a ">" search has a list of its own, cut by its source
         return new(rows, given.Any(answer => answer.NotReady), complete);
     }
 }
