@@ -1,4 +1,7 @@
+using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Windows.Media;
+using System.Windows.Threading;
 using Dockhaven.Models;
 
 namespace Dockhaven.Services;
@@ -30,6 +33,8 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
         public required Action<string> Run { get; init; }
         /// <summary>A ring at this point; true for the right button.</summary>
         public required Action<int, int, bool> Ring { get; init; }
+        /// <summary>No ring is wanted any more.</summary>
+        public required Action DropRing { get; init; }
         /// <summary>Whether PowerToys' Find My Mouse and CursorHide are on.</summary>
         public required Func<(bool Find, bool Hide)> PowerToys { get; init; }
         public required Func<long> Clock { get; init; }
@@ -61,6 +66,7 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
             tools = tools with { Shake = tools.Shake && !find, CtrlTwice = tools.CtrlTwice && !find, Hide = tools.Hide && !hide };
         }
         var changed = tools != _on;
+        if (_on.Rings && !tools.Rings) world.DropRing();
         _on = tools;
         if (_on.Any) _watching ??= world.Watch(Changed);
         else
@@ -143,6 +149,85 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
         _listener = null;
         Calm();
         pointer.Release();
+        if (_on.Rings) world.DropRing();
+    }
+
+    // One key press that types nothing, made once. Windows lets a program bring a window to the front when the last
+    // input was its own, and the hook of this program ignores what carries its mark.
+    private static readonly WindowsStartKey.Input[] Mask = [WindowsStartKey.Key(0xE8), WindowsStartKey.Key(0xE8, WindowsStartKey.KeyUp)];
+
+    /// <summary>The tools of the running dock, on its own thread.</summary>
+    internal static MouseTools Create(Dispatcher dispatcher)
+    {
+        MouseHighlightOverlay? ring = null;
+        return new(InputHooks.Shared, CursorControl.Create(), new()
+        {
+            Queue = action => dispatcher.BeginInvoke(DispatcherPriority.Input, action),
+            After = (time, action) =>
+            {
+                var timer = new DispatcherTimer(time, DispatcherPriority.Background, (_, _) => action(), dispatcher);
+                return new Leaving(timer.Stop);
+            },
+            Watch = changed => WatchWindows(dispatcher, changed),
+            Covered = FullScreen.AppInFront,
+            Paused = () => SessionPause.Paused,
+            OwnWindow = IsOwnWindowAt,
+            TakeFocus = () => WindowsStartKey.Send(Mask),
+            Run = id =>
+            {
+                try { ShortcutActions.Run(id); }
+                catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or COMException) { AppLog.Write("Mouse button " + id + ": " + ex.Message); }
+            },
+            Ring = (x, y, right) => (ring ??= new()).Show(x, y, right ? Colors.DodgerBlue : Colors.Orange),
+            DropRing = () =>
+            {
+                ring?.Dispose();
+                ring = null;
+            },
+            PowerToys = () => Services.PowerToys.MouseTools(),
+            Clock = () => Environment.TickCount64
+        });
+    }
+
+    private static IDisposable WatchWindows(Dispatcher dispatcher, Action<bool> changed)
+    {
+        var waiting = false;
+        var done = false;
+        void Look()
+        {
+            if (waiting || done) return;
+            waiting = true;
+            dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+            {
+                waiting = false;
+                if (!done) changed(false);
+            });
+        }
+        var front = WindowEvents.Shared.Listen(WindowEvents.Foreground, WindowEvents.Foreground, _ =>
+        {
+            changed(true);
+            Look(); // Windows can be a moment late in calling a new window full screen
+        }, ownProcess: true);
+        // A video or a game can take the whole screen without another window coming to the front.
+        var resized = WindowEvents.Shared.Listen(WindowEvents.StateChange, WindowEvents.LocationChange, e =>
+        {
+            if (e.Window == GetForegroundWindow()) Look();
+        });
+        void Locked() => dispatcher.BeginInvoke(Look); // raised on another thread
+        SessionPause.Changed += Locked;
+        return new Leaving(() =>
+        {
+            done = true;
+            front?.Dispose();
+            resized?.Dispose();
+            SessionPause.Changed -= Locked;
+        });
+    }
+
+    private sealed class Leaving(Action leave) : IDisposable
+    {
+        private Action? _leave = leave;
+        public void Dispose() => Interlocked.Exchange(ref _leave, null)?.Invoke();
     }
 
     /// <summary>
@@ -323,6 +408,7 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetWindowRect(nint window, out Box box);
     [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLong(nint window, int index);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint window, out uint process);
+    [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
     [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(nint window, int attribute, out int value, int size);
 
     private long Now => world.Clock();

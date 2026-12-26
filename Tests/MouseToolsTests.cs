@@ -20,7 +20,7 @@ public sealed class MouseToolsTests : IDisposable
     private readonly List<Action> _timers = [];
     private Action<bool>? _changed;
     private bool _covered, _paused, _own, _toysFind, _toysHide;
-    private int _focus;
+    private int _focus, _dropped;
     private long _now = 10_000;
     private readonly MouseTools _tools;
 
@@ -37,6 +37,7 @@ public sealed class MouseToolsTests : IDisposable
             TakeFocus = () => _focus++,
             Run = _ran.Add,
             Ring = (x, y, right) => _rings.Add((x, y, right)),
+            DropRing = () => _dropped++,
             PowerToys = () => (_toysFind, _toysHide),
             Clock = () => _now
         });
@@ -378,6 +379,18 @@ public sealed class MouseToolsTests : IDisposable
         Assert.False(Point(RightDown, 300, 400));
         Point(Move, 1, 1);
         Assert.Equal([(100, 200, false), (300, 400, true)], _rings);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void RingsSwitchedOffOrLeftLetGoOfTheRing(bool off)
+    {
+        _tools.Apply(new() { ClickRings = true });
+        Assert.Equal(0, _dropped);
+        if (off) _tools.Apply(new() { Shake = true });
+        else _tools.Dispose();
+        Assert.Equal(1, _dropped);
     }
 
     [Fact]
