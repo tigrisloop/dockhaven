@@ -337,6 +337,81 @@ public sealed class DisplaySetupTests : IDisposable
         Assert.Equal(Elsewhere, w.Bounds);
     }
 
+    /// <summary>A window command or a workspace in those seconds is the person's wish as much as a drag.</summary>
+    [Fact]
+    public void AWindowMovedForThePersonMeanwhileStays()
+    {
+        var w = _desk.Add(1, OnB);
+        var max = _desk.Add(2, OnB with { X = 2400 });
+        Start(A, B);
+        Change([A], () => { w.Bounds = OnA; max.Bounds = Elsewhere; });
+        _desk.Pass(5000);
+        Change([A, B]);
+        _desk.Pass(500);
+        w.Bounds = Elsewhere;
+        _mover.Move(1, Elsewhere, MoveSource.User); // already there: still what was asked for
+        _mover.MovedByPerson(2); // what moves without the mover says so itself
+        _desk.Pass(5000);
+        Assert.Equal(Elsewhere, w.Bounds);
+        Assert.Equal(Elsewhere, max.Bounds);
+    }
+
+    /// <summary>A window still owed its place, dropped somewhere before it could be put back.</summary>
+    [Fact]
+    public void AnOwedWindowThePersonMovesStays()
+    {
+        var w = _desk.Add(1, OnB);
+        Start(A, B);
+        Change([A], () => w.Bounds = OnA);
+        _desk.Pass(5000);
+        w.Traits = WindowTraits.Cloaked;
+        Change([A, B]);
+        _desk.Pass(5000);
+        w.Traits = WindowTraits.None;
+        w.Bounds = Elsewhere;
+        _memory.PersonMoved(1);
+        Events();
+        Assert.Equal(Elsewhere, w.Bounds);
+        Assert.Equal(0, w.Touches);
+    }
+
+    [Fact]
+    public void ClosedWindowsAreDroppedFromEverySetup()
+    {
+        _desk.Add(1, OnB);
+        _desk.Add(2, OnA);
+        Start(A, B);
+        Change([A]);
+        _desk.Pass(10000);
+        Assert.Equal((2, 4), _memory.Kept);
+        _desk.All.Remove(1); // closed while the dock did not list it, so nothing said so
+        Change([A, B]);
+        _desk.Pass(10000);
+        Assert.Equal((2, 2), _memory.Kept);
+    }
+
+    /// <summary>Every resolution and remote session is a setup of its own: only the last ones are kept.</summary>
+    [Fact]
+    public void OnlyTheSetupsUsedLastAreKept()
+    {
+        var w = _desk.Add(1, OnB);
+        Start(A, B);
+        void To(SetupDisplay[] monitors, Int32Rect at)
+        {
+            Change(monitors, () => w.Bounds = at);
+            _desk.Pass(10000);
+        }
+        SetupDisplay[] Session(int i) => [A with { Bounds = new(0, 0, 1000 + i, 1080) }];
+        To([A], OnA);
+        for (var i = 0; i < 14; i++) To(Session(i), OnA); // 16 setups with A+B and A
+        To([A, B], Elsewhere);
+        Assert.Equal(OnB, w.Bounds); // all still there, and A+B is now the one used last
+        To(Session(14), OnA); // one too many: A, used longest ago, goes
+        Assert.Equal(16, _memory.Kept.Setups);
+        To([A, B], Elsewhere);
+        Assert.Equal(OnB, w.Bounds);
+    }
+
     /// <summary>Every monitor off: nothing is moved until one is back.</summary>
     [Fact]
     public void WithNoDisplayNothingMoves()
@@ -387,6 +462,7 @@ public sealed class DisplaySetupTests : IDisposable
     [Theory]
     [InlineData(nameof(WindowTraits.Cloaked))]
     [InlineData(nameof(WindowTraits.Hung))]
+    [InlineData(nameof(WindowTraits.Hidden))] // closed to the tray: the same window when it is opened again
     public void AWindowThatCannotBeMovedNowGoesBackLater(string trait)
     {
         var w = _desk.Add(1, OnB);

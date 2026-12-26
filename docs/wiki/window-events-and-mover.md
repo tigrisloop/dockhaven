@@ -142,7 +142,12 @@ it, only while the switch is on; it then takes the place of the simple move and 
 - Locked, the display off or a full-screen app in front: nothing is read or moved, and no timer waits.
 - Only windows out of place are moved, by `WindowMover.PlaceAgain` with `MoveSource.DisplayRestore`: a maximized one is
   restored and maximized again on its display, a minimized one stays minimized and comes back to its place. Elevated,
-  full-screen, parked and held windows are not touched; one on another virtual desktop or not answering is tried again later.
+  full-screen, parked and held windows are not touched; one on another virtual desktop, closed to the tray or not
+  answering is tried again later.
+- A window the person moves while a change settles stays: a drag or size (`MoveSizeEnd`), and every move made for them
+  (`WindowMover.ByPerson`: moves with `MoveSource.User`, the window commands' direct put-backs, workspaces). Win+arrow and
+  the maximize button send no event that tells them apart from Windows' own moves.
+- The last 16 setups used are kept; windows that are closed are dropped from all of them at each restore.
 - Nothing is written to the journal, so exit and crash recovery do not undo it: the person sees these places as the right
   ones. An entry another feature has in the journal then reads the window as moved since, and leaves it.
 - Places are in memory only: window handles do not survive a restart.

@@ -5,8 +5,8 @@
     "ar": "إعادة النوافذ إلى أماكنها عند تغيّر الشاشات"
   },
   "DisplayRestore_Help": {
-    "tr": "Bir ekran takılıp çıkarıldığında, kapatıldığında veya bilgisayar uykudan uyandığında pencereler, aynı ekranlar son bağlı olduğundaki yerlerine döner. Yerler yalnızca Dockhaven açıkken hatırlanır. Yönetici olarak çalışan programların pencereleri taşınmaz.",
-    "en": "After you plug in or unplug a display, switch one off or wake the PC, windows go back to where they were the last time the same displays were connected. The places are remembered only while Dockhaven runs. Windows of programs that run as administrator are not moved.",
-    "ar": "بعد توصيل شاشة أو فصلها أو إيقاف تشغيلها أو إيقاظ الحاسوب من السكون، تعود النوافذ إلى حيث كانت آخر مرة كانت فيها الشاشات نفسها متصلة. لا يتذكر Dockhaven الأماكن إلا أثناء تشغيله. ولا تُنقل نوافذ البرامج التي تعمل بصلاحيات المسؤول."
+    "tr": "Bir ekran takılıp çıkarıldığında, kapatıldığında veya bilgisayar uykudan uyandığında pencereler, aynı ekranlar son bağlı olduğundaki yerlerine döner. Yerler yalnızca Dockhaven açıkken hatırlanır. Yönetici olarak çalışan programların pencereleri taşınmaz. Tam o sırada Win+ok tuşlarıyla veya büyütme düğmesiyle taşıdığınız bir pencere yine de geri konabilir.",
+    "en": "After you plug in or unplug a display, switch one off or wake the PC, windows go back to where they were the last time the same displays were connected. The places are remembered only while Dockhaven runs. Windows of programs that run as administrator are not moved. A window you move right then with Win+arrow or its maximize button may still be put back.",
+    "ar": "بعد توصيل شاشة أو فصلها أو إيقاف تشغيلها أو إيقاظ الحاسوب من السكون، تعود النوافذ إلى حيث كانت آخر مرة كانت فيها الشاشات نفسها متصلة. لا يتذكر Dockhaven الأماكن إلا أثناء تشغيله. ولا تُنقل نوافذ البرامج التي تعمل بصلاحيات المسؤول. وقد تُعاد مع ذلك نافذة تنقلها في تلك اللحظات بمفتاحي Win والسهم أو بزر التكبير."
   }
 }

@@ -196,6 +196,7 @@ internal sealed class WindowCommandRunner(IWindowSystem windows, WindowMover mov
         var found = _moved.Remove(known, out var run);
         if (found && run.Before.Maximized)
         {
+            mover.MovedByPerson(window); // also when it is there already
             if (windows.Place(window) is { } here && Same(here, run.Before)) return;
             // Windows leaves a maximized window on the display it is on, so it is restored first.
             if (maximized) windows.Unmaximize(window);
@@ -218,7 +219,10 @@ internal sealed class WindowCommandRunner(IWindowSystem windows, WindowMover mov
         {
             if (windows.Place(window) is { } before && windows.Rects(window) is { } rects
                 && windows.PutBack(window, before with { Maximized = true }))
+            {
+                mover.MovedByPerson(window);
                 Remember(window, known, before, rects.Frame);
+            }
         });
         if (front != 0) windows.Activate(front); // each window that is maximized comes to the front
     }

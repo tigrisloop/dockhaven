@@ -90,6 +90,12 @@ internal sealed class WindowMover
         Load();
     }
 
+    /// <summary>The person had a window moved: a window command or a workspace.</summary>
+    internal event Action<nint>? ByPerson;
+    internal void MovedByPerson(nint window) => ByPerson?.Invoke(window);
+    /// <summary>For what moves a window without the mover. With no mover yet, nobody listens.</summary>
+    internal static void SharedMovedByPerson(nint window) => _shared?.MovedByPerson(window);
+
     /// <summary>Owns the window until <see cref="Release"/>: lower sources do not move it.</summary>
     internal void Hold(nint window, MoveSource source)
     {
@@ -115,6 +121,7 @@ internal sealed class WindowMover
         if (Owned(id, source) || source != MoveSource.User && traits.HasFlag(WindowTraits.Dragged))
             return MoveResult.Outranked;
         if ((traits & LeftAlone) != 0) return MoveResult.Skipped;
+        if (source == MoveSource.User) MovedByPerson(window); // also when it is there already
         if (_windows.Rects(window) is not { } now) return MoveResult.Failed;
         var maximized = traits.HasFlag(WindowTraits.Maximized);
         if (!maximized && Near(now.Frame, visible)) return MoveResult.Moved;

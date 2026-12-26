@@ -48,12 +48,13 @@ seconds before a step that changes the displays; after it, wait up to ten second
 | W4 | Press Win+P and choose **PC screen only**, wait, then **Extend**. With a projector, do the same with it. | Everything as before. |
 | W5 | Switch the other monitor off with its button for a minute, then on. | Everything as before. Some monitors do not tell Windows that they are off: then nothing moves at all. |
 | W6 | Pull the cable and put it back within a second or two. | Everything as before. |
-| W7 | Plug in, and at once drag one window yourself. | It stays where you put it; the others return. |
+| W7 | Plug in, and at once drag one window yourself. Repeat with a window command of Dockhaven or a saved workspace. | It stays where you put it; the others return. Win+arrow and a window's maximize button are not noticed in those first seconds: such a window may still be put back. |
 | W8 | Change the scaling or the resolution of a display (Windows Settings, System, Display), then change it back. | Everything as before. |
 | W9 | Turn a monitor to portrait (Display orientation), then back. | Everything as before. |
 | W10 | Repeat W1 with a window on a second virtual desktop, then switch to that desktop. | The window returns when you switch to its desktop. |
 | W11 | Open a saved workspace, wait, then repeat W1. | The workspace's windows return to their places. |
 | W12 | Repeat W1, then close Dockhaven from its menu. | The windows stay where they are. |
+| W14 | Close a program to the tray while the other display is unplugged, plug it in, then open the program from the tray. | Its window returns to where it was with both displays. |
 | W13 | Switch the setting off and repeat W1. | As before this feature: windows are not arranged per set of displays. |
 
 Also report: two monitors of the same model, any window that moved twice or ended on the wrong display, programs that

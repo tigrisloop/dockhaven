@@ -97,10 +97,13 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
 
     private const WindowTraits NotRemembered = WindowTraits.Hidden | WindowTraits.Cloaked | WindowTraits.FullScreen
         | WindowTraits.Elevated | WindowTraits.Hung | WindowTraits.Parked | WindowTraits.Dragged | WindowTraits.Own;
-    /// <summary>On another virtual desktop, or not answering: tried again later, and not read until then.</summary>
-    private const WindowTraits Passing = WindowTraits.Cloaked | WindowTraits.Hung;
+    /// <summary>On another virtual desktop, closed to the tray or not answering: tried again later, and not read until then.</summary>
+    private const WindowTraits Passing = WindowTraits.Hidden | WindowTraits.Cloaked | WindowTraits.Hung;
+    /// <summary>Every resolution and remote session is a setup of its own: only the ones used last are kept.</summary>
+    private const int Setups = 16;
 
     private readonly Dictionary<string, Dictionary<WindowId, WindowPlace>> _saved = [];
+    private readonly List<string> _used = []; // the keys of the setups, the one used last at the end
     private readonly HashSet<WindowId> _owed = [], _byHand = [];
     private readonly Queue<nint> _queue = [];
     private List<(WindowId Id, WindowPlace Place)>? _reading;
@@ -108,9 +111,12 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
     private string _current = "", _told = "";
     private bool _changing, _restoring, _dirty;
 
+    internal (int Setups, int Places) Kept => (_saved.Count, _saved.Values.Sum(places => places.Count));
+
     internal void Start()
     {
         _current = setup().Key;
+        mover.ByPerson += PersonMoved; // a window command or a workspace
         Touched();
     }
 
@@ -135,14 +141,13 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
         Arm();
     }
 
-    /// <summary>The person has moved or sized a window: while a change settles, that decides where it goes.</summary>
+    /// <summary>The person has moved or sized a window: it is owed no place any more, and while a change settles, that decides
+    /// where it goes.</summary>
     internal void PersonMoved(nint window)
     {
-        if (_changing && windows.Identify(window) is { } id)
-        {
-            _byHand.Add(id);
-            _owed.Remove(id);
-        }
+        if (windows.Identify(window) is not { } id) return;
+        _owed.Remove(id);
+        if (_changing) _byHand.Add(id);
     }
 
     /// <summary>A window left the dock's list: when it is closed, it is forgotten.</summary>
@@ -156,9 +161,11 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
 
     public void Dispose()
     {
+        mover.ByPerson -= PersonMoved;
         _timer?.Dispose();
         _timer = null;
         _saved.Clear();
+        _used.Clear();
         _owed.Clear();
         _byHand.Clear();
         _queue.Clear();
@@ -189,6 +196,7 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
         {
             if (!_saved.TryGetValue(now.Key, out var places)) _saved[now.Key] = places = [];
             foreach (var (id, place) in _reading) places[id] = place;
+            Use(now.Key);
             _reading = null;
         }
         foreach (var id in _owed.ToArray())
@@ -207,6 +215,16 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
         Arm();
     }
 
+    /// <summary>This setup is the one used last; with one too many, the one used longest ago goes.</summary>
+    private void Use(string key)
+    {
+        _used.Remove(key);
+        _used.Add(key);
+        if (_used.Count <= Setups) return;
+        _saved.Remove(_used[0]);
+        _used.RemoveAt(0);
+    }
+
     private void Settled(DisplaySetup now)
     {
         if (now.Key != _told)
@@ -216,6 +234,10 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
         }
         if (now.Displays.Count == 0) return; // every display off: the next change says more
         _current = now.Key;
+        Use(now.Key);
+        // A window closed while the dock did not list it (another virtual desktop, the tray) is dropped here.
+        foreach (var kept in _saved.Values)
+            foreach (var gone in kept.Keys.Where(id => windows.Identify((nint)id.Handle) != id).ToArray()) kept.Remove(gone);
         // Also the windows on other virtual desktops, which the dock does not list: they are owed their places.
         var remembered = _saved.TryGetValue(now.Key, out var places) ? places.Keys.Select(id => (nint)id.Handle) : [];
         foreach (var window in open().Union(remembered)) _queue.Enqueue(window);
