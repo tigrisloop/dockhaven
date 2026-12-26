@@ -13,5 +13,150 @@
     "tr": "Durduruldu.",
     "en": "Stopped.",
     "ar": "تم الإيقاف."
+  },
+  "MarsAction_translate": {
+    "tr": "Çevir",
+    "en": "Translate",
+    "ar": "ترجمة"
+  },
+  "MarsAction_explain": {
+    "tr": "Açıkla",
+    "en": "Explain",
+    "ar": "شرح"
+  },
+  "MarsAction_examples": {
+    "tr": "Örnekler",
+    "en": "Examples",
+    "ar": "أمثلة"
+  },
+  "MarsAction_synonyms": {
+    "tr": "Eş anlamlılar",
+    "en": "Synonyms",
+    "ar": "مرادفات"
+  },
+  "MarsAction_rewrite": {
+    "tr": "Yeniden yaz",
+    "en": "Rewrite",
+    "ar": "إعادة صياغة"
+  },
+  "MarsAction_summarize": {
+    "tr": "Özetle",
+    "en": "Summarize",
+    "ar": "تلخيص"
+  },
+  "MarsAction_fix": {
+    "tr": "Düzelt",
+    "en": "Fix",
+    "ar": "تصحيح"
+  },
+  "MarsAction_simplify": {
+    "tr": "Sadeleştir",
+    "en": "Simplify",
+    "ar": "تبسيط"
+  },
+  "MarsShortcut": {
+    "tr": "Mars’ı aç",
+    "en": "Open Mars",
+    "ar": "فتح Mars"
+  },
+  "MarsCopyKey": {
+    "tr": "Mars: yanıtı kopyala",
+    "en": "Mars: copy the answer",
+    "ar": "Mars: نسخ الإجابة"
+  },
+  "MarsReplaceKey": {
+    "tr": "Mars: seçimi değiştir",
+    "en": "Mars: replace the selection",
+    "ar": "Mars: استبدال التحديد"
+  },
+  "MarsFollowUpKey": {
+    "tr": "Mars: ek soru sor",
+    "en": "Mars: follow-up question",
+    "ar": "Mars: سؤال متابعة"
+  },
+  "MarsCopy": {
+    "tr": "Kopyala",
+    "en": "Copy",
+    "ar": "نسخ"
+  },
+  "MarsReplace": {
+    "tr": "Seçimi değiştir",
+    "en": "Replace selection",
+    "ar": "استبدال التحديد"
+  },
+  "MarsFollowUp": {
+    "tr": "Ek soru",
+    "en": "Follow-up",
+    "ar": "متابعة"
+  },
+  "MarsStop": {
+    "tr": "Durdur",
+    "en": "Stop",
+    "ar": "إيقاف"
+  },
+  "MarsCopied": {
+    "tr": "Kopyalandı.",
+    "en": "Copied.",
+    "ar": "تم النسخ."
+  },
+  "MarsCopyFailed": {
+    "tr": "Pano meşgul. Tekrar deneyin.",
+    "en": "The clipboard is in use. Try again.",
+    "ar": "الحافظة مشغولة. حاول مرة أخرى."
+  },
+  "MarsDone": {
+    "tr": "Yanıt hazır.",
+    "en": "The answer is ready.",
+    "ar": "الإجابة جاهزة."
+  },
+  "MarsGoesTo": {
+    "tr": "{0} adresine gönderilir. Metin bu bilgisayardan çıkar.",
+    "en": "Goes to {0}. The text leaves this PC.",
+    "ar": "يُرسل إلى {0}. يغادر النص هذا الحاسوب."
+  },
+  "MarsStaysHere": {
+    "tr": "Bu bilgisayarda kalır: {0}.",
+    "en": "Stays on this PC: {0}.",
+    "ar": "يبقى على هذا الحاسوب: {0}."
+  },
+  "MarsSelected": {
+    "tr": "Seçilen metin",
+    "en": "Selected text",
+    "ar": "النص المحدد"
+  },
+  "MarsClipped": {
+    "tr": "Uzun seçimin yalnızca ilk bölümü kullanıldı, bu yüzden değiştirilemez.",
+    "en": "Only the first part of a long selection is used, so it cannot be replaced.",
+    "ar": "استُخدم الجزء الأول فقط من تحديد طويل، لذلك لا يمكن استبداله."
+  },
+  "MarsNothing": {
+    "tr": "Seçili bir şey yok. Bir metin seçip kısayola yeniden basın.",
+    "en": "Nothing is selected. Select some text, then press the shortcut again.",
+    "ar": "لا يوجد نص محدد. حدّد نصًا ثم اضغط الاختصار مرة أخرى."
+  },
+  "MarsElevated": {
+    "tr": "Öndeki pencere yönetici olarak çalışıyor; Windows, Mars’ın ondan kopyalamasına izin vermiyor.",
+    "en": "The window in front runs as administrator, so Windows does not let Mars copy from it.",
+    "ar": "النافذة الأمامية تعمل بصلاحيات المسؤول، لذلك لا يسمح Windows لـ Mars بالنسخ منها."
+  },
+  "MarsPasswordField": {
+    "tr": "Mars parola kutusunu hiçbir zaman okumaz.",
+    "en": "Mars never reads a password box.",
+    "ar": "لا يقرأ Mars مربع كلمة المرور أبدًا."
+  },
+  "MarsReplaceFailed": {
+    "tr": "Seçim değiştirilemedi. Kopyala’yı kullanıp kendiniz yapıştırın.",
+    "en": "The selection could not be replaced. Use Copy and paste it yourself.",
+    "ar": "تعذّر استبدال التحديد. استخدم «نسخ» والصقه بنفسك."
+  },
+  "MarsTimeout": {
+    "tr": "Zamanında yanıt gelmedi.",
+    "en": "No answer came in time.",
+    "ar": "لم يصل رد في الوقت المناسب."
+  },
+  "MarsLinkRefused": {
+    "tr": "Bağlantı açılmadı: güvenli ve herkese açık bir https adresi değil.",
+    "en": "This link was not opened: it is not a safe public https address.",
+    "ar": "لم يُفتح الرابط: ليس عنوان https عامًا وآمنًا."
   }
 }

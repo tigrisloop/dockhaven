@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using Dockhaven.Models;
 
@@ -21,6 +21,12 @@ internal static class Mars
     internal static bool IsProvider(string? provider) => Providers.Contains(provider);
 
     internal static bool RunsHere(string provider) => provider is Ollama or LmStudio;
+
+    /// <summary>The provider's own name, the same in every language.</summary>
+    internal static string Name(string provider) => provider switch
+    {
+        Ollama => "Ollama", LmStudio => "LM Studio", OpenAi => "OpenAI", Anthropic => "Anthropic", Gemini => "Gemini", _ => ""
+    };
 
     /// <summary>
     /// Where the text goes, or null when Mars is off or the saved address is not safe. Anthropic and Gemini have one address.
