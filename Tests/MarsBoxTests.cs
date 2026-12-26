@@ -397,10 +397,9 @@ public sealed class MarsBoxTests
         var stand = new Stand { FromScreen = true };
         var view = stand.Sent();
 
-        view.Press("marsreplace");
-
         Assert.Equal(Visibility.Collapsed, view.ReplaceButton.Visibility);
         Assert.False(view.ReplaceButton.IsEnabled);
+        view.Press("marsreplace");
         Assert.Empty(stand.Replaced);
         Assert.True(view.CopyButton.IsEnabled);
     });
