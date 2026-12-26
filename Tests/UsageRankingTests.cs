@@ -77,14 +77,130 @@ public sealed class UsageRankingTests : IDisposable
         AppUsage.Record("an.app");
         AppUsage.Record("action:often");
         AppUsage.Record("action:often");
-        for (var i = 0; i < AppUsage.MaxOther + 20; i++) AppUsage.Record("file:" + i);
+        for (var i = 0; i < AppUsage.MaxOther; i++) AppUsage.Record("file:" + i);
 
         var scores = AppUsage.Scores();
 
         Assert.Equal(AppUsage.MaxOther, scores.Keys.Count(k => k.StartsWith("file:") || k.StartsWith("action:")));
         Assert.True(scores.ContainsKey("an.app"));
         Assert.True(scores.ContainsKey("action:often"));
-        Assert.True(scores.ContainsKey("file:" + (AppUsage.MaxOther + 19))); // the newest is never the one dropped
+        Assert.False(scores.ContainsKey("file:0")); // the oldest of the least used
+        Assert.True(scores.ContainsKey("file:" + (AppUsage.MaxOther - 1))); // the newest is never the one dropped
+    }
+
+    [Theory]
+    [InlineData("{ cut off")]
+    [InlineData("null")]
+    public void ADamagedFileIsCopiedBeforeItIsReplaced(string damaged)
+    {
+        File.WriteAllText(AppUsage.FilePath(), damaged);
+
+        AppUsage.Record("file:a");
+
+        Assert.Equal(damaged, File.ReadAllText(AppUsage.FilePath() + ".bad"));
+        Assert.Equal(2, AppUsage.Scores()["file:a"]);
+        Assert.False(File.Exists(AppUsage.FilePath() + ".tmp"));
+    }
+
+    [Fact]
+    public void AFileThatCannotBeReadIsNotSavedOver()
+    {
+        const string saved = """{"file:old":5}""";
+        File.WriteAllText(AppUsage.FilePath(), saved);
+
+        // Another program that lets others write but not read: the read fails, a write would go through.
+        using (new FileStream(AppUsage.FilePath(), FileMode.Open, FileAccess.Read, FileShare.Write))
+            AppUsage.Record("file:a");
+        AppUsage.Record("file:b"); // still not: it is held until Dockhaven starts again
+
+        Assert.Equal(saved, File.ReadAllText(AppUsage.FilePath()));
+    }
+
+    [Fact]
+    public void ClearAlsoRemovesTheCopiesAndTheLeftovers()
+    {
+        foreach (var end in new[] { "", ".bad", ".0A1B2C3D.bad", ".tmp" }) File.WriteAllText(AppUsage.FilePath() + end, "{}");
+        var other = Path.Combine(_folder, "launchpad.json.bad");
+        File.WriteAllText(other, "{}");
+
+        Assert.True(AppUsage.Clear());
+
+        Assert.Equal([other], Directory.GetFiles(_folder));
+    }
+
+    [Fact]
+    public void TwoNewEntriesStayInAFullListAndOldCountsFade()
+    {
+        var full = Enumerable.Range(0, AppUsage.MaxOther).ToDictionary(i => "file:old" + i, _ => 2);
+        full["an.app"] = 2;
+        File.WriteAllText(AppUsage.FilePath(), System.Text.Json.JsonSerializer.Serialize(full));
+
+        for (var day = 0; day < 3; day++)
+        {
+            AppUsage.Record("workspace:new");
+            AppUsage.Record("file:new");
+        }
+
+        var scores = AppUsage.Scores();
+        Assert.Equal(6, scores["workspace:new"]);
+        Assert.Equal(6, scores["file:new"]);
+        Assert.Equal(4, scores["an.app"]);
+        Assert.Equal(AppUsage.MaxOther, scores.Keys.Count(k => k.StartsWith("file:") || k.StartsWith("workspace:")));
+    }
+
+    [Fact]
+    public async Task AnExactFileNameComesBeforeAUsedLongerOne()
+    {
+        SearchWidget.Entry File(string name) => new(name, @"C:\qzx-test\" + name, false);
+
+        var shown = await Shown("qzx", [], [File("qzxbook"), File("qzx")], Scores((@"file:C:\qzx-test\qzxbook", 9)));
+
+        Assert.Equal([@"file:C:\qzx-test\qzx", @"file:C:\qzx-test\qzxbook", "web"], shown);
+    }
+
+    [Theory]
+    [InlineData(0, "qzx b", "qzx b")] // not moved: the new order, and its first row
+    [InlineData(1, "qzx b", "qzx a")] // moved down: the rows and the choice stay
+    public void CountsThatArriveLateDoNotMoveAChosenStartRow(int chosen, string selected, string first) =>
+        OnDispatcher(() =>
+        {
+            AppUsage.WindowsCounts = () => [("b", 9)];
+            var favorites = new[] { new StartMenuWindow.Entry("qzx a", () => { }, "a"), new StartMenuWindow.Entry("qzx b", () => { }, "b") };
+            var window = (StartMenuWindow)Activator.CreateInstance(typeof(StartMenuWindow),
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance, null,
+                [new Grid(), Edge.Bottom, new DockSettings(), favorites, null, null], null)!;
+            window.Search.Text = "qzx";
+            window.Results.SelectedIndex = chosen;
+
+            QuickSearchHarness.Pump(() => QuickSearchHarness.Field<IReadOnlyDictionary<string, double>>(window, "_scores").Count > 0);
+
+            Assert.Equal(selected, ((StartMenuWindow.Entry)window.Results.SelectedItem).Name);
+            Assert.Equal(first, ((StartMenuWindow.Entry)window.Results.Items[0]!).Name);
+        });
+
+    [Fact]
+    public void TheAppScreenReadsTheCountsOncePerOpening() => OnDispatcher(() =>
+    {
+        var window = (AppGridWindow)Activator.CreateInstance(typeof(AppGridWindow), nonPublic: true)!;
+
+        // What happens when the refreshed list of apps differs from the cached one.
+        typeof(AppGridWindow).GetMethod("Load", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .Invoke(window, [new List<InstalledApp> { App("qzx") }]);
+
+        Assert.Equal(1, _windowsReads);
+    });
+
+    /// <summary>A window that is built but never shown, on a thread with its own message loop (see QuickSearchHarness).</summary>
+    private static void OnDispatcher(Action body)
+    {
+        Sta.Run(() => TestApplication.Ensure());
+        Sta.Run(() =>
+        {
+            var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+            SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(dispatcher));
+            try { body(); }
+            finally { dispatcher.InvokeShutdown(); }
+        });
     }
 
     [Fact]
