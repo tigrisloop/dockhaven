@@ -24,7 +24,7 @@ internal static class FancyZones
     {
         try
         {
-            return File.ReadAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            return File.ReadAllText(Path.Combine(DataFolder.LocalAppData,
                 "Microsoft", "PowerToys", "FancyZones", "settings.json"));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
