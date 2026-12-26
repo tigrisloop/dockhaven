@@ -1,0 +1,240 @@
+using System.Runtime.InteropServices;
+using System.Text;
+using Dockhaven.Services.Ai;
+
+namespace Dockhaven.Services;
+
+internal enum SelectionStatus { Text, Nothing, Elevated, Password, Busy }
+
+/// <summary>What was found. Clipped: only the start of a long selection is here, so it must not be replaced by an answer.</summary>
+internal sealed record Selection(SelectionStatus Status, string Text = "", bool Clipped = false);
+
+/// <summary>The part of the Windows clipboard that is used, so a test can stand in for it.</summary>
+internal interface IClipboardApi
+{
+    uint Sequence { get; }
+    bool Open();
+    void Close();
+    IReadOnlyList<uint> Formats();
+    string Name(uint format);
+    nint Get(uint format);
+    bool Empty();
+    bool Set(uint format, nint handle);
+}
+
+/// <summary>Everything reading a selection touches on this PC.</summary>
+internal interface ISelectionDesk : IDisposable
+{
+    nint ForegroundWindow();
+    bool IsElevated(nint window);
+    bool IsTerminal(nint window);
+    Task<(string Text, bool Password)> ReadByAutomationAsync();
+    bool IsKeyDown(int key);
+    bool SendCopy();
+    IClipboardApi Clipboard { get; }
+    Task DelayAsync(int milliseconds);
+}
+
+/// <summary>
+/// The text selected in the program in front. UI Automation is asked first and leaves the clipboard alone. Only when it gives
+/// nothing is Ctrl+C sent; the clipboard is saved before and put back after. The text is never logged and never kept.
+/// </summary>
+internal static class SelectionGrab
+{
+    private static readonly int[] Modifiers = [0x10, 0x11, 0x12, 0x5B, 0x5C]; // Shift, Ctrl, Alt, both Windows keys
+    private static readonly Selection Nothing = new(SelectionStatus.Nothing);
+    private static bool _busy, _copying;
+    private static uint _putBack;
+
+    /// <summary>True for a clipboard change made here, the program's copy or the putting back: the clipboard history leaves it out.</summary>
+    internal static bool OwnsClipboard(uint sequence) => _copying || sequence != 0 && sequence == _putBack;
+
+    /// <summary>Call on the window thread. <paramref name="triggerKey"/> is the hotkey's own key: Ctrl+C waits until it is up.</summary>
+    internal static async Task<Selection> GrabAsync(int triggerKey, ISelectionDesk desk)
+    {
+        if (_busy) return new(SelectionStatus.Busy); // a second grab would save the first one's copy as the clipboard
+        _busy = true;
+        try
+        {
+            var window = desk.ForegroundWindow();
+            // Windows drops keys sent into a window with more rights, without an error.
+            if (desk.IsElevated(window)) return new(SelectionStatus.Elevated);
+            var (text, password) = await desk.ReadByAutomationAsync();
+            if (password) return new(SelectionStatus.Password);
+            if (!string.IsNullOrWhiteSpace(text)) return Cut(text);
+            // In a terminal, Ctrl+C with nothing selected stops the program that runs there.
+            return desk.IsTerminal(window) ? Nothing : await CopyAsync(window, triggerKey, desk);
+        }
+        finally { _busy = false; }
+    }
+
+    private static async Task<Selection> CopyAsync(nint window, int triggerKey, ISelectionDesk desk)
+    {
+        // With the hotkey still down the program would get Ctrl+Alt+C, or worse.
+        int[] keys = [.. Modifiers, triggerKey];
+        if (!await UntilAsync(desk, 100, () => !keys.Any(desk.IsKeyDown)) || desk.ForegroundWindow() != window) return Nothing;
+
+        var clipboard = desk.Clipboard;
+        List<ClipboardCopy.Item>? saved = null;
+        if (!await UntilAsync(desk, 10, () => (saved = ClipboardCopy.Save(clipboard)) is not null)) return Nothing; // what cannot be saved is not written over
+
+        var before = clipboard.Sequence;
+        _copying = true;
+        try
+        {
+            // An unchanged number means the program copied nothing: nothing is selected.
+            if (!desk.SendCopy() || !await UntilAsync(desk, 50, () => clipboard.Sequence != before)) return Nothing;
+            string? copied = null;
+            for (var i = 0; i < 25 && copied is null; i++)
+            {
+                // A program may write in several steps: read once the number holds still.
+                var seen = clipboard.Sequence;
+                await desk.DelayAsync(30);
+                if (clipboard.Sequence == seen) copied = ClipboardCopy.Text(clipboard, AskAi.MaxContextChars + 2);
+            }
+            return string.IsNullOrWhiteSpace(copied) ? Nothing : Cut(copied);
+        }
+        finally
+        {
+            if (clipboard.Sequence != before)
+            {
+                await UntilAsync(desk, 50, () => ClipboardCopy.Restore(clipboard, saved!));
+                _putBack = clipboard.Sequence;
+            }
+            _copying = false;
+        }
+    }
+
+    private static Selection Cut(string text)
+    {
+        var most = AskAi.MaxContextChars;
+        if (text.Length <= most) return new(SelectionStatus.Text, text);
+        if (char.IsHighSurrogate(text[most - 1])) most--;
+        return new(SelectionStatus.Text, text[..most], true);
+    }
+
+    /// <summary>Tries now and then every 20 ms, <paramref name="tries"/> times more.</summary>
+    private static async Task<bool> UntilAsync(ISelectionDesk desk, int tries, Func<bool> done)
+    {
+        for (var i = 0; ; i++)
+        {
+            if (done()) return true;
+            if (i == tries) return false;
+            await desk.DelayAsync(20);
+        }
+    }
+}
+
+/// <summary>
+/// Saves and puts back every format of the clipboard that is a block of memory, and the drawing format. The two marks that keep
+/// private items out of clipboard histories go back first: when one cannot be set, nothing private is left without it.
+/// </summary>
+internal static class ClipboardCopy
+{
+    internal readonly record struct Item(uint Format, byte[] Bytes, bool Mark);
+
+    private const uint Bitmap = 2, MetafilePicture = 3, Palette = 9, UnicodeText = 13, EnhancedMetafile = 14;
+    private static readonly string[] Marks = ["ExcludeClipboardContentFromMonitorProcessing", "CanIncludeInClipboardHistory", "CanUploadToCloudClipboard"];
+
+    /// <summary>Null when the clipboard cannot be opened.</summary>
+    internal static List<Item>? Save(IClipboardApi clipboard)
+    {
+        if (!clipboard.Open()) return null;
+        try
+        {
+            var saved = new List<Item>();
+            foreach (var format in clipboard.Formats())
+            {
+                // Not memory blocks: Windows makes the bitmap and the old metafile again from their newer forms; the owner,
+                // private and GDI ranges hold handles only the program that put them there understands.
+                if (format is Bitmap or MetafilePicture or Palette or (>= 0x80 and <= 0x8F) or (>= 0x200 and <= 0x3FF)) continue;
+                var name = format >= 0xC000 ? clipboard.Name(format) : "";
+                // OLE's own bookkeeping names a window of the program that copied; put back it would point nowhere.
+                if (name is "DataObject" or "Ole Private Data") continue;
+                var mark = Marks.Contains(name);
+                var handle = clipboard.Get(format);
+                var bytes = format == EnhancedMetafile ? Drawing(handle) : Memory(handle, Array.MaxLength);
+                if (bytes is null && mark) bytes = new byte[4]; // a mark that cannot be read means "keep it out": zero
+                if (bytes is not null) saved.Add(new(format, bytes, mark));
+            }
+            return saved;
+        }
+        finally { clipboard.Close(); }
+    }
+
+    internal static bool Restore(IClipboardApi clipboard, List<Item> saved)
+    {
+        if (!clipboard.Open()) return false;
+        try
+        {
+            if (!clipboard.Empty()) return false;
+            foreach (var item in saved.OrderByDescending(s => s.Mark))
+            {
+                var drawing = item.Format == EnhancedMetafile;
+                var handle = drawing ? SetEnhMetaFileBits((uint)item.Bytes.Length, item.Bytes) : Alloc(item.Bytes);
+                if (handle != 0 && clipboard.Set(item.Format, handle)) continue; // the clipboard owns the handle now
+                if (handle != 0) { if (drawing) DeleteEnhMetaFile(handle); else GlobalFree(handle); }
+                if (!item.Mark) continue;
+                clipboard.Empty();
+                return false;
+            }
+            return true;
+        }
+        finally { clipboard.Close(); }
+    }
+
+    /// <summary>The copied text, at most <paramref name="most"/> characters, or null when there is none to read now.</summary>
+    internal static string? Text(IClipboardApi clipboard, int most)
+    {
+        if (!clipboard.Open()) return null;
+        try
+        {
+            return Memory(clipboard.Get(UnicodeText), most * 2) is { } bytes ? Encoding.Unicode.GetString(bytes).Split('\0')[0] : null;
+        }
+        finally { clipboard.Close(); }
+    }
+
+    private static byte[]? Memory(nint handle, int most)
+    {
+        if (handle == 0) return null;
+        var size = (ulong)GlobalSize(handle);
+        var at = GlobalLock(handle);
+        if (at == 0) return null;
+        try
+        {
+            var bytes = new byte[(int)Math.Min(size, (ulong)most)];
+            Marshal.Copy(at, bytes, 0, bytes.Length);
+            return bytes;
+        }
+        finally { GlobalUnlock(handle); }
+    }
+
+    private static nint Alloc(byte[] bytes)
+    {
+        const uint Moveable = 2; // the clipboard takes moveable memory only
+        var handle = GlobalAlloc(Moveable, (nuint)Math.Max(1, bytes.Length));
+        if (handle == 0) return 0;
+        var at = GlobalLock(handle);
+        if (at == 0) { GlobalFree(handle); return 0; }
+        Marshal.Copy(bytes, 0, at, bytes.Length);
+        GlobalUnlock(handle);
+        return handle;
+    }
+
+    private static byte[]? Drawing(nint metafile)
+    {
+        var size = metafile == 0 ? 0 : GetEnhMetaFileBits(metafile, 0, null);
+        if (size == 0) return null;
+        var bytes = new byte[size];
+        return GetEnhMetaFileBits(metafile, size, bytes) == size ? bytes : null;
+    }
+
+    [DllImport("kernel32.dll")] private static extern nint GlobalAlloc(uint flags, nuint bytes);
+    [DllImport("kernel32.dll")] private static extern nint GlobalFree(nint handle);
+    [DllImport("kernel32.dll")] private static extern nint GlobalLock(nint handle);
+    [DllImport("kernel32.dll")] private static extern bool GlobalUnlock(nint handle);
+    [DllImport("kernel32.dll")] private static extern nuint GlobalSize(nint handle);
+    [DllImport("gdi32.dll")] private static extern uint GetEnhMetaFileBits(nint metafile, uint size, byte[]? bits);
+    [DllImport("gdi32.dll")] private static extern nint SetEnhMetaFileBits(uint size, byte[] bits);
+    [DllImport("gdi32.dll")] private static extern bool DeleteEnhMetaFile(nint metafile);
+}
