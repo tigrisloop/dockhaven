@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using Dockhaven.Services;
 using Xunit;
@@ -270,4 +270,32 @@ public sealed class WindowCommandsTests
         Assert.Equal([1], desk.Minimized);
         Assert.Equal(("WindowCommands_SomeElevated", 1), Assert.Single(desk.Notes));
     }
+
+    // ---- Quick Search ----
+
+    private static List<WindowCommandId> Found(string query) => new WindowCommandSource().Find(query, default)
+        .Cast<WindowResult>().Select(result => result.Command.Id).ToList();
+
+    [Fact]
+    public void QuickSearchFindsACommandByItsWordsInEveryBuiltInLanguage()
+    {
+        Assert.Equal([WindowCommandId.LeftHalf], Found("left half"));
+        Assert.Equal([WindowCommandId.RightHalf], Found("sağ yarı"));
+        Assert.Equal([WindowCommandId.Centre], Found("توسيط"));
+        Assert.Equal([WindowCommandId.NextDisplay], Found("next monitor"));
+        Assert.Equal(3, Found("third").Count); // the best three
+        Assert.Empty(Found("x"));
+        Assert.Empty(Found("qzx"));
+    }
+
+    [Fact]
+    public void EveryCommandHasItsOwnEntry() =>
+        Assert.Equal(Enum.GetValues<WindowCommandId>().Order(), WindowCommands.All.Select(command => command.Id).Order());
+
+    [Theory]
+    [InlineData("Progman")]
+    [InlineData("WorkerW")]
+    [InlineData("Shell_TrayWnd")]
+    [InlineData("Shell_SecondaryTrayWnd")]
+    public void TheDesktopAndTheTaskbarAreNeverTheWindowOfACommand(string windowClass) => Assert.True(WindowCommands.IsShell(windowClass));
 }

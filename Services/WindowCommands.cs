@@ -1,11 +1,90 @@
+using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows;
+using Dockhaven.Widgets;
 
 namespace Dockhaven.Services;
 
 internal enum WindowCommandId { LeftHalf, RightHalf, FirstThird, MiddleThird, LastThird, Centre, AlmostMaximize, NextDisplay, Restore, MaximizeAll, MinimizeOthers }
 
+/// <summary>One window command: its names come from <see cref="UiText"/>, the words Quick Search also finds it by are written here.</summary>
+internal sealed record WindowCommand(WindowCommandId Id, string Aliases)
+{
+    internal string Name => UiText.Get("WindowCommands_" + Id);
+    /// <summary>The id of its row in the shortcut table.</summary>
+    internal string ShortcutId => "window" + Id;
+    /// <summary>What Quick Search counts its use under.</summary>
+    internal string UsageKey => "command:window." + Id;
+}
+
+/// <summary>
+/// Puts the window in front on a half or a third of its display, in the middle, on the next display and back, and maximizes or
+/// minimizes the others. This list is its own: the Start menu shows everything in <see cref="WindowsCommands.All"/>.
+/// </summary>
 internal static class WindowCommands
 {
+    internal static readonly WindowCommand[] All =
+    [
+        new(WindowCommandId.LeftHalf, "left half|snap left|tile left|sol yarı|sola yasla|النصف الأيسر"),
+        new(WindowCommandId.RightHalf, "right half|snap right|tile right|sağ yarı|sağa yasla|النصف الأيمن"),
+        new(WindowCommandId.FirstThird, "first third|left third|top third|ilk üçte bir|sol üçte bir|الثلث الأول"),
+        new(WindowCommandId.MiddleThird, "middle third|centre third|center third|orta üçte bir|الثلث الأوسط"),
+        new(WindowCommandId.LastThird, "last third|right third|bottom third|son üçte bir|sağ üçte bir|الثلث الأخير"),
+        new(WindowCommandId.Centre, "centre window|center window|pencereyi ortala|توسيط النافذة"),
+        new(WindowCommandId.AlmostMaximize, "almost maximize|almost maximise|neredeyse tam ekran|تكبير شبه كامل"),
+        new(WindowCommandId.NextDisplay, "next display|next monitor|other screen|sonraki ekran|الشاشة التالية"),
+        new(WindowCommandId.Restore, "restore window|unsnap|pencereyi geri yükle|استعادة النافذة"),
+        new(WindowCommandId.MaximizeAll, "maximize all|maximise all|tümünü büyüt|تكبير الكل"),
+        new(WindowCommandId.MinimizeOthers, "minimize others|minimise others|hide others|diğerlerini küçült|تصغير البقية")
+    ];
+
+    internal static IEnumerable<(WindowCommand Command, string Title, int Rank)> Find(string query, CompareInfo compare)
+    {
+        if (query.Length < 2 || !query.Any(char.IsLetterOrDigit)) yield break;
+        foreach (var command in All)
+        {
+            var title = command.Name;
+            var rank = SettingsCatalog.RankName(title, command.Aliases, query, compare);
+            if (rank != int.MaxValue) yield return (command, title, rank);
+        }
+    }
+
+    private static WindowCommandRunner? _runner;
+
+    /// <summary>Runs a command on a window from <see cref="Target"/>. On the interface thread, like the mover.</summary>
+    internal static void Run(WindowCommandId id, nint window) => (_runner ??= new(new NativeWindows(), WindowMover.Shared, OpenWindows,
+        handle => GetWindowLong(handle, -16 /* GWL_STYLE */), handle => ShowWindowAsync(handle, 7 /* SW_SHOWMINNOACTIVE */),
+        (key, count) => Ui.ShowHud("IconLayout", UiText.Format(key, count)))).Run(id, window);
+
+    private static IReadOnlyList<nint> OpenWindows() => Application.Current is App app
+        ? [.. (app.FeatureDock?.OpenWindows ?? app.Tracker?.Snapshot ?? []).Select(window => window.Handle)] : [];
+
+    /// <summary>
+    /// The window a command is meant for: the one in front, never one of Dockhaven's own and never the desktop or the taskbar; 0
+    /// when there is none. Ask before anything of ours comes to the front.
+    /// </summary>
+    internal static nint Target()
+    {
+        var window = NativeWindowTracker.GetForegroundApplicationWindow();
+        // Some programs own their windows by one that is never shown: the window that is on the screen is meant.
+        if (window != 0 && !IsWindowVisible(window)) window = GetAncestor(GetForegroundWindow(), 2 /* GA_ROOT */);
+        var name = new StringBuilder(64);
+        return window == 0 || GetClassName(window, name, name.Capacity) == 0 || IsShell(name.ToString()) ? 0 : window;
+    }
+
+    /// <summary>The desktop, the taskbars and Windows' own panels (Start, Search) by their window class.</summary>
+    internal static bool IsShell(string windowClass) =>
+        windowClass is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "Windows.UI.Core.CoreWindow";
+
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindowVisible(nint window);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool ShowWindowAsync(nint window, int command);
+    [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern nint GetAncestor(nint window, uint flags);
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLong(nint window, int index);
+    [DllImport("user32.dll", EntryPoint = "GetClassNameW", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(nint window, StringBuilder name, int capacity);
+
     /// <summary>
     /// Where a sizing command puts the window on a display, from its work area alone: what the dock and the taskbar leave, in that
     /// display's own pixels, so its scale is already in it. The thirds follow the long side: from the left, or from the top on a
