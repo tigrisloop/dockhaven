@@ -113,6 +113,7 @@ internal sealed class MenuTarget : TestTarget
             0x0117 => "open " + Name(wParam),
             0x0111 => "command " + (wParam & 0xFFFF),
             0x0125 => "close " + Name(wParam),
+            0x0126 => "menu command " + Name(lParam) + " " + wParam,
             0x0212 => "exit loop",
             _ => null
         };
@@ -127,10 +128,57 @@ internal sealed class MenuTarget : TestTarget
     internal void Rename(nint menu, int position, int id, string text) =>
         Do(() => ModifyMenu(menu, (uint)position, 0x400 /* by position */, id, text));
 
+    /// <summary>A menu that names a picked entry by its place (MNS_NOTIFYBYPOS), not by its number.</summary>
+    internal void NotifyByPosition() => Do(() =>
+    {
+        var info = new MenuInfo { Size = Marshal.SizeOf<MenuInfo>(), Mask = 0x10 /* MIM_STYLE */, Style = 0x08000000 };
+        SetMenuInfo(Bar, ref info);
+    });
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MenuInfo
+    {
+        public int Size, Mask;
+        public uint Style, MaxHeight;
+        public nint Background;
+        public uint HelpId;
+        public nuint Data;
+    }
+
+    [DllImport("user32.dll")] private static extern bool SetMenuInfo(nint menu, ref MenuInfo info);
     [DllImport("user32.dll")] private static extern nint CreateMenu();
     [DllImport("user32.dll")] private static extern nint CreatePopupMenu();
     [DllImport("user32.dll", EntryPoint = "AppendMenuW", CharSet = CharSet.Unicode)] private static extern bool AppendMenu(nint menu, int flags, nint id, string? text);
     [DllImport("user32.dll", EntryPoint = "ModifyMenuW", CharSet = CharSet.Unicode)] private static extern bool ModifyMenu(nint menu, uint item, int flags, nint id, string text);
     [DllImport("user32.dll")] private static extern bool SetMenu(nint window, nint menu);
     [DllImport("user32.dll")] private static extern int GetMenuItemCount(nint menu);
+}
+
+/// <summary>A test window without a menu: two real buttons, one of them grayed. UI Automation sees it, nobody else does.</summary>
+internal sealed class ButtonTarget : TestTarget
+{
+    private nint _button;
+
+    internal ButtonTarget() : base(visible: true, build: target => ((ButtonTarget)target).Build()) { }
+
+    private void Build()
+    {
+        _button = Button("Alpha command", 1, 10, 0);
+        Button("Beta command", 2, 50, 0x08000000 /* WS_DISABLED */);
+    }
+
+    private nint Button(string text, nint id, int top, int style) =>
+        CreateWindowEx(0, "BUTTON", text, 0x50000000 /* child, visible */ | style, 10, top, 160, 30, Handle, id, 0, 0);
+
+    protected override void Heard(int message, nint wParam, nint lParam)
+    {
+        if (message == 0x0111 && lParam != 0) Log.Enqueue("clicked " + (wParam & 0xFFFF));
+    }
+
+    internal void Rename(string text) => Do(() => SetWindowText(_button, text));
+
+    [DllImport("user32.dll", EntryPoint = "CreateWindowExW", CharSet = CharSet.Unicode)]
+    private static extern nint CreateWindowEx(int extended, string type, string text, int style, int x, int y, int width, int height,
+        nint parent, nint menu, nint instance, nint state);
+    [DllImport("user32.dll", EntryPoint = "SetWindowTextW", CharSet = CharSet.Unicode)] private static extern bool SetWindowText(nint window, string text);
 }
