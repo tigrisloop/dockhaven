@@ -2135,5 +2135,15 @@
  "BatteryTipDell": "ডেল: BIOS বা Dell Optimizer-এ, প্রাথমিকভাবে AC ব্যবহার বা একটি কাস্টম চার্জ সীমা বেছে নিন।",
  "BatteryTipHp": "HP: BIOS-এ, ব্যাটারি হেলথ ম্যানেজারের অধীনে, আমার ব্যাটারি স্বাস্থ্যের সর্বোচ্চ ব্যবহার বেছে নিন।",
  "BatteryTipSurface": "সারফেস: সারফেস অ্যাপে, ব্যাটারি এবং চার্জিংয়ের অধীনে, 80% পর্যন্ত সীমা বেছে নিন (প্রতিটি মডেলে নয়)।",
- "BatteryTipOther": "আপনার ল্যাপটপ নির্মাতার অ্যাপে বা BIOS-এ ব্যাটারি চার্জের সীমা দেখুন।"
+ "BatteryTipOther": "আপনার ল্যাপটপ নির্মাতার অ্যাপে বা BIOS-এ ব্যাটারি চার্জের সীমা দেখুন।",
+ "DisplayModePcOnly": "শুধুমাত্র পিসি স্ক্রিন",
+ "DisplayModeDuplicate": "ডুপ্লিকেট",
+ "DisplayModeExtend": "প্রসারিত করুন",
+ "DisplayModeSecondOnly": "শুধুমাত্র দ্বিতীয় পর্দা",
+ "DisplayModeKeepTitle": "এই ডিসপ্লে সেটআপ রাখবেন?",
+ "DisplayModeCountdown": "নিজে থেকেই ফিরে যাচ্ছে। সেকেন্ড বাকি: {0}",
+ "DisplayModeKeep": "রাখা",
+ "DisplayModeGoBack": "ফিরে যান",
+ "DisplayModeFailed": "প্রদর্শন মোড পরিবর্তন করা যাবে না. কিছুই পরিবর্তন করা হয় নি.",
+ "DisplayModeBackFailed": "আগের ডিসপ্লে সেটআপ পুনরুদ্ধার করা যায়নি। Windows+P টিপুন।"
 }

@@ -2149,5 +2149,15 @@
  "BatteryTipDell": "Dell: în BIOS sau în Dell Optimizer, alegeți Primarily AC Use sau o limită de încărcare personalizată.",
  "BatteryTipHp": "HP: în BIOS, sub Battery Health Manager, alegeți Maximize my battery health.",
  "BatteryTipSurface": "Surface: în aplicația Surface, sub Baterie și încărcare, alegeți Limitare la 80% (nu pentru fiecare model).",
- "BatteryTipOther": "Căutați o limită de încărcare a bateriei în aplicația producătorului de laptop sau în BIOS."
+ "BatteryTipOther": "Căutați o limită de încărcare a bateriei în aplicația producătorului de laptop sau în BIOS.",
+ "DisplayModePcOnly": "Doar ecranul PC-ului",
+ "DisplayModeDuplicate": "Duplicat",
+ "DisplayModeExtend": "Extinde",
+ "DisplayModeSecondOnly": "Doar al doilea ecran",
+ "DisplayModeKeepTitle": "Păstrați această configurație de afișare?",
+ "DisplayModeCountdown": "Revenind de la sine. Secunde rămase: {0}",
+ "DisplayModeKeep": "Păstrează",
+ "DisplayModeGoBack": "Du-te înapoi",
+ "DisplayModeFailed": "Modul de afișare nu a putut fi schimbat. Nu s-a schimbat nimic.",
+ "DisplayModeBackFailed": "Configurația anterioară a afișajului nu a putut fi restabilită. Apăsați Windows+P."
 }

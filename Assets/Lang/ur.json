@@ -2136,5 +2136,15 @@
  "BatteryTipDell": "ڈیل: BIOS میں یا Dell Optimizer میں، بنیادی طور پر AC استعمال یا حسب ضرورت چارج کی حد کا انتخاب کریں۔",
  "BatteryTipHp": "HP: BIOS میں، بیٹری ہیلتھ مینیجر کے تحت، میری بیٹری کی صحت کو زیادہ سے زیادہ منتخب کریں۔",
  "BatteryTipSurface": "سطح: سرفیس ایپ میں، بیٹری اور چارجنگ کے تحت، 80% کی حد منتخب کریں (ہر ماڈل پر نہیں)۔",
- "BatteryTipOther": "اپنے لیپ ٹاپ بنانے والے کی ایپ یا BIOS میں بیٹری چارج کی حد تلاش کریں۔"
+ "BatteryTipOther": "اپنے لیپ ٹاپ بنانے والے کی ایپ یا BIOS میں بیٹری چارج کی حد تلاش کریں۔",
+ "DisplayModePcOnly": "صرف پی سی اسکرین",
+ "DisplayModeDuplicate": "نقل",
+ "DisplayModeExtend": "بڑھانا",
+ "DisplayModeSecondOnly": "صرف دوسری اسکرین",
+ "DisplayModeKeepTitle": "یہ ڈسپلے سیٹ اپ رکھیں؟",
+ "DisplayModeCountdown": "خود ہی واپس جانا۔ سیکنڈ باقی: {0}",
+ "DisplayModeKeep": "رکھو",
+ "DisplayModeGoBack": "واپس جاؤ",
+ "DisplayModeFailed": "ڈسپلے موڈ کو تبدیل نہیں کیا جا سکا۔ کچھ بھی نہیں بدلا تھا۔",
+ "DisplayModeBackFailed": "پچھلے ڈسپلے سیٹ اپ کو بحال نہیں کیا جا سکا۔ ونڈوز + پی دبائیں۔"
 }

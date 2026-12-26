@@ -2146,5 +2146,15 @@
  "BatteryTipDell": "Dell: ב-BIOS או ב-Dell Optimizer, בחרו Primarily AC Use או מגבלת טעינה מותאמת אישית.",
  "BatteryTipHp": "HP: ב-BIOS, תחת Battery Health Manager, בחר באפשרות מקסם את בריאות הסוללה שלי.",
  "BatteryTipSurface": "משטח: באפליקציית Surface, תחת סוללה וטעינה, בחר הגבל ל-80% (לא בכל דגם).",
- "BatteryTipOther": "חפש מגבלת טעינת סוללה באפליקציה של יצרן המחשב הנייד שלך או ב-BIOS."
+ "BatteryTipOther": "חפש מגבלת טעינת סוללה באפליקציה של יצרן המחשב הנייד שלך או ב-BIOS.",
+ "DisplayModePcOnly": "מסך מחשב בלבד",
+ "DisplayModeDuplicate": "שכפול",
+ "DisplayModeExtend": "הארך",
+ "DisplayModeSecondOnly": "מסך שני בלבד",
+ "DisplayModeKeepTitle": "האם לשמור על הגדרת התצוגה הזו?",
+ "DisplayModeCountdown": "חוזר לבד. שניות שנותרו: {0}",
+ "DisplayModeKeep": "שמור",
+ "DisplayModeGoBack": "תחזור אחורה",
+ "DisplayModeFailed": "לא ניתן לשנות את מצב התצוגה. שום דבר לא השתנה.",
+ "DisplayModeBackFailed": "לא ניתן היה לשחזר את הגדרת התצוגה הקודמת. הקש על Windows+P."
 }

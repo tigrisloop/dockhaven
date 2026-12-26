@@ -2136,5 +2136,15 @@
  "BatteryTipDell": "Dell: Wählen Sie im BIOS oder im Dell Optimizer „Primär AC-Nutzung“ oder ein benutzerdefiniertes Ladelimit.",
  "BatteryTipHp": "HP: Wählen Sie im BIOS unter Battery Health Manager die Option Maximize my Battery Health.",
  "BatteryTipSurface": "Surface: Wählen Sie in der Surface-App unter Akku und Laden die Option Auf 80 % beschränken (nicht bei jedem Modell).",
- "BatteryTipOther": "Suchen Sie in der App Ihres Laptop-Herstellers oder im BIOS nach einem Grenzwert für die Akkuladung."
+ "BatteryTipOther": "Suchen Sie in der App Ihres Laptop-Herstellers oder im BIOS nach einem Grenzwert für die Akkuladung.",
+ "DisplayModePcOnly": "Nur PC-Bildschirm",
+ "DisplayModeDuplicate": "Duplizieren",
+ "DisplayModeExtend": "Verlängern",
+ "DisplayModeSecondOnly": "Nur zweiter Bildschirm",
+ "DisplayModeKeepTitle": "Diese Anzeigekonfiguration beibehalten?",
+ "DisplayModeCountdown": "Geht von alleine zurück. Verbleibende Sekunden: {0}",
+ "DisplayModeKeep": "Behalten",
+ "DisplayModeGoBack": "Geh zurück",
+ "DisplayModeFailed": "Der Anzeigemodus konnte nicht geändert werden. Es wurde nichts geändert.",
+ "DisplayModeBackFailed": "Die vorherige Anzeigekonfiguration konnte nicht wiederhergestellt werden. Drücken Sie Windows+P."
 }

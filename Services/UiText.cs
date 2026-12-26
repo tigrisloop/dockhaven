@@ -1950,7 +1950,17 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["BatteryTipDell"] = "Dell: in the BIOS or in Dell Optimizer, choose Primarily AC Use or a custom charge limit.",
             ["BatteryTipHp"] = "HP: in the BIOS, under Battery Health Manager, choose Maximize my battery health.",
             ["BatteryTipSurface"] = "Surface: in the Surface app, under Battery & charging, choose Limit to 80% (not on every model).",
-            ["BatteryTipOther"] = "Look for a battery charge limit in your laptop maker's app or in the BIOS."
+            ["BatteryTipOther"] = "Look for a battery charge limit in your laptop maker's app or in the BIOS.",
+            ["DisplayModePcOnly"] = "PC screen only",
+            ["DisplayModeDuplicate"] = "Duplicate",
+            ["DisplayModeExtend"] = "Extend",
+            ["DisplayModeSecondOnly"] = "Second screen only",
+            ["DisplayModeKeepTitle"] = "Keep this display setup?",
+            ["DisplayModeCountdown"] = "Going back by itself. Seconds left: {0}",
+            ["DisplayModeKeep"] = "Keep",
+            ["DisplayModeGoBack"] = "Go back",
+            ["DisplayModeFailed"] = "The display mode could not be changed. Nothing was changed.",
+            ["DisplayModeBackFailed"] = "The previous display setup could not be restored. Press Windows+P."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

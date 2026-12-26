@@ -2135,5 +2135,15 @@
  "BatteryTipDell": "Dell: valitse BIOSissa tai Dell Optimizerissa ensisijaisesti AC-käyttö tai mukautettu latausraja.",
  "BatteryTipHp": "HP: valitse BIOSin Battery Health Manager -kohdassa Maksimoi akun kunto.",
  "BatteryTipSurface": "Surface: valitse Surface-sovelluksen Akku ja lataus -kohdassa Rajoita 80 %:iin (ei kaikissa malleissa).",
- "BatteryTipOther": "Etsi akun latausraja kannettavan tietokoneen valmistajan sovelluksesta tai BIOSista."
+ "BatteryTipOther": "Etsi akun latausraja kannettavan tietokoneen valmistajan sovelluksesta tai BIOSista.",
+ "DisplayModePcOnly": "Vain PC-näyttö",
+ "DisplayModeDuplicate": "Kopioi",
+ "DisplayModeExtend": "Laajenna",
+ "DisplayModeSecondOnly": "Vain toinen näyttö",
+ "DisplayModeKeepTitle": "Säilytetäänkö tämä näyttöasetus?",
+ "DisplayModeCountdown": "Paluu itsestään. Sekuntia jäljellä: {0}",
+ "DisplayModeKeep": "Pidä",
+ "DisplayModeGoBack": "Mene takaisin",
+ "DisplayModeFailed": "Näyttötilaa ei voitu muuttaa. Mitään ei muutettu.",
+ "DisplayModeBackFailed": "Aiempaa näyttöasetusta ei voitu palauttaa. Paina Windows+P."
 }

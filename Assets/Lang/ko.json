@@ -2122,5 +2122,15 @@
  "BatteryTipDell": "Dell: BIOS 또는 Dell Optimizer에서 주로 AC 사용 또는 사용자 정의 충전 한도를 선택합니다.",
  "BatteryTipHp": "HP: BIOS의 Battery Health Manager에서 내 배터리 상태 최대화를 선택합니다.",
  "BatteryTipSurface": "Surface: Surface 앱의 배터리 및 충전에서 80%로 제한을 선택합니다(일부 모델에는 해당되지 않음).",
- "BatteryTipOther": "노트북 제조업체의 앱이나 BIOS에서 배터리 충전 제한을 찾아보세요."
+ "BatteryTipOther": "노트북 제조업체의 앱이나 BIOS에서 배터리 충전 제한을 찾아보세요.",
+ "DisplayModePcOnly": "PC 화면만",
+ "DisplayModeDuplicate": "중복",
+ "DisplayModeExtend": "연장",
+ "DisplayModeSecondOnly": "두 번째 화면만",
+ "DisplayModeKeepTitle": "이 디스플레이 설정을 유지하시겠습니까?",
+ "DisplayModeCountdown": "저절로 돌아갑니다. 남은 초: {0}",
+ "DisplayModeKeep": "유지하다",
+ "DisplayModeGoBack": "돌아가기",
+ "DisplayModeFailed": "디스플레이 모드를 변경할 수 없습니다. 아무것도 변경되지 않았습니다.",
+ "DisplayModeBackFailed": "이전 디스플레이 설정을 복원할 수 없습니다. Windows+P를 누릅니다."
 }

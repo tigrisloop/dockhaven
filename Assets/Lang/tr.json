@@ -2130,5 +2130,15 @@
   "BatteryTipDell": "Dell: BIOS'ta veya Dell Optimizer'da Primarily AC Use (çoğunlukla fişte) modunu veya özel şarj sınırını seçin.",
   "BatteryTipHp": "HP: BIOS'ta Battery Health Manager bölümünde Maximize my battery health seçeneğini seçin.",
   "BatteryTipSurface": "Surface: Surface uygulamasında Battery & charging bölümünden Limit to 80% seçin (her modelde yoktur).",
-  "BatteryTipOther": "Bilgisayar üreticinizin uygulamasında veya BIOS'ta bir pil şarj sınırı olup olmadığına bakın."
+  "BatteryTipOther": "Bilgisayar üreticinizin uygulamasında veya BIOS'ta bir pil şarj sınırı olup olmadığına bakın.",
+  "DisplayModePcOnly": "Yalnızca bilgisayar ekranı",
+  "DisplayModeDuplicate": "Çoğalt",
+  "DisplayModeExtend": "Genişlet",
+  "DisplayModeSecondOnly": "Yalnızca ikinci ekran",
+  "DisplayModeKeepTitle": "Bu ekran düzeni kalsın mı?",
+  "DisplayModeCountdown": "Kendiliğinden geri dönülecek. Kalan saniye: {0}",
+  "DisplayModeKeep": "Koru",
+  "DisplayModeGoBack": "Geri dön",
+  "DisplayModeFailed": "Görüntü modu değiştirilemedi. Hiçbir şey değişmedi.",
+  "DisplayModeBackFailed": "Önceki ekran düzeni geri yüklenemedi. Windows+P tuşlarına basın."
 }

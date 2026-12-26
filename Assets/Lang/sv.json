@@ -2135,5 +2135,15 @@
  "BatteryTipDell": "Dell: i BIOS eller i Dell Optimizer väljer du Primärt AC-användning eller en anpassad laddningsgräns.",
  "BatteryTipHp": "HP: i BIOS, under Battery Health Manager, välj Maximera min batterihälsa.",
  "BatteryTipSurface": "Yta: i Surface-appen, under Batteri & laddning, välj Begränsa till 80 % (inte på alla modeller).",
- "BatteryTipOther": "Leta efter en batteriladdningsgräns i din laptoptillverkares app eller i BIOS."
+ "BatteryTipOther": "Leta efter en batteriladdningsgräns i din laptoptillverkares app eller i BIOS.",
+ "DisplayModePcOnly": "Endast PC-skärm",
+ "DisplayModeDuplicate": "Duplicera",
+ "DisplayModeExtend": "Förläng",
+ "DisplayModeSecondOnly": "Endast andra skärmen",
+ "DisplayModeKeepTitle": "Vill du behålla den här skärminställningen?",
+ "DisplayModeCountdown": "Går tillbaka av sig själv. Sekunder kvar: {0}",
+ "DisplayModeKeep": "Behåll",
+ "DisplayModeGoBack": "Gå tillbaka",
+ "DisplayModeFailed": "Visningsläget kunde inte ändras. Ingenting ändrades.",
+ "DisplayModeBackFailed": "Den tidigare skärminställningen kunde inte återställas. Tryck på Windows+P."
 }

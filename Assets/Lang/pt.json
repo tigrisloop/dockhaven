@@ -2136,5 +2136,15 @@
  "BatteryTipDell": "Dell: no BIOS ou no Dell Optimizer, escolha Principalmente uso de CA ou um limite de carga personalizado.",
  "BatteryTipHp": "HP: no BIOS, em Gerenciador de integridade da bateria, escolha Maximizar a integridade da bateria.",
  "BatteryTipSurface": "Surface: no aplicativo Surface, em Bateria e carregamento, escolha Limitar a 80% (não em todos os modelos).",
- "BatteryTipOther": "Procure o limite de carga da bateria no aplicativo do fabricante do seu laptop ou no BIOS."
+ "BatteryTipOther": "Procure o limite de carga da bateria no aplicativo do fabricante do seu laptop ou no BIOS.",
+ "DisplayModePcOnly": "Somente tela do PC",
+ "DisplayModeDuplicate": "Duplicar",
+ "DisplayModeExtend": "Estender",
+ "DisplayModeSecondOnly": "Apenas segunda tela",
+ "DisplayModeKeepTitle": "Manter esta configuração de exibição?",
+ "DisplayModeCountdown": "Voltando sozinho. Segundos restantes: {0}",
+ "DisplayModeKeep": "Mantenha",
+ "DisplayModeGoBack": "Volte",
+ "DisplayModeFailed": "O modo de exibição não pôde ser alterado. Nada foi alterado.",
+ "DisplayModeBackFailed": "A configuração de exibição anterior não pôde ser restaurada. Pressione Windows+P."
 }

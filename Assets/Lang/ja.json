@@ -2122,5 +2122,15 @@
  "BatteryTipDell": "デル: BIOS または Dell Optimizer で、[主に AC 使用] またはカスタム充電制限を選択します。",
  "BatteryTipHp": "HP: BIOS の [Battery Health Manager] で、[バッテリーの状態を最大化する] を選択します。",
  "BatteryTipSurface": "Surface: Surface アプリの [バッテリーと充電] で、[80% に制限] を選択します (すべてのモデルではありません)。",
- "BatteryTipOther": "ラップトップ メーカーのアプリまたは BIOS でバッテリー充電制限を探してください。"
+ "BatteryTipOther": "ラップトップ メーカーのアプリまたは BIOS でバッテリー充電制限を探してください。",
+ "DisplayModePcOnly": "PC画面のみ",
+ "DisplayModeDuplicate": "重複",
+ "DisplayModeExtend": "延長する",
+ "DisplayModeSecondOnly": "セカンドスクリーンのみ",
+ "DisplayModeKeepTitle": "このディスプレイ設定を維持しますか?",
+ "DisplayModeCountdown": "勝手に戻ってしまう。残り秒: {0}",
+ "DisplayModeKeep": "キープする",
+ "DisplayModeGoBack": "戻る",
+ "DisplayModeFailed": "表示モードを変更できませんでした。何も変わりませんでした。",
+ "DisplayModeBackFailed": "以前の表示設定を復元できませんでした。 Windows+Pを押します。"
 }

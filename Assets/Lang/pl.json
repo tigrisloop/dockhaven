@@ -2163,5 +2163,15 @@
  "BatteryTipDell": "Dell: w systemie BIOS lub w programie Dell Optimizer wybierz opcję Przede wszystkim użycie prądu przemiennego lub niestandardowy limit opłat.",
  "BatteryTipHp": "HP: w systemie BIOS, w obszarze Menedżer stanu baterii wybierz opcję Maksymalizuj stan baterii.",
  "BatteryTipSurface": "Surface: w aplikacji Surface w obszarze Bateria i ładowanie wybierz opcję Limit do 80% (nie w każdym modelu).",
- "BatteryTipOther": "Sprawdź limit naładowania baterii w aplikacji producenta laptopa lub w systemie BIOS."
+ "BatteryTipOther": "Sprawdź limit naładowania baterii w aplikacji producenta laptopa lub w systemie BIOS.",
+ "DisplayModePcOnly": "Tylko ekran komputera",
+ "DisplayModeDuplicate": "Duplikat",
+ "DisplayModeExtend": "Rozszerz",
+ "DisplayModeSecondOnly": "Tylko drugi ekran",
+ "DisplayModeKeepTitle": "Zachować tę konfigurację wyświetlania?",
+ "DisplayModeCountdown": "Powrót sam. Pozostały sekundy: {0}",
+ "DisplayModeKeep": "Zachowaj",
+ "DisplayModeGoBack": "Wróć",
+ "DisplayModeFailed": "Nie można zmienić trybu wyświetlania. Nic nie zostało zmienione.",
+ "DisplayModeBackFailed": "Nie można przywrócić poprzedniej konfiguracji wyświetlania. Naciśnij Windows+P."
 }

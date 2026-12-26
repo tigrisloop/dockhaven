@@ -2130,5 +2130,15 @@
   "BatteryTipDell": "Dell: في BIOS أو في Dell Optimizer اختر Primarily AC Use أو حدّ شحن مخصصًا.",
   "BatteryTipHp": "HP: في BIOS ضمن Battery Health Manager اختر Maximize my battery health.",
   "BatteryTipSurface": "Surface: في تطبيق Surface ضمن Battery & charging اختر Limit to 80% (غير متاح في كل الطُرز).",
-  "BatteryTipOther": "ابحث عن حدّ لشحن البطارية في تطبيق الشركة المصنّعة لحاسوبك أو في BIOS."
+  "BatteryTipOther": "ابحث عن حدّ لشحن البطارية في تطبيق الشركة المصنّعة لحاسوبك أو في BIOS.",
+  "DisplayModePcOnly": "شاشة الكمبيوتر فقط",
+  "DisplayModeDuplicate": "تكرار",
+  "DisplayModeExtend": "توسيع",
+  "DisplayModeSecondOnly": "الشاشة الثانية فقط",
+  "DisplayModeKeepTitle": "هل تريد الاحتفاظ بإعداد العرض هذا؟",
+  "DisplayModeCountdown": "ستتم العودة تلقائيًا. الثواني المتبقية: {0}",
+  "DisplayModeKeep": "احتفاظ",
+  "DisplayModeGoBack": "العودة",
+  "DisplayModeFailed": "تعذّر تغيير وضع العرض. لم يتغير أي شيء.",
+  "DisplayModeBackFailed": "تعذّرت استعادة إعداد العرض السابق. اضغط Windows+P."
 }

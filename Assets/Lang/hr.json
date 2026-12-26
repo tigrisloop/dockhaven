@@ -2149,5 +2149,15 @@
  "BatteryTipDell": "Dell: u BIOS-u ili Dell Optimizeru odaberite Primaryly AC Use ili prilagođeno ograničenje naplate.",
  "BatteryTipHp": "HP: u BIOS-u, pod Battery Health Manager, odaberite Maximize my battery health.",
  "BatteryTipSurface": "Surface: u aplikaciji Surface, pod Battery & charging, odaberite Ograniči na 80% (ne na svakom modelu).",
- "BatteryTipOther": "Potražite ograničenje napunjenosti baterije u aplikaciji proizvođača prijenosnog računala ili u BIOS-u."
+ "BatteryTipOther": "Potražite ograničenje napunjenosti baterije u aplikaciji proizvođača prijenosnog računala ili u BIOS-u.",
+ "DisplayModePcOnly": "Samo PC zaslon",
+ "DisplayModeDuplicate": "Duplikat",
+ "DisplayModeExtend": "Proširi",
+ "DisplayModeSecondOnly": "Samo drugi ekran",
+ "DisplayModeKeepTitle": "Zadržati ovu postavku zaslona?",
+ "DisplayModeCountdown": "Povratak sam po sebi. Preostalo sekundi: {0}",
+ "DisplayModeKeep": "Zadrži",
+ "DisplayModeGoBack": "Idi natrag",
+ "DisplayModeFailed": "Način prikaza nije se mogao promijeniti. Ništa se nije promijenilo.",
+ "DisplayModeBackFailed": "Prethodna postavka zaslona nije se mogla vratiti. Pritisnite Windows+P."
 }

@@ -2135,5 +2135,15 @@
  "BatteryTipDell": "Dell: a BIOS-ban vagy a Dell Optimizerben válassza az Elsősorban AC használat vagy egy egyéni töltési korlát lehetőséget.",
  "BatteryTipHp": "HP: a BIOS-ban az Akkumulátorállapot-kezelő alatt válassza az Akkumulátor állapotának maximalizálása lehetőséget.",
  "BatteryTipSurface": "Surface: a Surface alkalmazás Akkumulátor és töltés alatt válassza a Korlátozás 80%-ra lehetőséget (nem minden modellen).",
- "BatteryTipOther": "Keresse meg az akkumulátor töltöttségi korlátját a laptopgyártó alkalmazásában vagy a BIOS-ban."
+ "BatteryTipOther": "Keresse meg az akkumulátor töltöttségi korlátját a laptopgyártó alkalmazásában vagy a BIOS-ban.",
+ "DisplayModePcOnly": "Csak PC képernyő",
+ "DisplayModeDuplicate": "Megkettőzés",
+ "DisplayModeExtend": "Hosszabbítás",
+ "DisplayModeSecondOnly": "Csak a második képernyő",
+ "DisplayModeKeepTitle": "Megtartja ezt a megjelenítési beállítást?",
+ "DisplayModeCountdown": "Magától visszamegy. Másodpercek hátralévő: {0}",
+ "DisplayModeKeep": "Tartsa",
+ "DisplayModeGoBack": "Menj vissza",
+ "DisplayModeFailed": "A megjelenítési mód nem módosítható. Semmi sem változott.",
+ "DisplayModeBackFailed": "A korábbi megjelenítési beállításokat nem lehetett visszaállítani. Nyomja meg a Windows+P gombot."
 }

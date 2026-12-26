@@ -2123,5 +2123,15 @@
  "BatteryTipDell": "Dell: di BIOS atau di Dell Optimizer, pilih Penggunaan Utama AC atau batas pengisian daya khusus.",
  "BatteryTipHp": "HP: di BIOS, di bawah Battery Health Manager, pilih Maksimalkan kesehatan baterai saya.",
  "BatteryTipSurface": "Permukaan: di aplikasi Surface, di bawah Baterai & pengisian daya, pilih Batasi hingga 80% (tidak pada setiap model).",
- "BatteryTipOther": "Carilah batas pengisian daya baterai di aplikasi pembuat laptop Anda atau di BIOS."
+ "BatteryTipOther": "Carilah batas pengisian daya baterai di aplikasi pembuat laptop Anda atau di BIOS.",
+ "DisplayModePcOnly": "Layar PC saja",
+ "DisplayModeDuplicate": "Duplikat",
+ "DisplayModeExtend": "Perpanjang",
+ "DisplayModeSecondOnly": "Layar kedua saja",
+ "DisplayModeKeepTitle": "Pertahankan pengaturan tampilan ini?",
+ "DisplayModeCountdown": "Kembali dengan sendirinya. Detik tersisa: {0}",
+ "DisplayModeKeep": "Simpan",
+ "DisplayModeGoBack": "Kembali",
+ "DisplayModeFailed": "Mode tampilan tidak dapat diubah. Tidak ada yang berubah.",
+ "DisplayModeBackFailed": "Pengaturan tampilan sebelumnya tidak dapat dipulihkan. Tekan Windows+P."
 }

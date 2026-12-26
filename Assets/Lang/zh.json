@@ -2123,5 +2123,15 @@
  "BatteryTipDell": "Dell：在 BIOS 或 Dell Optimizer 中，选择主要使用交流电或自定义充电限制。",
  "BatteryTipHp": "HP：在 BIOS 中的电池运行状况管理器下，选择最大化我的电池运行状况。",
  "BatteryTipSurface": "Surface：在 Surface 应用程序中的电池和充电下，选择限制为 80%（并非在所有型号上）。",
- "BatteryTipOther": "在笔记本电脑制造商的应用程序或 BIOS 中查找电池充电限制。"
+ "BatteryTipOther": "在笔记本电脑制造商的应用程序或 BIOS 中查找电池充电限制。",
+ "DisplayModePcOnly": "仅电脑屏幕",
+ "DisplayModeDuplicate": "重复",
+ "DisplayModeExtend": "延伸",
+ "DisplayModeSecondOnly": "仅第二个屏幕",
+ "DisplayModeKeepTitle": "保留此显示设置吗？",
+ "DisplayModeCountdown": "自己回去了。还剩秒数：{0}",
+ "DisplayModeKeep": "保留",
+ "DisplayModeGoBack": "返回",
+ "DisplayModeFailed": "无法更改显示模式。一切都没有改变。",
+ "DisplayModeBackFailed": "无法恢复之前的显示设置。按 Windows+P。"
 }

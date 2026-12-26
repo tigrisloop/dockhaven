@@ -2136,5 +2136,15 @@
  "BatteryTipDell": "Dell: در BIOS یا در Dell Optimizer، استفاده اصلی AC یا محدودیت شارژ سفارشی را انتخاب کنید.",
  "BatteryTipHp": "HP: در BIOS، در Battery Health Manager، گزینه Maximize my battery health را انتخاب کنید.",
  "BatteryTipSurface": "سطح: در برنامه Surface، در قسمت Battery & charging، Limit to 80% (نه در هر مدل) را انتخاب کنید.",
- "BatteryTipOther": "به دنبال محدودیت شارژ باتری در برنامه سازنده لپ‌تاپ یا بایوس باشید."
+ "BatteryTipOther": "به دنبال محدودیت شارژ باتری در برنامه سازنده لپ‌تاپ یا بایوس باشید.",
+ "DisplayModePcOnly": "فقط صفحه نمایش کامپیوتر",
+ "DisplayModeDuplicate": "تکراری",
+ "DisplayModeExtend": "تمدید کنید",
+ "DisplayModeSecondOnly": "فقط صفحه دوم",
+ "DisplayModeKeepTitle": "این تنظیمات نمایشگر حفظ شود؟",
+ "DisplayModeCountdown": "خودش برمیگرده ثانیه باقی مانده: {0}",
+ "DisplayModeKeep": "نگه دارید",
+ "DisplayModeGoBack": "به عقب برگرد",
+ "DisplayModeFailed": "حالت نمایش را نمی توان تغییر داد. چیزی تغییر نکرد.",
+ "DisplayModeBackFailed": "تنظیم قبلی نمایشگر قابل بازیابی نیست. Windows+P را فشار دهید."
 }

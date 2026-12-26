@@ -2163,5 +2163,15 @@
  "BatteryTipDell": "Dell: у BIOS або Dell Optimizer виберіть Primaryly AC Use або спеціальний ліміт заряду.",
  "BatteryTipHp": "HP: у BIOS у розділі «Менеджер справності акумулятора» виберіть «Максимізувати стан акумулятора».",
  "BatteryTipSurface": "Surface: у програмі Surface у розділі «Акумулятор і зарядка» виберіть «Обмежити до 80%» (не для кожної моделі).",
- "BatteryTipOther": "Знайдіть ліміт заряду акумулятора в додатку виробника ноутбука або в BIOS."
+ "BatteryTipOther": "Знайдіть ліміт заряду акумулятора в додатку виробника ноутбука або в BIOS.",
+ "DisplayModePcOnly": "Лише екран ПК",
+ "DisplayModeDuplicate": "дублікат",
+ "DisplayModeExtend": "Розширити",
+ "DisplayModeSecondOnly": "Лише другий екран",
+ "DisplayModeKeepTitle": "Залишити цю настройку дисплея?",
+ "DisplayModeCountdown": "Назад само по собі. Залишилося секунд: {0}",
+ "DisplayModeKeep": "Тримайте",
+ "DisplayModeGoBack": "Іди назад",
+ "DisplayModeFailed": "Не вдалося змінити режим відображення. Нічого не змінилося.",
+ "DisplayModeBackFailed": "Не вдалося відновити попередні налаштування дисплея. Натисніть Windows+P."
 }

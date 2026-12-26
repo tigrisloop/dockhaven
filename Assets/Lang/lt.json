@@ -2149,5 +2149,15 @@
  "BatteryTipDell": "„Dell“: BIOS arba „Dell Optimizer“ pasirinkite „Primalyly AC Use“ arba pasirinktinį įkrovimo limitą.",
  "BatteryTipHp": "HP: BIOS dalyje Battery Health Manager pasirinkite Maksimizuoti akumuliatoriaus būklę.",
  "BatteryTipSurface": "Paviršius: programos „Surface“ skiltyje Akumuliatorius ir įkrovimas pasirinkite Apriboti iki 80 % (ne kiekviename modelyje).",
- "BatteryTipOther": "Akumuliatoriaus įkrovos ribos ieškokite nešiojamojo kompiuterio gamintojo programoje arba BIOS."
+ "BatteryTipOther": "Akumuliatoriaus įkrovos ribos ieškokite nešiojamojo kompiuterio gamintojo programoje arba BIOS.",
+ "DisplayModePcOnly": "Tik kompiuterio ekranas",
+ "DisplayModeDuplicate": "Pasikartoti",
+ "DisplayModeExtend": "Prailginti",
+ "DisplayModeSecondOnly": "Tik antras ekranas",
+ "DisplayModeKeepTitle": "Palikti šią ekrano sąranką?",
+ "DisplayModeCountdown": "Grįžta savaime. Liko sekundės: {0}",
+ "DisplayModeKeep": "Laikyti",
+ "DisplayModeGoBack": "Grįžk atgal",
+ "DisplayModeFailed": "Ekrano režimo pakeisti nepavyko. Niekas nepasikeitė.",
+ "DisplayModeBackFailed": "Nepavyko atkurti ankstesnės ekrano sąrankos. Paspauskite Windows + P."
 }

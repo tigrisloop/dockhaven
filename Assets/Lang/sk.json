@@ -2148,5 +2148,15 @@
  "BatteryTipDell": "Dell: v systéme BIOS alebo v nástroji Dell Optimizer vyberte možnosť Primarily AC Use alebo vlastný limit nabíjania.",
  "BatteryTipHp": "HP: v systéme BIOS v časti Správca stavu batérie vyberte možnosť Maximalizovať stav batérie.",
  "BatteryTipSurface": "Surface: v aplikácii Surface v časti Batéria a nabíjanie vyberte možnosť Obmedziť na 80 % (nie na každom modeli).",
- "BatteryTipOther": "Vyhľadajte limit nabitia batérie v aplikácii výrobcu prenosného počítača alebo v systéme BIOS."
+ "BatteryTipOther": "Vyhľadajte limit nabitia batérie v aplikácii výrobcu prenosného počítača alebo v systéme BIOS.",
+ "DisplayModePcOnly": "Len obrazovka PC",
+ "DisplayModeDuplicate": "Duplicitné",
+ "DisplayModeExtend": "Predĺžiť",
+ "DisplayModeSecondOnly": "Iba druhá obrazovka",
+ "DisplayModeKeepTitle": "Ponechať toto nastavenie displeja?",
+ "DisplayModeCountdown": "Späť sám. Zostávajúce sekundy: {0}",
+ "DisplayModeKeep": "Ponechať",
+ "DisplayModeGoBack": "Choď späť",
+ "DisplayModeFailed": "Režim zobrazenia nebolo možné zmeniť. Nič sa nezmenilo.",
+ "DisplayModeBackFailed": "Predošlé nastavenie zobrazenia sa nepodarilo obnoviť. Stlačte Windows+P."
 }

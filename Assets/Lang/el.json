@@ -2135,5 +2135,15 @@
  "BatteryTipDell": "Dell: στο BIOS ή στο Dell Optimizer, επιλέξτε Κύρια χρήση εναλλασσόμενου ρεύματος ή προσαρμοσμένο όριο χρέωσης.",
  "BatteryTipHp": "HP: στο BIOS, στο Battery Health Manager, επιλέξτε Μεγιστοποίηση της υγείας της μπαταρίας μου.",
  "BatteryTipSurface": "Surface: στην εφαρμογή Surface, στην ενότητα Battery & Charging, επιλέξτε Limit to 80% (όχι σε κάθε μοντέλο).",
- "BatteryTipOther": "Αναζητήστε ένα όριο φόρτισης μπαταρίας στην εφαρμογή του κατασκευαστή φορητού υπολογιστή σας ή στο BIOS."
+ "BatteryTipOther": "Αναζητήστε ένα όριο φόρτισης μπαταρίας στην εφαρμογή του κατασκευαστή φορητού υπολογιστή σας ή στο BIOS.",
+ "DisplayModePcOnly": "Μόνο οθόνη υπολογιστή",
+ "DisplayModeDuplicate": "Διπλότυπο",
+ "DisplayModeExtend": "Επέκταση",
+ "DisplayModeSecondOnly": "Μόνο δεύτερη οθόνη",
+ "DisplayModeKeepTitle": "Διατήρηση αυτής της ρύθμισης οθόνης;",
+ "DisplayModeCountdown": "Επιστρέφοντας από μόνο του. Απομένουν δευτερόλεπτα: {0}",
+ "DisplayModeKeep": "Κρατήστε",
+ "DisplayModeGoBack": "Πήγαινε πίσω",
+ "DisplayModeFailed": "Δεν ήταν δυνατή η αλλαγή της λειτουργίας εμφάνισης. Τίποτα δεν άλλαξε.",
+ "DisplayModeBackFailed": "Δεν ήταν δυνατή η επαναφορά της προηγούμενης ρύθμισης της οθόνης. Πατήστε Windows+P."
 }

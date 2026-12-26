@@ -2122,5 +2122,15 @@
  "BatteryTipDell": "Dell: ใน BIOS หรือใน Dell Optimizer ให้เลือก Primarily AC Use หรือขีดจำกัดการชาร์จที่กำหนดเอง",
  "BatteryTipHp": "HP: ใน BIOS ใต้ Battery Health Manager ให้เลือก Maximize my Battery Health",
  "BatteryTipSurface": "Surface: ในแอป Surface ใต้แบตเตอรี่และการชาร์จ ให้เลือกจำกัดที่ 80% (ไม่ใช่ในทุกรุ่น)",
- "BatteryTipOther": "ค้นหาขีดจำกัดการชาร์จแบตเตอรี่ในแอปของผู้ผลิตแล็ปท็อปหรือใน BIOS"
+ "BatteryTipOther": "ค้นหาขีดจำกัดการชาร์จแบตเตอรี่ในแอปของผู้ผลิตแล็ปท็อปหรือใน BIOS",
+ "DisplayModePcOnly": "หน้าจอพีซีเท่านั้น",
+ "DisplayModeDuplicate": "ทำซ้ำ",
+ "DisplayModeExtend": "ขยาย",
+ "DisplayModeSecondOnly": "หน้าจอที่สองเท่านั้น",
+ "DisplayModeKeepTitle": "เก็บการตั้งค่าการแสดงผลนี้ไว้ไหม",
+ "DisplayModeCountdown": "จะกลับเอง. วินาทีที่เหลือ: {0}",
+ "DisplayModeKeep": "เก็บ",
+ "DisplayModeGoBack": "กลับไป",
+ "DisplayModeFailed": "ไม่สามารถเปลี่ยนโหมดการแสดงผลได้ ไม่มีอะไรเปลี่ยนแปลง",
+ "DisplayModeBackFailed": "การตั้งค่าการแสดงผลก่อนหน้านี้ไม่สามารถคืนค่าได้ กด Windows+P"
 }

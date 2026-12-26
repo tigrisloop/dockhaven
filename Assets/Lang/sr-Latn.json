@@ -2149,5 +2149,15 @@
  "BatteryTipDell": "Dell: u BIOS-u ili u Dell Optimizer-u izaberite Primarno AC Use ili prilagođeno ograničenje naplate.",
  "BatteryTipHp": "HP: u BIOS-u, u okviru Batteri Health Manager, izaberite Maksimiziraj stanje moje baterije.",
  "BatteryTipSurface": "Surface: u aplikaciji Surface, u okviru Baterija i punjenje, izaberite Ograničenje na 80% (ne na svakom modelu).",
- "BatteryTipOther": "Potražite ograničenje punjenja baterije u aplikaciji proizvođača laptopa ili u BIOS-u."
+ "BatteryTipOther": "Potražite ograničenje punjenja baterije u aplikaciji proizvođača laptopa ili u BIOS-u.",
+ "DisplayModePcOnly": "Samo ekran računara",
+ "DisplayModeDuplicate": "Duplikat",
+ "DisplayModeExtend": "Produžite",
+ "DisplayModeSecondOnly": "Samo drugi ekran",
+ "DisplayModeKeepTitle": "Zadržite ovo podešavanje ekrana?",
+ "DisplayModeCountdown": "Vraćajući se sam. Preostale sekunde: {0}",
+ "DisplayModeKeep": "Zadrži",
+ "DisplayModeGoBack": "Idi nazad",
+ "DisplayModeFailed": "Režim prikaza nije mogao da se promeni. Ništa nije promenjeno.",
+ "DisplayModeBackFailed": "Prethodno podešavanje ekrana nije bilo moguće vratiti. Pritisnite Vindovs+P."
 }

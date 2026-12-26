@@ -2122,5 +2122,15 @@
  "BatteryTipDell": "Dell: dalam BIOS atau dalam Dell Optimizer, pilih Terutamanya Penggunaan AC atau had caj tersuai.",
  "BatteryTipHp": "HP: dalam BIOS, di bawah Pengurus Kesihatan Bateri, pilih Maksimumkan kesihatan bateri saya.",
  "BatteryTipSurface": "Surface: dalam apl Surface, di bawah Bateri & pengecasan, pilih Hadkan kepada 80% (bukan pada setiap model).",
- "BatteryTipOther": "Cari had cas bateri dalam apl pembuat komputer riba anda atau dalam BIOS."
+ "BatteryTipOther": "Cari had cas bateri dalam apl pembuat komputer riba anda atau dalam BIOS.",
+ "DisplayModePcOnly": "Skrin PC sahaja",
+ "DisplayModeDuplicate": "Pendua",
+ "DisplayModeExtend": "Panjangkan",
+ "DisplayModeSecondOnly": "Skrin kedua sahaja",
+ "DisplayModeKeepTitle": "Kekalkan persediaan paparan ini?",
+ "DisplayModeCountdown": "Nak balik sendiri. Saat lagi: {0}",
+ "DisplayModeKeep": "Simpan",
+ "DisplayModeGoBack": "pergi balik",
+ "DisplayModeFailed": "Mod paparan tidak boleh ditukar. Tiada apa yang diubah.",
+ "DisplayModeBackFailed": "Persediaan paparan sebelumnya tidak dapat dipulihkan. Tekan Windows+P."
 }

@@ -2135,5 +2135,15 @@
  "BatteryTipDell": "Dell: trong BIOS hoặc trong Dell Optimizer, chọn Sử dụng AC chủ yếu hoặc giới hạn sạc tùy chỉnh.",
  "BatteryTipHp": "HP: trong BIOS, trong Trình quản lý tình trạng pin, chọn Tối đa hóa tình trạng pin của tôi.",
  "BatteryTipSurface": "Bề mặt: trong ứng dụng Surface, trong Pin & sạc, chọn Giới hạn ở mức 80% (không phải trên mọi kiểu máy).",
- "BatteryTipOther": "Hãy tìm giới hạn sạc pin trong ứng dụng của nhà sản xuất máy tính xách tay của bạn hoặc trong BIOS."
+ "BatteryTipOther": "Hãy tìm giới hạn sạc pin trong ứng dụng của nhà sản xuất máy tính xách tay của bạn hoặc trong BIOS.",
+ "DisplayModePcOnly": "Chỉ màn hình PC",
+ "DisplayModeDuplicate": "trùng lặp",
+ "DisplayModeExtend": "Gia hạn",
+ "DisplayModeSecondOnly": "Chỉ màn hình thứ hai",
+ "DisplayModeKeepTitle": "Giữ thiết lập hiển thị này?",
+ "DisplayModeCountdown": "Tự mình quay lại. Số giây còn lại: {0}",
+ "DisplayModeKeep": "Giữ",
+ "DisplayModeGoBack": "Quay lại",
+ "DisplayModeFailed": "Không thể thay đổi chế độ hiển thị. Không có gì được thay đổi.",
+ "DisplayModeBackFailed": "Không thể khôi phục cài đặt hiển thị trước đó. Nhấn Windows + P."
 }

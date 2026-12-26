@@ -2135,5 +2135,15 @@
  "BatteryTipDell": "Dell: i BIOS eller i Dell Optimizer skal du vælge Primært AC-brug eller en brugerdefineret opladningsgrænse.",
  "BatteryTipHp": "HP: i BIOS, under Battery Health Manager, vælg Maksimer min batteritilstand.",
  "BatteryTipSurface": "Overflade: i Surface-appen, under Batteri og opladning, vælg Begræns til 80 % (ikke på alle modeller).",
- "BatteryTipOther": "Se efter en batteriladningsgrænse i din bærbare computerproducents app eller i BIOS."
+ "BatteryTipOther": "Se efter en batteriladningsgrænse i din bærbare computerproducents app eller i BIOS.",
+ "DisplayModePcOnly": "Kun pc-skærm",
+ "DisplayModeDuplicate": "Duplikat",
+ "DisplayModeExtend": "Forlæng",
+ "DisplayModeSecondOnly": "Kun anden skærm",
+ "DisplayModeKeepTitle": "Vil du beholde denne skærmopsætning?",
+ "DisplayModeCountdown": "Går tilbage af sig selv. Sekunder tilbage: {0}",
+ "DisplayModeKeep": "Behold",
+ "DisplayModeGoBack": "Gå tilbage",
+ "DisplayModeFailed": "Visningstilstanden kunne ikke ændres. Intet blev ændret.",
+ "DisplayModeBackFailed": "Den tidligere skærmopsætning kunne ikke gendannes. Tryk på Windows+P."
 }

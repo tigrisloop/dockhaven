@@ -60,3 +60,4 @@
 - 2026-12-26: X10: UiWatchdog notes hangs of the window thread (ui-watchdog.md)
 - 2026-12-26: F20: Quick Note corner; a fired corner stays spent until the pointer leaves it
 - 2026-12-26: F43: battery health from powercfg (battery-health.md)
+- 2026-12-26: F15: Project button with a way back in its own process (display-mode.md)

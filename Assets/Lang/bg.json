@@ -2135,5 +2135,15 @@
  "BatteryTipDell": "Dell: в BIOS или в Dell Optimizer изберете Primarily AC Use или персонализиран лимит на зареждане.",
  "BatteryTipHp": "HP: в BIOS, под Battery Health Manager, изберете Maximize my battery health.",
  "BatteryTipSurface": "Surface: в приложението Surface под Батерия и зареждане изберете Ограничение до 80% (не за всеки модел).",
- "BatteryTipOther": "Потърсете ограничение за зареждане на батерията в приложението на производителя на вашия лаптоп или в BIOS."
+ "BatteryTipOther": "Потърсете ограничение за зареждане на батерията в приложението на производителя на вашия лаптоп или в BIOS.",
+ "DisplayModePcOnly": "Само компютърен екран",
+ "DisplayModeDuplicate": "Дубликат",
+ "DisplayModeExtend": "Разширете",
+ "DisplayModeSecondOnly": "Само втори екран",
+ "DisplayModeKeepTitle": "Да се запази ли тази настройка на дисплея?",
+ "DisplayModeCountdown": "Връщане обратно от само себе си. Оставащи секунди: {0}",
+ "DisplayModeKeep": "Запазете",
+ "DisplayModeGoBack": "Върни се назад",
+ "DisplayModeFailed": "Режимът на показване не може да бъде променен. Нищо не беше променено.",
+ "DisplayModeBackFailed": "Предишната настройка на дисплея не може да бъде възстановена. Натиснете Windows+P."
 }

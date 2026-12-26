@@ -2134,5 +2134,15 @@
  "BatteryTipDell": "Dell: kies in het BIOS of in Dell Optimizer Voornamelijk AC-gebruik of een aangepaste kostenlimiet.",
  "BatteryTipHp": "HP: kies in het BIOS onder Battery Health Manager de optie Mijn batterijstatus maximaliseren.",
  "BatteryTipSurface": "Surface: kies in de Surface-app onder Batterij en opladen de optie Beperken tot 80% (niet op elk model).",
- "BatteryTipOther": "Zoek naar de limiet voor de batterijlading in de app van uw laptopfabrikant of in het BIOS."
+ "BatteryTipOther": "Zoek naar de limiet voor de batterijlading in de app van uw laptopfabrikant of in het BIOS.",
+ "DisplayModePcOnly": "Alleen pc-scherm",
+ "DisplayModeDuplicate": "Duplicaat",
+ "DisplayModeExtend": "Verlengen",
+ "DisplayModeSecondOnly": "Alleen tweede scherm",
+ "DisplayModeKeepTitle": "Deze weergaveconfiguratie behouden?",
+ "DisplayModeCountdown": "Gaat vanzelf terug. Seconden resterend: {0}",
+ "DisplayModeKeep": "Houd",
+ "DisplayModeGoBack": "Ga terug",
+ "DisplayModeFailed": "De weergavemodus kon niet worden gewijzigd. Er werd niets veranderd.",
+ "DisplayModeBackFailed": "De vorige weergave-instellingen konden niet worden hersteld. Druk op Windows+P."
 }

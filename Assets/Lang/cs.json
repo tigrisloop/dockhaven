@@ -2149,5 +2149,15 @@
  "BatteryTipDell": "Dell: V systému BIOS nebo v nástroji Dell Optimizer vyberte možnost Primárně použití střídavého proudu nebo vlastní limit nabíjení.",
  "BatteryTipHp": "HP: v BIOSu pod Battery Health Manager zvolte Maximalizovat stav baterie.",
  "BatteryTipSurface": "Surface: v aplikaci Surface v části Baterie a nabíjení vyberte Omezit na 80 % (ne u každého modelu).",
- "BatteryTipOther": "V aplikaci výrobce notebooku nebo v systému BIOS vyhledejte limit nabití baterie."
+ "BatteryTipOther": "V aplikaci výrobce notebooku nebo v systému BIOS vyhledejte limit nabití baterie.",
+ "DisplayModePcOnly": "Pouze obrazovka PC",
+ "DisplayModeDuplicate": "Duplicitní",
+ "DisplayModeExtend": "Prodloužit",
+ "DisplayModeSecondOnly": "Pouze druhá obrazovka",
+ "DisplayModeKeepTitle": "Ponechat toto nastavení zobrazení?",
+ "DisplayModeCountdown": "Vracet se sám. Zbývající sekundy: {0}",
+ "DisplayModeKeep": "Nechat",
+ "DisplayModeGoBack": "Vraťte se",
+ "DisplayModeFailed": "Režim zobrazení nelze změnit. Nic se nezměnilo.",
+ "DisplayModeBackFailed": "Předchozí nastavení zobrazení nelze obnovit. Stiskněte Windows+P."
 }
