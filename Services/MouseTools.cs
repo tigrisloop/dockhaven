@@ -130,7 +130,9 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
 
     private void Hide(Listener listener)
     {
-        if (Still(listener)) pointer.Hide();
+        if (!Still(listener)) return;
+        listener.Hidden = true; // a show queued before this one has cleared it: the next move must still be heard
+        pointer.Hide();
     }
 
     private void Show()

@@ -283,6 +283,20 @@ public sealed class MouseToolsTests : IDisposable
         Assert.Equal(["hide", "reload", "hide", "reload"], _pointer.Calls);
     }
 
+    /// <summary>A busy thread gets hide, show and hide at once: the pointer that stays hidden must still follow the mouse.</summary>
+    [Fact]
+    public void TypingMovingAndTypingBeforeAnythingRanStillBringsThePointerBack()
+    {
+        _tools.Apply(new() { HideWhileTyping = true });
+        _hooks.Key(A);
+        _hooks.Point(Move, 5, 5);
+        _hooks.Key(C);
+        Run();
+        Assert.Equal(["hide", "reload", "hide"], _pointer.Calls);
+        Point(Move, 9, 9);
+        Assert.Equal(["hide", "reload", "hide", "reload"], _pointer.Calls);
+    }
+
     [Theory]
     [InlineData(Ctrl, C)]
     [InlineData(LeftAlt, Tab)]
