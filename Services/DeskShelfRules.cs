@@ -76,15 +76,19 @@ internal static class DeskShelfRules
     /// <summary>
     /// What a drop on a shelf means. On the shelf itself (<paramref name="intoFolder"/> null) it adds shortcuts: no file is
     /// touched, and what a dock would not open is refused. Into a folder view it would copy or move files, so it is only ever a
-    /// question to the person: <see cref="FolderStacks.Drop"/> says which of the two, as Explorer would.
+    /// question to the person: <see cref="FolderStacks.Drop"/> says which of the two, as Explorer would. A move only when the
+    /// source <paramref name="allowed"/> one, and nothing when it allows neither.
     /// </summary>
-    internal static ShelfDrop Drop(IReadOnlyList<ShelfLink> have, IReadOnlyList<string> dropped, string? intoFolder, bool control, bool shift)
+    internal static ShelfDrop Drop(IReadOnlyList<ShelfLink> have, IReadOnlyList<string> dropped, string? intoFolder, bool control, bool shift,
+        DragDropEffects allowed = DragDropEffects.All)
     {
         var nothing = new ShelfDrop(ShelfDropKind.Nothing, [], [], []);
         if (intoFolder is not null)
         {
-            if (!dropped.All(Path.IsPathFullyQualified)) return nothing;
-            return FolderStacks.Drop(dropped, intoFolder, control, shift) switch
+            if (!dropped.All(Path.IsPathFullyQualified) || (allowed & (DragDropEffects.Copy | DragDropEffects.Move)) == 0) return nothing;
+            var action = FolderStacks.Drop(dropped, intoFolder, control, shift);
+            if (action == FolderStacks.DropAction.Move && !allowed.HasFlag(DragDropEffects.Move)) action = FolderStacks.DropAction.Copy;
+            return action switch
             {
                 FolderStacks.DropAction.Copy => nothing with { Kind = ShelfDropKind.AskCopy, Files = dropped },
                 FolderStacks.DropAction.Move => nothing with { Kind = ShelfDropKind.AskMove, Files = dropped },

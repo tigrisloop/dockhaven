@@ -49,7 +49,8 @@ internal sealed record ShelfScreen(string Key, Rect Work, double Scale, bool Pri
 internal static class DeskShelfStore
 {
     internal const int MaxShelves = 50, MaxLinks = 500, MaxViews = 20, MaxPlaces = 32, MaxName = 100;
-    private const double MinWidth = 120, MinHeight = 80, MaxSide = 4000, MaxOffset = 100_000;
+    internal const double MinWidth = 120, MinHeight = 80, MaxSide = 4000;
+    private const double MaxOffset = 100_000, Gap = 16;
     private static readonly ShelfPlace NewPlace = new(24, 24, 320, 240);
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
@@ -96,7 +97,7 @@ internal static class DeskShelfStore
         foreach (var shelf in layout.Shelves)
         {
             if (string.IsNullOrWhiteSpace(shelf.Id) || !ids.Add(shelf.Id)) ids.Add(shelf.Id = Guid.NewGuid().ToString("N"));
-            shelf.Name = Text(shelf.Name);
+            shelf.Name = CleanName(shelf.Name);
             shelf.Display ??= "";
             shelf.Places = (shelf.Places ?? []).Where(pair => pair.Key.Length > 0 && pair.Value is not null).Take(MaxPlaces)
                 .ToDictionary(pair => pair.Key, pair => new ShelfPlace(
@@ -104,7 +105,7 @@ internal static class DeskShelfStore
                     Math.Clamp(pair.Value.Width, MinWidth, MaxSide), Math.Clamp(pair.Value.Height, MinHeight, MaxSide)));
             shelf.Links = (shelf.Links ?? []).Where(link => link is not null && ShortcutPolicy.Allowed(link.Target))
                 .DistinctBy(link => link.Target, StringComparer.OrdinalIgnoreCase).Take(MaxLinks).ToList();
-            foreach (var link in shelf.Links) link.Name = Text(link.Name);
+            foreach (var link in shelf.Links) link.Name = CleanName(link.Name);
             shelf.FolderViews = (shelf.FolderViews ?? []).Where(ShortcutPolicy.IsLocalFullPath)
                 .Select(Path.TrimEndingDirectorySeparator).Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxViews).ToList();
             shelf.Extensions = DeskShelfRules.Extensions(shelf.Extensions);
@@ -112,23 +113,41 @@ internal static class DeskShelfStore
         return layout;
     }
 
-    private static string Text(string? text) => new((text ?? "").Where(c => !char.IsControl(c)).Take(MaxName).ToArray());
+    internal static string CleanName(string? text) => new((text ?? "").Where(c => !char.IsControl(c)).Take(MaxName).ToArray());
 
     /// <summary>
     /// The display a shelf shows on and its rectangle in pixels: its own display, or the primary one while that is away. It is
-    /// kept inside the work area; what is saved does not change. Null when no display is connected.
+    /// kept inside the work area; what is saved does not change. A rolled-up shelf takes <paramref name="rolledHeight"/> instead
+    /// of its own height. Null when no display is connected.
     /// </summary>
-    internal static (ShelfScreen Screen, Rect Pixels)? Place(Shelf shelf, IReadOnlyList<ShelfScreen> screens)
+    internal static (ShelfScreen Screen, Rect Pixels)? Place(Shelf shelf, IReadOnlyList<ShelfScreen> screens, double? rolledHeight = null)
     {
         var screen = screens.FirstOrDefault(s => s.Key == shelf.Display) ?? screens.FirstOrDefault(s => s.Primary) ?? screens.FirstOrDefault();
         if (screen is null) return null;
         var place = shelf.Places.GetValueOrDefault(screen.Key) ?? shelf.Places.GetValueOrDefault(shelf.Display) ?? NewPlace;
         var work = screen.Work;
         var width = Math.Min(Math.Round(place.Width * screen.Scale), work.Width);
-        var height = Math.Min(Math.Round(place.Height * screen.Scale), work.Height);
+        var height = Math.Min(Math.Round((rolledHeight ?? place.Height) * screen.Scale), work.Height);
         var x = Math.Clamp(work.X + Math.Round(place.X * screen.Scale), work.X, work.Right - width);
         var y = Math.Clamp(work.Y + Math.Round(place.Y * screen.Scale), work.Y, work.Bottom - height);
         return (screen, new Rect(x, y, width, height));
+    }
+
+    /// <summary>
+    /// Where a new shelf goes on a display (DIPs): column by column, the first spot no shelf covers. On a full display they
+    /// are stepped from the corner, so that none hides another completely.
+    /// </summary>
+    internal static ShelfPlace FreeSpot(ShelfLayout layout, ShelfScreen screen)
+    {
+        var (width, height) = (screen.Work.Width / screen.Scale, screen.Work.Height / screen.Scale);
+        var taken = layout.Shelves.Select(shelf => shelf.Places.GetValueOrDefault(screen.Key)).OfType<ShelfPlace>()
+            .Select(place => new Rect(place.X, place.Y, place.Width, place.Height)).ToList();
+        for (var x = NewPlace.X; x + NewPlace.Width <= width; x += NewPlace.Width + Gap)
+            for (var y = NewPlace.Y; y + NewPlace.Height <= height; y += NewPlace.Height + Gap)
+                if (!taken.Any(rect => rect.IntersectsWith(new Rect(x, y, NewPlace.Width, NewPlace.Height))))
+                    return NewPlace with { X = x, Y = y };
+        var step = NewPlace.X * (1 + layout.Shelves.Count % 8);
+        return NewPlace with { X = step, Y = step };
     }
 
     /// <summary>

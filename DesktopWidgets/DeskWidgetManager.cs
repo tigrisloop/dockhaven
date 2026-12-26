@@ -250,19 +250,20 @@ internal sealed class DeskWidgetManager : IDisposable
     }
 
     /// <summary>Lines a dragged widget up with its neighbours (edges or one gap apart) and keeps it on screen.</summary>
-    public Point Snap(DeskWidgetWindow window)
+    public Point Snap(DeskWidgetWindow window) => !_layout.Snap ? window.Bounds.Location
+        : Snap(window.Bounds, _windows.Where(w => !ReferenceEquals(w, window)).Select(w => w.Bounds), window.DpiScale());
+
+    /// <summary>The snapping itself, in pixels (the desktop shelves line up the same way): neighbours first, else a 4 DIP grid.</summary>
+    internal static Point Snap(Rect bounds, IEnumerable<Rect> others, double scale)
     {
-        var bounds = window.Bounds;
         var (x, y) = (bounds.X, bounds.Y);
         var size = bounds.Size;
-        if (!_layout.Snap) return bounds.Location;
-        var scale = window.DpiScale();
         var magnet = 14 * scale;
         var gap = Desk.Gap * scale;
         var grid = 4 * scale;
         double? bestX = null, bestY = null;
         double distX = magnet, distY = magnet;
-        foreach (var other in _windows.Where(w => !ReferenceEquals(w, window)).Select(w => w.Bounds))
+        foreach (var other in others)
         {
             foreach (var candidate in new[] { other.Left, other.Right + gap, other.Left - gap - size.Width, other.Right - size.Width })
             {
