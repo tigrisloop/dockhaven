@@ -19,4 +19,4 @@
 - Lines are typed as Shift+Enter, so a chat does not send half a message.
 - A keyword may not be complete before another one has been typed to its end.
 
-**Open.** Password prompts in a terminal cannot be detected. An app that completes or pairs characters while they are typed (address bars, code editors) can make the result or the undo differ.
+**Open.** Password prompts in a terminal cannot be detected. A read-only document counts as a text field. A keyword typed with a dead key does not expand. An app that completes or pairs characters while they are typed (address bars, code editors) can make the result or the undo differ.
