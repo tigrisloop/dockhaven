@@ -15,6 +15,6 @@
   "StandbyAuto": true,
   "ScreenCorners": { "Enabled": true },
   "UsageRanking": {"Off": false},
-  "FileSearch": {"Off": false, "EverythingOff": false},
+  "FileSearch": {"Off": false, "EverythingOff": false, "OwnIndex": true},
   "AttentionBounce": { "Enabled": true }
 }

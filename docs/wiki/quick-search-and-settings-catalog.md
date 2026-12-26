@@ -3,7 +3,8 @@
 **What it does.** One list of Windows Settings pages, Control Panel items and Windows tools (`Services/SettingsCatalog.cs`) feeds both Quick Search (`Overlays.cs`, through `Services/QuickSearchActions.cs`) and the Start menu search (`StartMenuWindow.xaml.cs`).
 
 **The search engine.** `Services/QuickSearchEngine.cs` has one `IQuickSource` each for calculator, web, actions, apps and
-files (the 1.2.0 folder list, `EverythingSource` for names, and `WindowsSearchSource` for names and for contents). `QuickSearchWindow` (`Overlays.cs`) asks them on every change of the text and draws the rows. A new kind of result is a
+files (the 1.2.0 folder list, `EverythingSource` for names, `WindowsSearchSource` for names and for contents, and
+`FileNameSource` for Dockhaven's own list). `QuickSearchWindow` (`Overlays.cs`) asks them on every change of the text and draws the rows. A new kind of result is a
 new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSearchWindow.RowFor`.
 
 - `Find` runs off the UI thread: read only what belongs to no thread, stop when the token says so, return null for "not ready".
@@ -39,6 +40,19 @@ new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSea
   for the Windows index's.
 - A file of a share or the cloud gets a plain icon (`FilePreviewWindow.NeedsClick`): the row must not read it.
 - Tests talk to `FakeEverything` only, and `QuickSearchHarness` removes the window's `_everything`.
+
+**The own name index (`Services/FileNameIndex.cs`).** Names, folders and dates, never contents, for what Windows has not
+indexed. Off until `FileSearchSettings.OwnIndex`; `App.FileIndex.cs` calls `Follow` on every settings change.
+- One per program (`FileNameIndex.Shared`), one lowest-priority thread while on; off: no thread, no watcher, nothing in memory.
+- Roots (`PcRoots`): the user folder without AppData, and fixed drives without system folders and without the folder of all
+  user profiles. Hidden and system entries, `node_modules`, `.git`, excluded folders and links are not read into.
+- `file-name-index.bin` in the data folder: written beside and moved over after each full reading. A damaged one is removed
+  and made again. It is in no backup, and goes with "Delete index" (which also switches off) and Reset settings.
+- A full reading 60 s after start (at once with no list yet), then daily, and after a watcher lost changes (not within
+  10 minutes of the last). It waits while the session is locked, the display is off or a full-screen app runs.
+- Watchers follow names only; a change is applied only under a folder that is listed, so the skip rules hold for it.
+- A restore never takes `OwnIndex` from a backup. Logs name the exception kind, never its message (it can hold a path).
+- Tests give their own roots and file; `QuickSearchHarness` removes the window's `_ownIndex`.
 
 **Order by use (`Services/AppUsage.cs`).** Inside a name-match tier the most used comes first, in Quick Search, the Start menu
 and the app screen; the tier always decides first, and the order is applied before a list is cut.

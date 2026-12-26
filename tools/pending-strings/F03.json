@@ -8,5 +8,12 @@
   "FileSearchRemoveFolder": { "en": "Remove", "tr": "Kaldır", "ar": "إزالة" },
   "FileSearchIndexSettings": { "en": "Windows indexing settings", "tr": "Windows dizin oluşturma ayarları", "ar": "إعدادات فهرسة ويندوز" },
   "FileSearchOff": { "en": "Windows Search did not answer", "tr": "Windows Search yanıt vermedi", "ar": "لم يستجب بحث ويندوز" },
-  "FileSearchOffHint": { "en": "Some files may be missing from the results. Select to open Indexing Options.", "tr": "Bazı dosyalar sonuçlarda eksik olabilir. Dizin Oluşturma Seçenekleri'ni açmak için seçin.", "ar": "قد تغيب بعض الملفات عن النتائج. اختر هذا لفتح خيارات الفهرسة." }
+  "FileSearchOffHint": { "en": "Some files may be missing from the results. Select to open Indexing Options.", "tr": "Bazı dosyalar sonuçlarda eksik olabilir. Dizin Oluşturma Seçenekleri'ni açmak için seçin.", "ar": "قد تغيب بعض الملفات عن النتائج. اختر هذا لفتح خيارات الفهرسة." },
+  "FileSearchOwnSwitch": { "en": "Keep Dockhaven's own list of file names", "tr": "Dockhaven kendi dosya adı listesini tutsun", "ar": "احتفاظ Dockhaven بقائمته الخاصة لأسماء الملفات" },
+  "FileSearchOwnHelp": { "en": "For files Windows has not indexed: your user folder (without AppData) and the fixed drives (without system folders). Names, folders and dates only, never contents. The list stays on this PC and is not in backups.", "tr": "Windows'un dizine eklemediği dosyalar için: kullanıcı klasörünüz (AppData hariç) ve sabit sürücüler (sistem klasörleri hariç). Yalnızca adlar, klasörler ve tarihler; içerik asla. Liste bu bilgisayarda kalır, yedeklere girmez.", "ar": "للملفات التي لم يفهرسها ويندوز: مجلد المستخدم (دون AppData) ومحركات الأقراص الثابتة (دون مجلدات النظام). الأسماء والمجلدات والتواريخ فقط، دون المحتوى أبدًا. تبقى القائمة على هذا الكمبيوتر ولا تدخل في النسخ الاحتياطية." },
+  "FileSearchOwnStatus": { "en": "Names: {0} · Size: {1} · Last scan: {2}", "tr": "Ad sayısı: {0} · Boyut: {1} · Son tarama: {2}", "ar": "عدد الأسماء: {0} · الحجم: {1} · آخر فحص: {2}" },
+  "FileSearchOwnScanning": { "en": "Reading file names…", "tr": "Dosya adları okunuyor…", "ar": "جارٍ قراءة أسماء الملفات…" },
+  "FileSearchOwnNone": { "en": "No list yet.", "tr": "Henüz liste yok.", "ar": "لا توجد قائمة بعد." },
+  "FileSearchOwnDelete": { "en": "Delete index", "tr": "Dizini sil", "ar": "حذف الفهرس" },
+  "FileSearchOwnDeleteFailed": { "en": "The list could not be deleted. Try again.", "tr": "Liste silinemedi. Yeniden deneyin.", "ar": "تعذر حذف القائمة. حاول مرة أخرى." }
 }

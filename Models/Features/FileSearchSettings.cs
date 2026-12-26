@@ -16,6 +16,9 @@ public sealed record FileSearchSettings
     /// <summary>Everything, where it runs, is asked for names too unless this is set.</summary>
     public bool EverythingOff { get; init; }
 
+    /// <summary>Dockhaven's own list of file names (<c>FileNameIndex</c>). Off until the person turns it on; a restored backup does not switch it.</summary>
+    public bool OwnIndex { get; init; }
+
     public IReadOnlyList<string> ExcludedFolders { get; init; } = [];
 
     /// <summary>True for an excluded folder and everything in it. Only the text of the path is compared.</summary>

@@ -492,7 +492,7 @@ public class FileSearchSettingsPanelTests
         var indexing = 0;
         var panel = new StackPanel();
         var refresh = SettingsWindow.FileSearchControls(panel, () => saved, change => saved = change(saved),
-            () => @"C:\qzx\b\", () => indexing++);
+            () => @"C:\qzx\b\", () => indexing++, new FileNameIndex(Path.Combine(Path.GetTempPath(), "qzx-none", "file-name-index.bin")));
         var all = Descendants(panel).ToList();
         var boxes = all.OfType<CheckBox>().ToList();
         var box = boxes[0];

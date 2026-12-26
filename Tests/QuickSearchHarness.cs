@@ -35,6 +35,7 @@ internal static class QuickSearchHarness
             Set(window, "_indexing", new CancellationTokenSource());
             Set(window, "_windows", null);           // nor is the Windows index of this PC ever asked
             Set(window, "_everything", null);        // nor an Everything that runs on it
+            Set(window, "_ownIndex", null);          // nor Dockhaven's own list of names
             body(window);
         }
         finally

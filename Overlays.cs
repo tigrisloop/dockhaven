@@ -218,6 +218,7 @@ public sealed class QuickSearchWindow : OverlayWindow
     private Action _indexSettings = WindowsSearchIndex.OpenSettings;
     private WindowsSearchIndex? _windows;       // the Windows index, for as long as this window is open
     private EverythingIpc? _everything;         // and Everything, where it runs
+    private FileNameIndex? _ownIndex;           // and Dockhaven's own list of names, when it is on
     private readonly List<Row> _rows = [];      // the ones that can be picked, top to bottom
     private readonly List<Key> _held = [];      // keys pressed before the rows for this text were in
     private string _shownFor = "";              // the text the rows answer
@@ -284,11 +285,13 @@ public sealed class QuickSearchWindow : OverlayWindow
         var fileSearch = features.FileSearch?.Clean() ?? new();
         if (!fileSearch.Off) _windows = new WindowsSearchIndex();
         if (!fileSearch.EverythingOff) _everything = new EverythingIpc();
+        if (fileSearch.OwnIndex) _ownIndex = FileNameIndex.Shared;
         _preview = path => Files.FilePreviewWindow.Open(path, actions: FileActions(path, _launch));
         _engine = new(calculator, new WebSource(WebSearchKeywords.Clean(features.WebKeywords)), new ActionSource(() => scores.Value),
             new AppSource(() => _apps, () => scores.Value), new FileSource(() => _files, () => scores.Value, fileSearch.Excludes),
             new EverythingSource(() => _everything, fileSearch, () => scores.Value),
             new WindowsSearchSource(() => _windows, fileSearch, contents: false, () => scores.Value),
+            new FileNameSource(() => _ownIndex, fileSearch, () => scores.Value),
             new WindowsSearchSource(() => _windows, fileSearch, contents: true));
         _debounce = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(90) };
         _debounce.Tick += (_, _) => Query();

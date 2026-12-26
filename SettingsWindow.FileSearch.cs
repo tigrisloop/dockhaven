@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -6,9 +7,11 @@ using Dockhaven.Services;
 
 namespace Dockhaven;
 
-/// <summary>Settings: the Windows index and Everything in Quick Search, and the folders whose files it never shows.</summary>
+/// <summary>Settings: the Windows index, Everything and Dockhaven's own list of names in Quick Search, and the folders whose files it never shows.</summary>
 public partial class SettingsWindow
 {
+    private Action? _fileNamesChanged;
+
     private void BuildFileSearchPanel(StackPanel panel)
     {
         var refresh = FileSearchControls(panel, () => _preferences.Current.FileSearch ?? new(),
@@ -18,13 +21,18 @@ public partial class SettingsWindow
                 var picker = new Microsoft.Win32.OpenFolderDialog();
                 return picker.ShowDialog(this) == true ? picker.FolderName : null;
             },
-            WindowsSearchIndex.OpenSettings);
+            WindowsSearchIndex.OpenSettings, FileNameIndex.Shared);
         OnFeatureRefresh(refresh);
+        // The list of names lives longer than this window: one handler, taken off again when the window closes.
+        if (_fileNamesChanged is null) Closed += (_, _) => FileNameIndex.Shared.Changed -= _fileNamesChanged;
+        else FileNameIndex.Shared.Changed -= _fileNamesChanged;
+        _fileNamesChanged = () => Dispatcher.BeginInvoke(refresh);
+        FileNameIndex.Shared.Changed += _fileNamesChanged;
     }
 
     /// <summary>Adds the controls; the returned action sets them again from the saved settings.</summary>
     internal static Action FileSearchControls(StackPanel panel, Func<FileSearchSettings> current,
-        Action<Func<FileSearchSettings, FileSearchSettings>> save, Func<string?> pickFolder, Action indexingSettings)
+        Action<Func<FileSearchSettings, FileSearchSettings>> save, Func<string?> pickFolder, Action indexingSettings, FileNameIndex names)
     {
         var box = new CheckBox { Content = UiText.Get("FileSearchSwitch") };
         var everything = new CheckBox { Content = UiText.Get("FileSearchEverything"), Margin = new Thickness(0, 0, 0, 8) };
@@ -38,15 +46,33 @@ public partial class SettingsWindow
         AutomationProperties.SetName(box, UiText.Get("FileSearchSwitch"));
         AutomationProperties.SetName(everything, UiText.Get("FileSearchEverything"));
         AutomationProperties.SetName(folders, UiText.Get("FileSearchExcluded"));
+        var own = new CheckBox { Content = UiText.Get("FileSearchOwnSwitch"), Margin = new Thickness(0, 12, 0, 0) };
+        AutomationProperties.SetName(own, UiText.Get("FileSearchOwnSwitch"));
+        var state = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) };
+        AutomationProperties.SetLiveSetting(state, AutomationLiveSetting.Polite);
+        var delete = Command("FileSearchOwnDelete");
+        var refused = false;   // the file could not be removed
 
         void Show()
         {
             var settings = current();
             box.IsChecked = !settings.Off;
             everything.IsChecked = !settings.EverythingOff;
-            folders.Items.Clear();
-            foreach (var folder in settings.ExcludedFolders) folders.Items.Add(folder);
+            // Only when it changed: a new reading of the names must not take the selection away.
+            if (!folders.Items.Cast<string>().SequenceEqual(settings.ExcludedFolders))
+            {
+                folders.Items.Clear();
+                foreach (var folder in settings.ExcludedFolders) folders.Items.Add(folder);
+            }
             add.IsEnabled = settings.ExcludedFolders.Count < FileSearchSettings.MaxFolders;
+            own.IsChecked = settings.OwnIndex;
+            var list = names.Read();
+            Say(state, refused ? UiText.Get("FileSearchOwnDeleteFailed")
+                : list.Scanning ? UiText.Get("FileSearchOwnScanning")
+                : list.ScannedUtc is { } read ? UiText.Format("FileSearchOwnStatus", list.Names.ToString("N0", CultureInfo.CurrentCulture),
+                    Isolated((list.Bytes / 1048576d).ToString("0.0", CultureInfo.CurrentCulture) + " MB"), Isolated(read.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)))
+                : UiText.Get("FileSearchOwnNone"));
+            delete.IsEnabled = list.Bytes > 0 || list.Scanning;
         }
         void Switched(bool on)
         {
@@ -73,6 +99,22 @@ public partial class SettingsWindow
             Show();
         };
         indexing.Click += (_, _) => indexingSettings();
+        void SwitchedOwn(bool on)
+        {
+            if (current().OwnIndex == on) return;
+            refused = false;
+            save(s => s with { OwnIndex = on });
+            Show();
+        }
+        own.Checked += (_, _) => SwitchedOwn(true);
+        own.Unchecked += (_, _) => SwitchedOwn(false);
+        delete.Click += (_, _) =>
+        {
+            // Off first: a list that stayed on would be made again at once.
+            if (current().OwnIndex) save(s => s with { OwnIndex = false });
+            refused = !names.Delete();
+            Show();
+        };
 
         panel.Children.Add(box);
         panel.Children.Add(Help("FileSearchHelp"));
@@ -82,9 +124,15 @@ public partial class SettingsWindow
         panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0), Children = { add, remove } });
         panel.Children.Add(Help("FileSearchExcludedHelp"));
         panel.Children.Add(indexing);
+        panel.Children.Add(own);
+        panel.Children.Add(Help("FileSearchOwnHelp"));
+        panel.Children.Add(state);
+        panel.Children.Add(delete);
         Show();
         return Show;
 
+        // Left-to-right marks, so a date or a size is not reordered inside Arabic text.
+        static string Isolated(string value) => "\u200E" + value + "\u200E";
         static Button Command(string key)
         {
             var button = new Button { Content = UiText.Get(key), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 8, 0) };

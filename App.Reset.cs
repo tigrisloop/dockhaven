@@ -32,7 +32,11 @@ public partial class App
         }
 
         Restart("restart after a settings reset", "the user (reset settings)");
-        if (_restartRequested) return true;
+        if (_restartRequested)
+        {
+            Services.FileNameIndex.Shared.Delete();   // the list of names goes with the settings
+            return true;
+        }
 
         // A taskbar restore error can cancel a restart.
         foreach (var path in moved)
