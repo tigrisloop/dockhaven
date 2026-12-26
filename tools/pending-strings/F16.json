@@ -1,0 +1,15 @@
+{
+  "MouseToolsShake": { "tr": "İmleci bulmak için fareyi sallayın", "en": "Shake the mouse to find the pointer", "ar": "هزّ الماوس للعثور على المؤشر" },
+  "MouseToolsCtrl": { "tr": "İmleci bulmak için Ctrl tuşuna iki kez basın", "en": "Press Ctrl twice to find the pointer", "ar": "اضغط Ctrl مرتين للعثور على المؤشر" },
+  "MouseToolsFindHelp": { "tr": "İmleç bir an büyür, sonra eski boyutuna döner.", "en": "The pointer grows for a moment, then returns to its usual size.", "ar": "يكبر المؤشر للحظة ثم يعود إلى حجمه المعتاد." },
+  "MouseToolsHide": { "tr": "Yazarken imleci gizle", "en": "Hide the pointer while typing", "ar": "إخفاء المؤشر أثناء الكتابة" },
+  "MouseToolsHideHelp": { "tr": "Fare kıpırdar kıpırdamaz geri gelir.", "en": "It comes back as soon as the mouse moves.", "ar": "يعود فور تحريك الماوس." },
+  "MouseToolsRings": { "tr": "Tıkladığınız yerde halka göster", "en": "Show a ring where you click", "ar": "إظهار حلقة في موضع النقر" },
+  "MouseToolsMiddle": { "tr": "Orta düğme", "en": "Middle button", "ar": "الزر الأوسط" },
+  "MouseToolsBack": { "tr": "Geri düğmesi", "en": "Back button", "ar": "زر الرجوع" },
+  "MouseToolsForward": { "tr": "İleri düğmesi", "en": "Forward button", "ar": "زر التقدم" },
+  "MouseToolsNoAction": { "tr": "Windows'taki gibi", "en": "As Windows has it", "ar": "كما في Windows" },
+  "MouseToolsHelp": { "tr": "Oyunlarda ve tam ekranda kapalıdır. Burada eylem atanan düğme artık diğer uygulamalara ulaşmaz. Dockhaven'ın kendi üzerindeki tıklamalar değişmez.", "en": "Off in games and full screen. A button given an action here no longer reaches other apps. Clicks on Dockhaven itself are not changed.", "ar": "تتوقف في الألعاب وملء الشاشة. الزر المعيَّن له إجراء هنا لا يصل بعد ذلك إلى التطبيقات الأخرى. النقر على Dockhaven نفسه لا يتغير." },
+  "MouseToolsPowerToysFind": { "tr": "PowerToys Find My Mouse açık olduğu için burada kapalı.", "en": "Off here because PowerToys Find My Mouse is on.", "ar": "متوقفة هنا لأن Find My Mouse في PowerToys قيد التشغيل." },
+  "MouseToolsPowerToysHide": { "tr": "PowerToys CursorHide açık olduğu için burada kapalı.", "en": "Off here because PowerToys CursorHide is on.", "ar": "متوقفة هنا لأن CursorHide في PowerToys قيد التشغيل." }
+}

@@ -83,36 +83,21 @@ public class MouseToolsWindowsTests
         Assert.False(IsWindow(handle));
     });
 
-    /// <summary>Renders the two rings at their fullest to a PNG, to be looked at: set F16_SHOTS to a folder.</summary>
     [Fact]
-    public void RingPicture() => Sta.Run(() =>
+    public void TheRingIsDrawnAroundThePoint() => Sta.Run(() =>
     {
-        var shots = Environment.GetEnvironmentVariable("F16_SHOTS");
-        var page = new DrawingVisual();
-        using (var dc = page.RenderOpen())
-        {
-            dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, 100, 100));
-            dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(32, 32, 32)), null, new Rect(100, 0, 100, 100));
-            var x = 0;
-            foreach (var colour in new[] { Colors.Orange, Colors.DodgerBlue })
-            {
-                var picture = MouseHighlightOverlay.Picture(colour);
-                picture.Measure(new Size(MouseHighlightOverlay.Across, MouseHighlightOverlay.Across));
-                picture.Arrange(new Rect(0, 0, MouseHighlightOverlay.Across, MouseHighlightOverlay.Across));
-                dc.DrawRectangle(new VisualBrush(picture), null, new Rect(26 + x, 26, MouseHighlightOverlay.Across, MouseHighlightOverlay.Across));
-                x += 100;
-            }
-        }
-        var target = new RenderTargetBitmap(600, 300, 288, 288, PixelFormats.Pbgra32);
-        target.Render(page);
+        var picture = MouseHighlightOverlay.Picture(Colors.Orange);
+        var area = new Rect(0, 0, MouseHighlightOverlay.Across, MouseHighlightOverlay.Across);
+        picture.Measure(area.Size);
+        picture.Arrange(area);
+        var across = (int)MouseHighlightOverlay.Across;
+        var target = new RenderTargetBitmap(across, across, 96, 96, PixelFormats.Pbgra32);
+        target.Render(picture);
         var pixel = new byte[4];
-        target.CopyPixels(new Int32Rect(150, 150, 1, 1), pixel, 4, 0);
-        Assert.NotEqual(new byte[] { 255, 255, 255, 255 }, pixel); // something is drawn at the point
-        if (shots is null) return;
-        var encoder = new PngBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(target));
-        using var file = File.Create(Path.Combine(shots, "rings.png"));
-        encoder.Save(file);
+        target.CopyPixels(new Int32Rect(across / 2, across / 2, 1, 1), pixel, 4, 0);
+        Assert.InRange(pixel[3], 40, 200); // seen through, so what was clicked still shows
+        target.CopyPixels(new Int32Rect(across / 2, 1, 1, 1), pixel, 4, 0);
+        Assert.Equal(255, pixel[3]); // the edge
     });
 
     [StructLayout(LayoutKind.Sequential)] private struct Box { public int Left, Top, Right, Bottom; }
