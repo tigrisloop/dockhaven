@@ -175,7 +175,6 @@
  "CurrencyTileHint": "Nhấp để chuyển đổi bất kỳ số tiền nào",
  "CurrencyLoading": "Đang nhận mức giá…",
  "CurrencyOffline": "Không thể nhận được mức giá; kiểm tra kết nối internet",
- "CurrencySource": "Tỷ giá Ngân hàng Trung ương Châu Âu · {0}",
  "CurrencySwap": "Hoán đổi",
  "CurrencyCycleHint": "Nhấp vào một loại tiền tệ để chuyển sang loại tiền tiếp theo (TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "Đồng hồ bấm giờ và hẹn giờ",
@@ -1799,7 +1798,6 @@
  "CurrencyOfflineLast": "Ngoại tuyến · hiển thị tỷ giá cuối cùng ({0}, đã cập nhật {1})",
  "CurrencyYourRate": "tỷ lệ của bạn",
  "CurrencySetRate": "Đặt tỷ lệ của riêng bạn",
- "CurrencyRateHelp": "Đối với các loại tiền tệ Ngân hàng Trung ương Châu Âu không công bố (chẳng hạn như IQD). Đã đánh dấu \"tỷ lệ của bạn\".",
  "CurrencyRateCode": "Tiền tệ (3 chữ cái)",
  "CurrencyRatePerDollar": "1 USD =",
  "CurrencyRateSave": "Lưu",
@@ -2145,5 +2143,12 @@
  "DisplayModeKeep": "Giữ",
  "DisplayModeGoBack": "Quay lại",
  "DisplayModeFailed": "Không thể thay đổi chế độ hiển thị. Không có gì được thay đổi.",
- "DisplayModeBackFailed": "Không thể khôi phục cài đặt hiển thị trước đó. Nhấn Windows + P."
+ "DisplayModeBackFailed": "Không thể khôi phục cài đặt hiển thị trước đó. Nhấn Windows + P.",
+ "CalcDays_other": "{0} ngày",
+ "CalcRatesDate": "Giá của {0}",
+ "CalcRatesOffline": "Ngoại tuyến · tỷ lệ {0}",
+ "CalcRatesFetching": "Nhận tỷ giá hối đoái…",
+ "CalcRatesNone": "Chưa có tỷ giá hối đoái: kiểm tra kết nối internet",
+ "CurrencyOwnRateHelp": "Tỷ giá của riêng bạn được sử dụng thay vì tỷ giá hàng ngày, ví dụ như khi tỷ giá thị trường của bạn khác. Đã đánh dấu \"tỷ lệ của bạn\".",
+ "CalcDays_one": "{0} ngày"
 }

@@ -177,7 +177,6 @@
  "CurrencyTileHint": "کسی بھی رقم کو تبدیل کرنے کے لیے کلک کریں۔",
  "CurrencyLoading": "قیمتیں حاصل کی جا رہی ہیں…",
  "CurrencyOffline": "نرخ نہیں مل سکے۔ انٹرنیٹ کنیکشن چیک کریں۔",
- "CurrencySource": "یورپی مرکزی بینک کی شرح {0}",
  "CurrencySwap": "تبادلہ",
  "CurrencyCycleHint": "اگلے جانے کے لیے کرنسی پر کلک کریں (TRY, USD, EUR, GBP, CHF, JPY)۔",
  "StopwatchTitle": "اسٹاپ واچ اور ٹائمر",
@@ -1800,7 +1799,6 @@
  "CurrencyOfflineLast": "آف لائن · آخری نرخ دکھا رہا ہے ({0}، اپ ڈیٹ {1})",
  "CurrencyYourRate": "آپ کی شرح",
  "CurrencySetRate": "اپنا ریٹ خود طے کریں۔",
- "CurrencyRateHelp": "کرنسیوں کے لیے یورپی مرکزی بینک شائع نہیں کرتا (جیسے IQD)۔ \"آپ کی شرح\" کا نشان لگایا۔",
  "CurrencyRateCode": "کرنسی (3 حروف)",
  "CurrencyRatePerDollar": "1 امریکی ڈالر =",
  "CurrencyRateSave": "محفوظ کریں۔",
@@ -2146,5 +2144,12 @@
  "DisplayModeKeep": "رکھو",
  "DisplayModeGoBack": "واپس جاؤ",
  "DisplayModeFailed": "ڈسپلے موڈ کو تبدیل نہیں کیا جا سکا۔ کچھ بھی نہیں بدلا تھا۔",
- "DisplayModeBackFailed": "پچھلے ڈسپلے سیٹ اپ کو بحال نہیں کیا جا سکا۔ ونڈوز + پی دبائیں۔"
+ "DisplayModeBackFailed": "پچھلے ڈسپلے سیٹ اپ کو بحال نہیں کیا جا سکا۔ ونڈوز + پی دبائیں۔",
+ "CalcDays_other": "{0} دن",
+ "CalcRatesDate": "کے نرخ {0}",
+ "CalcRatesOffline": "آف لائن · شرح {0}",
+ "CalcRatesFetching": "شرح مبادلہ حاصل کرنا…",
+ "CalcRatesNone": "ابھی تک کوئی شرح مبادلہ نہیں: انٹرنیٹ کنیکشن چیک کریں۔",
+ "CurrencyOwnRateHelp": "روزانہ کی بجائے آپ کا اپنا ریٹ استعمال کیا جاتا ہے، مثال کے طور پر جب آپ کا مارکیٹ ریٹ مختلف ہو۔ \"آپ کی شرح\" کا نشان لگایا۔",
+ "CalcDays_one": "{0} دن"
 }

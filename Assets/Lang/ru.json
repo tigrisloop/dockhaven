@@ -183,7 +183,6 @@
  "CurrencyTileHint": "Нажмите, чтобы конвертировать любую сумму",
  "CurrencyLoading": "Получение курсов…",
  "CurrencyOffline": "Не удалось получить тарифы; проверьте подключение к Интернету",
- "CurrencySource": "Курс Европейского центрального банка · {0}",
  "CurrencySwap": "Обмен",
  "CurrencyCycleHint": "Нажмите валюту, чтобы перейти к следующей валюте (TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "Секундомер и таймер",
@@ -1823,7 +1822,6 @@
  "CurrencyOfflineLast": "Офлайн · показаны последние ставки ({0}, обновлено {1})",
  "CurrencyYourRate": "ваша ставка",
  "CurrencySetRate": "Установите свою собственную ставку",
- "CurrencyRateHelp": "Что касается валют, Европейский центральный банк не публикует данные (например, IQD). С пометкой «ваша ставка».",
  "CurrencyRateCode": "Валюта (3 буквы)",
  "CurrencyRatePerDollar": "1 доллар США =",
  "CurrencyRateSave": "Сохранить",
@@ -2175,5 +2173,14 @@
  "DisplayModeKeep": "Держите",
  "DisplayModeGoBack": "Вернуться назад",
  "DisplayModeFailed": "Режим отображения не удалось изменить. Ничего не изменилось.",
- "DisplayModeBackFailed": "Предыдущую настройку дисплея невозможно восстановить. Нажмите Windows+П."
+ "DisplayModeBackFailed": "Предыдущую настройку дисплея невозможно восстановить. Нажмите Windows+П.",
+ "CalcDays_other": "{0} дней",
+ "CalcRatesDate": "Ставки {0}",
+ "CalcRatesOffline": "Оффлайн · ставки {0}",
+ "CalcRatesFetching": "Получение курсов валют…",
+ "CalcRatesNone": "Курсов обмена пока нет: проверьте подключение к Интернету.",
+ "CurrencyOwnRateHelp": "Вместо дневной используется ваша собственная ставка, например, если ваша рыночная ставка отличается. С пометкой «ваша ставка».",
+ "CalcDays_one": "{0} день",
+ "CalcDays_few": "{0} дня",
+ "CalcDays_many": "{0} дней"
 }

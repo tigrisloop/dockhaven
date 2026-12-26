@@ -177,7 +177,6 @@
  "CurrencyTileHint": "Klicken Sie, um einen beliebigen Betrag umzurechnen",
  "CurrencyLoading": "Tarife erhalten…",
  "CurrencyOffline": "Preise konnten nicht abgerufen werden; Überprüfen Sie die Internetverbindung",
- "CurrencySource": "Leitzins der Europäischen Zentralbank · {0}",
  "CurrencySwap": "Tauschen",
  "CurrencyCycleHint": "Klicken Sie auf eine Währung, um zur nächsten zu wechseln (TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "Stoppuhr und Timer",
@@ -1800,7 +1799,6 @@
  "CurrencyOfflineLast": "Offline · Anzeige der letzten Tarife ({0}, aktualisiert {1})",
  "CurrencyYourRate": "Ihr Tarif",
  "CurrencySetRate": "Legen Sie Ihren eigenen Tarif fest",
- "CurrencyRateHelp": "Für Währungen, die die Europäische Zentralbank nicht veröffentlicht (z. B. IQD). Mit „Ihr Tarif“ gekennzeichnet.",
  "CurrencyRateCode": "Währung (3 Buchstaben)",
  "CurrencyRatePerDollar": "1 USD =",
  "CurrencyRateSave": "Speichern",
@@ -2146,5 +2144,12 @@
  "DisplayModeKeep": "Behalten",
  "DisplayModeGoBack": "Geh zurück",
  "DisplayModeFailed": "Der Anzeigemodus konnte nicht geändert werden. Es wurde nichts geändert.",
- "DisplayModeBackFailed": "Die vorherige Anzeigekonfiguration konnte nicht wiederhergestellt werden. Drücken Sie Windows+P."
+ "DisplayModeBackFailed": "Die vorherige Anzeigekonfiguration konnte nicht wiederhergestellt werden. Drücken Sie Windows+P.",
+ "CalcDays_other": "{0} Tage",
+ "CalcRatesDate": "Preise von {0}",
+ "CalcRatesOffline": "Offline · Raten von {0}",
+ "CalcRatesFetching": "Wechselkurse abrufen…",
+ "CalcRatesNone": "Noch keine Wechselkurse: Überprüfen Sie die Internetverbindung",
+ "CurrencyOwnRateHelp": "Anstelle des Tageskurses wird Ihr eigener Kurs verwendet, beispielsweise wenn Ihr Marktkurs abweicht. Mit „Ihr Tarif“ gekennzeichnet.",
+ "CalcDays_one": "{0} Tage"
 }

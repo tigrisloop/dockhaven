@@ -175,7 +175,6 @@
  "CurrencyTileHint": "Натисніть, щоб конвертувати будь-яку суму",
  "CurrencyLoading": "Отримання ставок…",
  "CurrencyOffline": "Не вдалося отримати тарифи; перевірте підключення до Інтернету",
- "CurrencySource": "Курс Європейського центрального банку · {0}",
  "CurrencySwap": "Обмін",
  "CurrencyCycleHint": "Натисніть валюту, щоб перейти до наступної (TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "Секундомір і таймер",
@@ -1821,7 +1820,6 @@
  "CurrencyOfflineLast": "Офлайн · показано останні тарифи ({0}, оновлено {1})",
  "CurrencyYourRate": "ваша ставка",
  "CurrencySetRate": "Встановіть свій власний тариф",
- "CurrencyRateHelp": "Для валют Європейський центральний банк не публікує (наприклад, IQD). З позначкою «ваш курс».",
  "CurrencyRateCode": "Валюта (3 букви)",
  "CurrencyRatePerDollar": "1 долар США =",
  "CurrencyRateSave": "зберегти",
@@ -2173,5 +2171,14 @@
  "DisplayModeKeep": "Тримайте",
  "DisplayModeGoBack": "Іди назад",
  "DisplayModeFailed": "Не вдалося змінити режим відображення. Нічого не змінилося.",
- "DisplayModeBackFailed": "Не вдалося відновити попередні налаштування дисплея. Натисніть Windows+P."
+ "DisplayModeBackFailed": "Не вдалося відновити попередні налаштування дисплея. Натисніть Windows+P.",
+ "CalcDays_other": "{0} днів",
+ "CalcRatesDate": "Ставки {0}",
+ "CalcRatesOffline": "Офлайн · тарифи {0}",
+ "CalcRatesFetching": "Отримання курсів валют…",
+ "CalcRatesNone": "Курсів валют ще немає: перевірте підключення до Інтернету",
+ "CurrencyOwnRateHelp": "Ваш власний курс використовується замість щоденного, наприклад, коли ваш ринковий курс відрізняється. З позначкою «ваш курс».",
+ "CalcDays_one": "{0} день",
+ "CalcDays_few": "{0} дні",
+ "CalcDays_many": "{0} днів"
 }

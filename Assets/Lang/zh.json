@@ -177,7 +177,6 @@
  "CurrencyTileHint": "点击即可兑换任意金额",
  "CurrencyLoading": "获取费率...",
  "CurrencyOffline": "无法获取费率；检查互联网连接",
- "CurrencySource": "欧洲央行利率·{0}",
  "CurrencySwap": "互换",
  "CurrencyCycleHint": "单击一种货币可进入下一种货币（土耳其里拉、美元、欧元、英镑、瑞士法郎、日元）。",
  "StopwatchTitle": "秒表和计时器",
@@ -1787,7 +1786,6 @@
  "CurrencyOfflineLast": "离线 · 显示最新汇率（{0}，已更新 {1}）",
  "CurrencyYourRate": "您的费率",
  "CurrencySetRate": "设定您自己的费率",
- "CurrencyRateHelp": "对于欧洲央行不公布的货币（例如 IQD）。标记为“您的费率”。",
  "CurrencyRateCode": "货币（3 个字母）",
  "CurrencyRatePerDollar": "1 美元 =",
  "CurrencyRateSave": "保存",
@@ -2133,5 +2131,11 @@
  "DisplayModeKeep": "保留",
  "DisplayModeGoBack": "返回",
  "DisplayModeFailed": "无法更改显示模式。一切都没有改变。",
- "DisplayModeBackFailed": "无法恢复之前的显示设置。按 Windows+P。"
+ "DisplayModeBackFailed": "无法恢复之前的显示设置。按 Windows+P。",
+ "CalcDays_other": "{0} 天",
+ "CalcRatesDate": "{0} 的费率",
+ "CalcRatesOffline": "离线 · 率 {0}",
+ "CalcRatesFetching": "获取汇率...",
+ "CalcRatesNone": "尚无汇率：检查互联网连接",
+ "CurrencyOwnRateHelp": "例如，当您的市场汇率不同时，将使用您自己的汇率而不是每日汇率。标记为“您的费率”。"
 }

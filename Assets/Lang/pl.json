@@ -175,7 +175,6 @@
  "CurrencyTileHint": "Kliknij, aby przeliczyć dowolną kwotę",
  "CurrencyLoading": "Pobieram stawki…",
  "CurrencyOffline": "Nie można uzyskać stawek; sprawdź połączenie internetowe",
- "CurrencySource": "Kurs Europejskiego Banku Centralnego · {0}",
  "CurrencySwap": "Zamień",
  "CurrencyCycleHint": "Kliknij walutę, aby przejść do następnej (TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "Stoper i minutnik",
@@ -1821,7 +1820,6 @@
  "CurrencyOfflineLast": "Offline · pokazywanie ostatnich stawek ({0}, aktualizacja {1})",
  "CurrencyYourRate": "Twoja stawka",
  "CurrencySetRate": "Ustaw własną stawkę",
- "CurrencyRateHelp": "W przypadku walut Europejski Bank Centralny nie publikuje (np. IQD). Oznaczono „Twoja stawka”.",
  "CurrencyRateCode": "Waluta (3 litery)",
  "CurrencyRatePerDollar": "1 USD =",
  "CurrencyRateSave": "Zapisz",
@@ -2173,5 +2171,14 @@
  "DisplayModeKeep": "Zachowaj",
  "DisplayModeGoBack": "Wróć",
  "DisplayModeFailed": "Nie można zmienić trybu wyświetlania. Nic nie zostało zmienione.",
- "DisplayModeBackFailed": "Nie można przywrócić poprzedniej konfiguracji wyświetlania. Naciśnij Windows+P."
+ "DisplayModeBackFailed": "Nie można przywrócić poprzedniej konfiguracji wyświetlania. Naciśnij Windows+P.",
+ "CalcDays_other": "{0} dni",
+ "CalcRatesDate": "Stawki {0}",
+ "CalcRatesOffline": "Offline · stawki {0}",
+ "CalcRatesFetching": "Pobieranie kursów wymiany…",
+ "CalcRatesNone": "Nie ma jeszcze kursów wymiany: sprawdź połączenie internetowe",
+ "CurrencyOwnRateHelp": "Zamiast stawki dziennej używana jest Twoja własna stawka, na przykład gdy Twój kurs rynkowy jest inny. Oznaczono „Twoja stawka”.",
+ "CalcDays_one": "{0} dni",
+ "CalcDays_few": "{0} dni",
+ "CalcDays_many": "{0} dni"
 }

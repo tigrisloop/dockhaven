@@ -175,7 +175,6 @@
  "CurrencyTileHint": "點擊即可兌換任一金額",
  "CurrencyLoading": "獲取費率...",
  "CurrencyOffline": "無法取得費率；檢查互聯網連接",
- "CurrencySource": "歐洲央行利率·{0}",
  "CurrencySwap": "互換",
  "CurrencyCycleHint": "點選一種貨幣可進入下一種貨幣（土耳其里拉、美元、歐元、英鎊、瑞士法郎、日圓）。",
  "StopwatchTitle": "秒錶和計時器",
@@ -1786,7 +1785,6 @@
  "CurrencyOfflineLast": "離線 · 顯示最新匯率（{0}，已更新 {1}）",
  "CurrencyYourRate": "您的費率",
  "CurrencySetRate": "設定您自己的費率",
- "CurrencyRateHelp": "對於歐洲央行不公佈的貨幣（例如 IQD）。標記為“您的費率”。",
  "CurrencyRateCode": "貨幣（3 個字母）",
  "CurrencyRatePerDollar": "1 美元 =",
  "CurrencyRateSave": "儲存",
@@ -2132,5 +2130,11 @@
  "DisplayModeKeep": "保留",
  "DisplayModeGoBack": "返回",
  "DisplayModeFailed": "無法變更顯示模式。一切都沒有改變。",
- "DisplayModeBackFailed": "無法恢復先前的顯示設定。按 Windows+P。"
+ "DisplayModeBackFailed": "無法恢復先前的顯示設定。按 Windows+P。",
+ "CalcDays_other": "{0} 天",
+ "CalcRatesDate": "{0} 的費率",
+ "CalcRatesOffline": "離線 · 率 {0}",
+ "CalcRatesFetching": "獲取匯率...",
+ "CalcRatesNone": "尚無匯率：檢查網路連接",
+ "CurrencyOwnRateHelp": "例如，當您的市場匯率不同時，將使用您自己的匯率而不是每日匯率。標記為“您的費率”。"
 }

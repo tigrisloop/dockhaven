@@ -175,7 +175,6 @@
  "CurrencyTileHint": "Kattintson tetszőleges összeg konvertálásához",
  "CurrencyLoading": "Árak lekérése…",
  "CurrencyOffline": "Nem sikerült lekérni az árakat; ellenőrizze az internetkapcsolatot",
- "CurrencySource": "Európai Központi Bank kamatláb · {0}",
  "CurrencySwap": "Csere",
  "CurrencyCycleHint": "Kattintson egy pénznemre a következőre lépéshez (TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "Stopper és időzítő",
@@ -1799,7 +1798,6 @@
  "CurrencyOfflineLast": "Offline · az utolsó árak megjelenítése ({0}, frissítve {1})",
  "CurrencyYourRate": "az árfolyamod",
  "CurrencySetRate": "Állítsa be saját árfolyamát",
- "CurrencyRateHelp": "A valutákat az Európai Központi Bank nem teszi közzé (például az IQD). Megjelölve \"az ön árfolyama\".",
  "CurrencyRateCode": "Pénznem (3 betű)",
  "CurrencyRatePerDollar": "1 USD =",
  "CurrencyRateSave": "Mentés",
@@ -2145,5 +2143,12 @@
  "DisplayModeKeep": "Tartsa",
  "DisplayModeGoBack": "Menj vissza",
  "DisplayModeFailed": "A megjelenítési mód nem módosítható. Semmi sem változott.",
- "DisplayModeBackFailed": "A korábbi megjelenítési beállításokat nem lehetett visszaállítani. Nyomja meg a Windows+P gombot."
+ "DisplayModeBackFailed": "A korábbi megjelenítési beállításokat nem lehetett visszaállítani. Nyomja meg a Windows+P gombot.",
+ "CalcDays_other": "{0} nap",
+ "CalcRatesDate": "Árak {0}",
+ "CalcRatesOffline": "Offline · {0} aránya",
+ "CalcRatesFetching": "Árfolyamok lekérése…",
+ "CalcRatesNone": "Még nincsenek árfolyamok: ellenőrizze az internetkapcsolatot",
+ "CurrencyOwnRateHelp": "A rendszer a saját árfolyamát használja a napi árfolyam helyett, például ha a piaci árfolyam eltér. Megjelölve \"az ön árfolyama\".",
+ "CalcDays_one": "{0} nap"
 }

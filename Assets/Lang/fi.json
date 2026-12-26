@@ -175,7 +175,6 @@
  "CurrencyTileHint": "Napsauta muuntaaksesi minkä tahansa summan",
  "CurrencyLoading": "Haetaan hintoja…",
  "CurrencyOffline": "Hintoja ei saatu; tarkista Internet-yhteys",
- "CurrencySource": "Euroopan keskuspankin korko · {0}",
  "CurrencySwap": "Vaihda",
  "CurrencyCycleHint": "Napsauta valuuttaa siirtyäksesi seuraavaan (TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "Sekuntikello ja ajastin",
@@ -1799,7 +1798,6 @@
  "CurrencyOfflineLast": "Offline · näyttää viimeiset hinnat ({0}, päivitetty {1})",
  "CurrencyYourRate": "hintasi",
  "CurrencySetRate": "Aseta oma hintasi",
- "CurrencyRateHelp": "Euroopan keskuspankki ei julkaise valuuttoja (kuten IQD). Merkitty \"oma hinta\".",
  "CurrencyRateCode": "Valuutta (3 kirjainta)",
  "CurrencyRatePerDollar": "1 USD =",
  "CurrencyRateSave": "Tallenna",
@@ -2145,5 +2143,12 @@
  "DisplayModeKeep": "Pidä",
  "DisplayModeGoBack": "Mene takaisin",
  "DisplayModeFailed": "Näyttötilaa ei voitu muuttaa. Mitään ei muutettu.",
- "DisplayModeBackFailed": "Aiempaa näyttöasetusta ei voitu palauttaa. Paina Windows+P."
+ "DisplayModeBackFailed": "Aiempaa näyttöasetusta ei voitu palauttaa. Paina Windows+P.",
+ "CalcDays_other": "{0} päivää",
+ "CalcRatesDate": "Hinnat {0}",
+ "CalcRatesOffline": "Offline · hinnat {0}",
+ "CalcRatesFetching": "Haetaan valuuttakursseja…",
+ "CalcRatesNone": "Ei vielä valuuttakursseja: tarkista Internet-yhteys",
+ "CurrencyOwnRateHelp": "Päivittäisen kurssin sijaan käytetään omaa kurssiasi esimerkiksi silloin, kun markkinakurssisi eroaa. Merkitty \"oma hinta\".",
+ "CalcDays_one": "{0} päivää"
 }

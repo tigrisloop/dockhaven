@@ -315,7 +315,6 @@
   "CurrencyTileHint": "Tıklayınca istediğin tutarı çevirirsin",
   "CurrencyLoading": "Kurlar alınıyor…",
   "CurrencyOffline": "Kurlar alınamadı; internet bağlantısını kontrol et",
-  "CurrencySource": "Avrupa Merkez Bankası kuru · {0}",
   "CurrencySwap": "Yer değiştir",
   "CurrencyCycleHint": "Para birimine tıklayınca sıradakine geçer (TRY, USD, EUR, GBP, CHF, JPY).",
   "StopwatchTitle": "Kronometre ve sayaç",
@@ -1806,7 +1805,6 @@
   "CurrencyOfflineLast": "Çevrimdışı · son kurlar gösteriliyor ({0}, güncellendi {1})",
   "CurrencyYourRate": "senin kurun",
   "CurrencySetRate": "Kendi kurunu gir",
-  "CurrencyRateHelp": "Avrupa Merkez Bankası'nın yayımlamadığı paralar için (örneğin IQD). \"senin kurun\" olarak işaretlenir.",
   "CurrencyRateCode": "Para birimi (3 harf)",
   "CurrencyRatePerDollar": "1 USD =",
   "CurrencyRateSave": "Kaydet",
@@ -2140,5 +2138,12 @@
   "DisplayModeKeep": "Koru",
   "DisplayModeGoBack": "Geri dön",
   "DisplayModeFailed": "Görüntü modu değiştirilemedi. Hiçbir şey değişmedi.",
-  "DisplayModeBackFailed": "Önceki ekran düzeni geri yüklenemedi. Windows+P tuşlarına basın."
+  "DisplayModeBackFailed": "Önceki ekran düzeni geri yüklenemedi. Windows+P tuşlarına basın.",
+  "CalcDays_one": "{0} gün",
+  "CalcDays_other": "{0} gün",
+  "CalcRatesDate": "{0} tarihli kurlar",
+  "CalcRatesOffline": "Çevrimdışı · {0} tarihli kurlar",
+  "CalcRatesFetching": "Döviz kurları alınıyor…",
+  "CalcRatesNone": "Henüz kur yok: internet bağlantısını denetleyin",
+  "CurrencyOwnRateHelp": "Günlük kurun yerine senin kurun kullanılır; örneğin piyasa kurun farklıysa. \"senin kurun\" olarak işaretlenir."
 }

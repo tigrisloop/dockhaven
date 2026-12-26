@@ -175,7 +175,6 @@
  "CurrencyTileHint": "Kliknite da biste pretvorili bilo koji iznos",
  "CurrencyLoading": "Preuzimaju se cene…",
  "CurrencyOffline": "Nije moguće dobiti stope; proverite internet vezu",
- "CurrencySource": "Stopa Evropske centralne banke · {0}",
  "CurrencySwap": "Svap",
  "CurrencyCycleHint": "Kliknite na valutu da biste prešli na sledeću (TRI, USD, EUR, GBP, CHF, JPI).",
  "StopwatchTitle": "Štoperica i tajmer",
@@ -1810,7 +1809,6 @@
  "CurrencyOfflineLast": "Van mreže · prikazuje poslednje stope ({0}, ažurirano {1})",
  "CurrencyYourRate": "vaša stopa",
  "CurrencySetRate": "Postavite sopstvenu stopu",
- "CurrencyRateHelp": "Za valute Evropska centralna banka ne objavljuje (kao što je IKD). Označeno kao \"vaša stopa\".",
  "CurrencyRateCode": "Valuta (3 slova)",
  "CurrencyRatePerDollar": "1 USD =",
  "CurrencyRateSave": "Sačuvaj",
@@ -2159,5 +2157,13 @@
  "DisplayModeKeep": "Zadrži",
  "DisplayModeGoBack": "Idi nazad",
  "DisplayModeFailed": "Režim prikaza nije mogao da se promeni. Ništa nije promenjeno.",
- "DisplayModeBackFailed": "Prethodno podešavanje ekrana nije bilo moguće vratiti. Pritisnite Vindovs+P."
+ "DisplayModeBackFailed": "Prethodno podešavanje ekrana nije bilo moguće vratiti. Pritisnite Vindovs+P.",
+ "CalcDays_other": "{0} dana",
+ "CalcRatesDate": "Stope od {0}",
+ "CalcRatesOffline": "Oflajn · stope od {0}",
+ "CalcRatesFetching": "Preuzimanje kurseva…",
+ "CalcRatesNone": "Još uvek nema kursa: proverite internet vezu",
+ "CurrencyOwnRateHelp": "Vaš sopstveni kurs se koristi umesto dnevne, na primer kada se vaša tržišna stopa razlikuje. Označeno kao \"vaša stopa\".",
+ "CalcDays_one": "{0} dana",
+ "CalcDays_few": "{0} dana"
 }

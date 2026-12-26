@@ -175,7 +175,6 @@
  "CurrencyTileHint": "금액을 변환하려면 클릭하세요.",
  "CurrencyLoading": "요금을 받는 중…",
  "CurrencyOffline": "요금을 확인할 수 없습니다. 인터넷 연결을 확인하세요",
- "CurrencySource": "유럽중앙은행 환율 · {0}",
  "CurrencySwap": "스왑",
  "CurrencyCycleHint": "통화를 클릭하여 다음 단계로 이동하세요(TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "스톱워치 및 타이머",
@@ -1786,7 +1785,6 @@
  "CurrencyOfflineLast": "오프라인 · 마지막 요금 표시({0}, 업데이트됨 {1})",
  "CurrencyYourRate": "귀하의 요금",
  "CurrencySetRate": "나만의 요금 설정",
- "CurrencyRateHelp": "통화의 경우 유럽중앙은행이 공개하지 않습니다(예: IQD). \"귀하의 요율\"로 표시되었습니다.",
  "CurrencyRateCode": "통화(3글자)",
  "CurrencyRatePerDollar": "1달러 =",
  "CurrencyRateSave": "저장",
@@ -2132,5 +2130,11 @@
  "DisplayModeKeep": "유지하다",
  "DisplayModeGoBack": "돌아가기",
  "DisplayModeFailed": "디스플레이 모드를 변경할 수 없습니다. 아무것도 변경되지 않았습니다.",
- "DisplayModeBackFailed": "이전 디스플레이 설정을 복원할 수 없습니다. Windows+P를 누릅니다."
+ "DisplayModeBackFailed": "이전 디스플레이 설정을 복원할 수 없습니다. Windows+P를 누릅니다.",
+ "CalcDays_other": "{0}일",
+ "CalcRatesDate": "{0}의 비율",
+ "CalcRatesOffline": "오프라인 · {0} 비율",
+ "CalcRatesFetching": "환율을 가져오는 중…",
+ "CalcRatesNone": "아직 환율이 없습니다. 인터넷 연결을 확인하세요.",
+ "CurrencyOwnRateHelp": "예를 들어 시장 환율이 다른 경우 일일 환율 대신 자체 환율이 사용됩니다. \"귀하의 요율\"로 표시되었습니다."
 }

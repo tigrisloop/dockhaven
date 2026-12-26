@@ -326,7 +326,6 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["CurrencyTileHint"] = "Click to convert any amount",
             ["CurrencyLoading"] = "Getting rates…",
             ["CurrencyOffline"] = "Could not get rates; check the internet connection",
-            ["CurrencySource"] = "European Central Bank rate · {0}",
             ["CurrencySwap"] = "Swap",
             ["CurrencyCycleHint"] = "Click a currency to step to the next (TRY, USD, EUR, GBP, CHF, JPY).",
             ["StopwatchTitle"] = "Stopwatch and timer",
@@ -1606,7 +1605,6 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["CurrencyOfflineLast"] = "Offline · showing the last rates ({0}, updated {1})",
             ["CurrencyYourRate"] = "your rate",
             ["CurrencySetRate"] = "Set your own rate",
-            ["CurrencyRateHelp"] = "For currencies the European Central Bank does not publish (such as IQD). Marked \"your rate\".",
             ["CurrencyRateCode"] = "Currency (3 letters)",
             ["CurrencyRatePerDollar"] = "1 USD =",
             ["CurrencyRateSave"] = "Save",
@@ -1960,7 +1958,14 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["DisplayModeKeep"] = "Keep",
             ["DisplayModeGoBack"] = "Go back",
             ["DisplayModeFailed"] = "The display mode could not be changed. Nothing was changed.",
-            ["DisplayModeBackFailed"] = "The previous display setup could not be restored. Press Windows+P."
+            ["DisplayModeBackFailed"] = "The previous display setup could not be restored. Press Windows+P.",
+            ["CalcDays_one"] = "{0} day",
+            ["CalcDays_other"] = "{0} days",
+            ["CalcRatesDate"] = "Rates of {0}",
+            ["CalcRatesOffline"] = "Offline · rates of {0}",
+            ["CalcRatesFetching"] = "Getting exchange rates…",
+            ["CalcRatesNone"] = "No exchange rates yet: check the internet connection",
+            ["CurrencyOwnRateHelp"] = "Your own rate is used instead of the daily one, for example when your market rate differs. Marked \"your rate\"."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

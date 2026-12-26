@@ -175,7 +175,6 @@
  "CurrencyTileHint": "Klikk for å konvertere et hvilket som helst beløp",
  "CurrencyLoading": "Henter priser …",
  "CurrencyOffline": "Kunne ikke få priser; sjekk internettforbindelsen",
- "CurrencySource": "Den europeiske sentralbankens rente · {0}",
  "CurrencySwap": "Bytt",
  "CurrencyCycleHint": "Klikk på en valuta for å gå til neste (TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "Stoppeklokke og tidtaker",
@@ -1799,7 +1798,6 @@
  "CurrencyOfflineLast": "Frakoblet · viser de siste prisene ({0}, oppdatert {1})",
  "CurrencyYourRate": "din sats",
  "CurrencySetRate": "Sett din egen pris",
- "CurrencyRateHelp": "For valutaer publiserer ikke Den europeiske sentralbanken (som IQD). Merket \"din sats\".",
  "CurrencyRateCode": "Valuta (3 bokstaver)",
  "CurrencyRatePerDollar": "1 USD =",
  "CurrencyRateSave": "Lagre",
@@ -2145,5 +2143,12 @@
  "DisplayModeKeep": "Behold",
  "DisplayModeGoBack": "Gå tilbake",
  "DisplayModeFailed": "Visningsmodusen kunne ikke endres. Ingenting ble endret.",
- "DisplayModeBackFailed": "Det forrige skjermoppsettet kunne ikke gjenopprettes. Trykk på Windows+P."
+ "DisplayModeBackFailed": "Det forrige skjermoppsettet kunne ikke gjenopprettes. Trykk på Windows+P.",
+ "CalcDays_other": "{0} dager",
+ "CalcRatesDate": "Priser på {0}",
+ "CalcRatesOffline": "Frakoblet · priser på {0}",
+ "CalcRatesFetching": "Henter valutakurser …",
+ "CalcRatesNone": "Ingen valutakurser ennå: sjekk internettforbindelsen",
+ "CurrencyOwnRateHelp": "Din egen kurs brukes i stedet for den daglige, for eksempel når markedskursen din avviker. Merket \"din sats\".",
+ "CalcDays_one": "{0} dager"
 }

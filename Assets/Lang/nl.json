@@ -175,7 +175,6 @@
  "CurrencyTileHint": "Klik om elk bedrag om te zetten",
  "CurrencyLoading": "Tarieven ophalen…",
  "CurrencyOffline": "Kan geen tarieven krijgen; controleer de internetverbinding",
- "CurrencySource": "Rente van de Europese Centrale Bank · {0}",
  "CurrencySwap": "Wissel",
  "CurrencyCycleHint": "Click a currency to step to the next (TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "Stopwatch en timer",
@@ -1798,7 +1797,6 @@
  "CurrencyOfflineLast": "Offline · toont de laatste tarieven ({0}, bijgewerkt {1})",
  "CurrencyYourRate": "jouw tarief",
  "CurrencySetRate": "Bepaal uw eigen tarief",
- "CurrencyRateHelp": "Voor valuta publiceert de Europese Centrale Bank niet (zoals IQD). Gemarkeerd met \"uw tarief\".",
  "CurrencyRateCode": "Valuta (3 letters)",
  "CurrencyRatePerDollar": "1USD =",
  "CurrencyRateSave": "Opslaan",
@@ -2144,5 +2142,12 @@
  "DisplayModeKeep": "Houd",
  "DisplayModeGoBack": "Ga terug",
  "DisplayModeFailed": "De weergavemodus kon niet worden gewijzigd. Er werd niets veranderd.",
- "DisplayModeBackFailed": "De vorige weergave-instellingen konden niet worden hersteld. Druk op Windows+P."
+ "DisplayModeBackFailed": "De vorige weergave-instellingen konden niet worden hersteld. Druk op Windows+P.",
+ "CalcDays_other": "{0} dagen",
+ "CalcRatesDate": "Tarieven van {0}",
+ "CalcRatesOffline": "Offline · tarieven van {0}",
+ "CalcRatesFetching": "Wisselkoersen ophalen...",
+ "CalcRatesNone": "Nog geen wisselkoersen: controleer de internetverbinding",
+ "CurrencyOwnRateHelp": "In plaats van het dagtarief wordt uw eigen tarief gehanteerd, bijvoorbeeld als uw markttarief afwijkt. Gemarkeerd met \"uw tarief\".",
+ "CalcDays_one": "{0} dagen"
 }

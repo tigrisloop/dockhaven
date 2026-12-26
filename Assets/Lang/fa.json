@@ -177,7 +177,6 @@
  "CurrencyTileHint": "برای تبدیل هر مقدار کلیک کنید",
  "CurrencyLoading": "دریافت نرخ…",
  "CurrencyOffline": "نمی توان نرخ ها را دریافت کرد. اتصال اینترنت را بررسی کنید",
- "CurrencySource": "نرخ بانک مرکزی اروپا · {0}",
  "CurrencySwap": "تعویض کنید",
  "CurrencyCycleHint": "روی یک ارز کلیک کنید تا به ارز بعدی بروید (TRY، USD، EUR، GBP، CHF، JPY).",
  "StopwatchTitle": "کرونومتر و تایمر",
@@ -1800,7 +1799,6 @@
  "CurrencyOfflineLast": "آفلاین · نمایش آخرین نرخ ها ({0}، به روز شده {1})",
  "CurrencyYourRate": "نرخ شما",
  "CurrencySetRate": "نرخ خود را تعیین کنید",
- "CurrencyRateHelp": "برای ارزهایی که بانک مرکزی اروپا منتشر نمی کند (مانند IQD). با علامت \"نرخ شما\".",
  "CurrencyRateCode": "واحد پول (3 حرف)",
  "CurrencyRatePerDollar": "1 دلار =",
  "CurrencyRateSave": "ذخیره کنید",
@@ -2146,5 +2144,12 @@
  "DisplayModeKeep": "نگه دارید",
  "DisplayModeGoBack": "به عقب برگرد",
  "DisplayModeFailed": "حالت نمایش را نمی توان تغییر داد. چیزی تغییر نکرد.",
- "DisplayModeBackFailed": "تنظیم قبلی نمایشگر قابل بازیابی نیست. Windows+P را فشار دهید."
+ "DisplayModeBackFailed": "تنظیم قبلی نمایشگر قابل بازیابی نیست. Windows+P را فشار دهید.",
+ "CalcDays_other": "{0} روز",
+ "CalcRatesDate": "نرخ های {0}",
+ "CalcRatesOffline": "آفلاین · نرخ {0}",
+ "CalcRatesFetching": "دریافت نرخ ارز…",
+ "CalcRatesNone": "هنوز نرخ ارز وجود ندارد: اتصال اینترنت را بررسی کنید",
+ "CurrencyOwnRateHelp": "نرخ خود شما به جای نرخ روزانه استفاده می شود، برای مثال زمانی که نرخ بازار شما متفاوت است. با علامت \"نرخ شما\".",
+ "CalcDays_one": "{0} روز"
 }

@@ -175,7 +175,6 @@
  "CurrencyTileHint": "Spustelėkite norėdami konvertuoti bet kokią sumą",
  "CurrencyLoading": "Gaunami įkainiai…",
  "CurrencyOffline": "Nepavyko gauti tarifų; patikrinkite interneto ryšį",
- "CurrencySource": "Europos centrinio banko kursas · {0}",
  "CurrencySwap": "Sukeisti",
  "CurrencyCycleHint": "Spustelėkite valiutą, kad pereitumėte prie kitos (TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "Chronometras ir laikmatis",
@@ -1810,7 +1809,6 @@
  "CurrencyOfflineLast": "Neprisijungus · rodomi paskutiniai įkainiai ({0}, atnaujinta {1})",
  "CurrencyYourRate": "jūsų kursas",
  "CurrencySetRate": "Nustatykite savo tarifą",
- "CurrencyRateHelp": "Europos centrinis bankas neskelbia valiutų (pvz., IQD). Pažymėta „jūsų kursas“.",
  "CurrencyRateCode": "Valiuta (3 raidės)",
  "CurrencyRatePerDollar": "1 USD =",
  "CurrencyRateSave": "Išsaugoti",
@@ -2159,5 +2157,13 @@
  "DisplayModeKeep": "Laikyti",
  "DisplayModeGoBack": "Grįžk atgal",
  "DisplayModeFailed": "Ekrano režimo pakeisti nepavyko. Niekas nepasikeitė.",
- "DisplayModeBackFailed": "Nepavyko atkurti ankstesnės ekrano sąrankos. Paspauskite Windows + P."
+ "DisplayModeBackFailed": "Nepavyko atkurti ankstesnės ekrano sąrankos. Paspauskite Windows + P.",
+ "CalcDays_other": "{0} dienų",
+ "CalcRatesDate": "Kainos {0}",
+ "CalcRatesOffline": "Neprisijungus · {0} rodikliai",
+ "CalcRatesFetching": "Gaunami valiutų kursai…",
+ "CalcRatesNone": "Kol kas nėra valiutų kursų: patikrinkite interneto ryšį",
+ "CurrencyOwnRateHelp": "Vietoj dienos kurso naudojamas jūsų nuosavas kursas, pavyzdžiui, kai skiriasi jūsų rinkos kursas. Pažymėta „jūsų kursas“.",
+ "CalcDays_one": "{0} diena",
+ "CalcDays_few": "{0} dienos"
 }

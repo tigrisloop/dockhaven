@@ -175,7 +175,6 @@
  "CurrencyTileHint": "クリックして任意の金額を変換します",
  "CurrencyLoading": "料金を取得中…",
  "CurrencyOffline": "料金を取得できませんでした。インターネット接続を確認してください",
- "CurrencySource": "欧州中央銀行金利 · {0}",
  "CurrencySwap": "スワップ",
  "CurrencyCycleHint": "通貨をクリックして次の通貨に進みます (TRY、USD、EUR、GBP、CHF、JPY)。",
  "StopwatchTitle": "ストップウォッチとタイマー",
@@ -1786,7 +1785,6 @@
  "CurrencyOfflineLast": "オフライン · 最後のレートを表示 ({0}、更新済み {1})",
  "CurrencyYourRate": "あなたのレート",
  "CurrencySetRate": "独自のレートを設定する",
- "CurrencyRateHelp": "欧州中央銀行が公表していない通貨については (IQD など)。 「あなたのレート」とマークされています。",
  "CurrencyRateCode": "通貨（3文字）",
  "CurrencyRatePerDollar": "1米ドル =",
  "CurrencyRateSave": "保存",
@@ -2132,5 +2130,11 @@
  "DisplayModeKeep": "キープする",
  "DisplayModeGoBack": "戻る",
  "DisplayModeFailed": "表示モードを変更できませんでした。何も変わりませんでした。",
- "DisplayModeBackFailed": "以前の表示設定を復元できませんでした。 Windows+Pを押します。"
+ "DisplayModeBackFailed": "以前の表示設定を復元できませんでした。 Windows+Pを押します。",
+ "CalcDays_other": "{0} 日",
+ "CalcRatesDate": "{0} の料金",
+ "CalcRatesOffline": "オフライン · {0} のレート",
+ "CalcRatesFetching": "為替レートを取得中…",
+ "CalcRatesNone": "為替レートはまだありません: インターネット接続を確認してください",
+ "CurrencyOwnRateHelp": "たとえば、市場レートが異なる場合には、日次レートの代わりに独自のレートが使用されます。 「あなたのレート」とマークされています。"
 }

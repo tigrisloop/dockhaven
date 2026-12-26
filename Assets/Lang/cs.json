@@ -175,7 +175,6 @@
  "CurrencyTileHint": "Kliknutím převedete libovolnou částku",
  "CurrencyLoading": "Načítání sazeb…",
  "CurrencyOffline": "Nelze získat sazby; zkontrolujte připojení k internetu",
- "CurrencySource": "Sazba Evropské centrální banky · {0}",
  "CurrencySwap": "Vyměňte",
  "CurrencyCycleHint": "Kliknutím na měnu přejdete na další (TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "Stopky a časovač",
@@ -1810,7 +1809,6 @@
  "CurrencyOfflineLast": "Offline · zobrazení posledních sazeb ({0}, aktualizováno {1})",
  "CurrencyYourRate": "vaše sazba",
  "CurrencySetRate": "Nastavte si vlastní sazbu",
- "CurrencyRateHelp": "U měn Evropská centrální banka nezveřejňuje (jako např. IQD). Označeno jako „vaše sazba“.",
  "CurrencyRateCode": "Měna (3 písmena)",
  "CurrencyRatePerDollar": "1 USD =",
  "CurrencyRateSave": "Uložit",
@@ -2159,5 +2157,13 @@
  "DisplayModeKeep": "Nechat",
  "DisplayModeGoBack": "Vraťte se",
  "DisplayModeFailed": "Režim zobrazení nelze změnit. Nic se nezměnilo.",
- "DisplayModeBackFailed": "Předchozí nastavení zobrazení nelze obnovit. Stiskněte Windows+P."
+ "DisplayModeBackFailed": "Předchozí nastavení zobrazení nelze obnovit. Stiskněte Windows+P.",
+ "CalcDays_other": "{0} dnů",
+ "CalcRatesDate": "Ceny {0}",
+ "CalcRatesOffline": "Offline · sazby {0}",
+ "CalcRatesFetching": "Načítání směnných kurzů…",
+ "CalcRatesNone": "Zatím žádné směnné kurzy: zkontrolujte připojení k internetu",
+ "CurrencyOwnRateHelp": "Místo denního kurzu se použije váš vlastní kurz, například když se váš tržní kurz liší. Označeno jako „vaše cena“.",
+ "CalcDays_one": "{0} den",
+ "CalcDays_few": "{0} dny"
 }

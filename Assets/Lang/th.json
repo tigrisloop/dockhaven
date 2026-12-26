@@ -175,7 +175,6 @@
  "CurrencyTileHint": "คลิกเพื่อแปลงจำนวนเงินเท่าใดก็ได้",
  "CurrencyLoading": "กำลังรับราคา...",
  "CurrencyOffline": "ไม่สามารถรับราคาได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต",
- "CurrencySource": "อัตราของธนาคารกลางยุโรป · {0}",
  "CurrencySwap": "สลับ",
  "CurrencyCycleHint": "คลิกสกุลเงินเพื่อไปยังสกุลเงินถัดไป (TRY, USD, EUR, GBP, CHF, JPY)",
  "StopwatchTitle": "นาฬิกาจับเวลาและตัวจับเวลา",
@@ -1786,7 +1785,6 @@
  "CurrencyOfflineLast": "ออฟไลน์ · แสดงอัตราล่าสุด ({0}, อัปเดต {1})",
  "CurrencyYourRate": "อัตราของคุณ",
  "CurrencySetRate": "กำหนดอัตราของคุณเอง",
- "CurrencyRateHelp": "สำหรับสกุลเงินที่ธนาคารกลางยุโรปไม่ได้เผยแพร่ (เช่น IQD) ทำเครื่องหมาย \"อัตราของคุณ\"",
  "CurrencyRateCode": "สกุลเงิน (3 ตัวอักษร)",
  "CurrencyRatePerDollar": "1 ดอลลาร์สหรัฐ =",
  "CurrencyRateSave": "บันทึก",
@@ -2132,5 +2130,11 @@
  "DisplayModeKeep": "เก็บ",
  "DisplayModeGoBack": "กลับไป",
  "DisplayModeFailed": "ไม่สามารถเปลี่ยนโหมดการแสดงผลได้ ไม่มีอะไรเปลี่ยนแปลง",
- "DisplayModeBackFailed": "การตั้งค่าการแสดงผลก่อนหน้านี้ไม่สามารถคืนค่าได้ กด Windows+P"
+ "DisplayModeBackFailed": "การตั้งค่าการแสดงผลก่อนหน้านี้ไม่สามารถคืนค่าได้ กด Windows+P",
+ "CalcDays_other": "{0} วัน",
+ "CalcRatesDate": "อัตรา {0}",
+ "CalcRatesOffline": "ออฟไลน์ · อัตรา {0}",
+ "CalcRatesFetching": "กำลังรับอัตราแลกเปลี่ยน...",
+ "CalcRatesNone": "ยังไม่มีอัตราแลกเปลี่ยน: ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต",
+ "CurrencyOwnRateHelp": "อัตราของคุณเองจะถูกใช้แทนอัตรารายวัน เช่น เมื่ออัตราตลาดของคุณแตกต่างออกไป ทำเครื่องหมาย \"อัตราของคุณ\""
 }

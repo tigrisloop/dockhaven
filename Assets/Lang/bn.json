@@ -175,7 +175,6 @@
  "CurrencyTileHint": "যেকোনো পরিমাণে রূপান্তর করতে ক্লিক করুন",
  "CurrencyLoading": "রেট পাওয়া যাচ্ছে...",
  "CurrencyOffline": "হার পাওয়া যায়নি; ইন্টারনেট সংযোগ পরীক্ষা করুন",
- "CurrencySource": "ইউরোপীয় কেন্দ্রীয় ব্যাংকের হার · {0}",
  "CurrencySwap": "অদলবদল",
  "CurrencyCycleHint": "পরবর্তীতে যাওয়ার জন্য একটি মুদ্রায় ক্লিক করুন (TRY, USD, EUR, GBP, CHF, JPY)।",
  "StopwatchTitle": "স্টপওয়াচ এবং টাইমার",
@@ -1799,7 +1798,6 @@
  "CurrencyOfflineLast": "অফলাইন · শেষ হার দেখানো হচ্ছে ({0}, আপডেট করা হয়েছে {1})",
  "CurrencyYourRate": "আপনার হার",
  "CurrencySetRate": "আপনার নিজের হার সেট করুন",
- "CurrencyRateHelp": "মুদ্রার জন্য ইউরোপীয় কেন্দ্রীয় ব্যাংক প্রকাশ করে না (যেমন IQD)। \"আপনার হার\" চিহ্নিত করা হয়েছে।",
  "CurrencyRateCode": "মুদ্রা (3 অক্ষর)",
  "CurrencyRatePerDollar": "1 USD =",
  "CurrencyRateSave": "সংরক্ষণ করুন",
@@ -2145,5 +2143,12 @@
  "DisplayModeKeep": "রাখা",
  "DisplayModeGoBack": "ফিরে যান",
  "DisplayModeFailed": "প্রদর্শন মোড পরিবর্তন করা যাবে না. কিছুই পরিবর্তন করা হয় নি.",
- "DisplayModeBackFailed": "আগের ডিসপ্লে সেটআপ পুনরুদ্ধার করা যায়নি। Windows+P টিপুন।"
+ "DisplayModeBackFailed": "আগের ডিসপ্লে সেটআপ পুনরুদ্ধার করা যায়নি। Windows+P টিপুন।",
+ "CalcDays_other": "{0} দিন",
+ "CalcRatesDate": "এর হার {0}",
+ "CalcRatesOffline": "অফলাইন · রেট {0}",
+ "CalcRatesFetching": "বিনিময় হার পাওয়া যাচ্ছে...",
+ "CalcRatesNone": "এখনো কোনো বিনিময় হার নেই: ইন্টারনেট সংযোগ পরীক্ষা করুন",
+ "CurrencyOwnRateHelp": "প্রতিদিনের পরিবর্তে আপনার নিজস্ব রেট ব্যবহার করা হয়, উদাহরণস্বরূপ যখন আপনার বাজারের হার ভিন্ন হয়। \"আপনার হার\" চিহ্নিত করা হয়েছে।",
+ "CalcDays_one": "{0} দিন"
 }

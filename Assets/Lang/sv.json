@@ -175,7 +175,6 @@
  "CurrencyTileHint": "Klicka för att konvertera valfritt belopp",
  "CurrencyLoading": "Hämtar priser...",
  "CurrencyOffline": "Kunde inte få priser; kontrollera internetanslutningen",
- "CurrencySource": "Europeiska centralbankens kurs · {0}",
  "CurrencySwap": "Byt",
  "CurrencyCycleHint": "Klicka på en valuta för att gå till nästa (TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "Stoppur och timer",
@@ -1799,7 +1798,6 @@
  "CurrencyOfflineLast": "Offline · visar de senaste priserna ({0}, uppdaterad {1})",
  "CurrencyYourRate": "din kurs",
  "CurrencySetRate": "Ställ in ditt eget pris",
- "CurrencyRateHelp": "För valutor publicerar inte Europeiska centralbanken (som IQD). Märkt \"ditt pris\".",
  "CurrencyRateCode": "Valuta (3 bokstäver)",
  "CurrencyRatePerDollar": "1 USD =",
  "CurrencyRateSave": "Spara",
@@ -2145,5 +2143,12 @@
  "DisplayModeKeep": "Behåll",
  "DisplayModeGoBack": "Gå tillbaka",
  "DisplayModeFailed": "Visningsläget kunde inte ändras. Ingenting ändrades.",
- "DisplayModeBackFailed": "Den tidigare skärminställningen kunde inte återställas. Tryck på Windows+P."
+ "DisplayModeBackFailed": "Den tidigare skärminställningen kunde inte återställas. Tryck på Windows+P.",
+ "CalcDays_other": "{0} dagar",
+ "CalcRatesDate": "Priser för {0}",
+ "CalcRatesOffline": "Offline · priser på {0}",
+ "CalcRatesFetching": "Hämtar växelkurser...",
+ "CalcRatesNone": "Inga växelkurser ännu: kontrollera internetanslutningen",
+ "CurrencyOwnRateHelp": "Din egen kurs används istället för den dagliga, till exempel när din marknadskurs skiljer sig. Märkt \"ditt pris\".",
+ "CalcDays_one": "{0} dagar"
 }

@@ -175,7 +175,6 @@
  "CurrencyTileHint": "לחץ כדי להמיר כל סכום",
  "CurrencyLoading": "מקבל תעריפים...",
  "CurrencyOffline": "לא ניתן היה לקבל תעריפים; לבדוק את החיבור לאינטרנט",
- "CurrencySource": "שער הבנק המרכזי האירופי · {0}",
  "CurrencySwap": "החלפה",
  "CurrencyCycleHint": "לחץ על מטבע כדי לעבור לשלב הבא (TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "שעון עצר וטיימר",
@@ -1807,7 +1806,6 @@
  "CurrencyOfflineLast": "לא מקוון · מציג את התעריפים האחרונים ({0}, מעודכן {1})",
  "CurrencyYourRate": "התעריף שלך",
  "CurrencySetRate": "הגדר את התעריף שלך",
- "CurrencyRateHelp": "לגבי מטבעות הבנק המרכזי האירופי אינו מפרסם (כגון IQD). מסומן \"השיעור שלך\".",
  "CurrencyRateCode": "מטבע (3 אותיות)",
  "CurrencyRatePerDollar": "1 דולר =",
  "CurrencyRateSave": "שמור",
@@ -2156,5 +2154,13 @@
  "DisplayModeKeep": "שמור",
  "DisplayModeGoBack": "תחזור אחורה",
  "DisplayModeFailed": "לא ניתן לשנות את מצב התצוגה. שום דבר לא השתנה.",
- "DisplayModeBackFailed": "לא ניתן היה לשחזר את הגדרת התצוגה הקודמת. הקש על Windows+P."
+ "DisplayModeBackFailed": "לא ניתן היה לשחזר את הגדרת התצוגה הקודמת. הקש על Windows+P.",
+ "CalcDays_other": "{0} ימים",
+ "CalcRatesDate": "תעריפים של {0}",
+ "CalcRatesOffline": "לא מקוון · שיעורים של {0}",
+ "CalcRatesFetching": "מקבל שערי חליפין...",
+ "CalcRatesNone": "עדיין אין שערי חליפין: בדוק את חיבור האינטרנט",
+ "CurrencyOwnRateHelp": "התעריף שלך משמש במקום היומי, למשל כאשר שער השוק שלך שונה. מסומן \"השיעור שלך\".",
+ "CalcDays_one": "{0} ימים",
+ "CalcDays_two": "{0} ימים"
 }

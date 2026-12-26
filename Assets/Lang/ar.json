@@ -942,7 +942,6 @@
   "CurrencyTileHint": "انقر لتحويل أي مبلغ",
   "CurrencyLoading": "جارٍ جلب أسعار الصرف…",
   "CurrencyOffline": "تعذّر جلب الأسعار. تحقّق من اتصال الإنترنت.",
-  "CurrencySource": "سعر صرف البنك المركزي الأوروبي · {0}",
   "CurrencySwap": "تبديل العملتين",
   "CurrencyCycleHint": "انقر على العملة للانتقال إلى التالية ‎(TRY, USD, EUR, GBP, CHF, JPY)‎.",
   "StopwatchTitle": "ساعة الإيقاف والمؤقّت",
@@ -1806,7 +1805,6 @@
   "CurrencyOfflineLast": "غير متصل · تُعرض آخر الأسعار ({0}، حُدّثت {1})",
   "CurrencyYourRate": "سعرك",
   "CurrencySetRate": "أدخل سعرك",
-  "CurrencyRateHelp": "للعملات التي لا ينشرها البنك المركزي الأوروبي (مثل IQD). تُعلَّم بعبارة \"سعرك\".",
   "CurrencyRateCode": "العملة (3 أحرف)",
   "CurrencyRatePerDollar": "1 USD =",
   "CurrencyRateSave": "حفظ",
@@ -2140,5 +2138,12 @@
   "DisplayModeKeep": "احتفاظ",
   "DisplayModeGoBack": "العودة",
   "DisplayModeFailed": "تعذّر تغيير وضع العرض. لم يتغير أي شيء.",
-  "DisplayModeBackFailed": "تعذّرت استعادة إعداد العرض السابق. اضغط Windows+P."
+  "DisplayModeBackFailed": "تعذّرت استعادة إعداد العرض السابق. اضغط Windows+P.",
+  "CalcDays_one": "عدد الأيام: {0}",
+  "CalcDays_other": "عدد الأيام: {0}",
+  "CalcRatesDate": "أسعار {0}",
+  "CalcRatesOffline": "غير متصل · أسعار {0}",
+  "CalcRatesFetching": "جارٍ جلب أسعار الصرف…",
+  "CalcRatesNone": "لا توجد أسعار صرف بعد: تحقق من الاتصال بالإنترنت",
+  "CurrencyOwnRateHelp": "يُستخدم سعرك بدلًا من السعر اليومي، مثلًا عندما يختلف سعر السوق لديك. ويُشار إليه بعبارة \"سعرك\"."
 }

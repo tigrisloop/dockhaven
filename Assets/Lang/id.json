@@ -177,7 +177,6 @@
  "CurrencyTileHint": "Klik untuk mengonversi jumlah berapa pun",
  "CurrencyLoading": "Mendapatkan tarif…",
  "CurrencyOffline": "Tidak bisa mendapatkan tarif; periksa koneksi internet",
- "CurrencySource": "Suku bunga Bank Sentral Eropa · {0}",
  "CurrencySwap": "Tukar",
  "CurrencyCycleHint": "Klik mata uang untuk melanjutkan ke mata uang berikutnya (TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "Stopwatch dan pengatur waktu",
@@ -1787,7 +1786,6 @@
  "CurrencyOfflineLast": "Offline · menampilkan tarif terakhir ({0}, diperbarui {1})",
  "CurrencyYourRate": "tarif Anda",
  "CurrencySetRate": "Tetapkan tarif Anda sendiri",
- "CurrencyRateHelp": "Untuk mata uang Bank Sentral Eropa tidak mempublikasikannya (seperti IQD). Ditandai \"tarif Anda\".",
  "CurrencyRateCode": "Mata uang (3 huruf)",
  "CurrencyRatePerDollar": "1 USD =",
  "CurrencyRateSave": "Simpan",
@@ -2133,5 +2131,11 @@
  "DisplayModeKeep": "Simpan",
  "DisplayModeGoBack": "Kembali",
  "DisplayModeFailed": "Mode tampilan tidak dapat diubah. Tidak ada yang berubah.",
- "DisplayModeBackFailed": "Pengaturan tampilan sebelumnya tidak dapat dipulihkan. Tekan Windows+P."
+ "DisplayModeBackFailed": "Pengaturan tampilan sebelumnya tidak dapat dipulihkan. Tekan Windows+P.",
+ "CalcDays_other": "{0} hari",
+ "CalcRatesDate": "Tarif {0}",
+ "CalcRatesOffline": "Offline · tarif {0}",
+ "CalcRatesFetching": "Mendapatkan nilai tukar…",
+ "CalcRatesNone": "Belum ada nilai tukar: periksa koneksi internet",
+ "CurrencyOwnRateHelp": "Kurs Anda sendiri yang digunakan, bukan kurs harian, misalnya saat kurs pasar Anda berbeda. Ditandai \"tarif Anda\"."
 }

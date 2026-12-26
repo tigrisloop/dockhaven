@@ -175,7 +175,6 @@
  "CurrencyTileHint": "Kliknite za pretvorbo poljubnega zneska",
  "CurrencyLoading": "Pridobivanje cen ...",
  "CurrencyOffline": "Stopenj ni bilo mogoče dobiti; preverite internetno povezavo",
- "CurrencySource": "tečaj Evropske centralne banke · {0}",
  "CurrencySwap": "Zamenjaj",
  "CurrencyCycleHint": "Kliknite valuto, da preidete na naslednjo (TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "Štoparica in časovnik",
@@ -1820,7 +1819,6 @@
  "CurrencyOfflineLast": "Brez povezave · prikazuje zadnje ocene ({0}, posodobljeno {1})",
  "CurrencyYourRate": "vaša stopnja",
  "CurrencySetRate": "Nastavite svojo stopnjo",
- "CurrencyRateHelp": "Za valute Evropska centralna banka ne objavlja (kot je IQD). Označeno kot \"vaša cena\".",
  "CurrencyRateCode": "Valuta (3 črke)",
  "CurrencyRatePerDollar": "1 USD =",
  "CurrencyRateSave": "Shrani",
@@ -2172,5 +2170,14 @@
  "DisplayModeKeep": "obdrži",
  "DisplayModeGoBack": "Pojdi nazaj",
  "DisplayModeFailed": "Načina prikaza ni bilo mogoče spremeniti. Nič se ni spremenilo.",
- "DisplayModeBackFailed": "Prejšnje nastavitve zaslona ni bilo mogoče obnoviti. Pritisnite Windows+P."
+ "DisplayModeBackFailed": "Prejšnje nastavitve zaslona ni bilo mogoče obnoviti. Pritisnite Windows+P.",
+ "CalcDays_other": "{0} dni",
+ "CalcRatesDate": "Stopnje {0}",
+ "CalcRatesOffline": "Brez povezave · cene {0}",
+ "CalcRatesFetching": "Pridobivanje menjalnih tečajev ...",
+ "CalcRatesNone": "Menjalnih tečajev še ni: preverite internetno povezavo",
+ "CurrencyOwnRateHelp": "Namesto dnevnega se uporablja vaš lastni tečaj, na primer ko se vaš tržni tečaj razlikuje. Označeno kot \"vaša cena\".",
+ "CalcDays_one": "{0} dni",
+ "CalcDays_two": "{0} dni",
+ "CalcDays_few": "{0} dni"
 }

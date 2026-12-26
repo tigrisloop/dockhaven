@@ -175,7 +175,6 @@
  "CurrencyTileHint": "Klik untuk menukar sebarang amaun",
  "CurrencyLoading": "Mendapatkan kadar…",
  "CurrencyOffline": "Tidak boleh mendapatkan kadar; semak sambungan internet",
- "CurrencySource": "Kadar Bank Pusat Eropah · {0}",
  "CurrencySwap": "Tukar",
  "CurrencyCycleHint": "Klik mata wang untuk melangkah ke seterusnya (CUBA, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "Jam randik dan pemasa",
@@ -1786,7 +1785,6 @@
  "CurrencyOfflineLast": "Luar talian · menunjukkan kadar terakhir ({0}, dikemas kini {1})",
  "CurrencyYourRate": "kadar anda",
  "CurrencySetRate": "Tetapkan kadar anda sendiri",
- "CurrencyRateHelp": "Untuk mata wang Bank Pusat Eropah tidak menerbitkan (seperti IQD). Ditandakan \"kadar anda\".",
  "CurrencyRateCode": "Mata wang (3 huruf)",
  "CurrencyRatePerDollar": "1 USD =",
  "CurrencyRateSave": "Jimat",
@@ -2132,5 +2130,11 @@
  "DisplayModeKeep": "Simpan",
  "DisplayModeGoBack": "pergi balik",
  "DisplayModeFailed": "Mod paparan tidak boleh ditukar. Tiada apa yang diubah.",
- "DisplayModeBackFailed": "Persediaan paparan sebelumnya tidak dapat dipulihkan. Tekan Windows+P."
+ "DisplayModeBackFailed": "Persediaan paparan sebelumnya tidak dapat dipulihkan. Tekan Windows+P.",
+ "CalcDays_other": "{0} hari",
+ "CalcRatesDate": "Kadar {0}",
+ "CalcRatesOffline": "Luar talian · kadar {0}",
+ "CalcRatesFetching": "Mendapatkan kadar pertukaran…",
+ "CalcRatesNone": "Tiada kadar pertukaran lagi: semak sambungan internet",
+ "CurrencyOwnRateHelp": "Kadar anda sendiri digunakan dan bukannya kadar harian, contohnya apabila kadar pasaran anda berbeza. Ditandakan \"kadar anda\"."
 }

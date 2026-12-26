@@ -177,7 +177,6 @@
  "CurrencyTileHint": "किसी भी राशि को परिवर्तित करने के लिए क्लिक करें",
  "CurrencyLoading": "दरें मिल रही हैं...",
  "CurrencyOffline": "दरें नहीं मिल सकीं; इंटरनेट कनेक्शन की जाँच करें",
- "CurrencySource": "यूरोपीय सेंट्रल बैंक दर · {0}",
  "CurrencySwap": "स्वैप",
  "CurrencyCycleHint": "अगले (TRY, USD, EUR, GBP, CHF, JPY) पर जाने के लिए किसी मुद्रा पर क्लिक करें।",
  "StopwatchTitle": "स्टॉपवॉच और टाइमर",
@@ -1800,7 +1799,6 @@
  "CurrencyOfflineLast": "ऑफ़लाइन · अंतिम दरें दिखा रहा है ({0}, अद्यतन {1})",
  "CurrencyYourRate": "आपकी दर",
  "CurrencySetRate": "अपनी दर स्वयं निर्धारित करें",
- "CurrencyRateHelp": "मुद्राओं के लिए यूरोपीय सेंट्रल बैंक प्रकाशित नहीं करता है (जैसे कि IQD)। \"आपकी दर\" अंकित है।",
  "CurrencyRateCode": "मुद्रा (3 अक्षर)",
  "CurrencyRatePerDollar": "1 USD =",
  "CurrencyRateSave": "सहेजें",
@@ -2146,5 +2144,12 @@
  "DisplayModeKeep": "रखें",
  "DisplayModeGoBack": "वापस जाओ",
  "DisplayModeFailed": "डिस्प्ले मोड बदला नहीं जा सका. कुछ भी नहीं बदला गया.",
- "DisplayModeBackFailed": "पिछला डिस्प्ले सेटअप पुनर्स्थापित नहीं किया जा सका. विंडोज़+पी दबाएँ."
+ "DisplayModeBackFailed": "पिछला डिस्प्ले सेटअप पुनर्स्थापित नहीं किया जा सका. विंडोज़+पी दबाएँ.",
+ "CalcDays_other": "{0} दिन",
+ "CalcRatesDate": "{0} की दरें",
+ "CalcRatesOffline": "ऑफ़लाइन · {0} की दरें",
+ "CalcRatesFetching": "विनिमय दरें प्राप्त हो रही हैं...",
+ "CalcRatesNone": "अभी तक कोई विनिमय दर नहीं: इंटरनेट कनेक्शन की जाँच करें",
+ "CurrencyOwnRateHelp": "दैनिक दर के बजाय आपकी स्वयं की दर का उपयोग किया जाता है, उदाहरण के लिए जब आपकी बाज़ार दर भिन्न होती है। \"आपकी दर\" अंकित है।",
+ "CalcDays_one": "{0} दिन"
 }

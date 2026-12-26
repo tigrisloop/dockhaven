@@ -1,9 +1,0 @@
-{
-  "CalcDays_one": {"tr": "{0} gün", "en": "{0} day", "ar": "عدد الأيام: {0}"},
-  "CalcDays_other": {"tr": "{0} gün", "en": "{0} days", "ar": "عدد الأيام: {0}"},
-  "CalcRatesDate": {"tr": "{0} tarihli kurlar", "en": "Rates of {0}", "ar": "أسعار {0}"},
-  "CalcRatesOffline": {"tr": "Çevrimdışı · {0} tarihli kurlar", "en": "Offline · rates of {0}", "ar": "غير متصل · أسعار {0}"},
-  "CalcRatesFetching": {"tr": "Döviz kurları alınıyor…", "en": "Getting exchange rates…", "ar": "جارٍ جلب أسعار الصرف…"},
-  "CalcRatesNone": {"tr": "Henüz kur yok: internet bağlantısını denetleyin", "en": "No exchange rates yet: check the internet connection", "ar": "لا توجد أسعار صرف بعد: تحقق من الاتصال بالإنترنت"},
-  "CurrencyOwnRateHelp": {"tr": "Günlük kurun yerine senin kurun kullanılır; örneğin piyasa kurun farklıysa. \"senin kurun\" olarak işaretlenir.", "en": "Your own rate is used instead of the daily one, for example when your market rate differs. Marked \"your rate\".", "ar": "يُستخدم سعرك بدلًا من السعر اليومي، مثلًا عندما يختلف سعر السوق لديك. ويُشار إليه بعبارة \"سعرك\"."}
-}

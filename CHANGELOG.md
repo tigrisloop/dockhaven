@@ -13,6 +13,7 @@
 - Quick Note corner: a new hot corner action lifts a small note tile; a click opens a new desktop note near that corner.
 - Battery health in the battery card: wear, charge cycles, capacity now and when new, the last months, and where the maker's charge limit is.
 - Project button in Control Center: PC screen only, duplicate, extend or second screen only. The new setup goes back by itself after 15 seconds unless you keep it, also when Dockhaven closes or crashes meanwhile.
+- Quick Search is a smart calculator: units, currencies (one table of rates a day, with the Iraqi dinar), the time in other cities, days between dates and percentages. A comma before three digits separates thousands, any other comma is a decimal point.
 
 ### Changed
 - Quick Search looks in all its sources at once and never holds up typing; a key pressed early waits for the results. A script or a file on a network in the results opens its folder instead of running. On small screens the list scrolls.

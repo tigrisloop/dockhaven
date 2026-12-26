@@ -175,7 +175,6 @@
  "CurrencyTileHint": "Klik for at konvertere ethvert beløb",
  "CurrencyLoading": "Henter priser...",
  "CurrencyOffline": "Kunne ikke få takster; tjek internetforbindelsen",
- "CurrencySource": "Den Europæiske Centralbanks kurs · {0}",
  "CurrencySwap": "Byt",
  "CurrencyCycleHint": "Klik på en valuta for at gå til den næste (TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "Stopur og timer",
@@ -1799,7 +1798,6 @@
  "CurrencyOfflineLast": "Offline · viser de seneste priser ({0}, opdateret {1})",
  "CurrencyYourRate": "din sats",
  "CurrencySetRate": "Indstil din egen sats",
- "CurrencyRateHelp": "For valutaer offentliggør Den Europæiske Centralbank ikke (såsom IQD). Markeret \"din sats\".",
  "CurrencyRateCode": "Valuta (3 bogstaver)",
  "CurrencyRatePerDollar": "1 USD =",
  "CurrencyRateSave": "Gem",
@@ -2145,5 +2143,12 @@
  "DisplayModeKeep": "Behold",
  "DisplayModeGoBack": "Gå tilbage",
  "DisplayModeFailed": "Visningstilstanden kunne ikke ændres. Intet blev ændret.",
- "DisplayModeBackFailed": "Den tidligere skærmopsætning kunne ikke gendannes. Tryk på Windows+P."
+ "DisplayModeBackFailed": "Den tidligere skærmopsætning kunne ikke gendannes. Tryk på Windows+P.",
+ "CalcDays_other": "{0} dage",
+ "CalcRatesDate": "Priser på {0}",
+ "CalcRatesOffline": "Offline · satser på {0}",
+ "CalcRatesFetching": "Henter valutakurser...",
+ "CalcRatesNone": "Ingen valutakurser endnu: Tjek internetforbindelsen",
+ "CurrencyOwnRateHelp": "Din egen kurs bruges i stedet for den daglige, for eksempel når din markedskurs afviger. Markeret \"din sats\".",
+ "CalcDays_one": "{0} dage"
 }

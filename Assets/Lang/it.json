@@ -175,7 +175,6 @@
  "CurrencyTileHint": "Fare clic per convertire qualsiasi importo",
  "CurrencyLoading": "Ottenere le tariffe...",
  "CurrencyOffline": "Impossibile ottenere le tariffe; controlla la connessione internet",
- "CurrencySource": "Tasso della Banca Centrale Europea · {0}",
  "CurrencySwap": "Scambia",
  "CurrencyCycleHint": "Fare clic su una valuta per passare a quella successiva (TRY, USD, EUR, GBP, CHF, JPY).",
  "StopwatchTitle": "Cronometro e timer",
@@ -1799,7 +1798,6 @@
  "CurrencyOfflineLast": "Offline · mostra le ultime tariffe ({0}, aggiornato {1})",
  "CurrencyYourRate": "la tua tariffa",
  "CurrencySetRate": "Imposta la tua tariffa",
- "CurrencyRateHelp": "Per le valute la Banca Centrale Europea non pubblica (come IQD). Contrassegnato \"la tua tariffa\".",
  "CurrencyRateCode": "Valuta (3 lettere)",
  "CurrencyRatePerDollar": "1 USD =",
  "CurrencyRateSave": "Salva",
@@ -2145,5 +2143,12 @@
  "DisplayModeKeep": "Tieni",
  "DisplayModeGoBack": "Torna indietro",
  "DisplayModeFailed": "Non è stato possibile modificare la modalità di visualizzazione. Niente è stato cambiato.",
- "DisplayModeBackFailed": "Non è stato possibile ripristinare la configurazione dello schermo precedente. Premi Windows+P."
+ "DisplayModeBackFailed": "Non è stato possibile ripristinare la configurazione dello schermo precedente. Premi Windows+P.",
+ "CalcDays_other": "{0} giorni",
+ "CalcRatesDate": "Tariffe di {0}",
+ "CalcRatesOffline": "Offline · tariffe di {0}",
+ "CalcRatesFetching": "Ottenere i tassi di cambio...",
+ "CalcRatesNone": "Nessun tasso di cambio ancora: controlla la connessione internet",
+ "CurrencyOwnRateHelp": "Viene utilizzata la tua tariffa anziché quella giornaliera, ad esempio quando la tariffa di mercato è diversa. Contrassegnato \"la tua tariffa\".",
+ "CalcDays_one": "{0} giorni"
 }
