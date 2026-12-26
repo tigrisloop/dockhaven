@@ -39,7 +39,7 @@ workspace that must not be undone by a feature holds User, or moves with `MoveSo
 **Nothing waits for another program.** It may have stopped answering, and Windows calls it hung only after five seconds. It is asked
 first (200 ms at most), moves are posted to it (done when it answers again), and `SetBounds` is true only when the change was seen and
 the program answered after it. Putting many windows back stops after 1.5 seconds; the rest stays in the journal. While the Windows
-session ends nothing is put back: the next start does it.
+session ends the exit path puts nothing back: the next start does it (the wallpaper click below is the exception).
 
 **Journal** (`window-places.txt` in the data folder). The old place is written before the first move; no write, no move. After the move
 the line also gets where the window was left, also when the program settled on a size of its own; not when the move was not seen and the
@@ -79,7 +79,13 @@ are aside.
 - The desktop is asked at the press, not at the release: a click on a menu item or a close button uncovers it in between.
 - The pictures are plain `HwndSource` windows, not WPF windows: placed in screen pixels, never activated. A per-pixel transparent
   window cannot show a DWM thumbnail, so each picture is a window of its own size instead of one large overlay.
-- The strips stay covered by a picture that takes the click: a window slid to the left leaves its close button in sight.
+- The strips stay covered by a picture that takes the click: a window slid to the left leaves its close button in sight. The picture of
+  an always-on-top window is always-on-top itself. Read the window above the source before the picture's window exists: it can come up
+  right there, and `SetWindowPos` after itself succeeds without showing anything.
+- Windows moves and sizes windows itself when the displays change, which would read as a move by the person: `ForgetLeft` first.
+- Asked whether the session may end, or closed by an installer, the windows go back at once (`PutBackNow`), before programs save the
+  place at the edge.
+- A switch to one of Dockhaven's own windows counts only when it has a taskbar button (`InAltTab`): the listener hears our own process.
 
 ## Dockhaven's own windows stay up (MinimizeGuard)
 
