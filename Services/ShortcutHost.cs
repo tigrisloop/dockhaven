@@ -23,6 +23,7 @@ internal sealed class ShortcutHost : IDisposable
     private readonly HashSet<string> _failed = [];
     private HwndSource? _window;
     private bool _paused, _disposed;
+    private Action<string>? _box;
 
     /// <summary>The owner calls <see cref="Sync"/> after every change. <paramref name="taken"/> tells the user that keys they switched on belong to someone else.</summary>
     internal ShortcutHost(Func<DockSettings> settings, Func<bool> fullDock, Func<int, KeyChord, bool> register, Action<int> unregister,
@@ -43,7 +44,7 @@ internal sealed class ShortcutHost : IDisposable
         var host = new ShortcutHost(() => app.FeaturePreferences.Current, () => app.FeatureDock is not null,
             (id, chord) => RegisterHotKey(window.Handle, id, chord.Modifiers | 0x4000 /* MOD_NOREPEAT */, (uint)chord.Key),
             id => UnregisterHotKey(window.Handle, id),
-            (action, chord) => Ui.ShowHud(action.Switch!.Icon, UiText.Format("HotkeysTaken", chord.Display)))
+            (action, chord) => Ui.ShowHud(action.Switch?.Icon ?? "IconKeyboard", UiText.Format("HotkeysTaken", chord.Display)))
         { _window = window };
         app.FeaturePreferences.Changed += (_, _) => host.Sync(); // does nothing once the host is disposed
         window.AddHook((nint _, int message, nint wParam, nint _, ref bool handled) =>
@@ -61,6 +62,24 @@ internal sealed class ShortcutHost : IDisposable
     /// <summary>The rows whose keys Windows would not give: another app (or Windows) has them.</summary>
     internal IReadOnlyCollection<string> Failed => _failed;
 
+    /// <summary>A window with keys of its own (the Mars box) is open: they are registered until it closes, and go to it.</summary>
+    internal void OpenBox(Action<string> box)
+    {
+        _box = box;
+        Sync();
+    }
+
+    /// <summary>Releases them. A box that has been replaced by a newer one changes nothing.</summary>
+    internal void CloseBox(Action<string> box)
+    {
+        if (_box != box) return;
+        _box = null;
+        Sync();
+    }
+
+    /// <summary>One of the box's own keys was pressed.</summary>
+    internal void BoxKey(string id) => _box?.Invoke(id);
+
     internal ShortcutAction? ActionOf(int id) => _held.ContainsKey(id) ? ShortcutActions.All[id - FirstId] : null;
 
     /// <summary>Makes what is registered match the settings. Keys that were refused are tried again.</summary>
@@ -70,7 +89,7 @@ internal sealed class ShortcutHost : IDisposable
         var wanted = new Dictionary<int, ShortcutBinding>();
         if (!_paused)
             foreach (var row in ShortcutActions.Resolve(_settings(), _fullDock()))
-                if (row.Active) wanted[FirstId + Index(row.Action)] = row;
+                if (row.Active && (_box is not null || !row.Action.BoxKey)) wanted[FirstId + Index(row.Action)] = row;
         // First every release, then every registration: two rows may have swapped their keys.
         foreach (var (id, chord) in _held.ToArray())
             if (!wanted.TryGetValue(id, out var row) || row.Chord != chord) Release(id);
@@ -84,7 +103,7 @@ internal sealed class ShortcutHost : IDisposable
             else
             {
                 _failed.Add(row.Action.Id);
-                if (!failed.Contains(row.Action.Id) && row.Action.Switch is { Gates: true }) _taken(row.Action, chord);
+                if (!failed.Contains(row.Action.Id) && (row.Action.Switch is { Gates: true } || row.Action.While is not null)) _taken(row.Action, chord);
             }
         }
         if (_paused) _failed.UnionWith(failed); // nothing was tried: the rows keep what they said
