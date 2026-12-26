@@ -18,6 +18,7 @@
 - Menu search: type > in Quick Search to find and run a menu, ribbon or toolbar command of the app in front.
 - Click the wallpaper to see the desktop: every window slides aside, and another click, or switching to a window, brings each back to its exact place (Settings, off by default).
 - Mouse tools (Settings, all off by default): shake the mouse or press Ctrl twice to find the pointer, hide it while typing, a ring where you click, and an action for the middle, back and forward buttons.
+- Window commands in Quick Search and as optional shortcuts: halves, thirds, centre, almost maximize, next display, restore, maximize all and minimize others. Keys that FancyZones uses are left to it.
 
 ### Changed
 - Quick Search looks in all its sources at once and never holds up typing; a key pressed early waits for the results. A script or a file on a network in the results opens its folder instead of running. On small screens the list scrolls.

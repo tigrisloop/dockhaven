@@ -67,3 +67,4 @@
 - 2026-12-26: F02: menu search with > (quick-search-and-settings-catalog.md); ApplicationWindowMenu reads and runs classic menus
 - 2026-12-26: F11: wallpaper click: DesktopReveal on the window mover (window-events-and-mover.md)
 - 2026-12-26: F16: mouse tools (mouse-tools.md); PowerToys.cs reads PowerToys' settings for Quick Look too
+- 2026-12-26: F06: window commands on the window mover (window-events-and-mover.md)

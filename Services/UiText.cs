@@ -1989,7 +1989,29 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["MouseToolsNoAction"] = "As Windows has it",
             ["MouseToolsHelp"] = "Off in games and full screen. A button given an action here no longer reaches other apps. Clicks on Dockhaven itself are not changed.",
             ["MouseToolsPowerToysFind"] = "Off here because PowerToys Find My Mouse is on.",
-            ["MouseToolsPowerToysHide"] = "Off here because PowerToys CursorHide is on."
+            ["MouseToolsPowerToysHide"] = "Off here because PowerToys CursorHide is on.",
+            ["WindowCommands_LeftHalf"] = "Window to left half",
+            ["WindowCommands_RightHalf"] = "Window to right half",
+            ["WindowCommands_FirstThird"] = "Window to first third",
+            ["WindowCommands_MiddleThird"] = "Window to middle third",
+            ["WindowCommands_LastThird"] = "Window to last third",
+            ["WindowCommands_Centre"] = "Center window",
+            ["WindowCommands_AlmostMaximize"] = "Almost maximize window",
+            ["WindowCommands_NextDisplay"] = "Window to next display",
+            ["WindowCommands_Restore"] = "Restore window",
+            ["WindowCommands_MaximizeAll"] = "Maximize all windows",
+            ["WindowCommands_MinimizeOthers"] = "Minimize other windows",
+            ["WindowCommands_Kind"] = "Window",
+            ["WindowCommands_NoWindow"] = "Click a window first, then run the command again.",
+            ["WindowCommands_Elevated"] = "This window runs as administrator, so Dockhaven cannot move it.",
+            ["WindowCommands_CannotMove"] = "This window cannot be moved right now.",
+            ["WindowCommands_NothingToRestore"] = "There is nothing to restore for this window.",
+            ["WindowCommands_OneDisplay"] = "There is only one display.",
+            ["WindowCommands_SomeElevated"] = "Windows that run as administrator were left as they are: {0}",
+            ["WindowCommands_Help"] = "Type a command in Quick Search, for example left half, to use it on the window that was in front. Each command can also have a shortcut of its own; none has one at first.",
+            ["WindowCommands_SetKeys"] = "Set shortcuts",
+            ["WindowCommands_FancyZones"] = "PowerToys FancyZones is running and uses these keys too, so they are left to it:\n{0}",
+            ["WindowCommands_FancyZonesKeys"] = "PowerToys FancyZones is running and uses {0} too, so it is left to it."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

@@ -452,7 +452,7 @@ public sealed class MouseToolsTests : IDisposable
         Assert.True(Point(XUp, data: Back)); // and with it its release, never half of it
         Assert.Empty(_ran);
         Assert.Empty(_rings);
-        Assert.False(Installed);
+        Assert.True(SpinWait.SpinUntil(() => !Installed, 2_000)); // after a swallowed release the hook goes on its own thread
         Assert.False(Point(XDown, data: Back));
     }
 
