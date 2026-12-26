@@ -128,6 +128,7 @@ public partial class SettingsWindow
             }
             Fill();
             Clear();
+            say(UiText.Get("SnippetsSaved"), false); // replaces an old error, and Narrator hears it
         });
         Add("SnippetsNew", () =>
         {
@@ -144,6 +145,7 @@ public partial class SettingsWindow
             }
             Fill();
             Clear();
+            say(UiText.Get("SnippetsDeleted"), false);
         });
         Add("SnippetsImport", () =>
         {

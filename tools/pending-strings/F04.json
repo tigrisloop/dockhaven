@@ -23,6 +23,8 @@
     "ar": "في النص تكتب {date} التاريخ و{time} الوقت و{clipboard} النص المنسوخ، وتحدد {cursor} موضع المؤشر."
   },
   "SnippetsSave": { "tr": "Parçacığı kaydet", "en": "Save snippet", "ar": "حفظ المقتطف" },
+  "SnippetsSaved": { "tr": "Parçacık kaydedildi.", "en": "Snippet saved.", "ar": "حُفظ المقتطف." },
+  "SnippetsDeleted": { "tr": "Parçacık silindi.", "en": "Snippet deleted.", "ar": "حُذف المقتطف." },
   "SnippetsNew": { "tr": "Yeni", "en": "New", "ar": "جديد" },
   "SnippetsDelete": { "tr": "Sil", "en": "Delete", "ar": "حذف" },
   "SnippetsImport": { "tr": "İçe aktar…", "en": "Import…", "ar": "استيراد…" },
@@ -53,9 +55,9 @@
   "SnippetsSaveFailed": { "tr": "Dosya yazılamadı.", "en": "The file could not be written.", "ar": "تعذّرت كتابة الملف." },
   "SnippetsImported": { "tr": "{0} eklendi, {1} atlandı.", "en": "{0} added, {1} skipped.", "ar": "أُضيف {0} وتُخطي {1}." },
   "SnippetsImportFailed": {
-    "tr": "Bu dosya içe aktarılamadı. 1 MB'den küçük bir parçacık dosyası seçin.",
-    "en": "This file could not be imported. Choose a snippet file smaller than 1 MB.",
-    "ar": "تعذّر استيراد هذا الملف. اختر ملف مقتطفات أصغر من 1 ميغابايت."
+    "tr": "Bu dosya içe aktarılamadı. 16 MB'den küçük bir parçacık dosyası seçin.",
+    "en": "This file could not be imported. Choose a snippet file smaller than 16 MB.",
+    "ar": "تعذّر استيراد هذا الملف. اختر ملف مقتطفات أصغر من 16 ميغابايت."
   },
   "SnippetsExported": { "tr": "Parçacıklar dışa aktarıldı.", "en": "Snippets exported.", "ar": "صُدّرت المقتطفات." }
 }

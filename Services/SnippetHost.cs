@@ -220,8 +220,11 @@ internal sealed class SnippetHost : IDisposable
             || _system.IsPassword() != false // no answer is a no
             || SnippetRules.Expand(snippet.Text, _system.Now, CultureInfo.CurrentCulture, _system.Clipboard) is not { } made
             || !Ready(next.Turn, next.Window)
-            || !_system.Send(Keys(0, Runes(snippet.Keyword), made.Text, made.CursorBack))) return;
-        if (Countable(made.Text)) _undo = new(next.Window, next.Turn, snippet.Keyword, made.Text, made.CursorBack);
+            || !_system.Send(Keys(0, Runes(snippet.Keyword), made.Text, made.CursorBack,
+                altEnter: program.Equals("EXCEL", StringComparison.OrdinalIgnoreCase)))) return;
+        // In a right-to-left paragraph the arrows run the other way, and undo would erase what is not from the snippet.
+        if (Countable(made.Text) && (made.CursorBack == 0 || !_system.RightToLeftKeyboard()))
+            _undo = new(next.Window, next.Turn, snippet.Keyword, made.Text, made.CursorBack);
     }
 
     private void Restore(SnippetUndo undo)
@@ -253,7 +256,7 @@ internal sealed class SnippetHost : IDisposable
         .Any(rune => rune.Value is 0x200D or 0xFE0F or (>= 0x1F1E6 and <= 0x1F1FF) or (>= 0x1F3FB and <= 0x1F3FF));
 
     /// <summary>The keys that go right, erase, type and go left again, marked as Dockhaven's own.</summary>
-    private static WindowsStartKey.Input[] Keys(int right, int erase, string text, int left)
+    private static WindowsStartKey.Input[] Keys(int right, int erase, string text, int left, bool altEnter = false)
     {
         const uint Unicode = 4;
         var keys = new List<WindowsStartKey.Input>();
@@ -276,10 +279,11 @@ internal sealed class SnippetHost : IDisposable
                 Tap(0, c, Unicode);
                 continue;
             }
-            // Shift+Enter makes a new line where Enter would send the message.
-            keys.Add(WindowsStartKey.Key(0x10, 0, 0x2A));
+            // Shift+Enter makes a new line where Enter would send the message. In an Excel cell it leaves the cell: Alt+Enter.
+            var (modifier, scan) = altEnter ? ((ushort)0x12, (ushort)0x38) : ((ushort)0x10, (ushort)0x2A);
+            keys.Add(WindowsStartKey.Key(modifier, 0, scan));
             Tap(0x0D, 0x1C);
-            keys.Add(WindowsStartKey.Key(0x10, WindowsStartKey.KeyUp, 0x2A));
+            keys.Add(WindowsStartKey.Key(modifier, WindowsStartKey.KeyUp, scan));
         }
         Tap(0x25, 0x4B, WindowsStartKey.Extended, left);
         return [.. keys];

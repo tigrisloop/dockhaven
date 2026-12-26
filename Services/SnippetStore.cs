@@ -9,7 +9,8 @@ namespace Dockhaven.Services;
 /// </summary>
 internal sealed class SnippetStore(string? path = null)
 {
-    internal const int MaxFileBytes = 1024 * 1024;
+    /// <summary>More than the rules can fill: a character takes up to six bytes here. So what is saved or exported is read again.</summary>
+    internal const int MaxFileBytes = 16 * 1024 * 1024;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
         { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     private IReadOnlyList<Snippet>? _all;

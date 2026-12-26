@@ -44,7 +44,8 @@ internal static partial class SnippetRules
     private static partial Regex Placeholder();
 
     /// <summary>
-    /// Fills {date}, {time}, {clipboard} and {cursor} in one pass, so what comes from the clipboard is only text. Null when the
+    /// Fills {date}, {time}, {clipboard} and {cursor} in one pass, so what comes from the clipboard is only text. A copied line
+    /// or cell ends in a new line, which would send a search box off: the clipboard loses its last line ends. Null when the
     /// result is too long to type. In right-to-left text the arrow keys run the other way: there the cursor stays at the end.
     /// </summary>
     internal static Expansion? Expand(string template, DateTime now, CultureInfo culture, Func<string> clipboard)
@@ -60,7 +61,7 @@ internal static partial class SnippetRules
             {
                 case "date": made.Append(now.ToString("d", culture)); break;
                 case "time": made.Append(now.ToString("t", culture)); break;
-                case "clipboard": made.Append(clipboard()); break;
+                case "clipboard": made.Append(clipboard().TrimEnd('\r', '\n', '\f', '\u0085', '\u2028', '\u2029')); break;
                 default: if (cursor < 0) cursor = made.Length; break;
             }
             if (made.Length > MaxExpanded * 2) return null; // a huge clipboard: not worth copying further
@@ -70,7 +71,7 @@ internal static partial class SnippetRules
         var before = Plain(made.ToString(0, cursor < 0 ? made.Length : cursor));
         var after = cursor < 0 ? "" : Plain(made.ToString(cursor, made.Length - cursor));
         if (before.Length + after.Length > MaxExpanded) return null;
-        return new(before + after, RightToLeft().IsMatch(after) ? 0 : new StringInfo(after).LengthInTextElements);
+        return new(before + after, RightToLeft().IsMatch(before + after) ? 0 : new StringInfo(after).LengthInTextElements);
     }
 
     /// <summary>One kind of new line, and no control characters but that and the tab.</summary>

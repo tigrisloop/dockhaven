@@ -294,6 +294,34 @@ public sealed class SnippetHostTests : IDisposable
         Assert.Equal("!!", _pc.Document);
     }
 
+    [Theory]
+    [InlineData("notepad", Shift)]
+    [InlineData("EXCEL", Alt)] // Shift+Enter leaves the cell there and types over the one above
+    [InlineData("excel", Alt)]
+    public void ANewLineIsTypedWithTheKeyThatStaysInTheField(string program, uint modifier)
+    {
+        _pc.ProgramName = program;
+        _pc.ClipboardText = "one\ntwo\nthree";
+        Type("!!");
+        Assert.Equal("one\ntwo\nthree", _pc.Document);
+        Assert.Equal(new[] { (ushort)modifier, (ushort)modifier }, _pc.EnterWith);
+    }
+
+    // In a right-to-left paragraph the arrows run the other way, whatever the snippet says, and then Ctrl+Z would
+    // erase what was there before the snippet. Nobody can ask an app for the direction: with such a keyboard it is not sure.
+    [Fact]
+    public void WithARightToLeftKeyboardCtrlZIsLeftToTheAppOnceTheCursorWasMoved()
+    {
+        _pc.ArabicKeyboard = true;
+        Type(";b");
+        Assert.Equal(3, _pc.Caret);
+        Assert.False(CtrlZ());
+        _pc.Front = 2;
+        _pc.Caret = _pc.Document.Length;
+        Type(";addr"); // no arrow was pressed: nothing to be unsure about
+        Assert.True(CtrlZ());
+    }
+
     [Fact]
     public void WhereBackspaceCannotBeCountedCtrlZIsLeftToTheApp()
     {
@@ -357,7 +385,9 @@ public sealed class SnippetHostTests : IDisposable
         internal string? ProgramName = "notepad";
         internal bool? Password = false;
         internal string ClipboardText = "";
-        internal bool Refuse;
+        internal bool Refuse, ArabicKeyboard;
+        /// <summary>The modifier held at each Enter that was typed.</summary>
+        internal readonly List<ushort> EnterWith = [];
         internal int Caret, Sends;
         internal Action? OnWait, Sent;
 
@@ -400,6 +430,7 @@ public sealed class SnippetHostTests : IDisposable
             vk == DeadKey ? null : vk >= 0x1000 ? ((char)(vk - 0x1000)).ToString() : "";
         public string? Program(nint window) => ProgramName;
         public bool? IsPassword() => Password;
+        public bool RightToLeftKeyboard() => ArabicKeyboard;
         public string Clipboard() => ClipboardText;
         public void Wait() => OnWait?.Invoke();
         public DateTime Now => new(2026, 3, 9, 14, 5, 0);
@@ -408,16 +439,26 @@ public sealed class SnippetHostTests : IDisposable
         {
             Sends++;
             if (Refuse) return false;
+            ushort modifier = 0;
             foreach (var key in keys.Select(input => input.Data.Keyboard))
             {
                 Assert.Equal(WindowsStartKey.InputMarker, (uint)key.Extra); // so the hooks of Dockhaven never see it
-                if ((key.Flags & WindowsStartKey.KeyUp) != 0) continue;
+                if ((key.Flags & WindowsStartKey.KeyUp) != 0)
+                {
+                    if (key.VirtualKey == modifier) modifier = 0;
+                    continue;
+                }
                 if ((key.Flags & 4) != 0) Insert(((char)key.Scan).ToString());
                 else if (key.VirtualKey == Back) { Assert.DoesNotContain(Ctrl, Held); Erase(); }
-                else if (key.VirtualKey == Enter) Insert("\n");
+                else if (key.VirtualKey == Enter) { EnterWith.Add(modifier); Insert("\n"); }
                 else if (key.VirtualKey is (ushort)Left or 0x27) Move(right: key.VirtualKey == 0x27);
-                else Assert.Equal(0x10, key.VirtualKey);
+                else
+                {
+                    Assert.Contains(key.VirtualKey, new[] { (ushort)Shift, (ushort)Alt });
+                    modifier = key.VirtualKey;
+                }
             }
+            Assert.Equal(0, modifier); // no modifier is left down
             Sent?.Invoke();
             return true;
         }

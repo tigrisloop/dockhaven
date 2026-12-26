@@ -59,6 +59,15 @@ public class SnippetsTests
         Assert.Equal(back, made.CursorBack);
     }
 
+    // A copied cell or line ends in a new line: typed into a search box, that would send it off.
+    [Theory]
+    [InlineData("{clipboard}", "cell\r\n", "cell")]
+    [InlineData("<{clipboard}>", "a\nb\n\n", "<a\nb>")]
+    [InlineData("{clipboard}", "line\u2028", "line")]
+    [InlineData("{clipboard}", "\r\n", "")]
+    public void TheClipboardLosesItsLastLineEnds(string template, string clipboard, string text) =>
+        Assert.Equal(text, Expand(template, clipboard)!.Value.Text);
+
     [Fact]
     public void ThePastedTextIsNotReadForPlaceholders() => Assert.Equal("{date}{cursor}", Expand("{clipboard}", "{date}{cursor}")!.Value.Text);
 
@@ -72,5 +81,7 @@ public class SnippetsTests
     [Theory]
     [InlineData("{cursor}e\u0301\n😀", 3)]   // an arrow moves over an accented letter, a new line and an emoji as one each
     [InlineData("x{cursor}مرحبا", 0)]        // arrows run the other way in right-to-left text: the cursor stays at the end
+    [InlineData("مرحبا {cursor}!", 0)]       // also when the right-to-left letters are before the cursor
+    [InlineData("שלום {cursor}(ok)", 0)]
     public void TheCursorMovesByWhatAnArrowMovesOver(string template, int back) => Assert.Equal(back, Expand(template)!.Value.CursorBack);
 }

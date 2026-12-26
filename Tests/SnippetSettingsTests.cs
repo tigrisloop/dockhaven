@@ -95,6 +95,7 @@ public sealed class SnippetSettingsTests : IDisposable
         place.Click("SnippetsSave");
         Assert.Equal([new(";addr", "1 Main St\r\nTown")], store.All);
         Assert.Single(list.Items);
+        Assert.Equal((UiText.Get("SnippetsSaved"), false), Assert.Single(place.Said));
 
         list.SelectedIndex = -1;
         list.SelectedIndex = 0;
@@ -113,6 +114,7 @@ public sealed class SnippetSettingsTests : IDisposable
 
         list.SelectedIndex = 0;
         place.Click("SnippetsDelete");
+        Assert.Equal((UiText.Get("SnippetsDeleted"), false), place.Said[^1]); // it replaces the old error
         Assert.Empty(store.All);
         Assert.Empty(list.Items);
         Assert.Equal("", keyword.Text);

@@ -29,6 +29,27 @@ public sealed class SnippetStoreTests : IDisposable
         Assert.Equal([new(";addr", "1 Main St\nTown"), new(";مرحبا", "أهلا {date}")], new SnippetStore(At("snippets.json")).All);
     }
 
+    // The longest texts the rules allow, in characters that take the most room in the file.
+    [Fact]
+    public void WhateverCanBeSavedIsReadAgainAndImportsFromItsExport()
+    {
+        var text = string.Concat(Enumerable.Repeat("😀", SnippetRules.MaxText / 2));
+        var all = Enumerable.Range(0, SnippetRules.MaxCount).Select(i => new Snippet($";{i:000};", text)).ToArray();
+        var store = new SnippetStore(At("snippets.json"));
+        Assert.True(store.Save(all));
+        Assert.Equal(all, new SnippetStore(At("snippets.json")).All);
+        Assert.True(store.Export(At("out.json")));
+        Assert.Equal((SnippetRules.MaxCount, 0), new SnippetStore(At("other.json")).Import(At("out.json")));
+    }
+
+    // A box that cuts at its longest length can leave half of an emoji behind.
+    [Fact]
+    public void HalfAnEmojiInASavedTextDoesNotLoseTheFile()
+    {
+        Assert.True(new SnippetStore(At("snippets.json")).Save([new(";a", "x\uD83D"), new(";b", "y")]));
+        Assert.Equal(2, new SnippetStore(At("snippets.json")).All.Count);
+    }
+
     [Fact]
     public void ADamagedFileIsKeptAsACopyBeforeAnythingIsSavedOverIt()
     {
