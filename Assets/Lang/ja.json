@@ -2279,5 +2279,22 @@
  "MarsVoiceRemoveFailed": "削除できませんでした。ファイルが使用されている可能性があります。",
  "MarsPasted": "貼り付けました。テキストが変更されない場合は、「コピー」を使用します。",
  "MarsSavedKeys": "保存されたキー",
- "MarsRemoveKey": "キーを削除します"
+ "MarsRemoveKey": "キーを削除します",
+ "FileSearchSwitch": "Windows インデックス (名前と内容) でファイルを検索します。",
+ "FileSearchHelp": "クイック検索では、入力中に Windows 独自のインデックスを尋ねます。 Dockhaven は何もコピーせず、保存しません。",
+ "FileSearchEverything": "実行中にEverythingを含む名前も検索します",
+ "FileSearchExcluded": "除外フォルダー",
+ "FileSearchExcludedHelp": "これらのフォルダー内のファイルはクイック検索に表示されません。リストはこの PC 上に残り、バックアップには含まれません。",
+ "FileSearchAddFolder": "フォルダを追加…",
+ "FileSearchRemoveFolder": "削除",
+ "FileSearchIndexSettings": "Windows のインデックス作成設定",
+ "FileSearchOff": "Windows サーチが応答しませんでした",
+ "FileSearchOffHint": "一部のファイルが結果に表示されない可能性があります。選択してインデックス作成オプションを開きます。",
+ "FileSearchOwnSwitch": "Dockhaven 独自のファイル名のリストを保持する",
+ "FileSearchOwnHelp": "Windows がインデックスを作成していないファイルの場合: ユーザー フォルダー (AppData なし) および固定ドライブ (システム フォルダーなし)。名前、フォルダー、日付のみであり、内容は含まれません。リストはこの PC 上に残り、バックアップには含まれません。 100 万の名前ごとに約 100 MB のメモリが必要です。",
+ "FileSearchOwnStatus": "名前: {0} · サイズ: {1} · 最終スキャン: {2}",
+ "FileSearchOwnScanning": "ファイル名を読み取り中…",
+ "FileSearchOwnNone": "まだリストはありません。",
+ "FileSearchOwnDelete": "インデックスの削除",
+ "FileSearchOwnDeleteFailed": "リストを削除できませんでした。もう一度やり直してください。"
 }

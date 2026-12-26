@@ -2307,5 +2307,22 @@
  "MarsVoiceRemoveFailed": "Nepodarilo sa ho odstrániť: jeho súbory sa možno používajú.",
  "MarsPasted": "Prilepené. Ak sa text nezmenil, použite Kopírovať.",
  "MarsSavedKeys": "Uložené kľúče",
- "MarsRemoveKey": "Odstráňte kľúč"
+ "MarsRemoveKey": "Odstráňte kľúč",
+ "FileSearchSwitch": "Nájsť súbory s indexom Windows (názvy a obsah)",
+ "FileSearchHelp": "Rýchle vyhľadávanie sa pri písaní pýta na vlastný index systému Windows. Dockhaven nekopíruje a neukladá nič.",
+ "FileSearchEverything": "Názvy nájdete aj v aplikácii Všetko, keď je spustená",
+ "FileSearchExcluded": "Vylúčené priečinky",
+ "FileSearchExcludedHelp": "Súbory v týchto priečinkoch sa nikdy nezobrazia v rýchlom vyhľadávaní. Zoznam zostáva na tomto počítači a nie je v zálohách.",
+ "FileSearchAddFolder": "Pridať priečinok…",
+ "FileSearchRemoveFolder": "Odstrániť",
+ "FileSearchIndexSettings": "Nastavenia indexovania systému Windows",
+ "FileSearchOff": "Windows Search neodpovedal",
+ "FileSearchOffHint": "Niektoré súbory môžu vo výsledkoch chýbať. Výberom otvoríte Možnosti indexovania.",
+ "FileSearchOwnSwitch": "Ponechajte si vlastný zoznam názvov súborov Dockhaven",
+ "FileSearchOwnHelp": "Pre súbory, ktoré systém Windows neindexoval: váš používateľský priečinok (bez AppData) a pevné disky (bez systémových priečinkov). Iba mená, priečinky a dátumy, nikdy nie obsah. Zoznam zostáva na tomto počítači a nie je v zálohách. Na každý milión mien je potrebných približne 100 MB pamäte.",
+ "FileSearchOwnStatus": "Mená: {0} · Veľkosť: {1} · Posledný sken: {2}",
+ "FileSearchOwnScanning": "Čítajú sa názvy súborov…",
+ "FileSearchOwnNone": "Zatiaľ žiadny zoznam.",
+ "FileSearchOwnDelete": "Odstrániť index",
+ "FileSearchOwnDeleteFailed": "Zoznam sa nepodarilo odstrániť. Skúste to znova."
 }

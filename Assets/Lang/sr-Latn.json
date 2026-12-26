@@ -2308,5 +2308,22 @@
  "MarsVoiceRemoveFailed": "Nije bilo moguće ukloniti: njegove datoteke su možda u upotrebi.",
  "MarsPasted": "Zalepljeno. Ako se tekst nije promenio, koristite Kopiraj.",
  "MarsSavedKeys": "Sačuvani ključevi",
- "MarsRemoveKey": "Uklonite ključ"
+ "MarsRemoveKey": "Uklonite ključ",
+ "FileSearchSwitch": "Pronađite datoteke sa Vindovs indeksom (imena i sadržaj)",
+ "FileSearchHelp": "Brza pretraga pita Vindovsov sopstveni indeks dok kucate. Dockhaven ne kopira i ne čuva ništa.",
+ "FileSearchEverything": "Takođe pronađite imena sa Sve dok je pokrenut",
+ "FileSearchExcluded": "Izuzete fascikle",
+ "FileSearchExcludedHelp": "Datoteke u ovim fasciklama se nikada ne prikazuju u brzoj pretrazi. Lista ostaje na ovom računaru i nije u rezervnim kopijama.",
+ "FileSearchAddFolder": "Dodaj folder…",
+ "FileSearchRemoveFolder": "Ukloni",
+ "FileSearchIndexSettings": "Vindovs podešavanja indeksiranja",
+ "FileSearchOff": "Vindovs pretraga nije odgovorila",
+ "FileSearchOffHint": "Neke datoteke možda nedostaju u rezultatima. Izaberite da biste otvorili Opcije indeksiranja.",
+ "FileSearchOwnSwitch": "Čuvajte Dockhaven sopstvenu listu imena datoteka",
+ "FileSearchOwnHelp": "Za datoteke koje Vindovs nije indeksirao: vašu korisničku fasciklu (bez AppData) i fiksne disk jedinice (bez sistemskih fascikli). Samo imena, fascikle i datumi, nikada sadržaj. Lista ostaje na ovom računaru i nije u rezervnim kopijama. Potrebno je oko 100 MB memorije za svaki milion imena.",
+ "FileSearchOwnStatus": "Imena: {0} · Veličina: {1} · Poslednje skeniranje: {2}",
+ "FileSearchOwnScanning": "Čitanje imena datoteka…",
+ "FileSearchOwnNone": "Još nema liste.",
+ "FileSearchOwnDelete": "Izbriši indeks",
+ "FileSearchOwnDeleteFailed": "Lista nije mogla da se obriše. Pokušajte ponovo."
 }

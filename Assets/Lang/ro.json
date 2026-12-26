@@ -2308,5 +2308,22 @@
  "MarsVoiceRemoveFailed": "Nu a putut fi eliminat: fișierele sale pot fi în uz.",
  "MarsPasted": "Lipită. Dacă textul nu s-a schimbat, utilizați Copiere.",
  "MarsSavedKeys": "Cheile salvate",
- "MarsRemoveKey": "Scoateți cheia"
+ "MarsRemoveKey": "Scoateți cheia",
+ "FileSearchSwitch": "Găsiți fișiere cu indexul Windows (nume și conținut)",
+ "FileSearchHelp": "Căutarea rapidă întreabă propriul index al Windows în timp ce tastați. Dockhaven nu copiază și nu stochează nimic.",
+ "FileSearchEverything": "Găsiți, de asemenea, nume cu Everything în timp ce rulează",
+ "FileSearchExcluded": "Dosare excluse",
+ "FileSearchExcludedHelp": "Fișierele din aceste foldere nu apar niciodată în Căutare rapidă. Lista rămâne pe acest computer și nu este în copii de rezervă.",
+ "FileSearchAddFolder": "Adăugați dosar...",
+ "FileSearchRemoveFolder": "Eliminați",
+ "FileSearchIndexSettings": "Setări de indexare Windows",
+ "FileSearchOff": "Căutarea Windows nu a răspuns",
+ "FileSearchOffHint": "Este posibil să lipsească unele fișiere din rezultate. Selectați pentru a deschide Opțiuni de indexare.",
+ "FileSearchOwnSwitch": "Păstrați propria listă de nume de fișiere a lui Dockhaven.",
+ "FileSearchOwnHelp": "Pentru fișierele pe care Windows nu le-a indexat: folderul dvs. de utilizator (fără AppData) și unitățile fixe (fără foldere de sistem). Nume, foldere și date numai, niciodată conținut. Lista rămâne pe acest computer și nu este în copii de rezervă. Este nevoie de aproximativ 100 MB de memorie pentru fiecare milion de nume.",
+ "FileSearchOwnStatus": "Nume: {0} · Dimensiune: {1} · Ultima scanare: {2}",
+ "FileSearchOwnScanning": "Se citesc numele fișierelor...",
+ "FileSearchOwnNone": "Nicio listă încă.",
+ "FileSearchOwnDelete": "Ștergeți indexul",
+ "FileSearchOwnDeleteFailed": "Lista nu a putut fi ștearsă. Încearcă din nou."
 }

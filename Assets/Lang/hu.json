@@ -2293,5 +2293,22 @@
  "MarsVoiceRemoveFailed": "Nem sikerült eltávolítani: előfordulhat, hogy a fájljai használatban vannak.",
  "MarsPasted": "Beillesztett. Ha a szöveg nem változott, használja a Másolás parancsot.",
  "MarsSavedKeys": "Mentett kulcsok",
- "MarsRemoveKey": "Távolítsa el a kulcsot"
+ "MarsRemoveKey": "Távolítsa el a kulcsot",
+ "FileSearchSwitch": "Fájlok keresése a Windows indexével (nevek és tartalom)",
+ "FileSearchHelp": "A Gyorskeresés gépelés közben rákérdez a Windows saját indexére. Dockhaven nem másol és nem tárol semmit.",
+ "FileSearchEverything": "Neveket is találhat az Everything funkcióval, miközben fut",
+ "FileSearchExcluded": "Kizárt mappák",
+ "FileSearchExcludedHelp": "Az ezekben a mappákban lévő fájlok soha nem jelennek meg a Gyorskeresésben. A lista ezen a számítógépen marad, és nincs biztonsági másolatban.",
+ "FileSearchAddFolder": "Mappa hozzáadása…",
+ "FileSearchRemoveFolder": "Távolítsa el",
+ "FileSearchIndexSettings": "A Windows indexelési beállításai",
+ "FileSearchOff": "A Windows Search nem válaszolt",
+ "FileSearchOffHint": "Előfordulhat, hogy néhány fájl hiányzik az eredményekből. Válassza az Indexelési beállítások megnyitásához.",
+ "FileSearchOwnSwitch": "Tartsa meg Dockhaven saját fájlneveinek listáját",
+ "FileSearchOwnHelp": "A Windows által nem indexelt fájlok esetében: a felhasználói mappa (AppData nélkül) és a rögzített meghajtók (rendszermappák nélkül). Csak nevek, mappák és dátumok, tartalom soha. A lista ezen a számítógépen marad, és nincs biztonsági másolatban. Minden millió névhez körülbelül 100 MB memória szükséges.",
+ "FileSearchOwnStatus": "Nevek: {0} · Méret: {1} · Utolsó beolvasás: {2}",
+ "FileSearchOwnScanning": "Fájlnevek olvasása…",
+ "FileSearchOwnNone": "Még nincs lista.",
+ "FileSearchOwnDelete": "Index törlése",
+ "FileSearchOwnDeleteFailed": "A listát nem sikerült törölni. Próbáld újra."
 }

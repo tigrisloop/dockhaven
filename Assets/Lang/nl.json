@@ -2292,5 +2292,22 @@
  "MarsVoiceRemoveFailed": "Het kon niet worden verwijderd: de bestanden zijn mogelijk in gebruik.",
  "MarsPasted": "Geplakt. Als de tekst niet is gewijzigd, gebruikt u Kopiëren.",
  "MarsSavedKeys": "Opgeslagen sleutels",
- "MarsRemoveKey": "Sleutel verwijderen"
+ "MarsRemoveKey": "Sleutel verwijderen",
+ "FileSearchSwitch": "Vind bestanden met de Windows-index (namen en inhoud)",
+ "FileSearchHelp": "Snel zoeken vraagt de eigen index van Windows terwijl u typt. Dockhaven kopieert en slaat niets op.",
+ "FileSearchEverything": "Zoek ook namen met Alles terwijl het actief is",
+ "FileSearchExcluded": "Uitgesloten mappen",
+ "FileSearchExcludedHelp": "Bestanden in deze mappen worden nooit weergegeven in Snel zoeken. De lijst blijft op deze pc staan ​​en staat niet in back-ups.",
+ "FileSearchAddFolder": "Map toevoegen…",
+ "FileSearchRemoveFolder": "Verwijderen",
+ "FileSearchIndexSettings": "Windows-indexeringsinstellingen",
+ "FileSearchOff": "Windows Search antwoordde niet",
+ "FileSearchOffHint": "Sommige bestanden ontbreken mogelijk in de resultaten. Selecteer om Indexeringsopties te openen.",
+ "FileSearchOwnSwitch": "Bewaar Dockhaven's eigen lijst met bestandsnamen",
+ "FileSearchOwnHelp": "Voor bestanden die Windows niet heeft geïndexeerd: uw gebruikersmap (zonder AppData) en de vaste schijven (zonder systeemmappen). Alleen namen, mappen en datums, nooit inhoud. De lijst blijft op deze pc staan ​​en staat niet in back-ups. Voor elke miljoen namen is ongeveer 100 MB geheugen nodig.",
+ "FileSearchOwnStatus": "Namen: {0} · Grootte: {1} · Laatste scan: {2}",
+ "FileSearchOwnScanning": "Bestandsnamen lezen…",
+ "FileSearchOwnNone": "Nog geen lijst.",
+ "FileSearchOwnDelete": "Index verwijderen",
+ "FileSearchOwnDeleteFailed": "De lijst kon niet worden verwijderd. Probeer het opnieuw."
 }

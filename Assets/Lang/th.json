@@ -2279,5 +2279,22 @@
  "MarsVoiceRemoveFailed": "ไม่สามารถลบออกได้: ไฟล์อาจถูกใช้งานอยู่",
  "MarsPasted": "วางแล้ว หากข้อความไม่เปลี่ยนแปลง ให้ใช้คัดลอก",
  "MarsSavedKeys": "กุญแจที่บันทึกไว้",
- "MarsRemoveKey": "เอากุญแจออก"
+ "MarsRemoveKey": "เอากุญแจออก",
+ "FileSearchSwitch": "ค้นหาไฟล์ที่มีดัชนี Windows (ชื่อและเนื้อหา)",
+ "FileSearchHelp": "Quick Search จะถามดัชนีของ Windows ในขณะที่คุณพิมพ์ Dockhaven คัดลอกและไม่เก็บอะไรเลย",
+ "FileSearchEverything": "ค้นหาชื่อที่มีทุกอย่างในขณะที่กำลังทำงานอยู่",
+ "FileSearchExcluded": "โฟลเดอร์ที่ยกเว้น",
+ "FileSearchExcludedHelp": "ไฟล์ในโฟลเดอร์เหล่านี้จะไม่แสดงในการค้นหาด่วน รายการจะอยู่บนพีซีเครื่องนี้และไม่ได้อยู่ในการสำรองข้อมูล",
+ "FileSearchAddFolder": "เพิ่มโฟลเดอร์...",
+ "FileSearchRemoveFolder": "ลบ",
+ "FileSearchIndexSettings": "การตั้งค่าการจัดทำดัชนีของ Windows",
+ "FileSearchOff": "Windows Search ไม่ตอบ",
+ "FileSearchOffHint": "ไฟล์บางไฟล์อาจหายไปจากผลลัพธ์ เลือกเพื่อเปิดตัวเลือกการจัดทำดัชนี",
+ "FileSearchOwnSwitch": "เก็บรายชื่อไฟล์ของ Dockhaven ไว้",
+ "FileSearchOwnHelp": "สำหรับไฟล์ Windows ยังไม่ได้จัดทำดัชนี: โฟลเดอร์ผู้ใช้ของคุณ (ไม่มี AppData) และไดรฟ์แบบคงที่ (ไม่มีโฟลเดอร์ระบบ) ชื่อ โฟลเดอร์ และวันที่เท่านั้น ไม่มีเนื้อหา รายการจะอยู่บนพีซีเครื่องนี้และไม่ได้อยู่ในการสำรองข้อมูล ต้องใช้หน่วยความจำประมาณ 100 MB สำหรับทุก ๆ ล้านชื่อ",
+ "FileSearchOwnStatus": "ชื่อ: {0} · ขนาด: {1} · สแกนล่าสุด: {2}",
+ "FileSearchOwnScanning": "กำลังอ่านชื่อไฟล์...",
+ "FileSearchOwnNone": "ยังไม่มีรายการ",
+ "FileSearchOwnDelete": "ลบดัชนี",
+ "FileSearchOwnDeleteFailed": "ไม่สามารถลบรายการได้ ลองอีกครั้ง"
 }

@@ -2294,5 +2294,22 @@
  "MarsVoiceRemoveFailed": "Il n'a pas pu être supprimé : ses fichiers sont peut-être en cours d'utilisation.",
  "MarsPasted": "Collé. Si le texte n'a pas changé, utilisez Copier.",
  "MarsSavedKeys": "Clés enregistrées",
- "MarsRemoveKey": "Supprimer la clé"
+ "MarsRemoveKey": "Supprimer la clé",
+ "FileSearchSwitch": "Rechercher des fichiers avec l'index Windows (noms et contenu)",
+ "FileSearchHelp": "La recherche rapide demande le propre index de Windows pendant que vous tapez. Dockhaven ne copie et ne stocke rien.",
+ "FileSearchEverything": "Trouvez également des noms avec Everything pendant son exécution",
+ "FileSearchExcluded": "Dossiers exclus",
+ "FileSearchExcludedHelp": "Les fichiers de ces dossiers ne s'affichent jamais dans la recherche rapide. La liste reste sur ce PC et n'est pas dans les sauvegardes.",
+ "FileSearchAddFolder": "Ajouter un dossier…",
+ "FileSearchRemoveFolder": "Supprimer",
+ "FileSearchIndexSettings": "Paramètres d'indexation Windows",
+ "FileSearchOff": "La recherche Windows n'a pas répondu",
+ "FileSearchOffHint": "Certains fichiers peuvent manquer dans les résultats. Sélectionnez pour ouvrir les options d'indexation.",
+ "FileSearchOwnSwitch": "Conserver la propre liste de noms de fichiers de Dockhaven",
+ "FileSearchOwnHelp": "Pour les fichiers que Windows n'a pas indexés : votre dossier utilisateur (sans AppData) et les lecteurs fixes (sans dossiers système). Noms, dossiers et dates uniquement, jamais de contenu. La liste reste sur ce PC et n'est pas dans les sauvegardes. Il faut environ 100 Mo de mémoire pour chaque million de noms.",
+ "FileSearchOwnStatus": "Noms : {0} · Taille : {1} · Dernière numérisation : {2}",
+ "FileSearchOwnScanning": "Lecture des noms de fichiers…",
+ "FileSearchOwnNone": "Pas de liste pour l'instant.",
+ "FileSearchOwnDelete": "Supprimer l'index",
+ "FileSearchOwnDeleteFailed": "La liste n'a pas pu être supprimée. Essayer à nouveau."
 }

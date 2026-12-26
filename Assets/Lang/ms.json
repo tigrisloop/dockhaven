@@ -2279,5 +2279,22 @@
  "MarsVoiceRemoveFailed": "Ia tidak boleh dialih keluar: failnya mungkin sedang digunakan.",
  "MarsPasted": "Ditampal. Jika teks tidak berubah, gunakan Salin.",
  "MarsSavedKeys": "Kekunci disimpan",
- "MarsRemoveKey": "Alih keluar kunci"
+ "MarsRemoveKey": "Alih keluar kunci",
+ "FileSearchSwitch": "Cari fail dengan indeks Windows (nama dan kandungan)",
+ "FileSearchHelp": "Carian Pantas meminta indeks Windows sendiri semasa anda menaip. Dockhaven menyalin dan tidak menyimpan apa-apa.",
+ "FileSearchEverything": "Juga cari nama dengan Semuanya semasa ia dijalankan",
+ "FileSearchExcluded": "Folder yang dikecualikan",
+ "FileSearchExcludedHelp": "Fail dalam folder ini tidak pernah ditunjukkan dalam Carian Pantas. Senarai itu kekal pada PC ini dan tiada dalam sandaran.",
+ "FileSearchAddFolder": "Tambahkan folder…",
+ "FileSearchRemoveFolder": "Alih keluar",
+ "FileSearchIndexSettings": "Tetapan pengindeksan Windows",
+ "FileSearchOff": "Carian Windows tidak menjawab",
+ "FileSearchOffHint": "Sesetengah fail mungkin hilang daripada hasil carian. Pilih untuk membuka Pilihan Pengindeksan.",
+ "FileSearchOwnSwitch": "Simpan senarai nama fail Dockhaven sendiri",
+ "FileSearchOwnHelp": "Untuk fail Windows tidak diindeks: folder pengguna anda (tanpa AppData) dan pemacu tetap (tanpa folder sistem). Nama, folder dan tarikh sahaja, bukan kandungan. Senarai itu kekal pada PC ini dan tiada dalam sandaran. Ia memerlukan kira-kira 100 MB memori untuk setiap juta nama.",
+ "FileSearchOwnStatus": "Nama: {0} · Saiz: {1} · Imbasan terakhir: {2}",
+ "FileSearchOwnScanning": "Membaca nama fail…",
+ "FileSearchOwnNone": "Tiada senarai lagi.",
+ "FileSearchOwnDelete": "Padamkan indeks",
+ "FileSearchOwnDeleteFailed": "Senarai itu tidak dapat dipadamkan. Cuba lagi."
 }

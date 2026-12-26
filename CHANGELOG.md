@@ -22,6 +22,7 @@
 - Text snippets: type a keyword such as ;addr in any app and it becomes your saved text, with the date, the time, the clipboard and a place for the cursor. Ctrl+Z brings the keyword back. Nothing expands in password fields, and nothing you type is kept (Settings, off by default).
 - Keep windows inside the screen: a window dropped, or opened, partly under a dock or off the screen slides back into view (Settings, off by default).
 - Mars, in place of Ask AI: select text in any app, press Ctrl+Alt+Space, and translate, explain, rewrite, fix or summarize it with the AI provider you choose (Ollama or LM Studio on this PC, or your own key). It can read text from the screen, chat and read aloud, and an optional download lets you speak to it without your voice leaving the PC. Off until you set a provider; text is sent only after you pick an action.
+- Quick Search finds files by name and by content from the Windows index, from Everything when it runs, and optionally from Dockhaven's own list of names; a file opens in the preview first, Ctrl+Enter opens its app; folders can be left out (Settings).
 
 ### Changed
 - Quick Search looks in all its sources at once and never holds up typing; a key pressed early waits for the results. A script or a file on a network in the results opens its folder instead of running. On small screens the list scrolls.

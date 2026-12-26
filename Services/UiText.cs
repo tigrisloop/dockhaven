@@ -2108,7 +2108,24 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["MarsVoiceRemoveFailed"] = "It could not be removed: its files may be in use.",
             ["MarsPasted"] = "Pasted. If the text did not change, use Copy.",
             ["MarsSavedKeys"] = "Saved keys",
-            ["MarsRemoveKey"] = "Remove key"
+            ["MarsRemoveKey"] = "Remove key",
+            ["FileSearchSwitch"] = "Find files with the Windows index (names and contents)",
+            ["FileSearchHelp"] = "Quick Search asks Windows' own index while you type. Dockhaven copies and stores nothing.",
+            ["FileSearchEverything"] = "Also find names with Everything while it is running",
+            ["FileSearchExcluded"] = "Excluded folders",
+            ["FileSearchExcludedHelp"] = "Files in these folders never show in Quick Search. The list stays on this PC and is not in backups.",
+            ["FileSearchAddFolder"] = "Add folder…",
+            ["FileSearchRemoveFolder"] = "Remove",
+            ["FileSearchIndexSettings"] = "Windows indexing settings",
+            ["FileSearchOff"] = "Windows Search did not answer",
+            ["FileSearchOffHint"] = "Some files may be missing from the results. Select to open Indexing Options.",
+            ["FileSearchOwnSwitch"] = "Keep Dockhaven's own list of file names",
+            ["FileSearchOwnHelp"] = "For files Windows has not indexed: your user folder (without AppData) and the fixed drives (without system folders). Names, folders and dates only, never contents. The list stays on this PC and is not in backups. It takes about 100 MB of memory for every million names.",
+            ["FileSearchOwnStatus"] = "Names: {0} · Size: {1} · Last scan: {2}",
+            ["FileSearchOwnScanning"] = "Reading file names…",
+            ["FileSearchOwnNone"] = "No list yet.",
+            ["FileSearchOwnDelete"] = "Delete index",
+            ["FileSearchOwnDeleteFailed"] = "The list could not be deleted. Try again."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

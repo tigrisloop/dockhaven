@@ -2293,5 +2293,22 @@
  "MarsVoiceRemoveFailed": "Không thể xóa nó: các tập tin của nó có thể đang được sử dụng.",
  "MarsPasted": "Đã dán. Nếu văn bản không thay đổi, hãy sử dụng Sao chép.",
  "MarsSavedKeys": "Khóa đã lưu",
- "MarsRemoveKey": "Xóa chìa khóa"
+ "MarsRemoveKey": "Xóa chìa khóa",
+ "FileSearchSwitch": "Tìm tệp có chỉ mục Windows (tên và nội dung)",
+ "FileSearchHelp": "Tìm kiếm nhanh sẽ hỏi chỉ mục riêng của Windows khi bạn nhập. Dockhaven sao chép và không lưu trữ gì cả.",
+ "FileSearchEverything": "Đồng thời tìm tên với Mọi thứ trong khi nó đang chạy",
+ "FileSearchExcluded": "Thư mục bị loại trừ",
+ "FileSearchExcludedHelp": "Các tệp trong các thư mục này không bao giờ hiển thị trong Tìm kiếm nhanh. Danh sách vẫn còn trên PC này và không có trong bản sao lưu.",
+ "FileSearchAddFolder": "Thêm thư mục…",
+ "FileSearchRemoveFolder": "Xóa",
+ "FileSearchIndexSettings": "Cài đặt lập chỉ mục Windows",
+ "FileSearchOff": "Windows Search không trả lời",
+ "FileSearchOffHint": "Một số tệp có thể bị thiếu trong kết quả. Chọn để mở Tùy chọn lập chỉ mục.",
+ "FileSearchOwnSwitch": "Giữ danh sách tên tệp riêng của Dockhaven",
+ "FileSearchOwnHelp": "Đối với các tệp Windows chưa lập chỉ mục: thư mục người dùng của bạn (không có AppData) và các ổ đĩa cố định (không có thư mục hệ thống). Chỉ tên, thư mục và ngày tháng, không bao giờ có nội dung. Danh sách vẫn còn trên PC này và không có trong bản sao lưu. Phải mất khoảng 100 MB bộ nhớ cho mỗi triệu tên.",
+ "FileSearchOwnStatus": "Tên: {0} · Kích thước: {1} · Lần quét cuối cùng: {2}",
+ "FileSearchOwnScanning": "Đang đọc tên tệp…",
+ "FileSearchOwnNone": "Chưa có danh sách.",
+ "FileSearchOwnDelete": "Xóa chỉ mục",
+ "FileSearchOwnDeleteFailed": "Danh sách không thể bị xóa. Hãy thử lại."
 }

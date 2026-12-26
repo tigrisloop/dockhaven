@@ -2293,5 +2293,22 @@
  "MarsVoiceRemoveFailed": "Den kunne ikke fjernes: filene kan være i bruk.",
  "MarsPasted": "Limt inn. Hvis teksten ikke ble endret, bruk Kopier.",
  "MarsSavedKeys": "Lagrede nøkler",
- "MarsRemoveKey": "Fjern nøkkelen"
+ "MarsRemoveKey": "Fjern nøkkelen",
+ "FileSearchSwitch": "Finn filer med Windows-indeksen (navn og innhold)",
+ "FileSearchHelp": "Hurtigsøk spør Windows sin egen indeks mens du skriver. Dockhaven kopierer og lagrer ingenting.",
+ "FileSearchEverything": "Finn også navn med Alt mens den kjører",
+ "FileSearchExcluded": "Ekskluderte mapper",
+ "FileSearchExcludedHelp": "Filer i disse mappene vises aldri i hurtigsøk. Listen forblir på denne PC-en og er ikke i sikkerhetskopier.",
+ "FileSearchAddFolder": "Legg til mappe...",
+ "FileSearchRemoveFolder": "Fjern",
+ "FileSearchIndexSettings": "Windows-indekseringsinnstillinger",
+ "FileSearchOff": "Windows Search svarte ikke",
+ "FileSearchOffHint": "Noen filer kan mangle i resultatene. Velg for å åpne indekseringsalternativer.",
+ "FileSearchOwnSwitch": "Hold Dockhavens egen liste over filnavn",
+ "FileSearchOwnHelp": "For filer Windows ikke har indeksert: brukermappen din (uten AppData) og de faste stasjonene (uten systemmapper). Kun navn, mapper og datoer, aldri innhold. Listen forblir på denne PC-en og er ikke i sikkerhetskopier. Det tar omtrent 100 MB minne for hver million navn.",
+ "FileSearchOwnStatus": "Navn: {0} · Størrelse: {1} · Siste skanning: {2}",
+ "FileSearchOwnScanning": "Leser filnavn …",
+ "FileSearchOwnNone": "Ingen liste ennå.",
+ "FileSearchOwnDelete": "Slett indeks",
+ "FileSearchOwnDeleteFailed": "Listen kunne ikke slettes. Prøv igjen."
 }

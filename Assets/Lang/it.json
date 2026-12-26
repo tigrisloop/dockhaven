@@ -2293,5 +2293,22 @@
  "MarsVoiceRemoveFailed": "Non è stato possibile rimuoverlo: i suoi file potrebbero essere in uso.",
  "MarsPasted": "Incollato. Se il testo non è cambiato, usa Copia.",
  "MarsSavedKeys": "Chiavi salvate",
- "MarsRemoveKey": "Rimuovere la chiave"
+ "MarsRemoveKey": "Rimuovere la chiave",
+ "FileSearchSwitch": "Trova file con l'indice di Windows (nomi e contenuti)",
+ "FileSearchHelp": "La ricerca rapida richiede l'indice di Windows durante la digitazione. Dockhaven non copia e non memorizza nulla.",
+ "FileSearchEverything": "Trova anche i nomi con Tutto mentre è in esecuzione",
+ "FileSearchExcluded": "Cartelle escluse",
+ "FileSearchExcludedHelp": "I file in queste cartelle non vengono mai visualizzati nella Ricerca rapida. L'elenco rimane su questo PC e non è presente nei backup.",
+ "FileSearchAddFolder": "Aggiungi cartella...",
+ "FileSearchRemoveFolder": "Rimuovi",
+ "FileSearchIndexSettings": "Impostazioni di indicizzazione di Windows",
+ "FileSearchOff": "La ricerca di Windows non ha risposto",
+ "FileSearchOffHint": "Alcuni file potrebbero mancare dai risultati. Selezionare per aprire le Opzioni di indicizzazione.",
+ "FileSearchOwnSwitch": "Conserva l'elenco dei nomi dei file di Dockhaven.",
+ "FileSearchOwnHelp": "Per i file che Windows non ha indicizzato: la cartella utente (senza AppData) e le unità fisse (senza cartelle di sistema). Solo nomi, cartelle e date, mai contenuti. L'elenco rimane su questo PC e non è presente nei backup. Sono necessari circa 100 MB di memoria per ogni milione di nomi.",
+ "FileSearchOwnStatus": "Nomi: {0} · Dimensioni: {1} · Ultima scansione: {2}",
+ "FileSearchOwnScanning": "Lettura dei nomi dei file…",
+ "FileSearchOwnNone": "Nessuna lista ancora.",
+ "FileSearchOwnDelete": "Elimina indice",
+ "FileSearchOwnDeleteFailed": "Impossibile eliminare l'elenco. Riprova."
 }

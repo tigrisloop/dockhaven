@@ -2279,5 +2279,22 @@
  "MarsVoiceRemoveFailed": "제거할 수 없습니다. 해당 파일이 사용 중일 수 있습니다.",
  "MarsPasted": "붙여넣었습니다. 텍스트가 변경되지 않은 경우 복사를 사용하십시오.",
  "MarsSavedKeys": "저장된 키",
- "MarsRemoveKey": "키 제거"
+ "MarsRemoveKey": "키 제거",
+ "FileSearchSwitch": "Windows 색인(이름 및 내용)으로 파일 찾기",
+ "FileSearchHelp": "빠른 검색은 입력하는 동안 Windows 자체 색인을 묻습니다. Dockhaven 아무것도 복사하고 저장하지 않습니다.",
+ "FileSearchEverything": "Everything이 실행되는 동안 이름도 찾아보세요.",
+ "FileSearchExcluded": "제외된 폴더",
+ "FileSearchExcludedHelp": "이러한 폴더의 파일은 빠른 검색에 표시되지 않습니다. 목록은 이 PC에 유지되며 백업되지 않습니다.",
+ "FileSearchAddFolder": "폴더 추가…",
+ "FileSearchRemoveFolder": "제거",
+ "FileSearchIndexSettings": "Windows 인덱싱 설정",
+ "FileSearchOff": "Windows 검색이 응답하지 않았습니다.",
+ "FileSearchOffHint": "일부 파일이 결과에서 누락될 수 있습니다. 색인 옵션을 열려면 선택하세요.",
+ "FileSearchOwnSwitch": "Dockhaven 자신의 파일 이름 목록을 유지합니다.",
+ "FileSearchOwnHelp": "Windows에서 색인화하지 않은 파일의 경우: 사용자 폴더(AppData 없음) 및 고정 드라이브(시스템 폴더 없음). 이름, 폴더 및 날짜만 포함되며 내용은 포함되지 않습니다. 목록은 이 PC에 유지되며 백업되지 않습니다. 백만 개의 이름마다 약 100MB의 메모리가 필요합니다.",
+ "FileSearchOwnStatus": "이름: {0} · 크기: {1} · 마지막 스캔: {2}",
+ "FileSearchOwnScanning": "파일 이름을 읽는 중…",
+ "FileSearchOwnNone": "아직 목록이 없습니다.",
+ "FileSearchOwnDelete": "색인 삭제",
+ "FileSearchOwnDeleteFailed": "목록을 삭제할 수 없습니다. 다시 시도해 보세요."
 }

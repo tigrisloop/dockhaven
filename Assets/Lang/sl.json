@@ -2322,5 +2322,22 @@
  "MarsVoiceRemoveFailed": "Ni ga bilo mogoče odstraniti: njegove datoteke so morda v uporabi.",
  "MarsPasted": "Prilepljeno. Če se besedilo ni spremenilo, uporabite Kopiraj.",
  "MarsSavedKeys": "Shranjeni ključi",
- "MarsRemoveKey": "Odstranite ključ"
+ "MarsRemoveKey": "Odstranite ključ",
+ "FileSearchSwitch": "Iskanje datotek z indeksom Windows (imena in vsebina)",
+ "FileSearchHelp": "Hitro iskanje med tipkanjem vpraša Windowsov lastni indeks. Dockhaven ne kopira in ne shrani ničesar.",
+ "FileSearchEverything": "Poiščite tudi imena z Vse, medtem ko se izvaja",
+ "FileSearchExcluded": "Izključene mape",
+ "FileSearchExcludedHelp": "Datoteke v teh mapah se nikoli ne prikažejo v hitrem iskanju. Seznam ostane v tem računalniku in ni v varnostnih kopijah.",
+ "FileSearchAddFolder": "Dodaj mapo ...",
+ "FileSearchRemoveFolder": "Odstrani",
+ "FileSearchIndexSettings": "Nastavitve indeksiranja sistema Windows",
+ "FileSearchOff": "Iskanje Windows ni odgovorilo",
+ "FileSearchOffHint": "Nekatere datoteke morda manjkajo v rezultatih. Izberite, da odprete možnosti indeksiranja.",
+ "FileSearchOwnSwitch": "Hranite Dockhaven lasten seznam imen datotek",
+ "FileSearchOwnHelp": "Za datoteke, ki jih Windows ni indeksiral: vaša uporabniška mapa (brez AppData) in fiksni pogoni (brez sistemskih map). Samo imena, mape in datumi, nikoli vsebine. Seznam ostane v tem računalniku in ni v varnostnih kopijah. Za vsak milijon imen potrebuje približno 100 MB pomnilnika.",
+ "FileSearchOwnStatus": "Imena: {0} · Velikost: {1} · Zadnji pregled: {2}",
+ "FileSearchOwnScanning": "Branje imen datotek ...",
+ "FileSearchOwnNone": "Seznama še ni.",
+ "FileSearchOwnDelete": "Izbriši indeks",
+ "FileSearchOwnDeleteFailed": "Seznama ni bilo mogoče izbrisati. poskusi ponovno"
 }

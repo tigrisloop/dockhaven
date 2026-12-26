@@ -2323,5 +2323,22 @@
  "MarsVoiceRemoveFailed": "Його не вдалося видалити: файли, можливо, використовуються.",
  "MarsPasted": "Вставив. Якщо текст не змінився, використовуйте Копіювати.",
  "MarsSavedKeys": "Збережені ключі",
- "MarsRemoveKey": "Зняти ключ"
+ "MarsRemoveKey": "Зняти ключ",
+ "FileSearchSwitch": "Знайти файли з індексом Windows (імена та вміст)",
+ "FileSearchHelp": "Швидкий пошук запитує власний індекс Windows під час введення. Dockhaven нічого не копіює та не зберігає.",
+ "FileSearchEverything": "Також знайдіть імена з Everything під час його роботи",
+ "FileSearchExcluded": "Виключені папки",
+ "FileSearchExcludedHelp": "Файли в цих папках ніколи не відображаються в швидкому пошуку. Список залишається на цьому ПК, а не в резервних копіях.",
+ "FileSearchAddFolder": "Додати папку…",
+ "FileSearchRemoveFolder": "видалити",
+ "FileSearchIndexSettings": "Параметри індексації Windows",
+ "FileSearchOff": "Windows Search не відповідає",
+ "FileSearchOffHint": "У результатах можуть бути відсутні деякі файли. Виберіть, щоб відкрити параметри індексування.",
+ "FileSearchOwnSwitch": "Зберігати власний список імен файлів Dockhaven.",
+ "FileSearchOwnHelp": "Для файлів Windows не проіндексовано: вашу папку користувача (без AppData) і фіксовані диски (без системних папок). Лише імена, папки та дати, а не вміст. Список залишається на цьому ПК, а не в резервних копіях. Для кожного мільйона імен потрібно близько 100 Мб пам'яті.",
+ "FileSearchOwnStatus": "Імена: {0} · Розмір: {1} · Останнє сканування: {2}",
+ "FileSearchOwnScanning": "Читання імен файлів…",
+ "FileSearchOwnNone": "Списку ще немає.",
+ "FileSearchOwnDelete": "Видалити індекс",
+ "FileSearchOwnDeleteFailed": "Не вдалося видалити список. Спробуйте знову."
 }

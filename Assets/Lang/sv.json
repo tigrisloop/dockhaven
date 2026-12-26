@@ -2293,5 +2293,22 @@
  "MarsVoiceRemoveFailed": "Det gick inte att ta bort: dess filer kan vara i bruk.",
  "MarsPasted": "Klistras in. Om texten inte ändrades, använd Kopiera.",
  "MarsSavedKeys": "Sparade nycklar",
- "MarsRemoveKey": "Ta bort nyckeln"
+ "MarsRemoveKey": "Ta bort nyckeln",
+ "FileSearchSwitch": "Hitta filer med Windows-index (namn och innehåll)",
+ "FileSearchHelp": "Snabbsökning frågar Windows eget index medan du skriver. Dockhaven kopierar och lagrar ingenting.",
+ "FileSearchEverything": "Hitta även namn med Allt medan den körs",
+ "FileSearchExcluded": "Uteslutna mappar",
+ "FileSearchExcludedHelp": "Filer i dessa mappar visas aldrig i snabbsökning. Listan finns kvar på den här datorn och finns inte i säkerhetskopior.",
+ "FileSearchAddFolder": "Lägg till mapp...",
+ "FileSearchRemoveFolder": "Ta bort",
+ "FileSearchIndexSettings": "Windows indexeringsinställningar",
+ "FileSearchOff": "Windows Search svarade inte",
+ "FileSearchOffHint": "Vissa filer kan saknas i resultaten. Välj för att öppna Indexeringsalternativ.",
+ "FileSearchOwnSwitch": "Behåll Dockhavens egen lista över filnamn",
+ "FileSearchOwnHelp": "För filer som Windows inte har indexerat: din användarmapp (utan AppData) och de fasta enheterna (utan systemmappar). Endast namn, mappar och datum, aldrig innehåll. Listan finns kvar på den här datorn och finns inte i säkerhetskopior. Det tar cirka 100 MB minne för varje miljon namn.",
+ "FileSearchOwnStatus": "Namn: {0} · Storlek: {1} · Senaste skanning: {2}",
+ "FileSearchOwnScanning": "Läser filnamn...",
+ "FileSearchOwnNone": "Ingen lista ännu.",
+ "FileSearchOwnDelete": "Ta bort index",
+ "FileSearchOwnDeleteFailed": "Listan kunde inte raderas. Försök igen."
 }

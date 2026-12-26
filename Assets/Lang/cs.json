@@ -2308,5 +2308,22 @@
  "MarsVoiceRemoveFailed": "Nelze jej odstranit: jeho soubory se možná používají.",
  "MarsPasted": "Vloženo. Pokud se text nezměnil, použijte Kopírovat.",
  "MarsSavedKeys": "Uložené klíče",
- "MarsRemoveKey": "Vyjměte klíč"
+ "MarsRemoveKey": "Vyjměte klíč",
+ "FileSearchSwitch": "Najít soubory s indexem Windows (názvy a obsah)",
+ "FileSearchHelp": "Rychlé vyhledávání se při psaní zeptá na vlastní index systému Windows. Dockhaven nic kopíruje a neukládá.",
+ "FileSearchEverything": "Také najít jména s Vše, když je spuštěn",
+ "FileSearchExcluded": "Vyloučené složky",
+ "FileSearchExcludedHelp": "Soubory v těchto složkách se nikdy nezobrazují v Rychlém vyhledávání. Seznam zůstane na tomto počítači a není v zálohách.",
+ "FileSearchAddFolder": "Přidat složku…",
+ "FileSearchRemoveFolder": "Odebrat",
+ "FileSearchIndexSettings": "Nastavení indexování Windows",
+ "FileSearchOff": "Windows Search neodpověděl",
+ "FileSearchOffHint": "Některé soubory mohou ve výsledcích chybět. Výběrem otevřete Možnosti indexování.",
+ "FileSearchOwnSwitch": "Udržujte vlastní seznam názvů souborů Dockhaven",
+ "FileSearchOwnHelp": "Pro soubory, které systém Windows neindexoval: vaše uživatelská složka (bez AppData) a pevné disky (bez systémových složek). Pouze jména, složky a data, nikdy obsah. Seznam zůstane na tomto počítači a není v zálohách. Na každý milion jmen potřebuje asi 100 MB paměti.",
+ "FileSearchOwnStatus": "Jména: {0} · Velikost: {1} · Poslední sken: {2}",
+ "FileSearchOwnScanning": "Čtení názvů souborů…",
+ "FileSearchOwnNone": "Zatím žádný seznam.",
+ "FileSearchOwnDelete": "Smazat index",
+ "FileSearchOwnDeleteFailed": "Seznam se nepodařilo smazat. Zkuste to znovu."
 }

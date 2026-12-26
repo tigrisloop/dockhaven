@@ -2293,5 +2293,22 @@
  "MarsVoiceRemoveFailed": "Sitä ei voitu poistaa: sen tiedostot saattavat olla käytössä.",
  "MarsPasted": "Liitetty. Jos teksti ei muuttunut, käytä Kopioi.",
  "MarsSavedKeys": "Tallennetut avaimet",
- "MarsRemoveKey": "Poista avain"
+ "MarsRemoveKey": "Poista avain",
+ "FileSearchSwitch": "Etsi tiedostoja Windows-hakemistolla (nimet ja sisältö)",
+ "FileSearchHelp": "Pikahaku kysyy Windowsin omaa hakemistoa kirjoittaessasi. Dockhaven ei kopioi eikä tallenna mitään.",
+ "FileSearchEverything": "Etsi myös nimiä Kaikki-sovelluksella sen ollessa käynnissä",
+ "FileSearchExcluded": "Poissuljetut kansiot",
+ "FileSearchExcludedHelp": "Näissä kansioissa olevat tiedostot eivät koskaan näy pikahaussa. Luettelo pysyy tässä tietokoneessa eikä ole varmuuskopioissa.",
+ "FileSearchAddFolder": "Lisää kansio…",
+ "FileSearchRemoveFolder": "Poista",
+ "FileSearchIndexSettings": "Windowsin indeksointiasetukset",
+ "FileSearchOff": "Windows Search ei vastannut",
+ "FileSearchOffHint": "Jotkut tiedostot saattavat puuttua tuloksista. Valitse avataksesi Indeksointiasetukset.",
+ "FileSearchOwnSwitch": "Säilytä Dockhaven:n oma tiedostonimiluettelo",
+ "FileSearchOwnHelp": "Tiedostot, joita Windows ei ole indeksoinut: käyttäjäkansiosi (ilman AppDataa) ja kiinteät asemat (ilman järjestelmäkansioita). Vain nimet, kansiot ja päivämäärät, ei koskaan sisältöä. Luettelo pysyy tässä tietokoneessa eikä ole varmuuskopioissa. Se vie noin 100 Mt muistia jokaista miljoonaa nimeä kohden.",
+ "FileSearchOwnStatus": "Nimet: {0} · Koko: {1} · Viimeisin skannaus: {2}",
+ "FileSearchOwnScanning": "Luetaan tiedostonimiä…",
+ "FileSearchOwnNone": "Ei vielä listaa.",
+ "FileSearchOwnDelete": "Poista hakemisto",
+ "FileSearchOwnDeleteFailed": "Listaa ei voitu poistaa. Yritä uudelleen."
 }

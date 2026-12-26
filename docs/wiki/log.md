@@ -71,3 +71,4 @@
 - 2026-12-26: F04: text snippets (text-snippets.md)
 - 2026-12-26: F12: windows slide back inside the screen (window-events-and-mover.md)
 - 2026-12-26: F01: Mars: selection, link guard, AI client, ring and box, chat, read aloud, Local Whisper (mars.md, ADR 0006)
+- 2026-12-26: F03: Feature 3: file search. One rule for the seven places of the list (QuickSearchEngine.Merge); the own name index reads only disks inside the PC and watches none that can be unplugged.

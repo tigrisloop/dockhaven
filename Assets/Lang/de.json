@@ -2294,5 +2294,22 @@
  "MarsVoiceRemoveFailed": "Es konnte nicht entfernt werden: Die Dateien werden möglicherweise gerade verwendet.",
  "MarsPasted": "Eingefügt. Wenn sich der Text nicht geändert hat, verwenden Sie Kopieren.",
  "MarsSavedKeys": "Gespeicherte Schlüssel",
- "MarsRemoveKey": "Schlüssel abziehen"
+ "MarsRemoveKey": "Schlüssel abziehen",
+ "FileSearchSwitch": "Dateien mit dem Windows-Index finden (Namen und Inhalte)",
+ "FileSearchHelp": "Die Schnellsuche fragt während der Eingabe den Windows-eigenen Index ab. Dockhaven kopiert und speichert nichts.",
+ "FileSearchEverything": "Finden Sie auch Namen mit Everything, während es ausgeführt wird",
+ "FileSearchExcluded": "Ausgeschlossene Ordner",
+ "FileSearchExcludedHelp": "Dateien in diesen Ordnern werden in der Schnellsuche nie angezeigt. Die Liste bleibt auf diesem PC und befindet sich nicht in Backups.",
+ "FileSearchAddFolder": "Ordner hinzufügen…",
+ "FileSearchRemoveFolder": "Entfernen",
+ "FileSearchIndexSettings": "Windows-Indizierungseinstellungen",
+ "FileSearchOff": "Die Windows-Suche hat nicht geantwortet",
+ "FileSearchOffHint": "Möglicherweise fehlen einige Dateien in den Ergebnissen. Wählen Sie diese Option, um die Indizierungsoptionen zu öffnen.",
+ "FileSearchOwnSwitch": "Behalten Sie Dockhavens eigene Liste mit Dateinamen",
+ "FileSearchOwnHelp": "Für Dateien, die Windows nicht indiziert hat: Ihr Benutzerordner (ohne AppData) und die Festplatten (ohne Systemordner). Nur Namen, Ordner und Daten, niemals Inhalte. Die Liste bleibt auf diesem PC und befindet sich nicht in Backups. Für jede Million Namen werden etwa 100 MB Speicher benötigt.",
+ "FileSearchOwnStatus": "Namen: {0} · Größe: {1} · Letzter Scan: {2}",
+ "FileSearchOwnScanning": "Dateinamen werden gelesen…",
+ "FileSearchOwnNone": "Noch keine Liste.",
+ "FileSearchOwnDelete": "Index löschen",
+ "FileSearchOwnDeleteFailed": "Die Liste konnte nicht gelöscht werden. Versuchen Sie es erneut."
 }

@@ -2323,5 +2323,22 @@
  "MarsVoiceRemoveFailed": "Nie można go usunąć: jego pliki mogą być używane.",
  "MarsPasted": "Wklejony. Jeśli tekst się nie zmienił, użyj opcji Kopiuj.",
  "MarsSavedKeys": "Zapisane klucze",
- "MarsRemoveKey": "Usuń klucz"
+ "MarsRemoveKey": "Usuń klucz",
+ "FileSearchSwitch": "Znajdź pliki za pomocą indeksu Windows (nazwy i zawartość)",
+ "FileSearchHelp": "Szybkie wyszukiwanie pyta podczas pisania o własny indeks systemu Windows. Dockhaven niczego nie kopiuje i nie przechowuje.",
+ "FileSearchEverything": "Znajdź także nazwy opcji Wszystko, gdy jest ona uruchomiona",
+ "FileSearchExcluded": "Wykluczone foldery",
+ "FileSearchExcludedHelp": "Pliki w tych folderach nigdy nie są wyświetlane w Szybkim wyszukiwaniu. Lista pozostaje na tym komputerze i nie jest zapisywana w kopiach zapasowych.",
+ "FileSearchAddFolder": "Dodaj folder…",
+ "FileSearchRemoveFolder": "Usuń",
+ "FileSearchIndexSettings": "Ustawienia indeksowania systemu Windows",
+ "FileSearchOff": "Wyszukiwarka systemu Windows nie odpowiedziała",
+ "FileSearchOffHint": "W wynikach może brakować niektórych plików. Wybierz, aby otworzyć Opcje indeksowania.",
+ "FileSearchOwnSwitch": "Zachowaj własną listę nazw plików należącą do Dockhaven.",
+ "FileSearchOwnHelp": "W przypadku plików, których system Windows nie zaindeksował: folder użytkownika (bez AppData) i dyski stałe (bez folderów systemowych). Tylko nazwy, foldery i daty, nigdy zawartość. Lista pozostaje na tym komputerze i nie jest zapisywana w kopiach zapasowych. Na każdy milion nazw potrzeba około 100 MB pamięci.",
+ "FileSearchOwnStatus": "Nazwy: {0} · Rozmiar: {1} · Ostatni skan: {2}",
+ "FileSearchOwnScanning": "Odczytywanie nazw plików…",
+ "FileSearchOwnNone": "Jeszcze nie ma listy.",
+ "FileSearchOwnDelete": "Usuń indeks",
+ "FileSearchOwnDeleteFailed": "Nie udało się usunąć listy. Spróbuj ponownie."
 }

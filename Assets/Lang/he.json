@@ -2305,5 +2305,22 @@
  "MarsVoiceRemoveFailed": "לא ניתן היה להסיר אותו: ייתכן שהקבצים שלו נמצאים בשימוש.",
  "MarsPasted": "הודבק. אם הטקסט לא השתנה, השתמש בהעתק.",
  "MarsSavedKeys": "מפתחות שמורים",
- "MarsRemoveKey": "הסר את המפתח"
+ "MarsRemoveKey": "הסר את המפתח",
+ "FileSearchSwitch": "מצא קבצים עם אינדקס Windows (שמות ותוכן)",
+ "FileSearchHelp": "חיפוש מהיר שואל את האינדקס של Windows עצמו בזמן שאתה מקליד. Dockhaven מעתיק ואינו מאחסן דבר.",
+ "FileSearchEverything": "מצא גם שמות עם הכל בזמן שהוא פועל",
+ "FileSearchExcluded": "תיקיות שלא נכללו",
+ "FileSearchExcludedHelp": "קבצים בתיקיות אלה לעולם לא יוצגו בחיפוש מהיר. הרשימה נשארת במחשב זה ואינה בגיבויים.",
+ "FileSearchAddFolder": "הוסף תיקיה...",
+ "FileSearchRemoveFolder": "הסר",
+ "FileSearchIndexSettings": "הגדרות אינדקס של Windows",
+ "FileSearchOff": "חיפוש Windows לא ענה",
+ "FileSearchOffHint": "ייתכן שחלק מהקבצים חסרים בתוצאות. בחר כדי לפתוח את אפשרויות אינדקס.",
+ "FileSearchOwnSwitch": "שמור את רשימת שמות הקבצים של Dockhaven משלו",
+ "FileSearchOwnHelp": "עבור קבצים ש-Windows לא הוסיפה לאינדקס: תיקיית המשתמש שלך (ללא AppData) והכוננים הקבועים (ללא תיקיות מערכת). שמות, תיקיות ותאריכים בלבד, לעולם לא תוכן. הרשימה נשארת במחשב זה ואינה בגיבויים. זה לוקח בערך 100 מגה-בייט של זיכרון לכל מיליון שמות.",
+ "FileSearchOwnStatus": "שמות: {0} · גודל: {1} · סריקה אחרונה: {2}",
+ "FileSearchOwnScanning": "קורא שמות קבצים...",
+ "FileSearchOwnNone": "עדיין אין רשימה.",
+ "FileSearchOwnDelete": "מחק אינדקס",
+ "FileSearchOwnDeleteFailed": "לא ניתן היה למחוק את הרשימה. נסה שוב."
 }

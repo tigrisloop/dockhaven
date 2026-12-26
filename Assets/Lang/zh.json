@@ -2280,5 +2280,22 @@
  "MarsVoiceRemoveFailed": "无法删除它：它的文件可能正在使用中。",
  "MarsPasted": "粘贴了。如果文本未更改，请使用“复制”。",
  "MarsSavedKeys": "已保存的密钥",
- "MarsRemoveKey": "移除钥匙"
+ "MarsRemoveKey": "移除钥匙",
+ "FileSearchSwitch": "查找带有 Windows 索引的文件（名称和内容）",
+ "FileSearchHelp": "当您键入时，快速搜索会询问 Windows 自己的索引。 Dockhaven 不复制和存储任何内容。",
+ "FileSearchEverything": "还可以在 Everything 运行时查找名称",
+ "FileSearchExcluded": "排除的文件夹",
+ "FileSearchExcludedHelp": "这些文件夹中的文件永远不会显示在快速搜索中。该列表保留在此电脑上，并且不在备份中。",
+ "FileSearchAddFolder": "添加文件夹...",
+ "FileSearchRemoveFolder": "删除",
+ "FileSearchIndexSettings": "Windows 索引设置",
+ "FileSearchOff": "Windows 搜索没有回答",
+ "FileSearchOffHint": "结果中可能缺少某些文件。选择打开索引选项。",
+ "FileSearchOwnSwitch": "保留Dockhaven自己的文件名列表",
+ "FileSearchOwnHelp": "对于 Windows 尚未索引的文件：您的用户文件夹（不含 AppData）和固定驱动器（不含系统文件夹）。仅名称、文件夹和日期，不包含内容。该列表保留在此电脑上，并且不在备份中。每百万个名称大约需要 100 MB 内存。",
+ "FileSearchOwnStatus": "名称：{0} · 大小：{1} · 上次扫描：{2}",
+ "FileSearchOwnScanning": "读取文件名...",
+ "FileSearchOwnNone": "还没有名单。",
+ "FileSearchOwnDelete": "删除索引",
+ "FileSearchOwnDeleteFailed": "无法删除该列表。再试一次。"
 }

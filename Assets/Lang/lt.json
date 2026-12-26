@@ -2308,5 +2308,22 @@
  "MarsVoiceRemoveFailed": "Nepavyko pašalinti: jo failai gali būti naudojami.",
  "MarsPasted": "Įklijuota. Jei tekstas nepasikeitė, naudokite Kopijuoti.",
  "MarsSavedKeys": "Išsaugoti raktai",
- "MarsRemoveKey": "Pašalinti raktą"
+ "MarsRemoveKey": "Pašalinti raktą",
+ "FileSearchSwitch": "Raskite failus su „Windows“ indeksu (pavadinimai ir turinys)",
+ "FileSearchHelp": "Sparčioji paieška ieško „Windows“ indekso, kai rašote. Dockhaven nieko nekopijuoja ir nesaugo.",
+ "FileSearchEverything": "Taip pat raskite pavadinimus naudodami Viskas, kol jis veikia",
+ "FileSearchExcluded": "Išskirti aplankai",
+ "FileSearchExcludedHelp": "Šiuose aplankuose esantys failai niekada nerodomi greitojoje paieškoje. Sąrašas lieka šiame kompiuteryje ir nėra atsarginėse kopijose.",
+ "FileSearchAddFolder": "Pridėti aplanką…",
+ "FileSearchRemoveFolder": "Pašalinti",
+ "FileSearchIndexSettings": "„Windows“ indeksavimo nustatymai",
+ "FileSearchOff": "„Windows Search“ neatsakė",
+ "FileSearchOffHint": "Rezultatuose gali trūkti kai kurių failų. Pasirinkite, kad atidarytumėte indeksavimo parinktis.",
+ "FileSearchOwnSwitch": "Išsaugokite Dockhaven failų pavadinimų sąrašą",
+ "FileSearchOwnHelp": "Failams, kurių „Windows“ neindeksavo: jūsų vartotojo aplankas (be „AppData“) ir fiksuoti diskai (be sistemos aplankų). Tik vardai, aplankai ir datos, niekada turinio. Sąrašas lieka šiame kompiuteryje ir nėra atsarginėse kopijose. Kiekvienam milijonui vardų reikia apie 100 MB atminties.",
+ "FileSearchOwnStatus": "Vardai: {0} · Dydis: {1} · Paskutinis nuskaitymas: {2}",
+ "FileSearchOwnScanning": "Skaitomi failų pavadinimai…",
+ "FileSearchOwnNone": "Sąrašo dar nėra.",
+ "FileSearchOwnDelete": "Ištrinti indeksą",
+ "FileSearchOwnDeleteFailed": "Sąrašo ištrinti nepavyko. Bandykite dar kartą."
 }

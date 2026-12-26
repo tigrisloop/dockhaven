@@ -2280,5 +2280,22 @@
  "MarsVoiceRemoveFailed": "File tersebut tidak dapat dihapus: filenya mungkin sedang digunakan.",
  "MarsPasted": "Ditempel. Jika teksnya tidak berubah, gunakan Salin.",
  "MarsSavedKeys": "Kunci yang disimpan",
- "MarsRemoveKey": "Hapus kunci"
+ "MarsRemoveKey": "Hapus kunci",
+ "FileSearchSwitch": "Temukan file dengan indeks Windows (nama dan konten)",
+ "FileSearchHelp": "Pencarian Cepat menanyakan indeks Windows sendiri saat Anda mengetik. Dockhaven tidak menyalin dan menyimpan apa pun.",
+ "FileSearchEverything": "Temukan juga nama dengan Semuanya saat sedang berjalan",
+ "FileSearchExcluded": "Folder yang dikecualikan",
+ "FileSearchExcludedHelp": "File dalam folder ini tidak pernah ditampilkan di Pencarian Cepat. Daftarnya tetap ada di PC ini dan tidak ada dalam cadangan.",
+ "FileSearchAddFolder": "Tambahkan map…",
+ "FileSearchRemoveFolder": "Hapus",
+ "FileSearchIndexSettings": "Pengaturan pengindeksan Windows",
+ "FileSearchOff": "Pencarian Windows tidak menjawab",
+ "FileSearchOffHint": "Beberapa file mungkin hilang dari hasil. Pilih untuk membuka Opsi Pengindeksan.",
+ "FileSearchOwnSwitch": "Simpan daftar nama file Dockhaven sendiri",
+ "FileSearchOwnHelp": "Untuk file yang belum diindeks Windows: folder pengguna Anda (tanpa AppData) dan drive tetap (tanpa folder sistem). Nama, folder dan tanggal saja, tidak pernah isinya. Daftarnya tetap ada di PC ini dan tidak ada dalam cadangan. Dibutuhkan sekitar 100 MB memori untuk setiap juta nama.",
+ "FileSearchOwnStatus": "Nama: {0} · Ukuran: {1} · Pemindaian terakhir: {2}",
+ "FileSearchOwnScanning": "Membaca nama file…",
+ "FileSearchOwnNone": "Belum ada daftar.",
+ "FileSearchOwnDelete": "Hapus indeks",
+ "FileSearchOwnDeleteFailed": "Daftar tersebut tidak dapat dihapus. Coba lagi."
 }

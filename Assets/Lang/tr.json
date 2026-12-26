@@ -2288,5 +2288,22 @@
   "MarsVoiceRemoveFailed": "Kaldırılamadı: dosyalar kullanımda olabilir.",
   "MarsPasted": "Yapıştırıldı. Metin değişmediyse Kopyala’yı kullanın.",
   "MarsSavedKeys": "Kayıtlı anahtarlar",
-  "MarsRemoveKey": "Anahtarı kaldır"
+  "MarsRemoveKey": "Anahtarı kaldır",
+  "FileSearchSwitch": "Windows diziniyle dosya bul (ad ve içerik)",
+  "FileSearchHelp": "Hızlı Arama, siz yazarken Windows'un kendi dizinine sorar. Dockhaven hiçbir şeyi kopyalamaz ve saklamaz.",
+  "FileSearchEverything": "Everything çalışırken adları onunla da bul",
+  "FileSearchExcluded": "Hariç tutulan klasörler",
+  "FileSearchExcludedHelp": "Bu klasörlerdeki dosyalar Hızlı Arama'da hiç gösterilmez. Liste bu bilgisayarda kalır, yedeklere girmez.",
+  "FileSearchAddFolder": "Klasör ekle…",
+  "FileSearchRemoveFolder": "Kaldır",
+  "FileSearchIndexSettings": "Windows dizin oluşturma ayarları",
+  "FileSearchOff": "Windows Search yanıt vermedi",
+  "FileSearchOffHint": "Bazı dosyalar sonuçlarda eksik olabilir. Dizin Oluşturma Seçenekleri'ni açmak için seçin.",
+  "FileSearchOwnSwitch": "Dockhaven kendi dosya adı listesini tutsun",
+  "FileSearchOwnHelp": "Windows'un dizine eklemediği dosyalar için: kullanıcı klasörünüz (AppData hariç) ve sabit sürücüler (sistem klasörleri hariç). Yalnızca adlar, klasörler ve tarihler; içerik asla. Liste bu bilgisayarda kalır, yedeklere girmez. Her bir milyon ad için yaklaşık 100 MB bellek kullanır.",
+  "FileSearchOwnStatus": "Ad sayısı: {0} · Boyut: {1} · Son tarama: {2}",
+  "FileSearchOwnScanning": "Dosya adları okunuyor…",
+  "FileSearchOwnNone": "Henüz liste yok.",
+  "FileSearchOwnDelete": "Dizini sil",
+  "FileSearchOwnDeleteFailed": "Liste silinemedi. Yeniden deneyin."
 }
