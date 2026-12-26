@@ -98,4 +98,29 @@ public class ScreenCaptureTests
         Assert.Null(ScreenCapture.Selection(new Point(0, 0), new Point(100, 100), 1, -1, 1920, 1080));
         Assert.Null(ScreenCapture.Selection(new Point(0, 0), new Point(100, 100), 1, 1, 0, 1080));
     }
+
+    // ---- choosing a window ----
+
+    [Fact]
+    public void TheWindowOnTopUnderThePointerIsTheOneChosen()
+    {
+        Int32Rect[] topFirst = [new(100, 100, 200, 100), new(0, 0, 400, 300), new(500, 0, 100, 100)];
+        Assert.Equal(0, ScreenCapture.WindowAt(topFirst, 150, 150));
+        Assert.Equal(1, ScreenCapture.WindowAt(topFirst, 99, 150));
+        Assert.Equal(1, ScreenCapture.WindowAt(topFirst, 300, 150)); // just past the right edge of the top one
+        Assert.Equal(-1, ScreenCapture.WindowAt(topFirst, 450, 50));
+        Assert.Equal(-1, ScreenCapture.WindowAt([], 1, 1));
+    }
+
+    [Fact]
+    public void AWindowIsCutToTheMonitorAndCountedFromItsCorner()
+    {
+        // A monitor left of the main one has negative places.
+        var monitor = new Int32Rect(-1920, 0, 1920, 1080);
+        Assert.Equal(new Int32Rect(0, 10, 500, 200), ScreenCapture.OnMonitor(new Int32Rect(-1920, 10, 500, 200), monitor));
+        Assert.Equal(new Int32Rect(1820, 0, 100, 80), ScreenCapture.OnMonitor(new Int32Rect(-100, -20, 500, 100), monitor));
+        Assert.Null(ScreenCapture.OnMonitor(new Int32Rect(0, 0, 300, 300), monitor));          // on the other monitor
+        Assert.Null(ScreenCapture.OnMonitor(new Int32Rect(-1920, 1079, 500, 200), monitor));   // a sliver is nothing to click
+        Assert.Null(ScreenCapture.OnMonitor(Int32Rect.Empty, monitor));
+    }
 }
