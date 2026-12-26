@@ -25,6 +25,14 @@ public partial class App : Application
             .OnFirstRun(_ => _firstInstalledRun = true)
             .Run();
 
+        // The guard of a display change is this program too, with no window and no App: see Services/DisplayMode.cs.
+        var commandLine = Environment.GetCommandLineArgs();
+        if (DisplayMode.IsGuard(commandLine))
+        {
+            Environment.ExitCode = DisplayMode.RunGuard(commandLine);
+            return;
+        }
+
         var app = new App();
         app.InitializeComponent();
         app.Run();
@@ -501,6 +509,7 @@ public partial class App : Application
         _exiting = _sessionAsked = true;
         LogSessionEnd(e.ReasonSessionEnding);
         _featureDock?.RestoreWindowsTaskbar(); // first: Windows may end the program while the memo is still being written
+        Services.DisplayMode.GoBackNow();
         Services.VoiceRecorder.SaveBeforeExit(Services.VoiceRecorder.SessionEndLimit);
         base.OnSessionEnding(e);
     }
