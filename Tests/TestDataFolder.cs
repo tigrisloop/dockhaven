@@ -113,6 +113,7 @@ public class TestDataFolderTests
             @"Services\DataFolder.cs",                          // the one place that decides
             @"Recovery\Recovery.cs",                            // a separate helper program that reads the real folder on purpose
             @"Services\Notifications\NotificationFeed.cs",       // Windows' own notification database, read only
+            @"Services\QuickLookHost.cs",                      // PowerToys' own settings (does Peek take Space), read only
         };
         var root = AppContext.BaseDirectory;
         while (root is not null && !File.Exists(Path.Combine(root, "Dockhaven.csproj"))) root = Path.GetDirectoryName(root);

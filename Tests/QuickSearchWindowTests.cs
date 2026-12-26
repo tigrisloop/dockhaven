@@ -210,6 +210,39 @@ public class QuickSearchWindowTests
         finally { System.IO.File.Delete(file); }
     });
 
+    [Fact]
+    public void AnArrowSearchShowsOnlyMenuCommandsAndRunsOneOnEnter() => Run(window =>
+    {
+        using var target = new MenuTarget();
+        Fake(window, _ => ["not.txt"]);
+        var run = new List<string>();
+        Set(window, "<WindowBefore>k__BackingField", target.Handle);
+        Set(window, "_runMenu", (Action<MenuResult>)(result => run.Add(result.Title)));
+
+        Box(window).Text = ">save";
+        Pump(() => Titles(window).SequenceEqual(["Save"]));
+        Assert.Empty(run);                    // showing a command runs nothing
+        Press(window, Key.Enter);
+        Assert.Equal(["Save"], run);
+
+        Box(window).Text = "save";            // without the ">" the other sources answer again
+        Pump(() => Titles(window).SequenceEqual(["not.txt"]));
+    });
+
+    [Fact]
+    public void WhileTheMenusAreReadTheListSaysSo() => Run(window =>
+    {
+        using var gate = new ManualResetEventSlim();
+        Fake(window, _ => []);
+        Set(window, "_menus", new QuickSearchEngine(new Source(_ => { Assert.True(gate.Wait(5000)); return ["read.txt"]; })));
+
+        Box(window).Text = ">a";
+        Pump(() => Titles(window).SequenceEqual([UiText.Get("MenuSearchReading")]));
+
+        gate.Set();
+        Pump(() => Titles(window).SequenceEqual(["read.txt"]));
+    });
+
     private static void PointerOver(QuickSearchWindow window, int row, Point at) =>
         typeof(QuickSearchWindow).GetMethod("PointerOver", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
             .Invoke(window, [Field<ItemsControl>(window, "_list").Items[row], at]);

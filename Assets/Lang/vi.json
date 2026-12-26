@@ -2150,5 +2150,14 @@
  "CalcRatesFetching": "Nhận tỷ giá hối đoái…",
  "CalcRatesNone": "Chưa có tỷ giá hối đoái: kiểm tra kết nối internet",
  "CurrencyOwnRateHelp": "Tỷ giá của riêng bạn được sử dụng thay vì tỷ giá hàng ngày, ví dụ như khi tỷ giá thị trường của bạn khác. Đã đánh dấu \"tỷ lệ của bạn\".",
- "CalcDays_one": "{0} ngày"
+ "CalcDays_one": "{0} ngày",
+ "QuickLookSetting": "Xem trước tệp bằng Space",
+ "QuickLookHelp": "Trong File Explorer hoặc trên màn hình nền, chọn một tệp và nhấn Space. Dấu cách hoặc Esc đóng bản xem trước. Không có gì mở ra khi bạn đổi tên hoặc gõ. Một tập tin trên mạng hoặc được lưu trữ trực tuyến chỉ tải sau một cú nhấp chuột.",
+ "QuickLookPeek": "PowerToys Peek sử dụng Không gian trên PC này, vì vậy Dockhaven để lại cho Peek. Thay vào đó, để sử dụng bản xem trước này, hãy tắt Peek hoặc tùy chọn phím Space trong PowerToys.",
+ "MenuSearchNone": "Không tìm thấy menu nào",
+ "MenuSearchNoMatch": "Không có sự trùng khớp giữa các lệnh menu Dockhaven có thể thấy",
+ "MenuSearchElevated": "Ứng dụng này chạy với tư cách quản trị viên nên Windows không cho phép Dockhaven sử dụng menu của nó",
+ "MenuSearchNotResponding": "Ứng dụng không phản hồi",
+ "MenuSearchReading": "Đọc thực đơn…",
+ "MenuSearchGone": "Lệnh đó không thể chạy được bây giờ"
 }

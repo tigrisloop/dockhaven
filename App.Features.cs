@@ -16,6 +16,7 @@ public partial class App
     private HotCornerHost? _hotCorners;
     private MusicTintWatcher? _musicTint;
     private CornerWindows? _corners;
+    private QuickLookHost? _quickLook;
     private LowBatteryWatcher? _lowBattery;
     private Dockhaven.Services.Mcp.McpHost? _mcp;
     internal DockProfileHost? DockProfiles { get; private set; }

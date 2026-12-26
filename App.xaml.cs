@@ -267,6 +267,9 @@ public partial class App : Application
             Services.WindowMover.Shared.RecoverAfterCrash();
             StartDesktopReveal(); // after the recovery: what an earlier run left aside is back before the next click
             _startKey = BindStartKey();
+            _quickLook = new();
+            _quickLook.Apply(FeaturePreferences.Current.QuickLook);
+            FeaturePreferences.Changed += (_, _) => _quickLook.Apply(FeaturePreferences.Current.QuickLook);
             _corners = new(Dispatcher);
             _corners.Apply(FeaturePreferences.Current.ScreenCorners);
             FeaturePreferences.Changed += (_, _) => _corners.Apply(FeaturePreferences.Current.ScreenCorners);
@@ -529,6 +532,7 @@ public partial class App : Application
         _hotCorners?.Dispose();
         _musicTint?.Dispose();
         _corners?.Dispose();
+        _quickLook?.Dispose();
         _lowBattery?.Dispose();
         DockProfiles?.Dispose();
         _mcp?.Dispose();

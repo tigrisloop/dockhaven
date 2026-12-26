@@ -2137,5 +2137,14 @@
  "CalcRatesOffline": "离线 · 率 {0}",
  "CalcRatesFetching": "获取汇率...",
  "CalcRatesNone": "尚无汇率：检查互联网连接",
- "CurrencyOwnRateHelp": "例如，当您的市场汇率不同时，将使用您自己的汇率而不是每日汇率。标记为“您的费率”。"
+ "CurrencyOwnRateHelp": "例如，当您的市场汇率不同时，将使用您自己的汇率而不是每日汇率。标记为“您的费率”。",
+ "QuickLookSetting": "使用空格预览文件",
+ "QuickLookHelp": "在文件资源管理器或桌面上，选择一个文件并按空格键。空格键或 Esc 关闭预览。当您重命名或键入时，不会打开任何内容。网络上的文件或在线保存的文件仅在单击后加载。",
+ "QuickLookPeek": "PowerToys Peek 在这台 PC 上使用 Space，因此 Dockhaven 将其留给 Peek。要使用此预览，请关闭 PowerToys 中的 Peek 或其空格键选项。",
+ "MenuSearchNone": "没有找到菜单",
+ "MenuSearchNoMatch": "菜单命令Dockhaven之间没有匹配可以看到",
+ "MenuSearchElevated": "此应用程序以管理员身份运行，因此 Windows 不允许 Dockhaven 使用其菜单",
+ "MenuSearchNotResponding": "该应用程序没有响应",
+ "MenuSearchReading": "正在阅读菜单...",
+ "MenuSearchGone": "该命令现在无法运行"
 }
