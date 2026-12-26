@@ -130,7 +130,7 @@ internal static class MarsSession
             var box = new MarsBoxView(new MarsBox(settings, action.Title, read.Text, read.Clipped, isPrivate,
                 (prompt, onText, token) => AskAiClient.StreamAsync(settings, prompt, onText, token),
                 Copy,
-                source == 0 ? null : answer => ReplaceAsync(app, source, read.Text, answer),
+                source == 0 ? null : answer => ReplaceAsync(app, source, read, answer),
                 link => OpenLinkAsync(link, (text, token) => LinkGuard.AllowedAsync(text, token), Ui.Open),
                 MarsActions.All(settings, UiText.Current.Language)[0].Instruction,
                 (text, token) => MarsSpeech.SpeakAsync(text, LanguageOf(settings), token), Ear()));
@@ -145,7 +145,7 @@ internal static class MarsSession
     private static void ShowBox(App app, MarsBoxView view, Point pointer, bool keys)
     {
         var box = new MarsBoxWindow(view, pointer);
-        Action<string> press = view.Press;
+        Action<string> press = box.Press;
         box.Closed += (_, _) =>
         {
             app.Shortcuts?.CloseBox(press);
@@ -176,7 +176,7 @@ internal static class MarsSession
         catch (ExternalException) { return false; }
     }
 
-    private static async Task<bool> ReplaceAsync(App app, nint source, string read, string answer)
+    private static async Task<bool> ReplaceAsync(App app, nint source, Selection read, string answer)
     {
         using var desk = new WindowsSelectionDesk();
         var key = ShortcutActions.ChordOf(app.FeaturePreferences.Current, ShortcutActions.ById("marsreplace")!)?.Key ?? 0;

@@ -470,6 +470,8 @@ internal sealed class MarsBoxView : MarsPanel
         QuestionRow.Visibility = Visibility.Visible;
         // The row has to be laid out before it can take the keyboard.
         QuestionRow.UpdateLayout();
+        // By its shortcut the program behind has the keyboard: what is typed next would go there, over the text still selected.
+        Window.GetWindow(this)?.Activate();
         QuestionBox.Focus();
     }
 
@@ -502,6 +504,15 @@ internal sealed class MarsBoxWindow : Window
     private bool _moved;
 
     /// <param name="pointer">In screen pixels.</param>
+    /// <summary>One of the box's own shortcuts arrived: its key is still down and must not type or press anything here.</summary>
+    internal void Press(string id)
+    {
+        _noteHeldKeys();
+        (_view as MarsBoxView)?.Press(id);
+    }
+
+    private readonly Action _noteHeldKeys;
+
     internal MarsBoxWindow(MarsPanel view, Point pointer, Func<int, bool>? isDown = null)
     {
         _view = view;
@@ -521,7 +532,7 @@ internal sealed class MarsBoxWindow : Window
         FlowDirection = UiText.Current.FlowDirection;
         Content = view;
         view.CloseRequested += Close;
-        HeldKeys.Ignore(this, isDown);
+        _noteHeldKeys = HeldKeys.Ignore(this, isDown);
         view.Header.MouseLeftButtonDown += (_, e) =>
         {
             if (e.LeftButton != MouseButtonState.Pressed) return;

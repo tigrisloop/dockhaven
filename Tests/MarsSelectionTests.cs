@@ -87,6 +87,8 @@ public sealed class MarsSelectionTests
 
     private static byte[] Text(string text) => Encoding.Unicode.GetBytes(text + "\0");
 
+    private static Selection Read(string text, bool automated = false) => new(SelectionStatus.Text, text, Automated: automated);
+
     private static Task<Selection> Grab(FakeDesk desk) => SelectionGrab.GrabAsync(0x20, desk);
 
     [Fact]
@@ -96,7 +98,7 @@ public sealed class MarsSelectionTests
         desk.Board.Put(UnicodeText, Text("mine"));
         var before = desk.Board.Sequence;
 
-        Assert.Equal(new Selection(SelectionStatus.Text, "selected words"), await Grab(desk));
+        Assert.Equal(new Selection(SelectionStatus.Text, "selected words", Automated: true), await Grab(desk));
 
         Assert.Equal(0, desk.Copies);
         Assert.Equal(before, desk.Board.Sequence);
@@ -415,7 +417,7 @@ public sealed class MarsSelectionTests
         desk.Board.Put(Html, "<b>mine</b>"u8.ToArray());
         var before = desk.Board.Content();
 
-        Assert.True(await SelectionGrab.PasteAsync(7, "  line one\nline two\n", 0x20, desk, "old words"));
+        Assert.True(await SelectionGrab.PasteAsync(7, "  line one\nline two\n", 0x20, desk, Read("old words")));
 
         Assert.Equal((1, (nint)7, false), (desk.Pastes, desk.PastedInto, desk.KeyWasDownAtPaste));
         Assert.Contains((UnicodeText, Convert.ToHexString(Text("line one\r\nline two"))), desk.PasteSaw);
@@ -435,7 +437,7 @@ public sealed class MarsSelectionTests
         desk.Board.Put(UnicodeText, Text("mine"));
         var sequence = desk.Board.Sequence;
 
-        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, "old words"));
+        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, Read("old words")));
 
         Assert.Equal((0, sequence), (desk.Pastes, desk.Board.Sequence));
     }
@@ -445,9 +447,9 @@ public sealed class MarsSelectionTests
     {
         var desk = new FakeDesk { HeldPolls = 1000 };
 
-        Assert.False(await SelectionGrab.PasteAsync(0, "answer", 0x20, desk, "old words"));
-        Assert.False(await SelectionGrab.PasteAsync(7, "  \n", 0x20, desk, "old words"));
-        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, "old words"));
+        Assert.False(await SelectionGrab.PasteAsync(0, "answer", 0x20, desk, Read("old words")));
+        Assert.False(await SelectionGrab.PasteAsync(7, "  \n", 0x20, desk, Read("old words")));
+        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, Read("old words")));
 
         Assert.Equal(0, desk.Pastes);
     }
@@ -462,9 +464,20 @@ public sealed class MarsSelectionTests
         desk.Board.Put(UnicodeText, Text("mine"));
         var sequence = desk.Board.Sequence;
 
-        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, "old words"));
+        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, Read("old words")));
 
         Assert.Equal((0, sequence), (desk.Pastes, desk.Board.Sequence));
+    }
+
+    /// <summary>UI Automation gave the selection before and gives none now: the person has clicked elsewhere in the window, into a message field, say.</summary>
+    [Fact]
+    public async Task NothingIsPastedWhereUiAutomationSeesNoSelectionAnyMore()
+    {
+        var desk = new FakeDesk { Window = 99, Automation = "" };
+
+        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, Read("old words", automated: true)));
+
+        Assert.Equal(0, desk.Pastes);
     }
 
     /// <summary>The same words with other line ends or spaces around them are the same selection; with nothing to read, the paste goes on.</summary>
@@ -475,7 +488,7 @@ public sealed class MarsSelectionTests
     {
         var desk = new FakeDesk { Window = 99, Automation = now };
 
-        Assert.True(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, "old\nwords"));
+        Assert.True(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, Read("old\nwords")));
 
         Assert.Equal((1, 1), (desk.Pastes, desk.AutomationReads));
     }

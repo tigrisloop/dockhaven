@@ -166,7 +166,8 @@ internal sealed class MarsRingView : Canvas
 internal static class HeldKeys
 {
     /// <summary>Call in the constructor, before the window adds a key handler of its own: a handled key does not reach that one.</summary>
-    internal static void Ignore(Window window, Func<int, bool>? isDown)
+    /// <returns>Notes the keys that are down now: for a shortcut that arrives while the window is in front already.</returns>
+    internal static Action Ignore(Window window, Func<int, bool>? isDown)
     {
         isDown ??= key => GetAsyncKeyState(key) < 0;
         var held = new HashSet<int>();
@@ -184,6 +185,7 @@ internal static class HeldKeys
         window.Activated += (_, _) => Note();
         window.PreviewKeyDown += (_, e) => e.Handled |= held.Contains(Of(e));
         window.PreviewKeyUp += (_, e) => e.Handled |= held.Remove(Of(e));
+        return Note;
     }
 
     [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int key);

@@ -89,6 +89,25 @@ public sealed class MarsChatTests
         window.Close();
     });
 
+    /// <summary>The box is in front already, so nothing tells it of the key: its own shortcut does.</summary>
+    [Fact]
+    public void AKeyStillDownFromTheBoxsOwnShortcutDoesNothingInTheBox() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var view = MarsBoxView.Message("why", () => { }, () => { });
+        var down = 0;
+        var window = new MarsBoxWindow(view, new Point(0, 0), key => key == down);
+        using var keys = new KeySource();
+        down = KeyInterop.VirtualKeyFromKey(Key.Enter);
+
+        window.Press("marsread");
+
+        Assert.True(keys.Down(view.Offers[0], Key.Enter)); // the repeat of the held key
+        keys.Up(view.Offers[0], Key.Enter);
+        Assert.False(keys.Down(view.Offers[0], Key.F)); // any other key is free
+        window.Close();
+    });
+
     [Fact]
     public void AMessageIsSentAsTypedAndTheNextOneCarriesTheTalk() => Sta.Run(() =>
     {

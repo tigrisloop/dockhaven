@@ -7,7 +7,7 @@ namespace Dockhaven.Services;
 internal enum SelectionStatus { Text, Nothing, Elevated, Password, Busy }
 
 /// <summary>What was found. Clipped: only the start of a long selection is here, so it must not be replaced by an answer.</summary>
-internal sealed record Selection(SelectionStatus Status, string Text = "", bool Clipped = false);
+internal sealed record Selection(SelectionStatus Status, string Text = "", bool Clipped = false, bool Automated = false);
 
 /// <summary>The part of the Windows clipboard that is used, so a test can stand in for it.</summary>
 internal interface IClipboardApi
@@ -66,7 +66,7 @@ internal static class SelectionGrab
             if (desk.IsElevated(window)) return new(SelectionStatus.Elevated);
             var (text, password) = await desk.ReadByAutomationAsync();
             if (password) return new(SelectionStatus.Password);
-            if (!string.IsNullOrWhiteSpace(text)) return Cut(text);
+            if (!string.IsNullOrWhiteSpace(text)) return Cut(text) with { Automated = true };
             // In a terminal, Ctrl+C with nothing selected stops the program that runs there.
             return desk.IsTerminal(window) ? Nothing : await CopyAsync(window, triggerKey, desk);
         }
@@ -113,10 +113,10 @@ internal static class SelectionGrab
     /// <summary>
     /// "Replace selection", only ever when the person asked for it: brings <paramref name="window"/> back, pastes
     /// <paramref name="text"/> over what is selected there and puts the clipboard back. False when nothing was pasted, also when
-    /// something else than <paramref name="read"/> is selected there now.
+    /// something else than <paramref name="read"/>, or nothing any more, is selected there now.
     /// Call on the window thread. <paramref name="triggerKey"/> is the key of the shortcut that asked, or 0 for a click.
     /// </summary>
-    internal static async Task<bool> PasteAsync(nint window, string text, int triggerKey, ISelectionDesk desk, string read)
+    internal static async Task<bool> PasteAsync(nint window, string text, int triggerKey, ISelectionDesk desk, Selection read)
     {
         text = text.Trim().ReplaceLineEndings("\r\n");
         if (_busy || window == 0 || text.Length == 0) return false;
@@ -130,9 +130,10 @@ internal static class SelectionGrab
             if (!await UntilAsync(desk, 100, () => !keys.Any(desk.IsKeyDown))) return false;
             desk.Activate(window);
             if (!await UntilAsync(desk, 25, () => desk.ForegroundWindow() == window)) return false;
-            // The box stays open while the program is used. Refused only when surely different: many programs give nothing.
+            // The box stays open while the program is used. Refused when another text is selected, or when UI Automation gave
+            // the text before and gives none now. A program that never gives any is taken at the person's word.
             var (now, password) = await desk.ReadByAutomationAsync();
-            if (password || !string.IsNullOrWhiteSpace(now) && Words(now) != Words(read) || desk.ForegroundWindow() != window) return false;
+            if (password || (string.IsNullOrWhiteSpace(now) ? read.Automated : Words(now) != Words(read.Text)) || desk.ForegroundWindow() != window) return false;
 
             var clipboard = desk.Clipboard;
             List<ClipboardCopy.Item>? saved = null;
