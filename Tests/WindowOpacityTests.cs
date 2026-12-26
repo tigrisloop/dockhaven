@@ -1,4 +1,8 @@
+using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
+using System.Windows.Threading;
 using Dockhaven.Models;
 using Dockhaven.Services;
 using Xunit;
@@ -413,4 +417,187 @@ public sealed class WindowStartPlaceTests : IDisposable
         Placement(app, Screen).TrackWindows(Here);
         Assert.Equal(new System.Windows.Int32Rect(500, 400, 800, 600), _windows[1].Bounds);
     });
+}
+
+/// <summary>The real calls, Dockhaven Recovery and the minimize effect, on windows of the test that are far off every display.</summary>
+public sealed class NativeLooksTests
+{
+    /// <summary>A window of the test on a thread of its own, as another program's window is.</summary>
+    private sealed class OwnThreadWindow : IDisposable
+    {
+        private readonly Thread _thread;
+        private Dispatcher _dispatcher = null!;
+        internal nint Handle { get; private set; }
+
+        /// <summary>A plain Windows window, or a WPF one with a class style.</summary>
+        internal OwnThreadWindow(bool wpf = false, int classStyle = 0)
+        {
+            using var ready = new ManualResetEventSlim();
+            _thread = new Thread(() =>
+            {
+                const int style = 0x10CF0000 /* overlapped, visible */, extended = 0x08000080 /* no activate, tool window */;
+                using var source = wpf ? new HwndSource(new HwndSourceParameters("look test")
+                {
+                    WindowClassStyle = classStyle, WindowStyle = style, ExtendedWindowStyle = extended,
+                    PositionX = -6000, PositionY = -6000, Width = 320, Height = 240
+                }) : null;
+                Handle = source?.Handle
+                    ?? CreateWindowEx(extended, "Static", "look test", style, -6000, -6000, 320, 240, 0, 0, 0, 0);
+                _dispatcher = Dispatcher.CurrentDispatcher;
+                ready.Set();
+                Dispatcher.Run();
+                if (source is null) DestroyWindow(Handle);
+            }) { IsBackground = true };
+            _thread.SetApartmentState(ApartmentState.STA);
+            _thread.Start();
+            ready.Wait();
+        }
+
+        /// <summary>Waits until the window has taken what was posted to it.</summary>
+        internal void Settle() => _dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+
+        public void Dispose()
+        {
+            _dispatcher.InvokeShutdown();
+            _thread.Join();
+        }
+    }
+
+    private static byte Visible(nint window)
+    {
+        Assert.True(GetLayeredWindowAttributes(window, out _, out var alpha, out var flags));
+        Assert.Equal(2u, flags);
+        return alpha;
+    }
+
+    [Fact]
+    public void AWindowIsMadeSeeThroughAndPutOnTopAndBack()
+    {
+        using var window = new OwnThreadWindow();
+        var looks = new NativeLooks();
+        Assert.False(looks.Layered(window.Handle));
+        Assert.False(looks.Topmost(window.Handle));
+        Assert.False(looks.OwnDrawing(window.Handle));
+
+        Assert.True(looks.SetAlpha(window.Handle, 77));
+        Assert.True(looks.SetTopmost(window.Handle, true));
+        window.Settle();
+        Assert.True(looks.Layered(window.Handle));
+        Assert.Equal(77, Visible(window.Handle));
+        Assert.True(looks.Topmost(window.Handle));
+        Assert.True(looks.SetAlpha(window.Handle, 200));
+        Assert.Equal(200, Visible(window.Handle));
+
+        Assert.True(looks.Opaque(window.Handle));
+        Assert.True(looks.SetTopmost(window.Handle, false));
+        window.Settle();
+        Assert.False(looks.Layered(window.Handle));
+        Assert.False(looks.Topmost(window.Handle));
+        Assert.True(looks.Opaque(window.Handle)); // nothing to take back
+    }
+
+    [Theory]
+    [InlineData(0x20 /* CS_OWNDC */)]
+    [InlineData(0x40 /* CS_CLASSDC */)]
+    public void AWindowWithItsOwnDrawingContextIsSeenAsSuch(int classStyle)
+    {
+        using var window = new OwnThreadWindow(wpf: true, classStyle);
+        Assert.True(new NativeLooks().OwnDrawing(window.Handle));
+    }
+
+    /// <summary>A WPF window takes the see-through setting away again as it is given: the app is one that refuses.</summary>
+    [Fact]
+    public void AWindowThatDoesNotTakeItIsReportedAsRefusing()
+    {
+        using var window = new OwnThreadWindow(wpf: true);
+        var looks = new NativeLooks();
+        Assert.False(looks.SetAlpha(window.Handle, 120));
+        Assert.False(looks.Layered(window.Handle));
+    }
+
+    [Fact]
+    public void RecoveryPutsBackTheLooksTheDocksJournalHolds()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "dh-looks-recovery-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            using var window = new OwnThreadWindow();
+            var journal = Path.Combine(folder, WindowOpacity.JournalName);
+            var dock = new WindowOpacity(new NotOurs(new NativeLooks()), journal);
+            var rules = new Dictionary<string, AppWindowRule> { ["a.exe"] = new() { Opacity = 40, OnTop = true } };
+            dock.Sync(rules, [new(window.Handle, "A", "a.exe")]);
+            window.Settle();
+            Assert.Equal(102, Visible(window.Handle));
+            // A window that is gone: its line must not be in the way.
+            File.AppendAllText(journal, "1 1 3" + Environment.NewLine);
+
+            Recovery(folder).Invoke(null, [journal]);
+            window.Settle();
+
+            var looks = new NativeLooks();
+            Assert.False(looks.Layered(window.Handle));
+            Assert.False(looks.Topmost(window.Handle));
+            Assert.False(File.Exists(journal));
+        }
+        finally { Directory.Delete(folder, true); }
+    }
+
+    /// <summary>The compiler Windows ships, as for the released Recovery.</summary>
+    private static System.Reflection.MethodInfo Recovery(string folder)
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root!, "Dockhaven.csproj"))) root = Path.GetDirectoryName(root);
+        var library = Path.Combine(Path.GetTempPath(), "dh-looks-build-" + Guid.NewGuid().ToString("N") + ".dll"); // stays: it is loaded
+        var compiler = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), @"Microsoft.NET\Framework64\v4.0.30319\csc.exe");
+        using var run = Process.Start(new ProcessStartInfo(compiler,
+            $"/nologo /warnaserror /target:library /reference:System.Windows.Forms.dll \"/out:{library}\" \"{Path.Combine(root!, "Recovery", "Recovery.cs")}\"")
+            { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true })!;
+        var output = run.StandardOutput.ReadToEnd();
+        run.WaitForExit();
+        Assert.True(run.ExitCode == 0, output);
+        return System.Reflection.Assembly.LoadFrom(library).GetType("Recovery")!
+            .GetMethod("RestoreLooks", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
+    }
+
+    /// <summary>The real calls, without the one thing that is true of a test window: it belongs to this program.</summary>
+    private sealed class NotOurs(IWindowLooks real) : IWindowLooks
+    {
+        public WindowId? Identify(nint window) => real.Identify(window);
+        public WindowTraits Traits(nint window) => real.Traits(window) & ~(WindowTraits.Own | WindowTraits.Elevated);
+        public bool Layered(nint window) => real.Layered(window);
+        public bool OwnDrawing(nint window) => real.OwnDrawing(window);
+        public bool Topmost(nint window) => real.Topmost(window);
+        public bool SetAlpha(nint window, byte alpha) => real.SetAlpha(window, alpha);
+        public bool Opaque(nint window) => real.Opaque(window);
+        public bool SetTopmost(nint window, bool on) => real.SetTopmost(window, on);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheMinimizeEffectHidesAWindowDockhavenMadeSeeThroughAndGivesItsOpacityBack(bool dockhavens) => Sta.Run(() =>
+    {
+        using var window = new OwnThreadWindow();
+        var looks = new NativeLooks();
+        Assert.True(looks.SetAlpha(window.Handle, 120));
+        const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        using var genie = new GenieAnimator { OwnAlpha = handle => dockhavens && handle == window.Handle ? (byte)120 : null };
+        object?[] arguments = [window.Handle, 0];
+
+        var taken = (bool)typeof(GenieAnimator).GetMethod("TryHide", hidden)!.Invoke(genie, arguments)!;
+
+        Assert.Equal(dockhavens, taken); // a program's own see-through window is left alone
+        Assert.Equal(dockhavens ? 0 : 120, Visible(window.Handle));
+        if (!taken) return;
+        typeof(GenieAnimator).GetMethod("Reveal", hidden)!.Invoke(genie, arguments);
+        Assert.Equal(120, Visible(window.Handle));
+        Assert.True(looks.Layered(window.Handle));
+    });
+
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetLayeredWindowAttributes(nint window, out uint key, out byte alpha, out uint flags);
+    [DllImport("user32.dll", EntryPoint = "CreateWindowExW", CharSet = CharSet.Unicode)]
+    private static extern nint CreateWindowEx(int extended, string name, string title, int style, int x, int y, int width, int height, nint parent, nint menu, nint module, nint parameter);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool DestroyWindow(nint window);
 }

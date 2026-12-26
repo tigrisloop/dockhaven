@@ -48,6 +48,8 @@ public sealed class GenieAnimator : IDisposable
     private static readonly HashSet<nint> Hiding = []; // those of every animator
     /// <summary>Whether an effect has made the window invisible and not given it back yet.</summary>
     internal static bool Hides(nint window) => Hiding.Contains(window);
+    /// <summary>The opacity a per-app rule gave a window: such a window is animated like any other and gets it back.</summary>
+    internal Func<nint, byte?> OwnAlpha = WindowOpacity.AlphaOf;
     // Image taken when a window was minimized, reused to start its restore instantly.
     private const int MaxTextureSide = 1600;
     private readonly Dictionary<nint, (BitmapSource Image, NativeRect Frame)> _snapshots = [];
@@ -588,8 +590,8 @@ public sealed class GenieAnimator : IDisposable
     {
         originalStyle = GetWindowLong(window, GwlExStyle);
         if (_disposed) return false; // an animation that wakes up after Dispose must not hide a window nobody will give back
-        // Windows that are already layered manage their own alpha; leave them alone.
-        if (originalStyle == 0 || (originalStyle & WsExLayered) != 0) return false;
+        // Windows that are already layered manage their own alpha; leave them alone, unless Dockhaven made them so.
+        if (originalStyle == 0 || (originalStyle & WsExLayered) != 0 && OwnAlpha(window) is null) return false;
         SetWindowLong(window, GwlExStyle, originalStyle | WsExLayered);
         if ((GetWindowLong(window, GwlExStyle) & WsExLayered) == 0) return false;
         if (!SetLayeredWindowAttributes(window, 0, 0, LwaAlpha))
@@ -610,7 +612,7 @@ public sealed class GenieAnimator : IDisposable
         Hiding.Remove(window);
         GenieRecovery.Write(_hiddenWindows);
         if (!IsWindow(window)) return;
-        SetLayeredWindowAttributes(window, 0, 255, LwaAlpha);
+        SetLayeredWindowAttributes(window, 0, OwnAlpha(window) ?? 255, LwaAlpha);
         SetWindowLong(window, GwlExStyle, originalStyle);
         RedrawWindow(window, 0, 0, RdwErase | RdwInvalidate | RdwFrame | RdwAllChildren);
     }
