@@ -52,6 +52,7 @@ public partial class SettingsWindow
         list.SetResourceReference(BackgroundProperty, "SettingsControl");
         list.SetResourceReference(ForegroundProperty, "TextPrimary");
         list.SetResourceReference(BorderBrushProperty, "MenuDivider");
+        ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled); // a long row is trimmed, not scrolled
         panel.Children.Add(list);
 
         // A keyword such as ";addr" reads from the left in every language.
@@ -76,8 +77,9 @@ public partial class SettingsWindow
             list.Items.Clear();
             foreach (var snippet in store.All)
             {
-                var line = snippet.Keyword + "  —  " + snippet.Text.ReplaceLineEndings(" ");
-                var item = new ListBoxItem { Content = new TextBlock { Text = line, TextTrimming = TextTrimming.CharacterEllipsis }, Tag = snippet, MaxWidth = 520 };
+                // The marks keep a right-to-left keyword and text from trading places around the dash.
+                var line = snippet.Keyword + "\u200E  —  \u200E" + snippet.Text.ReplaceLineEndings(" ");
+                var item = new ListBoxItem { Content = new TextBlock { Text = line, TextTrimming = TextTrimming.CharacterEllipsis }, Tag = snippet };
                 AutomationProperties.SetName(item, snippet.Keyword);
                 list.Items.Add(item);
             }
