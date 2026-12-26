@@ -2188,5 +2188,7 @@
  "MenuSearchElevated": "Ta aplikacija deluje kot skrbnik, zato Windows Dockhaven ne dovoljuje uporabe svojih menijev",
  "MenuSearchNotResponding": "Aplikacija se ne odziva",
  "MenuSearchReading": "Branje menijev …",
- "MenuSearchGone": "Tega ukaza zdaj ni mogoče zagnati"
+ "MenuSearchGone": "Tega ukaza zdaj ni mogoče zagnati",
+ "DesktopRevealSetting": "Kliknite ozadje, da prikažete namizje",
+ "DesktopRevealHelp": "En klik na prazno ozadje pomakne okna do robov zaslona. Ponovno kliknite ali preklopite na okno in vrnili se bodo. Windows deluje kot skrbnik, celozaslonska okna in okna orodij ostanejo tam, kjer so."
 }

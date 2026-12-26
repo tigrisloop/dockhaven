@@ -2158,5 +2158,7 @@
  "MenuSearchElevated": "Deze app werkt als beheerder, dus Windows laat Dockhaven de menu's niet gebruiken",
  "MenuSearchNotResponding": "De app reageert niet",
  "MenuSearchReading": "Menu's lezen…",
- "MenuSearchGone": "Dat commando kan nu niet worden uitgevoerd"
+ "MenuSearchGone": "Dat commando kan nu niet worden uitgevoerd",
+ "DesktopRevealSetting": "Klik op de achtergrond om het bureaublad weer te geven",
+ "DesktopRevealHelp": "Met één klik op een lege achtergrond worden de vensters naar de schermranden geschoven. Klik nogmaals of schakel naar een venster en ze komen terug. Windows wordt uitgevoerd als beheerder, vensters op volledig scherm en toolvensters blijven waar ze zijn."
 }

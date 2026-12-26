@@ -2160,5 +2160,7 @@
  "MenuSearchElevated": "Esta aplicación se ejecuta como administrador, por lo que Windows no permite que Dockhaven use sus menús",
  "MenuSearchNotResponding": "La aplicación no responde",
  "MenuSearchReading": "Leyendo menús…",
- "MenuSearchGone": "Ese comando no se puede ejecutar ahora."
+ "MenuSearchGone": "Ese comando no se puede ejecutar ahora.",
+ "DesktopRevealSetting": "Haga clic en el fondo de pantalla para mostrar el escritorio.",
+ "DesktopRevealHelp": "Un clic en un fondo de pantalla vacío desliza las ventanas hacia los bordes de la pantalla. Haga clic nuevamente o cambie a una ventana y volverán. Windows se ejecuta como administrador, las ventanas de pantalla completa y las ventanas de herramientas permanecen donde están."
 }

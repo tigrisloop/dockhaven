@@ -2189,5 +2189,7 @@
  "MenuSearchElevated": "Ta aplikacja działa jako administrator, więc system Windows nie pozwala Dockhaven korzystać z jej menu",
  "MenuSearchNotResponding": "Aplikacja nie odpowiada",
  "MenuSearchReading": "Czytanie menu…",
- "MenuSearchGone": "Nie można teraz uruchomić tego polecenia"
+ "MenuSearchGone": "Nie można teraz uruchomić tego polecenia",
+ "DesktopRevealSetting": "Kliknij tapetę, aby wyświetlić pulpit",
+ "DesktopRevealHelp": "Jedno kliknięcie na pustą tapetę przesuwa okna do krawędzi ekranu. Kliknij ponownie lub przełącz się na okno, a one wrócą. Windows działa jako administrator, okna pełnoekranowe i okna narzędzi pozostają tam, gdzie są."
 }

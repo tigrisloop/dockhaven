@@ -2146,5 +2146,7 @@
  "MenuSearchElevated": "Aplikasi ini berjalan sebagai administrator, jadi Windows tidak mengizinkan Dockhaven menggunakan menunya",
  "MenuSearchNotResponding": "Aplikasi tidak merespons",
  "MenuSearchReading": "Membaca menu…",
- "MenuSearchGone": "Perintah itu tidak dapat dijalankan sekarang"
+ "MenuSearchGone": "Perintah itu tidak dapat dijalankan sekarang",
+ "DesktopRevealSetting": "Klik wallpaper untuk menampilkan desktop",
+ "DesktopRevealHelp": "Satu klik pada wallpaper kosong akan menggeser jendela ke tepi layar. Klik lagi atau beralih ke jendela dan mereka kembali. Windows dijalankan sebagai administrator, jendela layar penuh dan jendela alat tetap berada di tempatnya."
 }

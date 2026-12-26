@@ -2174,5 +2174,7 @@
  "MenuSearchElevated": "Ova aplikacija radi kao administrator, tako da Windows ne dopušta Dockhaven korištenje svojih izbornika",
  "MenuSearchNotResponding": "Aplikacija ne reagira",
  "MenuSearchReading": "Čitanje jelovnika…",
- "MenuSearchGone": "Ta se naredba sada ne može pokrenuti"
+ "MenuSearchGone": "Ta se naredba sada ne može pokrenuti",
+ "DesktopRevealSetting": "Pritisnite pozadinu za prikaz radne površine",
+ "DesktopRevealHelp": "Jednim klikom na praznu pozadinu pomiču se prozori do rubova zaslona. Pritisnite ponovno ili prijeđite na prozor i oni će se vratiti. Windows se pokreće kao administrator, prozori preko cijelog zaslona i prozori alata ostaju tamo gdje jesu."
 }

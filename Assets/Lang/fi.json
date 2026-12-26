@@ -2159,5 +2159,7 @@
  "MenuSearchElevated": "Tämä sovellus toimii järjestelmänvalvojana, joten Windows ei anna Dockhaven käyttää valikkojaan",
  "MenuSearchNotResponding": "Sovellus ei vastaa",
  "MenuSearchReading": "Valikoita luetaan…",
- "MenuSearchGone": "Tätä komentoa ei voi suorittaa nyt"
+ "MenuSearchGone": "Tätä komentoa ei voi suorittaa nyt",
+ "DesktopRevealSetting": "Napsauta taustakuvaa näyttääksesi työpöydän",
+ "DesktopRevealHelp": "Yksi tyhjän taustakuvan napsautus liu'uttaa ikkunat näytön reunoihin. Napsauta uudelleen tai vaihda ikkunaan, niin ne tulevat takaisin. Windows toimii järjestelmänvalvojana, koko näytön ikkunat ja työkaluikkunat pysyvät paikoillaan."
 }

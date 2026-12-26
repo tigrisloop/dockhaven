@@ -2159,5 +2159,7 @@
  "MenuSearchElevated": "Denne appen kjører som administrator, så Windows lar ikke Dockhaven bruke menyene",
  "MenuSearchNotResponding": "Appen svarer ikke",
  "MenuSearchReading": "Leser menyer...",
- "MenuSearchGone": "Den kommandoen kan ikke kjøres nå"
+ "MenuSearchGone": "Den kommandoen kan ikke kjøres nå",
+ "DesktopRevealSetting": "Klikk på bakgrunnen for å vise skrivebordet",
+ "DesktopRevealHelp": "Ett klikk på tom bakgrunn skyver vinduene til skjermkantene. Klikk igjen eller bytt til et vindu og de kommer tilbake. Windows kjører som administrator, fullskjermsvinduer og verktøyvinduer forblir der de er."
 }

@@ -2159,5 +2159,7 @@
  "MenuSearchElevated": "Den här appen körs som administratör, så Windows låter inte Dockhaven använda dess menyer",
  "MenuSearchNotResponding": "Appen svarar inte",
  "MenuSearchReading": "Läser menyer...",
- "MenuSearchGone": "Det kommandot kan inte köras nu"
+ "MenuSearchGone": "Det kommandot kan inte köras nu",
+ "DesktopRevealSetting": "Klicka på bakgrunden för att visa skrivbordet",
+ "DesktopRevealHelp": "Ett klick på tomma tapeter skjuter fönstren till skärmens kanter. Klicka igen eller växla till ett fönster och de kommer tillbaka. Windows körs som administratör, helskärmsfönster och verktygsfönster stannar där de är."
 }

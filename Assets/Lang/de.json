@@ -2160,5 +2160,7 @@
  "MenuSearchElevated": "Diese App wird als Administrator ausgeführt, daher erlaubt Windows Dockhaven nicht, ihre Menüs zu verwenden",
  "MenuSearchNotResponding": "Die App reagiert nicht",
  "MenuSearchReading": "Speisekarten lesen…",
- "MenuSearchGone": "Dieser Befehl kann jetzt nicht ausgeführt werden"
+ "MenuSearchGone": "Dieser Befehl kann jetzt nicht ausgeführt werden",
+ "DesktopRevealSetting": "Klicken Sie auf das Hintergrundbild, um den Desktop anzuzeigen",
+ "DesktopRevealHelp": "Ein Klick auf ein leeres Hintergrundbild verschiebt die Fenster an die Bildschirmränder. Klicken Sie erneut oder wechseln Sie zu einem Fenster, und sie werden wieder angezeigt. Windows wird als Administrator ausgeführt, Vollbildfenster und Toolfenster bleiben an ihrem Platz."
 }

@@ -2159,5 +2159,7 @@
  "MenuSearchElevated": "Ứng dụng này chạy với tư cách quản trị viên nên Windows không cho phép Dockhaven sử dụng menu của nó",
  "MenuSearchNotResponding": "Ứng dụng không phản hồi",
  "MenuSearchReading": "Đọc thực đơn…",
- "MenuSearchGone": "Lệnh đó không thể chạy được bây giờ"
+ "MenuSearchGone": "Lệnh đó không thể chạy được bây giờ",
+ "DesktopRevealSetting": "Bấm vào hình nền để hiển thị màn hình nền",
+ "DesktopRevealHelp": "Một cú nhấp chuột vào hình nền trống sẽ trượt các cửa sổ ra các cạnh màn hình. Nhấp lại hoặc chuyển sang một cửa sổ và chúng quay lại. Windows chạy với tư cách quản trị viên, cửa sổ toàn màn hình và cửa sổ công cụ vẫn giữ nguyên."
 }

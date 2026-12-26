@@ -2174,5 +2174,7 @@
  "MenuSearchElevated": "Ova aplikacija radi kao administrator, tako da Vindovs ne dozvoljava Dockhaven da koristi svoje menije",
  "MenuSearchNotResponding": "Aplikacija ne reaguje",
  "MenuSearchReading": "Čitanje menija…",
- "MenuSearchGone": "Ta komanda se sada ne može pokrenuti"
+ "MenuSearchGone": "Ta komanda se sada ne može pokrenuti",
+ "DesktopRevealSetting": "Kliknite na pozadinu da biste prikazali radnu površinu",
+ "DesktopRevealHelp": "Jedan klik na praznu pozadinu klizi prozore do ivica ekrana. Kliknite ponovo ili pređite na prozor i oni se vraćaju. Vindovs radi kao administrator, prozori preko celog ekrana i prozori sa alatkama ostaju tamo gde jesu."
 }

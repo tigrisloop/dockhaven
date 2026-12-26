@@ -2145,5 +2145,7 @@
  "MenuSearchElevated": "このアプリは管理者として実行されるため、Windows は Dockhaven にそのメニューを使用させません",
  "MenuSearchNotResponding": "アプリが応答しません",
  "MenuSearchReading": "メニューを読んでいます…",
- "MenuSearchGone": "そのコマンドは現在実行できません"
+ "MenuSearchGone": "そのコマンドは現在実行できません",
+ "DesktopRevealSetting": "壁紙をクリックするとデスクトップが表示されます",
+ "DesktopRevealHelp": "空の壁紙を 1 回クリックすると、ウィンドウが画面の端までスライドします。もう一度クリックするか、ウィンドウに切り替えると、元に戻ります。 Windows は管理者として実行され、全画面ウィンドウとツール ウィンドウはそのまま残ります。"
 }

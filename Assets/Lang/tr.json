@@ -2154,5 +2154,7 @@
   "MenuSearchElevated": "Bu uygulama yönetici olarak çalışıyor; Windows, Dockhaven'ın menülerini kullanmasına izin vermiyor",
   "MenuSearchNotResponding": "Uygulama yanıt vermiyor",
   "MenuSearchReading": "Menüler okunuyor…",
-  "MenuSearchGone": "Bu komut şu anda çalıştırılamıyor"
+  "MenuSearchGone": "Bu komut şu anda çalıştırılamıyor",
+  "DesktopRevealSetting": "Masaüstünü göstermek için duvar kağıdına tıkla",
+  "DesktopRevealHelp": "Boş duvar kağıdına bir tıklama pencereleri ekranın kenarlarına kaydırır. Yeniden tıkla ya da bir pencereye geç, hepsi geri gelir. Yönetici olarak çalışan, tam ekran ve araç pencereleri yerinde kalır."
 }

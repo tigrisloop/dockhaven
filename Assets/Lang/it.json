@@ -2159,5 +2159,7 @@
  "MenuSearchElevated": "Questa app funziona come amministratore, quindi Windows non consente a Dockhaven di utilizzare i suoi menu",
  "MenuSearchNotResponding": "L'app non risponde",
  "MenuSearchReading": "Lettura dei menu...",
- "MenuSearchGone": "Questo comando non può essere eseguito ora"
+ "MenuSearchGone": "Questo comando non può essere eseguito ora",
+ "DesktopRevealSetting": "Fare clic sullo sfondo per visualizzare il desktop",
+ "DesktopRevealHelp": "Un clic sullo sfondo vuoto fa scorrere le finestre fino ai bordi dello schermo. Fare di nuovo clic o passare a una finestra e ritornano. Windows viene eseguito come amministratore, le finestre a schermo intero e le finestre degli strumenti rimangono dove sono."
 }

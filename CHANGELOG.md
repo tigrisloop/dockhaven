@@ -16,6 +16,7 @@
 - Quick Search is a smart calculator: units, currencies (one table of rates a day, with the Iraqi dinar), the time in other cities, days between dates and percentages. A comma before three digits separates thousands, any other comma is a decimal point.
 - Quick Look: preview the selected file with Space in File Explorer and on the desktop, close it with Space or Esc (Settings, off by default). It leaves Space to PowerToys Peek when that is on.
 - Menu search: type > in Quick Search to find and run a menu, ribbon or toolbar command of the app in front.
+- Click the wallpaper to see the desktop: every window slides aside, and another click, or switching to a window, brings each back to its exact place (Settings, off by default).
 
 ### Changed
 - Quick Search looks in all its sources at once and never holds up typing; a key pressed early waits for the results. A script or a file on a network in the results opens its folder instead of running. On small screens the list scrolls.

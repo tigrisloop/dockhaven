@@ -2174,5 +2174,7 @@
  "MenuSearchElevated": "Ši programa veikia kaip administratorius, todėl „Windows“ neleidžia Dockhaven naudoti savo meniu",
  "MenuSearchNotResponding": "Programėlė nereaguoja",
  "MenuSearchReading": "Skaityti meniu…",
- "MenuSearchGone": "Šios komandos dabar paleisti negalima"
+ "MenuSearchGone": "Šios komandos dabar paleisti negalima",
+ "DesktopRevealSetting": "Spustelėkite ekrano užsklandą, kad būtų rodomas darbalaukis",
+ "DesktopRevealHelp": "Vienu paspaudimu ant tuščių tapetų langai nustumiami į ekrano kraštus. Spustelėkite dar kartą arba perjunkite į langą ir jie grįš. „Windows“ veikia kaip administratorius, viso ekrano langai ir įrankių langai lieka ten, kur yra."
 }

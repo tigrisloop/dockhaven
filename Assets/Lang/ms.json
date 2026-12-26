@@ -2145,5 +2145,7 @@
  "MenuSearchElevated": "Apl ini berjalan sebagai pentadbir, jadi Windows tidak membenarkan Dockhaven menggunakan menunya",
  "MenuSearchNotResponding": "Apl tidak bertindak balas",
  "MenuSearchReading": "Membaca menu…",
- "MenuSearchGone": "Perintah itu tidak boleh dijalankan sekarang"
+ "MenuSearchGone": "Perintah itu tidak boleh dijalankan sekarang",
+ "DesktopRevealSetting": "Klik kertas dinding untuk menunjukkan desktop",
+ "DesktopRevealHelp": "Satu klik pada kertas dinding kosong meluncurkan tingkap ke tepi skrin. Klik sekali lagi atau tukar ke tetingkap dan ia kembali. Windows dijalankan sebagai pentadbir, tetingkap skrin penuh dan tetingkap alat kekal di tempatnya."
 }

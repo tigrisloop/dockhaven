@@ -2146,5 +2146,7 @@
  "MenuSearchElevated": "此应用程序以管理员身份运行，因此 Windows 不允许 Dockhaven 使用其菜单",
  "MenuSearchNotResponding": "该应用程序没有响应",
  "MenuSearchReading": "正在阅读菜单...",
- "MenuSearchGone": "该命令现在无法运行"
+ "MenuSearchGone": "该命令现在无法运行",
+ "DesktopRevealSetting": "点击壁纸即可显示桌面",
+ "DesktopRevealHelp": "单击空白壁纸即可将窗口滑动到屏幕边缘。再次单击或切换到一个窗口，它们就会回来。 Windows 以管理员身份运行，全屏窗口和工具窗口保持原样。"
 }

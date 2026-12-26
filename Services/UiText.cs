@@ -1974,7 +1974,9 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["MenuSearchElevated"] = "This app runs as administrator, so Windows does not let Dockhaven use its menus",
             ["MenuSearchNotResponding"] = "The app is not responding",
             ["MenuSearchReading"] = "Reading menus…",
-            ["MenuSearchGone"] = "That command cannot be run now"
+            ["MenuSearchGone"] = "That command cannot be run now",
+            ["DesktopRevealSetting"] = "Click the wallpaper to show the desktop",
+            ["DesktopRevealHelp"] = "One click on empty wallpaper slides the windows to the screen edges. Click again or switch to a window and they come back. Windows run as administrator, full-screen windows and tool windows stay where they are."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

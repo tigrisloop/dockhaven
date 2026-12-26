@@ -2174,5 +2174,7 @@
  "MenuSearchElevated": "Tato aplikace běží jako správce, takže systém Windows neumožňuje Dockhaven používat její nabídky",
  "MenuSearchNotResponding": "Aplikace nereaguje",
  "MenuSearchReading": "Čtení menu…",
- "MenuSearchGone": "Tento příkaz nyní nelze spustit"
+ "MenuSearchGone": "Tento příkaz nyní nelze spustit",
+ "DesktopRevealSetting": "Klepnutím na tapetu zobrazíte plochu",
+ "DesktopRevealHelp": "Jedním kliknutím na prázdnou tapetu posunete okna k okrajům obrazovky. Klikněte znovu nebo se přepněte do okna a oni se vrátí. Windows běží jako správce, okna přes celou obrazovku a okna nástrojů zůstávají tam, kde jsou."
 }

@@ -2145,5 +2145,7 @@
  "MenuSearchElevated": "이 앱은 관리자 권한으로 실행되므로 Windows에서는 Dockhaven의 메뉴 사용을 허용하지 않습니다.",
  "MenuSearchNotResponding": "앱이 응답하지 않습니다",
  "MenuSearchReading": "메뉴를 읽는 중…",
- "MenuSearchGone": "지금은 해당 명령을 실행할 수 없습니다."
+ "MenuSearchGone": "지금은 해당 명령을 실행할 수 없습니다.",
+ "DesktopRevealSetting": "배경화면을 클릭하면 바탕화면이 표시됩니다.",
+ "DesktopRevealHelp": "빈 배경 화면을 한 번 클릭하면 창이 화면 가장자리로 이동합니다. 다시 클릭하거나 창으로 전환하면 다시 나타납니다. Windows는 관리자 권한으로 실행되고, 전체 화면 창과 도구 창은 그대로 유지됩니다."
 }

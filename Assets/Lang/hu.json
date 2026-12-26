@@ -2159,5 +2159,7 @@
  "MenuSearchElevated": "Ez az alkalmazás rendszergazdaként fut, így a Windows nem engedi Dockhaven használni a menüit",
  "MenuSearchNotResponding": "Az alkalmazás nem válaszol",
  "MenuSearchReading": "Menük olvasása…",
- "MenuSearchGone": "Ez a parancs most nem futtatható"
+ "MenuSearchGone": "Ez a parancs most nem futtatható",
+ "DesktopRevealSetting": "Kattintson a háttérképre az asztal megjelenítéséhez",
+ "DesktopRevealHelp": "Egyetlen kattintás az üres háttérképre a képernyő szélei felé csúsztatja az ablakokat. Kattintson újra, vagy váltson át egy ablakra, és visszatér. A Windows rendszergazdaként fut, a teljes képernyős ablakok és az eszközablakok a helyükön maradnak."
 }
