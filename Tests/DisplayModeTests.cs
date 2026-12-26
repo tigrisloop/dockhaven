@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using Dockhaven.Services;
 using static Dockhaven.Services.DisplayMode;
@@ -13,6 +15,11 @@ public class DisplayModeTests
     private const uint Restore = Apply | UseSupplied | AllowChanges | SaveToDatabase;
     private static readonly Layout Was = new(new byte[72], new byte[64]);
     private static readonly TimeSpan Long = TimeSpan.FromSeconds(20), Short = TimeSpan.FromMilliseconds(60);
+
+    /// <summary>A name of its own for "one guard at a time": not the real one, and not that of a test run beside this one.</summary>
+    private static string Own() => $@"Local\Dockhaven.Display.test.{Guid.NewGuid():N}";
+
+    [DllImport("kernel32.dll")] private static extern bool GetProcessShutdownParameters(out uint level, out uint flags);
 
     /// <summary>The stand-in for SetDisplayConfig: keeps the flags, and fails those it is told to.</summary>
     private sealed class Windows
@@ -92,7 +99,9 @@ public class DisplayModeTests
         public readonly ManualResetEvent DockGone = new(false);
         public readonly Windows Windows = new();
         public (Layout?, Mode?) Before = (Was, Mode.Extend);
-        public int Watch(TimeSpan apply, TimeSpan keep) => DisplayMode.Watch(Signals, DockGone, () => Before, Windows.Set, apply, keep);
+        public readonly string Only = Own();
+        public int Watch(TimeSpan apply, TimeSpan keep) =>
+            DisplayMode.Watch(Signals, DockGone, () => Before, Windows.Set, apply, keep, Only, TimeSpan.FromMilliseconds(5));
         public void Dispose() { Signals.Dispose(); DockGone.Dispose(); }
     }
 
@@ -184,6 +193,69 @@ public class DisplayModeTests
     }
 
     [Fact]
+    public void WhileWindowsGivesNoAccessItGoesOnTrying()
+    {
+        using var trial = new Trial();
+        var calls = 0;
+        trial.Windows.Answer = _ => ++calls <= 12 ? 5 : 0; // locked, asleep or the prompt of Windows: ERROR_ACCESS_DENIED
+        trial.Signals.Applied.Set();
+        Assert.Equal(WentBack, trial.Watch(Long, Short));
+        Assert.Equal(Enumerable.Repeat(Restore, 13), trial.Windows.Flags); // the exact layout, not a lesser one
+        Assert.True(trial.Signals.Trying.WaitOne(0));
+    }
+
+    [Fact]
+    public void ADriverThatIsBusyIsTriedAFewTimesOnly()
+    {
+        using var woken = new Trial();
+        var calls = 0;
+        woken.Windows.Answer = _ => ++calls <= 2 ? 31 : 0; // ERROR_GEN_FAILURE, right after waking
+        woken.Signals.Applied.Set();
+        Assert.Equal(WentBack, woken.Watch(Long, Short));
+        Assert.Equal([Restore, Restore, Restore], woken.Windows.Flags);
+
+        using var broken = new Trial();
+        broken.Windows.Answer = _ => 31;
+        broken.Signals.Applied.Set();
+        Assert.Equal(Failed, broken.Watch(Long, Short));
+        Assert.Equal(15, broken.Windows.Flags.Count); // five each: the layout, the mode before, the PC's own screen
+    }
+
+    [Fact]
+    public void KeepWhileItIsStillTryingIsKept()
+    {
+        using var trial = new Trial();
+        trial.Windows.Answer = _ =>
+        {
+            if (trial.Windows.Flags.Count == 3) trial.Signals.Keep.Set(); // unlocked, the picture is there, "Keep"
+            return 5;
+        };
+        trial.Signals.Applied.Set();
+        Assert.Equal(Kept, trial.Watch(Long, Short));
+        Assert.Equal([Restore, Restore, Restore], trial.Windows.Flags);
+    }
+
+    [Fact]
+    public async Task WhileOneGuardWaitsNoOtherGetsReady()
+    {
+        using var first = new Trial();
+        first.Signals.Applied.Set();
+        var waiting = Task.Run(() => first.Watch(Long, Long));
+        Assert.True(first.Signals.Ready.WaitOne(TimeSpan.FromSeconds(10)));
+
+        using var second = new Trial();
+        Assert.Equal(NoWayBack, DisplayMode.Watch(second.Signals, second.DockGone, () => second.Before, second.Windows.Set, Short, Short, first.Only));
+        Assert.False(second.Signals.Ready.WaitOne(0));
+        Assert.Empty(second.Windows.Flags);
+
+        first.Signals.Keep.Set();
+        Assert.Equal(Kept, await waiting.WaitAsync(TimeSpan.FromSeconds(10)));
+        second.Signals.Applied.Set();
+        second.Signals.Keep.Set();
+        Assert.Equal(Kept, DisplayMode.Watch(second.Signals, second.DockGone, () => second.Before, second.Windows.Set, Long, Long, first.Only));
+    }
+
+    [Fact]
     public async Task TheGuardsCommandLineLeadsToTheSameSignals()
     {
         var id = Guid.NewGuid().ToString("N");
@@ -194,7 +266,7 @@ public class DisplayModeTests
         var guard = Task.Run(() =>
         {
             var code = -1;
-            Sta.Run(() => code = RunGuard(args, () => (Was, Mode.Extend), windows.Set)); // the real guard is Main's thread, which is STA
+            Sta.Run(() => code = RunGuard(args, () => (Was, Mode.Extend), windows.Set, Own())); // the real guard is Main's thread, which is STA
             return code;
         });
         Assert.True(dock.Ready.WaitOne(TimeSpan.FromSeconds(10)));
@@ -202,6 +274,9 @@ public class DisplayModeTests
         dock.Keep.Set();
         Assert.Equal(Kept, await guard.WaitAsync(TimeSpan.FromSeconds(10)));
         Assert.Empty(windows.Flags);
+        // Windows ends it after the dock, at sign-out and shutdown (a setting of this process only).
+        Assert.True(GetProcessShutdownParameters(out var level, out _));
+        Assert.Equal(0x100u, level);
     }
 
     [Theory]
@@ -211,7 +286,7 @@ public class DisplayModeTests
     public void AGuardStartedWithNonsenseDoesNothing(string pid, string id)
     {
         var windows = new Windows();
-        Assert.Equal(NoWayBack, RunGuard(["Dockhaven.exe", GuardSwitch, pid, id], () => (Was, Mode.Extend), windows.Set));
+        Assert.Equal(NoWayBack, RunGuard(["Dockhaven.exe", GuardSwitch, pid, id], () => (Was, Mode.Extend), windows.Set, Own()));
         Assert.Empty(windows.Flags);
         Assert.False(IsGuard(["Dockhaven.exe", "--restart"]));
     }
@@ -223,18 +298,25 @@ public class DisplayModeTests
         public readonly List<string> Told = [];
         public int? Code;
         public bool Over { get; set; }
+        public bool Trying { get; set; }
+        public bool DoesNotEnd;
+        public int? AtSessionEnd = WentBack;
         public void Applied() => Told.Add("applied");
         public Task<int?> End(bool keep)
         {
             Told.Add(keep ? "keep" : "back");
-            return Task.FromResult<int?>(Code ?? (keep ? Kept : WentBack));
+            return Task.FromResult<int?>(DoesNotEnd ? null : Code ?? (keep ? Kept : WentBack));
         }
-        public void GoBackNow() => Told.Add("now");
+        public int? GoBackNow()
+        {
+            Told.Add("now");
+            return AtSessionEnd;
+        }
         public void Dispose() => Told.Add("released");
     }
 
     private static Task<Outcome> Run(Windows windows, Guard? guard, Func<Func<bool>, bool> ask, Mode mode = Mode.SecondOnly) =>
-        Switch(mode, windows.Set, () => (Was, Mode.Extend), () => Task.FromResult<IGuard?>(guard), ask);
+        Switch(mode, windows.Set, () => (Was, Mode.Extend), () => Task.FromResult<IGuard?>(guard), ask, () => true);
 
     [Fact]
     public async Task ItChecksThenStartsTheGuardThenApplies()
@@ -334,6 +416,85 @@ public class DisplayModeTests
         Assert.Equal(4, guard.Told.Count);
     }
 
+    [Fact]
+    public async Task AGuardThatIsStillTryingIsLeftToItsWork()
+    {
+        var windows = new Windows();
+        Assert.Equal(Outcome.GoingBack, await Run(windows, new Guard { DoesNotEnd = true, Trying = true }, _ => false));
+        Assert.Equal([Validate | (uint)Mode.SecondOnly, Apply | (uint)Mode.SecondOnly], windows.Flags); // no second way back beside it
+
+        var hung = new Windows(); // it does not end and says nothing: the dock goes back itself
+        Assert.Equal(Outcome.WentBack, await Run(hung, new Guard { DoesNotEnd = true }, _ => false));
+        Assert.Equal(Restore, hung.Flags[^1]);
+    }
+
+    [Fact]
+    public async Task ASecondChoiceWhileTheGuardIsStillTryingIsAnsweredWithTheMessage()
+    {
+        var guard = new Guard { DoesNotEnd = true };
+        var second = Outcome.Ignored;
+        await Run(new Windows(), guard, _ =>
+        {
+            guard.Trying = true;
+            second = Run(new Windows(), new Guard(), _ => true).GetAwaiter().GetResult();
+            return false;
+        });
+        Assert.Equal(Outcome.NotChanged, second);
+    }
+
+    [Fact]
+    public async Task TheDocksOwnWayBackAlsoWaitsForAccess()
+    {
+        var calls = 0;
+        var windows = new Windows { Answer = flags => flags == Restore && ++calls <= 3 ? 5 : 0 };
+        Assert.Equal(Outcome.WentBack, await Run(windows, new Guard { Code = -1 }, _ => false));
+        Assert.Equal([Restore, Restore, Restore, Restore], windows.Flags.Skip(2));
+    }
+
+    [Theory]
+    [InlineData(-1, true)]          // ended before the dock could tell it
+    [InlineData(0x40010004, true)]  // ended by Windows
+    [InlineData(Failed, true)]
+    [InlineData(WentBack, false)]
+    [InlineData(Kept, false)]
+    [InlineData(null, false)]       // still at it: not two at once
+    public async Task ASessionEndGoesBackItselfWhenTheGuardCouldNot(int? code, bool itself)
+    {
+        var windows = new Windows();
+        var atOnce = new List<uint>();
+        await Run(windows, new Guard { AtSessionEnd = code }, _ =>
+        {
+            GoBackNow();
+            atOnce.AddRange(windows.Flags.Skip(2));
+            return false;
+        });
+        Assert.Equal(itself ? [Restore] : [], atOnce);
+    }
+
+    [Fact]
+    public async Task ASessionEndAfterKeepChangesNothing()
+    {
+        var windows = new Windows();
+        var guard = new EndedWhileKeeping();
+        Assert.Equal(Outcome.Kept, await Switch(Mode.SecondOnly, windows.Set, () => (Was, Mode.Extend), () => Task.FromResult<IGuard?>(guard), _ => true));
+        Assert.DoesNotContain(windows.Flags, f => (f & UseSupplied) != 0);
+    }
+
+    /// <summary>The session ends after "Keep", and Windows ends the guard before it could say so.</summary>
+    private sealed class EndedWhileKeeping : IGuard
+    {
+        public bool Over => false;
+        public bool Trying => false;
+        public void Applied() { }
+        public Task<int?> End(bool keep)
+        {
+            DisplayMode.GoBackNow();
+            return Task.FromResult<int?>(-1);
+        }
+        public int? GoBackNow() => -1;
+        public void Dispose() { }
+    }
+
     // ---- What the person sees ----------------------------------------------------------------
 
     [Fact]
@@ -375,6 +536,18 @@ public class DisplayModeTests
         Assert.False(closed);
         tick();
         Assert.True(closed);
+
+        // For a screen reader: the limit is read with the button that has the focus, and said once more shortly before the end.
+        var (heard, second) = GlassDialog.BuildCountdown("Keep?", left => $"left {left}", 15, () => over, "Keep", "Go back");
+        var content = (StackPanel)heard.Content;
+        var line = (TextBlock)content.Children[0];
+        Assert.Equal("left 15", AutomationProperties.GetHelpText(((StackPanel)content.Children[1]).Children[1]));
+        for (var i = 0; i < 9; i++) second();
+        Assert.Equal(AutomationLiveSetting.Off, AutomationProperties.GetLiveSetting(line));
+        second();
+        Assert.Equal("left 5", line.Text);
+        Assert.Equal(AutomationLiveSetting.Polite, AutomationProperties.GetLiveSetting(line));
+        heard.Close();
 
         var (early, step) = GlassDialog.BuildCountdown("Keep?", left => $"left {left}", 15, () => over, "Keep", "Go back");
         var gone = false;

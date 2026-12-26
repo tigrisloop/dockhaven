@@ -65,7 +65,8 @@ internal sealed class GlassDialog : Window
 
     /// <summary>
     /// A question that answers itself with "no": it counts <paramref name="seconds"/> down and closes at the end, or as soon as
-    /// <paramref name="over"/> says there is nothing left to ask. Enter and Esc answer "no" too.
+    /// <paramref name="over"/> says there is nothing left to ask. Enter and Esc answer "no" too. A screen reader hears the limit with
+    /// the focused "no" button and once more near the end.
     /// </summary>
     internal static bool ConfirmWithin(string title, Func<int, string> message, int seconds, Func<bool> over, string yes, string no)
     {
@@ -77,16 +78,21 @@ internal sealed class GlassDialog : Window
         finally { timer.Stop(); }
     }
 
+    private const int WarnAt = 5;
+
     /// <summary>The counting question, not shown yet, and what one second does to it.</summary>
     internal static (GlassDialog Dialog, Action Tick) BuildCountdown(string title, Func<int, string> message, int seconds, Func<bool> over,
         string yes, string no)
     {
         var dialog = new GlassDialog(title, message(seconds), false, yes, no);
         var text = (TextBlock)((StackPanel)dialog.Content).Children[0];
+        var noButton = ((StackPanel)((StackPanel)dialog.Content).Children[1]).Children[1];
+        AutomationProperties.SetHelpText(noButton, message(seconds));
         var left = seconds;
         return (dialog, () =>
         {
             if (--left <= 0 || over()) dialog.Close();
+            else if (left == WarnAt) ScreenReader.Announce(text, message(left), polite: true); // once: every second would flood
             else text.Text = message(left);
         });
     }
