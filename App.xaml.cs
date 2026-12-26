@@ -273,6 +273,7 @@ public partial class App : Application
             _quickLook = new();
             _quickLook.Apply(FeaturePreferences.Current.QuickLook);
             FeaturePreferences.Changed += (_, _) => _quickLook.Apply(FeaturePreferences.Current.QuickLook);
+            StartSnippets();
             _corners = new(Dispatcher);
             _corners.Apply(FeaturePreferences.Current.ScreenCorners);
             FeaturePreferences.Changed += (_, _) => _corners.Apply(FeaturePreferences.Current.ScreenCorners);
@@ -532,6 +533,7 @@ public partial class App : Application
         _sessionEnd?.Dispose();
         _startKey?.Dispose();
         _mouseTools?.Dispose();
+        _snippets?.Dispose();
         Shortcuts?.Dispose();
         KeepAwake.Stop(notify: false);
         _sunTheme?.Dispose();

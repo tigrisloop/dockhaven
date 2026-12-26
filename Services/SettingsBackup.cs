@@ -117,7 +117,10 @@ internal static class SettingsBackup
             foreach (var child in array.OfType<System.Text.Json.Nodes.JsonNode>()) Scrub(child);
     }
 
-    /// <summary>A file someone else made must not switch on the MCP server (and its "allow" tools), point Ask AI at another address, start the mouse listening that moves windows, choose a recordings folder or calendar link, or hook the keyboard (Quick Look): those stay as set on this PC.</summary>
+    /// <summary>Features that listen to the keyboard or the mouse: a restore switches none of them on, this PC's own record stays.</summary>
+    private static readonly string[] HooksInput = ["QuickLook", "MouseTools", "Snippets"];
+
+    /// <summary>A file someone else made must not switch on the MCP server (and its "allow" tools), point Ask AI at another address, start the mouse listening that moves windows, choose a recordings folder or calendar link, or switch on what hooks the keyboard or the mouse: those stay as set on this PC.</summary>
     private static byte[] WithoutOutsideAccess(byte[] bytes)
     {
         if (System.Text.Json.Nodes.JsonNode.Parse(bytes) is not System.Text.Json.Nodes.JsonObject root) return bytes;
@@ -125,8 +128,7 @@ internal static class SettingsBackup
         {
             if (key.Equals("Mcp", StringComparison.OrdinalIgnoreCase) || key.Equals("AskAi", StringComparison.OrdinalIgnoreCase)
                 || key.Equals("DesktopReveal", StringComparison.OrdinalIgnoreCase) && root[key] is not null) root.Remove(key);
-            else if (key.Equals("QuickLook", StringComparison.OrdinalIgnoreCase) || key.Equals("MouseTools", StringComparison.OrdinalIgnoreCase))
-                root[key] = null; // they hook input: a restore switches none on; the dock writes "no record" as null
+            else if (HooksInput.Contains(key, StringComparer.OrdinalIgnoreCase)) root[key] = null; // the dock writes "no record" as null
         }
         NoChosenPlaces(root);
         return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
