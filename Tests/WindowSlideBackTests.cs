@@ -1,6 +1,7 @@
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -134,6 +135,7 @@ public sealed class WindowSlideBackTests : IDisposable
         _mover = new(_windows, Journal, () => _clock.Now);
         _slide = new(_pc, _windows, _mover, events, _clock.Later, () => _clock.Now);
         _windows[1].Bounds = Under;
+        _clock.Held = () => _windows.Now; // what the calls waited for the other program
     }
 
     public void Dispose()
@@ -151,6 +153,8 @@ public sealed class WindowSlideBackTests : IDisposable
         public bool Snapped(nint window) => SnappedWindows.Contains(window);
         public IReadOnlyList<(Int32Rect Display, Int32Rect Work)> Screens() => [(new(0, 0, 1920, 1080), new(0, 0, 1920, 1040))];
         public IEnumerable<nint> Shown() => Visible;
+        internal bool Effect;
+        public bool InEffect(nint window) => Effect;
         public bool Busy { get; set; }
         public bool Animate { get; set; } = true;
     }
@@ -158,7 +162,8 @@ public sealed class WindowSlideBackTests : IDisposable
     /// <summary>One-shot timers that run when the test lets time pass.</summary>
     private sealed class Clock
     {
-        internal long Now;
+        internal long Now, LongestHeld;
+        internal Func<long> Held = () => 0;
         internal readonly List<Timer> Waiting = [];
 
         internal sealed class Timer(Clock clock, long due, Action action) : IDisposable
@@ -182,7 +187,9 @@ public sealed class WindowSlideBackTests : IDisposable
             {
                 Waiting.Remove(next);
                 Now = next.Due;
+                var held = Held();
                 next.Action();
+                LongestHeld = Math.Max(LongestHeld, Held() - held);
             }
             Now = end;
         }
@@ -374,6 +381,115 @@ public sealed class WindowSlideBackTests : IDisposable
         Assert.Empty(_clock.Waiting);
     }
 
+    [Theory]
+    [InlineData(10)]    // answers at once
+    [InlineData(180)]   // just inside the 200 ms of a ping
+    [InlineData(1000)]  // does not answer in time
+    public void ASlowProgramNeverHoldsTheInterfaceThreadForLong(int answersAfter)
+    {
+        _windows[1].AnswersAfter = answersAfter;
+        _windows[1].Lands = move => _clock.Later(TimeSpan.FromMilliseconds(200), move);
+        _slide.Start();
+        Drop();
+        _clock.Run(10_000);
+        Assert.InRange(_clock.LongestHeld, 0, 50);
+        Assert.Empty(_clock.Waiting);
+    }
+
+    [Fact]
+    public void AProgramSlowToTakeItsMovesIsSlidBackOneStepAtATime()
+    {
+        var pending = 0;
+        var most = 0;
+        _windows[1].Lands = move =>
+        {
+            most = Math.Max(most, ++pending);
+            _clock.Later(TimeSpan.FromMilliseconds(200), () => { pending--; move(); });
+        };
+        _slide.Start();
+        Drop();
+        _clock.Run(10_000);
+        Assert.Equal(Inside, At());
+        Assert.Equal(1, most); // no queue of moves builds up in the program
+        Assert.Empty(_clock.Waiting);
+    }
+
+    [Fact]
+    public void AWindowThatRefusesTheMoveIsTriedThreeTimesAndHoldsNothing()
+    {
+        _windows[1].Refuses = true;
+        _slide.Start();
+        Drop();
+        _clock.Run(20_000);
+        Assert.Equal(3, _windows[1].Moves);
+        Assert.InRange(_clock.LongestHeld, 0, 50);
+        Assert.Empty(_clock.Waiting);
+    }
+
+    [Theory]
+    [InlineData(nameof(WindowTraits.Hung))]
+    [InlineData(nameof(WindowTraits.Cloaked))]
+    public void ANewWindowStillLoadingIsLookedAtAgain(string trait)
+    {
+        _windows[1].Traits = Enum.Parse<WindowTraits>(trait);
+        _slide.Start();
+        Show();
+        _clock.Run(1000);
+        Assert.Equal(0, _windows[1].Moves);
+        _windows[1].Traits = WindowTraits.None;
+        _clock.Run(5000);
+        Assert.Equal(Inside, At());
+        Assert.Empty(_clock.Waiting);
+    }
+
+    [Fact]
+    public void AfterThreeLaterLooksItIsLeft()
+    {
+        _windows[1].Traits = WindowTraits.Cloaked; // on another virtual desktop
+        _slide.Start();
+        Show();
+        _clock.Run(3700); // 250, then 500, 1000 and 2000
+        Assert.Single(_clock.Waiting);
+        _clock.Run(100);
+        Assert.Empty(_clock.Waiting);
+        Assert.Equal(0, _windows[1].Moves);
+    }
+
+    [Fact]
+    public void AWindowLeftAloneForMoreThanThatIsNotLookedAtAgain()
+    {
+        _windows[1].Traits = WindowTraits.Cloaked | WindowTraits.Minimized;
+        _slide.Start();
+        Show();
+        _clock.Run(300);
+        Assert.Empty(_clock.Waiting);
+    }
+
+    [Fact]
+    public void TakingHoldOfItBeforeItHasMovedEndsTheSlide()
+    {
+        _windows[1].BeforeMove = () => _pc.Busy = true; // the button is down on the title bar, no move loop yet
+        _slide.Start();
+        Drop();
+        _clock.Run(5000);
+        Assert.Equal(1, _windows[1].Moves);
+        Assert.Empty(_clock.Waiting);
+    }
+
+    [Fact]
+    public void AWindowTheOpenEffectHoldsSlidesBackWhenItShowsIt()
+    {
+        _pc.Effect = true;
+        _slide.Start();
+        Show();
+        _clock.Run(1500);
+        Assert.Equal(0, _windows[1].Moves);
+        _pc.Effect = false;
+        _clock.Run(5000);
+        Assert.Equal(Inside, At());
+        Assert.Empty(_clock.Waiting);
+    }
+
     [Fact]
     public void ASlidWindowIsNotPutBackUnderTheDock()
     {
@@ -409,6 +525,7 @@ public sealed class SlideBackPcTests
             var pc = new SlideBackPc();
             Assert.True(WindowSlideBack.AppWindow(pc.Styles(own.Handle).Style, pc.Styles(own.Handle).ExStyle));
             Assert.False(pc.Snapped(own.Handle));
+            Assert.False(pc.InEffect(own.Handle));
             Assert.DoesNotContain(own.Handle, pc.Shown()); // never shown
             var screens = pc.Screens();
             Assert.NotEmpty(screens);
@@ -416,6 +533,35 @@ public sealed class SlideBackPcTests
         }
         Dispatcher.CurrentDispatcher.InvokeShutdown();
     });
+}
+
+public sealed class SlideBackEffectTests
+{
+    /// <summary>
+    /// The question to the open effect, on a window of the test that is never shown. A window of Windows' own kind: WPF's
+    /// takes the see-through style off again.
+    /// </summary>
+    [Fact]
+    public void TheWindowTheEffectHasMadeInvisibleIsKnown() => Sta.Run(() =>
+    {
+        var own = CreateWindowEx(0x08000080 /* never activates, tool window */, "STATIC", "effect test", 0x00CF0000, 0, 0, 100, 100, 0, 0, 0, 0);
+        try
+        {
+            using var genie = new GenieAnimator();
+            var pc = new SlideBackPc();
+            object[] hide = [own, 0];
+            Assert.True((bool)typeof(GenieAnimator).GetMethod("TryHide", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(genie, hide)!);
+            Assert.True(pc.InEffect(own));
+            genie.Dispose(); // gives the window back
+            Assert.False(pc.InEffect(own));
+        }
+        finally { DestroyWindow(own); }
+    });
+
+    [DllImport("user32.dll", EntryPoint = "CreateWindowExW", CharSet = CharSet.Unicode)]
+    private static extern nint CreateWindowEx(int exStyle, string kind, string name, int style, int x, int y, int width, int height,
+        nint parent, nint menu, nint instance, nint parameter);
+    [DllImport("user32.dll")] private static extern bool DestroyWindow(nint window);
 }
 
 public sealed class SlideBackRecordTests

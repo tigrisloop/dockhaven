@@ -32,11 +32,15 @@ internal interface IWindowSystem
     /// <summary>Null when the window is gone.</summary>
     WindowId? Identify(nint window);
     WindowTraits Traits(nint window);
+    /// <summary><see cref="Traits(nint)"/> with less patience: <paramref name="ping"/> milliseconds to answer, 0 to not ask.</summary>
+    WindowTraits Traits(nint window, int ping) => Traits(window);
     /// <summary>The window's rectangle and its visible frame, which is smaller by the invisible resize border.</summary>
     (Int32Rect Bounds, Int32Rect Frame)? Rects(nint window);
     WindowPlace? Place(nint window);
     void Unmaximize(nint window);
     bool SetBounds(nint window, Int32Rect bounds);
+    /// <summary>Posts the move and does not wait until the program has taken it. False when Windows refuses it.</summary>
+    bool Post(nint window, Int32Rect bounds) => SetBounds(window, bounds);
     bool PutBack(nint window, WindowPlace place);
     /// <summary>The displays, the primary one first.</summary>
     Display[] Screens();
@@ -105,7 +109,8 @@ internal sealed class WindowMover
     internal MoveResult Move(nint window, Int32Rect visible, MoveSource source)
     {
         if (visible.Width <= 0 || visible.Height <= 0 || _windows.Identify(window) is not { } id) return MoveResult.Skipped;
-        var traits = _windows.Traits(window);
+        // A slide back never waits for the program: it is not asked, and the move is only posted.
+        var traits = source == MoveSource.SlideBack ? _windows.Traits(window, 0) : _windows.Traits(window);
         if (Owned(id, source) || source != MoveSource.User && traits.HasFlag(WindowTraits.Dragged))
             return MoveResult.Outranked;
         if ((traits & LeftAlone) != 0) return MoveResult.Skipped;
@@ -118,6 +123,9 @@ internal sealed class WindowMover
         var journaled = source is not (MoveSource.User or MoveSource.SlideBack);
         if (source == MoveSource.User) Forget(id);
         else if (journaled && !Remember(window, id, source)) return MoveResult.Failed;
+        // Posted, and the slide looks at its next step where the window got to. It never restores a maximized one.
+        if (source == MoveSource.SlideBack)
+            return maximized ? MoveResult.Skipped : _windows.Post(window, Outer(visible, now.Bounds, now.Frame)) ? MoveResult.Moved : MoveResult.Failed;
         if (maximized) _windows.Unmaximize(window);
         // Three tries: the border is another one on a display with another scale, and an app may resize itself on the way there.
         var taken = true;

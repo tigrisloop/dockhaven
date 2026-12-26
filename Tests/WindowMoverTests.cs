@@ -34,13 +34,26 @@ public sealed class WindowMoverTests : IDisposable
             internal Action? BeforeMove;
             internal Int32Rect? Normal; // the restore rectangle, when it is not the window's own
             internal int TakesMilliseconds;
+            /// <summary>How long the program takes to answer what is sent to it.</summary>
+            internal int AnswersAfter;
+            /// <summary>When the program carries out a posted move.</summary>
+            internal Action<Action> Lands = move => move();
         }
 
         internal readonly Dictionary<nint, Window> All = new() { [1] = new(), [2] = new() };
         internal Window this[nint window] => All[window];
 
         public WindowId? Identify(nint window) => All.TryGetValue(window, out var w) ? new(window, w.Started) : null;
-        public WindowTraits Traits(nint window) => All[window].Traits;
+        public WindowTraits Traits(nint window) => Traits(window, 200);
+
+        /// <summary>As the real call: it waits for the answer, and a program that gives none in time counts as hung.</summary>
+        public WindowTraits Traits(nint window, int ping)
+        {
+            var w = All[window];
+            if (ping == 0) return w.Traits;
+            Now += Math.Min(ping, w.AnswersAfter);
+            return w.AnswersAfter > ping ? w.Traits | WindowTraits.Hung : w.Traits;
+        }
 
         public (Int32Rect Bounds, Int32Rect Frame)? Rects(nint window)
         {
@@ -57,11 +70,21 @@ public sealed class WindowMoverTests : IDisposable
             if (All[window].Normal is { } normal) All[window].Bounds = normal; // Windows puts it back on its restore rectangle
         }
 
+        public bool Post(nint window, Int32Rect bounds)
+        {
+            var w = All[window];
+            w.BeforeMove?.Invoke();
+            w.Moves++;
+            if (!w.Refuses) w.Lands(() => w.Bounds = w.Takes(bounds));
+            return true;
+        }
+
         public bool SetBounds(nint window, Int32Rect bounds)
         {
             var w = All[window];
             w.BeforeMove?.Invoke();
             w.Moves++;
+            Now += w.Refuses ? 200 : Math.Min(200, w.AnswersAfter); // the real call waits for the change and the answer
             if (w.Refuses) return false;
             var before = w.Bounds;
             w.Bounds = w.Takes(bounds);
@@ -185,6 +208,15 @@ public sealed class WindowMoverTests : IDisposable
         Assert.Equal(MoveResult.Outranked, mover.Move(1, Right, MoveSource.Tiling)); // the tab group still holds it
         mover.Release(1, MoveSource.TabGroup);
         Assert.Equal(MoveResult.Moved, mover.Move(1, Right, MoveSource.Tiling));
+    }
+
+    [Fact]
+    public void ASlideBackDoesNotRestoreAMaximizedWindow()
+    {
+        _windows[1].Traits = WindowTraits.Maximized; // maximized after the slide last looked
+        Assert.Equal(MoveResult.Skipped, Mover().Move(1, Right, MoveSource.SlideBack));
+        Assert.Equal(WindowTraits.Maximized, _windows[1].Traits);
+        Assert.Equal(0, _windows[1].Moves);
     }
 
     [Fact]

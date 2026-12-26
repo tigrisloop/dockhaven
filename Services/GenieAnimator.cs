@@ -45,6 +45,9 @@ public sealed class GenieAnimator : IDisposable
     private static readonly TimeSpan LaunchWindow = TimeSpan.FromSeconds(8);
 
     private readonly Dictionary<nint, int> _hiddenWindows = [];
+    private static readonly HashSet<nint> Hiding = []; // those of every animator
+    /// <summary>Whether an effect has made the window invisible and not given it back yet.</summary>
+    internal static bool Hides(nint window) => Hiding.Contains(window);
     // Image taken when a window was minimized, reused to start its restore instantly.
     private const int MaxTextureSide = 1600;
     private readonly Dictionary<nint, (BitmapSource Image, NativeRect Frame)> _snapshots = [];
@@ -596,6 +599,7 @@ public sealed class GenieAnimator : IDisposable
         }
 
         _hiddenWindows[window] = originalStyle;
+        Hiding.Add(window);
         GenieRecovery.Write(_hiddenWindows); // if Dockhaven dies now, the next start gives the window back
         return true;
     }
@@ -603,6 +607,7 @@ public sealed class GenieAnimator : IDisposable
     private void Reveal(nint window, int originalStyle)
     {
         if (!_hiddenWindows.Remove(window)) return;
+        Hiding.Remove(window);
         GenieRecovery.Write(_hiddenWindows);
         if (!IsWindow(window)) return;
         SetLayeredWindowAttributes(window, 0, 255, LwaAlpha);

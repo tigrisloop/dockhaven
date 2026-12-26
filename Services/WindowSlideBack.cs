@@ -14,6 +14,8 @@ internal interface ISlideBackPc
     bool Snapped(nint window);
     IReadOnlyList<(Int32Rect Display, Int32Rect Work)> Screens();
     IEnumerable<nint> Shown();
+    /// <summary>Invisible while the open effect pours it out of the dock.</summary>
+    bool InEffect(nint window);
     bool Busy { get; }
     bool Animate { get; }
 }
@@ -28,9 +30,15 @@ internal sealed class WindowSlideBack(ISlideBackPc pc, IWindowSystem windows, Wi
 {
     private const string Seen = "slide-back";
     private const int Duration = 200, Tries = 3;
+    /// <summary>How long a program is asked to answer: the interface thread waits meanwhile.</summary>
+    private const int Ping = 40;
+    /// <summary>After this long without the window taking a step, the slide stops and looks again.</summary>
+    private const int Patience = 500;
     /// <summary>Windows snaps after a drop, and a program places a new window after showing it: both get this long first.</summary>
     private static readonly TimeSpan AfterDrop = TimeSpan.FromMilliseconds(100), AfterShow = TimeSpan.FromMilliseconds(250),
         Step = TimeSpan.FromMilliseconds(15), AfterSlide = TimeSpan.FromMilliseconds(300);
+    /// <summary>For a program still loading: a window that does not answer, or is not shown yet.</summary>
+    private static readonly TimeSpan[] LaterLooks = [TimeSpan.FromMilliseconds(500), TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2)];
 
     internal static WindowSlideBack ForWindows() => new(new SlideBackPc(), new NativeWindows(), WindowMover.Shared,
         WindowEvents.Shared, OnceAfter, () => Environment.TickCount64);
@@ -103,34 +111,56 @@ internal sealed class WindowSlideBack(ISlideBackPc pc, IWindowSystem windows, Wi
     }
 
     /// <summary>Slides the window back if it is outside; after <see cref="Tries"/> slides that did not last it is left for good.</summary>
-    private void Look(nint window, int tries)
+    private void Look(nint window, int tries, int again = 0)
     {
+        // The open effect holds it: moved now, it would not be where its picture lands.
+        if (pc.InEffect(window))
+        {
+            Wait(window, AfterShow, () => Look(window, tries, again));
+            return;
+        }
         if (pc.Busy || windows.Identify(window) is not { } id || _givenUp.Contains(id) || windows.Rects(window) is not { } now) return;
         var (style, exStyle) = pc.Styles(window);
-        if (Target(new(windows.Traits(window), style, exStyle, pc.Snapped(window), now.Frame), pc.Screens()) is not { } target) return;
+        var facts = new SlideFacts(windows.Traits(window, Ping), style, exStyle, pc.Snapped(window), now.Frame);
+        if (Target(facts, pc.Screens()) is not { } target)
+        {
+            // When only that keeps it where it is, it is looked at again; this is no slide.
+            const WindowTraits Passing = WindowTraits.Hung | WindowTraits.Cloaked;
+            if (again < LaterLooks.Length && (facts.Traits & Passing) != 0
+                && Target(facts with { Traits = facts.Traits & ~Passing }, pc.Screens()) is not null)
+                Wait(window, LaterLooks[again], () => Look(window, tries, again + 1));
+            return;
+        }
         if (tries == Tries) _givenUp.Add(id);
-        else if (pc.Animate) Slide(window, now.Frame, target, milliseconds(), now.Frame, tries + 1);
+        else if (pc.Animate) Slide(window, now.Frame, target, milliseconds(), (now.Frame, now.Frame, milliseconds()), tries + 1);
         else if (Moved(window, target)) Check(window, tries + 1);
     }
 
-    private void Slide(nint window, Int32Rect from, Int32Rect to, long since, Int32Rect left, int tries) => Wait(window, Step, () =>
+    /// <summary>
+    /// One step later: looks what became of the last one (where the window was, where it was asked to go and when) and
+    /// posts the next. A step is not posted before the window has taken the one before, so none queue up in a slow program.
+    /// </summary>
+    private void Slide(nint window, Int32Rect from, Int32Rect to, long since, (Int32Rect Left, Int32Rect Asked, long At) last,
+        int tries) => Wait(window, Step, () =>
     {
         if (windows.Rects(window) is not { } now) return;
-        // Not where the last step left it: the program or the person has moved it. Look again when that is over.
-        if (!Near(now.Frame, left) || pc.Snapped(window) || (windows.Traits(window) & (WindowTraits.Maximized | WindowTraits.Minimized)) != 0)
+        var waiting = !Near(now.Frame, last.Asked) && Near(now.Frame, last.Left);
+        // Neither there nor where it was: the program or the person has moved it. A program may settle on a size of its own.
+        if (!waiting && !SamePlace(now.Frame, last.Asked) || pc.Busy || pc.Snapped(window)
+            || (windows.Traits(window, 0) & (WindowTraits.Maximized | WindowTraits.Minimized)) != 0
+            || waiting && milliseconds() - last.At >= Patience) Check(window, tries); // look again when that is over
+        else if (waiting) Slide(window, from, to, since, last, tries);
+        else if (last.Asked == to) Check(window, tries);
+        else
         {
-            Check(window, tries);
-            return;
+            var time = Math.Min(1.0, (milliseconds() - since) / (double)Duration);
+            var next = Between(from, to, 1 - Math.Pow(1 - time, 3)); // fast at first, then settling
+            if (Moved(window, next)) Slide(window, from, to, since, (now.Frame, next, milliseconds()), tries);
         }
-        var time = Math.Min(1.0, (milliseconds() - since) / (double)Duration);
-        if (!Moved(window, Between(from, to, 1 - Math.Pow(1 - time, 3)))) return; // fast at first, then settling
-        if (time < 1 && windows.Rects(window) is { } after) Slide(window, from, to, since, after.Frame, tries);
-        else Check(window, tries);
     });
 
     /// <summary>False when the window is not to be moved: a feature or the person holds it, or it cannot be moved now.</summary>
-    private bool Moved(nint window, Int32Rect frame) =>
-        mover.Move(window, frame, MoveSource.SlideBack) is not (MoveResult.Outranked or MoveResult.Skipped);
+    private bool Moved(nint window, Int32Rect frame) => mover.Move(window, frame, MoveSource.SlideBack) == MoveResult.Moved;
 
     private void Check(nint window, int tries) => Wait(window, AfterSlide, () => Look(window, tries));
 
@@ -140,7 +170,9 @@ internal sealed class WindowSlideBack(ISlideBackPc pc, IWindowSystem windows, Wi
         return new(At(from.X, to.X), At(from.Y, to.Y), At(from.Width, to.Width), At(from.Height, to.Height));
     }
 
-    private static bool Near(Int32Rect a, Int32Rect b) => Math.Abs(a.X - b.X) <= Slop && Math.Abs(a.Y - b.Y) <= Slop
+    private static bool SamePlace(Int32Rect a, Int32Rect b) => Math.Abs(a.X - b.X) <= Slop && Math.Abs(a.Y - b.Y) <= Slop;
+
+    private static bool Near(Int32Rect a, Int32Rect b) => SamePlace(a, b)
         && Math.Abs(a.Width - b.Width) <= Slop && Math.Abs(a.Height - b.Height) <= Slop;
 
     private const int Caption = 0x00C00000, Sizing = 0x00040000, Child = 0x40000000, Tool = 0x80, NeverActivates = 0x08000000;
@@ -214,6 +246,8 @@ internal sealed class SlideBackPc : ISlideBackPc
         }, 0);
         return shown;
     }
+
+    public bool InEffect(nint window) => GenieAnimator.Hides(window);
 
     /// <summary>Locked, the display off, a full-screen app, or a mouse button held: a program may be dragging its window itself.</summary>
     public bool Busy => SessionPause.Paused || FullScreen.AppInFront()

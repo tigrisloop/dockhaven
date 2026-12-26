@@ -19,7 +19,9 @@ internal sealed class NativeWindows : IWindowSystem
         finally { CloseHandle(handle); }
     }
 
-    public WindowTraits Traits(nint window)
+    public WindowTraits Traits(nint window) => Traits(window, 200);
+
+    public WindowTraits Traits(nint window, int ping)
     {
         var traits = WindowTraits.None;
         var thread = GetWindowThreadProcessId(window, out var process);
@@ -34,7 +36,7 @@ internal sealed class NativeWindows : IWindowSystem
             traits |= WindowTraits.FullScreen;
         if (NativeWindowTracker.IsElevated(window)) traits |= WindowTraits.Elevated;
         // Windows calls a program hung after five seconds only, so it is asked as well.
-        if (IsHungAppWindow(window) || !Answers(window)) traits |= WindowTraits.Hung;
+        if (IsHungAppWindow(window) || ping > 0 && !Answers(window, ping)) traits |= WindowTraits.Hung;
         // Minimized windows sit far off the screen too; Show desktop moves the others there.
         if (!minimized && Displays.Bounds(window) is { IsEmpty: false, X: <= -30000 }) traits |= WindowTraits.Parked;
         var gui = new GuiThread { Size = Marshal.SizeOf<GuiThread>() };
@@ -105,7 +107,7 @@ internal sealed class NativeWindows : IWindowSystem
         return Answers(window) && seen;
     }
 
-    private static bool Post(nint window, Int32Rect bounds)
+    public bool Post(nint window, Int32Rect bounds)
     {
         try { Displays.Move(window, bounds, 0x4000 /* SWP_ASYNCWINDOWPOS */); return true; }
         catch (Win32Exception ex) { AppLog.Write("Window move: " + ex.Message); return false; }
@@ -123,8 +125,8 @@ internal sealed class NativeWindows : IWindowSystem
         return true;
     }
 
-    private static bool Answers(nint window) =>
-        SendMessageTimeout(window, 0 /* WM_NULL */, 0, 0, 0x2 /* SMTO_ABORTIFHUNG */, 200, out _) != 0;
+    private static bool Answers(nint window, int milliseconds = 200) =>
+        SendMessageTimeout(window, 0 /* WM_NULL */, 0, 0, 0x2 /* SMTO_ABORTIFHUNG */, (uint)milliseconds, out _) != 0;
 
     public bool PutBack(nint window, WindowPlace place)
     {

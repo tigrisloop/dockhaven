@@ -29,7 +29,7 @@ is refused, that is logged once, the switch says so and nothing else changes. No
 
 **Moving.** `Move(window, visibleFrame, source)` takes screen pixels of the visible frame and adds the invisible border. It skips hidden,
 minimized, full-screen, elevated, hung, own and parked windows and windows on another virtual desktop, restores a maximized one first,
-and tries at most three times. Full screen means a window without a title bar that covers its display: a tiled window as large as the
+and tries at most three times (`SlideBack` is different: below). Full screen means a window without a title bar that covers its display: a tiled window as large as the
 work area is not.
 
 **Order** (`MoveSource`, highest first): User, DisplayRestore, TabGroup, Tiling, StartPosition, SlideBack. A feature holds a window with
@@ -38,7 +38,8 @@ workspace that must not be undone by a feature holds User, or moves with `MoveSo
 
 **Nothing waits for another program.** It may have stopped answering, and Windows calls it hung only after five seconds. It is asked
 first (200 ms at most), moves are posted to it (done when it answers again), and `SetBounds` is true only when the change was seen and
-the program answered after it. Putting many windows back stops after 1.5 seconds; the rest stays in the journal. While the Windows
+the program answered after it. A `SlideBack` move is not asked and not waited for: it is posted (`Post`) and
+reported `Moved`, and a maximized window is `Skipped`. Putting many windows back stops after 1.5 seconds; the rest stays in the journal. While the Windows
 session ends nothing is put back: the next start does it.
 
 **Journal** (`window-places.txt` in the data folder). The old place is written before the first move; no write, no move.
@@ -75,11 +76,15 @@ or nothing: hidden, cloaked, minimized, maximized, full-screen, elevated, hung, 
 tool, never-activate and child windows, windows without a title bar or sizing border, windows on two displays (48 by 32 pixels on
 each) and windows no display shows are left alone. "New" is `FirstTime`: what is visible at switch-on is not new.
 
-The slide is one posted move through the mover about every 15 ms for 200 ms (one move when animations are off), so that it can stop
-between two steps: a window that is not where the last step left it was moved by its program or the person. Three slides that did not
-last and the window is left for good. A held window is left alone, as `SlideBack` is the lowest source. Nothing is looked at while the
-session is locked, the display is off, a full-screen app is in front or a mouse button is held (a program may drag its own window
-without a move loop); what happens then is not caught up later.
+A window that only a missing answer or cloaking keeps where it is (a program still loading) is looked at again after 0.5, 1 and
+2 s, which are no slides. A window the open effect has made invisible (`GenieAnimator.Hides`) is looked at once it is shown.
+
+The slide is a posted move through the mover about every 15 ms for 200 ms (one move when animations are off). The next step goes
+out when the window is where the last one asked (a program may settle on a size of its own); not moved for 500 ms, or anywhere
+else, and it is looked at afresh. So the interface thread waits for the other program only in that look, 40 ms at most for its
+answer. Three slides that did not last and the window is left for good. A held window is left alone, as `SlideBack` is the lowest
+source. Nothing is looked at or moved on while the session is locked, the display is off, a full-screen app is in front or a mouse
+button is held (a program may drag its own window without a move loop); what happens then is not caught up later.
 
 ## Window commands
 
