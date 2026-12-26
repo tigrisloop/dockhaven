@@ -147,6 +147,27 @@ internal sealed class WindowMover
         return _windows.Rects(window) is { } last && Near(last.Frame, visible) ? MoveResult.Moved : MoveResult.Failed;
     }
 
+    /// <summary>
+    /// Puts a remembered place back, maximized or not; a minimized window stays minimized and comes back there. Nothing is
+    /// written to the journal: what returns this way is the right place, and neither exit nor a crash undoes it.
+    /// </summary>
+    internal MoveResult PlaceAgain(nint window, WindowPlace place, MoveSource source)
+    {
+        if (_windows.Identify(window) is not { } id) return MoveResult.Skipped;
+        var traits = _windows.Traits(window);
+        if (Owned(id, source) || traits.HasFlag(WindowTraits.Dragged)) return MoveResult.Outranked;
+        if ((traits & (NotNow | WindowTraits.Cloaked | WindowTraits.Parked | WindowTraits.Own)) != 0) return MoveResult.Skipped;
+        var front = _windows.Foreground();
+        // Windows leaves a maximized window on its display whatever place it is given.
+        if (place.Maximized && traits.HasFlag(WindowTraits.Maximized) && !traits.HasFlag(WindowTraits.Minimized)) _windows.Unmaximize(window);
+        var done = _windows.PutBack(window, OnADisplay(place));
+        if (front != 0 && _windows.Foreground() != front) _windows.Activate(front);
+        return done ? MoveResult.Moved : MoveResult.Failed;
+    }
+
+    /// <summary>A higher source than this one holds the window.</summary>
+    internal bool Held(nint window, MoveSource source) => _windows.Identify(window) is { } id && Owned(id, source);
+
     /// <summary>The window rectangle that puts the visible frame on <paramref name="visible"/>.</summary>
     internal static Int32Rect Outer(Int32Rect visible, Int32Rect window, Int32Rect frame) => new(
         visible.X + window.X - frame.X, visible.Y + window.Y - frame.Y,
