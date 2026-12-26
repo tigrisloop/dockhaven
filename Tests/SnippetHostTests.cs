@@ -317,6 +317,18 @@ public sealed class SnippetHostTests : IDisposable
         Assert.False(CtrlZ());
     }
 
+    /// <summary>Reading the layout is all it does: no key is sent and the keyboard state is left as it is.</summary>
+    [Fact]
+    public void TheRealKeyboardLayoutAnswers() => Assert.Contains(new SnippetWindows().Translate(0x20, 0x39, false, false, false), new[] { " ", "" });
+
+    [Fact]
+    public void AnotherSettingSavedInBetweenKeepsCtrlZ()
+    {
+        Type(";addr");
+        _host.Sync();
+        Assert.True(CtrlZ());
+    }
+
     [Fact]
     public void TheHostsOwnThreadDoesTheWork()
     {

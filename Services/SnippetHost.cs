@@ -76,7 +76,6 @@ internal sealed class SnippetHost : IDisposable
         var excluded = settings!.ExcludedApps.Split([',', '،'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(name => Path.GetFileNameWithoutExtension(name)).ToArray();
         _config = new(snippets, excluded, snippets.Max(snippet => snippet.Keyword.Length));
-        _undo = null;
         if (_keyboard is not null) return;
         if (_post is null)
         {

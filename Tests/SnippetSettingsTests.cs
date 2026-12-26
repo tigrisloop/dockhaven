@@ -132,7 +132,6 @@ public sealed class SnippetSettingsTests : IDisposable
 
         var excluded = place.Named<TextBox>("SnippetsExcluded");
         excluded.Text = " keepass.exe ";
-        excluded.RaiseEvent(new RoutedEventArgs(UIElement.LostFocusEvent));
         Assert.Equal("keepass.exe", place.Settings.ExcludedApps);
 
         File.WriteAllText(At("in.json"), """[{"keyword":";a1","text":"one"}]""");

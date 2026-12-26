@@ -46,7 +46,8 @@ public partial class SettingsWindow
         panel.Children.Add(Note("SnippetsHelp"));
         panel.Children.Add(Note("SnippetsPrivacy"));
 
-        var list = new ListBox { MaxHeight = 160, Margin = new Thickness(0, 10, 0, 0) };
+        // Each row starts with its keyword, which reads from the left in every language.
+        var list = new ListBox { MaxHeight = 160, Margin = new Thickness(0, 10, 0, 0), FlowDirection = FlowDirection.LeftToRight };
         AutomationProperties.SetName(list, UiText.Get("SnippetsList"));
         list.SetResourceReference(BackgroundProperty, "SettingsControl");
         list.SetResourceReference(ForegroundProperty, "TextPrimary");
@@ -57,9 +58,15 @@ public partial class SettingsWindow
         var keyword = Box("SnippetsKeyword", new TextBox { MaxLength = SnippetRules.MaxKeyword, FlowDirection = FlowDirection.LeftToRight });
         var text = Box("SnippetsText", new TextBox
         {
-            MaxLength = SnippetRules.MaxText, AcceptsReturn = true, Height = 96, TextWrapping = TextWrapping.Wrap,
+            MaxLength = SnippetRules.MaxText, AcceptsReturn = true, MinLines = 4, MaxLines = 8, TextWrapping = TextWrapping.Wrap,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto
         });
+        // The text reads in its own direction, whatever the language of the window.
+        text.TextChanged += (_, _) =>
+        {
+            if (text.Text.Length == 0) text.ClearValue(FlowDirectionProperty);
+            else text.FlowDirection = Services.Ai.AskAi.IsRightToLeft(text.Text) ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        };
         panel.Children.Add(Note("SnippetsPlaceholders"));
 
         Snippet? Chosen() => (list.SelectedItem as ListBoxItem)?.Tag as Snippet;
@@ -156,7 +163,8 @@ public partial class SettingsWindow
         panel.Children.Add(buttons);
 
         var excluded = Box("SnippetsExcluded", new TextBox { MaxLength = SnippetsSettings.MaxExcluded, FlowDirection = FlowDirection.LeftToRight });
-        excluded.LostFocus += (_, _) =>
+        // Saved as it is typed: an exclusion must not be lost because the window was closed with the box still focused.
+        excluded.TextChanged += (_, _) =>
         {
             var names = excluded.Text.Trim();
             if (names != now().ExcludedApps) save(s => s with { ExcludedApps = names });

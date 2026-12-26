@@ -15,7 +15,7 @@
     "ar": "تُحفظ المقتطفات دون تشفير على هذا الكمبيوتر ولا تدخل في النسخ الاحتياطية للإعدادات. لا تحفظ كلمات المرور هنا."
   },
   "SnippetsList": { "tr": "Parçacıklarınız", "en": "Your snippets", "ar": "مقتطفاتك" },
-  "SnippetsKeyword": { "tr": "Anahtar sözcük (örneğin ;adres)", "en": "Keyword (for example ;addr)", "ar": "الكلمة المفتاحية (مثلاً ;addr)" },
+  "SnippetsKeyword": { "tr": "Anahtar sözcük (örneğin ;adres)", "en": "Keyword (for example ;addr)", "ar": "الكلمة المفتاحية (مثلاً \u200e;addr)" },
   "SnippetsText": { "tr": "Metin", "en": "Text", "ar": "النص" },
   "SnippetsPlaceholders": {
     "tr": "Metinde {date} tarihi, {time} saati, {clipboard} panodaki metni yazar; {cursor} imlecin kalacağı yeri belirler.",
