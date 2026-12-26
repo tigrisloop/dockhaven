@@ -2115,5 +2115,10 @@
  "ElevatedToolRun": "Nastavi",
  "ScreenCornersSetting": "Zaokružite uglove ekrana",
  "ScreenCornersRadius": "Ugaoni radijus",
- "ScreenCornersHelp": "Crta crne zaobljene uglove na svakom ekranu. Klikovi prolaze kroz njih, snimci ekrana ih izostavljaju i skrivaju se za aplikacije preko celog ekrana."
+ "ScreenCornersHelp": "Crta crne zaobljene uglove na svakom ekranu. Klikovi prolaze kroz njih, snimci ekrana ih izostavljaju i skrivaju se za aplikacije preko celog ekrana.",
+ "UsageRankingSwitch": "Prvo pokaži šta najviše koristim",
+ "UsageRankingHelp": "Za brzu pretragu, meni Start i ekran aplikacije. Broj onoga što otvorite ostaje na ovom računaru i nikada nije u rezervnoj kopiji. Clear uklanja ono što je Dockhaven izbrojano; Vindovs vodi svoje račune, a oni ostaju. Kada je isključen, ništa se ne čita i ne piše.",
+ "UsageRankingClear": "Brisanje brojača korišćenja",
+ "UsageRankingCleared": "Brojevi korišćenja su obrisani.",
+ "UsageRankingClearFailed": "Brojevi korišćenja nisu mogli da se obrišu."
 }

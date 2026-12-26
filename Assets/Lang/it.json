@@ -2101,5 +2101,10 @@
  "ElevatedToolRun": "Continua",
  "ScreenCornersSetting": "Arrotondare gli angoli dello schermo",
  "ScreenCornersRadius": "Raggio dell'angolo",
- "ScreenCornersHelp": "Disegna angoli arrotondati neri su ogni display. I clic li attraversano, gli screenshot li lasciano fuori e si nascondono per le app a schermo intero."
+ "ScreenCornersHelp": "Disegna angoli arrotondati neri su ogni display. I clic li attraversano, gli screenshot li lasciano fuori e si nascondono per le app a schermo intero.",
+ "UsageRankingSwitch": "Mostra prima quello che uso di più",
+ "UsageRankingHelp": "Per la ricerca rapida, il menu Start e la schermata dell'app. Il conteggio di ciò che apri rimane su questo PC e non è mai in un backup. Cancella rimuove ciò che contava Dockhaven; Windows mantiene i propri conteggi e quelli rimangono. Quando è spento, non viene letto o scritto nulla.",
+ "UsageRankingClear": "Cancella i conteggi di utilizzo",
+ "UsageRankingCleared": "Conteggi di utilizzo cancellati.",
+ "UsageRankingClearFailed": "Non è stato possibile cancellare i conteggi di utilizzo."
 }

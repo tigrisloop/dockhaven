@@ -2102,5 +2102,10 @@
  "ElevatedToolRun": "Weitermachen",
  "ScreenCornersSetting": "Runden Sie die Bildschirmecken ab",
  "ScreenCornersRadius": "Eckenradius",
- "ScreenCornersHelp": "Zeichnet auf jedem Display schwarze abgerundete Ecken. Durch Klicks werden sie durchlaufen, in Screenshots werden sie weggelassen und für Vollbild-Apps werden sie ausgeblendet."
+ "ScreenCornersHelp": "Zeichnet auf jedem Display schwarze abgerundete Ecken. Durch Klicks werden sie durchlaufen, in Screenshots werden sie weggelassen und für Vollbild-Apps werden sie ausgeblendet.",
+ "UsageRankingSwitch": "Zeigen Sie zuerst, was ich am häufigsten verwende",
+ "UsageRankingHelp": "Für die Schnellsuche das Startmenü und den App-Bildschirm. Die Anzahl der von Ihnen geöffneten Dateien bleibt auf diesem PC und wird nie in einem Backup gespeichert. Clear entfernt, was Dockhaven gezählt hat; Windows behält seine eigenen Zählungen bei, und diese bleiben bestehen. Im ausgeschalteten Zustand wird nichts gelesen oder geschrieben.",
+ "UsageRankingClear": "Klare Nutzung zählt",
+ "UsageRankingCleared": "Nutzungszählungen gelöscht.",
+ "UsageRankingClearFailed": "Die Nutzungszählungen konnten nicht gelöscht werden."
 }

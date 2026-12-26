@@ -2115,5 +2115,10 @@
  "ElevatedToolRun": "Continuă",
  "ScreenCornersSetting": "Înconjurați colțurile ecranului",
  "ScreenCornersRadius": "Raza colțului",
- "ScreenCornersHelp": "Desenează colțuri negre rotunjite pe fiecare afișaj. Clicurile trec prin ele, capturile de ecran le opresc și se ascund pentru aplicațiile pe ecran complet."
+ "ScreenCornersHelp": "Desenează colțuri negre rotunjite pe fiecare afișaj. Clicurile trec prin ele, capturile de ecran le opresc și se ascund pentru aplicațiile pe ecran complet.",
+ "UsageRankingSwitch": "Arată mai întâi ce folosesc cel mai mult",
+ "UsageRankingHelp": "Pentru căutare rapidă, meniul Start și ecranul aplicației. Numărul a ceea ce deschideți rămâne pe acest computer și nu este niciodată într-o copie de rezervă. Clear elimină ceea ce Dockhaven a contat; Windows își păstrează propriile numere, iar acestea rămân. Când este oprit, nimic nu este citit sau scris.",
+ "UsageRankingClear": "Ștergeți numărul de utilizare",
+ "UsageRankingCleared": "Numărul de utilizare a fost șters.",
+ "UsageRankingClearFailed": "Numărul de utilizare nu a putut fi șters."
 }

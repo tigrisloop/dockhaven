@@ -2101,5 +2101,10 @@
  "ElevatedToolRun": "Tiếp tục",
  "ScreenCornersSetting": "Làm tròn các góc màn hình",
  "ScreenCornersRadius": "Bán kính góc",
- "ScreenCornersHelp": "Vẽ các góc bo tròn màu đen trên mỗi màn hình. Các cú nhấp chuột sẽ đi qua chúng, ảnh chụp màn hình sẽ loại bỏ chúng và chúng ẩn đối với các ứng dụng toàn màn hình."
+ "ScreenCornersHelp": "Vẽ các góc bo tròn màu đen trên mỗi màn hình. Các cú nhấp chuột sẽ đi qua chúng, ảnh chụp màn hình sẽ loại bỏ chúng và chúng ẩn đối với các ứng dụng toàn màn hình.",
+ "UsageRankingSwitch": "Hiển thị những gì tôi sử dụng nhiều nhất đầu tiên",
+ "UsageRankingHelp": "Đối với Tìm kiếm nhanh, menu Bắt đầu và màn hình ứng dụng. Số lượng nội dung bạn mở vẫn còn trên PC này và không bao giờ có trong bản sao lưu. Xóa sẽ xóa những gì Dockhaven được tính; Windows giữ số lượng riêng của nó và số lượng đó sẽ được giữ nguyên. Khi tắt, không có gì được đọc hoặc viết.",
+ "UsageRankingClear": "Xóa số lần sử dụng",
+ "UsageRankingCleared": "Đã xóa số lượng sử dụng.",
+ "UsageRankingClearFailed": "Không thể xóa số lượng sử dụng."
 }

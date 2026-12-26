@@ -2088,5 +2088,10 @@
  "ElevatedToolRun": "계속하다",
  "ScreenCornersSetting": "화면 모서리를 둥글게",
  "ScreenCornersRadius": "코너 반경",
- "ScreenCornersHelp": "모든 디스플레이에 검은색 둥근 모서리를 그립니다. 클릭은 이를 통과하고 스크린샷에서는 제외되며 전체 화면 앱에서는 숨겨집니다."
+ "ScreenCornersHelp": "모든 디스플레이에 검은색 둥근 모서리를 그립니다. 클릭은 이를 통과하고 스크린샷에서는 제외되며 전체 화면 앱에서는 숨겨집니다.",
+ "UsageRankingSwitch": "내가 가장 많이 사용하는 것을 먼저 보여주세요",
+ "UsageRankingHelp": "빠른 검색의 경우 시작 메뉴와 앱 화면. 열어본 항목의 개수는 이 PC에 유지되며 백업되지 않습니다. Clear는 Dockhaven 계산된 것을 제거합니다. Windows는 자체 개수를 유지하며 그대로 유지됩니다. 꺼져 있으면 아무것도 읽거나 쓰지 않습니다.",
+ "UsageRankingClear": "사용 횟수 지우기",
+ "UsageRankingCleared": "사용 횟수가 삭제되었습니다.",
+ "UsageRankingClearFailed": "사용 횟수를 삭제할 수 없습니다."
 }

@@ -2115,5 +2115,10 @@
  "ElevatedToolRun": "nastavi",
  "ScreenCornersSetting": "Zaokružite kutove zaslona",
  "ScreenCornersRadius": "Radijus kuta",
- "ScreenCornersHelp": "Iscrtava crne zaobljene kutove na svakom zaslonu. Klikovi prolaze kroz njih, snimke zaslona ih izostavljaju i skrivaju se za aplikacije preko cijelog zaslona."
+ "ScreenCornersHelp": "Iscrtava crne zaobljene kutove na svakom zaslonu. Klikovi prolaze kroz njih, snimke zaslona ih izostavljaju i skrivaju se za aplikacije preko cijelog zaslona.",
+ "UsageRankingSwitch": "Prvo pokaži što najviše koristim",
+ "UsageRankingHelp": "Za brzo pretraživanje, izbornik Start i zaslon aplikacije. Broj onoga što otvorite ostaje na ovom računalu i nikada nije u sigurnosnoj kopiji. Clear uklanja ono što je Dockhaven prebrojano; Windows vodi svoje račune, a oni ostaju. Kada je isključeno, ništa se ne čita niti piše.",
+ "UsageRankingClear": "Brisanje brojača upotrebe",
+ "UsageRankingCleared": "Brojevi korištenja izbrisani.",
+ "UsageRankingClearFailed": "Nije moguće obrisati brojanje korištenja."
 }

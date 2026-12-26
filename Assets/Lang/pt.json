@@ -2102,5 +2102,10 @@
  "ElevatedToolRun": "Continuar",
  "ScreenCornersSetting": "Arredondar os cantos da tela",
  "ScreenCornersRadius": "Raio de canto",
- "ScreenCornersHelp": "Desenha cantos arredondados pretos em todos os monitores. Os cliques passam por eles, as capturas de tela os deixam de fora e eles se escondem em aplicativos de tela inteira."
+ "ScreenCornersHelp": "Desenha cantos arredondados pretos em todos os monitores. Os cliques passam por eles, as capturas de tela os deixam de fora e eles se escondem em aplicativos de tela inteira.",
+ "UsageRankingSwitch": "Mostrar o que eu mais uso primeiro",
+ "UsageRankingHelp": "Para Pesquisa Rápida, o menu Iniciar e a tela do aplicativo. A contagem do que você abre permanece neste PC e nunca está em um backup. Clear remove o que Dockhaven contou; O Windows mantém suas próprias contagens e elas permanecem. Quando desligado, nada é lido ou escrito.",
+ "UsageRankingClear": "Limpar contagens de uso",
+ "UsageRankingCleared": "Contagens de uso apagadas.",
+ "UsageRankingClearFailed": "As contagens de uso não puderam ser apagadas."
 }

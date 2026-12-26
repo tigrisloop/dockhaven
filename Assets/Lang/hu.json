@@ -2101,5 +2101,10 @@
  "ElevatedToolRun": "Folytatás",
  "ScreenCornersSetting": "Kerekítse le a képernyő sarkait",
  "ScreenCornersRadius": "Saroksugár",
- "ScreenCornersHelp": "Fekete lekerekített sarkokat rajzol minden kijelzőn. A kattintások áthaladnak rajtuk, a képernyőképek kihagyják őket, és elrejtik a teljes képernyős alkalmazások számára."
+ "ScreenCornersHelp": "Fekete lekerekített sarkokat rajzol minden kijelzőn. A kattintások áthaladnak rajtuk, a képernyőképek kihagyják őket, és elrejtik a teljes képernyős alkalmazások számára.",
+ "UsageRankingSwitch": "Először mutasd meg, mit használok a legtöbbet",
+ "UsageRankingHelp": "A Gyorskereséshez a Start menü és az alkalmazás képernyője. A megnyitott tartalmak száma ezen a számítógépen marad, és soha nem kerül mentésre. A Clear eltávolítja, amit Dockhaven számolt; A Windows megtartja a saját számításait, és azok maradnak. Kikapcsolt állapotban semmit sem olvasnak vagy írnak.",
+ "UsageRankingClear": "Tiszta felhasználási számok",
+ "UsageRankingCleared": "A használati számlák törölve.",
+ "UsageRankingClearFailed": "A használati számokat nem lehetett törölni."
 }

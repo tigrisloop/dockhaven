@@ -2101,5 +2101,10 @@
  "ElevatedToolRun": "Jatka",
  "ScreenCornersSetting": "Pyöristä näytön kulmat",
  "ScreenCornersRadius": "Kulman säde",
- "ScreenCornersHelp": "Piirtää mustat pyöristetyt kulmat jokaiseen näyttöön. Napsautukset kulkevat niiden läpi, kuvakaappaukset jättävät ne pois ja ne piiloutuvat koko näytön sovelluksille."
+ "ScreenCornersHelp": "Piirtää mustat pyöristetyt kulmat jokaiseen näyttöön. Napsautukset kulkevat niiden läpi, kuvakaappaukset jättävät ne pois ja ne piiloutuvat koko näytön sovelluksille.",
+ "UsageRankingSwitch": "Näytä ensin, mitä käytän eniten",
+ "UsageRankingHelp": "Pikahakua varten Käynnistä-valikko ja sovellusnäyttö. Avaamiesi kohteiden määrä pysyy tässä tietokoneessa, eikä se ole koskaan varmuuskopiossa. Clear poistaa mitä Dockhaven laski; Windows pitää omat arvonsa, ja ne pysyvät. Kun se on pois päältä, mitään ei lueta tai kirjoiteta.",
+ "UsageRankingClear": "Selkeät käyttömäärät",
+ "UsageRankingCleared": "Käyttömäärät tyhjennetty.",
+ "UsageRankingClearFailed": "Käyttömääriä ei voitu tyhjentää."
 }

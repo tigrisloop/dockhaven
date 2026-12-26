@@ -2114,5 +2114,10 @@
  "ElevatedToolRun": "Pokračovať",
  "ScreenCornersSetting": "Zaoblete rohy obrazovky",
  "ScreenCornersRadius": "Polomer rohu",
- "ScreenCornersHelp": "Kreslí čierne zaoblené rohy na každom displeji. Kliknutia prechádzajú cez ne, snímky obrazovky ich vynechávajú a pre aplikácie na celú obrazovku sa skrývajú."
+ "ScreenCornersHelp": "Kreslí čierne zaoblené rohy na každom displeji. Kliknutia prechádzajú cez ne, snímky obrazovky ich vynechávajú a pre aplikácie na celú obrazovku sa skrývajú.",
+ "UsageRankingSwitch": "Najprv ukáž, čo používam najviac",
+ "UsageRankingHelp": "Pre rýchle vyhľadávanie, ponuku Štart a obrazovku aplikácie. Počet toho, čo otvoríte, zostáva v tomto počítači a nikdy nie je v zálohe. Clear odstráni to, čo Dockhaven počítal; Windows si ponecháva svoje vlastné počty a tie zostávajú. Keď je vypnutý, nič sa nečíta ani nepíše.",
+ "UsageRankingClear": "Vyčistenie počtov použitia",
+ "UsageRankingCleared": "Počty využitia boli vymazané.",
+ "UsageRankingClearFailed": "Počty použitia sa nepodarilo vymazať."
 }

@@ -2101,5 +2101,10 @@
  "ElevatedToolRun": "Fortsæt",
  "ScreenCornersSetting": "Rund skærmens hjørner",
  "ScreenCornersRadius": "Hjørneradius",
- "ScreenCornersHelp": "Tegner sorte afrundede hjørner på hver skærm. Klik går gennem dem, screenshots udelader dem, og de gemmer sig for fuldskærms-apps."
+ "ScreenCornersHelp": "Tegner sorte afrundede hjørner på hver skærm. Klik går gennem dem, screenshots udelader dem, og de gemmer sig for fuldskærms-apps.",
+ "UsageRankingSwitch": "Vis først, hvad jeg bruger mest",
+ "UsageRankingHelp": "For hurtig søgning, startmenuen og appskærmen. Antallet af, hvad du åbner, forbliver på denne pc og er aldrig i en sikkerhedskopi. Ryd fjerner det Dockhaven talte; Windows holder sine egne tæller, og de bliver. Når den er slukket, bliver der ikke læst eller skrevet noget.",
+ "UsageRankingClear": "Klare brug tæller",
+ "UsageRankingCleared": "Brugstællinger er ryddet.",
+ "UsageRankingClearFailed": "Brugstællingerne kunne ikke ryddes."
 }

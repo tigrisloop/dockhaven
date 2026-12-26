@@ -54,3 +54,4 @@
 - 2026-12-25: X12: MinimizeGuard brings Dockhaven's own surfaces back after a minimize
 - 2026-12-25: X01: DockOverlap: auto-hide and the grey glass follow the top window of the dock's display
 - 2026-12-26: F10: screen corners (screen-corners.md)
+- 2026-12-26: F09: AppUsage orders Quick Search and Start; damaged count files are kept aside

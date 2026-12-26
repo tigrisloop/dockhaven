@@ -2115,5 +2115,10 @@
  "ElevatedToolRun": "Tęsti",
  "ScreenCornersSetting": "Suapvalinkite ekrano kampus",
  "ScreenCornersRadius": "Kampo spindulys",
- "ScreenCornersHelp": "Kiekviename ekrane nubrėžia juodus užapvalintus kampus. Paspaudimai praeina per juos, ekrano kopijos palieka jas ir pasislepia viso ekrano programoms."
+ "ScreenCornersHelp": "Kiekviename ekrane nubrėžia juodus užapvalintus kampus. Paspaudimai praeina per juos, ekrano kopijos palieka jas ir pasislepia viso ekrano programoms.",
+ "UsageRankingSwitch": "Pirmiausia parodyk, ką dažniausiai naudoju",
+ "UsageRankingHelp": "Greitai paieškai – meniu Pradėti ir programos ekrane. Atidarytų dalykų skaičius lieka šiame kompiuteryje ir niekada nėra atsarginėje kopijoje. Clear pašalina tai, kas Dockhaven suskaičiuota; „Windows“ laikosi savo skaičiavimų, o jie išlieka. Išjungus nieko neskaitoma ir nerašoma.",
+ "UsageRankingClear": "Aiškūs naudojimo skaičiai",
+ "UsageRankingCleared": "Naudojimo skaičiai išvalyti.",
+ "UsageRankingClearFailed": "Nepavyko išvalyti naudojimo skaičių."
 }

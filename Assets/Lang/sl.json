@@ -2128,5 +2128,10 @@
  "ElevatedToolRun": "Nadaljuj",
  "ScreenCornersSetting": "Zaokrožite vogale zaslona",
  "ScreenCornersRadius": "Radij kota",
- "ScreenCornersHelp": "Nariše črne zaobljene vogale na vsakem zaslonu. Kliki gredo skozi njih, posnetki zaslona jih izpustijo in se skrijejo za celozaslonske aplikacije."
+ "ScreenCornersHelp": "Nariše črne zaobljene vogale na vsakem zaslonu. Kliki gredo skozi njih, posnetki zaslona jih izpustijo in se skrijejo za celozaslonske aplikacije.",
+ "UsageRankingSwitch": "Najprej pokaži, kaj najraje uporabljam",
+ "UsageRankingHelp": "Za hitro iskanje, meni Start in zaslon aplikacije. Število tega, kar odprete, ostane v tem računalniku in ni nikoli v varnostni kopiji. Počisti odstrani tisto, kar Dockhaven šteje; Windows vodi svoje lastne številke in ti ostanejo. Ko je izklopljen, se nič ne prebere ali zapiše.",
+ "UsageRankingClear": "Počistite štetje uporabe",
+ "UsageRankingCleared": "Štetje uporabe je izbrisano.",
+ "UsageRankingClearFailed": "Števila uporabe ni bilo mogoče počistiti."
 }

@@ -2088,5 +2088,10 @@
  "ElevatedToolRun": "続く",
  "ScreenCornersSetting": "画面の角を丸くする",
  "ScreenCornersRadius": "コーナー半径",
- "ScreenCornersHelp": "すべてのディスプレイに黒い丸い角を描画します。クリックするとそれらが通過し、スクリーンショットでは除外され、全画面アプリでは非表示になります。"
+ "ScreenCornersHelp": "すべてのディスプレイに黒い丸い角を描画します。クリックするとそれらが通過し、スクリーンショットでは除外され、全画面アプリでは非表示になります。",
+ "UsageRankingSwitch": "よく使うものを最初に表示する",
+ "UsageRankingHelp": "クイック検索の場合は、スタート メニューとアプリ画面。あなたが開いたものの数はこの PC に残り、バックアップされることはありません。 Clear は Dockhaven がカウントしたものを削除します。 Windows は独自のカウントを保持し、それらはそのまま残ります。オフの場合、何も読み書きされません。",
+ "UsageRankingClear": "使用回数のクリア",
+ "UsageRankingCleared": "使用回数がクリアされました。",
+ "UsageRankingClearFailed": "使用回数をクリアできませんでした。"
 }

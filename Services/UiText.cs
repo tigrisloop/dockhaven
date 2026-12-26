@@ -1916,7 +1916,12 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["ElevatedToolRun"] = "Continue",
             ["ScreenCornersSetting"] = "Round the screen corners",
             ["ScreenCornersRadius"] = "Corner radius",
-            ["ScreenCornersHelp"] = "Draws black rounded corners on every display. Clicks go through them, screenshots leave them out, and they hide for full-screen apps."
+            ["ScreenCornersHelp"] = "Draws black rounded corners on every display. Clicks go through them, screenshots leave them out, and they hide for full-screen apps.",
+            ["UsageRankingSwitch"] = "Show what I use most first",
+            ["UsageRankingHelp"] = "For Quick Search, the Start menu and the app screen. The count of what you open stays on this PC and is never in a backup. Clear removes what Dockhaven counted; Windows keeps its own counts, and those stay. When off, nothing is read or written.",
+            ["UsageRankingClear"] = "Clear usage counts",
+            ["UsageRankingCleared"] = "Usage counts cleared.",
+            ["UsageRankingClearFailed"] = "The usage counts could not be cleared."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

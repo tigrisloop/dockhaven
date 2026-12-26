@@ -2100,5 +2100,10 @@
  "ElevatedToolRun": "Doorgaan",
  "ScreenCornersSetting": "Rond de hoeken van het scherm af",
  "ScreenCornersRadius": "Hoekradius",
- "ScreenCornersHelp": "Tekent zwarte afgeronde hoeken op elk scherm. Klikken gaan er doorheen, schermafbeeldingen laten ze weg en ze verbergen zich voor apps op volledig scherm."
+ "ScreenCornersHelp": "Tekent zwarte afgeronde hoeken op elk scherm. Klikken gaan er doorheen, schermafbeeldingen laten ze weg en ze verbergen zich voor apps op volledig scherm.",
+ "UsageRankingSwitch": "Laat eerst zien wat ik het meest gebruik",
+ "UsageRankingHelp": "Voor Snel zoeken: het Startmenu en het app-scherm. De telling van wat u opent, blijft op deze pc staan ​​en staat nooit in een back-up. Clear verwijdert wat Dockhaven telde; Windows houdt zijn eigen tellingen bij, en die blijven. Wanneer uitgeschakeld, wordt er niets gelezen of geschreven.",
+ "UsageRankingClear": "Duidelijke gebruiksaantallen",
+ "UsageRankingCleared": "Gebruikstellingen gewist.",
+ "UsageRankingClearFailed": "De gebruikstellingen konden niet worden gewist."
 }

@@ -2102,5 +2102,10 @@
  "ElevatedToolRun": "Continuar",
  "ScreenCornersSetting": "Redondear las esquinas de la pantalla",
  "ScreenCornersRadius": "Radio de esquina",
- "ScreenCornersHelp": "Dibuja esquinas redondeadas negras en cada pantalla. Los clics los recorren, las capturas de pantalla los omiten y se ocultan para las aplicaciones de pantalla completa."
+ "ScreenCornersHelp": "Dibuja esquinas redondeadas negras en cada pantalla. Los clics los recorren, las capturas de pantalla los omiten y se ocultan para las aplicaciones de pantalla completa.",
+ "UsageRankingSwitch": "Muestra primero lo que uso más",
+ "UsageRankingHelp": "Para la búsqueda rápida, el menú Inicio y la pantalla de la aplicación. El recuento de lo que abres permanece en esta PC y nunca está en una copia de seguridad. Borrar elimina lo que Dockhaven contó; Windows lleva sus propios recuentos, y esos se quedan. Cuando está apagado, no se lee ni se escribe nada.",
+ "UsageRankingClear": "Borrar recuentos de uso",
+ "UsageRankingCleared": "Se borraron los recuentos de uso.",
+ "UsageRankingClearFailed": "No se pudieron borrar los recuentos de uso."
 }

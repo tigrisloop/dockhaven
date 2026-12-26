@@ -2089,5 +2089,10 @@
  "ElevatedToolRun": "继续",
  "ScreenCornersSetting": "将屏幕四角弄圆",
  "ScreenCornersRadius": "圆角半径",
- "ScreenCornersHelp": "在每个显示器上绘制黑色圆角。单击会穿过它们，屏幕截图会将它们排除在外，并且它们会在全屏应用程序中隐藏。"
+ "ScreenCornersHelp": "在每个显示器上绘制黑色圆角。单击会穿过它们，屏幕截图会将它们排除在外，并且它们会在全屏应用程序中隐藏。",
+ "UsageRankingSwitch": "先展示一下我最常用的",
+ "UsageRankingHelp": "对于快速搜索、开始菜单和应用程序屏幕。您打开的内容计数保留在这台电脑上，并且永远不会备份。清除删除 Dockhaven 计数的内容； Windows 会保留自己的计数，并且这些计数会保留下来。关闭时，不会读取或写入任何内容。",
+ "UsageRankingClear": "清除使用计数",
+ "UsageRankingCleared": "使用计数已清除。",
+ "UsageRankingClearFailed": "无法清除使用计数。"
 }

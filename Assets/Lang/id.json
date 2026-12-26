@@ -2089,5 +2089,10 @@
  "ElevatedToolRun": "Melanjutkan",
  "ScreenCornersSetting": "Bulatkan sudut layar",
  "ScreenCornersRadius": "Jari-jari sudut",
- "ScreenCornersHelp": "Menggambar sudut membulat hitam di setiap tampilan. Klik melewatinya, tangkapan layar tidak menampilkannya, dan disembunyikan untuk aplikasi layar penuh."
+ "ScreenCornersHelp": "Menggambar sudut membulat hitam di setiap tampilan. Klik melewatinya, tangkapan layar tidak menampilkannya, dan disembunyikan untuk aplikasi layar penuh.",
+ "UsageRankingSwitch": "Tunjukkan apa yang paling sering saya gunakan terlebih dahulu",
+ "UsageRankingHelp": "Untuk Pencarian Cepat, menu Mulai dan layar aplikasi. Jumlah data yang Anda buka tetap ada di PC ini dan tidak pernah ada dalam cadangan. Clear menghapus apa yang Dockhaven hitung; Windows terus menghitungnya, dan itu tetap ada. Saat mati, tidak ada yang dibaca atau ditulis.",
+ "UsageRankingClear": "Hapus jumlah penggunaan",
+ "UsageRankingCleared": "Jumlah penggunaan dihapus.",
+ "UsageRankingClearFailed": "Jumlah penggunaan tidak dapat dihapus."
 }

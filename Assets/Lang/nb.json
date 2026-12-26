@@ -2101,5 +2101,10 @@
  "ElevatedToolRun": "Fortsett",
  "ScreenCornersSetting": "Rund skjermhjørnene",
  "ScreenCornersRadius": "Hjørneradius",
- "ScreenCornersHelp": "Tegner svarte avrundede hjørner på hver skjerm. Klikk går gjennom dem, skjermbilder utelater dem, og de skjuler seg for apper på fullskjerm."
+ "ScreenCornersHelp": "Tegner svarte avrundede hjørner på hver skjerm. Klikk går gjennom dem, skjermbilder utelater dem, og de skjuler seg for apper på fullskjerm.",
+ "UsageRankingSwitch": "Vis først hva jeg bruker mest",
+ "UsageRankingHelp": "For hurtigsøk, startmenyen og appskjermen. Antallet av det du åpner forblir på denne PC-en og er aldri i en sikkerhetskopi. Clear fjerner det som Dockhaven telte; Windows holder sine egne tellinger, og de blir værende. Når den er av, blir ingenting lest eller skrevet.",
+ "UsageRankingClear": "Klare bruksteller",
+ "UsageRankingCleared": "Brukstallene er slettet.",
+ "UsageRankingClearFailed": "Brukstallene kunne ikke slettes."
 }

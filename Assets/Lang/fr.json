@@ -2102,5 +2102,10 @@
  "ElevatedToolRun": "Continuer",
  "ScreenCornersSetting": "Arrondir les coins de l'écran",
  "ScreenCornersRadius": "Rayon d'angle",
- "ScreenCornersHelp": "Dessine des coins arrondis noirs sur chaque écran. Les clics les parcourent, les captures d'écran les oublient et ils se cachent pour les applications en plein écran."
+ "ScreenCornersHelp": "Dessine des coins arrondis noirs sur chaque écran. Les clics les parcourent, les captures d'écran les oublient et ils se cachent pour les applications en plein écran.",
+ "UsageRankingSwitch": "Montre ce que j'utilise le plus en premier",
+ "UsageRankingHelp": "Pour la recherche rapide, le menu Démarrer et l'écran de l'application. Le nombre de ce que vous ouvrez reste sur ce PC et n'est jamais sauvegardé. Clear supprime ce que Dockhaven comptait ; Windows conserve ses propres comptes, et ceux-ci restent. Lorsqu'il est éteint, rien n'est lu ou écrit.",
+ "UsageRankingClear": "Effacer les décomptes d'utilisation",
+ "UsageRankingCleared": "Les comptes d'utilisation ont été effacés.",
+ "UsageRankingClearFailed": "Les décomptes d'utilisation n'ont pas pu être effacés."
 }

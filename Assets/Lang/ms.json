@@ -2088,5 +2088,10 @@
  "ElevatedToolRun": "teruskan",
  "ScreenCornersSetting": "Bulat sudut skrin",
  "ScreenCornersRadius": "Jejari sudut",
- "ScreenCornersHelp": "Melukis sudut bulat hitam pada setiap paparan. Klik melaluinya, tangkapan skrin meninggalkannya dan ia bersembunyi untuk apl skrin penuh."
+ "ScreenCornersHelp": "Melukis sudut bulat hitam pada setiap paparan. Klik melaluinya, tangkapan skrin meninggalkannya dan ia bersembunyi untuk apl skrin penuh.",
+ "UsageRankingSwitch": "Tunjukkan apa yang paling saya gunakan dahulu",
+ "UsageRankingHelp": "Untuk Carian Pantas, menu Mula dan skrin aplikasi. Kiraan apa yang anda buka kekal pada PC ini dan tidak pernah dalam sandaran. Kosongkan membuang apa yang Dockhaven dikira; Windows menyimpan kiraan sendiri, dan mereka kekal. Apabila dimatikan, tiada apa yang dibaca atau ditulis.",
+ "UsageRankingClear": "Kiraan penggunaan yang jelas",
+ "UsageRankingCleared": "Kiraan penggunaan dikosongkan.",
+ "UsageRankingClearFailed": "Kiraan penggunaan tidak dapat dikosongkan."
 }

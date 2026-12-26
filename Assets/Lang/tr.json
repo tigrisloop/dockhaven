@@ -2096,5 +2096,10 @@
   "ElevatedToolRun": "Devam",
   "ScreenCornersSetting": "Ekran köşelerini yuvarla",
   "ScreenCornersRadius": "Köşe yarıçapı",
-  "ScreenCornersHelp": "Her ekranın köşelerine siyah yuvarlak köşeler çizer. Tıklamalar altındakine geçer, ekran görüntülerine girmez ve tam ekran uygulamalarda gizlenir."
+  "ScreenCornersHelp": "Her ekranın köşelerine siyah yuvarlak köşeler çizer. Tıklamalar altındakine geçer, ekran görüntülerine girmez ve tam ekran uygulamalarda gizlenir.",
+  "UsageRankingSwitch": "Sık kullandıklarımı önce göster",
+  "UsageRankingHelp": "Hızlı Arama, Başlat menüsü ve uygulama ekranı için geçerlidir. Açtıklarınızın sayısı yalnızca bu bilgisayarda kalır, yedeğe girmez. Temizle, Dockhaven'ın kendi saydıklarını siler; Windows kendi sayımlarını tutmaya devam eder ve bunlar kalır. Kapalıyken hiçbir şey okunmaz veya yazılmaz.",
+  "UsageRankingClear": "Kullanım sayılarını temizle",
+  "UsageRankingCleared": "Kullanım sayıları temizlendi.",
+  "UsageRankingClearFailed": "Kullanım sayıları temizlenemedi."
 }

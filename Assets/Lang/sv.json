@@ -2101,5 +2101,10 @@
  "ElevatedToolRun": "Fortsätt",
  "ScreenCornersSetting": "Runda skärmhörnen",
  "ScreenCornersRadius": "Hörnradie",
- "ScreenCornersHelp": "Ritar svarta rundade hörn på varje display. Klick går igenom dem, skärmdumpar utelämnar dem och de gömmer sig för helskärmsappar."
+ "ScreenCornersHelp": "Ritar svarta rundade hörn på varje display. Klick går igenom dem, skärmdumpar utelämnar dem och de gömmer sig för helskärmsappar.",
+ "UsageRankingSwitch": "Visa vad jag använder mest först",
+ "UsageRankingHelp": "För snabbsökning, startmenyn och appskärmen. Antalet vad du öppnar stannar på den här datorn och finns aldrig i en säkerhetskopia. Clear tar bort det som Dockhaven räknades; Windows håller sina egna räkningar, och de stannar. När den är avstängd läses eller skrivs ingenting.",
+ "UsageRankingClear": "Tydlig användning räknas",
+ "UsageRankingCleared": "Användningsräkningar har raderats.",
+ "UsageRankingClearFailed": "Användningsräkningarna kunde inte rensas."
 }
