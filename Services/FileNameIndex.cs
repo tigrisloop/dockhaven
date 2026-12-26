@@ -236,7 +236,7 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
     private static IEnumerable<string> FixedDrives() => InsideDrives(SaidToBeFixed(), BusType);
 
     /// <summary>The drive Windows runs from is never unplugged, whatever its port says.</summary>
-    private static bool MayGo(string drive) =>
+    internal static bool MayGo(string drive) =>
         !drive.Equals(Path.GetPathRoot(Environment.SystemDirectory), StringComparison.OrdinalIgnoreCase) && Unpluggable(drive) != false;
 
     /// <summary>Also most USB disks and some cloud mounts say so.</summary>
