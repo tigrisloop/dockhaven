@@ -123,6 +123,7 @@ internal static class SettingsBackup
         if (System.Text.Json.Nodes.JsonNode.Parse(bytes) is not System.Text.Json.Nodes.JsonObject root) return bytes;
         foreach (var key in root.Select(p => p.Key).ToList())
             if (key.Equals("Mcp", StringComparison.OrdinalIgnoreCase) || key.Equals("AskAi", StringComparison.OrdinalIgnoreCase)) root.Remove(key);
+            else if (key.Equals("MouseTools", StringComparison.OrdinalIgnoreCase)) root[key] = null; // they hook input: a restore switches none on
         NoChosenPlaces(root);
         return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
     }
