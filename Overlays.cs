@@ -214,6 +214,7 @@ public sealed class QuickSearchWindow : OverlayWindow
     private CancellationTokenSource? _search;
     private QuickSearchEngine _engine;
     private Action<string> _launch = Ui.Open;
+    private Action<WindowCommandId, nint> _windowCommand = WindowCommands.Run;
     private readonly List<Row> _rows = [];      // the ones that can be picked, top to bottom
     private readonly List<Key> _held = [];      // keys pressed before the rows for this text were in
     private string _shownFor = "";              // the text the rows answer
@@ -231,7 +232,7 @@ public sealed class QuickSearchWindow : OverlayWindow
     public static void Toggle()
     {
         // Read before anything of ours comes up.
-        var before = NativeWindowTracker.GetForegroundApplicationWindow();
+        var before = WindowCommands.Target();
         if (CloseIfOpen<QuickSearchWindow>()) return;
         using var busy = UiWatchdog.Doing(UiWork.Search);
         new QuickSearchWindow { WindowBefore = before }.Present();
@@ -278,7 +279,8 @@ public sealed class QuickSearchWindow : OverlayWindow
         var calculator = new CalculatorSource(TimeProvider.System, RegionUnits.Metric, RegionUnits.IsFahrenheit(options.TemperatureUnit),
             options.CurrencyCustom, RegionInfo.CurrentRegion.ISOCurrencySymbol, DailyRates.Shared);
         _engine = new(calculator, new WebSource(WebSearchKeywords.Clean(features.WebKeywords)), new ActionSource(() => scores.Value),
-            new AppSource(() => _apps, () => scores.Value), new FileSource(() => _files, () => scores.Value));
+            new AppSource(() => _apps, () => scores.Value), new FileSource(() => _files, () => scores.Value),
+            new WindowCommandSource(() => scores.Value));
         _debounce = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(90) };
         _debounce.Tick += (_, _) => Query();
         box.TextChanged += (_, _) =>
@@ -443,6 +445,12 @@ public sealed class QuickSearchWindow : OverlayWindow
                 Open(web.Url);
             }),
             ActionResult match => ActionRow(match),
+            WindowResult match => new(match.Id, match.Title, UiText.Get("WindowCommands_Kind"), () => Ui.Icon("IconLayout", 18), () =>
+            {
+                Dismiss();
+                _windowCommand(match.Command.Id, WindowBefore);
+                AppUsage.Record(match.Command.UsageKey);
+            }),
             AppResult { App: var app } => new(result.Id, app.Name, UiText.Get("SearchApp"),
                 () => new Image { Source = NotificationApps.Icon(app.Id), Width = 28, Height = 28 }, () =>
                 {

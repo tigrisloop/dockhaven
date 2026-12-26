@@ -65,6 +65,16 @@ focus gets it back (maximizing a window takes it).
   on another virtual desktop. The per-app window rule of `WindowPlacement` uses it, and only for a window that is not minimized: nothing is
   applied to a minimized one.
 
+## Window commands
+
+`Services/WindowCommands.cs`: half, third, centre, almost maximize, next display, restore, maximize all and minimize others, from
+Quick Search and from rows of the shortcut table. The geometry is a pure function of a display's work area (which already leaves out
+what the docks reserve); the thirds follow the long side of the display, and the next display gets the same share of its work area.
+`WindowCommandRunner` moves with `MoveSource.User`, so no feature undoes a command, and keeps where each window was before the first
+one in memory only (until Restore, until the window closes or Dockhaven ends; a move by hand in between starts anew). Elevated,
+full-screen and hung windows are left alone with a note; a window without a sizing border is moved but not stretched. The target is
+`WindowCommands.Target()`, asked before anything of Dockhaven's comes to the front: never the desktop or the taskbar.
+
 ## Dockhaven's own windows stay up (MinimizeGuard)
 
 `Services/MinimizeGuard.cs`: a surface that must not stay minimized calls `MinimizeGuard.Watch(this, putBack)` in its constructor. It

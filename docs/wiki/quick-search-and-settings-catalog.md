@@ -2,12 +2,12 @@
 
 **What it does.** One list of Windows Settings pages, Control Panel items and Windows tools (`Services/SettingsCatalog.cs`) feeds both Quick Search (`Overlays.cs`, through `Services/QuickSearchActions.cs`) and the Start menu search (`StartMenuWindow.xaml.cs`).
 
-**The search engine.** `Services/QuickSearchEngine.cs` has one `IQuickSource` each for calculator, web, actions, apps and
-files. `QuickSearchWindow` (`Overlays.cs`) asks them on every change of the text and draws the rows. A new kind of result is a
+**The search engine.** `Services/QuickSearchEngine.cs` has one `IQuickSource` each for calculator, web, actions, apps,
+files and window commands (which act on `QuickSearchWindow.WindowBefore`, the window that was in front). `QuickSearchWindow` (`Overlays.cs`) asks them on every change of the text and draws the rows. A new kind of result is a
 new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSearchWindow.RowFor`.
 
 - `Find` runs off the UI thread: read only what belongs to no thread, stop when the token says so, return null for "not ready".
-- Order: sum, web keyword, actions and apps by name match (actions first, shorter first, 3 and 5 at most), files, web search;
+- Order: sum, web keyword, actions, window commands and apps by name match (actions first, shorter first, 3 and 5 at most), files, web search;
   eight rows. `Tests/QuickSearchOrderTests.cs` holds it.
 - A key pressed before the answer is in waits for it (`Press`); Enter also waits for the slowest source unless a row was picked.
 - A file opens through `FileSource.Opens`: what may not be launched opens its folder only.
