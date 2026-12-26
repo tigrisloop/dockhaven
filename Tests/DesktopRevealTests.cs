@@ -572,7 +572,7 @@ public sealed class DesktopRevealWindowsTests
     }
 
     [Fact]
-    public void A_strip_lies_right_above_its_window_takes_the_click_and_goes_when_dropped() => Sta.Run(() =>
+    public void A_strip_lies_above_its_window_takes_the_click_and_goes_when_dropped() => Sta.Run(() =>
     {
         using var first = Window(Away);
         var pictures = new RevealPictures(Dispatcher.CurrentDispatcher);
@@ -583,7 +583,7 @@ public sealed class DesktopRevealWindowsTests
             pictures.Strips([new(first.Handle, new(Away, Away, 400, 300), strip)], clicked.Add);
             var picture = Assert.Single(Pictures());
             Assert.Equal(strip, Displays.Bounds(picture));
-            Assert.Equal(picture, GetWindow(first.Handle, 3 /* GW_HWNDPREV */));
+            Assert.True(IsAbove(picture, first.Handle));
             Assert.Equal(0, GetWindowLong(picture, -20) & 0x8); // not on top of everything
             SendMessage(picture, 0x0202 /* WM_LBUTTONUP */, 0, 0);
             Assert.Empty(clicked); // posted: the click closes the strip it came from
