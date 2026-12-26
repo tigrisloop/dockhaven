@@ -14,6 +14,12 @@
 - Battery health in the battery card: wear, charge cycles, capacity now and when new, the last months, and where the maker's charge limit is.
 - Project button in Control Center: PC screen only, duplicate, extend or second screen only. The new setup goes back by itself after 15 seconds unless you keep it, also when Dockhaven closes or crashes meanwhile.
 - Quick Search is a smart calculator: units, currencies (one table of rates a day, with the Iraqi dinar), the time in other cities, days between dates and percentages. A comma before three digits separates thousands, any other comma is a decimal point.
+- Quick Look: preview the selected file with Space in File Explorer and on the desktop, close it with Space or Esc (Settings, off by default). It leaves Space to PowerToys Peek when that is on.
+- Menu search: type > in Quick Search to find and run a menu, ribbon or toolbar command of the app in front.
+- Click the wallpaper to see the desktop: every window slides aside, and another click, or switching to a window, brings each back to its exact place (Settings, off by default).
+- Mouse tools (Settings, all off by default): shake the mouse or press Ctrl twice to find the pointer, hide it while typing, a ring where you click, and an action for the middle, back and forward buttons.
+- Window commands in Quick Search and as optional shortcuts: halves, thirds, centre, almost maximize, next display, restore, maximize all and minimize others. Keys that FancyZones uses are left to it.
+- Text snippets: type a keyword such as ;addr in any app and it becomes your saved text, with the date, the time, the clipboard and a place for the cursor. Ctrl+Z brings the keyword back. Nothing expands in password fields, and nothing you type is kept (Settings, off by default).
 
 ### Changed
 - Quick Search looks in all its sources at once and never holds up typing; a key pressed early waits for the results. A script or a file on a network in the results opens its folder instead of running. On small screens the list scrolls.

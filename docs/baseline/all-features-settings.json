@@ -15,5 +15,7 @@
   "StandbyAuto": true,
   "ScreenCorners": { "Enabled": true },
   "UsageRanking": {"Off": false},
-  "AttentionBounce": { "Enabled": true }
+  "AttentionBounce": { "Enabled": true },
+  "QuickLook": { "Enabled": true },
+  "MouseTools": { "ClickRings": true }
 }

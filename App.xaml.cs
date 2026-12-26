@@ -45,6 +45,7 @@ public partial class App : Application
     private RegisteredWaitHandle? _recoveryListener;
     private CaptionGenie? _caption;
     private WindowsStartKey? _startKey;
+    private MouseTools? _mouseTools;
     private bool _queued;
     private Settings? _settings;
     private string? _smokeReport;
@@ -200,6 +201,7 @@ public partial class App : Application
             StartExitRecord();
             Prefs = Preferences.Read();
             TaskbarReplacementSession.RestoreAfterCrash();
+            Services.CursorControl.RecoverAfterCrash(); // a dock that was ended may have left the pointer hidden
             AppDomain.CurrentDomain.UnhandledException += (_, args) =>
             {
                 if (!args.IsTerminating) return;
@@ -207,6 +209,7 @@ public partial class App : Application
                 AppLog.Write("Unhandled error: " + args.ExceptionObject);
                 if (args.ExceptionObject is Exception exception) DiagnosticReport.Capture(exception);
                 TaskbarReplacementSession.RestoreAfterCrash();
+                Services.CursorControl.RecoverAfterCrash();
             };
             // An async void handler that hits a full disk, a vanished drive or a refused permission must not close the dock; a real bug still does.
             DispatcherUnhandledException += (_, args) =>
@@ -265,10 +268,18 @@ public partial class App : Application
             StageRecovery.RecoverAfterCrash();
             GenieRecovery.RecoverAfterCrash();
             Services.WindowMover.Shared.RecoverAfterCrash();
+            StartDesktopReveal(); // after the recovery: what an earlier run left aside is back before the next click
             _startKey = BindStartKey();
+            _quickLook = new();
+            _quickLook.Apply(FeaturePreferences.Current.QuickLook);
+            FeaturePreferences.Changed += (_, _) => _quickLook.Apply(FeaturePreferences.Current.QuickLook);
+            StartSnippets();
             _corners = new(Dispatcher);
             _corners.Apply(FeaturePreferences.Current.ScreenCorners);
             FeaturePreferences.Changed += (_, _) => _corners.Apply(FeaturePreferences.Current.ScreenCorners);
+            _mouseTools = Services.MouseTools.Create(Dispatcher);
+            _mouseTools.Apply(FeaturePreferences.Current.MouseTools);
+            FeaturePreferences.Changed += (_, _) => _mouseTools.Apply(FeaturePreferences.Current.MouseTools);
             // With Windows' own Start chosen there is no keyboard hook for it.
             FeaturePreferences.Changed += (_, _) => _startKey?.Listen(!FeaturePreferences.Current.UseWindowsStart);
         }
@@ -521,6 +532,8 @@ public partial class App : Application
         Services.WindowMover.PutBackOnExit(_sessionOver || _sessionAsked);
         _sessionEnd?.Dispose();
         _startKey?.Dispose();
+        _mouseTools?.Dispose();
+        _snippets?.Dispose();
         Shortcuts?.Dispose();
         KeepAwake.Stop(notify: false);
         _sunTheme?.Dispose();
@@ -528,6 +541,7 @@ public partial class App : Application
         _hotCorners?.Dispose();
         _musicTint?.Dispose();
         _corners?.Dispose();
+        _quickLook?.Dispose();
         _lowBattery?.Dispose();
         DockProfiles?.Dispose();
         _mcp?.Dispose();

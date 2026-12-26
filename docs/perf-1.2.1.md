@@ -38,8 +38,20 @@ with cold caches, can cost more):
 | Until the window thread has answered | 36 to 56 us |
 
 Four checks a second are then about 0.2 ms of each second (0.02% of one core) and 5 MB of short-lived objects an hour,
-with four extra wake-ups a second on each of the two threads. The idle CPU of the running dock has not been measured
-with the watchdog in it: run `tools/perf-probe.ps1 -Compare`. If it got worse, raise `UiWatchdog.CheckMs`.
+with four extra wake-ups a second on each of the two threads.
+
+Measured on 2026-12-26 in the running dock (release build of wave 2, and the same code without the watchdog; one run each,
+then again in the other order, 45 s warm-up, 20 s sample):
+
+| Build | Settings | CPU average | Cold start |
+|---|---|---|---|
+| with the watchdog | default | 0.01 / 0.01% | 1.86 / 1.79 s |
+| without | default | 0.24 / 0.23% | 1.85 / 1.76 s |
+| with the watchdog | all features | 0.02 / 0.03% | 1.73 / 1.67 s |
+| without | all features | 0.25 / 0.07% | 1.67 / 1.65 s |
+
+The watchdog did not raise the idle CPU in any run, so `UiWatchdog.CheckMs` stays at 250. Why the build without it used more was
+not looked into; its program file was new on this PC.
 
 ## Hot corners: how often the pointer is read (F20)
 

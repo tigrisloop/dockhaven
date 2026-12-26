@@ -71,6 +71,21 @@ public class QuickSearchWindowTests
     });
 
     [Fact]
+    public void AWindowCommandRunsOnTheWindowThatWasInFront() => Run(window =>
+    {
+        var ran = new List<(WindowCommandId, nint)>();
+        Set(window, "_windowCommand", new Action<WindowCommandId, nint>((id, target) => ran.Add((id, target))));
+        typeof(QuickSearchWindow).GetProperty("WindowBefore", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .SetValue(window, (nint)42);
+        Set(window, "_engine", new QuickSearchEngine(new WindowCommandSource()));
+        Box(window).Text = "right half";
+        Press(window, Key.Enter);
+
+        Pump(() => ran.Count > 0);
+        Assert.Equal([(WindowCommandId.RightHalf, (nint)42)], ran);
+    });
+
+    [Fact]
     public void RowsOutOfSightAreNotBuilt() => Run(window =>
     {
         Fake(window, _ => [.. Enumerable.Range(0, 7).Select(i => i + ".txt")]);
@@ -208,6 +223,39 @@ public class QuickSearchWindowTests
             Pump(() => Titles(window).Count == 1 && Titles(window)[0].EndsWith(" IQD", StringComparison.Ordinal));
         }
         finally { System.IO.File.Delete(file); }
+    });
+
+    [Fact]
+    public void AnArrowSearchShowsOnlyMenuCommandsAndRunsOneOnEnter() => Run(window =>
+    {
+        using var target = new MenuTarget();
+        Fake(window, _ => ["not.txt"]);
+        var run = new List<string>();
+        Set(window, "<WindowBefore>k__BackingField", target.Handle);
+        Set(window, "_runMenu", (Action<MenuResult>)(result => run.Add(result.Title)));
+
+        Box(window).Text = ">save";
+        Pump(() => Titles(window).SequenceEqual(["Save"]));
+        Assert.Empty(run);                    // showing a command runs nothing
+        Press(window, Key.Enter);
+        Assert.Equal(["Save"], run);
+
+        Box(window).Text = "save";            // without the ">" the other sources answer again
+        Pump(() => Titles(window).SequenceEqual(["not.txt"]));
+    });
+
+    [Fact]
+    public void WhileTheMenusAreReadTheListSaysSo() => Run(window =>
+    {
+        using var gate = new ManualResetEventSlim();
+        Fake(window, _ => []);
+        Set(window, "_menus", new QuickSearchEngine(new Source(_ => { Assert.True(gate.Wait(5000)); return ["read.txt"]; })));
+
+        Box(window).Text = ">a";
+        Pump(() => Titles(window).SequenceEqual([UiText.Get("MenuSearchReading")]));
+
+        gate.Set();
+        Pump(() => Titles(window).SequenceEqual(["read.txt"]));
     });
 
     private static void PointerOver(QuickSearchWindow window, int row, Point at) =>

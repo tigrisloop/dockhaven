@@ -63,3 +63,9 @@
 - 2026-12-26: F15: Project button with a way back in its own process (display-mode.md)
 - 2026-12-26: X06: release signing through one secret, SIGN_COMMAND (CODE_SIGNING.md)
 - 2026-12-25: F05: the smart calculator in Quick Search, one daily rate table (smart-calculator.md).
+- 2026-12-26: F28: Quick Look for Explorer (quick-look.md)
+- 2026-12-26: F02: menu search with > (quick-search-and-settings-catalog.md); ApplicationWindowMenu reads and runs classic menus
+- 2026-12-26: F11: wallpaper click: DesktopReveal on the window mover (window-events-and-mover.md)
+- 2026-12-26: F16: mouse tools (mouse-tools.md); PowerToys.cs reads PowerToys' settings for Quick Look too
+- 2026-12-26: F06: window commands on the window mover (window-events-and-mover.md)
+- 2026-12-26: F04: text snippets (text-snippets.md)

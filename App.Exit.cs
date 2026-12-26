@@ -46,6 +46,8 @@ public partial class App
         {
             _featureDock?.RestoreWindowsTaskbar();
             DisplayMode.GoBackNow(); // an unanswered display change, before its guard is ended with the session
+            _reveal?.PutBackNow(); // windows a wallpaper click has put aside
+            _mouseTools?.Dispose(); // the pointer back, also when an installer replaces the dock
             VoiceRecorder.SaveBeforeExit(VoiceRecorder.SessionEndLimit); // after the taskbar: a memo can take seconds
             _featureDock?.Close();
         }
