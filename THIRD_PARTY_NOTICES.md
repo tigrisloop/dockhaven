@@ -68,7 +68,7 @@ Inter and Noto Sans Arabic are in `Assets/Fonts` under the SIL Open Font License
 
 ## Online services
 
-Open-Meteo (weather and place search, CC BY 4.0 data, free for non-commercial use), MET Norway (backup weather, CC BY 4.0), and Aladhan (prayer times). Please follow their terms if you redistribute Dockhaven.
+Open-Meteo (weather and place search, CC BY 4.0 data, free for non-commercial use), MET Norway (backup weather, CC BY 4.0), Aladhan (prayer times) and Nager.Date (public holidays, nagerholidays.com; its service is free for private and non-profit projects only). Please follow their terms if you redistribute Dockhaven.
 
 ## GeoNames city list
 

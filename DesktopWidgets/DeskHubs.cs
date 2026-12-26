@@ -19,6 +19,8 @@ internal abstract class HubBase
     private int _listeners;
     public event Action? Updated;
 
+    protected bool Listening => _listeners > 0;
+
     public void Subscribe(Action handler)
     {
         Updated += handler;
@@ -250,7 +252,7 @@ internal sealed class CalendarHub : HubBase
     public static readonly CalendarHub Instance = new();
     private readonly CalendarFeedService _feed = new();
     private readonly DispatcherTimer _timer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMinutes(15) };
-    private string? _url;
+    private string? _url, _country;
     private DateTime _loaded;
 
     public bool HasFeed => _feed.HasFeed;
@@ -261,6 +263,7 @@ internal sealed class CalendarHub : HubBase
     {
         _timer.Start();
         if (_url != Desk.Settings().CalendarFeedUrl || DateTime.Now - _loaded > TimeSpan.FromMinutes(15)) _ = RefreshAsync();
+        else if (_country != Desk.Settings().HolidayCountry) _ = RefreshHolidaysAsync();
     }
 
     protected override void Deactivate() => _timer.Stop();
@@ -268,7 +271,19 @@ internal sealed class CalendarHub : HubBase
     public void UrlMayHaveChanged()
     {
         if (_url != Desk.Settings().CalendarFeedUrl) _ = RefreshAsync();
+        else if (Listening && _country != Desk.Settings().HolidayCountry) _ = RefreshHolidaysAsync();
     }
+
+    /// <summary>The year of today and of the last day of the week ahead; nothing is asked for while no calendar shows.</summary>
+    private async Task RefreshHolidaysAsync()
+    {
+        if (!Listening) return;
+        _country = Desk.Settings().HolidayCountry;
+        if (await PublicHolidays.Shared.RefreshAsync(_country, [DateTime.Today.Year, DateTime.Today.AddDays(6).Year])) Raise();
+    }
+
+    public IReadOnlyDictionary<DateOnly, string> Holidays(DateTime from, DateTime to) =>
+        PublicHolidays.Shared.Between(Desk.Settings().HolidayCountry, DateOnly.FromDateTime(from), DateOnly.FromDateTime(to));
 
     public async Task RefreshAsync()
     {
@@ -284,6 +299,7 @@ internal sealed class CalendarHub : HubBase
             System.Diagnostics.Trace.TraceWarning("Desktop calendar refresh failed: {0}", ex.Message);
         }
         Raise();
+        await RefreshHolidaysAsync();
     }
 
     public IReadOnlyList<CalendarOccurrence> Between(DateTime from, DateTime to) =>
