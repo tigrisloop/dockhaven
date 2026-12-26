@@ -2085,5 +2085,8 @@
  "ResourceSampleResult": "Purata CPU (satu teras) {0}%\nSet kerja sampel puncak {1} MiB",
  "ElevatedToolTitle": "Jalankan sebagai pentadbir",
  "ElevatedToolAsk": "Dockhaven mahu menjalankan alat Windows ini sebagai pentadbir. Jika anda meneruskan, Windows meminta anda membenarkannya.",
- "ElevatedToolRun": "teruskan"
+ "ElevatedToolRun": "teruskan",
+ "ScreenCornersSetting": "Bulat sudut skrin",
+ "ScreenCornersRadius": "Jejari sudut",
+ "ScreenCornersHelp": "Melukis sudut bulat hitam pada setiap paparan. Klik melaluinya, tangkapan skrin meninggalkannya dan ia bersembunyi untuk apl skrin penuh."
 }

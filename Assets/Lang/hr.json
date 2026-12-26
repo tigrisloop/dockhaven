@@ -2112,5 +2112,8 @@
  "ResourceSampleResult": "Prosječni CPU (jedna jezgra) {0}%\nVršni radni skup uzoraka {1} MiB",
  "ElevatedToolTitle": "Pokreni kao administrator",
  "ElevatedToolAsk": "Dockhaven želi pokrenuti ovaj Windows alat kao administrator. Ako nastavite, Windows će vas pitati da to dopustite.",
- "ElevatedToolRun": "nastavi"
+ "ElevatedToolRun": "nastavi",
+ "ScreenCornersSetting": "Zaokružite kutove zaslona",
+ "ScreenCornersRadius": "Radijus kuta",
+ "ScreenCornersHelp": "Iscrtava crne zaobljene kutove na svakom zaslonu. Klikovi prolaze kroz njih, snimke zaslona ih izostavljaju i skrivaju se za aplikacije preko cijelog zaslona."
 }

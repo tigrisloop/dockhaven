@@ -2086,5 +2086,8 @@
  "ResourceSampleResult": "CPU rata-rata (satu inti) {0}%\nKumpulan kerja sampel puncak {1} MiB",
  "ElevatedToolTitle": "Jalankan sebagai administrator",
  "ElevatedToolAsk": "Dockhaven ingin menjalankan alat Windows ini sebagai administrator. Jika Anda melanjutkan, Windows meminta Anda untuk mengizinkannya.",
- "ElevatedToolRun": "Melanjutkan"
+ "ElevatedToolRun": "Melanjutkan",
+ "ScreenCornersSetting": "Bulatkan sudut layar",
+ "ScreenCornersRadius": "Jari-jari sudut",
+ "ScreenCornersHelp": "Menggambar sudut membulat hitam di setiap tampilan. Klik melewatinya, tangkapan layar tidak menampilkannya, dan disembunyikan untuk aplikasi layar penuh."
 }

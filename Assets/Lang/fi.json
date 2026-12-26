@@ -2098,5 +2098,8 @@
  "ResourceSampleResult": "Keskimääräinen prosessori (ydin) {0} %\nHuippunäytteistetty toimintasarja {1} MiB",
  "ElevatedToolTitle": "Suorita järjestelmänvalvojana",
  "ElevatedToolAsk": "Dockhaven haluaa käyttää tätä Windows-työkalua järjestelmänvalvojana. Jos jatkat, Windows pyytää sinua sallimaan sen.",
- "ElevatedToolRun": "Jatka"
+ "ElevatedToolRun": "Jatka",
+ "ScreenCornersSetting": "Pyöristä näytön kulmat",
+ "ScreenCornersRadius": "Kulman säde",
+ "ScreenCornersHelp": "Piirtää mustat pyöristetyt kulmat jokaiseen näyttöön. Napsautukset kulkevat niiden läpi, kuvakaappaukset jättävät ne pois ja ne piiloutuvat koko näytön sovelluksille."
 }

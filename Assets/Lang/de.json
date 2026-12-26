@@ -2099,5 +2099,8 @@
  "ResourceSampleResult": "Durchschnittliche CPU (ein Kern) {0} %\nMaximaler abgetasteter Arbeitssatz {1} MiB",
  "ElevatedToolTitle": "Als Administrator ausführen",
  "ElevatedToolAsk": "Dockhaven möchte dieses Windows-Tool als Administrator ausführen. Wenn Sie fortfahren, werden Sie von Windows aufgefordert, dies zuzulassen.",
- "ElevatedToolRun": "Weitermachen"
+ "ElevatedToolRun": "Weitermachen",
+ "ScreenCornersSetting": "Runden Sie die Bildschirmecken ab",
+ "ScreenCornersRadius": "Eckenradius",
+ "ScreenCornersHelp": "Zeichnet auf jedem Display schwarze abgerundete Ecken. Durch Klicks werden sie durchlaufen, in Screenshots werden sie weggelassen und für Vollbild-Apps werden sie ausgeblendet."
 }

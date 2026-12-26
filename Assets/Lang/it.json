@@ -2098,5 +2098,8 @@
  "ResourceSampleResult": "CPU media (un core) {0}%\nSet di lavoro campionato di picco {1} MiB",
  "ElevatedToolTitle": "Esegui come amministratore",
  "ElevatedToolAsk": "Dockhaven desidera eseguire questo strumento Windows come amministratore. Se continui, Windows ti chiederà di consentirlo.",
- "ElevatedToolRun": "Continua"
+ "ElevatedToolRun": "Continua",
+ "ScreenCornersSetting": "Arrotondare gli angoli dello schermo",
+ "ScreenCornersRadius": "Raggio dell'angolo",
+ "ScreenCornersHelp": "Disegna angoli arrotondati neri su ogni display. I clic li attraversano, gli screenshot li lasciano fuori e si nascondono per le app a schermo intero."
 }

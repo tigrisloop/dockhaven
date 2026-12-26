@@ -2093,5 +2093,8 @@
   "ResourceSampleResult": "Ortalama CPU (tek çekirdek) %{0}\nÖlçülen en yüksek bellek {1} MiB",
   "ElevatedToolTitle": "Yönetici olarak çalıştır",
   "ElevatedToolAsk": "Dockhaven bu Windows aracını yönetici olarak çalıştırmak istiyor. Devam ederseniz Windows sizden izin ister.",
-  "ElevatedToolRun": "Devam"
+  "ElevatedToolRun": "Devam",
+  "ScreenCornersSetting": "Ekran köşelerini yuvarla",
+  "ScreenCornersRadius": "Köşe yarıçapı",
+  "ScreenCornersHelp": "Her ekranın köşelerine siyah yuvarlak köşeler çizer. Tıklamalar altındakine geçer, ekran görüntülerine girmez ve tam ekran uygulamalarda gizlenir."
 }

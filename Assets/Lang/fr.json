@@ -2099,5 +2099,8 @@
  "ResourceSampleResult": "CPU moyen (un cœur) {0}%\nEnsemble de travail échantillonné de pointe {1} MiB",
  "ElevatedToolTitle": "Exécuter en tant qu'administrateur",
  "ElevatedToolAsk": "Dockhaven souhaite exécuter cet outil Windows en tant qu'administrateur. Si vous continuez, Windows vous demande de l'autoriser.",
- "ElevatedToolRun": "Continuer"
+ "ElevatedToolRun": "Continuer",
+ "ScreenCornersSetting": "Arrondir les coins de l'écran",
+ "ScreenCornersRadius": "Rayon d'angle",
+ "ScreenCornersHelp": "Dessine des coins arrondis noirs sur chaque écran. Les clics les parcourent, les captures d'écran les oublient et ils se cachent pour les applications en plein écran."
 }

@@ -2112,5 +2112,8 @@
  "ResourceSampleResult": "CPU medie (un nucleu) {0}%\nSetul de lucru eșantionat de vârf {1} MiB",
  "ElevatedToolTitle": "Rulați ca administrator",
  "ElevatedToolAsk": "Dockhaven dorește să ruleze acest instrument Windows ca administrator. Dacă continuați, Windows vă cere să permiteți acest lucru.",
- "ElevatedToolRun": "Continuă"
+ "ElevatedToolRun": "Continuă",
+ "ScreenCornersSetting": "Înconjurați colțurile ecranului",
+ "ScreenCornersRadius": "Raza colțului",
+ "ScreenCornersHelp": "Desenează colțuri negre rotunjite pe fiecare afișaj. Clicurile trec prin ele, capturile de ecran le opresc și se ascund pentru aplicațiile pe ecran complet."
 }

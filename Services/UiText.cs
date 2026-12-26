@@ -1913,7 +1913,10 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["ResourceSampleResult"] = "Average CPU (one core) {0}%\nPeak sampled working set {1} MiB",
             ["ElevatedToolTitle"] = "Run as administrator",
             ["ElevatedToolAsk"] = "Dockhaven wants to run this Windows tool as administrator. If you continue, Windows asks you to allow it.",
-            ["ElevatedToolRun"] = "Continue"
+            ["ElevatedToolRun"] = "Continue",
+            ["ScreenCornersSetting"] = "Round the screen corners",
+            ["ScreenCornersRadius"] = "Corner radius",
+            ["ScreenCornersHelp"] = "Draws black rounded corners on every display. Clicks go through them, screenshots leave them out, and they hide for full-screen apps."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

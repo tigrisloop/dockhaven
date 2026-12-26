@@ -2099,5 +2099,8 @@
  "ResourceSampleResult": "CPU média (um núcleo) {0}%\nConjunto de trabalho amostrado de pico {1} MiB",
  "ElevatedToolTitle": "Executar como administrador",
  "ElevatedToolAsk": "Dockhaven deseja executar esta ferramenta do Windows como administrador. Se você continuar, o Windows solicitará que você permita.",
- "ElevatedToolRun": "Continuar"
+ "ElevatedToolRun": "Continuar",
+ "ScreenCornersSetting": "Arredondar os cantos da tela",
+ "ScreenCornersRadius": "Raio de canto",
+ "ScreenCornersHelp": "Desenha cantos arredondados pretos em todos os monitores. Os cliques passam por eles, as capturas de tela os deixam de fora e eles se escondem em aplicativos de tela inteira."
 }

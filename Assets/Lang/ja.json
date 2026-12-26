@@ -2085,5 +2085,8 @@
  "ResourceSampleResult": "平均 CPU (1 コア) {0}%\nピーク サンプリングされたワーキング セット {1} MiB",
  "ElevatedToolTitle": "管理者として実行",
  "ElevatedToolAsk": "Dockhaven は、この Windows ツールを管理者として実行したいと考えています。続行すると、Windows は許可するかどうかを尋ねます。",
- "ElevatedToolRun": "続く"
+ "ElevatedToolRun": "続く",
+ "ScreenCornersSetting": "画面の角を丸くする",
+ "ScreenCornersRadius": "コーナー半径",
+ "ScreenCornersHelp": "すべてのディスプレイに黒い丸い角を描画します。クリックするとそれらが通過し、スクリーンショットでは除外され、全画面アプリでは非表示になります。"
 }

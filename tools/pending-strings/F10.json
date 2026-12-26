@@ -1,5 +1,0 @@
-{
-  "ScreenCornersSetting": {"tr": "Ekran köşelerini yuvarla", "en": "Round the screen corners", "ar": "تدوير زوايا الشاشة"},
-  "ScreenCornersRadius": {"tr": "Köşe yarıçapı", "en": "Corner radius", "ar": "نصف قطر الزاوية"},
-  "ScreenCornersHelp": {"tr": "Her ekranın köşelerine siyah yuvarlak köşeler çizer. Tıklamalar altındakine geçer, ekran görüntülerine girmez ve tam ekran uygulamalarda gizlenir.", "en": "Draws black rounded corners on every display. Clicks go through them, screenshots leave them out, and they hide for full-screen apps.", "ar": "يرسم زوايا سوداء مستديرة على كل شاشة. تمر النقرات من خلالها، ولا تظهر في لقطات الشاشة، وتختفي مع تطبيقات ملء الشاشة."}
-}

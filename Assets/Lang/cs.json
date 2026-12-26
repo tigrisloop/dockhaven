@@ -2112,5 +2112,8 @@
  "ResourceSampleResult": "Průměrný CPU (jedno jádro) {0} %\nŠpičkový vzorkovaný pracovní set {1} MiB",
  "ElevatedToolTitle": "Spustit jako správce",
  "ElevatedToolAsk": "Dockhaven chce spustit tento nástroj Windows jako správce. Pokud budete pokračovat, systém Windows vás požádá o povolení.",
- "ElevatedToolRun": "Pokračovat"
+ "ElevatedToolRun": "Pokračovat",
+ "ScreenCornersSetting": "Zaoblete rohy obrazovky",
+ "ScreenCornersRadius": "Poloměr rohu",
+ "ScreenCornersHelp": "Na každém displeji vykreslí černé zaoblené rohy. Procházejí jimi kliknutí, snímky obrazovky je vynechávají a pro aplikace na celou obrazovku se skrývají."
 }

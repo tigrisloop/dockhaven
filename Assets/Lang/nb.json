@@ -2098,5 +2098,8 @@
  "ResourceSampleResult": "Gjennomsnittlig prosessor (én kjerne) {0}%\nToppsamplet arbeidssett {1} MiB",
  "ElevatedToolTitle": "Kjør som administrator",
  "ElevatedToolAsk": "Dockhaven ønsker å kjøre dette Windows-verktøyet som administrator. Hvis du fortsetter, ber Windows deg om å tillate det.",
- "ElevatedToolRun": "Fortsett"
+ "ElevatedToolRun": "Fortsett",
+ "ScreenCornersSetting": "Rund skjermhjørnene",
+ "ScreenCornersRadius": "Hjørneradius",
+ "ScreenCornersHelp": "Tegner svarte avrundede hjørner på hver skjerm. Klikk går gjennom dem, skjermbilder utelater dem, og de skjuler seg for apper på fullskjerm."
 }

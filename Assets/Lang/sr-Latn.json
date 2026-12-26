@@ -2112,5 +2112,8 @@
  "ResourceSampleResult": "Prosečan CPU (jedno jezgro) {0}%\nMaksimalni uzorkovani radni set {1} MiB",
  "ElevatedToolTitle": "Pokreni kao administrator",
  "ElevatedToolAsk": "Dockhaven želi da pokrene ovu Vindovs alatku kao administrator. Ako nastavite, Vindovs će tražiti da to dozvolite.",
- "ElevatedToolRun": "Nastavi"
+ "ElevatedToolRun": "Nastavi",
+ "ScreenCornersSetting": "Zaokružite uglove ekrana",
+ "ScreenCornersRadius": "Ugaoni radijus",
+ "ScreenCornersHelp": "Crta crne zaobljene uglove na svakom ekranu. Klikovi prolaze kroz njih, snimci ekrana ih izostavljaju i skrivaju se za aplikacije preko celog ekrana."
 }

@@ -2112,5 +2112,8 @@
  "ResourceSampleResult": "Vidutinis centrinis procesorius (vienas branduolys) {0} %\nDidžiausias atrankos darbo rinkinys {1} MiB",
  "ElevatedToolTitle": "Vykdyti kaip administratorius",
  "ElevatedToolAsk": "Dockhaven nori paleisti šį „Windows“ įrankį kaip administratorius. Jei tęsite, „Windows“ paprašys tai leisti.",
- "ElevatedToolRun": "Tęsti"
+ "ElevatedToolRun": "Tęsti",
+ "ScreenCornersSetting": "Suapvalinkite ekrano kampus",
+ "ScreenCornersRadius": "Kampo spindulys",
+ "ScreenCornersHelp": "Kiekviename ekrane nubrėžia juodus užapvalintus kampus. Paspaudimai praeina per juos, ekrano kopijos palieka jas ir pasislepia viso ekrano programoms."
 }

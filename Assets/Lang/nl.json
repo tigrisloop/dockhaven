@@ -2097,5 +2097,8 @@
  "ResourceSampleResult": "Gemiddelde CPU (één core) {0}%\nPiek bemonsterde werkset {1} MiB",
  "ElevatedToolTitle": "Uitvoeren als beheerder",
  "ElevatedToolAsk": "Dockhaven wil deze Windows-tool uitvoeren als beheerder. Als u doorgaat, vraagt ​​Windows u dit toe te staan.",
- "ElevatedToolRun": "Doorgaan"
+ "ElevatedToolRun": "Doorgaan",
+ "ScreenCornersSetting": "Rond de hoeken van het scherm af",
+ "ScreenCornersRadius": "Hoekradius",
+ "ScreenCornersHelp": "Tekent zwarte afgeronde hoeken op elk scherm. Klikken gaan er doorheen, schermafbeeldingen laten ze weg en ze verbergen zich voor apps op volledig scherm."
 }

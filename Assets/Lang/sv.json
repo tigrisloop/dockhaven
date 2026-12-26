@@ -2098,5 +2098,8 @@
  "ResourceSampleResult": "Genomsnittlig CPU (en kärna) {0}%\nHögsta samplade arbetsuppsättning {1} MiB",
  "ElevatedToolTitle": "Kör som administratör",
  "ElevatedToolAsk": "Dockhaven vill köra detta Windows-verktyg som administratör. Om du fortsätter ber Windows dig att tillåta det.",
- "ElevatedToolRun": "Fortsätt"
+ "ElevatedToolRun": "Fortsätt",
+ "ScreenCornersSetting": "Runda skärmhörnen",
+ "ScreenCornersRadius": "Hörnradie",
+ "ScreenCornersHelp": "Ritar svarta rundade hörn på varje display. Klick går igenom dem, skärmdumpar utelämnar dem och de gömmer sig för helskärmsappar."
 }

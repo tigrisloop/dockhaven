@@ -2085,5 +2085,8 @@
  "ResourceSampleResult": "CPU เฉลี่ย (หนึ่งคอร์) {0}%\nชุดการทำงานตัวอย่างสูงสุด {1} MiB",
  "ElevatedToolTitle": "ทำงานในฐานะผู้ดูแลระบบ",
  "ElevatedToolAsk": "Dockhaven ต้องการเรียกใช้เครื่องมือ Windows นี้ในฐานะผู้ดูแลระบบ หากคุณดำเนินการต่อ Windows จะขอให้คุณอนุญาต",
- "ElevatedToolRun": "ดำเนินการต่อ"
+ "ElevatedToolRun": "ดำเนินการต่อ",
+ "ScreenCornersSetting": "ปัดเศษมุมหน้าจอ",
+ "ScreenCornersRadius": "รัศมีมุม",
+ "ScreenCornersHelp": "วาดมุมโค้งมนสีดำบนทุกจอแสดงผล คลิกผ่านสิ่งเหล่านั้น ภาพหน้าจอไม่แสดง และซ่อนไว้สำหรับแอปแบบเต็มหน้าจอ"
 }

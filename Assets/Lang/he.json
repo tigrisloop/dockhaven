@@ -2109,5 +2109,8 @@
  "ResourceSampleResult": "מעבד ממוצע (ליבה אחת) {0}%\nסט עבודה מדגם שיא {1} MiB",
  "ElevatedToolTitle": "הפעל כמנהל",
  "ElevatedToolAsk": "Dockhaven רוצה להפעיל את כלי Windows זה כמנהל. אם תמשיך, Windows יבקש ממך לאפשר זאת.",
- "ElevatedToolRun": "המשך"
+ "ElevatedToolRun": "המשך",
+ "ScreenCornersSetting": "עגל את פינות המסך",
+ "ScreenCornersRadius": "רדיוס פינתי",
+ "ScreenCornersHelp": "מצייר פינות מעוגלות שחורות בכל תצוגה. קליקים עוברים דרכם, צילומי מסך משאירים אותם בחוץ והם מסתתרים עבור אפליקציות במסך מלא."
 }

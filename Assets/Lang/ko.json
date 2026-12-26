@@ -2085,5 +2085,8 @@
  "ResourceSampleResult": "평균 CPU(코어 1개) {0}%\n최대 샘플링 작업 세트 {1} MiB",
  "ElevatedToolTitle": "관리자로 실행",
  "ElevatedToolAsk": "Dockhaven은(는) 이 Windows 도구를 관리자로 실행하려고 합니다. 계속하면 Windows에서 허용할지 묻는 메시지를 표시합니다.",
- "ElevatedToolRun": "계속하다"
+ "ElevatedToolRun": "계속하다",
+ "ScreenCornersSetting": "화면 모서리를 둥글게",
+ "ScreenCornersRadius": "코너 반경",
+ "ScreenCornersHelp": "모든 디스플레이에 검은색 둥근 모서리를 그립니다. 클릭은 이를 통과하고 스크린샷에서는 제외되며 전체 화면 앱에서는 숨겨집니다."
 }

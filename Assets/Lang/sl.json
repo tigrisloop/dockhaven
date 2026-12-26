@@ -2125,5 +2125,8 @@
  "ResourceSampleResult": "Povprečni CPU (eno jedro) {0} %\nNajvečji vzorčeni delovni niz {1} MiB",
  "ElevatedToolTitle": "Zaženi kot skrbnik",
  "ElevatedToolAsk": "Dockhaven želi zagnati to orodje Windows kot skrbnik. Če nadaljujete, vas Windows prosi, da to dovolite.",
- "ElevatedToolRun": "Nadaljuj"
+ "ElevatedToolRun": "Nadaljuj",
+ "ScreenCornersSetting": "Zaokrožite vogale zaslona",
+ "ScreenCornersRadius": "Radij kota",
+ "ScreenCornersHelp": "Nariše črne zaobljene vogale na vsakem zaslonu. Kliki gredo skozi njih, posnetki zaslona jih izpustijo in se skrijejo za celozaslonske aplikacije."
 }

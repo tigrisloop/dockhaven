@@ -2098,5 +2098,8 @@
  "ResourceSampleResult": "Gennemsnitlig CPU (én kerne) {0}%\nPeak samplet arbejdssæt {1} MiB",
  "ElevatedToolTitle": "Kør som administrator",
  "ElevatedToolAsk": "Dockhaven ønsker at køre dette Windows-værktøj som administrator. Hvis du fortsætter, beder Windows dig om at tillade det.",
- "ElevatedToolRun": "Fortsæt"
+ "ElevatedToolRun": "Fortsæt",
+ "ScreenCornersSetting": "Rund skærmens hjørner",
+ "ScreenCornersRadius": "Hjørneradius",
+ "ScreenCornersHelp": "Tegner sorte afrundede hjørner på hver skærm. Klik går gennem dem, screenshots udelader dem, og de gemmer sig for fuldskærms-apps."
 }

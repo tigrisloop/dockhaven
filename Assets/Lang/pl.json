@@ -2126,5 +2126,8 @@
  "ResourceSampleResult": "Średni procesor (jeden rdzeń) {0}%\nSzczytowy próbkowany zestaw roboczy {1} MiB",
  "ElevatedToolTitle": "Uruchom jako administrator",
  "ElevatedToolAsk": "Dockhaven chce uruchomić to narzędzie Windows jako administrator. Jeśli będziesz kontynuować, system Windows poprosi Cię o zezwolenie.",
- "ElevatedToolRun": "Kontynuować"
+ "ElevatedToolRun": "Kontynuować",
+ "ScreenCornersSetting": "Zaokrąglij rogi ekranu",
+ "ScreenCornersRadius": "Promień narożnika",
+ "ScreenCornersHelp": "Rysuje czarne zaokrąglone rogi na każdym wyświetlaczu. Kliknięcia przechodzą przez nie, zrzuty ekranu je pomijają i ukrywają się w przypadku aplikacji pełnoekranowych."
 }

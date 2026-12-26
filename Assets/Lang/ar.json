@@ -2093,5 +2093,8 @@
   "ResourceSampleResult": "متوسط استخدام نواة واحدة {0}%\nذروة الذاكرة المقاسة {1} ميبيبايت",
   "ElevatedToolTitle": "التشغيل كمسؤول",
   "ElevatedToolAsk": "يريد Dockhaven تشغيل أداة Windows هذه كمسؤول. إذا تابعت، سيطلب منك Windows السماح بذلك.",
-  "ElevatedToolRun": "متابعة"
+  "ElevatedToolRun": "متابعة",
+  "ScreenCornersSetting": "تدوير زوايا الشاشة",
+  "ScreenCornersRadius": "نصف قطر الزاوية",
+  "ScreenCornersHelp": "يرسم زوايا سوداء مستديرة على كل شاشة. تمر النقرات من خلالها، ولا تظهر في لقطات الشاشة، وتختفي مع تطبيقات ملء الشاشة."
 }

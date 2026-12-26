@@ -2098,5 +2098,8 @@
  "ResourceSampleResult": "Átlagos CPU (egy mag) {0}%\nCsúcsmintavételezett munkakészlet {1} MiB",
  "ElevatedToolTitle": "Futtassa rendszergazdaként",
  "ElevatedToolAsk": "Dockhaven rendszergazdaként szeretné futtatni ezt a Windows-eszközt. Ha folytatja, a Windows kéri, hogy engedélyezze.",
- "ElevatedToolRun": "Folytatás"
+ "ElevatedToolRun": "Folytatás",
+ "ScreenCornersSetting": "Kerekítse le a képernyő sarkait",
+ "ScreenCornersRadius": "Saroksugár",
+ "ScreenCornersHelp": "Fekete lekerekített sarkokat rajzol minden kijelzőn. A kattintások áthaladnak rajtuk, a képernyőképek kihagyják őket, és elrejtik a teljes képernyős alkalmazások számára."
 }
