@@ -2148,5 +2148,18 @@
  "MenuSearchReading": "Membaca menu…",
  "MenuSearchGone": "Perintah itu tidak dapat dijalankan sekarang",
  "DesktopRevealSetting": "Klik wallpaper untuk menampilkan desktop",
- "DesktopRevealHelp": "Satu klik pada wallpaper kosong akan menggeser jendela ke tepi layar. Klik lagi atau beralih ke jendela dan mereka kembali. Windows dijalankan sebagai administrator, jendela layar penuh dan jendela alat tetap berada di tempatnya."
+ "DesktopRevealHelp": "Satu klik pada wallpaper kosong akan menggeser jendela ke tepi layar. Klik lagi atau beralih ke jendela dan mereka kembali. Windows dijalankan sebagai administrator, jendela layar penuh dan jendela alat tetap berada di tempatnya.",
+ "MouseToolsShake": "Goyangkan mouse untuk menemukan penunjuk",
+ "MouseToolsCtrl": "Tekan Ctrl dua kali untuk menemukan penunjuk",
+ "MouseToolsFindHelp": "Penunjuknya membesar sejenak, lalu kembali ke ukuran biasanya.",
+ "MouseToolsHide": "Sembunyikan penunjuk saat mengetik",
+ "MouseToolsHideHelp": "Itu muncul kembali segera setelah mouse bergerak.",
+ "MouseToolsRings": "Tampilkan cincin tempat Anda mengklik",
+ "MouseToolsMiddle": "Tombol tengah",
+ "MouseToolsBack": "Tombol kembali",
+ "MouseToolsForward": "Tombol maju",
+ "MouseToolsNoAction": "Seperti yang dimiliki Windows",
+ "MouseToolsHelp": "Mati dalam game dan layar penuh. Tombol yang diberi tindakan di sini tidak lagi menjangkau aplikasi lain. Klik pada Dockhaven itu sendiri tidak berubah.",
+ "MouseToolsPowerToysFind": "Mati di sini karena PowerToys Find My Mouse aktif.",
+ "MouseToolsPowerToysHide": "Mati di sini karena PowerToys CursorHide aktif."
 }

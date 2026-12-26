@@ -2160,5 +2160,18 @@
  "MenuSearchReading": "Menu's lezen…",
  "MenuSearchGone": "Dat commando kan nu niet worden uitgevoerd",
  "DesktopRevealSetting": "Klik op de achtergrond om het bureaublad weer te geven",
- "DesktopRevealHelp": "Met één klik op een lege achtergrond worden de vensters naar de schermranden geschoven. Klik nogmaals of schakel naar een venster en ze komen terug. Windows wordt uitgevoerd als beheerder, vensters op volledig scherm en toolvensters blijven waar ze zijn."
+ "DesktopRevealHelp": "Met één klik op een lege achtergrond worden de vensters naar de schermranden geschoven. Klik nogmaals of schakel naar een venster en ze komen terug. Windows wordt uitgevoerd als beheerder, vensters op volledig scherm en toolvensters blijven waar ze zijn.",
+ "MouseToolsShake": "Schud de muis om de aanwijzer te vinden",
+ "MouseToolsCtrl": "Druk tweemaal op Ctrl om de aanwijzer te vinden",
+ "MouseToolsFindHelp": "De wijzer groeit even en keert dan terug naar zijn gebruikelijke grootte.",
+ "MouseToolsHide": "Verberg de aanwijzer tijdens het typen",
+ "MouseToolsHideHelp": "Het komt terug zodra de muis beweegt.",
+ "MouseToolsRings": "Laat een ring zien waar je klikt",
+ "MouseToolsMiddle": "Middelste knop",
+ "MouseToolsBack": "Terug-knop",
+ "MouseToolsForward": "Knop Vooruit",
+ "MouseToolsNoAction": "Zoals Windows het heeft",
+ "MouseToolsHelp": "Uit in games en op volledig scherm. Een knop die hier een actie krijgt, bereikt andere apps niet meer. Klikken op Dockhaven zelf worden niet gewijzigd.",
+ "MouseToolsPowerToysFind": "Hier uitgeschakeld omdat PowerToys Zoek mijn muis is ingeschakeld.",
+ "MouseToolsPowerToysHide": "Hier uitgeschakeld omdat PowerToys CursorHide is ingeschakeld."
 }

@@ -2176,5 +2176,18 @@
  "MenuSearchReading": "Skaityti meniu…",
  "MenuSearchGone": "Šios komandos dabar paleisti negalima",
  "DesktopRevealSetting": "Spustelėkite ekrano užsklandą, kad būtų rodomas darbalaukis",
- "DesktopRevealHelp": "Vienu paspaudimu ant tuščių tapetų langai nustumiami į ekrano kraštus. Spustelėkite dar kartą arba perjunkite į langą ir jie grįš. „Windows“ veikia kaip administratorius, viso ekrano langai ir įrankių langai lieka ten, kur yra."
+ "DesktopRevealHelp": "Vienu paspaudimu ant tuščių tapetų langai nustumiami į ekrano kraštus. Spustelėkite dar kartą arba perjunkite į langą ir jie grįš. „Windows“ veikia kaip administratorius, viso ekrano langai ir įrankių langai lieka ten, kur yra.",
+ "MouseToolsShake": "Pakratykite pelę, kad rastumėte žymeklį",
+ "MouseToolsCtrl": "Du kartus paspauskite Ctrl, kad rastumėte žymeklį",
+ "MouseToolsFindHelp": "Rodyklė akimirką auga, tada grįžta į įprastą dydį.",
+ "MouseToolsHide": "Slėpkite žymeklį rašydami",
+ "MouseToolsHideHelp": "Jis grįžta, kai tik pelė pajuda.",
+ "MouseToolsRings": "Parodykite žiedą, kur spustelėsite",
+ "MouseToolsMiddle": "Vidurinis mygtukas",
+ "MouseToolsBack": "Atgal mygtukas",
+ "MouseToolsForward": "Pirmyn mygtukas",
+ "MouseToolsNoAction": "Kaip tai turi Windows",
+ "MouseToolsHelp": "Išjungta žaidimuose ir visame ekrane. Čia pateiktas mygtukas nebepasiekia kitų programų. Pačios Dockhaven paspaudimai nesikeičia.",
+ "MouseToolsPowerToysFind": "Išjungti čia, nes įjungta „PowerToys Find My Mouse“.",
+ "MouseToolsPowerToysHide": "Išjungti čia, nes įjungta „PowerToys CursorHide“."
 }

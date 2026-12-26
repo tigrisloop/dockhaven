@@ -2161,5 +2161,18 @@
  "MenuSearchReading": "Lettura dei menu...",
  "MenuSearchGone": "Questo comando non può essere eseguito ora",
  "DesktopRevealSetting": "Fare clic sullo sfondo per visualizzare il desktop",
- "DesktopRevealHelp": "Un clic sullo sfondo vuoto fa scorrere le finestre fino ai bordi dello schermo. Fare di nuovo clic o passare a una finestra e ritornano. Windows viene eseguito come amministratore, le finestre a schermo intero e le finestre degli strumenti rimangono dove sono."
+ "DesktopRevealHelp": "Un clic sullo sfondo vuoto fa scorrere le finestre fino ai bordi dello schermo. Fare di nuovo clic o passare a una finestra e ritornano. Windows viene eseguito come amministratore, le finestre a schermo intero e le finestre degli strumenti rimangono dove sono.",
+ "MouseToolsShake": "Scuotere il mouse per trovare il puntatore",
+ "MouseToolsCtrl": "Premi Ctrl due volte per trovare il puntatore",
+ "MouseToolsFindHelp": "Il puntatore cresce per un momento, quindi ritorna alla dimensione abituale.",
+ "MouseToolsHide": "Nascondi il puntatore durante la digitazione",
+ "MouseToolsHideHelp": "Ritorna non appena il mouse si muove.",
+ "MouseToolsRings": "Mostra un anello nel punto in cui fai clic",
+ "MouseToolsMiddle": "Pulsante centrale",
+ "MouseToolsBack": "Pulsante Indietro",
+ "MouseToolsForward": "Pulsante Avanti",
+ "MouseToolsNoAction": "Come ce l'ha Windows",
+ "MouseToolsHelp": "Disattivato nei giochi e a schermo intero. Un pulsante a cui è stata assegnata un'azione qui non raggiunge più altre app. I clic su Dockhaven stesso non vengono modificati.",
+ "MouseToolsPowerToysFind": "Qui fuori perché Trova il mio mouse di PowerToys è attivo.",
+ "MouseToolsPowerToysHide": "Qui fuori perché PowerToys CursorHide è attivo."
 }

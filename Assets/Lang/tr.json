@@ -2156,5 +2156,18 @@
   "MenuSearchReading": "Menüler okunuyor…",
   "MenuSearchGone": "Bu komut şu anda çalıştırılamıyor",
   "DesktopRevealSetting": "Masaüstünü göstermek için duvar kağıdına tıkla",
-  "DesktopRevealHelp": "Boş duvar kağıdına bir tıklama pencereleri ekranın kenarlarına kaydırır. Yeniden tıkla ya da bir pencereye geç, hepsi geri gelir. Yönetici olarak çalışan, tam ekran ve araç pencereleri yerinde kalır."
+  "DesktopRevealHelp": "Boş duvar kağıdına bir tıklama pencereleri ekranın kenarlarına kaydırır. Yeniden tıkla ya da bir pencereye geç, hepsi geri gelir. Yönetici olarak çalışan, tam ekran ve araç pencereleri yerinde kalır.",
+  "MouseToolsShake": "İmleci bulmak için fareyi sallayın",
+  "MouseToolsCtrl": "İmleci bulmak için Ctrl tuşuna iki kez basın",
+  "MouseToolsFindHelp": "İmleç bir an büyür, sonra eski boyutuna döner.",
+  "MouseToolsHide": "Yazarken imleci gizle",
+  "MouseToolsHideHelp": "Fare kıpırdar kıpırdamaz geri gelir.",
+  "MouseToolsRings": "Tıkladığınız yerde halka göster",
+  "MouseToolsMiddle": "Orta düğme",
+  "MouseToolsBack": "Geri düğmesi",
+  "MouseToolsForward": "İleri düğmesi",
+  "MouseToolsNoAction": "Windows'taki gibi",
+  "MouseToolsHelp": "Oyunlarda ve tam ekranda kapalıdır. Burada eylem atanan düğme artık diğer uygulamalara ulaşmaz. Dockhaven'ın kendi üzerindeki tıklamalar değişmez.",
+  "MouseToolsPowerToysFind": "PowerToys Find My Mouse açık olduğu için burada kapalı.",
+  "MouseToolsPowerToysHide": "PowerToys CursorHide açık olduğu için burada kapalı."
 }

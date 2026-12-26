@@ -2190,5 +2190,18 @@
  "MenuSearchReading": "Branje menijev …",
  "MenuSearchGone": "Tega ukaza zdaj ni mogoče zagnati",
  "DesktopRevealSetting": "Kliknite ozadje, da prikažete namizje",
- "DesktopRevealHelp": "En klik na prazno ozadje pomakne okna do robov zaslona. Ponovno kliknite ali preklopite na okno in vrnili se bodo. Windows deluje kot skrbnik, celozaslonska okna in okna orodij ostanejo tam, kjer so."
+ "DesktopRevealHelp": "En klik na prazno ozadje pomakne okna do robov zaslona. Ponovno kliknite ali preklopite na okno in vrnili se bodo. Windows deluje kot skrbnik, celozaslonska okna in okna orodij ostanejo tam, kjer so.",
+ "MouseToolsShake": "Stresite miško, da poiščete kazalec",
+ "MouseToolsCtrl": "Dvakrat pritisnite Ctrl, da poiščete kazalec",
+ "MouseToolsFindHelp": "Kazalec za trenutek zraste, nato pa se vrne na običajno velikost.",
+ "MouseToolsHide": "Skrij kazalec med tipkanjem",
+ "MouseToolsHideHelp": "Vrne se takoj, ko se miška premakne.",
+ "MouseToolsRings": "Pokažite prstan, kjer kliknete",
+ "MouseToolsMiddle": "Srednji gumb",
+ "MouseToolsBack": "Gumb Nazaj",
+ "MouseToolsForward": "Gumb Naprej",
+ "MouseToolsNoAction": "Kot ga ima Windows",
+ "MouseToolsHelp": "Izklopljeno v igrah in na celotnem zaslonu. Gumb, ki je tukaj izveden, ne doseže več drugih aplikacij. Kliki na sam Dockhaven se ne spremenijo.",
+ "MouseToolsPowerToysFind": "Tukaj ni, ker je vklopljen PowerToys Find My Mouse.",
+ "MouseToolsPowerToysHide": "Tukaj ni, ker je PowerToys CursorHide vklopljen."
 }

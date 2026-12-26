@@ -2191,5 +2191,18 @@
  "MenuSearchReading": "Czytanie menu…",
  "MenuSearchGone": "Nie można teraz uruchomić tego polecenia",
  "DesktopRevealSetting": "Kliknij tapetę, aby wyświetlić pulpit",
- "DesktopRevealHelp": "Jedno kliknięcie na pustą tapetę przesuwa okna do krawędzi ekranu. Kliknij ponownie lub przełącz się na okno, a one wrócą. Windows działa jako administrator, okna pełnoekranowe i okna narzędzi pozostają tam, gdzie są."
+ "DesktopRevealHelp": "Jedno kliknięcie na pustą tapetę przesuwa okna do krawędzi ekranu. Kliknij ponownie lub przełącz się na okno, a one wrócą. Windows działa jako administrator, okna pełnoekranowe i okna narzędzi pozostają tam, gdzie są.",
+ "MouseToolsShake": "Potrząśnij myszką, aby znaleźć wskaźnik",
+ "MouseToolsCtrl": "Naciśnij dwukrotnie klawisz Ctrl, aby znaleźć wskaźnik",
+ "MouseToolsFindHelp": "Wskaźnik rośnie na chwilę, a następnie powraca do swojego zwykłego rozmiaru.",
+ "MouseToolsHide": "Ukryj wskaźnik podczas pisania",
+ "MouseToolsHideHelp": "Wraca po poruszeniu myszą.",
+ "MouseToolsRings": "Pokaż pierścień w miejscu kliknięcia",
+ "MouseToolsMiddle": "Środkowy przycisk",
+ "MouseToolsBack": "Przycisk Wstecz",
+ "MouseToolsForward": "Przycisk do przodu",
+ "MouseToolsNoAction": "Tak jak ma to Windows",
+ "MouseToolsHelp": "Wyłączone w grach i na pełnym ekranie. Przycisk, któremu przypisano tutaj jakąś akcję, nie dociera już do innych aplikacji. Kliknięcia samego Dockhaven nie ulegają zmianie.",
+ "MouseToolsPowerToysFind": "Wyłączono tutaj, ponieważ aplikacja PowerToys Find My Mouse jest włączona.",
+ "MouseToolsPowerToysHide": "Wyłączono tutaj, ponieważ funkcja PowerToys CursorHide jest włączona."
 }

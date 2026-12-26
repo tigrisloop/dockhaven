@@ -2176,5 +2176,18 @@
  "MenuSearchReading": "Čitanje menija…",
  "MenuSearchGone": "Ta komanda se sada ne može pokrenuti",
  "DesktopRevealSetting": "Kliknite na pozadinu da biste prikazali radnu površinu",
- "DesktopRevealHelp": "Jedan klik na praznu pozadinu klizi prozore do ivica ekrana. Kliknite ponovo ili pređite na prozor i oni se vraćaju. Vindovs radi kao administrator, prozori preko celog ekrana i prozori sa alatkama ostaju tamo gde jesu."
+ "DesktopRevealHelp": "Jedan klik na praznu pozadinu klizi prozore do ivica ekrana. Kliknite ponovo ili pređite na prozor i oni se vraćaju. Vindovs radi kao administrator, prozori preko celog ekrana i prozori sa alatkama ostaju tamo gde jesu.",
+ "MouseToolsShake": "Protresite miša da biste pronašli pokazivač",
+ "MouseToolsCtrl": "Pritisnite Ctrl dvaput da biste pronašli pokazivač",
+ "MouseToolsFindHelp": "Pokazivač za trenutak raste, a zatim se vraća na svoju uobičajenu veličinu.",
+ "MouseToolsHide": "Sakrijte pokazivač dok kucate",
+ "MouseToolsHideHelp": "Vraća se čim se miš pomeri.",
+ "MouseToolsRings": "Pokažite prsten gde kliknete",
+ "MouseToolsMiddle": "Srednje dugme",
+ "MouseToolsBack": "Dugme za povratak",
+ "MouseToolsForward": "Dugme za napred",
+ "MouseToolsNoAction": "Kao što ga ima Vindovs",
+ "MouseToolsHelp": "Isključeno u igrama i preko celog ekrana. Dugme kome je ovde data radnja više ne stiže do drugih aplikacija. Klikovi na samu Dockhaven se ne menjaju.",
+ "MouseToolsPowerToysFind": "Isključeno jer je PoverTois Find Mi Mouse uključen.",
+ "MouseToolsPowerToysHide": "Ovde je isključeno jer je PoverTois CursorHide uključen."
 }

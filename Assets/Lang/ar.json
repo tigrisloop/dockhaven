@@ -2156,5 +2156,18 @@
   "MenuSearchReading": "جارٍ قراءة القوائم…",
   "MenuSearchGone": "لا يمكن تشغيل هذا الأمر الآن",
   "DesktopRevealSetting": "انقر على الخلفية لإظهار سطح المكتب",
-  "DesktopRevealHelp": "نقرة واحدة على خلفية فارغة تزيح النوافذ إلى حواف الشاشة. انقر مرة أخرى أو انتقل إلى نافذة فتعود كلها. تبقى في مكانها النوافذ المشغلة كمسؤول ونوافذ ملء الشاشة ونوافذ الأدوات."
+  "DesktopRevealHelp": "نقرة واحدة على خلفية فارغة تزيح النوافذ إلى حواف الشاشة. انقر مرة أخرى أو انتقل إلى نافذة فتعود كلها. تبقى في مكانها النوافذ المشغلة كمسؤول ونوافذ ملء الشاشة ونوافذ الأدوات.",
+  "MouseToolsShake": "هزّ الماوس للعثور على المؤشر",
+  "MouseToolsCtrl": "اضغط Ctrl مرتين للعثور على المؤشر",
+  "MouseToolsFindHelp": "يكبر المؤشر للحظة ثم يعود إلى حجمه المعتاد.",
+  "MouseToolsHide": "إخفاء المؤشر أثناء الكتابة",
+  "MouseToolsHideHelp": "يعود فور تحريك الماوس.",
+  "MouseToolsRings": "إظهار حلقة في موضع النقر",
+  "MouseToolsMiddle": "الزر الأوسط",
+  "MouseToolsBack": "زر الرجوع",
+  "MouseToolsForward": "زر التقدم",
+  "MouseToolsNoAction": "كما في Windows",
+  "MouseToolsHelp": "تتوقف في الألعاب وملء الشاشة. الزر المعيَّن له إجراء هنا لا يصل بعد ذلك إلى التطبيقات الأخرى. النقر على Dockhaven نفسه لا يتغير.",
+  "MouseToolsPowerToysFind": "متوقفة هنا لأن Find My Mouse في PowerToys قيد التشغيل.",
+  "MouseToolsPowerToysHide": "متوقفة هنا لأن CursorHide في PowerToys قيد التشغيل."
 }

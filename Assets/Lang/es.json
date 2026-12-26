@@ -2162,5 +2162,18 @@
  "MenuSearchReading": "Leyendo menús…",
  "MenuSearchGone": "Ese comando no se puede ejecutar ahora.",
  "DesktopRevealSetting": "Haga clic en el fondo de pantalla para mostrar el escritorio.",
- "DesktopRevealHelp": "Un clic en un fondo de pantalla vacío desliza las ventanas hacia los bordes de la pantalla. Haga clic nuevamente o cambie a una ventana y volverán. Windows se ejecuta como administrador, las ventanas de pantalla completa y las ventanas de herramientas permanecen donde están."
+ "DesktopRevealHelp": "Un clic en un fondo de pantalla vacío desliza las ventanas hacia los bordes de la pantalla. Haga clic nuevamente o cambie a una ventana y volverán. Windows se ejecuta como administrador, las ventanas de pantalla completa y las ventanas de herramientas permanecen donde están.",
+ "MouseToolsShake": "Agite el mouse para encontrar el puntero.",
+ "MouseToolsCtrl": "Presione Ctrl dos veces para encontrar el puntero.",
+ "MouseToolsFindHelp": "El puntero crece por un momento y luego vuelve a su tamaño habitual.",
+ "MouseToolsHide": "Ocultar el puntero mientras escribe",
+ "MouseToolsHideHelp": "Vuelve tan pronto como se mueve el mouse.",
+ "MouseToolsRings": "Mostrar un anillo donde haces clic",
+ "MouseToolsMiddle": "Botón central",
+ "MouseToolsBack": "Botón Atrás",
+ "MouseToolsForward": "botón de avance",
+ "MouseToolsNoAction": "Como lo tiene Windows",
+ "MouseToolsHelp": "Apagado en juegos y pantalla completa. Un botón al que se le asigna una acción aquí ya no llega a otras aplicaciones. Los clics en Dockhaven en sí no se modifican.",
+ "MouseToolsPowerToysFind": "Apagado aquí porque PowerToys Find My Mouse está activado.",
+ "MouseToolsPowerToysHide": "Apagado aquí porque PowerToys CursorHide está activado."
 }

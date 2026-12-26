@@ -2147,5 +2147,18 @@
  "MenuSearchReading": "Membaca menu…",
  "MenuSearchGone": "Perintah itu tidak boleh dijalankan sekarang",
  "DesktopRevealSetting": "Klik kertas dinding untuk menunjukkan desktop",
- "DesktopRevealHelp": "Satu klik pada kertas dinding kosong meluncurkan tingkap ke tepi skrin. Klik sekali lagi atau tukar ke tetingkap dan ia kembali. Windows dijalankan sebagai pentadbir, tetingkap skrin penuh dan tetingkap alat kekal di tempatnya."
+ "DesktopRevealHelp": "Satu klik pada kertas dinding kosong meluncurkan tingkap ke tepi skrin. Klik sekali lagi atau tukar ke tetingkap dan ia kembali. Windows dijalankan sebagai pentadbir, tetingkap skrin penuh dan tetingkap alat kekal di tempatnya.",
+ "MouseToolsShake": "Goncang tetikus untuk mencari penunjuk",
+ "MouseToolsCtrl": "Tekan Ctrl dua kali untuk mencari penunjuk",
+ "MouseToolsFindHelp": "Penunjuk membesar seketika, kemudian kembali ke saiz biasa.",
+ "MouseToolsHide": "Sembunyikan penunjuk semasa menaip",
+ "MouseToolsHideHelp": "Ia datang semula sebaik sahaja tetikus bergerak.",
+ "MouseToolsRings": "Tunjukkan cincin di mana anda mengklik",
+ "MouseToolsMiddle": "Butang tengah",
+ "MouseToolsBack": "Butang belakang",
+ "MouseToolsForward": "Butang ke hadapan",
+ "MouseToolsNoAction": "Seperti yang dimiliki oleh Windows",
+ "MouseToolsHelp": "Mati dalam permainan dan skrin penuh. Butang yang diberikan tindakan di sini tidak lagi mencapai apl lain. Klik pada Dockhaven itu sendiri tidak diubah.",
+ "MouseToolsPowerToysFind": "Mati di sini kerana PowerToys Find My Mouse dihidupkan.",
+ "MouseToolsPowerToysHide": "Matikan di sini kerana PowerToys CursorHide dihidupkan."
 }

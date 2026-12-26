@@ -2162,5 +2162,18 @@
  "MenuSearchReading": "Lecture des menus…",
  "MenuSearchGone": "Cette commande ne peut pas être exécutée maintenant",
  "DesktopRevealSetting": "Cliquez sur le fond d'écran pour afficher le bureau",
- "DesktopRevealHelp": "Un clic sur un fond d'écran vide fait glisser les fenêtres vers les bords de l'écran. Cliquez à nouveau ou passez à une fenêtre et ils reviennent. Windows s'exécute en tant qu'administrateur, les fenêtres plein écran et les fenêtres d'outils restent là où elles se trouvent."
+ "DesktopRevealHelp": "Un clic sur un fond d'écran vide fait glisser les fenêtres vers les bords de l'écran. Cliquez à nouveau ou passez à une fenêtre et ils reviennent. Windows s'exécute en tant qu'administrateur, les fenêtres plein écran et les fenêtres d'outils restent là où elles se trouvent.",
+ "MouseToolsShake": "Secouez la souris pour trouver le pointeur",
+ "MouseToolsCtrl": "Appuyez deux fois sur Ctrl pour trouver le pointeur",
+ "MouseToolsFindHelp": "Le pointeur grandit un instant, puis reprend sa taille habituelle.",
+ "MouseToolsHide": "Masquer le pointeur lors de la saisie",
+ "MouseToolsHideHelp": "Il revient dès que la souris bouge.",
+ "MouseToolsRings": "Afficher une bague à l'endroit où vous cliquez",
+ "MouseToolsMiddle": "Bouton du milieu",
+ "MouseToolsBack": "Bouton Retour",
+ "MouseToolsForward": "Bouton Suivant",
+ "MouseToolsNoAction": "Comme Windows l'a",
+ "MouseToolsHelp": "Désactivé dans les jeux et en plein écran. Un bouton soumis à une action ici n’atteint plus les autres applications. Les clics sur Dockhaven lui-même ne sont pas modifiés.",
+ "MouseToolsPowerToysFind": "Arrêtez-vous ici parce que PowerToys Find My Mouse est activé.",
+ "MouseToolsPowerToysHide": "Arrêtez-vous ici parce que PowerToys CursorHide est activé."
 }

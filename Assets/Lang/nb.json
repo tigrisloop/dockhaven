@@ -2161,5 +2161,18 @@
  "MenuSearchReading": "Leser menyer...",
  "MenuSearchGone": "Den kommandoen kan ikke kjøres nå",
  "DesktopRevealSetting": "Klikk på bakgrunnen for å vise skrivebordet",
- "DesktopRevealHelp": "Ett klikk på tom bakgrunn skyver vinduene til skjermkantene. Klikk igjen eller bytt til et vindu og de kommer tilbake. Windows kjører som administrator, fullskjermsvinduer og verktøyvinduer forblir der de er."
+ "DesktopRevealHelp": "Ett klikk på tom bakgrunn skyver vinduene til skjermkantene. Klikk igjen eller bytt til et vindu og de kommer tilbake. Windows kjører som administrator, fullskjermsvinduer og verktøyvinduer forblir der de er.",
+ "MouseToolsShake": "Rist musen for å finne pekeren",
+ "MouseToolsCtrl": "Trykk Ctrl to ganger for å finne pekeren",
+ "MouseToolsFindHelp": "Pekeren vokser et øyeblikk, og går deretter tilbake til sin vanlige størrelse.",
+ "MouseToolsHide": "Skjul pekeren mens du skriver",
+ "MouseToolsHideHelp": "Den kommer tilbake så snart musen beveger seg.",
+ "MouseToolsRings": "Vis en ring der du klikker",
+ "MouseToolsMiddle": "Midtknapp",
+ "MouseToolsBack": "Tilbake-knapp",
+ "MouseToolsForward": "Fremover-knapp",
+ "MouseToolsNoAction": "Slik Windows har det",
+ "MouseToolsHelp": "Av i spill og fullskjerm. En knapp gitt en handling her når ikke lenger andre apper. Klikk på selve Dockhaven endres ikke.",
+ "MouseToolsPowerToysFind": "Av her fordi PowerToys Finn min mus er på.",
+ "MouseToolsPowerToysHide": "Av her fordi PowerToys CursorHide er på."
 }

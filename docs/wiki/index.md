@@ -30,5 +30,6 @@ Page: [screen-corners.md](screen-corners.md) (rounded corners on every display).
 Page: [holidays.md](holidays.md) (public holidays on both calendars).
 Page: [display-mode.md](display-mode.md) (the Project button, the way back and its own process).
 Page: [quick-look.md](quick-look.md) (Space in Explorer or on the desktop: what counts as the file list, tabs, PowerToys Peek).
+Page: [mouse-tools.md](mouse-tools.md) (shake or Ctrl twice to find the pointer, hide it while typing, click rings, the spare mouse buttons).
 Page: [battery-health.md](battery-health.md) (battery health from powercfg: parsing, privacy of the report, maker tips).
 [Size and runtime weight](../size-and-weight.md) covers package measurements, asset verification, publish trade-offs and the manual performance checks.

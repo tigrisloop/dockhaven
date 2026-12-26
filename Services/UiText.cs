@@ -1976,7 +1976,20 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["MenuSearchReading"] = "Reading menus…",
             ["MenuSearchGone"] = "That command cannot be run now",
             ["DesktopRevealSetting"] = "Click the wallpaper to show the desktop",
-            ["DesktopRevealHelp"] = "One click on empty wallpaper slides the windows to the screen edges. Click again or switch to a window and they come back. Windows run as administrator, full-screen windows and tool windows stay where they are."
+            ["DesktopRevealHelp"] = "One click on empty wallpaper slides the windows to the screen edges. Click again or switch to a window and they come back. Windows run as administrator, full-screen windows and tool windows stay where they are.",
+            ["MouseToolsShake"] = "Shake the mouse to find the pointer",
+            ["MouseToolsCtrl"] = "Press Ctrl twice to find the pointer",
+            ["MouseToolsFindHelp"] = "The pointer grows for a moment, then returns to its usual size.",
+            ["MouseToolsHide"] = "Hide the pointer while typing",
+            ["MouseToolsHideHelp"] = "It comes back as soon as the mouse moves.",
+            ["MouseToolsRings"] = "Show a ring where you click",
+            ["MouseToolsMiddle"] = "Middle button",
+            ["MouseToolsBack"] = "Back button",
+            ["MouseToolsForward"] = "Forward button",
+            ["MouseToolsNoAction"] = "As Windows has it",
+            ["MouseToolsHelp"] = "Off in games and full screen. A button given an action here no longer reaches other apps. Clicks on Dockhaven itself are not changed.",
+            ["MouseToolsPowerToysFind"] = "Off here because PowerToys Find My Mouse is on.",
+            ["MouseToolsPowerToysHide"] = "Off here because PowerToys CursorHide is on."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

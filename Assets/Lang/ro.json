@@ -2176,5 +2176,18 @@
  "MenuSearchReading": "Se citesc meniuri...",
  "MenuSearchGone": "Această comandă nu poate fi executată acum",
  "DesktopRevealSetting": "Faceți clic pe tapet pentru a afișa desktopul",
- "DesktopRevealHelp": "Un clic pe fundalul gol glisează ferestrele spre marginile ecranului. Faceți clic din nou sau comutați la o fereastră și revin. Windows rulează ca administrator, ferestrele pe ecran complet și ferestrele instrument rămân acolo unde sunt."
+ "DesktopRevealHelp": "Un clic pe fundalul gol glisează ferestrele spre marginile ecranului. Faceți clic din nou sau comutați la o fereastră și revin. Windows rulează ca administrator, ferestrele pe ecran complet și ferestrele instrument rămân acolo unde sunt.",
+ "MouseToolsShake": "Scuturați mouse-ul pentru a găsi indicatorul",
+ "MouseToolsCtrl": "Apăsați Ctrl de două ori pentru a găsi indicatorul",
+ "MouseToolsFindHelp": "Indicatorul crește pentru un moment, apoi revine la dimensiunea obișnuită.",
+ "MouseToolsHide": "Ascunde indicatorul în timp ce tastezi",
+ "MouseToolsHideHelp": "Se întoarce imediat ce mouse-ul se mișcă.",
+ "MouseToolsRings": "Afișați un inel acolo unde dați clic",
+ "MouseToolsMiddle": "Butonul din mijloc",
+ "MouseToolsBack": "Butonul Înapoi",
+ "MouseToolsForward": "Buton înainte",
+ "MouseToolsNoAction": "După cum are Windows",
+ "MouseToolsHelp": "Dezactivat în jocuri și ecran complet. Un buton dat unei acțiuni aici nu mai ajunge la alte aplicații. Clicurile pe Dockhaven în sine nu sunt modificate.",
+ "MouseToolsPowerToysFind": "Opriți aici deoarece PowerToys Găsește-mi mouse-ul este activat.",
+ "MouseToolsPowerToysHide": "Dezactivat aici deoarece PowerToys CursorHide este activat."
 }

@@ -2161,5 +2161,18 @@
  "MenuSearchReading": "Läser menyer...",
  "MenuSearchGone": "Det kommandot kan inte köras nu",
  "DesktopRevealSetting": "Klicka på bakgrunden för att visa skrivbordet",
- "DesktopRevealHelp": "Ett klick på tomma tapeter skjuter fönstren till skärmens kanter. Klicka igen eller växla till ett fönster och de kommer tillbaka. Windows körs som administratör, helskärmsfönster och verktygsfönster stannar där de är."
+ "DesktopRevealHelp": "Ett klick på tomma tapeter skjuter fönstren till skärmens kanter. Klicka igen eller växla till ett fönster och de kommer tillbaka. Windows körs som administratör, helskärmsfönster och verktygsfönster stannar där de är.",
+ "MouseToolsShake": "Skaka musen för att hitta pekaren",
+ "MouseToolsCtrl": "Tryck på Ctrl två gånger för att hitta pekaren",
+ "MouseToolsFindHelp": "Pekaren växer ett ögonblick och återgår sedan till sin vanliga storlek.",
+ "MouseToolsHide": "Dölj pekaren medan du skriver",
+ "MouseToolsHideHelp": "Den kommer tillbaka så fort musen rör sig.",
+ "MouseToolsRings": "Visa en ring där du klickar",
+ "MouseToolsMiddle": "Mittknappen",
+ "MouseToolsBack": "Tillbaka-knapp",
+ "MouseToolsForward": "Framåtknapp",
+ "MouseToolsNoAction": "Som Windows har det",
+ "MouseToolsHelp": "Av i spel och helskärm. En knapp som ges en åtgärd här når inte längre andra appar. Klick på Dockhaven i sig ändras inte.",
+ "MouseToolsPowerToysFind": "Av här eftersom PowerToys Hitta min mus är på.",
+ "MouseToolsPowerToysHide": "Av här eftersom PowerToys CursorHide är på."
 }

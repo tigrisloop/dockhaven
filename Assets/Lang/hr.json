@@ -2176,5 +2176,18 @@
  "MenuSearchReading": "Čitanje jelovnika…",
  "MenuSearchGone": "Ta se naredba sada ne može pokrenuti",
  "DesktopRevealSetting": "Pritisnite pozadinu za prikaz radne površine",
- "DesktopRevealHelp": "Jednim klikom na praznu pozadinu pomiču se prozori do rubova zaslona. Pritisnite ponovno ili prijeđite na prozor i oni će se vratiti. Windows se pokreće kao administrator, prozori preko cijelog zaslona i prozori alata ostaju tamo gdje jesu."
+ "DesktopRevealHelp": "Jednim klikom na praznu pozadinu pomiču se prozori do rubova zaslona. Pritisnite ponovno ili prijeđite na prozor i oni će se vratiti. Windows se pokreće kao administrator, prozori preko cijelog zaslona i prozori alata ostaju tamo gdje jesu.",
+ "MouseToolsShake": "Protresite miš kako biste pronašli pokazivač",
+ "MouseToolsCtrl": "Dvaput pritisnite Ctrl da pronađete pokazivač",
+ "MouseToolsFindHelp": "Pokazivač raste na trenutak, a zatim se vraća na svoju uobičajenu veličinu.",
+ "MouseToolsHide": "Sakrij pokazivač tijekom tipkanja",
+ "MouseToolsHideHelp": "Vraća se čim se miš pomakne.",
+ "MouseToolsRings": "Pokažite prsten gdje kliknete",
+ "MouseToolsMiddle": "Srednji gumb",
+ "MouseToolsBack": "Gumb Natrag",
+ "MouseToolsForward": "Gumb Naprijed",
+ "MouseToolsNoAction": "Kao što ga ima Windows",
+ "MouseToolsHelp": "Isključeno u igrama i na cijelom zaslonu. Gumb kojem je ovdje određena radnja više ne doseže druge aplikacije. Klikovi na sam Dockhaven se ne mijenjaju.",
+ "MouseToolsPowerToysFind": "Ovdje jer je PowerToys Find My Mouse uključen.",
+ "MouseToolsPowerToysHide": "Isključeno jer je PowerToys CursorHide uključen."
 }

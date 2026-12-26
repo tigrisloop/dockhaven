@@ -2162,5 +2162,18 @@
  "MenuSearchReading": "Speisekarten lesen…",
  "MenuSearchGone": "Dieser Befehl kann jetzt nicht ausgeführt werden",
  "DesktopRevealSetting": "Klicken Sie auf das Hintergrundbild, um den Desktop anzuzeigen",
- "DesktopRevealHelp": "Ein Klick auf ein leeres Hintergrundbild verschiebt die Fenster an die Bildschirmränder. Klicken Sie erneut oder wechseln Sie zu einem Fenster, und sie werden wieder angezeigt. Windows wird als Administrator ausgeführt, Vollbildfenster und Toolfenster bleiben an ihrem Platz."
+ "DesktopRevealHelp": "Ein Klick auf ein leeres Hintergrundbild verschiebt die Fenster an die Bildschirmränder. Klicken Sie erneut oder wechseln Sie zu einem Fenster, und sie werden wieder angezeigt. Windows wird als Administrator ausgeführt, Vollbildfenster und Toolfenster bleiben an ihrem Platz.",
+ "MouseToolsShake": "Schütteln Sie die Maus, um den Zeiger zu finden",
+ "MouseToolsCtrl": "Drücken Sie zweimal Strg, um den Zeiger zu finden",
+ "MouseToolsFindHelp": "Der Zeiger vergrößert sich für einen Moment und nimmt dann wieder seine normale Größe an.",
+ "MouseToolsHide": "Blenden Sie den Zeiger beim Tippen aus",
+ "MouseToolsHideHelp": "Es kommt wieder, sobald die Maus bewegt wird.",
+ "MouseToolsRings": "Zeigen Sie an der Stelle, an der Sie klicken, einen Ring an",
+ "MouseToolsMiddle": "Mittlerer Knopf",
+ "MouseToolsBack": "Zurück-Taste",
+ "MouseToolsForward": "Vorwärts-Taste",
+ "MouseToolsNoAction": "So wie Windows es hat",
+ "MouseToolsHelp": "Aus in Spielen und im Vollbildmodus. Eine Schaltfläche, die hier eine Aktion ausführt, erreicht andere Apps nicht mehr. Klicks auf Dockhaven selbst werden nicht verändert.",
+ "MouseToolsPowerToysFind": "Aus hier, weil PowerToys Find My Mouse aktiviert ist.",
+ "MouseToolsPowerToysHide": "Aus hier, weil PowerToys CursorHide aktiviert ist."
 }

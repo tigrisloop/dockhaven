@@ -2161,5 +2161,18 @@
  "MenuSearchReading": "Valikoita luetaan…",
  "MenuSearchGone": "Tätä komentoa ei voi suorittaa nyt",
  "DesktopRevealSetting": "Napsauta taustakuvaa näyttääksesi työpöydän",
- "DesktopRevealHelp": "Yksi tyhjän taustakuvan napsautus liu'uttaa ikkunat näytön reunoihin. Napsauta uudelleen tai vaihda ikkunaan, niin ne tulevat takaisin. Windows toimii järjestelmänvalvojana, koko näytön ikkunat ja työkaluikkunat pysyvät paikoillaan."
+ "DesktopRevealHelp": "Yksi tyhjän taustakuvan napsautus liu'uttaa ikkunat näytön reunoihin. Napsauta uudelleen tai vaihda ikkunaan, niin ne tulevat takaisin. Windows toimii järjestelmänvalvojana, koko näytön ikkunat ja työkaluikkunat pysyvät paikoillaan.",
+ "MouseToolsShake": "Etsi osoitin ravistamalla hiirtä",
+ "MouseToolsCtrl": "Etsi osoitin painamalla Ctrl-näppäintä kahdesti",
+ "MouseToolsFindHelp": "Osoitin kasvaa hetken ja palaa sitten normaaliin kokoonsa.",
+ "MouseToolsHide": "Piilota osoitin kirjoittaessasi",
+ "MouseToolsHideHelp": "Se tulee takaisin heti, kun hiiri liikkuu.",
+ "MouseToolsRings": "Näytä rengas kohdassa, jossa napsautat",
+ "MouseToolsMiddle": "Keskimmäinen painike",
+ "MouseToolsBack": "Takaisin-painike",
+ "MouseToolsForward": "Eteenpäin-painike",
+ "MouseToolsNoAction": "Kuten Windowsilla on",
+ "MouseToolsHelp": "Pois päältä peleissä ja koko näytössä. Tässä toiminnolle annettu painike ei enää tavoita muita sovelluksia. Itse Dockhaven:n napsautukset eivät muutu.",
+ "MouseToolsPowerToysFind": "Pois täältä, koska PowerToys Find My Mouse on päällä.",
+ "MouseToolsPowerToysHide": "Pois täältä, koska PowerToys CursorHide on päällä."
 }

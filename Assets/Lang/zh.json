@@ -2148,5 +2148,18 @@
  "MenuSearchReading": "正在阅读菜单...",
  "MenuSearchGone": "该命令现在无法运行",
  "DesktopRevealSetting": "点击壁纸即可显示桌面",
- "DesktopRevealHelp": "单击空白壁纸即可将窗口滑动到屏幕边缘。再次单击或切换到一个窗口，它们就会回来。 Windows 以管理员身份运行，全屏窗口和工具窗口保持原样。"
+ "DesktopRevealHelp": "单击空白壁纸即可将窗口滑动到屏幕边缘。再次单击或切换到一个窗口，它们就会回来。 Windows 以管理员身份运行，全屏窗口和工具窗口保持原样。",
+ "MouseToolsShake": "摇动鼠标找到指针",
+ "MouseToolsCtrl": "按 Ctrl 两次以找到指针",
+ "MouseToolsFindHelp": "指针增长了一会儿，然后恢复到原来的大小。",
+ "MouseToolsHide": "打字时隐藏指针",
+ "MouseToolsHideHelp": "鼠标一移动它就会回来。",
+ "MouseToolsRings": "在您单击的位置显示一个圆环",
+ "MouseToolsMiddle": "中键",
+ "MouseToolsBack": "返回按钮",
+ "MouseToolsForward": "前进按钮",
+ "MouseToolsNoAction": "正如 Windows 所拥有的那样",
+ "MouseToolsHelp": "在游戏和全屏中关闭。此处给出操作的按钮不再到达其他应用程序。对 Dockhaven 本身的点击不会改变。",
+ "MouseToolsPowerToysFind": "关闭此处，因为 PowerToys“查找我的鼠标”已打开。",
+ "MouseToolsPowerToysHide": "此处关闭是因为 PowerToys CursorHide 已打开。"
 }

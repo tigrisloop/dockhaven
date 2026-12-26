@@ -2162,5 +2162,18 @@
  "MenuSearchReading": "Lendo cardápios…",
  "MenuSearchGone": "Esse comando não pode ser executado agora",
  "DesktopRevealSetting": "Clique no papel de parede para mostrar a área de trabalho",
- "DesktopRevealHelp": "Um clique no papel de parede vazio desliza as janelas até as bordas da tela. Clique novamente ou mude para uma janela e eles voltam. O Windows é executado como administrador, as janelas de tela inteira e as janelas de ferramentas permanecem onde estão."
+ "DesktopRevealHelp": "Um clique no papel de parede vazio desliza as janelas até as bordas da tela. Clique novamente ou mude para uma janela e eles voltam. O Windows é executado como administrador, as janelas de tela inteira e as janelas de ferramentas permanecem onde estão.",
+ "MouseToolsShake": "Agite o mouse para encontrar o ponteiro",
+ "MouseToolsCtrl": "Pressione Ctrl duas vezes para encontrar o ponteiro",
+ "MouseToolsFindHelp": "O ponteiro cresce por um momento e depois retorna ao tamanho normal.",
+ "MouseToolsHide": "Ocultar o ponteiro enquanto digita",
+ "MouseToolsHideHelp": "Ele volta assim que o mouse se move.",
+ "MouseToolsRings": "Mostrar um anel onde você clica",
+ "MouseToolsMiddle": "Botão do meio",
+ "MouseToolsBack": "Botão Voltar",
+ "MouseToolsForward": "Botão avançar",
+ "MouseToolsNoAction": "Como o Windows tem",
+ "MouseToolsHelp": "Desativado em jogos e tela cheia. Um botão que recebe uma ação aqui não alcança mais outros aplicativos. Os cliques em Dockhaven não são alterados.",
+ "MouseToolsPowerToysFind": "Fora daqui porque o PowerToys Find My Mouse está ativado.",
+ "MouseToolsPowerToysHide": "Fora daqui porque o PowerToys CursorHide está ativado."
 }

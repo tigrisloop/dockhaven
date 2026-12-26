@@ -2161,5 +2161,18 @@
  "MenuSearchReading": "Menük olvasása…",
  "MenuSearchGone": "Ez a parancs most nem futtatható",
  "DesktopRevealSetting": "Kattintson a háttérképre az asztal megjelenítéséhez",
- "DesktopRevealHelp": "Egyetlen kattintás az üres háttérképre a képernyő szélei felé csúsztatja az ablakokat. Kattintson újra, vagy váltson át egy ablakra, és visszatér. A Windows rendszergazdaként fut, a teljes képernyős ablakok és az eszközablakok a helyükön maradnak."
+ "DesktopRevealHelp": "Egyetlen kattintás az üres háttérképre a képernyő szélei felé csúsztatja az ablakokat. Kattintson újra, vagy váltson át egy ablakra, és visszatér. A Windows rendszergazdaként fut, a teljes képernyős ablakok és az eszközablakok a helyükön maradnak.",
+ "MouseToolsShake": "Rázza meg az egeret a mutató megtalálásához",
+ "MouseToolsCtrl": "Nyomja meg kétszer a Ctrl billentyűt a mutató megkereséséhez",
+ "MouseToolsFindHelp": "A mutató egy pillanatra nő, majd visszatér a szokásos méretére.",
+ "MouseToolsHide": "A mutató elrejtése gépelés közben",
+ "MouseToolsHideHelp": "Visszajön, amint az egér megmozdul.",
+ "MouseToolsRings": "Mutasson egy gyűrűt, ahol kattint",
+ "MouseToolsMiddle": "Középső gomb",
+ "MouseToolsBack": "Vissza gomb",
+ "MouseToolsForward": "Előre gomb",
+ "MouseToolsNoAction": "Ahogy a Windows rendelkezik",
+ "MouseToolsHelp": "Kikapcsolva játékokban és teljes képernyőn. Az itt adott művelethez tartozó gomb többé nem ér el más alkalmazásokat. Magára a Dockhaven-re való kattintások nem változnak.",
+ "MouseToolsPowerToysFind": "Ki, mert a PowerToys Find My Mouse be van kapcsolva.",
+ "MouseToolsPowerToysHide": "Ki, mert a PowerToys CursorHide be van kapcsolva."
 }

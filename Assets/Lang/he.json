@@ -2173,5 +2173,18 @@
  "MenuSearchReading": "קורא תפריטים...",
  "MenuSearchGone": "לא ניתן להפעיל את הפקודה הזו כעת",
  "DesktopRevealSetting": "לחץ על הטפט כדי להציג את שולחן העבודה",
- "DesktopRevealHelp": "לחיצה אחת על טפט ריק מחליק את החלונות אל קצוות המסך. לחץ שוב או עבור לחלון והם יחזרו. Windows פועלים כמנהל מערכת, חלונות מסך מלא וחלונות כלים נשארים במקומם."
+ "DesktopRevealHelp": "לחיצה אחת על טפט ריק מחליק את החלונות אל קצוות המסך. לחץ שוב או עבור לחלון והם יחזרו. Windows פועלים כמנהל מערכת, חלונות מסך מלא וחלונות כלים נשארים במקומם.",
+ "MouseToolsShake": "נער את העכבר כדי למצוא את המצביע",
+ "MouseToolsCtrl": "הקש Ctrl פעמיים כדי למצוא את המצביע",
+ "MouseToolsFindHelp": "המצביע גדל לרגע, ואז חוזר לגודלו הרגיל.",
+ "MouseToolsHide": "הסתר את המצביע בזמן ההקלדה",
+ "MouseToolsHideHelp": "זה חוזר ברגע שהעכבר זז.",
+ "MouseToolsRings": "הראה טבעת היכן שאתה לוחץ",
+ "MouseToolsMiddle": "כפתור אמצעי",
+ "MouseToolsBack": "כפתור חזרה",
+ "MouseToolsForward": "כפתור קדימה",
+ "MouseToolsNoAction": "כמו שיש את זה בווינדוס",
+ "MouseToolsHelp": "כבוי במשחקים ובמסך מלא. כפתור שניתן לפעולה כאן כבר לא מגיע לאפליקציות אחרות. הקליקים על Dockhaven עצמו אינם משתנים.",
+ "MouseToolsPowerToysFind": "כבוי מכאן כי PowerToys Find My Mouse פועל.",
+ "MouseToolsPowerToysHide": "כבוי כאן כי PowerToys CursorHide פועל."
 }

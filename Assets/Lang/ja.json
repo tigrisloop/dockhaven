@@ -2147,5 +2147,18 @@
  "MenuSearchReading": "メニューを読んでいます…",
  "MenuSearchGone": "そのコマンドは現在実行できません",
  "DesktopRevealSetting": "壁紙をクリックするとデスクトップが表示されます",
- "DesktopRevealHelp": "空の壁紙を 1 回クリックすると、ウィンドウが画面の端までスライドします。もう一度クリックするか、ウィンドウに切り替えると、元に戻ります。 Windows は管理者として実行され、全画面ウィンドウとツール ウィンドウはそのまま残ります。"
+ "DesktopRevealHelp": "空の壁紙を 1 回クリックすると、ウィンドウが画面の端までスライドします。もう一度クリックするか、ウィンドウに切り替えると、元に戻ります。 Windows は管理者として実行され、全画面ウィンドウとツール ウィンドウはそのまま残ります。",
+ "MouseToolsShake": "マウスを振ってポインタを見つけます",
+ "MouseToolsCtrl": "Ctrl を 2 回押してポインタを見つけます",
+ "MouseToolsFindHelp": "ポインタは一瞬大きくなり、その後通常のサイズに戻ります。",
+ "MouseToolsHide": "入力中にポインタを非表示にする",
+ "MouseToolsHideHelp": "マウスを動かすとすぐに戻ります。",
+ "MouseToolsRings": "クリックした場所にリングを表示する",
+ "MouseToolsMiddle": "中ボタン",
+ "MouseToolsBack": "戻るボタン",
+ "MouseToolsForward": "進むボタン",
+ "MouseToolsNoAction": "Windows にあるように",
+ "MouseToolsHelp": "ゲームおよび全画面表示ではオフになります。ここでアクションが与えられたボタンは他のアプリに到達しなくなります。 Dockhaven のクリック自体は変化しません。",
+ "MouseToolsPowerToysFind": "PowerToys Find My Mouse がオンになっているため、ここではオフです。",
+ "MouseToolsPowerToysHide": "PowerToys CursorHide がオンになっているため、ここではオフになります。"
 }

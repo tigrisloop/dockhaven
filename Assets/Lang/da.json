@@ -2161,5 +2161,18 @@
  "MenuSearchReading": "Læser menuer...",
  "MenuSearchGone": "Den kommando kan ikke køres nu",
  "DesktopRevealSetting": "Klik på tapetet for at vise skrivebordet",
- "DesktopRevealHelp": "Et klik på tomt tapet skyder vinduerne til skærmens kanter. Klik igen, eller skift til et vindue, og de kommer tilbage. Windows kører som administrator, fuldskærmsvinduer og værktøjsvinduer bliver, hvor de er."
+ "DesktopRevealHelp": "Et klik på tomt tapet skyder vinduerne til skærmens kanter. Klik igen, eller skift til et vindue, og de kommer tilbage. Windows kører som administrator, fuldskærmsvinduer og værktøjsvinduer bliver, hvor de er.",
+ "MouseToolsShake": "Ryst musen for at finde markøren",
+ "MouseToolsCtrl": "Tryk to gange på Ctrl for at finde markøren",
+ "MouseToolsFindHelp": "Markøren vokser et øjeblik og vender derefter tilbage til sin sædvanlige størrelse.",
+ "MouseToolsHide": "Skjul markøren, mens du skriver",
+ "MouseToolsHideHelp": "Det kommer tilbage, så snart musen bevæger sig.",
+ "MouseToolsRings": "Vis en ring, hvor du klikker",
+ "MouseToolsMiddle": "Midterste knap",
+ "MouseToolsBack": "Tilbage knap",
+ "MouseToolsForward": "Frem-knap",
+ "MouseToolsNoAction": "Som Windows har det",
+ "MouseToolsHelp": "Slukket i spil og fuld skærm. En knap, der får en handling her, når ikke længere andre apps. Klik på selve Dockhaven ændres ikke.",
+ "MouseToolsPowerToysFind": "Sluk her, fordi PowerToys Find My Mouse er tændt.",
+ "MouseToolsPowerToysHide": "Slukket her, fordi PowerToys CursorHide er slået til."
 }

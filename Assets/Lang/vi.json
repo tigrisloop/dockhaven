@@ -2161,5 +2161,18 @@
  "MenuSearchReading": "Đọc thực đơn…",
  "MenuSearchGone": "Lệnh đó không thể chạy được bây giờ",
  "DesktopRevealSetting": "Bấm vào hình nền để hiển thị màn hình nền",
- "DesktopRevealHelp": "Một cú nhấp chuột vào hình nền trống sẽ trượt các cửa sổ ra các cạnh màn hình. Nhấp lại hoặc chuyển sang một cửa sổ và chúng quay lại. Windows chạy với tư cách quản trị viên, cửa sổ toàn màn hình và cửa sổ công cụ vẫn giữ nguyên."
+ "DesktopRevealHelp": "Một cú nhấp chuột vào hình nền trống sẽ trượt các cửa sổ ra các cạnh màn hình. Nhấp lại hoặc chuyển sang một cửa sổ và chúng quay lại. Windows chạy với tư cách quản trị viên, cửa sổ toàn màn hình và cửa sổ công cụ vẫn giữ nguyên.",
+ "MouseToolsShake": "Lắc chuột để tìm con trỏ",
+ "MouseToolsCtrl": "Nhấn Ctrl hai lần để tìm con trỏ",
+ "MouseToolsFindHelp": "Con trỏ lớn lên trong giây lát rồi trở về kích thước thông thường.",
+ "MouseToolsHide": "Ẩn con trỏ khi gõ",
+ "MouseToolsHideHelp": "Nó quay trở lại ngay khi chuột di chuyển.",
+ "MouseToolsRings": "Hiển thị một chiếc nhẫn nơi bạn nhấp vào",
+ "MouseToolsMiddle": "Nút giữa",
+ "MouseToolsBack": "Nút quay lại",
+ "MouseToolsForward": "Nút chuyển tiếp",
+ "MouseToolsNoAction": "Như Windows có nó",
+ "MouseToolsHelp": "Tắt trong trò chơi và toàn màn hình. Nút được thực hiện hành động ở đây không còn tiếp cận được các ứng dụng khác nữa. Bản thân các lần nhấp vào Dockhaven không thay đổi.",
+ "MouseToolsPowerToysFind": "Tắt ở đây vì PowerToys Find My Mouse đang bật.",
+ "MouseToolsPowerToysHide": "Tắt ở đây vì PowerToys CursorHide đang bật."
 }

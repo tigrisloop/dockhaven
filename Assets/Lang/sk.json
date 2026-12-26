@@ -2175,5 +2175,18 @@
  "MenuSearchReading": "Čítanie menu…",
  "MenuSearchGone": "Tento príkaz sa teraz nedá spustiť",
  "DesktopRevealSetting": "Kliknutím na tapetu zobrazíte pracovnú plochu",
- "DesktopRevealHelp": "Jedným kliknutím na prázdnu tapetu sa okná posunú k okrajom obrazovky. Kliknite znova alebo prepnite do okna a vrátia sa. Windows beží ako správca, okná na celú obrazovku a okná nástrojov zostanú tam, kde sú."
+ "DesktopRevealHelp": "Jedným kliknutím na prázdnu tapetu sa okná posunú k okrajom obrazovky. Kliknite znova alebo prepnite do okna a vrátia sa. Windows beží ako správca, okná na celú obrazovku a okná nástrojov zostanú tam, kde sú.",
+ "MouseToolsShake": "Potrasením myšou nájdite ukazovateľ",
+ "MouseToolsCtrl": "Dvakrát stlačte Ctrl, aby ste našli ukazovateľ",
+ "MouseToolsFindHelp": "Ukazovateľ chvíľu rastie a potom sa vráti do svojej obvyklej veľkosti.",
+ "MouseToolsHide": "Počas písania skryť ukazovateľ",
+ "MouseToolsHideHelp": "Vráti sa hneď, ako sa myš pohne.",
+ "MouseToolsRings": "Na mieste, kde kliknete, ukážte prsteň",
+ "MouseToolsMiddle": "Stredné tlačidlo",
+ "MouseToolsBack": "Tlačidlo Späť",
+ "MouseToolsForward": "Tlačidlo dopredu",
+ "MouseToolsNoAction": "Ako to má Windows",
+ "MouseToolsHelp": "Vypnuté v hrách a na celú obrazovku. Tlačidlo, ktoré tu vykonáte akciu, sa už nedostane do iných aplikácií. Kliknutia na samotný Dockhaven sa nezmenia.",
+ "MouseToolsPowerToysFind": "Vypnite, pretože je zapnutá funkcia PowerToys Find My Mouse.",
+ "MouseToolsPowerToysHide": "Tu vypnuté, pretože je zapnutá funkcia PowerToys CursorHide."
 }
