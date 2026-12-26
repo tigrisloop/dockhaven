@@ -55,6 +55,7 @@ internal static class WindowCommands
     /// <summary>Runs a command on a window from <see cref="Target"/>. On the interface thread, like the mover.</summary>
     internal static void Run(WindowCommandId id, nint window) => (_runner ??= new(new NativeWindows(), WindowMover.Shared, OpenWindows,
         handle => GetWindowLong(handle, -16 /* GWL_STYLE */), handle => ShowWindowAsync(handle, 7 /* SW_SHOWMINNOACTIVE */),
+        display => Math.Max(96, Displays.MonitorDpi(display, 0)), handle => GetWindow(handle, 4 /* GW_OWNER */),
         (key, count) => Ui.ShowHud("IconLayout", UiText.Format(key, count)))).Run(id, window);
 
     private static IReadOnlyList<nint> OpenWindows() => Application.Current is App app
@@ -78,6 +79,7 @@ internal static class WindowCommands
         windowClass is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "Windows.UI.Core.CoreWindow";
 
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool ShowWindowAsync(nint window, int command);
+    [DllImport("user32.dll")] private static extern nint GetWindow(nint window, uint relation);
     [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLong(nint window, int index);
     [DllImport("user32.dll", EntryPoint = "GetClassNameW", CharSet = CharSet.Unicode)]
     private static extern int GetClassName(nint window, StringBuilder name, int capacity);
@@ -122,7 +124,7 @@ internal static class WindowCommands
 /// Where a window was before the first command is kept here, in memory only: until it is restored, the window closes or Dockhaven ends.
 /// </summary>
 internal sealed class WindowCommandRunner(IWindowSystem windows, WindowMover mover, Func<IReadOnlyList<nint>> open,
-    Func<nint, int> style, Action<nint> minimize, Action<string, int> note)
+    Func<nint, int> style, Action<nint> minimize, Func<Display, uint> dpi, Func<nint, nint> owner, Action<string, int> note)
 {
     private const int ThickFrame = 0x00040000, MaximizeBox = 0x00010000, MinimizeBox = 0x00020000;
     /// <summary>No command touches these.</summary>
@@ -166,15 +168,25 @@ internal sealed class WindowCommandRunner(IWindowSystem windows, WindowMover mov
             if (windows.Rects(window) is not { } restored) return;
             own = restored.Frame;
         }
-        var target = next ? WindowCommands.Across(own, On(own, displays).Work, After(shown, displays).Work)
+        var there = next ? After(shown, displays) : shown;
+        var target = next ? WindowCommands.Across(own, On(own, displays).Work, there.Work)
             : id == WindowCommandId.Centre ? WindowCommands.Centred(own, shown.Work)
             : WindowCommands.Area(id, shown.Work);
         // A window of a fixed size is not stretched: it goes to the middle of the place, inside the work area.
         if (fixedSize && id != WindowCommandId.Centre)
-            target = WindowPlacement.Fit(new(target.X + (target.Width - own.Width) / 2, target.Y + (target.Height - own.Height) / 2,
-                own.Width, own.Height), next ? After(shown, displays).Work : shown.Work, center: false);
+        {
+            // On the next display Windows or the program sizes it for that display's scaling: that size is asked for.
+            var scale = next ? (double)dpi(there) / dpi(On(own, displays)) : 1;
+            var (width, height) = ((int)Math.Round(own.Width * scale), (int)Math.Round(own.Height * scale));
+            target = WindowPlacement.Fit(new(target.X + (target.Width - width) / 2, target.Y + (target.Height - height) / 2,
+                width, height), there.Work, center: false);
+        }
         var result = mover.Move(window, target, MoveSource.User);
-        if (next && maximized && windows.Place(window) is { } there) windows.PutBack(window, there with { Maximized = true });
+        // A program keeps its smallest size when the share is smaller: it is then moved back inside the work area.
+        if (result == MoveResult.Failed && windows.Rects(window) is { } kept
+            && WindowPlacement.Fit(kept.Frame, there.Work, center: false) is var inside && inside != kept.Frame)
+            mover.Move(window, inside, MoveSource.User);
+        if (next && maximized && windows.Place(window) is { } moved) windows.PutBack(window, moved with { Maximized = true });
         if (result == MoveResult.Failed && windows.Place(window) == before) note("WindowCommands_CannotMove", 0);
         Remember(window, known, before, rects.Frame);
     }
@@ -184,7 +196,10 @@ internal sealed class WindowCommandRunner(IWindowSystem windows, WindowMover mov
         var found = _moved.Remove(known, out var run);
         if (found && run.Before.Maximized)
         {
-            if (!maximized) windows.PutBack(window, run.Before);
+            if (windows.Place(window) is { } here && Same(here, run.Before)) return;
+            // Windows leaves a maximized window on the display it is on, so it is restored first.
+            if (maximized) windows.Unmaximize(window);
+            windows.PutBack(window, run.Before);
             return;
         }
         if (!found && !maximized) { note("WindowCommands_NothingToRestore", 0); return; }
@@ -199,7 +214,7 @@ internal sealed class WindowCommandRunner(IWindowSystem windows, WindowMover mov
 
     private void MaximizeAll(nint front)
     {
-        Each(except: 0, LeftAlone | WindowTraits.Maximized, MaximizeBox, (window, known) =>
+        Each(except: [], LeftAlone | WindowTraits.Maximized, MaximizeBox, (window, known) =>
         {
             if (windows.Place(window) is { } before && windows.Rects(window) is { } rects
                 && windows.PutBack(window, before with { Maximized = true }))
@@ -210,18 +225,21 @@ internal sealed class WindowCommandRunner(IWindowSystem windows, WindowMover mov
 
     private void MinimizeOthers(nint front)
     {
-        Each(except: front, LeftAlone, MinimizeBox, (window, _) => minimize(window));
+        // Minimizing an owner takes its windows along, the one in front among them.
+        HashSet<nint> kept = [front];
+        for (var above = owner(front); above != 0 && kept.Add(above); above = owner(above)) { }
+        Each(kept, LeftAlone, MinimizeBox, (window, _) => minimize(window));
         windows.Activate(front);
     }
 
     /// <summary>Every open window of another program that a command for all of them may touch. The elevated ones are told about once.</summary>
-    private void Each(nint except, WindowTraits skip, int button, Action<nint, WindowId> act)
+    private void Each(HashSet<nint> except, WindowTraits skip, int button, Action<nint, WindowId> act)
     {
         var elevated = 0;
         var since = Environment.TickCount64;
         foreach (var window in open())
         {
-            if (window == except || windows.Identify(window) is not { } known) continue;
+            if (except.Contains(window) || windows.Identify(window) is not { } known) continue;
             var traits = windows.Traits(window);
             if ((traits & skip) != 0) continue;
             if (traits.HasFlag(WindowTraits.Elevated)) elevated++;

@@ -460,9 +460,12 @@ public sealed class NativeWindowTracker : IDisposable
     {
         var window = own(foreground) ? behindKeys : foreground;
         if (window == 0 || own(window)) return 0;
+        var top = GetAncestor(window, GaRoot);
+        // A window with a taskbar button of its own is meant itself, also when another window owns it.
+        if (top != 0 && ((long)(uint)ReadWindowStyle(top, GwlExStyle) & WsExAppWindow) != 0) return top;
         var root = GetAncestor(window, GaRootOwner);
         // A program whose hidden main window owns its screens: the screen itself, not the hidden window.
-        if (root != 0 && !IsWindowVisible(root)) root = GetAncestor(window, GaRoot);
+        if (root != 0 && !IsWindowVisible(root)) root = top;
         return root != 0 ? root : window;
     }
 

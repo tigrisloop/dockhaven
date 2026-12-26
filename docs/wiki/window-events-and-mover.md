@@ -75,6 +75,15 @@ one in memory only (until Restore, until the window closes or Dockhaven ends; a 
 full-screen and hung windows are left alone with a note; a window without a sizing border is moved but not stretched. The target is
 `WindowCommands.Target(windowBehindKeys)`, asked before anything of Dockhaven's comes to the front: never the desktop or the taskbar.
 
+**Traps of window commands.**
+- A program with a smallest size takes the place but not the size: after a failed move the frame it kept is moved back inside the
+  work area.
+- A window without a sizing border goes to the next display in that display's scaling (its size times the two DPIs): the size from
+  before would be forced back on it by the mover's second try, with the content drawn for the other scaling.
+- Windows leaves a maximized window on its display whatever place it is given. Restore it first, then put it back.
+- Minimizing a window takes the windows it owns along. "Minimize others" passes over every owner of the target, asked one by one
+  (`GW_OWNER`): `GA_ROOTOWNER` names an owner for popup windows only, not for an owned form.
+
 ## Dockhaven's own windows stay up (MinimizeGuard)
 
 `Services/MinimizeGuard.cs`: a surface that must not stay minimized calls `MinimizeGuard.Watch(this, putBack)` in its constructor. It

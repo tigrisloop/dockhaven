@@ -33,6 +33,7 @@ public sealed class WindowMoverTests : IDisposable
             internal Func<Int32Rect, Int32Rect> Takes = asked => asked;
             internal Action? BeforeMove;
             internal Int32Rect? Normal; // the restore rectangle, when it is not the window's own
+            internal bool PutBackOntoMaximized; // asked to maximize a window that is maximized already
             internal int TakesMilliseconds;
         }
 
@@ -73,6 +74,7 @@ public sealed class WindowMoverTests : IDisposable
             var w = All[window];
             Now += w.TakesMilliseconds;
             if (w.Refuses) return false;
+            w.PutBackOntoMaximized |= place.Maximized && w.Traits.HasFlag(WindowTraits.Maximized);
             w.Bounds = place.Bounds;
             // Windows activates a window it maximizes.
             if (place.Maximized) { w.Traits |= WindowTraits.Maximized; Front = window; }

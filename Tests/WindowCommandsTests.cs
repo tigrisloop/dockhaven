@@ -5,6 +5,7 @@ using Xunit;
 
 namespace Dockhaven.Tests;
 
+[Collection("UiText")]
 public sealed class WindowCommandsTests
 {
     private static Int32Rect R(int x, int y, int width, int height) => new(x, y, width, height);
@@ -70,13 +71,16 @@ public sealed class WindowCommandsTests
     {
         internal readonly WindowMoverTests.FakeWindows Windows = new();
         internal readonly Dictionary<nint, int> Styles = [];
+        internal readonly Dictionary<nint, uint> Dpi = [];          // by display handle
+        internal readonly Dictionary<nint, nint> Owners = [];
         internal readonly List<nint> Open = [1, 2], Minimized = [];
         internal readonly List<(string Key, int Count)> Notes = [];
         internal readonly WindowCommandRunner Run;
         private readonly string _folder = Directory.CreateTempSubdirectory("dh-commands-").FullName;
 
         internal Desk() => Run = new(Windows, new WindowMover(Windows, Path.Combine(_folder, "window-places.txt")),
-            () => Open, window => Styles.GetValueOrDefault(window, Sizable), Minimized.Add, (key, count) => Notes.Add((key, count)));
+            () => Open, window => Styles.GetValueOrDefault(window, Sizable), Minimized.Add, display => Dpi.GetValueOrDefault(display.Handle, 96u),
+            window => Owners.GetValueOrDefault(window), (key, count) => Notes.Add((key, count)));
 
         internal Int32Rect At(nint window) => Windows[window].Bounds;
         internal void Do(WindowCommandId id, nint window = 1) => Run.Run(id, window);
@@ -220,6 +224,107 @@ public sealed class WindowCommandsTests
         Assert.True(desk.Windows[1].Traits.HasFlag(WindowTraits.Maximized));
         Assert.Equal(R(1920, 0, 1280, 695), desk.At(1)); // the fake keeps the restore rectangle it was maximized from
     }
+
+    [Fact]
+    public void RestoreBringsAMaximizedWindowBackFromTheNextDisplay()
+    {
+        using var desk = new Desk();
+        desk.Windows.Displays = [WindowMoverTests.FakeWindows.Primary, Second];
+        desk.Windows[1].Traits = WindowTraits.Maximized;
+        desk.Windows[1].Bounds = Work;
+        desk.Windows[1].Normal = R(0, 0, 960, 520);
+        desk.Do(WindowCommandId.NextDisplay);
+
+        desk.Do(WindowCommandId.Restore);
+
+        Assert.True(desk.Windows[1].Traits.HasFlag(WindowTraits.Maximized));
+        Assert.Equal(Work, desk.At(1));
+        // Windows leaves a maximized window on its display, whatever place it is given: it is restored first.
+        Assert.False(desk.Windows[1].PutBackOntoMaximized);
+        Assert.Empty(desk.Notes);
+    }
+
+    // ---- A program that chooses its own size ----
+
+    [Fact]
+    public void AWindowThatKeepsItsSmallestSizeStaysInsideTheWorkArea()
+    {
+        using var desk = new Desk();
+        desk.Windows[1].Takes = asked => new(asked.X, asked.Y, Math.Max(asked.Width, 940), asked.Height);
+
+        desk.Do(WindowCommandId.LastThird);
+        Assert.Equal(R(980, 0, 940, 1040), desk.At(1));
+
+        // On a smaller display beside it, inside that display's work area.
+        desk.Windows.Displays = [WindowMoverTests.FakeWindows.Primary, new(101, "B", R(1920, 0, 1280, 700), false)];
+        desk.Do(WindowCommandId.NextDisplay);
+        Assert.Equal(R(2260, 0, 940, 700), desk.At(1));
+        Assert.Empty(desk.Notes);
+    }
+
+    [Fact]
+    public void AFixedSizeWindowIsAskedForItsSizeAtTheNextDisplaysScaling()
+    {
+        using var desk = new Desk();
+        desk.Windows.Displays = [WindowMoverTests.FakeWindows.Primary, Second];
+        desk.Dpi[Second.Handle] = 144;
+        desk.Styles[1] = 0;
+        desk.Windows[1].Bounds = R(100, 100, 400, 300);
+
+        desk.Do(WindowCommandId.NextDisplay);
+        Assert.Equal(R(2020, 110, 600, 450), desk.At(1));
+
+        desk.Do(WindowCommandId.NextDisplay); // and back to 100 percent
+        Assert.Equal((400, 300), (desk.At(1).Width, desk.At(1).Height));
+        Assert.True(desk.At(1).X is >= 0 and < 1920 - 400);
+    }
+
+    // ---- A window owned by another one ----
+
+    [Fact]
+    public void MinimizeOthersLeavesTheOwnersOfTheWindowInFront()
+    {
+        using var desk = new Desk();
+        desk.Windows.All[3] = new();
+        desk.Windows.All[4] = new();
+        desk.Open.AddRange([3, 4]);
+        // Minimizing 3 or 4 would take window 1 with it: 3 owns it, and 4 owns 3.
+        desk.Owners[1] = 3;
+        desk.Owners[3] = 4;
+
+        desk.Do(WindowCommandId.MinimizeOthers, 1);
+
+        Assert.Equal([2], desk.Minimized);
+    }
+
+    [Fact]
+    public void AnOwnedWindowWithATaskbarButtonIsTheTargetItself() => Sta.Run(() =>
+    {
+        using var main = new MenuTarget(visible: true);
+        // Both hidden, so nothing appears on the taskbar of this PC.
+        nint button = 0, plain = 0;
+        main.Do(() =>
+        {
+            const int popup = unchecked((int)0x80C00000), noActivate = 0x08000000, appWindow = 0x40000;
+            button = CreateWindowEx(noActivate | appWindow, "STATIC", "second", popup, -30000, -30000, 200, 100, main.Handle, 0, 0, 0);
+            plain = CreateWindowEx(noActivate, "STATIC", "dialog", popup, -30000, -30000, 200, 100, main.Handle, 0, 0, 0);
+        });
+
+        Assert.Equal(button, WindowCommands.Target(0, _ => NativeWindowTracker.CommandTarget(button, 0, _ => false)));
+        Assert.Equal(main.Handle, NativeWindowTracker.CommandTarget(plain, 0, _ => false));
+        // An owned window that is no popup is its own "root owner" to Windows: what owns it is asked one by one (GW_OWNER).
+        nint form = 0;
+        main.Do(() => form = CreateWindowEx(0x08000000, "STATIC", "form", 0x00CF0000, -30000, -30000, 200, 100, main.Handle, 0, 0, 0));
+        Assert.Equal((form, main.Handle), (GetAncestor(form, 3 /* GA_ROOTOWNER */), GetWindow(form, 4 /* GW_OWNER */)));
+        // It has no menu, and its owner's menu is not meant.
+        Assert.Equal(["MenuSearchNone"], new MenuSource(button).Find(">sav", default).Cast<MenuNote>().Select(row => row.Key));
+    });
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern nint GetAncestor(nint window, uint flags);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern nint GetWindow(nint window, uint relation);
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "CreateWindowExW", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern nint CreateWindowEx(int extended, string type, string text, int style, int x, int y, int width, int height,
+        nint parent, nint menu, nint instance, nint state);
 
     [Fact]
     public void WithOneDisplayThereIsNoNextOne()
