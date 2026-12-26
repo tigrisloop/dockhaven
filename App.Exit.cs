@@ -73,6 +73,7 @@ public partial class App
 
     internal void LogExit(int exitCode)
     {
+        BatteryReport.EndReading(); // a battery report holds serial numbers: it must not stay in the temporary folder
         var (why, askedBy, restart) = _closeCause ?? ("no reason was recorded", "unknown", "no");
         Exits?.Closing($"{why} (exit code {exitCode})", askedBy, restart);
     }

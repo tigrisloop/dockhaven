@@ -28,6 +28,12 @@ internal static class BatteryReport
 {
     private const string FilePrefix = "Dockhaven-battery-";
 
+    // Quitting ends the reports that are being read and waits until their files are gone.
+    private static CancellationTokenSource _quit = new();
+    private static int _reading;
+
+    private static string TempFolder => Path.GetTempPath().TrimEnd(Path.DirectorySeparatorChar);
+
     /// <summary>Null when the text is not a report with a battery in it.</summary>
     internal static BatteryHealth? Parse(string xml)
     {
@@ -97,31 +103,48 @@ internal static class BatteryReport
 
     /// <summary>
     /// Asks Windows for a report into <paramref name="folder"/> (the temporary folder), reads it and deletes it. Null when
-    /// Windows gave none. <paramref name="run"/> is replaced by the tests.
+    /// Windows gave none. <paramref name="cancel"/> ends the program and deletes its file. <paramref name="run"/> is replaced by
+    /// the tests.
     /// </summary>
-    internal static async Task<BatteryHealth?> ReadAsync(string? folder = null, Func<ProcessStartInfo, CancellationToken, Task<int>>? run = null, TimeSpan? limit = null)
+    internal static async Task<BatteryHealth?> ReadAsync(string? folder = null, Func<ProcessStartInfo, CancellationToken, Task<int>>? run = null,
+        TimeSpan? limit = null, CancellationToken cancel = default)
     {
-        folder ??= Path.GetTempPath().TrimEnd(Path.DirectorySeparatorChar);
+        folder ??= TempFolder;
         DeleteLeftOvers(folder);
         var file = Path.Combine(folder, $"{FilePrefix}{Guid.NewGuid():N}.xml");
         var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "powercfg.exe")) { CreateNoWindow = true, UseShellExecute = false };
         foreach (var arg in new[] { "/batteryreport", "/output", file, "/xml" }) start.ArgumentList.Add(arg);
         if (!ShortcutPolicy.Allowed(start.FileName)) return null;
-        using var timeout = new CancellationTokenSource(limit ?? TimeSpan.FromSeconds(30));
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancel, _quit.Token);
+        stop.CancelAfter(limit ?? TimeSpan.FromSeconds(30));
+        Interlocked.Increment(ref _reading);
         try
         {
-            if (await (run ?? RunAsync)(start, timeout.Token).ConfigureAwait(false) != 0 || !File.Exists(file)) return null;
-            return Parse(await File.ReadAllTextAsync(file, timeout.Token).ConfigureAwait(false));
+            stop.Token.ThrowIfCancellationRequested(); // left before it started
+            if (await (run ?? RunAsync)(start, stop.Token).ConfigureAwait(false) != 0 || !File.Exists(file)) return null;
+            return Parse(await File.ReadAllTextAsync(file, stop.Token).ConfigureAwait(false));
         }
+        catch (OperationCanceledException) when (cancel.IsCancellationRequested) { return null; } // the person left: not a failure
         catch (Exception ex) when (ex is OperationCanceledException or IOException or UnauthorizedAccessException or Win32Exception or InvalidOperationException)
         {
             AppLog.Write($"Battery report failed: {ex.GetType().Name}");
             return null;
         }
-        finally { Delete(file); }
+        finally
+        {
+            Delete(file);
+            Interlocked.Decrement(ref _reading);
+        }
     }
 
-    /// <summary>Starts the program and waits; when the time is up it is stopped before this returns, so its file can be deleted.</summary>
+    /// <summary>For quitting: ends every report that is being read and gives it about a second to delete its file.</summary>
+    internal static void EndReading()
+    {
+        Interlocked.Exchange(ref _quit, new()).Cancel();
+        SpinWait.SpinUntil(() => Volatile.Read(ref _reading) == 0, TimeSpan.FromSeconds(1));
+    }
+
+    /// <summary>Starts the program and waits; when it is cancelled it is stopped before this returns, so its file can be deleted.</summary>
     internal static async Task<int> RunAsync(ProcessStartInfo start, CancellationToken token)
     {
         using var process = Process.Start(start) ?? throw new InvalidOperationException("powercfg did not start.");
@@ -140,8 +163,9 @@ internal static class BatteryReport
     }
 
     /// <summary>A report that stayed behind because Dockhaven ended while Windows was writing it.</summary>
-    private static void DeleteLeftOvers(string folder)
+    internal static void DeleteLeftOvers(string? folder = null)
     {
+        folder ??= TempFolder;
         try
         {
             foreach (var old in Directory.EnumerateFiles(folder, FilePrefix + "*.xml"))

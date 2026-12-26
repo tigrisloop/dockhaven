@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -26,10 +27,19 @@ public sealed class BatteryWidget : DockWidget
     private string _last = "";
     // The card shows the health view, not the charge: the half-minute refresh leaves it alone.
     private bool _health;
-    private int _healthRun;
+    // The report being read for this card: cancelling it ends powercfg and deletes its file.
+    private CancellationTokenSource? _healthRead;
+    private Button? _healthButton;
+    private readonly Func<BatteryStatus.State?> _readState;
+    private readonly string? _reportFolder;
+    private readonly Func<ProcessStartInfo, CancellationToken, Task<int>>? _run;
 
-    public BatteryWidget()
+    public BatteryWidget() : this(BatteryStatus.Read) { }
+
+    /// <summary>The tests give their own battery, report folder (null: the temporary folder) and powercfg.</summary>
+    internal BatteryWidget(Func<BatteryStatus.State?> readState, string? reportFolder = null, Func<ProcessStartInfo, CancellationToken, Task<int>>? run = null)
     {
+        (_readState, _reportFolder, _run) = (readState, reportFolder, run);
         _ring = new RingGauge { Width = 34, Height = 34, Thickness = 3.5, TrackBrush = Ui.Solid("#47808080"), Stroke = Green };
         _percent = Ui.Text("", 11.5, FontWeights.Bold);
         _percent.HorizontalAlignment = HorizontalAlignment.Center;
@@ -45,11 +55,24 @@ public sealed class BatteryWidget : DockWidget
         face.Children.Add(inside);
         _tile = Ui.Tile(face, (_, _) => TogglePopup(), horizontalPadding: 0);
         _popup = new WidgetPopup(_tile);
+        _popup.Closed += (_, _) => CancelHealth();
         _tile.SetResourceReference(FrameworkElement.WidthProperty, "WidgetTileHeight");
         _tile.Visibility = Visibility.Collapsed;
         _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(30) };
         _timer.Tick += (_, _) => Update();
-        UiText.Current.PropertyChanged += (_, _) => { _last = ""; Update(); };
+        UiText.Current.PropertyChanged += OnLanguageChanged;
+    }
+
+    private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        _last = "";
+        Update();
+    }
+
+    public override void Dispose()
+    {
+        UiText.Current.PropertyChanged -= OnLanguageChanged; // the language object outlives every widget
+        base.Dispose();
     }
 
     public override string Id => WidgetIds.Battery;
@@ -66,6 +89,7 @@ public sealed class BatteryWidget : DockWidget
     public override void Stop()
     {
         _timer.Stop();
+        CancelHealth();
         _popup.Close();
     }
 
@@ -82,7 +106,7 @@ public sealed class BatteryWidget : DockWidget
 
     private void Update()
     {
-        var state = _state = BatteryStatus.Read();
+        var state = _state = _readState();
         var signature = state is null ? "none" : $"{state.Percent}{state.Charging}{state.OnAc}{state.Remaining?.TotalMinutes:0}";
         if (signature == _last) return;
         _last = signature;
@@ -107,19 +131,25 @@ public sealed class BatteryWidget : DockWidget
 
     private void TogglePopup()
     {
-        if (!_popup.IsOpen)
-        {
-            _health = false;
-            _last = "";
-            Update();
-            BuildPopup();
-        }
+        if (!_popup.IsOpen) PrepareCard();
         _popup.Toggle();
+    }
+
+    /// <summary>What happens before the card opens.</summary>
+    internal void PrepareCard()
+    {
+        _health = false;
+        _last = "";
+        Update();
+        BuildPopup();
+        // A report left behind by a crash; off the UI thread, and only when the card is used.
+        _ = Task.Run(() => BatteryReport.DeleteLeftOvers(_reportFolder));
     }
 
     /// <summary>The battery's card: a large ring, where the power comes from, the time left and a way to the settings.</summary>
     private void BuildPopup()
     {
+        _healthButton = null;
         var root = new StackPanel();
         var header = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
         var close = Ui.IconButton(Ui.Icon("IconClose", 12, brushKey: "TextSecondary"), (_, _) => _popup.Close(), UiText.Get("Close"));
@@ -185,7 +215,8 @@ public sealed class BatteryWidget : DockWidget
         };
         var health = new Button { Content = UiText.Get("BatteryHealthTitle"), HorizontalAlignment = HorizontalAlignment.Left };
         health.SetResourceReference(FrameworkElement.StyleProperty, "WidgetPillButton");
-        health.Click += (_, _) => ShowHealth();
+        health.Click += (_, _) => ShowHealth(health);
+        _healthButton = health;
         var buttons = new WrapPanel();
         settings.Margin = new Thickness(0, 0, 8, 0);
         buttons.Children.Add(settings);
@@ -195,27 +226,52 @@ public sealed class BatteryWidget : DockWidget
     }
 
     /// <summary>Turns the card into the health view; the report is asked for now and only now.</summary>
-    private async void ShowHealth()
+    private async void ShowHealth(Button pressed)
     {
+        CancelHealth();
+        var read = _healthRead = new CancellationTokenSource();
         _health = true;
-        var run = ++_healthRun;
+        var focused = pressed.IsKeyboardFocused;
         var status = BatteryHealthView.Wrapped("", 12, "TextSecondary");
-        SetHealth(status);
+        var (back, body) = SetHealth(status);
+        if (focused) FocusLater(back);
         ScreenReader.Announce(status, UiText.Get("BatteryHealthReading"), polite: true);
-        var report = await BatteryReport.ReadAsync();
+        // On a pool thread: listing the temporary folder and starting a program can take a while.
+        var report = await Task.Run(() => BatteryReport.ReadAsync(_reportFolder, _run, cancel: read.Token));
         // Closed, left or asked again while Windows was writing.
-        if (run != _healthRun || !_health || !_popup.IsOpen) return;
-        if (report is null) ScreenReader.Announce(status, UiText.Get("BatteryHealthFailed"), polite: true);
-        else SetHealth(BatteryHealthView.Build(report));
+        if (_healthRead != read) return;
+        if (report is null)
+        {
+            ScreenReader.Announce(status, UiText.Get("BatteryHealthFailed"), polite: true);
+            return;
+        }
+        body.Content = BatteryHealthView.Build(report);
+        // The line stays in the card, out of sight, so that a screen reader hears that the result is there.
+        status.Height = 1;
+        status.Opacity = 0;
+        ScreenReader.Announce(status, BatteryHealthView.Summary(report), polite: true);
     }
 
-    private void SetHealth(FrameworkElement body)
+    private void CancelHealth()
+    {
+        _healthRead?.Cancel();
+        _healthRead = null;
+    }
+
+    /// <summary>After the new content is in the card's window; before that it cannot take the focus.</summary>
+    private static void FocusLater(Button button) => button.Dispatcher.BeginInvoke(() => button.Focus(), DispatcherPriority.Input);
+
+    /// <summary>The health view's header over <paramref name="status"/>; the report goes into the scroll area under it.</summary>
+    private (Button Back, ScrollViewer Body) SetHealth(TextBlock status)
     {
         var header = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
-        var back = Ui.IconButton(Ui.Icon("IconChevronLeft", 12, brushKey: "TextSecondary"), (_, _) =>
+        var back = Ui.IconButton(Ui.Icon("IconChevronLeft", 12, brushKey: "TextSecondary"), (sender, _) =>
         {
+            var focused = ((Button)sender).IsKeyboardFocused;
+            CancelHealth();
             _health = false;
             BuildPopup();
+            if (focused && _healthButton is { } health) FocusLater(health);
         }, UiText.Get("FolderBack"));
         back.Margin = new Thickness(0, 0, 6, 0);
         var close = Ui.IconButton(Ui.Icon("IconClose", 12, brushKey: "TextSecondary"), (_, _) => _popup.Close(), UiText.Get("Close"));
@@ -226,7 +282,10 @@ public sealed class BatteryWidget : DockWidget
         header.Children.Add(Ui.Text(UiText.Get("BatteryHealthTitle"), 14, FontWeights.SemiBold));
         var root = new StackPanel();
         root.Children.Add(header);
-        root.Children.Add(new ScrollViewer { Content = body, MaxHeight = 420, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        root.Children.Add(status);
+        var body = new ScrollViewer { MaxHeight = 420, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        root.Children.Add(body);
         _popup.SetContent(root, 300);
+        return (back, body);
     }
 }

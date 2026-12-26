@@ -19,7 +19,7 @@ internal static class BatteryHealthView
             var battery = health.Batteries[i];
             if (health.Batteries.Count > 1) root.Children.Add(Heading(UiText.Format("BatteryHealthNumber", i + 1)));
             var none = UiText.Get("BatteryHealthNotReported");
-            root.Children.Add(Row(UiText.Get("BatteryHealthWear"), battery.Wear is { } wear ? UiText.Percent(wear) : none));
+            root.Children.Add(Row(UiText.Get("BatteryHealthWear"), Wear(battery)));
             root.Children.Add(Row(UiText.Get("BatteryHealthCycles"), battery.Cycles?.ToString(CultureInfo.InvariantCulture) ?? none));
             // A battery that reports shares has no watt-hours to show.
             if (battery.Relative) continue;
@@ -36,6 +36,13 @@ internal static class BatteryHealthView
         root.Children.Add(tip);
         return root;
     }
+
+    /// <summary>What a screen reader is told when the report is there: the title and the wear of each battery.</summary>
+    internal static string Summary(BatteryHealth health) =>
+        $"{UiText.Get("BatteryHealthTitle")}. {UiText.Get("BatteryHealthWear")}: {string.Join(", ", health.Batteries.Select(Wear))}";
+
+    private static string Wear(BatteryCell battery) =>
+        battery.Wear is { } wear ? UiText.Percent(wear) : UiText.Get("BatteryHealthNotReported");
 
     /// <summary>The newest months first, each with its share of the capacity the battery had when new.</summary>
     private static void AddHistory(StackPanel root, BatteryHealth health)

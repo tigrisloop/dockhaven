@@ -6,7 +6,11 @@
 
 **Invariants.**
 - `powercfg /batteryreport /output <temporary file> /xml` runs only when the view is opened: hidden, through `ShortcutPolicy.Allowed`, stopped after 30 seconds.
-- The report holds the computer name and serial numbers. It is deleted right after reading; one left behind by a dock that ended mid-run is deleted at the next opening. Neither is kept in memory beyond the parse.
+- The report holds the computer name and serial numbers. It is deleted right after reading; neither is kept in memory beyond the parse.
+- Back, closing the card, stopping the widget and a new run cancel the running one: powercfg is ended and the file deleted. Quitting (`App.LogExit`, so update restarts too) does the same and waits at most about a second.
+- A report left behind by a crash is deleted in the background the next time the battery card is opened, once it is five minutes old. Nothing is added to the start.
+- The report is read on a pool thread; only the result comes back to the UI thread.
+- When the report arrives only the scroll area changes: header and Back stay, a line that is out of sight says the title and wear level, and keyboard focus goes to Back (and back to the button on return) when the pressed button had it.
 - The format is not documented. Fields are read as attribute or child element, by name without namespace; anything missing says "not reported". Zero counts as missing.
 - No battery, no tile: desktops never see the view.
 
