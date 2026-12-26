@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using Dockhaven.Services;
 using Xunit;
@@ -6,7 +7,7 @@ namespace Dockhaven.Tests;
 
 public sealed class WindowSlideBackTargetTests
 {
-    private const int Caption = 0x00C00000, Sizing = 0x00040000, Popup = unchecked((int)0x80000000), Tool = 0x80, NoActivate = 0x08000000;
+    private const int Caption = 0x00C00000, Sizing = 0x00040000, Popup = unchecked((int)0x80000000), Tool = 0x80, NoActivate = 0x08000000, Child = 0x40000000;
 
     /// <summary>One display with a 40 px bar (or a dock) at the bottom.</summary>
     private static readonly (Int32Rect Display, Int32Rect Work)[] One = [(new(0, 0, 1920, 1080), new(0, 0, 1920, 1040))];
@@ -84,6 +85,10 @@ public sealed class WindowSlideBackTargetTests
         Assert.Null(Target(Window(-300, 200) with { Style = style, ExStyle = exStyle }));
 
     [Fact]
+    public void AWindowInsideAnotherWindowIsLeftAlone() =>
+        Assert.Null(Target(Window(-300, 200) with { Style = Caption | Sizing | Child }));
+
+    [Fact]
     public void AWindowThatNoDisplayShowsIsLeftAlone() => Assert.Null(Target(Window(-2000, 200)));
 
     [Fact]
@@ -96,4 +101,292 @@ public sealed class WindowSlideBackTargetTests
     [Fact]
     public void AWindowGoesIntoTheWorkAreaOfItsOwnDisplay() =>
         Assert.Equal(new Int32Rect(2500, 60, 800, 500), Target(Window(2500, 10), Two));
+}
+
+/// <summary>What it listens to, when it moves and when it gives up, on made-up windows, events and time.</summary>
+public sealed class WindowSlideBackTests : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "dh-slide-" + Guid.NewGuid().ToString("N"));
+    private readonly WindowMoverTests.FakeWindows _windows = new();
+    private readonly Pc _pc = new();
+    private readonly Clock _clock = new();
+    private readonly Dictionary<nint, (uint Kind, WindowEvents.Callback Callback)> _hooks = [];
+    private readonly WindowMover _mover;
+    private readonly WindowSlideBack _slide;
+    private nint _nextHook;
+    private string Journal => Path.Combine(_folder, "window-places.txt");
+
+    /// <summary>Partly under the bar of the only display, and where it belongs.</summary>
+    private static readonly Int32Rect Under = new(100, 700, 800, 500), Inside = new(100, 540, 800, 500);
+
+    public WindowSlideBackTests()
+    {
+        Directory.CreateDirectory(_folder);
+        var events = new WindowEvents((first, _, callback, _) => { _hooks[++_nextHook] = (first, callback); return _nextHook; },
+            hook => _hooks.Remove(hook), window => window);
+        _mover = new(_windows, Journal, () => _clock.Now);
+        _slide = new(_pc, _windows, _mover, events, _clock.Later, () => _clock.Now);
+        _windows[1].Bounds = Under;
+    }
+
+    public void Dispose()
+    {
+        _slide.Dispose();
+        Directory.Delete(_folder, true);
+    }
+
+    private sealed class Pc : ISlideBackPc
+    {
+        internal int Style = 0x00C40000; // a title bar and a sizing border
+        internal readonly HashSet<nint> SnappedWindows = [];
+        internal readonly List<nint> Visible = [];
+        public (int Style, int ExStyle) Styles(nint window) => (Style, 0);
+        public bool Snapped(nint window) => SnappedWindows.Contains(window);
+        public IReadOnlyList<(Int32Rect Display, Int32Rect Work)> Screens() => [(new(0, 0, 1920, 1080), new(0, 0, 1920, 1040))];
+        public IEnumerable<nint> Shown() => Visible;
+        public bool Busy { get; set; }
+        public bool Animate { get; set; } = true;
+    }
+
+    /// <summary>One-shot timers that run when the test lets time pass.</summary>
+    private sealed class Clock
+    {
+        internal long Now;
+        internal readonly List<Timer> Waiting = [];
+
+        internal sealed class Timer(Clock clock, long due, Action action) : IDisposable
+        {
+            internal long Due => due;
+            internal Action Action => action;
+            public void Dispose() => clock.Waiting.Remove(this);
+        }
+
+        internal IDisposable Later(TimeSpan delay, Action action)
+        {
+            var timer = new Timer(this, Now + (long)delay.TotalMilliseconds, action);
+            Waiting.Add(timer);
+            return timer;
+        }
+
+        internal void Run(long milliseconds)
+        {
+            var end = Now + milliseconds;
+            while (Waiting.Where(timer => timer.Due <= end).MinBy(timer => timer.Due) is { } next)
+            {
+                Waiting.Remove(next);
+                Now = next.Due;
+                next.Action();
+            }
+            Now = end;
+        }
+    }
+
+    private void Send(uint kind, nint window)
+    {
+        foreach (var (hook, set) in _hooks.ToArray())
+            if (set.Kind == kind) set.Callback(hook, kind, window, 0, 0, 0, 0);
+    }
+
+    private void Drop(nint window = 1) => Send(WindowEvents.MoveSizeEnd, window);
+    private void Show(nint window = 1) => Send(WindowEvents.Show, window);
+    private Int32Rect At(nint window = 1) => _windows[window].Bounds;
+
+    [Fact]
+    public void WhenItIsOffNothingListensOrWaits()
+    {
+        Assert.Empty(_hooks);
+        _slide.Start();
+        _slide.Start();
+        Assert.Equal(2, _hooks.Count);
+        Assert.Empty(_clock.Waiting);
+        Drop();
+        _slide.Stop();
+        Assert.Empty(_hooks);
+        Assert.Empty(_clock.Waiting);
+        _clock.Run(5000);
+        Assert.Equal(Under, At());
+    }
+
+    [Fact]
+    public void ADroppedWindowSlidesBackInAboutAFifthOfASecond()
+    {
+        var seen = new List<(long At, int Y)>();
+        _windows[1].BeforeMove = () => seen.Add((_clock.Now, At().Y));
+        _slide.Start();
+        Drop();
+        _clock.Run(5000);
+
+        Assert.Equal(Inside, At());
+        Assert.InRange(seen.Count, 5, 20);
+        Assert.Equal(seen.Select(step => step.Y).OrderDescending(), seen.Select(step => step.Y)); // one way only
+        Assert.InRange(seen[^1].At - seen[0].At, 150, 230);
+        Assert.Empty(_clock.Waiting);
+    }
+
+    [Fact]
+    public void WithAnimationsOffItGoesInOneMove()
+    {
+        _pc.Animate = false;
+        _slide.Start();
+        Drop();
+        _clock.Run(5000);
+        Assert.Equal(Inside, At());
+        Assert.Equal(1, _windows[1].Moves);
+    }
+
+    [Fact]
+    public void ANewWindowSlidesBackOnce()
+    {
+        _slide.Start();
+        Show();
+        _clock.Run(5000);
+        Assert.Equal(Inside, At());
+
+        _windows[1].Bounds = Under; // the program hid it and shows it again where it likes
+        Show();
+        _clock.Run(5000);
+        Assert.Equal(Under, At());
+    }
+
+    [Fact]
+    public void WhatWasThereWhenItWasSwitchedOnIsNotNew()
+    {
+        _pc.Visible.Add(1);
+        _slide.Start();
+        Show();
+        _clock.Run(5000);
+        Assert.Equal(0, _windows[1].Moves);
+    }
+
+    [Fact]
+    public void ADroppedWindowIsNotNewAfterwards()
+    {
+        _slide.Start();
+        _windows[1].Bounds = Inside;
+        Drop();
+        _clock.Run(5000);
+        _windows[1].Bounds = Under; // on another virtual desktop and back, say
+        Show();
+        _clock.Run(5000);
+        Assert.Equal(0, _windows[1].Moves);
+    }
+
+    [Fact]
+    public void AWindowStillBeingDraggedIsNotFought()
+    {
+        _slide.Start();
+        Show();
+        _windows[1].Traits = WindowTraits.Dragged;
+        _clock.Run(5000);
+        Assert.Equal(0, _windows[1].Moves);
+    }
+
+    [Fact]
+    public void TakingHoldOfItDuringTheSlideEndsTheSlide()
+    {
+        _windows[1].BeforeMove = () => _windows[1].Traits = WindowTraits.Dragged;
+        _slide.Start();
+        Drop();
+        _clock.Run(5000);
+        Assert.Equal(1, _windows[1].Moves);
+        Assert.Empty(_clock.Waiting);
+    }
+
+    [Fact]
+    public void SnappingItDuringTheSlideEndsTheSlide()
+    {
+        _slide.Start();
+        Drop();
+        _clock.Run(150);
+        var half = new Int32Rect(0, 0, 960, 1040);
+        _windows[1].Bounds = half;
+        _pc.SnappedWindows.Add(1);
+        var moves = _windows[1].Moves;
+        _clock.Run(5000);
+        Assert.Equal(half, At());
+        Assert.Equal(moves, _windows[1].Moves);
+    }
+
+    [Fact]
+    public void AWindowAFeatureHoldsIsLeftAlone()
+    {
+        _mover.Hold(1, MoveSource.Tiling);
+        _slide.Start();
+        Drop();
+        _clock.Run(5000);
+        Assert.Equal(0, _windows[1].Moves);
+        Assert.Empty(_clock.Waiting);
+    }
+
+    [Fact]
+    public void NothingMovesWhileTheScreenIsBusy()
+    {
+        _pc.Busy = true;
+        _slide.Start();
+        Show();
+        _clock.Run(5000);
+        _pc.Busy = false;
+        Show(); // seen then, so not new now
+        _clock.Run(5000);
+        Assert.Equal(0, _windows[1].Moves);
+    }
+
+    [Fact]
+    public void AnAppThatMovesItselfBackIsTriedThreeTimes()
+    {
+        _pc.Animate = false;
+        _slide.Start();
+        Drop();
+        var slid = 0;
+        for (var i = 0; i < 500; i++)
+        {
+            _clock.Run(10);
+            if (At() != Inside) continue;
+            slid++;
+            _windows[1].Bounds = Under;
+        }
+        Assert.Equal(3, slid);
+        Assert.Empty(_clock.Waiting);
+
+        Drop(); // and then it is left for good
+        _clock.Run(5000);
+        Assert.Equal(Under, At());
+    }
+
+    [Fact]
+    public void AnAppThatMovesItselfDuringTheSlideIsTriedThreeTimesToo()
+    {
+        _slide.Start();
+        Drop();
+        for (var i = 0; i < 1000; i++)
+        {
+            _clock.Run(10);
+            if (At() != Under) _windows[1].Bounds = Under;
+        }
+        Assert.Equal(3, _windows[1].Moves);
+        Assert.Empty(_clock.Waiting);
+    }
+
+    [Fact]
+    public void ASlidWindowIsNotPutBackUnderTheDock()
+    {
+        _slide.Start();
+        Drop();
+        _clock.Run(5000);
+        Assert.False(File.Exists(Journal));
+        _mover.PutBackAll();
+        Assert.Equal(Inside, At());
+    }
+
+    [Fact]
+    public void AWindowTheUserDroppedAfterAnotherFeatureMovedItStays()
+    {
+        _mover.Move(1, new(0, 0, 960, 1040), MoveSource.Tiling);
+        _windows[1].Bounds = Under; // the person drags it half off the screen
+        _slide.Start();
+        Drop();
+        _clock.Run(5000);
+        _mover.PutBack(MoveSource.Tiling); // tiling switched off
+        Assert.Equal(Inside, At());
+    }
 }

@@ -5,9 +5,127 @@ namespace Dockhaven.Services;
 /// <summary>What decides whether a window slides back: its traits, window styles and visible frame.</summary>
 internal readonly record struct SlideFacts(WindowTraits Traits, int Style, int ExStyle, bool Snapped, Int32Rect Frame);
 
-internal static class WindowSlideBack
+/// <summary>What the slide asks of Windows beyond what the mover's window system tells.</summary>
+internal interface ISlideBackPc
 {
-    private const int Caption = 0x00C00000, Sizing = 0x00040000, Tool = 0x80, NeverActivates = 0x08000000;
+    (int Style, int ExStyle) Styles(nint window);
+    bool Snapped(nint window);
+    IReadOnlyList<(Int32Rect Display, Int32Rect Work)> Screens();
+    IEnumerable<nint> Shown();
+    bool Busy { get; }
+    bool Animate { get; }
+}
+
+/// <summary>
+/// Keep windows inside the screen: a window dropped partly under a dock or off the work area, or a new one opened there,
+/// slides back inside. It hears two things, the end of a move and a window being shown, and has no timer unless one of
+/// them is being answered. Off at first; off, it listens to nothing. Use it on the interface thread.
+/// </summary>
+internal sealed class WindowSlideBack(ISlideBackPc pc, IWindowSystem windows, WindowMover mover, WindowEvents events,
+    Func<TimeSpan, Action, IDisposable> later, Func<long> milliseconds) : IDisposable
+{
+    private const string Seen = "slide-back";
+    private const int Duration = 200, Tries = 3;
+    /// <summary>Windows snaps after a drop, and a program places a new window after showing it: both get this long first.</summary>
+    private static readonly TimeSpan AfterDrop = TimeSpan.FromMilliseconds(100), AfterShow = TimeSpan.FromMilliseconds(250),
+        Step = TimeSpan.FromMilliseconds(15), AfterSlide = TimeSpan.FromMilliseconds(300);
+
+    private readonly Dictionary<nint, IDisposable> _waiting = [];
+    private readonly HashSet<WindowId> _givenUp = [];
+    private IDisposable? _shown, _dropped;
+
+    internal void Start()
+    {
+        if (_shown is not null || _dropped is not null) return;
+        _shown = events.Listen(WindowEvents.Show, WindowEvents.Show, e => Appeared(e.Window));
+        _dropped = events.Listen(WindowEvents.MoveSizeEnd, WindowEvents.MoveSizeEnd, e => Dropped(e.Window));
+        if (_shown is null || _dropped is null) AppLog.Write("Keep windows inside the screen: Windows refused a window event hook.");
+        // What is there now is not new, also when it is away on another virtual desktop.
+        foreach (var window in pc.Shown()) mover.FirstTime(window, Seen);
+    }
+
+    internal void Stop()
+    {
+        _shown?.Dispose();
+        _dropped?.Dispose();
+        _shown = _dropped = null;
+        foreach (var waiting in _waiting.Values) waiting.Dispose();
+        _waiting.Clear();
+    }
+
+    public void Dispose() => Stop();
+
+    private void Appeared(nint window)
+    {
+        if (IsAppWindow(window) && mover.FirstTime(window, Seen)) Wait(window, AfterShow, () => Look(window, 0));
+    }
+
+    private void Dropped(nint window)
+    {
+        if (!IsAppWindow(window)) return;
+        mover.FirstTime(window, Seen);
+        Wait(window, AfterDrop, () => Look(window, 0));
+    }
+
+    private bool IsAppWindow(nint window)
+    {
+        var (style, exStyle) = pc.Styles(window);
+        return AppWindow(style, exStyle);
+    }
+
+    /// <summary>One wait for each window: a new one takes the place of the old.</summary>
+    private void Wait(nint window, TimeSpan time, Action then)
+    {
+        if (_waiting.Remove(window, out var old)) old.Dispose();
+        _waiting[window] = later(time, () =>
+        {
+            _waiting.Remove(window);
+            then();
+        });
+    }
+
+    /// <summary>Slides the window back if it is outside; after <see cref="Tries"/> slides that did not last it is left for good.</summary>
+    private void Look(nint window, int tries)
+    {
+        if (pc.Busy || windows.Identify(window) is not { } id || _givenUp.Contains(id) || windows.Rects(window) is not { } now) return;
+        var (style, exStyle) = pc.Styles(window);
+        if (Target(new(windows.Traits(window), style, exStyle, pc.Snapped(window), now.Frame), pc.Screens()) is not { } target) return;
+        if (tries == Tries) _givenUp.Add(id);
+        else if (pc.Animate) Slide(window, now.Frame, target, milliseconds(), now.Frame, tries + 1);
+        else if (Moved(window, target)) Check(window, tries + 1);
+    }
+
+    private void Slide(nint window, Int32Rect from, Int32Rect to, long since, Int32Rect left, int tries) => Wait(window, Step, () =>
+    {
+        if (windows.Rects(window) is not { } now) return;
+        // Not where the last step left it: the program or the person has moved it. Look again when that is over.
+        if (!Near(now.Frame, left) || pc.Snapped(window) || (windows.Traits(window) & (WindowTraits.Maximized | WindowTraits.Minimized)) != 0)
+        {
+            Check(window, tries);
+            return;
+        }
+        var time = Math.Min(1.0, (milliseconds() - since) / (double)Duration);
+        if (!Moved(window, Between(from, to, 1 - Math.Pow(1 - time, 3)))) return; // fast at first, then settling
+        if (time < 1 && windows.Rects(window) is { } after) Slide(window, from, to, since, after.Frame, tries);
+        else Check(window, tries);
+    });
+
+    /// <summary>False when the window is not to be moved: a feature or the person holds it, or it cannot be moved now.</summary>
+    private bool Moved(nint window, Int32Rect frame) =>
+        mover.Move(window, frame, MoveSource.SlideBack) is not (MoveResult.Outranked or MoveResult.Skipped);
+
+    private void Check(nint window, int tries) => Wait(window, AfterSlide, () => Look(window, tries));
+
+    private static Int32Rect Between(Int32Rect from, Int32Rect to, double part)
+    {
+        int At(int a, int b) => a + (int)Math.Round((b - a) * part);
+        return new(At(from.X, to.X), At(from.Y, to.Y), At(from.Width, to.Width), At(from.Height, to.Height));
+    }
+
+    private static bool Near(Int32Rect a, Int32Rect b) => Math.Abs(a.X - b.X) <= Slop && Math.Abs(a.Y - b.Y) <= Slop
+        && Math.Abs(a.Width - b.Width) <= Slop && Math.Abs(a.Height - b.Height) <= Slop;
+
+    private const int Caption = 0x00C00000, Sizing = 0x00040000, Child = 0x40000000, Tool = 0x80, NeverActivates = 0x08000000;
 
     /// <summary>Pixels over an edge that are rounding, not a window outside it.</summary>
     private const int Slop = 2;
@@ -17,8 +135,8 @@ internal static class WindowSlideBack
         | WindowTraits.FullScreen | WindowTraits.Elevated | WindowTraits.Hung | WindowTraits.Parked | WindowTraits.Dragged | WindowTraits.Own;
 
     /// <summary>A window with a title bar or a sizing border: not a menu, a splash screen, an overlay or a notification.</summary>
-    internal static bool AppWindow(int style, int exStyle) =>
-        (exStyle & (Tool | NeverActivates)) == 0 && ((style & Caption) == Caption || (style & Sizing) != 0);
+    internal static bool AppWindow(int style, int exStyle) => (style & Child) == 0
+        && (exStyle & (Tool | NeverActivates)) == 0 && ((style & Caption) == Caption || (style & Sizing) != 0);
 
     /// <summary>
     /// Where the window's visible frame belongs, or null to leave it alone. <paramref name="screens"/> holds each display's
