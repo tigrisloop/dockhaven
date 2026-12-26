@@ -1,0 +1,226 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Dockhaven.Widgets;
+
+namespace Dockhaven.Services;
+
+internal enum MarkKind { Arrow, Text, Step, Highlight, Blur, Cover }
+
+/// <summary>One mark on a captured picture, in its pixels. Text and Step stand at <paramref name="From"/>.</summary>
+internal sealed record CaptureMark(MarkKind Kind, Point From, Point To, string Text = "");
+
+/// <summary>
+/// The marks on a captured picture, with undo and redo, and how they look. It knows no window: <see cref="Draw"/> puts the drawn
+/// marks on any surface.
+/// </summary>
+internal sealed class CaptureMarks
+{
+    private readonly Stack<CaptureMark[]> _undo = new(), _redo = new();
+    private CaptureMark[] _marks = [];
+
+    /// <summary>The marks in the order they were made.</summary>
+    internal IReadOnlyList<CaptureMark> All => _marks;
+
+    internal void Add(CaptureMark mark) => Change([.. _marks, mark]);
+
+    /// <summary>Takes off the mark on top at this point; false when there is none.</summary>
+    internal bool RemoveAt(Point at, double unit)
+    {
+        // What is drawn lies above what only changes pixels, the order Render gives them.
+        var hit = Array.FindLastIndex(_marks, m => !Hides(m) && Contains(m, at, unit));
+        if (hit < 0) hit = Array.FindLastIndex(_marks, m => Hides(m) && Contains(m, at, unit));
+        if (hit < 0) return false;
+        Change([.. _marks[..hit], .. _marks[(hit + 1)..]]);
+        return true;
+    }
+
+    internal bool Undo() => Step(_undo, _redo);
+
+    internal bool Redo() => Step(_redo, _undo);
+
+    private void Change(CaptureMark[] marks)
+    {
+        _undo.Push(_marks);
+        _redo.Clear();
+        _marks = marks;
+    }
+
+    private bool Step(Stack<CaptureMark[]> from, Stack<CaptureMark[]> to)
+    {
+        if (!from.TryPop(out var marks)) return false;
+        to.Push(_marks);
+        _marks = marks;
+        return true;
+    }
+
+    private static bool Hides(CaptureMark mark) => mark.Kind is MarkKind.Blur or MarkKind.Cover;
+
+    // ---- the pixels ----
+
+    /// <summary>
+    /// The picture with the marks in its pixels: what is shown, and the only thing that may leave the editor. Blur and cover change
+    /// the pixels first, so what they hide is in no part of the result, whatever else was drawn and in whatever order.
+    /// </summary>
+    internal static BitmapSource Render(BitmapSource picture, IReadOnlyList<CaptureMark> marks)
+    {
+        int width = picture.PixelWidth, height = picture.PixelHeight, stride = width * 4;
+        var pixels = new byte[stride * height];
+        new FormatConvertedBitmap(picture, PixelFormats.Bgra32, null, 0).CopyPixels(pixels, stride, 0);
+        foreach (var mark in marks)
+        {
+            if (!Hides(mark) || Area(mark, width, height) is not { } area) continue;
+            if (mark.Kind == MarkKind.Cover) Fill(pixels, stride, area, 28, 28, 30);
+            else Blocks(pixels, stride, area);
+        }
+        var done = BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgra32, null, pixels, stride);
+        done.Freeze();
+        if (marks.All(Hides)) return done;
+        var visual = new DrawingVisual();
+        using (var context = visual.RenderOpen())
+        {
+            context.DrawImage(done, new Rect(0, 0, width, height));
+            Draw(context, marks, Unit(width, height));
+        }
+        var drawn = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        drawn.Render(visual);
+        drawn.Freeze();
+        return drawn;
+    }
+
+    /// <summary>The pixels a mark's rectangle touches, inside the picture; null when there are none.</summary>
+    internal static Int32Rect? Area(CaptureMark mark, int width, int height)
+    {
+        var rect = new Rect(mark.From, mark.To);
+        int left = (int)Math.Clamp(Math.Floor(rect.Left), 0, width), top = (int)Math.Clamp(Math.Floor(rect.Top), 0, height);
+        int right = (int)Math.Clamp(Math.Ceiling(rect.Right), 0, width), bottom = (int)Math.Clamp(Math.Ceiling(rect.Bottom), 0, height);
+        return right > left && bottom > top ? new Int32Rect(left, top, right - left, bottom - top) : null;
+    }
+
+    /// <summary>
+    /// Blur: blocks of 48 to 96 pixels, each one colour. Larger than a line of text, so no letter has a shape left, and the colour is
+    /// rounded so that how much ink a block held says next to nothing. A rest narrower than a block joins its neighbour.
+    /// </summary>
+    private static void Blocks(byte[] pixels, int stride, Int32Rect area)
+    {
+        var size = Math.Clamp(Math.Min(area.Width, area.Height), 48, 96);
+        int columns = Math.Max(1, area.Width / size), rows = Math.Max(1, area.Height / size);
+        for (var row = 0; row < rows; row++)
+            for (var column = 0; column < columns; column++)
+            {
+                int left = area.X + area.Width * column / columns, right = area.X + area.Width * (column + 1) / columns;
+                int top = area.Y + area.Height * row / rows, bottom = area.Y + area.Height * (row + 1) / rows;
+                long blue = 0, green = 0, red = 0, count = (long)(right - left) * (bottom - top);
+                for (var y = top; y < bottom; y++)
+                    for (var i = y * stride + left * 4; i < y * stride + right * 4; i += 4)
+                    {
+                        blue += pixels[i];
+                        green += pixels[i + 1];
+                        red += pixels[i + 2];
+                    }
+                static byte Rounded(long value) => (byte)(value / 32 * 32 + 16);
+                Fill(pixels, stride, new Int32Rect(left, top, right - left, bottom - top), Rounded(blue / count), Rounded(green / count), Rounded(red / count));
+            }
+    }
+
+    private static void Fill(byte[] pixels, int stride, Int32Rect area, byte blue, byte green, byte red)
+    {
+        for (var y = area.Y; y < area.Y + area.Height; y++)
+            for (var i = y * stride + area.X * 4; i < y * stride + (area.X + area.Width) * 4; i += 4)
+                (pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3]) = (blue, green, red, 255);
+    }
+
+    // ---- what is drawn ----
+
+    private static readonly Brush Red = Ui.Solid("#FFE5383B");
+    private static readonly Brush Marker = Ui.Solid("#66FFD60A");
+
+    /// <summary>The size the drawn marks take on a picture: larger on a capture of a large screen.</summary>
+    internal static double Unit(int width, int height) => Math.Clamp(Math.Min(width, height) / 720.0, 1, 3);
+
+    /// <summary>Arrows, highlights, steps and text. Blur and cover are not drawn: they are the pixels themselves (<see cref="Render"/>).</summary>
+    internal static void Draw(DrawingContext context, IReadOnlyList<CaptureMark> marks, double unit)
+    {
+        var number = 0;
+        foreach (var mark in marks)
+            switch (mark.Kind)
+            {
+                case MarkKind.Highlight: context.DrawRectangle(Marker, null, new Rect(mark.From, mark.To)); break;
+                case MarkKind.Arrow: Arrow(context, mark.From, mark.To, unit); break;
+                case MarkKind.Step:
+                    context.DrawEllipse(Red, new Pen(Brushes.White, 2 * unit), mark.From, StepRadius * unit, StepRadius * unit);
+                    var digits = Words((++number).ToString(CultureInfo.InvariantCulture), 17 * unit, FontWeights.Bold);
+                    context.DrawText(digits, new Point(mark.From.X - digits.Width / 2, mark.From.Y - digits.Height / 2));
+                    break;
+                case MarkKind.Text when !string.IsNullOrWhiteSpace(mark.Text):
+                    var (words, box) = Label(mark, unit);
+                    context.DrawRoundedRectangle(Red, null, box, 4 * unit, 4 * unit);
+                    // A right-to-left line starts at its right end.
+                    var start = words.FlowDirection == FlowDirection.RightToLeft ? box.Right - PadX * unit : box.Left + PadX * unit;
+                    context.DrawText(words, new Point(start, box.Top + PadY * unit));
+                    break;
+            }
+    }
+
+    private const double StepRadius = 15, PadX = 7, PadY = 3;
+    internal const double TextSize = 18;
+
+    /// <summary>A white edge around a red arrow, so it shows on any background.</summary>
+    private static void Arrow(DrawingContext context, Point from, Point to, double unit)
+    {
+        var along = to - from;
+        var length = along.Length;
+        if (length < 1) return;
+        along /= length;
+        var across = new Vector(-along.Y, along.X);
+        var head = Math.Min(20 * unit, length);
+        var neck = to - along * head;
+        var shape = new StreamGeometry();
+        using (var path = shape.Open())
+        {
+            path.BeginFigure(from + across * 2.5 * unit, true, true);
+            path.PolyLineTo([neck + across * 2.5 * unit, neck + across * 9 * unit, to, neck - across * 9 * unit, neck - across * 2.5 * unit,
+                from - across * 2.5 * unit], true, true);
+        }
+        context.DrawGeometry(null, new Pen(Brushes.White, 4 * unit) { LineJoin = PenLineJoin.Round }, shape);
+        context.DrawGeometry(Red, null, shape);
+    }
+
+    /// <summary>The words of a text mark and the box behind them: it starts at the point and runs the way the words are read.</summary>
+    private static (FormattedText Words, Rect Box) Label(CaptureMark mark, double unit)
+    {
+        var words = Words(mark.Text, TextSize * unit, FontWeights.SemiBold);
+        var width = words.WidthIncludingTrailingWhitespace + 2 * PadX * unit;
+        var left = words.FlowDirection == FlowDirection.RightToLeft ? mark.From.X - width : mark.From.X;
+        return (words, new Rect(left, mark.From.Y, width, words.Height + 2 * PadY * unit));
+    }
+
+    private static FormattedText Words(string text, double size, FontWeight weight) =>
+        new(text, CultureInfo.InvariantCulture, RightToLeft(text) ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
+            new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, weight, FontStretches.Normal), size, Brushes.White, 1);
+
+    /// <summary>The direction of the first letter, as Unicode asks: Hebrew, Arabic and their relatives run right to left.</summary>
+    internal static bool RightToLeft(string text)
+    {
+        foreach (var rune in text.EnumerateRunes())
+            if (System.Text.Rune.IsLetter(rune))
+                return rune.Value is (>= 0x0590 and <= 0x08FF) or (>= 0xFB1D and <= 0xFDFF) or (>= 0xFE70 and <= 0xFEFF)
+                    or (>= 0x10800 and <= 0x10FFF) or (>= 0x1E800 and <= 0x1EFFF);
+        return false;
+    }
+
+    private static bool Contains(CaptureMark mark, Point at, double unit)
+    {
+        switch (mark.Kind)
+        {
+            case MarkKind.Step: return (at - mark.From).Length <= StepRadius * unit;
+            case MarkKind.Text: return !string.IsNullOrWhiteSpace(mark.Text) && Label(mark, unit).Box.Contains(at);
+            case MarkKind.Arrow:
+                var along = mark.To - mark.From;
+                var part = along.LengthSquared == 0 ? 0 : Math.Clamp((at - mark.From) * along / along.LengthSquared, 0, 1);
+                return (at - (mark.From + along * part)).Length <= 10 * unit;
+            default: return new Rect(mark.From, mark.To).Contains(at);
+        }
+    }
+}
