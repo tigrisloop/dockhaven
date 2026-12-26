@@ -28,7 +28,7 @@ public sealed class WindowMoverTests : IDisposable
             internal Int32Rect Bounds = Start;
             internal Func<Int32Rect, int> Border = _ => 0; // left, right and bottom, like Windows 11's resize border
             internal int Moves;
-            internal bool Refuses;
+            internal bool Refuses, FixedSize;
             /// <summary>Where the window goes when a place is asked of it: a program may choose its own.</summary>
             internal Func<Int32Rect, Int32Rect> Takes = asked => asked;
             internal Action? BeforeMove;
@@ -51,6 +51,7 @@ public sealed class WindowMoverTests : IDisposable
 
         public WindowId? Identify(nint window) => All.TryGetValue(window, out var w) ? new(window, w.Started) : null;
         public WindowTraits Traits(nint window) => Traits(window, 200);
+        public bool Sizable(nint window) => !All[window].FixedSize;
 
         /// <summary>As the real call: it waits for the answer, and a program that gives none in time counts as hung.</summary>
         public WindowTraits Traits(nint window, int ping)

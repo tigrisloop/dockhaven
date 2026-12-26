@@ -312,3 +312,105 @@ public sealed class WindowOpacityTests : IDisposable
         Assert.Null(looks.Alpha(1));
     }
 }
+
+[Collection("UiText")]
+public sealed class WindowStartPlaceTests : IDisposable
+{
+    private const string App = @"c:\dockhaven-test\placed.exe";
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "dh-start-" + Guid.NewGuid().ToString("N"));
+    private readonly WindowMoverTests.FakeWindows _windows = new();
+    private readonly FakeLooks _fakeLooks = new();
+    private static readonly Display[] Screen = [new(999, "B", new(0, 0, 1000, 800), true)];
+    private static readonly TrackedWindow[] Here = [new(1, "Placed", App)], Gone = [];
+    private static readonly AppWindowPosition LeftHalf = new(0, 0, 0.5, 1);
+    private static readonly System.Windows.Int32Rect Start = new(100, 100, 800, 600), Placed = new(0, 0, 500, 800);
+
+    public WindowStartPlaceTests() => Directory.CreateDirectory(_folder);
+    public void Dispose() => Directory.Delete(_folder, true);
+
+    private WindowPlacement Placement(App app, Display[]? displays = null, List<nint>? applied = null) => new(app,
+        new WindowMover(_windows, Path.Combine(_folder, "places.txt")), displays,
+        (window, _, _) => applied?.Add(window), new WindowOpacity(_fakeLooks, Path.Combine(_folder, "looks.txt")));
+
+    private static void WithRule(AppWindowRule rule, Action<App> test) => Sta.Run(() =>
+    {
+        var app = TestApplication.Ensure();
+        app.Prefs.WindowRules[App] = rule;
+        try { test(app); }
+        finally { app.Prefs.WindowRules.Remove(App); }
+    });
+
+    [Fact]
+    public void ANewWindowIsPutInItsSavedPlaceOnce() => WithRule(new() { Position = LeftHalf }, app =>
+    {
+        var placement = Placement(app, Screen);
+        placement.TrackWindows(Here);
+        Assert.Equal(Placed, _windows[1].Bounds);
+
+        _windows[1].Bounds = Start; // the person
+        placement.TrackWindows(Gone);
+        placement.TrackWindows(Here);
+        Assert.Equal(Start, _windows[1].Bounds);
+    });
+
+    [Fact]
+    public void WhatIsOpenWhenTheDockStartsGetsItsRulesToo() => WithRule(new() { Display = "B", Opacity = 60 }, app =>
+    {
+        var applied = new List<nint>();
+        var placement = Placement(app, applied: applied);
+        placement.TrackWindows(Here); // the tracker tells of them before the displays are read
+        Assert.Empty(applied);
+        placement.Start(Screen, Here);
+        Assert.Equal([1], applied);
+        Assert.True(_fakeLooks[1].Layered);
+    });
+
+    [Fact]
+    public void AnOpenMaximizedRuleGoesBeforeASavedPlace() => WithRule(new() { Display = "B", Maximize = true, Position = LeftHalf }, app =>
+    {
+        var applied = new List<nint>();
+        Placement(app, Screen, applied).TrackWindows(Here);
+        Assert.Equal([1], applied);
+        Assert.Equal(Start, _windows[1].Bounds);
+    });
+
+    [Fact]
+    public void AClearedPlaceGoesBack() => WithRule(new() { Position = LeftHalf, Opacity = 60 }, app =>
+    {
+        var placement = Placement(app, Screen);
+        placement.TrackWindows(Here);
+        app.Prefs.WindowRules[App] = new() { Opacity = 60 };
+        placement.NotifyRulesChanged();
+        Assert.Equal(Start, _windows[1].Bounds);
+        Assert.True(_fakeLooks[1].Layered);
+
+        app.Prefs.WindowRules.Remove(App);
+        placement.NotifyRulesChanged();
+        Assert.False(_fakeLooks[1].Layered); // the open window was asked for by nobody since: it is known from before
+    });
+
+    [Fact]
+    public void AnotherAppsPlaceStaysWhenOneIsCleared() => WithRule(new() { Position = LeftHalf }, app =>
+    {
+        const string other = @"c:\dockhaven-test\other.exe";
+        app.Prefs.WindowRules[other] = new() { Position = new(0.5, 0, 0.5, 1) };
+        try
+        {
+            var placement = Placement(app, Screen);
+            placement.TrackWindows([Here[0], new(2, "Other", other)]);
+            app.Prefs.WindowRules.Remove(App);
+            placement.NotifyRulesChanged();
+            Assert.Equal(Start, _windows[1].Bounds);
+            Assert.Equal(new System.Windows.Int32Rect(500, 0, 500, 800), _windows[2].Bounds);
+        }
+        finally { app.Prefs.WindowRules.Remove(other); }
+    });
+
+    [Fact]
+    public void AWindowOfAFixedSizeIsMovedButNotStretched() => WithRule(new() { Position = new(0.5, 0.5, 0.5, 0.5) }, app =>
+    {
+        _windows[1].FixedSize = true;
+        Placement(app, Screen).TrackWindows(Here);
+        Assert.Equal(new System.Windows.Int32Rect(500, 400, 800, 600), _windows[1].Bounds);
+    });
+}

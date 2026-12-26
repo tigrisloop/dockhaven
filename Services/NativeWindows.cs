@@ -76,6 +76,8 @@ internal sealed class NativeWindows : IWindowSystem
             ? BetweenScreenAndWorkspace(rect, display, work, toScreen) : rect;
     }
 
+    public bool Sizable(nint window) => (GetWindowLong(window, -16 /* GWL_STYLE */) & 0x00040000 /* WS_THICKFRAME */) != 0;
+
     public (Int32Rect Bounds, Int32Rect Frame)? Rects(nint window) =>
         Displays.Bounds(window) is { IsEmpty: false } bounds ? (bounds, Displays.VisibleBounds(window)) : null;
 
