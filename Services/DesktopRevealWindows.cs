@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Automation;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
@@ -22,8 +23,7 @@ internal sealed class DesktopRevealHost : IRevealDesk, IDisposable
     {
         _dispatcher = dispatcher;
         _reveal = new(WindowMover.Shared, new NativeWindows(), this, new RevealPictures(dispatcher), () => AnimationPolicy.Allowed);
-        var clicks = new DesktopClicks(GetSystemMetrics(23 /* SM_SWAPBUTTON */) != 0,
-            GetSystemMetrics(68 /* SM_CXDRAG */), GetSystemMetrics(69 /* SM_CYDRAG */),
+        var clicks = new DesktopClicks(GetSystemMetrics(68 /* SM_CXDRAG */), GetSystemMetrics(69 /* SM_CYDRAG */),
             act => dispatcher.BeginInvoke(act), Pressed, Clicked);
         _mouse = InputHooks.Shared.Mouse(clicks.Hear);
     }
@@ -35,6 +35,8 @@ internal sealed class DesktopRevealHost : IRevealDesk, IDisposable
         _mouse.Dispose();
         _reveal.Off();
     }
+
+    internal void PutBackNow() => _reveal.PutBackNow();
 
     /// <summary>The program ends: the mover puts the windows back (or keeps them for the next start when Windows shuts down).</summary>
     public void Dispose()
@@ -91,6 +93,14 @@ internal sealed class DesktopRevealHost : IRevealDesk, IDisposable
         }
     }
 
+    /// <summary>
+    /// Of Dockhaven's own windows, one with a taskbar button, as the app switcher lists them: not the dock, its menus and
+    /// stacks, the widgets, the island or the strips.
+    /// </summary>
+    internal static bool InAltTab(nint window) => HwndSource.FromHwnd(window)?.RootVisual is System.Windows.Window { ShowInTaskbar: true };
+
+    private static bool IsOwn(nint window) => GetWindowThreadProcessId(window, out var process) != 0 && process == (uint)Environment.ProcessId;
+
     public IReadOnlyList<nint> Windows()
     {
         var found = new List<nint>();
@@ -130,20 +140,24 @@ internal sealed class DesktopRevealHost : IRevealDesk, IDisposable
         var switched = events.Listen(WindowEvents.Foreground, WindowEvents.Foreground, e =>
         {
             // The taskbar, Start and the Alt+Tab list are not a window the person has switched to.
-            if (e.Window == GetForegroundWindow() && IsAppWindow(e.Window)) reveal.SwitchedTo(e.Window);
-        });
+            if (e.Window == GetForegroundWindow() && IsAppWindow(e.Window) && (!IsOwn(e.Window) || InAltTab(e.Window)))
+                reveal.SwitchedTo(e.Window);
+        }, ownProcess: true); // Settings and Dockhaven's other real windows are switched to like any program's
         var minimized = events.Listen(WindowEvents.MinimizeStart, WindowEvents.MinimizeStart, e => reveal.Gone(e.Window));
         var gone = events.Listen(WindowEvents.Destroy, WindowEvents.Hide, e =>
         {
             if (e.Kind != WindowEvents.Show) reveal.Gone(e.Window);
         });
-        EventHandler displays = (_, _) => reveal.BringBack(animate: false);
+        EventHandler displays = (_, _) => reveal.DisplaysChanged();
+        // Asked before the session ends: afterwards the programs are gone, and some will have saved the place at the edge.
+        SessionEndingEventHandler ending = (_, _) => reveal.PutBackNow();
         Action paused = () => _dispatcher.BeginInvoke(() =>
         {
             if (SessionPause.Paused) reveal.BringBack(animate: false); // locked, or the display is off
         });
         SystemEvents.DisplaySettingsChanged += displays;
         SessionPause.Changed += paused;
+        SystemEvents.SessionEnding += ending;
         return new Leaving(() =>
         {
             switched?.Dispose();
@@ -151,6 +165,7 @@ internal sealed class DesktopRevealHost : IRevealDesk, IDisposable
             gone?.Dispose();
             SystemEvents.DisplaySettingsChanged -= displays;
             SessionPause.Changed -= paused;
+            SystemEvents.SessionEnding -= ending;
         });
     }
 
@@ -183,6 +198,7 @@ internal sealed class DesktopRevealHost : IRevealDesk, IDisposable
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindowVisible(nint window);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsIconic(nint window);
     [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint window, out uint process);
     [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLong(nint window, int index);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);

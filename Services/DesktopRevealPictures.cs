@@ -128,10 +128,14 @@ internal sealed class RevealPictures(Dispatcher dispatcher) : IRevealPictures
             var bounds = Displays.Bounds(source);
             if (bounds.IsEmpty || place.Width <= 0 || place.Height <= 0) return null;
             var picture = new Picture { Source = source };
+            // The strip of an always-on-top window has to be one itself, or it lies under the window it is to cover.
+            var covers = !onTop && (GetWindowLong(source, -20) & 0x8 /* WS_EX_TOPMOST */) != 0;
+            // Asked before the picture's window exists: it can come up right there, and after itself it would not be shown.
+            var above = onTop ? 0 : GetWindow(source, 3 /* GW_HWNDPREV */);
             var parameters = new HwndSourceParameters("Dockhaven")
             {
                 WindowStyle = unchecked((int)0x80000000) /* WS_POPUP */,
-                ExtendedWindowStyle = 0x80 | 0x08000000 | (onTop ? 0x8 : 0) /* tool window, never activated, on top */,
+                ExtendedWindowStyle = 0x80 | 0x08000000 | (onTop || covers ? 0x8 : 0) /* tool window, never activated, on top */,
                 PositionX = place.X, PositionY = place.Y, Width = place.Width, Height = place.Height
             };
             picture._window = new HwndSource(parameters);
@@ -145,10 +149,10 @@ internal sealed class RevealPictures(Dispatcher dispatcher) : IRevealPictures
             picture.Aim(place, bounds);
             picture.MoveTo(place);
             // Right above its window: below the dock, the taskbar and whatever else lies over that window. After an
-            // always-on-top window it would become one itself.
-            var above = onTop ? 0 : GetWindow(source, 3 /* GW_HWNDPREV */);
-            if (above != 0 && (GetWindowLong(above, -20) & 0x8 /* WS_EX_TOPMOST */) != 0) above = 0;
-            SetWindowPos(picture._window.Handle, onTop ? -1 /* HWND_TOPMOST */ : above, 0, 0, 0, 0, 0x0053 /* show; no move, size or activation */);
+            // always-on-top window a normal one's picture would become one itself.
+            if (!covers && above != 0 && (GetWindowLong(above, -20) & 0x8 /* WS_EX_TOPMOST */) != 0) above = 0;
+            if (onTop || covers && above == 0) above = -1; // HWND_TOPMOST
+            SetWindowPos(picture._window.Handle, above, 0, 0, 0, 0, 0x0053 /* show; no move, size or activation */);
             return picture;
         }
 

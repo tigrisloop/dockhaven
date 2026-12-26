@@ -34,6 +34,11 @@ public sealed class WindowMoverTests : IDisposable
             internal Action? BeforeMove;
             internal Int32Rect? Normal; // the restore rectangle, when it is not the window's own
             internal int TakesMilliseconds;
+            /// <summary>A put back is only posted: the window shows it at <see cref="Arrive"/>.</summary>
+            internal bool Later;
+            private Int32Rect? _posted;
+            internal void Post(Int32Rect bounds) => _posted = bounds;
+            internal void Arrive() => Bounds = _posted!.Value;
         }
 
         internal readonly Dictionary<nint, Window> All = new() { [1] = new(), [2] = new() };
@@ -69,7 +74,8 @@ public sealed class WindowMoverTests : IDisposable
             var w = All[window];
             Now += w.TakesMilliseconds;
             if (w.Refuses) return false;
-            w.Bounds = place.Bounds;
+            if (w.Later) w.Post(place.Bounds);
+            else w.Bounds = place.Bounds;
             // Windows activates a window it maximizes.
             if (place.Maximized) { w.Traits |= WindowTraits.Maximized; Front = window; }
             return true;

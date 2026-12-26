@@ -68,7 +68,7 @@ public sealed class DesktopRevealRuleTests
     {
         var clicks = 0;
         var presses = new List<(int, int)>();
-        var mouse = new DesktopClicks(swapped: false, dragX: 4, dragY: 4, act => act(), (px, py) => presses.Add((px, py)), () => clicks++);
+        var mouse = new DesktopClicks(dragX: 4, dragY: 4, act => act(), (px, py) => presses.Add((px, py)), () => clicks++);
         Assert.False(mouse.Hear(new HookMouse(0x0201, 100, 100, 0))); // never swallowed
         Assert.False(mouse.Hear(new HookMouse(0x0200, 400, 400, 0)));
         Assert.False(mouse.Hear(new HookMouse(0x0202, x, y, 0)));
@@ -77,15 +77,16 @@ public sealed class DesktopRevealRuleTests
     }
 
     [Fact]
-    public void The_other_button_is_the_first_one_when_the_buttons_are_swapped()
+    public void Only_the_message_Windows_calls_the_left_button_counts()
     {
+        // Windows swaps the buttons of a left-handed person before the hook hears them: the first button arrives as the left one.
         var clicks = 0;
-        var mouse = new DesktopClicks(swapped: true, 4, 4, act => act(), (_, _) => { }, () => clicks++);
+        var mouse = new DesktopClicks(4, 4, act => act(), (_, _) => { }, () => clicks++);
+        mouse.Hear(new HookMouse(0x0204, 1, 1, 0));
+        mouse.Hear(new HookMouse(0x0205, 1, 1, 0)); // the other button opens the desktop's menu
+        Assert.Equal(0, clicks);
         mouse.Hear(new HookMouse(0x0201, 1, 1, 0));
         mouse.Hear(new HookMouse(0x0202, 1, 1, 0));
-        Assert.Equal(0, clicks);
-        mouse.Hear(new HookMouse(0x0204, 1, 1, 0));
-        mouse.Hear(new HookMouse(0x0205, 1, 1, 0));
         Assert.Equal(1, clicks);
     }
 
@@ -113,6 +114,32 @@ public sealed class DesktopRevealRuleTests
     [InlineData(0L, "Windows.UI.Core.CoreWindow", false)] // Start, search, flyouts
     [InlineData(0L, "XamlExplorerHostIslandWindow", false)] // Alt+Tab
     public void Only_app_windows_move(long exStyle, string name, bool moves) => Assert.Equal(moves, DesktopReveal.IsAppWindow(exStyle, name));
+}
+
+/// <summary>What the window filter and the end of the session rely on, read from the source.</summary>
+public sealed class DesktopRevealSourceTests
+{
+    private static string Source(string file)
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(folder.FullName, "App.xaml.cs"))) folder = folder.Parent!;
+        return File.ReadAllText(Path.Combine(folder.FullName, file));
+    }
+
+    [Theory]
+    [InlineData("MainWindow.xaml", "ShowInTaskbar=\"False\"")]                 // the dock
+    [InlineData("DockWindow.cs", "ShowInTaskbar = false;")]                    // further docks
+    [InlineData("DesktopWidgets/DeskWidgetWindow.cs", "ShowInTaskbar = false;")]
+    [InlineData("IslandWindow.cs", "ShowInTaskbar = false;")]
+    [InlineData("EdgePanel.cs", "ShowInTaskbar = false;")]                     // the top bar and the side panels
+    [InlineData("Overlays.cs", "ShowInTaskbar = false;")]
+    public void The_windows_that_must_not_bring_the_others_back_have_no_taskbar_button(string file, string declaration) =>
+        Assert.Contains(declaration, Source(file));
+
+    [Theory]
+    [InlineData("App.Exit.cs", "_reveal?.PutBackNow();")]                       // also when an installer closes the dock
+    [InlineData("Services/DesktopRevealWindows.cs", "SystemEvents.SessionEnding += ")]
+    public void The_end_of_the_session_puts_the_windows_back(string file, string call) => Assert.Contains(call, Source(file));
 }
 
 /// <summary>The states: aside, back, and everything that happens in between, on windows that exist only here.</summary>
@@ -334,6 +361,79 @@ public sealed class DesktopRevealTests : IDisposable
     }
 
     [Fact]
+    public void The_place_from_before_holds_when_the_move_back_is_done_later()
+    {
+        var tiled = new Int32Rect(0, 0, 960, 1040);
+        _mover.Move(1, tiled, MoveSource.Tiling);
+        _reveal.Toggle();
+        _windows[1].Later = true; // the real call only posts the move
+        _reveal.Toggle();
+        Assert.Equal(new Int32Rect(-936, 0, 960, 1040), _windows[1].Bounds); // still aside: only posted
+        _windows[1].Arrive();
+        Assert.Equal(tiled, _windows[1].Bounds);
+        _windows[1].Later = false;
+        _mover.PutBack(MoveSource.Tiling);
+        Assert.Equal(First, _windows[1].Bounds);
+    }
+
+    [Fact]
+    public void A_window_Windows_moved_with_the_displays_still_returns_to_its_place()
+    {
+        _reveal.Toggle();
+        _windows[1].Bounds = new(-500, 90, 640, 480); // another scale or layout: Windows moved and sized it itself
+        _windows[2].Bounds = new(1200, 180, 640, 480);
+        _reveal.DisplaysChanged();
+        Assert.False(_pictures.Animated);
+        Assert.Equal((First, Second), (_windows[1].Bounds, _windows[2].Bounds));
+    }
+
+    [Fact]
+    public void A_window_that_cannot_come_back_at_a_display_change_comes_back_later()
+    {
+        _reveal.Toggle();
+        _windows[1].Traits = WindowTraits.Hidden;
+        _windows[1].Bounds = new(-500, 90, 640, 480);
+        _reveal.DisplaysChanged();
+        _windows[1].Traits = WindowTraits.None;
+        _reveal.SwitchedTo(1);
+        Assert.Equal(First, _windows[1].Bounds);
+    }
+
+    [Fact]
+    public void At_the_end_of_the_session_every_window_is_back_at_once()
+    {
+        _reveal.Toggle();
+        _reveal.PutBackNow();
+        Assert.False(_reveal.Aside);
+        Assert.Equal((First, Second), (_windows[1].Bounds, _windows[2].Bounds));
+        Assert.Empty(_pictures.StripsShown);
+        Assert.Equal(0, _desk.Watching);
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Fact]
+    public void The_end_of_the_session_does_not_wait_for_a_way_back_that_is_running()
+    {
+        _reveal.Toggle();
+        _pictures.Held = true;
+        _reveal.Toggle(); // the slide back runs, the windows are still aside
+        _reveal.PutBackNow();
+        Assert.Equal((First, Second), (_windows[1].Bounds, _windows[2].Bounds));
+        Assert.Equal(0, _desk.Watching);
+    }
+
+    [Fact]
+    public void A_hung_window_stays_in_the_journal_at_the_end_of_the_session()
+    {
+        _reveal.Toggle();
+        _windows[1].Traits = WindowTraits.Hung;
+        _reveal.PutBackNow();
+        Assert.Equal(FirstAside, _windows[1].Bounds);
+        Assert.Equal(Second, _windows[2].Bounds);
+        Assert.True(File.Exists(Journal));
+    }
+
+    [Fact]
     public void A_second_click_during_the_slide_ends_it_and_returns()
     {
         _pictures.Held = true;
@@ -448,8 +548,8 @@ public sealed class DesktopRevealWindowsTests
 {
     private const int Away = -20000;
 
-    private static HwndSource Window(int x) => new(new HwndSourceParameters("reveal test")
-        { WindowStyle = unchecked((int)0x80000000), ExtendedWindowStyle = 0x08000000, PositionX = x, PositionY = Away, Width = 400, Height = 300 });
+    private static HwndSource Window(int x, int more = 0) => new(new HwndSourceParameters("reveal test")
+        { WindowStyle = unchecked((int)0x80000000), ExtendedWindowStyle = 0x08000000 | more, PositionX = x, PositionY = Away, Width = 400, Height = 300 });
 
     private static List<nint> Pictures()
     {
@@ -493,6 +593,54 @@ public sealed class DesktopRevealWindowsTests
             Assert.Empty(Pictures());
         }
         finally { pictures.Clear(); }
+    });
+
+    [Fact]
+    public void The_strip_of_an_always_on_top_window_lies_right_above_it() => Sta.Run(() =>
+    {
+        using var onTop = Window(Away, 0x8 /* WS_EX_TOPMOST */);
+        var pictures = new RevealPictures(Dispatcher.CurrentDispatcher);
+        try
+        {
+            pictures.Strips([new(onTop.Handle, new(Away, Away, 400, 300), new(Away + 376, Away, 24, 300))], _ => { });
+            var picture = Assert.Single(Pictures());
+            Assert.Equal(picture, GetWindow(onTop.Handle, 3 /* GW_HWNDPREV */));
+            Assert.Equal(0x8, GetWindowLong(picture, -20) & 0x8);
+        }
+        finally { pictures.Clear(); }
+    });
+
+    // 6: which windows of Dockhaven's own a person switches to. The handles only: none of these is shown.
+    [Fact]
+    public void Of_Dockhavens_own_windows_only_those_Alt_Tab_lists_bring_the_windows_back() => Sta.Run(() =>
+    {
+        // Tool windows far off every display, so that no taskbar button appears on this PC: the style is the other filter's part.
+        static bool Listed(bool inTaskbar)
+        {
+            var window = new System.Windows.Window
+                { ShowInTaskbar = inTaskbar, ShowActivated = false, WindowStyle = WindowStyle.ToolWindow, Left = Away, Top = Away, Width = 300, Height = 200 };
+            window.Show();
+            try { return DesktopRevealHost.InAltTab(new WindowInteropHelper(window).Handle); }
+            finally { window.Close(); }
+        }
+        Assert.True(Listed(inTaskbar: true));    // Settings, About and the other real windows
+        Assert.False(Listed(inTaskbar: false));  // the dock, the bars, widgets, the island
+        using var popup = Window(Away);
+        popup.RootVisual = new Border();
+        Assert.False(DesktopRevealHost.InAltTab(popup.Handle));              // menus and stacks are pop-ups
+        using var strip = Window(Away);
+        Assert.False(DesktopRevealHost.InAltTab(strip.Handle));              // the strips and pictures
+        Dispatcher.CurrentDispatcher.InvokeShutdown();
+    });
+
+    [Fact]
+    public void While_windows_are_aside_Dockhavens_own_windows_are_heard_too() => Sta.Run(() =>
+    {
+        var host = (IRevealDesk)RuntimeHelpers.GetUninitializedObject(typeof(DesktopRevealHost));
+        using var watch = host.Watch(null!); // no event is delivered here: nothing pumps
+        var ranges = (System.Collections.IDictionary)typeof(WindowEvents)
+            .GetField("_ranges", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(WindowEvents.Shared)!;
+        Assert.Contains((WindowEvents.Foreground, WindowEvents.Foreground, true), ranges.Keys.Cast<(uint, uint, bool)>());
     });
 
     [Fact]

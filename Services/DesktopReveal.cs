@@ -40,17 +40,16 @@ internal interface IRevealPictures
 /// The mouse side of the wallpaper click, called on the hook thread: it notes where the first button went down and tells a
 /// click (up within Windows' drag distance) from a drag. It never swallows and looks at no window.
 /// </summary>
-internal sealed class DesktopClicks(bool swapped, int dragX, int dragY, Action<Action> post, Action<int, int> pressed, Action clicked)
+internal sealed class DesktopClicks(int dragX, int dragY, Action<Action> post, Action<int, int> pressed, Action clicked)
 {
-    // The hook hears the buttons as they are built: swapped ones make the right button the first.
-    private readonly uint _down = swapped ? 0x0204u : 0x0201u, _up = swapped ? 0x0205u : 0x0202u;
     private int _x, _y;
     private bool _pressed;
 
     internal bool Hear(in HookMouse mouse)
     {
-        if (mouse.Message == _down) Press(mouse.X, mouse.Y);
-        else if (mouse.Message == _up && _pressed)
+        // Windows has swapped a left-handed person's buttons already: their first button arrives as the left one too.
+        if (mouse.Message == 0x0201 /* WM_LBUTTONDOWN */) Press(mouse.X, mouse.Y);
+        else if (mouse.Message == 0x0202 /* WM_LBUTTONUP */ && _pressed)
         {
             _pressed = false;
             if (Math.Abs(mouse.X - _x) <= dragX && Math.Abs(mouse.Y - _y) <= dragY) post(clicked);
@@ -122,6 +121,21 @@ internal sealed class DesktopReveal(WindowMover mover, IWindowSystem windows, IR
             _returning = false;
             desk.Restack(front == 0 ? [.. _order.Where(Open)] : [front, .. _order.Where(window => window != front && Open(window))]);
         });
+    }
+
+    /// <summary>The displays changed: all come back at once, wherever Windows has moved them in the meantime.</summary>
+    internal void DisplaysChanged()
+    {
+        mover.ForgetLeft(MoveSource.Reveal);
+        BringBack(animate: false);
+    }
+
+    /// <summary>The Windows session ends, or an installer closes the dock: every window goes back now, with no slide to wait for.</summary>
+    internal void PutBackNow()
+    {
+        pictures.Clear(); // drops a running slide without its callbacks
+        Aside = _returning = false;
+        Retry();
     }
 
     /// <summary>An aside window was closed, hidden or minimized: its strip goes.</summary>

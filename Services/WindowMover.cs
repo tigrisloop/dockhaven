@@ -159,12 +159,24 @@ internal sealed class WindowMover
             if (rest != 0 && before is not null && before.TryGetValue((nint)handle, out var found))
             {
                 if (Owned(entry.Id, source) || !inTime() || !Restore(entry with { Place = found }, parkedToo: false)) continue;
-                _entries[handle] = entry with { Movers = rest, Left = _windows.Place((nint)handle) };
+                // The place that was asked for: the move is only posted, so reading the window now can still give the old one.
+                _entries[handle] = entry with { Movers = rest, Left = OnADisplay(found) };
             }
             else if (rest != 0 && entry.Last != source) _entries[handle] = entry with { Movers = rest };
             else if (!Owned(entry.Id, source) && inTime() && Restore(entry, parkedToo: false)) _entries.Remove(handle);
         }
     });
+
+    /// <summary>
+    /// Windows moves and sizes windows itself when the displays change: where this source left one then no longer tells
+    /// whether the person has moved it, so it goes back to its old place in any case.
+    /// </summary>
+    internal void ForgetLeft(MoveSource source)
+    {
+        foreach (var (handle, entry) in _entries.ToArray())
+            if (entry.Last == source) _entries[handle] = entry with { Left = null };
+        Save();
+    }
 
     internal void PutBackAll() => PutBackAll(parkedToo: false);
 
