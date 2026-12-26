@@ -278,7 +278,6 @@ public partial class App : Application
             FeaturePreferences.Changed += (_, _) => _quickLook.Apply(FeaturePreferences.Current.QuickLook);
             StartSnippets();
             StartShortcutSheet();
-            StartShortcutSheet();
             _corners = new(Dispatcher);
             _corners.Apply(FeaturePreferences.Current.ScreenCorners);
             FeaturePreferences.Changed += (_, _) => _corners.Apply(FeaturePreferences.Current.ScreenCorners);
@@ -359,7 +358,7 @@ public partial class App : Application
     internal WindowsStartKey BindStartKey()
     {
         var preferences = FeaturePreferences;
-        return new(Dispatcher, () => !_exiting && !preferences.Current.UseWindowsStart && _shortcutSheet?.TookWindowsKey != true && _shortcutSheet?.TookWindowsKey != true &&
+        return new(Dispatcher, () => !_exiting && !preferences.Current.UseWindowsStart && _shortcutSheet?.TookWindowsKey != true &&
             (_featureDock is not null || _docks.Count > 0), () => OpenKeyboardStart(), on: !preferences.Current.UseWindowsStart);
     }
 
