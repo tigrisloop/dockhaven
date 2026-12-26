@@ -11,6 +11,25 @@ new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSea
 
 - `Find` runs off the UI thread: read only what belongs to no thread, stop when the token says so, return null for "not ready".
 
+**The shelf, the views and dragging out (`QuickSearch.Shelf.cs`).**
+- Under an empty box: the pins (Alt+1 to Alt+9), then the recent searches and a row that clears them (Delete). `Put` is the one
+  place that puts rows on screen, for search results, the shelf and the clipboard view alike.
+- Alt+digit arrives as `Key.System`. Alt alone only: AltGr is Ctrl+Alt and types characters, Alt with the number pad types codes.
+- Views: Ctrl+1 apps, Ctrl+2 files (`IQuickSource.Files`), Ctrl+3 actions and window commands, Ctrl+4 clipboard; the same key
+  again shows everything. A switch marks the rows as stale, so a key pressed right after it waits for the new view.
+- Pins (`Services/QuickSearchPins.cs`) sit in `QuickSearchShelfSettings` as `Name` and `Target`, nine at most, and go into
+  backups. `Pinnable` = `ShortcutPolicy.Allowed` without groups, spacers and workspaces; it is asked on load and before opening.
+  A pin opens its target at once (a file opens in its app, not in the preview).
+- History (`Services/QuickSearchHistory.cs`): `quick-search-history.json` in the data folder, off unless switched on, 10
+  searches of 200 characters at most. Written only when a result was opened, never from the clipboard view. Not in backups,
+  logs or the report; a restore keeps this PC's switch; switching it off and Reset settings remove the file.
+- The clipboard view reads `Services/ClipboardHistory.cs`, the session's copies. Only the Clipboard widget adds to it (with its
+  privacy checks) and only while it is on. `Copy` notes the clipboard's number so the widget does not take it for a new copy.
+- A file result (not an app or a link to one, local path) can be dragged out: `DragDropEffects.Copy` only. The window hides at
+  the drag's first feedback, ignores losing the focus until the drag ends, then closes.
+- Tests replace `_shelf`, `_saveShelf`, `_history`, `_clipboard`, `_launch`, `_launchApp`, `_preview` and `_drag`. An app row
+  starts through `_launchApp`: never call `app.Launch()` from a row, a test would really start it.
+
 **The list (`QuickSearchEngine.Merge`, one pure function).** Seven places above the plain web search, one row a path.
 1. Sum, web keyword, then actions, window commands and apps by name match, the most used first, then actions first, shorter
    first (actions and window commands 3 each at most, apps 5).

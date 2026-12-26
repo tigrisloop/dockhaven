@@ -35,6 +35,7 @@ public partial class App
         if (_restartRequested)
         {
             Services.FileNameIndex.Shared.Delete();   // the list of names goes with the settings
+            Services.QuickSearchHistory.Shared.Clear(); // and so do the recent searches
             return true;
         }
 

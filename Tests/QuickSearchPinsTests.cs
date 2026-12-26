@@ -18,6 +18,9 @@ public class QuickSearchPinsTests
     [InlineData("cmd.exe /c calc")]
     [InlineData("dockhaven-command:Restart")]
     [InlineData("")]
+    [InlineData("dockhaven-group:abc")]        // the dock's own kinds: nothing the shelf could open
+    [InlineData("dockhaven-spacer-1")]
+    [InlineData("dockhaven-workspace:abc")]
     [InlineData(null)]
     public void WhatMayNotBeLaunchedIsNeverAPin(string? target)
     {

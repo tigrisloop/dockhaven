@@ -142,7 +142,7 @@ public sealed partial class QuickSearchWindow
 
     private void OpenPin(string target)
     {
-        if (!ShortcutPolicy.Allowed(target)) return;
+        if (!QuickSearchPins.Pinnable(target)) return;
         Dismiss();
         if (InstalledApp.IsShellTarget(target))
         {

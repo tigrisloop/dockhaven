@@ -15,7 +15,7 @@ internal static class QuickSearchPins
     internal static IReadOnlyList<QuickSearchPin> Clean(IReadOnlyList<QuickSearchPin>? pins)
     {
         var good = (pins ?? [])
-            .Where(pin => pin is { Name.Length: > 0 and <= MaxName } && ShortcutPolicy.Allowed(pin.Target))
+            .Where(pin => pin is { Name.Length: > 0 and <= MaxName } && Pinnable(pin.Target))
             .DistinctBy(pin => pin.Target, StringComparer.OrdinalIgnoreCase)
             .Take(Max).ToList();
         return pins is not null && good.Count == pins.Count ? pins : good;
@@ -24,7 +24,7 @@ internal static class QuickSearchPins
     /// <summary>The list with one more pin. The same list when it is full, has the target already or the target may not be launched.</summary>
     internal static IReadOnlyList<QuickSearchPin> Add(IReadOnlyList<QuickSearchPin> pins, string name, string target)
     {
-        if (pins.Count >= Max || pins.Any(pin => Same(pin, target)) || !ShortcutPolicy.Allowed(target)) return pins;
+        if (pins.Count >= Max || pins.Any(pin => Same(pin, target)) || !Pinnable(target)) return pins;
         return [.. pins, new(name.Length <= MaxName ? name : name[..MaxName], target)];
     }
 
@@ -34,7 +34,11 @@ internal static class QuickSearchPins
     /// <summary>What a pin of an app holds: its entry in Windows' app folder, which is how Quick Search itself starts it.</summary>
     internal static string? TargetOf(InstalledApp app) =>
         InstalledApp.IsShellTarget(InstalledApp.ShellPrefix + app.Id) ? InstalledApp.ShellPrefix + app.Id
-        : app.PinTarget is { } target && ShortcutPolicy.Allowed(target) ? target : null;
+        : app.PinTarget is { } target && Pinnable(target) ? target : null;
+
+    /// <summary>What may stand on the shelf: it may be launched, and it is not one of the dock's own groups, spacers or workspaces.</summary>
+    internal static bool Pinnable(string? target) => ShortcutPolicy.Allowed(target)
+        && !Groups.IsGroupTarget(target) && !DockLayoutKit.IsLayoutItem(target) && !Workspaces.IsWorkspaceTarget(target);
 
     private static bool Same(QuickSearchPin pin, string target) => pin.Target.Equals(target, StringComparison.OrdinalIgnoreCase);
 }
