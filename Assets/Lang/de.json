@@ -2111,5 +2111,10 @@
  "AttentionBounceSetting": "Lassen Sie das Symbol springen, wenn eine App blinkt",
  "AttentionBounceHelp": "Wenn die Taskleistenschaltfläche einer App blinkt, um Ihre Aufmerksamkeit zu erregen, springt das Dock-Symbol einmal und erhält einen Punkt. Das Symbol springt nicht, wenn das Dock ausgeblendet ist, die Animationen deaktiviert sind oder der Energiesparmodus aktiviert ist.",
  "AttentionBounceUnavailable": "Windows ließ Dockhaven App-Flashs auf diesem PC nicht hören.",
- "AttentionBounceNeedsYou": "Braucht Ihre Aufmerksamkeit"
+ "AttentionBounceNeedsYou": "Braucht Ihre Aufmerksamkeit",
+ "HolidaysOff": "Aus",
+ "HolidaysHelp": "Die Kalender markieren die Feiertage dieses Landes. An nagerholidays.com werden lediglich der Ländercode und das Jahr übermittelt. Listen können unvollständig sein: Beispielsweise können religiöse Feiertage fehlen. Die Namen sind auf Englisch.",
+ "HolidaysCount": "Feiertage dieses Jahr: {0}",
+ "HolidaysNone": "Es konnte keine Liste geladen werden. Überprüfen Sie die Internetverbindung. Der Dienst verfügt möglicherweise nicht über eine Liste für dieses Land.",
+ "HolidaysOne": "Feiertag"
 }

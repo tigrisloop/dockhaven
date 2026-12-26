@@ -2124,5 +2124,10 @@
  "AttentionBounceSetting": "Blykčioja programai piktograma",
  "AttentionBounceHelp": "Kai programa mirksi užduočių juostos mygtuku, kad atkreiptų jūsų dėmesį, jos doko piktograma vieną kartą atšoks ir bus rodomas taškas. Piktograma nešokinėja, kai dokas paslėptas, animacija išjungta arba akumuliatoriaus tausojimo priemonė įjungta.",
  "AttentionBounceUnavailable": "„Windows“ neleido Dockhaven išgirsti programėlių blyksnių šiame kompiuteryje.",
- "AttentionBounceNeedsYou": "Reikia jūsų dėmesio"
+ "AttentionBounceNeedsYou": "Reikia jūsų dėmesio",
+ "HolidaysOff": "Išjungta",
+ "HolidaysHelp": "Kalendoriai žymi šios šalies valstybines šventes. Nagerholidays.com siunčiamas tik šalies kodas ir metai. Sąrašai gali būti neišsamūs: gali trūkti, pavyzdžiui, religinių švenčių. Vardai yra anglų kalba.",
+ "HolidaysCount": "Šių metų šventės: {0}",
+ "HolidaysNone": "Nepavyko įkelti sąrašo. Patikrinkite interneto ryšį; paslauga gali neturėti šios šalies sąrašo.",
+ "HolidaysOne": "Valstybinė šventė"
 }

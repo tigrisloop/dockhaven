@@ -56,3 +56,4 @@
 - 2026-12-26: F10: screen corners (screen-corners.md)
 - 2026-12-26: F09: AppUsage orders Quick Search and Start; damaged count files are kept aside
 - 2026-12-26: F13: TaskbarFlashWatcher and the attention bounce
+- 2026-12-26: F21: public holidays (holidays.md)

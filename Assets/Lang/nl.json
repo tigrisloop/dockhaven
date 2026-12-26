@@ -2109,5 +2109,10 @@
  "AttentionBounceSetting": "Laat het pictogram stuiteren wanneer een app knippert",
  "AttentionBounceHelp": "Wanneer een app met de taakbalkknop knippert om uw aandacht te trekken, stuitert het dockpictogram één keer en krijgt het een punt. Het pictogram stuitert niet terwijl het dock verborgen is, de animaties zijn uitgeschakeld of de batterijbesparing is ingeschakeld.",
  "AttentionBounceUnavailable": "Windows liet Dockhaven geen app-flitsen horen op deze pc.",
- "AttentionBounceNeedsYou": "Heeft uw aandacht nodig"
+ "AttentionBounceNeedsYou": "Heeft uw aandacht nodig",
+ "HolidaysOff": "Uit",
+ "HolidaysHelp": "De kalenders markeren de officiële feestdagen van dit land. Alleen de landcode en het jaartal worden naar nagerholidays.com verzonden. Lijsten kunnen onvolledig zijn: religieuze feestdagen kunnen bijvoorbeeld ontbreken. De namen zijn in het Engels.",
+ "HolidaysCount": "Feestdagen dit jaar: {0}",
+ "HolidaysNone": "Er kon geen lijst worden geladen. Controleer de internetverbinding; de service heeft mogelijk geen lijst voor dit land.",
+ "HolidaysOne": "Feestdag"
 }

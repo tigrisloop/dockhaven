@@ -1925,7 +1925,12 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["AttentionBounceSetting"] = "Bounce the icon when an app flashes",
             ["AttentionBounceHelp"] = "When an app flashes its taskbar button to get your attention, its dock icon bounces once and gets a dot. The icon does not bounce while the dock is hidden, animations are off or the battery saver is on.",
             ["AttentionBounceUnavailable"] = "Windows did not let Dockhaven hear app flashes on this PC.",
-            ["AttentionBounceNeedsYou"] = "Needs your attention"
+            ["AttentionBounceNeedsYou"] = "Needs your attention",
+            ["HolidaysOff"] = "Off",
+            ["HolidaysHelp"] = "The calendars mark this country's public holidays. Only the country code and the year are sent to nagerholidays.com. Lists can be incomplete: religious holidays, for example, may be missing. The names are in English.",
+            ["HolidaysCount"] = "Holidays this year: {0}",
+            ["HolidaysNone"] = "No list could be loaded. Check the internet connection; the service may have no list for this country.",
+            ["HolidaysOne"] = "Public holiday"
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

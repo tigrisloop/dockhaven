@@ -2110,5 +2110,10 @@
  "AttentionBounceSetting": "Ugráljon az ikonra, amikor egy alkalmazás villog",
  "AttentionBounceHelp": "Amikor egy alkalmazás felvillantja a tálca gombját, hogy felhívja a figyelmet, a dokkoló ikonja egyszer felugrik, és egy pontot kap. Az ikon nem ugrál, ha a dokkoló el van rejtve, az animációk ki vannak kapcsolva vagy az akkumulátorkímélő be van kapcsolva.",
  "AttentionBounceUnavailable": "A Windows nem engedte, hogy Dockhaven meghallja az alkalmazások villogását ezen a számítógépen.",
- "AttentionBounceNeedsYou": "Szüksége van a figyelmedre"
+ "AttentionBounceNeedsYou": "Szüksége van a figyelmedre",
+ "HolidaysOff": "Ki",
+ "HolidaysHelp": "A naptárak az ország ünnepnapjait jelölik. Csak az országkódot és az évet küldi el a nagerholidays.com. A listák hiányosak lehetnek: hiányozhatnak például a vallási ünnepek. A nevek angol nyelvűek.",
+ "HolidaysCount": "Ünnepek ebben az évben: {0}",
+ "HolidaysNone": "Nem sikerült betölteni a listát. Ellenőrizze az internetkapcsolatot; előfordulhat, hogy a szolgáltatásnak nincs listája ehhez az országhoz.",
+ "HolidaysOne": "Munkaszüneti nap"
 }

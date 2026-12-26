@@ -2110,5 +2110,10 @@
  "AttentionBounceSetting": "Trả lại biểu tượng khi ứng dụng nhấp nháy",
  "AttentionBounceHelp": "Khi một ứng dụng nhấp nháy nút trên thanh tác vụ để thu hút sự chú ý của bạn, biểu tượng dock của ứng dụng đó sẽ nảy lên một lần và có một dấu chấm. Biểu tượng không nảy khi thanh dock bị ẩn, hình động tắt hoặc trình tiết kiệm pin được bật.",
  "AttentionBounceUnavailable": "Windows không cho Dockhaven nghe thấy tiếng nhấp nháy của ứng dụng trên PC này.",
- "AttentionBounceNeedsYou": "Cần sự chú ý của bạn"
+ "AttentionBounceNeedsYou": "Cần sự chú ý của bạn",
+ "HolidaysOff": "Tắt",
+ "HolidaysHelp": "Lịch đánh dấu các ngày nghỉ lễ của đất nước này. Chỉ có mã quốc gia và năm được gửi đến nagerholidays.com. Danh sách có thể không đầy đủ: ví dụ: các ngày lễ tôn giáo có thể bị thiếu. Tên đều bằng tiếng Anh.",
+ "HolidaysCount": "Ngày lễ năm nay: {0}",
+ "HolidaysNone": "Không có danh sách có thể được tải. Kiểm tra kết nối internet; dịch vụ có thể không có danh sách cho quốc gia này.",
+ "HolidaysOne": "Ngày nghỉ lễ"
 }

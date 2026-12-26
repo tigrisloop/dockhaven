@@ -2097,5 +2097,10 @@
  "AttentionBounceSetting": "앱이 깜박일 때 아이콘을 바운스합니다.",
  "AttentionBounceHelp": "앱이 사용자의 주의를 끌기 위해 작업 표시줄 버튼을 깜박이면 해당 도크 아이콘이 한 번 튕기고 점이 표시됩니다. 도크가 숨겨져 있거나, 애니메이션이 꺼져 있거나, 배터리 절약 기능이 켜져 있는 동안에는 아이콘이 튀지 않습니다.",
  "AttentionBounceUnavailable": "Windows에서는 Dockhaven 이 PC에서 앱 플래시가 들리는 것을 허용하지 않았습니다.",
- "AttentionBounceNeedsYou": "주의가 필요합니다"
+ "AttentionBounceNeedsYou": "주의가 필요합니다",
+ "HolidaysOff": "끄기",
+ "HolidaysHelp": "달력은 이 나라의 공휴일을 표시합니다. 국가 코드와 연도만 nagerholidays.com으로 전송됩니다. 목록이 불완전할 수 있습니다. 예를 들어 종교적 휴일이 누락될 수 있습니다. 이름은 영어로 되어 있습니다.",
+ "HolidaysCount": "올해 공휴일: {0}",
+ "HolidaysNone": "목록을 로드할 수 없습니다. 인터넷 연결을 확인하세요. 서비스에 이 국가에 대한 목록이 없을 수 있습니다.",
+ "HolidaysOne": "공휴일"
 }

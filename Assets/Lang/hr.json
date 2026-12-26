@@ -2124,5 +2124,10 @@
  "AttentionBounceSetting": "Odbijanje ikone kada aplikacija treperi",
  "AttentionBounceHelp": "Kada neka aplikacija zatreperi gumb programske trake kako bi privukla vašu pozornost, njezina ikona doka jednom poskoči i dobije točku. Ikona ne poskakuje dok je dock skriven, animacije su isključene ili je uključena štednja baterije.",
  "AttentionBounceUnavailable": "Windows nije dopustio Dockhaven da čuje treptanje aplikacije na ovom računalu.",
- "AttentionBounceNeedsYou": "Treba vašu pažnju"
+ "AttentionBounceNeedsYou": "Treba vašu pažnju",
+ "HolidaysOff": "Isključeno",
+ "HolidaysHelp": "Kalendari obilježavaju državne praznike ove zemlje. Na nagerholidays.com šalju se samo kod države i godina. Popisi mogu biti nepotpuni: vjerski praznici, na primjer, mogu nedostajati. Imena su na engleskom.",
+ "HolidaysCount": "Praznici ove godine: {0}",
+ "HolidaysNone": "Nije moguće učitati popis. Provjerite internetsku vezu; usluga možda nema popis za ovu zemlju.",
+ "HolidaysOne": "Državni praznik"
 }

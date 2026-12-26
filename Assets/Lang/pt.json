@@ -2111,5 +2111,10 @@
  "AttentionBounceSetting": "Salte o ícone quando um aplicativo pisca",
  "AttentionBounceHelp": "Quando um aplicativo pisca o botão da barra de tarefas para chamar sua atenção, o ícone do dock salta uma vez e ganha um ponto. O ícone não salta enquanto o dock está oculto, as animações estão desativadas ou a economia de bateria está ativada.",
  "AttentionBounceUnavailable": "O Windows não permitiu que Dockhaven ouvisse flashes de aplicativos neste PC.",
- "AttentionBounceNeedsYou": "Precisa de sua atenção"
+ "AttentionBounceNeedsYou": "Precisa de sua atenção",
+ "HolidaysOff": "Desligado",
+ "HolidaysHelp": "Os calendários marcam os feriados deste país. Apenas o código do país e o ano são enviados para nagerholidays.com. As listas podem estar incompletas: podem faltar feriados religiosos, por exemplo. Os nomes estão em inglês.",
+ "HolidaysCount": "Feriados deste ano: {0}",
+ "HolidaysNone": "Nenhuma lista pôde ser carregada. Verifique a conexão com a internet; o serviço pode não ter lista para este país.",
+ "HolidaysOne": "Feriado"
 }

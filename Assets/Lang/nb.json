@@ -2110,5 +2110,10 @@
  "AttentionBounceSetting": "Sprett ikonet når en app blinker",
  "AttentionBounceHelp": "Når en app blinker på oppgavelinjeknappen for å få oppmerksomheten din, spretter dock-ikonet en gang og får en prikk. Ikonet spretter ikke mens dokken er skjult, animasjoner er av eller batterispareren er på.",
  "AttentionBounceUnavailable": "Windows lot ikke Dockhaven høre app-blink på denne PC-en.",
- "AttentionBounceNeedsYou": "Trenger din oppmerksomhet"
+ "AttentionBounceNeedsYou": "Trenger din oppmerksomhet",
+ "HolidaysOff": "Av",
+ "HolidaysHelp": "Kalenderne markerer dette landets helligdager. Kun landskode og årstall sendes til nagerholidays.com. Listene kan være ufullstendige: religiøse høytider, for eksempel, kan mangle. Navnene er på engelsk.",
+ "HolidaysCount": "Helligdager i år: {0}",
+ "HolidaysNone": "Ingen liste kunne lastes. Sjekk internettforbindelsen; tjenesten har kanskje ingen liste for dette landet.",
+ "HolidaysOne": "Offentlig fridag"
 }

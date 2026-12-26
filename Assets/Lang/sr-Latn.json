@@ -2124,5 +2124,10 @@
  "AttentionBounceSetting": "Odbijte ikonu kada aplikacija treperi",
  "AttentionBounceHelp": "Kada aplikacija treperi dugme na traci zadataka da bi privukla vašu pažnju, njena ikona na priključnoj stanici odskoči jednom i dobije tačku. Ikona ne poskakuje dok je dok je skrivena, animacije su isključene ili je uključena ušteda baterije.",
  "AttentionBounceUnavailable": "Vindovs nije dozvolio Dockhaven da čuje treptanje aplikacija na ovom računaru.",
- "AttentionBounceNeedsYou": "Potrebna je vaša pažnja"
+ "AttentionBounceNeedsYou": "Potrebna je vaša pažnja",
+ "HolidaysOff": "Off",
+ "HolidaysHelp": "Kalendari obeležavaju državne praznike ove zemlje. Samo pozivni broj države i godina se šalju na nagerholidais.com. Liste mogu biti nepotpune: verski praznici, na primer, mogu da nedostaju. Imena su na engleskom.",
+ "HolidaysCount": "Praznici ove godine: {0}",
+ "HolidaysNone": "Nije moguće učitati listu. Proverite internet vezu; usluga možda nema listu za ovu zemlju.",
+ "HolidaysOne": "Državni praznik"
 }

@@ -2097,5 +2097,10 @@
  "AttentionBounceSetting": "Lantunkan ikon apabila apl berkelip",
  "AttentionBounceHelp": "Apabila apl memancarkan butang bar tugasnya untuk menarik perhatian anda, ikon doknya melantun sekali dan mendapat titik. Ikon tidak melantun semasa dok disembunyikan, animasi dimatikan atau penjimat bateri dihidupkan.",
  "AttentionBounceUnavailable": "Windows tidak membenarkan Dockhaven mendengar apl berkelip pada PC ini.",
- "AttentionBounceNeedsYou": "Memerlukan perhatian anda"
+ "AttentionBounceNeedsYou": "Memerlukan perhatian anda",
+ "HolidaysOff": "Mati",
+ "HolidaysHelp": "Kalendar menandakan cuti umum negara ini. Hanya kod negara dan tahun dihantar ke nagerholidays.com. Senarai mungkin tidak lengkap: cuti keagamaan, contohnya, mungkin tiada. Nama-nama itu dalam bahasa Inggeris.",
+ "HolidaysCount": "Cuti tahun ini: {0}",
+ "HolidaysNone": "Tiada senarai boleh dimuatkan. Semak sambungan internet; perkhidmatan itu mungkin tiada senarai untuk negara ini.",
+ "HolidaysOne": "Cuti umum"
 }

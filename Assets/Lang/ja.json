@@ -2097,5 +2097,10 @@
  "AttentionBounceSetting": "アプリが点滅したときにアイコンをバウンスする",
  "AttentionBounceHelp": "アプリが注意を引くためにタスク バー ボタンを点滅させると、そのドック アイコンが 1 回跳ね返り、ドットが表示されます。ドックが非表示になっているとき、アニメーションがオフになっているとき、またはバッテリー セーバーがオンになっているときは、アイコンはバウンスしません。",
  "AttentionBounceUnavailable": "Windows は Dockhaven にこの PC 上のアプリのフラッシュを聞かせませんでした。",
- "AttentionBounceNeedsYou": "注意が必要です"
+ "AttentionBounceNeedsYou": "注意が必要です",
+ "HolidaysOff": "オフ",
+ "HolidaysHelp": "カレンダーにはこの国の祝日が記されています。国コードと年のみが nagerholidays.com に送信されます。リストは不完全な場合があります。たとえば、宗教上の祝日が欠落している場合があります。名前は英語です。",
+ "HolidaysCount": "今年の祝日: {0}",
+ "HolidaysNone": "リストをロードできませんでした。インターネット接続を確認してください。サービスにはこの国のリストがない可能性があります。",
+ "HolidaysOne": "祝日"
 }

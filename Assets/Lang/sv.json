@@ -2110,5 +2110,10 @@
  "AttentionBounceSetting": "Studsa ikonen när en app blinkar",
  "AttentionBounceHelp": "När en app blinkar med knappen i aktivitetsfältet för att få din uppmärksamhet, studsar dess dockningsikon en gång och får en prick. Ikonen studsar inte när dockan är dold, animationer är avstängda eller batterisparläget är på.",
  "AttentionBounceUnavailable": "Windows lät inte Dockhaven höra appblixtar på den här datorn.",
- "AttentionBounceNeedsYou": "Behöver din uppmärksamhet"
+ "AttentionBounceNeedsYou": "Behöver din uppmärksamhet",
+ "HolidaysOff": "Av",
+ "HolidaysHelp": "Kalendrarna markerar det här landets helgdagar. Endast landskod och årtal skickas till nagerholidays.com. Listorna kan vara ofullständiga: religiösa helgdagar kan till exempel saknas. Namnen är på engelska.",
+ "HolidaysCount": "Helgdagar i år: {0}",
+ "HolidaysNone": "Ingen lista kunde laddas. Kontrollera internetanslutningen; tjänsten kanske inte har någon lista för det här landet.",
+ "HolidaysOne": "Allmän helgdag"
 }

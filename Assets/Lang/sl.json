@@ -2137,5 +2137,10 @@
  "AttentionBounceSetting": "Odboj ikone, ko aplikacija utripa",
  "AttentionBounceHelp": "Ko aplikacija utripa z gumbom opravilne vrstice, da bi pritegnila vašo pozornost, njena ikona doka enkrat poskoči in dobi piko. Ikona ne poskakuje, ko je dok skrita, so animacije izklopljene ali je vklopljeno varčevanje z baterijo.",
  "AttentionBounceUnavailable": "Windows Dockhaven ni dovolil slišati utripanja aplikacij na tem računalniku.",
- "AttentionBounceNeedsYou": "Potrebuje vašo pozornost"
+ "AttentionBounceNeedsYou": "Potrebuje vašo pozornost",
+ "HolidaysOff": "Izključeno",
+ "HolidaysHelp": "Koledarji označujejo državne praznike te države. Na nagerholidays.com se pošljeta samo koda države in leto. Seznami so lahko nepopolni: morda manjkajo na primer verski prazniki. Imena so v angleščini.",
+ "HolidaysCount": "Letošnje počitnice: {0}",
+ "HolidaysNone": "Nobenega seznama ni bilo mogoče naložiti. Preverite internetno povezavo; storitev morda nima seznama za to državo.",
+ "HolidaysOne": "Državni praznik"
 }

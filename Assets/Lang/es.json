@@ -2111,5 +2111,10 @@
  "AttentionBounceSetting": "Rebota el ícono cuando una aplicación parpadea",
  "AttentionBounceHelp": "Cuando una aplicación muestra su botón de la barra de tareas para llamar su atención, el ícono de su base rebota una vez y obtiene un punto. El ícono no rebota mientras la base está oculta, las animaciones están desactivadas o el ahorro de batería está activado.",
  "AttentionBounceUnavailable": "Windows no permitió que Dockhaven escuchara los flashes de las aplicaciones en esta PC.",
- "AttentionBounceNeedsYou": "Necesita tu atención"
+ "AttentionBounceNeedsYou": "Necesita tu atención",
+ "HolidaysOff": "Apagado",
+ "HolidaysHelp": "Los calendarios marcan los días festivos de este país. Sólo el código del país y el año se envían a nagerholidays.com. Las listas pueden estar incompletas: es posible que falten días festivos religiosos, por ejemplo. Los nombres están en inglés.",
+ "HolidaysCount": "Vacaciones este año: {0}",
+ "HolidaysNone": "No se pudo cargar ninguna lista. Verifique la conexión a Internet; Es posible que el servicio no tenga una lista para este país.",
+ "HolidaysOne": "Día festivo"
 }

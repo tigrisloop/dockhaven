@@ -2123,5 +2123,10 @@
  "AttentionBounceSetting": "Ikona sa odrazí, keď aplikácia bliká",
  "AttentionBounceHelp": "Keď aplikácia zabliká tlačidlom na paneli úloh, aby upútala vašu pozornosť, ikona doku raz poskočí a zobrazí sa bodka. Ikona neposkakuje, keď je dok skrytý, animácie sú vypnuté alebo je zapnutý šetrič batérie.",
  "AttentionBounceUnavailable": "Systém Windows nedovolil Dockhaven počuť záblesky aplikácií na tomto počítači.",
- "AttentionBounceNeedsYou": "Vyžaduje si vašu pozornosť"
+ "AttentionBounceNeedsYou": "Vyžaduje si vašu pozornosť",
+ "HolidaysOff": "Vypnuté",
+ "HolidaysHelp": "Kalendáre označujú štátne sviatky tejto krajiny. Na adresu nagerholidays.com sa posiela iba kód krajiny a rok. Zoznamy môžu byť neúplné: môžu chýbať napríklad náboženské sviatky. Názvy sú v angličtine.",
+ "HolidaysCount": "Sviatky v tomto roku: {0}",
+ "HolidaysNone": "Nepodarilo sa načítať žiadny zoznam. Skontrolujte internetové pripojenie; služba nemusí mať žiadny zoznam pre túto krajinu.",
+ "HolidaysOne": "Štátny sviatok"
 }

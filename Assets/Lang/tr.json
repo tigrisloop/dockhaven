@@ -2105,5 +2105,10 @@
   "AttentionBounceSetting": "Uygulama yanıp sönünce simgesi zıplasın",
   "AttentionBounceHelp": "Bir uygulama dikkatinizi istemek için görev çubuğunda yanıp söndüğünde, dock simgesi bir kez zıplar ve bir nokta alır. Dock gizliyken, animasyonlar kapalıyken veya pil tasarrufu açıkken simge zıplamaz.",
   "AttentionBounceUnavailable": "Windows, Dockhaven'ın bu bilgisayarda uygulamaların yanıp sönmesini duymasına izin vermedi.",
-  "AttentionBounceNeedsYou": "Dikkatinizi istiyor"
+  "AttentionBounceNeedsYou": "Dikkatinizi istiyor",
+  "HolidaysOff": "Kapalı",
+  "HolidaysHelp": "Takvimler bu ülkenin resmi tatillerini işaretler. nagerholidays.com adresine yalnızca ülke kodu ve yıl gönderilir. Listeler eksik olabilir; örneğin dini bayramlar bulunmayabilir. Tatil adları İngilizcedir.",
+  "HolidaysCount": "Bu yılki tatil günü sayısı: {0}",
+  "HolidaysNone": "Liste alınamadı. İnternet bağlantısını kontrol edin; hizmette bu ülkenin listesi olmayabilir.",
+  "HolidaysOne": "Resmi tatil"
 }

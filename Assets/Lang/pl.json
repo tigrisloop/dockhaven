@@ -2138,5 +2138,10 @@
  "AttentionBounceSetting": "Odbij ikonę, gdy aplikacja zacznie migać",
  "AttentionBounceHelp": "Gdy aplikacja miga przyciskiem na pasku zadań, aby zwrócić Twoją uwagę, ikona stacji dokującej odskakuje raz i pojawia się kropka. Ikona nie odbija się, gdy stacja dokująca jest ukryta, animacje są wyłączone lub włączone jest oszczędzanie baterii.",
  "AttentionBounceUnavailable": "System Windows nie pozwolił Dockhaven usłyszeć migania aplikacji na tym komputerze.",
- "AttentionBounceNeedsYou": "Potrzebuje twojej uwagi"
+ "AttentionBounceNeedsYou": "Potrzebuje twojej uwagi",
+ "HolidaysOff": "Wyłączone",
+ "HolidaysHelp": "Kalendarze wyznaczają święta państwowe w tym kraju. Do nagerholidays.com wysyłany jest tylko kod kraju i rok. Listy mogą być niekompletne: może brakować na przykład świąt religijnych. Nazwy są w języku angielskim.",
+ "HolidaysCount": "Święta w tym roku: {0}",
+ "HolidaysNone": "Nie udało się wczytać żadnej listy. Sprawdź połączenie internetowe; usługa może nie mieć listy dla tego kraju.",
+ "HolidaysOne": "Święto państwowe"
 }

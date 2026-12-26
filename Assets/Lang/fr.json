@@ -2111,5 +2111,10 @@
  "AttentionBounceSetting": "Faire rebondir l'icône lorsqu'une application clignote",
  "AttentionBounceHelp": "Lorsqu'une application fait clignoter le bouton de sa barre des tâches pour attirer votre attention, son icône de dock rebondit une fois et reçoit un point. L'icône ne rebondit pas lorsque le dock est masqué, que les animations sont désactivées ou que l'économiseur de batterie est activé.",
  "AttentionBounceUnavailable": "Windows n'a pas laissé Dockhaven entendre les flashs d'application sur ce PC.",
- "AttentionBounceNeedsYou": "A besoin de votre attention"
+ "AttentionBounceNeedsYou": "A besoin de votre attention",
+ "HolidaysOff": "Désactivé",
+ "HolidaysHelp": "Les calendriers marquent les jours fériés de ce pays. Seuls le code du pays et l'année sont envoyés à nagerholidays.com. Les listes peuvent être incomplètes : des fêtes religieuses, par exemple, peuvent manquer. Les noms sont en anglais.",
+ "HolidaysCount": "Jours fériés cette année : {0}",
+ "HolidaysNone": "Aucune liste n'a pu être chargée. Vérifiez la connexion Internet ; le service peut ne pas avoir de liste pour ce pays.",
+ "HolidaysOne": "Jour férié"
 }

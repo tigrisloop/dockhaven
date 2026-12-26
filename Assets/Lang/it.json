@@ -2110,5 +2110,10 @@
  "AttentionBounceSetting": "Fai rimbalzare l'icona quando un'app lampeggia",
  "AttentionBounceHelp": "Quando un'app fa lampeggiare il pulsante sulla barra delle applicazioni per attirare la tua attenzione, l'icona del dock rimbalza una volta e ottiene un punto. L'icona non rimbalza mentre il dock è nascosto, le animazioni sono disattivate o il risparmio energetico è attivo.",
  "AttentionBounceUnavailable": "Windows non ha consentito a Dockhaven di sentire i flash delle app su questo PC.",
- "AttentionBounceNeedsYou": "Ha bisogno della tua attenzione"
+ "AttentionBounceNeedsYou": "Ha bisogno della tua attenzione",
+ "HolidaysOff": "Spento",
+ "HolidaysHelp": "I calendari segnano i giorni festivi di questo paese. A nagerholidays.com vengono inviati solo il codice del paese e l'anno. Gli elenchi possono essere incompleti: potrebbero mancare le festività religiose, ad esempio. I nomi sono in inglese.",
+ "HolidaysCount": "Vacanze quest'anno: {0}",
+ "HolidaysNone": "Impossibile caricare l'elenco. Controlla la connessione internet; il servizio potrebbe non avere alcun elenco per questo Paese.",
+ "HolidaysOne": "Festa nazionale"
 }

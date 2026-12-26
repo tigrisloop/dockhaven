@@ -1,7 +1,0 @@
-{
-  "HolidaysOff": {"tr": "Kapalı", "en": "Off", "ar": "متوقف"},
-  "HolidaysHelp": {"tr": "Takvimler bu ülkenin resmi tatillerini işaretler. nagerholidays.com adresine yalnızca ülke kodu ve yıl gönderilir. Listeler eksik olabilir; örneğin dini bayramlar bulunmayabilir. Tatil adları İngilizcedir.", "en": "The calendars mark this country's public holidays. Only the country code and the year are sent to nagerholidays.com. Lists can be incomplete: religious holidays, for example, may be missing. The names are in English.", "ar": "تعلّم التقويمات العطل الرسمية لهذا البلد. يُرسل رمز البلد والسنة فقط إلى nagerholidays.com. قد تكون القوائم ناقصة، فقد تغيب مثلًا الأعياد الدينية. أسماء العطل بالإنكليزية."},
-  "HolidaysCount": {"tr": "Bu yılki tatil günü sayısı: {0}", "en": "Holidays this year: {0}", "ar": "عدد أيام العطل هذه السنة: {0}"},
-  "HolidaysNone": {"tr": "Liste alınamadı. İnternet bağlantısını kontrol edin; hizmette bu ülkenin listesi olmayabilir.", "en": "No list could be loaded. Check the internet connection; the service may have no list for this country.", "ar": "تعذّر تحميل القائمة. تحقق من الاتصال بالإنترنت؛ وقد لا تملك الخدمة قائمة لهذا البلد."},
-  "HolidaysOne": {"tr": "Resmi tatil", "en": "Public holiday", "ar": "عطلة رسمية"}
-}

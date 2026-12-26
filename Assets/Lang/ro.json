@@ -2124,5 +2124,10 @@
  "AttentionBounceSetting": "Apăsați pictograma atunci când o aplicație clipește",
  "AttentionBounceHelp": "Când o aplicație afișează butonul din bara de activități pentru a vă atrage atenția, pictograma ei de andocare sare o dată și primește un punct. Pictograma nu sare în timp ce stația de andocare este ascunsă, animațiile sunt dezactivate sau economisirea bateriei este activată.",
  "AttentionBounceUnavailable": "Windows nu a lăsat Dockhaven să audă intermitențe ale aplicației pe acest computer.",
- "AttentionBounceNeedsYou": "Are nevoie de atenția ta"
+ "AttentionBounceNeedsYou": "Are nevoie de atenția ta",
+ "HolidaysOff": "Off",
+ "HolidaysHelp": "Calendarele marchează sărbătorile legale ale acestei țări. Pe nagerholidays.com sunt trimise doar codul țării și anul. Listele pot fi incomplete: sărbătorile religioase, de exemplu, pot lipsi. Numele sunt în engleză.",
+ "HolidaysCount": "Sărbători anul acesta: {0}",
+ "HolidaysNone": "Nicio listă nu a putut fi încărcată. Verificați conexiunea la internet; este posibil ca serviciul să nu aibă o listă pentru această țară.",
+ "HolidaysOne": "Sărbătoare legală"
 }

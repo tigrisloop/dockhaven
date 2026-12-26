@@ -2110,5 +2110,10 @@
  "AttentionBounceSetting": "Pomppaa kuvaketta, kun sovellus vilkkuu",
  "AttentionBounceHelp": "Kun sovellus vilkuttaa tehtäväpalkin painiketta kiinnittääkseen huomiosi, sen telakointikuvake pomppii kerran ja saa pisteen. Kuvake ei heilu, kun telakka on piilotettu, animaatiot ovat pois päältä tai virransäästö on päällä.",
  "AttentionBounceUnavailable": "Windows ei antanut Dockhaven kuulla sovellusten välähdyksiä tässä tietokoneessa.",
- "AttentionBounceNeedsYou": "Tarvitsee huomiotasi"
+ "AttentionBounceNeedsYou": "Tarvitsee huomiotasi",
+ "HolidaysOff": "Pois päältä",
+ "HolidaysHelp": "Kalenterit merkitsevät tämän maan yleisiä vapaapäiviä. Vain maakoodi ja vuosi lähetetään osoitteeseen nagerholidays.com. Listat voivat olla epätäydellisiä: esimerkiksi uskonnolliset juhlapäivät voivat puuttua. Nimet ovat englanniksi.",
+ "HolidaysCount": "Lomat tänä vuonna: {0}",
+ "HolidaysNone": "Listaa ei voitu ladata. Tarkista Internet-yhteys; palvelulla ei ehkä ole luetteloa tälle maalle.",
+ "HolidaysOne": "Yleinen vapaapäivä"
 }

@@ -2097,5 +2097,10 @@
  "AttentionBounceSetting": "當應用程式閃爍時彈起圖標",
  "AttentionBounceHelp": "當應用程式閃爍其工作列按鈕以引起您的注意時，其停靠列圖示會彈起一次並出現一個點。當擴充座隱藏、動畫關閉或省電模式開啟時，圖示不會彈起。",
  "AttentionBounceUnavailable": "Windows 不允許 Dockhaven 在這台電腦上聽到應用程式閃爍的聲音。",
- "AttentionBounceNeedsYou": "需要你的關注"
+ "AttentionBounceNeedsYou": "需要你的關注",
+ "HolidaysOff": "關閉",
+ "HolidaysHelp": "日曆標記了這個國家的公共假期。僅將國家/地區代碼和年份發送至 nagerholidays.com。清單可能不完整：例如，可能缺少宗教節日。名字都是英文的。",
+ "HolidaysCount": "今年假期：{0}",
+ "HolidaysNone": "無法載入列表。檢查網路連線；該服務可能沒有該國家/地區的清單。",
+ "HolidaysOne": "國定假日"
 }
