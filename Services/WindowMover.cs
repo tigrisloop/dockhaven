@@ -6,9 +6,10 @@ namespace Dockhaven.Services;
 
 /// <summary>
 /// Who wants to move a window, lowest first. A higher one owns the window while it holds it, and a lower one then does
-/// nothing. User is what the person is doing now: dragging, a window command, opening a workspace.
+/// nothing. User is what the person is doing now: dragging, a window command, opening a workspace. Reveal holds the windows
+/// a wallpaper click has put aside: no automatic feature drags one back, a window command still moves it.
 /// </summary>
-internal enum MoveSource { SlideBack, StartPosition, Tiling, TabGroup, DisplayRestore, User }
+internal enum MoveSource { SlideBack, StartPosition, Tiling, TabGroup, DisplayRestore, Reveal, User }
 
 internal enum MoveResult { Moved, Outranked, Skipped, Failed }
 
@@ -140,17 +141,42 @@ internal sealed class WindowMover
         visible.X + window.X - frame.X, visible.Y + window.Y - frame.Y,
         Math.Max(1, visible.Width + window.Width - frame.Width), Math.Max(1, visible.Height + window.Height - frame.Height));
 
-    /// <summary>The feature was switched off: its windows go back, except those another source has moved since and still has.</summary>
-    internal void PutBack(MoveSource source) => KeepingTheFocus(inTime =>
+    /// <summary>Whether the window is still to be put back for this source.</summary>
+    internal bool Has(nint window, MoveSource source) =>
+        _entries.TryGetValue(window, out var entry) && (entry.Movers & Bit(source)) != 0;
+
+    /// <summary>
+    /// The feature was switched off: its windows go back, except those another source has moved since and still has.
+    /// <paramref name="before"/> is for a source that moves windows for a while only: a window that another source had moved
+    /// before goes back to where this one found it, and that other source keeps the place from before.
+    /// </summary>
+    internal void PutBack(MoveSource source, IReadOnlyDictionary<nint, WindowPlace>? before = null) => KeepingTheFocus(inTime =>
     {
         foreach (var (handle, entry) in _entries.ToArray())
         {
             if ((entry.Movers & Bit(source)) == 0) continue;
             var rest = entry.Movers & ~Bit(source);
-            if (rest != 0 && entry.Last != source) _entries[handle] = entry with { Movers = rest };
+            if (rest != 0 && before is not null && before.TryGetValue((nint)handle, out var found))
+            {
+                if (Owned(entry.Id, source) || !inTime() || !Restore(entry with { Place = found }, parkedToo: false)) continue;
+                // The place that was asked for: the move is only posted, so reading the window now can still give the old one.
+                _entries[handle] = entry with { Movers = rest, Left = OnADisplay(found) };
+            }
+            else if (rest != 0 && entry.Last != source) _entries[handle] = entry with { Movers = rest };
             else if (!Owned(entry.Id, source) && inTime() && Restore(entry, parkedToo: false)) _entries.Remove(handle);
         }
     });
+
+    /// <summary>
+    /// Windows moves and sizes windows itself when the displays change: where this source left one then no longer tells
+    /// whether the person has moved it, so it goes back to its old place in any case.
+    /// </summary>
+    internal void ForgetLeft(MoveSource source)
+    {
+        foreach (var (handle, entry) in _entries.ToArray())
+            if (entry.Last == source) _entries[handle] = entry with { Left = null };
+        Save();
+    }
 
     internal void PutBackAll() => PutBackAll(parkedToo: false);
 
