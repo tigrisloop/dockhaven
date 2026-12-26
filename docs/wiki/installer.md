@@ -19,3 +19,7 @@ Current setup takes the default per-user location, with a root launcher and an u
 **Rules the updater depends on** (do not change without `Services/DeElevatedLauncher.cs`): `/SP- /SILENT /NORESTART /DOCKHAVENUPDATE=1 /CURRENTUSER|/ALLUSERS /DIR=...`; the `Local\Dockhaven.Update.Setup*` events in `WaitForDockhavenExit`; `AppId` and the uninstall key; `PrivilegesRequiredOverridesAllowed=dialog commandline`.
 
 **Not verified.** No wizard page was looked at on screen and the setup was not run: the notes in `docs/release-1.2.0-notes.md` list what to click through.
+
+## Code signing (1.2.1)
+
+Off until the repository secret `SIGN_COMMAND` exists (a command with `{{file}}`). `tools/pack-velopack.ps1` passes it to `vpk pack --signTemplate`; `tools/sign-files.ps1` signs the Inno bridge's two programs and its setup. The repository variable `SIGNPATH_REQUIRED` makes a missing command or an invalid signature fail the run. Never print the command. A signed file must name its product and version, so `Dockhaven.csproj` generates them for `Dockhaven Recovery.exe`. Tests: `Tests/ReleaseSigningTests.cs` (stand-in command and stand-in vpk). Owner steps and the open SignPath questions: [CODE_SIGNING.md](../CODE_SIGNING.md).
