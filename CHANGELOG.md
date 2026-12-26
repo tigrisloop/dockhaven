@@ -11,6 +11,7 @@
 - Attention bounce: when an app flashes its taskbar button, its dock icon bounces once and keeps its dot until you look (Settings, off by default).
 - Public holidays on both calendars: choose a country in Settings and its days get a ring and their name. Off by default; only the country and the year are sent, to Nager.Date.
 - Quick Note corner: a new hot corner action lifts a small note tile; a click opens a new desktop note near that corner.
+- Battery health in the battery card: wear, charge cycles, capacity now and when new, the last months, and where the maker's charge limit is.
 
 ### Changed
 - Quick Search looks in all its sources at once and never holds up typing; a key pressed early waits for the results. A script or a file on a network in the results opens its folder instead of running. On small screens the list scrolls.

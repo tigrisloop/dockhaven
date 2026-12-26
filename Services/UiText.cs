@@ -1931,7 +1931,26 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["HolidaysCount"] = "Holidays this year: {0}",
             ["HolidaysNone"] = "No list could be loaded. Check the internet connection; the service may have no list for this country.",
             ["HolidaysOne"] = "Public holiday",
-            ["HotAction_quicknote"] = "Quick note"
+            ["HotAction_quicknote"] = "Quick note",
+            ["BatteryHealthTitle"] = "Battery health",
+            ["BatteryHealthReading"] = "Reading the battery report…",
+            ["BatteryHealthFailed"] = "Windows did not give a battery report.",
+            ["BatteryHealthNumber"] = "Battery {0}",
+            ["BatteryHealthWear"] = "Wear level",
+            ["BatteryHealthCycles"] = "Charge cycles",
+            ["BatteryHealthFull"] = "Full charge holds",
+            ["BatteryHealthDesign"] = "When new",
+            ["BatteryHealthNotReported"] = "not reported",
+            ["BatteryHealthWh"] = "{0} Wh",
+            ["BatteryHealthHistory"] = "Capacity history",
+            ["BatteryHealthLimit"] = "Charge limit",
+            ["BatteryTipWhy"] = "Stopping below 100% while plugged in helps the battery last. Dockhaven does not change this setting.",
+            ["BatteryTipLenovo"] = "Lenovo: in the Lenovo Vantage app, turn on Conservation Mode or Battery Charge Threshold.",
+            ["BatteryTipAsus"] = "ASUS: in the MyASUS app, open Device Settings and choose Battery Care Mode.",
+            ["BatteryTipDell"] = "Dell: in the BIOS or in Dell Optimizer, choose Primarily AC Use or a custom charge limit.",
+            ["BatteryTipHp"] = "HP: in the BIOS, under Battery Health Manager, choose Maximize my battery health.",
+            ["BatteryTipSurface"] = "Surface: in the Surface app, under Battery & charging, choose Limit to 80% (not on every model).",
+            ["BatteryTipOther"] = "Look for a battery charge limit in your laptop maker's app or in the BIOS."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>
