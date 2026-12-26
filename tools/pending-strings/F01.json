@@ -268,5 +268,115 @@
     "tr": "İletiniz",
     "en": "Your message",
     "ar": "رسالتك"
+  },
+  "MarsSpeak": {
+    "tr": "Sesle yaz",
+    "en": "Speak",
+    "ar": "تحدّث"
+  },
+  "MarsSpeakStop": {
+    "tr": "Kaydı bitir",
+    "en": "Stop recording",
+    "ar": "إنهاء التسجيل"
+  },
+  "MarsListening": {
+    "tr": "Dinliyor. Bitirince düğmeye yeniden basın.",
+    "en": "Listening. Press the button again when you are done.",
+    "ar": "جارٍ الاستماع. اضغط الزر مرة أخرى عند الانتهاء."
+  },
+  "MarsWriting": {
+    "tr": "Konuşma yazıya dökülüyor…",
+    "en": "Writing down what you said…",
+    "ar": "جارٍ كتابة ما قلته…"
+  },
+  "MarsMicDenied": {
+    "tr": "Windows mikrofona erişime izin vermiyor. Ayarlar > Gizlilik ve güvenlik > Mikrofon’u açın.",
+    "en": "Windows does not allow the microphone. Open Settings > Privacy & security > Microphone.",
+    "ar": "لا يسمح Windows باستخدام الميكروفون. افتح الإعدادات > الخصوصية والأمان > الميكروفون."
+  },
+  "MarsVoiceFailed": {
+    "tr": "Ses yazıya dökülemedi.",
+    "en": "The voice could not be turned into text.",
+    "ar": "تعذّر تحويل الصوت إلى نص."
+  },
+  "MarsVoiceNothing": {
+    "tr": "Konuşma duyulmadı.",
+    "en": "No speech was heard.",
+    "ar": "لم يُسمع أي كلام."
+  },
+  "MarsVoiceNoRuntime": {
+    "tr": "Whisper için Microsoft Visual C++ Redistributable (x64) gerekir. Kurup yeniden deneyin.",
+    "en": "Whisper needs the Microsoft Visual C++ Redistributable (x64). Install it and try again.",
+    "ar": "يحتاج Whisper إلى Microsoft Visual C++ Redistributable (x64). ثبّته ثم أعد المحاولة."
+  },
+  "MarsVoice": {
+    "tr": "Sesle giriş (Yerel Whisper)",
+    "en": "Voice input (Local Whisper)",
+    "ar": "الإدخال الصوتي (Whisper محليًا)"
+  },
+  "MarsVoiceIntro": {
+    "tr": "Mikrofon düğmesi yalnızca indirmeden sonra görünür. Ses bu bilgisayarda yazıya dökülür ve hiçbir yere gönderilmez. Program github.com’dan, model huggingface.co’dan indirilir.",
+    "en": "A microphone button appears only after the download. Your voice is turned into text on this PC and is sent nowhere. The program is downloaded from github.com, the model from huggingface.co.",
+    "ar": "يظهر زر الميكروفون بعد التنزيل فقط. يُحوَّل صوتك إلى نص على هذا الحاسوب ولا يُرسل إلى أي مكان. يُنزَّل البرنامج من github.com والنموذج من huggingface.co."
+  },
+  "MarsVoiceModel": {
+    "tr": "Model (büyük olan daha doğru ve daha yavaştır)",
+    "en": "Model (a larger one is more accurate and slower)",
+    "ar": "النموذج (الأكبر أدق وأبطأ)"
+  },
+  "MarsVoiceItem": {
+    "tr": "{0} · {1} MB",
+    "en": "{0} · {1} MB",
+    "ar": "{0} · \u200f{1} م.ب"
+  },
+  "MarsVoiceSize": {
+    "tr": "İndirilecek: {0} MB",
+    "en": "To download: {0} MB",
+    "ar": "حجم التنزيل: {0} م.ب"
+  },
+  "MarsVoiceDownload": {
+    "tr": "İndir ve aç",
+    "en": "Download and switch on",
+    "ar": "تنزيل وتشغيل"
+  },
+  "MarsVoiceCancel": {
+    "tr": "İndirmeyi iptal et",
+    "en": "Cancel download",
+    "ar": "إلغاء التنزيل"
+  },
+  "MarsVoiceRemove": {
+    "tr": "Whisper’ı kaldır",
+    "en": "Remove Whisper",
+    "ar": "إزالة Whisper"
+  },
+  "MarsVoiceDownloading": {
+    "tr": "İndiriliyor… %{0}",
+    "en": "Downloading… {0}%",
+    "ar": "جارٍ التنزيل… {0}%"
+  },
+  "MarsVoiceInstalled": {
+    "tr": "Kurulu: {0}",
+    "en": "Installed: {0}",
+    "ar": "المثبّت: {0}"
+  },
+  "MarsVoiceNotInstalled": {
+    "tr": "Kurulu değil.",
+    "en": "Not installed.",
+    "ar": "غير مثبّت."
+  },
+  "MarsVoiceDownloadFailed": {
+    "tr": "İndirme tamamlanamadı. Bağlantıyı ve boş disk alanını denetleyip yeniden deneyin.",
+    "en": "The download did not finish. Check the connection and the free disk space, then try again.",
+    "ar": "لم يكتمل التنزيل. تحقّق من الاتصال ومن المساحة الفارغة على القرص ثم أعد المحاولة."
+  },
+  "MarsVoiceBadFile": {
+    "tr": "İndirilen dosya beklenen dosya değildi ve silindi.",
+    "en": "The downloaded file was not the expected one and was deleted.",
+    "ar": "لم يكن الملف الذي نُزِّل هو الملف المتوقع، فحُذف."
+  },
+  "MarsVoiceRemoveFailed": {
+    "tr": "Kaldırılamadı: dosyalar kullanımda olabilir.",
+    "en": "It could not be removed: its files may be in use.",
+    "ar": "تعذّرت الإزالة: ربما تكون ملفاته قيد الاستخدام."
   }
 }

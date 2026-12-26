@@ -19,7 +19,7 @@ namespace Dockhaven;
 internal sealed record MarsBox(MarsSettings Settings, string Title, string Selected, bool Clipped, bool Private,
     Func<MarsPrompt, Action<string>, CancellationToken, Task<(string Text, string? ErrorKey)>> Ask,
     Func<string, bool> Copy, Func<string, Task<bool>>? Replace, Func<string, Task<bool>> OpenLink,
-    string Translate, Func<string, CancellationToken, Task<string?>> Speak);
+    string Translate, Func<string, CancellationToken, Task<string?>> Speak, MarsHear? Hear = null);
 
 /// <summary>What a glass window of Mars beside the pointer holds: the box or the chat.</summary>
 internal abstract class MarsPanel : Border
@@ -30,6 +30,12 @@ internal abstract class MarsPanel : Border
     internal FrameworkElement Header { get; }
 
     internal Button CloseButton { get; }
+
+    /// <summary>The microphone; there is one only where Local Whisper is installed.</summary>
+    internal Button? SpeakButton { get; private set; }
+
+    private CancellationTokenSource? _voice;
+    private TaskCompletionSource? _stopVoice;
 
     /// <summary>What takes the keyboard when the window opens.</summary>
     internal virtual FrameworkElement FirstFocus => CloseButton;
@@ -47,8 +53,56 @@ internal abstract class MarsPanel : Border
     private protected void Close() => CloseRequested?.Invoke();
 
     /// <summary>Stops whatever runs: the window is going away.</summary>
-    internal virtual void Cancel()
+    internal virtual void Cancel() => _voice?.Cancel();
+
+    /// <summary>
+    /// The button that types what is said into <paramref name="input"/>: one press records, the next one ends the recording. What
+    /// comes back is only typed; the person sends it. <paramref name="starting"/> runs before the microphone opens.
+    /// </summary>
+    private protected Button Microphone(MarsHear hear, TextBox input, TextBlock status, Action? starting = null)
     {
+        SpeakButton = Ui.IconButton(Ui.Icon("IconMic", 14), async (_, _) => await TalkAsync(hear, input, status, starting),
+            UiText.Get("MarsSpeak"), 28, 28);
+        SpeakButton.Margin = new Thickness(8, 0, 0, 0);
+        SpeakButton.VerticalAlignment = VerticalAlignment.Bottom;
+        return SpeakButton;
+    }
+
+    private async Task TalkAsync(MarsHear hear, TextBox input, TextBlock status, Action? starting)
+    {
+        if (_voice is not null)
+        {
+            _stopVoice?.TrySetResult();
+            return;
+        }
+        starting?.Invoke();
+        using var voice = _voice = new CancellationTokenSource();
+        _stopVoice = new TaskCompletionSource();
+        ShowMicrophone("IconCheck", "MarsSpeakStop");
+        var (text, error) = await hear(_stopVoice.Task, state =>
+        {
+            if (state == "MarsWriting") SpeakButton!.IsEnabled = false;
+            Say(status, UiText.Get(state));
+        }, voice.Token);
+        _voice = null;
+        SpeakButton!.IsEnabled = true;
+        ShowMicrophone("IconMic", "MarsSpeak");
+        if (voice.IsCancellationRequested) return;
+        Say(status, error is null ? "" : UiText.Get(error));
+        if (error is not null || text.Length == 0) return;
+
+        var typed = input.Text.TrimEnd();
+        input.Text = AskAi.Clip(typed.Length == 0 ? text : typed + " " + text, AskAi.MaxQuestionChars);
+        input.FlowDirection = DirectionOf(input.Text);
+        input.CaretIndex = input.Text.Length;
+        input.Focus();
+    }
+
+    private void ShowMicrophone(string icon, string name)
+    {
+        SpeakButton!.Content = Ui.Icon(icon, 14);
+        SpeakButton.ToolTip = UiText.Get(name);
+        AutomationProperties.SetName(SpeakButton, UiText.Get(name));
     }
 
     /// <summary>Who gets the text, and whether it leaves this PC.</summary>
@@ -210,6 +264,12 @@ internal sealed class MarsBoxView : MarsPanel
         DockPanel.SetDock(SendButton, Dock.Right);
         SendButton.Margin = new Thickness(8, 0, 0, 0);
         QuestionRow.Children.Add(SendButton);
+        if (box?.Hear is { } hear)
+        {
+            var speak = Microphone(hear, QuestionBox, Status, StopReading); // else it would record its own voice
+            DockPanel.SetDock(speak, Dock.Right);
+            QuestionRow.Children.Add(speak);
+        }
         QuestionRow.Children.Add(QuestionBox);
 
         var buttons = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
@@ -414,6 +474,7 @@ internal sealed class MarsBoxView : MarsPanel
     /// <summary>Stops a request that is running and the reading: the box is going away.</summary>
     internal override void Cancel()
     {
+        base.Cancel();
         _request?.Cancel();
         StopReading();
     }

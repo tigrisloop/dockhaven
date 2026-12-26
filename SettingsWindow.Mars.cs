@@ -18,13 +18,16 @@ public partial class SettingsWindow
         var app = (App)Application.Current;
         var view = new MarsSettingsView(() => _preferences.Current, change => SaveFeature(change), () => app.Shortcuts,
             (settings, token) => AskAiClient.ModelsAsync(settings, token),
-            host => AiKeyStore.Load(host), (key, host) => AiKeyStore.Save(key, host));
+            host => AiKeyStore.Load(host), (key, host) => AiKeyStore.Save(key, host), LocalWhisper.Shared);
         panel.Children.Add(view);
         OnFeatureRefresh(view.Refresh);
     }
 }
 
-/// <summary>The controls of Settings, Mars. Each change is saved when it is made; the key goes to its own encrypted file.</summary>
+/// <summary>
+/// The controls of Settings, Mars. Each change is saved when it is made; the key goes to its own encrypted file. Voice input is
+/// not a setting: it is on when <see cref="LocalWhisper"/> has been downloaded.
+/// </summary>
 internal sealed class MarsSettingsView : StackPanel
 {
     private readonly Func<DockSettings> _settings;
@@ -32,7 +35,9 @@ internal sealed class MarsSettingsView : StackPanel
     private readonly Func<MarsSettings, CancellationToken, Task<(IReadOnlyList<string> Models, string? ErrorKey)>> _list;
     private readonly Func<string, string?> _keyOf;
     private readonly Func<string, string, bool> _saveKey;
-    private bool _filling;
+    private readonly LocalWhisper? _whisper;
+    private LocalWhisper? _watched;
+    private bool _filling, _removeFailed;
 
     internal ComboBox Provider { get; } = Choice("AiProvider");
     internal StackPanel ProviderPanel { get; } = new();
@@ -50,14 +55,20 @@ internal sealed class MarsSettingsView : StackPanel
     internal ComboBox LanguageBox { get; } = Choice("MarsLanguage");
     internal List<ShortcutRecorderBox> Shortcuts { get; }
     internal List<(TextBox Name, TextBox Prompt)> Custom { get; } = [];
+    internal ComboBox VoiceModel { get; } = Choice("MarsVoiceModel");
+    internal TextBlock VoiceSize { get; } = Note();
+    internal TextBlock VoiceStatus { get; } = Note();
+    internal Button VoiceDownload { get; } = Press("MarsVoiceDownload");
+    internal Button VoiceCancel { get; } = Press("MarsVoiceCancel");
+    internal Button VoiceRemove { get; } = Press("MarsVoiceRemove");
 
     private MarsSettings Now => _settings().Mars ?? new();
 
     internal MarsSettingsView(Func<DockSettings> settings, Action<Func<DockSettings, DockSettings>> save, Func<ShortcutHost?> host,
         Func<MarsSettings, CancellationToken, Task<(IReadOnlyList<string> Models, string? ErrorKey)>> list,
-        Func<string, string?> keyOf, Func<string, string, bool> saveKey)
+        Func<string, string?> keyOf, Func<string, string, bool> saveKey, LocalWhisper? whisper = null)
     {
-        (_settings, _save, _list, _keyOf, _saveKey) = (settings, save, list, keyOf, saveKey);
+        (_settings, _save, _list, _keyOf, _saveKey, _whisper) = (settings, save, list, keyOf, saveKey, whisper);
 
         Children.Add(Text("MarsIntro"));
         Provider.ItemsSource = new[] { UiText.Get("MarsOff") }.Concat(Mars.Providers.Select(Mars.Name)).ToList();
@@ -89,6 +100,7 @@ internal sealed class MarsSettingsView : StackPanel
         LanguageBox.ItemsSource = new[] { UiText.Get("MarsSameLanguage") }
             .Concat(Enum.GetValues<AppLanguage>().Select(language => UiText.Languages[language].Name)).ToList();
         Labelled(this, "MarsLanguage", LanguageBox);
+        if (whisper is not null) AddVoice(whisper);
 
         Heading("MarsKeys");
         Shortcuts = new[] { "mars", "marscopy", "marsreplace", "marsfollowup", "marstranslate", "marsread" }
@@ -185,6 +197,80 @@ internal sealed class MarsSettingsView : StackPanel
         }
         foreach (var row in Shortcuts) row.Refresh();
         _filling = false;
+        ShowVoice();
+    }
+
+    private static string Megabytes(long bytes) => Math.Round(bytes / 1_000_000.0).ToString("0");
+
+    private void AddVoice(LocalWhisper whisper)
+    {
+        Heading("MarsVoice");
+        Children.Add(Text("MarsVoiceIntro"));
+        VoiceModel.ItemsSource = whisper.Offered.Select(model => UiText.Format("MarsVoiceItem", model.Name, Megabytes(model.File.Size))).ToList();
+        var start = whisper.Installed ?? whisper.Offered.FirstOrDefault(model => model.Id == "base") ?? whisper.Offered[0];
+        VoiceModel.SelectedIndex = whisper.Offered.ToList().IndexOf(start);
+        Labelled(this, "MarsVoiceModel", VoiceModel);
+        AutomationProperties.SetLiveSetting(VoiceStatus, AutomationLiveSetting.Polite);
+        foreach (var control in new FrameworkElement[] { VoiceSize, VoiceDownload, VoiceCancel, VoiceStatus, VoiceRemove }) Children.Add(control);
+
+        VoiceModel.SelectionChanged += (_, _) => ShowVoice();
+        VoiceDownload.Click += async (_, _) =>
+        {
+            _removeFailed = false;
+            var download = whisper.InstallAsync(whisper.Offered[VoiceModel.SelectedIndex]);
+            ShowVoice();
+            await download;
+        };
+        VoiceCancel.Click += (_, _) => whisper.CancelInstall();
+        VoiceRemove.Click += (_, _) =>
+        {
+            _removeFailed = !whisper.Remove();
+            ShowVoice();
+        };
+        // The download goes on when this page is left; the page only watches it while it is shown.
+        Loaded += (_, _) =>
+        {
+            if (_watched is not null) return;
+            (_watched = whisper).Changed += VoiceChanged;
+            ShowVoice();
+        };
+        Unloaded += (_, _) =>
+        {
+            if (_watched is not null) _watched.Changed -= VoiceChanged;
+            _watched = null;
+        };
+    }
+
+    private void VoiceChanged()
+    {
+        if (Dispatcher.CheckAccess()) ShowVoice();
+        else Dispatcher.BeginInvoke(ShowVoice);
+    }
+
+    /// <summary>What can be done about voice input now, and where a download is.</summary>
+    private void ShowVoice()
+    {
+        if (_whisper is null || VoiceModel.SelectedIndex < 0) return;
+        var busy = _whisper.Installing;
+        var installed = _whisper.Installed;
+        if (busy is not null) VoiceModel.SelectedIndex = _whisper.Offered.ToList().IndexOf(busy);
+        var chosen = _whisper.Offered[VoiceModel.SelectedIndex];
+
+        VoiceModel.IsEnabled = busy is null;
+        var offered = busy is null && chosen != installed;
+        VoiceDownload.Visibility = VoiceSize.Visibility = offered ? Visibility.Visible : Visibility.Collapsed;
+        if (offered) VoiceSize.Text = UiText.Format("MarsVoiceSize", Megabytes(_whisper.DownloadSize(chosen)));
+        VoiceCancel.Visibility = busy is null ? Visibility.Collapsed : Visibility.Visible;
+        VoiceRemove.Visibility = busy is null && installed is not null ? Visibility.Visible : Visibility.Collapsed;
+
+        var status = busy is not null ? UiText.Format("MarsVoiceDownloading", _whisper.Percent)
+            : _removeFailed ? UiText.Get("MarsVoiceRemoveFailed")
+            : _whisper.ErrorKey is { } error ? UiText.Get(error)
+            : installed is null ? UiText.Get("MarsVoiceNotInstalled") : UiText.Format("MarsVoiceInstalled", installed.Name);
+        if (VoiceStatus.Text == status) return;
+        VoiceStatus.Text = status;
+        // Not every percent: Narrator would not stop talking.
+        if (busy is null) UIElementAutomationPeer.CreatePeerForElement(VoiceStatus)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
     }
 
     private static void Fill(TextBox box, string text)

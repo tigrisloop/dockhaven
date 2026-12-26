@@ -13,6 +13,12 @@ using Windows.Storage;
 
 namespace Dockhaven.Services.Ai;
 
+/// <summary>
+/// Voice input as a window of Mars uses it: records until <paramref name="stop"/> completes, tells its state by a UiText key and
+/// gives what was said.
+/// </summary>
+internal delegate Task<(string Text, string? ErrorKey)> MarsHear(Task stop, Action<string> state, CancellationToken token);
+
 /// <summary>One file of a pinned download.</summary>
 internal sealed record WhisperFile(string Address, long Size, string Sha256);
 

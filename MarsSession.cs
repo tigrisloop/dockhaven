@@ -111,7 +111,7 @@ internal static class MarsSession
             }
             open.Close(); // it names, and would send to, what was set before
         }
-        var view = new MarsChatView(settings, (prompt, onText, token) => AskAiClient.StreamAsync(settings, prompt, onText, token));
+        var view = new MarsChatView(settings, (prompt, onText, token) => AskAiClient.StreamAsync(settings, prompt, onText, token), Ear());
         var chat = new MarsBoxWindow(view, pointer);
         chat.Closed += (_, _) => { if (_chat == chat) _chat = null; };
         (_chat, _chatSettings) = (chat, settings);
@@ -133,7 +133,7 @@ internal static class MarsSession
                 source == 0 ? null : answer => ReplaceAsync(app, source, answer),
                 link => OpenLinkAsync(link, (text, token) => LinkGuard.AllowedAsync(text, token), Ui.Open),
                 MarsActions.All(settings, UiText.Current.Language)[0].Instruction,
-                (text, token) => MarsSpeech.SpeakAsync(text, LanguageOf(settings), token)));
+                (text, token) => MarsSpeech.SpeakAsync(text, LanguageOf(settings), token), Ear()));
             ShowBox(app, box, pointer, keys: true);
             _ = box.SendAsync(Mars.Ask(action.Instruction, read.Text));
         };
@@ -155,6 +155,9 @@ internal static class MarsSession
         box.Present();
         if (keys) app.Shortcuts?.OpenBox(press);
     }
+
+    /// <summary>Voice input, or null while Local Whisper is not installed: then there is no microphone button.</summary>
+    private static MarsHear? Ear() => LocalWhisper.Shared.Installed is null ? null : LocalWhisper.Shared.HearAsync;
 
     /// <summary>The language the person expects answers in, as a tag: the one set for Mars, else the interface's.</summary>
     private static string LanguageOf(MarsSettings settings) =>

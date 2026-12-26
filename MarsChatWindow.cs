@@ -31,7 +31,8 @@ internal sealed class MarsChatView : MarsPanel
 
     internal override FrameworkElement FirstFocus => Input;
 
-    internal MarsChatView(MarsSettings settings, Func<MarsPrompt, Action<string>, CancellationToken, Task<(string Text, string? ErrorKey)>> ask)
+    internal MarsChatView(MarsSettings settings, Func<MarsPrompt, Action<string>, CancellationToken, Task<(string Text, string? ErrorKey)>> ask,
+        MarsHear? hear = null)
         : base(UiText.Get("MarsChat"))
     {
         _settings = settings;
@@ -51,6 +52,12 @@ internal sealed class MarsChatView : MarsPanel
             buttons.Children.Add(button);
         }
         StopButton.Visibility = Visibility.Collapsed;
+        if (hear is not null)
+        {
+            var speak = Microphone(hear, Input, Status);
+            speak.Margin = new Thickness(0, 0, 6, 0);
+            buttons.Children.Insert(0, speak);
+        }
 
         // Enter sends, Shift+Enter starts a new line.
         Input.AcceptsReturn = true;
@@ -131,5 +138,9 @@ internal sealed class MarsChatView : MarsPanel
         StopButton.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    internal override void Cancel() => _request?.Cancel();
+    internal override void Cancel()
+    {
+        base.Cancel();
+        _request?.Cancel();
+    }
 }

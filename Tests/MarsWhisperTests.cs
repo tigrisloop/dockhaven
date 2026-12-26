@@ -9,39 +9,24 @@ using Dockhaven.Services.Ai;
 
 namespace Dockhaven.Tests;
 
-/// <summary>
-/// Local Whisper. Nothing is downloaded: a stand-in answers. No microphone is opened and the program is never started: stand-ins
-/// take both.
-/// </summary>
-public sealed class MarsWhisperTests : IDisposable
+/// <summary>Answers each address with the bytes put there, in place of github.com and huggingface.co.</summary>
+internal sealed class WhisperServer : HttpMessageHandler
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "DockhavenWhisperTests-" + Guid.NewGuid().ToString("N"));
-    private readonly Server _server = new();
+    internal readonly Dictionary<string, byte[]> Files = [];
+    internal readonly List<string> Asked = [];
+    internal TaskCompletionSource? Hold;
 
-    public void Dispose()
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
     {
-        if (Directory.Exists(_folder)) Directory.Delete(_folder, true);
+        var address = request.RequestUri!.AbsoluteUri;
+        Asked.Add(address);
+        if (Hold is not null) await Hold.Task.WaitAsync(token);
+        return Files.TryGetValue(address, out var bytes)
+            ? new HttpResponseMessage { Content = new ByteArrayContent(bytes) }
+            : new HttpResponseMessage(HttpStatusCode.NotFound);
     }
 
-    /// <summary>Answers each address with the bytes put there.</summary>
-    private sealed class Server : HttpMessageHandler
-    {
-        internal readonly Dictionary<string, byte[]> Files = [];
-        internal readonly List<string> Asked = [];
-        internal TaskCompletionSource? Hold;
-
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
-        {
-            var address = request.RequestUri!.AbsoluteUri;
-            Asked.Add(address);
-            if (Hold is not null) await Hold.Task.WaitAsync(token);
-            return Files.TryGetValue(address, out var bytes)
-                ? new HttpResponseMessage { Content = new ByteArrayContent(bytes) }
-                : new HttpResponseMessage(HttpStatusCode.NotFound);
-        }
-    }
-
-    private static byte[] Zip(params (string Name, string Content)[] files)
+    internal static byte[] Zip(params (string Name, string Content)[] files)
     {
         using var memory = new MemoryStream();
         using (var zip = new ZipArchive(memory, ZipArchiveMode.Create, true))
@@ -53,13 +38,28 @@ public sealed class MarsWhisperTests : IDisposable
         return memory.ToArray();
     }
 
-    private static readonly byte[] ProgramZip = Zip(("Release/whisper-cli.exe", "cli"), ("Release/ggml.dll", "dll"), ("Release/../../outside.txt", "no"));
-
-    private WhisperFile Put(string address, byte[] bytes)
+    internal WhisperFile Put(string address, byte[] bytes)
     {
-        _server.Files[address] = bytes;
+        Files[address] = bytes;
         return new(address, bytes.Length, Convert.ToHexStringLower(SHA256.HashData(bytes)));
     }
+}
+
+/// <summary>
+/// Local Whisper. Nothing is downloaded: a stand-in answers. No microphone is opened and the program is never started: stand-ins
+/// take both.
+/// </summary>
+public sealed class MarsWhisperTests : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "DockhavenWhisperTests-" + Guid.NewGuid().ToString("N"));
+    private readonly WhisperServer _server = new();
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_folder)) Directory.Delete(_folder, true);
+    }
+
+    private static readonly byte[] ProgramZip = WhisperServer.Zip(("Release/whisper-cli.exe", "cli"), ("Release/ggml.dll", "dll"), ("Release/../../outside.txt", "no"));
 
     /// <summary>The microphone and the program, standing in.</summary>
     private sealed class Ear
@@ -102,11 +102,11 @@ public sealed class MarsWhisperTests : IDisposable
 
     private LocalWhisper Whisper(byte[]? zip = null, TimeSpan? longest = null)
     {
-        var program = Put("https://stand.in/whisper.zip", zip ?? ProgramZip);
+        var program = _server.Put("https://stand.in/whisper.zip", zip ?? ProgramZip);
         WhisperModel[] models =
         [
-            new("small-one", "One", Put("https://stand.in/one.bin", Encoding.UTF8.GetBytes("model one"))),
-            new("other", "Two", Put("https://stand.in/two.bin", Encoding.UTF8.GetBytes("model number two")))
+            new("small-one", "One", _server.Put("https://stand.in/one.bin", Encoding.UTF8.GetBytes("model one"))),
+            new("other", "Two", _server.Put("https://stand.in/two.bin", Encoding.UTF8.GetBytes("model number two")))
         ];
         var whisper = new LocalWhisper(_folder, _server, program, models, _ear.Record, _ear.Run);
         return longest is null ? whisper : new LocalWhisper(_folder, _server, program, models, _ear.Record, _ear.Run) { Longest = longest.Value };
@@ -201,7 +201,7 @@ public sealed class MarsWhisperTests : IDisposable
     public async Task AProgramThatIsNotThePinnedOneIsNeverUnpacked()
     {
         var whisper = Whisper();
-        _server.Files["https://stand.in/whisper.zip"] = Zip(("Release/whisper-cli.exe", "evil"));
+        _server.Files["https://stand.in/whisper.zip"] = WhisperServer.Zip(("Release/whisper-cli.exe", "evil"));
 
         await whisper.InstallAsync(whisper.Offered[0]);
 
@@ -213,7 +213,7 @@ public sealed class MarsWhisperTests : IDisposable
     [Fact]
     public async Task AnArchiveWithoutTheProgramIsRefused()
     {
-        var whisper = Whisper(Zip(("Release/readme.txt", "x")));
+        var whisper = Whisper(WhisperServer.Zip(("Release/readme.txt", "x")));
 
         await whisper.InstallAsync(whisper.Offered[0]);
 
