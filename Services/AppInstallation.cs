@@ -44,6 +44,10 @@ internal static class AppInstallation
                 { UseShellExecute = false, CreateNoWindow = true });
             recovery?.WaitForExit(10000);
         }
-        finally { Preferences.RemoveInstalledStartup(Stub, Current); }
+        finally
+        {
+            FileNameIndex.RemoveList(DataFolder.Root);   // the names of the person's files, with no program left to delete them
+            Preferences.RemoveInstalledStartup(Stub, Current);
+        }
     }
 }

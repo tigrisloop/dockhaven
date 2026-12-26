@@ -1,4 +1,5 @@
 using System.IO;
+using System.IO.Enumeration;
 using System.Windows;
 using System.Windows.Controls;
 using Dockhaven.Models;
@@ -47,11 +48,7 @@ public sealed class SearchWidget : DockWidget
         foreach (var start in new[] { Environment.SpecialFolder.CommonStartMenu, Environment.SpecialFolder.StartMenu })
         {
             foreach (var path in Enumerate(Environment.GetFolderPath(start), "*.lnk", 6, cancel))
-            {
-                var name = System.IO.Path.GetFileNameWithoutExtension(path);
-                if (name.Contains("uninstall", StringComparison.OrdinalIgnoreCase) || name.Contains("kaldır", StringComparison.OrdinalIgnoreCase)) continue;
-                if (seen.Add(name)) list.Add(new Entry(name, path, true));
-            }
+                if (StartLink(path) is { } app && seen.Add(app.Name)) list.Add(app);
         }
         var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var roots = new[]
@@ -76,7 +73,22 @@ public sealed class SearchWidget : DockWidget
         return list;
     }
 
-    private static IEnumerable<string> Enumerate(string root, string pattern, int depth, CancellationToken cancel)
+    /// <summary>A link of the Start menu as the app it stands for; null for one that uninstalls.</summary>
+    private static Entry? StartLink(string path)
+    {
+        var name = System.IO.Path.GetFileNameWithoutExtension(path);
+        return name.Contains("uninstall", StringComparison.OrdinalIgnoreCase) || name.Contains("kaldır", StringComparison.OrdinalIgnoreCase)
+            ? null : new Entry(name, path, true);
+    }
+
+    /// <summary>A path a file index answered, as the list here would have it: a link of a Start menu is its app.</summary>
+    internal static Entry? Found(string path) =>
+        path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)
+        && new[] { Environment.SpecialFolder.CommonStartMenu, Environment.SpecialFolder.StartMenu }.Any(menu =>
+            Environment.GetFolderPath(menu) is { Length: > 0 } folder && path.StartsWith(folder + "\\", StringComparison.OrdinalIgnoreCase))
+            ? StartLink(path) : new Entry(System.IO.Path.GetFileName(path), path, false);
+
+    internal static IEnumerable<string> Enumerate(string root, string pattern, int depth, CancellationToken cancel)
     {
         if (string.IsNullOrEmpty(root) || !Directory.Exists(root)) yield break;
         var options = new EnumerationOptions
@@ -89,7 +101,13 @@ public sealed class SearchWidget : DockWidget
         IEnumerator<string> items;
         try
         {
-            items = Directory.EnumerateFileSystemEntries(root, pattern, options).GetEnumerator();
+            items = new FileSystemEnumerable<string>(root, (ref FileSystemEntry entry) => entry.ToFullPath(), options)
+            {
+                ShouldIncludePredicate = (ref FileSystemEntry entry) => FileSystemName.MatchesSimpleExpression(pattern, entry.FileName),
+                // A junction or a symbolic link is listed, not walked into: it can lead into an excluded folder.
+                ShouldRecursePredicate = (ref FileSystemEntry entry) =>
+                    (entry.Attributes & FileAttributes.ReparsePoint) == 0 || !FileNameIndex.IsLink(entry.ToFileSystemInfo())
+            }.GetEnumerator();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

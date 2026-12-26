@@ -91,7 +91,7 @@ internal static class SettingsBackup
     }
 
     /// <summary>Key names whose value is personal text or a personal list in any file of a backup (compared without case).</summary>
-    private static readonly string[] PrivateValues = ["Note", "CalendarFeedUrl", "MemoFolder", "LrclibAppId", "Todos", "RamadanDua"];
+    private static readonly string[] PrivateValues = ["Note", "CalendarFeedUrl", "MemoFolder", "LrclibAppId", "Todos", "RamadanDua", "ExcludedFolders"];
 
     private static void Scrub(System.Text.Json.Nodes.JsonNode node)
     {
@@ -145,6 +145,7 @@ internal static class SettingsBackup
             {
                 if (key.Equals("MemoFolder", StringComparison.OrdinalIgnoreCase) || key.Equals("CalendarFeedUrl", StringComparison.OrdinalIgnoreCase)
                     || key.Equals("HolidayCountry", StringComparison.OrdinalIgnoreCase)) obj[key] = null; // a country makes the dock ask a server
+                else if (key.Equals("OwnIndex", StringComparison.OrdinalIgnoreCase)) obj.Remove(key); // it reads every file name of this PC
                 else if (obj[key] is { } child) NoChosenPlaces(child);
             }
         }

@@ -15,6 +15,7 @@
   "StandbyAuto": true,
   "ScreenCorners": { "Enabled": true },
   "UsageRanking": {"Off": false},
+  "FileSearch": {"Off": false, "EverythingOff": false, "OwnIndex": false},
   "AttentionBounce": { "Enabled": true },
   "QuickLook": { "Enabled": true },
   "MouseTools": { "ClickRings": true }

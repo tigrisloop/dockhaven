@@ -80,6 +80,15 @@ public static class ApplicationIconProvider
         return result != 0 ? ConsumeShellIcon(fileInfo.Icon) : null;
     }
 
+    /// <summary>The icon of a kind of file, by the name alone: the file is not touched. A name without an ending is taken for a folder.</summary>
+    public static BitmapSource? GetForKind(string path)
+    {
+        var ending = Path.GetExtension(path);
+        var info = new ShellFileInfo();
+        return SHGetFileInfo(ending.Length > 0 ? "x" + ending : "x", ending.Length > 0 ? 0x80u : 0x10u /* a file, a folder */, ref info,
+            (uint)Marshal.SizeOf<ShellFileInfo>(), ShellIcon | 0x10 /* SHGFI_USEFILEATTRIBUTES */) != 0 ? ConsumeShellIcon(info.Icon) : null;
+    }
+
     private static BitmapSource? ConsumeShellIcon(nint icon)
     {
         if (icon == 0) return null;

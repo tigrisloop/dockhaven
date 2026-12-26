@@ -1,6 +1,6 @@
 # File preview
 
-**What it does.** A window that shows one file: a picture, the start of a text, the first page of a PDF, or sound and video with a Play button. It came back in 1.2.1 from the removed Files app. [Quick Look](quick-look.md) opens it for the selection in Explorer.
+**What it does.** A window that shows one file: a picture, the start of a text, the first page of a PDF, or sound and video with a Play button. It came back in 1.2.1 from the removed Files app. Quick Search opens it for a file result. [Quick Look](quick-look.md) opens it for the selection in Explorer.
 
 **Files.** `Files/FilePreviewWindow.cs`, `Files/FileKinds.cs` (kind by extension), `Checks.FilesPreview.cs`, `Tests/FilePreviewTests.cs`.
 
@@ -9,7 +9,8 @@
 **Invariants.**
 - A file whose bytes are elsewhere (network path, mapped drive, a link leading there, an online-only cloud file) is not touched before a click. `NeedsClick` looks only at the drive kind and at each folder's link target and attributes, from the drive down.
 - Every file is hostile: 16,384 characters of text, 64 MB for a picture or PDF, 100 million pixels, decoded and rendered at 1,600 px at most. Device paths are refused.
-- The window launches nothing.
+- The window launches nothing. A caller may pass buttons (`actions`): they sit under the preview, the first has the keyboard
+  focus and is what Ctrl+Enter does, and the window closes after one runs. A repeated (held) Enter is swallowed.
 - Sound and video are not opened before Play. The player gets a file only if its first bytes are those of an offered format (`IsMediaData`, an allow list): the Windows player follows the addresses in a playlist, whatever the file is called. A new format needs its bytes there.
 - The arrows step through files only when there is more than one and the focus is not in the text.
 - Messages are polite live regions, the picture and the text carry the file name, and after a click the focus goes to what it loaded.

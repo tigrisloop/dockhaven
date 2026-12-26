@@ -33,6 +33,9 @@ internal static class QuickSearchHarness
             // The window's own reads of this PC's apps and files are dropped, so fake lists stay; keys still work.
             Field<CancellationTokenSource>(window, "_indexing").Cancel();
             Set(window, "_indexing", new CancellationTokenSource());
+            Set(window, "_windows", null);           // nor is the Windows index of this PC ever asked
+            Set(window, "_everything", null);        // nor an Everything that runs on it
+            Set(window, "_ownIndex", null);          // nor Dockhaven's own list of names
             body(window);
         }
         finally

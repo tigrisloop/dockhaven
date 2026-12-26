@@ -1,0 +1,19 @@
+{
+  "FileSearchSwitch": { "en": "Find files with the Windows index (names and contents)", "tr": "Windows diziniyle dosya bul (ad ve içerik)", "ar": "البحث عن الملفات بفهرس ويندوز (الأسماء والمحتوى)" },
+  "FileSearchHelp": { "en": "Quick Search asks Windows' own index while you type. Dockhaven copies and stores nothing.", "tr": "Hızlı Arama, siz yazarken Windows'un kendi dizinine sorar. Dockhaven hiçbir şeyi kopyalamaz ve saklamaz.", "ar": "يسأل البحث السريع فهرس ويندوز نفسه أثناء الكتابة. لا ينسخ Dockhaven شيئًا ولا يخزنه." },
+  "FileSearchEverything": { "en": "Also find names with Everything while it is running", "tr": "Everything çalışırken adları onunla da bul", "ar": "البحث عن الأسماء أيضًا بواسطة Everything أثناء تشغيله" },
+  "FileSearchExcluded": { "en": "Excluded folders", "tr": "Hariç tutulan klasörler", "ar": "المجلدات المستثناة" },
+  "FileSearchExcludedHelp": { "en": "Files in these folders never show in Quick Search. The list stays on this PC and is not in backups.", "tr": "Bu klasörlerdeki dosyalar Hızlı Arama'da hiç gösterilmez. Liste bu bilgisayarda kalır, yedeklere girmez.", "ar": "لا تظهر ملفات هذه المجلدات في البحث السريع أبدًا. تبقى القائمة على هذا الكمبيوتر ولا تدخل في النسخ الاحتياطية." },
+  "FileSearchAddFolder": { "en": "Add folder…", "tr": "Klasör ekle…", "ar": "إضافة مجلد…" },
+  "FileSearchRemoveFolder": { "en": "Remove", "tr": "Kaldır", "ar": "إزالة" },
+  "FileSearchIndexSettings": { "en": "Windows indexing settings", "tr": "Windows dizin oluşturma ayarları", "ar": "إعدادات فهرسة ويندوز" },
+  "FileSearchOff": { "en": "Windows Search did not answer", "tr": "Windows Search yanıt vermedi", "ar": "لم يستجب بحث ويندوز" },
+  "FileSearchOffHint": { "en": "Some files may be missing from the results. Select to open Indexing Options.", "tr": "Bazı dosyalar sonuçlarda eksik olabilir. Dizin Oluşturma Seçenekleri'ni açmak için seçin.", "ar": "قد تغيب بعض الملفات عن النتائج. اختر هذا لفتح خيارات الفهرسة." },
+  "FileSearchOwnSwitch": { "en": "Keep Dockhaven's own list of file names", "tr": "Dockhaven kendi dosya adı listesini tutsun", "ar": "احتفاظ Dockhaven بقائمته الخاصة لأسماء الملفات" },
+  "FileSearchOwnHelp": { "en": "For files Windows has not indexed: your user folder (without AppData) and the fixed drives (without system folders). Names, folders and dates only, never contents. The list stays on this PC and is not in backups. It takes about 100 MB of memory for every million names.", "tr": "Windows'un dizine eklemediği dosyalar için: kullanıcı klasörünüz (AppData hariç) ve sabit sürücüler (sistem klasörleri hariç). Yalnızca adlar, klasörler ve tarihler; içerik asla. Liste bu bilgisayarda kalır, yedeklere girmez. Her bir milyon ad için yaklaşık 100 MB bellek kullanır.", "ar": "للملفات التي لم يفهرسها ويندوز: مجلد المستخدم (دون AppData) ومحركات الأقراص الثابتة (دون مجلدات النظام). الأسماء والمجلدات والتواريخ فقط، دون المحتوى أبدًا. تبقى القائمة على هذا الكمبيوتر ولا تدخل في النسخ الاحتياطية. تستهلك نحو 100 ميغابايت من الذاكرة لكل مليون اسم." },
+  "FileSearchOwnStatus": { "en": "Names: {0} · Size: {1} · Last scan: {2}", "tr": "Ad sayısı: {0} · Boyut: {1} · Son tarama: {2}", "ar": "عدد الأسماء: {0} · الحجم: {1} · آخر فحص: {2}" },
+  "FileSearchOwnScanning": { "en": "Reading file names…", "tr": "Dosya adları okunuyor…", "ar": "جارٍ قراءة أسماء الملفات…" },
+  "FileSearchOwnNone": { "en": "No list yet.", "tr": "Henüz liste yok.", "ar": "لا توجد قائمة بعد." },
+  "FileSearchOwnDelete": { "en": "Delete index", "tr": "Dizini sil", "ar": "حذف الفهرس" },
+  "FileSearchOwnDeleteFailed": { "en": "The list could not be deleted. Try again.", "tr": "Liste silinemedi. Yeniden deneyin.", "ar": "تعذر حذف القائمة. حاول مرة أخرى." }
+}

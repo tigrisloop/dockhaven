@@ -216,11 +216,19 @@ public sealed class QuickSearchWindow : OverlayWindow
     private QuickSearchEngine? _menus;          // for a ">" search, made at the first one
     private Action<MenuResult> _runMenu = MenuSearch.Run;
     private Action<string> _launch = Ui.Open;
+    private Action<string> _preview;            // how a file result is shown first
+    private Action _indexSettings = WindowsSearchIndex.OpenSettings;
+    private Func<ModifierKeys> _modifiers = () => Keyboard.Modifiers;
+    private WindowsSearchIndex? _windows;       // the Windows index, for as long as this window is open
+    private EverythingIpc? _everything;         // and Everything, where it runs
+    private FileNameIndex? _ownIndex;           // and Dockhaven's own list of names, when it is on
     private Action<WindowCommandId, nint> _windowCommand = WindowCommands.Run;
     private readonly List<Row> _rows = [];      // the ones that can be picked, top to bottom
     private readonly List<Key> _held = [];      // keys pressed before the rows for this text were in
     private string _shownFor = "";              // the text the rows answer
     private bool _complete = true;
+    private bool _settled;                      // the first row can no longer change
+    private IReadOnlyList<QuickResult> _results = [];
     private string? _chosenResult;
     private int _selected;
     private Point? _pointer;
@@ -280,8 +288,17 @@ public sealed class QuickSearchWindow : OverlayWindow
         var options = features.WidgetOptions;
         var calculator = new CalculatorSource(TimeProvider.System, RegionUnits.Metric, RegionUnits.IsFahrenheit(options.TemperatureUnit),
             options.CurrencyCustom, RegionInfo.CurrentRegion.ISOCurrencySymbol, DailyRates.Shared);
+        var fileSearch = features.FileSearch?.Clean() ?? new();
+        if (!fileSearch.Off) _windows = new WindowsSearchIndex();
+        if (!fileSearch.EverythingOff) _everything = new EverythingIpc();
+        if (fileSearch.OwnIndex) _ownIndex = FileNameIndex.Shared;
+        _preview = path => Files.FilePreviewWindow.Open(path, actions: FileActions(path, _launch));
         _engine = new(calculator, new WebSource(WebSearchKeywords.Clean(features.WebKeywords)), new ActionSource(() => scores.Value),
-            new AppSource(() => _apps, () => scores.Value), new FileSource(() => _files, () => scores.Value),
+            new AppSource(() => _apps, () => scores.Value), new FileSource(() => _files, () => scores.Value, fileSearch.Excludes),
+            new EverythingSource(() => _everything, fileSearch, () => scores.Value),
+            new WindowsSearchSource(() => _windows, fileSearch, contents: false, () => scores.Value),
+            new FileNameSource(() => _ownIndex, fileSearch, () => scores.Value),
+            new WindowsSearchSource(() => _windows, fileSearch, contents: true),
             new WindowCommandSource(() => scores.Value));
         _debounce = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(90) };
         _debounce.Tick += (_, _) => Query();
@@ -311,7 +328,11 @@ public sealed class QuickSearchWindow : OverlayWindow
         }, CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, ui);
     }
 
-    protected override void OnShown() => _box.Focus();
+    protected override void OnShown()
+    {
+        _box.Focus();
+        _windows?.Warm();   // the connection is open by the time the first letters are in
+    }
 
     protected override void OnDismissing()
     {
@@ -335,6 +356,10 @@ public sealed class QuickSearchWindow : OverlayWindow
         _search?.Cancel();
         _indexing?.Cancel();
         _files = null;
+        _windows?.Dispose();
+        _windows = null;
+        _everything?.Dispose();
+        _everything = null;
     }
 
     private void Box_KeyDown(object sender, KeyEventArgs e)
@@ -344,19 +369,22 @@ public sealed class QuickSearchWindow : OverlayWindow
             e.Handled = Press(Key.Apps);
             return;
         }
-        if (e.Key is not (Key.Down or Key.Up or Key.Enter) || Keyboard.Modifiers != ModifierKeys.None) return;
+        // Ctrl+Enter opens a file in its own app; it travels as LineFeed, the key it types.
+        var key = e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control ? Key.LineFeed : e.Key;
+        if (key != Key.LineFeed && (key is not (Key.Down or Key.Up or Key.Enter) || Keyboard.Modifiers != ModifierKeys.None)) return;
         e.Handled = true;
-        if (e.Key != Key.Enter || !e.IsRepeat) Press(e.Key);
+        if (key is not (Key.Enter or Key.LineFeed) || !e.IsRepeat) Press(key);
     }
 
     /// <summary>
     /// Acts on the rows when they answer what is typed; else the key waits for the answer, so typing never waits for a source.
-    /// Enter also waits for the slowest source, unless the user picked a row. False when the key is not ours.
+    /// Enter also waits for the slowest source, unless the user picked a row or the first one can no longer change. False when
+    /// the key is not ours.
     /// </summary>
     private bool Press(Key key)
     {
         if (_indexing?.IsCancellationRequested == true) return true;   // closing
-        if (_held.Count == 0 && _shownFor == _box.Text.Trim() && (_complete || _rows.Count > 0 && (key != Key.Enter || _rows[_selected].Id == _chosenResult))) return Act(key);
+        if (_held.Count == 0 && _shownFor == _box.Text.Trim() && (_complete || _rows.Count > 0 && (key is not (Key.Enter or Key.LineFeed) || _rows[_selected].Id == _chosenResult || _settled && _chosenResult is null))) return Act(key);
         _held.Add(key);
         if (_debounce.IsEnabled) Query();
         return true;
@@ -366,6 +394,7 @@ public sealed class QuickSearchWindow : OverlayWindow
     {
         if (_rows.Count == 0) return false;
         if (key == Key.Enter) _rows[_selected].Open();
+        else if (key == Key.LineFeed) (_rows[_selected].InApp ?? _rows[_selected].Open)();
         else if (key is Key.Down or Key.Up)
         {
             Choose((_selected + (key == Key.Up ? -1 : 1) + _rows.Count) % _rows.Count);
@@ -396,12 +425,14 @@ public sealed class QuickSearchWindow : OverlayWindow
 
     // "async void" on purpose: a failure while the rows are built or a held key opens one reaches the app's handler.
     private async void Search(string query, CancellationToken cancel) =>
-        await (query[0] == MenuSource.Prefix ? _menus ??= new(new MenuSource(WindowBefore)) : _engine).SearchAsync(query, found => Fill(query, found), cancel);
+        await (query[0] == MenuSource.Prefix ? _menus ??= new(new MenuSource(WindowBefore)) : _engine).SearchAsync(query, found => Fill(query, found), cancel,
+            // The picked row of this same text only: one picked from older rows does not answer what is typed now.
+            () => _shownFor == query ? _results.FirstOrDefault(result => result.Id == _chosenResult) : null);
 
     private void Fill(string query, QuickSnapshot found)
     {
         _rows.Clear();
-        _rows.AddRange(found.Results.Select(RowFor));
+        _rows.AddRange((_results = found.Results).Select(RowFor));
         var lines = _rows.ToList();
         // The note sits above the web search.
         var waiting = found.Indexing ? "SearchIndexing" : !found.Complete && query[0] == MenuSource.Prefix ? "MenuSearchReading" : null;
@@ -413,11 +444,13 @@ public sealed class QuickSearchWindow : OverlayWindow
         }
         _shownFor = query;
         _complete = found.Complete;
+        _settled = found.TopSettled;
         if (found.Results.OfType<SumResult>().FirstOrDefault()?.Pending is { } pending && pending != _awaited) AskAgainAfter(_awaited = pending);
         _list.ItemsSource = lines;
         Select(_chosenResult is null ? 0 : _rows.FindIndex(row => row.Id == _chosenResult));
         if (_rows.Count > 0) Reveal(_selected);   // a new answer starts at its top, or at the picked row
-        if (!found.Complete) return;
+        // Enter alone does not wait for files under a row that stays first; arrows move in the whole list.
+        if (!found.Complete && !(_settled && _chosenResult is null && _held is [Key.Enter or Key.LineFeed, ..])) return;
         var keys = _held.ToArray();
         _held.Clear();
         foreach (var key in keys)
@@ -463,6 +496,11 @@ public sealed class QuickSearchWindow : OverlayWindow
                     AppUsage.Record(app.Id);
                 }),
             FileResult { File: var file } => FileRow(result.Id, file),
+            IndexOffResult => new(result.Id, UiText.Get("FileSearchOff"), UiText.Get("FileSearchOffHint"), () => Ui.Icon("IconSearch", 18), () =>
+            {
+                Dismiss();
+                _indexSettings();
+            }),
             MenuResult menu => new(menu.Id, menu.Title, menu.Detail, () => Ui.Icon("IconApps", 18), () =>
             {
                 Dismiss();
@@ -498,18 +536,52 @@ public sealed class QuickSearchWindow : OverlayWindow
         }, isCommand || isWorkspace || isPlugin || isOwnPage ? [] : [(PinLabel, () => ((App)Application.Current).PinSearchResult(action.Target, match.Title))]);
     }
 
-    private Row FileRow(string id, SearchWidget.Entry file) =>
-        new(id, file.Name, file.IsApp ? UiText.Get("SearchApp") : System.IO.Path.GetDirectoryName(file.Path) ?? "", () => Ui.FileIcon(file.Path, 28), () =>
+    /// <summary>
+    /// A file is shown in the preview first; an app and a folder open at once. Ctrl+Enter and "Open" go to the file's own app,
+    /// and what may not be launched (a script, a network path) offers its folder only.
+    /// </summary>
+    private Row FileRow(string id, SearchWidget.Entry file)
+    {
+        void InApp()
         {
             Dismiss();
             if (FileSource.Opens(file.Path) is not { } target) return;
             _launch(target);
             AppUsage.Record(AppUsage.FileKey(file.Path));
-        }, (PinLabel, () => ((App)Application.Current).PinSearchResult(file.Path, file.Name)),
-           (DesktopWidgets.Desk.L("Konumu aç", "Open file location", "فتح موقع الملف"), () =>
-           {
-               if (FileSource.Folder(System.IO.Path.GetDirectoryName(file.Path)) is { } folder) _launch(folder);
-           }));
+        }
+        void Open()
+        {
+            // Asked only now, never while the rows are built: a folder on a slow drive must not hold up typing.
+            if (file.IsApp || ShortcutPolicy.IsLocalFullPath(file.Path) && System.IO.Directory.Exists(file.Path)) { InApp(); return; }
+            Dismiss();
+            _preview(file.Path);
+            AppUsage.Record(AppUsage.FileKey(file.Path));
+        }
+        (string Name, Action Run) location = (UiText.Get("AppGridShowLocation"), () =>
+        {
+            if (FileSource.Folder(System.IO.Path.GetDirectoryName(file.Path)) is { } folder) _launch(folder);
+        });
+        // A picture of a file on a share or in the cloud would read it on the window's thread: those get the plain one. A disk
+        // other than Windows' own may be asleep and take seconds to wake: there the icon comes from the name alone.
+        FrameworkElement Picture() =>
+            !file.IsApp && ShortcutPolicy.IsLocalFullPath(file.Path) && !FileSource.OnSystemDrive(file.Path)
+                ? ApplicationIconProvider.GetForKind(file.Path) is { } kind ? new Image { Source = kind, Width = 28, Height = 28, Stretch = Stretch.Uniform } : Ui.Icon("IconFile", 18)
+            : Files.FilePreviewWindow.NeedsClick(file.Path) ? Ui.Icon("IconFile", 18) : Ui.FileIcon(file.Path, 28);
+        return new(id, file.Name, file.IsApp ? UiText.Get("SearchApp") : System.IO.Path.GetDirectoryName(file.Path) ?? "", Picture, Open,
+            ShortcutPolicy.Allowed(file.Path)
+                ? [(UiText.Get("OpenItem"), InApp), (PinLabel, () => ((App)Application.Current).PinSearchResult(file.Path, file.Name)), location]
+                : [location])
+        { InApp = InApp };
+    }
+
+    /// <summary>What the preview of a search result offers: the file's app where a launch is allowed, and its folder.</summary>
+    internal static (string Name, Action Run)[] FileActions(string path, Action<string> launch)
+    {
+        var actions = new List<(string Name, Action Run)>();
+        if (FileSource.Opens(path) == path) actions.Add((UiText.Get("OpenItem"), () => launch(path)));
+        if (FileSource.Folder(System.IO.Path.GetDirectoryName(path)) is { } folder) actions.Add((UiText.Get("AppGridShowLocation"), () => launch(folder)));
+        return [.. actions];
+    }
 
     /// <summary>Opens a web address or a Windows page; anything a launch is not allowed for stays shut.</summary>
     private bool Open(string target)
@@ -587,6 +659,13 @@ public sealed class QuickSearchWindow : OverlayWindow
         content.Children.Add(iconBox);
         var view = new Border { Child = content, Padding = new Thickness(12, 7, 12, 7), CornerRadius = new CornerRadius(10), Background = Brushes.Transparent, Cursor = Cursors.Hand };
         ScreenReader.Press(view, () => row.Name, row.Open);
+        // A row that has the keyboard itself (Tab, a screen reader) takes Ctrl+Enter as the box does.
+        view.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Enter || _modifiers() != ModifierKeys.Control || e.OriginalSource != view) return;
+            e.Handled = true;
+            if (!e.IsRepeat) (row.InApp ?? row.Open)();
+        };
         if (row.Menu.Length > 0)
         {
             var menu = new ContextMenu { PlacementTarget = view };
@@ -654,6 +733,8 @@ public sealed class QuickSearchWindow : OverlayWindow
         public string Detail => detail;
         public Func<FrameworkElement>? Icon => icon;
         public Action Open => open;
+        /// <summary>Ctrl+Enter, where it is not the same as <see cref="Open"/>.</summary>
+        public Action? InApp { get; init; }
         public (string Name, Action Run)[] Menu => menu;
         /// <summary>What a screen reader says.</summary>
         public string Name => detail.Length == 0 ? title : title + ", " + detail;

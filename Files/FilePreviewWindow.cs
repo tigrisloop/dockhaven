@@ -47,15 +47,15 @@ internal sealed class FilePreviewWindow : Window
     internal Task Pending { get; private set; } = Task.CompletedTask;
 
     /// <summary>The one way in for other features: a full path to a file. Nothing is read before the window is up.</summary>
-    internal static FilePreviewWindow Open(string path, Window? owner = null)
+    internal static FilePreviewWindow Open(string path, Window? owner = null, IReadOnlyList<(string Name, Action Run)>? actions = null)
     {
-        var window = new FilePreviewWindow(owner, [path]);
+        var window = new FilePreviewWindow(owner, [path], actions: actions);
         window.Show();
         window.Activate();
         return window;
     }
 
-    internal FilePreviewWindow(Window? owner, IReadOnlyList<string> paths, int index = 0, Func<string, DriveType>? drive = null)
+    internal FilePreviewWindow(Window? owner, IReadOnlyList<string> paths, int index = 0, Func<string, DriveType>? drive = null, IReadOnlyList<(string Name, Action Run)>? actions = null)
     {
         _files = [.. paths.Select(path => new PreviewFile(path))];
         _index = index;
@@ -91,6 +91,7 @@ internal sealed class FilePreviewWindow : Window
         var root = new DockPanel { Margin = new Thickness(16) };
         DockPanel.SetDock(toolbar, Dock.Top);
         root.Children.Add(toolbar);
+        if (actions is { Count: > 0 }) root.Children.Add(ActionBar(actions));
         root.Children.Add(Body);
         Content = root;
 
@@ -98,6 +99,15 @@ internal sealed class FilePreviewWindow : Window
         Closed += (_, _) => StopPreview();
         PreviewKeyDown += (_, e) =>
         {
+            // A held Enter (the one that opened this window) must not press the focused button.
+            if (e.Key == Key.Enter && e.IsRepeat) { e.Handled = true; return; }
+            if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control && actions is [var first, ..])
+            {
+                e.Handled = true;
+                first.Run();
+                Close();
+                return;
+            }
             if (Keyboard.Modifiers != ModifierKeys.None) return;
             var rtl = FlowDirection == FlowDirection.RightToLeft;
             switch (e.Key)
@@ -149,6 +159,26 @@ internal sealed class FilePreviewWindow : Window
     }
 
     private static bool IsDevice(string path) => ShortcutPolicy.IsNetworkPath(path) && path.Length > 3 && path[2] == '.';
+
+    /// <summary>
+    /// The caller's buttons under the preview (open in its app, open the folder). The window itself launches nothing. The first
+    /// one is what Ctrl+Enter does, and has the keyboard focus.
+    /// </summary>
+    private StackPanel ActionBar(IReadOnlyList<(string Name, Action Run)> actions)
+    {
+        var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
+        DockPanel.SetDock(bar, Dock.Bottom);
+        foreach (var (name, run) in actions)
+        {
+            var button = new Button { Content = name, Padding = new Thickness(18, 7, 18, 7), Margin = new Thickness(8, 0, 0, 0) };
+            UseStyle(button, "WidgetPillButton");
+            AutomationProperties.SetName(button, name);
+            button.Click += (_, _) => { run(); Close(); };
+            bar.Children.Add(button);
+        }
+        Loaded += (_, _) => bar.Children[0].Focus();
+        return bar;
+    }
 
     private Button PreviewButton(string content, string name, Action action)
     {
