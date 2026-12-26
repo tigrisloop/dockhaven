@@ -13,7 +13,13 @@
 
 **Adding a shortcut.** Add a row in `ShortcutActions.Build` (id, name, default keys or null, what it runs). Its place in the list, registration, conflicts and backup follow. For a feature that can be off, give the row a `ShortcutSwitch` with `Gates: true`, or its keys are taken while the feature is off. Set `FullDockOnly` when the action needs the full dock. The row control alone is `new ShortcutRecorderBox(id, ...)`, for a page of its own (Mars). Show the keys beside a command with `ShortcutActions.Shown(id)` or `Tip(...)`, never as fixed text.
 
+**PowerToys FancyZones.** A row with `YieldsToFancyZones` (the window commands) is not registered while FancyZones runs and its
+own settings file says it uses those keys (`Services/FancyZones.cs`, read only); `ShortcutHost.LeftToFancyZones` names them for the
+row's message and the Window commands place in Settings. It is looked for only when such a row has keys, at each `Sync`.
+
 **Traps.**
+- A FancyZones started after the shortcuts were registered is noticed at the next `Sync` (a settings change, or opening the Windows
+  tab), not by itself: nothing polls.
 - Start (a tap on the Windows key) and Alt+Tab (held down) are not `RegisterHotKey` shortcuts. Their switches stay; the recorded shortcut is an extra one, and for Alt+Tab it opens the search list of the open windows.
 - Show desktop posts a message to Explorer's taskbar (undocumented), because Win+D typed while the shortcut's keys are held is another shortcut. The shell's `ToggleDesktop` would find Dockhaven's hidden tray window first.
 - The page is in the full dock's Settings. A compact dock has the shortcuts but no place to record them.

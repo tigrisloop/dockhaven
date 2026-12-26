@@ -10,12 +10,14 @@ namespace Dockhaven.Services;
 /// </summary>
 internal static class FancyZones
 {
-    /// <summary>It is running now and uses these keys.</summary>
-    internal static bool Takes(KeyChord chord)
+    /// <summary>What it takes as things are now: look once, then ask for each shortcut. Nothing while it is not running.</summary>
+    internal static Func<KeyChord, bool> Now()
     {
         var running = Process.GetProcessesByName("PowerToys.FancyZones");
         foreach (var process in running) process.Dispose();
-        return running.Length > 0 && Uses(ReadSettings(), chord);
+        if (running.Length == 0) return _ => false;
+        var settings = ReadSettings();
+        return chord => Uses(settings, chord);
     }
 
     private static string? ReadSettings()

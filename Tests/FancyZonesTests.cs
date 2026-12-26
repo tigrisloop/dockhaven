@@ -1,3 +1,9 @@
+﻿using System.IO;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
 using Dockhaven.Models;
 using Dockhaven.Services;
 
@@ -11,7 +17,7 @@ public class FancyZonesTests
     private const int Left = 0x25, Up = 0x26, PageUp = 0x21, PageDown = 0x22, Grave = 0xC0, NumPad1 = 0x61;
 
     /// <summary>FancyZones' settings.json as it writes it, cut to what matters here.</summary>
-    private static string File(bool arrows = false, bool layouts = true, bool switching = true, bool rotation = false, int editorKey = Grave) => $$"""
+    private static string Json(bool arrows = false, bool layouts = true, bool switching = true, bool rotation = false, int editorKey = Grave) => $$"""
         { "properties": {
             "fancyzones_overrideSnapHotkeys": { "value": {{(arrows ? "true" : "false")}} },
             "fancyzones_quickLayoutSwitch": { "value": {{(layouts ? "true" : "false")}} },
@@ -45,23 +51,23 @@ public class FancyZonesTests
     [Fact]
     public void TheArrowsAreItsOwnOnlyWhileItOverridesSnapping()
     {
-        Assert.True(Uses(File(arrows: true), Win, Left));
-        Assert.True(Uses(File(arrows: true), Win | Alt, Up));
-        Assert.True(Uses(File(arrows: true), Win | Ctrl | Alt, Left));
-        Assert.False(Uses(File(arrows: true), Win | Shift, Left));
-        Assert.False(Uses(File(arrows: true), Win | Ctrl, Left));
-        Assert.False(Uses(File(arrows: true), Ctrl | Alt, Left));
-        Assert.False(Uses(File(arrows: false), Win, Left));
+        Assert.True(Uses(Json(arrows: true), Win, Left));
+        Assert.True(Uses(Json(arrows: true), Win | Alt, Up));
+        Assert.True(Uses(Json(arrows: true), Win | Ctrl | Alt, Left));
+        Assert.False(Uses(Json(arrows: true), Win | Shift, Left));
+        Assert.False(Uses(Json(arrows: true), Win | Ctrl, Left));
+        Assert.False(Uses(Json(arrows: true), Ctrl | Alt, Left));
+        Assert.False(Uses(Json(arrows: false), Win, Left));
     }
 
     [Fact]
     public void WhatItsSettingsSwitchOffOrChangeCounts()
     {
-        Assert.False(Uses(File(layouts: false), Win | Ctrl | Alt, '1'));
-        Assert.False(Uses(File(switching: false), Win, PageDown));
-        Assert.True(Uses(File(rotation: true), Alt, 'X'));
-        Assert.True(Uses(File(editorKey: 'Q'), Win | Shift, 'Q'));
-        Assert.False(Uses(File(editorKey: 'Q'), Win | Shift, Grave));
+        Assert.False(Uses(Json(layouts: false), Win | Ctrl | Alt, '1'));
+        Assert.False(Uses(Json(switching: false), Win, PageDown));
+        Assert.True(Uses(Json(rotation: true), Alt, 'X'));
+        Assert.True(Uses(Json(editorKey: 'Q'), Win | Shift, 'Q'));
+        Assert.False(Uses(Json(editorKey: 'Q'), Win | Shift, Grave));
     }
 
     // ---- The hotkeys of the window commands ----
@@ -74,14 +80,14 @@ public class FancyZonesTests
         internal DockSettings Settings = new();
         internal bool Running = true;
         internal readonly Dictionary<int, KeyChord> Held = [];
-        internal readonly List<KeyChord> Asked = [];
+        internal int Looked;
         internal readonly ShortcutHost Host;
 
         internal Page(DockSettings settings)
         {
             Settings = settings;
             Host = new(() => Settings, () => true, (id, chord) => Held.TryAdd(id, chord), id => Held.Remove(id), (_, _) => { },
-                chord => { Asked.Add(chord); return Running && FancyZones.Uses(null, chord); });
+                () => { Looked++; return chord => Running && FancyZones.Uses(null, chord); });
         }
 
         internal bool Registered(string chord) => Held.Values.Any(held => held.ToString() == chord);
@@ -106,6 +112,7 @@ public class FancyZonesTests
         Assert.False(page.Registered("Win+PageDown"));
         Assert.True(page.Registered("Ctrl+Alt+F9"));
         Assert.Equal(["windowLeftHalf"], host.LeftToFancyZones);
+        Assert.Equal(1, page.Looked); // once for both rows
         Assert.Empty(host.Failed);
 
         page.Running = false;
@@ -120,7 +127,7 @@ public class FancyZonesTests
     {
         var page = new Page(Keys(("lock", "Win+PageDown")));
         using var host = page.Host;
-        Assert.Empty(page.Asked);
+        Assert.Equal(0, page.Looked);
         Assert.True(page.Registered("Win+PageDown"));
     }
 
@@ -131,5 +138,46 @@ public class FancyZonesTests
         using var host = page.Host;
         var row = new ShortcutRecorderBox("windowLeftHalf", () => page.Settings, _ => { }, () => host);
         Assert.Equal(UiText.Format("WindowCommands_FancyZonesKeys", new KeyChord(Win, PageDown).Display), row.Message.Text);
+    });
+
+    // ---- The place in Settings ----
+
+    [Fact]
+    public void SettingsNamesTheCommandsAndKeysThatWereLeftToFancyZones()
+    {
+        var settings = Keys(("windowLeftHalf", "Win+PageDown"));
+        Assert.Equal("", SettingsWindow.FancyZonesNote(settings, []));
+        var chord = new KeyChord(Win, PageDown).Display;
+        Assert.Equal(UiText.Format("WindowCommands_FancyZones", $"{WindowCommands.All[0].Name} \u202A({chord})\u202C"),
+            SettingsWindow.FancyZonesNote(settings, ["windowLeftHalf"]));
+    }
+
+    [Fact]
+    public void ThePlaceInSettingsSaysWhereTheCommandsAreAndOffersTheShortcuts() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var folder = Directory.CreateTempSubdirectory("dockhaven-window-commands-");
+        try
+        {
+            const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+            // Only the panel's builder is run: the whole window cannot load its pictures inside the test host.
+            var window = (SettingsWindow)RuntimeHelpers.GetUninitializedObject(typeof(SettingsWindow));
+            typeof(SettingsWindow).GetField("_preferences", hidden)!.SetValue(window,
+                new ApplicationPreferences(new DockSettingsStore(Path.Combine(folder.FullName, "settings.json"))));
+            var refreshes = new List<Action>();
+            typeof(SettingsWindow).GetField("_featureRefreshes", hidden)!.SetValue(window, refreshes);
+            var panel = new StackPanel();
+            typeof(SettingsWindow).GetMethod("BuildWindowCommandsPanel", hidden)!.Invoke(window, [panel]);
+
+            Assert.Equal(UiText.Get("WindowCommands_Help"), panel.Children.OfType<TextBlock>().First().Text);
+            Assert.Equal(UiText.Get("WindowCommands_SetKeys"), Assert.Single(panel.Children.OfType<Button>()).Content);
+            Assert.Equal(Visibility.Collapsed, panel.Children.OfType<TextBlock>().Last().Visibility); // nothing was left to FancyZones
+            Assert.Single(refreshes)();
+        }
+        finally
+        {
+            folder.Delete(true);
+            Dispatcher.CurrentDispatcher.InvokeShutdown();
+        }
     });
 }
