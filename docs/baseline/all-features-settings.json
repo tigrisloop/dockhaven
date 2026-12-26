@@ -19,6 +19,5 @@
   "AttentionBounce": { "Enabled": true },
   "QuickLook": { "Enabled": true },
   "MouseTools": { "ClickRings": true },
-  "ShortcutSheet": { "Enabled": true },
   "ShortcutSheet": { "Enabled": true }
 }
