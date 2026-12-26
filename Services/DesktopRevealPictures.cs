@@ -130,8 +130,6 @@ internal sealed class RevealPictures(Dispatcher dispatcher) : IRevealPictures
             var picture = new Picture { Source = source };
             // The strip of an always-on-top window has to be one itself, or it lies under the window it is to cover.
             var covers = !onTop && (GetWindowLong(source, -20) & 0x8 /* WS_EX_TOPMOST */) != 0;
-            // Asked before the picture's window exists: it can come up right there, and after itself it would not be shown.
-            var above = onTop ? 0 : GetWindow(source, 3 /* GW_HWNDPREV */);
             var parameters = new HwndSourceParameters("Dockhaven")
             {
                 WindowStyle = unchecked((int)0x80000000) /* WS_POPUP */,
@@ -149,10 +147,19 @@ internal sealed class RevealPictures(Dispatcher dispatcher) : IRevealPictures
             picture.Aim(place, bounds);
             picture.MoveTo(place);
             // Right above its window: below the dock, the taskbar and whatever else lies over that window. After an
-            // always-on-top window a normal one's picture would become one itself.
-            if (!covers && above != 0 && (GetWindowLong(above, -20) & 0x8 /* WS_EX_TOPMOST */) != 0) above = 0;
-            if (onTop || covers && above == 0) above = -1; // HWND_TOPMOST
-            SetWindowPos(picture._window.Handle, above, 0, 0, 0, 0, 0x0053 /* show; no move, size or activation */);
+            // always-on-top window a normal one's picture would become one itself. The window above can close or change places
+            // before the picture gets there, so the place is looked at again.
+            var handle = picture._window.Handle;
+            for (var tries = 0; tries < 5; tries++)
+            {
+                var above = onTop ? -1 /* HWND_TOPMOST */ : GetWindow(source, 3 /* GW_HWNDPREV */);
+                if (above == handle) break;
+                if (!onTop && !covers && above != 0 && (GetWindowLong(above, -20) & 0x8 /* WS_EX_TOPMOST */) != 0) above = 0;
+                if (covers && above == 0) above = -1;
+                SetWindowPos(handle, above, 0, 0, 0, 0, 0x0013 /* no move, size or activation */);
+                if (onTop) break;
+            }
+            SetWindowPos(handle, 0, 0, 0, 0, 0, 0x0057 /* show where it is; no move, size, order or activation */);
             return picture;
         }
 

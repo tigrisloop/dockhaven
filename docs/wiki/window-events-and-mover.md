@@ -82,8 +82,9 @@ are aside.
 - The pictures are plain `HwndSource` windows, not WPF windows: placed in screen pixels, never activated. A per-pixel transparent
   window cannot show a DWM thumbnail, so each picture is a window of its own size instead of one large overlay.
 - The strips stay covered by a picture that takes the click: a window slid to the left leaves its close button in sight. The picture of
-  an always-on-top window is always-on-top itself. Read the window above the source before the picture's window exists: it can come up
-  right there, and `SetWindowPos` after itself succeeds without showing anything.
+  an always-on-top window is always-on-top itself. The window above the source can close or
+  change places while the picture is put after it, so `Picture.Show` looks again; and `SetWindowPos` after itself succeeds without
+  showing anything, so showing is a call of its own.
 - Windows moves and sizes windows itself when the displays change, which would read as a move by the person: `ForgetLeft` first.
 - Asked whether the session may end, or closed by an installer, the windows go back at once (`PutBackNow`), before programs save the
   place at the edge.

@@ -618,6 +618,35 @@ public sealed class DesktopRevealWindowsTests
         finally { pictures.Clear(); }
     });
 
+    /// <summary>The strip is put after the window above its own; that one can close or change places at the very moment.</summary>
+    [Fact]
+    public void The_strip_lies_above_its_window_while_other_windows_come_and_go() => Sta.Run(() =>
+    {
+        using var stop = new CancellationTokenSource();
+        var others = new Thread(() =>
+        {
+            while (!stop.IsCancellationRequested) Window(Away, 0x8 /* WS_EX_TOPMOST */).Dispose();
+        });
+        others.SetApartmentState(ApartmentState.STA);
+        others.Start();
+        try
+        {
+            using var onTop = Window(Away, 0x8);
+            var pictures = new RevealPictures(Dispatcher.CurrentDispatcher);
+            for (var i = 0; i < 150; i++)
+            {
+                pictures.Strips([new(onTop.Handle, new(Away, Away, 400, 300), new(Away + 376, Away, 24, 300))], _ => { });
+                try { Assert.True(IsAbove(Assert.Single(Pictures()), onTop.Handle), $"round {i}"); }
+                finally { pictures.Clear(); }
+            }
+        }
+        finally
+        {
+            stop.Cancel();
+            others.Join();
+        }
+    });
+
     // 6: which windows of Dockhaven's own a person switches to. The handles only: none of these is shown.
     [Fact]
     public void Of_Dockhavens_own_windows_only_those_Alt_Tab_lists_bring_the_windows_back() => Sta.Run(() =>
