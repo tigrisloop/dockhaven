@@ -115,6 +115,13 @@ public class MenuSearchTests
         Assert.Single(target.Heard(), line => line == "init");
     });
 
+    [Theory]
+    [InlineData("Open...", "Open...\u200E")]
+    [InlineData("Save", "Save")]
+    [InlineData("\u0641\u062A\u062D...", "\u0641\u062A\u062D...")]
+    public void TheDotsOfAnEnglishNameStayAtItsEnd(string label, string shown) =>
+        Assert.Equal(shown, new MenuResult(0, new AppCommand(label, "", "", () => true), 0).Title);
+
     [Fact]
     public void AStoppedReadIsNotKept() => Sta.Run(() =>
     {

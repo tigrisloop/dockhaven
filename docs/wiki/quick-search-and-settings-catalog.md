@@ -13,6 +13,22 @@ new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSea
 - A file opens through `FileSource.Opens`: what may not be launched opens its folder only.
 - The calculator source also converts units, currencies, city times and dates: [smart-calculator.md](smart-calculator.md).
 
+**Menu search (`Services/MenuSearch.cs`, `Services/ApplicationWindowMenu.cs`).** A text that starts with ">" searches the
+commands of the window that was in front when Quick Search opened (`WindowBefore`), with an engine of its own: no apps, files or
+web. Nothing is read, and nothing runs, until that first ">".
+- The classic menu first. Submenus are filled with `WM_INITMENU` and `WM_INITMENUPOPUP`; each message has 200 ms, the whole read
+  1.5 s. Without a menu (or with nothing that can run), UI Automation: menu items and buttons, top levels first, 2000 elements
+  and 1.5 s at most, on a thread that is left behind when it is late. Title bar, documents, lists and trees are not entered.
+- Read once per opening and window; a read stopped by the next key is not kept. An elevated or hung window is not read.
+- A command runs from Enter or a click only. It is found again by the texts on the way to it and sent the id it has now, inside
+  a menu loop (`WM_ENTERMENULOOP` ... `WM_COMMAND` ... `WM_EXITMENULOOP`; `WM_MENUCOMMAND` for a by-position menu). A UI
+  Automation element is pressed only while its name is unchanged.
+- A submenu that UI Automation shows only after it opens (Windows 11 Notepad) is not opened by the search: its top entry is
+  listed, and running it opens it.
+- Tests use windows of their own (`Tests/MenuSearchWindows.cs`). Freeze one with `Thread.Sleep`, not with a wait: a managed
+  wait on an STA thread still delivers sent messages. In a menu state the high byte of a submenu is its number of entries, so
+  the separator bit (0x800) counts only for an entry without a submenu.
+
 **Order by use (`Services/AppUsage.cs`).** Inside a name-match tier the most used comes first, in Quick Search, the Start menu
 and the app screen; the tier always decides first, and the order is applied before a list is cut.
 - One store, `app-usage.json`: an app by its id, other entries as `action:`, `file:`, `command:`, `workspace:` (at most
