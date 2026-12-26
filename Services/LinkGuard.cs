@@ -35,7 +35,7 @@ internal static class LinkGuard
             here ??= Here();
             return addresses.Length > 0 && addresses.All(a => IsPublic(a) && !IsNear(a, here)) ? uri : null;
         }
-        catch (Exception ex) when (ex is SocketException or ArgumentException or FormatException or OperationCanceledException or UriFormatException) { return null; }
+        catch (Exception ex) when (ex is SocketException or ArgumentException or FormatException or OperationCanceledException) { return null; }
     }
 
     private static bool IsPublic(IPAddress address)

@@ -1,6 +1,6 @@
 # ADR 0004: Ask AI about this window
 
-Status: accepted (1.1.9)
+Status: replaced by [ADR 0006](0006-mars.md) (1.2.1)
 
 **Decision.** Alt+Shift+A reads the text of the window in front through UI Automation, shows exactly that text (editable) and a question box, and sends only when the user clicks Send. The answer is shown in a read-only box. Off by default; the hotkey does nothing until it is switched on in Settings.
 
