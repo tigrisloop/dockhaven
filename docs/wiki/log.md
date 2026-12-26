@@ -52,3 +52,4 @@
 - 2026-12-25: X02: X02: tools/lang_report.py and docs/translation-glossary.md; texts corrected (localization.md)
 - 2026-12-25: S8: one helper that starts reg, schtasks or pnputil as administrator, with checked arguments (elevated-tool.md)
 - 2026-12-25: X12: MinimizeGuard brings Dockhaven's own surfaces back after a minimize
+- 2026-12-25: X01: DockOverlap: auto-hide and the grey glass follow the top window of the dock's display
