@@ -18,6 +18,9 @@ Still open from earlier releases and touching 1.2.1:
 - Attention bounce (feature 13) and rounded screen corners (feature 10) are off at first. The order by use in Quick Search and Start (feature 9) is on; one switch turns it off.
 - Public holidays (feature 21): Nager.Date is free for private and non-profit use only, and only its nationwide "Public" days are shown. Restoring a backup never changes the country of this PC.
 - Minimize all (fix 12): the docks come back at once. Compact docks stay in Alt+Tab, because that is their only way in without a mouse.
+- Project button (feature 15): the way back runs in its own small process for those 15 seconds, so it also works when the dock crashes. No real display change was tried on this PC; please try the four choices with a second display.
+- Smart calculator (feature 5): "-2^2" is -4, a comma before exactly three digits separates thousands, and short zone names such as IST or EST give no answer because they mean several zones.
+- Code signing (fix 6): the release workflow is ready, but you have to choose and apply (docs/CODE_SIGNING.md, six short steps). SignPath may not fit this way of building; ask the three questions there first.
 - Hot corners: a corner runs its action once until the pointer has left it. A click there no longer runs it again.
 
 ## What the plan leaves to you
@@ -47,4 +50,4 @@ Still open from earlier releases and touching 1.2.1:
 
 **Wave 1 (the shared parts):** S2, S3, S5, S6, S7, feature 14, fixes 7 and 9 are merged, each reviewed by another agent. The suite has 2303 tests and passes. The full check of the running app passes with the same two parts skipped. Speed: docs/perf-1.2.1.md.
 
-**Wave 2:** fix 11 (graphics driver reset, Win+Ctrl+Shift+B) needed no code: you tried it on Dec 25 with 1.2.0 and the dock came back. Merged so far: foundation 8, fixes 1, 2, 10 and 12, features 9, 10, 13, 20, 21, 22 and 43. The details, and what was not tested, are in `docs/tickets/1.2.1/`.
+**Wave 2:** fix 11 (graphics driver reset, Win+Ctrl+Shift+B) needed no code: you tried it on Dec 25 with 1.2.0 and the dock came back. Merged so far: foundation 8, fixes 1, 2, 6, 10 and 12, features 5, 9, 10, 13, 15, 20, 21, 22 and 43. The suite has 2953 tests and passes. The details, and what was not tested, are in `docs/tickets/1.2.1/`.
