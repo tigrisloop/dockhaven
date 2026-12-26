@@ -81,6 +81,24 @@ internal sealed class GlassDialog : Window
         return (dialog, box);
     }
 
+    /// <summary>One line of text: null when the person cancels.</summary>
+    internal static string? AskText(string title, string message, string value, string yes, string no)
+    {
+        var (dialog, box) = BuildText(title, message, value, yes, no);
+        return dialog.Ask(null) ? box.Text : null;
+    }
+
+    /// <summary>The text question, not shown yet (tests look at it without a window on screen).</summary>
+    internal static (GlassDialog Dialog, TextBox Text) BuildText(string title, string message, string value, string yes, string no)
+    {
+        var dialog = new GlassDialog(title, message, true, yes, no);
+        var box = new TextBox { Text = value, Margin = new(0, -8, 0, 22), MaxLength = 400 };
+        AutomationProperties.SetName(box, message);
+        ((StackPanel)dialog.Content).Children.Insert(1, box);
+        dialog.Loaded += (_, _) => { box.Focus(); box.SelectAll(); };
+        return (dialog, box);
+    }
+
     private bool Ask(Window? owner)
     {
         if (owner?.IsVisible == true) { Owner = owner; WindowStartupLocation = WindowStartupLocation.CenterOwner; }

@@ -471,40 +471,14 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
         base.OnSourceInitialized(e);
         if (PresentationSource.FromVisual(this) is not HwndSource source) return;
         Handle = source.Handle;
-        source.AddHook(WindowProc);
-        var style = GetWindowLongPtr(Handle, GwlExStyle).ToInt64();
-        SetWindowLongPtr(Handle, GwlExStyle, new nint((style | WsExToolWindow | WsExNoActivate) & ~WsExAppWindow));
+        DeskGround.Stand(source, () => _allowActivate, () => _inFront);
         AttachToDesktop();
     }
 
     /// <summary>Owned by the desktop window: above the wallpaper, below apps, kept by Win+D.</summary>
     public void AttachToDesktop()
     {
-        var progman = FindWindow("Progman", null);
-        if (Handle != 0 && progman != 0 && !_inFront) SetWindowLongPtr(Handle, GwlpHwndParent, progman);
-    }
-
-    private IntPtr WindowProc(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
-    {
-        const int WmMouseActivate = 0x0021;
-        const int WmWindowPosChanging = 0x0046;
-        const int MaNoActivate = 3;
-        if (message == WmMouseActivate && !_allowActivate)
-        {
-            handled = true;
-            return new IntPtr(MaNoActivate);
-        }
-        if (message == WmWindowPosChanging && !_inFront)
-        {
-            // Stay at the bottom of the z-order: clicks or activation must not lift the widget over apps.
-            var pos = Marshal.PtrToStructure<WindowPos>(lParam);
-            if ((pos.Flags & SwpNoZOrder) == 0)
-            {
-                pos.InsertAfter = HwndBottom;
-                Marshal.StructureToPtr(pos, lParam, false);
-            }
-        }
-        return IntPtr.Zero;
+        if (!_inFront) DeskGround.Attach(Handle);
     }
 
     protected override void OnClosed(EventArgs e)
@@ -517,22 +491,8 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
         if (!ClosingByManager) _manager.WindowLost(this);
     }
 
-    private const int GwlExStyle = -20;
     private const int GwlpHwndParent = -8;
-    private const long WsExToolWindow = 0x00000080;
-    private const long WsExNoActivate = 0x08000000;
-    private const long WsExAppWindow = 0x00040000;
-    private const uint SwpNoZOrder = 0x0004;
     private static readonly IntPtr HwndBottom = new(1);
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct WindowPos
-    {
-        public IntPtr Window;
-        public IntPtr InsertAfter;
-        public int X, Y, Width, Height;
-        public uint Flags;
-    }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct NativePoint { public int X, Y; }
@@ -548,17 +508,11 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern nint FindWindow(string className, string? windowName);
-
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetForegroundWindow(nint window);
     [DllImport("user32.dll")]
     private static extern nint GetForegroundWindow();
-
-    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
-    private static extern nint GetWindowLongPtr(nint window, int index);
 
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
     private static extern nint SetWindowLongPtr(nint window, int index, nint value);

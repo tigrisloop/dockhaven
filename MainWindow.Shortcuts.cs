@@ -195,6 +195,7 @@ public partial class MainWindow
         if (on) _desktopShownAt = DateTime.UtcNow;
         _topBar?.SetFilesMode(on);
         _deskWidgets?.SetHidden(on);
+        ((App)Application.Current).DeskShelves?.SetHidden(on);
         if (on) ApplyDesktopIcons(false);
         else if (_preferences.Current.HideDesktopIcons) ApplyDesktopIcons(true);
     }
