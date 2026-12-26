@@ -3,15 +3,28 @@
 **What it does.** One list of Windows Settings pages, Control Panel items and Windows tools (`Services/SettingsCatalog.cs`) feeds both Quick Search (`Overlays.cs`, through `Services/QuickSearchActions.cs`) and the Start menu search (`StartMenuWindow.xaml.cs`).
 
 **The search engine.** `Services/QuickSearchEngine.cs` has one `IQuickSource` each for calculator, web, actions, apps and
-files. `QuickSearchWindow` (`Overlays.cs`) asks them on every change of the text and draws the rows. A new kind of result is a
+files (the 1.2.0 folder list, and `WindowsSearchSource` for names and for contents). `QuickSearchWindow` (`Overlays.cs`) asks them on every change of the text and draws the rows. A new kind of result is a
 new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSearchWindow.RowFor`.
 
 - `Find` runs off the UI thread: read only what belongs to no thread, stop when the token says so, return null for "not ready".
 - Order: sum, web keyword, actions and apps by name match (actions first, shorter first, 3 and 5 at most), files, web search;
-  eight rows. `Tests/QuickSearchOrderTests.cs` holds it.
+  eight rows, one a path. `Tests/QuickSearchOrderTests.cs` holds it.
 - A key pressed before the answer is in waits for it (`Press`); Enter also waits for the slowest source unless a row was picked.
-- A file opens through `FileSource.Opens`: what may not be launched opens its folder only.
+- A file is shown in the preview first; Ctrl+Enter (or "Open" there) opens its app. An app and a folder open at once. A launch
+  goes through `FileSource.Opens`: what may not be launched offers its folder only.
 - The calculator source also converts units, currencies, city times and dates: [smart-calculator.md](smart-calculator.md).
+
+**Windows Search (`Services/WindowsSearchIndex.cs`).** ADODB through COM, provider `Search.CollatorDSO`, `SystemIndex`.
+- One background thread per Quick Search window owns the COM objects: opened when the window appears, ends when it closes.
+- The provider takes no parameters. `Condition` lets only letters, digits, marks and an inner apostrophe through, and every
+  value of a query goes through `Literal`. Add a value only through these two.
+- Names use `CONTAINS(System.FileName, "word*")`: a word's start, not its middle. `LIKE '%x%'` took up to 3.7 s.
+- Excluded folders (`FileSearchSettings`) hold for every file source. The query names at most 30 of them (100 made the provider
+  fail); `Excludes` filters the rest. A new source of files must call it. The list is private: never in a backup or a log.
+- A replaced query is dropped if it has not run, else stopped at its next row. The first row of a running one cannot be
+  interrupted (`CommandTimeout` 5 s; the source stops waiting after 3 s).
+- When the index does not answer, the last row says so and opens Indexing Options. Neither the typed text nor a path is logged.
+- Tests never ask the real index: a fake `IIndexConnection`, and `QuickSearchHarness` removes the window's `_windows`.
 
 **Order by use (`Services/AppUsage.cs`).** Inside a name-match tier the most used comes first, in Quick Search, the Start menu
 and the app screen; the tier always decides first, and the order is applied before a list is cut.

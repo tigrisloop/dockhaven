@@ -123,7 +123,8 @@ internal sealed class WindowsSearchIndex : IDisposable
     private void Close()
     {
         try { _connection?.Dispose(); }
-        catch (Exception ex) when (ex is COMException or InvalidComObjectException) { }
+        // On the index thread an exception would end the dock; a connection that cannot close is dropped.
+        catch (Exception ex) { AppLog.Write("Windows Search did not close: " + ex.GetType().Name); }
         _connection = null;
     }
 

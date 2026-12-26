@@ -83,8 +83,9 @@ internal sealed class QuickSearchEngine(params IQuickSource[] sources)
             .Concat(all.OfType<MatchResult>().OrderBy(m => m.Rank).ThenByDescending(m => m.Use).ThenBy(m => m is AppResult).ThenBy(m => m.Title.Length))
             .Take(MaxResults - 1).ToList();
         var apps = rows.OfType<AppResult>().Select(app => app.Title).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        rows.AddRange(all.OfType<FileResult>().Where(f => !(f.File.IsApp && apps.Contains(f.File.Name)))
-            .DistinctBy(f => f.File.Path, StringComparer.OrdinalIgnoreCase).Take(MaxResults - 1 - rows.Count));
+        // One row a path (the sources overlap), the first source's: then a link that stands for a shown app is left out altogether.
+        rows.AddRange(all.OfType<FileResult>().DistinctBy(f => f.File.Path, StringComparer.OrdinalIgnoreCase)
+            .Where(f => !(f.File.IsApp && apps.Contains(f.File.Name))).Take(MaxResults - 1 - rows.Count));
         rows.AddRange(all.OfType<WebResult>().Where(web => !web.Keyword));
         rows.AddRange(all.OfType<IndexOffResult>());   // last, so Enter still does what it did
         return new(rows, given.Any(answer => answer.NotReady), complete);

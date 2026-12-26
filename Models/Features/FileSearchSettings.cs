@@ -8,7 +8,8 @@ namespace Dockhaven.Models;
 /// </summary>
 public sealed record FileSearchSettings
 {
-    private const int MaxFolders = 100, MaxPath = 1000;
+    internal const int MaxFolders = 100;
+    private const int MaxPath = 1000;
 
     public bool Off { get; init; }
 

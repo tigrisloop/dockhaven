@@ -234,6 +234,19 @@ public class FileSearchIndexTests
         Assert.NotEqual(Environment.CurrentManagedThreadId, Assert.Single(fake.Threads));
     }
 
+    /// <summary>A Start menu link whose app is shown is left out; the index knows the same link and must not bring it back.</summary>
+    [Fact]
+    public async Task TheLinkOfAShownAppDoesNotComeBackFromTheIndex()
+    {
+        var links = new List<Widgets.SearchWidget.Entry> { new("qzx", @"C:\qzx\qzx.lnk", true) };
+        var apps = new List<InstalledApp> { new("qzx", "qzx") };
+        using var index = new WindowsSearchIndex(() => new Fake(_ => ["file:C:/qzx/qzx.lnk"]));
+
+        var found = await Search("qzx", new AppSource(() => apps), new FileSource(() => links), new WindowsSearchSource(() => index, new(), contents: false));
+
+        Assert.Equal(["app:qzx"], found.Results.Select(r => r.Id));
+    }
+
     [Fact]
     public async Task SwitchedOffNothingIsAsked()
     {
@@ -443,4 +456,54 @@ public class FileSearchOpeningTests
     private static IEnumerable<Button> Buttons(System.Windows.DependencyObject root) =>
         System.Windows.LogicalTreeHelper.GetChildren(root).OfType<System.Windows.DependencyObject>()
             .SelectMany(child => child is Button button ? [button] : Buttons(child));
+}
+
+[Collection("UiText")]
+public class FileSearchSettingsPanelTests
+{
+    [Fact]
+    public void ThePlaceSwitchesAddsRemovesAndOpensTheIndexingSettings() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        Assert.NotNull(FeaturePages.ById("FileSearch")!.Builder);
+        var saved = new FileSearchSettings { ExcludedFolders = [@"C:\qzx\a"] };
+        var indexing = 0;
+        var panel = new StackPanel();
+        var refresh = SettingsWindow.FileSearchControls(panel, () => saved, change => saved = change(saved),
+            () => @"C:\qzx\b\", () => indexing++);
+        var all = Descendants(panel).ToList();
+        var box = all.OfType<CheckBox>().Single();
+        var list = all.OfType<ListBox>().Single();
+        var buttons = all.OfType<Button>().ToList();
+        void Click(Button button) => button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+
+        Assert.True(box.IsChecked);
+        Assert.Equal([@"C:\qzx\a"], list.Items.Cast<string>());
+        Assert.All(new System.Windows.FrameworkElement[] { box, list }.Concat(buttons),
+            control => Assert.NotEqual("", System.Windows.Automation.AutomationProperties.GetName(control)));
+
+        box.IsChecked = false;
+        Assert.True(saved.Off);
+
+        Click(buttons[0]);                                   // add a folder
+        Assert.Equal([@"C:\qzx\a", @"C:\qzx\b"], saved.ExcludedFolders);
+        Assert.Equal(saved.ExcludedFolders, list.Items.Cast<string>());
+
+        Click(buttons[1]);                                   // remove with nothing picked
+        Assert.Equal(2, saved.ExcludedFolders.Count);
+        list.SelectedIndex = 0;
+        Click(buttons[1]);
+        Assert.Equal([@"C:\qzx\b"], saved.ExcludedFolders);
+
+        Click(buttons[2]);
+        Assert.Equal(1, indexing);
+
+        saved = new();                                       // changed elsewhere (a restore, reset)
+        refresh();
+        Assert.True(box.IsChecked);
+        Assert.Empty(list.Items);
+    });
+
+    private static IEnumerable<System.Windows.DependencyObject> Descendants(System.Windows.DependencyObject root) =>
+        System.Windows.LogicalTreeHelper.GetChildren(root).OfType<System.Windows.DependencyObject>().SelectMany(child => Descendants(child).Prepend(child));
 }
