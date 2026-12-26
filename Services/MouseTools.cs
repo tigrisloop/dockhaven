@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Dockhaven.Models;
 
 namespace Dockhaven.Services;
@@ -287,6 +288,42 @@ internal sealed class MouseTools(InputHooks hooks, CursorControl pointer, MouseT
         private static bool Types(uint vk) => vk is 0x08 or 0x09 or 0x0D or 0x20 or >= 0x30 and <= 0x5A or >= 0x60 and <= 0x6F
             or >= 0xBA and <= 0xC0 or >= 0xDB and <= 0xE2 or 0xE5 or 0xE7;
     }
+
+    private delegate bool WindowCallback(nint window, nint data);
+    private static readonly WindowCallback EachWindow = Meets; // made once: it is used inside the hook
+    [ThreadStatic] private static int _atX, _atY;
+    [ThreadStatic] private static bool _atOwn;
+
+    /// <summary>
+    /// Is the window a click here would reach one of this program's? Windows are walked from the top down, leaving out
+    /// hidden, cloaked and click-through ones. It only reads, nothing is sent to a window, so it is quick enough for a
+    /// press inside the hook.
+    /// </summary>
+    internal static bool IsOwnWindowAt(int x, int y)
+    {
+        (_atX, _atY, _atOwn) = (x, y, false);
+        EnumWindows(EachWindow, 0);
+        return _atOwn;
+    }
+
+    private static bool Meets(nint window, nint data)
+    {
+        if (!IsWindowVisible(window) || !GetWindowRect(window, out var box)
+            || _atX < box.Left || _atX >= box.Right || _atY < box.Top || _atY >= box.Bottom) return true;
+        if ((GetWindowLong(window, -20) & 0x20 /* WS_EX_TRANSPARENT */) != 0) return true;
+        if (DwmGetWindowAttribute(window, 14 /* DWMWA_CLOAKED */, out var cloaked, sizeof(int)) == 0 && cloaked != 0) return true;
+        GetWindowThreadProcessId(window, out var process);
+        _atOwn = process == (uint)Environment.ProcessId;
+        return false;
+    }
+
+    [StructLayout(LayoutKind.Sequential)] private struct Box { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool EnumWindows(WindowCallback callback, nint data);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindowVisible(nint window);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetWindowRect(nint window, out Box box);
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLong(nint window, int index);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint window, out uint process);
+    [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(nint window, int attribute, out int value, int size);
 
     private long Now => world.Clock();
     private void Queue(Action action) => world.Queue(action);
