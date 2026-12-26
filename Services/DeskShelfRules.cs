@@ -1,4 +1,6 @@
 using System.IO;
+using System.Windows;
+using Dockhaven.DesktopWidgets;
 using Dockhaven.Files;
 
 namespace Dockhaven.Services;
@@ -8,6 +10,10 @@ internal sealed record ShelfEntry(string Path, string Name, bool Folder, bool On
 
 /// <summary>What a folder view shows: the entries, how many more the folder holds, and whether it could be read at all.</summary>
 internal sealed record ShelfFolder(IReadOnlyList<ShelfEntry> Entries, int More, bool Missing);
+
+public enum ShelfDropKind { Nothing, Link, AskCopy, AskMove }
+
+internal sealed record ShelfDrop(ShelfDropKind Kind, IReadOnlyList<ShelfLink> Links, IReadOnlyList<string> Files, IReadOnlyList<string> Refused);
 
 /// <summary>
 /// What a desktop shelf shows and what a drop on it means. Nothing here moves, renames or deletes a file: a rule only chooses
@@ -66,4 +72,52 @@ internal static class DeskShelfRules
     }
 
     private static bool IsOnlineOnly(FileAttributes attributes) => (attributes & FilePreviewWindow.OnlineOnly) != 0;
+
+    /// <summary>
+    /// What a drop on a shelf means. On the shelf itself (<paramref name="intoFolder"/> null) it adds shortcuts: no file is
+    /// touched, and what a dock would not open is refused. Into a folder view it would copy or move files, so it is only ever a
+    /// question to the person: <see cref="FolderStacks.Drop"/> says which of the two, as Explorer would.
+    /// </summary>
+    internal static ShelfDrop Drop(IReadOnlyList<ShelfLink> have, IReadOnlyList<string> dropped, string? intoFolder, bool control, bool shift)
+    {
+        var nothing = new ShelfDrop(ShelfDropKind.Nothing, [], [], []);
+        if (intoFolder is not null)
+        {
+            if (!dropped.All(Path.IsPathFullyQualified)) return nothing;
+            return FolderStacks.Drop(dropped, intoFolder, control, shift) switch
+            {
+                FolderStacks.DropAction.Copy => nothing with { Kind = ShelfDropKind.AskCopy, Files = dropped },
+                FolderStacks.DropAction.Move => nothing with { Kind = ShelfDropKind.AskMove, Files = dropped },
+                _ => nothing
+            };
+        }
+        var seen = have.Select(link => link.Target).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        List<ShelfLink> links = [];
+        List<string> refused = [];
+        foreach (var target in dropped)
+        {
+            if (!ShortcutPolicy.Allowed(target)) refused.Add(target);
+            else if (seen.Add(target)) links.Add(new ShelfLink { Name = LinkName(target), Target = target });
+        }
+        return new ShelfDrop(links.Count > 0 ? ShelfDropKind.Link : ShelfDropKind.Nothing, links, [], refused);
+    }
+
+    private static string LinkName(string target)
+    {
+        if (Uri.TryCreate(target, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https") return uri.Host;
+        var path = Path.TrimEndingDirectorySeparator(target);
+        var name = Directory.Exists(path) ? Path.GetFileName(path) : Path.GetFileNameWithoutExtension(path);
+        return name.Length > 0 ? name : target;
+    }
+
+    /// <summary>
+    /// What a drop answers to the program the files came from. Never "move": a program that hears it may delete its originals.
+    /// A move that was asked for is carried out by the shelf itself, after the question.
+    /// </summary>
+    internal static DragDropEffects Answer(ShelfDropKind kind, DragDropEffects allowed)
+    {
+        var first = kind == ShelfDropKind.Link ? DragDropEffects.Link : DragDropEffects.Copy;
+        var second = kind == ShelfDropKind.Link ? DragDropEffects.Copy : DragDropEffects.Link;
+        return kind == ShelfDropKind.Nothing ? DragDropEffects.None : allowed.HasFlag(first) ? first : allowed & second;
+    }
 }
