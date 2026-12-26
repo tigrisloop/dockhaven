@@ -14,5 +14,6 @@
   "StandbyHotkey": true,
   "StandbyAuto": true,
   "ScreenCorners": { "Enabled": true },
-  "UsageRanking": {"Off": false}
+  "UsageRanking": {"Off": false},
+  "AttentionBounce": { "Enabled": true }
 }

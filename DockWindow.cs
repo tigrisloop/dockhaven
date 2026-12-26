@@ -106,6 +106,7 @@ internal sealed partial class DockWindow : Window
         _app.Internet.Changed += UpdateNetwork;
         _app.FeaturePreferences.Changed += IconChoicesChanged;
         _app.FeaturePreferences.Changed += ShowShortcutTips;
+        _app.FeaturePreferences.Changed += AlertSettingsChanged;
         IsVisibleChanged += (_, _) => Reposition();   // the strip is reserved once the dock is on screen and given back when it is hidden
         AllowDrop = true;
         Drop += OnDrop;
@@ -121,6 +122,7 @@ internal sealed partial class DockWindow : Window
             _app.Internet.Changed -= UpdateNetwork;
             _app.FeaturePreferences.Changed -= IconChoicesChanged;
             _app.FeaturePreferences.Changed -= ShowShortcutTips;
+            _app.FeaturePreferences.Changed -= AlertSettingsChanged;
             GlassQuality.Changed -= GlassQualityChanged;
             PowerSaver.Changed -= GlassQualityChanged;
             SessionPause.Changed -= GlassQualityChanged;
@@ -296,6 +298,7 @@ internal sealed partial class DockWindow : Window
         }
         foreach (var (pin, _, indicator) in _buttons)
             ApplyIndicator(indicator, Windows(pin).Count());
+        ShowAlertDots();
     }
 
     private void RebuildButtons()
@@ -320,6 +323,7 @@ internal sealed partial class DockWindow : Window
                 layer.Children.Add(new TextBlock { Text = Label(pin)[..1].ToUpperInvariant(), FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
             var dot = new Border { Height = 7, VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Center, Child = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom } };
             layer.Children.Add(dot);
+            layer.Children.Add(AlertDot());
             button.Content = layer;
             button.ContextMenu = new();
             button.ContextMenuOpening += (_, _) => BuildAppMenu(button.ContextMenu, pin, pinned);

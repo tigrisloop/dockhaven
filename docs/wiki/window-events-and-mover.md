@@ -19,6 +19,14 @@ minimized. It listens only while smart auto-hide or the glass uses the answer, a
 session is locked (asked when the look is made: a full-screen app's last events arrive before the dock is back).
 `docs/tester-sheet-issue-7.md` has the hand test.
 
+**Attention bounce** (off at first, Settings, Appearance). `Services/TaskbarFlashWatcher.cs` hears `HSHELL_FLASH` through
+`RegisterShellHookWindow` on a window of its own that is never shown; `App.Attention.cs` starts and stops it. A request is every flash
+of one window until it comes to the front or closes, and it is told once. It turns the tracker's alert dot on
+(`NativeWindowTracker.Flagged`) and hops one icon on every dock: the app's pin, else a pinned group that holds it, else its running
+icon (`MainWindow.Attention.cs`, `DockWindow.Attention.cs`). No hop on a hidden or collapsed dock, over a full-screen app, on a
+locked session, or with animations off or the battery saver on. Microsoft says the shell hook is not meant for general use: when it
+is refused, that is logged once, the switch says so and nothing else changes. Nothing about the flashing window is logged.
+
 **Moving.** `Move(window, visibleFrame, source)` takes screen pixels of the visible frame and adds the invisible border. It skips hidden,
 minimized, full-screen, elevated, hung, own and parked windows and windows on another virtual desktop, restores a maximized one first,
 and tries at most three times. Full screen means a window without a title bar that covers its display: a tiled window as large as the

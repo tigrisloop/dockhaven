@@ -438,7 +438,7 @@ public partial class MainWindow : Window
             var app = apps[index];
             var enabled = _preferences.Current.NotificationBadgesEnabled;
             var hasNotification = enabled && windows.Any(window => window.HasNotification
-                && window.MatchesTarget(app.ExecutablePath));
+                && TaskbarFlashWatcher.Owns(app.ExecutablePath, window, _preferences.Current.AppGroups));
             if (app.HasNotification != hasNotification)
             {
                 app.HasNotification = hasNotification;
@@ -992,25 +992,27 @@ public partial class MainWindow : Window
         if (icon is null) return;
 
         var (_, translate) = GetIconTransforms(icon);
+        translate.BeginAnimation(TranslateTransform.YProperty, ClickBounce(12));
+    }
 
-        var bounce = new DoubleAnimationUsingKeyFrames
+    /// <summary>The two hops of a dock icon, <paramref name="height"/> high: after a click, and when its app asks for attention.</summary>
+    internal static DoubleAnimationUsingKeyFrames ClickBounce(double height) =>
+        new()
         {
             Duration = TimeSpan.FromMilliseconds(420),
             KeyFrames =
             {
                 new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.Zero)),
-                new EasingDoubleKeyFrame(-12, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(120)),
+                new EasingDoubleKeyFrame(-height, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(120)),
                     new CubicEase { EasingMode = EasingMode.EaseOut }),
                 new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(240)),
                     new CubicEase { EasingMode = EasingMode.EaseIn }),
-                new EasingDoubleKeyFrame(-5, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(330)),
+                new EasingDoubleKeyFrame(-height * 5 / 12, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(330)),
                     new CubicEase { EasingMode = EasingMode.EaseOut }),
                 new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(420)),
                     new CubicEase { EasingMode = EasingMode.EaseIn })
             }
         };
-        translate.BeginAnimation(TranslateTransform.YProperty, bounce);
-    }
 
     /// <summary>
     /// Magnification: tiles near the pointer grow from their bottom edge and push their
