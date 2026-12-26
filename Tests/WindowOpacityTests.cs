@@ -1,3 +1,5 @@
+using System.IO;
+using Dockhaven.Models;
 using Dockhaven.Services;
 using Xunit;
 
@@ -59,5 +61,254 @@ public sealed class AppWindowRuleTests
         Assert.Equal(new AppWindowPosition(0.25, 0.25, 0.5, 0.5), saved);
         // Another size of screen: the same parts of it.
         Assert.Equal(new System.Windows.Int32Rect(250, 200, 500, 400), saved.On(new(0, 0, 1000, 800)));
+    }
+}
+
+/// <summary>Windows as <see cref="WindowOpacity"/> sees them.</summary>
+internal sealed class FakeLooks : IWindowLooks
+{
+    internal sealed class Window
+    {
+        internal long Started = 1;
+        internal WindowTraits Traits;
+        internal bool Layered, OwnDrawing, Topmost, Refuses;
+        internal byte Alpha = 255;
+    }
+
+    internal readonly Dictionary<nint, Window> All = new() { [1] = new(), [2] = new() };
+    internal Window this[nint window] => All[window];
+    /// <summary>Runs before every change.</summary>
+    internal Action? Changing;
+    internal int Changes;
+
+    public WindowId? Identify(nint window) => All.TryGetValue(window, out var w) ? new(window, w.Started) : null;
+    public WindowTraits Traits(nint window) => All[window].Traits;
+    public bool Layered(nint window) => All[window].Layered;
+    public bool OwnDrawing(nint window) => All[window].OwnDrawing;
+    public bool Topmost(nint window) => All[window].Topmost;
+    public bool SetAlpha(nint window, byte alpha) => Change(window, w => (w.Layered, w.Alpha) = (true, alpha));
+    public bool Opaque(nint window) => Change(window, w => (w.Layered, w.Alpha) = (false, 255));
+    public bool SetTopmost(nint window, bool on) => Change(window, w => w.Topmost = on);
+
+    private bool Change(nint window, Action<Window> change)
+    {
+        Changing?.Invoke();
+        if (All[window].Refuses) return false;
+        Changes++;
+        change(All[window]);
+        return true;
+    }
+}
+
+public sealed class WindowOpacityTests : IDisposable
+{
+    private const string App = @"c:\apps\a.exe", Other = @"c:\apps\b.exe";
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "dh-looks-" + Guid.NewGuid().ToString("N"));
+    private readonly FakeLooks _windows = new();
+    private string Journal => Path.Combine(_folder, WindowOpacity.JournalName);
+    private static readonly TrackedWindow[] Open = [new(1, "A", App), new(2, "B", Other)];
+
+    public WindowOpacityTests() => Directory.CreateDirectory(_folder);
+    public void Dispose() => Directory.Delete(_folder, true);
+
+    private WindowOpacity Looks() => new(_windows, Journal);
+    private static Dictionary<string, AppWindowRule> Rules(AppWindowRule rule) => new(StringComparer.OrdinalIgnoreCase) { [App] = rule };
+    private static readonly Dictionary<string, AppWindowRule> None = [];
+
+    [Fact]
+    public void ARuleLooksAfterTheWindowsOfItsAppAndNoOther()
+    {
+        Looks().Sync(Rules(new() { Opacity = 30, OnTop = true }), Open);
+        Assert.Equal((true, (byte)77, true), (_windows[1].Layered, _windows[1].Alpha, _windows[1].Topmost)); // 77 of 255 is 30 percent
+        Assert.Equal((false, false), (_windows[2].Layered, _windows[2].Topmost));
+    }
+
+    [Fact]
+    public void WhatAWindowWasIsWrittenDownBeforeTheFirstChange()
+    {
+        var written = new List<bool>();
+        _windows.Changing = () => written.Add(File.Exists(Journal));
+        Looks().Sync(Rules(new() { Opacity = 50, OnTop = true }), Open);
+        Assert.Equal([true, true], written);
+    }
+
+    [Fact]
+    public void NoJournalNoChange()
+    {
+        Directory.CreateDirectory(Journal); // it cannot be written
+        Looks().Sync(Rules(new() { Opacity = 50, OnTop = true }), Open);
+        Assert.Equal(0, _windows.Changes);
+    }
+
+    [Fact]
+    public void AClearedRulePutsItsWindowsBack()
+    {
+        var looks = Looks();
+        looks.Sync(Rules(new() { Opacity = 50, OnTop = true }), Open);
+        looks.Sync(None, Open);
+        Assert.Equal((false, (byte)255, false), (_windows[1].Layered, _windows[1].Alpha, _windows[1].Topmost));
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Fact]
+    public void EachPartOfARuleIsChangedAndTakenBackByItself()
+    {
+        var looks = Looks();
+        looks.Sync(Rules(new() { Opacity = 50, OnTop = true }), Open);
+        looks.Sync(Rules(new() { Opacity = 80 }), Open);
+        Assert.Equal((true, (byte)204, false), (_windows[1].Layered, _windows[1].Alpha, _windows[1].Topmost));
+        looks.Sync(Rules(new() { OnTop = true }), Open);
+        Assert.Equal((false, true), (_windows[1].Layered, _windows[1].Topmost));
+    }
+
+    [Fact]
+    public void AWindowThatIsNotOnTheListNowStillLosesItsLookWithItsRule()
+    {
+        var looks = Looks();
+        looks.Sync(Rules(new() { Opacity = 50 }), Open);
+        looks.Sync(None, []); // in the notification area, or on another desktop
+        Assert.False(_windows[1].Layered);
+    }
+
+    [Fact]
+    public void ALookIsGivenOnceSoWhatThePersonChangesStays()
+    {
+        var looks = Looks();
+        var rules = Rules(new() { OnTop = true });
+        looks.Sync(rules, Open);
+        _windows[1].Topmost = false; // the menu
+        looks.Sync(rules, Open);
+        Assert.False(_windows[1].Topmost);
+    }
+
+    [Fact]
+    public void WhatAnAppDidItselfIsNeitherChangedNorUndone()
+    {
+        _windows[1].Layered = true; // its own see-through window
+        _windows[1].Topmost = true;
+        var looks = Looks();
+        looks.Sync(Rules(new() { Opacity = 50, OnTop = true }), Open);
+        Assert.Equal(LookRefusal.Layered, looks.Refusal(App));
+        looks.Sync(None, Open);
+        Assert.Equal((true, true, 0), (_windows[1].Layered, _windows[1].Topmost, _windows.Changes));
+        Assert.Null(looks.Refusal(App));
+    }
+
+    [Theory]
+    [InlineData("drawing", nameof(LookRefusal.OwnDrawing))]
+    [InlineData("layered", nameof(LookRefusal.Layered))]
+    [InlineData("elevated", nameof(LookRefusal.Administrator))]
+    [InlineData("refuses", nameof(LookRefusal.Refused))]
+    public void AnAppThatRefusesIsNotedAndLeftAlone(string why, string noted)
+    {
+        var window = _windows[1];
+        window.OwnDrawing = why == "drawing";
+        window.Layered = why == "layered";
+        window.Traits = why == "elevated" ? WindowTraits.Elevated : WindowTraits.None;
+        window.Refuses = why == "refuses";
+        var looks = Looks();
+        var told = 0;
+        looks.RefusalsChanged += () => told++;
+
+        looks.Sync(Rules(new() { Opacity = 50 }), Open);
+        looks.Sync(Rules(new() { Opacity = 50 }), Open);
+
+        Assert.Equal(noted, looks.Refusal(App).ToString());
+        Assert.Equal(1, told);
+        Assert.Equal(255, window.Alpha);
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Theory]
+    [InlineData(nameof(WindowTraits.Hung))]
+    [InlineData(nameof(WindowTraits.FullScreen))]
+    public void AWindowThatCannotTakeItNowGetsItLater(string now)
+    {
+        var looks = Looks();
+        _windows[1].Traits = Enum.Parse<WindowTraits>(now);
+        looks.Sync(Rules(new() { Opacity = 50 }), Open);
+        Assert.Equal(0, _windows.Changes);
+        _windows[1].Traits = WindowTraits.None;
+        looks.Sync(Rules(new() { Opacity = 50 }), Open);
+        Assert.True(_windows[1].Layered);
+    }
+
+    [Fact]
+    public void OwnWindowsAreLeftAlone()
+    {
+        _windows[1].Traits = WindowTraits.Own;
+        Looks().Sync(Rules(new() { Opacity = 50, OnTop = true }), Open);
+        Assert.Equal(0, _windows.Changes);
+    }
+
+    [Fact]
+    public void WithoutALookInTheRulesNoWindowIsEvenAsked()
+    {
+        _windows.All.Clear(); // any question would throw or answer "gone"
+        var looks = Looks();
+        looks.Sync(Rules(new() { HideFromDock = true }), Open);
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Fact]
+    public void OnExitEveryWindowGoesBack()
+    {
+        var looks = Looks();
+        looks.Sync(Rules(new() { Opacity = 50, OnTop = true }), Open);
+        looks.PutBackAll();
+        Assert.Equal((false, false), (_windows[1].Layered, _windows[1].Topmost));
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Fact]
+    public void TheNextStartPutsBackWhatACrashLeft()
+    {
+        Looks().Sync(Rules(new() { Opacity = 50, OnTop = true }), Open);
+        var next = Looks();
+        next.PutBackAll();
+        Assert.Equal((false, false), (_windows[1].Layered, _windows[1].Topmost));
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Fact]
+    public void AHandleThatIsAnotherWindowsNowIsLeftAlone()
+    {
+        Looks().Sync(Rules(new() { Opacity = 50 }), Open);
+        _windows.All[1] = new() { Started = 2, Layered = true, Alpha = 100 };
+        Looks().PutBackAll();
+        Assert.Equal((true, (byte)100), (_windows[1].Layered, _windows[1].Alpha));
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Fact]
+    public void AStuckWindowStaysInTheJournalForLater()
+    {
+        var looks = Looks();
+        looks.Sync(Rules(new() { Opacity = 50 }), Open);
+        _windows[1].Traits = WindowTraits.Hung;
+        looks.PutBackAll();
+        Assert.True(File.Exists(Journal));
+        _windows[1].Traits = WindowTraits.None;
+        Looks().Sync(None, Open); // the next start, with the rule gone
+        Assert.False(_windows[1].Layered);
+    }
+
+    [Fact]
+    public void ADamagedJournalStopsNothing()
+    {
+        File.WriteAllText(Journal, "nonsense\n1 x 1\n\n1 1 9999\n");
+        Looks().PutBackAll();
+        Assert.Equal(0, _windows.Changes);
+    }
+
+    [Fact]
+    public void TheOpacityDockhavenGaveIsKnown()
+    {
+        var looks = Looks();
+        looks.Sync(Rules(new() { Opacity = 50 }), Open);
+        Assert.Equal((byte)128, looks.Alpha(1));
+        Assert.Null(looks.Alpha(2));
+        looks.PutBackAll();
+        Assert.Null(looks.Alpha(1));
     }
 }
