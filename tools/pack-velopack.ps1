@@ -50,7 +50,14 @@ if ($RequireSignature) {
         $files = @(Get-ChildItem -LiteralPath (Join-Path $opened 'lib/app') -Recurse -File |
             Where-Object { $_.Extension -in '.exe', '.dll' -and $_.FullName -notmatch $upstream })
         $files += Get-Item -LiteralPath (Join-Path $ReleaseDirectory 'tigrisloop.Dockhaven-win-Setup.exe')
-        $unsigned = @($files | Where-Object { (Get-AuthenticodeSignature -LiteralPath $_.FullName).Status -ne 'Valid' })
+        # Windows sometimes says "not found" about a file that was just written (seen once in a test, cause unknown): ask again before giving up.
+        function Test-Signed([string]$Path) {
+            for ($try = 1; ; $try++) {
+                try { return (Get-AuthenticodeSignature -LiteralPath $Path).Status -eq 'Valid' }
+                catch { if ($try -ge 3) { throw }; Start-Sleep -Seconds 1 }
+            }
+        }
+        $unsigned = @($files | Where-Object { !(Test-Signed $_.FullName) })
         if ($unsigned) { throw "No valid signature: $($unsigned.Name -join ', ')." }
     } finally {
         if (Test-Path -LiteralPath $opened) { [IO.Directory]::Delete($opened, $true) }
