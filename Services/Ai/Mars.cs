@@ -91,6 +91,16 @@ internal static class Mars
         return links;
     }
 
+    internal const int MaxTalkChars = 60000;
+
+    /// <summary>A chat does not grow without end: the oldest messages are left out, a question and its answer together.</summary>
+    internal static MarsPrompt Recent(MarsPrompt prompt)
+    {
+        var (turns, from, length) = (prompt.Turns, 0, prompt.Turns.Sum(turn => turn.Text.Length));
+        for (; length > MaxTalkChars && from + 2 < turns.Count; from += 2) length -= turns[from].Text.Length + turns[from + 1].Text.Length;
+        return from == 0 ? prompt : prompt with { Turns = turns.Skip(from).ToList() };
+    }
+
     /// <summary>The same talk with the answer it got and the next question.</summary>
     internal static MarsPrompt FollowUp(MarsPrompt asked, string answer, string question) => asked with
     {

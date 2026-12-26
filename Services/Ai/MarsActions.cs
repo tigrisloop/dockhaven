@@ -26,6 +26,10 @@ internal static class MarsActions
 
     private const string Lead = "You are Mars, a concise assistant inside Dockhaven. Reply with the result only, without any preamble.\nTask: ";
 
+    /// <summary>The system message of the chat window. Plain text is asked for: the window shows no Markdown.</summary>
+    internal const string ChatTask = "You are Mars, a helpful assistant in a small chat window inside Dockhaven. Answer clearly and directly, " +
+        "and reply in the language the user writes in. Use plain text without Markdown headings, tables or bold markers; short lists and code are fine.";
+
     /// <summary>The built-in actions, then those of the person's own that have a name and a task.</summary>
     internal static IReadOnlyList<MarsAction> All(MarsSettings settings, AppLanguage shown)
     {

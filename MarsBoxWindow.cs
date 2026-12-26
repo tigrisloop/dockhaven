@@ -56,6 +56,15 @@ internal abstract class MarsPanel : Border
         // The mark keeps the closing bracket with the host: in an Arabic sentence it would turn around.
         UiText.Format(Mars.LeavesPc(settings) ? "MarsGoesTo" : "MarsStaysHere", $"{Mars.Name(settings.Provider)} ({Mars.Address(settings)?.Host ?? "?"})\u200E");
 
+    /// <summary>The text for how a request ended.</summary>
+    private protected static string StatusKey(string? error, MarsSettings settings) => error switch
+    {
+        null => "MarsDone",
+        "AiTimeout" => "MarsTimeout", // the older text names the 30 seconds of the old window
+        "AiWrongModel" when settings.Model.Length == 0 => "MarsNoModel", // none is preset
+        _ => error
+    };
+
     private protected static FlowDirection DirectionOf(string text) => AskAi.IsRightToLeft(text) ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
 
     private protected static TextBlock Line(double size)
@@ -78,7 +87,7 @@ internal abstract class MarsPanel : Border
     }
 
     /// <summary>A field the person types in.</summary>
-    private protected static TextBox Input(double most, string name)
+    private protected static TextBox TypingField(double most, string name)
     {
         var box = Field(most);
         box.IsReadOnly = false;
@@ -126,7 +135,7 @@ internal sealed class MarsBoxView : MarsPanel
     internal TextBlock Status { get; } = Line(12);
     internal StackPanel Links { get; } = new();
     internal DockPanel QuestionRow { get; } = new() { Visibility = Visibility.Collapsed, Margin = new Thickness(0, 8, 0, 0) };
-    internal TextBox QuestionBox { get; } = Input(72, UiText.Get("AiQuestion"));
+    internal TextBox QuestionBox { get; } = TypingField(72, UiText.Get("AiQuestion"));
     internal Button SendButton { get; }
     internal Button CopyButton { get; }
     internal Button ReplaceButton { get; }
@@ -300,14 +309,7 @@ internal sealed class MarsBoxView : MarsPanel
             Show(before);
         }
         else Show(text);
-        // The older text for a timeout names the 30 seconds of the old window.
-        Say(UiText.Get(error switch
-        {
-            null => "MarsDone",
-            "AiTimeout" => "MarsTimeout",
-            "AiWrongModel" when _box.Settings.Model.Length == 0 => "MarsNoModel", // none is preset
-            _ => error
-        }));
+        Say(UiText.Get(StatusKey(error, _box.Settings)));
         Update();
         return error is null;
     }

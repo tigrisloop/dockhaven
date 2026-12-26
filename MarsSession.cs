@@ -11,13 +11,14 @@ namespace Dockhaven;
 
 /// <summary>
 /// What the Mars shortcut does: reads the selection, opens the ring at the pointer and then the box. One of the two is open at a
-/// time, and pressing the shortcut again closes it. Nothing runs while neither is open.
+/// time, and pressing the shortcut again closes it. With nothing to work on, the box offers to read text from the screen or to
+/// chat. Nothing runs while no window of Mars is open.
 /// </summary>
 internal static class MarsSession
 {
     private static MarsRingWindow? _ring;
-    private static MarsBoxWindow? _box;
-    private static bool _starting;
+    private static MarsBoxWindow? _box, _chat;
+    private static bool _starting; // the selection, or a part of the screen, is being read
 
     internal static async void Toggle(App app)
     {
@@ -43,8 +44,7 @@ internal static class MarsSession
         }
         var preferences = app.FeaturePreferences.Current;
         if (_starting || preferences.Mars is not { } settings || !Mars.IsProvider(settings.Provider)) return;
-        GetCursorPos(out var cursor);
-        var pointer = new Point(cursor.X, cursor.Y);
+        var pointer = Cursor();
         var trigger = ShortcutActions.ChordOf(preferences, ShortcutActions.ById("mars")!)?.Key ?? 0;
 
         nint source;
@@ -67,8 +67,50 @@ internal static class MarsSession
             SelectionStatus.Password => "MarsPasswordField",
             _ => null
         };
-        if (why is not null) ShowBox(app, MarsBoxView.Message(UiText.Get(why)), pointer, keys: false);
+        // A password box only gets the reason: a picture of it shows dots.
+        if (read.Status is SelectionStatus.Nothing or SelectionStatus.Elevated) Offer(app, settings, why!, isPrivate, pointer);
+        else if (why is not null) ShowBox(app, MarsBoxView.Message(UiText.Get(why)), pointer, keys: false);
         else if (read.Status == SelectionStatus.Text) ShowRing(app, settings, read, isPrivate, source, pointer);
+    }
+
+    /// <summary>Says why there is nothing to work on and offers the two things that work without a selection.</summary>
+    private static void Offer(App app, MarsSettings settings, string why, bool isPrivate, Point pointer) =>
+        ShowBox(app, MarsBoxView.Message(UiText.Get(why),
+            () => ReadScreen(app, settings, isPrivate),
+            () => OpenChat(settings, pointer)), pointer, keys: false);
+
+    private static async void ReadScreen(App app, MarsSettings settings, bool isPrivate)
+    {
+        try
+        {
+            string? text, error;
+            _starting = true; // the shortcut waits while the screen is being chosen
+            try { (text, error) = await ScreenTextGrab.ReadRegionAsync(delayMs: 200); }
+            finally { _starting = false; }
+
+            if (error is not null) Offer(app, settings, error, isPrivate, Cursor());
+            // No window to paste into: what was read from a picture cannot be replaced.
+            else if (text is not null) ShowRing(app, settings, FromScreen(text), isPrivate, source: 0, Cursor());
+        }
+        catch (Exception ex) when (ex is COMException or ExternalException or InvalidOperationException or ArgumentException or Win32Exception)
+        {
+            AppLog.Write("Mars: " + ex.GetType().Name);
+        }
+    }
+
+    /// <summary>One chat at a time: a second request brings the open one to the front.</summary>
+    private static void OpenChat(MarsSettings settings, Point pointer)
+    {
+        if (_chat is { } open)
+        {
+            open.Activate();
+            return;
+        }
+        var view = new MarsChatView(settings, (prompt, onText, token) => AskAiClient.StreamAsync(settings, prompt, onText, token));
+        var chat = new MarsBoxWindow(view, pointer);
+        chat.Closed += (_, _) => { if (_chat == chat) _chat = null; };
+        _chat = chat;
+        chat.Present();
     }
 
     private static void ShowRing(App app, MarsSettings settings, Selection read, bool isPrivate, nint source, Point pointer)
@@ -83,7 +125,7 @@ internal static class MarsSession
             var box = new MarsBoxView(new MarsBox(settings, action.Title, read.Text, read.Clipped, isPrivate,
                 (prompt, onText, token) => AskAiClient.StreamAsync(settings, prompt, onText, token),
                 Copy,
-                answer => ReplaceAsync(app, source, answer),
+                source == 0 ? null : answer => ReplaceAsync(app, source, answer),
                 link => OpenLinkAsync(link, (text, token) => LinkGuard.AllowedAsync(text, token), Ui.Open),
                 MarsActions.All(settings, UiText.Current.Language)[0].Instruction,
                 (text, token) => MarsSpeech.SpeakAsync(text, LanguageOf(settings), token)));
@@ -113,6 +155,9 @@ internal static class MarsSession
     private static string LanguageOf(MarsSettings settings) =>
         UiText.Languages[Enum.TryParse<AppLanguage>(settings.Language, out var chosen) ? chosen : UiText.Current.Language].Culture;
 
+    /// <summary>Text read from a picture of the screen, taken as a selection is: trimmed, and cut when it is very long.</summary>
+    internal static Selection FromScreen(string text) => SelectionGrab.Cut(text.ReplaceLineEndings("\n").Trim());
+
     private static bool Copy(string answer)
     {
         try
@@ -136,6 +181,12 @@ internal static class MarsSession
         if (await guard(link, CancellationToken.None) is not { } address || !ShortcutPolicy.Allowed(address.AbsoluteUri)) return false;
         open(address.AbsoluteUri);
         return true;
+    }
+
+    private static Point Cursor()
+    {
+        GetCursorPos(out var at);
+        return new(at.X, at.Y);
     }
 
     private static string TitleOf(nint window)

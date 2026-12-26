@@ -263,5 +263,10 @@
     "tr": "Sohbet",
     "en": "Chat",
     "ar": "دردشة"
+  },
+  "MarsMessage": {
+    "tr": "İletiniz",
+    "en": "Your message",
+    "ar": "رسالتك"
   }
 }

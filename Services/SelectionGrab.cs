@@ -152,7 +152,7 @@ internal static class SelectionGrab
         finally { _busy = false; }
     }
 
-    private static Selection Cut(string text)
+    internal static Selection Cut(string text)
     {
         var most = AskAi.MaxContextChars;
         if (text.Length <= most) return new(SelectionStatus.Text, text);
