@@ -16,6 +16,7 @@ Quick Search answers sums, unit and currency conversions, times in other cities 
 
 - The parsers run before `CalcEngine`, which reads every `x` as a times sign.
 - A comma before exactly three digits separates thousands, any other comma is a decimal point (`1,000+1` is 1001, `1,5+1` is 2.5). Arabic and Persian digits and the Arabic decimal and thousands signs are accepted. A point is always a decimal point.
+- A word that is both a unit and a currency code ("kgs", "cup") is the unit unless a second side is written ("100 cup to usd").
 - A number alone is not a sum; it takes an operator, `%` or `sqrt`.
 - The question words are English. City names are those of the world clock; month names are English or those of the Windows region.
 - A unit without a second unit is converted to the units of the Windows region (`Services/RegionUnits.cs`), a temperature to the chosen temperature unit. A currency without a second one goes to the region's currency.

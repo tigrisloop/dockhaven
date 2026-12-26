@@ -67,6 +67,8 @@ public sealed class CurrencyQueryTests : IDisposable
     [InlineData("5 miles to km")]
     [InlineData("2+2")]
     [InlineData("open calculator")]
+    [InlineData("5 kgs")]                            // kilograms, not the som of Kyrgyzstan
+    [InlineData("1 cup")]                            // a measure, not the peso of Cuba
     public void WhatIsNoCurrencyAsksForNothing(string text)
     {
         Assert.Null(Ask(text, Rates()));

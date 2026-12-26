@@ -277,7 +277,7 @@ internal sealed class ColorsDeskWidget : DeskWidget
     }
 }
 
-/// <summary>Currency converter with European Central Bank rates.</summary>
+/// <summary>Currency converter with the shared daily rate table (<see cref="Services.DailyRates"/>).</summary>
 internal sealed class CurrencyWidget : DeskWidget
 {
     private TextBox? _amount;

@@ -91,7 +91,7 @@ internal static class DeskCatalog
             [Small, Strip], Strip, () => new EmojiWidget()),
         new("colors", DeskCategory.Tools, "Renkler", "Colors", "Ekrandan renk seçin; tıklayınca kodu kopyalanır.", "Pick colors on screen; click to copy the code.", "الألوان", "اختر لونًا من الشاشة وانقر لنسخ رمزه.",
             [Small, Strip], Small, () => new ColorsDeskWidget()),
-        new("currency", DeskCategory.Tools, "Döviz çevirici", "Currency", "Avrupa Merkez Bankası kurlarıyla çeviri.", "Conversion with European Central Bank rates.", "محوّل العملات", "تحويل العملات بأسعار البنك المركزي الأوروبي.",
+        new("currency", DeskCategory.Tools, "Döviz çevirici", "Currency", "Merkez bankalarının günlük kurlarıyla çeviri.", "Conversion with the daily rates of central banks.", "محوّل العملات", "تحويل العملات بالأسعار اليومية للبنوك المركزية.",
             [Small, Strip], Strip, () => new CurrencyWidget()),
     ];
 

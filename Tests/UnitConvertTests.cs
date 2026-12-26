@@ -65,7 +65,8 @@ public class UnitConvertTests
     public void TheAnswerSaysWhatWasConvertedAndCopiesTheNumber()
     {
         var answer = UnitConvert.Answer("5 miles to km", metric: true, fahrenheit: false)!;
-        Assert.Equal("5 mi = 8.04672 km", answer.Detail);
+        // The left-to-right mark keeps the first number beside its unit in a right-to-left interface.
+        Assert.Equal("\u200E5 mi = 8.04672 km", answer.Detail);
         Assert.Equal("8.04672", answer.Copy);
     }
 
@@ -81,9 +82,4 @@ public class UnitConvertTests
     [InlineData("5")]
     [InlineData("1.2.3 km to mi")]
     public void LeavesTheRestAlone(string text) => Assert.Null(UnitConvert.Answer(text, metric: true, fahrenheit: false));
-
-    /// <summary>The mark keeps the first number beside its unit in a right-to-left interface.</summary>
-    [Fact]
-    public void TheEquationReadsLeftToRightInAnyLanguage() =>
-        Assert.Equal("\u200E5 mi = 8.04672 km", UnitConvert.Answer("5 miles to km", metric: true, fahrenheit: false)!.Detail);
 }

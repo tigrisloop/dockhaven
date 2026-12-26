@@ -36,6 +36,9 @@ internal static class UnitConvert
         return target is null || target == source ? null : Convert(amount, source, target);
     }
 
+    /// <summary>"kgs" and "cup" are units, and also the codes of two currencies.</summary>
+    internal static bool IsUnit(string word) => Units.ContainsKey(word);
+
     private static Unit? Find(string name, bool metric, bool fahrenheit)
     {
         name = Degree.Replace(name.Trim(), "");

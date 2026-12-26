@@ -30,6 +30,8 @@ internal static class CurrencyQuery
         var number = typed.Groups["n"];
         // "usd" alone is a word; "usd to iqd" and "100 usd" are questions.
         if (named.Length != 1 || !number.Success && !linked) return null;
+        // "5 kgs" alone is a weight in the region's own units already, not money.
+        if (!linked && UnitConvert.IsUnit(named[0])) return null;
         var amount = number.Success ? double.Parse(number.Value, NumberStyles.Float, CultureInfo.InvariantCulture) : 1;
         if (Code(named[0], rates, own) is not { } from) return null;
         var to = linked ? Code(pair.Groups["to"].Value, rates, own) : region;
