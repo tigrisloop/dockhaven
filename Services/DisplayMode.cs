@@ -107,6 +107,17 @@ internal static class DisplayMode
         }
     }
 
+    /// <summary>
+    /// A guard is there, this dock's or one of a dock before it. An update must wait then: it ends every process of the install
+    /// folder, and with the guard the way back is gone.
+    /// </summary>
+    internal static bool GuardRuns(string name = GuardName)
+    {
+        if (!EventWaitHandle.TryOpenExisting(name, out var one)) return false;
+        one.Dispose();
+        return true;
+    }
+
     internal static bool IsGuard(string[] commandLine) => commandLine is [_, GuardSwitch, _, _];
 
     /// <summary>The whole life of the guard process: "Dockhaven.exe --display-guard dock's-process-id trial-id".</summary>

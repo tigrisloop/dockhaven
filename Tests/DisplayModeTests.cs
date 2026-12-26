@@ -1,3 +1,4 @@
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -13,6 +14,25 @@ namespace Dockhaven.Tests;
 public class DisplayModeTests
 {
     private const uint Restore = Apply | UseSupplied | AllowChanges | SaveToDatabase;
+    /// <summary>An update ends every process of the install folder, the guard too: it has to wait while one is there.</summary>
+    [Fact]
+    public async Task AWaitingGuardIsSeenByTheUpdate()
+    {
+        using var trial = new Trial();
+        Assert.False(GuardRuns(trial.Only));
+        var watching = Task.Run(() => trial.Watch(Long, Long));
+        Assert.True(trial.Signals.Ready.WaitOne(Long));
+        Assert.True(GuardRuns(trial.Only));
+        trial.Signals.Applied.Set();
+        trial.Signals.Keep.Set();
+        Assert.Equal(Kept, await watching);
+        Assert.False(GuardRuns(trial.Only));
+
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "Dockhaven.csproj"))) root = Path.GetDirectoryName(root)!;
+        Assert.Contains("bool CanRestart() => !DisplayMode.GuardRuns() &&", File.ReadAllText(Path.Combine(root, "App.Updates.cs")));
+    }
+
     private static readonly Layout Was = new(new byte[72], new byte[64]);
     private static readonly TimeSpan Long = TimeSpan.FromSeconds(20), Short = TimeSpan.FromMilliseconds(60);
 
