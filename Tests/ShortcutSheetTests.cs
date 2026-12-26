@@ -201,6 +201,32 @@ public class ShortcutSheetTests
         }
     });
 
+    /// <summary>The window is made as for a real opening (no app in front) but never shown.</summary>
+    [Fact]
+    public void AnOpenSheetFollowsARecordedShortcut() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
+        var preferences = TestApplication.Ensure().FeaturePreferences;
+        var before = preferences.Current;
+        var window = (ShortcutSheetWindow)typeof(ShortcutSheetWindow).GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic)!
+            .Invoke(null, [(nint?)0])!;
+        try
+        {
+            var columns = (Grid)typeof(ShortcutSheetWindow).GetField("_columns", Hidden)!.GetValue(window)!;
+            bool Lists(string keys) => Walk(columns).OfType<TextBlock>().Any(text => text.Text == keys);
+            var chord = new KeyChord(Ctrl | Alt, 0x7A /* F11 */);
+            Assert.False(Lists(chord.Display));
+            Assert.Null(preferences.Save(ShortcutActions.Assign(preferences.Current, "lock", chord)));
+            Assert.True(Lists(chord.Display));
+        }
+        finally
+        {
+            window.Close();
+            preferences.Save(before);
+            Dispatcher.CurrentDispatcher.InvokeShutdown();
+        }
+    });
+
     private static IEnumerable<DependencyObject> Walk(DependencyObject root) =>
         LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>().SelectMany(Walk).Prepend(root);
 
