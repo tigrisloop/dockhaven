@@ -266,6 +266,7 @@ public partial class App : Application
             GenieRecovery.RecoverAfterCrash();
             Services.WindowMover.Shared.RecoverAfterCrash();
             _startKey = BindStartKey();
+            StartSnippets();
             _corners = new(Dispatcher);
             _corners.Apply(FeaturePreferences.Current.ScreenCorners);
             FeaturePreferences.Changed += (_, _) => _corners.Apply(FeaturePreferences.Current.ScreenCorners);
@@ -521,6 +522,7 @@ public partial class App : Application
         Services.WindowMover.PutBackOnExit(_sessionOver || _sessionAsked);
         _sessionEnd?.Dispose();
         _startKey?.Dispose();
+        _snippets?.Dispose();
         Shortcuts?.Dispose();
         KeepAwake.Stop(notify: false);
         _sunTheme?.Dispose();

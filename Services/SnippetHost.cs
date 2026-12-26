@@ -38,6 +38,7 @@ internal sealed class SnippetHost : IDisposable
     private volatile SnippetUndo? _undo;
     private int _turn;
     private bool _holdingZ; // the hook thread's
+    private bool _disposed;
 
     // The working thread's; the lock covers the moment after a restart, when the old thread may still be finishing.
     private readonly StringBuilder _typed = new();
@@ -64,6 +65,7 @@ internal sealed class SnippetHost : IDisposable
     /// <summary>Call when the settings have changed.</summary>
     internal void Sync()
     {
+        if (_disposed) return; // the settings can still change while Dockhaven is closing
         var settings = _settings();
         var snippets = settings?.Enabled == true ? _store.All : [];
         if (snippets.Count == 0)
@@ -103,6 +105,7 @@ internal sealed class SnippetHost : IDisposable
 
     public void Dispose()
     {
+        _disposed = true;
         _store.Changed -= Sync;
         Stop();
     }

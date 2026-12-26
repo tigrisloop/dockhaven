@@ -99,6 +99,14 @@ public sealed class SnippetHostTests : IDisposable
         Assert.Equal(0, hooks.Installs);
     }
 
+    [Fact]
+    public void AfterItIsDisposedNothingBringsTheHookBack()
+    {
+        _host.Dispose();
+        _host.Sync();
+        Assert.False(_hooks.Has(FakeHooks.Keyboard));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(null)] // the check gives no answer
