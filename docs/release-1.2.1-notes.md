@@ -22,6 +22,11 @@ Still open from earlier releases and touching 1.2.1:
 - Smart calculator (feature 5): "-2^2" is -4, a comma before exactly three digits separates thousands, and short zone names such as IST or EST give no answer because they mean several zones.
 - Code signing (fix 6): the release workflow is ready, but you have to choose and apply (docs/CODE_SIGNING.md, six short steps). SignPath may not fit this way of building; ask the three questions there first.
 - Hot corners: a corner runs its action once until the pointer has left it. A click there no longer runs it again.
+- Mars (feature 1): picking an action sends the text at once; the ring names where it goes first. The microphone appears only after you download Local Whisper in Settings. The download addresses and checksums are pinned but were never downloaded here, and no real AI provider was asked: please try Mars once with yours.
+- Menu search (feature 2): programs that build their menus only when opened, such as Windows 11 Notepad, list only their top menus.
+- Text snippets (feature 4): with a right-to-left keyboard installed, Ctrl+Z does not bring the keyword back for a snippet that places the cursor.
+- Mouse tools (feature 16): if the dock is ended by force while the pointer is hidden, it comes back when the dock starts again, with Dockhaven Recovery, or after a sign-out.
+- Off at first: Quick Look, the wallpaper click, the mouse tools, text snippets, keeping windows inside the screen. A restored backup never switches on what listens to the keyboard or the mouse.
 
 ## What the plan leaves to you
 
