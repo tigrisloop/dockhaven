@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Security;
+using Microsoft.Win32.SafeHandles;
 using Dockhaven.Models;
 
 namespace Dockhaven.Services;
@@ -9,11 +10,14 @@ namespace Dockhaven.Services;
 /// <summary>
 /// Dockhaven's own list of file and folder names with their dates, never contents: for what Windows has not indexed. Off until
 /// the person turns it on. While on, one low-priority thread reads it from its file (so search works at start), reads the user
-/// folder and the fixed drives again in the background and keeps the file. While off there is no thread and nothing in memory.
+/// folder and the disks inside the PC again in the background and keeps the file. While off there is no thread and nothing in memory.
 /// The names are private: the file stays in the data folder, out of every backup, and nothing of it goes into a log.
 /// </summary>
-internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameIndex.Root>>? roots = null, Func<bool>? hold = null, TimeSpan? firstScan = null)
+internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameIndex.Root>>? roots = null, Func<bool>? hold = null, TimeSpan? firstScan = null,
+    Func<string, long?>? freeBytes = null)
 {
+    private const string FileName = "file-name-index.bin";
+    private const long Spare = 1L << 30;   // left free on the drive
     private const int MaxNames = 2_000_000, MaxGiven = 50;
     private const uint Magic = 0x494E4844;   // "DHNI"
     private const int Version = 1;
@@ -30,7 +34,7 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
     private readonly record struct Item(string Name, long Written);
 
     /// <summary>The one of the dock. Making it reads nothing and starts nothing.</summary>
-    internal static FileNameIndex Shared { get; } = new(Path.Combine(DataFolder.Root, "file-name-index.bin"));
+    internal static FileNameIndex Shared { get; } = new(Path.Combine(DataFolder.Root, FileName));
 
     /// <summary>One time the index is on: its thread and what that thread alone uses.</summary>
     private sealed class Run
@@ -48,6 +52,7 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
     private readonly Func<IReadOnlyList<Root>> _roots = roots ?? (() => PcRoots(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), FixedDrives()));
     private readonly Func<bool> _hold = hold ?? (() => SessionPause.Paused || FullScreen.AppInFront());
     private readonly TimeSpan _firstScan = firstScan ?? TimeSpan.FromSeconds(60);
+    private readonly Func<string, long?> _free = freeBytes ?? FreeBytes;
     private readonly object _gate = new(), _file = new();
     private Run? _run;
     // Guarded by _gate.
@@ -107,7 +112,23 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
     internal bool Delete()
     {
         Stop();
+        return DeleteFile();
+    }
+
+    /// <summary>
+    /// Removes the saved list and leaves the index as it is: the next reading writes it anew. False when it could not be removed.
+    /// </summary>
+    internal bool DeleteFile()
+    {
         lock (_file) return Remove(file) & Remove(file + ".tmp");
+    }
+
+    /// <summary>The saved list in a data folder, for the uninstaller: it is made again at any time.</summary>
+    internal static void RemoveList(string folder)
+    {
+        var list = Path.Combine(folder, FileName);
+        Remove(list);
+        Remove(list + ".tmp");
     }
 
     /// <summary>What Settings shows. While off, the head of the file says how many names it holds and when they were read.</summary>
@@ -165,6 +186,29 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
     }
 
     /// <summary>
+    /// The bus types of a disk inside the PC (STORAGE_BUS_TYPE): SCSI, ATA, RAID, SAS, SATA, virtual disks, Storage Spaces, NVMe.
+    /// USB, 1394, SD and MMC disks are plugged in; iSCSI is a network; no answer is a cloud or network mount.
+    /// </summary>
+    internal static bool InsideThePc(int? bus) => bus is 1 or 3 or 8 or 10 or 11 or 14 or 15 or 16 or 17;
+
+    /// <summary>A watcher on a plugged-in disk would keep it from being safely removed, and reading a mount costs network traffic.</summary>
+    internal static IEnumerable<string> InsideDrives(IEnumerable<string> drives, Func<string, int?> busType) =>
+        drives.Where(drive => InsideThePc(busType(drive)));
+
+    /// <summary>What Windows says the disk behind a drive ("C:\\") is connected by; null when it does not say.</summary>
+    internal static int? BusType(string drive)
+    {
+        // No access right asked for: this is enough to ask a volume what it is, and needs no administrator.
+        using var volume = CreateFile(@"\\.\" + drive.TrimEnd('\\'), 0, 3 /* share read, write */, 0,
+            3 /* OPEN_EXISTING */, 0, 0);
+        if (volume.IsInvalid) return null;
+        var question = new int[3];          // StorageDeviceProperty, PropertyStandardQuery
+        var reply = new byte[1024];         // STORAGE_DEVICE_DESCRIPTOR: BusType is at 28
+        return DeviceIoControl(volume, 0x002D1400 /* IOCTL_STORAGE_QUERY_PROPERTY */, question, 12, reply, reply.Length, out var given, 0)
+            && given >= 32 ? BitConverter.ToInt32(reply, 28) : null;
+    }
+
+    /// <summary>
     /// The user folder without AppData, and every fixed drive without the system folders and without the folder that holds
     /// everybody's user folders (the own one is a root of its own).
     /// </summary>
@@ -176,7 +220,10 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
             .. drives.Select(drive => new Root(drive, [.. SystemFolders.Select(name => Path.Join(drive, name)), people]))];
     }
 
-    private static IEnumerable<string> FixedDrives()
+    private static IEnumerable<string> FixedDrives() => InsideDrives(SaidToBeFixed(), BusType);
+
+    /// <summary>Also most USB disks and some cloud mounts say so.</summary>
+    private static IEnumerable<string> SaidToBeFixed()
     {
         foreach (var drive in DriveInfo.GetDrives())
         {
@@ -289,7 +336,7 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
             item = new(entry.Name, entry.LastWriteTimeUtc.Ticks);
             // A folder that was moved here raises one event for all that is in it.
             var names = 0;
-            if (entry is DirectoryInfo && !IsLink(entry)) Walk(run, [path], under, ref names);
+            if (entry is DirectoryInfo && !IsLink(entry)) Walk(run, [path], under, ref names, []);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException or ArgumentException) { return; }
         lock (_gate)
@@ -345,6 +392,7 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
     {
         lock (_file)
         {
+            Remove(file + ".tmp");   // left by a program that ended while it saved: it holds every name
             BinaryReader reader;
             try { reader = Open(); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return; }   // none yet, or in use
@@ -397,12 +445,18 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
         var names = 0;
         run.Roots = _roots();
         Watch(run);
+        // The names held now are used again, so a second list does not hold a second string for each. This thread alone changes
+        // the lists, so they are read here without the gate.
+        Dictionary<string, List<Item>> held;
+        lock (_gate) held = _folders;
+        var seen = new HashSet<string>(held.Values.SelectMany(items => items).Select(item => item.Name));
+        var excluded = run.Excluded;
         SetThreadPriority(GetCurrentThread(), 0x00010000 /* THREAD_MODE_BACKGROUND_BEGIN */);
         try
         {
-            Walk(run, run.Roots.Select(root => root.Folder), found, ref names);
+            Walk(run, run.Roots.Select(root => root.Folder), found, ref names, seen);
             var when = DateTime.UtcNow;
-            Save(run, found, names, when);
+            Save(run, excluded, found, names, when);
             lock (_gate)
             {
                 run.Cancel.Token.ThrowIfCancellationRequested();
@@ -414,10 +468,9 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
     }
 
     /// <summary>Reads the folders and everything under them that is not skipped into <paramref name="into"/>.</summary>
-    private void Walk(Run run, IEnumerable<string> from, Dictionary<string, List<Item>> into, ref int names)
+    private void Walk(Run run, IEnumerable<string> from, Dictionary<string, List<Item>> into, ref int names, HashSet<string> seen)
     {
         var waiting = new Stack<string>(from.Where(folder => !run.Excluded.Excludes(folder)));
-        var seen = new HashSet<string>();
         for (var read = 0; waiting.TryPop(out var folder) && names < MaxNames; read++)
         {
             run.Cancel.Token.ThrowIfCancellationRequested();
@@ -442,6 +495,7 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
             }
             // A folder or a whole drive that went away, or one that may not be read: what was listed stays.
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException or ArgumentException) { }
+            items.TrimExcess();
             into[folder] = items;
             names += items.Count;
         }
@@ -461,20 +515,39 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
         || run.Excluded.Excludes(folder.FullName);
 
     /// <summary>A junction or a symbolic link is listed but not followed: it can lead in a circle or to a server. A cloud folder is no link.</summary>
-    private static bool IsLink(FileSystemInfo folder)
+    internal static bool IsLink(FileSystemInfo folder)
     {
         try { return (folder.Attributes & FileAttributes.ReparsePoint) != 0 && folder.LinkTarget is not null; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return true; }
     }
 
-    /// <summary>Writes beside the file and moves over it, so a full disk or a sudden end leaves the old one whole.</summary>
-    private void Save(Run run, Dictionary<string, List<Item>> folders, int names, DateTime scanned)
+    /// <summary>A list is written only when the drive keeps 1 GB free, or three times the old list when that is more.</summary>
+    internal static bool RoomFor(long free, long oldBytes) => free >= Math.Max(Spare, 3 * oldBytes);
+
+    private static long? FreeBytes(string path)
+    {
+        try { return new DriveInfo(Path.GetPathRoot(path)!).AvailableFreeSpace; }
+        // A share has no drive to ask: the save then finds out itself.
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return null; }
+    }
+
+    /// <summary>
+    /// Writes beside the file and moves over it, so a full disk or a sudden end leaves the old one whole. A list read while
+    /// other folders were excluded than now is not written: a reading follows.
+    /// </summary>
+    private void Save(Run run, FileSearchSettings excluded, Dictionary<string, List<Item>> folders, int names, DateTime scanned)
     {
         lock (_file)
         {
             var temporary = file + ".tmp";
             try
             {
+                var old = new FileInfo(file);
+                if (_free(file) is { } free && !RoomFor(free, old.Exists ? old.Length : 0))
+                {
+                    AppLog.Write("The file name index was not saved: too little free space.");
+                    return;
+                }
                 Directory.CreateDirectory(Path.GetDirectoryName(file)!);
                 using (var writer = new BinaryWriter(new FileStream(temporary, FileMode.Create, FileAccess.Write)))
                 {
@@ -486,6 +559,7 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
                     foreach (var (folder, items) in folders)
                     {
                         run.Cancel.Token.ThrowIfCancellationRequested();
+                        if (excluded != run.Excluded) break;    // not kept: Settings waits for the file, so stop here
                         writer.Write(folder);
                         writer.Write(items.Count);
                         foreach (var item in items)
@@ -496,7 +570,8 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
                     }
                 }
                 run.Cancel.Token.ThrowIfCancellationRequested();
-                File.Move(temporary, file, true);
+                if (excluded != run.Excluded) Remove(temporary);
+                else File.Move(temporary, file, true);
             }
             catch (OperationCanceledException) { Remove(temporary); throw; }
             // The search goes on from memory. The message would hold the path.
@@ -515,6 +590,11 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
     }
 
+    [DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = CharSet.Unicode)]
+    private static extern SafeFileHandle CreateFile(string name, uint access, uint share, nint security, uint creation, uint flags, nint template);
+    [DllImport("kernel32.dll")]
+    private static extern bool DeviceIoControl(SafeFileHandle device, uint code, int[] input, int inputBytes, byte[] output, int outputBytes,
+        out int given, nint overlapped);
     [DllImport("kernel32.dll")] private static extern nint GetCurrentThread();
     [DllImport("kernel32.dll")] private static extern bool SetThreadPriority(nint thread, int priority);
 }
@@ -523,6 +603,8 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
 internal sealed class FileNameSource(Func<FileNameIndex?> index, FileSearchSettings settings,
     Func<IReadOnlyDictionary<string, double>>? scores = null) : IQuickSource
 {
+    public bool Files => true;
+
     public IReadOnlyList<QuickResult> Find(string query, CancellationToken cancel) =>
         index() is { } names ? WindowsSearchSource.Rows(names.Search(query, settings, cancel), query, settings, scores) : [];
 }

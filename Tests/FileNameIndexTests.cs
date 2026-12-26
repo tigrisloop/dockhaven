@@ -41,6 +41,13 @@ internal sealed class NameIndexFixture : IDisposable
         return index;
     }
 
+    /// <summary>One a test made itself: stopped with the others.</summary>
+    internal FileNameIndex Track(FileNameIndex index)
+    {
+        _made.Add(index);
+        return index;
+    }
+
     /// <summary>Started and through its first scan.</summary>
     internal FileNameIndex Scanned(params string[] excluded)
     {
@@ -322,9 +329,12 @@ public class FileNameIndexFileTests : IDisposable
         var index = _pc.Scanned();
         var thread = index.Thread;
 
+        var before = index.Read().ScannedUtc;
         index.Start([Path.Combine(_pc.Files, "private")]);
-        NameIndexFixture.Until(() => !File.ReadAllText(_pc.Saved).Contains("qzx-private", StringComparison.Ordinal));
+        // Not by reading the file while it is waited for: an open file cannot be moved over, and the save would fail.
+        NameIndexFixture.Until(() => index.Read() is { Scanning: false } now && now.ScannedUtc != before);
 
+        Assert.DoesNotContain("qzx-private", File.ReadAllText(_pc.Saved), StringComparison.Ordinal);
         Assert.Same(thread, index.Thread);
     }
 }
@@ -408,6 +418,143 @@ public class FileNameIndexWatchTests : IDisposable
         _ = NameIndexFixture.Names(index, "qzx");
         index.Stop();
         Assert.True(thread.Join(5000));
+    }
+}
+
+/// <summary>Which drives are read, what is left on disk, and what is held in memory.</summary>
+[Collection(Timed.Name)]
+public class FileNameIndexCareTests : IDisposable
+{
+    private readonly NameIndexFixture _pc = new();
+    public void Dispose() => _pc.Dispose();
+
+    private FileNameIndex Index(Func<bool>? hold = null, long? free = null) =>
+        _pc.Track(new FileNameIndex(_pc.Saved, () => [new(_pc.Files, [])], hold ?? (() => false), TimeSpan.Zero, _ => free));
+
+    private static void Read(FileNameIndex index) => NameIndexFixture.Until(() => index.Read() is { ScannedUtc: not null, Scanning: false });
+
+    /// <summary>The bus types of Windows (STORAGE_BUS_TYPE): an external disk, a card and a network disk are not of this PC.</summary>
+    [Theory]
+    [InlineData(1, true)]   // SCSI
+    [InlineData(3, true)]   // ATA
+    [InlineData(8, true)]   // RAID
+    [InlineData(10, true)]  // SAS
+    [InlineData(11, true)]  // SATA
+    [InlineData(14, true)]  // virtual
+    [InlineData(15, true)]  // virtual, in a file
+    [InlineData(16, true)]  // Storage Spaces
+    [InlineData(17, true)]  // NVMe
+    [InlineData(0, false)]  // unknown
+    [InlineData(4, false)]  // 1394
+    [InlineData(7, false)]  // USB
+    [InlineData(9, false)]  // iSCSI
+    [InlineData(12, false)] // SD
+    [InlineData(13, false)] // MMC
+    [InlineData(null, false)]   // no answer: a cloud or network mount
+    public void OnlyADiskInsideThePcIsRead(int? bus, bool read) => Assert.Equal(read, FileNameIndex.InsideThePc(bus));
+
+    [Fact]
+    public void TheDrivesAreAskedOneByOne() => Assert.Equal([@"C:\", @"F:\"],
+        FileNameIndex.InsideDrives([@"C:\", @"E:\", @"F:\", @"G:\"], drive => drive[0] switch { 'C' => 17, 'E' => 7, 'F' => 11, _ => null }));
+
+    /// <summary>Read only: the volume is opened with no access right and asked what it is.</summary>
+    [Fact]
+    public void TheSystemDriveSaysItsBus() => Assert.NotNull(FileNameIndex.BusType(Path.GetPathRoot(Environment.SystemDirectory)!));
+
+    [Theory]
+    [InlineData(1L << 30, 0, true)]
+    [InlineData((1L << 30) - 1, 0, false)]
+    [InlineData(1L << 30, 400L << 20, false)]           // three times a large old file is more than 1 GB
+    [InlineData(1200L << 20, 400L << 20, true)]
+    public void AListIsSavedOnlyWithRoomToSpare(long free, long old, bool room) => Assert.Equal(room, FileNameIndex.RoomFor(free, old));
+
+    [Fact]
+    public void OnAFullDriveNothingIsWrittenAndTheSearchGoesOn()
+    {
+        _pc.File("qzx.txt");
+        var index = Index(free: 40L << 20);
+        index.Start([]);
+        Read(index);
+
+        Assert.False(File.Exists(_pc.Saved));
+        Assert.False(File.Exists(_pc.Saved + ".tmp"));
+        Assert.Equal(["qzx.txt"], NameIndexFixture.Names(index, "qzx"));
+    }
+
+    /// <summary>A program that ended while it saved leaves its copy behind: every name is in it.</summary>
+    [Fact]
+    public void AHalfWrittenCopyIsRemovedAtStart()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(_pc.Saved)!);
+        File.WriteAllText(_pc.Saved + ".tmp", "qzx-private");
+        var index = Index(hold: () => true);           // nothing is read, so nothing is saved over it
+        index.Start([]);
+
+        NameIndexFixture.Until(() => !File.Exists(_pc.Saved + ".tmp"));
+    }
+
+    /// <summary>A folder excluded while a reading runs: what that reading already listed of it never reaches the disk.</summary>
+    [Fact]
+    public void AReadingMadeWithAnOlderListIsNotSaved()
+    {
+        _pc.File(@"qzx-secret\a.txt");
+        for (var i = 0; i < 70; i++) _pc.Folder("plain" + i);    // the reading looks up again after 64 folders
+        using var half = new ManualResetEventSlim();
+        using var next = new ManualResetEventSlim();
+        using var go = new ManualResetEventSlim();
+        using var end = new ManualResetEventSlim();
+        var looks = 0;
+        var index = Index(hold: () =>
+        {
+            switch (++looks)
+            {
+                case 2: half.Set(); go.Wait(5000); break;      // in the middle of the first reading
+                case 3: next.Set(); end.Wait(5000); break;     // at the start of the one after it
+            }
+            return false;
+        });
+        index.Start([]);
+        Assert.True(half.Wait(5000));
+
+        index.Start([Path.Combine(_pc.Files, "qzx-secret")]);
+        go.Set();
+        Assert.True(next.Wait(5000));
+
+        Assert.False(File.Exists(_pc.Saved));
+        end.Set();
+        NameIndexFixture.Until(() => File.Exists(_pc.Saved) && !File.Exists(_pc.Saved + ".tmp"));
+        index.Stop();
+        Assert.DoesNotContain("qzx-secret", File.ReadAllText(_pc.Saved), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void UninstallingTakesTheListAndNothingElse()
+    {
+        var folder = Path.GetDirectoryName(_pc.Saved)!;
+        foreach (var name in new[] { "file-name-index.bin", "file-name-index.bin.tmp", "settings.json" }) File.WriteAllText(Path.Combine(folder, name), "x");
+
+        FileNameIndex.RemoveList(folder);
+
+        Assert.Equal(["settings.json"], Directory.GetFiles(folder).Select(Path.GetFileName));
+    }
+
+    /// <summary>A second reading takes over the names it already holds, and no list keeps room it does not use.</summary>
+    [Fact]
+    public void ASecondReadingHoldsNoSecondCopyOfTheNames()
+    {
+        for (var i = 0; i < 5; i++) _pc.File($@"work\qzx {i}.txt");
+        var index = _pc.Scanned();
+        System.Collections.IList List() => (System.Collections.IList)((System.Collections.IDictionary)
+            QuickSearchHarness.Field<object>(index, "_folders"))[Path.Combine(_pc.Files, "work")]!;
+        string Name() => List().Cast<object>().Select(item => (string)item.GetType().GetProperty("Name")!.GetValue(item)!).First(n => n == "qzx 0.txt");
+        var first = Name();
+        var held = List();
+
+        index.Start([Path.Combine(_pc.Files, "other")]);       // reads everything again
+        NameIndexFixture.Until(() => !ReferenceEquals(held, List()));
+
+        Assert.Same(first, Name());
+        Assert.Equal(5, List().GetType().GetProperty("Capacity")!.GetValue(List()));
     }
 }
 
@@ -539,6 +686,31 @@ public class FileNameIndexPanelTests
         Assert.Null(index.Thread);
         Assert.False(delete.IsEnabled);
         Assert.Equal(UiText.Get("FileSearchOwnNone"), state.Text);
+    });
+
+    /// <summary>The saved list holds the names of the folder that is excluded now, and a later save can fail: it goes at once.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ExcludingAFolderRemovesTheSavedList(bool on) => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        using var pc = new NameIndexFixture();
+        pc.File(@"private\qzx-private.txt");
+        var index = pc.Scanned();
+        if (!on) index.Stop();
+        Assert.True(File.Exists(pc.Saved));
+        var saved = new FileSearchSettings { OwnIndex = on };
+        var panel = new StackPanel();
+        SettingsWindow.FileSearchControls(panel, () => saved, change => saved = change(saved),
+            () => Path.Combine(pc.Files, "private"), () => { }, index);
+        var add = Descendants(panel).OfType<Button>().Single(b => Equals(b.Content, UiText.Get("FileSearchAddFolder")));
+
+        add.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+
+        Assert.Single(saved.ExcludedFolders);
+        Assert.False(File.Exists(pc.Saved));
+        Assert.Equal(on, index.Thread is not null);             // the switch stays
     });
 
     private static IEnumerable<System.Windows.DependencyObject> Descendants(System.Windows.DependencyObject root) =>

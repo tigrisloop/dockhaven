@@ -238,39 +238,39 @@ internal sealed record IndexOffResult() : QuickResult("indexoff", "");
 
 /// <summary>Files of the Windows index, by name or (<paramref name="contents"/>) by what is in them.</summary>
 internal sealed class WindowsSearchSource(Func<WindowsSearchIndex?> index, FileSearchSettings settings, bool contents,
-    Func<IReadOnlyDictionary<string, double>>? scores = null) : IQuickSource
+    Func<IReadOnlyDictionary<string, double>>? scores = null, TimeSpan? patience = null) : IQuickSource
 {
     /// <summary>A provider that hangs must not hold Enter back for ever.</summary>
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(3);
+
+    public bool Files => true;
 
     public IReadOnlyList<QuickResult> Find(string query, CancellationToken cancel)
     {
         if (settings.Off || index() is not { } windows) return [];
         var (names, text) = windows.Ask(query, settings.ExcludedFolders, cancel);
         var asked = contents ? text : names;
-        try
-        {
-            if (!asked.Wait(Patience, cancel)) return [];
-        }
+        bool answered;
+        try { answered = asked.Wait(patience ?? Patience, cancel); }
         catch (OperationCanceledException) { return []; }
-        if (asked.Result is not { } paths) return contents ? [] : [new IndexOffResult()];
+        // Too slow is said like off: files are missing either way.
+        if (!answered || asked.Result is not { } paths) return contents ? [] : [new IndexOffResult()];
         return Rows(paths, contents ? null : query, settings, scores);
     }
 
     /// <summary>
     /// The rows of the paths a file index answered, without the excluded folders. With <paramref name="byName"/>, the typed text:
-    /// a name that starts with it first, then the most used, else in the order they came.
+    /// links to apps first, then a name that starts with it, then the most used, else in the order they came. Without it they
+    /// are content matches.
     /// </summary>
     internal static IReadOnlyList<QuickResult> Rows(IReadOnlyList<string> paths, string? byName, FileSearchSettings settings,
         Func<IReadOnlyDictionary<string, double>>? scores)
     {
-        var found = paths.Where(path => !settings.Excludes(path)).Select(path => new SearchWidget.Entry(Path.GetFileName(path), path, false));
-        if (byName is not null)
-        {
-            var compare = CultureInfo.CurrentCulture.CompareInfo;
-            found = found.OrderBy(f => QuickSearchActions.NameRank(f.Name, byName, compare))
-                .ThenByDescending(f => scores?.Invoke().GetValueOrDefault(AppUsage.FileKey(f.Path)) ?? 0);
-        }
-        return [.. found.Take(QuickSearchEngine.MaxResults * 2).Select(f => new FileResult(f))];
+        var compare = CultureInfo.CurrentCulture.CompareInfo;
+        var found = paths.Where(path => !settings.Excludes(path)).Select(SearchWidget.Found).OfType<SearchWidget.Entry>()
+            .Select(f => byName is null ? new FileResult(f, Content: true)
+                : new FileResult(f, QuickSearchActions.NameRank(f.Name, byName, compare), scores?.Invoke().GetValueOrDefault(AppUsage.FileKey(f.Path)) ?? 0));
+        if (byName is not null) found = found.OrderBy(f => !f.File.IsApp).ThenBy(f => f.Rank).ThenByDescending(f => f.Use);
+        return [.. found.Take(QuickSearchEngine.MaxResults * 2)];
     }
 }

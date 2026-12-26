@@ -6,14 +6,31 @@
 files (the 1.2.0 folder list, `EverythingSource` for names, `WindowsSearchSource` for names and for contents, and
 `FileNameSource` for Dockhaven's own list) and window commands (which act on `QuickSearchWindow.WindowBefore`, the window
 that was in front). `QuickSearchWindow` (`Overlays.cs`) asks them on every change of the text and draws the rows. A new kind of result is a
-new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSearchWindow.RowFor`.
+new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSearchWindow.RowFor`. A source of files says so
+(`IQuickSource.Files`).
 
 - `Find` runs off the UI thread: read only what belongs to no thread, stop when the token says so, return null for "not ready".
-- Order: sum, web keyword, actions, window commands and apps by name match (actions first, shorter first, 3 and 5 at most), files, web search;
-  eight rows, one a path. `Tests/QuickSearchOrderTests.cs` holds it.
-- A key pressed before the answer is in waits for it (`Press`); Enter also waits for the slowest source unless a row was picked.
-- A file is shown in the preview first; Ctrl+Enter (or "Open" there) opens its app. An app and a folder open at once. A launch
-  goes through `FileSource.Opens`: what may not be launched offers its folder only.
+
+**The list (`QuickSearchEngine.Merge`, one pure function).** Seven places above the plain web search, one row a path.
+1. Sum, web keyword, then actions, window commands and apps by name match, the most used first, then actions first, shorter
+   first (actions and window commands 3 each at most, apps 5).
+2. Files get what is left; a link to a shown app is left out. Name matches of all sources are ranked together: links to apps
+   first, then the better match, then the more used; the sources' order only breaks what is left of a tie. A new source of
+   files gives each `FileResult` its `Rank` and `Use`, or it ranks last.
+3. Up to two of those places are for content matches (`FileResult.Content`), but never the only one a name could have; they
+   also get what names leave.
+4. A picked row never leaves the list: when others push it out it takes the last place.
+5. Keys: a key pressed before the answer is in waits for it (`Press`). Enter and Ctrl+Enter do not wait for sources of files
+   once the first row cannot change (`QuickSnapshot.TopSettled`: it is a sum, keyword, command or app, and only files are
+   still out). Else Enter waits for the slowest source unless a row was picked. Arrows pressed early wait for the whole list.
+
+`Tests/QuickSearchOrderTests.cs`, `Tests/QuickSearchPlacesTests.cs` and `Tests/QuickSearchWindowTests.cs` hold it.
+
+- A file is shown in the preview first; Ctrl+Enter (or "Open" there) opens its app, from the box and from a row that has the
+  keyboard. An app and a folder open at once. A launch goes through `FileSource.Opens`: what may not be launched offers its
+  folder only.
+- A link of a Start menu is its app, whichever source found it (`SearchWidget.Found`): no ".lnk", no uninstallers, once a name.
+- The 1.2.0 folder list does not walk into junctions or symbolic links: one could lead into an excluded folder.
 - The calculator source also converts units, currencies, city times and dates: [smart-calculator.md](smart-calculator.md).
 
 **Windows Search (`Services/WindowsSearchIndex.cs`).** ADODB through COM, provider `Search.CollatorDSO`, `SystemIndex`.
@@ -25,7 +42,7 @@ new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSea
   fail); `Excludes` filters the rest. A new source of files must call it. The list is private: never in a backup or a log.
 - A replaced query is dropped if it has not run, else stopped at its next row. The first row of a running one cannot be
   interrupted (`CommandTimeout` 5 s; the source stops waiting after 3 s).
-- When the index does not answer, the last row says so and opens Indexing Options. Neither the typed text nor a path is logged.
+- When the index does not answer, or not within those 3 s, the last row says so and opens Indexing Options. Neither the typed text nor a path is logged.
 - Tests never ask the real index: a fake `IIndexConnection`, and `QuickSearchHarness` removes the window's `_windows`.
 
 **Everything (`Services/EverythingIpc.cs`).** Its documented window messages (`everything_ipc.h`): no DLL, nothing installed.
@@ -37,20 +54,26 @@ new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSea
 - The words are `WindowsSearchIndex.Words`, each quoted: no operator, wildcard or function of its search gets through.
   Excluded folders go in as `!path:"folder\"` (30 at most); `Excludes` filters the rest.
 - The reply comes from another process: every count and offset is checked, texts over 32,768 characters and drives are dropped.
-- Its rows come before the Windows index's: name match, then use, then Everything's order. A full list of them leaves no row
-  for the Windows index's.
+- Its names are ranked with the other sources' (see The list); on a tie they come before the Windows index's.
 - A file of a share or the cloud gets a plain icon (`FilePreviewWindow.NeedsClick`): the row must not read it.
 - Tests talk to `FakeEverything` only, and `QuickSearchHarness` removes the window's `_everything`.
 
 **The own name index (`Services/FileNameIndex.cs`).** Names, folders and dates, never contents, for what Windows has not
 indexed. Off until `FileSearchSettings.OwnIndex`; `App.FileIndex.cs` calls `Follow` on every settings change.
 - One per program (`FileNameIndex.Shared`), one lowest-priority thread while on; off: no thread, no watcher, nothing in memory.
-- Roots (`PcRoots`): the user folder without AppData, and fixed drives without system folders and without the folder of all
-  user profiles. Hidden and system entries, `node_modules`, `.git`, excluded folders and links are not read into.
-- `file-name-index.bin` in the data folder: written beside and moved over after each full reading. A damaged one is removed
-  and made again. It is in no backup, and goes with "Delete index" (which also switches off) and Reset settings.
+- Roots (`PcRoots`): the user folder without AppData, always; and fixed drives without system folders and without the folder of
+  all user profiles. Hidden and system entries, `node_modules`, `.git`, excluded folders and links are not read into.
+- A fixed drive is read only when its volume says its disk is inside the PC (`BusType`, `InsideThePc`): "fixed" also covers
+  most USB disks, whose watcher would block safe removal, and some cloud mounts. No answer: not read. So is a laptop's C:
+  outside the user folder when it is SD or MMC storage.
+- `file-name-index.bin` in the data folder: written beside and moved over after each full reading, when the drive keeps 1 GB
+  free (or three times the old file). A damaged one is removed and made again, a half-written copy at start. It is in no
+  backup, and goes with "Delete index" (which also switches off), Reset settings and uninstall.
+- Excluding a folder removes the file at once, on or off: it may name what is in it. A reading made with the older list is not
+  written.
 - A full reading 60 s after start (at once with no list yet), then daily, and after a watcher lost changes (not within
   10 minutes of the last). It waits while the session is locked, the display is off or a full-screen app runs.
+  A reading uses the name strings the list already holds, so it does not hold a second copy of each.
 - Watchers follow names only; a change is applied only under a folder that is listed, so the skip rules hold for it.
 - A restore never takes `OwnIndex` from a backup. Logs name the exception kind, never its message (it can hold a path).
 - Tests give their own roots and file; `QuickSearchHarness` removes the window's `_ownIndex`.

@@ -258,6 +258,79 @@ public class QuickSearchWindowTests
         Pump(() => Titles(window).SequenceEqual(["read.txt"]));
     });
 
+    [Fact]
+    public void APickedRowStaysWhenAnotherSourceAnswersWithMore() => Run(window =>
+    {
+        using var gate = new ManualResetEventSlim();
+        var opened = Fake(window, _ => []);
+        Set(window, "_engine", new QuickSearchEngine(
+            new Source(_ => { Assert.True(gate.Wait(5000)); return [.. Enumerable.Range(0, 8).Select(i => i + ".txt")]; }),
+            new Source(_ => ["picked.txt"])));
+        Box(window).Text = "a";
+        Pump(() => Titles(window).SequenceEqual(["picked.txt"]));
+        Press(window, Key.Down);              // picks the one row there is
+
+        gate.Set();
+        Pump(() => Field<bool>(window, "_complete"));
+        Assert.Equal(["0.txt", "1.txt", "2.txt", "3.txt", "4.txt", "5.txt", "picked.txt"], Titles(window));
+        Press(window, Key.Enter);
+        Assert.Equal([@"C:\qzx-test\picked.txt"], opened);
+    });
+
+    /// <summary>Files go under apps, sums and commands: while one of those is on top, no file answer can change what Enter does.</summary>
+    [Fact]
+    public void EnterDoesNotWaitForFilesWhenTheTopRowCannotChange() => Run(window =>
+    {
+        using var gate = new ManualResetEventSlim();
+        var opened = Fake(window, _ => []);
+        var ran = new List<WindowCommandId>();
+        Set(window, "_windowCommand", new Action<WindowCommandId, nint>((id, _) => ran.Add(id)));
+        Set(window, "_engine", new QuickSearchEngine(new WindowCommandSource(), new SlowFiles(gate), new WebSource([])));
+
+        Box(window).Text = "right half";
+        Press(window, Key.Enter);             // before any row is in
+        Pump(() => ran.Count == 1);
+
+        Box(window).Text = "left half";
+        Pump(() => Field<string>(window, "_shownFor") == "left half");
+        Press(window, Key.Enter);             // and on the rows that are there
+        Assert.Equal([WindowCommandId.RightHalf, WindowCommandId.LeftHalf], ran);
+
+        Box(window).Text = "qzx nothing";     // only the web search: a file would go above it
+        Press(window, Key.Enter);
+        Pump(() => Field<string>(window, "_shownFor") == "qzx nothing");
+        Assert.Empty(opened);
+        gate.Set();
+        Pump(() => opened.Count == 1);
+    });
+
+    [Fact]
+    public void EnterStillWaitsForASlowSourceThatIsNotOfFiles() => Run(window =>
+    {
+        using var gate = new ManualResetEventSlim();
+        Fake(window, _ => []);
+        var ran = new List<WindowCommandId>();
+        Set(window, "_windowCommand", new Action<WindowCommandId, nint>((id, _) => ran.Add(id)));
+        Set(window, "_engine", new QuickSearchEngine(new WindowCommandSource(), new Source(_ => { Assert.True(gate.Wait(5000)); return []; })));
+
+        Box(window).Text = "right half";
+        Press(window, Key.Enter);
+        Pump(() => Field<string>(window, "_shownFor") == "right half");
+        Assert.Empty(ran);
+        gate.Set();
+        Pump(() => ran.Count == 1);
+    });
+
+    private sealed class SlowFiles(ManualResetEventSlim gate) : IQuickSource
+    {
+        public bool Files => true;
+        public IReadOnlyList<QuickResult> Find(string query, CancellationToken cancel)
+        {
+            gate.Wait(10000, CancellationToken.None);
+            return [];
+        }
+    }
+
     private static void PointerOver(QuickSearchWindow window, int row, Point at) =>
         typeof(QuickSearchWindow).GetMethod("PointerOver", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
             .Invoke(window, [Field<ItemsControl>(window, "_list").Items[row], at]);

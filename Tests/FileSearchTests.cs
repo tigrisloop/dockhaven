@@ -416,6 +416,57 @@ public class FileSearchOpeningTests
         finally { folder.Delete(true); }
     }
 
+    /// <summary>A row that has the keyboard itself (Tab, a screen reader) takes Ctrl+Enter as the box does.</summary>
+    [Fact]
+    public void CtrlEnterOnAFocusedRowOpensTheApp() => Run(@"C:\qzx-test\qzx.txt", (window, launched, previewed) =>
+    {
+        var row = QuickSearchHarness.Field<ItemsControl>(window, "_list").Items[0]!;
+        var view = (System.Windows.FrameworkElement)typeof(QuickSearchWindow).GetMethod("View",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(window, [row])!;
+        using var source = new System.Windows.Interop.HwndSource(new System.Windows.Interop.HwndSourceParameters("qzx") { WindowStyle = 0 });
+        bool Down(ModifierKeys modifiers)
+        {
+            QuickSearchHarness.Set(window, "_modifiers", (Func<ModifierKeys>)(() => modifiers));
+            var key = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Enter) { RoutedEvent = System.Windows.UIElement.PreviewKeyDownEvent };
+            view.RaiseEvent(key);
+            return key.Handled;
+        }
+
+        Assert.False(Down(ModifierKeys.None));           // plain Enter stays what it was
+        Assert.True(Down(ModifierKeys.Control));
+        Assert.Equal([@"C:\qzx-test\qzx.txt"], launched);
+        Assert.Empty(previewed);
+    });
+
+    /// <summary>A junction can lead into an excluded folder, and only the text of a path is compared: it is listed, not walked into.</summary>
+    [Fact]
+    public void TheUsualFoldersAreNotReadThroughAJunction()
+    {
+        var root = Directory.CreateTempSubdirectory("qzx-root-");
+        var outside = Directory.CreateTempSubdirectory("qzx-out-");
+        var link = Path.Combine(root.FullName, "qzx-link");
+        try
+        {
+            File.WriteAllText(Path.Combine(outside.FullName, "qzx-secret.txt"), "");
+            var plain = root.CreateSubdirectory("plain").FullName;
+            File.WriteAllText(Path.Combine(plain, "qzx.txt"), "");
+            using (var mklink = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.GetEnvironmentVariable("ComSpec")!,
+                $"/c mklink /J \"{link}\" \"{outside.FullName}\"") { CreateNoWindow = true, RedirectStandardOutput = true })!) mklink.WaitForExit(10000);
+            Assert.True(File.Exists(Path.Combine(link, "qzx-secret.txt")));
+
+            var found = Widgets.SearchWidget.Enumerate(root.FullName, "*", 7, CancellationToken.None).ToList();
+
+            Assert.Equal([plain, Path.Combine(plain, "qzx.txt"), link], found.Order(StringComparer.OrdinalIgnoreCase));
+            Assert.Equal([Path.Combine(plain, "qzx.txt")], Widgets.SearchWidget.Enumerate(root.FullName, "*.txt", 7, CancellationToken.None));
+        }
+        finally
+        {
+            if (Directory.Exists(link)) Directory.Delete(link);     // the junction only
+            root.Delete(true);
+            outside.Delete(true);
+        }
+    }
+
     /// <summary>Everything also lists shares and cloud folders: a row must not read them just to draw its picture.</summary>
     [Fact]
     public void AFileWhoseBytesAreElsewhereGetsAPlainPicture()

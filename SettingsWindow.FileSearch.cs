@@ -90,6 +90,9 @@ public partial class SettingsWindow
         {
             if (pickFolder() is not { } picked) return;
             save(s => (s with { ExcludedFolders = [.. s.ExcludedFolders, picked] }).Clean());
+            // The saved list may name what is in that folder, also while the index is off. After the save: a reading that runs
+            // knows the new list by now and does not write the old names back.
+            refused = !names.DeleteFile();
             Show();
         };
         remove.Click += (_, _) =>

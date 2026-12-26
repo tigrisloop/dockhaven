@@ -218,6 +218,7 @@ public sealed class QuickSearchWindow : OverlayWindow
     private Action<string> _launch = Ui.Open;
     private Action<string> _preview;            // how a file result is shown first
     private Action _indexSettings = WindowsSearchIndex.OpenSettings;
+    private Func<ModifierKeys> _modifiers = () => Keyboard.Modifiers;
     private WindowsSearchIndex? _windows;       // the Windows index, for as long as this window is open
     private EverythingIpc? _everything;         // and Everything, where it runs
     private FileNameIndex? _ownIndex;           // and Dockhaven's own list of names, when it is on
@@ -226,6 +227,8 @@ public sealed class QuickSearchWindow : OverlayWindow
     private readonly List<Key> _held = [];      // keys pressed before the rows for this text were in
     private string _shownFor = "";              // the text the rows answer
     private bool _complete = true;
+    private bool _settled;                      // the first row can no longer change
+    private IReadOnlyList<QuickResult> _results = [];
     private string? _chosenResult;
     private int _selected;
     private Point? _pointer;
@@ -375,12 +378,13 @@ public sealed class QuickSearchWindow : OverlayWindow
 
     /// <summary>
     /// Acts on the rows when they answer what is typed; else the key waits for the answer, so typing never waits for a source.
-    /// Enter also waits for the slowest source, unless the user picked a row. False when the key is not ours.
+    /// Enter also waits for the slowest source, unless the user picked a row or the first one can no longer change. False when
+    /// the key is not ours.
     /// </summary>
     private bool Press(Key key)
     {
         if (_indexing?.IsCancellationRequested == true) return true;   // closing
-        if (_held.Count == 0 && _shownFor == _box.Text.Trim() && (_complete || _rows.Count > 0 && (key is not (Key.Enter or Key.LineFeed) || _rows[_selected].Id == _chosenResult))) return Act(key);
+        if (_held.Count == 0 && _shownFor == _box.Text.Trim() && (_complete || _rows.Count > 0 && (key is not (Key.Enter or Key.LineFeed) || _rows[_selected].Id == _chosenResult || _settled && _chosenResult is null))) return Act(key);
         _held.Add(key);
         if (_debounce.IsEnabled) Query();
         return true;
@@ -421,12 +425,14 @@ public sealed class QuickSearchWindow : OverlayWindow
 
     // "async void" on purpose: a failure while the rows are built or a held key opens one reaches the app's handler.
     private async void Search(string query, CancellationToken cancel) =>
-        await (query[0] == MenuSource.Prefix ? _menus ??= new(new MenuSource(WindowBefore)) : _engine).SearchAsync(query, found => Fill(query, found), cancel);
+        await (query[0] == MenuSource.Prefix ? _menus ??= new(new MenuSource(WindowBefore)) : _engine).SearchAsync(query, found => Fill(query, found), cancel,
+            // The picked row of this same text only: one picked from older rows does not answer what is typed now.
+            () => _shownFor == query ? _results.FirstOrDefault(result => result.Id == _chosenResult) : null);
 
     private void Fill(string query, QuickSnapshot found)
     {
         _rows.Clear();
-        _rows.AddRange(found.Results.Select(RowFor));
+        _rows.AddRange((_results = found.Results).Select(RowFor));
         var lines = _rows.ToList();
         // The note sits above the web search.
         var waiting = found.Indexing ? "SearchIndexing" : !found.Complete && query[0] == MenuSource.Prefix ? "MenuSearchReading" : null;
@@ -438,11 +444,13 @@ public sealed class QuickSearchWindow : OverlayWindow
         }
         _shownFor = query;
         _complete = found.Complete;
+        _settled = found.TopSettled;
         if (found.Results.OfType<SumResult>().FirstOrDefault()?.Pending is { } pending && pending != _awaited) AskAgainAfter(_awaited = pending);
         _list.ItemsSource = lines;
         Select(_chosenResult is null ? 0 : _rows.FindIndex(row => row.Id == _chosenResult));
         if (_rows.Count > 0) Reveal(_selected);   // a new answer starts at its top, or at the picked row
-        if (!found.Complete) return;
+        // Enter alone does not wait for files under a row that stays first; arrows move in the whole list.
+        if (!found.Complete && !(_settled && _chosenResult is null && _held is [Key.Enter or Key.LineFeed, ..])) return;
         var keys = _held.ToArray();
         _held.Clear();
         foreach (var key in keys)
@@ -647,6 +655,13 @@ public sealed class QuickSearchWindow : OverlayWindow
         content.Children.Add(iconBox);
         var view = new Border { Child = content, Padding = new Thickness(12, 7, 12, 7), CornerRadius = new CornerRadius(10), Background = Brushes.Transparent, Cursor = Cursors.Hand };
         ScreenReader.Press(view, () => row.Name, row.Open);
+        // A row that has the keyboard itself (Tab, a screen reader) takes Ctrl+Enter as the box does.
+        view.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Enter || _modifiers() != ModifierKeys.Control || e.OriginalSource != view) return;
+            e.Handled = true;
+            if (!e.IsRepeat) (row.InApp ?? row.Open)();
+        };
         if (row.Menu.Length > 0)
         {
             var menu = new ContextMenu { PlacementTarget = view };

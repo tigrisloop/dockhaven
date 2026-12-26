@@ -201,6 +201,8 @@ internal sealed class EverythingSource(Func<EverythingIpc?> everything, FileSear
     /// <summary>An Everything that hangs must not hold Enter back for long.</summary>
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(1);
 
+    public bool Files => true;
+
     public IReadOnlyList<QuickResult> Find(string query, CancellationToken cancel)
     {
         if (settings.EverythingOff || everything() is not { } ipc) return [];

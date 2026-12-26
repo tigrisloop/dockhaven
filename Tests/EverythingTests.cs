@@ -303,7 +303,7 @@ public class EverythingIpcTests
     }
 
     [Fact]
-    public async Task ItsNamesComeFirstOnceWithoutExcludedFoldersInTheOrderOfTheName()
+    public async Task ItsNamesRankWithTheOthersOnceWithoutExcludedFolders()
     {
         var settings = new FileSearchSettings { ExcludedFolders = [@"C:\qzx\private"] };
         using var everything = new FakeEverything(_ => EverythingReplyTests.List(
@@ -315,7 +315,8 @@ public class EverythingIpcTests
         await new QuickSearchEngine(new EverythingSource(() => ipc, settings), new WindowsSearchSource(() => windows, settings, contents: false))
             .SearchAsync("qzx", snapshot => found = snapshot, CancellationToken.None);
 
-        Assert.Equal([@"file:C:\qzx\qzx note.txt", @"file:C:\qzx\old qzx.txt", @"file:C:\qzx\qzx index.txt"], found!.Results.Select(r => r.Id));
+        // Names that start with the typed text before the one that holds it, whichever found them; on a tie Everything's first.
+        Assert.Equal([@"file:C:\qzx\qzx note.txt", @"file:C:\qzx\qzx index.txt", @"file:C:\qzx\old qzx.txt"], found!.Results.Select(r => r.Id));
     }
 
     /// <summary>The window asks Everything next to its other sources, and ends the client with itself.</summary>
