@@ -1,9 +1,0 @@
-AiTitle
-AiPreview
-AiOn
-AiProviderKey
-AiProviderLocal
-AiKeyHost
-AiDestination
-AiPassword
-AiNoText
