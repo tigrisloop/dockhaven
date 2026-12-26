@@ -55,8 +55,15 @@ internal sealed class SnippetStore(string? path = null)
         }
         return (all, skipped);
 
-        static string? Text(JsonElement entry, string name) => entry.ValueKind == JsonValueKind.Object
-            && entry.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        static string? Text(JsonElement entry, string name)
+        {
+            try
+            {
+                return entry.ValueKind == JsonValueKind.Object && entry.TryGetProperty(name, out var value)
+                    && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+            }
+            catch (InvalidOperationException) { return null; } // half of a surrogate pair: valid JSON, but no string
+        }
     }
 
     /// <summary>False when the file could not be written; the list in use then stays as it was.</summary>

@@ -47,6 +47,18 @@ public sealed class SnippetStoreTests : IDisposable
         Assert.True(File.Exists(path + ".bad"));
     }
 
+    // Half of a surrogate pair is valid JSON but no string: reading it throws.
+    [Theory]
+    [InlineData("""{"keyword":";bad","text":"\uD800"}""")]
+    [InlineData("""{"keyword":";\uDC00","text":"a"}""")]
+    [InlineData("""{"\uD800":1,"keyword":";bad"}""")]
+    public void AnEntryWithBrokenTextIsSkipped(string entry)
+    {
+        var file = Write("snippets.json", $$"""[{{entry}},{"keyword":";ok","text":"yes"}]""");
+        Assert.Equal([new(";ok", "yes")], new SnippetStore(file).All);
+        Assert.Equal((1, 1), new SnippetStore(At("other.json")).Import(file));
+    }
+
     [Fact]
     public void ImportAddsWhatIsNewAndCountsTheRest()
     {
