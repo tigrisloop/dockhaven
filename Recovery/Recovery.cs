@@ -147,9 +147,22 @@ internal static class Recovery
         File.Delete(journal);
     }
 
-    // The taskbar first: it must come back whatever another program's window does.
+    // The mouse tools hide or enlarge the pointer for every program; Services/CursorControl.cs leaves this note before it does.
+    const string PointerNote = "pointer-changed.txt";
+    static Func<bool> ReloadPointer = ReloadSystemPointer; // a test puts its own here
+    static bool ReloadSystemPointer() { return SystemParametersInfo(0x0057, 0, IntPtr.Zero, 0); } // SPI_SETCURSORS
+    static void RestorePointer(string note)
+    {
+        try { if (File.Exists(note) && ReloadPointer()) File.Delete(note); }
+        catch (IOException) { } // the taskbar is still to be restored
+        catch (UnauthorizedAccessException) { }
+    }
+    [DllImport("user32", EntryPoint = "SystemParametersInfoW")] static extern bool SystemParametersInfo(uint action, uint parameter, IntPtr value, uint flags);
+
+    // The pointer first, it costs nothing. Then the taskbar: it must come back whatever another program's window does.
     static void RestoreDesktop()
     {
+        RestorePointer(Path.Combine(DataDir, PointerNote));
         try { RestoreTaskbar(); }
         finally { RestoreWindows(Path.Combine(DataDir, "window-places.txt")); }
     }
