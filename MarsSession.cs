@@ -130,7 +130,7 @@ internal static class MarsSession
             var box = new MarsBoxView(new MarsBox(settings, action.Title, read.Text, read.Clipped, isPrivate,
                 (prompt, onText, token) => AskAiClient.StreamAsync(settings, prompt, onText, token),
                 Copy,
-                source == 0 ? null : answer => ReplaceAsync(app, source, answer),
+                source == 0 ? null : answer => ReplaceAsync(app, source, read.Text, answer),
                 link => OpenLinkAsync(link, (text, token) => LinkGuard.AllowedAsync(text, token), Ui.Open),
                 MarsActions.All(settings, UiText.Current.Language)[0].Instruction,
                 (text, token) => MarsSpeech.SpeakAsync(text, LanguageOf(settings), token), Ear()));
@@ -164,7 +164,7 @@ internal static class MarsSession
         UiText.Languages[Enum.TryParse<AppLanguage>(settings.Language, out var chosen) ? chosen : UiText.Current.Language].Culture;
 
     /// <summary>Text read from a picture of the screen, taken as a selection is: trimmed, and cut when it is very long.</summary>
-    internal static Selection FromScreen(string text) => SelectionGrab.Cut(text.ReplaceLineEndings("\n").Trim());
+    internal static Selection FromScreen(string text) => SelectionGrab.Cut(text.Trim());
 
     private static bool Copy(string answer)
     {
@@ -176,11 +176,11 @@ internal static class MarsSession
         catch (ExternalException) { return false; }
     }
 
-    private static async Task<bool> ReplaceAsync(App app, nint source, string answer)
+    private static async Task<bool> ReplaceAsync(App app, nint source, string read, string answer)
     {
         using var desk = new WindowsSelectionDesk();
         var key = ShortcutActions.ChordOf(app.FeaturePreferences.Current, ShortcutActions.ById("marsreplace")!)?.Key ?? 0;
-        return await SelectionGrab.PasteAsync(source, answer, key, desk);
+        return await SelectionGrab.PasteAsync(source, answer, key, desk, read);
     }
 
     /// <summary>A link out of an answer: opened only as <see cref="LinkGuard"/> returned it, and only when a launch is allowed.</summary>

@@ -12,7 +12,9 @@ Each window is a thin host around a view (`MarsRingView`, `MarsBoxView`, `MarsCh
 - `AskAiClient.ModelsAsync(settings, token)` fills the model list.
 - `await LinkGuard.AllowedAsync(link, token)` before a link is opened or previewed; open the returned address, through `ShortcutPolicy.Allowed`.
 
-- `await SelectionGrab.PasteAsync(window, answer, virtualKey, desk)` for "Replace selection"; false when nothing was pasted.
+- `await SelectionGrab.PasteAsync(window, answer, virtualKey, desk, readText)` for "Replace selection"; false when nothing was pasted, also when another text is selected there now. True only means Ctrl+V was sent: the box stays open.
+- `HeldKeys.Ignore(window, isDown)` in the constructor of every window of Mars, before its own key handlers: a key that was down when it opened does nothing until it is up.
+- `LocalWhisper.Shared.DeleteRecordings` runs when the dock starts and ends; `whisper-cli` is in `KillOnCloseJob.OfTheDock`.
 - `MarsBoxView.Message(text, readScreen, chat)` is the box for "nothing to work on"; without the two actions it only says why (password box).
 - `ScreenTextGrab.ReadRegionAsync()` gives the text of a dragged part of the screen and leaves the clipboard alone; `MarsSession.FromScreen` makes a selection of it. Then there is no window to paste into: `MarsBox.Replace` is null.
 - `await MarsSpeech.SpeakAsync(text, preferredTag, token)` returns when the text is said or stopped; the value is a UiText key or null. The language comes from Windows' language detection (`elscore.dll`), the voice from the voices Windows has.
@@ -26,6 +28,8 @@ Each window is a thin host around a view (`MarsRingView`, `MarsBoxView`, `MarsCh
 - A PC may have voices for one language only; the box then says so instead of reading with a wrong voice.
 - A box button that runs async work from a key drops its exception: a test that presses a key must check the button's state too.
 - Read the selection before any window of Mars takes the focus, and take the pointer position at the key press.
+- UI Automation returns without waiting for the hotkey's keys, so a window of Mars can open while they are still down.
+- Text from a program has bare CR or VT line ends: `AskAi.Lines` makes them "\n". A read is capped at `SelectionGrab.ReadChars`, twice the limit, so that a shortened text is still known as cut.
 - WPF ignores the Unicode embedding marks: a left-to-right mark after a closing bracket keeps "name (host)" right in an Arabic sentence.
 - `OpenClipboard` without a window makes `SetClipboardData` fail after `EmptyClipboard`, hence the message-only window.
 - Ctrl+C in a terminal with nothing selected stops the running program. A terminal inside an editor window cannot be told apart.

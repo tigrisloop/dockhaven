@@ -29,10 +29,13 @@ public static class AskAi
 
     private static bool IsThisPc(Uri uri) => uri.IsLoopback || uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>Every kind of line break as "\n": Word and Notepad give a bare CR between paragraphs, Word a VT for a manual break.</summary>
+    internal static string Lines(string text) => text.Replace('\v', '\n').ReplaceLineEndings("\n");
+
     public static string Clip(string? text, int max)
     {
         if (string.IsNullOrEmpty(text)) return "";
-        var clean = new string(text.Where(c => !char.IsControl(c) || c is '\n' or '\t').ToArray());
+        var clean = new string(Lines(text).Where(c => !char.IsControl(c) || c is '\n' or '\t').ToArray());
         return clean.Length <= max ? clean : clean[..max];
     }
 
@@ -88,6 +91,9 @@ public static class AiKeyStore
     public static string? Load(string host, string? directory = null) => Read(directory).GetValueOrDefault(host.Trim());
 
     public static void Clear(string host, string? directory = null) => Save("", host, directory);
+
+    /// <summary>The hosts a key is saved for, so that each one can be removed.</summary>
+    public static IReadOnlyList<string> Hosts(string? directory = null) => Read(directory).Keys.Order().ToList();
 
     private static Dictionary<string, string> Read(string? directory)
     {
@@ -277,7 +283,7 @@ internal static class AskAiClient
         try { (text, end) = Read(provider, JsonNode.Parse(data)); }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException) { return "AiFailed"; }
 
-        var piece = AskAi.Clip(text, int.MaxValue);
+        var piece = AskAi.Clip(text?.Replace("\r", ""), int.MaxValue); // a piece can end between a CR and its LF
         var room = AskAi.MaxAnswerChars - answer.Length;
         if (piece.Length > room) { piece = piece[..room]; end = "MarsCutOff"; }
         if (piece.Length > 0)

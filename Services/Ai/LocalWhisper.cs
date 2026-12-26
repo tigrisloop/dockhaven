@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using Microsoft.Win32.SafeHandles;
 using Windows.Media.Capture;
 using Windows.Media.MediaProperties;
 using Windows.Storage;
@@ -216,6 +217,9 @@ internal sealed class LocalWhisper
         {
             foreach (var file in Directory.GetFiles(_folder, "ggml-*.bin"))
                 if (Path.GetFileName(file) != kept.FileName) File.Delete(file);
+            // What a download that was killed left.
+            foreach (var file in Directory.GetFiles(_folder, "*.part")) File.Delete(file);
+            File.Delete(Path.Combine(_folder, "program.zip"));
             foreach (var folder in Directory.GetDirectories(_folder))
                 if (Path.GetFileName(folder) != Version) Directory.Delete(folder, true);
         }
@@ -225,6 +229,16 @@ internal sealed class LocalWhisper
     private static void Delete(string folder)
     {
         if (Directory.Exists(folder)) Directory.Delete(folder, true);
+    }
+
+    /// <summary>Anything at all is in the folder, also what a stopped download or a failed removal left: it can be removed.</summary>
+    internal bool HasFiles
+    {
+        get
+        {
+            try { return Directory.Exists(_folder) && Directory.EnumerateFiles(_folder, "*", SearchOption.AllDirectories).Any(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return true; }
+        }
     }
 
     /// <summary>Deletes the program and the model. False while a download runs, or when a file is in use.</summary>
@@ -311,11 +325,18 @@ internal sealed class LocalWhisper
         return string.Join(' ', said.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
     }
 
-    /// <summary>Recordings a crash or an exit left behind.</summary>
-    private void DeleteRecordings()
+    /// <summary>
+    /// Recordings a crash, a kill or an exit left behind. The dock calls it when it starts and when it ends, and each new
+    /// recording does; one that is still open then goes the next time.
+    /// </summary>
+    internal void DeleteRecordings()
     {
-        if (!Directory.Exists(_folder)) return;
-        foreach (var file in Directory.GetFiles(_folder, "voice-*.wav")) Forget(file);
+        try
+        {
+            if (!Directory.Exists(_folder)) return;
+            foreach (var file in Directory.GetFiles(_folder, "voice-*.wav")) Forget(file);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { AppLog.Write("Local Whisper: " + ex.GetType().Name); }
     }
 
     private static void Forget(string recording)
@@ -355,10 +376,16 @@ internal sealed class LocalWhisper
         }
     }
 
-    /// <summary>Starts the program and reads it to its end; when cancelled it is ended before this returns.</summary>
-    internal static async Task<(int Code, string Output)> RunAsync(ProcessStartInfo start, CancellationToken token)
+    /// <summary>
+    /// Starts the program and reads it to its end; when cancelled it is ended before this returns. It is in <paramref name="job"/>,
+    /// so Windows ends it too when the dock crashes or is ended.
+    /// </summary>
+    internal static Task<(int Code, string Output)> RunAsync(ProcessStartInfo start, CancellationToken token) => RunAsync(start, token, KillOnCloseJob.OfTheDock);
+
+    internal static async Task<(int Code, string Output)> RunAsync(ProcessStartInfo start, CancellationToken token, KillOnCloseJob job)
     {
         using var process = Process.Start(start) ?? throw new InvalidOperationException("The program did not start.");
+        if (!job.Add(process)) AppLog.Write("Local Whisper: the program could not be tied to Dockhaven.");
         var output = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
         var errors = process.StandardError.ReadToEndAsync(CancellationToken.None); // read, or the program waits when the pipe is full
         try { await process.WaitForExitAsync(token).ConfigureAwait(false); }
@@ -375,4 +402,52 @@ internal sealed class LocalWhisper
         await errors.ConfigureAwait(false);
         return (process.ExitCode, await output.ConfigureAwait(false));
     }
+}
+
+/// <summary>
+/// A Windows job object: every process added to it is ended when its handle closes, which Windows does when this process ends,
+/// however it ends.
+/// </summary>
+internal sealed class KillOnCloseJob : IDisposable
+{
+    private static KillOnCloseJob? _ofTheDock;
+
+    /// <summary>Held until the dock's process ends.</summary>
+    internal static KillOnCloseJob OfTheDock => _ofTheDock ??= new();
+
+    private readonly SafeFileHandle _handle;
+
+    internal KillOnCloseJob()
+    {
+        _handle = CreateJobObject(0, null);
+        var limits = new Limits { Flags = 0x2000 /* JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE */ };
+        // Without the limit the job would only group the processes: better none, so that Add says so.
+        if (!SetInformationJobObject(_handle, 9 /* JobObjectExtendedLimitInformation */, ref limits, Marshal.SizeOf<Limits>())) _handle.Dispose();
+    }
+
+    internal bool Add(Process process)
+    {
+        try { return !_handle.IsClosed && AssignProcessToJobObject(_handle, process.SafeHandle); }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException) { return false; }
+    }
+
+    public void Dispose() => _handle.Dispose();
+
+    /// <summary>JOBOBJECT_EXTENDED_LIMIT_INFORMATION; only the flags are set.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Limits
+    {
+        public long ProcessTime, JobTime;
+        public uint Flags;
+        public nuint LeastMemory, MostMemory;
+        public uint Processes;
+        public nuint Affinity;
+        public uint Priority, Scheduling;
+        public ulong Reads, Writes, Others, ReadBytes, WriteBytes, OtherBytes;
+        public nuint ProcessMemory, JobMemory, ProcessPeak, JobPeak;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern SafeFileHandle CreateJobObject(nint security, string? name);
+    [DllImport("kernel32.dll")] private static extern bool SetInformationJobObject(SafeFileHandle job, int kind, ref Limits limits, int size);
+    [DllImport("kernel32.dll")] private static extern bool AssignProcessToJobObject(SafeFileHandle job, SafeProcessHandle process);
 }

@@ -376,6 +376,66 @@ public sealed class MarsWhisperTests : IDisposable
     }
 
     [Fact]
+    public async Task ARecordingThatWasLeftIsDeletedWithoutANewOne()
+    {
+        var whisper = await Installed();
+        var left = Path.Combine(_folder, "voice-old.wav");
+        File.WriteAllText(left, "sound");
+
+        whisper.DeleteRecordings();
+
+        Assert.False(File.Exists(left));
+        Assert.NotNull(whisper.Installed); // and nothing else
+    }
+
+    /// <summary>The dock calls it when it starts (a crash or a kill left one) and when it ends.</summary>
+    [Theory]
+    [InlineData("App.xaml.cs", "_ = Task.Run(Services.Ai.LocalWhisper.Shared.DeleteRecordings);")]
+    [InlineData("App.xaml.cs", "if (Exits is not null) Services.Ai.LocalWhisper.Shared.DeleteRecordings();")]
+    public void TheDockDeletesLeftRecordingsAtItsStartAndEnd(string file, string call)
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(folder.FullName, "App.xaml.cs"))) folder = folder.Parent!;
+
+        Assert.Contains(call, File.ReadAllText(Path.Combine(folder.FullName, file)));
+    }
+
+    [Fact]
+    public async Task WhatADownloadLeftCanBeRemovedAndTheNextOneClearsIt()
+    {
+        var whisper = Whisper();
+        Assert.False(whisper.HasFiles);
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, "ggml-other.bin.part"), "half of it");
+        File.WriteAllText(Path.Combine(_folder, "program.zip"), "not unpacked");
+        Assert.True(whisper.HasFiles);
+        Assert.Null(whisper.Installed);
+
+        await whisper.InstallAsync(whisper.Offered[0]);
+
+        Assert.DoesNotContain("ggml-other.bin.part", Kept());
+        Assert.DoesNotContain("program.zip", Kept());
+        Assert.True(whisper.Remove());
+        Assert.False(whisper.HasFiles);
+    }
+
+    /// <summary>Closing the job is what Windows does when the dock's process ends, however it ends.</summary>
+    [Fact]
+    public async Task TheProgramEndsWhenTheDockDoes()
+    {
+        var job = new KillOnCloseJob();
+        var clock = Stopwatch.StartNew();
+        var running = LocalWhisper.RunAsync(Command("ping.exe", "-n", "30", "127.0.0.1"), CancellationToken.None, job);
+        await Task.Delay(300);
+        Assert.False(running.IsCompleted);
+
+        job.Dispose();
+        await running;
+
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(20), clock.Elapsed.ToString());
+    }
+
+    [Fact]
     public void TheRecordingIsWhatWhisperReads()
     {
         var profile = LocalWhisper.Profile();

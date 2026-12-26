@@ -22,6 +22,24 @@ public sealed class MarsTests : IDisposable
         Assert.Equal("", new MarsSettings("weird", "https://example.com/v1", "m").Clean().Provider);
     }
 
+    [Fact]
+    public void TheHostsWithAKeyAreListed()
+    {
+        var folder = _root.FullName;
+        Assert.Empty(AiKeyStore.Hosts(folder));
+        AiKeyStore.Save("k1", "Router.example", folder);
+        AiKeyStore.Save("k2", "api.openai.com", folder);
+
+        Assert.Equal(["api.openai.com", "router.example"], AiKeyStore.Hosts(folder));
+    }
+
+    [Fact]
+    public void LineBreaksOfTypedTextAreKept()
+    {
+        Assert.Equal("a\nb\nc\nd", Mars.Ask("Chat.", question: "a\rb\vc\r\nd").Turns[0].Text);
+        Assert.Equal("a\nb", new MarsSettings("ollama", Custom: [new("n", "a\rb")]).Clean().Custom![0].Prompt);
+    }
+
     [Theory]
     [InlineData("ollama", "", "http://localhost:11434/v1")]
     [InlineData("lmstudio", "", "http://localhost:1234/v1")]

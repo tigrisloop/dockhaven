@@ -157,7 +157,7 @@ public sealed class MarsBoxTests
     });
 
     [Fact]
-    public void ReplacingIsAnActOfItsOwnAndClosesTheBoxWhenItWorked() => Sta.Run(() =>
+    public void ReplacingIsAnActOfItsOwnAndKeepsTheAnswerToCopy() => Sta.Run(() =>
     {
         var stand = new Stand { Replaces = false };
         var view = stand.Sent();
@@ -167,9 +167,17 @@ public sealed class MarsBoxTests
         Assert.Equal(UiText.Get("MarsReplaceFailed"), view.Status.Text);
         Assert.Equal(0, stand.Closed);
 
+        // Ctrl+V was sent, but a page that cannot be typed into ignores it: the answer must not be gone with the box.
         stand.Replaces = true;
         Click(view.ReplaceButton);
-        Assert.Equal(1, stand.Closed);
+        Assert.Equal(0, stand.Closed);
+        Assert.Equal(UiText.Get("MarsPasted"), view.Status.Text);
+        Assert.Equal((true, false), (view.CopyButton.IsEnabled, view.ReplaceButton.IsEnabled)); // not a second time
+        view.Press("marsreplace");
+        Assert.Equal(2, stand.Replaced.Count);
+
+        view.SendAsync(Mars.Ask("Explain it.", "picked words")).GetAwaiter().GetResult();
+        Assert.True(view.ReplaceButton.IsEnabled); // a new answer can be pasted again
     });
 
     [Fact]

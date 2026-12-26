@@ -25,7 +25,7 @@ public sealed class MarsSettingsViewTests
             return new MarsSettingsView(() => Settings, change => { Saves++; Settings = change(Settings); }, () => null,
                 (settings, _) => { Listed.Add(settings); return Task.FromResult(Models); },
                 host => Keys.GetValueOrDefault(host),
-                (key, host) => { if (key.Length == 0) Keys.Remove(host); else Keys[host] = key; return true; });
+                (key, host) => { if (key.Length == 0) Keys.Remove(host); else Keys[host] = key; return true; }, () => Keys.Keys.Order().ToList());
         }
     }
 
@@ -115,6 +115,44 @@ public sealed class MarsSettingsViewTests
         Choose(view, "gemini");
         Assert.Equal(Services.UiText.Get("AiKeyNone"), view.KeyStatus.Text); // the other key is not this host's
     });
+
+    [Fact]
+    public void SaveKeyWithAnEmptyFieldKeepsTheSavedKey() => Sta.Run(() =>
+    {
+        var page = new Page();
+        page.Keys["api.anthropic.com"] = "secret";
+        var view = page.View();
+        Choose(view, "anthropic");
+
+        Click(view.SaveKey);
+
+        Assert.Equal("secret", page.Keys["api.anthropic.com"]);
+        Assert.Equal(Services.UiText.Get("AiKeySaved"), view.KeyStatus.Text);
+    });
+
+    [Fact]
+    public void EverySavedKeyHasAButtonThatRemovesIt() => Sta.Run(() =>
+    {
+        var page = new Page();
+        page.Keys["api.openai.com"] = "left from 1.2.0";
+        page.Keys["router.example"] = "other";
+        var view = page.View(); // Mars is off: the keys are still there
+
+        Assert.Equal(["api.openai.com", "router.example"], Hosts(view));
+
+        Click(Remove(view, "api.openai.com"));
+
+        Assert.Equal("router.example", Assert.Single(page.Keys).Key);
+        Assert.Equal(["router.example"], Hosts(view));
+        Click(Remove(view, "router.example"));
+        Assert.Equal((0, Visibility.Collapsed), (page.Keys.Count, view.SavedKeys.Visibility));
+    });
+
+    private static IEnumerable<Button> Removes(MarsSettingsView view) => view.SavedKeys.Children.OfType<StackPanel>().SelectMany(row => row.Children.OfType<Button>());
+    private static string[] Hosts(MarsSettingsView view) =>
+        view.SavedKeys.Children.OfType<StackPanel>().Select(row => row.Children.OfType<TextBlock>().Single().Text).ToArray();
+    private static Button Remove(MarsSettingsView view, string host) =>
+        Removes(view).Single(button => System.Windows.Automation.AutomationProperties.GetName(button).Contains(host));
 
     /// <summary>Otherwise a key meant for the typed service would be kept for, and later sent to, the one saved before.</summary>
     [Fact]

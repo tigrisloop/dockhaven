@@ -199,6 +199,7 @@ public partial class App : Application
                 (_, _) => Dispatcher.BeginInvoke(() => ExitDock("Dockhaven Recovery asked it to close",
                     "Dockhaven Recovery (its button, or an uninstaller, installer or script running it with --restore-taskbar)")), null, Timeout.Infinite, false);
             StartExitRecord();
+            _ = Task.Run(Services.Ai.LocalWhisper.Shared.DeleteRecordings); // a crash or a kill can leave what was said
             Prefs = Preferences.Read();
             TaskbarReplacementSession.RestoreAfterCrash();
             Services.CursorControl.RecoverAfterCrash(); // a dock that was ended may have left the pointer hidden
@@ -535,6 +536,7 @@ public partial class App : Application
         _mouseTools?.Dispose();
         _snippets?.Dispose();
         Shortcuts?.Dispose();
+        if (Exits is not null) Services.Ai.LocalWhisper.Shared.DeleteRecordings(); // the copy that ran the dock
         KeepAwake.Stop(notify: false);
         _sunTheme?.Dispose();
         _accentWatcher?.Dispose();

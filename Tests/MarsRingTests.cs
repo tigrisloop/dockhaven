@@ -91,4 +91,29 @@ public sealed class MarsRingTests
 
         Assert.Equal(["explain", "examples", "translate"], picked);
     });
+
+    /// <summary>The shortcut's own key, held a moment too long, repeats into the ring: it must not pick, so nothing is sent.</summary>
+    [Theory]
+    [InlineData(Key.Space)] // Ctrl+Alt+Space: a button would be pressed
+    [InlineData(Key.D1)]    // a recorded shortcut that ends in a digit
+    [InlineData(Key.Enter)]
+    public void AKeyThatWasDownWhenTheRingOpenedDoesNothingUntilItIsUp(Key held) => Sta.Run(() =>
+    {
+        var ring = Ring();
+        var picked = new List<string>();
+        ring.Picked += action => picked.Add(action.Id);
+        var window = new MarsRingWindow(ring, new Point(0, 0), key => key == KeyInterop.VirtualKeyFromKey(held));
+        using var keys = new KeySource();
+
+        Assert.True(keys.Down(ring.Items[0], held)); // handled: no button ever sees it
+        Assert.True(keys.Down(ring.Items[0], held));
+        Assert.Empty(picked);
+
+        keys.Up(ring.Items[0], held);
+        Assert.True(keys.Down(ring.Items[0], Key.D2)); // another key works as ever
+        Assert.Equal(["explain"], picked);
+        Assert.Equal(held == Key.D1, keys.Down(ring.Items[0], held)); // and so does this one now: the ring takes digits, a button the rest
+        Assert.Equal(held == Key.D1 ? 2 : 1, picked.Count);
+        window.Close();
+    });
 }

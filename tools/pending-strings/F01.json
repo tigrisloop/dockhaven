@@ -378,5 +378,20 @@
     "tr": "Kaldırılamadı: dosyalar kullanımda olabilir.",
     "en": "It could not be removed: its files may be in use.",
     "ar": "تعذّرت الإزالة: ربما تكون ملفاته قيد الاستخدام."
+  },
+  "MarsPasted": {
+    "tr": "Yapıştırıldı. Metin değişmediyse Kopyala’yı kullanın.",
+    "en": "Pasted. If the text did not change, use Copy.",
+    "ar": "تم اللصق. إذا لم يتغير النص، فاستخدم «نسخ»."
+  },
+  "MarsSavedKeys": {
+    "tr": "Kayıtlı anahtarlar",
+    "en": "Saved keys",
+    "ar": "المفاتيح المحفوظة"
+  },
+  "MarsRemoveKey": {
+    "tr": "Anahtarı kaldır",
+    "en": "Remove key",
+    "ar": "إزالة المفتاح"
   }
 }

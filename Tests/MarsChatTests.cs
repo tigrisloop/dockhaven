@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using Dockhaven.Models;
 using Dockhaven.Services;
 using Dockhaven.Services.Ai;
@@ -53,6 +54,39 @@ public sealed class MarsChatTests
         Assert.Equal(UiText.Format("MarsGoesTo", "OpenAI (api.openai.com)\u200E"), view.Destination.Text);
         Assert.Empty(stand.Asked);
         Assert.Same(view.Input, view.FirstFocus);
+    });
+
+    /// <summary>"Chat" can be picked with Enter: the Enter that is still down must not send what stands in the field.</summary>
+    [Fact]
+    public void AnEnterThatWasDownWhenTheWindowOpenedSendsNothing() => Sta.Run(() =>
+    {
+        var stand = new Stand();
+        var view = stand.View();
+        view.Input.Text = "draft";
+        var window = new MarsBoxWindow(view, new Point(0, 0), key => key == KeyInterop.VirtualKeyFromKey(Key.Enter));
+        using var keys = new KeySource();
+
+        Assert.True(keys.Down(view.Input, Key.Enter));
+        Assert.Empty(stand.Asked);
+
+        keys.Up(view.Input, Key.Enter);
+        keys.Down(view.Input, Key.Enter);
+        Assert.Equal("draft", Assert.Single(stand.Asked).Turns[0].Text);
+        window.Close();
+    });
+
+    [Fact]
+    public void ASpaceThatWasDownWhenTheOfferOpenedPicksNeitherOfIts() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var view = MarsBoxView.Message("why", () => { }, () => { });
+        var window = new MarsBoxWindow(view, new Point(0, 0), key => key == KeyInterop.VirtualKeyFromKey(Key.Space));
+        using var keys = new KeySource();
+
+        Assert.True(keys.Down(view.Offers[0], Key.Space));
+        keys.Up(view.Offers[0], Key.Space);
+        Assert.False(keys.Down(view.Offers[0], Key.Space));
+        window.Close();
     });
 
     [Fact]

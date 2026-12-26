@@ -44,7 +44,7 @@ internal sealed class WindowsSelectionDesk : ISelectionDesk, IClipboardApi
             {
                 if (element.Current.IsPassword) return ("", true);
                 if (!element.TryGetCurrentPattern(TextPattern.Pattern, out var pattern)) continue;
-                return (string.Join("\n", ((TextPattern)pattern).GetSelection().Select(range => range.GetText(AskAi.MaxContextChars + 1))), false);
+                return (string.Join("\n", ((TextPattern)pattern).GetSelection().Select(range => range.GetText(SelectionGrab.ReadChars))), false);
             }
         }
         catch (Exception ex) when (ex is ElementNotAvailableException or InvalidOperationException or ArgumentException or Win32Exception or COMException) { }

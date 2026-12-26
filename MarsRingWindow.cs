@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -158,6 +159,36 @@ internal sealed class MarsRingView : Canvas
     }
 }
 
+/// <summary>
+/// The keys that were already down when a window of Mars opened or came back to the front, such as the shortcut's own held a
+/// moment too long, do nothing in it until they have come up: a repeating Space or digit would pick an action and send the text.
+/// </summary>
+internal static class HeldKeys
+{
+    /// <summary>Call in the constructor, before the window adds a key handler of its own: a handled key does not reach that one.</summary>
+    internal static void Ignore(Window window, Func<int, bool>? isDown)
+    {
+        isDown ??= key => GetAsyncKeyState(key) < 0;
+        var held = new HashSet<int>();
+        void Note()
+        {
+            held.Clear(); // one that came up while another window was in front is free again
+            for (var key = 0x08 /* below it are the mouse buttons */; key <= 0xFE; key++)
+                if (isDown(key)) held.Add(key);
+        }
+        static int Of(KeyEventArgs e) => KeyInterop.VirtualKeyFromKey(e.Key switch
+        {
+            Key.System => e.SystemKey, Key.ImeProcessed => e.ImeProcessedKey, Key.DeadCharProcessed => e.DeadCharProcessedKey, _ => e.Key
+        });
+        Note();
+        window.Activated += (_, _) => Note();
+        window.PreviewKeyDown += (_, e) => e.Handled |= held.Contains(Of(e));
+        window.PreviewKeyUp += (_, e) => e.Handled |= held.Remove(Of(e));
+    }
+
+    [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int key);
+}
+
 /// <summary>The window of the ring, centred on the pointer. Esc, another window coming to the front or a click beside the actions closes it.</summary>
 internal sealed class MarsRingWindow : Window
 {
@@ -166,7 +197,7 @@ internal sealed class MarsRingWindow : Window
     private bool _closing;
 
     /// <param name="pointer">In screen pixels.</param>
-    internal MarsRingWindow(MarsRingView view, Point pointer)
+    internal MarsRingWindow(MarsRingView view, Point pointer, Func<int, bool>? isDown = null)
     {
         _view = view;
         _pointer = pointer;
@@ -184,6 +215,7 @@ internal sealed class MarsRingWindow : Window
         FlowDirection = UiText.Current.FlowDirection;
         KeyboardNavigation.SetTabNavigation(view, KeyboardNavigationMode.Cycle);
         Content = view;
+        HeldKeys.Ignore(this, isDown);
         PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape) Close();

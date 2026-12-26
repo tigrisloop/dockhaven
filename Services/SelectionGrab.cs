@@ -46,6 +46,8 @@ internal static class SelectionGrab
 {
     private static readonly int[] Modifiers = [0x10, 0x11, 0x12, 0x5B, 0x5C]; // Shift, Ctrl, Alt, both Windows keys
     private static readonly Selection Nothing = new(SelectionStatus.Nothing);
+    /// <summary>How much is read: twice the limit, for a CR LF becomes one character and a cut text must still be known as cut.</summary>
+    internal const int ReadChars = AskAi.MaxContextChars * 2 + 2;
     private static bool _busy, _copying;
     private static uint _putBack;
 
@@ -93,7 +95,7 @@ internal static class SelectionGrab
                 // A program may write in several steps: read once the number holds still.
                 var seen = clipboard.Sequence;
                 await desk.DelayAsync(30);
-                if (clipboard.Sequence == seen) copied = ClipboardCopy.Text(clipboard, AskAi.MaxContextChars + 2);
+                if (clipboard.Sequence == seen) copied = ClipboardCopy.Text(clipboard, ReadChars);
             }
             return string.IsNullOrWhiteSpace(copied) ? Nothing : Cut(copied);
         }
@@ -110,10 +112,11 @@ internal static class SelectionGrab
 
     /// <summary>
     /// "Replace selection", only ever when the person asked for it: brings <paramref name="window"/> back, pastes
-    /// <paramref name="text"/> over what is selected there and puts the clipboard back. False when nothing was pasted.
+    /// <paramref name="text"/> over what is selected there and puts the clipboard back. False when nothing was pasted, also when
+    /// something else than <paramref name="read"/> is selected there now.
     /// Call on the window thread. <paramref name="triggerKey"/> is the key of the shortcut that asked, or 0 for a click.
     /// </summary>
-    internal static async Task<bool> PasteAsync(nint window, string text, int triggerKey, ISelectionDesk desk)
+    internal static async Task<bool> PasteAsync(nint window, string text, int triggerKey, ISelectionDesk desk, string read)
     {
         text = text.Trim().ReplaceLineEndings("\r\n");
         if (_busy || window == 0 || text.Length == 0) return false;
@@ -127,6 +130,9 @@ internal static class SelectionGrab
             if (!await UntilAsync(desk, 100, () => !keys.Any(desk.IsKeyDown))) return false;
             desk.Activate(window);
             if (!await UntilAsync(desk, 25, () => desk.ForegroundWindow() == window)) return false;
+            // The box stays open while the program is used. Refused only when surely different: many programs give nothing.
+            var (now, password) = await desk.ReadByAutomationAsync();
+            if (password || !string.IsNullOrWhiteSpace(now) && Words(now) != Words(read) || desk.ForegroundWindow() != window) return false;
 
             var clipboard = desk.Clipboard;
             List<ClipboardCopy.Item>? saved = null;
@@ -152,8 +158,12 @@ internal static class SelectionGrab
         finally { _busy = false; }
     }
 
+    /// <summary>Without its spaces and line ends, which UI Automation and the clipboard write differently.</summary>
+    private static string Words(string text) => string.Concat(text.Where(c => !char.IsWhiteSpace(c)));
+
     internal static Selection Cut(string text)
     {
+        text = AskAi.Lines(text);
         var most = AskAi.MaxContextChars;
         if (text.Length <= most) return new(SelectionStatus.Text, text);
         if (char.IsHighSurrogate(text[most - 1])) most--;

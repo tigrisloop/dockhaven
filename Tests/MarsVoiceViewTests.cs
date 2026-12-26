@@ -138,6 +138,34 @@ public sealed class MarsVoiceViewTests
         Assert.Equal(2, voice.Calls);
     });
 
+    /// <summary>The button is off while the words are written down, so the keyboard leaves it: it comes back to try again.</summary>
+    [Theory]
+    [InlineData("MarsVoiceNothing")]
+    [InlineData("MarsMicDenied")]
+    public void AfterNothingCameTheKeyboardIsBackOnTheMicrophone(string error) => Sta.Run(() =>
+    {
+        var voice = new Voice();
+        var view = Chat(voice, []);
+        // Keyboard focus needs a window; this one is message-only and never shown.
+        using var source = new System.Windows.Interop.HwndSource(new System.Windows.Interop.HwndSourceParameters("voice focus") { ParentWindow = -3, WindowStyle = 0 });
+        source.RootVisual = view;
+        view.UpdateLayout();
+        var button = view.SpeakButton!;
+        button.Focus();
+        Assert.True(button.IsKeyboardFocused);
+
+        Click(button);
+        voice.State("MarsWriting");
+        Drain();
+        Assert.False(button.IsKeyboardFocused);
+        Say(voice, "", error);
+
+        Assert.True(button.IsKeyboardFocused);
+        source.RootVisual = null;
+    });
+
+    private static void Drain() => System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+
     [Fact]
     public void ClosingTheWindowDropsTheRecording() => Sta.Run(() =>
     {
@@ -193,7 +221,7 @@ public sealed class MarsVoiceViewTests
             TestApplication.Ensure();
             var settings = new DockSettings();
             View = new MarsSettingsView(() => settings, change => settings = change(settings), () => null,
-                (_, _) => Task.FromResult<(IReadOnlyList<string>, string?)>(([], null)), _ => null, (_, _) => true, Whisper);
+                (_, _) => Task.FromResult<(IReadOnlyList<string>, string?)>(([], null)), _ => null, (_, _) => true, () => [], Whisper);
         }
 
         /// <summary>Waits for the download, which runs off this thread, and shows where it ended.</summary>
@@ -263,6 +291,19 @@ public sealed class MarsVoiceViewTests
         Click(view.VoiceCancel);
         page.Finish();
         Assert.Equal((true, Visibility.Visible), (view.VoiceModel.IsEnabled, view.VoiceDownload.Visibility));
+    });
+
+    [Fact]
+    public void WhatADownloadLeftCanStillBeRemoved() => Sta.Run(() =>
+    {
+        using var page = new Page();
+        Directory.CreateDirectory(page.Folder);
+        File.WriteAllText(Path.Combine(page.Folder, "ggml-base.bin.part"), "half of it");
+        page.View.Refresh();
+
+        Assert.Equal(Visibility.Visible, page.View.VoiceRemove.Visibility);
+        Click(page.View.VoiceRemove);
+        Assert.Equal((Visibility.Collapsed, false), (page.View.VoiceRemove.Visibility, Directory.Exists(page.Folder)));
     });
 
     [Fact]

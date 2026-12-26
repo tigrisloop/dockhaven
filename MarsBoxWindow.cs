@@ -79,9 +79,14 @@ internal abstract class MarsPanel : Border
         using var voice = _voice = new CancellationTokenSource();
         _stopVoice = new TaskCompletionSource();
         ShowMicrophone("IconCheck", "MarsSpeakStop");
+        var focused = false; // the keyboard was on the button when it was switched off, and so left it
         var (text, error) = await hear(_stopVoice.Task, state =>
         {
-            if (state == "MarsWriting") SpeakButton!.IsEnabled = false;
+            if (state == "MarsWriting")
+            {
+                focused = SpeakButton!.IsKeyboardFocused;
+                SpeakButton.IsEnabled = false;
+            }
             Say(status, UiText.Get(state));
         }, voice.Token);
         _voice = null;
@@ -89,7 +94,11 @@ internal abstract class MarsPanel : Border
         ShowMicrophone("IconMic", "MarsSpeak");
         if (voice.IsCancellationRequested) return;
         Say(status, error is null ? "" : UiText.Get(error));
-        if (error is not null || text.Length == 0) return;
+        if (error is not null || text.Length == 0)
+        {
+            if (focused) SpeakButton.Focus();
+            return;
+        }
 
         var typed = input.Text.TrimEnd();
         input.Text = AskAi.Clip(typed.Length == 0 ? text : typed + " " + text, AskAi.MaxQuestionChars);
@@ -180,7 +189,7 @@ internal sealed class MarsBoxView : MarsPanel
     private readonly MarsBox? _box;
     private CancellationTokenSource? _request, _speech;
     private (MarsPrompt Prompt, string Answer)? _talk; // the last complete answer: what a follow-up is about
-    private bool _complete, _busy;
+    private bool _complete, _busy, _pasted;
 
     internal TextBlock Destination { get; } = Line(12);
     internal TextBlock Note { get; } = Line(12);
@@ -359,6 +368,7 @@ internal sealed class MarsBoxView : MarsPanel
         {
             _talk = (prompt, text);
             _complete = true;
+            _pasted = false;
             QuestionBox.Clear();
             Show(text);
         }
@@ -434,7 +444,7 @@ internal sealed class MarsBoxView : MarsPanel
     {
         var any = !_busy && AnswerBox.Text.Length > 0;
         CopyButton.IsEnabled = any;
-        ReplaceButton.IsEnabled = any && _complete && _box is { Clipped: false, Replace: not null };
+        ReplaceButton.IsEnabled = any && _complete && !_pasted && _box is { Clipped: false, Replace: not null };
         TranslateButton.IsEnabled = !_busy && _box is { Selected.Length: > 0 };
         ReadButton.IsEnabled = _speech is not null || any;
         Label(ReadButton, UiText.Get(_speech is null ? "MarsRead" : "MarsStopReading"));
@@ -448,12 +458,10 @@ internal sealed class MarsBoxView : MarsPanel
     private async Task ReplaceAsync()
     {
         ReplaceButton.IsEnabled = false;
-        if (await _box!.Replace!(AnswerBox.Text))
-        {
-            Close();
-            return;
-        }
-        Say(UiText.Get("MarsReplaceFailed"));
+        // Ctrl+V was sent is all that is known: a page that cannot be typed into ignores it. So the box and its Copy stay.
+        var pasted = await _box!.Replace!(AnswerBox.Text);
+        _pasted |= pasted;
+        Say(UiText.Get(pasted ? "MarsPasted" : "MarsReplaceFailed"));
         Update();
     }
 
@@ -494,7 +502,7 @@ internal sealed class MarsBoxWindow : Window
     private bool _moved;
 
     /// <param name="pointer">In screen pixels.</param>
-    internal MarsBoxWindow(MarsPanel view, Point pointer)
+    internal MarsBoxWindow(MarsPanel view, Point pointer, Func<int, bool>? isDown = null)
     {
         _view = view;
         _pointer = pointer;
@@ -513,6 +521,7 @@ internal sealed class MarsBoxWindow : Window
         FlowDirection = UiText.Current.FlowDirection;
         Content = view;
         view.CloseRequested += Close;
+        HeldKeys.Ignore(this, isDown);
         view.Header.MouseLeftButtonDown += (_, e) =>
         {
             if (e.LeftButton != MouseButtonState.Pressed) return;

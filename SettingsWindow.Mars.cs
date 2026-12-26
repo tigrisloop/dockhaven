@@ -18,7 +18,7 @@ public partial class SettingsWindow
         var app = (App)Application.Current;
         var view = new MarsSettingsView(() => _preferences.Current, change => SaveFeature(change), () => app.Shortcuts,
             (settings, token) => AskAiClient.ModelsAsync(settings, token),
-            host => AiKeyStore.Load(host), (key, host) => AiKeyStore.Save(key, host), LocalWhisper.Shared);
+            host => AiKeyStore.Load(host), (key, host) => AiKeyStore.Save(key, host), () => AiKeyStore.Hosts(), LocalWhisper.Shared);
         panel.Children.Add(view);
         OnFeatureRefresh(view.Refresh);
     }
@@ -35,6 +35,7 @@ internal sealed class MarsSettingsView : StackPanel
     private readonly Func<MarsSettings, CancellationToken, Task<(IReadOnlyList<string> Models, string? ErrorKey)>> _list;
     private readonly Func<string, string?> _keyOf;
     private readonly Func<string, string, bool> _saveKey;
+    private readonly Func<IReadOnlyList<string>> _keyHosts;
     private readonly LocalWhisper? _whisper;
     private LocalWhisper? _watched;
     private bool _filling, _removeFailed;
@@ -61,14 +62,15 @@ internal sealed class MarsSettingsView : StackPanel
     internal Button VoiceDownload { get; } = Press("MarsVoiceDownload");
     internal Button VoiceCancel { get; } = Press("MarsVoiceCancel");
     internal Button VoiceRemove { get; } = Press("MarsVoiceRemove");
+    internal StackPanel SavedKeys { get; } = new();
 
     private MarsSettings Now => _settings().Mars ?? new();
 
     internal MarsSettingsView(Func<DockSettings> settings, Action<Func<DockSettings, DockSettings>> save, Func<ShortcutHost?> host,
         Func<MarsSettings, CancellationToken, Task<(IReadOnlyList<string> Models, string? ErrorKey)>> list,
-        Func<string, string?> keyOf, Func<string, string, bool> saveKey, LocalWhisper? whisper = null)
+        Func<string, string?> keyOf, Func<string, string, bool> saveKey, Func<IReadOnlyList<string>> keyHosts, LocalWhisper? whisper = null)
     {
-        (_settings, _save, _list, _keyOf, _saveKey, _whisper) = (settings, save, list, keyOf, saveKey, whisper);
+        (_settings, _save, _list, _keyOf, _saveKey, _keyHosts, _whisper) = (settings, save, list, keyOf, saveKey, keyHosts, whisper);
 
         Children.Add(Text("MarsIntro"));
         Provider.ItemsSource = new[] { UiText.Get("MarsOff") }.Concat(Mars.Providers.Select(Mars.Name)).ToList();
@@ -96,6 +98,7 @@ internal sealed class MarsSettingsView : StackPanel
         Message.Foreground = System.Windows.Media.Brushes.OrangeRed;
         AutomationProperties.SetLiveSetting(Message, AutomationLiveSetting.Polite);
         Children.Add(Message);
+        Children.Add(SavedKeys); // also while Mars is off, and for hosts that are not used any more
 
         LanguageBox.ItemsSource = new[] { UiText.Get("MarsSameLanguage") }
             .Concat(Enum.GetValues<AppLanguage>().Select(language => UiText.Languages[language].Name)).ToList();
@@ -197,7 +200,34 @@ internal sealed class MarsSettingsView : StackPanel
         }
         foreach (var row in Shortcuts) row.Refresh();
         _filling = false;
+        ShowKeys();
         ShowVoice();
+    }
+
+    /// <summary>One row for each host with a key. Rebuilt only when the hosts change, so the keyboard stays where it is.</summary>
+    private void ShowKeys()
+    {
+        var hosts = _keyHosts();
+        SavedKeys.Visibility = hosts.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (SavedKeys.Children.OfType<StackPanel>().Select(row => (string)row.Tag).SequenceEqual(hosts)) return;
+        SavedKeys.Children.Clear();
+        if (hosts.Count == 0) return;
+        SavedKeys.Children.Add(new TextBlock { Text = UiText.Get("MarsSavedKeys"), Margin = new Thickness(0, 12, 0, 0) });
+        foreach (var host in hosts)
+        {
+            var remove = Press("MarsRemoveKey");
+            remove.Margin = new Thickness(10, 0, 0, 0);
+            AutomationProperties.SetName(remove, $"{UiText.Get("MarsRemoveKey")}: {host}");
+            remove.Click += (_, _) =>
+            {
+                WriteKey("", host);
+                Provider.Focus(); // the button is gone with its row
+            };
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0), Tag = host };
+            row.Children.Add(new TextBlock { Text = host, FlowDirection = FlowDirection.LeftToRight, VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(remove);
+            SavedKeys.Children.Add(row);
+        }
     }
 
     private static string Megabytes(long bytes) => Math.Round(bytes / 1_000_000.0).ToString("0");
@@ -261,7 +291,7 @@ internal sealed class MarsSettingsView : StackPanel
         VoiceDownload.Visibility = VoiceSize.Visibility = offered ? Visibility.Visible : Visibility.Collapsed;
         if (offered) VoiceSize.Text = UiText.Format("MarsVoiceSize", Megabytes(_whisper.DownloadSize(chosen)));
         VoiceCancel.Visibility = busy is null ? Visibility.Collapsed : Visibility.Visible;
-        VoiceRemove.Visibility = busy is null && installed is not null ? Visibility.Visible : Visibility.Collapsed;
+        VoiceRemove.Visibility = busy is null && _whisper.HasFiles ? Visibility.Visible : Visibility.Collapsed;
 
         var status = busy is not null ? UiText.Format("MarsVoiceDownloading", _whisper.Percent)
             : _removeFailed ? UiText.Get("MarsVoiceRemoveFailed")
@@ -316,6 +346,8 @@ internal sealed class MarsSettingsView : StackPanel
 
     private void StoreKey()
     {
+        // The field is empty after every save: an empty one must not remove the key that was saved.
+        if (string.IsNullOrWhiteSpace(KeyBox.Password)) return;
         SaveAddress();
         // A typed address that was refused is not the saved one: the key would be kept for, and sent to, the wrong host.
         if (AddressRow.Visibility == Visibility.Visible && Address.Text.Trim() != Now.Endpoint || Mars.Address(Now) is not { } address)
@@ -323,16 +355,22 @@ internal sealed class MarsSettingsView : StackPanel
             Say("AiBadAddress");
             return;
         }
+        WriteKey(KeyBox.Password, address.Host);
+        KeyBox.Clear();
+    }
+
+    /// <summary>Saves the key of one host; an empty one removes it.</summary>
+    private void WriteKey(string key, string host)
+    {
         try
         {
-            Say(_saveKey(KeyBox.Password, address.Host) ? "" : "AiWrongKey");
+            Say(_saveKey(key, host) ? "" : "AiWrongKey");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException)
         {
             AppLog.Write("Mars key: " + ex.GetType().Name);
             Say("AiFailed");
         }
-        KeyBox.Clear();
         Refresh();
     }
 

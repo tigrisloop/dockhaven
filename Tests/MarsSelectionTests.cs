@@ -1,4 +1,4 @@
-﻿using System.Runtime.InteropServices;
+using System.Runtime.InteropServices;
 using System.Text;
 using Dockhaven.Services;
 using Dockhaven.Services.Ai;
@@ -382,6 +382,29 @@ public sealed class MarsSelectionTests
     [DllImport("gdi32.dll")] private static extern bool DeleteEnhMetaFile(nint metafile);
     [DllImport("gdi32.dll")] private static extern uint GetEnhMetaFileBits(nint metafile, uint size, byte[]? bits);
 
+    [Theory]
+    [InlineData("one\rtwo")]   // Word and Windows 11 Notepad between paragraphs
+    [InlineData("one\vtwo")]   // Word's manual line break
+    [InlineData("one\r\ntwo")]
+    public async Task LineBreaksOfEveryKindReachTheProvider(string read)
+    {
+        var selection = await Grab(new FakeDesk { Automation = read });
+
+        Assert.Equal("one\ntwo", selection.Text);
+        Assert.Contains("\none\ntwo\n", Mars.Ask("Fix it.", selection.Text).Turns[0].Text);
+    }
+
+    /// <summary>Two characters of a line end become one: the text must still be known as cut, or a part of it would replace all of it.</summary>
+    [Fact]
+    public async Task ASelectionStaysKnownAsCutWhenItsLineEndsGetShorter()
+    {
+        var desk = new FakeDesk { App = board => Copy(board, string.Concat(Enumerable.Repeat("a\r\n", 7000))) };
+
+        var selection = await Grab(desk);
+
+        Assert.Equal((true, AskAi.MaxContextChars), (selection.Clipped, selection.Text.Length));
+    }
+
     // "Replace selection": only when the person asks for it (the box), and never into a place where a paste could run something.
 
     [Fact]
@@ -392,7 +415,7 @@ public sealed class MarsSelectionTests
         desk.Board.Put(Html, "<b>mine</b>"u8.ToArray());
         var before = desk.Board.Content();
 
-        Assert.True(await SelectionGrab.PasteAsync(7, "  line one\nline two\n", 0x20, desk));
+        Assert.True(await SelectionGrab.PasteAsync(7, "  line one\nline two\n", 0x20, desk, "old words"));
 
         Assert.Equal((1, (nint)7, false), (desk.Pastes, desk.PastedInto, desk.KeyWasDownAtPaste));
         Assert.Contains((UnicodeText, Convert.ToHexString(Text("line one\r\nline two"))), desk.PasteSaw);
@@ -412,7 +435,7 @@ public sealed class MarsSelectionTests
         desk.Board.Put(UnicodeText, Text("mine"));
         var sequence = desk.Board.Sequence;
 
-        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk));
+        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, "old words"));
 
         Assert.Equal((0, sequence), (desk.Pastes, desk.Board.Sequence));
     }
@@ -422,10 +445,38 @@ public sealed class MarsSelectionTests
     {
         var desk = new FakeDesk { HeldPolls = 1000 };
 
-        Assert.False(await SelectionGrab.PasteAsync(0, "answer", 0x20, desk));
-        Assert.False(await SelectionGrab.PasteAsync(7, "  \n", 0x20, desk));
-        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk));
+        Assert.False(await SelectionGrab.PasteAsync(0, "answer", 0x20, desk, "old words"));
+        Assert.False(await SelectionGrab.PasteAsync(7, "  \n", 0x20, desk, "old words"));
+        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, "old words"));
 
         Assert.Equal(0, desk.Pastes);
+    }
+
+    /// <summary>The box stays open while the program behind it is used: another selection there must not be written over.</summary>
+    [Theory]
+    [InlineData("something else", false)]
+    [InlineData("", true)] // a password box has the focus now
+    public async Task NothingIsPastedOverAnotherSelectionThanTheOneThatWasRead(string now, bool password)
+    {
+        var desk = new FakeDesk { Window = 99, Automation = now, Password = password };
+        desk.Board.Put(UnicodeText, Text("mine"));
+        var sequence = desk.Board.Sequence;
+
+        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, "old words"));
+
+        Assert.Equal((0, sequence), (desk.Pastes, desk.Board.Sequence));
+    }
+
+    /// <summary>The same words with other line ends or spaces around them are the same selection; with nothing to read, the paste goes on.</summary>
+    [Theory]
+    [InlineData("old\rwords\r\n")]
+    [InlineData("")]
+    public async Task TheSameSelectionIsReplaced(string now)
+    {
+        var desk = new FakeDesk { Window = 99, Automation = now };
+
+        Assert.True(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, "old\nwords"));
+
+        Assert.Equal((1, 1), (desk.Pastes, desk.AutomationReads));
     }
 }
