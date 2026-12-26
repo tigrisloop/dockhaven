@@ -561,8 +561,12 @@ public sealed class QuickSearchWindow : OverlayWindow
         {
             if (FileSource.Folder(System.IO.Path.GetDirectoryName(file.Path)) is { } folder) _launch(folder);
         });
-        // A picture of a file on a share or in the cloud would read it on the window's thread: those get the plain one.
-        FrameworkElement Picture() => Files.FilePreviewWindow.NeedsClick(file.Path) ? Ui.Icon("IconFile", 18) : Ui.FileIcon(file.Path, 28);
+        // A picture of a file on a share or in the cloud would read it on the window's thread: those get the plain one. A disk
+        // other than Windows' own may be asleep and take seconds to wake: there the icon comes from the name alone.
+        FrameworkElement Picture() =>
+            !file.IsApp && ShortcutPolicy.IsLocalFullPath(file.Path) && !FileSource.OnSystemDrive(file.Path)
+                ? ApplicationIconProvider.GetForKind(file.Path) is { } kind ? new Image { Source = kind, Width = 28, Height = 28, Stretch = Stretch.Uniform } : Ui.Icon("IconFile", 18)
+            : Files.FilePreviewWindow.NeedsClick(file.Path) ? Ui.Icon("IconFile", 18) : Ui.FileIcon(file.Path, 28);
         return new(id, file.Name, file.IsApp ? UiText.Get("SearchApp") : System.IO.Path.GetDirectoryName(file.Path) ?? "", Picture, Open,
             ShortcutPolicy.Allowed(file.Path)
                 ? [(UiText.Get("OpenItem"), InApp), (PinLabel, () => ((App)Application.Current).PinSearchResult(file.Path, file.Name)), location]

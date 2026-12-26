@@ -65,7 +65,9 @@ indexed. Off until `FileSearchSettings.OwnIndex`; `App.FileIndex.cs` calls `Foll
   all user profiles. Hidden and system entries, `node_modules`, `.git`, excluded folders and links are not read into.
 - A fixed drive is read only when its volume says its disk is inside the PC (`BusType`, `InsideThePc`): "fixed" also covers
   most USB disks, whose watcher would block safe removal, and some cloud mounts. No answer: not read. So is a laptop's C:
-  outside the user folder when it is SD or MMC storage.
+  outside the user folder when it is SD or MMC storage. A drive that Windows would let you unplug (`Unpluggable`: Thunderbolt,
+  eSATA) is read but not watched. A result on another drive than Windows' own gets its icon by its ending, so that no row wakes
+  a sleeping disk.
 - `file-name-index.bin` in the data folder: written beside and moved over after each full reading, when the drive keeps 1 GB
   free (or three times the old file). A damaged one is removed and made again, a half-written copy at start. It is in no
   backup, and goes with "Delete index" (which also switches off), Reset settings and uninstall.

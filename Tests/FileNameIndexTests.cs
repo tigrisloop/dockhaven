@@ -444,6 +444,8 @@ public class FileNameIndexCareTests : IDisposable
     [InlineData(15, true)]  // virtual, in a file
     [InlineData(16, true)]  // Storage Spaces
     [InlineData(17, true)]  // NVMe
+    [InlineData(18, true)]  // storage class memory
+    [InlineData(19, true)]  // UFS, in thin laptops
     [InlineData(0, false)]  // unknown
     [InlineData(4, false)]  // 1394
     [InlineData(7, false)]  // USB
@@ -459,7 +461,47 @@ public class FileNameIndexCareTests : IDisposable
 
     /// <summary>Read only: the volume is opened with no access right and asked what it is.</summary>
     [Fact]
-    public void TheSystemDriveSaysItsBus() => Assert.NotNull(FileNameIndex.BusType(Path.GetPathRoot(Environment.SystemDirectory)!));
+    public void TheSystemDriveSaysItsBus()
+    {
+        var drive = Path.GetPathRoot(Environment.SystemDirectory)!;
+        Assert.NotNull(FileNameIndex.BusType(drive));
+        Assert.NotNull(FileNameIndex.Unpluggable(drive));
+    }
+
+    /// <summary>A Thunderbolt disk says NVMe and an eSATA disk SATA. A watcher would keep them from being safely removed.</summary>
+    [Fact]
+    public void ADriveThatCanBeUnpluggedIsReadButNotWatched()
+    {
+        var roots = FileNameIndex.PcRoots(@"C:\Users\qzx", [@"C:\", @"E:\"], drive => drive[0] == 'E');
+
+        Assert.Equal([true, true, false], roots.Select(root => root.Watched));
+    }
+
+    [Fact]
+    public void AFolderThatIsNotWatchedIsHeldOpenByNothing()
+    {
+        _pc.File("qzx.txt");
+        var index = _pc.Track(new FileNameIndex(_pc.Saved, () => [new(_pc.Files, [], Watched: false)], () => false, TimeSpan.Zero));
+        index.Start([]);
+        Read(index);
+        Assert.Equal(["qzx.txt"], NameIndexFixture.Names(index, "qzx"));
+
+        _pc.File("qzx-later.txt");
+        Thread.Sleep(300);
+        Assert.Equal(["qzx.txt"], NameIndexFixture.Names(index, "qzx"));   // no watcher told of it
+        Directory.Move(_pc.Files, _pc.Files + "-moved");                   // refused while a handle on it is open
+        Directory.Move(_pc.Files + "-moved", _pc.Files);
+    }
+
+    /// <summary>On a drive that does not exist: the file is not looked for.</summary>
+    [Theory]
+    [InlineData(@"Q:\qzx\a.txt")]
+    [InlineData(@"Q:\qzx\folder")]
+    public void AResultOnAnotherDiskHasAnIconWithoutTouchingIt(string path)
+    {
+        Assert.False(FileSource.OnSystemDrive(path));
+        Assert.NotNull(ApplicationIconProvider.GetForKind(path));
+    }
 
     [Theory]
     [InlineData(1L << 30, 0, true)]

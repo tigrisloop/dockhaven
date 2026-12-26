@@ -27,8 +27,8 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
         ["Windows", "Windows.old", "Program Files", "Program Files (x86)", "ProgramData", "PerfLogs", "Recovery", "$Recycle.Bin", "System Volume Information"];
     private static readonly EnumerationOptions Listing = new() { IgnoreInaccessible = true };   // hidden and system entries are left out
 
-    /// <summary>A folder to read, and the folders under it that are not read.</summary>
-    internal sealed record Root(string Folder, IReadOnlyList<string> Skip);
+    /// <summary>A folder to read, and the folders under it that are not read. Not watched: only the readings see what changed.</summary>
+    internal sealed record Root(string Folder, IReadOnlyList<string> Skip, bool Watched = true);
     internal readonly record struct Status(int Names, long Bytes, DateTime? ScannedUtc, bool Scanning);
 
     private readonly record struct Item(string Name, long Written);
@@ -49,7 +49,7 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
         internal readonly Dictionary<string, FileSystemWatcher> Watchers = new(StringComparer.OrdinalIgnoreCase);
     }
 
-    private readonly Func<IReadOnlyList<Root>> _roots = roots ?? (() => PcRoots(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), FixedDrives()));
+    private readonly Func<IReadOnlyList<Root>> _roots = roots ?? (() => PcRoots(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), FixedDrives(), MayGo));
     private readonly Func<bool> _hold = hold ?? (() => SessionPause.Paused || FullScreen.AppInFront());
     private readonly TimeSpan _firstScan = firstScan ?? TimeSpan.FromSeconds(60);
     private readonly Func<string, long?> _free = freeBytes ?? FreeBytes;
@@ -186,10 +186,11 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
     }
 
     /// <summary>
-    /// The bus types of a disk inside the PC (STORAGE_BUS_TYPE): SCSI, ATA, RAID, SAS, SATA, virtual disks, Storage Spaces, NVMe.
+    /// The bus types of a disk inside the PC (STORAGE_BUS_TYPE): SCSI, ATA, RAID, SAS, SATA, virtual disks, Storage Spaces, NVMe,
+    /// storage class memory, UFS.
     /// USB, 1394, SD and MMC disks are plugged in; iSCSI is a network; no answer is a cloud or network mount.
     /// </summary>
-    internal static bool InsideThePc(int? bus) => bus is 1 or 3 or 8 or 10 or 11 or 14 or 15 or 16 or 17;
+    internal static bool InsideThePc(int? bus) => bus is 1 or 3 or 8 or 10 or 11 or 14 or 15 or 16 or 17 or 18 or 19;
 
     /// <summary>A watcher on a plugged-in disk would keep it from being safely removed, and reading a mount costs network traffic.</summary>
     internal static IEnumerable<string> InsideDrives(IEnumerable<string> drives, Func<string, int?> busType) =>
@@ -198,9 +199,7 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
     /// <summary>What Windows says the disk behind a drive ("C:\\") is connected by; null when it does not say.</summary>
     internal static int? BusType(string drive)
     {
-        // No access right asked for: this is enough to ask a volume what it is, and needs no administrator.
-        using var volume = CreateFile(@"\\.\" + drive.TrimEnd('\\'), 0, 3 /* share read, write */, 0,
-            3 /* OPEN_EXISTING */, 0, 0);
+        using var volume = Volume(drive);
         if (volume.IsInvalid) return null;
         var question = new int[3];          // StorageDeviceProperty, PropertyStandardQuery
         var reply = new byte[1024];         // STORAGE_DEVICE_DESCRIPTOR: BusType is at 28
@@ -208,19 +207,37 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
             && given >= 32 ? BitConverter.ToInt32(reply, 28) : null;
     }
 
+    /// <summary>Whether Windows offers to remove the disk behind a drive safely: Thunderbolt and eSATA disks say NVMe and SATA too.</summary>
+    internal static bool? Unpluggable(string drive)
+    {
+        using var volume = Volume(drive);
+        if (volume.IsInvalid) return null;
+        var reply = new byte[8];            // STORAGE_HOTPLUG_INFO: DeviceHotplug is at 6
+        return DeviceIoControl(volume, 0x002D0C14 /* IOCTL_STORAGE_GET_HOTPLUG_INFO */, [], 0, reply, reply.Length, out var given, 0)
+            && given >= 8 ? reply[6] != 0 : null;
+    }
+
+    /// <summary>Without any access right: enough to ask a volume what it is, and needs no administrator.</summary>
+    private static SafeFileHandle Volume(string drive) =>
+        CreateFile(@"\\.\" + drive.TrimEnd('\\'), 0, 3 /* share read, write */, 0, 3 /* OPEN_EXISTING */, 0, 0);
+
     /// <summary>
     /// The user folder without AppData, and every fixed drive without the system folders and without the folder that holds
-    /// everybody's user folders (the own one is a root of its own).
+    /// everybody's user folders (the own one is a root of its own). A drive that can be unplugged is read but not watched.
     /// </summary>
-    internal static IReadOnlyList<Root> PcRoots(string profile, IEnumerable<string> drives)
+    internal static IReadOnlyList<Root> PcRoots(string profile, IEnumerable<string> drives, Func<string, bool>? unpluggable = null)
     {
         var parent = Path.GetDirectoryName(profile);
         var people = parent is null || Path.GetPathRoot(parent) == parent ? profile : parent;
         return [new(profile, [Path.Join(profile, "AppData")]),
-            .. drives.Select(drive => new Root(drive, [.. SystemFolders.Select(name => Path.Join(drive, name)), people]))];
+            .. drives.Select(drive => new Root(drive, [.. SystemFolders.Select(name => Path.Join(drive, name)), people], unpluggable?.Invoke(drive) != true))];
     }
 
     private static IEnumerable<string> FixedDrives() => InsideDrives(SaidToBeFixed(), BusType);
+
+    /// <summary>The drive Windows runs from is never unplugged, whatever its port says.</summary>
+    private static bool MayGo(string drive) =>
+        !drive.Equals(Path.GetPathRoot(Environment.SystemDirectory), StringComparison.OrdinalIgnoreCase) && Unpluggable(drive) != false;
 
     /// <summary>Also most USB disks and some cloud mounts say so.</summary>
     private static IEnumerable<string> SaidToBeFixed()
@@ -270,7 +287,7 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
     /// <summary>One watcher for each root that no other root holds. Names only: what is written into a file changes nothing here.</summary>
     private void Watch(Run run)
     {
-        var folders = run.Roots.Select(root => root.Folder).ToList();
+        var folders = run.Roots.Where(root => root.Watched).Select(root => root.Folder).ToList();
         foreach (var folder in folders)
         {
             if (run.Watchers.ContainsKey(folder) || folders.Any(other => other != folder && Under(folder, other))) continue;

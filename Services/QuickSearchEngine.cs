@@ -237,4 +237,7 @@ internal sealed class FileSource(Func<IReadOnlyList<SearchWidget.Entry>?> files,
     }
 
     internal static string? Folder(string? path) => path is null || Path.EndsInDirectorySeparator(path) ? path : path + Path.DirectorySeparatorChar;
+
+    internal static bool OnSystemDrive(string path) =>
+        string.Equals(Path.GetPathRoot(path), Path.GetPathRoot(Environment.SystemDirectory), StringComparison.OrdinalIgnoreCase);
 }
