@@ -1,0 +1,17 @@
+{
+  "MarsRefused": {
+    "tr": "Sağlayıcı bu isteği yanıtlamayı reddetti.",
+    "en": "The provider declined to answer this.",
+    "ar": "رفض المزوّد الإجابة عن هذا الطلب."
+  },
+  "MarsCutOff": {
+    "tr": "Yanıt çok uzun olduğu için yarıda kesildi.",
+    "en": "The answer was too long and was cut off.",
+    "ar": "كانت الإجابة طويلة جدًا فانقطعت."
+  },
+  "MarsStopped": {
+    "tr": "Durduruldu.",
+    "en": "Stopped.",
+    "ar": "تم الإيقاف."
+  }
+}
