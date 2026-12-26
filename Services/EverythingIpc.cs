@@ -20,6 +20,7 @@ internal sealed class EverythingIpc(Func<nint>? find = null) : IDisposable
     private const int WmCopyData = 0x004A, QueryW = 2, ItemDrive = 2;
     private const int Head = 28, Item = 12, MaxReply = 4 * 1024 * 1024;
     private const int MaxExcludedInSearch = 30, MaxSearch = 3000;
+    private const int MaxText = 32768;   // no Windows path is longer
 
     private readonly Func<nint> _find = find ?? (() => FindEverything());
     private readonly object _gate = new();
@@ -87,12 +88,12 @@ internal sealed class EverythingIpc(Func<nint>? find = null) : IDisposable
         return paths;
     }
 
-    /// <summary>The UTF-16 text at <paramref name="offset"/> up to its zero; null when it lies outside the list or has no end.</summary>
+    /// <summary>The UTF-16 text at <paramref name="offset"/> up to its zero; null when it lies outside the list, has no end or is too long.</summary>
     private static string? Text(ReadOnlySpan<byte> list, uint offset)
     {
         if (offset >= list.Length) return null;
         var chars = MemoryMarshal.Cast<byte, char>(list[(int)offset..]);
-        var end = chars.IndexOf('\0');
+        var end = chars[..Math.Min(chars.Length, MaxText)].IndexOf('\0');
         return end < 0 ? null : new string(chars[..end]);
     }
 

@@ -3,7 +3,7 @@
 **What it does.** One list of Windows Settings pages, Control Panel items and Windows tools (`Services/SettingsCatalog.cs`) feeds both Quick Search (`Overlays.cs`, through `Services/QuickSearchActions.cs`) and the Start menu search (`StartMenuWindow.xaml.cs`).
 
 **The search engine.** `Services/QuickSearchEngine.cs` has one `IQuickSource` each for calculator, web, actions, apps and
-files (the 1.2.0 folder list, and `WindowsSearchSource` for names and for contents). `QuickSearchWindow` (`Overlays.cs`) asks them on every change of the text and draws the rows. A new kind of result is a
+files (the 1.2.0 folder list, `EverythingSource` for names, and `WindowsSearchSource` for names and for contents). `QuickSearchWindow` (`Overlays.cs`) asks them on every change of the text and draws the rows. A new kind of result is a
 new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSearchWindow.RowFor`.
 
 - `Find` runs off the UI thread: read only what belongs to no thread, stop when the token says so, return null for "not ready".
@@ -25,6 +25,20 @@ new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSea
   interrupted (`CommandTimeout` 5 s; the source stops waiting after 3 s).
 - When the index does not answer, the last row says so and opens Indexing Options. Neither the typed text nor a path is logged.
 - Tests never ask the real index: a fake `IIndexConnection`, and `QuickSearchHarness` removes the window's `_windows`.
+
+**Everything (`Services/EverythingIpc.cs`).** Its documented window messages (`everything_ipc.h`): no DLL, nothing installed.
+- One per Quick Search window, unless `FileSearchSettings.EverythingOff`. The thread and its message-only window start with the
+  first question that finds `EVERYTHING_TASKBAR_NOTIFICATION` (then `..._(1.5a)`), and end with Quick Search. Without
+  Everything a question costs two `FindWindow` calls. Everything Lite has no such interface.
+- Version 1 of the query (`WM_COPYDATA`, `dwData` 2): 200 results in name order, no sort choice. Each query has its own reply
+  number, so a late answer to an older one is dropped.
+- The words are `WindowsSearchIndex.Words`, each quoted: no operator, wildcard or function of its search gets through.
+  Excluded folders go in as `!path:"folder\"` (30 at most); `Excludes` filters the rest.
+- The reply comes from another process: every count and offset is checked, texts over 32,768 characters and drives are dropped.
+- Its rows come before the Windows index's: name match, then use, then Everything's order. A full list of them leaves no row
+  for the Windows index's.
+- A file of a share or the cloud gets a plain icon (`FilePreviewWindow.NeedsClick`): the row must not read it.
+- Tests talk to `FakeEverything` only, and `QuickSearchHarness` removes the window's `_everything`.
 
 **Order by use (`Services/AppUsage.cs`).** Inside a name-match tier the most used comes first, in Quick Search, the Start menu
 and the app screen; the tier always decides first, and the order is applied before a list is cut.

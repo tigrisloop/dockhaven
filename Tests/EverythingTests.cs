@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using Dockhaven.Models;
@@ -116,6 +117,11 @@ public class EverythingReplyTests
             EverythingIpc.Paths(noise);
         }
     }
+
+    /// <summary>One huge text that every item points at must not become hundreds of huge strings.</summary>
+    [Fact]
+    public void ATextLongerThanAnyWindowsPathIsLeftOut() => Assert.Equal([@"C:\qzx\a.txt"],
+        EverythingIpc.Paths(List((@"C:\qzx", new string('n', 40_000), 0), (@"C:\qzx", "a.txt", 0))));
 
     [Fact]
     public void TheWindowOfEverything14IsAskedForFirstThenThatOf15a()
@@ -312,15 +318,37 @@ public class EverythingIpcTests
         Assert.Equal([@"file:C:\qzx\qzx note.txt", @"file:C:\qzx\old qzx.txt", @"file:C:\qzx\qzx index.txt"], found!.Results.Select(r => r.Id));
     }
 
+    /// <summary>The window asks Everything next to its other sources, and ends the client with itself.</summary>
     [Fact]
-    public async Task SwitchedOffEverythingIsNotAsked()
+    public void TheWindowShowsItsNamesAsFilesAndEndsItsThreadWhenItCloses()
+    {
+        using var everything = new FakeEverything(_ => Answer("qzx-everything.txt"));
+        var ipc = new EverythingIpc(() => everything.Handle);
+
+        QuickSearchHarness.Run(window =>
+        {
+            QuickSearchHarness.Set(window, "_everything", ipc);
+            QuickSearchHarness.Box(window).Text = "qzx";
+            var list = QuickSearchHarness.Field<ItemsControl>(window, "_list");
+            QuickSearchHarness.Pump(() => list.Items.Cast<object>().Any(row => Title(row) == "qzx-everything.txt"));
+            var thread = ipc.Thread!;
+
+            window.Close();
+
+            Assert.True(thread.Join(Soon));
+        });
+
+        static string Title(object row) => (string)row.GetType().GetProperty("Title")!.GetValue(row)!;
+    }
+
+    [Fact]
+    public void SwitchedOffEverythingIsNotAsked()
     {
         var looked = 0;
         using var ipc = new EverythingIpc(() => { looked++; return 0; });
 
         Assert.Empty(new EverythingSource(() => ipc, new() { EverythingOff = true }).Find("qzx", CancellationToken.None));
         Assert.Equal(0, looked);
-        await Task.CompletedTask;
     }
 
     private sealed class Index : IIndexConnection
