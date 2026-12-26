@@ -41,7 +41,8 @@ first (200 ms at most), moves are posted to it (done when it answers again), and
 the program answered after it. Putting many windows back stops after 1.5 seconds; the rest stays in the journal. While the Windows
 session ends nothing is put back: the next start does it.
 
-**Journal** (`window-places.txt` in the data folder). The old place is written before the first move; no write, no move. After the move
+**Journal** (`window-places.txt` in the data folder). The old place is written before the first move; no write, no move.
+Moves with `User` or `SlideBack` write none: there is nothing to put back. After the move
 the line also gets where the window was left, also when the program settled on a size of its own; not when the move was not seen and the
 program does not answer. All places are screen pixels, the restore rectangle too. `PutBack(source)` when a feature is switched off, `PutBackOnExit`, `RecoverAfterCrash` at
 start, and `RestoreWindows` in Dockhaven Recovery. A window that is hidden, full screen, elevated or hung stays in the journal for
@@ -64,6 +65,21 @@ focus gets it back (maximizing a window takes it).
 - `FirstTime(window, rule)` remembers a window by handle and program start time, so a rule is applied once, also after the window was
   on another virtual desktop. The per-app window rule of `WindowPlacement` uses it, and only for a window that is not minimized: nothing is
   applied to a minimized one.
+
+## Keep windows inside the screen (slide back)
+
+`Services/WindowSlideBack.cs`, off at first (Settings, Windows); `App.SlideBack.cs` starts and stops it. It hears the end of a move
+and a window being shown. A drop waits 100 ms (Windows snaps after it), a new window 250 ms (its program may still place it). Then
+`WindowSlideBack.Target`, a pure function, says where the visible frame belongs in the work area of the display that shows most of it,
+or nothing: hidden, cloaked, minimized, maximized, full-screen, elevated, hung, parked, dragged, snapped (`IsWindowArranged`), own,
+tool, never-activate and child windows, windows without a title bar or sizing border, windows on two displays (48 by 32 pixels on
+each) and windows no display shows are left alone. "New" is `FirstTime`: what is visible at switch-on is not new.
+
+The slide is one posted move through the mover about every 15 ms for 200 ms (one move when animations are off), so that it can stop
+between two steps: a window that is not where the last step left it was moved by its program or the person. Three slides that did not
+last and the window is left for good. A held window is left alone, as `SlideBack` is the lowest source. Nothing is looked at while the
+session is locked, the display is off, a full-screen app is in front or a mouse button is held (a program may drag its own window
+without a move loop); what happens then is not caught up later.
 
 ## Window commands
 
