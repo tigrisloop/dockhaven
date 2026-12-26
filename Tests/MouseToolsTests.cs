@@ -192,6 +192,17 @@ public sealed class MouseToolsTests : IDisposable
     }
 
     [Fact]
+    public void ShakingOnKeepsItLarge()
+    {
+        _tools.Apply(new() { Shake = true });
+        Shake();
+        var first = Assert.Single(_timers);
+        Shake();
+        Assert.Equal(["enlarge 6"], _pointer.Calls);
+        Assert.NotSame(first, Assert.Single(_timers)); // the wait starts over
+    }
+
+    [Fact]
     public void ShakingWithAButtonHeldIsDrawing()
     {
         _tools.Apply(new() { Shake = true });
