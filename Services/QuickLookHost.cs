@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text.Json;
@@ -221,30 +220,10 @@ internal sealed class QuickLookHost : IDisposable
     }
 
     /// <summary>Whether PowerToys on this PC takes Space for Peek.</summary>
-    internal static bool PeekHoldsSpace()
-    {
-        var running = Process.GetProcessesByName("PowerToys");
-        foreach (var process in running) process.Dispose();
-        return running.Length > 0 && PeekHoldsSpace(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "PowerToys"), true);
-    }
+    internal static bool PeekHoldsSpace() => PowerToys.Running() && PeekHoldsSpace(PowerToys.Folder, true);
 
     internal static bool PeekHoldsSpace(string powerToys, bool running) =>
-        PeekHoldsSpace(Text(Path.Combine(powerToys, "settings.json")), Text(Path.Combine(powerToys, "Peek", "settings.json")), running);
-
-    // Null when there is no file, empty when it cannot be read.
-    private static string? Text(string path)
-    {
-        try
-        {
-            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            if (stream.Length > 1024 * 1024) return "";
-            using var reader = new StreamReader(stream);
-            return reader.ReadToEnd();
-        }
-        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { return null; }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return ""; }
-    }
+        PeekHoldsSpace(PowerToys.Text(Path.Combine(powerToys, "settings.json")), PowerToys.Text(Path.Combine(powerToys, "Peek", "settings.json")), running);
 
     /// <summary>
     /// Whether PowerToys Peek opens on Space: PowerToys runs, Peek is on, and its Space option is on. The two texts are its

@@ -125,7 +125,8 @@ internal static class SettingsBackup
         {
             if (key.Equals("Mcp", StringComparison.OrdinalIgnoreCase) || key.Equals("AskAi", StringComparison.OrdinalIgnoreCase)
                 || key.Equals("DesktopReveal", StringComparison.OrdinalIgnoreCase) && root[key] is not null) root.Remove(key);
-            else if (key.Equals("QuickLook", StringComparison.OrdinalIgnoreCase)) root[key] = null; // the dock writes "no record" as null
+            else if (key.Equals("QuickLook", StringComparison.OrdinalIgnoreCase) || key.Equals("MouseTools", StringComparison.OrdinalIgnoreCase))
+                root[key] = null; // they hook input: a restore switches none on; the dock writes "no record" as null
         }
         NoChosenPlaces(root);
         return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));

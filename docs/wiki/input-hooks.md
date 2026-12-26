@@ -18,7 +18,7 @@ A user runs on the hook thread. It reads memory, decides whether to swallow, que
 
 ## Who uses it
 
-Windows key (`Services/WindowsStartKey.cs`), volume keys (`Services/VolumeKeys.cs`), Alt+Tab (`AltTabSwitcher.cs`), Minimize button (`Services/CaptionGenie.cs`, `MainWindow.TitleBarGenie.cs`), wheel over the music card (`Widgets/MediaWidget.Wheel.cs`), Space in Explorer (`Services/QuickLookHost.cs`, [quick-look.md](quick-look.md)).
+Windows key (`Services/WindowsStartKey.cs`), volume keys (`Services/VolumeKeys.cs`), Alt+Tab (`AltTabSwitcher.cs`), Minimize button (`Services/CaptionGenie.cs`, `MainWindow.TitleBarGenie.cs`), wheel over the music card (`Widgets/MediaWidget.Wheel.cs`), Space in Explorer (`Services/QuickLookHost.cs`, [quick-look.md](quick-look.md)), the mouse tools ([mouse-tools.md](mouse-tools.md)).
 The click on the wallpaper (`DesktopClicks` in `Services/DesktopReveal.cs`) is one too; it never swallows.
 
 ## Traps
