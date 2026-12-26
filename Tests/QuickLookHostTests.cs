@@ -139,6 +139,23 @@ public sealed class QuickLookHostTests : IDisposable
         Assert.Equal(0, _reads);
     }
 
+    [Theory]
+    [InlineData(0x2Du)] // Insert
+    [InlineData(0x14u)] // Caps Lock
+    public void SpaceWithTheKeyOfAScreenReaderIsLeftAlone(uint reader)
+    {
+        _system.Key(reader);
+        Press(Space);
+        Assert.Equal(0, _reads);
+        _system.Key(reader, up: true);
+        Press(Space);
+        Assert.Equal(1, _reads);
+        _system.Key(reader); // its release was never seen: the PC was locked meanwhile
+        _now += 6_000;
+        Press(Space);
+        Assert.Equal(2, _reads);
+    }
+
     [Fact]
     public void RightAfterALetterSpaceIsPartOfTheTypedName()
     {

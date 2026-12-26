@@ -20,6 +20,9 @@ internal sealed class QuickLookHost : IDisposable
     private const uint SpaceKey = 0x20, EscapeKey = 0x1B;
     /// <summary>A space this soon after a letter is part of a name being typed to find a file.</summary>
     private const long TypingPause = 1_000;
+    /// <summary>A screen reader's key counts as held no longer than this: its release can go unseen (a lock, a Windows prompt).</summary>
+    private const long HeldAtMost = 5_000;
+    private const long Never = long.MinValue / 2;
     /// <summary>An answer later than this is no longer waited for by the person.</summary>
     private const long TooLate = 2_000;
     /// <summary>After this Explorer counts as hung: the thread is left to it and a new one asks.</summary>
@@ -37,7 +40,9 @@ internal sealed class QuickLookHost : IDisposable
     private volatile Action? _close; // closes the open preview; null when there is none
     private nint _source;            // the window the preview was opened from
     private string[] _shown = [];
-    private long _typed = long.MinValue / 2;
+    private long _typed = Never;
+    // When Insert or Caps Lock went down; Narrator, NVDA and JAWS have commands with one of them and Space.
+    private long _readerKey = Never;
     private bool _spaceDown;
 
     internal QuickLookHost(InputHooks? hooks = null)
@@ -83,9 +88,11 @@ internal sealed class QuickLookHost : IDisposable
             else if (!_spaceDown)
             {
                 _spaceDown = true;
-                if (_clock() - _typed > TypingPause && !_modifier()) Look(_front(), _clock());
+                if (_clock() - _typed > TypingPause && _clock() - _readerKey > HeldAtMost && !_modifier()) Look(_front(), _clock());
             }
         }
+        // Followed here, not asked of Windows: a screen reader that swallows its key hides it there.
+        else if (key.Vk is 0x2D or 0x14) _readerKey = key.Up ? Never : _clock();
         else if (!key.Up)
         {
             // Explorer may have kept the keyboard (Windows can refuse to move it): Esc there closes the preview too.
