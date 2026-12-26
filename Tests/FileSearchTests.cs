@@ -379,7 +379,7 @@ public class FileSearchOpeningTests
         Press(window, Key.LineFeed);                     // what Ctrl+Enter presses
         Assert.Equal([@"C:\qzx-test\qzx.txt"], launched);
         Assert.Single(previewed);
-        Assert.Equal(["Open", "Pin to dock", "Open file location"], Menu(window));
+        Assert.Equal(["Open", "Pin to dock", UiText.Get("QuickSearchShelfPin"), "Open file location"], Menu(window));
     });
 
     [Theory]
