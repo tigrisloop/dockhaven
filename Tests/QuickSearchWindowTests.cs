@@ -60,11 +60,11 @@ public class QuickSearchWindowTests
     });
 
     [Fact]
-    public void EnterOnAScriptOpensItsFolder() => Run(window =>
+    public void CtrlEnterOnAScriptOpensItsFolder() => Run(window =>
     {
         var opened = Fake(window, _ => ["run.bat"]);
         Box(window).Text = "run";
-        Press(window, Key.Enter);
+        Press(window, Key.LineFeed);
 
         Pump(() => opened.Count > 0);
         Assert.Equal([@"C:\qzx-test\"], opened);
@@ -222,6 +222,7 @@ public class QuickSearchWindowTests
         typeof(OverlayWindow).GetField("_dismissing", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(window, true);
         Set(window, "_engine", new QuickSearchEngine(new Source(names)));
         Set(window, "_launch", (Action<string>)opened.Add);
+        Set(window, "_preview", (Action<string>)opened.Add);      // a file row opens its preview
         return opened;
     }
 

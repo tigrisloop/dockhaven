@@ -1,4 +1,6 @@
 using System.IO;
+using System.Windows.Controls;
+using System.Windows.Input;
 using Dockhaven.Models;
 using Dockhaven.Services;
 
@@ -30,6 +32,7 @@ public class FileSearchQueryTests
     [InlineData("")]
     [InlineData("   ")]
     [InlineData("a")]                 // one letter would ask for half the disk
+    [InlineData("a b")]               // two single letters took 300 ms here
     [InlineData("%%")]
     [InlineData("-- ..")]             // punctuation only makes the provider fail
     [InlineData("\"\"''")]
@@ -180,4 +183,264 @@ public class FileSearchSettingsTests
         }
         finally { root.Delete(true); }
     }
+}
+
+/// <summary>The one thread that talks to the index, and what Quick Search shows of its answers.</summary>
+public class FileSearchIndexTests
+{
+    /// <summary>Stands for the provider: records what it was asked and on which thread, and answers with these item URLs.</summary>
+    private sealed class Fake(Func<string, IEnumerable<string>> answer) : IIndexConnection
+    {
+        internal readonly List<string> Asked = [];
+        internal readonly HashSet<int> Threads = [];
+        internal int Closed;
+
+        public IEnumerable<string> Read(string query)
+        {
+            lock (Asked) { Asked.Add(query); Threads.Add(Environment.CurrentManagedThreadId); }
+            return answer(query);
+        }
+
+        public void Dispose() => Closed++;
+    }
+
+    private static string[] Contents(string query) => query.Contains("System.Search.Contents") ? ["file:C:/qzx/inside.txt", "file:C:/qzx/qzx note.txt"] : [];
+    private static string[] Names(string query) => query.Contains("System.FileName")
+        ? ["file:C:/qzx/old qzx.txt", "file:C:/qzx/qzx note.txt", "file:C:/qzx/private/qzx secret.txt", "mapi://qzx/mail"] : Contents(query);
+
+    private static async Task<QuickSnapshot> Search(string typed, params IQuickSource[] sources)
+    {
+        QuickSnapshot? last = null;
+        await new QuickSearchEngine(sources).SearchAsync(typed, found => last = found, CancellationToken.None);
+        return last!;
+    }
+
+    private static IQuickSource[] Sources(WindowsSearchIndex index, FileSearchSettings? settings = null) =>
+        [new WindowsSearchSource(() => index, settings ?? new(), contents: false), new WindowsSearchSource(() => index, settings ?? new(), contents: true),
+         new WebSource([])];
+
+    [Fact]
+    public async Task NamesComeFirstThenContentsAndEveryFileOnce()
+    {
+        var fake = new Fake(Names);
+        using var index = new WindowsSearchIndex(() => fake);
+
+        var found = await Search("qzx", Sources(index, new() { ExcludedFolders = [@"C:\qzx\private"] }));
+
+        // The name that starts with the typed text first; the excluded folder and what is not a file are not there.
+        Assert.Equal([@"file:C:\qzx\qzx note.txt", @"file:C:\qzx\old qzx.txt", @"file:C:\qzx\inside.txt", "web"], found.Results.Select(r => r.Id));
+        Assert.Equal(2, fake.Asked.Count);
+        Assert.Contains("System.FileName", fake.Asked[0]);                  // names are asked first
+        Assert.NotEqual(Environment.CurrentManagedThreadId, Assert.Single(fake.Threads));
+    }
+
+    [Fact]
+    public async Task SwitchedOffNothingIsAsked()
+    {
+        var opened = 0;
+        using var index = new WindowsSearchIndex(() => { opened++; return new Fake(Names); });
+
+        var found = await Search("qzx", Sources(index, new() { Off = true }));
+
+        Assert.Equal(["web"], found.Results.Select(r => r.Id));
+        Assert.Equal(0, opened);
+    }
+
+    [Fact]
+    public async Task NothingToSearchForAsksNothing()
+    {
+        var opened = 0;
+        using var index = new WindowsSearchIndex(() => { opened++; return new Fake(Names); });
+
+        await Search("a", Sources(index));
+
+        Assert.Equal(0, opened);
+    }
+
+    /// <summary>With no index one row says so, last, so that Enter still does what it did: here the web search.</summary>
+    [Fact]
+    public async Task AnIndexThatDoesNotAnswerIsSaidOnceAtTheEnd()
+    {
+        using var index = new WindowsSearchIndex(() => throw new System.Runtime.InteropServices.COMException("off", unchecked((int)0x80040154)));
+
+        var found = await Search("qzx", Sources(index));
+
+        Assert.Equal(["web", "indexoff"], found.Results.Select(r => r.Id));
+    }
+
+    [Fact]
+    public async Task AReplacedQueryIsNotRunAndARunningOneStopsAtTheNextRow()
+    {
+        using var reading = new ManualResetEventSlim();
+        using var go = new ManualResetEventSlim();
+        var rows = 0;
+        IEnumerable<string> Slow()
+        {
+            for (var i = 0; i < 100; i++)
+            {
+                rows++;
+                reading.Set();
+                Assert.True(go.Wait(5000));
+                yield return "file:C:/qzx/" + i;
+            }
+        }
+        var fake = new Fake(query => query.Contains("first") ? Slow() : ["file:C:/qzx/second"]);
+        using var index = new WindowsSearchIndex(() => fake);
+        using var first = new CancellationTokenSource();
+
+        var (names, contents) = index.Ask("first", [], first.Token);
+        Assert.True(reading.Wait(5000));
+        first.Cancel();                                                     // the next key
+        var (second, _) = index.Ask("second", [], CancellationToken.None);
+        go.Set();
+
+        Assert.Equal([@"C:\qzx\second"], await second);
+        Assert.Equal(1, rows);                                              // stopped after the row it was at
+        Assert.Empty((await names)!);
+        Assert.Empty((await contents)!);
+        Assert.DoesNotContain(fake.Asked, query => query.Contains("first") && query.Contains("System.Search.Contents"));
+    }
+
+    [Fact]
+    public async Task ClosingEndsTheConnectionAndLaterQuestionsAreEmpty()
+    {
+        var fake = new Fake(Names);
+        var index = new WindowsSearchIndex(() => fake);
+        await index.Ask("qzx", [], CancellationToken.None).Names;
+
+        index.Dispose();
+
+        Assert.Empty((await index.Ask("other", [], CancellationToken.None).Names)!);
+        Assert.True(SpinWait.SpinUntil(() => fake.Closed == 1, 5000));
+    }
+
+    [Fact]
+    public async Task ExcludedFoldersHoldForTheUsualFoldersToo()
+    {
+        var files = new List<Widgets.SearchWidget.Entry> { new("qzx a.txt", @"C:\qzx\a.txt", false), new("qzx b.txt", @"C:\qzx\private\b.txt", false) };
+        var settings = new FileSearchSettings { ExcludedFolders = [@"C:\qzx\private"] };
+
+        var found = await Search("qzx", new FileSource(() => files, excluded: settings.Excludes));
+
+        Assert.Equal(["qzx a.txt"], found.Results.Select(r => r.Title));
+    }
+}
+
+/// <summary>Opening rules: a file is shown in the preview first; Ctrl+Enter opens its app; what may not be launched offers its folder only.</summary>
+[Collection("UiText")]
+public class FileSearchOpeningTests
+{
+    private static void Run(string path, Action<QuickSearchWindow, List<string>, List<string>> body) => QuickSearchHarness.Run(window =>
+    {
+        var launched = new List<string>();
+        var previewed = new List<string>();
+        typeof(OverlayWindow).GetField("_dismissing", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(window, true);
+        var files = new List<Widgets.SearchWidget.Entry> { new(Path.GetFileName(path), path, path.EndsWith(".lnk", StringComparison.Ordinal)) };
+        QuickSearchHarness.Set(window, "_engine", new QuickSearchEngine(new FileSource(() => files)));
+        QuickSearchHarness.Set(window, "_launch", (Action<string>)launched.Add);
+        QuickSearchHarness.Set(window, "_preview", (Action<string>)previewed.Add);
+        QuickSearchHarness.Box(window).Text = "qzx";
+        QuickSearchHarness.Pump(() => QuickSearchHarness.Field<string>(window, "_shownFor") == "qzx" && QuickSearchHarness.Field<bool>(window, "_complete"));
+        body(window, launched, previewed);
+    });
+
+    private static void Press(QuickSearchWindow window, Key key) =>
+        typeof(QuickSearchWindow).GetMethod("Press", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(window, [key]);
+
+    private static string[] Menu(QuickSearchWindow window)
+    {
+        var row = QuickSearchHarness.Field<ItemsControl>(window, "_list").Items[0]!;
+        var actions = ((string Name, Action Run)[])row.GetType().GetProperty("Menu")!.GetValue(row)!;
+        return [.. actions.Select(action => action.Name)];
+    }
+
+    [Fact]
+    public void EnterShowsThePreviewAndCtrlEnterOpensTheApp() => Run(@"C:\qzx-test\qzx.txt", (window, launched, previewed) =>
+    {
+        Press(window, Key.Enter);
+        Assert.Equal([@"C:\qzx-test\qzx.txt"], previewed);
+        Assert.Empty(launched);
+
+        Press(window, Key.LineFeed);                     // what Ctrl+Enter presses
+        Assert.Equal([@"C:\qzx-test\qzx.txt"], launched);
+        Assert.Single(previewed);
+        Assert.Equal(["Open", "Pin to dock", "Open file location"], Menu(window));
+    });
+
+    [Theory]
+    [InlineData(@"C:\qzx-test\qzx.bat", @"C:\qzx-test\")]
+    [InlineData(@"\\example.invalid\share\qzx.txt", @"\\example.invalid\share\")]
+    public void ARefusedFileOffersItsFolderOnly(string path, string folder) => Run(path, (window, launched, previewed) =>
+    {
+        Assert.Equal(["Open file location"], Menu(window));
+        Press(window, Key.LineFeed);
+        Assert.Equal([folder], launched);
+    });
+
+    [Fact]
+    public void AnAppOpensAtOnce() => Run(@"C:\qzx-test\qzx.lnk", (window, launched, previewed) =>
+    {
+        Press(window, Key.Enter);
+        Assert.Equal([@"C:\qzx-test\qzx.lnk"], launched);
+        Assert.Empty(previewed);
+    });
+
+    [Fact]
+    public void AFolderOpensAtOnce()
+    {
+        var folder = Directory.CreateTempSubdirectory("qzx-");
+        try
+        {
+            Run(folder.FullName, (window, launched, previewed) =>
+            {
+                Press(window, Key.Enter);
+                Assert.Equal([folder.FullName + @"\"], launched);
+                Assert.Empty(previewed);
+            });
+        }
+        finally { folder.Delete(true); }
+    }
+
+    [Fact]
+    public void WithNoIndexTheRowOpensTheIndexingSettings() => QuickSearchHarness.Run(window =>
+    {
+        var opened = 0;
+        typeof(OverlayWindow).GetField("_dismissing", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(window, true);
+        using var index = new WindowsSearchIndex(() => throw new System.Runtime.InteropServices.COMException("off"));
+        QuickSearchHarness.Set(window, "_engine", new QuickSearchEngine(new WindowsSearchSource(() => index, new(), contents: false)));
+        QuickSearchHarness.Set(window, "_indexSettings", (Action)(() => opened++));
+        QuickSearchHarness.Box(window).Text = "qzx";
+        Press(window, Key.Enter);
+        QuickSearchHarness.Pump(() => opened == 1);
+    });
+
+    [Fact]
+    public void ThePreviewOffersTheAppAndTheFolderOfAFileItMayLaunch()
+    {
+        var launched = new List<string>();
+        var actions = QuickSearchWindow.FileActions(@"C:\qzx-test\qzx.txt", launched.Add);
+        foreach (var action in actions) action.Run();
+
+        Assert.Equal([@"C:\qzx-test\qzx.txt", @"C:\qzx-test\"], launched);
+        Assert.Single(QuickSearchWindow.FileActions(@"C:\qzx-test\qzx.ps1", launched.Add));
+        Assert.Single(QuickSearchWindow.FileActions(@"\\example.invalid\share\qzx.txt", launched.Add));
+    }
+
+    [Fact]
+    public void ThePreviewShowsThoseActionsAsButtons() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var run = 0;
+        var window = new Files.FilePreviewWindow(null, [@"C:\qzx-test\qzx.txt"], actions: [("Open qzx", () => run++), ("Its folder", () => { })]);
+
+        var buttons = Buttons((System.Windows.DependencyObject)window.Content).Where(b => b.Content is "Open qzx" or "Its folder").ToList();
+        Assert.Equal(["Open qzx", "Its folder"], buttons.Select(b => b.Content));
+        Assert.Equal("Open qzx", System.Windows.Automation.AutomationProperties.GetName(buttons[0]));
+        buttons[0].RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        Assert.Equal(1, run);
+    });
+
+    private static IEnumerable<Button> Buttons(System.Windows.DependencyObject root) =>
+        System.Windows.LogicalTreeHelper.GetChildren(root).OfType<System.Windows.DependencyObject>()
+            .SelectMany(child => child is Button button ? [button] : Buttons(child));
 }

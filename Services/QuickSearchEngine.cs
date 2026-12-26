@@ -83,8 +83,10 @@ internal sealed class QuickSearchEngine(params IQuickSource[] sources)
             .Concat(all.OfType<MatchResult>().OrderBy(m => m.Rank).ThenByDescending(m => m.Use).ThenBy(m => m is AppResult).ThenBy(m => m.Title.Length))
             .Take(MaxResults - 1).ToList();
         var apps = rows.OfType<AppResult>().Select(app => app.Title).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        rows.AddRange(all.OfType<FileResult>().Where(f => !(f.File.IsApp && apps.Contains(f.File.Name))).Take(MaxResults - 1 - rows.Count));
+        rows.AddRange(all.OfType<FileResult>().Where(f => !(f.File.IsApp && apps.Contains(f.File.Name)))
+            .DistinctBy(f => f.File.Path, StringComparer.OrdinalIgnoreCase).Take(MaxResults - 1 - rows.Count));
         rows.AddRange(all.OfType<WebResult>().Where(web => !web.Keyword));
+        rows.AddRange(all.OfType<IndexOffResult>());   // last, so Enter still does what it did
         return new(rows, given.Any(answer => answer.NotReady), complete);
     }
 }
@@ -152,8 +154,8 @@ internal sealed class AppSource(Func<IReadOnlyList<InstalledApp>?> apps, Func<IR
     ];
 }
 
-/// <summary>Start menu links and the files of the user's own folders.</summary>
-internal sealed class FileSource(Func<IReadOnlyList<SearchWidget.Entry>?> files, Func<IReadOnlyDictionary<string, double>>? scores = null) : IQuickSource
+/// <summary>Start menu links and the files of the user's own folders, without the excluded ones.</summary>
+internal sealed class FileSource(Func<IReadOnlyList<SearchWidget.Entry>?> files, Func<IReadOnlyDictionary<string, double>>? scores = null, Func<string, bool>? excluded = null) : IQuickSource
 {
     public IReadOnlyList<QuickResult>? Find(string query, CancellationToken cancel)
     {
@@ -163,7 +165,7 @@ internal sealed class FileSource(Func<IReadOnlyList<SearchWidget.Entry>?> files,
         [
             .. list.TakeWhile(_ => !cancel.IsCancellationRequested)
                 .Select(f => (File: f, Rank: QuickSearchActions.NameRank(f.Name, query, compare)))
-                .Where(m => m.Rank != int.MaxValue)
+                .Where(m => m.Rank != int.MaxValue && excluded?.Invoke(m.File.Path) != true)
                 .OrderBy(m => m.File.IsApp ? 0 : 1).ThenBy(m => m.Rank)
                 .ThenByDescending(m => scores?.Invoke().GetValueOrDefault(AppUsage.FileKey(m.File.Path)) ?? 0).ThenBy(m => m.File.Name.Length)
                 // More than there is room for: the engine still leaves out links to apps it shows.
