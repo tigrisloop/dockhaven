@@ -257,6 +257,9 @@ public partial class App : Application
             GenieRecovery.RecoverAfterCrash();
             Services.WindowMover.Shared.RecoverAfterCrash();
             _startKey = BindStartKey();
+            _corners = new(Dispatcher);
+            _corners.Apply(FeaturePreferences.Current.ScreenCorners);
+            FeaturePreferences.Changed += (_, _) => _corners.Apply(FeaturePreferences.Current.ScreenCorners);
             // With Windows' own Start chosen there is no keyboard hook for it.
             FeaturePreferences.Changed += (_, _) => _startKey?.Listen(!FeaturePreferences.Current.UseWindowsStart);
         }
@@ -508,6 +511,7 @@ public partial class App : Application
         _accentWatcher?.Dispose();
         _hotCorners?.Dispose();
         _musicTint?.Dispose();
+        _corners?.Dispose();
         _lowBattery?.Dispose();
         DockProfiles?.Dispose();
         _mcp?.Dispose();

@@ -12,5 +12,6 @@
   "ColorPickerHotkey": true,
   "QuietHotkey": true,
   "StandbyHotkey": true,
-  "StandbyAuto": true
+  "StandbyAuto": true,
+  "ScreenCorners": { "Enabled": true }
 }

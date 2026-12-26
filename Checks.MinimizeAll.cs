@@ -15,6 +15,9 @@ internal static partial class Checks
     private static async Task CheckMinimizeAll(App app, TextWriter log)
     {
         var advanced = app.Prefs.AdvancedDock;
+        // A check run has no screen corners of its own.
+        using var corners = new CornerWindows(app.Dispatcher);
+        corners.Apply(new() { Enabled = true });
         try
         {
             foreach (var full in new[] { true, false })
@@ -24,12 +27,14 @@ internal static partial class Checks
                 var surfaces = app.Windows.OfType<Window>().Where(w => w.IsVisible && MinimizeGuard.IsWatching(w)).ToArray();
                 var dock = full ? typeof(MainWindow) : typeof(DockWindow);
                 if (!surfaces.Any(w => w.GetType() == dock)) throw new InvalidOperationException($"The {dock.Name} is not on screen as a guarded surface.");
+                if (!surfaces.Any(w => w.Title == CornerWindows.WindowTitle) && !FullScreen.AppInFront())
+                    throw new InvalidOperationException("The screen corners are not on screen as guarded surfaces.");
                 var checkedNames = new List<string>();
                 foreach (var surface in surfaces)
                 {
                     var handle = new WindowInteropHelper(surface).Handle;
                     if (!MinimizeNative.IsWindowVisible(handle)) continue; // hidden for a full-screen app: the guard's test covers it
-                    var name = surface.GetType().Name;
+                    var name = surface.GetType() == typeof(Window) ? surface.Title : surface.GetType().Name;
                     var before = Displays.Bounds(handle);
                     MinimizeNative.ShowWindow(handle, 7 /* SW_SHOWMINNOACTIVE */);
                     await Task.Delay(600);
