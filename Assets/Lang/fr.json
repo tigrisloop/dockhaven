@@ -2355,5 +2355,19 @@
  "ShortcutSheetNoKeys": "Les menus de cette application n'affichent aucun raccourci",
  "ShortcutSheetNoMatch": "Aucune correspondance de raccourci",
  "NumberKeysSwitch": "Ouvrir les éléments du dock avec Win+numéro",
- "NumberKeysHelp": "Win+1 à Win+9 ouvrez ou passez à l'élément à cet endroit sur le dock ; Win+Shift+number ouvre une nouvelle fenêtre. Fonctionne uniquement lorsque le dock remplace la barre des tâches Windows ; avec la barre des tâches conservée, ces clés restent avec Windows."
+ "NumberKeysHelp": "Win+1 à Win+9 ouvrez ou passez à l'élément à cet endroit sur le dock ; Win+Shift+number ouvre une nouvelle fenêtre. Fonctionne uniquement lorsque le dock remplace la barre des tâches Windows ; avec la barre des tâches conservée, ces clés restent avec Windows.",
+ "QuickSearchShelfApps": "Applications",
+ "QuickSearchShelfFiles": "Fichiers",
+ "QuickSearchShelfActions": "Actions",
+ "QuickSearchShelfClipboard": "Presse-papiers",
+ "QuickSearchShelfPin": "Épingler à la recherche rapide",
+ "QuickSearchShelfUnpin": "Retirer de la recherche rapide",
+ "QuickSearchShelfFull": "La recherche rapide contient neuf broches. Détachez-en un d’abord.",
+ "QuickSearchShelfRecent": "Recherche récente",
+ "QuickSearchShelfClear": "Effacer les recherches récentes",
+ "QuickSearchShelfCleared": "Les recherches récentes ont été effacées.",
+ "QuickSearchShelfClearFailed": "Les recherches récentes n'ont pas pu être effacées. Essayer à nouveau.",
+ "QuickSearchShelfClipboardOff": "Le widget Presse-papiers est désactivé, donc rien n'est enregistré. Allumez-le pour voir vos copies ici.",
+ "QuickSearchShelfHistory": "Mémoriser les recherches récentes",
+ "QuickSearchShelfHelp": "Une recherche n'est conservée que lorsque vous ouvrez l'un de ses résultats. Il reste sur ce PC et n'est pas dans les sauvegardes ; le désactiver le supprime. Épinglez un résultat avec son bouton ⋯ et ouvrez-le avec Alt+1 à Alt+9. Ctrl+1 à Ctrl+4 affiche uniquement les applications, les fichiers, les actions ou le presse-papiers."
 }

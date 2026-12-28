@@ -2169,7 +2169,21 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["ShortcutSheetNoKeys"] = "The menus of this app show no shortcuts",
             ["ShortcutSheetNoMatch"] = "No shortcut matches",
             ["NumberKeysSwitch"] = "Open dock items with Win+number",
-            ["NumberKeysHelp"] = "Win+1 to Win+9 open or switch to the item at that place on the dock; Win+Shift+number opens a new window. Works only while the dock replaces the Windows taskbar; with the taskbar kept, these keys stay with Windows."
+            ["NumberKeysHelp"] = "Win+1 to Win+9 open or switch to the item at that place on the dock; Win+Shift+number opens a new window. Works only while the dock replaces the Windows taskbar; with the taskbar kept, these keys stay with Windows.",
+            ["QuickSearchShelfApps"] = "Apps",
+            ["QuickSearchShelfFiles"] = "Files",
+            ["QuickSearchShelfActions"] = "Actions",
+            ["QuickSearchShelfClipboard"] = "Clipboard",
+            ["QuickSearchShelfPin"] = "Pin to Quick Search",
+            ["QuickSearchShelfUnpin"] = "Unpin from Quick Search",
+            ["QuickSearchShelfFull"] = "Quick Search holds nine pins. Unpin one first.",
+            ["QuickSearchShelfRecent"] = "Recent search",
+            ["QuickSearchShelfClear"] = "Clear recent searches",
+            ["QuickSearchShelfCleared"] = "Recent searches cleared.",
+            ["QuickSearchShelfClearFailed"] = "Recent searches could not be cleared. Try again.",
+            ["QuickSearchShelfClipboardOff"] = "The Clipboard widget is off, so nothing is recorded. Turn it on to see your copies here.",
+            ["QuickSearchShelfHistory"] = "Remember recent searches",
+            ["QuickSearchShelfHelp"] = "A search is kept only when you open one of its results. It stays on this PC and is not in backups; switching this off removes it. Pin a result with its ⋯ button and open it with Alt+1 to Alt+9. Ctrl+1 to Ctrl+4 show only apps, files, actions or the clipboard."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

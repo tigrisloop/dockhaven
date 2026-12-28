@@ -2354,5 +2354,19 @@
  "ShortcutSheetNoKeys": "I menu di questa app non mostrano scorciatoie",
  "ShortcutSheetNoMatch": "Nessuna corrispondenza di scelta rapida",
  "NumberKeysSwitch": "Apri gli elementi del dock con Win+numero",
- "NumberKeysHelp": "Da Win+1 a Win+9 apri o passa all'oggetto in quella posizione sul dock; Win+Shift+numero apre una nuova finestra. Funziona solo mentre il dock sostituisce la barra delle applicazioni di Windows; mantenendo la barra delle applicazioni, questi tasti rimangono con Windows."
+ "NumberKeysHelp": "Da Win+1 a Win+9 apri o passa all'oggetto in quella posizione sul dock; Win+Shift+numero apre una nuova finestra. Funziona solo mentre il dock sostituisce la barra delle applicazioni di Windows; mantenendo la barra delle applicazioni, questi tasti rimangono con Windows.",
+ "QuickSearchShelfApps": "App",
+ "QuickSearchShelfFiles": "File",
+ "QuickSearchShelfActions": "Azioni",
+ "QuickSearchShelfClipboard": "Appunti",
+ "QuickSearchShelfPin": "Aggiungi alla ricerca rapida",
+ "QuickSearchShelfUnpin": "Sblocca dalla Ricerca rapida",
+ "QuickSearchShelfFull": "La ricerca rapida contiene nove pin. Prima sbloccane uno.",
+ "QuickSearchShelfRecent": "Ricerca recente",
+ "QuickSearchShelfClear": "Cancella le ricerche recenti",
+ "QuickSearchShelfCleared": "Ricerche recenti cancellate.",
+ "QuickSearchShelfClearFailed": "Impossibile cancellare le ricerche recenti. Riprova.",
+ "QuickSearchShelfClipboardOff": "Il widget Appunti è disattivato, quindi non viene registrato nulla. Attivalo per vedere le tue copie qui.",
+ "QuickSearchShelfHistory": "Ricorda le ricerche recenti",
+ "QuickSearchShelfHelp": "Una ricerca viene mantenuta solo quando si apre uno dei suoi risultati. Rimane su questo PC e non è presente nei backup; disattivandolo lo si rimuove. Blocca un risultato con il pulsante ⋯ e aprilo con Alt+1 fino ad Alt+9. Da Ctrl+1 a Ctrl+4 mostrano solo app, file, azioni o appunti."
 }

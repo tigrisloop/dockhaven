@@ -2354,5 +2354,19 @@
  "ShortcutSheetNoKeys": "Menuerne i denne app viser ingen genveje",
  "ShortcutSheetNoMatch": "Ingen genveje matcher",
  "NumberKeysSwitch": "Åbn dock elementer med Win+nummer",
- "NumberKeysHelp": "Win+1 til Win+9 åbne eller skift til elementet på det sted på docken; Win+Shift+nummer åbner et nyt vindue. Fungerer kun, mens docken erstatter Windows-proceslinjen; med proceslinjen bevaret, forbliver disse taster med Windows."
+ "NumberKeysHelp": "Win+1 til Win+9 åbne eller skift til elementet på det sted på docken; Win+Shift+nummer åbner et nyt vindue. Fungerer kun, mens docken erstatter Windows-proceslinjen; med proceslinjen bevaret, forbliver disse taster med Windows.",
+ "QuickSearchShelfApps": "Apps",
+ "QuickSearchShelfFiles": "Filer",
+ "QuickSearchShelfActions": "Handlinger",
+ "QuickSearchShelfClipboard": "Udklipsholder",
+ "QuickSearchShelfPin": "Fastgør til hurtig søgning",
+ "QuickSearchShelfUnpin": "Frigør fra Hurtig søgning",
+ "QuickSearchShelfFull": "Hurtig søgning rummer ni stifter. Løsn en først.",
+ "QuickSearchShelfRecent": "Seneste søgning",
+ "QuickSearchShelfClear": "Ryd seneste søgninger",
+ "QuickSearchShelfCleared": "Seneste søgninger blev ryddet.",
+ "QuickSearchShelfClearFailed": "Seneste søgninger kunne ikke ryddes. Prøv igen.",
+ "QuickSearchShelfClipboardOff": "Udklipsholder-widgetten er slået fra, så intet er optaget. Slå den til for at se dine kopier her.",
+ "QuickSearchShelfHistory": "Husk seneste søgninger",
+ "QuickSearchShelfHelp": "En søgning bevares kun, når du åbner et af dens resultater. Det bliver på denne pc og er ikke i sikkerhedskopier; slukkes dette, fjernes det. Fastgør et resultat med dets ⋯-knap, og åbn det med Alt+1 til Alt+9. Ctrl+1 til Ctrl+4 viser kun apps, filer, handlinger eller udklipsholderen."
 }

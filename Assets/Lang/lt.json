@@ -2369,5 +2369,19 @@
  "ShortcutSheetNoKeys": "Šios programos meniu nėra nuorodų",
  "ShortcutSheetNoMatch": "Nėra nuorodų atitikčių",
  "NumberKeysSwitch": "Atidarykite doko elementus naudodami Win + numerį",
- "NumberKeysHelp": "Nuo Win+1 iki Win+9 atidarykite arba perjunkite į elementą toje doko vietoje; Win + Shift + skaičius atidaro naują langą. Veikia tik tada, kai dokas pakeičia Windows užduočių juostą; išlaikant užduočių juostą, šie klavišai lieka su „Windows“."
+ "NumberKeysHelp": "Nuo Win+1 iki Win+9 atidarykite arba perjunkite į elementą toje doko vietoje; Win + Shift + skaičius atidaro naują langą. Veikia tik tada, kai dokas pakeičia Windows užduočių juostą; išlaikant užduočių juostą, šie klavišai lieka su „Windows“.",
+ "QuickSearchShelfApps": "Programėlės",
+ "QuickSearchShelfFiles": "Failai",
+ "QuickSearchShelfActions": "Veiksmai",
+ "QuickSearchShelfClipboard": "Iškarpinė",
+ "QuickSearchShelfPin": "Prisegti prie greitosios paieškos",
+ "QuickSearchShelfUnpin": "Atsegti nuo greitosios paieškos",
+ "QuickSearchShelfFull": "Greitoji paieška turi devynis kaiščius. Pirmiausia atsegkite vieną.",
+ "QuickSearchShelfRecent": "Naujausia paieška",
+ "QuickSearchShelfClear": "Išvalyti paskutines paieškas",
+ "QuickSearchShelfCleared": "Paskutinės paieškos išvalytos.",
+ "QuickSearchShelfClearFailed": "Nepavyko išvalyti naujausių paieškų. Bandykite dar kartą.",
+ "QuickSearchShelfClipboardOff": "Iškarpinės valdiklis išjungtas, todėl niekas neįrašoma. Įjunkite, kad čia matytumėte savo kopijas.",
+ "QuickSearchShelfHistory": "Prisiminkite naujausias paieškas",
+ "QuickSearchShelfHelp": "Paieška vykdoma tik tada, kai atidarote vieną iš jos rezultatų. Jis lieka šiame kompiuteryje ir nėra atsarginėse kopijose; išjungus tai pašalinama. Prisekite rezultatą mygtuku ⋯ ir atidarykite jį nuo Alt+1 iki Alt+9. Nuo Ctrl+1 iki Ctrl+4 rodomos tik programos, failai, veiksmai arba mainų sritis."
 }

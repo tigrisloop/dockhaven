@@ -2355,5 +2355,19 @@
  "ShortcutSheetNoKeys": "Os menus deste aplicativo não mostram atalhos",
  "ShortcutSheetNoMatch": "Nenhum atalho corresponde",
  "NumberKeysSwitch": "Abra itens de dock com Win + número",
- "NumberKeysHelp": "Win+1 para Win+9 abre ou muda para o item naquele local no dock; Win+Shift+número abre uma nova janela. Funciona apenas enquanto o dock substitui a barra de tarefas do Windows; com a barra de tarefas mantida, essas teclas permanecem no Windows."
+ "NumberKeysHelp": "Win+1 para Win+9 abre ou muda para o item naquele local no dock; Win+Shift+número abre uma nova janela. Funciona apenas enquanto o dock substitui a barra de tarefas do Windows; com a barra de tarefas mantida, essas teclas permanecem no Windows.",
+ "QuickSearchShelfApps": "Aplicativos",
+ "QuickSearchShelfFiles": "Arquivos",
+ "QuickSearchShelfActions": "Ações",
+ "QuickSearchShelfClipboard": "Área de transferência",
+ "QuickSearchShelfPin": "Fixar na pesquisa rápida",
+ "QuickSearchShelfUnpin": "Liberar da pesquisa rápida",
+ "QuickSearchShelfFull": "A Pesquisa Rápida contém nove pinos. Solte um primeiro.",
+ "QuickSearchShelfRecent": "Pesquisa recente",
+ "QuickSearchShelfClear": "Limpar pesquisas recentes",
+ "QuickSearchShelfCleared": "Pesquisas recentes apagadas.",
+ "QuickSearchShelfClearFailed": "Não foi possível limpar as pesquisas recentes. Tente novamente.",
+ "QuickSearchShelfClipboardOff": "O widget da área de transferência está desativado, então nada é gravado. Ative-o para ver suas cópias aqui.",
+ "QuickSearchShelfHistory": "Lembre-se de pesquisas recentes",
+ "QuickSearchShelfHelp": "Uma pesquisa é mantida somente quando você abre um de seus resultados. Ele permanece neste PC e não está nos backups; desligar isso o remove. Fixe um resultado com o botão ⋯ e abra-o com Alt+1 a Alt+9. Ctrl+1 a Ctrl+4 mostram apenas aplicativos, arquivos, ações ou a área de transferência."
 }

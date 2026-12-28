@@ -2341,5 +2341,19 @@
  "ShortcutSheetNoKeys": "该应用程序的菜单不显示快捷方式",
  "ShortcutSheetNoMatch": "没有快捷方式匹配",
  "NumberKeysSwitch": "使用 Win+数字打开扩展坞项目",
- "NumberKeysHelp": "Win+1 到 Win+9 打开或切换到 Dock 上该位置的项目； Win+Shift+数字打开一个新窗口。仅当扩展坞取代 Windows 任务栏时才有效；保留任务栏后，这些键仍保留在 Windows 中。"
+ "NumberKeysHelp": "Win+1 到 Win+9 打开或切换到 Dock 上该位置的项目； Win+Shift+数字打开一个新窗口。仅当扩展坞取代 Windows 任务栏时才有效；保留任务栏后，这些键仍保留在 Windows 中。",
+ "QuickSearchShelfApps": "应用程序",
+ "QuickSearchShelfFiles": "文件",
+ "QuickSearchShelfActions": "行动",
+ "QuickSearchShelfClipboard": "剪贴板",
+ "QuickSearchShelfPin": "固定到快速搜索",
+ "QuickSearchShelfUnpin": "从快速搜索中取消固定",
+ "QuickSearchShelfFull": "快速搜索有九个别针。先取消固定一个。",
+ "QuickSearchShelfRecent": "最近搜索",
+ "QuickSearchShelfClear": "清除最近的搜索",
+ "QuickSearchShelfCleared": "最近的搜索已清除。",
+ "QuickSearchShelfClearFailed": "无法清除最近的搜索。再试一次。",
+ "QuickSearchShelfClipboardOff": "剪贴板小部件已关闭，因此不会记录任何内容。打开它即可在此处查看您的副本。",
+ "QuickSearchShelfHistory": "记住最近的搜索",
+ "QuickSearchShelfHelp": "仅当您打开搜索结果之一时才会保留搜索。它保留在这台电脑上并且不在备份中；关闭此功能即可将其删除。使用 ⋯ 按钮固定结果，然后使用 Alt+1 到 Alt+9 打开它。 Ctrl+1 至 Ctrl+4 仅显示应用程序、文件、操作或剪贴板。"
 }

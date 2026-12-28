@@ -2354,5 +2354,19 @@
  "ShortcutSheetNoKeys": "Tämän sovelluksen valikoissa ei ole pikakuvakkeita",
  "ShortcutSheetNoMatch": "Ei osumia pikanäppäimillä",
  "NumberKeysSwitch": "Avaa telakointikohteet Win+-numerolla",
- "NumberKeysHelp": "Win+1 - Win+9 avaa tai vaihda kyseisessä telakalla olevaan kohteeseen; Win+Shift+numero avaa uuden ikkunan. Toimii vain, kun telakka korvaa Windowsin tehtäväpalkin; Kun tehtäväpalkki säilytetään, nämä näppäimet pysyvät Windowsissa."
+ "NumberKeysHelp": "Win+1 - Win+9 avaa tai vaihda kyseisessä telakalla olevaan kohteeseen; Win+Shift+numero avaa uuden ikkunan. Toimii vain, kun telakka korvaa Windowsin tehtäväpalkin; Kun tehtäväpalkki säilytetään, nämä näppäimet pysyvät Windowsissa.",
+ "QuickSearchShelfApps": "Sovellukset",
+ "QuickSearchShelfFiles": "Tiedostot",
+ "QuickSearchShelfActions": "Toiminnot",
+ "QuickSearchShelfClipboard": "Leikepöytä",
+ "QuickSearchShelfPin": "Kiinnitä pikahakuun",
+ "QuickSearchShelfUnpin": "Irrota pikahausta",
+ "QuickSearchShelfFull": "Pikahaku sisältää yhdeksän nastaa. Irrota ensin yksi.",
+ "QuickSearchShelfRecent": "Viimeisin haku",
+ "QuickSearchShelfClear": "Tyhjennä viimeisimmät haut",
+ "QuickSearchShelfCleared": "Viimeaikaiset haut tyhjennetty.",
+ "QuickSearchShelfClearFailed": "Viimeaikaisia hakuja ei voitu tyhjentää. Yritä uudelleen.",
+ "QuickSearchShelfClipboardOff": "Leikepöytä-widget on pois päältä, joten mitään ei tallenneta. Ota se käyttöön nähdäksesi kopiosi täällä.",
+ "QuickSearchShelfHistory": "Muista viimeisimmät haut",
+ "QuickSearchShelfHelp": "Haku säilyy vain, kun avaat jonkin sen tuloksista. Se pysyy tässä PC:ssä eikä ole varmuuskopioissa; tämän kytkeminen pois päältä poistaa sen. Kiinnitä tulos sen ⋯-painikkeella ja avaa se painamalla Alt+1 - Alt+9. Ctrl+1–Ctrl+4 näyttää vain sovellukset, tiedostot, toiminnot tai leikepöydän."
 }

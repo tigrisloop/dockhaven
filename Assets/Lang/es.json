@@ -2355,5 +2355,19 @@
  "ShortcutSheetNoKeys": "Los menús de esta aplicación no muestran accesos directos.",
  "ShortcutSheetNoMatch": "No hay coincidencias de atajos",
  "NumberKeysSwitch": "Abrir elementos del muelle con Win+número",
- "NumberKeysHelp": "Win+1 a Win+9 abre o cambia al elemento en ese lugar en el muelle; Win+Shift+número abre una nueva ventana. Funciona sólo mientras la base reemplaza la barra de tareas de Windows; Si se mantiene la barra de tareas, estas claves permanecen en Windows."
+ "NumberKeysHelp": "Win+1 a Win+9 abre o cambia al elemento en ese lugar en el muelle; Win+Shift+número abre una nueva ventana. Funciona sólo mientras la base reemplaza la barra de tareas de Windows; Si se mantiene la barra de tareas, estas claves permanecen en Windows.",
+ "QuickSearchShelfApps": "Aplicaciones",
+ "QuickSearchShelfFiles": "Archivos",
+ "QuickSearchShelfActions": "Acciones",
+ "QuickSearchShelfClipboard": "portapapeles",
+ "QuickSearchShelfPin": "Anclar a búsqueda rápida",
+ "QuickSearchShelfUnpin": "Desanclar de la búsqueda rápida",
+ "QuickSearchShelfFull": "La búsqueda rápida tiene nueve pines. Desancla uno primero.",
+ "QuickSearchShelfRecent": "Búsqueda reciente",
+ "QuickSearchShelfClear": "Borrar búsquedas recientes",
+ "QuickSearchShelfCleared": "Se borraron las búsquedas recientes.",
+ "QuickSearchShelfClearFailed": "No se pudieron borrar las búsquedas recientes. Intentar otra vez.",
+ "QuickSearchShelfClipboardOff": "El widget Portapapeles está desactivado, por lo que no se registra nada. Actívalo para ver tus copias aquí.",
+ "QuickSearchShelfHistory": "Recordar búsquedas recientes",
+ "QuickSearchShelfHelp": "Una búsqueda se mantiene sólo cuando abre uno de sus resultados. Permanece en esta PC y no está en las copias de seguridad; apagar esto lo elimina. Fija un resultado con su botón ⋯ y ábrelo con Alt+1 a Alt+9. Ctrl+1 a Ctrl+4 muestran solo aplicaciones, archivos, acciones o el portapapeles."
 }

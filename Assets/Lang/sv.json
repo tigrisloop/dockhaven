@@ -2354,5 +2354,19 @@
  "ShortcutSheetNoKeys": "Menyerna i denna app visar inga genvägar",
  "ShortcutSheetNoMatch": "Inga genvägar matchar",
  "NumberKeysSwitch": "Öppna dockningsobjekt med Win+nummer",
- "NumberKeysHelp": "Win+1 till Win+9 öppna eller byt till objektet på den platsen på dockan; Win+Skift+nummer öppnar ett nytt fönster. Fungerar bara när dockan ersätter Windows aktivitetsfält; Med aktivitetsfältet kvar, stannar dessa nycklar med Windows."
+ "NumberKeysHelp": "Win+1 till Win+9 öppna eller byt till objektet på den platsen på dockan; Win+Skift+nummer öppnar ett nytt fönster. Fungerar bara när dockan ersätter Windows aktivitetsfält; Med aktivitetsfältet kvar, stannar dessa nycklar med Windows.",
+ "QuickSearchShelfApps": "Appar",
+ "QuickSearchShelfFiles": "Filer",
+ "QuickSearchShelfActions": "Åtgärder",
+ "QuickSearchShelfClipboard": "Urklipp",
+ "QuickSearchShelfPin": "Fäst till snabbsökning",
+ "QuickSearchShelfUnpin": "Lossa från snabbsökning",
+ "QuickSearchShelfFull": "Snabbsökning rymmer nio stift. Lossa en först.",
+ "QuickSearchShelfRecent": "Senaste sökningen",
+ "QuickSearchShelfClear": "Rensa senaste sökningar",
+ "QuickSearchShelfCleared": "De senaste sökningarna rensades.",
+ "QuickSearchShelfClearFailed": "De senaste sökningarna kunde inte rensas. Försök igen.",
+ "QuickSearchShelfClipboardOff": "Urklippswidgeten är avstängd, så ingenting spelas in. Slå på den för att se dina kopior här.",
+ "QuickSearchShelfHistory": "Kom ihåg de senaste sökningarna",
+ "QuickSearchShelfHelp": "En sökning behålls endast när du öppnar ett av dess resultat. Den stannar på den här datorn och finns inte i säkerhetskopior; om du stänger av detta tas det bort. Fäst ett resultat med dess ⋯-knapp och öppna det med Alt+1 till Alt+9. Ctrl+1 till Ctrl+4 visar bara appar, filer, åtgärder eller urklipp."
 }

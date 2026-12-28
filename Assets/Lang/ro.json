@@ -2369,5 +2369,19 @@
  "ShortcutSheetNoKeys": "Meniurile acestei aplicații nu arată comenzi rapide",
  "ShortcutSheetNoMatch": "Fără potriviri de comenzi rapide",
  "NumberKeysSwitch": "Deschideți elementele de andocare cu Win+număr",
- "NumberKeysHelp": "Win+1 to Win+9 deschideți sau comutați la elementul din acel loc pe andocare; Win+Shift+numărul deschide o fereastră nouă. Funcționează numai în timp ce dock-ul înlocuiește bara de activități Windows; cu bara de activități păstrată, aceste chei rămân cu Windows."
+ "NumberKeysHelp": "Win+1 to Win+9 deschideți sau comutați la elementul din acel loc pe andocare; Win+Shift+numărul deschide o fereastră nouă. Funcționează numai în timp ce dock-ul înlocuiește bara de activități Windows; cu bara de activități păstrată, aceste chei rămân cu Windows.",
+ "QuickSearchShelfApps": "Aplicații",
+ "QuickSearchShelfFiles": "Fișiere",
+ "QuickSearchShelfActions": "Acțiuni",
+ "QuickSearchShelfClipboard": "Clipboard",
+ "QuickSearchShelfPin": "Fixați pe Căutare rapidă",
+ "QuickSearchShelfUnpin": "Anulați fixarea din Căutarea rapidă",
+ "QuickSearchShelfFull": "Căutarea rapidă conține nouă ace. Mai întâi anulați fixarea.",
+ "QuickSearchShelfRecent": "Căutare recentă",
+ "QuickSearchShelfClear": "Ștergeți căutările recente",
+ "QuickSearchShelfCleared": "Căutările recente au fost eliminate.",
+ "QuickSearchShelfClearFailed": "Căutările recente nu au putut fi șters. Încearcă din nou.",
+ "QuickSearchShelfClipboardOff": "Widgetul Clipboard este dezactivat, așa că nu este înregistrat nimic. Activați-l pentru a vedea copiile dvs. aici.",
+ "QuickSearchShelfHistory": "Amintiți-vă căutările recente",
+ "QuickSearchShelfHelp": "O căutare este păstrată numai atunci când deschideți unul dintre rezultatele acesteia. Rămâne pe acest computer și nu este în copii de rezervă; dezactivarea acestuia îl elimină. Fixați un rezultat cu butonul ⋯ și deschideți-l cu Alt+1 până la Alt+9. Ctrl+1 până la Ctrl+4 arată numai aplicații, fișiere, acțiuni sau clipboard."
 }

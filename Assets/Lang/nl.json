@@ -2353,5 +2353,19 @@
  "ShortcutSheetNoKeys": "De menu's van deze app tonen geen snelkoppelingen",
  "ShortcutSheetNoMatch": "Geen snelkoppelingsovereenkomsten",
  "NumberKeysSwitch": "Open dockitems met Win+nummer",
- "NumberKeysHelp": "Win+1 tot Win+9 openen of schakelen naar het item op die plaats op het dock; Win+Shift+nummer opent een nieuw venster. Werkt alleen terwijl het dock de Windows-taakbalk vervangt; als de taakbalk behouden blijft, blijven deze toetsen bij Windows."
+ "NumberKeysHelp": "Win+1 tot Win+9 openen of schakelen naar het item op die plaats op het dock; Win+Shift+nummer opent een nieuw venster. Werkt alleen terwijl het dock de Windows-taakbalk vervangt; als de taakbalk behouden blijft, blijven deze toetsen bij Windows.",
+ "QuickSearchShelfApps": "Apps",
+ "QuickSearchShelfFiles": "Bestanden",
+ "QuickSearchShelfActions": "Acties",
+ "QuickSearchShelfClipboard": "Klembord",
+ "QuickSearchShelfPin": "Vastmaken aan Snel zoeken",
+ "QuickSearchShelfUnpin": "Losmaken van Snel zoeken",
+ "QuickSearchShelfFull": "Snel zoeken bevat negen pinnen. Maak er eerst één los.",
+ "QuickSearchShelfRecent": "Recente zoekopdracht",
+ "QuickSearchShelfClear": "Wis recente zoekopdrachten",
+ "QuickSearchShelfCleared": "Recente zoekopdrachten gewist.",
+ "QuickSearchShelfClearFailed": "Recente zoekopdrachten kunnen niet worden gewist. Probeer het opnieuw.",
+ "QuickSearchShelfClipboardOff": "De Klembordwidget is uitgeschakeld, dus er wordt niets opgenomen. Schakel het in om uw kopieën hier te bekijken.",
+ "QuickSearchShelfHistory": "Onthoud recente zoekopdrachten",
+ "QuickSearchShelfHelp": "Een zoekopdracht wordt alleen bewaard als u een van de resultaten opent. Het blijft op deze pc staan ​​en staat niet in back-ups; Als u dit uitschakelt, wordt het verwijderd. Zet een resultaat vast met de ⋯-knop en open het met Alt+1 tot Alt+9. Ctrl+1 tot Ctrl+4 toont alleen apps, bestanden, acties of het klembord."
 }

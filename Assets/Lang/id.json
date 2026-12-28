@@ -2341,5 +2341,19 @@
  "ShortcutSheetNoKeys": "Menu aplikasi ini tidak menunjukkan pintasan",
  "ShortcutSheetNoMatch": "Tidak ada jalan pintas yang cocok",
  "NumberKeysSwitch": "Buka item dok dengan nomor Win+",
- "NumberKeysHelp": "Win+1 hingga Win+9 membuka atau beralih ke item di tempat itu di dok; Menangkan+Shift+angka membuka jendela baru. Hanya berfungsi saat dok menggantikan bilah tugas Windows; dengan bilah tugas yang disimpan, kunci-kunci ini tetap ada di Windows."
+ "NumberKeysHelp": "Win+1 hingga Win+9 membuka atau beralih ke item di tempat itu di dok; Menangkan+Shift+angka membuka jendela baru. Hanya berfungsi saat dok menggantikan bilah tugas Windows; dengan bilah tugas yang disimpan, kunci-kunci ini tetap ada di Windows.",
+ "QuickSearchShelfApps": "Aplikasi",
+ "QuickSearchShelfFiles": "File",
+ "QuickSearchShelfActions": "Tindakan",
+ "QuickSearchShelfClipboard": "papan klip",
+ "QuickSearchShelfPin": "Sematkan ke Pencarian Cepat",
+ "QuickSearchShelfUnpin": "Lepas sematan dari Pencarian Cepat",
+ "QuickSearchShelfFull": "Pencarian Cepat menampung sembilan pin. Lepas pinnya terlebih dahulu.",
+ "QuickSearchShelfRecent": "Pencarian terkini",
+ "QuickSearchShelfClear": "Hapus pencarian terkini",
+ "QuickSearchShelfCleared": "Pencarian terkini dihapus.",
+ "QuickSearchShelfClearFailed": "Penelusuran terkini tidak dapat dihapus. Coba lagi.",
+ "QuickSearchShelfClipboardOff": "Widget Clipboard tidak aktif, jadi tidak ada yang direkam. Aktifkan untuk melihat salinan Anda di sini.",
+ "QuickSearchShelfHistory": "Ingat pencarian terkini",
+ "QuickSearchShelfHelp": "Pencarian disimpan hanya ketika Anda membuka salah satu hasilnya. Itu tetap ada di PC ini dan tidak di cadangan; mematikannya akan menghilangkannya. Sematkan hasil dengan tombol ⋯ dan buka dengan Alt+1 hingga Alt+9. Ctrl+1 hingga Ctrl+4 hanya menampilkan aplikasi, file, tindakan, atau clipboard."
 }

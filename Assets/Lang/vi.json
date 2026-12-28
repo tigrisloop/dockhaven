@@ -2354,5 +2354,19 @@
  "ShortcutSheetNoKeys": "Menu của ứng dụng này không hiển thị phím tắt",
  "ShortcutSheetNoMatch": "Không có phím tắt phù hợp",
  "NumberKeysSwitch": "Mở các mục dock bằng số Win +",
- "NumberKeysHelp": "Win+1 để Win+9 mở hoặc chuyển sang mục ở vị trí đó trên dock; Win+Shift+number sẽ mở một cửa sổ mới. Chỉ hoạt động khi dock thay thế thanh tác vụ Windows; với thanh tác vụ được giữ nguyên, các phím này sẽ ở lại với Windows."
+ "NumberKeysHelp": "Win+1 để Win+9 mở hoặc chuyển sang mục ở vị trí đó trên dock; Win+Shift+number sẽ mở một cửa sổ mới. Chỉ hoạt động khi dock thay thế thanh tác vụ Windows; với thanh tác vụ được giữ nguyên, các phím này sẽ ở lại với Windows.",
+ "QuickSearchShelfApps": "Ứng dụng",
+ "QuickSearchShelfFiles": "Tập tin",
+ "QuickSearchShelfActions": "hành động",
+ "QuickSearchShelfClipboard": "Bảng nhớ tạm",
+ "QuickSearchShelfPin": "Ghim vào Tìm kiếm nhanh",
+ "QuickSearchShelfUnpin": "Bỏ ghim khỏi Tìm kiếm nhanh",
+ "QuickSearchShelfFull": "Tìm kiếm nhanh chứa chín chân. Trước tiên hãy bỏ ghim một cái.",
+ "QuickSearchShelfRecent": "Tìm kiếm gần đây",
+ "QuickSearchShelfClear": "Xóa các tìm kiếm gần đây",
+ "QuickSearchShelfCleared": "Đã xóa các tìm kiếm gần đây.",
+ "QuickSearchShelfClearFailed": "Không thể xóa các tìm kiếm gần đây. Hãy thử lại.",
+ "QuickSearchShelfClipboardOff": "Tiện ích Clipboard bị tắt nên không có gì được ghi lại. Bật nó lên để xem bản sao của bạn ở đây.",
+ "QuickSearchShelfHistory": "Ghi nhớ các tìm kiếm gần đây",
+ "QuickSearchShelfHelp": "Tìm kiếm chỉ được lưu giữ khi bạn mở một trong các kết quả của nó. Nó vẫn nằm trên PC này và không có trong bản sao lưu; tắt cái này đi sẽ loại bỏ nó. Ghim kết quả bằng nút ⋯ và mở nó bằng Alt+1 đến Alt+9. Ctrl+1 đến Ctrl+4 chỉ hiển thị ứng dụng, tệp, hành động hoặc bảng nhớ tạm."
 }

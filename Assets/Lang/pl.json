@@ -2384,5 +2384,19 @@
  "ShortcutSheetNoKeys": "Menu tej aplikacji nie zawiera skrótów",
  "ShortcutSheetNoMatch": "Brak dopasowań skrótów",
  "NumberKeysSwitch": "Otwórz elementy dokowania za pomocą Win + numer",
- "NumberKeysHelp": "Win+1 do Win+9 otwórz lub przełącz się na przedmiot w tym miejscu na stacji dokującej; Win+Shift+numer otwiera nowe okno. Działa tylko wtedy, gdy stacja dokująca zastępuje pasek zadań systemu Windows; przy zachowanym pasku zadań klawisze te pozostają w systemie Windows."
+ "NumberKeysHelp": "Win+1 do Win+9 otwórz lub przełącz się na przedmiot w tym miejscu na stacji dokującej; Win+Shift+numer otwiera nowe okno. Działa tylko wtedy, gdy stacja dokująca zastępuje pasek zadań systemu Windows; przy zachowanym pasku zadań klawisze te pozostają w systemie Windows.",
+ "QuickSearchShelfApps": "Aplikacje",
+ "QuickSearchShelfFiles": "Pliki",
+ "QuickSearchShelfActions": "Działania",
+ "QuickSearchShelfClipboard": "Schowek",
+ "QuickSearchShelfPin": "Przypnij do szybkiego wyszukiwania",
+ "QuickSearchShelfUnpin": "Odepnij od szybkiego wyszukiwania",
+ "QuickSearchShelfFull": "Szybkie wyszukiwanie mieści dziewięć pinów. Najpierw odepnij jeden.",
+ "QuickSearchShelfRecent": "Ostatnie wyszukiwanie",
+ "QuickSearchShelfClear": "Wyczyść ostatnie wyszukiwania",
+ "QuickSearchShelfCleared": "Ostatnie wyszukiwania zostały usunięte.",
+ "QuickSearchShelfClearFailed": "Nie można wyczyścić ostatnich wyszukiwań. Spróbuj ponownie.",
+ "QuickSearchShelfClipboardOff": "Widget Schowek jest wyłączony, więc nic nie jest rejestrowane. Włącz tę opcję, aby zobaczyć tutaj swoje kopie.",
+ "QuickSearchShelfHistory": "Zapamiętaj ostatnie wyszukiwania",
+ "QuickSearchShelfHelp": "Wyszukiwanie jest kontynuowane tylko wtedy, gdy otworzysz jeden z jego wyników. Pozostaje na tym komputerze i nie ma go w kopiach zapasowych; wyłączenie tego usuwa to. Przypnij wynik za pomocą przycisku ⋯ i otwórz go za pomocą Alt+1 do Alt+9. Ctrl+1 do Ctrl+4 pokazuje tylko aplikacje, pliki, akcje lub schowek."
 }

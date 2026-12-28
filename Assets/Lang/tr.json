@@ -2349,5 +2349,19 @@
   "ShortcutSheetNoKeys": "Bu uygulamanın menülerinde kısayol görünmüyor",
   "ShortcutSheetNoMatch": "Eşleşen kısayol yok",
   "NumberKeysSwitch": "Win+sayı ile dock öğelerini aç",
-  "NumberKeysHelp": "Win+1–9 dock'taki yerine göre bir öğeyi açar veya ona geçer; Win+Shift+sayı yeni bir pencere açar. Yalnızca dock, Windows görev çubuğunun yerini aldığında çalışır; görev çubuğu duruyorsa bu tuşlar Windows'ta kalır."
+  "NumberKeysHelp": "Win+1–9 dock'taki yerine göre bir öğeyi açar veya ona geçer; Win+Shift+sayı yeni bir pencere açar. Yalnızca dock, Windows görev çubuğunun yerini aldığında çalışır; görev çubuğu duruyorsa bu tuşlar Windows'ta kalır.",
+  "QuickSearchShelfApps": "Uygulamalar",
+  "QuickSearchShelfFiles": "Dosyalar",
+  "QuickSearchShelfActions": "Eylemler",
+  "QuickSearchShelfClipboard": "Pano",
+  "QuickSearchShelfPin": "Hızlı Arama'ya sabitle",
+  "QuickSearchShelfUnpin": "Hızlı Arama'dan kaldır",
+  "QuickSearchShelfFull": "Hızlı Arama'da dokuz sabit öğe var. Önce birini kaldırın.",
+  "QuickSearchShelfRecent": "Son arama",
+  "QuickSearchShelfClear": "Son aramaları temizle",
+  "QuickSearchShelfCleared": "Son aramalar temizlendi.",
+  "QuickSearchShelfClearFailed": "Son aramalar temizlenemedi. Yeniden deneyin.",
+  "QuickSearchShelfClipboardOff": "Pano bileşeni kapalı, bu yüzden hiçbir şey kaydedilmiyor. Kopyaladıklarınızı burada görmek için açın.",
+  "QuickSearchShelfHistory": "Son aramaları hatırla",
+  "QuickSearchShelfHelp": "Bir arama yalnızca sonuçlarından birini açtığınızda saklanır. Bu bilgisayarda kalır, yedeklere girmez; bunu kapatmak onu siler. Bir sonucu ⋯ düğmesinden sabitleyin ve Alt+1 ile Alt+9 arasıyla açın. Ctrl+1 ile Ctrl+4 arası yalnızca uygulamaları, dosyaları, eylemleri veya panoyu gösterir."
 }

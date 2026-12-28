@@ -2369,5 +2369,19 @@
  "ShortcutSheetNoKeys": "Nabídky této aplikace nezobrazují žádné zkratky",
  "ShortcutSheetNoMatch": "Žádné zkratky",
  "NumberKeysSwitch": "Otevřete položky doku pomocí Win+number",
- "NumberKeysHelp": "Win+1 až Win+9 otevřete nebo přepněte na položku na daném místě v doku; Win+Shift+číslo otevře nové okno. Funguje pouze tehdy, když dok nahradí hlavní panel Windows; při zachování hlavního panelu zůstanou tyto klávesy ve Windows."
+ "NumberKeysHelp": "Win+1 až Win+9 otevřete nebo přepněte na položku na daném místě v doku; Win+Shift+číslo otevře nové okno. Funguje pouze tehdy, když dok nahradí hlavní panel Windows; při zachování hlavního panelu zůstanou tyto klávesy ve Windows.",
+ "QuickSearchShelfApps": "Aplikace",
+ "QuickSearchShelfFiles": "Soubory",
+ "QuickSearchShelfActions": "Akce",
+ "QuickSearchShelfClipboard": "Schránka",
+ "QuickSearchShelfPin": "Připnout do Rychlého vyhledávání",
+ "QuickSearchShelfUnpin": "Odepnout z Rychlého vyhledávání",
+ "QuickSearchShelfFull": "Rychlé vyhledávání obsahuje devět kolíků. Nejprve odepnout jeden.",
+ "QuickSearchShelfRecent": "Nedávné vyhledávání",
+ "QuickSearchShelfClear": "Vymazat poslední vyhledávání",
+ "QuickSearchShelfCleared": "Nedávná vyhledávání byla vymazána.",
+ "QuickSearchShelfClearFailed": "Nedávná vyhledávání se nepodařilo vymazat. Zkuste to znovu.",
+ "QuickSearchShelfClipboardOff": "Widget Schránka je vypnutý, takže se nic nezaznamenává. Chcete-li zde vidět své kopie, zapněte jej.",
+ "QuickSearchShelfHistory": "Zapamatovat si nedávná vyhledávání",
+ "QuickSearchShelfHelp": "Vyhledávání je zachováno pouze tehdy, když otevřete jeden z jeho výsledků. Zůstává na tomto počítači a není v zálohách; vypnutím se odstraní. Připněte výsledek jeho tlačítkem ⋯ a otevřete jej pomocí Alt+1 až Alt+9. Ctrl+1 až Ctrl+4 zobrazí pouze aplikace, soubory, akce nebo schránku."
 }

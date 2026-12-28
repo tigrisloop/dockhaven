@@ -2340,5 +2340,19 @@
  "ShortcutSheetNoKeys": "เมนูของแอพนี้ไม่แสดงทางลัด",
  "ShortcutSheetNoMatch": "ไม่มีการจับคู่ทางลัด",
  "NumberKeysSwitch": "เปิดรายการท่าเรือด้วย Win+number",
- "NumberKeysHelp": "เปิด Win+1 ถึง Win+9 หรือสลับไปที่รายการนั้นบนท่าเรือ Win+Shift+number จะเปิดหน้าต่างใหม่ ใช้งานได้เฉพาะในขณะที่ Dock แทนที่ทาสก์บาร์ของ Windows เมื่อเก็บทาสก์บาร์ไว้ ปุ่มเหล่านี้จะอยู่กับ Windows"
+ "NumberKeysHelp": "เปิด Win+1 ถึง Win+9 หรือสลับไปที่รายการนั้นบนท่าเรือ Win+Shift+number จะเปิดหน้าต่างใหม่ ใช้งานได้เฉพาะในขณะที่ Dock แทนที่ทาสก์บาร์ของ Windows เมื่อเก็บทาสก์บาร์ไว้ ปุ่มเหล่านี้จะอยู่กับ Windows",
+ "QuickSearchShelfApps": "แอพ",
+ "QuickSearchShelfFiles": "ไฟล์",
+ "QuickSearchShelfActions": "การดำเนินการ",
+ "QuickSearchShelfClipboard": "คลิปบอร์ด",
+ "QuickSearchShelfPin": "ปักหมุดไปที่การค้นหาด่วน",
+ "QuickSearchShelfUnpin": "เลิกปักหมุดจากการค้นหาด่วน",
+ "QuickSearchShelfFull": "การค้นหาด่วนมีหมุดเก้าตัว เลิกปักหมุดอันหนึ่งก่อน",
+ "QuickSearchShelfRecent": "การค้นหาล่าสุด",
+ "QuickSearchShelfClear": "ล้างการค้นหาล่าสุด",
+ "QuickSearchShelfCleared": "ล้างการค้นหาล่าสุดแล้ว",
+ "QuickSearchShelfClearFailed": "ไม่สามารถล้างการค้นหาล่าสุดได้ ลองอีกครั้ง",
+ "QuickSearchShelfClipboardOff": "วิดเจ็ตคลิปบอร์ดปิดอยู่ ดังนั้นจึงไม่มีการบันทึกใดๆ เปิดเพื่อดูสำเนาของคุณที่นี่",
+ "QuickSearchShelfHistory": "จำการค้นหาล่าสุด",
+ "QuickSearchShelfHelp": "การค้นหาจะถูกเก็บไว้เฉพาะเมื่อคุณเปิดผลลัพธ์อย่างใดอย่างหนึ่งเท่านั้น มันจะอยู่บนพีซีเครื่องนี้และไม่ได้อยู่ในการสำรองข้อมูล การปิดสิ่งนี้จะเป็นการลบออก ปักหมุดผลลัพธ์ด้วยปุ่ม ⋯ แล้วเปิดด้วย Alt+1 ถึง Alt+9 Ctrl+1 ถึง Ctrl+4 แสดงเฉพาะแอป ไฟล์ การดำเนินการ หรือคลิปบอร์ด"
 }

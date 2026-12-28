@@ -2355,5 +2355,19 @@
  "ShortcutSheetNoKeys": "Die Menüs dieser App zeigen keine Verknüpfungen",
  "ShortcutSheetNoMatch": "Keine Verknüpfungsübereinstimmungen",
  "NumberKeysSwitch": "Dock-Elemente mit Win+Nummer öffnen",
- "NumberKeysHelp": "Win+1 bis Win+9 öffnen oder wechseln Sie zu dem Element an dieser Stelle im Dock; Win+Umschalt+Nummer öffnet ein neues Fenster. Funktioniert nur, während das Dock die Windows-Taskleiste ersetzt; Wenn die Taskleiste beibehalten wird, bleiben diese Tasten bei Windows."
+ "NumberKeysHelp": "Win+1 bis Win+9 öffnen oder wechseln Sie zu dem Element an dieser Stelle im Dock; Win+Umschalt+Nummer öffnet ein neues Fenster. Funktioniert nur, während das Dock die Windows-Taskleiste ersetzt; Wenn die Taskleiste beibehalten wird, bleiben diese Tasten bei Windows.",
+ "QuickSearchShelfApps": "Apps",
+ "QuickSearchShelfFiles": "Dateien",
+ "QuickSearchShelfActions": "Aktionen",
+ "QuickSearchShelfClipboard": "Zwischenablage",
+ "QuickSearchShelfPin": "An die Schnellsuche anheften",
+ "QuickSearchShelfUnpin": "Von der Schnellsuche lösen",
+ "QuickSearchShelfFull": "Die Schnellsuche enthält neun Pins. Lösen Sie zuerst eines.",
+ "QuickSearchShelfRecent": "Letzte Suche",
+ "QuickSearchShelfClear": "Letzte Suchanfragen löschen",
+ "QuickSearchShelfCleared": "Letzte Suchanfragen gelöscht.",
+ "QuickSearchShelfClearFailed": "Letzte Suchanfragen konnten nicht gelöscht werden. Versuchen Sie es erneut.",
+ "QuickSearchShelfClipboardOff": "Das Zwischenablage-Widget ist deaktiviert, sodass nichts aufgezeichnet wird. Schalten Sie es ein, um Ihre Kopien hier zu sehen.",
+ "QuickSearchShelfHistory": "Erinnern Sie sich an die letzten Suchanfragen",
+ "QuickSearchShelfHelp": "Eine Suche wird nur dann beibehalten, wenn Sie eines ihrer Ergebnisse öffnen. Es bleibt auf diesem PC und befindet sich nicht in Backups; Wenn Sie dies ausschalten, wird es entfernt. Pinnen Sie ein Ergebnis mit der ⋯-Taste an und öffnen Sie es mit Alt+1 bis Alt+9. Strg+1 bis Strg+4 zeigen nur Apps, Dateien, Aktionen oder die Zwischenablage an."
 }

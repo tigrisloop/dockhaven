@@ -2340,5 +2340,19 @@
  "ShortcutSheetNoKeys": "該應用程式的選單不顯示快捷方式",
  "ShortcutSheetNoMatch": "沒有快捷方式匹配",
  "NumberKeysSwitch": "使用 Win+數字開啟擴充座項目",
- "NumberKeysHelp": "Win+1 到 Win+9 開啟或切換到 Dock 上該位置的項目； Win+Shift+數字開啟一個新視窗。只有當擴充座取代 Windows 工作列時才有效；保留工作列後，這些鍵仍保留在 Windows 中。"
+ "NumberKeysHelp": "Win+1 到 Win+9 開啟或切換到 Dock 上該位置的項目； Win+Shift+數字開啟一個新視窗。只有當擴充座取代 Windows 工作列時才有效；保留工作列後，這些鍵仍保留在 Windows 中。",
+ "QuickSearchShelfApps": "應用程式",
+ "QuickSearchShelfFiles": "文件",
+ "QuickSearchShelfActions": "行動",
+ "QuickSearchShelfClipboard": "剪貼簿",
+ "QuickSearchShelfPin": "固定到快速搜索",
+ "QuickSearchShelfUnpin": "從快速搜尋中取消固定",
+ "QuickSearchShelfFull": "快速搜尋有九個別針。先取消固定一個。",
+ "QuickSearchShelfRecent": "最近搜尋",
+ "QuickSearchShelfClear": "清除最近的搜索",
+ "QuickSearchShelfCleared": "最近的搜尋已清除。",
+ "QuickSearchShelfClearFailed": "無法清除最近的搜尋。再試一次。",
+ "QuickSearchShelfClipboardOff": "剪貼簿小工具已關閉，因此不會記錄任何內容。打開它即可在此處查看您的副本。",
+ "QuickSearchShelfHistory": "記住最近的搜索",
+ "QuickSearchShelfHelp": "僅當您開啟搜尋結果之一時才會保留搜尋。它保留在這台電腦上並且不在備份中；關閉此功能即可將其刪除。使用 ⋯ 按鈕固定結果，然後使用 Alt+1 到 Alt+9 開啟它。 Ctrl+1 至 Ctrl+4 僅顯示應用程式、檔案、操作或剪貼簿。"
 }

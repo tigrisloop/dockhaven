@@ -2355,5 +2355,19 @@
  "ShortcutSheetNoKeys": "اس ایپ کے مینو میں کوئی شارٹ کٹ نہیں دکھاتا ہے۔",
  "ShortcutSheetNoMatch": "کوئی شارٹ کٹ میچ نہیں ہے۔",
  "NumberKeysSwitch": "Win+number کے ساتھ ڈاک آئٹمز کھولیں۔",
- "NumberKeysHelp": "Win+1 سے Win+9 کھولیں یا گودی پر اس جگہ پر آئٹم پر سوئچ کریں۔ Win+Shift+number ایک نئی ونڈو کھولتا ہے۔ صرف اس وقت کام کرتا ہے جب گودی ونڈوز ٹاسک بار کی جگہ لے لیتی ہے۔ ٹاسک بار رکھنے کے ساتھ، یہ چابیاں ونڈوز کے ساتھ رہتی ہیں۔"
+ "NumberKeysHelp": "Win+1 سے Win+9 کھولیں یا گودی پر اس جگہ پر آئٹم پر سوئچ کریں۔ Win+Shift+number ایک نئی ونڈو کھولتا ہے۔ صرف اس وقت کام کرتا ہے جب گودی ونڈوز ٹاسک بار کی جگہ لے لیتی ہے۔ ٹاسک بار رکھنے کے ساتھ، یہ چابیاں ونڈوز کے ساتھ رہتی ہیں۔",
+ "QuickSearchShelfApps": "ایپس",
+ "QuickSearchShelfFiles": "فائلیں",
+ "QuickSearchShelfActions": "اعمال",
+ "QuickSearchShelfClipboard": "کلپ بورڈ",
+ "QuickSearchShelfPin": "فوری تلاش پر پن کریں۔",
+ "QuickSearchShelfUnpin": "فوری تلاش سے پن ہٹا دیں۔",
+ "QuickSearchShelfFull": "فوری تلاش میں نو پن ہیں۔ پہلے ایک کا پن ہٹا دیں۔",
+ "QuickSearchShelfRecent": "حالیہ تلاش",
+ "QuickSearchShelfClear": "حالیہ تلاشیں صاف کریں۔",
+ "QuickSearchShelfCleared": "حالیہ تلاشیں صاف ہو گئیں۔",
+ "QuickSearchShelfClearFailed": "حالیہ تلاشوں کو صاف نہیں کیا جا سکا۔ دوبارہ کوشش کریں۔",
+ "QuickSearchShelfClipboardOff": "کلپ بورڈ ویجیٹ آف ہے، اس لیے کچھ بھی ریکارڈ نہیں کیا گیا ہے۔ اپنی کاپیاں یہاں دیکھنے کے لیے اسے آن کریں۔",
+ "QuickSearchShelfHistory": "حالیہ تلاشوں کو یاد رکھیں",
+ "QuickSearchShelfHelp": "تلاش صرف اس وقت رکھی جاتی ہے جب آپ اس کے نتائج میں سے کسی ایک کو کھولتے ہیں۔ یہ اس پی سی پر رہتا ہے اور بیک اپ میں نہیں ہے۔ اسے آف کرنے سے یہ ہٹاتا ہے۔ نتیجہ کو اس کے بٹن سے پن کریں اور اسے Alt+1 سے Alt+9 کے ساتھ کھولیں۔ Ctrl+1 سے Ctrl+4 صرف ایپس، فائلز، ایکشنز یا کلپ بورڈ دکھاتا ہے۔"
 }

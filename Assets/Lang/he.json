@@ -2366,5 +2366,19 @@
  "ShortcutSheetNoKeys": "התפריטים של אפליקציה זו אינם מציגים קיצורי דרך",
  "ShortcutSheetNoMatch": "אין התאמה של קיצורי דרך",
  "NumberKeysSwitch": "פתח פריטי עגינה עם Win+מספר",
- "NumberKeysHelp": "Win+1 ל-Win+9 פתוח או עבור לפריט באותו מקום על המזח; Win+Shift+מספר פותח חלון חדש. פועל רק כאשר המזגן מחליף את שורת המשימות של Windows; כששורת המשימות נשמרת, המקשים האלה נשארים עם Windows."
+ "NumberKeysHelp": "Win+1 ל-Win+9 פתוח או עבור לפריט באותו מקום על המזח; Win+Shift+מספר פותח חלון חדש. פועל רק כאשר המזגן מחליף את שורת המשימות של Windows; כששורת המשימות נשמרת, המקשים האלה נשארים עם Windows.",
+ "QuickSearchShelfApps": "אפליקציות",
+ "QuickSearchShelfFiles": "קבצים",
+ "QuickSearchShelfActions": "פעולות",
+ "QuickSearchShelfClipboard": "לוח כתיבה",
+ "QuickSearchShelfPin": "הצמד לחיפוש מהיר",
+ "QuickSearchShelfUnpin": "בטל את ההצמדה מחיפוש מהיר",
+ "QuickSearchShelfFull": "חיפוש מהיר מכיל תשע סיכות. בטל תחילה אחד.",
+ "QuickSearchShelfRecent": "חיפוש אחרון",
+ "QuickSearchShelfClear": "נקה חיפושים אחרונים",
+ "QuickSearchShelfCleared": "החיפושים האחרונים נוקו.",
+ "QuickSearchShelfClearFailed": "לא ניתן היה לנקות את החיפושים האחרונים. נסה שוב.",
+ "QuickSearchShelfClipboardOff": "הווידג'ט של הלוח כבוי, כך ששום דבר לא מתועד. הפעל אותו כדי לראות את העותקים שלך כאן.",
+ "QuickSearchShelfHistory": "זכור את החיפושים האחרונים",
+ "QuickSearchShelfHelp": "חיפוש נשמר רק כאשר אתה פותח אחת מהתוצאות שלו. הוא נשאר במחשב זה ואינו נמצא בגיבויים; כיבוי זה מסיר אותו. הצמד תוצאה באמצעות לחצן ⋯ שלה ופתח אותה באמצעות Alt+1 עד Alt+9. Ctrl+1 עד Ctrl+4 מציגים רק אפליקציות, קבצים, פעולות או הלוח."
 }
