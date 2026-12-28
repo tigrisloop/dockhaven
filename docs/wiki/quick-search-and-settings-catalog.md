@@ -20,6 +20,9 @@ new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSea
 - Pins (`Services/QuickSearchPins.cs`) sit in `QuickSearchShelfSettings` as `Name` and `Target`, nine at most, and go into
   backups. `Pinnable` = `ShortcutPolicy.Allowed` without groups, spacers and workspaces; it is asked on load and before opening.
   A pin opens its target at once (a file opens in its app, not in the preview).
+- Windows completes a path that names no file: opening `...\probe` runs `...\probe.bat` (tried 2026-12-28). `ShortcutPolicy`
+  judges the name alone, so a pin starts a file only when it stands there under that exact name, with an ending; else its
+  folder opens, closed with `\` (`PinOpens`). Anything else that starts a path from a settings file needs the same.
 - History (`Services/QuickSearchHistory.cs`): `quick-search-history.json` in the data folder, off unless switched on, 10
   searches of 200 characters at most. Written only when a result was opened, never from the clipboard view. Not in backups,
   logs or the report; a restore keeps this PC's switch; switching it off and Reset settings remove the file.

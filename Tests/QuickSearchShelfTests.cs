@@ -116,17 +116,39 @@ public class QuickSearchShelfTests : IDisposable
     [Fact]
     public void AltAndADigitOpenThatPin() => Use(shelf =>
     {
-        shelf.Settings = Pins(Notes, Plan);
+        var (first, second) = (RealFile("first.txt"), RealFile("second.txt"));
+        shelf.Settings = Pins(first, second);
         shelf.Refresh();
         Assert.True(shelf.Alt(Key.D2));
-        Assert.Equal([Plan], shelf.Opened);
+        Assert.Equal([second], shelf.Opened);
         Assert.True(shelf.Alt(Key.D9));                                                        // no ninth pin
         Assert.False(shelf.Shortcut(Key.System, Key.D1, ModifierKeys.Alt | ModifierKeys.Control)); // AltGr types a character
         Assert.False(shelf.Alt(Key.NumPad1));                                                  // Alt and the number pad type codes
         Assert.False(shelf.Alt(Key.F4));
         Assert.True(shelf.Shortcut(Key.System, Key.D1, ModifierKeys.Alt, repeat: true));       // a held key opens once
-        Assert.Equal([Plan], shelf.Opened);
+        Assert.Equal([second], shelf.Opened);
     });
+
+    /// <summary>Windows completes a path without an ending: "probe" runs "probe.bat". A backup could bring such a pin.</summary>
+    [Fact]
+    public void APinOpensOnlyTheFileOfItsExactNameElseItsFolder() => Use(shelf =>
+    {
+        RealFile("probe.bat");
+        var bare = RealFile("bare");
+        var folder = Directory.CreateDirectory(Path.Combine(_folder, "tools")).FullName;
+        shelf.Settings = Pins(Path.Combine(_folder, "probe"), Path.Combine(_folder, "gone.txt"), bare, folder);
+        shelf.Refresh();
+        foreach (var key in new[] { Key.D1, Key.D2, Key.D3, Key.D4 }) shelf.Alt(key);
+        var parent = _folder + Path.DirectorySeparatorChar;
+        Assert.Equal([parent, parent, parent, folder + Path.DirectorySeparatorChar], shelf.Opened);
+    });
+
+    private string RealFile(string name)
+    {
+        var path = Path.Combine(Directory.CreateDirectory(_folder).FullName, name);
+        File.WriteAllText(path, "");
+        return path;
+    }
 
     [Fact]
     public void AnAppAndAWindowsPageOpenTheirOwnWay() => Use(shelf =>

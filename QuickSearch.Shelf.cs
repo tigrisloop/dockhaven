@@ -1,3 +1,4 @@
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Automation;
@@ -151,10 +152,20 @@ public sealed partial class QuickSearchWindow
         }
         else
         {
-            _launch(target);
+            if (PinOpens(target) is { } opened) _launch(opened);
             AppUsage.Record(QuickSearchActions.IsKnownTarget(target) ? AppUsage.KeyOf(target) : AppUsage.FileKey(target));
         }
     }
+
+    /// <summary>
+    /// What a pin's target starts. Windows completes a path that names no file ("probe" runs "probe.bat"), so a file is opened only
+    /// when it stands there under this exact name, with an ending; else its folder, closed with "\" for the same reason.
+    /// </summary>
+    private static string? PinOpens(string target) =>
+        !ShortcutPolicy.IsLocalFullPath(target) || QuickSearchActions.IsKnownTarget(target) ? target
+        : Directory.Exists(target) ? FileSource.Folder(target)
+        : Path.HasExtension(target) && File.Exists(target) ? target
+        : FileSource.Folder(Path.GetDirectoryName(target));
 
     private (string Name, Action Run) ShelfPin(string name, string target) => (UiText.Get("QuickSearchShelfPin"), () => Pin(name, target));
 
