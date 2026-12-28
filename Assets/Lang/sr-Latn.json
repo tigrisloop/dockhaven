@@ -2325,5 +2325,7 @@
  "FileSearchOwnScanning": "Čitanje imena datoteka…",
  "FileSearchOwnNone": "Još nema liste.",
  "FileSearchOwnDelete": "Izbriši indeks",
- "FileSearchOwnDeleteFailed": "Lista nije mogla da se obriše. Pokušajte ponovo."
+ "FileSearchOwnDeleteFailed": "Lista nije mogla da se obriše. Pokušajte ponovo.",
+ "DisplayRestore_Switch": "Vratite prozore kada se ekrani promene",
+ "DisplayRestore_Help": "Nakon što uključite ili isključite ekran, isključite ga ili probudite računar, prozori se vraćaju na mesto gde su bili poslednji put kada su isti ekrani povezani. Mesta se pamte samo dok Dockhaven trči. Prozori programa koji se pokreću kao administrator se ne premeštaju. Prozor koji pomerite udesno zatim pomoću Vin+strelica ili njegovog dugmeta za uvećanje može i dalje biti vraćen."
 }

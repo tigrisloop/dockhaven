@@ -2311,5 +2311,7 @@
  "FileSearchOwnScanning": "Lecture des noms de fichiers…",
  "FileSearchOwnNone": "Pas de liste pour l'instant.",
  "FileSearchOwnDelete": "Supprimer l'index",
- "FileSearchOwnDeleteFailed": "La liste n'a pas pu être supprimée. Essayer à nouveau."
+ "FileSearchOwnDeleteFailed": "La liste n'a pas pu être supprimée. Essayer à nouveau.",
+ "DisplayRestore_Switch": "Remettez les fenêtres lorsque les affichages changent",
+ "DisplayRestore_Help": "Après avoir branché ou débranché un écran, en éteint un ou réveillé le PC, les fenêtres reviennent là où elles se trouvaient la dernière fois que les mêmes écrans ont été connectés. Les lieux ne sont mémorisés que pendant l'exécution de Dockhaven. Les fenêtres des programmes exécutés en tant qu'administrateur ne sont pas déplacées. Une fenêtre que vous déplacez vers la droite avec Win+flèche ou son bouton Agrandir peut toujours être remise en place."
 }

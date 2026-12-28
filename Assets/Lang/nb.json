@@ -2310,5 +2310,7 @@
  "FileSearchOwnScanning": "Leser filnavn …",
  "FileSearchOwnNone": "Ingen liste ennå.",
  "FileSearchOwnDelete": "Slett indeks",
- "FileSearchOwnDeleteFailed": "Listen kunne ikke slettes. Prøv igjen."
+ "FileSearchOwnDeleteFailed": "Listen kunne ikke slettes. Prøv igjen.",
+ "DisplayRestore_Switch": "Sett vinduene tilbake når skjermene endres",
+ "DisplayRestore_Help": "Etter at du kobler til eller fra en skjerm, slår av en eller vekker PC-en, går vinduene tilbake til der de var forrige gang de samme skjermene ble koblet til. Stedene huskes kun mens Dockhaven løper. Windows i programmer som kjører som administrator flyttes ikke. Et vindu du flytter rett da med Win+pil eller maksimeringsknappen kan fortsatt settes tilbake."
 }

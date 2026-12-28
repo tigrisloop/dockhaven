@@ -2305,5 +2305,7 @@
   "FileSearchOwnScanning": "Dosya adları okunuyor…",
   "FileSearchOwnNone": "Henüz liste yok.",
   "FileSearchOwnDelete": "Dizini sil",
-  "FileSearchOwnDeleteFailed": "Liste silinemedi. Yeniden deneyin."
+  "FileSearchOwnDeleteFailed": "Liste silinemedi. Yeniden deneyin.",
+  "DisplayRestore_Switch": "Ekranlar değişince pencereleri yerine koy",
+  "DisplayRestore_Help": "Bir ekran takılıp çıkarıldığında, kapatıldığında veya bilgisayar uykudan uyandığında pencereler, aynı ekranlar son bağlı olduğundaki yerlerine döner. Yerler yalnızca Dockhaven açıkken hatırlanır. Yönetici olarak çalışan programların pencereleri taşınmaz. Tam o sırada Win+ok tuşlarıyla veya büyütme düğmesiyle taşıdığınız bir pencere yine de geri konabilir."
 }

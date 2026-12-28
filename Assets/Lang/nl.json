@@ -2309,5 +2309,7 @@
  "FileSearchOwnScanning": "Bestandsnamen lezen…",
  "FileSearchOwnNone": "Nog geen lijst.",
  "FileSearchOwnDelete": "Index verwijderen",
- "FileSearchOwnDeleteFailed": "De lijst kon niet worden verwijderd. Probeer het opnieuw."
+ "FileSearchOwnDeleteFailed": "De lijst kon niet worden verwijderd. Probeer het opnieuw.",
+ "DisplayRestore_Switch": "Zet vensters terug als de displays veranderen",
+ "DisplayRestore_Help": "Nadat u een beeldscherm hebt aangesloten of losgekoppeld, er een hebt uitgeschakeld of de pc uit de slaapstand hebt gehaald, gaan de vensters terug naar waar ze waren toen dezelfde beeldschermen voor het laatst werden aangesloten. De plaatsen worden alleen onthouden terwijl Dockhaven loopt. Windows van programma's die als beheerder worden uitgevoerd, worden niet verplaatst. Een venster dat u vervolgens naar rechts verplaatst met Win+pijl of de knop Maximaliseren, kan nog steeds teruggezet worden."
 }

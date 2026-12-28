@@ -2296,5 +2296,7 @@
  "FileSearchOwnScanning": "파일 이름을 읽는 중…",
  "FileSearchOwnNone": "아직 목록이 없습니다.",
  "FileSearchOwnDelete": "색인 삭제",
- "FileSearchOwnDeleteFailed": "목록을 삭제할 수 없습니다. 다시 시도해 보세요."
+ "FileSearchOwnDeleteFailed": "목록을 삭제할 수 없습니다. 다시 시도해 보세요.",
+ "DisplayRestore_Switch": "디스플레이가 변경되면 창을 다시 넣습니다.",
+ "DisplayRestore_Help": "디스플레이를 연결하거나 분리한 후, 하나를 끄거나 PC를 깨우면 창은 동일한 디스플레이가 마지막으로 연결되었던 위치로 돌아갑니다. 해당 장소는 Dockhaven가 실행되는 동안에만 기억됩니다. 관리자 권한으로 실행되는 프로그램의 윈도우는 이동되지 않습니다. Win+화살표 또는 최대화 버튼을 사용하여 오른쪽으로 이동한 창은 다시 원래 위치로 돌아갈 수 있습니다."
 }

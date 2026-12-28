@@ -2296,5 +2296,7 @@
  "FileSearchOwnScanning": "ファイル名を読み取り中…",
  "FileSearchOwnNone": "まだリストはありません。",
  "FileSearchOwnDelete": "インデックスの削除",
- "FileSearchOwnDeleteFailed": "リストを削除できませんでした。もう一度やり直してください。"
+ "FileSearchOwnDeleteFailed": "リストを削除できませんでした。もう一度やり直してください。",
+ "DisplayRestore_Switch": "表示が変わったらウィンドウを元に戻す",
+ "DisplayRestore_Help": "ディスプレイを接続または取り外したり、ディスプレイの電源をオフにしたり、PC を起動したりすると、ウィンドウは同じディスプレイが最後に接続されていたときの状態に戻ります。場所は Dockhaven の実行中にのみ記憶されます。管理者として実行するプログラムのウィンドウは移動されません。 Win+矢印またはその最大化ボタンを使用してウィンドウを右に移動しても、元に戻される可能性があります。"
 }

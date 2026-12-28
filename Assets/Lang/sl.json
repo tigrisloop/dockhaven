@@ -2339,5 +2339,7 @@
  "FileSearchOwnScanning": "Branje imen datotek ...",
  "FileSearchOwnNone": "Seznama še ni.",
  "FileSearchOwnDelete": "Izbriši indeks",
- "FileSearchOwnDeleteFailed": "Seznama ni bilo mogoče izbrisati. poskusi ponovno"
+ "FileSearchOwnDeleteFailed": "Seznama ni bilo mogoče izbrisati. poskusi ponovno",
+ "DisplayRestore_Switch": "Namestite okna nazaj, ko se zasloni zamenjajo",
+ "DisplayRestore_Help": "Ko priključite ali odklopite zaslon, enega izklopite ali prebudite računalnik, se okna vrnejo na mesto, kjer so bila nazadnje, ko so bili isti zasloni povezani. Mesta si zapomnijo le, ko Dockhaven teče. Okna programov, ki se izvajajo kot skrbnik, se ne premaknejo. Okno, ki ga nato premaknete desno z Win+puščico ali njegovim gumbom za maksimiranje, se lahko še vedno vrne."
 }

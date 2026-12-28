@@ -2311,5 +2311,7 @@
  "FileSearchOwnScanning": "Dateinamen werden gelesen…",
  "FileSearchOwnNone": "Noch keine Liste.",
  "FileSearchOwnDelete": "Index löschen",
- "FileSearchOwnDeleteFailed": "Die Liste konnte nicht gelöscht werden. Versuchen Sie es erneut."
+ "FileSearchOwnDeleteFailed": "Die Liste konnte nicht gelöscht werden. Versuchen Sie es erneut.",
+ "DisplayRestore_Switch": "Setzen Sie die Fenster wieder ein, wenn sich die Darstellung ändert",
+ "DisplayRestore_Help": "Nachdem Sie ein Display angeschlossen oder entfernt, eines ausgeschaltet oder den PC aktiviert haben, kehrt Windows zu dem Zustand zurück, in dem es sich befand, als die gleichen Displays das letzte Mal angeschlossen waren. Die Orte werden nur gespeichert, während Dockhaven ausgeführt wird. Fenster von Programmen, die als Administrator ausgeführt werden, werden nicht verschoben. Ein Fenster, das Sie dann mit Win+Pfeil oder der Schaltfläche „Maximieren“ nach rechts verschieben, wird möglicherweise trotzdem zurückgesetzt."
 }

@@ -2324,5 +2324,7 @@
  "FileSearchOwnScanning": "Čítajú sa názvy súborov…",
  "FileSearchOwnNone": "Zatiaľ žiadny zoznam.",
  "FileSearchOwnDelete": "Odstrániť index",
- "FileSearchOwnDeleteFailed": "Zoznam sa nepodarilo odstrániť. Skúste to znova."
+ "FileSearchOwnDeleteFailed": "Zoznam sa nepodarilo odstrániť. Skúste to znova.",
+ "DisplayRestore_Switch": "Pri zmene zobrazení vráťte okná späť",
+ "DisplayRestore_Help": "Po pripojení alebo odpojení displeja, vypnutí jedného alebo prebudení počítača sa okná vrátia tam, kde boli naposledy, keď boli pripojené rovnaké displeje. Miesta sa zapamätajú iba počas behu Dockhaven. Windows programov, ktoré sa spúšťajú ako správca, sa nepremiestnia. Okno, ktoré presuniete doprava pomocou Win + šípka alebo jeho tlačidlo maximalizácie, sa môže stále vrátiť späť."
 }

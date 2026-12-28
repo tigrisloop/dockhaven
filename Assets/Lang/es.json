@@ -2311,5 +2311,7 @@
  "FileSearchOwnScanning": "Leyendo nombres de archivos...",
  "FileSearchOwnNone": "Aún no hay lista.",
  "FileSearchOwnDelete": "Eliminar índice",
- "FileSearchOwnDeleteFailed": "No se pudo eliminar la lista. Intentar otra vez."
+ "FileSearchOwnDeleteFailed": "No se pudo eliminar la lista. Intentar otra vez.",
+ "DisplayRestore_Switch": "Vuelva a colocar las ventanas cuando cambien las pantallas",
+ "DisplayRestore_Help": "Después de enchufar o desconectar una pantalla, apagar una o reactivar la PC, Windows vuelve a donde estaba la última vez que se conectaron las mismas pantallas. Los lugares se recuerdan sólo mientras se ejecuta Dockhaven. Las ventanas de los programas que se ejecutan como administrador no se mueven. Una ventana que muevas en ese momento con Win+flecha o su botón de maximizar aún puede volver a colocarse."
 }

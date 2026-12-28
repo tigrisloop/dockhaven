@@ -2297,5 +2297,7 @@
  "FileSearchOwnScanning": "读取文件名...",
  "FileSearchOwnNone": "还没有名单。",
  "FileSearchOwnDelete": "删除索引",
- "FileSearchOwnDeleteFailed": "无法删除该列表。再试一次。"
+ "FileSearchOwnDeleteFailed": "无法删除该列表。再试一次。",
+ "DisplayRestore_Switch": "显示更改时将窗口放回原位",
+ "DisplayRestore_Help": "插入或拔出显示器、关闭显示器或唤醒电脑后，窗口将返回到上次连接相同显示器时的位置。仅当 Dockhaven 运行时才会记住这些位置。以管理员身份运行的程序的窗口不会移动。使用 Win+箭头或其最大化按钮向右移动的窗口仍可能被放回原处。"
 }

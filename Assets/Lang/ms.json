@@ -2296,5 +2296,7 @@
  "FileSearchOwnScanning": "Membaca nama fail…",
  "FileSearchOwnNone": "Tiada senarai lagi.",
  "FileSearchOwnDelete": "Padamkan indeks",
- "FileSearchOwnDeleteFailed": "Senarai itu tidak dapat dipadamkan. Cuba lagi."
+ "FileSearchOwnDeleteFailed": "Senarai itu tidak dapat dipadamkan. Cuba lagi.",
+ "DisplayRestore_Switch": "Letakkan semula tingkap apabila paparan berubah",
+ "DisplayRestore_Help": "Selepas anda memasang atau mencabut palam paparan, matikan satu atau bangunkan PC, tetingkap kembali ke tempat paparan terakhir kali terakhir paparan yang sama disambungkan. Tempat-tempat itu diingati hanya semasa Dockhaven berjalan. Windows program yang dijalankan sebagai pentadbir tidak dialihkan. Tetingkap yang anda alihkan kemudian dengan Win+arrow atau butang maksimumkannya mungkin masih diletakkan semula."
 }

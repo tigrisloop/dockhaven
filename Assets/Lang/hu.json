@@ -2310,5 +2310,7 @@
  "FileSearchOwnScanning": "Fájlnevek olvasása…",
  "FileSearchOwnNone": "Még nincs lista.",
  "FileSearchOwnDelete": "Index törlése",
- "FileSearchOwnDeleteFailed": "A listát nem sikerült törölni. Próbáld újra."
+ "FileSearchOwnDeleteFailed": "A listát nem sikerült törölni. Próbáld újra.",
+ "DisplayRestore_Switch": "Ha a kijelző megváltozik, tegye vissza az ablakokat",
+ "DisplayRestore_Help": "Miután csatlakoztatott vagy kihúzott egy kijelzőt, kikapcsolt egyet vagy felébreszti a számítógépet, az ablakok visszatérnek oda, ahol utoljára ugyanazokat a kijelzőket csatlakoztatták. A helyekre csak a Dockhaven futása közben emlékeznek. A rendszergazdaként futó programok ablakai nem kerülnek áthelyezésre. Előfordulhat, hogy a Win+nyíl vagy a nagyítás gombbal jobbra mozgatott ablak visszakerül."
 }

@@ -2325,5 +2325,7 @@
  "FileSearchOwnScanning": "Čitanje naziva datoteka…",
  "FileSearchOwnNone": "Još nema popisa.",
  "FileSearchOwnDelete": "Brisanje indeksa",
- "FileSearchOwnDeleteFailed": "Popis se nije mogao izbrisati. Pokušajte ponovno."
+ "FileSearchOwnDeleteFailed": "Popis se nije mogao izbrisati. Pokušajte ponovno.",
+ "DisplayRestore_Switch": "Vratite prozore kada se zasloni promijene",
+ "DisplayRestore_Help": "Nakon što uključite ili odspojite zaslon, isključite jedan ili probudite računalo, Windows se vraća na mjesto gdje su bili zadnji put kada su isti zasloni bili povezani. Mjesta se pamte samo dok Dockhaven radi. Ne premještaju se Windowsi programa koji se pokreću kao administrator. Prozor koji tada pomaknete udesno tipkom Win+strelica ili njegovim gumbom za maksimiziranje može se ipak vratiti."
 }

@@ -2325,5 +2325,7 @@
  "FileSearchOwnScanning": "Skaitomi failų pavadinimai…",
  "FileSearchOwnNone": "Sąrašo dar nėra.",
  "FileSearchOwnDelete": "Ištrinti indeksą",
- "FileSearchOwnDeleteFailed": "Sąrašo ištrinti nepavyko. Bandykite dar kartą."
+ "FileSearchOwnDeleteFailed": "Sąrašo ištrinti nepavyko. Bandykite dar kartą.",
+ "DisplayRestore_Switch": "Įdėkite langus atgal, kai pasikeičia ekranai",
+ "DisplayRestore_Help": "Kai prijungiate arba atjungiate ekraną, jį išjungiate arba pažadinate kompiuterį, langai grįžta į vietą, kurioje buvo paskutinį kartą prijungti tie patys ekranai. Vietos prisimenamos tik kol Dockhaven bėga. Programų, kurios veikia kaip administratorius, langai neperkeliami. Langas, kurį perkeliate dešinėn tada naudodami Win + rodyklę arba jo padidinimo mygtuką, vis tiek gali būti grąžintas atgal."
 }

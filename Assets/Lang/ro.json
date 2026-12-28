@@ -2325,5 +2325,7 @@
  "FileSearchOwnScanning": "Se citesc numele fișierelor...",
  "FileSearchOwnNone": "Nicio listă încă.",
  "FileSearchOwnDelete": "Ștergeți indexul",
- "FileSearchOwnDeleteFailed": "Lista nu a putut fi ștearsă. Încearcă din nou."
+ "FileSearchOwnDeleteFailed": "Lista nu a putut fi ștearsă. Încearcă din nou.",
+ "DisplayRestore_Switch": "Puneți ferestrele înapoi când afișajele se schimbă",
+ "DisplayRestore_Help": "După ce conectați sau deconectați un ecran, opriți unul sau treziți computerul, ferestrele revin la locul în care erau ultima dată când au fost conectate aceleași ecrane. Locurile sunt reținute numai în timp ce rulează Dockhaven. Ferestrele programelor care rulează ca administrator nu sunt mutate. O fereastră pe care o deplasați la dreapta atunci cu Win+săgeată sau butonul de maximizare poate fi încă pusă înapoi."
 }

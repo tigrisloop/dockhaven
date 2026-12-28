@@ -2310,5 +2310,7 @@
  "FileSearchOwnScanning": "Läser filnamn...",
  "FileSearchOwnNone": "Ingen lista ännu.",
  "FileSearchOwnDelete": "Ta bort index",
- "FileSearchOwnDeleteFailed": "Listan kunde inte raderas. Försök igen."
+ "FileSearchOwnDeleteFailed": "Listan kunde inte raderas. Försök igen.",
+ "DisplayRestore_Switch": "Sätt tillbaka fönster när displayerna ändras",
+ "DisplayRestore_Help": "När du kopplar in eller kopplar ur en bildskärm, stänger av en eller väcker datorn, återgår fönstret till där de var senast samma bildskärmar anslöts. Platserna kommer bara ihåg när Dockhaven körs. Windows för program som körs som administratör flyttas inte. Ett fönster som du flyttar direkt med Win+pil eller dess maximeringsknapp kan fortfarande läggas tillbaka."
 }

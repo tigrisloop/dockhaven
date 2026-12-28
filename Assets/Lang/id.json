@@ -2297,5 +2297,7 @@
  "FileSearchOwnScanning": "Membaca nama file…",
  "FileSearchOwnNone": "Belum ada daftar.",
  "FileSearchOwnDelete": "Hapus indeks",
- "FileSearchOwnDeleteFailed": "Daftar tersebut tidak dapat dihapus. Coba lagi."
+ "FileSearchOwnDeleteFailed": "Daftar tersebut tidak dapat dihapus. Coba lagi.",
+ "DisplayRestore_Switch": "Pasang kembali jendela saat tampilan berubah",
+ "DisplayRestore_Help": "Setelah Anda mencolokkan atau mencabut layar, mematikannya, atau membangunkan PC, jendela akan kembali ke tempat terakhir kali layar yang sama tersambung. Tempat-tempat tersebut diingat hanya ketika Dockhaven berjalan. Windows program yang dijalankan sebagai administrator tidak dipindahkan. Jendela yang Anda pindahkan saat itu dengan Win+panah atau tombol maksimalkan masih dapat dikembalikan."
 }

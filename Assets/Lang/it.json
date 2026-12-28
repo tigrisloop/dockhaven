@@ -2310,5 +2310,7 @@
  "FileSearchOwnScanning": "Lettura dei nomi dei file…",
  "FileSearchOwnNone": "Nessuna lista ancora.",
  "FileSearchOwnDelete": "Elimina indice",
- "FileSearchOwnDeleteFailed": "Impossibile eliminare l'elenco. Riprova."
+ "FileSearchOwnDeleteFailed": "Impossibile eliminare l'elenco. Riprova.",
+ "DisplayRestore_Switch": "Rimetti le finestre quando cambiano i display",
+ "DisplayRestore_Help": "Dopo aver collegato o scollegato un display, spento uno o riattivato il PC, Windows torna al punto in cui si trovava l'ultima volta che gli stessi display sono stati collegati. I luoghi vengono ricordati solo mentre Dockhaven corre. Le finestre dei programmi eseguiti come amministratore non vengono spostate. Una finestra che sposti a destra in quel momento con Win+freccia o il suo pulsante di ingrandimento potrebbe comunque essere rimessa a posto."
 }

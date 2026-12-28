@@ -2311,5 +2311,7 @@
  "FileSearchOwnScanning": "فائل کے نام پڑھ رہے ہیں…",
  "FileSearchOwnNone": "ابھی تک کوئی فہرست نہیں۔",
  "FileSearchOwnDelete": "انڈیکس کو حذف کریں۔",
- "FileSearchOwnDeleteFailed": "فہرست کو حذف نہیں کیا جا سکا۔ دوبارہ کوشش کریں۔"
+ "FileSearchOwnDeleteFailed": "فہرست کو حذف نہیں کیا جا سکا۔ دوبارہ کوشش کریں۔",
+ "DisplayRestore_Switch": "ڈسپلے تبدیل ہونے پر ونڈوز کو واپس رکھیں",
+ "DisplayRestore_Help": "After you plug in or unplug a display, switch one off or wake the PC, windows go back to where they were the last time the same displays were connected. The places are remembered only while Dockhaven runs. Windows of programs that run as administrator are not moved. A window you move right then with Win+arrow or its maximize button may still be put back."
 }

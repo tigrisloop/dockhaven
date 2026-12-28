@@ -2310,5 +2310,7 @@
  "FileSearchOwnScanning": "Đang đọc tên tệp…",
  "FileSearchOwnNone": "Chưa có danh sách.",
  "FileSearchOwnDelete": "Xóa chỉ mục",
- "FileSearchOwnDeleteFailed": "Danh sách không thể bị xóa. Hãy thử lại."
+ "FileSearchOwnDeleteFailed": "Danh sách không thể bị xóa. Hãy thử lại.",
+ "DisplayRestore_Switch": "Đặt lại cửa sổ khi màn hình thay đổi",
+ "DisplayRestore_Help": "Sau khi bạn cắm hoặc rút phích cắm một màn hình, tắt một màn hình hoặc đánh thức PC, các cửa sổ sẽ quay trở lại vị trí như lần cuối cùng các màn hình tương tự được kết nối. Các địa điểm chỉ được ghi nhớ khi Dockhaven chạy. Windows của các chương trình chạy với tư cách quản trị viên sẽ không được di chuyển. Cửa sổ bạn di chuyển ngay sau đó bằng mũi tên Win+hoặc nút phóng to của nó vẫn có thể được đặt lại."
 }

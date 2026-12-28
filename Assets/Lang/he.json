@@ -2322,5 +2322,7 @@
  "FileSearchOwnScanning": "קורא שמות קבצים...",
  "FileSearchOwnNone": "עדיין אין רשימה.",
  "FileSearchOwnDelete": "מחק אינדקס",
- "FileSearchOwnDeleteFailed": "לא ניתן היה למחוק את הרשימה. נסה שוב."
+ "FileSearchOwnDeleteFailed": "לא ניתן היה למחוק את הרשימה. נסה שוב.",
+ "DisplayRestore_Switch": "החזר חלונות כאשר התצוגות משתנות",
+ "DisplayRestore_Help": "לאחר חיבור או ניתוק של צג, כיבוי או מעירה של המחשב, חלונות יחזרו למקום בו היו בפעם האחרונה שאותם צגים חוברו. המקומות נזכרים רק בזמן שDockhaven פועל. Windows של תוכניות הפועלות כמנהל לא מוזזות. חלון שאתה מזיז מיד עם Win+arrow או כפתור המקסום שלו עדיין עשוי להיות מוחזר."
 }

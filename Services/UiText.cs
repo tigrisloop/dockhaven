@@ -2125,7 +2125,9 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["FileSearchOwnScanning"] = "Reading file names…",
             ["FileSearchOwnNone"] = "No list yet.",
             ["FileSearchOwnDelete"] = "Delete index",
-            ["FileSearchOwnDeleteFailed"] = "The list could not be deleted. Try again."
+            ["FileSearchOwnDeleteFailed"] = "The list could not be deleted. Try again.",
+            ["DisplayRestore_Switch"] = "Put windows back when the displays change",
+            ["DisplayRestore_Help"] = "After you plug in or unplug a display, switch one off or wake the PC, windows go back to where they were the last time the same displays were connected. The places are remembered only while Dockhaven runs. Windows of programs that run as administrator are not moved. A window you move right then with Win+arrow or its maximize button may still be put back."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

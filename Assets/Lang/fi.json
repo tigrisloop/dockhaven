@@ -2310,5 +2310,7 @@
  "FileSearchOwnScanning": "Luetaan tiedostonimiä…",
  "FileSearchOwnNone": "Ei vielä listaa.",
  "FileSearchOwnDelete": "Poista hakemisto",
- "FileSearchOwnDeleteFailed": "Listaa ei voitu poistaa. Yritä uudelleen."
+ "FileSearchOwnDeleteFailed": "Listaa ei voitu poistaa. Yritä uudelleen.",
+ "DisplayRestore_Switch": "Aseta ikkunat takaisin, kun näyttö muuttuu",
+ "DisplayRestore_Help": "Kun kytket tai irrotat näytön, kytket sen pois päältä tai herätät tietokoneen, ikkunat palaavat siihen paikkaan, missä ne olivat edellisen kerran, kun samat näytöt yhdistettiin. Paikat muistetaan vain, kun Dockhaven on käynnissä. Järjestelmänvalvojana toimivien ohjelmien ikkunoita ei siirretä. Ikkuna, jonka siirrät oikealle Win+nuoli-näppäimellä tai sen maksimoi-painikkeella, voidaan silti siirtää takaisin."
 }
