@@ -1,0 +1,498 @@
+using System.IO;
+using System.Windows;
+using Dockhaven.Services;
+using Dockhaven.Services.Tiling;
+using Xunit;
+
+namespace Dockhaven.Tests;
+
+public sealed class TilingHostTests : IDisposable
+{
+    private static readonly Int32Rect Original = new(50, 70, 600, 400);
+    private static readonly Display A = new(100, "A", new(0, 0, 1000, 700), true);
+    private static readonly Display B = new(200, "B", new(1000, 0, 600, 1000), false);
+    private readonly Desk _desk = new();
+    private readonly WindowMover _mover;
+    private readonly TilingHost _host;
+    private readonly string _journal;
+
+    public TilingHostTests()
+    {
+        var data = Environment.GetEnvironmentVariable("DOCKHAVEN_DATA") ?? Path.GetTempPath();
+        _journal = Path.Combine(data, "f23-" + Guid.NewGuid().ToString("N") + ".txt");
+        _desk.Windows.Displays = [A, B];
+        _desk.Windows.All.Clear();
+        _mover = new(_desk.Windows, _journal, () => _desk.Windows.Now);
+        _host = new(_desk, _desk.Windows, _mover, _desk.Events, _desk.After, window => _desk.FloatRules.Contains(window));
+    }
+
+    public void Dispose()
+    {
+        _host.Dispose();
+        File.Delete(_journal);
+        File.Delete(_journal + ".tmp");
+    }
+
+    private void Enable(params Display[] displays)
+    {
+        _host.Configure(displays.ToDictionary(display => display.Key, _ => new TilingChoice(TilingLayout.Columns, 0)));
+        _desk.Run();
+    }
+
+    [Fact]
+    public void OffUsesNoSubscriptionsOrScheduleAndRestores()
+    {
+        _desk.Add(1);
+        Enable();
+        Assert.Empty(_desk.Hooks);
+        Assert.Equal(0, _desk.Watches);
+        Assert.Empty(_desk.Timers);
+        Assert.False(File.Exists(_journal));
+        Enable(A);
+        Assert.Equal(A.Work, _desk.Windows[1].Bounds);
+        Assert.True(_mover.Has(1, MoveSource.Tiling));
+        Enable();
+        Assert.Equal(Original, _desk.Windows[1].Bounds);
+        Assert.Empty(_desk.Hooks);
+        Assert.Equal(0, _desk.Watches);
+        Assert.Empty(_desk.Timers);
+        Assert.False(File.Exists(_journal));
+    }
+
+    [Theory]
+    [InlineData((int)WindowTraits.Hidden)]
+    [InlineData((int)WindowTraits.Cloaked)]
+    [InlineData((int)WindowTraits.Minimized)]
+    [InlineData((int)WindowTraits.Maximized)]
+    [InlineData((int)WindowTraits.FullScreen)]
+    [InlineData((int)WindowTraits.Elevated)]
+    [InlineData((int)WindowTraits.Hung)]
+    [InlineData((int)WindowTraits.Parked)]
+    [InlineData((int)WindowTraits.Own)]
+    public void IneligibleWindowsAreUntouched(int traits)
+    {
+        _desk.Add(1).Traits = (WindowTraits)traits;
+        _desk.Add(2);
+        Enable(A);
+        Assert.Equal(0, _desk.Windows[1].Moves);
+        Assert.False(_mover.Has(1, MoveSource.Tiling));
+        Assert.Equal(A.Work, _desk.Windows[2].Bounds);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void FixedSizeAndNonAppWindowsAreUntouched(bool fixedSize, bool app)
+    {
+        _desk.Add(1).FixedSize = fixedSize;
+        _desk.Add(2);
+        if (!app) _desk.Excluded.Add(1);
+        Enable(A);
+        Assert.Equal(0, _desk.Windows[1].Moves);
+        Assert.Equal(A.Work, _desk.Windows[2].Bounds);
+    }
+
+    [Fact]
+    public void OneLayoutPerDisplayAndDesktopFromCloakEvents()
+    {
+        _desk.Add(1);
+        _desk.Add(2);
+        _desk.Add(3, B.Handle);
+        _desk.Add(4, desktop: "second").Traits = WindowTraits.Cloaked;
+        _host.Configure(new Dictionary<string, TilingChoice>
+        {
+            [A.Key] = new(TilingLayout.Columns, 0),
+            [B.Key] = new(TilingLayout.Rows, 10)
+        });
+        _desk.Run();
+        Assert.Equal(500, _desk.Windows[1].Bounds.Width);
+        Assert.Equal(new Int32Rect(1015, 15, 570, 970), _desk.Windows[3].Bounds);
+        Assert.Equal(0, _desk.Windows[4].Moves);
+        _desk.Windows[1].Traits = _desk.Windows[2].Traits = _desk.Windows[3].Traits = WindowTraits.Cloaked;
+        _desk.Windows[4].Traits = WindowTraits.None;
+        _desk.Send(0x8017, 2);
+        _desk.Send(0x8018, 4);
+        _desk.Run();
+        Assert.Equal(A.Work, _desk.Windows[4].Bounds);
+        Assert.Equal(500, _desk.Windows[1].Bounds.Width);
+        Assert.All(_desk.Windows.All.Values, window => Assert.Equal(1, window.Moves));
+        _desk.Windows[1].Traits = _desk.Windows[2].Traits = WindowTraits.None;
+        _desk.Windows[4].Traits = WindowTraits.Cloaked;
+        _desk.Send(0x8017, 4);
+        _desk.Send(0x8018, 1);
+        _desk.Run();
+        Assert.Equal(new Int32Rect(500, 0, 500, 700), _desk.Windows[2].Bounds);
+    }
+
+    [Fact]
+    public void NewClosedMinimizedRestoredAndMaximizedWindowsChangeTheTiles()
+    {
+        _desk.Add(1);
+        Enable(A);
+        _desk.Add(2);
+        _desk.Send(WindowEvents.Show, 2);
+        _desk.Run();
+        Assert.Equal(500, _desk.Windows[2].Bounds.Width);
+        foreach (var (trait, away, back) in new[]
+        {
+            (WindowTraits.Minimized, WindowEvents.MinimizeStart, WindowEvents.MinimizeEnd),
+            (WindowTraits.Maximized, WindowEvents.LocationChange, WindowEvents.LocationChange)
+        })
+        {
+            var moves = _desk.Windows[2].Moves;
+            _desk.Windows[2].Traits = trait;
+            _desk.Send(away, 2);
+            _desk.Run();
+            Assert.Equal(A.Work, _desk.Windows[1].Bounds);
+            Assert.Equal(moves, _desk.Windows[2].Moves);
+            _desk.Windows[2].Traits = WindowTraits.None;
+            _desk.Send(back, 2);
+            _desk.Run();
+            Assert.Equal(500, _desk.Windows[1].Bounds.Width);
+        }
+        _desk.Windows.All.Remove(2);
+        _desk.Send(WindowEvents.Destroy, 2);
+        _desk.Run();
+        Assert.Equal(A.Work, _desk.Windows[1].Bounds);
+        Assert.False(_mover.Has(2, MoveSource.Tiling));
+    }
+
+    [Fact]
+    public void ADragSuspendsAllMovesAndTheDroppedWindowFloats()
+    {
+        _desk.Add(1);
+        Enable(A);
+        _desk.Send(0x000A, 1);
+        _desk.Add(2);
+        _desk.Send(WindowEvents.Show, 2);
+        _desk.Run();
+        Assert.Equal(0, _desk.Windows[2].Moves);
+        var dropped = Original with { X = 120 };
+        _desk.Windows[1].Bounds = dropped;
+        _desk.Send(WindowEvents.MoveSizeEnd, 1);
+        _desk.Run();
+        Assert.Equal(dropped, _desk.Windows[1].Bounds);
+        Assert.Equal(A.Work, _desk.Windows[2].Bounds);
+        Assert.False(_mover.Has(1, MoveSource.Tiling));
+        Enable();
+        Assert.Equal(dropped, _desk.Windows[1].Bounds);
+    }
+
+    [Fact]
+    public void AnExternalUserMoveWinsEvenWhenItIsAlreadyInTheRightPlace()
+    {
+        _desk.Add(1);
+        _desk.Add(2);
+        Enable(A);
+        var left = _desk.Windows[1].Bounds;
+        Assert.Equal(MoveResult.Moved, _mover.Move(1, left, MoveSource.User));
+        _desk.Run();
+        Assert.Equal(left, _desk.Windows[1].Bounds);
+        Assert.Equal(A.Work, _desk.Windows[2].Bounds);
+        Assert.False(_mover.Has(1, MoveSource.Tiling));
+        Assert.True(_host.Retile(1));
+        _desk.Run();
+        Assert.Equal(500, _desk.Windows[2].Bounds.Width);
+    }
+
+    [Fact]
+    public void PauseRestoresAndResumeTilesAndSavesAgain()
+    {
+        _desk.Add(1);
+        Enable(A);
+        _host.SetPaused(true);
+        _desk.Run();
+        Assert.Equal(Original, _desk.Windows[1].Bounds);
+        _desk.Add(2);
+        _desk.Send(WindowEvents.Show, 2);
+        _desk.Run();
+        Assert.Equal(0, _desk.Windows[2].Moves);
+        _host.SetPaused(false);
+        _desk.Run();
+        Assert.Equal(500, _desk.Windows[2].Bounds.Width);
+        new WindowMover(_desk.Windows, _journal).RecoverAfterCrash();
+        Assert.Equal(Original, _desk.Windows[1].Bounds);
+        Assert.Equal(Original, _desk.Windows[2].Bounds);
+    }
+
+    [Fact]
+    public void SleepAndLockPauseWorkUntilEventsSayItIsSafe()
+    {
+        _desk.Add(1);
+        _desk.Busy = true;
+        Enable(A);
+        Assert.Equal(0, _desk.Windows[1].Moves);
+        _desk.Busy = false;
+        _desk.StateChanged();
+        _desk.Run();
+        Assert.Equal(A.Work, _desk.Windows[1].Bounds);
+        _desk.SleepChanged(true);
+        _desk.Add(2);
+        _desk.Send(WindowEvents.Show, 2);
+        _desk.Run();
+        Assert.Equal(0, _desk.Windows[2].Moves);
+        _desk.SleepChanged(false);
+        _desk.Run();
+        Assert.Equal(500, _desk.Windows[2].Bounds.Width);
+    }
+
+    [Fact]
+    public void TilingWinsDisplayRestoreAndLeavesADisabledDestinationUntiled()
+    {
+        _desk.Add(1);
+        Enable(A);
+        var target = new WindowPlace(false, Original, Original);
+        Assert.Equal(MoveResult.Outranked, _mover.PlaceAgain(1, target, MoveSource.DisplayRestore));
+        _desk.Windows.Displays = [B];
+        _desk.Monitors[1] = B.Handle;
+        _desk.Windows[1].Bounds = B.Work;
+        _desk.TopologyChanged();
+        _desk.Run();
+        Assert.InRange(_desk.Windows[1].Bounds.X, B.Work.X, B.Work.X + B.Work.Width - 1);
+        Assert.Equal(Original.Width, _desk.Windows[1].Bounds.Width);
+        Assert.False(_mover.Has(1, MoveSource.Tiling));
+    }
+
+    [Fact]
+    public void ARefusingWindowFloatsAndItsEventsCannotRestartTheLoop()
+    {
+        _desk.Add(1).Takes = asked => asked with { Width = 730 };
+        _desk.Add(2);
+        Enable(A);
+        Assert.InRange(_desk.Windows[1].Moves, 2, 9);
+        Assert.Equal(A.Work, _desk.Windows[2].Bounds);
+        var moves = _desk.Windows[1].Moves;
+        for (int i = 0; i < 12; i++) _desk.Send(WindowEvents.LocationChange, 1);
+        _desk.Run();
+        Assert.Equal(moves, _desk.Windows[1].Moves);
+        Enable();
+        Assert.Equal(Original, _desk.Windows[1].Bounds);
+    }
+
+    [Fact]
+    public void OverflowWaitsWithoutASliverAndReturnsWhenSpaceOpens()
+    {
+        for (int window = 1; window <= 6; window++) _desk.Add(window);
+        Enable(A);
+        Assert.Equal(0, _desk.Windows[6].Moves);
+        Assert.All(_desk.Windows.All.Values.Take(5), window => Assert.True(window.Bounds.Width >= 200));
+        _desk.Windows.All.Remove(2);
+        _desk.Send(WindowEvents.Destroy, 2);
+        _desk.Run();
+        Assert.Equal(200, _desk.Windows[6].Bounds.Width);
+    }
+
+    [Theory]
+    [InlineData(0x00C40000, 0, false, "App", true)]
+    [InlineData(0x00C00000, 0, false, "App", false)]
+    [InlineData(0x40C40000, 0, false, "App", false)]
+    [InlineData(0x00C40000, 0, true, "App", false)]
+    [InlineData(0x00C40000, 0x80, false, "App", false)]
+    [InlineData(0x00C40000, 0x1, false, "App", false)]
+    [InlineData(0x00C40000, 0x08000000, false, "App", false)]
+    [InlineData(0x00C40000, 0, false, "#32770", false)]
+    public void NativeWindowStylesMustIdentifyAnUnownedResizableApp(int style, int extended, bool owned, string name, bool expected) =>
+        Assert.Equal(expected, TilingDesktop.IsAppWindow(style, extended, owned, name));
+
+    [Fact]
+    public void ARejectedHookLeavesNothingRunning()
+    {
+        _desk.Add(1);
+        _desk.RejectHook = WindowEvents.Cloaked;
+        Enable(A);
+        Assert.Empty(_desk.Hooks);
+        Assert.Equal(0, _desk.Watches);
+        Assert.Empty(_desk.Timers);
+        Assert.Equal(0, _desk.Windows[1].Moves);
+    }
+
+    [Fact]
+    public void AReusedHandleGetsItsOwnOriginalPlaceAndLosesOldFloat()
+    {
+        _desk.Add(1);
+        Enable(A);
+        Assert.True(_host.Float(1));
+        _desk.Run();
+        var replacement = _desk.Add(1);
+        replacement.Started = 2;
+        var secondPlace = Original with { X = 250 };
+        replacement.Bounds = secondPlace;
+        _desk.Send(WindowEvents.Destroy, 1);
+        _desk.Send(WindowEvents.Show, 1);
+        _desk.Run();
+        Assert.Equal(A.Work, replacement.Bounds);
+        Enable();
+        Assert.Equal(secondPlace, replacement.Bounds);
+    }
+
+    [Fact]
+    public void DisableRestoresThePlaceItFoundAfterAStartingRule()
+    {
+        _desk.Add(1);
+        var startingPlace = Original with { X = 111 };
+        Assert.Equal(MoveResult.Moved, _mover.Move(1, startingPlace, MoveSource.StartPosition));
+        Enable(A);
+        Enable();
+        Assert.Equal(startingPlace, _desk.Windows[1].Bounds);
+        Assert.True(_mover.Has(1, MoveSource.StartPosition));
+        _mover.PutBack(MoveSource.StartPosition);
+        Assert.Equal(Original, _desk.Windows[1].Bounds);
+    }
+
+    [Fact]
+    public void AWindowThatMovesItselfToAnotherDisplayCannotRestartItsAttempts()
+    {
+        _desk.Add(1).Takes = asked =>
+        {
+            _desk.Monitors[1] = asked.X < B.Work.X ? B.Handle : A.Handle;
+            return asked with { Width = 440 };
+        };
+        Enable(A, B);
+        var moves = _desk.Windows[1].Moves;
+        Assert.InRange(moves, 1, 9);
+        _desk.Send(WindowEvents.LocationChange, 1);
+        _desk.Run();
+        Assert.Equal(moves, _desk.Windows[1].Moves);
+    }
+
+    [Fact]
+    public void ANewOrChangedFloatRuleRestoresTheWindowAndKeepsItUntiled()
+    {
+        _desk.Add(1);
+        _desk.Add(2);
+        _desk.FloatRules.Add(2);
+        Enable(A);
+        Assert.Equal(0, _desk.Windows[2].Moves);
+        _desk.FloatRules.Add(1);
+        _host.RulesChanged();
+        _desk.Run();
+        Assert.Equal(Original, _desk.Windows[1].Bounds);
+        _desk.FloatRules.Remove(2);
+        _host.RulesChanged();
+        _desk.Run();
+        Assert.Equal(A.Work, _desk.Windows[2].Bounds);
+    }
+
+    [Fact]
+    public void DirectionalActionsAndMonocleOrderUseTheCurrentLayout()
+    {
+        _desk.Add(1);
+        _desk.Add(2);
+        _desk.Add(3);
+        Enable(A);
+        Assert.True(_host.Focus(1, TilingDirection.Right));
+        Assert.Equal(2, _desk.Windows.Front);
+        Assert.True(_host.Resize(1, TilingDirection.Right, 0.1));
+        _desk.Run();
+        Assert.True(_desk.Windows[1].Bounds.Width > 334);
+        Assert.True(_host.Swap(1, TilingDirection.Right));
+        _desk.Run();
+        Assert.Equal(0, _desk.Windows[2].Bounds.X);
+        Assert.True(_host.ChooseLayout(A.Key, TilingLayout.Monocle));
+        _desk.Run();
+        Assert.True(_host.Focus(2, TilingDirection.Right));
+        Assert.Equal(1, _desk.Windows.Front);
+        Assert.True(_host.Focus(2, TilingDirection.Left));
+        Assert.Equal(3, _desk.Windows.Front);
+        Assert.True(_host.Swap(2, TilingDirection.Right));
+        _desk.Run();
+        Assert.True(_host.Focus(2, TilingDirection.Right));
+        Assert.Equal(3, _desk.Windows.Front);
+        Assert.False(_host.Resize(2, TilingDirection.Right, 0.1));
+    }
+
+    [Fact]
+    public void SessionEndLeavesTheJournalAndTheSharedExitPathRestoresOtherwise()
+    {
+        _desk.Add(1);
+        Enable(A);
+        _host.Shutdown(sessionEnds: true);
+        _mover.PutBackAtExit(sessionEnds: true);
+        Assert.Equal(A.Work, _desk.Windows[1].Bounds);
+        Assert.Empty(_desk.Hooks);
+        Assert.True(File.Exists(_journal));
+        _mover.PutBackAtExit(sessionEnds: false);
+        Assert.Equal(Original, _desk.Windows[1].Bounds);
+        Assert.False(File.Exists(_journal));
+    }
+
+    private sealed class Desk : ITilingDesktop
+    {
+        internal readonly WindowMoverTests.FakeWindows Windows = new();
+        internal readonly Dictionary<nint, nint> Monitors = [];
+        internal readonly Dictionary<nint, string> Desktops = [];
+        internal readonly HashSet<nint> Excluded = [];
+        internal readonly Dictionary<nint, (uint First, uint Last, WindowEvents.Callback Callback)> Hooks = [];
+        internal readonly List<Timer> Timers = [];
+        internal readonly WindowEvents Events;
+        internal readonly HashSet<nint> FloatRules = [];
+        internal uint? RejectHook;
+        internal int Watches;
+        internal Action TopologyChanged = () => { }, StateChanged = () => { };
+        internal Action<bool> SleepChanged = _ => { };
+        private int _number;
+
+        internal Desk() => Events = new((first, last, callback, _) =>
+        {
+            if (first == RejectHook) return 0;
+            var number = ++_number;
+            Hooks.Add(number, (first, last, callback));
+            return number;
+        }, hook => Hooks.Remove(hook), window => window);
+
+        internal WindowMoverTests.FakeWindows.Window Add(nint window, nint monitor = 100, string desktop = "first")
+        {
+            Monitors[window] = monitor;
+            Desktops[window] = desktop;
+            return Windows.All[window] = new() { Bounds = Original };
+        }
+
+        public IEnumerable<nint> Shown() => Windows.All.Keys;
+        public TilingWindow? Read(nint window) => Excluded.Contains(window) ? null : new(Monitors[window], Desktops[window]);
+        public uint Dpi(Display display) => display.Handle == 200 ? 144u : 96u;
+        public bool Busy { get; set; }
+        public nint Dragged { get; set; }
+
+        public IDisposable Watch(Action topology, Action state, Action<bool> sleep)
+        {
+            Watches++;
+            (TopologyChanged, StateChanged, SleepChanged) = (topology, state, sleep);
+            return new Subscription(() => Watches--);
+        }
+
+        internal IDisposable After(TimeSpan time, Action action)
+        {
+            var item = new Timer(Windows.Now + (long)time.TotalMilliseconds, action, Timers);
+            Timers.Add(item);
+            return item;
+        }
+
+        internal void Run()
+        {
+            for (int i = 0; Timers.Count > 0; i++)
+            {
+                Assert.True(i < 100, "The layout did not settle.");
+                var next = Timers.MinBy(timer => timer.At)!;
+                Windows.Now = Math.Max(next.At, Windows.Now);
+                next.Dispose();
+                next.Run();
+            }
+        }
+
+        internal void Send(uint kind, nint window)
+        {
+            foreach (var (key, (first, last, callback)) in Hooks.ToArray())
+                if (kind >= first && kind <= last) callback(key, kind, window, 0, 0, 0, 0);
+        }
+
+        internal sealed record Timer(long At, Action Run, List<Timer> All) : IDisposable
+        {
+            public void Dispose() => All.Remove(this);
+        }
+
+        private sealed class Subscription(Action remove) : IDisposable
+        {
+            public void Dispose() => remove();
+        }
+    }
+}

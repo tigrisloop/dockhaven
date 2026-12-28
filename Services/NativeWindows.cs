@@ -44,6 +44,14 @@ internal sealed class NativeWindows : IWindowSystem
         return traits;
     }
 
+    internal static nint DraggedWindow()
+    {
+        var gui = new GuiThread { Size = Marshal.SizeOf<GuiThread>() };
+        return GetGUIThreadInfo(0, ref gui) && (gui.Flags & 0x2 /* GUI_INMOVESIZE */) != 0 ? gui.MoveSize : 0;
+    }
+
+    public bool CanTile(nint window) => Tiling.TilingDesktop.CanTile(window);
+
     internal static bool Minimized(nint window) => IsIconic(window);
     public Display[] Screens() => Displays.Read();
     public nint Foreground() => GetForegroundWindow();

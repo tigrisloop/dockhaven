@@ -207,7 +207,8 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
         _reading = [];
         foreach (var window in open())
         {
-            if (windows.Identify(window) is not { } id || _owed.Contains(id) || mover.Held(window, MoveSource.DisplayRestore)) continue;
+            if (windows.Identify(window) is not { } id || _owed.Contains(id)
+                || mover.Held(window, MoveSource.DisplayRestore) || mover.TilingOwns(id)) continue;
             var traits = windows.Traits(window, 0);
             if ((traits & NotRemembered) == 0 && windows.Place(window) is { } place)
                 _reading.Add((id, DisplaySetup.Remembered(place, traits.HasFlag(WindowTraits.Minimized))));
@@ -266,7 +267,8 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
     /// <summary>Puts one window back if it is out of place. True when Windows was asked to move it.</summary>
     private bool Put(nint window, DisplaySetup now)
     {
-        if (windows.Identify(window) is not { } id || _byHand.Contains(id) || windows.Place(window) is not { } place) return false;
+        if (windows.Identify(window) is not { } id || _byHand.Contains(id) || mover.TilingOwns(id)
+            || windows.Place(window) is not { } place) return false;
         var traits = windows.Traits(window);
         var minimized = traits.HasFlag(WindowTraits.Minimized);
         var saved = _saved.GetValueOrDefault(now.Key)?.GetValueOrDefault(id);

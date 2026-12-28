@@ -63,8 +63,12 @@ internal sealed class TilingLayouts(TilingLayout kind)
     internal TilingLayouts Swap(nint window, TilingDirection direction, Int32Rect work, int gap = 0, uint dpi = 96)
     {
         nint target = Focus(window, direction, work, gap, dpi);
-        return target == 0 ? this : new(kind, SwapLeaves(_root!, window, target), _floating);
+        return SwapWith(window, target);
     }
+
+    internal TilingLayouts SwapWith(nint window, nint target) =>
+        window == target || !HasWindow(_root, window) || !HasWindow(_root, target)
+            ? this : new(kind, SwapLeaves(_root!, window, target), _floating);
 
     /// <summary>Changes the shared split when there is a tile on that side. A positive fraction grows the source side.</summary>
     internal TilingLayouts Resize(nint window, TilingDirection direction, double delta, Int32Rect work, int gap = 0, uint dpi = 96)

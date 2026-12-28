@@ -1,0 +1,446 @@
+using System.Windows;
+
+namespace Dockhaven.Services.Tiling;
+
+internal readonly record struct TilingChoice(TilingLayout Layout, int Gap);
+internal readonly record struct TilingWindow(nint Monitor, string Desktop);
+
+internal interface ITilingDesktop
+{
+    IEnumerable<nint> Shown();
+    TilingWindow? Read(nint window);
+    uint Dpi(Display display);
+    bool Busy { get; }
+    nint Dragged { get; }
+    IDisposable Watch(Action topology, Action state, Action<bool> sleep);
+}
+
+/// <summary>Event-driven tiling on the dispatcher. Only WindowMover changes window geometry.</summary>
+internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, WindowMover mover, WindowEvents events,
+    Func<TimeSpan, Action, IDisposable> later, Func<nint, bool>? shouldFloat = null) : IDisposable
+{
+    private static readonly TimeSpan Quiet = TimeSpan.FromMilliseconds(120), Settle = TimeSpan.FromSeconds(1);
+    private const int Tries = 3;
+    private const WindowTraits Unavailable = WindowTraits.Hidden | WindowTraits.Cloaked | WindowTraits.Minimized
+        | WindowTraits.Maximized | WindowTraits.FullScreen | WindowTraits.Elevated | WindowTraits.Hung
+        | WindowTraits.Parked | WindowTraits.Dragged | WindowTraits.Own;
+    private readonly record struct Space(string Display, string Desktop);
+
+    private sealed class Tile(WindowId id, Space space)
+    {
+        internal WindowId Id { get; } = id;
+        internal Space Space { get; } = space;
+        internal Int32Rect Target { get; set; }
+        internal int Attempts { get; set; }
+    }
+
+    private sealed record View(Display Display, uint Dpi, TilingLayouts Layout, TilingChoice Choice,
+        IReadOnlyList<(nint Window, Int32Rect Bounds)> Frames);
+
+    private readonly Dictionary<string, TilingChoice> _choices = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<Space, TilingLayouts> _layouts = [];
+    private readonly Dictionary<Space, View> _views = [];
+    private readonly Dictionary<nint, Tile> _tiles = [];
+    private readonly HashSet<WindowId> _floating = [], _return = [];
+    private readonly Dictionary<nint, (WindowId Id, Space Space, WindowPlace Place)> _before = [];
+    private readonly List<IDisposable> _listeners = [];
+    private readonly Dictionary<nint, Int32Rect?> _dragging = [];
+    private IDisposable? _timer;
+    private bool _active, _paused, _sleeping, _topologyPending;
+
+    internal static TilingHost ForWindows(Func<nint, bool>? shouldFloat = null) =>
+        new(new TilingDesktop(), new NativeWindows(), WindowMover.Shared, WindowEvents.Shared, WindowSlideBack.OnceAfter, shouldFloat);
+
+    internal bool Paused => _paused;
+
+    internal void Configure(IReadOnlyDictionary<string, TilingChoice> choices)
+    {
+        if (_choices.Count == choices.Count && choices.All(pair => _choices.TryGetValue(pair.Key, out var old) && old == pair.Value)) return;
+        foreach (var (_, before) in _before)
+            if (!choices.ContainsKey(before.Space.Display)) _return.Add(before.Id);
+        foreach (var (window, tile) in _tiles.ToArray())
+            if (!choices.ContainsKey(tile.Space.Display)) Remove(window, restore: true);
+        foreach (var space in _layouts.Keys.ToArray())
+        {
+            if (!choices.TryGetValue(space.Display, out var choice)) _layouts.Remove(space);
+            else if (_choices[space.Display].Layout != choice.Layout)
+            {
+                var layout = new TilingLayouts(choice.Layout);
+                foreach (var window in _layouts[space].Windows) layout = layout.Add(window);
+                _layouts[space] = layout;
+            }
+        }
+        _choices.Clear();
+        foreach (var (display, choice) in choices) _choices.Add(display, choice);
+        _views.Clear();
+        if (_choices.Count == 0)
+        {
+            Stop(restore: true);
+            return;
+        }
+        if (!_active) Start();
+        Schedule();
+    }
+
+    private void Start()
+    {
+        foreach (var (first, last) in new[]
+        {
+            (WindowEvents.Foreground, WindowEvents.Foreground), (WindowEvents.MoveSizeStart, WindowEvents.MoveSizeEnd),
+            (WindowEvents.MinimizeStart, WindowEvents.MinimizeEnd), (WindowEvents.Destroy, WindowEvents.Hide),
+            (WindowEvents.StateChange, WindowEvents.LocationChange), (WindowEvents.Cloaked, WindowEvents.Uncloaked)
+        })
+        {
+            // A drag of any window suspends tiling. Foreground events of Dockhaven also wake it after a full-screen app.
+            if (events.Listen(first, last, OnWindow, ownProcess: first is WindowEvents.Foreground or WindowEvents.MoveSizeStart or WindowEvents.Destroy)
+                is { } listener)
+            {
+                _listeners.Add(listener);
+                continue;
+            }
+            AppLog.Write("Tiling stopped: Windows refused a window event hook.");
+            Stop(restore: false);
+            _choices.Clear();
+            return;
+        }
+
+        _listeners.Add(desktop.Watch(TopologyChanged, () => Schedule(), SleepChanged));
+        mover.ByPerson += PersonMoved;
+        _active = true;
+    }
+
+    internal void RulesChanged() => Schedule();
+
+    internal void SetPaused(bool paused)
+    {
+        if (!_active || _paused == paused) return;
+        _paused = paused;
+        _views.Clear();
+        if (paused)
+        {
+            foreach (var tile in _tiles.Values) mover.Release(tile.Id, MoveSource.Tiling);
+            _return.UnionWith(_before.Values.Select(before => before.Id));
+        }
+        Schedule();
+    }
+
+    /// <summary>Call before the shared exit restore. Session end leaves the journal for startup.</summary>
+    internal void Shutdown(bool sessionEnds)
+    {
+        // The app's shared exit restore handles the remaining journal after the claims are released.
+        Stop(restore: !sessionEnds);
+        _choices.Clear();
+    }
+
+    public void Dispose() => Shutdown(sessionEnds: false);
+
+    private void Stop(bool restore)
+    {
+        _active = false;
+        mover.ByPerson -= PersonMoved;
+        foreach (var listener in _listeners) listener.Dispose();
+        _listeners.Clear();
+        Cancel();
+        foreach (var tile in _tiles.Values) mover.Release(tile.Id, MoveSource.Tiling);
+        _return.UnionWith(_before.Values.Select(before => before.Id));
+        if (restore && !Blocked) RestorePending();
+        _dragging.Clear();
+        _tiles.Clear();
+        _layouts.Clear();
+        _views.Clear();
+        _floating.Clear();
+        _paused = _sleeping = _topologyPending = false;
+    }
+
+    private bool Blocked => _sleeping || _dragging.Count != 0 || desktop.Dragged != 0 || desktop.Busy;
+
+    private void OnWindow(WindowEvent change)
+    {
+        var window = change.Window;
+        switch (change.Kind)
+        {
+            case WindowEvents.MoveSizeStart:
+                _dragging[window] = _tiles.ContainsKey(window) ? windows.Rects(window)?.Frame : null;
+                Cancel();
+                return;
+            case WindowEvents.MoveSizeEnd:
+                if (_dragging.Remove(window, out var from) && from is { } old
+                    && windows.Identify(window) is not null && windows.Rects(window) is { } now && !WindowMover.Near(old, now.Frame))
+                    PersonMoved(window);
+                break;
+            case WindowEvents.Destroy:
+                _dragging.Remove(window);
+                break;
+            case WindowEvents.LocationChange:
+            case WindowEvents.StateChange:
+                if (!_tiles.ContainsKey(window) && !_before.ContainsKey(window) && windows.Foreground() != window) return;
+                break;
+        }
+        Schedule();
+    }
+
+    private void TopologyChanged()
+    {
+        if (!_active) return;
+        // Windows can move a window during a topology change. That is not a user move.
+        _topologyPending = true;
+        mover.ForgetLeft(MoveSource.Tiling);
+        Cancel();
+        Schedule(Settle);
+    }
+
+    private void SleepChanged(bool sleeping)
+    {
+        if (!_active) return;
+        _sleeping = sleeping;
+        if (sleeping) Cancel();
+        else TopologyChanged();
+    }
+
+    private void Schedule(TimeSpan? delay = null)
+    {
+        if (!_active || _timer is not null || _sleeping || _dragging.Count != 0) return;
+        _timer = later(delay ?? Quiet, () =>
+        {
+            _timer = null;
+            Reflow();
+        });
+    }
+
+    private void Cancel()
+    {
+        _timer?.Dispose();
+        _timer = null;
+    }
+
+    private void Reflow()
+    {
+        if (!_active || Blocked) return;
+        var screens = windows.Screens();
+        if (screens.Length == 0) return;
+
+        foreach (var (window, tile) in _tiles.ToArray())
+            if (windows.Identify(window) != tile.Id) Remove(window, restore: true);
+        _floating.RemoveWhere(id => windows.Identify((nint)id.Handle) != id);
+        if (_paused)
+        {
+            RestorePending();
+            return;
+        }
+
+        var ready = new HashSet<nint>();
+        foreach (var window in desktop.Shown())
+        {
+            if (windows.Identify(window) is not { } id || _floating.Contains(id) || (windows.Traits(window, 0) & Unavailable) != 0)
+                continue;
+            if (!windows.Sizable(window) || shouldFloat?.Invoke(window) == true || desktop.Read(window) is not { } app)
+            {
+                Remove(window, restore: true);
+                continue;
+            }
+            // A window refusing a tile may put itself on a different monitor. Keep the assignment until Windows
+            // reports a topology change, or the window changes virtual desktop.
+            var existing = _tiles.GetValueOrDefault(window);
+            var display = !_topologyPending && existing?.Space.Desktop == app.Desktop
+                ? screens.FirstOrDefault(screen => screen.Key == existing.Space.Display)
+                : default;
+            if (display.Handle == 0) display = screens.FirstOrDefault(screen => screen.Handle == app.Monitor);
+            if (display.Handle == 0 || !_choices.TryGetValue(display.Key, out var choice))
+            {
+                Remove(window, restore: true);
+                continue;
+            }
+
+            var space = new Space(display.Key, app.Desktop);
+            if (!_tiles.TryGetValue(window, out var tile) || tile.Space != space)
+            {
+                Remove(window, restore: false);
+                _tiles[window] = tile = new(id, space);
+                _layouts[space] = (_layouts.GetValueOrDefault(space) ?? new(choice.Layout)).Add(window);
+                if (_before.TryGetValue(window, out var before) && before.Id == id)
+                    _before[window] = (before.Id, space, before.Place);
+            }
+            ready.Add(window);
+        }
+        _topologyPending = false;
+
+        _views.Clear();
+        foreach (var (space, layout) in _layouts)
+        {
+            var display = screens.FirstOrDefault(screen => screen.Key == space.Display);
+            if (display.Handle == 0 || !_choices.TryGetValue(space.Display, out var choice)) continue;
+            var visible = layout;
+            foreach (var window in layout.Windows)
+                if (!ready.Contains(window) || mover.Held(window, MoveSource.Tiling)) visible = visible.Remove(window);
+            var view = MakeView(display, desktop.Dpi(display), visible, choice);
+            foreach (var window in visible.Windows.Except(view.Layout.Windows))
+            {
+                var tile = _tiles[window];
+                mover.Release(tile.Id, MoveSource.Tiling);
+                tile.Attempts = 0;
+                QueueReturn(tile.Id);
+            }
+            _views[space] = view;
+        }
+
+        RestorePending();
+        foreach (var view in _views.Values)
+            foreach (var (window, target) in view.Frames)
+            {
+                if (Blocked) return;
+                Apply(window, target);
+            }
+    }
+
+    private static View MakeView(Display display, uint dpi, TilingLayouts visible, TilingChoice choice)
+    {
+        var minWidth = Math.Ceiling(200 * (dpi == 0 ? 1 : dpi / 96d));
+        var minHeight = Math.Ceiling(150 * (dpi == 0 ? 1 : dpi / 96d));
+        var frames = visible.Arrange(display.Work, choice.Gap, dpi);
+        // Keep the earlier tiles. Waiting windows retain their slots and get a chance when space opens.
+        while (visible.Windows.LastOrDefault() is var last && last != 0
+            && (frames.Count != visible.Windows.Count()
+                || frames.Any(tile => tile.Bounds.Width < minWidth || tile.Bounds.Height < minHeight)))
+        {
+            visible = visible.Remove(last);
+            frames = visible.Arrange(display.Work, choice.Gap, dpi);
+        }
+        return new(display, dpi, visible, choice, frames);
+    }
+
+    private void Apply(nint window, Int32Rect target)
+    {
+        var tile = _tiles[window];
+        if (windows.Identify(window) != tile.Id || _return.Contains(tile.Id) || (windows.Traits(window, 0) & Unavailable) != 0
+            || shouldFloat?.Invoke(window) == true || desktop.Read(window) is null) return;
+        mover.Hold(window, MoveSource.Tiling);
+        if (target != tile.Target)
+        {
+            tile.Target = target;
+            tile.Attempts = 0;
+        }
+        if (windows.Rects(window) is { } rects && WindowMover.Near(rects.Frame, target)) return;
+        if (tile.Attempts == Tries)
+        {
+            Float(window);
+            return;
+        }
+        if (!_before.ContainsKey(window) && windows.Place(window) is { } original)
+            _before.Add(window, (tile.Id, tile.Space, original));
+        var result = mover.Move(window, target, MoveSource.Tiling);
+        if (result is MoveResult.Moved or MoveResult.Failed) tile.Attempts++;
+        if (result == MoveResult.Failed) Schedule();
+        if (!HasJournal(tile.Id)) _before.Remove(window);
+    }
+
+    private bool HasJournal(WindowId id) => windows.Identify((nint)id.Handle) == id && mover.Has((nint)id.Handle, MoveSource.Tiling);
+
+    private void QueueReturn(WindowId id)
+    {
+        if (_before.TryGetValue((nint)id.Handle, out var before) && before.Id == id) _return.Add(id);
+    }
+
+    private void RestorePending()
+    {
+        if (_return.Count == 0) return;
+        bool Returning(nint window) => !Blocked && _return.Any(id => id.Handle == window);
+        mover.PutBack(MoveSource.Tiling, _before.ToDictionary(pair => pair.Key, pair => pair.Value.Place), Returning);
+        foreach (var id in _return.ToArray())
+        {
+            if (HasJournal(id)) continue;
+            _before.Remove((nint)id.Handle);
+            _return.Remove(id);
+        }
+    }
+
+    private void Remove(nint window, bool restore)
+    {
+        if (!_tiles.Remove(window, out var tile)) return;
+        mover.Release(tile.Id, MoveSource.Tiling);
+        var layout = _layouts[tile.Space].Remove(window);
+        if (layout.Windows.Any()) _layouts[tile.Space] = layout;
+        else _layouts.Remove(tile.Space);
+        if (restore) QueueReturn(tile.Id);
+    }
+
+    private void PersonMoved(nint window)
+    {
+        if (windows.Identify(window) is not { } id || !Float(window) && !_before.ContainsKey(window)) return;
+        _floating.Add(id);
+        _before.Remove(window);
+        _return.Remove(id);
+        mover.ForgetTilingAfterUserMove(id);
+        Schedule();
+    }
+
+    internal bool Float(nint window)
+    {
+        if (!_tiles.TryGetValue(window, out var tile)) return false;
+        _floating.Add(tile.Id);
+        Remove(window, restore: false);
+        Schedule();
+        return true;
+    }
+
+    internal bool Retile(nint window)
+    {
+        if (windows.Identify(window) is not { } id || !_floating.Remove(id)) return false;
+        Schedule();
+        return true;
+    }
+
+    internal bool ChooseLayout(string display, TilingLayout layout)
+    {
+        if (!_choices.TryGetValue(display, out var current) || current.Layout == layout) return false;
+        var choices = new Dictionary<string, TilingChoice>(_choices, _choices.Comparer) { [display] = current with { Layout = layout } };
+        Configure(choices);
+        return true;
+    }
+
+    private View? CurrentView(nint window) => !_paused && !Blocked && _tiles.TryGetValue(window, out var tile)
+        && windows.Identify(window) == tile.Id && (windows.Traits(window, 0) & Unavailable) == 0 && _views.GetValueOrDefault(tile.Space) is { } view && view.Frames.Any(frame => frame.Window == window) ? view : null;
+
+    private static nint Neighbour(View view, nint window, TilingDirection direction)
+    {
+        if (view.Choice.Layout != TilingLayout.Monocle)
+            return view.Layout.Focus(window, direction, view.Display.Work, view.Choice.Gap, view.Dpi);
+        var order = view.Frames.Select(tile => tile.Window).ToArray();
+        if (order.Length < 2) return 0;
+        int delta = direction is TilingDirection.Left or TilingDirection.Up ? -1 : 1;
+        return order[(Array.IndexOf(order, window) + delta + order.Length) % order.Length];
+    }
+
+    internal bool Focus(nint window, TilingDirection direction)
+    {
+        if (CurrentView(window) is not { } view) return false;
+        var target = Neighbour(view, window, direction);
+        if (target == 0 || windows.Identify(target) != _tiles[target].Id
+            || (windows.Traits(target, 0) & Unavailable) != 0) return false;
+        windows.Activate(target);
+        return true;
+    }
+
+    internal bool Swap(nint window, TilingDirection direction)
+    {
+        if (CurrentView(window) is not { } view) return false;
+        var target = Neighbour(view, window, direction);
+        if (target == 0) return false;
+        var space = _tiles[window].Space;
+        _layouts[space] = _layouts[space].SwapWith(window, target);
+        Schedule();
+        return true;
+    }
+
+    internal bool Resize(nint window, TilingDirection direction, double delta)
+    {
+        if (CurrentView(window) is not { } view) return false;
+        var resized = view.Layout.Resize(window, direction, delta, view.Display.Work, view.Choice.Gap, view.Dpi);
+        if (ReferenceEquals(resized, view.Layout)
+            || MakeView(view.Display, view.Dpi, resized, view.Choice).Frames.Count != view.Frames.Count) return false;
+        var space = _tiles[window].Space;
+        foreach (var waiting in _layouts[space].Windows.Except(view.Layout.Windows)) resized = resized.Add(waiting);
+        _layouts[space] = resized;
+        Schedule();
+        return true;
+    }
+}

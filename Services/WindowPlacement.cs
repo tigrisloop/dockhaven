@@ -98,7 +98,7 @@ internal sealed partial class WindowPlacement(App app, WindowMover? mover = null
 
     private void Remember(nint window)
     {
-        if (window == 0 || IsIconic(window) || IsZoomed(window) || !_seen.Contains(window)) return;
+        if (window == 0 || IsIconic(window) || IsZoomed(window) || !_seen.Contains(window) || Mover.TilingOwns(window)) return;
         var monitor = Displays.MonitorFromWindow(window, 2);
         var display = _displays.FirstOrDefault(d => d.Handle == monitor);
         var bounds = Displays.Bounds(window);
@@ -121,7 +121,7 @@ internal sealed partial class WindowPlacement(App app, WindowMover? mover = null
         var ids = next.Select(d => d.Key).ToHashSet();
         foreach (var (window, placement) in _positions)
         {
-            if (ids.Contains(placement.Display) || _disconnected.ContainsKey(window)) continue;
+            if (ids.Contains(placement.Display) || _disconnected.ContainsKey(window) || Mover.TilingOwns(window)) continue;
             _disconnected.Add(window, placement);
             var bounds = Displays.Bounds(window);
             if (VisibleOn(bounds, next)) continue;
@@ -132,7 +132,7 @@ internal sealed partial class WindowPlacement(App app, WindowMover? mover = null
         {
             var display = next.FirstOrDefault(d => d.Key == placement.Display);
             if (display.Handle == 0) continue;
-            if (SameWindow(window, placement.Pid) && !IsIconic(window) && !IsZoomed(window))
+            if (!Mover.TilingOwns(window) && SameWindow(window, placement.Pid) && !IsIconic(window) && !IsZoomed(window))
                 TryMove(window, Fit(placement.Area, display.Work, false));
             _disconnected.Remove(window);
         }

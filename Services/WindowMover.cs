@@ -41,6 +41,7 @@ internal interface IWindowSystem
     void Unmaximize(nint window);
     /// <summary>The window has a border to size it by.</summary>
     bool Sizable(nint window) => true;
+    bool CanTile(nint window) => Sizable(window);
     bool SetBounds(nint window, Int32Rect bounds);
     /// <summary>Posts the move and does not wait until the program has taken it. False when Windows refuses it.</summary>
     bool Post(nint window, Int32Rect bounds) => SetBounds(window, bounds);
@@ -106,7 +107,11 @@ internal sealed class WindowMover
 
     internal void Release(nint window, MoveSource source)
     {
-        if (_windows.Identify(window) is not { } id) return;
+        if (_windows.Identify(window) is { } id) Release(id, source);
+    }
+
+    internal void Release(WindowId id, MoveSource source)
+    {
         if ((_holds.GetValueOrDefault(id) & ~Bit(source)) is var rest and not 0) _holds[id] = rest;
         else _holds.Remove(id);
     }
@@ -122,7 +127,8 @@ internal sealed class WindowMover
         var traits = source == MoveSource.SlideBack ? _windows.Traits(window, 0) : _windows.Traits(window);
         if (Owned(id, source) || source != MoveSource.User && traits.HasFlag(WindowTraits.Dragged))
             return MoveResult.Outranked;
-        if ((traits & LeftAlone) != 0) return MoveResult.Skipped;
+        if ((traits & LeftAlone) != 0 || source == MoveSource.Tiling
+            && !_windows.CanTile(window)) return MoveResult.Skipped;
         if (source == MoveSource.User) MovedByPerson(window); // also when it is there already
         if (_windows.Rects(window) is not { } now) return MoveResult.Failed;
         var maximized = traits.HasFlag(WindowTraits.Maximized);
@@ -166,6 +172,7 @@ internal sealed class WindowMover
     internal MoveResult PlaceAgain(nint window, WindowPlace place, MoveSource source)
     {
         if (_windows.Identify(window) is not { } id) return MoveResult.Skipped;
+        if (source == MoveSource.DisplayRestore && TilingOwns(id)) return MoveResult.Outranked;
         var traits = _windows.Traits(window);
         if (Owned(id, source) || traits.HasFlag(WindowTraits.Dragged)) return MoveResult.Outranked;
         if ((traits & (NotNow | WindowTraits.Cloaked | WindowTraits.Parked | WindowTraits.Own)) != 0) return MoveResult.Skipped;
@@ -179,6 +186,21 @@ internal sealed class WindowMover
 
     /// <summary>A higher source than this one holds the window.</summary>
     internal bool Held(nint window, MoveSource source) => _windows.Identify(window) is { } id && Owned(id, source);
+
+    // Display restore must also yield before the first tile move and while an original place is still owed.
+    internal bool TilingOwns(nint window) =>
+        (_entries.ContainsKey(window) || _holds.Keys.Any(id => id.Handle == window))
+        && _windows.Identify(window) is { } id && TilingOwns(id);
+
+    internal bool TilingOwns(WindowId id) =>
+        (_holds.GetValueOrDefault(id) & Bit(MoveSource.Tiling)) != 0
+        || _entries.TryGetValue(id.Handle, out var entry) && entry.Id == id && (entry.Movers & Bit(MoveSource.Tiling)) != 0;
+
+    internal void ForgetTilingAfterUserMove(WindowId id)
+    {
+        if (_entries.TryGetValue(id.Handle, out var entry) && entry.Id == id && (entry.Movers & Bit(MoveSource.Tiling)) != 0)
+            Forget(id);
+    }
 
     /// <summary>The window rectangle that puts the visible frame on <paramref name="visible"/>.</summary>
     internal static Int32Rect Outer(Int32Rect visible, Int32Rect window, Int32Rect frame) => new(
@@ -306,7 +328,7 @@ internal sealed class WindowMover
     /// <summary>A higher source than this one holds the window.</summary>
     private bool Owned(WindowId id, MoveSource source) => _holds.GetValueOrDefault(id) >= Bit(source) << 1;
 
-    private static bool Near(Int32Rect a, Int32Rect b) =>
+    internal static bool Near(Int32Rect a, Int32Rect b) =>
         Math.Abs(a.X - b.X) <= 1 && Math.Abs(a.Y - b.Y) <= 1 && Math.Abs(a.Width - b.Width) <= 2 && Math.Abs(a.Height - b.Height) <= 2;
 
     // One line per window: handle, program start, movers, last mover, maximized, the window rectangle, the restore rectangle,
