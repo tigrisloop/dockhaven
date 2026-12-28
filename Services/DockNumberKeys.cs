@@ -33,6 +33,13 @@ internal sealed class DockNumberKeys : IDisposable
         (_isDown, _send, _blocked, _pressed) = (isDown, send, blocked, pressed);
     }
 
+    /// <summary>Only while switched on and the dock stands in for the taskbar; with the taskbar kept, Win+number is Windows'.</summary>
+    internal static bool Wanted(NumberKeysSettings? settings, bool replacingTaskbar) => settings?.Enabled == true && replacingTaskbar;
+
+    /// <summary>A group, a workspace, a folder or a web page: opening it is all there is, Shift has no new window to ask for.</summary>
+    internal static bool OnlyOpens(DockApp app) => app.IsCustomShortcut
+        && !app.ExecutablePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && !InstalledApp.IsShellTarget(app.ExecutablePath);
+
     /// <summary>How many things on the dock have a number now.</summary>
     internal int Places { set => _places = value; }
 

@@ -1,0 +1,12 @@
+{
+  "NumberKeysSwitch": {
+    "tr": "Win+sayı ile dock öğelerini aç",
+    "en": "Open dock items with Win+number",
+    "ar": "فتح عناصر الـ Dock بمفتاح Windows ورقم"
+  },
+  "NumberKeysHelp": {
+    "tr": "Win+1–9 dock'taki yerine göre bir öğeyi açar veya ona geçer; Win+Shift+sayı yeni bir pencere açar. Yalnızca dock, Windows görev çubuğunun yerini aldığında çalışır; görev çubuğu duruyorsa bu tuşlar Windows'ta kalır.",
+    "en": "Win+1 to Win+9 open or switch to the item at that place on the dock; Win+Shift+number opens a new window. Works only while the dock replaces the Windows taskbar; with the taskbar kept, these keys stay with Windows.",
+    "ar": "يفتح Windows+1 إلى Windows+9 العنصر الموجود في ذلك الموضع على الـ Dock أو ينتقل إليه، ويفتح Windows+Shift مع الرقم نافذة جديدة. يعمل فقط عندما يحل الـ Dock محل شريط مهام Windows؛ وإذا بقي شريط المهام تظل هذه المفاتيح لـ Windows."
+  }
+}

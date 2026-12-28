@@ -1,3 +1,11 @@
+using System.IO;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Dockhaven.Models;
 using Dockhaven.Services;
@@ -5,8 +13,108 @@ using Dockhaven.Services;
 namespace Dockhaven.Tests;
 
 /// <summary>Win+1 to Win+9 on a made-up keyboard and dock: nothing real is hooked, sent or opened.</summary>
+[Collection("UiText")]
 public class DockNumberKeysTests
 {
+    // ----- when the keys are ours -----
+
+    [Fact]
+    public void TheKeysAreWantedOnlyWhileSwitchedOnAndTheDockReplacesTheTaskbar()
+    {
+        Assert.False(new NumberKeysSettings().Enabled); // off until asked for, also for a file from before 1.2.1
+        Assert.False(DockNumberKeys.Wanted(null, replacingTaskbar: true));
+        Assert.False(DockNumberKeys.Wanted(new(), replacingTaskbar: true));
+        Assert.False(DockNumberKeys.Wanted(new(true), replacingTaskbar: false)); // the taskbar is kept: Win+number stays Windows'
+        Assert.True(DockNumberKeys.Wanted(new(true), replacingTaskbar: true));
+    }
+
+    [Fact]
+    public void ABackupNeverSwitchesTheKeysOn()
+    {
+        var folder = Directory.CreateTempSubdirectory("dockhaven-numberkeys-backup-");
+        try
+        {
+            var there = Directory.CreateDirectory(Path.Combine(folder.FullName, "there")).FullName;
+            var here = Directory.CreateDirectory(Path.Combine(folder.FullName, "here")).FullName;
+            File.WriteAllText(Path.Combine(there, "feature-settings.json"), """{ "NumberKeys": { "Enabled": true } }""");
+            var backup = Path.Combine(folder.FullName, "backup.dockhaven");
+            SettingsBackup.Export(there, backup);
+            SettingsBackup.Import(here, backup);
+            Assert.DoesNotContain("\"Enabled\": true", File.ReadAllText(Path.Combine(here, "feature-settings.json")));
+        }
+        finally { folder.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData(@"C:\a\app.exe", false, false)]
+    [InlineData(@"C:\a\app.exe", true, false)] // a pinned program
+    [InlineData("shell:AppsFolder\\Some.App", true, false)]
+    [InlineData(@"C:\Users\Public\Documents", true, true)] // a folder
+    [InlineData("https://example.com/", true, true)]
+    [InlineData("dockhaven-group:g1", true, true)]
+    [InlineData("dockhaven-workspace:w1", true, true)]
+    public void GroupsFoldersPagesAndWorkspacesOnlyOpen(string target, bool custom, bool onlyOpens) =>
+        Assert.Equal(onlyOpens, DockNumberKeys.OnlyOpens(App(target, custom)));
+
+    [Fact]
+    public void ThePlaceInSettingsSwitchesItOn() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var language = UiText.Current.Language;
+        UiText.Current.SetLanguage(AppLanguage.English);
+        var folder = Directory.CreateTempSubdirectory("dockhaven-numberkeys-settings-");
+        try
+        {
+            const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+            var preferences = new ApplicationPreferences(new DockSettingsStore(Path.Combine(folder.FullName, "settings.json")));
+            var window = (SettingsWindow)RuntimeHelpers.GetUninitializedObject(typeof(SettingsWindow));
+            typeof(SettingsWindow).GetField("_preferences", hidden)!.SetValue(window, preferences);
+            typeof(SettingsWindow).GetField("_featureRefreshes", hidden)!.SetValue(window, new List<Action>());
+            var panel = new StackPanel();
+            typeof(SettingsWindow).GetMethod("BuildNumberKeysPanel", hidden)!.Invoke(window, [panel]);
+
+            var on = (CheckBox)((DockPanel)panel.Children.OfType<Border>().Single().Child).Children[0];
+            Assert.NotEqual("", AutomationProperties.GetName(on));
+            Assert.NotEqual("", AutomationProperties.GetHelpText(on));
+            Assert.False(on.IsChecked);
+            on.IsChecked = true;
+            Assert.Equal(new NumberKeysSettings(true), preferences.Current.NumberKeys);
+            on.IsChecked = false;
+            Assert.Equal(new NumberKeysSettings(false), preferences.Current.NumberKeys);
+            Render(panel);
+        }
+        finally
+        {
+            UiText.Current.SetLanguage(language);
+            folder.Delete(true);
+            Dispatcher.CurrentDispatcher.InvokeShutdown();
+        }
+    });
+
+    /// <summary>Set DOCKHAVEN_NUMBERKEYS_PNG to a file to see the place in Settings.</summary>
+    private static void Render(FrameworkElement panel)
+    {
+        if (Environment.GetEnvironmentVariable("DOCKHAVEN_NUMBERKEYS_PNG") is not { Length: > 0 } path) return;
+        // The place as SettingsWindow shows it: its styles, on the window's background, at the width of the pane.
+        var resources = new ResourceDictionary();
+        foreach (var source in new[] { "Design/Palettes/Dark.xaml", "Design/SettingsControls.xaml" })
+            resources.MergedDictionaries.Add(new() { Source = new Uri("pack://application:,,,/Dockhaven;component/" + source) });
+        var page = new Border { Resources = resources, Padding = new Thickness(20), Child = panel, Width = 640, FlowDirection = UiText.Current.FlowDirection };
+        page.SetResourceReference(Border.BackgroundProperty, "MenuMaterial");
+        page.SetValue(System.Windows.Documents.TextElement.FontFamilyProperty, new FontFamily("Segoe UI"));
+        page.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "TextPrimary");
+        var frame = new Grid { Children = { page } }; // a right-to-left element is mirrored by its parent
+        frame.Measure(new Size(640, 400));
+        frame.Arrange(new Rect(0, 0, 640, frame.DesiredSize.Height));
+        frame.UpdateLayout();
+        var bitmap = new RenderTargetBitmap(640, (int)Math.Ceiling(frame.DesiredSize.Height), 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(frame);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var file = File.Create(path);
+        encoder.Save(file);
+    }
+
     // ----- the key map -----
 
     private const uint Extended = 1;
@@ -57,6 +165,8 @@ public class DockNumberKeysTests
 
     // ----- which dock item has which number -----
 
+    private sealed record Tile(DockApp? App);
+
     private static DockApp App(string target, bool custom = false) => new(target, target) { IsCustomShortcut = custom };
 
     [Fact]
@@ -69,7 +179,8 @@ public class DockNumberKeysTests
         // Start button, an app, a separator, a group, a spacer, a running app, a recent app, the Recycle Bin.
         DockApp?[] row = [null, one, App(DockLayoutKit.NewTarget(separator: true)), group, App(DockLayoutKit.NewTarget(separator: false)), running, recent, null];
 
-        var found = Enumerable.Range(1, 9).Select(n => DockNumberKeys.Place(row, app => app, [recent], n)).ToList();
+        var buttons = row.Select(app => new Tile(app)).ToList(); // as on the dock: a button for each
+        var found = Enumerable.Range(1, 9).Select(n => DockNumberKeys.Place(buttons, button => button.App, [recent], n)?.App).ToList();
 
         Assert.Equal([one, group, running], found.Take(3));
         Assert.All(found.Skip(3), Assert.Null); // fewer than nine things on the dock
@@ -265,6 +376,29 @@ public class DockNumberKeysTests
         Assert.False(world.Press(Digit(1), Scan(1)));
         Assert.False(world.Release(Digit(1), Scan(1)));
         Assert.Empty(world.Pressed); // one opening only: Windows' own shortcut
+    }
+
+    [Fact]
+    public void ANumberKeyEndsTheHoldOfTheShortcutSheet()
+    {
+        using var world = new World();
+        var armed = 0;
+        var shown = 0;
+        var now = 1000L;
+        using var sheet = new ShortcutSheetHost(world.System.Host, key => world.Down.Contains(key), input => (uint)input.Length, () => now,
+            _ => armed++, () => false, action => action(), _ => shown++, () => { });
+        sheet.Apply(new ShortcutSheetSettings(true, ShortcutSheetSettings.WindowsKey, 600));
+
+        world.Press(Win);
+        Assert.True(world.Press(Digit(1), Scan(1)));
+        now += 1000;
+        sheet.Elapsed();
+
+        Assert.Equal((1, 0), (armed, shown)); // the hold began, the digit ended it
+        Assert.False(sheet.TookWindowsKey);
+        Assert.Equal([new NumberKey(1, false)], world.Pressed);
+        Assert.True(world.Release(Digit(1), Scan(1)));
+        Assert.False(world.Release(Win));
     }
 
     [Fact]
