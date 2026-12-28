@@ -1625,6 +1625,7 @@ public partial class MainWindow : Window
             AlwaysOnTop.AddMenu(contextMenu, targetWindow.Handle, message => ShowStatus(message));
         }
         else { WindowPlacement.RemoveRuleMenu(contextMenu); AlwaysOnTop.RemoveMenu(contextMenu); }
+        ((App)Application.Current).AddPipMenu(contextMenu, targetWindow?.Handle ?? 0);
         if (FindMenuItem(contextMenu, "ActivateDockApp") is { } activateMenuItem)
         {
             activateMenuItem.CommandParameter = pinnedApp;

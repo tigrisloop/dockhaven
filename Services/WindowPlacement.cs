@@ -7,7 +7,7 @@ using Dockhaven.Models;
 
 namespace Dockhaven.Services;
 
-internal sealed class WindowPlacement(App app, WindowMover? mover = null, Display[]? displays = null,
+internal sealed partial class WindowPlacement(App app, WindowMover? mover = null, Display[]? displays = null,
     Action<nint, Display, bool>? applyRule = null) : IDisposable
 {
     private readonly Dictionary<nint, (string Display, Int32Rect Area, uint Pid)> _positions = [];
@@ -20,7 +20,14 @@ internal sealed class WindowPlacement(App app, WindowMover? mover = null, Displa
     {
         _displays = Displays.Read();
         foreach (var window in app.Tracker.Snapshot) Remember(window.Handle);
-        _moved = WindowEvents.Shared.Listen(WindowEvents.MoveSizeEnd, WindowEvents.MoveSizeEnd, moved => Remember(moved.Window));
+        _moved = WindowEvents.Shared.Listen(WindowEvents.MoveSizeEnd, WindowEvents.MoveSizeEnd, moved =>
+        {
+            Remember(moved.Window);
+            _memory?.PersonMoved(moved.Window);
+        });
+        if (app.Smoke) return; // the self-test places windows where it likes
+        app.FeaturePreferences.Changed += (_, _) => SyncSetups();
+        SyncSetups();
     }
 
     internal void TrackWindows(IReadOnlyList<TrackedWindow> windows)
@@ -31,6 +38,7 @@ internal sealed class WindowPlacement(App app, WindowMover? mover = null, Displa
             _seen.Remove(handle);
             _positions.Remove(handle);
             _disconnected.Remove(handle);
+            _memory?.Forget(handle);
         }
         foreach (var window in windows.Where(window => _seen.Add(window.Handle)))
         {
@@ -43,6 +51,7 @@ internal sealed class WindowPlacement(App app, WindowMover? mover = null, Displa
                     (applyRule ?? ApplyRule)(window.Handle, target, rule.Maximize);
             }
             Remember(window.Handle);
+            _memory?.Touched(); // a new window
         }
     }
 
@@ -60,6 +69,12 @@ internal sealed class WindowPlacement(App app, WindowMover? mover = null, Displa
     internal void TopologyChanged()
     {
         var next = Displays.Read();
+        if (_memory is not null) // the windows go back once the change has settled, also from no display at all
+        {
+            if (next.Length > 0) _displays = next;
+            ScreensChanged();
+            return;
+        }
         if (next.Length == 0) return;
         var fallback = next[0];
         var ids = next.Select(d => d.Key).ToHashSet();
@@ -165,6 +180,7 @@ internal sealed class WindowPlacement(App app, WindowMover? mover = null, Displa
                 item.Click += (_, _) =>
                 {
                     Save(saved with { Display = display.Key, Maximize = maximize });
+                    _memory?.PersonMoved(window);
                     ApplyRule(window, display, maximize);
                 };
                 choices.Items.Add(item);
@@ -185,7 +201,11 @@ internal sealed class WindowPlacement(App app, WindowMover? mover = null, Displa
     /// <summary>A per-app rule was changed from a menu: docks look at their running apps and the dock's auto-hide again.</summary>
     internal event Action? RulesChanged;
 
-    public void Dispose() => _moved?.Dispose();
+    public void Dispose()
+    {
+        StopSetups();
+        _moved?.Dispose();
+    }
     [DllImport("user32.dll")] internal static extern bool IsZoomed(nint window);
     [DllImport("user32.dll")] internal static extern bool IsWindow(nint window);
     internal static void Restore(nint window) => ShowWindowAsync(window, 9);

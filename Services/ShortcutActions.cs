@@ -60,7 +60,10 @@ internal static class ShortcutActions
             new("quiet", Text("QuietTitle"), new(AltShift, 'Q'), _ => Notifications.QuietMode.Toggle())
                 { Switch = new(Text("QuietTitle"), s => s.QuietHotkey, (s, on) => s with { QuietHotkey = on }, true, "IconMoon") },
             new("standby", Text("StandbyTitle"), new(AltShift, 'S'), _ => StandbyWindow.Toggle())
-                { Switch = new(Text("StandbyTitle"), s => s.StandbyHotkey, (s, on) => s with { StandbyHotkey = on }, true, "IconMoon") }
+                { Switch = new(Text("StandbyTitle"), s => s.StandbyHotkey, (s, on) => s with { StandbyHotkey = on }, true, "IconMoon") },
+            // Picture in picture: no keys until the person records some.
+            new("pip", Text("Pip_ShortcutToggle"), null, app => app.Pips.Toggle(WindowCommands.Target(app.FeatureDock?.WindowBehindKeys ?? 0))),
+            new("pipclick", Text("Pip_ShortcutClick"), null, app => app.Pips.ToggleClickThrough())
         ];
         // Ctrl+Alt+Shift+1…9: widget profiles (Ctrl+Alt alone is AltGr, which types # $ { [ on Turkish keyboards).
         for (var i = 0; i < 9; i++)

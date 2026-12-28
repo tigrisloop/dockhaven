@@ -386,7 +386,7 @@ public class DockNumberKeysTests
         var shown = 0;
         var now = 1000L;
         using var sheet = new ShortcutSheetHost(world.System.Host, key => world.Down.Contains(key), input => (uint)input.Length, () => now,
-            _ => armed++, () => false, action => action(), _ => shown++, () => { });
+            _ => armed++, () => false, action => action(), _ => shown++, () => { }, () => { });
         sheet.Apply(new ShortcutSheetSettings(true, ShortcutSheetSettings.WindowsKey, 600));
 
         world.Press(Win);

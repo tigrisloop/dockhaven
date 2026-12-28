@@ -60,7 +60,7 @@ public abstract class OverlayWindow : Window
     protected virtual bool KeepOpenWhenDeactivated => false;
 
     /// <summary>Some overlay is showing (and not on its way out).</summary>
-    protected static bool AnyOpen => _open is not null;
+    internal static bool AnyOpen => _open is not null;
 
     /// <summary>Raised after an overlay has closed (its full-screen surface can be given back).</summary>
     public static event Action? AnyClosed;

@@ -565,7 +565,9 @@ public class FileNameIndexCareTests : IDisposable
         Assert.False(File.Exists(_pc.Saved));
         end.Set();
         NameIndexFixture.Until(() => File.Exists(_pc.Saved) && !File.Exists(_pc.Saved + ".tmp"));
+        var thread = index.Thread!;
         index.Stop();
+        Assert.True(thread.Join(5000));   // it may still hold the file
         Assert.DoesNotContain("qzx-secret", File.ReadAllText(_pc.Saved), StringComparison.Ordinal);
     }
 
