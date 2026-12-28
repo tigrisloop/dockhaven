@@ -269,4 +269,38 @@ public class CaptureMarksTests
         var done = Pixels(Drawn(picture, Box(MarkKind.Arrow, 50, 150, 150, 150)));
         Assert.Equal(Pixels(picture).Take(100), done.Take(100));
     }
+
+    [Fact]
+    public void WhatIsBakedInStaysWhateverIsUndoneAndTheDrawnMarksCanStillBeUndone()
+    {
+        var page = Picture(256, 120, Stripes);
+        var marks = new CaptureMarks();
+        marks.Add(Box(MarkKind.Arrow, 10, 100, 200, 100));
+        marks.Add(Box(MarkKind.Blur, 10, 10, 110, 60));
+        marks.Add(Box(MarkKind.Cover, 130, 10, 200, 60));
+        var shown = Pixels(CaptureMarks.Render(page, marks.All));
+
+        var baked = marks.Bake(page);
+
+        Assert.Equal(shown, Pixels(CaptureMarks.Render(baked, marks.All)));
+        Assert.Equal(MarkKind.Arrow, Assert.Single(marks.All).Kind);
+        var hidden = Inside(Pixels(baked), 10, 10, 110, 60).Concat(Inside(Pixels(baked), 130, 10, 200, 60)).ToList();
+        Assert.True(marks.Undo());                     // the arrow goes
+        Assert.Empty(marks.All);
+        Assert.False(marks.Undo());                    // no step is left that only had blur or cover in it
+        var after = Pixels(CaptureMarks.Render(baked, marks.All));
+        Assert.Equal(hidden, Inside(after, 10, 10, 110, 60).Concat(Inside(after, 130, 10, 200, 60)));
+        Assert.True(marks.Redo());
+        Assert.False(marks.Redo());
+    }
+
+    [Fact]
+    public void BakingWithNothingToHideKeepsThePictureAndTheSteps()
+    {
+        var page = Picture(64, 64, Stripes);
+        var marks = new CaptureMarks();
+        marks.Add(Box(MarkKind.Arrow, 0, 0, 40, 40));
+        Assert.Same(page, marks.Bake(page));
+        Assert.True(marks.Undo());
+    }
 }

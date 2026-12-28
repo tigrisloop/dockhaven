@@ -55,6 +55,31 @@ internal sealed class CaptureMarks
         return true;
     }
 
+    /// <summary>
+    /// For a picture that has been saved: returns it with blur and cover in its pixels, and takes them out of the marks and out of
+    /// every step of undo and redo, so that nothing brings back what they hid. The same picture when there is nothing to hide.
+    /// </summary>
+    internal BitmapSource Bake(BitmapSource picture)
+    {
+        var hidden = _marks.Where(Hides).ToArray();
+        if (hidden.Length == 0) return picture;
+        var baked = Render(picture, hidden);
+        CaptureMark[] Drawn(CaptureMark[] marks) => [.. marks.Where(m => !hidden.Contains(m))];
+        var now = Drawn(_marks);
+        foreach (var steps in new[] { _undo, _redo })
+        {
+            // Nearest first; a step that is now the same as the one before it is no step any more.
+            var near = now;
+            var kept = new List<CaptureMark[]>();
+            foreach (var step in steps.Select(Drawn))
+                if (!step.SequenceEqual(near)) kept.Add(near = step);
+            steps.Clear();
+            for (var i = kept.Count - 1; i >= 0; i--) steps.Push(kept[i]);
+        }
+        _marks = now;
+        return baked;
+    }
+
     private static bool Hides(CaptureMark mark) => mark.Kind is MarkKind.Blur or MarkKind.Cover;
 
     // ---- the pixels ----
