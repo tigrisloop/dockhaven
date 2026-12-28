@@ -86,7 +86,6 @@ public class CornerGeometryTests
     [Fact]
     public void OnEveryDisplayGetsFourClickThroughWindowsThatNeverTakeTheFocusOrShowInACapture() => OnCorners(run =>
     {
-        var foreground = GetForegroundWindow();
         run.Screens = [(new Int32Rect(100, 100, 800, 600), 96u), (new Int32Rect(900, 100, 800, 600), 144u)];
         run.Corners.Apply(On(12));
         Pump();
@@ -105,8 +104,7 @@ public class CornerGeometryTests
             Assert.Equal(0x11u /* WDA_EXCLUDEFROMCAPTURE */, affinity);
             Assert.True(MinimizeGuard.IsWatching((Window)HwndSource.FromHwnd(handle)!.RootVisual));
         }
-        Assert.NotEqual(run.Live()[0], GetForegroundWindow());
-        if (foreground != 0) Assert.Equal(foreground, GetForegroundWindow());
+        Assert.DoesNotContain(GetForegroundWindow(), run.Live());   // the person may switch between other windows meanwhile
     });
 
     [Fact]

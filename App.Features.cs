@@ -92,11 +92,12 @@ public partial class App
     internal static bool CopiesIntoFullDock(string fullDockFile, string compactFile) =>
         !File.Exists(fullDockFile) && !UnreadableFile.Holds(compactFile);
 
-    private void SyncFeatureDock()
+    internal void SyncFeatureDock()
     {
         if (!Prefs.AdvancedDock)
         {
             _featureDock?.Close();
+            if (_featureDock is null) TakeMessages(); // at the start, and after the full dock: its handler leads nowhere then
             return;
         }
 
