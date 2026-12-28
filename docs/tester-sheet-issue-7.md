@@ -54,8 +54,8 @@ seconds before a step that changes the displays; after it, wait up to ten second
 | W10 | Repeat W1 with a window on a second virtual desktop, then switch to that desktop. | The window returns when you switch to its desktop. |
 | W11 | Open a saved workspace, wait, then repeat W1. | The workspace's windows return to their places. |
 | W12 | Repeat W1, then close Dockhaven from its menu. | The windows stay where they are. |
-| W14 | Close a program to the tray while the other display is unplugged, plug it in, then open the program from the tray. | Its window returns to where it was with both displays. |
 | W13 | Switch the setting off and repeat W1. | As before this feature: windows are not arranged per set of displays. |
+| W14 | Close a program to the tray while the other display is unplugged, plug it in, then open the program from the tray. | Its window returns to where it was with both displays. |
 
 Also report: two monitors of the same model, any window that moved twice or ended on the wrong display, programs that
 run as administrator (they are not moved), and snapped windows (they return to their spot, not to the snapped state).

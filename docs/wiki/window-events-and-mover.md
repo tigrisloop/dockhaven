@@ -145,7 +145,7 @@ it, only while the switch is on; it then takes the place of the simple move and 
   full-screen, parked and held windows are not touched; one on another virtual desktop, closed to the tray or not
   answering is tried again later.
 - A window the person moves while a change settles stays: a drag or size (`MoveSizeEnd`), and every move made for them
-  (`WindowMover.ByPerson`: moves with `MoveSource.User`, the window commands' direct put-backs, workspaces). Win+arrow and
+  (`WindowMover.ByPerson`: moves with `MoveSource.User`, the window commands' direct put-backs, workspaces, the app rule menu). Win+arrow and
   the maximize button send no event that tells them apart from Windows' own moves.
 - The last 16 setups used are kept; windows that are closed are dropped from all of them at each restore.
 - Nothing is written to the journal, so exit and crash recovery do not undo it: the person sees these places as the right

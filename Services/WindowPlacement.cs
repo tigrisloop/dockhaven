@@ -180,6 +180,7 @@ internal sealed partial class WindowPlacement(App app, WindowMover? mover = null
                 item.Click += (_, _) =>
                 {
                     Save(saved with { Display = display.Key, Maximize = maximize });
+                    _memory?.PersonMoved(window);
                     ApplyRule(window, display, maximize);
                 };
                 choices.Items.Add(item);
