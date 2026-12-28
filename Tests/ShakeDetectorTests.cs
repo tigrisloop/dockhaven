@@ -92,13 +92,8 @@ public class ShakeDetectorTests
     {
         var detector = new ShakeDetector();
         Shake(detector, 200, 8); // once, so the code is compiled
-        var seen = new long[3];
-        for (var run = 0; run < 3; run++)
-        {
-            var before = GC.GetAllocatedBytesForCurrentThread();
-            for (var i = 0; i < 10_000; i++) detector.Add(i % 400, i % 300, 100_000 + 10_000 * run + i);
-            seen[run] = GC.GetAllocatedBytesForCurrentThread() - before;
-        }
-        Assert.True(seen.All(bytes => bytes == 0), "PROBE " + string.Join(", ", seen));
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 10_000; i++) detector.Add(i % 400, i % 300, 100_000 + i);
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
     }
 }
