@@ -210,6 +210,42 @@ public sealed class DeskShelfHostTests : IDisposable
     }
 
     [Fact]
+    public void NothingIsAskedForADropIntoAFolderThatIsGone()
+    {
+        var (host, shelf) = Started();
+        var gone = Path.Combine(_root, "gone");
+        host.Drop(shelf, [File_("a.txt")], gone, DragDropKeyStates.ShiftKey, DragDropEffects.All);
+        RunLater();
+        // Windows' file engine would make the folder anew.
+        Assert.Empty(_asked);
+        Assert.Empty(_done);
+        Assert.Equal([UiText.Get("DeskShelfMissing")], _told);
+        host.Dispose();
+    }
+
+    [Fact]
+    public void NothingIsCopiedWhenTheFolderGoesAwayWhileTheQuestionIsOpen()
+    {
+        var (host, shelf) = Started();
+        host.AskTransfer = (_, _, _) => { Directory.Delete(Folder); return true; };
+        host.Drop(shelf, [File_("a.txt")], Folder, DragDropKeyStates.ControlKey, DragDropEffects.All);
+        RunLater();
+        Assert.Empty(_done);
+        Assert.Equal([UiText.Get("DeskShelfMissing")], _told);
+        host.Dispose();
+    }
+
+    [Fact]
+    public void ShelvesSwitchedOffWhileRemovingOneIsAskedAboutKeepIt()
+    {
+        var (host, shelf) = Started();
+        host.AskRemove = _ => { host.Apply(new DeskShelvesSettings()); return true; };
+        host.Remove(shelf);
+        Assert.Equal(shelf.Id, Assert.Single(DeskShelfStore.Load(Layout).Shelves).Id);
+        host.Dispose();
+    }
+
+    [Fact]
     public void ADamagedLayoutIsKeptAsideAndGetsNoNewShelf()
     {
         File.WriteAllText(Layout, "{ broken");

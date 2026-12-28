@@ -199,6 +199,55 @@ public sealed class DeskShelfWindowTests : IDisposable
         Assert.Equal("https://example.org/a", page.GetData(DataFormats.UnicodeText));
     });
 
+    [Fact]
+    public void AShelfFitsTheDisplayItIsOnAndKeepsItsSizeForTheWayBack() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        IReadOnlyList<ShelfScreen> screens = [Screen];
+        var host = new DeskShelfHost(Path.Combine(_root, "desktop-shelves.json"), () => screens, windows: false);
+        host.Apply(new DeskShelvesSettings { Enabled = true });
+        var shelf = Assert.Single(host.Shelves);
+        shelf.Places[Screen.Key] = new ShelfPlace(100, 100, 600, 500);
+        var window = new DeskShelfWindow(host, shelf);
+        try
+        {
+            window.PlaceOnScreen();
+            Assert.Equal((632, 532), (window.Width, window.Height));
+            // Another display, or another resolution of this one.
+            screens = [new ShelfScreen("path:small", new Rect(0, 0, 400, 300), 1, Primary: true)];
+            host.Rearrange();
+            window.PlaceOnScreen();
+            Assert.Equal((432, 332), (window.Width, window.Height));
+            // At 150 % the same pixels hold fewer DIPs.
+            screens = [new ShelfScreen(Screen.Key, new Rect(0, 0, 750, 600), 1.5, Primary: true)];
+            host.Rearrange();
+            window.PlaceOnScreen();
+            Assert.Equal((532, 432), (window.Width, window.Height));
+            screens = [Screen];
+            host.Rearrange();
+            window.PlaceOnScreen();
+            Assert.Equal((632, 532), (window.Width, window.Height));
+        }
+        finally
+        {
+            window.ClosingByHost = true;
+            window.Close();
+            host.Dispose();
+            Dispatcher.CurrentDispatcher.InvokeShutdown();
+        }
+    });
+
+    [Fact]
+    public void TheNameQuestionStartsWithTheNameItHas() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var (dialog, box) = GlassDialog.BuildText("title", "Name of the shelf", "Work", "OK", "Cancel");
+        Assert.Equal("Work", box.Text);
+        Assert.Equal("Name of the shelf", AutomationProperties.GetName(box));
+        dialog.Close();
+        Dispatcher.CurrentDispatcher.InvokeShutdown();
+    });
+
     /// <summary>Set DOCKHAVEN_SHELF_PNG to a folder to look at a shelf in each language (needs the pending texts).</summary>
     [Fact]
     public void AShelfCanBeDrawn()

@@ -121,7 +121,8 @@ internal sealed class DeskShelfHost : IDisposable
     /// <summary>Forgets the shelf, its shortcuts and its folder views, after asking. No file is touched.</summary>
     internal void Remove(Shelf shelf)
     {
-        if (_layout is null || !AskRemove(shelf) || !_layout.Shelves.Remove(shelf)) return;
+        // Asked in a dialog, during which the feature can be switched off: the layout is looked at again afterwards.
+        if (_layout is null || !AskRemove(shelf) || _layout?.Shelves.Remove(shelf) != true) return;
         if (_windows.FirstOrDefault(window => window.Shelf == shelf) is { } window) Close(window);
         Save();
     }
@@ -199,9 +200,20 @@ internal sealed class DeskShelfHost : IDisposable
 
     private async void AskThenTransfer(Shelf shelf, IReadOnlyList<string> files, string folder, bool move)
     {
+        // Before the question and after it: Windows' file engine would make a folder that is gone anew.
+        if (!Directory.Exists(folder))
+        {
+            Tell(shelf, UiText.Get("DeskShelfMissing"));
+            return;
+        }
         try
         {
             if (!AskTransfer(move, files, folder)) return;
+            if (!Directory.Exists(folder))
+            {
+                Tell(shelf, UiText.Get("DeskShelfMissing"));
+                return;
+            }
             if (!await Transfer(files, folder, move)) Tell(shelf, UiText.Get("FolderStackDropFailed"));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
@@ -316,7 +328,7 @@ internal sealed class DeskShelfHost : IDisposable
 
     private void OnDisplaysChanged(object? sender, EventArgs e) => _dispatcher.BeginInvoke(DispatcherPriority.Loaded, Rearrange);
 
-    private void Rearrange()
+    internal void Rearrange()
     {
         if (_layout is null) return;
         Screens = _screens();
