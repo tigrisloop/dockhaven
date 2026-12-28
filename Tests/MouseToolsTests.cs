@@ -436,9 +436,15 @@ public sealed class MouseToolsTests : IDisposable
         }
         Events(); // once, so the code is compiled
         _queued.Clear();
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        Events();
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        // .NET compiles hot code anew in the background, which can cost one round something: a round without any proves the rule.
+        var least = long.MaxValue;
+        for (var round = 0; round < 5 && least > 0; round++)
+        {
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            Events();
+            least = Math.Min(least, GC.GetAllocatedBytesForCurrentThread() - before);
+        }
+        Assert.Equal(0, least);
         Assert.Empty(_queued);
     }
 

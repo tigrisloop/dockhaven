@@ -19,6 +19,8 @@ internal static class ScreenTextGrab
 {
     private static bool _active;
     private static List<RegionPicker> _pickers = [];
+    private static Int32Rect _area; // the last chosen rectangle, in screen pixels
+    private static string _hint = "ScreenTextHint";
 
     /// <summary>Starts a selection and copies its text. <paramref name="delayMs"/> lets a window that is closing (Quick Search, Start) fade out first.</summary>
     internal static async void Start(int delayMs = 0)
@@ -51,6 +53,25 @@ internal static class ScreenTextGrab
     }
 
     // ---- choosing the part of the screen ----
+
+    /// <summary>The same picker, asked only for the place: the chosen rectangle in screen pixels, or null when nothing was chosen.</summary>
+    internal static async Task<Int32Rect?> PickAreaAsync(string hintKey, int delayMs = 0)
+    {
+        if (_active) return null;
+        _active = true;
+        try
+        {
+            if (delayMs > 0) await Task.Delay(delayMs);
+            _hint = hintKey;
+            return await Pick() is null ? null : _area;
+        }
+        catch (Exception ex) when (ex is COMException or ExternalException or InvalidOperationException or ArgumentException or UnauthorizedAccessException)
+        {
+            AppLog.Write($"Screen area: {ex.GetType().Name}: {ex.Message}");
+            return null;
+        }
+        finally { _hint = "ScreenTextHint"; _active = false; }
+    }
 
     private static Task<BitmapSource?> Pick()
     {
@@ -206,7 +227,7 @@ internal static class ScreenTextGrab
             Cursor = Cursors.Cross;
             WindowStartupLocation = WindowStartupLocation.Manual;
             Background = Brushes.Black;
-            System.Windows.Automation.AutomationProperties.SetName(this, UiText.Get("ScreenTextHint"));
+            System.Windows.Automation.AutomationProperties.SetName(this, UiText.Get(_hint));
             var grid = new Grid();
             grid.Children.Add(new Image { Source = shot, Stretch = Stretch.Fill, IsHitTestVisible = false });
             grid.Children.Add(_dim);
@@ -216,7 +237,7 @@ internal static class ScreenTextGrab
             {
                 Background = new SolidColorBrush(Color.FromArgb(0xE6, 0x18, 0x1A, 0x1E)), CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 8, 14, 8),
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 28, 0, 0), IsHitTestVisible = false,
-                Child = new TextBlock { Text = UiText.Get("ScreenTextHint"), Foreground = Brushes.White, FontSize = 14 }
+                Child = new TextBlock { Text = UiText.Get(_hint), Foreground = Brushes.White, FontSize = 14 }
             };
             grid.Children.Add(hint);
             Content = grid;
@@ -235,7 +256,11 @@ internal static class ScreenTextGrab
                 ReleaseMouseCapture();
                 var rect = ScreenTextGrab.Selection(from, e.GetPosition(grid), _shot.PixelWidth / grid.ActualWidth, _shot.PixelHeight / grid.ActualHeight, _shot.PixelWidth, _shot.PixelHeight);
                 _start = null;
-                if (rect is { } area) _finish((_shot, area));
+                if (rect is { } area)
+                {
+                    _area = new Int32Rect(_monitor.X + area.X, _monitor.Y + area.Y, area.Width, area.Height);
+                    _finish((_shot, area));
+                }
                 else { _frame.Visibility = Visibility.Collapsed; RedrawDim(null); }   // a click: nothing chosen, keep going
             };
             MouseRightButtonUp += (_, _) => _finish(null);

@@ -19,5 +19,8 @@
   "AttentionBounce": { "Enabled": true },
   "QuickLook": { "Enabled": true },
   "MouseTools": { "ClickRings": true },
-  "DeskShelves": { "Enabled": true }
+  "DeskShelves": { "Enabled": true },
+  "QuickSearchShelf": { "KeepHistory": true },
+  "DisplayRestore": { "Enabled": true },
+  "ShortcutSheet": { "Enabled": true }
 }

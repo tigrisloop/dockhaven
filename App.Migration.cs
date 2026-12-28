@@ -108,9 +108,7 @@ public partial class App
                     if (Prefs.ReplaceTaskbar) _featureDock?.StartReplacementMode();
                 }
                 File.Delete(pending);
-                var message = UiText.Get("MigrationSuccess");
-                if (Widgets.Ui.HudHandler is not null) Widgets.Ui.ShowHud("IconBell", message);
-                else ShowMigrationMessage(message);
+                TellMoved(UiText.Get("MigrationSuccess"), message => ShowMigrationMessage(message));
             }
             else
             {

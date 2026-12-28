@@ -60,7 +60,10 @@ internal static class ShortcutActions
             new("quiet", Text("QuietTitle"), new(AltShift, 'Q'), _ => Notifications.QuietMode.Toggle())
                 { Switch = new(Text("QuietTitle"), s => s.QuietHotkey, (s, on) => s with { QuietHotkey = on }, true, "IconMoon") },
             new("standby", Text("StandbyTitle"), new(AltShift, 'S'), _ => StandbyWindow.Toggle())
-                { Switch = new(Text("StandbyTitle"), s => s.StandbyHotkey, (s, on) => s with { StandbyHotkey = on }, true, "IconMoon") }
+                { Switch = new(Text("StandbyTitle"), s => s.StandbyHotkey, (s, on) => s with { StandbyHotkey = on }, true, "IconMoon") },
+            // Picture in picture: no keys until the person records some.
+            new("pip", Text("Pip_ShortcutToggle"), null, app => app.Pips.Toggle(WindowCommands.Target(app.FeatureDock?.WindowBehindKeys ?? 0))),
+            new("pipclick", Text("Pip_ShortcutClick"), null, app => app.Pips.ToggleClickThrough())
         ];
         // Ctrl+Alt+Shift+1…9: widget profiles (Ctrl+Alt alone is AltGr, which types # $ { [ on Turkish keyboards).
         for (var i = 0; i < 9; i++)
@@ -80,7 +83,9 @@ internal static class ShortcutActions
             new("start", Text("HotkeysStart"), null, app => app.OpenKeyboardStart(dockhaven: true))
                 { Switch = new(Text("HotkeysStartSwitch"), s => !s.UseWindowsStart, (s, on) => s with { UseWindowsStart = !on }, false) },
             new("alttab", Text("HotkeysAltTab"), null, _ => AltTabSwitcher.OpenFromShortcut())
-                { Switch = new(Text("AltTabSetting"), s => s.AltTabSwitcher, (s, on) => s with { AltTabSwitcher = on }, false) }
+                { Switch = new(Text("AltTabSetting"), s => s.AltTabSwitcher, (s, on) => s with { AltTabSwitcher = on }, false) },
+            // The held key shows the sheet without the keyboard; this one, if recorded, opens it ready for typing.
+            new("shortcutsheet", Text("ShortcutSheetShortcut"), null, _ => ShortcutSheetWindow.Toggle()) { While = s => s.ShortcutSheet?.Enabled == true }
         ]);
         // Mars: the key that opens the ring, and the box's own keys. All of them only once a provider is set.
         static bool Mars(DockSettings s) => s.Mars is { } mars && Ai.Mars.IsProvider(mars.Provider);
