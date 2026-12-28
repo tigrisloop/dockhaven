@@ -1,10 +1,14 @@
 # Desktop Shelves
 
-**What it does.** Glass shelves on the desktop that hold shortcuts and live folder views. Built in three steps (ticket F26):
-the rules, layout file and drop decisions are in; the shelf window and the Settings page with backups are not yet.
+**What it does.** Glass shelves on the desktop that hold shortcuts and live folder views, with both docks. Built in three steps
+(ticket F26): the rules, the layout file and the shelf windows are in; the Settings page (the switch) and backups are not yet, so
+a person cannot switch it on from the app.
 
 **Files.** `DesktopWidgets/DeskShelfStore.cs` (the layout file `desktop-shelves.json`, a shelf's place on each display),
-`Services/DeskShelfRules.cs` (what a folder view shows, what a drop means). Tests: `Tests/DeskShelf*Tests.cs`.
+`Services/DeskShelfRules.cs` (what a folder view shows, what a drop means), `DesktopWidgets/DeskShelfHost.cs` (the shelves of the
+running app: drops, menu entries, saving, pauses, displays), `DesktopWidgets/DeskShelfWindow.cs` (one shelf),
+`DesktopWidgets/DeskShelfWatch.cs` (the watcher of a folder view), `DesktopWidgets/DeskGround.cs` (part of the desktop, shared
+with the widgets), `App.DeskShelves.cs`. Tests: `Tests/DeskShelf*Tests.cs`.
 
 **Invariants.**
 - A shelf never moves, renames or deletes a file on its own. A rule only chooses what a shelf shows. Removing a shelf or a
@@ -19,9 +23,20 @@ the rules, layout file and drop decisions are in; the shelf window and the Setti
 - A folder view lists folders first, then the newest, at most `DeskShelfRules.MaxShown`. Listing opens no file. An
   online-only file (OneDrive) gets its icon from its name (`ShelfEntry.OnlineOnly`, `DeskShelfRules.OnlineOnly`).
 
-**For the window.**
-- The key of a display is `DisplayIdentity.Connected()`; where Windows gives none, use the display's device name.
-- Give `Moved` the full height, not the rolled-up one.
-- Call `DeskShelfRules.Read` off the window thread.
+**The windows.**
+- The app owns the host, not the main dock. While the setting is off the host reads, subscribes and makes nothing.
+- The first start with no layout file makes one shelf. Later shelves come from a shelf's menu; when the last one is removed,
+  only `DeskShelfHost.New` brings one back.
+- The key of a display is `DisplayIdentity.Connected()`; where Windows gives none, the display's device name.
+- `Moved` gets the full height, not the rolled-up one.
+- A folder view is read off the window thread, only the newest answer counts, and it has one watcher that ends when the shelf is
+  hidden, rolled up or removed, the session is locked or the display is off. A change seen while a full-screen app is in front
+  waits. A disk that can be unplugged and a network drive are read but not watched.
+- Before and after the question of a drop into a folder view, the folder must still be there: Windows' file engine would make it.
 - Drag out of a shelf offers copy and link only, never move.
-- A folder view's watcher ends when the shelf is hidden, rolled up or removed.
+- A message shows on the shelf itself, because the compact dock has no other place for it.
+
+**Traps.**
+- A watcher does not say that its own folder was renamed: the view is stale until "Refresh" or until it is watched again.
+- While a folder is watched, Windows refuses to rename the folders above it.
+- "Add shortcuts", "Add a folder view", the rule and the name open dialogs from a window that never takes the focus.
