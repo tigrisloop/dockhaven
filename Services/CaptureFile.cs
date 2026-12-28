@@ -49,6 +49,10 @@ internal static class CaptureFile
         finally { File.Delete(written); } // nothing to do once it has been moved
     }
 
+    /// <summary>What a write can fail with: the disk, the folder, or Windows' own PNG writer.</summary>
+    internal static bool Failed(Exception ex) =>
+        ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or InvalidOperationException or ExternalException or OutOfMemoryException;
+
     /// <summary>Puts the picture on the clipboard; false when another program keeps the clipboard busy.</summary>
     internal static bool Copy(BitmapSource picture)
     {

@@ -14,6 +14,14 @@ namespace Dockhaven;
 
 internal enum CaptureKind { Area, Window, Screen }
 
+/// <summary>Where the buttons of the editor and of a pin send a picture. A test gives its own, so it touches nothing of the person's.</summary>
+internal sealed record CaptureTargets(Func<BitmapSource, bool> Copy, Func<string> Folder, Func<BitmapSource, bool> Pin)
+{
+    internal static CaptureTargets Real { get; } = new(CaptureFile.Copy,
+        () => CaptureFile.Folder(((App)Application.Current).FeaturePreferences.Current.Capture?.SaveFolder),
+        picture => PinnedCaptureWindow.Pin(picture, Real!));
+}
+
 /// <summary>
 /// Capture Studio's editor: arrows, text, numbered steps, highlight, blur and cover on a captured picture, with the mouse or the
 /// keyboard. What is on screen is <see cref="CaptureMarks.Render"/> of the capture, so a blurred part is blurred in the pixels. The
