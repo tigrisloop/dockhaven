@@ -1,7 +1,7 @@
 # Settings and backups
 
 ## Files
-A backup holds seven files of the data folder (`SettingsBackup.Files`), each with its own saver:
+A backup holds eight files of the data folder (`SettingsBackup.Files`), each with its own saver:
 
 | File | Saved by | When |
 | --- | --- | --- |
@@ -12,10 +12,12 @@ A backup holds seven files of the data folder (`SettingsBackup.Files`), each wit
 | `hidden-apps.json` | `HiddenApps.Set` | at once |
 | `app-categories.json` | `AppCategories.Choose` | at once |
 | `wallpaper-library.json` | `WallpaperLibrary.Save` | at once, and when the playlist moves on |
+| `desktop-shelves.json` | `DeskShelfStore.Save` | 400 ms after a change, and when the shelves close or are switched off |
 
 ## What stays on this PC
-- A backup leaves out private values (`SettingsBackup.Scrub`) and, in the last three files, paths that name a user (the
-  profile folder travels as `%USERPROFILE%`; the user name inside a longer folder or file name counts too). A restore refuses
+- A backup leaves out private values (`SettingsBackup.Scrub`) and, in the last four files, paths that name a user (the
+  profile folder travels as `%USERPROFILE%`; the user name inside a longer folder or file name counts too). Of the desktop
+  shelves it never holds or takes a folder view (a folder path); a web address on a shelf goes as it is. A restore refuses
   scripts, command lines, MCP, Ask AI, the Mars provider, Quick Look (it hooks the keyboard) and the calendar link and recordings folder of a file.
 - A restore takes no network path from any file (`RefuseNetworkPaths`): every text value is checked, whatever its name, so a
   new setting needs no line there. Exempt are typed texts (`TypedText`) and device names such as `\\.\DISPLAY1`. A new typed

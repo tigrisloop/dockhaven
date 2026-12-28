@@ -1,14 +1,14 @@
 # Desktop Shelves
 
-**What it does.** Glass shelves on the desktop that hold shortcuts and live folder views, with both docks. Built in three steps
-(ticket F26): the rules, the layout file and the shelf windows are in; the Settings page (the switch) and backups are not yet, so
-a person cannot switch it on from the app.
+**What it does.** Glass shelves on the desktop that hold shortcuts and live folder views, with both docks. Off until switched on in
+Settings, Tools (the full dock's Settings window, as every feature place; the shelves stay when the compact dock is used).
 
 **Files.** `DesktopWidgets/DeskShelfStore.cs` (the layout file `desktop-shelves.json`, a shelf's place on each display),
 `Services/DeskShelfRules.cs` (what a folder view shows, what a drop means), `DesktopWidgets/DeskShelfHost.cs` (the shelves of the
 running app: drops, menu entries, saving, pauses, displays), `DesktopWidgets/DeskShelfWindow.cs` (one shelf),
 `DesktopWidgets/DeskShelfWatch.cs` (the watcher of a folder view), `DesktopWidgets/DeskGround.cs` (part of the desktop, shared
-with the widgets), `App.DeskShelves.cs`. Tests: `Tests/DeskShelf*Tests.cs`.
+with the widgets), `App.DeskShelves.cs`, `SettingsWindow.DeskShelves.cs` (the switch and "New shelf"),
+`Services/SettingsBackup.cs` (`Shelves`: what a backup holds of the layout). Tests: `Tests/DeskShelf*Tests.cs`.
 
 **Invariants.**
 - A shelf never moves, renames or deletes a file on its own. A rule only chooses what a shelf shows. Removing a shelf or a
@@ -23,10 +23,15 @@ with the widgets), `App.DeskShelves.cs`. Tests: `Tests/DeskShelf*Tests.cs`.
 - A folder view lists folders first, then the newest, at most `DeskShelfRules.MaxShown`. Listing opens no file. An
   online-only file (OneDrive) gets its icon from its name (`ShelfEntry.OnlineOnly`, `DeskShelfRules.OnlineOnly`).
 
+**Backups.** The layout file is in a backup (see [settings-and-backups.md](settings-and-backups.md)): without folder views,
+shortcut paths without the user name. A restore puts this PC's own folder views back into the shelves the backup has too; a
+shelf the backup does not have is gone from the layout, its files are not. The switch is restored as the backup has it:
+switching on only shows windows.
+
 **The windows.**
 - The app owns the host, not the main dock. While the setting is off the host reads, subscribes and makes nothing.
-- The first start with no layout file makes one shelf. Later shelves come from a shelf's menu; when the last one is removed,
-  only `DeskShelfHost.New` brings one back.
+- The first start with no layout file makes one shelf. Later shelves come from a shelf's menu or Settings; when the last one
+  is removed, only the "New shelf" button in Settings brings one back.
 - The key of a display is `DisplayIdentity.Connected()`; where Windows gives none, the display's device name.
 - `Moved` gets the full height, not the rolled-up one.
 - A folder view is read off the window thread, only the newest answer counts, and it has one watcher that ends when the shelf is

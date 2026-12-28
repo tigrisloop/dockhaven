@@ -44,6 +44,8 @@ public sealed class RestoreKeepsLocalTests : IDisposable
             Mcp: new Services.Mcp.McpSettings(), AskAi: new Services.Ai.AskAiSettings(), LrclibAppId: "id")));
         new Preferences { RamadanDua = "d", RecentApps = [@"C:\a\b.exe"] }.Save(Path.Combine(pc, "settings.json"));
         DesktopWidgets.DeskStore.Save(new() { Items = [new() { Kind = "note", Options = new() { ["text"] = "s" } }] }, Path.Combine(pc, "desktop-widgets.json"));
+        DesktopWidgets.DeskShelfStore.Save(new() { Shelves = [new() { Name = "s", Display = @"\\.\DISPLAY1", Places = { [@"\\.\DISPLAY1"] = new(1, 2, 320, 240) },
+            Links = [new() { Name = "l", Target = @"C:\tools\one.exe" }], FolderViews = [@"C:\scans"] }] }, Path.Combine(pc, "desktop-shelves.json"));
         var before = Read(pc);
         var zip = Export(pc);
 
@@ -67,7 +69,7 @@ public sealed class RestoreKeepsLocalTests : IDisposable
             var text = JsonNode.Parse(reader.ReadToEnd())!.ToJsonString(new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
             foreach (var secret in new[] { "private note", "buy milk", "private.ics", "Recordings", "my-app-id", "my dua", "seen-app", "tray-path", "sticky one", "sticky two" })
                 Assert.DoesNotContain(secret, text);
-            if (entry.FullName is "hidden-apps.json" or "app-categories.json" or "wallpaper-library.json")
+            if (entry.FullName is "hidden-apps.json" or "app-categories.json" or "wallpaper-library.json" or "desktop-shelves.json")
             {
                 Assert.DoesNotContain(Json(Profile), text, StringComparison.OrdinalIgnoreCase);
                 Assert.DoesNotContain(Json(Elsewhere), text, StringComparison.OrdinalIgnoreCase);
@@ -439,6 +441,11 @@ public sealed class RestoreKeepsLocalTests : IDisposable
                                         { "Id": "nas", "Path": "\\\\nas\\films\\b.mp4", "Name": "b" } ],
               "Playlists": [ { "Id": "p", "Name": "all", "VideoIds": [ "here", "sea", "nas" ] } ],
               "PreviousMainPath": "{{Json(Elsewhere)}}\\a.mp4" }
+            """,
+        ["desktop-shelves.json"] = $$"""
+            { "Shelves": [ { "Id": "s1", "Name": "one", "Display": "\\\\.\\DISPLAY1", "FolderViews": [ "{{Json(Elsewhere)}}\\view" ],
+              "Links": [ { "Name": "t", "Target": "{{Json(Profile)}}\\tool.exe" }, { "Name": "p", "Target": "{{Json(Named)}}" },
+                         { "Name": "w", "Target": "https://example.com/" } ] } ] }
             """
     };
 
