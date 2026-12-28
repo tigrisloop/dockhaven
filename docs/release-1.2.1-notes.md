@@ -27,6 +27,14 @@ Still open from earlier releases and touching 1.2.1:
 - Text snippets (feature 4): with a right-to-left keyboard installed, Ctrl+Z does not bring the keyword back for a snippet that places the cursor.
 - Mouse tools (feature 16): if the dock is ended by force while the pointer is hidden, it comes back when the dock starts again, with Dockhaven Recovery, or after a sign-out.
 - File search (feature 3): the Windows index is used from the start; Everything is asked when it runs (a switch turns that off); Dockhaven's own list of names is off, because it needs about 100 MB of memory for every million files. It never reads USB disks, and does not watch a disk that Windows would let you unplug, so "Safely remove" keeps working.
+- Scope: on 2026-12-28 you asked to finish 1.2.1 faster. The 25 features of waves 5 to 7 that were not started (the island and media features, screen recording, the system care tools, the widget dashboard, window tabs, settings sync, automations, panel mode, the theme gallery, the first-run tour) moved to the 1.2.2 plan. Nothing half built is in this release.
+- Reviews: since 2026-12-28 Claude and Codex share the work again, as you asked. Neither reviews its own code.
+- Number keys (feature 50): Win+1 to Win+9 follow the order of the dock, also in Arabic, and work only while the dock replaces the taskbar.
+- Window rules (feature 29): start places count only for windows opened while Dockhaven runs; windows that were already open stay where they are. The rules and the paths of their programs travel in backups, as in 1.2.0.
+- Pinned results (feature 7) and shortcuts on a shelf (feature 26) follow the same safety rule as an icon pinned to the dock.
+- Shortcut sheet (feature 51): Win+Esc cannot be used while the sheet is held open with the Windows key.
+- The compact dock now also shows short messages ("Copied", "Nothing to undo"); in 1.2.0 it kept them to itself.
+- Off at first: window restore for display changes, window rules, tiling, desktop shelves, number keys, the shortcut sheet, recent searches.
 - Off at first: Quick Look, the wallpaper click, the mouse tools, text snippets, keeping windows inside the screen. A restored backup never switches on what listens to the keyboard or the mouse.
 
 ## What the plan leaves to you
@@ -39,7 +47,7 @@ Still open from earlier releases and touching 1.2.1:
 **Choices already made with the safe default. List them under "Decisions for Abbas"; he can change any of them later**
 1. Mars takes the place of the old Ask AI window. In 1.2.0 nothing opens that window any more. (Abbas agreed on Dec 23.)
 2. Voice input for Mars exists only after the user downloads Local Whisper. Windows' own dictation sends speech to Microsoft, and the plan says no cloud. (Abbas was not sure, so the safe default stands: typing works at once, and the microphone button appears after the one-time download.)
-3. The top island gets its on/off switch back in Settings, off at first. 1.2.0 has no switch for it, although the README describes the island. Features 8, 31, 34, 35, 36, 41 and 46 need it.
+3. The top island gets its on/off switch back in Settings, off at first. 1.2.0 has no switch for it, although the README describes the island. Features 8, 31, 34, 35, 36, 41 and 46 (now planned for 1.2.2) need it.
 4. Everything that moves other apps' windows by itself is off until switched on: features 11, 12, 17, 23, 24, 25 and 29.
 5. Snippet texts stay out of settings backups, because they can be private. They have their own export and import.
 6. The holiday list comes as the service gives it. For Iraq 2026 it has seven days and no Eid. Settings says that lists can be incomplete. Dockhaven is non-commercial (Abbas, Dec 23), which the service's terms require.
