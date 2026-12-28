@@ -1,4 +1,3 @@
-using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
@@ -91,7 +90,7 @@ internal sealed class CaptureEditorWindow : Window
         Title = UiText.Get("CaptureTitle");
         MinWidth = 560;
         MinHeight = 380;
-        Width = Math.Min(Math.Max(760, _width + 60), SystemParameters.WorkArea.Width * 0.9);
+        Width = Math.Min(Math.Max(880, _width + 60), SystemParameters.WorkArea.Width * 0.9); // 880: the toolbar in one row
         Height = Math.Min(Math.Max(520, _height + 170), SystemParameters.WorkArea.Height * 0.9);
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         UseLayoutRounding = true;

@@ -20,7 +20,6 @@ public partial class SettingsWindow
                 return picker.ShowDialog(this) == true ? picker.FolderName : null;
             });
         OnFeatureRefresh(show);
-        show();
     }
 
     /// <summary>Adds the controls; the returned action sets them again from the saved settings.</summary>

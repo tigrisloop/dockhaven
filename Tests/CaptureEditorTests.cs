@@ -401,6 +401,9 @@ public class CaptureEditorTests : IDisposable
     [InlineData(AppLanguage.English, "full screen screenshot", SystemCommandId.CaptureScreen)]
     [InlineData(AppLanguage.Turkish, "ekran görüntüsü", SystemCommandId.CaptureArea)]
     [InlineData(AppLanguage.Arabic, "التقاط نافذة", SystemCommandId.CaptureWindow)]
+    [InlineData(AppLanguage.English, "unpin", SystemCommandId.ClosePins)]
+    [InlineData(AppLanguage.Turkish, "sabitlenen görüntüleri kapat", SystemCommandId.ClosePins)]
+    [InlineData(AppLanguage.Arabic, "إغلاق اللقطات المثبتة", SystemCommandId.ClosePins)]
     public void QuickSearchFindsTheCaptureCommands(AppLanguage language, string query, SystemCommandId expected)
     {
         UiText.Current.SetLanguage(language);

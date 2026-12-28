@@ -123,6 +123,14 @@ public sealed class PinnedCaptureTests : IDisposable
         Assert.NotNull(PinnedCaptureWindow.TryCreate(Page(), _sent.To));
     });
 
+    [Fact]
+    public void TheCommandClosesEveryPin() => With(_ =>
+    {
+        PinnedCaptureWindow.TryCreate(Page(), _sent.To);
+        Assert.True(WindowsCommands.Run(WindowsCommands.All.Single(c => c.Id == SystemCommandId.ClosePins)));
+        Assert.Empty(PinnedCaptureWindow.All);
+    });
+
     [Theory]
     [InlineData(1000, 500, 2.0, 500, 250)]     // one pixel of the screen for one of the capture
     [InlineData(4000, 2000, 1.0, 1000, 500)]   // never larger than allowed, in its own shape
