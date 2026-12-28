@@ -7,7 +7,7 @@ namespace Dockhaven.Tests;
 /// <summary>The held key on a made-up keyboard, clock and timer: nothing real is hooked, sent or shown.</summary>
 public class ShortcutSheetHostTests
 {
-    private const uint Left = WindowsStartKey.Left, E = 0x45, RightCtrl = 0xA3;
+    private const uint Left = WindowsStartKey.Left, E = 0x45, Esc = 0x1B, RightCtrl = 0xA3;
 
     private sealed class World : IDisposable
     {
@@ -25,7 +25,7 @@ public class ShortcutSheetHostTests
         {
             Host = new(System.Host, Down.Contains, input => { Sent.Add(input); return SendFails ? 0u : (uint)input.Length; },
                 () => Now, Armed.Add, () => Blocked, action => action(),
-                held => { StillHeld = held; Log.Add("show"); }, () => Log.Add("letgo"));
+                held => { StillHeld = held; Log.Add("show"); }, () => Log.Add("letgo"), () => Log.Add("close"));
             Host.Apply(settings ?? new ShortcutSheetSettings(true));
             Log.Clear();
         }
@@ -224,7 +224,7 @@ public class ShortcutSheetHostTests
         ShortcutSheetHost Sheet()
         {
             var host = new ShortcutSheetHost(system.Host, down.Contains, input => (uint)input.Length, () => now, _ => { }, () => false,
-                action => action(), _ => { }, () => { });
+                action => action(), _ => { }, () => { }, () => { });
             host.Apply(new ShortcutSheetSettings(true));
             return host;
         }
@@ -251,6 +251,78 @@ public class ShortcutSheetHostTests
         Assert.True(Stroke(held: 100)); // the next tap opens Start as before
         Assert.Equal(1, opened);
     });
+
+    [Theory]
+    [InlineData("win", Left)]
+    [InlineData("rctrl", RightCtrl)]
+    public void EscClosesAHeldSheet_AndReachesNoApp(string setting, uint held)
+    {
+        using var world = new World(new ShortcutSheetSettings(true, setting));
+        world.Press(held);
+        world.Wait(600);
+        Assert.True(world.Press(Esc));
+        Assert.True(world.Press(Esc)); // a held Esc repeats
+        Assert.True(world.Release(Esc));
+        Assert.Equal(["show", "close"], world.Log);
+
+        Assert.False(world.Press(held)); // the key repeats: the sheet does not come back
+        world.Wait(600);
+        Assert.Equal(["show", "close"], world.Log);
+        Assert.False(world.Press(Esc)); // nothing of ours is left to close
+        Assert.False(world.Release(Esc));
+
+        var windows = setting == "win";
+        Assert.Equal(windows, world.Release(held)); // a Windows key stays masked, so no Start menu opens
+        Assert.Equal(windows ? 1 : 0, world.Sent.Count);
+        Assert.Equal(windows, world.Host.TookWindowsKey);
+        world.Press(held);
+        world.Wait(600);
+        Assert.Equal(["show", "close", "letgo", "show"], world.Log);
+    }
+
+    [Theory]
+    [InlineData("win", Left)]
+    [InlineData("rctrl", RightCtrl)]
+    public void TheReleaseOfAKeptEscIsKept_AlsoAfterTheHeldKeyIsGone(string setting, uint held)
+    {
+        using var world = new World(new ShortcutSheetSettings(true, setting));
+        world.Press(held);
+        world.Wait(600);
+        Assert.True(world.Press(Esc));
+        world.Release(held);
+        Assert.True(world.Press(Esc)); // still the same Esc, repeating
+        Assert.True(world.Release(Esc));
+        Assert.False(world.Press(Esc));
+        Assert.False(world.Release(Esc));
+    }
+
+    [Fact]
+    public void EscPassesUnlessAHeldSheetIsShowing()
+    {
+        using var world = new World();
+        world.Press(Left); // before the sheet: Win+Esc is Windows' own
+        Assert.False(world.Press(Esc));
+        Assert.False(world.Release(Esc));
+        world.Release(Left);
+
+        world.Press(Left);
+        world.Wait(600);
+        world.Down.Remove((int)Left); // the release got lost (a prompt, a remote desktop)
+        Assert.False(world.Press(Esc));
+        Assert.False(world.Release(Esc));
+    }
+
+    [Fact]
+    public void ALockForgetsAKeptEsc()
+    {
+        using var world = new World();
+        world.Press(Left);
+        world.Wait(600);
+        Assert.True(world.Press(Esc));
+        world.Host.Reset(); // the lock screen takes both releases
+        world.Down.Clear();
+        Assert.False(world.Press(Esc));
+    }
 
     [Theory]
     [InlineData(null, "win", 0, 300)]

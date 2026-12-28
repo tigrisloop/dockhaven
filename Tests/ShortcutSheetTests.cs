@@ -190,6 +190,14 @@ public class ShortcutSheetTests
             Assert.DoesNotContain(ShortcutActions.ById("quicksearch")!.Default!.Value.Display, Texts());
             box.Text = "nothing like this";
             Assert.Contains(UiText.Get("ShortcutSheetNoMatch"), Texts());
+
+            // Without a menu the empty result is the search's, not the app's; while the menu is still read it is not known.
+            window.Show([], "ShortcutSheetNoMenu", own);
+            Assert.Contains(UiText.Get("ShortcutSheetNoMatch"), Texts());
+            Assert.DoesNotContain(UiText.Get("ShortcutSheetNoMenu"), Texts());
+            window.Show([], "MenuSearchReading", own);
+            Assert.Contains(UiText.Get("MenuSearchReading"), Texts());
+            Assert.DoesNotContain(UiText.Get("ShortcutSheetNoMatch"), Texts());
             box.Text = "";
         }
         finally
@@ -200,6 +208,80 @@ public class ShortcutSheetTests
             Dispatcher.CurrentDispatcher.InvokeShutdown();
         }
     });
+
+    [Fact]
+    public void AScreenReaderHearsTheReason_AndTheFirstMatchAfterAPauseInTyping() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var language = UiText.Current.Language;
+        UiText.Current.SetLanguage(AppLanguage.English);
+        var window = new ShortcutSheetWindow();
+        try
+        {
+            T Field<T>(string name) => (T)typeof(ShortcutSheetWindow).GetField(name, Hidden)!.GetValue(window)!;
+            var box = Field<TextBox>("_box");
+            var status = Field<TextBlock>("_status");
+            SheetRow[] apps = [new("New", "Ctrl+N", "File"), new("Save as…", "Ctrl+Shift+S", "File")];
+            SheetRow[] own = [new("Quick Search", "Alt+Shift+Space")];
+
+            window.Show([], "ShortcutSheetNoMenu", own);
+            Assert.Equal(UiText.Get("ShortcutSheetNoMenu"), status.Text);
+            Assert.Equal(AutomationLiveSetting.Polite, AutomationProperties.GetLiveSetting(status));
+            window.Show(apps, null, own); // the block stays while the lists are made anew
+            Assert.Contains(status, Walk(window));
+            Assert.DoesNotContain(status, Walk(Field<Grid>("_columns")));
+
+            box.Text = "sav";
+            box.Text = "save";
+            Assert.Equal("", status.Text); // not at every letter
+            PumpUntil(() => status.Text.Length > 0);
+            Assert.Equal("Save as…, Ctrl+Shift+S", status.Text);
+            box.Text = "quick";
+            PumpUntil(() => status.Text.Length > 0);
+            Assert.Equal("Quick Search, Alt+Shift+Space", status.Text);
+            box.Text = "nothing like this";
+            PumpUntil(() => status.Text.Length > 0);
+            Assert.Equal(UiText.Get("ShortcutSheetNoMatch"), status.Text);
+        }
+        finally
+        {
+            window.Close();
+            UiText.Current.SetLanguage(language);
+            Dispatcher.CurrentDispatcher.InvokeShutdown();
+        }
+    });
+
+    [Fact]
+    public void WhileAnOverlayIsOpenNoHoldCounts_SoItsReleaseStaysWindows() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var open = typeof(OverlayWindow).GetField("_open", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var before = open.GetValue(null);
+        var overlay = new ShortcutSheetWindow(); // any overlay; it is not shown
+        try
+        {
+            open.SetValue(null, overlay);
+            Assert.True(App.ShortcutSheetBlocked());
+        }
+        finally
+        {
+            open.SetValue(null, before);
+            overlay.Close();
+            Dispatcher.CurrentDispatcher.InvokeShutdown();
+        }
+    });
+
+    /// <summary>This test thread's own dispatcher, for at most five seconds.</summary>
+    private static void PumpUntil(Func<bool> done)
+    {
+        var frame = new DispatcherFrame();
+        var until = Environment.TickCount64 + 5000;
+        var look = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(20) };
+        look.Tick += (_, _) => frame.Continue = !done() && Environment.TickCount64 < until;
+        look.Start();
+        Dispatcher.PushFrame(frame);
+        look.Stop();
+    }
 
     /// <summary>The window is made as for a real opening (no app in front) but never shown.</summary>
     [Fact]

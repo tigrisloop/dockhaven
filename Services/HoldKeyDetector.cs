@@ -23,6 +23,9 @@ internal sealed class HoldKeyDetector(uint[] keys, long delay)
     private State _state;
     private uint _key;
 
+    /// <summary>The hold in progress is showing something.</summary>
+    internal bool Shown => _state == State.Shown;
+
     /// <summary>The last hold ran long enough to show. Stays set after its release, until the next hold begins.</summary>
     internal bool Took { get; private set; }
 

@@ -26,6 +26,10 @@ internal sealed class ShortcutSheetWindow : OverlayWindow
     private readonly Grid _columns = new();
     private readonly ScrollViewer _scroll;
     private readonly CancellationTokenSource _reading = new();
+    // What a screen reader hears: the keyboard stays in the box, so the lists are never read by themselves.
+    private readonly TextBlock _status = new() { Width = 1, Height = 1, Opacity = 0, IsHitTestVisible = false, Focusable = false };
+    private readonly DispatcherTimer _typing = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(500) };
+    private string _heard = "";
     private DispatcherTimer? _watch;
     private IReadOnlyList<SheetRow> _app = [], _own = [];
     private string? _note = "MenuSearchReading"; // a UiText key: why there are no commands of the app
@@ -48,6 +52,8 @@ internal sealed class ShortcutSheetWindow : OverlayWindow
         var column = new StackPanel();
         column.Children.Add(field);
         column.Children.Add(_scroll);
+        column.Children.Add(_status);
+        _typing.Tick += (_, _) => Say();
         var card = new Border
         {
             CornerRadius = new CornerRadius(18), BorderThickness = new Thickness(1), Child = column,
@@ -59,6 +65,7 @@ internal sealed class ShortcutSheetWindow : OverlayWindow
         Root.Children.Add(card);
         box.TextChanged += (_, _) =>
         {
+            _status.Text = ""; // the same first match is said again after the next pause
             Show(_app, _note, _own);
             _scroll.ScrollToTop();
         };
@@ -104,6 +111,9 @@ internal sealed class ShortcutSheetWindow : OverlayWindow
     /// <summary>The key was released: closes the sheet unless the person is in it.</summary>
     internal static void LetGoOpen() => _current?.LetGo();
 
+    /// <summary>Esc while the key is held: closes the sheet, also one the person has clicked in.</summary>
+    internal static void CloseOpen() => _current?.Dismiss();
+
     private void LetGo()
     {
         if (!_inUse) Dismiss();
@@ -130,6 +140,7 @@ internal sealed class ShortcutSheetWindow : OverlayWindow
         {
             preferences.Changed -= changed;
             window._watch?.Stop();
+            window._typing.Stop();
             window._reading.Cancel();
             if (_current == window) _current = null;
         };
@@ -145,6 +156,7 @@ internal sealed class ShortcutSheetWindow : OverlayWindow
     protected override void OnDismissing()
     {
         _watch?.Stop();
+        _typing.Stop();
         if (_current == this) _current = null; // a new hold may open the next one while this one fades
     }
 
@@ -199,18 +211,33 @@ internal sealed class ShortcutSheetWindow : OverlayWindow
         _columns.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _columns.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-        var above = note ?? (apps.Count == 0 && mine.Count == 0 ? "ShortcutSheetNoMatch" : null);
+        // A search that finds nothing says so, not why the app has no commands; while the menus are read that is not known yet.
+        var typed = !string.IsNullOrWhiteSpace(query);
+        var above = apps.Count == 0 && mine.Count == 0 && (note is null || typed && note != "MenuSearchReading")
+            ? "ShortcutSheetNoMatch" : note;
         if (above is not null)
         {
             var message = Ui.Text(UiText.Get(above), 13, brushKey: "TextSecondary");
             message.TextWrapping = TextWrapping.Wrap;
             message.Margin = new Thickness(10, 4, 10, 10);
-            AutomationProperties.SetLiveSetting(message, AutomationLiveSetting.Polite);
             Grid.SetColumnSpan(message, _columns.ColumnDefinitions.Count);
             _columns.Children.Add(message);
         }
         if (apps.Count > 0) Section(UiText.Get("ShortcutSheetApp"), apps, 0);
         if (mine.Count > 0) Section("Dockhaven", mine, two ? 1 : 0);
+
+        // While typing: the first match, or why there is none, once the typing pauses.
+        var first = typed ? apps.Concat(mine).FirstOrDefault() : null;
+        _heard = first is not null ? $"{first.Label}, {first.Keys}" : above is null ? "" : UiText.Get(above);
+        _typing.Stop();
+        if (typed) _typing.Start();
+        else Say();
+    }
+
+    private void Say()
+    {
+        _typing.Stop();
+        ScreenReader.Announce(_status, _heard, polite: true);
     }
 
     private void Section(string title, IReadOnlyList<SheetRow> rows, int column)
