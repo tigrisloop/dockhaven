@@ -2368,6 +2368,7 @@ public partial class MainWindow : Window
         _altTab?.Dispose();
         _altTab = null;
         StopNumberKeys();
+        _numberKeys?.Dispose();
         _jumpListLoad?.Cancel();
         _jumpListLoad?.Dispose();
         if (_openContextMenu is not null) _openContextMenu.IsOpen = false;

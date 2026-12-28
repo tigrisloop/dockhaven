@@ -169,44 +169,66 @@ public class DockNumberKeysTests
 
     private static DockApp App(string target, bool custom = false) => new(target, target) { IsCustomShortcut = custom };
 
-    [Fact]
-    public void SeparatorsSpacersSystemButtonsAndRecentAppsHaveNoNumber()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // "running apps before the pinned ones"
+    public void SeparatorsAndSpacersHaveNoNumber(bool runningFirst)
     {
         var one = App(@"C:\a\one.exe");
         var group = App(Groups.TargetFor("g1"), custom: true);
-        var recent = App(@"C:\a\recent.exe");
         var running = App(@"C:\a\running.exe");
-        // Start button, an app, a separator, a group, a spacer, a running app, a recent app, the Recycle Bin.
-        DockApp?[] row = [null, one, App(DockLayoutKit.NewTarget(separator: true)), group, App(DockLayoutKit.NewTarget(separator: false)), running, recent, null];
+        DockApp[] pinned = [one, App(DockLayoutKit.NewTarget(separator: true)), group, App(DockLayoutKit.NewTarget(separator: false))];
 
-        var buttons = row.Select(app => new Tile(app)).ToList(); // as on the dock: a button for each
-        var found = Enumerable.Range(1, 9).Select(n => DockNumberKeys.Place(buttons, button => button.App, [recent], n)?.App).ToList();
+        var numbered = DockNumberKeys.Numbered(pinned, [running], runningFirst);
 
-        Assert.Equal([one, group, running], found.Take(3));
-        Assert.All(found.Skip(3), Assert.Null); // fewer than nine things on the dock
-        Assert.Equal(3, DockNumberKeys.Count([one, App(DockLayoutKit.NewTarget(separator: true)), group, App(DockLayoutKit.NewTarget(separator: false)), running]));
+        Assert.Equal(runningFirst ? [running, one, group] : [one, group, running], numbered); // fewer than nine on the dock
+        Assert.Equal(9, DockNumberKeys.Numbered([.. Enumerable.Range(1, 12).Select(n => App($"{n}.exe"))], [], runningFirst).Length);
     }
 
     [Fact]
-    public void RightToLeft_NumberOneIsTheRightmostItemOfAMirroredDock() => Sta.Run(() =>
+    public void AnIconThatDisappearsAfterThePressDoesNotShiftTheTarget()
     {
         DockApp[] apps = [App("a.exe"), App("b.exe"), App("c.exe")];
-        double[] Positions(System.Windows.FlowDirection direction)
-        {
-            var row = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, FlowDirection = direction };
-            foreach (var app in apps) row.Children.Add(new System.Windows.Controls.Button { Width = 40, Height = 40, DataContext = app });
-            var window = new System.Windows.Controls.Grid { Width = 400, Height = 60, Children = { row } };
-            window.Measure(new System.Windows.Size(400, 60));
-            window.Arrange(new System.Windows.Rect(0, 0, 400, 60));
-            var buttons = row.Children.OfType<System.Windows.Controls.Button>().ToList();
-            return [.. Enumerable.Range(1, 3).Select(n => DockNumberKeys.Place(buttons, button => button.DataContext as DockApp, [], n)!
-                .TransformToAncestor(window).Transform(new System.Windows.Point(20, 0)).X)];
-        }
+        var recent = App("b.exe"); // closed meanwhile: now under "recent apps"
+        List<Tile> Row(params DockApp?[] row) => [.. row.Select(app => new Tile(app))]; // a button for each, system buttons without an app
+        DockApp? Found(List<Tile> row, DockApp target) => DockNumberKeys.Find(row, tile => tile.App, [recent], target)?.App;
 
-        var mirrored = Positions(System.Windows.FlowDirection.RightToLeft);
-        Assert.True(mirrored[0] > mirrored[1] && mirrored[1] > mirrored[2], string.Join(" ", mirrored));
-        var plain = Positions(System.Windows.FlowDirection.LeftToRight);
-        Assert.True(plain[0] < plain[1] && plain[1] < plain[2], string.Join(" ", plain));
+        Assert.Same(apps[2], Found(Row(null, apps[1], apps[2], null), apps[2])); // the first one left: still the third one
+        Assert.Null(Found(Row(apps[0], apps[2], recent), apps[1])); // the target itself left: nothing else opens
+        var pinned = App("B.EXE");
+        Assert.Same(pinned, Found(Row(apps[0], pinned), apps[1])); // pinned meanwhile: the item that took its place
+        Assert.Null(Found(Row(new DockApp("b.exe", "b.exe") { LaunchArguments = "--other" }), apps[1]));
+    }
+
+    [Fact]
+    public void ThePressCarriesWhatStoodThereWhenItWasTaken()
+    {
+        using var world = new World();
+        var before = world.Apps;
+        world.Press(Win);
+        world.Press(Digit(2), Scan(2));
+        world.Keys.Targets = [.. before.Skip(1)]; // the first icon goes before the window thread gets to the press
+        Assert.Equal([before[1]], world.Opened);
+    }
+
+    /// <summary>Win+1 is the item the row begins with. The dock's row is not mirrored today; if it ever is, the numbers go with it.</summary>
+    [Theory]
+    [InlineData(System.Windows.FlowDirection.LeftToRight)]
+    [InlineData(System.Windows.FlowDirection.RightToLeft)]
+    public void TheNumbersFollowTheRowsOwnFlow(System.Windows.FlowDirection direction) => Sta.Run(() =>
+    {
+        DockApp[] apps = [App("a.exe"), App("b.exe"), App("c.exe")];
+        var row = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, FlowDirection = direction };
+        foreach (var app in apps) row.Children.Add(new System.Windows.Controls.Button { Width = 40, Height = 40, DataContext = app });
+        var window = new System.Windows.Controls.Grid { Width = 400, Height = 60, Children = { row } };
+        window.Measure(new System.Windows.Size(400, 60));
+        window.Arrange(new System.Windows.Rect(0, 0, 400, 60));
+        var buttons = row.Children.OfType<System.Windows.Controls.Button>().ToList();
+
+        var at = DockNumberKeys.Numbered(apps, [], false).Select(target => DockNumberKeys.Find(buttons, button => button.DataContext as DockApp, [], target)!
+            .TransformToAncestor(window).Transform(new System.Windows.Point(20, 0)).X).ToList();
+
+        Assert.Equal(direction == System.Windows.FlowDirection.LeftToRight ? at.Order() : at.OrderDescending(), at);
     });
 
     // ----- the hook user -----
@@ -219,16 +241,23 @@ public class DockNumberKeysTests
         internal readonly HashSet<int> Down = [];
         internal readonly List<uint> Sent = [];
         internal readonly List<NumberKey> Pressed = [];
+        internal readonly List<DockApp> Opened = [];
+        internal readonly DockApp[] Apps;
         internal bool Blocked, SendFails;
         internal readonly DockNumberKeys Keys;
 
         internal World(int places = 9, bool on = true)
         {
+            Apps = Items(places);
             Keys = new(System.Host, key => Down.Contains(key), input =>
             {
                 Sent.AddRange(input.Select(i => (uint)i.Data.Keyboard.VirtualKey));
                 return SendFails ? 0u : (uint)input.Length;
-            }, () => Blocked, Pressed.Add) { Places = places };
+            }, () => Blocked, (press, target) =>
+            {
+                Pressed.Add(press);
+                Opened.Add(target);
+            }, action => action()) { Targets = Apps };
             Keys.Listen(on);
         }
 
@@ -258,6 +287,8 @@ public class DockNumberKeysTests
             System.Dispose();
         }
     }
+
+    private static DockApp[] Items(int count) => [.. Enumerable.Range(1, count).Select(n => App($"{n}.exe"))];
 
     private static uint Digit(int number) => (uint)('0' + number);
     private static uint Scan(int number) => (uint)number + 1;
@@ -314,6 +345,37 @@ public class DockNumberKeysTests
         Assert.False(world.Press(Digit(1), Scan(1))); // and the next press is an ordinary one
     }
 
+    [Theory]
+    [InlineData(true)] // Win stayed down
+    [InlineData(false)] // Win was let go first
+    public void AHeldDigitStaysOurs_WhenTheWindowsKeyIsTappedAgain(bool stillHeld)
+    {
+        using var world = new World();
+        world.Press(Win);
+        world.Press(Digit(1), Scan(1));
+        if (!stillHeld) world.Release(Win);
+        else world.Down.Clear(); // the other Windows key, or a second keyboard
+        world.Press(Win);
+        Assert.True(world.Press(Digit(1), Scan(1))); // still the same press, repeating
+        Assert.True(world.Release(Digit(1), Scan(1)));
+        Assert.Single(world.Pressed);
+    }
+
+    [Fact]
+    public void SwitchedOffWhileADigitIsHeld_ItsRepeatsAndReleaseAreStillKept_ThenTheHookGoes()
+    {
+        using var world = new World();
+        world.Press(Win);
+        world.Press(Digit(1), Scan(1));
+        world.Keys.Listen(false); // the switch, or the taskbar coming back
+        Assert.True(world.Press(Digit(1), Scan(1)));
+        Assert.False(world.Press(Digit(2), Scan(2))); // nothing new is taken
+        Assert.False(world.Release(Digit(2), Scan(2)));
+        Assert.True(world.Release(Digit(1), Scan(1)));
+        Assert.False(world.System.Has(FakeHooks.Keyboard));
+        Assert.Single(world.Pressed);
+    }
+
     [Fact]
     public void TwoDigitsUnderOneWindowsKeyAreTwoPresses()
     {
@@ -327,15 +389,48 @@ public class DockNumberKeysTests
     }
 
     [Fact]
-    public void AReleaseThatGotLostDoesNotSilenceTheKey()
+    public void AfterAResetOfTheInputSessionALostReleaseIsNotWaitedFor()
     {
         using var world = new World();
         world.Press(Win);
-        world.Press(Digit(1), Scan(1)); // its release is lost (a lock, a Windows prompt)
+        world.Press(Digit(1), Scan(1)); // its release is lost to the lock screen
         world.Down.Clear();
+        world.Keys.Reset();
+        Assert.False(world.Press(Digit(1), Scan(1))); // an ordinary key again
+        Assert.False(world.Release(Digit(1), Scan(1)));
         world.Press(Win);
         Assert.True(world.Press(Digit(1), Scan(1)));
         Assert.Equal(2, world.Pressed.Count);
+    }
+
+    [Theory]
+    [InlineData(true)] // a lock
+    [InlineData(false)] // the dock closing
+    public void SwitchedOffWithADigitHeld_AResetOrTheEndRemovesTheHook(bool reset)
+    {
+        using var world = new World();
+        world.Press(Win);
+        world.Press(Digit(1), Scan(1));
+        world.Keys.Listen(false);
+        Assert.True(world.System.Has(FakeHooks.Keyboard)); // waiting for the release
+        if (reset) world.Keys.Reset();
+        else world.Keys.Dispose();
+        Assert.False(world.System.Has(FakeHooks.Keyboard));
+    }
+
+    [Fact]
+    public void SwitchedOnAgainWhileADigitIsHeld_ThatPressStaysOneAndOnOneHook()
+    {
+        using var world = new World();
+        world.Press(Win);
+        world.Press(Digit(1), Scan(1));
+        world.Keys.Listen(false);
+        world.Keys.Listen(true);
+        Assert.True(world.Press(Digit(1), Scan(1)));
+        Assert.True(world.Release(Digit(1), Scan(1)));
+        Assert.True(world.System.Has(FakeHooks.Keyboard));
+        Assert.Equal(1, world.System.Installs);
+        Assert.Single(world.Pressed);
     }
 
     [Fact]
@@ -344,7 +439,7 @@ public class DockNumberKeysTests
         using var world = new World(places: 0);
         Assert.False(world.Press(Digit(1), Scan(1))); // typing, or nothing at that place
         world.Press(Win);
-        world.Keys.Places = 3;
+        world.Keys.Targets = Items(3);
         Assert.False(world.Press(Digit(1), Scan(1))); // a repeat of a press the app has: its release must reach the app too
         Assert.False(world.Release(Digit(1), Scan(1)));
         Assert.Empty(world.Pressed);

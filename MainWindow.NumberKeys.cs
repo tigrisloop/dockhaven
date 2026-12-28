@@ -19,36 +19,39 @@ public partial class MainWindow
             StopNumberKeys();
             return;
         }
-        if (_numberKeys is not null) return;
         // The second question is asked on the hook thread: three flags, nothing of Windows or WPF.
-        _numberKeys = new DockNumberKeys(null, ShortcutSheetHost.IsDown, WindowsStartKey.Send,
+        _numberKeys ??= new DockNumberKeys(null, ShortcutSheetHost.IsDown, WindowsStartKey.Send,
             () => SessionPause.Paused || FullScreenInFront || _replacementSession?.FullScreenSuppressed == true,
-            press => Dispatcher.BeginInvoke(() => OpenNumbered(press)));
-        _pinnedApps.CollectionChanged += CountNumberPlaces;
-        _runningApps.CollectionChanged += CountNumberPlaces;
-        CountNumberPlaces(null, null);
+            (press, target) => Dispatcher.BeginInvoke(() => OpenNumbered(press, target)), action => Dispatcher.BeginInvoke(action));
+        if (!_numberKeys.On)
+        {
+            _pinnedApps.CollectionChanged += PublishNumberTargets;
+            _runningApps.CollectionChanged += PublishNumberTargets;
+        }
+        PublishNumberTargets(null, null); // also after a change of settings: the running apps may stand elsewhere now
         _numberKeys.Listen(true);
     }
 
+    /// <summary>No new press from here on. A digit still held keeps the hook until its release, so Windows never sees half of it.</summary>
     private void StopNumberKeys()
     {
-        if (_numberKeys is null) return;
-        _pinnedApps.CollectionChanged -= CountNumberPlaces;
-        _runningApps.CollectionChanged -= CountNumberPlaces;
-        _numberKeys.Dispose();
-        _numberKeys = null;
+        if (_numberKeys is not { On: true }) return;
+        _pinnedApps.CollectionChanged -= PublishNumberTargets;
+        _runningApps.CollectionChanged -= PublishNumberTargets;
+        _numberKeys.Listen(false);
     }
 
-    private void CountNumberPlaces(object? sender, NotifyCollectionChangedEventArgs? e)
+    private void PublishNumberTargets(object? sender, NotifyCollectionChangedEventArgs? e)
     {
-        if (_numberKeys is { } keys) keys.Places = DockNumberKeys.Count(_pinnedApps.Concat(_runningApps));
+        if (_numberKeys is { } keys) keys.Targets = DockNumberKeys.Numbered(_pinnedApps, _runningApps,
+            _preferences.Current.RunningAppsPlacement == RunningAppsPlacement.BeforePins);
     }
 
-    private void OpenNumbered(NumberKey press)
+    private void OpenNumbered(NumberKey press, DockApp target)
     {
-        if (_numberKeys is null) return; // switched off since the press
-        var button = DockNumberKeys.Place(DockKeyButtons(), b => b.DataContext as DockApp, _recentApps, press.Number);
-        if (button?.DataContext is not DockApp app) return;
+        if (_numberKeys is not { On: true }) return; // switched off since the press
+        // The item that was at that place when the key was pressed, not what stands there now.
+        if (DockNumberKeys.Find(DockKeyButtons(), b => b.DataContext as DockApp, _recentApps, target) is not { DataContext: DockApp app } button) return;
         // As at a click: the window in front decides between switching to the app and minimizing it.
         var front = WindowBehindKeys;
         if (front == 0) front = NativeWindowTracker.GetForegroundApplicationWindow();
