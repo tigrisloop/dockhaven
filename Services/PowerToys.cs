@@ -35,16 +35,25 @@ internal static class PowerToys
     /// <summary>Whether Find My Mouse and CursorHide (AutoHideCursor) are at work; no to both when PowerToys does not run or there is nothing to read.</summary>
     internal static (bool Find, bool Hide) MouseTools(string? folder = null, Func<bool>? running = null)
     {
-        if (Text(Path.Combine(folder ?? Folder, "settings.json")) is not { Length: > 0 } text) return default;
+        var on = Enabled(["FindMyMouse", "AutoHideCursor"], folder, running);
+        return (on[0], on[1]);
+    }
+
+    /// <summary>Whether Shortcut Guide is at work: it too can open for a held Windows key.</summary>
+    internal static bool ShortcutGuide(string? folder = null, Func<bool>? running = null) => Enabled(["Shortcut Guide"], folder, running)[0];
+
+    private static bool[] Enabled(string[] modules, string? folder, Func<bool>? running)
+    {
+        var none = new bool[modules.Length];
+        if (Text(Path.Combine(folder ?? Folder, "settings.json")) is not { Length: > 0 } text) return none;
         try
         {
             using var json = JsonDocument.Parse(text);
             if (json.RootElement.ValueKind != JsonValueKind.Object || !json.RootElement.TryGetProperty("enabled", out var enabled)
-                || enabled.ValueKind != JsonValueKind.Object) return default;
-            bool On(string module) => enabled.TryGetProperty(module, out var value) && value.ValueKind == JsonValueKind.True;
-            var on = (On("FindMyMouse"), On("AutoHideCursor"));
-            return on != default && (running ?? Running)() ? on : default;
+                || enabled.ValueKind != JsonValueKind.Object) return none;
+            bool[] on = [.. modules.Select(module => enabled.TryGetProperty(module, out var value) && value.ValueKind == JsonValueKind.True)];
+            return on.Contains(true) && (running ?? Running)() ? on : none;
         }
-        catch (JsonException) { return default; }
+        catch (JsonException) { return none; }
     }
 }

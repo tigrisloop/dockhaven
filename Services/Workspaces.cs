@@ -234,6 +234,7 @@ internal static class Workspaces
             {
                 if (pass == 1) await Task.Delay(400);
                 if (!WindowPlacement.IsWindow(window)) return WorkspaceStep.NoWindow;
+                WindowMover.SharedMovedByPerson(window);
                 if (WindowPlacement.IsZoomed(window)) WindowPlacement.Restore(window);
                 Displays.Move(window, Pixels(saved, display.Work));
                 if (saved.Maximized) WindowPlacement.Maximize(window);

@@ -128,6 +128,32 @@ full-screen and hung windows are left alone with a note; a window without a sizi
 - Minimizing a window takes the windows it owns along. "Minimize others" passes over every owner of the target, asked one by one
   (`GW_OWNER`): `GA_ROOTOWNER` names an owner for popup windows only, not for an owned form.
 
+## Windows back after a display change
+
+Off at first (Settings, Windows). `Services/DisplaySetup.cs` holds what a setup is (each display's identity, bounds and
+scaling; `Display.Key` where `DisplayIdentity` gives none), what is out of place, and `DisplayMemory`: the window places of
+each setup and the restore. It is tested with fake windows, displays and clock. `Services/WindowPlacement.Setups.cs` wires
+it, only while the switch is on; it then takes the place of the simple move and return in `TopologyChanged`.
+
+- Places are read from `LocationChange` and `Foreground` events, one second later, and count one second after that if the
+  setup is still the same: Windows moves windows before it says that the displays changed.
+- A change (or sleep and resume) drops what was not counted and waits for three quiet seconds. Then one window is put back
+  at a time, so that the next change can stop it. Nothing is read until the last one is done.
+- Locked, the display off or a full-screen app in front: nothing is read or moved, and no timer waits.
+- Only windows out of place are moved, by `WindowMover.PlaceAgain` with `MoveSource.DisplayRestore`: a maximized one is
+  restored and maximized again on its display, a minimized one stays minimized and comes back to its place. Elevated,
+  full-screen, parked and held windows are not touched; one on another virtual desktop, closed to the tray or not
+  answering is tried again later.
+- A window the person moves while a change settles stays: a drag or size (`MoveSizeEnd`), and every move made for them
+  (`WindowMover.ByPerson`: moves with `MoveSource.User`, the window commands' direct put-backs, workspaces, the app rule menu). Win+arrow and
+  the maximize button send no event that tells them apart from Windows' own moves.
+- The last 16 setups used are kept; windows that are closed are dropped from all of them at each restore.
+- Nothing is written to the journal, so exit and crash recovery do not undo it: the person sees these places as the right
+  ones. An entry another feature has in the journal then reads the window as moved since, and leaves it.
+- Places are in memory only: window handles do not survive a restart.
+- Snapped windows come back to their spot, not to the snapped state. Windows that are maximized again may change their
+  order in front of each other.
+
 ## Dockhaven's own windows stay up (MinimizeGuard)
 
 `Services/MinimizeGuard.cs`: a surface that must not stay minimized calls `MinimizeGuard.Watch(this, putBack)` in its constructor. It

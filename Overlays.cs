@@ -59,6 +59,9 @@ public abstract class OverlayWindow : Window
 
     protected virtual bool KeepOpenWhenDeactivated => false;
 
+    /// <summary>Some overlay is showing (and not on its way out).</summary>
+    internal static bool AnyOpen => _open is not null;
+
     /// <summary>Raised after an overlay has closed (its full-screen surface can be given back).</summary>
     public static event Action? AnyClosed;
 
@@ -89,13 +92,15 @@ public abstract class OverlayWindow : Window
     /// <summary>Clicks on these elements count as clicks on the empty background.</summary>
     protected virtual bool IsBackground(object source) => false;
 
-    protected void Present()
+    /// <param name="activate">False leaves the keyboard where it is (a sheet shown while a key is held); a click then takes it.</param>
+    protected void Present(bool activate = true)
     {
         _open = this;
+        ShowActivated = activate;
         Show();
-        Activate();
+        if (activate) Activate();
         OnShown();
-        if (PresentationSource.FromVisual(this) is HwndSource source) SetForegroundWindow(source.Handle);
+        if (activate && PresentationSource.FromVisual(this) is HwndSource source) SetForegroundWindow(source.Handle);
         // The first frame (building the whole grid) is drawn while still invisible; the fade starts after it, so it never skips.
         Motion.AfterFirstFrame(() =>
         {
