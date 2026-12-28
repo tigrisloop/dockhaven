@@ -312,6 +312,53 @@ public class ShortcutSheetHostTests
         Assert.False(world.Release(Esc));
     }
 
+    [Theory]
+    [InlineData("win", Left)]
+    [InlineData("rctrl", RightCtrl)]
+    public void AnEscTheAppAlreadyHasStaysTheApps(string setting, uint held)
+    {
+        using var world = new World(new ShortcutSheetSettings(true, setting));
+        Assert.False(world.Press(Esc)); // Esc first, then the key that shows the sheet
+        world.Press(held);
+        world.Wait(600);
+        Assert.False(world.Press(Esc)); // its repeat
+        Assert.False(world.Release(Esc)); // the app gets the release of the press it has
+        Assert.DoesNotContain("close", world.Log);
+    }
+
+    [Theory]
+    [InlineData(false)] // switched off
+    [InlineData(true)] // another hold time
+    public void AChangeOfSettingsWhileAKeptEscIsHeld_KeepsItsReleaseToo(bool stillOn)
+    {
+        using var world = new World();
+        world.Press(Left);
+        world.Wait(600);
+        Assert.True(world.Press(Esc));
+        world.Host.Apply(new ShortcutSheetSettings(stillOn, HoldMs: 800));
+        Assert.True(world.Press(Esc)); // still repeating
+        Assert.True(world.Release(Esc));
+        Assert.Equal(stillOn, world.System.Has(FakeHooks.Keyboard));
+        Assert.False(world.Press(Esc));
+        Assert.False(world.Release(Esc));
+    }
+
+    [Theory]
+    [InlineData(true)] // a lock
+    [InlineData(false)] // the app closing
+    public void SwitchedOffWithAKeptEscHeld_AResetOrTheEndRemovesTheHook(bool reset)
+    {
+        using var world = new World();
+        world.Press(Left);
+        world.Wait(600);
+        Assert.True(world.Press(Esc));
+        world.Host.Apply(null);
+        Assert.True(world.System.Has(FakeHooks.Keyboard)); // waiting for the release
+        if (reset) world.Host.Reset();
+        else world.Host.Dispose();
+        Assert.False(world.System.Has(FakeHooks.Keyboard));
+    }
+
     [Fact]
     public void ALockForgetsAKeptEsc()
     {

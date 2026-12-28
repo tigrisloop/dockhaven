@@ -313,6 +313,7 @@ public partial class MainWindow : Window
             PositionDock();
             ShowStatus(ex.Message);
         }
+        ApplyNumberKeys();
     }
 
     private IntPtr WindowProc(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -1960,6 +1961,7 @@ public partial class MainWindow : Window
         ApplyDockBell();
         ApplyIsland();
         ApplyAltTab();
+        ApplyNumberKeys();
         ApplyWidgetPlacement();
         PlaceRunningAppsSection();
         ApplyDockEdge();
@@ -2330,6 +2332,7 @@ public partial class MainWindow : Window
         session.FullScreenChanged -= OnFullScreenChanged;
         session.Dispose();
         _replacementSession = null;
+        ApplyNumberKeys(); // the taskbar is back: Win+number is Windows' again
         TrayHost.Shared.Stop();
         PositionDock();
         return error;
@@ -2364,6 +2367,8 @@ public partial class MainWindow : Window
         if (Application.Current is App { Placement: { } rulesSource }) rulesSource.RulesChanged -= AppRulesChanged;
         _altTab?.Dispose();
         _altTab = null;
+        StopNumberKeys();
+        _numberKeys?.Dispose();
         _jumpListLoad?.Cancel();
         _jumpListLoad?.Dispose();
         if (_openContextMenu is not null) _openContextMenu.IsOpen = false;
