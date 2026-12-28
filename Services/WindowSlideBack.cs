@@ -43,7 +43,7 @@ internal sealed class WindowSlideBack(ISlideBackPc pc, IWindowSystem windows, Wi
     internal static WindowSlideBack ForWindows() => new(new SlideBackPc(), new NativeWindows(), WindowMover.Shared,
         WindowEvents.Shared, OnceAfter, () => Environment.TickCount64);
 
-    private static IDisposable OnceAfter(TimeSpan time, Action then)
+    internal static IDisposable OnceAfter(TimeSpan time, Action then)
     {
         var timer = new DispatcherTimer(DispatcherPriority.Normal) { Interval = time };
         timer.Tick += (_, _) => { timer.Stop(); then(); };

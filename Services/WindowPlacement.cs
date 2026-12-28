@@ -7,14 +7,14 @@ using Dockhaven.Models;
 
 namespace Dockhaven.Services;
 
-internal sealed class WindowPlacement(App app, WindowMover? mover = null, Display[]? displays = null,
+internal sealed partial class WindowPlacement(App app, WindowMover? mover = null, Display[]? displays = null,
     Action<nint, Display, bool>? applyRule = null, WindowOpacity? looks = null) : IDisposable
 {
     private readonly Dictionary<nint, (string Display, Int32Rect Area, uint Pid)> _positions = [];
     private readonly Dictionary<nint, (string Display, Int32Rect Area, uint Pid)> _disconnected = [];
     private readonly HashSet<nint> _seen = [];
     /// <summary>The windows put in the saved place of a rule, and the rule's name.</summary>
-    private readonly Dictionary<nint, string> _placed = [];
+    private readonly Dictionary<nint, string> _atStartPlace = [];
     private WindowMover Mover => mover ?? WindowMover.Shared;
     private WindowOpacity Looks => looks ?? WindowOpacity.Shared;
     private Display[] _displays = displays ?? [];
@@ -24,7 +24,14 @@ internal sealed class WindowPlacement(App app, WindowMover? mover = null, Displa
     {
         Looks.PutBackAll(); // what a run that ended without doing so left on other programs' windows
         Start(Displays.Read(), app.Tracker.Snapshot);
-        _moved = WindowEvents.Shared.Listen(WindowEvents.MoveSizeEnd, WindowEvents.MoveSizeEnd, moved => Remember(moved.Window));
+        _moved = WindowEvents.Shared.Listen(WindowEvents.MoveSizeEnd, WindowEvents.MoveSizeEnd, moved =>
+        {
+            Remember(moved.Window);
+            _memory?.PersonMoved(moved.Window);
+        });
+        if (app.Smoke) return; // the self-test places windows where it likes
+        app.FeaturePreferences.Changed += (_, _) => SyncSetups();
+        SyncSetups();
     }
 
     /// <summary>The windows that are open when the dock starts get their rules like new ones.</summary>
@@ -43,6 +50,7 @@ internal sealed class WindowPlacement(App app, WindowMover? mover = null, Displa
             _seen.Remove(handle);
             _positions.Remove(handle);
             _disconnected.Remove(handle);
+            _memory?.Forget(handle);
         }
         foreach (var window in windows.Where(window => _seen.Add(window.Handle)))
         {
@@ -58,6 +66,7 @@ internal sealed class WindowPlacement(App app, WindowMover? mover = null, Displa
                     (applyRule ?? ApplyRule)(window.Handle, target, rule.Maximize);
             }
             Remember(window.Handle);
+            _memory?.Touched(); // a new window
         }
         Looks.Sync(app.Prefs.WindowRules, windows);
     }
@@ -70,18 +79,18 @@ internal sealed class WindowPlacement(App app, WindowMover? mover = null, Displa
             : _displays.FirstOrDefault(d => d.Handle == monitor) is { Handle: not 0 } own ? own : _displays[0];
         if (target.Handle == 0 || IsIconic(window) || !Mover.FirstTime(window, "app-position")) return;
         Mover.Move(window, saved.On(target.Work), MoveSource.StartPosition);
-        _placed[window] = key;
+        _atStartPlace[window] = key;
     }
 
     /// <summary>A rule was changed: windows take or lose their look, a cleared start place is taken back, and the docks look again.</summary>
     internal void NotifyRulesChanged()
     {
         var rules = app.Prefs.WindowRules;
-        bool Cleared(nint window) => _placed.TryGetValue(window, out var key) && rules.GetValueOrDefault(key)?.Position is null;
-        if (_placed.Keys.Where(Cleared).ToArray() is { Length: > 0 } cleared)
+        bool Cleared(nint window) => _atStartPlace.TryGetValue(window, out var key) && rules.GetValueOrDefault(key)?.Position is null;
+        if (_atStartPlace.Keys.Where(Cleared).ToArray() is { Length: > 0 } cleared)
         {
             Mover.PutBack(MoveSource.StartPosition, only: Cleared);
-            foreach (var window in cleared) _placed.Remove(window);
+            foreach (var window in cleared) _atStartPlace.Remove(window);
         }
         Looks.Sync(rules, app.Tracker?.Snapshot ?? []);
         RulesChanged?.Invoke();
@@ -101,6 +110,12 @@ internal sealed class WindowPlacement(App app, WindowMover? mover = null, Displa
     internal void TopologyChanged()
     {
         var next = Displays.Read();
+        if (_memory is not null) // the windows go back once the change has settled, also from no display at all
+        {
+            if (next.Length > 0) _displays = next;
+            ScreensChanged();
+            return;
+        }
         if (next.Length == 0) return;
         var fallback = next[0];
         var ids = next.Select(d => d.Key).ToHashSet();
@@ -209,6 +224,7 @@ internal sealed class WindowPlacement(App app, WindowMover? mover = null, Displa
                 {
                     // "Place window" asks for the middle of that display, so a saved place would undo it at the next start.
                     Save(saved with { Display = display.Key, Maximize = maximize, Position = null });
+                    _memory?.PersonMoved(window);
                     ApplyRule(window, display, maximize);
                 };
                 choices.Items.Add(item);
@@ -229,7 +245,11 @@ internal sealed class WindowPlacement(App app, WindowMover? mover = null, Displa
     /// <summary>A per-app rule was changed from a menu: docks look at their running apps and the dock's auto-hide again.</summary>
     internal event Action? RulesChanged;
 
-    public void Dispose() => _moved?.Dispose();
+    public void Dispose()
+    {
+        StopSetups();
+        _moved?.Dispose();
+    }
     [DllImport("user32.dll")] internal static extern bool IsZoomed(nint window);
     [DllImport("user32.dll")] internal static extern bool IsWindow(nint window);
     internal static void Restore(nint window) => ShowWindowAsync(window, 9);
