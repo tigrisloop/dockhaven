@@ -22,8 +22,10 @@ internal sealed class DeskShelfHost : IDisposable
     private readonly List<DeskShelfWindow> _windows = [];
     private ShelfLayout? _layout;
     private DispatcherTimer? _save, _recreate, _wallpaper;
-    private int _glassVersion = -1;
+    private int _glassVersion = -1, _failedSaves;
     private bool _hidden, _dirty;
+    /// <summary>The window that had the keyboard before the shelves took it.</summary>
+    private nint _back;
 
     internal DeskShelfHost(string? path = null, Func<IReadOnlyList<ShelfScreen>>? screens = null, bool windows = true)
     {
@@ -42,6 +44,15 @@ internal sealed class DeskShelfHost : IDisposable
     internal Func<Shelf, bool> AskRemove { get; set; } = shelf => GlassDialog.Confirm(UiText.Get("DeskShelfTitle"),
         UiText.Format("DeskShelfRemoveAsk", shelf.Name), UiText.Get("DeskShelfRemoveYes"), UiText.Get("WifiCancel"));
     internal Action<Shelf, string> Tell { get; set; }
+
+    // Windows and the disk: replaced in tests.
+    internal Action<DeskShelfWindow> Show { get; set; } = window => window.Show();
+    internal Func<string, bool> IsFolder { get; set; } = Directory.Exists;
+    /// <summary>Off the window thread: a disk that is slow to answer must not hold the dock.</summary>
+    internal Func<string, Task<bool>> IsThere { get; set; } = folder => Task.Run(() => Directory.Exists(folder));
+    internal Func<nint> Foreground { get; set; } = GetForegroundWindow;
+    internal Action<nint> GiveFocus { get; set; } = window => SetForegroundWindow(window);
+    internal bool SavePending => _save?.IsEnabled == true;
 
     internal IReadOnlyList<Shelf> Shelves => _layout?.Shelves ?? (IReadOnlyList<Shelf>)[];
     internal IReadOnlyList<ShelfScreen> Screens { get; private set; } = [];
@@ -89,6 +100,9 @@ internal sealed class DeskShelfHost : IDisposable
         _wallpaper?.Stop();
         foreach (var window in _windows.ToList()) Close(window);
         Flush();
+        _save?.Stop();
+        _dirty = false;
+        _back = 0;
         _layout = null;
     }
 
@@ -168,13 +182,64 @@ internal sealed class DeskShelfHost : IDisposable
     internal void Add(Shelf shelf, IReadOnlyList<string> targets) =>
         Drop(shelf, targets, null, DragDropKeyStates.None, DragDropEffects.All | DragDropEffects.Link);
 
+    // ---- the keyboard --------------------------------------------------------------------------
+
+    /// <summary>The shortcut and the dock menu: the shelves come in front of the apps and the first one has the keyboard.</summary>
+    internal void FocusShelves()
+    {
+        if (_layout is null || _hidden || InOrder() is not { Count: > 0 } windows) return;
+        var front = Foreground();
+        if (windows.All(window => window.Handle != front)) _back = front;
+        foreach (var window in windows) window.ComeForward();
+        Focus(windows[0], last: false);
+    }
+
+    /// <summary>Tab or an arrow went past the end of a shelf: on to the next one, or back to the one before.</summary>
+    internal void MoveKeyboard(DeskShelfWindow from, int step)
+    {
+        var windows = InOrder();
+        Focus(windows[(windows.IndexOf(from) + step + windows.Count) % windows.Count], last: step < 0);
+    }
+
+    /// <summary>Esc: back to the desktop, and the keyboard back to where it was.</summary>
+    internal void LeaveKeyboard()
+    {
+        var back = _back;
+        _back = 0;
+        StepBack();
+        if (back != 0) GiveFocus(back);
+    }
+
+    /// <summary>A shelf in front lost the focus: once none has it, they go back to the desktop.</summary>
+    internal void FocusLost() => _dispatcher.BeginInvoke(() =>
+    {
+        if (_windows.All(window => !window.IsActive)) StepBack();
+    });
+
+    private void Focus(DeskShelfWindow window, bool last)
+    {
+        window.TakeKeyboard(last);
+        // Windows can refuse the focus. Without it no "focus lost" ever comes, so the shelves must not stay in front.
+        if (window.Handle != 0 && Foreground() != window.Handle) StepBack();
+    }
+
+    private void StepBack()
+    {
+        foreach (var window in _windows) window.StepBack();
+    }
+
+    private List<DeskShelfWindow> InOrder() =>
+        Shelves.Select(shelf => _windows.FirstOrDefault(window => window.Shelf == shelf)).OfType<DeskShelfWindow>().ToList();
+
     // ---- drag and drop -------------------------------------------------------------------------
 
-    private static ShelfDrop Judge(Shelf shelf, IReadOnlyList<string> dropped, string? into, DragDropKeyStates keys, DragDropEffects allowed) =>
-        DeskShelfRules.Drop(shelf.Links, dropped, into, keys.HasFlag(DragDropKeyStates.ControlKey), keys.HasFlag(DragDropKeyStates.ShiftKey), allowed);
+    private static ShelfDrop Judge(Shelf shelf, IReadOnlyList<string> dropped, string? into, DragDropKeyStates keys, DragDropEffects allowed,
+        Func<string, bool> isFolder) => DeskShelfRules.Drop(shelf.Links, dropped, into, keys.HasFlag(DragDropKeyStates.ControlKey),
+        keys.HasFlag(DragDropKeyStates.ShiftKey), allowed, isFolder);
 
     internal DragDropEffects DragOver(Shelf shelf, IReadOnlyList<string> dropped, string? into, DragDropKeyStates keys, DragDropEffects allowed) =>
-        DeskShelfRules.Answer(Judge(shelf, dropped, into, keys, allowed).Kind, allowed);
+        // Only the kind counts while something is held over a shelf, so the disk is asked nothing (the names come with the drop).
+        DeskShelfRules.Answer(Judge(shelf, dropped, into, keys, allowed, _ => false).Kind, allowed);
 
     /// <summary>
     /// A drop on the shelf itself adds shortcuts. A drop into a folder view only asks, after this has returned to the program
@@ -182,7 +247,7 @@ internal sealed class DeskShelfHost : IDisposable
     /// </summary>
     internal DragDropEffects Drop(Shelf shelf, IReadOnlyList<string> dropped, string? into, DragDropKeyStates keys, DragDropEffects allowed)
     {
-        var drop = Judge(shelf, dropped, into, keys, allowed);
+        var drop = Judge(shelf, dropped, into, keys, allowed, IsFolder);
         if (drop.Kind == ShelfDropKind.Link)
         {
             shelf.Links.AddRange(drop.Links.Take(DeskShelfStore.MaxLinks - shelf.Links.Count));
@@ -201,7 +266,10 @@ internal sealed class DeskShelfHost : IDisposable
     private async void AskThenTransfer(Shelf shelf, IReadOnlyList<string> files, string folder, bool move)
     {
         // Before the question and after it: Windows' file engine would make a folder that is gone anew.
-        if (!Directory.Exists(folder))
+        var there = await IsThere(folder);
+        // Switched off while a slow disk was answering: nothing is asked about a shelf that is gone.
+        if (_layout is null) return;
+        if (!there)
         {
             Tell(shelf, UiText.Get("DeskShelfMissing"));
             return;
@@ -209,7 +277,7 @@ internal sealed class DeskShelfHost : IDisposable
         try
         {
             if (!AskTransfer(move, files, folder)) return;
-            if (!Directory.Exists(folder))
+            if (!await IsThere(folder))
             {
                 Tell(shelf, UiText.Get("DeskShelfMissing"));
                 return;
@@ -247,9 +315,10 @@ internal sealed class DeskShelfHost : IDisposable
     {
         var window = new DeskShelfWindow(this, shelf);
         _windows.Add(window);
-        window.PlaceOnScreen();
+        // Draws it and puts it in its place; nothing else does that for a new window.
+        window.ShelfChanged(false);
         if (_hidden) return;
-        window.Show();
+        Show(window);
         window.PlaceOnScreen();
         window.SetLive(!SessionPause.Paused);
     }
@@ -284,6 +353,7 @@ internal sealed class DeskShelfHost : IDisposable
     {
         if (_hidden == hidden) return;
         _hidden = hidden;
+        if (hidden) StepBack();
         foreach (var window in _windows)
         {
             if (hidden)
@@ -293,7 +363,7 @@ internal sealed class DeskShelfHost : IDisposable
             }
             else
             {
-                window.Show();
+                Show(window);
                 window.PlaceOnScreen();
                 window.SetLive(!SessionPause.Paused);
             }
@@ -303,6 +373,7 @@ internal sealed class DeskShelfHost : IDisposable
     internal void Save()
     {
         _dirty = true;
+        _failedSaves = 0;
         if (!_showWindows) return;
         if (_save is null)
         {
@@ -317,8 +388,9 @@ internal sealed class DeskShelfHost : IDisposable
     {
         _save?.Stop();
         if (!_dirty || _layout is null) return;
-        _dirty = false;
-        DeskShelfStore.Save(_layout, _path);
+        _dirty = !DeskShelfStore.Save(_layout, _path);
+        // Another program can hold the file for a moment: again, a few times. After that the next change or the end tries.
+        if (_dirty && _failedSaves++ < 5) _save?.Start();
     }
 
     private void OnPause() => _dispatcher.BeginInvoke(() =>
@@ -380,4 +452,11 @@ internal sealed class DeskShelfHost : IDisposable
         }
         return screens;
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern nint GetForegroundWindow();
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool SetForegroundWindow(nint window);
 }

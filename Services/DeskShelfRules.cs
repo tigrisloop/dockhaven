@@ -80,15 +80,13 @@ internal static class DeskShelfRules
     /// source <paramref name="allowed"/> one, and nothing when it allows neither.
     /// </summary>
     internal static ShelfDrop Drop(IReadOnlyList<ShelfLink> have, IReadOnlyList<string> dropped, string? intoFolder, bool control, bool shift,
-        DragDropEffects allowed = DragDropEffects.All)
+        DragDropEffects allowed = DragDropEffects.All, Func<string, bool>? isFolder = null)
     {
         var nothing = new ShelfDrop(ShelfDropKind.Nothing, [], [], []);
         if (intoFolder is not null)
         {
             if (!dropped.All(Path.IsPathFullyQualified) || (allowed & (DragDropEffects.Copy | DragDropEffects.Move)) == 0) return nothing;
-            var action = FolderStacks.Drop(dropped, intoFolder, control, shift);
-            if (action == FolderStacks.DropAction.Move && !allowed.HasFlag(DragDropEffects.Move)) action = FolderStacks.DropAction.Copy;
-            return action switch
+            return FolderStacks.Within(FolderStacks.Drop(dropped, intoFolder, control, shift), allowed) switch
             {
                 FolderStacks.DropAction.Copy => nothing with { Kind = ShelfDropKind.AskCopy, Files = dropped },
                 FolderStacks.DropAction.Move => nothing with { Kind = ShelfDropKind.AskMove, Files = dropped },
@@ -101,16 +99,16 @@ internal static class DeskShelfRules
         foreach (var target in dropped)
         {
             if (!ShortcutPolicy.Allowed(target)) refused.Add(target);
-            else if (seen.Add(target)) links.Add(new ShelfLink { Name = LinkName(target), Target = target });
+            else if (seen.Add(target)) links.Add(new ShelfLink { Name = LinkName(target, isFolder ?? Directory.Exists), Target = target });
         }
         return new ShelfDrop(links.Count > 0 ? ShelfDropKind.Link : ShelfDropKind.Nothing, links, [], refused);
     }
 
-    private static string LinkName(string target)
+    private static string LinkName(string target, Func<string, bool> isFolder)
     {
         if (Uri.TryCreate(target, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https") return uri.Host;
         var path = Path.TrimEndingDirectorySeparator(target);
-        var name = Directory.Exists(path) ? Path.GetFileName(path) : Path.GetFileNameWithoutExtension(path);
+        var name = isFolder(path) ? Path.GetFileName(path) : Path.GetFileNameWithoutExtension(path);
         return name.Length > 0 ? name : target;
     }
 

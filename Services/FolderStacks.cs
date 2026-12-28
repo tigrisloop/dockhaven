@@ -57,12 +57,20 @@ public static class FolderStacks
         if (files.Count == 0 || files.Any(file => string.IsNullOrWhiteSpace(file))) return DropAction.None;
         var target = Normalize(folder);
         if (files.All(file => string.Equals(Path.GetDirectoryName(Normalize(file)), target, StringComparison.OrdinalIgnoreCase)) && !control) return DropAction.None;
-        // A folder dropped into itself or into one of its own subfolders would loop.
-        if (files.Any(file => Directory.Exists(file) && (string.Equals(Normalize(file), target, StringComparison.OrdinalIgnoreCase)
-            || target.StartsWith(Normalize(file) + "\\", StringComparison.OrdinalIgnoreCase)))) return DropAction.None;
+        // A folder dropped into itself or into one of its own subfolders would loop. The names alone say so (what a folder is in
+        // is a folder), so no disk is asked while something is dragged over.
+        if (files.Any(file => string.Equals(Normalize(file), target, StringComparison.OrdinalIgnoreCase)
+            || target.StartsWith(Normalize(file) + "\\", StringComparison.OrdinalIgnoreCase))) return DropAction.None;
         if (control) return DropAction.Copy;
         if (shift) return DropAction.Move;
         return string.Equals(Path.GetPathRoot(files[0]), Path.GetPathRoot(target), StringComparison.OrdinalIgnoreCase) ? DropAction.Move : DropAction.Copy;
+    }
+
+    /// <summary>The action within what the source of a drag allows: a copy where it allows no move, nothing where it allows neither.</summary>
+    internal static DropAction Within(DropAction action, System.Windows.DragDropEffects allowed)
+    {
+        if (action == DropAction.Move && !allowed.HasFlag(System.Windows.DragDropEffects.Move)) action = DropAction.Copy;
+        return action == DropAction.Copy && !allowed.HasFlag(System.Windows.DragDropEffects.Copy) ? DropAction.None : action;
     }
 
     public enum DropAction { None, Copy, Move }

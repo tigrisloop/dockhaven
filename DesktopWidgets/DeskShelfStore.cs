@@ -72,10 +72,10 @@ internal static class DeskShelfStore
         return new ShelfLayout();
     }
 
-    public static void Save(ShelfLayout layout, string? path = null)
+    public static bool Save(ShelfLayout layout, string? path = null)
     {
         path ??= FilePath;
-        if (RestoredFiles.Keeps(path) || UnreadableFile.Holds(path)) return;
+        if (RestoredFiles.Keeps(path) || UnreadableFile.Holds(path)) return true;
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -86,7 +86,9 @@ internal static class DeskShelfStore
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             AppLog.Write("Desktop shelves could not be saved: " + ex.GetType().Name);
+            return false;
         }
+        return true;
     }
 
     /// <summary>A file is untrusted: nulls, doubles, what a dock would not open and sizes out of range are put right.</summary>
@@ -124,7 +126,7 @@ internal static class DeskShelfStore
     {
         var screen = screens.FirstOrDefault(s => s.Key == shelf.Display) ?? screens.FirstOrDefault(s => s.Primary) ?? screens.FirstOrDefault();
         if (screen is null) return null;
-        var place = shelf.Places.GetValueOrDefault(screen.Key) ?? shelf.Places.GetValueOrDefault(shelf.Display) ?? NewPlace;
+        var place = Shown(shelf, screen);
         var work = screen.Work;
         var width = Math.Min(Math.Round(place.Width * screen.Scale), work.Width);
         var height = Math.Min(Math.Round((rolledHeight ?? place.Height) * screen.Scale), work.Height);
@@ -132,6 +134,10 @@ internal static class DeskShelfStore
         var y = Math.Clamp(work.Y + Math.Round(place.Y * screen.Scale), work.Y, work.Bottom - height);
         return (screen, new Rect(x, y, width, height));
     }
+
+    /// <summary>The saved place a shelf has on a display, whole: not cut down to what fits there now.</summary>
+    internal static ShelfPlace Shown(Shelf shelf, ShelfScreen screen) =>
+        shelf.Places.GetValueOrDefault(screen.Key) ?? shelf.Places.GetValueOrDefault(shelf.Display) ?? NewPlace;
 
     /// <summary>
     /// Where a new shelf goes on a display (DIPs): column by column, the first spot no shelf covers. On a full display they

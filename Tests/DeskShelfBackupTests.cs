@@ -131,6 +131,13 @@ public sealed class DeskShelfBackupTests : IDisposable
     [Theory]
     [InlineData("[]")]
     [InlineData("7")]
+    // Objects, but not a layout: restored, the app could not read them and would start with no shelves.
+    [InlineData("""{ "Shelves": {} }""")]
+    [InlineData("""{ "Shelves": null }""")]
+    [InlineData("{}")]
+    [InlineData("""{ "Shelves": [ "a shelf" ] }""")]
+    [InlineData("""{ "Shelves": [ { "Id": "a", "Links": {} } ] }""")]
+    [InlineData("""{ "Shelves": [ { "Id": "a", "Places": [] } ] }""")]
     public void AFileThatIsNotALayoutStopsTheRestoreAndTheExport(string content)
     {
         var folder = In("here");

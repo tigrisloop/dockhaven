@@ -159,6 +159,14 @@ public partial class MainWindow
         var standby = Item(UiText.Get("StandbyTitle"), "IconMonitor");
         standby.Click += (_, _) => StandbyWindow.OpenByPerson();
         desktopMenu.Items.Add(standby);
+        if (current.DeskShelves?.Enabled == true)
+        {
+            var shelves = Item(UiText.Get("DeskShelfShortcut"), "IconApps");
+            // After the menu has closed and given the focus back, or that would take it from the shelf again.
+            shelves.Click += (_, _) => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,
+                () => ((App)Application.Current).DeskShelves?.FocusShelves());
+            desktopMenu.Items.Add(shelves);
+        }
 
         var desktopWidgets = Item(DesktopWidgets.Desk.L("Masaüstüne widget ekle…", "Add desktop widgets…", "إضافة أدوات إلى سطح المكتب…"), "IconApps");
         desktopWidgets.Click += (_, _) => ShowDesktopWidgetGallery();

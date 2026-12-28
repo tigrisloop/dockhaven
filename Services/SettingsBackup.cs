@@ -299,7 +299,9 @@ internal static class SettingsBackup
     /// </summary>
     private static JsonObject Shelves(JsonObject layout, Func<string?, string?> path)
     {
-        foreach (var shelf in (layout["Shelves"] as JsonArray ?? []).OfType<JsonObject>())
+        const string Bad = "desktop-shelves.json does not have the expected shape.";
+        if (layout["Shelves"] is not JsonArray shelves) throw new InvalidDataException(Bad);
+        foreach (var shelf in shelves.OfType<JsonObject>())
         {
             shelf.Remove("FolderViews");
             if (shelf["Links"] is not JsonArray links) continue;
@@ -312,6 +314,9 @@ internal static class SettingsBackup
                 else links.RemoveAt(i);
             }
         }
+        // What the app could not read back must not take the place of a good layout.
+        try { layout.Deserialize<DesktopWidgets.ShelfLayout>(); }
+        catch (JsonException ex) { throw new InvalidDataException(Bad, ex); }
         return layout;
     }
 

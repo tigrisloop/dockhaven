@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -247,6 +248,243 @@ public sealed class DeskShelfWindowTests : IDisposable
         dialog.Close();
         Dispatcher.CurrentDispatcher.InvokeShutdown();
     });
+
+    /// <summary>The host of the app, with its own way of opening a shelf; only the last step, showing the window, is left out.</summary>
+    private void Host(Action<DeskShelfHost, List<DeskShelfWindow>> body, params Shelf[] shelves) => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var path = Path.Combine(_root, "desktop-shelves.json");
+        if (shelves.Length > 0) DeskShelfStore.Save(new ShelfLayout { Shelves = [.. shelves] }, path);
+        var shown = new List<DeskShelfWindow>();
+        var host = new DeskShelfHost(path, () => [Screen]) { Show = shown.Add };
+        try
+        {
+            host.Apply(new DeskShelvesSettings { Enabled = true });
+            body(host, shown);
+        }
+        finally
+        {
+            host.Dispose();
+            Dispatcher.CurrentDispatcher.InvokeShutdown();
+        }
+    });
+
+    private static Shelf Named(string name, bool rolled = false, params string[] links) => new()
+    {
+        Name = name, Rolled = rolled, Display = "path:laptop",
+        Links = links.Select(link => new ShelfLink { Name = Path.GetFileNameWithoutExtension(link), Target = link }).ToList()
+    };
+
+    [Fact]
+    public void AShelfTheAppOpensShowsWhatIsOnIt()
+    {
+        var program = Path.Combine(Environment.SystemDirectory, "notepad.exe");
+        Host((_, shown) =>
+        {
+            Assert.Equal(2, shown.Count);
+            Assert.Contains("Links only", Texts(shown[0]));
+            Assert.Contains("notepad", Buttons(shown[0]));
+            Assert.Contains("Folded", Texts(shown[1]));
+            Assert.Contains(UiText.Get("DeskShelfUnroll"), Buttons(shown[1]));
+        }, Named("Links only", links: program), Named("Folded", rolled: true, links: program));
+    }
+
+    [Fact]
+    public void ANewShelfOpensWithItsNameAndHint() => Host((_, shown) =>
+    {
+        var window = Assert.Single(shown);
+        Assert.Contains(UiText.Get("DeskShelfDefaultName"), Texts(window));
+        Assert.Contains(UiText.Get("DeskShelfHint"), Texts(window));
+    });
+
+    [Fact]
+    public void OnAnotherDriveThanWindowsTheIconGoesByTheNameAndTheDiskIsNotAsked()
+    {
+        var file = File_("report.pdf");
+        Window(Filled(Folder, file, Folder), (window, _) =>
+        {
+            window.WindowsDrive = @"Q:\";
+            var asked = new List<(string, bool, bool)>();
+            window.IconFor = (target, folder, byName) => { asked.Add((Path.GetFileName(target), folder, byName)); return null; };
+            window.Listed(Folder, new ShelfFolder([new ShelfEntry(Path.Combine(Folder, "scan.pdf"), "scan.pdf", false, false),
+                new ShelfEntry(Path.Combine(Folder, "Older"), "Older", true, false)], 0, false));
+            window.LoadIcons();
+            Assert.Equal([("Older", true, true), ("Scans", false, true), ("report.pdf", false, true), ("scan.pdf", false, true)],
+                asked.OrderBy(a => a.Item1, StringComparer.Ordinal).ToList());
+        });
+    }
+
+    [Fact]
+    public void AFolderViewWhoseWatcherFailedIsWatchedAnew() => Window(Filled(Folder), (window, _) =>
+    {
+        window.SetLive(true);
+        var first = window.WatchOf(Folder);
+        Assert.True(first.Ready.Wait(TimeSpan.FromSeconds(10)));
+        window.FolderChanged(Folder);
+        Assert.Same(first, window.WatchOf(Folder));
+        first.Fail();
+        window.FolderChanged(Folder);
+        var second = window.WatchOf(Folder);
+        Assert.NotSame(first, second);
+        Assert.True(second.Ready.Wait(TimeSpan.FromSeconds(10)));
+        Assert.True(second.Watching);
+    });
+
+    [Fact]
+    public void MovingARolledShelfKeepsItsSavedHeight() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var small = new ShelfScreen(Screen.Key, new Rect(0, 0, 800, 300), 1, Primary: true);
+        var host = new DeskShelfHost(Path.Combine(_root, "desktop-shelves.json"), () => [small], windows: false);
+        host.Apply(new DeskShelvesSettings { Enabled = true });
+        var shelf = Assert.Single(host.Shelves);
+        shelf.Display = Screen.Key;
+        shelf.Places[Screen.Key] = new ShelfPlace(0, 0, 320, 500);
+        shelf.Rolled = true;
+        var window = new DeskShelfWindow(host, shelf);
+        try
+        {
+            window.PlaceOnScreen();
+            window.Settle(new Rect(40, 40, 320, DeskShelfWindow.RolledHeight));
+            Assert.Equal(new ShelfPlace(40, 40, 320, 500), shelf.Places[Screen.Key]);
+        }
+        finally
+        {
+            window.ClosingByHost = true;
+            window.Close();
+            host.Dispose();
+            Dispatcher.CurrentDispatcher.InvokeShutdown();
+        }
+    });
+
+    [Fact]
+    public void NoIconIsLoadedAfterAShelfIsClosed() => Window(Filled(Folder, @"C:\a\one.pdf", @"C:\a\two.pdf"), (window, _) =>
+    {
+        var asked = 0;
+        window.IconFor = (_, _, _) => { asked++; return null; };
+        window.ClosingByHost = true;
+        window.Close();
+        window.LoadIcons();
+        Assert.Equal(0, asked);
+    });
+
+    // ---- the keyboard ----
+
+    [Fact]
+    public void TheShortcutTakesTheKeyboardToTheFirstShelfAndEscGivesItBack() => Host((host, shown) =>
+    {
+        var focused = new List<(string, string)>();
+        foreach (var window in shown)
+            window.FocusStop = button => focused.Add((window.Shelf.Name, AutomationProperties.GetName(button)));
+        var given = new List<nint>();
+        host.Foreground = () => 123;
+        host.GiveFocus = given.Add;
+
+        host.FocusShelves();
+        Assert.All(shown, window => Assert.True(window.InFront && window.Topmost));
+        Assert.Equal(("One", "notepad"), Assert.Single(focused));
+
+        var (one, two) = (shown[0], shown[1]);
+        var stops = one.Stops();
+        Assert.Equal(["notepad", UiText.Get("DeskShelfRollUp"), UiText.Get("DeskShelfMenu")], stops.Select(AutomationProperties.GetName));
+        Assert.True(one.OnKey(Key.Tab, false, stops[0]));
+        Assert.True(one.OnKey(Key.Down, false, stops[1]));
+        Assert.True(one.OnKey(Key.Up, false, stops[2]));
+        Assert.True(one.OnKey(Key.Home, false, stops[2]));
+        Assert.True(one.OnKey(Key.End, false, stops[0]));
+        Assert.Equal([UiText.Get("DeskShelfRollUp"), UiText.Get("DeskShelfMenu"), UiText.Get("DeskShelfRollUp"), "notepad", UiText.Get("DeskShelfMenu")],
+            focused.Skip(1).Select(f => f.Item2));
+
+        // Past the last one the next shelf goes on, and back again.
+        focused.Clear();
+        one.OnKey(Key.Tab, false, stops[^1]);
+        two.OnKey(Key.Tab, true, two.Stops()[0]);
+        Assert.Equal([("Two", UiText.Get("DeskShelfUnroll")), ("One", UiText.Get("DeskShelfMenu"))], focused);
+        Assert.False(one.OnKey(Key.Enter, false, stops[0])); // the button's own
+        Assert.False(one.OnKey(Key.A, false, stops[0]));
+
+        Assert.True(one.OnKey(Key.Escape, false, stops[0]));
+        Assert.Equal([123], given);
+        Assert.All(shown, window => Assert.False(window.InFront || window.Topmost));
+        Assert.False(one.OnKey(Key.Tab, false, stops[0]));
+    }, Named("One", links: Path.Combine(Environment.SystemDirectory, "notepad.exe")), Named("Two", rolled: true));
+
+    [Fact]
+    public void ClosingAShelfThatHasTheKeyboardOnlyGivesItBack() => Host((host, shown) =>
+    {
+        var window = Assert.Single(shown);
+        window.FocusStop = _ => { };
+        host.FocusShelves();
+        window.Close(); // Alt+F4
+        Assert.Same(window, Assert.Single(host.Windows));
+        Assert.False(window.InFront);
+    });
+
+    [Fact]
+    public void TheShortcutDoesNothingWhileTheShelvesStepAside() => Host((host, shown) =>
+    {
+        host.SetHidden(true);
+        host.FocusShelves();
+        Assert.False(Assert.Single(shown).InFront);
+    });
+
+    [Fact]
+    public void TheButtonTheKeyboardIsOnIsMarked() => Window(Filled(Folder, @"C:\a\plan.pdf"), (window, _) =>
+    {
+        static void Focus(Button button) => button.RaiseEvent(new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, 0, null, button)
+            { RoutedEvent = Keyboard.GotKeyboardFocusEvent });
+        foreach (var button in All<Button>(window))
+        {
+            var before = button.Background;
+            Focus(button); // a click on the desktop: no box is left behind
+            Assert.Equal(before, button.Background);
+            window.ComeForward();
+            Focus(button);
+            Assert.NotEqual(before, button.Background);
+            button.RaiseEvent(new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, 0, button, null) { RoutedEvent = Keyboard.LostKeyboardFocusEvent });
+            Assert.Equal(before, button.Background);
+            window.StepBack();
+        }
+    });
+
+    [Fact]
+    public void ALateFolderReadLeavesTheKeyboardOnItsPlace() => Host((host, shown) =>
+    {
+        var window = Assert.Single(shown);
+        var focused = new List<Button>();
+        window.FocusStop = focused.Add;
+        host.FocusShelves();
+        var tile = window.Stops()[0];
+        tile.RaiseEvent(new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, 0, null, tile) { RoutedEvent = Keyboard.GotKeyboardFocusEvent });
+        focused.Clear();
+        window.Listed(Folder, new ShelfFolder([], 0, false));
+        Assert.Equal(window.Stops()[0], Assert.Single(focused));
+        Assert.NotSame(tile, focused[0]);
+    }, new Shelf { Name = "One", Display = "path:laptop", FolderViews = { Folder } });
+
+    [Fact]
+    public void ASaveThatFailedIsTriedAgainByItself() => Host((host, _) =>
+    {
+        host.Flush();
+        Directory.CreateDirectory(Path.Combine(_root, "desktop-shelves.json.tmp"));
+        host.Rename(Assert.Single(host.Shelves), "Work");
+        host.Flush();
+        Assert.True(host.SavePending);
+    });
+
+    [Fact]
+    public void TheShortcutForTheShelvesHasNoKeysAndWorksOnlyWhileTheyAreOn()
+    {
+        var row = ShortcutActions.ById("shelves");
+        Assert.NotNull(row);
+        Assert.Null(row.Default);
+        Assert.False(row.FullDockOnly);
+        var chord = new KeyChord(KeyChord.Ctrl | KeyChord.Alt, 0x79);
+        var assigned = ShortcutActions.Assign(new DockSettings(), "shelves", chord);
+        bool Active(DockSettings settings) => ShortcutActions.Resolve(settings, fullDock: false).Single(b => b.Action.Id == "shelves").Active;
+        Assert.False(Active(assigned));
+        Assert.True(Active(assigned with { DeskShelves = new DeskShelvesSettings { Enabled = true } }));
+    }
 
     /// <summary>Set DOCKHAVEN_SHELF_PNG to a folder to look at a shelf in each language (needs the pending texts).</summary>
     [Fact]

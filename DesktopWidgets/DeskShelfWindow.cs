@@ -23,6 +23,7 @@ internal sealed class DeskShelfWindow : Window
     /// <summary>The height of a rolled-up shelf, and what a message adds to it, in DIPs.</summary>
     internal const double RolledHeight = 52, MessageHeight = 40;
     private const double TileWidth = 78, TileHeight = 70;
+    private static readonly Brush FocusFill = Frozen(Color.FromArgb(0x99, 0x0A, 0x84, 0xFF));
 
     private sealed record ViewTag(string Folder);
 
@@ -46,7 +47,9 @@ internal sealed class DeskShelfWindow : Window
     private Rect _card;
     private NativePoint _press;
     private Rect _pressCard;
-    private bool _pressed, _dragging, _resizing, _live, _closed;
+    private bool _pressed, _dragging, _resizing, _live, _closed, _inFront;
+    /// <summary>The button the keyboard is on, or was on last.</summary>
+    private Button? _focused;
 
     internal DeskShelfWindow(DeskShelfHost host, Shelf shelf)
     {
@@ -70,7 +73,9 @@ internal sealed class DeskShelfWindow : Window
         Language = UiText.ContentLanguage;
 
         _roll = Ui.IconButton(new Grid(), (_, _) => _host.ToggleRoll(Shelf), null, 28, 26);
-        _menu = Ui.IconButton(DeskUi.T("⋯", 16), (_, _) => Menu().IsOpen = true, null, 28, 26);
+        _menu = Ui.IconButton(DeskUi.T("⋯", 16), (_, _) => OpenMenu(), null, 28, 26);
+        MarkFocus(_roll);
+        MarkFocus(_menu);
         var header = new DockPanel { Height = 30, Background = Brushes.Transparent };
         DockPanel.SetDock(_menu, Dock.Right);
         DockPanel.SetDock(_roll, Dock.Right);
@@ -138,6 +143,26 @@ internal sealed class DeskShelfWindow : Window
     internal Func<string, bool, bool, ImageSource?> IconFor { get; set; } = Picture;
     internal Action<string> Launch { get; set; } = Start;
     internal IReadOnlyCollection<string> Watched => _watches.Keys;
+    internal string WindowsDrive { get; set; } = Path.GetPathRoot(Environment.SystemDirectory)!;
+    internal DeskShelfWatch WatchOf(string folder) => _watches[folder];
+    internal bool InFront => _inFront;
+    internal Action<Button> FocusStop { get; set; } =
+        button => button.Dispatcher.BeginInvoke(DispatcherPriority.Input, () => Keyboard.Focus(button));
+
+    /// <summary>A folder view's watcher has something to tell.</summary>
+    internal void FolderChanged(string folder)
+    {
+        if (!_watches.TryGetValue(folder, out var watch)) return;
+        if (!watch.Failed)
+        {
+            Read(folder);
+            return;
+        }
+        // It gave up (too many changes, or the folder or its disk went): a new one, which also reads.
+        watch.Dispose();
+        _watches.Remove(folder);
+        Sync();
+    }
 
     // ---- what it shows ---------------------------------------------------------------------------
 
@@ -184,7 +209,7 @@ internal sealed class DeskShelfWindow : Window
         foreach (var folder in wanted.Where(folder => !_watches.ContainsKey(folder)).ToList())
         {
             _watches[folder] = new DeskShelfWatch(folder,
-                () => Dispatcher.BeginInvoke(() => { if (_watches.ContainsKey(folder)) Read(folder); }),
+                () => Dispatcher.BeginInvoke(() => FolderChanged(folder)),
                 () => SessionPause.Paused || FullScreen.AppInFront());
             Read(folder);
         }
@@ -210,6 +235,16 @@ internal sealed class DeskShelfWindow : Window
     }
 
     private void Rebuild()
+    {
+        // The tiles are made anew: a keyboard that is on one of them stays at that place.
+        var at = _inFront && _focused is not null && _focused != _roll && _focused != _menu ? Stops().ToList().IndexOf(_focused) : -1;
+        Draw();
+        if (at < 0) return;
+        var stops = Stops();
+        FocusStop(stops[Math.Min(at, stops.Count - 1)]);
+    }
+
+    private void Draw()
     {
         Title = Shelf.Name;
         AutomationProperties.SetName(this, UiText.Get("DeskShelfTitle") + ": " + Shelf.Name);
@@ -258,6 +293,7 @@ internal sealed class DeskShelfWindow : Window
         if (name.Length == 0) name = folder;
         var open = Ui.IconButton(DeskUi.Icon("IconOpen", 12, DeskUi.Secondary), (_, _) => Open(folder),
             UiText.Get("FolderOpenExplorer"), 24, 22);
+        MarkFocus(open);
         var title = new DockPanel { Margin = new Thickness(4, 0, 0, 2), ToolTip = folder };
         DockPanel.SetDock(open, Dock.Right);
         title.Children.Add(open);
@@ -326,6 +362,7 @@ internal sealed class DeskShelfWindow : Window
         var button = Ui.IconButton(stack, (_, _) => Open(target), null, TileWidth, TileHeight);
         button.ToolTip = target;
         AutomationProperties.SetName(button, name);
+        MarkFocus(button);
         if (!InstalledApp.IsShellTarget(target)) AttachDragOut(button, target);
         return button;
     }
@@ -342,7 +379,12 @@ internal sealed class DeskShelfWindow : Window
         for (; count > 0 && _pending.TryDequeue(out var next); count--)
         {
             var (target, folder, onlineOnly, picture) = next;
-            if (folder is null && ShortcutPolicy.IsLocalFullPath(target))
+            if (ShortcutPolicy.IsLocalFullPath(target) && !string.Equals(Path.GetPathRoot(target), WindowsDrive, StringComparison.OrdinalIgnoreCase))
+            {
+                // Another drive may be off, and asking it would hold the window: the icon goes by the name.
+                (folder, onlineOnly) = (folder ?? false, true);
+            }
+            else if (folder is null && ShortcutPolicy.IsLocalFullPath(target))
             {
                 onlineOnly = DeskShelfRules.OnlineOnly(target);
                 folder = Directory.Exists(target);
@@ -408,7 +450,130 @@ internal sealed class DeskShelfWindow : Window
         _quiet.Start();
     }
 
+    // ---- the keyboard ----------------------------------------------------------------------------
+
+    /// <summary>In front of the apps, for the keyboard, until the focus goes elsewhere.</summary>
+    internal void ComeForward()
+    {
+        _inFront = true;
+        if (Handle != 0) DeskGround.Detach(Handle);
+        Topmost = true;
+    }
+
+    /// <summary>Part of the desktop again.</summary>
+    internal void StepBack()
+    {
+        if (!_inFront) return;
+        _inFront = false;
+        _focused = null;
+        if (IsKeyboardFocusWithin) Keyboard.ClearFocus();
+        Topmost = false;
+        if (Handle != 0) DeskGround.Sink(Handle);
+    }
+
+    internal void TakeKeyboard(bool last)
+    {
+        if (Handle != 0) SetForegroundWindow(Handle);
+        var stops = Stops();
+        FocusStop(stops[last ? ^1 : 0]);
+    }
+
+    /// <summary>Where the keyboard goes, in order: the tiles and the folder views, then roll-up and the shelf's menu.</summary>
+    internal IReadOnlyList<Button> Stops() => [.. Buttons(_body), _roll, _menu];
+
+    private static IEnumerable<Button> Buttons(DependencyObject node)
+    {
+        foreach (var child in LogicalTreeHelper.GetChildren(node).OfType<DependencyObject>())
+        {
+            if (child is UIElement { Visibility: not Visibility.Visible }) continue;
+            if (child is Button button) yield return button;
+            else
+                foreach (var deeper in Buttons(child)) yield return deeper;
+        }
+    }
+
+    /// <summary>A key of a shelf in front; returns whether it was taken. Enter, Space and the menu key stay the button's own.</summary>
+    internal bool OnKey(Key key, bool shift, object? focused)
+    {
+        if (!_inFront) return false;
+        if (key == Key.Escape)
+        {
+            _host.LeaveKeyboard();
+            return true;
+        }
+        var stops = Stops().ToList();
+        if (key is Key.Home or Key.End)
+        {
+            FocusStop(stops[key == Key.Home ? 0 : stops.Count - 1]);
+            return true;
+        }
+        var forward = UiText.Current.FlowDirection == FlowDirection.RightToLeft ? Key.Left : Key.Right;
+        var step = key == Key.Tab ? shift ? -1 : 1
+            : key == Key.Down || key == forward ? 1
+            : key is Key.Up or Key.Left or Key.Right ? -1 : 0;
+        if (step == 0) return false;
+        var at = focused is Button current ? stops.IndexOf(current) : -1;
+        var next = at < 0 ? 0 : at + step;
+        if (next < 0 || next >= stops.Count) _host.MoveKeyboard(this, step);
+        else FocusStop(stops[next]);
+        return true;
+    }
+
+    /// <summary>A filled button where the keyboard is: the style of these buttons draws no focus ring.</summary>
+    private void MarkFocus(Button button)
+    {
+        button.GotKeyboardFocus += (_, _) =>
+        {
+            _focused = button;
+            // Only for the keyboard: a click on the desktop leaves no box behind.
+            if (_inFront) button.Background = FocusFill;
+        };
+        button.LostKeyboardFocus += (_, _) => button.ClearValue(Control.BackgroundProperty);
+    }
+
+    private static Brush Frozen(Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
+
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+        if (OnKey(e.Key, (Keyboard.Modifiers & ModifierKeys.Shift) != 0, e.OriginalSource)) e.Handled = true;
+    }
+
+    protected override void OnDeactivated(EventArgs e)
+    {
+        base.OnDeactivated(e);
+        if (_inFront) _host.FocusLost();
+    }
+
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        // Alt+F4 with the keyboard on a shelf gives the keyboard back; it does not close the shelf.
+        if (!ClosingByHost && _inFront)
+        {
+            e.Cancel = true;
+            _host.LeaveKeyboard();
+        }
+        base.OnClosing(e);
+    }
+
     // ---- menus -----------------------------------------------------------------------------------
+
+    private void OpenMenu()
+    {
+        var menu = Menu();
+        // Opened with the keyboard it belongs under its button, not where the mouse happens to be.
+        if (_inFront)
+        {
+            menu.PlacementTarget = _menu;
+            menu.Placement = PlacementMode.Bottom;
+        }
+        menu.IsOpen = true;
+    }
 
     private ContextMenu NewMenu() => new() { FlowDirection = UiText.Current.FlowDirection };
 
@@ -604,15 +769,13 @@ internal sealed class DeskShelfWindow : Window
     }
 
     /// <summary>The person let go: remember the place for the display the shelf is on now.</summary>
-    private void Settle(Rect card)
+    internal void Settle(Rect card)
     {
         if (_screen is not { } from) return;
         var centre = new Point(card.X + card.Width / 2, card.Y + card.Height / 2);
         var screen = _host.Screens.FirstOrDefault(s => s.Work.Contains(centre)) ?? from;
         // A rolled shelf keeps its full height; a size is kept in DIPs, so another scaling does not change it.
-        var height = Shelf.Rolled && DeskShelfStore.Place(Shelf, _host.Screens) is { } full
-            ? full.Pixels.Height / full.Screen.Scale
-            : card.Height / from.Scale;
+        var height = Shelf.Rolled ? DeskShelfStore.Shown(Shelf, from).Height : card.Height / from.Scale;
         DeskShelfStore.Moved(Shelf, screen, new Rect(card.X, card.Y, card.Width / from.Scale * screen.Scale, height * screen.Scale),
             _host.Screens);
         _host.Save();
@@ -664,7 +827,7 @@ internal sealed class DeskShelfWindow : Window
         if (PresentationSource.FromVisual(this) is HwndSource source)
         {
             Handle = source.Handle;
-            DeskGround.Stand(source, () => false, () => false);
+            DeskGround.Stand(source, () => false, () => _inFront);
             DeskGround.Attach(Handle);
             var taskbarCreated = RegisterWindowMessage("TaskbarCreated");
             source.AddHook((nint _, int message, nint _, nint _, ref bool handled) =>
@@ -687,6 +850,7 @@ internal sealed class DeskShelfWindow : Window
     {
         _closed = true;
         _quiet?.Stop();
+        _pending.Clear();
         Forget();
         base.OnClosed(e);
         if (!ClosingByHost) _host.WindowLost(this);
@@ -705,4 +869,8 @@ internal sealed class DeskShelfWindow : Window
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int RegisterWindowMessage(string message);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetForegroundWindow(nint window);
 }

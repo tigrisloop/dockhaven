@@ -45,6 +45,16 @@ internal static class DeskGround
         if (window != 0 && progman != 0) SetWindowLongPtr(window, GwlpHwndParent, progman);
     }
 
+    /// <summary>Off the desktop, so that the window can stand above the apps for a moment without taking the desktop along.</summary>
+    internal static void Detach(nint window) => SetWindowLongPtr(window, GwlpHwndParent, 0);
+
+    /// <summary>Back: owned by the desktop again, and under every app.</summary>
+    internal static void Sink(nint window)
+    {
+        Attach(window);
+        SetWindowPos(window, HwndBottom, 0, 0, 0, 0, 0x0013 /* no size, no move, no activation */);
+    }
+
     private const int WmMouseActivate = 0x0021, WmWindowPosChanging = 0x0046, MaNoActivate = 3;
     private const int GwlExStyle = -20, GwlpHwndParent = -8;
     private const long WsExToolWindow = 0x00000080, WsExNoActivate = 0x08000000, WsExAppWindow = 0x00040000;
@@ -62,6 +72,10 @@ internal static class DeskGround
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern nint FindWindow(string className, string? windowName);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
     private static extern nint GetWindowLongPtr(nint window, int index);

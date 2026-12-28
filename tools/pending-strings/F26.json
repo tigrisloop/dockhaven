@@ -1,6 +1,7 @@
 {
   "DeskShelfSwitch": {"tr": "Masaüstünde raflar", "en": "Shelves on the desktop", "ar": "رفوف على سطح المكتب"},
   "DeskShelfSwitchHelp": {"tr": "Kısayollar ve klasör görünümleri için masaüstünde cam raflar; Küçük Dock ile de kalırlar. Hiçbir dosya taşınmaz veya silinmez ve Windows'un kendi masaüstü simgeleri kalır.", "en": "Glass shelves on the desktop for shortcuts and folder views; they stay with the compact dock too. No file is moved or deleted, and Windows' own desktop icons stay.", "ar": "رفوف زجاجية على سطح المكتب للاختصارات وعروض المجلدات، وتبقى مع الشريط المصغر أيضاً. لا يُنقل أي ملف ولا يُحذف، وتبقى أيقونات سطح مكتب Windows كما هي."},
+  "DeskShelfShortcut": {"tr": "Masaüstü raflarına geç", "en": "Go to the desktop shelves", "ar": "الانتقال إلى رفوف سطح المكتب"},
   "DeskShelfTitle": {"tr": "Masaüstü rafı", "en": "Desktop shelf", "ar": "رف سطح المكتب"},
   "DeskShelfDefaultName": {"tr": "Raf", "en": "Shelf", "ar": "رف"},
   "DeskShelfNew": {"tr": "Yeni raf", "en": "New shelf", "ar": "رف جديد"},

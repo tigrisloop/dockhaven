@@ -63,7 +63,9 @@ internal static class ShortcutActions
                 { Switch = new(Text("StandbyTitle"), s => s.StandbyHotkey, (s, on) => s with { StandbyHotkey = on }, true, "IconMoon") },
             // Picture in picture: no keys until the person records some.
             new("pip", Text("Pip_ShortcutToggle"), null, app => app.Pips.Toggle(WindowCommands.Target(app.FeatureDock?.WindowBehindKeys ?? 0))),
-            new("pipclick", Text("Pip_ShortcutClick"), null, app => app.Pips.ToggleClickThrough())
+            new("pipclick", Text("Pip_ShortcutClick"), null, app => app.Pips.ToggleClickThrough()),
+            // Desktop shelves: their windows never take the focus by a click, so this is the keyboard's way to them.
+            new("shelves", Text("DeskShelfShortcut"), null, app => app.DeskShelves?.FocusShelves()) { While = s => s.DeskShelves?.Enabled == true }
         ];
         // Ctrl+Alt+Shift+1…9: widget profiles (Ctrl+Alt alone is AltGr, which types # $ { [ on Turkish keyboards).
         for (var i = 0; i < 9; i++)

@@ -18,8 +18,36 @@ public sealed class DeskShelfWatchTests : IDisposable
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
-    private DeskShelfWatch Watch(Func<bool>? hold = null, Func<string, bool>? mayWatch = null) =>
-        new(Folder, () => _told.Release(), hold ?? (() => false), mayWatch, Quiet);
+    private DeskShelfWatch Watch(Func<bool>? hold = null, Func<string, bool>? mayWatch = null)
+    {
+        var watch = new DeskShelfWatch(Folder, () => _told.Release(), hold ?? (() => false), mayWatch, Quiet);
+        Assert.True(watch.Ready.Wait(Long));
+        return watch;
+    }
+
+    [Fact]
+    public void TheWatcherIsMadeOffTheCallingThread()
+    {
+        // Asking a slow disk must not hold the window thread.
+        using var release = new ManualResetEventSlim();
+        var made = Task.Run(() => new DeskShelfWatch(Folder, () => { }, () => false, _ => release.Wait(Long), Quiet));
+        var returned = made.Wait(TimeSpan.FromSeconds(3));
+        release.Set();
+        using var watch = made.Result;
+        Assert.True(returned);
+        Assert.True(watch.Ready.Wait(Long));
+        Assert.True(watch.Watching);
+    }
+
+    [Fact]
+    public void AWatcherThatFailsSaysSoAndStops()
+    {
+        using var watch = Watch();
+        watch.Fail();
+        Assert.True(watch.Failed);
+        Assert.False(watch.Watching);
+        Assert.True(_told.Wait(Long));
+    }
 
     private void Write(string name) => File.WriteAllText(Path.Combine(Folder, name), "x");
 

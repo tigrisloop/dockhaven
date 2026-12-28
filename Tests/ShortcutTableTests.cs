@@ -44,7 +44,7 @@ public class ShortcutTableTests
     public void EveryRowOfTheTicketIsThere()
     {
         string[] ids = ["quicksearch", "overview", "launcher", "notifications", "controlcenter", "dockkeys", "screentext", "colorpicker", "quiet", "standby",
-            "pip", "pipclick", "showdesktop", "desktops", "quicknote", "lock", "start", "alttab", "shortcutsheet", "mars", "marscopy", "marsreplace", "marsfollowup", "marstranslate", "marsread",
+            "pip", "pipclick", "shelves", "showdesktop", "desktops", "quicknote", "lock", "start", "alttab", "shortcutsheet", "mars", "marscopy", "marsreplace", "marsfollowup", "marstranslate", "marsread",
             .. Enumerable.Range(1, 9).Select(i => "profile" + i),
             .. new[] { "LeftHalf", "RightHalf", "FirstThird", "MiddleThird", "LastThird", "Centre", "AlmostMaximize", "NextDisplay", "Restore",
                 "MaximizeAll", "MinimizeOthers" }.Select(command => "window" + command)];

@@ -35,8 +35,80 @@ public sealed class DeskShelfHostTests : IDisposable
         AskTransfer = (move, files, folder) => { _asked.Add((move, files, folder)); return _yes; },
         Transfer = (files, folder, move) => { _done.Add((move, files, folder)); return Task.FromResult(_transfers); },
         AskRemove = _ => _yes,
-        Tell = (_, text) => _told.Add(text)
+        Tell = (_, text) => _told.Add(text),
+        IsThere = folder => Task.FromResult(Directory.Exists(folder))
     };
+
+    [Fact]
+    public void DraggingOverAShelfAsksTheDiskNothing()
+    {
+        var (host, shelf) = Started();
+        var file = File_("a.txt");
+        var asked = 0;
+        host.IsFolder = path => { asked++; return Directory.Exists(path); };
+        var all = DragDropEffects.All | DragDropEffects.Link;
+        Assert.Equal(DragDropEffects.Link, host.DragOver(shelf, [file], null, DragDropKeyStates.None, all));
+        Assert.Equal(DragDropEffects.Copy, host.DragOver(shelf, [file], Folder, DragDropKeyStates.None, all));
+        Assert.Equal(0, asked);
+        // The drop itself may: a folder keeps its whole name.
+        host.Drop(shelf, [Directory.CreateDirectory(Path.Combine(_root, "v1.2")).FullName], null, DragDropKeyStates.None, all);
+        Assert.Equal("v1.2", Assert.Single(shelf.Links).Name);
+        Assert.NotEqual(0, asked);
+        host.Dispose();
+    }
+
+    [Fact]
+    public async Task ADropWaitsForASlowFolderWithoutHoldingTheWindow()
+    {
+        var (host, shelf) = Started();
+        var there = new TaskCompletionSource<bool>();
+        var asked = new TaskCompletionSource();
+        host.IsThere = _ => there.Task;
+        host.AskTransfer = (_, _, _) => { asked.TrySetResult(); return false; };
+        host.Drop(shelf, [File_("a.txt")], Folder, DragDropKeyStates.ControlKey, DragDropEffects.All);
+        RunLater(); // returns although the folder has not answered
+        Assert.False(asked.Task.IsCompleted);
+        there.SetResult(true);
+        await asked.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        host.Dispose();
+    }
+
+    [Fact]
+    public void ShelvesSwitchedOffWhileAFolderIsSlowToAnswerAskNothing()
+    {
+        var (host, shelf) = Started();
+        var there = new TaskCompletionSource<bool>();
+        host.IsThere = _ => there.Task;
+        host.Drop(shelf, [File_("a.txt")], Folder, DragDropKeyStates.ControlKey, DragDropEffects.All);
+        // Without a context the answer is handled at once, on this thread.
+        var context = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(null);
+        try
+        {
+            RunLater();
+            host.Apply(new DeskShelvesSettings());
+            there.SetResult(true);
+        }
+        finally { SynchronizationContext.SetSynchronizationContext(context); }
+        Assert.Empty(_asked);
+        host.Dispose();
+    }
+
+    [Fact]
+    public void ASaveThatFailedIsNotForgotten()
+    {
+        var (host, shelf) = Started();
+        host.Flush();
+        host.Rename(shelf, "Work");
+        // Something holds the file the store writes first.
+        Directory.CreateDirectory(Layout + ".tmp");
+        host.Flush();
+        Assert.NotEqual("Work", Assert.Single(DeskShelfStore.Load(Layout).Shelves).Name);
+        Directory.Delete(Layout + ".tmp");
+        host.Flush();
+        Assert.Equal("Work", Assert.Single(DeskShelfStore.Load(Layout).Shelves).Name);
+        host.Dispose();
+    }
 
     private (DeskShelfHost Host, Shelf Shelf) Started()
     {
