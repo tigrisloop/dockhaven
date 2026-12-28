@@ -68,7 +68,6 @@ internal sealed class CaptureEditorWindow : Window
         }
         catch (Exception ex) when (ex is ExternalException or InvalidOperationException or ArgumentException or OutOfMemoryException)
         {
-            AppLog.Write($"Capture: {ex.GetType().Name}");
             Ui.ShowHud("IconCamera", UiText.Get("CaptureFailed"));
         }
     }
@@ -389,7 +388,6 @@ internal sealed class CaptureEditorWindow : Window
         try { _saved = CaptureFile.Save(picture, _to.Folder(), _saved, DateTime.Now); }
         catch (Exception ex) when (CaptureFile.Failed(ex))
         {
-            AppLog.Write($"Capture: {ex.GetType().Name}"); // no message: it names the file
             Say(UiText.Get(failed));
             return;
         }

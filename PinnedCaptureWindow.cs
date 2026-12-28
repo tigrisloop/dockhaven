@@ -173,7 +173,6 @@ internal sealed class PinnedCaptureWindow : Window
         }
         catch (Exception ex) when (CaptureFile.Failed(ex))
         {
-            AppLog.Write($"Capture: {ex.GetType().Name}"); // no message: it names the file
             Say(UiText.Get(failed));
         }
     }
