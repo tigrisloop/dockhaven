@@ -32,6 +32,7 @@ public partial class MainWindow
     private void SessionPause_Changed() => Dispatcher.BeginInvoke(() =>
     {
         if (_source is null) return;
+        if (SessionPause.Paused) _numberKeys?.Reset(); // a lock takes the release of a held digit
         ApplyDockEffects();
         if (_dockGlassHooked) RefreshDockGlass();
         // A window that closed meanwhile was not looked at (DockAutoHideController.QueueCheck), and it sends nothing more.

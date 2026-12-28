@@ -301,8 +301,7 @@ public partial class MainWindow
     private bool TryOpenShortcut(DockApp app, FrameworkElement? anchor)
     {
         if (app.IsLayoutItem) return true; // a spacer or separator: nothing to open
-        if (!app.IsCustomShortcut || app.ExecutablePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
-            || InstalledApp.IsShellTarget(app.ExecutablePath)) return false;
+        if (!DockNumberKeys.OnlyOpens(app)) return false;
         // A group is not something Windows can open: only its card (never the shell) handles its click.
         if (Groups.IsGroupTarget(app.ExecutablePath)) { if (anchor is not null) ToggleGroupCard(app, anchor); }
         else if (Workspaces.IdOf(app.ExecutablePath) is { } workspace) RunWorkspace(workspace, openAgain: false);

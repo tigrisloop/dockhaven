@@ -51,6 +51,12 @@ public partial class SettingsWindow
     private static string AppName(string key, string? title = null) =>
         InstalledApp.IsShellTarget(key) ? title ?? key[InstalledApp.ShellPrefix.Length..] : Path.GetFileNameWithoutExtension(key);
 
+    /// <summary>The name an app is listed and read out under: with where it is when another app of the list has the same one.</summary>
+    private static string Listed(string key, string name, IEnumerable<(string Key, string Name)> all) =>
+        all.Any(other => !other.Key.Equals(key, StringComparison.OrdinalIgnoreCase) && other.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase))
+            ? $"{name} ({(InstalledApp.IsShellTarget(key) ? key[InstalledApp.ShellPrefix.Length..] : Path.GetDirectoryName(key))})"
+            : name;
+
     /// <summary>Where a window of the app is now, as parts of its display's work area; the one in front goes first.</summary>
     private static (AppWindowPosition, string Display)? PlaceNow(IReadOnlyList<Models.TrackedWindow> windows, string key, nint front)
     {
@@ -74,7 +80,12 @@ public partial class SettingsWindow
         Func<string, (AppWindowPosition, string Display)?> here, Func<string, LookRefusal?> refusal)
     {
         var refreshing = false;
-        var lines = new Dictionary<string, Action>(StringComparer.OrdinalIgnoreCase);
+        var lines = new Dictionary<string, (string Name, Action Show)>(StringComparer.OrdinalIgnoreCase);
+        IEnumerable<(string Key, string Name)> All() => lines.Select(line => (line.Key, line.Value.Name)).Concat(open());
+        void ShowAll()
+        {
+            foreach (var line in lines.Values.ToArray()) line.Show();
+        }
         var list = new StackPanel();
         var none = Note("WindowRules_None");
 
@@ -85,8 +96,9 @@ public partial class SettingsWindow
         void Offer()
         {
             add.Items.Clear();
-            foreach (var (key, name) in open().Where(app => !lines.ContainsKey(app.Key)))
-                add.Items.Add(new ComboBoxItem { Content = name, Tag = key, ToolTip = key });
+            var all = All().ToList();
+            foreach (var app in open().Where(app => !lines.ContainsKey(app.Key)))
+                add.Items.Add(new ComboBoxItem { Content = Listed(app.Key, app.Name, all), Tag = app, ToolTip = app.Key });
         }
         add.DropDownOpened += (_, _) => Offer();
         // A button, not the choice itself: the arrow keys change the choice of a closed list.
@@ -94,8 +106,9 @@ public partial class SettingsWindow
         add.SelectionChanged += (_, _) => addNow.IsEnabled = add.SelectedItem is not null;
         addNow.Click += (_, _) =>
         {
-            if (add.SelectedItem is not ComboBoxItem { Tag: string key, Content: string name }) return;
+            if (add.SelectedItem is not ComboBoxItem { Tag: ValueTuple<string, string> (var key, var name) }) return;
             Line(key, name);
+            ShowAll(); // a line of the same name gets its longer one
             Offer();
         };
 
@@ -103,12 +116,17 @@ public partial class SettingsWindow
         {
             if (lines.ContainsKey(key)) return;
             AppWindowRule Rule() => rules().TryGetValue(key, out var saved) ? saved : new();
-            string Named(string textKey) => UiText.Get(textKey) + ", " + name;
+            var named = new List<(DependencyObject Control, string TextKey)>();
+            T Named<T>(T control, string textKey) where T : DependencyObject
+            {
+                named.Add((control, textKey));
+                return control;
+            }
             var line = new StackPanel();
             var card = new Border { Child = line };
             card.SetResourceReference(StyleProperty, "SettingsRow");
 
-            var title = new TextBlock { Text = name, ToolTip = key, TextTrimming = TextTrimming.CharacterEllipsis };
+            var title = new TextBlock { ToolTip = key, TextWrapping = TextWrapping.Wrap };
             title.SetResourceReference(StyleProperty, "SettingsRowLabel");
             AutomationProperties.SetHeadingLevel(title, AutomationHeadingLevel.Level3);
             var remove = Button("WindowRules_Remove");
@@ -118,9 +136,8 @@ public partial class SettingsWindow
             line.Children.Add(other);
 
             var opacity = new ComboBox { MinWidth = 90, Margin = new Thickness(8, 0, 16, 0), VerticalAlignment = VerticalAlignment.Center };
-            AutomationProperties.SetName(opacity, Named("WindowRules_Opacity"));
-            var onTop = new CheckBox { Content = UiText.Get("AlwaysOnTop"), VerticalAlignment = VerticalAlignment.Center };
-            AutomationProperties.SetName(onTop, Named("AlwaysOnTop"));
+            Named(opacity, "WindowRules_Opacity");
+            var onTop = Named(new CheckBox { Content = UiText.Get("AlwaysOnTop"), VerticalAlignment = VerticalAlignment.Center }, "AlwaysOnTop");
             var label = new TextBlock { Text = UiText.Get("WindowRules_Opacity"), VerticalAlignment = VerticalAlignment.Center };
             line.Children.Add(new WrapPanel { Margin = new Thickness(0, 8, 0, 0), Children = { label, opacity, onTop } });
 
@@ -140,6 +157,9 @@ public partial class SettingsWindow
                 var was = refreshing;
                 refreshing = true;
                 var rule = Rule();
+                var shown = Listed(key, name, All());
+                title.Text = shown;
+                foreach (var (control, textKey) in named) AutomationProperties.SetName(control, UiText.Get(textKey) + ", " + shown);
                 var value = rule.Opacity == 0 ? 100 : rule.Opacity;
                 if (!opacity.Items.Cast<ComboBoxItem>().Any(item => (int)item.Tag == value))
                 {
@@ -168,6 +188,7 @@ public partial class SettingsWindow
                     LookRefusal.OwnDrawing => "WindowRules_RefusedDrawing",
                     LookRefusal.Layered => "WindowRules_RefusedLayered",
                     LookRefusal.Administrator => "WindowRules_RefusedAdmin",
+                    LookRefusal.Place => "WindowRules_RefusedPlace",
                     _ => "WindowRules_Refused"
                 });
                 refused.Visibility = why is null ? Visibility.Collapsed : Visibility.Visible;
@@ -181,9 +202,7 @@ public partial class SettingsWindow
             }
             Button Button(string textKey)
             {
-                var button = new Button { Content = UiText.Get(textKey), Margin = new Thickness(0, 6, 8, 0) };
-                AutomationProperties.SetName(button, Named(textKey));
-                return button;
+                return Named(new Button { Content = UiText.Get(textKey), Margin = new Thickness(0, 6, 8, 0) }, textKey);
             }
             opacity.SelectionChanged += (_, _) =>
             {
@@ -212,7 +231,7 @@ public partial class SettingsWindow
                 add.Focus();
             };
 
-            lines[key] = Show;
+            lines[key] = (name, Show);
             list.Children.Add(card);
             none.Visibility = Visibility.Collapsed;
             Show();
@@ -224,7 +243,7 @@ public partial class SettingsWindow
             var names = open();
             foreach (var key in rules().Keys.Order(StringComparer.OrdinalIgnoreCase))
                 Line(key, AppName(key, names.FirstOrDefault(app => app.Key.Equals(key, StringComparison.OrdinalIgnoreCase)).Name));
-            foreach (var show in lines.Values.ToArray()) show();
+            ShowAll();
             Offer();
             refreshing = false;
         }

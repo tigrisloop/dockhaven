@@ -94,6 +94,11 @@ internal sealed class Settings : Window
             value => SaveStart(start.Current with { ShowRecentStartApps = value })));
         _form.Children.Add(Check(T("Live glass", "زجاج شفاف حي"), Prefs.Glass, v => _app.Change(() => Prefs.Glass = v)));
         _form.Children.Add(Check(T("Genie animation", "حركة جيني"), Prefs.Genie, v => _app.Change(() => Prefs.Genie = v)));
+        // The compact dock has Quick Search and keeps its recent searches too.
+        _form.Children.Add(new TextBlock { Text = UiText.Get("SetPage_QuickSearchShelf"), FontWeight = FontWeights.SemiBold, Margin = new(0, 15, 0, 5) });
+        SettingsWindow.QuickSearchShelfControls(_form, start.Current.QuickSearchShelf?.KeepHistory == true, QuickSearchHistory.Shared,
+            on => SaveStart(start.Current with { QuickSearchShelf = (start.Current.QuickSearchShelf ?? new()) with { KeepHistory = on } }),
+            cleared => Widgets.Ui.ShowHud("IconTrash", UiText.Get(cleared ? "QuickSearchShelfCleared" : "QuickSearchShelfClearFailed")));
         _form.Children.Add(new TextBlock { Text = T("Dock effects", "مؤثرات الشريط"), FontWeight = FontWeights.SemiBold, Margin = new(0, 15, 0, 5) });
         string[] translated = [UiText.Get("DockEffectOff"), .. EffectsLayer.Kinds.Select(kind =>
             UiText.Get("DockEffect" + char.ToUpperInvariant(kind[0]) + kind[1..]))];
@@ -104,13 +109,12 @@ internal sealed class Settings : Window
             HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 18, 0, 0) });
     }
 
-    private void SaveStart(Models.DockSettings settings)
+    private bool SaveStart(Models.DockSettings settings)
     {
-        if (_app.FeaturePreferences.Save(settings) is { } error)
-        {
-            MessageBox.Show(this, UiText.LocalizeError(error), Title);
-            Build();
-        }
+        if (_app.FeaturePreferences.Save(settings) is not { } error) return true;
+        MessageBox.Show(this, UiText.LocalizeError(error), Title);
+        Build();
+        return false;
     }
 
     private void AddStartup()

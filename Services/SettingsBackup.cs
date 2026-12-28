@@ -118,7 +118,7 @@ internal static class SettingsBackup
     }
 
     /// <summary>Features that listen to the keyboard or the mouse: a restore switches none of them on, this PC's own record stays.</summary>
-    private static readonly string[] HooksInput = ["QuickLook", "MouseTools", "Snippets", "ShortcutSheet"];
+    private static readonly string[] HooksInput = ["QuickLook", "MouseTools", "Snippets", "ShortcutSheet", "NumberKeys"];
 
     /// <summary>A file someone else made must not switch on the MCP server (and its "allow" tools), point Ask AI or Mars at a provider or another address, start the mouse listening that moves windows, choose a recordings folder or calendar link, or switch on what hooks the keyboard or the mouse: those stay as set on this PC.</summary>
     private static byte[] WithoutOutsideAccess(byte[] bytes)
@@ -146,6 +146,7 @@ internal static class SettingsBackup
                 if (key.Equals("MemoFolder", StringComparison.OrdinalIgnoreCase) || key.Equals("CalendarFeedUrl", StringComparison.OrdinalIgnoreCase)
                     || key.Equals("HolidayCountry", StringComparison.OrdinalIgnoreCase)) obj[key] = null; // a country makes the dock ask a server
                 else if (key.Equals("OwnIndex", StringComparison.OrdinalIgnoreCase)) obj.Remove(key); // it reads every file name of this PC
+                else if (key.Equals("KeepHistory", StringComparison.OrdinalIgnoreCase)) obj.Remove(key); // it writes down what is searched
                 else if (obj[key] is { } child) NoChosenPlaces(child);
             }
         }

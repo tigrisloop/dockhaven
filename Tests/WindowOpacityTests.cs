@@ -62,6 +62,27 @@ public sealed class AppWindowRuleTests
     }
 
     [Fact]
+    public void ADisplayThatIsNullInAFileIsNoDisplay() =>
+        Assert.Equal("", Parsed("""{ "Display": null, "Position": { "X": 0, "Y": 0, "Width": 1, "Height": 1 } }""").Display);
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnInstalledWebAppsRuleGoesBeforeItsBrowsers(bool browserFirst)
+    {
+        const string browser = @"c:\apps\msedge.exe", id = "web.example-1234_abc!App";
+        var app = InstalledApp.ShellPrefix + id;
+        var rules = new Dictionary<string, AppWindowRule>(StringComparer.OrdinalIgnoreCase);
+        foreach (var key in browserFirst ? new[] { browser, app } : [app, browser]) rules[key] = new() { OnTop = true };
+        var window = new TrackedWindow(1, "Web", browser, AppId: id);
+
+        Assert.Equal(app, AppRules.FindKey(rules, window));
+        Assert.Equal(browser, AppRules.FindKey(rules, window with { AppId = "Microsoft.Edge" }));
+        rules.Remove(app);
+        Assert.Equal(browser, AppRules.FindKey(rules, window));
+    }
+
+    [Fact]
     public void APositionIsKeptAsPartsOfTheWorkArea()
     {
         var work = new System.Windows.Int32Rect(1920, 40, 2000, 1000);
@@ -81,6 +102,17 @@ internal sealed class FakeLooks : IWindowLooks
         internal WindowTraits Traits;
         internal bool Layered, OwnDrawing, Topmost, Refuses;
         internal byte Alpha = 255;
+        /// <summary>Windows takes the request for on top; the program does not do it.</summary>
+        internal bool KeepsOrder;
+        /// <summary>The request waits in the program's queue until <see cref="Arrive"/>.</summary>
+        internal bool Busy;
+        internal readonly List<bool> Queued = [];
+        internal void Arrive()
+        {
+            foreach (var on in Queued) Topmost = on;
+            Queued.Clear();
+            Busy = false;
+        }
     }
 
     internal readonly Dictionary<nint, Window> All = new() { [1] = new(), [2] = new() };
@@ -96,7 +128,12 @@ internal sealed class FakeLooks : IWindowLooks
     public bool Topmost(nint window) => All[window].Topmost;
     public bool SetAlpha(nint window, byte alpha) => Change(window, w => (w.Layered, w.Alpha) = (true, alpha));
     public bool Opaque(nint window) => Change(window, w => (w.Layered, w.Alpha) = (false, 255));
-    public bool SetTopmost(nint window, bool on) => Change(window, w => w.Topmost = on);
+    public bool SetTopmost(nint window, bool on) => Change(window, w =>
+    {
+        if (w.KeepsOrder) return;
+        if (w.Busy) w.Queued.Add(on);
+        else w.Topmost = on;
+    });
 
     private bool Change(nint window, Action<Window> change)
     {
@@ -106,6 +143,26 @@ internal sealed class FakeLooks : IWindowLooks
         change(All[window]);
         return true;
     }
+}
+
+/// <summary>The one short look, run when the test says so.</summary>
+internal sealed class FakeLater
+{
+    internal readonly List<Action> Due = [];
+    internal IDisposable After(TimeSpan time, Action then)
+    {
+        Due.Add(then);
+        return new Stop(() => Due.Remove(then));
+    }
+
+    internal void Run()
+    {
+        var due = Due.ToArray();
+        Due.Clear();
+        foreach (var then in due) then();
+    }
+
+    private sealed class Stop(Action stop) : IDisposable { public void Dispose() => stop(); }
 }
 
 public sealed class WindowOpacityTests : IDisposable
@@ -119,7 +176,8 @@ public sealed class WindowOpacityTests : IDisposable
     public WindowOpacityTests() => Directory.CreateDirectory(_folder);
     public void Dispose() => Directory.Delete(_folder, true);
 
-    private WindowOpacity Looks() => new(_windows, Journal);
+    private readonly FakeLater _later = new();
+    private WindowOpacity Looks() => new(_windows, Journal, _later.After);
     private static Dictionary<string, AppWindowRule> Rules(AppWindowRule rule) => new(StringComparer.OrdinalIgnoreCase) { [App] = rule };
     private static readonly Dictionary<string, AppWindowRule> None = [];
 
@@ -155,6 +213,7 @@ public sealed class WindowOpacityTests : IDisposable
         looks.Sync(Rules(new() { Opacity = 50, OnTop = true }), Open);
         looks.Sync(None, Open);
         Assert.Equal((false, (byte)255, false), (_windows[1].Layered, _windows[1].Alpha, _windows[1].Topmost));
+        _later.Run(); // on top was only asked for
         Assert.False(File.Exists(Journal));
     }
 
@@ -286,6 +345,8 @@ public sealed class WindowOpacityTests : IDisposable
         looks.Sync(Rules(new() { Opacity = 50, OnTop = true }), Open);
         looks.PutBackAll();
         Assert.Equal((false, false), (_windows[1].Layered, _windows[1].Topmost));
+        // Leaving the top was only asked for, and nothing waits at exit: that line goes at the next start.
+        Looks().PutBackAll();
         Assert.False(File.Exists(Journal));
     }
 
@@ -296,6 +357,7 @@ public sealed class WindowOpacityTests : IDisposable
         var next = Looks();
         next.PutBackAll();
         Assert.Equal((false, false), (_windows[1].Layered, _windows[1].Topmost));
+        _later.Run();
         Assert.False(File.Exists(Journal));
     }
 
@@ -330,6 +392,103 @@ public sealed class WindowOpacityTests : IDisposable
         Assert.Equal(0, _windows.Changes);
     }
 
+    // ---- a request for on top is only posted (review finding 1) ----
+
+    [Fact]
+    public void AnAppThatDoesNotGoOnTopIsNotedAfterOneLook()
+    {
+        _windows[1].KeepsOrder = true;
+        var looks = Looks();
+        looks.Sync(Rules(new() { OnTop = true }), Open);
+        Assert.Null(looks.Refusal(App)); // it may only be busy
+        _later.Run();
+        Assert.Equal(LookRefusal.Refused, looks.Refusal(App));
+        Assert.Empty(_later.Due); // one look, no timer that stays
+    }
+
+    [Fact]
+    public void AnAppThatGoesOnTopALittleLaterIsNotNoted()
+    {
+        _windows[1].Busy = true;
+        var looks = Looks();
+        looks.Sync(Rules(new() { OnTop = true }), Open);
+        _windows[1].Arrive();
+        _later.Run();
+        Assert.Null(looks.Refusal(App));
+    }
+
+    [Fact]
+    public void AWindowThatDoesNotLeaveTheTopStaysInTheJournal()
+    {
+        var looks = Looks();
+        looks.Sync(Rules(new() { Opacity = 50, OnTop = true }), Open);
+        _windows[1].KeepsOrder = true;
+        looks.Sync(None, Open);
+        _later.Run();
+        Assert.True(File.Exists(Journal));
+        looks.PutBackAll(); // exit
+        Assert.True(File.Exists(Journal));
+
+        _windows[1].KeepsOrder = false;
+        Looks().PutBackAll(); // the next start
+        _later.Run();
+        Assert.False(_windows[1].Topmost);
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Fact]
+    public void AWindowThatLeavesTheTopALittleLaterIsForgottenThen()
+    {
+        var looks = Looks();
+        looks.Sync(Rules(new() { OnTop = true }), Open);
+        _windows[1].Busy = true;
+        looks.Sync(None, Open);
+        Assert.True(File.Exists(Journal));
+        _windows[1].Arrive();
+        _later.Run();
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ARuleSetAgainWhileTheWindowIsBusyStillHolds(bool afterACrash)
+    {
+        var looks = Looks();
+        var rules = Rules(new() { OnTop = true });
+        looks.Sync(rules, Open);
+        _windows[1].Busy = true;
+        if (afterACrash) (looks = Looks()).PutBackAll(); // the next start takes it back and then reads the rules
+        else looks.Sync(None, Open);
+        looks.Sync(rules, Open);
+        _windows[1].Arrive();
+        _later.Run();
+        Assert.True(_windows[1].Topmost);
+        looks.PutBackAll();
+        Assert.False(_windows[1].Topmost);
+    }
+
+    // ---- finding 4 ----
+
+    [Fact]
+    public void ARuleClearedWhileAnEffectHidesTheWindowIsNotGivenAfterwards()
+    {
+        var animating = (HashSet<nint>)typeof(GenieAnimator).GetField("Hiding",
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetValue(null)!;
+        const int window = 990_002; // a handle no other test hides
+        _windows.All[window] = new();
+        var looks = Looks();
+        animating.Add(window);
+        try
+        {
+            looks.Sync(Rules(new() { Opacity = 50 }), [new(window, "A", App)]);
+            looks.Sync(None, [new(window, "A", App)]);
+        }
+        finally { animating.Remove(window); }
+        looks.Again(window);
+        Assert.Equal(0, _windows.Changes);
+    }
+
     [Fact]
     public void TheOpacityDockhavenGaveIsKnown()
     {
@@ -349,6 +508,8 @@ public sealed class WindowStartPlaceTests : IDisposable
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "dh-start-" + Guid.NewGuid().ToString("N"));
     private readonly WindowMoverTests.FakeWindows _windows = new();
     private readonly FakeLooks _fakeLooks = new();
+    private readonly FakeLater _later = new();
+    private WindowOpacity? _looks;
     private static readonly Display[] Screen = [new(999, "B", new(0, 0, 1000, 800), true)];
     private static readonly TrackedWindow[] Here = [new(1, "Placed", App)], Gone = [];
     private static readonly AppWindowPosition LeftHalf = new(0, 0, 0.5, 1);
@@ -359,7 +520,8 @@ public sealed class WindowStartPlaceTests : IDisposable
 
     private WindowPlacement Placement(App app, Display[]? displays = null, List<nint>? applied = null) => new(app,
         new WindowMover(_windows, Path.Combine(_folder, "places.txt")), displays,
-        (window, _, _) => applied?.Add(window), new WindowOpacity(_fakeLooks, Path.Combine(_folder, "looks.txt")));
+        (window, _, _) => applied?.Add(window), _looks = new WindowOpacity(_fakeLooks, Path.Combine(_folder, "looks.txt"), _later.After),
+        _later.After);
 
     private static void WithRule(AppWindowRule rule, Action<App> test) => Sta.Run(() =>
     {
@@ -383,15 +545,125 @@ public sealed class WindowStartPlaceTests : IDisposable
     });
 
     [Fact]
-    public void WhatIsOpenWhenTheDockStartsGetsItsRulesToo() => WithRule(new() { Display = "B", Opacity = 60 }, app =>
+    public void WhatIsOpenWhenTheDockStartsGetsItsLookAndStaysWhereItIs() => WithRule(new() { Position = LeftHalf, Opacity = 60 }, app =>
+    {
+        var placement = Placement(app);
+        placement.TrackWindows(Here); // the tracker tells of them before the displays are read
+        Assert.False(_fakeLooks[1].Layered);
+        placement.Start(Screen, Here);
+        Assert.True(_fakeLooks[1].Layered);
+        placement.TrackWindows(Gone); // another virtual desktop, and back
+        placement.TrackWindows(Here);
+        Assert.Equal(Start, _windows[1].Bounds);
+    });
+
+    [Fact]
+    public void WhatIsOpenOnAnotherDesktopWhenTheDockStartsStaysToo() => WithRule(new() { Position = LeftHalf }, app =>
+    {
+        var placement = Placement(app);
+        placement.Start(Screen, Gone, [1]);
+        placement.TrackWindows(Here);
+        Assert.Equal(Start, _windows[1].Bounds);
+    });
+
+    [Fact]
+    public void ADisplayRuleDoesNotMoveWhatIsOpenWhenTheDockStarts() => WithRule(new() { Display = "B", Maximize = true }, app =>
     {
         var applied = new List<nint>();
         var placement = Placement(app, applied: applied);
-        placement.TrackWindows(Here); // the tracker tells of them before the displays are read
-        Assert.Empty(applied);
         placement.Start(Screen, Here);
-        Assert.Equal([1], applied);
-        Assert.True(_fakeLooks[1].Layered);
+        Assert.Empty(applied);
+        placement.TrackWindows([Here[0], new(2, "Placed", App)]); // one that opens now
+        Assert.Equal([2], applied);
+    });
+
+    [Fact]
+    public void ARuleForADisplayThatIsAwayUsesTheOneTheWindowOpensOn() => WithRule(new() { Display = "gone", Position = LeftHalf }, app =>
+    {
+        Placement(app, Screen).TrackWindows(Here);
+        Assert.Equal(Placed, _windows[1].Bounds);
+    });
+
+    [Fact]
+    public void AClearedPlaceGoesBackWhenTheWindowComesOutOfTheTray() => WithRule(new() { Position = LeftHalf }, app =>
+    {
+        var placement = Placement(app, Screen);
+        placement.TrackWindows(Here);
+        _windows[1].Traits = WindowTraits.Hidden;
+        placement.TrackWindows(Gone);
+        app.Prefs.WindowRules.Remove(App);
+        placement.NotifyRulesChanged();
+        Assert.Equal(Placed, _windows[1].Bounds);
+
+        _windows[1].Traits = WindowTraits.None;
+        placement.TrackWindows(Here);
+        Assert.Equal(Start, _windows[1].Bounds);
+    });
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AWindowThatDoesNotAnswerYetKeepsItsTurn(bool byTheShortLook) => WithRule(new() { Position = LeftHalf }, app =>
+    {
+        _windows[1].AnswersAfter = 1000;
+        var placement = Placement(app, Screen);
+        placement.TrackWindows(Here);
+        Assert.Equal(Start, _windows[1].Bounds);
+        Assert.Null(_looks!.Refusal(App));
+
+        _windows[1].AnswersAfter = 0;
+        if (byTheShortLook) _later.Run();
+        else placement.TrackWindows(Here);
+        Assert.Equal(Placed, _windows[1].Bounds);
+        Assert.Null(_looks.Refusal(App));
+    });
+
+    [Fact]
+    public void AWindowThatNeverAnswersIsGivenUpAndNoted() => WithRule(new() { Position = LeftHalf }, app =>
+    {
+        _windows[1].AnswersAfter = 1000;
+        var placement = Placement(app, Screen);
+        placement.TrackWindows(Here);
+        for (var change = 0; change < 5; change++) placement.TrackWindows(Here);
+        Assert.Equal(LookRefusal.Place, _looks!.Refusal(App));
+        _windows[1].AnswersAfter = 0;
+        placement.TrackWindows(Here);
+        Assert.Equal(Start, _windows[1].Bounds); // too late to move it under the person's hands
+    });
+
+    [Fact]
+    public void AWindowThatRejectsTheMoveHasItsNote() => WithRule(new() { Position = LeftHalf }, app =>
+    {
+        _windows[1].Refuses = true;
+        Placement(app, Screen).TrackWindows(Here);
+        Assert.Null(_looks!.Refusal(App)); // it may only be slow
+        _later.Run();
+        Assert.Equal(LookRefusal.Place, _looks.Refusal(App));
+        Assert.Empty(_later.Due);
+    });
+
+    [Fact]
+    public void AMoveTriedByTheShortLookIsNotJudgedAtOnce() => WithRule(new() { Position = LeftHalf }, app =>
+    {
+        _windows[1].AnswersAfter = 1000;
+        Placement(app, Screen).TrackWindows(Here);
+        _windows[1].AnswersAfter = 0;
+        _windows[1].Refuses = true; // for now
+        _later.Run();
+        Assert.Null(_looks!.Refusal(App));
+        _windows[1].Bounds = Placed;
+        _later.Run();
+        Assert.Null(_looks.Refusal(App));
+    });
+
+    [Fact]
+    public void AWindowThatMovesALittleLaterHasNoNote() => WithRule(new() { Position = LeftHalf }, app =>
+    {
+        _windows[1].Refuses = true;
+        Placement(app, Screen).TrackWindows(Here);
+        _windows[1].Bounds = Placed; // the program got to it
+        _later.Run();
+        Assert.Null(_looks!.Refusal(App));
     });
 
     [Fact]
@@ -479,6 +751,20 @@ public sealed class NativeLooksTests
             ready.Wait();
         }
 
+        /// <summary>The window stays on top from now on, whatever is asked of it.</summary>
+        internal void KeepOnTop() => _dispatcher.Invoke(() =>
+        {
+            HwndSource.FromHwnd(Handle)!.AddHook(Refuse);
+            SetWindowPos(Handle, -2, 0, 0, 0, 0, 0x13 /* no size, no move, no activate */); // once now, so it is compiled when asked
+        });
+
+        private static nint Refuse(nint window, int message, nint w, nint l, ref bool handled)
+        {
+            // WM_WINDOWPOSCHANGING: the window it is to go after is the second handle. -1 is "on top".
+            if (message == 0x46) Marshal.WriteIntPtr(l, IntPtr.Size, -1);
+            return 0;
+        }
+
         /// <summary>Waits until the window has taken what was posted to it.</summary>
         internal void Settle() => _dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
 
@@ -540,6 +826,79 @@ public sealed class NativeLooksTests
         Assert.False(looks.SetAlpha(window.Handle, 120));
         Assert.False(looks.Layered(window.Handle));
     }
+
+    [Fact]
+    public void RecoveryKeepsTheLineOfAWindowThatDoesNotLeaveTheTop()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "dh-looks-recovery-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            using var window = new OwnThreadWindow(wpf: true);
+            var looks = new NativeLooks();
+            Assert.True(looks.SetTopmost(window.Handle, true));
+            window.Settle();
+            window.KeepOnTop();
+            var journal = Path.Combine(folder, WindowOpacity.JournalName);
+            var line = $"{window.Handle} {looks.Identify(window.Handle)!.Value.Started} 2";
+            File.WriteAllLines(journal, [line]);
+
+            Recovery(folder).Invoke(null, [journal]);
+            window.Settle();
+
+            Assert.True(looks.Topmost(window.Handle));
+            Assert.Equal([line], File.ReadAllLines(journal));
+        }
+        finally { Directory.Delete(folder, true); }
+    }
+
+    /// <summary>The minimize effect runs, the dock is killed, Recovery is used, the dock starts again.</summary>
+    [Fact]
+    public void AfterRecoveryTheNextStartDoesNotPutTheSeeThroughSettingBack() => Sta.Run(() =>
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "dh-looks-recovery-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        using var window = new OwnThreadWindow();
+        using var genie = new GenieAnimator { OwnAlpha = _ => 102 };
+        object?[] arguments = [window.Handle, 0];
+        try
+        {
+            var journal = Path.Combine(folder, WindowOpacity.JournalName);
+            var dock = new WindowOpacity(new NotOurs(new NativeLooks()), journal);
+            dock.Sync(new Dictionary<string, AppWindowRule> { ["a.exe"] = new() { Opacity = 40 } }, [new(window.Handle, "A", "a.exe")]);
+            Assert.True((bool)typeof(GenieAnimator).GetMethod("TryHide", hidden)!.Invoke(genie, arguments)!);
+
+            Recovery(folder).Invoke(null, [journal]); // the dock is gone, its journal of the effect stays
+            GenieRecovery.RecoverAfterCrash();
+
+            Assert.False(new NativeLooks().Layered(window.Handle)); // layered without a setting, it could not be seen at all
+        }
+        finally
+        {
+            typeof(GenieAnimator).GetMethod("Reveal", hidden)!.Invoke(genie, arguments); // takes it off the list of hidden windows
+            Directory.Delete(folder, true);
+        }
+    });
+
+    /// <summary>The next start with the Genie journal alone: the window can be seen, and the look journal takes the rest back.</summary>
+    [Fact]
+    public void TheNextStartShowsASeeThroughWindowTheEffectHadHidden() => Sta.Run(() =>
+    {
+        const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        using var window = new OwnThreadWindow();
+        using var genie = new GenieAnimator { OwnAlpha = _ => 102 };
+        object?[] arguments = [window.Handle, 0];
+        var looks = new NativeLooks();
+        Assert.True(looks.SetAlpha(window.Handle, 102));
+        try
+        {
+            Assert.True((bool)typeof(GenieAnimator).GetMethod("TryHide", hidden)!.Invoke(genie, arguments)!);
+            GenieRecovery.RecoverAfterCrash();
+            Assert.Equal(255, Visible(window.Handle));
+        }
+        finally { typeof(GenieAnimator).GetMethod("Reveal", hidden)!.Invoke(genie, arguments); }
+    });
 
     [Fact]
     public void RecoveryPutsBackTheLooksTheDocksJournalHolds()
@@ -626,6 +985,7 @@ public sealed class NativeLooksTests
     [DllImport("user32.dll", EntryPoint = "CreateWindowExW", CharSet = CharSet.Unicode)]
     private static extern nint CreateWindowEx(int extended, string name, string title, int style, int x, int y, int width, int height, nint parent, nint menu, nint module, nint parameter);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool DestroyWindow(nint window);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 }
 
 [Collection("UiText")]
@@ -720,6 +1080,27 @@ public sealed class WindowRulesSettingsPageTests
         page.Press("WindowRules_Remove");
         Assert.False(page.Rules.ContainsKey(App));
         Assert.DoesNotContain(page.All<TextBlock>(), text => text.Text == "notes");
+    });
+
+    [Fact]
+    public void TwoAppsOfTheSameNameAreToldApart() => Sta.Run(() =>
+    {
+        var page = new Page(new() { OnTop = true });
+        page.Rules[@"c:\one\tool.exe"] = new() { OnTop = true };
+        page.Open = [(@"c:\two\tool.exe", "tool"), (@"c:\three\tool.exe", "tool")];
+        page.Refresh();
+
+        var add = Assert.Single(page.All<ComboBox>(), list => AutomationProperties.GetName(list) == UiText.Get("WindowRules_Add"));
+        var offered = add.Items.Cast<ComboBoxItem>().Select(item => (string)item.Content).ToList();
+        Assert.Equal([@"tool (c:\two)", @"tool (c:\three)"], offered);
+
+        add.SelectedIndex = 0;
+        Assert.Single(page.All<Button>(), button => Equals(button.Content, UiText.Get("WindowRules_AddButton")))
+            .RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Assert.NotNull(page.Named<CheckBox>("AlwaysOnTop", @"tool (c:\one)")); // the line that was there, too
+        Assert.NotNull(page.Named<CheckBox>("AlwaysOnTop", @"tool (c:\two)"));
+        Assert.Contains(page.Shown(), text => text == @"tool (c:\one)");
+        Assert.NotNull(page.Named<CheckBox>("AlwaysOnTop")); // a name of its own stays short
     });
 
     [Fact]

@@ -525,19 +525,29 @@ internal static class Ui
         return Dockhaven.Services.UiText.Format("AgoYears", (int)(span.TotalDays / 365));
     }
 
-    public static void Open(string target)
+    public static void Open(string target) => TryOpen(target);
+
+    /// <summary><see cref="Open"/>, telling whether Windows opened it.</summary>
+    internal static bool TryOpen(string target) => TryOpen(target, start => System.Diagnostics.Process.Start(start)?.Dispose());
+
+    internal static bool TryOpen(string target, Action<System.Diagnostics.ProcessStartInfo> start)
     {
 #if DEBUG
-        if (WidgetPopup.Rehearsal is not null) return; // a snapshot run never opens anything on the user's screen
+        if (WidgetPopup.Rehearsal is not null) return true; // a snapshot run never opens anything on the user's screen
 #endif
         using var busy = Dockhaven.Services.UiWatchdog.DoingHere(Dockhaven.Services.UiWork.Launch);
         try
         {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(target) { UseShellExecute = true })?.Dispose();
+            start(new System.Diagnostics.ProcessStartInfo(target) { UseShellExecute = true });
+            return true;
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            System.Diagnostics.Trace.TraceWarning("Could not open {0}: {1}", target, ex.Message);
+            // A web address can hold what someone typed, and Windows repeats it in its message: neither goes into a trace.
+            if (Uri.TryCreate(target, UriKind.Absolute, out var address) && address.Scheme is "http" or "https")
+                System.Diagnostics.Trace.TraceWarning("Could not open a web address: {0} {1}", ex.GetType().Name, (ex as System.ComponentModel.Win32Exception)?.NativeErrorCode);
+            else System.Diagnostics.Trace.TraceWarning("Could not open {0}: {1}", target, ex.Message);
+            return false;
         }
     }
 }

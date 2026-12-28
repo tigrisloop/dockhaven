@@ -30,7 +30,7 @@ internal sealed class ShortcutSheetHost : IDisposable
     private IDisposable? _listening;
     private Timer? _timer;
     private volatile bool _windowsKey;
-    private bool _escape; // its press was kept from Windows, so its repeats and its release are too
+    private bool _escape; // its press was kept from Windows, so its repeats and its release are too, also when switched off
 
     /// <param name="blocked">No sheet now: a full-screen app, a locked session or a dark display.</param>
     /// <param name="ui">Queues onto the window thread, in order.</param>
@@ -53,28 +53,31 @@ internal sealed class ShortcutSheetHost : IDisposable
         var wanted = settings?.Enabled == true ? settings.Clean() : null;
         if (wanted == _applied) return;
         _applied = wanted;
-        if (wanted is null)
-        {
-            _listening?.Dispose(); // outside the lock: it waits for the hook thread
-            _listening = null;
-        }
-        Reset();
+        Restart();
         if (wanted is null)
         {
             _timer?.Dispose();
             _timer = null;
+            Leave();
             return;
         }
         _listening ??= _hooks.Keyboard(OnKey);
     }
 
-    /// <summary>Forgets the hold in progress and closes a sheet that only the key keeps open (a lock, changed settings).</summary>
+    /// <summary>The input session was reset (a lock): the releases of the keys held now never arrive.</summary>
     internal void Reset()
+    {
+        lock (_gate) _escape = false;
+        Restart();
+        _ui(Leave);
+    }
+
+    /// <summary>Forgets the hold in progress and closes a sheet that only the key keeps open.</summary>
+    private void Restart()
     {
         lock (_gate)
         {
             var wasOn = _detector is not null;
-            _escape = false; // a lock takes its release
             _windowsKey = _applied?.Key == ShortcutSheetSettings.WindowsKey;
             _detector = _applied is not { } on ? null
                 : new(on.Key == ShortcutSheetSettings.RightCtrl ? [RightCtrlKey] : [WindowsStartKey.Left, WindowsStartKey.Right], on.HoldMs);
@@ -82,7 +85,22 @@ internal sealed class ShortcutSheetHost : IDisposable
         }
     }
 
-    public void Dispose() => Apply(null);
+    public void Dispose()
+    {
+        Apply(null);
+        lock (_gate) _escape = false;
+        Leave();
+    }
+
+    // Switched off: the hook goes now, or with the release of an Esc that is still kept. On the window thread, outside the
+    // lock: leaving waits for the hook thread.
+    private void Leave()
+    {
+        lock (_gate)
+            if (_applied is not null || _escape) return;
+        _listening?.Dispose();
+        _listening = null;
+    }
 
     // On the hook thread: memory and the state of keys only.
     private bool OnKey(in HookKey key)
@@ -90,22 +108,24 @@ internal sealed class ShortcutSheetHost : IDisposable
         var vk = key.Vk;
         lock (_gate)
         {
-            if (_detector is not { } detector) return false;
             if (vk == EscapeKey)
             {
-                // Only while the key that showed the sheet is really down: after a lost release Esc is the app's own.
-                if (!key.Up && detector.Shown && _isDown((int)detector.Key))
+                // Only while the key that showed the sheet is really down: after a lost release Esc is the app's own. So is an
+                // Esc that was down before (a kept one never counts as down): the app has its press and gets its release.
+                if (!key.Up && _detector is { Shown: true } shown && _isDown((int)shown.Key) && !_isDown((int)EscapeKey))
                 {
-                    detector.Down(vk, 0, false, false); // ends what the hold shows; its release still counts as one
+                    shown.Down(vk, 0, false, false); // ends what the hold shows; its release still counts as one
                     _escape = true;
                     _ui(_close);
                 }
                 if (_escape)
                 {
                     _escape = !key.Up;
+                    if (key.Up && _detector is null) _ui(Leave); // switched off while it was held
                     return true;
                 }
             }
+            if (_detector is not { } detector) return false;
             if (!key.Up)
             {
                 var ours = _windowsKey ? vk is WindowsStartKey.Left or WindowsStartKey.Right : vk == RightCtrlKey;

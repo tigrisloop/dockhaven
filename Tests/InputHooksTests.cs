@@ -52,10 +52,10 @@ internal sealed class FakeHooks : InputHooks.ISystem, IDisposable
     }
 
     /// <summary>A made-up key event through the installed keyboard callback; true when it was swallowed.</summary>
-    internal bool Key(uint key, bool up = false, uint flags = 0, nuint extra = 0)
+    internal bool Key(uint key, bool up = false, uint flags = 0, nuint extra = 0, uint scan = 0)
     {
         Marshal.WriteInt32(_data, 0, (int)key);
-        Marshal.WriteInt32(_data, 4, 0);
+        Marshal.WriteInt32(_data, 4, (int)scan);
         Marshal.WriteInt32(_data, 8, (int)(flags | (up ? 0x80u : 0)));
         Marshal.WriteInt32(_data, 12, 0);
         Marshal.WriteIntPtr(_data, 16, (nint)extra);
