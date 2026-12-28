@@ -91,7 +91,9 @@ internal static class ScreenGlass
         var window = GetWindow(surface, 2 /* GW_HWNDNEXT */);
         for (var i = 0; window != 0 && i < 4000; i++, window = GetWindow(window, 2))
         {
-            if (!IsWindowVisible(window) || IsIconic(window) || (GetWindowLong(window, -20) & 0x00080000 /* WS_EX_LAYERED */) != 0) continue;
+            // A window a per-app rule made see-through is still a window behind the dock, not an overlay.
+            if (!IsWindowVisible(window) || IsIconic(window)
+                || (GetWindowLong(window, -20) & 0x00080000 /* WS_EX_LAYERED */) != 0 && WindowOpacity.AlphaOf(window) is null) continue;
             var place = Displays.Bounds(window);
             if (!Meet(place, area)) continue;
             GetWindowThreadProcessId(window, out var process);

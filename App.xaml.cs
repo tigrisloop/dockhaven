@@ -555,6 +555,7 @@ public partial class App : Application
         SystemEvents.UserPreferenceChanged -= PreferenceChanged;
         _caption?.Dispose();
         _genie.Dispose();
+        Services.WindowOpacity.PutBackOnExit(_sessionOver || _sessionAsked); // after the animations have given their windows back
         Internet.Dispose();
         UsbStorage.StopWatching();
         UsbDeviceWatcher.Stop();
