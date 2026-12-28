@@ -44,6 +44,7 @@ internal sealed partial class DockWindow
         menu.Items.Add(displayMenu);
         menu.Items.Add(appsMenu);
         menu.Items.Add(toolsMenu);
+        _app.AddPipMenu(menu, 0);
         menu.Items.Add(new Separator());
         Add(menu, _app.T("Settings", "الإعدادات"), () => _app.ShowSettings());
         // The wallpaper belongs to the full dock (it starts, stops and pauses it for a full-screen app); the compact dock has no
@@ -137,6 +138,7 @@ internal sealed partial class DockWindow
             _app.Placement.AddRuleMenu(menu, executable, ruleWindow.Handle);
             AlwaysOnTop.AddMenu(menu, ruleWindow.Handle, message => Widgets.Ui.ShowHud("IconPin", message));
         }
+        _app.AddPipMenu(menu, Windows(pin).FirstOrDefault()?.Handle ?? 0);
         var index = DockPins.IndexOf(pin);
         if (pinned)
         {
