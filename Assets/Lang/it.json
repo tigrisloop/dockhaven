@@ -2338,5 +2338,19 @@
  "Pip_ClickHint": "I clic ora passano. Annullalo dal menu Dock o dal collegamento.",
  "Pip_Help": "Mantiene un'immagine live di una finestra in alto in un angolo: fai clic con il pulsante destro del mouse sulla sua icona nel dock. Fino a {0} finestre. Nulla viene mantenuto durante il riavvio.",
  "Pip_ShortcutToggle": "Immagine nell'immagine della finestra anteriore",
- "Pip_ShortcutClick": "Click-through delle immagini"
+ "Pip_ShortcutClick": "Click-through delle immagini",
+ "ShortcutSheetSwitch": "Mostra le scorciatoie mentre si tiene premuto un tasto",
+ "ShortcutSheetHelp": "Tieni premuto il tasto per visualizzare le scorciatoie di Dockhaven e le scorciatoie del menu dell'app in primo piano. Lasciar andare chiude il foglio; fare clic su di esso per effettuare la ricerca e mantenerlo aperto. Esc lo chiude e non raggiunge nessun'altra app.",
+ "ShortcutSheetKey": "Chiave da tenere",
+ "ShortcutSheetKeyWin": "Tasto Windows",
+ "ShortcutSheetKeyRightCtrl": "Tasto Ctrl destro",
+ "ShortcutSheetDelay": "Tieni il tempo",
+ "ShortcutSheetSeconds": "{0} s",
+ "ShortcutSheetPowerToys": "La Guida alle scorciatoie di PowerToys è attiva e può essere aperta anche tenendo premuto il tasto Windows. Scegli qui il tasto Ctrl corretto o disattiva la Guida alle scorciatoie.",
+ "ShortcutSheetShortcut": "Mostra il foglio delle scorciatoie",
+ "ShortcutSheetSearch": "Cerca scorciatoie",
+ "ShortcutSheetApp": "App di fronte",
+ "ShortcutSheetNoMenu": "Questa app non mostra menu ad altre app",
+ "ShortcutSheetNoKeys": "I menu di questa app non mostrano scorciatoie",
+ "ShortcutSheetNoMatch": "Nessuna corrispondenza di scelta rapida"
 }

@@ -2333,5 +2333,19 @@
  "Pip_ClickHint": "Clicks now pass through. Undo it from the dock menu or the shortcut.",
  "Pip_Help": "Keeps a live picture of a window on top in a corner: right-click its dock icon. Up to {0} windows. Nothing is kept over a restart.",
  "Pip_ShortcutToggle": "Picture in picture of the front window",
- "Pip_ShortcutClick": "Click-through of the pictures"
+ "Pip_ShortcutClick": "Click-through of the pictures",
+ "ShortcutSheetSwitch": "Show shortcuts while a key is held",
+ "ShortcutSheetHelp": "Hold the key to see Dockhaven's shortcuts and the menu shortcuts of the app in front. Letting go closes the sheet; click in it to search and to keep it open. Esc closes it and reaches no other app.",
+ "ShortcutSheetKey": "Key to hold",
+ "ShortcutSheetKeyWin": "Windows key",
+ "ShortcutSheetKeyRightCtrl": "Right Ctrl key",
+ "ShortcutSheetDelay": "Hold time",
+ "ShortcutSheetSeconds": "{0} s",
+ "ShortcutSheetPowerToys": "PowerToys Shortcut Guide is on and can also open for a held Windows key. Choose the right Ctrl key here, or turn Shortcut Guide off.",
+ "ShortcutSheetShortcut": "Show the shortcut sheet",
+ "ShortcutSheetSearch": "Search shortcuts",
+ "ShortcutSheetApp": "App in front",
+ "ShortcutSheetNoMenu": "This app shows no menu to other apps",
+ "ShortcutSheetNoKeys": "The menus of this app show no shortcuts",
+ "ShortcutSheetNoMatch": "No shortcut matches"
 }

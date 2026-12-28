@@ -2333,5 +2333,19 @@
   "Pip_ClickHint": "النقرات تمر الآن من خلالها. يمكن التراجع من قائمة الشريط أو بالاختصار.",
   "Pip_Help": "تبقي صورة حية لنافذة في إحدى الزوايا فوق غيرها: انقر أيقونتها في الشريط بالزر الأيمن. حتى {0} نوافذ. لا يُحفظ شيء بعد إعادة التشغيل.",
   "Pip_ShortcutToggle": "صورة داخل صورة للنافذة الأمامية",
-  "Pip_ShortcutClick": "تمرير النقرات للصور المصغّرة"
+  "Pip_ShortcutClick": "تمرير النقرات للصور المصغّرة",
+  "ShortcutSheetSwitch": "إظهار الاختصارات عند الضغط المطوّل على مفتاح",
+  "ShortcutSheetHelp": "اضغط المفتاح مطوّلًا لعرض اختصارات Dockhaven واختصارات قوائم التطبيق الذي في المقدمة. تُغلق اللوحة عند ترك المفتاح؛ انقر داخلها للبحث ولإبقائها مفتوحة. يغلقها Esc ولا يصل إلى أي تطبيق آخر.",
+  "ShortcutSheetKey": "المفتاح الذي يُضغط مطوّلًا",
+  "ShortcutSheetKeyWin": "مفتاح Windows",
+  "ShortcutSheetKeyRightCtrl": "مفتاح Ctrl الأيمن",
+  "ShortcutSheetDelay": "مدة الضغط",
+  "ShortcutSheetSeconds": "{0} ث",
+  "ShortcutSheetPowerToys": "دليل الاختصارات في PowerToys مفعّل وقد يُفتح أيضًا عند الضغط المطوّل على مفتاح Windows. اختر هنا مفتاح Ctrl الأيمن أو أوقف دليل الاختصارات.",
+  "ShortcutSheetShortcut": "إظهار لوحة الاختصارات",
+  "ShortcutSheetSearch": "ابحث في الاختصارات",
+  "ShortcutSheetApp": "التطبيق الذي في المقدمة",
+  "ShortcutSheetNoMenu": "لا يعرض هذا التطبيق أي قائمة للتطبيقات الأخرى",
+  "ShortcutSheetNoKeys": "لا تعرض قوائم هذا التطبيق أي اختصارات",
+  "ShortcutSheetNoMatch": "لا يوجد اختصار مطابق"
 }

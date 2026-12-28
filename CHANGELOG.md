@@ -25,6 +25,7 @@
 - Quick Search finds files by name and by content from the Windows index, from Everything when it runs, and optionally from Dockhaven's own list of names; a file opens in the preview first, Ctrl+Enter opens its app; folders can be left out (Settings).
 - When the displays change (docking, a projector, sleep, a monitor off), windows go back to where they were the last time the same displays were connected (off at first; Settings, Windows). Issue 7 stays open for more testing.
 - Picture in picture for any window: a small live copy of a window, or of a part of it, stays in a corner on top, with opacity and click-through (dock icon menu, or a shortcut you record). With the compact dock, Dockhaven's short messages now show too.
+- Shortcut sheet: hold the Windows key (or right Ctrl) to see Dockhaven's shortcuts and the menu shortcuts of the app in front, with a search box (off at first; Settings, Keyboard).
 
 ### Changed
 - Quick Search looks in all its sources at once and never holds up typing; a key pressed early waits for the results. A script or a file on a network in the results opens its folder instead of running. On small screens the list scrolls.

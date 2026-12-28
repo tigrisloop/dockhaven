@@ -2353,5 +2353,19 @@
  "Pip_ClickHint": "Kliknutí nyní procházejí. Vraťte to zpět z nabídky doku nebo pomocí zástupce.",
  "Pip_Help": "Zachová živý obraz okna nahoře v rohu: klikněte pravým tlačítkem na ikonu doku. Až {0} oken. Přes restart se nic neudrží.",
  "Pip_ShortcutToggle": "Obrázek v obrázku předního okna",
- "Pip_ShortcutClick": "Proklikávání obrázků"
+ "Pip_ShortcutClick": "Proklikávání obrázků",
+ "ShortcutSheetSwitch": "Zobrazit zkratky při držení klávesy",
+ "ShortcutSheetHelp": "Podržením klávesy zobrazíte zkratky Dockhaven a zkratky nabídky aplikace v popředí. Uvolněním se list zavře; kliknutím na něj vyhledáte a necháte jej otevřený. Esc jej zavře a nedostane se k žádné jiné aplikaci.",
+ "ShortcutSheetKey": "Klíč k držení",
+ "ShortcutSheetKeyWin": "klíč Windows",
+ "ShortcutSheetKeyRightCtrl": "Pravá klávesa Ctrl",
+ "ShortcutSheetDelay": "Vydržte",
+ "ShortcutSheetSeconds": "{0} s",
+ "ShortcutSheetPowerToys": "PowerToys Shortcut Guide je zapnutý a lze jej otevřít také pro podrženou klávesu Windows. Zde vyberte pravou klávesu Ctrl nebo vypněte Průvodce zkratkami.",
+ "ShortcutSheetShortcut": "Zobrazit list zástupců",
+ "ShortcutSheetSearch": "Vyhledávací zkratky",
+ "ShortcutSheetApp": "Aplikace vepředu",
+ "ShortcutSheetNoMenu": "Tato aplikace ostatním aplikacím nezobrazuje žádnou nabídku",
+ "ShortcutSheetNoKeys": "Nabídky této aplikace nezobrazují žádné zkratky",
+ "ShortcutSheetNoMatch": "Žádné zkratky"
 }

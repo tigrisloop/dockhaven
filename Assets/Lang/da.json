@@ -2338,5 +2338,19 @@
  "Pip_ClickHint": "Klik går nu igennem. Fortryd det fra dock-menuen eller genvejen.",
  "Pip_Help": "Holder et levende billede af et vindue øverst i et hjørne: Højreklik på dets dockikon. Op til {0} vinduer. Intet holdes over en genstart.",
  "Pip_ShortcutToggle": "Billede i billede af forruden",
- "Pip_ShortcutClick": "Gennemklik af billederne"
+ "Pip_ShortcutClick": "Gennemklik af billederne",
+ "ShortcutSheetSwitch": "Vis genveje, mens en tast holdes nede",
+ "ShortcutSheetHelp": "Hold tasten nede for at se Dockhavens genveje og menugenvejene i appen foran. At give slip lukker arket; klik i den for at søge og holde den åben. Esc lukker den og når ingen anden app.",
+ "ShortcutSheetKey": "Nøgle til at holde",
+ "ShortcutSheetKeyWin": "Windows nøgle",
+ "ShortcutSheetKeyRightCtrl": "Højre Ctrl-tast",
+ "ShortcutSheetDelay": "Hold tid",
+ "ShortcutSheetSeconds": "{0} s",
+ "ShortcutSheetPowerToys": "PowerToys Genvejsguide er tændt og kan også åbnes for en holdt Windows-tast. Vælg den rigtige Ctrl-tast her, eller slå Genvejsguide fra.",
+ "ShortcutSheetShortcut": "Vis genvejsarket",
+ "ShortcutSheetSearch": "Søg genveje",
+ "ShortcutSheetApp": "App foran",
+ "ShortcutSheetNoMenu": "Denne app viser ingen menu til andre apps",
+ "ShortcutSheetNoKeys": "Menuerne i denne app viser ingen genveje",
+ "ShortcutSheetNoMatch": "Ingen genveje matcher"
 }

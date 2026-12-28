@@ -74,3 +74,4 @@
 - 2026-12-26: F03: Feature 3: file search. One rule for the seven places of the list (QuickSearchEngine.Merge); the own name index reads only disks inside the PC and watches none that can be unplugged.
 - 2026-12-28: F24: Feature 24: windows go back per display setup (Services/DisplaySetup.cs, window-events-and-mover.md); WindowMover.ByPerson tells of every move made for the person.
 - 2026-12-28: F27: Feature 27: picture in picture (picture-in-picture.md); App.Hud.cs shows Ui.ShowHud messages while the full dock is not there.
+- 2026-12-28: F50: Feature 50: shortcut sheet on a held key (shortcut-sheet.md): HoldKeyDetector, ShortcutSheetHost, menus from MenuSearch.

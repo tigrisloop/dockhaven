@@ -2339,5 +2339,19 @@
  "Pip_ClickHint": "Klicks werden jetzt weitergeleitet. Machen Sie es über das Dock-Menü oder die Verknüpfung rückgängig.",
  "Pip_Help": "Hält ein Live-Bild eines Fensters oben in einer Ecke: Klicken Sie mit der rechten Maustaste auf das Dock-Symbol. Bis zu {0} Fenster. Bei einem Neustart wird nichts gespeichert.",
  "Pip_ShortcutToggle": "Bild im Bild der Frontscheibe",
- "Pip_ShortcutClick": "Durchklicken der Bilder"
+ "Pip_ShortcutClick": "Durchklicken der Bilder",
+ "ShortcutSheetSwitch": "Zeigen Sie Verknüpfungen an, während eine Taste gedrückt gehalten wird",
+ "ShortcutSheetHelp": "Halten Sie die Taste gedrückt, um die Verknüpfungen von Dockhaven und die Menüverknüpfungen der App davor anzuzeigen. Das Loslassen schließt das Blatt; Klicken Sie darauf, um zu suchen und es geöffnet zu lassen. Esc schließt es und erreicht keine andere App.",
+ "ShortcutSheetKey": "Schlüssel zum Halten",
+ "ShortcutSheetKeyWin": "Windows-Taste",
+ "ShortcutSheetKeyRightCtrl": "Rechte Strg-Taste",
+ "ShortcutSheetDelay": "Halte die Zeit",
+ "ShortcutSheetSeconds": "{0} s",
+ "ShortcutSheetPowerToys": "Der PowerToys Shortcut Guide ist aktiviert und kann auch bei gehaltener Windows-Taste geöffnet werden. Wählen Sie hier die rechte Strg-Taste oder deaktivieren Sie den Shortcut-Guide.",
+ "ShortcutSheetShortcut": "Zeigen Sie das Verknüpfungsblatt an",
+ "ShortcutSheetSearch": "Suchverknüpfungen",
+ "ShortcutSheetApp": "App vorne",
+ "ShortcutSheetNoMenu": "Diese App zeigt kein Menü für andere Apps an",
+ "ShortcutSheetNoKeys": "Die Menüs dieser App zeigen keine Verknüpfungen",
+ "ShortcutSheetNoMatch": "Keine Verknüpfungsübereinstimmungen"
 }

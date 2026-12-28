@@ -2353,5 +2353,19 @@
  "Pip_ClickHint": "Paspaudimai dabar praeina. Anuliuokite jį doko meniu arba nuorodoje.",
  "Pip_Help": "Saugomas tiesioginis lango vaizdas viršuje kampe: dešiniuoju pelės mygtuku spustelėkite jo doko piktogramą. Iki {0} langų. Niekas nelaikomas per paleidimą iš naujo.",
  "Pip_ShortcutToggle": "Nuotrauka priekinio lango paveikslėlyje",
- "Pip_ShortcutClick": "Nuotraukų paspaudimas"
+ "Pip_ShortcutClick": "Nuotraukų paspaudimas",
+ "ShortcutSheetSwitch": "Rodyti sparčiuosius klavišus, kai klavišas laikomas",
+ "ShortcutSheetHelp": "Laikykite nuspaudę mygtuką, kad pamatytumėte Dockhaven sparčiuosius klavišus ir programos meniu sparčiuosius klavišus. Paleidimas uždaro lapą; spustelėkite jį, norėdami ieškoti ir palikti atidarytą. Esc jį uždaro ir nepasiekia jokios kitos programos.",
+ "ShortcutSheetKey": "Raktas laikyti",
+ "ShortcutSheetKeyWin": "„Windows“ klavišas",
+ "ShortcutSheetKeyRightCtrl": "Dešinysis Ctrl klavišas",
+ "ShortcutSheetDelay": "Laikykis laiko",
+ "ShortcutSheetSeconds": "{0} s",
+ "ShortcutSheetPowerToys": "„PowerToys“ sparčiųjų klavišų vadovas įjungtas ir taip pat gali būti atidarytas laikant „Windows“ klavišą. Čia pasirinkite tinkamą Ctrl klavišą arba išjunkite nuorodų vadovą.",
+ "ShortcutSheetShortcut": "Rodyti nuorodų lapą",
+ "ShortcutSheetSearch": "Paieškos spartieji klavišai",
+ "ShortcutSheetApp": "Programėlė priekyje",
+ "ShortcutSheetNoMenu": "Ši programa nerodo meniu kitoms programoms",
+ "ShortcutSheetNoKeys": "Šios programos meniu nėra nuorodų",
+ "ShortcutSheetNoMatch": "Nėra nuorodų atitikčių"
 }

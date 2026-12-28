@@ -2338,5 +2338,19 @@
  "Pip_ClickHint": "A kattintások most áthaladnak. Vonja vissza a dokkmenüből vagy a parancsikonból.",
  "Pip_Help": "Megőrzi egy ablak élő képét a tetején, egy sarokban: kattintson jobb gombbal a dokkoló ikonjára. Legfeljebb {0} ablak. Semmi sem marad el az újraindítás alatt.",
  "Pip_ShortcutToggle": "Kép a képben az első ablakról",
- "Pip_ShortcutClick": "Átkattintás a képekről"
+ "Pip_ShortcutClick": "Átkattintás a képekről",
+ "ShortcutSheetSwitch": "Parancsikonok megjelenítése billentyű lenyomva tartása közben",
+ "ShortcutSheetHelp": "Tartsa lenyomva a gombot, hogy megtekinthesse Dockhaven parancsikonjait és az alkalmazás menüparancsait. Az elengedés bezárja a lapot; kattintson rá a kereséshez és a nyitva tartáshoz. Az Esc bezárja, és nem ér el más alkalmazást.",
+ "ShortcutSheetKey": "Tartandó kulcs",
+ "ShortcutSheetKeyWin": "Windows kulcs",
+ "ShortcutSheetKeyRightCtrl": "Jobb Ctrl billentyű",
+ "ShortcutSheetDelay": "Tartsa az időt",
+ "ShortcutSheetSeconds": "{0} s",
+ "ShortcutSheetPowerToys": "A PowerToys Shortcut Guide be van kapcsolva, és megnyílik egy tartott Windows billentyűvel is. Itt válassza ki a megfelelő Ctrl billentyűt, vagy kapcsolja ki a Gyorsbillentyűk útmutatóját.",
+ "ShortcutSheetShortcut": "Mutasd meg a parancsikont",
+ "ShortcutSheetSearch": "Parancsikonok keresése",
+ "ShortcutSheetApp": "Alkalmazás elöl",
+ "ShortcutSheetNoMenu": "Ez az alkalmazás nem jelenít meg menüt más alkalmazások számára",
+ "ShortcutSheetNoKeys": "Az alkalmazás menüi nem jelenítenek meg parancsikonokat",
+ "ShortcutSheetNoMatch": "Nincsenek egyezések a parancsikonokra"
 }

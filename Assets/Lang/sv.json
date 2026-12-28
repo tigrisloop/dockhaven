@@ -2338,5 +2338,19 @@
  "Pip_ClickHint": "Klick passerar nu. Ångra det från dockningsmenyn eller genvägen.",
  "Pip_Help": "Håller en levande bild av ett fönster överst i ett hörn: högerklicka på dess dockningsikon. Upp till {0} fönster. Ingenting hålls under en omstart.",
  "Pip_ShortcutToggle": "Bild i bild av frontfönstret",
- "Pip_ShortcutClick": "Genomklickning av bilderna"
+ "Pip_ShortcutClick": "Genomklickning av bilderna",
+ "ShortcutSheetSwitch": "Visa genvägar medan en tangent hålls nedtryckt",
+ "ShortcutSheetHelp": "Håll ned knappen för att se Dockhavens genvägar och menygenvägarna för appen framför. Att släppa taget stänger arket; klicka i den för att söka och hålla den öppen. Esc stänger den och når ingen annan app.",
+ "ShortcutSheetKey": "Nyckel att hålla",
+ "ShortcutSheetKeyWin": "Windows-nyckel",
+ "ShortcutSheetKeyRightCtrl": "Höger Ctrl-tangent",
+ "ShortcutSheetDelay": "Håll tid",
+ "ShortcutSheetSeconds": "{0} s",
+ "ShortcutSheetPowerToys": "PowerToys Genvägsguide är på och kan även öppnas för en hållen Windows-nyckel. Välj höger Ctrl-tangent här eller stäng av Genvägsguide.",
+ "ShortcutSheetShortcut": "Visa genvägsbladet",
+ "ShortcutSheetSearch": "Sök genvägar",
+ "ShortcutSheetApp": "App framför",
+ "ShortcutSheetNoMenu": "Denna app visar ingen meny för andra appar",
+ "ShortcutSheetNoKeys": "Menyerna i denna app visar inga genvägar",
+ "ShortcutSheetNoMatch": "Inga genvägar matchar"
 }

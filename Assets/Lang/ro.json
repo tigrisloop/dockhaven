@@ -2353,5 +2353,19 @@
  "Pip_ClickHint": "Clicuri trec acum. Anulați-l din meniul de andocare sau din comanda rapidă.",
  "Pip_Help": "Păstrează o imagine live a unei ferestre în partea de sus într-un colț: faceți clic dreapta pe pictograma ei de andocare. Până la {0} ferestre. Nimic nu se păstrează la o repornire.",
  "Pip_ShortcutToggle": "Poza din imagine a ferestrei din față",
- "Pip_ShortcutClick": "Faceți clic pe imagini"
+ "Pip_ShortcutClick": "Faceți clic pe imagini",
+ "ShortcutSheetSwitch": "Afișați comenzile rapide în timp ce o tastă este apăsată",
+ "ShortcutSheetHelp": "Țineți apăsată tasta pentru a vedea comenzile rapide ale lui Dockhaven și comenzile rapide de meniu ale aplicației din față. Eliberarea închide foaia; faceți clic în el pentru a căuta și pentru a-l menține deschis. Esc îl închide și nu ajunge la nicio altă aplicație.",
+ "ShortcutSheetKey": "Cheie de ținut",
+ "ShortcutSheetKeyWin": "Tasta Windows",
+ "ShortcutSheetKeyRightCtrl": "Tasta Ctrl dreapta",
+ "ShortcutSheetDelay": "Ține timpul",
+ "ShortcutSheetSeconds": "{0} s",
+ "ShortcutSheetPowerToys": "PowerToys Shortcut Guide este activat și se poate deschide și pentru o tastă Windows menținută. Alegeți tasta Ctrl corectă aici sau dezactivați Ghidul comenzilor rapide.",
+ "ShortcutSheetShortcut": "Afișați foaia de comenzi rapide",
+ "ShortcutSheetSearch": "Căutați comenzi rapide",
+ "ShortcutSheetApp": "Aplicația în față",
+ "ShortcutSheetNoMenu": "Această aplicație nu afișează niciun meniu pentru alte aplicații",
+ "ShortcutSheetNoKeys": "Meniurile acestei aplicații nu arată comenzi rapide",
+ "ShortcutSheetNoMatch": "Fără potriviri de comenzi rapide"
 }

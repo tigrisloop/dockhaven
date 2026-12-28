@@ -2325,5 +2325,19 @@
  "Pip_ClickHint": "点击现在会通过。从停靠菜单或快捷方式撤消它。",
  "Pip_Help": "将窗口的实时图片保留在顶部角落中：右键单击其停靠图标。最多 {0} 个窗口。重新启动后不会保留任何内容。",
  "Pip_ShortcutToggle": "前窗的画中画",
- "Pip_ShortcutClick": "点击浏览图片"
+ "Pip_ShortcutClick": "点击浏览图片",
+ "ShortcutSheetSwitch": "按住某个键时显示快捷键",
+ "ShortcutSheetHelp": "按住该键可查看Dockhaven的快捷方式以及前面应用程序的菜单快捷方式。放手关闭纸张；单击它进行搜索并使其保持打开状态。 Esc 将其关闭，并且不会访问其他应用程序。",
+ "ShortcutSheetKey": "按住的键",
+ "ShortcutSheetKeyWin": "Windows 键",
+ "ShortcutSheetKeyRightCtrl": "右键 Ctrl 键",
+ "ShortcutSheetDelay": "保持时间",
+ "ShortcutSheetSeconds": "{0} 秒",
+ "ShortcutSheetPowerToys": "PowerToys 快捷方式指南已打开，也可以通过按住的 Windows 键打开。在此处选择正确的 Ctrl 键，或关闭快捷方式指南。",
+ "ShortcutSheetShortcut": "显示快捷方式表",
+ "ShortcutSheetSearch": "搜索快捷方式",
+ "ShortcutSheetApp": "应用程序在前面",
+ "ShortcutSheetNoMenu": "此应用程序不向其他应用程序显示菜单",
+ "ShortcutSheetNoKeys": "该应用程序的菜单不显示快捷方式",
+ "ShortcutSheetNoMatch": "没有快捷方式匹配"
 }

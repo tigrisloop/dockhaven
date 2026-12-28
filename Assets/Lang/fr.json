@@ -2339,5 +2339,19 @@
  "Pip_ClickHint": "Les clics passent désormais. Annulez-le depuis le menu du Dock ou le raccourci.",
  "Pip_Help": "Conserve une image en direct d'une fenêtre en haut dans un coin : cliquez avec le bouton droit sur son icône de dock. Jusqu'à {0} fenêtres. Rien n'est conservé lors d'un redémarrage.",
  "Pip_ShortcutToggle": "Image dans l'image de la fenêtre avant",
- "Pip_ShortcutClick": "Cliquez sur les images"
+ "Pip_ShortcutClick": "Cliquez sur les images",
+ "ShortcutSheetSwitch": "Afficher les raccourcis lorsqu'une touche est enfoncée",
+ "ShortcutSheetHelp": "Maintenez la touche enfoncée pour voir les raccourcis de Dockhaven et les raccourcis de menu de l'application en face. Le lâcher ferme le drap ; cliquez dessus pour rechercher et le garder ouvert. Esc le ferme et n'atteint aucune autre application.",
+ "ShortcutSheetKey": "Clé à conserver",
+ "ShortcutSheetKeyWin": "Clé Windows",
+ "ShortcutSheetKeyRightCtrl": "Touche Ctrl droite",
+ "ShortcutSheetDelay": "Temps de maintien",
+ "ShortcutSheetSeconds": "{0} s",
+ "ShortcutSheetPowerToys": "Le guide de raccourcis PowerToys est activé et peut également s'ouvrir pour une touche Windows maintenue. Choisissez la bonne touche Ctrl ici ou désactivez le Guide des raccourcis.",
+ "ShortcutSheetShortcut": "Afficher la feuille de raccourcis",
+ "ShortcutSheetSearch": "Raccourcis de recherche",
+ "ShortcutSheetApp": "Application devant",
+ "ShortcutSheetNoMenu": "Cette application n'affiche aucun menu pour d'autres applications",
+ "ShortcutSheetNoKeys": "Les menus de cette application n'affichent aucun raccourci",
+ "ShortcutSheetNoMatch": "Aucune correspondance de raccourci"
 }

@@ -2324,5 +2324,19 @@
  "Pip_ClickHint": "點擊現在會通過。從停靠選單或捷徑撤銷它。",
  "Pip_Help": "將視窗的即時圖片保留在頂部角落：右鍵單擊其停靠圖示。最多 {0} 個視窗。重新啟動後不會保留任何內容。",
  "Pip_ShortcutToggle": "前窗的畫中畫",
- "Pip_ShortcutClick": "點擊瀏覽圖片"
+ "Pip_ShortcutClick": "點擊瀏覽圖片",
+ "ShortcutSheetSwitch": "按住某個鍵時顯示快捷鍵",
+ "ShortcutSheetHelp": "按住該鍵可查看Dockhaven的捷徑以及前面應用程式的選單捷徑。放手關閉紙張；點擊它進行搜尋並使其保持開啟。 Esc 將其關閉，並且不會存取其他應用程式。",
+ "ShortcutSheetKey": "按住的鍵",
+ "ShortcutSheetKeyWin": "Windows 鍵",
+ "ShortcutSheetKeyRightCtrl": "右鍵 Ctrl 鍵",
+ "ShortcutSheetDelay": "保持時間",
+ "ShortcutSheetSeconds": "{0} 秒",
+ "ShortcutSheetPowerToys": "PowerToys 捷徑指南已打開，也可以透過按住的 Windows 鍵開啟。在此選擇正確的 Ctrl 鍵，或關閉捷徑指南。",
+ "ShortcutSheetShortcut": "顯示快捷方式表",
+ "ShortcutSheetSearch": "搜尋快捷方式",
+ "ShortcutSheetApp": "應用程式在前面",
+ "ShortcutSheetNoMenu": "此應用程式不會向其他應用程式顯示選單",
+ "ShortcutSheetNoKeys": "該應用程式的選單不顯示快捷方式",
+ "ShortcutSheetNoMatch": "沒有快捷方式匹配"
 }

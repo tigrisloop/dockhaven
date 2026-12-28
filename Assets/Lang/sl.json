@@ -2367,5 +2367,19 @@
  "Pip_ClickHint": "Kliki zdaj prehajajo. Razveljavite to iz menija doka ali bližnjice.",
  "Pip_Help": "Ohranja živo sliko okna na vrhu v kotu: z desno miškino tipko kliknite njegovo ikono doka. Do {0} oken. Nič se ne ohrani pri ponovnem zagonu.",
  "Pip_ShortcutToggle": "Slika v sliki sprednjega okna",
- "Pip_ShortcutClick": "Klikanje slik"
+ "Pip_ShortcutClick": "Klikanje slik",
+ "ShortcutSheetSwitch": "Pokažite bližnjice med držanjem tipke",
+ "ShortcutSheetHelp": "Držite tipko, da vidite bližnjice Dockhaven in menijske bližnjice aplikacije spredaj. Spuščanje zapre list; kliknite vanj, če želite iskati in ohraniti odprto. Esc ga zapre in ne doseže nobene druge aplikacije.",
+ "ShortcutSheetKey": "Ključ za držanje",
+ "ShortcutSheetKeyWin": "Windows ključ",
+ "ShortcutSheetKeyRightCtrl": "Desna tipka Ctrl",
+ "ShortcutSheetDelay": "Zadrži čas",
+ "ShortcutSheetSeconds": "{0} s",
+ "ShortcutSheetPowerToys": "Vodnik po bližnjicah PowerToys je vklopljen in se lahko odpre tudi z držano tipko Windows. Tukaj izberite desno tipko Ctrl ali izklopite Vodnik po bližnjicah.",
+ "ShortcutSheetShortcut": "Prikaži list z bližnjicami",
+ "ShortcutSheetSearch": "Bližnjice za iskanje",
+ "ShortcutSheetApp": "Aplikacija spredaj",
+ "ShortcutSheetNoMenu": "Ta aplikacija ne prikazuje menija drugim aplikacijam",
+ "ShortcutSheetNoKeys": "Meniji te aplikacije ne prikazujejo nobenih bližnjic",
+ "ShortcutSheetNoMatch": "Ni bližnjic"
 }

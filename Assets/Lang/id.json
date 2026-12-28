@@ -2325,5 +2325,19 @@
  "Pip_ClickHint": "Klik sekarang melewati. Membatalkannya dari menu dok atau pintasan.",
  "Pip_Help": "Menyimpan gambar langsung jendela di pojok atas: klik kanan ikon doknya. Hingga {0} jendela. Tidak ada yang disimpan selama restart.",
  "Pip_ShortcutToggle": "Gambar di gambar jendela depan",
- "Pip_ShortcutClick": "Klik-tayang pada gambar"
+ "Pip_ShortcutClick": "Klik-tayang pada gambar",
+ "ShortcutSheetSwitch": "Tampilkan pintasan saat tombol ditahan",
+ "ShortcutSheetHelp": "Tahan tombol untuk melihat pintasan Dockhaven dan pintasan menu aplikasi di depan. Melepaskan akan menutup lembaran itu; klik di dalamnya untuk mencari dan tetap membukanya. Esc menutupnya dan tidak menjangkau aplikasi lain.",
+ "ShortcutSheetKey": "Kunci untuk dipegang",
+ "ShortcutSheetKeyWin": "Kunci Windows",
+ "ShortcutSheetKeyRightCtrl": "Tombol Ctrl kanan",
+ "ShortcutSheetDelay": "Tahan waktu",
+ "ShortcutSheetSeconds": "{0} detik",
+ "ShortcutSheetPowerToys": "Panduan Pintasan PowerToys aktif dan juga dapat terbuka untuk kunci Windows yang ditahan. Pilih tombol Ctrl kanan di sini, atau matikan Panduan Pintasan.",
+ "ShortcutSheetShortcut": "Tampilkan lembar pintasan",
+ "ShortcutSheetSearch": "Pintasan pencarian",
+ "ShortcutSheetApp": "Aplikasi di depan",
+ "ShortcutSheetNoMenu": "Aplikasi ini tidak menampilkan menu ke aplikasi lain",
+ "ShortcutSheetNoKeys": "Menu aplikasi ini tidak menunjukkan pintasan",
+ "ShortcutSheetNoMatch": "Tidak ada jalan pintas yang cocok"
 }

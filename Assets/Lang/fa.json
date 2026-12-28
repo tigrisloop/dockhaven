@@ -2339,5 +2339,19 @@
  "Pip_ClickHint": "اکنون کلیک‌ها عبور می‌کنند. آن را از منوی داک یا میانبر لغو کنید.",
  "Pip_Help": "یک تصویر زنده از یک پنجره در بالا در گوشه ای نگه می دارد: روی نماد داک آن کلیک راست کنید. حداکثر {0} پنجره. هیچ چیز در راه اندازی مجدد حفظ نمی شود.",
  "Pip_ShortcutToggle": "تصویر در تصویر از جلو پنجره",
- "Pip_ShortcutClick": "کلیک روی تصاویر"
+ "Pip_ShortcutClick": "کلیک روی تصاویر",
+ "ShortcutSheetSwitch": "هنگام نگه داشتن کلید، میانبرها را نشان دهید",
+ "ShortcutSheetHelp": "برای دیدن میانبرهای Dockhaven و میانبرهای منوی برنامه در جلو، کلید را نگه دارید. رها کردن برگه را می بندد. برای جستجو و باز نگه داشتن آن روی آن کلیک کنید. Esc آن را می بندد و به هیچ برنامه دیگری نمی رسد.",
+ "ShortcutSheetKey": "کلید برای نگه داشتن",
+ "ShortcutSheetKeyWin": "کلید ویندوز",
+ "ShortcutSheetKeyRightCtrl": "کلید Ctrl راست",
+ "ShortcutSheetDelay": "زمان نگه دارید",
+ "ShortcutSheetSeconds": "{0} s",
+ "ShortcutSheetPowerToys": "PowerToys Shortcut Guide روشن است و همچنین می‌تواند برای کلید ویندوز باز شود. در اینجا کلید Ctrl را انتخاب کنید یا راهنمای میانبر را خاموش کنید.",
+ "ShortcutSheetShortcut": "صفحه میانبر را نشان دهید",
+ "ShortcutSheetSearch": "میانبرهای جستجو",
+ "ShortcutSheetApp": "برنامه جلو",
+ "ShortcutSheetNoMenu": "این برنامه هیچ منویی را به برنامه های دیگر نشان نمی دهد",
+ "ShortcutSheetNoKeys": "منوهای این برنامه هیچ میانبری را نشان نمی دهد",
+ "ShortcutSheetNoMatch": "هیچ تطابق میانبری وجود ندارد"
 }

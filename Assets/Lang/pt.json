@@ -2339,5 +2339,19 @@
  "Pip_ClickHint": "Os cliques agora passam. Desfaça-o no menu dock ou no atalho.",
  "Pip_Help": "Mantém uma imagem ao vivo de uma janela no topo de um canto: clique com o botão direito no ícone de encaixe. Até {0} janelas. Nada é mantido durante uma reinicialização.",
  "Pip_ShortcutToggle": "Imagem em imagem da janela frontal",
- "Pip_ShortcutClick": "Clique nas fotos"
+ "Pip_ShortcutClick": "Clique nas fotos",
+ "ShortcutSheetSwitch": "Mostrar atalhos enquanto uma tecla é pressionada",
+ "ShortcutSheetHelp": "Segure a tecla para ver os atalhos de Dockhaven e os atalhos do menu do aplicativo na frente. Soltar fecha o lençol; clique nele para pesquisar e mantê-lo aberto. Esc fecha e não alcança nenhum outro aplicativo.",
+ "ShortcutSheetKey": "Chave para segurar",
+ "ShortcutSheetKeyWin": "Chave do Windows",
+ "ShortcutSheetKeyRightCtrl": "Tecla Ctrl direita",
+ "ShortcutSheetDelay": "Tempo de espera",
+ "ShortcutSheetSeconds": "{0} s",
+ "ShortcutSheetPowerToys": "O Guia de atalhos do PowerToys está ativado e também pode ser aberto com uma tecla do Windows pressionada. Escolha a tecla Ctrl correta aqui ou desative o Guia de atalhos.",
+ "ShortcutSheetShortcut": "Mostrar a folha de atalho",
+ "ShortcutSheetSearch": "Atalhos de pesquisa",
+ "ShortcutSheetApp": "Aplicativo na frente",
+ "ShortcutSheetNoMenu": "Este aplicativo não mostra nenhum menu para outros aplicativos",
+ "ShortcutSheetNoKeys": "Os menus deste aplicativo não mostram atalhos",
+ "ShortcutSheetNoMatch": "Nenhum atalho corresponde"
 }

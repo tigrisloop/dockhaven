@@ -2370,5 +2370,19 @@
  "Pip_ClickHint": "Щелчки теперь проходят. Undo it from the dock menu or the shortcut.",
  "Pip_Help": "Сохраняет живое изображение окна сверху в углу: щелкните правой кнопкой мыши его значок в закреплении. До {0} окон. Nothing is kept over a restart.",
  "Pip_ShortcutToggle": "Picture in picture of the front window",
- "Pip_ShortcutClick": "Click-through of the pictures"
+ "Pip_ShortcutClick": "Click-through of the pictures",
+ "ShortcutSheetSwitch": "Показывать ярлыки, пока клавиша удерживается",
+ "ShortcutSheetHelp": "Удерживайте клавишу, чтобы увидеть ярлыки Dockhaven и ярлыки меню приложения впереди. Если отпустить, лист закроется; щелкните по нему, чтобы выполнить поиск и оставить его открытым. Esc закрывает его и не достигает другого приложения.",
+ "ShortcutSheetKey": "Ключ для удержания",
+ "ShortcutSheetKeyWin": "Ключ Windows",
+ "ShortcutSheetKeyRightCtrl": "Правая клавиша Ctrl",
+ "ShortcutSheetDelay": "Время удержания",
+ "ShortcutSheetSeconds": "{0} с",
+ "ShortcutSheetPowerToys": "Руководство по ярлыкам PowerToys включено и также может открываться при удерживании клавиши Windows. Выберите здесь нужную клавишу Ctrl или отключите «Сочетание клавиш».",
+ "ShortcutSheetShortcut": "Показать ярлык",
+ "ShortcutSheetSearch": "Поиск ярлыков",
+ "ShortcutSheetApp": "Приложение впереди",
+ "ShortcutSheetNoMenu": "Это приложение не показывает меню другим приложениям",
+ "ShortcutSheetNoKeys": "В меню этого приложения нет ярлыков.",
+ "ShortcutSheetNoMatch": "Нет совпадений ярлыков"
 }

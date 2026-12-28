@@ -2324,5 +2324,19 @@
  "Pip_ClickHint": "คลิกตอนนี้ผ่านไปแล้ว เลิกทำจากเมนู Dock หรือทางลัด",
  "Pip_Help": "เก็บภาพสดของหน้าต่างไว้ที่มุมด้านบน: คลิกขวาที่ไอคอน Dock สูงสุด {0} หน้าต่าง ไม่มีสิ่งใดถูกเก็บไว้ในการรีสตาร์ท",
  "Pip_ShortcutToggle": "ภาพต่อภาพหน้าต่างด้านหน้า",
- "Pip_ShortcutClick": "คลิกผ่านรูปภาพ"
+ "Pip_ShortcutClick": "คลิกผ่านรูปภาพ",
+ "ShortcutSheetSwitch": "แสดงทางลัดในขณะที่กดปุ่มค้างไว้",
+ "ShortcutSheetHelp": "กดปุ่มค้างไว้เพื่อดูทางลัดของ Dockhaven และทางลัดเมนูของแอปที่อยู่ด้านหน้า การปล่อยไปจะปิดแผ่นงาน คลิกเพื่อค้นหาและเปิดไว้ Esc ปิดมันและไม่เข้าถึงแอปอื่น",
+ "ShortcutSheetKey": "กุญแจสำคัญในการถือ",
+ "ShortcutSheetKeyWin": "คีย์วินโดวส์",
+ "ShortcutSheetKeyRightCtrl": "ปุ่ม Ctrl ขวา",
+ "ShortcutSheetDelay": "รอเวลา",
+ "ShortcutSheetSeconds": "{0} วิ",
+ "ShortcutSheetPowerToys": "คู่มือทางลัด PowerToys เปิดอยู่และยังสามารถเปิดเพื่อรับปุ่ม Windows ค้างไว้ได้อีกด้วย เลือกปุ่ม Ctrl ขวาที่นี่ หรือปิดคำแนะนำทางลัด",
+ "ShortcutSheetShortcut": "แสดงแผ่นทางลัด",
+ "ShortcutSheetSearch": "ค้นหาทางลัด",
+ "ShortcutSheetApp": "แอพอยู่ข้างหน้า",
+ "ShortcutSheetNoMenu": "แอพนี้ไม่แสดงเมนูให้กับแอพอื่น",
+ "ShortcutSheetNoKeys": "เมนูของแอพนี้ไม่แสดงทางลัด",
+ "ShortcutSheetNoMatch": "ไม่มีการจับคู่ทางลัด"
 }

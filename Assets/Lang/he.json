@@ -2350,5 +2350,19 @@
  "Pip_ClickHint": "כעת עוברים קליקים. בטל אותו מתפריט המזח או מקיצור הדרך.",
  "Pip_Help": "שומר תמונה חיה של חלון למעלה בפינה: לחץ לחיצה ימנית על סמל המזח שלו. עד {0} חלונות. שום דבר לא נשמר במהלך הפעלה מחדש.",
  "Pip_ShortcutToggle": "תמונה בתמונה של החלון הקדמי",
- "Pip_ShortcutClick": "לחיצה על התמונות"
+ "Pip_ShortcutClick": "לחיצה על התמונות",
+ "ShortcutSheetSwitch": "הצג קיצורי דרך בזמן שמקש מוחזק",
+ "ShortcutSheetHelp": "החזק את המקש כדי לראות את קיצורי הדרך של Dockhaven ואת קיצורי התפריט של האפליקציה מלפנים. שחרור סוגר את הסדין; לחץ בו כדי לחפש ולהשאיר אותו פתוח. Esc סוגר אותו ולא מגיע לאף אפליקציה אחרת.",
+ "ShortcutSheetKey": "מפתח להחזיק",
+ "ShortcutSheetKeyWin": "מפתח Windows",
+ "ShortcutSheetKeyRightCtrl": "מקש Ctrl ימני",
+ "ShortcutSheetDelay": "החזק זמן",
+ "ShortcutSheetSeconds": "{0} ש",
+ "ShortcutSheetPowerToys": "PowerToys קיצורי דרך פועל ויכול להיפתח גם עבור מקש Windows מוחזק. בחר את מקש ה-Ctrl הימני כאן, או כבה את מדריך קיצורי דרך.",
+ "ShortcutSheetShortcut": "הצג את גיליון הקיצור",
+ "ShortcutSheetSearch": "חיפוש קיצורי דרך",
+ "ShortcutSheetApp": "אפליקציה מלפנים",
+ "ShortcutSheetNoMenu": "אפליקציה זו לא מציגה תפריט לאפליקציות אחרות",
+ "ShortcutSheetNoKeys": "התפריטים של אפליקציה זו אינם מציגים קיצורי דרך",
+ "ShortcutSheetNoMatch": "אין התאמה של קיצורי דרך"
 }

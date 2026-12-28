@@ -2324,5 +2324,19 @@
  "Pip_ClickHint": "Klik kini melaluinya. Buat asalnya daripada menu dok atau pintasan.",
  "Pip_Help": "Menyimpan gambar langsung tetingkap di atas di sudut: klik kanan ikon doknya. Sehingga {0} tingkap. Tiada apa-apa disimpan semasa dimulakan semula.",
  "Pip_ShortcutToggle": "Gambar dalam gambar tingkap hadapan",
- "Pip_ShortcutClick": "Klik-melalui gambar"
+ "Pip_ShortcutClick": "Klik-melalui gambar",
+ "ShortcutSheetSwitch": "Tunjukkan pintasan semasa kekunci dipegang",
+ "ShortcutSheetHelp": "Pegang kekunci untuk melihat pintasan Dockhaven dan pintasan menu apl di hadapan. Melepaskan menutup helaian; klik di dalamnya untuk mencari dan memastikannya terbuka. Esc menutupnya dan tidak mencapai apl lain.",
+ "ShortcutSheetKey": "Kunci untuk dipegang",
+ "ShortcutSheetKeyWin": "Kunci Windows",
+ "ShortcutSheetKeyRightCtrl": "Kekunci Ctrl kanan",
+ "ShortcutSheetDelay": "Tahan masa",
+ "ShortcutSheetSeconds": "{0} s",
+ "ShortcutSheetPowerToys": "Panduan Pintasan PowerToys dihidupkan dan juga boleh dibuka untuk kunci Windows yang dipegang. Pilih kekunci Ctrl yang betul di sini atau matikan Panduan Pintasan.",
+ "ShortcutSheetShortcut": "Tunjukkan helaian pintasan",
+ "ShortcutSheetSearch": "Cari pintasan",
+ "ShortcutSheetApp": "Apl di hadapan",
+ "ShortcutSheetNoMenu": "Apl ini tidak menunjukkan menu kepada apl lain",
+ "ShortcutSheetNoKeys": "Menu apl ini tidak menunjukkan pintasan",
+ "ShortcutSheetNoMatch": "Tiada padanan pintasan"
 }

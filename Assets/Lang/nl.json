@@ -2337,5 +2337,19 @@
  "Pip_ClickHint": "Klikken gaan nu door. Maak het ongedaan via het dockmenu of de snelkoppeling.",
  "Pip_Help": "Houdt een livebeeld van een venster bovenaan in een hoek bij: klik met de rechtermuisknop op het dockpictogram. Maximaal {0} vensters. Er wordt niets bewaard bij een herstart.",
  "Pip_ShortcutToggle": "Beeld in beeld van de voorruit",
- "Pip_ShortcutClick": "Doorklikken van de foto's"
+ "Pip_ShortcutClick": "Doorklikken van de foto's",
+ "ShortcutSheetSwitch": "Snelkoppelingen weergeven terwijl een toets ingedrukt wordt gehouden",
+ "ShortcutSheetHelp": "Houd de toets ingedrukt om de snelkoppelingen van Dockhaven en de menusnelkoppelingen van de app ervoor te zien. Door los te laten wordt het laken gesloten; klik erin om te zoeken en open te houden. Esc sluit het en bereikt geen andere app.",
+ "ShortcutSheetKey": "Sleutel om vast te houden",
+ "ShortcutSheetKeyWin": "Windows-toets",
+ "ShortcutSheetKeyRightCtrl": "Rechter Ctrl-toets",
+ "ShortcutSheetDelay": "Houd tijd vast",
+ "ShortcutSheetSeconds": "{0} sec",
+ "ShortcutSheetPowerToys": "PowerToys Snelkoppelingsgids is ingeschakeld en kan ook worden geopend als u een Windows-toets ingedrukt houdt. Kies hier de juiste Ctrl-toets of schakel de snelkoppelingsgids uit.",
+ "ShortcutSheetShortcut": "Laat het snelkoppelingsblad zien",
+ "ShortcutSheetSearch": "Zoek snelkoppelingen",
+ "ShortcutSheetApp": "Applicatie vooraan",
+ "ShortcutSheetNoMenu": "Deze app toont geen menu voor andere apps",
+ "ShortcutSheetNoKeys": "De menu's van deze app tonen geen snelkoppelingen",
+ "ShortcutSheetNoMatch": "Geen snelkoppelingsovereenkomsten"
 }

@@ -2368,5 +2368,19 @@
  "Pip_ClickHint": "Kliknięcia teraz przechodzą. Cofnij tę czynność z menu doku lub skrótu.",
  "Pip_Help": "Zachowuje na żywo obraz okna na górze w rogu: kliknij prawym przyciskiem myszy jego ikonę dokowania. Do {0} okien. Po ponownym uruchomieniu nic nie jest zachowywane.",
  "Pip_ShortcutToggle": "Zdjęcie na zdjęciu przedniej szyby",
- "Pip_ShortcutClick": "Klikanie zdjęć"
+ "Pip_ShortcutClick": "Klikanie zdjęć",
+ "ShortcutSheetSwitch": "Pokazuj skróty, gdy klawisz jest przytrzymywany",
+ "ShortcutSheetHelp": "Przytrzymaj klawisz, aby wyświetlić skróty Dockhaven i skróty menu aplikacji z przodu. Puszczenie zamyka arkusz; kliknij go, aby wyszukać i pozostawić go otwartym. Esc zamyka go i nie dociera do żadnej innej aplikacji.",
+ "ShortcutSheetKey": "Klucz do trzymania",
+ "ShortcutSheetKeyWin": "Klucz Windowsa",
+ "ShortcutSheetKeyRightCtrl": "Prawy klawisz Ctrl",
+ "ShortcutSheetDelay": "Przytrzymaj czas",
+ "ShortcutSheetSeconds": "{0} s",
+ "ShortcutSheetPowerToys": "Przewodnik skrótów PowerToys jest włączony i można go również otworzyć, przytrzymując klawisz Windows. Wybierz tutaj prawy klawisz Ctrl lub wyłącz Przewodnik skrótów.",
+ "ShortcutSheetShortcut": "Pokaż arkusz skrótów",
+ "ShortcutSheetSearch": "Wyszukaj skróty",
+ "ShortcutSheetApp": "Aplikacja z przodu",
+ "ShortcutSheetNoMenu": "Ta aplikacja nie wyświetla menu innym aplikacjom",
+ "ShortcutSheetNoKeys": "Menu tej aplikacji nie zawiera skrótów",
+ "ShortcutSheetNoMatch": "Brak dopasowań skrótów"
 }

@@ -2338,5 +2338,19 @@
  "Pip_ClickHint": "ক্লিক এখন মাধ্যমে পাস. ডক মেনু বা শর্টকাট থেকে এটি পূর্বাবস্থায় ফেরান।",
  "Pip_Help": "একটি কোণায় উপরে একটি উইন্ডোর একটি লাইভ ছবি রাখে: এর ডক আইকনে ডান-ক্লিক করুন। {0} জানালা পর্যন্ত। রিস্টার্টের জন্য কিছুই রাখা হয় না।",
  "Pip_ShortcutToggle": "সামনের জানালার ছবিতে ছবি",
- "Pip_ShortcutClick": "ছবির মাধ্যমে ক্লিক করুন"
+ "Pip_ShortcutClick": "ছবির মাধ্যমে ক্লিক করুন",
+ "ShortcutSheetSwitch": "একটি কী রাখা অবস্থায় শর্টকাট দেখান",
+ "ShortcutSheetHelp": "Dockhaven এর শর্টকাট এবং অ্যাপের মেনু শর্টকাটগুলি সামনে দেখতে কী ধরে রাখুন। যেতে দেওয়া শীট বন্ধ করে; অনুসন্ধান করতে এবং খোলা রাখতে এটিতে ক্লিক করুন। Esc এটি বন্ধ করে এবং অন্য কোনো অ্যাপে পৌঁছায় না।",
+ "ShortcutSheetKey": "ধরে রাখার চাবি",
+ "ShortcutSheetKeyWin": "উইন্ডোজ কী",
+ "ShortcutSheetKeyRightCtrl": "ডান Ctrl কী",
+ "ShortcutSheetDelay": "সময় ধরে রাখুন",
+ "ShortcutSheetSeconds": "{0} সে",
+ "ShortcutSheetPowerToys": "PowerToys শর্টকাট গাইড চালু আছে এবং একটি রাখা Windows কী-এর জন্যও খুলতে পারে। এখানে সঠিক Ctrl কী বেছে নিন, অথবা শর্টকাট গাইড বন্ধ করুন।",
+ "ShortcutSheetShortcut": "শর্টকাট শীট দেখান",
+ "ShortcutSheetSearch": "শর্টকাট অনুসন্ধান করুন",
+ "ShortcutSheetApp": "সামনে অ্যাপ",
+ "ShortcutSheetNoMenu": "এই অ্যাপটি অন্য অ্যাপে কোনো মেনু দেখায় না",
+ "ShortcutSheetNoKeys": "এই অ্যাপের মেনুতে কোনো শর্টকাট নেই",
+ "ShortcutSheetNoMatch": "কোন শর্টকাট মিল নেই"
 }

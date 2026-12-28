@@ -2352,5 +2352,19 @@
  "Pip_ClickHint": "Kliknutia teraz prechádzajú. Zrušte to z ponuky doku alebo zo skratky.",
  "Pip_Help": "Ponechá živý obraz okna navrchu v rohu: kliknite pravým tlačidlom myši na ikonu doku. Až {0} okien. Pri reštarte sa nič neudrží.",
  "Pip_ShortcutToggle": "Obrázok na obrázku predného okna",
- "Pip_ShortcutClick": "Preklikávanie obrázkov"
+ "Pip_ShortcutClick": "Preklikávanie obrázkov",
+ "ShortcutSheetSwitch": "Zobrazovať skratky pri podržaní tlačidla",
+ "ShortcutSheetHelp": "Podržaním klávesu zobrazíte skratky Dockhaven a skratky ponuky aplikácie v prednej časti. Povolením sa list zatvorí; kliknutím naň môžete vyhľadať a nechať ho otvorené. Esc ho zatvorí a nedostane sa k žiadnej inej aplikácii.",
+ "ShortcutSheetKey": "Kľúč na podržanie",
+ "ShortcutSheetKeyWin": "Windows kľúč",
+ "ShortcutSheetKeyRightCtrl": "Pravý kláves Ctrl",
+ "ShortcutSheetDelay": "Držte čas",
+ "ShortcutSheetSeconds": "{0} s",
+ "ShortcutSheetPowerToys": "PowerToys Shortcut Guide je zapnutý a môže sa otvoriť aj pre podržaný kláves Windows. Tu vyberte správny kláves Ctrl alebo vypnite Sprievodcu skratkami.",
+ "ShortcutSheetShortcut": "Ukážte hárok so skratkami",
+ "ShortcutSheetSearch": "Skratky vyhľadávania",
+ "ShortcutSheetApp": "Aplikácia vpredu",
+ "ShortcutSheetNoMenu": "Táto aplikácia nezobrazuje žiadne menu iným aplikáciám",
+ "ShortcutSheetNoKeys": "Ponuky tejto aplikácie nezobrazujú žiadne skratky",
+ "ShortcutSheetNoMatch": "Žiadne skratky"
 }

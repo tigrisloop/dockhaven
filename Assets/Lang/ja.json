@@ -2324,5 +2324,19 @@
  "Pip_ClickHint": "クリックが通過するようになりました。ドックメニューまたはショートカットから元に戻します。",
  "Pip_Help": "ウィンドウのライブ画像を隅の上部に保持します。ドック アイコンを右クリックします。最大 {0} ウィンドウ。再起動後は何も保持されません。",
  "Pip_ShortcutToggle": "フロントウィンドウのピクチャーインピクチャー",
- "Pip_ShortcutClick": "写真のクリックスルー"
+ "Pip_ShortcutClick": "写真のクリックスルー",
+ "ShortcutSheetSwitch": "キーを押している間ショートカットを表示する",
+ "ShortcutSheetHelp": "キーを押し続けると、Dockhaven のショートカットとアプリのメニュー ショートカットが前面に表示されます。手を離すとシートが閉じます。クリックして検索し、開いたままにしておきます。 Esc キーを押すとアプリが閉じられ、他のアプリにはアクセスできません。",
+ "ShortcutSheetKey": "保持するキー",
+ "ShortcutSheetKeyWin": "Windowsキー",
+ "ShortcutSheetKeyRightCtrl": "右Ctrlキー",
+ "ShortcutSheetDelay": "ホールドタイム",
+ "ShortcutSheetSeconds": "{0}秒",
+ "ShortcutSheetPowerToys": "PowerToys ショートカット ガイドがオンになっており、Windows キーを押しても開くことができます。ここで正しい Ctrl キーを選択するか、ショートカット ガイドをオフにします。",
+ "ShortcutSheetShortcut": "ショートカットシートを表示する",
+ "ShortcutSheetSearch": "検索ショートカット",
+ "ShortcutSheetApp": "目の前のアプリ",
+ "ShortcutSheetNoMenu": "このアプリには他のアプリへのメニューが表示されません",
+ "ShortcutSheetNoKeys": "このアプリのメニューにはショートカットが表示されません",
+ "ShortcutSheetNoMatch": "一致するショートカットはありません"
 }

@@ -2338,5 +2338,19 @@
  "Pip_ClickHint": "Klikk går nå gjennom. Angre det fra dock-menyen eller snarveien.",
  "Pip_Help": "Holder et levende bilde av et vindu øverst i et hjørne: høyreklikk på dokkeikonet. Opptil {0} vinduer. Ingenting holdes over en omstart.",
  "Pip_ShortcutToggle": "Bilde i bilde av frontvinduet",
- "Pip_ShortcutClick": "Gjennomklikk av bildene"
+ "Pip_ShortcutClick": "Gjennomklikk av bildene",
+ "ShortcutSheetSwitch": "Vis snarveier mens en tast holdes nede",
+ "ShortcutSheetHelp": "Hold nede tasten for å se Dockhavens snarveier og meny-snarveiene til appen foran. Å slippe løs lukker arket; klikk i den for å søke og holde den åpen. Esc lukker den og når ingen annen app.",
+ "ShortcutSheetKey": "Nøkkel å holde",
+ "ShortcutSheetKeyWin": "Windows-tast",
+ "ShortcutSheetKeyRightCtrl": "Høyre Ctrl-tast",
+ "ShortcutSheetDelay": "Hold tid",
+ "ShortcutSheetSeconds": "{0} s",
+ "ShortcutSheetPowerToys": "PowerToys Shortcut Guide er på og kan også åpnes for en holdt Windows-tast. Velg høyre Ctrl-tast her, eller slå av Snarveisguide.",
+ "ShortcutSheetShortcut": "Vis snarveiarket",
+ "ShortcutSheetSearch": "Søk snarveier",
+ "ShortcutSheetApp": "App foran",
+ "ShortcutSheetNoMenu": "Denne appen viser ingen meny til andre apper",
+ "ShortcutSheetNoKeys": "Menyene til denne appen viser ingen snarveier",
+ "ShortcutSheetNoMatch": "Ingen snarvei matcher"
 }

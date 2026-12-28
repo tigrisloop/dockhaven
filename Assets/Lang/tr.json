@@ -2333,5 +2333,19 @@
   "Pip_ClickHint": "Tıklamalar artık içinden geçiyor. Geri almak için dock menüsünü veya kısayolu kullanın.",
   "Pip_Help": "Bir pencerenin canlı görüntüsünü köşede üstte tutar: dock simgesine sağ tıklayın. En fazla {0} pencere. Yeniden başlatınca kaydedilmez.",
   "Pip_ShortcutToggle": "Öndeki pencere için resim içinde resim",
-  "Pip_ShortcutClick": "Küçük pencerelerde tıklama geçirme"
+  "Pip_ShortcutClick": "Küçük pencerelerde tıklama geçirme",
+  "ShortcutSheetSwitch": "Bir tuş basılı tutulunca kısayolları göster",
+  "ShortcutSheetHelp": "Dockhaven'ın kısayollarını ve öndeki uygulamanın menü kısayollarını görmek için tuşu basılı tutun. Tuşu bırakınca sayfa kapanır; aramak ve açık tutmak için içine tıklayın. Esc sayfayı kapatır ve başka bir uygulamaya iletilmez.",
+  "ShortcutSheetKey": "Basılı tutulacak tuş",
+  "ShortcutSheetKeyWin": "Windows tuşu",
+  "ShortcutSheetKeyRightCtrl": "Sağ Ctrl tuşu",
+  "ShortcutSheetDelay": "Basılı tutma süresi",
+  "ShortcutSheetSeconds": "{0} sn",
+  "ShortcutSheetPowerToys": "PowerToys Kısayol Kılavuzu açık ve Windows tuşu basılı tutulunca o da açılabilir. Burada sağ Ctrl tuşunu seçin veya Kısayol Kılavuzu'nu kapatın.",
+  "ShortcutSheetShortcut": "Kısayol sayfasını göster",
+  "ShortcutSheetSearch": "Kısayollarda ara",
+  "ShortcutSheetApp": "Öndeki uygulama",
+  "ShortcutSheetNoMenu": "Bu uygulama diğer uygulamalara menü göstermiyor",
+  "ShortcutSheetNoKeys": "Bu uygulamanın menülerinde kısayol görünmüyor",
+  "ShortcutSheetNoMatch": "Eşleşen kısayol yok"
 }
