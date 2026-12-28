@@ -58,6 +58,7 @@ internal sealed class CaptureEditorWindow : Window
         try
         {
             string? status = null;
+            bool activate = true;
             var hint = kind switch
             {
                 CaptureKind.Scrolling => "CaptureHintScrolling",
@@ -73,10 +74,10 @@ internal sealed class CaptureEditorWindow : Window
             };
             await ScreenCapture.RegionAsync(UiText.Get(hint), delayMs, picture =>
             {
-                var editor = new CaptureEditorWindow(picture, scrolling: kind == CaptureKind.Scrolling);
+                var editor = new CaptureEditorWindow(picture, scrolling: kind == CaptureKind.Scrolling) { ShowActivated = activate };
                 if (status is { } message) editor.Loaded += (_, _) => editor.Say(message);
                 editor.Show();
-                editor.Activate();
+                if (activate) editor.Activate();
                 return Task.FromResult(true);
             }, pick);
 
@@ -84,6 +85,7 @@ internal sealed class CaptureEditorWindow : Window
             {
                 if (await ScreenCapture.PickScrollWindow(pickerHint) is not { } target) return null;
                 var result = await ScrollCapture.CaptureAsync(target);
+                activate = result.Stop != ScrollStop.WindowLost && !SessionPause.Paused;
                 status = result.Stop switch
                 {
                     ScrollStop.Complete => null,
@@ -440,7 +442,8 @@ internal sealed class CaptureEditorWindow : Window
 
     private void Refresh()
     {
-        if (_picture is not null) _image.Source = CaptureMarks.Render(_picture, _marks.All);
+        if (_picture is not null)
+            _image.Source = _viewport is not null && _marks.All.Count == 0 ? _picture : CaptureMarks.Render(_picture, _marks.All);
     }
 
     private void Say(string text)
@@ -495,6 +498,12 @@ internal sealed class CaptureEditorWindow : Window
         var step = modifiers == ModifierKeys.Shift ? 1 : (modifiers == ModifierKeys.Control ? 48 : 8) * _unit;
         var move = key switch { Key.Left => new Vector(-step, 0), Key.Right => new Vector(step, 0), Key.Up => new Vector(0, -step), Key.Down => new Vector(0, step), _ => default };
         if (move == default && key is not (Key.Enter or Key.Space or Key.Delete)) return false;
+        if (_viewport is { ExtentHeight: > 0, ViewportHeight: > 0 } viewport)
+        {
+            var ratio = _height / viewport.ExtentHeight;
+            double top = viewport.VerticalOffset * ratio, visible = viewport.ViewportHeight * ratio;
+            if (_at.Y < top || _at.Y >= top + visible) _at.Y = top + visible / 2;
+        }
         _at = Inside(_at + move);
         Canvas.SetLeft(_cursor, _at.X - 9 * _unit);
         Canvas.SetTop(_cursor, _at.Y - 9 * _unit);

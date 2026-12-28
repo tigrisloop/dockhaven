@@ -400,7 +400,23 @@ public class CaptureEditorTests : IDisposable
                 var viewport = Assert.IsType<ScrollViewer>(editor.Surface.Content);
                 Assert.Equal(ScrollBarVisibility.Auto, viewport.VerticalScrollBarVisibility);
                 Assert.Equal(2200, editor.Shown!.PixelHeight);
+                var root = (FrameworkElement)editor.Content;
+                var visible = new Rect(0, 0, 880, 520);
+                root.Measure(visible.Size);
+                root.Arrange(visible);
+                root.UpdateLayout();
+                Assert.True(viewport.ScrollableHeight > 0,
+                    $"root {root.ActualWidth} × {root.ActualHeight}, viewport {viewport.ActualWidth} × {viewport.ActualHeight}, extent {viewport.ExtentHeight}, visible {viewport.ViewportHeight}");
                 Assert.True(editor.OnPicture(Key.PageDown, ModifierKeys.None));
+                Pump();
+                root.UpdateLayout();
+                Assert.True(viewport.VerticalOffset > 0);
+
+                editor.Tool = MarkKind.Step;
+                var top = viewport.VerticalOffset * 2200 / viewport.ExtentHeight;
+                var bottom = (viewport.VerticalOffset + viewport.ViewportHeight) * 2200 / viewport.ExtentHeight;
+                Assert.True(editor.OnPicture(Key.Enter, ModifierKeys.None));
+                Assert.InRange(Assert.Single(editor.Marks.All).From.Y, top, bottom);
             }
             finally { editor.Close(); }
         });
