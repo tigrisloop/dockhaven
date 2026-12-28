@@ -34,4 +34,7 @@ Page: [quick-look.md](quick-look.md) (Space in Explorer or on the desktop: what 
 Page: [mouse-tools.md](mouse-tools.md) (shake or Ctrl twice to find the pointer, hide it while typing, click rings, the spare mouse buttons).
 Page: [text-snippets.md](text-snippets.md) (text snippets: keywords that expand in any app, the hook, what is skipped).
 Page: [battery-health.md](battery-health.md) (battery health from powercfg: parsing, privacy of the report, maker tips).
+Page: [picture-in-picture.md](picture-in-picture.md) (a small live copy of any window: thumbnail, crop, click-through, places).
+Page: [shortcut-sheet.md](shortcut-sheet.md) (a held key shows the shortcuts: which keys are kept from Windows, and when).
+Page: [number-keys.md](number-keys.md) (Win+1 to Win+9 open dock items while the dock replaces the taskbar).
 [Size and runtime weight](../size-and-weight.md) covers package measurements, asset verification, publish trade-offs and the manual performance checks.
