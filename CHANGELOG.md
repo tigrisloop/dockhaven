@@ -24,6 +24,7 @@
 - Mars, in place of Ask AI: select text in any app, press Ctrl+Alt+Space, and translate, explain, rewrite, fix or summarize it with the AI provider you choose (Ollama or LM Studio on this PC, or your own key). It can read text from the screen, chat and read aloud, and an optional download lets you speak to it without your voice leaving the PC. Off until you set a provider; text is sent only after you pick an action.
 - Quick Search finds files by name and by content from the Windows index, from Everything when it runs, and optionally from Dockhaven's own list of names; a file opens in the preview first, Ctrl+Enter opens its app; folders can be left out (Settings).
 - When the displays change (docking, a projector, sleep, a monitor off), windows go back to where they were the last time the same displays were connected (off at first; Settings, Windows). Issue 7 stays open for more testing.
+- Picture in picture for any window: a small live copy of a window, or of a part of it, stays in a corner on top, with opacity and click-through (dock icon menu, or a shortcut you record). With the compact dock, Dockhaven's short messages now show too.
 
 ### Changed
 - Quick Search looks in all its sources at once and never holds up typing; a key pressed early waits for the results. A script or a file on a network in the results opens its folder instead of running. On small screens the list scrolls.
