@@ -44,6 +44,7 @@ internal sealed class NativeWindows : IWindowSystem
         return traits;
     }
 
+    internal static bool Minimized(nint window) => IsIconic(window);
     public Display[] Screens() => Displays.Read();
     public nint Foreground() => GetForegroundWindow();
 
@@ -75,6 +76,8 @@ internal sealed class NativeWindows : IWindowSystem
         return Displays.TryGetAreas(MonitorFromRect(ref area, 2 /* nearest */), out var display, out var work)
             ? BetweenScreenAndWorkspace(rect, display, work, toScreen) : rect;
     }
+
+    public bool Sizable(nint window) => (GetWindowLong(window, -16 /* GWL_STYLE */) & 0x00040000 /* WS_THICKFRAME */) != 0;
 
     public (Int32Rect Bounds, Int32Rect Frame)? Rects(nint window) =>
         Displays.Bounds(window) is { IsEmpty: false } bounds ? (bounds, Displays.VisibleBounds(window)) : null;

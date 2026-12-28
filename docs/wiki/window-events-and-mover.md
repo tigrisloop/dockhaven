@@ -159,3 +159,39 @@ it, only while the switch is on; it then takes the place of the simple move and 
 `Services/MinimizeGuard.cs`: a surface that must not stay minimized calls `MinimizeGuard.Watch(this, putBack)` in its constructor. It
 listens to that window's own messages only. Hidden stays hidden. Settings and dialogs are not watched. Never test it with Win+M or
 "minimize all": `Checks.MinimizeAll.cs` minimizes Dockhaven's watched windows one by one.
+
+## Per-app window rules (opacity, always on top, starting place)
+
+`AppWindowRule` (Preferences.cs, saved in `settings.json`) holds `Opacity` (percent, 0 = unchanged, never below 30), `OnTop` and
+`Position` (parts of a work area; `Display` says which). `Services/AppRules.cs` cleans what a file holds. The list is in Settings,
+Windows (`SettingsWindow.WindowRules.cs`).
+
+- `Services/WindowOpacity.cs` gives windows their look, from the window list (`WindowPlacement.TrackWindows`) and on a rule change
+  (`NotifyRulesChanged`). No hook and no repeating timer (only the single look below, and one like it for a start place);
+  without a look in any rule and nothing changed, no window is asked.
+- It writes `window-looks.txt` (handle, program start, 1 see-through, 2 on top) before the first change. Only a window that was
+  neither is changed, so putting back is: not layered, not topmost. It runs when the rule is cleared, on exit (not at session end),
+  at the next start and in Dockhaven Recovery.
+- A look is given once per window and rule value, so what the person changes afterwards stays.
+- **On top is only posted** (`SWP_ASYNCWINDOWPOS`), and a program can keep its place. One look 500 ms after the last request
+  decides: not on top yet is noted as a refusal; still on top keeps the journal line for a later exit, start or Recovery. Never
+  trust a read right after posting: while a program answers the change, the topmost bit can be off although it then stays on.
+  Recovery waits 100 ms, asks the program whether it answers, and reads then.
+- Refused, with a note in the list: windows that are layered already, classes with `CS_OWNDC` or `CS_CLASSDC`, programs running as
+  administrator, and programs that take the style away again. **WPF windows do that** (their `WM_STYLECHANGING` handler removes
+  `WS_EX_LAYERED` set from outside), so WPF apps cannot be made see-through this way. Always on top works on them.
+- The minimize and open effects treat a window Dockhaven layered like any other and give it its opacity back
+  (`GenieAnimator.OwnAlpha`). A window an effect has hidden when its rule is due gets it at `WindowOpacity.Shown`, with the rules
+  as they are then. `GenieRecovery` takes away only the layered style the effect itself added: writing the old style back after
+  Recovery had removed ours would leave a layered window without attributes, which cannot be seen.
+- The dock glass (`ScreenGlass`) keeps counting such a window as a window, not as an overlay.
+- The starting place goes through the mover (`StartPosition`, `FirstTime(window, "app-position")`), so it is put back like any move
+  and a window the person has moved since stays. A window without a sizing border is moved, not sized. `Maximize` goes before it.
+- A rule places only windows that open while Dockhaven runs. Those open at the start (every visible one, also on another virtual
+  desktop) get opacity and on top, and are marked as already placed, so a restart moves nothing. `TrackWindows` does nothing
+  until `Start` has the displays.
+- A rule's display that is away: the saved place is used on the display the window opened on. A window that cannot be moved yet
+  (no answer) keeps its turn for a short look and the next changes of the window list, four tries in all; one that rejects the
+  move gets the note `LookRefusal.Place`. A cleared place that cannot go back now (hidden to the tray) is tried again when the
+  list has the window.
+- An installed web app's rule goes before its browser's (`AppRules.FindKey`).

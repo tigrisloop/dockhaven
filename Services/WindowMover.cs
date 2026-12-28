@@ -39,6 +39,8 @@ internal interface IWindowSystem
     (Int32Rect Bounds, Int32Rect Frame)? Rects(nint window);
     WindowPlace? Place(nint window);
     void Unmaximize(nint window);
+    /// <summary>The window has a border to size it by.</summary>
+    bool Sizable(nint window) => true;
     bool SetBounds(nint window, Int32Rect bounds);
     /// <summary>Posts the move and does not wait until the program has taken it. False when Windows refuses it.</summary>
     bool Post(nint window, Int32Rect bounds) => SetBounds(window, bounds);
@@ -112,6 +114,16 @@ internal sealed class WindowMover
     /// <summary>True once for each window and rule, also after the window was away on another virtual desktop.</summary>
     internal bool FirstTime(nint window, string rule) => _windows.Identify(window) is { } id && _applied.Add((id, rule));
 
+    /// <summary>The rule could not be tried: the window keeps its <see cref="FirstTime"/>.</summary>
+    internal void NotYet(nint window, string rule)
+    {
+        if (_windows.Identify(window) is { } id) _applied.Remove((id, rule));
+    }
+
+    /// <summary>Whether the window's visible frame is on <paramref name="visible"/>.</summary>
+    internal bool IsAt(nint window, Int32Rect visible) => _windows.Rects(window) is { } now
+        && (Near(now.Frame, visible) || !_windows.Sizable(window) && Math.Abs(now.Frame.X - visible.X) <= 1 && Math.Abs(now.Frame.Y - visible.Y) <= 1);
+
     /// <summary>Puts the window's visible frame on <paramref name="visible"/> (screen pixels). A maximized window is restored first.</summary>
     internal MoveResult Move(nint window, Int32Rect visible, MoveSource source)
     {
@@ -124,6 +136,9 @@ internal sealed class WindowMover
         if (source == MoveSource.User) MovedByPerson(window); // also when it is there already
         if (_windows.Rects(window) is not { } now) return MoveResult.Failed;
         var maximized = traits.HasFlag(WindowTraits.Maximized);
+        // A saved start place does not stretch a window of a fixed size; a maximized one can be sized, or it could not be so.
+        if (source == MoveSource.StartPosition && !maximized && !_windows.Sizable(window))
+            visible = new(visible.X, visible.Y, now.Frame.Width, now.Frame.Height);
         if (!maximized && Near(now.Frame, visible)) return MoveResult.Moved;
 
         // A slide back is a rescue: there is nothing to put back to, and another source's entry keeps what it had, so that a
@@ -188,12 +203,13 @@ internal sealed class WindowMover
     /// The feature was switched off: its windows go back, except those another source has moved since and still has.
     /// <paramref name="before"/> is for a source that moves windows for a while only: a window that another source had moved
     /// before goes back to where this one found it, and that other source keeps the place from before.
+    /// <paramref name="only"/> picks the windows when the feature takes back some and not all.
     /// </summary>
-    internal void PutBack(MoveSource source, IReadOnlyDictionary<nint, WindowPlace>? before = null) => KeepingTheFocus(inTime =>
+    internal void PutBack(MoveSource source, IReadOnlyDictionary<nint, WindowPlace>? before = null, Func<nint, bool>? only = null) => KeepingTheFocus(inTime =>
     {
         foreach (var (handle, entry) in _entries.ToArray())
         {
-            if ((entry.Movers & Bit(source)) == 0) continue;
+            if ((entry.Movers & Bit(source)) == 0 || only?.Invoke((nint)handle) == false) continue;
             var rest = entry.Movers & ~Bit(source);
             if (rest != 0 && before is not null && before.TryGetValue((nint)handle, out var found))
             {
