@@ -40,6 +40,9 @@ internal static class AppRules
     internal static string? FindKey(IReadOnlyDictionary<string, AppWindowRule> rules, TrackedWindow window)
     {
         if (rules.Count == 0) return null;
+        // The app it is goes before the program it runs in: an installed web app's rule before its browser's.
+        foreach (var key in rules.Keys)
+            if (InstalledApp.IsShellTarget(key) && window.MatchesTarget(key)) return key;
         if (window.ExecutablePath is { } path && rules.ContainsKey(path)) return path;
         foreach (var key in rules.Keys)
             if (window.MatchesTarget(key)) return key;
@@ -57,6 +60,7 @@ internal static class AppRules
 
     internal static AppWindowRule Clean(AppWindowRule rule) => rule with
     {
+        Display = rule.Display ?? "", // a file can hold null
         Opacity = rule.Opacity is <= 0 or >= 100 ? 0 : Math.Max(WindowOpacity.Least, rule.Opacity),
         Position = rule.Position?.Clean()
     };

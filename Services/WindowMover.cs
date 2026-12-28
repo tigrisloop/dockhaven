@@ -114,6 +114,16 @@ internal sealed class WindowMover
     /// <summary>True once for each window and rule, also after the window was away on another virtual desktop.</summary>
     internal bool FirstTime(nint window, string rule) => _windows.Identify(window) is { } id && _applied.Add((id, rule));
 
+    /// <summary>The rule could not be tried: the window keeps its <see cref="FirstTime"/>.</summary>
+    internal void NotYet(nint window, string rule)
+    {
+        if (_windows.Identify(window) is { } id) _applied.Remove((id, rule));
+    }
+
+    /// <summary>Whether the window's visible frame is on <paramref name="visible"/>.</summary>
+    internal bool IsAt(nint window, Int32Rect visible) => _windows.Rects(window) is { } now
+        && (Near(now.Frame, visible) || !_windows.Sizable(window) && Math.Abs(now.Frame.X - visible.X) <= 1 && Math.Abs(now.Frame.Y - visible.Y) <= 1);
+
     /// <summary>Puts the window's visible frame on <paramref name="visible"/> (screen pixels). A maximized window is restored first.</summary>
     internal MoveResult Move(nint window, Int32Rect visible, MoveSource source)
     {

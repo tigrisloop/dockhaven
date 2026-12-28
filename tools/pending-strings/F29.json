@@ -1,8 +1,8 @@
 {
   "WindowRules_Help": {
-    "tr": "Bir uygulamanın pencerelerine kendi görünümünü ve başlangıç yerini verin. Saydamlık ve her zaman üstte hemen uygulanır; başlangıç yeri yeni pencerelere ve Dockhaven başlarken açık olanlara uygulanır.",
-    "en": "Give an app's windows their own look and starting place. Opacity and always on top apply at once; the starting place applies to new windows, and to open ones when Dockhaven starts.",
-    "ar": "امنح نوافذ التطبيق مظهرًا خاصًا ومكان بدء خاصًا بها. تُطبَّق الشفافية والبقاء في المقدمة فورًا، أما مكان البدء فيُطبَّق على النوافذ الجديدة وعلى المفتوحة عند تشغيل Dockhaven."
+    "tr": "Bir uygulamanın pencerelerine kendi görünümünü ve başlangıç yerini verin. Saydamlık ve her zaman üstte hemen uygulanır; başlangıç yeri yalnızca Dockhaven çalışırken açılan pencerelere uygulanır.",
+    "en": "Give an app's windows their own look and starting place. Opacity and always on top apply at once; the starting place applies only to windows that open while Dockhaven is running.",
+    "ar": "امنح نوافذ التطبيق مظهرًا خاصًا ومكان بدء خاصًا بها. تُطبَّق الشفافية والبقاء في المقدمة فورًا، أما مكان البدء فيُطبَّق فقط على النوافذ التي تُفتح أثناء تشغيل Dockhaven."
   },
   "WindowRules_Add": { "tr": "Açık bir uygulama ekle", "en": "Add an open app", "ar": "إضافة تطبيق مفتوح" },
   "WindowRules_AddButton": { "tr": "Ekle", "en": "Add", "ar": "إضافة" },
@@ -42,6 +42,11 @@
     "tr": "Bu uygulama yönetici olarak çalışıyor, bu yüzden Dockhaven pencerelerini değiştiremiyor.",
     "en": "This app runs as administrator, so Dockhaven cannot change its windows.",
     "ar": "يعمل هذا التطبيق بصلاحيات المسؤول، لذلك لا يستطيع Dockhaven تغيير نوافذه."
+  },
+  "WindowRules_RefusedPlace": {
+    "tr": "Bu uygulama kayıtlı yeri veya boyutu kabul etmedi.",
+    "en": "This app did not take the saved place or size.",
+    "ar": "لم يقبل هذا التطبيق المكان أو الحجم المحفوظ."
   },
   "WindowRules_Refused": {
     "tr": "Bu uygulama pencerelerinin değiştirilmesine izin vermiyor.",

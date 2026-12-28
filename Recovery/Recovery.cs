@@ -217,8 +217,13 @@ internal static class Recovery
                 if ((GetWindowLong(window, -20) & 0x80000) != 0) return false;
             }
         }
+        if ((changed & 2) == 0) return true;
         // Not topmost any more; posted (0x4000), and neither moved, sized nor activated.
-        return (changed & 2) == 0 || SetWindowPos(window, new IntPtr(-2), 0, 0, 0, 0, 0x4013);
+        if (!SetWindowPos(window, new IntPtr(-2), 0, 0, 0, 0, 0x4013)) return false;
+        // Only the window says whether it has done it: a program may keep itself on top, and then the line is kept. While such a
+        // program answers the change the setting is off for a moment, so it is read a little later and not at once.
+        Thread.Sleep(100);
+        return Answers(window) && (GetWindowLong(window, -20) & 0x8) == 0;
     }
 
     // The windows Dockhaven moved, as Services/WindowMover.cs writes them, one per line: handle, program start, movers, last mover,

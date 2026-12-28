@@ -6,7 +6,7 @@ using Dockhaven.Models;
 namespace Dockhaven.Services;
 
 /// <summary>Why an app did not take the look its rule asks for.</summary>
-internal enum LookRefusal { OwnDrawing, Layered, Administrator, Refused }
+internal enum LookRefusal { OwnDrawing, Layered, Administrator, Refused, Place }
 
 internal interface IWindowLooks
 {
@@ -37,6 +37,8 @@ internal sealed class WindowOpacity
     internal const int Least = 30;
     /// <summary>After this long no further window is put back; the rest stays in the journal.</summary>
     private const long Patience = 1500;
+    /// <summary>How long a program has to do what was posted to it, before it is looked at once more.</summary>
+    private static readonly TimeSpan LookAfter = TimeSpan.FromMilliseconds(500);
 
     [Flags] private enum Changed { None = 0, Layered = 1, Topmost = 2 }
     private sealed record Look(WindowId Id, Changed Changed);
@@ -54,16 +56,20 @@ internal sealed class WindowOpacity
 
     private readonly IWindowLooks _windows;
     private readonly string _journal;
+    private readonly Func<TimeSpan, Action, IDisposable> _later;
     private readonly Dictionary<long, Look> _looks = [];
     private readonly Dictionary<long, Asked> _asked = [];
     private readonly Dictionary<long, byte> _alphas = [];
     /// <summary>Windows an effect was animating when their rule was due.</summary>
     private readonly Dictionary<long, (string? Key, AppWindowRule? Rule)> _animating = [];
     private readonly Dictionary<string, LookRefusal> _refusals = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Requests for on top, or not, that a window has not been seen to take yet.</summary>
+    private readonly Dictionary<long, (WindowId Id, string? Key, bool On)> _unseen = [];
+    private IDisposable? _look;
 
-    internal WindowOpacity(IWindowLooks windows, string journal)
+    internal WindowOpacity(IWindowLooks windows, string journal, Func<TimeSpan, Action, IDisposable>? later = null)
     {
-        (_windows, _journal) = (windows, journal);
+        (_windows, _journal, _later) = (windows, journal, later ?? WindowSlideBack.OnceAfter);
         Load();
     }
 
@@ -79,9 +85,13 @@ internal sealed class WindowOpacity
         foreach (var (key, why) in _refusals.ToArray())
         {
             var rule = rules.GetValueOrDefault(key);
-            if (rule is null || !Wants(rule) || why is LookRefusal.Layered or LookRefusal.OwnDrawing && rule.Opacity == 0)
+            if (rule is null || !Wants(rule) || why is LookRefusal.Layered or LookRefusal.OwnDrawing && rule.Opacity == 0
+                || why == LookRefusal.Refused && rule.Opacity == 0 && !rule.OnTop || why == LookRefusal.Place && rule.Position is null)
                 Note(key, null);
         }
+        // A window an effect still hides gets what the rules say when it is shown, not what they said when it was hidden.
+        foreach (var (window, due) in _animating.ToArray())
+            _animating[window] = (due.Key, due.Key is null ? null : rules.GetValueOrDefault(due.Key));
         if (_looks.Count == 0 && _asked.Count == 0 && !rules.Values.Any(Wants)) return;
 
         var listed = new HashSet<long>();
@@ -162,15 +172,56 @@ internal sealed class WindowOpacity
     private bool SetOnTop(nint window, WindowId id, string? key, bool on)
     {
         var ours = Has(window, Changed.Topmost);
-        if (!on) return !ours || _windows.SetTopmost(window, false) && Mark(window, id, Changed.Topmost, false);
-        if (ours || _windows.Topmost(window)) return true;
-        if (!Mark(window, id, Changed.Topmost, true)) return false;
-        if (!_windows.SetTopmost(window, true))
+        if (!on)
         {
-            Mark(window, id, Changed.Topmost, false);
+            if (!ours) return true;
+            if (OffTheTop(window)) return Mark(window, id, Changed.Topmost, false);
+            if (!_windows.SetTopmost(window, false)) return false;
+            Expect(window, id, key, false);
+            return true;
+        }
+        // A request still on its way can undo what the window looks like now, so this one is posted after it.
+        if (!_unseen.ContainsKey(window) && (ours || _windows.Topmost(window))) return true;
+        if (!ours && !Mark(window, id, Changed.Topmost, true)) return false;
+        if (_windows.SetTopmost(window, true)) Expect(window, id, key, true);
+        else
+        {
+            _unseen.Remove(window);
+            if (!ours) Mark(window, id, Changed.Topmost, false);
             Note(key!, LookRefusal.Refused);
         }
         return true;
+    }
+
+    /// <summary>Not on top, and no request on its way that could change that.</summary>
+    private bool OffTheTop(nint window) => !_unseen.ContainsKey(window) && !_windows.Topmost(window);
+
+    /// <summary>
+    /// The request is only posted, and a program may not do it. What the window says counts after one short look, not at once:
+    /// the setting goes or comes for a moment also while a program that does not take it answers the change.
+    /// </summary>
+    private void Expect(nint window, WindowId id, string? key, bool on)
+    {
+        _unseen[window] = (id, key, on);
+        _look?.Dispose(); // one look, a while after the last request
+        _look = _later(LookAfter, LookAgain);
+    }
+
+    private void LookAgain()
+    {
+        _look = null;
+        foreach (var (handle, (id, key, on)) in _unseen.ToArray())
+        {
+            var window = (nint)handle;
+            _unseen.Remove(handle);
+            if (_windows.Identify(window) != id) continue;
+            if (_windows.Topmost(window) == on)
+            {
+                if (!on) Mark(window, id, Changed.Topmost, false);
+            }
+            // Not done: the journal keeps the line, so that a later exit, start or Recovery takes it back all the same.
+            else if (on && key is not null && (_windows.Traits(window) & WindowTraits.Hung) == 0) Note(key, LookRefusal.Refused);
+        }
     }
 
     /// <summary>Everything Dockhaven changed goes back: on exit, and at the next start after a crash.</summary>
@@ -187,7 +238,15 @@ internal sealed class WindowOpacity
             {
                 if ((_windows.Traits(window) & (WindowTraits.Hung | WindowTraits.Elevated)) != 0) continue;
                 if (look.Changed.HasFlag(Changed.Layered) && !_windows.Opaque(window)) continue;
-                if (look.Changed.HasFlag(Changed.Topmost) && !_windows.SetTopmost(window, false)) continue;
+                if (look.Changed.HasFlag(Changed.Topmost) && !OffTheTop(window))
+                {
+                    if (!_windows.SetTopmost(window, false)) continue;
+                    // Only posted: the line stays until the window is seen off the top, at the latest at the next start.
+                    _looks[handle] = look with { Changed = Changed.Topmost };
+                    _alphas.Remove(handle);
+                    Expect(window, look.Id, null, false);
+                    continue;
+                }
             }
             _looks.Remove(handle);
             _alphas.Remove(handle);
@@ -216,10 +275,12 @@ internal sealed class WindowOpacity
         _animating.Remove(window);
         _asked.Remove(window);
         _alphas.Remove(window);
+        _unseen.Remove(window);
         if (_looks.Remove(window)) Save();
     }
 
-    private void Note(string key, LookRefusal? why)
+    /// <summary>What the list of rules says about an app; null takes it away.</summary>
+    internal void Note(string key, LookRefusal? why)
     {
         if (Refusal(key) == why) return;
         if (why is { } reason) _refusals[key] = reason;
