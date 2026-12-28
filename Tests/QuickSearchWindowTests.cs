@@ -342,7 +342,7 @@ public class QuickSearchWindowTests
         // Opening a row dismisses the window with a fade whose easing belongs to another test's thread: count it as closing already.
         typeof(OverlayWindow).GetField("_dismissing", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(window, true);
         Set(window, "_engine", new QuickSearchEngine(new Source(names)));
-        Set(window, "_launch", (Action<string>)opened.Add);
+        Set(window, "_launch", (Func<string, bool>)(target => { opened.Add(target); return true; }));
         Set(window, "_preview", (Action<string>)opened.Add);      // a file row opens its preview
         return opened;
     }

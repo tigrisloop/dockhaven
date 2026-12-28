@@ -277,7 +277,7 @@ public sealed class UsageRankingTests : IDisposable
             var launched = new List<string>();
             // The fade out is shared by the threads of the other window tests; leave the window as it is.
             typeof(OverlayWindow).GetField("_dismissing", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(window, true);
-            QuickSearchHarness.Set(window, "_launch", (Action<string>)launched.Add);
+            QuickSearchHarness.Set(window, "_launch", (Func<string, bool>)(target => { launched.Add(target); return true; }));
             QuickSearchHarness.Set(window, "_preview", (Action<string>)launched.Add);
             QuickSearchHarness.Set(window, "_apps", new List<InstalledApp>());
             QuickSearchHarness.Set(window, "_files", new List<SearchWidget.Entry> { new("qzx note.txt", file, false) });
