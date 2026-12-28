@@ -80,7 +80,7 @@ internal sealed class CaptureMarks
         return baked;
     }
 
-    private static bool Hides(CaptureMark mark) => mark.Kind is MarkKind.Blur or MarkKind.Cover;
+    internal static bool Hides(CaptureMark mark) => mark.Kind is MarkKind.Blur or MarkKind.Cover;
 
     // ---- the pixels ----
 

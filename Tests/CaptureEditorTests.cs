@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -19,14 +20,20 @@ namespace Dockhaven.Tests;
 public class CaptureEditorTests : IDisposable
 {
     private readonly AppLanguage _before = UiText.Current.Language;
-    public void Dispose() => UiText.Current.SetLanguage(_before);
+    private readonly Sent _sent = new();
+
+    public void Dispose()
+    {
+        UiText.Current.SetLanguage(_before);
+        _sent.Dispose();
+    }
 
     private static BitmapSource Page() => Picture(400, 300, (x, y) => (x + y) % 2 == 0 ? Colors.Black : Colors.White);
 
-    private static void With(Action<CaptureEditorWindow> body, Func<bool>? discard = null) => Sta.Run(() =>
+    private void With(Action<CaptureEditorWindow> body, Func<bool>? discard = null) => Sta.Run(() =>
     {
         TestApplication.Ensure();
-        var editor = new CaptureEditorWindow(Page(), discard ?? (() => true));
+        var editor = new CaptureEditorWindow(Page(), discard ?? (() => true), _sent.To);
         try { body(editor); }
         finally { editor.Close(); Pump(); }
     });
@@ -231,6 +238,153 @@ public class CaptureEditorTests : IDisposable
             Assert.Equal(FlowDirection.RightToLeft, editor.FlowDirection);
             Assert.Equal(FlowDirection.LeftToRight, editor.Surface.FlowDirection);
         });
+    }
+
+    // ---- copy, save and pin ----
+
+    private static void Hide(CaptureEditorWindow editor)
+    {
+        editor.Tool = MarkKind.Cover;
+        Drag(editor, 40, 40, 240, 100);
+    }
+
+    private static Color At(Color[][] pixels) => pixels[60][100];
+
+    private static readonly Color Dark = Color.FromRgb(30, 28, 28);
+
+    [Fact]
+    public void CopySaveAndPinGiveTheCoveredPictureAndNothingElse() => With(editor =>
+    {
+        Hide(editor);
+        foreach (var key in new[] { Key.C, Key.S, Key.P }) Assert.True(editor.Command(key, ModifierKeys.Control));
+        var copied = Assert.Single(_sent.Copied);
+        Assert.Equal(Dark, At(copied));
+        Assert.Equal(copied, _sent.Saved());
+        Assert.Equal(copied, Assert.Single(_sent.Pinned));
+        Assert.Equal(copied, Pixels(editor.Shown!));
+    });
+
+    [Fact]
+    public void TheButtonsDoTheSameAsTheKeys() => With(editor =>
+    {
+        foreach (var name in new[] { "CaptureCopy", "CaptureSave", "CapturePin" })
+            All<Button>(editor).Single(b => AutomationProperties.GetName(b) == UiText.Get(name)).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Assert.Single(_sent.Copied);
+        Assert.Single(_sent.Files);
+        Assert.Single(_sent.Pinned);
+    });
+
+    [Fact]
+    public void TextStillBeingTypedIsInWhatIsSaved() => With(editor =>
+    {
+        editor.Tool = MarkKind.Text;
+        editor.Press(new Point(20, 20));
+        editor.Typing!.Text = "note";
+        Assert.False(editor.Command(Key.C, ModifierKeys.Control)); // the box copies its own text
+        Assert.True(editor.Command(Key.S, ModifierKeys.Control));
+        Assert.Null(editor.Typing);
+        Assert.Equal("note", Assert.Single(editor.Marks.All).Text);
+        Assert.Equal(Pixels(editor.Shown!), _sent.Saved());
+    });
+
+    [Fact]
+    public void AfterSavingNoUndoBringsBackWhatWasCovered() => With(editor =>
+    {
+        editor.Tool = MarkKind.Arrow;
+        Drag(editor, 10, 200, 300, 200);
+        Hide(editor);
+        editor.Command(Key.S, ModifierKeys.Control);
+        for (var i = 0; i < 5; i++) editor.Command(Key.Z, ModifierKeys.Control);
+        Assert.Empty(editor.Marks.All);
+        Assert.Equal(Dark, At(Pixels(editor.Shown!)));
+    });
+
+    [Fact]
+    public void SavingAgainAfterALaterCoverLeavesNoUncoveredFile() => With(editor =>
+    {
+        editor.Command(Key.S, ModifierKeys.Control);
+        Assert.NotEqual(Dark, At(_sent.Saved()));
+        Hide(editor);
+        editor.Command(Key.S, ModifierKeys.Control);
+        Assert.Equal(Dark, At(_sent.Saved())); // the one file, replaced
+    });
+
+    [Fact]
+    public void ASaveThatFailsKeepsEveryStepAndStillAsks()
+    {
+        var asked = 0;
+        With(editor =>
+        {
+            File.WriteAllText(Path.Combine(_sent.Folder, "file"), "");
+            _sent.Folder = Path.Combine(_sent.Folder, "file", "folder"); // a folder cannot be made inside a file
+            Hide(editor);
+            editor.Command(Key.S, ModifierKeys.Control);
+            editor.Close();
+            Pump();
+            Assert.Equal(1, asked);
+            Assert.True(editor.Command(Key.Z, ModifierKeys.Control));
+            Assert.Empty(editor.Marks.All);
+        }, () => { asked++; return false; });
+    }
+
+    [Theory]
+    [InlineData(Key.C)]
+    [InlineData(Key.S)]
+    [InlineData(Key.P)]
+    public void ClosingAsksNoMoreUntilTheMarksChangeAgain(Key keep)
+    {
+        var asked = 0;
+        With(editor =>
+        {
+            var closed = false;
+            editor.Closed += (_, _) => closed = true;
+            editor.Tool = MarkKind.Step;
+            editor.Press(new Point(9, 9));
+            editor.Command(keep, ModifierKeys.Control);
+            editor.Press(new Point(90, 90));
+            editor.Close();
+            Pump();
+            Assert.Equal((1, false), (asked, closed));
+            editor.Command(Key.Z, ModifierKeys.Control); // back to what was kept
+            editor.Close();
+            Assert.True(closed);
+            Assert.Equal(1, asked);
+        }, () => { asked++; return false; });
+    }
+
+    [Fact]
+    public void ClosingAsksWhileTheSavedFileShowsWhatHasBeenCoveredSince()
+    {
+        var asked = 0;
+        With(editor =>
+        {
+            editor.Command(Key.S, ModifierKeys.Control);
+            Hide(editor);
+            editor.Command(Key.C, ModifierKeys.Control); // copied, but the file is as it was
+            Assert.True(editor.SavedShowsMore);
+            editor.Close();
+            Pump();
+            Assert.Equal(1, asked);
+            editor.Command(Key.S, ModifierKeys.Control);
+            Assert.False(editor.SavedShowsMore);
+        }, () => { asked++; return false; });
+        Assert.Equal(1, asked);
+    }
+
+    [Fact]
+    public void ABusyClipboardOrTooManyPinsKeepsNothing()
+    {
+        var asked = 0;
+        With(editor =>
+        {
+            (_sent.ClipboardBusy, _sent.PinsFull) = (true, true);
+            Hide(editor);
+            editor.Command(Key.C, ModifierKeys.Control);
+            editor.Command(Key.P, ModifierKeys.Control);
+            editor.Close();
+            Pump();
+            Assert.Equal(1, asked);
+        }, () => { asked++; return true; });
     }
 
     // ---- how it is started ----

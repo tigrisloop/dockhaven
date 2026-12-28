@@ -1,3 +1,4 @@
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
@@ -25,7 +26,8 @@ internal sealed record CaptureTargets(Func<BitmapSource, bool> Copy, Func<string
 /// <summary>
 /// Capture Studio's editor: arrows, text, numbered steps, highlight, blur and cover on a captured picture, with the mouse or the
 /// keyboard. What is on screen is <see cref="CaptureMarks.Render"/> of the capture, so a blurred part is blurred in the pixels. The
-/// capture stays in memory and is let go when the window closes; nothing here writes it anywhere or logs it.
+/// capture stays in memory and is let go when the window closes. It leaves only when the person copies, saves or pins it, always as
+/// that rendered picture; nothing of it is logged.
 /// </summary>
 internal sealed class CaptureEditorWindow : Window
 {
@@ -34,6 +36,9 @@ internal sealed class CaptureEditorWindow : Window
     private readonly int _width, _height;
     private readonly double _unit;
     private readonly Func<bool> _discard;
+    private readonly CaptureTargets _to;
+    private IReadOnlyList<CaptureMark>? _kept;  // the marks as they were last copied, saved or pinned
+    private string? _saved;                      // the file this capture was saved to
     private readonly Image _image = new() { Stretch = Stretch.Fill };
     private readonly Canvas _overlay = new() { Background = Brushes.Transparent, ClipToBounds = true };
     private readonly Rectangle _band = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
@@ -71,15 +76,17 @@ internal sealed class CaptureEditorWindow : Window
 
     /// <param name="picture">The captured picture, in real pixels.</param>
     /// <param name="discard">Asks whether a marked picture may be thrown away; a test answers for the person.</param>
-    internal CaptureEditorWindow(BitmapSource picture, Func<bool>? discard = null)
+    /// <param name="to">Where copy, save and pin go; a test gives its own.</param>
+    internal CaptureEditorWindow(BitmapSource picture, Func<bool>? discard = null, CaptureTargets? to = null)
     {
+        _to = to ?? CaptureTargets.Real;
         _picture = picture;
         _width = picture.PixelWidth;
         _height = picture.PixelHeight;
         _unit = CaptureMarks.Unit(_width, _height);
         _at = new Point(_width / 2, _height / 2);
-        _discard = discard ?? (() => GlassDialog.Confirm(UiText.Get("CaptureTitle"), UiText.Get("CaptureDiscard"),
-            UiText.Get("CaptureDiscardYes"), UiText.Get("CaptureDiscardNo"), owner: this));
+        _discard = discard ?? (() => GlassDialog.Confirm(UiText.Get("CaptureTitle"), UiText.Get(SavedShowsMore ? "CaptureSavedOld" : "CaptureDiscard"),
+            UiText.Get(SavedShowsMore ? "Close" : "CaptureDiscardYes"), UiText.Get("CaptureDiscardNo"), owner: this));
 
         Title = UiText.Get("CaptureTitle");
         MinWidth = 560;
@@ -113,7 +120,7 @@ internal sealed class CaptureEditorWindow : Window
         Closing += (_, e) =>
         {
             CommitText();
-            if (_discarded || _marks.All.Count == 0) return;
+            if (_discarded || !SavedShowsMore && (_marks.All.Count == 0 || ReferenceEquals(_marks.All, _kept))) return;
             // Asked after this returns: when Windows or Dockhaven closes everything, the cancel is ignored and no question holds it up.
             e.Cancel = true;
             Dispatcher.BeginInvoke(() =>
@@ -144,6 +151,9 @@ internal sealed class CaptureEditorWindow : Window
     internal BitmapSource? Shown => _image.Source as BitmapSource;
 
     internal TextBox? Typing => _typing?.Box;
+
+    /// <summary>The saved file lacks a blur or cover made since: saving took the earlier ones out of the marks.</summary>
+    internal bool SavedShowsMore => _saved is not null && _marks.All.Any(CaptureMarks.Hides);
 
     internal MarkKind Tool
     {
@@ -178,6 +188,9 @@ internal sealed class CaptureEditorWindow : Window
         bar.Children.Add(tools);
         bar.Children.Add(Action("StudioUndo", "Ctrl+Z", () => Undo(redo: false)));
         bar.Children.Add(Action("StudioRedo", "Ctrl+Y", () => Undo(redo: true)));
+        bar.Children.Add(Action("CaptureCopy", "Ctrl+C", Copy));
+        bar.Children.Add(Action("CaptureSave", "Ctrl+S", Save));
+        bar.Children.Add(Action("CapturePin", "Ctrl+P", Pin));
         bar.Children.Add(Action("Close", "Esc", Close));
         return bar;
     }
@@ -352,6 +365,50 @@ internal sealed class CaptureEditorWindow : Window
         if (redo ? _marks.Redo() : _marks.Undo()) Refresh();
     }
 
+    // ---- copy, save and pin ----
+
+    /// <summary>The one picture that may leave the editor: what is shown, with the text still being typed made part of it.</summary>
+    private BitmapSource? Finished()
+    {
+        CommitText();
+        EndDrag();
+        return Shown;
+    }
+
+    private void Copy()
+    {
+        if (Finished() is not { } picture) return;
+        if (!_to.Copy(picture)) { Say(UiText.Get("CaptureCopyFailed")); return; }
+        _kept = _marks.All;
+        Say(UiText.Get(SavedShowsMore ? "CaptureCopiedSavedOld" : "CaptureCopied"));
+    }
+
+    private void Save()
+    {
+        if (Finished() is not { } picture || _picture is null) return;
+        var failed = _saved is null ? "CaptureSaveFailed" : "CaptureSaveFailedOld";
+        try { _saved = CaptureFile.Save(picture, _to.Folder(), _saved, DateTime.Now); }
+        catch (Exception ex) when (CaptureFile.Failed(ex))
+        {
+            AppLog.Write($"Capture: {ex.GetType().Name}"); // no message: it names the file
+            Say(UiText.Get(failed));
+            return;
+        }
+        // The file is flat; from here on the editor is too, where something was hidden.
+        _picture = _marks.Bake(_picture);
+        _kept = _marks.All;
+        Refresh();
+        Say(UiText.Format("CaptureSaved", System.IO.Path.GetFileName(_saved)));
+    }
+
+    private void Pin()
+    {
+        if (Finished() is not { } picture) return;
+        if (!_to.Pin(picture)) { Say(UiText.Format("CapturePinLimit", PinnedCaptureWindow.Limit)); return; }
+        _kept = _marks.All;
+        Say(UiText.Get("CapturePinned"));
+    }
+
     private void Refresh()
     {
         if (_picture is not null) _image.Source = CaptureMarks.Render(_picture, _marks.All);
@@ -368,6 +425,15 @@ internal sealed class CaptureEditorWindow : Window
     /// <summary>The keys of the whole window. False leaves the key to the control that has it.</summary>
     internal bool Command(Key key, ModifierKeys modifiers)
     {
+        // Also while text is typed: both finish it first. Ctrl+C is the text box's own then.
+        if (modifiers == ModifierKeys.Control && key == Key.S) Save();
+        else if (modifiers == ModifierKeys.Control && key == Key.P) Pin();
+        else return Edit(key, modifiers);
+        return true;
+    }
+
+    private bool Edit(Key key, ModifierKeys modifiers)
+    {
         if (_typing is not null)
         {
             if (key == Key.Enter) CommitText();
@@ -375,7 +441,8 @@ internal sealed class CaptureEditorWindow : Window
             else return false;
             return true;
         }
-        if (modifiers == ModifierKeys.Control && key == Key.Z) Undo(redo: false);
+        if (modifiers == ModifierKeys.Control && key == Key.C) Copy();
+        else if (modifiers == ModifierKeys.Control && key == Key.Z) Undo(redo: false);
         else if (modifiers == ModifierKeys.Control && key == Key.Y || modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && key == Key.Z) Undo(redo: true);
         else if (modifiers != ModifierKeys.None) return false;
         else if (key is >= Key.D1 and <= Key.D6) Tool = (MarkKind)(key - Key.D1);
