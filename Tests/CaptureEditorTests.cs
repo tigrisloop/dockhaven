@@ -387,12 +387,32 @@ public class CaptureEditorTests : IDisposable
         }, () => { asked++; return true; });
     }
 
+    [Fact]
+    public void AScrollingCaptureOpensInAScrollableEditor()
+    {
+        Sta.Run(() =>
+        {
+            TestApplication.Ensure();
+            var page = Picture(160, 2200, (_, _) => Colors.White);
+            var editor = new CaptureEditorWindow(page, () => true, _sent.To, scrolling: true);
+            try
+            {
+                var viewport = Assert.IsType<ScrollViewer>(editor.Surface.Content);
+                Assert.Equal(ScrollBarVisibility.Auto, viewport.VerticalScrollBarVisibility);
+                Assert.Equal(2200, editor.Shown!.PixelHeight);
+                Assert.True(editor.OnPicture(Key.PageDown, ModifierKeys.None));
+            }
+            finally { editor.Close(); }
+        });
+    }
+
     // ---- how it is started ----
 
     [Theory]
     [InlineData("capturearea")]
     [InlineData("capturewindow")]
     [InlineData("capturescreen")]
+    [InlineData("capturescrolling")]
     public void EveryCaptureHasAShortcutRowThatTakesNoKeyByItself(string id) => Assert.Null(ShortcutActions.ById(id)!.Default);
 
     [Theory]
@@ -401,6 +421,9 @@ public class CaptureEditorTests : IDisposable
     [InlineData(AppLanguage.English, "full screen screenshot", SystemCommandId.CaptureScreen)]
     [InlineData(AppLanguage.Turkish, "ekran görüntüsü", SystemCommandId.CaptureArea)]
     [InlineData(AppLanguage.Arabic, "التقاط نافذة", SystemCommandId.CaptureWindow)]
+    [InlineData(AppLanguage.English, "scrolling capture", SystemCommandId.CaptureScrolling)]
+    [InlineData(AppLanguage.Turkish, "kaydırarak yakala", SystemCommandId.CaptureScrolling)]
+    [InlineData(AppLanguage.Arabic, "التقاط بالتمرير", SystemCommandId.CaptureScrolling)]
     [InlineData(AppLanguage.English, "unpin", SystemCommandId.ClosePins)]
     [InlineData(AppLanguage.Turkish, "sabitlenen görüntüleri kapat", SystemCommandId.ClosePins)]
     [InlineData(AppLanguage.Arabic, "إغلاق اللقطات المثبتة", SystemCommandId.ClosePins)]

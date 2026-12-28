@@ -38,10 +38,32 @@ internal static class ScreenCapture
 
     // ---- choosing the part of the screen ----
 
-    private static Task<BitmapSource?> Pick(string hint) => Pick(hint, null);
+    private sealed record VisibleWindow(nint Handle, uint Thread, uint Process, Int32Rect Bounds);
+    private sealed record WindowSlice(VisibleWindow Window, Int32Rect Area);
+    private sealed record Picked(BitmapSource Shot, Int32Rect Area, WindowTarget? Target = null);
+
+    internal sealed record WindowTarget(nint Handle, uint Thread, uint Process, Int32Rect Bounds, Int32Rect Display, Int32Rect Viewport, int X, int Y);
+
+    private static Task<BitmapSource?> Pick(string hint) => PickPicture(hint, null);
 
     /// <summary>The person clicks a window, or reaches it with Tab and Enter: the picture is that part of the frozen screen.</summary>
-    internal static Task<BitmapSource?> PickWindow(string hint) => Pick(hint, Windows());
+    internal static Task<BitmapSource?> PickWindow(string hint) => PickPicture(hint, Windows());
+
+    /// <summary>Uses the same picker to identify a live scrolling target. Only the picker itself runs on the window thread.</summary>
+    internal static async Task<WindowTarget?> PickScrollWindow(string hint)
+    {
+        var (windows, shots) = await Task.Run(() => (Windows(), FreezeMonitors()));
+        if (SessionPause.Paused) return null;
+        return (await Pick(hint, windows, shots))?.Target;
+    }
+
+    private static async Task<BitmapSource?> PickPicture(string hint, IReadOnlyList<VisibleWindow>? windows)
+    {
+        if (await Pick(hint, windows, FreezeMonitors()) is not { } chosen) return null;
+        var cropped = new CroppedBitmap(chosen.Shot, chosen.Area);
+        cropped.Freeze();
+        return cropped;
+    }
 
     /// <summary>The whole of the monitor under the pointer; nothing to choose.</summary>
     internal static Task<BitmapSource?> PickScreen(string hint)
@@ -52,22 +74,15 @@ internal static class ScreenCapture
         return Task.FromResult(monitors.Count == 0 ? null : Capture(monitors[Math.Max(0, under)]));
     }
 
-    private static Task<BitmapSource?> Pick(string hint, IReadOnlyList<Int32Rect>? windows)
+    private static Task<Picked?> Pick(string hint, IReadOnlyList<VisibleWindow>? windows, IReadOnlyList<(Monitor Monitor, BitmapSource Shot)> shots)
     {
-        var done = new TaskCompletionSource<BitmapSource?>();
+        var done = new TaskCompletionSource<Picked?>();
         var pickers = new List<RegionPicker>();
-        void Finish((BitmapSource Shot, Int32Rect Area)? result)
+        void Finish(Picked? result)
         {
             if (done.Task.IsCompleted) return;
-            BitmapSource? crop = null;
-            if (result is { } chosen)
-            {
-                var cropped = new CroppedBitmap(chosen.Shot, chosen.Area);
-                cropped.Freeze();
-                crop = cropped;
-            }
             foreach (var picker in pickers.ToArray()) picker.Close();
-            done.TrySetResult(crop);
+            done.TrySetResult(result);
         }
         // Tab past a picker's last window goes on to the next monitor that has one.
         void Onwards(RegionPicker from, int step)
@@ -76,12 +91,13 @@ internal static class ScreenCapture
             for (var i = 1; i <= pickers.Count; i++)
                 if (pickers[((at + i * step) % pickers.Count + pickers.Count) % pickers.Count] is var next && next.Enter(step)) return;
         }
-        foreach (var monitor in Monitors())
+        foreach (var (monitor, shot) in shots)
         {
-            var here = windows?.Select(w => OnMonitor(w, new Int32Rect(monitor.X, monitor.Y, monitor.Width, monitor.Height))).OfType<Int32Rect>().ToArray();
-            if (Capture(monitor) is { } shot) pickers.Add(new RegionPicker(monitor, shot, hint, Finish, here, Onwards));
+            var here = windows?.Select(w => OnMonitor(w.Bounds, monitor.Bounds) is { } area ? new WindowSlice(w, area) : null)
+                .OfType<WindowSlice>().ToArray();
+            pickers.Add(new RegionPicker(monitor, shot, hint, Finish, here, Onwards));
         }
-        if (pickers.Count == 0) return Task.FromResult<BitmapSource?>(null);
+        if (pickers.Count == 0) return Task.FromResult<Picked?>(null);
         foreach (var picker in pickers) picker.Show();
         // The picker on the monitor under the pointer takes the keyboard (Esc); the others still take the mouse.
         GetCursorPos(out var at);
@@ -123,9 +139,9 @@ internal static class ScreenCapture
     }
 
     /// <summary>Where the windows that can be seen are, the one on top first. Click-through overlays and the desktop are not windows to choose.</summary>
-    private static List<Int32Rect> Windows()
+    private static List<VisibleWindow> Windows()
     {
-        var list = new List<Int32Rect>();
+        var list = new List<VisibleWindow>();
         var name = new System.Text.StringBuilder(64);
         EnumWindows((window, _) =>
         {
@@ -134,7 +150,9 @@ internal static class ScreenCapture
             if ((GetWindowLong(window, -20 /* GWL_EXSTYLE */) & 0x20 /* WS_EX_TRANSPARENT */) != 0) return true;
             GetClassName(window, name, name.Capacity);
             if (name.ToString() is "Progman" or "WorkerW") return true;
-            if (Displays.VisibleBounds(window) is { IsEmpty: false } bounds) list.Add(bounds);
+            var thread = GetWindowThreadProcessId(window, out var process);
+            if (thread != 0 && Displays.VisibleBounds(window) is { IsEmpty: false } bounds)
+                list.Add(new VisibleWindow(window, thread, process, bounds));
             return true;
         }, 0);
         return list;
@@ -142,7 +160,20 @@ internal static class ScreenCapture
 
     // ---- screen capture ----
 
-    private readonly record struct Monitor(int X, int Y, int Width, int Height);
+    private readonly record struct Monitor(int X, int Y, int Width, int Height)
+    {
+        internal Int32Rect Bounds => new(X, Y, Width, Height);
+    }
+
+    private static List<(Monitor Monitor, BitmapSource Shot)> FreezeMonitors()
+    {
+        var shots = new List<(Monitor, BitmapSource)>();
+        foreach (var monitor in Monitors())
+            if (Capture(monitor) is { } shot) shots.Add((monitor, shot));
+        return shots;
+    }
+
+    internal static BitmapSource? Grab(Int32Rect area) => Capture(new Monitor(area.X, area.Y, area.Width, area.Height));
 
     private static List<Monitor> Monitors()
     {
@@ -187,21 +218,23 @@ internal static class ScreenCapture
     {
         private readonly Monitor _monitor;
         private readonly BitmapSource _shot;
-        private readonly Action<(BitmapSource, Int32Rect)?> _finish;
+        private readonly Action<Picked?> _finish;
         private readonly Canvas _canvas = new();
         private readonly Path _dim = new() { Fill = new SolidColorBrush(Color.FromArgb(0x99, 0, 0, 0)), IsHitTestVisible = false };
         private readonly Rectangle _frame = new() { Stroke = Brushes.White, StrokeThickness = 1.5, IsHitTestVisible = false, Visibility = Visibility.Collapsed };
         private Point? _start;
-        private readonly IReadOnlyList<Int32Rect>? _windows;
+        private readonly IReadOnlyList<WindowSlice>? _windows;
+        private readonly Int32Rect[]? _areas;
         private int _chosen = -1;
 
-        public RegionPicker(Monitor monitor, BitmapSource shot, string hint, Action<(BitmapSource, Int32Rect)?> finish,
-            IReadOnlyList<Int32Rect>? windows, Action<RegionPicker, int> onwards)
+        public RegionPicker(Monitor monitor, BitmapSource shot, string hint, Action<Picked?> finish,
+            IReadOnlyList<WindowSlice>? windows, Action<RegionPicker, int> onwards)
         {
             _monitor = monitor;
             _shot = shot;
             _finish = finish;
             _windows = windows;
+            _areas = windows?.Select(w => w.Area).ToArray();
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
             ShowInTaskbar = false;
@@ -231,25 +264,31 @@ internal static class ScreenCapture
             };
             SizeChanged += (_, _) => RedrawDim(CurrentRect());
             MouseLeftButtonDown += (_, e) => { if (_windows is null) { _start = e.GetPosition(grid); CaptureMouse(); _frame.Visibility = Visibility.Visible; Update(e.GetPosition(grid)); } };
-            int WindowUnder(Point at) => WindowAt(_windows!, (int)(at.X * _shot.PixelWidth / Math.Max(1, grid.ActualWidth)), (int)(at.Y * _shot.PixelHeight / Math.Max(1, grid.ActualHeight)));
+            (int X, int Y) PixelAt(Point at) => ((int)Math.Floor(at.X * _shot.PixelWidth / Math.Max(1, grid.ActualWidth)),
+                (int)Math.Floor(at.Y * _shot.PixelHeight / Math.Max(1, grid.ActualHeight)));
             MouseMove += (_, e) =>
             {
-                if (_windows is not null) Choose(WindowUnder(e.GetPosition(grid)));
+                if (_areas is not null)
+                {
+                    var at = PixelAt(e.GetPosition(grid));
+                    Choose(WindowAt(_areas, at.X, at.Y));
+                }
                 else if (_start is not null) Update(e.GetPosition(grid));
             };
             MouseLeftButtonUp += (_, e) =>
             {
-                if (_windows is not null)
+                if (_areas is not null)
                 {
-                    Choose(WindowUnder(e.GetPosition(grid)));
-                    if (_chosen >= 0) _finish((_shot, _windows[_chosen]));
+                    var at = PixelAt(e.GetPosition(grid));
+                    Choose(WindowAt(_areas, at.X, at.Y));
+                    if (_chosen >= 0) FinishWindow(at.X, at.Y);
                     return;
                 }
                 if (_start is not { } from) return;
                 ReleaseMouseCapture();
                 var rect = Selection(from, e.GetPosition(grid), _shot.PixelWidth / grid.ActualWidth, _shot.PixelHeight / grid.ActualHeight, _shot.PixelWidth, _shot.PixelHeight);
                 _start = null;
-                if (rect is { } area) _finish((_shot, area));
+                if (rect is { } area) _finish(new Picked(_shot, area));
                 else { _frame.Visibility = Visibility.Collapsed; RedrawDim(null); }   // a click: nothing chosen, keep going
             };
             MouseRightButtonUp += (_, _) => _finish(null);
@@ -257,7 +296,12 @@ internal static class ScreenCapture
             {
                 if (e.Key == Key.Escape) { e.Handled = true; _finish(null); }
                 if (_windows is null) return;
-                if (e.Key == Key.Enter && _chosen >= 0) { e.Handled = true; _finish((_shot, _windows[_chosen])); }
+                if (e.Key == Key.Enter && _chosen >= 0)
+                {
+                    e.Handled = true;
+                    var area = _windows[_chosen].Area;
+                    FinishWindow(area.X + area.Width / 2, area.Y + area.Height / 2);
+                }
                 if (e.Key is Key.Tab or Key.Left or Key.Right or Key.Up or Key.Down)
                 {
                     e.Handled = true;
@@ -285,6 +329,15 @@ internal static class ScreenCapture
             return true;
         }
 
+        private void FinishWindow(int x, int y)
+        {
+            var (window, area) = _windows![_chosen];
+            var viewport = new Int32Rect(_monitor.X + area.X, _monitor.Y + area.Y, area.Width, area.Height);
+            var target = new WindowTarget(window.Handle, window.Thread, window.Process, window.Bounds, _monitor.Bounds,
+                viewport, _monitor.X + x, _monitor.Y + y);
+            _finish(new Picked(_shot, area, target));
+        }
+
         private void Choose(int window)
         {
             _chosen = window;
@@ -295,7 +348,7 @@ internal static class ScreenCapture
                 return;
             }
             double x = ActualWidth / _shot.PixelWidth, y = ActualHeight / _shot.PixelHeight;
-            var area = _windows![window];
+            var area = _windows![window].Area;
             var rect = new Rect(area.X * x, area.Y * y, area.Width * x, area.Height * y);
             Canvas.SetLeft(_frame, rect.Left);
             Canvas.SetTop(_frame, rect.Top);
@@ -343,6 +396,7 @@ internal static class ScreenCapture
     [DllImport("gdi32.dll")] private static extern bool DeleteDC(nint dc);
     private delegate bool WindowCallback(nint window, nint data);
     [DllImport("user32.dll")] private static extern bool EnumWindows(WindowCallback callback, nint data);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint window, out uint process);
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(nint window);
     [DllImport("user32.dll")] private static extern bool IsIconic(nint window);
     [DllImport("user32.dll")] private static extern int GetWindowLong(nint window, int index);

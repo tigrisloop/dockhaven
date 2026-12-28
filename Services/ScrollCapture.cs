@@ -1,10 +1,12 @@
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace Dockhaven.Services;
 
-internal enum ScrollStop { Complete, Cancelled, WindowLost, Limit, Uncertain, Unsettled, Elevated, Unavailable }
+internal enum ScrollStop { Complete, Cancelled, WindowLost, Limit, Uncertain, Unsettled, Elevated, Unavailable, Occluded }
 internal readonly record struct ScrollResult(BitmapSource? Picture, ScrollStop Stop);
 
 /// <summary>Capture a vertical scroll from settled frames. The runner takes its pictures and scroll steps from its caller.</summary>
@@ -19,10 +21,10 @@ internal static partial class ScrollCapture
     private const int MinimumOverlap = 24;
 
     internal static bool Fits(int width, int height, int maxPixels = MaxPixels) =>
-        width > 0 && height > 0 && height <= MaxHeight && (long)width * height <= maxPixels;
+        width is > 0 and <= MaxHeight && height is > 0 and <= MaxHeight && (long)width * height <= maxPixels;
 
     internal static async Task<ScrollResult> RunAsync(Func<BitmapSource?> read, Func<ScrollStop?> step, Func<ScrollStop?> stop,
-        Func<Task> wait, int maxPixels = MaxPixels)
+        Func<Task> wait, int maxPixels = MaxPixels, int edgeGutter = 0)
     {
         if (stop() is { } stopped) return new(null, stopped);
         if (read() is not { } first) return new(null, stop() ?? ScrollStop.Unavailable);
@@ -31,6 +33,8 @@ internal static partial class ScrollCapture
         if (!Fits(width, height, maxPixels)) return new(null, ScrollStop.Limit);
 
         int stride = width * 3, length = stride * height;
+        int gutter = Math.Clamp(edgeGutter, 0, width / 8) * 3;
+        int inset = 0;
         int capacity = Math.Min(maxPixels / width, MaxHeight) * stride;
         var last = new byte[length];
         var candidate = new byte[length];
@@ -73,8 +77,9 @@ internal static partial class ScrollCapture
         ScrollResult Finish(ScrollStop reason)
         {
             if (stitched.Length == 0) return new(first, reason);
-            var picture = BitmapSource.Create(width, (int)stitched.Length / stride, first.DpiX, first.DpiY,
-                PixelFormats.Bgr24, null, stitched.GetBuffer(), stride);
+            var rows = (int)stitched.Length / stride;
+            BitmapSource picture = BitmapSource.Create(width, rows, first.DpiX, first.DpiY, PixelFormats.Bgr24, null, stitched.GetBuffer(), stride);
+            if (inset != 0) picture = new CroppedBitmap(picture, new Int32Rect(inset / 3, 0, width - 2 * inset / 3, rows));
             picture.Freeze();
             return new(picture, reason);
         }
@@ -85,10 +90,19 @@ internal static partial class ScrollCapture
             if (Math.Max(stitched.Length, length) == capacity) return Finish(ScrollStop.Limit);
             if (step() is { } refused) return Finish(refused);
             if (await Settle().ConfigureAwait(false) is { } afterStep) return Finish(afterStep);
-            if (FindJoin(last, candidate, stride) is not { } join) return Finish(ScrollStop.Uncertain);
+            var seamInset = inset;
+            var found = FindJoin(last, candidate, stride, seamInset);
+            if (found is null && seamInset == 0 && gutter != 0)
+            {
+                // Custom scrollbars can move in a narrow gutter. Every omitted column is cropped from the result.
+                seamInset = gutter;
+                found = FindJoin(last, candidate, stride, seamInset);
+            }
             if (stop() is { } afterJoin) return Finish(afterJoin);
+            if (found is not { } join) return Finish(ScrollStop.Uncertain);
             int nextLength = (int)Math.Max(stitched.Length, length) + join.Shift * stride;
             if (nextLength > capacity) return Finish(ScrollStop.Limit);
+            inset = seamInset;
             if (nextLength > stitched.Capacity) stitched.Capacity = Math.Min(capacity, Math.Max(nextLength, stitched.Capacity * 2));
             if (stitched.Length == 0) stitched.Write(last);
             stitched.Position = stitched.Length - (height - join.Seam) * stride;
@@ -106,15 +120,13 @@ internal static partial class ScrollCapture
     }
 
     /// <summary>Find one proven positive shift between packed RGB pictures. The seam is a row index in the earlier picture.</summary>
-    internal static (int Shift, int Seam)? FindJoin(ReadOnlySpan<byte> last, ReadOnlySpan<byte> next, int stride)
+    private static (int Shift, int Seam)? FindJoin(ReadOnlySpan<byte> last, ReadOnlySpan<byte> next, int stride, int inset)
     {
-        var before = RowHashes(last, stride);
-        var after = RowHashes(next, stride);
+        var before = RowHashes(last, stride, inset);
+        var after = RowHashes(next, stride, inset);
         int top = 0, bottom = before.Length;
-        while (top < bottom && before[top] == after[top] &&
-            last.Slice(top * stride, stride).SequenceEqual(next.Slice(top * stride, stride))) top++;
-        while (bottom > top && before[bottom - 1] == after[bottom - 1] &&
-            last.Slice((bottom - 1) * stride, stride).SequenceEqual(next.Slice((bottom - 1) * stride, stride))) bottom--;
+        while (top < bottom && before[top] == after[top] && SamePixels(last, top, next, top, 1, stride, inset)) top++;
+        while (bottom > top && before[bottom - 1] == after[bottom - 1] && SamePixels(last, bottom - 1, next, bottom - 1, 1, stride, inset)) bottom--;
 
         int maximumShift = bottom - top - Math.Max(MinimumOverlap, (bottom - top) / 4);
         int match = 0;
@@ -122,7 +134,7 @@ internal static partial class ScrollCapture
         {
             var overlap = bottom - top - shift;
             if (!before.AsSpan(top + shift, overlap).SequenceEqual(after.AsSpan(top, overlap)) ||
-                !last.Slice((top + shift) * stride, overlap * stride).SequenceEqual(next.Slice(top * stride, overlap * stride))) continue;
+                !SamePixels(last, top + shift, next, top, overlap, stride, inset)) continue;
             if (match != 0) return null;
             match = shift;
         }
@@ -148,14 +160,28 @@ internal static partial class ScrollCapture
         return unique;
     }
 
-    private static ulong[] RowHashes(ReadOnlySpan<byte> pixels, int stride)
+    private static bool SamePixels(ReadOnlySpan<byte> before, int rowBefore, ReadOnlySpan<byte> after, int rowAfter, int rows, int stride, int inset)
+    {
+        if (inset == 0) return before.Slice(rowBefore * stride, rows * stride).SequenceEqual(after.Slice(rowAfter * stride, rows * stride));
+        int width = stride - 2 * inset;
+        for (var i = 0; i < rows; i++)
+            if (!before.Slice((rowBefore + i) * stride + inset, width).SequenceEqual(after.Slice((rowAfter + i) * stride + inset, width)))
+                return false;
+        return true;
+    }
+
+    private static ulong[] RowHashes(ReadOnlySpan<byte> pixels, int stride, int inset)
     {
         var rows = new ulong[pixels.Length / stride];
         for (var row = 0; row < rows.Length; row++)
         {
+            var bytes = pixels.Slice(row * stride + inset, stride - 2 * inset);
             var hash = 14695981039346656037UL;
-            foreach (var pixel in pixels.Slice(row * stride, stride))
-                hash = unchecked((hash ^ pixel) * 1099511628211UL);
+            var words = MemoryMarshal.Cast<byte, ulong>(bytes);
+            foreach (var word in words)
+                hash = unchecked((hash ^ word) * 1099511628211UL);
+            foreach (var value in bytes[(words.Length * sizeof(ulong))..])
+                hash = unchecked((hash ^ value) * 1099511628211UL);
             rows[row] = hash;
         }
         return rows;

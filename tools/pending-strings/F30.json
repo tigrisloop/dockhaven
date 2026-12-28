@@ -46,5 +46,16 @@
   "CaptureFolderNote": { "en": "A capture is written to this folder only when you press Save.", "tr": "Bir yakalama bu klasöre yalnızca Kaydet'e bastığınızda yazılır.", "ar": "لا تُكتب اللقطة في هذا المجلد إلا عند الضغط على حفظ." },
   "CaptureFolderNotLocal": { "en": "Choose a folder on a drive of this PC, not on a network share.", "tr": "Ağ paylaşımında değil, bu bilgisayarın bir sürücüsünde bir klasör seçin.", "ar": "اختر مجلداً على أحد أقراص هذا الحاسوب، لا على مشاركة شبكة." },
   "SysCmd_ClosePins": { "en": "Close pinned captures", "tr": "Sabitlenen yakalamaları kapat", "ar": "إغلاق اللقطات المثبتة" },
-  "SysCmdAsk_ClosePins": { "en": "Close the pinned captures?", "tr": "Sabitlenen yakalamalar kapatılsın mı?", "ar": "هل تريد إغلاق اللقطات المثبتة؟" }
+  "SysCmdAsk_ClosePins": { "en": "Close the pinned captures?", "tr": "Sabitlenen yakalamalar kapatılsın mı?", "ar": "هل تريد إغلاق اللقطات المثبتة؟" },
+  "CaptureHintScrolling": { "en": "Click where you want the window to scroll, or select it with Tab and Enter. Esc stops capture.", "tr": "Pencerede kaydırmak istediğiniz yere tıklayın veya pencereyi Tab ve Enter ile seçin. Esc yakalamayı durdurur.", "ar": "انقر داخل الجزء الذي تريد تمريره في النافذة، أو اختر النافذة باستخدام Tab وEnter. اضغط Esc لإيقاف الالتقاط." },
+  "SysCmd_CaptureScrolling": { "en": "Capture a scrolling window", "tr": "Kaydırarak pencere yakala", "ar": "التقاط نافذة بالتمرير" },
+  "SysCmdAsk_CaptureScrolling": { "en": "Capture a scrolling window?", "tr": "Pencere kaydırılarak yakalansın mı?", "ar": "هل تريد التقاط نافذة بالتمرير؟" },
+  "CaptureScrollCancelled": { "en": "Scrolling stopped. The captured part is ready to edit.", "tr": "Kaydırma durduruldu. Yakalanan bölüm düzenlemeye hazır.", "ar": "توقف التمرير. الجزء الملتقط جاهز للتحرير." },
+  "CaptureScrollWindowLost": { "en": "The selected window closed, lost focus, or changed position or size.", "tr": "Seçilen pencere kapandı, odağı kaybetti veya konumu ya da boyutu değişti.", "ar": "أُغلقت النافذة المحددة، أو فقدت التركيز، أو تغيّر موضعها أو حجمها." },
+  "CaptureScrollLimit": { "en": "Scrolling stopped at the capture limit.", "tr": "Yakalama sınırına ulaşıldığında kaydırma durdu.", "ar": "توقف التمرير عند بلوغ حد الالتقاط." },
+  "CaptureScrollUncertain": { "en": "Scrolling stopped because the next part could not be aligned safely.", "tr": "Sonraki bölüm güvenilir şekilde hizalanamadığı için kaydırma durdu.", "ar": "توقف التمرير لتعذّر مطابقة الجزء التالي بدقة." },
+  "CaptureScrollUnsettled": { "en": "Scrolling stopped because the picture kept changing.", "tr": "Görüntü değişmeye devam ettiği için kaydırma durdu.", "ar": "توقف التمرير لأن الصورة استمرت في التغيّر." },
+  "CaptureScrollElevated": { "en": "Windows blocked scrolling. Dockhaven cannot scroll a window running as administrator.", "tr": "Windows kaydırmayı engelledi. Dockhaven, yönetici olarak çalışan bir pencereyi kaydıramaz.", "ar": "منع Windows التمرير. لا يستطيع Dockhaven تمرير نافذة تعمل بصلاحيات المسؤول." },
+  "CaptureScrollUnavailable": { "en": "Windows could not capture or scroll the selected window.", "tr": "Windows seçilen pencereyi yakalayamadı veya kaydıramadı.", "ar": "تعذّر على Windows التقاط النافذة المحددة أو تمريرها." },
+  "CaptureScrollOccluded": { "en": "Scrolling stopped because something covers the selected window.", "tr": "Seçilen pencerenin önü kapandığı için kaydırma durdu.", "ar": "توقف التمرير لأن شيئًا ما يحجب النافذة المحددة." }
 }

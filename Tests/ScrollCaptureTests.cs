@@ -172,13 +172,45 @@ public class ScrollCaptureTests
         Assert.Equal(96, run.Picture.DpiX);
     }
 
+    [Theory]
+    [InlineData(-1900, 1200)]
+    [InlineData(3900, -600)]
+    public void WheelCoordinatesKeepSignedPhysicalPixels(int x, int y)
+    {
+        var packed = (int)ScrollCapture.WheelPoint(x, y)!.Value;
+        Assert.Equal(x, unchecked((short)packed));
+        Assert.Equal(y, unchecked((short)(packed >> 16)));
+        Assert.Null(ScrollCapture.WheelPoint(short.MaxValue + 1, y));
+        Assert.Null(ScrollCapture.WheelPoint(x, short.MinValue - 1));
+    }
+
+    [Fact]
+    public async Task AChangingScrollbarCanBeOmittedWithoutChangingTheProvenPixels()
+    {
+        const int wide = 80, edge = 5;
+        BitmapSource View(int start) => CaptureMarksTests.Picture(wide, Height, (x, y) =>
+            x >= wide - edge ? Row(start, x) : Row(y + start, x));
+        var (run, steps) = await Run([View(0), View(20), View(43)], edgeGutter: edge);
+        Assert.Equal(ScrollStop.Complete, run.Stop);
+        Assert.Equal(3, steps);
+        var expected = CaptureMarksTests.Picture(wide - 2 * edge, Height + 43, (x, y) => Row(y, x + edge));
+        Assert.Equal(CaptureMarksTests.Pixels(expected), CaptureMarksTests.Pixels(run.Picture!));
+    }
+
+    [Fact]
+    public async Task AScrollbarAllowanceKeepsTheFullWidthWhenTheRowsMatch()
+    {
+        var (run, _) = await Run([Page(0), Page(22)], edgeGutter: 1);
+        Assert.Equal(Width, run.Picture!.PixelWidth);
+    }
+
     private static Task NoWait() => Task.CompletedTask;
 
-    private static async Task<(ScrollResult Result, int Steps)> Run(BitmapSource[] frames, int maxPixels = 16_000_000)
+    private static async Task<(ScrollResult Result, int Steps)> Run(BitmapSource[] frames, int maxPixels = 16_000_000, int edgeGutter = 0)
     {
         var steps = 0;
         var result = await ScrollCapture.RunAsync(() => frames[Math.Min(steps, frames.Length - 1)],
-            () => { steps++; return null; }, () => null, NoWait, maxPixels);
+            () => { steps++; return null; }, () => null, NoWait, maxPixels, edgeGutter);
         return (result, steps);
     }
 }

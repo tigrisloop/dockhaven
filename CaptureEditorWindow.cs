@@ -12,7 +12,7 @@ using Dockhaven.Widgets;
 
 namespace Dockhaven;
 
-internal enum CaptureKind { Area, Window, Screen }
+internal enum CaptureKind { Area, Window, Screen, Scrolling }
 
 /// <summary>Where the buttons of the editor and of a pin send a picture. A test gives its own, so it touches nothing of the person's.</summary>
 internal sealed record CaptureTargets(Func<BitmapSource, bool> Copy, Func<string> Folder, Func<BitmapSource, bool> Pin)
@@ -43,6 +43,7 @@ internal sealed class CaptureEditorWindow : Window
     private readonly Rectangle _band = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
     private readonly Line _line = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
     private readonly Grid _cursor = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
+    private readonly ScrollViewer? _viewport;
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, FontSize = 12, Margin = new Thickness(14, 0, 14, 10) };
     private readonly Dictionary<MarkKind, RadioButton> _tools = [];
     private MarkKind _tool;
@@ -56,15 +57,42 @@ internal sealed class CaptureEditorWindow : Window
     {
         try
         {
-            Func<string, Task<BitmapSource?>>? pick = kind switch { CaptureKind.Window => ScreenCapture.PickWindow, CaptureKind.Screen => ScreenCapture.PickScreen, _ => null };
-            await ScreenCapture.RegionAsync(UiText.Get(kind == CaptureKind.Window ? "CaptureHintWindow" : "CaptureHintArea"), delayMs, picture =>
+            string? status = null;
+            var hint = kind switch
             {
-                // Not awaited: no other selection can start until this returns.
-                var editor = new CaptureEditorWindow(picture);
+                CaptureKind.Scrolling => "CaptureHintScrolling",
+                CaptureKind.Window => "CaptureHintWindow",
+                _ => "CaptureHintArea"
+            };
+            Func<string, Task<BitmapSource?>>? pick = kind switch
+            {
+                CaptureKind.Scrolling => PickScrolling,
+                CaptureKind.Window => ScreenCapture.PickWindow,
+                CaptureKind.Screen => ScreenCapture.PickScreen,
+                _ => null
+            };
+            await ScreenCapture.RegionAsync(UiText.Get(hint), delayMs, picture =>
+            {
+                var editor = new CaptureEditorWindow(picture, scrolling: kind == CaptureKind.Scrolling);
+                if (status is { } message) editor.Loaded += (_, _) => editor.Say(message);
                 editor.Show();
                 editor.Activate();
                 return Task.FromResult(true);
             }, pick);
+
+            async Task<BitmapSource?> PickScrolling(string pickerHint)
+            {
+                if (await ScreenCapture.PickScrollWindow(pickerHint) is not { } target) return null;
+                var result = await ScrollCapture.CaptureAsync(target);
+                status = result.Stop switch
+                {
+                    ScrollStop.Complete => null,
+                    ScrollStop.Cancelled when result.Picture is null => null,
+                    _ => UiText.Get("CaptureScroll" + result.Stop)
+                };
+                if (result.Picture is null && status is not null) Ui.ShowHud("IconCamera", status);
+                return result.Picture;
+            }
         }
         catch (Exception ex) when (ex is ExternalException or InvalidOperationException or ArgumentException or OutOfMemoryException)
         {
@@ -75,9 +103,11 @@ internal sealed class CaptureEditorWindow : Window
     /// <param name="picture">The captured picture, in real pixels.</param>
     /// <param name="discard">Asks whether a marked picture may be thrown away; a test answers for the person.</param>
     /// <param name="to">Where copy, save and pin go; a test gives its own.</param>
-    internal CaptureEditorWindow(BitmapSource picture, Func<bool>? discard = null, CaptureTargets? to = null)
+    /// <param name="scrolling">Allows a tall capture to be inspected at the editor's width.</param>
+    internal CaptureEditorWindow(BitmapSource picture, Func<bool>? discard = null, CaptureTargets? to = null, bool scrolling = false)
     {
         _to = to ?? CaptureTargets.Real;
+        if (scrolling) _viewport = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         _picture = picture;
         _width = picture.PixelWidth;
         _height = picture.PixelHeight;
@@ -238,9 +268,11 @@ internal sealed class CaptureEditorWindow : Window
         // In the text box a right click is for its own menu.
         _overlay.MouseRightButtonUp += (_, e) => { if (_typing is null) RemoveAt(e.GetPosition(_overlay)); };
 
+        var view = new Viewbox { Child = sheet, StretchDirection = StretchDirection.DownOnly };
+        if (_viewport is not null) _viewport.Content = view;
         var surface = new UserControl
         {
-            Content = new Viewbox { Child = sheet, StretchDirection = StretchDirection.DownOnly },
+            Content = (FrameworkElement?)_viewport ?? view,
             Focusable = true, IsTabStop = true, FlowDirection = FlowDirection.LeftToRight, Margin = new Thickness(14, 0, 14, 8), Cursor = Cursors.Cross
         };
         AutomationProperties.SetName(surface, UiText.Get("CapturePicture"));
@@ -454,6 +486,12 @@ internal sealed class CaptureEditorWindow : Window
     internal bool OnPicture(Key key, ModifierKeys modifiers)
     {
         if (_typing is not null) return false;
+        if (_viewport is not null && modifiers == ModifierKeys.None && key is Key.PageUp or Key.PageDown)
+        {
+            if (key == Key.PageUp) _viewport.PageUp();
+            else _viewport.PageDown();
+            return true;
+        }
         var step = modifiers == ModifierKeys.Shift ? 1 : (modifiers == ModifierKeys.Control ? 48 : 8) * _unit;
         var move = key switch { Key.Left => new Vector(-step, 0), Key.Right => new Vector(step, 0), Key.Up => new Vector(0, -step), Key.Down => new Vector(0, step), _ => default };
         if (move == default && key is not (Key.Enter or Key.Space or Key.Delete)) return false;
@@ -461,6 +499,7 @@ internal sealed class CaptureEditorWindow : Window
         Canvas.SetLeft(_cursor, _at.X - 9 * _unit);
         Canvas.SetTop(_cursor, _at.Y - 9 * _unit);
         _cursor.Visibility = Visibility.Visible;
+        if (_viewport is not null) _cursor.BringIntoView();
         if (key == Key.Delete) RemoveAt(_at);
         else if (move != default) Drag(_at);
         else if (_from is not null) Release(_at);
