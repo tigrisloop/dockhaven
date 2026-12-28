@@ -28,6 +28,7 @@ internal sealed partial class WindowPlacement(App app, WindowMover? mover = null
         {
             Remember(moved.Window);
             _memory?.PersonMoved(moved.Window);
+            RestoreStoppedTiling();
         });
         if (app.Smoke) return; // the self-test places windows where it likes
         app.FeaturePreferences.Changed += (_, _) => SyncSetups();
@@ -44,6 +45,7 @@ internal sealed partial class WindowPlacement(App app, WindowMover? mover = null
     internal void TrackWindows(IReadOnlyList<TrackedWindow> windows)
     {
         if (_displays.Length == 0) return; // not started: what is open now gets its rules at the start
+        RestoreStoppedTiling();
         var current = windows.Select(w => w.Handle).ToHashSet();
         foreach (var handle in _seen.Except(current).ToArray())
         {
@@ -95,6 +97,9 @@ internal sealed partial class WindowPlacement(App app, WindowMover? mover = null
         Looks.Sync(rules, app.Tracker?.Snapshot ?? []);
         RulesChanged?.Invoke();
     }
+
+    private void RestoreStoppedTiling() => Mover.RestoreStoppedTiling(
+        static () => SessionPause.Paused || NativeWindows.DraggedWindow() != 0 || FullScreen.AppInFront());
 
     private void Remember(nint window)
     {

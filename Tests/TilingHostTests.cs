@@ -416,6 +416,74 @@ public sealed class TilingHostTests : IDisposable
         Assert.False(File.Exists(_journal));
     }
 
+    [Fact]
+    public void TurningOffDuringADragDefersRestoreWithoutATilingListener()
+    {
+        _desk.Add(1);
+        Enable(A);
+        _desk.Dragged = 1;
+        _desk.Send(WindowEvents.MoveSizeStart, 1);
+        Enable();
+        Assert.Equal(A.Work, _desk.Windows[1].Bounds);
+        Assert.Empty(_desk.Hooks);
+        Assert.Equal(0, _desk.Watches);
+        Assert.Empty(_desk.Timers);
+        _desk.Dragged = 0;
+        _mover.RestoreStoppedTiling(() => false);
+        Assert.Equal(Original, _desk.Windows[1].Bounds);
+        Assert.False(File.Exists(_journal));
+    }
+
+    [Fact]
+    public void AnInitiallyMaximizedBackgroundWindowJoinsWhenRestored()
+    {
+        var window = _desk.Add(1);
+        window.Traits = WindowTraits.Maximized;
+        _desk.Add(2);
+        _desk.Windows.Front = 2;
+        Enable(A);
+        Assert.Equal(0, window.Moves);
+        window.Traits = WindowTraits.None;
+        _desk.Send(WindowEvents.LocationChange, 1);
+        _desk.Run();
+        Assert.Equal(500, window.Bounds.Width);
+    }
+
+    [Fact]
+    public void DestroyEventClearsAnOldHandleEvenWhenTheSameProcessReusesIt()
+    {
+        _desk.Add(1);
+        Enable(A);
+        Assert.True(_host.Float(1));
+        _desk.Run();
+        var original = Original with { X = 220 };
+        _desk.Windows.All.Remove(1);
+        _desk.Send(WindowEvents.Destroy, 1);
+        var replacement = _desk.Add(1);
+        replacement.Bounds = original;
+        _desk.Send(WindowEvents.Show, 1);
+        _desk.Run();
+        Assert.Equal(A.Work, replacement.Bounds);
+        Enable();
+        Assert.Equal(original, replacement.Bounds);
+    }
+
+    [Fact]
+    public void EachMoveYieldsSoADragCanInterruptTheRestOfTheBatch()
+    {
+        _desk.Add(1);
+        _desk.Add(2);
+        _host.Configure(new Dictionary<string, TilingChoice> { [A.Key] = new(TilingLayout.Columns, 0) });
+        _desk.Step();
+        Assert.Equal(1, _desk.Windows.All.Values.Sum(window => window.Moves));
+        _desk.Send(WindowEvents.MoveSizeStart, 99);
+        _desk.Run();
+        Assert.Equal(1, _desk.Windows.All.Values.Sum(window => window.Moves));
+        _desk.Send(WindowEvents.MoveSizeEnd, 99);
+        _desk.Run();
+        Assert.Equal(2, _desk.Windows.All.Values.Sum(window => window.Moves));
+    }
+
     private sealed class Desk : ITilingDesktop
     {
         internal readonly WindowMoverTests.FakeWindows Windows = new();
@@ -472,11 +540,16 @@ public sealed class TilingHostTests : IDisposable
             for (int i = 0; Timers.Count > 0; i++)
             {
                 Assert.True(i < 100, "The layout did not settle.");
-                var next = Timers.MinBy(timer => timer.At)!;
-                Windows.Now = Math.Max(next.At, Windows.Now);
-                next.Dispose();
-                next.Run();
+                Step();
             }
+        }
+
+        internal void Step()
+        {
+            var next = Timers.MinBy(timer => timer.At)!;
+            Windows.Now = Math.Max(next.At, Windows.Now);
+            next.Dispose();
+            next.Run();
         }
 
         internal void Send(uint kind, nint window)

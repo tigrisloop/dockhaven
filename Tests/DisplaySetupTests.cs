@@ -356,6 +356,23 @@ public sealed class DisplaySetupTests : IDisposable
         Assert.Equal(Elsewhere, max.Bounds);
     }
 
+    [Fact]
+    public void ATiledWindowKeepsItsTileAcrossTheDisplayRestore()
+    {
+        var tiled = _desk.Add(1, OnB);
+        var ordinary = _desk.Add(2, OnB with { X = 2400 });
+        Start(A, B);
+        Change([A], () => { tiled.Bounds = OnA; ordinary.Bounds = Elsewhere; });
+        _desk.Pass(5000);
+        var tile = new Int32Rect(0, 0, 960, 1040);
+        _mover.Hold(1, MoveSource.Tiling);
+        tiled.Bounds = tile; // Tiling claimed the window before DisplayMemory settled.
+        Change([A, B]);
+        _desk.Pass(5000);
+        Assert.Equal(tile, tiled.Bounds);
+        Assert.Equal(OnB with { X = 2400 }, ordinary.Bounds);
+    }
+
     /// <summary>A window still owed its place, dropped somewhere before it could be put back.</summary>
     [Fact]
     public void AnOwedWindowThePersonMovesStays()

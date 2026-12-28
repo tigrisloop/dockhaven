@@ -81,6 +81,18 @@ public class NativeWindowsTests
         finally { Directory.Delete(folder, true); }
     }
 
+    [Theory]
+    [InlineData(false, false, false, 0, true)]
+    [InlineData(true, false, false, 0x00C00000, false)]
+    [InlineData(false, true, false, 0x00C00000, false)]
+    [InlineData(false, false, true, 0, false)]
+    [InlineData(false, false, true, 0x00C00000, true)]
+    public void RecoveryLeavesElevatedDraggedAndFullScreenTilesAlone(bool elevated, bool dragged, bool covers, int style, bool allowed)
+    {
+        var check = RecoveryType.Value.GetMethod("CanRestoreTile", BindingFlags.Static | BindingFlags.NonPublic)!;
+        Assert.Equal(allowed, check.Invoke(null, [elevated, dragged, covers, style]));
+    }
+
     /// <summary>A display for Dockhaven Recovery that is off every real one, so that no window of a test can be seen.</summary>
     private static readonly int[] Unseen = [-7000, -7000, -3000, -4000];
 

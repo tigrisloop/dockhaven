@@ -181,3 +181,19 @@ Windows (`SettingsWindow.WindowRules.cs`).
 - The starting place goes through the mover (`StartPosition`, `FirstTime(window, "app-position")`), so it is put back like any move
   and a window the person has moved since stays. A window without a sizing border is moved, not sized. `Maximize` goes before it.
 - Windows that are open when the dock starts get their rules then. `TrackWindows` does nothing until `Start` has the displays.
+
+## Tiling layouts
+
+`Services/Tiling/TilingHost.cs` starts its own subscriptions only when a display is enabled. It keeps layout order per display and
+virtual desktop. A burst of window events requests one reflow, and moves yield between windows so a drag can stop the batch. Cloak
+and uncloak events wake the host, and documented Windows APIs identify the desktop of an eligible window. Windows that are
+minimized, maximized or on another desktop skip the visible layout. An undersized tile waits for space while preserving its order.
+
+Tiling holds a window once it has a tile. Both forms of display restore yield to tiling, including while the shared journal still
+owes the window its former place. A drag that changes geometry, a window command or a workspace floats a tiled window, and its
+manual place wins. A window that repeatedly refuses its tile also floats. A window with a higher-priority owner is left alone.
+
+Pause or disable returns journaled windows. The shared mover keeps any place that could not be restored and can retry on the
+dock's existing window observations after disable. The feature owns no subscriptions while disabled. On exit, startup after a crash,
+or in Dockhaven Recovery, the same journal supplies the remaining original places. Recovery leaves a tiled window alone while a
+drag is in progress or when the window is elevated or borderless full screen.

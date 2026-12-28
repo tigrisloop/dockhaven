@@ -42,6 +42,7 @@ internal interface IWindowSystem
     /// <summary>The window has a border to size it by.</summary>
     bool Sizable(nint window) => true;
     bool CanTile(nint window) => Sizable(window);
+    bool DraggingAnyWindow => false;
     bool SetBounds(nint window, Int32Rect bounds);
     /// <summary>Posts the move and does not wait until the program has taken it. False when Windows refuses it.</summary>
     bool Post(nint window, Int32Rect bounds) => SetBounds(window, bounds);
@@ -83,6 +84,7 @@ internal sealed class WindowMover
     private readonly Dictionary<long, Entry> _entries = [];
     private readonly Dictionary<WindowId, int> _holds = [];
     private readonly HashSet<(WindowId, string)> _applied = [];
+    private readonly Dictionary<nint, (WindowId Id, WindowPlace Before)> _stoppedTiling = [];
 
     /// <summary>Where the window was, and where the last move left it (null when that is not known).</summary>
     private sealed record Entry(WindowId Id, int Movers, MoveSource Last, WindowPlace Place, WindowPlace? Left = null);
@@ -95,7 +97,12 @@ internal sealed class WindowMover
 
     /// <summary>The person had a window moved: a window command or a workspace.</summary>
     internal event Action<nint>? ByPerson;
-    internal void MovedByPerson(nint window) => ByPerson?.Invoke(window);
+    internal void MovedByPerson(nint window)
+    {
+        if (_stoppedTiling.TryGetValue(window, out var stopped) && _windows.Identify(window) == stopped.Id)
+            ForgetTiling(stopped.Id);
+        ByPerson?.Invoke(window);
+    }
     /// <summary>For what moves a window without the mover. With no mover yet, nobody listens.</summary>
     internal static void SharedMovedByPerson(nint window) => _shared?.MovedByPerson(window);
 
@@ -194,12 +201,31 @@ internal sealed class WindowMover
 
     internal bool TilingOwns(WindowId id) =>
         (_holds.GetValueOrDefault(id) & Bit(MoveSource.Tiling)) != 0
-        || _entries.TryGetValue(id.Handle, out var entry) && entry.Id == id && (entry.Movers & Bit(MoveSource.Tiling)) != 0;
+        || HasTilingJournal(id);
 
-    internal void ForgetTilingAfterUserMove(WindowId id)
+    internal void DeferTilingRestore(WindowId id, WindowPlace before)
     {
-        if (_entries.TryGetValue(id.Handle, out var entry) && entry.Id == id && (entry.Movers & Bit(MoveSource.Tiling)) != 0)
-            Forget(id);
+        if (HasTilingJournal(id)) _stoppedTiling[(nint)id.Handle] = (id, before);
+    }
+
+    // Called by the dock's existing window observation, with no tiling hook or timer.
+    internal void RestoreStoppedTiling(Func<bool> blocked)
+    {
+        if (_stoppedTiling.Count == 0 || blocked()) return;
+        PutBack(MoveSource.Tiling, _stoppedTiling.ToDictionary(pair => pair.Key, pair => pair.Value.Before),
+            window => !blocked() && _stoppedTiling.TryGetValue(window, out var stopped) && HasTilingJournal(stopped.Id));
+        foreach (var (window, stopped) in _stoppedTiling.ToArray())
+            if (!HasTilingJournal(stopped.Id)) _stoppedTiling.Remove(window);
+    }
+
+    internal bool HasTilingJournal(WindowId id) =>
+        _entries.TryGetValue(id.Handle, out var entry) && entry.Id == id && (entry.Movers & Bit(MoveSource.Tiling)) != 0;
+
+    internal void ForgetTiling(WindowId id)
+    {
+        if (_stoppedTiling.TryGetValue((nint)id.Handle, out var stopped) && stopped.Id == id)
+            _stoppedTiling.Remove((nint)id.Handle);
+        if (HasTilingJournal(id)) Forget(id);
     }
 
     /// <summary>The window rectangle that puts the visible frame on <paramref name="visible"/>.</summary>
@@ -284,6 +310,7 @@ internal sealed class WindowMover
     {
         var window = (nint)entry.Id.Handle;
         if (_windows.Identify(window) != entry.Id) return true;
+        if (entry.Last == MoveSource.Tiling && _windows.DraggingAnyWindow) return false;
         var wait = NotNow | WindowTraits.Dragged | (parkedToo ? WindowTraits.None : WindowTraits.Parked);
         var traits = _windows.Traits(window);
         if ((traits & wait) != 0) return false;

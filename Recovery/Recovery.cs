@@ -315,6 +315,37 @@ internal static class Recovery
         return SendMessageTimeout(window, 0, IntPtr.Zero, IntPtr.Zero, 2, 200, out result) != IntPtr.Zero;
     }
 
+    static bool CanRestoreTile(bool elevated, bool dragged, bool coversDisplay, int style)
+    {
+        const int Caption = 0x00C00000;
+        return !elevated && !dragged && (!coversDisplay || (style & Caption) == Caption);
+    }
+
+    static bool TileCanGoBack(IntPtr window)
+    {
+        uint pid;
+        GetWindowThreadProcessId(window, out pid);
+        // Same access test as NativeWindowTracker.IsElevated.
+        var query = OpenProcess(0x0400 /* PROCESS_QUERY_INFORMATION */, false, pid);
+        if (query != IntPtr.Zero) CloseHandle(query);
+        var gui = new GuiThread { Size = Marshal.SizeOf(typeof(GuiThread)) };
+        bool dragged = GetGUIThreadInfo(0, ref gui) && (gui.Flags & 2 /* GUI_INMOVESIZE */) != 0;
+        return CanRestoreTile(query == IntPtr.Zero, dragged, CoversMonitor(window), GetWindowLong(window, -16 /* GWL_STYLE */));
+    }
+
+    static bool CoversMonitor(IntPtr window)
+    {
+        Box bounds;
+        if (IsIconic(window) || DwmGetWindowAttribute(window, 9 /* DWMWA_EXTENDED_FRAME_BOUNDS */,
+            out bounds, Marshal.SizeOf(typeof(Box))) != 0 && !GetWindowRect(window, out bounds)) return false;
+        var monitor = MonitorFromRect(ref bounds, 0 /* MONITOR_DEFAULTTONULL */);
+        var area = new MonitorInfo { Size = Marshal.SizeOf(typeof(MonitorInfo)) };
+        return monitor != IntPtr.Zero && GetMonitorInfo(monitor, ref area)
+            && bounds.Left <= area.Left && bounds.Top <= area.Top && bounds.Right >= area.Right && bounds.Bottom >= area.Bottom
+            && (area.Left == area.WorkLeft && area.Top == area.WorkTop && area.Right == area.WorkRight && area.Bottom == area.WorkBottom
+                || bounds.Left != area.WorkLeft || bounds.Top != area.WorkTop || bounds.Right != area.WorkRight || bounds.Bottom != area.WorkBottom);
+    }
+
     // False: the window is there but cannot be moved now, so its line is kept.
     static bool PutWindowBack(string line)
     {
@@ -325,7 +356,8 @@ internal static class Recovery
             if (!long.TryParse(parts[i], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out v[i])) return true;
         var window = new IntPtr(v[0]);
         if (!IsWindow(window) || Started(window) != v[1]) return true; // gone, or the handle is another window's now
-        if (!IsWindowVisible(window) || IsHungAppWindow(window) || !Answers(window)) return false;
+        if (!IsWindowVisible(window) || IsHungAppWindow(window) || v[3] == 2 /* MoveSource.Tiling */ && !TileCanGoBack(window)
+            || !Answers(window)) return false;
         var maximized = v[4] == 1;
         var minimized = IsIconic(window);
         if (v.Length == 21 && ChangedSince(window, v, minimized)) return true;
@@ -362,6 +394,12 @@ internal static class Recovery
 
     [StructLayout(LayoutKind.Sequential)] struct Placement { public int Length, Flags, Show, MinX, MinY, MaxX, MaxY, Left, Top, Right, Bottom; }
     [StructLayout(LayoutKind.Sequential)] struct Box { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)] struct GuiThread
+    {
+        public int Size, Flags;
+        public IntPtr Active, Focus, Capture, MenuOwner, MoveSize, Caret;
+        public Box CaretRect;
+    }
     [StructLayout(LayoutKind.Sequential)] struct MonitorInfo
     {
         public int Size, Left, Top, Right, Bottom, WorkLeft, WorkTop, WorkRight, WorkBottom, Flags;
@@ -370,6 +408,8 @@ internal static class Recovery
     [DllImport("user32")] static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, MonitorCallback callback, IntPtr data);
     [DllImport("user32", EntryPoint = "GetMonitorInfoW")] static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
     [DllImport("user32")] static extern bool GetWindowRect(IntPtr hwnd, out Box rectangle);
+    [DllImport("user32")] static extern bool GetGUIThreadInfo(uint thread, ref GuiThread info);
+    [DllImport("dwmapi")] static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out Box value, int size);
     [DllImport("user32")] static extern IntPtr MonitorFromRect(ref Box rectangle, uint flags);
     [DllImport("user32", EntryPoint = "GetWindowLongW")] static extern int GetWindowLong(IntPtr hwnd, int index);
     [DllImport("user32", EntryPoint = "SetWindowLongW")] static extern int SetWindowLong(IntPtr hwnd, int index, int value);

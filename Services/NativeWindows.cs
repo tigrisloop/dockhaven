@@ -51,6 +51,7 @@ internal sealed class NativeWindows : IWindowSystem
     }
 
     public bool CanTile(nint window) => Tiling.TilingDesktop.CanTile(window);
+    public bool DraggingAnyWindow => DraggedWindow() != 0;
 
     internal static bool Minimized(nint window) => IsIconic(window);
     public Display[] Screens() => Displays.Read();

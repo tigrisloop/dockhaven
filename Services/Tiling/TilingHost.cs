@@ -19,7 +19,8 @@ internal interface ITilingDesktop
 internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, WindowMover mover, WindowEvents events,
     Func<TimeSpan, Action, IDisposable> later, Func<nint, bool>? shouldFloat = null) : IDisposable
 {
-    private static readonly TimeSpan Quiet = TimeSpan.FromMilliseconds(120), Settle = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan Quiet = TimeSpan.FromMilliseconds(120),
+        Settle = TimeSpan.FromSeconds(1), BetweenMoves = TimeSpan.FromMilliseconds(15);
     private const int Tries = 3;
     private const WindowTraits Unavailable = WindowTraits.Hidden | WindowTraits.Cloaked | WindowTraits.Minimized
         | WindowTraits.Maximized | WindowTraits.FullScreen | WindowTraits.Elevated | WindowTraits.Hung
@@ -45,7 +46,7 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
     private readonly Dictionary<nint, (WindowId Id, Space Space, WindowPlace Place)> _before = [];
     private readonly List<IDisposable> _listeners = [];
     private readonly Dictionary<nint, Int32Rect?> _dragging = [];
-    private IDisposable? _timer;
+    private IDisposable? _timer, _placing;
     private bool _active, _paused, _sleeping, _topologyPending;
 
     internal static TilingHost ForWindows(Func<nint, bool>? shouldFloat = null) =>
@@ -73,6 +74,7 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         _choices.Clear();
         foreach (var (display, choice) in choices) _choices.Add(display, choice);
         _views.Clear();
+        Cancel();
         if (_choices.Count == 0)
         {
             Stop(restore: true);
@@ -104,11 +106,22 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
             return;
         }
 
-        _listeners.Add(desktop.Watch(TopologyChanged, () => Schedule(), SleepChanged));
+        try
+        {
+            _listeners.Add(desktop.Watch(TopologyChanged, () => Schedule(), SleepChanged));
+        }
+        catch (Exception ex) when (App.IsRecoverable(ex))
+        {
+            AppLog.Write("Tiling stopped: " + ex.Message);
+            Stop(restore: false);
+            _choices.Clear();
+            return;
+        }
         mover.ByPerson += PersonMoved;
         _active = true;
     }
 
+    /// <summary>Call when the per-app float rules or the usable work area change.</summary>
     internal void RulesChanged() => Schedule();
 
     internal void SetPaused(bool paused)
@@ -116,6 +129,7 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         if (!_active || _paused == paused) return;
         _paused = paused;
         _views.Clear();
+        Cancel();
         if (paused)
         {
             foreach (var tile in _tiles.Values) mover.Release(tile.Id, MoveSource.Tiling);
@@ -143,7 +157,13 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         Cancel();
         foreach (var tile in _tiles.Values) mover.Release(tile.Id, MoveSource.Tiling);
         _return.UnionWith(_before.Values.Select(before => before.Id));
-        if (restore && !Blocked) RestorePending();
+        if (restore)
+        {
+            if (!Blocked) RestorePending();
+            foreach (var before in _before.Values) mover.DeferTilingRestore(before.Id, before.Place);
+        }
+        _before.Clear();
+        _return.Clear();
         _dragging.Clear();
         _tiles.Clear();
         _layouts.Clear();
@@ -160,6 +180,7 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         switch (change.Kind)
         {
             case WindowEvents.MoveSizeStart:
+                if (window == 0) return;
                 _dragging[window] = _tiles.ContainsKey(window) ? windows.Rects(window)?.Frame : null;
                 Cancel();
                 return;
@@ -169,17 +190,31 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
                     PersonMoved(window);
                 break;
             case WindowEvents.Destroy:
-                _dragging.Remove(window);
+                var wasDragged = _dragging.Remove(window);
+                if (!Destroyed(window) && !wasDragged) return;
                 break;
             case WindowEvents.LocationChange:
             case WindowEvents.StateChange:
-                if (!_tiles.ContainsKey(window) && !_before.ContainsKey(window) && windows.Foreground() != window) return;
+                if (!_tiles.ContainsKey(window) && !_before.ContainsKey(window)
+                    && (window == 0 || windows.Foreground() != window && !windows.CanTile(window))) return;
                 break;
         }
         Schedule();
     }
 
-    private void TopologyChanged()
+    private bool Destroyed(nint window)
+    {
+        var tile = _tiles.GetValueOrDefault(window);
+        Remove(window, restore: false);
+        if (_before.Remove(window, out var before))
+        {
+            mover.ForgetTiling(before.Id);
+            _return.Remove(before.Id);
+        }
+        return _floating.RemoveWhere(id => id.Handle == window) != 0 || tile is not null || before.Id.Handle != 0;
+    }
+
+    internal void TopologyChanged()
     {
         if (!_active) return;
         // Windows can move a window during a topology change. That is not a user move.
@@ -211,13 +246,22 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
     {
         _timer?.Dispose();
         _timer = null;
+        CancelPlacement();
+    }
+
+    private void CancelPlacement()
+    {
+        _placing?.Dispose();
+        _placing = null;
     }
 
     private void Reflow()
     {
+        CancelPlacement();
         if (!_active || Blocked) return;
         var screens = windows.Screens();
         if (screens.Length == 0) return;
+        mover.RestoreStoppedTiling(() => Blocked);
 
         foreach (var (window, tile) in _tiles.ToArray())
             if (windows.Identify(window) != tile.Id) Remove(window, restore: true);
@@ -284,12 +328,26 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         }
 
         RestorePending();
-        foreach (var view in _views.Values)
-            foreach (var (window, target) in view.Frames)
+        var frames = _views.Values.SelectMany(view => view.Frames).ToArray();
+        foreach (var (window, _) in frames) mover.Hold(window, MoveSource.Tiling);
+        ApplyNext(frames, 0);
+    }
+
+    private void ApplyNext((nint Window, Int32Rect Bounds)[] frames, int at)
+    {
+        _placing = null;
+        while (at < frames.Length && !Blocked)
+        {
+            var (window, target) = frames[at++];
+            if (!Apply(window, target)) continue;
+            // Give input and window events a chance to stop the batch between posted moves.
+            if (at < frames.Length)
             {
-                if (Blocked) return;
-                Apply(window, target);
+                var next = at;
+                _placing = later(BetweenMoves, () => ApplyNext(frames, next));
             }
+            return;
+        }
     }
 
     private static View MakeView(Display display, uint dpi, TilingLayouts visible, TilingChoice choice)
@@ -308,32 +366,30 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         return new(display, dpi, visible, choice, frames);
     }
 
-    private void Apply(nint window, Int32Rect target)
+    private bool Apply(nint window, Int32Rect target)
     {
-        var tile = _tiles[window];
-        if (windows.Identify(window) != tile.Id || _return.Contains(tile.Id) || (windows.Traits(window, 0) & Unavailable) != 0
-            || shouldFloat?.Invoke(window) == true || desktop.Read(window) is null) return;
-        mover.Hold(window, MoveSource.Tiling);
+        if (!_tiles.TryGetValue(window, out var tile) || windows.Identify(window) != tile.Id || _return.Contains(tile.Id)
+            || (windows.Traits(window, 0) & Unavailable) != 0 || shouldFloat?.Invoke(window) == true || desktop.Read(window) is null)
+            return false;
         if (target != tile.Target)
         {
             tile.Target = target;
             tile.Attempts = 0;
         }
-        if (windows.Rects(window) is { } rects && WindowMover.Near(rects.Frame, target)) return;
+        if (windows.Rects(window) is { } rects && WindowMover.Near(rects.Frame, target)) return false;
         if (tile.Attempts == Tries)
         {
             Float(window);
-            return;
+            return true;
         }
         if (!_before.ContainsKey(window) && windows.Place(window) is { } original)
             _before.Add(window, (tile.Id, tile.Space, original));
         var result = mover.Move(window, target, MoveSource.Tiling);
         if (result is MoveResult.Moved or MoveResult.Failed) tile.Attempts++;
         if (result == MoveResult.Failed) Schedule();
-        if (!HasJournal(tile.Id)) _before.Remove(window);
+        if (!mover.HasTilingJournal(tile.Id)) _before.Remove(window);
+        return true;
     }
-
-    private bool HasJournal(WindowId id) => windows.Identify((nint)id.Handle) == id && mover.Has((nint)id.Handle, MoveSource.Tiling);
 
     private void QueueReturn(WindowId id)
     {
@@ -347,7 +403,7 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         mover.PutBack(MoveSource.Tiling, _before.ToDictionary(pair => pair.Key, pair => pair.Value.Place), Returning);
         foreach (var id in _return.ToArray())
         {
-            if (HasJournal(id)) continue;
+            if (mover.HasTilingJournal(id)) continue;
             _before.Remove((nint)id.Handle);
             _return.Remove(id);
         }
@@ -369,7 +425,7 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         _floating.Add(id);
         _before.Remove(window);
         _return.Remove(id);
-        mover.ForgetTilingAfterUserMove(id);
+        mover.ForgetTiling(id);
         Schedule();
     }
 
