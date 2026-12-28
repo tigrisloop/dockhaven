@@ -2183,7 +2183,25 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["QuickSearchShelfClearFailed"] = "Recent searches could not be cleared. Try again.",
             ["QuickSearchShelfClipboardOff"] = "The Clipboard widget is off, so nothing is recorded. Turn it on to see your copies here.",
             ["QuickSearchShelfHistory"] = "Remember recent searches",
-            ["QuickSearchShelfHelp"] = "A search is kept only when you open one of its results. It stays on this PC and is not in backups; switching this off removes it. Pin a result with its ⋯ button and open it with Alt+1 to Alt+9. Ctrl+1 to Ctrl+4 show only apps, files, actions or the clipboard."
+            ["QuickSearchShelfHelp"] = "A search is kept only when you open one of its results. It stays on this PC and is not in backups; switching this off removes it. Pin a result with its ⋯ button and open it with Alt+1 to Alt+9. Ctrl+1 to Ctrl+4 show only apps, files, actions or the clipboard.",
+            ["WindowRules_Help"] = "Give an app's windows their own look and starting place. Opacity and always on top apply at once; the starting place applies only to windows that open while Dockhaven is running.",
+            ["WindowRules_Add"] = "Add an open app",
+            ["WindowRules_AddButton"] = "Add",
+            ["WindowRules_None"] = "No rules yet. Pick an open app above, or right-click its icon in the dock.",
+            ["WindowRules_Opacity"] = "Opacity",
+            ["WindowRules_SavePlace"] = "Use where the window is now",
+            ["WindowRules_ForgetPlace"] = "Forget the starting place",
+            ["WindowRules_PlaceSaved"] = "Starting place saved: {0} of the work area's width, {1} of its height",
+            ["WindowRules_NoPlace"] = "No starting place",
+            ["WindowRules_NoWindow"] = "First open the app in a normal window, not minimized or maximized.",
+            ["WindowRules_Display"] = "Opens on a chosen display",
+            ["WindowRules_Maximized"] = "Opens maximized",
+            ["WindowRules_Remove"] = "Remove rule",
+            ["WindowRules_RefusedDrawing"] = "This app draws its window in a way Windows cannot make see-through.",
+            ["WindowRules_RefusedLayered"] = "This app sets its own transparency, so it is left as it is.",
+            ["WindowRules_RefusedAdmin"] = "This app runs as administrator, so Dockhaven cannot change its windows.",
+            ["WindowRules_RefusedPlace"] = "This app did not take the saved place or size.",
+            ["WindowRules_Refused"] = "This app does not let its windows be changed."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>
