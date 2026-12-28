@@ -11,7 +11,8 @@ public class ClipboardHistoryTests
     private readonly List<ClipboardClip> _written = [];
     private uint _sequence = 10;
 
-    private ClipboardHistory Store(Action<ClipboardClip>? write = null) => new(write ?? (clip => { _written.Add(clip); _sequence++; }), () => _sequence);
+    private ClipboardHistory Store(Action<ClipboardClip>? write = null) =>
+        new(write ?? (clip => { _written.Add(clip); _sequence++; }), () => _sequence) { Recording = true };
 
     private static ClipboardClip Image(int side)
     {
@@ -86,6 +87,21 @@ public class ClipboardHistoryTests
         Assert.Equal(["a", "b"], store.Clips.Select(c => c.Text));
         Assert.Equal(11u, store.OwnSequence); // the widget skips this change: it is not a new copy of the person's
         Assert.Equal(1, changes);
+    }
+
+    [Fact]
+    public void AClipThatIsGoneOrNoLongerRecordedIsNotCopiedBack()
+    {
+        var store = Store();
+        store.Add(new("a"));
+        store.Add(new("b"));
+        var gone = store.Clips[1];
+        store.Remove(gone);
+        Assert.False(store.Copy(gone));
+        store.Recording = false;
+        Assert.False(store.Copy(store.Clips[0]));
+        Assert.Empty(_written);
+        Assert.Equal(["b"], store.Clips.Select(c => c.Text));
     }
 
     [Fact]

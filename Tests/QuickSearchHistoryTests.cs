@@ -15,6 +15,32 @@ public class QuickSearchHistoryTests : IDisposable
     public void Dispose() { if (Directory.Exists(_folder)) Directory.Delete(_folder, true); }
 
     [Fact]
+    public void AResetRemovesTheHistoryWithTheSettings()
+    {
+        History.Add("one");
+        File.WriteAllText(Path.Combine(_folder, "settings.json"), "{}");
+        var moved = App.MoveSettingsAside(_folder, ".aside", History);
+        Assert.Equal([Path.Combine(_folder, "settings.json")], moved);
+        Assert.False(File.Exists(FilePath));
+    }
+
+    [Fact]
+    public void AResetThatCannotRemoveTheHistoryFailsAndPutsTheSettingsBack()
+    {
+        History.Add("one");
+        var settings = Path.Combine(_folder, "settings.json");
+        File.WriteAllText(settings, "{}");
+        File.SetAttributes(FilePath, FileAttributes.ReadOnly);
+        try
+        {
+            Assert.Null(App.MoveSettingsAside(_folder, ".aside", History));
+            Assert.True(File.Exists(settings));
+            Assert.False(File.Exists(settings + ".aside"));
+        }
+        finally { File.SetAttributes(FilePath, FileAttributes.Normal); }
+    }
+
+    [Fact]
     public void TheNewestIsFirstAndARepeatMovesUp()
     {
         History.Add("one");

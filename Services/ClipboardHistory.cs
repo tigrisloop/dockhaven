@@ -27,11 +27,21 @@ internal sealed class ClipboardHistory(Action<ClipboardClip> write, Func<uint> s
         GetClipboardSequenceNumber);
 
     private readonly List<ClipboardClip> _clips = [];
+    private bool _recording;
 
     public IReadOnlyList<ClipboardClip> Clips => _clips;
 
     /// <summary>The widget is on and listening; off, nothing is recorded.</summary>
-    public bool Recording { get; set; }
+    public bool Recording
+    {
+        get => _recording;
+        set
+        {
+            if (_recording == value) return;
+            _recording = value;
+            Changed?.Invoke();
+        }
+    }
 
     /// <summary>The clipboard's number after the last <see cref="Copy"/>: that change is ours, not a new copy of the person's.</summary>
     public uint OwnSequence { get; private set; }
@@ -89,9 +99,13 @@ internal sealed class ClipboardHistory(Action<ClipboardClip> write, Func<uint> s
     public IEnumerable<ClipboardClip> Find(string filter) => _clips.OrderByDescending(c => c.Pinned)
         .Where(c => c.Text.Contains(filter.Trim(), StringComparison.CurrentCultureIgnoreCase));
 
-    /// <summary>Puts a clip back on the clipboard and at the top. False while another app holds the clipboard.</summary>
+    /// <summary>
+    /// Puts a clip back on the clipboard and at the top. False while another app holds the clipboard, while nothing is recorded and
+    /// for a clip that is no longer in the list.
+    /// </summary>
     public bool Copy(ClipboardClip clip)
     {
+        if (!Recording || !_clips.Contains(clip)) return false;
         try { write(clip); }
         catch (ExternalException) { return false; }
         OwnSequence = sequence();

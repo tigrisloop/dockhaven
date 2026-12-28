@@ -31,6 +31,7 @@ public sealed partial class QuickSearchWindow
     private Action<string> _launchApp = target => new InstalledApp("", target[InstalledApp.ShellPrefix.Length..]).Launch();
     private Action<DependencyObject, IDataObject, DragDropEffects, Action> _drag = StartDrag;
     private bool _dragging;
+    private Func<string, string?> _pinOpens = PinOpens;
     private QuickSearchView _view;
     private readonly List<ToggleButton> _tabs = [];
 
@@ -48,11 +49,7 @@ public sealed partial class QuickSearchWindow
             tab.SetResourceReference(StyleProperty, "WidgetProfileTab");
             AutomationProperties.SetName(tab, name);
             AutomationProperties.SetAcceleratorKey(tab, keys);
-            tab.Click += (_, _) =>
-            {
-                SetView(view);
-                _box.Focus();
-            };
+            tab.Click += (_, _) => SetView(view);
             _tabs.Add(tab);
             tabs.Children.Add(tab);
         }
@@ -62,23 +59,40 @@ public sealed partial class QuickSearchWindow
     /// <summary>Shows one kind of result only; the same view again shows everything.</summary>
     private void SetView(QuickSearchView view)
     {
+        if (_view == QuickSearchView.Clipboard) _box.Text = ""; // what was typed there filtered copies; it is no search
         _view = _view == view ? QuickSearchView.All : view;
         foreach (var tab in _tabs) tab.IsChecked = (QuickSearchView)tab.Tag == _view;
         if (_strip is not null) _strip.Visibility = StripShows ? Visibility.Visible : Visibility.Collapsed;
         _held.Clear();
         _chosenResult = null;
-        _shownFor = "\0"; // the rows on screen answer the other view: a key pressed now waits for this one
+        _shownFor = "\0"; // a key pressed now waits for the rows of this view
+        _rows.Clear();    // and the rows of the other one go at once: no click and no Enter reaches them
+        _list.ItemsSource = null;
+        _box.Focus();
         Query();
     }
 
     private bool StripShows => _box.Text.Length == 0 && _view != QuickSearchView.Clipboard;
 
-    private QuickSearchEngine ViewEngine() => _view == QuickSearchView.All ? _engine : new QuickSearchEngine([.. _sources.Where(source => _view switch
+    private QuickSearchEngine ViewEngine() => _view switch
     {
-        QuickSearchView.Apps => source is AppSource,
-        QuickSearchView.Files => source.Files,
-        _ => source is ActionSource or WindowCommandSource
-    })]);
+        QuickSearchView.All => _engine,
+        QuickSearchView.Apps => new([.. _sources.Where(source => source is AppSource)]),
+        QuickSearchView.Files => new([.. _sources.Where(source => source.Files).Select(source => new WithoutApps(source))]),
+        _ => new([.. _sources.Where(source => source is ActionSource or WindowCommandSource)])
+    };
+
+    /// <summary>A menu command is an action: a ">" search finds one in everything and in Actions only.</summary>
+    private bool AsksMenus(string query) => query[0] == MenuSource.Prefix && _view is QuickSearchView.All or QuickSearchView.Actions;
+
+    /// <summary>A file index answers a link of the Start menu as its app, which is not a file of the Files view.</summary>
+    private sealed class WithoutApps(IQuickSource files) : IQuickSource
+    {
+        public bool Files => true;
+
+        public IReadOnlyList<QuickResult>? Find(string query, CancellationToken cancel) =>
+            files.Find(query, cancel)?.Where(found => found is not FileResult { File.IsApp: true }).ToList();
+    }
 
     /// <summary>Alt+1 to Alt+9 open a pin, Ctrl+1 to Ctrl+4 switch the view, Delete on an empty box forgets the recent searches.</summary>
     private bool Shortcut(Key key, Key system, ModifierKeys modifiers, bool repeat)
@@ -141,7 +155,8 @@ public sealed partial class QuickSearchWindow
         : ShortcutPolicy.IsLocalFullPath(target) ? FilePicture(target, isApp: false)
         : Ui.Icon("IconGlobe", 18);
 
-    private void OpenPin(string target)
+    // "async void" on purpose, as in Search: a failure reaches the app's handler.
+    private async void OpenPin(string target)
     {
         if (!QuickSearchPins.Pinnable(target)) return;
         Dismiss();
@@ -152,8 +167,12 @@ public sealed partial class QuickSearchWindow
         }
         else
         {
-            if (PinOpens(target) is { } opened) _launch(opened);
             AppUsage.Record(QuickSearchActions.IsKnownTarget(target) ? AppUsage.KeyOf(target) : AppUsage.FileKey(target));
+            // A drive other than Windows' own may be off and take many seconds to say so: it is asked off the window thread.
+            var opened = !ShortcutPolicy.IsLocalFullPath(target) || FileSource.OnSystemDrive(target)
+                ? _pinOpens(target)
+                : await Task.Run(() => _pinOpens(target));
+            if (opened is not null) _launch(opened);
         }
     }
 
@@ -189,8 +208,19 @@ public sealed partial class QuickSearchWindow
         if (_view != QuickSearchView.Clipboard && _shownFor != "\0") _history.Add(_shownFor);
     }
 
+    /// <summary>The open view follows the list: a clip that was removed does not stay there to be copied back.</summary>
+    private void ClipsChanged()
+    {
+        if (_view != QuickSearchView.Clipboard) return;
+        var onRow = _list.IsKeyboardFocusWithin;
+        Query();
+        if (onRow) _box.Focus(); // its row was built anew
+    }
+
     private void ShowClipboard(string query)
     {
+        _clipboard.Changed -= ClipsChanged; // once, until the window goes
+        _clipboard.Changed += ClipsChanged;
         var rows = _clipboard.Recording ? _clipboard.Find(query).Select(ClipRow).ToList() : [];
         foreach (var row in rows) row.Build = () => View(row);
         var lines = rows.ToList();
@@ -233,6 +263,7 @@ public sealed partial class QuickSearchWindow
     /// <summary>Copy only, never move. The window covers every screen target, so it hides once the drag runs, and closes after it.</summary>
     private void DragOut(DependencyObject source, string path)
     {
+        if (!File.Exists(path) && !Directory.Exists(path)) return; // gone since the search: no drag, and Quick Search stays
         _dragging = true;
         try { _drag(source, new DataObject(DataFormats.FileDrop, new[] { path }), DragDropEffects.Copy, Hide); }
         finally { _dragging = false; }

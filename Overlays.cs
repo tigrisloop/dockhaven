@@ -221,7 +221,7 @@ public sealed partial class QuickSearchWindow : OverlayWindow
     private readonly IQuickSource[] _sources;   // all of the engine's; a view takes some of them
     private QuickSearchEngine? _menus;          // for a ">" search, made at the first one
     private Action<MenuResult> _runMenu = MenuSearch.Run;
-    private Action<string> _launch = Ui.Open;
+    private Func<string, bool> _launch = Ui.TryOpen;
     private Action<string> _preview;            // how a file result is shown first
     private Action _indexSettings = WindowsSearchIndex.OpenSettings;
     private Func<ModifierKeys> _modifiers = () => Keyboard.Modifiers;
@@ -299,9 +299,9 @@ public sealed partial class QuickSearchWindow : OverlayWindow
         if (!fileSearch.Off) _windows = new WindowsSearchIndex();
         if (!fileSearch.EverythingOff) _everything = new EverythingIpc();
         if (fileSearch.OwnIndex) _ownIndex = FileNameIndex.Shared;
-        _preview = path => Files.FilePreviewWindow.Open(path, actions: FileActions(path, _launch));
+        _preview = path => Files.FilePreviewWindow.Open(path, actions: FileActions(path, target => _launch(target)));
         _sources = [calculator, new WebSource(WebSearchKeywords.Clean(features.WebKeywords)), new ActionSource(() => scores.Value),
-            new AppSource(() => _apps, () => scores.Value), new FileSource(() => _files, () => scores.Value, fileSearch.Excludes),
+            new AppSource(() => _apps, () => scores.Value), new FileSource(() => _view == QuickSearchView.Files ? _files?.Where(file => !file.IsApp).ToList() : _files, () => scores.Value, fileSearch.Excludes),
             new EverythingSource(() => _everything, fileSearch, () => scores.Value),
             new WindowsSearchSource(() => _windows, fileSearch, contents: false, () => scores.Value),
             new FileNameSource(() => _ownIndex, fileSearch, () => scores.Value),
@@ -360,6 +360,7 @@ public sealed partial class QuickSearchWindow : OverlayWindow
 
     private void StopSearch()
     {
+        _clipboard.Changed -= ClipsChanged; // the list of copies outlives every window
         _strip?.Dispose();
         _strip = null;
         _debounce.Stop();
@@ -436,7 +437,7 @@ public sealed partial class QuickSearchWindow : OverlayWindow
 
     // "async void" on purpose: a failure while the rows are built or a held key opens one reaches the app's handler.
     private async void Search(string query, CancellationToken cancel) =>
-        await (query[0] == MenuSource.Prefix ? _menus ??= new(new MenuSource(WindowBefore)) : ViewEngine()).SearchAsync(query, found => Fill(query, found), cancel,
+        await (AsksMenus(query) ? _menus ??= new(new MenuSource(WindowBefore)) : ViewEngine()).SearchAsync(query, found => Fill(query, found), cancel,
             // The picked row of this same text only: one picked from older rows does not answer what is typed now.
             () => _shownFor == query ? _results.FirstOrDefault(result => result.Id == _chosenResult) : null);
 
@@ -445,7 +446,7 @@ public sealed partial class QuickSearchWindow : OverlayWindow
         var rows = (_results = found.Results).Select(RowFor).ToList();
         var lines = rows.ToList();
         // The note sits above the web search.
-        var waiting = found.Indexing ? "SearchIndexing" : !found.Complete && query[0] == MenuSource.Prefix ? "MenuSearchReading" : null;
+        var waiting = found.Indexing ? "SearchIndexing" : !found.Complete && AsksMenus(query) ? "MenuSearchReading" : null;
         if (waiting is not null) lines.Insert(found.Results is [.., WebResult { Keyword: false }] ? lines.Count - 1 : lines.Count, Note(UiText.Get(waiting)));
         if (found.Results.OfType<SumResult>().FirstOrDefault()?.Pending is { } pending && pending != _awaited) AskAgainAfter(_awaited = pending);
         Put(query, rows, lines, found.Complete, found.TopSettled);
@@ -500,9 +501,8 @@ public sealed partial class QuickSearchWindow : OverlayWindow
             }),
             WebResult web => new(web.Id, web.Title, web.Detail, () => Ui.Icon("IconGlobe", 18), () =>
             {
-                Remember();
                 Dismiss();
-                Open(web.Url);
+                if (Open(web.Url)) Remember();
             }),
             ActionResult match => ActionRow(match),
             WindowResult match => new(match.Id, match.Title, UiText.Get("WindowCommands_Kind"), () => Ui.Icon("IconLayout", 18), () =>
@@ -617,13 +617,8 @@ public sealed partial class QuickSearchWindow : OverlayWindow
         return [.. actions];
     }
 
-    /// <summary>Opens a web address or a Windows page; anything a launch is not allowed for stays shut.</summary>
-    private bool Open(string target)
-    {
-        if (!ShortcutPolicy.Allowed(target)) return false;
-        _launch(target);
-        return true;
-    }
+    /// <summary>Opens a web address or a Windows page; anything a launch is not allowed for stays shut. False when nothing opened.</summary>
+    private bool Open(string target) => ShortcutPolicy.Allowed(target) && _launch(target);
 
     private static string PinLabel => DesktopWidgets.Desk.L("Dock'a sabitle", "Pin to dock", "تثبيت على الشريط");
 

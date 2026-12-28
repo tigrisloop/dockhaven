@@ -11,22 +11,35 @@ public partial class SettingsWindow
     private void BuildQuickSearchShelfPanel(StackPanel panel)
     {
         var box = QuickSearchShelfControls(panel, _preferences.Current.QuickSearchShelf?.KeepHistory == true, QuickSearchHistory.Shared,
-            on => SaveFeature(s => s with { QuickSearchShelf = ((s.QuickSearchShelf ?? new()) with { KeepHistory = on }).Clean() }),
+            on =>
+            {
+                SaveFeature(s => s with { QuickSearchShelf = ((s.QuickSearchShelf ?? new()) with { KeepHistory = on }).Clean() });
+                return (_preferences.Current.QuickSearchShelf?.KeepHistory == true) == on; // a failed save keeps the old value
+            },
             cleared => ShowResult(UiText.Get(cleared ? "QuickSearchShelfCleared" : "QuickSearchShelfClearFailed"), error: !cleared));
         OnFeatureRefresh(() => box.IsChecked = _preferences.Current.QuickSearchShelf?.KeepHistory == true);
     }
 
-    /// <summary>Switching the history off removes what was kept.</summary>
-    internal static CheckBox QuickSearchShelfControls(StackPanel panel, bool on, QuickSearchHistory history, Action<bool> switched, Action<bool> cleared)
+    /// <summary>Switching the history off removes what was kept. <paramref name="switched"/> says whether it was saved.</summary>
+    internal static CheckBox QuickSearchShelfControls(StackPanel panel, bool on, QuickSearchHistory history, Func<bool, bool> switched, Action<bool> cleared)
     {
         var box = new CheckBox { Content = UiText.Get("QuickSearchShelfHistory"), IsChecked = on };
         AutomationProperties.SetName(box, UiText.Get("QuickSearchShelfHistory"));
-        box.Checked += (_, _) => switched(true);
-        box.Unchecked += (_, _) =>
+        var back = false;
+        void Switch(bool to)
         {
-            switched(false);
-            if (!history.Clear()) cleared(false);
-        };
+            if (back) return; // putting the switch back saves nothing and removes nothing
+            if (switched(to))
+            {
+                if (!to && !history.Clear()) cleared(false);
+                return;
+            }
+            back = true;
+            box.IsChecked = !to;
+            back = false;
+        }
+        box.Checked += (_, _) => Switch(true);
+        box.Unchecked += (_, _) => Switch(false);
         var help = new TextBlock { Text = UiText.Get("QuickSearchShelfHelp"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 8) };
         help.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
         help.SetResourceReference(TextBlock.FontSizeProperty, "TextSizeCaption");

@@ -352,7 +352,7 @@ public class FileSearchOpeningTests
         typeof(OverlayWindow).GetField("_dismissing", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(window, true);
         var files = new List<Widgets.SearchWidget.Entry> { new(Path.GetFileName(path), path, path.EndsWith(".lnk", StringComparison.Ordinal)) };
         QuickSearchHarness.Set(window, "_engine", new QuickSearchEngine(new FileSource(() => files)));
-        QuickSearchHarness.Set(window, "_launch", (Action<string>)launched.Add);
+        QuickSearchHarness.Set(window, "_launch", (Func<string, bool>)(target => { launched.Add(target); return true; }));
         QuickSearchHarness.Set(window, "_preview", (Action<string>)previewed.Add);
         QuickSearchHarness.Box(window).Text = "qzx";
         QuickSearchHarness.Pump(() => QuickSearchHarness.Field<string>(window, "_shownFor") == "qzx" && QuickSearchHarness.Field<bool>(window, "_complete"));

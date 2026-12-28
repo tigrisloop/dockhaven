@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Windows;
@@ -78,7 +80,7 @@ public class QuickSearchShelfTests : IDisposable
         Set(window, "_clipboard", shelf.Clips);
         Set(window, "_shelf", (Func<QuickSearchShelfSettings>)(() => shelf.Settings));
         Set(window, "_saveShelf", (Action<QuickSearchShelfSettings>)(changed => shelf.Settings = changed));
-        Set(window, "_launch", (Action<string>)shelf.Opened.Add);
+        Set(window, "_launch", (Func<string, bool>)(target => { shelf.Opened.Add(target); return true; }));
         Set(window, "_launchApp", (Action<string>)shelf.Opened.Add);
         Set(window, "_preview", (Action<string>)shelf.Opened.Add);
         Set(window, "_apps", new List<InstalledApp> { new("Qzx Editor", "qzx.editor!App") });
@@ -191,7 +193,7 @@ public class QuickSearchShelfTests : IDisposable
         Assert.True(shelf.Ctrl(Key.D1));
         Pump(() => shelf.Titles.SequenceEqual(["Qzx Editor"]));
         shelf.Ctrl(Key.NumPad2);
-        Pump(() => shelf.Titles.Contains("qzx notes.txt") && !shelf.Titles.Contains("Qzx Editor") && shelf.Titles.Count == 2);
+        Pump(() => shelf.Titles.SequenceEqual(["qzx notes.txt"]));
         shelf.Ctrl(Key.D2);
         Pump(() => shelf.Titles.SequenceEqual(all));
 
@@ -325,9 +327,10 @@ public class QuickSearchShelfTests : IDisposable
     public void DraggingAFileOutCopiesItOnlyAndGetsOutOfTheWay() => Use(shelf =>
     {
         var seen = new List<string>();
+        var notes = RealFile("notes.txt");
         Set(shelf.Window, "_drag", (Action<DependencyObject, IDataObject, DragDropEffects, Action>)((_, data, effects, started) =>
         {
-            Assert.Equal([Notes], (string[])data.GetData(DataFormats.FileDrop));
+            Assert.Equal([notes], (string[])data.GetData(DataFormats.FileDrop));
             Assert.Equal(DragDropEffects.Copy, effects);
             Assert.NotEqual(Visibility.Hidden, shelf.Window.Visibility);
             started();
@@ -335,9 +338,158 @@ public class QuickSearchShelfTests : IDisposable
             Assert.True(Get2<bool>(shelf.Window, "KeepOpenWhenDeactivated")); // losing the focus to the target must not end the drag
             seen.Add("dragged");
         }));
-        Call(shelf.Window, "DragOut", shelf.Window, Notes);
+        Call(shelf.Window, "DragOut", shelf.Window, notes);
         Assert.Equal(["dragged"], seen);
         Assert.False(Get2<bool>(shelf.Window, "KeepOpenWhenDeactivated"));
+    });
+
+    /// <summary>A drive that is off answers after many seconds: a pin there is looked at off the window thread, and only when opened.</summary>
+    [Fact]
+    public void APinOnAnotherDriveIsLookedAtOffTheWindowThread() => Use(shelf =>
+    {
+        var other = Path.GetPathRoot(Environment.SystemDirectory)!.StartsWith('Q') ? @"R:\qzx\notes.txt" : @"Q:\qzx\notes.txt";
+        var looked = new List<int>();
+        Set(shelf.Window, "_pinOpens", (Func<string, string?>)(target =>
+        {
+            looked.Add(Environment.CurrentManagedThreadId);
+            return target;
+        }));
+        shelf.Settings = Pins(other);
+        shelf.Refresh();
+        Assert.Empty(looked); // drawing the row asks the drive nothing
+        shelf.Alt(Key.D1);
+        Pump(() => shelf.Opened.Count == 1);
+        Assert.Equal([other], shelf.Opened);
+        Assert.NotEqual(Environment.CurrentManagedThreadId, Assert.Single(looked));
+    });
+
+    [Theory]
+    [InlineData(Key.D4)] // the same view again
+    [InlineData(Key.D2)] // another view
+    public void LeavingTheClipboardViewForgetsWhatFilteredIt(Key to) => Use(shelf =>
+    {
+        shelf.HistoryOn = true;
+        shelf.Clips.Recording = true;
+        shelf.Ctrl(Key.D4);
+        shelf.Type("a pasted secret");
+        shelf.Ctrl(to);
+        Assert.Equal("", Box(shelf.Window).Text);
+    });
+
+    [Fact]
+    public void TheOpenClipboardViewFollowsTheStore() => Use(shelf =>
+    {
+        shelf.Clips.Recording = true;
+        shelf.Clips.Add(new("alpha"));
+        shelf.Clips.Add(new("beta"));
+        shelf.Ctrl(Key.D4);
+        shelf.Clips.Remove(shelf.Clips.Clips[0]);
+        Assert.Equal(["alpha"], shelf.Titles);
+        shelf.Clips.Add(new("gamma"));
+        Assert.Equal(["gamma", "alpha"], shelf.Titles);
+        shelf.Clips.Recording = false;
+        Assert.Equal([UiText.Get("QuickSearchShelfClipboardOff")], shelf.Titles);
+        shelf.Press(Key.Enter);
+        Assert.Empty(shelf.Copied);
+
+        Call(shelf.Window, "StopSearch"); // what the window does as it goes: it lets go of the list, which outlives it
+        shelf.Clips.Recording = true;
+        Assert.Equal([UiText.Get("QuickSearchShelfClipboardOff")], shelf.Titles);
+    });
+
+    [Fact]
+    public void AChangeOfViewDropsTheRowsOfTheViewBeforeAndGivesTheBoxTheFocus() => Use(shelf =>
+    {
+        shelf.Type("qzx");
+        Assert.Null(FocusManager.GetFocusedElement(shelf.Window)); // never shown: nothing has the focus yet
+        shelf.Ctrl(Key.D2);
+        Assert.Empty(shelf.Lines); // nothing of the old view is left to click or to open with Enter
+        Assert.Same(Box(shelf.Window), FocusManager.GetFocusedElement(shelf.Window));
+        Pump(() => shelf.Titles.SequenceEqual(["qzx notes.txt"]));
+    });
+
+    [Fact]
+    public void MenuCommandsShowOnlyInEverythingAndInActions() => Use(shelf =>
+    {
+        Set(shelf.Window, "_menus", new QuickSearchEngine(new Fixed(new MenuNote("MenuSearchReading"))));
+        shelf.Type(">qzx");
+        Assert.Single(shelf.Lines);
+        foreach (var (key, shown) in new[] { (Key.D1, 0), (Key.D2, 0), (Key.D3, 1) })
+        {
+            shelf.Ctrl(key);
+            Pump(() => Field<string>(shelf.Window, "_shownFor") == ">qzx" && Field<bool>(shelf.Window, "_complete"));
+            Assert.Equal(shown, shelf.Lines.Count);
+        }
+    });
+
+    [Fact]
+    public void TheFilesViewShowsNoStartMenuEntries() => Use(shelf =>
+    {
+        // As an index answers: a link of the Start menu is its app. And enough of them in the list here to fill all its places.
+        Set(shelf.Window, "_sources", new IQuickSource[]
+        {
+            Field<IQuickSource[]>(shelf.Window, "_sources").Single(source => source is FileSource),
+            new Fixed(new FileResult(new("qzx indexed", @"C:\qzx-test\menu.lnk", true)))
+        });
+        Set(shelf.Window, "_files", new List<SearchWidget.Entry>([.. Enumerable.Range(0, 20).Select(i =>
+            new SearchWidget.Entry("qzx app " + i, $@"C:\qzx-test\{i}.lnk", true)), new("qzx notes.txt", Notes, false)]));
+        shelf.Ctrl(Key.D2);
+        shelf.Type("qzx");
+        Assert.Equal(["qzx notes.txt"], shelf.Titles);
+    });
+
+    private sealed class Fixed(QuickResult result) : IQuickSource
+    {
+        public bool Files => result is FileResult;
+        public IReadOnlyList<QuickResult> Find(string query, CancellationToken cancel) => [result];
+    }
+
+    [Fact]
+    public void ASearchWhoseWebPageDidNotOpenIsNotRemembered() => Use(shelf =>
+    {
+        shelf.HistoryOn = true;
+        var asked = new List<string>();
+        var opens = false;
+        Set(shelf.Window, "_launch", (Func<string, bool>)(target => { asked.Add(target); return opens; }));
+        shelf.Type("zzz nothing"); // only the web search answers
+        shelf.Press(Key.Enter);
+        Assert.StartsWith("https://", Assert.Single(asked));
+        Assert.Empty(shelf.History.Recent());
+        opens = true;
+        shelf.Press(Key.Enter);
+        Assert.Equal(["zzz nothing"], shelf.History.Recent());
+    });
+
+    [Fact]
+    public void TheTraceOfAWebPageThatDidNotOpenHoldsNoAddress()
+    {
+        var log = new StringWriter();
+        using var listener = new TextWriterTraceListener(log);
+        Trace.Listeners.Add(listener);
+        try
+        {
+            // Windows names the address in its own message too.
+            Assert.False(Ui.TryOpen("https://example.invalid/search?q=qzxsecret",
+                start => throw new Win32Exception(2, $"An error occurred trying to start process '{start.FileName}'.")));
+            Assert.False(Ui.TryOpen(@"C:\qzx-test\qzxfile.txt", _ => throw new Win32Exception(2, "gone")));
+            listener.Flush();
+        }
+        finally { Trace.Listeners.Remove(listener); }
+        Assert.DoesNotContain("qzxsecret", log.ToString());
+        Assert.DoesNotContain("example.invalid", log.ToString());
+        Assert.Contains("qzxfile.txt", log.ToString()); // a path still is named
+    }
+
+    [Fact]
+    public void AFileThatHasGoneIsNotDragged() => Use(shelf =>
+    {
+        var drags = 0;
+        Set(shelf.Window, "_drag", (Action<DependencyObject, IDataObject, DragDropEffects, Action>)((_, _, _, started) => { drags++; started(); }));
+        Call(shelf.Window, "DragOut", shelf.Window, Path.Combine(_folder, "gone.txt"));
+        Assert.Equal(0, drags);
+        Assert.NotEqual(Visibility.Hidden, shelf.Window.Visibility); // and Quick Search stays
+        Call(shelf.Window, "DragOut", shelf.Window, Directory.CreateDirectory(Path.Combine(_folder, "tools")).FullName);
+        Assert.Equal(1, drags); // a folder is dragged as a file is
     });
 
     private static T Get2<T>(object owner, string name) =>

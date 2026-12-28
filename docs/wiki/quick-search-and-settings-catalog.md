@@ -16,20 +16,27 @@ new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSea
   place that puts rows on screen, for search results, the shelf and the clipboard view alike.
 - Alt+digit arrives as `Key.System`. Alt alone only: AltGr is Ctrl+Alt and types characters, Alt with the number pad types codes.
 - Views: Ctrl+1 apps, Ctrl+2 files (`IQuickSource.Files`), Ctrl+3 actions and window commands, Ctrl+4 clipboard; the same key
-  again shows everything. A switch marks the rows as stale, so a key pressed right after it waits for the new view.
+  again shows everything. A switch removes the rows of the view before and gives the box the focus, so no click and no key
+  reaches them; a key pressed right after it waits for the new rows. Leaving the clipboard view empties the box. Menu commands
+  (">") answer in everything and Actions only; Files leaves out Start menu entries, those of the file indexes too.
 - Pins (`Services/QuickSearchPins.cs`) sit in `QuickSearchShelfSettings` as `Name` and `Target`, nine at most, and go into
   backups. `Pinnable` = `ShortcutPolicy.Allowed` without groups, spacers and workspaces; it is asked on load and before opening.
-  A pin opens its target at once (a file opens in its app, not in the preview).
+  A pin opens its target at once (a file opens in its app, not in the preview). A pin on a drive other than Windows' own is
+  drawn from its name and looked at only when opened, off the window thread: a mapped drive that is off must not hang. A `.lnk`
+  pin is treated as a `.lnk` dock icon is: opened as it is, its target is not read.
 - Windows completes a path that names no file: opening `...\probe` runs `...\probe.bat` (tried 2026-12-28). `ShortcutPolicy`
   judges the name alone, so a pin starts a file only when it stands there under that exact name, with an ending; else its
   folder opens, closed with `\` (`PinOpens`). Anything else that starts a path from a settings file needs the same.
 - History (`Services/QuickSearchHistory.cs`): `quick-search-history.json` in the data folder, off unless switched on, 10
   searches of 200 characters at most. Written only when a result was opened, never from the clipboard view. Not in backups,
-  logs or the report; a restore keeps this PC's switch; switching it off and Reset settings remove the file.
+  logs or the report; a restore keeps this PC's switch; switching it off and Reset settings remove the file. A reset that
+  cannot remove it fails as a whole; a switch whose save fails goes back. The compact dock's Settings have the switch and Clear
+  too. A web search is remembered only when its page opened; `Ui.TryOpen` never writes a web address into a trace.
 - The clipboard view reads `Services/ClipboardHistory.cs`, the session's copies. Only the Clipboard widget adds to it (with its
   privacy checks) and only while it is on. `Copy` notes the clipboard's number so the widget does not take it for a new copy.
+  It refuses a clip that is gone and works only while recording; the open view follows `Changed` and lets go as the window goes.
 - A file result (not an app or a link to one, local path) can be dragged out: `DragDropEffects.Copy` only. The window hides at
-  the drag's first feedback, ignores losing the focus until the drag ends, then closes.
+  the drag's first feedback, ignores losing the focus until the drag ends, then closes. A file that has gone starts no drag.
 - Tests replace `_shelf`, `_saveShelf`, `_history`, `_clipboard`, `_launch`, `_launchApp`, `_preview` and `_drag`. An app row
   starts through `_launchApp`: never call `app.Launch()` from a row, a test would really start it.
 
