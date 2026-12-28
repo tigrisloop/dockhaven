@@ -19,7 +19,8 @@ public class RestoreThenCloseTests
         ["launchpad.json"] = """{ "Items": [ { "App": "app-from-backup" } ] }""",
         ["hidden-apps.json"] = """[ "hidden-from-backup" ]""",
         ["app-categories.json"] = """{ "shelved-from-backup": "Games" }""",
-        ["wallpaper-library.json"] = """{ "Version": 1, "Videos": [ { "Id": "v", "Path": "C:\\videos\\video-from-backup.mp4" } ] }"""
+        ["wallpaper-library.json"] = """{ "Version": 1, "Videos": [ { "Id": "v", "Path": "C:\\videos\\video-from-backup.mp4" } ] }""",
+        ["desktop-shelves.json"] = """{ "Shelves": [ { "Id": "s", "Name": "shelf-from-backup" } ] }"""
     };
 
     /// <summary>What shows that a file holds the backup's content and not what was there before.</summary>
@@ -31,7 +32,8 @@ public class RestoreThenCloseTests
         ["launchpad.json"] = "app-from-backup",
         ["hidden-apps.json"] = "hidden-from-backup",
         ["app-categories.json"] = "shelved-from-backup",
-        ["wallpaper-library.json"] = "video-from-backup"
+        ["wallpaper-library.json"] = "video-from-backup",
+        ["desktop-shelves.json"] = "shelf-from-backup"
     };
 
     [Fact]
@@ -200,6 +202,7 @@ public class RestoreThenCloseTests
         AppCategories.UseForTests(null);   // read again, as a saver in the closing dock would hold it
         AppCategories.Choose("old", "Media");
         WallpaperLibrary.Load(Full("wallpaper-library.json")).Save();
+        DeskShelfStore.Save(new ShelfLayout());
     }
 
     private static void Pump(TimeSpan time)

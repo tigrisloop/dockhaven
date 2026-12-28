@@ -12,7 +12,7 @@ internal static class SettingsBackup
 {
     /// <summary>The only files a backup holds (and the only names a restore accepts).</summary>
     internal static readonly string[] Files = ["settings.json", "feature-settings.json", "desktop-widgets.json", "launchpad.json",
-        "hidden-apps.json", "app-categories.json", "wallpaper-library.json"];
+        "hidden-apps.json", "app-categories.json", "wallpaper-library.json", "desktop-shelves.json"];
 
     public static int Export(string directory, string zipPath)
     {
@@ -52,7 +52,8 @@ internal static class SettingsBackup
     /// </summary>
     private static byte[] Cleaned(string fileName, byte[] bytes, JsonNode? mine = null)
     {
-        var cleaned = IsAppList(fileName) ? AppList(fileName, bytes, exporting: false)
+        var cleaned = fileName == "desktop-shelves.json" ? ShortcutPolicy.Clean(AppList(fileName, bytes, exporting: false))
+            : IsAppList(fileName) ? AppList(fileName, bytes, exporting: false)
             : fileName == "feature-settings.json" ? WithoutOutsideAccess(ShortcutPolicy.Clean(bytes))
             : ShortcutPolicy.Clean(bytes);
         if (Parse(fileName, cleaned) is not { } node) return cleaned;
@@ -248,12 +249,13 @@ internal static class SettingsBackup
         return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
     }
 
-    private static bool IsAppList(string fileName) => fileName is "hidden-apps.json" or "app-categories.json" or "wallpaper-library.json";
+    private static bool IsAppList(string fileName) =>
+        fileName is "hidden-apps.json" or "app-categories.json" or "wallpaper-library.json" or "desktop-shelves.json";
 
     private const string ProfileToken = "%USERPROFILE%";
 
     /// <summary>
-    /// Hidden apps, chosen categories and the wallpaper library. A backup holds their paths without the user name (the profile folder
+    /// Hidden apps, chosen categories, the wallpaper library and the desktop shelves. A backup holds their paths without the user name (the profile folder
     /// as %USERPROFILE%; any other path that names a user is left out). A restore accepts only the expected shape.
     /// </summary>
     private static byte[] AppList(string fileName, byte[] bytes, bool exporting)
@@ -269,6 +271,7 @@ internal static class SettingsBackup
                 .Select(c => KeyValuePair.Create(path(c.Key)!, (JsonNode?)JsonValue.Create(Text(c.Value))))
                 .DistinctBy(c => c.Key, StringComparer.OrdinalIgnoreCase)),
             ("wallpaper-library.json", JsonObject library) => Videos(library, path, exporting),
+            ("desktop-shelves.json", JsonObject layout) => Shelves(layout, path),
             _ => throw new InvalidDataException(fileName + " does not have the expected shape.")
         };
         return Bytes(result);
@@ -287,6 +290,28 @@ internal static class SettingsBackup
             }
         if (library["PreviousMainPath"] is { } previous) library["PreviousMainPath"] = Safe(previous);
         return library;
+    }
+
+    /// <summary>
+    /// The desktop shelves. A folder view is a folder path: it never travels and is never taken from a backup, this PC's own stay.
+    /// A shortcut to a file goes like the paths above; a web address is no path and goes as it is.
+    /// </summary>
+    private static JsonObject Shelves(JsonObject layout, Func<string?, string?> path)
+    {
+        foreach (var shelf in (layout["Shelves"] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            shelf.Remove("FolderViews");
+            if (shelf["Links"] is not JsonArray links) continue;
+            for (var i = links.Count - 1; i >= 0; i--)
+            {
+                var link = links[i] as JsonObject;
+                var target = Text(link?["Target"]);
+                if (Uri.TryCreate(target, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https") continue;
+                if (link is not null && path(target) is { } safe) link["Target"] = safe;
+                else links.RemoveAt(i);
+            }
+        }
+        return layout;
     }
 
     private static string? WithoutUserName(string? value)
