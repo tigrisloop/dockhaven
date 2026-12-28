@@ -2352,5 +2352,7 @@
  "ShortcutSheetApp": "App foran",
  "ShortcutSheetNoMenu": "Denne appen viser ingen meny til andre apper",
  "ShortcutSheetNoKeys": "Menyene til denne appen viser ingen snarveier",
- "ShortcutSheetNoMatch": "Ingen snarvei matcher"
+ "ShortcutSheetNoMatch": "Ingen snarvei matcher",
+ "NumberKeysSwitch": "Åpne dock-elementer med Win+nummer",
+ "NumberKeysHelp": "Win+1 til Win+9 åpne eller bytt til elementet på det stedet på kaien; Win+Shift+nummer åpner et nytt vindu. Fungerer bare mens dokken erstatter Windows-oppgavelinjen; med oppgavelinjen beholdt, forblir disse tastene med Windows."
 }

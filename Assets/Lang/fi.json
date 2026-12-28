@@ -2352,5 +2352,7 @@
  "ShortcutSheetApp": "App in front",
  "ShortcutSheetNoMenu": "Tämä sovellus ei näytä valikkoa muille sovelluksille",
  "ShortcutSheetNoKeys": "Tämän sovelluksen valikoissa ei ole pikakuvakkeita",
- "ShortcutSheetNoMatch": "Ei osumia pikanäppäimillä"
+ "ShortcutSheetNoMatch": "Ei osumia pikanäppäimillä",
+ "NumberKeysSwitch": "Avaa telakointikohteet Win+-numerolla",
+ "NumberKeysHelp": "Win+1 - Win+9 avaa tai vaihda kyseisessä telakalla olevaan kohteeseen; Win+Shift+numero avaa uuden ikkunan. Toimii vain, kun telakka korvaa Windowsin tehtäväpalkin; Kun tehtäväpalkki säilytetään, nämä näppäimet pysyvät Windowsissa."
 }

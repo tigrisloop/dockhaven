@@ -2338,5 +2338,7 @@
  "ShortcutSheetApp": "目の前のアプリ",
  "ShortcutSheetNoMenu": "このアプリには他のアプリへのメニューが表示されません",
  "ShortcutSheetNoKeys": "このアプリのメニューにはショートカットが表示されません",
- "ShortcutSheetNoMatch": "一致するショートカットはありません"
+ "ShortcutSheetNoMatch": "一致するショートカットはありません",
+ "NumberKeysSwitch": "Win+数値でドックアイテムを開く",
+ "NumberKeysHelp": "Win+1 ～ Win+9 は、ドック上のその場所にあるアイテムを開くか、アイテムに切り替えます。 Win+Shift+数値で新しいウィンドウが開きます。ドックが Windows タスクバーを置き換えている間のみ機能します。タスクバーが保持されると、これらのキーは Windows に残ります。"
 }

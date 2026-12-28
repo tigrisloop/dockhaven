@@ -2338,5 +2338,7 @@
  "ShortcutSheetApp": "應用程式在前面",
  "ShortcutSheetNoMenu": "此應用程式不會向其他應用程式顯示選單",
  "ShortcutSheetNoKeys": "該應用程式的選單不顯示快捷方式",
- "ShortcutSheetNoMatch": "沒有快捷方式匹配"
+ "ShortcutSheetNoMatch": "沒有快捷方式匹配",
+ "NumberKeysSwitch": "使用 Win+數字開啟擴充座項目",
+ "NumberKeysHelp": "Win+1 到 Win+9 開啟或切換到 Dock 上該位置的項目； Win+Shift+數字開啟一個新視窗。只有當擴充座取代 Windows 工作列時才有效；保留工作列後，這些鍵仍保留在 Windows 中。"
 }

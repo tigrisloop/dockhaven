@@ -2364,5 +2364,7 @@
  "ShortcutSheetApp": "אפליקציה מלפנים",
  "ShortcutSheetNoMenu": "אפליקציה זו לא מציגה תפריט לאפליקציות אחרות",
  "ShortcutSheetNoKeys": "התפריטים של אפליקציה זו אינם מציגים קיצורי דרך",
- "ShortcutSheetNoMatch": "אין התאמה של קיצורי דרך"
+ "ShortcutSheetNoMatch": "אין התאמה של קיצורי דרך",
+ "NumberKeysSwitch": "פתח פריטי עגינה עם Win+מספר",
+ "NumberKeysHelp": "Win+1 ל-Win+9 פתוח או עבור לפריט באותו מקום על המזח; Win+Shift+מספר פותח חלון חדש. פועל רק כאשר המזגן מחליף את שורת המשימות של Windows; כששורת המשימות נשמרת, המקשים האלה נשארים עם Windows."
 }

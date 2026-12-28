@@ -2338,5 +2338,7 @@
  "ShortcutSheetApp": "แอพอยู่ข้างหน้า",
  "ShortcutSheetNoMenu": "แอพนี้ไม่แสดงเมนูให้กับแอพอื่น",
  "ShortcutSheetNoKeys": "เมนูของแอพนี้ไม่แสดงทางลัด",
- "ShortcutSheetNoMatch": "ไม่มีการจับคู่ทางลัด"
+ "ShortcutSheetNoMatch": "ไม่มีการจับคู่ทางลัด",
+ "NumberKeysSwitch": "เปิดรายการท่าเรือด้วย Win+number",
+ "NumberKeysHelp": "เปิด Win+1 ถึง Win+9 หรือสลับไปที่รายการนั้นบนท่าเรือ Win+Shift+number จะเปิดหน้าต่างใหม่ ใช้งานได้เฉพาะในขณะที่ Dock แทนที่ทาสก์บาร์ของ Windows เมื่อเก็บทาสก์บาร์ไว้ ปุ่มเหล่านี้จะอยู่กับ Windows"
 }

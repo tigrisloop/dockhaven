@@ -2367,5 +2367,7 @@
  "ShortcutSheetApp": "Programėlė priekyje",
  "ShortcutSheetNoMenu": "Ši programa nerodo meniu kitoms programoms",
  "ShortcutSheetNoKeys": "Šios programos meniu nėra nuorodų",
- "ShortcutSheetNoMatch": "Nėra nuorodų atitikčių"
+ "ShortcutSheetNoMatch": "Nėra nuorodų atitikčių",
+ "NumberKeysSwitch": "Atidarykite doko elementus naudodami Win + numerį",
+ "NumberKeysHelp": "Nuo Win+1 iki Win+9 atidarykite arba perjunkite į elementą toje doko vietoje; Win + Shift + skaičius atidaro naują langą. Veikia tik tada, kai dokas pakeičia Windows užduočių juostą; išlaikant užduočių juostą, šie klavišai lieka su „Windows“."
 }

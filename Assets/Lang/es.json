@@ -2353,5 +2353,7 @@
  "ShortcutSheetApp": "aplicación al frente",
  "ShortcutSheetNoMenu": "Esta aplicación no muestra ningún menú a otras aplicaciones.",
  "ShortcutSheetNoKeys": "Los menús de esta aplicación no muestran accesos directos.",
- "ShortcutSheetNoMatch": "No hay coincidencias de atajos"
+ "ShortcutSheetNoMatch": "No hay coincidencias de atajos",
+ "NumberKeysSwitch": "Abrir elementos del muelle con Win+número",
+ "NumberKeysHelp": "Win+1 a Win+9 abre o cambia al elemento en ese lugar en el muelle; Win+Shift+número abre una nueva ventana. Funciona sólo mientras la base reemplaza la barra de tareas de Windows; Si se mantiene la barra de tareas, estas claves permanecen en Windows."
 }

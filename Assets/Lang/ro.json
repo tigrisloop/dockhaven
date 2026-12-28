@@ -2367,5 +2367,7 @@
  "ShortcutSheetApp": "Aplicația în față",
  "ShortcutSheetNoMenu": "Această aplicație nu afișează niciun meniu pentru alte aplicații",
  "ShortcutSheetNoKeys": "Meniurile acestei aplicații nu arată comenzi rapide",
- "ShortcutSheetNoMatch": "Fără potriviri de comenzi rapide"
+ "ShortcutSheetNoMatch": "Fără potriviri de comenzi rapide",
+ "NumberKeysSwitch": "Deschideți elementele de andocare cu Win+număr",
+ "NumberKeysHelp": "Win+1 to Win+9 deschideți sau comutați la elementul din acel loc pe andocare; Win+Shift+numărul deschide o fereastră nouă. Funcționează numai în timp ce dock-ul înlocuiește bara de activități Windows; cu bara de activități păstrată, aceste chei rămân cu Windows."
 }

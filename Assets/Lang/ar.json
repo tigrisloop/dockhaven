@@ -2347,5 +2347,7 @@
   "ShortcutSheetApp": "التطبيق الذي في المقدمة",
   "ShortcutSheetNoMenu": "لا يعرض هذا التطبيق أي قائمة للتطبيقات الأخرى",
   "ShortcutSheetNoKeys": "لا تعرض قوائم هذا التطبيق أي اختصارات",
-  "ShortcutSheetNoMatch": "لا يوجد اختصار مطابق"
+  "ShortcutSheetNoMatch": "لا يوجد اختصار مطابق",
+  "NumberKeysSwitch": "فتح عناصر الـ Dock بمفتاح Windows ورقم",
+  "NumberKeysHelp": "يفتح Windows+1 إلى Windows+9 العنصر الموجود في ذلك الموضع على الـ Dock أو ينتقل إليه، ويفتح Windows+Shift مع الرقم نافذة جديدة. يعمل فقط عندما يحل الـ Dock محل شريط مهام Windows؛ وإذا بقي شريط المهام تظل هذه المفاتيح لـ Windows."
 }

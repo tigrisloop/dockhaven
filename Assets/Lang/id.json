@@ -2339,5 +2339,7 @@
  "ShortcutSheetApp": "Aplikasi di depan",
  "ShortcutSheetNoMenu": "Aplikasi ini tidak menampilkan menu ke aplikasi lain",
  "ShortcutSheetNoKeys": "Menu aplikasi ini tidak menunjukkan pintasan",
- "ShortcutSheetNoMatch": "Tidak ada jalan pintas yang cocok"
+ "ShortcutSheetNoMatch": "Tidak ada jalan pintas yang cocok",
+ "NumberKeysSwitch": "Buka item dok dengan nomor Win+",
+ "NumberKeysHelp": "Win+1 hingga Win+9 membuka atau beralih ke item di tempat itu di dok; Menangkan+Shift+angka membuka jendela baru. Hanya berfungsi saat dok menggantikan bilah tugas Windows; dengan bilah tugas yang disimpan, kunci-kunci ini tetap ada di Windows."
 }

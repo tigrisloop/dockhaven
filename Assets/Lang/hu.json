@@ -2352,5 +2352,7 @@
  "ShortcutSheetApp": "Alkalmazás elöl",
  "ShortcutSheetNoMenu": "Ez az alkalmazás nem jelenít meg menüt más alkalmazások számára",
  "ShortcutSheetNoKeys": "Az alkalmazás menüi nem jelenítenek meg parancsikonokat",
- "ShortcutSheetNoMatch": "Nincsenek egyezések a parancsikonokra"
+ "ShortcutSheetNoMatch": "Nincsenek egyezések a parancsikonokra",
+ "NumberKeysSwitch": "Nyissa meg a dokkolóelemeket a Win+számmal",
+ "NumberKeysHelp": "A Win+1-től a Win+9-ig nyissa meg vagy váltson át a dokkoló azon helyén lévő elemre; Win+Shift+szám új ablakot nyit meg. Csak addig működik, amíg a dokkoló helyettesíti a Windows tálcáját; a tálca megtartásával ezek a billentyűk a Windowsban maradnak."
 }

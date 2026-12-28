@@ -2353,5 +2353,7 @@
  "ShortcutSheetApp": "Aplicativo na frente",
  "ShortcutSheetNoMenu": "Este aplicativo não mostra nenhum menu para outros aplicativos",
  "ShortcutSheetNoKeys": "Os menus deste aplicativo não mostram atalhos",
- "ShortcutSheetNoMatch": "Nenhum atalho corresponde"
+ "ShortcutSheetNoMatch": "Nenhum atalho corresponde",
+ "NumberKeysSwitch": "Abra itens de dock com Win + número",
+ "NumberKeysHelp": "Win+1 para Win+9 abre ou muda para o item naquele local no dock; Win+Shift+número abre uma nova janela. Funciona apenas enquanto o dock substitui a barra de tarefas do Windows; com a barra de tarefas mantida, essas teclas permanecem no Windows."
 }

@@ -2167,7 +2167,9 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["ShortcutSheetApp"] = "App in front",
             ["ShortcutSheetNoMenu"] = "This app shows no menu to other apps",
             ["ShortcutSheetNoKeys"] = "The menus of this app show no shortcuts",
-            ["ShortcutSheetNoMatch"] = "No shortcut matches"
+            ["ShortcutSheetNoMatch"] = "No shortcut matches",
+            ["NumberKeysSwitch"] = "Open dock items with Win+number",
+            ["NumberKeysHelp"] = "Win+1 to Win+9 open or switch to the item at that place on the dock; Win+Shift+number opens a new window. Works only while the dock replaces the Windows taskbar; with the taskbar kept, these keys stay with Windows."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

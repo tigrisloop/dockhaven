@@ -75,3 +75,4 @@
 - 2026-12-28: F24: Feature 24: windows go back per display setup (Services/DisplaySetup.cs, window-events-and-mover.md); WindowMover.ByPerson tells of every move made for the person.
 - 2026-12-28: F27: Feature 27: picture in picture (picture-in-picture.md); App.Hud.cs shows Ui.ShowHud messages while the full dock is not there.
 - 2026-12-28: F50: Feature 50: shortcut sheet on a held key (shortcut-sheet.md): HoldKeyDetector, ShortcutSheetHost, menus from MenuSearch.
+- 2026-12-28: F51: Feature 51: number keys for dock items (number-keys.md); the Esc of the shortcut sheet stays paired through a change of settings.

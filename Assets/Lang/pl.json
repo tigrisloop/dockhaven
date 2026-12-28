@@ -2382,5 +2382,7 @@
  "ShortcutSheetApp": "Aplikacja z przodu",
  "ShortcutSheetNoMenu": "Ta aplikacja nie wyświetla menu innym aplikacjom",
  "ShortcutSheetNoKeys": "Menu tej aplikacji nie zawiera skrótów",
- "ShortcutSheetNoMatch": "Brak dopasowań skrótów"
+ "ShortcutSheetNoMatch": "Brak dopasowań skrótów",
+ "NumberKeysSwitch": "Otwórz elementy dokowania za pomocą Win + numer",
+ "NumberKeysHelp": "Win+1 do Win+9 otwórz lub przełącz się na przedmiot w tym miejscu na stacji dokującej; Win+Shift+numer otwiera nowe okno. Działa tylko wtedy, gdy stacja dokująca zastępuje pasek zadań systemu Windows; przy zachowanym pasku zadań klawisze te pozostają w systemie Windows."
 }

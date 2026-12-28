@@ -2338,5 +2338,7 @@
  "ShortcutSheetApp": "Apl di hadapan",
  "ShortcutSheetNoMenu": "Apl ini tidak menunjukkan menu kepada apl lain",
  "ShortcutSheetNoKeys": "Menu apl ini tidak menunjukkan pintasan",
- "ShortcutSheetNoMatch": "Tiada padanan pintasan"
+ "ShortcutSheetNoMatch": "Tiada padanan pintasan",
+ "NumberKeysSwitch": "Buka item dok dengan Win+nombor",
+ "NumberKeysHelp": "Win+1 hingga Win+9 buka atau tukar ke item di tempat itu di dok; Win+Shift+nombor membuka tetingkap baharu. Berfungsi hanya semasa dok menggantikan bar tugas Windows; dengan bar tugas disimpan, kunci ini kekal dengan Windows."
 }

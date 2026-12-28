@@ -2338,5 +2338,7 @@
  "ShortcutSheetApp": "앞에 앱",
  "ShortcutSheetNoMenu": "이 앱은 다른 앱에 메뉴를 표시하지 않습니다.",
  "ShortcutSheetNoKeys": "이 앱의 메뉴에는 바로가기가 표시되지 않습니다.",
- "ShortcutSheetNoMatch": "일치하는 바로가기가 없습니다."
+ "ShortcutSheetNoMatch": "일치하는 바로가기가 없습니다.",
+ "NumberKeysSwitch": "Win+번호로 도크 항목 열기",
+ "NumberKeysHelp": "Win+1 ~ Win+9 도크의 해당 위치에 있는 항목을 열거나 전환합니다. Win+Shift+숫자 새 창을 엽니다. 도크가 Windows 작업 표시줄을 대체하는 동안에만 작동합니다. 작업 표시줄을 그대로 유지하면 이러한 키는 Windows에 그대로 유지됩니다."
 }

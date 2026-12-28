@@ -2353,5 +2353,7 @@
  "ShortcutSheetApp": "App vorne",
  "ShortcutSheetNoMenu": "Diese App zeigt kein Menü für andere Apps an",
  "ShortcutSheetNoKeys": "Die Menüs dieser App zeigen keine Verknüpfungen",
- "ShortcutSheetNoMatch": "Keine Verknüpfungsübereinstimmungen"
+ "ShortcutSheetNoMatch": "Keine Verknüpfungsübereinstimmungen",
+ "NumberKeysSwitch": "Dock-Elemente mit Win+Nummer öffnen",
+ "NumberKeysHelp": "Win+1 bis Win+9 öffnen oder wechseln Sie zu dem Element an dieser Stelle im Dock; Win+Umschalt+Nummer öffnet ein neues Fenster. Funktioniert nur, während das Dock die Windows-Taskleiste ersetzt; Wenn die Taskleiste beibehalten wird, bleiben diese Tasten bei Windows."
 }

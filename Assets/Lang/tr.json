@@ -2347,5 +2347,7 @@
   "ShortcutSheetApp": "Öndeki uygulama",
   "ShortcutSheetNoMenu": "Bu uygulama diğer uygulamalara menü göstermiyor",
   "ShortcutSheetNoKeys": "Bu uygulamanın menülerinde kısayol görünmüyor",
-  "ShortcutSheetNoMatch": "Eşleşen kısayol yok"
+  "ShortcutSheetNoMatch": "Eşleşen kısayol yok",
+  "NumberKeysSwitch": "Win+sayı ile dock öğelerini aç",
+  "NumberKeysHelp": "Win+1–9 dock'taki yerine göre bir öğeyi açar veya ona geçer; Win+Shift+sayı yeni bir pencere açar. Yalnızca dock, Windows görev çubuğunun yerini aldığında çalışır; görev çubuğu duruyorsa bu tuşlar Windows'ta kalır."
 }

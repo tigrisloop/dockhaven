@@ -2381,5 +2381,7 @@
  "ShortcutSheetApp": "Aplikacija spredaj",
  "ShortcutSheetNoMenu": "Ta aplikacija ne prikazuje menija drugim aplikacijam",
  "ShortcutSheetNoKeys": "Meniji te aplikacije ne prikazujejo nobenih bližnjic",
- "ShortcutSheetNoMatch": "Ni bližnjic"
+ "ShortcutSheetNoMatch": "Ni bližnjic",
+ "NumberKeysSwitch": "Odprite elemente doka z Win+številko",
+ "NumberKeysHelp": "Win+1 do Win+9 odprite ali preklopite na element na tem mestu na doku; Win+Shift+številka odpre novo okno. Deluje le, ko dok nadomešča opravilno vrstico Windows; če se opravilna vrstica ohrani, ti ključi ostanejo v sistemu Windows."
 }

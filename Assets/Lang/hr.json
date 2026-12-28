@@ -2367,5 +2367,7 @@
  "ShortcutSheetApp": "Aplikacija ispred",
  "ShortcutSheetNoMenu": "Ova aplikacija ne prikazuje izbornik drugim aplikacijama",
  "ShortcutSheetNoKeys": "Izbornici ove aplikacije ne prikazuju prečace",
- "ShortcutSheetNoMatch": "Nema podudaranja prečaca"
+ "ShortcutSheetNoMatch": "Nema podudaranja prečaca",
+ "NumberKeysSwitch": "Otvorite dock stavke pomoću Win+broj",
+ "NumberKeysHelp": "Win+1 do Win+9 otvaranje ili prebacivanje na stavku na tom mjestu na docku; Win+Shift+broj otvara novi prozor. Radi samo dok dock zamjenjuje programsku traku sustava Windows; uz zadržavanje programske trake, ove tipke ostaju u sustavu Windows."
 }

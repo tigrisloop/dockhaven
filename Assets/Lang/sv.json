@@ -2352,5 +2352,7 @@
  "ShortcutSheetApp": "App framför",
  "ShortcutSheetNoMenu": "Denna app visar ingen meny för andra appar",
  "ShortcutSheetNoKeys": "Menyerna i denna app visar inga genvägar",
- "ShortcutSheetNoMatch": "Inga genvägar matchar"
+ "ShortcutSheetNoMatch": "Inga genvägar matchar",
+ "NumberKeysSwitch": "Öppna dockningsobjekt med Win+nummer",
+ "NumberKeysHelp": "Win+1 till Win+9 öppna eller byt till objektet på den platsen på dockan; Win+Skift+nummer öppnar ett nytt fönster. Fungerar bara när dockan ersätter Windows aktivitetsfält; Med aktivitetsfältet kvar, stannar dessa nycklar med Windows."
 }

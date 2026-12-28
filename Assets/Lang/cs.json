@@ -2367,5 +2367,7 @@
  "ShortcutSheetApp": "Aplikace vepředu",
  "ShortcutSheetNoMenu": "Tato aplikace ostatním aplikacím nezobrazuje žádnou nabídku",
  "ShortcutSheetNoKeys": "Nabídky této aplikace nezobrazují žádné zkratky",
- "ShortcutSheetNoMatch": "Žádné zkratky"
+ "ShortcutSheetNoMatch": "Žádné zkratky",
+ "NumberKeysSwitch": "Otevřete položky doku pomocí Win+number",
+ "NumberKeysHelp": "Win+1 až Win+9 otevřete nebo přepněte na položku na daném místě v doku; Win+Shift+číslo otevře nové okno. Funguje pouze tehdy, když dok nahradí hlavní panel Windows; při zachování hlavního panelu zůstanou tyto klávesy ve Windows."
 }

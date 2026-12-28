@@ -2367,5 +2367,7 @@
  "ShortcutSheetApp": "Aplikacija ispred",
  "ShortcutSheetNoMenu": "Ova aplikacija ne prikazuje meni drugim aplikacijama",
  "ShortcutSheetNoKeys": "Meniji ove aplikacije ne prikazuju prečice",
- "ShortcutSheetNoMatch": "Nema podudaranja prečica"
+ "ShortcutSheetNoMatch": "Nema podudaranja prečica",
+ "NumberKeysSwitch": "Otvorite pričvrsne stavke pomoću Vin+broj",
+ "NumberKeysHelp": "Vin+1 do Vin+9 otvorite ili pređite na stavku na tom mestu na doku; Vin+Shift+broj otvara novi prozor. Radi samo dok dock zamenjuje Vindovs traku zadataka; sa zadržanom trakom zadataka, ovi tasteri ostaju u Vindovs-u."
 }

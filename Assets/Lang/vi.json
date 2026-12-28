@@ -2352,5 +2352,7 @@
  "ShortcutSheetApp": "Ứng dụng phía trước",
  "ShortcutSheetNoMenu": "Ứng dụng này không hiển thị menu cho các ứng dụng khác",
  "ShortcutSheetNoKeys": "Menu của ứng dụng này không hiển thị phím tắt",
- "ShortcutSheetNoMatch": "Không có phím tắt phù hợp"
+ "ShortcutSheetNoMatch": "Không có phím tắt phù hợp",
+ "NumberKeysSwitch": "Mở các mục dock bằng số Win +",
+ "NumberKeysHelp": "Win+1 để Win+9 mở hoặc chuyển sang mục ở vị trí đó trên dock; Win+Shift+number sẽ mở một cửa sổ mới. Chỉ hoạt động khi dock thay thế thanh tác vụ Windows; với thanh tác vụ được giữ nguyên, các phím này sẽ ở lại với Windows."
 }
