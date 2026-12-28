@@ -1,6 +1,9 @@
 using System.Runtime.InteropServices;
+using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using Dockhaven.Models;
+using Dockhaven.Services;
 using Dockhaven.Widgets;
 
 namespace Dockhaven.Tests;
@@ -49,6 +52,23 @@ public class MessagePillTests
         PumpUntil(() => closed);
         Assert.True(closed);
         Assert.Null(app.MessagePill);
+    });
+
+    [Fact]
+    public void InArabicThePillReadsRightToLeft() => OnCompact(app =>
+    {
+        app.SyncFeatureDock();
+        var language = UiText.Current.Language;
+        try
+        {
+            UiText.Current.SetLanguage(AppLanguage.Arabic);
+            Ui.ShowHud("IconPin", "note");
+            var surface = (FrameworkElement)app.MessagePill!.Content;
+            Assert.Equal(FlowDirection.RightToLeft, surface.FlowDirection);
+            UiText.Current.SetLanguage(AppLanguage.English);
+            Assert.Equal(FlowDirection.LeftToRight, surface.FlowDirection);
+        }
+        finally { UiText.Current.SetLanguage(language); }
     });
 
     [Fact]

@@ -104,6 +104,9 @@ public class PipHostTests
     [InlineData("abcdefghijklm\U0001F468\u200D\U0001F469\u200D\U0001F467xyz", "abcdefghijklm\U0001F468\u200D\U0001F469\u200D\U0001F467\u2026\u200E")]
     [InlineData("abcdefghijklm\U0001F1EE\U0001F1F6xyz", "abcdefghijklm\U0001F1EE\U0001F1F6\u2026\u200E")]
     [InlineData("abcdefghijklme\u0301\u0323xyz", "abcdefghijklme\u0301\u0323\u2026\u200E")]
+    // A Chinese, Japanese or Korean character is about twice as wide, so half as many fit.
+    [InlineData("\u4FEE\u7406\u624B\u673A\u5C4F\u5E55\u7684\u65B9\u6CD5\u6559\u7A0B", "\u4FEE\u7406\u624B\u673A\u5C4F\u5E55\u7684\u2026\u200E")]
+    [InlineData("\uC218\uB9AC \uBC29\uBC95", "\uC218\uB9AC \uBC29\uBC95")]
     // The dots, or a bracket, stay with the title's own direction inside a note of the other one.
     [InlineData("Report (final)", "Report (final)\u200E")]
     [InlineData("(3) Inbox", "\u200E(3) Inbox")]

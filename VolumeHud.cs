@@ -83,6 +83,9 @@ public sealed class VolumeHud : Window
         };
         _surface.SetResourceReference(Border.BackgroundProperty, "MenuMaterial");
         _surface.SetResourceReference(Border.BorderBrushProperty, "DockBorderMaterial");
+        // As the dock's cards: in Arabic and the like the pill reads from the right.
+        _surface.SetBinding(FlowDirectionProperty,
+            new System.Windows.Data.Binding(nameof(Services.UiText.FlowDirection)) { Source = Services.UiText.Current });
         Content = _surface;
         SizeChanged += (_, _) => Reposition();
 

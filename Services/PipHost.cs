@@ -54,7 +54,7 @@ internal sealed class PipHost(WindowEvents events, IPipSystem system)
 
     internal IReadOnlyList<IPipView> Items => _items;
 
-    private const int TitleLength = 14; // with the words after it, what the dock's one-line card holds
+    private const int TitleLength = 14; // narrow characters: with the words after it, what the dock's one-line card holds
 
     /// <summary>
     /// A title short enough that the words after it stay in sight: cut by whole characters, so that no letter or emoji is broken.
@@ -62,8 +62,16 @@ internal sealed class PipHost(WindowEvents events, IPipSystem system)
     /// </summary>
     internal static string Short(string title)
     {
-        var whole = new StringInfo(title);
-        if (whole.LengthInTextElements > TitleLength) title = whole.SubstringByTextElements(0, TitleLength).TrimEnd() + "\u2026";
+        var whole = StringInfo.GetTextElementEnumerator(title);
+        for (var room = TitleLength; whole.MoveNext();)
+        {
+            // Chinese, Japanese and Korean characters take about two places.
+            room -= title[whole.ElementIndex] is >= '\u1100' and <= '\u115F' or >= '\u2E80' and <= '\uD7A3' or >= '\uD840' and <= '\uD8BF'
+                or >= '\uF900' and <= '\uFAFF' or >= '\uFF00' and <= '\uFF60' ? 2 : 1;
+            if (room >= 0) continue;
+            title = title[..whole.ElementIndex].TrimEnd() + "\u2026";
+            break;
+        }
         if (title.Length == 0) return title;
         var first = title.EnumerateRunes().FirstOrDefault(Rune.IsLetter).Value;
         var mark = first is >= 0x0590 and <= 0x08FF or >= 0xFB1D and <= 0xFDFF or >= 0xFE70 and <= 0xFEFF ? "\u200F" : "\u200E";
