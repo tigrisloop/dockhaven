@@ -67,10 +67,8 @@ internal sealed class MarsChatView : MarsPanel
             e.Handled = true;
             await SendAsync();
         };
-        var row = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
-        DockPanel.SetDock(buttons, Dock.Right);
-        row.Children.Add(buttons);
-        row.Children.Add(Input);
+        var row = new Grid { Margin = new Thickness(0, 8, 0, 0) };
+        FillRow(row, Input, buttons);
 
         _scroller = new ScrollViewer { Content = Talk, MaxHeight = 360, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
         var panel = new StackPanel();

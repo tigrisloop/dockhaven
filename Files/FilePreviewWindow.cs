@@ -88,11 +88,19 @@ internal sealed class FilePreviewWindow : Window
         DockPanel.SetDock(controls, Dock.Right);
         toolbar.Children.Add(controls);
         toolbar.Children.Add(_heading);
-        var root = new DockPanel { Margin = new Thickness(16) };
-        DockPanel.SetDock(toolbar, Dock.Top);
+        // Rows, added from the top down: Tab goes through the preview before the buttons under it.
+        var root = new Grid { Margin = new Thickness(16) };
+        foreach (var height in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto })
+            root.RowDefinitions.Add(new RowDefinition { Height = height });
         root.Children.Add(toolbar);
-        if (actions is { Count: > 0 }) root.Children.Add(ActionBar(actions));
+        Grid.SetRow(Body, 1);
         root.Children.Add(Body);
+        if (actions is { Count: > 0 })
+        {
+            var bar = ActionBar(actions);
+            Grid.SetRow(bar, 2);
+            root.Children.Add(bar);
+        }
         Content = root;
 
         Loaded += (_, _) => Pending = Load();
@@ -167,7 +175,6 @@ internal sealed class FilePreviewWindow : Window
     private StackPanel ActionBar(IReadOnlyList<(string Name, Action Run)> actions)
     {
         var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
-        DockPanel.SetDock(bar, Dock.Bottom);
         foreach (var (name, run) in actions)
         {
             var button = new Button { Content = name, Padding = new Thickness(18, 7, 18, 7), Margin = new Thickness(8, 0, 0, 0) };

@@ -70,6 +70,8 @@ public sealed partial class QuickSearchWindow
         _list.ItemsSource = null;
         _box.Focus();
         Query();
+        // The keyboard stays in the box, where a tab's new state is not read by itself.
+        ScreenReader.Announce(_resultAnnouncement, UiText.Get("QuickSearchShelf" + _view));
     }
 
     private bool StripShows => _box.Text.Length == 0 && _view != QuickSearchView.Clipboard;
