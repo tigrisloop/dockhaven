@@ -37,5 +37,6 @@ Page: [battery-health.md](battery-health.md) (battery health from powercfg: pars
 Page: [picture-in-picture.md](picture-in-picture.md) (a small live copy of any window: thumbnail, crop, click-through, places).
 Page: [shortcut-sheet.md](shortcut-sheet.md) (a held key shows the shortcuts: which keys are kept from Windows, and when).
 - [Desktop shelves](desktop-shelves.md): boxes on the desktop for shortcuts and folder views, their window, layout file, watchers and drop rules (feature 26)
+- [Screen capture](screen-capture.md): the picker shared with screen text and picture in picture, the editor and its marks, scrolling capture, what never leaves the PC (feature 30)
 Page: [number-keys.md](number-keys.md) (Win+1 to Win+9 open dock items while the dock replaces the taskbar).
 [Size and runtime weight](../size-and-weight.md) covers package measurements, asset verification, publish trade-offs and the manual performance checks.
