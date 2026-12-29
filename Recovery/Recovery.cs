@@ -307,6 +307,20 @@ internal static class Recovery
         return !Near(v, 17, place.Left + offset[0], place.Top + offset[1], place.Right + offset[0], place.Bottom + offset[1]);
     }
 
+    // A tiled window the person has maximized since stays maximized and gets its old restore rectangle, as in the dock.
+    static bool MaximizedSinceTiled(IntPtr window, long[] v)
+    {
+        var place = new Placement { Length = Marshal.SizeOf(typeof(Placement)) };
+        if (!IsZoomed(window) || !GetWindowPlacement(window, ref place)) return false;
+        var offset = Offset(window, place.Left, place.Top, place.Right, place.Bottom);
+        return KeepsMaximized(true, v, place.Left + offset[0], place.Top + offset[1], place.Right + offset[0], place.Bottom + offset[1]);
+    }
+
+    static bool KeepsMaximized(bool zoomed, long[] v, int left, int top, int right, int bottom)
+    {
+        return zoomed && v[3] == 2 /* MoveSource.Tiling */ && (v.Length != 21 || Near(v, 17, left, top, right, bottom));
+    }
+
     static bool Near(long[] v, int at, int left, int top, int right, int bottom)
     {
         return Math.Abs(left - v[at]) <= 1 && Math.Abs(top - v[at + 1]) <= 1
@@ -365,7 +379,8 @@ internal static class Recovery
             || !Answers(window)) return false;
         var maximized = v[4] == 1;
         var minimized = IsIconic(window);
-        if (v.Length == 21 && ChangedSince(window, v, minimized)) return true;
+        if (MaximizedSinceTiled(window, v)) maximized = true;
+        else if (v.Length == 21 && ChangedSince(window, v, minimized)) return true;
         if (maximized || minimized || IsZoomed(window))
         {
             int left = (int)v[9], top = (int)v[10], right = (int)(v[9] + v[11]), bottom = (int)(v[10] + v[12]);

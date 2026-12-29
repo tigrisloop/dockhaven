@@ -523,6 +523,198 @@ public sealed class TilingHostTests : IDisposable
         }
     }
 
+    [Fact]
+    public void ManyPausesDoNotUseUpTheAttempts()
+    {
+        _desk.Add(1);
+        _desk.Add(2);
+        Enable(A);
+        for (var cycle = 0; cycle < 4; cycle++)
+        {
+            _host.SetPaused(true);
+            _desk.Run();
+            _host.SetPaused(false);
+            _desk.Run();
+            Assert.Equal(500, _desk.Windows[1].Bounds.Width);
+            Assert.Equal(500, _desk.Windows[2].Bounds.Width);
+        }
+    }
+
+    /// <summary>A is unplugged: Windows moves its window to B and says so only afterwards.</summary>
+    private void UnplugA()
+    {
+        _desk.Windows.Displays = [B];
+        _desk.Monitors[1] = B.Handle;
+        _desk.Send(WindowEvents.LocationChange, 1);
+        _desk.Run();
+        _desk.TopologyChanged();
+        _desk.Run();
+    }
+
+    private void PlugAIn()
+    {
+        _desk.Windows.Displays = [A, B];
+        _desk.TopologyChanged();
+        _desk.Run();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AWindowGoesBackToItsDisplayWhenThatReturns(bool bothTiled)
+    {
+        _desk.Add(1);
+        _desk.Add(2, B.Handle).Bounds = Original with { X = 1010 };
+        Enable(bothTiled ? [A, B] : [A]);
+        _desk.Windows.Front = 1;
+        var second = _desk.Windows[2].Bounds;
+        for (var round = 0; round < 2; round++)
+        {
+            UnplugA();
+            Assert.InRange(_desk.Windows[1].Bounds.X, B.Work.X, B.Work.X + B.Work.Width - 1);
+            PlugAIn();
+            Assert.Equal(A.Work, _desk.Windows[1].Bounds);
+            Assert.Equal(second, _desk.Windows[2].Bounds);
+        }
+        Enable();
+        Assert.Equal(Original, _desk.Windows[1].Bounds);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AWindowThePersonMovedWhileItsDisplayWasGoneStays(bool bothTiled)
+    {
+        _desk.Add(1);
+        _desk.Add(2, B.Handle);
+        Enable(bothTiled ? [A, B] : [A]);
+        UnplugA();
+        var moved = new Int32Rect(1020, 30, 500, 300);
+        _desk.Send(WindowEvents.MoveSizeStart, 1);
+        _desk.Windows[1].Bounds = moved;
+        _desk.Send(WindowEvents.MoveSizeEnd, 1);
+        _desk.Run();
+        PlugAIn();
+        Assert.Equal(moved, _desk.Windows[1].Bounds);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ATiledWindowThePersonMaximizedStaysSoAndGetsItsOldRestorePlace(bool displayChange)
+    {
+        var window = _desk.Add(1);
+        Enable(A);
+        (window.Normal, window.Traits, window.Bounds) = (window.Bounds, WindowTraits.Maximized, new(-8, -8, 1016, 716));
+        _desk.Send(WindowEvents.LocationChange, 1);
+        _desk.Run();
+        if (displayChange)
+        {
+            _desk.TopologyChanged();
+            _desk.Run();
+        }
+        Enable();
+        Assert.True(window.Traits.HasFlag(WindowTraits.Maximized));
+        Assert.Equal(Original, window.Normal);
+        Assert.False(File.Exists(_journal));
+    }
+
+    [Fact]
+    public void CommandsInQuickSuccessionActOnTheNewLayout()
+    {
+        _desk.Add(1);
+        _desk.Add(2);
+        _desk.Add(3);
+        Enable(A);
+        Assert.True(_host.Swap(1, TilingDirection.Right));
+        Assert.True(_host.Swap(1, TilingDirection.Right));
+        _desk.Run();
+        Assert.Equal([2, 3, 1], _desk.Windows.All.OrderBy(pair => pair.Value.Bounds.X).Select(pair => (int)pair.Key));
+        var width = _desk.Windows[1].Bounds.Width;
+        Assert.True(_host.Resize(1, TilingDirection.Left, 0.05));
+        Assert.True(_host.Resize(1, TilingDirection.Left, 0.05));
+        _desk.Run();
+        Assert.True(_desk.Windows[1].Bounds.Width >= width + 60, "Both presses count.");
+        width = _desk.Windows[1].Bounds.Width;
+        Assert.True(_host.Swap(1, TilingDirection.Left));
+        Assert.True(_host.Resize(1, TilingDirection.Left, 0.05));
+        _desk.Run();
+        Assert.Equal([2, 1, 3], _desk.Windows.All.OrderBy(pair => pair.Value.Bounds.X).Select(pair => (int)pair.Key));
+    }
+
+    [Fact]
+    public void ACommandRightAfterAWindowClosedDoesNothing()
+    {
+        _desk.Add(1);
+        _desk.Add(2);
+        Enable(A);
+        _desk.Windows.All.Remove(2);
+        _desk.Send(WindowEvents.Destroy, 2);
+        Assert.False(_host.Focus(1, TilingDirection.Right));
+        Assert.False(_host.Resize(1, TilingDirection.Right, 0.05));
+        _desk.Run();
+        Assert.Equal(A.Work, _desk.Windows[1].Bounds);
+    }
+
+    [Fact]
+    public void AWindowThatCannotBeReadForAMomentKeepsItsSlot()
+    {
+        _desk.Add(1);
+        _desk.Add(2);
+        _desk.Add(3);
+        Enable(A);
+        var slot = _desk.Windows[2].Bounds;
+        _desk.Excluded.Add(2);
+        _desk.Send(WindowEvents.Foreground, 2);
+        _desk.Run();
+        Assert.Equal(slot, _desk.Windows[2].Bounds);
+        Assert.True(_mover.Has(2, MoveSource.Tiling));
+        _desk.Excluded.Remove(2);
+        _desk.Send(WindowEvents.Foreground, 2);
+        _desk.Run();
+        Assert.Equal(slot, _desk.Windows[2].Bounds);
+    }
+
+    [Theory]
+    [InlineData("c2ddea6866f24cf982641bfd00fbbbac", true)]
+    [InlineData("bb64d5b74de34ab2a87cdb7601aea7dc", true)]
+    [InlineData("0f8fad5bd9cb469fa16570867728950e", false)]
+    public void AWindowShownOnAllDesktopsIsToldByItsDesktopId(string desktop, bool pinned) =>
+        Assert.Equal(pinned, TilingDesktop.OnAllDesktops(desktop));
+
+    [Theory]
+    [InlineData(true, true)]   // Win+arrow: Windows arranges it in place
+    [InlineData(false, true)]  // Win+Shift+arrow onto a display that tiles
+    [InlineData(false, false)] // Win+Shift+arrow onto one that does not
+    public void AMoveWithTheWindowsKeysFloatsTheWindow(bool arranged, bool otherTiled)
+    {
+        _desk.Add(1);
+        _desk.Add(2);
+        Enable(otherTiled ? [A, B] : [A]);
+        _desk.Windows.Front = 1;
+        var keys = arranged ? new Int32Rect(500, 0, 500, 700) : new Int32Rect(1050, 40, 500, 400);
+        _desk.Windows[1].Arranged = arranged;
+        if (!arranged) _desk.Monitors[1] = B.Handle;
+        _desk.Windows[1].Bounds = keys;
+        _desk.Send(WindowEvents.LocationChange, 1);
+        _desk.Run();
+        Assert.Equal(keys, _desk.Windows[1].Bounds);
+        Assert.False(_mover.Has(1, MoveSource.Tiling));
+        Assert.Equal(A.Work, _desk.Windows[2].Bounds);
+    }
+
+    [Fact]
+    public void AWindowThatMovesItselfOnItsDisplayIsPutBackIntoItsTile()
+    {
+        _desk.Add(1);
+        Enable(A);
+        _desk.Windows.Front = 1;
+        _desk.Windows[1].Bounds = Original;
+        _desk.Send(WindowEvents.LocationChange, 1);
+        _desk.Run();
+        Assert.Equal(A.Work, _desk.Windows[1].Bounds);
+    }
+
     private sealed class Desk : ITilingDesktop
     {
         internal readonly WindowMoverTests.FakeWindows Windows = new();

@@ -28,7 +28,7 @@ public sealed class WindowMoverTests : IDisposable
             internal Int32Rect Bounds = Start;
             internal Func<Int32Rect, int> Border = _ => 0; // left, right and bottom, like Windows 11's resize border
             internal int Moves;
-            internal bool Refuses, FixedSize;
+            internal bool Refuses, FixedSize, Arranged;
             /// <summary>Where the window goes when a place is asked of it: a program may choose its own.</summary>
             internal Func<Int32Rect, Int32Rect> Takes = asked => asked;
             internal Action? BeforeMove;
@@ -52,6 +52,7 @@ public sealed class WindowMoverTests : IDisposable
         public WindowId? Identify(nint window) => All.TryGetValue(window, out var w) ? new(window, w.Started) : null;
         public WindowTraits Traits(nint window) => Traits(window, 200);
         public bool Sizable(nint window) => !All[window].FixedSize;
+        public bool Arranged(nint window) => All[window].Arranged;
 
         /// <summary>As the real call: it waits for the answer, and a program that gives none in time counts as hung.</summary>
         public WindowTraits Traits(nint window, int ping)
@@ -104,6 +105,11 @@ public sealed class WindowMoverTests : IDisposable
             Now += w.TakesMilliseconds;
             if (w.Refuses) return false;
             w.PutBackOntoMaximized |= place.Maximized && w.Traits.HasFlag(WindowTraits.Maximized);
+            if (place.Maximized && w.Traits.HasFlag(WindowTraits.Maximized))
+            {
+                w.Normal = place.Normal;
+                return true;
+            }
             if (w.Later) w.Post(place.Bounds);
             else w.Bounds = place.Bounds;
             // Windows activates a window it maximizes.
@@ -322,6 +328,22 @@ public sealed class WindowMoverTests : IDisposable
 
         Assert.Equal((bounds, traits), (_windows[1].Bounds, _windows[1].Traits));
         Assert.False(File.Exists(Journal));
+    }
+
+    [Fact]
+    public void AfterARevealADisplayChangeStillForgetsWhereTilingLeftTheWindow()
+    {
+        var mover = Mover();
+        mover.Move(1, Right, MoveSource.Tiling);
+        var before = new Dictionary<nint, WindowPlace> { [1] = _windows.Place(1)! };
+        mover.Move(1, Left, MoveSource.Reveal);
+        mover.PutBack(MoveSource.Reveal, before);
+
+        mover.ForgetLeft(MoveSource.Tiling);
+        _windows[1].Bounds = Theirs; // Windows moved it
+        mover.PutBack(MoveSource.Tiling);
+
+        Assert.Equal(Start, _windows[1].Bounds);
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO;
+using System.Numerics;
 using System.Windows;
 
 namespace Dockhaven.Services;
@@ -41,6 +42,8 @@ internal interface IWindowSystem
     void Unmaximize(nint window);
     /// <summary>The window has a border to size it by.</summary>
     bool Sizable(nint window) => true;
+    /// <summary>Windows calls the window snapped: it was arranged with Snap, the keys included.</summary>
+    bool Arranged(nint window) => false;
     bool CanTile(nint window) => Sizable(window);
     bool DraggingAnyWindow => false;
     bool SetBounds(nint window, Int32Rect bounds);
@@ -263,7 +266,8 @@ internal sealed class WindowMover
             {
                 if (Owned(entry.Id, source) || !inTime() || !Restore(entry with { Place = found }, parkedToo: false)) continue;
                 // The place that was asked for: the move is only posted, so reading the window now can still give the old one.
-                _entries[handle] = entry with { Movers = rest, Left = OnADisplay(found) };
+                // The last mover is one that is left, so that ForgetLeft of that one finds the entry.
+                _entries[handle] = entry with { Movers = rest, Last = (MoveSource)BitOperations.Log2((uint)rest), Left = OnADisplay(found) };
             }
             else if (rest != 0 && entry.Last != source) _entries[handle] = entry with { Movers = rest };
             else if (!Owned(entry.Id, source) && inTime() && Restore(entry, parkedToo: false)) _entries.Remove(handle);
@@ -324,6 +328,11 @@ internal sealed class WindowMover
         var wait = NotNow | WindowTraits.Dragged | (parkedToo ? WindowTraits.None : WindowTraits.Parked);
         var traits = _windows.Traits(window);
         if ((traits & wait) != 0) return false;
+        // A tiled window the person has maximized since stays maximized and gets its old restore rectangle: its own is
+        // still the tile's. One moved first and then maximized is the person's, as below.
+        if (entry.Last == MoveSource.Tiling && _windows.Place(window) is { Maximized: true } tiled
+            && (entry.Left is not { } was || Near(tiled.Normal, was.Normal)))
+            return _windows.PutBack(window, OnADisplay(entry.Place) with { Maximized = true });
         // Moved, sized or maximized by the person since: it stays. A parked window cannot be told, and it must come back.
         if (entry.Left is { } left && !traits.HasFlag(WindowTraits.Parked))
         {
@@ -340,6 +349,17 @@ internal sealed class WindowMover
         var displays = _windows.Screens();
         return displays.Length == 0 || WindowPlacement.VisibleOn(place.Bounds, displays) ? place
             : place with { Bounds = WindowPlacement.Fit(place.Bounds, displays[0].Work, center: true) };
+    }
+
+    /// <summary>
+    /// A window about to be moved again goes back to <paramref name="place"/>, known from before, not to where it is now.
+    /// An entry it has already keeps its own.
+    /// </summary>
+    internal void Owe(nint window, WindowPlace place, MoveSource source)
+    {
+        if (_windows.Identify(window) is not { } id || _entries.TryGetValue(id.Handle, out var old) && old.Id == id) return;
+        _entries[id.Handle] = new(id, Bit(source), source, place);
+        if (!Save()) _entries.Remove(id.Handle);
     }
 
     private bool Remember(nint window, WindowId id, MoveSource source)

@@ -33,6 +33,9 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         internal Space Space { get; } = space;
         internal Int32Rect Target { get; set; }
         internal int Attempts { get; set; }
+        /// <summary>The window was seen in <see cref="Target"/>, and whether Windows called it snapped there.</summary>
+        internal bool Reached { get; set; }
+        internal bool ArrangedThere { get; set; }
     }
 
     private sealed record View(Display Display, uint Dpi, TilingLayouts Layout, TilingChoice Choice,
@@ -44,6 +47,10 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
     private readonly Dictionary<nint, Tile> _tiles = [];
     private readonly HashSet<WindowId> _floating = [], _return = [];
     private readonly Dictionary<nint, (WindowId Id, Space Space, WindowPlace Place)> _before = [];
+    /// <summary>Windows that left a display only because it is gone: they go back when it returns.</summary>
+    private readonly Dictionary<WindowId, (string Display, WindowPlace? Original)> _away = [];
+    /// <summary>The displays of the last layout.</summary>
+    private Display[] _screens = [];
     private readonly List<IDisposable> _listeners = [];
     private readonly Dictionary<nint, Int32Rect?> _dragging = [];
     private IDisposable? _timer, _placing;
@@ -59,6 +66,8 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         if (_choices.Count == choices.Count && choices.All(pair => _choices.TryGetValue(pair.Key, out var old) && old == pair.Value)) return;
         foreach (var (_, before) in _before)
             if (!choices.ContainsKey(before.Space.Display)) _return.Add(before.Id);
+        foreach (var (id, away) in _away.ToArray())
+            if (!choices.ContainsKey(away.Display)) _away.Remove(id);
         foreach (var (window, tile) in _tiles.ToArray())
             if (!choices.ContainsKey(tile.Space.Display)) Remove(window, restore: true);
         foreach (var space in _layouts.Keys.ToArray())
@@ -132,7 +141,13 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         Cancel();
         if (paused)
         {
-            foreach (var tile in _tiles.Values) mover.Release(tile.Id, MoveSource.Tiling);
+            foreach (var tile in _tiles.Values)
+            {
+                mover.Release(tile.Id, MoveSource.Tiling);
+                // Resuming asks for the same places again: that is no refusal, and no move by the person.
+                tile.Attempts = 0;
+                tile.Reached = false;
+            }
             _return.UnionWith(_before.Values.Select(before => before.Id));
         }
         Schedule();
@@ -169,6 +184,8 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         _layouts.Clear();
         _views.Clear();
         _floating.Clear();
+        _away.Clear();
+        _screens = [];
         _paused = _sleeping = _topologyPending = false;
     }
 
@@ -181,7 +198,8 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         {
             case WindowEvents.MoveSizeStart:
                 if (window == 0) return;
-                _dragging[window] = _tiles.ContainsKey(window) ? windows.Rects(window)?.Frame : null;
+                _dragging[window] = _tiles.ContainsKey(window) || _away.Keys.Any(id => id.Handle == window)
+                    ? windows.Rects(window)?.Frame : null;
                 Cancel();
                 return;
             case WindowEvents.MoveSizeEnd:
@@ -206,6 +224,7 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
     {
         var tile = _tiles.GetValueOrDefault(window);
         Remove(window, restore: false);
+        foreach (var id in _away.Keys.Where(id => id.Handle == window).ToArray()) _away.Remove(id);
         if (_before.Remove(window, out var before))
         {
             mover.ForgetTiling(before.Id);
@@ -261,11 +280,21 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         if (!_active || Blocked) return;
         var screens = windows.Screens();
         if (screens.Length == 0) return;
+        // Windows moves windows before it says that the displays changed: another set of displays is that change.
+        if (!_topologyPending && _screens.Length != 0 && !screens.Select(s => s.Key).SequenceEqual(_screens.Select(s => s.Key)))
+        {
+            _screens = screens;
+            TopologyChanged();
+            return;
+        }
+        var unchanged = !_topologyPending && screens.Select(s => (s.Key, s.Work)).SequenceEqual(_screens.Select(s => (s.Key, s.Work)));
+        _screens = screens;
         mover.RestoreStoppedTiling(() => Blocked);
 
         foreach (var (window, tile) in _tiles.ToArray())
             if (windows.Identify(window) != tile.Id) Remove(window, restore: true);
         _floating.RemoveWhere(id => windows.Identify((nint)id.Handle) != id);
+        foreach (var id in _away.Keys.Where(id => windows.Identify((nint)id.Handle) != id).ToArray()) _away.Remove(id);
         if (_paused)
         {
             RestorePending();
@@ -277,18 +306,31 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         {
             if (windows.Identify(window) is not { } id || _floating.Contains(id) || (windows.Traits(window, 0) & Unavailable) != 0)
                 continue;
-            if (!windows.Sizable(window) || shouldFloat?.Invoke(window) == true || desktop.Read(window) is not { } app)
+            if (!windows.Sizable(window) || !windows.CanTile(window) || shouldFloat?.Invoke(window) == true)
             {
                 Remove(window, restore: true);
                 continue;
             }
+            // On another desktop, or Windows does not say (for a moment during a switch too): it keeps its slot.
+            if (desktop.Read(window) is not { } app) continue;
+            var existing = _tiles.GetValueOrDefault(window);
+            if (unchanged && existing?.Space.Desktop == app.Desktop && MovedByKeys(window, existing, app.Monitor, screens))
+            {
+                PersonMoved(window);
+                continue;
+            }
             // A window refusing a tile may put itself on a different monitor. Keep the assignment until Windows
             // reports a topology change, or the window changes virtual desktop.
-            var existing = _tiles.GetValueOrDefault(window);
             var display = !_topologyPending && existing?.Space.Desktop == app.Desktop
                 ? screens.FirstOrDefault(screen => screen.Key == existing.Space.Display)
                 : default;
+            var home = _away.TryGetValue(id, out var away)
+                ? screens.FirstOrDefault(screen => screen.Key == away.Display && _choices.ContainsKey(screen.Key))
+                : default;
+            if (home.Handle != 0) display = home;
             if (display.Handle == 0) display = screens.FirstOrDefault(screen => screen.Handle == app.Monitor);
+            if (existing is not null && screens.All(screen => screen.Key != existing.Space.Display))
+                _away.TryAdd(id, (existing.Space.Display, _before.TryGetValue(window, out var left) && left.Id == id ? left.Place : null));
             if (display.Handle == 0 || !_choices.TryGetValue(display.Key, out var choice))
             {
                 Remove(window, restore: true);
@@ -303,6 +345,17 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
                 _layouts[space] = (_layouts.GetValueOrDefault(space) ?? new(choice.Layout)).Add(window);
                 if (_before.TryGetValue(window, out var before) && before.Id == id)
                     _before[window] = (before.Id, space, before.Place);
+            }
+            if (home.Handle != 0)
+            {
+                _away.Remove(id);
+                _return.Remove(id);
+                // It may have been put back onto another display meanwhile: its place from before tiling is still the old one.
+                if (away.Original is { } original)
+                {
+                    _before[window] = (id, space, original);
+                    mover.Owe(window, original, MoveSource.Tiling);
+                }
             }
             ready.Add(window);
         }
@@ -375,8 +428,13 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         {
             tile.Target = target;
             tile.Attempts = 0;
+            tile.Reached = false;
         }
-        if (windows.Rects(window) is { } rects && WindowMover.Near(rects.Frame, target)) return false;
+        if (windows.Rects(window) is { } rects && WindowMover.Near(rects.Frame, target))
+        {
+            Reached(window, tile);
+            return false;
+        }
         if (tile.Attempts == Tries)
         {
             Float(window);
@@ -385,11 +443,27 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         if (!_before.ContainsKey(window) && windows.Place(window) is { } original)
             _before.Add(window, (tile.Id, tile.Space, original));
         var result = mover.Move(window, target, MoveSource.Tiling);
+        if (result == MoveResult.Moved) Reached(window, tile);
         if (result is MoveResult.Moved or MoveResult.Failed) tile.Attempts++;
         if (result == MoveResult.Failed) Schedule();
         if (!mover.HasTilingJournal(tile.Id)) _before.Remove(window);
         return true;
     }
+
+    private void Reached(nint window, Tile tile)
+    {
+        if (tile.Reached) return;
+        tile.Reached = true;
+        tile.ArrangedThere = windows.Arranged(window);
+    }
+
+    // Win+arrow and Win+Shift+arrow send no move event: a window in front that had its place and is now snapped by
+    // Windows, or on another display, was moved by the person.
+    private bool MovedByKeys(nint window, Tile tile, nint monitor, Display[] screens) =>
+        tile.Reached && windows.Foreground() == window && !mover.Held(window, MoveSource.Tiling)
+        && windows.Rects(window) is { } now && !WindowMover.Near(now.Frame, tile.Target)
+        && (windows.Arranged(window) && !tile.ArrangedThere
+            || screens.Any(screen => screen.Handle == monitor && screen.Key != tile.Space.Display));
 
     private void QueueReturn(WindowId id)
     {
@@ -416,12 +490,15 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         var layout = _layouts[tile.Space].Remove(window);
         if (layout.Windows.Any()) _layouts[tile.Space] = layout;
         else _layouts.Remove(tile.Space);
+        _views.Remove(tile.Space); // what is shown is no longer it: commands wait for the next layout
         if (restore) QueueReturn(tile.Id);
     }
 
     private void PersonMoved(nint window)
     {
-        if (windows.Identify(window) is not { } id || !Float(window) && !_before.ContainsKey(window)) return;
+        if (windows.Identify(window) is not { } id) return;
+        _away.Remove(id);
+        if (!Float(window) && !_before.ContainsKey(window)) return;
         _floating.Add(id);
         _before.Remove(window);
         _return.Remove(id);
@@ -470,7 +547,7 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
     {
         if (CurrentView(window) is not { } view) return false;
         var target = Neighbour(view, window, direction);
-        if (target == 0 || windows.Identify(target) != _tiles[target].Id
+        if (!_tiles.TryGetValue(target, out var tile) || windows.Identify(target) != tile.Id
             || (windows.Traits(target, 0) & Unavailable) != 0) return false;
         windows.Activate(target);
         return true;
@@ -483,6 +560,8 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         if (target == 0) return false;
         var space = _tiles[window].Space;
         _layouts[space] = _layouts[space].SwapWith(window, target);
+        // The next press, before the windows have moved, starts from here.
+        _views[space] = MakeView(view.Display, view.Dpi, view.Layout.SwapWith(window, target), view.Choice);
         Schedule();
         return true;
     }
@@ -494,6 +573,7 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         if (ReferenceEquals(resized, view.Layout)
             || MakeView(view.Display, view.Dpi, resized, view.Choice).Frames.Count != view.Frames.Count) return false;
         var space = _tiles[window].Space;
+        _views[space] = MakeView(view.Display, view.Dpi, resized, view.Choice);
         foreach (var waiting in _layouts[space].Windows.Except(view.Layout.Windows)) resized = resized.Add(waiting);
         _layouts[space] = resized;
         Schedule();

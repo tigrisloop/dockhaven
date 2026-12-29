@@ -37,6 +37,21 @@ public sealed class WindowPlacementTests
         finally { app.Prefs.WindowRules.Remove(program); }
     });
 
+    /// <summary>A move from the dock's rule menu is the person's: tiling and the display memory hear of it before the window moves.</summary>
+    [Fact]
+    public void TheMenuPlacesAWindowAsAMoveOfThePerson() => Sta.Run(() =>
+    {
+        var windows = new WindowMoverTests.FakeWindows();
+        var mover = new WindowMover(windows, Path.Combine(Path.GetTempPath(), "dh-rule-" + Guid.NewGuid().ToString("N")));
+        var order = new List<string>();
+        mover.ByPerson += window => order.Add("told " + window);
+        var placement = new WindowPlacement(TestApplication.Ensure(), mover, [], (window, _, _) => order.Add("moved " + window));
+
+        placement.PlaceOnDisplay(1, new(999, "B", new(1920, 0, 1920, 1040), false), maximize: false);
+
+        Assert.Equal(["told 1", "moved 1"], order);
+    });
+
     /// <summary>A program that starts minimized and goes to the notification area: nothing was applied, so nothing is used up.</summary>
     [Fact]
     public void TheRuleWaitsForAWindowThatStartsMinimized() => Sta.Run(() =>

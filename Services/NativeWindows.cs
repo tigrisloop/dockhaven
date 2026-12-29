@@ -86,6 +86,8 @@ internal sealed class NativeWindows : IWindowSystem
             ? BetweenScreenAndWorkspace(rect, display, work, toScreen) : rect;
     }
 
+    public bool Arranged(nint window) => IsWindowArranged(window);
+
     public bool Sizable(nint window) => (GetWindowLong(window, -16 /* GWL_STYLE */) & 0x00040000 /* WS_THICKFRAME */) != 0;
 
     public (Int32Rect Bounds, Int32Rect Frame)? Rects(nint window) =>
@@ -168,6 +170,7 @@ internal sealed class NativeWindows : IWindowSystem
     [StructLayout(LayoutKind.Sequential)]
     private struct GuiThread { public int Size, Flags; public nint Active, Focus, Capture, MenuOwner, MoveSize, Caret; public Rectangle CaretRect; }
 
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindowArranged(nint window);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindow(nint window);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindowVisible(nint window);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsIconic(nint window);

@@ -298,6 +298,13 @@ internal sealed partial class WindowPlacement(App app, WindowMover? mover = null
             menu.Items.Remove(old);
     }
 
+    /// <summary>A move from the rule menu is the person's: tiling and the display memory hear of it before the window moves.</summary>
+    internal void PlaceOnDisplay(nint window, Display display, bool maximize)
+    {
+        Mover.MovedByPerson(window);
+        (applyRule ?? ApplyRule)(window, display, maximize);
+    }
+
     internal void AddRuleMenu(ContextMenu menu, string executable, nint window)
     {
         RemoveRuleMenu(menu);
@@ -324,8 +331,7 @@ internal sealed partial class WindowPlacement(App app, WindowMover? mover = null
                 {
                     // "Place window" asks for the middle of that display, so a saved place would undo it at the next start.
                     Save(saved with { Display = display.Key, Maximize = maximize, Position = null });
-                    _memory?.PersonMoved(window);
-                    ApplyRule(window, display, maximize);
+                    PlaceOnDisplay(window, display, maximize);
                 };
                 choices.Items.Add(item);
             }

@@ -205,7 +205,15 @@ minimized, maximized or on another desktop skip the visible layout. An undersize
 
 Tiling holds a window once it has a tile. Both forms of display restore yield to tiling, including while the shared journal still
 owes the window its former place. A drag that changes geometry, a window command or a workspace floats a tiled window, and its
-manual place wins. A window that repeatedly refuses its tile also floats. A window with a higher-priority owner is left alone.
+manual place wins. Win+arrow and Win+Shift+arrow send no move event, so a window in front that had its tile and is now snapped
+(`IsWindowArranged`) or on another display, with the same displays as before, counts as moved by the person too. A window that
+repeatedly refuses its tile also floats; pausing starts that count again. A window with a higher-priority owner is left alone.
+
+A window that leaves a display only because that display is gone goes back to it when it returns, with its old place from before
+tiling, unless the person moves it meanwhile. Windows moves windows before it says that the displays changed, so another set of
+displays seen by a layout is taken as that change. A window Windows cannot tell the desktop of keeps its slot; one shown on all
+desktops floats (`TilingDesktop.OnAllDesktops`). A tiled window the person maximizes stays maximized and gets its old restore
+rectangle when it is put back, in the dock and in Recovery.
 
 Pause or disable returns journaled windows. The shared mover keeps any place that could not be restored and can retry on the
 dock's existing window observations after disable. The feature owns no subscriptions while disabled. On exit, startup after a crash,

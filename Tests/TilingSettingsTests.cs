@@ -57,6 +57,14 @@ public class TilingSettingsTests
         Assert.Empty(rules);
     }
 
+    /// <summary>The float rule of a window the dock's list does not have yet: the same program path as the list would give.</summary>
+    [Fact]
+    public void AWindowsAppIsToldWithoutTheWindowList() => Sta.Run(() =>
+    {
+        using var window = new UnseenWindow();
+        Assert.Equal(Environment.ProcessPath, NativeWindowTracker.Describe(window.Handle)!.ExecutablePath, ignoreCase: true);
+    });
+
     [Fact]
     public void OnlyThePauseRowHasKeysOfItsOwnAndOnlyWhileTilingIsOn()
     {

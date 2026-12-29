@@ -15,10 +15,18 @@ internal sealed class TilingDesktop : ITilingDesktop
 
     public TilingWindow? Read(nint window)
     {
-        if (!CanTile(window) || VirtualDesktops.TryIsOnCurrent(window) != true || VirtualDesktops.DesktopOf(window) is not { } id)
+        if (!CanTile(window) || VirtualDesktops.TryIsOnCurrent(window) != true || VirtualDesktops.DesktopOf(window) is not { } id
+            || OnAllDesktops(id))
             return null;
         return new(Displays.MonitorFromWindow(window, 2 /* nearest */), id);
     }
+
+    /// <summary>
+    /// A window or app shown on all desktops has one of two fixed ids in place of a desktop's: it floats, or it would
+    /// be laid out alone over every other tile.
+    /// </summary>
+    internal static bool OnAllDesktops(string desktop) =>
+        desktop is "c2ddea6866f24cf982641bfd00fbbbac" or "bb64d5b74de34ab2a87cdb7601aea7dc";
 
     internal static bool CanTile(nint window)
     {

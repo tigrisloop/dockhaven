@@ -93,6 +93,18 @@ public class NativeWindowsTests
         Assert.Equal(allowed, check.Invoke(null, [elevated, dragged, covers, style]));
     }
 
+    [Theory]
+    [InlineData(true, 2, 100, true)]   // tiled, then maximized by the person
+    [InlineData(true, 2, 300, false)]  // moved first, then maximized: it stays as it is
+    [InlineData(true, 1, 100, false)]  // another feature moved it last
+    [InlineData(false, 2, 100, false)]
+    public void RecoveryGivesAMaximizedTileItsOldRestorePlace(bool maximized, int mover, int normalX, bool expected)
+    {
+        var check = RecoveryType.Value.GetMethod("KeepsMaximized", BindingFlags.Static | BindingFlags.NonPublic)!;
+        long[] line = [1, 1, 4, mover, 0, 0, 0, 600, 400, 0, 0, 600, 400, 0, 0, 500, 700, 100, 0, 500, 700];
+        Assert.Equal(expected, check.Invoke(null, [maximized, line, normalX, 0, normalX + 500, 700]));
+    }
+
     /// <summary>A display for Dockhaven Recovery that is off every real one, so that no window of a test can be seen.</summary>
     private static readonly int[] Unseen = [-7000, -7000, -3000, -4000];
 
