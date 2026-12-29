@@ -41,7 +41,15 @@ Win32 and COM calls are written with P/Invoke next to the feature that needs the
 
 ## Tests
 
-The app tests itself: `Dockhaven.exe --check report.txt` runs the `Checks.*.cs` files against the real windows, keyboard hook, display changes and settings, then writes `PASS ...` lines and ends with `PASS all checks`. There is no separate test project yet (a good first contribution: unit tests for pure logic such as `AltTabSwitcher.Order`, `Lyrics`, `CalcEngine`).
+The app tests itself: `Dockhaven.exe --check report.txt` runs the `Checks.*.cs` files against the real windows, keyboard hook, display changes and settings, then writes `PASS ...` lines and ends with `PASS all checks`. The unit tests are in `Tests/Dockhaven.Tests.csproj`: about 2,500 `[Fact]` and `[Theory]` methods in 271 files. The full suite ran 3,954 tests at the wave 3 check (see `docs/release-1.2.1-notes.md`). Pure logic such as `AltTabSwitcher.Order`, `Lyrics` and `CalcEngine` is covered there.
+
+
+## Shared parts added in 1.2.1
+- `Services/InputHooks.cs`: the one keyboard and mouse hook. See `docs/wiki/input-hooks.md`.
+- `Services/WindowEvents.cs` and `Services/WindowMover.cs`: the shared window hooks and the window mover, with its order and journal. See `docs/wiki/window-events-and-mover.md`.
+- `Services/SessionPause.cs`: true while the session is locked or disconnected, so busy timers skip their work. See `docs/wiki/ui-watchdog.md`.
+- `Services/ShortcutActions.cs`: the one table of shortcut actions. See `docs/wiki/shortcuts.md`.
+- `RegionPicker` in `Services/ScreenCapture.cs`: the area picker shared by screen capture, screen text and picture in picture. See `docs/wiki/screen-capture.md`.
 
 ## Packaging and releases
 
