@@ -32,6 +32,8 @@ internal interface IPipSystem
     bool Shown(nint window);
     /// <summary>The session is locked or the display is off.</summary>
     bool Paused { get; }
+    /// <summary>A full-screen app is in front.</summary>
+    bool FullScreen { get; }
     IDisposable WatchPause(Action changed);
     /// <summary>A window showing <paramref name="source"/>, or null when Windows gives no picture of it.</summary>
     IPipView? Create(nint source, PipCorner corner);
@@ -197,7 +199,8 @@ internal sealed class PipHost(WindowEvents events, IPipSystem system)
     /// <summary>One note for all that closed together: a note replaces the one before it.</summary>
     private void TellLost()
     {
-        system.Report(_lost.Count == 1 ? "Pip_SourceClosed" : "Pip_SourcesClosed", string.Join(", ", _lost));
+        // Nobody asked for this note, so it does not come over a game or a video: it is dropped.
+        if (!system.FullScreen) system.Report(_lost.Count == 1 ? "Pip_SourceClosed" : "Pip_SourcesClosed", string.Join(", ", _lost));
         _lost.Clear();
     }
 }

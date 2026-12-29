@@ -9,6 +9,8 @@ namespace Dockhaven;
 public partial class App
 {
     internal VolumeHud? MessagePill { get; private set; }
+    /// <summary>Is a full-screen app in front? The one question for both docks; a test puts its own answer here.</summary>
+    internal Func<bool> FullScreenAppInFront = Services.FullScreen.AppInFront;
     /// <summary>A test cloaks the pill before it is shown.</summary>
     internal Action<VolumeHud>? PillMade;
 

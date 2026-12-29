@@ -202,9 +202,10 @@ internal static class Recovery
         int changed;
         if (parts.Length != 3 || !long.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out handle)
             || !long.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out started)
-            || !int.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out changed)) return true;
+            || !int.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out changed)
+            || started <= 0 || changed < 1 || changed > 3) return true;
         var window = new IntPtr(handle);
-        if (!IsWindow(window) || Started(window) != started) return true; // gone, or the handle is another window's now
+        if (!IsWindow(window) || StartOf(window) != started) return true; // gone, or the handle is another window's now
         if (IsHungAppWindow(window) || !Answers(window)) return false;
         if ((changed & 1) != 0)
         {
@@ -365,6 +366,20 @@ internal static class Recovery
                 || bounds.Left != area.WorkLeft || bounds.Top != area.WorkTop || bounds.Right != area.WorkRight || bounds.Bottom != area.WorkBottom);
     }
 
+    // A record that cannot be true changes nothing. A start time of 0 is what a failed look-up reads. Every number of a place is
+    // far inside what Windows takes, so no cast or sum of them can wrap, and only a window rectangle must have a size.
+    static bool CanBeTrue(long[] v)
+    {
+        if (v[1] <= 0 || v[4] < 0 || v[4] > 1) return false;
+        for (var at = 5; at < v.Length; at += 4)
+        {
+            if (v[at] < -Farthest || v[at] > Farthest || v[at + 1] < -Farthest || v[at + 1] > Farthest || v[at + 2] < 0 || v[at + 2] > Farthest
+                || v[at + 3] < 0 || v[at + 3] > Farthest) return false;
+        }
+        return v[7] > 0 && v[8] > 0;
+    }
+    const long Farthest = 1000000; // pixels; a desktop of Windows ends long before
+
     // False: the window is there but cannot be moved now, so its line is kept.
     static bool PutWindowBack(string line)
     {
@@ -373,8 +388,9 @@ internal static class Recovery
         if (v.Length != 13 && v.Length != 21) return true;
         for (var i = 0; i < v.Length; i++)
             if (!long.TryParse(parts[i], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out v[i])) return true;
+        if (!CanBeTrue(v)) return true;
         var window = new IntPtr(v[0]);
-        if (!IsWindow(window) || Started(window) != v[1]) return true; // gone, or the handle is another window's now
+        if (!IsWindow(window) || StartOf(window) != v[1]) return true; // gone, or the handle is another window's now
         if (!IsWindowVisible(window) || IsHungAppWindow(window) || v[3] == 2 /* MoveSource.Tiling */ && !TileCanGoBack(window)
             || !Answers(window)) return false;
         var maximized = v[4] == 1;
@@ -401,6 +417,7 @@ internal static class Recovery
             && SetWindowPos(window, IntPtr.Zero, x, y, width, height, 0x4014);
     }
 
+    static Func<IntPtr, long> StartOf = Started; // a test puts its own here
     static long Started(IntPtr window)
     {
         uint pid;

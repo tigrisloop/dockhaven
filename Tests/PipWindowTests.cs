@@ -193,6 +193,7 @@ public class PipWindowTests
         public bool Minimized(nint window) => false;
         public bool Shown(nint window) => true;
         public bool Paused => false;
+        public bool FullScreen => false;
         public IDisposable WatchPause(Action changed) => new System.IO.MemoryStream();
         public IPipView Create(nint source, PipCorner corner) => new View(source, corner);
         public void Report(string key, string? title) { }

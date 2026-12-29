@@ -340,6 +340,43 @@ public class NativeWindowsTests
         Assert.False(File.Exists(journal));
     });
 
+    /// <summary>Release review finding 7. Each of these would move the window if its numbers were taken as they stand.</summary>
+    [Theory]
+    [InlineData("0 4294962296 -5000 640 480 -5000 -5000 640 480")]           // a number that wraps into range
+    [InlineData("0 -9223372036854775808 -5000 640 480 -5000 -5000 640 480")]
+    [InlineData("0 -5000 -5000 640 480 -5000 -5000 4294967936 480")]
+    [InlineData("2 -5000 -5000 640 480 -5000 -5000 640 480")]                // no such flag
+    [InlineData("0 -5000 -5000 0 480 -5000 -5000 640 480")]                  // no window has no width
+    [InlineData("0 -5000 -5000 640 480 -5000 -5000 -640 480")]
+    [InlineData("0 -5000 -5000 640 480 2147483000 -5000 2000 480")]          // a right edge past the numbers Windows has
+    public void RecoveryRefusesAPlaceRecordThatCannotBeTrue(string record) => RecoveryOnAWindow((windows, window, journal) =>
+    {
+        var here = windows.Rects(window)!.Value.Bounds;
+        File.WriteAllText(journal, $"{window} {windows.Identify(window)!.Value.Started} 4 2 {record}");
+        Recovery().Invoke(null, [journal]);
+        Assert.Equal(here, windows.Rects(window)!.Value.Bounds);
+        Assert.False(File.Exists(journal));
+    });
+
+    [Fact]
+    public void RecoveryDoesNotTakeAFailedLookUpForAStartTime() => RecoveryOnAWindow((windows, window, journal) =>
+    {
+        const BindingFlags any = BindingFlags.Static | BindingFlags.NonPublic;
+        var restore = Recovery();
+        var start = RecoveryType.Value.GetField("StartOf", any)!;
+        var real = start.GetValue(null);
+        var here = windows.Rects(window)!.Value.Bounds;
+        try
+        {
+            start.SetValue(null, (Func<nint, long>)(_ => 0)); // the look-up fails
+            File.WriteAllText(journal, $"{window} 0 4 2 0 -5000 -5000 640 480 -5000 -5000 640 480");
+            restore.Invoke(null, [journal]);
+        }
+        finally { start.SetValue(null, real); }
+        Assert.Equal(here, windows.Rects(window)!.Value.Bounds);
+        Assert.False(File.Exists(journal));
+    });
+
     [Fact]
     public void RecoveryLeavesAWindowThePersonChangedSince() => RecoveryOnAWindow((windows, window, journal) =>
     {

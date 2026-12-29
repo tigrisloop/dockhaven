@@ -159,7 +159,8 @@ public sealed class DockAutoHideController : IDisposable
     /// <summary>Looks what is behind the dock now; called when another window comes to the front.</summary>
     public void CheckWindows()
     {
-        if (_disposed) return;
+        // The dock also calls this at every change of the window in front: nothing is walked when nobody uses the answer.
+        if (_disposed || Mode != AutoHideMode.Smart && !_followForGlass || Asleep()) return;
         var (behind, tested) = Look();
         _tested = tested;
         if (behind != WindowBehind)
@@ -210,7 +211,7 @@ public sealed class DockAutoHideController : IDisposable
         _window.Dispatcher.BeginInvoke(() =>
         {
             _checkQueued = false;
-            if (!Asleep()) CheckWindows();
+            CheckWindows();
         }, DispatcherPriority.Background);
     }
 

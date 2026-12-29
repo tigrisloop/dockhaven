@@ -81,7 +81,7 @@ public sealed class WindowCommandsTests
 
         internal Desk() => Run = new(Windows, Mover = new WindowMover(Windows, Path.Combine(_folder, "window-places.txt")),
             () => Open, window => Styles.GetValueOrDefault(window, Sizable), Minimized.Add, display => Dpi.GetValueOrDefault(display.Handle, 96u),
-            window => Owners.GetValueOrDefault(window), (key, count) => Notes.Add((key, count)));
+            window => Owners.GetValueOrDefault(window), (key, count) => Notes.Add((key, count)), () => Windows.Now);
 
         internal Int32Rect At(nint window) => Windows[window].Bounds;
         internal void Do(WindowCommandId id, nint window = 1) => Run.Run(id, window);
@@ -113,6 +113,31 @@ public sealed class WindowCommandsTests
         Assert.Equal(0, desk.Windows[1].Moves);
         Assert.All(desk.Notes, said => Assert.Equal(note, said.Key));
         Assert.NotEmpty(desk.Notes);
+    }
+
+    /// <summary>Release review finding 3: asking whether a window answers costs up to 200 ms.</summary>
+    [Fact]
+    public void ACommandForAllWindowsDoesNotAskTheOnesItLeavesAlone()
+    {
+        using var desk = new Desk();
+        desk.Windows[1].AnswersAfter = desk.Windows[2].AnswersAfter = 1000;
+        desk.Styles[1] = desk.Styles[2] = 0; // no button to maximize by
+        desk.Do(WindowCommandId.MaximizeAll, 0);
+        Assert.Equal(0, desk.Windows.Now);
+    }
+
+    [Fact]
+    public void ACommandForAllWindowsStopsAskingWhenItsTimeIsUp()
+    {
+        using var desk = new Desk();
+        for (nint window = 3; window <= 20; window++)
+        {
+            desk.Windows.All[window] = new();
+            desk.Open.Add(window);
+        }
+        foreach (var window in desk.Windows.All.Values) window.AnswersAfter = 1000;
+        desk.Do(WindowCommandId.MaximizeAll, 0);
+        Assert.InRange(desk.Windows.Now, 1, 1700);
     }
 
     [Fact]

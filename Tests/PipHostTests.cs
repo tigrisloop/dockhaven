@@ -222,6 +222,26 @@ public class PipHostTests
         Assert.Empty(pc.Host.Items);
     }
 
+    /// <summary>Release review finding 8: a note nobody asked for does not come over a full-screen app.</summary>
+    [Fact]
+    public void AClosedSourceIsNotToldOverAFullScreenApp()
+    {
+        var pc = new Pc { FullScreen = true };
+        pc.Host.Open(10);
+        pc.Gone.Add(10);
+        pc.Raise(WindowEvents.Destroy, 10);
+        pc.Turn();
+        Assert.Empty(pc.Host.Items);
+        Assert.Empty(pc.Reports);
+
+        pc.FullScreen = false;
+        pc.Host.Open(11);
+        pc.Gone.Add(11);
+        pc.Raise(WindowEvents.Destroy, 11);
+        pc.Turn();
+        Assert.Equal([("Pip_SourceClosed", "Window 11")], pc.Reports); // the one from before is not told now
+    }
+
     private sealed class View(nint source, PipCorner corner, string title) : IPipView
     {
         public nint Source => source;
@@ -241,6 +261,7 @@ public class PipHostTests
 
     private sealed class Pc : IPipSystem
     {
+        public bool FullScreen { get; set; }
         internal readonly HashSet<nint> Gone = [], Iconic = [], Invisible = [], Refused = [];
         internal readonly List<(string Key, string? Title)> Reports = [];
         internal bool RefuseHooks;

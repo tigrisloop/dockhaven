@@ -226,6 +226,9 @@ internal sealed partial class DockWindow : Window
 
     internal void RefreshGlass() { if (Prefs.Glass) UpdateEffect(); }
 
+    /// <summary>The full dock's word, when it is there; without it the compact dock asks for itself.</summary>
+    internal bool FullScreenInFront => _fullScreen || _app.FullScreenAppInFront();
+
     /// <summary>A full-screen app came to the front or left (the main dock's tracker says so): the moving effect waits meanwhile.</summary>
     internal void SetFullScreen(bool inFront)
     {

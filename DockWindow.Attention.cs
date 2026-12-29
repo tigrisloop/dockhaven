@@ -37,7 +37,7 @@ internal sealed partial class DockWindow
     internal void Attention(TrackedWindow window)
     {
         // A collapsed or hidden dock stays as it is; AnimationPolicy holds Windows' setting, Dockhaven's switch and the battery saver.
-        if (!IsVisible || _collapsed || _fullScreen || SessionPause.Paused || !AnimationPolicy.Allowed) return;
+        if (!IsVisible || _collapsed || SessionPause.Paused || !AnimationPolicy.Allowed || FullScreenInFront) return;
         var icons = _buttons.Zip(_entries, (item, entry) => (item.App, item.Button, entry.Pinned)).ToArray();
         var found = TaskbarFlashWatcher.IconFor(window, icons.Where(i => i.Pinned).Select(i => i.Button), icons.Where(i => !i.Pinned).Select(i => i.Button),
             button => icons.First(i => i.Button == button).App.Target, _app.FeaturePreferences.Current.AppGroups,
