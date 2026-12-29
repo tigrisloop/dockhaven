@@ -277,6 +277,7 @@ public partial class App : Application
             _quickLook.Apply(FeaturePreferences.Current.QuickLook);
             FeaturePreferences.Changed += (_, _) => _quickLook.Apply(FeaturePreferences.Current.QuickLook);
             StartSnippets();
+            StartDeskShelves();
             StartShortcutSheet();
             _corners = new(Dispatcher);
             _corners.Apply(FeaturePreferences.Current.ScreenCorners);
@@ -538,6 +539,7 @@ public partial class App : Application
         _startKey?.Dispose();
         _mouseTools?.Dispose();
         _snippets?.Dispose();
+        DeskShelves?.Dispose();
         Shortcuts?.Dispose();
         if (Exits is not null) Services.Ai.LocalWhisper.Shared.DeleteRecordings(); // the copy that ran the dock
         KeepAwake.Stop(notify: false);

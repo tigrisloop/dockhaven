@@ -132,8 +132,11 @@ internal sealed class FolderStackCard
 
     private static string[] Dropped(DragEventArgs e) => e.Data.GetData(DataFormats.FileDrop) as string[] ?? [];
 
-    private FolderStacks.DropAction Action(DragEventArgs e) => FolderStacks.Drop(Dropped(e),
-        _current, (e.KeyStates & DragDropKeyStates.ControlKey) != 0, (e.KeyStates & DragDropKeyStates.ShiftKey) != 0);
+    private FolderStacks.DropAction Action(DragEventArgs e) => ActionFor(Dropped(e), _current, e.KeyStates, e.AllowedEffects);
+
+    internal static FolderStacks.DropAction ActionFor(IReadOnlyList<string> files, string folder, DragDropKeyStates keys, DragDropEffects allowed) =>
+        FolderStacks.Within(FolderStacks.Drop(files, folder, (keys & DragDropKeyStates.ControlKey) != 0,
+            (keys & DragDropKeyStates.ShiftKey) != 0), allowed);
 
     private void OnDragOver(DragEventArgs e)
     {

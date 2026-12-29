@@ -74,6 +74,8 @@ public partial class MainWindow
         Services.FocusTimer.Minutes = () => 25;
         _deskWidgets?.Dispose();
         _deskWidgets = null;
+        // Nobody else would bring the shelves back if the dock closes while the desktop shows its folders.
+        ((App)Application.Current).DeskShelves?.SetHidden(false);
     }
 
     [StructLayout(LayoutKind.Sequential)]

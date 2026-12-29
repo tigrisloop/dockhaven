@@ -195,6 +195,7 @@ public partial class MainWindow
         if (on) _desktopShownAt = DateTime.UtcNow;
         _topBar?.SetFilesMode(on);
         _deskWidgets?.SetHidden(on);
+        ((App)Application.Current).DeskShelves?.SetHidden(on);
         if (on) ApplyDesktopIcons(false);
         else if (_preferences.Current.HideDesktopIcons) ApplyDesktopIcons(true);
     }
@@ -227,15 +228,20 @@ public partial class MainWindow
 
     private void TrashButton_DragOver(object sender, DragEventArgs e)
     {
-        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Move : DragDropEffects.None;
+        e.Effects = TrashEffect(e.Data, e.AllowedEffects);
         e.Handled = true;
     }
+
+    /// <summary>Binning takes the file away, so only from a source that allows a move (a desktop shelf does not).</summary>
+    internal static DragDropEffects TrashEffect(IDataObject data, DragDropEffects allowed) =>
+        data.GetDataPresent(DataFormats.FileDrop) ? allowed & DragDropEffects.Move : DragDropEffects.None;
 
     /// <summary>Files dropped on the bin go to the Recycle Bin (undoable), like dragging them there in Explorer.</summary>
     private void TrashButton_Drop(object sender, DragEventArgs e)
     {
         e.Handled = true;
-        if (e.Data.GetData(DataFormats.FileDrop) is not string[] { Length: > 0 } paths) return;
+        e.Effects = TrashEffect(e.Data, e.AllowedEffects);
+        if (e.Effects == DragDropEffects.None || e.Data.GetData(DataFormats.FileDrop) is not string[] { Length: > 0 } paths) return;
         var operation = new ShortcutNative.FileOperation
         {
             Function = 3, // FO_DELETE

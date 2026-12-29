@@ -45,7 +45,7 @@ public sealed class UnreadableFileTests : IDisposable
         var saved = Save(name, path);
 
         Assert.Equal("what was there", File.ReadAllText(path));
-        if (name is not ("desktop-widgets.json" or "launchpad.json" or "app-categories.json")) Assert.False(saved, "the save must say that it did not happen");
+        if (name is not ("desktop-widgets.json" or "launchpad.json" or "app-categories.json" or "desktop-shelves.json")) Assert.False(saved, "the save must say that it did not happen");
     }
 
     [Theory]
@@ -173,6 +173,7 @@ public sealed class UnreadableFileTests : IDisposable
             case "hidden-apps.json": _ = new HiddenApps(path); break;
             case "app-categories.json": AppCategories.UseForTests(path); AppCategories.IsChosen("x"); break;
             case "wallpaper-library.json": WallpaperLibrary.Load(path); break;
+            case "desktop-shelves.json": DeskShelfStore.Load(path); break;
             default: throw new ArgumentOutOfRangeException(nameof(name), name, "a new backup file needs its saver here");
         }
     }
@@ -189,6 +190,7 @@ public sealed class UnreadableFileTests : IDisposable
             case "hidden-apps.json": return new HiddenApps(path).Set("app", true);
             case "app-categories.json": AppCategories.UseForTests(path); AppCategories.Choose("app", "Games"); return true;
             case "wallpaper-library.json": return WallpaperLibrary.Load(path).Save() is null;
+            case "desktop-shelves.json": DeskShelfStore.Save(new ShelfLayout(), path); return true;
             default: throw new ArgumentOutOfRangeException(nameof(name), name, "a new backup file needs its saver here");
         }
     }

@@ -30,7 +30,7 @@ internal sealed class FilePreviewWindow : Window
     private const int ImageEdge = 1_600;
     private const long ByteLimit = 64 * 1024 * 1024;
     private const long PixelLimit = 100_000_000;
-    private const FileAttributes OnlineOnly = FileAttributes.Offline | (FileAttributes)0x00440000; // recall on open or on data access
+    internal const FileAttributes OnlineOnly = FileAttributes.Offline | (FileAttributes)0x00440000; // recall on open or on data access
 
     private readonly PreviewFile[] _files;
     private readonly Func<string, DriveType>? _drive;
