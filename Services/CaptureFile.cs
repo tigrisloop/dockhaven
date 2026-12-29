@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Media.Imaging;
 
@@ -28,8 +29,9 @@ internal static class CaptureFile
     {
         if (previous is not null) folder = Path.GetDirectoryName(previous)!;
         Directory.CreateDirectory(folder);
+        RemoveAbandoned(folder);
         // Written beside the target first: a write that fails leaves the target as it was.
-        var written = Path.Combine(folder, Path.GetRandomFileName());
+        var written = Path.Combine(folder, StagingName());
         try
         {
             var png = new PngBitmapEncoder();
@@ -47,6 +49,27 @@ internal static class CaptureFile
             return path;
         }
         finally { File.Delete(written); } // nothing to do once it has been moved
+    }
+
+    /// <summary>The name a picture is written under before it takes its own.</summary>
+    internal static string StagingName() => $"dockhaven-capture-{Guid.NewGuid():N}.partial";
+
+    private static readonly Regex Staged = new(@"^dockhaven-capture-[0-9a-f]{32}\.partial\z");
+
+    /// <summary>
+    /// A save that Windows or a forced exit ended leaves its picture under the staging name. The next save into the folder removes
+    /// it; only a file whose whole name is that pattern is touched.
+    /// </summary>
+    private static void RemoveAbandoned(string folder)
+    {
+        try
+        {
+            foreach (var file in Directory.GetFiles(folder, "dockhaven-capture-*.partial"))
+                if (Staged.IsMatch(Path.GetFileName(file)))
+                    try { File.Delete(file); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // held open: the next save tries again
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // the save that follows says what is wrong
     }
 
     /// <summary>What a write can fail with: the disk, the folder, or Windows' own PNG writer.</summary>

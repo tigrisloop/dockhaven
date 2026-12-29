@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Dockhaven.Services;
@@ -115,6 +116,74 @@ public class ScreenCaptureTests
         Assert.Null(ScreenCapture.Selection(new Point(0, 0), new Point(100, 100), 0, 1, 1920, 1080));
         Assert.Null(ScreenCapture.Selection(new Point(0, 0), new Point(100, 100), 1, -1, 1920, 1080));
         Assert.Null(ScreenCapture.Selection(new Point(0, 0), new Point(100, 100), 1, 1, 0, 1080));
+    }
+
+    [Fact]
+    public void AChosenPartHasPixelsOfItsOwnAndDoesNotKeepTheWholeDisplay()
+    {
+        var shot = CaptureMarksTests.Picture(64, 48, (x, y) => Color.FromRgb((byte)x, (byte)y, 0));
+        var part = ScreenCapture.Own(shot, new Int32Rect(10, 20, 8, 6));
+        Assert.IsNotType<CroppedBitmap>(part);
+        Assert.True(part.IsFrozen);
+        Assert.Equal((8, 6), (part.PixelWidth, part.PixelHeight));
+        Assert.Equal(Color.FromRgb(10, 20, 0), CaptureMarksTests.Pixels(part)[0][0]);
+        Assert.Equal(Color.FromRgb(17, 25, 0), CaptureMarksTests.Pixels(part)[5][7]);
+    }
+
+    [Fact]
+    public void APickerWindowClosedInAnyWayEndsTheSelection() => Sta.Run(() =>
+    {
+        var choice = new ScreenCapture.Choice<string>();
+        var (first, second) = (new Window(), new Window());
+        var closed = 0;
+        foreach (var window in new[] { first, second }) { choice.Add(window); window.Closed += (_, _) => closed++; }
+        second.Close(); // as Alt+F4 does
+        Assert.True(choice.Made.IsCompleted);
+        Assert.Null(choice.Made.Result);
+        Assert.Equal(2, closed);
+    });
+
+    [Fact]
+    public void WhatWasChosenIsNotLostWhenItsWindowsClose() => Sta.Run(() =>
+    {
+        var choice = new ScreenCapture.Choice<string>();
+        choice.Add(new Window());
+        choice.Add(new Window());
+        choice.Finish("this one");
+        Assert.Equal("this one", choice.Made.Result);
+    });
+
+    [Fact]
+    public void NarratorHearsTheTitleOfTheHighlightedWindow() => Sta.Run(() =>
+    {
+        static ScreenCapture.WindowSlice Slice(string title) =>
+            new(new ScreenCapture.VisibleWindow(1, 1, 1, new Int32Rect(0, 0, 100, 100), title), new Int32Rect(0, 0, 100, 100));
+        var picker = new ScreenCapture.RegionPicker(new ScreenCapture.Monitor(0, 0, 640, 480), Picture(), "hint", _ => { },
+            [Slice("Notes"), Slice("Mail")], (_, _) => { });
+        try
+        {
+            picker.Choose(0);
+            Assert.Equal("Notes", picker.Heard.Text);
+            picker.Choose(1);
+            Assert.Equal("Mail", picker.Heard.Text);
+            picker.Choose(-1);
+            Assert.Equal("", picker.Heard.Text);
+            Assert.Contains(picker.Heard, ((Grid)picker.Content).Children.OfType<TextBlock>()); // Narrator hears only what is in the window
+        }
+        finally { picker.Close(); }
+    });
+
+    [Fact]
+    public void AWindowPictureSaysWhatItCannotPromise()
+    {
+        var display = new Int32Rect(0, 0, 1000, 800);
+        var window = new Int32Rect(100, 100, 400, 300);
+        Assert.Empty(ScreenCapture.WindowWarnings(window, display, [new Int32Rect(500, 100, 50, 50), new Int32Rect(0, 400, 600, 50)])); // beside it
+        Assert.Equal(["CaptureWindowCovered"], ScreenCapture.WindowWarnings(window, display, [new Int32Rect(450, 350, 300, 300)]));
+        Assert.Equal(["CaptureWindowCut"], ScreenCapture.WindowWarnings(new Int32Rect(800, 100, 400, 300), display, []));
+        Assert.Equal(["CaptureWindowCut"], ScreenCapture.WindowWarnings(new Int32Rect(-8, 0, 400, 300), display, []));
+        // Covered only past the edge: that part is not in the picture.
+        Assert.Equal(["CaptureWindowCut"], ScreenCapture.WindowWarnings(new Int32Rect(800, 100, 400, 300), display, [new Int32Rect(1050, 100, 50, 50)]));
     }
 
     // ---- choosing a window ----

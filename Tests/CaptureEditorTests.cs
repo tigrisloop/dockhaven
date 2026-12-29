@@ -84,7 +84,7 @@ public class CaptureEditorTests : IDisposable
         Drag(editor, 40, 40, 240, 100);
         Assert.Equal(MarkKind.Blur, Assert.Single(editor.Marks.All).Kind);
         var shown = Pixels(editor.Shown!);
-        Assert.Single(shown.Skip(40).Take(60).SelectMany(r => r.Skip(40).Take(200)).Distinct());
+        Assert.DoesNotContain(shown.Skip(40).Take(60).SelectMany(r => r.Skip(40).Take(200)), c => c == Colors.Black || c == Colors.White);
         Assert.True(editor.Command(Key.Z, ModifierKeys.Control));
         Assert.Equal(original, Pixels(editor.Shown!));
         Assert.True(editor.Command(Key.Y, ModifierKeys.Control));
@@ -421,6 +421,80 @@ public class CaptureEditorTests : IDisposable
             finally { editor.Close(); }
         });
     }
+
+    // ---- nothing leaves that was not meant ----
+
+    [Theory]
+    [InlineData(Key.C)]
+    [InlineData(Key.S)]
+    [InlineData(Key.P)]
+    public void NothingLeavesWhileAMarkIsStillBeingMade(Key key) => With(editor =>
+    {
+        editor.Tool = MarkKind.Cover;
+        Assert.True(editor.OnPicture(Key.Enter, ModifierKeys.None));   // the keyboard's cover, not ended yet
+        editor.OnPicture(Key.Right, ModifierKeys.Control);
+        editor.OnPicture(Key.Down, ModifierKeys.Control);
+        editor.Command(key, ModifierKeys.Control);
+        Assert.Equal((0, 0, 0), (_sent.Copied.Count, _sent.Files.Length, _sent.Pinned.Count));
+        Assert.Equal(UiText.Get("CaptureFinishMark"), editor.Status);
+        Assert.True(editor.OnPicture(Key.Enter, ModifierKeys.None));   // still there to be ended
+        editor.Command(key, ModifierKeys.Control);
+        Assert.Equal(1, _sent.Copied.Count + _sent.Files.Length + _sent.Pinned.Count);
+
+        editor.Press(new Point(10, 10));                              // the mouse's, while it is held
+        editor.Drag(new Point(90, 90));
+        editor.Command(Key.C, ModifierKeys.Control);
+        Assert.Equal(key == Key.C ? 1 : 0, _sent.Copied.Count);
+    });
+
+    [Theory]
+    [InlineData(Key.C)]
+    [InlineData(Key.S)]
+    [InlineData(Key.P)]
+    public void NothingLeavesWhenTheMarksCouldNotBeDrawn(Key key) => With(editor =>
+    {
+        editor.Render = (_, _) => throw new OutOfMemoryException();
+        Record.Exception(() => Hide(editor));
+        editor.Command(key, ModifierKeys.Control);
+        Assert.Equal((0, 0, 0), (_sent.Copied.Count, _sent.Files.Length, _sent.Pinned.Count));
+        Assert.Equal(UiText.Get("CaptureRenderFailed"), editor.Status);
+        editor.Render = CaptureMarks.Render;
+        editor.Command(Key.Z, ModifierKeys.Control);
+        editor.Command(key, ModifierKeys.Control);
+        Assert.Equal(1, _sent.Copied.Count + _sent.Files.Length + _sent.Pinned.Count);
+    });
+
+    [Fact]
+    public void ClosingAsksWhenASavedMarkHasBeenTakenOff()
+    {
+        var asked = 0;
+        With(editor =>
+        {
+            editor.Tool = MarkKind.Step;
+            editor.Press(new Point(90, 90));
+            editor.Command(Key.S, ModifierKeys.Control);
+            editor.RemoveAt(new Point(90, 90));
+            Assert.Empty(editor.Marks.All);
+            editor.Close();
+            Pump();
+            Assert.Equal(1, asked);
+        }, () => { asked++; return false; });
+    }
+
+    [Fact]
+    public void TheWindowSwitcherKeepsNoPictureOfAnEditor() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var editor = new CaptureEditorWindow(Page(), () => true, _sent.To);
+        nint handle = 0;
+        try
+        {
+            handle = new System.Windows.Interop.WindowInteropHelper(editor).EnsureHandle();
+            Assert.False(AltTabSwitcher.MayPicture(handle));
+        }
+        finally { editor.Close(); Pump(); }
+        Assert.True(AltTabSwitcher.MayPicture(handle)); // the number may go to another window
+    });
 
     // ---- how it is started ----
 

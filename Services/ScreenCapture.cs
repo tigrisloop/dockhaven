@@ -61,16 +61,27 @@ internal static class ScreenCapture
 
     // ---- choosing the part of the screen ----
 
-    private sealed record VisibleWindow(nint Handle, uint Thread, uint Process, Int32Rect Bounds);
-    private sealed record WindowSlice(VisibleWindow Window, Int32Rect Area);
-    private sealed record Picked(BitmapSource Shot, Int32Rect Area, WindowTarget? Target = null, Int32Rect Place = default);
+    internal sealed record VisibleWindow(nint Handle, uint Thread, uint Process, Int32Rect Bounds, string Title = "");
+    internal sealed record WindowSlice(VisibleWindow Window, Int32Rect Area);
+    internal sealed record Picked(BitmapSource Shot, Int32Rect Area, WindowTarget? Target = null, Int32Rect Place = default);
 
     internal sealed record WindowTarget(nint Handle, uint Thread, uint Process, Int32Rect Bounds, Int32Rect Display, Int32Rect Viewport, int X, int Y);
 
-    private static Task<BitmapSource?> Pick(string hint) => PickPicture(hint, null);
+    private static async Task<BitmapSource?> Pick(string hint) =>
+        await Pick(hint, null, FreezeMonitors()) is { } chosen ? Own(chosen.Shot, chosen.Area) : null;
 
-    /// <summary>The person clicks a window, or reaches it with Tab and Enter: the picture is that part of the frozen screen.</summary>
-    internal static Task<BitmapSource?> PickWindow(string hint) => PickPicture(hint, Windows());
+    /// <summary>
+    /// The person clicks a window, or reaches it with Tab and Enter: the picture is that part of the frozen screen.
+    /// <paramref name="warn"/> gets the text keys of <see cref="WindowWarnings"/> for the chosen window.
+    /// </summary>
+    internal static async Task<BitmapSource?> PickWindow(string hint, Action<IReadOnlyList<string>> warn)
+    {
+        var windows = Windows();
+        if (await Pick(hint, windows, FreezeMonitors()) is not { Target: { } chosen } picked) return null;
+        var above = windows.TakeWhile(w => w.Handle != chosen.Handle).Where(w => w.Process != Environment.ProcessId).Select(w => w.Bounds);
+        warn(WindowWarnings(chosen.Bounds, chosen.Display, above));
+        return Own(picked.Shot, picked.Area);
+    }
 
     /// <summary>Uses the same picker to identify a live scrolling target. Only the picker itself runs on the window thread.</summary>
     internal static async Task<WindowTarget?> PickScrollWindow(string hint)
@@ -78,14 +89,6 @@ internal static class ScreenCapture
         var (windows, shots) = await Task.Run(() => (Windows(), FreezeMonitors()));
         if (SessionPause.Paused) return null;
         return (await Pick(hint, windows, shots))?.Target;
-    }
-
-    private static async Task<BitmapSource?> PickPicture(string hint, IReadOnlyList<VisibleWindow>? windows)
-    {
-        if (await Pick(hint, windows, FreezeMonitors()) is not { } chosen) return null;
-        var cropped = new CroppedBitmap(chosen.Shot, chosen.Area);
-        cropped.Freeze();
-        return cropped;
     }
 
     /// <summary>The whole of the monitor under the pointer; nothing to choose.</summary>
@@ -99,14 +102,8 @@ internal static class ScreenCapture
 
     private static Task<Picked?> Pick(string hint, IReadOnlyList<VisibleWindow>? windows, IReadOnlyList<(Monitor Monitor, BitmapSource Shot)> shots)
     {
-        var done = new TaskCompletionSource<Picked?>();
+        var choice = new Choice<Picked>();
         var pickers = new List<RegionPicker>();
-        void Finish(Picked? result)
-        {
-            if (done.Task.IsCompleted) return;
-            foreach (var picker in pickers.ToArray()) picker.Close();
-            done.TrySetResult(result);
-        }
         // Tab past a picker's last window goes on to the next monitor that has one.
         void Onwards(RegionPicker from, int step)
         {
@@ -118,14 +115,15 @@ internal static class ScreenCapture
         {
             var here = windows?.Select(w => OnMonitor(w.Bounds, monitor.Bounds) is { } area ? new WindowSlice(w, area) : null)
                 .OfType<WindowSlice>().ToArray();
-            pickers.Add(new RegionPicker(monitor, shot, hint, Finish, here, Onwards));
+            pickers.Add(new RegionPicker(monitor, shot, hint, choice.Finish, here, Onwards));
+            choice.Add(pickers[^1]);
         }
         if (pickers.Count == 0) return Task.FromResult<Picked?>(null);
         foreach (var picker in pickers) picker.Show();
         // The picker on the monitor under the pointer takes the keyboard (Esc); the others still take the mouse.
         GetCursorPos(out var at);
         (pickers.FirstOrDefault(p => p.Contains(at.X, at.Y)) ?? pickers[0]).Activate();
-        return done.Task;
+        return choice.Made;
     }
 
     // ---- the rectangle ----
@@ -175,15 +173,74 @@ internal static class ScreenCapture
             if (name.ToString() is "Progman" or "WorkerW") return true;
             var thread = GetWindowThreadProcessId(window, out var process);
             if (thread != 0 && Displays.VisibleBounds(window) is { IsEmpty: false } bounds)
-                list.Add(new VisibleWindow(window, thread, process, bounds));
+            {
+                var title = new System.Text.StringBuilder(256);
+                GetWindowText(window, title, title.Capacity);
+                list.Add(new VisibleWindow(window, thread, process, bounds, title.ToString()));
+            }
             return true;
         }, 0);
         return list;
     }
 
+    /// <summary>
+    /// A part of a frozen picture with pixels of its own: a CroppedBitmap would keep the whole display in memory for as long as a
+    /// small part of it is edited or pinned.
+    /// </summary>
+    internal static BitmapSource Own(BitmapSource shot, Int32Rect area)
+    {
+        var stride = (area.Width * shot.Format.BitsPerPixel + 7) / 8;
+        var pixels = new byte[stride * area.Height];
+        shot.CopyPixels(area, pixels, stride, 0);
+        var own = BitmapSource.Create(area.Width, area.Height, shot.DpiX, shot.DpiY, shot.Format, shot.Palette, pixels, stride);
+        own.Freeze();
+        return own;
+    }
+
+    /// <summary>
+    /// What the picture of a chosen window has that the person may not expect, as text keys. It is cut out of the screen: another
+    /// program's window on top of it (<paramref name="above"/>) is in it, and what reaches past its display is not.
+    /// </summary>
+    internal static IReadOnlyList<string> WindowWarnings(Int32Rect window, Int32Rect display, IEnumerable<Int32Rect> above)
+    {
+        static Rect Of(Int32Rect r) => new(r.X, r.Y, r.Width, r.Height);
+        var shown = Rect.Intersect(Of(window), Of(display));
+        var warnings = new List<string>();
+        if (above.Any(other => Rect.Intersect(Of(other), shown) is { Width: > 0, Height: > 0 })) warnings.Add("CaptureWindowCovered");
+        if (shown != Of(window)) warnings.Add("CaptureWindowCut");
+        return warnings;
+    }
+
+    /// <summary>
+    /// The one answer of the picker's windows: a choice, or nothing as soon as one of them closes in any other way (Alt+F4). The first
+    /// answer closes them all.
+    /// </summary>
+    internal sealed class Choice<T> where T : class
+    {
+        private readonly TaskCompletionSource<T?> _done = new();
+        private readonly List<Window> _windows = [];
+        private bool _answered;
+
+        internal Task<T?> Made => _done.Task;
+
+        internal void Add(Window window)
+        {
+            _windows.Add(window);
+            window.Closed += (_, _) => Finish(null);
+        }
+
+        internal void Finish(T? result)
+        {
+            if (_answered) return;
+            _answered = true; // before closing: the windows that close now answer nothing
+            foreach (var window in _windows.ToArray()) window.Close();
+            _done.TrySetResult(result);
+        }
+    }
+
     // ---- screen capture ----
 
-    private readonly record struct Monitor(int X, int Y, int Width, int Height)
+    internal readonly record struct Monitor(int X, int Y, int Width, int Height)
     {
         internal Int32Rect Bounds => new(X, Y, Width, Height);
     }
@@ -237,8 +294,10 @@ internal static class ScreenCapture
     }
 
     /// <summary>A full-monitor window over a frozen picture of that monitor, with the dimmed surround and the selection rectangle.</summary>
-    private sealed class RegionPicker : Window
+    internal sealed class RegionPicker : Window
     {
+        /// <summary>Where Narrator hears the highlighted window.</summary>
+        internal readonly TextBlock Heard = new();
         private readonly Monitor _monitor;
         private readonly BitmapSource _shot;
         private readonly Action<Picked?> _finish;
@@ -278,6 +337,10 @@ internal static class ScreenCapture
                 Child = new TextBlock { Text = hint, Foreground = Brushes.White, FontSize = 14 }
             };
             grid.Children.Add(banner);
+            // Not seen: it only says to Narrator which window the highlight is on.
+            Heard.Opacity = 0;
+            Heard.IsHitTestVisible = false;
+            grid.Children.Add(Heard);
             Content = grid;
             SourceInitialized += (_, _) =>
             {
@@ -361,8 +424,14 @@ internal static class ScreenCapture
             _finish(new Picked(_shot, area, target));
         }
 
-        private void Choose(int window)
+        internal void Choose(int window)
         {
+            // The mouse asks on every move: the title is said when the highlight goes to another window.
+            if (window != _chosen)
+            {
+                Heard.Text = ""; // the same title twice is still another window
+                if (window >= 0) ScreenReader.Announce(Heard, _windows![window].Window.Title, polite: true);
+            }
             _chosen = window;
             if (window < 0)
             {
@@ -423,6 +492,7 @@ internal static class ScreenCapture
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(nint window);
     [DllImport("user32.dll")] private static extern bool IsIconic(nint window);
     [DllImport("user32.dll")] private static extern int GetWindowLong(nint window, int index);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(nint window, System.Text.StringBuilder text, int count);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(nint window, System.Text.StringBuilder name, int count);
     [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(nint window, int attribute, out int value, int size);
 }

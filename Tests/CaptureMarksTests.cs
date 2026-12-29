@@ -109,6 +109,24 @@ public class CaptureMarksTests
         Assert.Single(Inside(done, 30, 20, 100, 60).Distinct());
     }
 
+    /// <summary>A large seven-segment digit in black on white; 2 and 5 have the same ink at other places.</summary>
+    private static BitmapSource Digit(int digit) => Picture(320, 260, (x, y) =>
+    {
+        bool Bar(int left, int top, int wide, int high) => x / 2 >= left && x / 2 < left + wide && y >= top && y < top + high;
+        var ink = Bar(40, 10, 80, 20) || Bar(40, 120, 80, 20) || Bar(40, 230, 80, 20)
+            || (digit == 2 ? Bar(120, 30, 20, 90) || Bar(20, 140, 20, 90) : Bar(20, 30, 20, 90) || Bar(120, 140, 20, 90));
+        return ink ? Colors.Black : Colors.White;
+    });
+
+    [Fact]
+    public void BlurOfTwoLargeDigitsWithTheSameInkGivesTheSamePixels()
+    {
+        var mark = Box(MarkKind.Blur, 0, 0, 320, 260);
+        var two = Pixels(CaptureMarks.Render(Digit(2), [mark]));
+        Assert.Equal(two, Pixels(CaptureMarks.Render(Digit(5), [mark])));
+        Assert.True(two.SelectMany(row => row).Distinct().Count() > 1, "it still looks like a blur");
+    }
+
     // ---- the list ----
 
     [Fact]
@@ -228,6 +246,47 @@ public class CaptureMarksTests
         Assert.InRange(arabic.Right, 198, 202);
         Assert.True(arabic.Left < 160);
         Assert.InRange(arabic.Top, 48, 52);
+    }
+
+    /// <summary>The white letters of a drawn text mark, counted inside what changed.</summary>
+    private static int Ink(BitmapSource before, BitmapSource after)
+    {
+        var box = Changed(before, after);
+        return Inside(Pixels(after), (int)box.Left + 3, (int)box.Top + 3, (int)box.Right - 3, (int)box.Bottom - 3).Count(c => c.G > 200 && c.B > 200);
+    }
+
+    private static CaptureMark Words(double x, double y, string text) => new(MarkKind.Text, new Point(x, y), new Point(x, y), text);
+
+    [Theory]
+    [InlineData("احفظ هنا من فضلك", 20)]   // right to left, near the left edge
+    [InlineData("Save this here please", 380)]
+    public void TextNearASideStaysWholeInThePicture(string text, double x)
+    {
+        var picture = White();
+        var middle = Changed(picture, Drawn(picture, Words(200, 50, text)));
+        var edge = Changed(picture, Drawn(picture, Words(x, 50, text)));
+        Assert.InRange(edge.Width, middle.Width - 1, middle.Width + 1);
+    }
+
+    [Fact]
+    public void TextNearTheBottomStaysWholeInThePicture()
+    {
+        var picture = White();
+        var middle = Changed(picture, Drawn(picture, Words(100, 50, "Save here")));
+        var edge = Changed(picture, Drawn(picture, Words(100, 195, "Save here")));
+        Assert.InRange(edge.Height, middle.Height - 1, middle.Height + 1);
+    }
+
+    [Theory]
+    [InlineData("احفظ هذا الملف هنا من فضلك قبل أن تغلق النافذة")]
+    [InlineData("Save this file here before you close the window")]
+    public void TextWiderThanThePictureIsWrapped(string text)
+    {
+        var (wide, narrow) = (White(900, 200), White(220, 200));
+        var line = Drawn(wide, Words(450, 20, text));
+        var wrapped = Drawn(narrow, Words(110, 20, text));
+        Assert.True(Changed(narrow, wrapped).Height > Changed(wide, line).Height * 1.5, $"{Changed(narrow, wrapped)}");
+        Assert.InRange(Ink(narrow, wrapped), Ink(wide, line) * 0.8, Ink(wide, line) * 1.2); // every letter, and inside the box
     }
 
     [Fact]
