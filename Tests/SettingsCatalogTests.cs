@@ -59,10 +59,12 @@ public class SettingsCatalogTests : IDisposable
     [Fact]
     public void WindowsTenAndElevenSeeOnlyThePagesTheyHave()
     {
-        var windows10 = SettingsCatalog.Available(19045, _ => true).Select(i => i.Id).ToHashSet();
+        var windows10 = SettingsCatalog.Available(19041, _ => true).Select(i => i.Id).ToHashSet();
         var windows11 = SettingsCatalog.Available(22631, _ => true).Select(i => i.Id).ToHashSet();
         Assert.DoesNotContain("volume_mixer", windows10);
         Assert.Contains("volume_mixer", windows11);
+        Assert.DoesNotContain("text_input", windows10);
+        Assert.Contains("text_input", windows11);
         Assert.Contains("display", windows10);
         Assert.True(windows11.IsSupersetOf(windows10));
     }
