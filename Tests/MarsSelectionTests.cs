@@ -23,6 +23,8 @@ public sealed class MarsSelectionTests
         };
         public readonly List<(uint Format, nint Handle)> Items = [];
         public int Held;                      // how many times Open fails first
+        public nint Owner { get; set; } = 7;  // the window in front, unless a test says otherwise
+        public const nint Ours = 55;          // Dockhaven's own, once it has emptied the clipboard
         public uint Refuses;                  // a format that cannot be set
         public uint Sequence { get; private set; } = 100;
         private bool _open;
@@ -35,7 +37,7 @@ public sealed class MarsSelectionTests
         public string Name(uint format) => Names.GetValueOrDefault(format, "");
         public nint Get(uint format) => Items.FirstOrDefault(i => i.Format == format).Handle;
         public uint Register(string name) => Names.First(n => n.Value == name).Key;
-        public bool Empty() { Assert.True(_open); Clear(); return true; }
+        public bool Empty() { Assert.True(_open); Clear(); Owner = Ours; return true; }
 
         public bool Set(uint format, nint handle)
         {
@@ -64,6 +66,8 @@ public sealed class MarsSelectionTests
         public nint ForegroundWindow() => Window;
         public bool IsElevated(nint window) => Elevated;
         public bool IsTerminal(nint window) => Terminal;
+        public bool BelongsTo(nint owner, nint window) => owner == window;
+        public Action? OnDelay;
         public Task<(string Text, bool Password)> ReadByAutomationAsync() { AutomationReads++; return Task.FromResult((Automation, Password)); }
         public bool IsKeyDown(int key) => key == 0x20 && HeldPolls > 0;
         public bool SendCopy() { Copies++; KeyWasDownAtCopy = HeldPolls > 0; App?.Invoke(Board); return true; }
@@ -75,7 +79,7 @@ public sealed class MarsSelectionTests
         public List<(uint, string)> PasteSaw = [];
         public void Activate(nint window) { if (!Stays) Window = window; }
         public bool SendPaste() { Pastes++; PastedInto = Window; KeyWasDownAtPaste = HeldPolls > 0; PasteSaw = Board.Content(); return true; }
-        public Task DelayAsync(int milliseconds) { Delays++; if (HeldPolls > 0) HeldPolls--; var pause = Pause; Pause = null; return pause?.Task ?? Task.CompletedTask; }
+        public Task DelayAsync(int milliseconds) { Delays++; OnDelay?.Invoke(); if (HeldPolls > 0) HeldPolls--; var pause = Pause; Pause = null; return pause?.Task ?? Task.CompletedTask; }
         public void Dispose() { }
     }
 
@@ -83,6 +87,7 @@ public sealed class MarsSelectionTests
     {
         board.Clear();
         board.Put(UnicodeText, Text(text));
+        board.Owner = 7;
     }
 
     private static byte[] Text(string text) => Encoding.Unicode.GetBytes(text + "\0");
@@ -251,6 +256,7 @@ public sealed class MarsSelectionTests
         public nint ForegroundWindow() => inner.ForegroundWindow();
         public bool IsElevated(nint window) => inner.IsElevated(window);
         public bool IsTerminal(nint window) => inner.IsTerminal(window);
+        public bool BelongsTo(nint owner, nint window) => inner.BelongsTo(owner, window);
         public Task<(string Text, bool Password)> ReadByAutomationAsync() => inner.ReadByAutomationAsync();
         public bool IsKeyDown(int key) => inner.IsKeyDown(key);
         public bool SendCopy() => inner.SendCopy();
@@ -492,4 +498,112 @@ public sealed class MarsSelectionTests
 
         Assert.Equal((1, 1), (desk.Pastes, desk.AutomationReads));
     }
+
+    // Release review: the clipboard can change under Mars' feet.
+
+    /// <summary>Nothing is selected, and a password manager fills the clipboard during the wait: that is not the selection.</summary>
+    [Fact]
+    public async Task AnotherProgramsCopyIsNeitherTakenNorWrittenOver()
+    {
+        var desk = new FakeDesk { App = board => { Copy(board, "hunter2"); board.Owner = 1234; } };
+        desk.Board.Put(UnicodeText, Text("mine"));
+
+        Assert.Equal(SelectionStatus.Nothing, (await Grab(desk)).Status);
+
+        Assert.Equal([(UnicodeText, Convert.ToHexString(Text("hunter2")))], desk.Board.Content());
+    }
+
+    [Theory]
+    [InlineData(Exclude, 0)]
+    [InlineData(History, 0)]
+    [InlineData(Cloud, 0)]
+    public async Task ACopyMarkedAsPrivateIsNotTaken(uint mark, byte value)
+    {
+        var desk = new FakeDesk { App = board => { Copy(board, "hunter2"); board.Put(mark, [value, 0, 0, 0]); } };
+        desk.Board.Put(UnicodeText, Text("mine"));
+        var before = desk.Board.Content();
+
+        Assert.Equal(SelectionStatus.Nothing, (await Grab(desk)).Status);
+
+        Assert.Equal(before, desk.Board.Content()); // it was the program's own copy, so it is put back
+    }
+
+    /// <summary>A marked copy that names no window may be anybody's: it is left where it is.</summary>
+    [Fact]
+    public async Task APrivateCopyWithoutAnOwnerIsNotTakenNorWrittenOver()
+    {
+        var desk = new FakeDesk { App = board => { Copy(board, "hunter2"); board.Put(History, [0, 0, 0, 0]); board.Owner = 0; } };
+        desk.Board.Put(UnicodeText, Text("mine"));
+
+        Assert.Equal(SelectionStatus.Nothing, (await Grab(desk)).Status);
+
+        Assert.Contains((UnicodeText, Convert.ToHexString(Text("hunter2"))), desk.Board.Content());
+    }
+
+    /// <summary>A mark that says the copy may be kept, and a copy that names no window, are read as before.</summary>
+    [Fact]
+    public async Task AnAllowedCopyIsStillTaken()
+    {
+        var desk = new FakeDesk { App = board => { Copy(board, "x"); board.Put(History, [1, 0, 0, 0]); board.Owner = 0; } };
+        Assert.Equal("x", (await Grab(desk)).Text);
+    }
+
+    [Fact]
+    public async Task ACopyMadeWhileThePasteIsReadStaysOnTheClipboard()
+    {
+        var desk = new FakeDesk { Window = 99 };
+        desk.Board.Put(UnicodeText, Text("mine"));
+        desk.OnDelay = () => { if (desk.Pastes == 1) { Copy(desk.Board, "newer"); desk.Board.Owner = 1234; } };
+
+        Assert.True(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, Read("old words")));
+
+        Assert.Equal([(UnicodeText, Convert.ToHexString(Text("newer")))], desk.Board.Content());
+    }
+
+    /// <summary>The clipboard is busy for a moment and another window comes to the front meanwhile: nothing is pasted there.</summary>
+    [Fact]
+    public async Task NothingIsPastedIntoAWindowThatCameToTheFrontMeanwhile()
+    {
+        var desk = new FakeDesk { Window = 99 };
+        desk.Board.Put(UnicodeText, Text("mine"));
+        var before = desk.Board.Content();
+        desk.Board.Held = 3;
+        desk.OnDelay = () => desk.Window = 8;
+
+        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, Read("old words")));
+
+        Assert.Equal(0, desk.Pastes);
+        Assert.Equal(before, desk.Board.Content());
+    }
+
+    [Fact]
+    public async Task NothingIsPastedOnceTheBoxIsClosed()
+    {
+        using var closed = new CancellationTokenSource();
+        var desk = new FakeDesk { Window = 99 };
+        desk.Board.Put(UnicodeText, Text("mine"));
+        var before = desk.Board.Content();
+        desk.Board.Held = 3;
+        desk.OnDelay = closed.Cancel;
+
+        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, Read("old words"), closed.Token));
+
+        Assert.Equal(0, desk.Pastes);
+        Assert.Equal(before, desk.Board.Content());
+    }
+
+    /// <summary>Which program a clipboard owner belongs to. Windows of the test's own, never shown, and the desktop's.</summary>
+    [Fact]
+    public void AnOwnerBelongsToAWindowOfTheSameProcessOnly() => Sta.Run(() =>
+    {
+        using var first = new System.Windows.Interop.HwndSource(new System.Windows.Interop.HwndSourceParameters("first") { ParentWindow = -3 });
+        using var second = new System.Windows.Interop.HwndSource(new System.Windows.Interop.HwndSourceParameters("second") { WindowStyle = 0 });
+        using var desk = new WindowsSelectionDesk();
+
+        Assert.True(desk.BelongsTo(first.Handle, second.Handle));
+        Assert.False(desk.BelongsTo(GetDesktopWindow(), second.Handle));
+        Assert.False(desk.BelongsTo(first.Handle, 0));
+    });
+
+    [DllImport("user32.dll")] private static extern nint GetDesktopWindow();
 }

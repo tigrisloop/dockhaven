@@ -197,7 +197,7 @@ internal static class AskAiClient
             if (!response.IsSuccessStatusCode) return ([], await FailureAsync(response, limit.Token));
             if (await ReadAsync(response, AskAi.MaxResponseBytes, limit.Token) is not { } body) return ([], "AiFailed");
 
-            var json = JsonNode.Parse(body);
+            var json = Json(body);
             var gemini = settings.Provider == Mars.Gemini;
             var models = (json?[gemini ? "models" : "data"] as JsonArray ?? [])
                 .Where(m => !gemini || (m?["supportedGenerationMethods"] as JsonArray ?? []).Any(method => Str(method) == "generateContent"))
@@ -280,7 +280,7 @@ internal static class AskAiClient
         var data = line[5..].Trim();
         if (data == "[DONE]") return "";
         string? text, end;
-        try { (text, end) = Read(provider, JsonNode.Parse(data)); }
+        try { (text, end) = Read(provider, Json(data)); }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException) { return "AiFailed"; }
 
         var piece = AskAi.Clip(text?.Replace("\r", ""), int.MaxValue); // a piece can end between a CR and its LF
@@ -338,6 +338,9 @@ internal static class AskAiClient
             _ => ""
         });
     }
+
+    /// <summary>A name given twice is refused here: it would throw only later, where the object is first read.</summary>
+    private static JsonNode? Json(string text) => JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false });
 
     private static string? Str(JsonNode? node) => node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
 

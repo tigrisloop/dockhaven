@@ -365,4 +365,25 @@ public sealed class MarsClientTests
         Assert.Equal("Answer briefly.", prompt.System);
         Assert.Equal("What is 2 + 2?", Assert.Single(prompt.Turns).Text);
     }
+
+    /// <summary>A JSON object with a name given twice throws only when it is read; it must end as a failed answer.</summary>
+    [Theory]
+    [InlineData("openai", "{\"choices\":[{\"delta\":{\"content\":\"a\",\"content\":\"b\"}}]}")]
+    [InlineData("openai", "{\"error\":null,\"error\":null}")]
+    [InlineData("anthropic", "{\"type\":\"ping\",\"type\":\"ping\"}")]
+    [InlineData("gemini", "{\"candidates\":[{\"finishReason\":\"STOP\",\"finishReason\":\"STOP\"}]}")]
+    public async Task AnAnswerWithANameGivenTwiceFailsAndThrowsNothing(string provider, string data)
+    {
+        var settings = provider switch { "anthropic" => Claude, "gemini" => Gemini, _ => OpenAi };
+
+        var (_, error, _) = await Ask(settings, new Fake(Sse(data)));
+
+        Assert.Equal("AiFailed", error);
+    }
+
+    [Theory]
+    [InlineData("{\"data\":[{\"id\":\"a\",\"id\":\"b\"}]}")]
+    [InlineData("{\"data\":[],\"data\":[]}")]
+    public async Task AModelListWithANameGivenTwiceFailsAndThrowsNothing(string body) =>
+        Assert.Equal("AiFailed", (await AskAiClient.ModelsAsync(OpenAi, default, new Fake(body), _ => "k")).ErrorKey);
 }

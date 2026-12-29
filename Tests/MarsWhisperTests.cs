@@ -70,10 +70,11 @@ public sealed class MarsWhisperTests : IDisposable
         internal readonly List<string> Recorded = [];
         internal TaskCompletionSource? Busy;
 
+        internal string Sound = "sound"; // what the recording file holds
         internal async Task<string?> Record(string path, Task end, Action listening)
         {
             if (MicError is not null) return MicError;
-            File.WriteAllText(path, "sound");
+            File.WriteAllText(path, Sound);
             Recorded.Add(path);
             listening();
             await end;
@@ -352,6 +353,34 @@ public sealed class MarsWhisperTests : IDisposable
         close.Cancel();
         Assert.Equal(("", (string?)null), await heard);
         Assert.False(File.Exists(_ear.Recorded[1]));
+    }
+
+
+    /// <summary>Closed or locked while the file is made: the microphone does not start.</summary>
+    [Fact]
+    public async Task ARecordingEndedWhileItsFileIsMadeNeverStarts()
+    {
+        var end = new TaskCompletionSource();
+        var done = new List<string>();
+
+        await LocalWhisper.CaptureAsync(() => Task.CompletedTask,
+            () => { end.SetResult(); return Task.FromResult(0); },
+            _ => { done.Add("start"); return Task.CompletedTask; },
+            () => { done.Add("stop"); return Task.CompletedTask; },
+            end.Task, () => done.Add("listening"));
+
+        Assert.Empty(done);
+    }
+    /// <summary>Stopped while the file was made: it is there with nothing in it, and there is nothing to write down.</summary>
+    [Fact]
+    public async Task AnEmptyRecordingRunsNothing()
+    {
+        var whisper = await Installed();
+        _ear.Sound = "";
+
+        Assert.Equal(("", (string?)"MarsVoiceNothing"), await whisper.HearAsync(Done, _ => { }, CancellationToken.None));
+
+        Assert.Empty(_ear.Started);
     }
 
     [Fact]

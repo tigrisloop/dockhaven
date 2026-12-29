@@ -141,7 +141,10 @@ internal static class ShortcutActions
             {
                 var row = rows[i];
                 if (row.Custom != custom || !row.On || row.Chord is not { } chord) continue;
-                if (!owners.TryAdd(chord, row.Action.Id)) rows[i] = row with { TakenBy = owners[chord] };
+                // A key of the box is taken only while the box is open (ShortcutHost.Sync): it keeps no other shortcut from its keys.
+                if (owners.TryGetValue(chord, out var owner) && !(ById(owner)!.BoxKey && !row.Action.BoxKey))
+                    rows[i] = row with { TakenBy = owner };
+                else owners[chord] = row.Action.Id;
             }
         return rows;
     }

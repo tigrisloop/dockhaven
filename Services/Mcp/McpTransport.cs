@@ -84,7 +84,7 @@ public static class McpTransport
 
     private static JsonNode? IdOf(string line)
     {
-        try { return JsonNode.Parse(line) is JsonObject message && message.ContainsKey("id") ? message["id"]?.DeepClone() ?? JsonValue.Create(0) : null; }
+        try { return JsonNode.Parse(line, documentOptions: new System.Text.Json.JsonDocumentOptions { AllowDuplicateProperties = false }) is JsonObject message && message.ContainsKey("id") ? message["id"]?.DeepClone() ?? JsonValue.Create(0) : null; }
         catch (System.Text.Json.JsonException) { return null; }
     }
 }

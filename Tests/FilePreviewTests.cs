@@ -118,6 +118,29 @@ public sealed class FilePreviewTests : IDisposable
         else Assert.IsType<TextBlock>(body);
     });
 
+
+    /// <summary>
+    /// The path is judged first and opened after. Here the file turns into an online-only one in between, as a swapped link would
+    /// lead elsewhere: the opened file is judged again and nothing of it is read before a click.
+    /// </summary>
+    [Fact]
+    public async Task WhatWasOpenedIsJudgedBeforeItIsRead()
+    {
+        var file = new PreviewFile(Write("t.txt", "secret"));
+        Assert.Equal("secret", await FilePreviewWindow.Read(file, clicked: false, default));
+
+        File.SetAttributes(file.Path, FileAttributes.Offline);
+
+        Assert.Same(FilePreviewWindow.Elsewhere, await FilePreviewWindow.Read(file, clicked: false, default));
+        Assert.Equal("secret", await FilePreviewWindow.Read(file, clicked: true, default));
+    }
+    [Theory]
+    [InlineData(@"\\?\C:\Users\a.txt", true)]
+    [InlineData(@"\\?\UNC\dockhaven.invalid\share\a.txt", false)] // a mapped drive is named this way too
+    [InlineData(@"\\?\Volume{00000000-0000-0000-0000-000000000000}\a.txt", false)]
+    [InlineData("", false)]
+    public void OnlyAPathOnADriveOfThisPcIsReadAtOnce(string finalPath, bool local) => Assert.Equal(local, FilePreviewWindow.IsOnADrive(finalPath));
+
     [Fact]
     public void ARemoteFileIsNotReadBeforeTheClick() => Ui(async () =>
     {

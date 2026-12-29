@@ -18,6 +18,19 @@ internal sealed class WindowsSelectionDesk : ISelectionDesk, IClipboardApi
 
     public nint ForegroundWindow() => GetForegroundWindow();
 
+    /// <summary>
+    /// The same process as the window or as one of the windows inside it: a Store app's window belongs to Windows' frame and holds
+    /// the app's own, and a web view in a program copies from a process of its own.
+    /// </summary>
+    public bool BelongsTo(nint owner, nint window)
+    {
+        if (GetWindowThreadProcessId(owner, out var copier) == 0 || GetWindowThreadProcessId(window, out var shows) == 0) return false;
+        if (copier == shows) return true;
+        var inside = false;
+        EnumChildWindows(window, (child, _) => !(inside = GetWindowThreadProcessId(child, out var id) != 0 && id == copier), 0);
+        return inside;
+    }
+
     public bool IsElevated(nint window) => NativeWindowTracker.IsElevated(window);
 
     public bool IsTerminal(nint window)
@@ -73,6 +86,8 @@ internal sealed class WindowsSelectionDesk : ISelectionDesk, IClipboardApi
 
     uint IClipboardApi.Sequence => GetClipboardSequenceNumber();
 
+    nint IClipboardApi.Owner => GetClipboardOwner();
+
     bool IClipboardApi.Open()
     {
         // A message-only window (HWND_MESSAGE): never shown, gets no broadcasts.
@@ -114,6 +129,10 @@ internal sealed class WindowsSelectionDesk : ISelectionDesk, IClipboardApi
     [DllImport("user32.dll")] private static extern uint GetClipboardSequenceNumber();
     [DllImport("user32.dll")] private static extern bool OpenClipboard(nint owner);
     [DllImport("user32.dll")] private static extern bool CloseClipboard();
+    [DllImport("user32.dll")] private static extern nint GetClipboardOwner();
+    private delegate bool ChildWindow(nint window, nint parameter);
+    [DllImport("user32.dll")] private static extern bool EnumChildWindows(nint parent, ChildWindow each, nint parameter);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint window, out uint process);
     [DllImport("user32.dll")] private static extern uint EnumClipboardFormats(uint format);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClipboardFormatName(uint format, StringBuilder name, int count);
     [DllImport("user32.dll")] private static extern nint GetClipboardData(uint format);

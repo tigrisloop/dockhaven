@@ -251,9 +251,11 @@ internal sealed class SnippetHost : IDisposable
 
     private static int Runes(string text) => text.EnumerateRunes().Count();
 
-    /// <summary>Apps disagree how many Backspaces a joined emoji or a flag takes: there Ctrl+Z is left to the app.</summary>
-    private static bool Countable(string text) => !text.EnumerateRunes()
-        .Any(rune => rune.Value is 0x200D or 0xFE0F or (>= 0x1F1E6 and <= 0x1F1FF) or (>= 0x1F3FB and <= 0x1F3FF));
+    /// <summary>
+    /// Apps disagree how many Backspaces a sign made of several takes (a joined emoji, a flag, a letter with its marks): there
+    /// Ctrl+Z is left to the app. The letter in front is the text before the snippet, which a leading mark would join.
+    /// </summary>
+    private static bool Countable(string text) => new StringInfo("a" + text).LengthInTextElements == Runes(text) + 1;
 
     /// <summary>The keys that go right, erase, type and go left again, marked as Dockhaven's own.</summary>
     private static WindowsStartKey.Input[] Keys(int right, int erase, string text, int left, bool altEnter = false)

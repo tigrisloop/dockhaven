@@ -113,14 +113,25 @@ internal sealed class QuickLookHost : IDisposable
         var worker = _worker;
         if (worker is null) return;
         var since = Interlocked.Read(ref worker.Since);
-        if (since != 0)
-        {
-            if (pressed - since < GivenUp) return; // still waiting for Explorer: presses do not pile up
-            worker.Stop();
-            _worker = worker = new Worker();
-        }
+        if (since == 0) Queue(worker, window, pressed);
+        else if (pressed - since >= GivenUp) _ui(() => Replace(worker, window, pressed));
+        // Else still waiting for Explorer: presses do not pile up.
+    }
+
+    private void Queue(Worker worker, nint window, long pressed)
+    {
         Interlocked.Exchange(ref worker.Since, pressed);
         worker.Thread.BeginInvoke(() => Ask(worker, window, pressed));
+    }
+
+    // On the window thread: starting a thread and waiting for it takes time the hook does not have.
+    private void Replace(Worker hung, nint window, long pressed)
+    {
+        if (!ReferenceEquals(_worker, hung)) return; // switched off, or already replaced
+        hung.Stop();
+        var worker = new Worker();
+        _worker = worker;
+        Queue(worker, window, pressed);
     }
 
     // On the reading thread.

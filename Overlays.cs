@@ -353,6 +353,7 @@ public sealed partial class QuickSearchWindow : OverlayWindow
     protected override void OnClosed(EventArgs e)
     {
         StopSearch();
+        _pictureThread?.BeginInvokeShutdown(DispatcherPriority.Background);
         base.OnClosed(e);
     }
 
@@ -598,15 +599,6 @@ public sealed partial class QuickSearchWindow : OverlayWindow
                 : [location])
         { InApp = InApp, DragPath = !file.IsApp && ShortcutPolicy.IsLocalFullPath(file.Path) ? file.Path : null };
     }
-
-    /// <summary>
-    /// A picture of a file on a share or in the cloud would read it on the window's thread: those get the plain one. A disk
-    /// other than Windows' own may be asleep and take seconds to wake: there the icon comes from the name alone.
-    /// </summary>
-    private static FrameworkElement FilePicture(string path, bool isApp) =>
-        !isApp && ShortcutPolicy.IsLocalFullPath(path) && !FileSource.OnSystemDrive(path)
-            ? ApplicationIconProvider.GetForKind(path) is { } kind ? new Image { Source = kind, Width = 28, Height = 28, Stretch = Stretch.Uniform } : Ui.Icon("IconFile", 18)
-        : Files.FilePreviewWindow.NeedsClick(path) ? Ui.Icon("IconFile", 18) : Ui.FileIcon(path, 28);
 
     /// <summary>What the preview of a search result offers: the file's app where a launch is allowed, and its folder.</summary>
     internal static (string Name, Action Run)[] FileActions(string path, Action<string> launch)

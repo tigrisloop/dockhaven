@@ -18,7 +18,7 @@ namespace Dockhaven;
 /// </summary>
 internal sealed record MarsBox(MarsSettings Settings, string Title, string Selected, bool Clipped, bool Private,
     Func<MarsPrompt, Action<string>, CancellationToken, Task<(string Text, string? ErrorKey)>> Ask,
-    Func<string, bool> Copy, Func<string, Task<bool>>? Replace, Func<string, Task<bool>> OpenLink,
+    Func<string, bool> Copy, Func<string, CancellationToken, Task<bool>>? Replace, Func<string, Task<bool>> OpenLink,
     string Translate, Func<string, CancellationToken, Task<string?>> Speak, MarsHear? Hear = null);
 
 /// <summary>What a glass window of Mars beside the pointer holds: the box or the chat.</summary>
@@ -201,6 +201,7 @@ internal sealed class MarsBoxView : MarsPanel
 {
     private readonly MarsBox? _box;
     private CancellationTokenSource? _request, _speech;
+    private readonly CancellationTokenSource _closed = new(); // the box is gone: what it asked for is not done any more
     private (MarsPrompt Prompt, string Answer)? _talk; // the last complete answer: what a follow-up is about
     private bool _complete, _busy, _pasted;
 
@@ -466,7 +467,7 @@ internal sealed class MarsBoxView : MarsPanel
     {
         ReplaceButton.IsEnabled = false;
         // Ctrl+V was sent is all that is known: a page that cannot be typed into ignores it. So the box and its Copy stay.
-        var pasted = await _box!.Replace!(AnswerBox.Text);
+        var pasted = await _box!.Replace!(AnswerBox.Text, _closed.Token);
         _pasted |= pasted;
         Say(UiText.Get(pasted ? "MarsPasted" : "MarsReplaceFailed"));
         Update();
@@ -492,6 +493,7 @@ internal sealed class MarsBoxView : MarsPanel
     internal override void Cancel()
     {
         base.Cancel();
+        _closed.Cancel();
         _request?.Cancel();
         StopReading();
     }

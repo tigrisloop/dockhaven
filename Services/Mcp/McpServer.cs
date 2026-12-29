@@ -24,6 +24,7 @@ public sealed class McpToolException(string message) : Exception(message);
 public sealed class McpServer(IMcpBackend backend, Func<McpSettings> settings)
 {
     public const int MaxMessageBytes = 16 * 1024, MaxResultChars = 64 * 1024;
+    internal const string SwitchedOff = "This tool is switched off in Dockhaven Settings.";
     /// <summary>Spec versions this server can speak, newest first. A client asking for another one gets the newest.</summary>
     public static readonly string[] ProtocolVersions = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
@@ -58,7 +59,8 @@ public sealed class McpServer(IMcpBackend backend, Func<McpSettings> settings)
     {
         if (System.Text.Encoding.UTF8.GetByteCount(line) > MaxMessageBytes) return Error(null, -32600, "Message too large");
         JsonNode? root;
-        try { root = JsonNode.Parse(line); }
+        // A name given twice would throw only where the object is first read, so it is refused as it is parsed.
+        try { root = JsonNode.Parse(line, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false }); }
         catch (JsonException) { return Error(null, -32700, "Parse error"); }
         if (root is not JsonObject message || message["jsonrpc"]?.GetValue<string>() != "2.0" || message["method"] is not JsonValue methodNode || !methodNode.TryGetValue<string>(out var method))
             return Error(null, -32600, "Invalid request");
@@ -110,10 +112,12 @@ public sealed class McpServer(IMcpBackend backend, Func<McpSettings> settings)
         switch (McpPermissions.Decide(current, tool.Name))
         {
             case McpDecision.Off:
-                return Failed("This tool is switched off in Dockhaven Settings.");
+                return Failed(SwitchedOff);
             case McpDecision.Ask:
                 var ok = await backend.ConfirmAsync(tool.Name, Describe(tool, arguments), token);
                 if (!ok) return Failed("The user did not allow this.");
+                // The question can stand for a minute: the tool may have been switched off meanwhile.
+                if (McpPermissions.Decide(McpPermissions.Clean(settings()), tool.Name) == McpDecision.Off) return Failed(SwitchedOff);
                 break;
         }
         // Only the arguments the tool declares are passed on, each as short plain text.

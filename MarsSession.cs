@@ -60,6 +60,9 @@ internal static class MarsSession
             read = await SelectionGrab.GrabAsync(trigger, desk); // before anything of ours takes the focus
         }
         finally { _starting = false; }
+        // They may have changed while the selection was read.
+        if (app.FeaturePreferences.Current.Mars is not { } now || !Mars.IsProvider(now.Provider)) return;
+        settings = now;
 
         var why = read.Status switch
         {
@@ -78,7 +81,7 @@ internal static class MarsSession
     private static void Offer(App app, MarsSettings settings, string why, bool isPrivate, Point pointer) =>
         ShowBox(app, MarsBoxView.Message(UiText.Get(why),
             () => ReadScreen(app, settings, isPrivate),
-            () => OpenChat(settings, pointer)), pointer, keys: false);
+            () => OpenChat(app, settings, pointer)), pointer, keys: false);
 
     private static async void ReadScreen(App app, MarsSettings settings, bool isPrivate)
     {
@@ -88,6 +91,9 @@ internal static class MarsSession
             _starting = true; // the shortcut waits while the screen is being chosen
             try { (text, error) = await ScreenTextGrab.ReadRegionAsync(delayMs: 200); }
             finally { _starting = false; }
+            // They may have changed while the part of the screen was chosen.
+            if (app.FeaturePreferences.Current.Mars is not { } now || !Mars.IsProvider(now.Provider)) return;
+            settings = now;
 
             if (error is not null) Offer(app, settings, error, isPrivate, Cursor());
             // No window to paste into: what was read from a picture cannot be replaced.
@@ -100,7 +106,7 @@ internal static class MarsSession
     }
 
     /// <summary>One chat at a time: a second request brings the open one to the front, unless the settings have changed since.</summary>
-    private static void OpenChat(MarsSettings settings, Point pointer)
+    private static void OpenChat(App app, MarsSettings settings, Point pointer)
     {
         if (_chat is { } open)
         {
@@ -113,6 +119,7 @@ internal static class MarsSession
         }
         var view = new MarsChatView(settings, (prompt, onText, token) => AskAiClient.StreamAsync(settings, prompt, onText, token), Ear());
         var chat = new MarsBoxWindow(view, pointer);
+        CloseWhenMoved(chat, app.FeaturePreferences, settings);
         chat.Closed += (_, _) => { if (_chat == chat) _chat = null; };
         (_chat, _chatSettings) = (chat, settings);
         chat.Present();
@@ -123,6 +130,7 @@ internal static class MarsSession
         var view = new MarsRingView(MarsActions.All(settings, UiText.Current.Language), MarsBoxView.DestinationOf(settings),
             isPrivate ? UiText.Get("AiPrivate") : null);
         var ring = new MarsRingWindow(view, pointer);
+        CloseWhenMoved(ring, app.FeaturePreferences, settings);
         ring.Closed += (_, _) => { if (_ring == ring) _ring = null; };
         view.Picked += action =>
         {
@@ -130,7 +138,7 @@ internal static class MarsSession
             var box = new MarsBoxView(new MarsBox(settings, action.Title, read.Text, read.Clipped, isPrivate,
                 (prompt, onText, token) => AskAiClient.StreamAsync(settings, prompt, onText, token),
                 Copy,
-                source == 0 ? null : answer => ReplaceAsync(app, source, read, answer),
+                source == 0 ? null : (answer, closed) => ReplaceAsync(app, source, read, answer, closed),
                 link => OpenLinkAsync(link, (text, token) => LinkGuard.AllowedAsync(text, token), Ui.Open),
                 MarsActions.All(settings, UiText.Current.Language)[0].Instruction,
                 (text, token) => MarsSpeech.SpeakAsync(text, LanguageOf(settings), token), Ear()));
@@ -145,6 +153,7 @@ internal static class MarsSession
     private static void ShowBox(App app, MarsBoxView view, Point pointer, bool keys)
     {
         var box = new MarsBoxWindow(view, pointer);
+        if (app.FeaturePreferences.Current.Mars is { } settings) CloseWhenMoved(box, app.FeaturePreferences, settings);
         Action<string> press = box.Press;
         box.Closed += (_, _) =>
         {
@@ -155,6 +164,21 @@ internal static class MarsSession
         box.Present();
         if (keys) app.Shortcuts?.OpenBox(press);
     }
+
+    /// <summary>A window of Mars holds what was set when it opened: it closes when the provider, its address or the model changes.</summary>
+    internal static void CloseWhenMoved(Window window, ApplicationPreferences preferences, MarsSettings openedWith)
+    {
+        // Listened to only while the window is open.
+        void Changed(object? sender, EventArgs e)
+        {
+            if (!SameDestination(openedWith, preferences.Current.Mars)) window.Close(); // closing stops what it has running
+        }
+        preferences.Changed += Changed;
+        window.Closed += (_, _) => preferences.Changed -= Changed;
+    }
+
+    private static bool SameDestination(MarsSettings opened, MarsSettings? now) =>
+        now is not null && (opened.Provider, opened.Endpoint, opened.Model) == (now.Provider, now.Endpoint, now.Model);
 
     /// <summary>Voice input, or null while Local Whisper is not installed: then there is no microphone button.</summary>
     private static MarsHear? Ear() => LocalWhisper.Shared.Installed is null ? null : LocalWhisper.Shared.HearAsync;
@@ -176,11 +200,11 @@ internal static class MarsSession
         catch (ExternalException) { return false; }
     }
 
-    private static async Task<bool> ReplaceAsync(App app, nint source, Selection read, string answer)
+    private static async Task<bool> ReplaceAsync(App app, nint source, Selection read, string answer, CancellationToken closed)
     {
         using var desk = new WindowsSelectionDesk();
         var key = ShortcutActions.ChordOf(app.FeaturePreferences.Current, ShortcutActions.ById("marsreplace")!)?.Key ?? 0;
-        return await SelectionGrab.PasteAsync(source, answer, key, desk, read);
+        return await SelectionGrab.PasteAsync(source, answer, key, desk, read, closed);
     }
 
     /// <summary>A link out of an answer: opened only as <see cref="LinkGuard"/> returned it, and only when a launch is allowed.</summary>

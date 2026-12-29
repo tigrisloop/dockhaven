@@ -3,6 +3,7 @@ using System.IO.Pipes;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Windows;
+using System.Windows.Threading;
 using Dockhaven.Models;
 using Dockhaven.Services.Notifications;
 
@@ -81,24 +82,37 @@ internal sealed class McpHost : IMcpBackend, IDisposable
     public async Task<bool> ConfirmAsync(string tool, string description, CancellationToken token)
     {
         AppLog.Write("MCP asks: " + tool);
-        var dispatcher = Application.Current.Dispatcher;
-        return await dispatcher.InvokeAsync(() =>
-        {
-            // Nobody answers for 60 seconds: that is a no. The dialog is closed by a timer.
-            var watchdog = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(60) };
-            watchdog.Tick += (_, _) => { watchdog.Stop(); foreach (var open in Application.Current.Windows.OfType<GlassDialog>().ToList()) open.Close(); };
-            watchdog.Start();
-            try { return GlassDialog.Confirm(UiText.Get("McpAskTitle"), UiText.Format("McpAskText", description), UiText.Get("McpAllow"), UiText.Get("McpDeny")); }
-            finally { watchdog.Stop(); }
-        }).Task;
+        // The dialog counts its own 60 seconds and closes itself; no answer is a no.
+        return await AskAsync(Application.Current.Dispatcher,
+            () => McpPermissions.Decide(McpPermissions.Clean(_preferences.Current.Mcp), tool) == McpDecision.Off,
+            over => GlassDialog.ConfirmWithin(UiText.Get("McpAskTitle"), _ => UiText.Format("McpAskText", description), 60, over,
+                UiText.Get("McpAllow"), UiText.Get("McpDeny")),
+            token);
     }
+
+    /// <summary>
+    /// Puts the question on the window thread, unless the call was cancelled before its turn. <paramref name="ask"/> shows it and
+    /// is told when there is nothing left to ask: the call was cancelled, or <paramref name="over"/>.
+    /// </summary>
+    internal static async Task<bool> AskAsync(Dispatcher window, Func<bool> over, Func<Func<bool>, bool> ask, CancellationToken token) =>
+        await window.InvokeAsync(() => ask(() => token.IsCancellationRequested || over()), DispatcherPriority.Normal, token).Task
+        && !token.IsCancellationRequested;
 
     public async Task<string> RunAsync(string tool, JsonObject arguments, CancellationToken token)
     {
         AppLog.Write("MCP runs: " + tool);
         var app = (App)Application.Current;
-        return await app.Dispatcher.InvokeAsync(() => Execute(app, tool, arguments)).Task;
+        return await OnWindowThread(app.Dispatcher, () => app.FeaturePreferences.Current.Mcp, tool, () => Execute(app, tool, arguments), token);
     }
+
+    /// <summary>
+    /// Runs the call on the window thread. A call cancelled while it waited is taken out of the queue, and the tool is looked up
+    /// again when its turn comes: it may have been switched off since it was asked for.
+    /// </summary>
+    internal static Task<string> OnWindowThread(Dispatcher window, Func<McpSettings?> settings, string tool, Func<string> execute, CancellationToken token) =>
+        window.InvokeAsync(() => McpPermissions.Decide(McpPermissions.Clean(settings()), tool) == McpDecision.Off
+            ? throw new McpToolException(McpServer.SwitchedOff)
+            : execute(), DispatcherPriority.Normal, token).Task;
 
     private static string Execute(App app, string tool, JsonObject arguments)
     {
