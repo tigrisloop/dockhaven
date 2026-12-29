@@ -89,8 +89,11 @@ internal sealed class WindowMover
     private readonly HashSet<(WindowId, string)> _applied = [];
     private readonly Dictionary<nint, (WindowId Id, WindowPlace Before)> _stoppedTiling = [];
 
-    /// <summary>Where the window was, and where the last move left it (null when that is not known).</summary>
-    private sealed record Entry(WindowId Id, int Movers, MoveSource Last, WindowPlace Place, WindowPlace? Left = null);
+    /// <summary>
+    /// Where the window was, and where the last move left it (null when that is not known). <paramref name="Asked"/>: a put back
+    /// was asked and not seen yet, and <paramref name="Left"/> is where the window was then. It is not in the journal.
+    /// </summary>
+    private sealed record Entry(WindowId Id, int Movers, MoveSource Last, WindowPlace Place, WindowPlace? Left = null, bool Asked = false);
 
     internal WindowMover(IWindowSystem windows, string journal, Func<long>? milliseconds = null)
     {
@@ -149,7 +152,11 @@ internal sealed class WindowMover
             return MoveResult.Outranked;
         if ((traits & LeftAlone) != 0 || source == MoveSource.Tiling
             && !_windows.CanTile(window)) return MoveResult.Skipped;
-        if (source == MoveSource.User) MovedByPerson(window); // also when it is there already
+        if (source == MoveSource.User) // also when it is there already: no feature takes it away from there later
+        {
+            MovedByPerson(window);
+            Forget(id);
+        }
         if (_windows.Rects(window) is not { } now) return MoveResult.Failed;
         var maximized = traits.HasFlag(WindowTraits.Maximized);
         // A saved start place does not stretch a window of a fixed size; a maximized one can be sized, or it could not be so.
@@ -160,8 +167,7 @@ internal sealed class WindowMover
         // A slide back is a rescue: there is nothing to put back to, and another source's entry keeps what it had, so that a
         // window the person has dragged since is left where it is.
         var journaled = source is not (MoveSource.User or MoveSource.SlideBack);
-        if (source == MoveSource.User) Forget(id);
-        else if (journaled && !Remember(window, id, source)) return MoveResult.Failed;
+        if (journaled && !Remember(window, id, source)) return MoveResult.Failed;
         // Posted, and the slide looks at its next step where the window got to. It never restores a maximized one.
         if (source == MoveSource.SlideBack)
             return maximized ? MoveResult.Skipped : _windows.Post(window, Outer(visible, now.Bounds, now.Frame)) ? MoveResult.Moved : MoveResult.Failed;
@@ -267,7 +273,7 @@ internal sealed class WindowMover
                 if (Owned(entry.Id, source) || !inTime() || !Restore(entry with { Place = found }, parkedToo: false)) continue;
                 // The place that was asked for: the move is only posted, so reading the window now can still give the old one.
                 // The last mover is one that is left, so that ForgetLeft of that one finds the entry.
-                _entries[handle] = entry with { Movers = rest, Last = (MoveSource)BitOperations.Log2((uint)rest), Left = OnADisplay(found) };
+                _entries[handle] = entry with { Movers = rest, Last = (MoveSource)BitOperations.Log2((uint)rest), Left = OnADisplay(found), Asked = false };
             }
             else if (rest != 0 && entry.Last != source) _entries[handle] = entry with { Movers = rest };
             else if (!Owned(entry.Id, source) && inTime() && Restore(entry, parkedToo: false)) _entries.Remove(handle);
@@ -276,12 +282,13 @@ internal sealed class WindowMover
 
     /// <summary>
     /// Windows moves and sizes windows itself when the displays change: where this source left one then no longer tells
-    /// whether the person has moved it, so it goes back to its old place in any case.
+    /// whether the person has moved it, so it goes back to its old place in any case. Not one already asked to go back: it may
+    /// have done so since, and the person moved it then.
     /// </summary>
     internal void ForgetLeft(MoveSource source)
     {
         foreach (var (handle, entry) in _entries.ToArray())
-            if (entry.Last == source) _entries[handle] = entry with { Left = null };
+            if (entry.Last == source && !entry.Asked) _entries[handle] = entry with { Left = null };
         Save();
     }
 
@@ -319,7 +326,7 @@ internal sealed class WindowMover
         if (front != 0 && _windows.Foreground() != front) _windows.Activate(front);
     }
 
-    /// <summary>True when the entry is done with: the window is back, or it is gone.</summary>
+    /// <summary>True when the entry is done with: the window shows that it is back, the person has it now, or it is gone.</summary>
     private bool Restore(Entry entry, bool parkedToo)
     {
         var window = (nint)entry.Id.Handle;
@@ -332,7 +339,7 @@ internal sealed class WindowMover
         // still the tile's. One moved first and then maximized is the person's, as below.
         if (entry.Last == MoveSource.Tiling && _windows.Place(window) is { Maximized: true } tiled
             && (entry.Left is not { } was || Near(tiled.Normal, was.Normal)))
-            return _windows.PutBack(window, OnADisplay(entry.Place) with { Maximized = true });
+            return SeenBack(window, OnADisplay(entry.Place) with { Maximized = true }, traits);
         // Moved, sized or maximized by the person since: it stays. A parked window cannot be told, and it must come back.
         if (entry.Left is { } left && !traits.HasFlag(WindowTraits.Parked))
         {
@@ -340,7 +347,28 @@ internal sealed class WindowMover
             if (now.Maximized || !(traits.HasFlag(WindowTraits.Minimized) ? Near(now.Normal, left.Normal) : Near(now.Bounds, left.Bounds)))
                 return true;
         }
-        return _windows.PutBack(window, OnADisplay(entry.Place));
+        return SeenBack(window, OnADisplay(entry.Place), traits);
+    }
+
+    /// <summary>
+    /// Asks for the put back and looks once whether the window shows it: a move is only posted, and a program may be late with
+    /// it or reject it. Nothing is waited for here. Until it shows, the entry stays with where the window was, so that a later
+    /// call can tell whether it has left there since. Shown is the place asked for, or one the program chose instead of where
+    /// it was.
+    /// </summary>
+    private bool SeenBack(nint window, WindowPlace place, WindowTraits traits)
+    {
+        if (_windows.Place(window) is not { } was || !_windows.PutBack(window, place)) return false;
+        var minimized = traits.HasFlag(WindowTraits.Minimized);
+        if (_windows.Place(window) is { } now && (!place.Maximized || now.Maximized)
+            && (place.Maximized && !minimized
+                || (minimized ? Went(now.Normal, place.Normal, was.Normal) : Went(now.Bounds, place.Bounds, was.Bounds))))
+            return true;
+        // Looked up again: a window event let in by the calls above may have ended the entry.
+        if (_entries.TryGetValue(window, out var entry)) _entries[window] = entry with { Left = was, Asked = true };
+        return false;
+
+        static bool Went(Int32Rect now, Int32Rect asked, Int32Rect was) => Near(now, asked) || !Near(now, was);
     }
 
     /// <summary>The saved place, or the middle of the primary display when no display shows it any more.</summary>
@@ -366,7 +394,7 @@ internal sealed class WindowMover
     {
         _entries.TryGetValue(id.Handle, out var old);
         Entry entry;
-        if (old?.Id == id) entry = old with { Movers = old.Movers | Bit(source), Last = source, Left = null };
+        if (old?.Id == id) entry = old with { Movers = old.Movers | Bit(source), Last = source, Left = null, Asked = false };
         else if (_windows.Place(window) is { } place) entry = new(id, Bit(source), source, place);
         else return false;
         _entries[id.Handle] = entry;

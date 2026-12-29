@@ -417,6 +417,65 @@ public class NativeWindowsTests
         }
     }
 
+    /// <summary>Release review finding 2: Windows takes the call, the program does not take the move.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AReturnIsDoneWithOnlyWhenTheWindowShowsIt(bool recovery)
+    {
+        using var other = new OwnThreadWindow(shownFarOff: true);
+        var folder = Path.Combine(Path.GetTempPath(), "dh-return-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        var journal = Path.Combine(folder, WindowMover.JournalName);
+        var previous = SetThreadDpiAwarenessContext(-4);
+        try
+        {
+            var windows = new NativeWindows();
+            var line = Line(windows, other.Handle, "-5000 -5000 640 480 -5000 -5000 640 480");
+            File.WriteAllLines(journal, [line]);
+            var restore = Recovery();
+            void PutBack()
+            {
+                if (recovery) restore.Invoke(null, [journal]);
+                else new WindowMover(new OffScreenWindows(windows), journal).PutBackAll();
+            }
+
+            other.RefuseMoves();
+            PutBack();
+            Assert.True(File.Exists(journal));
+            Assert.StartsWith(line, Assert.Single(File.ReadAllLines(journal)));
+        }
+        finally
+        {
+            SetThreadDpiAwarenessContext(previous);
+            Directory.Delete(folder, true);
+        }
+    }
+
+    /// <summary>Recovery waits a short time for a program that is a moment late.</summary>
+    [Fact]
+    public void RecoveryDropsTheLineOfAWindowThatTakesTheReturn()
+    {
+        using var other = new OwnThreadWindow(shownFarOff: true);
+        var journal = Path.Combine(Path.GetTempPath(), "dh-taken-" + Guid.NewGuid().ToString("N"));
+        var previous = SetThreadDpiAwarenessContext(-4);
+        try
+        {
+            var windows = new NativeWindows();
+            File.WriteAllLines(journal, [Line(windows, other.Handle, "-5000 -5000 640 480 -5000 -5000 640 480")]);
+
+            Recovery().Invoke(null, [journal]);
+
+            Assert.False(File.Exists(journal));
+            Assert.Equal(new Int32Rect(-5000, -5000, 640, 480), windows.Rects(other.Handle)!.Value.Bounds);
+        }
+        finally
+        {
+            SetThreadDpiAwarenessContext(previous);
+            File.Delete(journal);
+        }
+    }
+
     // ---- The restore rectangle ----
 
     [Fact]
