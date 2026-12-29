@@ -124,7 +124,7 @@ internal static class WindowCommands
 /// Where a window was before the first command is kept here, in memory only: until it is restored, the window closes or Dockhaven ends.
 /// </summary>
 internal sealed class WindowCommandRunner(IWindowSystem windows, WindowMover mover, Func<IReadOnlyList<nint>> open,
-    Func<nint, int> style, Action<nint> minimize, Func<Display, uint> dpi, Func<nint, nint> owner, Action<string, int> note)
+    Func<nint, int> style, Action<nint> minimize, Func<Display, uint> dpi, Func<nint, nint> owner, Action<string, int> note, Func<long>? milliseconds = null)
 {
     private const int ThickFrame = 0x00040000, MaximizeBox = 0x00010000, MinimizeBox = 0x00020000;
     /// <summary>No command touches these.</summary>
@@ -240,18 +240,22 @@ internal sealed class WindowCommandRunner(IWindowSystem windows, WindowMover mov
     private void Each(HashSet<nint> except, WindowTraits skip, int button, Action<nint, WindowId> act)
     {
         var elevated = 0;
-        var since = Environment.TickCount64;
+        var since = Now();
         foreach (var window in open())
         {
             if (except.Contains(window) || windows.Identify(window) is not { } known) continue;
-            var traits = windows.Traits(window);
+            // The cheap questions and the time first: asking a window whether it answers can take 200 ms.
+            var traits = windows.Traits(window, 0);
             if ((traits & skip) != 0) continue;
             if (traits.HasFlag(WindowTraits.Elevated)) elevated++;
-            else if (!traits.HasFlag(WindowTraits.Hung) && (style(window) & button) != 0 && Environment.TickCount64 - since < Patience)
+            else if (!traits.HasFlag(WindowTraits.Hung) && (style(window) & button) != 0 && Now() - since < Patience
+                && (windows.Traits(window) & (skip | WindowTraits.Hung)) == 0)
                 act(window, known);
         }
         if (elevated > 0) note("WindowCommands_SomeElevated", elevated);
     }
+
+    private long Now() => milliseconds?.Invoke() ?? Environment.TickCount64;
 
     private void Remember(nint window, WindowId known, WindowPlace before, Int32Rect frame)
     {

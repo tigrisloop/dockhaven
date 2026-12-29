@@ -227,6 +227,28 @@ public class DockOverlapTests
         Assert.DoesNotContain(DockOverlap.Stack(0), window => window.Window == hidden.Handle);
     });
 
+    /// <summary>Release review finding 10: the dock also asks on every change of the window in front.</summary>
+    [Fact]
+    public void TheWindowsAreNotWalkedWhenNobodyUsesTheAnswerOrTheDockSleeps() => Run((controller, windows) =>
+    {
+        var looks = 0;
+        controller.Look = () => { looks++; return (false, 0); };
+        controller.CheckWindows(); // neither smart hide nor adaptive glass
+        controller.SetMode(AutoHideMode.Always);
+        controller.CheckWindows();
+        Assert.Equal(0, looks);
+
+        controller.FollowForGlass = true;
+        controller.Asleep = () => true; // hidden or locked
+        controller.CheckWindows();
+        Settle();
+        Assert.Equal(0, looks);
+
+        controller.Asleep = () => false;
+        controller.CheckWindows();
+        Assert.Equal(1, looks);
+    });
+
     private static void Settle() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
 
     private static void Run(Action<DockAutoHideController, FakeHooks> body) => Sta.Run(() =>

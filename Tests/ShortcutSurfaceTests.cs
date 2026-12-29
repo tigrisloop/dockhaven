@@ -73,6 +73,30 @@ public class ShortcutSurfaceTests
         }
     });
 
+    /// <summary>Release review finding 9: without the full dock nothing told the compact dock of a full-screen app.</summary>
+    [Fact]
+    public void TheCompactDockAsksForItselfWhetherAFullScreenAppIsInFront() => Sta.Run(() =>
+    {
+        var app = TestApplication.Ensure();
+        var real = app.FullScreenAppInFront;
+        var dock = new DockWindow(app, new Display(0, "test", new Int32Rect(0, 0, 1920, 1080), true)); // never shown
+        try
+        {
+            app.FullScreenAppInFront = () => false;
+            Assert.False(dock.FullScreenInFront);
+            app.FullScreenAppInFront = () => true;
+            Assert.True(dock.FullScreenInFront);
+            app.FullScreenAppInFront = () => false;
+            dock.SetFullScreen(true); // the full dock on the main display says so
+            Assert.True(dock.FullScreenInFront);
+        }
+        finally
+        {
+            app.FullScreenAppInFront = real;
+            dock.Close();
+        }
+    });
+
     [Fact]
     public void TheCompactDocksAllAppsButtonNamesTheKeysAsTheyAreNow() => Sta.Run(() =>
     {

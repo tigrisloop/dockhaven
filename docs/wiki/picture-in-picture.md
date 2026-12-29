@@ -21,3 +21,4 @@
 - WPF takes `WS_EX_LAYERED` off a window without per-pixel transparency, without which there is no opacity and no click-through. A comctl32 subclass puts it back after WPF's own handling; `HwndSource.AddHook` did not keep it.
 - A window with per-pixel transparency cannot show a DWM thumbnail.
 - A dock menu lists all pinned windows on purpose: the dock icon's window may not be the one that is pinned.
+- The note that a source window closed is nobody's request, so it is dropped while a full-screen app is in front.

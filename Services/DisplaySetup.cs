@@ -99,6 +99,8 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
         | WindowTraits.Elevated | WindowTraits.Hung | WindowTraits.Parked | WindowTraits.Dragged | WindowTraits.Own;
     /// <summary>On another virtual desktop, closed to the tray or not answering: tried again later, and not read until then.</summary>
     private const WindowTraits Passing = WindowTraits.Hidden | WindowTraits.Cloaked | WindowTraits.Hung;
+    /// <summary>Why the mover leaves a window that waiting does not change.</summary>
+    private const WindowTraits Lasting = WindowTraits.FullScreen | WindowTraits.Elevated | WindowTraits.Parked | WindowTraits.Own;
     /// <summary>Every resolution and remote session is a setup of its own: only the ones used last are kept.</summary>
     private const int Setups = 16;
 
@@ -106,6 +108,7 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
     private readonly List<string> _used = []; // the keys of the setups, the one used last at the end
     private readonly HashSet<WindowId> _owed = [], _byHand = [];
     private readonly Queue<nint> _queue = [];
+    private readonly Queue<WindowId> _retry = []; // the owed windows still to be asked in this round
     private List<(WindowId Id, WindowPlace Place)>? _reading;
     private IDisposable? _timer;
     private string _current = "", _told = "";
@@ -134,6 +137,7 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
         _restoring = false;
         _reading = null;
         _queue.Clear();
+        _retry.Clear();
         _owed.Clear();
         _told = setup().Key;
         _timer?.Dispose();
@@ -169,6 +173,7 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
         _owed.Clear();
         _byHand.Clear();
         _queue.Clear();
+        _retry.Clear();
         _reading = null;
     }
 
@@ -199,9 +204,18 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
             Use(now.Key);
             _reading = null;
         }
-        foreach (var id in _owed.ToArray())
-            if (windows.Identify((nint)id.Handle) == id) Put((nint)id.Handle, now);
-            else _owed.Remove(id);
+        if (_retry.Count == 0)
+            foreach (var id in _owed) _retry.Enqueue(id);
+        while (_retry.TryDequeue(out var id))
+        {
+            if (!_owed.Contains(id)) continue; // moved by the person meanwhile
+            if (windows.Identify((nint)id.Handle) != id) _owed.Remove(id);
+            else if (Put((nint)id.Handle, now) && _retry.Count > 0)
+            {
+                Arm(Gap); // asking a window can take a while: one in a callback
+                return;
+            }
+        }
         if (!_dirty) return;
         _dirty = false;
         _reading = [];
@@ -263,20 +277,24 @@ internal sealed class DisplayMemory(IWindowSystem windows, WindowMover mover, Fu
         Touched();
     }
 
-    /// <summary>Puts one window back if it is out of place. True when Windows was asked to move it.</summary>
+    /// <summary>
+    /// Puts one window back if it is out of place. True when there was a move to try: the mover then asked the window whether it
+    /// answers, which can take 200 ms. A window in its place is not asked.
+    /// </summary>
     private bool Put(nint window, DisplaySetup now)
     {
         if (windows.Identify(window) is not { } id || _byHand.Contains(id) || windows.Place(window) is not { } place) return false;
-        var traits = windows.Traits(window);
+        var traits = windows.Traits(window, 0);
         var minimized = traits.HasFlag(WindowTraits.Minimized);
         var saved = _saved.GetValueOrDefault(now.Key)?.GetValueOrDefault(id);
         var target = saved is not null ? now.Target(saved, place, minimized)
             // Never seen on this setup: only a window no display shows is brought back (the mover puts it in the middle).
             : !minimized && !place.Maximized && !WindowPlacement.VisibleOn(place.Bounds, windows.Screens()) ? place : null;
         var result = target is null ? (MoveResult?)null : mover.PlaceAgain(window, target, MoveSource.DisplayRestore);
-        if (saved is not null && (result == MoveResult.Skipped && (traits & Passing) != 0
+        // Skipped with nothing to see here that lasts: it did not answer the mover.
+        if (saved is not null && (result == MoveResult.Skipped && ((traits & Passing) != 0 || (traits & Lasting) == 0)
                 || result == MoveResult.Outranked && mover.Held(window, MoveSource.DisplayRestore))) _owed.Add(id);
         else _owed.Remove(id);
-        return result is MoveResult.Moved or MoveResult.Failed;
+        return target is not null;
     }
 }

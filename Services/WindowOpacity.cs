@@ -18,8 +18,10 @@ internal interface IWindowLooks
     /// <summary>The window's class keeps a drawing context of its own; Windows cannot make such a window see-through.</summary>
     bool OwnDrawing(nint window);
     bool Topmost(nint window);
-    bool SetAlpha(nint window, byte alpha);
-    bool Opaque(nint window);
+    /// <summary>Null when the program has not taken the change yet: not known, to be asked again.</summary>
+    bool? SetAlpha(nint window, byte alpha);
+    /// <summary>Null as for <see cref="SetAlpha"/>.</summary>
+    bool? Opaque(nint window);
     bool SetTopmost(nint window, bool on);
 }
 
@@ -149,7 +151,7 @@ internal sealed class WindowOpacity
         if (percent == 0)
         {
             if (!ours) return true;
-            if (!_windows.Opaque(window)) return false;
+            if (_windows.Opaque(window) != true) return false;
             _alphas.Remove(window);
             return Mark(window, id, Changed.Layered, false);
         }
@@ -160,13 +162,18 @@ internal sealed class WindowOpacity
             if (!Mark(window, id, Changed.Layered, true)) return false;
         }
         var alpha = (byte)Math.Ceiling(percent * 255 / 100.0);
-        if (_windows.SetAlpha(window, alpha)) _alphas[window] = alpha;
-        else
+        switch (_windows.SetAlpha(window, alpha))
         {
-            if (!ours) Mark(window, id, Changed.Layered, false);
-            Note(key!, LookRefusal.Refused);
+            case true:
+                _alphas[window] = alpha;
+                return true;
+            case false:
+                if (!ours) Mark(window, id, Changed.Layered, false);
+                Note(key!, LookRefusal.Refused);
+                return true;
+            default:
+                return false; // not taken yet: the line stays
         }
-        return true;
     }
 
     private bool SetOnTop(nint window, WindowId id, string? key, bool on)
@@ -175,8 +182,9 @@ internal sealed class WindowOpacity
         if (!on)
         {
             if (!ours) return true;
-            if (OffTheTop(window)) return Mark(window, id, Changed.Topmost, false);
+            // Posted before the line may be dropped, also when the window reads off: an earlier request can still be on its way.
             if (!_windows.SetTopmost(window, false)) return false;
+            if (OffTheTop(window)) return Mark(window, id, Changed.Topmost, false);
             Expect(window, id, key, false);
             return true;
         }
@@ -213,9 +221,12 @@ internal sealed class WindowOpacity
         foreach (var (handle, (id, key, on)) in _unseen.ToArray())
         {
             var window = (nint)handle;
-            _unseen.Remove(handle);
-            if (_windows.Identify(window) != id) continue;
-            if (_windows.Topmost(window) == on)
+            var same = _windows.Identify(window) == id;
+            var taken = same && _windows.Topmost(window) == on;
+            // A request for on top that was not taken may still be: it stays on its way, and what takes it back is posted after it.
+            if (!same || taken || !on) _unseen.Remove(handle);
+            if (!same) continue;
+            if (taken)
             {
                 if (!on) Mark(window, id, Changed.Topmost, false);
             }
@@ -237,15 +248,19 @@ internal sealed class WindowOpacity
             if (_windows.Identify(window) == look.Id)
             {
                 if ((_windows.Traits(window) & (WindowTraits.Hung | WindowTraits.Elevated)) != 0) continue;
-                if (look.Changed.HasFlag(Changed.Layered) && !_windows.Opaque(window)) continue;
-                if (look.Changed.HasFlag(Changed.Topmost) && !OffTheTop(window))
+                if (look.Changed.HasFlag(Changed.Layered) && _windows.Opaque(window) != true) continue;
+                if (look.Changed.HasFlag(Changed.Topmost))
                 {
+                    // Posted before the line may be dropped, also when the window reads off (an earlier request can be on its way).
                     if (!_windows.SetTopmost(window, false)) continue;
-                    // Only posted: the line stays until the window is seen off the top, at the latest at the next start.
-                    _looks[handle] = look with { Changed = Changed.Topmost };
-                    _alphas.Remove(handle);
-                    Expect(window, look.Id, null, false);
-                    continue;
+                    if (!OffTheTop(window))
+                    {
+                        // Only posted: the line stays until the window is seen off the top, at the latest at the next start.
+                        _looks[handle] = look with { Changed = Changed.Topmost };
+                        _alphas.Remove(handle);
+                        Expect(window, look.Id, null, false);
+                        continue;
+                    }
                 }
             }
             _looks.Remove(handle);
@@ -334,8 +349,12 @@ internal sealed class NativeLooks : IWindowLooks
     private const long ExLayered = 0x00080000;
     private const long OwnContext = 0x20 /* CS_OWNDC */ | 0x40 /* CS_CLASSDC */;
     private const uint Alpha = 0x2; // LWA_ALPHA
+    /// <summary>How long a program has to take a change of its window before the dock goes on without the answer.</summary>
+    private const int Limit = 200;
 
     private readonly NativeWindows _windows = new();
+    /// <summary>The writes a program has not taken yet, by window.</summary>
+    private readonly Dictionary<nint, Task<bool>> _writes = [];
 
     public WindowId? Identify(nint window) => _windows.Identify(window);
     public WindowTraits Traits(nint window) => _windows.Traits(window);
@@ -343,7 +362,28 @@ internal sealed class NativeLooks : IWindowLooks
     public bool OwnDrawing(nint window) => ((long)GetClassLongPtr(window, ClassStyle) & OwnContext) != 0;
     public bool Topmost(nint window) => AlwaysOnTop.IsTopmost(window);
 
-    public bool SetAlpha(nint window, byte alpha)
+    public bool? SetAlpha(nint window, byte alpha) => Write(window, () => SetAlphaNow(window, alpha));
+    public bool? Opaque(nint window) => Write(window, () => OpaqueNow(window));
+
+    /// <summary>
+    /// A change of another program's window style waits for that program, which can answer a ping and then stall in it. So it is
+    /// made on a thread of its own, and waited for a short while only. A window has one write at a time, which keeps their order;
+    /// a program that stalls holds up no other.
+    /// </summary>
+    private bool? Write(nint window, Func<bool> write)
+    {
+        if (_writes.TryGetValue(window, out var before) && !before.IsCompleted) return null;
+        var now = Task.Factory.StartNew(write, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        if (!now.Wait(Limit))
+        {
+            _writes[window] = now;
+            return null;
+        }
+        _writes.Remove(window);
+        return now.Result;
+    }
+
+    private bool SetAlphaNow(nint window, byte alpha)
     {
         var added = !Layered(window);
         if (added) SetWindowLongPtr(window, ExStyle, (nint)(GetWindowLongPtr(window, ExStyle) | (nint)ExLayered));
@@ -352,7 +392,7 @@ internal sealed class NativeLooks : IWindowLooks
         return false;
     }
 
-    public bool Opaque(nint window)
+    private bool OpaqueNow(nint window)
     {
         if (!Layered(window)) return true;
         SetLayeredWindowAttributes(window, 0, 255, Alpha);

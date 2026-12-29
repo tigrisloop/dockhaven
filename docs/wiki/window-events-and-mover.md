@@ -16,14 +16,16 @@ unless they reach the dock's place. Click-through and never-activate windows, th
 full-screen overlays of these kinds are common and would keep the dock hidden for good. `DockAutoHideController` runs it when another
 window comes to the front, and again when the window that gave the answer, or the one in front, moves, hides, closes, is cloaked or
 minimized. It listens only while smart auto-hide or the glass uses the answer, and looks at nothing while the dock is hidden or the
-session is locked (asked when the look is made: a full-screen app's last events arrive before the dock is back).
+session is locked (asked when the look is made: a full-screen app's last events arrive before the dock is back). `CheckWindows`
+asks this itself, since the dock also calls it at every change of the window in front.
 `docs/tester-sheet-issue-7.md` has the hand test.
 
 **Attention bounce** (off at first, Settings, Appearance). `Services/TaskbarFlashWatcher.cs` hears `HSHELL_FLASH` through
 `RegisterShellHookWindow` on a window of its own that is never shown; `App.Attention.cs` starts and stops it. A request is every flash
 of one window until it comes to the front or closes, and it is told once. It turns the tracker's alert dot on
 (`NativeWindowTracker.Flagged`) and hops one icon on every dock: the app's pin, else a pinned group that holds it, else its running
-icon (`MainWindow.Attention.cs`, `DockWindow.Attention.cs`). No hop on a hidden or collapsed dock, over a full-screen app, on a
+icon (`MainWindow.Attention.cs`, `DockWindow.Attention.cs`). No hop on a hidden or collapsed dock, over a full-screen app (the
+compact dock asks `App.FullScreenAppInFront` itself: without the full dock nothing tells it), on a
 locked session, or with animations off or the battery saver on. Microsoft says the shell hook is not meant for general use: when it
 is refused, that is logged once, the switch says so and nothing else changes. Nothing about the flashing window is logged.
 
@@ -52,6 +54,8 @@ maximized now, stays where it is. A saved place that no display shows goes to th
 focus gets it back (maximizing a window takes it).
 
 **Traps.**
+- Recovery takes no record that cannot be true (`CanBeTrue`, `PutLookBack`): no positive start time (0 is what a failed look-up
+  reads), an unknown flag, a number far outside a desktop, or a window rectangle without a size. Such a line is dropped.
 - `Recovery/Recovery.cs` reads the same journal, has its own copy of the "still on a display" rule, and is built by the C# 5 compiler of
   Windows: change both. `Tests/NativeWindowsTests.cs` builds it and checks that.
 - Windows gives and takes a window's restore rectangle (`WINDOWPLACEMENT.rcNormalPosition`) in workspace coordinates, counted from the
@@ -118,6 +122,7 @@ what the docks reserve); the thirds follow the long side of the display, and the
 one in memory only (until Restore, until the window closes or Dockhaven ends; a move by hand in between starts anew). Elevated,
 full-screen and hung windows are left alone with a note; a window without a sizing border is moved but not stretched. The target is
 `WindowCommands.Target(windowBehindKeys)`, asked before anything of Dockhaven's comes to the front: never the desktop or the taskbar.
+"Maximize all" and "Minimize others" ask whether a window answers (up to 200 ms) last, and only while their 1.5 seconds last.
 
 **Traps of window commands.**
 - A program with a smallest size takes the place but not the size: after a failed move the frame it kept is moved back inside the
@@ -139,6 +144,8 @@ it, only while the switch is on; it then takes the place of the simple move and 
   setup is still the same: Windows moves windows before it says that the displays changed.
 - A change (or sleep and resume) drops what was not counted and waits for three quiet seconds. Then one window is put back
   at a time, so that the next change can stop it. Nothing is read until the last one is done.
+- A window in its place is not asked whether it answers; one that needs a move is, one in a callback, also in the rounds that
+  try the windows still owed their place.
 - Locked, the display off or a full-screen app in front: nothing is read or moved, and no timer waits.
 - Only windows out of place are moved, by `WindowMover.PlaceAgain` with `MoveSource.DisplayRestore`: a maximized one is
   restored and maximized again on its display, a minimized one stays minimized and comes back to its place. Elevated,
@@ -172,10 +179,15 @@ Windows (`SettingsWindow.WindowRules.cs`).
 - It writes `window-looks.txt` (handle, program start, 1 see-through, 2 on top) before the first change. Only a window that was
   neither is changed, so putting back is: not layered, not topmost. It runs when the rule is cleared, on exit (not at session end),
   at the next start and in Dockhaven Recovery.
+- **A style change waits for the other program** (`SetWindowLongPtr` sends it `WM_STYLECHANGING`), which can answer a ping and
+  then stall there. `NativeLooks` makes the change on a thread of its own and waits 200 ms; then the answer is "not known":
+  the journal keeps the line and it is asked again at the next change of the window list. A window has one write at a time.
 - A look is given once per window and rule value, so what the person changes afterwards stays.
 - **On top is only posted** (`SWP_ASYNCWINDOWPOS`), and a program can keep its place. One look 500 ms after the last request
   decides: not on top yet is noted as a refusal; still on top keeps the journal line for a later exit, start or Recovery. Never
   trust a read right after posting: while a program answers the change, the topmost bit can be off although it then stays on.
+  A request not seen to be taken stays "on its way", and a removal is always posted before a line is dropped, also when the
+  window reads off: a late request would otherwise stay.
   Recovery waits 100 ms, asks the program whether it answers, and reads then.
 - Refused, with a note in the list: windows that are layered already, classes with `CS_OWNDC` or `CS_CLASSDC`, programs running as
   administrator, and programs that take the style away again. **WPF windows do that** (their `WM_STYLECHANGING` handler removes

@@ -375,6 +375,41 @@ public sealed class DisplaySetupTests : IDisposable
         Assert.Equal(0, w.Touches);
     }
 
+    /// <summary>Release review finding 3: ten slow windows must not be asked one after another in one callback.</summary>
+    [Fact]
+    public void SlowWindowsDoNotShareOneCallback()
+    {
+        var windows = Enumerable.Range(1, 10).Select(i => _desk.Add(i, OnB)).ToArray();
+        Start(A, B);
+        Change([A], () => { foreach (var w in windows) w.Bounds = OnA; });
+        _desk.Pass(10000);
+        foreach (var w in windows) w.AnswersAfter = 1000;
+        _desk.Longest = 0;
+        Change([A, B]);
+        _desk.Pass(10000);
+        Assert.InRange(_desk.Longest, 0, 200);
+        _desk.Longest = 0;
+        Events(); // the ones still owed their place are asked again
+        Assert.InRange(_desk.Longest, 1, 200);
+        Assert.All(windows, w => Assert.Equal(0, w.Touches));
+
+        foreach (var w in windows) w.AnswersAfter = 0;
+        Events();
+        Assert.All(windows, w => Assert.Equal(OnB, w.Bounds));
+    }
+
+    [Fact]
+    public void AWindowThatNeedsNoMoveIsNotAskedWhetherItAnswers()
+    {
+        var w = _desk.Add(1, OnB);
+        Start(A, B);
+        w.AnswersAfter = 1000;
+        _desk.Longest = 0;
+        Change([A, B]);
+        _desk.Pass(10000);
+        Assert.Equal(0, _desk.Longest);
+    }
+
     [Fact]
     public void ClosedWindowsAreDroppedFromEverySetup()
     {
@@ -592,6 +627,8 @@ public sealed class DisplaySetupTests : IDisposable
             internal Int32Rect Bounds, Normal;
             internal bool Max, Min, OntoMaximized;
             internal int Touches;
+            /// <summary>How long the program takes to answer what is sent to it.</summary>
+            internal int AnswersAfter;
         }
 
         internal readonly Dictionary<nint, Window> All = [];
@@ -617,11 +654,17 @@ public sealed class DisplaySetupTests : IDisposable
 
         public WindowId? Identify(nint window) => All.TryGetValue(window, out var w) ? new(window, w.Started) : null;
 
-        public WindowTraits Traits(nint window)
+        /// <summary>As the real call: it waits for the answer, and a program that gives none in time counts as hung.</summary>
+        public WindowTraits Traits(nint window, int ping)
         {
             var w = All[window];
-            return w.Traits | (w.Max && !w.Min ? WindowTraits.Maximized : 0) | (w.Min ? WindowTraits.Minimized : 0);
+            var traits = w.Traits | (w.Max && !w.Min ? WindowTraits.Maximized : 0) | (w.Min ? WindowTraits.Minimized : 0);
+            if (ping == 0) return traits;
+            Now += Math.Min(ping, w.AnswersAfter);
+            return w.AnswersAfter > ping ? traits | WindowTraits.Hung : traits;
         }
+
+        public WindowTraits Traits(nint window) => Traits(window, 200);
 
         public (Int32Rect Bounds, Int32Rect Frame)? Rects(nint window) => (All[window].Bounds, All[window].Bounds);
 
@@ -677,6 +720,8 @@ public sealed class DisplaySetupTests : IDisposable
         }
 
         internal int Waiting => _timers.Count;
+        /// <summary>The longest one callback has held the interface thread.</summary>
+        internal long Longest;
 
         internal IDisposable Later(TimeSpan time, Action then)
         {
@@ -691,7 +736,9 @@ public sealed class DisplaySetupTests : IDisposable
             if (next is null) return false;
             _timers.Remove(next);
             Now = Math.Max(Now, next.Due);
+            var before = Now;
             next.Then();
+            Longest = Math.Max(Longest, Now - before);
             return true;
         }
 
