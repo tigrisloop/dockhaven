@@ -803,7 +803,8 @@ public sealed class NativeLooksTests
             using var ready = new ManualResetEventSlim();
             _thread = new Thread(() =>
             {
-                const int style = 0x10CF0000 /* overlapped, visible */, extended = 0x08000080 /* no activate, tool window */;
+                const int style = 0x10CF0000 /* overlapped, visible */;
+                const int extended = 0x08000080 /* no activate, tool window */;
                 using var source = wpf ? new HwndSource(new HwndSourceParameters("look test")
                 {
                     WindowClassStyle = classStyle, WindowStyle = style, ExtendedWindowStyle = extended,
@@ -837,11 +838,30 @@ public sealed class NativeLooksTests
 
         /// <summary>The program answers, and then stops inside the change of its style until <paramref name="release"/>.</summary>
         internal void StallOnStyleChange(ManualResetEventSlim release) => _dispatcher.Invoke(() =>
-            HwndSource.FromHwnd(Handle)!.AddHook((nint window, int message, nint w, nint l, ref bool handled) =>
+        {
+            if (HwndSource.FromHwnd(Handle) is { } source)
             {
-                if (message == 0x7C /* WM_STYLECHANGING */) release.Wait(5000);
-                return 0;
-            }));
+                source.AddHook((nint window, int message, nint w, nint l, ref bool handled) =>
+                {
+                    if (message == 0x7C /* WM_STYLECHANGING */) release.Wait(5000);
+                    return 0;
+                });
+                return;
+            }
+            // A plain window: one that can be layered from outside, which a WPF window undoes.
+            nint before = 0;
+            _stall = (window, message, w, l) =>
+            {
+                if (message == 0x7C) release.Wait(5000);
+                return CallWindowProc(before, window, message, w, l);
+            };
+            before = SetWindowLongPtr(Handle, -4 /* GWLP_WNDPROC */, Marshal.GetFunctionPointerForDelegate(_stall));
+        });
+
+        private delegate nint WindowProc(nint window, int message, nint w, nint l);
+        private WindowProc? _stall;
+        [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] private static extern nint SetWindowLongPtr(nint window, int index, nint value);
+        [DllImport("user32.dll", EntryPoint = "CallWindowProcW")] private static extern nint CallWindowProc(nint before, nint window, int message, nint w, nint l);
 
         /// <summary>Waits until the window has taken what was posted to it.</summary>
         internal void Settle() => _dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
@@ -956,6 +976,35 @@ public sealed class NativeLooksTests
 
             Assert.True(looks.Topmost(window.Handle));
             Assert.Equal([line], File.ReadAllLines(journal));
+        }
+        finally { Directory.Delete(folder, true); }
+    }
+
+    [Fact]
+    public void RecoveryIsNotHeldByAProgramThatStallsInTheStyleChange()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "dh-looks-recovery-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        using var release = new ManualResetEventSlim();
+        try
+        {
+            using var window = new OwnThreadWindow();
+            var looks = new NativeLooks();
+            Assert.True(looks.SetAlpha(window.Handle, 90));
+            var journal = Path.Combine(folder, WindowOpacity.JournalName);
+            var line = $"{window.Handle} {looks.Identify(window.Handle)!.Value.Started} 1";
+            File.WriteAllLines(journal, [line]);
+            var recovery = Recovery(folder);
+            window.StallOnStyleChange(release);
+            try
+            {
+                var watch = Stopwatch.StartNew();
+                recovery.Invoke(null, [journal]);
+                Assert.InRange(watch.ElapsedMilliseconds, 0, 2000);
+                Assert.Equal([line], File.ReadAllLines(journal));
+            }
+            finally { release.Set(); }
+            window.Settle();
         }
         finally { Directory.Delete(folder, true); }
     }

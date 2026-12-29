@@ -212,10 +212,15 @@ internal static class Recovery
             var style = GetWindowLong(window, -20);
             if ((style & 0x80000) != 0)
             {
-                SetLayeredWindowAttributes(window, 0, 255, 2);
-                SetWindowLong(window, -20, style & ~0x80000);
-                RedrawWindow(window, IntPtr.Zero, IntPtr.Zero, 0x485); // invalidate, erase, frame, all children
-                if ((GetWindowLong(window, -20) & 0x80000) != 0) return false;
+                // The style write waits for the program, which can stall inside it: it is made on a thread of its own.
+                var write = new Thread(delegate()
+                {
+                    SetLayeredWindowAttributes(window, 0, 255, 2);
+                    SetWindowLong(window, -20, style & ~0x80000);
+                    RedrawWindow(window, IntPtr.Zero, IntPtr.Zero, 0x485); // invalidate, erase, frame, all children
+                }) { IsBackground = true };
+                write.Start();
+                if (!write.Join(200) || (GetWindowLong(window, -20) & 0x80000) != 0) return false;
             }
         }
         if ((changed & 2) == 0) return true;
@@ -395,6 +400,9 @@ internal static class Recovery
             || !Answers(window)) return false;
         var maximized = v[4] == 1;
         var minimized = IsIconic(window);
+        Box was;
+        var before = new Placement { Length = Marshal.SizeOf(typeof(Placement)) };
+        if (!GetWindowRect(window, out was) || !GetWindowPlacement(window, ref before)) return false;
         if (MaximizedSinceTiled(window, v)) maximized = true;
         else if (v.Length == 21 && ChangedSince(window, v, minimized)) return true;
         if (maximized || minimized || IsZoomed(window))
@@ -407,15 +415,49 @@ internal static class Recovery
                 Left = left - offset[0], Top = top - offset[1], Right = right - offset[0], Bottom = bottom - offset[1]
             };
             if (!SetWindowPlacement(window, ref place)) return false;
-            if (maximized || minimized) return true;
+            if (minimized) return Shown(delegate
+            {
+                var now = new Placement { Length = Marshal.SizeOf(typeof(Placement)) };
+                return GetWindowPlacement(window, ref now) && (!maximized || (now.Flags & 2) != 0)
+                    && Went(RestoreRectangle(now), RestoreRectangle(place), RestoreRectangle(before));
+            });
+            if (maximized) return Shown(delegate { return IsZoomed(window); });
         }
         int x = (int)v[5], y = (int)v[6], width = (int)v[7], height = (int)v[8];
         OnADisplay(ref x, ref y, ref width, ref height);
         // Posted to the window (0x4000), so nothing waits for its program. Twice: a window that crosses to a display with another
         // scale resizes itself on the way.
-        return SetWindowPos(window, IntPtr.Zero, x, y, width, height, 0x4014)
-            && SetWindowPos(window, IntPtr.Zero, x, y, width, height, 0x4014);
+        if (!SetWindowPos(window, IntPtr.Zero, x, y, width, height, 0x4014)
+            || !SetWindowPos(window, IntPtr.Zero, x, y, width, height, 0x4014)) return false;
+        return Shown(delegate
+        {
+            Box now;
+            return GetWindowRect(window, out now)
+                && Went(now, new Box { Left = x, Top = y, Right = x + width, Bottom = y + height }, was);
+        });
     }
+
+    // Queued is not done: a program may reject it. Only the window shows it, so it is looked at for a short time; else the line stays.
+    static bool Shown(Func<bool> done)
+    {
+        var watch = Stopwatch.StartNew();
+        while (!done())
+        {
+            if (watch.ElapsedMilliseconds >= 200) return false;
+            Thread.Sleep(10);
+        }
+        return true;
+    }
+
+    // The place asked for, or one the program chose instead of where it was. The same rule as the dock's (WindowMover.SeenBack).
+    static bool Went(Box now, Box asked, Box was) { return Same(now, asked) || !Same(now, was); }
+
+    static bool Same(Box a, Box b)
+    {
+        return Near(new long[] { b.Left, b.Top, (long)b.Right - b.Left, (long)b.Bottom - b.Top }, 0, a.Left, a.Top, a.Right, a.Bottom);
+    }
+
+    static Box RestoreRectangle(Placement p) { return new Box { Left = p.Left, Top = p.Top, Right = p.Right, Bottom = p.Bottom }; }
 
     static Func<IntPtr, long> StartOf = Started; // a test puts its own here
     static long Started(IntPtr window)

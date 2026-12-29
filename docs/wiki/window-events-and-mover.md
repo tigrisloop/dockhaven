@@ -44,12 +44,18 @@ the program answered after it. A `SlideBack` move is not asked and not waited fo
 reported `Moved`, and a maximized window is `Skipped`. Putting many windows back stops after 1.5 seconds; the rest stays in the journal.
 While the Windows session ends the exit path puts nothing back: the next start does it (the wallpaper click below is the exception).
 
+**Queued is not back.** A put back is only posted, and a program may reject it. The mover reads the window once, without waiting
+(`SeenBack`): it must show the place asked for, or at least have left where it was. Else the entry stays, with where the window was as
+the place it was left, so that a later call asks again only if it is still there. `ForgetLeft` passes such an entry over. So an entry
+often outlives an exit although its window arrives; the next start finds the window gone from there and drops the line. Recovery looks
+for 200 ms and else keeps the line. `Has` stays true in the meantime.
+
 **Journal** (`window-places.txt` in the data folder). The old place is written before the first move; no write, no move.
 Moves with `User` or `SlideBack` write none: there is nothing to put back. After the move
 the line also gets where the window was left, also when the program settled on a size of its own; not when the move was not seen and the
 program does not answer. All places are screen pixels, the restore rectangle too. `PutBack(source)` when a feature is switched off, `PutBackOnExit`, `RecoverAfterCrash` at
 start, and `RestoreWindows` in Dockhaven Recovery. A window that is hidden, full screen, elevated or hung stays in the journal for
-later. What moves with `MoveSource.User` is forgotten, not put back, and a window that is no longer where the mover left it, or is
+later. What moves with `MoveSource.User` is forgotten, not put back, also when the window is at that place already, and a window that is no longer where the mover left it, or is
 maximized now, stays where it is. A saved place that no display shows goes to the middle of the primary one. The window that had the
 focus gets it back (maximizing a window takes it).
 
@@ -80,6 +86,8 @@ are aside.
 
 - Windows go aside with `MoveSource.Reveal` and are held, so no automatic feature drags one back. A window command (User) still moves
   one, and it then stays there.
+- After a way back `DesktopReveal` looks three times, 300 ms apart, for windows that have not shown they are back, asking again each
+  time. What still has not gets its strip again (not once the switch is off).
 - A maximized window is restored to stand aside and maximized again on the way back. A window another feature had moved goes back to
   where the click found it, not to the place before that feature: `PutBack(source, before)`.
 - The desktop is asked at the press, not at the release: a click on a menu item or a close button uncovers it in between.

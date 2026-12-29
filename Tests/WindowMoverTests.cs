@@ -37,6 +37,8 @@ public sealed class WindowMoverTests : IDisposable
             internal int TakesMilliseconds;
             /// <summary>A put back is only posted: the window shows it at <see cref="Arrive"/>.</summary>
             internal bool Later;
+            /// <summary>A put back is queued and the program then rejects it: the call says yes and nothing happens.</summary>
+            internal bool Ignores;
             private Int32Rect? _posted;
             internal void Post(Int32Rect bounds) => _posted = bounds;
             internal void Arrive() => Bounds = _posted!.Value;
@@ -104,6 +106,8 @@ public sealed class WindowMoverTests : IDisposable
             var w = All[window];
             Now += w.TakesMilliseconds;
             if (w.Refuses) return false;
+            if (w.Ignores) return true;
+            if (w.Traits.HasFlag(WindowTraits.Minimized)) w.Normal = place.Normal; // it stays minimized and returns there
             w.PutBackOntoMaximized |= place.Maximized && w.Traits.HasFlag(WindowTraits.Maximized);
             if (place.Maximized && w.Traits.HasFlag(WindowTraits.Maximized))
             {
@@ -595,6 +599,126 @@ public sealed class WindowMoverTests : IDisposable
         _windows[1].Refuses = false;
         mover.PutBackAll();
         Assert.Equal(Start, _windows[1].Bounds);
+        Assert.False(File.Exists(Journal));
+    }
+
+    // ---- A put back is only queued (release review findings 2 and 6) ----
+
+    [Theory]
+    [InlineData("off")]
+    [InlineData("exit")]
+    [InlineData("crash")]
+    public void AReturnTheProgramRejectsKeepsItsLine(string way)
+    {
+        var mover = Mover();
+        mover.Move(1, Right, MoveSource.Tiling);
+        _windows[1].Ignores = true;
+
+        if (way == "off") mover.PutBack(MoveSource.Tiling);
+        else if (way == "exit") mover.PutBackAll();
+        else Mover().RecoverAfterCrash();
+
+        Assert.Equal(Right, _windows[1].Bounds);
+        Assert.Single(File.ReadAllLines(Journal));
+        _windows[1].Ignores = false;
+        Mover().RecoverAfterCrash(); // the next start
+        Assert.Equal(Start, _windows[1].Bounds);
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Theory]
+    [InlineData(nameof(WindowTraits.Maximized))]
+    [InlineData(nameof(WindowTraits.Minimized))]
+    public void ARejectedReturnOfAMaximizedOrMinimizedWindowKeepsItsLine(string state)
+    {
+        var mover = Mover();
+        if (state == nameof(WindowTraits.Maximized)) _windows[1].Traits = WindowTraits.Maximized;
+        mover.Move(1, Right, MoveSource.Tiling);
+        if (state == nameof(WindowTraits.Minimized))
+            (_windows[1].Traits, _windows[1].Normal, _windows[1].Bounds) = (WindowTraits.Minimized, Right, new(-32000, -32000, 160, 28));
+        _windows[1].Ignores = true;
+
+        mover.PutBack(MoveSource.Tiling);
+        Assert.Single(File.ReadAllLines(Journal));
+
+        _windows[1].Ignores = false;
+        mover.PutBack(MoveSource.Tiling);
+        Assert.False(File.Exists(Journal));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AReturnTheProgramTakesLaterIsNotAskedAgain(bool nextStart)
+    {
+        var mover = Mover();
+        mover.Move(1, Right, MoveSource.Tiling);
+        mover.ForgetLeft(MoveSource.Tiling); // where it was left is not known
+        _windows[1].Later = true;
+        mover.PutBack(MoveSource.Tiling);
+        Assert.Single(File.ReadAllLines(Journal));
+        _windows[1].Arrive();
+        _windows[1].Later = false;
+        _windows[1].Bounds = Theirs; // and the person moves it then
+
+        if (nextStart) Mover().RecoverAfterCrash();
+        else mover.PutBackAll();
+
+        Assert.Equal(Theirs, _windows[1].Bounds);
+        Assert.False(File.Exists(Journal));
+    }
+
+    /// <summary>Also with a move before it: the source that lends the window keeps it until it is back.</summary>
+    [Fact]
+    public void AReturnToTheFeatureBeforeKeepsTheWindowUntilItIsThere()
+    {
+        var mover = Mover();
+        mover.Move(1, Right, MoveSource.Tiling);
+        var before = new Dictionary<nint, WindowPlace> { [1] = _windows.Place(1)! };
+        mover.Move(1, Left, MoveSource.Reveal);
+        _windows[1].Ignores = true;
+
+        mover.PutBack(MoveSource.Reveal, before);
+        Assert.True(mover.Has(1, MoveSource.Reveal));
+
+        _windows[1].Ignores = false;
+        mover.PutBack(MoveSource.Reveal, before);
+        Assert.False(mover.Has(1, MoveSource.Reveal));
+        Assert.Equal(Right, _windows[1].Bounds);
+        mover.PutBack(MoveSource.Tiling);
+        Assert.Equal(Start, _windows[1].Bounds);
+    }
+
+    /// <summary>Finding 4: after the wallpaper click the feature before owns the window again, also for a display change.</summary>
+    [Fact]
+    public void AMoveByHandAfterARevealSurvivesADisplayChange()
+    {
+        var mover = Mover();
+        mover.Move(1, Right, MoveSource.StartPosition);
+        var before = new Dictionary<nint, WindowPlace> { [1] = _windows.Place(1)! };
+        mover.Move(1, Left, MoveSource.Reveal);
+        mover.PutBack(MoveSource.Reveal, before);
+        _windows[1].Bounds = Theirs;
+
+        mover.ForgetLeft(MoveSource.Reveal);
+        mover.PutBack(MoveSource.StartPosition);
+        mover.PutBackAll();
+
+        Assert.Equal(Theirs, _windows[1].Bounds);
+    }
+
+    /// <summary>Finding 6.</summary>
+    [Fact]
+    public void AWindowCommandForThePlaceTheWindowHasEndsTheRulesClaim()
+    {
+        var mover = Mover();
+        mover.Move(1, Right, MoveSource.StartPosition);
+
+        Assert.Equal(MoveResult.Moved, mover.Move(1, Right, MoveSource.User));
+        mover.PutBack(MoveSource.StartPosition);
+        mover.PutBackAll();
+
+        Assert.Equal(Right, _windows[1].Bounds);
         Assert.False(File.Exists(Journal));
     }
 

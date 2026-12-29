@@ -163,7 +163,38 @@ public sealed class DesktopRevealTests : IDisposable
         _windows[2].Bounds = Second;
         _desk.All.AddRange([1, 2]);
         _mover = new(_windows, Journal, () => _windows.Now);
-        _reveal = new(_mover, _windows, _desk, _pictures, () => true);
+        _reveal = new(_mover, _windows, _desk, _pictures, () => true, Later);
+    }
+
+    /// <summary>The later looks, run by hand: no test waits.</summary>
+    private readonly List<Waiting> _looks = [];
+    private IDisposable Later(TimeSpan time, Action then)
+    {
+        var look = new Waiting(then);
+        _looks.Add(look);
+        return look;
+    }
+
+    private sealed class Waiting(Action then) : IDisposable
+    {
+        private bool _done;
+        public void Dispose() => _done = true;
+        internal bool Run()
+        {
+            if (_done) return false;
+            _done = true;
+            then();
+            return true;
+        }
+    }
+
+    /// <summary>Runs what waits, and what that puts off again, and counts it.</summary>
+    private int Look()
+    {
+        var ran = 0;
+        for (var at = 0; at < _looks.Count && at < 50; at++)
+            if (_looks[at].Run()) ran++;
+        return ran;
     }
 
     public void Dispose() => Directory.Delete(_folder, true);
@@ -205,7 +236,11 @@ public sealed class DesktopRevealTests : IDisposable
         }
 
         public void Strips(IReadOnlyList<RevealSlide> slides, Action<nint> clicked) => (StripsShown, Clicked) = ([.. slides], clicked);
-        public void Drop(nint window) => Dropped.Add(window);
+        public void Drop(nint window)
+        {
+            Dropped.Add(window);
+            StripsShown.RemoveAll(strip => strip.Window == window);
+        }
         public void Clear() { StripsShown = []; _running = null; }
     }
 
@@ -371,9 +406,83 @@ public sealed class DesktopRevealTests : IDisposable
         Assert.Equal(new Int32Rect(-936, 0, 960, 1040), _windows[1].Bounds); // still aside: only posted
         _windows[1].Arrive();
         Assert.Equal(tiled, _windows[1].Bounds);
+        Look();
         _windows[1].Later = false;
         _mover.PutBack(MoveSource.Tiling);
         Assert.Equal(First, _windows[1].Bounds);
+    }
+
+    /// <summary>Release review finding 2: a queued return is not a return.</summary>
+    [Fact]
+    public void A_window_that_rejects_the_return_keeps_its_line_and_gets_its_strip_again()
+    {
+        _reveal.Toggle();
+        _windows[1].Ignores = true;
+        _reveal.Toggle();
+        Assert.Empty(_pictures.StripsShown); // not before it has had its time
+        Assert.InRange(Look(), 2, 5);        // a few tries, then no more
+
+        Assert.Equal([new RevealSlide(1, FirstAside, new(0, 100, 24, 600))], _pictures.StripsShown);
+        Assert.Single(File.ReadAllLines(Journal));
+        Assert.Equal(1, _desk.Watching);
+
+        _windows[1].Ignores = false;
+        _pictures.Clicked(1);
+        Assert.Equal(First, _windows[1].Bounds);
+        Assert.Empty(_pictures.StripsShown);
+        Assert.False(File.Exists(Journal));
+        Assert.Equal(0, _desk.Watching);
+        Look();
+        Assert.Empty(_pictures.StripsShown);
+    }
+
+    [Fact]
+    public void A_window_that_is_only_late_gets_no_strip()
+    {
+        _reveal.Toggle();
+        _windows[1].Later = true;
+        _reveal.Toggle();
+        _windows[1].Arrive();
+        _windows[1].Later = false;
+
+        Assert.Equal(1, Look());
+
+        Assert.Empty(_pictures.StripsShown);
+        Assert.False(File.Exists(Journal));
+        Assert.Equal(0, _desk.Watching);
+    }
+
+    [Fact]
+    public void A_display_change_before_the_look_leaves_what_the_person_has_moved_since()
+    {
+        _reveal.Toggle();
+        _windows[1].Later = true;
+        _reveal.Toggle();
+        _windows[1].Arrive();
+        _windows[1].Later = false;
+        var theirs = new Int32Rect(300, 200, 700, 500);
+        _windows[1].Bounds = theirs;
+
+        _reveal.DisplaysChanged();
+        _mover.PutBackAll();
+
+        Assert.Equal(theirs, _windows[1].Bounds);
+    }
+
+    [Fact]
+    public void Switched_off_a_late_window_is_still_seen_back_and_a_rejecting_one_keeps_its_line_without_a_strip()
+    {
+        _reveal.Toggle();
+        _windows[1].Later = true;
+        _windows[2].Ignores = true;
+        _reveal.Off();
+        _windows[1].Arrive();
+        _windows[1].Later = false;
+
+        Look();
+
+        Assert.Empty(_pictures.StripsShown);
+        Assert.Equal("2 ", Assert.Single(File.ReadAllLines(Journal))[..2]);
     }
 
     [Fact]

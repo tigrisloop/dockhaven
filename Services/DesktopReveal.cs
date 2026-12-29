@@ -66,17 +66,24 @@ internal sealed class DesktopClicks(int dragX, int dragY, Action<Action> post, A
 }
 
 /// <summary>Click the wallpaper to show the desktop: every window slides to a screen edge and leaves a strip.</summary>
-internal sealed class DesktopReveal(WindowMover mover, IWindowSystem windows, IRevealDesk desk, IRevealPictures pictures, Func<bool> animate)
+internal sealed class DesktopReveal(WindowMover mover, IWindowSystem windows, IRevealDesk desk, IRevealPictures pictures, Func<bool> animate,
+    Func<TimeSpan, Action, IDisposable>? later = null)
 {
     /// <summary>A window in one of these states stays where it is.</summary>
     private const WindowTraits Stays = WindowTraits.Hidden | WindowTraits.Cloaked | WindowTraits.Minimized | WindowTraits.FullScreen
         | WindowTraits.Elevated | WindowTraits.Hung | WindowTraits.Parked | WindowTraits.Dragged | WindowTraits.Own;
 
+    /// <summary>A way back is only asked of a program: how often, and how far apart, it is looked whether it has happened.</summary>
+    private const int Looks = 3;
+    private static readonly TimeSpan Between = TimeSpan.FromMilliseconds(300);
+
     /// <summary>The windows that still have to come back, as the click found them.</summary>
     private readonly Dictionary<nint, WindowPlace> _places = [];
+    /// <summary>How each window went aside, for a strip over one that does not come back.</summary>
+    private readonly Dictionary<nint, RevealSlide> _slid = [];
     private nint[] _order = [];
-    private IDisposable? _watch;
-    private bool _returning, _moving;
+    private IDisposable? _watch, _look;
+    private bool _returning, _moving, _off;
 
     internal bool Aside { get; private set; }
 
@@ -118,6 +125,7 @@ internal sealed class DesktopReveal(WindowMover mover, IWindowSystem windows, IR
         pictures.Slide(slides, animate, static () => { }, () =>
         {
             PutBack();
+            LookLater(Looks);
             _returning = false;
             desk.Restack(front == 0 ? [.. _order.Where(Open)] : [front, .. _order.Where(window => window != front && Open(window))]);
         });
@@ -144,15 +152,17 @@ internal sealed class DesktopReveal(WindowMover mover, IWindowSystem windows, IR
     /// <summary>The feature is switched off.</summary>
     internal void Off()
     {
+        _off = true; // no strip from now on
         BringBack(animate: false);
         pictures.Finish();
-        _places.Clear(); // what could not be moved now stays in the mover's journal, for exit or the next start
         Stop();
+        LookLater(Looks); // what does not come back stays in the mover's journal, for exit or the next start
     }
 
     /// <summary>Lets go of the pictures and stops listening. Moves nothing: on exit the mover puts its windows back.</summary>
     internal void Stop()
     {
+        _look?.Dispose();
         pictures.Clear();
         _watch?.Dispose();
         _watch = null;
@@ -179,6 +189,7 @@ internal sealed class DesktopReveal(WindowMover mover, IWindowSystem windows, IR
         }
         if (slides.Count == 0) return;
 
+        foreach (var slide in slides) _slid[slide.Window] = slide;
         _order = [.. order];
         Aside = true;
         _watch ??= desk.Watch(this);
@@ -219,7 +230,31 @@ internal sealed class DesktopReveal(WindowMover mover, IWindowSystem windows, IR
     /// <summary>Windows that could not come back last time (hidden, hung, being dragged) are tried again.</summary>
     private void Retry()
     {
-        if (!Aside && !_returning && _places.Count > 0) PutBack();
+        if (Aside || _returning || _places.Count == 0) return;
+        PutBack();
+        LookLater(Looks);
+    }
+
+    /// <summary>
+    /// Looks again at what has not shown that it is back. A window that still has not after the last look gets its strip again:
+    /// a click on it asks once more.
+    /// </summary>
+    private void LookLater(int looks)
+    {
+        _look?.Dispose();
+        _look = _places.Count == 0 ? null : (later ?? WindowSlideBack.OnceAfter)(Between, () =>
+        {
+            if (Aside || _returning) return;
+            PutBack();
+            if (looks > 1) LookLater(looks - 1);
+            else if (!_off && _places.Count > 0)
+            {
+                pictures.Clear();
+                ShowStrips([.. _slid.Values.Where(slide => _places.ContainsKey(slide.Window)
+                    && (windows.Traits(slide.Window) & (WindowTraits.Hidden | WindowTraits.Cloaked | WindowTraits.Minimized)) == 0)],
+                    desk.Screens());
+            }
+        });
     }
 
     private void PutBack()
@@ -231,8 +266,13 @@ internal sealed class DesktopReveal(WindowMover mover, IWindowSystem windows, IR
             mover.PutBack(MoveSource.Reveal, _places);
         }
         finally { _moving = false; }
-        foreach (var window in _places.Keys.Where(window => !mover.Has(window, MoveSource.Reveal)).ToArray()) _places.Remove(window);
+        foreach (var window in _places.Keys.Where(window => !mover.Has(window, MoveSource.Reveal)).ToArray())
+        {
+            _places.Remove(window);
+            pictures.Drop(window);
+        }
         if (_places.Count > 0) return;
+        _slid.Clear();
         _watch?.Dispose();
         _watch = null;
     }
