@@ -86,6 +86,25 @@ public sealed class MarsShortcutTests
         Assert.Equal(5, pressed.Count);
     }
 
+
+    /// <summary>A key of the box is only taken while the box is open: until then another shortcut with the same keys has them.</summary>
+    [Fact]
+    public void AKeyOfAClosedBoxTakesNothingAway()
+    {
+        var keys = new Keys { Settings = ShortcutActions.Assign(On, "marscopy", ShortcutActions.ById("mars")!.Default!.Value) };
+        using var host = keys.Host();
+        string Holder() => host.ActionOf(Assert.Single(keys.Held, pair => pair.Value.ToString() == "Ctrl+Alt+Space").Key)!.Id;
+        Assert.Equal("mars", Holder());
+        Assert.Equal("Ctrl+Alt+Space", Active(keys.Settings, "mars"));
+
+        Action<string> box = _ => { };
+        host.OpenBox(box);
+        Assert.Equal("marscopy", Holder());
+
+        host.CloseBox(box);
+        Assert.Equal("mars", Holder());
+        Assert.Empty(keys.Told);
+    }
     [Fact]
     public void AnOlderBoxClosingDoesNotTakeTheKeysFromTheNewOne()
     {

@@ -284,7 +284,7 @@ internal sealed class LocalWhisper
             timer.Cancel();
             if (quiet.IsCancellationRequested) return ("", null);
             if (error is not null) return ("", error);
-            if (!File.Exists(recording)) return ("", "MarsVoiceNothing"); // stopped before the microphone was open
+            if (new FileInfo(recording) is not { Exists: true, Length: > 0 }) return ("", "MarsVoiceNothing"); // stopped before the microphone was on
 
             state("MarsWriting");
             var start = new ProcessStartInfo(Cli)
@@ -358,14 +358,16 @@ internal sealed class LocalWhisper
         try
         {
             using var capture = new MediaCapture();
-            await capture.InitializeAsync(new MediaCaptureInitializationSettings { StreamingCaptureMode = StreamingCaptureMode.Audio });
-            if (end.IsCompleted) return null; // closed while the microphone was opening
-            var folder = await StorageFolder.GetFolderFromPathAsync(Path.GetDirectoryName(path));
-            var file = await folder.CreateFileAsync(Path.GetFileName(path), CreationCollisionOption.ReplaceExisting);
-            await capture.StartRecordToStorageFileAsync(Profile(), file);
-            listening();
-            await end;
-            await capture.StopRecordAsync();
+            await CaptureAsync(
+                () => capture.InitializeAsync(new MediaCaptureInitializationSettings { StreamingCaptureMode = StreamingCaptureMode.Audio }).AsTask(),
+                async () =>
+                {
+                    var folder = await StorageFolder.GetFolderFromPathAsync(Path.GetDirectoryName(path));
+                    return await folder.CreateFileAsync(Path.GetFileName(path), CreationCollisionOption.ReplaceExisting);
+                },
+                file => capture.StartRecordToStorageFileAsync(Profile(), file).AsTask(),
+                () => capture.StopRecordAsync().AsTask(),
+                end, listening);
             return null;
         }
         catch (UnauthorizedAccessException) { return "MarsMicDenied"; }
@@ -374,6 +376,19 @@ internal sealed class LocalWhisper
             AppLog.Write("Local Whisper microphone: " + ex.GetType().Name);
             return "MarsVoiceFailed";
         }
+    }
+
+    /// <summary>The order of one recording: the microphone, the file, the sound until <paramref name="end"/>.</summary>
+    internal static async Task CaptureAsync<TFile>(Func<Task> open, Func<Task<TFile>> make, Func<TFile, Task> start, Func<Task> stop, Task end, Action listening)
+    {
+        await open();
+        if (end.IsCompleted) return; // closed while the microphone was opening
+        var file = await make();
+        if (end.IsCompleted) return; // closed or locked while the file was made
+        await start(file);
+        listening();
+        await end;
+        await stop();
     }
 
     /// <summary>

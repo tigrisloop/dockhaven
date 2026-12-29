@@ -253,8 +253,13 @@ internal sealed class FilePreviewWindow : Window
                 return;
             }
 
-            var result = await Task.Run(() => Read(file, token), token);
+            var result = await Task.Run(() => Read(file, clicked, token), token);
             token.ThrowIfCancellationRequested();
+            if (ReferenceEquals(result, Elsewhere))
+            {
+                AskFirst();
+                return;
+            }
             FrameworkElement? content = result switch
             {
                 BitmapSource picture => PicturePreview(picture),
@@ -282,11 +287,17 @@ internal sealed class FilePreviewWindow : Window
         }
     }
 
-    private static async Task<object?> Read(PreviewFile file, CancellationToken token)
+    /// <summary>What <see cref="Read"/> gives when the opened file is elsewhere and nothing of it was read.</summary>
+    internal static readonly object Elsewhere = new();
+
+    internal static async Task<object?> Read(PreviewFile file, bool clicked, CancellationToken token)
     {
         if (file.Kind is not (FileKind.Text or FileKind.Image or FileKind.Pdf)) return null;
 
         await using var stream = Open(file.Path);
+        // The path was judged before it was opened, and a link in it can have been changed since. What is read is this stream,
+        // so this is what is judged; nothing of it is read before.
+        if (!clicked && LeadsElsewhere(stream)) return Elsewhere;
         if (file.Kind == FileKind.Text)
         {
             using var reader = new StreamReader(stream);
@@ -308,6 +319,22 @@ internal sealed class FilePreviewWindow : Window
         bytes.Position = 0;
         return file.Kind == FileKind.Pdf ? await FirstPage(bytes, token) : Bitmap(bytes);
     }
+
+    /// <summary>True when the open file is on a share or a mapped drive, is online only, or Windows cannot say where it is.</summary>
+    private static bool LeadsElsewhere(FileStream file)
+    {
+        if ((File.GetAttributes(file.SafeFileHandle) & OnlineOnly) != 0) return true;
+        var path = new char[32_768];
+        var length = GetFinalPathNameByHandle(file.SafeFileHandle, path, path.Length, 0 /* normalized, with a drive letter */);
+        return length <= 0 || length >= path.Length || !IsOnADrive(new string(path, 0, length));
+    }
+
+    /// <summary>Windows names an open file on a disk of this PC "\\?\C:\..."; a share, also a mapped one, "\\?\UNC\...".</summary>
+    internal static bool IsOnADrive(string finalPath) =>
+        finalPath.Length > 6 && finalPath.StartsWith(@"\\?\", StringComparison.Ordinal) && finalPath[5] == ':';
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, EntryPoint = "GetFinalPathNameByHandleW")]
+    private static extern int GetFinalPathNameByHandle(Microsoft.Win32.SafeHandles.SafeFileHandle file, [System.Runtime.InteropServices.Out] char[] path, int size, int flags);
 
     private static FileStream Open(string path) =>
         new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 4096, useAsync: true);

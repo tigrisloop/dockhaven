@@ -10,13 +10,14 @@ public class McpServerTests
     {
         public List<string> Ran { get; } = [];
         public List<string> Asked { get; } = [];
+        public Action? WhileAsking { get; init; }
         public Task<string> RunAsync(string tool, JsonObject arguments, CancellationToken token)
         {
             Ran.Add(tool + ":" + arguments.ToJsonString());
             if (tool == "open_workspace" && arguments["id"]?.GetValue<string>() == "missing") throw new McpToolException("No such workspace");
             return Task.FromResult(tool == "read_notifications" ? new string('x', 100_000) : "ok " + tool);
         }
-        public Task<bool> ConfirmAsync(string tool, string description, CancellationToken token) { Asked.Add(tool); return Task.FromResult(answer); }
+        public Task<bool> ConfirmAsync(string tool, string description, CancellationToken token) { Asked.Add(tool); WhileAsking?.Invoke(); return Task.FromResult(answer); }
     }
 
     private static McpSettings On(params (string Tool, string State)[] tools) => new(true, tools.ToDictionary(t => t.Tool, t => t.State));
@@ -141,5 +142,31 @@ public class McpServerTests
         var clean = McpPermissions.Clean(new McpSettings(true, new Dictionary<string, string> { ["nope"] = "allow", ["pin_app"] = "maybe", ["read_notifications"] = "allow", ["list_workspaces"] = "ask" }));
         Assert.Equal(["list_workspaces", "read_notifications"], clean.Tools!.Keys.OrderBy(k => k));
         Assert.Equal("ask", clean.Tools["read_notifications"]);
+    }
+
+    [Theory]
+    [InlineData("{\"jsonrpc\":\"2.0\",\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}")]
+    [InlineData("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"list_pinned_apps\",\"name\":\"list_pinned_apps\"}}")]
+    [InlineData("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"search_apps\",\"arguments\":{\"query\":\"a\",\"query\":\"b\"}}}")]
+    public async Task ANameGivenTwiceGetsAnErrorReplyNotAnException(string json)
+    {
+        var backend = new FakeBackend();
+        var reply = await Call(new McpServer(backend, () => On(("list_pinned_apps", "allow"), ("search_apps", "allow"))), json);
+
+        Assert.NotNull(reply["error"]);
+        Assert.Empty(backend.Ran);
+    }
+
+    /// <summary>Switched off while the question was on the screen: a "yes" no longer runs anything.</summary>
+    [Fact]
+    public async Task AYesAfterTheToolWasSwitchedOffRunsNothing()
+    {
+        var settings = On(("open_quick_search", "ask"), ("list_pinned_apps", "allow"));
+        var backend = new FakeBackend { WhileAsking = () => settings = On(("list_pinned_apps", "allow")) };
+
+        var reply = await Call(new McpServer(backend, () => settings), ToolCall("open_quick_search"));
+
+        Assert.True(reply["result"]!["isError"]!.GetValue<bool>());
+        Assert.Empty(backend.Ran);
     }
 }

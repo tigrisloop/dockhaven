@@ -240,6 +240,41 @@ public sealed class QuickLookHostTests : IDisposable
         Assert.Equal([@"open C:\a.txt"], _log);
     }
 
+
+    /// <summary>The key is handled inside the hook, which Windows drops when it is slow: the new thread is not started there.</summary>
+    [Fact]
+    public void AfterAHungReadingTheHookStartsNoThreadItself()
+    {
+        using var stuck = new ManualResetEventSlim();
+        using var entered = new ManualResetEventSlim();
+        using var system = new FakeHooks();
+        var queued = new List<Action>();
+        var reads = 0;
+        using var host = new QuickLookHost(system.Host, () => Explorer, () => false, () => _now,
+            _ =>
+            {
+                if (Interlocked.Increment(ref reads) > 1) return null;
+                entered.Set();
+                stuck.Wait(TimeSpan.FromSeconds(30));
+                return null;
+            }, queued.Add, (_, _, _) => () => { });
+        host.Apply(new QuickLookSettings(true));
+        system.Key(Space);
+        system.Key(Space, up: true);
+        Assert.True(entered.Wait(5000));
+        var first = host.Reader!;
+
+        _now += 11_000;
+        system.Key(Space);
+        system.Key(Space, up: true);
+
+        Assert.Same(first, host.Reader);
+        foreach (var action in queued.ToArray()) action(); // the window thread gets to it
+        Assert.NotSame(first, host.Reader);
+        Settle(host);
+        Assert.Equal(2, reads);
+        stuck.Set();
+    }
     [Fact]
     public void EscInTheWindowItWasOpenedFromClosesThePreview()
     {

@@ -103,6 +103,10 @@ internal sealed class ShortcutHost : IDisposable
                 else wanted[FirstId + Index(row.Action)] = row;
             }
         }
+        // While the box is open its keys go to it, also from a shortcut that has the same ones the rest of the time.
+        var boxKeys = wanted.Values.Where(row => row.Action.BoxKey).Select(row => row.Chord).ToHashSet();
+        foreach (var (id, row) in wanted.ToArray())
+            if (!row.Action.BoxKey && boxKeys.Contains(row.Chord)) wanted.Remove(id);
         // First every release, then every registration: two rows may have swapped their keys.
         foreach (var (id, chord) in _held.ToArray())
             if (!wanted.TryGetValue(id, out var row) || row.Chord != chord) Release(id);

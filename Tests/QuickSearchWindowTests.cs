@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Dockhaven.Services;
 using Dockhaven.Widgets;
 using static Dockhaven.Tests.QuickSearchHarness;
@@ -331,6 +332,39 @@ public class QuickSearchWindowTests
         }
     }
 
+
+    /// <summary>A row shows the picture of the file's kind at once; its own icon is read off the window thread.</summary>
+    [Fact]
+    public void AFileRowDoesNotWaitForTheDiskToDrawItsIcon() => Run(window =>
+    {
+        using var disk = new ManualResetEventSlim();
+        var own = BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, new byte[4], 4);
+        own.Freeze();
+        var readers = new System.Collections.Concurrent.ConcurrentQueue<int>();
+        Set(window, "_filePicture", (Func<string, ImageSource?>)(_ =>
+        {
+            readers.Enqueue(Environment.CurrentManagedThreadId);
+            disk.Wait(TimeSpan.FromSeconds(2));
+            return own;
+        }));
+        var draw = typeof(QuickSearchWindow).GetMethod("FilePicture", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        FrameworkElement Draw(string path) => (FrameworkElement)draw.Invoke(window, [path, false])!;
+        var folder = System.IO.Path.GetTempPath();
+
+        var first = Draw(System.IO.Path.Combine(folder, "one.txt"));
+        var second = Draw(System.IO.Path.Combine(folder, "two.pdf"));
+
+        Assert.NotNull(Image(first).Source); // the kind's
+        Assert.NotSame(own, Image(first).Source);
+        disk.Set();
+        QuickSearchHarness.Pump(() => Image(first).Source == own && Image(second).Source == own);
+        Assert.DoesNotContain(Environment.CurrentManagedThreadId, readers);
+        // Read once: a row that is built again has it at once.
+        Assert.Same(own, Image(Draw(System.IO.Path.Combine(folder, "one.txt"))).Source);
+        Assert.Equal(2, readers.Count);
+
+        static Image Image(FrameworkElement drawn) => drawn as Image ?? (Image)((Decorator)drawn).Child;
+    });
     private static void PointerOver(QuickSearchWindow window, int row, Point at) =>
         typeof(QuickSearchWindow).GetMethod("PointerOver", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
             .Invoke(window, [Field<ItemsControl>(window, "_list").Items[row], at]);

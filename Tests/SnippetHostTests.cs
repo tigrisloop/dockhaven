@@ -330,6 +330,18 @@ public sealed class SnippetHostTests : IDisposable
         Assert.False(CtrlZ());
     }
 
+
+    /// <summary>A letter and its marks are one Backspace in some editors and several in others: nothing is counted then.</summary>
+    [Theory]
+    [InlineData("\u0645\u064E\u0631\u0652\u062D\u064E\u0628\u064B\u0627")] // Arabic with its vowel marks
+    [InlineData("e\u0301")]
+    [InlineData("\u0301 and on")] // joins the letter before the snippet
+    public void WithCombiningMarksCtrlZIsLeftToTheApp(string text)
+    {
+        _pc.ClipboardText = text;
+        Type("!!");
+        Assert.False(CtrlZ());
+    }
     [Fact]
     public void AKeywordInAnotherScriptExpands()
     {

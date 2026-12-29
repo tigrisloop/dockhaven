@@ -65,4 +65,13 @@ public class McpTransportTests
 
     [Fact]
     public void ThePipeIsNamedForTheUser() => Assert.StartsWith("Dockhaven-mcp-S-1-", McpTransport.PipeName);
+
+    [Fact]
+    public async Task ALineWithANameGivenTwiceDoesNotEndTheBridge()
+    {
+        using var input = new MemoryStream(System.Text.Encoding.UTF8.GetBytes("{\"id\":1,\"id\":2}\n"));
+        using var output = new MemoryStream();
+
+        Assert.Equal(1, await McpTransport.RunBridgeAsync(input, output, default, "Dockhaven-mcp-nobody-" + Guid.NewGuid().ToString("N")));
+    }
 }

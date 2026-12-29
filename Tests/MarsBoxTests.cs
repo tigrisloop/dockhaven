@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -20,7 +21,7 @@ public sealed class MarsBoxTests
         internal readonly List<string> Copied = [], Replaced = [], Opened = [];
         internal TaskCompletionSource<(string, string?)>? Later;
         internal Action<string> Piece = _ => { };
-        internal CancellationToken Token;
+        internal CancellationToken Token, ReplaceToken;
         internal (string Text, string? Error) Answer = ("The answer", null);
         internal bool Replaces = true, Opens = true;
         internal int Closed;
@@ -43,7 +44,7 @@ public sealed class MarsBoxTests
                     return Task.FromResult<(string, string?)>(Answer.Error == "MarsRefused" ? ("", Answer.Error) : Answer);
                 },
                 text => { Copied.Add(text); return true; },
-                FromScreen ? null : text => { Replaced.Add(text); return Task.FromResult(Replaces); },
+                FromScreen ? null : (text, closed) => { Replaced.Add(text); ReplaceToken = closed; return Task.FromResult(Replaces); },
                 link => { Opened.Add(link); return Task.FromResult(Opens); },
                 "Translate it.",
                 (text, token) =>
@@ -439,4 +440,46 @@ public sealed class MarsBoxTests
 
         Assert.Equal(["https://example.com/"], opened);
     }
+
+    [Fact]
+    public void ClosingTheBoxStopsAPasteThatIsOnItsWay() => Sta.Run(() =>
+    {
+        var stand = new Stand();
+        var view = stand.Sent();
+        view.Press("marsreplace");
+        Assert.True(stand.ReplaceToken.CanBeCanceled);
+
+        view.Cancel();
+
+        Assert.True(stand.ReplaceToken.IsCancellationRequested);
+    });
+
+    /// <summary>An open window keeps the provider it was opened with, so a change closes it. The window is never shown.</summary>
+    [Theory]
+    [InlineData("anthropic", "", "m1", true)]
+    [InlineData("openai", "https://other.example.com/v1", "m1", true)]
+    [InlineData("openai", "https://api.example.com/v1", "m2", true)]
+    [InlineData("", "", "", true)] // switched off
+    [InlineData("openai", "https://api.example.com/v1", "m1", false)]
+    public void AWindowOfMarsClosesWhenTheTextWouldGoElsewhere(string provider, string endpoint, string model, bool closes) => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var folder = Directory.CreateTempSubdirectory("dockhaven-mars-").FullName;
+        try
+        {
+            var opened = new MarsSettings("openai", "https://api.example.com/v1", "m1");
+            var preferences = new ApplicationPreferences(new DockSettingsStore(Path.Combine(folder, "settings.json")));
+            Assert.Null(preferences.Save(preferences.Current with { Mars = opened }));
+            var window = new Window();
+            var closed = 0;
+            window.Closed += (_, _) => closed++;
+            MarsSession.CloseWhenMoved(window, preferences, opened);
+
+            Assert.Null(preferences.Save(preferences.Current with { Mars = new MarsSettings(provider, endpoint, model, "Arabic") }));
+
+            Assert.Equal(closes ? 1 : 0, closed);
+            window.Close();
+        }
+        finally { Directory.Delete(folder, true); }
+    });
 }
