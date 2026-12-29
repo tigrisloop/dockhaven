@@ -358,6 +358,22 @@ public class NativeWindowsTests
         Assert.False(File.Exists(journal));
     });
 
+    /// <summary>Second check: the movers and the last of them. A wrong last mover of a tiled window would skip the tiling guard.</summary>
+    [Theory]
+    [InlineData("4 0")]   // the last mover is none of the movers
+    [InlineData("4 7")]   // no such mover
+    [InlineData("4 -1")]
+    [InlineData("0 2")]   // nobody moved it
+    [InlineData("132 2")] // a mover that does not exist
+    public void RecoveryRefusesARecordWhoseMoversCannotBeTrue(string movers) => RecoveryOnAWindow((windows, window, journal) =>
+    {
+        var here = windows.Rects(window)!.Value.Bounds;
+        File.WriteAllText(journal, $"{window} {windows.Identify(window)!.Value.Started} {movers} 0 -5000 -5000 640 480 -5000 -5000 640 480");
+        Recovery().Invoke(null, [journal]);
+        Assert.Equal(here, windows.Rects(window)!.Value.Bounds);
+        Assert.False(File.Exists(journal));
+    });
+
     [Fact]
     public void RecoveryDoesNotTakeAFailedLookUpForAStartTime() => RecoveryOnAWindow((windows, window, journal) =>
     {

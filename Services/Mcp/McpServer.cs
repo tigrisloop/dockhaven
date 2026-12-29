@@ -9,12 +9,16 @@ public sealed record McpTool(string Name, string Description, bool IsAction, Jso
 /// <summary>What the running Dockhaven does for a tool call. Every method returns plain text for the client; failures throw <see cref="McpToolException"/>.</summary>
 public interface IMcpBackend
 {
-    Task<string> RunAsync(string tool, JsonObject arguments, CancellationToken token);
+    /// <summary>Without <paramref name="approved"/>, a tool that is set to "ask" when its turn comes throws <see cref="McpAskFirstException"/>.</summary>
+    Task<string> RunAsync(string tool, JsonObject arguments, bool approved, CancellationToken token);
     /// <summary>Asks the user (a popup in Dockhaven) whether this call may go ahead. False on "no" and on no answer after 60 seconds.</summary>
     Task<bool> ConfirmAsync(string tool, string description, CancellationToken token);
 }
 
 public sealed class McpToolException(string message) : Exception(message);
+
+/// <summary>The call was not run: its tool wants a question now, and none was answered for it.</summary>
+public sealed class McpAskFirstException : Exception;
 
 /// <summary>
 /// The Model Context Protocol, spoken by hand over JSON-RPC 2.0 (one JSON message per line): initialize, ping, tools/list, tools/call.
@@ -108,35 +112,38 @@ public sealed class McpServer(IMcpBackend backend, Func<McpSettings> settings)
         var name = parameters?["name"]?.GetValue<string>();
         var tool = Tools.FirstOrDefault(t => t.Name == name) ?? throw new McpProtocolException(-32602, "Unknown tool");
         var arguments = parameters?["arguments"] as JsonObject ?? [];
-        var current = McpPermissions.Clean(settings());
-        switch (McpPermissions.Decide(current, tool.Name))
+        var approved = false;
+        while (true)
         {
-            case McpDecision.Off:
-                return Failed(SwitchedOff);
-            case McpDecision.Ask:
-                var ok = await backend.ConfirmAsync(tool.Name, Describe(tool, arguments), token);
-                if (!ok) return Failed("The user did not allow this.");
-                // The question can stand for a minute: the tool may have been switched off meanwhile.
-                if (McpPermissions.Decide(McpPermissions.Clean(settings()), tool.Name) == McpDecision.Off) return Failed(SwitchedOff);
-                break;
+            switch (McpPermissions.Decide(McpPermissions.Clean(settings()), tool.Name))
+            {
+                case McpDecision.Off:
+                    return Failed(SwitchedOff);
+                case McpDecision.Ask when !approved:
+                    if (!await backend.ConfirmAsync(tool.Name, Describe(tool, arguments), token)) return Failed("The user did not allow this.");
+                    approved = true;
+                    continue; // the question can stand for a minute: the tool may have been switched off meanwhile
+            }
+            // Only the arguments the tool declares are passed on, each as short plain text.
+            var clean = new JsonObject();
+            foreach (var (key, _) in tool.Schema["properties"]!.AsObject())
+            {
+                if (arguments[key] is JsonValue value && value.TryGetValue<string>(out var text) && text.Length <= 300 && !text.Any(char.IsControl)) clean[key] = text;
+                else if (tool.Schema["required"]!.AsArray().Any(r => r!.GetValue<string>() == key)) return Failed($"Missing or invalid argument: {key}");
+            }
+            try
+            {
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+                timeout.CancelAfter(TimeSpan.FromSeconds(30));
+                var text = await backend.RunAsync(tool.Name, clean, approved, timeout.Token);
+                if (text.Length > MaxResultChars) text = text[..MaxResultChars] + "\n[cut]";
+                return new JsonObject { ["content"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = text }), ["isError"] = false };
+            }
+            // Set to "ask" while the call waited for its turn: the loop asks, and runs it again.
+            catch (McpAskFirstException) when (!approved) { }
+            catch (McpToolException ex) { return Failed(ex.Message); }
+            catch (OperationCanceledException) { return Failed("Dockhaven did not answer in time."); }
         }
-        // Only the arguments the tool declares are passed on, each as short plain text.
-        var clean = new JsonObject();
-        foreach (var (key, _) in tool.Schema["properties"]!.AsObject())
-        {
-            if (arguments[key] is JsonValue value && value.TryGetValue<string>(out var text) && text.Length <= 300 && !text.Any(char.IsControl)) clean[key] = text;
-            else if (tool.Schema["required"]!.AsArray().Any(r => r!.GetValue<string>() == key)) return Failed($"Missing or invalid argument: {key}");
-        }
-        try
-        {
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
-            timeout.CancelAfter(TimeSpan.FromSeconds(30));
-            var text = await backend.RunAsync(tool.Name, clean, timeout.Token);
-            if (text.Length > MaxResultChars) text = text[..MaxResultChars] + "\n[cut]";
-            return new JsonObject { ["content"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = text }), ["isError"] = false };
-        }
-        catch (McpToolException ex) { return Failed(ex.Message); }
-        catch (OperationCanceledException) { return Failed("Dockhaven did not answer in time."); }
     }
 
     private static string Describe(McpTool tool, JsonObject arguments) =>

@@ -482,4 +482,31 @@ public sealed class MarsBoxTests
         }
         finally { Directory.Delete(folder, true); }
     });
+
+    /// <summary>Second check: what counts is the address that is used, not how the setting writes it.</summary>
+    [Theory]
+    [InlineData("openai", "", "https://api.openai.com/v1")]
+    [InlineData("openai", "https://api.openai.com/v1", "")]
+    [InlineData("anthropic", "", "https://elsewhere.example.com/v1")] // it has one address, whatever is written
+    public void WritingOutTheAddressAlreadyUsedKeepsMarsOpen(string provider, string before, string after) => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var folder = Directory.CreateTempSubdirectory("dockhaven-mars-").FullName;
+        try
+        {
+            var opened = new MarsSettings(provider, before, "m1");
+            var preferences = new ApplicationPreferences(new DockSettingsStore(Path.Combine(folder, "settings.json")));
+            Assert.Null(preferences.Save(preferences.Current with { Mars = opened }));
+            var window = new Window();
+            var closed = 0;
+            window.Closed += (_, _) => closed++;
+            MarsSession.CloseWhenMoved(window, preferences, opened);
+
+            Assert.Null(preferences.Save(preferences.Current with { Mars = opened with { Endpoint = after } }));
+
+            Assert.Equal(0, closed);
+            window.Close();
+        }
+        finally { Directory.Delete(folder, true); }
+    });
 }

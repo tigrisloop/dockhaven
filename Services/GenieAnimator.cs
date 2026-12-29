@@ -50,6 +50,8 @@ public sealed class GenieAnimator : IDisposable
     internal static bool Hides(nint window) => Hiding.Contains(window);
     /// <summary>The opacity a per-app rule gave a window: such a window is animated like any other and gets it back.</summary>
     internal Func<nint, byte?> OwnAlpha = WindowOpacity.AlphaOf;
+    /// <summary>A change of the window's style is still on its way: it would write over the animation, so there is none.</summary>
+    internal Func<nint, bool> Writing = WindowOpacity.Writing;
     // Image taken when a window was minimized, reused to start its restore instantly.
     private const int MaxTextureSide = 1600;
     private readonly Dictionary<nint, (BitmapSource Image, NativeRect Frame)> _snapshots = [];
@@ -589,7 +591,8 @@ public sealed class GenieAnimator : IDisposable
     private bool TryHide(nint window, out int originalStyle)
     {
         originalStyle = GetWindowLong(window, GwlExStyle);
-        if (_disposed) return false; // an animation that wakes up after Dispose must not hide a window nobody will give back
+        // An animation that wakes up after Dispose must not hide a window nobody will give back.
+        if (_disposed || Writing(window)) return false;
         // Windows that are already layered manage their own alpha; leave them alone, unless Dockhaven made them so.
         if (originalStyle == 0 || (originalStyle & WsExLayered) != 0 && OwnAlpha(window) is null) return false;
         SetWindowLong(window, GwlExStyle, originalStyle | WsExLayered);

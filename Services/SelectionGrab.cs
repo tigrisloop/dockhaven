@@ -89,6 +89,7 @@ internal static class SelectionGrab
 
         var before = clipboard.Sequence;
         uint? ours = null; // the number of the program's own copy: only that one is written over with what was saved
+        uint? first = null; // the number of what the copy key brought first
         _copying = true;
         try
         {
@@ -101,11 +102,13 @@ internal static class SelectionGrab
                 var seen = clipboard.Sequence;
                 await desk.DelayAsync(30);
                 if (clipboard.Sequence != seen || ClipboardCopy.Read(clipboard, ReadChars) is not { } held) continue;
+                first ??= held.Number;
                 // Something else may have filled the clipboard during the wait, a password manager for one.
                 if (held.Owner != 0 && !desk.BelongsTo(held.Owner, window)) return Nothing;
-                // A marked copy that names no window may be anybody's: it is left there.
-                if (held.Private && held.Owner == 0) return Nothing;
-                ours = clipboard.Sequence;
+                // A copy that names no window is taken only when it is what the copy key brought first and carries no private
+                // mark (many programs open the clipboard without a window); any other may be anybody's and is left there.
+                if (held.Owner == 0 && (held.Private || held.Number != first)) return Nothing;
+                ours = held.Number;
                 if (held.Private) return Nothing; // never read on: its text is not to leave this PC
                 copied = held.Text;
             }
@@ -113,18 +116,19 @@ internal static class SelectionGrab
         }
         finally
         {
-            if (ours is { } number) await PutBackAsync(desk, saved!, () => clipboard.Sequence == number);
+            if (ours is { } number) await PutBackAsync(desk, saved!, number);
             _copying = false;
         }
     }
 
     /// <summary>
-    /// Puts the saved clipboard back, as long as <paramref name="still"/> says it holds what Mars saw or wrote there: a newer copy
-    /// of the person or of another program stays.
+    /// Puts the saved clipboard back, as long as it still has the number of what Mars saw or wrote there: a newer copy of the
+    /// person or of another program stays.
     /// </summary>
-    private static async Task PutBackAsync(ISelectionDesk desk, List<ClipboardCopy.Item> saved, Func<bool> still)
+    private static async Task PutBackAsync(ISelectionDesk desk, List<ClipboardCopy.Item> saved, uint number)
     {
         var clipboard = desk.Clipboard;
+        Func<bool> still = () => clipboard.Sequence == number;
         var back = false;
         await UntilAsync(desk, 50, () => !still() || (back = ClipboardCopy.Restore(clipboard, saved, still)));
         if (back) _putBack = clipboard.Sequence;
@@ -159,21 +163,26 @@ internal static class SelectionGrab
             var clipboard = desk.Clipboard;
             List<ClipboardCopy.Item>? saved = null;
             if (!await UntilAsync(desk, 10, () => (saved = ClipboardCopy.Save(clipboard)) is not null)) return false;
-            nint? mine = null; // who owns the clipboard once it was written here; while that stays so, the saved content goes back
+            uint? mine = null; // the number of what was written here: only that is written over with what was saved
             _copying = true;
             try
             {
-                var opened = false;
-                var written = ClipboardCopy.Restore(clipboard, ClipboardCopy.Unlisted(clipboard, text), () => opened = true);
-                if (opened) mine = clipboard.Owner;
+                nint? writer = null;
+                var written = ClipboardCopy.Restore(clipboard, ClipboardCopy.Unlisted(clipboard, text), wrote: () => writer = clipboard.Owner);
+                // Closing after a write counts the number on (Windows adds the formats it makes itself), so it is read in a second
+                // opening, where the owner shows that nothing newer has come meanwhile.
+                ClipboardCopy.Held? held = null;
+                if (writer is not null && await UntilAsync(desk, 50, () => (held = ClipboardCopy.Read(clipboard, 0)) is not null)
+                    && held!.Value.Owner == writer)
+                    mine = held.Value.Number;
                 // A busy clipboard is waited for, and meanwhile the box can be closed and another window can come to the front.
-                if (!written || token.IsCancellationRequested || desk.ForegroundWindow() != window || !desk.SendPaste()) return false;
+                if (!written || mine is null || token.IsCancellationRequested || desk.ForegroundWindow() != window || !desk.SendPaste()) return false;
                 await desk.DelayAsync(500); // the program reads the clipboard when it gets to the keys
                 return true;
             }
             finally
             {
-                if (mine is { } owner) await PutBackAsync(desk, saved!, () => clipboard.Owner == owner);
+                if (mine is { } number) await PutBackAsync(desk, saved!, number);
                 _copying = false;
             }
         }
@@ -245,30 +254,37 @@ internal static class ClipboardCopy
     internal static List<Item> Unlisted(IClipboardApi clipboard, string text) =>
         [new(UnicodeText, Encoding.Unicode.GetBytes(text + "\0"), false), .. Marks.Select(name => new Item(clipboard.Register(name), new byte[4], true))];
 
-    /// <summary>With <paramref name="still"/> nothing is touched once it says no; it is asked while the clipboard is held.</summary>
-    internal static bool Restore(IClipboardApi clipboard, List<Item> saved, Func<bool>? still = null)
+    /// <summary>
+    /// With <paramref name="still"/> nothing is touched once it says no. <paramref name="wrote"/> runs after the clipboard was
+    /// emptied and written. Both are asked while the clipboard is held.
+    /// </summary>
+    internal static bool Restore(IClipboardApi clipboard, List<Item> saved, Func<bool>? still = null, Action? wrote = null)
     {
         if (!clipboard.Open()) return false;
         try
         {
             if (still?.Invoke() == false || !clipboard.Empty()) return false;
-            foreach (var item in saved.OrderByDescending(s => s.Mark))
+            try
             {
-                var drawing = item.Format == EnhancedMetafile;
-                var handle = drawing ? SetEnhMetaFileBits((uint)item.Bytes.Length, item.Bytes) : Alloc(item.Bytes);
-                if (handle != 0 && clipboard.Set(item.Format, handle)) continue; // the clipboard owns the handle now
-                if (handle != 0) { if (drawing) DeleteEnhMetaFile(handle); else GlobalFree(handle); }
-                if (!item.Mark) continue;
-                clipboard.Empty();
-                return false;
+                foreach (var item in saved.OrderByDescending(s => s.Mark))
+                {
+                    var drawing = item.Format == EnhancedMetafile;
+                    var handle = drawing ? SetEnhMetaFileBits((uint)item.Bytes.Length, item.Bytes) : Alloc(item.Bytes);
+                    if (handle != 0 && clipboard.Set(item.Format, handle)) continue; // the clipboard owns the handle now
+                    if (handle != 0) { if (drawing) DeleteEnhMetaFile(handle); else GlobalFree(handle); }
+                    if (!item.Mark) continue;
+                    clipboard.Empty();
+                    return false;
+                }
+                return true;
             }
-            return true;
+            finally { wrote?.Invoke(); }
         }
         finally { clipboard.Close(); }
     }
 
-    /// <summary>What a copy is: who put it there, whether it is marked as private, and its text.</summary>
-    internal readonly record struct Held(nint Owner, bool Private, string? Text);
+    /// <summary>What a copy is: who put it there, whether it is marked as private, its text, and the clipboard's number then.</summary>
+    internal readonly record struct Held(nint Owner, bool Private, string? Text, uint Number);
 
     /// <summary>The copy, with at most <paramref name="most"/> characters of its text; null when the clipboard cannot be opened.</summary>
     internal static Held? Read(IClipboardApi clipboard, int most)
@@ -278,7 +294,7 @@ internal static class ClipboardCopy
         {
             var secret = clipboard.Formats().Where(f => f >= 0xC000).Any(f => KeepsOut(clipboard, f));
             var text = !secret && Memory(clipboard.Get(UnicodeText), most * 2) is { } bytes ? Encoding.Unicode.GetString(bytes).Split('\0')[0] : null;
-            return new(clipboard.Owner, secret, text);
+            return new(clipboard.Owner, secret, text, clipboard.Sequence); // the number of this content: nothing changes it while held
         }
         finally { clipboard.Close(); }
     }

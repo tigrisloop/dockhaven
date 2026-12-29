@@ -55,7 +55,8 @@ focus gets it back (maximizing a window takes it).
 
 **Traps.**
 - Recovery takes no record that cannot be true (`CanBeTrue`, `PutLookBack`): no positive start time (0 is what a failed look-up
-  reads), an unknown flag, a number far outside a desktop, or a window rectangle without a size. Such a line is dropped.
+  reads), an unknown flag, movers or a last mover that do not exist (the last one must be among the movers), a number far outside
+  a desktop, or a window rectangle without a size. Such a line is dropped.
 - `Recovery/Recovery.cs` reads the same journal, has its own copy of the "still on a display" rule, and is built by the C# 5 compiler of
   Windows: change both. `Tests/NativeWindowsTests.cs` builds it and checks that.
 - Windows gives and takes a window's restore rectangle (`WINDOWPLACEMENT.rcNormalPosition`) in workspace coordinates, counted from the
@@ -180,14 +181,19 @@ Windows (`SettingsWindow.WindowRules.cs`).
   neither is changed, so putting back is: not layered, not topmost. It runs when the rule is cleared, on exit (not at session end),
   at the next start and in Dockhaven Recovery.
 - **A style change waits for the other program** (`SetWindowLongPtr` sends it `WM_STYLECHANGING`), which can answer a ping and
-  then stall there. `NativeLooks` makes the change on a thread of its own and waits 200 ms; then the answer is "not known":
-  the journal keeps the line and it is asked again at the next change of the window list. A window has one write at a time.
+  then stall there. `NativeLooks` makes the change on a thread of its own and **never waits for it**, also not on exit (at most
+  8 changes are under way; the next ones wait their turn). `WindowOpacity` starts one change at a time for a window and takes its
+  end on the interface thread; until then the journal keeps the line, and the minimize and open effects leave that window alone.
+  On exit a foreground thread keeps the process for 1.5 s at most (`SeeOut`); lines of changes that are not over after 500 ms
+  stay for the next start or Recovery.
 - A look is given once per window and rule value, so what the person changes afterwards stays.
 - **On top is only posted** (`SWP_ASYNCWINDOWPOS`), and a program can keep its place. One look 500 ms after the last request
   decides: not on top yet is noted as a refusal; still on top keeps the journal line for a later exit, start or Recovery. Never
   trust a read right after posting: while a program answers the change, the topmost bit can be off although it then stays on.
   A request not seen to be taken stays "on its way", and a removal is always posted before a line is dropped, also when the
-  window reads off: a late request would otherwise stay.
+  window reads off: a late request would otherwise stay. A removal posted while the window still read off after a request for
+  on top is never confirmed by reading off (that is also how it reads before both arrive): its line stays until a later exit or
+  start.
   Recovery waits 100 ms, asks the program whether it answers, and reads then.
 - Refused, with a note in the list: windows that are layered already, classes with `CS_OWNDC` or `CS_CLASSDC`, programs running as
   administrator, and programs that take the style away again. **WPF windows do that** (their `WM_STYLECHANGING` handler removes

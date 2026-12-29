@@ -354,7 +354,6 @@ public sealed partial class QuickSearchWindow : OverlayWindow
     protected override void OnClosed(EventArgs e)
     {
         StopSearch();
-        _pictureThread?.BeginInvokeShutdown(DispatcherPriority.Background);
         base.OnClosed(e);
     }
 
@@ -368,6 +367,7 @@ public sealed partial class QuickSearchWindow : OverlayWindow
         _debounce.Stop();
         _search?.Cancel();
         _indexing?.Cancel();
+        _pictureReads.Cancel();
         _files = null;
         _windows?.Dispose();
         _windows = null;

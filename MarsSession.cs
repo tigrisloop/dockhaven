@@ -178,7 +178,7 @@ internal static class MarsSession
     }
 
     private static bool SameDestination(MarsSettings opened, MarsSettings? now) =>
-        now is not null && (opened.Provider, opened.Endpoint, opened.Model) == (now.Provider, now.Endpoint, now.Model);
+        now is not null && (opened.Provider, Mars.Address(opened), opened.Model) == (now.Provider, Mars.Address(now), now.Model);
 
     /// <summary>Voice input, or null while Local Whisper is not installed: then there is no microphone button.</summary>
     private static MarsHear? Ear() => LocalWhisper.Shared.Installed is null ? null : LocalWhisper.Shared.HearAsync;

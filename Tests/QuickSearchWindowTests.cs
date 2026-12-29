@@ -429,6 +429,43 @@ public class QuickSearchWindowTests
 
         static Image Image(FrameworkElement drawn) => drawn as Image ?? (Image)((Decorator)drawn).Child;
     });
+    /// <summary>Second check: closing drops the icon reads still waiting, and one thread reads for every window.</summary>
+    [Fact]
+    public void ClosingDropsTheIconReadsThatWaitAndEveryWindowSharesOneReader()
+    {
+        using var disk = new ManualResetEventSlim();
+        var reads = new System.Collections.Concurrent.ConcurrentQueue<(string File, int Thread)>();
+        var reader = (Func<string, ImageSource?>)(path =>
+        {
+            reads.Enqueue((System.IO.Path.GetFileName(path), Environment.CurrentManagedThreadId));
+            disk.Wait(TimeSpan.FromSeconds(5));
+            return null;
+        });
+        static void Draw(QuickSearchWindow window, string name) =>
+            typeof(QuickSearchWindow).GetMethod("FilePicture", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+                .Invoke(window, [System.IO.Path.Combine(System.IO.Path.GetTempPath(), name), false]);
+
+        Run(window =>
+        {
+            Set(window, "_filePicture", reader);
+            Draw(window, "held.txt");
+            Draw(window, "waiting.txt");
+            QuickSearchHarness.Pump(() => !reads.IsEmpty);
+            typeof(QuickSearchWindow).GetMethod("OnClosed", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+                .Invoke(window, [EventArgs.Empty]);
+        });
+        disk.Set();
+        Run(window =>
+        {
+            Set(window, "_filePicture", reader);
+            Draw(window, "next.txt");
+            QuickSearchHarness.Pump(() => reads.Any(read => read.File == "next.txt"));
+        });
+
+        Assert.Equal(["held.txt", "next.txt"], reads.Select(read => read.File));
+        Assert.Single(reads.Select(read => read.Thread).Distinct());
+    }
+
     private static void PointerOver(QuickSearchWindow window, int row, Point at) =>
         typeof(QuickSearchWindow).GetMethod("PointerOver", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
             .Invoke(window, [Field<ItemsControl>(window, "_list").Items[row], at]);

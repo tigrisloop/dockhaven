@@ -105,6 +105,22 @@ public class McpHostTests
         Assert.Equal(0, ran);
     }
 
+    /// <summary>Second check: allowed when it was asked for, "ask" when its turn comes: it may not run without the question.</summary>
+    [Fact]
+    public async Task AQueuedCallDoesNotRunUnaskedAfterItsToolWasSetToAsk()
+    {
+        using var window = new BusyThread();
+        var settings = Allowed();
+        var ran = 0;
+        var call = McpHost.OnWindowThread(window.Dispatcher, () => settings, "open_quick_search", () => { ran++; return "ran"; }, default);
+
+        settings = new(true, new Dictionary<string, string> { ["open_quick_search"] = "ask" });
+        window.Free();
+
+        await Assert.ThrowsAnyAsync<Exception>(() => call);
+        Assert.Equal(0, ran);
+    }
+
     [Fact]
     public async Task ACancelledCallIsTakenOutOfTheQueue()
     {
