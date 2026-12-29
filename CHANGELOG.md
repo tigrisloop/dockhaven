@@ -29,6 +29,7 @@
 - Win+1 to Win+9 open or switch to the dock's items while the dock replaces the taskbar; with Shift a new window (off at first; Settings, Keyboard).
 - Quick Search: up to nine pinned results under the box (Alt+1 to Alt+9), recent searches (off at first, cleared with one key), Ctrl+1 to Ctrl+4 for apps, files, actions and the clipboard, and a file can be dragged out as a copy.
 - Rules for each app's windows: where its first window opens (display and place), how see-through it is, and always on top. Settings > Windows. Off until you add a rule.
+- Desktop shelves: tidy the desktop into boxes that hold shortcuts or show a folder. Roll them up, move them, reach them with the keyboard; your files stay where they are. Settings > Desktop. Off by default.
 
 ### Changed
 - Quick Search looks in all its sources at once and never holds up typing; a key pressed early waits for the results. A script or a file on a network in the results opens its folder instead of running. On small screens the list scrolls.

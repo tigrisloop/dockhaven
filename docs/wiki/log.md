@@ -78,3 +78,4 @@
 - 2026-12-28: F51: Feature 51: number keys for dock items (number-keys.md); the Esc of the shortcut sheet stays paired through a change of settings.
 - 2026-12-28: F07: Feature 7: pins, history and four views of Quick Search (quick-search-and-settings-catalog.md); ClipboardHistory is the one store of the session's copies.
 - 2026-12-28: F29: F29 per-app window rules merged: start place, opacity, always on top; journaled looks, Recovery puts them back.
+- 2026-12-29: F26: F26 desktop shelves merged: shortcut shelves and folder views on the desktop, layout in its own file, drags never move files without asking.
