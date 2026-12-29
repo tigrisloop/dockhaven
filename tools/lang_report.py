@@ -10,7 +10,7 @@ from check_lang import CATEGORIES, HAND_WRITTEN, ROOT, SKIP, base, placeholders,
 # Texts that are rightly the same as English. Product and Windows names, units and words the language borrowed unchanged.
 ALLOWED = {
     "*": {"CcWindowsSettings", "ClockDateFormat", "ClaudeSessionsTitle", "AiGeminiOthers", "AboutGitHub", "SetItem_usb",
-          "CurrencyRatePerDollar",
+          "CurrencyRatePerDollar", "BatteryHealthWh", "MarsVoiceItem",
           "SetTab_Mars", "SetPage_Mars"},
     "tr": {"CalcPlaceholder", "DockSizeNormal", "StartUpdate", "ToolEmoji", "GenieNormal", "SetItem_wifi", "SetItem_ethernet",
            "SetItem_vpn", "SetItem_update", "AiModel", "ClockLookNeon", "ClockLookLcd", "ClockSizeNormal", "ClockFontSerif",

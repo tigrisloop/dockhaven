@@ -58,6 +58,8 @@
 - Minimize all (Win+M and similar) no longer takes the docks, the top bar, the island or the desktop widgets away: they come back at once, without taking the focus.
 - Smart auto-hide looks at the windows of the dock's own display: a click on another display no longer brings the dock over a maximized window (issue 7).
 - Dockhaven notes in its own log when its window thread hangs for a second and what it was doing, and the problem report draft names the last one. Nothing private is in it.
+- A backup with a value Dockhaven cannot read is refused as a whole. It could leave the dock with default settings before.
+- Online calendars: changing the address removes the old events at once, a cancelled date is also recognised when the calendar leaves out its start time, and very large answers are refused.
 
 ## 1.2.0 (2026-12-17)
 
