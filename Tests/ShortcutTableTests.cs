@@ -47,7 +47,9 @@ public class ShortcutTableTests
             "pip", "pipclick", "showdesktop", "desktops", "quicknote", "lock", "start", "alttab", "shortcutsheet", "mars", "marscopy", "marsreplace", "marsfollowup", "marstranslate", "marsread",
             .. Enumerable.Range(1, 9).Select(i => "profile" + i),
             .. new[] { "LeftHalf", "RightHalf", "FirstThird", "MiddleThird", "LastThird", "Centre", "AlmostMaximize", "NextDisplay", "Restore",
-                "MaximizeAll", "MinimizeOthers" }.Select(command => "window" + command)];
+                "MaximizeAll", "MinimizeOthers" }.Select(command => "window" + command),
+            .. new[] { "pause", "focusLeft", "focusRight", "focusUp", "focusDown", "swapLeft", "swapRight", "swapUp", "swapDown",
+                "resizeLeft", "resizeRight", "resizeUp", "resizeDown", "float", "retile" }.Select(command => "tiling" + command)];
         Assert.Equal(ids.Order(), ShortcutActions.All.Select(a => a.Id).Order());
     }
 

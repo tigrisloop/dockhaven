@@ -239,12 +239,14 @@ internal sealed record AppWindowRule(string Display = "", bool Maximize = false,
     /// <summary>How visible the app's windows are, in percent; 0 leaves them as they are.</summary>
     public int Opacity { get; init; }
     public bool OnTop { get; init; }
+    /// <summary>Tiling leaves the app's windows alone.</summary>
+    public bool Float { get; init; }
     /// <summary>Where a new window of the app is put. <see cref="Maximize"/> goes before it.</summary>
     public Services.AppWindowPosition? Position { get; init; }
 
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsEmpty => string.IsNullOrEmpty(Display) && !Maximize && !HideFromDock && !AutoHideInFront
-        && Opacity == 0 && !OnTop && Position is null;
+        && Opacity == 0 && !OnTop && !Float && Position is null;
 }
 /// <summary>The dock of one extra display. AutoHide: null follows the main dock's setting, true/false is this display's own.</summary>
 internal sealed record MonitorDock(Edge Edge, int Size, List<Pin> Pins, bool PinsOnly = false, bool? AutoHide = null)

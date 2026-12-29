@@ -484,6 +484,45 @@ public sealed class TilingHostTests : IDisposable
         Assert.Equal(2, _desk.Windows.All.Values.Sum(window => window.Moves));
     }
 
+    [Fact]
+    public void CommandsActOnTheWindowInFront()
+    {
+        _desk.Add(1);
+        _desk.Add(2);
+        Enable(A);
+        Assert.True(Run("focusRight", 1));
+        Assert.Equal(2, _desk.Windows.Front);
+        Assert.False(Run("focusRight", 2));
+        Assert.True(Run("swapRight", 1));
+        Assert.Equal(500, _desk.Windows[1].Bounds.X);
+        // The arrow moves the edge the window shares: the right window grows leftwards, then gives that space back.
+        Assert.True(Run("resizeLeft", 1));
+        Assert.Equal(new Int32Rect(450, 0, 550, 700), _desk.Windows[1].Bounds);
+        Assert.True(Run("resizeRight", 1));
+        Assert.Equal(new Int32Rect(500, 0, 500, 700), _desk.Windows[1].Bounds);
+        Assert.False(Run("resizeUp", 1));
+        Assert.True(Run("float", 1));
+        Assert.Equal(A.Work, _desk.Windows[2].Bounds);
+        Assert.True(Run("retile", 1));
+        Assert.Equal(500, _desk.Windows[2].Bounds.Width);
+        Assert.True(Run("pause", 0));
+        Assert.True(_host.Paused);
+        Assert.Equal(Original, _desk.Windows[1].Bounds);
+        Assert.True(Run("pause", 0));
+        Assert.False(_host.Paused);
+        Assert.Equal(500, _desk.Windows[2].Bounds.Width);
+        Assert.False(Run("nothing", 1));
+        Enable();
+        Assert.False(Run("pause", 0));
+
+        bool Run(string command, nint window)
+        {
+            var done = TilingCommands.Run(_host, command, window);
+            _desk.Run();
+            return done;
+        }
+    }
+
     private sealed class Desk : ITilingDesktop
     {
         internal readonly WindowMoverTests.FakeWindows Windows = new();

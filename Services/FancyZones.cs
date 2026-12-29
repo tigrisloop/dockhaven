@@ -13,11 +13,16 @@ internal static class FancyZones
     /// <summary>What it takes as things are now: look once, then ask for each shortcut. Nothing while it is not running.</summary>
     internal static Func<KeyChord, bool> Now()
     {
-        var running = Process.GetProcessesByName("PowerToys.FancyZones");
-        foreach (var process in running) process.Dispose();
-        if (running.Length == 0) return _ => false;
+        if (!Running()) return _ => false;
         var settings = ReadSettings();
         return chord => Uses(settings, chord);
+    }
+
+    internal static bool Running()
+    {
+        var running = Process.GetProcessesByName("PowerToys.FancyZones");
+        foreach (var process in running) process.Dispose();
+        return running.Length > 0;
     }
 
     private static string? ReadSettings()

@@ -211,3 +211,12 @@ Pause or disable returns journaled windows. The shared mover keeps any place tha
 dock's existing window observations after disable. The feature owns no subscriptions while disabled. On exit, startup after a crash,
 or in Dockhaven Recovery, the same journal supplies the remaining original places. Recovery leaves a tiled window alone while a
 drag is in progress or when the window is elevated or borderless full screen.
+
+**Wiring.** `App.Tiling.cs` makes the host only once a display is switched on, after the startup recovery, and shuts it down before
+the shared exit restore. `Models/Features/TilingSettings.cs` holds, per display key, the switch, the layout and the gap; the switch is
+per display and every virtual desktop keeps its own order. `Services/Tiling/TilingCommands.cs` are the rows of the shortcut table
+(keys only while a display is on; only pause has keys of its own, Ctrl+Alt+Shift+P). A resize arrow moves an edge of the front
+window: the one on that side outwards, or else the opposite one inwards. A window rule with "Do not tile" (`AppWindowRule.Float`)
+keeps an app out; its app is told by `NativeWindowTracker.Describe` when the window list does not have the window yet. A restored
+backup switches no display on. `SettingsWindow.Tiling.cs` warns while PowerToys FancyZones runs, looked for when the window comes
+to the front.

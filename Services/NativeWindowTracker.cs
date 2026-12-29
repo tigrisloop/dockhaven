@@ -366,14 +366,7 @@ public sealed class NativeWindowTracker : IDisposable
 
                 var appId = previous?.AppId;
                 var executablePath = previous?.ExecutablePath;
-                if (previous is null)
-                {
-                    executablePath = GetExecutablePath(windowHandle, true, out appId);
-                    if (appId is null && InstalledApp.IsBrowser(executablePath))
-                        appId = NativeJumpListSession.AppIdForWindow(windowHandle);
-                    if (string.Equals(Path.GetFileName(executablePath), "ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase))
-                        executablePath = ResolveFrameHost(windowHandle, out appId);
-                }
+                if (previous is null) executablePath = ExecutablePathAndAppId(windowHandle, out appId);
                 if (executablePath == string.Empty || IsWindowsSystemApp(executablePath))
                 {
                     return true;
@@ -519,6 +512,21 @@ public sealed class NativeWindowTracker : IDisposable
     }
 
     internal static string? ExecutablePathOf(nint windowHandle) => GetExecutablePath(windowHandle);
+
+    /// <summary>The app of one window, as the window list names it, also before the list has the window; null when not told.</summary>
+    internal static TrackedWindow? Describe(nint window)
+    {
+        var path = ExecutablePathAndAppId(window, out var appId);
+        return string.IsNullOrEmpty(path) ? null : new(window, "", path, false, appId);
+    }
+
+    private static string? ExecutablePathAndAppId(nint window, out string? appId)
+    {
+        var path = GetExecutablePath(window, true, out appId);
+        if (appId is null && InstalledApp.IsBrowser(path)) appId = NativeJumpListSession.AppIdForWindow(window);
+        return string.Equals(Path.GetFileName(path), "ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase)
+            ? ResolveFrameHost(window, out appId) : path;
+    }
 
     public static bool ToggleActivation(nint windowHandle, string executablePath, nint? foregroundAtPress = null)
     {

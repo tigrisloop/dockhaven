@@ -52,6 +52,7 @@ internal sealed class TilingDesktop : ITilingDesktop
             (_dispatcher, _topology, _state, _sleep) = (dispatcher, topology, state, sleep);
             SystemEvents.DisplaySettingsChanged += DisplayChanged;
             SystemEvents.PowerModeChanged += PowerChanged;
+            SystemEvents.UserPreferenceChanged += PreferenceChanged;
             SessionPause.Changed += StateChanged;
         }
 
@@ -62,6 +63,11 @@ internal sealed class TilingDesktop : ITilingDesktop
 
         private void DisplayChanged(object? sender, EventArgs e) => Post(_topology);
         private void StateChanged() => Post(_state);
+        // A dock or bar that reserves space changes the work area without a change of the displays.
+        private void PreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+        {
+            if (e.Category == UserPreferenceCategory.Desktop) Post(_state);
+        }
         private void PowerChanged(object sender, PowerModeChangedEventArgs e)
         {
             if (e.Mode is PowerModes.Suspend or PowerModes.Resume) Post(() => _sleep(e.Mode == PowerModes.Suspend));
@@ -71,6 +77,7 @@ internal sealed class TilingDesktop : ITilingDesktop
         {
             _disposed = true;
             SessionPause.Changed -= StateChanged;
+            SystemEvents.UserPreferenceChanged -= PreferenceChanged;
             SystemEvents.PowerModeChanged -= PowerChanged;
             SystemEvents.DisplaySettingsChanged -= DisplayChanged;
         }

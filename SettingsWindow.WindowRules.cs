@@ -139,7 +139,9 @@ public partial class SettingsWindow
             Named(opacity, "WindowRules_Opacity");
             var onTop = Named(new CheckBox { Content = UiText.Get("AlwaysOnTop"), VerticalAlignment = VerticalAlignment.Center }, "AlwaysOnTop");
             var label = new TextBlock { Text = UiText.Get("WindowRules_Opacity"), VerticalAlignment = VerticalAlignment.Center };
-            line.Children.Add(new WrapPanel { Margin = new Thickness(0, 8, 0, 0), Children = { label, opacity, onTop } });
+            var floats = Named(new CheckBox { Content = UiText.Get("Tiling_RuleFloat"), VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(16, 0, 0, 0) }, "Tiling_RuleFloat");
+            line.Children.Add(new WrapPanel { Margin = new Thickness(0, 8, 0, 0), Children = { label, opacity, onTop, floats } });
 
             var place = Note();
             var savePlace = Button("WindowRules_SavePlace");
@@ -169,6 +171,7 @@ public partial class SettingsWindow
                 }
                 opacity.SelectedItem = opacity.Items.Cast<ComboBoxItem>().First(item => (int)item.Tag == value);
                 onTop.IsChecked = rule.OnTop;
+                floats.IsChecked = rule.Float;
                 var says = new[]
                 {
                     rule.Display.Length > 0 && rule.Position is null ? UiText.Get("WindowRules_Display") : null,
@@ -211,6 +214,8 @@ public partial class SettingsWindow
             // Not Click: Narrator's toggle does not raise it.
             onTop.Checked += (_, _) => Save(Rule() with { OnTop = true });
             onTop.Unchecked += (_, _) => Save(Rule() with { OnTop = false });
+            floats.Checked += (_, _) => Save(Rule() with { Float = true });
+            floats.Unchecked += (_, _) => Save(Rule() with { Float = false });
             savePlace.Click += (_, _) =>
             {
                 var now = here(key);
