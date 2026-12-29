@@ -1,0 +1,91 @@
+# Tester sheet for Dockhaven 1.2.1
+
+These checks were not run while the release was built. Work through the groups in order: the clean-PC checks come first because they can change Windows itself.
+
+For each item, write down what you saw. Where an item says "Expected: the Accept line of ticket FXX", the expected result is the Accept line of that ticket in `docs/tickets/1.2.1/` (F23, F26 and F30 are on their own branches). Where the expected result is given in the item, use that. If the result differs, note the Windows version, the display setup and the steps you took.
+
+## 1. Clean PC: install, update, uninstall
+
+Only do these on a virtual machine or a spare PC, never on the PC you use every day. Take a snapshot before you change profiles or installer versions. The steps follow `docs/velopack-notes.md`.
+
+1. **Fresh install.** Run `tigrisloop.Dockhaven-win-Setup.exe` with the default folder. Expected: no UAC prompt. On the first start Dockhaven asks whether to start with Windows and whether to replace the taskbar. Each answer takes effect at once.
+2. **Start menu and pin.** Expected: "Dockhaven" and "Dockhaven Recovery (restore the Windows taskbar)" are in Start. Pin Dockhaven and open it from the pin; Windows groups it under one icon.
+3. **Startup.** Turn on start with Windows and restart. Expected: the dock starts. `reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v Dockhaven` shows the root `Dockhaven.exe`.
+4. **Update from 1.2.0 with saved settings.** Install 1.2.0, save a visible setting, then update to 1.2.1. Expected: no first-run question; the saved setting stays; the version after the restart is 1.2.1; the `settings.json` hash is the same before and after.
+5. **Local update with the live screen (QA build only).** Build the local test feed as `docs/velopack-notes.md` describes. It uses the real package name, so use a disposable VM only. Expected: Settings > About > Check for updates shows progress, then version 9.91.1 after the restart.
+6. **Update from 1.1.9, one user.** Install 1.1.9 for the current user, set a custom layout, turn on startup and replace the taskbar. Record the `settings.json` hash and the startup entry. Check for updates and accept the bridge. Expected: a Dockhaven migration notice; one Dockhaven entry in Installed apps; the same hash; startup still points at the root `Dockhaven.exe`; the taskbar stays replaced.
+7. **Update from 1.1.8, one user.** Repeat step 6 from a 1.1.8 install (X13 lists 1.1.8 and 1.1.9).
+8. **Update from 1.1.9, all users.** Install 1.1.9 with `/ALLUSERS` as an administrator, then sign in to the test account. Expected: the notice appears. Decline it once; the existing copy is untouched. Accept the per-user install from the manual check; Windows opens Installed apps; remove the old entry yourself. If Inno asks to delete data, choose No.
+9. **Update from 1.1.8, all users.** Repeat step 8 from a 1.1.8 install.
+10. **Old portable copy.** Use a legacy portable folder with the new bridge `Dockhaven.exe` copied in. Decline the notice, then accept the offer from the manual check. Expected: both portable folders and their data still exist.
+11. **Restore a backup from 1.1.x.** On a clean profile, restore a backup made by 1.1.x. Expected: the settings come back and the restore message appears. Also try a restore under another Windows account or on another PC (X18).
+12. **First-run question after an update.** Update from 1.2.0 with saved settings and an unanswered question. Expected: the question does not appear again. Check that a Turkish or Arabic first-run question reads correctly (X16).
+13. **Uninstall.** Turn on startup and replace the taskbar, then uninstall from Installed apps. Expected: the Windows taskbar comes back; the startup entry and both Start shortcuts are gone; the `settings.json` hash still matches.
+14. **Sign-out and shutdown.** With the dock running and a recording open, sign out, then shut down with one shutdown cancelled. Expected: the Accept line of ticket X14 (docs/tickets/1.2.1/X14.md).
+15. **Release files.** In the release output, look for `tigrisloop.Dockhaven-win-Setup.exe`, `releases.win.json` and a full `.nupkg`. Expected: no `Portable.zip` file anywhere.
+16. **SmartScreen.** Download the setup from GitHub in the VM and open it. Note the exact warning Windows shows (the installer is not signed yet).
+17. **Winget.** Install and update from the 1.1.x versions in a disposable profile (X05). Do not submit anything. Expected: no second copy is left behind; if one is, note it.
+
+## 2. This PC alone (normal account, one display)
+
+Do not change Windows settings for these tests except where a step says to.
+
+1. **Mars (AI on selected text).** Check whether Ctrl+Alt+Space, C, V and F are free. Select text, use Mars, and check the ring and the offer box. Expected: the chat window takes focus, closes on Esc and can be dragged (F01). Try one real AI provider, and the streaming with Ollama and LM Studio. Speed of Whisper and the Arabic and Turkish voices (F01).
+2. **Shortcut recording.** Record a shortcut on Turkish and Arabic keyboard layouts. Check each row with Narrator (F14).
+3. **Quick Search commands.** Open a window from Quick Search in Notepad, Paint, File Explorer, Word and Excel, and in an app that ignores a bare close command, such as After Effects. Expected: the program comes to the front before the command runs (F02). Also open Quick Search from the dock tile instead of the shortcut.
+4. **Text snippets.** Type a snippet keyword in browsers, Electron apps, a password manager, a terminal, Word and Outlook. Check Ctrl+Z in Notepad, Word and a browser (F04). Expected: the snippet expands. Try on Arabic and Turkish layouts too.
+5. **Drop onto apps.** Drag a file onto File Explorer and other apps. Check Alt+digit on Arabic and Turkish layouts (F07).
+6. **Windows put aside.** Snap and maximize windows, then click the empty wallpaper. Expected: each window comes back in its exact place (F11, Accept). Also check Win+D, the dock's desktop buttons, Alt+Tab, Start and the taskbar while windows are aside. Check a Windows 11 slideshow and a slow PC for smoothness.
+7. **Snapping.** Use Win+arrows and Snap layouts; check an app that moves itself back (F12).
+8. **Taskbar flashes.** Make a window flash, for example a chat app. Check whether flashes still arrive while Dockhaven replaces the taskbar, and try browsers, Electron apps and Store apps (F13).
+9. **Pointer.** Try your own pointer themes and the large-pointer setting; shake the pointer while drawing; try a mouse with its own driver (F16). Type a command that needs administrator rights and press Enter with "hide while typing" on.
+10. **Left-handed mouse.** Swap the mouse buttons in Windows and check the dock's buttons. Expected: the first button acts as the left button (F11). Set the buttons back afterwards.
+11. **New note.** Check the focus and flicker of the tile and of the new note. Expected: no window of the dock appears unexpectedly (F20).
+12. **Holidays.** Check the public holidays with the keyboard and mouse, a screen reader, and the tooltips (F21).
+13. **Apple icons.** Open real .icns files, including old ones, in the pickers and the dock (F22).
+14. **File preview.** Use several tabs, rename, and use the address and search boxes (F28).
+15. **Common apps.** Try browsers, Office, Electron apps, UWP apps, consoles and games with opacity and "on top". Note which apps refuse or draw badly (F29).
+16. **Hold-Windows-key sheet.** Hold the Windows key in remote desktop, with sticky keys on, and in games (F50). Expected: the sheet appears without taking the keyboard, and Start does not open after release.
+17. **Digit keys.** Press Win+digit with Explorer's hidden taskbar, and check the behaviour (F51).
+18. **Music card.** Use the volume keys and the mouse wheel over the music card, with the card on and off. Touchpad-scroll over the recent songs and the lyrics, also in Arabic (S2).
+19. **Island.** Check its place on screen, hiding under a full-screen app, Alt+Shift+D then I, Tab, Esc, Alt+F4 with focus going back, Narrator reading the cards, and a countdown across sleep (S7).
+20. **Arabic and Turkish screens.** Check that the new texts fit (X02). A native speaker should read the new Turkish and Arabic texts.
+21. **Tray icons.** Left-click and right-click a tray icon, and check the overflow card. Run the probe script in `docs/tickets/1.2.1/X07.md`; check a Tauri app (X07). Check a password manager that marks what it copies (X08).
+22. **Region and widgets.** Change the Windows region to US while the dock runs; check the dock, desktop widgets, Standby and Quick Search, and the Turkish renders (X09).
+23. **Idle cost.** Leave the dock idle and check its CPU and memory (X10).
+24. **Minimize all.** Use Win+M, the taskbar's minimize-all command, and a screenshot tool that minimizes everything (X12). Check the docks with auto-hide and full screen.
+25. **Online calendar.** Connect Google, Outlook or iCloud, and check the refresh over the network, the clock card and the desktop calendar (X19).
+26. **Microphone, phone and MCP.** Record a note and save it at exit and at sign-out. Send a long transfer from a phone over Wi-Fi. Try four MCP clients. End a process in File Explorer, a terminal and a multi-process app (X20).
+27. **Screenshots.** Check that screenshots and recordings show the rounded corners (F10). Click close buttons and hot corners under a corner.
+28. **Video windows.** Check minimized, elevated and protected video windows, and clicks that pass through to another program (F27).
+29. **Backup restore.** Restore a backup with the dock running. Expected: the dock restarts itself. Check the Restore button, a refused restart, the message after a failed start, and the message when `settings.json` is held by another program (X17, X18).
+
+## 3. Administrator rights
+
+1. **Elevated window in front.** Put an administrator program in front and press the dock's keys and the Windows key (S2, F50, F51).
+2. **Run as administrator.** Open Dockhaven with Run as administrator and check for updates. Expected: it asks you to reopen without administrator rights (velopack-notes step 8). Reopen normally and check Task Manager's Elevated column.
+3. **Everything as administrator.** Run Everything as administrator while the dock is not elevated (F03).
+4. **Elevated program in front of the dock.** Check window snapping and the Windows-key sheet with a really elevated program (F02, F50).
+5. **Windows prompt.** Start a command that needs administrator rights and check the real dialog on screen, and its keyboard use with Narrator (S8).
+6. **Non-administrator account.** Use an account that is not an administrator and type another account's password at the prompt (S8).
+
+## 4. A second display
+
+1. **Two displays with different scaling.** Move windows between displays and check the dock on each. Check Store apps, Electron apps and windows with a fixed size (F06, F11, F12).
+2. **Project button.** Try all four modes with a second display, and the way back within 15 seconds (F15).
+3. **Several displays.** Check the note, the tile and the focus on each display (F20). Check windows on another display with a different scale (F16, ring).
+4. **Docks on other displays.** Check the docks on each display (X11).
+5. **Portrait display.** With one display in portrait, check virtual desktops and windows (F23).
+6. **Display changes.** Change the scaling, and unplug and replug a display (F24). Expected: the dock returns to its place.
+
+## 5. A laptop
+
+1. **Battery report.** Open the battery view in the dock. Check the card as a popup and as a dock sheet, the loading and failure texts, and a screen reader. A second laptop maker is better (F43).
+2. **Dock, undock, sleep and projector.** Dock and undock, put the laptop to sleep, connect a projector, and switch a monitor off (F24).
+3. **Projector mode.** Use the Project button with a projector connected (F15).
+
+## 6. Windows 10
+
+1. **Capture exclusion.** Check whether capture exclusion works for the transparent window on Windows 10 and 11 (F10).
+2. **File preview.** Check the preview on Windows 10 (F28).
+3. **Other Windows 10 checks.** Tickets X11 and S8 list Windows 10 as not tested (the dock on Windows 10, and the admin prompt). Note any difference you see.
