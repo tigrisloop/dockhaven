@@ -1,0 +1,76 @@
+{
+  "Screen": "primary",
+  "KeyboardStartDisplay": "active",
+  "MonitorDocks": {
+    "\\\\.\\DISPLAY2": {
+      "Edge": "Top",
+      "Size": 40,
+      "Pins": [],
+      "PinsOnly": true,
+      "AutoHide": true
+    }
+  },
+  "WindowRules": {
+    "C:\\WINDOWS\\notepad.exe": {
+      "Display": "",
+      "Maximize": true,
+      "HideFromDock": false,
+      "AutoHideInFront": true
+    }
+  },
+  "StartPins": {},
+  "ClipboardExcludedApps": "",
+  "Edge": "Left",
+  "Size": 48,
+  "Arabic": false,
+  "Glass": true,
+  "AutoUpdate": false,
+  "UpdateNotify": true,
+  "NotifiedUpdate": "",
+  "Hour12": true,
+  "DateStyle": 2,
+  "ClockStyle": 0,
+  "ClockCity": "london",
+  "HijriAdjust": 1,
+  "TransferEngine": "Auto",
+  "PrayerReminder": true,
+  "PrayerReminderMinutes": 10,
+  "PrayerSound": true,
+  "Genie": true,
+  "Internet": true,
+  "AdvancedDock": true,
+  "ReplaceTaskbar": true,
+  "RunningApps": true,
+  "AutoHide": true,
+  "Effects": "snow",
+  "PrayerCity": "Baghdad",
+  "PrayerCountry": "Iraq",
+  "PrayerLocation": null,
+  "PrayerMethod": 3,
+  "PrayerHanafi": false,
+  "TrayRules": {},
+  "TrayDefaultRule": "Overflow",
+  "RunningIndicator": "Glow",
+  "AzanCustom": true,
+  "RecentAppsSection": true,
+  "RecentApps": [],
+  "ClickMiddle": "NewWindow",
+  "ClickShift": "NewWindow",
+  "ClickCtrl": "Normal",
+  "ClickAlt": "Close",
+  "ClickSingleNoteShown": false,
+  "RamadanMode": true,
+  "RamadanImsakMinutes": 10,
+  "RamadanDua": "",
+  "RamadanAskedYear": 0,
+  "Pins": [
+    {
+      "Name": "File Explorer",
+      "Target": "C:\\WINDOWS\\explorer.exe"
+    },
+    {
+      "Name": "Notepad",
+      "Target": "C:\\WINDOWS\\system32\\notepad.exe"
+    }
+  ]
+}

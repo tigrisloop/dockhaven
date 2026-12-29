@@ -18,7 +18,12 @@ description: Prove a Dockhaven (WPF dock) change in the real running app. Use wh
 
 ## Drive
 `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/verify-dockhaven/run-check.ps1 -Exe <abs exe> [-Mode <mode>] [-Shots <abs folder>]`
-Run it in the foreground with the longest timeout. Modes: full suite (no -Mode), newui, appbars, clocklooks, docklayout, settings, shots, icons, memory, genie, hotcorners, switcher, dockglass, compatibility (see Checks.cs).
+Run it in the foreground with the longest timeout. Modes: full suite (no -Mode), newui, appbars, minimize, clocklooks, docklayout, settings, shots, icons, memory, genie, hotcorners, switcher, dockglass, compatibility (see Checks.cs).
+
+The full suite and the modes do not open most windows added in 1.2.1: see [features/added-in-1-2-1.md](features/added-in-1-2-1.md) and report those as not verified unless they were driven by hand.
+
+## Pictures without a running dock
+`Dockhaven.exe --preview-shot <png>`, `--alttab-shot <png>` and `--island-shot <png>` render the dock preview, the 3D switcher and the island off screen and exit. They do not get a temporary data folder by themselves: set DOCKHAVEN_DATA to a temp folder first.
 
 ## Evidence
 The report path is printed. A pass is exit 0 and a last line `PASS all checks (full suite).` or `(only <mode>).`. The script exits 0 only for such a pass. A SKIP line means that part was not run: say so. Keep the report and PNGs; copy what proves the claim into the item's ticket.

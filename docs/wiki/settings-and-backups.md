@@ -57,3 +57,5 @@ Code: `Services/SettingsBackup.cs` (export, import), `Services/RestoreAttempt.cs
 ## Traps
 - Between the restore and the restart nothing saves the restored files, so a restore must end in a restart or an `Undo`.
 - If Windows cannot start the dock again after it closed, a message says to open it by hand.
+
+**Old files.** `Tests/SettingsMigrationTests.cs` loads files of 1.1.x and the files and backup 1.2.0 wrote (`Tests/SettingsSamples/1.2.0`, never edit them by hand).
