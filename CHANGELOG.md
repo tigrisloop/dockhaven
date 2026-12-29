@@ -31,6 +31,7 @@
 - Rules for each app's windows: where its first window opens (display and place), how see-through it is, and always on top. Settings > Windows. Off until you add a rule.
 - Desktop shelves: tidy the desktop into boxes that hold shortcuts or show a folder. Roll them up, move them, reach them with the keyboard; your files stay where they are. Settings > Tools. Off by default.
 - Screen capture with an editor: capture an area, a window, the whole screen or a long page that scrolls; add arrows, text, numbered steps and highlights, blur or cover private details for good, then copy, save or pin the picture on the screen. From Quick Search or a shortcut you record.
+- Tiling (Settings, off at first): windows arrange themselves on the displays you choose, in columns, rows, halves of halves or one at a time, with gaps, shortcuts and a pause key (Ctrl+Alt+Shift+P). A window you move by hand stays where you put it, and switching off puts all windows back.
 
 ### Changed
 - Quick Search looks in all its sources at once and never holds up typing; a key pressed early waits for the results. A script or a file on a network in the results opens its folder instead of running. On small screens the list scrolls.
