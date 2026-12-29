@@ -376,6 +376,9 @@ internal static class Recovery
     static bool CanBeTrue(long[] v)
     {
         if (v[1] <= 0 || v[4] < 0 || v[4] > 1) return false;
+        // v[2] has a bit for each mover (MoveSource of Services/WindowMover.cs, seven of them) and v[3] is the last one, one of
+        // those. A tiled window with another last mover would get past the tiling guard.
+        if (v[3] < 0 || v[3] > 6 || v[2] < 0 || v[2] > 127 || (v[2] & (1L << (int)v[3])) == 0) return false;
         for (var at = 5; at < v.Length; at += 4)
         {
             if (v[at] < -Farthest || v[at] > Farthest || v[at + 1] < -Farthest || v[at + 1] > Farthest || v[at + 2] < 0 || v[at + 2] > Farthest

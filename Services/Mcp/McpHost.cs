@@ -98,21 +98,26 @@ internal sealed class McpHost : IMcpBackend, IDisposable
         await window.InvokeAsync(() => ask(() => token.IsCancellationRequested || over()), DispatcherPriority.Normal, token).Task
         && !token.IsCancellationRequested;
 
-    public async Task<string> RunAsync(string tool, JsonObject arguments, CancellationToken token)
+    public async Task<string> RunAsync(string tool, JsonObject arguments, bool approved, CancellationToken token)
     {
         AppLog.Write("MCP runs: " + tool);
         var app = (App)Application.Current;
-        return await OnWindowThread(app.Dispatcher, () => app.FeaturePreferences.Current.Mcp, tool, () => Execute(app, tool, arguments), token);
+        return await OnWindowThread(app.Dispatcher, () => app.FeaturePreferences.Current.Mcp, tool, () => Execute(app, tool, arguments), token, approved);
     }
 
     /// <summary>
     /// Runs the call on the window thread. A call cancelled while it waited is taken out of the queue, and the tool is looked up
-    /// again when its turn comes: it may have been switched off since it was asked for.
+    /// again when its turn comes: since it was asked for it may have been switched off, or set to "ask" while no question was
+    /// answered for this call (<paramref name="approved"/>).
     /// </summary>
-    internal static Task<string> OnWindowThread(Dispatcher window, Func<McpSettings?> settings, string tool, Func<string> execute, CancellationToken token) =>
-        window.InvokeAsync(() => McpPermissions.Decide(McpPermissions.Clean(settings()), tool) == McpDecision.Off
-            ? throw new McpToolException(McpServer.SwitchedOff)
-            : execute(), DispatcherPriority.Normal, token).Task;
+    internal static Task<string> OnWindowThread(Dispatcher window, Func<McpSettings?> settings, string tool, Func<string> execute,
+        CancellationToken token, bool approved = false) =>
+        window.InvokeAsync(() => McpPermissions.Decide(McpPermissions.Clean(settings()), tool) switch
+        {
+            McpDecision.Off => throw new McpToolException(McpServer.SwitchedOff),
+            McpDecision.Ask when !approved => throw new McpAskFirstException(),
+            _ => execute()
+        }, DispatcherPriority.Normal, token).Task;
 
     private static string Execute(App app, string tool, JsonObject arguments)
     {

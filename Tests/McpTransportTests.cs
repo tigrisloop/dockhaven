@@ -12,7 +12,7 @@ public class McpTransportTests
 {
     private sealed class Backend : IMcpBackend
     {
-        public Task<string> RunAsync(string tool, JsonObject arguments, CancellationToken token) => Task.FromResult("ran " + tool);
+        public Task<string> RunAsync(string tool, JsonObject arguments, bool approved, CancellationToken token) => Task.FromResult("ran " + tool);
         public Task<bool> ConfirmAsync(string tool, string description, CancellationToken token) => Task.FromResult(true);
     }
 

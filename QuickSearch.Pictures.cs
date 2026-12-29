@@ -9,12 +9,14 @@ namespace Dockhaven;
 
 /// <summary>
 /// The pictures of file rows. A file's own icon asks the disk and the shell, which can take seconds, so a row shows the picture
-/// of its kind at once and the file's own is read on a thread of its own.
+/// of its kind at once and the file's own is read on one other thread, which every window of Quick Search shares.
 /// </summary>
 public sealed partial class QuickSearchWindow
 {
     private readonly Dictionary<string, Task<ImageSource?>> _pictures = new(StringComparer.OrdinalIgnoreCase); // asked once each
-    private Dispatcher? _pictureThread; // started with the first file row, ends with the window
+    private readonly CancellationTokenSource _pictureReads = new(); // closing drops the reads that still wait
+    // Started with the first file row and kept: a read that the disk holds cannot be ended, and so never more than one thread.
+    private static Dispatcher? _pictureThread;
 
     /// <summary>The file's own icon, or null when reading it would reach elsewhere.</summary>
     private Func<string, ImageSource?> _filePicture = path => Files.FilePreviewWindow.NeedsClick(path) ? null : ApplicationIconProvider.GetForFile(path);
@@ -32,7 +34,8 @@ public sealed partial class QuickSearchWindow
         if (!_pictures.TryGetValue(path, out var asked))
         {
             var reader = _filePicture;
-            _pictures[path] = asked = (_pictureThread ??= StartPictureThread()).InvokeAsync(() => reader(path)).Task;
+            _pictures[path] = asked = (_pictureThread ??= StartPictureThread())
+                .InvokeAsync(() => reader(path), DispatcherPriority.Normal, _pictureReads.Token).Task;
         }
         asked.ContinueWith(answer => Dispatcher.BeginInvoke(() =>
         {

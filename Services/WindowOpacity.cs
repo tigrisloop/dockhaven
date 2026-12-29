@@ -18,10 +18,13 @@ internal interface IWindowLooks
     /// <summary>The window's class keeps a drawing context of its own; Windows cannot make such a window see-through.</summary>
     bool OwnDrawing(nint window);
     bool Topmost(nint window);
-    /// <summary>Null when the program has not taken the change yet: not known, to be asked again.</summary>
-    bool? SetAlpha(nint window, byte alpha);
-    /// <summary>Null as for <see cref="SetAlpha"/>.</summary>
-    bool? Opaque(nint window);
+    /// <summary>
+    /// The change waits for the window's program, so it ends when that program has taken it. The answer says whether the window
+    /// has it then. The caller does not wait.
+    /// </summary>
+    Task<bool> SetAlpha(nint window, byte alpha);
+    /// <summary>As for <see cref="SetAlpha"/>.</summary>
+    Task<bool> Opaque(nint window);
     bool SetTopmost(nint window, bool on);
 }
 
@@ -37,8 +40,10 @@ internal sealed class WindowOpacity
 
     /// <summary>A window never gets less visible than this, in percent: it must stay findable and clickable.</summary>
     internal const int Least = 30;
-    /// <summary>After this long no further window is put back; the rest stays in the journal.</summary>
-    private const long Patience = 1500;
+    /// <summary>How long the process stays at most, on exit, for programs that have not taken their change.</summary>
+    private const int Patience = 1500;
+    /// <summary>For this long after that a line can still leave the journal: a dock that is started again is not at it yet.</summary>
+    private const int Quick = 500;
     /// <summary>How long a program has to do what was posted to it, before it is looked at once more.</summary>
     private static readonly TimeSpan LookAfter = TimeSpan.FromMilliseconds(500);
 
@@ -47,10 +52,30 @@ internal sealed class WindowOpacity
     /// <summary>What was asked of a window last: it is asked again only when this changes.</summary>
     private sealed record Asked(WindowId Id, string? Key, int Opacity, bool OnTop, bool Placed);
 
+    /// <summary>A change of a window's see-through setting that its program has not taken yet. 0 percent is "opaque again".</summary>
+    private sealed class Pending(WindowId id, string? key, int percent, bool added, Task<bool> write)
+    {
+        internal WindowId Id => id;
+        internal string? Key => key;
+        internal int Percent => percent;
+        /// <summary>This change made the line in the journal, so a refusal takes the line away again.</summary>
+        internal bool Added => added;
+        internal Task<bool> Write => write;
+        /// <summary>What the rules said last about the window: looked at again when the change ends.</summary>
+        internal (string? Key, AppWindowRule? Rule) Due;
+    }
+
     private static WindowOpacity? _shared;
     internal static WindowOpacity Shared => _shared ??= new(new NativeLooks(), Path.Combine(DataFolder.Root, JournalName));
     /// <summary>On exit. A run that never gave a window a look (a second copy) leaves the journal alone.</summary>
-    internal static void PutBackOnExit(bool sessionEnds) { if (!sessionEnds) _shared?.PutBackAll(); }
+    internal static void PutBackOnExit(bool sessionEnds)
+    {
+        if (sessionEnds || _shared is not { } looks) return;
+        looks.PutBackAll();
+        looks.SeeOut();
+    }
+    /// <summary>A change of the window's style is still on its way, and would write over what is done to the window now.</summary>
+    internal static bool Writing(nint window) => _shared?._writing.ContainsKey(window) == true;
     /// <summary>An effect that had made a window invisible has given it back.</summary>
     internal static void Shown(nint window) => _shared?.Again(window);
     /// <summary>The opacity Dockhaven gave the window, or null when it did not make it see-through.</summary>
@@ -59,6 +84,12 @@ internal sealed class WindowOpacity
     private readonly IWindowLooks _windows;
     private readonly string _journal;
     private readonly Func<TimeSpan, Action, IDisposable> _later;
+    /// <summary>Puts the end of a change on the interface thread.</summary>
+    private readonly Action<Action> _post;
+    /// <summary>One change at a time for a window, which keeps their order.</summary>
+    private readonly Dictionary<long, Pending> _writing = [];
+    /// <summary>Set while the window of an ended change is looked at again: what that change did.</summary>
+    private (long Window, int Percent, bool Done)? _answered;
     private readonly Dictionary<long, Look> _looks = [];
     private readonly Dictionary<long, Asked> _asked = [];
     private readonly Dictionary<long, byte> _alphas = [];
@@ -66,12 +97,14 @@ internal sealed class WindowOpacity
     private readonly Dictionary<long, (string? Key, AppWindowRule? Rule)> _animating = [];
     private readonly Dictionary<string, LookRefusal> _refusals = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Requests for on top, or not, that a window has not been seen to take yet.</summary>
-    private readonly Dictionary<long, (WindowId Id, string? Key, bool On)> _unseen = [];
+    private readonly Dictionary<long, (WindowId Id, string? Key, bool On, bool Late)> _unseen = [];
     private IDisposable? _look;
 
-    internal WindowOpacity(IWindowLooks windows, string journal, Func<TimeSpan, Action, IDisposable>? later = null)
+    internal WindowOpacity(IWindowLooks windows, string journal, Func<TimeSpan, Action, IDisposable>? later = null,
+        Action<Action>? post = null)
     {
         (_windows, _journal, _later) = (windows, journal, later ?? WindowSlideBack.OnceAfter);
+        _post = post ?? (action => System.Windows.Application.Current?.Dispatcher.BeginInvoke(action));
         Load();
     }
 
@@ -106,7 +139,7 @@ internal sealed class WindowOpacity
         // Windows that are not on the list now (in the notification area, on another desktop) keep the rule they were given.
         foreach (var handle in _asked.Keys.Union(_looks.Keys).Where(handle => !listed.Contains(handle)).ToArray())
         {
-            var key = _asked.GetValueOrDefault(handle)?.Key;
+            var key = _writing.TryGetValue(handle, out var change) ? change.Due.Key : _asked.GetValueOrDefault(handle)?.Key;
             Apply((nint)handle, key, key is null ? null : rules.GetValueOrDefault(key));
         }
     }
@@ -124,7 +157,9 @@ internal sealed class WindowOpacity
         if (_looks.TryGetValue(window, out var look) && look.Id != id) { Drop(window); look = null; }
         var (opacity, onTop, placed) = rule is null ? (0, false, false) : (rule.Opacity, rule.OnTop, rule.Position is not null);
         var want = new Asked(id, key, opacity, onTop, placed);
-        if (_asked.GetValueOrDefault(window) == want) return;
+        // A change on its way: when it ends, the window is looked at again with what the rules say now.
+        if (_writing.TryGetValue(window, out var change)) change.Due = (key, rule);
+        else if (_asked.GetValueOrDefault(window) == want) return;
         if (look is null && (rule is null || !Wants(rule))) { _asked.Remove(window); return; }
 
         var traits = _windows.Traits(window);
@@ -141,53 +176,76 @@ internal sealed class WindowOpacity
         // The open effect hides a new window just as its rule is due, and no window event follows.
         if (GenieAnimator.Hides(window)) { _animating[window] = (key, rule); return; }
         var done = SetOpacity(window, id, key, opacity);
+        if (_writing.TryGetValue(window, out change)) change.Due = (key, rule);
         if (SetOnTop(window, id, key, onTop) && done) _asked[window] = want;
     }
 
-    /// <summary>False when it is to be tried again.</summary>
+    /// <summary>False when it is to be tried again, also while the window's program has not taken the change.</summary>
     private bool SetOpacity(nint window, WindowId id, string? key, int percent)
     {
+        if (_writing.ContainsKey(window)) return false;
+        if (_answered is { } answer && answer.Window == window && answer.Percent == percent) return answer.Done;
         var ours = Has(window, Changed.Layered);
-        if (percent == 0)
-        {
-            if (!ours) return true;
-            if (_windows.Opaque(window) != true) return false;
-            _alphas.Remove(window);
-            return Mark(window, id, Changed.Layered, false);
-        }
+        if (percent == 0) return !ours || Write(window, new(id, key, 0, false, _windows.Opaque(window)));
         if (!ours)
         {
             if (_windows.Layered(window)) { Note(key!, LookRefusal.Layered); return true; }
             if (_windows.OwnDrawing(window)) { Note(key!, LookRefusal.OwnDrawing); return true; }
             if (!Mark(window, id, Changed.Layered, true)) return false;
         }
-        var alpha = (byte)Math.Ceiling(percent * 255 / 100.0);
-        switch (_windows.SetAlpha(window, alpha))
+        return Write(window, new(id, key, percent, !ours, _windows.SetAlpha(window, AlphaFor(percent))));
+    }
+
+    private static byte AlphaFor(int percent) => (byte)Math.Ceiling(percent * 255 / 100.0);
+
+    /// <summary>Takes the change at once when it has ended, else when it does. False while it has not.</summary>
+    private bool Write(nint window, Pending change)
+    {
+        if (change.Write.IsCompleted) return Take(window, change);
+        _writing[window] = change;
+        change.Write.ContinueWith(_ => _post(() => Ended(window, change)), CancellationToken.None,
+            TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        return false;
+    }
+
+    /// <summary>What an ended change did, into the journal and the notes. False when it is to be tried again.</summary>
+    private bool Take(nint window, Pending change)
+    {
+        var took = change.Write.IsCompletedSuccessfully && change.Write.Result;
+        if (change.Percent == 0)
         {
-            case true:
-                _alphas[window] = alpha;
-                return true;
-            case false:
-                if (!ours) Mark(window, id, Changed.Layered, false);
-                Note(key!, LookRefusal.Refused);
-                return true;
-            default:
-                return false; // not taken yet: the line stays
+            if (!took) return false; // the line stays
+            _alphas.Remove(window);
+            return Mark(window, change.Id, Changed.Layered, false);
         }
+        if (took) _alphas[window] = AlphaFor(change.Percent);
+        else
+        {
+            if (change.Added) Mark(window, change.Id, Changed.Layered, false);
+            Note(change.Key!, LookRefusal.Refused);
+        }
+        return true;
+    }
+
+    /// <summary>The program has taken a change it was slow with, or refused it.</summary>
+    private void Ended(nint window, Pending change)
+    {
+        // Not there any more: the window is closed, or the dock is exiting.
+        if (!_writing.TryGetValue(window, out var now) || now != change) return;
+        _writing.Remove(window);
+        if (_windows.Identify(window) != change.Id) { Drop(window); return; }
+        var done = Take(window, change);
+        // The rules may say something else by now.
+        _asked.Remove(window);
+        _answered = (window, change.Percent, done);
+        Apply(window, change.Due.Key, change.Due.Rule);
+        _answered = null;
     }
 
     private bool SetOnTop(nint window, WindowId id, string? key, bool on)
     {
         var ours = Has(window, Changed.Topmost);
-        if (!on)
-        {
-            if (!ours) return true;
-            // Posted before the line may be dropped, also when the window reads off: an earlier request can still be on its way.
-            if (!_windows.SetTopmost(window, false)) return false;
-            if (OffTheTop(window)) return Mark(window, id, Changed.Topmost, false);
-            Expect(window, id, key, false);
-            return true;
-        }
+        if (!on) return !ours || TakeOffTheTop(window, id, key);
         // A request still on its way can undo what the window looks like now, so this one is posted after it.
         if (!_unseen.ContainsKey(window) && (ours || _windows.Topmost(window))) return true;
         if (!ours && !Mark(window, id, Changed.Topmost, true)) return false;
@@ -201,6 +259,18 @@ internal sealed class WindowOpacity
         return true;
     }
 
+    /// <summary>Asks for the removal; the line goes once the window is seen off the top. False when it could not be asked.</summary>
+    private bool TakeOffTheTop(nint window, WindowId id, string? key)
+    {
+        // A window that reads on has taken the request for on top before this one; one that reads off may have it still to come.
+        if (_unseen.ContainsKey(window) && _windows.Topmost(window)) _unseen.Remove(window);
+        // Posted before the line may be dropped, also when the window reads off: an earlier request can still be on its way.
+        if (!_windows.SetTopmost(window, false)) return false;
+        if (OffTheTop(window)) return Mark(window, id, Changed.Topmost, false);
+        Expect(window, id, key, false); // only posted: seen off the top a while later, at the latest at the next start
+        return true;
+    }
+
     /// <summary>Not on top, and no request on its way that could change that.</summary>
     private bool OffTheTop(nint window) => !_unseen.ContainsKey(window) && !_windows.Topmost(window);
 
@@ -210,7 +280,9 @@ internal sealed class WindowOpacity
     /// </summary>
     private void Expect(nint window, WindowId id, string? key, bool on)
     {
-        _unseen[window] = (id, key, on);
+        // A removal posted while a request for on top may still be on its way.
+        var late = !on && _unseen.TryGetValue(window, out var before) && before.Id == id && (before.On || before.Late);
+        _unseen[window] = (id, key, on, late);
         _look?.Dispose(); // one look, a while after the last request
         _look = _later(LookAfter, LookAgain);
     }
@@ -218,10 +290,13 @@ internal sealed class WindowOpacity
     private void LookAgain()
     {
         _look = null;
-        foreach (var (handle, (id, key, on)) in _unseen.ToArray())
+        foreach (var (handle, (id, key, on, late)) in _unseen.ToArray())
         {
             var window = (nint)handle;
             var same = _windows.Identify(window) == id;
+            // Off is also how the window reads before either of the two requests has arrived, so the removal is not confirmed:
+            // the line stays, and a later exit, start or Recovery takes it back.
+            if (late && same) continue;
             var taken = same && _windows.Topmost(window) == on;
             // A request for on top that was not taken may still be: it stays on its way, and what takes it back is posted after it.
             if (!same || taken || !on) _unseen.Remove(handle);
@@ -235,38 +310,45 @@ internal sealed class WindowOpacity
         }
     }
 
-    /// <summary>Everything Dockhaven changed goes back: on exit, and at the next start after a crash.</summary>
+    /// <summary>
+    /// Everything Dockhaven changed goes back: on exit, and at the next start after a crash. No program is waited for: a line
+    /// stays until its window is seen to have gone back.
+    /// </summary>
     internal void PutBackAll()
     {
         _asked.Clear();
-        if (_looks.Count == 0) return;
-        var since = Environment.TickCount64;
+        foreach (var change in _writing.Values) change.Due = default; // what is on its way is taken back when it ends
         foreach (var (handle, look) in _looks.ToArray())
         {
-            if (Environment.TickCount64 - since >= Patience) break;
             var window = (nint)handle;
-            if (_windows.Identify(window) == look.Id)
-            {
-                if ((_windows.Traits(window) & (WindowTraits.Hung | WindowTraits.Elevated)) != 0) continue;
-                if (look.Changed.HasFlag(Changed.Layered) && _windows.Opaque(window) != true) continue;
-                if (look.Changed.HasFlag(Changed.Topmost))
-                {
-                    // Posted before the line may be dropped, also when the window reads off (an earlier request can be on its way).
-                    if (!_windows.SetTopmost(window, false)) continue;
-                    if (!OffTheTop(window))
-                    {
-                        // Only posted: the line stays until the window is seen off the top, at the latest at the next start.
-                        _looks[handle] = look with { Changed = Changed.Topmost };
-                        _alphas.Remove(handle);
-                        Expect(window, look.Id, null, false);
-                        continue;
-                    }
-                }
-            }
-            _looks.Remove(handle);
-            _alphas.Remove(handle);
+            if (_windows.Identify(window) != look.Id) { Drop(window); continue; }
+            if ((_windows.Traits(window) & (WindowTraits.Hung | WindowTraits.Elevated)) != 0) continue;
+            if (look.Changed.HasFlag(Changed.Layered)) SetOpacity(window, look.Id, null, 0);
+            if (look.Changed.HasFlag(Changed.Topmost)) TakeOffTheTop(window, look.Id, null);
         }
-        Save();
+    }
+
+    /// <summary>
+    /// On exit, after <see cref="PutBackAll"/>. The window thread is done and waits for nothing; a thread of its own keeps the
+    /// process for a short while, so that a program that is only slow gets its window back. What ended well at once leaves the
+    /// journal, the rest stays for the next start or Recovery. Null when nothing is on its way.
+    /// </summary>
+    internal Thread? SeeOut()
+    {
+        var left = _writing.ToArray();
+        if (left.Length == 0) return null;
+        _writing.Clear(); // what is posted from now on finds nothing: only the new thread is at the journal
+        var thread = new Thread(() =>
+        {
+            var all = Task.WhenAll(left.Select(pair => pair.Value.Write));
+            all.Wait(Quick);
+            foreach (var (window, change) in left)
+                if (change.Percent == 0 && change.Write.IsCompletedSuccessfully && change.Write.Result)
+                    Mark((nint)window, change.Id, Changed.Layered, false);
+            all.Wait(Patience - Quick);
+        }) { Name = "Dockhaven window looks at exit" }; // a foreground thread: the process waits for it
+        thread.Start();
+        return thread;
     }
 
     private bool Has(nint window, Changed what) => _looks.TryGetValue(window, out var look) && (look.Changed & what) != 0;
@@ -291,6 +373,7 @@ internal sealed class WindowOpacity
         _asked.Remove(window);
         _alphas.Remove(window);
         _unseen.Remove(window);
+        _writing.Remove(window);
         if (_looks.Remove(window)) Save();
     }
 
@@ -349,12 +432,11 @@ internal sealed class NativeLooks : IWindowLooks
     private const long ExLayered = 0x00080000;
     private const long OwnContext = 0x20 /* CS_OWNDC */ | 0x40 /* CS_CLASSDC */;
     private const uint Alpha = 0x2; // LWA_ALPHA
-    /// <summary>How long a program has to take a change of its window before the dock goes on without the answer.</summary>
-    private const int Limit = 200;
+    /// <summary>How many changes can be with their programs at one time: the most threads this ever holds.</summary>
+    internal const int Writers = 8;
 
     private readonly NativeWindows _windows = new();
-    /// <summary>The writes a program has not taken yet, by window.</summary>
-    private readonly Dictionary<nint, Task<bool>> _writes = [];
+    private readonly SemaphoreSlim _writers = new(Writers);
 
     public WindowId? Identify(nint window) => _windows.Identify(window);
     public WindowTraits Traits(nint window) => _windows.Traits(window);
@@ -362,25 +444,19 @@ internal sealed class NativeLooks : IWindowLooks
     public bool OwnDrawing(nint window) => ((long)GetClassLongPtr(window, ClassStyle) & OwnContext) != 0;
     public bool Topmost(nint window) => AlwaysOnTop.IsTopmost(window);
 
-    public bool? SetAlpha(nint window, byte alpha) => Write(window, () => SetAlphaNow(window, alpha));
-    public bool? Opaque(nint window) => Write(window, () => OpaqueNow(window));
+    public Task<bool> SetAlpha(nint window, byte alpha) => Write(() => SetAlphaNow(window, alpha));
+    public Task<bool> Opaque(nint window) => Write(() => OpaqueNow(window));
 
     /// <summary>
     /// A change of another program's window style waits for that program, which can answer a ping and then stall in it. So it is
-    /// made on a thread of its own, and waited for a short while only. A window has one write at a time, which keeps their order;
-    /// a program that stalls holds up no other.
+    /// made on a thread of its own and never waited for. At most <see cref="Writers"/> are under way; a program that stalls holds
+    /// one of them, and the rest of the changes go on.
     /// </summary>
-    private bool? Write(nint window, Func<bool> write)
+    internal async Task<bool> Write(Func<bool> write)
     {
-        if (_writes.TryGetValue(window, out var before) && !before.IsCompleted) return null;
-        var now = Task.Factory.StartNew(write, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
-        if (!now.Wait(Limit))
-        {
-            _writes[window] = now;
-            return null;
-        }
-        _writes.Remove(window);
-        return now.Result;
+        await _writers.WaitAsync().ConfigureAwait(false); // the caller gets the task back here when none is free
+        try { return await Task.Factory.StartNew(write, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default).ConfigureAwait(false); }
+        finally { _writers.Release(); }
     }
 
     private bool SetAlphaNow(nint window, byte alpha)

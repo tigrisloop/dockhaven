@@ -11,8 +11,11 @@ public class McpServerTests
         public List<string> Ran { get; } = [];
         public List<string> Asked { get; } = [];
         public Action? WhileAsking { get; init; }
-        public Task<string> RunAsync(string tool, JsonObject arguments, CancellationToken token)
+        /// <summary>The tool is set to "ask" while the call waits for its turn.</summary>
+        public Action? SetToAsk;
+        public Task<string> RunAsync(string tool, JsonObject arguments, bool approved, CancellationToken token)
         {
+            if (!approved && SetToAsk is { } change) { change(); throw new McpAskFirstException(); }
             Ran.Add(tool + ":" + arguments.ToJsonString());
             if (tool == "open_workspace" && arguments["id"]?.GetValue<string>() == "missing") throw new McpToolException("No such workspace");
             return Task.FromResult(tool == "read_notifications" ? new string('x', 100_000) : "ok " + tool);
@@ -168,5 +171,21 @@ public class McpServerTests
 
         Assert.True(reply["result"]!["isError"]!.GetValue<bool>());
         Assert.Empty(backend.Ran);
+    }
+
+    /// <summary>Second check: a call that was allowed when it came is asked about when the rule says "ask" at its turn.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ACallSetToAskWhileItWaitedIsAskedAndThenRunsOrNot(bool yes)
+    {
+        var settings = On(("open_quick_search", "allow"));
+        var backend = new FakeBackend(yes) { SetToAsk = () => settings = On(("open_quick_search", "ask")) };
+
+        var reply = await Call(new McpServer(backend, () => settings), ToolCall("open_quick_search"));
+
+        Assert.Equal(["open_quick_search"], backend.Asked);
+        Assert.Equal(yes ? 1 : 0, backend.Ran.Count);
+        Assert.Equal(!yes, reply["result"]!["isError"]!.GetValue<bool>());
     }
 }

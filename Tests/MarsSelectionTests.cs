@@ -27,12 +27,21 @@ public sealed class MarsSelectionTests
         public const nint Ours = 55;          // Dockhaven's own, once it has emptied the clipboard
         public uint Refuses;                  // a format that cannot be set
         public uint Sequence { get; private set; } = 100;
-        private bool _open;
+        private bool _open, _written;
+        public Action? Closed;                // what happens right after the clipboard is let go of
 
         public void Put(uint format, byte[]? bytes) { Items.Add((format, bytes is null ? 0 : Alloc(bytes))); Sequence++; }
         public void Clear() { Items.Clear(); Sequence++; }
         public bool Open() { if (Held > 0) { Held--; return false; } Assert.False(_open); return _open = true; }
-        public void Close() { Assert.True(_open); _open = false; }
+        public void Close()
+        {
+            Assert.True(_open);
+            _open = false;
+            // As measured in a window station of its own: closing after a write counts the number on (the formats Windows adds).
+            if (_written) Sequence += 3;
+            _written = false;
+            Closed?.Invoke();
+        }
         public IReadOnlyList<uint> Formats() => Items.Select(i => i.Format).ToList();
         public string Name(uint format) => Names.GetValueOrDefault(format, "");
         public nint Get(uint format) => Items.FirstOrDefault(i => i.Format == format).Handle;
@@ -43,6 +52,7 @@ public sealed class MarsSelectionTests
         {
             Assert.True(_open);
             if (format == Refuses) return false;
+            _written = true;
             Items.Add((format, handle));
             Sequence++;
             return true;
@@ -558,6 +568,57 @@ public sealed class MarsSelectionTests
         Assert.True(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, Read("old words")));
 
         Assert.Equal([(UnicodeText, Convert.ToHexString(Text("newer")))], desk.Board.Content());
+    }
+
+    /// <summary>Second check: a newer copy made as soon as the clipboard is let go of, before the clean-up, stays.</summary>
+    [Fact]
+    public async Task ACopyMadeRightAfterTheReadIsNotWrittenOver()
+    {
+        var desk = new FakeDesk();
+        desk.Board.Put(UnicodeText, Text("mine"));
+        desk.App = board =>
+        {
+            Copy(board, "x");
+            board.Closed = () => { board.Closed = null; Copy(board, "newer"); board.Owner = 1234; };
+        };
+
+        await Grab(desk);
+
+        Assert.Equal([(UnicodeText, Convert.ToHexString(Text("newer")))], desk.Board.Content());
+    }
+
+    [Fact]
+    public async Task ACopyMadeRightAfterTheAnswerWasWrittenIsNeitherPastedNorWrittenOver()
+    {
+        var desk = new FakeDesk { Window = 99 };
+        var board = desk.Board;
+        board.Put(UnicodeText, Text("mine"));
+        board.Closed = () =>
+        {
+            if (!board.Content().Contains((UnicodeText, Convert.ToHexString(Text("answer"))))) return;
+            board.Closed = null;
+            Copy(board, "newer");
+            board.Owner = 1234;
+        };
+
+        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, Read("old words")));
+
+        Assert.Equal(0, desk.Pastes);
+        Assert.Equal([(UnicodeText, Convert.ToHexString(Text("newer")))], board.Content());
+    }
+
+    /// <summary>A copy without an owner is taken only when it is what the copy key brought first, not something written after that.</summary>
+    [Fact]
+    public async Task ALaterCopyWithoutAnOwnerIsNotTaken()
+    {
+        var desk = new FakeDesk { App = board => board.Clear() };
+        desk.Board.Put(UnicodeText, Text("mine"));
+        var waits = 0;
+        var slow = new SlowDesk(desk, () => { if (++waits == 2) { Copy(desk.Board, "hunter2"); desk.Board.Owner = 0; } });
+
+        Assert.Equal(SelectionStatus.Nothing, (await SelectionGrab.GrabAsync(0x20, slow)).Status);
+
+        Assert.Equal([(UnicodeText, Convert.ToHexString(Text("hunter2")))], desk.Board.Content());
     }
 
     /// <summary>The clipboard is busy for a moment and another window comes to the front meanwhile: nothing is pasted there.</summary>

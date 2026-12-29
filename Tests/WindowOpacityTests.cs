@@ -106,8 +106,16 @@ internal sealed class FakeLooks : IWindowLooks
         internal bool KeepsOrder;
         /// <summary>The request waits in the program's queue until <see cref="Arrive"/>.</summary>
         internal bool Busy;
-        /// <summary>The program does not take a change of its style for now.</summary>
+        /// <summary>The program does not take a change of its style until <see cref="TakeStyle"/>.</summary>
         internal bool Stalls;
+        internal readonly List<Action> Styles = [];
+        internal void TakeStyle()
+        {
+            Stalls = false;
+            var waiting = Styles.ToArray();
+            Styles.Clear();
+            foreach (var take in waiting) take();
+        }
         internal readonly List<bool> Queued = [];
         internal void Arrive()
         {
@@ -128,8 +136,16 @@ internal sealed class FakeLooks : IWindowLooks
     public bool Layered(nint window) => All[window].Layered;
     public bool OwnDrawing(nint window) => All[window].OwnDrawing;
     public bool Topmost(nint window) => All[window].Topmost;
-    public bool? SetAlpha(nint window, byte alpha) => All[window].Stalls ? null : Change(window, w => (w.Layered, w.Alpha) = (true, alpha));
-    public bool? Opaque(nint window) => All[window].Stalls ? null : Change(window, w => (w.Layered, w.Alpha) = (false, 255));
+    public Task<bool> SetAlpha(nint window, byte alpha) => Style(window, w => (w.Layered, w.Alpha) = (true, alpha));
+    public Task<bool> Opaque(nint window) => Style(window, w => (w.Layered, w.Alpha) = (false, 255));
+
+    private Task<bool> Style(nint window, Action<Window> change)
+    {
+        if (!All[window].Stalls) return Task.FromResult(Change(window, change));
+        var done = new TaskCompletionSource<bool>();
+        All[window].Styles.Add(() => done.SetResult(Change(window, change)));
+        return done.Task;
+    }
     public bool SetTopmost(nint window, bool on) => Change(window, w =>
     {
         if (w.KeepsOrder) return;
@@ -179,7 +195,7 @@ public sealed class WindowOpacityTests : IDisposable
     public void Dispose() => Directory.Delete(_folder, true);
 
     private readonly FakeLater _later = new();
-    private WindowOpacity Looks() => new(_windows, Journal, _later.After);
+    private WindowOpacity Looks() => new(_windows, Journal, _later.After, action => action());
     private static Dictionary<string, AppWindowRule> Rules(AppWindowRule rule) => new(StringComparer.OrdinalIgnoreCase) { [App] = rule };
     private static readonly Dictionary<string, AppWindowRule> None = [];
 
@@ -473,19 +489,92 @@ public sealed class WindowOpacityTests : IDisposable
     // ---- release review finding 1: a change the program has not taken is not known ----
 
     [Fact]
-    public void AnOpacityTheProgramHasNotTakenYetIsAskedAgainAndStaysInTheJournal()
+    public void AnOpacityTheProgramHasNotTakenYetIsAskedOnceAndCountsWhenItIsTaken()
     {
         _windows[1].Stalls = true;
         var looks = Looks();
         var rules = Rules(new() { Opacity = 50 });
         looks.Sync(rules, Open);
+        looks.Sync(rules, Open);
+        Assert.Single(_windows[1].Styles); // nothing more is started while the program has it
         Assert.Null(looks.Refusal(App));
         Assert.Null(looks.Alpha(1));
         Assert.True(File.Exists(Journal));
 
-        _windows[1].Stalls = false;
-        looks.Sync(rules, Open);
+        _windows[1].TakeStyle(); // no change of the window list is needed
         Assert.Equal((true, (byte)128), (_windows[1].Layered, looks.Alpha(1)));
+        Assert.True(File.Exists(Journal));
+    }
+
+    [Theory]
+    [InlineData(60)]
+    [InlineData(0)]
+    public void ARuleChangedWhileTheProgramIsBusyIsGivenAfterTheChangeBeforeIt(int then)
+    {
+        var looks = Looks();
+        looks.Sync(Rules(new() { Opacity = 50 }), Open);
+        _windows[1].Stalls = true;
+        looks.Sync(Rules(new() { Opacity = 70 }), Open);
+        looks.Sync(then == 0 ? None : Rules(new() { Opacity = then }), Open);
+        _windows[1].TakeStyle();
+        Assert.Equal(then == 0 ? ((byte)255, false) : ((byte)153, true), (_windows[1].Alpha, _windows[1].Layered));
+        Assert.Equal(then != 0, File.Exists(Journal));
+    }
+
+    [Fact]
+    public void ARuleSetBackWhileTheProgramIsBusyIsGivenAgain()
+    {
+        var looks = Looks();
+        looks.Sync(Rules(new() { Opacity = 50 }), Open);
+        _windows[1].Stalls = true;
+        looks.Sync(Rules(new() { Opacity = 60 }), Open);
+        looks.Sync(Rules(new() { Opacity = 50 }), Open);
+        _windows[1].TakeStyle();
+        Assert.Equal((byte)128, _windows[1].Alpha);
+    }
+
+    [Fact]
+    public void AWindowThatLeavesTheListWhileItsProgramIsBusyKeepsItsRule()
+    {
+        _windows[1].Stalls = true;
+        var looks = Looks();
+        var rules = Rules(new() { Opacity = 50 });
+        looks.Sync(rules, Open);
+        looks.Sync(rules, []); // in the notification area now
+        _windows[1].TakeStyle();
+        Assert.Equal((true, (byte)128), (_windows[1].Layered, _windows[1].Alpha));
+    }
+
+    [Fact]
+    public void ARefusalThatComesLaterIsNotedAndNotAskedAgain()
+    {
+        _windows[1].Stalls = true;
+        _windows[1].Refuses = true;
+        var looks = Looks();
+        looks.Sync(Rules(new() { Opacity = 50 }), Open);
+        _windows[1].TakeStyle();
+        Assert.Equal(LookRefusal.Refused, looks.Refusal(App));
+        Assert.Empty(_windows[1].Styles);
+        Assert.False(File.Exists(Journal));
+    }
+
+    /// <summary>On exit nothing waits on the window thread; a thread of its own stays a short while for slow programs.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AtExitTheProcessStaysAWhileForASlowProgramAndKeepsTheLineOfOneThatDoesNotTakeIt(bool takes)
+    {
+        var looks = Looks();
+        looks.Sync(Rules(new() { Opacity = 50 }), Open);
+        _windows[1].Stalls = true;
+        looks.PutBackAll();
+        var stays = looks.SeeOut()!;
+        Assert.False(stays.IsBackground);
+        Assert.True(File.Exists(Journal));
+
+        if (takes) _windows[1].TakeStyle();
+        Assert.True(stays.Join(5000));
+        Assert.Equal(!takes, File.Exists(Journal));
     }
 
     [Theory]
@@ -536,6 +625,26 @@ public sealed class WindowOpacityTests : IDisposable
         else next.Sync(None, Open);
         _windows[1].Arrive();
         Assert.False(_windows[1].Topmost);
+    }
+
+    /// <summary>Second check: with both requests on their way, off is also how the window reads before either has arrived.</summary>
+    [Theory]
+    [InlineData("exit")]
+    [InlineData("rule cleared")]
+    public void ALineStaysWhileTheRequestForOnTopBeforeItsRemovalMayStillArrive(string cleanup)
+    {
+        _windows[1].Busy = true;
+        var looks = Looks();
+        looks.Sync(Rules(new() { OnTop = true }), Open); // not taken yet
+        if (cleanup == "exit") looks.PutBackAll();
+        else looks.Sync(None, Open);
+        _later.Run();
+        Assert.True(File.Exists(Journal));
+
+        _windows[1].Arrive();
+        Looks().PutBackAll(); // the next start
+        Assert.False(_windows[1].Topmost);
+        Assert.False(File.Exists(Journal));
     }
 
     // ---- finding 4 ----
@@ -873,6 +982,13 @@ public sealed class NativeLooksTests
         }
     }
 
+    /// <summary>The answer of a change of a window of the test's own, whose program takes it at once.</summary>
+    private static bool Done(Task<bool> change)
+    {
+        Assert.True(change.Wait(5000));
+        return change.Result;
+    }
+
     private static byte Visible(nint window)
     {
         Assert.True(GetLayeredWindowAttributes(window, out _, out var alpha, out var flags));
@@ -889,21 +1005,21 @@ public sealed class NativeLooksTests
         Assert.False(looks.Topmost(window.Handle));
         Assert.False(looks.OwnDrawing(window.Handle));
 
-        Assert.True(looks.SetAlpha(window.Handle, 77));
+        Assert.True(Done(looks.SetAlpha(window.Handle, 77)));
         Assert.True(looks.SetTopmost(window.Handle, true));
         window.Settle();
         Assert.True(looks.Layered(window.Handle));
         Assert.Equal(77, Visible(window.Handle));
         Assert.True(looks.Topmost(window.Handle));
-        Assert.True(looks.SetAlpha(window.Handle, 200));
+        Assert.True(Done(looks.SetAlpha(window.Handle, 200)));
         Assert.Equal(200, Visible(window.Handle));
 
-        Assert.True(looks.Opaque(window.Handle));
+        Assert.True(Done(looks.Opaque(window.Handle)));
         Assert.True(looks.SetTopmost(window.Handle, false));
         window.Settle();
         Assert.False(looks.Layered(window.Handle));
         Assert.False(looks.Topmost(window.Handle));
-        Assert.True(looks.Opaque(window.Handle)); // nothing to take back
+        Assert.True(Done(looks.Opaque(window.Handle))); // nothing to take back
     }
 
     [Theory]
@@ -921,11 +1037,11 @@ public sealed class NativeLooksTests
     {
         using var window = new OwnThreadWindow(wpf: true);
         var looks = new NativeLooks();
-        Assert.False(looks.SetAlpha(window.Handle, 120));
+        Assert.False(Done(looks.SetAlpha(window.Handle, 120)));
         Assert.False(looks.Layered(window.Handle));
     }
 
-    /// <summary>Release review finding 1: the style write waits for the program; the dock must not.</summary>
+    /// <summary>Release review finding 1: the style write waits for the program; the dock must not, also not for a short while.</summary>
     [Fact]
     public void AProgramThatStallsInTheStyleChangeDoesNotHoldTheDock()
     {
@@ -933,26 +1049,45 @@ public sealed class NativeLooksTests
         using var window = new OwnThreadWindow(wpf: true);
         window.StallOnStyleChange(release);
         var looks = new NativeLooks();
+        Task<bool> made;
         try
         {
             var watch = Stopwatch.StartNew();
-            object? made = looks.SetAlpha(window.Handle, 120);
-            Assert.InRange(watch.ElapsedMilliseconds, 0, 2000);
-            Assert.Null(made); // not known yet
-
-            // One write at a time for a window: the next one does not wait, and does not say "done" before the first one is.
-            watch.Restart();
-            object? back = looks.Opaque(window.Handle);
-            Assert.InRange(watch.ElapsedMilliseconds, 0, 150);
-            Assert.Null(back);
+            made = looks.SetAlpha(window.Handle, 120);
+            Assert.InRange(watch.ElapsedMilliseconds, 0, 100);
+            Assert.False(made.IsCompleted);
 
             using var other = new OwnThreadWindow();
-            Assert.True(looks.SetAlpha(other.Handle, 77)); // another program is not held up
+            Assert.True(Done(looks.SetAlpha(other.Handle, 77))); // another program is not held up
         }
         finally { release.Set(); }
+        Done(made);
         window.Settle();
-        Assert.True(SpinWait.SpinUntil(() => looks.Opaque(window.Handle) == true, 5000));
+        Assert.True(Done(looks.Opaque(window.Handle)));
         Assert.False(looks.Layered(window.Handle));
+    }
+
+    [Fact]
+    public void StalledProgramsNeverHoldMoreThanEightThreadsAndTheRestWaitsItsTurn()
+    {
+        using var release = new ManualResetEventSlim();
+        var looks = new NativeLooks();
+        var started = 0;
+        var watch = Stopwatch.StartNew();
+        var changes = Enumerable.Range(0, NativeLooks.Writers + 4).Select(_ => looks.Write(() =>
+        {
+            Interlocked.Increment(ref started);
+            return release.Wait(10000);
+        })).ToArray();
+        try
+        {
+            Assert.InRange(watch.ElapsedMilliseconds, 0, 1000); // asking for one more does not wait either
+            Assert.True(SpinWait.SpinUntil(() => Volatile.Read(ref started) >= NativeLooks.Writers, 5000));
+            Thread.Sleep(100);
+            Assert.Equal(NativeLooks.Writers, Volatile.Read(ref started));
+        }
+        finally { release.Set(); }
+        Assert.All(changes, change => Assert.True(Done(change)));
     }
 
     [Fact]
@@ -1047,7 +1182,7 @@ public sealed class NativeLooksTests
         using var genie = new GenieAnimator { OwnAlpha = _ => 102 };
         object?[] arguments = [window.Handle, 0];
         var looks = new NativeLooks();
-        Assert.True(looks.SetAlpha(window.Handle, 102));
+        Assert.True(Done(looks.SetAlpha(window.Handle, 102)));
         try
         {
             Assert.True((bool)typeof(GenieAnimator).GetMethod("TryHide", hidden)!.Invoke(genie, arguments)!);
@@ -1100,7 +1235,7 @@ public sealed class NativeLooksTests
         {
             using var window = new OwnThreadWindow();
             var looks = new NativeLooks();
-            Assert.True(looks.SetAlpha(window.Handle, 90));
+            Assert.True(Done(looks.SetAlpha(window.Handle, 90)));
             var started = looks.Identify(window.Handle)!.Value.Started;
             // The look-up fails for the record of start 0: it must not match that.
             if (record.Contains(" 0 ")) start.SetValue(null, (Func<nint, long>)(_ => 0));
@@ -1140,8 +1275,10 @@ public sealed class NativeLooksTests
         public bool Layered(nint window) => real.Layered(window);
         public bool OwnDrawing(nint window) => real.OwnDrawing(window);
         public bool Topmost(nint window) => real.Topmost(window);
-        public bool? SetAlpha(nint window, byte alpha) => real.SetAlpha(window, alpha);
-        public bool? Opaque(nint window) => real.Opaque(window);
+        public Task<bool> SetAlpha(nint window, byte alpha) => Taken(real.SetAlpha(window, alpha));
+        public Task<bool> Opaque(nint window) => Taken(real.Opaque(window));
+        /// <summary>The tests that use this go on at once.</summary>
+        private static Task<bool> Taken(Task<bool> change) => Task.FromResult(Done(change));
         public bool SetTopmost(nint window, bool on) => real.SetTopmost(window, on);
     }
 
@@ -1152,7 +1289,7 @@ public sealed class NativeLooksTests
     {
         using var window = new OwnThreadWindow();
         var looks = new NativeLooks();
-        Assert.True(looks.SetAlpha(window.Handle, 120));
+        Assert.True(Done(looks.SetAlpha(window.Handle, 120)));
         const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
         using var genie = new GenieAnimator { OwnAlpha = handle => dockhavens && handle == window.Handle ? (byte)120 : null };
         object?[] arguments = [window.Handle, 0];
@@ -1165,6 +1302,21 @@ public sealed class NativeLooksTests
         typeof(GenieAnimator).GetMethod("Reveal", hidden)!.Invoke(genie, arguments);
         Assert.Equal(120, Visible(window.Handle));
         Assert.True(looks.Layered(window.Handle));
+    });
+
+    /// <summary>Second check: a change of its style that is still on its way would write over the animation.</summary>
+    [Fact]
+    public void TheMinimizeEffectLeavesAWindowWithAPendingChangeAlone() => Sta.Run(() =>
+    {
+        using var window = new OwnThreadWindow();
+        var looks = new NativeLooks();
+        using var genie = new GenieAnimator { OwnAlpha = _ => 120, Writing = handle => handle == window.Handle };
+        object?[] arguments = [window.Handle, 0];
+
+        var hide = typeof(GenieAnimator).GetMethod("TryHide", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+
+        Assert.False((bool)hide.Invoke(genie, arguments)!);
+        Assert.False(looks.Layered(window.Handle));
     });
 
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)]

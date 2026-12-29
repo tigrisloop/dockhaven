@@ -34,3 +34,22 @@ Seen while fixing, not changed:
 - A program that takes the new size of a way back but not the place counts as back.
 - The minimize effect and its recovery write the style of other windows directly too; this review did not cover them.
 - With the compact dock, other notes of the app (such as "update available") can still show over a full-screen app.
+
+
+## Second check
+
+A second reviewer read the merged fixes. Five points of this part were real and are fixed, each with a test that failed before.
+
+| Severity | File | Risk | Result |
+| --- | --- | --- | --- |
+| High | `Services/WindowOpacity.cs` | Each stalled window cost the window thread 200 ms and left a thread behind: ten froze one pass for two seconds | The window thread waits for no program, also not on exit. A change is made on another thread, at most eight at a time, and its end is taken when it comes. This replaces the 200 ms wait of finding 1 |
+| Medium | `Services/GenieAnimator.cs` | The minimize effect could start while a change of the window's style was still on its way, and one would write over the other | No effect for a window with a change on its way |
+| Medium | `Services/WindowOpacity.cs` | With a request for on top and its removal both on their way, one look could read "off" before either had arrived and drop the journal line | The line stays until a later exit or start sees the window off the top |
+| Medium | `Recovery/Recovery.cs` | A record with a last mover or movers that do not exist was taken; a tiled window with a wrong last mover got past the tiling guard | Both are checked, and the last mover must be one of the movers |
+| Medium | `Overlays.cs`, `QuickSearch.Pictures.cs` | Closing Quick Search left its icon reads queued, and a blocked read kept one thread for each closed window | Closing drops the reads that wait, and all windows share one thread |
+
+Accepted limits: eight programs stalled inside a style change at the same time hold all further opacity changes until one of
+them answers. A read of an icon that the disk holds delays the other file icons until it returns; rows keep the icon of their
+kind. On exit the journal can keep a line for a window that did go back; the next start takes it off.
+
+Not tested: a real program that stalls (test windows stand for it), exit with such a program on screen, and a disk that sleeps.
