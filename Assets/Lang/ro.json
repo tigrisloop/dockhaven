@@ -2497,5 +2497,6 @@
  "CaptureFinishMark": "Terminați mai întâi marcajul sau apăsați Esc pentru a-l arunca.",
  "CaptureRenderFailed": "Semnele nu au putut fi desenate, astfel încât imaginea nu poate fi copiată, salvată sau fixată. Anulați și încercați din nou.",
  "CaptureWindowCovered": "Fereastra unui alt program a acoperit o parte din acesta și este în imagine.",
- "CaptureWindowCut": "Fereastra trecea de marginea ecranului; acea parte nu este in poza."
+ "CaptureWindowCut": "Fereastra trecea de marginea ecranului; acea parte nu este in poza.",
+ "QuickSearchShelfAll": "Toate rezultatele"
 }

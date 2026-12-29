@@ -2297,7 +2297,8 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["CaptureFinishMark"] = "Finish the mark first, or press Esc to drop it.",
             ["CaptureRenderFailed"] = "The marks could not be drawn, so the picture cannot be copied, saved or pinned. Undo and try again.",
             ["CaptureWindowCovered"] = "Another program's window covered part of this one, and it is in the picture.",
-            ["CaptureWindowCut"] = "The window reached past the edge of the display; that part is not in the picture."
+            ["CaptureWindowCut"] = "The window reached past the edge of the display; that part is not in the picture.",
+            ["QuickSearchShelfAll"] = "All results"
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

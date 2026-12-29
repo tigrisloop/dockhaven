@@ -2469,5 +2469,6 @@
  "CaptureFinishMark": "首先完成标记，或者按 Esc 将其删除。",
  "CaptureRenderFailed": "无法绘制标记，因此无法复制、保存或固定图片。撤消并重试。",
  "CaptureWindowCovered": "另一个程序的窗口覆盖了这个程序的一部分，如图所示。",
- "CaptureWindowCut": "窗口超出了显示屏的边缘；那部分不在图片中。"
+ "CaptureWindowCut": "窗口超出了显示屏的边缘；那部分不在图片中。",
+ "QuickSearchShelfAll": "所有结果"
 }

@@ -2497,5 +2497,6 @@
  "CaptureFinishMark": "Pirmiausia užbaikite žymėjimą arba paspauskite Esc, kad jį numestumėte.",
  "CaptureRenderFailed": "Ženklų nupiešti nepavyko, todėl nuotraukos negalima kopijuoti, išsaugoti ar prisegti. Anuliuokite ir bandykite dar kartą.",
  "CaptureWindowCovered": "Kitos programos langas uždengė dalį šios, ir tai yra paveikslėlyje.",
- "CaptureWindowCut": "Langas pasiekė ekrano kraštą; tos dalies nuotraukoje nėra."
+ "CaptureWindowCut": "Langas pasiekė ekrano kraštą; tos dalies nuotraukoje nėra.",
+ "QuickSearchShelfAll": "Visi rezultatai"
 }

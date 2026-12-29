@@ -2511,5 +2511,6 @@
  "CaptureFinishMark": "Najprej dokončajte oznako ali pritisnite Esc, da jo spustite.",
  "CaptureRenderFailed": "Oznak ni bilo mogoče narisati, zato slike ni mogoče kopirati, shraniti ali pripeti. Razveljavi in ​​poskusi znova.",
  "CaptureWindowCovered": "Okno drugega programa je pokrivalo del tega in je na sliki.",
- "CaptureWindowCut": "Okno je segalo čez rob zaslona; tega dela ni na sliki."
+ "CaptureWindowCut": "Okno je segalo čez rob zaslona; tega dela ni na sliki.",
+ "QuickSearchShelfAll": "Vsi rezultati"
 }

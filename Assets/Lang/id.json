@@ -2469,5 +2469,6 @@
  "CaptureFinishMark": "Selesaikan tandanya terlebih dahulu, atau tekan Esc untuk menjatuhkannya.",
  "CaptureRenderFailed": "Tandanya tidak dapat digambar, sehingga gambar tidak dapat disalin, disimpan, atau disematkan. Urungkan dan coba lagi.",
  "CaptureWindowCovered": "Jendela program lain menutupi sebagian dari program ini, dan itu ada di dalam gambar.",
- "CaptureWindowCut": "Jendela itu mencapai tepi layar; bagian itu tidak ada dalam gambar."
+ "CaptureWindowCut": "Jendela itu mencapai tepi layar; bagian itu tidak ada dalam gambar.",
+ "QuickSearchShelfAll": "Semua hasil"
 }

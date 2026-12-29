@@ -2482,5 +2482,6 @@
  "CaptureFinishMark": "Viimeistele merkki ensin tai paina Esc pudottaaksesi sen.",
  "CaptureRenderFailed": "Merkkejä ei voitu piirtää, joten kuvaa ei voi kopioida, tallentaa tai kiinnittää. Kumoa ja yritä uudelleen.",
  "CaptureWindowCovered": "Toisen ohjelman ikkuna peitti osan tästä, ja se on kuvassa.",
- "CaptureWindowCut": "Ikkuna ulottui näytön reunan ohi; se osa ei ole kuvassa."
+ "CaptureWindowCut": "Ikkuna ulottui näytön reunan ohi; se osa ei ole kuvassa.",
+ "QuickSearchShelfAll": "Kaikki tulokset"
 }

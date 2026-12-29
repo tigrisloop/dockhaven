@@ -2483,5 +2483,6 @@
  "CaptureFinishMark": "Termine la marca primero o presione Esc para soltarla.",
  "CaptureRenderFailed": "Las marcas no se pudieron dibujar, por lo que la imagen no se puede copiar, guardar ni fijar. Deshacer e intentar nuevamente.",
  "CaptureWindowCovered": "La ventana de otro programa cubría parte de ésta, y está en la imagen.",
- "CaptureWindowCut": "La ventana sobrepasó el borde de la pantalla; Esa parte no está en la imagen."
+ "CaptureWindowCut": "La ventana sobrepasó el borde de la pantalla; Esa parte no está en la imagen.",
+ "QuickSearchShelfAll": "Todos los resultados"
 }

@@ -38,6 +38,7 @@
 - Turkish: about 165 texts that still showed English or read oddly are translated properly, and two Arabic ones are corrected. Desktop widgets show more texts in the other languages.
 - Quick Search and the Start menu put what you use most first among equally good name matches, as the app screen already did. One switch turns it off, and one button clears what Dockhaven counted (Settings).
 - Release builds can be code signed once a certificate is set up (releases are still unsigned). Dockhaven Recovery now shows its name and version in its file properties.
+- Screen readers and keyboard: Tab follows the shown order in shortcut rows, Mars and the file preview, and the dock's alert dot and Quick Search's views are read out.
 
 ### Fixed
 - Background work inside Dockhaven now really runs in Windows' efficiency mode. The live dock glass and the app list stay at normal speed.

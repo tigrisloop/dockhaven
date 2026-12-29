@@ -2477,5 +2477,6 @@
   "CaptureFinishMark": "Önce işareti tamamlayın veya vazgeçmek için Esc'ye basın.",
   "CaptureRenderFailed": "İşaretler çizilemedi; bu yüzden görüntü kopyalanamaz, kaydedilemez veya sabitlenemez. Geri alıp yeniden deneyin.",
   "CaptureWindowCovered": "Başka bir programın penceresi bunun bir bölümünü örtüyordu; o da görüntüde.",
-  "CaptureWindowCut": "Pencere ekranın kenarından taşıyordu; o bölüm görüntüde yok."
+  "CaptureWindowCut": "Pencere ekranın kenarından taşıyordu; o bölüm görüntüde yok.",
+  "QuickSearchShelfAll": "Tüm sonuçlar"
 }

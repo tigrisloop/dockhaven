@@ -2468,5 +2468,6 @@
  "CaptureFinishMark": "먼저 마크를 완료하거나 Esc 키를 눌러 드롭하세요.",
  "CaptureRenderFailed": "마크를 그릴 수 없으므로 그림을 복사하거나 저장하거나 고정할 수 없습니다. 실행 취소하고 다시 시도하세요.",
  "CaptureWindowCovered": "다른 프로그램의 창은 이 창의 일부를 가리고 있으며, 이는 사진에 나와 있습니다.",
- "CaptureWindowCut": "창문이 디스플레이 가장자리를 넘어섰습니다. 그 부분은 사진에는 없네요."
+ "CaptureWindowCut": "창문이 디스플레이 가장자리를 넘어섰습니다. 그 부분은 사진에는 없네요.",
+ "QuickSearchShelfAll": "모든 결과"
 }

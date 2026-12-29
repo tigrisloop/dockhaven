@@ -2468,5 +2468,6 @@
  "CaptureFinishMark": "Selesaikan tanda dahulu, atau tekan Esc untuk menjatuhkannya.",
  "CaptureRenderFailed": "Tanda tidak dapat dilukis, jadi gambar tidak boleh disalin, disimpan atau disematkan. Buat asal dan cuba lagi.",
  "CaptureWindowCovered": "Tetingkap program lain meliputi sebahagian daripada yang ini, dan ia ada dalam gambar.",
- "CaptureWindowCut": "Tingkap mencecah melepasi tepi paparan; bahagian itu tiada dalam gambar."
+ "CaptureWindowCut": "Tingkap mencecah melepasi tepi paparan; bahagian itu tiada dalam gambar.",
+ "QuickSearchShelfAll": "Semua keputusan"
 }

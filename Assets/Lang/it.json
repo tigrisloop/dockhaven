@@ -2482,5 +2482,6 @@
  "CaptureFinishMark": "Completa prima il segno oppure premi Esc per rilasciarlo.",
  "CaptureRenderFailed": "Non è stato possibile disegnare i segni, quindi l'immagine non può essere copiata, salvata o appuntata. Annulla e riprova.",
  "CaptureWindowCovered": "La finestra di un altro programma copriva parte di questa, ed è nell'immagine.",
- "CaptureWindowCut": "La finestra arrivava oltre il bordo del display; quella parte non è nella foto."
+ "CaptureWindowCut": "La finestra arrivava oltre il bordo del display; quella parte non è nella foto.",
+ "QuickSearchShelfAll": "Tutti i risultati"
 }

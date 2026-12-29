@@ -2482,5 +2482,6 @@
  "CaptureFinishMark": "Először fejezze be a jelölést, vagy nyomja meg az Esc billentyűt az eldobáshoz.",
  "CaptureRenderFailed": "A jeleket nem lehetett megrajzolni, így a kép nem másolható, menthető vagy rögzíthető. Vonja vissza, és próbálja újra.",
  "CaptureWindowCovered": "Ennek egy részét egy másik program ablaka takarta, és ez látható a képen.",
- "CaptureWindowCut": "Az ablak túlnyúlt a kijelző szélén; az a rész nincs a képen."
+ "CaptureWindowCut": "Az ablak túlnyúlt a kijelző szélén; az a rész nincs a képen.",
+ "QuickSearchShelfAll": "Minden eredmény"
 }

@@ -2512,5 +2512,6 @@
  "CaptureFinishMark": "Najpierw zakończ zaznaczanie lub naciśnij klawisz Esc, aby go upuścić.",
  "CaptureRenderFailed": "Nie można było narysować znaczników, więc obrazu nie można skopiować, zapisać ani przypiąć. Cofnij i spróbuj ponownie.",
  "CaptureWindowCovered": "Okno innego programu zakrywało część tego okna i jest ono widoczne na zdjęciu.",
- "CaptureWindowCut": "Okno sięgało poza krawędź wyświetlacza; tej części nie ma na zdjęciu."
+ "CaptureWindowCut": "Okno sięgało poza krawędź wyświetlacza; tej części nie ma na zdjęciu.",
+ "QuickSearchShelfAll": "Wszystkie wyniki"
 }

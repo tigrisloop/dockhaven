@@ -2483,5 +2483,6 @@
  "CaptureFinishMark": "Terminez d'abord la marque ou appuyez sur Echap pour la déposer.",
  "CaptureRenderFailed": "Les marques n'ont pas pu être dessinées, l'image ne peut donc pas être copiée, enregistrée ou épinglée. Annulez et réessayez.",
  "CaptureWindowCovered": "La fenêtre d'un autre programme couvrait une partie de celui-ci, et elle est sur la photo.",
- "CaptureWindowCut": "La fenêtre dépassait le bord de l’écran ; cette partie n'est pas sur la photo."
+ "CaptureWindowCut": "La fenêtre dépassait le bord de l’écran ; cette partie n'est pas sur la photo.",
+ "QuickSearchShelfAll": "Tous les résultats"
 }

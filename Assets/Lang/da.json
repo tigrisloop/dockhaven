@@ -2482,5 +2482,6 @@
  "CaptureFinishMark": "Afslut mærket først, eller tryk på Esc for at slippe det.",
  "CaptureRenderFailed": "Mærkerne kunne ikke tegnes, så billedet kan ikke kopieres, gemmes eller fastgøres. Fortryd og prøv igen.",
  "CaptureWindowCovered": "Et andet programs vindue dækkede en del af denne, og det er på billedet.",
- "CaptureWindowCut": "Vinduet nåede forbi kanten af skærmen; den del er ikke på billedet."
+ "CaptureWindowCut": "Vinduet nåede forbi kanten af skærmen; den del er ikke på billedet.",
+ "QuickSearchShelfAll": "Alle resultater"
 }

@@ -2482,5 +2482,6 @@
  "CaptureFinishMark": "Avsluta markeringen först, eller tryck på Esc för att släppa den.",
  "CaptureRenderFailed": "Märkena kunde inte ritas, så bilden kan inte kopieras, sparas eller fästas. Ångra och försök igen.",
  "CaptureWindowCovered": "Ett annat programs fönster täckte en del av detta, och det är på bilden.",
- "CaptureWindowCut": "Fönstret nådde förbi kanten av displayen; den delen finns inte med på bilden."
+ "CaptureWindowCut": "Fönstret nådde förbi kanten av displayen; den delen finns inte med på bilden.",
+ "QuickSearchShelfAll": "Alla resultat"
 }

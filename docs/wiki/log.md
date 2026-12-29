@@ -81,3 +81,4 @@
 - 2026-12-29: F26: F26 desktop shelves merged: shortcut shelves and folder views on the desktop, layout in its own file, drags never move files without asking.
 - 2026-12-29: X13: X13: settings samples of 1.2.0 and migration tests from 1.1.7 to 1.2.0; the verification skill's feature map; winget files; tester sheets (also X04: Windows 10).
 - 2026-12-29: F30: F30 screen capture merged: picker shared with screen text and picture in picture, editor, scrolling capture; blur and cover are in the pixels.
+- 2026-12-29: X03: X03: one accessibility pass over every new surface (docs/ACCESSIBILITY.md), listening sheet docs/tester-sheet-narrator.md; nobody has listened yet.

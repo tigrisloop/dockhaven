@@ -2482,5 +2482,6 @@
  "CaptureFinishMark": "Hãy hoàn thành việc đánh dấu trước hoặc nhấn Esc để thả nó.",
  "CaptureRenderFailed": "Không thể vẽ được dấu nên không thể sao chép, lưu hoặc ghim ảnh. Hoàn tác và thử lại.",
  "CaptureWindowCovered": "Cửa sổ của một chương trình khác đã che một phần của cửa sổ này và nó nằm trong hình.",
- "CaptureWindowCut": "Cửa sổ đã vượt qua mép màn hình; phần đó không có trong hình."
+ "CaptureWindowCut": "Cửa sổ đã vượt qua mép màn hình; phần đó không có trong hình.",
+ "QuickSearchShelfAll": "Tất cả kết quả"
 }

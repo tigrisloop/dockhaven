@@ -2481,5 +2481,6 @@
  "CaptureFinishMark": "Maak eerst de markering af, of druk op Esc om deze te laten vallen.",
  "CaptureRenderFailed": "De markeringen konden niet worden getekend, dus de afbeelding kan niet worden gekopieerd, opgeslagen of vastgezet. Ongedaan maken en opnieuw proberen.",
  "CaptureWindowCovered": "Het venster van een ander programma bedekte een deel van dit programma, en het staat op de foto.",
- "CaptureWindowCut": "Het raam reikte tot voorbij de rand van het beeldscherm; dat deel staat niet op de foto."
+ "CaptureWindowCut": "Het raam reikte tot voorbij de rand van het beeldscherm; dat deel staat niet op de foto.",
+ "QuickSearchShelfAll": "Alle resultaten"
 }

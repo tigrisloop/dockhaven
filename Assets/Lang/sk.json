@@ -2496,5 +2496,6 @@
  "CaptureFinishMark": "Najprv dokončite značku alebo ju zrušte stlačením klávesu Esc.",
  "CaptureRenderFailed": "Značky nebolo možné nakresliť, takže obrázok nemožno kopírovať, uložiť ani pripnúť. Vráťte späť a skúste to znova.",
  "CaptureWindowCovered": "Okno iného programu prekrylo časť tohto a je to na obrázku.",
- "CaptureWindowCut": "Okno siahalo za okraj displeja; táto časť nie je na obrázku."
+ "CaptureWindowCut": "Okno siahalo za okraj displeja; táto časť nie je na obrázku.",
+ "QuickSearchShelfAll": "Všetky výsledky"
 }

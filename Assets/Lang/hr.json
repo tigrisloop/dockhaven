@@ -2497,5 +2497,6 @@
  "CaptureFinishMark": "Prvo dovršite oznaku ili pritisnite Esc da je ispustite.",
  "CaptureRenderFailed": "Oznake se nisu mogle nacrtati, pa se slika ne može kopirati, spremiti ili prikvačiti. Poništi i pokušaj ponovno.",
  "CaptureWindowCovered": "Prozor drugog programa pokrivao je dio ovog, a on je na slici.",
- "CaptureWindowCut": "Prozor je sezao preko ruba zaslona; tog dijela nema na slici."
+ "CaptureWindowCut": "Prozor je sezao preko ruba zaslona; tog dijela nema na slici.",
+ "QuickSearchShelfAll": "Svi rezultati"
 }

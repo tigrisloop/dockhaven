@@ -2483,5 +2483,6 @@
  "CaptureFinishMark": "Beenden Sie zuerst die Markierung oder drücken Sie Esc, um sie zu löschen.",
  "CaptureRenderFailed": "Die Markierungen konnten nicht gezeichnet werden, daher kann das Bild nicht kopiert, gespeichert oder angeheftet werden. Machen Sie den Vorgang rückgängig und versuchen Sie es erneut.",
  "CaptureWindowCovered": "Das Fenster eines anderen Programms verdeckte einen Teil dieses Fensters, und es ist im Bild zu sehen.",
- "CaptureWindowCut": "Das Fenster reichte über den Rand des Displays hinaus; dieser Teil ist nicht auf dem Bild."
+ "CaptureWindowCut": "Das Fenster reichte über den Rand des Displays hinaus; dieser Teil ist nicht auf dem Bild.",
+ "QuickSearchShelfAll": "Alle Ergebnisse"
 }
