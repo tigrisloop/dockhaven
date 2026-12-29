@@ -304,6 +304,20 @@ internal sealed partial class AltTabSwitcher : IDisposable
 
     private void Close(Entry entry) => NativeWindowTracker.RequestClose(entry.Handle);
 
+    // Windows shown by icon and title only: a picture copied from them earlier could show what they have hidden since.
+    private static readonly ConcurrentDictionary<nint, byte> Unpictured = new();
+
+    /// <summary>From its handle's start to its close, no picture of this window is copied or kept.</summary>
+    internal static void KeepNoPicture(Window window)
+    {
+        nint handle = 0;
+        window.SourceInitialized += (_, _) => Unpictured[handle = new System.Windows.Interop.WindowInteropHelper(window).Handle] = 0;
+        window.Closed += (_, _) => Unpictured.TryRemove(handle, out var _);
+    }
+
+    internal static bool MayPicture(nint handle) => !Unpictured.ContainsKey(handle);
+
+
     private void Commit()
     {
         if (_activeGesture is not { } gesture) return;
@@ -465,6 +479,7 @@ internal sealed partial class AltTabSwitcher : IDisposable
     {
         try
         {
+            if (!MayPicture(handle)) return null;
             var identity = Identify(handle);
             if (identity.Thread == 0) return null;
             if (!N.GetWindowRect(handle, out var r) || r.Right <= r.Left || r.Bottom <= r.Top) return null;

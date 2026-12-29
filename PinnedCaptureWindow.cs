@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Dockhaven.Services;
@@ -93,7 +94,9 @@ internal sealed class PinnedCaptureWindow : Window
         Surface.MouseLeftButtonDown += (_, e) =>
         {
             Surface.Focus();
-            if (e.ButtonState == MouseButtonState.Pressed) DragMove();
+            if (e.ButtonState != MouseButtonState.Pressed) return;
+            DragMove();
+            Resize(); // it may have been dragged to a smaller display with the same scaling
         };
         void ShowClose() => close.Opacity = IsMouseOver || close.IsKeyboardFocused ? 1 : 0;
         MouseEnter += (_, _) => ShowClose();
@@ -112,6 +115,7 @@ internal sealed class PinnedCaptureWindow : Window
             var step = 24 * Math.Max(0, Open.IndexOf(this));
             Left += step;
             Top += step;
+            Resize(place: true); // the display it opened on may be smaller than the main one
             Surface.Focus();
         };
         SourceInitialized += (_, _) => Resize();
@@ -133,11 +137,24 @@ internal sealed class PinnedCaptureWindow : Window
 
     internal FlowDirection PictureDirection => _image.FlowDirection;
 
-    private void Resize()
+    /// <summary>
+    /// Sizes the pin for the display it is on. When that changes its size, or <paramref name="place"/> asks, it is also moved wholly
+    /// onto that display; otherwise it stays where the person put it.
+    /// </summary>
+    internal void Resize(bool place = false)
     {
-        var area = SystemParameters.WorkArea;
-        var size = Fit(_width, _height, VisualTreeHelper.GetDpi(this).DpiScaleX, new Size(area.Width * 0.8, area.Height * 0.8));
-        (Width, Height) = (size.Width + 2, size.Height + 2); // the frame
+        var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        var area = SystemParameters.WorkArea; // the main display, until the window has a handle to ask with
+        var handle = new WindowInteropHelper(this).Handle;
+        if (handle != 0 && Displays.TryGetAreas(Displays.MonitorFromWindow(handle, 2 /* nearest */), out _, out var work))
+            area = new Rect(work.X / scale, work.Y / scale, work.Width / scale, work.Height / scale);
+        var size = Fit(_width, _height, scale, new Size(area.Width * 0.8, area.Height * 0.8));
+        double width = size.Width + 2, height = size.Height + 2; // the frame
+        place |= width != Width || height != Height;
+        (Width, Height) = (width, height);
+        if (!place || double.IsNaN(Left) || double.IsNaN(Top)) return;
+        Left = Math.Max(area.Left, Math.Min(Left, area.Right - Math.Max(width, MinWidth)));
+        Top = Math.Max(area.Top, Math.Min(Top, area.Bottom - Math.Max(height, MinHeight)));
     }
 
     private ContextMenu Menu()

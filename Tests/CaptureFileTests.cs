@@ -66,6 +66,18 @@ public sealed class CaptureFileTests : IDisposable
         Assert.Single(Files());
     }
 
+    [Fact]
+    public void WhatAnEndedSaveLeftBehindIsRemovedAtTheNextOneAndNothingElseIs()
+    {
+        var abandoned = CaptureFile.StagingName();
+        Assert.NotEqual(abandoned, CaptureFile.StagingName());
+        var others = new[] { "dockhaven-capture-notes.partial", "dockhaven-capture-0123456789abcdef.partial",
+            abandoned + ".txt", "x" + abandoned, "holiday.tmp", "Capture 2026-01-01 00-00-00.png" };
+        foreach (var name in others.Append(abandoned)) File.WriteAllText(Path.Combine(_root.FullName, name), "x");
+        CaptureFile.Save(Page(Colors.Red), _root.FullName, null, Noon);
+        Assert.Equal(others.Append("Capture 2026-12-28 12-05-09.png").Order(), Files());
+    }
+
     [Theory]
     [InlineData(@"D:\Shots", true)]
     [InlineData(@"\\server\share\shots", false)]

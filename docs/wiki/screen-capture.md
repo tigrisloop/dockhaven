@@ -11,14 +11,16 @@
 **Invariants.**
 
 - One selection at a time, for every caller, until `use` finishes.
-- Stills are normal copies of the screen (`BitBlt)) without a colored border. A still window capture comes from the frozen desktop and can contain whatever covers that window.
+- Stills are normal copies of the screen (`BitBlt)) without a colored border. A still window capture comes from the frozen desktop and can contain whatever covers that window; `ScreenCapture.WindowWarnings` puts that, or a window reaching past its display, in the editor's status line.
+- A chosen part gets pixels of its own (`ScreenCapture.Own`), so it does not keep the display's picture alive. Every picker window answers through `ScreenCapture.Choice`, so one closed by Alt+F4 ends the selection.
 - Scrolling uses the visible part of the chosen window on the chosen monitor. It measures the viewport and compares its frames in physical pixels. Each wheel message targets the window or one of its children.
 - The scrolling worker waits for settled frames and requires a unique, pixel-verified overlap. Fixed headers and footers appear once. If a scrollbar interferes, the match can exclude narrow strips along both vertical edges. Those strips are then cropped from the result.
 - The worker stops on Esc, session pause, focus loss, obstruction, window closure or changes to the viewport. It stops when a scroll has no effect, no overlap can be verified, or motion fails to settle. The maximum is 64 scroll steps, 16 million pixels and 16,000 pixels per dimension.
-- `CaptureMarks.Render` applies blur and cover to the pixels before drawing other marks. The editor exports the resulting picture after committing pending text. Saving again replaces its earlier PNG, and existing redactions cannot be undone after saving. Other annotations stay editable.
+- `CaptureMarks.Render` applies blur and cover to the pixels before drawing other marks. Blur must not depend on where anything was inside the marked part: it is that part's one rounded average in a fixed pattern. Text marks are kept inside the picture and wrapped. The editor exports the resulting picture after committing pending text, and nothing while a mark is being drawn or when the marks could not be drawn. Saving writes a `dockhaven-capture-*.partial` file first and removes abandoned ones in that folder. Saving again replaces its earlier PNG, and existing redactions cannot be undone after saving. Other annotations stay editable.
 - Copy uses the clipboard only when requested. The editor can pin at most eight captures. Close them all with Shift+Esc from a pin or with the Close pinned captures command. The save folder stays out of backups and restore ignores it. Screen text copy never saves its picture.
 - The editor's picture reads left to right in every language. Each annotation's text runs in the direction of its first letter.
-- An editor with unsaved marks asks before closing. The question is posted after `Closing` returns, so it does not hold up an exit of Windows or Dockhaven.
+- An editor asks before closing when its marks differ from what was last copied, saved or pinned. The question is posted after `Closing` returns, so it does not hold up an exit of Windows or Dockhaven.
+- `AltTabSwitcher.KeepNoPicture` keeps the window switcher from copying a capture editor. Pins have no taskbar button and are not listed.
 - Closing releases the editor or pin's picture. Captures, file names and capture errors stay out of logs.
 
-**Testing.** Supply generated frames and scroll steps to the scrolling worker. Supply a test picker to `RegionAsync` and a generated picture to the editor. The live picker cancels on Esc, right click or after 90 seconds. Narrator does not announce which window is highlighted.
+**Testing.** Supply generated frames and scroll steps to the scrolling worker. Supply a test picker to `RegionAsync` and a generated picture to the editor. The live picker cancels on Esc, right click or after 90 seconds. Narrator hears the title of the highlighted window; choosing an area needs a mouse.

@@ -36,7 +36,8 @@ internal sealed class CaptureEditorWindow : Window
     private readonly double _unit;
     private readonly Func<bool> _discard;
     private readonly CaptureTargets _to;
-    private IReadOnlyList<CaptureMark>? _kept;  // the marks as they were last copied, saved or pinned
+    private IReadOnlyList<CaptureMark> _kept = []; // the marks as they were last copied, saved or pinned
+    private IReadOnlyList<CaptureMark>? _drawn; // the marks that are in the shown picture; with any others nothing leaves
     private string? _saved;                      // the file this capture was saved to
     private readonly Image _image = new() { Stretch = Stretch.Fill };
     private readonly Canvas _overlay = new() { Background = Brushes.Transparent, ClipToBounds = true };
@@ -68,7 +69,10 @@ internal sealed class CaptureEditorWindow : Window
             Func<string, Task<BitmapSource?>>? pick = kind switch
             {
                 CaptureKind.Scrolling => PickScrolling,
-                CaptureKind.Window => ScreenCapture.PickWindow,
+                CaptureKind.Window => pickerHint => ScreenCapture.PickWindow(pickerHint, warnings =>
+                {
+                    if (warnings.Count > 0) status = string.Join(" ", warnings.Select(key => UiText.Get(key)));
+                }),
                 CaptureKind.Screen => ScreenCapture.PickScreen,
                 _ => null
             };
@@ -145,12 +149,14 @@ internal sealed class CaptureEditorWindow : Window
 
         Tool = MarkKind.Arrow;
         Refresh();
+        AltTabSwitcher.KeepNoPicture(this); // a picture kept from before a blur would still show what it hides
         Loaded += (_, _) => Surface.Focus();
         PreviewKeyDown += (_, e) => { if (Command(e.Key, Keyboard.Modifiers)) e.Handled = true; };
         Closing += (_, e) =>
         {
             CommitText();
-            if (_discarded || !SavedShowsMore && (_marks.All.Count == 0 || ReferenceEquals(_marks.All, _kept))) return;
+            // A mark taken off since the last copy, save or pin is a change too: the file still has it.
+            if (_discarded || !SavedShowsMore && _marks.All.SequenceEqual(_kept)) return;
             // Asked after this returns: when Windows or Dockhaven closes everything, the cancel is ignored and no question holds it up.
             e.Cancel = true;
             Dispatcher.BeginInvoke(() =>
@@ -176,6 +182,12 @@ internal sealed class CaptureEditorWindow : Window
     internal UserControl Surface { get; }
 
     internal CaptureMarks Marks => _marks;
+
+    /// <summary>The words of the status line.</summary>
+    internal string Status => _status.Text;
+
+    /// <summary>Makes the picture that is shown; a test gives one that fails.</summary>
+    internal Func<BitmapSource, IReadOnlyList<CaptureMark>, BitmapSource> Render { get; set; } = CaptureMarks.Render;
 
     /// <summary>The picture with its marks, the one thing that may be kept; null once the window is closed.</summary>
     internal BitmapSource? Shown => _image.Source as BitmapSource;
@@ -379,15 +391,13 @@ internal sealed class CaptureEditorWindow : Window
     private void Add(CaptureMark mark)
     {
         _marks.Add(mark);
-        Refresh();
-        Say(UiText.Format("CaptureAdded", UiText.Get("CaptureTool" + mark.Kind)));
+        if (Refresh()) Say(UiText.Format("CaptureAdded", UiText.Get("CaptureTool" + mark.Kind)));
     }
 
     internal void RemoveAt(Point at)
     {
-        if (!_marks.RemoveAt(at, _unit)) return;
-        Refresh();
-        Say(UiText.Get("CaptureRemoved"));
+        if (!_marks.RemoveAt(at, _unit, new Size(_width, _height))) return;
+        if (Refresh()) Say(UiText.Get("CaptureRemoved"));
     }
 
     private void Undo(bool redo)
@@ -402,9 +412,16 @@ internal sealed class CaptureEditorWindow : Window
     /// <summary>The one picture that may leave the editor: what is shown, with the text still being typed made part of it.</summary>
     private BitmapSource? Finished()
     {
+        // A mark still being made is not in the picture: what it is about to hide would leave with it.
+        if (_from is not null)
+        {
+            Say(UiText.Get("CaptureFinishMark"));
+            return null;
+        }
         CommitText();
-        EndDrag();
-        return Shown;
+        if (ReferenceEquals(_drawn, _marks.All)) return Shown;
+        Say(UiText.Get("CaptureRenderFailed"));
+        return null;
     }
 
     private void Copy()
@@ -440,10 +457,21 @@ internal sealed class CaptureEditorWindow : Window
         Say(UiText.Get("CapturePinned"));
     }
 
-    private void Refresh()
+    /// <summary>Shows the marks as they are now; false when they could not be drawn and the earlier picture is still shown.</summary>
+    private bool Refresh()
     {
-        if (_picture is not null)
-            _image.Source = _viewport is not null && _marks.All.Count == 0 ? _picture : CaptureMarks.Render(_picture, _marks.All);
+        if (_picture is null) return false;
+        try
+        {
+            _image.Source = _viewport is not null && _marks.All.Count == 0 ? _picture : Render(_picture, _marks.All);
+        }
+        catch (Exception ex) when (CaptureFile.Failed(ex))
+        {
+            Say(UiText.Get("CaptureRenderFailed"));
+            return false;
+        }
+        _drawn = _marks.All;
+        return true;
     }
 
     private void Say(string text)

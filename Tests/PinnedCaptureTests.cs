@@ -139,6 +139,16 @@ public sealed class PinnedCaptureTests : IDisposable
         Assert.Equal(new Size(width, height), PinnedCaptureWindow.Fit(wide, high, scale, new Size(1000, 800)));
 
     [Fact]
+    public void APinIsPutWhollyOnItsDisplay() => With(pin =>
+    {
+        var work = SystemParameters.WorkArea; // read only
+        (pin.Left, pin.Top) = (work.Right - 20, work.Top - 500);
+        pin.Resize(place: true);
+        Assert.InRange(pin.Left, work.Left, work.Right - pin.Width);
+        Assert.InRange(pin.Top, work.Top, work.Bottom - pin.Height);
+    });
+
+    [Fact]
     public void ThePictureIsNotMirroredInArabic()
     {
         UiText.Current.SetLanguage(AppLanguage.Arabic);

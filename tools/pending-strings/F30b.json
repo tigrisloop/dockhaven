@@ -1,0 +1,6 @@
+{
+  "CaptureFinishMark": {"en": "Finish the mark first, or press Esc to drop it.", "tr": "Önce işareti tamamlayın veya vazgeçmek için Esc'ye basın.", "ar": "أنهِ العلامة أولاً، أو اضغط Esc لإلغائها."},
+  "CaptureRenderFailed": {"en": "The marks could not be drawn, so the picture cannot be copied, saved or pinned. Undo and try again.", "tr": "İşaretler çizilemedi; bu yüzden görüntü kopyalanamaz, kaydedilemez veya sabitlenemez. Geri alıp yeniden deneyin.", "ar": "تعذّر رسم العلامات، لذا لا يمكن نسخ الصورة أو حفظها أو تثبيتها. تراجع وحاول مرة أخرى."},
+  "CaptureWindowCovered": {"en": "Another program's window covered part of this one, and it is in the picture.", "tr": "Başka bir programın penceresi bunun bir bölümünü örtüyordu; o da görüntüde.", "ar": "كانت نافذة برنامج آخر تغطي جزءاً من هذه النافذة، وهي ظاهرة في الصورة."},
+  "CaptureWindowCut": {"en": "The window reached past the edge of the display; that part is not in the picture.", "tr": "Pencere ekranın kenarından taşıyordu; o bölüm görüntüde yok.", "ar": "كانت النافذة تمتد خارج حافة الشاشة، وذلك الجزء ليس في الصورة."}
+}
