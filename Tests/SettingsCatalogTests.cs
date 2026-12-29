@@ -8,6 +8,9 @@ namespace Dockhaven.Tests;
 [Collection("UiText")]
 public class SettingsCatalogTests : IDisposable
 {
+    // The language files are read through the application; without this the class fails when it runs alone.
+    public SettingsCatalogTests() => TestApplication.Ensure();
+
     private readonly AppLanguage _before = UiText.Current.Language;
     public void Dispose() => UiText.Current.SetLanguage(_before);
 

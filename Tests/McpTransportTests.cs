@@ -22,9 +22,10 @@ public class McpTransportTests
         var name = "Dockhaven-mcp-test-" + Guid.NewGuid().ToString("N");
         using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(20));
         var server = new McpServer(new Backend(), () => new McpSettings(true, new Dictionary<string, string> { ["list_workspaces"] = "allow" }));
+        // The pipe is there before the bridge looks for it: the bridge waits only two seconds, and a busy PC may start the task later.
+        using var pipe = McpTransport.CreateServer(name);
         var serving = Task.Run(async () =>
         {
-            using var pipe = McpTransport.CreateServer(name);
             await pipe.WaitForConnectionAsync(cancel.Token);
             var reader = new StreamReader(pipe, new UTF8Encoding(false));
             var writer = new StreamWriter(pipe, new UTF8Encoding(false)) { AutoFlush = true, NewLine = "\n" };
