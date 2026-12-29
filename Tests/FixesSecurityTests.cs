@@ -224,7 +224,7 @@ public class FixesSecurityTests
             var prefs = new Preferences
             {
                 Size = 50, AutoUpdate = false, RecentAppsSection = true, RamadanDua = "private", RunningIndicator = IndicatorStyle.Glow,
-                RecentApps = [@"C:\Users\abbas\x\tool.exe"],
+                RecentApps = [@"C:\Users\someone\x\tool.exe"],
                 TrayRules = new() { ["guid:5f2a9d3e-0000-4000-8000-000000000001"] = TrayRule.Overflow, ["path:c:\\users\\abbas\\x.exe"] = TrayRule.OnChange },
                 Pins = [new("Notepad", Path.Combine(Environment.SystemDirectory, "notepad.exe"))]
             };
