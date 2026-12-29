@@ -26,16 +26,16 @@ public sealed class DeskShelfWatchTests : IDisposable
     }
 
     [Fact]
-    public void TheWatcherIsMadeOffTheCallingThread()
+    public async Task TheWatcherIsMadeOffTheCallingThread()
     {
         // Asking a slow disk must not hold the window thread.
         using var release = new ManualResetEventSlim();
         var made = Task.Run(() => new DeskShelfWatch(Folder, () => { }, () => false, _ => release.Wait(Long), Quiet));
-        var returned = made.Wait(TimeSpan.FromSeconds(3));
+        var returned = await Task.WhenAny(made, Task.Delay(TimeSpan.FromSeconds(3))) == made;
         release.Set();
-        using var watch = made.Result;
+        using var watch = await made;
         Assert.True(returned);
-        Assert.True(watch.Ready.Wait(Long));
+        await watch.Ready.WaitAsync(Long);
         Assert.True(watch.Watching);
     }
 

@@ -84,7 +84,7 @@ public class ScreenReaderSurfaceTests
         {
             var settings = new MarsSettings("openai", Model: "m");
             var box = new MarsBoxView(new MarsBox(settings, "Explain", "words", false, false,
-                (_, _, _) => Task.FromResult<(string, string?)>(("", null)), _ => true, _ => Task.FromResult(true),
+                (_, _, _) => Task.FromResult<(string, string?)>(("", null)), _ => true, (_, _) => Task.FromResult(true),
                 _ => Task.FromResult(true), "Translate it.", (_, _) => Task.FromResult<string?>(null),
                 (_, _, _) => Task.FromResult<(string, string?)>(("", null))));
             box.QuestionRow.Visibility = Visibility.Visible;
