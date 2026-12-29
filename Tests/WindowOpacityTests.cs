@@ -1125,7 +1125,7 @@ public sealed class NativeLooksTests
         {
             using var window = new OwnThreadWindow();
             var looks = new NativeLooks();
-            Assert.True(looks.SetAlpha(window.Handle, 90));
+            Assert.True(Done(looks.SetAlpha(window.Handle, 90)));
             var journal = Path.Combine(folder, WindowOpacity.JournalName);
             var line = $"{window.Handle} {looks.Identify(window.Handle)!.Value.Started} 1";
             File.WriteAllLines(journal, [line]);
