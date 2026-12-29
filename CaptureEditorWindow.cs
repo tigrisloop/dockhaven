@@ -338,7 +338,12 @@ internal sealed class CaptureEditorWindow : Window
         if (_from is not { } from) return;
         EndDrag();
         at = Inside(at);
-        if (Math.Abs(at.X - from.X) >= 4 || Math.Abs(at.Y - from.Y) >= 4) Add(new(Tool, from, at)); // less is a click
+        double wide = Math.Abs(at.X - from.X), high = Math.Abs(at.Y - from.Y);
+        if (wide < 4 && high < 4) return; // a click
+        var mark = new CaptureMark(Tool, from, at);
+        // A line would hide nothing, and must not be said to be there.
+        if (CaptureMarks.Hides(mark) && Math.Min(wide, high) < 4) Say(UiText.Get("CaptureNoArea"));
+        else Add(mark);
     }
 
     private void EndDrag()
@@ -436,14 +441,20 @@ internal sealed class CaptureEditorWindow : Window
     {
         if (Finished() is not { } picture || _picture is null) return;
         var failed = _saved is null ? "CaptureSaveFailed" : "CaptureSaveFailedOld";
-        try { _saved = CaptureFile.Save(picture, _to.Folder(), _saved, DateTime.Now); }
+        try
+        {
+            // The file is flat, and then the editor is too, where something was hidden. That picture is made before the file is
+            // written: a saved file never leaves an editor that can still undo what the file hides.
+            var flat = _marks.Bake(_picture, Render);
+            _saved = CaptureFile.Save(picture, _to.Folder(), _saved, DateTime.Now);
+            _picture = flat.Picture;
+            flat.Keep();
+        }
         catch (Exception ex) when (CaptureFile.Failed(ex))
         {
             Say(UiText.Get(failed));
             return;
         }
-        // The file is flat; from here on the editor is too, where something was hidden.
-        _picture = _marks.Bake(_picture);
         _kept = _marks.All;
         Refresh();
         Say(UiText.Format("CaptureSaved", System.IO.Path.GetFileName(_saved)));

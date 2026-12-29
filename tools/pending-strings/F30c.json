@@ -1,0 +1,12 @@
+{
+  "CaptureNoArea": {
+    "tr": "Hiçbir şey gizlenmedi: işaretlenen bölümün hem genişliği hem yüksekliği olmalı.",
+    "en": "Nothing was hidden: the marked part needs both width and height.",
+    "ar": "لم يُخفَ شيء: يجب أن يكون للجزء المحدد عرض وارتفاع."
+  },
+  "CaptureWindowChanged": {
+    "tr": "Resim alınırken bu pencere taşındı veya kapandı. Paylaşmadan önce resmi kontrol edin.",
+    "en": "This window moved or closed while the picture was taken. Check the picture before you share it.",
+    "ar": "تحركت هذه النافذة أو أُغلقت أثناء التقاط الصورة. تحقّق من الصورة قبل مشاركتها."
+  }
+}

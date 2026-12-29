@@ -186,6 +186,26 @@ public class ScreenCaptureTests
         Assert.Equal(["CaptureWindowCut"], ScreenCapture.WindowWarnings(new Int32Rect(800, 100, 400, 300), display, [new Int32Rect(1050, 100, 50, 50)]));
     }
 
+    [Fact]
+    public void AWindowThatCameWhileThePictureWasTakenIsSaid()
+    {
+        var display = new Int32Rect(0, 0, 1000, 800);
+        static ScreenCapture.VisibleWindow Seen(nint handle, Int32Rect bounds, uint process = 2) => new(handle, 1, process, bounds);
+        var chosen = Seen(1, new Int32Rect(100, 100, 400, 300));
+        var chat = Seen(2, new Int32Rect(300, 200, 300, 300), 3);
+        IReadOnlyList<string> Warnings(params IReadOnlyList<ScreenCapture.VisibleWindow>[] seen) =>
+            ScreenCapture.WindowWarnings(chosen, display, seen, own: 9);
+
+        Assert.Empty(Warnings([chosen], [chosen]));
+        Assert.Equal(["CaptureWindowCovered"], Warnings([chosen], [chat, chosen]));                     // came in between
+        Assert.Equal(["CaptureWindowCovered"], Warnings([chat, chosen], [chosen]));                     // left in between
+        Assert.Equal(["CaptureWindowCovered"], Warnings([chosen], [chat, chosen], [chosen]));           // between two displays
+        Assert.Empty(Warnings([chosen], [chosen, chat]));                                               // below it
+        Assert.Empty(Warnings([chosen], [Seen(3, chat.Bounds, 9), chosen]));                            // Dockhaven's own
+        Assert.Equal(["CaptureWindowChanged"], Warnings([chosen], [chosen with { Bounds = new(200, 100, 400, 300) }])); // it moved
+        Assert.Equal(["CaptureWindowChanged"], Warnings([chosen], []));                                 // it went
+    }
+
     // ---- choosing a window ----
 
     [Fact]

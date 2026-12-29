@@ -96,7 +96,7 @@ internal sealed class PinnedCaptureWindow : Window
             Surface.Focus();
             if (e.ButtonState != MouseButtonState.Pressed) return;
             DragMove();
-            Resize(); // it may have been dragged to a smaller display with the same scaling
+            Dragged();
         };
         void ShowClose() => close.Opacity = IsMouseOver || close.IsKeyboardFocused ? 1 : 0;
         MouseEnter += (_, _) => ShowClose();
@@ -156,6 +156,9 @@ internal sealed class PinnedCaptureWindow : Window
         Left = Math.Max(area.Left, Math.Min(Left, area.Right - Math.Max(width, MinWidth)));
         Top = Math.Max(area.Top, Math.Min(Top, area.Bottom - Math.Max(height, MinHeight)));
     }
+
+    /// <summary>The pin was let go: it may now be on a smaller display of the same scaling, where its size stays.</summary>
+    internal void Dragged() => Resize(place: true);
 
     private ContextMenu Menu()
     {

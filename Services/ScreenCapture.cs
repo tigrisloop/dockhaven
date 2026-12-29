@@ -76,10 +76,11 @@ internal static class ScreenCapture
     /// </summary>
     internal static async Task<BitmapSource?> PickWindow(string hint, Action<IReadOnlyList<string>> warn)
     {
-        var windows = Windows();
-        if (await Pick(hint, windows, FreezeMonitors()) is not { Target: { } chosen } picked) return null;
-        var above = windows.TakeWhile(w => w.Handle != chosen.Handle).Where(w => w.Process != Environment.ProcessId).Select(w => w.Bounds);
-        warn(WindowWarnings(chosen.Bounds, chosen.Display, above));
+        // Listed around every copy: a window can come between the list and the picture.
+        var seen = new List<IReadOnlyList<VisibleWindow>> { Windows() };
+        var shots = FreezeMonitors(() => seen.Add(Windows()));
+        if (await Pick(hint, seen[0], shots) is not { Target: { } chosen } picked) return null;
+        warn(WindowWarnings(seen[0].First(w => w.Handle == chosen.Handle), chosen.Display, seen, (uint)Environment.ProcessId));
         return Own(picked.Shot, picked.Area);
     }
 
@@ -212,6 +213,18 @@ internal static class ScreenCapture
     }
 
     /// <summary>
+    /// The same for a window chosen on a picture that took a moment: <paramref name="seen"/> are the window lists read before the
+    /// first display was copied and after each. What was above the window in any of them may be in the picture; a window that moved
+    /// or went meanwhile is said too.
+    /// </summary>
+    internal static IReadOnlyList<string> WindowWarnings(VisibleWindow chosen, Int32Rect display, IReadOnlyList<IReadOnlyList<VisibleWindow>> seen, uint own)
+    {
+        var above = seen.SelectMany(list => list.TakeWhile(w => w.Handle != chosen.Handle).Where(w => w.Process != own).Select(w => w.Bounds));
+        var warnings = WindowWarnings(chosen.Bounds, display, above);
+        return seen.All(list => list.Any(w => w.Handle == chosen.Handle && w.Bounds == chosen.Bounds)) ? warnings : [.. warnings, "CaptureWindowChanged"];
+    }
+
+    /// <summary>
     /// The one answer of the picker's windows: a choice, or nothing as soon as one of them closes in any other way (Alt+F4). The first
     /// answer closes them all.
     /// </summary>
@@ -245,11 +258,14 @@ internal static class ScreenCapture
         internal Int32Rect Bounds => new(X, Y, Width, Height);
     }
 
-    private static List<(Monitor Monitor, BitmapSource Shot)> FreezeMonitors()
+    private static List<(Monitor Monitor, BitmapSource Shot)> FreezeMonitors(Action? afterEach = null)
     {
         var shots = new List<(Monitor, BitmapSource)>();
         foreach (var monitor in Monitors())
+        {
             if (Capture(monitor) is { } shot) shots.Add((monitor, shot));
+            afterEach?.Invoke();
+        }
         return shots;
     }
 
