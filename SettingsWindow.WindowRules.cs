@@ -251,9 +251,12 @@ public partial class SettingsWindow
         var help = Note("WindowRules_Help");
         help.Margin = new Thickness(0, 0, 0, 8);
         panel.Children.Add(help);
-        var choose = new DockPanel { Children = { addNow, add, addLabel } };
-        DockPanel.SetDock(addNow, Dock.Right);
-        DockPanel.SetDock(add, Dock.Right);
+        // A grid, so that Tab takes the list before the button after it.
+        var choose = new Grid { Children = { addLabel, add, addNow } };
+        foreach (var width in new[] { new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto })
+            choose.ColumnDefinitions.Add(new ColumnDefinition { Width = width });
+        Grid.SetColumn(add, 1);
+        Grid.SetColumn(addNow, 2);
         var addRow = new Border { Child = choose };
         addRow.SetResourceReference(StyleProperty, "SettingsRow");
         panel.Children.Add(addRow);

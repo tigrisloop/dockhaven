@@ -47,13 +47,10 @@ internal sealed class ShortcutRecorderBox : StackPanel
         _host = host;
         var title = _action.Title();
 
-        var line = new DockPanel();
+        // A grid, not a dock panel: Tab and a screen reader take the children in the order they were added, which has to be the shown one.
+        var line = new Grid();
         ResetButton.Content = UiText.Get("HotkeysReset");
         AutomationProperties.SetName(ResetButton, $"{title}: {UiText.Get("HotkeysReset")}");
-        DockPanel.SetDock(ResetButton, Dock.Right);
-        line.Children.Add(ResetButton);
-        DockPanel.SetDock(RecordButton, Dock.Right);
-        line.Children.Add(RecordButton);
         var name = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
         name.Children.Add(new TextBlock { Text = title, TextWrapping = TextWrapping.Wrap });
         if (_action.Switch is { } toggle)
@@ -75,11 +72,15 @@ internal sealed class ShortcutRecorderBox : StackPanel
             };
             SwitchBox.Checked += flipped;
             SwitchBox.Unchecked += flipped;
-            DockPanel.SetDock(SwitchBox, Dock.Right);
-            line.Children.Add(SwitchBox);
             if (!toggle.Gates) name.Children.Add(new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap, FontSize = 12, Opacity = 0.7 });
         }
-        line.Children.Add(name);
+        foreach (var part in new FrameworkElement?[] { name, SwitchBox, RecordButton, ResetButton })
+        {
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = part == name ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });
+            if (part is null) continue;
+            Grid.SetColumn(part, line.ColumnDefinitions.Count - 1);
+            line.Children.Add(part);
+        }
 
         SaveButton.Content = UiText.Get("HotkeysSave");
         CancelButton.Content = UiText.Get("HotkeysCancel");

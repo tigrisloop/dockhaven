@@ -128,6 +128,19 @@ internal abstract class MarsPanel : Border
         _ => error
     };
 
+    /// <summary>A box that takes the width, then its buttons. A grid, so that Tab goes through them in the shown order.</summary>
+    private protected static void FillRow(Grid row, FrameworkElement box, params FrameworkElement?[] after)
+    {
+        row.ColumnDefinitions.Add(new ColumnDefinition());
+        row.Children.Add(box);
+        foreach (var part in after.OfType<FrameworkElement>())
+        {
+            Grid.SetColumn(part, row.ColumnDefinitions.Count);
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.Children.Add(part);
+        }
+    }
+
     private protected static FlowDirection DirectionOf(string text) => AskAi.IsRightToLeft(text) ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
 
     private protected static TextBlock Line(double size)
@@ -197,7 +210,7 @@ internal sealed class MarsBoxView : MarsPanel
     internal TextBox AnswerBox { get; } = Field(220);
     internal TextBlock Status { get; } = Line(12);
     internal StackPanel Links { get; } = new();
-    internal DockPanel QuestionRow { get; } = new() { Visibility = Visibility.Collapsed, Margin = new Thickness(0, 8, 0, 0) };
+    internal Grid QuestionRow { get; } = new() { Visibility = Visibility.Collapsed, Margin = new Thickness(0, 8, 0, 0) };
     internal TextBox QuestionBox { get; } = TypingField(72, UiText.Get("AiQuestion"));
     internal Button SendButton { get; }
     internal Button CopyButton { get; }
@@ -270,16 +283,10 @@ internal sealed class MarsBoxView : MarsPanel
             e.Handled = true;
             await AskFollowUpAsync();
         };
-        DockPanel.SetDock(SendButton, Dock.Right);
         SendButton.Margin = new Thickness(8, 0, 0, 0);
-        QuestionRow.Children.Add(SendButton);
-        if (box?.Hear is { } hear)
-        {
-            var speak = Microphone(hear, QuestionBox, Status, StopReading); // else it would record its own voice
-            DockPanel.SetDock(speak, Dock.Right);
-            QuestionRow.Children.Add(speak);
-        }
-        QuestionRow.Children.Add(QuestionBox);
+        // Else the microphone would record the box's own voice.
+        var microphone = box?.Hear is { } hear ? Microphone(hear, QuestionBox, Status, StopReading) : null;
+        FillRow(QuestionRow, QuestionBox, microphone, SendButton);
 
         var buttons = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
         Button[] actions = [CopyButton, ReplaceButton, FollowUpButton, TranslateButton, ReadButton, StopButton];

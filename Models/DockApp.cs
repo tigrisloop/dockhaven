@@ -32,7 +32,12 @@ public sealed class DockApp(string name, string executablePath) : INotifyPropert
     public bool HasNotification
     {
         get => _hasNotification;
-        set { if (SetField(ref _hasNotification, value)) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ShowNotificationDot))); }
+        set
+        {
+            if (!SetField(ref _hasNotification, value)) return;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ShowNotificationDot)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AccessibleName)));
+        }
     }
 
     /// <summary>How many Windows notifications this app has waiting (0 when none or when badges are off).</summary>
@@ -55,10 +60,11 @@ public sealed class DockApp(string name, string executablePath) : INotifyPropert
 
     [JsonIgnore] public string NotificationCountText => Dockhaven.Widgets.NotificationList.BadgeText(_notificationCount);
 
-    /// <summary>What a screen reader says for the icon: the name, and the count when there is one.</summary>
+    /// <summary>What a screen reader says for the icon: the name, then the count or, for the dot without one, that the app asks for attention.</summary>
     [JsonIgnore]
     public string AccessibleName => (_notificationCount > 0
         ? Name + ", " + Dockhaven.Services.UiText.Format("NotificationsCount", Dockhaven.Widgets.NotificationList.BadgeText(_notificationCount))
+        : _hasNotification ? Name + ", " + Dockhaven.Services.UiText.Get("AttentionBounceNeedsYou")
         : Name);
 
     /// <summary>The running mark the user chose (set by the dock); the marks below follow it.</summary>
