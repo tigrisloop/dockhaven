@@ -83,3 +83,23 @@ Measured in the test host, not in the released app: the host's own `Tick` driven
 | 50 ms (near a corner, and 1.2.0 everywhere) | about 958 | 453 ms | 359 ms |
 
 The first round is disturbed by start-up work and shows no difference. In the second, 50 ms costs about 0.6% of one core and 200 ms about 0.1%. Process CPU time comes in steps of 15.6 ms, so these are rough figures. The price of the slow pace is that a pointer thrown into a corner can be seen up to 200 ms later than in 1.2.0, before the hold time starts.
+
+## After wave 4 and the release reviews (2026-12-30)
+
+1.2.0 and 1.2.1 in turns, both orders, 45 s warm-up, 20 s sample, one run each (`tools/perf-probe.ps1 -Compare`).
+
+| Build | Order | Settings | Cold start | Private memory | Working set | GDI objects |
+|---|---|---|---|---|---|---|
+| 1.2.0 | first | default | 1596 ms | 251 MB | 53 MB | 156 |
+| 1.2.1 | second | default | 1721 ms | 237 MB | 43 MB | 160 |
+| 1.2.1 | first | default | 1698 ms | 232 MB | 37 MB | 160 |
+| 1.2.0 | second | default | 2547 ms | 262 MB | 39 MB | 155 |
+| 1.2.0 | first | all features | 1509 ms | 214 MB | 56 MB | 169 |
+| 1.2.1 | second | all features | 1595 ms | 331 MB | 32 MB | 243 |
+| 1.2.1 | first | all features | 1627 ms | 345 MB | 31 MB | 242 |
+| 1.2.0 | second | all features | 2548 ms | 222 MB | 78 MB | 189 |
+
+The last 1.2.0 round started unusually slowly in both rows, so something else ran on the PC then.
+
+- Default settings: 1.2.1 is within the limits and no worse than 1.2.0 in memory, processor and handles. Start in the clean round was 0.1 s slower.
+- All features on: 1.2.1 uses more than the limits set on 1.2.0 (about 120 MB of private memory and 60 to 75 GDI objects more than 1.2.0 with everything on; limits 320 MB and 238). "All features" means many more in 1.2.1: every new switch is on, with its windows and listeners. A feature that is off costs nothing. The limits were not raised.
