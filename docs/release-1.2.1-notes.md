@@ -29,10 +29,10 @@ Still open from earlier releases and touching 1.2.1:
 - File search (feature 3): the Windows index is used from the start; Everything is asked when it runs (a switch turns that off); Dockhaven's own list of names is off, because it needs about 100 MB of memory for every million files. It never reads USB disks, and does not watch a disk that Windows would let you unplug, so "Safely remove" keeps working.
 - Scope: on 2026-12-28 you asked to finish 1.2.1 faster. The 25 features of waves 5 to 7 that were not started (the island and media features, screen recording, the system care tools, the widget dashboard, window tabs, settings sync, automations, panel mode, the theme gallery, the first-run tour) moved to the 1.2.2 plan. Nothing half built is in this release.
 - Reviews: since 2026-12-28 Claude and Codex share the work again, as you asked. Neither reviews its own code.
-- Number keys (feature 50): Win+1 to Win+9 follow the order of the dock, also in Arabic, and work only while the dock replaces the taskbar.
+- Number keys (feature 51): Win+1 to Win+9 follow the order of the dock, also in Arabic, and work only while the dock replaces the taskbar.
 - Window rules (feature 29): start places count only for windows opened while Dockhaven runs; windows that were already open stay where they are. The rules and the paths of their programs travel in backups, as in 1.2.0.
 - Pinned results (feature 7) and shortcuts on a shelf (feature 26) follow the same safety rule as an icon pinned to the dock.
-- Shortcut sheet (feature 51): Win+Esc cannot be used while the sheet is held open with the Windows key.
+- Shortcut sheet (feature 50): Win+Esc cannot be used while the sheet is held open with the Windows key.
 - The compact dock now also shows short messages ("Copied", "Nothing to undo"); in 1.2.0 it kept them to itself.
 - Off at first: window restore for display changes, window rules, tiling, desktop shelves, number keys, the shortcut sheet, recent searches.
 - Off at first: Quick Look, the wallpaper click, the mouse tools, text snippets, keeping windows inside the screen. A restored backup never switches on what listens to the keyboard or the mouse.
