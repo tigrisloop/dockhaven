@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Dockhaven.Services;
@@ -203,6 +204,110 @@ public class ScrollCaptureTests
         var (run, _) = await Run([Page(0), Page(22)], edgeGutter: 1);
         Assert.Equal(Width, run.Picture!.PixelWidth);
     }
+
+    // ---- what may stand above the window ----
+
+    private static readonly Int32Rect Screen = new(0, 0, 1920, 1080);
+    // The main dock's window: see-through headroom above the surface that is seen and takes the mouse.
+    private static readonly ScrollCapture.Above Dock = new(new Int32Rect(0, 936, 1920, 144), Own: true);
+    private static bool PastTheDock(int x, int y) => !(x is >= 500 and < 1420 && y >= 1014);
+
+    [Fact]
+    public void TheDocksSeeThroughHeadroomCoversNothingButItsSurfaceDoes()
+    {
+        Assert.False(ScrollCapture.Covered(new(0, 0, 1920, 1014), [Dock], PastTheDock));   // a maximized window ends at the strip
+        Assert.True(ScrollCapture.Covered(new(0, 0, 1920, 1080), [Dock], PastTheDock));
+    }
+
+    [Fact]
+    public void ASmallSolidThingInASeeThroughWindowIsFound()
+    {
+        var sheet = new ScrollCapture.Above(Screen);
+        Assert.False(ScrollCapture.Covered(Screen, [sheet], (_, _) => true));
+        foreach (var (left, top) in new[] { (0, 0), (700, 333), (1904, 1064) })
+            Assert.True(ScrollCapture.Covered(Screen, [sheet], (x, y) => !(x >= left && x < left + 16 && y >= top && y < top + 16)));
+    }
+
+    [Fact]
+    public void ClickThroughWindowsOfOthersDoNotCountButDockhavensOwnStayOutOfThePicture()
+    {
+        var here = new Int32Rect(400, 300, 40, 40);
+        Assert.False(ScrollCapture.Covered(Screen, [new(Screen, ClickThrough: true)], (_, _) => true));
+        Assert.True(ScrollCapture.Covered(Screen, [new(here, ClickThrough: true, Own: true)], (_, _) => true));          // click ring, short message
+        Assert.False(ScrollCapture.Covered(Screen, [new(here, ClickThrough: true, Own: true, LeftOut: true)], (_, _) => true)); // screen corners
+        Assert.False(ScrollCapture.Covered(Screen, [new(new Int32Rect(1920, 0, 100, 100))], (_, _) => false));           // another display
+    }
+
+    [Fact]
+    public void AThinStripAtAScreenEdgeIsCutOffInsteadOfRefusingTheWindow()
+    {
+        bool Trigger(int x, int y) => y < 1078;   // the dock that hides itself keeps two pixels that take the mouse
+        bool Covered(Int32Rect area) => ScrollCapture.Covered(area, [Dock], Trigger);
+        Assert.Equal(new Int32Rect(2, 2, 1916, 1076), ScrollCapture.ClearOfEdges(Screen, Screen, 2, Covered));
+        var free = new Int32Rect(0, 0, 1920, 900);
+        Assert.Equal(free, ScrollCapture.ClearOfEdges(free, Screen, 2, Covered));
+        Assert.Equal(Screen, ScrollCapture.ClearOfEdges(Screen, Screen, 2, _ => true)); // something else covers it: reported as before
+    }
+
+    // ---- the part that scrolls ----
+
+    [Fact]
+    public void TheChildUnderThePointIsThePictureWhenItIsBigEnough()
+    {
+        var window = new Int32Rect(0, 0, 1920, 1014);
+        Assert.Equal(new Int32Rect(300, 80, 1600, 900), ScrollCapture.Pane(window, new(300, 80, 1600, 900), 800, 500));
+        Assert.Equal(new Int32Rect(300, 80, 1620, 934), ScrollCapture.Pane(window, new(300, 80, 1900, 2000), 800, 500)); // cut to what is seen
+        Assert.Equal(window, ScrollCapture.Pane(window, new(790, 490, 60, 30), 800, 500));    // a small control
+        Assert.Equal(window, ScrollCapture.Pane(window, new(900, 80, 900, 900), 800, 500));   // not under the point
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AColumnThatStandsStillIsCutOffLikeAFixedRow(bool scrollbar)
+    {
+        const int wide = 80, side = 30, edge = 5;
+        BitmapSource View(int start) => CaptureMarksTests.Picture(wide, Height, (x, y) =>
+            x < side ? Row(y * 7 % 251, x) : scrollbar && x >= wide - edge ? Row(start, x) : Row(y + start, x));
+        var (run, steps) = await Run([View(0), View(20), View(43)], edgeGutter: edge);
+
+        Assert.Equal(ScrollStop.Complete, run.Stop);
+        Assert.Equal(3, steps);
+        var width = wide - side - (scrollbar ? edge : 0);
+        var expected = CaptureMarksTests.Picture(width, Height + 43, (x, y) => Row(y, x + side));
+        Assert.Equal((width, Height + 43), (run.Picture!.PixelWidth, run.Picture.PixelHeight));
+        Assert.Equal(CaptureMarksTests.Pixels(expected), CaptureMarksTests.Pixels(run.Picture));
+    }
+
+    // ---- a window that is slow, or does not answer ----
+
+    [Fact]
+    public async Task MotionThatStartsAfterTheSixthSampleIsNotTheEndOfThePage()
+    {
+        var first = Page(0);
+        int steps = 0, samples = 0;
+        BitmapSource Read() => steps == 0 || steps == 1 && ++samples <= 6 ? first : Page(28);
+        var run = await ScrollCapture.RunAsync(Read, () => { steps++; return null; }, () => null, NoWait, answers: () => true);
+
+        Assert.Equal(ScrollStop.Complete, run.Stop);
+        Assert.Equal(Height + 28, run.Picture!.PixelHeight);
+    }
+
+    [Fact]
+    public async Task AWindowThatDoesNotAnswerIsNotComplete()
+    {
+        var first = Page(0);
+        var run = await ScrollCapture.RunAsync(() => first, () => null, () => null, NoWait, answers: () => false);
+        Assert.Equal(ScrollStop.NoAnswer, run.Stop);
+        Assert.Same(first, run.Picture);
+    }
+
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]   // Dockhaven runs as administrator, or UAC is off
+    public void OnlyALesserDockhavenRefusesAnAdministratorsWindow(bool target, bool own, bool refused) =>
+        Assert.Equal(refused, ScrollCapture.Refused(target, own));
 
     private static Task NoWait() => Task.CompletedTask;
 

@@ -109,7 +109,7 @@ internal sealed class CaptureEditorWindow : Window
     internal CaptureEditorWindow(BitmapSource picture, Func<bool>? discard = null, CaptureTargets? to = null, bool scrolling = false)
     {
         _to = to ?? CaptureTargets.Real;
-        if (scrolling) _viewport = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        if (scrolling) _viewport = new ScrollViewer { Focusable = false, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         _picture = picture;
         _width = picture.PixelWidth;
         _height = picture.PixelHeight;

@@ -57,5 +57,6 @@
   "CaptureScrollUnsettled": { "en": "Scrolling stopped because the picture kept changing.", "tr": "Görüntü değişmeye devam ettiği için kaydırma durdu.", "ar": "توقف التمرير لأن الصورة استمرت في التغيّر." },
   "CaptureScrollElevated": { "en": "Windows blocked scrolling. Dockhaven cannot scroll a window running as administrator.", "tr": "Windows kaydırmayı engelledi. Dockhaven, yönetici olarak çalışan bir pencereyi kaydıramaz.", "ar": "منع Windows التمرير. لا يستطيع Dockhaven تمرير نافذة تعمل بصلاحيات المسؤول." },
   "CaptureScrollUnavailable": { "en": "Windows could not capture or scroll the selected window.", "tr": "Windows seçilen pencereyi yakalayamadı veya kaydıramadı.", "ar": "تعذّر على Windows التقاط النافذة المحددة أو تمريرها." },
+  "CaptureScrollNoAnswer": { "en": "The window stopped answering. Only a part of the page was captured.", "tr": "Pencere yanıt vermeyi bıraktı. Sayfanın yalnızca bir bölümü yakalandı.", "ar": "توقفت النافذة عن الاستجابة. لم يُلتقط سوى جزء من الصفحة." },
   "CaptureScrollOccluded": { "en": "Scrolling stopped because something covers the selected window.", "tr": "Seçilen pencerenin önü kapandığı için kaydırma durdu.", "ar": "توقف التمرير لأن شيئًا ما يحجب النافذة المحددة." }
 }

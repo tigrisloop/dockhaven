@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Windows;
 
 namespace Dockhaven.Services;
 
@@ -42,7 +43,7 @@ internal static partial class ScrollCapture
         if (!Fits(target.Viewport.Width, target.Viewport.Height)) return new(null, ScrollStop.Limit);
         if (WheelPoint(point.X, point.Y) is not { } position) return new(null, ScrollStop.Unavailable);
         if (!SameWindow()) return new(null, ScrollStop.WindowLost);
-        if (Elevated(target.Process)) return new(null, ScrollStop.Elevated);
+        if (Refused(Elevated(target.Process), InnoMigration.IsElevated())) return new(null, ScrollStop.Elevated);
         if (NativeWindowTracker.IsExternalFullScreen(window)) return new(null, ScrollStop.Unavailable);
 
         if (GetForegroundWindow() != window) SetForegroundWindow(window);
@@ -55,8 +56,42 @@ internal static partial class ScrollCapture
         var dpi = Displays.GetDpiForWindow(window);
         var monitor = MonitorFromPoint(point, 0);
 
+        var viewport = target.Viewport;
+        var wheeled = WindowFromPoint(point);
+        if (wheeled != window && GetAncestor(wheeled, 2 /* GA_ROOT */) == window)
+            viewport = Pane(viewport, Displays.Bounds(wheeled), point.X, point.Y);
+
+        // The click that picked the window may still be drawing its ring: wait for it, a second at most.
+        var edge = (int)Math.Ceiling(4 * Displays.DpiAt(point.X, point.Y) / 96d);
+        for (var i = 0; ; i++)
+        {
+            viewport = ClearOfEdges(viewport, target.Display, edge, Blocked);
+            if (i == 12 || cancelled() || !Blocked(viewport)) break;
+            await Task.Delay(80).ConfigureAwait(false);
+        }
+
         var gutter = GetSystemMetricsForDpi(2 /* SM_CXVSCROLL */, Displays.DpiAt(point.X, point.Y));
-        return await RunAsync(() => ScreenCapture.Grab(target.Viewport), Step, Status, () => Task.Delay(80), edgeGutter: gutter).ConfigureAwait(false);
+        return await RunAsync(() => ScreenCapture.Grab(viewport), Step, Status, () => Task.Delay(80), edgeGutter: gutter, answers: Answers).ConfigureAwait(false);
+
+        // BitBlt reads the desktop, so what stands above the window is in the picture.
+        bool Blocked(Int32Rect area)
+        {
+            var above = new List<Above>();
+            var next = GetWindow(window, 3 /* GW_HWNDPREV */);
+            for (var i = 0; next != 0 && i < 512; i++, next = GetWindow(next, 3))
+                if (IsWindowVisible(next) && !IsIconic(next) && !Cloaked(next))
+                {
+                    GetWindowThreadProcessId(next, out var process);
+                    above.Add(new(Displays.VisibleBounds(next), (GetWindowLong(next, -20 /* GWL_EXSTYLE */) & 0x20 /* WS_EX_TRANSPARENT */) != 0,
+                        process == Environment.ProcessId, GetWindowDisplayAffinity(next, out var affinity) && affinity == 0x11 /* WDA_EXCLUDEFROMCAPTURE */));
+                }
+            return next != 0 || Covered(area, above, Reaches);
+        }
+
+        bool Reaches(int x, int y) => GetAncestor(WindowFromPoint(new ScreenPoint(x, y)), 2) == window;
+
+        // Sent, not posted: a reply means the window is reading its messages.
+        bool Answers() => SendMessageTimeout(wheeled, 0 /* WM_NULL */, 0, 0, 0x0002 /* SMTO_ABORTIFHUNG */, 1000, out _) != 0;
 
         bool SameWindow() => GetWindowThreadProcessId(window, out var process) == target.Thread && process == target.Process
             && IsWindowVisible(window) && !IsIconic(window) && !Cloaked(window);
@@ -67,13 +102,8 @@ internal static partial class ScrollCapture
             if (lost() || GetForegroundWindow() != window || !SameWindow() || Displays.VisibleBounds(window) != target.Bounds
                 || Displays.GetDpiForWindow(window) != dpi || !Displays.TryGetAreas(monitor, out var display, out _) || display != target.Display)
                 return ScrollStop.WindowLost;
-            // BitBlt reads the desktop. Refuse an obstructed viewport before and after taking each frame.
-            var above = GetWindow(window, 3 /* GW_HWNDPREV */);
-            for (var i = 0; above != 0 && i < 512; i++, above = GetWindow(above, 3))
-                if (IsWindowVisible(above) && !IsIconic(above) && !Cloaked(above)
-                    && ScreenCapture.OnMonitor(Displays.VisibleBounds(above), target.Viewport, minimum: 1) is not null)
-                    return ScrollStop.Occluded;
-            return above == 0 ? null : ScrollStop.Occluded;
+            // Refuse an obstructed viewport before and after taking each frame.
+            return Blocked(viewport) ? ScrollStop.Occluded : null;
         }
 
         ScrollStop? Step()
@@ -83,6 +113,7 @@ internal static partial class ScrollCapture
             if (hit == 0 || GetAncestor(hit, 2 /* GA_ROOT */) != window) return ScrollStop.Occluded;
             // Direct wheel message to the chosen child or top-level window. Never move the pointer or inject global input.
             const int wheelDown = -120 << 16;
+            wheeled = hit;
             if (PostMessage(hit, 0x020A /* WM_MOUSEWHEEL */, wheelDown, position)) return null;
             return Marshal.GetLastWin32Error() == 5 /* ERROR_ACCESS_DENIED */ ? ScrollStop.Elevated : ScrollStop.Unavailable;
         }
@@ -122,6 +153,10 @@ internal static partial class ScrollCapture
     [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int key);
     [DllImport("user32.dll", EntryPoint = "PostMessageW", SetLastError = true)]
     private static extern bool PostMessage(nint window, uint message, nint wParam, nint lParam);
+    [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW")]
+    private static extern nint SendMessageTimeout(nint window, uint message, nint wParam, nint lParam, uint flags, uint timeout, out nint result);
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLong(nint window, int index);
+    [DllImport("user32.dll")] private static extern bool GetWindowDisplayAffinity(nint window, out uint affinity);
     [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(nint window, int attribute, out int value, int size);
     [DllImport("kernel32.dll")] private static extern nint OpenProcess(uint access, bool inherit, uint id);
     [DllImport("kernel32.dll")] private static extern bool CloseHandle(nint handle);
