@@ -205,6 +205,17 @@ public class QuickSearchShelfTests : IDisposable
         Assert.False(shelf.Shortcut(Key.D5, Key.None, ModifierKeys.Control));
     });
 
+    /// <summary>The keyboard stays in the box, so the tab's new state has to be said.</summary>
+    [Fact]
+    public void ASwitchOfTheViewByKeyIsSaidToAScreenReader() => Use(shelf =>
+    {
+        var said = Field<TextBlock>(shelf.Window, "_resultAnnouncement");
+        shelf.Ctrl(Key.D2);
+        Assert.Equal(UiText.Get("QuickSearchShelfFiles"), said.Text);
+        shelf.Ctrl(Key.D2);
+        Assert.Equal(UiText.Get("QuickSearchShelfAll"), said.Text);
+    });
+
     [Fact]
     public void AKeyRightAfterASwitchWaitsForTheNewView() => Use(shelf =>
     {
