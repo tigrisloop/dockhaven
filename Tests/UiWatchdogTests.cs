@@ -388,6 +388,7 @@ public class UiWatchdogTests(ITestOutputHelper output)
     public void One_check_is_very_little_work()
     {
         const int checks = 20_000, block = 2_000;
+        var limit = TimeSpan.FromMinutes(1);   // once a run of the suite waited here for ever: rather a clear failure than a hang
         var (thread, dispatcher) = WindowThread();
         long now = 0;
         var watchdog = new UiWatchdog(answer => dispatcher.BeginInvoke(DispatcherPriority.Input, answer), () => now, () => false, _ => { });
@@ -395,7 +396,7 @@ public class UiWatchdogTests(ITestOutputHelper output)
         {
             now += UiWatchdog.CheckMs;
             watchdog.Check();
-            dispatcher.Invoke(static () => { }, DispatcherPriority.Background); // the window thread has answered
+            dispatcher.Invoke(static () => { }, DispatcherPriority.Background, CancellationToken.None, limit); // the window thread has answered
         }
         for (var i = 0; i < 1000; i++) Once();
 
@@ -411,7 +412,7 @@ public class UiWatchdogTests(ITestOutputHelper output)
             watchdog.Check();
             onThisThread.Stop();
             bytes += GC.GetAllocatedBytesForCurrentThread() - had;
-            dispatcher.Invoke(static () => { }, DispatcherPriority.Background);
+            dispatcher.Invoke(static () => { }, DispatcherPriority.Background, CancellationToken.None, limit);
             if (i % block == block - 1 && onThisThread.Elapsed < quietest) quietest = onThisThread.Elapsed;
         }
         var round = Stopwatch.StartNew();
@@ -419,7 +420,7 @@ public class UiWatchdogTests(ITestOutputHelper output)
         round.Stop();
 
         dispatcher.InvokeShutdown();
-        thread.Join();
+        Assert.True(thread.Join(limit));
 
         var microseconds = quietest.TotalMicroseconds / block;
         var roundTrip = round.Elapsed.TotalMicroseconds / checks;

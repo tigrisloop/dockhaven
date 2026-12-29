@@ -22,9 +22,9 @@ public class DockEffectsTests
         Assert.All(EffectsLayer.Kinds, kind => Assert.Contains("DockEffect" + char.ToUpperInvariant(kind[0]) + kind[1..], keys));
     }
 
-    private static DockParticleEffect Make(string kind, double width, double height)
+    private static DockParticleEffect Make(string kind, double width, double height, bool alwaysDark = false)
     {
-        var effect = new DockParticleEffect(kind) { Width = width, Height = height };
+        var effect = new DockParticleEffect(kind, alwaysDark) { Width = width, Height = height };
         effect.Measure(new Size(width, height));
         effect.Arrange(new Rect(0, 0, width, height));
         return effect;
@@ -73,7 +73,8 @@ public class DockEffectsTests
     {
         foreach (var kind in EffectsLayer.Kinds)
         {
-            var effect = Make(kind, 900, 70);
+            // Always dark: a change between light and dark starts anew too, and tests on other threads switch the theme.
+            var effect = Make(kind, 900, 70, alwaysDark: true);
             effect.Step();
             var first = effect.Raster.Pixels;
             foreach (var width in new[] { 930d, 985, 1200, 900 })  // one frame each: the pointer passes over the icons
