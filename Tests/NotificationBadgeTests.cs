@@ -49,7 +49,7 @@ public class NotificationCountForAppTests
     {
         var app = new Dockhaven.Models.DockApp("Chat", @"C:\Apps\chat.exe") { HasNotification = true };
         Assert.True(app.ShowNotificationDot);
-        Assert.Equal("Chat", app.AccessibleName);
+        Assert.StartsWith("Chat, ", app.AccessibleName); // a screen reader does not see the dot
         app.NotificationCount = 120;
         Assert.False(app.ShowNotificationDot);
         Assert.True(app.HasNotificationCount);
