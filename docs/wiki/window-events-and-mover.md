@@ -195,3 +195,36 @@ Windows (`SettingsWindow.WindowRules.cs`).
   move gets the note `LookRefusal.Place`. A cleared place that cannot go back now (hidden to the tray) is tried again when the
   list has the window.
 - An installed web app's rule goes before its browser's (`AppRules.FindKey`).
+
+## Tiling layouts
+
+`Services/Tiling/TilingHost.cs` starts its own subscriptions only when a display is enabled. It keeps layout order per display and
+virtual desktop. A burst of window events requests one reflow, and moves yield between windows so a drag can stop the batch. Cloak
+and uncloak events wake the host, and documented Windows APIs identify the desktop of an eligible window. Windows that are
+minimized, maximized or on another desktop skip the visible layout. An undersized tile waits for space while preserving its order.
+
+Tiling holds a window once it has a tile. Both forms of display restore yield to tiling, including while the shared journal still
+owes the window its former place. A drag that changes geometry, a window command or a workspace floats a tiled window, and its
+manual place wins. Win+arrow and Win+Shift+arrow send no move event, so a window in front that had its tile and is now snapped
+(`IsWindowArranged`) or on another display, with the same displays as before, counts as moved by the person too. A window that
+repeatedly refuses its tile also floats; pausing starts that count again. A window with a higher-priority owner is left alone.
+
+A window that leaves a display only because that display is gone goes back to it when it returns, with its old place from before
+tiling, unless the person moves it meanwhile. Windows moves windows before it says that the displays changed, so another set of
+displays seen by a layout is taken as that change. A window Windows cannot tell the desktop of keeps its slot; one shown on all
+desktops floats (`TilingDesktop.OnAllDesktops`). A tiled window the person maximizes stays maximized and gets its old restore
+rectangle when it is put back, in the dock and in Recovery.
+
+Pause or disable returns journaled windows. The shared mover keeps any place that could not be restored and can retry on the
+dock's existing window observations after disable. The feature owns no subscriptions while disabled. On exit, startup after a crash,
+or in Dockhaven Recovery, the same journal supplies the remaining original places. Recovery leaves a tiled window alone while a
+drag is in progress or when the window is elevated or borderless full screen.
+
+**Wiring.** `App.Tiling.cs` makes the host only once a display is switched on, after the startup recovery, and shuts it down before
+the shared exit restore. `Models/Features/TilingSettings.cs` holds, per display key, the switch, the layout and the gap; the switch is
+per display and every virtual desktop keeps its own order. `Services/Tiling/TilingCommands.cs` are the rows of the shortcut table
+(keys only while a display is on; only pause has keys of its own, Ctrl+Alt+Shift+P). A resize arrow moves an edge of the front
+window: the one on that side outwards, or else the opposite one inwards. A window rule with "Do not tile" (`AppWindowRule.Float`)
+keeps an app out; its app is told by `NativeWindowTracker.Describe` when the window list does not have the window yet. A restored
+backup switches no display on. `SettingsWindow.Tiling.cs` warns while PowerToys FancyZones runs, looked for when the window comes
+to the front.

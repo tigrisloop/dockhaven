@@ -68,6 +68,9 @@ internal static class AppRules
     internal static bool HiddenFromDock(IReadOnlyDictionary<string, AppWindowRule> rules, TrackedWindow window) =>
         Find(rules, window)?.HideFromDock == true;
 
+    internal static bool Floats(IReadOnlyDictionary<string, AppWindowRule> rules, TrackedWindow window) =>
+        Find(rules, window)?.Float == true;
+
     internal static bool HidesDockInFront(IReadOnlyDictionary<string, AppWindowRule> rules, TrackedWindow? window) =>
         window is not null && Find(rules, window)?.AutoHideInFront == true;
 

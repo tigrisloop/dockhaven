@@ -44,6 +44,15 @@ internal sealed class NativeWindows : IWindowSystem
         return traits;
     }
 
+    internal static nint DraggedWindow()
+    {
+        var gui = new GuiThread { Size = Marshal.SizeOf<GuiThread>() };
+        return GetGUIThreadInfo(0, ref gui) && (gui.Flags & 0x2 /* GUI_INMOVESIZE */) != 0 ? gui.MoveSize : 0;
+    }
+
+    public bool CanTile(nint window) => Tiling.TilingDesktop.CanTile(window);
+    public bool DraggingAnyWindow => DraggedWindow() != 0;
+
     internal static bool Minimized(nint window) => IsIconic(window);
     public Display[] Screens() => Displays.Read();
     public nint Foreground() => GetForegroundWindow();
@@ -76,6 +85,8 @@ internal sealed class NativeWindows : IWindowSystem
         return Displays.TryGetAreas(MonitorFromRect(ref area, 2 /* nearest */), out var display, out var work)
             ? BetweenScreenAndWorkspace(rect, display, work, toScreen) : rect;
     }
+
+    public bool Arranged(nint window) => IsWindowArranged(window);
 
     public bool Sizable(nint window) => (GetWindowLong(window, -16 /* GWL_STYLE */) & 0x00040000 /* WS_THICKFRAME */) != 0;
 
@@ -159,6 +170,7 @@ internal sealed class NativeWindows : IWindowSystem
     [StructLayout(LayoutKind.Sequential)]
     private struct GuiThread { public int Size, Flags; public nint Active, Focus, Capture, MenuOwner, MoveSize, Caret; public Rectangle CaretRect; }
 
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindowArranged(nint window);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindow(nint window);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindowVisible(nint window);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsIconic(nint window);

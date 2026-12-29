@@ -289,6 +289,7 @@ public partial class App : Application
             FeaturePreferences.Changed += (_, _) => _startKey?.Listen(!FeaturePreferences.Current.UseWindowsStart);
         }
         Placement.Initialize();
+        StartTiling(); // after the recovery above: an earlier run's windows are back before any is tiled
         Shortcuts = Services.ShortcutHost.Start(this);
         SystemEvents.DisplaySettingsChanged += DisplayChanged;
         SystemEvents.UserPreferenceChanged += PreferenceChanged;
@@ -534,6 +535,7 @@ public partial class App : Application
     {
         using var busy = UiWatchdog.Doing(UiWork.Exit);
         LogExit(e.ApplicationExitCode);
+        _tiling?.Shutdown(_sessionOver || _sessionAsked); // before the shared restore: it lets go of its windows
         Services.WindowMover.PutBackOnExit(_sessionOver || _sessionAsked);
         _sessionEnd?.Dispose();
         _startKey?.Dispose();

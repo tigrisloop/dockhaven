@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO;
+using System.Numerics;
 using System.Windows;
 
 namespace Dockhaven.Services;
@@ -41,6 +42,10 @@ internal interface IWindowSystem
     void Unmaximize(nint window);
     /// <summary>The window has a border to size it by.</summary>
     bool Sizable(nint window) => true;
+    /// <summary>Windows calls the window snapped: it was arranged with Snap, the keys included.</summary>
+    bool Arranged(nint window) => false;
+    bool CanTile(nint window) => Sizable(window);
+    bool DraggingAnyWindow => false;
     bool SetBounds(nint window, Int32Rect bounds);
     /// <summary>Posts the move and does not wait until the program has taken it. False when Windows refuses it.</summary>
     bool Post(nint window, Int32Rect bounds) => SetBounds(window, bounds);
@@ -82,6 +87,7 @@ internal sealed class WindowMover
     private readonly Dictionary<long, Entry> _entries = [];
     private readonly Dictionary<WindowId, int> _holds = [];
     private readonly HashSet<(WindowId, string)> _applied = [];
+    private readonly Dictionary<nint, (WindowId Id, WindowPlace Before)> _stoppedTiling = [];
 
     /// <summary>Where the window was, and where the last move left it (null when that is not known).</summary>
     private sealed record Entry(WindowId Id, int Movers, MoveSource Last, WindowPlace Place, WindowPlace? Left = null);
@@ -94,7 +100,12 @@ internal sealed class WindowMover
 
     /// <summary>The person had a window moved: a window command or a workspace.</summary>
     internal event Action<nint>? ByPerson;
-    internal void MovedByPerson(nint window) => ByPerson?.Invoke(window);
+    internal void MovedByPerson(nint window)
+    {
+        if (_stoppedTiling.TryGetValue(window, out var stopped) && _windows.Identify(window) == stopped.Id)
+            ForgetTiling(stopped.Id);
+        ByPerson?.Invoke(window);
+    }
     /// <summary>For what moves a window without the mover. With no mover yet, nobody listens.</summary>
     internal static void SharedMovedByPerson(nint window) => _shared?.MovedByPerson(window);
 
@@ -106,7 +117,11 @@ internal sealed class WindowMover
 
     internal void Release(nint window, MoveSource source)
     {
-        if (_windows.Identify(window) is not { } id) return;
+        if (_windows.Identify(window) is { } id) Release(id, source);
+    }
+
+    internal void Release(WindowId id, MoveSource source)
+    {
         if ((_holds.GetValueOrDefault(id) & ~Bit(source)) is var rest and not 0) _holds[id] = rest;
         else _holds.Remove(id);
     }
@@ -132,7 +147,8 @@ internal sealed class WindowMover
         var traits = source == MoveSource.SlideBack ? _windows.Traits(window, 0) : _windows.Traits(window);
         if (Owned(id, source) || source != MoveSource.User && traits.HasFlag(WindowTraits.Dragged))
             return MoveResult.Outranked;
-        if ((traits & LeftAlone) != 0) return MoveResult.Skipped;
+        if ((traits & LeftAlone) != 0 || source == MoveSource.Tiling
+            && !_windows.CanTile(window)) return MoveResult.Skipped;
         if (source == MoveSource.User) MovedByPerson(window); // also when it is there already
         if (_windows.Rects(window) is not { } now) return MoveResult.Failed;
         var maximized = traits.HasFlag(WindowTraits.Maximized);
@@ -176,6 +192,7 @@ internal sealed class WindowMover
     internal MoveResult PlaceAgain(nint window, WindowPlace place, MoveSource source)
     {
         if (_windows.Identify(window) is not { } id) return MoveResult.Skipped;
+        if (source == MoveSource.DisplayRestore && TilingOwns(id)) return MoveResult.Outranked;
         var traits = _windows.Traits(window);
         if (Owned(id, source) || traits.HasFlag(WindowTraits.Dragged)) return MoveResult.Outranked;
         if ((traits & (NotNow | WindowTraits.Cloaked | WindowTraits.Parked | WindowTraits.Own)) != 0) return MoveResult.Skipped;
@@ -189,6 +206,40 @@ internal sealed class WindowMover
 
     /// <summary>A higher source than this one holds the window.</summary>
     internal bool Held(nint window, MoveSource source) => _windows.Identify(window) is { } id && Owned(id, source);
+
+    // Display restore must also yield before the first tile move and while an original place is still owed.
+    internal bool TilingOwns(nint window) =>
+        (_entries.ContainsKey(window) || _holds.Keys.Any(id => id.Handle == window))
+        && _windows.Identify(window) is { } id && TilingOwns(id);
+
+    internal bool TilingOwns(WindowId id) =>
+        (_holds.GetValueOrDefault(id) & Bit(MoveSource.Tiling)) != 0
+        || HasTilingJournal(id);
+
+    internal void DeferTilingRestore(WindowId id, WindowPlace before)
+    {
+        if (HasTilingJournal(id)) _stoppedTiling[(nint)id.Handle] = (id, before);
+    }
+
+    // Called by the dock's existing window observation, with no tiling hook or timer.
+    internal void RestoreStoppedTiling(Func<bool> blocked)
+    {
+        if (_stoppedTiling.Count == 0 || blocked()) return;
+        PutBack(MoveSource.Tiling, _stoppedTiling.ToDictionary(pair => pair.Key, pair => pair.Value.Before),
+            window => !blocked() && _stoppedTiling.TryGetValue(window, out var stopped) && HasTilingJournal(stopped.Id));
+        foreach (var (window, stopped) in _stoppedTiling.ToArray())
+            if (!HasTilingJournal(stopped.Id)) _stoppedTiling.Remove(window);
+    }
+
+    internal bool HasTilingJournal(WindowId id) =>
+        _entries.TryGetValue(id.Handle, out var entry) && entry.Id == id && (entry.Movers & Bit(MoveSource.Tiling)) != 0;
+
+    internal void ForgetTiling(WindowId id)
+    {
+        if (_stoppedTiling.TryGetValue((nint)id.Handle, out var stopped) && stopped.Id == id)
+            _stoppedTiling.Remove((nint)id.Handle);
+        if (HasTilingJournal(id)) Forget(id);
+    }
 
     /// <summary>The window rectangle that puts the visible frame on <paramref name="visible"/>.</summary>
     internal static Int32Rect Outer(Int32Rect visible, Int32Rect window, Int32Rect frame) => new(
@@ -215,7 +266,8 @@ internal sealed class WindowMover
             {
                 if (Owned(entry.Id, source) || !inTime() || !Restore(entry with { Place = found }, parkedToo: false)) continue;
                 // The place that was asked for: the move is only posted, so reading the window now can still give the old one.
-                _entries[handle] = entry with { Movers = rest, Left = OnADisplay(found) };
+                // The last mover is one that is left, so that ForgetLeft of that one finds the entry.
+                _entries[handle] = entry with { Movers = rest, Last = (MoveSource)BitOperations.Log2((uint)rest), Left = OnADisplay(found) };
             }
             else if (rest != 0 && entry.Last != source) _entries[handle] = entry with { Movers = rest };
             else if (!Owned(entry.Id, source) && inTime() && Restore(entry, parkedToo: false)) _entries.Remove(handle);
@@ -272,9 +324,15 @@ internal sealed class WindowMover
     {
         var window = (nint)entry.Id.Handle;
         if (_windows.Identify(window) != entry.Id) return true;
+        if (entry.Last == MoveSource.Tiling && _windows.DraggingAnyWindow) return false;
         var wait = NotNow | WindowTraits.Dragged | (parkedToo ? WindowTraits.None : WindowTraits.Parked);
         var traits = _windows.Traits(window);
         if ((traits & wait) != 0) return false;
+        // A tiled window the person has maximized since stays maximized and gets its old restore rectangle: its own is
+        // still the tile's. One moved first and then maximized is the person's, as below.
+        if (entry.Last == MoveSource.Tiling && _windows.Place(window) is { Maximized: true } tiled
+            && (entry.Left is not { } was || Near(tiled.Normal, was.Normal)))
+            return _windows.PutBack(window, OnADisplay(entry.Place) with { Maximized = true });
         // Moved, sized or maximized by the person since: it stays. A parked window cannot be told, and it must come back.
         if (entry.Left is { } left && !traits.HasFlag(WindowTraits.Parked))
         {
@@ -291,6 +349,17 @@ internal sealed class WindowMover
         var displays = _windows.Screens();
         return displays.Length == 0 || WindowPlacement.VisibleOn(place.Bounds, displays) ? place
             : place with { Bounds = WindowPlacement.Fit(place.Bounds, displays[0].Work, center: true) };
+    }
+
+    /// <summary>
+    /// A window about to be moved again goes back to <paramref name="place"/>, known from before, not to where it is now.
+    /// An entry it has already keeps its own.
+    /// </summary>
+    internal void Owe(nint window, WindowPlace place, MoveSource source)
+    {
+        if (_windows.Identify(window) is not { } id || _entries.TryGetValue(id.Handle, out var old) && old.Id == id) return;
+        _entries[id.Handle] = new(id, Bit(source), source, place);
+        if (!Save()) _entries.Remove(id.Handle);
     }
 
     private bool Remember(nint window, WindowId id, MoveSource source)
@@ -316,7 +385,7 @@ internal sealed class WindowMover
     /// <summary>A higher source than this one holds the window.</summary>
     private bool Owned(WindowId id, MoveSource source) => _holds.GetValueOrDefault(id) >= Bit(source) << 1;
 
-    private static bool Near(Int32Rect a, Int32Rect b) =>
+    internal static bool Near(Int32Rect a, Int32Rect b) =>
         Math.Abs(a.X - b.X) <= 1 && Math.Abs(a.Y - b.Y) <= 1 && Math.Abs(a.Width - b.Width) <= 2 && Math.Abs(a.Height - b.Height) <= 2;
 
     // One line per window: handle, program start, movers, last mover, maximized, the window rectangle, the restore rectangle,

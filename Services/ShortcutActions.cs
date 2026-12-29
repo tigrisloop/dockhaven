@@ -110,6 +110,10 @@ internal static class ShortcutActions
         // The window commands: no keys until the person records some.
         all.AddRange(WindowCommands.All.Select(command => new ShortcutAction(command.ShortcutId, () => command.Name, null,
             app => WindowCommands.Run(command.Id, WindowCommands.Target(app.FeatureDock?.WindowBehindKeys ?? 0))) { YieldsToFancyZones = true }));
+        // Tiling: keys only while a display is switched on. Pause alone has keys of its own.
+        all.AddRange(Tiling.TilingCommands.All.Select(command => new ShortcutAction("tiling" + command.Id, Text(command.TitleKey),
+            command.Id == "pause" ? new(CtrlAlt | KeyChord.Shift, 'P') : null, app => app.TilingCommand(command.Id))
+            { While = s => s.Tiling?.On == true }));
         return all;
     }
 

@@ -11,7 +11,7 @@ internal sealed partial class WindowPlacement
 {
     private DisplayMemory? _memory;
     private SetupReader? _reader;
-    private IDisposable? _placed, _fronted;
+    private IDisposable? _setupLocation, _fronted;
 
     private void SyncSetups()
     {
@@ -26,9 +26,9 @@ internal sealed partial class WindowPlacement
         _memory = new(new NativeWindows(), mover ?? WindowMover.Shared, _reader.Read, () => _seen.ToArray(),
             WindowSlideBack.OnceAfter, () => SessionPause.Paused || FullScreen.AppInFront());
         // A move, a size, maximized, minimized: every one changes where a window is. A desktop switch changes which are in front.
-        _placed = WindowEvents.Shared.Listen(WindowEvents.LocationChange, WindowEvents.LocationChange, _ => _memory?.Touched());
+        _setupLocation = WindowEvents.Shared.Listen(WindowEvents.LocationChange, WindowEvents.LocationChange, _ => _memory?.Touched());
         _fronted = WindowEvents.Shared.Listen(WindowEvents.Foreground, WindowEvents.Foreground, _ => _memory?.Touched());
-        if (_placed is null || _fronted is null) AppLog.Write("Windows back after a display change: Windows refused a window event hook.");
+        if (_setupLocation is null || _fronted is null) AppLog.Write("Windows back after a display change: Windows refused a window event hook.");
         SystemEvents.PowerModeChanged += Power;
         SessionPause.Changed += Seen;
         _memory.Start();
@@ -39,10 +39,10 @@ internal sealed partial class WindowPlacement
         if (_memory is null) return;
         SystemEvents.PowerModeChanged -= Power;
         SessionPause.Changed -= Seen;
-        _placed?.Dispose();
+        _setupLocation?.Dispose();
         _fronted?.Dispose();
         _memory.Dispose();
-        (_memory, _reader, _placed, _fronted) = (null, null, null, null);
+        (_memory, _reader, _setupLocation, _fronted) = (null, null, null, null);
         foreach (var window in _seen) Remember(window); // the simple return starts from where the windows are now
     }
 

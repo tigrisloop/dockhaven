@@ -130,11 +130,22 @@ internal static class SettingsBackup
             if (key.Equals("Mcp", StringComparison.OrdinalIgnoreCase) || key.Equals("AskAi", StringComparison.OrdinalIgnoreCase)
                 || key.Equals("DesktopReveal", StringComparison.OrdinalIgnoreCase) && root[key] is not null) root.Remove(key);
             else if (HooksInput.Contains(key, StringComparer.OrdinalIgnoreCase)) root[key] = null; // the dock writes "no record" as null
+            else if (key.Equals("Tiling", StringComparison.OrdinalIgnoreCase)) NoSwitchedOnDisplays(root[key]);
             else if (key.Equals("Mars", StringComparison.OrdinalIgnoreCase) && root[key] is System.Text.Json.Nodes.JsonObject mars)
                 foreach (var own in mars.Select(p => p.Key).Where(k => k.ToLowerInvariant() is "provider" or "endpoint" or "model").ToList()) mars.Remove(own);
         }
         NoChosenPlaces(root);
         return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+    }
+
+    /// <summary>Tiling moves every window of a display: a restore switches none on. The layouts and gaps come along.</summary>
+    private static void NoSwitchedOnDisplays(JsonNode? tiling)
+    {
+        static IEnumerable<KeyValuePair<string, JsonNode?>> Named(JsonNode? node, string name) =>
+            (node as JsonObject)?.Where(pair => pair.Key.Equals(name, StringComparison.OrdinalIgnoreCase)) ?? [];
+        foreach (var displays in Named(tiling, "Displays").Select(pair => pair.Value).OfType<JsonObject>())
+            foreach (var display in displays.Select(pair => pair.Value).OfType<JsonObject>())
+                foreach (var key in Named(display, "Enabled").Select(pair => pair.Key).ToList()) display.Remove(key);
     }
 
     /// <summary>The recordings folder, the capture folder and the calendar link decide where microphone audio and screen pictures go and what the dock fetches: a restore never takes them from a backup.</summary>

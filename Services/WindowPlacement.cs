@@ -37,6 +37,7 @@ internal sealed partial class WindowPlacement(App app, WindowMover? mover = null
             _memory?.PersonMoved(moved.Window);
             _waiting.Remove(moved.Window); // where the person puts it, it stays
             _expected.Remove(moved.Window);
+            RestoreStoppedTiling();
         });
         if (app.Smoke) return; // the self-test places windows where it likes
         app.FeaturePreferences.Changed += (_, _) => SyncSetups();
@@ -74,6 +75,7 @@ internal sealed partial class WindowPlacement(App app, WindowMover? mover = null
     internal void TrackWindows(IReadOnlyList<TrackedWindow> windows)
     {
         if (_displays.Length == 0) return; // not started: what is open now gets its rules at the start
+        RestoreStoppedTiling();
         var current = windows.Select(w => w.Handle).ToHashSet();
         foreach (var handle in _seen.Except(current).ToArray())
         {
@@ -191,9 +193,12 @@ internal sealed partial class WindowPlacement(App app, WindowMover? mover = null
         RulesChanged?.Invoke();
     }
 
+    private void RestoreStoppedTiling() => Mover.RestoreStoppedTiling(
+        static () => SessionPause.Paused || NativeWindows.DraggedWindow() != 0 || FullScreen.AppInFront());
+
     private void Remember(nint window)
     {
-        if (window == 0 || IsIconic(window) || IsZoomed(window) || !_seen.Contains(window)) return;
+        if (window == 0 || IsIconic(window) || IsZoomed(window) || !_seen.Contains(window) || Mover.TilingOwns(window)) return;
         var monitor = Displays.MonitorFromWindow(window, 2);
         var display = _displays.FirstOrDefault(d => d.Handle == monitor);
         var bounds = Displays.Bounds(window);
@@ -216,7 +221,7 @@ internal sealed partial class WindowPlacement(App app, WindowMover? mover = null
         var ids = next.Select(d => d.Key).ToHashSet();
         foreach (var (window, placement) in _positions)
         {
-            if (ids.Contains(placement.Display) || _disconnected.ContainsKey(window)) continue;
+            if (ids.Contains(placement.Display) || _disconnected.ContainsKey(window) || Mover.TilingOwns(window)) continue;
             _disconnected.Add(window, placement);
             var bounds = Displays.Bounds(window);
             if (VisibleOn(bounds, next)) continue;
@@ -227,7 +232,7 @@ internal sealed partial class WindowPlacement(App app, WindowMover? mover = null
         {
             var display = next.FirstOrDefault(d => d.Key == placement.Display);
             if (display.Handle == 0) continue;
-            if (SameWindow(window, placement.Pid) && !IsIconic(window) && !IsZoomed(window))
+            if (!Mover.TilingOwns(window) && SameWindow(window, placement.Pid) && !IsIconic(window) && !IsZoomed(window))
                 TryMove(window, Fit(placement.Area, display.Work, false));
             _disconnected.Remove(window);
         }
@@ -293,6 +298,13 @@ internal sealed partial class WindowPlacement(App app, WindowMover? mover = null
             menu.Items.Remove(old);
     }
 
+    /// <summary>A move from the rule menu is the person's: tiling and the display memory hear of it before the window moves.</summary>
+    internal void PlaceOnDisplay(nint window, Display display, bool maximize)
+    {
+        Mover.MovedByPerson(window);
+        (applyRule ?? ApplyRule)(window, display, maximize);
+    }
+
     internal void AddRuleMenu(ContextMenu menu, string executable, nint window)
     {
         RemoveRuleMenu(menu);
@@ -319,8 +331,7 @@ internal sealed partial class WindowPlacement(App app, WindowMover? mover = null
                 {
                     // "Place window" asks for the middle of that display, so a saved place would undo it at the next start.
                     Save(saved with { Display = display.Key, Maximize = maximize, Position = null });
-                    _memory?.PersonMoved(window);
-                    ApplyRule(window, display, maximize);
+                    PlaceOnDisplay(window, display, maximize);
                 };
                 choices.Items.Add(item);
             }
