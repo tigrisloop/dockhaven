@@ -31,6 +31,7 @@ public sealed class StopwatchWidget : DockWidget
     private TimeSpan? _countdown; // null: stopwatch mode
     private bool _live = true;
     private readonly Action _changed;
+    private readonly System.ComponentModel.PropertyChangedEventHandler _language;
 
     public StopwatchWidget()
     {
@@ -57,7 +58,8 @@ public sealed class StopwatchWidget : DockWidget
         _tile = Ui.Tile(row, (_, _) => Toggle(), 10);
         _popup = new WidgetPopup(_tile);
         _tick.Tick += (_, _) => Render();
-        UiText.Current.PropertyChanged += (_, _) => Render();
+        _language = (_, _) => Render();
+        UiText.Current.PropertyChanged += _language;
         _countdown = Countdowns.Find(CountdownId)?.Length; // one that still runs from before
         _changed = () =>
         {
@@ -78,6 +80,7 @@ public sealed class StopwatchWidget : DockWidget
     public override void Dispose()
     {
         Countdowns.Changed -= _changed;
+        UiText.Current.PropertyChanged -= _language;
         base.Dispose();
     }
 

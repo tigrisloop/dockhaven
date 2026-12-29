@@ -40,6 +40,16 @@ public sealed class CountdownWidgetTests
         }
     });
 
+    /// <summary>A widget left listening would fail whichever test changes the language next, on a thread that is not its own.</summary>
+    [Fact]
+    public void ADisposedCountdownWidgetNoLongerFollowsTheLanguage()
+    {
+        Run(() => new Widgets.StopwatchWidget().Dispose());
+        var before = UiText.Current.Language;
+        try { UiText.Current.SetLanguage(before == Models.AppLanguage.Arabic ? Models.AppLanguage.English : Models.AppLanguage.Arabic); }
+        finally { UiText.Current.SetLanguage(before); }
+    }
+
     [Fact]
     public void ADesktopTimerKeepsRunningWhenItsWindowClosesAndStopsWhenItIsTakenOff() => Run(() =>
     {

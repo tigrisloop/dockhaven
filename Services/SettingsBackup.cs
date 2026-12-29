@@ -92,7 +92,7 @@ internal static class SettingsBackup
     }
 
     /// <summary>Key names whose value is personal text or a personal list in any file of a backup (compared without case).</summary>
-    private static readonly string[] PrivateValues = ["Note", "CalendarFeedUrl", "MemoFolder", "LrclibAppId", "Todos", "RamadanDua", "ExcludedFolders"];
+    private static readonly string[] PrivateValues = ["Note", "CalendarFeedUrl", "MemoFolder", "SaveFolder", "LrclibAppId", "Todos", "RamadanDua", "ExcludedFolders"];
 
     private static void Scrub(System.Text.Json.Nodes.JsonNode node)
     {
@@ -137,7 +137,7 @@ internal static class SettingsBackup
         return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
     }
 
-    /// <summary>The recordings folder and the calendar link decide where the microphone audio goes and what the dock fetches: a restore never takes them from a backup.</summary>
+    /// <summary>The recordings folder, the capture folder and the calendar link decide where microphone audio and screen pictures go and what the dock fetches: a restore never takes them from a backup.</summary>
     private static void NoChosenPlaces(System.Text.Json.Nodes.JsonNode node)
     {
         if (node is System.Text.Json.Nodes.JsonObject obj)
@@ -145,6 +145,7 @@ internal static class SettingsBackup
             foreach (var key in obj.Select(p => p.Key).ToList())
             {
                 if (key.Equals("MemoFolder", StringComparison.OrdinalIgnoreCase) || key.Equals("CalendarFeedUrl", StringComparison.OrdinalIgnoreCase)
+                    || key.Equals("SaveFolder", StringComparison.OrdinalIgnoreCase) // where captures are written
                     || key.Equals("HolidayCountry", StringComparison.OrdinalIgnoreCase)) obj[key] = null; // a country makes the dock ask a server
                 else if (key.Equals("OwnIndex", StringComparison.OrdinalIgnoreCase)) obj.Remove(key); // it reads every file name of this PC
                 else if (key.Equals("KeepHistory", StringComparison.OrdinalIgnoreCase)) obj.Remove(key); // it writes down what is searched

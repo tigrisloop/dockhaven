@@ -2,7 +2,7 @@
 
 **What it does.** A live, croppable picture of any window in a corner, always on top, with opacity and click-through (item 27). Opened from the dock icon's menu (next to Always on top) or by a shortcut the person records; at most 4 windows.
 
-**Files.** `Services/PipGeometry.cs` (pure: size, place, chosen area, the thumbnail's source rectangle), `Services/PipHost.cs` (which windows are pinned, window events, lock state), `Services/PipMenu.cs` (the items of the dock menus and of the picture's own menu), `PipWindow.cs` (the window and its DWM thumbnail), `App.Pip.cs` (the Windows calls, choosing an area), `App.Hud.cs` (short messages of the whole app while the full dock is not there), `SettingsWindow.Pip.cs` (help and the two shortcut rows). The area is chosen with the picker of `ScreenTextGrab` (`PickAreaAsync`).
+**Files.** `Services/PipGeometry.cs` (pure: size, place, chosen area, the thumbnail's source rectangle), `Services/PipHost.cs` (which windows are pinned, window events, lock state), `Services/PipMenu.cs` (the items of the dock menus and of the picture's own menu), `PipWindow.cs` (the window and its DWM thumbnail), `App.Pip.cs` (the Windows calls, choosing an area), `App.Hud.cs` (short messages of the whole app while the full dock is not there), `SettingsWindow.Pip.cs` (help and the two shortcut rows). The area is chosen with the one screen picker (`ScreenCapture.PickAreaAsync` in `Services/ScreenCapture.cs`).
 
 **Invariants.**
 - Nothing pinned: no hook, listener or timer. The window events and the lock state are heard from the first pinned window to the last.

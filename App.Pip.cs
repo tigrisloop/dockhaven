@@ -26,7 +26,7 @@ public partial class App
             return;
         }
         NativeWindowTracker.Activate(source); // what is dragged over must be in sight
-        if (await ScreenTextGrab.PickAreaAsync("Pip_AreaHint", delayMs: 350) is not { } chosen) return;
+        if (await ScreenCapture.PickAreaAsync(UiText.Get("Pip_AreaHint"), delayMs: 350) is not { } chosen) return;
         if (PipGeometry.Share(chosen, Displays.Bounds(source), Displays.VisibleBounds(source)) is not { } share)
         {
             Ui.ShowHud("IconPin", UiText.Get("Pip_AreaOutside"));

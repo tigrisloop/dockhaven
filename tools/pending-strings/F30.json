@@ -1,0 +1,322 @@
+{
+  "CaptureTitle": {
+    "en": "Capture editor",
+    "tr": "Yakalama düzenleyicisi",
+    "ar": "محرر اللقطات"
+  },
+  "CaptureTools": {
+    "en": "Tools",
+    "tr": "Araçlar",
+    "ar": "الأدوات"
+  },
+  "CaptureToolArrow": {
+    "en": "Arrow",
+    "tr": "Ok",
+    "ar": "سهم"
+  },
+  "CaptureToolText": {
+    "en": "Text",
+    "tr": "Metin",
+    "ar": "نص"
+  },
+  "CaptureToolStep": {
+    "en": "Step",
+    "tr": "Adım",
+    "ar": "خطوة"
+  },
+  "CaptureToolHighlight": {
+    "en": "Highlight",
+    "tr": "Vurgu",
+    "ar": "تظليل"
+  },
+  "CaptureToolBlur": {
+    "en": "Blur",
+    "tr": "Bulanıklaştır",
+    "ar": "تمويه"
+  },
+  "CaptureToolCover": {
+    "en": "Cover",
+    "tr": "Karart",
+    "ar": "حجب"
+  },
+  "CapturePicture": {
+    "en": "Captured picture",
+    "tr": "Yakalanan görüntü",
+    "ar": "الصورة الملتقطة"
+  },
+  "CaptureKeys": {
+    "en": "Keys 1 to 6 choose a tool. On the picture: arrows move (with Shift one pixel, with Ctrl farther), Enter starts and ends a mark, Delete or a right click removes one.",
+    "tr": "1-6 tuşları araç seçer. Görüntüde: oklar gezinir (Shift ile bir piksel, Ctrl ile daha uzağa), Enter bir işareti başlatıp bitirir, Delete veya sağ tık işareti kaldırır.",
+    "ar": "تختار المفاتيح من 1 إلى 6 أداة. على الصورة: تحرّك الأسهم المؤشر (مع Shift بكسل واحد ومع Ctrl مسافة أكبر)، ويبدأ Enter العلامة وينهيها، ويزيلها Delete أو النقر بالزر الأيمن."
+  },
+  "CaptureTextName": {
+    "en": "Text of the mark",
+    "tr": "İşaretin metni",
+    "ar": "نص العلامة"
+  },
+  "CaptureStarted": {
+    "en": "Start set. Move with the arrow keys, then press Enter.",
+    "tr": "Başlangıç belirlendi. Ok tuşlarıyla ilerleyip Enter'a basın.",
+    "ar": "حُدِّدت البداية. تحرّك بمفاتيح الأسهم ثم اضغط Enter."
+  },
+  "CaptureAdded": {
+    "en": "Added: {0}",
+    "tr": "Eklendi: {0}",
+    "ar": "أُضيف: {0}"
+  },
+  "CaptureRemoved": {
+    "en": "Mark removed",
+    "tr": "İşaret kaldırıldı",
+    "ar": "أُزيلت العلامة"
+  },
+  "CaptureDiscard": {
+    "en": "Close and throw away this capture and its marks?",
+    "tr": "Kapatıp bu yakalama ile işaretleri atılsın mı?",
+    "ar": "هل تريد الإغلاق والتخلص من هذه اللقطة وعلاماتها؟"
+  },
+  "CaptureDiscardYes": {
+    "en": "Throw away",
+    "tr": "At",
+    "ar": "تخلّص منها"
+  },
+  "CaptureDiscardNo": {
+    "en": "Keep editing",
+    "tr": "Düzenlemeye devam et",
+    "ar": "متابعة التحرير"
+  },
+  "CaptureFailed": {
+    "en": "The screen could not be captured.",
+    "tr": "Ekran yakalanamadı.",
+    "ar": "تعذّر التقاط الشاشة."
+  },
+  "CaptureHintArea": {
+    "en": "Drag over the part to capture. Esc cancels.",
+    "tr": "Yakalanacak bölümü sürükleyerek seçin. Esc iptal eder.",
+    "ar": "اسحب فوق الجزء المراد التقاطه. للإلغاء اضغط Esc."
+  },
+  "CaptureHintWindow": {
+    "en": "Click a window, or reach it with Tab and press Enter. Esc cancels.",
+    "tr": "Bir pencereye tıklayın veya Tab ile gelip Enter'a basın. Esc iptal eder.",
+    "ar": "انقر نافذة، أو انتقل إليها بمفتاح Tab ثم اضغط Enter. للإلغاء اضغط Esc."
+  },
+  "SysCmd_CaptureArea": {
+    "en": "Capture an area",
+    "tr": "Bir alan yakala",
+    "ar": "التقاط منطقة"
+  },
+  "SysCmd_CaptureWindow": {
+    "en": "Capture a window",
+    "tr": "Bir pencere yakala",
+    "ar": "التقاط نافذة"
+  },
+  "SysCmd_CaptureScreen": {
+    "en": "Capture the screen",
+    "tr": "Ekranı yakala",
+    "ar": "التقاط الشاشة"
+  },
+  "SysCmdAsk_CaptureArea": {
+    "en": "Capture an area?",
+    "tr": "Bir alan yakalansın mı?",
+    "ar": "هل تريد التقاط منطقة؟"
+  },
+  "SysCmdAsk_CaptureWindow": {
+    "en": "Capture a window?",
+    "tr": "Bir pencere yakalansın mı?",
+    "ar": "هل تريد التقاط نافذة؟"
+  },
+  "SysCmdAsk_CaptureScreen": {
+    "en": "Capture the screen?",
+    "tr": "Ekran yakalansın mı?",
+    "ar": "هل تريد التقاط الشاشة؟"
+  },
+  "CaptureCopy": {
+    "en": "Copy",
+    "tr": "Kopyala",
+    "ar": "نسخ"
+  },
+  "CaptureSave": {
+    "en": "Save",
+    "tr": "Kaydet",
+    "ar": "حفظ"
+  },
+  "CapturePin": {
+    "en": "Pin",
+    "tr": "Sabitle",
+    "ar": "تثبيت"
+  },
+  "CaptureCopied": {
+    "en": "Copied",
+    "tr": "Kopyalandı",
+    "ar": "تم النسخ"
+  },
+  "CaptureCopyFailed": {
+    "en": "The picture could not be copied.",
+    "tr": "Görüntü kopyalanamadı.",
+    "ar": "تعذّر نسخ الصورة."
+  },
+  "CaptureCopiedSavedOld": {
+    "en": "Copied. The saved file does not have the new blur or cover yet; save again to replace it.",
+    "tr": "Kopyalandı. Kayıtlı dosyada yeni bulanıklık veya karartma henüz yok; değiştirmek için yeniden kaydedin.",
+    "ar": "تم النسخ. لا يتضمن الملف المحفوظ التمويه أو الحجب الجديد بعد؛ احفظ مرة أخرى لاستبداله."
+  },
+  "CaptureSaved": {
+    "en": "Saved: {0}",
+    "tr": "Kaydedildi: {0}",
+    "ar": "تم الحفظ: {0}"
+  },
+  "CaptureSaveFailed": {
+    "en": "The picture could not be saved.",
+    "tr": "Görüntü kaydedilemedi.",
+    "ar": "تعذّر حفظ الصورة."
+  },
+  "CaptureSaveFailedOld": {
+    "en": "The saved file could not be replaced. It still holds the earlier picture.",
+    "tr": "Kayıtlı dosya değiştirilemedi. İçinde hâlâ önceki görüntü var.",
+    "ar": "تعذّر استبدال الملف المحفوظ. لا يزال يحتوي على الصورة السابقة."
+  },
+  "CaptureSavedOld": {
+    "en": "The saved file does not have the new blur or cover. Close anyway?",
+    "tr": "Kayıtlı dosyada yeni bulanıklık veya karartma yok. Yine de kapatılsın mı?",
+    "ar": "لا يتضمن الملف المحفوظ التمويه أو الحجب الجديد. هل تريد الإغلاق على أي حال؟"
+  },
+  "CapturePinned": {
+    "en": "Pinned",
+    "tr": "Sabitlendi",
+    "ar": "تم التثبيت"
+  },
+  "CapturePinLimit": {
+    "en": "{0} captures are pinned already. Close one first.",
+    "tr": "Zaten {0} yakalama sabitli. Önce birini kapatın.",
+    "ar": "عدد اللقطات المثبتة بلغ {0}. أغلق إحداها أولاً."
+  },
+  "CapturePinTitle": {
+    "en": "Pinned capture",
+    "tr": "Sabitlenen yakalama",
+    "ar": "لقطة مثبتة"
+  },
+  "CapturePinKeys": {
+    "en": "Drag or use the arrow keys to move. Ctrl+C copies, Ctrl+S saves, Esc closes, Shift+Esc closes every pinned capture.",
+    "tr": "Taşımak için sürükleyin veya ok tuşlarını kullanın. Ctrl+C kopyalar, Ctrl+S kaydeder, Esc kapatır, Shift+Esc tüm sabitlenenleri kapatır.",
+    "ar": "اسحب أو استخدم مفاتيح الأسهم للتحريك. Ctrl+C للنسخ وCtrl+S للحفظ وEsc للإغلاق وShift+Esc لإغلاق كل اللقطات المثبتة."
+  },
+  "CapturePinCloseAll": {
+    "en": "Close all pinned captures",
+    "tr": "Tüm sabitlenen yakalamaları kapat",
+    "ar": "إغلاق كل اللقطات المثبتة"
+  },
+  "CaptureFolder": {
+    "en": "Save folder",
+    "tr": "Kayıt klasörü",
+    "ar": "مجلد الحفظ"
+  },
+  "CaptureFolderChoose": {
+    "en": "Choose folder",
+    "tr": "Klasör seç",
+    "ar": "اختيار مجلد"
+  },
+  "CaptureFolderDefault": {
+    "en": "Default folder",
+    "tr": "Varsayılan klasör",
+    "ar": "المجلد الافتراضي"
+  },
+  "CaptureFolderNote": {
+    "en": "A capture is written to this folder only when you press Save.",
+    "tr": "Bir yakalama bu klasöre yalnızca Kaydet'e bastığınızda yazılır.",
+    "ar": "لا تُكتب اللقطة في هذا المجلد إلا عند الضغط على حفظ."
+  },
+  "CaptureFolderNotLocal": {
+    "en": "Choose a folder on a drive of this PC, not on a network share.",
+    "tr": "Ağ paylaşımında değil, bu bilgisayarın bir sürücüsünde bir klasör seçin.",
+    "ar": "اختر مجلداً على أحد أقراص هذا الحاسوب، لا على مشاركة شبكة."
+  },
+  "SysCmd_ClosePins": {
+    "en": "Close pinned captures",
+    "tr": "Sabitlenen yakalamaları kapat",
+    "ar": "إغلاق اللقطات المثبتة"
+  },
+  "SysCmdAsk_ClosePins": {
+    "en": "Close the pinned captures?",
+    "tr": "Sabitlenen yakalamalar kapatılsın mı?",
+    "ar": "هل تريد إغلاق اللقطات المثبتة؟"
+  },
+  "CaptureHintScrolling": {
+    "en": "Click where you want the window to scroll, or select it with Tab and Enter. Esc stops capture.",
+    "tr": "Pencerede kaydırmak istediğiniz yere tıklayın veya pencereyi Tab ve Enter ile seçin. Esc yakalamayı durdurur.",
+    "ar": "انقر داخل الجزء الذي تريد تمريره في النافذة، أو اختر النافذة باستخدام Tab وEnter. اضغط Esc لإيقاف الالتقاط."
+  },
+  "SysCmd_CaptureScrolling": {
+    "en": "Capture a scrolling window",
+    "tr": "Kaydırarak pencere yakala",
+    "ar": "التقاط نافذة بالتمرير"
+  },
+  "SysCmdAsk_CaptureScrolling": {
+    "en": "Capture a scrolling window?",
+    "tr": "Pencere kaydırılarak yakalansın mı?",
+    "ar": "هل تريد التقاط نافذة بالتمرير؟"
+  },
+  "CaptureScrollCancelled": {
+    "en": "Scrolling stopped. The captured part is ready to edit.",
+    "tr": "Kaydırma durduruldu. Yakalanan bölüm düzenlemeye hazır.",
+    "ar": "توقف التمرير. الجزء الملتقط جاهز للتحرير."
+  },
+  "CaptureScrollWindowLost": {
+    "en": "The selected window closed, lost focus, or changed position or size.",
+    "tr": "Seçilen pencere kapandı, odağı kaybetti veya konumu ya da boyutu değişti.",
+    "ar": "أُغلقت النافذة المحددة، أو فقدت التركيز، أو تغيّر موضعها أو حجمها."
+  },
+  "CaptureScrollLimit": {
+    "en": "Scrolling stopped at the capture limit.",
+    "tr": "Yakalama sınırına ulaşıldığında kaydırma durdu.",
+    "ar": "توقف التمرير عند بلوغ حد الالتقاط."
+  },
+  "CaptureScrollUncertain": {
+    "en": "Scrolling stopped because the next part could not be aligned safely.",
+    "tr": "Sonraki bölüm güvenilir şekilde hizalanamadığı için kaydırma durdu.",
+    "ar": "توقف التمرير لتعذّر مطابقة الجزء التالي بدقة."
+  },
+  "CaptureScrollUnsettled": {
+    "en": "Scrolling stopped because the picture kept changing.",
+    "tr": "Görüntü değişmeye devam ettiği için kaydırma durdu.",
+    "ar": "توقف التمرير لأن الصورة استمرت في التغيّر."
+  },
+  "CaptureScrollElevated": {
+    "en": "Windows blocked scrolling. Dockhaven cannot scroll a window running as administrator.",
+    "tr": "Windows kaydırmayı engelledi. Dockhaven, yönetici olarak çalışan bir pencereyi kaydıramaz.",
+    "ar": "منع Windows التمرير. لا يستطيع Dockhaven تمرير نافذة تعمل بصلاحيات المسؤول."
+  },
+  "CaptureScrollUnavailable": {
+    "en": "Windows could not capture or scroll the selected window.",
+    "tr": "Windows seçilen pencereyi yakalayamadı veya kaydıramadı.",
+    "ar": "تعذّر على Windows التقاط النافذة المحددة أو تمريرها."
+  },
+  "CaptureScrollNoAnswer": {
+    "en": "The window stopped answering. Only a part of the page was captured.",
+    "tr": "Pencere yanıt vermeyi bıraktı. Sayfanın yalnızca bir bölümü yakalandı.",
+    "ar": "توقفت النافذة عن الاستجابة. لم يُلتقط سوى جزء من الصفحة."
+  },
+  "CaptureScrollOccluded": {
+    "en": "Scrolling stopped because something covers the selected window.",
+    "tr": "Seçilen pencerenin önü kapandığı için kaydırma durdu.",
+    "ar": "توقف التمرير لأن شيئًا ما يحجب النافذة المحددة."
+  },
+  "CaptureFinishMark": {
+    "en": "Finish the mark first, or press Esc to drop it.",
+    "tr": "Önce işareti tamamlayın veya vazgeçmek için Esc'ye basın.",
+    "ar": "أنهِ العلامة أولاً، أو اضغط Esc لإلغائها."
+  },
+  "CaptureRenderFailed": {
+    "en": "The marks could not be drawn, so the picture cannot be copied, saved or pinned. Undo and try again.",
+    "tr": "İşaretler çizilemedi; bu yüzden görüntü kopyalanamaz, kaydedilemez veya sabitlenemez. Geri alıp yeniden deneyin.",
+    "ar": "تعذّر رسم العلامات، لذا لا يمكن نسخ الصورة أو حفظها أو تثبيتها. تراجع وحاول مرة أخرى."
+  },
+  "CaptureWindowCovered": {
+    "en": "Another program's window covered part of this one, and it is in the picture.",
+    "tr": "Başka bir programın penceresi bunun bir bölümünü örtüyordu; o da görüntüde.",
+    "ar": "كانت نافذة برنامج آخر تغطي جزءاً من هذه النافذة، وهي ظاهرة في الصورة."
+  },
+  "CaptureWindowCut": {
+    "en": "The window reached past the edge of the display; that part is not in the picture.",
+    "tr": "Pencere ekranın kenarından taşıyordu; o bölüm görüntüde yok.",
+    "ar": "كانت النافذة تمتد خارج حافة الشاشة، وذلك الجزء ليس في الصورة."
+  }
+}

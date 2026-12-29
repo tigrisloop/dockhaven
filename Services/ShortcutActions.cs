@@ -55,6 +55,11 @@ internal static class ShortcutActions
             new("dockkeys", Text("HotkeysDockKeyboard"), new(AltShift, 'D'), app => app.FeatureDock?.BeginDockKeyboard()) { FullDockOnly = true },
             new("screentext", Text("HotkeysScreenTextName"), new(AltShift, 'T'), _ => ScreenTextGrab.Start())
                 { Switch = new(Text("HotkeysScreenTextName"), s => s.ScreenTextHotkey, (s, on) => s with { ScreenTextHotkey = on }, true, "IconClipboard") },
+            // Capture Studio: no keys until the person records some.
+            new("capturearea", Text("SysCmd_CaptureArea"), null, _ => CaptureEditorWindow.Capture(CaptureKind.Area)),
+            new("capturewindow", Text("SysCmd_CaptureWindow"), null, _ => CaptureEditorWindow.Capture(CaptureKind.Window)),
+            new("capturescreen", Text("SysCmd_CaptureScreen"), null, _ => CaptureEditorWindow.Capture(CaptureKind.Screen)),
+            new("capturescrolling", Text("SysCmd_CaptureScrolling"), null, _ => CaptureEditorWindow.Capture(CaptureKind.Scrolling)),
             new("colorpicker", Text("HotkeysColorPickerName"), new(AltShift, 'C'), PickColor)
                 { Switch = new(Text("HotkeysColorPickerName"), s => s.ColorPickerHotkey, (s, on) => s with { ColorPickerHotkey = on }, true, "IconPipette") },
             new("quiet", Text("QuietTitle"), new(AltShift, 'Q'), _ => Notifications.QuietMode.Toggle())
