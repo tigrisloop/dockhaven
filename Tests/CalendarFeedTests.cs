@@ -80,6 +80,16 @@ public class CalendarFeedTests
         Assert.Equal(["06-01 10:00", "06-03 10:00"], starts);
     }
 
+    // RFC 5545 asks for no DTSTART on a cancelled date: RECURRENCE-ID names it.
+    [Fact]
+    public void A_cancelled_date_without_a_start_is_gone()
+    {
+        var starts = Starts(Baghdad, "2026-06-01", "2026-06-05",
+            Event("DTSTART;TZID=Europe/Berlin:20260601T090000", "RRULE:FREQ=DAILY;COUNT=3"),
+            Event("RECURRENCE-ID;TZID=Europe/Berlin:20260602T090000", "STATUS:CANCELLED"));
+        Assert.Equal(["06-01 10:00", "06-03 10:00"], starts);
+    }
+
     [Fact]
     public void A_moved_date_shows_once_at_its_new_time_even_with_a_UTC_recurrence_id()
     {

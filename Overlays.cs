@@ -223,6 +223,7 @@ public sealed partial class QuickSearchWindow : OverlayWindow
     private Action<MenuResult> _runMenu = MenuSearch.Run;
     private Func<string, bool> _launch = Ui.TryOpen;
     private Action<string> _preview;            // how a file result is shown first
+    private Func<string, System.IO.DriveType>? _drive = null; // what kind a drive is (none: Windows is asked)
     private Action _indexSettings = WindowsSearchIndex.OpenSettings;
     private Func<ModifierKeys> _modifiers = () => Keyboard.Modifiers;
     private WindowsSearchIndex? _windows;       // the Windows index, for as long as this window is open
@@ -299,7 +300,7 @@ public sealed partial class QuickSearchWindow : OverlayWindow
         if (!fileSearch.Off) _windows = new WindowsSearchIndex();
         if (!fileSearch.EverythingOff) _everything = new EverythingIpc();
         if (fileSearch.OwnIndex) _ownIndex = FileNameIndex.Shared;
-        _preview = path => Files.FilePreviewWindow.Open(path, actions: FileActions(path, target => _launch(target)));
+        _preview = path => Files.FilePreviewWindow.Open(path, actions: FileActions(path, target => _launch(target), _drive));
         _sources = [calculator, new WebSource(WebSearchKeywords.Clean(features.WebKeywords)), new ActionSource(() => scores.Value),
             new AppSource(() => _apps, () => scores.Value), new FileSource(() => _view == QuickSearchView.Files ? _files?.Where(file => !file.IsApp).ToList() : _files, () => scores.Value, fileSearch.Excludes),
             new EverythingSource(() => _everything, fileSearch, () => scores.Value),
@@ -582,7 +583,9 @@ public sealed partial class QuickSearchWindow : OverlayWindow
         void Open()
         {
             // Asked only now, never while the rows are built: a folder on a slow drive must not hold up typing.
-            if (file.IsApp || ShortcutPolicy.IsLocalFullPath(file.Path) && System.IO.Directory.Exists(file.Path)) { InApp(); return; }
+            // A drive elsewhere is not asked even that: the preview asks the person before anything reaches over the network.
+            if (file.IsApp || ShortcutPolicy.IsLocalFullPath(file.Path) && !Files.FilePreviewWindow.NeedsClick(file.Path, _drive, cloud: false)
+                && System.IO.Directory.Exists(file.Path)) { InApp(); return; }
             Dismiss();
             _preview(file.Path);
             AppUsage.Record(AppUsage.FileKey(file.Path));
@@ -608,11 +611,16 @@ public sealed partial class QuickSearchWindow : OverlayWindow
             ? ApplicationIconProvider.GetForKind(path) is { } kind ? new Image { Source = kind, Width = 28, Height = 28, Stretch = Stretch.Uniform } : Ui.Icon("IconFile", 18)
         : Files.FilePreviewWindow.NeedsClick(path) ? Ui.Icon("IconFile", 18) : Ui.FileIcon(path, 28);
 
-    /// <summary>What the preview of a search result offers: the file's app where a launch is allowed, and its folder.</summary>
-    internal static (string Name, Action Run)[] FileActions(string path, Action<string> launch)
+    /// <summary>
+    /// What the preview of a search result offers: the file's app where a launch is allowed, and its folder. For a file on a drive
+    /// elsewhere nothing is asked while the buttons are made: "Open" looks when it is pressed.
+    /// </summary>
+    internal static (string Name, Action Run)[] FileActions(string path, Action<string> launch, Func<string, System.IO.DriveType>? drive = null)
     {
         var actions = new List<(string Name, Action Run)>();
-        if (FileSource.Opens(path) == path) actions.Add((UiText.Get("OpenItem"), () => launch(path)));
+        var elsewhere = Files.FilePreviewWindow.NeedsClick(path, drive, cloud: false);
+        if (elsewhere ? ShortcutPolicy.Allowed(path) : FileSource.Opens(path) == path)
+            actions.Add((UiText.Get("OpenItem"), () => { if (FileSource.Opens(path) is { } target) launch(target); }));
         if (FileSource.Folder(System.IO.Path.GetDirectoryName(path)) is { } folder) actions.Add((UiText.Get("AppGridShowLocation"), () => launch(folder)));
         return [.. actions];
     }

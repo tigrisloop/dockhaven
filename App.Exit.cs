@@ -45,10 +45,12 @@ public partial class App
         try
         {
             _featureDock?.RestoreWindowsTaskbar();
-            DisplayMode.GoBackNow(); // an unanswered display change, before its guard is ended with the session
-            _reveal?.PutBackNow(); // windows a wallpaper click has put aside
-            _mouseTools?.Dispose(); // the pointer back, also when an installer replaces the dock
-            VoiceRecorder.SaveBeforeExit(VoiceRecorder.SessionEndLimit); // after the taskbar: a memo can take seconds
+            VoiceRecorder.SaveBeforeExit(VoiceRecorder.SessionEndLimit, () => // a memo can take seconds: it is written beside these
+            {
+                DisplayMode.GoBackNow(); // an unanswered display change, before its guard is ended with the session
+                _reveal?.PutBackNow(); // windows a wallpaper click has put aside
+                _mouseTools?.Dispose(); // the pointer back, also when an installer replaces the dock
+            });
             _featureDock?.Close();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException) { AppLog.Write("The dock did not close cleanly: " + ex); }

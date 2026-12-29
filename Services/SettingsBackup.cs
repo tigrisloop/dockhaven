@@ -101,6 +101,12 @@ internal static class SettingsBackup
             foreach (var key in obj.Select(p => p.Key).ToList())
             {
                 if (PrivateValues.Contains(key, StringComparer.OrdinalIgnoreCase)) obj[key] = null;
+                else if (key.Equals("Mars", StringComparison.OrdinalIgnoreCase) && obj[key] is System.Text.Json.Nodes.JsonObject mars)
+                {
+                    // Its address can name a server of the person's own. The rest of the record travels.
+                    foreach (var address in mars.Select(p => p.Key).Where(k => k.Equals("Endpoint", StringComparison.OrdinalIgnoreCase)).ToList()) mars.Remove(address);
+                    Scrub(mars);
+                }
                 else if (key.Equals("RecentApps", StringComparison.OrdinalIgnoreCase)) obj[key] = new System.Text.Json.Nodes.JsonArray();
                 else if (key.Equals("TrayRules", StringComparison.OrdinalIgnoreCase) && obj[key] is System.Text.Json.Nodes.JsonObject rules)
                 {
@@ -137,7 +143,7 @@ internal static class SettingsBackup
         return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
     }
 
-    /// <summary>The recordings folder, the capture folder and the calendar link decide where microphone audio and screen pictures go and what the dock fetches: a restore never takes them from a backup.</summary>
+    /// <summary>The recordings folder, the capture folder and the calendar link decide where microphone audio and screen pictures go and what the dock fetches, and the excluded folders what search hides: a restore never takes them from a backup.</summary>
     private static void NoChosenPlaces(System.Text.Json.Nodes.JsonNode node)
     {
         if (node is System.Text.Json.Nodes.JsonObject obj)
@@ -148,6 +154,7 @@ internal static class SettingsBackup
                     || key.Equals("SaveFolder", StringComparison.OrdinalIgnoreCase) // where captures are written
                     || key.Equals("HolidayCountry", StringComparison.OrdinalIgnoreCase)) obj[key] = null; // a country makes the dock ask a server
                 else if (key.Equals("OwnIndex", StringComparison.OrdinalIgnoreCase)) obj.Remove(key); // it reads every file name of this PC
+                else if (key.Equals("ExcludedFolders", StringComparison.OrdinalIgnoreCase)) obj.Remove(key); // another PC's would hide files here
                 else if (key.Equals("KeepHistory", StringComparison.OrdinalIgnoreCase)) obj.Remove(key); // it writes down what is searched
                 else if (obj[key] is { } child) NoChosenPlaces(child);
             }
@@ -478,6 +485,34 @@ internal static class SettingsBackup
     }
 
     /// <summary>
+    /// Whether the loader of the file's owner reads it. One the loader turns down would be read as all defaults at the next start, so
+    /// a restore does not write it. A field a newer version added is skipped by every loader and is no reason.
+    /// </summary>
+    private static bool Loads(string fileName, byte[] bytes)
+    {
+        var json = System.Text.Encoding.UTF8.GetString(bytes);
+        try
+        {
+            return fileName switch
+            {
+                "settings.json" => Preferences.Parse(json) is not null,
+                "feature-settings.json" => DockSettingsStore.Parse(json) is not null,
+                "desktop-widgets.json" => DesktopWidgets.DeskStore.Parse(json) is not null,
+                "desktop-shelves.json" => DesktopWidgets.DeskShelfStore.Parse(json) is not null,
+                "launchpad.json" => LaunchStore.Parse(json, out _),
+                "wallpaper-library.json" => WallpaperLibrary.Parse(json) is not null,
+                _ => true // hidden apps and categories: AppList has already made the only shape their loaders take
+            };
+        }
+        // Whatever a loader throws on a file from outside means the same: it cannot read it.
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            AppLog.Write($"A restore: {fileName} cannot be loaded ({ex.GetType().Name})");
+            return false;
+        }
+    }
+
+    /// <summary>
     /// The restore itself, for a set of files of a backup by name (other names are ignored). Each one is checked and cleaned before
     /// anything is replaced; then all are replaced or none (<see cref="RestoreAttempt"/>), and nothing saves over them.
     /// </summary>
@@ -497,7 +532,12 @@ internal static class SettingsBackup
             try { cleaned = Cleaned(name, bytes, Own(local)); }
             catch (ArgumentException ex) { throw new InvalidDataException(name + " holds a setting twice.", ex); }
             if (name == "feature-settings.json") cleaned = KeepLocalLyricsChoices(cleaned, directory);
-            contents.Add((name, KeepLocal(name, cleaned, local)));
+            var final = KeepLocal(name, cleaned, local);
+            // A value only this PC's file holds can be what its loader turns down. That file does not load as it is, so nothing is
+            // carried over from it (it stays in backup-before-restore) and a good backup still restores.
+            if (local is not null && !Loads(name, final) && !Loads(name, local)) final = cleaned;
+            if (!Loads(name, final)) throw new InvalidDataException(name + " cannot be loaded.");
+            contents.Add((name, final));
         }
         if (contents.Count == 0) throw new InvalidDataException("This file holds no Dockhaven settings.");
         return RestoreAttempt.Replace(directory, contents);

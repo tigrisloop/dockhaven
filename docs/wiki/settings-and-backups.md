@@ -20,6 +20,7 @@ A backup holds eight files of the data folder (`SettingsBackup.Files`), each wit
   shelves it never holds or takes a folder view (a folder path); a web address on a shelf goes as it is, and a shelves file
   that is not a layout stops the restore. A restore refuses
   scripts, command lines, MCP, Ask AI, the Mars provider, Quick Look (it hooks the keyboard) and the calendar link and recordings folder of a file.
+  Excluded folders of file search are never taken from a backup, and the Mars address is not in one.
 - A restore takes no network path from any file (`RefuseNetworkPaths`): every text value is checked, whatever its name, so a
   new setting needs no line there. Exempt are typed texts (`TypedText`) and device names such as `\\.\DISPLAY1`. A new typed
   text under another name, or a setting where a backup may bring a server's path, must be added there.
@@ -43,6 +44,8 @@ Code: `Services/SettingsBackup.cs` (export, import), `Services/RestoreAttempt.cs
 ## Invariants
 - Every file is checked before the first one is replaced. All new files are staged and all old ones copied first; if a
   replacement fails, the replaced files are put back and the ones the restore created are removed.
+- "Checked" means read by the loader of its owner (`SettingsBackup.Loads`): a file that loader turns down refuses the backup.
+  A new file in a backup needs a line there.
 - The old files go to a folder of their own for each attempt below `backup-before-restore`. Nothing deletes those folders.
 - A refused restart (the Windows taskbar could not be put back) undoes the restore, and the dock saves as before.
 - If a file cannot be put back, the Settings window names the folder with the old files.

@@ -159,9 +159,10 @@ public sealed class UsageRankingTests : IDisposable
     }
 
     [Theory]
-    [InlineData(0, "qzx b", "qzx b")] // not moved: the new order, and its first row
-    [InlineData(1, "qzx b", "qzx a")] // moved down: the rows and the choice stay
-    public void CountsThatArriveLateDoNotMoveAChosenStartRow(int chosen, string selected, string first) =>
+    [InlineData("qzx b", "qzx b")]          // not moved: the new order, and its first row
+    [InlineData("qzx b", "qzx a", 1)]       // moved down: the rows and the choice stay
+    [InlineData("qzx a", "qzx a", 1, 0)]    // moved down and back: Enter still opens what the person saw
+    public void CountsThatArriveLateDoNotMoveAChosenStartRow(string selected, string first, params int[] moves) =>
         OnDispatcher(() =>
         {
             AppUsage.WindowsCounts = () => [("b", 9)];
@@ -170,7 +171,7 @@ public sealed class UsageRankingTests : IDisposable
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance, null,
                 [new Grid(), Edge.Bottom, new DockSettings(), favorites, null, null], null)!;
             window.Search.Text = "qzx";
-            window.Results.SelectedIndex = chosen;
+            foreach (var row in moves) window.Results.SelectedIndex = row;
 
             QuickSearchHarness.Pump(() => QuickSearchHarness.Field<IReadOnlyDictionary<string, double>>(window, "_scores").Count > 0);
 

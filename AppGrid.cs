@@ -47,7 +47,7 @@ internal static class LaunchStore
         try
         {
             if (!File.Exists(path)) return null;
-            if (JsonSerializer.Deserialize<Data>(File.ReadAllText(path), Json) is { } data) return data.Items;
+            if (Parse(File.ReadAllText(path), out var items)) return items;
             UnreadableFile.Keep(path);
             return null;
         }
@@ -57,6 +57,14 @@ internal static class LaunchStore
             System.Diagnostics.Trace.TraceWarning("App screen layout could not be read: {0}", ex.Message);
             return null;
         }
+    }
+
+    /// <summary>False when the text holds no arrangement at all.</summary>
+    internal static bool Parse(string json, out List<LaunchEntry>? items)
+    {
+        var data = JsonSerializer.Deserialize<Data>(json, Json);
+        items = data?.Items;
+        return data is not null;
     }
 
     public static void Save(List<LaunchEntry> items, string? path = null)

@@ -55,6 +55,7 @@ new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSea
 
 `Tests/QuickSearchOrderTests.cs`, `Tests/QuickSearchPlacesTests.cs` and `Tests/QuickSearchWindowTests.cs` hold it.
 
+- A drive elsewhere is not asked before the preview, also not whether a result is a folder (`NeedsClick(cloud: false)`).
 - A file is shown in the preview first; Ctrl+Enter (or "Open" there) opens its app, from the box and from a row that has the
   keyboard. An app and a folder open at once. A launch goes through `FileSource.Opens`: what may not be launched offers its
   folder only.

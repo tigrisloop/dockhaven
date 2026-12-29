@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -320,6 +321,69 @@ public class QuickSearchWindowTests
         gate.Set();
         Pump(() => ran.Count == 1);
     });
+
+    /// <summary>A folder on a mapped drive: nothing is asked of the drive before the preview, which asks the person first.</summary>
+    [Fact]
+    public void AResultOnAMappedDriveOpensThePreviewWithoutAskingTheDrive() => QuickSearchHarness.Run(window =>
+    {
+        var folder = Directory.CreateTempSubdirectory("dockhaven-mapped-");
+        try
+        {
+            var opened = Fake(window, _ => []);
+            Set(window, "_engine", new QuickSearchEngine(new OneFile(folder.FullName)));
+            Set(window, "_drive", (Func<string, DriveType>)(_ => DriveType.Network));
+            Field<TextBox>(window, "_box").Text = "qzx";
+            Pump(() => Titles(window).Contains("qzx folder"));
+
+            Press(window, Key.Enter);
+
+            Assert.Equal([folder.FullName], opened);      // the preview, not the folder itself
+        }
+        finally { folder.Delete(true); }
+    });
+
+    [Fact]
+    public void ThePreviewOfAMappedDriveAsksTheDriveOnlyWhenOpenIsPressed()
+    {
+        Sta.Run(() => TestApplication.Ensure());
+        var folder = Directory.CreateTempSubdirectory("dockhaven-mapped-");
+        try
+        {
+            var launched = new List<string>();
+            var actions = QuickSearchWindow.FileActions(folder.FullName, launched.Add, _ => DriveType.Network);
+
+            // Whether it is a folder is not known yet, so "Open" is offered; pressed, it opens the folder as a folder.
+            Assert.Equal([UiText.Get("OpenItem"), UiText.Get("AppGridShowLocation")], actions.Select(action => action.Name));
+            actions[0].Run();
+            Assert.Equal([folder.FullName + Path.DirectorySeparatorChar], launched);
+        }
+        finally { folder.Delete(true); }
+    }
+
+    /// <summary>A folder kept in the cloud is on this PC's own drive: asking whether it is there downloads nothing.</summary>
+    [Fact]
+    public void ACloudFolderIsStillKnownAsAFolder()
+    {
+        Sta.Run(() => TestApplication.Ensure());
+        var folder = Directory.CreateTempSubdirectory("dockhaven-cloud-");
+        try
+        {
+            folder.Attributes |= FileAttributes.Offline;
+            folder.Refresh();
+            Assert.True(folder.Attributes.HasFlag(FileAttributes.Offline));
+
+            var actions = QuickSearchWindow.FileActions(folder.FullName, _ => { });
+
+            Assert.Equal([UiText.Get("AppGridShowLocation")], actions.Select(action => action.Name));
+        }
+        finally { folder.Delete(true); }
+    }
+
+    private sealed class OneFile(string path) : IQuickSource
+    {
+        public IReadOnlyList<QuickResult> Find(string query, CancellationToken cancel) =>
+            [new FileResult(new SearchWidget.Entry("qzx folder", path, false))];
+    }
 
     private sealed class SlowFiles(ManualResetEventSlim gate) : IQuickSource
     {

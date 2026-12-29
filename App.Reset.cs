@@ -8,30 +8,29 @@ public partial class App
     internal bool ResetSettings()
     {
         var suffix = $".{DateTime.UtcNow:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.before-reset";
-        if (MoveSettingsAside(DataDirectory, suffix, Services.QuickSearchHistory.Shared) is not { } moved) return false;
-
-        Restart("restart after a settings reset", "the user (reset settings)");
-        if (_restartRequested)
+        if (MoveSettingsAside(DataDirectory, suffix, Services.QuickSearchHistory.Shared, Services.FileNameIndex.Shared) is { } moved)
         {
-            Services.FileNameIndex.Shared.Delete();   // the list of names goes with the settings
-            return true;
-        }
+            Restart("restart after a settings reset", "the user (reset settings)");
+            if (_restartRequested) return true;
 
-        // A taskbar restore error can cancel a restart.
-        foreach (var path in moved)
-        {
-            try { File.Move(path + suffix, path); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            { Services.AppLog.Write($"Reset restore failed for {path + suffix}: {ex.Message}"); }
+            // A taskbar restore error can cancel a restart.
+            foreach (var path in moved)
+            {
+                try { File.Move(path + suffix, path); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                { Services.AppLog.Write($"Reset restore failed for {path + suffix}: {ex.Message}"); }
+            }
         }
+        // The dock goes on: the list of names, removed above, is read again where its switch is on.
+        Services.FileNameIndex.Shared.Follow(LoadedPreferences?.Current.FileSearch);
         return false;
     }
 
     /// <summary>
-    /// Moves the settings files of <paramref name="folder"/> aside and removes the recent searches. Null, with every file back, when
-    /// Windows refuses either.
+    /// Moves the settings files of <paramref name="folder"/> aside, turns the list of file names off and removes it, and removes the
+    /// recent searches. Null, with every settings file back, when Windows refuses any of it.
     /// </summary>
-    internal static List<string>? MoveSettingsAside(string folder, string suffix, Services.QuickSearchHistory history)
+    internal static List<string>? MoveSettingsAside(string folder, string suffix, Services.QuickSearchHistory history, Services.FileNameIndex names)
     {
         var moved = new List<string>();
         try
@@ -43,7 +42,9 @@ public partial class App
                 File.Move(path, path + suffix);
                 moved.Add(path);
             }
-            // The recent searches go with the settings: a reset that would leave them on disk has failed.
+            // The list of names and the recent searches go with the settings: a reset that would leave either on disk has failed.
+            // The list first, as it can be made again; and before the restart, which may end this process at any moment.
+            if (!names.Delete()) throw new IOException("the list of file names could not be removed");
             if (!history.Clear()) throw new IOException("the recent searches could not be removed");
             return moved;
         }

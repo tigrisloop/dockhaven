@@ -210,14 +210,14 @@ public sealed class RestoreKeepsLocalTests : IDisposable
         var zip = Zip("""{ "Size": 40 }""", features, null);
         var pc = Folder("pc", new()
         {
-            ["settings.json"] = """{ "TrayRules": { "some-guid": "Hide", "path:c:\\apps\\x.exe": "Hide" } }""",
+            ["settings.json"] = """{ "TrayRules": { "some-guid": "Overflow", "path:c:\\apps\\x.exe": "Overflow" } }""",
             ["feature-settings.json"] = """{ "CustomIcons": { "a.exe": "\\\\server\\icons\\a.png", "b.exe": "C:\\icons\\b.png" } }"""
         });
 
         SettingsBackup.Import(pc, zip);
 
         var after = Read(pc);
-        Assert.Equal("""{"path:c:\\apps\\x.exe":"Hide"}""", after["settings.json"]!["TrayRules"]!.ToJsonString());
+        Assert.Equal("""{"path:c:\\apps\\x.exe":"Overflow"}""", after["settings.json"]!["TrayRules"]!.ToJsonString());
         Assert.Equal(@"\\server\icons\a.png", after["feature-settings.json"]!["CustomIcons"]!["a.exe"]!.GetValue<string>());
         Assert.Null(after["feature-settings.json"]!["CustomIcons"]!["b.exe"]);
     }
@@ -414,7 +414,7 @@ public sealed class RestoreKeepsLocalTests : IDisposable
     {
         ["settings.json"] = """
             { "Size": 50, "RamadanDua": "my dua", "RecentApps": [ "C:\\a\\seen-app.exe" ],
-              "TrayRules": { "path:C:\\tray-path\\x.exe": "Hide", "some-guid": "Hide" },
+              "TrayRules": { "path:C:\\tray-path\\x.exe": "Overflow", "some-guid": "Overflow" },
               "Pins": [ { "Name": "One", "Target": "C:\\tools\\one.exe" } ] }
             """,
         ["feature-settings.json"] = """

@@ -11,6 +11,7 @@ public class QuickSearchHistoryTests : IDisposable
 
     private string FilePath => Path.Combine(_folder, "quick-search-history.json");
     private QuickSearchHistory History => new(() => FilePath, () => _on);
+    private FileNameIndex Names => new(Path.Combine(_folder, "file-name-index.bin"));
 
     public void Dispose() { if (Directory.Exists(_folder)) Directory.Delete(_folder, true); }
 
@@ -19,7 +20,7 @@ public class QuickSearchHistoryTests : IDisposable
     {
         History.Add("one");
         File.WriteAllText(Path.Combine(_folder, "settings.json"), "{}");
-        var moved = App.MoveSettingsAside(_folder, ".aside", History);
+        var moved = App.MoveSettingsAside(_folder, ".aside", History, Names);
         Assert.Equal([Path.Combine(_folder, "settings.json")], moved);
         Assert.False(File.Exists(FilePath));
     }
@@ -33,11 +34,41 @@ public class QuickSearchHistoryTests : IDisposable
         File.SetAttributes(FilePath, FileAttributes.ReadOnly);
         try
         {
-            Assert.Null(App.MoveSettingsAside(_folder, ".aside", History));
+            Assert.Null(App.MoveSettingsAside(_folder, ".aside", History, Names));
             Assert.True(File.Exists(settings));
             Assert.False(File.Exists(settings + ".aside"));
         }
         finally { File.SetAttributes(FilePath, FileAttributes.Normal); }
+    }
+
+    /// <summary>The reset deletes the list of names before it starts the restart, and fails when it cannot.</summary>
+    [Fact]
+    public void AResetRemovesTheListOfFileNamesBeforeAnythingElse()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, "settings.json"), "{}");
+        var list = Path.Combine(_folder, "file-name-index.bin");
+        File.WriteAllText(list, "names");
+
+        Assert.NotNull(App.MoveSettingsAside(_folder, ".aside", History, Names));
+
+        Assert.False(File.Exists(list));
+    }
+
+    [Fact]
+    public void AResetThatCannotRemoveTheListOfFileNamesFailsAndKeepsEverything()
+    {
+        History.Add("one");
+        var settings = Path.Combine(_folder, "settings.json");
+        File.WriteAllText(settings, "{}");
+        var list = Path.Combine(_folder, "file-name-index.bin");
+        File.WriteAllText(list, "names");
+        using (new FileStream(list, FileMode.Open, FileAccess.Read, FileShare.None))
+            Assert.Null(App.MoveSettingsAside(_folder, ".aside", History, Names));
+
+        Assert.True(File.Exists(settings));
+        Assert.False(File.Exists(settings + ".aside"));
+        Assert.True(File.Exists(FilePath));
     }
 
     [Fact]

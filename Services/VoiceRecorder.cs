@@ -47,11 +47,33 @@ internal sealed class VoiceRecorder
     /// <summary>Saves whatever is recording before the Windows session goes.</summary>
     internal static void SaveBeforeExit(TimeSpan limit) => _latest?.SaveOnExit(limit);
 
+    /// <summary>
+    /// For a session end, which gives a program little time for everything: the save starts first, <paramref name="meanwhile"/> runs
+    /// beside it, and what is left of <paramref name="limit"/>, counted from the start, is waited for the file.
+    /// </summary>
+    internal static void SaveBeforeExit(TimeSpan limit, Action meanwhile)
+    {
+        if (_latest is { } recorder) recorder.SaveOnExit(limit, meanwhile);
+        else meanwhile();
+    }
+
     /// <summary>One wait per exit: a save that did not finish in time is not waited for again when the widget closes after it.</summary>
     internal void SaveOnExit(TimeSpan limit)
     {
         if (_gaveUp) return;
         _gaveUp = !SaveNow(limit);
+    }
+
+    internal void SaveOnExit(TimeSpan limit, Action meanwhile)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        if (Active) _ = StopAsync();   // it writes while the rest runs
+        try { meanwhile(); }
+        finally
+        {
+            var left = limit - clock.Elapsed;
+            SaveOnExit(left > TimeSpan.Zero ? left : TimeSpan.Zero);
+        }
     }
 
     private bool _gaveUp;
