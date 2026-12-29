@@ -2514,5 +2514,7 @@
  "Tiling_Float": "Ladrilhos: deixe a janela frontal flutuar",
  "Tiling_Retile": "Ladrilho: ladrilhar a janela frontal novamente",
  "Tiling_Paused": "Ladrilho pausado",
- "Tiling_Resumed": "Ladrilho retomado"
+ "Tiling_Resumed": "Ladrilho retomado",
+ "CaptureNoArea": "Nada foi escondido: a parte marcada precisa de largura e altura.",
+ "CaptureWindowChanged": "Esta janela foi movida ou fechada enquanto a foto era tirada. Verifique a imagem antes de compartilhá-la."
 }

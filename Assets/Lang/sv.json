@@ -2513,5 +2513,7 @@
  "Tiling_Float": "Kakel: låt framrutan flyta",
  "Tiling_Retile": "Kakelsättning: kakla främre fönstret igen",
  "Tiling_Paused": "Kakelsättning pausades",
- "Tiling_Resumed": "Plattläggningen återupptogs"
+ "Tiling_Resumed": "Plattläggningen återupptogs",
+ "CaptureNoArea": "Ingenting var dolt: den markerade delen behöver både bredd och höjd.",
+ "CaptureWindowChanged": "Detta fönster flyttades eller stängdes medan bilden togs. Kontrollera bilden innan du delar den."
 }

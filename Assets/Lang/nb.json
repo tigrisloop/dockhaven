@@ -2513,5 +2513,7 @@
  "Tiling_Float": "Flislegging: la frontvinduet flyte",
  "Tiling_Retile": "Flislegging: fliser frontvinduet igjen",
  "Tiling_Paused": "Flislegging satt på pause",
- "Tiling_Resumed": "Flislegging ble gjenopptatt"
+ "Tiling_Resumed": "Flislegging ble gjenopptatt",
+ "CaptureNoArea": "Ingenting ble skjult: den merkede delen trenger både bredde og høyde.",
+ "CaptureWindowChanged": "Dette vinduet ble flyttet eller lukket mens bildet ble tatt. Sjekk bildet før du deler det."
 }

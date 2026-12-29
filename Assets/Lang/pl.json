@@ -2543,5 +2543,7 @@
  "Tiling_Float": "Układanie płytek: pozwól, aby przednie okno unosiło się w powietrzu",
  "Tiling_Retile": "Układanie płytek: ponownie ułóż płytki przednie",
  "Tiling_Paused": "Układanie płytek zostało wstrzymane",
- "Tiling_Resumed": "Wznowiono układanie płytek"
+ "Tiling_Resumed": "Wznowiono układanie płytek",
+ "CaptureNoArea": "Nic nie było ukryte: zaznaczona część wymaga zarówno szerokości, jak i wysokości.",
+ "CaptureWindowChanged": "To okno przesunęło się lub zamknęło podczas robienia zdjęcia. Sprawdź zdjęcie, zanim je udostępnisz."
 }

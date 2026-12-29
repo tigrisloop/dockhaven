@@ -2528,5 +2528,7 @@
  "Tiling_Float": "Popločavanje: neka prednji prozor lebdi",
  "Tiling_Retile": "Popločavanje: ponovo popločite prednji prozor",
  "Tiling_Paused": "Polaganje pločica je pauzirano",
- "Tiling_Resumed": "Polaganje pločica je nastavljeno"
+ "Tiling_Resumed": "Polaganje pločica je nastavljeno",
+ "CaptureNoArea": "Ništa nije skriveno: označenom delu su potrebne i širina i visina.",
+ "CaptureWindowChanged": "Ovaj prozor se pomerio ili zatvorio dok je slika snimljena. Proverite sliku pre nego što je podelite."
 }

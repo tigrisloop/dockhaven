@@ -2328,7 +2328,9 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["Tiling_Float"] = "Tiling: let the front window float",
             ["Tiling_Retile"] = "Tiling: tile the front window again",
             ["Tiling_Paused"] = "Tiling paused",
-            ["Tiling_Resumed"] = "Tiling resumed"
+            ["Tiling_Resumed"] = "Tiling resumed",
+            ["CaptureNoArea"] = "Nothing was hidden: the marked part needs both width and height.",
+            ["CaptureWindowChanged"] = "This window moved or closed while the picture was taken. Check the picture before you share it."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

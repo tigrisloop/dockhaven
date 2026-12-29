@@ -2528,5 +2528,7 @@
  "Tiling_Float": "Plytelių klojimas: leiskite priekiniam langui plūduriuoti",
  "Tiling_Retile": "Plytelių klojimas: priekinį langą vėl iškloti plytelėmis",
  "Tiling_Paused": "Plytelių klojimas pristabdytas",
- "Tiling_Resumed": "Plytelių klojimas atnaujintas"
+ "Tiling_Resumed": "Plytelių klojimas atnaujintas",
+ "CaptureNoArea": "Nieko nebuvo paslėpta: pažymėtai daliai reikia ir pločio, ir aukščio.",
+ "CaptureWindowChanged": "Šis langas pajudėjo arba uždarytas fotografuojant. Prieš dalindamiesi, patikrinkite nuotrauką."
 }

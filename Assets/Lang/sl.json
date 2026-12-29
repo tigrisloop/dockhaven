@@ -2542,5 +2542,7 @@
  "Tiling_Float": "Polaganje ploščic: naj sprednje okno lebdi",
  "Tiling_Retile": "Polaganje ploščic: ponovno obložite sprednje okno",
  "Tiling_Paused": "Polaganje ploščic je zaustavljeno",
- "Tiling_Resumed": "Polaganje ploščic se je nadaljevalo"
+ "Tiling_Resumed": "Polaganje ploščic se je nadaljevalo",
+ "CaptureNoArea": "Nič ni ostalo skrito: označeni del potrebuje tako širino kot višino.",
+ "CaptureWindowChanged": "To okno se je med fotografiranjem premaknilo ali zaprlo. Preverite sliko, preden jo delite."
 }

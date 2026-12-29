@@ -2512,5 +2512,7 @@
  "Tiling_Float": "Betegelen: laat het voorraam zweven",
  "Tiling_Retile": "Betegelen: het voorraam opnieuw betegelen",
  "Tiling_Paused": "Het betegelen is gestopt",
- "Tiling_Resumed": "Het tegelwerk is hervat"
+ "Tiling_Resumed": "Het tegelwerk is hervat",
+ "CaptureNoArea": "Er werd niets verborgen: het gemarkeerde deel heeft zowel breedte als hoogte nodig.",
+ "CaptureWindowChanged": "Dit venster bewoog of sloot terwijl de foto werd gemaakt. Controleer de foto voordat je hem deelt."
 }

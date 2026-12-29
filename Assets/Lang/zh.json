@@ -2500,5 +2500,7 @@
  "SnippetsTooMany": "最多可以有 500 个片段。",
  "SnippetsDuplicate": "该关键字已被使用。",
  "SnippetsImported": "添加了 {0}，跳过了 {1}。",
- "SnippetsImportFailed": "无法导入该文件。选择小于 16 MB 的片段文件。"
+ "SnippetsImportFailed": "无法导入该文件。选择小于 16 MB 的片段文件。",
+ "CaptureNoArea": "没有隐藏任何内容：标记的部分需要宽度和高度。",
+ "CaptureWindowChanged": "拍照时该窗口移动或关闭。在分享之前检查图片。"
 }

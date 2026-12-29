@@ -2500,5 +2500,7 @@
  "Tiling_Float": "Ubin: biarkan jendela depan melayang",
  "Tiling_Retile": "Ubin: ubinkan kembali jendela depan",
  "Tiling_Paused": "Ubin dijeda",
- "Tiling_Resumed": "Pemasangan ubin dilanjutkan"
+ "Tiling_Resumed": "Pemasangan ubin dilanjutkan",
+ "CaptureNoArea": "Tidak ada yang disembunyikan: bagian yang ditandai memerlukan lebar dan tinggi.",
+ "CaptureWindowChanged": "Jendela ini dipindahkan atau ditutup saat gambar diambil. Periksa gambar sebelum Anda membagikannya."
 }

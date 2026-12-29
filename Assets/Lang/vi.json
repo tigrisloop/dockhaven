@@ -2513,5 +2513,7 @@
  "Tiling_Float": "Ốp lát: để cửa sổ phía trước nổi",
  "Tiling_Retile": "Ốp lát: lát lại cửa sổ phía trước",
  "Tiling_Paused": "Đã tạm dừng xếp kề",
- "Tiling_Resumed": "Đã tiếp tục lát gạch"
+ "Tiling_Resumed": "Đã tiếp tục lát gạch",
+ "CaptureNoArea": "Không có gì bị ẩn: phần được đánh dấu cần cả chiều rộng và chiều cao.",
+ "CaptureWindowChanged": "Cửa sổ này di chuyển hoặc đóng trong khi ảnh được chụp. Kiểm tra hình ảnh trước khi bạn chia sẻ nó."
 }

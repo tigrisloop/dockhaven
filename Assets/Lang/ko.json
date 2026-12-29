@@ -2499,5 +2499,7 @@
  "Tiling_Float": "타일링: 전면 창을 뜨게 합니다.",
  "Tiling_Retile": "타일링: 전면 창을 다시 타일링합니다.",
  "Tiling_Paused": "타일링이 일시중지되었습니다.",
- "Tiling_Resumed": "타일링이 재개되었습니다."
+ "Tiling_Resumed": "타일링이 재개되었습니다.",
+ "CaptureNoArea": "숨겨진 것은 없습니다. 표시된 부분에는 너비와 높이가 모두 필요합니다.",
+ "CaptureWindowChanged": "사진을 찍는 동안 이 창은 움직이거나 닫혔습니다. 공유하기 전에 사진을 확인하세요."
 }

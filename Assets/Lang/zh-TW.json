@@ -2499,5 +2499,7 @@
  "Tiling_Float": "平鋪：讓前窗浮動",
  "Tiling_Retile": "平鋪：再次平鋪前窗",
  "Tiling_Paused": "平鋪已暫停",
- "Tiling_Resumed": "恢復鋪瓷磚"
+ "Tiling_Resumed": "恢復鋪瓷磚",
+ "CaptureNoArea": "沒有隱藏任何內容：標記的部分需要寬度和高度。",
+ "CaptureWindowChanged": "拍照時該視窗移動或關閉。在分享之前檢查圖片。"
 }

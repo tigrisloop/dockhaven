@@ -2513,5 +2513,7 @@
  "Tiling_Float": "Piastrellatura: lascia fluttuare la finestra anteriore",
  "Tiling_Retile": "Piastrellatura: piastrellare nuovamente la finestra anteriore",
  "Tiling_Paused": "Piastrellatura in pausa",
- "Tiling_Resumed": "È ripresa la piastrellatura"
+ "Tiling_Resumed": "È ripresa la piastrellatura",
+ "CaptureNoArea": "Non è stato nascosto nulla: la parte segnata necessita sia di larghezza che di altezza.",
+ "CaptureWindowChanged": "Questa finestra si è spostata o chiusa durante lo scatto della foto. Controlla l'immagine prima di condividerla."
 }

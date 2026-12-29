@@ -2514,5 +2514,7 @@
  "Tiling_Float": "Carrelage : laissez flotter la vitre avant",
  "Tiling_Retile": "Carrelage : carreler à nouveau la fenêtre avant",
  "Tiling_Paused": "Mosaïque en pause",
- "Tiling_Resumed": "Reprise du carrelage"
+ "Tiling_Resumed": "Reprise du carrelage",
+ "CaptureNoArea": "Rien n'a été masqué : la partie marquée a besoin à la fois de largeur et de hauteur.",
+ "CaptureWindowChanged": "Cette fenêtre s'est déplacée ou s'est fermée pendant la prise de la photo. Vérifiez l'image avant de la partager."
 }

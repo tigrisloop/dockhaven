@@ -2513,5 +2513,7 @@
  "Tiling_Float": "Csempézés: hagyja lebegni az első ablakot",
  "Tiling_Retile": "Csempézés: az első ablak ismét csempézés",
  "Tiling_Paused": "A csempézés szünetel",
- "Tiling_Resumed": "A csempézés folytatódott"
+ "Tiling_Resumed": "A csempézés folytatódott",
+ "CaptureNoArea": "Semmi sem volt elrejtve: a megjelölt résznek szélességre és magasságra is szüksége van.",
+ "CaptureWindowChanged": "Ez az ablak a kép készítése közben elmozdult vagy bezárult. Nézze meg a képet, mielőtt megosztja."
 }

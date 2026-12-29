@@ -2528,5 +2528,7 @@
  "Tiling_Float": "Placare: lăsați geamul din față să plutească",
  "Tiling_Retile": "Placare: placați din nou fereastra din față",
  "Tiling_Paused": "Tiling a fost întrerupt",
- "Tiling_Resumed": "Tilingul a fost reluat"
+ "Tiling_Resumed": "Tilingul a fost reluat",
+ "CaptureNoArea": "Nimic nu a fost ascuns: partea marcată are nevoie atât de lățime, cât și de înălțime.",
+ "CaptureWindowChanged": "Această fereastră s-a mutat sau s-a închis în timp ce fotografia a fost făcută. Verificați poza înainte de a o distribui."
 }

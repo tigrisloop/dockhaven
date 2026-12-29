@@ -2514,5 +2514,7 @@
  "Tiling_Float": "Verfliesen: Lassen Sie die Frontscheibe schweben",
  "Tiling_Retile": "Verfliesen: Frontfenster erneut verfliesen",
  "Tiling_Paused": "Das Fliesenlegen machte eine Pause",
- "Tiling_Resumed": "Die Fliesenarbeiten wurden fortgesetzt"
+ "Tiling_Resumed": "Die Fliesenarbeiten wurden fortgesetzt",
+ "CaptureNoArea": "Es wurde nichts ausgeblendet: Der markierte Teil benötigt sowohl Breite als auch Höhe.",
+ "CaptureWindowChanged": "Dieses Fenster wurde während der Aufnahme verschoben oder geschlossen. Überprüfen Sie das Bild, bevor Sie es teilen."
 }

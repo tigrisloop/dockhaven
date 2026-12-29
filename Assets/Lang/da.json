@@ -2513,5 +2513,7 @@
  "Tiling_Float": "Flisebelægning: Lad forruden flyde",
  "Tiling_Retile": "Fliselægning: fliser frontvinduet igen",
  "Tiling_Paused": "Fliselægning holdt pause",
- "Tiling_Resumed": "Fliselægning blev genoptaget"
+ "Tiling_Resumed": "Fliselægning blev genoptaget",
+ "CaptureNoArea": "Intet var skjult: den markerede del har brug for både bredde og højde.",
+ "CaptureWindowChanged": "Dette vindue flyttede eller lukkede, mens billedet blev taget. Tjek billedet, før du deler det."
 }

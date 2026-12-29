@@ -2528,5 +2528,7 @@
  "Tiling_Float": "Dlažba: nechte přední okno plavat",
  "Tiling_Retile": "Dlažba: opět vykachlíkujte přední okno",
  "Tiling_Paused": "Obkládání bylo pozastaveno",
- "Tiling_Resumed": "Obkládání bylo obnoveno"
+ "Tiling_Resumed": "Obkládání bylo obnoveno",
+ "CaptureNoArea": "Nic nebylo skryto: označená část potřebuje šířku i výšku.",
+ "CaptureWindowChanged": "Toto okno se během pořízení snímku posunulo nebo zavřelo. Před sdílením obrázek zkontrolujte."
 }

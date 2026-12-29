@@ -2514,5 +2514,7 @@
  "Tiling_Float": "Mosaico: deja flotar la ventana delantera",
  "Tiling_Retile": "Mosaico: vuelva a colocar mosaicos en la ventana frontal",
  "Tiling_Paused": "Mosaico en pausa",
- "Tiling_Resumed": "Se reanudó el mosaico"
+ "Tiling_Resumed": "Se reanudó el mosaico",
+ "CaptureNoArea": "No había nada oculto: la parte marcada necesita tanto ancho como alto.",
+ "CaptureWindowChanged": "Esta ventana se movió o se cerró mientras se tomaba la fotografía. Comprueba la imagen antes de compartirla."
 }

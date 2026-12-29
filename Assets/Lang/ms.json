@@ -2499,5 +2499,7 @@
  "Tiling_Float": "Jubin: biarkan tingkap depan terapung",
  "Tiling_Retile": "Jubin: jubin tingkap hadapan sekali lagi",
  "Tiling_Paused": "Tiling dijeda",
- "Tiling_Resumed": "Pengubin disambung semula"
+ "Tiling_Resumed": "Pengubin disambung semula",
+ "CaptureNoArea": "Tiada apa-apa yang disembunyikan: bahagian yang ditanda memerlukan kedua-dua lebar dan tinggi.",
+ "CaptureWindowChanged": "Tetingkap ini bergerak atau ditutup semasa gambar diambil. Semak gambar sebelum anda berkongsi."
 }

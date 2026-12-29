@@ -2508,5 +2508,7 @@
   "Tiling_Float": "Döşeme: öndeki pencereyi serbest bırak",
   "Tiling_Retile": "Döşeme: öndeki pencereyi yeniden döşe",
   "Tiling_Paused": "Döşeme duraklatıldı",
-  "Tiling_Resumed": "Döşeme sürüyor"
+  "Tiling_Resumed": "Döşeme sürüyor",
+  "CaptureNoArea": "Hiçbir şey gizlenmedi: işaretlenen bölümün hem genişliği hem yüksekliği olmalı.",
+  "CaptureWindowChanged": "Resim alınırken bu pencere taşındı veya kapandı. Paylaşmadan önce resmi kontrol edin."
 }

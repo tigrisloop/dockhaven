@@ -2513,5 +2513,7 @@
  "Tiling_Float": "Laatoitus: anna etuikkunan kellua",
  "Tiling_Retile": "Laatoitus: laatoittaa etuikkuna uudelleen",
  "Tiling_Paused": "Laatoitus keskeytetty",
- "Tiling_Resumed": "Laatoitus jatkui"
+ "Tiling_Resumed": "Laatoitus jatkui",
+ "CaptureNoArea": "Mitään ei piilotettu: merkitty osa tarvitsee sekä leveyttä että korkeutta.",
+ "CaptureWindowChanged": "Tämä ikkuna liikkui tai sulkeutui kuvan ottamisen aikana. Tarkista kuva ennen kuin jaat sen."
 }
