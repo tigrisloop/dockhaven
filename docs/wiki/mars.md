@@ -22,7 +22,7 @@ Each window is a thin host around a view (`MarsRingView`, `MarsBoxView`, `MarsCh
 - A new whisper.cpp version or model revision: change the constants in `LocalWhisper` (address, size, SHA-256 of the release asset; size and Git LFS SHA-256 of each model, not the SHA-1 list in the model repository).
 - A new box key: a `BoxKey` row in `ShortcutActions`, a case in `MarsBoxView.Press`, and a recorder row in `MarsSettingsView`.
 
-**Invariants.** Nothing is sent without an act of the person. No text or answer is logged. A key goes only to its host. An address that is not safe is refused, never replaced by the default one. The clipboard is put back after every copy made here.
+**Invariants.** Nothing is sent without an act of the person. No text or answer is logged. A key goes only to its host. An address that is not safe is refused, never replaced by the default one. After a copy or a paste made here the clipboard is put back, unless something newer is on it. A copy is taken only from the program in front and only without a privacy mark. An open window of Mars closes when the provider, its address or the model changes (`MarsSession.CloseWhenMoved`).
 
 **Traps.**
 - A PC may have voices for one language only; the box then says so instead of reading with a wrong voice.

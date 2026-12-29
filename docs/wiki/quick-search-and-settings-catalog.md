@@ -84,7 +84,7 @@ new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSea
   Excluded folders go in as `!path:"folder\"` (30 at most); `Excludes` filters the rest.
 - The reply comes from another process: every count and offset is checked, texts over 32,768 characters and drives are dropped.
 - Its names are ranked with the other sources' (see The list); on a tie they come before the Windows index's.
-- A file of a share or the cloud gets a plain icon (`FilePreviewWindow.NeedsClick`): the row must not read it.
+- A file row shows the icon of its kind at once; its own is read on another thread (`QuickSearch.Pictures.cs`). A file of a share or the cloud keeps the first (`FilePreviewWindow.NeedsClick`): the row must not read it.
 - Tests talk to `FakeEverything` only, and `QuickSearchHarness` removes the window's `_everything`.
 
 **The own name index (`Services/FileNameIndex.cs`).** Names, folders and dates, never contents, for what Windows has not

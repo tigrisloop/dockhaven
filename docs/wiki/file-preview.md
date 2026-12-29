@@ -7,7 +7,7 @@
 **Use it.** `FilePreviewWindow.Open(fullPath)`. The constructor takes a list of paths when the arrows should step through several files.
 
 **Invariants.**
-- A file whose bytes are elsewhere (network path, mapped drive, a link leading there, an online-only cloud file) is not touched before a click. `NeedsClick` looks only at the drive kind and at each folder's link target and attributes, from the drive down.
+- A file whose bytes are elsewhere (network path, mapped drive, a link leading there, an online-only cloud file) is not touched before a click. `NeedsClick` looks only at the drive kind and at each folder's link target and attributes, from the drive down. The opened file of a picture, text or PDF is judged again before it is read; sound and video are played by path.
 - Every file is hostile: 16,384 characters of text, 64 MB for a picture or PDF, 100 million pixels, decoded and rendered at 1,600 px at most. Device paths are refused.
 - The window launches nothing. A caller may pass buttons (`actions`): they sit under the preview, the first has the keyboard
   focus and is what Ctrl+Enter does, and the window closes after one runs. A repeated (held) Enter is swallowed.

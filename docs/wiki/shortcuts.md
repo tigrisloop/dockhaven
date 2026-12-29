@@ -10,7 +10,7 @@
 - `HotkeysSettings` stores only what differs from the built-in keys; `""` means no shortcut.
 - While a shortcut is being recorded, Dockhaven's own are released.
 - Nothing polls and nothing hooks the keyboard: `RegisterHotKey` only.
-- A row with `BoxKey` is a key of a small window (the Mars box): registered only between `ShortcutHost.OpenBox` and `CloseBox`, and delivered to that window.
+- A row with `BoxKey` is a key of a small window (the Mars box): registered only between `ShortcutHost.OpenBox` and `CloseBox`, and delivered to that window. It keeps no other shortcut from the same keys: that one has them while the box is closed.
 
 **Adding a shortcut.** Add a row in `ShortcutActions.Build` (id, name, default keys or null, what it runs). Its place in the list, registration, conflicts and backup follow. For a feature that can be off, give the row a `ShortcutSwitch` with `Gates: true`, or its keys are taken while the feature is off. Set `FullDockOnly` when the action needs the full dock. The row control alone is `new ShortcutRecorderBox(id, ...)`, for a page of its own (Mars). Show the keys beside a command with `ShortcutActions.Shown(id)` or `Tip(...)`, never as fixed text.
 

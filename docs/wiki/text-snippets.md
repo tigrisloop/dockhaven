@@ -8,7 +8,7 @@
 - Hooks and thread exist only while the switch is on and there is a snippet.
 - What is typed stays in memory, no longer than the longest keyword, and is written nowhere: log lines carry only an exception's type.
 - Nothing expands unless UI Automation says the focused element is no password field and can be written to: a text box that is not read-only, or anything else that says it is not read-only. No answer within a second means no.
-- Ctrl+Z never erases what is not from the snippet: where that is not sure, it is left to the app.
+- Ctrl+Z never erases what is not from the snippet: where that is not sure, it is left to the app. That includes any text with a sign made of several code points (combining marks, joined emoji, flags).
 - Whatever is saved or exported is read back (16 MB, more than 500 snippets of 5000 characters take).
 - Skipped: excluded programs (a Store app goes by the program inside its frame), programs with more rights than Dockhaven, Dockhaven itself, full-screen apps.
 - Snippet texts are in no backup, and a restore never takes the settings record.

@@ -20,7 +20,7 @@
 **Traps.**
 - `IShellView` must be asked for its window under its own interface id: a query for `IOleWindow` fails across processes.
 - The preview can take the keyboard only while the dock shares the input of the window in front (`AttachThreadInput`); a hung window is left alone.
-- A reading still running after 10 seconds means a hung Explorer: its thread is left to end by itself and a new one asks.
+- A reading still running after 10 seconds means a hung Explorer: its thread is left to end by itself and a new one, started by the window thread and not in the hook, asks.
 - `Dispatcher.Invoke` runs ahead of queued work: a test that waits for the reading thread asks at `ContextIdle`.
 
 **Open.** Not tried by hand: several tabs, renaming, the address and search boxes, the Home and Gallery pages, Windows 10.
