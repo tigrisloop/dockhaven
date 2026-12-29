@@ -19,6 +19,22 @@ Dockhaven replaces the Windows taskbar with a polished, macOS-style dock and put
 - 40 languages, chosen in Settings.
 - Update notifications for new releases, with an optional automatic install.
 
+## New in 1.2.1
+
+- Quick Search has a smart calculator: units, currencies, city times, dates and percentages.
+- Type `>` in Quick Search to run a command of the app in front.
+- Find files by name and content. Pin results with Alt+1 to Alt+9.
+- Window commands: halves, thirds, centre, next display and more. Keys you record yourself.
+- Tiling per display. Off at first.
+- Window rules for each app. Off until you add one.
+- Picture in picture: a small live copy of a window in a corner.
+- Screen capture with an editor and scrolling capture.
+- Mars: select text, press Ctrl+Alt+Space, and use an AI provider you choose. Off until you set one.
+- Text snippets: a keyword becomes your saved text. Off by default.
+- Public holidays on both calendars. Off by default.
+- Battery health in the battery card.
+- Weather in Celsius or Fahrenheit.
+
 ## Install
 
 Download `tigrisloop.Dockhaven-win-Setup.exe` from the [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack installs Dockhaven for your Windows account. Setup adds Start menu shortcuts for Dockhaven and Dockhaven Recovery. Your first launch offers startup and taskbar choices.

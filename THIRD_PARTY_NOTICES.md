@@ -65,10 +65,11 @@ Inter and Noto Sans Arabic are in `Assets/Fonts` under the SIL Open Font License
 - [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) (live wallpaper): Microsoft software license terms.
 - [QRCoder](https://github.com/codebude/QRCoder) (phone link QR code): MIT License.
 - [System.Management](https://www.nuget.org/packages/System.Management): MIT License.
+- [Velopack](https://github.com/velopack/velopack) (installer and updates, 1.2.161): MIT License.
 
 ## Online services
 
-Open-Meteo (weather and place search, CC BY 4.0 data, free for non-commercial use), MET Norway (backup weather, CC BY 4.0), Aladhan (prayer times) and Nager.Date (public holidays, nagerholidays.com; its service is free for private and non-profit projects only). Please follow their terms if you redistribute Dockhaven.
+Open-Meteo (weather and place search, CC BY 4.0 data, free for non-commercial use), MET Norway (backup weather, CC BY 4.0), Aladhan (prayer times) and Nager.Date (public holidays, nagerholidays.com; its service is free for private and non-profit projects only). Frankfurter (exchange rates: a daily table of central bank reference rates, frankfurter.dev). LRCLIB (synced lyrics, lrclib.net: looked up by song title and artist). whisper.cpp (ggml-org/whisper.cpp) and its Whisper model from Hugging Face: downloaded only when you turn on Local Whisper, each with a pinned SHA-256. Please follow their terms if you redistribute Dockhaven.
 
 ## GeoNames city list
 

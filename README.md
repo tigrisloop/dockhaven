@@ -17,7 +17,7 @@ Free · open source · no account · no telemetry
 [![Issues](https://img.shields.io/github/issues/tigrisloop/dockhaven)](https://github.com/tigrisloop/dockhaven/issues)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-Dockhaven 1.2.0 · **[Windows downloads](https://github.com/tigrisloop/dockhaven/releases/latest)**
+Dockhaven 1.2.1 · **[Windows downloads](https://github.com/tigrisloop/dockhaven/releases/latest)**
 
 **[Watch the overview (1:04)](docs/media/dockhaven-overview.mp4?raw=true)** · [Features](#features) · [Install](#install) · [Build](#build-from-source) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
@@ -122,26 +122,38 @@ Shia (Ja'fari / Leva Institute Qum, University of Tehran) and Sunni (Muslim Worl
 ### Accessibility
 Buttons, boxes, widget tiles and app icons have names for screen readers such as Narrator, and the keyboard reaches them: `Alt+Shift+D` puts the arrow keys and Tab on the dock, Enter and Space open things, the volume slider answers the arrow keys, and the All apps grid reads out each icon you reach. See [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) for the list and how to test it with Narrator.
 
-### New in 1.2.0
-- **Theme Studio** (Settings, Appearance) with live preview on the real dock, undo, a contrast check that blocks unreadable looks, and **8 new themes** (4 dark, 4 light).
-- **Tray icon rules**: show an icon always, only in the list, or only when it changes; search the background apps.
-- **Dock layout**: spacers and separator lines, and five running-app marks (dot, line, glow, one dot per window, none).
-- **Dock click actions**: middle-click and Shift+click on an icon open a new window. (The Settings rows to choose other actions were removed before release; the code for them is still there.)
-- **Ramadan mode**: time to iftar and imsak and the fasting day on the island. It asks once when Ramadan starts. (The own-dua text box was removed before release.)
-- **Your own azan file** (mp3, wav or m4a).
-- **Music**: lyrics in every language (a local `.lrc` file first, then LRCLIB), word-by-word highlight, a one-line lyric on the card and the island, a timing offset per song, clickable recent songs kept for 30 days, and ten player looks (card, vinyl, cassette, CD, old radio, equalizer bars, wave ring, gramophone, reel-to-reel, MP3 player).
-- **Quiet mode and notification styles**: no banners or sound (the Notification Center still collects them) from Control Center, the dock menu, Quick Search, an optional shortcut, a schedule, or by itself while a full-screen app is in front; one-line banners; hide message text.
-- **Standby**: a full-screen clock, weather, next prayer, now playing and lyric line for a charging PC (optional automatic start).
-- **Reminders and tools**: Coffee/Tea time with a daily goal, a color picker with pinned swatches and a contrast check, a voice memo with pause, level and .m4a, and a currency converter that works offline and takes your own rate.
-- **Windows behave**: the docks on extra displays reserve their own edge so maximized windows stop at them (the main full dock reserves its strip only while it replaces the Windows taskbar), Alt+Tab shows rounded windows with their names, Bluetooth shows paired devices and batteries, and Windows screenshots include the dock.
-- **Dock and clocks** now include 30 dock effects, 20 window animations, customizable Start, All apps and Notifications icons, and a world clock with offline search.
-- **Velopack setup and updates** add per-user installation, smaller delta downloads, and an upgrade bridge for older Inno installs. Automatic updates start enabled. Both update switches are in **Settings → App options → Updates**.
+### New in 1.2.1
+**Find and open**
+- **Smart calculator and menu search** in Quick Search: units, currencies (one rate table a day, with the Iraqi dinar), city times, days between dates and percentages. Type `>` to run a command of the app in front.
+- **Files** by name and by content, from the Windows index and from Everything when it runs. Up to nine pinned results open with Alt+1 to Alt+9. Recent searches are off at first.
 
-See the [full changelog](CHANGELOG.md#120-2026-12-17) for the changes, fixes and removals in 1.2.0.
+**Windows**
+- **Window commands** in Quick Search or as shortcuts you record: halves, thirds, centre, almost maximize, next display, restore, maximize all and minimize others.
+- **Tiling** per display and desktop, with layouts, gaps and keyboard moves (off at first).
+- **Window rules** for each app: where its window opens, how see-through it is, and always on top (off until you add a rule).
+- **Picture in picture**: a small live copy of any window in a corner, with opacity and click-through.
+
+**Desktop**
+- **Desktop shelves** tidy the desktop into boxes that hold shortcuts or show a folder. Your files stay where they are (off by default).
+
+**Screen**
+- **Screen capture** with an editor: an area, a window, the whole screen or a scrolling page, with arrows, text, numbered steps, and blur or cover for private details.
+- **Rounded screen corners** on every display (off by default).
+
+**Text and AI**
+- **Mars**: select text in any app and press Ctrl+Alt+Space to translate, explain, rewrite, fix or summarize it with Ollama, LM Studio or your own key. Off until you set a provider.
+- **Text snippets**: type a keyword such as `;addr` in any app and it becomes your saved text (off by default).
+
+**Languages and care**
+- **Public holidays** on both calendars for the country you choose. Only the country and the year are sent (off by default).
+- **Battery health** in the battery card: wear, charge cycles and capacity.
+- **Weather** in Celsius or Fahrenheit.
+
+For the 1.2.0 changes, see the [changelog](CHANGELOG.md#120-2026-12-17).
 
 ### Size and resource use
 
-The unsigned Velopack installer measured 96.0 MiB and the Inno bridge measured 81.2 MiB. On the test PC, the default profile started in 1.42 s and used 31.7 MiB working set, 0.02% CPU and 0.03% GPU in the idle release-gate sample. See the [test report](docs/test-report-1.2.0.md#passing-release-gate) for the test conditions.
+The unsigned Velopack installer measured 96.0 MiB and the Inno bridge measured 81.2 MiB. On the test PC, the default profile started in 1.42 s and used 31.7 MiB working set, 0.02% CPU and 0.03% GPU in the idle release-gate sample. See the [test report](docs/test-report-1.2.0.md#passing-release-gate) for the test conditions. <!-- numbers: 1.2.1 to be measured -->
 
 ### Clock styles
 Settings, then the clock options, pick a look and watch the preview: **Flip clock**, **Glass analog**, **Neon** (dimmer at night), **Arabic digits** (Naskh or Kufi font, Arabic-Indic numerals), **Progress ring** (fills with the minutes), **Big hour, small minutes** and **Retro LCD**. Every look has a color, a size, a font and a shadow switch, and follows the 12/24-hour and seconds settings. Animations follow Windows' animation setting and a timer runs once a second only while seconds are shown. Narrator reads the time.
@@ -191,7 +203,7 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on
 dotnet build -c Release
 dotnet tool restore
 dotnet publish -c Release -p:PublishProfile=WindowsInstaller -p:PublishSingleFile=false -p:EnableCompressionInSingleFile=false -o publish
-pwsh -File tools/pack-velopack.ps1 -Version 1.2.0 -PublishDirectory publish -ReleaseDirectory artifacts/velopack
+pwsh -File tools/pack-velopack.ps1 -Version 1.2.1 -PublishDirectory publish -ReleaseDirectory artifacts/velopack
 ```
 
 For the bridge, publish with the `WindowsInstaller` profile's default single-file settings and compile `installer/Dockhaven.iss` with Inno Setup 6.6 or later. Use absolute paths for `/DSourceDir` and `/DOutDir`.
@@ -217,8 +229,8 @@ The report ends with `PASS all checks` when everything works. Some checks need a
 Set the version in `Dockhaven.csproj`, `installer/Dockhaven.iss` and the packaging example above, commit, then tag and push (the tag must match the version and point at a commit on `main`):
 
 ```powershell
-git tag -a v1.2.0 -m "Dockhaven 1.2.0"
-git push origin main v1.2.0
+git tag -a v1.2.1 -m "Dockhaven 1.2.1"
+git push origin main v1.2.1
 ```
 
 The [release workflow](.github/workflows/release.yml) verifies the tag and updater, builds both installers, and publishes them together after uploading the assets.
@@ -269,13 +281,13 @@ Dockhaven is built in the open and **everyone is welcome to help**, with or with
 
 | Task | Skills | Issue |
 |---|---|---|
-| Try Dockhaven on Windows 10 and report what works | Any Windows 10 PC | [#8](https://github.com/tigrisloop/dockhaven/issues/8) |
 | Test 3+ displays, portrait and mixed scaling | Several monitors | [#7](https://github.com/tigrisloop/dockhaven/issues/7) |
-| Review the machine-translated languages | Native speaker, no code | [#6](https://github.com/tigrisloop/dockhaven/issues/6) |
 | Add more Appearance themes | XAML | [#13](https://github.com/tigrisloop/dockhaven/issues/13) |
 | Find a freely licensed Shia azan recording | Licensing, audio | [#14](https://github.com/tigrisloop/dockhaven/issues/14) |
 | Code signing for releases (SmartScreen) | Signing, CI | [#11](https://github.com/tigrisloop/dockhaven/issues/11) |
 | Publish Dockhaven to winget | Submitted for WinGet community review | [#10](https://github.com/tigrisloop/dockhaven/issues/10) |
+
+Windows 10 testers are welcome: see [the Windows 10 tester sheet](docs/tester-sheet-windows10.md).
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) to get set up in a few minutes, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for a map of the code. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
