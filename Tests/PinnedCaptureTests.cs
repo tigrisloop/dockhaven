@@ -149,6 +149,16 @@ public sealed class PinnedCaptureTests : IDisposable
     });
 
     [Fact]
+    public void APinLetGoPartlyOffItsDisplayComesBackOnIt() => With(pin =>
+    {
+        var work = SystemParameters.WorkArea; // read only
+        pin.Resize(place: true); // its size is already right for this display, as after a move between two of one scaling
+        (pin.Left, pin.Top) = (work.Right - 20, work.Top + 10);
+        pin.Dragged();
+        Assert.InRange(pin.Left, work.Left, work.Right - pin.Width);
+    });
+
+    [Fact]
     public void ThePictureIsNotMirroredInArabic()
     {
         UiText.Current.SetLanguage(AppLanguage.Arabic);

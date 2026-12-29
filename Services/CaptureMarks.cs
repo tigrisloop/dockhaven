@@ -56,28 +56,38 @@ internal sealed class CaptureMarks
     }
 
     /// <summary>
-    /// For a picture that has been saved: returns it with blur and cover in its pixels, and takes them out of the marks and out of
-    /// every step of undo and redo, so that nothing brings back what they hid. The same picture when there is nothing to hide.
+    /// For a picture that is being saved: gives it with blur and cover in its pixels, and <c>Keep</c>, which takes them out of the
+    /// marks and out of every step of undo and redo, so that nothing brings back what they hid. All that can fail happens here,
+    /// before <c>Keep</c>; the marks do not change until it is called. The same picture when there is nothing to hide.
     /// </summary>
-    internal BitmapSource Bake(BitmapSource picture)
+    internal (BitmapSource Picture, Action Keep) Bake(BitmapSource picture, Func<BitmapSource, IReadOnlyList<CaptureMark>, BitmapSource>? render = null)
     {
         var hidden = _marks.Where(Hides).ToArray();
-        if (hidden.Length == 0) return picture;
-        var baked = Render(picture, hidden);
+        if (hidden.Length == 0) return (picture, () => { });
+        var baked = (render ?? Render)(picture, hidden);
         CaptureMark[] Drawn(CaptureMark[] marks) => [.. marks.Where(m => !hidden.Contains(m))];
         var now = Drawn(_marks);
-        foreach (var steps in new[] { _undo, _redo })
+        // Nearest first; a step that is now the same as the one before it is no step any more.
+        List<CaptureMark[]> Shorter(Stack<CaptureMark[]> steps)
         {
-            // Nearest first; a step that is now the same as the one before it is no step any more.
             var near = now;
             var kept = new List<CaptureMark[]>();
             foreach (var step in steps.Select(Drawn))
                 if (!step.SequenceEqual(near)) kept.Add(near = step);
+            return kept;
+        }
+        static void Put(Stack<CaptureMark[]> steps, List<CaptureMark[]> kept)
+        {
             steps.Clear();
             for (var i = kept.Count - 1; i >= 0; i--) steps.Push(kept[i]);
         }
-        _marks = now;
-        return baked;
+        var (undo, redo) = (Shorter(_undo), Shorter(_redo));
+        return (baked, () =>
+        {
+            Put(_undo, undo);
+            Put(_redo, redo);
+            _marks = now;
+        });
     }
 
     internal static bool Hides(CaptureMark mark) => mark.Kind is MarkKind.Blur or MarkKind.Cover;
@@ -182,11 +192,11 @@ internal sealed class CaptureMarks
                     context.DrawText(digits, new Point(mark.From.X - digits.Width / 2, mark.From.Y - digits.Height / 2));
                     break;
                 case MarkKind.Text when !string.IsNullOrWhiteSpace(mark.Text):
-                    var (words, box) = Label(mark, unit, picture);
+                    var (words, box, pad) = Label(mark, unit, picture);
                     context.DrawRoundedRectangle(Red, null, box, 4 * unit, 4 * unit);
                     // A right-to-left line starts at its right end; wrapped words are laid out from the left edge of their width.
-                    var start = words.FlowDirection == FlowDirection.RightToLeft && words.MaxTextWidth == 0 ? box.Right - PadX * unit : box.Left + PadX * unit;
-                    context.DrawText(words, new Point(start, box.Top + PadY * unit));
+                    var start = words.FlowDirection == FlowDirection.RightToLeft && words.MaxTextWidth == 0 ? box.Right - pad.X : box.Left + pad.X;
+                    context.DrawText(words, new Point(start, box.Top + pad.Y));
                     break;
             }
     }
@@ -217,19 +227,28 @@ internal sealed class CaptureMarks
 
     /// <summary>
     /// The words of a text mark and the box behind them: it starts at the point and runs the way the words are read. On a picture of a
-    /// known size it is moved back inside, and words wider than the picture are wrapped.
+    /// known size it is moved back inside, words wider than the picture are wrapped, and letters and padding get smaller until the
+    /// lines fit its height. Below 6 pixels nothing can be read: there the bottom is cut.
     /// </summary>
-    private static (FormattedText Words, Rect Box) Label(CaptureMark mark, double unit, Size? picture)
+    internal static (FormattedText Words, Rect Box, Point Pad) Label(CaptureMark mark, double unit, Size? picture)
     {
-        var words = Words(mark.Text, TextSize * unit, FontWeights.SemiBold);
-        var width = words.WidthIncludingTrailingWhitespace;
-        if (picture is { } most && width > most.Width - 2 * PadX * unit)
+        FormattedText words;
+        double width, height;
+        Point pad;
+        for (var size = TextSize * unit; ; size *= 0.85)
         {
-            words.Trimming = TextTrimming.None; // no letters give way to dots
-            words.MaxTextWidth = width = Math.Max(1, most.Width - 2 * PadX * unit);
+            pad = new Point(PadX * size / TextSize, PadY * size / TextSize);
+            words = Words(mark.Text, size, FontWeights.SemiBold);
+            width = words.WidthIncludingTrailingWhitespace;
+            if (picture is { } most && width > most.Width - 2 * pad.X)
+            {
+                words.Trimming = TextTrimming.None; // no letters give way to dots
+                words.MaxTextWidth = width = Math.Max(1, most.Width - 2 * pad.X);
+            }
+            width += 2 * pad.X;
+            height = words.Height + 2 * pad.Y;
+            if (picture is not { } fit || height <= fit.Height || size <= 6) break;
         }
-        width += 2 * PadX * unit;
-        var height = words.Height + 2 * PadY * unit;
         var left = words.FlowDirection == FlowDirection.RightToLeft ? mark.From.X - width : mark.From.X;
         var top = mark.From.Y;
         if (picture is { } inside)
@@ -237,7 +256,7 @@ internal sealed class CaptureMarks
             left = Math.Clamp(left, 0, Math.Max(0, inside.Width - width));
             top = Math.Clamp(top, 0, Math.Max(0, inside.Height - height));
         }
-        return (words, new Rect(left, top, width, height));
+        return (words, new Rect(left, top, width, height), pad);
     }
 
     private static FormattedText Words(string text, double size, FontWeight weight) =>

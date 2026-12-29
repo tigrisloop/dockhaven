@@ -240,6 +240,20 @@ public class CaptureEditorTests : IDisposable
         });
     }
 
+    [Theory]
+    [InlineData("Cover", Key.Right)]
+    [InlineData("Cover", Key.Down)]
+    [InlineData("Blur", Key.Right)]
+    public void ACoverOrBlurWithoutAreaIsNotAddedOrAnnouncedAsAdded(string kind, Key along) => With(editor =>
+    {
+        editor.Tool = Enum.Parse<MarkKind>(kind);
+        editor.OnPicture(Key.Enter, ModifierKeys.None);
+        editor.OnPicture(along, ModifierKeys.Control); // one direction only
+        editor.OnPicture(Key.Enter, ModifierKeys.None);
+        Assert.Empty(editor.Marks.All);
+        Assert.Equal(UiText.Get("CaptureNoArea"), editor.Status);
+    });
+
     // ---- copy, save and pin ----
 
     private static void Hide(CaptureEditorWindow editor)
@@ -307,6 +321,21 @@ public class CaptureEditorTests : IDisposable
         Hide(editor);
         editor.Command(Key.S, ModifierKeys.Control);
         Assert.Equal(Dark, At(_sent.Saved())); // the one file, replaced
+    });
+
+    [Fact]
+    public void ARedactionThatCannotBeMadePermanentWritesNothing() => With(editor =>
+    {
+        Hide(editor);
+        editor.Render = (_, _) => throw new OutOfMemoryException();
+        Assert.True(editor.Command(Key.S, ModifierKeys.Control));
+        Assert.Empty(_sent.Files);
+        Assert.Equal(UiText.Get("CaptureSaveFailed"), editor.Status);
+        Assert.Equal(MarkKind.Cover, Assert.Single(editor.Marks.All).Kind);
+        editor.Render = CaptureMarks.Render;
+        Assert.True(editor.Command(Key.S, ModifierKeys.Control));
+        Assert.Equal(Dark, At(_sent.Saved()));
+        Assert.Empty(editor.Marks.All); // now it is permanent
     });
 
     [Fact]

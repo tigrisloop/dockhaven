@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Dockhaven.Models;
 using Dockhaven.Services;
 
 namespace Dockhaven.Tests;
@@ -220,9 +221,32 @@ public class ScrollCaptureTests
     }
 
     [Fact]
+    public void AnotherProgramsWindowCountsByItsBoundsWhateverAClickWouldDo()
+    {
+        // A disabled window is skipped by the hit test, and a thin one can lie between two probes.
+        foreach (var bounds in new[] { new Int32Rect(600, 300, 400, 500), new Int32Rect(3, 3, 5, 5), new Int32Rect(0, 0, 1, 1) })
+            Assert.True(ScrollCapture.Covered(Screen, [new(bounds)], (_, _) => true));
+        Assert.False(ScrollCapture.Covered(Screen, [new(Screen, LeftOut: true)], (_, _) => false));
+    }
+
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(1.5)]
+    public void AMaximizedWindowEndsWhereTheDocksSurfaceStarts(double scale)
+    {
+        // The dock's window reaches up past the surface the person sees: its headroom, as Dockhaven itself counts it.
+        var window = new Int32Rect(0, 1080 - (int)(144 * scale), 1920, (int)(144 * scale));
+        var surface = DockOverlap.DockPlace(window, DockEdge.Bottom, scale);
+        Assert.InRange(surface.Y, window.Y + 1, 1079);
+        bool Reaches(int x, int y) => y < surface.Y;
+        Assert.False(ScrollCapture.Covered(new(0, 0, 1920, surface.Y), [new(window, Own: true)], Reaches));
+        Assert.True(ScrollCapture.Covered(new(0, 0, 1920, surface.Y + 1), [new(window, Own: true)], Reaches));
+    }
+
+    [Fact]
     public void ASmallSolidThingInASeeThroughWindowIsFound()
     {
-        var sheet = new ScrollCapture.Above(Screen);
+        var sheet = new ScrollCapture.Above(Screen, Own: true);
         Assert.False(ScrollCapture.Covered(Screen, [sheet], (_, _) => true));
         foreach (var (left, top) in new[] { (0, 0), (700, 333), (1904, 1064) })
             Assert.True(ScrollCapture.Covered(Screen, [sheet], (x, y) => !(x >= left && x < left + 16 && y >= top && y < top + 16)));
@@ -291,6 +315,32 @@ public class ScrollCaptureTests
 
         Assert.Equal(ScrollStop.Complete, run.Stop);
         Assert.Equal(Height + 28, run.Picture!.PixelHeight);
+    }
+
+    [Fact]
+    public async Task AWindowThatRepaintsLateInTheLastRoundIsNotTheEndOfThePage()
+    {
+        var first = Page(0);
+        int steps = 0, samples = 0;
+        // Both short rounds see the old picture; the window draws after about 1.2 s.
+        BitmapSource Read() => steps == 0 || steps == 1 && ++samples <= 15 ? first : Page(28);
+        var run = await ScrollCapture.RunAsync(Read, () => { steps++; return null; }, () => null, NoWait, answers: () => true);
+
+        Assert.Equal(ScrollStop.Complete, run.Stop);
+        Assert.Equal(Height + 28, run.Picture!.PixelHeight);
+    }
+
+    [Fact]
+    public async Task AColumnThatStartsToChangeEndsTheCaptureWithTheSurePart()
+    {
+        const int wide = 80, side = 30, blank = 10;
+        // A side bar, blank space beside it, and further down a picture that reaches into that space.
+        BitmapSource View(int start) => CaptureMarksTests.Picture(wide, Height, (x, y) =>
+            x < side ? Row(y * 7 % 251, x) : x < side + blank && y + start < 125 ? Colors.White : Row(y + start, x));
+        var (run, _) = await Run([View(0), View(20), View(43)]);
+
+        Assert.Equal(ScrollStop.Uncertain, run.Stop);
+        Assert.Equal((wide - side - blank, Height + 20), (run.Picture!.PixelWidth, run.Picture.PixelHeight));
     }
 
     [Fact]

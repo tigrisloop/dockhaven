@@ -289,6 +289,25 @@ public class CaptureMarksTests
         Assert.InRange(Ink(narrow, wrapped), Ink(wide, line) * 0.8, Ink(wide, line) * 1.2); // every letter, and inside the box
     }
 
+    [Theory]
+    [InlineData("احفظ هذا الملف هنا من فضلك قبل أن تغلق النافذة", 220, 40)]
+    [InlineData("احفظ هذا الملف هنا من فضلك قبل أن تغلق النافذة", 120, 60)]
+    [InlineData("Save this file here before you close the window", 220, 40)]
+    [InlineData("احفظ هنا", 300, 20)]
+    public void WrappedTextFitsALowPictureToo(string text, int width, int height)
+    {
+        var (words, box, _) = CaptureMarks.Label(Words(width / 2.0, 0, text), CaptureMarks.Unit(width, height), new Size(width, height));
+        Assert.True(box.Top >= 0 && box.Bottom <= height && box.Left >= 0 && box.Right <= width, $"{box}");
+        Assert.True(words.Height <= box.Height);
+    }
+
+    [Fact]
+    public void TextThatFitsKeepsItsSize()
+    {
+        var mark = Words(100, 10, "Save here");
+        Assert.Equal(CaptureMarks.Label(mark, 1, null).Box.Height, CaptureMarks.Label(mark, 1, new Size(400, 200)).Box.Height);
+    }
+
     [Fact]
     public void ArabicWithNumbersIsDrawnRightToLeft()
     {
@@ -339,7 +358,8 @@ public class CaptureMarksTests
         marks.Add(Box(MarkKind.Cover, 130, 10, 200, 60));
         var shown = Pixels(CaptureMarks.Render(page, marks.All));
 
-        var baked = marks.Bake(page);
+        var (baked, keep) = marks.Bake(page);
+        keep();
 
         Assert.Equal(shown, Pixels(CaptureMarks.Render(baked, marks.All)));
         Assert.Equal(MarkKind.Arrow, Assert.Single(marks.All).Kind);
@@ -359,7 +379,7 @@ public class CaptureMarksTests
         var page = Picture(64, 64, Stripes);
         var marks = new CaptureMarks();
         marks.Add(Box(MarkKind.Arrow, 0, 0, 40, 40));
-        Assert.Same(page, marks.Bake(page));
+        Assert.Same(page, marks.Bake(page).Picture);
         Assert.True(marks.Undo());
     }
 }

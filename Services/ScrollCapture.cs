@@ -18,6 +18,7 @@ internal static partial class ScrollCapture
     private const int Samples = 16;
     private const int StableSamples = 3;
     private const int EndSamples = 6;
+    private const int LastSamples = 13; // about a second
     private const int MinimumOverlap = 24;
     private const int MinimumPane = 120;
     private const int Probe = 16;
@@ -27,9 +28,11 @@ internal static partial class ScrollCapture
 
     /// <summary>
     /// Whether a picture of the viewport would show something else. A window that lets clicks through does not count, unless it is
-    /// Dockhaven's own: its click ring and short messages stay out of the picture. Of any other window only what takes the mouse
-    /// counts: <paramref name="reaches"/> says whether a click at that point gets to the captured window, which it does through fully
-    /// see-through pixels. It is asked every <see cref="Probe"/> pixels and along the far edges.
+    /// Dockhaven's own: its click ring and short messages stay out of the picture. Another program's window counts wherever its
+    /// visible bounds are over the viewport, disabled or not: a hit test skips disabled windows and can miss a small drawing, and a
+    /// capture refused once too often is better than somebody's chat in a picture. Dockhaven's own windows have see-through room
+    /// around what is seen (the dock's headroom), so of them only what takes the mouse counts: <paramref name="reaches"/> says
+    /// whether a click at that point gets to the captured window. It is asked every <see cref="Probe"/> pixels and along the far edges.
     /// </summary>
     internal static bool Covered(Int32Rect viewport, IEnumerable<Above> above, Func<int, int, bool> reaches)
     {
@@ -37,7 +40,7 @@ internal static partial class ScrollCapture
         {
             if (window.LeftOut || window.ClickThrough && !window.Own) continue;
             if (ScreenCapture.OnMonitor(window.Bounds, viewport, minimum: 1) is not { } over) continue;
-            if (window.ClickThrough) return true;
+            if (window.ClickThrough || !window.Own) return true;
             foreach (var y in Probes(viewport.Y + over.Y, over.Height))
                 foreach (var x in Probes(viewport.X + over.X, over.Width))
                     if (!reaches(x, y)) return true;
@@ -95,7 +98,7 @@ internal static partial class ScrollCapture
         BitmapSource? candidatePicture = null;
         using var stitched = new MemoryStream();
 
-        async Task<ScrollStop?> Settle(bool initial = false)
+        async Task<ScrollStop?> Settle(bool initial = false, int end = EndSamples)
         {
             int equal = 0;
             for (var i = 0; i < Samples; i++)
@@ -117,7 +120,7 @@ internal static partial class ScrollCapture
                 if (equal < StableSamples) continue;
                 if (initial || !candidate.AsSpan().SequenceEqual(last)) return null;
                 // The first few identical reads may be before the app starts moving.
-                if (i >= EndSamples - 1) return ScrollStop.Complete;
+                if (i >= end - 1) return ScrollStop.Complete;
             }
             return ScrollStop.Unsettled;
         }
@@ -144,9 +147,9 @@ internal static partial class ScrollCapture
             var settled = await Settle().ConfigureAwait(false);
             if (settled == ScrollStop.Complete && answers is not null)
             {
-                // A busy window looks like the end of the page: it has to answer, and then gets one more round.
+                // A busy window looks like the end of the page: it has to answer, and then gets one more, longer round.
                 if (!answers()) return Finish(ScrollStop.NoAnswer);
-                settled = await Settle().ConfigureAwait(false);
+                settled = await Settle(end: LastSamples).ConfigureAwait(false);
             }
             if (settled is { } afterStep) return Finish(afterStep);
             var seamInset = inset;
@@ -159,7 +162,8 @@ internal static partial class ScrollCapture
                         break;
                     }
             if (stop() is { } afterJoin) return Finish(afterJoin);
-            if (found is not { } join) return Finish(ScrollStop.Uncertain);
+            // What is left out has to stand still at every join: a side bar does, the blank space beside it may not.
+            if (found is not { } join || !StandsStill(last, candidate, stride, gutter, seamInset)) return Finish(ScrollStop.Uncertain);
             int nextLength = (int)Math.Max(stitched.Length, length) + join.Shift * stride;
             if (nextLength > capacity) return Finish(ScrollStop.Limit);
             inset = seamInset;
@@ -250,6 +254,18 @@ internal static partial class ScrollCapture
             right = same;
         }
         return (left - left % 3, right - right % 3);
+    }
+
+    /// <summary>Whether the cut columns are the same in both pictures. The outer <paramref name="gutter"/> is the scrollbar's, which moves.</summary>
+    private static bool StandsStill(ReadOnlySpan<byte> last, ReadOnlySpan<byte> next, int stride, int gutter, (int Left, int Right) cut)
+    {
+        for (var at = 0; at < last.Length; at += stride)
+        {
+            if (cut.Left > gutter && !last[(at + gutter)..(at + cut.Left)].SequenceEqual(next[(at + gutter)..(at + cut.Left)])) return false;
+            int from = at + stride - cut.Right, to = at + stride - gutter;
+            if (cut.Right > gutter && !last[from..to].SequenceEqual(next[from..to])) return false;
+        }
+        return true;
     }
 
     private static bool SamePixels(ReadOnlySpan<byte> before, int rowBefore, ReadOnlySpan<byte> after, int rowAfter, int rows, int stride, int left, int right)
