@@ -2,6 +2,8 @@
 
 These checks were not run while the release was built. Work through the groups in order: the clean-PC checks come first because they can change Windows itself.
 
+Narrator, Windows 10 and the display checks have their own sheets: `docs/tester-sheet-narrator.md`, `docs/tester-sheet-windows10.md` and `docs/tester-sheet-issue-7.md` (displays). This sheet does not repeat them: the Windows 10 group is taken out, and the Narrator checks are only referred to.
+
 For each item, write down what you saw. Where an item says "Expected: the Accept line of ticket FXX", the expected result is the Accept line of that ticket in `docs/tickets/1.2.1/` (F23, F26 and F30 are on their own branches). Where the expected result is given in the item, use that. If the result differs, note the Windows version, the display setup and the steps you took.
 
 ## 1. Clean PC: install, update, uninstall
@@ -31,7 +33,7 @@ Only do these on a virtual machine or a spare PC, never on the PC you use every 
 Do not change Windows settings for these tests except where a step says to.
 
 1. **Mars (AI on selected text).** Check whether Ctrl+Alt+Space, C, V and F are free. Select text, use Mars, and check the ring and the offer box. Expected: the chat window takes focus, closes on Esc and can be dragged (F01). Try one real AI provider, and the streaming with Ollama and LM Studio. Speed of Whisper and the Arabic and Turkish voices (F01).
-2. **Shortcut recording.** Record a shortcut on Turkish and Arabic keyboard layouts. Check each row with Narrator (F14).
+2. **Shortcut recording.** Record a shortcut on Turkish and Arabic keyboard layouts. Check each row (F14). Narrator checks are in `docs/tester-sheet-narrator.md`.
 3. **Quick Search commands.** Open a window from Quick Search in Notepad, Paint, File Explorer, Word and Excel, and in an app that ignores a bare close command, such as After Effects. Expected: the program comes to the front before the command runs (F02). Also open Quick Search from the dock tile instead of the shortcut.
 4. **Text snippets.** Type a snippet keyword in browsers, Electron apps, a password manager, a terminal, Word and Outlook. Check Ctrl+Z in Notepad, Word and a browser (F04). Expected: the snippet expands. Try on Arabic and Turkish layouts too.
 5. **Drop onto apps.** Drag a file onto File Explorer and other apps. Check Alt+digit on Arabic and Turkish layouts (F07).
@@ -41,14 +43,14 @@ Do not change Windows settings for these tests except where a step says to.
 9. **Pointer.** Try your own pointer themes and the large-pointer setting; shake the pointer while drawing; try a mouse with its own driver (F16). Type a command that needs administrator rights and press Enter with "hide while typing" on.
 10. **Left-handed mouse.** Swap the mouse buttons in Windows and check the dock's buttons. Expected: the first button acts as the left button (F11). Set the buttons back afterwards.
 11. **New note.** Check the focus and flicker of the tile and of the new note. Expected: no window of the dock appears unexpectedly (F20).
-12. **Holidays.** Check the public holidays with the keyboard and mouse, a screen reader, and the tooltips (F21).
+12. **Holidays.** Check the public holidays with the keyboard and mouse, and the tooltips (F21).
 13. **Apple icons.** Open real .icns files, including old ones, in the pickers and the dock (F22).
 14. **File preview.** Use several tabs, rename, and use the address and search boxes (F28).
 15. **Common apps.** Try browsers, Office, Electron apps, UWP apps, consoles and games with opacity and "on top". Note which apps refuse or draw badly (F29).
-16. **Hold-Windows-key sheet.** Hold the Windows key in remote desktop, with sticky keys on, and in games (F50). Expected: the sheet appears without taking the keyboard, and Start does not open after release.
-17. **Digit keys.** Press Win+digit with Explorer's hidden taskbar, and check the behaviour (F51).
+16. **Shortcut sheet (F50).** Hold the Windows key in remote desktop, with sticky keys on, and in games (F50). Expected: the sheet appears without taking the keyboard, and Start does not open after release.
+17. **Number keys (F51).** Press Win+digit with Explorer's hidden taskbar, and check the behaviour (F51).
 18. **Music card.** Use the volume keys and the mouse wheel over the music card, with the card on and off. Touchpad-scroll over the recent songs and the lyrics, also in Arabic (S2).
-19. **Island.** Check its place on screen, hiding under a full-screen app, Alt+Shift+D then I, Tab, Esc, Alt+F4 with focus going back, Narrator reading the cards, and a countdown across sleep (S7).
+19. **Island.** Check its place on screen, hiding under a full-screen app, Alt+Shift+D then I, Tab, Esc, Alt+F4 with focus going back, and a countdown across sleep (S7).
 20. **Arabic and Turkish screens.** Check that the new texts fit (X02). A native speaker should read the new Turkish and Arabic texts.
 21. **Tray icons.** Left-click and right-click a tray icon, and check the overflow card. Run the probe script in `docs/tickets/1.2.1/X07.md`; check a Tauri app (X07). Check a password manager that marks what it copies (X08).
 22. **Region and widgets.** Change the Windows region to US while the dock runs; check the dock, desktop widgets, Standby and Quick Search, and the Turkish renders (X09).
@@ -59,6 +61,9 @@ Do not change Windows settings for these tests except where a step says to.
 27. **Screenshots.** Check that screenshots and recordings show the rounded corners (F10). Click close buttons and hot corners under a corner.
 28. **Video windows.** Check minimized, elevated and protected video windows, and clicks that pass through to another program (F27).
 29. **Backup restore.** Restore a backup with the dock running. Expected: the dock restarts itself. Check the Restore button, a refused restart, the message after a failed start, and the message when `settings.json` is held by another program (X17, X18).
+30. **Screen capture (F30).** Open the capture editor from Quick Search and from a shortcut you record. Try an area, a window, the whole screen and a scrolling page; check Esc, dragging, Tab between windows, "Copy text from the screen", the marks, and blur or cover for private details. Check scrolling in browsers, Office and Explorer, a maximized window above the dock, the see-through margins of the window picker near the dock and the island, and the question on closing (also from the taskbar). Exit Dockhaven with an editor open. Check speed and memory with 4K captures, and HDR displays and protected video by hand.
+31. **Desktop shelves (F26).** Make a shelf with a shortcut and a folder view, roll it up and move it. Check the focus from the shortcut and from the dock menu, Esc going back, the menus by keyboard, and the menus and dialogs opened from a shelf. Check drag and drop from and to real programs, snapping between shelves, Show desktop, an Explorer restart and Win+M while shelves are shown. Check a folder inside OneDrive with an online-only file, a folder on a network drive that goes away, and the lock, display off and a full-screen app. Export and restore a backup from Settings with the restart, and carry it to a second PC.
+32. **Tiling (F23).** Turn tiling on for one display in Settings, pick a layout and gap. Check the shortcuts (pause with Ctrl+Alt+Shift+P, focus, swap, resize, float, tile again), the FancyZones warning with FancyZones running, a work area change, the float rule on a real app, and exit. Check apps with minimum or fixed sizes, a window that was maximized before tiling, and Win+arrow and Win+Shift+arrow (Windows may still call a tiled window snapped). Check unplug and return of a display, sleep, lock, dragging, and a process that exits or crashes. Turning tiling off must put every window back.
 
 ## 3. Administrator rights
 
@@ -80,12 +85,7 @@ Do not change Windows settings for these tests except where a step says to.
 
 ## 5. A laptop
 
-1. **Battery report.** Open the battery view in the dock. Check the card as a popup and as a dock sheet, the loading and failure texts, and a screen reader. A second laptop maker is better (F43).
+1. **Battery report.** Open the battery view in the dock. Check the card as a popup and as a dock sheet, the loading and failure texts. A second laptop maker is better (F43).
 2. **Dock, undock, sleep and projector.** Dock and undock, put the laptop to sleep, connect a projector, and switch a monitor off (F24).
 3. **Projector mode.** Use the Project button with a projector connected (F15).
 
-## 6. Windows 10
-
-1. **Capture exclusion.** Check whether capture exclusion works for the transparent window on Windows 10 and 11 (F10).
-2. **File preview.** Check the preview on Windows 10 (F28).
-3. **Other Windows 10 checks.** Tickets X11 and S8 list Windows 10 as not tested (the dock on Windows 10, and the admin prompt). Note any difference you see.
