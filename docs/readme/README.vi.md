@@ -23,6 +23,23 @@ Dockhaven thay thế thanh tác vụ Windows bằng một dock kiểu macOS bón
 - 40 ngôn ngữ, được chọn trong Cài đặt.
 - Thông báo cập nhật cho các bản phát hành mới, với cài đặt tự động tùy chọn.
 
+## Mới trong 1.2.1
+
+- Tìm kiếm nhanh có một máy tính thông minh: đơn vị, tiền tệ, giờ thành phố, ngày tháng và tỷ lệ phần trăm.
+- Nhập `>` vào Tìm kiếm nhanh để chạy lệnh của ứng dụng ở phía trước.
+- Tìm tập tin theo tên và nội dung. Kết quả được ghim sẽ mở bằng Alt+1 đến Alt+9.
+- Các lệnh của cửa sổ: một nửa, một phần ba, giữa, hiển thị tiếp theo và hơn thế nữa. Key các bạn tự ghi.
+- Ốp lát cho mỗi màn hình. Tắt lúc đầu.
+- Quy tắc cửa sổ cho mỗi ứng dụng. Tắt cho đến khi bạn thêm một.
+- Hình trong hình: một bản sao trực tiếp nhỏ của một cửa sổ ở một góc.
+- Giá để bàn cho các phím tắt và thư mục. Tắt theo mặc định.
+- Chụp màn hình bằng trình chỉnh sửa và chụp cuộn.
+- Sao Hỏa: chọn văn bản, nhấn Ctrl+Alt+Space và sử dụng nhà cung cấp AI mà bạn chọn. Tắt cho đến khi bạn đặt một.
+- Đoạn văn bản: từ khóa trở thành văn bản đã lưu của bạn. Tắt theo mặc định.
+- Ngày nghỉ lễ trên cả hai lịch. Tắt theo mặc định.
+- Tình trạng pin trong thẻ pin.
+- Thời tiết ở độ C hoặc độ F.
+
 ## Cài đặt
 
 Tải xuống `tigrisloop.Dockhaven-win-Setup.exe` từ [Trang phát hành](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack cài đặt Dockhaven cho tài khoản Windows của bạn. Thiết lập thêm các phím tắt menu Bắt đầu cho Dockhaven và Dockhaven Recovery. Lần khởi chạy đầu tiên của bạn cung cấp các lựa chọn khởi động và thanh tác vụ.
@@ -33,9 +50,9 @@ Sử dụng Cài đặt để tắt cả hai công tắc cập nhật nếu bạ
 
 ## Cần giúp đỡ
 
-- Hãy thử Dockhaven trên Windows 10 và báo cáo những gì hoạt động: [vấn đề 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Hãy thử Dockhaven trên Windows 10 và báo cáo những gì hoạt động, với [các bước kiểm tra](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md)
 - Kiểm tra 3 màn hình trở lên, chế độ dọc và tỷ lệ hỗn hợp: [vấn đề 7](https://github.com/tigrisloop/dockhaven/issues/7)
-- Xem lại các ngôn ngữ được dịch bằng máy. Chỉnh sửa một tệp JSON trên GitHub là đủ và không cần mã: [vấn đề 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Xem lại các ngôn ngữ được dịch bằng máy. Chỉnh sửa một tệp JSON trên GitHub là đủ và không cần mã.
 - Thêm các chủ đề Giao diện khác: [số 13](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## Đóng góp
@@ -45,3 +62,5 @@ Dockhaven được xây dựng mở và mọi người đều được hoan ngh�
 ## Giấy phép
 
 MIT. Xem [GIẤY PHÉP](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).
+
+Sao Hỏa được chuyển thể từ [Orbit](https://github.com/Yasine8710/orbit) của Yasine8710 (MIT).

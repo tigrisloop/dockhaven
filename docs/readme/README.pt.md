@@ -19,9 +19,26 @@ Dockhaven substitui a barra de tarefas do Windows por um dock sofisticado no est
 - Widgets: reprodutor de mídia com letras sincronizadas, previsão do tempo, relógios, bateria, CPU e RAM, volume, calendário, tarefas, notas, histórico da área de transferência com OCR, cronômetros e horários de oração.
 - Um iniciador inicial com pesquisa de aplicativos e pesquisa rápida para aplicativos, arquivos, cálculos e configurações do Windows.
 - Alternador Alt+Tab em quatro estilos: Flip 3D, Cover Flow, Carousel e Grid.
-- Nomes para leitores de tela, como Narrador, e acesso por teclado ao dock.
+- Nomes para leitores de tela, como Narrador, e acesso de teclado ao dock.
 - 40 idiomas, escolhidos em Configurações.
 - Notificações de atualização para novos lançamentos, com instalação automática opcional.
+
+## Novo em 1.2.1
+
+- A Pesquisa Rápida possui uma calculadora inteligente: unidades, moedas, horários das cidades, datas e porcentagens.
+- Digite `>` na Pesquisa Rápida para executar um comando do aplicativo na frente.
+- Encontre arquivos por nome e conteúdo. Os resultados fixados são abertos com Alt+1 a Alt+9.
+- Comandos de janela: metades, terços, centro, próxima exibição e muito mais. Chaves que você mesmo grava.
+- Ladrilhos por exibição. A princípio desligado.
+- Regras de janela para cada aplicativo. Desligue até você adicionar um.
+- Picture in picture: uma pequena cópia ao vivo de uma janela em um canto.
+- Prateleiras da área de trabalho para atalhos e pastas. Desativado por padrão.
+- Captura de tela com editor e captura de rolagem.
+- Marte: selecione o texto, pressione Ctrl+Alt+Espaço e use um provedor de IA de sua escolha. Desligue até você definir um.
+- Trechos de texto: uma palavra-chave se torna seu texto salvo. Desativado por padrão.
+- Feriados em ambos os calendários. Desativado por padrão.
+- Integridade da bateria no cartão de bateria.
+- Tempo em Celsius ou Fahrenheit.
 
 ## Instalar
 
@@ -33,9 +50,9 @@ Use Configurações para desligar ambas as opções de atualização se desejar 
 
 ## Procura-se ajuda
 
-- Experimente Dockhaven no Windows 10 e relate o que funciona: [edição 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Experimente Dockhaven no Windows 10 e relate o que funciona, com as [etapas de teste](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md)
 - Teste 3 ou mais monitores, modo retrato e escala mista: [edição 7](https://github.com/tigrisloop/dockhaven/issues/7)
-- Revise os idiomas traduzidos automaticamente. Editar um arquivo JSON no GitHub é suficiente e nenhum código é necessário: [edição 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Revise os idiomas traduzidos automaticamente. Editar um arquivo JSON no GitHub é suficiente e nenhum código é necessário.
 - Adicione mais temas de aparência: [edição 13](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## Contribuindo
@@ -45,3 +62,5 @@ Dockhaven é construído abertamente e todos são bem-vindos para ajudar, com ou
 ## Licença
 
 MIT. Consulte [LICENÇA](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).
+
+Marte foi adaptado de [Orbit](https://github.com/Yasine8710/orbit) por Yasine8710 (MIT).

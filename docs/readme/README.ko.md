@@ -19,9 +19,26 @@ Dockhaven Windows 작업 표시줄을 세련된 macOS 스타일 도크로 대체
 - 위젯: 가사, 날씨, 시계, 배터리, CPU 및 RAM, 볼륨, 달력, 할 일, 메모, OCR이 포함된 클립보드 기록, 타이머 및 기도 시간이 동기화된 미디어 플레이어.
 - 앱 검색과 앱, 파일, 계산 및 Windows 설정에 대한 빠른 검색이 포함된 시작 관리자입니다.
 - Alt+Tab 전환 기능은 Flip 3D, Cover Flow, Carousel, Grid 등 4가지 스타일로 제공됩니다.
-- 내레이터와 같은 화면 판독기의 이름과 도크에 대한 키보드 액세스입니다.
+- 내레이터 등 화면 판독기의 이름과 도크에 대한 키보드 액세스입니다.
 - 40개 언어가 설정에서 선택되었습니다.
 - 선택적 자동 설치를 통해 새 릴리스에 대한 알림을 업데이트합니다.
+
+## 1.2.1의 새로운 기능
+
+- 빠른 검색에는 단위, 통화, 도시 시간, 날짜 및 백분율 등의 스마트 계산기가 있습니다.
+- 빠른 검색에 `>`을 입력하면 앞에 있는 앱의 명령어가 실행됩니다.
+- 이름과 내용으로 파일을 찾습니다. Alt+1~Alt+9를 누르면 고정된 결과가 열립니다.
+- 창 명령: 절반, 1/3, 중앙, 다음 표시 등. 직접 녹음한 키입니다.
+- 디스플레이 당 타일링. 처음에는 꺼져.
+- 각 앱의 창 규칙. 하나를 추가할 때까지 꺼집니다.
+- PIP(Picture in Picture): 구석에 있는 창의 작은 라이브 복사본입니다.
+- 바로가기와 폴더를 위한 데스크탑 선반. 기본적으로 꺼져 있습니다.
+- 편집기와 스크롤링 캡처를 사용한 화면 캡처.
+- 화성: 텍스트를 선택하고 Ctrl+Alt+Space를 누른 다음 선택한 AI 공급자를 사용합니다. 설정할 때까지 꺼집니다.
+- 텍스트 조각: 키워드가 저장된 텍스트가 됩니다. 기본적으로 꺼져 있습니다.
+- 두 달력 모두 공휴일입니다. 기본적으로 꺼져 있습니다.
+- 배터리 카드의 배터리 상태입니다.
+- 섭씨 또는 화씨의 날씨입니다.
 
 ## 설치하다
 
@@ -33,9 +50,9 @@ Download `tigrisloop.Dockhaven-win-Setup.exe` from the [Releases page](https://g
 
 ## 도움 구함
 
-- Windows 10에서 Dockhaven를 사용해 보고 어떤 것이 효과적인지 보고해 주세요. [문제 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Windows 10에서 Dockhaven를 시도하고 [테스트 단계](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md)를 사용하여 무엇이 작동하는지 보고하세요.
 - 3개 이상의 디스플레이, 세로 모드 및 혼합 크기 조정 테스트: [문제 7](https://github.com/tigrisloop/dockhaven/issues/7)
-- 기계 번역된 언어를 검토하세요. GitHub에서 하나의 JSON 파일을 편집하는 것으로 충분하며 코드가 필요하지 않습니다. [문제 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- 기계 번역된 언어를 검토하세요. GitHub에서 하나의 JSON 파일을 편집하는 것으로 충분하며 코드가 필요하지 않습니다.
 - 더 많은 외모 테마 추가: [문제 13](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## 기여
@@ -45,3 +62,5 @@ Dockhaven은 공개적으로 구축되었으며 코드가 있든 없든 누구�
 ## 라이센스
 
 MIT. [라이센스](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE)를 참조하세요.
+
+화성은 Yasine8710(MIT)의 [궤도](https://github.com/Yasine8710/orbit)를 각색했습니다.

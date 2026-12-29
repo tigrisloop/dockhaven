@@ -23,6 +23,23 @@ Dockhaven înlocuiește bara de activități Windows cu un dock elegant, în sti
 - 40 de limbi, alese în Setări.
 - Actualizați notificările pentru noile versiuni, cu o instalare automată opțională.
 
+## Nou în 1.2.1
+
+- Căutarea rapidă are un calculator inteligent: unități, valute, orele orașului, date și procente.
+- Tastați `>` în Căutare rapidă pentru a rula o comandă a aplicației din față.
+- Găsiți fișiere după nume și conținut. Rezultatele fixate se deschid cu Alt+1 la Alt+9.
+- Comenzi pentru fereastră: jumătăți, treimi, centru, afișaj următor și multe altele. Cheile pe care le înregistrați singur.
+- Tiling per afișaj. Oprit la început.
+- Reguli de fereastră pentru fiecare aplicație. Opriți până când adăugați unul.
+- Imagine în imagine: o mică copie live a unei ferestre dintr-un colț.
+- Rafturi de birou pentru comenzi rapide și foldere. Oprit implicit.
+- Captură de ecran cu un editor și captură de defilare.
+- Marte: selectați text, apăsați Ctrl+Alt+Space și utilizați un furnizor AI pe care îl alegeți. Opriți până când setați unul.
+- Fragmente de text: un cuvânt cheie devine textul dvs. salvat. Oprit implicit.
+- Sărbătorile legale pe ambele calendare. Oprit implicit.
+- Sănătatea bateriei pe cardul bateriei.
+- Vremea în Celsius sau Fahrenheit.
+
 ## Instalați
 
 Descărcați `tigrisloop.Dockhaven-win-Setup.exe` de pe [pagina Lansări](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack instalează Dockhaven pentru contul tău Windows. Configurarea adaugă comenzi rapide din meniul Start pentru Dockhaven și Dockhaven Recuperare. Prima lansare oferă opțiuni de pornire și bară de activități.
@@ -33,9 +50,9 @@ Utilizați Setări pentru a dezactiva ambele comutatoare de actualizare dacă do
 
 ## Ajutor dorit
 
-- Încercați Dockhaven pe Windows 10 și raportați ce funcționează: [problema 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Încercați Dockhaven pe Windows 10 și raportați ce funcționează, cu [pașii de testare](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md)
 - Testați 3 sau mai multe afișaje, modul portret și scalare mixtă: [numărul 7](https://github.com/tigrisloop/dockhaven/issues/7)
-- Examinați limbile traduse automat. Editarea unui fișier JSON pe GitHub este suficientă și nu este necesar niciun cod: [problemă 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Examinați limbile traduse automat. Editarea unui fișier JSON pe GitHub este suficientă și nu este necesar niciun cod.
 - Adăugați mai multe teme de aspect: [numărul 13](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## Contribuind
@@ -45,3 +62,5 @@ Dockhaven este construit în mod deschis și toată lumea este binevenită să a
 ## Licență
 
 MIT. Consultați [LICENȚĂ](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).
+
+Marte este adaptat după [Orbit](https://github.com/Yasine8710/orbit) de Yasine8710 (MIT).

@@ -23,6 +23,23 @@ Dockhaven nahrazuje hlavní panel Windows leštěným dokem ve stylu macOS a vkl
 - 40 jazyků vybraných v Nastavení.
 - Upozornění na aktualizace pro nová vydání s volitelnou automatickou instalací.
 
+## Novinka 1.2.1
+
+- Rychlé vyhledávání má chytrou kalkulačku: jednotky, měny, časy města, data a procenta.
+- Zadáním `>` do Rychlého vyhledávání spustíte příkaz aplikace v popředí.
+- Vyhledejte soubory podle názvu a obsahu. Připnuté výsledky se otevírají pomocí Alt+1 až Alt+9.
+- Příkazy okna: poloviny, třetiny, střed, další zobrazení a další. Klíče si nahrajete sami.
+- Dlaždice na displej. Nejprve vypnuto.
+- Pravidla oken pro každou aplikaci. Vypnuto, dokud jeden nepřidáte.
+- Obraz v obraze: malá živá kopie okna v rohu.
+- Stolní police pro zástupce a složky. Ve výchozím nastavení vypnuto.
+- Snímání obrazovky pomocí editoru a posouvání.
+- Mars: vyberte text, stiskněte Ctrl+Alt+mezerník a použijte poskytovatele AI, kterého si vyberete. Vypnuto, dokud jeden nenastavíte.
+- Textové úryvky: klíčové slovo se stane vaším uloženým textem. Ve výchozím nastavení vypnuto.
+- Státní svátky v obou kalendářích. Ve výchozím nastavení vypnuto.
+- Stav baterie na kartě baterie.
+- Počasí ve stupních Celsia nebo Fahrenheita.
+
 ## Instalovat
 
 Stáhněte si `tigrisloop.Dockhaven-win-Setup.exe` ze stránky [Vydání](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack nainstaluje Dockhaven pro váš účet Windows. Instalační program přidá zástupce nabídky Start pro obnovení Dockhaven a Dockhaven. První spuštění nabízí možnosti spuštění a hlavního panelu.
@@ -33,9 +50,9 @@ Pokud chcete pouze ruční kontroly, použijte Nastavení k vypnutí obou přep�
 
 ## Hledá se pomoc
 
-- Vyzkoušejte Dockhaven na Windows 10 a nahlaste, co funguje: [vydání 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Vyzkoušejte Dockhaven ve Windows 10 a nahlaste, co funguje, pomocí [testovacích kroků](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md)
 - Test 3 nebo více displejů, režim na výšku a smíšené škálování: [vydání 7](https://github.com/tigrisloop/dockhaven/issues/7)
-- Projděte si strojově přeložené jazyky. Stačí upravit jeden soubor JSON na GitHubu a není potřeba žádný kód: [vydání 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Projděte si strojově přeložené jazyky. Stačí upravit jeden soubor JSON na GitHubu a není potřeba žádný kód.
 - Přidat další motivy vzhledu: [vydání 13](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## Přispívání
@@ -45,3 +62,5 @@ Dockhaven je postaveno otevřeně a každý může pomoci, s kódem nebo bez ně
 ## Licence
 
 MIT. Viz [LICENCE](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).
+
+Mars je adaptován z [Orbit](https://github.com/Yasine8710/orbit) od Yasine8710 (MIT).

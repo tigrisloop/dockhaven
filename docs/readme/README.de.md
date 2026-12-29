@@ -23,6 +23,23 @@ Dockhaven ersetzt die Windows-Taskleiste durch ein elegantes Dock im macOS-Stil 
 - 40 Sprachen, ausgewählt in den Einstellungen.
 - Update-Benachrichtigungen für neue Versionen, mit optionaler automatischer Installation.
 
+## Neu in 1.2.1
+
+- Die Schnellsuche verfügt über einen intelligenten Rechner: Einheiten, Währungen, Stadtzeiten, Daten und Prozentsätze.
+- Geben Sie `>` in die Schnellsuche ein, um einen Befehl der vorderen App auszuführen.
+- Suchen Sie Dateien nach Namen und Inhalt. Angepinnte Ergebnisse werden mit Alt+1 bis Alt+9 geöffnet.
+- Fensterbefehle: Hälften, Drittel, Mitte, nächste Anzeige und mehr. Schlüssel, die Sie selbst aufzeichnen.
+- Kacheln pro Display. Zuerst aus.
+- Fensterregeln für jede App. Aus, bis Sie eines hinzufügen.
+- Bild im Bild: eine kleine Live-Kopie eines Fensters in einer Ecke.
+- Desktop-Ablagen für Verknüpfungen und Ordner. Standardmäßig deaktiviert.
+- Screenshot mit einem Editor und Scrolling-Capture.
+- Mars: Wählen Sie Text aus, drücken Sie Strg+Alt+Leertaste und verwenden Sie einen KI-Anbieter Ihrer Wahl. Aus, bis Sie eins einstellen.
+- Textausschnitte: Ein Schlüsselwort wird zu Ihrem gespeicherten Text. Standardmäßig deaktiviert.
+- Feiertage in beiden Kalendern. Standardmäßig deaktiviert.
+- Batteriezustand in der Batteriekarte.
+- Wetter in Celsius oder Fahrenheit.
+
 ## Installieren
 
 Laden Sie `tigrisloop.Dockhaven-win-Setup.exe` von der [Releases-Seite](https://github.com/tigrisloop/dockhaven/releases/latest) herunter. Velopack installiert Dockhaven für Ihr Windows-Konto. Setup fügt Startmenü-Verknüpfungen für die Wiederherstellung Dockhaven und Dockhaven hinzu. Ihr erster Start bietet Start- und Taskleistenoptionen.
@@ -33,9 +50,9 @@ Verwenden Sie die Einstellungen, um beide Update-Schalter zu deaktivieren, wenn 
 
 ## Hilfe gesucht
 
-- Probieren Sie Dockhaven unter Windows 10 aus und berichten Sie, was funktioniert: [Problem 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Probieren Sie Dockhaven unter Windows 10 aus und berichten Sie, was mit den [Testschritten](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md) funktioniert.
 - Testen Sie 3 oder mehr Displays, Hochformat und gemischte Skalierung: [Problem 7](https://github.com/tigrisloop/dockhaven/issues/7)
-- Überprüfen Sie die maschinell übersetzten Sprachen. Das Bearbeiten einer JSON-Datei auf GitHub reicht aus und es ist kein Code erforderlich: [Problem 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Überprüfen Sie die maschinell übersetzten Sprachen. Das Bearbeiten einer JSON-Datei auf GitHub reicht aus und es ist kein Code erforderlich.
 - Weitere Darstellungsthemen hinzufügen: [Ausgabe 13](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## Mitwirken
@@ -45,3 +62,5 @@ Dockhaven ist offen aufgebaut und jeder ist willkommen, mit oder ohne Code zu he
 ## Lizenz
 
 MIT. Siehe [LIZENZ](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).
+
+Mars ist eine Adaption von [Orbit](https://github.com/Yasine8710/orbit) von Yasine8710 (MIT).

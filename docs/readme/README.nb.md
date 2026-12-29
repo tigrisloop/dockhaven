@@ -23,6 +23,23 @@ Dockhaven erstatter Windows-oppgavelinjen med en polert dokkingstasjon i macOS-s
 - 40 språk, valgt i Innstillinger.
 - Oppdater varsler for nye utgivelser, med en valgfri automatisk installasjon.
 
+## Nytt i 1.2.1
+
+- Hurtigsøk har en smart kalkulator: enheter, valutaer, bytider, datoer og prosenter.
+- Skriv `>` i Hurtigsøk for å kjøre en kommando fra appen foran.
+- Finn filer etter navn og innhold. Festede resultater åpnes med Alt+1 til Alt+9.
+- Vindukommandoer: halvdeler, tredjedeler, senter, neste visning og mer. Nøkler du spiller inn selv.
+- Flislegging per skjerm. Av med det første.
+- Vindusregler for hver app. Av til du legger til en.
+- Bilde i bilde: en liten levende kopi av et vindu i et hjørne.
+- Skrivebordshyller for snarveier og mapper. Av som standard.
+- Skjermfangst med en editor og rulling.
+- Mars: velg tekst, trykk Ctrl+Alt+Mellomrom, og bruk en AI-leverandør du velger. Av til du setter en.
+- Tekstutdrag: et nøkkelord blir din lagrede tekst. Av som standard.
+- Helligdager i begge kalendere. Av som standard.
+- Batterihelse i batterikortet.
+- Vær i Celsius eller Fahrenheit.
+
 ## Installer
 
 Last ned `tigrisloop.Dockhaven-win-Setup.exe` fra [Utgivelsessiden](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack installerer Dockhaven for Windows-kontoen din. Oppsett legger til snarveier på startmenyen for Dockhaven og Dockhaven gjenoppretting. Din første lansering tilbyr oppstart og oppgavelinjevalg.
@@ -33,9 +50,9 @@ Bruk Innstillinger for å slå av begge oppdateringsbryterne hvis du kun vil ha 
 
 ## Hjelp ønskes
 
-- Prøv Dockhaven på Windows 10 og rapporter hva som fungerer: [utgave 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Prøv Dockhaven på Windows 10 og rapporter hva som fungerer, med [testtrinn](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md)
 - Test 3 eller flere skjermer, portrettmodus og blandet skalering: [utgave 7](https://github.com/tigrisloop/dockhaven/issues/7)
-- Se gjennom de maskinoversatte språkene. Det er nok å redigere én JSON-fil på GitHub, og ingen kode er nødvendig: [utgave 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Se gjennom de maskinoversatte språkene. Det er nok å redigere én JSON-fil på GitHub, og ingen kode er nødvendig.
 - Legg til flere utseendetemaer: [utgave 13](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## Bidrar
@@ -45,3 +62,5 @@ Dockhaven er bygget i det fri og alle er velkomne til å hjelpe, med eller uten 
 ## Lisens
 
 MIT. Se [LISENS](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).
+
+Mars er tilpasset fra [Orbit](https://github.com/Yasine8710/orbit) av Yasine8710 (MIT).

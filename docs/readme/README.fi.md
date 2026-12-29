@@ -23,6 +23,23 @@ Dockhaven korvaa Windowsin tehtäväpalkin kiillotetulla, macOS-tyylisellä tela
 - 40 kieltä, valittu asetuksista.
 - Päivitä uusien julkaisujen ilmoitukset valinnaisella automaattisella asennuksella.
 
+## Uusi 1.2.1
+
+- Pikahaussa on älykäs laskin: yksiköt, valuutat, kaupunkiajat, päivämäärät ja prosentit.
+- Kirjoita `>` Pikahakuun suorittaaksesi edessä olevan sovelluksen komennon.
+- Etsi tiedostoja nimen ja sisällön mukaan. Kiinnitetyt tulokset avautuvat Alt+1:stä Alt+9:ään.
+- Ikkunakomennot: puolikkaat, kolmannekset, keskusta, seuraava näyttö ja paljon muuta. Avaimet, jotka tallennat itse.
+- Laatoitus näyttökohtaisesti. Aluksi pois.
+- Ikkunasäännöt jokaiselle sovellukselle. Pois päältä, kunnes lisäät yhden.
+- Kuva kuvassa: pieni elävä kopio ikkunasta nurkassa.
+- Pöytähyllyt pikakuvakkeille ja kansioille. Oletuksena pois päältä.
+- Kuvakaappaus editorilla ja vierityskaappauksella.
+- Mars: valitse teksti, paina Ctrl+Alt+välilyönti ja käytä valitsemaasi tekoälyn tarjoajaa. Pois päältä, kunnes asetat yhden.
+- Tekstikatkelmat: avainsanasta tulee tallennettu teksti. Oletuksena pois päältä.
+- Yleisiä vapaapäiviä molemmissa kalentereissa. Oletuksena pois päältä.
+- Akun kunto akkukortissa.
+- Sää Celsius tai Fahrenheit.
+
 ## Asenna
 
 Lataa `tigrisloop.Dockhaven-win-Setup.exe` [julkaisut-sivulta](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack asentaa Dockhaven Windows-tilillesi. Asennus lisää Käynnistä-valikon pikakuvakkeet Dockhaven ja Dockhaven Recovery. Ensimmäinen käynnistys tarjoaa käynnistys- ja tehtäväpalkkivaihtoehdot.
@@ -33,9 +50,9 @@ Poista molemmat päivityskytkimet käytöstä asetusten avulla, jos haluat vain 
 
 ## Apua kaivattiin
 
-- Kokeile Dockhaven Windows 10:ssä ja ilmoita, mikä toimii: [issue 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Kokeile Dockhaven Windows 10:ssä ja raportoi [testivaiheiden](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md) avulla, mikä toimii
 - Testaa kolmea tai useampaa näyttöä, muotokuvatilaa ja sekoitettua skaalausta: [numero 7](https://github.com/tigrisloop/dockhaven/issues/7)
-- Tarkista konekäännetyt kielet. Yhden JSON-tiedoston muokkaaminen GitHubissa riittää, eikä koodia tarvita: [ongelma 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Tarkista konekäännetyt kielet. Yhden JSON-tiedoston muokkaaminen GitHubissa riittää, eikä koodia tarvita.
 - Lisää ulkoasuteemoja: [numero 13](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## Osallistuminen
@@ -45,3 +62,5 @@ Dockhaven on rakennettu avoimesti, ja kaikki ovat tervetulleita auttamaan, koodi
 ## Lisenssi
 
 MIT. Katso [KÄYTTÖOIKEUS](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).
+
+Mars on mukautettu Yasine8710:n (MIT) [Orbit](https://github.com/Yasine8710/orbit):sta.

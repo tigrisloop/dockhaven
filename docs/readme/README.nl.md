@@ -23,6 +23,23 @@ Dockhaven vervangt de Windows-taakbalk door een gepolijst dock in macOS-stijl en
 - 40 talen, gekozen in Instellingen.
 - Updatemeldingen voor nieuwe releases, met een optionele automatische installatie.
 
+## Nieuw in 1.2.1
+
+- Quick Search heeft een slimme rekenmachine: eenheden, valuta, stadstijden, datums en percentages.
+- Typ `>` in Snel zoeken om een commando van de app op de voorgrond uit te voeren.
+- Zoek bestanden op naam en inhoud. Vastgezette resultaten worden geopend met Alt+1 tot Alt+9.
+- Vensteropdrachten: helften, derde delen, midden, volgende weergave en meer. Toetsen die u zelf opneemt.
+- Betegelen per display. In eerste instantie uit.
+- Vensterregels voor elke app. Uit totdat je er een toevoegt.
+- Picture in picture: een kleine live kopie van een raam in een hoek.
+- Bureaubladplanken voor snelkoppelingen en mappen. Standaard uitgeschakeld.
+- Schermopname met een editor en scrollende opname.
+- Mars: selecteer tekst, druk op Ctrl+Alt+Spatie en gebruik een AI-provider van uw keuze. Uit totdat u er een instelt.
+- Tekstfragmenten: een trefwoord wordt uw opgeslagen tekst. Standaard uitgeschakeld.
+- Feestdagen op beide kalenders. Standaard uitgeschakeld.
+- Batterijstatus op de batterijkaart.
+- Weer in Celsius of Fahrenheit.
+
 ## Installeren
 
 Download `tigrisloop.Dockhaven-win-Setup.exe` van de [Releasepagina](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack installeert Dockhaven voor uw Windows-account. Setup voegt snelkoppelingen in het Startmenu toe voor Dockhaven en Dockhaven Herstel. Uw eerste lancering biedt opstart- en taakbalkkeuzes.
@@ -33,9 +50,9 @@ Gebruik Instellingen om beide updateschakelaars uit te schakelen als u alleen ha
 
 ## Hulp gezocht
 
-- Probeer Dockhaven op Windows 10 en rapporteer wat werkt: [probleem 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Probeer Dockhaven op Windows 10 en rapporteer wat werkt, met de [teststappen](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md)
 - Test 3 of meer beeldschermen, portretmodus en gemengde schaling: [probleem 7](https://github.com/tigrisloop/dockhaven/issues/7)
-- Bekijk de automatisch vertaalde talen. Het bewerken van één JSON-bestand op GitHub is voldoende en er is geen code nodig: [probleem 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Bekijk de automatisch vertaalde talen. Het bewerken van één JSON-bestand op GitHub is voldoende en er is geen code nodig.
 - Voeg meer uiterlijkthema's toe: [uitgave 13](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## Bijdragen
@@ -45,3 +62,5 @@ Dockhaven is in de open lucht gebouwd en iedereen is welkom om te helpen, met of
 ## Licentie
 
 MIT. Zie [LICENTIE](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).
+
+Mars is een bewerking van [Orbit](https://github.com/Yasine8710/orbit) door Yasine8710 (MIT).

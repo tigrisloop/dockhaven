@@ -23,6 +23,23 @@ Dockhaven remplace la barre des tâches Windows par un dock raffiné de style ma
 - 40 langues, choisies dans Paramètres.
 - Notifications de mise à jour pour les nouvelles versions, avec une installation automatique facultative.
 
+## Nouveau dans la version 1.2.1
+
+- Quick Search dispose d'une calculatrice intelligente : unités, devises, heures des villes, dates et pourcentages.
+- Tapez `>` dans la recherche rapide pour exécuter une commande de l'application devant.
+- Recherchez des fichiers par nom et contenu. Les résultats épinglés s’ouvrent avec Alt+1 à Alt+9.
+- Commandes de fenêtre : moitiés, tiers, centre, affichage suivant et plus encore. Clés que vous enregistrez vous-même.
+- Carrelage par affichage. Éteint au début.
+- Règles de fenêtre pour chaque application. Désactivé jusqu'à ce que vous en ajoutiez un.
+- Image dans l'image : une petite copie dynamique d'une fenêtre dans un coin.
+- Étagères de bureau pour raccourcis et dossiers. Désactivé par défaut.
+- Capture d'écran avec un éditeur et capture par défilement.
+- Mars : sélectionnez du texte, appuyez sur Ctrl+Alt+Espace et utilisez le fournisseur d'IA de votre choix. Désactivé jusqu'à ce que vous en définissiez un.
+- Extraits de texte : un mot-clé devient votre texte enregistré. Désactivé par défaut.
+- Jours fériés sur les deux calendriers. Désactivé par défaut.
+- État de la batterie dans la carte batterie.
+- Météo en Celsius ou Fahrenheit.
+
 ## Installer
 
 Téléchargez `tigrisloop.Dockhaven-win-Setup.exe` depuis la [Page des versions](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack installe Dockhaven pour votre compte Windows. Le programme d'installation ajoute des raccourcis au menu Démarrer pour la récupération Dockhaven et Dockhaven. Votre premier lancement propose des choix de démarrage et de barre des tâches.
@@ -33,9 +50,9 @@ Utilisez Paramètres pour désactiver les deux commutateurs de mise à jour si v
 
 ## Aide recherchée
 
-- Essayez Dockhaven sur Windows 10 et signalez ce qui fonctionne : [numéro 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Essayez Dockhaven sur Windows 10 et signalez ce qui fonctionne, avec les [étapes de test](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md)
 - Testez 3 écrans ou plus, mode portrait et mise à l'échelle mixte : [numéro 7](https://github.com/tigrisloop/dockhaven/issues/7)
-- Passez en revue les langues traduites automatiquement. La modification d'un fichier JSON sur GitHub suffit et aucun code n'est nécessaire : [numéro 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Passez en revue les langues traduites automatiquement. La modification d'un fichier JSON sur GitHub suffit et aucun code n'est nécessaire.
 - Ajoutez plus de thèmes d'apparence : [numéro 13](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## Contribuer
@@ -45,3 +62,5 @@ Dockhaven est construit à l'air libre et tout le monde est invité à aider, av
 ## Licence
 
 MIT. Voir [LICENCE](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).
+
+Mars est adapté de [Orbit](https://github.com/Yasine8710/orbit) de Yasine8710 (MIT).

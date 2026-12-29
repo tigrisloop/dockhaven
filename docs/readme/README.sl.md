@@ -23,6 +23,23 @@ Dockhaven nadomešča opravilno vrstico sistema Windows z dovršeno postajo v sl
 - 40 jezikov, izbranih v nastavitvah.
 - Posodobite obvestila za nove izdaje z izbirno samodejno namestitvijo.
 
+## Novo v 1.2.1
+
+- Hitro iskanje ima pametni kalkulator: enote, valute, mestni časi, datumi in odstotki.
+- V Hitro iskanje vnesite `>`, da zaženete ukaz spredaj navedene aplikacije.
+- Poiščite datoteke po imenu in vsebini. Pripeti rezultati se odprejo z Alt+1 do Alt+9.
+- Okenski ukazi: polovice, tretjine, sredina, naslednji prikaz in drugo. Ključi posnamete sami.
+- Razporeditev na zaslon. Najprej izklopljeno.
+- Pravila oken za vsako aplikacijo. Izklopljeno, dokler ne dodate enega.
+- Slika v sliki: majhna živa kopija okna v kotu.
+- Namizne police za bližnjice in mape. Privzeto izklopljeno.
+- Zajem zaslona z urejevalnikom in zajem drsenja.
+- Mars: izberite besedilo, pritisnite Ctrl+Alt+preslednica in uporabite izbranega ponudnika AI. Izključeno, dokler ne nastavite enega.
+- Delčki besedila: ključna beseda postane vaše shranjeno besedilo. Privzeto izklopljeno.
+- Državni prazniki na obeh koledarjih. Privzeto izklopljeno.
+- Stanje baterije v baterijski kartici.
+- Vreme v stopinjah Celzija ali Fahrenheita.
+
 ## Namestite
 
 Prenesite `tigrisloop.Dockhaven-win-Setup.exe` s [strani z izdajami](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack namesti Dockhaven za vaš račun Windows. Nastavitev doda bližnjice menija Start za Dockhaven in Dockhaven Recovery. Vaš prvi zagon ponuja izbiro zagona in opravilne vrstice.
@@ -33,9 +50,9 @@ Uporabite nastavitve, da izklopite obe stikali za posodabljanje, če želite sam
 
 ## Iščena pomoč
 
-- Poskusite Dockhaven v sistemu Windows 10 in sporočite, kaj deluje: [težava 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Poskusite Dockhaven v sistemu Windows 10 in poročajte, kaj deluje, s [preizkusnimi koraki](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md)
 - Preizkusite 3 ali več zaslonov, pokončni način in mešano skaliranje: [težava 7](https://github.com/tigrisloop/dockhaven/issues/7)
-- Preglejte strojno prevedene jezike. Dovolj je urejanje ene datoteke JSON na GitHubu in koda ni potrebna: [težava 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Preglejte strojno prevedene jezike. Dovolj je urejanje ene datoteke JSON na GitHubu in koda ni potrebna.
 - Dodajte več tem videza: [številka 13](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## Prispevam
@@ -45,3 +62,5 @@ Dockhaven je zgrajen na prostem in vsi so dobrodošli, da pomagajo, s kodo ali b
 ## Licenca
 
 MIT. Glejte [LICENCA](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).
+
+Mars je po [Orbiti](https://github.com/Yasine8710/orbit) priredil Yasine8710 (MIT).

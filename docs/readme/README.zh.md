@@ -23,19 +23,36 @@ Dockhaven 用精美的 macOS 风格的底座取代了 Windows 任务栏，并将
 - 40 种语言，可在“设置”中选择。
 - 新版本的更新通知，以及可选的自动安装。
 
+## 1.2.1 中的新功能
+
+- 快速搜索有一个智能计算器：单位、货币、城市时间、日期和百分比。
+- 在快速搜索中输入`>`以运行前面应用程序的命令。
+- 按名称和内容查找文件。使用 Alt+1 至 Alt+9 打开固定结果。
+- 窗口命令：一半、三分之一、居中、下一个显示等等。您自己记录的按键。
+- 每个显示器平铺。一开始就关了
+- 每个应用程序的窗口规则。关闭直到添加一个。
+- 画中画：角落里窗户的小型实时副本。
+- 用于存放快捷方式和文件夹的桌面架。默认关闭。
+- 使用编辑器和滚动捕获进行屏幕捕获。
+- Mars：选择文本，按 Ctrl+Alt+Space，然后使用您选择的 AI 提供程序。关闭直到您设置一个。
+- 文本片段：关键字成为您保存的文本。默认关闭。
+- 两个日历上都有公共假期。默认关闭。
+- 电池卡中的电池健康状况。
+- 摄氏度或华氏度的天气。
+
 ## 安装
 
 Download `tigrisloop.Dockhaven-win-Setup.exe` from the [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack installs Dockhaven for your Windows account. Setup adds Start menu shortcuts for Dockhaven and Dockhaven Recovery. Your first launch offers startup and taskbar choices.
 
 要求是 64 位 Windows 11 或 Windows 10 版本 2004 或更高版本。
 
-如果您只想手动检查，请使用“设置”关闭两个更新开关。 Uninstalling keeps your settings and data. Windows SmartScreen 可能会警告未签名的版本。
+如果您只想手动检查，请使用“设置”关闭两个更新开关。卸载会保留您的设置和数据。 Windows SmartScreen 可能会警告未签名的版本。
 
 ## 需要帮助
 
-- 在 Windows 10 上尝试 Dockhaven 并报告有效方法：[issue 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- 在 Windows 10 上尝试 Dockhaven 并使用 [测试步骤](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md) 报告有效方法
 - 测试 3 个或更多显示器、纵向模式和混合缩放：[问题 7](https://github.com/tigrisloop/dockhaven/issues/7)
-- 查看机器翻译的语言。在 GitHub 上编辑一个 JSON 文件就足够了，不需要任何代码：[issue 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- 查看机器翻译的语言。在 GitHub 上编辑一个 JSON 文件就足够了，不需要任何代码。
 - 添加更多外观主题：[issue 13](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## 贡献
@@ -45,3 +62,5 @@ Dockhaven 是开放构建的，欢迎每个人提供帮助，无论是否有代�
 ## 许可证
 
 麻省理工学院。请参阅[许可证](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE)。
+
+Mars 改编自 Yasine8710 (MIT) 的 [Orbit](https://github.com/Yasine8710/orbit)。

@@ -23,7 +23,24 @@ Dockhaven zamjenjuje programsku traku sustava Windows uglađenom priključnom st
 - 40 jezika, odabranih u postavkama.
 - Ažurirajte obavijesti za nova izdanja, uz neobaveznu automatsku instalaciju.
 
-## Instalirajte
+## Novo u 1.2.1
+
+- Quick Search ima pametni kalkulator: jedinice, valute, gradska vremena, datume i postotke.
+- Upišite `>` u Brzo pretraživanje da biste pokrenuli naredbu aplikacije ispred.
+- Pronađite datoteke prema nazivu i sadržaju. Prikvačeni rezultati otvaraju se pomoću Alt+1 do Alt+9.
+- Naredbe prozora: polovice, trećine, središte, sljedeći prikaz i više. Ključeve koje sami snimate.
+- Popločavanje po zaslonu. Isprva isključeno.
+- Pravila prozora za svaku aplikaciju. Isključeno dok ga ne dodate.
+- Slika u slici: mala živa kopija prozora u kutu.
+- Police na radnoj površini za prečace i mape. Isključeno prema zadanim postavkama.
+- Snimanje zaslona s uređivačem i snimanje pomicanjem.
+- Mars: odaberite tekst, pritisnite Ctrl+Alt+Razmaknica i upotrijebite dobavljača umjetne inteligencije po vašem izboru. Isključeno dok ne postavite jedan.
+- Isječci teksta: ključna riječ postaje vaš spremljeni tekst. Isključeno prema zadanim postavkama.
+- Državni praznici u oba kalendara. Isključeno prema zadanim postavkama.
+- Stanje baterije u baterijskoj kartici.
+- Vrijeme u Celzijusu ili Fahrenheitu.
+
+## Instaliraj
 
 Preuzmite `tigrisloop.Dockhaven-win-Setup.exe` sa [stranice izdanja](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack instalira Dockhaven za vaš Windows račun. Postavljanje dodaje prečace izbornika Start za Dockhaven i Dockhaven oporavak. Vaše prvo pokretanje nudi izbor pokretanja i programske trake.
 
@@ -33,10 +50,10 @@ Koristite Postavke za isključivanje oba prekidača ažuriranja ako želite samo
 
 ## Traži se pomoć
 
-- Isprobajte Dockhaven na Windows 10 i prijavite što radi: [problem 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Isprobajte Dockhaven na Windows 10 i prijavite što radi, uz [testne korake](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md)
 - Testirajte 3 ili više zaslona, portretni način i mješovito skaliranje: [problem 7](https://github.com/tigrisloop/dockhaven/issues/7)
-- Pregledajte strojno prevedene jezike. Dovoljno je uređivanje jedne JSON datoteke na GitHubu i nije potreban nikakav kod: [problem 6](https://github.com/tigrisloop/dockhaven/issues/6)
-- Dodajte više tema za izgled: [izdanje 13](https://github.com/tigrisloop/dockhaven/issues/13)
+- Pregledajte strojno prevedene jezike. Dovoljno je uređivanje jedne JSON datoteke na GitHubu i nije potreban nikakav kod.
+- Dodajte još tema za izgled: [izdanje 13](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## Doprinos
 
@@ -45,3 +62,5 @@ Dockhaven je izgrađen na otvorenom i svi su dobrodošli pomoći, sa ili bez kod
 ## Licenca
 
 MIT. Pogledajte [LICENCA](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).
+
+Mars je prilagođen iz [Orbita](https://github.com/Yasine8710/orbit) Yasine8710 (MIT).

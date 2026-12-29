@@ -23,11 +23,12 @@ Dockhaven replaces the Windows taskbar with a polished, macOS-style dock and put
 
 - Quick Search has a smart calculator: units, currencies, city times, dates and percentages.
 - Type `>` in Quick Search to run a command of the app in front.
-- Find files by name and content. Pin results with Alt+1 to Alt+9.
+- Find files by name and content. Pinned results open with Alt+1 to Alt+9.
 - Window commands: halves, thirds, centre, next display and more. Keys you record yourself.
 - Tiling per display. Off at first.
 - Window rules for each app. Off until you add one.
 - Picture in picture: a small live copy of a window in a corner.
+- Desktop shelves for shortcuts and folders. Off by default.
 - Screen capture with an editor and scrolling capture.
 - Mars: select text, press Ctrl+Alt+Space, and use an AI provider you choose. Off until you set one.
 - Text snippets: a keyword becomes your saved text. Off by default.
@@ -45,9 +46,9 @@ Use Settings to turn off both update switches if you want manual checks only. Un
 
 ## Help wanted
 
-- Try Dockhaven on Windows 10 and report what works: [issue 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Try Dockhaven on Windows 10 and report what works, with the [test steps](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md)
 - Test 3 or more displays, portrait mode and mixed scaling: [issue 7](https://github.com/tigrisloop/dockhaven/issues/7)
-- Review the machine-translated languages. Editing one JSON file on GitHub is enough, and no code is needed: [issue 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Review the machine-translated languages. Editing one JSON file on GitHub is enough, and no code is needed.
 - Add more Appearance themes: [issue 13](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## Contributing

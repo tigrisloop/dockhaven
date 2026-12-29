@@ -23,6 +23,23 @@ Dockhaven, Windows görev çubuğunu gösterişli, macOS tarzı bir dock ile de�
 - Ayarlar'da seçilen 40 dil.
 - İsteğe bağlı otomatik yüklemeyle yeni sürümler için bildirimleri güncelleyin.
 
+## 1.2.1'deki yenilikler
+
+- Hızlı Arama'nın akıllı bir hesap makinesi vardır: birimler, para birimleri, şehir saatleri, tarihler ve yüzdeler.
+- Önde uygulamanın bir komutunu çalıştırmak için Hızlı Arama'ya `>` yazın.
+- Dosyaları ada ve içeriğe göre bulun. Sabitlenen sonuçlar Alt+1 ila Alt+9 tuşlarıyla açılır.
+- Pencere komutları: yarımlar, üçte birler, orta, sonraki ekran ve daha fazlası. Anahtarları kendiniz kaydedersiniz.
+- Ekran başına döşeme. İlk başta kapalı.
+- Her uygulama için pencere kuralları. Siz bir tane ekleyene kadar kapalı.
+- Resim içinde resim: Köşedeki bir pencerenin küçük, canlı bir kopyası.
+- Kısayollar ve klasörler için masaüstü rafları. Varsayılan olarak kapalıdır.
+- Bir düzenleyici ve kayan yakalama ile ekran yakalama.
+- Mars: metni seçin, Ctrl+Alt+Space tuşlarına basın ve seçtiğiniz bir AI sağlayıcısını kullanın. Siz bir tane ayarlayana kadar kapalı.
+- Metin parçacıkları: Bir anahtar kelime kayıtlı metniniz haline gelir. Varsayılan olarak kapalıdır.
+- Her iki takvimde de resmi tatiller. Varsayılan olarak kapalıdır.
+- Pil kartındaki pil sağlığı.
+- Hava Celsius veya Fahrenheit cinsinden.
+
 ## Düzenlemek
 
 `tigrisloop.Dockhaven-win-Setup.exe`'i [Sürümler sayfasından](https://github.com/tigrisloop/dockhaven/releases/latest) indirin. Velopack, Windows hesabınız için Dockhaven yükler. Kurulum, Dockhaven ve Dockhaven Kurtarma için Başlat menüsü kısayollarını ekler. İlk başlatmanız, başlangıç ​​ve görev çubuğu seçenekleri sunar.
@@ -33,9 +50,9 @@ Yalnızca manuel kontroller istiyorsanız her iki güncelleme anahtarını da ka
 
 ## Yardım aranıyor
 
-- Windows 10'da Dockhaven deneyin ve neyin işe yaradığını bildirin: [issue 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Windows 10'da Dockhaven deneyin ve [test adımlarını](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md) kullanarak nelerin işe yaradığını bildirin
 - 3 veya daha fazla ekranı, portre modunu ve karışık ölçeklendirmeyi test edin: [sorun 7](https://github.com/tigrisloop/dockhaven/issues/7)
-- Makine tarafından çevrilen dilleri inceleyin. GitHub'da bir JSON dosyasını düzenlemek yeterlidir ve kod gerekmez: [issue 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Makine tarafından çevrilen dilleri inceleyin. GitHub'da bir JSON dosyasını düzenlemek yeterlidir ve kod gerekmez.
 - Daha fazla Görünüm teması ekleyin: [sayı 13](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## Katkıda Bulunmak
@@ -45,3 +62,5 @@ Dockhaven açık olarak oluşturulmuştur ve kodlu veya kodsuz olarak herkes yar
 ## Lisans
 
 MİT. Bkz. [LİSANS](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).
+
+Mars, Yasine8710 (MIT) tarafından [Orbit](https://github.com/Yasine8710/orbit)'den uyarlanmıştır.

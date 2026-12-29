@@ -23,19 +23,36 @@ Dockhaven pakeičia „Windows“ užduočių juostą nugludintu, „MacOS“ st
 - 40 kalbų, pasirinktų nustatymuose.
 - Atnaujinkite pranešimus apie naujus leidimus su pasirenkamu automatiniu diegimu.
 
+## Nauja 1.2.1
+
+- Greitoji paieška turi išmanųjį skaičiuotuvą: vienetus, valiutas, miesto laiką, datas ir procentus.
+- Greitojoje paieškoje įveskite `>`, kad paleistumėte priekyje esančios programos komandą.
+- Raskite failus pagal pavadinimą ir turinį. Prisegti rezultatai atidaromi nuo Alt+1 iki Alt+9.
+- Lango komandos: pusės, trečdaliai, centras, kitas ekranas ir kt. Raktai, kuriuos įrašote patys.
+- Plytelių klijavimas pagal ekraną. Iš pradžių.
+- Kiekvienos programos lango taisyklės. Išjunkite, kol pridėsite vieną.
+- Paveikslėlis paveikslėlyje: nedidelė gyva lango kopija kampe.
+- Stalinio kompiuterio lentynos nuorodoms ir aplankams. Išjungta pagal numatytuosius nustatymus.
+- Ekrano fiksavimas su redaktoriumi ir slinkimo fiksavimu.
+- Marsas: pasirinkite tekstą, paspauskite Ctrl+Alt+Space ir naudokite pasirinktą AI teikėją. Išjungti, kol nenustatysite vieno.
+- Teksto fragmentai: raktinis žodis tampa jūsų išsaugotu tekstu. Išjungta pagal numatytuosius nustatymus.
+- Valstybinės šventės abiejuose kalendoriuose. Išjungta pagal numatytuosius nustatymus.
+- Baterijos būklė akumuliatoriaus kortelėje.
+- Oras Celsijaus arba Farenheito laipsniais.
+
 ## Įdiegti
 
-Atsisiųskite `tigrisloop.Dockhaven-win-Setup.exe` iš [Leidimų puslapio](https://github.com/tigrisloop/dockhaven/releases/latest). „Velopack“ įdiegia Dockhaven jūsų „Windows“ paskyrai. Sąranka prideda meniu Pradėti sparčiuosius klavišus Dockhaven ir Dockhaven atkūrimui. Pirmą kartą paleidus siūlomi paleisties ir užduočių juostos pasirinkimai.
+Atsisiųskite `tigrisloop.Dockhaven-win-Setup.exe` iš [Leidimų puslapio](https://github.com/tigrisloop/dockhaven/releases/latest). „Velopack“ įdiegia Dockhaven jūsų „Windows“ paskyrai. Sąranka prideda meniu Pradėti sparčiuosius klavišus Dockhaven ir Dockhaven atkūrimui. Pirmasis paleidimas siūlo paleisties ir užduočių juostos pasirinkimus.
 
 Reikalavimai yra 64 bitų „Windows 11“ arba „Windows 10“ 2004 ar naujesnė versija.
 
-Naudodami Nustatymai išjunkite abu naujinimo jungiklius, jei norite tikrinti tik rankiniu būdu. Pašalinus išsaugomi nustatymai ir duomenys. „Windows SmartScreen“ gali įspėti apie nepasirašytas versijas.
+Naudodami nustatymus išjunkite abu naujinimo jungiklius, jei norite tikrinti tik rankiniu būdu. Pašalinus išsaugomi nustatymai ir duomenys. „Windows SmartScreen“ gali įspėti apie nepasirašytas versijas.
 
 ## Norėjosi pagalbos
 
-- Išbandykite Dockhaven sistemoje „Windows 10“ ir praneškite, kas veikia: [8 problema](https://github.com/tigrisloop/dockhaven/issues/8)
+- Išbandykite Dockhaven sistemoje „Windows 10“ ir praneškite, kas veikia, atlikdami [bandymo veiksmus](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md)
 - Išbandykite 3 ar daugiau ekranų, portreto režimą ir mišrų mastelį: [7 leidimas](https://github.com/tigrisloop/dockhaven/issues/7)
-- Peržiūrėkite mašininiu būdu išverstas kalbas. Pakanka redaguoti vieną JSON failą „GitHub“ ir nereikia jokio kodo: [6 problema](https://github.com/tigrisloop/dockhaven/issues/6)
+- Peržiūrėkite mašininio vertimo kalbas. Pakanka redaguoti vieną JSON failą „GitHub“ ir nereikia jokio kodo.
 - Pridėti daugiau Išvaizdos temų: [13 leidimas](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## Prisideda
@@ -45,3 +62,5 @@ Dockhaven yra sukurtas atvirai ir visi kviečiami padėti, su kodu ar be jo. Per
 ## Licencija
 
 MIT. Žr. [LICENCIJA](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).
+
+Marsą iš [Orbit](https://github.com/Yasine8710/orbit) pritaikė Yasine8710 (MIT).

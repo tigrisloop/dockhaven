@@ -19,9 +19,26 @@ Dockhaven zamenjuje Vindovs traku zadataka uglađenom baznom stanicom u stilu ma
 - Vidžeti: medijski plejer sa sinhronizovanim tekstovima, vremenska prognoza, satovi, baterija, CPU i RAM, jačina zvuka, kalendar, obaveze, beleške, istorija klipborda sa OCR, tajmerima i vremenima molitve.
 - Pokretač za pokretanje sa pretragom aplikacija i brzom pretragom za aplikacije, datoteke, proračune i Vindovs podešavanja.
 - Alt+Tab prekidač u četiri stila: Flip 3D, Cover Flov, Carousel i Grid.
-- Nazivi za čitače ekrana kao što je Narator i pristup tastaturi dock-u.
+- Imena za čitače ekrana kao što je Narator i pristup tastaturi dock-u.
 - 40 jezika, izabranih u podešavanjima.
 - Obaveštenja o ažuriranju za nova izdanja, sa opcionom automatskom instalacijom.
+
+## Novo u 1.2.1
+
+- Brza pretraga ima pametni kalkulator: jedinice, valute, vreme grada, datumi i procenti.
+- Unesite `>` u brzu pretragu da biste pokrenuli komandu aplikacije ispred.
+- Pronađite datoteke po imenu i sadržaju. Zakačeni rezultati se otvaraju sa Alt+1 do Alt+9.
+- Komande prozora: polovine, trećine, centar, sledeći prikaz i još mnogo toga. Ključevi koje sami snimate.
+- Polaganje pločica po displeju. Isprva.
+- Pravila prozora za svaku aplikaciju. Isključeno dok ne dodate jedan.
+- Slika u slici: mala živa kopija prozora u uglu.
+- Police za radnu površinu za prečice i fascikle. Podrazumevano isključeno.
+- Snimanje ekrana pomoću uređivača i snimanje pomeranjem.
+- Mars: izaberite tekst, pritisnite Ctrl+Alt+Space i koristite dobavljača veštačke inteligencije koji odaberete. Isključeno dok ga ne postavite.
+- Isečci teksta: ključna reč postaje vaš sačuvani tekst. Podrazumevano isključeno.
+- Državni praznici na oba kalendara. Podrazumevano isključeno.
+- Zdravlje baterije u baterijskoj kartici.
+- Vreme u Celzijusima ili Farenhajtu.
 
 ## Instaliraj
 
@@ -33,9 +50,9 @@ Koristite Podešavanja da isključite oba prekidača za ažuriranje ako želite 
 
 ## Traži se pomoć
 
-- Probajte Dockhaven na Vindovs 10 i prijavite šta radi: [8. izdanje](https://github.com/tigrisloop/dockhaven/issues/8)
+- Isprobajte Dockhaven na Vindovs 10 i prijavite šta radi, uz [testne korake](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md)
 - Testirajte 3 ili više ekrana, portretni režim i mešano skaliranje: [izdanje 7](https://github.com/tigrisloop/dockhaven/issues/7)
-- Pregledajte mašinski prevedene jezike. Uređivanje jedne JSON datoteke na GitHub-u je dovoljno i nije potreban kod: [izdanje 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Pregledajte mašinski prevedene jezike. Uređivanje jedne JSON datoteke na GitHub-u je dovoljno i nije potreban nikakav kod.
 - Dodajte još tema o izgledu: [broj 13](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## Doprinos
@@ -45,3 +62,5 @@ Dockhaven je izgrađen na otvorenom i svako je dobrodošao da pomogne, sa ili be
 ## Licenca
 
 MIT. Pogledajte [LICENCA](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).
+
+Mars je prilagođen iz [Orbit](https://github.com/Yasine8710/orbit) Iasine8710 (MIT).

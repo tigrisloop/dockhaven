@@ -23,6 +23,23 @@ Dockhaven menggantikan taskbar Windows dengan dock bergaya macOS yang dipoles da
 - 40 bahasa, dipilih di Pengaturan.
 - Perbarui pemberitahuan untuk rilis baru, dengan instalasi otomatis opsional.
 
+## Baru di 1.2.1
+
+- Pencarian Cepat memiliki kalkulator pintar: unit, mata uang, waktu kota, tanggal dan persentase.
+- Ketik `>` di Pencarian Cepat untuk menjalankan perintah aplikasi di depan.
+- Temukan file berdasarkan nama dan konten. Hasil yang disematkan dibuka dengan Alt+1 hingga Alt+9.
+- Perintah jendela: separuh, sepertiga, tengah, tampilan berikutnya, dan lainnya. Kunci yang Anda rekam sendiri.
+- Ubin per tampilan. Mati pada awalnya.
+- Aturan jendela untuk setiap aplikasi. Nonaktif hingga Anda menambahkannya.
+- Gambar dalam gambar: salinan kecil dari jendela di sudut.
+- Rak desktop untuk pintasan dan folder. Mati secara default.
+- Tangkapan layar dengan editor dan tangkapan bergulir.
+- Mars: pilih teks, tekan Ctrl+Alt+Spasi, dan gunakan penyedia AI yang Anda pilih. Mati sampai Anda menyetelnya.
+- Cuplikan teks: kata kunci menjadi teks simpanan Anda. Mati secara default.
+- Hari libur nasional di kedua kalender. Mati secara default.
+- Kesehatan baterai di kartu baterai.
+- Cuaca dalam Celsius atau Fahrenheit.
+
 ## Instal
 
 Unduh `tigrisloop.Dockhaven-win-Setup.exe` dari [Halaman rilis](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack menginstal Dockhaven untuk akun Windows Anda. Pengaturan menambahkan pintasan menu Mulai untuk Dockhaven dan Dockhaven Pemulihan. Peluncuran pertama Anda menawarkan pilihan startup dan taskbar.
@@ -33,9 +50,9 @@ Gunakan Pengaturan untuk mematikan kedua sakelar pembaruan jika Anda hanya ingin
 
 ## Dibutuhkan bantuan
 
-- Coba Dockhaven di Windows 10 dan laporkan apa yang berhasil: [edisi 8](https://github.com/tigrisloop/dockhaven/issues/8)
+- Coba Dockhaven di Windows 10 dan laporkan apa yang berhasil, dengan [langkah pengujian](https://github.com/tigrisloop/dockhaven/blob/main/docs/tester-sheet-windows10.md)
 - Uji 3 tampilan atau lebih, mode potret, dan penskalaan campuran: [edisi 7](https://github.com/tigrisloop/dockhaven/issues/7)
-- Tinjau bahasa yang diterjemahkan mesin. Mengedit satu file JSON di GitHub sudah cukup, dan tidak diperlukan kode: [edisi 6](https://github.com/tigrisloop/dockhaven/issues/6)
+- Tinjau bahasa yang diterjemahkan mesin. Mengedit satu file JSON di GitHub sudah cukup, dan tidak diperlukan kode.
 - Tambahkan lebih banyak tema Penampilan: [edisi 13](https://github.com/tigrisloop/dockhaven/issues/13)
 
 ## Berkontribusi
@@ -45,3 +62,5 @@ Dockhaven dibuat di tempat terbuka dan semua orang dipersilakan untuk membantu, 
 ## Lisensi
 
 MIT. Lihat [LISENSI](https://github.com/tigrisloop/dockhaven/blob/main/LICENSE).
+
+Mars diadaptasi dari [Orbit](https://github.com/Yasine8710/orbit) oleh Yasine8710 (MIT).
