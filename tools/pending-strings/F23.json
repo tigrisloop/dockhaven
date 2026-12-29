@@ -50,7 +50,7 @@
     "ar": "اضبط مفاتيح الإيقاف المؤقت والتركيز والتبديل وتغيير الحجم من الإعدادات ثم لوحة المفاتيح. مفتاح الإيقاف المؤقت هو Ctrl+Alt+Shift+P في البداية. في تخطيط النافذة الواحدة ينقلك اليسار والأعلى إلى السابقة، واليمين والأسفل إلى التالية."
   },
   "Tiling_Rules": {
-    "tr": "Bir uygulamayı döşemenin dışında bırakmak için Pencere kurallarında \"Döşeme\" kutusunu işaretleyin.",
+    "tr": "Bir uygulamayı döşemenin dışında bırakmak için Pencere kurallarında \"Döşemeye katma\" kutusunu işaretleyin.",
     "en": "To keep an app out of tiling, tick \"Do not tile\" in its window rule.",
     "ar": "لإبقاء تطبيق خارج الترتيب، فعّل خيار «لا ترتّب» في قاعدة نافذته."
   },
@@ -60,7 +60,7 @@
     "ar": "فتح قواعد النوافذ"
   },
   "Tiling_RuleFloat": {
-    "tr": "Döşeme",
+    "tr": "Döşemeye katma",
     "en": "Do not tile",
     "ar": "لا ترتّب"
   },
