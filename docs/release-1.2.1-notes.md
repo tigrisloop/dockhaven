@@ -35,6 +35,7 @@ Still open from earlier releases and touching 1.2.1:
 - Shortcut sheet (feature 50): Win+Esc cannot be used while the sheet is held open with the Windows key.
 - The compact dock now also shows short messages ("Copied", "Nothing to undo"); in 1.2.0 it kept them to itself.
 - Off at first: window restore for display changes, window rules, tiling, desktop shelves, number keys, the shortcut sheet, recent searches.
+- Memory with everything switched on: about 120 MB more than 1.2.0 with everything on, and above the limits set on 1.2.0 (docs/perf-1.2.1.md). With default settings it is as before. Accept this, or have it reduced in 1.2.2?
 - Off at first: Quick Look, the wallpaper click, the mouse tools, text snippets, keeping windows inside the screen. A restored backup never switches on what listens to the keyboard or the mouse.
 
 ## What the plan leaves to you
