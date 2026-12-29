@@ -12,27 +12,18 @@ namespace Dockhaven.Widgets;
 /// <summary>
 /// Clipboard history: remembers the last copied texts (this session only, never written to disk), pin the ones you
 /// keep reusing, click one to copy it again. Copies an app marks as private (password managers do) are skipped.
+/// The list itself is <see cref="ClipboardHistory"/>, which Quick Search shows too; only this widget records into it.
 /// </summary>
 public sealed class ClipboardWidget : DockWidget
 {
-    private const int MaxUnpinned = 30;
     private const int MaxLength = 20000;
-    private const long ImageBudget = 32 * 1024 * 1024;
 
     [DllImport("user32.dll")]
     private static extern uint GetClipboardSequenceNumber();
 
     [DllImport("user32.dll")] private static extern nint GetClipboardOwner();
 
-    private sealed class Clip(string text, BitmapSource? image = null)
-    {
-        public string Text { get; } = text;
-        public BitmapSource? Image { get; } = image;
-        public long ImageBytes => Image is { } bitmap ? (long)bitmap.PixelWidth * bitmap.PixelHeight * 4 : 0;
-        public bool Pinned { get; set; }
-    }
-
-    private readonly List<Clip> _clips = [];
+    private readonly ClipboardHistory _history;
     private readonly Button _tile;
     private readonly WidgetPopup _popup;
     private readonly TextBlock _first;
@@ -47,9 +38,10 @@ public sealed class ClipboardWidget : DockWidget
     public ClipboardWidget() : this(changed => new ClipboardListener(changed)) { }
 
     /// <summary>The source of "the clipboard changed" is given, so a test need not listen to the real one.</summary>
-    internal ClipboardWidget(Func<Action, IDisposable> listen)
+    internal ClipboardWidget(Func<Action, IDisposable> listen, ClipboardHistory? history = null)
     {
         _listen = listen;
+        _history = history ?? ClipboardHistory.Shared;
         var icon = Ui.Icon("IconClipboard", 15);
         icon.Margin = new Thickness(0, 0, 9, 0);
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -66,8 +58,7 @@ public sealed class ClipboardWidget : DockWidget
 
         var clear = Ui.IconButton(Ui.Icon("IconTrash", 12), (_, _) =>
         {
-            _clips.RemoveAll(c => !c.Pinned);
-            Render();
+            _history.ClearUnpinned();
         }, UiText.Get("ClipClear"));
         _card.Children.Add(Ui.Header(UiText.Get("ClipTitle"), () => _popup.Close(), clear));
         var app = (App)Application.Current;
@@ -85,13 +76,13 @@ public sealed class ClipboardWidget : DockWidget
         apply.Click += (_, _) =>
         {
             app.Change(() => app.Prefs.ClipboardExcludedApps = exclusions.Text.Trim());
-            _clips.Clear();
-            Render();
+            _history.Clear();
         };
         _card.Children.Add(apply);
         _list.Margin = new Thickness(0, 2, 0, 0);
         _card.Children.Add(Ui.FadingScroller(_list, 340));
         UiText.Current.PropertyChanged += OnLanguageChanged;
+        _history.Changed += Render;
         Render();
     }
 
@@ -100,6 +91,7 @@ public sealed class ClipboardWidget : DockWidget
     public override void Dispose()
     {
         UiText.Current.PropertyChanged -= OnLanguageChanged; // the language object outlives every widget
+        _history.Changed -= Render;                          // and so does the list of copies
         base.Dispose();
     }
 
@@ -113,10 +105,12 @@ public sealed class ClipboardWidget : DockWidget
         if (_listening is not null) return;
         _sequence = GetClipboardSequenceNumber(); // what was copied while the widget was off stays out
         _listening = _listen(Read);
+        _history.Recording = true;
     }
 
     public override void Stop()
     {
+        if (_listening is not null) _history.Recording = false;
         _listening?.Dispose();
         _listening = null;
         _popup.Close();
@@ -127,7 +121,7 @@ public sealed class ClipboardWidget : DockWidget
     private void Read()
     {
         var sequence = GetClipboardSequenceNumber();
-        if (sequence == _sequence) return;
+        if (sequence == _sequence || sequence == _history.OwnSequence) return; // our own copy of a clip is not a new one
         _sequence = sequence;
         if (SelectionGrab.OwnsClipboard(sequence)) return; // reading a selection copies and puts back: neither is the person's copy
         try
@@ -137,21 +131,20 @@ public sealed class ClipboardWidget : DockWidget
             {
                 var text = Clipboard.GetText();
                 if (GetClipboardSequenceNumber() != sequence) return; // replaced since the check: its own notice checks and reads the new content
-                if (!string.IsNullOrWhiteSpace(text) && text.Length <= MaxLength) Add(new Clip(text));
+                if (!string.IsNullOrWhiteSpace(text) && text.Length <= MaxLength) _history.Add(new ClipboardClip(text));
                 return;
             }
-            if (_clips.Count(clip => clip.Image is not null && clip.Pinned) >= 6 || !Clipboard.ContainsImage()
+            if (!_history.RoomForImage(0) || !Clipboard.ContainsImage()
                 || Clipboard.GetImage() is not { PixelWidth: > 0, PixelHeight: > 0 } bitmap) return;
             if (GetClipboardSequenceNumber() != sequence) return;
-            var bytes = (long)bitmap.PixelWidth * bitmap.PixelHeight * 4;
-            if (bytes + _clips.Where(clip => clip.Pinned).Sum(clip => clip.ImageBytes) > ImageBudget) return;
+            if (!_history.RoomForImage((long)bitmap.PixelWidth * bitmap.PixelHeight * 4)) return;
             var pixels = new FormatConvertedBitmap(bitmap, System.Windows.Media.PixelFormats.Bgra32, null, 0);
             var stride = pixels.PixelWidth * 4;
             var data = new byte[stride * pixels.PixelHeight];
             pixels.CopyPixels(data, stride, 0);
             var snapshot = BitmapSource.Create(pixels.PixelWidth, pixels.PixelHeight, 96, 96, pixels.Format, null, data, stride);
             snapshot.Freeze();
-            Add(new Clip(((App)Application.Current).T("Image", "صورة") + $" · {snapshot.PixelWidth} × {snapshot.PixelHeight}", snapshot));
+            _history.Add(new ClipboardClip(((App)Application.Current).T("Image", "صورة") + $" · {snapshot.PixelWidth} × {snapshot.PixelHeight}", snapshot));
         }
         catch (ExternalException)
         {
@@ -190,26 +183,7 @@ public sealed class ClipboardWidget : DockWidget
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { return true; }
     }
 
-    private void Add(Clip added)
-    {
-        var existing = added.Image is null ? _clips.FirstOrDefault(c => c.Image is null && c.Text == added.Text) : null;
-        var clip = existing ?? added;
-        if (existing is not null) _clips.Remove(existing);
-        _clips.Insert(0, clip);
-        foreach (var old in _clips.Where(c => !c.Pinned).Skip(MaxUnpinned).ToList()) _clips.Remove(old);
-        var imageBytes = _clips.Sum(c => c.ImageBytes);
-        var imageCount = _clips.Count(c => c.Image is not null);
-        foreach (var old in _clips.Where(c => c.Image is not null && !c.Pinned).Reverse().ToArray())
-        {
-            if (imageBytes <= ImageBudget && imageCount <= 6) break;
-            _clips.Remove(old);
-            imageBytes -= old.ImageBytes;
-            imageCount--;
-        }
-        Render();
-    }
-
-    private static string OneLine(string text)
+    internal static string OneLine(string text)
     {
         var line = string.Join(" ", text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
         return line.Length > 90 ? line[..90] + "…" : line;
@@ -217,23 +191,21 @@ public sealed class ClipboardWidget : DockWidget
 
     private void Render()
     {
-        _first.Text = _clips.Count > 0 ? OneLine(_clips[0].Text) : UiText.Get("ClipTitle");
-        _caption.Text = _clips.Count > 0 ? UiText.Format("ClipCount", _clips.Count) : UiText.Get("ClipEmptyShort");
+        var clips = _history.Clips;
+        _first.Text = clips.Count > 0 ? OneLine(clips[0].Text) : UiText.Get("ClipTitle");
+        _caption.Text = clips.Count > 0 ? UiText.Format("ClipCount", clips.Count) : UiText.Get("ClipEmptyShort");
         _list.Children.Clear();
-        if (_clips.Count == 0)
+        if (clips.Count == 0)
         {
             var empty = Ui.Text(UiText.Get("ClipEmpty"), 11.5, brushKey: "TextSecondary");
             empty.TextWrapping = TextWrapping.Wrap;
             _list.Children.Add(empty);
             return;
         }
-        // Pinned clips stay on top, each group newest first.
-        foreach (var clip in _clips.OrderByDescending(c => c.Pinned)
-                     .Where(c => c.Text.Contains(_filter.Text.Trim(), StringComparison.CurrentCultureIgnoreCase)))
-            _list.Children.Add(Row(clip));
+        foreach (var clip in _history.Find(_filter.Text)) _list.Children.Add(Row(clip));
     }
 
-    private FrameworkElement Row(Clip clip)
+    private FrameworkElement Row(ClipboardClip clip)
     {
         var text = Ui.Text(OneLine(clip.Text), 12, clip.Pinned ? FontWeights.SemiBold : FontWeights.Normal);
         text.TextWrapping = TextWrapping.Wrap;
@@ -243,14 +215,12 @@ public sealed class ClipboardWidget : DockWidget
         var pin = Ui.IconButton(Ui.Icon(clip.Pinned ? "IconUnpin" : "IconPin", 11, brushKey: clip.Pinned ? "TextPrimary" : "TextSecondary"), (_, e) =>
         {
             e.Handled = true;
-            clip.Pinned = !clip.Pinned;
-            Render();
+            _history.TogglePin(clip);
         }, UiText.Get(clip.Pinned ? "ClipUnpin" : "ClipPin"), 26, 26);
         var remove = Ui.IconButton(Ui.Icon("IconClose", 10, brushKey: "TextSecondary"), (_, e) =>
         {
             e.Handled = true;
-            _clips.Remove(clip);
-            Render();
+            _history.Remove(clip);
         }, UiText.Get("ClipRemove"), 26, 26);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal };
         buttons.Children.Add(pin);
@@ -302,22 +272,9 @@ public sealed class ClipboardWidget : DockWidget
         return button;
     }
 
-    private void CopyBack(Clip clip)
+    private void CopyBack(ClipboardClip clip)
     {
-        try
-        {
-            if (clip.Image is { } image) Clipboard.SetImage(image);
-            else Clipboard.SetText(clip.Text);
-        }
-        catch (ExternalException)
-        {
-            // Clipboard busy; the card stays open so the click can be repeated.
-            return;
-        }
-        _sequence = GetClipboardSequenceNumber();
-        _clips.Remove(clip);
-        _clips.Insert(0, clip);
-        Render();
+        if (!_history.Copy(clip)) return; // clipboard busy: the card stays open so the click can be repeated
         Ui.ShowHud("IconCheck", UiText.Get("ClipCopiedHud"));
         _popup.Close();
     }

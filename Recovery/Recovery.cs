@@ -170,7 +170,60 @@ internal static class Recovery
     {
         RestorePointer(Path.Combine(DataDir, PointerNote));
         try { RestoreTaskbar(); }
-        finally { RestoreWindows(Path.Combine(DataDir, "window-places.txt")); }
+        finally
+        {
+            RestoreWindows(Path.Combine(DataDir, "window-places.txt"));
+            RestoreLooks(Path.Combine(DataDir, "window-looks.txt"));
+        }
+    }
+
+    // The windows a per-app rule made see-through or keeps on top, as Services/WindowOpacity.cs writes them, one per line: handle,
+    // program start, what was changed (1 see-through, 2 on top). Neither was so before.
+    static void RestoreLooks(string journal)
+    {
+        try
+        {
+            if (!File.Exists(journal)) return;
+            var left = new System.Collections.Generic.List<string>();
+            var watch = Stopwatch.StartNew(); // as for the places
+            foreach (var line in File.ReadAllLines(journal))
+                if (watch.ElapsedMilliseconds >= 1500 || !PutLookBack(line)) left.Add(line);
+            if (left.Count == 0) File.Delete(journal); else File.WriteAllLines(journal, left.ToArray());
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
+    // False: the window is there but cannot be changed now, so its line is kept.
+    static bool PutLookBack(string line)
+    {
+        var parts = line.Split(' ');
+        long handle, started;
+        int changed;
+        if (parts.Length != 3 || !long.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out handle)
+            || !long.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out started)
+            || !int.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out changed)) return true;
+        var window = new IntPtr(handle);
+        if (!IsWindow(window) || Started(window) != started) return true; // gone, or the handle is another window's now
+        if (IsHungAppWindow(window) || !Answers(window)) return false;
+        if ((changed & 1) != 0)
+        {
+            var style = GetWindowLong(window, -20);
+            if ((style & 0x80000) != 0)
+            {
+                SetLayeredWindowAttributes(window, 0, 255, 2);
+                SetWindowLong(window, -20, style & ~0x80000);
+                RedrawWindow(window, IntPtr.Zero, IntPtr.Zero, 0x485); // invalidate, erase, frame, all children
+                if ((GetWindowLong(window, -20) & 0x80000) != 0) return false;
+            }
+        }
+        if ((changed & 2) == 0) return true;
+        // Not topmost any more; posted (0x4000), and neither moved, sized nor activated.
+        if (!SetWindowPos(window, new IntPtr(-2), 0, 0, 0, 0, 0x4013)) return false;
+        // Only the window says whether it has done it: a program may keep itself on top, and then the line is kept. While such a
+        // program answers the change the setting is off for a moment, so it is read a little later and not at once.
+        Thread.Sleep(100);
+        return Answers(window) && (GetWindowLong(window, -20) & 0x8) == 0;
     }
 
     // The windows Dockhaven moved, as Services/WindowMover.cs writes them, one per line: handle, program start, movers, last mover,
@@ -324,6 +377,9 @@ internal static class Recovery
     [DllImport("user32")] static extern bool GetWindowRect(IntPtr hwnd, out Box rectangle);
     [DllImport("user32")] static extern IntPtr MonitorFromRect(ref Box rectangle, uint flags);
     [DllImport("user32", EntryPoint = "GetWindowLongW")] static extern int GetWindowLong(IntPtr hwnd, int index);
+    [DllImport("user32", EntryPoint = "SetWindowLongW")] static extern int SetWindowLong(IntPtr hwnd, int index, int value);
+    [DllImport("user32")] static extern bool SetLayeredWindowAttributes(IntPtr hwnd, uint key, byte alpha, uint flags);
+    [DllImport("user32")] static extern bool RedrawWindow(IntPtr hwnd, IntPtr rectangle, IntPtr region, uint flags);
     [DllImport("user32")] static extern bool GetWindowPlacement(IntPtr hwnd, ref Placement placement);
     [DllImport("user32", EntryPoint = "SendMessageTimeoutW")]
     static extern IntPtr SendMessageTimeout(IntPtr hwnd, uint message, IntPtr w, IntPtr l, uint flags, uint milliseconds, out IntPtr result);

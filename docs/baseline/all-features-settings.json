@@ -18,5 +18,8 @@
   "FileSearch": {"Off": false, "EverythingOff": false, "OwnIndex": false},
   "AttentionBounce": { "Enabled": true },
   "QuickLook": { "Enabled": true },
-  "MouseTools": { "ClickRings": true }
+  "MouseTools": { "ClickRings": true },
+  "QuickSearchShelf": { "KeepHistory": true },
+  "DisplayRestore": { "Enabled": true },
+  "ShortcutSheet": { "Enabled": true }
 }

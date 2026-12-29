@@ -282,6 +282,7 @@ public partial class MainWindow
         appearanceMenu.Items.Add(indicator);
         menu.Items.Add(new Separator());
         DockUtilities.AddTo(desktopMenu.Items, (App)Application.Current, this);
+        ((App)Application.Current).AddPipMenu(menu, 0); // the way back to a picture that lets clicks through
         var settings = Item(UiText.Get("Settings"), "IconSettings");
         settings.Click += OpenSettings_Click;
         menu.Items.Add(settings);

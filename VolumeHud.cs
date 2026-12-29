@@ -34,6 +34,9 @@ public sealed class VolumeHud : Window
     /// <summary>Screen-top offset in DIP (below the widget bar when that is on screen).</summary>
     public Func<double> TopOffset { get; set; } = () => 10;
 
+    /// <summary>The window is closed, not only hidden, once its message is gone: nothing stays behind.</summary>
+    internal bool CloseWhenGone { get; init; }
+
     public VolumeHud()
     {
         WindowStyle = WindowStyle.None;
@@ -80,6 +83,9 @@ public sealed class VolumeHud : Window
         };
         _surface.SetResourceReference(Border.BackgroundProperty, "MenuMaterial");
         _surface.SetResourceReference(Border.BorderBrushProperty, "DockBorderMaterial");
+        // As the dock's cards: in Arabic and the like the pill reads from the right.
+        _surface.SetBinding(FlowDirectionProperty,
+            new System.Windows.Data.Binding(nameof(Services.UiText.FlowDirection)) { Source = Services.UiText.Current });
         Content = _surface;
         SizeChanged += (_, _) => Reposition();
 
@@ -138,7 +144,9 @@ public sealed class VolumeHud : Window
         var fade = new DoubleAnimation(0, duration);
         fade.Completed += (_, _) =>
         {
-            if (!_shown) Hide();
+            if (_shown) return;
+            if (CloseWhenGone) Close();
+            else Hide();
         };
         _surface.BeginAnimation(OpacityProperty, fade);
         _scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.92, duration));

@@ -36,11 +36,34 @@ internal static class ScreenCapture
         finally { _active = false; }
     }
 
+    /// <summary>
+    /// The same picker, asked only for the place (picture in picture): the chosen rectangle in screen pixels, or null when nothing
+    /// was chosen, a selection is already open, or it failed. <paramref name="hint"/> and <paramref name="delayMs"/> are as above.
+    /// </summary>
+    internal static async Task<Int32Rect?> PickAreaAsync(string hint, int delayMs = 0, Func<string, Task<Int32Rect?>>? pick = null)
+    {
+        if (_active) return null;
+        _active = true;
+        try
+        {
+            if (delayMs > 0) await Task.Delay(delayMs);
+            return await (pick ?? PickPlace)(hint);
+        }
+        catch (Exception ex) when (ex is ExternalException or InvalidOperationException or ArgumentException or UnauthorizedAccessException)
+        {
+            AppLog.Write($"Screen area: {ex.GetType().Name}: {ex.Message}");
+            return null;
+        }
+        finally { _active = false; }
+    }
+
+    private static async Task<Int32Rect?> PickPlace(string hint) => (await Pick(hint, null, FreezeMonitors()))?.Place;
+
     // ---- choosing the part of the screen ----
 
     private sealed record VisibleWindow(nint Handle, uint Thread, uint Process, Int32Rect Bounds);
     private sealed record WindowSlice(VisibleWindow Window, Int32Rect Area);
-    private sealed record Picked(BitmapSource Shot, Int32Rect Area, WindowTarget? Target = null);
+    private sealed record Picked(BitmapSource Shot, Int32Rect Area, WindowTarget? Target = null, Int32Rect Place = default);
 
     internal sealed record WindowTarget(nint Handle, uint Thread, uint Process, Int32Rect Bounds, Int32Rect Display, Int32Rect Viewport, int X, int Y);
 
@@ -288,7 +311,7 @@ internal static class ScreenCapture
                 ReleaseMouseCapture();
                 var rect = Selection(from, e.GetPosition(grid), _shot.PixelWidth / grid.ActualWidth, _shot.PixelHeight / grid.ActualHeight, _shot.PixelWidth, _shot.PixelHeight);
                 _start = null;
-                if (rect is { } area) _finish(new Picked(_shot, area));
+                if (rect is { } area) _finish(new Picked(_shot, area, Place: new Int32Rect(_monitor.X + area.X, _monitor.Y + area.Y, area.Width, area.Height)));
                 else { _frame.Visibility = Visibility.Collapsed; RedrawDim(null); }   // a click: nothing chosen, keep going
             };
             MouseRightButtonUp += (_, _) => _finish(null);

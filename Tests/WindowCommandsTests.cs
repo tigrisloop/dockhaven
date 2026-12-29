@@ -76,9 +76,10 @@ public sealed class WindowCommandsTests
         internal readonly List<nint> Open = [1, 2], Minimized = [];
         internal readonly List<(string Key, int Count)> Notes = [];
         internal readonly WindowCommandRunner Run;
+        internal readonly WindowMover Mover;
         private readonly string _folder = Directory.CreateTempSubdirectory("dh-commands-").FullName;
 
-        internal Desk() => Run = new(Windows, new WindowMover(Windows, Path.Combine(_folder, "window-places.txt")),
+        internal Desk() => Run = new(Windows, Mover = new WindowMover(Windows, Path.Combine(_folder, "window-places.txt")),
             () => Open, window => Styles.GetValueOrDefault(window, Sizable), Minimized.Add, display => Dpi.GetValueOrDefault(display.Handle, 96u),
             window => Owners.GetValueOrDefault(window), (key, count) => Notes.Add((key, count)));
 
@@ -365,6 +366,22 @@ public sealed class WindowCommandsTests
         desk.Do(WindowCommandId.Restore, 1);
         Assert.False(desk.Windows[1].Traits.HasFlag(WindowTraits.Maximized));
         Assert.Equal(start, desk.At(1));
+    }
+
+    /// <summary>The restore after a display change is told of a move made for the person, also of one made without Move.</summary>
+    [Fact]
+    public void TheDirectPutBacksSayThatThePersonMovedTheWindow()
+    {
+        using var desk = new Desk();
+        List<nint> told = [];
+        desk.Mover.ByPerson += told.Add;
+        desk.Do(WindowCommandId.MaximizeAll);
+        Assert.Equal([1, 2], told.Order());
+
+        desk.Do(WindowCommandId.LeftHalf); // from maximized, so Restore maximizes it again, without Move
+        told.Clear();
+        desk.Do(WindowCommandId.Restore);
+        Assert.Equal([1], told);
     }
 
     [Fact]

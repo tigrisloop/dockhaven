@@ -128,8 +128,70 @@ full-screen and hung windows are left alone with a note; a window without a sizi
 - Minimizing a window takes the windows it owns along. "Minimize others" passes over every owner of the target, asked one by one
   (`GW_OWNER`): `GA_ROOTOWNER` names an owner for popup windows only, not for an owned form.
 
+## Windows back after a display change
+
+Off at first (Settings, Windows). `Services/DisplaySetup.cs` holds what a setup is (each display's identity, bounds and
+scaling; `Display.Key` where `DisplayIdentity` gives none), what is out of place, and `DisplayMemory`: the window places of
+each setup and the restore. It is tested with fake windows, displays and clock. `Services/WindowPlacement.Setups.cs` wires
+it, only while the switch is on; it then takes the place of the simple move and return in `TopologyChanged`.
+
+- Places are read from `LocationChange` and `Foreground` events, one second later, and count one second after that if the
+  setup is still the same: Windows moves windows before it says that the displays changed.
+- A change (or sleep and resume) drops what was not counted and waits for three quiet seconds. Then one window is put back
+  at a time, so that the next change can stop it. Nothing is read until the last one is done.
+- Locked, the display off or a full-screen app in front: nothing is read or moved, and no timer waits.
+- Only windows out of place are moved, by `WindowMover.PlaceAgain` with `MoveSource.DisplayRestore`: a maximized one is
+  restored and maximized again on its display, a minimized one stays minimized and comes back to its place. Elevated,
+  full-screen, parked and held windows are not touched; one on another virtual desktop, closed to the tray or not
+  answering is tried again later.
+- A window the person moves while a change settles stays: a drag or size (`MoveSizeEnd`), and every move made for them
+  (`WindowMover.ByPerson`: moves with `MoveSource.User`, the window commands' direct put-backs, workspaces, the app rule menu). Win+arrow and
+  the maximize button send no event that tells them apart from Windows' own moves.
+- The last 16 setups used are kept; windows that are closed are dropped from all of them at each restore.
+- Nothing is written to the journal, so exit and crash recovery do not undo it: the person sees these places as the right
+  ones. An entry another feature has in the journal then reads the window as moved since, and leaves it.
+- Places are in memory only: window handles do not survive a restart.
+- Snapped windows come back to their spot, not to the snapped state. Windows that are maximized again may change their
+  order in front of each other.
+
 ## Dockhaven's own windows stay up (MinimizeGuard)
 
 `Services/MinimizeGuard.cs`: a surface that must not stay minimized calls `MinimizeGuard.Watch(this, putBack)` in its constructor. It
 listens to that window's own messages only. Hidden stays hidden. Settings and dialogs are not watched. Never test it with Win+M or
 "minimize all": `Checks.MinimizeAll.cs` minimizes Dockhaven's watched windows one by one.
+
+## Per-app window rules (opacity, always on top, starting place)
+
+`AppWindowRule` (Preferences.cs, saved in `settings.json`) holds `Opacity` (percent, 0 = unchanged, never below 30), `OnTop` and
+`Position` (parts of a work area; `Display` says which). `Services/AppRules.cs` cleans what a file holds. The list is in Settings,
+Windows (`SettingsWindow.WindowRules.cs`).
+
+- `Services/WindowOpacity.cs` gives windows their look, from the window list (`WindowPlacement.TrackWindows`) and on a rule change
+  (`NotifyRulesChanged`). No hook and no repeating timer (only the single look below, and one like it for a start place);
+  without a look in any rule and nothing changed, no window is asked.
+- It writes `window-looks.txt` (handle, program start, 1 see-through, 2 on top) before the first change. Only a window that was
+  neither is changed, so putting back is: not layered, not topmost. It runs when the rule is cleared, on exit (not at session end),
+  at the next start and in Dockhaven Recovery.
+- A look is given once per window and rule value, so what the person changes afterwards stays.
+- **On top is only posted** (`SWP_ASYNCWINDOWPOS`), and a program can keep its place. One look 500 ms after the last request
+  decides: not on top yet is noted as a refusal; still on top keeps the journal line for a later exit, start or Recovery. Never
+  trust a read right after posting: while a program answers the change, the topmost bit can be off although it then stays on.
+  Recovery waits 100 ms, asks the program whether it answers, and reads then.
+- Refused, with a note in the list: windows that are layered already, classes with `CS_OWNDC` or `CS_CLASSDC`, programs running as
+  administrator, and programs that take the style away again. **WPF windows do that** (their `WM_STYLECHANGING` handler removes
+  `WS_EX_LAYERED` set from outside), so WPF apps cannot be made see-through this way. Always on top works on them.
+- The minimize and open effects treat a window Dockhaven layered like any other and give it its opacity back
+  (`GenieAnimator.OwnAlpha`). A window an effect has hidden when its rule is due gets it at `WindowOpacity.Shown`, with the rules
+  as they are then. `GenieRecovery` takes away only the layered style the effect itself added: writing the old style back after
+  Recovery had removed ours would leave a layered window without attributes, which cannot be seen.
+- The dock glass (`ScreenGlass`) keeps counting such a window as a window, not as an overlay.
+- The starting place goes through the mover (`StartPosition`, `FirstTime(window, "app-position")`), so it is put back like any move
+  and a window the person has moved since stays. A window without a sizing border is moved, not sized. `Maximize` goes before it.
+- A rule places only windows that open while Dockhaven runs. Those open at the start (every visible one, also on another virtual
+  desktop) get opacity and on top, and are marked as already placed, so a restart moves nothing. `TrackWindows` does nothing
+  until `Start` has the displays.
+- A rule's display that is away: the saved place is used on the display the window opened on. A window that cannot be moved yet
+  (no answer) keeps its turn for a short look and the next changes of the window list, four tries in all; one that rejects the
+  move gets the note `LookRefusal.Place`. A cleared place that cannot go back now (hidden to the tray) is tried again when the
+  list has the window.
+- An installed web app's rule goes before its browser's (`AppRules.FindKey`).

@@ -127,7 +127,7 @@ internal sealed class Preferences
         prefs.StartPins ??= [];
         prefs.ClipboardExcludedApps ??= "";
         // A hand-edited file may hold null or empty rules; those mean nothing and are dropped.
-        prefs.WindowRules = new((prefs.WindowRules ?? []).Where(rule => rule.Value is { IsEmpty: false } && !string.IsNullOrWhiteSpace(rule.Key)), StringComparer.OrdinalIgnoreCase);
+        prefs.WindowRules = Services.AppRules.Clean(prefs.WindowRules);
         if (!Enum.IsDefined(prefs.Edge)) prefs.Edge = Edge.Bottom;
         // A null city or country in the file would crash the prayer reminder at startup; keep the defaults instead.
         prefs.PrayerCity = string.IsNullOrWhiteSpace(prefs.PrayerCity) ? "Baghdad" : prefs.PrayerCity.Trim();
@@ -232,12 +232,19 @@ internal sealed class TransferEngineConverter : JsonConverter<TransferEngine>
 internal sealed record Pin(string Name, string Target);
 /// <summary>
 /// What the user set for one app. Display and Maximize are the older placement rule (an empty Display means "no placement");
-/// files written before the other two existed load with them off.
+/// files written before the other fields existed load with them off.
 /// </summary>
 internal sealed record AppWindowRule(string Display = "", bool Maximize = false, bool HideFromDock = false, bool AutoHideInFront = false)
 {
+    /// <summary>How visible the app's windows are, in percent; 0 leaves them as they are.</summary>
+    public int Opacity { get; init; }
+    public bool OnTop { get; init; }
+    /// <summary>Where a new window of the app is put. <see cref="Maximize"/> goes before it.</summary>
+    public Services.AppWindowPosition? Position { get; init; }
+
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool IsEmpty => string.IsNullOrEmpty(Display) && !Maximize && !HideFromDock && !AutoHideInFront;
+    public bool IsEmpty => string.IsNullOrEmpty(Display) && !Maximize && !HideFromDock && !AutoHideInFront
+        && Opacity == 0 && !OnTop && Position is null;
 }
 /// <summary>The dock of one extra display. AutoHide: null follows the main dock's setting, true/false is this display's own.</summary>
 internal sealed record MonitorDock(Edge Edge, int Size, List<Pin> Pins, bool PinsOnly = false, bool? AutoHide = null)

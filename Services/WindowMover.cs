@@ -39,6 +39,8 @@ internal interface IWindowSystem
     (Int32Rect Bounds, Int32Rect Frame)? Rects(nint window);
     WindowPlace? Place(nint window);
     void Unmaximize(nint window);
+    /// <summary>The window has a border to size it by.</summary>
+    bool Sizable(nint window) => true;
     bool SetBounds(nint window, Int32Rect bounds);
     /// <summary>Posts the move and does not wait until the program has taken it. False when Windows refuses it.</summary>
     bool Post(nint window, Int32Rect bounds) => SetBounds(window, bounds);
@@ -90,6 +92,12 @@ internal sealed class WindowMover
         Load();
     }
 
+    /// <summary>The person had a window moved: a window command or a workspace.</summary>
+    internal event Action<nint>? ByPerson;
+    internal void MovedByPerson(nint window) => ByPerson?.Invoke(window);
+    /// <summary>For what moves a window without the mover. With no mover yet, nobody listens.</summary>
+    internal static void SharedMovedByPerson(nint window) => _shared?.MovedByPerson(window);
+
     /// <summary>Owns the window until <see cref="Release"/>: lower sources do not move it.</summary>
     internal void Hold(nint window, MoveSource source)
     {
@@ -106,6 +114,16 @@ internal sealed class WindowMover
     /// <summary>True once for each window and rule, also after the window was away on another virtual desktop.</summary>
     internal bool FirstTime(nint window, string rule) => _windows.Identify(window) is { } id && _applied.Add((id, rule));
 
+    /// <summary>The rule could not be tried: the window keeps its <see cref="FirstTime"/>.</summary>
+    internal void NotYet(nint window, string rule)
+    {
+        if (_windows.Identify(window) is { } id) _applied.Remove((id, rule));
+    }
+
+    /// <summary>Whether the window's visible frame is on <paramref name="visible"/>.</summary>
+    internal bool IsAt(nint window, Int32Rect visible) => _windows.Rects(window) is { } now
+        && (Near(now.Frame, visible) || !_windows.Sizable(window) && Math.Abs(now.Frame.X - visible.X) <= 1 && Math.Abs(now.Frame.Y - visible.Y) <= 1);
+
     /// <summary>Puts the window's visible frame on <paramref name="visible"/> (screen pixels). A maximized window is restored first.</summary>
     internal MoveResult Move(nint window, Int32Rect visible, MoveSource source)
     {
@@ -115,8 +133,12 @@ internal sealed class WindowMover
         if (Owned(id, source) || source != MoveSource.User && traits.HasFlag(WindowTraits.Dragged))
             return MoveResult.Outranked;
         if ((traits & LeftAlone) != 0) return MoveResult.Skipped;
+        if (source == MoveSource.User) MovedByPerson(window); // also when it is there already
         if (_windows.Rects(window) is not { } now) return MoveResult.Failed;
         var maximized = traits.HasFlag(WindowTraits.Maximized);
+        // A saved start place does not stretch a window of a fixed size; a maximized one can be sized, or it could not be so.
+        if (source == MoveSource.StartPosition && !maximized && !_windows.Sizable(window))
+            visible = new(visible.X, visible.Y, now.Frame.Width, now.Frame.Height);
         if (!maximized && Near(now.Frame, visible)) return MoveResult.Moved;
 
         // A slide back is a rescue: there is nothing to put back to, and another source's entry keeps what it had, so that a
@@ -147,6 +169,27 @@ internal sealed class WindowMover
         return _windows.Rects(window) is { } last && Near(last.Frame, visible) ? MoveResult.Moved : MoveResult.Failed;
     }
 
+    /// <summary>
+    /// Puts a remembered place back, maximized or not; a minimized window stays minimized and comes back there. Nothing is
+    /// written to the journal: what returns this way is the right place, and neither exit nor a crash undoes it.
+    /// </summary>
+    internal MoveResult PlaceAgain(nint window, WindowPlace place, MoveSource source)
+    {
+        if (_windows.Identify(window) is not { } id) return MoveResult.Skipped;
+        var traits = _windows.Traits(window);
+        if (Owned(id, source) || traits.HasFlag(WindowTraits.Dragged)) return MoveResult.Outranked;
+        if ((traits & (NotNow | WindowTraits.Cloaked | WindowTraits.Parked | WindowTraits.Own)) != 0) return MoveResult.Skipped;
+        var front = _windows.Foreground();
+        // Windows leaves a maximized window on its display whatever place it is given.
+        if (place.Maximized && traits.HasFlag(WindowTraits.Maximized) && !traits.HasFlag(WindowTraits.Minimized)) _windows.Unmaximize(window);
+        var done = _windows.PutBack(window, OnADisplay(place));
+        if (front != 0 && _windows.Foreground() != front) _windows.Activate(front);
+        return done ? MoveResult.Moved : MoveResult.Failed;
+    }
+
+    /// <summary>A higher source than this one holds the window.</summary>
+    internal bool Held(nint window, MoveSource source) => _windows.Identify(window) is { } id && Owned(id, source);
+
     /// <summary>The window rectangle that puts the visible frame on <paramref name="visible"/>.</summary>
     internal static Int32Rect Outer(Int32Rect visible, Int32Rect window, Int32Rect frame) => new(
         visible.X + window.X - frame.X, visible.Y + window.Y - frame.Y,
@@ -160,12 +203,13 @@ internal sealed class WindowMover
     /// The feature was switched off: its windows go back, except those another source has moved since and still has.
     /// <paramref name="before"/> is for a source that moves windows for a while only: a window that another source had moved
     /// before goes back to where this one found it, and that other source keeps the place from before.
+    /// <paramref name="only"/> picks the windows when the feature takes back some and not all.
     /// </summary>
-    internal void PutBack(MoveSource source, IReadOnlyDictionary<nint, WindowPlace>? before = null) => KeepingTheFocus(inTime =>
+    internal void PutBack(MoveSource source, IReadOnlyDictionary<nint, WindowPlace>? before = null, Func<nint, bool>? only = null) => KeepingTheFocus(inTime =>
     {
         foreach (var (handle, entry) in _entries.ToArray())
         {
-            if ((entry.Movers & Bit(source)) == 0) continue;
+            if ((entry.Movers & Bit(source)) == 0 || only?.Invoke((nint)handle) == false) continue;
             var rest = entry.Movers & ~Bit(source);
             if (rest != 0 && before is not null && before.TryGetValue((nint)handle, out var found))
             {

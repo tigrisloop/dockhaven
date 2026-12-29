@@ -53,6 +53,24 @@ public class ScreenCaptureTests
     }
 
     [Fact]
+    public async Task ChoosingOnlyAPlaceUsesTheSameOnePickerAtATime()
+    {
+        var reading = new TaskCompletionSource<string>();
+        var first = ScreenCapture.RegionAsync("", 0, _ => reading.Task, Gives(Picture()));
+        var asked = false;
+        Task<Int32Rect?> Place(string _) { asked = true; return Task.FromResult<Int32Rect?>(new Int32Rect(-1920, 10, 300, 200)); }
+        Assert.Null(await ScreenCapture.PickAreaAsync("", pick: Place));
+        Assert.False(asked);
+        reading.SetResult("first");
+        await first;
+        string? hint = null;
+        Assert.Equal(new Int32Rect(-1920, 10, 300, 200), await ScreenCapture.PickAreaAsync("Drag over it", pick: text => { hint = text; return Place(text); }));
+        Assert.Equal("Drag over it", hint);
+        Assert.Null(await ScreenCapture.PickAreaAsync("", pick: _ => throw new InvalidOperationException()));
+        Assert.Equal(new Int32Rect(-1920, 10, 300, 200), await ScreenCapture.PickAreaAsync("", pick: Place));
+    }
+
+    [Fact]
     public void ADragInAnyDirectionGivesTheSameRectangle()
     {
         var a = ScreenCapture.Selection(new Point(10, 20), new Point(110, 70), 1, 1, 1920, 1080);
