@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -14,7 +15,10 @@ public sealed record CalendarOccurrence(string Title, string? Location, DateTime
 public sealed class CalendarFeedService
 {
     private const int MaxOccurrencesPerEvent = 800;
+    private const int MaxBytes = 16 * 1024 * 1024;   // years of a busy calendar stay far below this
     private List<IcsEvent> _events = [];
+    private readonly object _gate = new();
+    private string _address = "";   // the one asked for last: only its answer counts
 
     // Asked for at each use: the PC's zone can change while the dock runs.
     private readonly Func<TimeZoneInfo> _zone;
@@ -22,7 +26,11 @@ public sealed class CalendarFeedService
 
     public CalendarFeedService() : this(() => TimeZoneInfo.Local) { }
 
+    private readonly HttpClient _client = WidgetHttp.Client;
+
     internal CalendarFeedService(Func<TimeZoneInfo> zone) => _zone = zone;
+
+    internal CalendarFeedService(Func<TimeZoneInfo> zone, HttpClient client) : this(zone) => _client = client;
 
     internal void Load(string text)
     {
@@ -36,37 +44,40 @@ public sealed class CalendarFeedService
 
     public async Task RefreshAsync(string? feedUrl, CancellationToken token)
     {
-        if (string.IsNullOrWhiteSpace(feedUrl))
+        var address = feedUrl?.Trim() ?? "";
+        lock (_gate)
         {
-            HasFeed = false;
-            _events = [];
-            LastError = null;
-            return;
+            // Another address: what the old one gave goes at once, whether or not the new one answers.
+            if (address != _address) (_address, _events, LastUpdated, LastError) = (address, [], null, null);
+            HasFeed = address.Length > 0;
         }
+        if (address.Length == 0) return;
 
-        HasFeed = true;
         try
         {
-            var url = feedUrl.Trim();
-            if (url.StartsWith("webcal://", StringComparison.OrdinalIgnoreCase)) url = "https://" + url[9..];
+            var url = address.StartsWith("webcal://", StringComparison.OrdinalIgnoreCase) ? "https://" + address[9..] : address;
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             request.Headers.Accept.Clear();
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/calendar"));
-            using var response = await WidgetHttp.Client.SendAsync(request, token).ConfigureAwait(false);
+            // The client's own timeout ends with the headers, so the body has a limit of time and of size here.
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
+            limit.CancelAfter(TimeSpan.FromSeconds(20));
+            using var response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
-            var text = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
-            _events = Parse(text);
-            LastUpdated = DateTime.Now;
-            LastError = null;
+            await response.Content.LoadIntoBufferAsync(MaxBytes, limit.Token).ConfigureAwait(false);
+            var events = Parse(await response.Content.ReadAsStringAsync(limit.Token).ConfigureAwait(false));
+            lock (_gate)
+                if (address == _address) (_events, LastUpdated, LastError) = (events, DateTime.Now, null);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
             throw;
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or FormatException or UriFormatException or InvalidOperationException
-            or ArgumentException or OverflowException) // a malformed line anywhere in the feed
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException or FormatException or UriFormatException
+            or InvalidOperationException or ArgumentException or OverflowException) // a malformed line anywhere in the feed
         {
-            LastError = UiText.Get("CalendarFeedError");
+            lock (_gate)
+                if (address == _address) LastError = UiText.Get("CalendarFeedError");
         }
     }
 
@@ -287,8 +298,8 @@ public sealed class CalendarFeedService
 
             if (line.Equals("END:VEVENT", StringComparison.OrdinalIgnoreCase))
             {
-                // A cancelled date of a series is kept: it removes that date.
-                if (current.Start.Wall != default && (!current.Cancelled || current.RecurrenceId is not null))
+                // A cancelled date of a series is kept: it removes that date, and only its RECURRENCE-ID has to name it.
+                if (current.Cancelled ? current.RecurrenceId is not null : current.Start.Wall != default)
                     events.Add(current);
                 current = null;
                 continue;

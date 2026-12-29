@@ -104,13 +104,15 @@ internal sealed class WallpaperLibrary
         Data = data ?? new();
     }
 
+    internal static WallpaperLibraryData? Parse(string json) => JsonSerializer.Deserialize<WallpaperLibraryData>(json, Json);
+
     internal static WallpaperLibrary Load(string file)
     {
         var library = new WallpaperLibrary(file);
         if (!File.Exists(file)) return library;
         try
         {
-            if (JsonSerializer.Deserialize<WallpaperLibraryData>(File.ReadAllText(file), Json) is { } data) library.Data = data;
+            if (Parse(File.ReadAllText(file)) is { } data) library.Data = data;
             else UnreadableFile.Keep(file);
             if (library.Data.Version > CurrentVersion) KeepNewerFile(file, library.Data.Version);
             library.Clean();

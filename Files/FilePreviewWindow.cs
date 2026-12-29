@@ -133,8 +133,9 @@ internal sealed class FilePreviewWindow : Window
     /// <summary>
     /// True when reading the file would reach over the network. Looks only at local things: the text of the path, the kind of the
     /// drive, and each folder's link target and attributes, from the drive down so that no link is followed before it was judged.
+    /// Without <paramref name="cloud"/> a file kept only in the cloud counts as here: asking whether it is there downloads nothing.
     /// </summary>
-    internal static bool NeedsClick(string path, Func<string, DriveType>? drive = null, int depth = 0)
+    internal static bool NeedsClick(string path, Func<string, DriveType>? drive = null, int depth = 0, bool cloud = true)
     {
         if (ShortcutPolicy.IsNetworkPath(path) || depth > 8) return true;
         if (!Path.IsPathFullyQualified(path)) return false;
@@ -151,12 +152,12 @@ internal sealed class FilePreviewWindow : Window
                 current = Path.Combine(current, parts[i]);
                 var info = new FileInfo(current);
                 if ((int)info.Attributes == -1) return false; // nothing there
-                if ((info.Attributes & OnlineOnly) != 0) return true;
+                if (cloud && (info.Attributes & OnlineOnly) != 0) return true;
                 if ((info.Attributes & FileAttributes.ReparsePoint) == 0 || info.LinkTarget is not { } target) continue;
                 var next = Path.GetFullPath(target, Path.GetDirectoryName(current)!);
                 // Anything but a plain drive path (a share, a volume name) counts as elsewhere.
                 if (next.Length < 3 || next[1] != ':') return true;
-                return NeedsClick(Path.Combine([next, .. parts[(i + 1)..]]), drive, depth + 1);
+                return NeedsClick(Path.Combine([next, .. parts[(i + 1)..]]), drive, depth + 1, cloud);
             }
             return false;
         }

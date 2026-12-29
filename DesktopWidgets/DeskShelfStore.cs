@@ -62,7 +62,7 @@ internal static class DeskShelfStore
         try
         {
             if (!File.Exists(path)) return new ShelfLayout();
-            if (JsonSerializer.Deserialize<ShelfLayout>(File.ReadAllText(path), Json) is { } layout) return Clean(layout);
+            if (Parse(File.ReadAllText(path)) is { } layout) return layout;
             UnreadableFile.Keep(path);
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
@@ -71,6 +71,8 @@ internal static class DeskShelfStore
         }
         return new ShelfLayout();
     }
+
+    internal static ShelfLayout? Parse(string json) => JsonSerializer.Deserialize<ShelfLayout>(json, Json) is { } layout ? Clean(layout) : null;
 
     public static bool Save(ShelfLayout layout, string? path = null)
     {

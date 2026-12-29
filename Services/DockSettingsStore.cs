@@ -31,70 +31,9 @@ public sealed class DockSettingsStore
 
         try
         {
-            var settings = JsonSerializer.Deserialize<DockSettings>(File.ReadAllText(_path), JsonOptions);
-            if (settings is null || !IsValid(settings))
-            {
-                UnreadableFile.Keep(_path);
-                return (SafeDefaults, "Dock ayarları geçersiz. Dosyayı düzeltin veya silip uygulamayı yeniden başlatın.");
-            }
-
-            // A hand-edited or newer file with a number out of range falls back to the default instead of failing the whole file.
-            settings = settings with
-            {
-                GlassQuality = settings.GlassQuality is >= 0 and <= 2 ? settings.GlassQuality : 0,
-                PlayerLook = PlayerLooks.Clean(settings.PlayerLook),
-                OpenAnimation = WindowEffects.Clean(settings.OpenAnimation),
-                CloseAnimationStyle = WindowEffects.Clean(settings.CloseAnimationStyle),
-                // A shared or hand-edited file may only bring in web addresses with one {q}; anything else is dropped.
-                WebKeywords = settings.WebKeywords is null ? null : WebSearchKeywords.Clean(settings.WebKeywords),
-                Widgets = CleanWidgets(settings.Widgets),
-                CustomThemes = ThemeFile.CleanList(settings.CustomThemes),
-                FolderStacks = Services.FolderStacks.Clean(settings.FolderStacks),
-                AppGroups = Groups.Clean(settings.AppGroups),
-                Workspaces = Services.Workspaces.Clean(settings.Workspaces),
-                EnabledPlugins = Services.Plugins.CleanApprovals(settings.EnabledPlugins),
-                DesktopWallpapers = Services.DesktopWallpapers.Clean(settings.DesktopWallpapers),
-                ControlCenterLayout = Services.ControlCenterLayout.Clean(settings.ControlCenterLayout),
-                Hotkeys = settings.Hotkeys?.Clean(),
-                ShortcutSheet = settings.ShortcutSheet?.Clean(),
-                NumberKeys = settings.NumberKeys?.Clean(),
-                Mars = settings.Mars?.Clean(),
-                WindowCommands = settings.WindowCommands?.Clean(),
-                DesktopReveal = settings.DesktopReveal?.Clean(),
-                SlideBack = settings.SlideBack?.Clean(),
-                AppNap = settings.AppNap?.Clean(),
-                Tiling = settings.Tiling?.Clean(),
-                DisplayRestore = settings.DisplayRestore?.Clean(),
-                WindowTabs = settings.WindowTabs?.Clean(),
-                Pip = settings.Pip?.Clean(),
-                FileSearch = settings.FileSearch?.Clean(),
-                Snippets = settings.Snippets?.Clean(),
-                QuickSearchShelf = settings.QuickSearchShelf?.Clean(),
-                UsageRanking = settings.UsageRanking?.Clean(),
-                MouseTools = settings.MouseTools?.Clean(),
-                QuickLook = settings.QuickLook?.Clean(),
-                Capture = settings.Capture?.Clean(),
-                Recording = settings.Recording?.Clean(),
-                CaptureHistory = settings.CaptureHistory?.Clean(),
-                Presenter = settings.Presenter?.Clean(),
-                AppUpdates = settings.AppUpdates?.Clean(),
-                Automations = settings.Automations?.Clean(),
-                ScreenTime = settings.ScreenTime?.Clean(),
-                DeskShelves = settings.DeskShelves?.Clean(),
-                ScreenCorners = settings.ScreenCorners?.Clean(),
-                AttentionBounce = settings.AttentionBounce?.Clean(),
-                PanelMode = settings.PanelMode?.Clean(),
-                Calls = settings.Calls?.Clean(),
-                Visualizer = settings.Visualizer?.Clean(),
-                SystemMonitor = settings.SystemMonitor?.Clean(),
-                LiveActivities = settings.LiveActivities?.Clean(),
-                FocusGuard = settings.FocusGuard?.Clean(),
-                SettingsSync = settings.SettingsSync?.Clean(),
-                WhatsNew = settings.WhatsNew?.Clean(),
-                QuickNote = settings.QuickNote?.Clean(),
-                ThemeGallery = settings.ThemeGallery?.Clean()
-            };
-            return (settings, null);
+            if (Parse(File.ReadAllText(_path)) is { } settings) return (settings, null);
+            UnreadableFile.Keep(_path);
+            return (SafeDefaults, "Dock ayarları geçersiz. Dosyayı düzeltin veya silip uygulamayı yeniden başlatın.");
         }
         catch (JsonException)
         {
@@ -111,6 +50,71 @@ public sealed class DockSettingsStore
             UnreadableFile.Keep(_path, ex);
             return (SafeDefaults, "Dock ayarlarına erişim izni yok.");
         }
+    }
+
+    /// <summary>The settings a file's text holds, every value in its range, or null when they are not usable. Throws on what is not JSON of that shape.</summary>
+    internal static DockSettings? Parse(string json)
+    {
+        var settings = JsonSerializer.Deserialize<DockSettings>(json, JsonOptions);
+        if (settings is null || !IsValid(settings)) return null;
+
+        // A hand-edited or newer file with a number out of range falls back to the default instead of failing the whole file.
+        settings = settings with
+        {
+            GlassQuality = settings.GlassQuality is >= 0 and <= 2 ? settings.GlassQuality : 0,
+            PlayerLook = PlayerLooks.Clean(settings.PlayerLook),
+            OpenAnimation = WindowEffects.Clean(settings.OpenAnimation),
+            CloseAnimationStyle = WindowEffects.Clean(settings.CloseAnimationStyle),
+            // A shared or hand-edited file may only bring in web addresses with one {q}; anything else is dropped.
+            WebKeywords = settings.WebKeywords is null ? null : WebSearchKeywords.Clean(settings.WebKeywords),
+            Widgets = CleanWidgets(settings.Widgets),
+            CustomThemes = ThemeFile.CleanList(settings.CustomThemes),
+            FolderStacks = Services.FolderStacks.Clean(settings.FolderStacks),
+            AppGroups = Groups.Clean(settings.AppGroups),
+            Workspaces = Services.Workspaces.Clean(settings.Workspaces),
+            EnabledPlugins = Services.Plugins.CleanApprovals(settings.EnabledPlugins),
+            DesktopWallpapers = Services.DesktopWallpapers.Clean(settings.DesktopWallpapers),
+            ControlCenterLayout = Services.ControlCenterLayout.Clean(settings.ControlCenterLayout),
+            Hotkeys = settings.Hotkeys?.Clean(),
+            ShortcutSheet = settings.ShortcutSheet?.Clean(),
+            NumberKeys = settings.NumberKeys?.Clean(),
+            Mars = settings.Mars?.Clean(),
+            WindowCommands = settings.WindowCommands?.Clean(),
+            DesktopReveal = settings.DesktopReveal?.Clean(),
+            SlideBack = settings.SlideBack?.Clean(),
+            AppNap = settings.AppNap?.Clean(),
+            Tiling = settings.Tiling?.Clean(),
+            DisplayRestore = settings.DisplayRestore?.Clean(),
+            WindowTabs = settings.WindowTabs?.Clean(),
+            Pip = settings.Pip?.Clean(),
+            FileSearch = settings.FileSearch?.Clean(),
+            Snippets = settings.Snippets?.Clean(),
+            QuickSearchShelf = settings.QuickSearchShelf?.Clean(),
+            UsageRanking = settings.UsageRanking?.Clean(),
+            MouseTools = settings.MouseTools?.Clean(),
+            QuickLook = settings.QuickLook?.Clean(),
+            Capture = settings.Capture?.Clean(),
+            Recording = settings.Recording?.Clean(),
+            CaptureHistory = settings.CaptureHistory?.Clean(),
+            Presenter = settings.Presenter?.Clean(),
+            AppUpdates = settings.AppUpdates?.Clean(),
+            Automations = settings.Automations?.Clean(),
+            ScreenTime = settings.ScreenTime?.Clean(),
+            DeskShelves = settings.DeskShelves?.Clean(),
+            ScreenCorners = settings.ScreenCorners?.Clean(),
+            AttentionBounce = settings.AttentionBounce?.Clean(),
+            PanelMode = settings.PanelMode?.Clean(),
+            Calls = settings.Calls?.Clean(),
+            Visualizer = settings.Visualizer?.Clean(),
+            SystemMonitor = settings.SystemMonitor?.Clean(),
+            LiveActivities = settings.LiveActivities?.Clean(),
+            FocusGuard = settings.FocusGuard?.Clean(),
+            SettingsSync = settings.SettingsSync?.Clean(),
+            WhatsNew = settings.WhatsNew?.Clean(),
+            QuickNote = settings.QuickNote?.Clean(),
+            ThemeGallery = settings.ThemeGallery?.Clean()
+        };
+        return settings;
     }
 
     public string? Save(DockSettings settings)

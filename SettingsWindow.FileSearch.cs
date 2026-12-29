@@ -115,6 +115,7 @@ public partial class SettingsWindow
         {
             // Off first: a list that stayed on would be made again at once.
             if (current().OwnIndex) save(s => s with { OwnIndex = false });
+            if (current().OwnIndex) return;   // not saved, and said so: the index stays on, with its list
             refused = !names.Delete();
             Show();
         };

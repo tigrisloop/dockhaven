@@ -56,7 +56,7 @@ internal static class DeskStore
         try
         {
             if (!File.Exists(path)) return new DeskLayout();
-            if (JsonSerializer.Deserialize<DeskLayout>(File.ReadAllText(path), Json) is { } layout) return layout;
+            if (Parse(File.ReadAllText(path)) is { } layout) return layout;
             UnreadableFile.Keep(path);
             return new DeskLayout();
         }
@@ -67,6 +67,8 @@ internal static class DeskStore
             return new DeskLayout();
         }
     }
+
+    internal static DeskLayout? Parse(string json) => JsonSerializer.Deserialize<DeskLayout>(json, Json);
 
     public static void Save(DeskLayout layout, string? path = null)
     {

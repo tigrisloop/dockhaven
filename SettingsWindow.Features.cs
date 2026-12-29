@@ -34,7 +34,9 @@ public partial class SettingsWindow
     private void SaveFeature(Func<DockSettings, DockSettings> change)
     {
         if (_refreshingFeatures) return;
-        if (_preferences.Save(change(_preferences.Current)) is { } error) ShowResult(UiText.LocalizeError(error), error: true);
+        if (_preferences.Save(change(_preferences.Current)) is not { } error) return;
+        ShowResult(UiText.LocalizeError(error), error: true);
+        RefreshFeatures();   // a control the person has just moved would otherwise show what was not saved
     }
 
     private void RefreshFeatures()

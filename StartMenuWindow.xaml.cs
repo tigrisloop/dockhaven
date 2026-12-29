@@ -60,6 +60,7 @@ public partial class StartMenuWindow : Window
     private View _view = View.All;
     private ContextMenu? _power;
     private bool _closed, _dismissing;
+    private bool _moved;   // the selection changed since the rows were last filled
     private bool? _tiles;
 
     internal static void Toggle(FrameworkElement anchor, Edge edge, DockSettings options, IEnumerable<Entry> favorites,
@@ -117,6 +118,7 @@ public partial class StartMenuWindow : Window
         ];
 
         InitializeComponent();
+        Results.SelectionChanged += (_, _) => _moved = true;
         LoadScores();
         Results.PreviewMouseRightButtonUp += (_, e) =>
         {
@@ -339,7 +341,7 @@ public partial class StartMenuWindow : Window
         {
             _scores = await Task.Run(AppUsage.Scores);
             // Rows do not move under a choice already made; the next typed letter uses the counts.
-            if (!_closed && Search.Text.Trim().Length > 0 && Results.SelectedIndex <= 0) Refresh();
+            if (!_closed && Search.Text.Trim().Length > 0 && !_moved) Refresh();
         }
         catch (Exception ex) { Trace.TraceWarning("Start menu usage order: {0}", ex.Message); }
     }
@@ -389,6 +391,7 @@ public partial class StartMenuWindow : Window
         else Results.ItemsSource = entries;
         Empty.Visibility = Results.Items.Count == 0 && (searching || AppList.Cached is not null) ? Visibility.Visible : Visibility.Collapsed;
         Results.SelectedIndex = searching && Results.Items.Count > 0 ? 0 : -1;
+        _moved = false;
     }
 
     private void BrowseApps(object sender, RoutedEventArgs e) { _view = View.All; Refresh(); Search.Focus(); }
