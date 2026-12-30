@@ -266,6 +266,7 @@ internal sealed class StandbyWindow : Window
             _manager = manager;
             manager.CurrentSessionChanged += OnManagerSessionChanged;
             manager.SessionsChanged += OnManagerSessionsChanged; // the player on the card need not be Windows' current one
+            PlayerChoice.Shared.Changed += Attach;
             Attach();
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException) { NoSong(); }
@@ -450,6 +451,7 @@ internal sealed class StandbyWindow : Window
         {
             _manager.CurrentSessionChanged -= OnManagerSessionChanged;
             _manager.SessionsChanged -= OnManagerSessionsChanged;
+            PlayerChoice.Shared.Changed -= Attach;
         }
         _manager = null;
         _prayerWatch?.Dispose();

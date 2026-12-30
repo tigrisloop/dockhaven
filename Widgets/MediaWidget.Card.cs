@@ -31,6 +31,7 @@ public sealed partial class MediaWidget
     private Button? _cardPrevious, _cardNext, _back10, _forward10;
     private bool _seeking, _settingVolume, _canSeek;
     private DockPanel? _times;
+    private PlayerPanel? _players;
     private AudioSessions? _sessions;
     private AudioSessions.App? _playerAudio;
     private AudioEndpoint? _endpoint;
@@ -167,6 +168,7 @@ public sealed partial class MediaWidget
             {
                 ShowLyrics(false);
                 _lyricTimer?.Stop();
+                _players?.Show(false);
                 RecentSongs.Shared.Changed -= RecentChanged;
                 Flip(animate: false); // opens on the song again next time
                 RecentSongs.Shared.ForgetPictures();
@@ -284,11 +286,17 @@ public sealed partial class MediaWidget
         body.Children.Add(controls);
         _lyricsButton = Ui.IconButton(Ui.Icon("IconMusic", 12), (_, _) => ShowLyrics(true), UiText.Get("MediaLyrics"), 28, 24);
         DockPanel.SetDock(_lyricsButton, Dock.Right);
+        // Which player the card follows, and the sleep timer: opened under the volume.
+        var players = _players = new PlayerPanel(PlayerChoice.Shared, SleepTimer.Shared, WindowsPlayers.Shared, Services.Notifications.NotificationApps.Name);
+        var playersButton = Ui.IconButton(Ui.Icon("IconTimer", 12), (_, _) => players.Show(!players.Shown), UiText.Get("PlayerPickerButton"), 28, 24);
+        DockPanel.SetDock(playersButton, Dock.Right);
         var labelRow = new DockPanel();
         labelRow.Children.Add(_lyricsButton);
+        labelRow.Children.Add(playersButton);
         labelRow.Children.Add(_volumeLabel);
         body.Children.Add(labelRow);
         body.Children.Add(volumeRow);
+        body.Children.Add(players);
 
         // The back of the card: the songs played lately, each with its small cover. A click on the cover or the
         // title turns the card over (and back).

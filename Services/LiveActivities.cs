@@ -44,7 +44,7 @@ internal sealed class LiveActivities(params Func<LiveActivities, Action>[] sourc
     private readonly Dictionary<string, LiveActivity> _cards = [];
     private readonly List<Action> _stops = [];
 
-    internal static LiveActivities Shared { get; } = new(TimerCards.Start);
+    internal static LiveActivities Shared { get; } = new(TimerCards.Start, SleepTimerCards.Start);
 
     internal bool On { get; private set; }
 

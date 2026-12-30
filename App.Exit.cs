@@ -45,6 +45,7 @@ public partial class App
         try
         {
             _featureDock?.RestoreWindowsTaskbar();
+            SleepTimer.Shared.Dispose(); // a player caught fading gets its volume back
             VoiceRecorder.SaveBeforeExit(VoiceRecorder.SessionEndLimit, () => // a memo can take seconds: it is written beside these
             {
                 DisplayMode.GoBackNow(); // an unanswered display change, before its guard is ended with the session

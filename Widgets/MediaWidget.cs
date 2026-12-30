@@ -119,6 +119,7 @@ public sealed partial class MediaWidget : DockWidget
             _manager = manager;
             manager.CurrentSessionChanged += CurrentSessionChanged;
             manager.SessionsChanged += SessionsChanged;
+            PlayerChoice.Shared.Changed += AttachCurrentSession;
             AttachCurrentSession();
         }
         catch (Exception ex) when (ex is COMException or UnauthorizedAccessException or InvalidOperationException)
@@ -132,6 +133,7 @@ public sealed partial class MediaWidget : DockWidget
     {
         _started = false;
         _refreshVersion++;
+        PlayerChoice.Shared.Changed -= AttachCurrentSession;
         if (_manager is { } manager)
         {
             manager.CurrentSessionChanged -= CurrentSessionChanged;

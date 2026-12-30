@@ -1,0 +1,10 @@
+{
+  "PlayerPickerButton": { "tr": "Oynatıcı ve uyku zamanlayıcısı", "en": "Player and sleep timer", "ar": "المشغّل ومؤقت النوم" },
+  "PlayerPickerTitle": { "tr": "Oynatıcı", "en": "Player", "ar": "المشغّل" },
+  "PlayerPickerAuto": { "tr": "Otomatik", "en": "Automatic", "ar": "تلقائي" },
+  "SleepTimerTitle": { "tr": "Uyku zamanlayıcısı", "en": "Sleep timer", "ar": "مؤقت النوم" },
+  "SleepTimerOff": { "tr": "Kapalı", "en": "Off", "ar": "إيقاف" },
+  "SleepTimerMinutes": { "tr": "{0} dk", "en": "{0} min", "ar": "{0} د" },
+  "SleepTimerPausesAt": { "tr": "Duraklatma saati: {0}", "en": "Pauses at {0}", "ar": "الإيقاف المؤقت عند {0}" },
+  "SleepTimerCancel": { "tr": "Uyku zamanlayıcısını iptal et", "en": "Cancel sleep timer", "ar": "إلغاء مؤقت النوم" }
+}

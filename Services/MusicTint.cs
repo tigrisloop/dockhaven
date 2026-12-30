@@ -25,6 +25,7 @@ internal sealed class MusicTintWatcher : IDisposable
         _preferences = preferences;
         _debounce.Tick += async (_, _) => { _debounce.Stop(); await RefreshAsync(); };
         _preferences.Changed += (_, _) => Poke();
+        PlayerChoice.Shared.Changed += Poke;
         _ = StartAsync();
     }
 
@@ -112,6 +113,7 @@ internal sealed class MusicTintWatcher : IDisposable
     public void Dispose()
     {
         _disposed = true;
+        PlayerChoice.Shared.Changed -= Poke;
         _debounce.Stop();
         foreach (var session in _watched) { session.MediaPropertiesChanged -= OnChanged; session.PlaybackInfoChanged -= OnChanged; }
     }

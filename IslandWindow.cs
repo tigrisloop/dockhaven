@@ -51,6 +51,7 @@ public sealed class IslandWindow : Window
     private readonly List<GlobalSystemMediaTransportControlsSession> _watched = [];
     private string? _lastPlayed;
     private readonly IslandCards _cards = new(LiveActivities.Shared);
+    private readonly PlayerPanel _players = new(PlayerChoice.Shared, SleepTimer.Shared, WindowsPlayers.Shared, NotificationApps.Name) { Keyboard = false };
     private readonly List<System.Windows.Controls.Button> _buttons = [];
     private bool _keyboard, _suppressed;
     private nint _back;
@@ -112,6 +113,7 @@ public sealed class IslandWindow : Window
         (play.Width, play.Height, play.Margin) = (44, 32, new Thickness(3, 0, 3, 0));
         buttons.Children.Add(play);
         buttons.Children.Add(Button("", UiText.Get("MediaNext"), () => Media(s => s.TrySkipNextAsync())));
+        buttons.Children.Add(Button("\uE916", UiText.Get("PlayerPickerButton"), () => _players.Show(!_players.Shown)));
         var volumeRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 10, 0, 0) };
         volumeRow.Children.Add(Glyph("", 15));
         volumeRow.Children.Add(new Border { Width = 8 });
@@ -133,6 +135,7 @@ public sealed class IslandWindow : Window
         _now.HorizontalAlignment = HorizontalAlignment.Center;
         _detail.Children.Add(_now);
         _detail.Children.Add(buttons);
+        _detail.Children.Add(_players);
         _detail.Children.Add(volumeRow);
         _dua.HorizontalAlignment = HorizontalAlignment.Center;
         _dua.TextWrapping = TextWrapping.Wrap;
@@ -189,6 +192,8 @@ public sealed class IslandWindow : Window
             _hover.Stop();
             _cards.Detach(); // before the service goes off, so that nothing is announced as ended
             LiveActivities.Shared.Turn(false);
+            _players.Show(false);
+            PlayerChoice.Shared.Changed -= Attach;
             NotificationFeed.Shared.Changed -= Bell;
             if (_manager is not null)
             {
@@ -293,6 +298,7 @@ public sealed class IslandWindow : Window
         _cards.Keyboard = on;
         foreach (var button in _buttons) button.Focusable = on;
         _volume.Focusable = on;
+        _players.Keyboard = on;
     }
 
     /// <summary>A full-screen app owns the screen: the island leaves it and stops ticking.</summary>
@@ -304,6 +310,7 @@ public sealed class IslandWindow : Window
         if (suppressed)
         {
             LeaveKeyboard(restore: false);
+            _players.Show(false);
             _tick.Stop();
             _hover.Stop();
             Hide();
@@ -325,6 +332,7 @@ public sealed class IslandWindow : Window
         _open = open;
         _cards.Open = open;
         _detail.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        if (!open) _players.Show(false);
         if (open)
         {
             _detail.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)));
@@ -380,6 +388,7 @@ public sealed class IslandWindow : Window
             _manager = manager;
             manager.CurrentSessionChanged += OnCurrentSessionChanged;
             manager.SessionsChanged += OnSessionsChanged;
+            PlayerChoice.Shared.Changed += Attach;
             Attach();
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException) { _song.Text = ""; }

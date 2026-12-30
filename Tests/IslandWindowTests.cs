@@ -65,7 +65,7 @@ public sealed class IslandWindowTests
             var buttons = (List<Button>)Field(island, "_buttons")!;
             var volume = (Slider)Field(island, "_volume")!;
 
-            Assert.Equal(4, buttons.Count); // the bell and the player
+            Assert.Equal(5, buttons.Count); // the bell, the player and the player picker
             Assert.All(buttons, b => Assert.NotEqual("", AutomationProperties.GetName(b)));
             Assert.NotEqual("", AutomationProperties.GetName(volume));
             Assert.All(buttons, b => Assert.False(b.Focusable));
