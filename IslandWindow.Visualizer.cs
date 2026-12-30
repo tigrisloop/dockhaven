@@ -17,11 +17,12 @@ public sealed partial class IslandWindow
 
     /// <summary>
     /// Starts or ends the capture to match what holds now. Asked when the player, the island or the session changes, when the settings
-    /// are applied, and by the island's own one-second tick (dimming, Windows' animations and the battery saver have no event here).
+    /// are applied, and by the island's own one-second tick (Standby over the island,
+    /// dimming, Windows' animations and the battery saver have no event here).
     /// </summary>
     internal void Visualize()
     {
-        var listen = LoopbackLevels.ShouldRun(_app.FeaturePreferences.Current.Visualizer?.Enabled == true, !_closed && !_suppressed,
+        var listen = LoopbackLevels.ShouldRun(_app.FeaturePreferences.Current.Visualizer?.Enabled == true, !_closed && !_suppressed && !StandbyWindow.IsOpen,
             _songPlaying, SessionPause.Paused, SessionPause.Dimmed, AnimationPolicy.Allowed);
         if (listen == (_sound?.Running == true)) return;
         _bars.Show(new float[LoopbackLevels.Bands]); // starts flat, and leaves no old picture behind

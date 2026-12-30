@@ -248,6 +248,33 @@ public sealed class VisualizerTests
         Assert.All(made, fake => Assert.Equal(1, fake.Disposed));
     }
 
+    private sealed class Broken : ILevelSource
+    {
+        internal Thread? Thread;
+        internal readonly ManualResetEventSlim Read1 = new();
+
+        public bool Read(float[] levels)
+        {
+            Thread = Thread.CurrentThread;
+            Read1.Set();
+            throw new InvalidOperationException("made-up failure");
+        }
+
+        public void Dispose() { }
+    }
+
+    [Fact]
+    public void ACaptureThreadThatFailedCanStillBeStopped()
+    {
+        var source = new Broken();
+        var levels = new LoopbackLevels(() => source, _ => { });
+        levels.Run(true);
+        Assert.True(source.Read1.Wait(5000));
+        Assert.True(source.Thread!.Join(5000)); // it has ended and cleaned up
+        levels.Run(false); // on the window thread: an exception here would close the dock
+        Assert.False(levels.Running);
+    }
+
     // ---- Settings -----------------------------------------------------------------------------
 
     [Fact]
@@ -378,6 +405,42 @@ public sealed class VisualizerTests
         }
         finally
         {
+            island.Close();
+            LiveActivities.Shared.Turn(false);
+            app.FeaturePreferences.Save(before);
+            Dispatcher.CurrentDispatcher.InvokeShutdown();
+        }
+    });
+
+    [Fact]
+    public void StandbyOverTheIslandEndsTheCapture() => Sta.Run(() =>
+    {
+        var app = TestApplication.Ensure();
+        var before = app.FeaturePreferences.Current;
+        var open = typeof(StandbyWindow).GetField("_open", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var made = new List<Fake>();
+        var island = new IslandWindow { SoundSource = () => { var fake = new Fake(); lock (made) made.Add(fake); return fake; } };
+        try
+        {
+            var bars = (VisualizerBars)typeof(IslandWindow).GetField("_bars", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(island)!;
+            Assert.Null(app.FeaturePreferences.Save(before with { Visualizer = new(true) }));
+            typeof(IslandWindow).GetMethod("ShowPlaying", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(island, ["Song", true]);
+            if (!AnimationPolicy.Allowed) return; // a PC without animations never listens
+            Assert.True(SpinWait.SpinUntil(() => { lock (made) return made.Count == 1; }, 5000));
+
+            // Only the fact that it is open matters: no Standby window is made or shown.
+            open.SetValue(null, RuntimeHelpers.GetUninitializedObject(typeof(StandbyWindow)));
+            island.Visualize(); // the island's one-second tick
+            Assert.Equal(Visibility.Collapsed, bars.Visibility);
+            Assert.True(made[0].Gone.Wait(5000));
+
+            open.SetValue(null, null);
+            island.Visualize();
+            Assert.Equal(Visibility.Visible, bars.Visibility);
+        }
+        finally
+        {
+            open.SetValue(null, null);
             island.Close();
             LiveActivities.Shared.Turn(false);
             app.FeaturePreferences.Save(before);

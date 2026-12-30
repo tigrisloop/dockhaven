@@ -42,7 +42,8 @@ internal sealed class LoopbackLevels(Func<ILevelSource?> open, Action<float[]> s
         var stop = _stop = new ManualResetEvent(false);
         new Thread(() =>
         {
-            try { using (stop) Listen(open, show, wait => stop.WaitOne(wait)); }
+            // The event is not disposed here: after a failure Run(false) still sets it.
+            try { Listen(open, show, wait => stop.WaitOne(wait)); }
             catch (Exception ex) { AppLog.Write("Music visualizer: " + ex.Message); } // the bars stay flat; the dock goes on
         }) { IsBackground = true, Name = "Music visualizer" }.Start();
     }

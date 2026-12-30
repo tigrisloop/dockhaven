@@ -13,8 +13,8 @@ FFT. Each reading turns the energy per band into 0..1 (about 48 dB) and lets a b
 packets stop (loopback sends none in silence).
 
 **Invariants.**
-- The capture itself ends, not only the drawing: switch off, island hidden or under a full-screen app, player not playing, session locked,
-  display off or dimmed, Windows animations off, Dockhaven's animation switch off, battery saver. Dimming, the animation settings and the
+- The capture itself ends, not only the drawing: switch off, island hidden, under a full-screen app or under Standby, player not playing, session locked,
+  display off or dimmed, Windows animations off, Dockhaven's animation switch off, battery saver. Standby, dimming, the animation settings and the
   battery saver are noticed by the island's one-second tick.
 - The thread exists only while it listens. Open, read and close happen on it.
 - At most 15 readings and drawings a second (`AnimationPolicy.LoopFrameRate`); unchanged levels are not drawn.
