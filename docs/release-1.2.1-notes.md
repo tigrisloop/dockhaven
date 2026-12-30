@@ -69,7 +69,7 @@ Still open from earlier releases and touching 1.2.1:
 
 **Wave 3 (search, typing, mouse, Mars):** features 1, 2, 3, 4, 6, 11, 12, 16 and 28 are merged, each reviewed by another agent, the riskiest twice. The suite has 3954 tests and passes. The full check of the running app passes with the same two parts skipped. It found one older fault on the way: the full dock took the keyboard focus whenever it appeared (at sign-in, after an update); now it does not. In one of the runs the dock came back 51 pixels to the side after it was minimized; this did not come again. Most likely the dock had lost an icon in that second, and the check now asks again when the size changed. Speed: inside the limits, docs/perf-1.2.1.md.
 
-**Wave 4 (windows, shelves, capture):** features 7, 23, 24, 26, 27, 29, 30, 50 and 51 are merged, each reviewed by an agent of the other company, the riskiest twice. The suite has 4739 tests after the last of them and passes.
+**Wave 4 (windows, shelves, capture):** features 7, 23, 24, 26, 27, 29, 30, 50 and 51 are merged, each reviewed by an agent of the other company, the riskiest twice. The suite has 4917 tests after all review fixes and passes.
 
 **Whole release:** three reviews by Codex, cut by area, with security and privacy in each: 32 points, 3 of them serious (a stalling program could hold up the dock while its opacity was changed; a window put aside could lose its safety entry too early; a damaged backup could replace good settings with a file the dock cannot load). What was done with each point is in `docs/security-review-1.2.1.md` and the two files beside it. The reviews found no proven cause for "the dock closes by itself"; one way in which a broken AI answer could end it is closed.
 
