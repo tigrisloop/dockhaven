@@ -23,7 +23,7 @@ Page: [installer.md](installer.md) (the one setup: build, light/dark wizard, lan
 Page: [updater.md](updater.md) (how updates are found, checked and installed).
 Page: [quick-search-and-settings-catalog.md](quick-search-and-settings-catalog.md) (Quick Search sources, ranking, the settings catalog).
 Page: [stage-voice-and-layout.md](stage-voice-and-layout.md) (stage mode, voice control, the layout kit).
-Page: [plugins-and-workspaces.md](plugins-and-workspaces.md) (plugins and saved workspaces).
+Page: [workspaces.md](workspaces.md) (saved workspaces).
 Page: [global-menu-spike.md](global-menu-spike.md) (what was tried for a global menu bar).
 Page: [elevated-tool.md](elevated-tool.md) (the one way to start reg, schtasks or pnputil as administrator).
 Page: [ui-watchdog.md](ui-watchdog.md) (how a hang of the window thread is noted).

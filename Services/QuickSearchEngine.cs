@@ -170,7 +170,7 @@ internal sealed class WebSource(IReadOnlyList<WebKeyword> keywords) : IQuickSour
     }
 }
 
-/// <summary>Windows pages and tools, commands, workspaces, plugins and Dockhaven's own pages: the best three.</summary>
+/// <summary>Windows pages and tools, commands, workspaces and Dockhaven's own pages: the best three.</summary>
 internal sealed class ActionSource(Func<IReadOnlyDictionary<string, double>>? scores = null) : IQuickSource
 {
     public IReadOnlyList<QuickResult> Find(string query, CancellationToken cancel) =>

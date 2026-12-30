@@ -65,6 +65,9 @@
 - A backup with a value Dockhaven cannot read is refused as a whole. It could leave the dock with default settings before.
 - Online calendars: changing the address removes the old events at once, a cancelled date is also recognised when the calendar leaves out its start time, and very large answers are refused.
 
+### Removed
+- Plugins: the settings row, their Quick Search entries and the plugin guide. Saved workspaces stay. Plugin files you added are left where they are.
+
 ## 1.2.0 (2026-12-17)
 
 ### Added

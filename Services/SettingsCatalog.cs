@@ -3,7 +3,7 @@ using System.IO;
 
 namespace Dockhaven.Services;
 
-internal enum SettingsKind { WindowsSettings, ControlPanel, Tool, Command, Workspace, Plugin, Dockhaven }
+internal enum SettingsKind { WindowsSettings, ControlPanel, Tool, Command, Workspace, Dockhaven }
 
 /// <summary>One Windows Settings page, Control Panel item or administrative tool. The display name is the UiText key "SetItem_" + Id.</summary>
 internal sealed record SettingsItem(string Id, SettingsKind Kind, string File, string Icon, string Aliases, int MinBuild = 0)
@@ -142,7 +142,6 @@ internal static class SettingsCatalog
         SettingsKind.ControlPanel => UiText.Get("StartControlPanel"),
         SettingsKind.Command => UiText.Get("SysCmdKind"),
         SettingsKind.Workspace => UiText.Get("Workspaces"),
-        SettingsKind.Plugin => UiText.Get("PluginKind"),
         SettingsKind.Dockhaven => UiText.Get("SettingsKindDockhaven"),
         _ => UiText.Get("SettingsKindTool")
     };

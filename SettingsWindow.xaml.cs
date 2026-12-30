@@ -184,7 +184,6 @@ public partial class SettingsWindow : Window
         ShowWallpaperName(settings.LiveWallpaperPath);
         ShowDesktopWallpaper(settings);
         ShowWorkspaces(settings);
-        ShowPlugins(settings);
         ShowHotCorners();
         ShowLowBattery();
         ShowProfiles();

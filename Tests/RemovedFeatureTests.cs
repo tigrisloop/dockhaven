@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.IO.Compression;
 using Dockhaven.Models;
 using Dockhaven.Services;
@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Dockhaven.Tests;
 
-/// <summary>1.2.0 removed the Files app, the Azkar and verse widget and the Plugins widget. Settings written before still load.</summary>
+/// <summary>Features that were removed (the Files app, the Azkar and verse widget, plugins). Settings written before still load.</summary>
 public class RemovedFeatureTests
 {
     [Fact]
@@ -37,8 +37,9 @@ public class RemovedFeatureTests
             Assert.DoesNotContain("plugins", work.VisibleWidgets);
             // "files" meant the Files app; the same saved value now opens File Explorer.
             Assert.Equal(FolderStacks.Explorer, FolderStacks.For(settings.FolderStacks, @"C:\Stuff")!.Mode);
-            // Plugins themselves stay: their Quick Search rows do not need the tile.
-            Assert.Single(settings.EnabledPlugins!);
+            // Plugin support is gone: its approvals are not written back.
+            Assert.Null(new DockSettingsStore(path).Save(settings));
+            Assert.DoesNotContain("EnabledPlugins", File.ReadAllText(path));
         }
         finally { File.Delete(path); }
     }
