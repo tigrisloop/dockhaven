@@ -1,0 +1,42 @@
+{
+  "LiveActivitiesClaudeSetting": {
+    "tr": "Adada Claude Code etkinliği",
+    "en": "Claude Code activity in the island",
+    "ar": "نشاط Claude Code في الجزيرة"
+  },
+  "LiveActivitiesClaudeSettingHelp": {
+    "tr": "Claude Code çalışırken proje adı ve o anki adım bir kartta görünür. Yalnızca bu bilgisayardaki oturum kayıtları okunur.",
+    "en": "While Claude Code is working, a card shows the project and the current step. Only the session logs on this PC are read.",
+    "ar": "أثناء عمل Claude Code تعرض بطاقة اسم المشروع والخطوة الحالية. تُقرأ سجلات الجلسات على هذا الكمبيوتر فقط."
+  },
+  "LiveActivitiesDownloadsSetting": {
+    "tr": "Adada indirmeler",
+    "en": "Downloads in the island",
+    "ar": "التنزيلات في الجزيرة"
+  },
+  "LiveActivitiesDownloadsSettingHelp": {
+    "tr": "İndirilenler klasöründe büyüyen, tamamlanmamış bir dosyanın adı ve o ana kadarki boyutu görünür. Toplam boyut bilinmez.",
+    "en": "Shows the name and the size so far of an unfinished file that is growing in the Downloads folder. The full size is not known.",
+    "ar": "يعرض اسم ملف غير مكتمل يزداد حجمه في مجلد التنزيلات وحجمه حتى الآن. الحجم الكامل غير معروف."
+  },
+  "LiveActivitiesClaude": {
+    "tr": "Claude Code · {0}",
+    "en": "Claude Code · {0}",
+    "ar": "Claude Code · {0}"
+  },
+  "LiveActivitiesDownload": {
+    "tr": "{0} indiriliyor",
+    "en": "Downloading {0}",
+    "ar": "جارٍ تنزيل {0}"
+  },
+  "LiveActivitiesCopying": {
+    "tr": "{0} klasörüne kopyalanıyor",
+    "en": "Copying to {0}",
+    "ar": "جارٍ النسخ إلى {0}"
+  },
+  "LiveActivitiesMoving": {
+    "tr": "{0} klasörüne taşınıyor",
+    "en": "Moving to {0}",
+    "ar": "جارٍ النقل إلى {0}"
+  }
+}
