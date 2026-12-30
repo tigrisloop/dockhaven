@@ -43,7 +43,7 @@ internal sealed class VerifiedGitHubUpdates(string repository, VerifiedGitHubDow
     {
         if (!ValidPackageName(asset.FileName)) throw new InvalidDataException("Invalid update package filename.");
         var path = Path.Combine(packages, asset.FileName);
-        if (!InnoMigration.HasNoRedirects(path)) throw new InvalidDataException("Redirected update package path.");
+        if (!AppInstallation.HasNoRedirects(path)) throw new InvalidDataException("Redirected update package path.");
         if (!File.Exists(path)) return;
         bool verified;
         using (var file = File.OpenRead(path))

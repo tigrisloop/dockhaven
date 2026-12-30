@@ -8,7 +8,7 @@ Goal: `winget install tigrisloop.Dockhaven` (issue #10). The current manifests (
 | `tigrisloop.Dockhaven.installer.yaml` | Velopack installer (`InstallerType: exe`), per user, x64, Windows 10 build 19041 or later, silent switch `--silent`, the SHA-256 of the release file and the product code `tigrisloop.Dockhaven` |
 | `tigrisloop.Dockhaven.locale.en-US.yaml` | name, publisher (Abbas Abdulkareem), MIT licence, description, tags, links |
 
-The installer is `tigrisloop.Dockhaven-win-Setup.exe` from the v1.2.x release, not `Dockhaven-Setup-<version>.exe`, which is the Inno bridge for older updaters during the transition. For 1.2.0 the SHA-256 (`CD3CDC6C69B41F73A527CCBDA6A9AC3A64129DE7A9FBC68C2340776E1F94E9EE`) is the digest GitHub's release API reports; on 2026-12-23 the downloaded file matched it and the 1.2.0 manifests passed `winget validate`.
+The installer is `tigrisloop.Dockhaven-win-Setup.exe` from the v1.2.x release. For 1.2.0 the SHA-256 (`CD3CDC6C69B41F73A527CCBDA6A9AC3A64129DE7A9FBC68C2340776E1F94E9EE`) is the digest GitHub's release API reports; on 2026-12-23 the downloaded file matched it and the 1.2.0 manifests passed `winget validate`.
 
 The 1.2.1 installer hash is not known until the 1.2.1 release is published. Its `InstallerSha256` holds the placeholder `REPLACE_WITH_PUBLISHED_GITHUB_SHA256`, so the manifest does not validate yet (see "A new version").
 
@@ -45,6 +45,6 @@ The checksum exists only after the release is published. Until then the new mani
 
 ## Open before the first submission: updating from 1.1.x
 
-Versions 1.1.x were installed with Inno Setup, 1.2.0 and later with Velopack, in another folder and under another uninstall entry. When winget updates such a PC, `UpgradeBehavior: install` puts the new copy beside the old one and leaves the old one, with its sign-in entry, in place. Dockhaven's own updater removes the old copy; winget does not go through it.
+Versions 1.1.x were installed with Inno Setup, 1.2.0 and later with Velopack, in another folder and under another uninstall entry. When winget updates such a PC, `UpgradeBehavior: install` puts the new copy beside the old one and leaves the old one, with its sign-in entry, in place. Since 1.2.1 there is no in-app move from 1.1.x either.
 
 Try the update from 1.1.8 or 1.1.9 in a disposable Windows profile before submitting. If both copies stay, `UpgradeBehavior: uninstallPrevious` in the 1.2.0 manifest is the likely answer (the Inno uninstaller keeps the settings); check then whether start at sign-in has to be chosen again. Do not carry that value over to 1.2.1 without a test: it would also uninstall a Velopack copy first.

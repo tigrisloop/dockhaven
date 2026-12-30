@@ -165,11 +165,8 @@ public partial class App : Application
         _smokeReport = e.Args is ["--check", var output] ? output : null;
         if (!Smoke)
         {
-            var migrating = AppInstallation.IsInstalled && e.Args is ["--restart", InnoMigration.RestartSwitch, var attemptId] &&
-                Guid.TryParseExact(attemptId, "N", out var attempt) &&
-                EventWaitHandle.TryOpenExisting(InnoMigration.ReadyEvent(attempt), out var ready) && SignalMigrationReady(ready);
             var created = false;
-            for (var retry = 0; retry < (migrating ? 150 : e.Args.Contains("--restart") ? 30 : 1); retry++)
+            for (var retry = 0; retry < (e.Args.Contains("--restart") ? 30 : 1); retry++)
             {
                 _instance?.Dispose();
                 _instance = new Mutex(false, @"Local\Dockhaven", out created);
@@ -220,7 +217,7 @@ public partial class App : Application
                 args.Handled = true;
             };
             // Before anything saves settings: saved settings are how a returning user is recognised.
-            CompleteFirstInstall(e.Args.Contains(InnoMigration.RestartSwitch));
+            CompleteFirstInstall();
             if (_exiting) return; // closed while the question was open
         }
         else Prefs.Screen = "all";
@@ -293,16 +290,9 @@ public partial class App : Application
         else if (e.Args.Contains("--settings")) _ = Dispatcher.InvokeAsync(async () => { await Task.Delay(3500); if (FeatureDock is { } dock) dock.OpenFeatureSettings(); else ShowSettings(); }); // open Settings at start
         if (!Smoke)
         {
-            if (AppInstallation.IsInstalled && File.Exists(InnoMigration.PendingCleanup))
-                _ = Dispatcher.InvokeAsync(FinishInnoMigrationAsync, DispatcherPriority.ApplicationIdle);
         }
         _cardErrors.Started = true;
         if (!Smoke) Services.UiWatchdog.Start(Dispatcher); // last: the start itself is not watched
-    }
-
-    private static bool SignalMigrationReady(EventWaitHandle ready)
-    {
-        using (ready) return ready.Set();
     }
 
     /// <summary>Runs <paramref name="action"/> 10 seconds after start (at once in the self-test, which has no waiting time to spare).</summary>
