@@ -53,11 +53,6 @@ public class ShortcutTableTests
         Assert.Equal(ids.Order(), ShortcutActions.All.Select(a => a.Id).Order());
     }
 
-    /// <summary>The hot corners run the same table, by the ids they have always stored.</summary>
-    [Fact]
-    public void EveryHotCornerActionIsARow() =>
-        Assert.All(HotCornerSettings.Actions.Where(a => a != "none"), id => Assert.NotNull(ShortcutActions.ById(id)));
-
     [Fact]
     public void AnOwnShortcutIsCheckedBeforeABuiltInOne()
     {

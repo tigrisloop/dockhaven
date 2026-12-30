@@ -1,0 +1,12 @@
+HotCorners
+HotCornersHelp
+HotCornersOn
+HotCornersDelay
+HotCornersDisplay
+HotCornerTopLeft
+HotCornerTopRight
+HotCornerBottomLeft
+HotCornerBottomRight
+HotAction_none
+HotAction_launcher
+SetPage_QuickNote

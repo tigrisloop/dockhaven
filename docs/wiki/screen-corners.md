@@ -8,8 +8,7 @@ to 100 in WPF units, scaled by that display's DPI.
 Settings is in the full dock's Settings window only, as for every feature place.
 
 **Invariants.**
-- Click-through, never focused, no taskbar button, not in Alt+Tab, left out of screen captures (`WDA_EXCLUDEFROMCAPTURE`). Hot corners read
-  the pointer's position, not a window's mouse events.
+- Click-through, never focused, no taskbar button, not in Alt+Tab, left out of screen captures (`WDA_EXCLUDEFROMCAPTURE`).
 - They stand on the whole display, not on the work area.
 - Off: no window, no timer, no listener.
 - On: one timer of one second. It asks `FullScreen.AppInFront` (a question; Windows has no event for every kind of full-screen app), hides

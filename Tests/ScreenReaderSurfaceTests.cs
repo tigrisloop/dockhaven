@@ -95,7 +95,6 @@ public class ScreenReaderSurfaceTests
             {
                 ["Mars box"] = box,
                 ["Mars chat"] = chat,
-                ["Quick Note tile"] = QuickNoteCorner.Tile(Corner.TopLeft, animate: false, () => { }),
                 ["Project menu"] = ControlCenter.DisplayMenu(DisplayMode.Mode.Extend, 2, _ => { }),
                 ["Keep the display mode"] = (DependencyObject)countdown.Content,
                 // Two files and a caller's button, so that every button of the window is there.

@@ -13,7 +13,6 @@ public partial class App
     private MainWindow? _featureDock;
     private SunTheme? _sunTheme;
     private WallpaperAccentWatcher? _accentWatcher;
-    private HotCornerHost? _hotCorners;
     private MusicTintWatcher? _musicTint;
     private CornerWindows? _corners;
     private QuickLookHost? _quickLook;
@@ -125,7 +124,6 @@ public partial class App
         ThemeManager.Apply(AutoTheme.Effective(features.Current), features.Current.SurfaceOpacity, features.Current.Style);
         _sunTheme ??= new SunTheme(features, () => Prefs.PrayerLocation);
         _accentWatcher ??= new WallpaperAccentWatcher(features);
-        _hotCorners ??= new HotCornerHost(features);
         _musicTint ??= new MusicTintWatcher(features);
         _lowBattery ??= new LowBatteryWatcher(features);
         DockProfiles ??= new DockProfileHost(features);

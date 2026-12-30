@@ -185,7 +185,6 @@ public partial class SettingsWindow : Window
         ShowDesktopWallpaper(settings);
         ShowWorkspaces(settings);
         ShowPlugins(settings);
-        ShowHotCorners();
         ShowLowBattery();
         ShowProfiles();
         ShowMcp();

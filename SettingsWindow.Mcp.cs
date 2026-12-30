@@ -15,7 +15,7 @@ public partial class SettingsWindow
 
     private void ShowMcp()
     {
-        _fillingHotCorners = true;
+        _fillingPanels = true;
         McpPanel.Children.Clear();
         var now = McpNow;
         var on = new CheckBox { Content = UiText.Get("McpOn"), IsChecked = now.Enabled, Margin = new Thickness(0, 8, 0, 4) };
@@ -32,7 +32,7 @@ public partial class SettingsWindow
             var name = tool.Name;
             box.SelectionChanged += (_, _) =>
             {
-                if (_fillingHotCorners || box.SelectedIndex < 0) return;
+                if (_fillingPanels || box.SelectedIndex < 0) return;
                 var tools = (McpNow.Tools ?? new Dictionary<string, string>()).ToDictionary(p => p.Key, p => p.Value);
                 tools[name] = states[box.SelectedIndex];
                 SaveMcp(McpNow with { Tools = tools });
@@ -44,7 +44,7 @@ public partial class SettingsWindow
         var code = "claude mcp add dockhaven -- " + (exe.Contains(' ') ? "\"" + exe + "\"" : exe) + " --mcp";
         McpPanel.Children.Add(CopyButton(UiText.Get("McpCopyDesktop"), desktop));
         McpPanel.Children.Add(CopyButton(UiText.Get("McpCopyCode"), code));
-        _fillingHotCorners = false;
+        _fillingPanels = false;
     }
 
     private static Button CopyButton(string text, string payload)

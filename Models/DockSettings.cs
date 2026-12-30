@@ -168,8 +168,6 @@ public sealed record DockSettings(
     bool CloseAnimation = false,
     // Looks imported from theme files (colours only; checked again every time the settings load). Null: none.
     IReadOnlyList<Dockhaven.Services.ThemeFile>? CustomThemes = null,
-    // Hot corners: hold the pointer in a screen corner to run an action. Off by default. Null: off.
-    HotCornerSettings? HotCorners = null,
     // The accent follows the album art while music plays. Off by default; the wallpaper accent or the normal accent comes back when it stops.
     bool MusicTint = false,
     // Quick Search shows a strip with the weather, the music playing and the next prayer while the box is empty. Off by default.
@@ -232,7 +230,6 @@ public sealed record DockSettings(
     FocusGuardSettings? FocusGuard = null,
     SettingsSyncSettings? SettingsSync = null,
     WhatsNewSettings? WhatsNew = null,
-    QuickNoteSettings? QuickNote = null,
     ThemeGallerySettings? ThemeGallery = null)
 {
     /// <summary>Animations as they really run: off while the battery saver is active or Windows' own "Animation effects" is off.</summary>

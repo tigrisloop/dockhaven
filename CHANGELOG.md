@@ -10,7 +10,6 @@
 - Rounded screen corners on every display (Settings, off by default). They let clicks through, are left out of screenshots and step aside for full-screen apps.
 - Attention bounce: when an app flashes its taskbar button, its dock icon bounces once and keeps its dot until you look (Settings, off by default).
 - Public holidays on both calendars: choose a country in Settings and its days get a ring and their name. Off by default; only the country and the year are sent, to Nager.Date.
-- Quick Note corner: a new hot corner action lifts a small note tile; a click opens a new desktop note near that corner.
 - Battery health in the battery card: wear, charge cycles, capacity now and when new, the last months, and where the maker's charge limit is.
 - Project button in Control Center: PC screen only, duplicate, extend or second screen only. The new setup goes back by itself after 15 seconds unless you keep it, also when Dockhaven closes or crashes meanwhile.
 - Quick Search is a smart calculator: units, currencies (one table of rates a day, with the Iraqi dinar), the time in other cities, days between dates and percentages. A comma before three digits separates thousands, any other comma is a decimal point.
@@ -64,6 +63,9 @@
 - Dockhaven notes in its own log when its window thread hangs for a second and what it was doing, and the problem report draft names the last one. Nothing private is in it.
 - A backup with a value Dockhaven cannot read is refused as a whole. It could leave the dock with default settings before.
 - Online calendars: changing the address removes the old events at once, a cancelled date is also recognised when the calendar leaves out its start time, and very large answers are refused.
+
+### Removed
+- Hot corners (holding the pointer in a screen corner to run an action). The actions stay: record a shortcut for them in Settings, Keyboard, or put one on a mouse button (Settings, Mouse tools). Quick Note opens that way too.
 
 ## 1.2.0 (2026-12-17)
 

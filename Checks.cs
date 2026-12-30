@@ -52,12 +52,6 @@ internal static partial class Checks
             log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
             return;
         }
-        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "hotcorners")
-        {
-            await CheckHotCorners(app, log);
-            log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
-            return;
-        }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "switcher")
         {
             CheckAltTabRules(log);

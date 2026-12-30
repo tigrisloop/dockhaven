@@ -13,6 +13,9 @@ public class SettingsMigrationTests
     private static string Scratch() => Directory.CreateDirectory(
         Path.Combine(DataFolder.Root, "migration-" + Guid.NewGuid().ToString("N"))).FullName;
 
+    /// <summary>Settings of removed features: an old file may hold them, a saved one does not.</summary>
+    private static readonly string[] Removed = ["HotCorners", "QuickNote"];
+
     [Theory]
     [InlineData("defaults")]
     [InlineData("enabled")]
@@ -26,6 +29,7 @@ public class SettingsMigrationTests
         File.Copy(Path.Combine(source, "feature-settings.json"), features);
 
         LoadAndSave(preferences, features);
+        Assert.All(Removed, key => Assert.False(Read(features).AsObject().ContainsKey(key), key + " is still saved"));
         foreach (var name in new[] { "settings.json", "feature-settings.json" })
             AssertRetained(Read(Path.Combine(source, name)), Read(Path.Combine(directory, name)), name);
 
@@ -126,6 +130,7 @@ public class SettingsMigrationTests
             var target = Assert.IsType<JsonObject>(actual);
             foreach (var (key, value) in fields)
             {
+                if (Removed.Contains(key)) continue;
                 Assert.True(target.TryGetPropertyValue(key, out var saved), $"Missing {path}.{key}");
                 AssertRetained(value, saved, $"{path}.{key}");
             }
