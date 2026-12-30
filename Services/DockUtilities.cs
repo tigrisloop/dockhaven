@@ -7,6 +7,7 @@ internal static class DockUtilities
 {
     internal static void AddTo(ItemCollection items, App app, Window owner)
     {
+        Add(UiText.Get("StorageTitle"), StorageWindow.Open);
         Add(app.T("Monitor brightness", "سطوع الشاشات"), () => ShowBrightness(app, owner));
         Add(app.T("App audio outputs", "أجهزة إخراج التطبيقات"), () => Dockhaven.Widgets.Ui.Open("ms-settings:apps-volume"));
         Add(UiText.Get("SetPage_AppUpdates"), AppUpdatesWindow.Open);

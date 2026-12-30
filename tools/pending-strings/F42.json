@@ -1,0 +1,222 @@
+{
+  "StorageTitle": {
+    "tr": "Depolama",
+    "en": "Storage",
+    "ar": "التخزين"
+  },
+  "StorageScan": {
+    "tr": "Tara",
+    "en": "Scan",
+    "ar": "فحص"
+  },
+  "StorageStop": {
+    "tr": "Durdur",
+    "en": "Stop",
+    "ar": "إيقاف"
+  },
+  "StorageStart": {
+    "tr": "Dosyalarınıza bakmak için Tara'ya basın. Onayınız olmadan hiçbir şey silinmez.",
+    "en": "Press Scan to look at your files. Nothing is deleted without your confirmation.",
+    "ar": "اضغط «فحص» للاطلاع على ملفاتك. لا يُحذف أي شيء دون تأكيدك."
+  },
+  "StorageScanning": {
+    "tr": "Taranıyor… bakılan dosya: {0}",
+    "en": "Scanning… files looked at: {0}",
+    "ar": "جارٍ الفحص… الملفات التي تمت معاينتها: {0}"
+  },
+  "StorageDone": {
+    "tr": "Tarama bitti.",
+    "en": "Scan finished.",
+    "ar": "انتهى الفحص."
+  },
+  "StorageStopped": {
+    "tr": "Tarama durduruldu.",
+    "en": "Scan stopped.",
+    "ar": "أُوقف الفحص."
+  },
+  "StorageFailed": {
+    "tr": "Tarama tamamlanamadı.",
+    "en": "The scan could not finish.",
+    "ar": "تعذّر إكمال الفحص."
+  },
+  "StorageNoAccess": {
+    "tr": "Erişilemeyen ve sayılmayan klasör: {0}",
+    "en": "Folders without access, not counted: {0}",
+    "ar": "مجلدات تعذّر الوصول إليها ولم تُحسب: {0}"
+  },
+  "StorageCloud": {
+    "tr": "Yalnızca bulutta duran, sayılmayan ve indirilmeyen öğe: {0}",
+    "en": "Items kept only in the cloud, not counted or downloaded: {0}",
+    "ar": "عناصر محفوظة في السحابة فقط، لم تُحسب ولم تُنزَّل: {0}"
+  },
+  "StorageFolders": {
+    "tr": "En büyük klasörler",
+    "en": "Largest folders",
+    "ar": "أكبر المجلدات"
+  },
+  "StorageDownloads": {
+    "tr": "Eski indirilenler",
+    "en": "Old downloads",
+    "ar": "تنزيلات قديمة"
+  },
+  "StorageTemp": {
+    "tr": "Geçici dosyalar",
+    "en": "Temporary files",
+    "ar": "ملفات مؤقتة"
+  },
+  "StorageBin": {
+    "tr": "Geri Dönüşüm Kutusu",
+    "en": "Recycle Bin",
+    "ar": "سلة المحذوفات"
+  },
+  "StorageChoose": {
+    "tr": "Klasör seç…",
+    "en": "Choose folder…",
+    "ar": "اختيار مجلد…"
+  },
+  "StorageBack": {
+    "tr": "Geri",
+    "en": "Back",
+    "ar": "رجوع"
+  },
+  "StorageLookInside": {
+    "tr": "İçine bak",
+    "en": "Look inside",
+    "ar": "عرض المحتوى"
+  },
+  "StorageOpen": {
+    "tr": "Dosya Gezgini'nde aç",
+    "en": "Open in File Explorer",
+    "ar": "فتح في مستكشف الملفات"
+  },
+  "StorageTotal": {
+    "tr": "Toplam: {0}",
+    "en": "Total: {0}",
+    "ar": "الإجمالي: {0}"
+  },
+  "StorageLoose": {
+    "tr": "Doğrudan bu klasördeki dosyalar: {0}",
+    "en": "Files directly in this folder: {0}",
+    "ar": "الملفات الموجودة مباشرة في هذا المجلد: {0}"
+  },
+  "StorageSizesNote": {
+    "tr": "Birden çok sabit bağlantısı olan bir dosya her adı için bir kez sayılır.",
+    "en": "A file with several hard links is counted once under each name.",
+    "ar": "يُحسب الملف ذو الروابط الثابتة المتعددة مرة تحت كل اسم."
+  },
+  "StorageDownloadsHint": {
+    "tr": "İndirilenler klasöründe 90 gündür değişmeyen dosyalar. Silmeden önce bakın: bazıları tek kopya olabilir.",
+    "en": "Files in Downloads not changed for 90 days. Check them before you delete: some may be the only copy.",
+    "ar": "ملفات في «التنزيلات» لم تتغير منذ 90 يومًا. راجعها قبل الحذف: قد يكون بعضها النسخة الوحيدة."
+  },
+  "StorageTempHint": {
+    "tr": "Geçici klasörünüzde bir günden eski dosyalar. Çoğunlukla güvenle kaldırılabilir; kullanımdaki dosyalara dokunulmaz.",
+    "en": "Files in your temporary folder older than a day. Usually safe to remove; files in use are left alone.",
+    "ar": "ملفات في مجلدك المؤقت أقدم من يوم. إزالتها آمنة غالبًا؛ وتُترك الملفات قيد الاستخدام."
+  },
+  "StorageBinHint": {
+    "tr": "Geri Dönüşüm Kutusu'nu boşaltmak bu alanı açar. Geri alınamaz.",
+    "en": "Emptying the Recycle Bin frees this space. It cannot be undone.",
+    "ar": "إفراغ سلة المحذوفات يحرر هذه المساحة، ولا يمكن التراجع عنه."
+  },
+  "StorageShowing": {
+    "tr": "{1} dosyanın en büyük {0} tanesi gösteriliyor (toplam {2}).",
+    "en": "Showing the largest {0} of {1} files ({2} in all).",
+    "ar": "تُعرض أكبر {0} من أصل {1} ملف (الإجمالي {2})."
+  },
+  "StorageFound": {
+    "tr": "Dosya: {0} ({1})",
+    "en": "Files: {0} ({1})",
+    "ar": "الملفات: {0} ({1})"
+  },
+  "StorageNothing": {
+    "tr": "Bir şey bulunamadı.",
+    "en": "Nothing found.",
+    "ar": "لم يُعثر على شيء."
+  },
+  "StorageTooBroad": {
+    "tr": "Bu klasör bilgisayarın çok büyük bir bölümünü kapsadığı için buradan temizlenemez.",
+    "en": "This folder holds too much of the computer to be cleaned from here.",
+    "ar": "يضم هذا المجلد جزءًا كبيرًا من الحاسوب، لذا لا يمكن تنظيفه من هنا."
+  },
+  "StorageTickAll": {
+    "tr": "Tümünü işaretle",
+    "en": "Tick all",
+    "ar": "تحديد الكل"
+  },
+  "StorageTickNone": {
+    "tr": "İşaretleri kaldır",
+    "en": "Tick none",
+    "ar": "إلغاء التحديد"
+  },
+  "StorageRecycle": {
+    "tr": "Geri Dönüşüm Kutusu'na taşı",
+    "en": "Move to Recycle Bin",
+    "ar": "نقل إلى سلة المحذوفات"
+  },
+  "StorageRecycleAsk": {
+    "tr": "İşaretli dosyalar Geri Dönüşüm Kutusu'na taşınsın mı? Dosya: {0} ({1}). Windows çok büyük öğeleri kendi uyarısından sonra kalıcı olarak silebilir.",
+    "en": "Move the ticked files to the Recycle Bin? Files: {0} ({1}). Windows may delete very large items for good after its own warning.",
+    "ar": "هل تريد نقل الملفات المحددة إلى سلة المحذوفات؟ الملفات: {0} ({1}). قد يحذف Windows العناصر الكبيرة جدًا نهائيًا بعد تحذير خاص به."
+  },
+  "StorageMoved": {
+    "tr": "Geri Dönüşüm Kutusu'na taşınan: {0} ({1}). Alan, kutu boşaltılınca açılır.",
+    "en": "Moved to the Recycle Bin: {0} ({1}). The space is freed when the bin is emptied.",
+    "ar": "نُقل إلى سلة المحذوفات: {0} ({1}). تتحرر المساحة عند إفراغ السلة."
+  },
+  "StorageLeftInUse": {
+    "tr": "Kullanımda olduğu için bırakılan: {0}",
+    "en": "Left alone, in use: {0}",
+    "ar": "تُركت لأنها قيد الاستخدام: {0}"
+  },
+  "StorageLeftChanged": {
+    "tr": "Taramadan sonra değiştiği veya kaybolduğu için bırakılan: {0}",
+    "en": "Left alone, changed or gone since the scan: {0}",
+    "ar": "تُركت لأنها تغيرت أو اختفت بعد الفحص: {0}"
+  },
+  "StorageLeftNoBin": {
+    "tr": "Geri Dönüşüm Kutusu'na gidemeyen, Dosya Gezgini'nden silin: {0}",
+    "en": "Cannot go to the Recycle Bin, delete them in File Explorer: {0}",
+    "ar": "لا يمكن نقلها إلى سلة المحذوفات، احذفها من مستكشف الملفات: {0}"
+  },
+  "StorageNotMoved": {
+    "tr": "Windows'un taşımadığı: {0}",
+    "en": "Windows did not move: {0}",
+    "ar": "لم ينقلها Windows: {0}"
+  },
+  "StorageBinSize": {
+    "tr": "Öğe: {0} ({1})",
+    "en": "Items: {0} ({1})",
+    "ar": "العناصر: {0} ({1})"
+  },
+  "StorageBinUnknown": {
+    "tr": "Windows, Geri Dönüşüm Kutusu'nun doluluğunu bildirmedi.",
+    "en": "Windows did not say how full the Recycle Bin is.",
+    "ar": "لم يُبلغ Windows عن حجم محتوى سلة المحذوفات."
+  },
+  "StorageEmpty": {
+    "tr": "Geri Dönüşüm Kutusu'nu boşalt",
+    "en": "Empty Recycle Bin",
+    "ar": "إفراغ سلة المحذوفات"
+  },
+  "StorageEmptyAsk": {
+    "tr": "Tüm sürücülerdeki Geri Dönüşüm Kutusu'nun içindekiler kalıcı olarak silinsin mi? Öğe: {0} ({1}). Bu geri alınamaz.",
+    "en": "Delete everything in the Recycle Bin for good, on all drives? Items: {0} ({1}). This cannot be undone.",
+    "ar": "هل تريد حذف كل ما في سلة المحذوفات نهائيًا من جميع محركات الأقراص؟ العناصر: {0} ({1}). لا يمكن التراجع عن ذلك."
+  },
+  "StorageEmptied": {
+    "tr": "Geri Dönüşüm Kutusu boşaltıldı: {0} açıldı.",
+    "en": "Recycle Bin emptied: {0} freed.",
+    "ar": "أُفرغت سلة المحذوفات: تحررت مساحة {0}."
+  },
+  "StorageEmptyFailed": {
+    "tr": "Windows, Geri Dönüşüm Kutusu'nu boşaltamadı.",
+    "en": "Windows could not empty the Recycle Bin.",
+    "ar": "تعذّر على Windows إفراغ سلة المحذوفات."
+  },
+  "StorageRemoved": {
+    "tr": "Kaldırılan: {0} ({1}).",
+    "en": "Removed: {0} ({1}).",
+    "ar": "أُزيل: {0} ({1})."
+  }
+}

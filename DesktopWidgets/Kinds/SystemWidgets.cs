@@ -179,6 +179,8 @@ internal sealed class MetricWidget(Metric metric) : DeskWidget
     {
         if (metric == Metric.Cpu)
             menu.Items.Add(MenuEntry(Desk.L("Görev Yöneticisini aç", "Open Task Manager", "فتح إدارة المهام"), () => Dockhaven.Widgets.Ui.Open("taskmgr.exe")));
+        if (metric == Metric.Disk)
+            menu.Items.Add(MenuEntry(Dockhaven.Services.UiText.Get("StorageTitle"), StorageWindow.Open));
     }
 
     protected override void OnAttach() => SystemHub.Instance.Subscribe(Tick);
