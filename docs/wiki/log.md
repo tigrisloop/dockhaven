@@ -92,3 +92,4 @@
 - 2026-12-30: F52: screen time (feature 52).
 - 2026-12-30: F36: music visualizer (feature 36); capture and band levels in native/src/sound.rs.
 - 2026-12-30: removed plugin support, the MCP server, the Inno bridge with the in-app Inno migration, and unused .NET runtime files from the publish.
+- 2026-12-30: RM2: removed plugin support, the MCP server, the Inno installer bridge and unused .NET files.
