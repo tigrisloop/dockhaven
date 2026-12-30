@@ -56,11 +56,12 @@ function Measure-Run($label, $settingsFile) {
         $cold = ($coldRuns | Measure-Object -Minimum).Minimum
         Start-Sleep -Seconds $WarmupSeconds
         $cores = [Environment]::ProcessorCount
-        $cpu = @(); $gpu = @(); $gpuFailed = 0
+        $cpu = @(); $gpu = @(); $private = @(); $gpuFailed = 0
         $p.Refresh(); $last = $p.TotalProcessorTime; $lastAt = Get-Date
         for ($i = 1; $i -le $SampleSeconds; $i++) {
             Start-Sleep -Seconds 1
             $p.Refresh(); $now = Get-Date
+            $private += $p.PrivateMemorySize64   # swings by 100 MB with graphics memory: one reading says nothing
             $cpu += ($p.TotalProcessorTime - $last).TotalSeconds / ($now - $lastAt).TotalSeconds / $cores * 100
             $last = $p.TotalProcessorTime; $lastAt = $now
             if ($i % 5 -eq 0) {
@@ -74,7 +75,7 @@ function Measure-Run($label, $settingsFile) {
         [ordered]@{
             label = $label
             coldStartMs = $cold
-            privateMB = [math]::Round($p.PrivateMemorySize64 / 1MB, 1)
+            privateMB = [math]::Round(@($private | Sort-Object)[[int][math]::Floor($private.Count / 2)] / 1MB, 1)
             workingSetMB = [math]::Round($p.WorkingSet64 / 1MB, 1)
             cpuAvgPct = [math]::Round(($cpu | Measure-Object -Average).Average, 2)
             cpuPeakPct = [math]::Round(($cpu | Measure-Object -Maximum).Maximum, 2)

@@ -103,3 +103,41 @@ The last 1.2.0 round started unusually slowly in both rows, so something else ra
 
 - Default settings: 1.2.1 is within the limits and no worse than 1.2.0 in memory, processor and handles. Start in the clean round was 0.1 s slower.
 - All features on: 1.2.1 uses more than the limits set on 1.2.0 (about 120 MB of private memory and 60 to 75 GDI objects more than 1.2.0 with everything on; limits 320 MB and 238). "All features" means many more in 1.2.1: every new switch is on, with its windows and listeners. A feature that is off costs nothing. The limits were not raised.
+
+## The "120 MB more" was a measuring error (2026-12-30)
+
+The table above took **one** reading of private memory, on the compressed single-file build. Private memory moves by up
+to 100 MB within seconds, and nearly all of that movement is graphics-driver memory (write-combined pages), in 1.2.0 as
+well. The app's own data stays at 70 to 80 MB and the .NET heap at about 15 MB, with every switch on or off.
+
+Measured again on the folder build that the installer ships, 20 readings a run, three runs each in turns, median:
+
+| Build | Settings | Private memory | GDI objects |
+|---|---|---|---|
+| 1.2.0 | default | 222 MB | 176 |
+| 1.2.1 | default | 222 MB | 171 |
+| 1.2.0 | all features | 240 MB | 180 |
+| 1.2.1 | all features | 231 MB | 225 |
+
+So 1.2.1 holds no more memory than 1.2.0. What the new features do add is window objects. `tools/perf-probe.ps1` now
+reports the median of its 60 one-second readings.
+
+### Screen corners in Rust
+
+The four corner windows of each display are now plain layered windows from `native/` (13 KB DLL). Same method, two runs
+each, lower of the two:
+
+| Settings | Private memory | GDI objects |
+|---|---|---|
+| default | 174 MB | 162 |
+| only screen corners | 173 MB | 164 |
+| all features | 200 MB | 185 |
+
+With the old WPF corner windows, "only screen corners" held 33 GDI objects more than default, and "all features" 225.
+The default row moved by 48 MB between the two sessions with no change to it, so compare rows of one session only.
+
+### Drawing without the graphics card (tried, not shipped)
+
+With `RenderOptions.ProcessRenderMode = SoftwareOnly` the same build held 127 MB with default settings and with all
+features (50 to 70 MB less), with no more idle processor use. Animation smoothness and processor use while things move
+were not measured. It stays as it is unless Abbas wants it as a switch.
