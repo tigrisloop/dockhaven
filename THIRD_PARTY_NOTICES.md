@@ -60,6 +60,10 @@ Inter and Noto Sans Arabic are in `Assets/Fonts` under the SIL Open Font License
 
 `Assets/Audio/azan-sunni.mp3` is a conversion of "Beautiful adhan.ogg" by Adam-synagda from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg), released under CC0 1.0 (public domain dedication).
 
+## Rust core library
+
+`dockhaven_native.dll` (built from `native/`) is linked with Rust's core library: MIT or Apache License 2.0, copyright The Rust Project Developers. It uses no other crate.
+
 ## Libraries (NuGet)
 
 - [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) (live wallpaper): Microsoft software license terms.

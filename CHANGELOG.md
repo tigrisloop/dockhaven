@@ -34,6 +34,7 @@
 - Tiling (Settings, off at first): windows arrange themselves on the displays you choose, in columns, rows, halves of halves or one at a time, with gaps, shortcuts and a pause key (Ctrl+Alt+Shift+P). A window you move by hand stays where you put it, and switching off puts all windows back.
 
 ### Changed
+- The rounded screen corners are drawn by a small native part written in Rust, in place of four full windows per display.
 - Quick Search looks in all its sources at once and never holds up typing; a key pressed early waits for the results. A script or a file on a network in the results opens its folder instead of running. On small screens the list scrolls.
 - One keyboard hook and one mouse hook for the whole app. The hooks for the Windows key and the volume keys are gone while their features are off.
 - Turkish: about 165 texts that still showed English or read oddly are translated properly, and two Arabic ones are corrected. Desktop widgets show more texts in the other languages.

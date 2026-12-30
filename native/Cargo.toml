@@ -1,0 +1,23 @@
+[package]
+name = "dockhaven-native"
+version = "1.2.1"
+edition = "2024"
+license-file = "../LICENSE"
+publish = false
+
+[lib]
+name = "dockhaven_native"
+crate-type = ["cdylib"]
+
+# No crates and no standard library: the few Windows calls are declared by hand, so the DLL stays at a few kilobytes.
+[dependencies]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"   # no unwinding into the .NET caller
+strip = true
+
+[profile.dev]
+panic = "abort"

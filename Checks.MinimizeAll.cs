@@ -27,8 +27,16 @@ internal static partial class Checks
                 var surfaces = app.Windows.OfType<Window>().Where(w => w.IsVisible && MinimizeGuard.IsWatching(w)).ToArray();
                 var dock = full ? typeof(MainWindow) : typeof(DockWindow);
                 if (!surfaces.Any(w => w.GetType() == dock)) throw new InvalidOperationException($"The {dock.Name} is not on screen as a guarded surface.");
-                if (!surfaces.Any(w => w.Title == CornerWindows.WindowTitle) && !FullScreen.AppInFront())
-                    throw new InvalidOperationException("The screen corners are not on screen as guarded surfaces.");
+                // The corners are native windows, not WPF ones: looked up by their class and minimized like the rest.
+                if (!FullScreen.AppInFront())
+                {
+                    var corner = FindCorner(0, 0, CornerWindows.ClassName, null);
+                    if (corner == 0 || !MinimizeNative.IsWindowVisible(corner))
+                        throw new InvalidOperationException("The screen corners are not on screen.");
+                    MinimizeNative.ShowWindow(corner, 7 /* SW_SHOWMINNOACTIVE */);
+                    await Task.Delay(600);
+                    if (MinimizeNative.IsIconic(corner)) throw new InvalidOperationException("A screen corner stayed minimized.");
+                }
                 var checkedNames = new List<string>();
                 foreach (var surface in surfaces)
                 {
@@ -70,4 +78,7 @@ internal static partial class Checks
         [DllImport("user32.dll")] internal static extern bool IsWindowVisible(nint window);
         [DllImport("user32.dll")] internal static extern nint GetForegroundWindow();
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "FindWindowExW", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern nint FindCorner(nint parent, nint after, string className, string? title);
 }

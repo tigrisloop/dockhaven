@@ -49,6 +49,13 @@
     <PackageReference Include="System.Management" Version="11.0.1" />
     <PackageReference Include="QRCoder" Version="1.9.0" />
   </ItemGroup>
+  <!-- The Rust part (native/). Built first, then carried next to the program, into the tests and into the single file. -->
+  <Target Name="BuildNative" BeforeTargets="AssignTargetPaths" Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\tools\build-native.ps1&quot;" />
+  </Target>
+  <ItemGroup>
+    <None Include="native/out/dockhaven_native.dll" Link="dockhaven_native.dll" Visible="false" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
   <Target Name="PublishRecovery" AfterTargets="Publish" Condition="$([MSBuild]::IsOSPlatform('Windows'))">
     <!-- A signed file must name its product and version (docs/CODE_SIGNING.md). -->
     <WriteLinesToFile File="$(IntermediateOutputPath)RecoveryInfo.cs" Overwrite="true" Lines="[assembly: System.Reflection.AssemblyProduct(&quot;$(Product)&quot;)];[assembly: System.Reflection.AssemblyInformationalVersion(&quot;$(Version)&quot;)]" />

@@ -1,8 +1,5 @@
 using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Interop;
-using System.Windows.Media;
-using System.Windows.Shapes;
 using System.Windows.Threading;
 using Dockhaven.Models;
 using Dockhaven.Services;
@@ -23,36 +20,28 @@ internal static class CornerGeometry
         var y = corner is ScreenCorner.TopLeft or ScreenCorner.TopRight ? screen.Y : screen.Y + screen.Height - size;
         return new(x, y, size, size);
     }
-
-    /// <summary>The part of the unit square outside the quarter circle: what is black in that corner.</summary>
-    internal static Geometry Shape(ScreenCorner corner)
-    {
-        var shape = Geometry.Parse("M0,0 L1,0 A1,1 0 0 0 0,1 Z").Clone();
-        shape.Transform = new ScaleTransform(corner is ScreenCorner.TopRight or ScreenCorner.BottomRight ? -1 : 1,
-            corner is ScreenCorner.BottomLeft or ScreenCorner.BottomRight ? -1 : 1, 0.5, 0.5);
-        shape.Freeze();
-        return shape;
-    }
 }
 
 /// <summary>
 /// Rounded screen corners: four tiny black windows on every display that are topmost, click-through and never focused, and are left out
 /// of screenshots. Off, there is nothing: no window, no timer, no listener. On, one timer asks whether a full-screen app is in front
 /// (Windows has no event for every kind of them) and keeps the corners on top. It goes on while they are hidden for such an app, and
-/// stops while the session is locked or the display is off.
+/// stops while the session is locked or the display is off. The windows are native (native/src/corner.rs): a transparent WPF window
+/// keeps a render surface for a picture that never changes.
 /// </summary>
 internal sealed class CornerWindows : IDisposable
 {
-    internal const string WindowTitle = "Dockhaven Screen Corner";
+    internal const string ClassName = "DockhavenCorner";
 
     private readonly Dispatcher _dispatcher;
     private readonly Func<IReadOnlyList<(Int32Rect Bounds, uint Dpi)>> _screens;
     private readonly Func<bool> _fullScreen, _paused;
     private readonly Action<nint>? _created;
     private readonly DispatcherTimer _timer;
-    private readonly List<Window> _windows = [];
+    private readonly List<nint> _windows = [];
+    private readonly Notify _changed; // kept here: the windows call it for as long as they live
     private ScreenCornersSettings? _on;
-    private bool _queued, _closing, _closingOne;
+    private bool _queued, _closing;
 
     internal CornerWindows(Dispatcher dispatcher, Func<IReadOnlyList<(Int32Rect Bounds, uint Dpi)>>? screens = null,
         Func<bool>? fullScreen = null, Func<bool>? paused = null, Action<nint>? created = null)
@@ -62,6 +51,7 @@ internal sealed class CornerWindows : IDisposable
         _fullScreen = fullScreen ?? FullScreen.AppInFront;
         _paused = paused ?? (() => SessionPause.Paused);
         _created = created;
+        _changed = Later;
         _timer = new(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += (_, _) => Tick();
         _timer.Stop(); // the constructor with a dispatcher does not start it; said here so it stays that way
@@ -98,13 +88,9 @@ internal sealed class CornerWindows : IDisposable
         for (var i = 0; i < _windows.Count; i++)
         {
             var window = _windows[i];
-            if (covered) { if (window.IsVisible) window.Hide(); continue; }
-            if (!window.IsVisible)
-            {
-                window.Show();
-                Place(); // Show must not move it
-            }
-            SetWindowPos(Displays.Handle(window), -1 /* HWND_TOPMOST */, 0, 0, 0, 0, 0x0213 /* NOSIZE NOMOVE NOACTIVATE NOOWNERZORDER */);
+            if (covered) { if (IsWindowVisible(window)) ShowWindow(window, 0 /* SW_HIDE */); continue; }
+            if (!IsWindowVisible(window)) ShowWindow(window, 4 /* SW_SHOWNOACTIVATE */);
+            SetWindowPos(window, -1 /* HWND_TOPMOST */, 0, 0, 0, 0, 0x0213 /* NOSIZE NOMOVE NOACTIVATE NOOWNERZORDER */);
         }
     }
 
@@ -114,7 +100,10 @@ internal sealed class CornerWindows : IDisposable
         if (_on is null) return;
         var count = _screens().Count * 4;
         while (_windows.Count > count) Close(_windows.Count - 1);
-        while (_windows.Count < count) _windows.Add(Create((ScreenCorner)(_windows.Count % 4)));
+        while (_windows.Count < count && Create((ScreenCorner)(_windows.Count % 4)) is var made && made != 0) _windows.Add(made);
+        // Something minimized one: back first, then into its place.
+        foreach (var window in _windows)
+            if (IsIconic(window)) ShowWindow(window, 4 /* SW_SHOWNOACTIVATE */);
         Place();
         Tick();
     }
@@ -125,35 +114,25 @@ internal sealed class CornerWindows : IDisposable
         for (var i = 0; i < _windows.Count && i / 4 < screens.Count; i++)
         {
             var (bounds, dpi) = screens[i / 4];
-            Displays.Move(Displays.Handle(_windows[i]), CornerGeometry.Place(bounds, (ScreenCorner)(i % 4), _on!.Radius, dpi));
+            var place = CornerGeometry.Place(bounds, (ScreenCorner)(i % 4), _on!.Radius, dpi);
+            DrawCorner(_windows[i], (uint)(i % 4), place.X, place.Y, place.Width);
         }
     }
 
-    private Window Create(ScreenCorner corner)
+    private nint Create(ScreenCorner corner)
     {
-        var window = new Window
+        // Made off the screen and empty of meaning until Place puts it in its corner a moment later.
+        var handle = CreateCorner((uint)corner, -32000, -32000, 1, _changed);
+        if (handle == 0)
         {
-            Title = WindowTitle, WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, AllowsTransparency = true,
-            Background = Brushes.Transparent, ShowInTaskbar = false, ShowActivated = false, Topmost = true, IsHitTestVisible = false,
-            Focusable = false, WindowStartupLocation = WindowStartupLocation.Manual,
-            Content = new Path { Data = CornerGeometry.Shape(corner), Fill = Brushes.Black, Stretch = Stretch.Fill }
-        };
-        MinimizeGuard.Watch(window, Later);
-        // Another program may ask every window of Dockhaven to close; a closed one could not be shown again.
-        window.Closing += (_, e) => e.Cancel = !_closingOne;
-        var handle = new WindowInteropHelper(window).EnsureHandle();
-        // Click-through for every program, never active, and not in Alt+Tab.
-        SetWindowLong(handle, -20, GetWindowLong(handle, -20) | 0x20 /* TRANSPARENT */ | 0x80 /* TOOLWINDOW */ | 0x08000000 /* NOACTIVATE */);
+            AppLog.Write("A screen corner could not be made: Windows refused the window.");
+            return 0;
+        }
         // Before Windows 10 2004 this value means "black in a capture", which for a black corner looks the same as visible.
         if (!SetWindowDisplayAffinity(handle, 0x11 /* WDA_EXCLUDEFROMCAPTURE */))
             AppLog.Write($"Screen corners can appear in screenshots: Windows refused to leave them out (error {Marshal.GetLastWin32Error()}).");
-        HwndSource.FromHwnd(handle)!.AddHook((nint _, int message, nint _, nint _, ref bool _) =>
-        {
-            if (message is 0x007E /* WM_DISPLAYCHANGE */ or 0x02E0 /* WM_DPICHANGED */) Later();
-            return 0;
-        });
         _created?.Invoke(handle);
-        return window;
+        return handle;
     }
 
     /// <summary>After the message has been handled (WPF resizes a window for a new DPI itself), and once for all windows that heard it.</summary>
@@ -168,9 +147,7 @@ internal sealed class CornerWindows : IDisposable
 
     private void Close(int index)
     {
-        _closingOne = true;
-        _windows[index].Close();
-        _closingOne = false;
+        DestroyWindow(_windows[index]);
         _windows.RemoveAt(index);
     }
 
@@ -197,8 +174,14 @@ internal sealed class CornerWindows : IDisposable
         return screens;
     }
 
-    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLong(nint window, int index);
-    [DllImport("user32.dll", EntryPoint = "SetWindowLongW")] private static extern int SetWindowLong(nint window, int index, int value);
+    [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate void Notify();
+
+    [DllImport("dockhaven_native", EntryPoint = "dh_corner_create")] private static extern nint CreateCorner(uint corner, int x, int y, int size, Notify changed);
+    [DllImport("dockhaven_native", EntryPoint = "dh_corner_draw")] private static extern int DrawCorner(nint window, uint corner, int x, int y, int size);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool DestroyWindow(nint window);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool ShowWindow(nint window, int command);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindowVisible(nint window);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsIconic(nint window);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
     [DllImport("user32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool SetWindowDisplayAffinity(nint window, uint affinity);
 }

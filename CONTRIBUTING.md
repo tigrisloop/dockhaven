@@ -20,7 +20,7 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). Co
 
 ## Build and test
 
-Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on Windows 10 (build 19041+) or Windows 11 (x64).
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Rust](https://rustup.rs) (for the small native part in `native/`; without Microsoft's C++ build tools also run `rustup toolchain install stable-x86_64-pc-windows-gnu`), on Windows 10 (build 19041+) or Windows 11 (x64).
 
 ```powershell
 git clone https://github.com/tigrisloop/dockhaven.git

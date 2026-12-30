@@ -1,7 +1,6 @@
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Dockhaven.Models;
@@ -36,23 +35,6 @@ public class CornerGeometryTests
     [Fact]
     public void CornersNeverMeetOnATinyDisplay() =>
         Assert.Equal(new Int32Rect(0, 0, 100, 100), CornerGeometry.Place(new Int32Rect(0, 0, 320, 200), ScreenCorner.TopLeft, 100, 192));
-
-    [Theory]
-    [InlineData((int)ScreenCorner.TopLeft, 0, 0)]
-    [InlineData((int)ScreenCorner.TopRight, 1, 0)]
-    [InlineData((int)ScreenCorner.BottomLeft, 0, 1)]
-    [InlineData((int)ScreenCorner.BottomRight, 1, 1)]
-    public void TheShapeIsTheSquareOutsideAQuarterCircle(int corner, int x, int y) => Sta.Run(() =>
-    {
-        var shape = CornerGeometry.Shape((ScreenCorner)corner);
-        // Measured from the display's corner towards the middle of the circle: the arc crosses the diagonal at 0.293.
-        bool Filled(double along) => shape.FillContains(new Point(Math.Abs(x - along), Math.Abs(y - along)), 0.0001, ToleranceType.Absolute);
-        Assert.True(Filled(0.02));
-        Assert.True(Filled(0.28));
-        Assert.False(Filled(0.31));
-        Assert.False(Filled(0.98));
-        Assert.Equal(new Rect(0, 0, 1, 1), shape.Bounds);
-    });
 
     [Fact]
     public void TheFeatureIsOffByDefaultAndAFilesRadiusIsBroughtIntoRange()
@@ -102,7 +84,6 @@ public class CornerGeometryTests
             Assert.True(IsWindowVisible(handle));
             Assert.True(GetWindowDisplayAffinity(handle, out var affinity));
             Assert.Equal(0x11u /* WDA_EXCLUDEFROMCAPTURE */, affinity);
-            Assert.True(MinimizeGuard.IsWatching((Window)HwndSource.FromHwnd(handle)!.RootVisual));
         }
         Assert.DoesNotContain(GetForegroundWindow(), run.Live());   // the person may switch between other windows meanwhile
     });

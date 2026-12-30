@@ -197,7 +197,7 @@ During the 1.2.x transition, older Inno installs receive `Dockhaven-Setup-<versi
 
 ## Build from source
 
-Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on Windows.
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Rust](https://rustup.rs) (for the small native part in `native/`; without Microsoft's C++ build tools also run `rustup toolchain install stable-x86_64-pc-windows-gnu`), on Windows.
 
 ```powershell
 dotnet build -c Release

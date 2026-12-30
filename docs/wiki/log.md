@@ -83,3 +83,4 @@
 - 2026-12-29: F30: F30 screen capture merged: picker shared with screen text and picture in picture, editor, scrolling capture; blur and cover are in the pixels.
 - 2026-12-29: X03: X03: one accessibility pass over every new surface (docs/ACCESSIBILITY.md), listening sheet docs/tester-sheet-narrator.md; nobody has listened yet.
 - 2026-12-29: F23: F23 tiling merged: layouts as pure maths, one host over WindowMover and WindowEvents, per display, journaled, float rule per app.
+- 2026-12-30: screen corners moved to a native Rust DLL (native/); Rust is now needed to build.
