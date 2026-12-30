@@ -44,3 +44,4 @@ Page: [app-updates.md](app-updates.md) (updates for your apps through winget: wh
 Page: [player-and-sleep-timer.md](player-and-sleep-timer.md) (choosing the player the island and media keys control; the sleep timer and its volume recovery).
 Page: [storage.md](storage.md) (the Storage window: what is scanned, what may be deleted, the Recycle Bin).
 Page: [uninstaller.md](uninstaller.md) (installed programs, their uninstallers, leftover scan and the rules for what may be removed).
+Page: [screen-time.md](screen-time.md) (per-app use and daily limits: what is stored, when counting stops).
