@@ -69,7 +69,7 @@ public sealed class WinGetWeeklyTests
             return Task.FromResult((code, "Name Id Version Available\n-----\nTool Vendor.Tool 1.0 2.0"));
         }, said.Add, log.Add);
         Assert.Equal(done, result);
-        Assert.Equal(told is null ? [] : new[] { UiText.Get(told) }, said);
+        Assert.Equal(told is null ? [] : new[] { string.Format(UiText.Get(told), 1) }, said);
         Assert.Equal(logged, log.Count == 1);
         if (logged) Assert.Contains("0x00000001", log[0]);
     }

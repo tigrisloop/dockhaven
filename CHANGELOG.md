@@ -32,6 +32,7 @@
 - Desktop shelves: tidy the desktop into boxes that hold shortcuts or show a folder. Roll them up, move them, reach them with the keyboard; your files stay where they are. Settings > Tools. Off by default.
 - Screen capture with an editor: capture an area, a window, the whole screen or a long page that scrolls; add arrows, text, numbered steps and highlights, blur or cover private details for good, then copy, save or pin the picture on the screen. From Quick Search or a shortcut you record.
 - Tiling (Settings, off at first): windows arrange themselves on the displays you choose, in columns, rows, halves of halves or one at a time, with gaps, shortcuts and a pause key (Ctrl+Alt+Shift+P). A window you move by hand stays where you put it, and switching off puts all windows back.
+- App updates: update all of them with progress, stop after the current one, see an app's terms before accepting, and an optional weekly check that only tells you.
 
 ### Changed
 - The rounded screen corners are drawn by a small native part written in Rust, in place of four full windows per display.

@@ -113,7 +113,7 @@ public sealed class AppUpdatesWindowTests
         Assert.Contains("1 package(s) have pins.", window.Status);
         await window.Install(all: true);
         Assert.Contains("1 package(s) have pins.", window.Status); // still there under the results
-        Assert.Contains(UiText.Get("AppUpdatesDone"), window.Status);
+        Assert.Contains(string.Format(UiText.Get("AppUpdatesDone"), "One"), window.Status);
     });
 
     [Fact]

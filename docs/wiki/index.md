@@ -40,3 +40,4 @@ Page: [shortcut-sheet.md](shortcut-sheet.md) (a held key shows the shortcuts: wh
 - [Screen capture](screen-capture.md): the picker shared with screen text and picture in picture, the editor and its marks, scrolling capture, what never leaves the PC (feature 30)
 Page: [number-keys.md](number-keys.md) (Win+1 to Win+9 open dock items while the dock replaces the taskbar).
 [Size and runtime weight](../size-and-weight.md) covers package measurements, asset verification, publish trade-offs and the manual performance checks.
+Page: [app-updates.md](app-updates.md) (updates for your apps through winget: what runs, what is passed on, the weekly check).
