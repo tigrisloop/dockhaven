@@ -19,6 +19,11 @@
     "en": "Shows the name and the size so far of an unfinished file that is growing in the Downloads folder. The full size is not known.",
     "ar": "يعرض اسم ملف غير مكتمل يزداد حجمه في مجلد التنزيلات وحجمه حتى الآن. الحجم الكامل غير معروف."
   },
+  "LiveActivitiesFewer": {
+    "tr": "Daha az göster",
+    "en": "Show fewer",
+    "ar": "عرض أقل"
+  },
   "LiveActivitiesClaude": {
     "tr": "Claude Code · {0}",
     "en": "Claude Code · {0}",

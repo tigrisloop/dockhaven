@@ -10,7 +10,7 @@ using Dockhaven.Widgets;
 namespace Dockhaven;
 
 /// <summary>
-/// The island's live cards: at most three, then "+N". They are changed in place, so the keyboard focus and Narrator stay where
+/// The island's live cards: at most three, then "+N", a button that lists them all until the panel closes. They are changed in place, so the keyboard focus and Narrator stay where
 /// they are, and changes are announced politely. The cards take the focus only while the keyboard is in the island: a click
 /// must not take it from the app being used.
 /// </summary>
@@ -26,7 +26,9 @@ internal sealed class IslandCards : StackPanel
     private readonly Dictionary<string, Card> _views = [];
     private readonly Dictionary<string, LiveActivity> _said = [];
     private readonly StackPanel _list = new();
-    private readonly TextBlock _more = Ui.Text("", 12, FontWeights.SemiBold, null, Brushes.White);
+    private readonly TextBlock _count = Ui.Text("", 12, FontWeights.SemiBold, null, Brushes.White);
+    private readonly Button _more;
+    private bool _all;
     private readonly TextBlock _live = new() { Width = 1, Height = 1, Opacity = 0, IsHitTestVisible = false };
     private readonly HashSet<string> _failed = [];
     private bool _open, _keyboard, _stale;
@@ -37,10 +39,22 @@ internal sealed class IslandCards : StackPanel
     internal IslandCards(LiveActivities board)
     {
         _board = board;
-        _more.FlowDirection = FlowDirection.LeftToRight; // "+2", not "2+", in Arabic
+        _count.FlowDirection = FlowDirection.LeftToRight; // "+2", not "2+", in Arabic
+        _more = Ui.IconButton(_count, (_, _) => { _all = !_all; Update(); }, null, 44, 22);
+        _more.FocusVisualStyle = FocusRing;
+        _more.Focusable = false;
         _more.HorizontalAlignment = HorizontalAlignment.Center;
         _more.Margin = new Thickness(0, 4, 0, 0);
-        Children.Add(_list);
+        // A long list scrolls instead of leaving the screen; the padding keeps the focus ring whole.
+        Children.Add(new ScrollViewer
+        {
+            Content = _list,
+            Focusable = false,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            MaxHeight = SystemParameters.PrimaryScreenHeight / 2,
+            Margin = new Thickness(-2, 0, -2, 0),
+            Padding = new Thickness(2, 0, 2, 2)
+        });
         Children.Add(_more);
         Children.Add(_live);
         _board.Changed += Changed;
@@ -64,6 +78,11 @@ internal sealed class IslandCards : StackPanel
         set
         {
             _open = value;
+            if (!_open && _all)
+            {
+                _all = false;
+                Changed();
+            }
             foreach (var card in _views.Values) card.Show(_open, _keyboard);
         }
     }
@@ -73,6 +92,7 @@ internal sealed class IslandCards : StackPanel
         set
         {
             _keyboard = value;
+            _more.Focusable = value;
             foreach (var card in _views.Values) card.Show(_open, _keyboard);
         }
     }
@@ -105,6 +125,8 @@ internal sealed class IslandCards : StackPanel
         _stale = false;
         var focused = _keyboard && System.Windows.Input.Keyboard.FocusedElement is FrameworkElement element && IsAncestorOf(element) ? element : null;
         var (shown, more) = _board.Top();
+        _all &= more > 0;
+        if (_all) shown = _board.Cards;
         foreach (var (id, card) in _views.Where(v => shown.All(c => c.Id != v.Key)).ToList())
         {
             _views.Remove(id);
@@ -130,16 +152,18 @@ internal sealed class IslandCards : StackPanel
             }
             at++;
         }
-        _more.Text = "+" + more;
+        _count.Text = more == 0 ? "" : (_all ? "−" : "+") + more;
         _more.Visibility = more > 0 ? Visibility.Visible : Visibility.Collapsed;
-        AutomationProperties.SetName(_more, UiText.Format("LiveActivitiesMore", more));
+        var label = _all ? UiText.Get("LiveActivitiesFewer") : UiText.Format("LiveActivitiesMore", more);
+        AutomationProperties.SetName(_more, label);
+        _more.ToolTip = label;
         FlowDirection = UiText.Current.FlowDirection;
         Move();
 
         // Moving or removing a card drops the keyboard focus: put it back, or on the first card when its card is gone.
         if (focused is not null)
         {
-            if (IsAncestorOf(focused)) focused.Focus();
+            if (IsAncestorOf(focused) && focused.Visibility == Visibility.Visible) focused.Focus();
             else if (!FocusFirst()) NoCardLeft?.Invoke();
         }
 

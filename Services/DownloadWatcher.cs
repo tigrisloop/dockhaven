@@ -29,18 +29,24 @@ internal sealed class DownloadWatcher : IDisposable
 
     private static int _ids;
     private readonly Func<DateTimeOffset> _now;
+    private readonly Func<string, long?> _length;
     private readonly Dictionary<string, Entry> _files = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dispatcher _ui = Dispatcher.CurrentDispatcher;
     private readonly DispatcherTimer _look;
     private FileSystemWatcher? _watcher;
     private int _run;
 
-    internal DownloadWatcher(string folder, Func<DateTimeOffset>? now = null)
+    internal DownloadWatcher(string folder, Func<DateTimeOffset>? now = null, Func<string, long?>? length = null)
     {
+        _length = length ?? Length;
         Folder = folder;
         _now = now ?? (() => DateTimeOffset.UtcNow);
         _look = new DispatcherTimer(DispatcherPriority.Background, _ui) { Interval = TimeSpan.FromSeconds(2) };
-        _look.Tick += (_, _) => Poll();
+        _look.Tick += (_, _) =>
+        {
+            _look.Stop(); // not again until this one is done
+            _ = Poll();
+        };
     }
 
     internal string Folder { get; }
@@ -56,19 +62,34 @@ internal sealed class DownloadWatcher : IDisposable
 
     internal static bool IsUnfinished(string path) => Unfinished.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Starts watching, or goes on after <see cref="Stop"/>. A folder that is missing or cannot be read is not watched.</summary>
+    /// <summary>
+    /// Starts watching, goes on after <see cref="Stop"/>, or looks again after lost events. A folder that is missing or cannot
+    /// be read is not watched, and nothing in it counts any more.
+    /// </summary>
     internal async Task Start()
     {
         var run = ++_run;
         var folder = Folder;
-        var found = await Task.Run(() => Newest(folder)).ConfigureAwait(true); // a redirected folder can be slow to answer
-        if (run != _run || found is null) return;
+        // A redirected folder can be slow to answer: nothing on the disk is asked on the window thread.
+        var found = await Task.Run(() => Newest(folder)?.ConvertAll(path => (Path: path, Size: _length(path))));
+        if (run != _run) return;
+        if (found is null)
+        {
+            _look.Stop();
+            _watcher?.Dispose();
+            _watcher = null;
+            if (_files.Count == 0) return;
+            _files.Clear();
+            Changed?.Invoke();
+            return;
+        }
 
-        // What was known before a rest is looked at again; what grew meanwhile is shown, what left is removed.
+        // What was known before a pause is looked at again; what grew meanwhile is shown, what left is removed.
         foreach (var entry in _files.Values) (entry.LookUntil, entry.GrewAt) = (_now() + Quiet, _now());
-        foreach (var path in found) Saw(path);
+        foreach (var (path, size) in found)
+            if (size is { } known) _files.TryAdd(path, new Entry { Id = ++_ids, Size = known, LookUntil = _now() + Quiet });
         Watch();
-        if (_files.Count > 0) Poll();
+        if (_files.Count > 0) await Poll();
     }
 
     internal void Stop()
@@ -100,13 +121,13 @@ internal sealed class DownloadWatcher : IDisposable
         {
             var watcher = new FileSystemWatcher(Folder) { NotifyFilter = NotifyFilters.FileName | NotifyFilters.Size | NotifyFilters.LastWrite };
             var run = _run;
-            void Later(Action action) => _ui.BeginInvoke(() => { if (run == _run) action(); });
+            void Later(Func<Task> action) => _ui.BeginInvoke(() => { if (run == _run) _ = action(); });
             void Wrote(object sender, FileSystemEventArgs e) { if (IsUnfinished(e.FullPath)) Later(() => Saw(e.FullPath)); }
             watcher.Created += Wrote;
             watcher.Changed += Wrote;
-            watcher.Deleted += (_, e) => { if (IsUnfinished(e.FullPath)) Later(Poll); };
+            watcher.Deleted += (_, e) => { if (IsUnfinished(e.FullPath)) Later(() => Poll()); };
             watcher.Renamed += (_, e) => { if (IsUnfinished(e.FullPath) || IsUnfinished(e.OldFullPath)) Later(() => Moved(e.OldFullPath, e.FullPath)); };
-            watcher.Error += (_, _) => Later(Failed);
+            watcher.Error += (_, _) => Later(() => Failed());
             watcher.EnableRaisingEvents = true;
             _watcher = watcher;
         }
@@ -116,58 +137,51 @@ internal sealed class DownloadWatcher : IDisposable
         }
     }
 
-    // Events were lost (the next one catches up), or the folder itself is gone.
-    private void Failed()
-    {
-        if (Directory.Exists(Folder)) return;
-        Stop();
-        _files.Clear();
-        Changed?.Invoke();
-    }
+    // Events were lost, or the folder itself is gone: looking again finds out which.
+    internal Task Failed() => Start();
 
     /// <summary>A file was created or written to.</summary>
-    internal void Saw(string path)
+    internal async Task Saw(string path)
     {
         if (!IsUnfinished(path)) return;
-        if (!_files.TryGetValue(path, out var entry))
+        if (!_files.ContainsKey(path))
         {
-            if (Length(path) is not { } size) return;
-            _files[path] = entry = new Entry { Id = ++_ids, Size = size };
+            var run = _run;
+            var size = await Task.Run(() => _length(path));
+            if (run != _run || size is not { } known) return;
+            _files.TryAdd(path, new Entry { Id = ++_ids, Size = known });
         }
-        entry.LookUntil = _now() + Quiet;
+        _files[path].LookUntil = _now() + Quiet;
         _look.Start();
     }
 
     /// <summary>A file was renamed: a download that got its name keeps its card, a finished one leaves.</summary>
-    internal void Moved(string from, string to)
+    internal Task Moved(string from, string to)
     {
-        if (!_files.Remove(from, out var entry))
-        {
-            Saw(to);
-            return;
-        }
+        if (!_files.Remove(from, out var entry)) return Saw(to);
         if (IsUnfinished(to)) _files[to] = entry;
         if (entry.Growing) Changed?.Invoke();
+        return Task.CompletedTask;
     }
 
-    internal void Poll()
+    internal async Task Poll()
     {
+        var run = _run;
+        var paths = _files.Keys.ToList();
+        var sizes = await Task.Run(() => paths.ConvertAll(path => (Path: path, Size: _length(path))));
+        if (run != _run) return;
         var now = _now();
         var changed = false;
-        var looking = false;
-        foreach (var (path, entry) in _files.ToList())
+        foreach (var (path, read) in sizes)
         {
-            if (!entry.Growing && now >= entry.LookUntil)
-            {
-                if (!File.Exists(path)) _files.Remove(path);
-                continue;
-            }
-            if (Length(path) is not { } size)
+            if (!_files.TryGetValue(path, out var entry)) continue; // renamed or removed meanwhile
+            if (read is not { } size)
             {
                 _files.Remove(path);
                 changed |= entry.Growing;
                 continue;
             }
+            if (!entry.Growing && now >= entry.LookUntil) continue; // left alone: its old size shows growth later
             if (size > entry.Size)
             {
                 (entry.Growing, entry.GrewAt, entry.LookUntil) = (true, now, now + Quiet);
@@ -179,9 +193,8 @@ internal sealed class DownloadWatcher : IDisposable
                 changed = true;
             }
             entry.Size = size;
-            looking |= entry.Growing || now < entry.LookUntil;
         }
-        if (looking) _look.Start();
+        if (_files.Values.Any(e => e.Growing || now < e.LookUntil)) _look.Start();
         else _look.Stop();
         if (changed) Changed?.Invoke();
     }

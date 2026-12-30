@@ -140,6 +140,11 @@ internal sealed class WatchedCards(string prefix, Func<LiveActivities, (Action W
     private (Action Watch, Action Pause)? _watcher;
     private bool _on, _seen = true, _watching;
 
+    /// <summary>How the watcher is built: a test puts its own here, so that no real folder is watched.</summary>
+    internal Func<LiveActivities, (Action Watch, Action Pause)> Make { get; set; } = make;
+
+    internal bool Watching => _watching;
+
     internal bool On
     {
         set { _on = value; Apply(); }
@@ -176,7 +181,7 @@ internal sealed class WatchedCards(string prefix, Func<LiveActivities, (Action W
             }
             else if (watch && !_watching)
             {
-                _watcher ??= make(_board);
+                _watcher ??= Make(_board);
                 _watching = true;
                 _watcher.Value.Watch();
             }

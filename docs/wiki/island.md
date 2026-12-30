@@ -2,6 +2,8 @@
 
 **What it does.** A black pill at the top centre of the primary screen: clock, what is playing, notifications, battery, and under them up to three live cards and "+N". Off until switched on (Settings, Widgets, "Live activities in the island"; the saved value is `DockSettings.Island`).
 
+**The "+N".** A button that lists every card, with its buttons, until the panel closes.
+
 **Files.** `IslandWindow.cs` (the pill, the player, the keyboard), `IslandWindow.Activities.cs` (the player's card, the watched sources' switches), `IslandCards.cs` (the cards), `MainWindow.Island.cs` (on, off, keyboard hand-over), `Services/LiveActivities.cs` (the one card service and its first source, the timers), `Services/Countdowns.cs` (countdown end times and alarms), `Services/DownloadWatcher.cs` (downloads), `ClaudeCards` in `Services/ClaudeActivityWatcher.cs`, `TransferCards` in `Files/TransferProgress.cs`, `SettingsWindow.LiveActivities.cs` (the switches).
 
 **The cards.**

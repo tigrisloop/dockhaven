@@ -102,12 +102,36 @@ public sealed class LiveActivitySourcesTests : IDisposable
     }
 
     [Fact]
-    public void WithTheSwitchesAtTheirDefaultsTheSharedBoardWatchesNoFolder()
+    public void TheIslandsSettingsDecideWhichSourcesWatch() => Sta.Run(() =>
     {
-        LiveActivities.Shared.Turn(true);
-        try { Assert.DoesNotContain(LiveActivities.Shared.Cards, c => c.Id.StartsWith(ClaudeCards.Prefix, StringComparison.Ordinal) || c.Id.StartsWith(DownloadCards.Prefix, StringComparison.Ordinal)); }
-        finally { LiveActivities.Shared.Turn(false); }
-    }
+        TestApplication.Ensure();
+        var (claude, downloads) = (ClaudeCards.Source.Make, DownloadCards.Source.Make);
+        var island = new IslandWindow();
+        try
+        {
+            ClaudeCards.Source.Make = DownloadCards.Source.Make = _ => (() => { }, () => { }); // no real folder is watched
+            ClaudeCards.Source.Seen = DownloadCards.Source.Seen = true;
+            LiveActivities.Shared.Turn(true);
+            (bool, bool) Watching() => (ClaudeCards.Source.Watching, DownloadCards.Source.Watching);
+
+            island.ApplyActivities(new LiveActivitiesSettings());
+            Assert.Equal((false, false), Watching());
+            island.ApplyActivities(new LiveActivitiesSettings { ClaudeCode = true });
+            Assert.Equal((true, false), Watching());
+            island.ApplyActivities(new LiveActivitiesSettings { Downloads = true });
+            Assert.Equal((false, true), Watching());
+            island.ApplyActivities(new LiveActivitiesSettings());
+            Assert.Equal((false, false), Watching());
+        }
+        finally
+        {
+            island.ApplyActivities(new LiveActivitiesSettings());
+            LiveActivities.Shared.Turn(false);
+            (ClaudeCards.Source.Make, DownloadCards.Source.Make) = (claude, downloads);
+            island.Close();
+            Dispatcher.CurrentDispatcher.InvokeShutdown();
+        }
+    });
 
     // ---- Claude Code ----------------------------------------------------------------------------
 
@@ -199,33 +223,33 @@ public sealed class LiveActivitySourcesTests : IDisposable
         watcher.Changed += () => changes++;
         await watcher.Start();
 
-        watcher.Poll();
+        await watcher.Poll();
         Assert.Empty(watcher.Downloads); // old unfinished files do not count
         Assert.True(watcher.Polling);
 
         var fresh = Write("new.zip.part", 0);
-        watcher.Saw(fresh);
-        watcher.Saw(Write("notes.txt", 10));
+        await watcher.Saw(fresh);
+        await watcher.Saw(Write("notes.txt", 10));
         Write("new.zip.part", 2048);
-        watcher.Poll();
+        await watcher.Poll();
         var download = Assert.Single(watcher.Downloads);
         Assert.Equal("new.zip", download.Name);
         Assert.Equal(2048, download.Size);
         Assert.Equal(1, changes);
 
         Write("old.iso.crdownload", 300); // resumed
-        watcher.Poll();
+        await watcher.Poll();
         Assert.Equal(["new.zip", "old.iso"], watcher.Downloads.Select(d => d.Name).Order());
 
         _now += DownloadWatcher.Quiet; // nothing grows any more
-        watcher.Poll();
+        await watcher.Poll();
         Assert.Empty(watcher.Downloads);
         Assert.False(watcher.Polling); // nothing to show, nothing to poll
 
         Write("old.iso.crdownload", 400);
-        watcher.Saw(old);
+        await watcher.Saw(old);
         Assert.True(watcher.Polling);
-        watcher.Poll();
+        await watcher.Poll();
         Assert.Equal("old.iso", Assert.Single(watcher.Downloads).Name);
     }
 
@@ -235,28 +259,28 @@ public sealed class LiveActivitySourcesTests : IDisposable
         using var watcher = Watcher();
         await watcher.Start();
         var first = Write("Unconfirmed 1.crdownload", 1);
-        watcher.Saw(first);
+        await watcher.Saw(first);
         Write("Unconfirmed 1.crdownload", 5);
-        watcher.Poll();
+        await watcher.Poll();
         var id = Assert.Single(watcher.Downloads).Id;
 
         var named = Path.Combine(_folder.FullName, "film.mp4.crdownload");
         File.Move(first, named);
-        watcher.Moved(first, named);
+        await watcher.Moved(first, named);
         var renamed = Assert.Single(watcher.Downloads);
         Assert.Equal((id, "film.mp4"), (renamed.Id, renamed.Name));
 
         var done = Path.Combine(_folder.FullName, "film.mp4");
         File.Move(named, done);
-        watcher.Moved(named, done);
+        await watcher.Moved(named, done);
         Assert.Empty(watcher.Downloads);
 
         var cancelled = Write("x.part", 1);
-        watcher.Saw(cancelled);
+        await watcher.Saw(cancelled);
         Write("x.part", 2);
-        watcher.Poll();
+        await watcher.Poll();
         File.Delete(cancelled);
-        watcher.Poll();
+        await watcher.Poll();
         Assert.Empty(watcher.Downloads);
     }
 
@@ -267,11 +291,11 @@ public sealed class LiveActivitySourcesTests : IDisposable
         await watcher.Start();
         var one = Write("one.part", 1);
         var two = Write("two.part", 1);
-        watcher.Saw(one);
-        watcher.Saw(two);
+        await watcher.Saw(one);
+        await watcher.Saw(two);
         Write("one.part", 2);
         Write("two.part", 2);
-        watcher.Poll();
+        await watcher.Poll();
 
         watcher.Stop();
         Assert.False(watcher.Polling);
@@ -287,7 +311,7 @@ public sealed class LiveActivitySourcesTests : IDisposable
     {
         using var missing = Watcher(Path.Combine(_folder.FullName, "not-there"));
         await missing.Start();
-        missing.Poll();
+        await missing.Poll();
         Assert.Empty(missing.Downloads);
         Assert.False(missing.Polling);
 
@@ -295,6 +319,76 @@ public sealed class LiveActivitySourcesTests : IDisposable
         await none.Start();
         Assert.Empty(none.Downloads);
     }
+
+    private async Task<DownloadWatcher> Showing(string folder)
+    {
+        var watcher = Watcher(folder);
+        await watcher.Start();
+        var path = Path.Combine(folder, "a.part");
+        File.WriteAllBytes(path, new byte[1]);
+        await watcher.Saw(path);
+        File.WriteAllBytes(path, new byte[2]);
+        await watcher.Poll();
+        Assert.Single(watcher.Downloads);
+        return watcher;
+    }
+
+    [Fact]
+    public async Task ADownloadWhoseFolderIsGoneLeaves()
+    {
+        var folder = _folder.CreateSubdirectory("downloads");
+        using var watcher = await Showing(folder.FullName);
+        var changes = 0;
+        watcher.Changed += () => changes++;
+
+        watcher.Stop();
+        folder.Delete(true);
+        await watcher.Start();
+
+        Assert.Empty(watcher.Downloads);
+        Assert.Equal(1, changes);
+        Assert.False(watcher.Polling);
+    }
+
+    [Fact]
+    public async Task LostEventsStartTheWatchingAgainOrDropWhatIsGone()
+    {
+        var folder = _folder.CreateSubdirectory("downloads");
+        using var watcher = await Showing(folder.FullName);
+        var missed = Path.Combine(folder.FullName, "missed.part"); // no event for this one
+        File.WriteAllBytes(missed, new byte[1]);
+
+        await watcher.Failed();
+        File.WriteAllBytes(missed, new byte[2]);
+        await watcher.Poll();
+        Assert.Equal(["a", "missed"], watcher.Downloads.Select(d => d.Name).Order());
+
+        watcher.Stop();
+        folder.Delete(true);
+        await watcher.Failed();
+        Assert.Empty(watcher.Downloads);
+    }
+
+    [Fact]
+    public void FileSizesAreNotReadOnTheWindowThread() => Sta.Run(() =>
+    {
+        var window = Environment.CurrentManagedThreadId;
+        var readers = new System.Collections.Concurrent.ConcurrentQueue<int>();
+        using var watcher = new DownloadWatcher(_folder.FullName, () => _now, path =>
+        {
+            readers.Enqueue(Environment.CurrentManagedThreadId);
+            return new FileInfo(path) is { Exists: true } file ? file.Length : null;
+        });
+        Write("there.part", 1);
+        watcher.Start().Wait();
+        watcher.Saw(Write("new.part", 1)).Wait();
+        watcher.Poll().Wait();
+        watcher.Moved(Path.Combine(_folder.FullName, "unknown.tmp"), Write("renamed.part", 1)).Wait();
+
+        Assert.True(readers.Count >= 4);
+        Assert.DoesNotContain(window, readers);
+        Dispatcher.CurrentDispatcher.InvokeShutdown();
+    });
 
     [Fact]
     public void TheRealFolderEventsReachTheCard() => Sta.Run(() =>
