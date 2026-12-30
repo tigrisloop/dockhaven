@@ -244,9 +244,10 @@ internal sealed partial class LeftoverRules
         return _registry.Exists(key) && !Mentions(_registry, key, _others.Where(Telling).ToList(), ifTooLarge: true);
     }
 
-    // Whether another program's folder says something about what is inside it: a whole drive, Windows and the roots hold everyone's.
+    // Whether another program's folder says something about what is inside it: a whole drive, Windows, the roots and every
+    // folder above a root (the profile, C:\Users) hold everyone's.
     private bool Telling(string folder) => !folder.EndsWith(':') && !Same(folder, _windows) && !Within(folder, _windows)
-        && !_folders.Any(r => Same(folder, r));
+        && !_folders.Any(r => Same(folder, r) || Within(r, folder));
 
     /// <summary>The path when it is a folder strictly below a root, whether it is still there or not.</summary>
     internal string? BelowRoot(string path) => Real(path) is { } real && _folders.Any(r => Within(real, r)) && !_folders.Any(r => Same(real, r)) ? real : null;

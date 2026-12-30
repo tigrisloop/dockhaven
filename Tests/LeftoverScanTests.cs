@@ -406,11 +406,15 @@ public sealed class LeftoverScanTests : IDisposable
     }
 
     [Fact]
-    public void AFolderInsideAnotherProgramsFolderThatHoldsTheRootsIsKept()
+    public void AnotherProgramsFolderAboveTheRootsProtectsNothingInside()
     {
+        // Like an entry that names the profile or C:\Users.
         var folder = _pc.Folder(@"PF\Paint");
-        _pc.Install("other", ("DisplayName", "One"), ("InstallLocation", _pc.Base));
-        Assert.Null(_pc.Rules.Folder(folder));
+        var key = _pc.Registry.Add(MadeUpRegistry.User(@"Software\Paint"), ("Path", folder));
+        _pc.Install("base", ("DisplayName", "One"), ("InstallLocation", _pc.Base));
+        _pc.Install("above", ("DisplayName", "Two"), ("InstallLocation", Path.GetDirectoryName(_pc.Base)!));
+        Assert.Equal(folder, _pc.Rules.Folder(folder));
+        Assert.True(_pc.Rules.Key(key));
     }
 
     [Fact]
