@@ -164,10 +164,10 @@ internal static class SelectionGrab
             List<ClipboardCopy.Item>? saved = null;
             if (!await UntilAsync(desk, 10, () => (saved = ClipboardCopy.Save(clipboard)) is not null)) return false;
             uint? mine = null; // the number of what was written here: only that is written over with what was saved
+            nint? writer = null;
             _copying = true;
             try
             {
-                nint? writer = null;
                 var written = ClipboardCopy.Restore(clipboard, ClipboardCopy.Unlisted(clipboard, text), wrote: () => writer = clipboard.Owner);
                 // Closing after a write counts the number on (Windows adds the formats it makes itself), so it is read in a second
                 // opening, where the owner shows that nothing newer has come meanwhile.
@@ -182,6 +182,11 @@ internal static class SelectionGrab
             }
             finally
             {
+                // The clipboard stayed busy after the write: one more wait, so that the old content is not lost with it.
+                ClipboardCopy.Held? late = null;
+                if (mine is null && writer is not null && await UntilAsync(desk, 50, () => (late = ClipboardCopy.Read(clipboard, 0)) is not null)
+                    && late!.Value.Owner == writer)
+                    mine = late.Value.Number;
                 if (mine is { } number) await PutBackAsync(desk, saved!, number);
                 _copying = false;
             }

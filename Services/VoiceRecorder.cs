@@ -49,7 +49,8 @@ internal sealed class VoiceRecorder
 
     /// <summary>
     /// For a session end, which gives a program little time for everything: the save starts first, <paramref name="meanwhile"/> runs
-    /// beside it, and what is left of <paramref name="limit"/>, counted from the start, is waited for the file.
+    /// beside it, and what is left of <paramref name="limit"/>, counted from the start, is waited for the file. A .wav cannot be
+    /// saved beside anything and is saved after it.
     /// </summary>
     internal static void SaveBeforeExit(TimeSpan limit, Action meanwhile)
     {
@@ -67,7 +68,8 @@ internal sealed class VoiceRecorder
     internal void SaveOnExit(TimeSpan limit, Action meanwhile)
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        if (Active) _ = StopAsync();   // it writes while the rest runs
+        // It writes while the rest runs. A .wav is written on this thread before the call returns, so that one comes after.
+        if (Active && !_mci) _ = StopAsync();
         try { meanwhile(); }
         finally
         {
