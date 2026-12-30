@@ -152,6 +152,7 @@ internal sealed class IslandCards : StackPanel
     /// <summary>One card: icon, title, time left and buttons over a thin progress line. A UserControl, so that Narrator finds it.</summary>
     internal sealed class Card : UserControl
     {
+        private readonly TextBlock _detail = Ui.Text("", 11, FontWeights.Normal, null, Brushes.White);
         private readonly ContentControl _icon = new() { Focusable = false, Width = 16, VerticalAlignment = VerticalAlignment.Center };
         private readonly TextBlock _title = Ui.Text("", 12.5, FontWeights.SemiBold, null, Brushes.White);
         private readonly TextBlock _time = Ui.Text("", 13, FontWeights.SemiBold, null, Brushes.White);
@@ -181,9 +182,12 @@ internal sealed class IslandCards : StackPanel
             row.Children.Add(_actions);
             row.Children.Add(_time);
             row.Children.Add(_title);
+            _detail.Margin = new Thickness(24, 1, 0, 0); // under the title: the icon's width and the gap
+            _detail.Opacity = 0.7;
+            _detail.TextTrimming = TextTrimming.CharacterEllipsis;
             _track.Child = _fill;
             _track.SizeChanged += (_, _) => Tick(DateTimeOffset.Now);
-            Content = new StackPanel { Children = { row, _track } };
+            Content = new StackPanel { Children = { row, _detail, _track } };
             GotKeyboardFocus += FocusMoved;
             LostKeyboardFocus += FocusMoved;
         }
@@ -202,6 +206,8 @@ internal sealed class IslandCards : StackPanel
                 _icon.Content = Picture(card.Icon, 14);
             _card = card;
             _title.Text = card.Title;
+            _detail.Text = card.Detail ?? "";
+            _detail.Visibility = card.Detail is null ? Visibility.Collapsed : Visibility.Visible;
 
             // The buttons are reused: one that has the focus keeps it when Pause becomes Play.
             while (_actions.Children.Count > card.Actions.Count) _actions.Children.RemoveAt(_actions.Children.Count - 1);
@@ -242,7 +248,8 @@ internal sealed class IslandCards : StackPanel
             // A screen reader reads the focused element's new name aloud: not every second.
             if (_focused && _namedTitle == _card.Title) return;
             _namedTitle = _card.Title;
-            AutomationProperties.SetName(this, _time.Text.Length == 0 ? _card.Title : _card.Title + ", " + _time.Text);
+            var name = _card.Detail is { } detail ? _card.Title + ", " + detail : _card.Title;
+            AutomationProperties.SetName(this, _time.Text.Length == 0 ? name : name + ", " + _time.Text);
         }
 
         /// <summary>"Glyph…" icons are filled shapes, the others are drawn with a line. Neither is mirrored in Arabic.</summary>

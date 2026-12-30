@@ -16,6 +16,9 @@ internal sealed record LiveActivity(string Id, string Icon, string Title, int Pr
     /// <summary>0 to 1, or none.</summary>
     public double? Progress { get; init; }
 
+    /// <summary>A second, quieter line for what changes often (a step, a size so far): shown, never announced.</summary>
+    public string? Detail { get; init; }
+
     /// <summary>What it is, without its state: a screen reader hears it with "ended". The title when none.</summary>
     public string? Name { get; init; }
 
@@ -39,12 +42,13 @@ internal sealed record LiveActivity(string Id, string Icon, string Title, int Pr
 internal sealed class LiveActivities(params Func<LiveActivities, Action>[] sources)
 {
     internal const int MostShown = 3;
-    internal const int RunningTimer = 50, PausedTimer = 20;
+    internal const int RunningTimer = 50, Transfer = 40, Download = 35, ClaudeSession = 30, PausedTimer = 20, Music = 10;
 
     private readonly Dictionary<string, LiveActivity> _cards = [];
     private readonly List<Action> _stops = [];
 
-    internal static LiveActivities Shared { get; } = new(TimerCards.Start, SleepTimerCards.Start);
+    internal static LiveActivities Shared { get; } = new(
+        TimerCards.Start, SleepTimerCards.Start, Files.TransferCards.Start, DownloadCards.Source.Start, ClaudeCards.Source.Start);
 
     internal bool On { get; private set; }
 
@@ -121,6 +125,66 @@ internal sealed class LiveActivities(params Func<LiveActivities, Action>[] sourc
         return seconds >= 3600
             ? string.Create(CultureInfo.InvariantCulture, $"{seconds / 3600}:{seconds / 60 % 60:00}:{seconds % 60:00}")
             : string.Create(CultureInfo.InvariantCulture, $"{seconds / 60}:{seconds % 60:00}");
+    }
+}
+
+/// <summary>
+/// A source with a switch of its own. Its watcher exists while the island and the switch are both on, and rests while nothing
+/// can be seen (the island hidden, the session locked, the display off): its cards stay and are brought up to date afterwards.
+/// </summary>
+/// <param name="prefix">What the ids of its cards start with: they go when it is switched off.</param>
+/// <param name="make">Builds a watcher: how to start it and how to rest it.</param>
+internal sealed class WatchedCards(string prefix, Func<LiveActivities, (Action Watch, Action Pause)> make)
+{
+    private LiveActivities? _board;
+    private (Action Watch, Action Pause)? _watcher;
+    private bool _on, _seen = true, _watching;
+
+    internal bool On
+    {
+        set { _on = value; Apply(); }
+    }
+
+    internal bool Seen
+    {
+        set { _seen = value; Apply(); }
+    }
+
+    /// <summary>The island came on. Returns what tells it that the island went off.</summary>
+    internal Action Start(LiveActivities board)
+    {
+        _board = board;
+        Apply();
+        return () => { _board = null; Apply(); };
+    }
+
+    private void Apply()
+    {
+        var watch = _board is not null && _on && _seen;
+        try
+        {
+            if (_watching && !watch)
+            {
+                _watching = false;
+                _watcher!.Value.Pause();
+            }
+            if (_board is null || !_on)
+            {
+                _watcher = null;
+                foreach (var card in _board?.Cards.Where(c => c.Id.StartsWith(prefix, StringComparison.Ordinal)) ?? [])
+                    _board!.Remove(card.Id);
+            }
+            else if (watch && !_watching)
+            {
+                _watcher ??= make(_board);
+                _watching = true;
+                _watcher.Value.Watch();
+            }
+        }
+        catch (Exception ex) // one watcher that cannot start must not take the island with it
+        {
+            AppLog.Write($"Island source {prefix} could not start: {ex.GetType().Name}");
+        }
     }
 }
 

@@ -24,7 +24,7 @@ namespace Dockhaven;
 /// clicking it) opens a panel with the player controls, the volume and the notifications. A click never takes the focus;
 /// the keyboard comes in from the dock keyboard (Alt+Shift+D, then I). Built in, no other program needed.
 /// </summary>
-public sealed class IslandWindow : Window
+public sealed partial class IslandWindow : Window
 {
     private static readonly FontFamily Icons = new("Segoe Fluent Icons, Segoe MDL2 Assets");
     private readonly App _app = (App)Application.Current;
@@ -184,6 +184,7 @@ public sealed class IslandWindow : Window
         SizeChanged += (_, _) => Center();
         SourceInitialized += (_, _) => NoActivate();
         _cards.NoCardLeft = () => _buttons.FirstOrDefault(b => b.IsVisible)?.Focus();
+        StartActivities();
         Loaded += (_, _) => { Update(); if (!_suppressed) _tick.Start(); StartMedia(); NotificationFeed.Shared.Changed += Bell; Bell(); LiveActivities.Shared.Turn(true); };
         Closed += (_, _) =>
         {
@@ -307,6 +308,7 @@ public sealed class IslandWindow : Window
         if (_suppressed == suppressed || _closed) return;
         _suppressed = suppressed;
         _cards.Hidden = suppressed;
+        WatchWhileSeen();
         if (suppressed)
         {
             LeaveKeyboard(restore: false);
@@ -446,7 +448,7 @@ public sealed class IslandWindow : Window
     private async Task Refresh()
     {
         var session = _session;
-        if (session is null) { Show("", UiNothing()); return; }
+        if (session is null) { Show("", UiNothing()); ShowPlaying("", false); return; }
         try
         {
             var props = await session.TryGetMediaPropertiesAsync();
@@ -457,10 +459,11 @@ public sealed class IslandWindow : Window
             _play.Text = playing ? "" : "";
             Show(playing && !string.IsNullOrWhiteSpace(props.Title) ? "♪ " + props.Title : "", title);
             _songPlaying = playing;
+            ShowPlaying(string.IsNullOrWhiteSpace(props.Title) ? "" : title, playing);
             if (WantsLyricLine && !string.IsNullOrWhiteSpace(props.Title)) await LoadLyricLines(session, props.Title, props.Artist ?? "", props.AlbumTitle ?? "");
             else { _lyricLines = []; _lyricKey = null; }
         }
-        catch (Exception ex) when (ex is COMException or InvalidOperationException) { Show("", UiNothing()); }
+        catch (Exception ex) when (ex is COMException or InvalidOperationException) { Show("", UiNothing()); ShowPlaying("", false); }
     }
 
     private static bool WantsLyricLine => Lyrics.Enabled && (Application.Current as App)?.FeaturePreferences.Current.IslandLyric == true;
@@ -492,8 +495,8 @@ public sealed class IslandWindow : Window
     private void Show(string pill, string panel)
     {
         _song.Text = pill;
-        _song.Visibility = pill.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         _now.Text = panel;
+        ShowSongOnce();
     }
 
     private async void Media(Func<GlobalSystemMediaTransportControlsSession, Windows.Foundation.IAsyncOperation<bool>> command)

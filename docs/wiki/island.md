@@ -2,9 +2,19 @@
 
 **What it does.** A black pill at the top centre of the primary screen: clock, what is playing, notifications, battery, and under them up to three live cards and "+N". Off until switched on (Settings, Widgets, "Live activities in the island"; the saved value is `DockSettings.Island`).
 
-**Files.** `IslandWindow.cs` (the pill, the player, the keyboard), `IslandCards.cs` (the cards), `MainWindow.Island.cs` (on, off, keyboard hand-over), `Services/LiveActivities.cs` (the one card service and its first source, the timers), `Services/Countdowns.cs` (countdown end times and alarms), `SettingsWindow.LiveActivities.cs` (the switch).
+**Files.** `IslandWindow.cs` (the pill, the player, the keyboard), `IslandWindow.Activities.cs` (the player's card, the watched sources' switches), `IslandCards.cs` (the cards), `MainWindow.Island.cs` (on, off, keyboard hand-over), `Services/LiveActivities.cs` (the one card service and its first source, the timers), `Services/Countdowns.cs` (countdown end times and alarms), `Services/DownloadWatcher.cs` (downloads), `ClaudeCards` in `Services/ClaudeActivityWatcher.cs`, `TransferCards` in `Files/TransferProgress.cs`, `SettingsWindow.LiveActivities.cs` (the switches).
 
-**Showing a card from another feature.** Call `LiveActivities.Shared.Show(new LiveActivity(id, icon, title, priority) { ... })` and `Remove(id)`, on the UI thread. Both do nothing while the island is off. A feature that needs a watcher adds a source to the list of `LiveActivities.Shared`: it starts when the island comes on and returns what stops it. A feature with a switch of its own starts and stops its watcher with both switches.
+**The cards.**
+
+| Source | Card | Switch | Priority |
+| --- | --- | --- | --- |
+| Countdowns, focus, sleep timer | time left and buttons | the island | 50, paused 20 |
+| Dockhaven's own transfers (`TransferList`; Explorer's copies cannot be seen) | destination and progress | the island | 40 |
+| Downloads | name and size so far, no percentage | its own, off at first | 35 |
+| Claude Code sessions at work | project; the step on the second line | its own, off at first | 30 |
+| Music | song and artist; while it shows, the pill and the panel do not repeat it | the island | 10 |
+
+**Showing a card from another feature.** Call `LiveActivities.Shared.Show(new LiveActivity(id, icon, title, priority) { ... })` and `Remove(id)`, on the UI thread. Both do nothing while the island is off. A feature that needs a watcher adds a source to the list of `LiveActivities.Shared`: it starts when the island comes on and returns what stops it. A feature with a switch of its own wraps its watcher in `WatchedCards`: it exists only while both switches are on, and pauses while the island is hidden, the session is locked or the display off (its cards stay). Text that changes often goes in `LiveActivity.Detail`, which is shown but never announced.
 
 **Order.** Priority (higher first), then the soonest end, cards without an end last, then the id.
 
@@ -22,5 +32,8 @@
 - The player is the one `MediaSessions.Choose` picks, as on the music card; it can be picked by hand, and the sleep timer shows as a card ([player-and-sleep-timer.md](player-and-sleep-timer.md)).
 
 **Traps.**
+- Card ids are logged when a card cannot be drawn: no file or project name goes into an id.
+- Downloads: only `.crdownload`, `.part`, `.partial` and `.opdownload` files that grow. Windows reports a growing size late, so the folder watcher alone is not enough; the few candidates are looked at every two seconds, and not at all when nothing grows for a minute.
+- A Claude session counts as at work until it says it is done or has written nothing for 5 minutes (a long command writes nothing).
 - A test that turns a board on with `TimerCards.Start`, or builds a widget, must turn it off or dispose it: the timers' events are static.
 - `ScreenReader.Press` alone does not make a `Border` visible to Narrator; the island uses real buttons.
