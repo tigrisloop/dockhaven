@@ -551,6 +551,33 @@ public class NativeWindowsTests
         }
     });
 
+    /// <summary>As in the dock: tiled, then maximized, then minimized by the person still gets the old restore rectangle.</summary>
+    [Fact]
+    public void RecoveryGivesAMinimizedMaximizedTileItsOldRestorePlace() => OnAnUnseenWindow((windows, window) =>
+    {
+        var journal = Path.Combine(Path.GetTempPath(), "dh-maxtile-" + Guid.NewGuid().ToString("N"));
+        var restore = Recovery();
+        try
+        {
+            var tile = windows.Rects(window.Handle)!.Value.Bounds;
+            var old = tile with { X = tile.X + 30, Y = tile.Y + 20 };
+            window.Minimize();
+            // Minimized from maximized, without maximizing it: that would take the focus.
+            Assert.True(windows.PutBack(window.Handle, windows.Place(window.Handle)! with { Maximized = true }));
+            Assert.True(windows.Place(window.Handle)!.Maximized);
+            static string At(Int32Rect r) => $"{r.X} {r.Y} {r.Width} {r.Height}";
+            File.WriteAllText(journal, Line(windows, window.Handle, $"{At(old)} {At(old)} {At(tile)} {At(tile)}"));
+
+            restore.Invoke(null, [journal]);
+
+            var now = windows.Place(window.Handle)!;
+            Assert.True(now.Maximized);
+            Assert.Equal(old, now.Normal);
+            Assert.False(File.Exists(journal));
+        }
+        finally { File.Delete(journal); }
+    });
+
     private static void OnAnUnseenWindow(Action<NativeWindows, UnseenWindow> test) => Sta.Run(() =>
     {
         var previous = SetThreadDpiAwarenessContext(-4); // real pixels, as in the dock

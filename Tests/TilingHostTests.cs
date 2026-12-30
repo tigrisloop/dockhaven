@@ -836,6 +836,23 @@ public sealed class TilingHostTests : IDisposable
         Assert.Equal(moved, window.Bounds);
     }
 
+    /// <summary>A pause puts the window back onto a display that is there; its place on the gone one is not lost with that.</summary>
+    [Fact]
+    public void APauseWhileItsDisplayIsGoneKeepsThePlaceFromBeforeTiling()
+    {
+        _desk.Add(1);
+        Enable(A, B);
+        UnplugA();
+        _host.SetPaused(true);
+        _desk.Run();
+        _host.SetPaused(false);
+        _desk.Run();
+        PlugAIn();
+        Assert.Equal(A.Work, _desk.Windows[1].Bounds);
+        Enable();
+        Assert.Equal(Original, _desk.Windows[1].Bounds);
+    }
+
     private sealed class Desk : ITilingDesktop
     {
         internal readonly WindowMoverTests.FakeWindows Windows = new();

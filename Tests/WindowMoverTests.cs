@@ -722,6 +722,25 @@ public sealed class WindowMoverTests : IDisposable
         Assert.False(File.Exists(Journal));
     }
 
+    /// <summary>A return after a crash that was not seen keeps its line; what the person does with the window then counts.</summary>
+    [Fact]
+    public void AWindowMovedByHandAfterTheRecoveryDoesNotGoBackToTheOldPlace()
+    {
+        Mover().Move(1, Right, MoveSource.Tiling);
+        _windows[1].Later = true;
+        var mover = Mover();
+        mover.RecoverAfterCrash();
+        _windows[1].Later = false;
+        _windows[1].Bounds = Theirs;
+
+        var before = new Dictionary<nint, WindowPlace> { [1] = _windows.Place(1)! };
+        mover.Move(1, Left, MoveSource.Reveal);
+        mover.PutBack(MoveSource.Reveal, before);
+        mover.PutBackAll();
+
+        Assert.Equal(Theirs, _windows[1].Bounds);
+    }
+
     [Fact]
     public void ADamagedJournalIsReadAsFarAsItGoes()
     {

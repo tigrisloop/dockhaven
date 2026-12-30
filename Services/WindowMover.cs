@@ -391,20 +391,32 @@ internal sealed class WindowMover
 
     /// <summary>
     /// A window about to be moved again goes back to <paramref name="place"/>, known from before, not to where it is now.
-    /// An entry it has already keeps its own.
+    /// An entry another source is in too keeps its own.
     /// </summary>
     internal void Owe(nint window, WindowPlace place, MoveSource source)
     {
-        if (_windows.Identify(window) is not { } id || _entries.TryGetValue(id.Handle, out var old) && old.Id == id) return;
-        _entries[id.Handle] = new(id, Bit(source), source, place);
-        if (!Save()) _entries.Remove(id.Handle);
+        if (_windows.Identify(window) is not { } id) return;
+        var old = _entries.GetValueOrDefault(id.Handle);
+        if (old?.Id != id) old = null;
+        else if (old.Movers != Bit(source)) return;
+        _entries[id.Handle] = old is null ? new(id, Bit(source), source, place) : old with { Place = place };
+        if (Save()) return;
+        if (old is null) _entries.Remove(id.Handle); else _entries[id.Handle] = old;
     }
 
     private bool Remember(nint window, WindowId id, MoveSource source)
     {
         _entries.TryGetValue(id.Handle, out var old);
         Entry entry;
-        if (old?.Id == id) entry = old with { Movers = old.Movers | Bit(source), Last = source, Left = null, Asked = false };
+        if (old?.Id == id)
+        {
+            entry = old with { Movers = old.Movers | Bit(source), Last = source, Left = null, Asked = false };
+            // Asked back and not seen there: a window that is neither where it was then nor where it was to go has been
+            // moved by hand since, and this is its place now.
+            if (old is { Asked: true, Left: { } left } && _windows.Place(window) is { } now && !Near(now.Bounds, left.Bounds)
+                && !Near(now.Bounds, left.Normal) && !Near(now.Bounds, OnADisplay(old.Place).Bounds))
+                entry = entry with { Place = now };
+        }
         else if (_windows.Place(window) is { } place) entry = new(id, Bit(source), source, place);
         else return false;
         _entries[id.Handle] = entry;
