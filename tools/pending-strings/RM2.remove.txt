@@ -43,3 +43,5 @@ MigrationSuccess
 MigrationUnsafe
 MigrationDownloadFailed
 MigrationFailed
+AboutUpdateScopeConflict
+AboutUpdateScopeUnknown

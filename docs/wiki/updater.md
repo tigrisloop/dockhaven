@@ -2,7 +2,7 @@
 
 ## Velopack from 1.2.0
 
-Velopack applies updates to `current` after a clean Dockhaven shutdown (`WaitExitThenApplyUpdates` in `App.Updates.cs`, silent when the check runs in the background). The GitHub feed and packages are verified against GitHub's size and SHA-256 metadata. A copy that Setup did not install does not update. See [the implementation and verification notes](../velopack-notes.md).
+Velopack applies updates to `current` after a clean Dockhaven shutdown (`WaitExitThenApplyUpdates` in `App.Updates.cs`, silent when the check runs in the background). The GitHub feed and packages are verified against GitHub's size and SHA-256 metadata. A copy that Setup did not install does not update. A 1.2.0 copy from the old installer can still move itself here: it starts this one with `--restart --migrated-from-inno <id>` and waits for an event, which `App.AnswerOldCopy` sets. See [the implementation and verification notes](../velopack-notes.md).
 
 **What it does.** Checks the GitHub latest release 20 s after start and every 6 h (`App.Updates.cs`). The release feed and its size and SHA-256 come from `Services/VerifiedGitHubUpdates.cs`.
 

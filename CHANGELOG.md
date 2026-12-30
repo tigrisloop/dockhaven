@@ -69,6 +69,7 @@
 - Plugins: the settings row, their Quick Search entries and the plugin guide. Saved workspaces stay. Plugin files you added are left where they are.
 - The Dockhaven MCP server and its settings row. An AI app still set to run `Dockhaven.exe --mcp` gets nothing: it exits at once.
 - The older setup (`Dockhaven-Setup-<version>.exe`) and the in-app move from it. Dockhaven 1.1.x is no longer offered an update: run the new setup, then uninstall the old entry in Installed apps.
+- About no longer says "Not installed" for a copy that the current setup installed.
 - Parts of .NET that Dockhaven never loads (ribbon, XPS and printing libraries, debugger and crash-dump files): the installed folder is 10.6 MB smaller.
 
 ## 1.2.0 (2026-12-17)

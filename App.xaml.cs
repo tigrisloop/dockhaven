@@ -165,8 +165,9 @@ public partial class App : Application
         _smokeReport = e.Args is ["--check", var output] ? output : null;
         if (!Smoke)
         {
+            var takingOver = AppInstallation.IsInstalled && AnswerOldCopy(e.Args);
             var created = false;
-            for (var retry = 0; retry < (e.Args.Contains("--restart") ? 30 : 1); retry++)
+            for (var retry = 0; retry < (takingOver ? 150 : e.Args.Contains("--restart") ? 30 : 1); retry++)
             {
                 _instance?.Dispose();
                 _instance = new Mutex(false, @"Local\Dockhaven", out created);
@@ -293,6 +294,17 @@ public partial class App : Application
         }
         _cardErrors.Started = true;
         if (!Smoke) Services.UiWatchdog.Start(Dispatcher); // last: the start itself is not watched
+    }
+
+    /// <summary>
+    /// A 1.2.0 copy from the old installer that moves to this one starts it with these arguments, waits 15 seconds to hear that it
+    /// arrived, and only then closes. True: it was told, so wait for it to let go of the single-instance mutex.
+    /// </summary>
+    internal static bool AnswerOldCopy(string[] args)
+    {
+        if (args is not ["--restart", "--migrated-from-inno", var id] || !Guid.TryParseExact(id, "N", out var attempt) ||
+            !EventWaitHandle.TryOpenExisting($@"Local\Dockhaven.MigrationReady.{attempt:N}", out var ready)) return false;
+        using (ready) return ready.Set();
     }
 
     /// <summary>Runs <paramref name="action"/> 10 seconds after start (at once in the self-test, which has no waiting time to spare).</summary>

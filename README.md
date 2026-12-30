@@ -182,7 +182,7 @@ Windows SmartScreen may warn about unsigned builds. See [Code signing](docs/CODE
 
 Open **Settings → About Dockhaven → Check for updates** to check manually. With either update switch on, Dockhaven checks GitHub after 20 seconds and every six hours. Turn off **Update notifications** and **Install updates automatically** to disable background requests. Automatic updates wait until Dockhaven can restart safely. GitHub supplies the size and SHA-256 for downloads. See [SECURITY.md](SECURITY.md).
 
-**Coming from 1.1.x?** Those versions are no longer offered an update. Exit the old Dockhaven, install the setup from the releases page, then uninstall the old entry in **Installed apps** (choose **No** if it asks to delete your data) and turn **Start at sign-in** on again in Settings.
+**Still on a copy from `Dockhaven-Setup` (1.1.x, or a 1.2.0 that never moved to the new install)?** 1.1.x is no longer offered an update. Exit the old Dockhaven, install the setup from the releases page, then uninstall the old entry in **Installed apps** (choose **No** if it asks to delete your data) and turn **Start at sign-in** on again in Settings.
 
 ## Built with
 

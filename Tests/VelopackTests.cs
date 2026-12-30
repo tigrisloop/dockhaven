@@ -27,6 +27,19 @@ public sealed class VelopackTests
         Assert.False(Preferences.IsCurrentStartupCommand($"\"{AppInstallation.Current}\"", AppInstallation.Stub));
     }
 
+    [Fact]
+    public void AnOldCopyThatMovesHereIsToldThatWeArrived()
+    {
+        var id = Guid.NewGuid();
+        using var ready = new EventWaitHandle(false, EventResetMode.ManualReset, $@"Local\Dockhaven.MigrationReady.{id:N}");
+        Assert.False(App.AnswerOldCopy(["--restart"]));
+        Assert.False(App.AnswerOldCopy(["--restart", "--migrated-from-inno", "not-an-id"]));
+        Assert.False(App.AnswerOldCopy(["--restart", "--migrated-from-inno", Guid.NewGuid().ToString("N")])); // nobody waits for it
+        Assert.False(ready.WaitOne(0));
+        Assert.True(App.AnswerOldCopy(["--restart", "--migrated-from-inno", id.ToString("N")]));
+        Assert.True(ready.WaitOne(0));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
