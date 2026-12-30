@@ -193,7 +193,14 @@ public sealed class StorageScanTests : IDisposable
     private static Refusal? Check(ScannedFile file) => StorageScan.Check(file, _ => true);
 
     [Fact]
-    public void AnUnchangedFileMayGo() => Assert.Null(Check(Scanned()));
+    public void AnUnchangedFileMayGo()
+    {
+        Assert.Null(Check(Scanned()));
+        Assert.Null(Check(Scanned("~DF12.tmp")));
+        // The folder's name spelled in other capitals (TEMP from the environment) is still the same folder.
+        var file = Scanned("~other.tmp");
+        Assert.Null(Check(file with { Root = file.Root.ToUpperInvariant(), Path = file.Path.ToUpperInvariant() }));
+    }
 
     [Fact]
     public void AGoneOrChangedFileStays()
@@ -289,6 +296,14 @@ public sealed class StorageScanTests : IDisposable
         Assert.Equal(1, result.NotMoved);
         Assert.Equal(1, result.Changed);
         Assert.True(File.Exists(changed.Path));
+    }
+
+    [Fact]
+    public async Task ADriveIsAskedForItsBinOnceNotOncePerFile()
+    {
+        var asked = 0;
+        await StorageScan.Recycle([Scanned("a"), Scanned("b")], _ => Task.FromResult(true), _ => { asked++; return true; });
+        Assert.Equal(1, asked);
     }
 
     [Fact]

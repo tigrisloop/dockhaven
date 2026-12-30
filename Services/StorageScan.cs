@@ -213,7 +213,7 @@ internal static class StorageScan
         {
             // Below its folder, and spelled the way Windows reads it ("f." would delete "f").
             if (!SafeCleanRoot(file.Root) || !path.StartsWith(file.Root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
-                || Path.GetFullPath(path) != path) return Refusal.Changed;
+                || !Path.GetFullPath(path).Equals(path, StringComparison.OrdinalIgnoreCase)) return Refusal.Changed;
             if (path.Length >= 260 || !hasBin(path)) return Refusal.NoBin; // the shell cannot bin a longer path
             var now = new FileInfo(path);
             if (!now.Exists || (now.Attributes & (CloudOnlyMask | FileAttributes.System)) != 0 || IsLink(path, now.Attributes)) return Refusal.Changed;
@@ -234,7 +234,14 @@ internal static class StorageScan
     /// <summary>Checks every file, hands those that pass to <paramref name="recycle"/> and reports which of them are really gone.</summary>
     internal static async Task<CleanResult> Recycle(IReadOnlyList<ScannedFile> files, Func<IReadOnlyList<string>, Task<bool>> recycle, Func<string, bool> hasBin)
     {
-        var checkedFiles = await Task.Run(() => files.Select(f => (File: f, Refusal: Check(f, hasBin))).ToList());
+        // Asked once per drive: a full bin takes Windows a while to answer.
+        var bins = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        bool Bin(string path)
+        {
+            var drive = Path.GetPathRoot(path) ?? "";
+            return bins.TryGetValue(drive, out var has) ? has : bins[drive] = hasBin(path);
+        }
+        var checkedFiles = await Task.Run(() => files.Select(f => (File: f, Refusal: Check(f, Bin))).ToList());
         var send = checkedFiles.Where(c => c.Refusal is null).Select(c => c.File).ToList();
         if (send.Count > 0) await recycle(send.Select(f => f.Path).ToList());
         var moved = await Task.Run(() => send.Where(f => !File.Exists(f.Path)).ToList());
