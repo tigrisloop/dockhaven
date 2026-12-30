@@ -74,7 +74,7 @@ internal static partial class WinGetUpdates
         return [.. args];
     }
 
-    private static string Exe => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+    private static string Exe => Path.Combine(DataFolder.LocalAppData,
         "Microsoft", "WindowsApps", "winget.exe");
 
     /// <summary>The text key that says why WinGet cannot be used, or null when it can.</summary>
