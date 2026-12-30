@@ -1,0 +1,10 @@
+App updates
+App updates (WinGet)
+Check updates
+Checking for updates…
+No app updates found.
+Update selected apps
+Updated
+Updating
+WinGet could not be opened. Check Windows App Installer.
+WinGet timed out.

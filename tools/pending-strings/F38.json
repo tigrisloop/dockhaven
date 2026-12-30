@@ -1,0 +1,137 @@
+{
+  "AppUpdatesCheck": {
+    "tr": "Güncellemeleri denetle",
+    "en": "Check for updates",
+    "ar": "البحث عن تحديثات"
+  },
+  "AppUpdatesSelected": {
+    "tr": "Seçilenleri güncelle",
+    "en": "Update selected",
+    "ar": "تحديث المحددة"
+  },
+  "AppUpdatesAll": {
+    "tr": "Tümünü güncelle",
+    "en": "Update all",
+    "ar": "تحديث الكل"
+  },
+  "AppUpdatesStop": {
+    "tr": "Bu uygulamadan sonra dur",
+    "en": "Stop after this app",
+    "ar": "التوقف بعد هذا التطبيق"
+  },
+  "AppUpdatesChecking": {
+    "tr": "Güncellemeler denetleniyor…",
+    "en": "Checking for updates…",
+    "ar": "جارٍ البحث عن تحديثات…"
+  },
+  "AppUpdatesNone": {
+    "tr": "Uygulama güncellemesi bulunamadı.",
+    "en": "No app updates found.",
+    "ar": "لم يُعثر على تحديثات للتطبيقات."
+  },
+  "AppUpdatesByName": {
+    "tr": "{0} (yalnızca işaretlerseniz)",
+    "en": "{0} (only when you tick it)",
+    "ar": "{0} (فقط عند تحديده)"
+  },
+  "AppUpdatesConfirm": {
+    "tr": "Aşağıdaki uygulamalar güncellensin mi? Kurulum programı yönetici izni isteyebilir ve güncellenirken uygulama kapanabilir.",
+    "en": "Update the apps below? An installer may ask for administrator rights, and an app may close while it updates.",
+    "ar": "هل تريد تحديث التطبيقات أدناه؟ قد يطلب المثبّت صلاحيات المسؤول، وقد يُغلق التطبيق أثناء تحديثه."
+  },
+  "AppUpdatesConfirmYes": {
+    "tr": "Güncelle",
+    "en": "Update",
+    "ar": "تحديث"
+  },
+  "AppUpdatesProgress": {
+    "tr": "Güncelleniyor {0}/{1}: {2}",
+    "en": "Updating {0} of {1}: {2}",
+    "ar": "جارٍ التحديث {0} من {1}: {2}"
+  },
+  "AppUpdatesStopping": {
+    "tr": "Bu uygulamadan sonra duracak.",
+    "en": "Will stop after this app.",
+    "ar": "سيتوقف بعد هذا التطبيق."
+  },
+  "AppUpdatesDone": {
+    "tr": "{0}: güncellendi",
+    "en": "{0}: updated",
+    "ar": "{0}: تم التحديث"
+  },
+  "AppUpdatesFailed": {
+    "tr": "{0}: güncellenemedi {1} {2}",
+    "en": "{0}: not updated {1} {2}",
+    "ar": "{0}: لم يتم التحديث {1} {2}"
+  },
+  "AppUpdatesNotAccepted": {
+    "tr": "{0}: güncellenmedi, koşullar kabul edilmedi",
+    "en": "{0}: not updated, the terms were not accepted",
+    "ar": "{0}: لم يتم التحديث، لم تُقبل الشروط"
+  },
+  "AppUpdatesSkipped": {
+    "tr": "Durduruldu. Güncellenmeyen uygulama sayısı: {0}",
+    "en": "Stopped. Apps not updated: {0}",
+    "ar": "تم الإيقاف. التطبيقات غير المحدَّثة: {0}"
+  },
+  "AppUpdatesTerms": {
+    "tr": "WinGet önce şu koşulları kabul etmenizi istiyor:",
+    "en": "WinGet needs you to accept these terms first:",
+    "ar": "يطلب WinGet قبول هذه الشروط أولاً:"
+  },
+  "AppUpdatesAccept": {
+    "tr": "Kabul et",
+    "en": "Accept",
+    "ar": "قبول"
+  },
+  "AppUpdatesDeclined": {
+    "tr": "Koşullar kabul edilmedi.",
+    "en": "The terms were not accepted.",
+    "ar": "لم تُقبل الشروط."
+  },
+  "AppUpdatesTimeout": {
+    "tr": "WinGet zamanında yanıt vermedi.",
+    "en": "WinGet did not answer in time.",
+    "ar": "لم يستجب WinGet في الوقت المحدد."
+  },
+  "AppUpdatesError": {
+    "tr": "WinGet başlatılamadı.",
+    "en": "WinGet could not be started.",
+    "ar": "تعذّر تشغيل WinGet."
+  },
+  "AppUpdatesListFailed": {
+    "tr": "WinGet güncellemeleri listeleyemedi.",
+    "en": "WinGet could not list the updates.",
+    "ar": "تعذّر على WinGet عرض التحديثات."
+  },
+  "AppUpdatesMissing": {
+    "tr": "WinGet yüklü değil. Microsoft Store'dan “Uygulama Yükleyicisi”ni kurun.",
+    "en": "WinGet is not installed. Install “App Installer” from the Microsoft Store.",
+    "ar": "WinGet غير مثبّت. ثبّت “مثبّت التطبيق” من Microsoft Store."
+  },
+  "AppUpdatesElevated": {
+    "tr": "Dockhaven yönetici olarak çalışıyor. Uygulamaları güncellemek için normal şekilde yeniden açın.",
+    "en": "Dockhaven is running as administrator. Reopen it normally to update apps.",
+    "ar": "يعمل Dockhaven بصلاحيات المسؤول. أعد فتحه بشكل عادي لتحديث التطبيقات."
+  },
+  "AppUpdatesFound": {
+    "tr": "Güncellemesi olan uygulama sayısı: {0}",
+    "en": "App updates available: {0}",
+    "ar": "تحديثات التطبيقات المتوفرة: {0}"
+  },
+  "AppUpdatesWeekly": {
+    "tr": "Haftada bir denetle",
+    "en": "Check once a week",
+    "ar": "التحقق مرة في الأسبوع"
+  },
+  "AppUpdatesWeeklyHelp": {
+    "tr": "Dockhaven yalnızca kaç uygulamanın güncellemesi olduğunu söyler. Hiçbir şey kurmaz.",
+    "en": "Dockhaven only tells you how many apps have updates. It never installs them.",
+    "ar": "يخبرك Dockhaven فقط بعدد التطبيقات التي لها تحديثات، ولا يثبّتها أبداً."
+  },
+  "AppUpdatesOpen": {
+    "tr": "Uygulama güncellemelerini aç",
+    "en": "Open app updates",
+    "ar": "فتح تحديثات التطبيقات"
+  }
+}

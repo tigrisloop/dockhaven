@@ -279,6 +279,7 @@ public partial class App : Application
             StartSnippets();
             StartDeskShelves();
             StartShortcutSheet();
+            StartAppUpdates();
             _corners = new(Dispatcher);
             _corners.Apply(FeaturePreferences.Current.ScreenCorners);
             FeaturePreferences.Changed += (_, _) => _corners.Apply(FeaturePreferences.Current.ScreenCorners);

@@ -167,6 +167,7 @@ internal static class SettingsBackup
                 else if (key.Equals("OwnIndex", StringComparison.OrdinalIgnoreCase)) obj.Remove(key); // it reads every file name of this PC
                 else if (key.Equals("ExcludedFolders", StringComparison.OrdinalIgnoreCase)) obj.Remove(key); // another PC's would hide files here
                 else if (key.Equals("KeepHistory", StringComparison.OrdinalIgnoreCase)) obj.Remove(key); // it writes down what is searched
+                else if (key.Equals("Weekly", StringComparison.OrdinalIgnoreCase)) obj.Remove(key); // it runs WinGet by itself
                 else if (obj[key] is { } child) NoChosenPlaces(child);
             }
         }
