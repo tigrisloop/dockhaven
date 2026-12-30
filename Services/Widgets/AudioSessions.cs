@@ -16,6 +16,7 @@ public sealed class AudioSessions : IDisposable
     public sealed class App
     {
         internal readonly List<ISimpleAudioVolume> Volumes = [];
+        internal readonly HashSet<int> Processes = [];
         public required string Name { get; init; }
         public string? ExecutablePath { get; init; }
         public bool Playing { get; internal set; }
@@ -79,6 +80,7 @@ public sealed class AudioSessions : IDisposable
                     apps[name] = app;
                 }
                 app.Volumes.Add(volume);
+                app.Processes.Add((int)processId);
                 if (state == 1 /* active */) app.Playing = true;
             }
         }
