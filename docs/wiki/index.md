@@ -43,3 +43,4 @@ Page: [number-keys.md](number-keys.md) (Win+1 to Win+9 open dock items while the
 Page: [app-updates.md](app-updates.md) (updates for your apps through winget: what runs, what is passed on, the weekly check).
 Page: [player-and-sleep-timer.md](player-and-sleep-timer.md) (choosing the player the island and media keys control; the sleep timer and its volume recovery).
 Page: [storage.md](storage.md) (the Storage window: what is scanned, what may be deleted, the Recycle Bin).
+Page: [uninstaller.md](uninstaller.md) (installed programs, their uninstallers, leftover scan and the rules for what may be removed).
