@@ -3,6 +3,7 @@ using Dockhaven.Services;
 namespace Dockhaven.Tests;
 
 /// <summary>The sleep timer on a made-up clock and player: no test pauses anything or changes a volume of this PC.</summary>
+[Collection("UiText")]
 public sealed class SleepTimerTests
 {
     private sealed class Player : ISleepTarget
@@ -11,7 +12,7 @@ public sealed class SleepTimerTests
         internal int Pauses, Disposed;
         internal float? VolumeAtPause;
         internal Task Pausing = Task.CompletedTask;
-        public bool Alive { get; set; } = true;
+        public bool Followed { get; set; } = true;
         public void Fade(float share) => Volume = share;
         public void Restore() => Volume = 1;
         public Task PauseAsync()
@@ -146,7 +147,7 @@ public sealed class SleepTimerTests
         using var rig = new Rig();
         rig.Timer.Start(Quarter);
         rig.At(10);
-        rig.Player.Alive = false;
+        rig.Player.Followed = false;
         rig.Followed = null;
         rig.At(9);
         Assert.Equal(1f, rig.Player.Volume);
@@ -154,6 +155,24 @@ public sealed class SleepTimerTests
         rig.At(0);
         Assert.Equal(0, rig.Player.Pauses);
         Assert.Null(rig.Timer.Ends);
+    }
+
+    [Fact]
+    public void SwitchingPlayerWhileFadingGivesTheOldOneItsVolumeBackAndNeverPausesIt()
+    {
+        using var rig = new Rig();
+        rig.Timer.Start(Quarter);
+        rig.At(15);
+        var other = new Player();
+        rig.Player.Followed = false;
+        rig.Followed = other;
+        rig.At(12);
+        Assert.Equal(1f, rig.Player.Volume);
+        Assert.Equal(1, rig.Player.Disposed);
+        Assert.Equal(0.4f, other.Volume, 3);
+        rig.At(0);
+        Assert.Equal(0, rig.Player.Pauses);
+        Assert.Equal(1, other.Pauses);
     }
 
     [Fact]

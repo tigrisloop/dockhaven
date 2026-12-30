@@ -78,7 +78,7 @@ internal sealed class PlayerChoice(IMediaPlayers players, InputHooks hooks, Acti
         if (!key.Up && _chosen is { } id)
         {
             _held |= bit;
-            Send(id, key.Vk);
+            if (!taken) Send(id, key.Vk); // a held key repeats
             return true;
         }
         _held &= ~bit; // a release, or a press that goes to Windows (and so does its release)

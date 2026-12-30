@@ -5,8 +5,8 @@ namespace Dockhaven.Services;
 /// <summary>The one player being put to sleep.</summary>
 internal interface ISleepTarget : IDisposable
 {
-    /// <summary>The player is still there.</summary>
-    bool Alive { get; }
+    /// <summary>It is still the one the music card follows; false once it has closed or another one is followed.</summary>
+    bool Followed { get; }
     /// <summary>Its own volume (not the computer's) as a share of what it was before the first call.</summary>
     void Fade(float share);
     /// <summary>Puts the volume back to what it was; nothing when it was never lowered.</summary>
@@ -16,7 +16,7 @@ internal interface ISleepTarget : IDisposable
 
 /// <summary>
 /// Pauses the player at an end time, after fading it over the last 30 seconds; the volume it lowered is put back after the
-/// pause, on <see cref="Cancel"/>, on exit (<see cref="Dispose"/>) and when the player closes. It keeps the end time, not a
+/// pause, on <see cref="Cancel"/>, on exit (<see cref="Dispose"/>) and when another player is followed. It keeps the end time, not a
 /// count of ticks, and looks at the clock at least every 5 seconds, so a PC that slept past the end pauses on waking.
 /// Off: no timer. Used on the UI thread only.
 /// </summary>
@@ -84,7 +84,7 @@ internal sealed class SleepTimer(Func<ISleepTarget?> find, Func<DateTimeOffset>?
             Next(left - FadeTime);
             return;
         }
-        if (_target is { Alive: false }) Release();
+        if (_target is { Followed: false }) Release();
         _target ??= find();
         if (left > TimeSpan.Zero)
         {

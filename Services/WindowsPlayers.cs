@@ -53,7 +53,9 @@ internal sealed class WindowsPlayers : IMediaPlayers
     {
         try
         {
-            if (Find(id) is not { } session) return;
+            // The picked player may have just closed: the press goes to the one followed instead.
+            var session = Find(id) ?? (_manager is { } manager && Sessions() is { } all ? MediaSessions.Choose(manager.GetCurrentSession(), all, null) : null);
+            if (session is null) return;
             await (key switch
             {
                 0xB0 => session.TrySkipNextAsync(),
@@ -69,15 +71,35 @@ internal sealed class WindowsPlayers : IMediaPlayers
     }
 
     /// <summary>The player the music card follows, for the sleep timer.</summary>
-    internal ISleepTarget? OpenFollowed()
+    internal ISleepTarget? OpenFollowed() => FollowedId() is { } id ? new Target(this, id) : null;
+
+    private string? FollowedId()
     {
         try
         {
             if (_manager is null || Sessions() is not { } all) return null;
-            return MediaSessions.Choose(_manager.GetCurrentSession(), all, null) is { } session && MediaSessions.PlayerId(session) is { } id
-                ? new Target(this, id) : null;
+            return MediaSessions.Choose(_manager.GetCurrentSession(), all, null) is { } session ? MediaSessions.PlayerId(session) : null;
         }
         catch (COMException) { return null; }
+    }
+
+    /// <summary>The player's audio sessions on the default output device.</summary>
+    internal static PlayerAudio AudioOf(string player)
+    {
+        var sessions = new AudioSessions();
+        try
+        {
+            var found = sessions.Read().Where(app => Belongs(player, app))
+                .SelectMany(app => app.Volumes.Select(volume => new PlayerVolume(Path.GetFileName(app.ExecutablePath) ?? app.Name, volume)))
+                .ToList();
+            return new(found, sessions);
+        }
+        catch (Exception ex) when (ex is COMException or InvalidComObjectException or System.ComponentModel.Win32Exception)
+        {
+            AppLog.Write("Sleep timer: the player's volume cannot be read: " + ex.Message);
+            sessions.Dispose();
+            return new([], null);
+        }
     }
 
     /// <summary>A player id that is the program's file name, with or without ".exe" ("Spotify.exe", "MSEdge").</summary>
@@ -115,47 +137,13 @@ internal sealed class WindowsPlayers : IMediaPlayers
 
     private sealed class Target(WindowsPlayers players, string id) : ISleepTarget
     {
-        private AudioSessions? _audio;
-        private List<(AudioSessions.ISimpleAudioVolume Volume, float Was)>? _levels;
+        private SleepVolumes.Fade? _fade;
 
-        public bool Alive => players.Ids() is not { } open || open.Contains(id);
+        public bool Followed => players.Sessions() is null || players.FollowedId() == id;
 
-        public void Fade(float share) => Set(share, Levels());
+        public void Fade(float share) => (_fade ??= SleepVolumes.Shared.Open(id)).Set(share);
 
-        public void Restore()
-        {
-            if (_levels is not null) Set(1, _levels);
-        }
-
-        private static void Set(float share, List<(AudioSessions.ISimpleAudioVolume Volume, float Was)> levels)
-        {
-            var context = AudioEndpoint.OwnContext;
-            foreach (var (volume, was) in levels)
-            {
-                try { volume.SetMasterVolume(was * share, ref context); }
-                catch (Exception ex) when (ex is COMException or InvalidComObjectException) { AppLog.Write("Sleep timer: volume not set: " + ex.Message); }
-            }
-        }
-
-        // The volumes as they were, read once before the first change.
-        private List<(AudioSessions.ISimpleAudioVolume, float)> Levels()
-        {
-            if (_levels is not null) return _levels;
-            _levels = [];
-            try
-            {
-                _audio = new AudioSessions();
-                foreach (var app in _audio.Read().Where(app => Belongs(id, app)))
-                    foreach (var volume in app.Volumes)
-                        if (volume.GetMasterVolume(out var level) == 0) _levels.Add((volume, level));
-            }
-            catch (Exception ex) when (ex is COMException or InvalidComObjectException or System.ComponentModel.Win32Exception)
-            {
-                AppLog.Write("Sleep timer: the player's volume cannot be read: " + ex.Message);
-            }
-            if (_levels.Count == 0) AppLog.Write("Sleep timer: no audio session found for the player; it is paused without fading.");
-            return _levels;
-        }
+        public void Restore() => _fade?.Restore(players.Ids() is not { } open || open.Contains(id));
 
         public async Task PauseAsync()
         {
@@ -173,7 +161,7 @@ internal sealed class WindowsPlayers : IMediaPlayers
             }
         }
 
-        public void Dispose() => _audio?.Dispose();
+        public void Dispose() => _fade?.Dispose();
     }
 
     private sealed class Off(Action? off) : IDisposable

@@ -16,7 +16,7 @@ public sealed class PlayerPanelTests
 {
     private sealed class Nothing : ISleepTarget
     {
-        public bool Alive => true;
+        public bool Followed => true;
         public void Fade(float share) { }
         public void Restore() { }
         public Task PauseAsync() => Task.CompletedTask;

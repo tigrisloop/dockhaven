@@ -87,6 +87,22 @@ public sealed class PlayerChoiceTests
     }
 
     [Fact]
+    public void AHeldKeyThatRepeatsIsSentOnce()
+    {
+        using var rig = new Rig();
+        rig.Choice.Choose("Chrome");
+        Assert.True(rig.Press(Next));
+        Assert.True(rig.Press(Next));
+        Assert.True(rig.Press(Next));
+        Assert.True(rig.Press(Next, up: true));
+        rig.Run();
+        Assert.Single(rig.Players.Sent);
+        Assert.True(rig.Press(Next));
+        rig.Run();
+        Assert.Equal(2, rig.Players.Sent.Count);
+    }
+
+    [Fact]
     public void ItReturnsToAutomaticWhenThatPlayerCloses()
     {
         using var rig = new Rig();

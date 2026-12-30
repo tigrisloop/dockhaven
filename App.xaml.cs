@@ -203,6 +203,7 @@ public partial class App : Application
             Prefs = Preferences.Read();
             TaskbarReplacementSession.RestoreAfterCrash();
             Services.CursorControl.RecoverAfterCrash(); // a dock that was ended may have left the pointer hidden
+            Services.SleepVolumes.Shared.RecoverAfterCrash(); // or a player quiet, ended during a sleep timer's fade
             AppDomain.CurrentDomain.UnhandledException += (_, args) =>
             {
                 if (!args.IsTerminating) return;
