@@ -211,6 +211,13 @@ public sealed class LeftoverScanTests : IDisposable
         Assert.Empty(steps);
     }
 
+    [Fact]
+    public void TheRunningProcessesComeWithTheirParents()
+    {
+        var running = ProcessTree.Running(); // reading only
+        Assert.Contains(running, p => p.Id == Environment.ProcessId && p.Parent > 0);
+    }
+
     // ---- Names ------------------------------------------------------------------------------------
 
     [Theory]
