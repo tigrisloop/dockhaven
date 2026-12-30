@@ -59,20 +59,6 @@ public sealed class UpdateRobustnessTests
             ReleaseUpdate.UninstallKeyFor("11111111-2222-3333-4444-555555555555"));
     }
 
-    [Theory]
-    [InlineData("1.2.0", "1.2.0")]
-    [InlineData("1.2.0-beta1", "1.2.0")]
-    [InlineData("1.2.0-beta1+abc", "1.2.0")]
-    [InlineData("1.2.0+abc", "1.2.0")]
-    public void BuildVersionsWithSuffixesParse(string text, string expected)
-    {
-        Assert.True(ReleaseUpdate.TryParseBuildVersion(text, out var version));
-        Assert.Equal(Version.Parse(expected), version);
-    }
-
-    [Fact]
-    public void GarbageBuildVersionIsRejected() => Assert.False(ReleaseUpdate.TryParseBuildVersion("dev", out _));
-
     [Fact]
     public async Task BackgroundFileWorkHoldsBackAnAutomaticUpdateUntilItFinishes()
     {

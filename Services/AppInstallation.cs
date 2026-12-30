@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.IO;
+using System.Security.Principal;
+using System.Text.RegularExpressions;
 using Velopack.Locators;
 
 namespace Dockhaven.Services;
@@ -17,6 +19,44 @@ internal static class AppInstallation
         VelopackLocator.Current is { AppId: PackId, CurrentlyInstalledVersion: not null } locator &&
         string.Equals(locator.RootAppDir, Root, StringComparison.OrdinalIgnoreCase);
     internal static string? LaunchPath => IsInstalled ? Stub : Environment.ProcessPath;
+
+    internal static bool IsElevated()
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+    }
+
+    /// <summary>A plain local path with no junction or link anywhere on the way to it.</summary>
+    internal static bool HasNoRedirects(string path)
+    {
+        if (!Regex.IsMatch(path, @"\A[A-Za-z]:\\") || path[2..].Contains(':') || path.Contains('/') || path.Contains('"') || path.Contains('\0'))
+            return false;
+        for (string? item = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path)); item is not null; item = Path.GetDirectoryName(item))
+        {
+            try { if ((File.GetAttributes(item) & FileAttributes.ReparsePoint) != 0) return false; }
+            catch (FileNotFoundException) { }
+            catch (DirectoryNotFoundException) { }
+        }
+        return true;
+    }
+
+    /// <summary>An update must never replace a folder that holds the settings.</summary>
+    internal static void VerifyDefaultDestination()
+    {
+        if (!HasNoRedirects(DataFolder.DefaultRoot) || !HasNoRedirects(DataFolder.Root) || !HasNoRedirects(Root) ||
+            Overlaps(Root, DataFolder.DefaultRoot) || Overlaps(Root, DataFolder.Root))
+            throw new InvalidDataException("The default installation directory overlaps a settings folder or uses a redirect.");
+    }
+
+    private static bool Overlaps(string left, string right)
+    {
+        left = Path.TrimEndingDirectorySeparator(Path.GetFullPath(left));
+        right = Path.TrimEndingDirectorySeparator(Path.GetFullPath(right));
+        return Within(left, right) || Within(right, left);
+
+        static bool Within(string path, string root) => path.Equals(root, StringComparison.OrdinalIgnoreCase) ||
+            path.StartsWith(Path.EndsInDirectorySeparator(root) ? root : root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+    }
 
     internal static void AfterInstall()
     {

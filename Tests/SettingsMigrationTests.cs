@@ -117,6 +117,9 @@ public class SettingsMigrationTests
         Assert.True(File.Exists(Path.Combine(directory, "launchpad.json")));
     }
 
+    /// <summary>Settings of features that were removed since: an old file may hold them, they are not written back.</summary>
+    private static readonly string[] Removed = ["EnabledPlugins", "Mcp"];
+
     private static JsonNode Read(string path) => JsonNode.Parse(File.ReadAllText(path))!;
 
     private static void AssertRetained(JsonNode? expected, JsonNode? actual, string path)
@@ -126,6 +129,7 @@ public class SettingsMigrationTests
             var target = Assert.IsType<JsonObject>(actual);
             foreach (var (key, value) in fields)
             {
+                if (path == "feature-settings.json" && Removed.Contains(key)) continue;
                 Assert.True(target.TryGetPropertyValue(key, out var saved), $"Missing {path}.{key}");
                 AssertRetained(value, saved, $"{path}.{key}");
             }

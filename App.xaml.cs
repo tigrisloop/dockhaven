@@ -161,21 +161,13 @@ public partial class App : Application
             return;
         }
         if (e.Args is ["--dump-text", var dumpPath]) { UiText.DumpEnglish(dumpPath); Shutdown(); return; } // template for translators
-        // "--mcp": started by an MCP client (Claude Desktop, Claude Code) on stdin/stdout. No window; it only bridges to the running dock.
-        if (e.Args is ["--mcp"])
-        {
-            var code = Task.Run(() => Dockhaven.Services.Mcp.McpTransport.RunBridgeAsync(Console.OpenStandardInput(), Console.OpenStandardOutput())).GetAwaiter().GetResult(); // off the UI thread: its awaits must not need it
-            Environment.Exit(code);
-            return;
-        }
+        if (e.Args is ["--mcp"]) { Environment.Exit(0); return; } // the MCP server was removed; an AI app still set to start it must not start a dock
         _smokeReport = e.Args is ["--check", var output] ? output : null;
         if (!Smoke)
         {
-            var migrating = AppInstallation.IsInstalled && e.Args is ["--restart", InnoMigration.RestartSwitch, var attemptId] &&
-                Guid.TryParseExact(attemptId, "N", out var attempt) &&
-                EventWaitHandle.TryOpenExisting(InnoMigration.ReadyEvent(attempt), out var ready) && SignalMigrationReady(ready);
+            var takingOver = AppInstallation.IsInstalled && AnswerOldCopy(e.Args);
             var created = false;
-            for (var retry = 0; retry < (migrating ? 150 : e.Args.Contains("--restart") ? 30 : 1); retry++)
+            for (var retry = 0; retry < (takingOver ? 150 : e.Args.Contains("--restart") ? 30 : 1); retry++)
             {
                 _instance?.Dispose();
                 _instance = new Mutex(false, @"Local\Dockhaven", out created);
@@ -226,7 +218,7 @@ public partial class App : Application
                 args.Handled = true;
             };
             // Before anything saves settings: saved settings are how a returning user is recognised.
-            CompleteFirstInstall(e.Args.Contains(InnoMigration.RestartSwitch));
+            CompleteFirstInstall();
             if (_exiting) return; // closed while the question was open
         }
         else Prefs.Screen = "all";
@@ -300,15 +292,19 @@ public partial class App : Application
         else if (e.Args.Contains("--settings")) _ = Dispatcher.InvokeAsync(async () => { await Task.Delay(3500); if (FeatureDock is { } dock) dock.OpenFeatureSettings(); else ShowSettings(); }); // open Settings at start
         if (!Smoke)
         {
-            if (AppInstallation.IsInstalled && File.Exists(InnoMigration.PendingCleanup))
-                _ = Dispatcher.InvokeAsync(FinishInnoMigrationAsync, DispatcherPriority.ApplicationIdle);
         }
         _cardErrors.Started = true;
         if (!Smoke) Services.UiWatchdog.Start(Dispatcher); // last: the start itself is not watched
     }
 
-    private static bool SignalMigrationReady(EventWaitHandle ready)
+    /// <summary>
+    /// A 1.2.0 copy from the old installer that moves to this one starts it with these arguments, waits 15 seconds to hear that it
+    /// arrived, and only then closes. True: it was told, so wait for it to let go of the single-instance mutex.
+    /// </summary>
+    internal static bool AnswerOldCopy(string[] args)
     {
+        if (args is not ["--restart", "--migrated-from-inno", var id] || !Guid.TryParseExact(id, "N", out var attempt) ||
+            !EventWaitHandle.TryOpenExisting($@"Local\Dockhaven.MigrationReady.{attempt:N}", out var ready)) return false;
         using (ready) return ready.Set();
     }
 
@@ -557,7 +553,6 @@ public partial class App : Application
         _quickLook?.Dispose();
         _lowBattery?.Dispose();
         DockProfiles?.Dispose();
-        _mcp?.Dispose();
         _exiting = true;
         _updateTimer?.Stop();
         SystemEvents.DisplaySettingsChanged -= DisplayChanged;

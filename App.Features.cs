@@ -18,7 +18,6 @@ public partial class App
     private CornerWindows? _corners;
     private QuickLookHost? _quickLook;
     private LowBatteryWatcher? _lowBattery;
-    private Dockhaven.Services.Mcp.McpHost? _mcp;
     internal DockProfileHost? DockProfiles { get; private set; }
     /// <summary>Look at the sun again (the saved city or the switch changed).</summary>
     internal void RefreshSunTheme() => _sunTheme?.Refresh();
@@ -129,7 +128,6 @@ public partial class App
         _musicTint ??= new MusicTintWatcher(features);
         _lowBattery ??= new LowBatteryWatcher(features);
         DockProfiles ??= new DockProfileHost(features);
-        _mcp ??= new Dockhaven.Services.Mcp.McpHost(features);
         features.Changed += (_, _) => SyncBluetoothToast();
         SyncBluetoothToast();
         var dock = new MainWindow(features);

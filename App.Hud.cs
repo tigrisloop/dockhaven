@@ -27,11 +27,4 @@ public partial class App
         }
         MessagePill.ShowMessage(iconKey, text);
     }
-
-    /// <summary>After the move from the old installer: from the full dock, and with the compact dock in a box that stays.</summary>
-    internal void TellMoved(string message, Action<string> box)
-    {
-        if (_featureDock is not null) Ui.ShowHud("IconBell", message);
-        else box(message);
-    }
 }

@@ -29,7 +29,7 @@ PHASE LOOP (every phase)
 4. Commit, update docs/release-<version>-notes.md (what changed, what you verified with the command and its result, what you could not test with manual steps for me), docs/wiki/, CHANGELOG.md "Unreleased", then merge into release/<version> and start the next phase.
 
 README (every release, on release/<version>)
-- Set <Version> in Dockhaven.csproj and AppVersion in installer/Dockhaven.iss to <version> in the first commit.
+- Set <Version> in Dockhaven.csproj to <version> in the first commit.
 - README.md: add or update the feature sections for every new feature (one or two plain lines each, the Settings path, the hotkey); a short "What's new in <version>" section under the intro that replaces the previous one; the download line and every version in the Build and Releasing examples set to <version>; a "Size and resource use" section with the download sizes and the idle RAM, CPU and GPU numbers from perf-probe (defaults and all features on, the PC they were measured on); screenshots of the flagship features in docs/media/ (stills). Update docs/readme/source.md the same way and regenerate the translations with `python tools/translate_readme.py`. Update SECURITY.md for anything touching the network, other apps' windows, the keyboard or private data, and docs/ARCHITECTURE.md where the map changes.
 - CHANGELOG.md: move "Unreleased" to "<version> (date)" with Added, Changed, Fixed.
 - /unslop on README, CHANGELOG and notes text, then /document-release to check they match what shipped.
@@ -45,7 +45,7 @@ FINAL GATE AND PUSH
 FOR 1.2.1 (the 1.2.1 update plan wins where it differs; PHASE LOOP and FINAL GATE above do not apply)
 - "Phase" means one feature, fix or foundation; branches are v121-f01..f53, v121-x01..x17, v121-s1..s8. In the final table write Feature, Fix or Foundation in the phase column.
 - Instead of "consult the advisor", ask one fresh Opus agent, and only when a bug survives two fixes or a design choice is hard to undo.
-- Set <Version> in Dockhaven.csproj and AppVersion in installer/Dockhaven.iss. The setup that ships is Velopack (tools/pack-velopack.ps1); the Inno setup is only the bridge for existing Inno installs. There is no portable edition.
+- Set <Version> in Dockhaven.csproj. The setup that ships is Velopack (tools/pack-velopack.ps1). There is no portable edition.
 - Settings files from 1.1.7 to 1.2.0 load unchanged.
 - /health is not used: record the Quick gate, the warning count and the perf-probe numbers before and after.
 - /document-release is not used (it pushes and touches pull requests): the documentation check of the plan's final gate replaces it.
