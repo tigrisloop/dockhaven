@@ -1,0 +1,23 @@
+{
+  "ScreenTimeSwitch": {"tr": "Ekran süresini kaydet", "en": "Record screen time", "ar": "تسجيل وقت استخدام الشاشة"},
+  "ScreenTimeHelp": {
+    "tr": "Öndeki programın adını ve ne kadar süre önde kaldığını yalnızca bu bilgisayarda, en fazla 30 gün tutar. Pencere başlığı, dosya yolu veya web adresi tutulmaz. Bilgisayar kilitliyken, ekran kapalıyken veya 5 dakika kimse dokunmadığında sayım durur (bir video veya sunum ekranı açık tutmuyorsa). Bu süreler hiçbir yedeğe veya rapora girmez. Bunu kapatmak süreleri silmez; Temizle'ye basana kadar kalırlar. Buradaki temizleme yalnızca süreleri siler, sınırlarınız kalır; \"Sık kullandıklarımı önce göster\" sayımlarının ayrı bir temizleme düğmesi vardır.",
+    "en": "Keeps the name of the program in front and how long it was there, on this PC only, for at most 30 days. No window titles, file paths or web addresses. Counting stops while the PC is locked, the screen is off, or nobody has touched it for 5 minutes (unless a video or a presentation keeps the screen on). These times are never in a backup or a report. Switching this off keeps the recorded times until Clear. Clear here removes only the times, your limits stay; the counts of \"Show what I use most first\" have their own Clear.",
+    "ar": "يحتفظ باسم البرنامج الظاهر في المقدمة ومدة بقائه، على هذا الكمبيوتر فقط، لمدة 30 يومًا على الأكثر. لا يحفظ عناوين النوافذ أو مسارات الملفات أو عناوين الويب. يتوقف العد عند قفل الكمبيوتر أو إطفاء الشاشة أو عدم لمسه لمدة 5 دقائق (ما لم يُبقِ فيديو أو عرض تقديمي الشاشة مضاءة). لا تدخل هذه الأوقات في أي نسخة احتياطية أو تقرير. إيقاف هذا الخيار يُبقي الأوقات المسجلة حتى تمسحها. المسح هنا يزيل الأوقات فقط وتبقى حدودك؛ أما أعداد \"عرض ما أستخدمه أكثر أولًا\" فلها زر مسح خاص."
+  },
+  "ScreenTimeOpen": {"tr": "Ekran süresini göster", "en": "Show screen time", "ar": "عرض وقت الشاشة"},
+  "ScreenTimeClear": {"tr": "Ekran sürelerini temizle", "en": "Clear screen times", "ar": "مسح أوقات الشاشة"},
+  "ScreenTimeCleared": {"tr": "Ekran süreleri temizlendi.", "en": "Screen times cleared.", "ar": "تم مسح أوقات الشاشة."},
+  "ScreenTimeClearFailed": {"tr": "Ekran süreleri temizlenemedi.", "en": "The screen times could not be cleared.", "ar": "تعذر مسح أوقات الشاشة."},
+  "ScreenTimeDay": {"tr": "Gün", "en": "Day", "ar": "اليوم"},
+  "ScreenTimeToday": {"tr": "Bugün", "en": "Today", "ar": "اليوم الحالي"},
+  "ScreenTimeApp": {"tr": "Uygulama", "en": "App", "ar": "التطبيق"},
+  "ScreenTimeOnDay": {"tr": "O gün", "en": "That day", "ar": "في ذلك اليوم"},
+  "ScreenTimeWeek": {"tr": "7 gün", "en": "7 days", "ar": "7 أيام"},
+  "ScreenTimeLimit": {"tr": "Günlük sınır", "en": "Daily limit", "ar": "الحد اليومي"},
+  "ScreenTimeLimitFor": {"tr": "{0} için günlük sınır", "en": "Daily limit for {0}", "ar": "الحد اليومي لـ {0}"},
+  "ScreenTimeNoLimit": {"tr": "Sınır yok", "en": "No limit", "ar": "بلا حد"},
+  "ScreenTimeTotals": {"tr": "Toplam: o gün {0}, 7 günde {1}", "en": "Total: {0} that day, {1} in 7 days", "ar": "المجموع: {0} في ذلك اليوم، {1} خلال 7 أيام"},
+  "ScreenTimeEmpty": {"tr": "Henüz kaydedilmiş süre yok.", "en": "No times recorded yet.", "ar": "لا توجد أوقات مسجلة بعد."},
+  "ScreenTimeReminder": {"tr": "{0}: günlük {1} sınırına ulaşıldı", "en": "{0}: daily limit of {1} reached", "ar": "{0}: تم بلوغ الحد اليومي {1}"}
+}

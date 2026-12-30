@@ -124,8 +124,8 @@ internal static class SettingsBackup
             foreach (var child in array.OfType<System.Text.Json.Nodes.JsonNode>()) Scrub(child);
     }
 
-    /// <summary>Features that listen to the keyboard or the mouse: a restore switches none of them on, this PC's own record stays.</summary>
-    private static readonly string[] HooksInput = ["QuickLook", "MouseTools", "Snippets", "ShortcutSheet", "NumberKeys"];
+    /// <summary>Features that listen to the keyboard or the mouse, or write down what is used: a restore switches none of them on, this PC's own record stays.</summary>
+    private static readonly string[] HooksInput = ["QuickLook", "MouseTools", "Snippets", "ShortcutSheet", "NumberKeys", "ScreenTime"];
 
     /// <summary>A file someone else made must not switch on the MCP server (and its "allow" tools), point Ask AI or Mars at a provider or another address, start the mouse listening that moves windows, choose a recordings folder or calendar link, or switch on what hooks the keyboard or the mouse: those stay as set on this PC.</summary>
     private static byte[] WithoutOutsideAccess(byte[] bytes)

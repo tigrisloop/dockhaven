@@ -16,6 +16,7 @@
   "StandbyAuto": true,
   "ScreenCorners": { "Enabled": true },
   "UsageRanking": {"Off": false},
+  "ScreenTime": {"Enabled": true},
   "FileSearch": {"Off": false, "EverythingOff": false, "OwnIndex": false},
   "AttentionBounce": { "Enabled": true },
   "QuickLook": { "Enabled": true },
