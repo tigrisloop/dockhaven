@@ -1,11 +1,13 @@
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Dockhaven.Services;
+using Dockhaven.Services.Notifications;
 using Op = Dockhaven.Services.ShellHelper.Op;
 
 namespace Dockhaven.Tests;
@@ -129,6 +131,22 @@ public class ShellHelperTests
         }
     }
 
+    /// <summary>The two callers that hold a shell item or an app id and not a file path.</summary>
+    [Fact]
+    public void AppAndJumpListIconsComeFromTheHelperToo() => Sta.Run(() =>
+    {
+        var app = NotificationApps.LoadIcon("Microsoft.Windows.Explorer", 256, exact: true);
+        Assert.Equal(256, Math.Max(app!.PixelWidth, app.PixelHeight));
+
+        var iid = new Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE"); // IShellItem
+        Assert.Equal(0, SHCreateItemFromParsingName(Notepad, 0, ref iid, out var pointer));
+        using var item = new ShellComObject(pointer);
+        var read = typeof(NativeJumpListSession).GetMethod("ReadIcon", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var icon = (BitmapSource?)read.Invoke(null, [item]);
+        Assert.Equal((24, 24), (icon!.PixelWidth, icon.PixelHeight));
+        Assert.Contains(Pixels(icon).Where((_, i) => i % 4 == 3), alpha => alpha > 200);
+    });
+
     [Fact]
     public void TheHelperNamesItsProductAndVersion()
     {
@@ -191,4 +209,6 @@ public class ShellHelperTests
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "SHGetFileInfoW")]
     private static extern nint SHGetFileInfo(string path, uint attributes, ref FileInfoW info, uint size, uint flags);
     [DllImport("user32.dll")] private static extern bool DestroyIcon(nint icon);
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern int SHCreateItemFromParsingName(string path, nint context, ref Guid iid, out nint item);
 }
