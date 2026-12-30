@@ -88,6 +88,8 @@ internal sealed class WindowMover
     private readonly Dictionary<WindowId, int> _holds = [];
     private readonly HashSet<(WindowId, string)> _applied = [];
     private readonly Dictionary<nint, (WindowId Id, WindowPlace Before)> _stoppedTiling = [];
+    /// <summary>Tiled windows let float: their journal entry is only the way back, until tiling takes or returns them.</summary>
+    private readonly HashSet<WindowId> _floated = [];
 
     /// <summary>
     /// Where the window was, and where the last move left it (null when that is not known). <paramref name="Asked"/>: a put back
@@ -115,7 +117,9 @@ internal sealed class WindowMover
     /// <summary>Owns the window until <see cref="Release"/>: lower sources do not move it.</summary>
     internal void Hold(nint window, MoveSource source)
     {
-        if (_windows.Identify(window) is { } id) _holds[id] = _holds.GetValueOrDefault(id) | Bit(source);
+        if (_windows.Identify(window) is not { } id) return;
+        _holds[id] = _holds.GetValueOrDefault(id) | Bit(source);
+        if (source == MoveSource.Tiling) _floated.Remove(id);
     }
 
     internal void Release(nint window, MoveSource source)
@@ -219,11 +223,16 @@ internal sealed class WindowMover
         && _windows.Identify(window) is { } id && TilingOwns(id);
 
     internal bool TilingOwns(WindowId id) =>
-        (_holds.GetValueOrDefault(id) & Bit(MoveSource.Tiling)) != 0
-        || HasTilingJournal(id);
+        ((_holds.GetValueOrDefault(id) & Bit(MoveSource.Tiling)) != 0 || HasTilingJournal(id) && !_floated.Contains(id))
+        // Tiling lays no maximized window out: after a display change the display memory takes it back.
+        && !_windows.Traits((nint)id.Handle, 0).HasFlag(WindowTraits.Maximized);
+
+    /// <summary>Tiling lets the window float: it is neither held nor to be put back now.</summary>
+    internal void Float(WindowId id) => _floated.Add(id);
 
     internal void DeferTilingRestore(WindowId id, WindowPlace before)
     {
+        _floated.Remove(id);
         if (HasTilingJournal(id)) _stoppedTiling[(nint)id.Handle] = (id, before);
     }
 
@@ -267,6 +276,7 @@ internal sealed class WindowMover
         foreach (var (handle, entry) in _entries.ToArray())
         {
             if ((entry.Movers & Bit(source)) == 0 || only?.Invoke((nint)handle) == false) continue;
+            if (source == MoveSource.Tiling) _floated.Remove(entry.Id); // to be put back: tiling's again
             var rest = entry.Movers & ~Bit(source);
             if (rest != 0 && before is not null && before.TryGetValue((nint)handle, out var found))
             {

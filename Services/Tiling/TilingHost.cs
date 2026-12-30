@@ -199,6 +199,7 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
             case WindowEvents.MoveSizeStart:
                 if (window == 0) return;
                 _dragging[window] = _tiles.ContainsKey(window) || _away.Keys.Any(id => id.Handle == window)
+                    || _before.ContainsKey(window) // a floated one too: its drag is the person's
                     ? windows.Rects(window)?.Frame : null;
                 Cancel();
                 return;
@@ -239,6 +240,8 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
         // Windows can move a window during a topology change. That is not a user move.
         _topologyPending = true;
         mover.ForgetLeft(MoveSource.Tiling);
+        // What Windows does to a tile now is no move by the person and no refusal, also to one out of sight until later.
+        foreach (var tile in _tiles.Values) (tile.Reached, tile.Attempts) = (false, 0);
         Cancel();
         Schedule(Settle);
     }
@@ -319,9 +322,9 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
                 PersonMoved(window);
                 continue;
             }
-            // A window refusing a tile may put itself on a different monitor. Keep the assignment until Windows
-            // reports a topology change, or the window changes virtual desktop.
-            var display = !_topologyPending && existing?.Space.Desktop == app.Desktop
+            // A window refusing a tile may put itself on a different monitor, and Windows moves windows off a display that
+            // goes. A tile keeps its display while that is connected, unless the window changes virtual desktop.
+            var display = existing?.Space.Desktop == app.Desktop
                 ? screens.FirstOrDefault(screen => screen.Key == existing.Space.Display)
                 : default;
             var home = _away.TryGetValue(id, out var away)
@@ -510,6 +513,7 @@ internal sealed class TilingHost(ITilingDesktop desktop, IWindowSystem windows, 
     {
         if (!_tiles.TryGetValue(window, out var tile)) return false;
         _floating.Add(tile.Id);
+        mover.Float(tile.Id);
         Remove(window, restore: false);
         Schedule();
         return true;

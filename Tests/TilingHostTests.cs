@@ -715,6 +715,127 @@ public sealed class TilingHostTests : IDisposable
         Assert.Equal(A.Work, _desk.Windows[1].Bounds);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ADisplayGoneAndBackBeforeALayoutKeepsItsWindows(bool busy)
+    {
+        _desk.Add(1);
+        _desk.Add(2, B.Handle).Bounds = Original with { X = 1010 };
+        Enable(A, B);
+        var second = _desk.Windows[2].Bounds;
+        _desk.Busy = busy; // locked, or a full-screen app: no layout runs
+        _desk.Windows.Displays = [B];
+        (_desk.Monitors[1], _desk.Windows[1].Bounds) = (B.Handle, Original with { X = 1010 });
+        _desk.TopologyChanged();
+        if (busy) _desk.Run();
+        _desk.Windows.Displays = [A, B];
+        _desk.TopologyChanged();
+        _desk.Busy = false;
+        _desk.StateChanged();
+        _desk.Run();
+        Assert.Equal(A.Work, _desk.Windows[1].Bounds);
+        Assert.Equal(second, _desk.Windows[2].Bounds);
+    }
+
+    [Theory]
+    [InlineData((int)WindowTraits.Minimized)]
+    [InlineData((int)WindowTraits.Maximized)]
+    [InlineData((int)WindowTraits.Cloaked)]
+    public void ATileOutOfSightOverADisplayChangeIsNotTakenForAMoveOnItsReturn(int traits)
+    {
+        var window = _desk.Add(1);
+        Enable(A);
+        window.Traits = (WindowTraits)traits;
+        _desk.Send(WindowEvents.LocationChange, 1);
+        _desk.Run();
+        _desk.TopologyChanged();
+        _desk.Run();
+        // Windows shows it again on the other display.
+        (window.Traits, window.Bounds, _desk.Monitors[1], _desk.Windows.Front) = (0, Original with { X = 1010 }, B.Handle, 1);
+        _desk.Send(WindowEvents.LocationChange, 1);
+        _desk.Run();
+        Assert.Equal(A.Work, window.Bounds);
+        Enable();
+        Assert.Equal(Original, window.Bounds);
+    }
+
+    [Fact]
+    public void DisplayChangesDoNotUseUpTheAttempts()
+    {
+        var window = _desk.Add(1);
+        Enable(A);
+        for (var change = 0; change < 4; change++)
+        {
+            window.Bounds = Original; // Windows moves it
+            _desk.TopologyChanged();
+            _desk.Run();
+            Assert.Equal(A.Work, window.Bounds);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AFloatedWindowIsTheDisplayMemorysAgain(bool refusing)
+    {
+        var window = _desk.Add(1);
+        if (refusing) window.Takes = asked => asked with { Width = 730 };
+        Enable(A);
+        if (!refusing)
+        {
+            Assert.True(_mover.TilingOwns((nint)1));
+            _host.Float(1);
+            _desk.Run();
+        }
+        Assert.False(_mover.TilingOwns((nint)1));
+        var home = new Int32Rect(1010, 40, 400, 300);
+        Assert.Equal(MoveResult.Moved, _mover.PlaceAgain(1, new(false, home, home), MoveSource.DisplayRestore));
+        window.Takes = asked => asked;
+        _host.Retile(1);
+        _desk.Run();
+        Assert.True(_mover.TilingOwns((nint)1));
+    }
+
+    /// <summary>A floated window that is to go back, and cannot yet, is still tiling's.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AFloatedWindowStillToBePutBackStaysTilings(bool turnedOff)
+    {
+        var window = _desk.Add(1);
+        Enable(A);
+        _host.Float(1);
+        _desk.Run();
+        window.Traits = WindowTraits.Hung;
+        if (turnedOff) Enable();
+        else
+        {
+            _host.SetPaused(true);
+            _desk.Run();
+        }
+        Assert.True(_mover.TilingOwns((nint)1));
+    }
+
+    [Fact]
+    public void ADragOfAFloatedWindowStaysAfterSleepAndTurningOff()
+    {
+        var window = _desk.Add(1);
+        Enable(A);
+        _host.Float(1);
+        _desk.Run();
+        var moved = new Int32Rect(120, 90, 500, 300);
+        _desk.Send(WindowEvents.MoveSizeStart, 1);
+        window.Bounds = moved;
+        _desk.Send(WindowEvents.MoveSizeEnd, 1);
+        _desk.Run();
+        _desk.SleepChanged(true);
+        _desk.SleepChanged(false);
+        _desk.Run();
+        Enable();
+        Assert.Equal(moved, window.Bounds);
+    }
+
     private sealed class Desk : ITilingDesktop
     {
         internal readonly WindowMoverTests.FakeWindows Windows = new();
