@@ -14,7 +14,7 @@ public class SettingsMigrationTests
         Path.Combine(DataFolder.Root, "migration-" + Guid.NewGuid().ToString("N"))).FullName;
 
     /// <summary>Settings of removed features: an old file may hold them, a saved one does not.</summary>
-    private static readonly string[] Removed = ["HotCorners", "QuickNote"];
+    private static readonly string[] Removed = ["HotCorners", "QuickNote", "ModernAppIcons"];
 
     [Theory]
     [InlineData("defaults")]

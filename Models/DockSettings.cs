@@ -160,8 +160,6 @@ public sealed record DockSettings(
     IReadOnlyList<Dockhaven.Services.Workspace>? Workspaces = null,
     // Plugins the user enabled: the id and the hash of the exact plugin.json they agreed to (a changed file is off again). Null: none.
     IReadOnlyList<Dockhaven.Services.PluginApproval>? EnabledPlugins = null,
-    // "Modern" app icons: a popular app or site shows its logo on a rounded tile. Off by default (Original). A custom icon always wins.
-    bool ModernAppIcons = false,
     // The built-in macOS Big Sur icon pack for well-known programs. On by default; a custom icon always wins.
     bool MacIconPack = true,
     // Closing a window from the dock (preview card, "Close windows") plays it shrinking into its tile. Off by default; needs the genie effect.

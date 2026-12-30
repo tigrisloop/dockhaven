@@ -23,7 +23,7 @@ A short map for contributors. Dockhaven is one WPF application (`Dockhaven.cspro
 
 `Services/` holds the logic that has no window of its own: theme and glass (`ThemeManager.cs`, `ThemeStyles.cs`), weather, prayer times, lyrics (`Lyrics.cs`, LRCLIB), settings storage and backup (`DockSettingsStore.cs`, `SettingsBackup.cs`), live wallpaper (`LiveWallpaper.cs`, WebView2), the phone link (`PhoneShare.cs`), GitHub download verification (`VerifiedGitHubUpdates.cs` and `ReleaseUpdate.cs`) and the Inno handoff (`InnoMigration.cs`), power saving, shortcut safety (`ShortcutPolicy.cs`) and Windows notifications (`Notifications/`).
 
-Added in 1.1.8: sun and theme (`SunTimes.cs`, `SunTheme.cs`, `ThemeFile.cs`, `WallpaperAccent.cs`), per-app rules and groups (`AppRules.cs`, `Groups.cs`, `FolderStacks.cs`), wallpapers per virtual desktop and built-in scenes (`DesktopWallpapers.cs`, `Scenes.cs` with `Assets/Scenes/`), world cities (`WorldCities.cs`), screen text (`ScreenTextGrab.cs`), Bluetooth toast (`BluetoothWatcher.cs`), Control Center layout (`ControlCenterLayout.cs`) and modern icons (`BrandIconSet.cs`, `Assets/Data/brand-icons.json`).
+Added in 1.1.8: sun and theme (`SunTimes.cs`, `SunTheme.cs`, `ThemeFile.cs`, `WallpaperAccent.cs`), per-app rules and groups (`AppRules.cs`, `Groups.cs`, `FolderStacks.cs`), wallpapers per virtual desktop and built-in scenes (`DesktopWallpapers.cs`, `Scenes.cs` with `Assets/Scenes/`), world cities (`WorldCities.cs`), screen text (`ScreenTextGrab.cs`), Bluetooth toast (`BluetoothWatcher.cs`) and Control Center layout (`ControlCenterLayout.cs`).
 
 Workspaces (`Workspaces.cs`, `MainWindow.Workspaces.cs`, `SettingsWindow.Workspaces.cs`) and plugins (`Plugins.cs`, `SettingsWindow.Plugins.cs`, `docs/PLUGIN_SDK.md`).
 

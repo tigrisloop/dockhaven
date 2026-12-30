@@ -65,6 +65,7 @@
 - Online calendars: changing the address removes the old events at once, a cancelled date is also recognised when the calendar leaves out its start time, and very large answers are refused.
 
 ### Removed
+- "Modern app icons" (Simple Icons logos for popular apps and sites in the dock). Apps show their own icon, the macOS icon pack or your custom icon.
 - Hot corners (holding the pointer in a screen corner to run an action). The actions stay: record a shortcut for them in Settings, Keyboard, or put one on a mouse button (Settings, Mouse tools). Quick Note opens that way too.
 
 ## 1.2.0 (2026-12-17)

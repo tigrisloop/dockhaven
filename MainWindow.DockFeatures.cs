@@ -9,7 +9,7 @@ namespace Dockhaven;
 public partial class MainWindow
 {
     private IReadOnlyDictionary<string, string>? _appliedCustomIcons;
-    private bool _appliedModernIcons, _appliedMacPack = true;
+    private bool _appliedMacPack = true;
     private AppTheme? _appliedIconTheme;
     private int _appliedIconPixels;
     private bool _currentDesktopOnly = true;
@@ -60,7 +60,6 @@ public partial class MainWindow
     private BitmapSource? DockIcon(string path, bool shortcut = false) =>
         CustomDockIcons.Find(_preferences.Current.CustomIcons, path, DockIconPixels)
         ?? (_preferences.Current.MacIconPack ? MacIconPack.Find(path, DockIconPixels) : null)
-        ?? (_preferences.Current.ModernAppIcons ? BrandIconSet.Render(path) : null)
         ?? (Workspaces.IdOf(path) is { } workspace ? WorkspaceIconFor(workspace)
         : Groups.IdOf(path) is { } group ? GroupIconFor(group)
         : shortcut ? ShortcutIcon(path) : FramedForPack(path, ApplicationIconProvider.GetForFile(path)));
@@ -71,22 +70,20 @@ public partial class MainWindow
     private void RefreshCustomIcons()
     {
         var icons = _preferences.Current.CustomIcons;
-        var modern = _preferences.Current.ModernAppIcons;
         var pack = _preferences.Current.MacIconPack;
         MacIconPack.Enabled = pack;
         var theme = ThemeManager.CurrentTheme;
         var iconPixels = DockIconPixels;
         var themeChanged = _appliedIconTheme != theme || _appliedIconPixels != iconPixels;
-        if (ReferenceEquals(_appliedCustomIcons, icons) && _appliedModernIcons == modern && _appliedMacPack == pack && !themeChanged) return;
+        if (ReferenceEquals(_appliedCustomIcons, icons) && _appliedMacPack == pack && !themeChanged) return;
         ShowSystemIcon(SystemIcon.Start, StartArtwork, StartTile);
         ShowSystemIcon(SystemIcon.Apps, AppGridArtwork, AppGridTile);
         ShowSystemIcon(SystemIcon.Notifications, NotificationsArtwork, NotificationsTile);
         _appliedIconTheme = theme;
         _appliedIconPixels = iconPixels;
         var previous = _appliedCustomIcons;
-        var styleChanged = _appliedModernIcons != modern || _appliedMacPack != pack || themeChanged;
+        var styleChanged = _appliedMacPack != pack || themeChanged;
         _appliedCustomIcons = icons;
-        _appliedModernIcons = modern;
         _appliedMacPack = pack;
         foreach (var app in _pinnedApps.Concat(_runningApps))
         {

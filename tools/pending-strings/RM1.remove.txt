@@ -10,3 +10,5 @@ HotCornerBottomRight
 HotAction_none
 HotAction_launcher
 SetPage_QuickNote
+ModernAppIcons
+ModernAppIconsHelp
