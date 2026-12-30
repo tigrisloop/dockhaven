@@ -577,6 +577,23 @@ public sealed class WindowOpacityTests : IDisposable
         Assert.Equal(!takes, File.Exists(Journal));
     }
 
+    /// <summary>A change to see-through still on its way at exit is taken back as soon as the program has taken it.</summary>
+    [Fact]
+    public void AtExitASeeThroughChangeStillOnItsWayIsTakenBackOnceItLands()
+    {
+        var looks = Looks();
+        _windows[1].Stalls = true;
+        looks.Sync(Rules(new() { Opacity = 50 }), Open);
+        looks.PutBackAll();
+        var stays = looks.SeeOut()!;
+
+        _windows[1].TakeStyle();
+
+        Assert.True(stays.Join(5000));
+        Assert.False(_windows[1].Layered);
+        Assert.False(File.Exists(Journal));
+    }
+
     [Theory]
     [InlineData("exit")]
     [InlineData("rule cleared")]

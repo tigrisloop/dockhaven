@@ -317,7 +317,8 @@ internal static class Recovery
     static bool MaximizedSinceTiled(IntPtr window, long[] v)
     {
         var place = new Placement { Length = Marshal.SizeOf(typeof(Placement)) };
-        if (!IsZoomed(window) || !GetWindowPlacement(window, ref place)) return false;
+        // Also one minimized since, which comes back maximized (WPF_RESTORETOMAXIMIZED).
+        if (!GetWindowPlacement(window, ref place) || !IsZoomed(window) && !(IsIconic(window) && (place.Flags & 2) != 0)) return false;
         var offset = Offset(window, place.Left, place.Top, place.Right, place.Bottom);
         return KeepsMaximized(true, v, place.Left + offset[0], place.Top + offset[1], place.Right + offset[0], place.Bottom + offset[1]);
     }

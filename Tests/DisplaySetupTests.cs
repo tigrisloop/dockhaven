@@ -373,6 +373,24 @@ public sealed class DisplaySetupTests : IDisposable
         Assert.Equal(OnB with { X = 2400 }, ordinary.Bounds);
     }
 
+    /// <summary>Tiling lays no maximized window out: after a display change the memory takes it back, also with a tiling journal.</summary>
+    [Fact]
+    public void AMaximizedTiledWindowGoesBackToItsDisplay()
+    {
+        var tiled = _desk.Add(1, OnB);
+        _mover.Owe(1, Normal(OnA), MoveSource.Tiling);
+        _mover.Hold(1, MoveSource.Tiling);
+        Start(A, B);
+        _desk.Maximize(tiled);
+        Events();
+        Change([A], () => _desk.Unplugged(tiled, OnA));
+        _desk.Pass(5000);
+        Change([A, B]);
+        _desk.Pass(5000);
+        Assert.True(tiled.Max);
+        Assert.Equal(OnB, tiled.Normal);
+    }
+
     /// <summary>A window still owed its place, dropped somewhere before it could be put back.</summary>
     [Fact]
     public void AnOwedWindowThePersonMovesStays()

@@ -53,3 +53,16 @@ them answers. A read of an icon that the disk holds delays the other file icons 
 kind. On exit the journal can keep a line for a window that did go back; the next start takes it off.
 
 Not tested: a real program that stalls (test windows stand for it), exit with such a program on screen, and a disk that sleeps.
+
+## Third check
+
+The last review found three more points in this part. Each was checked in the code, fixed, and has a test that failed before.
+
+| Severity | File | Risk | Result |
+| --- | --- | --- | --- |
+| Medium | `Services/WindowMover.cs` | A return after a crash that was not seen kept its line, and the next move of a feature sent a window the person had moved since back to the old place | A window that is neither where it was then nor where it was to go counts as moved by hand, and its present place is recorded |
+| Low | `Services/WindowOpacity.cs` | A see-through change still on its way at exit could leave the window see-through | It is followed by the way back, inside the same 1.5 s; the line goes only when that is done within 500 ms |
+| Low | `Services/SelectionGrab.cs` | A clipboard that stayed busy after "Replace selection" wrote it lost the old content | One more wait at the end; the old content goes back only if what is there is still what was written |
+
+Not tested: a real program that stalls at exit, a real clipboard held by another program, and a crash followed by a real program
+that is late with its move.

@@ -722,6 +722,59 @@ public sealed class WindowMoverTests : IDisposable
         Assert.False(File.Exists(Journal));
     }
 
+    /// <summary>A return after a crash that was not seen keeps its line; what the person does with the window then counts.</summary>
+    [Fact]
+    public void AWindowMovedByHandAfterTheRecoveryDoesNotGoBackToTheOldPlace()
+    {
+        Mover().Move(1, Right, MoveSource.Tiling);
+        _windows[1].Later = true;
+        var mover = Mover();
+        mover.RecoverAfterCrash();
+        _windows[1].Later = false;
+        _windows[1].Bounds = Theirs;
+
+        var before = new Dictionary<nint, WindowPlace> { [1] = _windows.Place(1)! };
+        mover.Move(1, Left, MoveSource.Reveal);
+        mover.PutBack(MoveSource.Reveal, before);
+        mover.PutBackAll();
+
+        Assert.Equal(Theirs, _windows[1].Bounds);
+    }
+
+    /// <summary>The same return, with a window nobody has moved: it keeps the place from before the crash.</summary>
+    [Theory]
+    [InlineData("it arrives late, its display still gone")]
+    [InlineData("rejected while minimized, then restored")]
+    public void AReturnNotSeenKeepsItsPlaceWhenNobodyMovedTheWindow(string how)
+    {
+        Display[] both = [FakeWindows.Primary, new(200, "B", new(1920, 0, 1920, 1040), false)];
+        var minimized = how.StartsWith("rejected", StringComparison.Ordinal);
+        var home = minimized ? Start : new Int32Rect(2500, 100, 800, 600);
+        _windows.Displays = both;
+        _windows[1].Bounds = home;
+        Mover().Move(1, Right, MoveSource.Tiling);
+        if (minimized)
+            (_windows[1].Traits, _windows[1].Normal, _windows[1].Bounds, _windows[1].Ignores) =
+                (WindowTraits.Minimized, Right, new(-32000, -32000, 160, 28), true);
+        else (_windows.Displays, _windows[1].Later) = ([FakeWindows.Primary], true);
+        var mover = Mover();
+        mover.RecoverAfterCrash();
+        if (minimized) (_windows[1].Traits, _windows[1].Normal, _windows[1].Bounds, _windows[1].Ignores) = (0, null, Right, false);
+        else
+        {
+            _windows[1].Arrive();
+            _windows[1].Later = false;
+        }
+
+        var before = new Dictionary<nint, WindowPlace> { [1] = _windows.Place(1)! };
+        mover.Move(1, Left, MoveSource.Reveal);
+        mover.PutBack(MoveSource.Reveal, before);
+        _windows.Displays = both;
+        mover.PutBackAll();
+
+        Assert.Equal(home, _windows[1].Bounds);
+    }
+
     [Fact]
     public void ADamagedJournalIsReadAsFarAsItGoes()
     {

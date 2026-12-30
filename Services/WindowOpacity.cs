@@ -330,8 +330,9 @@ internal sealed class WindowOpacity
 
     /// <summary>
     /// On exit, after <see cref="PutBackAll"/>. The window thread is done and waits for nothing; a thread of its own keeps the
-    /// process for a short while, so that a program that is only slow gets its window back. What ended well at once leaves the
-    /// journal, the rest stays for the next start or Recovery. Null when nothing is on its way.
+    /// process for a short while, so that a program that is only slow gets its window back; a change to see-through that was
+    /// on its way is taken back once it has landed. What ended well at once leaves the journal, the rest stays for the next
+    /// start or Recovery. Null when nothing is on its way.
     /// </summary>
     internal Thread? SeeOut()
     {
@@ -340,11 +341,12 @@ internal sealed class WindowOpacity
         _writing.Clear(); // what is posted from now on finds nothing: only the new thread is at the journal
         var thread = new Thread(() =>
         {
-            var all = Task.WhenAll(left.Select(pair => pair.Value.Write));
+            var back = left.Select(pair => (Window: (nint)pair.Key, pair.Value.Id, Opaque: pair.Value.Percent == 0 ? pair.Value.Write
+                : pair.Value.Write.ContinueWith(_ => _windows.Opaque((nint)pair.Key), TaskScheduler.Default).Unwrap())).ToArray();
+            var all = Task.WhenAll(back.Select(change => change.Opaque));
             all.Wait(Quick);
-            foreach (var (window, change) in left)
-                if (change.Percent == 0 && change.Write.IsCompletedSuccessfully && change.Write.Result)
-                    Mark((nint)window, change.Id, Changed.Layered, false);
+            foreach (var (window, id, opaque) in back)
+                if (opaque.IsCompletedSuccessfully && opaque.Result) Mark(window, id, Changed.Layered, false);
             all.Wait(Patience - Quick);
         }) { Name = "Dockhaven window looks at exit" }; // a foreground thread: the process waits for it
         thread.Start();

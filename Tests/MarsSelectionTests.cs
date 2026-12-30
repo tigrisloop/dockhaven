@@ -637,6 +637,27 @@ public sealed class MarsSelectionTests
         Assert.Equal(before, desk.Board.Content());
     }
 
+    /// <summary>Busy all the time the written answer was to be read: the old content still goes back afterwards.</summary>
+    [Fact]
+    public async Task AClipboardBusyAfterTheWriteStillGetsTheOldContentBack()
+    {
+        var desk = new FakeDesk { Window = 99 };
+        var board = desk.Board;
+        board.Put(UnicodeText, Text("mine"));
+        var before = board.Content();
+        board.Closed = () =>
+        {
+            if (!board.Content().Contains((UnicodeText, Convert.ToHexString(Text("answer"))))) return;
+            board.Closed = null;
+            board.Held = 51; // every try of the read after the write
+        };
+
+        Assert.False(await SelectionGrab.PasteAsync(7, "answer", 0x20, desk, Read("old words")));
+
+        Assert.Equal(0, desk.Pastes);
+        Assert.Equal(before, board.Content());
+    }
+
     [Fact]
     public async Task NothingIsPastedOnceTheBoxIsClosed()
     {

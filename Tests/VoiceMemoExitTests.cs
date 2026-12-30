@@ -83,6 +83,20 @@ public class VoiceMemoExitTests
         file.SetResult(null);
     }
 
+    /// <summary>A .wav is saved on the thread that asks: at a session end the clean-up that runs beside a save goes first.</summary>
+    [Fact]
+    public void ASessionEndDoesTheRestBeforeItSavesAWavRecording()
+    {
+        var recorder = new VoiceRecorder();
+        var order = new List<string>();
+        recorder.Began(DateTime.Now, () => { order.Add("saved"); return Task.FromResult<string?>("memo.wav"); });
+        typeof(VoiceRecorder).GetField("_mci", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(recorder, true);
+
+        recorder.SaveOnExit(TimeSpan.FromSeconds(3), () => order.Add("the rest"));
+
+        Assert.Equal(["the rest", "saved"], order);
+    }
+
     [Fact]
     public void ClosingTheDockWaitsForTheRecordingToBeSaved() => OnUiThread(() =>
     {

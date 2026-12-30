@@ -88,6 +88,8 @@ internal sealed class WindowMover
     private readonly Dictionary<WindowId, int> _holds = [];
     private readonly HashSet<(WindowId, string)> _applied = [];
     private readonly Dictionary<nint, (WindowId Id, WindowPlace Before)> _stoppedTiling = [];
+    /// <summary>Tiled windows let float: their journal entry is only the way back, until tiling takes or returns them.</summary>
+    private readonly HashSet<WindowId> _floated = [];
 
     /// <summary>
     /// Where the window was, and where the last move left it (null when that is not known). <paramref name="Asked"/>: a put back
@@ -115,7 +117,9 @@ internal sealed class WindowMover
     /// <summary>Owns the window until <see cref="Release"/>: lower sources do not move it.</summary>
     internal void Hold(nint window, MoveSource source)
     {
-        if (_windows.Identify(window) is { } id) _holds[id] = _holds.GetValueOrDefault(id) | Bit(source);
+        if (_windows.Identify(window) is not { } id) return;
+        _holds[id] = _holds.GetValueOrDefault(id) | Bit(source);
+        if (source == MoveSource.Tiling) _floated.Remove(id);
     }
 
     internal void Release(nint window, MoveSource source)
@@ -219,11 +223,16 @@ internal sealed class WindowMover
         && _windows.Identify(window) is { } id && TilingOwns(id);
 
     internal bool TilingOwns(WindowId id) =>
-        (_holds.GetValueOrDefault(id) & Bit(MoveSource.Tiling)) != 0
-        || HasTilingJournal(id);
+        ((_holds.GetValueOrDefault(id) & Bit(MoveSource.Tiling)) != 0 || HasTilingJournal(id) && !_floated.Contains(id))
+        // Tiling lays no maximized window out: after a display change the display memory takes it back.
+        && !_windows.Traits((nint)id.Handle, 0).HasFlag(WindowTraits.Maximized);
+
+    /// <summary>Tiling lets the window float: it is neither held nor to be put back now.</summary>
+    internal void Float(WindowId id) => _floated.Add(id);
 
     internal void DeferTilingRestore(WindowId id, WindowPlace before)
     {
+        _floated.Remove(id);
         if (HasTilingJournal(id)) _stoppedTiling[(nint)id.Handle] = (id, before);
     }
 
@@ -267,6 +276,7 @@ internal sealed class WindowMover
         foreach (var (handle, entry) in _entries.ToArray())
         {
             if ((entry.Movers & Bit(source)) == 0 || only?.Invoke((nint)handle) == false) continue;
+            if (source == MoveSource.Tiling) _floated.Remove(entry.Id); // to be put back: tiling's again
             var rest = entry.Movers & ~Bit(source);
             if (rest != 0 && before is not null && before.TryGetValue((nint)handle, out var found))
             {
@@ -381,20 +391,32 @@ internal sealed class WindowMover
 
     /// <summary>
     /// A window about to be moved again goes back to <paramref name="place"/>, known from before, not to where it is now.
-    /// An entry it has already keeps its own.
+    /// An entry another source is in too keeps its own.
     /// </summary>
     internal void Owe(nint window, WindowPlace place, MoveSource source)
     {
-        if (_windows.Identify(window) is not { } id || _entries.TryGetValue(id.Handle, out var old) && old.Id == id) return;
-        _entries[id.Handle] = new(id, Bit(source), source, place);
-        if (!Save()) _entries.Remove(id.Handle);
+        if (_windows.Identify(window) is not { } id) return;
+        var old = _entries.GetValueOrDefault(id.Handle);
+        if (old?.Id != id) old = null;
+        else if (old.Movers != Bit(source)) return;
+        _entries[id.Handle] = old is null ? new(id, Bit(source), source, place) : old with { Place = place };
+        if (Save()) return;
+        if (old is null) _entries.Remove(id.Handle); else _entries[id.Handle] = old;
     }
 
     private bool Remember(nint window, WindowId id, MoveSource source)
     {
         _entries.TryGetValue(id.Handle, out var old);
         Entry entry;
-        if (old?.Id == id) entry = old with { Movers = old.Movers | Bit(source), Last = source, Left = null, Asked = false };
+        if (old?.Id == id)
+        {
+            entry = old with { Movers = old.Movers | Bit(source), Last = source, Left = null, Asked = false };
+            // Asked back and not seen there: a window that is neither where it was then nor where it was to go has been
+            // moved by hand since, and this is its place now.
+            if (old is { Asked: true, Left: { } left } && _windows.Place(window) is { } now && !Near(now.Bounds, left.Bounds)
+                && !Near(now.Bounds, left.Normal) && !Near(now.Bounds, OnADisplay(old.Place).Bounds))
+                entry = entry with { Place = now };
+        }
         else if (_windows.Place(window) is { } place) entry = new(id, Bit(source), source, place);
         else return false;
         _entries[id.Handle] = entry;
