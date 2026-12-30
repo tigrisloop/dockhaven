@@ -65,7 +65,8 @@ internal static class StorageScan
     }
 
     /// <summary>Files below <paramref name="root"/> neither written nor created within <paramref name="age"/>; the largest <paramref name="keep"/> are kept.</summary>
-    internal static OldFiles Old(string root, TimeSpan age, bool hidden, DateTime nowUtc, CancellationToken cancel, int keep = Keep)
+    internal static OldFiles Old(string root, TimeSpan age, bool hidden, DateTime nowUtc, CancellationToken cancel, int keep = Keep,
+        Action<long>? progress = null)
     {
         if (!SafeCleanRoot(root)) return new OldFiles([], 0, 0, 0, 0, Refused: true);
         root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
@@ -74,7 +75,7 @@ internal static class StorageScan
         long count = 0, total = 0;
         var before = nowUtc - age;
         var skip = FileAttributes.System | (hidden ? 0 : FileAttributes.Hidden);
-        Walk(root, tally, cancel, null, file =>
+        Walk(root, tally, cancel, progress, file =>
         {
             if ((file.Attributes & skip) != 0 || file.Written > before || file.Created > before) return;
             if (Path.GetFileName(file.Path.AsSpan()).Equals("desktop.ini", StringComparison.OrdinalIgnoreCase)) return;
@@ -82,7 +83,7 @@ internal static class StorageScan
             count++;
             total += size;
             Offer(largest, new ScannedFile(root, file.Path, file.Length, file.Written, size), size, keep);
-        });
+        }, skip); // a hidden or system folder (.git) is not searched either
         return new OldFiles(Drain(largest), count, total, tally.NoAccess, tally.CloudOnly);
     }
 
@@ -100,7 +101,7 @@ internal static class StorageScan
         return list;
     }
 
-    private static void Walk(string top, Tally tally, CancellationToken cancel, Action<long>? progress, Action<Found> file)
+    private static void Walk(string top, Tally tally, CancellationToken cancel, Action<long>? progress, Action<Found> file, FileAttributes skipFolders = 0)
     {
         var pending = new Stack<string>();
         pending.Push(top);
@@ -110,7 +111,7 @@ internal static class StorageScan
             {
                 if (entry.Folder)
                 {
-                    pending.Push(entry.Path);
+                    if ((entry.Attributes & skipFolders) == 0) pending.Push(entry.Path);
                     continue;
                 }
                 if (tally.Files % 2000 == 0) progress?.Invoke(tally.Files); // seldom: a million files are 500 messages

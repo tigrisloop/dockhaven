@@ -16,7 +16,7 @@ internal enum TransferEngine { Auto, Classic }
 internal static class FileOperations
 {
     private const uint Move = 1, Copy = 2, Delete = 3;
-    private const ushort AllowUndo = 0x40, RenameOnCollision = 0x8, NoConfirmMakeFolder = 0x200, WantNukeWarning = 0x4000;
+    private const ushort AllowUndo = 0x40, RenameOnCollision = 0x8, NoConfirmMakeFolder = 0x200, NoConnectedElements = 0x2000, WantNukeWarning = 0x4000;
 
     public static Task<bool> CopyAsync(IReadOnlyList<string> paths, string target, nint owner, TransferProgress? job = null)
     {
@@ -28,9 +28,15 @@ internal static class FileOperations
     public static Task<bool> MoveAsync(IReadOnlyList<string> paths, string target, nint owner, TransferProgress? job = null) =>
         Tracked(() => RunAsync(Move, paths, target, owner, AllowUndo | NoConfirmMakeFolder, job));
 
-    /// <summary>To the Recycle Bin, or gone for good when <paramref name="permanently"/> (Windows asks first).</summary>
-    public static Task<bool> DeleteAsync(IReadOnlyList<string> paths, bool permanently, nint owner) =>
-        Tracked(() => RunAsync(Delete, paths, null, owner, permanently ? (ushort)0 : (ushort)(AllowUndo | WantNukeWarning)));
+    /// <summary>
+    /// To the Recycle Bin, or gone for good when <paramref name="permanently"/> (Windows asks first). <paramref name="alone"/>:
+    /// only the files named; without it Windows also takes a page's "name_files" folder along with "name.htm".
+    /// </summary>
+    public static Task<bool> DeleteAsync(IReadOnlyList<string> paths, bool permanently, nint owner, bool alone = false) =>
+        Tracked(() => RunAsync(Delete, paths, null, owner, DeleteFlags(permanently, alone)));
+
+    internal static ushort DeleteFlags(bool permanently, bool alone) =>
+        (ushort)((permanently ? 0 : AllowUndo | WantNukeWarning) | (alone ? NoConnectedElements : 0));
 
     private static int _background;
 

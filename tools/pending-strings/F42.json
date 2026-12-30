@@ -213,5 +213,10 @@
     "tr": "Windows, Geri Dönüşüm Kutusu'nu boşaltamadı.",
     "en": "Windows could not empty the Recycle Bin.",
     "ar": "تعذّر على Windows إفراغ سلة المحذوفات."
+  },
+  "StorageRemoved": {
+    "tr": "Kaldırılan: {0} ({1}).",
+    "en": "Removed: {0} ({1}).",
+    "ar": "أُزيل: {0} ({1})."
   }
 }

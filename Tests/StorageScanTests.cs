@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using Dockhaven.Files;
 using Dockhaven.Services;
 using Xunit;
 
@@ -163,6 +164,36 @@ public sealed class StorageScanTests : IDisposable
         Make("plain", 1, 100);
         Assert.Equal(["plain"], Names(Old()));
         Assert.Equal(["hidden", "plain"], Names(Old(hidden: true)));
+    }
+
+    [Fact]
+    public void HiddenAndSystemFoldersAreNotSearchedForDownloads()
+    {
+        File.SetAttributes(Path.GetDirectoryName(Make(@".git\object", 1, 100))!, FileAttributes.Directory | FileAttributes.Hidden);
+        File.SetAttributes(Path.GetDirectoryName(Make(@"sys\inside", 2, 100))!, FileAttributes.Directory | FileAttributes.System);
+        Make(@"plain\file", 3, 100);
+        Assert.Equal(["file"], Names(Old()));
+        Assert.Equal(["file", "object"], Names(Old(hidden: true)));
+        Assert.Equal(6, StorageScan.Folders(_root, CancellationToken.None).Total); // sizes still count everything
+    }
+
+    [Fact]
+    public void ALongSearchForOldFilesSaysHowFarItIs()
+    {
+        for (var i = 0; i < 2000; i++) File.WriteAllBytes(Path.Combine(_root, "f" + i), []);
+        var said = new List<long>();
+        StorageScan.Old(_root, TimeSpan.FromDays(1), false, Now, CancellationToken.None, progress: said.Add);
+        Assert.Equal([2000L], said);
+    }
+
+    [Fact]
+    public void OnlyTheStorageDeleteLeavesConnectedFoldersWhereTheyAre()
+    {
+        // A real delete would use the Recycle Bin of this PC, so the flags handed to Windows are checked instead.
+        const int allowUndo = 0x40, noConnectedElements = 0x2000, wantNukeWarning = 0x4000;
+        Assert.Equal(allowUndo | wantNukeWarning | noConnectedElements, FileOperations.DeleteFlags(permanently: false, alone: true));
+        Assert.Equal(allowUndo | wantNukeWarning, FileOperations.DeleteFlags(permanently: false, alone: false));
+        Assert.Equal(0, FileOperations.DeleteFlags(permanently: true, alone: false));
     }
 
     [Theory]

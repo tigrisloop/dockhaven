@@ -55,7 +55,7 @@ internal sealed class StorageWindow : Window
     {
         _folder = _profile;
         Ask = (message, yes) => GlassDialog.Confirm(UiText.Get("StorageTitle"), message, yes, UiText.Get("WifiCancel"), owner: this);
-        ToBin = paths => FileOperations.DeleteAsync(paths, false, new WindowInteropHelper(this).Handle);
+        ToBin = paths => FileOperations.DeleteAsync(paths, false, new WindowInteropHelper(this).Handle, alone: true);
         Empty = () => StorageScan.EmptyBin(new WindowInteropHelper(this).Handle);
 
         Title = UiText.Get("StorageTitle");
@@ -200,6 +200,7 @@ internal sealed class StorageWindow : Window
         }
     }
 
+    internal string Status => _status.Text;
     internal IReadOnlyList<Row> DownloadRows => _downloads.Rows;
     internal IReadOnlyList<Row> TempRows => _temp.Rows;
 
@@ -279,19 +280,20 @@ internal sealed class StorageWindow : Window
         var folder = _folder;
         SetBusy(true, scanning: true);
         Say(UiText.Format("StorageScanning", 0));
+        Action<long> progress = files => Dispatcher.BeginInvoke(() =>
+        {
+            if (_cancel == cancel && _busy) _status.Text = UiText.Format("StorageScanning", files);
+        });
         try
         {
             if (!foldersOnly)
             {
                 var now = DateTime.UtcNow;
-                ShowBin(QueryBin());
-                ShowDownloads(await StorageScan.Low(() => StorageScan.Old(StorageScan.Resolve(MainWindow.DownloadsFolder()), DownloadAge, false, now, token)));
-                ShowTemp(await StorageScan.Low(() => StorageScan.Old(StorageScan.Resolve(Path.GetTempPath()), TempAge, true, now, token)));
+                ShowBin(await Task.Run(QueryBin)); // a full bin takes Windows a while to answer
+                ShowDownloads(await StorageScan.Low(() => StorageScan.Old(StorageScan.Resolve(MainWindow.DownloadsFolder()), DownloadAge, false, now, token, progress: progress)));
+                ShowTemp(await StorageScan.Low(() => StorageScan.Old(StorageScan.Resolve(Path.GetTempPath()), TempAge, true, now, token, progress: progress)));
             }
-            var found = await StorageScan.Low(() => StorageScan.Folders(folder, token, files => Dispatcher.BeginInvoke(() =>
-            {
-                if (_cancel == cancel && _busy) _status.Text = UiText.Format("StorageScanning", files);
-            })));
+            var found = await StorageScan.Low(() => StorageScan.Folders(folder, token, progress));
             if (!token.IsCancellationRequested) ShowFolders(folder, found);
             Say(UiText.Get("StorageDone"));
         }
@@ -311,13 +313,14 @@ internal sealed class StorageWindow : Window
 
     internal async Task EmptyAsync()
     {
-        if (_busy || QueryBin() is not { Items: > 0 } before) return;
-        if (!Ask(UiText.Format("StorageEmptyAsk", before.Items, Size(before.Bytes)), UiText.Get("StorageEmpty"))) return;
-        SetBusy(true);
+        if (_busy) return;
+        SetBusy(true); // before the first wait, or a second click would ask twice
         try
         {
+            if (await Task.Run(QueryBin) is not { Items: > 0 } before) return;
+            if (!Ask(UiText.Format("StorageEmptyAsk", before.Items, Size(before.Bytes)), UiText.Get("StorageEmpty"))) return;
             await Empty();
-            var after = QueryBin();
+            var after = await Task.Run(QueryBin);
             ShowBin(after);
             Say(after is { } left && left.Items < before.Items
                 ? UiText.Format("StorageEmptied", Size(Math.Max(0, before.Bytes - left.Bytes)))
@@ -334,15 +337,19 @@ internal sealed class StorageWindow : Window
         SetBusy(true);
         try
         {
+            var before = await Task.Run(QueryBin);
             var result = await StorageScan.Recycle(files, ToBin, HasBin);
             list.Remove(result.Moved);
-            var lines = new List<string> { UiText.Format("StorageMoved", result.Moved.Count, Size(result.Moved.Sum(f => f.Size))) };
+            var after = await Task.Run(QueryBin);
+            // Windows may have deleted for good (too large for the bin, or the bin is off): the bin is named only if it grew.
+            var binned = before is { } was && after is { } holds && holds.Items - was.Items >= result.Moved.Count;
+            var lines = new List<string> { UiText.Format(binned ? "StorageMoved" : "StorageRemoved", result.Moved.Count, Size(result.Moved.Sum(f => f.Size))) };
             foreach (var (key, count) in new[]
             {
                 ("StorageLeftInUse", result.InUse), ("StorageLeftChanged", result.Changed), ("StorageLeftNoBin", result.NoBin), ("StorageNotMoved", result.NotMoved)
             })
                 if (count > 0) lines.Add(UiText.Format(key, count));
-            ShowBin(QueryBin());
+            ShowBin(after);
             Say(string.Join(Environment.NewLine, lines));
         }
         finally { SetBusy(false); }

@@ -81,6 +81,41 @@ public sealed class StorageWindowTests
         Assert.Equal(["bb"], window.DownloadRows.Select(r => r.Name));
     });
 
+    [Theory]
+    [InlineData(1, "StorageMoved")]
+    [InlineData(0, "StorageRemoved")] // gone, but not into the bin: Windows deleted it for good
+    public void TheBinIsOnlyNamedWhenItGrew(int grows, string text) => OnWindow((window, root) =>
+    {
+        window.ShowDownloads(Fill(root, "a"));
+        window.DownloadRows[0].Ticked = true;
+        window.Ask = (_, _) => true;
+        long items = 7;
+        window.QueryBin = () => (0, items);
+        window.ToBin = paths =>
+        {
+            foreach (var path in paths) File.Delete(path);
+            items += grows;
+            return Task.FromResult(true);
+        };
+        Wait(window.RecycleDownloadsAsync());
+        Assert.StartsWith(UiText.Get(text).Split('{')[0], window.Status);
+    });
+
+    [Fact]
+    public void TheBinIsAskedOffTheWindowThreadAndASecondClickDoesNothing() => OnWindow((window, _) =>
+    {
+        var ui = Environment.CurrentManagedThreadId;
+        var threads = new System.Collections.Concurrent.ConcurrentQueue<int>();
+        var asked = 0;
+        window.QueryBin = () => { threads.Enqueue(Environment.CurrentManagedThreadId); return (100, 2); };
+        window.Ask = (_, _) => { asked++; return false; };
+        var first = window.EmptyAsync();
+        var second = window.EmptyAsync();
+        Wait(Task.WhenAll(first, second));
+        Assert.Equal(1, asked);
+        Assert.DoesNotContain(ui, threads);
+    });
+
     [Fact]
     public void TheBinIsEmptiedOnlyAfterAYes() => OnWindow((window, _) =>
     {
