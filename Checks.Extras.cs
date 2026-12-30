@@ -29,12 +29,6 @@ internal static partial class Checks
         var saved = (TimeFormat.Use12, TimeFormat.DateStyle, TimeFormat.AlwaysSeconds, TimeFormat.ArabicOverride);
         try
         {
-            // ---- 'compact dock + replace the taskbar' is not a state that can be saved or loaded
-            var combo = new Preferences { AdvancedDock = false, ReplaceTaskbar = true };
-            combo.MakeConsistent();
-            Expect(combo.AdvancedDock && combo.ReplaceTaskbar, "taskbar replacement forces the full dock");
-            log.WriteLine("PASS Replace-the-taskbar always starts the full dock (a saved compact dock with replacement on is corrected).");
-
             // ---- Eject USB shows only while a drive is connected, and the user's "off" in Settings always wins
             Expect(UsbStorage.ShowEject(true, 1) && UsbStorage.ShowEject(true, 3) && !UsbStorage.ShowEject(true, 0)
                 && !UsbStorage.ShowEject(false, 1) && !UsbStorage.ShowEject(false, 0), "Eject USB visibility rule");

@@ -1,4 +1,4 @@
-# Usage: run-check.ps1 -Exe <published Dockhaven.exe> [-Mode newui|appbars|minimize|clocklooks|docklayout|settings|shots|icons|memory|genie|switcher|dockglass|compatibility] [-Shots <folder>]
+# Usage: run-check.ps1 -Exe <published Dockhaven.exe> [-Mode newui|appbars|minimize|clocklooks|docklayout|settings|shots|icons|memory|switcher|dockglass|compatibility] [-Shots <folder>]
 # No -Mode = the full suite. Closes the owner's dock, runs on a new temp data folder, always starts the dock again.
 param([Parameter(Mandatory)][string]$Exe, [string]$Mode, [string]$Shots, [int]$Minutes = 20)
 $own = "$env:LOCALAPPDATA\tigrisloop.Dockhaven\current\Dockhaven.exe"

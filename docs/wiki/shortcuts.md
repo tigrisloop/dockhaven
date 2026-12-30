@@ -23,10 +23,9 @@ row's message and the Window commands place in Settings. It is looked for only w
   tab), not by itself: nothing polls.
 - Start (a tap on the Windows key) and Alt+Tab (held down) are not `RegisterHotKey` shortcuts. Their switches stay; the recorded shortcut is an extra one, and for Alt+Tab it opens the search list of the open windows.
 - Show desktop posts a message to Explorer's taskbar (undocumented), because Win+D typed while the shortcut's keys are held is another shortcut. The shell's `ToggleDesktop` would find Dockhaven's hidden tray window first.
-- The page is in the full dock's Settings. A compact dock has the shortcuts but no place to record them.
 - A switch must react to `Checked`/`Unchecked`, not `Click`: a screen reader flips it without a click.
 - A window hears a key before the focused control does (`PreviewKeyDown` tunnels). A window that closes on Esc must leave it to a recorder that is listening (`SettingsWindow.CloseOnEsc`; the recorder's button carries its row in `Tag`).
 - The recorded shortcut of the Start row opens Dockhaven Start also when the Windows key is set to Windows' Start: `OpenKeyboardStart(dockhaven: true)`.
-- A button or help text that names keys must follow a recording: no other settings change rebuilds it (the compact dock's All apps button, the island's help).
+- A button or help text that names keys must follow a recording: no other settings change rebuilds it (the All apps button of a further display's dock, the island's help).
 
 **Quick Note** (`quicknote`) is a row of the table: a recorded shortcut or a mouse button adds a desktop note at the bottom right of the pointer's display, in front until it loses the focus (`DeskWidgetWindow.TypeInFront`). It has no built-in keys. It needs the full dock.

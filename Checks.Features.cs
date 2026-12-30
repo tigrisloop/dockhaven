@@ -21,7 +21,7 @@ internal static partial class Checks
     {
         if (app.FeaturePreferences.Save(app.FeaturePreferences.Current with { Language = Models.AppLanguage.English, HideDesktopIcons = false }) is { } seedError)
             throw new InvalidOperationException(seedError);
-        app.Change(() => { app.Prefs.Arabic = true; app.Prefs.AdvancedDock = true; });
+        app.Change(() => app.Prefs.Arabic = true);
         await Task.Delay(450);
         var dock = app.FeatureDock ?? throw new InvalidOperationException("Full-feature dock was not created.");
         if (!dock.IsVisible || app.Docks.Any(d => d.Display.Primary) ||
@@ -41,13 +41,13 @@ internal static partial class Checks
         CheckSettingsLanguage(FlowDirection.LeftToRight, "General", "Time format", "12-hour");
         await CheckTimeFormatFocus(settings, log);
         if (app.Prefs.Arabic || Services.TimeFormat.Arabic)
-            throw new InvalidOperationException("English changes did not reach the compact dock and clock.");
+            throw new InvalidOperationException("English changes did not reach settings.json and the clock.");
         settings.SelectLanguage(Dockhaven.Models.AppLanguage.Arabic);
         settings.ApplyButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await Task.Delay(200);
         CheckSettingsLanguage(FlowDirection.RightToLeft, "عام", "نظام الوقت", "١٢ ساعة");
         if (!app.Prefs.Arabic || !Services.TimeFormat.Arabic)
-            throw new InvalidOperationException("Arabic changes did not reach the compact dock and clock.");
+            throw new InvalidOperationException("Arabic changes did not reach settings.json and the clock.");
         CheckRecentStart(app, dock, settings, log);
         await CheckFirstFeaturePlace(app, settings, log);
         settings.Close();
@@ -96,22 +96,6 @@ internal static partial class Checks
         if (!NotificationCenter.Shared.IsVisible) throw new InvalidOperationException("Notification Center did not open.");
         NotificationCenter.Shared.Close(animated: false);
         log.WriteLine("PASS Control Center and Notification Center opened.");
-
-        for (var i = 0; i < 2; i++)
-        {
-            app.Change(() => app.Prefs.AdvancedDock = false);
-            await Task.Delay(200);
-            if (app.FeatureDock is not null || app.Windows.OfType<TopBarWindow>().Any() ||
-                app.Docks.Length != Displays.Read().Length)
-                throw new InvalidOperationException("Switching back did not remove the full-feature dock or restore the compact docks.");
-            if (i == 0)
-            {
-                app.Change(() => app.Prefs.AdvancedDock = true);
-                await Task.Delay(200);
-                if (app.FeatureDock is not { IsVisible: true }) throw new InvalidOperationException("Full-feature dock did not reopen.");
-            }
-        }
-        log.WriteLine("PASS Switching modes twice restored the compact docks and removed the full-feature widget bar.");
     }
 
     /// <summary>The first place of a feature that is filled: Settings finds it, shows it and saves from it.</summary>
@@ -452,6 +436,13 @@ internal static partial class Checks
             return app.Windows.OfType<StartMenuWindow>().Single();
         }
     }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private readonly record struct Pixel(int X, int Y);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool SetForegroundWindow(nint window);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool SetWindowPos(nint window, nint insertAfter, int x, int y, int width, int height, uint flags);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern nint WindowFromPoint(Pixel point);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern nint GetAncestor(nint window, uint flags);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool GetCursorPos(out Pixel point);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
 }
-
-

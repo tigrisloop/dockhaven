@@ -18,7 +18,7 @@ description: Prove a Dockhaven (WPF dock) change in the real running app. Use wh
 
 ## Drive
 `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/verify-dockhaven/run-check.ps1 -Exe <abs exe> [-Mode <mode>] [-Shots <abs folder>]`
-Run it in the foreground with the longest timeout. Modes: full suite (no -Mode), newui, appbars, minimize, clocklooks, docklayout, settings, shots, icons, memory, genie, switcher, dockglass, compatibility (see Checks.cs).
+Run it in the foreground with the longest timeout. Modes: full suite (no -Mode), newui, appbars, minimize, clocklooks, docklayout, settings, shots, icons, memory, switcher, dockglass, compatibility (see Checks.cs).
 
 The full suite and the modes do not open most windows added in 1.2.1: see [features/added-in-1-2-1.md](features/added-in-1-2-1.md) and report those as not verified unless they were driven by hand.
 

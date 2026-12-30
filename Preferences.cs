@@ -52,7 +52,12 @@ internal sealed class Preferences
     public bool PrayerSound { get; set; } = true;
     public bool Genie { get; set; } = true;
     public bool Internet { get; set; } = true;
-    public bool AdvancedDock { get; set; } = true;
+    /// <summary>
+    /// Only in files up to 1.2.0: false means the dock ran compact only, with its pins here. Kept until the full dock has taken
+    /// them over (<see cref="App.MovePins"/>), then never written again.
+    /// </summary>
+    [JsonPropertyName("AdvancedDock"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? OldAdvancedDock { get; set; }
     public bool ReplaceTaskbar { get; set; }
     public bool RunningApps { get; set; } = true;
     public bool AutoHide { get; set; }
@@ -92,12 +97,6 @@ internal sealed class Preferences
         new("File Explorer", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe")),
         new("Notepad", Path.Combine(Environment.SystemDirectory, "notepad.exe"))
     ];
-
-    /// <summary>Settings that depend on each other: replacing the Windows taskbar needs the full dock.</summary>
-    internal void MakeConsistent()
-    {
-        if (ReplaceTaskbar) AdvancedDock = true;
-    }
 
     internal static Preferences Read(string? path = null)
     {
@@ -143,9 +142,8 @@ internal sealed class Preferences
         prefs.RecentApps = Services.RecentApps.Clean(prefs.RecentApps);
         prefs.RamadanImsakMinutes = Math.Clamp(prefs.RamadanImsakMinutes, 0, 90);
         prefs.RamadanDua = Services.RamadanMode.CleanDua(prefs.RamadanDua);
-        // Taskbar replacement is a feature of the full dock: when it is wanted the full dock must start (a saved
-        // 'compact dock + replace taskbar' pair left the Windows taskbar on screen and no replacement at all).
-        prefs.MakeConsistent();
+        // Replacing the taskbar always started the full dock, whatever the file said about the compact one.
+        if (prefs.OldAdvancedDock != false || prefs.ReplaceTaskbar) prefs.OldAdvancedDock = null;
         return prefs;
     }
 

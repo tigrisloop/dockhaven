@@ -25,7 +25,7 @@ asks this itself, since the dock also calls it at every change of the window in 
 of one window until it comes to the front or closes, and it is told once. It turns the tracker's alert dot on
 (`NativeWindowTracker.Flagged`) and hops one icon on every dock: the app's pin, else a pinned group that holds it, else its running
 icon (`MainWindow.Attention.cs`, `DockWindow.Attention.cs`). No hop on a hidden or collapsed dock, over a full-screen app (the
-compact dock asks `App.FullScreenAppInFront` itself: without the full dock nothing tells it), on a
+dock of a further display asks `App.FullScreenAppInFront` itself while the full dock is not there), on a
 locked session, or with animations off or the battery saver on. Microsoft says the shell hook is not meant for general use: when it
 is refused, that is logged once, the switch says so and nothing else changes. Nothing about the flashing window is logged.
 

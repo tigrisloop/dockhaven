@@ -4,8 +4,8 @@
 to 100 in WPF units, scaled by that display's DPI.
 
 **Files.** `CornerWindows.cs` (geometry, timer and window handling), `native/src/corner.rs` (the native windows and their picture), `SettingsWindow.ScreenCorners.cs`, `Models/Features/ScreenCornersSettings.cs`,
-`Tests/CornerGeometryTests.cs`. The app owns the windows (`App.xaml.cs`), so they work with the full and the compact dock. The place in
-Settings is in the full dock's Settings window only, as for every feature place.
+`Tests/CornerGeometryTests.cs`. The app owns the windows (`App.xaml.cs`), apart from the docks. The place in
+Settings is in the Settings window, as for every feature place.
 
 **Invariants.**
 - Click-through, never focused, no taskbar button, not in Alt+Tab, left out of screen captures (`WDA_EXCLUDEFROMCAPTURE`).

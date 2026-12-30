@@ -5,7 +5,7 @@
 ### Added
 - Weather temperatures can be shown in Celsius or Fahrenheit (Settings, Widgets). Automatic follows the Windows region.
 - The top island can be switched on again (Settings, Widgets, Live activities in the island; off by default). It shows live cards for the focus timer and countdowns, follows the same player as the music card, and works with the keyboard (Alt+Shift+D, then I) and a screen reader.
-- Record your own shortcut for every action in Settings, Keyboard. Conflicts with Windows, other apps and other actions are shown before saving, and each row can be reset. Shortcuts now work with the compact dock too.
+- Record your own shortcut for every action in Settings, Keyboard. Conflicts with Windows, other apps and other actions are shown before saving, and each row can be reset.
 - Custom dock icons, and the pictures for Start, All apps and Notifications, accept macOS .icns files (with PNG pictures inside, up to 10 MB).
 - Rounded screen corners on every display (Settings, off by default). They let clicks through, are left out of screenshots and step aside for full-screen apps.
 - Attention bounce: when an app flashes its taskbar button, its dock icon bounces once and keeps its dot until you look (Settings, off by default).
@@ -23,7 +23,7 @@
 - Mars, in place of Ask AI: select text in any app, press Ctrl+Alt+Space, and translate, explain, rewrite, fix or summarize it with the AI provider you choose (Ollama or LM Studio on this PC, or your own key). It can read text from the screen, chat and read aloud, and an optional download lets you speak to it without your voice leaving the PC. Off until you set a provider; text is sent only after you pick an action.
 - Quick Search finds files by name and by content from the Windows index, from Everything when it runs, and optionally from Dockhaven's own list of names; a file opens in the preview first, Ctrl+Enter opens its app; folders can be left out (Settings).
 - When the displays change (docking, a projector, sleep, a monitor off), windows go back to where they were the last time the same displays were connected (off at first; Settings, Windows). Issue 7 stays open for more testing.
-- Picture in picture for any window: a small live copy of a window, or of a part of it, stays in a corner on top, with opacity and click-through (dock icon menu, or a shortcut you record). With the compact dock, Dockhaven's short messages now show too.
+- Picture in picture for any window: a small live copy of a window, or of a part of it, stays in a corner on top, with opacity and click-through (dock icon menu, or a shortcut you record).
 - Shortcut sheet: hold the Windows key (or right Ctrl) to see Dockhaven's shortcuts and the menu shortcuts of the app in front, with a search box (off at first; Settings, Keyboard).
 - Win+1 to Win+9 open or switch to the dock's items while the dock replaces the taskbar; with Shift a new window (off at first; Settings, Keyboard).
 - Quick Search: up to nine pinned results under the box (Alt+1 to Alt+9), recent searches (off at first, cleared with one key), Ctrl+1 to Ctrl+4 for apps, files, actions and the clipboard, and a file can be dragged out as a copy.
@@ -65,6 +65,7 @@
 - Online calendars: changing the address removes the old events at once, a cancelled date is also recognised when the calendar leaves out its start time, and very large answers are refused.
 
 ### Removed
+- The compact-only dock mode and its small Settings window; the full dock always runs on the main display, and other displays keep their compact docks. Someone who ran compact only finds those pins on the full dock (after any it already had), on the same screen edge, and a running dock effect moves to Settings. Closing the dock (Alt+F4) now brings it back.
 - "Modern app icons" (Simple Icons logos for popular apps and sites in the dock). Apps show their own icon, the macOS icon pack or your custom icon.
 - Hot corners (holding the pointer in a screen corner to run an action). The actions stay: record a shortcut for them in Settings, Keyboard, or put one on a mouse button (Settings, Mouse tools). Quick Note opens that way too.
 

@@ -17,7 +17,7 @@ if (@($registry, $nativeShortcut, $recoveryShortcut) | Where-Object { Test-Path 
 }
 
 New-Item -ItemType Directory -Path $payload,$profile | Out-Null
-'{"ReplaceTaskbar":true,"AdvancedDock":true,"UpdateNotify":false}' | Set-Content -LiteralPath $settings -Encoding utf8
+'{"ReplaceTaskbar":true,"UpdateNotify":false}' | Set-Content -LiteralPath $settings -Encoding utf8
 $before = (Get-FileHash -LiteralPath $settings).Hash
 $source = Join-Path $root 'Fixture.cs'
 @'
