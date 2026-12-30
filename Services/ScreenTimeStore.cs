@@ -27,6 +27,7 @@ internal sealed class ScreenTimeStore(string path)
     internal static ScreenTimeStore Shared => _shared ??= new(Path.Combine(Dockhaven.App.DataDirectory, "screen-time.json"));
 
     private Data? _data;
+    private DateOnly? _newest; // the newest day the file held when it was read
     private bool _dirty;
     private Data Loaded => _data ??= Load();
 
@@ -75,6 +76,13 @@ internal sealed class ScreenTimeStore(string path)
         _dirty = true;
     }
 
+    /// <summary>Removes the days that are too old and writes that, also while nothing is recorded any more.</summary>
+    internal bool Expire(DateOnly today)
+    {
+        _dirty |= Prune(today);
+        return Save(today);
+    }
+
     /// <summary>Writes what changed. False when it could not be written.</summary>
     internal bool Save(DateOnly today)
     {
@@ -113,11 +121,15 @@ internal sealed class ScreenTimeStore(string path)
     }
 
     // At most KeepDays days: none older than that, and no more than that many (a clock once set ahead leaves days in the future).
-    private void Prune(DateOnly today)
+    // A today far past everything recorded is more likely a wrong clock than a long absence: then nothing goes for its age.
+    private bool Prune(DateOnly today)
     {
-        var oldest = today.AddDays(1 - KeepDays);
+        var before = Loaded.Days.Count;
+        var farAhead = _newest is { } newest && today.DayNumber - newest.DayNumber > KeepDays;
+        var oldest = farAhead ? DateOnly.MinValue : today.AddDays(1 - KeepDays);
         var keep = Loaded.Days.Keys.Where(key => Day(key) >= oldest).OrderDescending(StringComparer.Ordinal).Take(KeepDays).ToHashSet();
         foreach (var key in Loaded.Days.Keys.Where(key => !keep.Contains(key)).ToList()) Loaded.Days.Remove(key);
+        return Loaded.Days.Count < before;
     }
 
     private Data Load()
@@ -135,6 +147,7 @@ internal sealed class ScreenTimeStore(string path)
                 foreach (var (app, seconds) in apps.Take(MaxApps))
                     if (Named(app) && seconds > 0) kept[app] = Math.Min(DaySeconds, seconds);
             }
+            _newest = data.Days.Keys.Max(Day);
             foreach (var (app, minutes) in saved.Limits ?? [])
                 if (Named(app) && minutes > 0) data.Limits[app] = Math.Min(minutes, MaxLimit);
             foreach (var (app, day) in saved.Reminded ?? [])

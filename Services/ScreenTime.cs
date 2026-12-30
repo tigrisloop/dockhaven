@@ -126,6 +126,7 @@ internal sealed class ScreenTimeHost(ScreenTimeStore store, ScreenTimeSources so
             if (store.Seconds(app, today) < minutes * 60 || store.Reminded(app, today)) continue;
             if (sources.Quiet()) return;
             store.MarkReminded(app, today);
+            Save(); // at once: a process that is stopped must not say it again
             sources.Remind(app, minutes);
             return; // one message at a time; the next look says the next one
         }
@@ -141,11 +142,14 @@ internal static class ScreenTime
 
     internal static ScreenTimeHost ForWindows(ApplicationPreferences preferences) => new(ScreenTimeStore.Shared, new(
         Listen, Front, () => Environment.TickCount64, () => DateTime.Now, Idle,
-        // Dockhaven's own "keep the screen on" says nothing about somebody watching.
-        () => !(KeepAwake.Active && KeepAwake.KeepScreenOn) && DisplayRequired() == true,
+        () => Watched(KeepAwake.Active && KeepAwake.KeepScreenOn, StandbyWindow.IsOpen, DisplayRequired),
         () => SessionPause.Paused,
         () => QuietMode.IsQuiet(preferences.Current.WidgetOptions, DateTime.Now, NotificationBanner.IsFullScreenAppInFront()),
         (app, minutes) => Dockhaven.Widgets.Ui.ShowHud("IconTimer", UiText.Format("ScreenTimeReminder", app, Duration(minutes * 60)))));
+
+    /// <summary>A display request means somebody watches, unless it is Dockhaven's own: "keep the screen on", or Standby, which holds it for hours with nobody there.</summary>
+    internal static bool Watched(bool keepScreenOn, bool standbyOpen, Func<bool?> displayRequired) =>
+        !keepScreenOn && !standbyOpen && displayRequired() == true;
 
     internal static string Duration(double seconds)
     {

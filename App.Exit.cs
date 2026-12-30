@@ -42,6 +42,7 @@ public partial class App
         using var busy = UiWatchdog.Doing(UiWork.Exit);
         _exiting = _sessionOver = true;
         LogSessionEnd((flags & SessionEndWatch.Logoff) != 0 ? ReasonSessionEnding.Logoff : ReasonSessionEnding.Shutdown, flags);
+        _screenTime?.Save(); // a small file, written before anything that can take long
         try
         {
             _featureDock?.RestoreWindowsTaskbar();

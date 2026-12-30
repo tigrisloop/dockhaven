@@ -304,6 +304,7 @@ public sealed class ScreenTimeTests : IDisposable
         pc.Quiet = false;
         Pass(1);
         Assert.Equal([("Editor", 1)], pc.Reminders);
+        Assert.True(Store().Reminded("Editor", Today)); // written at once
         pc.Front = "Editor";
         Pass(4);
         Assert.Single(pc.Reminders);
@@ -314,6 +315,55 @@ public sealed class ScreenTimeTests : IDisposable
         Pass(3);
         Assert.Equal(2, pc.Reminders.Count);
     });
+
+    [Theory]
+    [InlineData(false, false, true, true)]
+    [InlineData(false, false, false, false)]
+    [InlineData(true, false, true, false)]  // Dockhaven's "keep the screen on"
+    [InlineData(false, true, true, false)]  // Standby: its own request, and nobody there for hours
+    public void OnlySomebodyElsesDisplayRequestMeansWatching(bool keepScreenOn, bool standby, bool required, bool watched) =>
+        Assert.Equal(watched, ScreenTime.Watched(keepScreenOn, standby, () => required));
+
+    [Fact]
+    public void TheWindowRemovesDaysTooOldFromTheFile() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        File.WriteAllText(FilePath, """{"Days":{"2026-11-20":{"Old":5},"2026-12-29":{"Editor":5}}}""");
+
+        _ = new ScreenTimeWindow(Store(), () => Today);
+
+        Assert.DoesNotContain("Old", File.ReadAllText(FilePath));
+        Assert.Contains("Editor", File.ReadAllText(FilePath));
+    });
+
+    [Fact]
+    public void AClockFarAheadDoesNotEraseTheHistory()
+    {
+        var store = Store();
+        store.Add("Editor", Today.AddDays(-1), 10);
+        store.Add("Editor", Today, 10);
+        store.Save(Today);
+
+        var ahead = Today.AddDays(400);
+        var again = Store();
+        again.Add("Editor", ahead, 10);
+        again.Save(ahead);
+
+        Assert.Equal([Today.AddDays(-1), Today, ahead], Store().Days());
+    }
+
+    /// <summary>The session-end path cannot be run in a test (it ends the process), so its source is read.</summary>
+    [Fact]
+    public void ASessionEndSavesBeforeTheSlowSteps()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root!, "Dockhaven.csproj"))) root = Path.GetDirectoryName(root);
+        var source = File.ReadAllText(Path.Combine(root!, "App.Exit.cs"));
+        var from = source.IndexOf("private void EndSession(", StringComparison.Ordinal);
+        var save = source.IndexOf("_screenTime?.Save()", from, StringComparison.Ordinal);
+
+        Assert.True(save > from && save < source.IndexOf("RestoreWindowsTaskbar", from, StringComparison.Ordinal));
+    }
 
     [Fact]
     public void WindowsAnswersWhetherSomethingKeepsTheScreenOn() => Assert.NotNull(ScreenTime.DisplayRequired());

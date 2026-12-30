@@ -98,6 +98,7 @@ internal sealed class ScreenTimeWindow : Window
     private void Fill()
     {
         var today = _today();
+        _store.Expire(today);
         var chosen = (Days.SelectedItem as ComboBoxItem)?.Tag as DateOnly?;
         _filling = true;
         Days.Items.Clear();
