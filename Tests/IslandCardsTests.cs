@@ -56,6 +56,40 @@ public sealed class IslandCardsTests
     });
 
     [Fact]
+    public void ThePlusIsAButtonThatListsEveryCard() => Run(() =>
+    {
+        var (board, cards) = Island();
+        var runs = new List<string>();
+        foreach (var id in new[] { "a", "b", "c", "d" }) board.Show(Card(id));
+        board.Show(Card("paused", LiveActivities.PausedTimer, new LiveAction("Play", "GlyphPlay", () => runs.Add("play"))));
+        static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+        var more = All<Button>(cards).Single(b => PeerName(b) == UiText.Format("LiveActivitiesMore", 2));
+        Assert.False(more.Focusable);
+        cards.Keyboard = true;
+        Assert.True(more.Focusable);
+        cards.Open = true;
+
+        Click(more);
+        Assert.Equal(5, Shown(cards).Count);
+        Assert.Equal(UiText.Get("LiveActivitiesFewer"), PeerName(more));
+        var play = Assert.Single(All<Button>(Shown(cards)[4]));
+        Assert.True(play.Focusable);
+        Click(play);
+        Assert.Equal(["play"], runs);
+
+        Click(more);
+        Assert.Equal(3, Shown(cards).Count);
+        Click(more);
+        cards.Open = false; // closing the panel folds the list again
+        Assert.Equal(3, Shown(cards).Count);
+
+        board.Remove("a");
+        board.Remove("b");
+        Assert.Equal(Visibility.Collapsed, more.Visibility);
+    });
+
+    [Fact]
     public void ACardWithAnEndReadsItsTimeLeft() => Run(() =>
     {
         var (board, cards) = Island();

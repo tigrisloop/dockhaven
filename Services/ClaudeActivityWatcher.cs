@@ -15,8 +15,9 @@ public sealed record ClaudeActivity(string SessionFile, string Project, string D
 /// <summary>
 /// The Claude Code sessions on this PC (<c>%USERPROFILE%\.claude\projects\**\*.jsonl</c>), read without any network
 /// access: the last few kilobytes of each recent transcript are turned into a short line ("2 dosya düzenleniyor…",
-/// "Komut çalışıyor…", "Bitti"). Nothing is written and nothing is kept. Only used while the Claude card is open:
-/// <see cref="RecentAsync"/> lists the sessions, and the watcher reports changes while the card stays open.
+/// "Komut çalışıyor…", "Bitti"). Nothing is written and nothing is kept. Used while the Claude card is open, and by the
+/// island's source (<see cref="ClaudeCards"/>) while its switch is on: <see cref="RecentAsync"/> lists the sessions, and
+/// the watcher reports changes.
 /// </summary>
 public sealed class ClaudeActivityWatcher : IDisposable
 {
@@ -188,4 +189,86 @@ public sealed class ClaudeActivityWatcher : IDisposable
     private static string Trim(string text) => text.Length <= 42 ? text : text[..41].TrimEnd() + "…";
 
     public void Dispose() => Stop();
+}
+
+/// <summary>
+/// The island's cards for Claude Code at work, one per session. Project names are shown only: the card's id is the session's
+/// own number, and nothing is logged or saved.
+/// </summary>
+internal static class ClaudeCards
+{
+    internal const string Prefix = "claude:";
+
+    /// <summary>A session that has written nothing for this long is no longer at work (a long command writes nothing).</summary>
+    internal static readonly TimeSpan Quiet = TimeSpan.FromMinutes(5);
+
+    // Sessions at work write all the time: the folder is read no more often than this.
+    private static readonly TimeSpan Pause = TimeSpan.FromSeconds(2);
+
+    internal static WatchedCards Source { get; } = new(Prefix, Make);
+
+    /// <summary>Shows the sessions at work and removes the others; returns when the first card shown goes stale.</summary>
+    internal static TimeSpan? Show(LiveActivities board, IReadOnlyList<ClaudeActivity> sessions, DateTime now)
+    {
+        var live = new Dictionary<string, ClaudeActivity>(); // newest first: a copied transcript does not count twice
+        foreach (var session in sessions.Where(s => !s.Done && now - s.UpdatedAt < Quiet))
+            live.TryAdd(Prefix + Path.GetFileNameWithoutExtension(session.SessionFile), session);
+        foreach (var card in board.Cards.Where(c => c.Id.StartsWith(Prefix, StringComparison.Ordinal) && !live.ContainsKey(c.Id)))
+            board.Remove(card.Id);
+        foreach (var (id, session) in live)
+            board.Show(new LiveActivity(id, "IconSparkle", UiText.Format("LiveActivitiesClaude", session.Project), LiveActivities.ClaudeSession) { Detail = session.Detail });
+        return live.Count == 0 ? null : live.Values.Min(s => s.UpdatedAt) + Quiet - now;
+    }
+
+    private static (Action Watch, Action Pause) Make(LiveActivities board)
+    {
+        var ui = Dispatcher.CurrentDispatcher;
+        var watcher = new ClaudeActivityWatcher(ui);
+        var next = new DispatcherTimer(DispatcherPriority.Background, ui);
+        var read = DateTime.MinValue;
+        var run = 0;
+
+        void Soon(TimeSpan wait)
+        {
+            next.Stop();
+            next.Interval = wait > TimeSpan.FromMilliseconds(1) ? wait : TimeSpan.FromMilliseconds(1);
+            next.Start();
+        }
+        async void Load()
+        {
+            next.Stop();
+            read = DateTime.UtcNow;
+            var mine = ++run;
+            try
+            {
+                var sessions = await ClaudeActivityWatcher.RecentAsync(Quiet);
+                if (mine != run) return; // paused, or read again meanwhile
+                if (Show(board, sessions, DateTime.UtcNow) is { } stale && !next.IsEnabled) Soon(stale);
+            }
+            catch (Exception ex) // the transcripts are another program's files: nothing in one may end Dockhaven
+            {
+                AppLog.Write($"Claude sessions could not be read: {ex.GetType().Name}");
+            }
+        }
+        void Changed()
+        {
+            if (!next.IsEnabled || next.Interval > Pause) Soon(read + Pause - DateTime.UtcNow);
+        }
+
+        next.Tick += (_, _) => Load();
+        return (
+            () =>
+            {
+                watcher.Changed += Changed;
+                watcher.Start();
+                Load();
+            },
+            () =>
+            {
+                run++;
+                next.Stop();
+                watcher.Changed -= Changed;
+                watcher.Stop();
+            });
+    }
 }
