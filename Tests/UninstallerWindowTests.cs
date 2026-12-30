@@ -80,6 +80,26 @@ public sealed class UninstallerWindowTests
     });
 
     [Fact]
+    public void TheNameFromTheAppGridIsSearchedForFromTheStart() => OnWindow((pc, _, window) =>
+    {
+        pc.Install("a", ("DisplayName", "Alpha"));
+        pc.Install("b", ("DisplayName", "Beta"));
+        Wait(window.Begin("Beta"));
+        Assert.Equal("Beta", window.Search);
+        Assert.Equal("Beta", Assert.Single(window.ProgramRows).Name);
+    });
+
+    [Fact]
+    public void AStoreAppGoesToWindowsOwnPage()
+    {
+        List<string> targets = [], searched = [];
+        UninstallerWindow.OpenFor(new InstalledApp("Clock", "Microsoft.WindowsAlarms_8wekyb3d8bbwe!App"), targets.Add, searched.Add);
+        UninstallerWindow.OpenFor(new InstalledApp("Paint", @"C:\Program Files\Paint\paint.exe"), targets.Add, searched.Add);
+        Assert.Equal(["ms-settings:appsfeatures"], targets);
+        Assert.Equal(["Paint"], searched);
+    }
+
+    [Fact]
     public void FromUninstallToRemovedLeftovers() => OnWindow((pc, fake, window) =>
     {
         var folder = pc.Folder(@"PF\Paint");

@@ -200,9 +200,9 @@
     "ar": "المجلدات المراد إزالتها: {0}. مفاتيح السجل: {1}. تذهب المجلدات إلى سلة المحذوفات، ويُحفظ كل مفتاح أولًا في ملف ‎.reg."
   },
   "UninstallForGood": {
-    "tr": "{0}\nBu klasör Geri Dönüşüm Kutusu’na sığmıyor. Windows onu kalıcı olarak siler. Yine de silinsin mi?",
-    "en": "{0}\nThis folder cannot go to the Recycle Bin. Windows would delete it for good. Delete it anyway?",
-    "ar": "{0}\nلا يمكن نقل هذا المجلد إلى سلة المحذوفات، وسيحذفه ويندوز نهائيًا. هل تريد حذفه رغم ذلك؟"
+    "tr": "{0}\nBu klasör (tek başına veya işaretli diğer klasörlerle birlikte) Geri Dönüşüm Kutusu’na gidemez. Windows kalıcı olarak silebilir. Yine de silinsin mi?",
+    "en": "{0}\nThis folder cannot go to the Recycle Bin (alone, or together with the other ticked folders). Windows may delete for good. Delete it anyway?",
+    "ar": "{0}\nلا يمكن نقل هذا المجلد إلى سلة المحذوفات (وحده أو مع المجلدات المحددة الأخرى). قد يحذف ويندوز نهائيًا. هل تريد حذفه رغم ذلك؟"
   },
   "UninstallDeleteForGood": {
     "tr": "Kalıcı olarak sil",

@@ -70,19 +70,28 @@ internal static class LeftoverRemoval
         {
             var name = string.Concat(item.Key!.Leaf.Split(Path.GetInvalidFileNameChars()));
             var file = Path.Combine(steps.BackupFolder, $"{stamp}-{++number}-{(name.Length > 40 ? name[..40] : name)}.reg");
-            if (!await steps.Export(item.Key, file)) return Result(RemovalStop.ExportFailed, item.Path);
+            // reg.exe leaves out what it cannot open and still reports success; the removal as administrator would take it anyway.
+            if (!await Task.Run(() => OpensInFull(steps.Registry, item.Key)) || !await steps.Export(item.Key, file))
+                return Result(RemovalStop.ExportFailed, item.Path);
             saved = true;
         }
 
         // Then the bin, for every folder, before the first one goes.
         var toBin = new List<Leftover>();
+        var sizes = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase); // per drive: the bin must hold them together
         foreach (var item in folders)
         {
             if (await Allowed(item, rules) is not { } facts) { left.Add((item, KeptBecause.NotAllowed)); continue; }
-            var fate = await Task.Run(() => steps.Fate(item.Path, facts));
+            var drive = Path.GetPathRoot(item.Path) ?? "";
+            var together = sizes.GetValueOrDefault(drive) + facts.Size;
+            var fate = await Task.Run(() => steps.Fate(item.Path, facts with { Size = together }));
             if (fate == BinFate.NoBin) return Result(RemovalStop.NoBin, item.Path);
             if (fate == BinFate.ForGood && !steps.AskForGood(item.Path)) left.Add((item, KeptBecause.Declined));
-            else toBin.Add(item);
+            else
+            {
+                sizes[drive] = together;
+                toBin.Add(item);
+            }
         }
 
         for (var i = 0; i < toBin.Count; i++)
@@ -132,6 +141,18 @@ internal static class LeftoverRemoval
             var facts = LeftoverScan.Measure(real, CancellationToken.None);
             return facts.HasLink || facts.Unreadable ? null : facts;
         });
+    }
+
+    private static bool OpensInFull(IRegistry registry, RegKey key)
+    {
+        var pending = new Stack<RegKey>();
+        pending.Push(key);
+        while (pending.TryPop(out var current))
+        {
+            if (registry.OpenedSubKeys(current) is not { } names) return false;
+            foreach (var name in names) pending.Push(current.Child(name));
+        }
+        return true;
     }
 
     internal static string BackupFolder => Path.Combine(DataFolder.Root, "uninstall-backups");

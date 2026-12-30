@@ -55,11 +55,26 @@ internal sealed class UninstallerWindow : Window
             _open = new UninstallerWindow(new WindowsRegistry(), LeftoverRoots.ThisPc());
             _open.Closed += (_, _) => _open = null;
             _open.Show();
-            _ = _open.Load();
+            _ = _open.Begin(search);
         }
-        if (search is not null && !_open._busy) _open.Search = search;
+        else if (search is not null && !_open._busy) _open.Search = search;
         _open.WindowState = WindowState.Normal;
         _open.Activate();
+    }
+
+    /// <summary>"Uninstall…" on an app of the app grid.</summary>
+    internal static void OpenFor(InstalledApp app, Action<string>? openTarget = null, Action<string>? open = null)
+    {
+        // A Store app (its id is "family!app") has no entry in these lists: Windows' page is where it is removed.
+        if (app.Id.Contains('!')) (openTarget ?? OpenNow)(AppsPage);
+        else (open ?? Open)(app.Name);
+    }
+
+    /// <summary>The first read. The search goes in before it: while reading, the window is busy.</summary>
+    internal Task Begin(string? search)
+    {
+        if (search is not null) Search = search;
+        return Load();
     }
 
     internal UninstallerWindow(IRegistry registry, LeftoverRoots roots)

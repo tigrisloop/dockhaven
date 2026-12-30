@@ -1329,7 +1329,7 @@ public sealed class AppGridWindow : OverlayWindow
             Add("AppGridUninstall", () =>
             {
                 Dismiss();
-                UninstallerWindow.Open(app.Name);
+                UninstallerWindow.OpenFor(app);
             });
             if (app.PinTarget is { } target && PinToDock is { } pin)
             {

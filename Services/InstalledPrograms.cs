@@ -29,6 +29,8 @@ internal interface IRegistry
 {
     bool Exists(RegKey key);
     IReadOnlyList<string> SubKeys(RegKey key);
+    /// <summary>The same, strictly: null when the key cannot be opened.</summary>
+    IReadOnlyList<string>? OpenedSubKeys(RegKey key);
     IReadOnlyDictionary<string, object> Values(RegKey key);
 }
 
@@ -46,6 +48,12 @@ internal sealed class WindowsRegistry : IRegistry
     {
         try { using var open = Open(key); return open?.GetSubKeyNames() ?? []; }
         catch (Exception ex) when (Expected(ex)) { return []; }
+    }
+
+    public IReadOnlyList<string>? OpenedSubKeys(RegKey key)
+    {
+        try { using var open = Open(key); return open?.GetSubKeyNames(); }
+        catch (Exception ex) when (Expected(ex)) { return null; }
     }
 
     public IReadOnlyDictionary<string, object> Values(RegKey key)

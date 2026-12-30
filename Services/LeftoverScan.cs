@@ -90,7 +90,7 @@ internal static class LeftoverScan
             void Look(RegKey key)
             {
                 if (!rules.Key(key)) return;
-                var holds = installed is not null && LeftoverRules.Mentions(registry, key, [installed]);
+                var holds = installed is not null && LeftoverRules.Mentions(registry, key, [installed], ifTooLarge: false);
                 keys[key] = new Leftover(key.ToString(), key, holds ? Confidence.High : Confidence.Low,
                     holds ? LeftoverReason.KeyHoldsFolder : LeftoverReason.Name);
             }
@@ -213,11 +213,17 @@ internal sealed partial class LeftoverRules
         if (_guarded.Any(g => Same(real, g) || Within(g, real))) return null;
         if (_own.Any(o => Same(real, o) || Within(real, o) || Within(o, real))) return null;
         // Another program's folder, one around it, or one inside it.
-        if (_others.Any(f => Same(real, f) || Within(f, real) || Within(real, f) && _folders.Any(r => Within(f, r)) && !_folders.Any(r => Same(f, r))))
-            return null;
+        if (_others.Any(f => Same(real, f) || Within(f, real) || Within(real, f) && Telling(f))) return null;
         // Named after another program, or after the maker of one: a folder they share.
         var name = parts[^1];
         if (_names.Contains(Key(name)) || _publishers.Contains(PublisherKey(name))) return null;
+        // A program whose entry names no folder shows only by its name, on a folder of its own in here.
+        try
+        {
+            if (Directory.EnumerateDirectories(real, "*", new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = false })
+                    .Any(inner => _names.Contains(Key(System.IO.Path.GetFileName(inner))))) return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException) { return null; }
         return real;
     }
 
@@ -235,19 +241,26 @@ internal sealed partial class LeftoverRules
             return false;
         var name = own[^1];
         if (_names.Contains(Key(name)) || _publishers.Contains(PublisherKey(name))) return false;
-        return _registry.Exists(key) && !Mentions(_registry, key, _others.Where(f => _folders.Any(r => Within(f, r))).ToList());
+        return _registry.Exists(key) && !Mentions(_registry, key, _others.Where(Telling).ToList(), ifTooLarge: true);
     }
+
+    // Whether another program's folder says something about what is inside it: a whole drive, Windows and the roots hold everyone's.
+    private bool Telling(string folder) => !folder.EndsWith(':') && !Same(folder, _windows) && !Within(folder, _windows)
+        && !_folders.Any(r => Same(folder, r));
 
     /// <summary>The path when it is a folder strictly below a root, whether it is still there or not.</summary>
     internal string? BelowRoot(string path) => Real(path) is { } real && _folders.Any(r => Within(real, r)) && !_folders.Any(r => Same(real, r)) ? real : null;
 
-    /// <summary>Whether a value in the key, or in a key below it, names one of the folders.</summary>
-    internal static bool Mentions(IRegistry registry, RegKey key, IReadOnlyList<string> folders)
+    /// <summary>
+    /// Whether a value in the key, or in a key below it, names one of the folders. Only so many keys are read:
+    /// <paramref name="ifTooLarge"/> is the answer when nothing was found in those and there are more.
+    /// </summary>
+    internal static bool Mentions(IRegistry registry, RegKey key, IReadOnlyList<string> folders, bool ifTooLarge)
     {
         if (folders.Count == 0) return false;
         var pending = new Stack<RegKey>();
         pending.Push(key);
-        // ponytail: the first 500 keys of one program's own key; more than that is not read.
+        // ponytail: the first 500 keys of one program's own key.
         for (var seen = 0; seen < 500 && pending.TryPop(out var current); seen++)
         {
             foreach (var value in registry.Values(current).Values)
@@ -261,7 +274,7 @@ internal sealed partial class LeftoverRules
                     }
             foreach (var name in registry.SubKeys(current)) pending.Push(current.Child(name));
         }
-        return false;
+        return pending.Count > 0 && ifTooLarge;
     }
 
     /// <summary>

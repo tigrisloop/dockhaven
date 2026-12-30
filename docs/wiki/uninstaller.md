@@ -7,8 +7,8 @@
 **Invariants.**
 - A registry command is never handed to a shell. MSI: only `System32\msiexec.exe /x {code}`, and the code must be the entry's own. Anything else: a full local `.exe` that ShortcutPolicy allows, not under System32 and not a program that runs other programs. Otherwise Windows' apps page opens.
 - Leftovers are looked for only when the program's Uninstall entry is gone, and only when the person asks.
-- Everything goes through `LeftoverRules`, in the scan and again right before each removal. A link on the way, a path written other than Windows reads it, Windows' and shared names, Dockhaven's own folders, and anything another installed program points to or is named after are refused. A folder that holds a link is left out.
-- Order of a removal: every `.reg` backup, then the bin check for every folder, then folders, then keys. A failed backup or a drive without a working Recycle Bin removes nothing; a folder that does not move stops the rest. What the bin cannot hold (too large, a path of 260 or more) needs its own yes.
+- Everything goes through `LeftoverRules`, in the scan and again right before each removal. A link on the way, a path written other than Windows reads it, Windows' and shared names, Dockhaven's own folders, and anything another installed program points to or is named after (the folder itself or a folder directly in it) are refused. A key too large to read in full counts as naming another program. A folder that holds a link is left out.
+- Order of a removal: every `.reg` backup, then the bin check for every folder, then folders, then keys. A key with any part the person cannot open is not saved, and counts as a failed backup. A failed backup or a drive without a working Recycle Bin removes nothing; a folder that does not move stops the rest. What the bin cannot hold (a drive's ticked folders together larger than the bin, a path of 260 or more) needs its own yes.
 - 32-bit keys are named by their real path below `SOFTWARE\WOW6432Node` and handled with `/reg:64`, so a backup goes back where it came from.
 - `HKLM` keys are removed through [the elevated tool](elevated-tool.md), `HKCU` keys without elevation.
 

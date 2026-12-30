@@ -32,6 +32,11 @@ internal sealed class MadeUpRegistry : IRegistry
     public IReadOnlyList<string> SubKeys(RegKey key) =>
         _keys.Keys.Where(k => Below(k, key)).Select(k => k.Path[(key.Path.Length + 1)..].Split('\\')[0]).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
+    /// <summary>Keys this user may not open.</summary>
+    internal readonly HashSet<RegKey> Locked = [];
+
+    public IReadOnlyList<string>? OpenedSubKeys(RegKey key) => Locked.Contains(key) ? null : SubKeys(key);
+
     public IReadOnlyDictionary<string, object> Values(RegKey key) =>
         _keys.TryGetValue(key, out var values) ? values : new Dictionary<string, object>();
 }
@@ -378,6 +383,65 @@ public sealed class LeftoverScanTests : IDisposable
         var link = _pc.Junction("Shortcut", _pc.At(@"PF\Vendor"));
         _pc.Install("other", ("DisplayName", "One"), ("InstallLocation", Path.Combine(link, "Paint")));
         Assert.Null(_pc.Rules.Folder(real));
+    }
+
+    [Fact]
+    public void WindowsAndTheFoldersAroundAPersonsOwnAreNeverShownEvenInsideARoot()
+    {
+        var windows = _pc.Folder(@"PF\WinDir\Paint");
+        var around = _pc.Folder(@"Data\Mine");
+        var own = _pc.Folder(@"Data\Mine\Papers");
+        var rules = new LeftoverRules(_pc.Programs, _pc.Roots with { Windows = _pc.At(@"PF\WinDir"), Guarded = [own] }, _pc.Registry);
+        foreach (var path in new[] { _pc.At(@"PF\WinDir"), windows }) Assert.Null(rules.Folder(path));
+        foreach (var path in new[] { around, own }) Assert.Null(rules.Folder(path));
+    }
+
+    [Fact]
+    public void AnotherProgramsFolderOutsideTheRootsStillCounts()
+    {
+        var elsewhere = _pc.At(@"Elsewhere\Tool");
+        var key = _pc.Registry.Add(MadeUpRegistry.User(@"Software\Paint"), ("Path", elsewhere + @"\a.dll"));
+        _pc.Install("other", ("DisplayName", "One"), ("InstallLocation", elsewhere));
+        Assert.False(_pc.Rules.Key(key));
+    }
+
+    [Fact]
+    public void AFolderInsideAnotherProgramsFolderThatHoldsTheRootsIsKept()
+    {
+        var folder = _pc.Folder(@"PF\Paint");
+        _pc.Install("other", ("DisplayName", "One"), ("InstallLocation", _pc.Base));
+        Assert.Null(_pc.Rules.Folder(folder));
+    }
+
+    [Fact]
+    public void ADriveWindowsOrARootAsAnotherProgramsFolderProtectsNothingElse()
+    {
+        var folder = _pc.Folder(@"PF\Paint");
+        var key = _pc.Registry.Add(MadeUpRegistry.User(@"Software\Paint"), ("Path", folder), ("Tool", _pc.At(@"Windows\a.exe")));
+        foreach (var (name, location) in new[] { ("drive", Path.GetPathRoot(_pc.Base)!), ("windows", _pc.At("Windows")), ("root", _pc.At("PF")) })
+            _pc.Install(name, ("DisplayName", "Program " + name), ("InstallLocation", location));
+        Assert.Equal(folder, _pc.Rules.Folder(folder));
+        Assert.True(_pc.Rules.Key(key));
+    }
+
+    [Fact]
+    public void AKeyTooLargeToReadCountsAsNamingAnotherProgramButNotAsHoldingThisOne()
+    {
+        var key = _pc.Registry.Add(MadeUpRegistry.User(@"Software\Paint"));
+        for (var i = 0; i < 600; i++) _pc.Registry.Add(key.Child("k" + i));
+        var removed = MadeUpPc.Removed("Paint", location: _pc.At(@"PF\Paint"));
+        Assert.Equal(LeftoverReason.Name, Assert.Single(_pc.Find(removed).Items).Reason);
+        _pc.Install("other", ("DisplayName", "One"), ("InstallLocation", _pc.At(@"Data\One")));
+        Assert.False(_pc.Rules.Key(key));
+    }
+
+    [Fact]
+    public void AFolderHoldingAFolderNamedAfterAnInstalledProgramIsKept()
+    {
+        var folder = _pc.Folder(@"PF\Paint");
+        _pc.Folder(@"PF\Paint\Sound Box 2.0");
+        _pc.Install("other", ("DisplayName", "Sound Box")); // its entry names no folder
+        Assert.Null(_pc.Rules.Folder(folder));
     }
 
     [Fact]

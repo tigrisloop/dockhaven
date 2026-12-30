@@ -21,6 +21,8 @@ public sealed class LeftoverRemovalTests : IDisposable
     private BinFate _fate = BinFate.Bin;
     private ElevatedResult _elevated = ElevatedResult.Done;
     private Action<string>? _recycle;
+    private Action _exporting = () => { }, _asking = () => { };
+    private Func<FolderFacts, BinFate>? _fateOf;
 
     public LeftoverRemovalTests()
     {
@@ -38,9 +40,9 @@ public sealed class LeftoverRemovalTests : IDisposable
         Roots = _pc.Roots,
         Registry = _pc.Registry,
         BackupFolder = _pc.At("Backups"),
-        Export = (key, _) => { _log.Add("export " + key); return Task.FromResult(_export); },
-        Fate = (_, _) => _fate,
-        AskForGood = path => { _log.Add("ask " + Path.GetFileName(path)); return _forGood; },
+        Export = (key, _) => { _log.Add("export " + key); _exporting(); return Task.FromResult(_export); },
+        Fate = (_, facts) => _fateOf?.Invoke(facts) ?? _fate,
+        AskForGood = path => { _log.Add("ask " + Path.GetFileName(path)); _asking(); return _forGood; },
         Recycle = path =>
         {
             _log.Add("recycle " + path);
@@ -196,6 +198,92 @@ public sealed class LeftoverRemovalTests : IDisposable
         var result = await Run(ticked);
         Assert.Equal(RemovalStop.StillInstalled, result.Stop);
         Assert.Empty(_log);
+    }
+
+    private static Leftover Ticked(string folder) => new(folder, null, Confidence.Low, LeftoverReason.Name);
+
+    private static Leftover Ticked(RegKey key) => new(key.ToString(), key, Confidence.Low, LeftoverReason.Name);
+
+    /// <summary>A recycle stand-in that deletes and then changes the made-up PC, once.</summary>
+    private void AfterTheFirstFolder(Action change) => _recycle = path =>
+    {
+        Directory.Delete(path, true);
+        change();
+        change = () => { };
+    };
+
+    [Fact]
+    public async Task AFolderIsCheckedAgainAfterTheOneBeforeItWent()
+    {
+        AfterTheFirstFolder(() => _pc.Install("new", ("DisplayName", "New"), ("InstallLocation", _second)));
+        var result = await Run([Ticked(_folder), Ticked(_second)]);
+        var (item, why) = Assert.Single(result.Left);
+        Assert.Equal((_second, KeptBecause.NotAllowed), (item.Path, why));
+        Assert.True(Directory.Exists(_second));
+    }
+
+    [Fact]
+    public async Task AProgramInstalledAgainBetweenTwoFoldersKeepsTheRest()
+    {
+        AfterTheFirstFolder(() => _pc.Install("gone", ("DisplayName", "Paint")));
+        var result = await Run([Ticked(_folder), Ticked(_second), Ticked(_userKey)]);
+        Assert.Equal(RemovalStop.StillInstalled, result.Stop);
+        Assert.Single(result.Gone);
+        Assert.True(Directory.Exists(_second) && _pc.Registry.Exists(_userKey));
+        Assert.DoesNotContain(_log, line => line.StartsWith("delete"));
+    }
+
+    [Fact]
+    public async Task WhatIsSaidWhileAnotherFolderIsAskedAboutCountsForTheFirst()
+    {
+        _fate = BinFate.ForGood;
+        _forGood = true;
+        var asked = 0;
+        _asking = () => { if (++asked == 2) _pc.Install("new", ("DisplayName", "New"), ("InstallLocation", _folder)); };
+        var result = await Run([Ticked(_folder), Ticked(_second)]);
+        Assert.Equal(_folder, Assert.Single(result.Left).Item.Path);
+        Assert.True(Directory.Exists(_folder));
+    }
+
+    [Fact]
+    public async Task AKeyIsCheckedAgainAfterTheFoldersWent()
+    {
+        AfterTheFirstFolder(() => _pc.Install("new", ("DisplayName", "Paint")));
+        var result = await Run([Ticked(_folder), Ticked(_userKey), Ticked(_machineKey)]);
+        Assert.Equal(2, result.Left.Count(l => l.Why == KeptBecause.NotAllowed));
+        Assert.DoesNotContain(_log, line => line.StartsWith("delete") || line.StartsWith("elevated"));
+    }
+
+    [Fact]
+    public async Task AProgramInstalledAgainWhileItsKeyWasSavedKeepsTheKey()
+    {
+        _exporting = () => _pc.Install("gone", ("DisplayName", "Paint"));
+        var result = await Run([Ticked(_userKey)]);
+        Assert.Equal(RemovalStop.StillInstalled, result.Stop);
+        Assert.True(_pc.Registry.Exists(_userKey));
+    }
+
+    [Fact]
+    public async Task AKeyWithAPartThatCannotBeOpenedIsNotRemovedAndNothingElseEither()
+    {
+        var closed = _pc.Registry.Add(_machineKey.Child(@"Settings\Closed"));
+        _pc.Registry.Locked.Add(closed);
+        var result = await Run([Ticked(_folder), Ticked(_machineKey)]);
+        Assert.Equal(RemovalStop.ExportFailed, result.Stop);
+        Assert.Empty(_log);
+        Assert.True(Directory.Exists(_folder) && _pc.Registry.Exists(closed));
+    }
+
+    [Fact]
+    public async Task TheBinMustHoldAllTheFoldersOfADriveTogether()
+    {
+        // Each folder holds 5 bytes; the bin holds 12.
+        _fateOf = facts => facts.Size > 12 ? BinFate.ForGood : BinFate.Bin;
+        var third = _pc.Folder(@"Roaming\Paint");
+        var result = await Run([Ticked(_folder), Ticked(_second), Ticked(third)]);
+        Assert.Equal(["ask Paint"], _log.Where(line => line.StartsWith("ask")));
+        Assert.Equal(third, Assert.Single(result.Left).Item.Path);
+        Assert.Equal(2, result.Gone.Count);
     }
 
     // ---- The backup and the bin -------------------------------------------------------------------
