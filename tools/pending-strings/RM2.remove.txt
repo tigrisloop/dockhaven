@@ -36,3 +36,10 @@ McpAskTitle
 McpAskText
 McpAllow
 McpDeny
+MigrationAllUsers
+MigrationPortable
+MigrationInstall
+MigrationSuccess
+MigrationUnsafe
+MigrationDownloadFailed
+MigrationFailed

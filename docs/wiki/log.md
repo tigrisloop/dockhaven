@@ -87,3 +87,4 @@
 - 2026-12-30: F38: app updates through winget extended (update all, progress, weekly check).
 - 2026-12-30: F42: storage window (feature 42).
 - 2026-12-30: F35: player picker and sleep timer (feature 35).
+- 2026-12-30: removed plugin support, the MCP server, the Inno bridge with the in-app Inno migration, and unused .NET runtime files from the publish.
