@@ -85,3 +85,4 @@
 - 2026-12-29: F23: F23 tiling merged: layouts as pure maths, one host over WindowMover and WindowEvents, per display, journaled, float rule per app.
 - 2026-12-30: screen corners moved to a native Rust DLL (native/); Rust is now needed to build.
 - 2026-12-30: F38: app updates through winget extended (update all, progress, weekly check).
+- 2026-12-30: F42: storage window (feature 42).
