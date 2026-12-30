@@ -48,7 +48,8 @@ While the Windows session ends the exit path puts nothing back: the next start d
 (`SeenBack`): it must show the place asked for, or at least have left where it was. Else the entry stays, with where the window was as
 the place it was left, so that a later call asks again only if it is still there. `ForgetLeft` passes such an entry over. So an entry
 often outlives an exit although its window arrives; the next start finds the window gone from there and drops the line. Recovery looks
-for 200 ms and else keeps the line. `Has` stays true in the meantime.
+for 200 ms and else keeps the line. `Has` stays true in the meantime. A feature that moves such a window again keeps the old place,
+unless the window is neither where it was then nor where it was to go: then the person has moved it and its present place counts.
 
 **Journal** (`window-places.txt` in the data folder). The old place is written before the first move; no write, no move.
 Moves with `User` or `SlideBack` write none: there is nothing to put back. After the move
@@ -230,12 +231,14 @@ and uncloak events wake the host, and documented Windows APIs identify the deskt
 minimized, maximized or on another desktop skip the visible layout. An undersized tile waits for space while preserving its order.
 
 Tiling holds a window once it has a tile. Both forms of display restore yield to tiling, including while the shared journal still
-owes the window its former place. A drag that changes geometry, a window command or a workspace floats a tiled window, and its
+owes the window its former place (`WindowMover.TilingOwns`). Not for a floated window, whose entry is only the way back
+(`WindowMover.Float`), and not for a maximized one, which tiling does not lay out. A drag that changes geometry, a window command or a workspace floats a tiled window, and its
 manual place wins. Win+arrow and Win+Shift+arrow send no move event, so a window in front that had its tile and is now snapped
 (`IsWindowArranged`) or on another display, with the same displays as before, counts as moved by the person too. A window that
 repeatedly refuses its tile also floats; pausing starts that count again. A window with a higher-priority owner is left alone.
 
-A window that leaves a display only because that display is gone goes back to it when it returns, with its old place from before
+A tile keeps its display while that is connected, and a display change forgets which tiles had reached their place and how often
+they refused. A window that leaves a display only because that display is gone goes back to it when it returns, with its old place from before
 tiling, unless the person moves it meanwhile. Windows moves windows before it says that the displays changed, so another set of
 displays seen by a layout is taken as that change. A window Windows cannot tell the desktop of keeps its slot; one shown on all
 desktops floats (`TilingDesktop.OnAllDesktops`). A tiled window the person maximizes stays maximized and gets its old restore

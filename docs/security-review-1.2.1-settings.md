@@ -27,3 +27,11 @@ on screen. The reported spontaneous exit is not explained.
 
 **Seen while fixing, not changed:** the Settings places for hot corners, the lens, the MCP server and dock profiles still ignore
 a failed save; a backup still holds the Ask AI address (a restore drops it).
+
+## Third check
+
+| Severity | Location | Risk | Result |
+| --- | --- | --- | --- |
+| Low | `Services/VoiceRecorder.cs` | A `.wav` memo (the fallback recorder) is saved on the window's thread before the call returns, so at sign-out it came before the display and window clean-up, against fix 7 | A `.wav` is saved after the clean-up; an `.m4a` still beside it (`VoiceMemoExitTests`) |
+
+Not tested: a real `.wav` recording at a real sign-out.
