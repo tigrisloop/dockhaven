@@ -2668,5 +2668,22 @@
  "UninstallKeptFailed": "Vlevo, nelze odstranit: {0}",
  "UninstallKeptNotTried": "Vlevo, nezkoušeno: {0}",
  "UninstallBackups": "Otevřete složku záloh",
- "UninstallBackupNote": "Zálohy registru jsou v {0}. Poklepáním na soubor REG vrátíte jeho klíč zpět."
+ "UninstallBackupNote": "Zálohy registru jsou v {0}. Poklepáním na soubor REG vrátíte jeho klíč zpět.",
+ "ScreenTimeSwitch": "Zaznamenejte čas na obrazovce",
+ "ScreenTimeHelp": "Uchová název programu v popředí a dobu, po kterou tam byl, pouze na tomto počítači, maximálně 30 dní. Žádné názvy oken, cesty k souborům nebo webové adresy. Počítání se zastaví, když je počítač uzamčen, obrazovka je vypnutá nebo se jí po dobu 5 minut nikdo nedotkne (pokud video nebo prezentace neudrží obrazovku zapnutou). Tyto časy nejsou nikdy v záloze ani přehledu. Pokud toto vypnete, zaznamenané časy zůstanou zachovány až do vymazání. Clear zde odstraní pouze časy, vaše limity zůstanou; počty \"Ukázat, co používám jako první\" mají své vlastní Clear.",
+ "ScreenTimeOpen": "Zobrazit čas na obrazovce",
+ "ScreenTimeClear": "Vymazat časy obrazovky",
+ "ScreenTimeCleared": "Časy obrazovky byly vymazány.",
+ "ScreenTimeClearFailed": "Časy obrazovky nelze vymazat.",
+ "ScreenTimeDay": "den",
+ "ScreenTimeToday": "dnes",
+ "ScreenTimeApp": "App",
+ "ScreenTimeOnDay": "Ten den",
+ "ScreenTimeWeek": "7 dní",
+ "ScreenTimeLimit": "Denní limit",
+ "ScreenTimeLimitFor": "Denní limit pro {0}",
+ "ScreenTimeNoLimit": "Bez omezení",
+ "ScreenTimeTotals": "Celkem: {0} ten den, {1} za 7 dní",
+ "ScreenTimeEmpty": "Zatím nebyly zaznamenány žádné časy.",
+ "ScreenTimeReminder": "{0}: dosaženo denního limitu {1}"
 }

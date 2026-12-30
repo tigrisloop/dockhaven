@@ -2639,5 +2639,22 @@
  "UninstallKeptFailed": "왼쪽, 제거할 수 없음: {0}",
  "UninstallKeptNotTried": "왼쪽, 시도되지 않음: {0}",
  "UninstallBackups": "백업 폴더 열기",
- "UninstallBackupNote": "레지스트리 백업은 {0}에 있습니다. .reg 파일을 두 번 클릭하여 해당 키를 다시 가져옵니다."
+ "UninstallBackupNote": "레지스트리 백업은 {0}에 있습니다. .reg 파일을 두 번 클릭하여 해당 키를 다시 가져옵니다.",
+ "ScreenTimeSwitch": "화면 시간 기록",
+ "ScreenTimeHelp": "최대 30일 동안 이 PC에서만 프로그램 이름과 해당 프로그램의 지속 기간을 유지합니다. 창 제목, 파일 경로 또는 웹 주소가 없습니다. PC가 잠겨 있거나, 화면이 꺼져 있거나, 5분 동안 아무도 터치하지 않은 경우(비디오나 프레젠테이션으로 화면이 켜져 있는 경우는 제외) 계산이 중지됩니다. 이 시간은 백업이나 보고서에 포함되지 않습니다. 이 기능을 끄면 삭제될 때까지 기록된 시간이 유지됩니다. 여기서 지우면 시간만 제거되고 제한은 그대로 유지됩니다. \"내가 가장 많이 사용하는 것을 먼저 보여주기\" 카운트에는 고유한 클리어가 있습니다.",
+ "ScreenTimeOpen": "화면 시간 표시",
+ "ScreenTimeClear": "화면 시간 지우기",
+ "ScreenTimeCleared": "화면 시간이 삭제되었습니다.",
+ "ScreenTimeClearFailed": "화면 시간을 삭제할 수 없습니다.",
+ "ScreenTimeDay": "일",
+ "ScreenTimeToday": "오늘",
+ "ScreenTimeApp": "앱",
+ "ScreenTimeOnDay": "그날",
+ "ScreenTimeWeek": "7일",
+ "ScreenTimeLimit": "일일 한도",
+ "ScreenTimeLimitFor": "{0}의 일일 한도",
+ "ScreenTimeNoLimit": "제한 없음",
+ "ScreenTimeTotals": "총계: 그날 {0}, 7일 동안 {1}",
+ "ScreenTimeEmpty": "아직 기록된 시간이 없습니다.",
+ "ScreenTimeReminder": "{0}: {1} 일일 한도에 도달했습니다."
 }

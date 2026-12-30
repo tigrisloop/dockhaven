@@ -2639,5 +2639,22 @@
  "UninstallKeptFailed": "左、削除できませんでした: {0}",
  "UninstallKeptNotTried": "左、未試行: {0}",
  "UninstallBackups": "バックアップフォルダーを開く",
- "UninstallBackupNote": "レジストリのバックアップは {0} にあります。 .reg ファイルをダブルクリックして、そのキーを元に戻します。"
+ "UninstallBackupNote": "レジストリのバックアップは {0} にあります。 .reg ファイルをダブルクリックして、そのキーを元に戻します。",
+ "ScreenTimeSwitch": "スクリーンタイムを記録する",
+ "ScreenTimeHelp": "この PC 上でのみ、プログラムの名前とその存在期間を最長 30 日間保持します。ウィンドウのタイトル、ファイル パス、Web アドレスはありません。 PC がロックされている場合、画面がオフになっている場合、または 5 分間誰も PC に触れていない場合、カウントは停止します (ビデオまたはプレゼンテーションによって画面がオンになっている場合を除く)。これらの時間はバックアップやレポートに記録されることはありません。これをオフにすると、クリアするまで記録された時間が保持されます。ここをクリアすると時間だけが削除され、制限はそのまま残ります。 「よく使うものを最初に表示」のカウントには独自のクリアがあります。",
+ "ScreenTimeOpen": "スクリーンタイムを表示する",
+ "ScreenTimeClear": "スクリーンタイムをクリアする",
+ "ScreenTimeCleared": "スクリーンタイムがクリアされました。",
+ "ScreenTimeClearFailed": "スクリーンタイムをクリアできませんでした。",
+ "ScreenTimeDay": "日",
+ "ScreenTimeToday": "今日",
+ "ScreenTimeApp": "アプリ",
+ "ScreenTimeOnDay": "あの日",
+ "ScreenTimeWeek": "7日間",
+ "ScreenTimeLimit": "1日あたりの制限",
+ "ScreenTimeLimitFor": "{0} の 1 日あたりの制限",
+ "ScreenTimeNoLimit": "制限なし",
+ "ScreenTimeTotals": "合計: その日は {0}、7 日間で {1}",
+ "ScreenTimeEmpty": "タイムはまだ記録されていません。",
+ "ScreenTimeReminder": "{0}: 1 日の制限 {1} に達しました"
 }

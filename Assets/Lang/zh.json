@@ -2640,5 +2640,22 @@
  "UninstallKeptFailed": "左，无法删除：{0}",
  "UninstallKeptNotTried": "左，未尝试：{0}",
  "UninstallBackups": "打开备份文件夹",
- "UninstallBackupNote": "注册表备份位于 {0} 中。双击 .reg 文件以恢复其密钥。"
+ "UninstallBackupNote": "注册表备份位于 {0} 中。双击 .reg 文件以恢复其密钥。",
+ "ScreenTimeSwitch": "记录屏幕时间",
+ "ScreenTimeHelp": "保留程序名称在前面以及它存在的时间（仅在此电脑上），最多 30 天。没有窗口标题、文件路径或网址。当电脑锁定、屏幕关闭或 5 分钟内没有人触摸电脑时，计数就会停止（除非视频或演示使屏幕保持打开状态）。这些时间从来不会出现在备份或报告中。关闭此功能会保留记录的时间直至清除。清除此处仅删除时间，您的限制仍然存在； “先展示我最常用的东西”的计数有自己的清晰。",
+ "ScreenTimeOpen": "显示屏幕时间",
+ "ScreenTimeClear": "清屏时间",
+ "ScreenTimeCleared": "屏幕时间已清除。",
+ "ScreenTimeClearFailed": "屏幕时间无法清除。",
+ "ScreenTimeDay": "日",
+ "ScreenTimeToday": "今天",
+ "ScreenTimeApp": "应用程序",
+ "ScreenTimeOnDay": "那天",
+ "ScreenTimeWeek": "7天",
+ "ScreenTimeLimit": "每日限额",
+ "ScreenTimeLimitFor": "{0} 的每日限额",
+ "ScreenTimeNoLimit": "无限制",
+ "ScreenTimeTotals": "总计：当天 {0}，7 天内 {1}",
+ "ScreenTimeEmpty": "尚未记录任何时间。",
+ "ScreenTimeReminder": "{0}：已达到 {1} 的每日限额"
 }

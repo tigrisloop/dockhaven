@@ -2654,5 +2654,22 @@
  "UninstallKeptFailed": "Izquierda, no se pudo eliminar: {0}",
  "UninstallKeptNotTried": "Dejado, no probado: {0}",
  "UninstallBackups": "Abrir carpeta de copias de seguridad",
- "UninstallBackupNote": "Las copias de seguridad del registro están en {0}. Haga doble clic en un archivo .reg para recuperar su clave."
+ "UninstallBackupNote": "Las copias de seguridad del registro están en {0}. Haga doble clic en un archivo .reg para recuperar su clave.",
+ "ScreenTimeSwitch": "Grabar tiempo de pantalla",
+ "ScreenTimeHelp": "Mantiene el nombre del programa al frente y cuánto tiempo estuvo allí, solo en esta PC, durante un máximo de 30 días. Sin títulos de ventanas, rutas de archivos o direcciones web. El conteo se detiene mientras la PC está bloqueada, la pantalla está apagada o nadie la ha tocado durante 5 minutos (a menos que un video o una presentación mantenga la pantalla encendida). Estos tiempos nunca están en una copia de seguridad o en un informe. Al desactivarlo, se mantienen los tiempos registrados hasta que se borre. Claro aquí elimina sólo los tiempos, tus límites se quedan; los conteos de \"Mostrar lo que más uso primero\" tienen su propio Borrar.",
+ "ScreenTimeOpen": "Mostrar tiempo de pantalla",
+ "ScreenTimeClear": "Borrar tiempos de pantalla",
+ "ScreenTimeCleared": "Se borraron los tiempos de pantalla.",
+ "ScreenTimeClearFailed": "No se pudieron borrar los tiempos de pantalla.",
+ "ScreenTimeDay": "dia",
+ "ScreenTimeToday": "hoy",
+ "ScreenTimeApp": "Aplicación",
+ "ScreenTimeOnDay": "ese dia",
+ "ScreenTimeWeek": "7 dias",
+ "ScreenTimeLimit": "Límite diario",
+ "ScreenTimeLimitFor": "Límite diario para {0}",
+ "ScreenTimeNoLimit": "Sin límite",
+ "ScreenTimeTotals": "Total: {0} ese día, {1} en 7 días",
+ "ScreenTimeEmpty": "Aún no se han registrado tiempos.",
+ "ScreenTimeReminder": "{0}: límite diario de {1} alcanzado"
 }

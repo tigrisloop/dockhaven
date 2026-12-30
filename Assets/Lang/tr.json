@@ -2648,5 +2648,22 @@
   "UninstallKeptFailed": "Bırakıldı, kaldırılamadı: {0}",
   "UninstallKeptNotTried": "Bırakıldı, denenmedi: {0}",
   "UninstallBackups": "Yedek klasörünü aç",
-  "UninstallBackupNote": "Kayıt defteri yedekleri {0} klasöründe. Bir anahtarı geri getirmek için .reg dosyasına çift tıklayın."
+  "UninstallBackupNote": "Kayıt defteri yedekleri {0} klasöründe. Bir anahtarı geri getirmek için .reg dosyasına çift tıklayın.",
+  "ScreenTimeSwitch": "Ekran süresini kaydet",
+  "ScreenTimeHelp": "Öndeki programın adını ve ne kadar süre önde kaldığını yalnızca bu bilgisayarda, en fazla 30 gün tutar. Pencere başlığı, dosya yolu veya web adresi tutulmaz. Bilgisayar kilitliyken, ekran kapalıyken veya 5 dakika kimse dokunmadığında sayım durur (bir video veya sunum ekranı açık tutmuyorsa). Bu süreler hiçbir yedeğe veya rapora girmez. Bunu kapatmak süreleri silmez; Temizle'ye basana kadar kalırlar. Buradaki temizleme yalnızca süreleri siler, sınırlarınız kalır; \"Sık kullandıklarımı önce göster\" sayımlarının ayrı bir temizleme düğmesi vardır.",
+  "ScreenTimeOpen": "Ekran süresini göster",
+  "ScreenTimeClear": "Ekran sürelerini temizle",
+  "ScreenTimeCleared": "Ekran süreleri temizlendi.",
+  "ScreenTimeClearFailed": "Ekran süreleri temizlenemedi.",
+  "ScreenTimeDay": "Gün",
+  "ScreenTimeToday": "Bugün",
+  "ScreenTimeApp": "Uygulama",
+  "ScreenTimeOnDay": "O gün",
+  "ScreenTimeWeek": "7 gün",
+  "ScreenTimeLimit": "Günlük sınır",
+  "ScreenTimeLimitFor": "{0} için günlük sınır",
+  "ScreenTimeNoLimit": "Sınır yok",
+  "ScreenTimeTotals": "Toplam: o gün {0}, 7 günde {1}",
+  "ScreenTimeEmpty": "Henüz kaydedilmiş süre yok.",
+  "ScreenTimeReminder": "{0}: günlük {1} sınırına ulaşıldı"
 }

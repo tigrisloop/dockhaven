@@ -2640,5 +2640,22 @@
  "UninstallKeptFailed": "Kiri, tidak dapat dihapus: {0}",
  "UninstallKeptNotTried": "Kiri, belum dicoba: {0}",
  "UninstallBackups": "Buka folder cadangan",
- "UninstallBackupNote": "Cadangan registri ada di {0}. Klik dua kali file .reg untuk mengembalikan kuncinya."
+ "UninstallBackupNote": "Cadangan registri ada di {0}. Klik dua kali file .reg untuk mengembalikan kuncinya.",
+ "ScreenTimeSwitch": "Rekam waktu layar",
+ "ScreenTimeHelp": "Menyimpan nama program di depan dan berapa lama program tersebut berada di sana, hanya di PC ini, paling lama 30 hari. Tidak ada judul jendela, jalur file, atau alamat web. Penghitungan berhenti saat PC terkunci, layar mati, atau tidak ada orang yang menyentuhnya selama 5 menit (kecuali video atau presentasi membuat layar tetap menyala). Waktu-waktu ini tidak pernah ada dalam cadangan atau laporan. Mematikan ini akan menyimpan waktu yang direkam hingga Hapus. Hapus di sini hanya menghilangkan waktu, batasan Anda tetap; hitungan \"Tampilkan yang paling sering saya gunakan dulu\" sudah ada Clearnya.",
+ "ScreenTimeOpen": "Tampilkan waktu layar",
+ "ScreenTimeClear": "Hapus waktu layar",
+ "ScreenTimeCleared": "Waktu layar dihapus.",
+ "ScreenTimeClearFailed": "Waktu layar tidak dapat dihapus.",
+ "ScreenTimeDay": "Hari",
+ "ScreenTimeToday": "Hari ini",
+ "ScreenTimeApp": "Aplikasi",
+ "ScreenTimeOnDay": "Hari itu",
+ "ScreenTimeWeek": "7 hari",
+ "ScreenTimeLimit": "Batas harian",
+ "ScreenTimeLimitFor": "Batas harian untuk {0}",
+ "ScreenTimeNoLimit": "Tidak ada batasan",
+ "ScreenTimeTotals": "Total: {0} hari itu, {1} dalam 7 hari",
+ "ScreenTimeEmpty": "Belum ada waktu yang tercatat.",
+ "ScreenTimeReminder": "{0}: batas harian {1} tercapai"
 }

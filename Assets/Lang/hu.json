@@ -2653,5 +2653,22 @@
  "UninstallKeptFailed": "Balra, nem távolítható el: {0}",
  "UninstallKeptNotTried": "Balra, nem próbáltam: {0}",
  "UninstallBackups": "Nyissa meg a biztonsági mentések mappát",
- "UninstallBackupNote": "A rendszerleíró adatbázis biztonsági másolatai itt találhatók: {0}. Kattintson duplán egy .reg fájlra a kulcs visszaállításához."
+ "UninstallBackupNote": "A rendszerleíró adatbázis biztonsági másolatai itt találhatók: {0}. Kattintson duplán egy .reg fájlra a kulcs visszaállításához.",
+ "ScreenTimeSwitch": "Képernyőidő rögzítése",
+ "ScreenTimeHelp": "Megőrzi a program nevét, és azt, hogy mennyi ideig volt ott, csak ezen a számítógépen, legfeljebb 30 napig. Nincs ablakcím, fájl elérési út vagy webcím. A számlálás leáll, ha a számítógép le van zárva, a képernyő ki van kapcsolva, vagy 5 percig senki sem érintette meg (kivéve, ha egy videó vagy egy prezentáció bekapcsolva tartja a képernyőt). Ezek az idők soha nem szerepelnek a biztonsági mentésben vagy a jelentésben. Ennek kikapcsolása a felvett időket a Clear-ig megtartja. A Clear itt csak az időket távolítja el, a határaid megmaradnak; a \"Mutasd meg, amit a legtöbbet használok először\" számainak saját Clear-ük van.",
+ "ScreenTimeOpen": "Képernyőidő megjelenítése",
+ "ScreenTimeClear": "Törölje a képernyőidőket",
+ "ScreenTimeCleared": "Képernyőidő törölve.",
+ "ScreenTimeClearFailed": "A képernyőidőket nem lehetett törölni.",
+ "ScreenTimeDay": "nap",
+ "ScreenTimeToday": "Ma",
+ "ScreenTimeApp": "App",
+ "ScreenTimeOnDay": "Azon a napon",
+ "ScreenTimeWeek": "7 nap",
+ "ScreenTimeLimit": "Napi limit",
+ "ScreenTimeLimitFor": "Napi korlát {0}",
+ "ScreenTimeNoLimit": "Nincs korlátozás",
+ "ScreenTimeTotals": "Összesen: {0} aznap, {1} 7 nap múlva",
+ "ScreenTimeEmpty": "Még nem rögzítették az időket.",
+ "ScreenTimeReminder": "{0}: {1} napi limit elérve"
 }

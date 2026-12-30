@@ -2648,5 +2648,22 @@
  "UninstallKeptFailed": "Left, could not be removed: {0}",
  "UninstallKeptNotTried": "Left, not tried: {0}",
  "UninstallBackups": "Open backups folder",
- "UninstallBackupNote": "Registry backups are in {0}. Double-click a .reg file to bring its key back."
+ "UninstallBackupNote": "Registry backups are in {0}. Double-click a .reg file to bring its key back.",
+ "ScreenTimeSwitch": "Record screen time",
+ "ScreenTimeHelp": "Keeps the name of the program in front and how long it was there, on this PC only, for at most 30 days. No window titles, file paths or web addresses. Counting stops while the PC is locked, the screen is off, or nobody has touched it for 5 minutes (unless a video or a presentation keeps the screen on). These times are never in a backup or a report. Switching this off keeps the recorded times until Clear. Clear here removes only the times, your limits stay; the counts of \"Show what I use most first\" have their own Clear.",
+ "ScreenTimeOpen": "Show screen time",
+ "ScreenTimeClear": "Clear screen times",
+ "ScreenTimeCleared": "Screen times cleared.",
+ "ScreenTimeClearFailed": "The screen times could not be cleared.",
+ "ScreenTimeDay": "Day",
+ "ScreenTimeToday": "Today",
+ "ScreenTimeApp": "App",
+ "ScreenTimeOnDay": "That day",
+ "ScreenTimeWeek": "7 days",
+ "ScreenTimeLimit": "Daily limit",
+ "ScreenTimeLimitFor": "Daily limit for {0}",
+ "ScreenTimeNoLimit": "No limit",
+ "ScreenTimeTotals": "Total: {0} that day, {1} in 7 days",
+ "ScreenTimeEmpty": "No times recorded yet.",
+ "ScreenTimeReminder": "{0}: daily limit of {1} reached"
 }

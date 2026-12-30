@@ -2654,5 +2654,22 @@
  "UninstallKeptFailed": "À gauche, impossible à supprimer : {0}",
  "UninstallKeptNotTried": "Gauche, pas essayé : {0}",
  "UninstallBackups": "Ouvrir le dossier des sauvegardes",
- "UninstallBackupNote": "Les sauvegardes du registre sont dans {0}. Double-cliquez sur un fichier .reg pour récupérer sa clé."
+ "UninstallBackupNote": "Les sauvegardes du registre sont dans {0}. Double-cliquez sur un fichier .reg pour récupérer sa clé.",
+ "ScreenTimeSwitch": "Enregistrer le temps d'écran",
+ "ScreenTimeHelp": "Conserve le nom du programme devant et combien de temps il est resté là, sur ce PC uniquement, pendant 30 jours maximum. Aucun titre de fenêtre, chemin de fichier ou adresse Web. Le décompte s'arrête lorsque le PC est verrouillé, que l'écran est éteint ou que personne ne l'a touché pendant 5 minutes (sauf si une vidéo ou une présentation maintient l'écran allumé). Ces temps ne figurent jamais dans une sauvegarde ou un rapport. La désactivation de cette option conserve les temps enregistrés jusqu'à Clear. Effacer ici supprime uniquement les horaires, vos limites restent ; les comptes « Afficher ce que j'utilise le plus en premier » ont leur propre clair.",
+ "ScreenTimeOpen": "Afficher le temps d'écran",
+ "ScreenTimeClear": "Effacer les temps d'écran",
+ "ScreenTimeCleared": "Temps d'écran effacés.",
+ "ScreenTimeClearFailed": "Les temps d'écran n'ont pas pu être effacés.",
+ "ScreenTimeDay": "Jour",
+ "ScreenTimeToday": "Aujourd'hui",
+ "ScreenTimeApp": "Application",
+ "ScreenTimeOnDay": "Ce jour-là",
+ "ScreenTimeWeek": "7 jours",
+ "ScreenTimeLimit": "Limite quotidienne",
+ "ScreenTimeLimitFor": "Limite quotidienne pour {0}",
+ "ScreenTimeNoLimit": "Aucune limite",
+ "ScreenTimeTotals": "Total : {0} ce jour-là, {1} dans 7 jours",
+ "ScreenTimeEmpty": "Aucun temps enregistré pour l'instant.",
+ "ScreenTimeReminder": "{0} : limite quotidienne de {1} atteinte"
 }

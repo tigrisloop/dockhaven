@@ -2668,5 +2668,22 @@
  "UninstallKeptFailed": "Lijevo, nije se moglo ukloniti: {0}",
  "UninstallKeptNotTried": "Ostavljeno, nije isprobano: {0}",
  "UninstallBackups": "Otvori mapu sigurnosnih kopija",
- "UninstallBackupNote": "Sigurnosne kopije registra nalaze se u {0}. Dvaput kliknite datoteku .reg da vratite njezin ključ."
+ "UninstallBackupNote": "Sigurnosne kopije registra nalaze se u {0}. Dvaput kliknite datoteku .reg da vratite njezin ključ.",
+ "ScreenTimeSwitch": "Snimanje vremena pred ekranom",
+ "ScreenTimeHelp": "Čuva naziv programa ispred i koliko je dugo bio tu, samo na ovom računalu, najviše 30 dana. Nema naslova prozora, putanja datoteka ili web adresa. Brojanje se zaustavlja dok je računalo zaključano, ekran isključen ili ga nitko nije dotaknuo 5 minuta (osim ako video ili prezentacija ne drži ekran uključenim). Ova vremena nikada nisu u sigurnosnoj kopiji ili izvješću. Isključivanjem ovoga čuvaju se snimljena vremena do Clear. Clear ovdje uklanja samo vremena, vaša ograničenja ostaju; brojanje \"Prvo pokaži ono što najviše koristim\" ima svoj Clear.",
+ "ScreenTimeOpen": "Prikaži vrijeme zaslona",
+ "ScreenTimeClear": "Brisanje vremena korištenja zaslona",
+ "ScreenTimeCleared": "Vremena zaslona izbrisana.",
+ "ScreenTimeClearFailed": "Nije moguće obrisati vremena zaslona.",
+ "ScreenTimeDay": "dan",
+ "ScreenTimeToday": "Danas",
+ "ScreenTimeApp": "aplikacija",
+ "ScreenTimeOnDay": "Taj dan",
+ "ScreenTimeWeek": "7 dana",
+ "ScreenTimeLimit": "Dnevni limit",
+ "ScreenTimeLimitFor": "Dnevni limit za {0}",
+ "ScreenTimeNoLimit": "Bez ograničenja",
+ "ScreenTimeTotals": "Ukupno: {0} taj dan, {1} u 7 dana",
+ "ScreenTimeEmpty": "Još nema zabilježenih vremena.",
+ "ScreenTimeReminder": "{0}: dosegnuto dnevno ograničenje od {1}."
 }

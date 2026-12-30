@@ -2653,5 +2653,22 @@
  "UninstallKeptFailed": "Vänster, kunde inte tas bort: {0}",
  "UninstallKeptNotTried": "Vänster, ej provad: {0}",
  "UninstallBackups": "Öppna mappen Säkerhetskopiering",
- "UninstallBackupNote": "Registersäkerhetskopior finns i {0}. Dubbelklicka på en .reg-fil för att få tillbaka dess nyckel."
+ "UninstallBackupNote": "Registersäkerhetskopior finns i {0}. Dubbelklicka på en .reg-fil för att få tillbaka dess nyckel.",
+ "ScreenTimeSwitch": "Spela in skärmtid",
+ "ScreenTimeHelp": "Håller namnet på programmet framför och hur länge det var där, endast på den här datorn, i högst 30 dagar. Inga fönstertitlar, filsökvägar eller webbadresser. Räkningen avbryts medan datorn är låst, skärmen är avstängd eller ingen har rört den på 5 minuter (såvida inte en video eller en presentation håller skärmen påslagen). Dessa tider finns aldrig i en säkerhetskopia eller en rapport. Om du stänger av detta behålls de inspelade tiderna tills Rensa. Rensa här tar bara bort tiderna, dina gränser stannar; räkningarna av \"Visa vad jag använder mest först\" har sin egen Clear.",
+ "ScreenTimeOpen": "Visa skärmtid",
+ "ScreenTimeClear": "Rensa skärmtider",
+ "ScreenTimeCleared": "Skärmtider raderade.",
+ "ScreenTimeClearFailed": "Skärmtiderna kunde inte rensas.",
+ "ScreenTimeDay": "dag",
+ "ScreenTimeToday": "Idag",
+ "ScreenTimeApp": "App",
+ "ScreenTimeOnDay": "Den dagen",
+ "ScreenTimeWeek": "7 dagar",
+ "ScreenTimeLimit": "Daglig gräns",
+ "ScreenTimeLimitFor": "Daglig gräns för {0}",
+ "ScreenTimeNoLimit": "Ingen gräns",
+ "ScreenTimeTotals": "Totalt: {0} den dagen, {1} om 7 dagar",
+ "ScreenTimeEmpty": "Inga tider registrerade än.",
+ "ScreenTimeReminder": "{0}: daglig gräns på {1} nådd"
 }

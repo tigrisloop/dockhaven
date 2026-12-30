@@ -2668,5 +2668,22 @@
  "UninstallKeptFailed": "Kairėje, nepavyko pašalinti: {0}",
  "UninstallKeptNotTried": "Liko, nebandė: {0}",
  "UninstallBackups": "Atidarykite atsarginių kopijų aplanką",
- "UninstallBackupNote": "Registro atsarginės kopijos yra {0}. Dukart spustelėkite .reg failą, kad grąžintumėte jo raktą."
+ "UninstallBackupNote": "Registro atsarginės kopijos yra {0}. Dukart spustelėkite .reg failą, kad grąžintumėte jo raktą.",
+ "ScreenTimeSwitch": "Įrašykite ekrano laiką",
+ "ScreenTimeHelp": "Išsaugo programos pavadinimą ir kiek laiko ji buvo, tik šiame kompiuteryje, daugiausiai 30 dienų. Nėra langų pavadinimų, failų kelių ar žiniatinklio adresų. Skaičiavimas sustoja, kai kompiuteris užrakintas, ekranas išjungtas arba niekas jo nepalietė 5 minutes (nebent vaizdo įrašas ar pristatymas palaiko ekraną). Šie laikai niekada neįtraukti į atsarginę kopiją ar ataskaitą. Tai išjungus, įrašytas laikas išlieka iki Clear. Aišku čia pašalina tik laikus, tavo ribos išlieka; „Pirmiausia parodyk, ką naudoju dažniausiai“ skaičiai turi savo Aišku.",
+ "ScreenTimeOpen": "Rodyti ekrano laiką",
+ "ScreenTimeClear": "Išvalykite ekrano laiką",
+ "ScreenTimeCleared": "Ekrano laikas išvalytas.",
+ "ScreenTimeClearFailed": "Nepavyko išvalyti ekrano laiko.",
+ "ScreenTimeDay": "Diena",
+ "ScreenTimeToday": "Šiandien",
+ "ScreenTimeApp": "Programėlė",
+ "ScreenTimeOnDay": "Tą dieną",
+ "ScreenTimeWeek": "7 dienos",
+ "ScreenTimeLimit": "Dienos limitas",
+ "ScreenTimeLimitFor": "Dienos limitas {0}",
+ "ScreenTimeNoLimit": "Nėra limito",
+ "ScreenTimeTotals": "Iš viso: {0} tą dieną, {1} per 7 dienas",
+ "ScreenTimeEmpty": "Dar nėra užfiksuotų laikų.",
+ "ScreenTimeReminder": "{0}: pasiektas {1} dienos limitas"
 }

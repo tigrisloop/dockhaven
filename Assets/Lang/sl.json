@@ -2682,5 +2682,22 @@
  "UninstallKeptFailed": "Levo, ni bilo mogoče odstraniti: {0}",
  "UninstallKeptNotTried": "Levo, ni preizkušeno: {0}",
  "UninstallBackups": "Odpri mapo z varnostnimi kopijami",
- "UninstallBackupNote": "Varnostne kopije registra so v {0}. Dvokliknite datoteko .reg, da vrnete njen ključ."
+ "UninstallBackupNote": "Varnostne kopije registra so v {0}. Dvokliknite datoteko .reg, da vrnete njen ključ.",
+ "ScreenTimeSwitch": "Snemanje časa zaslona",
+ "ScreenTimeHelp": "Ohranja ime programa spredaj in koliko časa je bil tam, samo na tem računalniku, največ 30 dni. Brez naslovov oken, poti datotek ali spletnih naslovov. Štetje se ustavi, ko je računalnik zaklenjen, zaslon izklopljen ali se ga nihče ni dotaknil 5 minut (razen če videoposnetek ali predstavitev pusti zaslon prižgan). Ti časi niso nikoli v varnostni kopiji ali poročilu. Če to izklopite, se zabeleženi časi ohranijo do Počisti. Clear tukaj odstrani samo čase, vaše omejitve ostanejo; štetja »Najprej pokaži, kaj najpogosteje uporabljam« imajo svoj Clear.",
+ "ScreenTimeOpen": "Pokaži čas zaslona",
+ "ScreenTimeClear": "Počisti čas zaslona",
+ "ScreenTimeCleared": "Časi zaslona so izbrisani.",
+ "ScreenTimeClearFailed": "Časov zaslona ni bilo mogoče izbrisati.",
+ "ScreenTimeDay": "Dan",
+ "ScreenTimeToday": "Danes",
+ "ScreenTimeApp": "aplikacija",
+ "ScreenTimeOnDay": "Tisti dan",
+ "ScreenTimeWeek": "7 dni",
+ "ScreenTimeLimit": "Dnevni limit",
+ "ScreenTimeLimitFor": "Dnevna omejitev za {0}",
+ "ScreenTimeNoLimit": "Brez omejitev",
+ "ScreenTimeTotals": "Skupaj: {0} tisti dan, {1} v 7 dneh",
+ "ScreenTimeEmpty": "Ni zabeleženih časov.",
+ "ScreenTimeReminder": "{0}: dosežena dnevna omejitev {1}."
 }

@@ -89,3 +89,4 @@
 - 2026-12-30: F35: player picker and sleep timer (feature 35).
 - 2026-12-30: F46: live activities in the island (feature 46).
 - 2026-12-30: F39: uninstaller with leftover cleanup (feature 39).
+- 2026-12-30: F52: screen time (feature 52).

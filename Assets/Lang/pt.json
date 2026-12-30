@@ -2654,5 +2654,22 @@
  "UninstallKeptFailed": "Esquerda, não foi possível remover: {0}",
  "UninstallKeptNotTried": "Esquerda, não tentei: {0}",
  "UninstallBackups": "Abra a pasta de backups",
- "UninstallBackupNote": "Os backups do registro estão em {0}. Clique duas vezes em um arquivo .reg para recuperar sua chave."
+ "UninstallBackupNote": "Os backups do registro estão em {0}. Clique duas vezes em um arquivo .reg para recuperar sua chave.",
+ "ScreenTimeSwitch": "Gravar tempo de tela",
+ "ScreenTimeHelp": "Mantém na frente o nome do programa e há quanto tempo ele esteve lá, somente neste PC, por no máximo 30 dias. Sem títulos de janelas, caminhos de arquivos ou endereços da web. A contagem para enquanto o PC está bloqueado, a tela está desligada ou ninguém tocou nela por 5 minutos (a menos que um vídeo ou apresentação mantenha a tela ligada). Esses horários nunca estão em um backup ou relatório. Desligá-lo mantém os tempos registrados até serem apagados. Limpar aqui retira apenas os tempos, seus limites ficam; as contagens de \"Mostrar o que eu mais uso primeiro\" têm seu próprio Clear.",
+ "ScreenTimeOpen": "Mostrar tempo de tela",
+ "ScreenTimeClear": "Limpar tempos de tela",
+ "ScreenTimeCleared": "Tempos de tela apagados.",
+ "ScreenTimeClearFailed": "Os tempos de tela não puderam ser apagados.",
+ "ScreenTimeDay": "Dia",
+ "ScreenTimeToday": "Hoje",
+ "ScreenTimeApp": "Aplicativo",
+ "ScreenTimeOnDay": "Naquele dia",
+ "ScreenTimeWeek": "7 dias",
+ "ScreenTimeLimit": "Limite diário",
+ "ScreenTimeLimitFor": "Limite diário para {0}",
+ "ScreenTimeNoLimit": "Sem limite",
+ "ScreenTimeTotals": "Total: {0} naquele dia, {1} em 7 dias",
+ "ScreenTimeEmpty": "Nenhum tempo registrado ainda.",
+ "ScreenTimeReminder": "{0}: limite diário de {1} atingido"
 }

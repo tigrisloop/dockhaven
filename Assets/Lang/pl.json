@@ -2683,5 +2683,22 @@
  "UninstallKeptFailed": "Po lewej, nie można usunąć: {0}",
  "UninstallKeptNotTried": "Pozostało, nie próbowałem: {0}",
  "UninstallBackups": "Otwórz folder kopii zapasowych",
- "UninstallBackupNote": "Kopie zapasowe rejestru znajdują się w {0}. Kliknij dwukrotnie plik .reg, aby przywrócić jego klucz."
+ "UninstallBackupNote": "Kopie zapasowe rejestru znajdują się w {0}. Kliknij dwukrotnie plik .reg, aby przywrócić jego klucz.",
+ "ScreenTimeSwitch": "Nagraj czas przed ekranem",
+ "ScreenTimeHelp": "Utrzymuje nazwę programu na pierwszym planie i czas jego działania, tylko na tym komputerze, przez maksymalnie 30 dni. Brak tytułów okien, ścieżek plików i adresów internetowych. Odliczanie zatrzymuje się, gdy komputer jest zablokowany, ekran jest wyłączony lub nikt go nie dotykał przez 5 minut (chyba że wideo lub prezentacja powoduje, że ekran jest włączony). Tych czasów nigdy nie ma w kopii zapasowej ani w raporcie. Wyłączenie tej opcji powoduje zachowanie zarejestrowanych czasów do momentu wyczyszczenia. Wyczyść tutaj usuwa tylko czasy, Twoje limity pozostają; liczniki „Pokaż najpierw, czego używam najczęściej” mają swoje własne Clear.",
+ "ScreenTimeOpen": "Pokaż czas ekranowy",
+ "ScreenTimeClear": "Wyczyść czasy wyświetlania",
+ "ScreenTimeCleared": "Czasy ekranu wyczyszczone.",
+ "ScreenTimeClearFailed": "Nie można wyczyścić czasów wyświetlania.",
+ "ScreenTimeDay": "Dzień",
+ "ScreenTimeToday": "Dzisiaj",
+ "ScreenTimeApp": "Aplikacja",
+ "ScreenTimeOnDay": "Tego dnia",
+ "ScreenTimeWeek": "7 dni",
+ "ScreenTimeLimit": "Limit dzienny",
+ "ScreenTimeLimitFor": "Dzienny limit dla {0}",
+ "ScreenTimeNoLimit": "Bez limitu",
+ "ScreenTimeTotals": "Razem: {0} tego dnia, {1} za 7 dni",
+ "ScreenTimeEmpty": "Nie zarejestrowano jeszcze żadnych czasów.",
+ "ScreenTimeReminder": "{0}: dzienny limit {1} osiągnięty"
 }

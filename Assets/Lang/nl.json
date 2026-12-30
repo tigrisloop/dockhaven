@@ -2652,5 +2652,22 @@
  "UninstallKeptFailed": "Links, kon niet worden verwijderd: {0}",
  "UninstallKeptNotTried": "Links, niet geprobeerd: {0}",
  "UninstallBackups": "Open de map Back-ups",
- "UninstallBackupNote": "Registerback-ups bevinden zich in {0}. Dubbelklik op een REG-bestand om de sleutel terug te halen."
+ "UninstallBackupNote": "Registerback-ups bevinden zich in {0}. Dubbelklik op een REG-bestand om de sleutel terug te halen.",
+ "ScreenTimeSwitch": "Schermtijd opnemen",
+ "ScreenTimeHelp": "Houdt de naam van het programma voorop en hoe lang het daar was, alleen op deze pc, gedurende maximaal 30 dagen. Geen venstertitels, bestandspaden of webadressen. Het tellen stopt terwijl de pc is vergrendeld, het scherm is uitgeschakeld of gedurende 5 minuten niemand het scherm heeft aangeraakt (tenzij een video of een presentatie het scherm ingeschakeld houdt). Deze tijden staan ​​nooit in een back-up of een rapport. Als u dit uitschakelt, blijven de opgenomen tijden behouden tot Clear. Hier wissen verwijdert alleen de tijden, uw limieten blijven; de tellingen van \"Laat eerst zien wat ik het meest gebruik\" hebben hun eigen Clear.",
+ "ScreenTimeOpen": "Schermtijd weergeven",
+ "ScreenTimeClear": "Duidelijke schermtijden",
+ "ScreenTimeCleared": "Schermtijden gewist.",
+ "ScreenTimeClearFailed": "De schermtijden konden niet worden gewist.",
+ "ScreenTimeDay": "Dag",
+ "ScreenTimeToday": "Vandaag",
+ "ScreenTimeApp": "App",
+ "ScreenTimeOnDay": "Die dag",
+ "ScreenTimeWeek": "7 dagen",
+ "ScreenTimeLimit": "Dagelijkse limiet",
+ "ScreenTimeLimitFor": "Dagelijkse limiet voor {0}",
+ "ScreenTimeNoLimit": "Geen limiet",
+ "ScreenTimeTotals": "Totaal: {0} die dag, {1} over 7 dagen",
+ "ScreenTimeEmpty": "Nog geen tijden geregistreerd.",
+ "ScreenTimeReminder": "{0}: dagelijkse limiet van {1} bereikt"
 }

@@ -2653,5 +2653,22 @@
  "UninstallKeptFailed": "Venstre, kunne ikke fjernes: {0}",
  "UninstallKeptNotTried": "Venstre, ikke prøvd: {0}",
  "UninstallBackups": "Åpne mappen for sikkerhetskopier",
- "UninstallBackupNote": "Registersikkerhetskopier er i {0}. Dobbeltklikk på en .reg-fil for å hente nøkkelen tilbake."
+ "UninstallBackupNote": "Registersikkerhetskopier er i {0}. Dobbeltklikk på en .reg-fil for å hente nøkkelen tilbake.",
+ "ScreenTimeSwitch": "Ta opp skjermtid",
+ "ScreenTimeHelp": "Holder navnet på programmet foran og hvor lenge det var der, kun på denne PC-en, i maksimalt 30 dager. Ingen vindustitler, filstier eller webadresser. Tellingen stopper mens PC-en er låst, skjermen er av, eller ingen har rørt den på 5 minutter (med mindre en video eller en presentasjon holder skjermen på). Disse tidspunktene er aldri i en sikkerhetskopi eller en rapport. Hvis du slår dette av, beholdes de registrerte tidene til Clear. Tøm her fjerner bare tidene, grensene dine forblir; tellingene av «Vis hva jeg bruker mest først» har sin egen Clear.",
+ "ScreenTimeOpen": "Vis skjermtid",
+ "ScreenTimeClear": "Fjern skjermtider",
+ "ScreenTimeCleared": "Skjermtider slettet.",
+ "ScreenTimeClearFailed": "Skjermtidene kunne ikke slettes.",
+ "ScreenTimeDay": "dag",
+ "ScreenTimeToday": "I dag",
+ "ScreenTimeApp": "App",
+ "ScreenTimeOnDay": "Den dagen",
+ "ScreenTimeWeek": "7 dager",
+ "ScreenTimeLimit": "Daglig grense",
+ "ScreenTimeLimitFor": "Daglig grense for {0}",
+ "ScreenTimeNoLimit": "Ingen grense",
+ "ScreenTimeTotals": "Totalt: {0} den dagen, {1} om 7 dager",
+ "ScreenTimeEmpty": "Ingen tider registrert ennå.",
+ "ScreenTimeReminder": "{0}: daglig grense på {1} nådd"
 }

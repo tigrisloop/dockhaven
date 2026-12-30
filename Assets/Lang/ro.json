@@ -2668,5 +2668,22 @@
  "UninstallKeptFailed": "Stânga, nu a putut fi eliminat: {0}",
  "UninstallKeptNotTried": "A rămas, nu a fost încercat: {0}",
  "UninstallBackups": "Deschideți folderul de copii de rezervă",
- "UninstallBackupNote": "Copiile de rezervă ale registrului sunt în {0}. Faceți dublu clic pe un fișier .reg pentru a-i aduce cheia înapoi."
+ "UninstallBackupNote": "Copiile de rezervă ale registrului sunt în {0}. Faceți dublu clic pe un fișier .reg pentru a-i aduce cheia înapoi.",
+ "ScreenTimeSwitch": "Înregistrați timpul de utilizare",
+ "ScreenTimeHelp": "Păstrează numele programului în față și cât timp a fost acolo, numai pe acest PC, cel mult 30 de zile. Fără titluri de ferestre, căi de fișiere sau adrese web. Numărarea se oprește în timp ce computerul este blocat, ecranul este oprit sau nimeni nu l-a atins timp de 5 minute (cu excepția cazului în care un videoclip sau o prezentare menține ecranul aprins). Aceste timpuri nu sunt niciodată într-o copie de rezervă sau într-un raport. Dezactivarea acestei opțiuni păstrează timpii înregistrati până la Clear. Clear aici elimină doar timpurile, limitele tale rămân; numărul de „Afișează mai întâi ce folosesc cel mai mult” au propriul lor Clear.",
+ "ScreenTimeOpen": "Afișează timpul de utilizare",
+ "ScreenTimeClear": "Ștergeți timpii de ecran",
+ "ScreenTimeCleared": "Timpii de ecran au fost șters.",
+ "ScreenTimeClearFailed": "Timpul de ecran nu a putut fi șters.",
+ "ScreenTimeDay": "Ziua",
+ "ScreenTimeToday": "Astăzi",
+ "ScreenTimeApp": "App",
+ "ScreenTimeOnDay": "în ziua aceea",
+ "ScreenTimeWeek": "7 zile",
+ "ScreenTimeLimit": "Limită zilnică",
+ "ScreenTimeLimitFor": "Limită zilnică pentru {0}",
+ "ScreenTimeNoLimit": "Fără limită",
+ "ScreenTimeTotals": "Total: {0} în acea zi, {1} în 7 zile",
+ "ScreenTimeEmpty": "Nu s-a înregistrat încă vremuri.",
+ "ScreenTimeReminder": "{0}: limita zilnică de {1} atinsă"
 }

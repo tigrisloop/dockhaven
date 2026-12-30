@@ -37,6 +37,7 @@
 - Pick which player the island and media keys control, and set a sleep timer that fades out and pauses.
 - Live Activities: the island shows music, file transfers, and, if you switch them on, downloads and Claude Code activity.
 - Uninstall apps and then clear their leftovers: a list with confidence levels, a registry backup first, files go to the Recycle Bin, and nothing is ticked for you.
+- Screen time: time per app for today and the last seven days, optional daily limits with a gentle reminder, kept only on this PC. Off until you switch it on.
 
 ### Changed
 - The rounded screen corners are drawn by a small native part written in Rust, in place of four full windows per display.

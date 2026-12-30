@@ -2653,5 +2653,22 @@
  "UninstallKeptFailed": "A sinistra, non è stato possibile rimuoverlo: {0}",
  "UninstallKeptNotTried": "A sinistra, non provato: {0}",
  "UninstallBackups": "Apri la cartella dei backup",
- "UninstallBackupNote": "I backup del registro si trovano in {0}. Fare doppio clic su un file .reg per ripristinarne la chiave."
+ "UninstallBackupNote": "I backup del registro si trovano in {0}. Fare doppio clic su un file .reg per ripristinarne la chiave.",
+ "ScreenTimeSwitch": "Registra il tempo sullo schermo",
+ "ScreenTimeHelp": "Mantiene il nome del programma in primo piano e la durata della sua permanenza, solo su questo PC, per un massimo di 30 giorni. Nessun titolo di finestra, percorso di file o indirizzo web. Il conteggio si interrompe quando il PC è bloccato, lo schermo è spento o nessuno lo ha toccato per 5 minuti (a meno che un video o una presentazione non mantenga lo schermo acceso). Questi tempi non sono mai presenti in un backup o in un report. Disattivandolo si mantengono i tempi registrati fino alla cancellazione. Cancella qui rimuove solo i tempi, i tuoi limiti rimangono; i conteggi di \"Mostra prima quello che uso di più\" hanno il proprio Clear.",
+ "ScreenTimeOpen": "Mostra il tempo sullo schermo",
+ "ScreenTimeClear": "Cancella i tempi di visualizzazione",
+ "ScreenTimeCleared": "I tempi di visualizzazione sono stati cancellati.",
+ "ScreenTimeClearFailed": "Non è stato possibile cancellare i tempi dello schermo.",
+ "ScreenTimeDay": "Giorno",
+ "ScreenTimeToday": "Oggi",
+ "ScreenTimeApp": "App",
+ "ScreenTimeOnDay": "Quel giorno",
+ "ScreenTimeWeek": "7 giorni",
+ "ScreenTimeLimit": "Limite giornaliero",
+ "ScreenTimeLimitFor": "Limite giornaliero per {0}",
+ "ScreenTimeNoLimit": "Nessun limite",
+ "ScreenTimeTotals": "Totale: {0} quel giorno, {1} in 7 giorni",
+ "ScreenTimeEmpty": "Nessun tempo ancora registrato.",
+ "ScreenTimeReminder": "{0}: limite giornaliero di {1} raggiunto"
 }

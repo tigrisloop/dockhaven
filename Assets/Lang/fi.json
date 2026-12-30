@@ -2653,5 +2653,22 @@
  "UninstallKeptFailed": "Vasen, ei voitu poistaa: {0}",
  "UninstallKeptNotTried": "Vasen, ei kokeiltu: {0}",
  "UninstallBackups": "Avaa varmuuskopiot-kansio",
- "UninstallBackupNote": "Rekisterin varmuuskopiot ovat kansiossa {0}. Tuo avain takaisin kaksoisnapsauttamalla .reg-tiedostoa."
+ "UninstallBackupNote": "Rekisterin varmuuskopiot ovat kansiossa {0}. Tuo avain takaisin kaksoisnapsauttamalla .reg-tiedostoa.",
+ "ScreenTimeSwitch": "Tallenna näyttöaika",
+ "ScreenTimeHelp": "Pitää ohjelman nimen edessä ja kuinka kauan se oli siellä, vain tällä tietokoneella, enintään 30 päivää. Ei ikkunoiden otsikoita, tiedostopolkuja tai verkko-osoitteita. Laskenta pysähtyy, kun tietokone on lukittu, näyttö on pois päältä tai kukaan ei ole koskenut siihen 5 minuuttiin (ellei video tai esitys pidä näyttöä päällä). Nämä ajat eivät ole koskaan varmuuskopiossa tai raportissa. Tämän kytkeminen pois päältä säilyttää tallennetut ajat Clear-tilaan asti. Clear täällä poistaa vain ajat, rajasi pysyvät; \"Näytä ensin, mitä käytän eniten\" -luvuilla on oma Clear.",
+ "ScreenTimeOpen": "Näytä näyttöaika",
+ "ScreenTimeClear": "Tyhjennä näyttöajat",
+ "ScreenTimeCleared": "Näyttöajat tyhjennetty.",
+ "ScreenTimeClearFailed": "Näyttöaikoja ei voitu tyhjentää.",
+ "ScreenTimeDay": "päivä",
+ "ScreenTimeToday": "Tänään",
+ "ScreenTimeApp": "Sovellus",
+ "ScreenTimeOnDay": "Sinä päivänä",
+ "ScreenTimeWeek": "7 päivää",
+ "ScreenTimeLimit": "Päivittäinen raja",
+ "ScreenTimeLimitFor": "Päivittäinen raja {0}",
+ "ScreenTimeNoLimit": "Ei rajaa",
+ "ScreenTimeTotals": "Yhteensä: {0} sinä päivänä, {1} 7 päivässä",
+ "ScreenTimeEmpty": "Aikoja ei ole vielä tallennettu.",
+ "ScreenTimeReminder": "{0}: päiväraja {1} saavutettu"
 }

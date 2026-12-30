@@ -2639,5 +2639,22 @@
  "UninstallKeptFailed": "Kiri, tidak dapat dialih keluar: {0}",
  "UninstallKeptNotTried": "Kiri, belum cuba: {0}",
  "UninstallBackups": "Buka folder sandaran",
- "UninstallBackupNote": "Sandaran pendaftaran berada dalam {0}. Klik dua kali pada fail .reg untuk membawa kembali kuncinya."
+ "UninstallBackupNote": "Sandaran pendaftaran berada dalam {0}. Klik dua kali pada fail .reg untuk membawa kembali kuncinya.",
+ "ScreenTimeSwitch": "Rakam masa skrin",
+ "ScreenTimeHelp": "Mengekalkan nama program di hadapan dan berapa lama ia berada di sana, pada PC ini sahaja, paling lama 30 hari. Tiada tajuk tetingkap, laluan fail atau alamat web. Pengiraan berhenti semasa PC dikunci, skrin dimatikan atau tiada siapa yang menyentuhnya selama 5 minit (melainkan video atau pembentangan memastikan skrin dihidupkan). Masa-masa ini tidak pernah dalam sandaran atau laporan. Mematikan ini mengekalkan masa yang dirakam sehingga Clear. Kosongkan di sini hanya mengalih keluar masa, had anda kekal; kiraan \"Tunjukkan perkara yang paling saya gunakan dahulu\" mempunyai Jelasnya sendiri.",
+ "ScreenTimeOpen": "Tunjukkan masa skrin",
+ "ScreenTimeClear": "Kosongkan masa skrin",
+ "ScreenTimeCleared": "Masa skrin dikosongkan.",
+ "ScreenTimeClearFailed": "Masa skrin tidak dapat dikosongkan.",
+ "ScreenTimeDay": "Hari",
+ "ScreenTimeToday": "Hari ini",
+ "ScreenTimeApp": "Apl",
+ "ScreenTimeOnDay": "hari tu",
+ "ScreenTimeWeek": "7 hari",
+ "ScreenTimeLimit": "Had harian",
+ "ScreenTimeLimitFor": "Had harian untuk {0}",
+ "ScreenTimeNoLimit": "Tiada had",
+ "ScreenTimeTotals": "Jumlah: {0} hari itu, {1} dalam 7 hari",
+ "ScreenTimeEmpty": "Tiada masa direkodkan lagi.",
+ "ScreenTimeReminder": "{0}: had harian {1} dicapai"
 }

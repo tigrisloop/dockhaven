@@ -2653,5 +2653,22 @@
  "UninstallKeptFailed": "Venstre, kunne ikke fjernes: {0}",
  "UninstallKeptNotTried": "Venstre, ikke prøvet: {0}",
  "UninstallBackups": "Åbn mappen med sikkerhedskopier",
- "UninstallBackupNote": "Sikkerhedskopier af registreringsdatabasen er i {0}. Dobbeltklik på en .reg-fil for at hente dens nøgle tilbage."
+ "UninstallBackupNote": "Sikkerhedskopier af registreringsdatabasen er i {0}. Dobbeltklik på en .reg-fil for at hente dens nøgle tilbage.",
+ "ScreenTimeSwitch": "Optag skærmtid",
+ "ScreenTimeHelp": "Holder navnet på programmet foran, og hvor længe det har været der, kun på denne pc, i højst 30 dage. Ingen vinduestitler, filstier eller webadresser. Optællingen stopper, mens pc'en er låst, skærmen er slukket, eller ingen har rørt den i 5 minutter (medmindre en video eller en præsentation holder skærmen tændt). Disse tidspunkter er aldrig i en sikkerhedskopi eller en rapport. Hvis du slår dette fra, bevares de registrerede tider indtil Clear. Ryd her fjerner kun de tider, dine grænser bliver; tællingerne af \"Vis, hvad jeg bruger mest først\" har deres egen Clear.",
+ "ScreenTimeOpen": "Vis skærmtid",
+ "ScreenTimeClear": "Ryd skærmtider",
+ "ScreenTimeCleared": "Skærmtider ryddet.",
+ "ScreenTimeClearFailed": "Skærmtiderne kunne ikke ryddes.",
+ "ScreenTimeDay": "dag",
+ "ScreenTimeToday": "I dag",
+ "ScreenTimeApp": "App",
+ "ScreenTimeOnDay": "Den dag",
+ "ScreenTimeWeek": "7 dage",
+ "ScreenTimeLimit": "Daglig grænse",
+ "ScreenTimeLimitFor": "Daglig grænse for {0}",
+ "ScreenTimeNoLimit": "Ingen grænse",
+ "ScreenTimeTotals": "I alt: {0} den dag, {1} om 7 dage",
+ "ScreenTimeEmpty": "Ingen tider registreret endnu.",
+ "ScreenTimeReminder": "{0}: daglig grænse på {1} nået"
 }

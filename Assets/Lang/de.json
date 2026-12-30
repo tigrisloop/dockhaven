@@ -2654,5 +2654,22 @@
  "UninstallKeptFailed": "Links, konnte nicht entfernt werden: {0}",
  "UninstallKeptNotTried": "Links, nicht ausprobiert: {0}",
  "UninstallBackups": "Öffnen Sie den Backup-Ordner",
- "UninstallBackupNote": "Registrierungssicherungen befinden sich in {0}. Doppelklicken Sie auf eine .reg-Datei, um ihren Schlüssel wiederherzustellen."
+ "UninstallBackupNote": "Registrierungssicherungen befinden sich in {0}. Doppelklicken Sie auf eine .reg-Datei, um ihren Schlüssel wiederherzustellen.",
+ "ScreenTimeSwitch": "Bildschirmzeit aufzeichnen",
+ "ScreenTimeHelp": "Behält den Namen des Programms vorne und wie lange es dort war, nur auf diesem PC, höchstens 30 Tage lang. Keine Fenstertitel, Dateipfade oder Webadressen. Die Zählung stoppt, während der PC gesperrt ist, der Bildschirm ausgeschaltet ist oder ihn 5 Minuten lang niemand berührt hat (es sei denn, ein Video oder eine Präsentation hält den Bildschirm eingeschaltet). Diese Zeiten sind niemals in einem Backup oder einem Bericht enthalten. Wenn Sie dies ausschalten, bleiben die aufgezeichneten Zeiten bis zum Löschen erhalten. Klar, hier werden nur die Zeiten entfernt, Ihre Grenzen bleiben bestehen; Die Zählungen von „Zeige zuerst, was ich am häufigsten verwende“ haben ihre eigene Klarstellung.",
+ "ScreenTimeOpen": "Bildschirmzeit anzeigen",
+ "ScreenTimeClear": "Klare Bildschirmzeiten",
+ "ScreenTimeCleared": "Bildschirmzeiten gelöscht.",
+ "ScreenTimeClearFailed": "Die Bildschirmzeiten konnten nicht gelöscht werden.",
+ "ScreenTimeDay": "Tag",
+ "ScreenTimeToday": "Heute",
+ "ScreenTimeApp": "App",
+ "ScreenTimeOnDay": "An diesem Tag",
+ "ScreenTimeWeek": "7 Tage",
+ "ScreenTimeLimit": "Tageslimit",
+ "ScreenTimeLimitFor": "Tageslimit für {0}",
+ "ScreenTimeNoLimit": "Keine Begrenzung",
+ "ScreenTimeTotals": "Gesamt: {0} an diesem Tag, {1} in 7 Tagen",
+ "ScreenTimeEmpty": "Noch keine Zeiten erfasst.",
+ "ScreenTimeReminder": "{0}: Tageslimit von {1} erreicht"
 }
