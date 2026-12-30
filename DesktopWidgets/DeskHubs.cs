@@ -355,6 +355,8 @@ internal sealed class MediaHub : HubBase
                 _manager.CurrentSessionChanged += (_, _) => _dispatcher.InvokeAsync(AttachSession);
                 _manager.SessionsChanged += (_, _) => _dispatcher.InvokeAsync(AttachSession);
             }
+            PlayerChoice.Shared.Changed -= AttachSession; // once, however often this runs
+            if (_active) PlayerChoice.Shared.Changed += AttachSession;
             AttachSession();
         }
         catch (Exception ex) when (ex is COMException or UnauthorizedAccessException or InvalidOperationException)
@@ -367,6 +369,7 @@ internal sealed class MediaHub : HubBase
     {
         _active = false;
         _version++;
+        PlayerChoice.Shared.Changed -= AttachSession;
         Watch([]);
         DetachSession();
     }

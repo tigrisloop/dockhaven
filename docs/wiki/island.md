@@ -19,7 +19,7 @@
 - A card that cannot be drawn and a source that cannot start are logged by id, without their texts, and the rest goes on. A countdown rings even if a listener of `Countdowns.Changed` throws.
 - A countdown card's end is a time of day, so it is worked out again when the PC's clock is changed.
 - The dock keys pressed while the keyboard is in the island give back the window that was in front before the island.
-- The player is the one `MediaSessions.Choose` picks, as on the music card.
+- The player is the one `MediaSessions.Choose` picks, as on the music card; it can be picked by hand, and the sleep timer shows as a card ([player-and-sleep-timer.md](player-and-sleep-timer.md)).
 
 **Traps.**
 - A test that turns a board on with `TimerCards.Start`, or builds a widget, must turn it off or dispose it: the timers' events are static.

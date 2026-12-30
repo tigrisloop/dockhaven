@@ -526,6 +526,7 @@ public partial class App : Application
         _exiting = _sessionAsked = true;
         LogSessionEnd(e.ReasonSessionEnding);
         _featureDock?.RestoreWindowsTaskbar(); // first: Windows may end the program while the memo is still being written
+        Services.SleepTimer.Shared.Dispose(); // a player caught fading gets its volume back
         Services.VoiceRecorder.SaveBeforeExit(Services.VoiceRecorder.SessionEndLimit, Services.DisplayMode.GoBackNow);
         base.OnSessionEnding(e);
     }
@@ -534,6 +535,7 @@ public partial class App : Application
     {
         using var busy = UiWatchdog.Doing(UiWork.Exit);
         LogExit(e.ApplicationExitCode);
+        Services.SleepTimer.Shared.Dispose(); // a player caught fading gets its volume back
         _tiling?.Shutdown(_sessionOver || _sessionAsked); // before the shared restore: it lets go of its windows
         Services.WindowMover.PutBackOnExit(_sessionOver || _sessionAsked);
         _sessionEnd?.Dispose();
