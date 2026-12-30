@@ -4,6 +4,7 @@
 #![cfg(windows)]
 
 pub mod corner;
+pub mod sound;
 
 #[cfg(not(test))]
 #[panic_handler]

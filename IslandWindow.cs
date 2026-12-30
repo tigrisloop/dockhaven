@@ -8,7 +8,6 @@ using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using Dockhaven.Services;
 using Dockhaven.Services.Notifications;
@@ -102,7 +101,7 @@ public sealed partial class IslandWindow : Window
         _moon.VerticalAlignment = VerticalAlignment.Center;
         _moon.Visibility = Visibility.Collapsed;
         AutomationProperties.SetName(_moon, UiText.Get("QuietTitle"));
-        foreach (UIElement item in new UIElement[] { _time, _ramadan, _song, bellButton, _moon, _battery }) header.Children.Add(item);
+        foreach (UIElement item in new UIElement[] { _time, _ramadan, _bars, _song, bellButton, _moon, _battery }) header.Children.Add(item);
 
         // Open panel: the player, the volume, the date.
         _now.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -157,8 +156,8 @@ public sealed partial class IslandWindow : Window
             Background = new SolidColorBrush(Color.FromArgb(0xEE, 0x0B, 0x0B, 0x0E)),
             BorderBrush = new SolidColorBrush(Color.FromArgb(0x30, 255, 255, 255)),
             BorderThickness = new Thickness(1),
-            Child = stack,
-            Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 16, ShadowDepth = 3, Direction = 270, Opacity = 0.45, RenderingBias = RenderingBias.Performance }
+            // The shadow is drawn once: as an effect of the pill it was blurred again for every frame of the sound bars.
+            Child = new Grid { Children = { new SurfaceShadow { Margin = new Thickness(-19, -8, -19, -8), CornerRadius = new CornerRadius(20), Blur = 16, Strength = 0.45 }, stack } }
         };
         Content = _pill;
         KeyboardNavigation.SetTabNavigation(_pill, KeyboardNavigationMode.Cycle);
@@ -180,7 +179,7 @@ public sealed partial class IslandWindow : Window
             _hover.Interval = TimeSpan.FromMilliseconds(220);
             if (_wantOpen != _open && !((_dragging || _keyboard) && !_wantOpen)) SetOpen(_wantOpen);
         };
-        _tick.Tick += (_, _) => { if (!SessionPause.Paused) { Update(); ShowLyricLine(); _cards.Tick(); } };
+        _tick.Tick += (_, _) => { if (!SessionPause.Paused) { Update(); ShowLyricLine(); _cards.Tick(); Visualize(); } };
         SizeChanged += (_, _) => Center();
         SourceInitialized += (_, _) => NoActivate();
         _cards.NoCardLeft = () => _buttons.FirstOrDefault(b => b.IsVisible)?.Focus();
@@ -189,6 +188,7 @@ public sealed partial class IslandWindow : Window
         Closed += (_, _) =>
         {
             _closed = true;
+            Visualize(); // ends the capture
             _tick.Stop();
             _hover.Stop();
             _cards.Detach(); // before the service goes off, so that nothing is announced as ended
@@ -458,7 +458,6 @@ public sealed partial class IslandWindow : Window
             var title = string.IsNullOrWhiteSpace(props.Title) ? UiNothing() : props.Title + (string.IsNullOrWhiteSpace(props.Artist) ? "" : " · " + props.Artist);
             _play.Text = playing ? "" : "";
             Show(playing && !string.IsNullOrWhiteSpace(props.Title) ? "♪ " + props.Title : "", title);
-            _songPlaying = playing;
             ShowPlaying(string.IsNullOrWhiteSpace(props.Title) ? "" : title, playing);
             if (WantsLyricLine && !string.IsNullOrWhiteSpace(props.Title)) await LoadLyricLines(session, props.Title, props.Artist ?? "", props.AlbumTitle ?? "");
             else { _lyricLines = []; _lyricKey = null; }

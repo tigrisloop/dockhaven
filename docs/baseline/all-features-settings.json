@@ -24,5 +24,6 @@
   "DeskShelves": { "Enabled": true },
   "QuickSearchShelf": { "KeepHistory": true },
   "DisplayRestore": { "Enabled": true },
-  "ShortcutSheet": { "Enabled": true }
+  "ShortcutSheet": { "Enabled": true },
+  "Visualizer": { "Enabled": true }
 }

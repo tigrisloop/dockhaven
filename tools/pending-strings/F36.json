@@ -1,0 +1,12 @@
+{
+  "VisualizerSetting": {
+    "tr": "Adada ses çubuklarını göster",
+    "en": "Show sound bars in the island",
+    "ar": "إظهار أشرطة الصوت في الجزيرة"
+  },
+  "VisualizerHelp": {
+    "tr": "Seçilen oynatıcı çalarken adadaki küçük çubuklar bu bilgisayarın sesiyle hareket eder. Ada açık olmalıdır. Ses hiçbir zaman kaydedilmez veya gönderilmez. Animasyonlar kapalıyken veya pil tasarrufu açıkken çubuklar görünmez.",
+    "en": "While the chosen player plays, small bars in the island move with the sound of this PC. The island must be on. The sound is never saved or sent. The bars stay away when animations are off or battery saver is on.",
+    "ar": "أثناء تشغيل المشغّل المختار، تتحرك أشرطة صغيرة في الجزيرة مع صوت هذا الكمبيوتر. يجب أن تكون الجزيرة مفعّلة. لا يُحفظ الصوت ولا يُرسل أبدًا. لا تظهر الأشرطة عند إيقاف الحركات أو عند تشغيل توفير البطارية."
+  }
+}

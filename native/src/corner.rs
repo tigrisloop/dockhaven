@@ -29,7 +29,7 @@ pub fn pixel(corner: u32, size: usize, x: usize, y: usize) -> u32 {
     ((covered * 255.0 + 0.5) as u32) << 24
 }
 
-fn sqrt(value: f32) -> f32 {
+pub(crate) fn sqrt(value: f32) -> f32 {
     // SAFETY: SSE is part of every x86-64 processor, the only kind Dockhaven is built for.
     unsafe {
         use core::arch::x86_64::{_mm_cvtss_f32, _mm_set_ss, _mm_sqrt_ss};
