@@ -123,6 +123,19 @@ public sealed class LeftoverRemovalTests : IDisposable
     }
 
     [Fact]
+    public async Task AFolderThatGoesWithTheOneAroundItCountsAsGone()
+    {
+        var inner = _pc.Folder(@"PF\Paint\Inner");
+        var result = await Run(
+        [
+            new Leftover(_folder, null, Confidence.Low, LeftoverReason.Name),
+            new Leftover(inner, null, Confidence.High, LeftoverReason.InstallFolder)
+        ]);
+        Assert.Equal(2, result.Gone.Count);
+        Assert.Empty(result.Left);
+    }
+
+    [Fact]
     public async Task HalfDoneTellsWhatIsGoneAndWhatIsNot()
     {
         _elevated = ElevatedResult.Failed;

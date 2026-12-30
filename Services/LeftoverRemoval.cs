@@ -88,6 +88,7 @@ internal static class LeftoverRemoval
         for (var i = 0; i < toBin.Count; i++)
         {
             var item = toBin[i];
+            if (!Directory.Exists(item.Path)) { gone.Add(item); continue; } // it went with a folder around it
             if (await Rules() is not { } now) return Result(RemovalStop.StillInstalled);
             if (await Allowed(item, now) is null) { left.Add((item, KeptBecause.NotAllowed)); continue; }
             await steps.Recycle(item.Path);
@@ -133,6 +134,8 @@ internal static class LeftoverRemoval
         });
     }
 
+    internal static string BackupFolder => Path.Combine(DataFolder.Root, "uninstall-backups");
+
     // ---- The real steps ------------------------------------------------------------------------
 
     /// <summary>Saves a key with reg.exe (it only reads, so no administrator rights) and checks that the file holds it.</summary>
@@ -143,7 +146,7 @@ internal static class LeftoverRemoval
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
             var info = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "reg.exe")) { UseShellExecute = false, CreateNoWindow = true };
             foreach (var argument in new[] { "export", key.ToString(), file, "/y", "/reg:64" }) info.ArgumentList.Add(argument);
-            if (await run(info) != 0) return false;
+            if (!ShortcutPolicy.Allowed(info.FileName) || await run(info) != 0) return false;
             var head = "[" + key.LongName + "]";
             using var reader = new StreamReader(file);
             if (reader.ReadLine()?.StartsWith("Windows Registry Editor", StringComparison.Ordinal) != true) return false;
@@ -202,7 +205,7 @@ internal static class LeftoverRemoval
         Programs = () => InstalledPrograms.Read(registry),
         Roots = roots,
         Registry = registry,
-        BackupFolder = Path.Combine(DataFolder.Root, "uninstall-backups"),
+        BackupFolder = BackupFolder,
         Export = (key, file) => Export(key, file, RunHidden),
         Fate = (path, facts) => ThisDrivesFate(path, facts, registry),
         AskForGood = askForGood,

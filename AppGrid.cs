@@ -1328,16 +1328,8 @@ public sealed class AppGridWindow : OverlayWindow
             }
             Add("AppGridUninstall", () =>
             {
-                _modalOpen = true;
-                try
-                {
-                    if (MessageBox.Show(this, UiText.Format("AppGridUninstallConfirm", app.Name), "Dockhaven",
-                        MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
-                }
-                finally { _modalOpen = false; }
                 Dismiss();
-                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:appsfeatures") { UseShellExecute = true })?.Dispose(); }
-                catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
+                UninstallerWindow.Open(app.Name);
             });
             if (app.PinTarget is { } target && PinToDock is { } pin)
             {

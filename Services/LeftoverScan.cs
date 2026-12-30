@@ -192,9 +192,9 @@ internal sealed partial class LeftoverRules
         _guarded = roots.Guarded.Select(Norm).OfType<string>().ToList();
         _own = roots.Own.Select(Norm).OfType<string>().ToList();
         _windows = Norm(roots.Windows) ?? "";
-        // As written and, for a folder that is a link, where it really leads.
+        // As written and, when a link is on the way, where it really leads.
         _others = programs.SelectMany(InstalledPrograms.PointsTo).Distinct(StringComparer.OrdinalIgnoreCase)
-            .SelectMany(folder => new[] { Norm(folder), Norm(StorageScan.Resolve(folder)) }).OfType<string>()
+            .Select(Norm).OfType<string>().SelectMany(folder => new[] { folder, Followed(folder) })
             .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         _names = programs.SelectMany(p => Names(p, withoutMaker: true)).ToHashSet(StringComparer.Ordinal);
         _publishers = programs.Select(p => PublisherKey(p.Publisher)).Where(p => p.Length > 0).ToHashSet(StringComparer.Ordinal);
@@ -293,6 +293,15 @@ internal sealed partial class LeftoverRules
     {
         try { return (entry.Attributes & FileAttributes.ReparsePoint) != 0 && entry.LinkTarget is not null; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException) { return true; }
+    }
+
+    // A local path with every junction and symbolic link on the way followed.
+    private static string Followed(string path)
+    {
+        var parts = path.Split('\\');
+        var current = parts[0] + '\\';
+        foreach (var part in parts.Skip(1)) current = StorageScan.Resolve(System.IO.Path.Combine(current, part));
+        return Norm(current) ?? path;
     }
 
     // For comparing: long names where the folder is there, no trailing separator.

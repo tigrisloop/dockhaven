@@ -136,6 +136,8 @@ internal static partial class InstalledPrograms
             };
         }
 
+        // Before anything looks for the file: looking would already contact the other computer.
+        if (ShortcutPolicy.IsNetworkPath(command.TrimStart(' ', '"'))) return null;
         if (Split(command, exists) is not var (path, arguments)) return null;
         if (!ShortcutPolicy.IsLocalFullPath(path) || !ShortcutPolicy.Allowed(path) || !exists(path)) return null;
         // Judged by its long name: "POWERS~1.EXE" is powershell.

@@ -365,6 +365,24 @@ public sealed class LeftoverScanTests : IDisposable
     }
 
     [Fact]
+    public void AJunctionPartWayDownAnotherProgramsPathIsFollowed()
+    {
+        var real = _pc.Folder(@"PF\Vendor\Paint");
+        var link = _pc.Junction("Shortcut", _pc.At(@"PF\Vendor"));
+        _pc.Install("other", ("DisplayName", "One"), ("InstallLocation", Path.Combine(link, "Paint")));
+        Assert.Null(_pc.Rules.Folder(real));
+    }
+
+    [Fact]
+    public void ANetworkProgramIsNotEvenLookedFor()
+    {
+        var looked = 0;
+        Assert.Null(InstalledPrograms.Uninstaller(Entry(@"\\server\share\un.exe /S"), _ => { looked++; return true; }));
+        Assert.Null(InstalledPrograms.Uninstaller(Entry(@"""//server/share/un.exe"""), _ => { looked++; return true; }));
+        Assert.Equal(0, looked);
+    }
+
+    [Fact]
     public void OnlyTheProgramsOwnKeysAreShown()
     {
         var location = _pc.At(@"PF\Paint"); // the uninstaller has removed it

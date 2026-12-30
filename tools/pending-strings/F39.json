@@ -1,0 +1,287 @@
+{
+  "UninstallTitle": {
+    "tr": "Programları kaldır",
+    "en": "Uninstall programs",
+    "ar": "إلغاء تثبيت البرامج"
+  },
+  "UninstallSearch": {
+    "tr": "Ara",
+    "en": "Search",
+    "ar": "بحث"
+  },
+  "UninstallRefresh": {
+    "tr": "Yenile",
+    "en": "Refresh",
+    "ar": "تحديث"
+  },
+  "UninstallRun": {
+    "tr": "Kaldır",
+    "en": "Uninstall",
+    "ar": "إلغاء التثبيت"
+  },
+  "UninstallWindowsPage": {
+    "tr": "Windows uygulamalar sayfası",
+    "en": "Windows apps page",
+    "ar": "صفحة التطبيقات في ويندوز"
+  },
+  "UninstallPrograms": {
+    "tr": "Programlar",
+    "en": "Programs",
+    "ar": "البرامج"
+  },
+  "UninstallLeftovers": {
+    "tr": "Kalıntılar",
+    "en": "Leftovers",
+    "ar": "المخلفات"
+  },
+  "UninstallReport": {
+    "tr": "Kaldırma sonucu",
+    "en": "Removal result",
+    "ar": "نتيجة الإزالة"
+  },
+  "UninstallLoading": {
+    "tr": "Yüklü programlar okunuyor…",
+    "en": "Reading installed programs…",
+    "ar": "جارٍ قراءة البرامج المثبتة…"
+  },
+  "UninstallStart": {
+    "tr": "Bir program seçip Kaldır’a basın. Önce programın kendi kaldırıcısı çalışır; kalıntılar sonra aranabilir.",
+    "en": "Choose a program, then Uninstall. Its own uninstaller runs first; leftovers can be looked for afterwards.",
+    "ar": "اختر برنامجًا ثم إلغاء التثبيت. يعمل أولًا برنامج الإزالة الخاص به، ويمكن البحث عن المخلفات بعد ذلك."
+  },
+  "UninstallNoMatch": {
+    "tr": "Program bulunamadı. Mağaza uygulamaları Windows uygulamalar sayfasından kaldırılır.",
+    "en": "No program found. Apps from the Store are removed on Windows' apps page.",
+    "ar": "لم يُعثر على برنامج. تطبيقات المتجر تُزال من صفحة التطبيقات في ويندوز."
+  },
+  "UninstallAsk": {
+    "tr": "{0} programının kaldırıcısı çalıştırılsın mı? Şu komut çalışacak:",
+    "en": "Run the uninstaller of {0}? This command will run:",
+    "ar": "تشغيل برنامج إزالة {0}؟ سيُنفَّذ هذا الأمر:"
+  },
+  "UninstallNoCommand": {
+    "tr": "Dockhaven, {0} programının kaldırıcısını güvenle çalıştıramıyor. Windows uygulamalar sayfasından kaldırın.",
+    "en": "Dockhaven cannot run the uninstaller of {0} safely. Remove it on Windows' apps page.",
+    "ar": "لا يستطيع Dockhaven تشغيل برنامج إزالة {0} بأمان. أزِله من صفحة التطبيقات في ويندوز."
+  },
+  "UninstallCancelled": {
+    "tr": "Kaldırıcı başlatılmadı.",
+    "en": "The uninstaller was not started.",
+    "ar": "لم يُشغَّل برنامج الإزالة."
+  },
+  "UninstallStartFailed": {
+    "tr": "Kaldırıcı başlatılamadı.",
+    "en": "The uninstaller did not start.",
+    "ar": "تعذّر تشغيل برنامج الإزالة."
+  },
+  "UninstallWaiting": {
+    "tr": "{0} programının kaldırıcısı çalışıyor. İşlemi orada bitirip buraya dönün.",
+    "en": "The uninstaller of {0} is running. Finish it, then come back.",
+    "ar": "برنامج إزالة {0} يعمل. أكمله ثم عُد إلى هنا."
+  },
+  "UninstallStop": {
+    "tr": "Durdur",
+    "en": "Stop",
+    "ar": "إيقاف"
+  },
+  "UninstallGone": {
+    "tr": "{0} artık yüklü programlar listesinde değil. Kaldırıcının bütün pencereleri kapandığında Kalıntıları ara’ya basın.",
+    "en": "{0} is no longer in the list of installed programs. When its uninstaller has closed every window, choose Look for leftovers.",
+    "ar": "لم يعد {0} في قائمة البرامج المثبتة. بعد إغلاق كل نوافذ برنامج الإزالة اختر البحث عن المخلفات."
+  },
+  "UninstallStillThere": {
+    "tr": "{0} hâlâ yüklü görünüyor, bu yüzden kalıntı aranmıyor. Kaldırıcı hâlâ çalışıyorsa bekleyip Kalıntıları ara’ya basın.",
+    "en": "{0} is still listed as installed, so leftovers are not looked for. If its uninstaller is still working, wait and choose Look for leftovers.",
+    "ar": "لا يزال {0} مدرجًا على أنه مثبت، لذا لن يُبحث عن المخلفات. إذا كان برنامج الإزالة لا يزال يعمل فانتظر ثم اختر البحث عن المخلفات."
+  },
+  "UninstallScan": {
+    "tr": "Kalıntıları ara",
+    "en": "Look for leftovers",
+    "ar": "البحث عن المخلفات"
+  },
+  "UninstallScanning": {
+    "tr": "Kalıntılar aranıyor…",
+    "en": "Looking for leftovers…",
+    "ar": "جارٍ البحث عن المخلفات…"
+  },
+  "UninstallStopped": {
+    "tr": "Durduruldu.",
+    "en": "Stopped.",
+    "ar": "تم الإيقاف."
+  },
+  "UninstallScanFailed": {
+    "tr": "Arama başarısız oldu.",
+    "en": "The search failed.",
+    "ar": "فشل البحث."
+  },
+  "UninstallLeftoversStart": {
+    "tr": "Bir programı kaldırdıktan sonra Programlar sekmesinde Kalıntıları ara’ya basın.",
+    "en": "After uninstalling a program, choose Look for leftovers on the Programs tab.",
+    "ar": "بعد إلغاء تثبيت برنامج، اختر البحث عن المخلفات في تبويب البرامج."
+  },
+  "UninstallNone": {
+    "tr": "Kalıntı bulunamadı.",
+    "en": "No leftovers were found.",
+    "ar": "لم يُعثر على مخلفات."
+  },
+  "UninstallFound": {
+    "tr": "Olası kalıntı: {0}. Hiçbiri işaretli değil: silmeden önce her birini kontrol edin.",
+    "en": "Possible leftovers: {0}. Nothing is ticked: check each one before removing it.",
+    "ar": "المخلفات المحتملة: {0}. لا شيء محدد: تحقق من كل عنصر قبل إزالته."
+  },
+  "UninstallSharedNote": {
+    "tr": "Program Files ve ProgramData içindeki klasörleri bu bilgisayarı kullanan herkes paylaşır.",
+    "en": "Folders in Program Files and ProgramData are shared by everyone who uses this PC.",
+    "ar": "المجلدات في Program Files وProgramData مشتركة بين كل من يستخدم هذا الحاسوب."
+  },
+  "UninstallLeftOut": {
+    "tr": "Bağlantı içerdiği veya tamamı okunamadığı için dışarıda bırakılan klasör: {0}",
+    "en": "Folders left out because they hold a link or cannot be read in full: {0}",
+    "ar": "مجلدات استُبعدت لاحتوائها على رابط أو لتعذّر قراءتها بالكامل: {0}"
+  },
+  "UninstallFolder": {
+    "tr": "Klasör",
+    "en": "Folder",
+    "ar": "مجلد"
+  },
+  "UninstallKey": {
+    "tr": "Kayıt defteri anahtarı",
+    "en": "Registry key",
+    "ar": "مفتاح في السجل"
+  },
+  "UninstallConfidence": {
+    "tr": "Güven: {0}",
+    "en": "Confidence: {0}",
+    "ar": "الثقة: {0}"
+  },
+  "UninstallHigh": {
+    "tr": "yüksek",
+    "en": "high",
+    "ar": "عالية"
+  },
+  "UninstallMedium": {
+    "tr": "orta",
+    "en": "medium",
+    "ar": "متوسطة"
+  },
+  "UninstallLow": {
+    "tr": "düşük",
+    "en": "low",
+    "ar": "منخفضة"
+  },
+  "UninstallWhyInstall": {
+    "tr": "program burayı kendi klasörü olarak kaydetmiş",
+    "en": "the program named this as its folder",
+    "ar": "سجّله البرنامج على أنه مجلده"
+  },
+  "UninstallWhyFile": {
+    "tr": "programın simgesi veya kaldırıcısı buradaydı",
+    "en": "the program's icon or uninstaller was here",
+    "ar": "كانت هنا أيقونة البرنامج أو برنامج إزالته"
+  },
+  "UninstallWhyName": {
+    "tr": "yalnızca adı uyuyor; başka bir şeye ait olabilir veya sizin dosyalarınızı içerebilir",
+    "en": "only the name matches; it may belong to something else or hold your own files",
+    "ar": "الاسم وحده مطابق؛ قد يخص شيئًا آخر أو يحوي ملفاتك"
+  },
+  "UninstallWhyPath": {
+    "tr": "programın klasörünün yolunu içeriyor",
+    "en": "holds the path of the program's folder",
+    "ar": "يحوي مسار مجلد البرنامج"
+  },
+  "UninstallRemove": {
+    "tr": "İşaretlileri kaldır",
+    "en": "Remove ticked",
+    "ar": "إزالة المحدد"
+  },
+  "UninstallRemoveAsk": {
+    "tr": "Kaldırılacak klasör: {0}, kayıt defteri anahtarı: {1}. Klasörler Geri Dönüşüm Kutusu’na gider. Her anahtar önce bir .reg dosyasına kaydedilir.",
+    "en": "Folders to remove: {0}. Registry keys to remove: {1}. Folders go to the Recycle Bin. Each key is saved to a .reg file first.",
+    "ar": "المجلدات المراد إزالتها: {0}. مفاتيح السجل: {1}. تذهب المجلدات إلى سلة المحذوفات، ويُحفظ كل مفتاح أولًا في ملف ‎.reg."
+  },
+  "UninstallForGood": {
+    "tr": "{0}\nBu klasör Geri Dönüşüm Kutusu’na sığmıyor. Windows onu kalıcı olarak siler. Yine de silinsin mi?",
+    "en": "{0}\nThis folder cannot go to the Recycle Bin. Windows would delete it for good. Delete it anyway?",
+    "ar": "{0}\nلا يمكن نقل هذا المجلد إلى سلة المحذوفات، وسيحذفه ويندوز نهائيًا. هل تريد حذفه رغم ذلك؟"
+  },
+  "UninstallDeleteForGood": {
+    "tr": "Kalıcı olarak sil",
+    "en": "Delete for good",
+    "ar": "حذف نهائي"
+  },
+  "UninstallRemoving": {
+    "tr": "Kaldırılıyor…",
+    "en": "Removing…",
+    "ar": "جارٍ الإزالة…"
+  },
+  "UninstallRemoveFailed": {
+    "tr": "Kaldırma işlemi bir hatayla durdu. Nelerin kaldığını görmek için yeniden arayın.",
+    "en": "Removing stopped with an error. Look for leftovers again to see what is left.",
+    "ar": "توقفت الإزالة بسبب خطأ. ابحث عن المخلفات مجددًا لمعرفة ما تبقّى."
+  },
+  "UninstallResult": {
+    "tr": "Kaldırılan: {0}. İşaretli olup kaldırılmayan: {1}.",
+    "en": "Removed: {0}. Ticked but not removed: {1}.",
+    "ar": "أُزيل: {0}. محدد ولم يُزَل: {1}."
+  },
+  "UninstallStopInstalled": {
+    "tr": "Program yeniden yüklü görünüyor, bu yüzden daha fazlası kaldırılmadı.",
+    "en": "The program is listed as installed again, so nothing further was removed.",
+    "ar": "البرنامج مدرج مجددًا على أنه مثبت، لذا لم يُزَل أي شيء آخر."
+  },
+  "UninstallExportFailed": {
+    "tr": "Bir anahtar .reg dosyasına kaydedilemedi, bu yüzden hiçbir şey kaldırılmadı: {0}",
+    "en": "A registry key could not be saved to a .reg file, so nothing was removed: {0}",
+    "ar": "تعذّر حفظ مفتاح من السجل في ملف ‎.reg، لذا لم يُزَل أي شيء: {0}"
+  },
+  "UninstallNoBin": {
+    "tr": "Bu klasörün sürücüsünde Geri Dönüşüm Kutusu kapalı veya yok, bu yüzden hiçbir şey kaldırılmadı: {0}",
+    "en": "The Recycle Bin is off or missing for this folder's drive, so nothing was removed: {0}",
+    "ar": "سلة المحذوفات معطّلة أو غير موجودة على قرص هذا المجلد، لذا لم يُزَل أي شيء: {0}"
+  },
+  "UninstallBinFailed": {
+    "tr": "Bir klasör Geri Dönüşüm Kutusu’na taşınamadı, bu yüzden kalanlara ve hiçbir anahtara dokunulmadı. Bazı dosyaları kutuda olabilir: {0}",
+    "en": "A folder could not be moved to the Recycle Bin, so the rest and all registry keys were left. Some of its files may already be in the bin: {0}",
+    "ar": "تعذّر نقل مجلد إلى سلة المحذوفات، فبقيت البقية وكل مفاتيح السجل. قد تكون بعض ملفاته في السلة: {0}"
+  },
+  "UninstallInBin": {
+    "tr": "Klasörler Geri Dönüşüm Kutusu’nda.",
+    "en": "The folders are in the Recycle Bin.",
+    "ar": "المجلدات في سلة المحذوفات."
+  },
+  "UninstallGoneItem": {
+    "tr": "Kaldırıldı: {0}",
+    "en": "Removed: {0}",
+    "ar": "أُزيل: {0}"
+  },
+  "UninstallKeptNotAllowed": {
+    "tr": "Bırakıldı, artık kaldırmak güvenli değil: {0}",
+    "en": "Left, no longer safe to remove: {0}",
+    "ar": "بقي، لم تعد إزالته آمنة: {0}"
+  },
+  "UninstallKeptDeclined": {
+    "tr": "Bırakıldı, onaylanmadı: {0}",
+    "en": "Left, not confirmed: {0}",
+    "ar": "بقي، لم يُؤكَّد: {0}"
+  },
+  "UninstallKeptFailed": {
+    "tr": "Bırakıldı, kaldırılamadı: {0}",
+    "en": "Left, could not be removed: {0}",
+    "ar": "بقي، تعذّرت إزالته: {0}"
+  },
+  "UninstallKeptNotTried": {
+    "tr": "Bırakıldı, denenmedi: {0}",
+    "en": "Left, not tried: {0}",
+    "ar": "بقي، لم تُجرَّب إزالته: {0}"
+  },
+  "UninstallBackups": {
+    "tr": "Yedek klasörünü aç",
+    "en": "Open backups folder",
+    "ar": "فتح مجلد النسخ الاحتياطية"
+  },
+  "UninstallBackupNote": {
+    "tr": "Kayıt defteri yedekleri {0} klasöründe. Bir anahtarı geri getirmek için .reg dosyasına çift tıklayın.",
+    "en": "Registry backups are in {0}. Double-click a .reg file to bring its key back.",
+    "ar": "النسخ الاحتياطية للسجل في {0}. انقر مرتين على ملف ‎.reg لاستعادة مفتاحه."
+  }
+}
