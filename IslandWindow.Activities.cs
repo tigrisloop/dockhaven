@@ -42,10 +42,13 @@ public sealed partial class IslandWindow
     {
         if (_closed) return;
         ClaudeCards.Source.Seen = DownloadCards.Source.Seen = !_suppressed && !SessionPause.Paused;
+        Visualize();
     }
 
     private void ShowPlaying(string title, bool playing)
     {
+        _songPlaying = playing;
+        Visualize();
         if (title.Length == 0 || !playing && title != _musicHeard)
         {
             _musicHeard = null;

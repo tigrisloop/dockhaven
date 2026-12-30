@@ -20,6 +20,7 @@ public partial class MainWindow
             _island = null;
         }
         _island?.ApplyActivities(_preferences.Current.LiveActivities ?? new());
+        _island?.Visualize();
     }
 
     /// <summary>I on the dock keyboard: on to the island and its cards, when it is there.</summary>
