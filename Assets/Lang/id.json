@@ -2657,5 +2657,7 @@
  "ScreenTimeNoLimit": "Tidak ada batasan",
  "ScreenTimeTotals": "Total: {0} hari itu, {1} dalam 7 hari",
  "ScreenTimeEmpty": "Belum ada waktu yang tercatat.",
- "ScreenTimeReminder": "{0}: batas harian {1} tercapai"
+ "ScreenTimeReminder": "{0}: batas harian {1} tercapai",
+ "VisualizerSetting": "Tampilkan bilah suara di pulau",
+ "VisualizerHelp": "Saat pemain yang dipilih bermain, bar kecil di pulau bergerak mengikuti suara PC ini. Pulau itu harus ada. Suara tidak pernah disimpan atau dikirim. Bilah tersebut akan hilang saat animasi mati atau penghemat baterai aktif."
 }

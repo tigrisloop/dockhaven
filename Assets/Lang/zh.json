@@ -2657,5 +2657,7 @@
  "ScreenTimeNoLimit": "无限制",
  "ScreenTimeTotals": "总计：当天 {0}，7 天内 {1}",
  "ScreenTimeEmpty": "尚未记录任何时间。",
- "ScreenTimeReminder": "{0}：已达到 {1} 的每日限额"
+ "ScreenTimeReminder": "{0}：已达到 {1} 的每日限额",
+ "VisualizerSetting": "显示岛上的条形音箱",
+ "VisualizerHelp": "当选定的玩家玩游戏时，岛上的小酒吧会随着这台电脑的声音而移动。岛上一定要开。声音永远不会保存或发送。当动画关闭或省电模式打开时，条形图会远离。"
 }

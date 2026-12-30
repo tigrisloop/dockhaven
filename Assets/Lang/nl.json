@@ -2669,5 +2669,7 @@
  "ScreenTimeNoLimit": "Geen limiet",
  "ScreenTimeTotals": "Totaal: {0} die dag, {1} over 7 dagen",
  "ScreenTimeEmpty": "Nog geen tijden geregistreerd.",
- "ScreenTimeReminder": "{0}: dagelijkse limiet van {1} bereikt"
+ "ScreenTimeReminder": "{0}: dagelijkse limiet van {1} bereikt",
+ "VisualizerSetting": "Toon soundbars op het eiland",
+ "VisualizerHelp": "Terwijl de gekozen speler speelt, bewegen kleine bars op het eiland mee met het geluid van deze pc. Het eiland moet aan staan. Het geluid wordt nooit opgeslagen of verzonden. De balken blijven weg als de animaties zijn uitgeschakeld of de batterijbesparing is ingeschakeld."
 }

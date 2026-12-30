@@ -2665,5 +2665,7 @@
   "ScreenTimeNoLimit": "Sınır yok",
   "ScreenTimeTotals": "Toplam: o gün {0}, 7 günde {1}",
   "ScreenTimeEmpty": "Henüz kaydedilmiş süre yok.",
-  "ScreenTimeReminder": "{0}: günlük {1} sınırına ulaşıldı"
+  "ScreenTimeReminder": "{0}: günlük {1} sınırına ulaşıldı",
+  "VisualizerSetting": "Adada ses çubuklarını göster",
+  "VisualizerHelp": "Seçilen oynatıcı çalarken adadaki küçük çubuklar bu bilgisayarın sesiyle hareket eder. Ada açık olmalıdır. Ses hiçbir zaman kaydedilmez veya gönderilmez. Animasyonlar kapalıyken veya pil tasarrufu açıkken çubuklar görünmez."
 }

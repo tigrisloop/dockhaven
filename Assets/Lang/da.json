@@ -2670,5 +2670,7 @@
  "ScreenTimeNoLimit": "Ingen grænse",
  "ScreenTimeTotals": "I alt: {0} den dag, {1} om 7 dage",
  "ScreenTimeEmpty": "Ingen tider registreret endnu.",
- "ScreenTimeReminder": "{0}: daglig grænse på {1} nået"
+ "ScreenTimeReminder": "{0}: daglig grænse på {1} nået",
+ "VisualizerSetting": "Vis lydbjælker på øen",
+ "VisualizerHelp": "Mens den valgte spiller spiller, bevæger små barer på øen sig med lyden af denne pc. Øen skal være på. Lyden bliver aldrig gemt eller sendt. Søjlerne bliver væk, når animationer er slået fra, eller batterisparefunktionen er slået til."
 }

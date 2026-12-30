@@ -2699,5 +2699,7 @@
  "ScreenTimeNoLimit": "Brez omejitev",
  "ScreenTimeTotals": "Skupaj: {0} tisti dan, {1} v 7 dneh",
  "ScreenTimeEmpty": "Ni zabeleženih časov.",
- "ScreenTimeReminder": "{0}: dosežena dnevna omejitev {1}."
+ "ScreenTimeReminder": "{0}: dosežena dnevna omejitev {1}.",
+ "VisualizerSetting": "Pokaži zvočne palice na otoku",
+ "VisualizerHelp": "Medtem ko izbrani igralec igra, se majhne palice na otoku premikajo z zvokom tega računalnika. Otok mora biti vklopljen. Zvok se nikoli ne shrani ali pošlje. Vrstice ostanejo proč, ko so animacije izklopljene ali je vklopljeno varčevanje z baterijo."
 }

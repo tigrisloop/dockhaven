@@ -2671,5 +2671,7 @@
  "ScreenTimeNoLimit": "Sem limite",
  "ScreenTimeTotals": "Total: {0} naquele dia, {1} em 7 dias",
  "ScreenTimeEmpty": "Nenhum tempo registrado ainda.",
- "ScreenTimeReminder": "{0}: limite diário de {1} atingido"
+ "ScreenTimeReminder": "{0}: limite diário de {1} atingido",
+ "VisualizerSetting": "Mostrar barras de som na ilha",
+ "VisualizerHelp": "Enquanto o jogador escolhido joga, pequenas barras na ilha se movem com o som deste PC. A ilha deve estar ligada. O som nunca é salvo ou enviado. As barras permanecem afastadas quando as animações estão desativadas ou a economia de bateria está ativada."
 }

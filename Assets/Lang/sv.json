@@ -2670,5 +2670,7 @@
  "ScreenTimeNoLimit": "Ingen gräns",
  "ScreenTimeTotals": "Totalt: {0} den dagen, {1} om 7 dagar",
  "ScreenTimeEmpty": "Inga tider registrerade än.",
- "ScreenTimeReminder": "{0}: daglig gräns på {1} nådd"
+ "ScreenTimeReminder": "{0}: daglig gräns på {1} nådd",
+ "VisualizerSetting": "Visa ljudfält på ön",
+ "VisualizerHelp": "Medan den utvalda spelaren spelar rör sig små barer på ön med ljudet från denna PC. Ön måste vara på. Ljudet sparas eller skickas aldrig. Staplarna håller sig borta när animationer är avstängda eller batterisparläget är på."
 }

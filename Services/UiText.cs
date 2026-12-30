@@ -2495,7 +2495,9 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["ScreenTimeNoLimit"] = "No limit",
             ["ScreenTimeTotals"] = "Total: {0} that day, {1} in 7 days",
             ["ScreenTimeEmpty"] = "No times recorded yet.",
-            ["ScreenTimeReminder"] = "{0}: daily limit of {1} reached"
+            ["ScreenTimeReminder"] = "{0}: daily limit of {1} reached",
+            ["VisualizerSetting"] = "Show sound bars in the island",
+            ["VisualizerHelp"] = "While the chosen player plays, small bars in the island move with the sound of this PC. The island must be on. The sound is never saved or sent. The bars stay away when animations are off or battery saver is on."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

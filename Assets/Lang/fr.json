@@ -2671,5 +2671,7 @@
  "ScreenTimeNoLimit": "Aucune limite",
  "ScreenTimeTotals": "Total : {0} ce jour-là, {1} dans 7 jours",
  "ScreenTimeEmpty": "Aucun temps enregistré pour l'instant.",
- "ScreenTimeReminder": "{0} : limite quotidienne de {1} atteinte"
+ "ScreenTimeReminder": "{0} : limite quotidienne de {1} atteinte",
+ "VisualizerSetting": "Afficher les barres de son sur l'île",
+ "VisualizerHelp": "Pendant que le joueur choisi joue, des petites barres de l'île bougent au son de ce PC. L'île doit être allumée. Le son n'est jamais enregistré ni envoyé. Les barres restent absentes lorsque les animations sont désactivées ou que l'économiseur de batterie est activé."
 }

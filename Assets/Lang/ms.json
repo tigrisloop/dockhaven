@@ -2656,5 +2656,7 @@
  "ScreenTimeNoLimit": "Tiada had",
  "ScreenTimeTotals": "Jumlah: {0} hari itu, {1} dalam 7 hari",
  "ScreenTimeEmpty": "Tiada masa direkodkan lagi.",
- "ScreenTimeReminder": "{0}: had harian {1} dicapai"
+ "ScreenTimeReminder": "{0}: had harian {1} dicapai",
+ "VisualizerSetting": "Tunjukkan bar bunyi di pulau itu",
+ "VisualizerHelp": "Semasa pemain yang dipilih bermain, bar kecil di pulau itu bergerak dengan bunyi PC ini. Pulau itu mesti ada. Bunyi tidak pernah disimpan atau dihantar. Bar menjauhkan diri apabila animasi dimatikan atau penjimat bateri dihidupkan."
 }

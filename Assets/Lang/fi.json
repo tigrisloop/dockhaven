@@ -2670,5 +2670,7 @@
  "ScreenTimeNoLimit": "Ei rajaa",
  "ScreenTimeTotals": "Yhteensä: {0} sinä päivänä, {1} 7 päivässä",
  "ScreenTimeEmpty": "Aikoja ei ole vielä tallennettu.",
- "ScreenTimeReminder": "{0}: päiväraja {1} saavutettu"
+ "ScreenTimeReminder": "{0}: päiväraja {1} saavutettu",
+ "VisualizerSetting": "Näytä soundbarit saarella",
+ "VisualizerHelp": "Kun valittu pelaaja pelaa, saaren pienet palkit liikkuvat tämän PC:n äänen mukana. Saaren täytyy olla päällä. Ääntä ei koskaan tallenneta tai lähetetä. Palkit pysyvät poissa, kun animaatiot ovat pois päältä tai virransäästö on päällä."
 }

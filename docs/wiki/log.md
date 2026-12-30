@@ -90,3 +90,4 @@
 - 2026-12-30: F46: live activities in the island (feature 46).
 - 2026-12-30: F39: uninstaller with leftover cleanup (feature 39).
 - 2026-12-30: F52: screen time (feature 52).
+- 2026-12-30: F36: music visualizer (feature 36); capture and band levels in native/src/sound.rs.

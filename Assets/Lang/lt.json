@@ -2685,5 +2685,7 @@
  "ScreenTimeNoLimit": "Nėra limito",
  "ScreenTimeTotals": "Iš viso: {0} tą dieną, {1} per 7 dienas",
  "ScreenTimeEmpty": "Dar nėra užfiksuotų laikų.",
- "ScreenTimeReminder": "{0}: pasiektas {1} dienos limitas"
+ "ScreenTimeReminder": "{0}: pasiektas {1} dienos limitas",
+ "VisualizerSetting": "Rodyti garso juostas saloje",
+ "VisualizerHelp": "Kol groja pasirinktas žaidėjas, mažos juostelės saloje juda su šio kompiuterio garsu. Sala turi būti. Garsas niekada neišsaugomas arba neišsiunčiamas. Juostos lieka atokiau, kai animacija išjungta arba akumuliatoriaus tausojimo priemonė įjungta."
 }

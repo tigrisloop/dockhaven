@@ -2684,5 +2684,7 @@
  "ScreenTimeNoLimit": "Bez obmedzenia",
  "ScreenTimeTotals": "Celkom: {0} v ten deň, {1} za 7 dní",
  "ScreenTimeEmpty": "Zatiaľ nie sú zaznamenané žiadne časy.",
- "ScreenTimeReminder": "{0}: dosiahnutý denný limit {1}"
+ "ScreenTimeReminder": "{0}: dosiahnutý denný limit {1}",
+ "VisualizerSetting": "Zobraziť zvukové bary na ostrove",
+ "VisualizerHelp": "Zatiaľ čo vybraný hráč hrá, malé pruhy na ostrove sa pohybujú so zvukom tohto počítača. Ostrov musí byť zapnutý. Zvuk sa nikdy neuloží ani neodošle. Keď sú animácie vypnuté alebo je zapnutý šetrič batérie, pruhy zostávajú preč."
 }

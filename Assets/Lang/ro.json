@@ -2685,5 +2685,7 @@
  "ScreenTimeNoLimit": "Fără limită",
  "ScreenTimeTotals": "Total: {0} în acea zi, {1} în 7 zile",
  "ScreenTimeEmpty": "Nu s-a înregistrat încă vremuri.",
- "ScreenTimeReminder": "{0}: limita zilnică de {1} atinsă"
+ "ScreenTimeReminder": "{0}: limita zilnică de {1} atinsă",
+ "VisualizerSetting": "Afișați bare de sunet pe insulă",
+ "VisualizerHelp": "În timp ce jucătorul ales joacă, mici baruri din insulă se mișcă cu sunetul acestui computer. Insula trebuie să fie pe. Sunetul nu este niciodată salvat sau trimis. Barele stau departe atunci când animațiile sunt dezactivate sau când economisirea bateriei este activată."
 }

@@ -2670,5 +2670,7 @@
  "ScreenTimeNoLimit": "Ingen grense",
  "ScreenTimeTotals": "Totalt: {0} den dagen, {1} om 7 dager",
  "ScreenTimeEmpty": "Ingen tider registrert ennå.",
- "ScreenTimeReminder": "{0}: daglig grense på {1} nådd"
+ "ScreenTimeReminder": "{0}: daglig grense på {1} nådd",
+ "VisualizerSetting": "Vis lydplanker på øya",
+ "VisualizerHelp": "Mens den valgte spilleren spiller, beveger små barer på øya seg med lyden fra denne PC-en. Øya må være på. Lyden blir aldri lagret eller sendt. Søylene holder seg unna når animasjoner er av eller batterisparing er på."
 }

@@ -2685,5 +2685,7 @@
  "ScreenTimeNoLimit": "Nema ograničenja",
  "ScreenTimeTotals": "Ukupno: {0} tog dana, {1} za 7 dana",
  "ScreenTimeEmpty": "Još uvek nema zabeleženih vremena.",
- "ScreenTimeReminder": "{0}: dostignuto je dnevno ograničenje od {1}."
+ "ScreenTimeReminder": "{0}: dostignuto je dnevno ograničenje od {1}.",
+ "VisualizerSetting": "Prikaži zvučne trake na ostrvu",
+ "VisualizerHelp": "Dok izabrani igrač igra, male trake na ostrvu se kreću uz zvuk ovog računara. Ostrvo mora biti na. Zvuk se nikada ne čuva ili šalje. Trake se drže podalje kada su animacije isključene ili je uključena ušteda baterije."
 }

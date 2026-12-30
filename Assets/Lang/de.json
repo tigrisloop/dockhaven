@@ -2671,5 +2671,7 @@
  "ScreenTimeNoLimit": "Keine Begrenzung",
  "ScreenTimeTotals": "Gesamt: {0} an diesem Tag, {1} in 7 Tagen",
  "ScreenTimeEmpty": "Noch keine Zeiten erfasst.",
- "ScreenTimeReminder": "{0}: Tageslimit von {1} erreicht"
+ "ScreenTimeReminder": "{0}: Tageslimit von {1} erreicht",
+ "VisualizerSetting": "Soundbars auf der Insel anzeigen",
+ "VisualizerHelp": "Während der ausgewählte Spieler spielt, bewegen sich kleine Balken auf der Insel mit dem Sound dieses PCs. Die Insel muss eingeschaltet sein. Der Ton wird niemals gespeichert oder gesendet. Die Balken bleiben ausgeschaltet, wenn die Animationen ausgeschaltet oder der Energiesparmodus aktiviert ist."
 }

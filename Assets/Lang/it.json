@@ -2670,5 +2670,7 @@
  "ScreenTimeNoLimit": "Nessun limite",
  "ScreenTimeTotals": "Totale: {0} quel giorno, {1} in 7 giorni",
  "ScreenTimeEmpty": "Nessun tempo ancora registrato.",
- "ScreenTimeReminder": "{0}: limite giornaliero di {1} raggiunto"
+ "ScreenTimeReminder": "{0}: limite giornaliero di {1} raggiunto",
+ "VisualizerSetting": "Mostra le soundbar nell'isola",
+ "VisualizerHelp": "Mentre il giocatore scelto gioca, i piccoli bar dell'isola si muovono al suono di questo PC. L'isola deve essere accesa. Il suono non viene mai salvato o inviato. Le barre rimangono lontane quando le animazioni sono disattivate o il risparmio energetico è attivo."
 }

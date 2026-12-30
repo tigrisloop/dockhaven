@@ -2670,5 +2670,7 @@
  "ScreenTimeNoLimit": "Nincs korlátozás",
  "ScreenTimeTotals": "Összesen: {0} aznap, {1} 7 nap múlva",
  "ScreenTimeEmpty": "Még nem rögzítették az időket.",
- "ScreenTimeReminder": "{0}: {1} napi limit elérve"
+ "ScreenTimeReminder": "{0}: {1} napi limit elérve",
+ "VisualizerSetting": "Hangsávok megjelenítése a szigeten",
+ "VisualizerHelp": "Amíg a kiválasztott játékos játszik, a szigeten kis sávok mozognak a számítógép hangjával. A szigetnek fenn kell lennie. A hang soha nem kerül mentésre vagy elküldésre. A sávok távol maradnak, ha az animációk ki vannak kapcsolva vagy az akkumulátorkímélő mód be van kapcsolva."
 }

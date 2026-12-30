@@ -2700,5 +2700,7 @@
  "ScreenTimeNoLimit": "Bez limitu",
  "ScreenTimeTotals": "Razem: {0} tego dnia, {1} za 7 dni",
  "ScreenTimeEmpty": "Nie zarejestrowano jeszcze żadnych czasów.",
- "ScreenTimeReminder": "{0}: dzienny limit {1} osiągnięty"
+ "ScreenTimeReminder": "{0}: dzienny limit {1} osiągnięty",
+ "VisualizerSetting": "Pokaż soundbary na wyspie",
+ "VisualizerHelp": "Podczas gdy wybrany gracz gra, małe paski na wyspie poruszają się wraz z dźwiękiem tego komputera. Wyspa musi być włączona. Dźwięk nigdy nie jest zapisywany ani wysyłany. Paski pozostają niewidoczne, gdy animacje są wyłączone lub włączone jest oszczędzanie baterii."
 }

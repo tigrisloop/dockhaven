@@ -2670,5 +2670,7 @@
  "ScreenTimeNoLimit": "Không giới hạn",
  "ScreenTimeTotals": "Tổng cộng: {0} ngày hôm đó, {1} sau 7 ngày",
  "ScreenTimeEmpty": "Chưa có lần nào được ghi lại.",
- "ScreenTimeReminder": "{0}: đã đạt đến giới hạn hàng ngày {1}"
+ "ScreenTimeReminder": "{0}: đã đạt đến giới hạn hàng ngày {1}",
+ "VisualizerSetting": "Hiển thị thanh âm thanh trên đảo",
+ "VisualizerHelp": "Trong khi người chơi được chọn chơi, các thanh nhỏ trên đảo sẽ di chuyển theo âm thanh của chiếc PC này. Hòn đảo phải ở trên. Âm thanh không bao giờ được lưu hoặc gửi. Các thanh này sẽ biến mất khi hình động tắt hoặc trình tiết kiệm pin đang bật."
 }
