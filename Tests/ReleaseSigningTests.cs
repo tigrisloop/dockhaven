@@ -158,7 +158,7 @@ public sealed class ReleaseSigningTests : IDisposable
         var order = new[]
         {
             "-ReleaseDirectory $velopack @sign",
-            "./tools/sign-files.ps1 -Path (Join-Path $bridge 'Dockhaven.exe'), (Join-Path $bridge 'Dockhaven Recovery.exe') @sign",
+            "./tools/sign-files.ps1 -Path (Join-Path $bridge 'Dockhaven.exe'), (Join-Path $bridge 'Dockhaven Recovery.exe'), (Join-Path $bridge 'dockhaven-shell.exe') @sign",
             "& $compiler ",
             "./tools/sign-files.ps1 -Path (Join-Path $inno \"Dockhaven-Setup-$version.exe\") @sign",
         }.Select(line => workflow.IndexOf(line, StringComparison.Ordinal)).ToArray();
@@ -181,6 +181,16 @@ public sealed class ReleaseSigningTests : IDisposable
         var signing = lines.Where(line => line.Contains("@sign")).ToArray();
         Assert.Equal(3, signing.Length);
         Assert.All(signing, line => Assert.StartsWith("Invoke-WithToken { ./tools/", line));
+    }
+
+    /// <summary>Without the icon helper every icon would be the generic one: no setup goes out without it.</summary>
+    [Fact]
+    public void TheIconHelperIsInTheSetups()
+    {
+        Assert.Contains("Source: \"{#SourceDir}\\dockhaven-shell.exe\"", File.ReadAllText(Path.Combine(Root(), "installer", "Dockhaven.iss")));
+        Assert.Contains("'dockhaven-shell.exe'", File.ReadAllText(Tool("pack-velopack.ps1")));
+        Assert.Contains("dockhaven-shell.exe\" Link=\"dockhaven-shell.exe\"", File.ReadAllText(Path.Combine(Root(), "Dockhaven.csproj")).Replace("native/out/", ""));
+        Assert.Contains("ExcludeFromSingleFile=\"true\"", File.ReadAllText(Path.Combine(Root(), "Dockhaven.csproj")));
     }
 
     /// <summary>SignPath refuses to sign a file that does not name its product and version.</summary>
@@ -229,6 +239,7 @@ public sealed class ReleaseSigningTests : IDisposable
         var release = Directory.CreateDirectory(Path.Combine(_folder, "release")).FullName;
         File.WriteAllText(Path.Combine(publish, "Dockhaven.exe"), "");
         File.WriteAllText(Path.Combine(publish, "Dockhaven Recovery.exe"), "");
+        File.WriteAllText(Path.Combine(publish, "dockhaven-shell.exe"), "");
         // What the real vpk would leave behind.
         File.Copy(setup ?? Signed, Path.Combine(release, "tigrisloop.Dockhaven-win-Setup.exe"));
         File.WriteAllText(Path.Combine(release, "releases.win.json"), "{}");

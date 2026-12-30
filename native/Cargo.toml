@@ -9,7 +9,12 @@ publish = false
 name = "dockhaven_native"
 crate-type = ["cdylib"]
 
-# No crates and no standard library: the few Windows calls are declared by hand, so the DLL stays at a few kilobytes.
+# The icon and thumbnail helper: a process of its own, so that a shell add-on that crashes takes it down and not the dock.
+[[bin]]
+name = "dockhaven-shell"
+path = "src/shell.rs"
+
+# No crates, and in the DLL no standard library: the few Windows calls are declared by hand. The DLL stays at a few kilobytes.
 [dependencies]
 
 [profile.release]

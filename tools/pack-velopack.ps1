@@ -22,7 +22,7 @@ if ($SignTemplate) {
 } else {
     Write-Warning 'No signing command: this package is unsigned.'
 }
-foreach ($file in 'Dockhaven.exe', 'Dockhaven Recovery.exe') {
+foreach ($file in 'Dockhaven.exe', 'Dockhaven Recovery.exe', 'dockhaven-shell.exe') {
     if (!(Test-Path -LiteralPath (Join-Path $PublishDirectory $file) -PathType Leaf)) { throw "Missing release file $file." }
 }
 foreach ($notice in 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/GOLDENGATE-LICENSE.txt') {

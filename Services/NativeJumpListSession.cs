@@ -1,7 +1,5 @@
 using System.Runtime.InteropServices;
 using System.Text;
-using System.Windows;
-using System.Windows.Interop;
 using System.Windows.Media.Imaging;
 using Dockhaven.Models;
 
@@ -20,7 +18,6 @@ internal sealed class NativeJumpListSession : IDisposable
     private static readonly Guid ObjectArrayInterface = new("92CA9DCD-5622-4BBA-A805-5E9F541BD8C9");
     private static readonly Guid PropertyStoreInterface = new("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99");
     private static readonly Guid ContextMenuInterface = new("000214E4-0000-0000-C000-000000000046");
-    private static readonly Guid ImageFactoryInterface = new("BCC18B79-BA16-442F-80C4-8A59C30C463B");
     private static readonly Guid ShellLinkInterface = new("000214F9-0000-0000-C000-000000000046");
     private static readonly PropertyKey AppIdKey = new(new("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), 5);
     private static readonly PropertyKey SeparatorKey = new(AppIdKey.Format, 6);
@@ -195,19 +192,15 @@ internal sealed class NativeJumpListSession : IDisposable
 
     private static BitmapSource? ReadIcon(ShellComObject item)
     {
-        using var factory = item.Query(ImageFactoryInterface);
-        if (factory is not null)
+        // The picture of a file or folder runs icon handlers of other programs: the helper process draws it, from the item's name.
+        using (var shell = item.Query(ShellItemInterface))
         {
-            var result = factory.Method<GetImage>(3)(factory.Handle, new NativeSize(24, 24), 4, out var bitmap);
-            if (result >= 0 && bitmap != 0)
+            if (shell is not null && shell.Method<GetDisplayName>(5)(shell.Handle, 0x80028000 /* SIGDN_DESKTOPABSOLUTEPARSING */, out var pointer) >= 0)
             {
-                try
-                {
-                    var source = Imaging.CreateBitmapSourceFromHBitmap(bitmap, 0, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
-                    source.Freeze();
-                    return source;
-                }
-                finally { DeleteObject(bitmap); }
+                string? name;
+                try { name = Marshal.PtrToStringUni(pointer); }
+                finally { Marshal.FreeCoTaskMem(pointer); }
+                if (name is not null && ShellHelper.Shared.Send(ShellHelper.Op.Image, name, 24, 4 /* icon only */) is { } picture) return picture;
             }
         }
         // Tasks are often IShellLink objects with an explicit resource, rather than Shell images.
@@ -300,7 +293,6 @@ internal sealed class NativeJumpListSession : IDisposable
     [StructLayout(LayoutKind.Sequential)] private struct PropertyKey(Guid format, uint id) { public Guid Format = format; public uint Id = id; }
     [StructLayout(LayoutKind.Explicit, Size = 24)] private struct Variant { [FieldOffset(0)] public ushort Type; [FieldOffset(8)] public nint Pointer; [FieldOffset(8)] public short Bool; [FieldOffset(8)] public uint UInt32; }
     [StructLayout(LayoutKind.Explicit, Size = 64)] private struct Category { [FieldOffset(0)] public int Type; [FieldOffset(8)] public nint NameOrKind; [FieldOffset(8)] public int Kind; }
-    [StructLayout(LayoutKind.Sequential)] private readonly struct NativeSize(int width, int height) { public readonly int Width = width; public readonly int Height = height; }
     [StructLayout(LayoutKind.Sequential)] private struct InvokeInfo
     {
         public int Size; public uint Mask; public nint Window; public nint Verb;
@@ -321,7 +313,6 @@ internal sealed class NativeJumpListSession : IDisposable
     [UnmanagedFunctionPointer(CallingConvention.StdCall)] private delegate int GetValue(nint self, ref PropertyKey key, out Variant value);
     [UnmanagedFunctionPointer(CallingConvention.StdCall)] private delegate int GetAt(nint self, uint index, ref Guid iid, out nint item);
     [UnmanagedFunctionPointer(CallingConvention.StdCall)] private delegate int GetDisplayName(nint self, uint kind, out nint name);
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] private delegate int GetImage(nint self, NativeSize size, uint flags, out nint bitmap);
     [UnmanagedFunctionPointer(CallingConvention.StdCall, CharSet = CharSet.Unicode)] private delegate int GetIconLocation(nint self, StringBuilder path, int length, out int index);
     [UnmanagedFunctionPointer(CallingConvention.StdCall, CharSet = CharSet.Unicode)] private delegate int GetLinkPath(nint self, StringBuilder path, int length, nint findData, uint flags);
     [UnmanagedFunctionPointer(CallingConvention.StdCall)] private delegate int BindHandler(nint self, nint context, ref Guid handler, ref Guid iid, out nint result);
@@ -332,7 +323,6 @@ internal sealed class NativeJumpListSession : IDisposable
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)] private static extern int SHCreateItemInKnownFolder(ref Guid folder, uint flags, string path, ref Guid iid, out nint item);
     [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)] private static extern int SHLoadIndirectString(string source, StringBuilder output, uint count, nint reserved);
     [DllImport("ole32.dll")] private static extern int PropVariantClear(ref Variant value);
-    [DllImport("gdi32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool DeleteObject(nint bitmap);
     [DllImport("user32.dll", SetLastError = true)] private static extern nint CreatePopupMenu();
     [DllImport("user32.dll")] private static extern uint GetMenuDefaultItem(nint menu, [MarshalAs(UnmanagedType.Bool)] bool byPosition, uint flags);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool DestroyMenu(nint menu);

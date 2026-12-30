@@ -55,6 +55,8 @@
   </Target>
   <ItemGroup>
     <None Include="native/out/dockhaven_native.dll" Link="dockhaven_native.dll" Visible="false" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- A program of its own: it stays a file beside Dockhaven.exe, also in the single-file publish, so that it can be started. -->
+    <None Include="native/out/dockhaven-shell.exe" Link="dockhaven-shell.exe" Visible="false" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
   <Target Name="PublishRecovery" AfterTargets="Publish" Condition="$([MSBuild]::IsOSPlatform('Windows'))">
     <!-- A signed file must name its product and version (docs/CODE_SIGNING.md). -->

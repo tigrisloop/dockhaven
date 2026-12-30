@@ -83,7 +83,7 @@ jobs:
 
           dotnet publish Dockhaven.csproj -c Release -p:PublishProfile=WindowsInstaller "-p:UpdateRepository=$env:GITHUB_REPOSITORY" -o $bridge
           if ($LASTEXITCODE) { throw 'Inno bridge payload publish failed.' }
-          Invoke-WithToken { ./tools/sign-files.ps1 -Path (Join-Path $bridge 'Dockhaven.exe'), (Join-Path $bridge 'Dockhaven Recovery.exe') @sign }
+          Invoke-WithToken { ./tools/sign-files.ps1 -Path (Join-Path $bridge 'Dockhaven.exe'), (Join-Path $bridge 'Dockhaven Recovery.exe'), (Join-Path $bridge 'dockhaven-shell.exe') @sign }
           choco upgrade innosetup -y --no-progress
           if ($LASTEXITCODE) { throw 'Inno Setup install failed.' }
           $compiler = Get-ChildItem "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe",

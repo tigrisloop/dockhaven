@@ -7,7 +7,6 @@ namespace Dockhaven.Services;
 
 public static class ApplicationIconProvider
 {
-    private const uint ShellIcon = 0x00000100;
     private const int TargetIconResolution = 128;
 
     /// <summary>
@@ -40,17 +39,7 @@ public static class ApplicationIconProvider
 
     public static BitmapSource? GetForFile(string path)
     {
-        if (InstalledApp.IsShellTarget(path))
-        {
-            if (SHParseDisplayName(path, 0, out var item, 0, out _) != 0 || item == 0) return null;
-            try
-            {
-                var info = new ShellFileInfo();
-                return SHGetFileInfo(item, 0, ref info, (uint)Marshal.SizeOf<ShellFileInfo>(), ShellIcon | 0x8 /* SHGFI_PIDL */) != 0
-                    ? ConsumeShellIcon(info.Icon) : null;
-            }
-            finally { Marshal.FreeCoTaskMem(item); }
-        }
+        if (InstalledApp.IsShellTarget(path)) return ShellHelper.Shared.Send(ShellHelper.Op.NameIcon, path);
         if (string.Equals(Path.GetExtension(path), ".exe", StringComparison.OrdinalIgnoreCase))
         {
             if (BrandIcons.ForProgram(path) is BitmapSource explorer) return explorer;
@@ -75,31 +64,15 @@ public static class ApplicationIconProvider
             }
         }
 
-        var fileInfo = new ShellFileInfo();
-        var result = SHGetFileInfo(path, 0, ref fileInfo, (uint)Marshal.SizeOf<ShellFileInfo>(), ShellIcon);
-        return result != 0 ? ConsumeShellIcon(fileInfo.Icon) : null;
+        // Icon handlers of other programs run for this, so it is asked of the helper process.
+        return ShellHelper.Shared.Send(ShellHelper.Op.FileIcon, path);
     }
 
     /// <summary>The icon of a kind of file, by the name alone: the file is not touched. A name without an ending is taken for a folder.</summary>
     public static BitmapSource? GetForKind(string path)
     {
         var ending = Path.GetExtension(path);
-        var info = new ShellFileInfo();
-        return SHGetFileInfo(ending.Length > 0 ? "x" + ending : "x", ending.Length > 0 ? 0x80u : 0x10u /* a file, a folder */, ref info,
-            (uint)Marshal.SizeOf<ShellFileInfo>(), ShellIcon | 0x10 /* SHGFI_USEFILEATTRIBUTES */) != 0 ? ConsumeShellIcon(info.Icon) : null;
-    }
-
-    private static BitmapSource? ConsumeShellIcon(nint icon)
-    {
-        if (icon == 0) return null;
-        try
-        {
-            return ToBitmapSource(icon);
-        }
-        finally
-        {
-            DestroyIcon(icon);
-        }
+        return ShellHelper.Shared.Send(ending.Length > 0 ? ShellHelper.Op.FileKind : ShellHelper.Op.FolderKind, ending.Length > 0 ? "x" + ending : "x");
     }
 
     /// <summary>
@@ -275,18 +248,6 @@ public static class ApplicationIconProvider
         }
     }
 
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    private struct ShellFileInfo
-    {
-        public nint Icon;
-        public int IconIndex;
-        public uint Attributes;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)]
-        public string? DisplayName;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)]
-        public string? TypeName;
-    }
-
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern uint PrivateExtractIcons(
         string szFileName,
@@ -300,15 +261,6 @@ public static class ApplicationIconProvider
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "ExtractIconExW")]
     private static extern uint ExtractIconEx(string file, int iconIndex, out nint largeIcon, out nint smallIcon, uint iconCount);
-
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-    private static extern nint SHGetFileInfo(string path, uint fileAttributes, ref ShellFileInfo fileInfo, uint fileInfoSize, uint flags);
-
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "SHGetFileInfoW", ExactSpelling = true)]
-    private static extern nint SHGetFileInfo(nint item, uint fileAttributes, ref ShellFileInfo fileInfo, uint fileInfoSize, uint flags);
-
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
-    private static extern int SHParseDisplayName(string name, nint bindContext, out nint item, uint mask, out uint attributes);
 
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

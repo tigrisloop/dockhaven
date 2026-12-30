@@ -117,6 +117,7 @@ Name: "replacetaskbar"; Description: "{cm:TaskReplaceTaskbar}"; Check: ShowRepla
 [Files]
 Source: "{#SourceDir}\Dockhaven.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\Dockhaven Recovery.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\dockhaven-shell.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\docs\GOLDENGATE-LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
