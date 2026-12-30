@@ -2580,5 +2580,13 @@
  "StorageEmptyAsk": "Να διαγραφούν οριστικά τα πάντα στον Κάδο Ανακύκλωσης, σε όλους τους δίσκους; Στοιχεία: {0} ({1}). Αυτό δεν μπορεί να αναιρεθεί.",
  "StorageEmptied": "Ο Κάδος Ανακύκλωσης άδειασε: {0} ελευθερώθηκε.",
  "StorageEmptyFailed": "Τα Windows δεν μπόρεσαν να αδειάσουν τον Κάδο Ανακύκλωσης.",
- "StorageRemoved": "Καταργήθηκε: {0} ({1})."
+ "StorageRemoved": "Καταργήθηκε: {0} ({1}).",
+ "PlayerPickerButton": "Παίκτης και χρονοδιακόπτης ύπνου",
+ "PlayerPickerTitle": "Παίκτης",
+ "PlayerPickerAuto": "Αυτόματο",
+ "SleepTimerTitle": "Χρονοδιακόπτης ύπνου",
+ "SleepTimerOff": "Απενεργοποίηση",
+ "SleepTimerMinutes": "{0} λεπ",
+ "SleepTimerPausesAt": "Παύση στις {0}",
+ "SleepTimerCancel": "Ακύρωση χρονοδιακόπτη ύπνου"
 }

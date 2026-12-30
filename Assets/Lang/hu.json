@@ -2580,5 +2580,13 @@
  "StorageEmptyAsk": "Végleg töröl mindent a Lomtárból, minden meghajtóról? Elemek: {0} ({1}). Ezt nem lehet visszavonni.",
  "StorageEmptied": "Lomtár kiürítve: {0} felszabadult.",
  "StorageEmptyFailed": "A Windows nem tudta kiüríteni a Lomtárat.",
- "StorageRemoved": "Eltávolítva: {0} ({1})."
+ "StorageRemoved": "Eltávolítva: {0} ({1}).",
+ "PlayerPickerButton": "Lejátszó és elalváskapcsoló",
+ "PlayerPickerTitle": "Játékos",
+ "PlayerPickerAuto": "Automatikus",
+ "SleepTimerTitle": "Elalváskapcsoló",
+ "SleepTimerOff": "Ki",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Szünet: {0}",
+ "SleepTimerCancel": "Az elalvás időzítő törlése"
 }

@@ -2580,5 +2580,13 @@
  "StorageEmptyAsk": "সব ড্রাইভে ভালোর জন্য রিসাইকেল বিনের সবকিছু মুছে ফেলবেন? আইটেম: {0} ({1})। এটি পূর্বাবস্থায় ফেরানো যাবে না।",
  "StorageEmptied": "রিসাইকেল বিন খালি করা হয়েছে: {0} মুক্ত করা হয়েছে।",
  "StorageEmptyFailed": "উইন্ডোজ রিসাইকেল বিন খালি করতে পারেনি।",
- "StorageRemoved": "সরানো হয়েছে: {0} ({1})।"
+ "StorageRemoved": "সরানো হয়েছে: {0} ({1})।",
+ "PlayerPickerButton": "প্লেয়ার এবং ঘুমের টাইমার",
+ "PlayerPickerTitle": "প্লেয়ার",
+ "PlayerPickerAuto": "স্বয়ংক্রিয়",
+ "SleepTimerTitle": "ঘুমের টাইমার",
+ "SleepTimerOff": "বন্ধ",
+ "SleepTimerMinutes": "{0} মিনিট",
+ "SleepTimerPausesAt": "{0} এ বিরতি দেয়",
+ "SleepTimerCancel": "স্লিপ টাইমার বাতিল করুন"
 }

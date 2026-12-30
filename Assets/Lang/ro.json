@@ -2595,5 +2595,13 @@
  "StorageEmptyAsk": "Ștergeți definitiv totul din Coșul de reciclare, de pe toate unitățile? Articole: {0} ({1}). Acest lucru nu poate fi anulat.",
  "StorageEmptied": "Coșul de reciclare golit: {0} eliberat.",
  "StorageEmptyFailed": "Windows nu a putut goli Coșul de reciclare.",
- "StorageRemoved": "Eliminat: {0} ({1})."
+ "StorageRemoved": "Eliminat: {0} ({1}).",
+ "PlayerPickerButton": "Player și temporizator de somn",
+ "PlayerPickerTitle": "Jucător",
+ "PlayerPickerAuto": "automată",
+ "SleepTimerTitle": "Cronometru de somn",
+ "SleepTimerOff": "Oprit",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Se întrerupe la {0}",
+ "SleepTimerCancel": "Anulează cronometrul de repaus"
 }

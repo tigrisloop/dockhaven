@@ -2610,5 +2610,13 @@
  "StorageEmptyAsk": "Usunąć na dobre wszystko z Kosza na wszystkich dyskach? Przedmioty: {0} ({1}). Tego nie można cofnąć.",
  "StorageEmptied": "Kosz opróżniony: {0} zwolniony.",
  "StorageEmptyFailed": "System Windows nie mógł opróżnić Kosza.",
- "StorageRemoved": "Usunięto: {0} ({1})."
+ "StorageRemoved": "Usunięto: {0} ({1}).",
+ "PlayerPickerButton": "Gracz i wyłącznik czasowy",
+ "PlayerPickerTitle": "Gracz",
+ "PlayerPickerAuto": "Automatyczny",
+ "SleepTimerTitle": "Timer uśpienia",
+ "SleepTimerOff": "Wyłączone",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Przerwa w {0}",
+ "SleepTimerCancel": "Anuluj wyłącznik czasowy"
 }

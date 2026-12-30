@@ -2580,5 +2580,13 @@
  "StorageEmptyAsk": "Slet alt i papirkurven for altid på alle drev? Elementer: {0} ({1}). Dette kan ikke fortrydes.",
  "StorageEmptied": "Papirkurv tømt: {0} frigivet.",
  "StorageEmptyFailed": "Windows kunne ikke tømme papirkurven.",
- "StorageRemoved": "Fjernet: {0} ({1})."
+ "StorageRemoved": "Fjernet: {0} ({1}).",
+ "PlayerPickerButton": "Spiller og sleep timer",
+ "PlayerPickerTitle": "Spiller",
+ "PlayerPickerAuto": "Automatisk",
+ "SleepTimerTitle": "Sleep timer",
+ "SleepTimerOff": "Fra",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Pause ved {0}",
+ "SleepTimerCancel": "Annuller sleep-timeren"
 }

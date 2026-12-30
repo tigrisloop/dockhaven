@@ -2595,5 +2595,13 @@
  "StorageEmptyAsk": "Smazat vše v koši navždy, na všech discích? Položky: {0} ({1}). Toto nelze vrátit zpět.",
  "StorageEmptied": "Koš vyprázdněn: {0} uvolněno.",
  "StorageEmptyFailed": "Systém Windows nemohl vyprázdnit koš.",
- "StorageRemoved": "Odebráno: {0} ({1})."
+ "StorageRemoved": "Odebráno: {0} ({1}).",
+ "PlayerPickerButton": "Přehrávač a časovač vypnutí",
+ "PlayerPickerTitle": "Přehrávač",
+ "PlayerPickerAuto": "Automaticky",
+ "SleepTimerTitle": "Časovač spánku",
+ "SleepTimerOff": "Vypnuto",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Pauza v {0}",
+ "SleepTimerCancel": "Zrušit časovač vypnutí"
 }

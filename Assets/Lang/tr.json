@@ -2575,5 +2575,13 @@
   "StorageEmptyAsk": "Tüm sürücülerdeki Geri Dönüşüm Kutusu'nun içindekiler kalıcı olarak silinsin mi? Öğe: {0} ({1}). Bu geri alınamaz.",
   "StorageEmptied": "Geri Dönüşüm Kutusu boşaltıldı: {0} açıldı.",
   "StorageEmptyFailed": "Windows, Geri Dönüşüm Kutusu'nu boşaltamadı.",
-  "StorageRemoved": "Kaldırılan: {0} ({1})."
+  "StorageRemoved": "Kaldırılan: {0} ({1}).",
+  "PlayerPickerButton": "Oynatıcı ve uyku zamanlayıcısı",
+  "PlayerPickerTitle": "Oynatıcı",
+  "PlayerPickerAuto": "Otomatik",
+  "SleepTimerTitle": "Uyku zamanlayıcısı",
+  "SleepTimerOff": "Kapalı",
+  "SleepTimerMinutes": "{0} dk",
+  "SleepTimerPausesAt": "Duraklatma saati: {0}",
+  "SleepTimerCancel": "Uyku zamanlayıcısını iptal et"
 }

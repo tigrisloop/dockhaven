@@ -41,3 +41,5 @@ Page: [shortcut-sheet.md](shortcut-sheet.md) (a held key shows the shortcuts: wh
 Page: [number-keys.md](number-keys.md) (Win+1 to Win+9 open dock items while the dock replaces the taskbar).
 [Size and runtime weight](../size-and-weight.md) covers package measurements, asset verification, publish trade-offs and the manual performance checks.
 Page: [app-updates.md](app-updates.md) (updates for your apps through winget: what runs, what is passed on, the weekly check).
+Page: [player-and-sleep-timer.md](player-and-sleep-timer.md) (choosing the player the island and media keys control; the sleep timer and its volume recovery).
+Page: [storage.md](storage.md) (the Storage window: what is scanned, what may be deleted, the Recycle Bin).

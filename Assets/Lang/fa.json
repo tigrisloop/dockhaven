@@ -2581,5 +2581,13 @@
  "StorageEmptyAsk": "همه چیز در سطل بازیافت را برای همیشه در همه درایوها حذف کنید؟ موارد: {0} ({1}). این قابل واگرد نیست.",
  "StorageEmptied": "سطل بازیافت خالی شد: {0} آزاد شد.",
  "StorageEmptyFailed": "ویندوز نمی تواند سطل بازیافت را خالی کند.",
- "StorageRemoved": "حذف شد: {0} ({1})."
+ "StorageRemoved": "حذف شد: {0} ({1}).",
+ "PlayerPickerButton": "پخش کننده و تایمر خواب",
+ "PlayerPickerTitle": "بازیکن",
+ "PlayerPickerAuto": "خودکار",
+ "SleepTimerTitle": "تایمر خواب",
+ "SleepTimerOff": "خاموش",
+ "SleepTimerMinutes": "{0} دقیقه",
+ "SleepTimerPausesAt": "مکث در {0}",
+ "SleepTimerCancel": "لغو تایمر خواب"
 }

@@ -2581,5 +2581,13 @@
  "StorageEmptyAsk": "Supprimer définitivement tout ce qui se trouve dans la corbeille, sur tous les disques ? Éléments : {0} ({1}). Cela ne peut pas être annulé.",
  "StorageEmptied": "Corbeille vidée : {0} libérée.",
  "StorageEmptyFailed": "Windows n'a pas pu vider la corbeille.",
- "StorageRemoved": "Supprimé : {0} ({1})."
+ "StorageRemoved": "Supprimé : {0} ({1}).",
+ "PlayerPickerButton": "Lecteur et minuterie de mise en veille",
+ "PlayerPickerTitle": "Joueur",
+ "PlayerPickerAuto": "Automatique",
+ "SleepTimerTitle": "Minuterie de mise en veille",
+ "SleepTimerOff": "Désactivé",
+ "SleepTimerMinutes": "{0} minutes",
+ "SleepTimerPausesAt": "Pause à {0}",
+ "SleepTimerCancel": "Annuler la minuterie de mise en veille"
 }

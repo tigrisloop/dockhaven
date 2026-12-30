@@ -2595,5 +2595,13 @@
  "StorageEmptyAsk": "Zauvijek izbrisati sve u košu za smeće, na svim pogonima? Stavke: {0} ({1}). Ovo se ne može poništiti.",
  "StorageEmptied": "Koš za smeće ispražnjen: {0} oslobođen.",
  "StorageEmptyFailed": "Windows nije mogao isprazniti koš za smeće.",
- "StorageRemoved": "Uklonjeno: {0} ({1})."
+ "StorageRemoved": "Uklonjeno: {0} ({1}).",
+ "PlayerPickerButton": "Player i mjerač vremena za spavanje",
+ "PlayerPickerTitle": "Igrač",
+ "PlayerPickerAuto": "Automatski",
+ "SleepTimerTitle": "Mjerač vremena za spavanje",
+ "SleepTimerOff": "Isključeno",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Pauza na {0}",
+ "SleepTimerCancel": "Otkaži tajmer za spavanje"
 }

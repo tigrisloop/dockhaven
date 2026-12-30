@@ -2581,5 +2581,13 @@
  "StorageEmptyAsk": "सभी ड्राइव्स पर रीसायकल बिन में हमेशा के लिए सब कुछ हटा दें? आइटम: {0} ({1})। इसे असंपादित नहीं किया जा सकता है।",
  "StorageEmptied": "रीसायकल बिन खाली किया गया: {0} मुक्त किया गया।",
  "StorageEmptyFailed": "विंडोज़ रीसायकल बिन को खाली नहीं कर सका।",
- "StorageRemoved": "हटाया गया: {0} ({1})।"
+ "StorageRemoved": "हटाया गया: {0} ({1})।",
+ "PlayerPickerButton": "प्लेयर और स्लीप टाइमर",
+ "PlayerPickerTitle": "खिलाड़ी",
+ "PlayerPickerAuto": "स्वचालित",
+ "SleepTimerTitle": "नींद का टाइमर",
+ "SleepTimerOff": "बंद",
+ "SleepTimerMinutes": "{0} मि",
+ "SleepTimerPausesAt": "{0} पर रुकता है",
+ "SleepTimerCancel": "स्लीप टाइमर रद्द करें"
 }

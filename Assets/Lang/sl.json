@@ -2609,5 +2609,13 @@
  "StorageEmptyAsk": "Želite dokončno izbrisati vse v košu, na vseh pogonih? Predmeti: {0} ({1}). Tega ni mogoče razveljaviti.",
  "StorageEmptied": "Koš izpraznjen: {0} osvobojen.",
  "StorageEmptyFailed": "Windows ni mogel izprazniti koša.",
- "StorageRemoved": "Odstranjeno: {0} ({1})."
+ "StorageRemoved": "Odstranjeno: {0} ({1}).",
+ "PlayerPickerButton": "Predvajalnik in časovnik za spanje",
+ "PlayerPickerTitle": "Igralec",
+ "PlayerPickerAuto": "Samodejno",
+ "SleepTimerTitle": "Časovnik za spanje",
+ "SleepTimerOff": "Izključeno",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Zaustavi se pri {0}",
+ "SleepTimerCancel": "Prekliči izklopni časovnik"
 }

@@ -2566,5 +2566,13 @@
  "StorageEmptyAsk": "Padamkan semua dalam Tong Kitar Semula untuk kebaikan, pada semua pemacu? Item: {0} ({1}). Ini tidak boleh dibuat asal.",
  "StorageEmptied": "Tong Kitar Semula dikosongkan: {0} dibebaskan.",
  "StorageEmptyFailed": "Windows tidak dapat mengosongkan Tong Kitar Semula.",
- "StorageRemoved": "Dialih keluar: {0} ({1})."
+ "StorageRemoved": "Dialih keluar: {0} ({1}).",
+ "PlayerPickerButton": "Pemain dan pemasa tidur",
+ "PlayerPickerTitle": "Pemain",
+ "PlayerPickerAuto": "Automatik",
+ "SleepTimerTitle": "Pemasa tidur",
+ "SleepTimerOff": "Mati",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Jeda pada {0}",
+ "SleepTimerCancel": "Batalkan pemasa tidur"
 }

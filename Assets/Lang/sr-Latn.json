@@ -2595,5 +2595,13 @@
  "StorageEmptyAsk": "Zauvek izbrisati sve u korpi za otpatke, na svim diskovima? Stavke: {0} ({1}). Ovo se ne može poništiti.",
  "StorageEmptied": "Korpa za otpatke je ispražnjena: {0} oslobođena.",
  "StorageEmptyFailed": "Vindovs nije mogao da isprazni korpu za otpatke.",
- "StorageRemoved": "Uklonjeno: {0} ({1})."
+ "StorageRemoved": "Uklonjeno: {0} ({1}).",
+ "PlayerPickerButton": "Plejer i tajmer za spavanje",
+ "PlayerPickerTitle": "Plaier",
+ "PlayerPickerAuto": "Automatski",
+ "SleepTimerTitle": "Tajmer za spavanje",
+ "SleepTimerOff": "Off",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Pauza u {0}",
+ "SleepTimerCancel": "Otkažite tajmer za spavanje"
 }

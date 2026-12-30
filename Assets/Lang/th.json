@@ -2566,5 +2566,13 @@
  "StorageEmptyAsk": "ลบทุกอย่างใน Recycle Bin ถาวร ในทุกไดรฟ์ใช่ไหม รายการ: {0} ({1}) สิ่งนี้ไม่สามารถยกเลิกได้",
  "StorageEmptied": "ถังรีไซเคิลว่างเปล่า: {0} ปลดปล่อยแล้ว",
  "StorageEmptyFailed": "Windows ไม่สามารถล้างข้อมูลในถังรีไซเคิลได้",
- "StorageRemoved": "ลบออก: {0} ({1})"
+ "StorageRemoved": "ลบออก: {0} ({1})",
+ "PlayerPickerButton": "เครื่องเล่นและตั้งเวลาปิดเครื่อง",
+ "PlayerPickerTitle": "ผู้เล่น",
+ "PlayerPickerAuto": "อัตโนมัติ",
+ "SleepTimerTitle": "ตั้งเวลาปิดเครื่อง",
+ "SleepTimerOff": "ปิด",
+ "SleepTimerMinutes": "{0} นาที",
+ "SleepTimerPausesAt": "หยุดชั่วคราวที่ {0}",
+ "SleepTimerCancel": "ยกเลิกตัวตั้งเวลาปิดเครื่อง"
 }

@@ -86,3 +86,4 @@
 - 2026-12-30: screen corners moved to a native Rust DLL (native/); Rust is now needed to build.
 - 2026-12-30: F38: app updates through winget extended (update all, progress, weekly check).
 - 2026-12-30: F42: storage window (feature 42).
+- 2026-12-30: F35: player picker and sleep timer (feature 35).

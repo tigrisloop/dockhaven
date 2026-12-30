@@ -2580,5 +2580,13 @@
  "StorageEmptyAsk": "Xóa vĩnh viễn mọi thứ trong Thùng rác trên tất cả các ổ đĩa? Mục: {0} ({1}). Điều này không thể hoàn tác được.",
  "StorageEmptied": "Thùng rác đã trống: {0} đã được giải phóng.",
  "StorageEmptyFailed": "Windows không thể làm trống Thùng rác.",
- "StorageRemoved": "Đã xóa: {0} ({1})."
+ "StorageRemoved": "Đã xóa: {0} ({1}).",
+ "PlayerPickerButton": "Trình phát và hẹn giờ ngủ",
+ "PlayerPickerTitle": "Người chơi",
+ "PlayerPickerAuto": "tự động",
+ "SleepTimerTitle": "Hẹn giờ ngủ",
+ "SleepTimerOff": "Tắt",
+ "SleepTimerMinutes": "{0} phút",
+ "SleepTimerPausesAt": "Tạm dừng tại {0}",
+ "SleepTimerCancel": "Hủy hẹn giờ ngủ"
 }

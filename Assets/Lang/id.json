@@ -2567,5 +2567,13 @@
  "StorageEmptyAsk": "Hapus semua yang ada di Recycle Bin selamanya, di semua drive? Barang: {0} ({1}). Hal ini tidak dapat dibatalkan.",
  "StorageEmptied": "Keranjang Sampah dikosongkan: {0} dibebaskan.",
  "StorageEmptyFailed": "Windows tidak dapat mengosongkan Recycle Bin.",
- "StorageRemoved": "Dihapus: {0} ({1})."
+ "StorageRemoved": "Dihapus: {0} ({1}).",
+ "PlayerPickerButton": "Pemutar dan pengatur waktu tidur",
+ "PlayerPickerTitle": "Pemain",
+ "PlayerPickerAuto": "Otomatis",
+ "SleepTimerTitle": "Pengatur waktu tidur",
+ "SleepTimerOff": "Mati",
+ "SleepTimerMinutes": "{0} mnt",
+ "SleepTimerPausesAt": "Jeda di {0}",
+ "SleepTimerCancel": "Batalkan pengatur waktu tidur"
 }

@@ -2581,5 +2581,13 @@
  "StorageEmptyAsk": "تمام ڈرائیوز پر ری سائیکل بن میں موجود ہر چیز کو اچھی طرح سے حذف کریں؟ اشیاء: {0} ({1})۔ اسے کالعدم نہیں کیا جا سکتا۔",
  "StorageEmptied": "Recycle Bin خالی کر دیا گیا: {0} آزاد کر دیا گیا۔",
  "StorageEmptyFailed": "ونڈوز ری سائیکل بن کو خالی نہیں کر سکی۔",
- "StorageRemoved": "ہٹا دیا گیا: {0} ({1})۔"
+ "StorageRemoved": "ہٹا دیا گیا: {0} ({1})۔",
+ "PlayerPickerButton": "پلیئر اور نیند کا ٹائمر",
+ "PlayerPickerTitle": "کھلاڑی",
+ "PlayerPickerAuto": "خودکار",
+ "SleepTimerTitle": "نیند کا ٹائمر",
+ "SleepTimerOff": "آف",
+ "SleepTimerMinutes": "{0} منٹ",
+ "SleepTimerPausesAt": "{0} پر وقفہ",
+ "SleepTimerCancel": "نیند کا ٹائمر منسوخ کریں۔"
 }

@@ -2566,5 +2566,13 @@
  "StorageEmptyAsk": "永久删除所有驱动器上回收站中的所有内容？項目：{0}（{1}）。此操作無法撤銷。",
  "StorageEmptied": "回收站清空： {0} 已釋放。",
  "StorageEmptyFailed": "Windows 無法清空回收站。",
- "StorageRemoved": "已刪除：{0} ({1})。"
+ "StorageRemoved": "已刪除：{0} ({1})。",
+ "PlayerPickerButton": "播放器和睡眠計時器",
+ "PlayerPickerTitle": "玩家",
+ "PlayerPickerAuto": "自動",
+ "SleepTimerTitle": "睡眠定時器",
+ "SleepTimerOff": "關閉",
+ "SleepTimerMinutes": "{0} 分鐘",
+ "SleepTimerPausesAt": "在 {0} 處暫停",
+ "SleepTimerCancel": "取消睡眠定時器"
 }

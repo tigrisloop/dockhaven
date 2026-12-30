@@ -2581,5 +2581,13 @@
  "StorageEmptyAsk": "Excluir tudo da Lixeira para sempre, em todas as unidades? Itens: {0} ({1}). Isto não pode ser desfeito.",
  "StorageEmptied": "Lixeira esvaziada: {0} liberada.",
  "StorageEmptyFailed": "O Windows não conseguiu esvaziar a Lixeira.",
- "StorageRemoved": "Removido: {0} ({1})."
+ "StorageRemoved": "Removido: {0} ({1}).",
+ "PlayerPickerButton": "Player e temporizador",
+ "PlayerPickerTitle": "Jogador",
+ "PlayerPickerAuto": "Automático",
+ "SleepTimerTitle": "Temporizador",
+ "SleepTimerOff": "Desligado",
+ "SleepTimerMinutes": "{0} minutos",
+ "SleepTimerPausesAt": "Pausa em {0}",
+ "SleepTimerCancel": "Cancelar temporizador"
 }

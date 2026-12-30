@@ -2595,5 +2595,13 @@
  "StorageEmptyAsk": "Ištrinti viską, kas yra šiukšliadėžėje, visuose diskuose? Elementai: {0} ({1}). To negalima anuliuoti.",
  "StorageEmptied": "Šiukšliadėžė ištuštinta: {0} išlaisvinta.",
  "StorageEmptyFailed": "„Windows“ negalėjo ištuštinti šiukšlinės.",
- "StorageRemoved": "Pašalinta: {0} ({1})."
+ "StorageRemoved": "Pašalinta: {0} ({1}).",
+ "PlayerPickerButton": "Grotuvas ir miego laikmatis",
+ "PlayerPickerTitle": "Žaidėjas",
+ "PlayerPickerAuto": "Automatinis",
+ "SleepTimerTitle": "Miego laikmatis",
+ "SleepTimerOff": "Išjungta",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Pristabdo {0}",
+ "SleepTimerCancel": "Atšaukti miego laikmatį"
 }

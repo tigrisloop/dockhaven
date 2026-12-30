@@ -2580,5 +2580,13 @@
  "StorageEmptyAsk": "Poistetaanko kaikki roskakorista lopullisesti, kaikilla asemilla? Kohteet: {0} ({1}). Tätä ei voi kumota.",
  "StorageEmptied": "Roskakori tyhjennetty: {0} vapautettu.",
  "StorageEmptyFailed": "Windows ei voinut tyhjentää roskakoria.",
- "StorageRemoved": "Poistettu: {0} ({1})."
+ "StorageRemoved": "Poistettu: {0} ({1}).",
+ "PlayerPickerButton": "Soitin ja uniajastin",
+ "PlayerPickerTitle": "Pelaaja",
+ "PlayerPickerAuto": "Automaattinen",
+ "SleepTimerTitle": "Uniajastin",
+ "SleepTimerOff": "Pois päältä",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Taukoja klo {0}",
+ "SleepTimerCancel": "Peru uniajastin"
 }

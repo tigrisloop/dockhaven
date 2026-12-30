@@ -2612,5 +2612,13 @@
  "StorageEmptyAsk": "Удалить навсегда все из корзины на всех дисках? Предметы: {0} ({1}). Это невозможно отменить.",
  "StorageEmptied": "Корзина очищена: {0} освобождено.",
  "StorageEmptyFailed": "Windows не удалось очистить корзину.",
- "StorageRemoved": "Удалено: {0} ({1})."
+ "StorageRemoved": "Удалено: {0} ({1}).",
+ "PlayerPickerButton": "Плеер и таймер сна",
+ "PlayerPickerTitle": "Игрок",
+ "PlayerPickerAuto": "Автоматический",
+ "SleepTimerTitle": "Таймер сна",
+ "SleepTimerOff": "Выкл.",
+ "SleepTimerMinutes": "{0} мин",
+ "SleepTimerPausesAt": "Пауза на {0}",
+ "SleepTimerCancel": "Отменить таймер сна"
 }

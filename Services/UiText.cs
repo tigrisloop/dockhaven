@@ -2405,7 +2405,15 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["StorageEmptyAsk"] = "Delete everything in the Recycle Bin for good, on all drives? Items: {0} ({1}). This cannot be undone.",
             ["StorageEmptied"] = "Recycle Bin emptied: {0} freed.",
             ["StorageEmptyFailed"] = "Windows could not empty the Recycle Bin.",
-            ["StorageRemoved"] = "Removed: {0} ({1})."
+            ["StorageRemoved"] = "Removed: {0} ({1}).",
+            ["PlayerPickerButton"] = "Player and sleep timer",
+            ["PlayerPickerTitle"] = "Player",
+            ["PlayerPickerAuto"] = "Automatic",
+            ["SleepTimerTitle"] = "Sleep timer",
+            ["SleepTimerOff"] = "Off",
+            ["SleepTimerMinutes"] = "{0} min",
+            ["SleepTimerPausesAt"] = "Pauses at {0}",
+            ["SleepTimerCancel"] = "Cancel sleep timer"
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

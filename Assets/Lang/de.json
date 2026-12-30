@@ -2581,5 +2581,13 @@
  "StorageEmptyAsk": "Alles im Papierkorb endgültig löschen, auf allen Laufwerken? Elemente: {0} ({1}). Dies kann nicht rückgängig gemacht werden.",
  "StorageEmptied": "Papierkorb geleert: {0} freigegeben.",
  "StorageEmptyFailed": "Windows konnte den Papierkorb nicht leeren.",
- "StorageRemoved": "Entfernt: {0} ({1})."
+ "StorageRemoved": "Entfernt: {0} ({1}).",
+ "PlayerPickerButton": "Player und Sleep-Timer",
+ "PlayerPickerTitle": "Spieler",
+ "PlayerPickerAuto": "Automatisch",
+ "SleepTimerTitle": "Sleep-Timer",
+ "SleepTimerOff": "Aus",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Pausiert bei {0}",
+ "SleepTimerCancel": "Sleep-Timer abbrechen"
 }

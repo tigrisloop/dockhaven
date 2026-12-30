@@ -2580,5 +2580,13 @@
  "StorageEmptyAsk": "Ta bort allt i papperskorgen för gott, på alla enheter? Objekt: {0} ({1}). Detta kan inte ångras.",
  "StorageEmptied": "Papperskorgen tömd: {0} frigjord.",
  "StorageEmptyFailed": "Windows kunde inte tömma papperskorgen.",
- "StorageRemoved": "Borttagen: {0} ({1})."
+ "StorageRemoved": "Borttagen: {0} ({1}).",
+ "PlayerPickerButton": "Spelare och sömntimer",
+ "PlayerPickerTitle": "Spelare",
+ "PlayerPickerAuto": "Automatisk",
+ "SleepTimerTitle": "Insomningstimer",
+ "SleepTimerOff": "Av",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Pausar vid {0}",
+ "SleepTimerCancel": "Avbryt insomningstimern"
 }

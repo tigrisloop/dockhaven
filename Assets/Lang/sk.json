@@ -2594,5 +2594,13 @@
  "StorageEmptyAsk": "Vymazať navždy všetko v koši na všetkých diskoch? Položky: {0} ({1}). Toto sa nedá vrátiť späť.",
  "StorageEmptied": "Recycle Bin emptied: {0} freed.",
  "StorageEmptyFailed": "Windows could not empty the Recycle Bin.",
- "StorageRemoved": "Odstránené: {0} ({1})."
+ "StorageRemoved": "Odstránené: {0} ({1}).",
+ "PlayerPickerButton": "Prehrávač a časovač vypnutia",
+ "PlayerPickerTitle": "Hráč",
+ "PlayerPickerAuto": "Automaticky",
+ "SleepTimerTitle": "Časovač spánku",
+ "SleepTimerOff": "Vypnuté",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Zastaví sa o {0}",
+ "SleepTimerCancel": "Zrušiť časovač vypnutia"
 }

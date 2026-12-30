@@ -2580,5 +2580,13 @@
  "StorageEmptyAsk": "Изтриване на всичко в кошчето завинаги, на всички устройства? Елементи: {0} ({1}). Това не може да бъде отменено.",
  "StorageEmptied": "Кошчето е изпразнено: {0} освободено.",
  "StorageEmptyFailed": "Windows не можа да изпразни кошчето.",
- "StorageRemoved": "Премахнати: {0} ({1})."
+ "StorageRemoved": "Премахнати: {0} ({1}).",
+ "PlayerPickerButton": "Плейър и таймер за заспиване",
+ "PlayerPickerTitle": "Играч",
+ "PlayerPickerAuto": "Автоматичен",
+ "SleepTimerTitle": "Таймер за заспиване",
+ "SleepTimerOff": "Изкл",
+ "SleepTimerMinutes": "{0} мин",
+ "SleepTimerPausesAt": "Пауза в {0}",
+ "SleepTimerCancel": "Отменете таймера за заспиване"
 }

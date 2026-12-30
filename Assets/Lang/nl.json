@@ -2579,5 +2579,13 @@
  "StorageEmptyAsk": "Alles uit de Prullenbak voorgoed verwijderen, op alle schijven? Items: {0} ({1}). Dit kan niet ongedaan worden gemaakt.",
  "StorageEmptied": "Prullenbak geleegd: {0} vrijgegeven.",
  "StorageEmptyFailed": "Windows kon de Prullenbak niet legen.",
- "StorageRemoved": "Verwijderd: {0} ({1})."
+ "StorageRemoved": "Verwijderd: {0} ({1}).",
+ "PlayerPickerButton": "Speler en slaaptimer",
+ "PlayerPickerTitle": "Speler",
+ "PlayerPickerAuto": "Automatisch",
+ "SleepTimerTitle": "Slaaptimer",
+ "SleepTimerOff": "Uit",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Pauzeert bij {0}",
+ "SleepTimerCancel": "Annuleer de slaaptimer"
 }

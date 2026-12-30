@@ -2566,5 +2566,13 @@
  "StorageEmptyAsk": "모든 드라이브에서 휴지통에 있는 모든 항목을 영구적으로 삭제하시겠습니까? 항목: {0} ({1}). 이 작업은 취소할 수 없습니다.",
  "StorageEmptied": "휴지통 비움: {0} 비워졌습니다.",
  "StorageEmptyFailed": "Windows에서 휴지통을 비울 수 없습니다.",
- "StorageRemoved": "제거됨: {0} ({1})."
+ "StorageRemoved": "제거됨: {0} ({1}).",
+ "PlayerPickerButton": "플레이어 및 취침 타이머",
+ "PlayerPickerTitle": "플레이어",
+ "PlayerPickerAuto": "자동",
+ "SleepTimerTitle": "취침 타이머",
+ "SleepTimerOff": "끄기",
+ "SleepTimerMinutes": "{0}분",
+ "SleepTimerPausesAt": "{0}에서 일시 정지",
+ "SleepTimerCancel": "취침 타이머 취소"
 }

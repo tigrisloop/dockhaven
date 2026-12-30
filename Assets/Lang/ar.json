@@ -2575,5 +2575,13 @@
   "StorageEmptyAsk": "هل تريد حذف كل ما في سلة المحذوفات نهائيًا من جميع محركات الأقراص؟ العناصر: {0} ({1}). لا يمكن التراجع عن ذلك.",
   "StorageEmptied": "أُفرغت سلة المحذوفات: تحررت مساحة {0}.",
   "StorageEmptyFailed": "تعذّر على Windows إفراغ سلة المحذوفات.",
-  "StorageRemoved": "أُزيل: {0} ({1})."
+  "StorageRemoved": "أُزيل: {0} ({1}).",
+  "PlayerPickerButton": "المشغّل ومؤقت النوم",
+  "PlayerPickerTitle": "المشغّل",
+  "PlayerPickerAuto": "تلقائي",
+  "SleepTimerTitle": "مؤقت النوم",
+  "SleepTimerOff": "إيقاف",
+  "SleepTimerMinutes": "{0} د",
+  "SleepTimerPausesAt": "الإيقاف المؤقت عند {0}",
+  "SleepTimerCancel": "إلغاء مؤقت النوم"
 }

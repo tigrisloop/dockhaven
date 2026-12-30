@@ -2580,5 +2580,13 @@
  "StorageEmptyAsk": "Eliminare definitivamente tutto nel Cestino, su tutte le unità? Elementi: {0} ({1}). Questa operazione non può essere annullata.",
  "StorageEmptied": "Cestino svuotato: {0} liberato.",
  "StorageEmptyFailed": "Windows non è riuscito a svuotare il Cestino.",
- "StorageRemoved": "Rimosso: {0} ({1})."
+ "StorageRemoved": "Rimosso: {0} ({1}).",
+ "PlayerPickerButton": "Lettore e timer di spegnimento",
+ "PlayerPickerTitle": "Giocatore",
+ "PlayerPickerAuto": "Automatico",
+ "SleepTimerTitle": "Temporizzatore di sonno",
+ "SleepTimerOff": "Spento",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Pausa a {0}",
+ "SleepTimerCancel": "Annulla il timer di spegnimento"
 }

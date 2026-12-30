@@ -2581,5 +2581,13 @@
  "StorageEmptyAsk": "¿Eliminar todo lo que hay en la Papelera de reciclaje para siempre, en todas las unidades? Elementos: {0} ({1}). Esto no se puede deshacer.",
  "StorageEmptied": "Papelera de reciclaje vaciada: {0} liberada.",
  "StorageEmptyFailed": "Windows no pudo vaciar la Papelera de reciclaje.",
- "StorageRemoved": "Eliminado: {0} ({1})."
+ "StorageRemoved": "Eliminado: {0} ({1}).",
+ "PlayerPickerButton": "Reproductor y temporizador de apagado",
+ "PlayerPickerTitle": "Jugador",
+ "PlayerPickerAuto": "Automático",
+ "SleepTimerTitle": "Temporizador de sueño",
+ "SleepTimerOff": "Apagado",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Se detiene en {0}",
+ "SleepTimerCancel": "Cancelar el temporizador de apagado"
 }

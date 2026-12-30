@@ -2610,5 +2610,13 @@
  "StorageEmptyAsk": "Назавжди видалити все з кошика на всіх дисках? Пункти: {0} ({1}). Це неможливо скасувати.",
  "StorageEmptied": "Кошик очищено: {0} звільнено.",
  "StorageEmptyFailed": "Windows не вдалося очистити кошик.",
- "StorageRemoved": "Видалено: {0} ({1})."
+ "StorageRemoved": "Видалено: {0} ({1}).",
+ "PlayerPickerButton": "Плеєр і таймер сну",
+ "PlayerPickerTitle": "гравець",
+ "PlayerPickerAuto": "Автоматичний",
+ "SleepTimerTitle": "Таймер сну",
+ "SleepTimerOff": "Вимкнено",
+ "SleepTimerMinutes": "{0} хв",
+ "SleepTimerPausesAt": "Пауза на {0}",
+ "SleepTimerCancel": "Скасувати таймер сну"
 }

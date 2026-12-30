@@ -2566,5 +2566,13 @@
  "StorageEmptyAsk": "すべてのドライブのごみ箱内のすべてを完全に削除しますか?アイテム: {0} ({1})。これを元に戻すことはできません。",
  "StorageEmptied": "ごみ箱を空にしました: {0} が解放されました。",
  "StorageEmptyFailed": "Windows がごみ箱を空にできませんでした。",
- "StorageRemoved": "削除されました: {0} ({1})。"
+ "StorageRemoved": "削除されました: {0} ({1})。",
+ "PlayerPickerButton": "プレーヤーとスリープタイマー",
+ "PlayerPickerTitle": "プレーヤー",
+ "PlayerPickerAuto": "自動",
+ "SleepTimerTitle": "スリープタイマー",
+ "SleepTimerOff": "オフ",
+ "SleepTimerMinutes": "{0}分",
+ "SleepTimerPausesAt": "{0} で一時停止します",
+ "SleepTimerCancel": "スリープタイマーをキャンセルする"
 }

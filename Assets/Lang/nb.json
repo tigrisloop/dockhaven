@@ -2580,5 +2580,13 @@
  "StorageEmptyAsk": "Slette alt i papirkurven for godt, på alle stasjoner? Elementer: {0} ({1}). Dette kan ikke angres.",
  "StorageEmptied": "Papirkurv tømt: {0} frigjort.",
  "StorageEmptyFailed": "Windows kunne ikke tømme papirkurven.",
- "StorageRemoved": "Fjernet: {0} ({1})."
+ "StorageRemoved": "Fjernet: {0} ({1}).",
+ "PlayerPickerButton": "Spiller og søvntimer",
+ "PlayerPickerTitle": "Spiller",
+ "PlayerPickerAuto": "Automatisk",
+ "SleepTimerTitle": "Sleep timer",
+ "SleepTimerOff": "Av",
+ "SleepTimerMinutes": "{0} min",
+ "SleepTimerPausesAt": "Pauser ved {0}",
+ "SleepTimerCancel": "Avbryt sleep timer"
 }

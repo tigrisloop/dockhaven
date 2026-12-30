@@ -2592,5 +2592,13 @@
  "StorageEmptyAsk": "למחוק הכל בסל המיחזור לתמיד, בכל הכוננים? פריטים: {0} ({1}). לא ניתן לבטל זאת.",
  "StorageEmptied": "סל המיחזור התרוקן: {0} שוחרר.",
  "StorageEmptyFailed": "Windows לא הצליח לרוקן את סל המיחזור.",
- "StorageRemoved": "הוסר: {0} ({1})."
+ "StorageRemoved": "הוסר: {0} ({1}).",
+ "PlayerPickerButton": "נגן וטיימר שינה",
+ "PlayerPickerTitle": "שחקן",
+ "PlayerPickerAuto": "אוטומטי",
+ "SleepTimerTitle": "טיימר שינה",
+ "SleepTimerOff": "כבוי",
+ "SleepTimerMinutes": "{0} דקות",
+ "SleepTimerPausesAt": "מושהה ב-{0}",
+ "SleepTimerCancel": "בטל טיימר שינה"
 }
