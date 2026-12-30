@@ -35,6 +35,7 @@
 - App updates: update all of them with progress, stop after the current one, see an app's terms before accepting, and an optional weekly check that only tells you.
 - Storage window: the largest folders, old downloads, temp files and the Recycle Bin, with deletes to the bin only for what you tick.
 - Pick which player the island and media keys control, and set a sleep timer that fades out and pauses.
+- Live Activities: the island shows music, file transfers, and, if you switch them on, downloads and Claude Code activity.
 
 ### Changed
 - The rounded screen corners are drawn by a small native part written in Rust, in place of four full windows per display.

@@ -2587,5 +2587,14 @@
  "SleepTimerOff": "Uit",
  "SleepTimerMinutes": "{0} min",
  "SleepTimerPausesAt": "Pauzeert bij {0}",
- "SleepTimerCancel": "Annuleer de slaaptimer"
+ "SleepTimerCancel": "Annuleer de slaaptimer",
+ "LiveActivitiesClaudeSetting": "Claude Code-activiteit op het eiland",
+ "LiveActivitiesClaudeSettingHelp": "Terwijl Claude Code werkt, toont een kaart het project en de huidige stap. Alleen de sessielogboeken op deze pc worden gelezen.",
+ "LiveActivitiesDownloadsSetting": "Downloaden op het eiland",
+ "LiveActivitiesDownloadsSettingHelp": "Toont de naam en de grootte tot nu toe van een onvoltooid bestand dat groeit in de map Downloads. De volledige maat is niet bekend.",
+ "LiveActivitiesFewer": "Laat minder zien",
+ "LiveActivitiesClaude": "Claude-code · {0}",
+ "LiveActivitiesDownload": "Downloaden {0}",
+ "LiveActivitiesCopying": "Kopiëren naar {0}",
+ "LiveActivitiesMoving": "Verplaatsen naar {0}"
 }

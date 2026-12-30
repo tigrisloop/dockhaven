@@ -2575,5 +2575,14 @@
  "SleepTimerOff": "Mati",
  "SleepTimerMinutes": "{0} mnt",
  "SleepTimerPausesAt": "Jeda di {0}",
- "SleepTimerCancel": "Batalkan pengatur waktu tidur"
+ "SleepTimerCancel": "Batalkan pengatur waktu tidur",
+ "LiveActivitiesClaudeSetting": "Aktivitas Claude Code di pulau itu",
+ "LiveActivitiesClaudeSettingHelp": "Saat Claude Code sedang bekerja, sebuah kartu menunjukkan proyek dan langkah saat ini. Hanya log sesi pada PC ini yang dibaca.",
+ "LiveActivitiesDownloadsSetting": "Unduhan di pulau itu",
+ "LiveActivitiesDownloadsSettingHelp": "Menampilkan nama dan ukuran file yang belum selesai sejauh ini dan terus bertambah di folder Unduhan. Ukuran penuhnya tidak diketahui.",
+ "LiveActivitiesFewer": "Tampilkan lebih sedikit",
+ "LiveActivitiesClaude": "Kode Claude · {0}",
+ "LiveActivitiesDownload": "Mengunduh {0}",
+ "LiveActivitiesCopying": "Menyalin ke {0}",
+ "LiveActivitiesMoving": "Pindah ke {0}"
 }

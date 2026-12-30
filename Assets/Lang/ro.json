@@ -2603,5 +2603,14 @@
  "SleepTimerOff": "Oprit",
  "SleepTimerMinutes": "{0} min",
  "SleepTimerPausesAt": "Se întrerupe la {0}",
- "SleepTimerCancel": "Anulează cronometrul de repaus"
+ "SleepTimerCancel": "Anulează cronometrul de repaus",
+ "LiveActivitiesClaudeSetting": "Activitatea Claude Code în insulă",
+ "LiveActivitiesClaudeSettingHelp": "În timp ce Claude Code funcționează, un card arată proiectul și pasul curent. Sunt citite doar jurnalele de sesiune de pe acest computer.",
+ "LiveActivitiesDownloadsSetting": "Descărcări pe insulă",
+ "LiveActivitiesDownloadsSettingHelp": "Afișează numele și dimensiunea până acum a unui fișier neterminat care crește în dosarul Descărcări. Dimensiunea completă nu este cunoscută.",
+ "LiveActivitiesFewer": "Arată mai puține",
+ "LiveActivitiesClaude": "Cod Claude · {0}",
+ "LiveActivitiesDownload": "Se descarcă {0}",
+ "LiveActivitiesCopying": "Se copiează în {0}",
+ "LiveActivitiesMoving": "Se mută la {0}"
 }

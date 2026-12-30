@@ -2589,5 +2589,14 @@
  "SleepTimerOff": "خاموش",
  "SleepTimerMinutes": "{0} دقیقه",
  "SleepTimerPausesAt": "مکث در {0}",
- "SleepTimerCancel": "لغو تایمر خواب"
+ "SleepTimerCancel": "لغو تایمر خواب",
+ "LiveActivitiesClaudeSetting": "فعالیت کلود کد در جزیره",
+ "LiveActivitiesClaudeSettingHelp": "در حالی که کلود کد کار می کند، یک کارت پروژه و مرحله فعلی را نشان می دهد. فقط گزارش جلسه در این رایانه خوانده می شود.",
+ "LiveActivitiesDownloadsSetting": "دانلود در جزیره",
+ "LiveActivitiesDownloadsSettingHelp": "نام و اندازه یک فایل ناتمام را که در پوشه دانلودها در حال رشد است را نشان می دهد. اندازه کامل مشخص نیست.",
+ "LiveActivitiesFewer": "کمتر نمایش داده شود",
+ "LiveActivitiesClaude": "کد کلود · {0}",
+ "LiveActivitiesDownload": "در حال دانلود {0}",
+ "LiveActivitiesCopying": "در حال کپی کردن در {0}",
+ "LiveActivitiesMoving": "انتقال به {0}"
 }

@@ -2588,5 +2588,14 @@
  "SleepTimerOff": "Fra",
  "SleepTimerMinutes": "{0} min",
  "SleepTimerPausesAt": "Pause ved {0}",
- "SleepTimerCancel": "Annuller sleep-timeren"
+ "SleepTimerCancel": "Annuller sleep-timeren",
+ "LiveActivitiesClaudeSetting": "Claude Code aktivitet på øen",
+ "LiveActivitiesClaudeSettingHelp": "Mens Claude Code arbejder, viser et kort projektet og det aktuelle trin. Kun sessionsloggene på denne pc læses.",
+ "LiveActivitiesDownloadsSetting": "Downloads på øen",
+ "LiveActivitiesDownloadsSettingHelp": "Viser navnet og størrelsen indtil videre på en ufærdig fil, der vokser i mappen Downloads. Den fulde størrelse kendes ikke.",
+ "LiveActivitiesFewer": "Vis færre",
+ "LiveActivitiesClaude": "Claude Code · {0}",
+ "LiveActivitiesDownload": "Downloader {0}",
+ "LiveActivitiesCopying": "Kopierer til {0}",
+ "LiveActivitiesMoving": "Flytter til {0}"
 }

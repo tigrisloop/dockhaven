@@ -43,13 +43,12 @@ public partial class SettingsWindow
 
         var on = Switch("IslandSetting", value => SaveFeature(s => s with { Island = value }));
         Help(UiText.Get("IslandSettingHelp"));
-        // The keyboard way in starts with the dock keyboard's shortcut, which the user can change or give away.
-        var keys = Help("");
-
         var claude = Switch("LiveActivitiesClaudeSetting", value => Save(s => s with { ClaudeCode = value }));
         Help(UiText.Get("LiveActivitiesClaudeSettingHelp"));
         var downloads = Switch("LiveActivitiesDownloadsSetting", value => Save(s => s with { Downloads = value }));
         Help(UiText.Get("LiveActivitiesDownloadsSettingHelp"));
+        // Last on the page: the keyboard way in, which starts with a shortcut the user can change or give away.
+        var keys = Help("");
 
         void Show()
         {

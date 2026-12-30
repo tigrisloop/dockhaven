@@ -2618,5 +2618,14 @@
  "SleepTimerOff": "Вимкнено",
  "SleepTimerMinutes": "{0} хв",
  "SleepTimerPausesAt": "Пауза на {0}",
- "SleepTimerCancel": "Скасувати таймер сну"
+ "SleepTimerCancel": "Скасувати таймер сну",
+ "LiveActivitiesClaudeSetting": "Діяльність Клода Коду на о",
+ "LiveActivitiesClaudeSettingHelp": "Поки Claude Code працює, картка показує проект і поточний крок. Читаються лише журнали сеансів на цьому ПК.",
+ "LiveActivitiesDownloadsSetting": "Завантаження на острові",
+ "LiveActivitiesDownloadsSettingHelp": "Показує назву та розмір незавершеного файлу, який збільшується в папці завантажень. Повний розмір невідомий.",
+ "LiveActivitiesFewer": "Показувати менше",
+ "LiveActivitiesClaude": "Клод Код · {0}",
+ "LiveActivitiesDownload": "Завантаження {0}",
+ "LiveActivitiesCopying": "Копіювання в {0}",
+ "LiveActivitiesMoving": "Переїзд до {0}"
 }

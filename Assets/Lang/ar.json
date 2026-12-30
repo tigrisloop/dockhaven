@@ -2583,5 +2583,14 @@
   "SleepTimerOff": "إيقاف",
   "SleepTimerMinutes": "{0} د",
   "SleepTimerPausesAt": "الإيقاف المؤقت عند {0}",
-  "SleepTimerCancel": "إلغاء مؤقت النوم"
+  "SleepTimerCancel": "إلغاء مؤقت النوم",
+  "LiveActivitiesClaudeSetting": "نشاط Claude Code في الجزيرة",
+  "LiveActivitiesClaudeSettingHelp": "أثناء عمل Claude Code تعرض بطاقة اسم المشروع والخطوة الحالية. تُقرأ سجلات الجلسات على هذا الكمبيوتر فقط.",
+  "LiveActivitiesDownloadsSetting": "التنزيلات في الجزيرة",
+  "LiveActivitiesDownloadsSettingHelp": "يعرض اسم ملف غير مكتمل يزداد حجمه في مجلد التنزيلات وحجمه حتى الآن. الحجم الكامل غير معروف.",
+  "LiveActivitiesFewer": "عرض أقل",
+  "LiveActivitiesClaude": "Claude Code · {0}",
+  "LiveActivitiesDownload": "جارٍ تنزيل {0}",
+  "LiveActivitiesCopying": "جارٍ النسخ إلى {0}",
+  "LiveActivitiesMoving": "جارٍ النقل إلى {0}"
 }

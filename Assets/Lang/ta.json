@@ -2588,5 +2588,14 @@
  "SleepTimerOff": "ஆஃப்",
  "SleepTimerMinutes": "{0} நிமிடம்",
  "SleepTimerPausesAt": "{0} இல் இடைநிறுத்தப்படுகிறது",
- "SleepTimerCancel": "ஸ்லீப் டைமரை ரத்துசெய்"
+ "SleepTimerCancel": "ஸ்லீப் டைமரை ரத்துசெய்",
+ "LiveActivitiesClaudeSetting": "தீவில் கிளாட் கோட் செயல்பாடு",
+ "LiveActivitiesClaudeSettingHelp": "கிளாட் கோட் வேலை செய்யும் போது, ஒரு அட்டை திட்டம் மற்றும் தற்போதைய படியைக் காட்டுகிறது. இந்த கணினியில் அமர்வு பதிவுகள் மட்டுமே படிக்கப்படுகின்றன.",
+ "LiveActivitiesDownloadsSetting": "தீவில் பதிவிறக்கங்கள்",
+ "LiveActivitiesDownloadsSettingHelp": "பதிவிறக்கங்கள் கோப்புறையில் வளர்ந்து வரும் முடிக்கப்படாத கோப்பின் பெயர் மற்றும் அளவைக் காட்டுகிறது. முழு அளவு தெரியவில்லை.",
+ "LiveActivitiesFewer": "குறைவாகக் காட்டு",
+ "LiveActivitiesClaude": "கிளாட் குறியீடு · {0}",
+ "LiveActivitiesDownload": "பதிவிறக்குகிறது {0}",
+ "LiveActivitiesCopying": "{0}க்கு நகலெடுக்கிறது",
+ "LiveActivitiesMoving": "{0}க்கு நகர்கிறது"
 }

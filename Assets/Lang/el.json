@@ -2588,5 +2588,14 @@
  "SleepTimerOff": "Απενεργοποίηση",
  "SleepTimerMinutes": "{0} λεπ",
  "SleepTimerPausesAt": "Παύση στις {0}",
- "SleepTimerCancel": "Ακύρωση χρονοδιακόπτη ύπνου"
+ "SleepTimerCancel": "Ακύρωση χρονοδιακόπτη ύπνου",
+ "LiveActivitiesClaudeSetting": "Δραστηριότητα Claude Code στο νησί",
+ "LiveActivitiesClaudeSettingHelp": "Ενώ ο Claude Code λειτουργεί, μια κάρτα δείχνει το έργο και το τρέχον βήμα. Διαβάζονται μόνο τα αρχεία καταγραφής περιόδου λειτουργίας σε αυτόν τον υπολογιστή.",
+ "LiveActivitiesDownloadsSetting": "Λήψεις στο νησί",
+ "LiveActivitiesDownloadsSettingHelp": "Εμφανίζει το όνομα και το μέχρι στιγμής μέγεθος ενός ημιτελούς αρχείου που αυξάνεται στο φάκελο \"Λήψεις\". Το πλήρες μέγεθος δεν είναι γνωστό.",
+ "LiveActivitiesFewer": "Εμφάνιση λιγότερων",
+ "LiveActivitiesClaude": "Κωδικός Claude · {0}",
+ "LiveActivitiesDownload": "Λήψη {0}",
+ "LiveActivitiesCopying": "Αντιγραφή στο {0}",
+ "LiveActivitiesMoving": "Μετακίνηση στο {0}"
 }

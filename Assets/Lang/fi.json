@@ -2588,5 +2588,14 @@
  "SleepTimerOff": "Pois päältä",
  "SleepTimerMinutes": "{0} min",
  "SleepTimerPausesAt": "Taukoja klo {0}",
- "SleepTimerCancel": "Peru uniajastin"
+ "SleepTimerCancel": "Peru uniajastin",
+ "LiveActivitiesClaudeSetting": "Claude Coden toimintaa saarella",
+ "LiveActivitiesClaudeSettingHelp": "Kun Claude Code toimii, kortti näyttää projektin ja nykyisen vaiheen. Vain tämän tietokoneen istuntolokit luetaan.",
+ "LiveActivitiesDownloadsSetting": "Lataukset saarella",
+ "LiveActivitiesDownloadsSettingHelp": "Näyttää Lataukset-kansiossa kasvavan keskeneräisen tiedoston nimen ja koon tähän mennessä. Täysi koko ei ole tiedossa.",
+ "LiveActivitiesFewer": "Näytä vähemmän",
+ "LiveActivitiesClaude": "Claude Code · {0}",
+ "LiveActivitiesDownload": "Ladataan {0}",
+ "LiveActivitiesCopying": "Kopioidaan kohteeseen {0}",
+ "LiveActivitiesMoving": "Siirretään paikkaan {0}"
 }

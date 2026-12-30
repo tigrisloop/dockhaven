@@ -2600,5 +2600,14 @@
  "SleepTimerOff": "כבוי",
  "SleepTimerMinutes": "{0} דקות",
  "SleepTimerPausesAt": "מושהה ב-{0}",
- "SleepTimerCancel": "בטל טיימר שינה"
+ "SleepTimerCancel": "בטל טיימר שינה",
+ "LiveActivitiesClaudeSetting": "פעילות קלוד קוד באי",
+ "LiveActivitiesClaudeSettingHelp": "בעוד קלוד קוד עובד, כרטיס מציג את הפרויקט ואת השלב הנוכחי. רק יומני הפגישה במחשב זה נקראים.",
+ "LiveActivitiesDownloadsSetting": "הורדות באי",
+ "LiveActivitiesDownloadsSettingHelp": "מציג את השם והגודל עד כה של קובץ לא גמור שגדל בתיקיית ההורדות. הגודל המלא אינו ידוע.",
+ "LiveActivitiesFewer": "הצג פחות",
+ "LiveActivitiesClaude": "קוד קלוד · {0}",
+ "LiveActivitiesDownload": "מוריד {0}",
+ "LiveActivitiesCopying": "מעתיק אל {0}",
+ "LiveActivitiesMoving": "עובר אל {0}"
 }

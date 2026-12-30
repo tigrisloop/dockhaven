@@ -2588,5 +2588,14 @@
  "SleepTimerOff": "Ki",
  "SleepTimerMinutes": "{0} min",
  "SleepTimerPausesAt": "Szünet: {0}",
- "SleepTimerCancel": "Az elalvás időzítő törlése"
+ "SleepTimerCancel": "Az elalvás időzítő törlése",
+ "LiveActivitiesClaudeSetting": "Claude Code tevékenysége a szigeten",
+ "LiveActivitiesClaudeSettingHelp": "Amíg Claude Code dolgozik, egy kártya mutatja a projektet és az aktuális lépést. Ezen a számítógépen csak a munkamenet-naplók kerülnek beolvasásra.",
+ "LiveActivitiesDownloadsSetting": "Letöltések a szigeten",
+ "LiveActivitiesDownloadsSettingHelp": "Megjeleníti a Letöltések mappában növekvő, befejezetlen fájl nevét és méretét. A teljes mérete nem ismert.",
+ "LiveActivitiesFewer": "Mutass kevesebbet",
+ "LiveActivitiesClaude": "Claude Code · {0}",
+ "LiveActivitiesDownload": "Letöltés {0}",
+ "LiveActivitiesCopying": "Másolás ide: {0}",
+ "LiveActivitiesMoving": "Költözés ide: {0}"
 }

@@ -2589,5 +2589,14 @@
  "SleepTimerOff": "Désactivé",
  "SleepTimerMinutes": "{0} minutes",
  "SleepTimerPausesAt": "Pause à {0}",
- "SleepTimerCancel": "Annuler la minuterie de mise en veille"
+ "SleepTimerCancel": "Annuler la minuterie de mise en veille",
+ "LiveActivitiesClaudeSetting": "Activité Claude Code sur l'île",
+ "LiveActivitiesClaudeSettingHelp": "Pendant que Claude Code travaille, une carte présente le projet et l'étape en cours. Seuls les journaux de session sur ce PC sont lus.",
+ "LiveActivitiesDownloadsSetting": "Téléchargements sur l'île",
+ "LiveActivitiesDownloadsSettingHelp": "Affiche le nom et la taille jusqu'à présent d'un fichier inachevé qui s'agrandit dans le dossier Téléchargements. La taille réelle n'est pas connue.",
+ "LiveActivitiesFewer": "Afficher moins",
+ "LiveActivitiesClaude": "Claude Code · {0}",
+ "LiveActivitiesDownload": "Téléchargement de {0}",
+ "LiveActivitiesCopying": "Copie vers {0}",
+ "LiveActivitiesMoving": "Déplacement vers {0}"
 }

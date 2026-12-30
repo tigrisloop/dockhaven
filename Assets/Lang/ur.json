@@ -2589,5 +2589,14 @@
  "SleepTimerOff": "آف",
  "SleepTimerMinutes": "{0} منٹ",
  "SleepTimerPausesAt": "{0} پر وقفہ",
- "SleepTimerCancel": "نیند کا ٹائمر منسوخ کریں۔"
+ "SleepTimerCancel": "نیند کا ٹائمر منسوخ کریں۔",
+ "LiveActivitiesClaudeSetting": "جزیرے میں کلاڈ کوڈ کی سرگرمی",
+ "LiveActivitiesClaudeSettingHelp": "جب کلاڈ کوڈ کام کر رہا ہے، ایک کارڈ پروجیکٹ اور موجودہ مرحلہ دکھاتا ہے۔ اس PC پر صرف سیشن لاگ پڑھے جاتے ہیں۔",
+ "LiveActivitiesDownloadsSetting": "جزیرے میں ڈاؤن لوڈز",
+ "LiveActivitiesDownloadsSettingHelp": "ایک نامکمل فائل کا نام اور سائز دکھاتا ہے جو ڈاؤن لوڈز فولڈر میں بڑھ رہی ہے۔ مکمل سائز معلوم نہیں ہے۔",
+ "LiveActivitiesFewer": "کم دکھائیں۔",
+ "LiveActivitiesClaude": "کلاڈ کوڈ · {0}",
+ "LiveActivitiesDownload": "ڈاؤن لوڈ ہو رہا ہے {0}",
+ "LiveActivitiesCopying": "{0} میں کاپی کرنا",
+ "LiveActivitiesMoving": "منتقل ہو رہا ہے {0}"
 }

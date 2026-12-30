@@ -2618,5 +2618,14 @@
  "SleepTimerOff": "Wyłączone",
  "SleepTimerMinutes": "{0} min",
  "SleepTimerPausesAt": "Przerwa w {0}",
- "SleepTimerCancel": "Anuluj wyłącznik czasowy"
+ "SleepTimerCancel": "Anuluj wyłącznik czasowy",
+ "LiveActivitiesClaudeSetting": "Działalność Claude Code na wyspie",
+ "LiveActivitiesClaudeSettingHelp": "Kiedy Claude Code pracuje, karta pokazuje projekt i bieżący krok. Odczytywane są tylko dzienniki sesji na tym komputerze.",
+ "LiveActivitiesDownloadsSetting": "Pliki do pobrania na wyspie",
+ "LiveActivitiesDownloadsSettingHelp": "Pokazuje nazwę i dotychczasowy rozmiar niedokończonego pliku, który rośnie w folderze Pobrane. Pełny rozmiar nie jest znany.",
+ "LiveActivitiesFewer": "Pokaż mniej",
+ "LiveActivitiesClaude": "Claude Code · {0}",
+ "LiveActivitiesDownload": "Pobieranie {0}",
+ "LiveActivitiesCopying": "Kopiowanie do {0}",
+ "LiveActivitiesMoving": "Przeprowadzka do {0}"
 }

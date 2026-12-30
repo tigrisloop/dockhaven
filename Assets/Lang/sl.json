@@ -2617,5 +2617,14 @@
  "SleepTimerOff": "Izključeno",
  "SleepTimerMinutes": "{0} min",
  "SleepTimerPausesAt": "Zaustavi se pri {0}",
- "SleepTimerCancel": "Prekliči izklopni časovnik"
+ "SleepTimerCancel": "Prekliči izklopni časovnik",
+ "LiveActivitiesClaudeSetting": "Claude Code dejavnost na otoku",
+ "LiveActivitiesClaudeSettingHelp": "Medtem ko Claude Code dela, kartica prikazuje projekt in trenutni korak. Berejo se samo dnevniki sej na tem računalniku.",
+ "LiveActivitiesDownloadsSetting": "Prenosi na otoku",
+ "LiveActivitiesDownloadsSettingHelp": "Prikazuje ime in velikost nedokončane datoteke, ki raste v mapi Prenosi. Polna velikost ni znana.",
+ "LiveActivitiesFewer": "Pokaži manj",
+ "LiveActivitiesClaude": "Claude Code · {0}",
+ "LiveActivitiesDownload": "Prenašanje {0}",
+ "LiveActivitiesCopying": "Kopiranje v {0}",
+ "LiveActivitiesMoving": "Premikanje v {0}"
 }

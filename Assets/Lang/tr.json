@@ -2583,5 +2583,14 @@
   "SleepTimerOff": "Kapalı",
   "SleepTimerMinutes": "{0} dk",
   "SleepTimerPausesAt": "Duraklatma saati: {0}",
-  "SleepTimerCancel": "Uyku zamanlayıcısını iptal et"
+  "SleepTimerCancel": "Uyku zamanlayıcısını iptal et",
+  "LiveActivitiesClaudeSetting": "Adada Claude Code etkinliği",
+  "LiveActivitiesClaudeSettingHelp": "Claude Code çalışırken proje adı ve o anki adım bir kartta görünür. Yalnızca bu bilgisayardaki oturum kayıtları okunur.",
+  "LiveActivitiesDownloadsSetting": "Adada indirmeler",
+  "LiveActivitiesDownloadsSettingHelp": "İndirilenler klasöründe büyüyen, tamamlanmamış bir dosyanın adı ve o ana kadarki boyutu görünür. Toplam boyut bilinmez.",
+  "LiveActivitiesFewer": "Daha az göster",
+  "LiveActivitiesClaude": "Claude Code · {0}",
+  "LiveActivitiesDownload": "{0} indiriliyor",
+  "LiveActivitiesCopying": "{0} klasörüne kopyalanıyor",
+  "LiveActivitiesMoving": "{0} klasörüne taşınıyor"
 }

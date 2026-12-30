@@ -2575,5 +2575,14 @@
  "SleepTimerOff": "关闭",
  "SleepTimerMinutes": "{0} 分钟",
  "SleepTimerPausesAt": "在 {0} 处暂停",
- "SleepTimerCancel": "取消睡眠定时器"
+ "SleepTimerCancel": "取消睡眠定时器",
+ "LiveActivitiesClaudeSetting": "克劳德·科德在岛上的活动",
+ "LiveActivitiesClaudeSettingHelp": "当 Claude Code 工作时，一张卡片会显示项目和当前步骤。仅读取此 PC 上的会话日志。",
+ "LiveActivitiesDownloadsSetting": "岛上下载",
+ "LiveActivitiesDownloadsSettingHelp": "显示下载文件夹中正在增长的未完成文件的名称和大小。完整尺寸未知。",
+ "LiveActivitiesFewer": "显示较少",
+ "LiveActivitiesClaude": "克劳德·代码·{0}",
+ "LiveActivitiesDownload": "正在下载 {0}",
+ "LiveActivitiesCopying": "复制到 {0}",
+ "LiveActivitiesMoving": "移至 {0}"
 }

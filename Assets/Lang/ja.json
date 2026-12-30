@@ -2574,5 +2574,14 @@
  "SleepTimerOff": "オフ",
  "SleepTimerMinutes": "{0}分",
  "SleepTimerPausesAt": "{0} で一時停止します",
- "SleepTimerCancel": "スリープタイマーをキャンセルする"
+ "SleepTimerCancel": "スリープタイマーをキャンセルする",
+ "LiveActivitiesClaudeSetting": "島でのクロード・コードの活動",
+ "LiveActivitiesClaudeSettingHelp": "Claude Code が動作している間、カードにプロジェクトと現在のステップが表示されます。この PC 上のセッション ログのみが読み取られます。",
+ "LiveActivitiesDownloadsSetting": "島内でのダウンロード",
+ "LiveActivitiesDownloadsSettingHelp": "ダウンロード フォルダー内で増加している未完成のファイルの名前とこれまでのサイズを表示します。フルサイズは不明。",
+ "LiveActivitiesFewer": "表示数を減らす",
+ "LiveActivitiesClaude": "クロード・コード · {0}",
+ "LiveActivitiesDownload": "{0}をダウンロード中",
+ "LiveActivitiesCopying": "{0} にコピーしています",
+ "LiveActivitiesMoving": "{0} に移動します"
 }

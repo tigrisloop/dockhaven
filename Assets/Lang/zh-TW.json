@@ -2574,5 +2574,14 @@
  "SleepTimerOff": "關閉",
  "SleepTimerMinutes": "{0} 分鐘",
  "SleepTimerPausesAt": "在 {0} 處暫停",
- "SleepTimerCancel": "取消睡眠定時器"
+ "SleepTimerCancel": "取消睡眠定時器",
+ "LiveActivitiesClaudeSetting": "克勞德·科德在島上的活動",
+ "LiveActivitiesClaudeSettingHelp": "當 Claude Code 工作時，一張卡片會顯示項目和當前步驟。僅讀取此 PC 上的會話日誌。",
+ "LiveActivitiesDownloadsSetting": "島上下載",
+ "LiveActivitiesDownloadsSettingHelp": "顯示下載資料夾中正在成長的未完成檔案的名稱和大小。完整尺寸未知。",
+ "LiveActivitiesFewer": "顯示較少",
+ "LiveActivitiesClaude": "克勞德·代碼·{0}",
+ "LiveActivitiesDownload": "正在下載 {0}",
+ "LiveActivitiesCopying": "複製到 {0}",
+ "LiveActivitiesMoving": "移至 {0}"
 }

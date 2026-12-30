@@ -2588,5 +2588,14 @@
  "SleepTimerOff": "Tắt",
  "SleepTimerMinutes": "{0} phút",
  "SleepTimerPausesAt": "Tạm dừng tại {0}",
- "SleepTimerCancel": "Hủy hẹn giờ ngủ"
+ "SleepTimerCancel": "Hủy hẹn giờ ngủ",
+ "LiveActivitiesClaudeSetting": "Hoạt động của Mã Claude trên đảo",
+ "LiveActivitiesClaudeSettingHelp": "Trong khi Claude Code đang làm việc, một thẻ hiển thị dự án và bước hiện tại. Chỉ có nhật ký phiên trên PC này được đọc.",
+ "LiveActivitiesDownloadsSetting": "Tải xuống trên đảo",
+ "LiveActivitiesDownloadsSettingHelp": "Hiển thị tên và kích thước của một tệp chưa hoàn thiện đang phát triển trong thư mục Tải xuống. Kích thước đầy đủ không được biết đến.",
+ "LiveActivitiesFewer": "Hiển thị ít hơn",
+ "LiveActivitiesClaude": "Mã Claude · {0}",
+ "LiveActivitiesDownload": "Đang tải xuống {0}",
+ "LiveActivitiesCopying": "Đang sao chép vào {0}",
+ "LiveActivitiesMoving": "Đang chuyển đến {0}"
 }

@@ -2588,5 +2588,14 @@
  "SleepTimerOff": "Spento",
  "SleepTimerMinutes": "{0} min",
  "SleepTimerPausesAt": "Pausa a {0}",
- "SleepTimerCancel": "Annulla il timer di spegnimento"
+ "SleepTimerCancel": "Annulla il timer di spegnimento",
+ "LiveActivitiesClaudeSetting": "Attività di Claude Code nell'isola",
+ "LiveActivitiesClaudeSettingHelp": "Mentre Claude Code sta lavorando, una scheda mostra il progetto e lo step attuale. Vengono letti solo i registri delle sessioni su questo PC.",
+ "LiveActivitiesDownloadsSetting": "Download nell'isola",
+ "LiveActivitiesDownloadsSettingHelp": "Mostra il nome e la dimensione finora di un file incompleto che sta crescendo nella cartella Download. La dimensione intera non è nota.",
+ "LiveActivitiesFewer": "Mostra meno",
+ "LiveActivitiesClaude": "Codice Claude · {0}",
+ "LiveActivitiesDownload": "Download in corso {0}",
+ "LiveActivitiesCopying": "Copia in {0}",
+ "LiveActivitiesMoving": "Trasferimento a {0}"
 }

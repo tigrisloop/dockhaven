@@ -2589,5 +2589,14 @@
  "SleepTimerOff": "Apagado",
  "SleepTimerMinutes": "{0} min",
  "SleepTimerPausesAt": "Se detiene en {0}",
- "SleepTimerCancel": "Cancelar el temporizador de apagado"
+ "SleepTimerCancel": "Cancelar el temporizador de apagado",
+ "LiveActivitiesClaudeSetting": "Actividad del Código Claude en la isla.",
+ "LiveActivitiesClaudeSettingHelp": "Mientras Claude Code está funcionando, una tarjeta muestra el proyecto y el paso actual. Sólo se leen los registros de sesión en esta PC.",
+ "LiveActivitiesDownloadsSetting": "Descargas en la isla",
+ "LiveActivitiesDownloadsSettingHelp": "Muestra el nombre y el tamaño hasta el momento de un archivo sin terminar que está creciendo en la carpeta Descargas. Se desconoce el tamaño completo.",
+ "LiveActivitiesFewer": "Mostrar menos",
+ "LiveActivitiesClaude": "Código Claude · {0}",
+ "LiveActivitiesDownload": "Descargando {0}",
+ "LiveActivitiesCopying": "Copiando a {0}",
+ "LiveActivitiesMoving": "Moviéndose a {0}"
 }

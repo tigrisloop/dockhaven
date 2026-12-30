@@ -2603,5 +2603,14 @@
  "SleepTimerOff": "Išjungta",
  "SleepTimerMinutes": "{0} min",
  "SleepTimerPausesAt": "Pristabdo {0}",
- "SleepTimerCancel": "Atšaukti miego laikmatį"
+ "SleepTimerCancel": "Atšaukti miego laikmatį",
+ "LiveActivitiesClaudeSetting": "Claude Code veikla saloje",
+ "LiveActivitiesClaudeSettingHelp": "Kol Claude Code dirba, kortelė rodo projektą ir dabartinį žingsnį. Skaitomi tik šio kompiuterio seansų žurnalai.",
+ "LiveActivitiesDownloadsSetting": "Atsisiuntimai saloje",
+ "LiveActivitiesDownloadsSettingHelp": "Rodo iki šiol nebaigto failo, kuris auga aplanke Atsisiuntimai, pavadinimą ir dydį. Visas dydis nežinomas.",
+ "LiveActivitiesFewer": "Rodyti mažiau",
+ "LiveActivitiesClaude": "Klodo kodas · {0}",
+ "LiveActivitiesDownload": "Atsisiunčiama {0}",
+ "LiveActivitiesCopying": "Kopijuojama į {0}",
+ "LiveActivitiesMoving": "Perkeliama į {0}"
 }

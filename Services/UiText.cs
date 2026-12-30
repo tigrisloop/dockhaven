@@ -2413,7 +2413,16 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["SleepTimerOff"] = "Off",
             ["SleepTimerMinutes"] = "{0} min",
             ["SleepTimerPausesAt"] = "Pauses at {0}",
-            ["SleepTimerCancel"] = "Cancel sleep timer"
+            ["SleepTimerCancel"] = "Cancel sleep timer",
+            ["LiveActivitiesClaudeSetting"] = "Claude Code activity in the island",
+            ["LiveActivitiesClaudeSettingHelp"] = "While Claude Code is working, a card shows the project and the current step. Only the session logs on this PC are read.",
+            ["LiveActivitiesDownloadsSetting"] = "Downloads in the island",
+            ["LiveActivitiesDownloadsSettingHelp"] = "Shows the name and the size so far of an unfinished file that is growing in the Downloads folder. The full size is not known.",
+            ["LiveActivitiesFewer"] = "Show fewer",
+            ["LiveActivitiesClaude"] = "Claude Code · {0}",
+            ["LiveActivitiesDownload"] = "Downloading {0}",
+            ["LiveActivitiesCopying"] = "Copying to {0}",
+            ["LiveActivitiesMoving"] = "Moving to {0}"
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

@@ -2588,5 +2588,14 @@
  "SleepTimerOff": "বন্ধ",
  "SleepTimerMinutes": "{0} মিনিট",
  "SleepTimerPausesAt": "{0} এ বিরতি দেয়",
- "SleepTimerCancel": "স্লিপ টাইমার বাতিল করুন"
+ "SleepTimerCancel": "স্লিপ টাইমার বাতিল করুন",
+ "LiveActivitiesClaudeSetting": "দ্বীপে ক্লদ কোড কার্যকলাপ",
+ "LiveActivitiesClaudeSettingHelp": "ক্লাউড কোড কাজ করার সময়, একটি কার্ড প্রকল্প এবং বর্তমান পদক্ষেপ দেখায়। এই পিসিতে শুধুমাত্র সেশন লগ পড়া হয়.",
+ "LiveActivitiesDownloadsSetting": "দ্বীপে ডাউনলোড",
+ "LiveActivitiesDownloadsSettingHelp": "ডাউনলোড ফোল্ডারে ক্রমবর্ধমান একটি অসমাপ্ত ফাইলের নাম এবং আকার দেখায়। পুরো আকার জানা নেই।",
+ "LiveActivitiesFewer": "কম দেখান",
+ "LiveActivitiesClaude": "ক্লদ কোড · {0}",
+ "LiveActivitiesDownload": "ডাউনলোড হচ্ছে {0}",
+ "LiveActivitiesCopying": "অনুলিপি করা হচ্ছে {0}",
+ "LiveActivitiesMoving": "{0} এ সরানো হচ্ছে"
 }

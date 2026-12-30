@@ -2589,5 +2589,14 @@
  "SleepTimerOff": "बंद",
  "SleepTimerMinutes": "{0} मि",
  "SleepTimerPausesAt": "{0} पर रुकता है",
- "SleepTimerCancel": "स्लीप टाइमर रद्द करें"
+ "SleepTimerCancel": "स्लीप टाइमर रद्द करें",
+ "LiveActivitiesClaudeSetting": "द्वीप में क्लाउड कोड गतिविधि",
+ "LiveActivitiesClaudeSettingHelp": "जब क्लाउड कोड काम कर रहा होता है, तो एक कार्ड प्रोजेक्ट और वर्तमान चरण दिखाता है। इस पीसी पर केवल सत्र लॉग पढ़े जाते हैं।",
+ "LiveActivitiesDownloadsSetting": "द्वीप में डाउनलोड",
+ "LiveActivitiesDownloadsSettingHelp": "डाउनलोड फ़ोल्डर में बढ़ रही अधूरी फ़ाइल का अब तक का नाम और आकार दिखाता है। पूर्ण आकार ज्ञात नहीं है.",
+ "LiveActivitiesFewer": "कम दिखाओ",
+ "LiveActivitiesClaude": "क्लाउड कोड · {0}",
+ "LiveActivitiesDownload": "डाउनलोड हो रहा है {0}",
+ "LiveActivitiesCopying": "{0} पर कॉपी किया जा रहा है",
+ "LiveActivitiesMoving": "{0} पर जा रहा है"
 }

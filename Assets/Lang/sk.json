@@ -2602,5 +2602,14 @@
  "SleepTimerOff": "Vypnuté",
  "SleepTimerMinutes": "{0} min",
  "SleepTimerPausesAt": "Zastaví sa o {0}",
- "SleepTimerCancel": "Zrušiť časovač vypnutia"
+ "SleepTimerCancel": "Zrušiť časovač vypnutia",
+ "LiveActivitiesClaudeSetting": "Aktivita Claude Code na ostrove",
+ "LiveActivitiesClaudeSettingHelp": "Kým Claude Code pracuje, karta zobrazuje projekt a aktuálny krok. Čítajú sa iba protokoly relácií na tomto počítači.",
+ "LiveActivitiesDownloadsSetting": "Sťahovanie na ostrove",
+ "LiveActivitiesDownloadsSettingHelp": "Zobrazuje názov a doterajšiu veľkosť nedokončeného súboru, ktorý rastie v priečinku Downloads. Úplná veľkosť nie je známa.",
+ "LiveActivitiesFewer": "Zobraziť menej",
+ "LiveActivitiesClaude": "Claude Code · {0}",
+ "LiveActivitiesDownload": "Sťahuje sa {0}",
+ "LiveActivitiesCopying": "Kopíruje sa do {0}",
+ "LiveActivitiesMoving": "Presúva sa do {0}"
 }

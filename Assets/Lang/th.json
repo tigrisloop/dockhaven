@@ -2574,5 +2574,14 @@
  "SleepTimerOff": "ปิด",
  "SleepTimerMinutes": "{0} นาที",
  "SleepTimerPausesAt": "หยุดชั่วคราวที่ {0}",
- "SleepTimerCancel": "ยกเลิกตัวตั้งเวลาปิดเครื่อง"
+ "SleepTimerCancel": "ยกเลิกตัวตั้งเวลาปิดเครื่อง",
+ "LiveActivitiesClaudeSetting": "กิจกรรมของคล็อดโค้ดบนเกาะ",
+ "LiveActivitiesClaudeSettingHelp": "ในขณะที่ Claude Code ทำงาน การ์ดจะแสดงโปรเจ็กต์และขั้นตอนปัจจุบัน เฉพาะบันทึกเซสชันบนพีซีเครื่องนี้เท่านั้นที่จะถูกอ่าน",
+ "LiveActivitiesDownloadsSetting": "ดาวน์โหลดในเกาะ",
+ "LiveActivitiesDownloadsSettingHelp": "แสดงชื่อและขนาดจนถึงตอนนี้ของไฟล์ที่ยังสร้างไม่เสร็จซึ่งเพิ่มขึ้นในโฟลเดอร์ดาวน์โหลด ไม่ทราบขนาดเต็มครับ",
+ "LiveActivitiesFewer": "แสดงให้น้อยลง",
+ "LiveActivitiesClaude": "รหัสคลอดด์ · {0}",
+ "LiveActivitiesDownload": "กำลังดาวน์โหลด {0}",
+ "LiveActivitiesCopying": "กำลังคัดลอกไปที่ {0}",
+ "LiveActivitiesMoving": "ย้ายไปที่ {0}"
 }

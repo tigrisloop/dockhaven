@@ -2574,5 +2574,14 @@
  "SleepTimerOff": "Mati",
  "SleepTimerMinutes": "{0} min",
  "SleepTimerPausesAt": "Jeda pada {0}",
- "SleepTimerCancel": "Batalkan pemasa tidur"
+ "SleepTimerCancel": "Batalkan pemasa tidur",
+ "LiveActivitiesClaudeSetting": "Aktiviti Claude Code di pulau itu",
+ "LiveActivitiesClaudeSettingHelp": "Semasa Kod Claude berfungsi, kad menunjukkan projek dan langkah semasa. Hanya log sesi pada PC ini dibaca.",
+ "LiveActivitiesDownloadsSetting": "Muat turun di pulau itu",
+ "LiveActivitiesDownloadsSettingHelp": "Menunjukkan nama dan saiz setakat ini bagi fail yang belum selesai yang sedang berkembang dalam folder Muat Turun. Saiz penuh tidak diketahui.",
+ "LiveActivitiesFewer": "Tunjukkan lebih sedikit",
+ "LiveActivitiesClaude": "Kod Claude · {0}",
+ "LiveActivitiesDownload": "Memuat turun {0}",
+ "LiveActivitiesCopying": "Menyalin ke {0}",
+ "LiveActivitiesMoving": "Bergerak ke {0}"
 }
