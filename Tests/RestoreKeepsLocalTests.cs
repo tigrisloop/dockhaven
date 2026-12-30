@@ -41,7 +41,7 @@ public sealed class RestoreKeepsLocalTests : IDisposable
         Assert.Null(new DockSettingsStore(Path.Combine(pc, "feature-settings.json")).Save(new Models.DockSettings(
             Widgets: Models.WidgetSettings.Default with { Note = "n", Todos = [new("t")], MemoFolder = @"C:\memos" },
             Shortcuts: [new("One", @"C:\tools\one.exe", "--profile 1")],
-            Mcp: new Services.Mcp.McpSettings(), AskAi: new Services.Ai.AskAiSettings(), LrclibAppId: "id")));
+            AskAi: new Services.Ai.AskAiSettings(), LrclibAppId: "id")));
         new Preferences { RamadanDua = "d", RecentApps = [@"C:\a\b.exe"] }.Save(Path.Combine(pc, "settings.json"));
         DesktopWidgets.DeskStore.Save(new() { Items = [new() { Kind = "note", Options = new() { ["text"] = "s" } }] }, Path.Combine(pc, "desktop-widgets.json"));
         DesktopWidgets.DeskShelfStore.Save(new() { Shelves = [new() { Name = "s", Display = @"\\.\DISPLAY1", Places = { [@"\\.\DISPLAY1"] = new(1, 2, 320, 240) },

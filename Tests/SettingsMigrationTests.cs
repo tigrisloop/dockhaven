@@ -118,7 +118,7 @@ public class SettingsMigrationTests
     }
 
     /// <summary>Settings of features that were removed since: an old file may hold them, they are not written back.</summary>
-    private static readonly string[] Removed = ["EnabledPlugins"];
+    private static readonly string[] Removed = ["EnabledPlugins", "Mcp"];
 
     private static JsonNode Read(string path) => JsonNode.Parse(File.ReadAllText(path))!;
 

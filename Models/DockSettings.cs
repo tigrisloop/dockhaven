@@ -176,8 +176,6 @@ public sealed record DockSettings(
     int LowBatteryAlert = 0,
     // Smart Dock Profiles: named sets of the dock's own pins, chosen by hand or by display, Wi-Fi name or time of day. Off by default.
     DockProfileSettings? DockProfiles = null,
-    // The Dockhaven MCP server (lets an AI app such as Claude control the dock, tool by tool). Off by default; every tool is off until switched on.
-    Dockhaven.Services.Mcp.McpSettings? Mcp = null,
     // Ask AI about the window in front (Alt+Shift+A). Off by default; the key is kept apart in a DPAPI file, never here.
     Dockhaven.Services.Ai.AskAiSettings? AskAi = null,
     // Glass style "Lens": the dock edges bend what is behind them (pixel shader). Off by default ("Classic").

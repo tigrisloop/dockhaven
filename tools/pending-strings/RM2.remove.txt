@@ -22,3 +22,17 @@ PluginProblem_Link
 PluginKind
 PluginCopied
 RemovalPluginsHelp
+McpServer
+McpHelp
+McpOn
+McpRead
+McpAction
+McpState_off
+McpState_ask
+McpState_allow
+McpCopyDesktop
+McpCopyCode
+McpAskTitle
+McpAskText
+McpAllow
+McpDeny

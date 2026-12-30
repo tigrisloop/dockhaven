@@ -18,10 +18,8 @@ public class OldSettingsLoadTests
             Assert.Null(error);
             Assert.Equal("Dark", settings.Theme.ToString());
             Assert.Equal(0.8, settings.SurfaceOpacity, 3);
-            Assert.Null(settings.Mcp);
             Assert.Null(settings.AskAi);
             Assert.Null(settings.Mars);
-            Assert.False(Dockhaven.Services.Mcp.McpPermissions.Clean(settings.Mcp).Enabled);
             Assert.False(settings.QuickSearchStrip);
             Assert.Equal(0, settings.LowBatteryAlert);
         }

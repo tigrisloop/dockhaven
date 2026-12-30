@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Dockhaven.Tests;
 
-/// <summary>Features that were removed (the Files app, the Azkar and verse widget, plugins). Settings written before still load.</summary>
+/// <summary>Features that were removed (the Files app, the Azkar and verse widget, plugins, the MCP server). Settings written before still load.</summary>
 public class RemovedFeatureTests
 {
     [Fact]
@@ -19,6 +19,7 @@ public class RemovedFeatureTests
                 {
                   "FolderStacks": { "C:\\Stuff": { "Mode": "files", "Sort": "name" } },
                   "EnabledPlugins": [ { "Id": "hello-links", "Hash": "0123456789abcdef0123456789abcdef" } ],
+                  "Mcp": { "Enabled": true, "Tools": { "pin_app": "allow" } },
                   "Widgets": {
                     "Order": [ "azkar", "clock", "plugins" ], "Hidden": [ "plugins" ], "LayoutRevision": 10,
                     "Profiles": [ { "Name": "Home" }, { "Name": "Work", "Order": [ "plugins", "azkar" ], "Hidden": [ "azkar" ] } ]
@@ -37,9 +38,10 @@ public class RemovedFeatureTests
             Assert.DoesNotContain("plugins", work.VisibleWidgets);
             // "files" meant the Files app; the same saved value now opens File Explorer.
             Assert.Equal(FolderStacks.Explorer, FolderStacks.For(settings.FolderStacks, @"C:\Stuff")!.Mode);
-            // Plugin support is gone: its approvals are not written back.
+            // Plugin support and the MCP server are gone: their settings are not written back.
             Assert.Null(new DockSettingsStore(path).Save(settings));
             Assert.DoesNotContain("EnabledPlugins", File.ReadAllText(path));
+            Assert.DoesNotContain("\"Mcp\"", File.ReadAllText(path));
         }
         finally { File.Delete(path); }
     }

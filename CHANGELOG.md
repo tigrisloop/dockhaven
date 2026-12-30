@@ -67,6 +67,7 @@
 
 ### Removed
 - Plugins: the settings row, their Quick Search entries and the plugin guide. Saved workspaces stay. Plugin files you added are left where they are.
+- The Dockhaven MCP server and its settings row. An AI app still set to run `Dockhaven.exe --mcp` gets nothing: it exits at once.
 
 ## 1.2.0 (2026-12-17)
 

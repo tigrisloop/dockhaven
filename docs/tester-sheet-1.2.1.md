@@ -57,7 +57,7 @@ Do not change Windows settings for these tests except where a step says to.
 23. **Idle cost.** Leave the dock idle and check its CPU and memory (X10).
 24. **Minimize all.** Use Win+M, the taskbar's minimize-all command, and a screenshot tool that minimizes everything (X12). Check the docks with auto-hide and full screen.
 25. **Online calendar.** Connect Google, Outlook or iCloud, and check the refresh over the network, the clock card and the desktop calendar (X19).
-26. **Microphone, phone and MCP.** Record a note and save it at exit and at sign-out. Send a long transfer from a phone over Wi-Fi. Try four MCP clients. End a process in File Explorer, a terminal and a multi-process app (X20).
+26. **Microphone and phone.** Record a note and save it at exit and at sign-out. Send a long transfer from a phone over Wi-Fi. End a process in File Explorer, a terminal and a multi-process app (X20).
 27. **Screenshots.** Check that screenshots and recordings show the rounded corners (F10). Click close buttons and hot corners under a corner.
 28. **Video windows.** Check minimized, elevated and protected video windows, and clicks that pass through to another program (F27).
 29. **Backup restore.** Restore a backup with the dock running. Expected: the dock restarts itself. Check the Restore button, a refused restart, the message after a failed start, and the message when `settings.json` is held by another program (X17, X18).

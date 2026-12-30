@@ -161,13 +161,7 @@ public partial class App : Application
             return;
         }
         if (e.Args is ["--dump-text", var dumpPath]) { UiText.DumpEnglish(dumpPath); Shutdown(); return; } // template for translators
-        // "--mcp": started by an MCP client (Claude Desktop, Claude Code) on stdin/stdout. No window; it only bridges to the running dock.
-        if (e.Args is ["--mcp"])
-        {
-            var code = Task.Run(() => Dockhaven.Services.Mcp.McpTransport.RunBridgeAsync(Console.OpenStandardInput(), Console.OpenStandardOutput())).GetAwaiter().GetResult(); // off the UI thread: its awaits must not need it
-            Environment.Exit(code);
-            return;
-        }
+        if (e.Args is ["--mcp"]) { Environment.Exit(0); return; } // the MCP server was removed; an AI app still set to start it must not start a dock
         _smokeReport = e.Args is ["--check", var output] ? output : null;
         if (!Smoke)
         {
@@ -556,7 +550,6 @@ public partial class App : Application
         _quickLook?.Dispose();
         _lowBattery?.Dispose();
         DockProfiles?.Dispose();
-        _mcp?.Dispose();
         _exiting = true;
         _updateTimer?.Stop();
         SystemEvents.DisplaySettingsChanged -= DisplayChanged;

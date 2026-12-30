@@ -36,10 +36,6 @@ Per-user migration runs the verified Setup at its default install location outsi
 
 GitHub provides both the files and their digests. A publisher with control of a release can supply a matching digest for a modified file. Builds are unsigned until an Authenticode signing command is available during Velopack packaging. See [Code signing](docs/CODE_SIGNING.md).
 
-## MCP server (1.1.9)
-
-Off by default. When on, the running dock listens on a named pipe that only the current Windows user can open (network clients are denied); there is no TCP port. Each tool is off until switched on in Settings; actions can ask first; reading notification text always asks. There is no tool that runs a command or opens a path or web address; tools take ids from lists Dockhaven produced. Messages are capped (16 KB in, 64 KB out). The log keeps tool names only. See `docs/MCP.md` and `docs/THREAT_MODEL_1.1.9.md`.
-
 ## 1.1.9 review
 
-The findings table for 1.1.9 (MCP server, Ask AI, imported settings) is in [docs/security-review-1.1.9.md](docs/security-review-1.1.9.md). Since 1.2.1 Mars replaces Ask AI ([ADR 0006](docs/adr/0006-mars.md)): keys are encrypted (DPAPI), one per host, outside backups; a restored backup never switches on the MCP server or Mars.
+The findings table for 1.1.9 (MCP server, Ask AI, imported settings) is in [docs/security-review-1.1.9.md](docs/security-review-1.1.9.md). Since 1.2.1 Mars replaces Ask AI ([ADR 0006](docs/adr/0006-mars.md)): keys are encrypted (DPAPI), one per host, outside backups; a restored backup never switches Mars on. The MCP server was removed in 1.2.1; `Dockhaven.exe --mcp` now exits at once.
