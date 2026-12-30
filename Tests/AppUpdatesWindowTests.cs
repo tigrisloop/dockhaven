@@ -101,6 +101,42 @@ public sealed class AppUpdatesWindowTests
     });
 
     [Fact]
+    public void WingetsOtherLinesAreShownWithAndWithoutRows() => Run(async (fake, window) =>
+    {
+        fake.Answer = _ => (0, "Failed to update the source: winget");
+        await window.Check();
+        Assert.Contains("Failed to update the source: winget", window.Status);
+        Assert.Contains(UiText.Get("AppUpdatesNone"), window.Status);
+
+        fake.Answer = args => (0, args.Contains("--id") ? "" : Table + "\n1 package(s) have pins.");
+        await window.Check();
+        Assert.Contains("1 package(s) have pins.", window.Status);
+        await window.Install(all: true);
+        Assert.Contains("1 package(s) have pins.", window.Status); // still there under the results
+        Assert.Contains(UiText.Get("AppUpdatesDone"), window.Status);
+    });
+
+    [Fact]
+    public void ClosingOrQuittingDuringABatchIsNotSilent() => Run(async (fake, window) =>
+    {
+        var closed = false;
+        window.Closed += (_, _) => closed = true;
+        var asked = 0;
+        fake.DuringInstall = () =>
+        {
+            window.Close();
+            Assert.Equal(UiText.Get("AppUpdatesCloseWait"), window.Status);
+            Assert.False(AppUpdatesWindow.MayQuit(() => { asked++; return false; }));
+            Assert.True(AppUpdatesWindow.MayQuit(() => true));
+        };
+        await window.Check();
+        await window.Install(all: true);
+        Assert.False(closed);
+        Assert.Equal(2, asked); // once for each of the two apps
+        Assert.True(AppUpdatesWindow.MayQuit(() => throw new InvalidOperationException("nothing runs: nothing to ask")));
+    });
+
+    [Fact]
     public void WhenWingetCannotBeUsedNothingIsStarted() => Run(async (fake, window) =>
     {
         fake.Blocked = "AppUpdatesMissing";

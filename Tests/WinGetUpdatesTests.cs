@@ -62,6 +62,46 @@ public sealed class WinGetUpdatesTests
     }
 
     [Fact]
+    public void ProgressLeftAboveTheFirstHeaderDoesNotMakeItsAppsByNameOnly()
+    {
+        const string output = "\r   - \r\n  ██████▒▒▒▒  50%\r\nName Id Version Available Source\r\n----------\r\nTool Vendor.Tool 1.0 2.0 winget\r\n";
+        Assert.False(Assert.Single(WinGetUpdates.Read(output)).OnlyByName);
+    }
+
+    [Fact]
+    public void ALoneSecondTableIsStillByNameOnly()
+    {
+        // Winget prints no header at all for an empty first table.
+        const string output = """
+            The following packages have an upgrade available, but require explicit targeting for upgrade:
+            Name Id         Version Available Source
+            ----------------------------------------
+            Two  Vendor.Two 3.0     4.0       winget
+            """;
+        Assert.True(Assert.Single(WinGetUpdates.Read(output)).OnlyByName);
+    }
+
+    [Fact]
+    public void AVersionThatStartsWithVIsNotTakenForASource()
+    {
+        const string table = """
+            Name    Id          Version Available
+            -------------------------------------
+            My Tool Vendor.Tool 1.0     v2.0
+            """;
+        Assert.Equal(new WinGetUpdates.Update("My Tool", "Vendor.Tool", "1.0", "v2.0", ""), Assert.Single(WinGetUpdates.Read(table)));
+    }
+
+    [Fact]
+    public void NotesAreWhatIsNeitherATableNorProgress()
+    {
+        const string output = "Failed to update the source: winget\r\n  ██▒▒  50%\r\nName Id Version Available Source\r\n----------\r\n"
+            + "Tool Vendor.Tool 1.0 2.0 winget\r\nCut  Vendor.Cu…  1.0 2.0 winget\r\n1 package(s) have pins.\r\n";
+        Assert.Equal(["Failed to update the source: winget", "Cut  Vendor.Cu…  1.0 2.0 winget", "1 package(s) have pins."],
+            WinGetUpdates.Notes(output));
+    }
+
+    [Fact]
     public void AppsOfTheSecondTableAreOnlyUpdatedByName()
     {
         const string output = """

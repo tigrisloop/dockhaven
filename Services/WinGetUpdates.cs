@@ -22,7 +22,7 @@ internal static partial class WinGetUpdates
     internal const int SourceAgreements = unchecked((int)0x8A150046);
 
     private const string IdText = @"[A-Za-z0-9][A-Za-z0-9._+\-]{0,127}";
-    private const string SourceText = @"[A-Za-z][A-Za-z0-9._\-]*";
+    private const string SourceText = @"(?![vV]\d)[A-Za-z][A-Za-z0-9._\-]*"; // "v2.0" is a version
     /// <summary>A version may be "&lt; 2.0" or "9.9.9 (12345)".</summary>
     private const string Before = @"(?:[<>] )?", After = @"(?: \([^()]*\))?";
 
@@ -40,22 +40,43 @@ internal static partial class WinGetUpdates
     internal static IEnumerable<string> Lines(string output) => Colour().Replace(output, "").Split('\n')
         .Select(line => line.TrimEnd('\r')).Select(line => line[(line.LastIndexOf('\r') + 1)..].Trim());
 
+    private static bool IsRule(string line) => line.Length >= 5 && line.All(c => c == '-');
+
+    /// <summary>Words, as against a blank line, a spinner or a download bar ("... 1024 KB / 3 MB", which has the shape of a row).</summary>
+    private static bool IsText(string line) => line.Any(char.IsLetter) && !line.Contains('█') && !line.Contains('▒');
+
     internal static Update[] Read(string output)
     {
         var found = new List<Update>();
+        var lines = Lines(output).ToArray();
         var tables = 0;
-        foreach (var line in Lines(output))
+        var byName = false;
+        for (var i = 0; i < lines.Length; i++)
         {
-            if (line.Length >= 5 && line.All(c => c == '-')) { tables++; continue; }
-            // A download bar ("... 1024 KB / 3 MB") has the shape of a row too.
-            if (tables == 0 || line.Contains('█') || line.Contains('▒') || Row().Match(line) is not { Success: true } row) continue;
+            if (IsRule(lines[i]))
+            {
+                // WinGet's "require explicit targeting" table: the second one, or, as it prints nothing for an empty first one,
+                // one with a sentence right above its header.
+                byName = ++tables > 1 || i >= 2 && IsText(lines[i - 2]);
+                continue;
+            }
+            if (tables == 0 || !IsText(lines[i]) || Row().Match(lines[i]) is not { Success: true } row) continue;
             var id = row.Groups["id"].Value;
             if (id.Equals("tigrisloop.Dockhaven", StringComparison.OrdinalIgnoreCase)) continue; // Dockhaven updates itself
-            // A second table is WinGet's "require explicit targeting".
             found.Add(new(row.Groups["name"].Value, id, row.Groups["installed"].Value, row.Groups["available"].Value,
-                row.Groups["source"].Value, tables > 1));
+                row.Groups["source"].Value, byName));
         }
         return found.DistinctBy(update => (update.Id, update.Source)).ToArray();
+    }
+
+    /// <summary>What WinGet said beside its tables: a source that failed, pins, a row too cut to read.</summary>
+    internal static string[] Notes(string output)
+    {
+        var lines = Lines(output).ToArray();
+        var first = Array.FindIndex(lines, IsRule);
+        return lines.Where((line, i) => IsText(line)
+            && !(i + 1 < lines.Length && IsRule(lines[i + 1])) // a header
+            && !(first >= 0 && i > first && Row().IsMatch(line))).ToArray();
     }
 
     internal static string[] ListArgs(bool acceptSource) => acceptSource
@@ -120,17 +141,18 @@ internal static partial class WinGetUpdates
 
 /// <summary>
 /// The weekly check. One timer, and only while it is switched on. It compares dates, so a week spent asleep counts, and it waits
-/// while nothing can be seen. <paramref name="check"/> only lists and tells.
+/// while nothing can be seen. <paramref name="check"/> only lists and tells, and says whether it is done for this week.
 /// </summary>
-internal sealed class WinGetWeekly(Func<DateTime?> last, Action<DateTime> stamp, Func<bool> hidden, Func<Task> check, Func<DateTime> now)
+internal sealed class WinGetWeekly(Func<DateTime?> last, Action<DateTime> stamp, Func<bool> hidden, Func<Task<bool>> check, Func<DateTime> now)
 {
+    private static readonly TimeSpan Week = TimeSpan.FromDays(7), Retry = TimeSpan.FromDays(1);
     private DispatcherTimer? _timer;
     private bool _checking;
 
     internal bool Running => _timer is not null;
 
     /// <summary>A week has passed, or there was no check, or the last one lies ahead (the clock was set back).</summary>
-    internal static bool Due(DateTime? last, DateTime now) => last is not { } at || at > now || now - at >= TimeSpan.FromDays(7);
+    internal static bool Due(DateTime? last, DateTime now) => last is not { } at || at > now || now - at >= Week;
 
     internal void Apply(bool on)
     {
@@ -151,11 +173,41 @@ internal sealed class WinGetWeekly(Func<DateTime?> last, Action<DateTime> stamp,
         var at = now();
         if (_checking || hidden() || !Due(last(), at)) return;
         _checking = true;
+        var done = false;
+        try { done = await check(); }
+        finally
+        {
+            stamp(done ? at : at - Week + Retry); // a check that failed is due again in a day
+            _checking = false;
+        }
+    }
+
+    /// <summary>One check: lists, never accepts a term and never installs. True when this week's check is done.</summary>
+    internal static async Task<bool> Look(Func<IReadOnlyList<string>, CancellationToken, Task<(int Code, string Output)>> run,
+        Action<string> tell, Action<string> log)
+    {
         try
         {
-            stamp(at); // before the check: one that fails is not repeated every hour
-            await check();
+            using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+            var (code, output) = await run(WinGetUpdates.ListArgs(acceptSource: false), timeout.Token);
+            if (code == WinGetUpdates.SourceAgreements)
+            {
+                tell(UiText.Get("AppUpdatesTermsWaiting")); // only the person can answer it, in the window
+                return true;
+            }
+            if (code != 0)
+            {
+                log($"Weekly app update check: WinGet ended with 0x{code:X8}");
+                return false;
+            }
+            var count = WinGetUpdates.Read(output).Length;
+            if (count > 0) tell(UiText.Format("AppUpdatesFound", count));
+            return true;
         }
-        finally { _checking = false; }
+        catch (Exception ex) when (ex is OperationCanceledException or Win32Exception or InvalidOperationException or IOException)
+        {
+            log("Weekly app update check: " + ex.Message);
+            return false;
+        }
     }
 }

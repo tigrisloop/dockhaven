@@ -156,6 +156,12 @@ public partial class App
     internal void ExitDock(string why, string askedBy)
     {
         using var busy = UiWatchdog.Doing(UiWork.Exit);
+        if (!AppUpdatesWindow.MayQuit(() => GlassDialog.Confirm(Preferences.AppName, UiText.Get("AppUpdatesExitAsk"),
+                UiText.Get("AppUpdatesExitYes"), UiText.Get("WifiCancel"))))
+        {
+            _restartRequested = false;
+            return;
+        }
         _exiting = true;
         if (_featureDock is { } dock)
         {

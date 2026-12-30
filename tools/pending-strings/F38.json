@@ -133,5 +133,25 @@
     "tr": "Uygulama güncellemelerini aç",
     "en": "Open app updates",
     "ar": "فتح تحديثات التطبيقات"
+  },
+  "AppUpdatesTermsWaiting": {
+    "tr": "Uygulama güncellemeleri’ni açın: WinGet koşulları için yanıtınızı bekliyor.",
+    "en": "Open App updates: WinGet's terms need your answer.",
+    "ar": "افتح تحديثات التطبيقات: شروط WinGet تنتظر ردّك."
+  },
+  "AppUpdatesCloseWait": {
+    "tr": "Güncellemeler sürüyor. Önce “Bu uygulamadan sonra dur”u seçin ya da bitmesini bekleyin.",
+    "en": "Updates are still running. Choose “Stop after this app” first, or wait for them to finish.",
+    "ar": "التحديثات ما زالت جارية. اختر “التوقف بعد هذا التطبيق” أولاً، أو انتظر حتى تنتهي."
+  },
+  "AppUpdatesExitAsk": {
+    "tr": "Uygulama güncellemeleri sürüyor. Şimdi çıkarsanız kalan uygulamalar güncellenmez. Çıkılsın mı?",
+    "en": "App updates are still running. If you exit now, the remaining apps are not updated. Exit anyway?",
+    "ar": "تحديثات التطبيقات ما زالت جارية. إذا خرجت الآن فلن تُحدَّث التطبيقات المتبقية. هل تريد الخروج؟"
+  },
+  "AppUpdatesExitYes": {
+    "tr": "Çık",
+    "en": "Exit",
+    "ar": "خروج"
   }
 }

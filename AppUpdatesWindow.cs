@@ -14,6 +14,10 @@ namespace Dockhaven;
 internal sealed class AppUpdatesWindow : Window
 {
     private static AppUpdatesWindow? _open;
+    private static int _batches;
+
+    /// <summary>May the dock end? While a batch runs, the apps after the current one would be dropped, so <paramref name="ask"/> first.</summary>
+    internal static bool MayQuit(Func<bool> ask) => _batches == 0 || ask();
 
     private readonly Func<IReadOnlyList<string>, CancellationToken, Task<(int Code, string Output)>> _run;
     private readonly Func<string?> _blocked;
@@ -82,7 +86,12 @@ internal sealed class AppUpdatesWindow : Window
         Content = root;
         _list.SizeChanged += (_, _) => { foreach (var box in Boxes) ((TextBlock)box.Content).MaxWidth = TextWidth; };
 
-        Closing += (_, e) => e.Cancel = _installing; // "Stop after this app" is the way out of a running batch
+        Closing += (_, e) =>
+        {
+            if (!_installing) return;
+            e.Cancel = true; // "Stop after this app" is the way out of a running batch
+            Say(UiText.Get("AppUpdatesCloseWait"));
+        };
         Closed += (_, _) => _closed.Cancel();
         PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
     }
@@ -96,6 +105,10 @@ internal sealed class AppUpdatesWindow : Window
         dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
         return dialog.ShowDialog() == true;
     }
+
+    private static string Join(IEnumerable<string> lines) => string.Join(Environment.NewLine, lines.Where(line => line.Length > 0));
+
+    internal string Status => _status.Text;
 
     private void Say(string text)
     {
@@ -163,8 +176,8 @@ internal sealed class AppUpdatesWindow : Window
                 box.Unchecked += (_, _) => SetButtons();
                 _list.Children.Add(box);
             }
-            Say(Boxes.Any() ? "" : code == 0 ? UiText.Get("AppUpdatesNone")
-                : UiText.Get("AppUpdatesListFailed") + Environment.NewLine + string.Join(Environment.NewLine, WinGetUpdates.Lines(output).Where(l => l.Length > 0)));
+            var result = Boxes.Any() ? "" : UiText.Get(code == 0 ? "AppUpdatesNone" : "AppUpdatesListFailed");
+            Say(Join(WinGetUpdates.Notes(output).Prepend(result)));
         }
         catch (OperationCanceledException)
         {
@@ -201,6 +214,7 @@ internal sealed class AppUpdatesWindow : Window
                 UiText.Get("AppUpdatesConfirmYes"))) return;
         var results = new List<string>();
         _installing = true;
+        _batches++;
         _stopAsked = false;
         SetButtons();
         try
@@ -219,10 +233,11 @@ internal sealed class AppUpdatesWindow : Window
         finally
         {
             _installing = false;
+            _batches--;
             SetButtons();
         }
         await Check();
-        Say(string.Join(Environment.NewLine, results));
+        Say(Join(results.Append(Status))); // the results, then what the new list has to say
     }
 
     private async Task<string> Upgrade(WinGetUpdates.Update update)
