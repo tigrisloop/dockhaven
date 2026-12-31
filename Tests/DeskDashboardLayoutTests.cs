@@ -55,6 +55,19 @@ public sealed class DeskDashboardLayoutTests
     }
 
     [Fact]
+    public void AWidgetMovedOutOfTheWayIsNotCoveredByItsOwnNeighbour()
+    {
+        // The second stands where the first is, so it moves; the third, its own neighbour, stands where it moves to.
+        var places = Place(0, [Laptop, Small], At(0, 0), At(-1280, 0), At(-1280 + 180, 0));
+        for (var i = 0; i < places.Count; i++)
+            for (var j = i + 1; j < places.Count; j++)
+            {
+                var both = Rect.Intersect(places[i], places[j]);
+                Assert.True(both.IsEmpty || both.Width * both.Height < 0.01, $"{i} covers {j}");
+            }
+    }
+
+    [Fact]
     public void ManyWidgetsFromElsewhereShrinkUntilTheyFit()
     {
         var items = new[] { Laptop, Small }.SelectMany(screen => Enumerable.Range(0, 12)

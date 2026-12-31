@@ -464,19 +464,20 @@ internal sealed class SoundWidget : DeskWidget
 /// <summary>Quick settings: Wi-Fi, Bluetooth, night light, focus, on-screen keyboard.</summary>
 internal sealed class TogglesWidget : DeskWidget
 {
-    private static RadioControls? _radios;
+    internal static RadioControls? Radios; // one for every view: what it hears from Windows is never given back
+    internal static Task? Ready;
     private DeskButton? _wifi, _bluetooth;
 
     public override FrameworkElement Build()
     {
         _wifi = Toggle("IconWifi", Blue, async () =>
         {
-            if (_radios is not null) await _radios.ToggleWifiAsync();
+            if (Radios is not null) await Radios.ToggleWifiAsync();
             Tick();
         }, Desk.L("Wi-Fi", "Wi-Fi", "الواي فاي"));
         _bluetooth = Toggle("IconBluetooth", Blue, async () =>
         {
-            if (_radios is not null) await _radios.ToggleBluetoothAsync();
+            if (Radios is not null) await Radios.ToggleBluetoothAsync();
             Tick();
         }, "Bluetooth");
         var night = Toggle("IconMoon", Orange, () => Ui.Open("ms-settings:nightlight"), Desk.L("Gece ışığı", "Night light", "الإضاءة الليلية"));
@@ -526,27 +527,24 @@ internal sealed class TogglesWidget : DeskWidget
 
     protected override async void OnAttach()
     {
-        if (_radios is null)
-        {
-            _radios = new RadioControls();
-            try { await _radios.InitializeAsync(); }
-            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or UnauthorizedAccessException or InvalidOperationException) { }
-        }
-        _radios.Changed += RadiosChanged;
+        var radios = Radios ??= new RadioControls();
+        radios.Changed += RadiosChanged; // before the wait: a view that closes meanwhile takes it off again
+        try { await (Ready ??= radios.InitializeAsync()); }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or UnauthorizedAccessException or InvalidOperationException) { }
         Tick();
     }
 
     protected override void OnDetach()
     {
-        if (_radios is not null) _radios.Changed -= RadiosChanged;
+        if (Radios is not null) Radios.Changed -= RadiosChanged;
     }
 
     private void RadiosChanged(object? sender, EventArgs e) => Application.Current.Dispatcher.InvokeAsync(Tick);
 
     public override void Tick()
     {
-        Paint(_wifi, _radios?.HasWifi == true, _radios?.WifiOn == true, "IconWifi", "IconWifiOff");
-        Paint(_bluetooth, _radios?.HasBluetooth == true, _radios?.BluetoothOn == true, "IconBluetooth", "IconBluetoothOff");
+        Paint(_wifi, Radios?.HasWifi == true, Radios?.WifiOn == true, "IconWifi", "IconWifiOff");
+        Paint(_bluetooth, Radios?.HasBluetooth == true, Radios?.BluetoothOn == true, "IconBluetooth", "IconBluetoothOff");
     }
 
     private static void Paint(DeskButton? button, bool available, bool on, string onIcon, string offIcon)

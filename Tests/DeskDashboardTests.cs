@@ -50,8 +50,10 @@ public sealed class DeskDashboardTests
         [DeskSize.Small], DeskSize.Small, () => { var spy = new Spy(); made.Add(spy); return spy; });
 
     private static DeskDashboardWindow Window(IReadOnlyList<DeskItem> items, List<DeskItem>? changed = null,
-        Func<IReadOnlyList<DashScreen>>? screens = null, Func<string, DeskKind?>? find = null) =>
-        new(items, screens ?? (() => [Laptop]), "laptop", item => changed?.Add(item), () => { }, find);
+        Func<IReadOnlyList<DashScreen>>? screens = null, Func<string, DeskKind?>? find = null, List<nint>? given = null) =>
+        // No real window is asked or activated: 77 stands for the window that was in front.
+        new(items, screens ?? (() => [Laptop]), "laptop", item => changed?.Add(item), () => { }, find,
+            () => given is null ? 0 : 77, window => given?.Add(window));
 
     private static IEnumerable<T> All<T>(DependencyObject node) where T : DependencyObject
     {
@@ -303,6 +305,67 @@ public sealed class DeskDashboardTests
         Assert.False(DeskDashboardWindow.BelongsTo(40, 10, OwnerOf));
         Assert.False(DeskDashboardWindow.BelongsTo(0, 10, OwnerOf));
     }
+
+    [Fact]
+    public void EscADimClickAndTheShortcutGiveTheFocusBack() => Run(() =>
+    {
+        var given = new List<nint>();
+        var dashboard = new DeskDashboard(() => Window([Item("date")], given: given), show: false);
+
+        dashboard.Open();
+        dashboard.Window!.Escape(dashboard.Window.Cards[0]);
+        Assert.Equal([77], given);
+
+        dashboard.Open();
+        var dim = (UIElement)dashboard.Window!.Content;
+        foreach (var routed in new[] { Mouse.MouseDownEvent, Mouse.MouseUpEvent })
+            dim.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = routed });
+        Assert.False(dashboard.IsOpen);
+        Assert.Equal([77, 77], given);
+
+        dashboard.Open();
+        dashboard.Toggle();
+        Assert.Equal([77, 77, 77], given);
+
+        dashboard.Open();
+        dashboard.Close(); // closed for something else that comes to the front: nothing is given back
+        Assert.Equal(3, given.Count);
+    });
+
+    [Fact]
+    public void ARefusedForegroundClosesIt() => Run(() =>
+    {
+        var given = new List<nint>();
+        var dashboard = new DeskDashboard(() => Window([Item("date")], given: given), show: false);
+        dashboard.Open();
+        dashboard.Window!.TakeKeyboard(_ => true);
+        Assert.True(dashboard.IsOpen);
+        dashboard.Window.TakeKeyboard(_ => false);
+        Assert.False(dashboard.IsOpen);
+        Assert.Empty(given); // it never had the front
+    });
+
+    [Fact]
+    public void TheTogglesListenOnlyWhileTheyAreAttached() => Run(() =>
+    {
+        var (radios, ready) = (TogglesWidget.Radios, TogglesWidget.Ready);
+        TogglesWidget.Radios = new Dockhaven.Services.Widgets.RadioControls();
+        TogglesWidget.Ready = new TaskCompletionSource().Task; // Windows has not answered yet
+        try
+        {
+            var host = new Host(Item("toggles"));
+            var widget = host.Widget = DeskCatalog.Find("toggles")!.Create();
+            widget.Host = host;
+            object? Listeners() => typeof(Dockhaven.Services.Widgets.RadioControls)
+                .GetField("Changed", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                .GetValue(TogglesWidget.Radios);
+            widget.Attach();
+            Assert.NotNull(Listeners());
+            widget.Dispose(); // closed before the answer
+            Assert.Null(Listeners());
+        }
+        finally { (TogglesWidget.Radios, TogglesWidget.Ready) = (radios, ready); }
+    });
 
     [Fact]
     public void TheDashboardHasItsRowInTheShortcutTable()

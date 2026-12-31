@@ -83,7 +83,7 @@ internal static class DeskDashboardLayout
     {
         clear = true;
         var places = new Rect[wanted.Length];
-        var placed = new List<(Rect Rect, int Screen)>();
+        var placed = new List<(Rect Rect, int Screen, bool Moved)>();
         // The target display's own widgets first: they keep their places.
         foreach (var i in Enumerable.Range(0, wanted.Length).OrderBy(i => wanted[i].Screen == target ? 0 : 1))
         {
@@ -91,7 +91,9 @@ internal static class DeskDashboardLayout
             var size = new Size(full.Width * shrink, full.Height * shrink);
             var (right, bottom) = (Math.Max(0, room.Width - size.Width), Math.Max(0, room.Height - size.Height));
             var rect = new Rect(new Point(Math.Clamp(at.X, 0, right), Math.Clamp(at.Y, 0, bottom)), size);
-            if (placed.Any(other => other.Screen != screen && Overlap(rect, other.Rect)))
+            var moved = false;
+            // Its own display's neighbours may lie on each other as on the desktop, but not one that was moved there.
+            if (placed.Any(other => (other.Moved || other.Screen != screen) && Overlap(rect, other.Rect)))
             {
                 var xs = placed.SelectMany(o => new[] { o.Rect.Right + Gap, o.Rect.Left - size.Width - Gap }).Append(0).Append(right).Append(rect.X)
                     .Where(v => v >= 0 && v <= right).ToList();
@@ -101,10 +103,10 @@ internal static class DeskDashboardLayout
                     .Where(spot => !placed.Any(other => Overlap(spot, other.Rect)))
                     .OrderBy(spot => (spot.TopLeft - rect.TopLeft).LengthSquared).Take(1).ToList();
                 if (free.Count == 0) clear = false;
-                else rect = free[0];
+                else (rect, moved) = (free[0], true);
             }
             places[i] = rect;
-            placed.Add((rect, screen));
+            placed.Add((rect, screen, moved));
         }
         return places;
     }
@@ -268,6 +270,8 @@ internal sealed class DeskDashboardWindow : Window
     private readonly List<DeskDashboardCard> _saved = [];
     private readonly Func<IReadOnlyList<DashScreen>> _screens;
     private readonly string? _display;
+    private readonly nint _back;
+    private readonly Action<nint> _giveFocus;
     private DeskButton? _add;
     private Rect _bounds;
     private bool _closing;
@@ -277,8 +281,11 @@ internal sealed class DeskDashboardWindow : Window
     internal IReadOnlyList<DeskDashboardCard> Cards { get; private set; } = [];
 
     internal DeskDashboardWindow(IReadOnlyList<DeskItem> items, Func<IReadOnlyList<DashScreen>> screens, string? display,
-        Action<DeskItem> changed, Action addWidget, Func<string, DeskKind?>? find = null)
+        Action<DeskItem> changed, Action addWidget, Func<string, DeskKind?>? find = null,
+        Func<nint>? foreground = null, Action<nint>? giveFocus = null)
     {
+        _back = (foreground ?? GetForegroundWindow)(); // before it is shown
+        _giveFocus = giveFocus ?? (window => SetForegroundWindow(window));
         _screens = screens;
         _display = display;
         MinimizeGuard.Watch(this, Arrange);
@@ -315,7 +322,7 @@ internal sealed class DeskDashboardWindow : Window
         MouseLeftButtonDown += (_, e) => _pressedDim = IsDim(e.OriginalSource);
         MouseLeftButtonUp += (_, e) =>
         {
-            if (_pressedDim && IsDim(e.OriginalSource)) Dismiss();
+            if (_pressedDim && IsDim(e.OriginalSource)) Leave();
             _pressedDim = false;
         };
         // Alt+Tab, a click on another display, an app a widget just opened. A dialog of its own ("Add app…") does not close it:
@@ -325,6 +332,8 @@ internal sealed class DeskDashboardWindow : Window
             var mine = new WindowInteropHelper(this).Handle;
             if (mine == 0 || !BelongsTo(GetForegroundWindow(), mine, window => GetWindow(window, 4 /* owner */))) Dismiss();
         });
+        // Alt+Tab away from a dialog of its own deactivates only the program, not this window.
+        if (Application.Current is { } app && app.Dispatcher.CheckAccess()) app.Deactivated += OnAppDeactivated;
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplaysChanged;
         SessionPause.Changed += OnPause;
     }
@@ -409,7 +418,21 @@ internal sealed class DeskDashboardWindow : Window
         Show();
         if (_closing) return;
         Activate();
-        SetForegroundWindow(new WindowInteropHelper(this).Handle);
+        TakeKeyboard(handle =>
+        {
+            SetForegroundWindow(handle);
+            return GetForegroundWindow() == handle;
+        });
+    }
+
+    /// <summary>Without the front, Esc and typing would go to the program behind: then there is no dashboard.</summary>
+    internal void TakeKeyboard(Func<nint, bool> take)
+    {
+        if (!take(new WindowInteropHelper(this).Handle))
+        {
+            Dismiss();
+            return;
+        }
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
             if (!_closing) Keyboard.Focus((IInputElement?)Cards.FirstOrDefault() ?? _add);
@@ -421,7 +444,7 @@ internal sealed class DeskDashboardWindow : Window
     {
         if (source is not TextBoxBase box)
         {
-            Dismiss();
+            Leave();
             return;
         }
         for (DependencyObject? node = box; node is not null; node = LogicalTreeHelper.GetParent(node))
@@ -431,6 +454,14 @@ internal sealed class DeskDashboardWindow : Window
                 return;
             }
         Focus(); // the field is already gone (a new task that was given up)
+    }
+
+    /// <summary>Closed by the person here (Esc, the dim area, the shortcut): what was in front comes back.</summary>
+    internal void Leave()
+    {
+        if (_closing) return;
+        if (_back != 0) _giveFocus(_back); // while this window still has the front, so that Windows allows it
+        Close();
     }
 
     private void Dismiss()
@@ -447,6 +478,8 @@ internal sealed class DeskDashboardWindow : Window
     {
         if (!_closing) Arrange();
     }
+
+    private void OnAppDeactivated(object? sender, EventArgs e) => Dispatcher.BeginInvoke(Dismiss);
 
     private void OnDisplaysChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, DisplaysChanged);
 
@@ -477,6 +510,7 @@ internal sealed class DeskDashboardWindow : Window
     {
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplaysChanged;
         SessionPause.Changed -= OnPause;
+        if (Application.Current is { } app && app.Dispatcher.CheckAccess()) app.Deactivated -= OnAppDeactivated;
         foreach (var card in _saved) card.Dispose();
         base.OnClosed(e);
     }
@@ -515,7 +549,7 @@ internal sealed class DeskDashboard(Func<DeskDashboardWindow> create, bool show 
 
     internal void Toggle()
     {
-        if (IsOpen) Close();
+        if (IsOpen) Window!.Leave();
         else Open();
     }
 }
