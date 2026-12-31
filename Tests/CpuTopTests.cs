@@ -71,6 +71,17 @@ public sealed class CpuTopTests
     }
 
     [Fact]
+    public void TheMemoryCulpritIsTheProgramWithTheLargestSumOverItsProcesses()
+    {
+        var largest = CpuSampler.Largest([Reading(1, "Editor", 0, 700), Reading(2, "Browser", 0, 400), Reading(3, "browser", 0, 500)],
+            (name, _) => (name, null));
+        Assert.Equal(new CpuUser("Browser", null, 0, 900), largest);
+        // Windows' compressed memory is not a program anybody can close.
+        Assert.Equal("Editor", CpuSampler.Largest([Reading(4, "Memory Compression", 0, 9000), Reading(1, "Editor", 0, 700)], (name, _) => (name, null))!.Name);
+        Assert.Null(CpuSampler.Largest([], (name, _) => (name, null)));
+    }
+
+    [Fact]
     public void FirstSampleDoesNotResolveNamesUntilThereIsACpuDelta()
     {
         var sampler = new CpuSampler();

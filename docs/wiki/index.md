@@ -50,3 +50,4 @@ Page: [shell-helper.md](shell-helper.md) (the Rust process that loads file icons
 Page: [media-actions.md](media-actions.md) (resize, convert, compress and trim pictures and videos; what replace does).
 Page: [connection-doctor.md](connection-doctor.md) (the step-by-step internet check, its verdicts and the two fixes).
 Page: [startup-apps.md](startup-apps.md) (what starts with Windows: the sources, how an entry is switched off and put back).
+Page: [system-monitor.md](system-monitor.md) (the shared sampler, the readings, the alerts and what they cost).

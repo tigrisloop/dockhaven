@@ -102,7 +102,7 @@ public sealed partial class IslandWindow : Window
         _moon.VerticalAlignment = VerticalAlignment.Center;
         _moon.Visibility = Visibility.Collapsed;
         AutomationProperties.SetName(_moon, UiText.Get("QuietTitle"));
-        foreach (UIElement item in new UIElement[] { _time, _ramadan, _bars, _song, bellButton, _moon, _battery }) header.Children.Add(item);
+        foreach (UIElement item in new UIElement[] { _time, _ramadan, _bars, _monitor, _song, bellButton, _moon, _battery }) header.Children.Add(item);
 
         // Open panel: the player, the volume, the date.
         _now.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -139,6 +139,7 @@ public sealed partial class IslandWindow : Window
         _detail.Children.Add(buttons);
         _detail.Children.Add(_players);
         _detail.Children.Add(volumeRow);
+        _detail.Children.Add(_monitorDetail);
         _dua.HorizontalAlignment = HorizontalAlignment.Center;
         _dua.TextWrapping = TextWrapping.Wrap;
         _dua.MaxWidth = 300;
@@ -182,7 +183,7 @@ public sealed partial class IslandWindow : Window
             _hover.Interval = TimeSpan.FromMilliseconds(220);
             if (_wantOpen != _open && !((_dragging || _keyboard) && !_wantOpen)) SetOpen(_wantOpen);
         };
-        _tick.Tick += (_, _) => { if (!SessionPause.Paused) { Update(); ShowLyricLine(); _cards.Tick(); Visualize(); } };
+        _tick.Tick += (_, _) => { if (!SessionPause.Paused) { Update(); ShowLyricLine(); _cards.Tick(); Visualize(); ShowSystemMonitor(); } };
         SizeChanged += (_, _) => Center();
         SourceInitialized += (_, _) => NoActivate();
         _cards.NoCardLeft = () => _buttons.FirstOrDefault(b => b.IsVisible)?.Focus();
@@ -192,6 +193,7 @@ public sealed partial class IslandWindow : Window
         {
             _closed = true;
             Visualize(); // ends the capture
+            ShowSystemMonitor(); // and the sampling
             _tick.Stop();
             _hover.Stop();
             _cards.Detach(); // before the service goes off, so that nothing is announced as ended
@@ -340,6 +342,7 @@ public sealed partial class IslandWindow : Window
         _cards.Open = open;
         _detail.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
         if (!open) _players.Show(false);
+        ShowSystemMonitor(); // the open panel reads more
         if (open)
         {
             _detail.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)));
