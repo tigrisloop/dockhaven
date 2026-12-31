@@ -242,20 +242,20 @@ public sealed class ConnectionDoctorTests
     }
 
     [Fact]
-    public void AfterTheRestartItWaitsUntilTheAdapterHasAnAddressAgain()
+    public async Task AfterTheRestartItWaitsUntilTheAdapterHasAnAddressAgain()
     {
         var fake = new Fake { List = [Adapter(up: false)] };
         var waits = new List<TimeSpan>();
         string? asked = null;
 
-        var result = ConnectionDoctor.RestartAsync(fake, "wifi", Device, id => { asked = id; return Task.FromResult(ElevatedResult.Done); },
+        var result = await ConnectionDoctor.RestartAsync(fake, "wifi", Device, id => { asked = id; return Task.FromResult(ElevatedResult.Done); },
             (time, _) =>
             {
                 waits.Add(time);
                 if (waits.Count == 2) fake.List = [Adapter(address: "169.254.1.1")];
                 if (waits.Count == 3) fake.List = [Adapter()];
                 return Task.CompletedTask;
-            }, default).GetAwaiter().GetResult();
+            }, default);
 
         Assert.Equal(RestartOutcome.Back, result);
         Assert.Equal(Device, asked);
@@ -439,7 +439,7 @@ public sealed class ConnectionDoctorTests
             : [];
 
         Assert.NotEmpty(used);
-        Assert.Empty(used.Where(key => !texts.ContainsKey(key) && !UiText.EnglishTexts.ContainsKey(key)));
+        Assert.DoesNotContain(used, key => !texts.ContainsKey(key) && !UiText.EnglishTexts.ContainsKey(key));
         foreach (var (key, text) in texts)
         {
             Assert.Contains(key, used);
