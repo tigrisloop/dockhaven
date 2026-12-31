@@ -174,7 +174,8 @@ public partial class SettingsWindow
 
             log.Children.Clear();
             foreach (var run in page.Log.Recent)
-                log.Children.Add(Line(run.At.ToString("d", CultureInfo.CurrentCulture) + " " + TimeFormat.Short(run.At.TimeOfDay) + " · " + run.Rule + " · "
+                // The marks keep a date in one piece on a right-to-left page.
+                log.Children.Add(Line("\u200E" + run.At.ToString("d", CultureInfo.CurrentCulture) + " " + TimeFormat.Short(run.At.TimeOfDay) + "\u200E · " + run.Rule + " · "
                     + UiText.Get("AutomationsResult_" + run.Result), 3));
             empty.Visibility = page.Log.Recent.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             clear.Visibility = page.Log.Recent.Count == 0 ? Visibility.Collapsed : Visibility.Visible;

@@ -184,6 +184,8 @@ internal sealed class AutomationEngine
         if (readings.Clock)
         {
             missed = _clock is not { } last || readings.Now < last || readings.Now - last > Gap;
+            // The clock can tick before Windows says it woke up.
+            if (missed && _clock is not null) Resumed(readings.Now);
             _clock = readings.Now;
         }
         var fires = new List<AutomationFire>();

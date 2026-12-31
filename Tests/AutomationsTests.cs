@@ -132,6 +132,16 @@ public class AutomationsTests
     }
 
     [Fact]
+    public void AGapInTheClockCountsAsSleepWhenWindowsHasNotSaidSoYet()
+    {
+        var engine = new AutomationEngine();
+        AutomationRule[] rules = [Rule("wifi", "Home")];
+        engine.Step(rules, new(At(8, 0), Clock: true, Wifi: "Home"));
+        Assert.Empty(engine.Step(rules, new(At(12, 0), Clock: true, Wifi: "")));
+        Assert.Empty(engine.Step(rules, new(At(12, 0, 20), Clock: true, Wifi: "Home")));
+    }
+
+    [Fact]
     public void UsbArrivalsMatchTheKind()
     {
         var engine = new AutomationEngine();
