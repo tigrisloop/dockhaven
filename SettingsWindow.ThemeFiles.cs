@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using Dockhaven.Models;
 using Dockhaven.Services;
 
 namespace Dockhaven;
@@ -9,6 +10,7 @@ namespace Dockhaven;
 public partial class SettingsWindow
 {
     private ThemeFile? _trying;
+    private Func<DockSettings, DockSettings>? _keeping;   // what Keep saves for the theme being tried
     private bool _reapplying;
 
     /// <summary>Lets a tap on any look change the dock at once (the look is judged on the real dock).</summary>
@@ -52,14 +54,25 @@ public partial class SettingsWindow
         if (dialog.ShowDialog(this) != true) return;
         var (file, problem) = ThemeFile.Read(dialog.FileName);
         if (file is null) { ShowResult(problem!.Message, error: true); return; }
-        var kept = _preferences.Current.CustomThemes ?? [];
-        if (kept.Count >= ThemeFile.MaxCustomThemes && kept.All(theme => theme.Id != file.Id))
+        TryTheme(file);
+    }
+
+    private static DockSettings Added(DockSettings saved, ThemeFile file) =>
+        saved with { CustomThemes = (saved.CustomThemes ?? []).Where(theme => theme.Id != file.Id).Append(file).ToArray() };
+
+    /// <summary>Shows a look on the dock with Keep and Undo. False when there is no room for it. <paramref name="keeping"/> is what
+    /// Keep saves, when that is more than adding it (the gallery also writes down what it installed, and replaces on an update).</summary>
+    private bool TryTheme(ThemeFile file, Func<DockSettings, DockSettings>? keeping = null)
+    {
+        keeping ??= saved => Added(saved, file);
+        if (keeping(_preferences.Current).CustomThemes!.Count > ThemeFile.MaxCustomThemes)
         {
             ShowResult(UiText.Get("ThemeTooMany"), error: true);
-            return;
+            return false;
         }
         EndTrying();
         _trying = file;
+        _keeping = keeping;
         ThemeStyles.SetPreview(file.ToStyle());
         var saved = _preferences.Current;
         ThemeManager.Apply(AutoTheme.Effective(saved), saved.SurfaceOpacity, file.Id);
@@ -67,18 +80,19 @@ public partial class SettingsWindow
         ThemePreviewBar.Visibility = Visibility.Visible;
         SaveStatus.Visibility = Visibility.Collapsed;
         ThemeKeepButton.Focus();
+        return true;
     }
 
     private void ThemeKeep_Click(object sender, RoutedEventArgs e)
     {
-        if (_trying is not { } file) return;
-        var saved = _preferences.Current;
-        var list = (saved.CustomThemes ?? []).Where(theme => theme.Id != file.Id).Append(file).ToArray();
-        if (list.Length > ThemeFile.MaxCustomThemes) { ShowResult(UiText.Get("ThemeTooMany"), error: true); return; }
+        if (_trying is not { } file || _keeping is not { } keeping) return;
+        var next = keeping(_preferences.Current);
+        var list = next.CustomThemes!;
+        if (list.Count > ThemeFile.MaxCustomThemes) { ShowResult(UiText.Get("ThemeTooMany"), error: true); return; }
         _trying = null;
         ThemeStyles.SetPreview(null);
         ThemePreviewBar.Visibility = Visibility.Collapsed;
-        SaveLook(saved with { CustomThemes = list, Style = file.Id }, _applied with { CustomThemes = list, Style = file.Id });
+        SaveLook(next with { Style = file.Id }, _applied with { CustomThemes = list, Style = file.Id });
         RebuildStylePicker();
     }
 
@@ -126,7 +140,7 @@ public partial class SettingsWindow
         var saved = _preferences.Current;
         if (saved.CustomThemes is not { } themes || themes.All(theme => theme.Id != id)) return;
         var list = themes.Where(theme => theme.Id != id).ToArray();
-        SaveLook(saved with { CustomThemes = list, Style = ThemeStyles.Glass }, _applied with { CustomThemes = list, Style = ThemeStyles.Glass });
+        SaveLook(saved with { CustomThemes = list, Style = ThemeStyles.Glass, ThemeGallery = saved.ThemeGallery?.Without(id) }, _applied with { CustomThemes = list, Style = ThemeStyles.Glass });
         RebuildStylePicker();
     }
 }

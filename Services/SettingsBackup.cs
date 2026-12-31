@@ -107,6 +107,11 @@ internal static class SettingsBackup
                     foreach (var address in mars.Select(p => p.Key).Where(k => k.Equals("Endpoint", StringComparison.OrdinalIgnoreCase)).ToList()) mars.Remove(address);
                     Scrub(mars);
                 }
+                else if (key.Equals("ThemeGallery", StringComparison.OrdinalIgnoreCase) && obj[key] is System.Text.Json.Nodes.JsonObject gallery)
+                {
+                    NoGalleryAddress(gallery); // the person types it on each PC; what was installed travels with the themes
+                    Scrub(gallery);
+                }
                 else if (key.Equals("RecentApps", StringComparison.OrdinalIgnoreCase)) obj[key] = new System.Text.Json.Nodes.JsonArray();
                 else if (key.Equals("TrayRules", StringComparison.OrdinalIgnoreCase) && obj[key] is System.Text.Json.Nodes.JsonObject rules)
                 {
@@ -139,9 +144,15 @@ internal static class SettingsBackup
             else if (key.Equals("Tiling", StringComparison.OrdinalIgnoreCase)) NoSwitchedOnDisplays(root[key]);
             else if (key.Equals("Mars", StringComparison.OrdinalIgnoreCase) && root[key] is System.Text.Json.Nodes.JsonObject mars)
                 foreach (var own in mars.Select(p => p.Key).Where(k => k.ToLowerInvariant() is "provider" or "endpoint" or "model").ToList()) mars.Remove(own);
+            else if (key.Equals("ThemeGallery", StringComparison.OrdinalIgnoreCase) && root[key] is JsonObject gallery) NoGalleryAddress(gallery);
         }
         NoChosenPlaces(root);
         return System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+    }
+
+    private static void NoGalleryAddress(JsonObject gallery)
+    {
+        foreach (var key in gallery.Select(p => p.Key).Where(k => k.Equals("Address", StringComparison.OrdinalIgnoreCase)).ToList()) gallery.Remove(key);
     }
 
     /// <summary>Tiling moves every window of a display: a restore switches none on. The layouts and gaps come along.</summary>

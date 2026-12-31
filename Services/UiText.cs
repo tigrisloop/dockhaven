@@ -310,7 +310,6 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["MediaBack10"] = "10 seconds back",
             ["MediaForward10"] = "10 seconds forward",
             ["MediaMute"] = "Mute / unmute",
-            ["MediaAppVolume"] = "{0} volume",
             ["MediaSystemVolume"] = "Computer volume",
             ["MediaRecent"] = "Recently played",
             ["MediaRecentEmpty"] = "Songs you play are listed here.",
@@ -2568,7 +2567,28 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["SystemMonitorAlertMemory"] = "Memory {0} full · largest: {1}",
             ["SystemMonitorAlertGpu"] = "Graphics at {0} · busiest: {1}",
             ["SystemMonitorAlertTemperature"] = "Graphics card at {0} · busiest: {1}",
-            ["SystemMonitorUnknownApp"] = "unknown"
+            ["SystemMonitorUnknownApp"] = "unknown",
+            ["MediaSpotifyVolume"] = "Spotify volume",
+            ["ThemeGalleryAddress"] = "Gallery address (https)",
+            ["ThemeGalleryHelp"] = "Nothing is asked of the internet until you press Show themes. A matching check shows that a file is unchanged, not who made it.",
+            ["ThemeGalleryShow"] = "Show themes",
+            ["ThemeGalleryLoading"] = "Loading…",
+            ["ThemeGalleryFrom"] = "Themes from {0}",
+            ["ThemeGalleryEmpty"] = "This gallery has no themes.",
+            ["ThemeGallerySkipped"] = "Entries left out as unsafe or broken: {0}",
+            ["ThemeGalleryBy"] = "by {0}",
+            ["ThemeGalleryHost"] = "from {0}",
+            ["ThemeGalleryInstall"] = "Install",
+            ["ThemeGalleryUpdate"] = "Update",
+            ["ThemeGalleryHave"] = "Installed",
+            ["ThemeGalleryUninstall"] = "Uninstall",
+            ["ThemeGalleryMine"] = "Installed from the gallery",
+            ["ThemeGalleryBadAddress"] = "The address must start with https://",
+            ["ThemeGalleryProblemDownload"] = "Could not download from {0}.",
+            ["ThemeGalleryProblemIndex"] = "This address does not give a theme gallery list.",
+            ["ThemeGalleryProblemNewer"] = "This gallery needs a newer Dockhaven.",
+            ["ThemeGalleryProblemTooBig"] = "The gallery list is too big.",
+            ["ThemeGalleryProblemCheck"] = "The file does not match the gallery list, so it was refused."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>
