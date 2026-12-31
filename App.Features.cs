@@ -111,19 +111,27 @@ public partial class App
                 .Where(pin => !have.Any(s => s.Target.Equals(pin.Target, StringComparison.OrdinalIgnoreCase)))
                 .Select(pin => new DockShortcut(pin.Name, pin.Target))]
         };
+        if (first || compact) next = next with { LiveDockGlass = prefs.Glass, GenieEffectEnabled = prefs.Genie };
         if (first)
-            next = next with
-            {
-                Language = prefs.Arabic ? AppLanguage.Arabic : AppLanguage.English,
-                HideDesktopIcons = false,
-                LiveDockGlass = prefs.Glass,
-                GenieEffectEnabled = prefs.Genie
-            };
+            next = next with { Language = prefs.Arabic ? AppLanguage.Arabic : AppLanguage.English, HideDesktopIcons = false };
+        // The compact dock's size: 42 was its default. Its own menu saved a size for one display only.
+        var size = own?.Size ?? prefs.Size;
+        if (prefs.Size != 42 || size != 42) next = next with { DockScale = Math.Clamp(size / 50d, 0.8, 1.6) };
         // The docks of further displays go on reading settings.json, which has no page any more: a running effect moves to Settings.
         var effect = compact ? EffectsLayer.SaveKinds(EffectsLayer.ReadKinds(prefs.Effects)) : "off";
         if (effect != "off") next = next with { DockEffect = effect };
-        // Its one azan switch: off stays off, since Settings writes its own switch back to these two.
-        if (compact && !(prefs.PrayerReminder && prefs.PrayerSound)) next = next with { PrayerAzan = false };
+        // What else the compact dock kept in settings.json and the full dock reads from its own file.
+        if (compact)
+        {
+            next = next with
+            {
+                AutoHide = MonitorDock.EffectiveAutoHide(own, prefs.AutoHide) ? AutoHideMode.Always : AutoHideMode.Disabled,
+                // Its one azan switch. Settings writes its own switch back to these two, so it has to say the same.
+                PrayerAzan = prefs.PrayerReminder && prefs.PrayerSound,
+                Widgets = next.WidgetOptions with { PrayerCity = prefs.PrayerCity, PrayerCountry = prefs.PrayerCountry }
+            };
+            if (!prefs.Arabic && next.Language == AppLanguage.Arabic) next = next with { Language = AppLanguage.English };
+        }
         if (features.Save(next) is not null) return false; // tried again at the next start
         if (compact) prefs.Effects = "off";
         prefs.OldAdvancedDock = null;

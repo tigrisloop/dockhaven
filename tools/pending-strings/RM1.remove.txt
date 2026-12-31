@@ -16,7 +16,6 @@ About
 Arabic interface (العربية)
 Auto-hide
 Azan reminders and voice
-Bottom
 Check now
 Customize full-feature dock
 Dock edge
@@ -29,7 +28,6 @@ Show recently opened apps
 Start menu
 Start with Windows
 Startup settings are unavailable.
-Top
 Updates
 Version {0} is available.
 Windows could not update startup.

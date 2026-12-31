@@ -144,6 +144,94 @@ public sealed class CompactDockMoveTests : IDisposable
         Assert.False(features.Current.PrayerAzan);
     });
 
+    /// <summary>A compact user who ran the full dock before: what they set on the compact dock is what they see now.</summary>
+    private ApplicationPreferences Moved(Preferences preferences, string full = "{}", string? primary = null)
+    {
+        File.WriteAllText(Full, full);
+        var features = Features();
+        Assert.True(App.MovePins(preferences, features, first: false, primary));
+        return features;
+    }
+
+    [Fact]
+    public void ACompactUsersPrayerPlaceReachesTheWidgets() => WithApp(() =>
+    {
+        var preferences = CompactUser();
+        (preferences.PrayerCity, preferences.PrayerCountry) = ("Basra", "Iraq");
+
+        var widgets = Moved(preferences, """{ "Widgets": { "PrayerCity": "Amarah", "PrayerCountry": "Iraq" } }""").Current.WidgetOptions;
+
+        Assert.Equal(("Basra", "Iraq"), (widgets.PrayerCity, widgets.PrayerCountry));
+    });
+
+    [Theory]
+    [InlineData(true, null, "Always")]
+    [InlineData(false, null, "Disabled")]
+    [InlineData(false, true, "Always")] // the main display's own choice goes first
+    [InlineData(true, false, "Disabled")]
+    public void ACompactUsersAutoHideFollows(bool general, bool? own, string expected) => WithApp(() =>
+    {
+        var preferences = CompactUser();
+        preferences.AutoHide = general;
+        if (own is not null) preferences.MonitorDocks["main"] = new(Edge.Bottom, 42, [], AutoHide: own);
+
+        var features = Moved(preferences, """{ "AutoHide": "Smart" }""", "main");
+
+        Assert.Equal(expected, features.Current.AutoHide.ToString());
+    });
+
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    public void ACompactUsersAzanSwitchFollows(bool reminder, bool sound, bool expected) => WithApp(() =>
+    {
+        var preferences = CompactUser();
+        (preferences.PrayerReminder, preferences.PrayerSound) = (reminder, sound);
+
+        Assert.Equal(expected, Moved(preferences, $$"""{ "PrayerAzan": {{(expected ? "false" : "true")}} }""").Current.PrayerAzan);
+    });
+
+    [Fact]
+    public void ACompactUsersGlassGenieAndEnglishFollow() => WithApp(() =>
+    {
+        var preferences = CompactUser();
+        (preferences.Glass, preferences.Genie, preferences.Arabic) = (false, false, false);
+
+        var now = Moved(preferences, """{ "LiveDockGlass": true, "GenieEffectEnabled": true, "Language": "Arabic" }""").Current;
+
+        Assert.False(now.LiveDockGlass);
+        Assert.False(now.GenieEffectEnabled);
+        Assert.Equal(AppLanguage.English, now.Language);
+    });
+
+    [Fact]
+    public void AnotherLanguageThanArabicIsKept() => WithApp(() =>
+    {
+        var preferences = CompactUser();
+        preferences.Arabic = false;
+
+        Assert.Equal(AppLanguage.Turkish, Moved(preferences, """{ "Language": "Turkish" }""").Current.Language);
+    });
+
+    [Theory]
+    [InlineData(54, null, 1.08)]
+    [InlineData(26, null, 0.8)]
+    [InlineData(70, null, 1.4)]
+    [InlineData(42, null, 1.5)] // never changed: the full dock keeps its own
+    [InlineData(42, 64, 1.28)]  // the size picked on the dock's own menu is kept for that display only
+    [InlineData(54, 32, 0.8)]
+    public void ACompactUsersIconSizeFollows(int general, int? own, double expected) => WithApp(() =>
+    {
+        var preferences = CompactUser();
+        preferences.Size = general;
+        if (own is { } size) preferences.MonitorDocks["main"] = new(Edge.Bottom, size, []);
+
+        var features = Moved(preferences, """{ "DockScale": 1.5 }""", "main");
+
+        Assert.Equal(expected, features.Current.DockScale, 3);
+    });
+
     [Fact]
     public void AFullDockUsersPinsAreNotTouched() => WithApp(() =>
     {
