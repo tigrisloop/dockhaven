@@ -316,6 +316,35 @@ public sealed class SettingsSyncTests : IDisposable
     }
 
     [Fact]
+    public void ARecordTheOtherPcNeverTouchedIsItsDefaultNotUnknown()
+    {
+        var (a, b) = InStep();
+        Features(b, s => s with { GlassLens = new(Enabled: true) });
+        Assert.Equal(SyncStep.Send, SettingsSync.Check(b, _folder).Step);
+        Take(a);
+        Assert.True(Features(a).GlassLens!.Enabled);
+
+        var c = Pc("c");
+        Features(c, s => s with { DockScale = 1.5 });
+        SettingsSync.KeepThisPc(c, _folder); // c never touched the lens
+        Take(a);
+        Assert.False(Features(a).GlassLens!.Enabled);
+    }
+
+    [Fact]
+    public void AValueOfTheWrongKindReplacesNothing()
+    {
+        var (a, _) = InStep();
+        File.WriteAllText(File_, $$"""{ "DockhavenSync": 1, "App": "{{SettingsSync.AppVersion}}", "Files": { "feature-settings.json": { "DockScale": 1.1 }, "settings.json": { "Size": "huge" } } }""");
+        var before = File.ReadAllBytes(Path.Combine(a, "feature-settings.json"));
+
+        Assert.Throws<InvalidDataException>(() => Take(a));
+
+        Assert.Equal(before, File.ReadAllBytes(Path.Combine(a, "feature-settings.json")));
+        Assert.False(File.Exists(Path.Combine(a, "settings.json")));
+    }
+
+    [Fact]
     public void ARefusedRestartPutsEverythingBack()
     {
         var (a, b) = InStep();
@@ -489,6 +518,12 @@ public sealed class SettingsSyncPanelTests
             Assert.Contains(UiText.Get("SyncChooseFolder"), shown);
             Assert.DoesNotContain(UiText.Get("SyncTakeFolder"), shown);
             Assert.DoesNotContain(UiText.Get("SyncKeepMine"), shown);
+
+            // A path reads left to right, also in Arabic.
+            preferences.Save(preferences.Current with { SettingsSync = new() { Folder = @"\\nas\share" } });
+            typeof(SettingsWindow).GetMethod("RefreshFeatures", Hidden)!.Invoke(window, null);
+            var path = ScreenReader.Walk(panel).OfType<TextBlock>().Single(text => text.Text == @"\\nas\share");
+            Assert.Equal(System.Windows.FlowDirection.LeftToRight, path.ReadLocalValue(System.Windows.FrameworkElement.FlowDirectionProperty));
         }
         finally
         {

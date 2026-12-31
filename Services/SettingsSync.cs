@@ -228,10 +228,10 @@ internal static class SettingsSync
     /// <summary>The feature settings with every record and default written out, so that "never set" and "set to the default" are the same.</summary>
     private static JsonObject Complete(JsonObject features)
     {
-        foreach (var property in typeof(DockSettings).GetProperties())
-            if (property.PropertyType.Namespace == typeof(DockSettings).Namespace && property.PropertyType.Name.EndsWith("Settings", StringComparison.Ordinal)
-                && features[property.Name] is null)
-                features[property.Name] = property.PropertyType == typeof(WidgetSettings) ? DefaultWidgets() : new JsonObject();
+        // Every record a synced field sits in, so a new one needs no line here.
+        foreach (var record in SettingsBackup.SyncFields.Where(list => list.File == FeatureFile)
+                     .SelectMany(list => Fields(list.Synced, profiles: false)).Where(field => field.Contains('.')).Select(field => field.Split('.')[0]).Distinct())
+            if (features[record] is null) features[record] = record == "Widgets" ? DefaultWidgets() : new JsonObject();
         var typed = DockSettingsStore.Parse(features.ToJsonString()) ?? throw new InvalidDataException(FeatureFile + " cannot be loaded.");
         return (JsonObject)JsonSerializer.SerializeToNode(typed, Typed)!;
     }
@@ -374,6 +374,7 @@ internal sealed class SettingsSyncHost : IDisposable
     private DispatcherTimer? _timer;
     private string? _folder;
     private string _told = "";
+    private bool _taking;
 
     internal SettingsSyncHost(ApplicationPreferences preferences, string data, Func<bool> paused, Action<string> tell)
     {
@@ -414,7 +415,7 @@ internal sealed class SettingsSyncHost : IDisposable
 
     private async Task Go(Func<string, string, SyncResult> work)
     {
-        if (_folder is not { } folder || _access.Busy) return;
+        if (_folder is not { } folder || _access.Busy || _taking) return;
         var away = new SyncResult(SyncStep.Nothing, SyncProblem.Unreachable, []);
         var result = await _access.Run(() =>
         {
@@ -445,6 +446,8 @@ internal sealed class SettingsSyncHost : IDisposable
             await CheckNow();
             return SettingsSync.Describe(new(SyncStep.Nothing, problem, []));
         }
+        // The restart may ask a question first: no look of the timer in between.
+        _taking = true;
         try
         {
             if (!SettingsSync.TakeAndRestart(_data, folder, file, restart)) return UiText.Get("BackupRestartRefused");
@@ -452,6 +455,7 @@ internal sealed class SettingsSyncHost : IDisposable
         catch (RestoreUndoException ex) { return UiText.Format("BackupUndoFailed", ex.Folder); }
         catch (Exception ex) when (ex is InvalidDataException or JsonException) { return UiText.Get("SyncDamaged"); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return UiText.Get("BackupRestoreFailed"); }
+        finally { _taking = false; }
         _ = CheckNow();
         return null;
     }

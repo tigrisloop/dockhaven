@@ -62,3 +62,19 @@ Code: `Services/SettingsBackup.cs` (export, import), `Services/RestoreAttempt.cs
 - If Windows cannot start the dock again after it closed, a message says to open it by hand.
 
 **Old files.** `Tests/SettingsMigrationTests.cs` loads files of 1.1.x and the files and backup 1.2.0 wrote (`Tests/SettingsSamples/1.2.0`, never edit them by hand).
+
+## Settings sync folder (feature 45)
+
+`Services/SettingsSync.cs`. One file, `Dockhaven sync.json`, in a folder the person picks. Off by default: no timer, no reading.
+- **What travels** is named in `SettingsBackup.SyncFields` and `SyncedFiles`; what this PC keeps is beside it. A new settings
+  field is named in one of the two, or `Tests/SettingsSyncTests.cs` fails. A field that is not named does not travel. Desktop
+  widgets, shelves and wallpapers stay (tied to displays); the pins stay while Smart Dock Profiles are on.
+- **Three states**: this PC, the folder, and what both were when last brought together (`settings-sync.json`, hashes only).
+  `Decide` answers nothing, send, take or ask. Only *send* happens by itself; *take* and *ask* wait for a click, as taking
+  restarts the dock.
+- **Taking** puts the shared fields into this PC's files and hands those to `SettingsBackup.Restore`, so every refusal and
+  keep-local rule of a restore holds. Never a second restore path.
+- A damaged, half-written or newer file (format or Dockhaven version) is neither taken nor written over. "Keep this PC" may
+  replace a damaged one, and keeps it as `.old`. Conflict copies are named and left alone.
+- Folder access runs off the UI thread with a time limit, one at a time (`OneAtATime`), every 5 minutes at most. The folder
+  path is not in backups or the log.

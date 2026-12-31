@@ -17,7 +17,7 @@ public partial class SettingsWindow
         var toggle = new CheckBox { Content = UiText.Get("SyncSetting"), Margin = new Thickness(0, 0, 0, 4) };
         AutomationProperties.SetName(toggle, UiText.Get("SyncSetting"));
         var help = new TextBlock { Text = UiText.Get("SyncHelp"), TextWrapping = TextWrapping.Wrap, Opacity = 0.75, Margin = new Thickness(0, 0, 0, 8) };
-        var folder = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) };
+        var folder = new TextBlock { TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 6) };
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) };
         AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
 
@@ -37,6 +37,9 @@ public partial class SettingsWindow
             var choice = last is { Problem: SyncProblem.None, Step: SyncStep.Take or SyncStep.Ask };
             toggle.IsChecked = settings.Enabled;
             folder.Text = settings.Folder ?? UiText.Get("SyncNoFolder");
+            // A path reads left to right in every language.
+            if (settings.Folder is null) folder.ClearValue(FrameworkElement.FlowDirectionProperty);
+            else folder.FlowDirection = FlowDirection.LeftToRight;
             status.Text = on && host is not null ? SettingsSync.Describe(last) : "";
             status.Visibility = status.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
             now.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
