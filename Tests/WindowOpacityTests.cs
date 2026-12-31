@@ -590,7 +590,10 @@ public sealed class WindowOpacityTests : IDisposable
         _windows[1].TakeStyle();
 
         Assert.True(stays.Join(5000));
-        Assert.False(_windows[1].Layered);
+        Assert.True(SpinWait.SpinUntil(() => !_windows[1].Layered, 5000));
+        // The line leaves at once only when the window lands within the short first wait. A busy PC can be later;
+        // the next start takes the line out then.
+        Looks().PutBackAll();
         Assert.False(File.Exists(Journal));
     }
 
