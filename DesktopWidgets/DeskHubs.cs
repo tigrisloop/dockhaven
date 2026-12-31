@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.IO;
-using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows.Media;
@@ -46,17 +45,15 @@ internal abstract class HubBase
     protected abstract void Deactivate();
 }
 
-/// <summary>CPU, memory, network, disk and battery, sampled once a second while needed.</summary>
+/// <summary>CPU, memory and network from the shared sampler (every two seconds), disk space and battery now and then, while needed.</summary>
 internal sealed class SystemHub : HubBase
 {
     public static readonly SystemHub Instance = new();
     private const int HistoryLength = 40;
-    private readonly DispatcherTimer _timer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
-    private ulong _lastIdle, _lastTotal;
-    private long _lastDown = -1, _lastUp = -1;
-    private DateTime _lastNet;
+    private MetricsWatch? _watch;
     private int _ticks;
 
+    internal SystemMetrics Metrics { get; set; } = SystemMetrics.Shared;
     public double Cpu { get; private set; }
     public List<double> CpuHistory { get; } = [];
     public double RamPercent { get; private set; }
@@ -71,27 +68,27 @@ internal sealed class SystemHub : HubBase
     public ulong DiskTotal { get; private set; }
     public BatteryStatus.State? Battery { get; private set; }
 
-    private SystemHub() => _timer.Tick += (_, _) => Sample();
+    private SystemHub() { }
 
     protected override void Activate()
     {
         _ticks = 0;
-        Sample();
-        _timer.Start();
+        SampleDisk();
+        Battery = BatteryStatus.Read();
+        _watch = Metrics.Watch(Take);
+        Raise();
     }
 
-    protected override void Deactivate() => _timer.Stop();
-
-    private void Sample()
+    protected override void Deactivate()
     {
-        if (GetSystemTimes(out var idle, out var kernel, out var user))
-        {
-            var total = kernel + user;
-            if (_lastTotal != 0 && total > _lastTotal)
-                Cpu = Math.Clamp((1 - (double)(idle - _lastIdle) / (total - _lastTotal)) * 100, 0, 100);
-            _lastIdle = idle;
-            _lastTotal = total;
-        }
+        _watch?.Dispose();
+        _watch = null;
+    }
+
+    private void Take(SystemReading reading)
+    {
+        if (_watch is null) return;
+        Cpu = reading.Cpu ?? Cpu;
 #if DEBUG
         if (Services.Promo.On)
         {
@@ -101,51 +98,17 @@ internal sealed class SystemHub : HubBase
         }
 #endif
         Push(CpuHistory, Cpu);
-
-        var memory = new MemoryStatus { Length = (uint)Marshal.SizeOf<MemoryStatus>() };
-        if (GlobalMemoryStatusEx(ref memory))
+        if (reading.Ram is { } ram) (RamPercent, RamUsed, RamTotal) = (ram, reading.RamUsed, reading.RamTotal);
+        if (reading is { Down: { } down, Up: { } up })
         {
-            RamPercent = memory.MemoryLoad;
-            RamTotal = memory.TotalPhys;
-            RamUsed = memory.TotalPhys - memory.AvailPhys;
+            (Down, Up) = (down, up);
+            Push(DownHistory, down);
+            Push(UpHistory, up);
         }
-
-        SampleNetwork();
-
-        if (_ticks % 30 == 0) SampleDisk();
-        if (_ticks % 10 == 0) Battery = BatteryStatus.Read();
         _ticks++;
+        if (_ticks % 15 == 0) SampleDisk();
+        if (_ticks % 5 == 0) Battery = BatteryStatus.Read();
         Raise();
-    }
-
-    private void SampleNetwork()
-    {
-        long down = 0, up = 0;
-        try
-        {
-            foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
-            {
-                if (nic.OperationalStatus != OperationalStatus.Up) continue;
-                if (nic.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel) continue;
-                var stats = nic.GetIPStatistics();
-                down += stats.BytesReceived;
-                up += stats.BytesSent;
-            }
-        }
-        catch (NetworkInformationException) { return; }
-
-        var now = DateTime.UtcNow;
-        if (_lastDown >= 0)
-        {
-            var seconds = Math.Max(0.2, (now - _lastNet).TotalSeconds);
-            Down = Math.Max(0, (down - _lastDown) / seconds);
-            Up = Math.Max(0, (up - _lastUp) / seconds);
-        }
-        _lastDown = down;
-        _lastUp = up;
-        _lastNet = now;
-        Push(DownHistory, Down);
-        Push(UpHistory, Up);
     }
 
     private void SampleDisk()
@@ -176,27 +139,6 @@ internal sealed class SystemHub : HubBase
 
     public static string Gb(ulong bytes) => (bytes / 1073741824d).ToString(bytes >= 100UL * 1073741824 ? "0" : "0.0", CultureInfo.CurrentCulture) + " GB";
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct MemoryStatus
-    {
-        public uint Length;
-        public uint MemoryLoad;
-        public ulong TotalPhys;
-        public ulong AvailPhys;
-        public ulong TotalPageFile;
-        public ulong AvailPageFile;
-        public ulong TotalVirtual;
-        public ulong AvailVirtual;
-        public ulong AvailExtendedVirtual;
-    }
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool GetSystemTimes(out ulong idleTime, out ulong kernelTime, out ulong userTime);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool GlobalMemoryStatusEx(ref MemoryStatus buffer);
 }
 
 /// <summary>Open-Meteo weather for the city set in the widget settings; refreshed every 15 minutes while shown.</summary>

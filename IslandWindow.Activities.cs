@@ -43,6 +43,7 @@ public sealed partial class IslandWindow
         if (_closed) return;
         ClaudeCards.Source.Seen = DownloadCards.Source.Seen = !_suppressed && !SessionPause.Paused;
         Visualize();
+        ShowSystemMonitor();
     }
 
     private void ShowPlaying(string title, bool playing)

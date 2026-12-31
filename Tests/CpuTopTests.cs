@@ -71,6 +71,15 @@ public sealed class CpuTopTests
     }
 
     [Fact]
+    public void TheMemoryCulpritIsTheProgramWithTheLargestSumOverItsProcesses()
+    {
+        var largest = CpuSampler.Largest([Reading(1, "Editor", 0, 700), Reading(2, "Browser", 0, 400), Reading(3, "browser", 0, 500)],
+            (name, _) => (name, null));
+        Assert.Equal(new CpuUser("Browser", null, 0, 900), largest);
+        Assert.Null(CpuSampler.Largest([], (name, _) => (name, null)));
+    }
+
+    [Fact]
     public void FirstSampleDoesNotResolveNamesUntilThereIsACpuDelta()
     {
         var sampler = new CpuSampler();

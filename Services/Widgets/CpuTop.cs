@@ -84,6 +84,30 @@ internal sealed class CpuSampler
             .ToList();
     }
 
+    /// <summary>The program holding the most memory, over all its processes.</summary>
+    internal CpuUser? Largest() => Largest(ReadProcesses(), Describe);
+
+    internal static CpuUser? Largest(IEnumerable<ProcessReading> readings, Func<string, int, (string Name, string? Path)> describe)
+    {
+        var most = readings.GroupBy(process => process.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(group => (group.Key, Pid: group.First().Id, Bytes: group.Sum(process => process.WorkingSetBytes)))
+            .OrderByDescending(program => program.Bytes).FirstOrDefault();
+        if (most.Key is null) return null;
+        var (name, path) = describe(most.Key, most.Pid);
+        return new CpuUser(name, path, 0, most.Bytes);
+    }
+
+    /// <summary>The readable name of a running process, or null when it has ended.</summary>
+    internal string? NameOf(int pid)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(pid);
+            return Describe(process.ProcessName, pid).Name;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception) { return null; }
+    }
+
     internal static double Share(double processorMs, double elapsedMs, int logicalProcessors) =>
         elapsedMs > 0 && logicalProcessors > 0
             ? Math.Clamp(processorMs / (elapsedMs * logicalProcessors) * 100, 0, 100)

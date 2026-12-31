@@ -1,8 +1,6 @@
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Threading;
 using Dockhaven.Models;
 using Dockhaven.Services;
 using Dockhaven.Services.Widgets;
@@ -15,7 +13,6 @@ public sealed class SystemWidget : DockWidget
     private const int TopAppCount = 5;
     private readonly Button _tile;
     private readonly WidgetPopup _popup;
-    private readonly DispatcherTimer _timer;
     private readonly Dockhaven.DesktopWidgets.RingGauge _cpuBar;
     private readonly Dockhaven.DesktopWidgets.RingGauge _ramBar;
     private readonly TextBlock _cpuText;
@@ -24,13 +21,13 @@ public sealed class SystemWidget : DockWidget
     private readonly Dockhaven.DesktopWidgets.RingGauge _vramBar;
     private readonly TextBlock _vramText;
     private GpuMemory? _gpu;
-    private bool _gpuBusy;
-    // shortcut: video memory is read from the NVIDIA driver only; switch to DXGI/perf counters if an AMD or Intel card ever matters.
-    private bool _gpuUnavailable;
-    private ulong _lastIdle;
-    private ulong _lastTotal;
+    internal SystemMetrics Metrics { get; init; } = SystemMetrics.Shared;
+    private MetricsWatch? _watch;
+    private bool _started;
+    private SystemReading _last = new();
     private double _cpu;
-    private MemoryStatus _memory;
+    private double _ram;
+    private ulong _ramUsed, _ramTotal;
     private CpuSampler _cpuSampler = new();
     private bool _topBusy;
     private IReadOnlyList<CpuUser> _topApps = [];
@@ -50,8 +47,6 @@ public sealed class SystemWidget : DockWidget
         _tile.SetResourceReference(FrameworkElement.StyleProperty, "WidgetTileButton");
         _tile.Click += (_, _) => TogglePopup();
         _popup = new WidgetPopup(_tile);
-        _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(2) };
-        _timer.Tick += (_, _) => Sample();
         UiText.Current.PropertyChanged += (_, _) => Render();
     }
 
@@ -61,28 +56,36 @@ public sealed class SystemWidget : DockWidget
 
     public override void Start()
     {
-        Sample();
-        _timer.Start();
+        _started = true;
+        Render();
+        Watch(true);
     }
 
     public override void Stop()
     {
-        _timer.Stop();
+        _started = false;
+        Watch(false);
         _popup.Close();
     }
 
     public override void ClosePopup() => _popup.Close();
 
-    public override void SetLive(bool live)
+    public override void SetLive(bool live) => Watch(live && _started);
+
+    // The one sampler of the PC: the video memory on the tile always, the rest only while the popup shows it.
+    private void Watch(bool on)
     {
-        if (!live)
+        if (!on)
         {
-            _timer.Stop();
+            _watch?.Dispose();
+            _watch = null;
             return;
         }
-        Sample();
-        _timer.Start();
+        _watch ??= Metrics.Watch(Take);
+        _watch.Parts = Wanted;
     }
+
+    private MetricParts Wanted => _popup.IsOpen ? MetricParts.All : MetricParts.Card;
 
     /// <summary>A small ring with the percent and the label ("CPU", "RAM") inside.</summary>
     private static (Dockhaven.DesktopWidgets.RingGauge Ring, TextBlock Percent) AddRow(Panel rows, string label)
@@ -103,23 +106,15 @@ public sealed class SystemWidget : DockWidget
         return (ring, percent);
     }
 
-    private void Sample()
+    private void Take(SystemReading reading)
     {
-        if (GetSystemTimes(out var idle, out var kernel, out var user))
-        {
-            var total = kernel + user; // kernel time includes idle time
-            if (_lastTotal != 0 && total > _lastTotal)
-            {
-                var busy = 1 - (double)(idle - _lastIdle) / (total - _lastTotal);
-                _cpu = Math.Clamp(busy * 100, 0, 100);
-            }
-            _lastIdle = idle;
-            _lastTotal = total;
-        }
-
-        var memory = new MemoryStatus { Length = (uint)Marshal.SizeOf<MemoryStatus>() };
-        if (GlobalMemoryStatusEx(ref memory)) _memory = memory;
-        _ = SampleGpuAsync();
+        if (_watch is null) return;
+        _watch.Parts = Wanted;
+        // A value that could not be read keeps the last one on the tile.
+        _cpu = reading.Cpu ?? _cpu;
+        if (reading.Ram is { } ram) (_ram, _ramUsed, _ramTotal) = (ram, reading.RamUsed, reading.RamTotal);
+        _gpu = reading.Card is { } card ? new(card.Name, card.UsedMb, card.TotalMb) : null;
+        _last = reading;
         Render();
         if (!_popup.IsOpen) return;
 #if DEBUG
@@ -153,24 +148,6 @@ public sealed class SystemWidget : DockWidget
         BuildPopup();
     }
 
-    private async Task SampleGpuAsync()
-    {
-        if (_gpuBusy || _gpuUnavailable) return;
-        _gpuBusy = true;
-        try
-        {
-            var reading = await Task.Run(NvidiaMemory.Read);
-            if (reading is null) _gpuUnavailable = true;
-            _gpu = reading is { } card ? new(card.Name, card.UsedMb, card.TotalMb) : null;
-            Render();
-            if (_popup.IsOpen) BuildPopup();
-        }
-        finally
-        {
-            _gpuBusy = false;
-        }
-    }
-
     private sealed record GpuMemory(string Name, double UsedMb, double TotalMb)
     {
         public double Percent => TotalMb > 0 ? Math.Clamp(100 * UsedMb / TotalMb, 0, 100) : 0;
@@ -179,9 +156,9 @@ public sealed class SystemWidget : DockWidget
     private void Render()
     {
         SetBar(_cpuBar, _cpu);
-        SetBar(_ramBar, _memory.MemoryLoad);
+        SetBar(_ramBar, _ram);
         _cpuText.Text = Math.Round(_cpu).ToString(CultureInfo.InvariantCulture);
-        _ramText.Text = Math.Round((double)_memory.MemoryLoad).ToString(CultureInfo.InvariantCulture);
+        _ramText.Text = Math.Round(_ram).ToString(CultureInfo.InvariantCulture);
         var visible = _gpu is not null;
         if ((_vramFace.Visibility == Visibility.Visible) != visible)
         {
@@ -193,7 +170,7 @@ public sealed class SystemWidget : DockWidget
             SetBar(_vramBar, gpu.Percent);
             _vramText.Text = Math.Round(gpu.Percent).ToString(CultureInfo.InvariantCulture);
         }
-        _tile.ToolTip = $"CPU {UiText.Percent(_cpu)} · RAM {Gb(_memory.TotalPhys - _memory.AvailPhys)} / {Gb(_memory.TotalPhys)}"
+        _tile.ToolTip = $"CPU {UiText.Percent(_cpu)} · RAM {Gb(_ramUsed)} / {Gb(_ramTotal)}"
             + (_gpu is { } g ? $" · VRAM {g.UsedMb / 1024:0.0} / {g.TotalMb / 1024:0.0} GB" : "");
     }
 
@@ -218,6 +195,7 @@ public sealed class SystemWidget : DockWidget
             BuildPopup();
         }
         _popup.Toggle();
+        if (_watch is not null) _watch.Parts = Wanted;
     }
 
     private void BuildPopup()
@@ -232,13 +210,15 @@ public sealed class SystemWidget : DockWidget
 
         root.Children.Add(Card(UiText.Get("SysCpu"), UiText.Percent(_cpu), _cpu,
             string.Format(CultureInfo.CurrentCulture, UiText.Get("SysCores"), Environment.ProcessorCount)));
-        var used = _memory.TotalPhys - _memory.AvailPhys;
-        root.Children.Add(Card(UiText.Get("SysRam"), UiText.Percent(_memory.MemoryLoad), _memory.MemoryLoad,
-            string.Format(CultureInfo.CurrentCulture, UiText.Get("SysRamDetail"), Gb(used), Gb(_memory.TotalPhys))));
+        root.Children.Add(Card(UiText.Get("SysRam"), UiText.Percent(_ram), _ram,
+            string.Format(CultureInfo.CurrentCulture, UiText.Get("SysRamDetail"), Gb(_ramUsed), Gb(_ramTotal))));
 
         if (_gpu is { } card)
             root.Children.Add(Card("VRAM", UiText.Percent(card.Percent), card.Percent,
                 $"{card.Name} · {card.UsedMb / 1024:0.0} / {card.TotalMb / 1024:0.0} GB"));
+
+        var fahrenheit = RegionUnits.IsFahrenheit(Dockhaven.DesktopWidgets.Desk.Settings().TemperatureUnit);
+        foreach (var more in MoreReadings(_last, fahrenheit)) root.Children.Add(more);
 
         root.Children.Add(BuildTopApps());
 
@@ -311,34 +291,42 @@ public sealed class SystemWidget : DockWidget
         bar.Margin = new Thickness(0, 6, 0, 5);
         bar.HorizontalAlignment = HorizontalAlignment.Left;
         stack.Children.Add(bar);
-        stack.Children.Add(Ui.Text(detail, 11, brushKey: "TextSecondary"));
+        if (detail.Length > 0) stack.Children.Add(Ui.Text(detail, 11, brushKey: "TextSecondary"));
         var card = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 0, 0, 6), Child = stack };
         card.SetResourceReference(Border.BackgroundProperty, "WidgetTileFill");
         return card;
     }
 
 
-    private static string Gb(ulong bytes) => (bytes / 1073741824d).ToString("0.0", CultureInfo.CurrentCulture) + " GB";
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct MemoryStatus
+    /// <summary>What the popup adds where Windows gives it: the graphics chip's load, then disk activity, network and temperature.</summary>
+    internal static IReadOnlyList<FrameworkElement> MoreReadings(SystemReading reading, bool fahrenheit)
     {
-        public uint Length;
-        public uint MemoryLoad;
-        public ulong TotalPhys;
-        public ulong AvailPhys;
-        public ulong TotalPageFile;
-        public ulong AvailPageFile;
-        public ulong TotalVirtual;
-        public ulong AvailVirtual;
-        public ulong AvailExtendedVirtual;
+        var more = new List<FrameworkElement>();
+        if (reading.Gpu is { } gpu) more.Add(Card(UiText.Get("SystemMonitorGpuLoad"), UiText.Percent(gpu), gpu, ""));
+
+        var lines = new StackPanel();
+        void Line(string label, string value)
+        {
+            var row = new DockPanel { Height = 20 };
+            var reading = Ui.Text(value, 11.5, FontWeights.SemiBold);
+            DockPanel.SetDock(reading, Dock.Right);
+            row.Children.Add(reading);
+            row.Children.Add(Ui.Text(label, 11.5, brushKey: "TextSecondary"));
+            lines.Children.Add(row);
+        }
+        if (reading.Disk is { } disk) Line(UiText.Get("SystemMonitorDiskActivity"), UiText.Percent(disk));
+        if (reading is { Down: { } down, Up: { } up })
+            Line(UiText.Get("SystemMonitorNetwork"), $"↓ {Dockhaven.DesktopWidgets.SystemHub.Speed(down)}  ↑ {Dockhaven.DesktopWidgets.SystemHub.Speed(up)}");
+        if (reading.Temperature is { } degrees) Line(UiText.Get("SystemMonitorTemperature"), RegionUnits.Degrees(degrees, fahrenheit));
+        if (lines.Children.Count > 0)
+        {
+            var card = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 6, 12, 6), Margin = new Thickness(0, 0, 0, 6), Child = lines };
+            card.SetResourceReference(Border.BackgroundProperty, "WidgetTileFill");
+            more.Add(card);
+        }
+        return more;
     }
 
-    [DllImport("kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool GetSystemTimes(out ulong idleTime, out ulong kernelTime, out ulong userTime);
+    private static string Gb(ulong bytes) => (bytes / 1073741824d).ToString("0.0", CultureInfo.CurrentCulture) + " GB";
 
-    [DllImport("kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool GlobalMemoryStatusEx(ref MemoryStatus buffer);
 }

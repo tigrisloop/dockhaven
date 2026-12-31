@@ -36,12 +36,20 @@ internal static class NvidiaMemory
         }
     }
 
+    /// <summary>°C of the card <see cref="Read"/> found, or null. The same thread as <see cref="Read"/>, after it.</summary>
+    internal static int? Temperature()
+    {
+        try { return _card != 0 && nvmlDeviceGetTemperature(_card, 0 /* the chip */, out var degrees) == 0 && degrees is > 0 and < 150 ? (int)degrees : null; }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException) { return null; }
+    }
+
     [StructLayout(LayoutKind.Sequential)] private struct Memory1 { public ulong Total, Free, Used; }
     [StructLayout(LayoutKind.Sequential)] private struct Memory2 { public uint Version; public ulong Total, Reserved, Free, Used; }
 
     private const string Library = "nvml.dll";
     [DllImport(Library), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlInit_v2();
     [DllImport(Library), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetHandleByIndex_v2(uint index, out nint card);
+    [DllImport(Library), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetTemperature(nint card, int sensor, out uint degrees);
     [DllImport(Library), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetName(nint card, [Out] byte[] name, uint size);
     [DllImport(Library), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetMemoryInfo(nint card, out Memory1 memory);
     [DllImport(Library), DefaultDllImportSearchPaths(DllImportSearchPath.System32)] private static extern int nvmlDeviceGetMemoryInfo_v2(nint card, ref Memory2 memory);
