@@ -40,10 +40,10 @@ internal static partial class ElevatedTool
 
     /// <summary>
     /// Shows the command, lets Windows ask, runs it and waits. Call it on the UI thread: it shows a dialog.
-    /// Declined means nothing was changed.
+    /// Declined means nothing was changed. stillWanted is asked after the person's yes: false stops the run, as a no would.
     /// </summary>
-    internal static Task<ElevatedResult> RunAsync(string tool, IReadOnlyList<string> arguments, Window? owner = null) =>
-        RunAsync(tool, arguments, command => Ask(command, owner), Start);
+    internal static Task<ElevatedResult> RunAsync(string tool, IReadOnlyList<string> arguments, Window? owner = null, Func<bool>? stillWanted = null) =>
+        RunAsync(tool, arguments, command => Ask(command, owner) && (stillWanted?.Invoke() ?? true), Start);
 
     /// <summary>The same, with the question and the start stood in for.</summary>
     internal static async Task<ElevatedResult> RunAsync(string tool, IReadOnlyList<string> arguments,

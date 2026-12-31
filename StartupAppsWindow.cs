@@ -20,7 +20,7 @@ internal sealed class StartupAppsWindow : Window
 
     // Windows: replaced in tests.
     internal Action<string> OpenTarget = OpenNow;
-    internal Func<string, IReadOnlyList<string>, Task<ElevatedResult>> Elevate;
+    internal Func<string, IReadOnlyList<string>, Func<bool>, Task<ElevatedResult>> Elevate;
 
     /// <summary>Switches the selected entry off, or on again.</summary>
     internal readonly Button Toggle, StorePage;
@@ -49,7 +49,7 @@ internal sealed class StartupAppsWindow : Window
     {
         _items = items;
         _publisher = publisher;
-        Elevate = (tool, arguments) => ElevatedTool.RunAsync(tool, arguments, this);
+        Elevate = (tool, arguments, stillWanted) => ElevatedTool.RunAsync(tool, arguments, this, stillWanted);
 
         Title = UiText.Get("StartupAppsTitle");
         Width = 720;

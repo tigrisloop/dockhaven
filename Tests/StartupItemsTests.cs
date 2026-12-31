@@ -23,11 +23,14 @@ internal sealed class MadeUpStartup : IStartupFolders, IStartupTasks, IStartupAp
     internal Exception? WriteFails;
     internal bool TasksFail;
     internal Exception Denied = new UnauthorizedAccessException();
+    internal Action DuringQuestion = () => { };
+    internal Action AfterRecordRead = () => { }; // the clock is asked between reading the record and saving it
 
     private readonly string _folder = Directory.CreateTempSubdirectory("dockhaven-f40-").FullName;
     internal string RecordFile => Path.Combine(_folder, "startup-undo.json");
 
-    internal StartupItems Items() => new(Registry, this, this, this, RecordFile, () => new DateTime(2026, 5, 4, 3, 2, 1, DateTimeKind.Utc));
+    internal StartupItems Items() => new(Registry, this, this, this, RecordFile,
+        () => { AfterRecordRead(); return new DateTime(2026, 5, 4, 3, 2, 1, DateTimeKind.Utc); });
     public void Dispose() => Directory.Delete(_folder, true);
 
     internal static RegKey Approval(RegRoot root, string leaf) => new(root, Approved + leaf);
@@ -68,12 +71,14 @@ internal sealed class MadeUpStartup : IStartupFolders, IStartupTasks, IStartupAp
     }
 
     /// <summary>Stands in for the elevated tool: the same list of allowed shapes, then the change on the made-up PC.</summary>
-    internal Task<ElevatedResult> Elevate(string tool, IReadOnlyList<string> arguments)
+    internal Task<ElevatedResult> Elevate(string tool, IReadOnlyList<string> arguments, Func<bool> stillWanted)
     {
         var args = arguments.ToArray();
         if (ElevatedTool.StartInfo(tool, args) is null) return Task.FromResult(ElevatedResult.Failed);
-        Elevated.Add((tool, args));
+        DuringQuestion(); // Dockhaven's own question is on the screen
         if (Answer != ElevatedResult.Done) return Task.FromResult(Answer);
+        if (!stillWanted()) return Task.FromResult(ElevatedResult.Declined);
+        Elevated.Add((tool, args));
         if (tool == "schtasks.exe") Switch(args[2], args[3] == "/ENABLE");
         else Set(new RegKey(RegRoot.Machine, args[1][@"HKLM\".Length..]), args[3], args[0] == "add" ? Convert.FromHexString(args[7]) : null);
         return Task.FromResult(ElevatedResult.Done);
@@ -344,6 +349,61 @@ public sealed class StartupItemsTests : IDisposable
         Assert.Equal("schtasks.exe", Assert.Single(_pc.Elevated).Tool);
     }
 
+    [Fact]
+    public async Task ARecordThatCannotBeReadStopsTheChange()
+    {
+        UserEntry("Other");
+        await Turn(false); // leaves the record of another entry
+        var record = File.ReadAllText(_pc.RecordFile);
+        _pc.Set(new RegKey(RegRoot.User, MadeUpStartup.Run), "Other", null);
+        UserEntry();
+        _pc.Writes.Clear();
+        // Held by another program while it is read, free again by the time it would be saved.
+        var held = new FileStream(_pc.RecordFile, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        _pc.AfterRecordRead = held.Dispose;
+
+        var result = await Turn(false);
+        held.Dispose();
+
+        Assert.Equal(ElevatedResult.Failed, result);
+        Assert.Empty(_pc.Writes);
+        Assert.Equal(record, File.ReadAllText(_pc.RecordFile));
+    }
+
+    [Theory]
+    [InlineData("070000000102030405060708")]
+    [InlineData("090000000000000000000000")]
+    public async Task AValueThatChangedWhileTheQuestionWasOpenIsNotOverwritten(string elsewhere)
+    {
+        _pc.Set(new RegKey(RegRoot.Machine, MadeUpStartup.PcRun), "Everyone", @"C:\Tools\all.exe");
+        _pc.DuringQuestion = () => _pc.Set(MadeUpStartup.Approval(RegRoot.Machine, "Run"), "Everyone", Hex(elsewhere));
+
+        Assert.Equal(ElevatedResult.Failed, await Turn(false));
+
+        Assert.Empty(_pc.Elevated);
+        Assert.Equal(Hex(elsewhere), _pc.Bytes(RegRoot.Machine, "Run", "Everyone"));
+    }
+
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]
+    public void ASwitchedOffSignInTriggerDoesNotCount(bool enabled, int found)
+    {
+        dynamic trigger = new System.Dynamic.ExpandoObject(), definition = new System.Dynamic.ExpandoObject(), task = new System.Dynamic.ExpandoObject();
+        trigger.Type = 9;
+        trigger.Enabled = enabled;
+        definition.Triggers = new object[] { trigger };
+        definition.Actions = Array.Empty<object>();
+        task.Path = @"\Example\Updater";
+        task.Enabled = true;
+        task.Definition = definition;
+        var list = new List<LogonTask>();
+
+        WindowsLogonTasks.Add((object)task, list);
+
+        Assert.Equal(found, list.Count);
+    }
+
     /// <summary>Preferences.StartsAtLogin reads this very value, so the Settings switch follows what is done here.</summary>
     [Fact]
     public async Task DockhavensOwnEntryStaysInStepWithItsSetting()
@@ -492,6 +552,30 @@ public sealed class StartupAppsWindowTests
         Assert.Equal(["ms-settings:startupapps"], opened);
         return Task.CompletedTask;
     });
+
+    /// <summary>The Settings switch, shown again after something else switched Dockhaven's start.</summary>
+    [Theory]
+    [InlineData(true)] // untouched: follows
+    [InlineData(false)] // the person's unsaved change stays
+    public void TheSettingsSwitchIsReadAgainUnlessItWasEdited(bool untouched)
+    {
+        Sta.Run(() =>
+        {
+            var window = (SettingsWindow)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(SettingsWindow));
+            const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            void Set(string field, object value) => typeof(SettingsWindow).GetField(field, hidden)!.SetValue(window, value);
+            var toggle = new System.Windows.Controls.CheckBox { IsChecked = true };
+            Set("StartupToggle", toggle);
+            Set("_startupAvailable", true);
+            Set("_startupEnabled", untouched); // false with a ticked box: ticked by the person, not saved yet
+            var reread = typeof(SettingsWindow).GetMethod("RereadStartup", hidden)!;
+
+            reread.Invoke(window, [(false, (string?)null)]);
+
+            Assert.Equal(!untouched, toggle.IsChecked);
+            Assert.False((bool)typeof(SettingsWindow).GetField("_startupEnabled", hidden)!.GetValue(window)!);
+        });
+    }
 
     [Fact]
     public void TasksThatCannotBeReadAreSaidToBeMissing() => OnWindow(pc => pc.TasksFail = true, (_, window, _) =>

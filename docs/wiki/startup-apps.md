@@ -12,8 +12,10 @@
 - The entry, shortcut and task are never deleted; no listed program is started. Commands are text.
 - The bytes from before Dockhaven's first change are in `startup-undo.json` in the data folder, saved before the write. Switching back writes exactly those, or removes the value when there was none. A value changed elsewhere replaces the record. The record is not in the settings backup: it names programs.
 - PC entries go through [the elevated tool](elevated-tool.md). A task is switched with its own `Enabled`, and with `schtasks` only when Windows denies that.
-- Dockhaven's own entry is the same value `Preferences.StartsAtLogin` reads.
+- Dockhaven's own entry is the same value `Preferences.StartsAtLogin` reads. An open Settings window reads it again when it comes to the front, unless its switch has an unsaved change.
+- A record that cannot be read stops the change. The value is compared again after Dockhaven's question, before the tool runs (Windows' own prompt comes later).
+- A task counts only when its logon trigger is switched on.
 
-**Limits.** Startup impact has no documented source: always "Not measured". Publisher is the company in the file's version information, not a checked signature. Tasks this account may not read are not listed. A Settings window already open shows Dockhaven's old switch until it is reopened.
+**Limits.** Startup impact has no documented source: always "Not measured". Publisher is the company in the file's version information, not a checked signature. Tasks this account may not read are not listed.
 
 **By hand.** Compare each kind with Task Manager on Windows 10 and 11; a real switch of a PC entry and of an administrator's task.

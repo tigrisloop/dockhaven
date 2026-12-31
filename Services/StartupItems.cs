@@ -99,7 +99,7 @@ internal sealed class StartupItems(IRegistry registry, IStartupFolders folders, 
     /// Switches one entry on or off. Declined: the person said no, nothing changed. Failed: it is gone, its value is not one
     /// Dockhaven knows, or Windows did not take the change.
     /// </summary>
-    internal async Task<ElevatedResult> SetAsync(StartupItem item, bool on, Func<string, IReadOnlyList<string>, Task<ElevatedResult>> elevate)
+    internal async Task<ElevatedResult> SetAsync(StartupItem item, bool on, Func<string, IReadOnlyList<string>, Func<bool>, Task<ElevatedResult>> elevate)
     {
         if (item.Source == StartupSource.Task) return await SetTask(item.Name, on, elevate);
         if (!Present(item)) return ElevatedResult.Failed;
@@ -111,7 +111,8 @@ internal sealed class StartupItems(IRegistry registry, IStartupFolders folders, 
         if (state == wanted) return ElevatedResult.Done;
 
         var bytes = (byte[]?)current;
-        var records = Load();
+        // Unreadable is not empty: saving over it would lose the bytes it keeps.
+        if (Load() is not { } records) return ElevatedResult.Failed;
         var id = $"{item.Source}|{item.Name}";
         var kept = records.GetValueOrDefault(id);
         // A value Dockhaven did not write was changed elsewhere: that one is now the one to return to.
@@ -121,7 +122,10 @@ internal sealed class StartupItems(IRegistry registry, IStartupFolders folders, 
         // Kept before anything is written, so the old bytes cannot be lost.
         records[id] = new Change(Hex(original), Hex(target));
         if (!Save(records)) return ElevatedResult.Failed;
-        var result = await Write(item, target, elevate);
+        // The question can stay open for long: what it was asked about must still be there when the tool runs.
+        var changed = false;
+        var result = await Write(item, target, elevate, () => !(changed = !Holds(item, bytes)));
+        if (changed) result = ElevatedResult.Failed;
         if (result != ElevatedResult.Done)
         {
             if (kept is null) records.Remove(id);
@@ -202,13 +206,21 @@ internal sealed class StartupItems(IRegistry registry, IStartupFolders folders, 
             : folders.Read(item.Source == StartupSource.CommonFolder).Any(e => e.Name.Equals(item.Name, StringComparison.OrdinalIgnoreCase));
     }
 
-    private async Task<ElevatedResult> Write(StartupItem item, byte[]? value, Func<string, IReadOnlyList<string>, Task<ElevatedResult>> elevate)
+    private bool Holds(StartupItem item, byte[]? bytes) => Approval(item.Source, item.Name) switch
+    {
+        null => bytes is null,
+        byte[] now => bytes is not null && now.AsSpan().SequenceEqual(bytes),
+        _ => false
+    };
+
+    private async Task<ElevatedResult> Write(StartupItem item, byte[]? value, Func<string, IReadOnlyList<string>, Func<bool>, Task<ElevatedResult>> elevate,
+        Func<bool> unchanged)
     {
         var key = ApprovalKey(item.Source);
         if (item.ForWholePc)
             return await elevate("reg.exe", value is null
                 ? ["delete", key.ToString(), "/v", item.Name, "/f"]
-                : ["add", key.ToString(), "/v", item.Name, "/t", "REG_BINARY", "/d", Convert.ToHexString(value), "/f"]);
+                : ["add", key.ToString(), "/v", item.Name, "/t", "REG_BINARY", "/d", Convert.ToHexString(value), "/f"], unchanged);
         try
         {
             approvals.Write(key, item.Name, value);
@@ -221,7 +233,7 @@ internal sealed class StartupItems(IRegistry registry, IStartupFolders folders, 
         }
     }
 
-    private async Task<ElevatedResult> SetTask(string path, bool on, Func<string, IReadOnlyList<string>, Task<ElevatedResult>> elevate)
+    private async Task<ElevatedResult> SetTask(string path, bool on, Func<string, IReadOnlyList<string>, Func<bool>, Task<ElevatedResult>> elevate)
     {
         try
         {
@@ -230,7 +242,7 @@ internal sealed class StartupItems(IRegistry registry, IStartupFolders folders, 
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or COMException { HResult: AccessDenied })
         {
-            return await elevate("schtasks.exe", ["/Change", "/TN", path, on ? "/ENABLE" : "/DISABLE"]);
+            return await elevate("schtasks.exe", ["/Change", "/TN", path, on ? "/ENABLE" : "/DISABLE"], () => true);
         }
         catch (Exception ex) when (ex is COMException or IOException)
         {
@@ -246,15 +258,16 @@ internal sealed class StartupItems(IRegistry registry, IStartupFolders folders, 
     private static bool Usable(string? hex) =>
         hex is null || hex.Length == 24 && hex.All(char.IsAsciiHexDigit) && StateOf(Convert.FromHexString(hex)) != StartupState.Unknown;
 
-    private Dictionary<string, Change> Load()
+    /// <summary>Empty when there is no record yet or it is damaged; null when it is there and cannot be read.</summary>
+    private Dictionary<string, Change>? Load()
     {
-        try
+        try { return JsonSerializer.Deserialize<Dictionary<string, Change>>(System.IO.File.ReadAllText(recordFile)) ?? []; }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException or JsonException) { return []; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            if (System.IO.File.Exists(recordFile))
-                return JsonSerializer.Deserialize<Dictionary<string, Change>>(System.IO.File.ReadAllText(recordFile)) ?? [];
+            AppLog.Write("Startup apps: the undo record could not be read: " + ex.GetType().Name);
+            return null;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
-        return [];
     }
 
     private bool Save(Dictionary<string, Change> records)
@@ -335,10 +348,10 @@ internal sealed class WindowsLogonTasks : IStartupTasks
         catch (Exception ex) when (ex is COMException or UnauthorizedAccessException or IOException) { }
     }
 
-    private static void Add(dynamic task, List<LogonTask> found)
+    internal static void Add(dynamic task, List<LogonTask> found)
     {
         var atLogon = false;
-        foreach (dynamic trigger in task.Definition.Triggers) atLogon |= (int)trigger.Type == AtLogon;
+        foreach (dynamic trigger in task.Definition.Triggers) atLogon |= (int)trigger.Type == AtLogon && (bool)trigger.Enabled;
         if (!atLogon) return;
         string command = "", file = "";
         foreach (dynamic action in task.Definition.Actions)
