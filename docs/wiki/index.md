@@ -47,3 +47,4 @@ Page: [uninstaller.md](uninstaller.md) (installed programs, their uninstallers, 
 Page: [screen-time.md](screen-time.md) (per-app use and daily limits: what is stored, when counting stops).
 Page: [visualizer.md](visualizer.md) (the island music visualizer: when it captures, the Rust loopback code).
 Page: [shell-helper.md](shell-helper.md) (the Rust process that loads file icons and thumbnails: protocol, timeouts, failures).
+Page: [media-actions.md](media-actions.md) (resize, convert, compress and trim pictures and videos; what replace does).
