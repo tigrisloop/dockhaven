@@ -2731,5 +2731,22 @@
  "ThemeGalleryProblemTooBig": "Senarai galeri terlalu besar.",
  "ThemeGalleryProblemCheck": "Fail tidak sepadan dengan senarai galeri, jadi ia ditolak.",
  "DeskDashboardShortcut": "Papan Pemuka Widget",
- "DeskDashboardEmpty": "Belum ada widget pada desktop."
+ "DeskDashboardEmpty": "Belum ada widget pada desktop.",
+ "SyncSetting": "Segerakkan tetapan melalui folder",
+ "SyncHelp": "Mengekalkan rupa dok, pin dan widget dok sama pada PC anda, melalui folder yang boleh dicapai oleh mereka semua (OneDrive, NAS). Nota, tugasan, kunci, pautan kalendar, widget desktop, folder pilihan dan tetapan yang terikat pada skrin PC ini kekal di sini. Semasa profil dok dihidupkan, pin juga kekal di sini.",
+ "SyncChooseFolder": "Pilih folder…",
+ "SyncNoFolder": "Tiada folder dipilih",
+ "SyncNow": "Segerakkan sekarang",
+ "SyncTakeFolder": "Ambil folder",
+ "SyncKeepMine": "Simpan PC ini",
+ "SyncTakeAsk": "Ambil tetapan daripada folder penyegerakan? Dockhaven dimulakan semula. Fail lama disimpan dalam folder datanya.",
+ "SyncChecking": "Melihat folder…",
+ "SyncInStep": "PC dan folder ini dikemas kini.",
+ "SyncChanged": "PC lain menukar tetapan dalam folder penyegerakan.",
+ "SyncBoth": "PC ini dan folder penyegerakan mempunyai tetapan yang berbeza. Pilih yang mana untuk disimpan.",
+ "SyncUnreachable": "Folder penyegerakan tidak dapat dicapai. Tiada apa yang diubah.",
+ "SyncDamaged": "Fail dalam folder penyegerakan tidak boleh dibaca. Ia tidak digunakan dan tidak ditulis.",
+ "SyncNewerVersion": "Fail dalam folder penyegerakan adalah daripada Dockhaven yang lebih baharu. Kemas kini PC ini; fail itu dibiarkan begitu sahaja.",
+ "SyncLocalUnreadable": "Fail tetapan pada PC ini tidak boleh dibaca, jadi tiada apa-apa yang disegerakkan.",
+ "SyncCopies": "Folder juga menyimpan salinan lain ({0}). Mereka tidak dibaca atau diubah."
 }

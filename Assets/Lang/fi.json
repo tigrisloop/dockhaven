@@ -2745,5 +2745,22 @@
  "ThemeGalleryProblemTooBig": "Gallerialista on liian suuri.",
  "ThemeGalleryProblemCheck": "Tiedosto ei vastaa gallerialuetteloa, joten se hylättiin.",
  "DeskDashboardShortcut": "Widget-hallintapaneeli",
- "DeskDashboardEmpty": "Työpöydällä ei ole vielä widgetejä."
+ "DeskDashboardEmpty": "Työpöydällä ei ole vielä widgetejä.",
+ "SyncSetting": "Synkronoi asetukset kansion kautta",
+ "SyncHelp": "Pitää telakan ulkoasun, nastat ja telakointiwidgetit samoina tietokoneissasi kansion kautta, johon ne kaikki pääsevät (OneDrive, NAS). Muistiinpanot, tehtävät, avaimet, kalenterilinkki, työpöytäwidgetit, valitut kansiot ja tämän tietokoneen näyttöihin liittyvät asetukset pysyvät täällä. Kun telakointiprofiilit ovat käytössä, nastat pysyvät myös täällä.",
+ "SyncChooseFolder": "Valitse kansio…",
+ "SyncNoFolder": "Kansiota ei ole valittu",
+ "SyncNow": "Synkronoi nyt",
+ "SyncTakeFolder": "Ota kansio",
+ "SyncKeepMine": "Pidä tämä PC",
+ "SyncTakeAsk": "Poistetaanko asetukset synkronointikansiosta? Dockhaven käynnistyy uudelleen. Vanhat tiedostot säilytetään sen tietokansiossa.",
+ "SyncChecking": "Kansiota katsoessa…",
+ "SyncInStep": "Tämä tietokone ja kansio ovat ajan tasalla.",
+ "SyncChanged": "Toinen tietokone muutti synkronointikansion asetuksia.",
+ "SyncBoth": "Tällä tietokoneella ja synkronointikansiolla on eri asetukset. Valitse kumpi haluat säilyttää.",
+ "SyncUnreachable": "Synkronointikansioon ei saada yhteyttä. Mitään ei muutettu.",
+ "SyncDamaged": "Synkronointikansiossa olevaa tiedostoa ei voi lukea. Sitä ei käytetty eikä kirjoitettu.",
+ "SyncNewerVersion": "Synkronointikansiossa oleva tiedosto on uudemmasta Dockhaven. Päivitä tämä PC; tiedosto jätettiin ennalleen.",
+ "SyncLocalUnreadable": "Tämän tietokoneen asetustiedostoa ei voi lukea, joten mitään ei synkronoida.",
+ "SyncCopies": "Kansiossa on myös muita kopioita ({0}). Niitä ei lueta tai muuteta."
 }

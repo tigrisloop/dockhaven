@@ -2732,5 +2732,22 @@
  "ThemeGalleryProblemTooBig": "Daftar galeri terlalu besar.",
  "ThemeGalleryProblemCheck": "File tidak cocok dengan daftar galeri, sehingga ditolak.",
  "DeskDashboardShortcut": "Dasbor Widget",
- "DeskDashboardEmpty": "Belum ada widget di desktop."
+ "DeskDashboardEmpty": "Belum ada widget di desktop.",
+ "SyncSetting": "Sinkronkan pengaturan melalui folder",
+ "SyncHelp": "Menjaga tampilan dok, pin, dan widget dok tetap sama di PC Anda, melalui folder yang dapat dijangkau semua orang (OneDrive, NAS). Catatan, hal yang harus dilakukan, kunci, tautan kalender, widget desktop, folder yang dipilih, dan pengaturan yang terkait dengan layar PC ini tetap ada di sini. Saat profil dok aktif, pin juga tetap ada di sini.",
+ "SyncChooseFolder": "Pilih map…",
+ "SyncNoFolder": "Tidak ada folder yang dipilih",
+ "SyncNow": "Sinkronkan sekarang",
+ "SyncTakeFolder": "Ambil foldernya",
+ "SyncKeepMine": "Simpan PC ini",
+ "SyncTakeAsk": "Ambil pengaturan dari folder sinkronisasi? Dockhaven dimulai ulang. File-file lama disimpan di folder datanya.",
+ "SyncChecking": "Melihat foldernya…",
+ "SyncInStep": "PC ini dan foldernya sudah yang terbaru.",
+ "SyncChanged": "PC lain mengubah pengaturan di folder sinkronisasi.",
+ "SyncBoth": "PC ini dan folder sinkronisasi memiliki pengaturan yang berbeda. Pilih mana yang ingin disimpan.",
+ "SyncUnreachable": "Folder sinkronisasi tidak dapat dijangkau. Tidak ada yang berubah.",
+ "SyncDamaged": "File di folder sinkronisasi tidak dapat dibaca. Itu tidak digunakan dan tidak ditulis ulang.",
+ "SyncNewerVersion": "File dalam folder sinkronisasi berasal dari Dockhaven yang lebih baru. Perbarui PC ini; file tersebut dibiarkan apa adanya.",
+ "SyncLocalUnreadable": "File pengaturan di PC ini tidak dapat dibaca, jadi tidak ada yang disinkronkan.",
+ "SyncCopies": "Folder ini juga menyimpan salinan lainnya ({0}). Mereka tidak dibaca atau diubah."
 }

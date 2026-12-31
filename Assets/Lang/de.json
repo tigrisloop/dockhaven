@@ -2746,5 +2746,22 @@
  "ThemeGalleryProblemTooBig": "Die Galerieliste ist zu groß.",
  "ThemeGalleryProblemCheck": "Die Datei stimmt nicht mit der Galerieliste überein und wurde daher abgelehnt.",
  "DeskDashboardShortcut": "Widget-Dashboard",
- "DeskDashboardEmpty": "Es sind noch keine Widgets auf dem Desktop vorhanden."
+ "DeskDashboardEmpty": "Es sind noch keine Widgets auf dem Desktop vorhanden.",
+ "SyncSetting": "Synchronisieren Sie die Einstellungen über einen Ordner",
+ "SyncHelp": "Behält das Aussehen des Docks, die Pins und Dock-Widgets auf Ihren PCs bei, über einen Ordner, auf den alle zugreifen können (OneDrive, ein NAS). Notizen, Aufgaben, Tasten, der Kalenderlink, Desktop-Widgets, ausgewählte Ordner und Einstellungen, die mit den Bildschirmen dieses PCs verknüpft sind, bleiben hier. Während die Dock-Profile aktiviert sind, bleiben die Stifte auch hier.",
+ "SyncChooseFolder": "Ordner auswählen…",
+ "SyncNoFolder": "Kein Ordner ausgewählt",
+ "SyncNow": "Jetzt synchronisieren",
+ "SyncTakeFolder": "Nimm den Ordner",
+ "SyncKeepMine": "Behalten Sie diesen PC",
+ "SyncTakeAsk": "Die Einstellungen aus dem Sync-Ordner übernehmen? Dockhaven startet neu. Die alten Dateien werden im Datenordner gespeichert.",
+ "SyncChecking": "Blick auf den Ordner …",
+ "SyncInStep": "Dieser PC und der Ordner sind auf dem neuesten Stand.",
+ "SyncChanged": "Ein anderer PC hat die Einstellungen im Synchronisierungsordner geändert.",
+ "SyncBoth": "Dieser PC und der Synchronisierungsordner haben unterschiedliche Einstellungen. Wählen Sie aus, was Sie behalten möchten.",
+ "SyncUnreachable": "Der Synchronisierungsordner kann nicht erreicht werden. Es wurde nichts geändert.",
+ "SyncDamaged": "Die Datei im Synchronisierungsordner kann nicht gelesen werden. Es wurde nicht verwendet und nicht überschrieben.",
+ "SyncNewerVersion": "Die Datei im Synchronisierungsordner stammt von einem neueren Dockhaven. Aktualisieren Sie diesen PC; Die Datei wurde so belassen, wie sie ist.",
+ "SyncLocalUnreadable": "Eine Einstellungsdatei auf diesem PC kann nicht gelesen werden, daher wird nichts synchronisiert.",
+ "SyncCopies": "Der Ordner enthält auch andere Kopien ({0}). Sie werden nicht gelesen oder verändert."
 }

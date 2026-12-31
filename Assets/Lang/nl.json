@@ -2744,5 +2744,22 @@
  "ThemeGalleryProblemTooBig": "De galerijlijst is te groot.",
  "ThemeGalleryProblemCheck": "Het bestand komt niet overeen met de galerijlijst en is daarom geweigerd.",
  "DeskDashboardShortcut": "Widgetdashboard",
- "DeskDashboardEmpty": "Er zijn nog geen widgets op het bureaublad."
+ "DeskDashboardEmpty": "Er zijn nog geen widgets op het bureaublad.",
+ "SyncSetting": "Synchroniseer instellingen via een map",
+ "SyncHelp": "Houdt het uiterlijk, de pinnen en de dockwidgets van het dock hetzelfde op uw pc's, via een map waar ze allemaal bij kunnen (OneDrive, een NAS). Notities, taken, sleutels, de agendalink, bureaubladwidgets, gekozen mappen en instellingen die aan de schermen van deze pc zijn gekoppeld, blijven hier. Zolang de dockprofielen zijn ingeschakeld, blijven de pinnen hier ook staan.",
+ "SyncChooseFolder": "Kies map…",
+ "SyncNoFolder": "Geen map gekozen",
+ "SyncNow": "Synchroniseer nu",
+ "SyncTakeFolder": "Neem de map",
+ "SyncKeepMine": "Bewaar deze pc",
+ "SyncTakeAsk": "De instellingen uit de synchronisatiemap halen? Dockhaven wordt opnieuw opgestart. De oude bestanden worden bewaard in de datamap.",
+ "SyncChecking": "Kijkend naar de map...",
+ "SyncInStep": "Deze pc en de map zijn up-to-date.",
+ "SyncChanged": "Een andere pc heeft de instellingen in de synchronisatiemap gewijzigd.",
+ "SyncBoth": "Deze pc en de synchronisatiemap hebben verschillende instellingen. Kies welke u wilt behouden.",
+ "SyncUnreachable": "De synchronisatiemap kan niet worden bereikt. Er werd niets veranderd.",
+ "SyncDamaged": "Het bestand in de synchronisatiemap kan niet worden gelezen. Het is niet gebruikt en niet overschreven.",
+ "SyncNewerVersion": "Het bestand in de synchronisatiemap is van een nieuwer Dockhaven. Update deze pc; het bestand werd gelaten zoals het is.",
+ "SyncLocalUnreadable": "Een instellingenbestand op deze pc kan niet worden gelezen en er wordt dus niets gesynchroniseerd.",
+ "SyncCopies": "De map bevat ook andere exemplaren ({0}). Ze worden niet gelezen of gewijzigd."
 }

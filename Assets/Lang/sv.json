@@ -2745,5 +2745,22 @@
  "ThemeGalleryProblemTooBig": "Gallerilistan är för stor.",
  "ThemeGalleryProblemCheck": "Filen matchar inte gallerilistan, så den avvisades.",
  "DeskDashboardShortcut": "Widget Dashboard",
- "DeskDashboardEmpty": "Det finns inga widgets på skrivbordet än."
+ "DeskDashboardEmpty": "Det finns inga widgets på skrivbordet än.",
+ "SyncSetting": "Synkronisera inställningar genom en mapp",
+ "SyncHelp": "Håller dockans utseende, stift och dockningswidgets samma på dina datorer, genom en mapp som de alla kan nå (OneDrive, en NAS). Anteckningar, att göra, nycklar, kalenderlänken, skrivbordswidgets, valda mappar och inställningar kopplade till den här datorns skärmar stannar här. Medan dockningsprofiler är på, stannar stift här också.",
+ "SyncChooseFolder": "Välj mapp...",
+ "SyncNoFolder": "Ingen mapp har valts",
+ "SyncNow": "Synkronisera nu",
+ "SyncTakeFolder": "Ta mappen",
+ "SyncKeepMine": "Behåll den här datorn",
+ "SyncTakeAsk": "Ta inställningarna från synkroniseringsmappen? Dockhaven startar om. De gamla filerna förvaras i dess datamapp.",
+ "SyncChecking": "Tittar på mappen...",
+ "SyncInStep": "Den här datorn och mappen är uppdaterade.",
+ "SyncChanged": "En annan dator ändrade inställningarna i synkroniseringsmappen.",
+ "SyncBoth": "Den här datorn och synkroniseringsmappen har olika inställningar. Välj vilken du vill behålla.",
+ "SyncUnreachable": "Synkroniseringsmappen kan inte nås. Ingenting ändrades.",
+ "SyncDamaged": "Filen i synkroniseringsmappen kan inte läsas. Den användes inte och skrevs inte över.",
+ "SyncNewerVersion": "Filen i synkroniseringsmappen är från en nyare Dockhaven. Uppdatera den här datorn; filen lämnades som den är.",
+ "SyncLocalUnreadable": "En inställningsfil på den här datorn kan inte läsas, så ingenting synkroniseras.",
+ "SyncCopies": "Mappen innehåller även andra kopior ({0}). De läses inte eller ändras."
 }

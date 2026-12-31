@@ -2746,5 +2746,22 @@
  "ThemeGalleryProblemTooBig": "La lista de galerías es demasiado grande.",
  "ThemeGalleryProblemCheck": "El archivo no coincide con la lista de la galería, por lo que fue rechazado.",
  "DeskDashboardShortcut": "Panel de widgets",
- "DeskDashboardEmpty": "Todavía no hay widgets en el escritorio."
+ "DeskDashboardEmpty": "Todavía no hay widgets en el escritorio.",
+ "SyncSetting": "Sincronizar la configuración a través de una carpeta",
+ "SyncHelp": "Mantiene la misma apariencia, pines y widgets de la base en sus PC, a través de una carpeta a la que todos pueden acceder (OneDrive, un NAS). Las notas, las tareas pendientes, las claves, el enlace del calendario, los widgets del escritorio, las carpetas elegidas y las configuraciones vinculadas a las pantallas de esta PC permanecen aquí. Mientras los perfiles de muelle están activados, los pines también permanecen aquí.",
+ "SyncChooseFolder": "Elija carpeta…",
+ "SyncNoFolder": "No se ha elegido ninguna carpeta",
+ "SyncNow": "Sincronizar ahora",
+ "SyncTakeFolder": "toma la carpeta",
+ "SyncKeepMine": "Mantenga esta PC",
+ "SyncTakeAsk": "¿Tomar la configuración de la carpeta de sincronización? Dockhaven se reinicia. Los archivos antiguos se guardan en su carpeta de datos.",
+ "SyncChecking": "Mirando la carpeta...",
+ "SyncInStep": "Esta PC y la carpeta están actualizadas.",
+ "SyncChanged": "Otra PC cambió la configuración en la carpeta de sincronización.",
+ "SyncBoth": "Esta PC y la carpeta de sincronización tienen configuraciones diferentes. Elige cuál conservar.",
+ "SyncUnreachable": "No se puede acceder a la carpeta de sincronización. No se cambió nada.",
+ "SyncDamaged": "El archivo en la carpeta de sincronización no se puede leer. No fue usado ni sobrescrito.",
+ "SyncNewerVersion": "El archivo en la carpeta de sincronización es de un Dockhaven más reciente. Actualice esta PC; el archivo se dejó como está.",
+ "SyncLocalUnreadable": "No se puede leer un archivo de configuración en esta PC, por lo que no se sincroniza nada.",
+ "SyncCopies": "La carpeta también contiene otras copias ({0}). No se leen ni se modifican."
 }

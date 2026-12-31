@@ -2775,5 +2775,22 @@
  "ThemeGalleryProblemTooBig": "Lista galerii jest za duża.",
  "ThemeGalleryProblemCheck": "Plik nie pasuje do listy galerii, dlatego został odrzucony.",
  "DeskDashboardShortcut": "Panel widgetów",
- "DeskDashboardEmpty": "Na pulpicie nie ma jeszcze widżetów."
+ "DeskDashboardEmpty": "Na pulpicie nie ma jeszcze widżetów.",
+ "SyncSetting": "Synchronizuj ustawienia poprzez folder",
+ "SyncHelp": "Zachowuje ten sam wygląd stacji dokującej, jej piny i widżety stacji dokującej na komputerach PC za pośrednictwem folderu, do którego wszyscy mają dostęp (OneDrive, NAS). Notatki, zadania, klucze, łącze do kalendarza, widżety pulpitu, wybrane foldery i ustawienia powiązane z ekranami tego komputera pozostają tutaj. Gdy profile stacji dokującej są włączone, szpilki również tu pozostają.",
+ "SyncChooseFolder": "Wybierz folder…",
+ "SyncNoFolder": "Nie wybrano folderu",
+ "SyncNow": "Zsynchronizuj teraz",
+ "SyncTakeFolder": "Weź folder",
+ "SyncKeepMine": "Zachowaj ten komputer",
+ "SyncTakeAsk": "Pobrać ustawienia z folderu synchronizacji? Dockhaven uruchamia się ponownie. Stare pliki są przechowywane w folderze danych.",
+ "SyncChecking": "Patrząc na folder…",
+ "SyncInStep": "Ten komputer i folder są aktualne.",
+ "SyncChanged": "Inny komputer zmienił ustawienia w folderze synchronizacji.",
+ "SyncBoth": "Ten komputer i folder synchronizacji mają różne ustawienia. Wybierz, które chcesz zachować.",
+ "SyncUnreachable": "Nie można uzyskać dostępu do folderu synchronizacji. Nic nie zostało zmienione.",
+ "SyncDamaged": "Nie można odczytać pliku w folderze synchronizacji. Nie był używany i nie był zapisywany.",
+ "SyncNewerVersion": "Plik w folderze synchronizacji pochodzi z nowszej wersji Dockhaven. Zaktualizuj ten komputer; plik pozostał bez zmian.",
+ "SyncLocalUnreadable": "Nie można odczytać pliku ustawień na tym komputerze, więc nic nie jest synchronizowane.",
+ "SyncCopies": "W folderze znajdują się także inne kopie ({0}). Nie są one czytane ani zmieniane."
 }

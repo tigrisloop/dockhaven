@@ -2746,5 +2746,22 @@
  "ThemeGalleryProblemTooBig": "La liste des galeries est trop longue.",
  "ThemeGalleryProblemCheck": "Le fichier ne correspond pas à la liste de la galerie, il a donc été refusé.",
  "DeskDashboardShortcut": "Tableau de bord des widgets",
- "DeskDashboardEmpty": "Il n'y a pas encore de widgets sur le bureau."
+ "DeskDashboardEmpty": "Il n'y a pas encore de widgets sur le bureau.",
+ "SyncSetting": "Synchroniser les paramètres via un dossier",
+ "SyncHelp": "Conserve l'apparence, les broches et les widgets du dock sur vos PC, via un dossier auquel ils peuvent tous accéder (OneDrive, un NAS). Les notes, les tâches, les clés, le lien du calendrier, les widgets du bureau, les dossiers choisis et les paramètres liés aux écrans de ce PC restent ici. Lorsque les profils de dock sont activés, les épingles restent également ici.",
+ "SyncChooseFolder": "Choisissez un dossier…",
+ "SyncNoFolder": "Aucun dossier choisi",
+ "SyncNow": "Synchronisez maintenant",
+ "SyncTakeFolder": "Prenez le dossier",
+ "SyncKeepMine": "Gardez ce PC",
+ "SyncTakeAsk": "Prendre les paramètres du dossier de synchronisation ? Dockhaven redémarre. Les anciens fichiers sont conservés dans son dossier de données.",
+ "SyncChecking": "En regardant le dossier…",
+ "SyncInStep": "Ce PC et le dossier sont à jour.",
+ "SyncChanged": "Un autre PC a modifié les paramètres du dossier de synchronisation.",
+ "SyncBoth": "Ce PC et le dossier de synchronisation ont des paramètres différents. Choisissez lequel conserver.",
+ "SyncUnreachable": "Le dossier de synchronisation n'est pas accessible. Rien n'a été changé.",
+ "SyncDamaged": "Le fichier dans le dossier de synchronisation ne peut pas être lu. Il n’a pas été utilisé ni écrasé.",
+ "SyncNewerVersion": "Le fichier dans le dossier de synchronisation provient d'un Dockhaven plus récent. Mettez à jour ce PC ; le fichier est resté tel quel.",
+ "SyncLocalUnreadable": "Un fichier de paramètres sur ce PC ne peut pas être lu, donc rien n'est synchronisé.",
+ "SyncCopies": "Le dossier contient également d'autres copies ({0}). Ils ne sont ni lus ni modifiés."
 }

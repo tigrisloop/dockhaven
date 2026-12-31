@@ -2760,5 +2760,22 @@
  "ThemeGalleryProblemTooBig": "Lista galeriei este prea mare.",
  "ThemeGalleryProblemCheck": "Fișierul nu se potrivește cu lista galeriei, așa că a fost refuzat.",
  "DeskDashboardShortcut": "Tabloul de bord widget",
- "DeskDashboardEmpty": "Nu există încă widget-uri pe desktop."
+ "DeskDashboardEmpty": "Nu există încă widget-uri pe desktop.",
+ "SyncSetting": "Sincronizați setările printr-un folder",
+ "SyncHelp": "Păstrează aspectul dock-ului, fixează și widget-urile de andocare la fel pe computerele dvs., printr-un folder la care pot ajunge (OneDrive, un NAS). Notele, sarcinile de făcut, cheile, linkul calendarului, widget-urile desktop, folderele alese și setările legate de ecranele acestui computer rămân aici. În timp ce profilurile de andocare sunt activate, știfturile rămân și aici.",
+ "SyncChooseFolder": "Alegeți folderul...",
+ "SyncNoFolder": "Niciun folder ales",
+ "SyncNow": "Sincronizează acum",
+ "SyncTakeFolder": "Luați folderul",
+ "SyncKeepMine": "Păstrați acest computer",
+ "SyncTakeAsk": "Luați setările din folderul de sincronizare? Dockhaven repornește. Fișierele vechi sunt păstrate în folderul de date.",
+ "SyncChecking": "Privind folderul...",
+ "SyncInStep": "Acest computer și folderul sunt actualizate.",
+ "SyncChanged": "Un alt PC a schimbat setările din folderul de sincronizare.",
+ "SyncBoth": "Acest computer și folderul de sincronizare au setări diferite. Alegeți pe care să păstrați.",
+ "SyncUnreachable": "Dosarul de sincronizare nu poate fi accesat. Nu s-a schimbat nimic.",
+ "SyncDamaged": "Fișierul din folderul de sincronizare nu poate fi citit. Nu a fost folosit și nu a fost scris peste.",
+ "SyncNewerVersion": "The file in the sync folder is from a newer Dockhaven. Update this PC; the file was left as it is.",
+ "SyncLocalUnreadable": "Un fișier de setări de pe acest computer nu poate fi citit, așa că nimic nu este sincronizat.",
+ "SyncCopies": "Dosarul deține și alte copii ({0}). Ele nu sunt citite sau modificate."
 }

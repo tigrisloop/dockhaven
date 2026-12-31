@@ -2746,5 +2746,22 @@
  "ThemeGalleryProblemTooBig": "A lista da galeria é muito grande.",
  "ThemeGalleryProblemCheck": "O arquivo não corresponde à lista da galeria, por isso foi recusado.",
  "DeskDashboardShortcut": "Painel de widgets",
- "DeskDashboardEmpty": "Ainda não há widgets na área de trabalho."
+ "DeskDashboardEmpty": "Ainda não há widgets na área de trabalho.",
+ "SyncSetting": "Sincronizar configurações por meio de uma pasta",
+ "SyncHelp": "Mantém a aparência do dock, os pins e os widgets do dock iguais em seus PCs, por meio de uma pasta que todos podem acessar (OneDrive, um NAS). Notas, tarefas, teclas, link do calendário, widgets da área de trabalho, pastas escolhidas e configurações vinculadas às telas deste PC ficam aqui. Enquanto os perfis de encaixe estão ativados, os pinos também permanecem aqui.",
+ "SyncChooseFolder": "Escolha a pasta…",
+ "SyncNoFolder": "Nenhuma pasta escolhida",
+ "SyncNow": "Sincronize agora",
+ "SyncTakeFolder": "Pegue a pasta",
+ "SyncKeepMine": "Mantenha este PC",
+ "SyncTakeAsk": "Tirar as configurações da pasta de sincronização? Dockhaven reinicia. Os arquivos antigos são mantidos em sua pasta de dados.",
+ "SyncChecking": "Olhando a pasta…",
+ "SyncInStep": "Este PC e a pasta estão atualizados.",
+ "SyncChanged": "Outro PC alterou as configurações na pasta de sincronização.",
+ "SyncBoth": "Este PC e a pasta de sincronização têm configurações diferentes. Escolha qual manter.",
+ "SyncUnreachable": "A pasta de sincronização não pode ser acessada. Nada foi alterado.",
+ "SyncDamaged": "O arquivo na pasta de sincronização não pode ser lido. Não foi usado e nem escrito.",
+ "SyncNewerVersion": "O arquivo na pasta de sincronização é de um Dockhaven mais recente. Atualize este PC; o arquivo foi deixado como está.",
+ "SyncLocalUnreadable": "Um arquivo de configurações neste PC não pode ser lido, então nada é sincronizado.",
+ "SyncCopies": "A pasta também contém outras cópias ({0}). Eles não são lidos ou alterados."
 }

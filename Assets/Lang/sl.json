@@ -2774,5 +2774,22 @@
  "ThemeGalleryProblemTooBig": "Seznam galerij je prevelik.",
  "ThemeGalleryProblemCheck": "Datoteka se ne ujema s seznamom galerije, zato je bila zavrnjena.",
  "DeskDashboardShortcut": "Nadzorna plošča pripomočkov",
- "DeskDashboardEmpty": "Na namizju še ni pripomočkov."
+ "DeskDashboardEmpty": "Na namizju še ni pripomočkov.",
+ "SyncSetting": "Sinhronizirajte nastavitve prek mape",
+ "SyncHelp": "Ohranja videz priklopne postaje, zatiče in gradnike priklopne postaje enake na vaših osebnih računalnikih prek mape, ki jo lahko vsi dosežejo (OneDrive, NAS). Beležke, opravila, ključi, povezava do koledarja, pripomočki za namizje, izbrane mape in nastavitve, povezane z zasloni tega računalnika, ostanejo tukaj. Medtem ko so profili priklopne postaje vklopljeni, tu ostanejo tudi zatiči.",
+ "SyncChooseFolder": "Izberite mapo ...",
+ "SyncNoFolder": "Nobena mapa ni izbrana",
+ "SyncNow": "Sinhroniziraj zdaj",
+ "SyncTakeFolder": "Vzemi mapo",
+ "SyncKeepMine": "Obdrži ta računalnik",
+ "SyncTakeAsk": "Prevzeti nastavitve iz mape za sinhronizacijo? Dockhaven se znova zažene. Stare datoteke so shranjene v njegovi podatkovni mapi.",
+ "SyncChecking": "Pogled v mapo …",
+ "SyncInStep": "Ta računalnik in mapa sta posodobljena.",
+ "SyncChanged": "Drug računalnik je spremenil nastavitve v mapi za sinhronizacijo.",
+ "SyncBoth": "Ta računalnik in mapa za sinhronizacijo imata različne nastavitve. Izberite, katero želite obdržati.",
+ "SyncUnreachable": "Mape za sinhronizacijo ni mogoče doseči. Nič se ni spremenilo.",
+ "SyncDamaged": "Datoteke v mapi za sinhronizacijo ni mogoče prebrati. Ni bila uporabljena in ni bila prepisana.",
+ "SyncNewerVersion": "Datoteka v mapi za sinhronizacijo je iz novejšega Dockhaven. Posodobite ta računalnik; datoteka je ostala takšna kot je.",
+ "SyncLocalUnreadable": "Datoteke z nastavitvami v tem računalniku ni mogoče prebrati, zato se nič ne sinhronizira.",
+ "SyncCopies": "V mapi so tudi druge kopije ({0}). Ne berejo se in ne spreminjajo."
 }
