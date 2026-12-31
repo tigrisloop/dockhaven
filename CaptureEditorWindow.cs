@@ -15,11 +15,13 @@ namespace Dockhaven;
 internal enum CaptureKind { Area, Window, Screen, Scrolling }
 
 /// <summary>Where the buttons of the editor and of a pin send a picture. A test gives its own, so it touches nothing of the person's.</summary>
-internal sealed record CaptureTargets(Func<BitmapSource, bool> Copy, Func<string> Folder, Func<BitmapSource, bool> Pin)
+internal sealed record CaptureTargets(Func<BitmapSource, bool> Copy, Func<string> Folder, Func<BitmapSource, bool> Pin,
+    Func<BitmapSource, string?, string?>? Keep = null)
 {
     internal static CaptureTargets Real { get; } = new(CaptureFile.Copy,
         () => CaptureFile.Folder(((App)Application.Current).FeaturePreferences.Current.Capture?.SaveFolder),
-        picture => PinnedCaptureWindow.Pin(picture, Real!));
+        picture => PinnedCaptureWindow.Pin(picture, Real!),
+        CaptureHistory.Shared.Keep);
 }
 
 /// <summary>
@@ -39,6 +41,7 @@ internal sealed class CaptureEditorWindow : Window
     private IReadOnlyList<CaptureMark> _kept = []; // the marks as they were last copied, saved or pinned
     private IReadOnlyList<CaptureMark>? _drawn; // the marks that are in the shown picture; with any others nothing leaves
     private string? _saved;                      // the file this capture was saved to
+    private string? _inHistory;                  // what screenshot history holds of this capture
     private readonly Image _image = new() { Stretch = Stretch.Fill };
     private readonly Canvas _overlay = new() { Background = Brushes.Transparent, ClipToBounds = true };
     private readonly Rectangle _band = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
@@ -60,6 +63,15 @@ internal sealed class CaptureEditorWindow : Window
         {
             string? status = null;
             bool activate = true;
+            // Screenshot history, while on: what was on the screen says whether this capture may be kept.
+            var keepable = false;
+            Action<Int32Rect, IReadOnlyList<ScreenCapture.VisibleWindow>>? taken = null;
+            if (CaptureHistory.Shared.On)
+                taken = (area, present) =>
+                {
+                    keepable = !CaptureHistory.Shows(area, present, ((App)Application.Current).Prefs.ClipboardExcludedApps, CaptureHistory.ProgramName);
+                    if (!keepable) status = string.Join(" ", new[] { status, UiText.Get("CaptureHistoryExcluded") }.OfType<string>());
+                };
             var hint = kind switch
             {
                 CaptureKind.Scrolling => "CaptureHintScrolling",
@@ -72,13 +84,13 @@ internal sealed class CaptureEditorWindow : Window
                 CaptureKind.Window => pickerHint => ScreenCapture.PickWindow(pickerHint, warnings =>
                 {
                     if (warnings.Count > 0) status = string.Join(" ", warnings.Select(key => UiText.Get(key)));
-                }),
-                CaptureKind.Screen => ScreenCapture.PickScreen,
-                _ => null
+                }, taken),
+                CaptureKind.Screen => pickerHint => ScreenCapture.PickScreen(pickerHint, taken),
+                _ => taken is null ? null : pickerHint => ScreenCapture.PickArea(pickerHint, taken)
             };
             await ScreenCapture.RegionAsync(UiText.Get(hint), delayMs, picture =>
             {
-                var editor = new CaptureEditorWindow(picture, scrolling: kind == CaptureKind.Scrolling) { ShowActivated = activate };
+                var editor = new CaptureEditorWindow(picture, scrolling: kind == CaptureKind.Scrolling) { ShowActivated = activate, Keepable = keepable };
                 if (status is { } message) editor.Loaded += (_, _) => editor.Say(message);
                 editor.Show();
                 if (activate) editor.Activate();
@@ -88,6 +100,7 @@ internal sealed class CaptureEditorWindow : Window
             async Task<BitmapSource?> PickScrolling(string pickerHint)
             {
                 if (await ScreenCapture.PickScrollWindow(pickerHint) is not { } target) return null;
+                var present = taken is null ? null : ScreenCapture.Present();
                 var result = await ScrollCapture.CaptureAsync(target);
                 activate = result.Stop != ScrollStop.WindowLost && !SessionPause.Paused;
                 status = result.Stop switch
@@ -97,6 +110,11 @@ internal sealed class CaptureEditorWindow : Window
                     _ => UiText.Get("CaptureScroll" + result.Stop)
                 };
                 if (result.Picture is null && status is not null) Ui.ShowHud("IconCamera", status);
+                if (result.Picture is not null && present is not null)
+                {
+                    present.AddRange(ScreenCapture.Present());
+                    taken!(target.Viewport, present);
+                }
                 return result.Picture;
             }
         }
@@ -182,6 +200,9 @@ internal sealed class CaptureEditorWindow : Window
     internal UserControl Surface { get; }
 
     internal CaptureMarks Marks => _marks;
+
+    /// <summary>Screenshot history may keep what leaves this editor: it is on, and no excluded app was in the capture.</summary>
+    internal bool Keepable { get; init; }
 
     /// <summary>The words of the status line.</summary>
     internal string Status => _status.Text;
@@ -434,6 +455,7 @@ internal sealed class CaptureEditorWindow : Window
         if (Finished() is not { } picture) return;
         if (!_to.Copy(picture)) { Say(UiText.Get("CaptureCopyFailed")); return; }
         _kept = _marks.All;
+        Remember(picture);
         Say(UiText.Get(SavedShowsMore ? "CaptureCopiedSavedOld" : "CaptureCopied"));
     }
 
@@ -456,6 +478,7 @@ internal sealed class CaptureEditorWindow : Window
             return;
         }
         _kept = _marks.All;
+        Remember(picture);
         Refresh();
         Say(UiText.Format("CaptureSaved", System.IO.Path.GetFileName(_saved)));
     }
@@ -465,7 +488,14 @@ internal sealed class CaptureEditorWindow : Window
         if (Finished() is not { } picture) return;
         if (!_to.Pin(picture)) { Say(UiText.Format("CapturePinLimit", PinnedCaptureWindow.Limit)); return; }
         _kept = _marks.All;
+        Remember(picture);
         Say(UiText.Get("CapturePinned"));
+    }
+
+    /// <summary>Gives what just left the editor, marks applied, to screenshot history in place of this capture's earlier version.</summary>
+    private void Remember(BitmapSource picture)
+    {
+        if (Keepable && _to.Keep is { } keep) _inHistory = keep(picture, _inHistory);
     }
 
     /// <summary>Shows the marks as they are now; false when they could not be drawn and the earlier picture is still shown.</summary>

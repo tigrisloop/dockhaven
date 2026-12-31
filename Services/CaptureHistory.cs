@@ -214,7 +214,7 @@ internal sealed class CaptureHistory(Func<string> folder, Func<bool> on, Func<Bi
             // name a file.
             try
             {
-                if (next.Id is not null) Add(next.Id, next.Taken, next.Picture);
+                if (next.Id is not null) Add(next.Id, next.Taken, next.Picture!);
                 else Read(unread!);
             }
             catch (Exception ex) { AppLog.Write("Screenshot history: " + ex.GetType().Name); }
@@ -338,5 +338,31 @@ internal sealed class CaptureHistory(Func<string> folder, Func<bool> on, Func<Bi
             return found.ProcessName;
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { return null; }
+    }
+}
+
+/// <summary>A capture of screenshot history: <paramref name="Line"/> is the line of its text that matched.</summary>
+internal sealed record CaptureResult(string Path, string Line, DateTime Taken) : QuickResult("capture:" + Path, Line);
+
+/// <summary>The captures whose text has the typed words: the newest three, under what else was found.</summary>
+internal sealed class CaptureHistorySource(CaptureHistory history) : IQuickSource
+{
+    internal const int Max = 3;
+
+    public bool Files => true;
+
+    /// <summary>The source while screenshot history is on, else nothing to ask.</summary>
+    internal static IEnumerable<IQuickSource> When(CaptureHistory history) => history.On ? [new CaptureHistorySource(history)] : [];
+
+    public IReadOnlyList<QuickResult> Find(string query, CancellationToken cancel) => query.Length < 2 ? [] :
+        [.. history.Find(query).Take(Max).Select(e => new CaptureResult(history.PathOf(e.Id), Line(e.Text!, query), e.Taken))];
+
+    private static string Line(string text, string query)
+    {
+        var compare = CultureInfo.CurrentCulture.CompareInfo;
+        var first = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)[0];
+        var lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var line = lines.FirstOrDefault(l => compare.IndexOf(l, first, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0) ?? lines.FirstOrDefault() ?? "";
+        return line.Length > 90 ? line[..90] + "…" : line;
     }
 }

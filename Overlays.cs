@@ -307,7 +307,7 @@ public sealed partial class QuickSearchWindow : OverlayWindow
             new WindowsSearchSource(() => _windows, fileSearch, contents: false, () => scores.Value),
             new FileNameSource(() => _ownIndex, fileSearch, () => scores.Value),
             new WindowsSearchSource(() => _windows, fileSearch, contents: true),
-            new WindowCommandSource(() => scores.Value)];
+            new WindowCommandSource(() => scores.Value), .. CaptureHistorySource.When(CaptureHistory.Shared)];
         _engine = new(_sources);
         _debounce = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(90) };
         _debounce.Tick += (_, _) => Query();
@@ -523,6 +523,7 @@ public sealed partial class QuickSearchWindow : OverlayWindow
                     Remember();
                 }, QuickSearchPins.TargetOf(app) is { } pinned ? [ShelfPin(app.Name, pinned)] : []),
             FileResult { File: var file } => FileRow(result.Id, file),
+            CaptureResult capture => CaptureRow(capture),
             IndexOffResult => new(result.Id, UiText.Get("FileSearchOff"), UiText.Get("FileSearchOffHint"), () => Ui.Icon("IconSearch", 18), () =>
             {
                 Dismiss();
