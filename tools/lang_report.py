@@ -11,10 +11,10 @@ from check_lang import CATEGORIES, HAND_WRITTEN, ROOT, SKIP, base, placeholders,
 ALLOWED = {
     "*": {"CcWindowsSettings", "ClockDateFormat", "ClaudeSessionsTitle", "AiGeminiOthers", "AboutGitHub", "SetItem_usb",
           "CurrencyRatePerDollar", "BatteryHealthWh", "MarsVoiceItem",
-          "SetTab_Mars", "SetPage_Mars"},
+          "SetTab_Mars", "SetPage_Mars", "LiveActivitiesClaude"},
     "tr": {"CalcPlaceholder", "DockSizeNormal", "StartUpdate", "ToolEmoji", "GenieNormal", "SetItem_wifi", "SetItem_ethernet",
            "SetItem_vpn", "SetItem_update", "AiModel", "ClockLookNeon", "ClockLookLcd", "ClockSizeNormal", "ClockFontSerif",
-           "WinEffOrigami", "SetPage_PanelMode", "UnitsFahrenheit"},
+           "WinEffOrigami", "SetPage_PanelMode", "UnitsFahrenheit", "SystemMonitorDisk"},
     "ar": set(),
 }
 
