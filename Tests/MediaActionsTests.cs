@@ -392,7 +392,9 @@ public sealed class MediaActionsTests : IDisposable
     // ---- videos -------------------------------------------------------------------------------
 
     /// <summary>A plain colour, 320 x 240, made by Windows itself.</summary>
-    private async Task<string> Video(string name, double seconds, bool sideways = false)
+    private Task<string> Video(string name, double seconds, bool sideways = false) => MakeVideo(_folder, name, seconds, sideways);
+
+    internal static async Task<string> MakeVideo(string into, string name, double seconds, bool sideways = false)
     {
         var composition = new MediaComposition();
         composition.Clips.Add(MediaClip.CreateFromColor(Windows.UI.Color.FromArgb(255, 200, 30, 30), TimeSpan.FromSeconds(seconds)));
@@ -400,7 +402,7 @@ public sealed class MediaActionsTests : IDisposable
         (profile.Video.Width, profile.Video.Height) = (320, 240);
         // How a phone stores an upright video: lying down, with a quarter turn noted beside it (MF_MT_VIDEO_ROTATION).
         if (sideways) profile.Video.Properties[new Guid("c380465d-2271-428c-9b83-ecea3b4a85c1")] = 90u;
-        var folder = await StorageFolder.GetFolderFromPathAsync(_folder);
+        var folder = await StorageFolder.GetFolderFromPathAsync(into);
         var file = await folder.CreateFileAsync(name);
         await composition.RenderToFileAsync(file, MediaTrimmingPreference.Precise, profile);
         return file.Path;

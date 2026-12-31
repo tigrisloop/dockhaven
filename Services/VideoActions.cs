@@ -19,7 +19,7 @@ internal sealed record VideoInfo(uint Width, uint Height, TimeSpan Duration, dou
 /// <summary>Converts a video with Windows' transcoder, or trims it with a media composition. Windows' own codecs do the work.</summary>
 internal static class VideoActions
 {
-    internal static readonly IReadOnlyList<VideoFormat> Formats = [new("MP4 (H.264)", ".mp4"), new("WMV", ".wmv")];
+    internal static readonly IReadOnlyList<VideoFormat> Formats = [new("MP4", ".mp4"), new("WMV", ".wmv")];
 
     internal static (uint Width, uint Height) Fit(uint width, uint height, int limit)
     {

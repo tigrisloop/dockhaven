@@ -1611,6 +1611,7 @@ public partial class MainWindow : Window
         SetMenuCommandParameter(contextMenu, pinnedApp.ExecutablePath);
         if (Directory.Exists(pinnedApp.ExecutablePath)) AddFolderStackMenu(contextMenu, pinnedApp.ExecutablePath);
         AddToGroupMenu(contextMenu, pinnedApp);
+        MediaActionsMenu(contextMenu, pinnedApp.ExecutablePath, isPinnedTarget, MediaActionsWindow.Open);
         foreach (var old in contextMenu.Items.OfType<MenuItem>().Where(item => item.Tag as string == "RecentForgetItem").ToList()) contextMenu.Items.Remove(old);
         if (_recentApps.Any(a => string.Equals(a.ExecutablePath, pinnedApp.ExecutablePath, StringComparison.OrdinalIgnoreCase)))
         {

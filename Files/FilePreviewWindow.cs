@@ -43,6 +43,9 @@ internal sealed class FilePreviewWindow : Window
 
     internal Border Body { get; }
     internal Button Play { get; }
+    internal Button QuickActions { get; }
+    /// <summary>What <see cref="QuickActions"/> opens, once this window is closed and holds the file no more.</summary>
+    internal Action<string> OpenActions { get; set; } = MediaActionsWindow.Open;
     /// <summary>The last read a click started.</summary>
     internal Task Pending { get; private set; } = Task.CompletedTask;
 
@@ -82,9 +85,17 @@ internal sealed class FilePreviewWindow : Window
         Play.Width = double.NaN;
         Play.MinWidth = 80;
         Play.Visibility = Visibility.Collapsed;
+        QuickActions = PreviewButton(UiText.Get("MediaActions"), UiText.Get("MediaActions"), () =>
+        {
+            var path = _files[_index].Path;
+            Close();
+            OpenActions(path);
+        });
+        QuickActions.Width = double.NaN;
+        QuickActions.Padding = new Thickness(10, 0, 10, 0);
         var toolbar = new DockPanel();
         var controls = new StackPanel { Orientation = Orientation.Horizontal };
-        foreach (var button in new[] { _previous, _next, Play }) controls.Children.Add(button);
+        foreach (var button in new[] { _previous, _next, Play, QuickActions }) controls.Children.Add(button);
         DockPanel.SetDock(controls, Dock.Right);
         toolbar.Children.Add(controls);
         toolbar.Children.Add(_heading);
@@ -235,6 +246,7 @@ internal sealed class FilePreviewWindow : Window
         Title = UiText.Get("FilePreviewTitle") + " — " + file.Name;
         _heading.Text = file.Name;
         _heading.ToolTip = file.Name;
+        QuickActions.Visibility = MediaOutput.Offers(file.Path) ? Visibility.Visible : Visibility.Collapsed;
         _previous.IsEnabled = _index > 0;
         _next.IsEnabled = _index < _files.Length - 1;
         Say(Message("FilePreviewLoading"));
