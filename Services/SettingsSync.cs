@@ -133,9 +133,18 @@ internal static class SettingsSync
         var attempt = changed.Count == 0 ? null : SettingsBackup.Restore(data, changed);
         SaveState(data, folder, Hash(TryPortable(data) ?? mine), Hash(file.Files));
         if (attempt is null || restart()) return true;
-        attempt.Undo();
+        // The old state goes back first: with the new one, what is here after an undo (also a partial one) would be sent over the folder.
         if (before is { } was) SaveState(data, folder, was.Local, was.Shared);
+        else Forget(data);
+        attempt.Undo();
         return false;
+    }
+
+    /// <summary>Drops what is known about the two sides, so that the next look asks before either replaces the other.</summary>
+    internal static void Forget(string data)
+    {
+        try { File.Delete(Path.Combine(data, StateFile)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { AppLog.Write($"Settings sync could not drop its state ({ex.GetType().Name})."); }
     }
 
     /// <summary>This PC's files with the other side's shared values in them; only the files that change.</summary>
@@ -152,22 +161,27 @@ internal static class SettingsSync
             {
                 if (!TryGet(from, field, out var value)) continue; // an older Dockhaven sent it: this PC's stays
                 if (TryGet(mine[name] as JsonObject, field, out var same) && JsonNode.DeepEquals(Canonical(value), Canonical(same))) continue;
-                Set(to, field, value?.DeepClone());
+                TryGet(to, field, out var local);
+                Set(to, field, Arriving(value, local));
                 differs = true;
             }
             if (differs) changed[name] = Encoding.UTF8.GetBytes(to.ToJsonString(Indented));
         }
         foreach (var name in SettingsBackup.SyncedFiles)
-            if (theirs[name] is { } list && !JsonNode.DeepEquals(Canonical(list), Canonical(mine[name])))
-                changed[name] = Encoding.UTF8.GetBytes(list.ToJsonString(Indented));
+        {
+            if (theirs[name] is not { } list || JsonNode.DeepEquals(Canonical(list), Canonical(mine[name]))) continue;
+            var path = Path.Combine(data, name);
+            var local = File.Exists(path) ? JsonNode.Parse(SettingsBackup.WithoutByteOrderMark(File.ReadAllBytes(path))) : null;
+            changed[name] = Encoding.UTF8.GetBytes(Arriving(list, local)!.ToJsonString(Indented));
+        }
         return changed;
     }
 
-    /// <summary>While Smart Dock Profiles are on, the pins are those of the profile of this PC's display or network: they stay.</summary>
+    /// <summary>While Smart Dock Profiles are on, the pins are those of the profile of this PC's display or network: they stay, with their groups and workspaces.</summary>
     private static bool PinsFollowProfiles(JsonObject features) => TryGet(features, "DockProfiles.Enabled", out var on) && on?.GetValueKind() == JsonValueKind.True;
 
     private static IEnumerable<string> Fields(string names, bool profiles) =>
-        names.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Where(name => !profiles || name is not ("Shortcuts" or "PinOrder"));
+        names.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Where(name => !profiles || name is not ("Shortcuts" or "PinOrder" or "AppGroups" or "Workspaces"));
 
     private static JsonObject? TryPortable(string data)
     {
@@ -201,11 +215,71 @@ internal static class SettingsSync
             var list = bytes is not null ? JsonNode.Parse(bytes) : name == "hidden-apps.json" ? new JsonArray() : name == "app-categories.json" ? new JsonObject() : null;
             if (list is not null) files[name] = list;
         }
-        // No command line and no script leaves this PC either.
-        return (JsonObject)JsonNode.Parse(ShortcutPolicy.Clean(Encoding.UTF8.GetBytes(files.ToJsonString())))!;
+        // No command line, no script and no user name leaves this PC either.
+        return (JsonObject)Leaving(JsonNode.Parse(ShortcutPolicy.Clean(Encoding.UTF8.GetBytes(files.ToJsonString()))))!;
     }
 
-    /// <summary>One file as a backup would hold it: private values are gone and paths carry no user name.</summary>
+    // Paths travel as the app lists of a backup hold them: the profile folder as %USERPROFILE%. A pin whose path names the user
+    // anywhere else cannot travel, and stays on its PC when the other side is taken.
+    private static string? Text(JsonNode? node) => node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
+    private static bool IsPath(string text) =>
+        (text.Contains('\\') || text.Length > 2 && text[1] == ':' && text[2] == '/' || text.StartsWith("file:", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>A text as it may be sent, or null when it may not.</summary>
+    private static string? Sendable(string text) => IsPath(text) ? SettingsBackup.WithoutUserName(text) : text;
+
+    /// <summary>A path that cannot be sent, or an entry (a pin, a window, an app of a group) that holds one.</summary>
+    private static bool Stays(JsonNode? node) => node is JsonObject entry
+        ? entry.Any(property => Text(property.Value) is { } text && Sendable(text) is null)
+        : Text(node) is { } value && Sendable(value) is null;
+
+    private static JsonNode? Leaving(JsonNode? node) => node switch
+    {
+        JsonObject o => new JsonObject(o.Where(p => Sendable(p.Key) is not null && !(p.Value is JsonValue && Stays(p.Value)))
+            .Select(p => KeyValuePair.Create(Sendable(p.Key)!, Leaving(p.Value)))),
+        JsonArray a => new JsonArray(a.Where(item => !Stays(item)).Select(Leaving).ToArray()),
+        _ => Text(node) is { } text ? JsonValue.Create(Sendable(text)) : node?.DeepClone()
+    };
+
+    /// <summary>A value of the folder as this PC writes it: its own profile folder, and what of this PC's could not have been sent.</summary>
+    private static JsonNode? Arriving(JsonNode? theirs, JsonNode? mine)
+    {
+        var arriving = Here(theirs);
+        if (arriving is null && mine is JsonArray own && own.Any(Stays)) arriving = new JsonArray();
+        KeepStayers(arriving, mine);
+        return arriving;
+    }
+
+    private static JsonNode? Here(JsonNode? node) => node switch
+    {
+        JsonObject o => new JsonObject(o.Select(p => KeyValuePair.Create(SettingsBackup.OfThisUser(p.Key)!, Here(p.Value)))),
+        JsonArray a => new JsonArray(a.Select(Here).ToArray()),
+        _ => Text(node) is { } text ? JsonValue.Create(SettingsBackup.OfThisUser(text)) : node?.DeepClone()
+    };
+
+    private static void KeepStayers(JsonNode? to, JsonNode? mine)
+    {
+        if (to is JsonArray list && mine is JsonArray own)
+            for (var i = 0; i < own.Count; i++)
+            {
+                if (Stays(own[i]))
+                {
+                    if (!list.Any(item => JsonNode.DeepEquals(item, own[i]))) list.Insert(Math.Min(i, list.Count), own[i]!.DeepClone());
+                }
+                // A group, a workspace or a folder of the app screen that both have: what is inside is looked at too.
+                else if (Named(own[i]) is { } name && list.FirstOrDefault(item => Named(item) == name) is { } match) KeepStayers(match, own[i]);
+            }
+        else if (to is JsonObject into && mine is JsonObject from)
+            foreach (var (key, value) in from)
+                if (Sendable(key) is null) into[key] = value?.DeepClone();
+                else KeepStayers(into[key], value);
+    }
+
+    private static string? Named(JsonNode? node) => node is JsonObject o ? Text(o["Id"]) ?? Text(o["Folder"]) ?? Text(o["Name"]) : null;
+
+    /// <summary>One file as a backup would hold it: private values are gone. Only the app lists are free of the user name here
+    /// (<see cref="Leaving"/> sees to the other paths).</summary>
     private static byte[]? Local(string data, string name)
     {
         var path = Path.Combine(data, name);

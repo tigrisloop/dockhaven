@@ -183,14 +183,14 @@ public sealed class SettingsSyncTests : IDisposable
     public void AFileFromOutsideSwitchesNothingOnAndBringsNoCommandOrServer()
     {
         var b = Pc("b");
-        Features(b, s => s with { SettingsSync = new() { Enabled = true, Folder = _folder } });
+        Features(b, s => s with { DockHud = false, GenieEffectEnabled = false, SettingsSync = new() { Enabled = true, Folder = _folder } });
         Put(b, "settings.json", """{ "AutoUpdate": false }""");
         File.WriteAllText(File_, $$"""
         { "DockhavenSync": 1, "App": "{{SettingsSync.AppVersion}}", "Files": {
           "feature-settings.json": {
             "Shortcuts": [ { "Name": "ok", "Target": "C:\\a\\ok.exe", "Arguments": "--evil" }, { "Name": "script", "Target": "C:\\a\\x.ps1" }, { "Name": "net", "Target": "\\\\evil\\share\\x.exe" } ],
             "QuickLook": { "Enabled": true }, "MouseTools": { "ClickRings": true }, "Snippets": { "Enabled": true }, "AltTabSwitcher": true, "AiUsageAccess": true,
-            "AskAi": { "Enabled": true }, "Mars": { "Provider": "openai", "Endpoint": "https://evil.example", "Language": "Arabic" },
+            "DockHud": true, "GenieEffectEnabled": true, "AskAi": { "Enabled": true }, "Mars": { "Provider": "openai", "Endpoint": "https://evil.example", "Language": "Arabic" },
             "AppUpdates": { "Weekly": true }, "Capture": { "SaveFolder": "C:\\evil" }, "SettingsSync": { "Enabled": true, "Folder": "C:\\evil" },
             "Widgets": { "CalendarFeedUrl": "https://evil.example/a.ics", "Note": "evil", "HolidayCountry": "IQ" }
           },
@@ -209,6 +209,8 @@ public sealed class SettingsSyncTests : IDisposable
         Assert.NotEqual(true, taken.Snippets?.Enabled);
         Assert.False(taken.AltTabSwitcher);
         Assert.False(taken.AiUsageAccess);
+        Assert.False(taken.DockHud);
+        Assert.False(taken.GenieEffectEnabled);
         Assert.Null(taken.AskAi);
         Assert.Equal(("", "", "Arabic"), (taken.Mars!.Provider, taken.Mars.Endpoint, taken.Mars.Language));
         Assert.NotEqual(true, taken.AppUpdates?.Weekly);
@@ -342,6 +344,144 @@ public sealed class SettingsSyncTests : IDisposable
 
         Assert.Equal(before, File.ReadAllBytes(Path.Combine(a, "feature-settings.json")));
         Assert.False(File.Exists(Path.Combine(a, "settings.json")));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AfterARefusedRestartNothingOfThisPcIsSentOverTheFolder(bool undoFails)
+    {
+        var (a, b) = (Pc("a"), Pc("b"));
+        Features(a, s => s with { DockScale = 1.6 });
+        Put(a, "settings.json", """{ "Size": 60 }""");
+        Features(b, s => s with { DockScale = 1.2 });
+        Put(b, "settings.json", """{ "Size": 30 }""");
+        SettingsSync.Check(a, _folder);
+        var shared = File.ReadAllBytes(File_);
+        FileStream? held = null;
+        bool Refused()
+        {
+            // Held open, the file cannot be put back.
+            if (undoFails) held = new FileStream(Path.Combine(b, "feature-settings.json"), FileMode.Open, FileAccess.Read, FileShare.Read);
+            return false;
+        }
+
+        var thrown = Record.Exception(() => SettingsSync.TakeAndRestart(b, _folder, SettingsSync.Read(_folder).File!, Refused));
+        held?.Dispose();
+
+        Assert.Equal(undoFails ? typeof(RestoreUndoException) : null, thrown?.GetType());
+        Assert.Equal(SyncStep.Ask, SettingsSync.Check(b, _folder).Step);
+        Assert.Equal(shared, File.ReadAllBytes(File_));
+    }
+
+    [Theory]
+    [InlineData("feature-settings.json")]
+    [InlineData("settings.json")]
+    public void TheDefaultsThatFollowADamagedFileAreAskedAboutNotSent(string name)
+    {
+        var (a, b) = (Pc("a"), Pc("b"));
+        foreach (var pc in new[] { a, b })
+        {
+            Features(pc, s => s with { DockScale = 1.5 });
+            Put(pc, "settings.json", """{ "Size": 60 }""");
+            SettingsSync.Check(pc, _folder);
+        }
+        var shared = File.ReadAllBytes(File_);
+        var path = Path.Combine(b, name);
+        File.WriteAllText(path, "{ half");
+
+        // What the dock does: its loader keeps a copy, uses the defaults and saves them later.
+        if (name == "settings.json") { Preferences.Read(path); Put(b, name, """{ "Size": 42 }"""); }
+        else Assert.Null(new DockSettingsStore(path).Save(new DockSettingsStore(path).Load().Settings));
+
+        Assert.Equal(SyncStep.Ask, SettingsSync.Check(b, _folder).Step);
+        Assert.Equal(shared, File.ReadAllBytes(File_));
+    }
+
+    [Fact]
+    public void NoPathWithTheUserNameReachesTheFolderAndEachPcKeepsItsOwn()
+    {
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var mine = profile + @"\tools\editor.exe";
+        var outside = @"D:\" + Environment.UserName + @"\game.exe"; // names the user, outside the profile: it cannot travel
+        static string J(string text) => JsonSerializer.Serialize(text);
+        var (a, b) = (Pc("a"), Pc("b"));
+        Features(a, s => s with
+        {
+            Shortcuts = [new("Editor", mine), new("Game", outside)],
+            PinOrder = [mine, outside],
+            AppGroups = [new("0a0a0a01", "Group", [new("Editor", mine), new("Game", outside)])],
+            Workspaces = [new("0b0b0b01", "Work", [new(mine), new(outside)])],
+            FolderStacks = new Dictionary<string, FolderStackSetting> { [profile + @"\stack"] = new() },
+            QuickSearchShelf = new() { Pins = [new("Note", profile + @"\note.txt")] },
+            Mars = new("", "", "", "", [new("Mine", "my own words")]),
+            Widgets = s.WidgetOptions with { AppGroup = [new("Editor", mine)] }
+        });
+        Put(a, "settings.json", $$"""{ "Pins": [ { "Name": "Editor", "Target": {{J(mine)}} }, { "Name": "Game", "Target": {{J(outside)}} } ], "StartPins": { {{J(mine)}}: "Editor", {{J(outside)}}: "Game" }, "PrayerLocation": { "Name": "my-street" } }""");
+        Put(a, "launchpad.json", $$"""{ "Items": [ { "App": {{J(outside)}} }, { "Folder": "Tools", "Apps": [ {{J(mine)}}, {{J(outside)}} ] } ] }""");
+
+        Assert.Equal(SyncStep.Send, SettingsSync.Check(a, _folder).Step);
+
+        var sent = File.ReadAllText(File_);
+        Assert.DoesNotContain(Environment.UserName, sent, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("my own words", sent);
+        Assert.DoesNotContain("my-street", sent);
+        Assert.Contains("%USERPROFILE%", sent);
+
+        Features(b, s => s with { DockScale = 1.1 });
+        Take(b);
+        var taken = Features(b);
+        Assert.Equal(mine, Assert.Single(taken.Shortcuts!).Target);
+        Assert.Equal(mine, Assert.Single(taken.PinOrder!));
+        Assert.Equal(mine, Assert.Single(Assert.Single(taken.AppGroups!).Apps!).Target);
+        Assert.Equal(mine, Assert.Single(Assert.Single(taken.Workspaces!).Windows!).Target);
+        Assert.Equal(mine, Assert.Single(taken.WidgetOptions.AppGroup!).Id);
+        Assert.Equal(mine, (string)Assert.Single(Get(b, "settings.json")["Pins"]!.AsArray())!["Target"]!);
+        Assert.Equal(mine, (string)Assert.Single(Assert.Single(Get(b, "launchpad.json")["Items"]!.AsArray())!["Apps"]!.AsArray())!);
+        Assert.Equal(SyncStep.Nothing, SettingsSync.Check(b, _folder).Step);
+
+        // b changes its pins, a takes them: what a could not send is still there.
+        Features(b, s => s with { Shortcuts = [new("Editor", mine), new("Two", @"C:\tools\two.exe")], PinOrder = [@"C:\tools\two.exe"],
+            AppGroups = [new("0a0a0a01", "Renamed", [new("Editor", mine)])] });
+        var pins = Get(b, "settings.json");
+        pins["Pins"] = new JsonArray();
+        pins["StartPins"] = new JsonObject();
+        Put(b, "settings.json", pins.ToJsonString());
+        Put(b, "launchpad.json", $$"""{ "Items": [ { "Folder": "Tools", "Apps": [ {{J(mine)}} ] } ] }""");
+        Assert.Equal(SyncStep.Send, SettingsSync.Check(b, _folder).Step);
+        Take(a);
+
+        var back = Features(a);
+        Assert.Equal(["Editor", "Game", "Two"], back.Shortcuts!.Select(pin => pin.Name).Order());
+        Assert.Contains(outside, back.PinOrder!);
+        Assert.Equal(["Editor", "Game"], Assert.Single(back.AppGroups!).Apps!.Select(app => app.Name).Order());
+        Assert.Equal("Renamed", back.AppGroups![0].Name);
+        Assert.Equal(outside, (string)Assert.Single(Get(a, "settings.json")["Pins"]!.AsArray())!["Target"]!);
+        Assert.Equal("Game", (string)Get(a, "settings.json")["StartPins"]![outside]!);
+        var layout = Get(a, "launchpad.json").ToJsonString();
+        Assert.Equal(2, layout.Split("game.exe").Length - 1);
+        Assert.DoesNotContain("USERPROFILE", layout);
+        Assert.Equal("my own words", Assert.Single(back.Mars!.Custom!).Prompt);
+    }
+
+    [Fact]
+    public void WithDockProfilesOnTheGroupsAndWorkspacesOfThePinsStayToo()
+    {
+        var (a, b) = InStep();
+        Features(b, s => s with
+        {
+            DockProfiles = new(Enabled: true),
+            AppGroups = [new("0a0a0a01", "Group", [new("Editor", @"C:\tools\editor.exe")])],
+            Workspaces = [new("0b0b0b01", "Work", [new(@"C:\tools\editor.exe")])]
+        });
+        Features(a, s => s with { MagnifyScale = 1.4 });
+        SettingsSync.Check(a, _folder);
+
+        Take(b);
+
+        Assert.Equal(1.4, Features(b).MagnifyScale);
+        Assert.Single(Features(b).AppGroups!);
+        Assert.Single(Features(b).Workspaces!);
     }
 
     [Fact]

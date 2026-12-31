@@ -137,25 +137,25 @@ internal static class SettingsBackup
         ("settings.json",
             """
             Edge Size Arabic Glass UpdateNotify Hour12 DateStyle ClockStyle ClockCity HijriAdjust TransferEngine PrayerReminder
-            PrayerReminderMinutes PrayerSound Genie RunningApps AutoHide Effects PrayerCity PrayerCountry PrayerLocation PrayerMethod
+            PrayerReminderMinutes PrayerSound Genie RunningApps AutoHide Effects PrayerCity PrayerCountry PrayerMethod
             PrayerHanafi TrayDefaultRule RunningIndicator RecentAppsSection ClickMiddle ClickShift ClickCtrl ClickAlt RamadanMode
             RamadanImsakMinutes Pins ClipboardExcludedApps StartPins
             """,
             """
             Screen KeyboardStartDisplay MonitorDocks WindowRules AutoUpdate NotifiedUpdate Internet AdvancedDock ReplaceTaskbar
-            TrayRules AzanCustom RecentApps ClickSingleNoteShown RamadanDua RamadanAskedYear
+            TrayRules AzanCustom RecentApps ClickSingleNoteShown RamadanDua RamadanAskedYear PrayerLocation
             """),
         ("feature-settings.json",
             """
-            Position PinOrder Theme Language AnimationsEnabled GenieEffectEnabled HideDesktopIcons TopBarPeek PreviewsEnabled
-            NotificationBadgesEnabled AutoHide SurfaceOpacity Shortcuts WidgetPlacement Edge Style DockHud ClaudeActivity Magnify
+            Position PinOrder Theme Language AnimationsEnabled HideDesktopIcons TopBarPeek PreviewsEnabled
+            NotificationBadgesEnabled AutoHide SurfaceOpacity Shortcuts WidgetPlacement Edge Style ClaudeActivity Magnify
             MagnifyScale DockGlass DockScale GenieMilliseconds DockEffect CurrentDesktopOnly DropOnDockItems LiveDockGlass
             ShowRecentStartApps PrayerSkip PrayerAzan Island AltTabStyle RunningAppsPlacement WebKeywords ThemeBySun
             AccentFromWallpaper ScreenTextHotkey ColorPickerHotkey QuietHotkey StandbyHotkey BluetoothToast ControlCenterLayout
-            FolderStacks AppGroups Workspaces MacIconPack CloseAnimation CustomThemes MusicTint QuickSearchStrip LowBatteryAlert
+            AppGroups Workspaces MacIconPack CloseAnimation CustomThemes MusicTint QuickSearchStrip LowBatteryAlert
             PlayerLook OpenAnimation CloseAnimationStyle
             GlassLens.Enabled GlassLens.Refraction GlassLens.Aberration GlassLens.Highlight GlassLens.Blur
-            Hotkeys.Keys Mars.Language Mars.Custom SlideBack.Enabled FileSearch.Off FileSearch.EverythingOff QuickSearchShelf.Pins
+            Hotkeys.Keys Mars.Language SlideBack.Enabled FileSearch.Off FileSearch.EverythingOff
             UsageRanking.Off ScreenCorners.Enabled ScreenCorners.Radius AttentionBounce.Enabled Visualizer.Enabled
             SystemMonitor.IslandGraph SystemMonitor.CpuAlert SystemMonitor.MemoryAlert SystemMonitor.GpuAlert SystemMonitor.TemperatureAlert
             Widgets.Order Widgets.Hidden Widgets.WeatherCity Widgets.ShowSeconds Widgets.ClockLook Widgets.ClockColor Widgets.ClockSize
@@ -173,7 +173,7 @@ internal static class SettingsBackup
             DisplayRestore Snippets MouseTools QuickLook Capture CaptureHistory FileSearch.OwnIndex FileSearch.ExcludedFolders
             QuickSearchShelf.KeepHistory AppUpdates Automations ScreenTime DeskShelves LiveActivities SettingsSync
             Widgets.CalendarFeedUrl Widgets.FolderPath Widgets.Colors Widgets.Todos Widgets.QuietMode Widgets.Note Widgets.MemoFolder
-            Widgets.HolidayCountry
+            Widgets.HolidayCountry DockHud GenieEffectEnabled FolderStacks QuickSearchShelf.Pins Mars.Custom ThemeGallery
             """)
     ];
 
@@ -405,7 +405,7 @@ internal static class SettingsBackup
         return layout;
     }
 
-    private static string? WithoutUserName(string? value)
+    internal static string? WithoutUserName(string? value)
     {
         if (value is null) return null;
         var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -425,7 +425,7 @@ internal static class SettingsBackup
         return value;
     }
 
-    private static string? OfThisUser(string? value) => value?.StartsWith(ProfileToken + @"\", StringComparison.OrdinalIgnoreCase) == true
+    internal static string? OfThisUser(string? value) => value?.StartsWith(ProfileToken + @"\", StringComparison.OrdinalIgnoreCase) == true
         ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + value[ProfileToken.Length..]
         : value;
 

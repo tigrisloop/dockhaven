@@ -68,7 +68,12 @@ Code: `Services/SettingsBackup.cs` (export, import), `Services/RestoreAttempt.cs
 `Services/SettingsSync.cs`. One file, `Dockhaven sync.json`, in a folder the person picks. Off by default: no timer, no reading.
 - **What travels** is named in `SettingsBackup.SyncFields` and `SyncedFiles`; what this PC keeps is beside it. A new settings
   field is named in one of the two, or `Tests/SettingsSyncTests.cs` fails. A field that is not named does not travel. Desktop
-  widgets, shelves and wallpapers stay (tied to displays); the pins stay while Smart Dock Profiles are on.
+  widgets, shelves and wallpapers stay (tied to displays); the pins, their groups and workspaces stay while Smart Dock
+  Profiles are on. Switches that hook (`DockHud`, `GenieEffectEnabled`) stay.
+- **No user name travels**: the profile folder goes as `%USERPROFILE%`; a pin whose path names the user elsewhere is not
+  sent, and stays when the folder is taken.
+- **The state is dropped** (so the next look asks) when a restart is refused with no earlier state, and by
+  `UnreadableFile.Keep`: defaults that follow a damaged file are never sent by themselves.
 - **Three states**: this PC, the folder, and what both were when last brought together (`settings-sync.json`, hashes only).
   `Decide` answers nothing, send, take or ask. Only *send* happens by itself; *take* and *ask* wait for a click, as taking
   restarts the dock.
