@@ -48,6 +48,7 @@
 - Quick Search and the Start menu put what you use most first among equally good name matches, as the app screen already did. One switch turns it off, and one button clears what Dockhaven counted (Settings).
 - Release builds can be code signed once a certificate is set up (releases are still unsigned). Dockhaven Recovery now shows its name and version in its file properties.
 - Screen readers and keyboard: Tab follows the shown order in shortcut rows, Mars and the file preview, and the dock's alert dot and Quick Search's views are read out.
+- File icons and thumbnails are loaded by a separate small helper written in Rust, so a crashing add-on from another program can no longer take the dock down with it.
 
 ### Fixed
 - Background work inside Dockhaven now really runs in Windows' efficiency mode. The live dock glass and the app list stay at normal speed.
