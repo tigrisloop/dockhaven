@@ -16,13 +16,24 @@ internal sealed class FileNameStore : SafeHandleZeroOrMinusOneIsInvalid
     private const string Library = "dockhaven_native";
 
     // The case rule is .NET's own, handed over once: every letter with the one it equals.
-    static FileNameStore()
+    private static bool _folded;
+
+    internal FileNameStore() : base(true)
     {
-        var pairs = CasePairs();
-        Fold(pairs, pairs.Length);
+        // Here and not in a static constructor, which would turn a lack of memory into an error of the type, for good.
+        if (!Volatile.Read(ref _folded))
+        {
+            var pairs = CasePairs();
+            Checked(Fold(pairs, pairs.Length));
+            Volatile.Write(ref _folded, true);
+        }
+        var names = New();
+        if (names == 0) throw new OutOfMemoryException();
+        SetHandle(names);
     }
 
-    internal FileNameStore() : base(true) => SetHandle(New());
+    /// <summary>-1 is the library's word for no memory: it must not end the dock, so it says so instead of failing itself.</summary>
+    private static nint Checked(nint answer) => answer == -1 ? throw new OutOfMemoryException() : answer;
 
     protected override bool ReleaseHandle()
     {
@@ -69,7 +80,7 @@ internal sealed class FileNameStore : SafeHandleZeroOrMinusOneIsInvalid
         }
     }
 
-    internal bool Has(string folder) => Has(this, folder, folder.Length) != 0;
+    internal bool Has(string folder) => Checked(Has(this, folder, folder.Length)) != 0;
 
     /// <summary>Lists a folder, in place of what was listed for it.</summary>
     internal void Put(string folder, IReadOnlyList<Item> items)
@@ -82,16 +93,16 @@ internal sealed class FileNameStore : SafeHandleZeroOrMinusOneIsInvalid
             text.Append(items[i].Name);
             (lengths[i], written[i]) = (items[i].Name.Length, items[i].Written);
         }
-        Put(this, folder, folder.Length, text.ToString(), lengths, written, items.Count);
+        Checked(Put(this, folder, folder.Length, text.ToString(), lengths, written, items.Count));
     }
 
     /// <summary>Adds a name to a listed folder, in place of one that equals it. Nothing when the folder is not listed.</summary>
-    internal void Add(string folder, Item item) => Add(this, folder, folder.Length, item.Name, item.Name.Length, item.Written);
+    internal void Add(string folder, Item item) => Checked(Add(this, folder, folder.Length, item.Name, item.Name.Length, item.Written));
 
-    internal void Remove(string folder, string name) => Remove(this, folder, folder.Length, name, name.Length);
+    internal void Remove(string folder, string name) => Checked(Remove(this, folder, folder.Length, name, name.Length));
 
     /// <summary>The listing of a folder that is gone, and of all that was in it.</summary>
-    internal void Forget(string folder) => Forget(this, folder, folder.Length);
+    internal void Forget(string folder) => Checked(Forget(this, folder, folder.Length));
 
     /// <summary>Every listed folder with its names, for saving.</summary>
     internal IEnumerable<(string Folder, List<Item> Items)> Folders()
@@ -100,7 +111,7 @@ internal sealed class FileNameStore : SafeHandleZeroOrMinusOneIsInvalid
         string? after = null;
         while (true)
         {
-            var length = (int)Next(this, after, after?.Length ?? 0, buffer, buffer.Length);
+            var length = (int)Checked(Next(this, after, after?.Length ?? 0, buffer, buffer.Length));
             if (length == 0) yield break;
             if (length > buffer.Length) { buffer = new char[length * 2]; continue; }
             var at = 1 + buffer[0];
@@ -131,26 +142,26 @@ internal sealed class FileNameStore : SafeHandleZeroOrMinusOneIsInvalid
         while (true)
         {
             if (cancel.IsCancellationRequested) return [];
-            var length = (int)Search(this, wanted, wanted.Length, skip, skip.Length, stop, buffer, buffer.Length);
+            var length = (int)Checked(Search(this, wanted, wanted.Length, skip, skip.Length, stop, buffer, buffer.Length));
             if (length <= buffer.Length) return new string(buffer, 0, length).Split('\0', StringSplitOptions.RemoveEmptyEntries);
             buffer = new char[length];
         }
     }
 
-    [DllImport(Library, EntryPoint = "dh_names_fold")] private static extern void Fold(uint[] pairs, nint length);
+    [DllImport(Library, EntryPoint = "dh_names_fold")] private static extern int Fold(uint[] pairs, nint length);
     [DllImport(Library, EntryPoint = "dh_names_new")] private static extern nint New();
     [DllImport(Library, EntryPoint = "dh_names_free")] private static extern void Free(nint names);
     [DllImport(Library, EntryPoint = "dh_names_count")] private static extern nint Counted(FileNameStore names, out nint folders);
     [DllImport(Library, EntryPoint = "dh_names_has", CharSet = CharSet.Unicode)]
     private static extern int Has(FileNameStore names, string folder, nint length);
     [DllImport(Library, EntryPoint = "dh_names_put", CharSet = CharSet.Unicode)]
-    private static extern void Put(FileNameStore names, string folder, nint length, string text, int[] lengths, long[] written, nint count);
+    private static extern int Put(FileNameStore names, string folder, nint length, string text, int[] lengths, long[] written, nint count);
     [DllImport(Library, EntryPoint = "dh_names_add", CharSet = CharSet.Unicode)]
     private static extern int Add(FileNameStore names, string folder, nint length, string name, nint nameLength, long written);
     [DllImport(Library, EntryPoint = "dh_names_remove", CharSet = CharSet.Unicode)]
-    private static extern void Remove(FileNameStore names, string folder, nint length, string name, nint nameLength);
+    private static extern int Remove(FileNameStore names, string folder, nint length, string name, nint nameLength);
     [DllImport(Library, EntryPoint = "dh_names_forget", CharSet = CharSet.Unicode)]
-    private static extern void Forget(FileNameStore names, string folder, nint length);
+    private static extern int Forget(FileNameStore names, string folder, nint length);
     [DllImport(Library, EntryPoint = "dh_names_next", CharSet = CharSet.Unicode)]
     private static extern nint Next(FileNameStore names, string? after, nint afterLength, [Out] char[] buffer, nint room);
     [DllImport(Library, EntryPoint = "dh_names_search", CharSet = CharSet.Unicode)]

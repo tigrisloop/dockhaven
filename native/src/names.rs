@@ -1,15 +1,34 @@
 //! The own file-name index (`Services/FileNameIndex.cs`): the folders that were read and, for each, its names and dates packed
 //! into one buffer, and the search through them. C# reads the disk and keeps the file; this only holds and matches.
 //! Text is UTF-16 as .NET has it, held as one byte a unit where all units fit. C# holds its lock: one call at a time for one
-//! index. Nothing here may panic: there is no unwinding, a panic would end Dockhaven.
+//! index. Nothing here may panic: there is no unwinding, a panic would end Dockhaven. So does memory that runs out where it
+//! is taken for granted: each export that needs some first makes sure of the spare (`heap` in lib.rs), asks for what grows
+//! with a folder through `tried` (`room` for what it keeps), and answers -1 when there is none.
 
+use crate::heap;
 use alloc::{boxed::Box, collections::BTreeMap, vec::Vec};
 use core::cmp::Ordering;
 use core::ops::Bound;
 use core::ptr::null_mut;
-use core::sync::atomic::{AtomicPtr, Ordering as Memory};
+use core::sync::atomic::{AtomicPtr, AtomicUsize, Ordering as Memory};
 
 const BEST: usize = 50;
+/// What `dh_names_next` and `dh_names_search` answer when there is no memory: -1 to C#.
+const NO_MEMORY: usize = usize::MAX;
+static LIVE: AtomicUsize = AtomicUsize::new(0);
+
+/// Room for `count` of them: a folder's worth is asked for, never taken for granted.
+fn tried<T>(count: usize) -> Option<Vec<T>> {
+    let mut made = Vec::new();
+    made.try_reserve_exact(count).ok()?;
+    Some(made)
+}
+
+/// Room for what the index keeps: and the spare is still held, or held again, afterwards.
+fn room<T>(count: usize) -> Option<Vec<T>> {
+    let made = tried(count)?;
+    heap::ready().then_some(made)
+}
 
 /// How .NET's OrdinalIgnoreCase sees a unit: two texts are equal to it when their folded units are. Made once, from the pairs
 /// C# hands over, so that no case rule of this side can differ from .NET's.
@@ -227,47 +246,62 @@ impl Names {
         self.count = self.count + count - old.map_or(0, |old| records(&old).count());
     }
 
-    /// Takes every name that equals this one, without regard to case, out of a listed folder.
-    fn remove(&mut self, folder: &Key, name: &[u16]) {
-        let Some(buffer) = self.folders.get_mut(folder) else { return };
-        let name = Key::new(name);
-        if !records(buffer).any(|one| compare(one.name, name.text()) == Ordering::Equal) {
-            return;
+    /// Writes a listed folder's names anew, without those that equal `name` and, when a date is given, with it at the end.
+    /// Whether the folder is listed; None when there is no memory, and then it is as it was.
+    fn rewrite(&mut self, folder: &Key, name: &[u16], written: Option<i64>) -> Option<bool> {
+        let Some(buffer) = self.folders.get_mut(folder) else { return Some(false) };
+        let same = Key::new(name);
+        let equals = |one: &Record| compare(one.name, same.text()) == Ordering::Equal;
+        if written.is_none() && !records(buffer).any(|one| equals(&one)) {
+            return Some(true);
         }
-        let mut kept = Vec::with_capacity(buffer.len());
+        let mut made = room(buffer.len() + written.map_or(0, |_| record_bytes(name)))?;
         for one in records(buffer) {
-            if compare(one.name, name.text()) == Ordering::Equal {
+            if equals(&one) {
                 self.count -= 1;
             } else {
-                kept.extend_from_slice(one.whole);
+                made.extend_from_slice(one.whole);
             }
         }
-        *buffer = kept;
+        if written.is_some_and(|written| record(name, written, &mut made)) {
+            self.count += 1;
+        }
+        *buffer = made;
+        Some(true)
     }
 
-    /// The listing of a folder that is gone, and of all that was in it.
-    fn forget(&mut self, folder: &[u16]) {
+    /// The listing of a folder that is gone, and of all that was in it. Only listed folders wait their turn: a folder of
+    /// many files costs no more than one of few. None when there is no memory: what still waits stays until the next reading.
+    fn forget(&mut self, folder: &[u16]) -> Option<()> {
         let mut waiting = Vec::new();
-        waiting.push(Vec::from(folder));
+        waiting.try_reserve(1).ok()?;
+        waiting.push(Key::new(folder));
         while let Some(folder) = waiting.pop() {
-            let Some(buffer) = self.folders.remove(&Key::new(&folder)) else { continue };
+            let Some(buffer) = self.folders.remove(&folder) else { continue };
+            self.count -= records(&buffer).count();
             for one in records(&buffer) {
-                self.count -= 1;
-                let name: Vec<u16> = one.name.units().collect();
-                waiting.push(join(&folder, &name));
+                let child = Key::new(&join(folder.text(), one.name)?);
+                if self.folders.contains_key(&child) {
+                    waiting.try_reserve(1).ok()?;
+                    waiting.push(child);
+                    if !heap::ready() {
+                        return None;
+                    }
+                }
             }
         }
+        Some(())
     }
 
     /// The paths of the best matches: a name that starts with the first word before the others, then the newest.
-    /// None when told to stop.
+    /// Nothing when told to stop, None when there is no memory.
     fn search(&self, words: &[Vec<u16>], skip: &[Vec<u16>], stop: impl Fn() -> bool) -> Option<Vec<Vec<u16>>> {
         let fold = fold();
         let mut best: Vec<((bool, i64), Vec<u16>)> = Vec::with_capacity(BEST + 1);
         let mut name = Vec::new();
         for (folder, buffer) in &self.folders {
             if stop() {
-                return None;
+                return Some(Vec::new());
             }
             for one in records(buffer) {
                 one.name.fold_into(fold, &mut name);
@@ -278,12 +312,15 @@ impl Names {
                 if best.len() == BEST && best.last().is_some_and(|worst| rank <= worst.0) {
                     continue;
                 }
-                let path = join(&folder.text().units().collect::<Vec<_>>(), &one.name.units().collect::<Vec<_>>());
+                let path = join(folder.text(), one.name)?;
                 if excluded(&path, skip, fold) {
                     continue;
                 }
                 best.insert(best.partition_point(|other| other.0 >= rank), (rank, path));
                 best.truncate(BEST);
+                if !heap::ready() {
+                    return None;
+                }
             }
         }
         Some(best.into_iter().map(|(_, path)| path).collect())
@@ -299,15 +336,15 @@ fn separator(unit: Option<&u16>) -> bool {
     matches!(unit, Some(&unit) if unit == u16::from(b'\\') || unit == u16::from(b'/'))
 }
 
-/// As `Path.Join`.
-fn join(folder: &[u16], name: &[u16]) -> Vec<u16> {
-    let mut path = Vec::with_capacity(folder.len() + 1 + name.len());
-    path.extend_from_slice(folder);
-    if !folder.is_empty() && !name.is_empty() && !separator(folder.last()) && !separator(name.first()) {
+/// As `Path.Join`. None when there is no memory for it.
+fn join(folder: Text, name: Text) -> Option<Vec<u16>> {
+    let mut path = tried(folder.len() + 1 + name.len())?;
+    path.extend(folder.units());
+    if !path.is_empty() && name.len() != 0 && !separator(path.last()) && !separator(Some(&name.unit(0))) {
         path.push(u16::from(b'\\'));
     }
-    path.extend_from_slice(name);
-    path
+    path.extend(name.units());
+    Some(path)
 }
 
 /// As `FileSearchSettings.Excludes`; `skip` is folded already.
@@ -360,12 +397,15 @@ unsafe fn give(from: &[u16], out: *mut u16, room: usize) -> usize {
     from.len()
 }
 
-/// The case pairs, two numbers each: a letter and what it is equal to. Only the first call counts.
+/// The case pairs, two numbers each: a letter and what it is equal to. Only the first call counts. -1: no memory.
 ///
 /// # Safety
 /// `pairs` points at `len` numbers.
 #[unsafe(no_mangle)]
-pub unsafe extern "system" fn dh_names_fold(pairs: *const u32, len: usize) {
+pub unsafe extern "system" fn dh_names_fold(pairs: *const u32, len: usize) -> i32 {
+    if !heap::ready() {
+        return -1;
+    }
     let mut made = Box::new(Fold::plain());
     // SAFETY: the caller's promise.
     for pair in unsafe { slice(pairs, len) }.chunks_exact(2) {
@@ -379,10 +419,16 @@ pub unsafe extern "system" fn dh_names_fold(pairs: *const u32, len: usize) {
         // SAFETY: it was not taken, so it is still this call's own box.
         drop(unsafe { Box::from_raw(made) });
     }
+    0
 }
 
+/// An empty index; null when there is no memory.
 #[unsafe(no_mangle)]
 pub extern "system" fn dh_names_new() -> *mut Names {
+    if !heap::ready() {
+        return null_mut();
+    }
+    LIVE.fetch_add(1, Memory::AcqRel);
     Box::into_raw(Box::new(Names { folders: BTreeMap::new(), count: 0 }))
 }
 
@@ -393,6 +439,10 @@ pub unsafe extern "system" fn dh_names_free(names: *mut Names) {
     if !names.is_null() {
         // SAFETY: the caller's promise.
         drop(unsafe { Box::from_raw(names) });
+        // The spare is the index's: with the last one gone, nothing of it stays.
+        if LIVE.fetch_sub(1, Memory::AcqRel) == 1 {
+            heap::release();
+        }
     }
 }
 
@@ -412,6 +462,9 @@ pub unsafe extern "system" fn dh_names_count(names: *const Names, folders: *mut 
 /// `names` is a live index; `folder` points at `len` units.
 #[unsafe(no_mangle)]
 pub unsafe extern "system" fn dh_names_has(names: *const Names, folder: *const u16, len: usize) -> i32 {
+    if !heap::ready() {
+        return -1;
+    }
     // SAFETY: the caller's promise.
     let (names, folder) = unsafe { (names.as_ref(), slice(folder, len)) };
     names.is_some_and(|names| names.folders.contains_key(&Key::new(folder))).into()
@@ -425,6 +478,7 @@ fn split<'a>(text: &mut &'a [u16], length: i32) -> Option<&'a [u16]> {
 }
 
 /// Lists a folder, in place of what was listed for it: `count` names one after the other in `text`, with their lengths and dates.
+/// -1 when there is no memory, and then the listing is as it was.
 ///
 /// # Safety
 /// `names` is a live index; `folder` points at `len` units, `lengths` and `written` at `count` numbers each, `text` at as many
@@ -432,27 +486,29 @@ fn split<'a>(text: &mut &'a [u16], length: i32) -> Option<&'a [u16]> {
 #[unsafe(no_mangle)]
 pub unsafe extern "system" fn dh_names_put(
     names: *mut Names, folder: *const u16, len: usize, text: *const u16, lengths: *const i32, written: *const i64, count: usize,
-) {
+) -> i32 {
     // SAFETY: the caller's promise.
     let (names, folder, lengths, written) =
         unsafe { (names.as_mut(), slice(folder, len), slice(lengths, count), slice(written, count)) };
     // Windows has no longer path; `dh_names_next` writes the length into one unit.
-    let Some(names) = names.filter(|_| folder.len() <= 0x7FFF) else { return };
+    let Some(names) = names.filter(|_| folder.len() <= 0x7FFF) else { return 0 };
     let total = lengths.iter().map(|&length| usize::try_from(length).unwrap_or(0)).sum();
     // SAFETY: the caller's promise.
     let mut text = unsafe { slice(text, total) };
     let mut rest = text;
-    let room = lengths.iter().filter_map(|&length| split(&mut rest, length)).map(record_bytes).sum();
-    let mut buffer = Vec::with_capacity(room);
+    let bytes = lengths.iter().filter_map(|&length| split(&mut rest, length)).map(record_bytes).sum();
+    let Some(mut buffer) = room(bytes) else { return -1 };
     for (&length, &written) in lengths.iter().zip(written) {
         if let Some(name) = split(&mut text, length) {
             record(name, written, &mut buffer);
         }
     }
     names.put(folder, buffer);
+    0
 }
 
-/// Adds a name to a listed folder, in place of any name that equals it. 0 when the folder is not listed.
+/// Adds a name to a listed folder, in place of any name that equals it. 0 when the folder is not listed, -1 when there is no
+/// memory.
 ///
 /// # Safety
 /// `names` is a live index; `folder` points at `len` units, `name` at `name_len`.
@@ -463,40 +519,45 @@ pub unsafe extern "system" fn dh_names_add(
     // SAFETY: the caller's promise.
     let (names, folder, name) = unsafe { (names.as_mut(), slice(folder, len), slice(name, name_len)) };
     let Some(names) = names else { return 0 };
-    let folder = Key::new(folder);
-    names.remove(&folder, name);
-    let Some(buffer) = names.folders.get_mut(&folder) else { return 0 };
-    if record(name, written, buffer) {
-        names.count += 1;
+    if !heap::ready() {
+        return -1;
     }
-    1
+    names.rewrite(&Key::new(folder), name, Some(written)).map_or(-1, i32::from)
 }
 
+/// Takes a name out of a listed folder. -1 when there is no memory.
+///
 /// # Safety
 /// `names` is a live index; `folder` points at `len` units, `name` at `name_len`.
 #[unsafe(no_mangle)]
-pub unsafe extern "system" fn dh_names_remove(names: *mut Names, folder: *const u16, len: usize, name: *const u16, name_len: usize) {
+pub unsafe extern "system" fn dh_names_remove(
+    names: *mut Names, folder: *const u16, len: usize, name: *const u16, name_len: usize,
+) -> i32 {
     // SAFETY: the caller's promise.
     let (names, folder, name) = unsafe { (names.as_mut(), slice(folder, len), slice(name, name_len)) };
-    if let Some(names) = names {
-        names.remove(&Key::new(folder), name);
+    let Some(names) = names else { return 0 };
+    if !heap::ready() {
+        return -1;
     }
+    names.rewrite(&Key::new(folder), name, None).map_or(-1, |_| 0)
 }
 
 /// # Safety
 /// `names` is a live index; `folder` points at `len` units.
 #[unsafe(no_mangle)]
-pub unsafe extern "system" fn dh_names_forget(names: *mut Names, folder: *const u16, len: usize) {
+pub unsafe extern "system" fn dh_names_forget(names: *mut Names, folder: *const u16, len: usize) -> i32 {
     // SAFETY: the caller's promise.
     let (names, folder) = unsafe { (names.as_mut(), slice(folder, len)) };
-    if let Some(names) = names {
-        names.forget(folder);
+    let Some(names) = names else { return 0 };
+    if !heap::ready() {
+        return -1;
     }
+    names.forget(folder).map_or(-1, |()| 0)
 }
 
 /// The listed folder after `after` (the first when `after` is null), for saving: the length of its path, the path, then for
 /// each name its length, its date (4 units, the lowest first) and the name. Returns the units of it, which are written only when
-/// they fit into `room`; 0 after the last folder.
+/// they fit into `room`; 0 after the last folder, -1 when there is no memory.
 ///
 /// # Safety
 /// `names` is a live index; `after` is null or points at `after_len` units, `out` at `room`.
@@ -506,6 +567,9 @@ pub unsafe extern "system" fn dh_names_next(
 ) -> usize {
     // SAFETY: the caller's promise.
     let Some(names) = (unsafe { names.as_ref() }) else { return 0 };
+    if !heap::ready() {
+        return NO_MEMORY;
+    }
     let found = if after.is_null() {
         names.folders.iter().next()
     } else {
@@ -514,8 +578,9 @@ pub unsafe extern "system" fn dh_names_next(
         names.folders.range((Bound::Excluded(after), Bound::Unbounded)).next()
     };
     let Some((folder, buffer)) = found else { return 0 };
-    let mut all = Vec::new();
     let path = folder.text();
+    let units = 1 + path.len() + records(buffer).map(|one| 5 + one.name.len()).sum::<usize>();
+    let Some(mut all) = tried(units) else { return NO_MEMORY };
     all.push(path.len() as u16);
     all.extend(path.units());
     for one in records(buffer) {
@@ -528,7 +593,8 @@ pub unsafe extern "system" fn dh_names_next(
 }
 
 /// The paths of the best matches, each ended with a zero. `words` and `skip` (the excluded folders) are lists of texts each
-/// ended with a zero. `stop` is looked at before every folder. Returns the units of the answer, written only when they fit.
+/// ended with a zero. `stop` is looked at before every folder. Returns the units of the answer, written only when they fit;
+/// -1 when there is no memory.
 ///
 /// # Safety
 /// `names` is a live index; `words` and `skip` point at their units, `stop` at a number another thread may set, `out` at `room`.
@@ -540,14 +606,154 @@ pub unsafe extern "system" fn dh_names_search(
     // SAFETY: the caller's promise.
     let (names, words, skip) = unsafe { (names.as_ref(), slice(words, words_len), slice(skip, skip_len)) };
     let Some(names) = names else { return 0 };
+    if !heap::ready() {
+        return NO_MEMORY;
+    }
     // SAFETY: the caller's promise; read as volatile because another thread writes it.
     let told = || !stop.is_null() && unsafe { stop.read_volatile() } != 0;
-    let Some(paths) = names.search(&list(words), &list(skip), told) else { return 0 };
-    let mut all = Vec::new();
+    let Some(paths) = names.search(&list(words), &list(skip), told) else { return NO_MEMORY };
+    let Some(mut all) = tried(paths.iter().map(|path| path.len() + 1).sum()) else { return NO_MEMORY };
     for path in paths {
         all.extend(path);
         all.push(0);
     }
     // SAFETY: the caller's promise.
     unsafe { give(&all, out, room) }
+}
+
+/// A heap that refuses: every export says so and nothing ends. One test, since the spare is one for the whole program.
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::heap;
+
+    /// Runs `call` while the heap has nothing left but what the spare gives back.
+    fn short<T>(call: impl FnOnce() -> T) -> T {
+        heap::test::left(Some(0));
+        let answer = call();
+        heap::test::left(None);
+        answer
+    }
+
+    fn units(text: &str) -> Vec<u16> {
+        text.encode_utf16().collect()
+    }
+
+    /// `full`: with nothing left on the heap.
+    fn put(names: *mut Names, folder: &[u16], name: &[u16], count: usize, full: bool) -> i32 {
+        let text: Vec<u16> = name.iter().copied().cycle().take(name.len() * count).collect();
+        let (lengths, written) = (alloc::vec![name.len() as i32; count], alloc::vec![1i64; count]);
+        heap::test::left(full.then_some(0));
+        // SAFETY: a live index and arrays of the sizes said.
+        let answer = unsafe {
+            dh_names_put(names, folder.as_ptr(), folder.len(), text.as_ptr(), lengths.as_ptr(), written.as_ptr(), count)
+        };
+        heap::test::left(None);
+        answer
+    }
+
+    fn held(names: *const Names) -> (usize, usize) {
+        let mut folders = 0;
+        // SAFETY: a live index and a number to write to.
+        let count = unsafe { dh_names_count(names, &mut folders) };
+        (count, folders)
+    }
+
+    #[test]
+    fn a_heap_that_refuses_gives_a_failure_code_and_ends_nothing() {
+        let (folder, other, name) = (units(r"Q:\qzx"), units(r"Q:\qzx\sub"), units("qzx-a-name-of-forty-units-0123456789.txt"));
+        let words = units("qzx\0");
+        let mut out = alloc::vec![0u16; 4096];
+        let pairs = [97u32, 65];
+
+        // Not even the spare: each export that needs memory fails before it takes any.
+        heap::release();
+        // SAFETY: the pairs are two numbers.
+        assert_eq!(-1, short(|| unsafe { dh_names_fold(pairs.as_ptr(), pairs.len()) }));
+        assert!(short(|| dh_names_new()).is_null());
+
+        heap::ready();
+        // SAFETY: the pairs are two numbers.
+        assert_eq!(0, short(|| unsafe { dh_names_fold(pairs.as_ptr(), pairs.len()) }));
+        heap::ready();
+        let names = short(|| dh_names_new());
+        assert!(!names.is_null());
+
+        assert_eq!(0, put(names, &folder, &name, 3, false));
+        assert_eq!(0, put(names, &other, &name, 1, false));
+        // SAFETY (all calls below): a live index, and pointers with the lengths of their slices.
+        let has = || short(|| unsafe { dh_names_has(names, folder.as_ptr(), folder.len()) });
+        let add = || short(|| unsafe { dh_names_add(names, folder.as_ptr(), folder.len(), words.as_ptr(), 3, 2) });
+        let remove = |name: &[u16]| {
+            short(|| unsafe { dh_names_remove(names, folder.as_ptr(), folder.len(), name.as_ptr(), name.len()) })
+        };
+        let mut next = || short(|| unsafe { dh_names_next(names, core::ptr::null(), 0, out.as_mut_ptr(), out.len()) });
+        let mut found = alloc::vec![0u16; 4096];
+        let mut search = || {
+            short(|| unsafe {
+                dh_names_search(names, words.as_ptr(), words.len(), core::ptr::null(), 0, core::ptr::null(), found.as_mut_ptr(), found.len())
+            })
+        };
+        let forget = |folder: &[u16]| short(|| unsafe { dh_names_forget(names, folder.as_ptr(), folder.len()) });
+
+        // With the spare held, what keeps nothing goes on although the heap is full.
+        heap::ready();
+        assert_eq!(1, has());
+        heap::ready();
+        assert_eq!(0, remove(&words[..3]));   // no such name
+        heap::ready();
+        assert!((1..4096).contains(&next()));
+
+        // What would keep memory says no, although the request itself could be met from the spare.
+        heap::ready();
+        assert_eq!(-1, add());
+        heap::ready();
+        assert_eq!(-1, remove(&name));
+        heap::ready();
+        assert_eq!(-1, put(names, &folder, &name, 3, true));
+        heap::ready();
+        assert_eq!(usize::MAX, search());
+
+        // Without it, each says no.
+        heap::release();
+        assert_eq!(-1, has());
+        heap::release();
+        assert_eq!(-1, add());
+        heap::release();
+        assert_eq!(-1, remove(&name));
+        heap::release();
+        assert_eq!(usize::MAX, next());
+        heap::release();
+        assert_eq!(usize::MAX, search());
+        heap::release();
+        assert_eq!(-1, put(names, &folder, &name, 3, true));
+        heap::release();
+        assert_eq!(-1, forget(&folder));
+        assert_eq!((4, 2), held(names));
+
+        // A folder of more than the spare: refused although the spare is held, and nothing of it is lost.
+        const MANY: usize = 40_000;
+        heap::ready();
+        assert_eq!(-1, put(names, &folder, &name, MANY, true));
+        assert_eq!((4, 2), held(names));
+        let big = units(r"Q:\big");
+        assert_eq!(0, put(names, &big, &name, MANY, false));
+        heap::ready();
+        assert_eq!(-1, short(|| unsafe { dh_names_add(names, big.as_ptr(), big.len(), words.as_ptr(), 3, 2) }));
+        heap::ready();
+        assert_eq!(-1, short(|| unsafe { dh_names_remove(names, big.as_ptr(), big.len(), name.as_ptr(), name.len()) }));
+        heap::ready();
+        assert_eq!(usize::MAX, short(|| unsafe { dh_names_next(names, core::ptr::null(), 0, core::ptr::null_mut(), 0) }));
+        assert_eq!((4 + MANY, 3), held(names));
+
+        // Forgetting a folder queues the folders under it, not every file: it needs next to nothing.
+        heap::ready();
+        assert_eq!(0, forget(&big));
+        assert_eq!((4, 2), held(names));
+
+        // With the last index gone the spare goes too: an index that is off holds nothing.
+        heap::ready();
+        unsafe { dh_names_free(names) };
+        assert!(!heap::release());
+    }
 }
