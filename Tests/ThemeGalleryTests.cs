@@ -51,13 +51,16 @@ public sealed class ThemeGalleryTests : IDisposable
         internal readonly List<Uri> Asked = [];
         internal Uri? EndsAt; // where a redirect led
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        internal TaskCompletionSource? Hold; // while set, an answer waits for it, whatever the caller cancels
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Asked.Add(request.RequestUri!);
+            if (Hold is { } hold) await hold.Task;
             if (!Files.TryGetValue(request.RequestUri!.AbsoluteUri, out var bytes))
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound) { RequestMessage = request });
+                return new HttpResponseMessage(HttpStatusCode.NotFound) { RequestMessage = request };
             if (EndsAt is not null) request.RequestUri = EndsAt;
-            return Task.FromResult(new HttpResponseMessage { RequestMessage = request, Content = new ByteArrayContent(bytes) });
+            return new HttpResponseMessage { RequestMessage = request, Content = new ByteArrayContent(bytes) };
         }
     }
 
@@ -235,6 +238,20 @@ public sealed class ThemeGalleryTests : IDisposable
 
         Assert.Null(file);
         Assert.Equal("ThemeProblemField", problem!.Key);
+    }
+
+    /// <summary>Matches its hash and reads as a theme, but its text cannot be read on its own surfaces.</summary>
+    [Fact]
+    public async Task AThemeTooFaintToReadIsRefused()
+    {
+        var faint = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(Theme()).Replace("#FFF2FFF6", "#FF303030"));
+        var entry = Listed(faint);
+        var web = new Web { Files = { [entry.Download.AbsoluteUri] = faint } };
+
+        var (file, problem) = await Gallery(web).DownloadAsync(entry);
+
+        Assert.Null(file);
+        Assert.Equal("ThemeProblemContrast", problem!.Key);
     }
 
     private static ThemeFile Read(string name) => ThemeFile.Parse(Encoding.UTF8.GetString(Theme(name))).Theme!;
@@ -435,6 +452,15 @@ public sealed class ThemeGalleryPageTests : IDisposable
         void Set(string field, object value) => typeof(SettingsWindow).GetField(field, Hidden)!.SetValue(window, value);
         Set("_preferences", preferences);
         Set("_featureRefreshes", new List<Action>());
+        var tabs = new TabControl();
+        var appearance = new TabItem();
+        var extras = new TabItem();
+        tabs.Items.Add(appearance);
+        tabs.Items.Add(extras);
+        tabs.SelectedItem = extras;
+        Set("SettingsTabs", tabs);
+        Set("AppearanceTab", appearance);
+        Set("DockExtrasTab", extras);
         Set("StylePicker", new WrapPanel());
         Set("ThemeRemoveButton", new Button());
         Set("_gallery", (Func<ThemeGallery>)(() => new ThemeGallery(_web, Path.Combine(_root.FullName, "download"))));
@@ -547,6 +573,83 @@ public sealed class ThemeGalleryPageTests : IDisposable
         Until(() => page.Status == UiText.Get("ThemeGalleryProblemCheck"));
 
         Assert.Null(page.Tried);
+    });
+
+    /// <summary>Changes the page under a request that is still waiting.</summary>
+    private static void Change(Page page, string how)
+    {
+        var tabs = (TabControl)typeof(SettingsWindow).GetField("SettingsTabs", Hidden)!.GetValue(page.Window)!;
+        if (how == "address") page.Box.Text = "https://other.example/index.json";
+        else if (how == "tab") tabs.SelectedIndex = 0;
+        else if (how == "rebuild") FeaturePages.ById("ThemeGallery")!.Builder!.Invoke(page.Window, [new StackPanel()]);
+        else typeof(Window).GetMethod("OnClosed", Hidden)!.Invoke(page.Window, [EventArgs.Empty]);
+    }
+
+    private static void Settle()
+    {
+        var clock = Stopwatch.StartNew();
+        Until(() => clock.ElapsedMilliseconds > 300);
+    }
+
+    [Theory]
+    [InlineData("address")]
+    [InlineData("tab")]
+    [InlineData("rebuild")]
+    [InlineData("closed")]
+    public void ALateThemeIsNotPutOnAChangedPage(string how) => Run(() =>
+    {
+        Serve(ThemeGalleryTests.Theme());
+        var page = Build(Address);
+        Click(page.Show);
+        Until(() => page.Buttons("ThemeGalleryList").Count == 1);
+        var hold = _web.Hold = new TaskCompletionSource();
+        Click(page.Buttons("ThemeGalleryList")[0]);
+
+        Change(page, how);
+        Assert.Equal("", page.Status); // nothing is loading any more
+        hold.SetResult();
+        Settle();
+
+        Assert.Null(page.Tried);
+        Assert.Equal("", page.Status);
+    });
+
+    [Theory]
+    [InlineData("address")]
+    [InlineData("tab")]
+    [InlineData("rebuild")]
+    [InlineData("closed")]
+    public void ALateListIsNotShownOnAChangedPage(string how) => Run(() =>
+    {
+        Serve(ThemeGalleryTests.Theme());
+        var page = Build(Address);
+        var hold = _web.Hold = new TaskCompletionSource();
+        Click(page.Show);
+
+        Change(page, how);
+        hold.SetResult();
+        Settle();
+
+        Assert.Empty(page.Buttons("ThemeGalleryList"));
+        Assert.Equal("", page.Status);
+    });
+
+    [Fact]
+    public void ADroppedRequestDoesNotBlockTheNextOne() => Run(() =>
+    {
+        Serve(ThemeGalleryTests.Theme());
+        var page = Build(Address);
+        Click(page.Show);
+        Until(() => page.Buttons("ThemeGalleryList").Count == 1);
+        var hold = _web.Hold = new TaskCompletionSource();
+        Click(page.Buttons("ThemeGalleryList")[0]);
+        Change(page, "tab");
+
+        _web.Hold = null;
+        Click(page.Buttons("ThemeGalleryList")[0]);
+        Until(() => page.Tried is not null);
+        hold.SetResult();
+        Settle();
     });
 
     [Fact]

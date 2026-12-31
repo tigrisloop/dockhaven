@@ -14,6 +14,6 @@
 
 `id` is lower-case letters, digits and hyphens. A changed hash under the same `id` is offered as an update.
 
-**Rules.** Nothing is asked of the network before a button is pressed. https only, also after a redirect. A download goes through `ReleaseUpdate.DownloadAsync` (exact size and SHA-256), then through `ThemeFile` like an import by hand, with the same Keep or Undo bar. The hash shows that a file is unchanged, not who made it. The address is in no backup and no restore sets it; what was installed travels with the themes. Uninstall removes only themes the gallery added, never one the person already had.
+**Rules.** Nothing is asked of the network before a button is pressed. A request is dropped when the address changes, the tab is left, the page is built again or the window closes. https only, also after a redirect. A download goes through `ReleaseUpdate.DownloadAsync` (exact size and SHA-256), then through `ThemeFile` like an import by hand, with the same Keep or Undo bar. The hash shows that a file is unchanged, not who made it. The address is in no backup and no restore sets it; what was installed travels with the themes. Uninstall removes only themes the gallery added, never one the person already had.
 
 **Not done.** No pictures. No real index has been tried: the repository does not exist yet.

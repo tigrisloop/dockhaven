@@ -105,7 +105,8 @@ public sealed record ThemeFile(
             }
             var theme = new ThemeFile(FormatName, number, name, baseName, colours["dockTop"], colours["dockBottom"], colours["tile"], colours["tileStroke"],
                 colours["text"], colours["textSecondary"], colours["accent"], colours["popup"], colours["edge"]);
-            return (theme, theme.Check());
+            // Never a theme together with a problem: a caller that looks for the theme would use one that cannot be read.
+            return theme.Check() is { } problem ? (null, problem) : (theme, null);
         }
         // A broken text (half of a character written as an escape) is only found when it is read.
         catch (InvalidOperationException) { return (null, new ThemeFileProblem("ThemeProblemNotTheme")); }

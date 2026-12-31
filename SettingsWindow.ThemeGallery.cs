@@ -15,21 +15,33 @@ public partial class SettingsWindow
     private static HttpMessageHandler? _galleryWeb;
     private Func<ThemeGallery>? _gallery = null;                                       // a stand-in in tests
     private Func<ThemeFile, Func<DockSettings, DockSettings>, bool>? _tryGallery = null; // a stand-in in tests
-    private CancellationTokenSource? _galleryClosed;
-    private bool _galleryBusy;
+    private CancellationTokenSource? _galleryRequest;   // the request under way, if any
+    private bool _galleryWatched;
 
     private ThemeGallery Gallery() => _gallery?.Invoke() ?? new ThemeGallery(
         _galleryWeb ??= new SocketsHttpHandler { UseCookies = false }, Path.Combine(App.DataDirectory, "gallery-download"));
 
-    /// <summary>A request ends with the window: a theme must never be put on the dock with no window left to undo it.</summary>
-    private CancellationToken UntilSettingsClose()
+    /// <summary>A new request with its own cancellation. An answer must never land on a page the person has left: a theme would
+    /// change the dock unasked, or with no window left to undo it.</summary>
+    private CancellationToken StartGalleryRequest()
     {
-        if (_galleryClosed is null)
+        if (!_galleryWatched)
         {
-            var closed = _galleryClosed = new();
-            Closed += (_, _) => closed.Cancel();
+            _galleryWatched = true;
+            Closed += (_, _) => CancelGalleryRequest();
+            SettingsTabs.SelectionChanged += (_, e) =>
+            {
+                if (e.OriginalSource == SettingsTabs && SettingsTabs.SelectedItem != DockExtrasTab) CancelGalleryRequest();
+            };
         }
-        return _galleryClosed.Token;
+        return (_galleryRequest = new()).Token;
+    }
+
+    private void CancelGalleryRequest()
+    {
+        var request = _galleryRequest;
+        _galleryRequest = null;
+        request?.Cancel();
     }
 
     private bool TryGalleryTheme(ThemeFile file, Func<DockSettings, DockSettings> keeping)
@@ -46,6 +58,7 @@ public partial class SettingsWindow
 
     private void BuildThemeGalleryPanel(StackPanel panel)
     {
+        CancelGalleryRequest();   // built again (another language): what was asked for the old page is dropped
         var seen = _preferences.Current.ThemeGallery?.Address ?? "";
         var box = new TextBox { Name = "ThemeGalleryAddress", Text = seen, MaxLength = 500, FlowDirection = FlowDirection.LeftToRight, Margin = new Thickness(0, 4, 0, 0) };
         box.SetResourceReference(StyleProperty, "SettingsTextBox");
@@ -129,16 +142,15 @@ public partial class SettingsWindow
 
         async void Show()
         {
-            if (_galleryBusy || !SaveAddress() || ThemeGallery.AddressOf(box.Text) is not { } address) return;
-            var asked = box.Text;
-            var closed = UntilSettingsClose();
+            if (_galleryRequest is not null || !SaveAddress() || ThemeGallery.AddressOf(box.Text) is not { } address) return;
             index = null;
             Draw();
             Say(status, UiText.Get("ThemeGalleryLoading"));
-            _galleryBusy = true;
-            var (loaded, problem) = await Gallery().LoadAsync(address, closed);
-            _galleryBusy = false;
-            if (closed.IsCancellationRequested || box.Text != asked) return;
+            var request = StartGalleryRequest();
+            request.Register(() => Say(status, ""));
+            var (loaded, problem) = await Gallery().LoadAsync(address, request);
+            if (request.IsCancellationRequested) return;
+            _galleryRequest = null;
             if (loaded is null) { Say(status, problem!.Message); return; }
             index = loaded;
             var said = loaded.Themes.Count == 0 ? UiText.Get("ThemeGalleryEmpty") : UiText.Format("ThemeGalleryFrom", address.IdnHost);
@@ -149,13 +161,13 @@ public partial class SettingsWindow
 
         async void Install(GalleryEntry entry)
         {
-            if (_galleryBusy) return;
-            var closed = UntilSettingsClose();
+            if (_galleryRequest is not null) return;
             Say(status, UiText.Get("ThemeGalleryLoading"));
-            _galleryBusy = true;
-            var (file, problem) = await Gallery().DownloadAsync(entry, closed);
-            _galleryBusy = false;
-            if (closed.IsCancellationRequested) return;
+            var request = StartGalleryRequest();
+            request.Register(() => Say(status, ""));
+            var (file, problem) = await Gallery().DownloadAsync(entry, request);
+            if (request.IsCancellationRequested) return;
+            _galleryRequest = null;
             if (file is null) { Say(status, problem!.Message); return; }
             Say(status, "");
             (_tryGallery ?? TryGalleryTheme)(file, saved => ThemeGallery.Keep(saved, entry, file));
@@ -163,6 +175,7 @@ public partial class SettingsWindow
 
         box.TextChanged += (_, _) =>
         {
+            CancelGalleryRequest();
             show.IsEnabled = box.Text.Trim().Length > 0;
             index = null;
             Say(status, "");
