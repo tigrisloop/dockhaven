@@ -50,11 +50,13 @@ public partial class MainWindow
     internal void ShowDesktopWidgetGallery() => DeskWidgets().ShowGallery();
 
     /// <summary>A new note in front, ready to type, at the bottom right of the pointer's display.</summary>
-    internal void NewQuickNote()
-    {
-        var on = DeskNative.GetCursorPos(out var at) ? Displays.FromPoint(new Point(at.X, at.Y)) : Displays.Read().First();
-        DeskWidgets().NewNote(on);
-    }
+    internal void NewQuickNote() => DeskWidgets().NewNote(PointerDisplay());
+
+    /// <summary>The desktop widgets above every window, on the pointer's display.</summary>
+    internal void ToggleDashboard() => DeskWidgets().ToggleDashboard(PointerDisplay().Id);
+
+    private static Display PointerDisplay() =>
+        DeskNative.GetCursorPos(out var at) ? Displays.FromPoint(new Point(at.X, at.Y)) : Displays.Read().First();
 
     private DeskWidgetManager DeskWidgets()
     {

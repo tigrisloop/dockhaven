@@ -252,10 +252,19 @@ internal sealed class MusicWidget : DeskWidget
 
     private FrameworkElement Controls(double size)
     {
-        _play = DeskButton.Round("GlyphPlay", () => MediaHub.Instance.Command(s => s.TryTogglePlayPauseAsync()), size, Brushes.White, Brushes.Black, size * 0.38);
+        _play = PlayButton(size, size * 0.38);
         var previous = new DeskButton(Glyph("GlyphPrevious", size * 0.34), () => MediaHub.Instance.Command(s => s.TrySkipPreviousAsync()), size * 0.86);
         var next = new DeskButton(Glyph("GlyphNext", size * 0.34), () => MediaHub.Instance.Command(s => s.TrySkipNextAsync()), size * 0.86);
+        System.Windows.Automation.AutomationProperties.SetName(previous, Dockhaven.Services.UiText.Get("DeskPrevious"));
+        System.Windows.Automation.AutomationProperties.SetName(next, Dockhaven.Services.UiText.Get("DeskNext"));
         return Row(previous, Margin(_play, 4, 0, 4), next);
+    }
+
+    private static DeskButton PlayButton(double size, double glyph)
+    {
+        var play = DeskButton.Round("GlyphPlay", () => MediaHub.Instance.Command(s => s.TryTogglePlayPauseAsync()), size, Brushes.White, Brushes.Black, glyph);
+        System.Windows.Automation.AutomationProperties.SetName(play, Dockhaven.Services.UiText.Get("MediaPlayPause"));
+        return play;
     }
 
     private FrameworkElement ProgressBar(bool times)
@@ -297,7 +306,7 @@ internal sealed class MusicWidget : DeskWidget
                 grid.Children.Add(Art(hub.Art, 40, 10));
                 grid.Children.Add(At(Margin(Column(_title, _artist), 10, 0, 6), 0, 1));
                 _artist.FontSize = 11;
-                _play = DeskButton.Round("GlyphPlay", () => MediaHub.Instance.Command(s => s.TryTogglePlayPauseAsync()), 32, Brushes.White, Brushes.Black, 12);
+                _play = PlayButton(32, 12);
                 grid.Children.Add(At(_play, 0, 2));
                 _progress = null;
                 return grid;
@@ -319,7 +328,7 @@ internal sealed class MusicWidget : DeskWidget
                 grid.Children.Add(art);
                 grid.Children.Add(At(_title, 1));
                 grid.Children.Add(At(_artist, 2));
-                _play = DeskButton.Round("GlyphPlay", () => MediaHub.Instance.Command(s => s.TryTogglePlayPauseAsync()), 34, Brushes.White, Brushes.Black, 13);
+                _play = PlayButton(34, 13);
                 _play.HorizontalAlignment = HorizontalAlignment.Right;
                 _play.VerticalAlignment = VerticalAlignment.Top;
                 grid.Children.Add(_play);

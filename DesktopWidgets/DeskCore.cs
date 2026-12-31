@@ -24,6 +24,13 @@ public sealed class DeskItem
     public bool PixelPosition { get; set; }
     public double Scale { get; set; } = 1;
     public Dictionary<string, string> Options { get; set; } = new();
+
+    /// <summary>Text being typed that is not saved yet, shared by the desktop view and the dashboard view (never written to the file).</summary>
+    internal string Draft { get; set; } = "";
+
+    /// <summary>A view changed the text being typed; the argument is that view's widget.</summary>
+    internal event Action<object>? Typed;
+    internal void RaiseTyped(object source) => Typed?.Invoke(source);
 }
 
 public sealed class DeskLayout
@@ -172,6 +179,9 @@ public interface IDeskHost
     void Save();
     void Rebuild();
     void FocusInput(IInputElement element);
+
+    /// <summary>The second view in the dashboard: the desktop view stays the one that rings.</summary>
+    bool Mirror => false;
 }
 
 /// <summary>

@@ -121,3 +121,15 @@ internal static class Countdowns
 
     internal static void Raise() => Changed?.Invoke();
 }
+
+/// <summary>The stopwatches of the desktop widgets, by widget, so that every view of one shows the same time. Used on the UI thread only.</summary>
+internal static class Stopwatches
+{
+    private static readonly Dictionary<string, Stopwatch> Kept = [];
+
+    internal static Stopwatch? Find(string id) => Kept.GetValueOrDefault(id);
+
+    internal static Stopwatch Get(string id) => Find(id) ?? (Kept[id] = new Stopwatch());
+
+    internal static void Drop(string id) => Kept.Remove(id);
+}
