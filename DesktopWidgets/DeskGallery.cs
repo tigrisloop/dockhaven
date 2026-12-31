@@ -234,7 +234,7 @@ internal sealed class DeskGallery : Window
     }
 
     /// <summary>A widget rendered in the gallery: same view as on the desktop, never interactive.</summary>
-    private sealed class PreviewHost : IDeskHost, IDisposable
+    internal sealed class PreviewHost : IDeskHost, IDisposable
     {
         private readonly Border _card;
 
@@ -255,6 +255,9 @@ internal sealed class DeskGallery : Window
                 Padding = Desk.Padding(size),
                 IsHitTestVisible = false
             };
+            // Never interactive: its buttons are not for the keyboard either.
+            KeyboardNavigation.SetTabNavigation(_card, KeyboardNavigationMode.None);
+            KeyboardNavigation.SetDirectionalNavigation(_card, KeyboardNavigationMode.None);
             _card.SizeChanged += (_, e) => _card.Clip = new RectangleGeometry(new Rect(e.NewSize), 24, 24);
             _card.Child = Widget.Build();
             Widget.Attach();

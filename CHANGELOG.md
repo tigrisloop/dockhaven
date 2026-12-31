@@ -44,6 +44,8 @@
 - Startup apps: see what starts with Windows and switch entries off and on again from the same page. Nothing is deleted, and entries for the whole PC ask for an administrator.
 - System monitor: GPU load, disk activity and temperature where Windows gives them, a small processor graph in the island, and alerts that name the busiest app. Alerts are off until you switch them on.
 - The music card and island sliders move Spotify's own volume where they can reach it, and the computer's volume otherwise.
+- Theme gallery: download, update and remove themes from a gallery you point Dockhaven to. Every download is checked against its size and fingerprint, and you choose Keep or Undo.
+- Widget dashboard: one shortcut dims the screen and shows your desktop widgets above every window; Esc or a click closes it.
 
 ### Changed
 - The rounded screen corners are drawn by a small native part written in Rust, in place of four full windows per display.
@@ -54,6 +56,7 @@
 - Release builds can be code signed once a certificate is set up (releases are still unsigned). Dockhaven Recovery now shows its name and version in its file properties.
 - Screen readers and keyboard: Tab follows the shown order in shortcut rows, Mars and the file preview, and the dock's alert dot and Quick Search's views are read out.
 - File icons and thumbnails are loaded by a separate small helper written in Rust, so a crashing add-on from another program can no longer take the dock down with it.
+- The optional file-name search index is now held in Rust and takes about 40% less memory for the same names.
 
 ### Fixed
 - Background work inside Dockhaven now really runs in Windows' efficiency mode. The live dock glass and the app list stay at normal speed.

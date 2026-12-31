@@ -269,6 +269,8 @@ internal sealed class DeskWidgetWindow : Window, IDeskHost
 
     public void FocusInput(IInputElement element)
     {
+        // The dashboard stands over the desktop: taking the focus from under it would close it.
+        if (_manager.DashboardOpen) return;
         _allowActivate = true;
         if (Handle != 0) SetForegroundWindow(Handle);
         Dispatcher.BeginInvoke(DispatcherPriority.Input, () => Keyboard.Focus(element));

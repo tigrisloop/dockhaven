@@ -18,7 +18,7 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
 {
     private const string FileName = "file-name-index.bin";
     private const long Spare = 1L << 30;   // left free on the drive
-    private const int MaxNames = 2_000_000, MaxGiven = 50;
+    private const int MaxNames = 2_000_000;
     private const uint Magic = 0x494E4844;   // "DHNI"
     private const int Version = 1;
     private static readonly TimeSpan Again = TimeSpan.FromHours(24), AfterMissed = TimeSpan.FromMinutes(10);
@@ -30,8 +30,6 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
     /// <summary>A folder to read, and the folders under it that are not read. Not watched: only the readings see what changed.</summary>
     internal sealed record Root(string Folder, IReadOnlyList<string> Skip, bool Watched = true);
     internal readonly record struct Status(int Names, long Bytes, DateTime? ScannedUtc, bool Scanning);
-
-    private readonly record struct Item(string Name, long Written);
 
     /// <summary>The one of the dock. Making it reads nothing and starts nothing.</summary>
     internal static FileNameIndex Shared { get; } = new(Path.Combine(DataFolder.Root, FileName));
@@ -56,8 +54,7 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
     private readonly object _gate = new(), _file = new();
     private Run? _run;
     // Guarded by _gate.
-    private Dictionary<string, List<Item>> _folders = new(StringComparer.OrdinalIgnoreCase);
-    private int _names;
+    private FileNameStore? _list;   // null while there is none: nothing is held
     private DateTime? _scanned;
     private bool _scanning;
 
@@ -102,8 +99,8 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
             if (_run is not { } run) return;
             _run = null;
             run.Cancel.Cancel();
-            _folders = new(StringComparer.OrdinalIgnoreCase);
-            (_names, _scanned, _scanning) = (0, null, false);
+            _list?.Dispose();
+            (_list, _scanned, _scanning) = (null, null, false);
         }
         Changed?.Invoke();
     }
@@ -138,7 +135,7 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
         {
             var saved = new FileInfo(file);
             var bytes = saved.Exists ? saved.Length : 0;
-            if (_run is not null || bytes == 0) return new(_names, bytes, _scanned, _scanning);
+            if (_run is not null || bytes == 0) return new(_list?.Count.Names ?? 0, bytes, _scanned, _scanning);
         }
         lock (_file)
         {
@@ -159,30 +156,7 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
     internal IReadOnlyList<string> Search(string typed, FileSearchSettings settings, CancellationToken cancel)
     {
         if (WindowsSearchIndex.Words(typed) is not { } words) return [];
-        var best = new PriorityQueue<string, (bool Starts, long Written)>(MaxGiven + 1);   // the worst of the best is on top
-        lock (_gate)
-        {
-            foreach (var (folder, items) in _folders)
-            {
-                if (cancel.IsCancellationRequested) return [];
-                foreach (var item in items)
-                {
-                    var matches = true;
-                    foreach (var word in words) matches &= item.Name.Contains(word, StringComparison.OrdinalIgnoreCase);
-                    if (!matches) continue;
-                    var rank = (item.Name.StartsWith(words[0], StringComparison.OrdinalIgnoreCase), item.Written);
-                    if (best.Count == MaxGiven && best.TryPeek(out _, out var worst) && rank.CompareTo(worst) <= 0) continue;
-                    var path = Path.Join(folder, item.Name);
-                    if (settings.Excludes(path)) continue;
-                    if (best.Count == MaxGiven) best.Dequeue();
-                    best.Enqueue(path, rank);
-                }
-            }
-        }
-        var given = new List<string>(best.Count);
-        while (best.TryDequeue(out var path, out _)) given.Add(path);
-        given.Reverse();
-        return given;
+        lock (_gate) return _list?.Search(words, settings.ExcludedFolders, cancel) ?? [];
     }
 
     /// <summary>
@@ -342,10 +316,10 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
     {
         // Only into a folder that is listed: everything above it has passed the rules then.
         if (Path.GetDirectoryName(path) is not { } parent) return;
-        lock (_gate) if (!_folders.ContainsKey(parent) || _names >= MaxNames) return;
+        lock (_gate) if (_list is null || !_list.Has(parent) || _list.Count.Names >= MaxNames) return;
         FileSystemInfo entry = Directory.Exists(path) ? new DirectoryInfo(path) : new FileInfo(path);
-        var under = new Dictionary<string, List<Item>>(StringComparer.OrdinalIgnoreCase);
-        Item item;
+        var under = new Dictionary<string, List<FileNameStore.Item>>(StringComparer.OrdinalIgnoreCase);
+        FileNameStore.Item item;
         try
         {
             if (!entry.Exists || (entry.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0) return;
@@ -353,21 +327,14 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
             item = new(entry.Name, entry.LastWriteTimeUtc.Ticks);
             // A folder that was moved here raises one event for all that is in it.
             var names = 0;
-            if (entry is DirectoryInfo && !IsLink(entry)) Walk(run, [path], under, ref names, []);
+            if (entry is DirectoryInfo && !IsLink(entry)) Walk(run, [path], under.ContainsKey, under.Add, ref names);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException or ArgumentException) { return; }
         lock (_gate)
         {
-            if (run.Cancel.IsCancellationRequested || !_folders.TryGetValue(parent, out var items)) return;
-            _names -= items.RemoveAll(other => other.Name.Equals(item.Name, StringComparison.OrdinalIgnoreCase));
-            items.Add(item);
-            _names++;
-            foreach (var (folder, list) in under)
-            {
-                if (_folders.TryGetValue(folder, out var old)) _names -= old.Count;
-                _folders[folder] = list;
-                _names += list.Count;
-            }
+            if (run.Cancel.IsCancellationRequested || _list is null || !_list.Has(parent)) return;
+            _list.Add(parent, item);
+            foreach (var (folder, items) in under) _list.Put(folder, items);
         }
     }
 
@@ -377,18 +344,10 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
         var name = Path.GetFileName(path);
         lock (_gate)
         {
-            if (run.Cancel.IsCancellationRequested) return;
-            if (_folders.TryGetValue(parent, out var items)) _names -= items.RemoveAll(item => item.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
-            Forget(path);
+            if (run.Cancel.IsCancellationRequested || _list is null) return;
+            _list.Remove(parent, name);
+            _list.Forget(path);
         }
-    }
-
-    /// <summary>The listing of a folder that is gone, and of all that was in it. Under the gate.</summary>
-    private void Forget(string folder)
-    {
-        if (!_folders.Remove(folder, out var items)) return;
-        _names -= items.Count;
-        foreach (var item in items) Forget(Path.Join(folder, item.Name));
     }
 
     private BinaryReader Open() => new(new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete));
@@ -418,9 +377,8 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
                 using (reader)
                 {
                     var (scanned, names, count) = Head(reader);
-                    var folders = new Dictionary<string, List<Item>>(StringComparer.OrdinalIgnoreCase);
+                    using var list = new FileNameStore();
                     var read = 0;
-                    var seen = new HashSet<string>();
                     // No count of the file sizes a list: a damaged one would ask for all the memory. Reading ends with the file.
                     for (var f = 0; f < count; f++)
                     {
@@ -429,15 +387,16 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
                         var entries = reader.ReadInt32();
                         if (entries < 0) throw new InvalidDataException();
                         read += entries;
-                        var items = new List<Item>();
-                        for (var i = 0; i < entries; i++) items.Add(new(Once(seen, reader.ReadString()), reader.ReadInt64()));
-                        folders[folder] = items;
+                        var items = new List<FileNameStore.Item>();
+                        for (var i = 0; i < entries; i++) items.Add(new(reader.ReadString(), reader.ReadInt64()));
+                        list.Put(folder, items);
                     }
                     if (read != names || reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException();
                     lock (_gate)
                     {
                         run.Cancel.Token.ThrowIfCancellationRequested();
-                        (_folders, _names, _scanned) = (folders, names, scanned);
+                        Keep(list);
+                        _scanned = scanned;
                     }
                     Changed?.Invoke();
                 }
@@ -458,34 +417,40 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
             _scanning = true;
         }
         Changed?.Invoke();
-        var found = new Dictionary<string, List<Item>>(StringComparer.OrdinalIgnoreCase);
+        using var found = new FileNameStore();
         var names = 0;
         run.Roots = _roots();
         Watch(run);
-        // The names held now are used again, so a second list does not hold a second string for each. This thread alone changes
-        // the lists, so they are read here without the gate.
-        Dictionary<string, List<Item>> held;
-        lock (_gate) held = _folders;
-        var seen = new HashSet<string>(held.Values.SelectMany(items => items).Select(item => item.Name));
         var excluded = run.Excluded;
         SetThreadPriority(GetCurrentThread(), 0x00010000 /* THREAD_MODE_BACKGROUND_BEGIN */);
         try
         {
-            Walk(run, run.Roots.Select(root => root.Folder), found, ref names, seen);
+            Walk(run, run.Roots.Select(root => root.Folder), found.Has, found.Put, ref names);
             var when = DateTime.UtcNow;
-            Save(run, excluded, found, names, when);
+            Save(run, excluded, found, when);
             lock (_gate)
             {
                 run.Cancel.Token.ThrowIfCancellationRequested();
-                (_folders, _names, _scanned, _scanning) = (found, names, when, false);
+                Keep(found);
+                (_scanned, _scanning) = (when, false);
             }
             Changed?.Invoke();
         }
         finally { SetThreadPriority(GetCurrentThread(), 0x00020000 /* THREAD_MODE_BACKGROUND_END */); }
     }
 
-    /// <summary>Reads the folders and everything under them that is not skipped into <paramref name="into"/>.</summary>
-    private void Walk(Run run, IEnumerable<string> from, Dictionary<string, List<Item>> into, ref int names, HashSet<string> seen)
+    /// <summary>
+    /// Takes a list that was made as the one that is searched, and lets the old one go. Under the gate. The handle that is left
+    /// behind is empty, so the caller's <c>using</c> frees nothing.
+    /// </summary>
+    private void Keep(FileNameStore list)
+    {
+        _list?.Dispose();
+        _list = list.Move();
+    }
+
+    /// <summary>Reads the folders and everything under them that is not skipped, and hands over each listing.</summary>
+    private void Walk(Run run, IEnumerable<string> from, Func<string, bool> has, Action<string, List<FileNameStore.Item>> keep, ref int names)
     {
         var waiting = new Stack<string>(from.Where(folder => !run.Excluded.Excludes(folder)));
         for (var read = 0; waiting.TryPop(out var folder) && names < MaxNames; read++)
@@ -494,8 +459,8 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
             // Nothing is read while the session is locked, the display is off or a full-screen app runs.
             if (read % 64 == 0)
                 while (_hold()) { run.Cancel.Token.WaitHandle.WaitOne(TimeSpan.FromSeconds(5)); run.Cancel.Token.ThrowIfCancellationRequested(); }
-            if (into.ContainsKey(folder)) continue;
-            var items = new List<Item>();
+            if (has(folder)) continue;
+            var items = new List<FileNameStore.Item>();
             try
             {
                 foreach (var entry in new DirectoryInfo(folder).EnumerateFileSystemInfos("*", Listing))
@@ -507,23 +472,14 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
                     }
                     else if (run.Excluded.Excludes(entry.FullName)) continue;
                     if (names + items.Count >= MaxNames) break;
-                    items.Add(new(Once(seen, entry.Name), entry.LastWriteTimeUtc.Ticks));
+                    items.Add(new(entry.Name, entry.LastWriteTimeUtc.Ticks));
                 }
             }
             // A folder or a whole drive that went away, or one that may not be read: what was listed stays.
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException or ArgumentException) { }
-            items.TrimExcess();
-            into[folder] = items;
+            keep(folder, items);
             names += items.Count;
         }
-    }
-
-    /// <summary>Many names repeat (more than half on a measured PC): one string for each keeps the list small.</summary>
-    private static string Once(HashSet<string> seen, string name)
-    {
-        if (seen.TryGetValue(name, out var same)) return same;
-        seen.Add(name);
-        return name;
     }
 
     private static bool Skipped(Run run, FileSystemInfo folder) =>
@@ -552,7 +508,7 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
     /// Writes beside the file and moves over it, so a full disk or a sudden end leaves the old one whole. A list read while
     /// other folders were excluded than now is not written: a reading follows.
     /// </summary>
-    private void Save(Run run, FileSearchSettings excluded, Dictionary<string, List<Item>> folders, int names, DateTime scanned)
+    private void Save(Run run, FileSearchSettings excluded, FileNameStore list, DateTime scanned)
     {
         lock (_file)
         {
@@ -571,9 +527,10 @@ internal sealed class FileNameIndex(string file, Func<IReadOnlyList<FileNameInde
                     writer.Write(Magic);
                     writer.Write(Version);
                     writer.Write(scanned.Ticks);
+                    var (names, folders) = list.Count;
                     writer.Write(names);
-                    writer.Write(folders.Count);
-                    foreach (var (folder, items) in folders)
+                    writer.Write(folders);
+                    foreach (var (folder, items) in list.Folders())
                     {
                         run.Cancel.Token.ThrowIfCancellationRequested();
                         if (excluded != run.Excluded) break;    // not kept: Settings waits for the file, so stop here
