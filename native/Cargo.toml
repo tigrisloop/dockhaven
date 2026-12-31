@@ -14,11 +14,12 @@ crate-type = ["cdylib"]
 name = "dockhaven-shell"
 path = "src/shell.rs"
 
-# No crates, and in the DLL no standard library: the few Windows calls are declared by hand. The DLL stays at a few kilobytes.
+# No crates, and in the DLL no standard library: the few Windows calls are declared by hand. The DLL stays under 100 kilobytes.
 [dependencies]
 
 [profile.release]
-opt-level = "z"
+# Speed before size: built for size, a search through the file-name index took twice as long as the same in .NET.
+opt-level = 3
 lto = true
 codegen-units = 1
 panic = "abort"   # no unwinding into the .NET caller
