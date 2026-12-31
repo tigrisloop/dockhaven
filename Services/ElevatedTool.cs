@@ -93,7 +93,9 @@ internal static partial class ElevatedTool
             ["delete", var key, "/f"] => RemovableKey(key),
             ["delete", var key, "/f", "/reg:32" or "/reg:64"] => RemovableKey(key),
             ["add", var key, "/v", var name, "/t", "REG_BINARY", "/d", var data, "/f"] =>
-                new[] { "Run", "Run32", "StartupFolder" }.Any(last => Same(key, Approved + last)) && ValueName(name) && TwelveBytes().IsMatch(data),
+                ApprovedKey(key) && ValueName(name) && TwelveBytes().IsMatch(data),
+            // Take such a value away again: it was not there before the entry was switched.
+            ["delete", var key, "/v", var name, "/f"] => ApprovedKey(key) && ValueName(name),
             _ => false
         },
         "schtasks.exe" => args is ["/Change", "/TN", var task, "/ENABLE" or "/DISABLE"] && TaskName(task),
@@ -102,6 +104,8 @@ internal static partial class ElevatedTool
     };
 
     private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
+    private static bool ApprovedKey(string key) => new[] { "Run", "Run32", "StartupFolder" }.Any(last => Same(key, Approved + last));
 
     // No quote, so quoting cannot be broken out of; nothing invisible and no space but the ordinary one, so the person reads what will run.
     private static bool Plain(string text, int longest) => text.Length > 0 && text.Length <= longest && !text.Contains('"')

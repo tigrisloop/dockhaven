@@ -50,7 +50,10 @@ public sealed class ElevatedToolTests
     [InlineData("add", Approved + "Run", "/v", "Example App", "/t", "REG_BINARY", "/d", "030000000000000000000000", "/f")]
     [InlineData("add", Approved + "Run32", "/v", @"C:\Tools\a.exe", "/t", "REG_BINARY", "/d", "020000000000000000000000", "/f")]
     [InlineData("add", Approved + "StartupFolder", "/v", "مثال.lnk", "/t", "REG_BINARY", "/d", "0300000000ABCDEF01234567", "/f")]
-    public void RegTakesItsTwoShapes(params string[] arguments) => Assert.NotNull(ElevatedTool.StartInfo("reg.exe", arguments));
+    [InlineData("delete", Approved + "Run", "/v", "Example App", "/f")]
+    [InlineData("delete", Approved + "Run32", "/v", @"C:\Tools\a.exe", "/f")]
+    [InlineData("delete", Approved + "StartupFolder", "/v", "مثال.lnk", "/f")]
+    public void RegTakesItsShapes(params string[] arguments) => Assert.NotNull(ElevatedTool.StartInfo("reg.exe", arguments));
 
     [Theory]
     // other verbs and switches
@@ -116,6 +119,16 @@ public sealed class ElevatedToolTests
     [InlineData("add", Approved + "Run", "/v", "a\\", "/t", "REG_BINARY", "/d", "030000000000000000000000", "/f")]
     [InlineData("add", Approved + "Run", "/v", "a\"b", "/t", "REG_BINARY", "/d", "030000000000000000000000", "/f")]
     [InlineData("add", Approved + "Run", "/v", "x", "/t", "REG_BINARY", "/d", "030000000000000000000000")]
+    // one value of StartupApproved may go, never a key, another place's value or every value
+    [InlineData("delete", @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run", "/v", "x", "/f")]
+    [InlineData("delete", @"HKLM\SOFTWARE\Example", "/v", "x", "/f")]
+    [InlineData("delete", Approved + "Run\\Sub", "/v", "x", "/f")]
+    [InlineData("delete", Approved + "Run", "/f")]
+    [InlineData("delete", Approved + "Run", "/va", "/f")]
+    [InlineData("delete", Approved + "Run", "/v", "", "/f")]
+    [InlineData("delete", Approved + "Run", "/v", "/va", "/f")]
+    [InlineData("delete", Approved + "Run", "/v", "a\"b", "/f")]
+    [InlineData("delete", Approved + "Run", "/v", "x")]
     public void RegRefusesEveryOtherShape(params string[] arguments) => Assert.Null(ElevatedTool.StartInfo("reg.exe", arguments));
 
     [Theory]

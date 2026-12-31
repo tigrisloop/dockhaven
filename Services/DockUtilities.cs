@@ -9,6 +9,7 @@ internal static class DockUtilities
     {
         Add(UiText.Get("StorageTitle"), StorageWindow.Open);
         Add(UiText.Get("UninstallTitle"), () => UninstallerWindow.Open());
+        Add(UiText.Get("StartupAppsTitle"), StartupAppsWindow.Open);
         Add(app.T("Monitor brightness", "سطوع الشاشات"), () => ShowBrightness(app, owner));
         Add(app.T("App audio outputs", "أجهزة إخراج التطبيقات"), () => Dockhaven.Widgets.Ui.Open("ms-settings:apps-volume"));
         Add(UiText.Get("SetPage_AppUpdates"), AppUpdatesWindow.Open);
