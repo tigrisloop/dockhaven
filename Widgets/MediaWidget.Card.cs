@@ -32,9 +32,8 @@ public sealed partial class MediaWidget
     private bool _seeking, _settingVolume, _canSeek;
     private DockPanel? _times;
     private PlayerPanel? _players;
-    private AudioSessions? _sessions;
-    private AudioSessions.App? _playerAudio;
     private AudioEndpoint? _endpoint;
+    private SpotifyVolumeLink? _spotify;
     private Color _coverColor = IdleTop;
     private Border? _cardArtFrame;
     private Grid? _coverLayers;
@@ -255,7 +254,9 @@ public sealed partial class MediaWidget
             controls.Children.Add(button);
         }
 
-        // The computer's volume.
+        // The volume: Spotify's own while it is the player and its slider works, else the computer's.
+        _spotify = new SpotifyVolumeLink(SpotifyVolume.Shared, () => _volume?.IsMouseCaptureWithin == true,
+            ShowVolume, action => _tile.Dispatcher.BeginInvoke(action));
         _volumeIcon = Ui.Icon("IconVolume", 14);
         var mute = Ui.IconButton(_volumeIcon, (_, _) => ToggleMute(), UiText.Get("MediaMute"), 28, 26);
         DockPanel.SetDock(mute, Dock.Left);
@@ -680,7 +681,7 @@ public sealed partial class MediaWidget
         _cardNext!.IsEnabled = _next.IsEnabled;
         _canSeek = !idle && CanSeek();
         UpdateCardProgress();
-        ShowVolume();
+        RefreshVolume();
         RefreshLyrics();
     }
 
@@ -773,18 +774,23 @@ public sealed partial class MediaWidget
 
     private void OpenAudio()
     {
-        // The computer's own volume (what the keyboard's volume keys change), not the player's.
         CloseAudio();
         _endpoint = new AudioEndpoint();
+        _spotify?.Show(true);
     }
 
     private void CloseAudio()
     {
-        _playerAudio = null;
-        _sessions?.Dispose();
-        _sessions = null;
+        _spotify?.Show(false);
         _endpoint?.Dispose();
         _endpoint = null;
+    }
+
+    /// <summary>Shows what is known and, only while the card is open, asks Spotify for its level.</summary>
+    private void RefreshVolume()
+    {
+        ShowVolume();
+        if (CardOpen && !SessionPause.Paused) _ = _spotify?.Refresh(_session is { } session ? MediaSessions.PlayerId(session) : null);
     }
 
     private void ShowVolume()
@@ -792,11 +798,11 @@ public sealed partial class MediaWidget
         if (_volume is null) return;
         float level;
         bool muted;
-        if (_playerAudio is { } app)
+        if (_spotify?.Level is { } spotify)
         {
-            level = app.Volume;
-            muted = app.Muted;
-            _volumeLabel!.Text = UiText.Format("MediaAppVolume", SourceName() is { Length: > 0 } name ? name : app.Name);
+            level = spotify;
+            muted = _endpoint?.Read()?.Muted == true;
+            _volumeLabel!.Text = UiText.Get("MediaSpotifyVolume");
         }
         else if (_endpoint?.Read() is { } state)
         {
@@ -804,7 +810,12 @@ public sealed partial class MediaWidget
             muted = state.Muted;
             _volumeLabel!.Text = UiText.Get("MediaSystemVolume");
         }
-        else return;
+        else
+        {
+            _volume.IsEnabled = false; // what it shows may be Spotify's: a key would give that to the computer
+            return;
+        }
+        _volume.IsEnabled = true;
         _settingVolume = true;
         _volume.Value = Math.Round(level * 100);
         _settingVolume = false;
@@ -814,25 +825,26 @@ public sealed partial class MediaWidget
 
     private void SetVolume(float level)
     {
-        try
+        if (_spotify is { Level: not null } spotify)
         {
-            if (_playerAudio is { } app)
-            {
-                app.Volume = level;
-                if (level > 0 && app.Muted) app.Muted = false;
-            }
-            else _endpoint?.SetVolume(level);
+            spotify.Move(level);
+            return;
         }
+        try { _endpoint?.SetVolume(level); }
         catch (Exception ex) when (ex is COMException or InvalidComObjectException) { }
         ShowVolume();
     }
 
     private void ToggleMute()
     {
+        if (_spotify is { Level: not null } spotify)
+        {
+            _ = spotify.ToggleMute(() => _endpoint?.Read()?.Muted == true, () => _endpoint?.SetMute(false));
+            return;
+        }
         try
         {
-            if (_playerAudio is { } app) app.Muted = !app.Muted;
-            else if (_endpoint?.Read() is { } state) _endpoint.SetMute(!state.Muted);
+            if (_endpoint?.Read() is { } state) _endpoint.SetMute(!state.Muted);
         }
         catch (Exception ex) when (ex is COMException or InvalidComObjectException) { }
         ShowVolume();

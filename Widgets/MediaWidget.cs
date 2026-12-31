@@ -99,7 +99,7 @@ public sealed partial class MediaWidget : DockWidget
         _progressTimer.Tick += (_, _) =>
         {
             UpdateProgress();
-            if (CardOpen) ShowVolume();
+            if (CardOpen) RefreshVolume();
         };
         WireCard();
         ShowIdle();
