@@ -13,8 +13,8 @@ internal sealed record VideoFormat(string Name, string Extension);
 /// <summary><paramref name="Limit"/> caps the short side ("720p"; 0: as it is). A null <paramref name="End"/> is the end of the video.</summary>
 internal sealed record VideoOptions(VideoFormat Format, int Limit = 0, TimeSpan Start = default, TimeSpan? End = null, bool Replace = false);
 
-/// <summary>The size as the video is seen, its length and frames per second.</summary>
-internal sealed record VideoInfo(uint Width, uint Height, TimeSpan Duration, double FrameRate);
+/// <summary>The size as the video is seen, its length and frames per second. <paramref name="Turned"/>: it is stored lying down.</summary>
+internal sealed record VideoInfo(uint Width, uint Height, TimeSpan Duration, double FrameRate, bool Turned);
 
 /// <summary>Converts a video with Windows' transcoder, or trims it with a media composition. Windows' own codecs do the work.</summary>
 internal static class VideoActions
@@ -60,15 +60,18 @@ internal static class VideoActions
     {
         try
         {
+            // Not through MediaClip: Windows keeps its first reading of a path, also after the file there was replaced.
             var file = await StorageFile.GetFileFromPathAsync(path);
-            var clip = await MediaClip.CreateFromFileAsync(file);
-            var video = clip.GetVideoEncodingProperties();
-            if (video.Width == 0 || video.Height == 0) throw new MediaActionException("MediaCannotRead");
-            var rate = video.FrameRate.Denominator == 0 ? 0 : (double)video.FrameRate.Numerator / video.FrameRate.Denominator;
+            var stored = await file.Properties.GetVideoPropertiesAsync();
+            if (stored.Width == 0 || stored.Height == 0 || stored.Duration <= TimeSpan.Zero) throw new MediaActionException("MediaCannotRead");
+            var frames = (await MediaEncodingProfile.CreateFromFileAsync(file)).Video?.FrameRate;
+            var rate = frames is null || frames.Denominator == 0 ? 0 : (double)frames.Numerator / frames.Denominator;
             // A phone stores an upright video lying down and says how to turn it.
-            var turned = (await file.Properties.GetVideoPropertiesAsync()).Orientation is Windows.Storage.FileProperties.VideoOrientation.Rotate90
+            var turned = stored.Orientation is Windows.Storage.FileProperties.VideoOrientation.Rotate90
                 or Windows.Storage.FileProperties.VideoOrientation.Rotate270;
-            return new VideoInfo(turned ? video.Height : video.Width, turned ? video.Width : video.Height, clip.OriginalDuration, rate);
+            return turned
+                ? new VideoInfo(stored.Height, stored.Width, stored.Duration, rate, true)
+                : new VideoInfo(stored.Width, stored.Height, stored.Duration, rate, false);
         }
         catch (Exception ex) when (ex is not (MediaActionException or OperationCanceledException))
         {
@@ -92,8 +95,10 @@ internal static class VideoActions
             var input = await StorageFile.GetFileFromPathAsync(source).AsTask(token);
             File.Create(target).Dispose();
             var output = await StorageFile.GetFileFromPathAsync(target).AsTask(token);
-            var profile = Profile(info, options);
-            if (options.Start == TimeSpan.Zero && end == info.Duration)
+            var whole = options.Start == TimeSpan.Zero && end == info.Duration;
+            // The transcoder turns the picture itself and takes the size as stored; a composition takes it as seen.
+            var profile = Profile(info, options, asStored: whole && info.Turned);
+            if (whole)
             {
                 var prepared = await new MediaTranscoder().PrepareFileTranscodeAsync(input, output, profile).AsTask(token);
                 if (!prepared.CanTranscode) throw Reason(prepared.FailureReason);
@@ -117,13 +122,13 @@ internal static class VideoActions
         }
     }
 
-    private static MediaEncodingProfile Profile(VideoInfo info, VideoOptions options)
+    private static MediaEncodingProfile Profile(VideoInfo info, VideoOptions options, bool asStored)
     {
         var profile = options.Format.Extension == ".wmv"
             ? MediaEncodingProfile.CreateWmv(VideoEncodingQuality.HD1080p)
             : MediaEncodingProfile.CreateMp4(VideoEncodingQuality.HD1080p);
         var (width, height) = Fit(info.Width, info.Height, options.Limit);
-        (profile.Video.Width, profile.Video.Height) = (width, height);
+        (profile.Video.Width, profile.Video.Height) = asStored ? (height, width) : (width, height);
         var rate = info.FrameRate is > 0 and <= 240 ? info.FrameRate : 30;
         (profile.Video.FrameRate.Numerator, profile.Video.FrameRate.Denominator) = ((uint)Math.Round(rate * 1000), 1000);
         profile.Video.Bitrate = (uint)Math.Clamp(width * (double)height * rate * 0.12, 500_000, 40_000_000);

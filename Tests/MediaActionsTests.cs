@@ -366,24 +366,16 @@ public sealed class MediaActionsTests : IDisposable
     public async Task ADamagedOrTooLargePictureLeavesNothingBehind()
     {
         File.WriteAllText(In("broken.jpg"), "not a picture");
-        // A bitmap header that claims 20,000 x 20,000 pixels.
-        var header = new byte[54];
-        "BM"u8.CopyTo(header);
-        BitConverter.GetBytes(54).CopyTo(header, 10);
-        BitConverter.GetBytes(40).CopyTo(header, 14);
-        BitConverter.GetBytes(20_000).CopyTo(header, 18);
-        BitConverter.GetBytes(20_000).CopyTo(header, 22);
-        header[26] = 1;
-        header[28] = 24;
-        File.WriteAllBytes(In("huge.bmp"), header);
+        // A small file with more than 100 million pixels.
+        Picture("huge.png", new PngBitmapEncoder(), BitmapSource.Create(10_001, 10_001, 96, 96, PixelFormats.BlackWhite, null, new byte[1251 * 10_001], 1251));
         using (var heavy = File.Create(In("heavy.png"))) heavy.SetLength(64L * 1024 * 1024 + 1);
 
-        foreach (var (name, key) in new[] { ("broken.jpg", "MediaCannotRead"), ("huge.bmp", "MediaTooLarge"), ("heavy.png", "MediaTooLarge") })
+        foreach (var (name, key) in new[] { ("broken.jpg", "MediaCannotRead"), ("huge.png", "MediaTooLarge"), ("heavy.png", "MediaTooLarge") })
         {
             var refused = await Assert.ThrowsAsync<MediaActionException>(() => ImageActions.Save(In(name), new ImageOptions(Format(".png"), Replace: true), Bin, default));
             Assert.Equal(key, refused.Key);
         }
-        Assert.Equal(["broken.jpg", "heavy.png", "huge.bmp"], Names());
+        Assert.Equal(["broken.jpg", "heavy.png", "huge.png"], Names());
         Assert.Empty(_recycled);
     }
 
@@ -400,12 +392,14 @@ public sealed class MediaActionsTests : IDisposable
     // ---- videos -------------------------------------------------------------------------------
 
     /// <summary>A plain colour, 320 x 240, made by Windows itself.</summary>
-    private async Task<string> Video(string name, double seconds)
+    private async Task<string> Video(string name, double seconds, bool sideways = false)
     {
         var composition = new MediaComposition();
         composition.Clips.Add(MediaClip.CreateFromColor(Windows.UI.Color.FromArgb(255, 200, 30, 30), TimeSpan.FromSeconds(seconds)));
         var profile = MediaEncodingProfile.CreateMp4(VideoEncodingQuality.Vga);
         (profile.Video.Width, profile.Video.Height) = (320, 240);
+        // How a phone stores an upright video: lying down, with a quarter turn noted beside it (MF_MT_VIDEO_ROTATION).
+        if (sideways) profile.Video.Properties[new Guid("c380465d-2271-428c-9b83-ecea3b4a85c1")] = 90u;
         var folder = await StorageFolder.GetFolderFromPathAsync(_folder);
         var file = await folder.CreateFileAsync(name);
         await composition.RenderToFileAsync(file, MediaTrimmingPreference.Precise, profile);
@@ -447,6 +441,15 @@ public sealed class MediaActionsTests : IDisposable
         Assert.InRange(result.Duration.TotalSeconds, 0.8, 1.3);
         Assert.Equal([source], _recycled);
         Assert.Equal(["clip.mp4"], Names());
+
+        // Once more on the file that took the name: its new length and size count, not the old ones.
+        File.Delete(In(Path.Combine("bin", "clip.mp4")));
+        await VideoActions.Save(source, new VideoOptions(VideoActions.Formats[0], Start: TimeSpan.FromSeconds(0.5), Replace: true), null, Bin, default);
+        var copy = In("copy.mp4"); // read under a new name: what is really in the file
+        File.Copy(source, copy);
+        var again = await VideoActions.Info(copy);
+        Assert.Equal((160u, 120u), (again.Width, again.Height));
+        Assert.InRange(again.Duration.TotalSeconds, 0.3, 0.8);
     }
 
     private sealed class Steps(Action<double> step) : IProgress<double>
@@ -459,14 +462,44 @@ public sealed class MediaActionsTests : IDisposable
     [InlineData(true)]
     public async Task ACancelledVideoJobLeavesOnlyTheOriginal(bool trim)
     {
-        var source = await Video("clip.mp4", 3);
+        var source = await Video("clip.mp4", 30);
         var before = File.ReadAllBytes(source);
         using var cancel = new CancellationTokenSource();
-        var options = new VideoOptions(VideoActions.Formats[0], End: trim ? TimeSpan.FromSeconds(2) : null, Replace: true);
-        // Cancelled while the encoder is at work: the first progress it reports.
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => VideoActions.Save(source, options, new Steps(_ => cancel.Cancel()), Bin, cancel.Token));
+        var working = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var options = new VideoOptions(VideoActions.Formats[0], End: trim ? TimeSpan.FromSeconds(25) : null, Replace: true);
+        // The encoder is held in its progress report until the cancel is asked for, so it cannot finish first.
+        var job = VideoActions.Save(source, options, new Steps(_ => { working.TrySetResult(); cancel.Token.WaitHandle.WaitOne(TimeSpan.FromSeconds(10)); }), Bin, cancel.Token);
+        // Cancelled while the encoder is at work. Never from inside its progress report: Windows' Cancel waits for that to return.
+        await Task.WhenAny(working.Task, job);
+        await cancel.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => job.WaitAsync(TimeSpan.FromSeconds(30)));
         Assert.Equal(["clip.mp4"], Names());
         Assert.Equal(before, File.ReadAllBytes(source));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ASidewaysPhoneVideoStaysUprightWithoutBars(bool trim)
+    {
+        var source = await Video("phone.mp4", 2, sideways: true);
+        var info = await VideoActions.Info(source);
+        Assert.Equal((240u, 320u), (info.Width, info.Height));
+        var made = await VideoActions.Save(source, new VideoOptions(VideoActions.Formats[0], Start: TimeSpan.FromSeconds(trim ? 0.5 : 0)), null, Bin, default);
+        var result = await VideoActions.Info(made);
+        Assert.Equal((240u, 320u), (result.Width, result.Height));
+        // Black bars would show in a corner: the whole frame must be the red of the source.
+        var composition = new MediaComposition();
+        composition.Clips.Add(await MediaClip.CreateFromFileAsync(await StorageFile.GetFileFromPathAsync(made)));
+        var shot = await composition.GetThumbnailAsync(TimeSpan.FromSeconds(0.5), 0, 0, VideoFramePrecision.NearestFrame);
+        var decoder = await Windows.Graphics.Imaging.BitmapDecoder.CreateAsync(shot);
+        var pixels = (await decoder.GetPixelDataAsync()).DetachPixelData();
+        int width = (int)decoder.PixelWidth, height = (int)decoder.PixelHeight;
+        foreach (var (x, y) in new[] { (2, 2), (width - 3, 2), (2, height - 3), (width - 3, height - 3) })
+        {
+            var i = (y * width + x) * 4;
+            Assert.True(pixels[i] + pixels[i + 1] + pixels[i + 2] > 100, $"black at {x},{y}");
+        }
     }
 
     [Fact]
