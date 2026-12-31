@@ -290,9 +290,9 @@
     "ar": "غير موجود: أعيدت تسميته أو حُذف"
   },
   "AutomationsResult_skipped": {
-    "tr": "Atlandı: tema güneşe göre değişiyor",
-    "en": "Skipped: the theme follows the sun",
-    "ar": "تم التخطي: السمة تتبع الشمس"
+    "tr": "Atlandı: tam ekran bir uygulama açık veya tema güneşe göre değişiyor",
+    "en": "Skipped: a full-screen app is in front, or the theme follows the sun",
+    "ar": "تم التخطي: هناك تطبيق بملء الشاشة أو أن السمة تتبع الشمس"
   },
   "AutomationsResult_failed": {
     "tr": "Başarısız",

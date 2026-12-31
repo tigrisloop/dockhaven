@@ -21,6 +21,8 @@ public class AutomationsTests
 
     private static AutomationReadings Clock(DateTime now) => new(now, Clock: true);
 
+    private static UsbArrival Usb(UsbKind kind, string id = "one", Guid? container = null) => new(kind, "Device", id, container);
+
     /// <summary>Steps the clock in 20 second ticks and returns how often something fired.</summary>
     private static int Tick(AutomationEngine engine, AutomationRule[] rules, DateTime from, DateTime to, Func<DateTime, AutomationReadings>? readings = null)
     {
@@ -85,7 +87,7 @@ public class AutomationsTests
             "wifi" => new(Day, Wifi: met ? "Home" : ""),
             "app" => new(Day, AppOpen: target => met && target == @"C:\Apps\a.exe"),
             "focus" => new(Day, Focusing: met),
-            _ => new(Day, Battery: met ? 20 : 21)
+            _ => new(Day, Battery: met ? 20 : 23)
         };
         AutomationRule[] rules = [Rule(trigger, value)];
         var engine = new AutomationEngine();
@@ -95,6 +97,29 @@ public class AutomationsTests
         Assert.Empty(engine.Step(rules, State(true)));
         Assert.Empty(engine.Step(rules, new(Day)));      // unreadable: keep what was
         Assert.Empty(engine.Step(rules, State(true)));
+    }
+
+    [Theory]
+    [InlineData("below:20", 30, 20, 22, 23)]
+    [InlineData("above:80", 70, 80, 78, 77)]
+    public void ABatteryRuleIsReadyAgainOnlyThreePointsPastItsLimit(string value, int start, int limit, int near, int past)
+    {
+        var engine = new AutomationEngine();
+        AutomationRule[] rules = [Rule("battery", value)];
+        int Fired(int percent) => engine.Step(rules, new(Day, Battery: percent)).Count;
+        Assert.Equal((0, 1), (Fired(start), Fired(limit)));
+        Assert.Equal((0, 0), (Fired(near), Fired(limit)));
+        Assert.Equal((0, 1), (Fired(past), Fired(limit)));
+    }
+
+    [Fact]
+    public void NoAudioDeviceIsAFailure()
+    {
+        var set = 0;
+        Assert.Equal("failed", Automations.Volume(() => false, () => set++));
+        Assert.Equal(0, set);
+        Assert.Equal("done", Automations.Volume(() => true, () => set++));
+        Assert.Equal(1, set);
     }
 
     [Fact]
@@ -146,10 +171,45 @@ public class AutomationsTests
     {
         var engine = new AutomationEngine();
         AutomationRule[] rules = [Rule("usb", "phone"), Rule("usb", "any", "b2b2b2b2")];
-        Assert.Equal(2, engine.Arrived(rules, UsbKind.Phone, At(8, 0)).Count);
-        Assert.Equal("b2b2b2b2", Assert.Single(engine.Arrived(rules, UsbKind.Storage, At(8, 1))).Rule.Id);
+        Assert.Equal(2, engine.Arrived(rules, Usb(UsbKind.Phone), At(8, 0)).Count);
+        Assert.Equal("b2b2b2b2", Assert.Single(engine.Arrived(rules, Usb(UsbKind.Storage, "disk"), At(8, 1))).Rule.Id);
         engine.Resumed(At(9, 0));
-        Assert.Empty(engine.Arrived(rules, UsbKind.Phone, At(9, 0, 5))); // devices coming back after sleep
+        Assert.Empty(engine.Arrived(rules, Usb(UsbKind.Phone), At(9, 0, 5))); // devices coming back after sleep
+    }
+
+    [Fact]
+    public void OnlyARealWakeUpHidesUsbArrivals()
+    {
+        var engine = new AutomationEngine();
+        AutomationRule[] rules = [Rule("usb", "any"), Rule("wifi", "Home", "b2b2b2b2")];
+        engine.Step(rules, new(At(8, 0), Clock: true, Wifi: ""));
+        engine.Step(rules, new(At(12, 0), Clock: true, Wifi: "")); // a gap: the lock screen or a full-screen app
+        Assert.Single(engine.Arrived(rules, Usb(UsbKind.Phone), At(12, 0, 5)));
+        engine.Settle(At(13, 0));
+        Assert.Single(engine.Arrived(rules, Usb(UsbKind.Phone), At(13, 0, 5)));
+    }
+
+    [Fact]
+    public void OnePlugInFiresARuleOnce()
+    {
+        var engine = new AutomationEngine();
+        AutomationRule[] rules = [Rule("usb", "storage")];
+        var reader = Guid.NewGuid();
+        Assert.Single(engine.Arrived(rules, Usb(UsbKind.Storage, "slot1", reader), At(8, 0, 0)));
+        Assert.Empty(engine.Arrived(rules, Usb(UsbKind.Storage, "slot2", reader), At(8, 0, 1)));
+        Assert.Empty(engine.Arrived(rules, Usb(UsbKind.Storage, "slot1", reader), At(8, 0, 4)));
+        Assert.Single(engine.Arrived(rules, Usb(UsbKind.Storage, "other"), At(8, 0, 4)));
+        Assert.Single(engine.Arrived(rules, Usb(UsbKind.Storage, "slot1", reader), At(8, 0, 6)));
+    }
+
+    [Fact]
+    public void APhoneStillReachesTheSoundRuleThroughItsOtherInterface()
+    {
+        var engine = new AutomationEngine();
+        AutomationRule[] rules = [Rule("usb", "phone"), Rule("usb", "audio", "b2b2b2b2"), Rule("usb", "any", "c3c3c3c3")];
+        var phone = Guid.NewGuid();
+        Assert.Equal(2, engine.Arrived(rules, Usb(UsbKind.Phone, "wpd", phone), At(8, 0)).Count);
+        Assert.Equal("b2b2b2b2", Assert.Single(engine.Arrived(rules, Usb(UsbKind.Audio, "mi", phone), At(8, 0, 1))).Rule.Id);
     }
 
     [Fact]
@@ -314,14 +374,14 @@ public class AutomationsTests
         public AutomationsSettings? Settings { get; set; }
         public string Wifi = "";
         public int UsbChanges;
-        public readonly Dictionary<AutomationSource, Action<UsbKind?>> Watches = [];
+        public readonly Dictionary<AutomationSource, Action<UsbArrival?>> Watches = [];
         public readonly List<(TimeSpan Wait, Action Then)> Delayed = [];
         public readonly Effects Effects = new();
 
         private sealed class Handle(Action end) : IDisposable { public void Dispose() => end(); }
         public AutomationReadings Read(IReadOnlyList<AutomationRule> rules, AutomationSource sources, DateTime now) =>
             new(now, Clock: sources.HasFlag(AutomationSource.Clock), Wifi: sources.HasFlag(AutomationSource.Clock) ? Wifi : null);
-        public IDisposable Watch(AutomationSource source, Action<UsbKind?> signal)
+        public IDisposable Watch(AutomationSource source, Action<UsbArrival?> signal)
         {
             Watches.Add(source, signal);
             return new Handle(() => Watches.Remove(source));
@@ -396,28 +456,74 @@ public class AutomationsTests
         var platform = new Platform { Settings = Settings(Rule("usb", "any")) };
         using var host = new AutomationHost(platform);
         platform.Watches[AutomationSource.Resume](null);
-        platform.Watches[AutomationSource.Usb](UsbKind.Storage);
+        platform.Watches[AutomationSource.Usb](Usb(UsbKind.Storage));
         Assert.Empty(platform.Effects.Did);
         Assert.Single(platform.Delayed);
         platform.Now = platform.Now.AddMinutes(2);
-        platform.Watches[AutomationSource.Usb](UsbKind.Storage);
+        platform.Watches[AutomationSource.Usb](Usb(UsbKind.Storage));
         Assert.Single(platform.Effects.Did);
+    }
+
+    [Fact]
+    public void AfterUnlockingANetworkHasAMinuteToComeBack()
+    {
+        var platform = new Platform { Settings = Settings(Rule("wifi", "Home")), Wifi = "Home" };
+        using var host = new AutomationHost(platform);
+        void Lock(bool locked)
+        {
+            platform.Locked = locked;
+            platform.Watches[AutomationSource.Session](null);
+        }
+        Lock(true);
+        platform.Wifi = "";
+        platform.Now = At(7, 59, 10);
+        Lock(false);
+        platform.Wifi = "Home";
+        platform.Clock(At(7, 59, 30));
+        Assert.Empty(platform.Effects.Did); // it was never gone
+        Lock(true);
+        platform.Wifi = "";
+        platform.Now = At(8, 10);
+        Lock(false);
+        var again = Assert.Single(platform.Delayed);
+        platform.Now = At(8, 10).Add(again.Wait);
+        again.Then();                        // still gone after the minute: now it counts
+        platform.Wifi = "Home";
+        platform.Clock(platform.Now.AddSeconds(20));
+        Assert.Single(platform.Effects.Did);
+    }
+
+    [Theory]
+    [InlineData("open", @"C:\Apps\a.exe")]
+    [InlineData("workspace", Ws)]
+    public void NothingIsStartedOverAFullScreenApp(string action, string argument)
+    {
+        var platform = new Platform
+        {
+            FullScreen = true,
+            Settings = Settings(Rule("usb", "any", action: action, argument: argument), Rule("usb", "any", "b2b2b2b2", "volume", "10"))
+        };
+        using var host = new AutomationHost(platform);
+        platform.Watches[AutomationSource.Usb](Usb(UsbKind.Storage));
+        Assert.Equal(["volume 0.1"], platform.Effects.Did);
+        Assert.Contains(host.Log.Recent, run => run is { Rule: "Rule a1a1a1a1", Result: "skipped" });
     }
 
     // ---- Backups ----
 
-    private static (string Folder, DirectoryInfo Root) Data(AutomationsSettings? settings)
+    private static (string Folder, DirectoryInfo Root) Data(AutomationsSettings? settings, params Workspace[] workspaces)
     {
         var root = Directory.CreateTempSubdirectory("dockhaven-automations-");
         var store = new DockSettingsStore(Path.Combine(root.FullName, "feature-settings.json"));
-        Assert.Null(store.Save(new DockSettings { Automations = settings }));
+        Assert.Null(store.Save(new DockSettings { Automations = settings, Workspaces = workspaces.Length == 0 ? null : workspaces }));
         return (root.FullName, root);
     }
 
-    private static IReadOnlyList<AutomationRule> Restored(AutomationsSettings? backup, AutomationsSettings? here)
+    private static IReadOnlyList<AutomationRule> Restored(AutomationsSettings? backup, AutomationsSettings? here,
+        Workspace[]? theirs = null, Workspace[]? mine = null)
     {
-        var (from, a) = Data(backup);
-        var (to, b) = Data(here);
+        var (from, a) = Data(backup, theirs ?? []);
+        var (to, b) = Data(here, mine ?? []);
         try
         {
             var zip = Path.Combine(from, "backup.zip");
@@ -433,6 +539,19 @@ public class AutomationsTests
     {
         var rule = Assert.Single(Restored(Settings(Rule("focus", "start", action: "open", argument: @"C:\Apps\a.exe")), null));
         Assert.Equal((false, true, @"C:\Apps\a.exe"), (rule.On, rule.Imported, rule.Argument));
+    }
+
+    [Theory]
+    [InlineData(@"C:\Apps\a.exe", @"C:\Apps\a.exe", true)]
+    [InlineData(@"C:\Apps\evil.exe", @"C:\Apps\a.exe", false)]
+    [InlineData(null, @"C:\Apps\a.exe", false)]
+    [InlineData(@"C:\Apps\a.exe", null, false)]
+    public void AWorkspaceRuleGoesOffWhenWhatItStartsChanges(string? theirs, string? mine, bool on)
+    {
+        static Workspace[] With(string? target) => target is null ? [] : [new(Ws, "Work", [new WorkspaceWindow(target)])];
+        var rules = Settings(Rule("focus", "start", action: "workspace", argument: Ws));
+        var rule = Assert.Single(Restored(rules, rules, With(theirs), With(mine)));
+        Assert.Equal((on, !on), (rule.On, rule.Imported));
     }
 
     [Fact]
@@ -526,7 +645,7 @@ public class AutomationsPageTests
         var page = new Page { Answer = false };
         page.Pick("focus", "open");
         page.Click("AutomationsAdd");
-        Assert.Single(page.Asked);
+        Assert.Contains(@"C:\Apps\a.exe", Assert.Single(page.Asked));
         Assert.Empty(page.Rules);
         page.Answer = true;
         page.Click("AutomationsAdd");
@@ -539,6 +658,7 @@ public class AutomationsPageTests
         var page = new Page(new AutomationRule("a1a1a1a1", "Mine", "focus", "start", "open", @"C:\Apps\a.exe", Imported: true)) { Answer = false };
         Assert.Contains(page.All<TextBlock>(), t => t.Text == UiText.Get("AutomationsImported"));
         page.Press(page.Switch, true);
+        Assert.Contains(@"C:\Apps\a.exe", Assert.Single(page.Asked));
         Assert.False(page.Rules[0].On);
         Assert.False(page.Switch.IsChecked);
         page.Answer = true;

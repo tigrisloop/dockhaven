@@ -104,6 +104,10 @@ public partial class SettingsWindow
             UiText.Format("AutomationsWhen_" + rule.Trigger, Label(rule.Trigger, rule.Value)),
             UiText.Format("AutomationsThen_" + rule.Action, Label(rule.Action, rule.Argument)));
 
+        // For a program or an address the question shows the whole of it, not only the name on the dock.
+        bool Ask(AutomationRule rule, string words) =>
+            page.Confirm(UiText.Format("AutomationsConfirm", words) + (rule.Action == "open" ? "\n\n" + rule.Argument : ""));
+
         panel.Children.Add(Line(UiText.Get("AutomationsAbout"), 0));
         var note = Line("");
         var list = new StackPanel();
@@ -146,7 +150,7 @@ public partial class SettingsWindow
                     {
                         var wanted = on.IsChecked == true;
                         // A rule someone else wrote is read in words before it may act.
-                        if (wanted && page.Rules().FirstOrDefault(r => r.Id == id) is { Imported: true } && !page.Confirm(UiText.Format("AutomationsConfirm", words)))
+                        if (wanted && page.Rules().FirstOrDefault(r => r.Id == id) is { Imported: true } imported && !Ask(imported, words))
                         {
                             on.IsChecked = false;
                             return;
@@ -242,7 +246,7 @@ public partial class SettingsWindow
             }
             var typed = ThemeFile.CleanName(name.Text) ?? UiText.Format("AutomationsRuleDefault", page.Rules().Count + 1);
             var rule = new AutomationRule(Automations.NewId(), typed, when, watched, then, does, On: true);
-            if (then is "open" or "workspace" && !page.Confirm(UiText.Format("AutomationsConfirm", Describe(rule)))) return;
+            if (then is "open" or "workspace" && !Ask(rule, Describe(rule))) return;
             problem.Text = "";
             name.Text = "";
             Change(all => [.. all, rule]);

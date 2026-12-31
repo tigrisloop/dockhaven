@@ -110,6 +110,14 @@ internal static class Automations
     /// <summary>The USB watcher has two users, the pop-ups and these rules: it runs while either wants it.</summary>
     internal static bool UsbWanted(bool banners, AutomationsSettings? settings) => banners || Active(settings).Any(r => r.Trigger == "usb");
 
+    /// <summary>Sets the volume only when there is something to set it on.</summary>
+    internal static string Volume(Func<bool> present, Action set)
+    {
+        if (!present()) return "failed";
+        set();
+        return "done";
+    }
+
     internal static string Run(AutomationRule rule, IAutomationEffects effects)
     {
         // Checked again right before it happens, not only when the rule was saved.
@@ -136,7 +144,8 @@ internal static class Automations
 
     /// <summary>
     /// For a restored backup: every rule arrives switched off. A rule that this PC (<paramref name="mine"/>) already has, unchanged in
-    /// what it does, brings nothing new and stays as it is here.
+    /// what it does, brings nothing new and stays as it is here. For a workspace rule that includes the programs its workspace starts:
+    /// a restore or a sync can change the workspace under an unchanged rule.
     /// </summary>
     internal static void SwitchOff(JsonNode? settings, JsonNode? mine)
     {
@@ -147,10 +156,18 @@ internal static class Automations
         static bool Same(JsonObject a, JsonObject b) =>
             new[] { "Id", "Trigger", "Value", "Action", "Argument" }.All(key => a[key] is { } value && JsonNode.DeepEquals(value, b[key]));
 
+        static IEnumerable<JsonObject> Items(JsonNode? node, string name) =>
+            Values(node, name).OfType<JsonArray>().SelectMany(list => list.OfType<JsonObject>());
+        static string Starts(JsonNode? root, JsonNode? id) => string.Join("\n", Items(root, "Workspaces")
+            .Where(workspace => JsonNode.DeepEquals(workspace["Id"], id))
+            .SelectMany(workspace => Items(workspace, "Windows")).Select(window => window["Target"]?.ToJsonString()));
+        bool SameStart(JsonObject rule) =>
+            rule["Action"]?.ToString() != "workspace" || Starts(settings, rule["Argument"]) == Starts(mine, rule["Argument"]);
+
         var here = Rules(mine).ToList();
         foreach (var rule in Rules(settings))
         {
-            var own = here.FirstOrDefault(other => Same(rule, other));
+            var own = SameStart(rule) ? here.FirstOrDefault(other => Same(rule, other)) : null;
             foreach (var key in rule.Select(p => p.Key).Where(k => k.Equals("On", StringComparison.OrdinalIgnoreCase)
                          || k.Equals("Imported", StringComparison.OrdinalIgnoreCase)).ToList())
                 rule.Remove(key);
@@ -171,11 +188,20 @@ internal sealed class AutomationEngine
     internal const int LoopRuns = 4;
     private readonly Dictionary<string, (string Watched, bool Met)> _known = [];
     private readonly Dictionary<string, (List<DateTime> At, bool Told)> _runs = [];
+    private readonly List<(string Rule, UsbArrival Device, DateTime At)> _plugged = [];
     private DateTime? _clock;
-    private DateTime _settledAt;
+    private DateTime _settledAt, _awakeAt;
+    private static readonly TimeSpan SameDevice = TimeSpan.FromSeconds(5);
 
-    /// <summary>The PC woke up: for a minute, a network or screen that is not back yet is not taken as gone.</summary>
-    internal void Resumed(DateTime now) => _settledAt = now + Grace;
+    /// <summary>Nothing looked for a while: for a minute, a network or screen that is not back yet is not taken as gone.</summary>
+    internal void Settle(DateTime now) => _settledAt = now + Grace;
+
+    /// <summary>The PC woke up from sleep: the same, and devices that only come back are not arrivals.</summary>
+    internal void Resumed(DateTime now)
+    {
+        Settle(now);
+        _awakeAt = now + Grace;
+    }
 
     internal IReadOnlyList<AutomationFire> Step(IReadOnlyList<AutomationRule> rules, AutomationReadings readings)
     {
@@ -185,16 +211,17 @@ internal sealed class AutomationEngine
         {
             missed = _clock is not { } last || readings.Now < last || readings.Now - last > Gap;
             // The clock can tick before Windows says it woke up.
-            if (missed && _clock is not null) Resumed(readings.Now);
+            if (missed && _clock is not null) Settle(readings.Now);
             _clock = readings.Now;
         }
         var fires = new List<AutomationFire>();
         foreach (var rule in rules)
         {
-            if (Met(rule, readings) is not { } met) continue;
             var watched = rule.Trigger + "\n" + rule.Value;
+            var same = _known.TryGetValue(rule.Id, out var was) && was.Watched == watched;
+            if (Met(rule, readings, same && was.Met) is not { } met) continue;
             var clocked = rule.Trigger is "time" or "prayer";
-            var known = _known.TryGetValue(rule.Id, out var was) && was.Watched == watched && !(clocked && missed);
+            var known = same && !(clocked && missed);
             if (known && was.Met && !met && !clocked && readings.Now < _settledAt) continue;
             _known[rule.Id] = (watched, met);
             if (known && met && !was.Met && Count(rule, readings.Now) is { } fire) fires.Add(fire);
@@ -202,13 +229,23 @@ internal sealed class AutomationEngine
         return fires;
     }
 
-    /// <summary>A device that just arrived. Right after waking up, devices only come back: they are not announced to the rules.</summary>
-    internal IReadOnlyList<AutomationFire> Arrived(IReadOnlyList<AutomationRule> rules, UsbKind kind, DateTime now)
+    /// <summary>
+    /// A device that just arrived. Right after waking up, devices only come back: they are not announced to the rules. One plug-in
+    /// (card reader slots, a phone's interfaces) reaches each rule once.
+    /// </summary>
+    internal IReadOnlyList<AutomationFire> Arrived(IReadOnlyList<AutomationRule> rules, UsbArrival arrival, DateTime now)
     {
-        if (now < _settledAt) return [];
-        var name = kind.ToString().ToLowerInvariant();
-        return rules.Where(r => r.Trigger == "usb" && (r.Value == "any" || r.Value == name))
-            .Select(r => Count(r, now)).OfType<AutomationFire>().ToList();
+        if (now < _awakeAt) return [];
+        _plugged.RemoveAll(seen => now - seen.At >= SameDevice);
+        var name = arrival.Kind.ToString().ToLowerInvariant();
+        var fires = new List<AutomationFire>();
+        foreach (var rule in rules.Where(r => r.Trigger == "usb" && (r.Value == "any" || r.Value == name)))
+        {
+            if (_plugged.Any(seen => seen.Rule == rule.Id && UsbDeviceWatcher.IsSameDevice(seen.Device, arrival))) continue;
+            _plugged.Add((rule.Id, arrival, now));
+            if (Count(rule, now) is { } fire) fires.Add(fire);
+        }
+        return fires;
     }
 
     /// <summary>Stops rules that keep switching each other: after a few runs in five minutes a rule is held until it has been quiet.</summary>
@@ -222,7 +259,7 @@ internal sealed class AutomationEngine
         return held && told ? null : new AutomationFire(rule, held);
     }
 
-    private static bool? Met(AutomationRule rule, AutomationReadings readings)
+    private static bool? Met(AutomationRule rule, AutomationReadings readings, bool wasMet)
     {
         var value = rule.Value;
         switch (rule.Trigger)
@@ -242,7 +279,9 @@ internal sealed class AutomationEngine
                 var parts = Battery.Match(value);
                 if (readings.Battery is not { } percent || !parts.Success) return null;
                 var limit = int.Parse(parts.Groups[2].Value, CultureInfo.InvariantCulture);
-                return parts.Groups[1].Value == "below" ? percent <= limit : percent >= limit;
+                // Once met it stays met until the level is 3 points past the limit: a level that wobbles on the limit fires once.
+                if (parts.Groups[1].Value == "below") return wasMet ? percent < limit + 3 : percent <= limit;
+                return wasMet ? percent > limit - 3 : percent >= limit;
             case "app":
                 return readings.AppOpen?.Invoke(value);
             case "focus":

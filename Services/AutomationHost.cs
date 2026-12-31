@@ -14,7 +14,7 @@ internal interface IAutomationPlatform : IAutomationEffects
     bool FullScreen { get; }
     AutomationsSettings? Settings { get; }
     AutomationReadings Read(IReadOnlyList<AutomationRule> rules, AutomationSource sources, DateTime now);
-    IDisposable Watch(AutomationSource source, Action<UsbKind?> signal);
+    IDisposable Watch(AutomationSource source, Action<UsbArrival?> signal);
     IDisposable After(TimeSpan wait, Action then);
     void UsbNeedChanged();
 }
@@ -71,22 +71,24 @@ internal sealed class AutomationHost : IDisposable
         }
     }
 
-    private void Signal(AutomationSource source, UsbKind? usb)
+    private void Signal(AutomationSource source, UsbArrival? usb)
     {
         if (_disposed) return;
         switch (source)
         {
             case AutomationSource.Resume:
                 _engine.Resumed(_platform.Now);
-                _afterWake?.Dispose();
-                _afterWake = _platform.After(AutomationEngine.Grace, () => Evaluate(Automations.Needs(_rules)));
+                LookAgain();
                 break;
             case AutomationSource.Session:
                 SyncWatches();
+                if (_platform.Locked) break;
+                _engine.Settle(_platform.Now); // the network and the displays may still be coming back
                 Evaluate(Automations.Needs(_rules));
+                LookAgain();
                 break;
             case AutomationSource.Usb:
-                if (usb is { } kind && !_platform.Locked) Execute(_engine.Arrived(_rules, kind, _platform.Now));
+                if (usb is { } arrival && !_platform.Locked) Execute(_engine.Arrived(_rules, arrival, _platform.Now));
                 break;
             case AutomationSource.Display: // screens come and go while Windows changes the layout: look once it has settled
                 _afterDisplay?.Dispose();
@@ -101,6 +103,13 @@ internal sealed class AutomationHost : IDisposable
         }
     }
 
+    /// <summary>Once the minute of grace is over, what is still gone counts as gone.</summary>
+    private void LookAgain()
+    {
+        _afterWake?.Dispose();
+        _afterWake = _platform.After(AutomationEngine.Grace + TimeSpan.FromSeconds(1), () => Evaluate(Automations.Needs(_rules)));
+    }
+
     private void Evaluate(AutomationSource sources)
     {
         if (_disposed || _platform.Locked) return;
@@ -113,7 +122,12 @@ internal sealed class AutomationHost : IDisposable
     private void Execute(IReadOnlyList<AutomationFire> fires)
     {
         foreach (var (rule, loop) in fires)
-            Log.Add(new AutomationRun(_platform.Now, rule.Name, loop ? "loop" : Automations.Run(rule, _platform)));
+        {
+            var result = loop ? "loop"
+                : rule.Action is "open" or "workspace" && _platform.FullScreen ? "skipped" // nothing is started over a game or a film
+                : Automations.Run(rule, _platform);
+            Log.Add(new AutomationRun(_platform.Now, rule.Name, result));
+        }
     }
 
     public void Dispose()
@@ -175,7 +189,7 @@ internal sealed class WindowsAutomationPlatform(App app, ApplicationPreferences 
         return seen.Count > 0;
     }
 
-    public IDisposable Watch(AutomationSource source, Action<UsbKind?> signal)
+    public IDisposable Watch(AutomationSource source, Action<UsbArrival?> signal)
     {
         var dispatcher = app.Dispatcher;
         void Post() => dispatcher.BeginInvoke(() => signal(null));
@@ -199,7 +213,7 @@ internal sealed class WindowsAutomationPlatform(App app, ApplicationPreferences 
                 FocusTimer.Changed += focus;
                 return new Handle(() => FocusTimer.Changed -= focus);
             case AutomationSource.Usb:
-                Action<UsbArrival> usb = arrival => signal(arrival.Kind);
+                Action<UsbArrival> usb = signal;
                 UsbDeviceWatcher.Arrived += usb;
                 return new Handle(() => UsbDeviceWatcher.Arrived -= usb);
             case AutomationSource.Resume:
@@ -246,8 +260,8 @@ internal sealed class WindowsAutomationPlatform(App app, ApplicationPreferences 
 
     public string Volume(float level)
     {
-        _ = Task.Run(() => { using var endpoint = new AudioEndpoint(); endpoint.SetVolume(level); });
-        return "done";
+        using var endpoint = new AudioEndpoint();
+        return Automations.Volume(() => endpoint.Read() is not null, () => endpoint.SetVolume(level));
     }
 
     public string Awake(int? minutes)
