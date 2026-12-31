@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Dockhaven.DesktopWidgets;
@@ -26,7 +25,8 @@ public sealed partial class IslandWindow
     private readonly TextBlock _monitorDetail = new()
     {
         FontSize = 12, Opacity = 0.8, TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center,
-        Margin = new Thickness(0, 10, 0, 0), Visibility = Visibility.Collapsed
+        Margin = new Thickness(0, 10, 0, 0), Visibility = Visibility.Collapsed,
+        FlowDirection = FlowDirection.LeftToRight // numbers with units and arrows: right to left would break them apart
     };
     private readonly List<double> _monitorHistory = [];
     private MetricsWatch? _monitorWatch;
@@ -51,7 +51,6 @@ public sealed partial class IslandWindow
                 _monitorValue.Margin = new Thickness(5, 0, 0, 0);
                 _monitor.Children.Add(_monitorLine);
                 _monitor.Children.Add(_monitorValue);
-                AutomationProperties.SetName(_monitor, UiText.Get("SetPage_SystemMonitor"));
             }
             _monitorValue.Text = "CPU –";
             _monitorLine.SetValues([]);
@@ -79,7 +78,8 @@ public sealed partial class IslandWindow
         var load = Line(
             reading.Ram is { } ram ? "RAM " + UiText.Percent(ram) : null,
             reading.Gpu is { } gpu ? "GPU " + UiText.Percent(gpu) : null,
-            reading.Disk is { } disk ? UiText.Format("SystemMonitorDisk", UiText.Percent(disk)) : null);
+            // The marks keep an Arabic word, its number and its percent sign together on this left-to-right line.
+            reading.Disk is { } disk ? "\u200F" + UiText.Format("SystemMonitorDisk", UiText.Percent(disk)) + "\u200F" : null);
         var rest = Line(
             reading.Down is { } down ? "↓ " + SystemHub.Speed(down) : null,
             reading.Up is { } up ? "↑ " + SystemHub.Speed(up) : null,

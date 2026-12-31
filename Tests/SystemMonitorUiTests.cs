@@ -48,10 +48,12 @@ public sealed class SystemMonitorUiTests
             Assert.Contains(UiText.Percent(34), string.Join(" ", Texts(graph)));
             Assert.Equal(MetricParts.Basic, source.Asked); // closed, only the cheap calls
 
+            ((FrameworkElement)island.Content).FlowDirection = FlowDirection.RightToLeft; // as in Arabic
             open.Invoke(island, [true]);
             metrics.Tick();
             Assert.Equal(MetricParts.All, source.Asked);
             foreach (var part in new[] { UiText.Percent(61), UiText.Percent(12), string.Format(UiText.Get("SystemMonitorDisk"), UiText.Percent(3)), "54°" }) Assert.Contains(part, detail.Text);
+            Assert.Equal(FlowDirection.LeftToRight, detail.FlowDirection); // or Arabic puts "MB/s" before its number
 
             island.SetSuppressed(true);
             Assert.False(metrics.Running);
@@ -110,7 +112,10 @@ public sealed class SystemMonitorUiTests
         var all = string.Join("|", SystemWidget.MoreReadings(new() { Gpu = 40, Disk = 7, Down = 1024, Up = 0, Temperature = 50 }, fahrenheit: true).SelectMany(Texts));
         Assert.Contains(UiText.Percent(40), all);
         Assert.Contains("122°", all);
-        Assert.Contains(SystemHub.Speed(1024), all);
+        var arabic = new StackPanel { FlowDirection = FlowDirection.RightToLeft };
+        foreach (var card in SystemWidget.MoreReadings(new() { Down = 1024, Up = 0 }, fahrenheit: false)) arabic.Children.Add(card);
+        var speeds = ScreenReader.Walk(arabic).OfType<TextBlock>().Single(text => text.Text.Contains(SystemHub.Speed(1024), StringComparison.Ordinal));
+        Assert.Equal(FlowDirection.LeftToRight, speeds.FlowDirection);
         Dispatcher.CurrentDispatcher.InvokeShutdown();
     });
 
@@ -131,6 +136,7 @@ public sealed class SystemMonitorUiTests
             metrics.Tick();
             Assert.Equal((25d, 50d, 100d, 200d), (hub.Cpu, hub.RamPercent, hub.Down, hub.Up));
             Assert.Equal((4UL, 8UL), (hub.RamUsed, hub.RamTotal));
+            Assert.Equal(MetricParts.Network, source.Asked);
             source.Next = new(); // counters that give nothing keep the last value
             metrics.Tick();
             Assert.Equal((25d, 100d), (hub.Cpu, hub.Down));

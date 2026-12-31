@@ -76,6 +76,7 @@ internal sealed class SystemHub : HubBase
         SampleDisk();
         Battery = BatteryStatus.Read();
         _watch = Metrics.Watch(Take);
+        _watch.Parts = MetricParts.Network;
         Raise();
     }
 

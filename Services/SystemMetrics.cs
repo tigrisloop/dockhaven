@@ -5,8 +5,8 @@ using System.Windows;
 
 namespace Dockhaven.Services;
 
-/// <summary>What somebody wants read besides the cheap calls (processor, memory, network), which are always read.</summary>
-[Flags] internal enum MetricParts { Basic = 0, Gpu = 1, Disk = 2, Card = 4, All = Gpu | Disk | Card }
+/// <summary>What somebody wants read besides processor and memory, which cost next to nothing and are always read.</summary>
+[Flags] internal enum MetricParts { Basic = 0, Gpu = 1, Disk = 2, Card = 4, Network = 8, All = Gpu | Disk | Card | Network }
 
 /// <summary>One reading. A value that could not be read is null, never a made-up number.</summary>
 internal sealed record SystemReading
@@ -233,7 +233,8 @@ internal sealed class WindowsSystemSource : ISystemSource
         if (GlobalMemoryStatusEx(ref memory))
             reading = reading with { Ram = memory.MemoryLoad, RamTotal = memory.TotalPhys, RamUsed = memory.TotalPhys - memory.AvailPhys };
 
-        if (Adapters() is { } adapters)
+        if (!parts.HasFlag(MetricParts.Network)) _adapters = [];
+        else if (Adapters() is { } adapters)
         {
             var now = Environment.TickCount64;
             var (down, up) = MetricMath.Network(_adapters, adapters, (now - _adaptersAt) / 1000d);

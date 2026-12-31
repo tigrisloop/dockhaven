@@ -23,6 +23,8 @@ public sealed class SystemWidget : DockWidget
     private GpuMemory? _gpu;
     internal SystemMetrics Metrics { get; init; } = SystemMetrics.Shared;
     private MetricsWatch? _watch;
+    // Kept over the rebuilds, so a scrolled popup stays where it is.
+    private readonly ScrollViewer _scroll = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
     private bool _started;
     private SystemReading _last = new();
     private double _cpu;
@@ -236,7 +238,9 @@ public sealed class SystemWidget : DockWidget
             Ui.Open("taskmgr.exe");
         };
         root.Children.Add(taskManager);
-        _popup.SetContent(root, 280);
+        _scroll.Content = root;
+        _scroll.MaxHeight = Math.Max(320, SystemParameters.WorkArea.Height - 160); // a small screen scrolls
+        _popup.SetContent(_scroll, 280);
     }
 
     private FrameworkElement BuildTopApps()
@@ -305,10 +309,11 @@ public sealed class SystemWidget : DockWidget
         if (reading.Gpu is { } gpu) more.Add(Card(UiText.Get("SystemMonitorGpuLoad"), UiText.Percent(gpu), gpu, ""));
 
         var lines = new StackPanel();
-        void Line(string label, string value)
+        void Line(string label, string value, bool leftToRight = false)
         {
             var row = new DockPanel { Height = 20 };
             var reading = Ui.Text(value, 11.5, FontWeights.SemiBold);
+            if (leftToRight) reading.FlowDirection = FlowDirection.LeftToRight;
             DockPanel.SetDock(reading, Dock.Right);
             row.Children.Add(reading);
             row.Children.Add(Ui.Text(label, 11.5, brushKey: "TextSecondary"));
@@ -316,8 +321,8 @@ public sealed class SystemWidget : DockWidget
         }
         if (reading.Disk is { } disk) Line(UiText.Get("SystemMonitorDiskActivity"), UiText.Percent(disk));
         if (reading is { Down: { } down, Up: { } up })
-            Line(UiText.Get("SystemMonitorNetwork"), $"↓ {Dockhaven.DesktopWidgets.SystemHub.Speed(down)}  ↑ {Dockhaven.DesktopWidgets.SystemHub.Speed(up)}");
-        if (reading.Temperature is { } degrees) Line(UiText.Get("SystemMonitorTemperature"), RegionUnits.Degrees(degrees, fahrenheit));
+            Line(UiText.Get("SystemMonitorNetwork"), $"↓ {Dockhaven.DesktopWidgets.SystemHub.Speed(down)}  ↑ {Dockhaven.DesktopWidgets.SystemHub.Speed(up)}", leftToRight: true);
+        if (reading.Temperature is { } degrees) Line(UiText.Get("SystemMonitorTemperature"), RegionUnits.Degrees(degrees, fahrenheit), leftToRight: true);
         if (lines.Children.Count > 0)
         {
             var card = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 6, 12, 6), Margin = new Thickness(0, 0, 0, 6), Child = lines };

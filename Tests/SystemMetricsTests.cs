@@ -163,6 +163,10 @@ public sealed class SystemMetricsTests
         Thread.Sleep(1100);
         var second = source.Read(MetricParts.All);
         Assert.InRange(second.Cpu!.Value, 0, 100);
+        // Listing the adapters is the one slow call: nobody who does not ask for the network pays it.
+        using var cheap = new WindowsSystemSource();
+        cheap.Read(MetricParts.Basic);
+        Assert.Null(cheap.Read(MetricParts.Basic).Down);
         Assert.InRange(second.Ram!.Value, 1, 100);
         foreach (var value in new[] { second.Gpu, second.Disk }) if (value is { } percent) Assert.InRange(percent, 0, 100);
         if (second.Temperature is { } degrees) Assert.InRange(degrees, 1, 150);
