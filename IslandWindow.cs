@@ -197,6 +197,7 @@ public sealed partial class IslandWindow : Window
             _cards.Detach(); // before the service goes off, so that nothing is announced as ended
             LiveActivities.Shared.Turn(false);
             _players.Show(false);
+            _spotify.Show(false);
             PlayerChoice.Shared.Changed -= Attach;
             NotificationFeed.Shared.Changed -= Bell;
             if (_manager is not null)
@@ -335,13 +336,13 @@ public sealed partial class IslandWindow : Window
     private void SetOpen(bool open)
     {
         _open = open;
+        _spotify.Show(open);
         _cards.Open = open;
         _detail.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
         if (!open) _players.Show(false);
         if (open)
         {
             _detail.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)));
-            SpotifyVolume.Shared.Retry();
             _ = ReadVolume();
             _ = Refresh();
         }
@@ -349,11 +350,16 @@ public sealed partial class IslandWindow : Window
 
     private async Task ReadVolume()
     {
-        var state = await AudioEndpoint.ReadInBackgroundAsync();
+        ShowWindowsVolume(await AudioEndpoint.ReadInBackgroundAsync());
+    }
+
+    private void ShowWindowsVolume(AudioEndpoint.State? state)
+    {
         if (state is null || _dragging || _spotify.Level is not null) return;
         _settingVolume = true;
         _volume.Value = state.Muted ? 0 : state.Volume * 100;
         _settingVolume = false;
+        _volume.IsEnabled = true;
     }
 
     // The slider is Spotify's own while Spotify is the player: asked only while the panel is open.
@@ -365,10 +371,17 @@ public sealed partial class IslandWindow : Window
     private void ShowSpotifyVolume()
     {
         NameVolume();
-        if (_spotify.Level is not { } level) { _ = ReadVolume(); return; }
+        if (_spotify.Level is not { } level)
+        {
+            // It still shows Spotify's level: off until the computer's is there, or a held key would set that one.
+            _volume.IsEnabled = false;
+            _ = ReadVolume();
+            return;
+        }
         _settingVolume = true;
         _volume.Value = level * 100;
         _settingVolume = false;
+        _volume.IsEnabled = true;
     }
 
     // The island has no label under the slider: its tip and its screen reader name say which volume it moves.

@@ -776,11 +776,12 @@ public sealed partial class MediaWidget
     {
         CloseAudio();
         _endpoint = new AudioEndpoint();
-        SpotifyVolume.Shared.Retry();
+        _spotify?.Show(true);
     }
 
     private void CloseAudio()
     {
+        _spotify?.Show(false);
         _endpoint?.Dispose();
         _endpoint = null;
     }
@@ -796,10 +797,11 @@ public sealed partial class MediaWidget
     {
         if (_volume is null) return;
         float level;
-        var muted = false;
+        bool muted;
         if (_spotify?.Level is { } spotify)
         {
             level = spotify;
+            muted = _endpoint?.Read()?.Muted == true;
             _volumeLabel!.Text = UiText.Get("MediaSpotifyVolume");
         }
         else if (_endpoint?.Read() is { } state)
@@ -808,7 +810,12 @@ public sealed partial class MediaWidget
             muted = state.Muted;
             _volumeLabel!.Text = UiText.Get("MediaSystemVolume");
         }
-        else return;
+        else
+        {
+            _volume.IsEnabled = false; // what it shows may be Spotify's: a key would give that to the computer
+            return;
+        }
+        _volume.IsEnabled = true;
         _settingVolume = true;
         _volume.Value = Math.Round(level * 100);
         _settingVolume = false;
@@ -832,7 +839,7 @@ public sealed partial class MediaWidget
     {
         if (_spotify is { Level: not null } spotify)
         {
-            _ = spotify.ToggleMute();
+            _ = spotify.ToggleMute(() => _endpoint?.Read()?.Muted == true, () => _endpoint?.SetMute(false));
             return;
         }
         try

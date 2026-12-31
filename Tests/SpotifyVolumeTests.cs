@@ -1,4 +1,9 @@
+using System.Reflection;
+using System.Windows.Controls;
+using System.Windows.Threading;
 using Dockhaven.Services;
+using Dockhaven.Services.Widgets;
+using Dockhaven.Widgets;
 
 namespace Dockhaven.Tests;
 
@@ -152,6 +157,47 @@ public sealed class SpotifyVolumeTests
         Assert.Equal(0, rig.Slider.At);
     }
 
+    [Fact]
+    public async Task AMuteThatOnlyShowsLaterCanStillBeUndone()
+    {
+        var rig = new Rig { Slider = new() { Ignores = true } };
+        Assert.False(await rig.Volume.ToggleMuteAsync()); // not read back in time
+        rig.Slider.Ignores = false;
+        rig.Slider.At = 0; // and then it was taken after all
+        rig.Volume.Retry();
+        Assert.True(await rig.Volume.ToggleMuteAsync());
+        Assert.Equal(0.5, rig.Slider.At, 3);
+    }
+
+    [Fact]
+    public async Task ALevelSeenAboveZeroForgetsTheMutedOne()
+    {
+        var rig = new Rig();
+        await rig.Volume.ToggleMuteAsync();
+        rig.Slider!.At = 0.2; // turned up in Spotify, seen here
+        await rig.Volume.ReadAsync();
+        rig.Slider.At = 0; // and down again there
+        await rig.Volume.ToggleMuteAsync();
+        Assert.Equal(0, rig.Slider.At);
+    }
+
+    [Fact]
+    public async Task TheSliderIsLetGoWhenTheLastViewCloses()
+    {
+        var rig = new Rig();
+        SpotifyVolumeLink card = Link(rig), island = Link(rig);
+        card.Show(true);
+        island.Show(true);
+        island.Show(true); // opened again while open: still one view
+        await rig.Volume.ReadAsync();
+        island.Show(false);
+        await rig.Volume.ReadAsync();
+        Assert.Equal(1, rig.Looks);
+        card.Show(false);
+        await rig.Volume.ReadAsync();
+        Assert.Equal(2, rig.Looks);
+    }
+
     // ---- One slider's tie to Spotify ----
 
     private static SpotifyVolumeLink Link(Rig rig, Func<bool>? held = null, Action? changed = null) =>
@@ -207,4 +253,68 @@ public sealed class SpotifyVolumeTests
         await link.Refresh("Spotify.exe");
         Assert.Equal(0.5f, link.Level);
     }
+
+    [Fact]
+    public async Task MuteUnmutesTheComputerFirst()
+    {
+        var rig = new Rig();
+        var link = Link(rig);
+        await link.Refresh("Spotify.exe");
+        var muted = true;
+        await link.ToggleMute(() => muted, () => muted = false);
+        Assert.False(muted);
+        Assert.Empty(rig.Slider!.Written); // Spotify was not the silent one
+        await link.ToggleMute(() => muted, () => muted = false);
+        Assert.Equal(0, rig.Slider.At);
+        muted = true; // both silent: one press brings the sound back
+        await link.ToggleMute(() => muted, () => muted = false);
+        Assert.False(muted);
+        Assert.Equal(0.5, rig.Slider.At, 3);
+    }
+}
+
+/// <summary>The two sliders themselves. Nothing here moves one by hand, so no real volume is written.</summary>
+[Collection("UiText")]
+public sealed class SpotifyVolumeSliderTests
+{
+    private static object? Field(object target, string name) =>
+        target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(target);
+
+    private static void Call(object target, string name, params object?[] arguments) =>
+        target.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(target, arguments);
+
+    /// <summary>A key held down must not carry Spotify's level over to the computer's volume.</summary>
+    [Fact]
+    public void TheIslandSliderWaitsForTheComputersLevel() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var island = new IslandWindow();
+        try
+        {
+            var slider = (Slider)Field(island, "_volume")!;
+            Call(island, "ShowSpotifyVolume"); // no level of Spotify's: back to the computer's
+            Assert.False(slider.IsEnabled);
+            Call(island, "ShowWindowsVolume", [null]);
+            Assert.False(slider.IsEnabled);
+            Call(island, "ShowWindowsVolume", new AudioEndpoint.State(0.3f, false, "made up"));
+            Assert.True(slider.IsEnabled);
+            Assert.Equal(30, slider.Value, 3);
+        }
+        finally
+        {
+            island.Close();
+            Dispatcher.CurrentDispatcher.InvokeShutdown();
+        }
+    });
+
+    [Fact]
+    public void TheCardSliderIsOffWhileNoLevelCanBeRead() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var widget = new MediaWidget();
+        Call(widget, "BuildCard");
+        var slider = (Slider)Field(widget, "_volume")!;
+        Call(widget, "ShowVolume"); // no Spotify, and the card is closed: nothing to read
+        Assert.False(slider.IsEnabled);
+    });
 }

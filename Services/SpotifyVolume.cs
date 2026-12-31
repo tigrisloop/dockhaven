@@ -30,12 +30,33 @@ internal sealed class SpotifyVolume(Func<IVolumeRange?> find, TimeSpan settle, T
     private Task _call = Task.CompletedTask;
     private volatile bool _off;
     private float? _beforeMute;
+    private int _views; // cards and panels open (UI thread)
+    private volatile bool _closed;
 
     /// <summary>A card or panel opened: the slider is looked for again.</summary>
     internal void Retry() => _off = false;
 
+    internal void Open()
+    {
+        _views++;
+        _closed = false;
+    }
+
+    /// <summary>With the last view gone, the slider of Spotify's window is let go.</summary>
+    internal void Close()
+    {
+        if (--_views > 0) return;
+        _closed = true;
+        _ = Turn(() => Task.FromResult(false), false); // lets go now, or after the call under way
+    }
+
     /// <summary>The level (0 to 1), or null when Spotify's slider cannot be used.</summary>
-    internal Task<float?> ReadAsync() => Turn(Level, null);
+    internal Task<float?> ReadAsync() => Turn(async () =>
+    {
+        var level = await Level().ConfigureAwait(false);
+        if (level > 0) _beforeMute = null; // turned up since: the muted level is not the one to put back
+        return level;
+    }, null);
 
     /// <summary>True when Spotify's slider shows the new level.</summary>
     internal Task<bool> SetAsync(float level) => Turn(() =>
@@ -50,9 +71,8 @@ internal sealed class SpotifyVolume(Func<IVolumeRange?> find, TimeSpan settle, T
         if (await Level().ConfigureAwait(false) is not { } level) return false;
         if (level > 0)
         {
-            if (!await Write(0).ConfigureAwait(false)) return false;
-            _beforeMute = level;
-            return true;
+            _beforeMute = level; // first: a mute that is not read back may still be taken
+            return await Write(0).ConfigureAwait(false);
         }
         if (_beforeMute is not { } back || !await Write(back).ConfigureAwait(false)) return false;
         _beforeMute = null;
@@ -84,7 +104,15 @@ internal sealed class SpotifyVolume(Func<IVolumeRange?> find, TimeSpan settle, T
             Off(ex is TimeoutException ? "Spotify did not answer in time" : ex.GetType().Name);
             return fallback;
         }
-        finally { _turn.Release(); }
+        finally
+        {
+            if (_closed)
+            {
+                _slider = null;
+                if (_call.IsCompleted) _call = Task.CompletedTask; // a finished search still holds what it found
+            }
+            _turn.Release();
+        }
     }
 
     // Off the UI thread and with a time limit: a Spotify that hangs holds the call for as long as it hangs.
@@ -165,7 +193,7 @@ internal sealed class SpotifyVolumeLink
     private readonly LatestValueSender _sender;
     private string? _player;
     private int _stamp; // a read answered after a drag or another player is out of date
-    private bool _reading;
+    private bool _reading, _shown;
 
     internal SpotifyVolumeLink(SpotifyVolume spotify, Func<bool> held, Action changed, Action<Action> post)
     {
@@ -210,9 +238,29 @@ internal sealed class SpotifyVolumeLink
         _sender.Post((int)Math.Round(level * 100));
     }
 
-    internal async Task ToggleMute()
+    /// <summary>The card or panel of this slider opened or closed.</summary>
+    internal void Show(bool shown)
+    {
+        if (shown) _spotify.Retry();
+        if (shown == _shown) return;
+        _shown = shown;
+        if (shown) _spotify.Open();
+        else _spotify.Close();
+    }
+
+    /// <summary>A muted computer is silent whatever Spotify says, so that is undone first.</summary>
+    internal async Task ToggleMute(Func<bool> windowsMuted, Action unmuteWindows)
     {
         _stamp++;
+        if (windowsMuted())
+        {
+            unmuteWindows();
+            if (Level > 0)
+            {
+                _changed();
+                return;
+            }
+        }
         await _spotify.ToggleMuteAsync();
         await Refresh(_player);
     }
