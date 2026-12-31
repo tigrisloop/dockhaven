@@ -2759,5 +2759,22 @@
  "ThemeGalleryProblemTooBig": "Zoznam galérií je príliš veľký.",
  "ThemeGalleryProblemCheck": "Súbor nezodpovedá zoznamu galérií, preto bol odmietnutý.",
  "DeskDashboardShortcut": "Panel miniaplikácií",
- "DeskDashboardEmpty": "Na ploche zatiaľ nie sú žiadne widgety."
+ "DeskDashboardEmpty": "Na ploche zatiaľ nie sú žiadne widgety.",
+ "SyncSetting": "Synchronizujte nastavenia cez priečinok",
+ "SyncHelp": "Udržuje vzhľad doku, kolíky a miniaplikácie doku rovnaký na vašich počítačoch prostredníctvom priečinka, ku ktorému majú všetci prístup (OneDrive, NAS). Poznámky, úlohy, klávesy, prepojenie na kalendár, miniaplikácie na ploche, vybrané priečinky a nastavenia spojené s obrazovkami tohto počítača tu zostávajú. Kým sú profily doku zapnuté, špendlíky tu tiež zostávajú.",
+ "SyncChooseFolder": "Vybrať priečinok…",
+ "SyncNoFolder": "Nie je vybratý žiadny priečinok",
+ "SyncNow": "Synchronizovať teraz",
+ "SyncTakeFolder": "Vezmite priečinok",
+ "SyncKeepMine": "Ponechajte si tento počítač",
+ "SyncTakeAsk": "Chcete prevziať nastavenia zo synchronizačného priečinka? Dockhaven sa reštartuje. Staré súbory sú uložené v jeho dátovom priečinku.",
+ "SyncChecking": "Pri pohľade na priečinok…",
+ "SyncInStep": "Tento počítač a priečinok sú aktuálne.",
+ "SyncChanged": "Iný počítač zmenil nastavenia v synchronizačnom priečinku.",
+ "SyncBoth": "Tento počítač a synchronizačný priečinok majú odlišné nastavenia. Vyberte, ktoré chcete ponechať.",
+ "SyncUnreachable": "Synchronizačný priečinok nie je dostupný. Nič sa nezmenilo.",
+ "SyncDamaged": "Súbor v synchronizačnom priečinku sa nedá prečítať. Nebolo použité a neprepísané.",
+ "SyncNewerVersion": "Súbor v synchronizačnom priečinku je z novšieho Dockhaven. Aktualizujte tento počítač; súbor zostal tak, ako je.",
+ "SyncLocalUnreadable": "Súbor nastavení na tomto počítači sa nedá prečítať, takže sa nič nesynchronizuje.",
+ "SyncCopies": "Priečinok obsahuje aj ďalšie kópie ({0}). Nečítajú sa ani nemenia."
 }

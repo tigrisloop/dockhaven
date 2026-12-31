@@ -2760,5 +2760,22 @@
  "ThemeGalleryProblemTooBig": "The gallery list is too big.",
  "ThemeGalleryProblemCheck": "Datoteka ne odgovara popisu galerije, pa je odbijena.",
  "DeskDashboardShortcut": "Nadzorna ploča widgeta",
- "DeskDashboardEmpty": "Na radnoj površini još nema widgeta."
+ "DeskDashboardEmpty": "Na radnoj površini još nema widgeta.",
+ "SyncSetting": "Sinkronizirajte postavke putem mape",
+ "SyncHelp": "Održava izgled priključne stanice, pribadače i widgete priključne stanice istima na vašim računalima, kroz mapu kojoj svi mogu pristupiti (OneDrive, NAS). Bilješke, obveze, ključevi, poveznica na kalendar, widgeti na radnoj površini, odabrane mape i postavke povezane sa zaslonima ovog računala ostaju ovdje. Dok su dock profili uključeni, pribadače također ostaju ovdje.",
+ "SyncChooseFolder": "Odaberite mapu…",
+ "SyncNoFolder": "Nije odabrana mapa",
+ "SyncNow": "Sinkroniziraj sada",
+ "SyncTakeFolder": "Uzmi fascikl",
+ "SyncKeepMine": "Zadrži ovo računalo",
+ "SyncTakeAsk": "Preuzeti postavke iz mape za sinkronizaciju? Dockhaven se ponovno pokreće. Stare datoteke čuvaju se u njegovoj podatkovnoj mapi.",
+ "SyncChecking": "Gledajući mapu…",
+ "SyncInStep": "Ovo računalo i mapa su ažurni.",
+ "SyncChanged": "Drugo računalo promijenilo je postavke u mapi za sinkronizaciju.",
+ "SyncBoth": "Ovo računalo i mapa za sinkronizaciju imaju različite postavke. Odaberite koju ćete zadržati.",
+ "SyncUnreachable": "Mapa za sinkronizaciju nije dostupna. Ništa se nije promijenilo.",
+ "SyncDamaged": "Datoteka u mapi za sinkronizaciju ne može se pročitati. Nije korišten i nije prepisan.",
+ "SyncNewerVersion": "Datoteka u mapi za sinkronizaciju je iz novije Dockhaven. Ažurirajte ovo računalo; datoteka je ostavljena kakva jest.",
+ "SyncLocalUnreadable": "Datoteka postavki na ovom računalu ne može se pročitati, pa se ništa ne sinkronizira.",
+ "SyncCopies": "Mapa također sadrži druge kopije ({0}). Ne čitaju se i ne mijenjaju."
 }

@@ -46,6 +46,7 @@
 - The music card and island sliders move Spotify's own volume where they can reach it, and the computer's volume otherwise.
 - Theme gallery: download, update and remove themes from a gallery you point Dockhaven to. Every download is checked against its size and fingerprint, and you choose Keep or Undo.
 - Widget dashboard: one shortcut dims the screen and shows your desktop widgets above every window; Esc or a click closes it.
+- Settings sync through a folder you pick, such as OneDrive: it asks which side to keep when both changed, and notes, keys, private paths and anything that hooks input stay on each PC.
 
 ### Changed
 - The rounded screen corners are drawn by a small native part written in Rust, in place of four full windows per display.

@@ -2740,5 +2740,22 @@
  "ThemeGalleryProblemTooBig": "The gallery list is too big.",
  "ThemeGalleryProblemCheck": "The file does not match the gallery list, so it was refused.",
  "DeskDashboardShortcut": "Widget Dashboard",
- "DeskDashboardEmpty": "There are no widgets on the desktop yet."
+ "DeskDashboardEmpty": "There are no widgets on the desktop yet.",
+ "SyncSetting": "Sync settings through a folder",
+ "SyncHelp": "Keeps the dock's look, pins and dock widgets the same on your PCs, through a folder they can all reach (OneDrive, a NAS). Notes, to-dos, keys, the calendar link, desktop widgets, chosen folders and settings tied to this PC's screens stay here. While dock profiles are on, pins stay here too.",
+ "SyncChooseFolder": "Choose folder…",
+ "SyncNoFolder": "No folder chosen",
+ "SyncNow": "Sync now",
+ "SyncTakeFolder": "Take the folder",
+ "SyncKeepMine": "Keep this PC",
+ "SyncTakeAsk": "Take the settings from the sync folder? Dockhaven restarts. The old files are kept in its data folder.",
+ "SyncChecking": "Looking at the folder…",
+ "SyncInStep": "This PC and the folder are up to date.",
+ "SyncChanged": "Another PC changed the settings in the sync folder.",
+ "SyncBoth": "This PC and the sync folder have different settings. Choose which to keep.",
+ "SyncUnreachable": "The sync folder cannot be reached. Nothing was changed.",
+ "SyncDamaged": "The file in the sync folder cannot be read. It was not used and not written over.",
+ "SyncNewerVersion": "The file in the sync folder is from a newer Dockhaven. Update this PC; the file was left as it is.",
+ "SyncLocalUnreadable": "A settings file on this PC cannot be read, so nothing is synced.",
+ "SyncCopies": "The folder also holds other copies ({0}). They are not read or changed."
 }

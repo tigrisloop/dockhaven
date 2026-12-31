@@ -2760,5 +2760,22 @@
  "ThemeGalleryProblemTooBig": "Seznam galerií je příliš velký.",
  "ThemeGalleryProblemCheck": "Soubor neodpovídá seznamu galerie, proto byl odmítnut.",
  "DeskDashboardShortcut": "Ovládací panel widgetů",
- "DeskDashboardEmpty": "Na ploše zatím nejsou žádné widgety."
+ "DeskDashboardEmpty": "Na ploše zatím nejsou žádné widgety.",
+ "SyncSetting": "Synchronizujte nastavení prostřednictvím složky",
+ "SyncHelp": "Udržuje vzhled doku, kolíky a widgety doku na vašich počítačích stejný, a to prostřednictvím složky, do které se všichni dostanou (OneDrive, NAS). Poznámky, úkoly, klíče, odkaz na kalendář, widgety na ploše, vybrané složky a nastavení spojená s obrazovkami tohoto počítače zde zůstávají. Zatímco jsou profily doku zapnuté, kolíky zde také zůstávají.",
+ "SyncChooseFolder": "Vyberte složku…",
+ "SyncNoFolder": "Nebyla vybrána žádná složka",
+ "SyncNow": "Synchronizovat nyní",
+ "SyncTakeFolder": "Vezměte složku",
+ "SyncKeepMine": "Ponechte si tento počítač",
+ "SyncTakeAsk": "Převzít nastavení ze synchronizační složky? Dockhaven se restartuje. Staré soubory jsou uloženy v jeho datové složce.",
+ "SyncChecking": "Při pohledu do složky…",
+ "SyncInStep": "Tento počítač a složka jsou aktuální.",
+ "SyncChanged": "Jiný počítač změnil nastavení ve složce synchronizace.",
+ "SyncBoth": "Tento počítač a složka synchronizace mají různá nastavení. Vyberte, které chcete zachovat.",
+ "SyncUnreachable": "Nelze dosáhnout synchronizační složky. Nic se nezměnilo.",
+ "SyncDamaged": "Soubor ve složce synchronizace nelze přečíst. Nebylo použito a nepřepsáno.",
+ "SyncNewerVersion": "Soubor ve složce synchronizace je z novějšího Dockhaven. Aktualizujte tento počítač; soubor byl ponechán tak, jak je.",
+ "SyncLocalUnreadable": "Soubor nastavení na tomto počítači nelze přečíst, takže se nic nesynchronizuje.",
+ "SyncCopies": "Složka obsahuje také další kopie ({0}). Nejsou čteny ani měněny."
 }

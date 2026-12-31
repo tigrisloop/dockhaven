@@ -2745,5 +2745,22 @@
  "ThemeGalleryProblemTooBig": "Danh sách thư viện quá lớn.",
  "ThemeGalleryProblemCheck": "Tệp không khớp với danh sách thư viện nên đã bị từ chối.",
  "DeskDashboardShortcut": "Trang tổng quan tiện ích",
- "DeskDashboardEmpty": "Không có vật dụng nào trên máy tính để bàn."
+ "DeskDashboardEmpty": "Không có vật dụng nào trên máy tính để bàn.",
+ "SyncSetting": "Đồng bộ hóa cài đặt thông qua một thư mục",
+ "SyncHelp": "Giữ cho giao diện, ghim và các tiện ích của đế giống nhau trên PC của bạn, thông qua một thư mục mà tất cả chúng đều có thể truy cập (OneDrive, NAS). Ghi chú, việc cần làm, phím, liên kết lịch, tiện ích trên màn hình, các thư mục đã chọn và cài đặt gắn với màn hình của PC này vẫn ở đây. Trong khi cấu hình đế được bật, các chân cũng vẫn ở đây.",
+ "SyncChooseFolder": "Chọn thư mục…",
+ "SyncNoFolder": "Không có thư mục nào được chọn",
+ "SyncNow": "Đồng bộ hóa ngay bây giờ",
+ "SyncTakeFolder": "Lấy thư mục",
+ "SyncKeepMine": "Giữ chiếc PC này",
+ "SyncTakeAsk": "Lấy cài đặt từ thư mục đồng bộ hóa? Dockhaven khởi động lại. Các tập tin cũ được lưu giữ trong thư mục dữ liệu của nó.",
+ "SyncChecking": "Nhìn vào thư mục…",
+ "SyncInStep": "PC này và thư mục đã được cập nhật.",
+ "SyncChanged": "Một PC khác đã thay đổi cài đặt trong thư mục đồng bộ hóa.",
+ "SyncBoth": "PC này và thư mục đồng bộ hóa có các cài đặt khác nhau. Chọn cái nào để giữ.",
+ "SyncUnreachable": "Không thể truy cập thư mục đồng bộ hóa. Không có gì được thay đổi.",
+ "SyncDamaged": "Không thể đọc được tệp trong thư mục đồng bộ. Nó không được sử dụng và không được viết lên.",
+ "SyncNewerVersion": "Tệp trong thư mục đồng bộ hóa là từ Dockhaven mới hơn. Cập nhật PC này; tập tin vẫn được giữ nguyên.",
+ "SyncLocalUnreadable": "Không thể đọc được tệp cài đặt trên PC này nên không có gì được đồng bộ hóa.",
+ "SyncCopies": "Thư mục này cũng chứa các bản sao khác ({0}). Chúng không được đọc hoặc thay đổi."
 }

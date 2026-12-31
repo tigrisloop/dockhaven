@@ -104,3 +104,4 @@
 - 2026-12-31: N3: own file-name index moved to native/ (Rust).
 - 2026-12-31: F47: theme gallery (feature 47).
 - 2026-12-31: F19: widget dashboard (feature 19).
+- 2026-12-31: F45: settings sync folder (feature 45).

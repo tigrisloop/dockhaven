@@ -159,6 +159,7 @@ public partial class App
         _musicTint ??= new MusicTintWatcher(features);
         _lowBattery ??= new LowBatteryWatcher(features);
         _systemAlerts ??= new SystemAlertWatcher(features);
+        StartSettingsSync(features);
         DockProfiles ??= new DockProfileHost(features);
         StartAutomations(features);
         features.Changed += (_, _) => SyncBluetoothToast();

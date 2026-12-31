@@ -2745,5 +2745,22 @@
  "ThemeGalleryProblemTooBig": "L'elenco delle gallerie è troppo grande.",
  "ThemeGalleryProblemCheck": "Il file non corrisponde all'elenco delle gallerie, quindi è stato rifiutato.",
  "DeskDashboardShortcut": "Pannello di controllo dei widget",
- "DeskDashboardEmpty": "Non ci sono ancora widget sul desktop."
+ "DeskDashboardEmpty": "Non ci sono ancora widget sul desktop.",
+ "SyncSetting": "Sincronizza le impostazioni tramite una cartella",
+ "SyncHelp": "Mantiene lo stesso aspetto, pin e widget del dock sui tuoi PC, tramite una cartella che tutti possono raggiungere (OneDrive, un NAS). Le note, le cose da fare, i tasti, il collegamento del calendario, i widget del desktop, le cartelle scelte e le impostazioni legate agli schermi di questo PC rimangono qui. Mentre i profili dock sono attivi, anche i pin rimangono qui.",
+ "SyncChooseFolder": "Scegli la cartella...",
+ "SyncNoFolder": "Nessuna cartella scelta",
+ "SyncNow": "Sincronizza ora",
+ "SyncTakeFolder": "Prendi la cartella",
+ "SyncKeepMine": "Tieni questo PC",
+ "SyncTakeAsk": "Prendere le impostazioni dalla cartella di sincronizzazione? Dockhaven si riavvia. I vecchi file vengono conservati nella sua cartella dati.",
+ "SyncChecking": "Guardando la cartella...",
+ "SyncInStep": "Questo PC e la cartella sono aggiornati.",
+ "SyncChanged": "Un altro PC ha modificato le impostazioni nella cartella di sincronizzazione.",
+ "SyncBoth": "Questo PC e la cartella di sincronizzazione hanno impostazioni diverse. Scegli quale tenere.",
+ "SyncUnreachable": "Impossibile raggiungere la cartella di sincronizzazione. Niente è stato cambiato.",
+ "SyncDamaged": "Impossibile leggere il file nella cartella di sincronizzazione. Non è stato utilizzato e non è stato sovrascritto.",
+ "SyncNewerVersion": "Il file nella cartella di sincronizzazione proviene da una versione più recente Dockhaven. Aggiorna questo PC; il file è stato lasciato così com'è.",
+ "SyncLocalUnreadable": "Impossibile leggere un file di impostazioni su questo PC, quindi non viene sincronizzato nulla.",
+ "SyncCopies": "La cartella contiene anche altre copie ({0}). Non vengono letti né modificati."
 }

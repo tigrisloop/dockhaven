@@ -2745,5 +2745,22 @@
  "ThemeGalleryProblemTooBig": "A galéria lista túl nagy.",
  "ThemeGalleryProblemCheck": "A fájl nem egyezik a galérialistával, ezért elutasították.",
  "DeskDashboardShortcut": "Widget-műszerfal",
- "DeskDashboardEmpty": "Még nincsenek widgetek az asztalon."
+ "DeskDashboardEmpty": "Még nincsenek widgetek az asztalon.",
+ "SyncSetting": "Szinkronizálja a beállításokat egy mappán keresztül",
+ "SyncHelp": "Ugyanolyan megőrzi a dokkoló kinézetét, a tűket és a dokkoló-widgeteket a számítógépeken, egy mappán keresztül, amelyet mind elérhetnek (OneDrive, NAS). A jegyzetek, a teendők, a kulcsok, a naptárhivatkozás, az asztali widgetek, a kiválasztott mappák és a számítógép képernyőihez kapcsolódó beállítások itt maradnak. Amíg a dokkolóprofilok be vannak kapcsolva, a tűk itt is maradnak.",
+ "SyncChooseFolder": "Válasszon mappát…",
+ "SyncNoFolder": "Nincs kiválasztott mappa",
+ "SyncNow": "Szinkronizálás most",
+ "SyncTakeFolder": "Vegye ki a mappát",
+ "SyncKeepMine": "Tartsa meg ezt a számítógépet",
+ "SyncTakeAsk": "Elveszi a beállításokat a szinkronizálási mappából? Dockhaven újraindul. A régi fájlokat az adatmappája tárolja.",
+ "SyncChecking": "A mappát nézegetve…",
+ "SyncInStep": "Ez a számítógép és a mappa naprakész.",
+ "SyncChanged": "Egy másik számítógép megváltoztatta a beállításokat a szinkronizálási mappában.",
+ "SyncBoth": "Ennek a számítógépnek és a szinkronizálási mappának különböző beállításai vannak. Válassza ki, melyiket szeretné megtartani.",
+ "SyncUnreachable": "A szinkronizálási mappa nem érhető el. Semmi sem változott.",
+ "SyncDamaged": "A szinkronizálási mappában lévő fájl nem olvasható. Nem volt használva és nem írták át.",
+ "SyncNewerVersion": "A szinkronizálási mappában lévő fájl egy újabb Dockhaven-ből származik. Frissítse ezt a számítógépet; a fájlt úgy hagyták, ahogy van.",
+ "SyncLocalUnreadable": "A számítógépen lévő beállítások nem olvashatók, ezért semmi sem szinkronizálódik.",
+ "SyncCopies": "A mappa más másolatokat is tartalmaz ({0}). Nem olvassák el és nem módosítják."
 }

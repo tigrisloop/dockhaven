@@ -28,5 +28,6 @@
   "ShortcutSheet": { "Enabled": true },
   "Visualizer": { "Enabled": true },
   "Automations": {"Rules": [{"Id": "ba5e11ae", "Name": "baseline", "Trigger": "app", "Value": "C:\\dockhaven-baseline.exe", "Action": "awake", "Argument": "30", "On": true}]},
-  "SystemMonitor": { "IslandGraph": true, "CpuAlert": 90, "MemoryAlert": 90, "GpuAlert": 95, "TemperatureAlert": 85 }
+  "SystemMonitor": { "IslandGraph": true, "CpuAlert": 90, "MemoryAlert": 90, "GpuAlert": 95, "TemperatureAlert": 85 },
+  "SettingsSync": { "Enabled": true }
 }

@@ -2745,5 +2745,22 @@
  "ThemeGalleryProblemTooBig": "Gallerilisten er for stor.",
  "ThemeGalleryProblemCheck": "Filen matcher ikke gallerilisten, så den blev afvist.",
  "DeskDashboardShortcut": "Widget Dashboard",
- "DeskDashboardEmpty": "Der er endnu ingen widgets på skrivebordet."
+ "DeskDashboardEmpty": "Der er endnu ingen widgets på skrivebordet.",
+ "SyncSetting": "Synkroniser indstillinger gennem en mappe",
+ "SyncHelp": "Holder dockens udseende, pins og dock-widgets det samme på dine pc'er gennem en mappe, de alle kan nå (OneDrive, en NAS). Noter, gøremål, nøgler, kalenderlinket, desktop-widgets, valgte mapper og indstillinger knyttet til denne pc's skærme bliver her. Mens dockprofiler er tændt, bliver stifter også her.",
+ "SyncChooseFolder": "Vælg mappe...",
+ "SyncNoFolder": "Der er ikke valgt nogen mappe",
+ "SyncNow": "Synkroniser nu",
+ "SyncTakeFolder": "Tag mappen",
+ "SyncKeepMine": "Behold denne pc",
+ "SyncTakeAsk": "Vil du tage indstillingerne fra synkroniseringsmappen? Dockhaven genstarter. De gamle filer opbevares i dens datamappe.",
+ "SyncChecking": "Ser på mappen...",
+ "SyncInStep": "Denne pc og mappen er opdateret.",
+ "SyncChanged": "En anden pc ændrede indstillingerne i synkroniseringsmappen.",
+ "SyncBoth": "Denne pc og synkroniseringsmappen har forskellige indstillinger. Vælg hvilken du vil beholde.",
+ "SyncUnreachable": "Synkroniseringsmappen kan ikke nås. Intet blev ændret.",
+ "SyncDamaged": "Filen i synkroniseringsmappen kan ikke læses. Den blev ikke brugt og ikke skrevet over.",
+ "SyncNewerVersion": "Filen i synkroniseringsmappen er fra en nyere Dockhaven. Opdater denne pc; filen blev efterladt som den er.",
+ "SyncLocalUnreadable": "En indstillingsfil på denne pc kan ikke læses, så intet synkroniseres.",
+ "SyncCopies": "Mappen indeholder også andre kopier ({0}). De bliver ikke læst eller ændret."
 }

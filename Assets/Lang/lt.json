@@ -2760,5 +2760,22 @@
  "ThemeGalleryProblemTooBig": "Galerijos sąrašas per didelis.",
  "ThemeGalleryProblemCheck": "Failas neatitinka galerijos sąrašo, todėl buvo atmestas.",
  "DeskDashboardShortcut": "Valdiklio prietaisų skydelis",
- "DeskDashboardEmpty": "Darbalaukyje dar nėra valdiklių."
+ "DeskDashboardEmpty": "Darbalaukyje dar nėra valdiklių.",
+ "SyncSetting": "Sinchronizuoti nustatymus per aplanką",
+ "SyncHelp": "Išlaiko doko išvaizdą, kaiščius ir doko valdiklius jūsų kompiuteriuose per aplanką, kurį jie gali pasiekti (OneDrive, NAS). Pastabos, darbai, klavišai, kalendoriaus nuoroda, darbalaukio valdikliai, pasirinkti aplankai ir nustatymai, susieti su šio kompiuterio ekranais, lieka čia. Kol doko profiliai įjungti, kaiščiai lieka ir čia.",
+ "SyncChooseFolder": "Pasirinkite aplanką…",
+ "SyncNoFolder": "Nepasirinktas joks aplankas",
+ "SyncNow": "Sinchronizuoti dabar",
+ "SyncTakeFolder": "Paimkite aplanką",
+ "SyncKeepMine": "Laikykite šį kompiuterį",
+ "SyncTakeAsk": "Paimti nustatymus iš sinchronizavimo aplanko? Dockhaven paleidžiamas iš naujo. Seni failai saugomi jo duomenų aplanke.",
+ "SyncChecking": "Žiūrint į aplanką…",
+ "SyncInStep": "Šis kompiuteris ir aplankas yra atnaujinti.",
+ "SyncChanged": "Kitas kompiuteris pakeitė sinchronizavimo aplanko nustatymus.",
+ "SyncBoth": "Šio kompiuterio ir sinchronizavimo aplanko nustatymai skiriasi. Pasirinkite, kurį pasilikti.",
+ "SyncUnreachable": "Nepavyko pasiekti sinchronizavimo aplanko. Niekas nepasikeitė.",
+ "SyncDamaged": "Sinchronizavimo aplanke esančio failo negalima nuskaityti. Nenaudotas ir neperrašytas.",
+ "SyncNewerVersion": "Sinchronizavimo aplanke esantis failas yra iš naujesnės Dockhaven. Atnaujinkite šį kompiuterį; failas liko toks, koks yra.",
+ "SyncLocalUnreadable": "Nustatymų failas šiame kompiuteryje negali būti nuskaitytas, todėl niekas nėra sinchronizuojamas.",
+ "SyncCopies": "Aplanke taip pat saugomos kitos kopijos ({0}). Jie neskaitomi ir nekeičiami."
 }

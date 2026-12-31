@@ -2740,5 +2740,22 @@
   "ThemeGalleryProblemTooBig": "Galeri listesi çok büyük.",
   "ThemeGalleryProblemCheck": "Dosya galeri listesiyle eşleşmediği için reddedildi.",
   "DeskDashboardShortcut": "Widget panosu",
-  "DeskDashboardEmpty": "Masaüstünde henüz widget yok."
+  "DeskDashboardEmpty": "Masaüstünde henüz widget yok.",
+  "SyncSetting": "Ayarları bir klasör üzerinden eşitle",
+  "SyncHelp": "Dock'un görünümünü, sabitlenenleri ve dock widget'larını, bilgisayarlarınızın hepsinin erişebildiği bir klasör (OneDrive, NAS) üzerinden aynı tutar. Notlar, yapılacaklar, anahtarlar, takvim bağlantısı, masaüstü widget'ları, seçtiğiniz klasörler ve bu bilgisayarın ekranlarına bağlı ayarlar burada kalır. Dock profilleri açıkken sabitlenenler de burada kalır.",
+  "SyncChooseFolder": "Klasör seç…",
+  "SyncNoFolder": "Klasör seçilmedi",
+  "SyncNow": "Şimdi eşitle",
+  "SyncTakeFolder": "Klasördekini al",
+  "SyncKeepMine": "Bu bilgisayarınkini koru",
+  "SyncTakeAsk": "Ayarlar eşitleme klasöründen alınsın mı? Dockhaven yeniden başlar. Eski dosyalar veri klasöründe saklanır.",
+  "SyncChecking": "Klasöre bakılıyor…",
+  "SyncInStep": "Bu bilgisayar ve klasör güncel.",
+  "SyncChanged": "Başka bir bilgisayar eşitleme klasöründeki ayarları değiştirdi.",
+  "SyncBoth": "Bu bilgisayar ile eşitleme klasöründeki ayarlar farklı. Hangisinin kalacağını seçin.",
+  "SyncUnreachable": "Eşitleme klasörüne erişilemiyor. Hiçbir şey değiştirilmedi.",
+  "SyncDamaged": "Eşitleme klasöründeki dosya okunamıyor. Kullanılmadı ve üzerine yazılmadı.",
+  "SyncNewerVersion": "Eşitleme klasöründeki dosya daha yeni bir Dockhaven'dan. Bu bilgisayarı güncelleyin; dosyaya dokunulmadı.",
+  "SyncLocalUnreadable": "Bu bilgisayardaki bir ayar dosyası okunamadığı için eşitleme yapılmıyor.",
+  "SyncCopies": "Klasörde başka kopyalar da var ({0}). Bunlar okunmaz ve değiştirilmez."
 }

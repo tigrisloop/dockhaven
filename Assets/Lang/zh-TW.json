@@ -2731,5 +2731,22 @@
  "ThemeGalleryProblemTooBig": "畫廊列表太大。",
  "ThemeGalleryProblemCheck": "該文件與圖庫列表不匹配，因此被拒絕。",
  "DeskDashboardShortcut": "小部件儀表板",
- "DeskDashboardEmpty": "桌面上還沒有小部件。"
+ "DeskDashboardEmpty": "桌面上還沒有小部件。",
+ "SyncSetting": "透過資料夾同步設定",
+ "SyncHelp": "通过它们都可以访问的文件夹（OneDrive、NAS），使扩展坞的外观、引脚和扩展坞小部件在您的电脑上保持相同。笔记、待办事项、按键、日历链接、桌面小部件、所选文件夹以及与此电脑屏幕相关的设置都保留在此处。当扩展坞配置文件打开时，引脚也保留在此处。",
+ "SyncChooseFolder": "選擇資料夾...",
+ "SyncNoFolder": "未選擇資料夾",
+ "SyncNow": "立即同步",
+ "SyncTakeFolder": "拿資料夾",
+ "SyncKeepMine": "保留這台電腦",
+ "SyncTakeAsk": "從同步資料夾中取得設定？ Dockhaven重新啟動。舊文件保存在其資料資料夾中。",
+ "SyncChecking": "看著資料夾…",
+ "SyncInStep": "這台電腦和資料夾是最新的。",
+ "SyncChanged": "另一台电脑更改了同步文件夹中的设置。",
+ "SyncBoth": "这台电脑和同步文件夹有不同的设置。選擇保留哪一個。",
+ "SyncUnreachable": "無法存取同步資料夾。一切都沒有改變。",
+ "SyncDamaged": "無法讀取同步資料夾中的檔案。它沒有被使用，也沒有被重寫。",
+ "SyncNewerVersion": "同步資料夾中的檔案來自較新的 Dockhaven。更新此電腦；檔案保持原樣。",
+ "SyncLocalUnreadable": "無法讀取此電腦上的設定文件，因此不會同步任何內容。",
+ "SyncCopies": "該資料夾還包含其他副本 ({0})。它們不會被讀取或更改。"
 }

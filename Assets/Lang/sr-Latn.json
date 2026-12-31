@@ -2760,5 +2760,22 @@
  "ThemeGalleryProblemTooBig": "Lista galerija je prevelika.",
  "ThemeGalleryProblemCheck": "Datoteka se ne podudara sa listom galerije, pa je odbijena.",
  "DeskDashboardShortcut": "Kontrolna tabla vidžeta",
- "DeskDashboardEmpty": "Još uvek nema vidžeta na radnoj površini."
+ "DeskDashboardEmpty": "Još uvek nema vidžeta na radnoj površini.",
+ "SyncSetting": "Podešavanja sinhronizacije kroz fasciklu",
+ "SyncHelp": "Održava izgled priključne stanice, igle i vidžete za pristajanje istim na vašim računarima, kroz fasciklu do koje svi mogu da dođu (OneDrive, NAS). Beleške, obaveze, ključevi, veza za kalendar, vidžeti na radnoj površini, izabrani folderi i podešavanja vezana za ekrane ovog računara ostaju ovde. Dok su dock profili uključeni, igle ostaju ovde.",
+ "SyncChooseFolder": "Izaberite fasciklu…",
+ "SyncNoFolder": "Nije izabrana fascikla",
+ "SyncNow": "Sinhronizujte sada",
+ "SyncTakeFolder": "Uzmi fasciklu",
+ "SyncKeepMine": "Zadržite ovaj računar",
+ "SyncTakeAsk": "Želite li da preuzmete podešavanja iz fascikle za sinhronizaciju? Dockhaven se ponovo pokreće. Stari fajlovi se čuvaju u fascikli sa podacima.",
+ "SyncChecking": "Gledajući fasciklu…",
+ "SyncInStep": "Ovaj računar i fascikla su ažurirani.",
+ "SyncChanged": "Drugi računar je promenio podešavanja u fascikli za sinhronizaciju.",
+ "SyncBoth": "Ovaj računar i fascikla za sinhronizaciju imaju različita podešavanja. Izaberite koju ćete zadržati.",
+ "SyncUnreachable": "Nije moguće pristupiti fascikli za sinhronizaciju. Ništa nije promenjeno.",
+ "SyncDamaged": "Datoteka u fascikli za sinhronizaciju se ne može pročitati. Nije korišćen i nije prepisan.",
+ "SyncNewerVersion": "Fajl u fascikli za sinhronizaciju je iz novijeg Dockhaven. Ažurirajte ovaj računar; fajl je ostavljen kakav jeste.",
+ "SyncLocalUnreadable": "Datoteka postavki na ovom računaru se ne može pročitati, tako da ništa nije sinhronizovano.",
+ "SyncCopies": "U fascikli se nalaze i druge kopije ({0}). Ne čitaju se niti menjaju."
 }
