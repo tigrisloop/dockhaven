@@ -162,6 +162,7 @@ internal sealed class SearchBoxWidget(bool web) : DeskWidget
             if (e.Key == Key.Escape) box.Clear();
         };
         var go = DeskButton.Round("IconArrowRight", Go, 28, InsetHover, Text, outline: true, glyph: 13);
+        System.Windows.Automation.AutomationProperties.SetName(go, Dockhaven.Services.UiText.Get("AppGridSearch"));
         var grid = Grid(columns: "Auto,*,Auto");
         grid.Children.Add(DeskUi.Icon(web ? "IconSearch" : "IconFolder", 16, Secondary));
         grid.Children.Add(At(Margin(DeskInput.WithHint(box), 10, 0, 8), 0, 1));
@@ -311,6 +312,8 @@ internal sealed class CurrencyWidget : DeskWidget
             Host.Save();
             Host.Rebuild();
         }, 24);
+        System.Windows.Automation.AutomationProperties.SetName(swap, Dockhaven.Services.UiText.Get("CurrencySwap"));
+        System.Windows.Automation.AutomationProperties.SetName(_amount, DeskCatalog.Find("currency")?.Name ?? "");
         if (Size == DeskSize.Small)
         {
             var top = Grid(columns: "*,Auto");
@@ -417,6 +420,8 @@ internal sealed class SoundWidget : DeskWidget
         _percent.TextAlignment = TextAlignment.Right;
         _device = T("", 12, FontWeights.SemiBold, Secondary);
         _mute = new DeskButton(DeskUi.Icon("IconVolume", 16, Text), ToggleMute, 30, Inset);
+        System.Windows.Automation.AutomationProperties.SetName(_mute, Dockhaven.Services.UiText.Get("MediaMute"));
+        System.Windows.Automation.AutomationProperties.SetName(_slider, DeskCatalog.Find("sound")?.Name ?? "");
         var row = Grid(columns: "Auto,*,Auto");
         row.Children.Add(_mute);
         row.Children.Add(At(Margin(_slider, 10, 0, 4), 0, 1));

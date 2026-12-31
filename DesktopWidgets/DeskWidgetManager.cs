@@ -18,6 +18,8 @@ internal sealed class DeskWidgetManager : IDisposable
     private readonly DispatcherTimer _wallpaperTimer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1.5) };
     private IReadOnlyList<Rect> _covers = [];
     private DeskGallery? _gallery;
+    private DeskDashboard? _dashboard;
+    private string? _dashboardDisplay;
     private bool _disposed;
     private bool _hidden;
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
@@ -130,6 +132,7 @@ internal sealed class DeskWidgetManager : IDisposable
     /// <summary>Quick Note: one more notes widget near a corner of a display, in front of the apps while it is typed in.</summary>
     public void NewNote(Display display)
     {
+        _dashboard?.Close();
         if (!Displays.TryGetAreas(display.Handle, out _, out var work)) return;
         var item = NewNoteItem(new Rect(work.X, work.Y, work.Width, work.Height),
             Displays.MonitorDpi(display, 0) / 96d);
@@ -181,6 +184,7 @@ internal sealed class DeskWidgetManager : IDisposable
 
     public void Save()
     {
+        if (_disposed) return; // Dispose writes the file itself, after the windows
         _saveTimer.Stop();
         _saveTimer.Start();
     }
@@ -212,6 +216,7 @@ internal sealed class DeskWidgetManager : IDisposable
         WeatherHub.Instance.SettingsMayHaveChanged();
         CalendarHub.Instance.UrlMayHaveChanged();
         foreach (var window in _windows) window.Widget.SettingsChanged();
+        _dashboard?.Window?.SettingsChanged();
         _gallery?.SettingsChanged();
     }
 
@@ -251,6 +256,24 @@ internal sealed class DeskWidgetManager : IDisposable
     {
         if (_covers.Count == 0) return true;
         return !_covers.Any(cover => cover.Contains(window.Bounds));
+    }
+
+    internal bool DashboardOpen => _dashboard?.IsOpen == true;
+
+    /// <summary>Opens the dashboard on <paramref name="display"/>, or closes the one that is open.</summary>
+    public void ToggleDashboard(string display)
+    {
+        if (_disposed) return;
+        _dashboardDisplay = display;
+        _dashboard ??= new DeskDashboard(() => new DeskDashboardWindow(_layout.Items.ToList(), DashScreen.Read, _dashboardDisplay, ChangedInDashboard, ShowGallery));
+        _dashboard.Toggle();
+    }
+
+    /// <summary>A widget's option or text changed in the dashboard: it is saved, and the desktop view is built again.</summary>
+    private void ChangedInDashboard(DeskItem item)
+    {
+        Save();
+        if (!_disposed) _windows.FirstOrDefault(window => ReferenceEquals(window.Item, item))?.Rebuild();
     }
 
     public void ShowGallery()
@@ -386,6 +409,7 @@ internal sealed class DeskWidgetManager : IDisposable
         _saveTimer.Stop();
         _recreateTimer.Stop();
         _wallpaperTimer.Stop();
+        _dashboard?.Close();
         _gallery?.Close();
         foreach (var window in _windows.ToList())
         {

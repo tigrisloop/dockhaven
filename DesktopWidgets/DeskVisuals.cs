@@ -1,5 +1,8 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -117,9 +120,45 @@ internal static class DeskUi
     }
 
     public static string Percent(double value) => Services.UiText.Percent(value);
+
+    /// <summary>The ring around what the keyboard is on.</summary>
+    public static readonly Style FocusRing = Ring();
+
+    private static Style Ring()
+    {
+        var ring = new FrameworkElementFactory(typeof(Rectangle));
+        ring.SetValue(Shape.StrokeProperty, Brushes.White);
+        ring.SetValue(Shape.StrokeThicknessProperty, 2d);
+        ring.SetValue(Rectangle.RadiusXProperty, 10d);
+        ring.SetValue(Rectangle.RadiusYProperty, 10d);
+        ring.SetValue(FrameworkElement.MarginProperty, new Thickness(-2));
+        var style = new Style();
+        style.Setters.Add(new Setter(Control.TemplateProperty, new ControlTemplate { VisualTree = ring }));
+        style.Seal();
+        return style;
+    }
+
+    /// <summary>The texts shown inside an element, in order.</summary>
+    public static string TextsIn(DependencyObject node)
+    {
+        var texts = new List<string>();
+        Walk(node);
+        return string.Join(", ", texts);
+
+        void Walk(DependencyObject at)
+        {
+            if (at is UIElement { Visibility: not Visibility.Visible }) return;
+            if (at is TextBlock { Text.Length: > 0 } block) texts.Add(block.Text);
+            else if (at is TextBox { Text.Length: > 0 } box) texts.Add(box.Text);
+            foreach (var child in LogicalTreeHelper.GetChildren(at).OfType<DependencyObject>()) Walk(child);
+        }
+    }
 }
 
-/// <summary>Clickable rounded area (round play buttons, toggles, list rows). Never takes focus.</summary>
+/// <summary>
+/// Clickable rounded area (round play buttons, toggles, list rows). A button to the keyboard and to a screen reader; a click never
+/// takes the focus.
+/// </summary>
 internal sealed class DeskButton : Border
 {
     public event EventHandler? Click;
@@ -138,12 +177,49 @@ internal sealed class DeskButton : Border
         if (click is not null) Click += (_, _) => click();
         MouseEnter += (_, _) => Opacity = 0.82;
         MouseLeave += (_, _) => Opacity = 1;
+        Focusable = true;
+        FocusVisualStyle = DeskUi.FocusRing;
+        // A button that only shows under the pointer shows under the keyboard too.
+        var rest = 1d;
+        GotKeyboardFocus += (_, _) => { rest = Opacity; Opacity = 1; };
+        LostKeyboardFocus += (_, _) => Opacity = rest;
         MouseLeftButtonDown += (_, e) => e.Handled = true;
         MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true;
             if (IsMouseOver) Click?.Invoke(this, EventArgs.Empty);
         };
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || e.Key is not (Key.Enter or Key.Space)) return;
+        e.Handled = true;
+        if (!e.IsRepeat) Press();
+    }
+
+    private void Press() => Click?.Invoke(this, EventArgs.Empty);
+
+    protected override AutomationPeer OnCreateAutomationPeer() => new Peer(this);
+
+    private sealed class Peer(DeskButton button) : FrameworkElementAutomationPeer(button), IInvokeProvider
+    {
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Button;
+        protected override string GetClassNameCore() => "Button";
+        protected override bool IsControlElementCore() => true;
+        protected override bool IsContentElementCore() => true;
+        protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } named ? named
+            : button.ToolTip as string ?? DeskUi.TextsIn(button);
+
+        public override object? GetPattern(PatternInterface pattern) =>
+            pattern == PatternInterface.Invoke ? this : base.GetPattern(pattern);
+
+        public void Invoke()
+        {
+            if (!IsEnabled()) throw new ElementNotEnabledException();
+            button.Press();
+        }
     }
 
     public static DeskButton Round(string glyphKey, Action click, double size, Brush background, Brush? foreground = null, double glyph = 0, bool outline = false)

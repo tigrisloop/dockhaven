@@ -422,6 +422,8 @@ internal sealed class TimerWidget : DeskWidget
         _text = Digits("", Size switch { DeskSize.Small => 30, DeskSize.Mini => 28, _ => 36 });
         _play = DeskButton.Round("GlyphPlay", Toggle, Size == DeskSize.Small ? 40 : 36, Orange, Brushes.White);
         var reset = DeskButton.Round("IconClose", Reset, Size == DeskSize.Small ? 40 : 30, Inset, Secondary, outline: true, glyph: 11);
+        System.Windows.Automation.AutomationProperties.SetName(_play, Dockhaven.Services.UiText.Get("StopwatchStartPause"));
+        System.Windows.Automation.AutomationProperties.SetName(reset, Dockhaven.Services.UiText.Get("StopwatchReset"));
         switch (Size)
         {
             case DeskSize.Small:
@@ -501,7 +503,6 @@ internal sealed class TimerWidget : DeskWidget
 /// <summary>Stopwatch with tenths of a second.</summary>
 internal sealed class StopwatchWidget : DeskWidget
 {
-    private readonly System.Diagnostics.Stopwatch _watch = new();
     private TextBlock? _text;
     private DeskButton? _play;
 
@@ -512,6 +513,8 @@ internal sealed class StopwatchWidget : DeskWidget
         _text = Digits("", Size == DeskSize.Mini ? 26 : 36);
         _play = DeskButton.Round("GlyphPlay", Toggle, 36, Blue, Brushes.White);
         var reset = DeskButton.Round("IconRotate", Reset, 30, Inset, Secondary, outline: true, glyph: 13);
+        System.Windows.Automation.AutomationProperties.SetName(_play, Dockhaven.Services.UiText.Get("StopwatchStartPause"));
+        System.Windows.Automation.AutomationProperties.SetName(reset, Dockhaven.Services.UiText.Get("StopwatchReset"));
         var grid = Grid(columns: Size == DeskSize.Mini ? "*,Auto" : "*,Auto,Auto");
         grid.Children.Add(_text);
         if (Size == DeskSize.Mini)
@@ -526,26 +529,30 @@ internal sealed class StopwatchWidget : DeskWidget
 
     public override void Tick()
     {
-        var t = _watch.Elapsed;
+        var watch = Stopwatches.Find(Host.Item.Id);
+        var t = watch?.Elapsed ?? TimeSpan.Zero;
         if (_text is not null)
             _text.Text = t.TotalHours >= 1
                 ? t.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture)
                 : $"{(int)t.TotalMinutes}:{t.Seconds:00}.{t.Milliseconds / 100}";
-        if (_play is not null) _play.Child = Glyph(_watch.IsRunning ? "GlyphPause" : "GlyphPlay", 13, Brushes.White);
+        if (_play is not null) _play.Child = Glyph(watch?.IsRunning == true ? "GlyphPause" : "GlyphPlay", 13, Brushes.White);
     }
 
     private void Toggle()
     {
-        if (_watch.IsRunning) _watch.Stop();
-        else _watch.Start();
+        var watch = Stopwatches.Get(Host.Item.Id);
+        if (watch.IsRunning) watch.Stop();
+        else watch.Start();
         Tick();
     }
 
     private void Reset()
     {
-        _watch.Reset();
+        Stopwatches.Find(Host.Item.Id)?.Reset();
         Tick();
     }
+
+    public override void Removed() => Stopwatches.Drop(Host.Item.Id);
 }
 
 /// <summary>Up to three cities' times (the same cities as the bar's world clock).</summary>

@@ -30,6 +30,7 @@ internal static class DeskInput
             TextWrapping = multiline ? TextWrapping.Wrap : TextWrapping.NoWrap,
             Tag = hint
         };
+        System.Windows.Automation.AutomationProperties.SetName(box, hint);
         if (multiline) box.VerticalScrollBarVisibility = ScrollBarVisibility.Hidden;
         return box;
     }
@@ -69,6 +70,8 @@ internal sealed class TodoDeskWidget : DeskWidget
 {
     private bool _adding;
     private bool _refocus;
+    private bool _mirroring;
+    private TextBox? _box;
 
     private static IReadOnlyList<TodoItem> Items => Desk.Settings().Todos ?? [];
 
@@ -77,8 +80,11 @@ internal sealed class TodoDeskWidget : DeskWidget
         var items = Items.Where(t => !t.Done).Concat(Items.Where(t => t.Done)).ToList();
         var capacity = Size switch { DeskSize.Strip => 3, DeskSize.Small => 4, DeskSize.Medium => 3, DeskSize.Tall => 8, _ => 10 };
         var withHeader = Size is DeskSize.Small or DeskSize.Medium or DeskSize.Large or DeskSize.Tall;
-        var withInput = Size is DeskSize.Medium or DeskSize.Large or DeskSize.Tall || _adding;
-        if (_adding && Size is DeskSize.Strip or DeskSize.Small) capacity -= 1;
+        var withInput = Size is DeskSize.Medium or DeskSize.Large or DeskSize.Tall || _adding || Host.Item.Draft.Length > 0;
+        if (withInput && Size is DeskSize.Strip or DeskSize.Small) capacity -= 1;
+        _box = null;
+        Host.Item.Typed -= OnTyped;
+        Host.Item.Typed += OnTyped;
 
         var stack = new StackPanel();
         if (withHeader)
@@ -108,9 +114,11 @@ internal sealed class TodoDeskWidget : DeskWidget
             ? new Border { Width = 15, Height = 15, CornerRadius = new CornerRadius(7.5), Background = Blue, Child = DeskUi.Icon("IconCheck", 9, Brushes.White, 2.4) }
             : new Border { Width = 15, Height = 15, CornerRadius = new CornerRadius(7.5), BorderBrush = Secondary, BorderThickness = new Thickness(1.5) };
         var toggle = new DeskButton(mark, () => Toggle(item), 22);
+        System.Windows.Automation.AutomationProperties.SetName(toggle, item.Done ? $"{item.Text}, {Services.UiText.Get("EditDone")}" : item.Text);
         var text = T(item.Text, size, FontWeights.Medium, item.Done ? Tertiary : Text);
         if (item.Done) text.TextDecorations = TextDecorations.Strikethrough;
         var remove = new DeskButton(DeskUi.Icon("IconClose", 9, Tertiary), () => Remove(item), 20) { Opacity = 0 };
+        System.Windows.Automation.AutomationProperties.SetName(remove, $"{Services.UiText.Get("ClipRemove")}, {item.Text}");
         var grid = Grid(columns: "Auto,*,Auto");
         grid.Children.Add(toggle);
         grid.Children.Add(At(Margin(text, 6), 0, 1));
@@ -126,15 +134,24 @@ internal sealed class TodoDeskWidget : DeskWidget
     {
         var box = DeskInput.Box(Desk.L("Yeni görev…", "New task…", "مهمة جديدة…"), 13);
         DeskInput.Focusable(box, Host);
+        _box = box;
+        box.Text = Host.Item.Draft;
+        box.CaretIndex = box.Text.Length;
+        box.TextChanged += (_, _) =>
+        {
+            if (!_mirroring) Type(box.Text);
+        };
         box.KeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape && _adding)
             {
                 _adding = false;
+                Type("");
                 Host.Rebuild();
             }
             if (e.Key != Key.Enter || string.IsNullOrWhiteSpace(box.Text)) return;
             var text = box.Text.Trim();
+            Type("");
             Desk.UpdateSettings(s => s with { Todos = [.. s.Todos ?? [], new TodoItem(text)] }); // same order as the bar list
             _adding = false;
             _refocus = Size is DeskSize.Medium or DeskSize.Large;
@@ -148,6 +165,32 @@ internal sealed class TodoDeskWidget : DeskWidget
             Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => Host.FocusInput(box));
         }
         return field;
+    }
+
+    private void Type(string text)
+    {
+        Host.Item.Draft = text;
+        Host.Item.RaiseTyped(this);
+    }
+
+    /// <summary>The other view of this widget typed.</summary>
+    private void OnTyped(object source)
+    {
+        if (ReferenceEquals(source, this)) return;
+        if (_box is null)
+        {
+            if (Host.Item.Draft.Length > 0) Host.Rebuild();
+            return;
+        }
+        _mirroring = true;
+        _box.Text = Host.Item.Draft;
+        _mirroring = false;
+    }
+
+    public override void Dispose()
+    {
+        Host.Item.Typed -= OnTyped;
+        base.Dispose();
     }
 
     private void Toggle(TodoItem item)
@@ -191,13 +234,14 @@ internal sealed class NotesWidget : DeskWidget
 {
     private readonly DispatcherTimer _save = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(700) };
     private TextBox? _box;
+    private bool _mirroring;
 
     public NotesWidget()
     {
         _save.Tick += (_, _) =>
         {
             _save.Stop();
-            if (_box is not null) SetOption("text", _box.Text);
+            Host.Save();
         };
     }
 
@@ -218,11 +262,18 @@ internal sealed class NotesWidget : DeskWidget
         _box.Text = Option("text") ?? "";
         _box.VerticalContentAlignment = VerticalAlignment.Top;
         DeskInput.Focusable(_box, Host);
-        _box.TextChanged += (_, _) =>
+        var box = _box;
+        box.TextChanged += (_, _) =>
         {
+            if (_mirroring) return;
+            // Kept at once, so the other view of this note shows it too; writing the file can wait.
+            Host.Item.Options["text"] = box.Text;
+            Host.Item.RaiseTyped(this);
             _save.Stop();
             _save.Start();
         };
+        Host.Item.Typed -= OnTyped;
+        Host.Item.Typed += OnTyped;
         var grid = Grid("Auto,*");
         grid.Children.Add(header);
         grid.Children.Add(At(DeskInput.WithHint(_box), 1));
@@ -254,9 +305,18 @@ internal sealed class NotesWidget : DeskWidget
         }));
     }
 
+    private void OnTyped(object source)
+    {
+        if (ReferenceEquals(source, this) || _box is null) return;
+        _mirroring = true;
+        _box.Text = Option("text") ?? "";
+        _mirroring = false;
+    }
+
     public override void Dispose()
     {
-        if (_save.IsEnabled && _box is not null) Host.Item.Options["text"] = _box.Text;
+        Host.Item.Typed -= OnTyped;
+        if (_save.IsEnabled) Host.Save();
         _save.Stop();
         base.Dispose();
     }
@@ -578,9 +638,12 @@ internal sealed class ReminderWidget : DeskWidget
 
     private static Brush Ui(string hex) => Dockhaven.Widgets.Ui.Solid(hex);
 
+    internal bool Armed => _due.IsEnabled;
+
     private void Schedule()
     {
         _due.Stop();
+        if (Host.Mirror) return;
         var remaining = Since.AddMinutes(Minutes) - DateTime.Now;
         if (remaining <= TimeSpan.Zero) return;
         _alerted = false;
@@ -658,6 +721,8 @@ internal sealed class FocusDeskWidget : DeskWidget
         _time = Digits("", Size == DeskSize.Small ? 30 : 30);
         _play = DeskButton.Round("GlyphPlay", () => { FocusTimer.Toggle(); Tick(); }, Size == DeskSize.Small ? 32 : 38, Red, Brushes.White);
         var skip = DeskButton.Round("GlyphNext", () => { FocusTimer.Skip(); Tick(); }, Size == DeskSize.Small ? 28 : 32, Inset, Secondary, 12);
+        System.Windows.Automation.AutomationProperties.SetName(_play, Services.UiText.Get("StopwatchStartPause"));
+        System.Windows.Automation.AutomationProperties.SetName(skip, Services.UiText.Get("DeskNext"));
         _frame = new Border
         {
             Margin = new Thickness(-Desk.Padding(Size).Left + 3, -Desk.Padding(Size).Top + 3, -Desk.Padding(Size).Right + 3, -Desk.Padding(Size).Bottom + 3),
