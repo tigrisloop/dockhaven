@@ -2588,7 +2588,9 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["ThemeGalleryProblemIndex"] = "This address does not give a theme gallery list.",
             ["ThemeGalleryProblemNewer"] = "This gallery needs a newer Dockhaven.",
             ["ThemeGalleryProblemTooBig"] = "The gallery list is too big.",
-            ["ThemeGalleryProblemCheck"] = "The file does not match the gallery list, so it was refused."
+            ["ThemeGalleryProblemCheck"] = "The file does not match the gallery list, so it was refused.",
+            ["DeskDashboardShortcut"] = "Widget Dashboard",
+            ["DeskDashboardEmpty"] = "There are no widgets on the desktop yet."
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

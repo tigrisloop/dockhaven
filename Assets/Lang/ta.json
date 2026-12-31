@@ -2743,5 +2743,7 @@
  "ThemeGalleryProblemIndex": "இந்த முகவரி தீம் கேலரி பட்டியலைக் கொடுக்கவில்லை.",
  "ThemeGalleryProblemNewer": "இந்த கேலரிக்கு புதிய Dockhaven தேவை.",
  "ThemeGalleryProblemTooBig": "கேலரி பட்டியல் மிகவும் பெரியது.",
- "ThemeGalleryProblemCheck": "கோப்பு கேலரி பட்டியலுடன் பொருந்தவில்லை, எனவே அது மறுக்கப்பட்டது."
+ "ThemeGalleryProblemCheck": "கோப்பு கேலரி பட்டியலுடன் பொருந்தவில்லை, எனவே அது மறுக்கப்பட்டது.",
+ "DeskDashboardShortcut": "விட்ஜெட் டாஷ்போர்டு",
+ "DeskDashboardEmpty": "டெஸ்க்டாப்பில் இன்னும் விட்ஜெட்டுகள் இல்லை."
 }

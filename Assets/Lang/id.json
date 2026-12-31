@@ -2730,5 +2730,7 @@
  "ThemeGalleryProblemIndex": "Alamat ini tidak memberikan daftar galeri tema.",
  "ThemeGalleryProblemNewer": "Galeri ini memerlukan Dockhaven yang lebih baru.",
  "ThemeGalleryProblemTooBig": "Daftar galeri terlalu besar.",
- "ThemeGalleryProblemCheck": "File tidak cocok dengan daftar galeri, sehingga ditolak."
+ "ThemeGalleryProblemCheck": "File tidak cocok dengan daftar galeri, sehingga ditolak.",
+ "DeskDashboardShortcut": "Dasbor Widget",
+ "DeskDashboardEmpty": "Belum ada widget di desktop."
 }

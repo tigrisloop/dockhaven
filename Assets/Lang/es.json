@@ -2744,5 +2744,7 @@
  "ThemeGalleryProblemIndex": "Esta dirección no proporciona una lista de galería de temas.",
  "ThemeGalleryProblemNewer": "Esta galería necesita una Dockhaven más nueva.",
  "ThemeGalleryProblemTooBig": "La lista de galerías es demasiado grande.",
- "ThemeGalleryProblemCheck": "El archivo no coincide con la lista de la galería, por lo que fue rechazado."
+ "ThemeGalleryProblemCheck": "El archivo no coincide con la lista de la galería, por lo que fue rechazado.",
+ "DeskDashboardShortcut": "Panel de widgets",
+ "DeskDashboardEmpty": "Todavía no hay widgets en el escritorio."
 }

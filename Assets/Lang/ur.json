@@ -2744,5 +2744,7 @@
  "ThemeGalleryProblemIndex": "یہ پتہ تھیم گیلری کی فہرست نہیں دیتا ہے۔",
  "ThemeGalleryProblemNewer": "اس گیلری کو ایک نئے Dockhaven کی ضرورت ہے۔",
  "ThemeGalleryProblemTooBig": "گیلری کی فہرست بہت بڑی ہے۔",
- "ThemeGalleryProblemCheck": "فائل گیلری کی فہرست سے مماثل نہیں ہے، اس لیے اسے مسترد کر دیا گیا۔"
+ "ThemeGalleryProblemCheck": "فائل گیلری کی فہرست سے مماثل نہیں ہے، اس لیے اسے مسترد کر دیا گیا۔",
+ "DeskDashboardShortcut": "ویجیٹ ڈیش بورڈ",
+ "DeskDashboardEmpty": "ڈیسک ٹاپ پر ابھی تک کوئی ویجٹ نہیں ہیں۔"
 }

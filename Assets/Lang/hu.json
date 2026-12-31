@@ -2743,5 +2743,7 @@
  "ThemeGalleryProblemIndex": "Ez a cím nem ad témagaléria listát.",
  "ThemeGalleryProblemNewer": "Ehhez a galériához egy újabb Dockhaven kell.",
  "ThemeGalleryProblemTooBig": "A galéria lista túl nagy.",
- "ThemeGalleryProblemCheck": "A fájl nem egyezik a galérialistával, ezért elutasították."
+ "ThemeGalleryProblemCheck": "A fájl nem egyezik a galérialistával, ezért elutasították.",
+ "DeskDashboardShortcut": "Widget-műszerfal",
+ "DeskDashboardEmpty": "Még nincsenek widgetek az asztalon."
 }

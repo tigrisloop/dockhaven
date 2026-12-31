@@ -2742,5 +2742,7 @@
  "ThemeGalleryProblemIndex": "Dit adres geeft geen themagalerijlijst.",
  "ThemeGalleryProblemNewer": "Deze galerij heeft een nieuwere Dockhaven nodig.",
  "ThemeGalleryProblemTooBig": "De galerijlijst is te groot.",
- "ThemeGalleryProblemCheck": "Het bestand komt niet overeen met de galerijlijst en is daarom geweigerd."
+ "ThemeGalleryProblemCheck": "Het bestand komt niet overeen met de galerijlijst en is daarom geweigerd.",
+ "DeskDashboardShortcut": "Widgetdashboard",
+ "DeskDashboardEmpty": "Er zijn nog geen widgets op het bureaublad."
 }

@@ -2758,5 +2758,7 @@
  "ThemeGalleryProblemIndex": "Šis adresas nepateikia temų galerijos sąrašo.",
  "ThemeGalleryProblemNewer": "Šiai galerijai reikia naujesnės Dockhaven.",
  "ThemeGalleryProblemTooBig": "Galerijos sąrašas per didelis.",
- "ThemeGalleryProblemCheck": "Failas neatitinka galerijos sąrašo, todėl buvo atmestas."
+ "ThemeGalleryProblemCheck": "Failas neatitinka galerijos sąrašo, todėl buvo atmestas.",
+ "DeskDashboardShortcut": "Valdiklio prietaisų skydelis",
+ "DeskDashboardEmpty": "Darbalaukyje dar nėra valdiklių."
 }

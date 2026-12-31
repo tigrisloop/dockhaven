@@ -2743,5 +2743,7 @@
  "ThemeGalleryProblemIndex": "Den här adressen ger ingen temagallerilista.",
  "ThemeGalleryProblemNewer": "Detta galleri behöver en nyare Dockhaven.",
  "ThemeGalleryProblemTooBig": "Gallerilistan är för stor.",
- "ThemeGalleryProblemCheck": "Filen matchar inte gallerilistan, så den avvisades."
+ "ThemeGalleryProblemCheck": "Filen matchar inte gallerilistan, så den avvisades.",
+ "DeskDashboardShortcut": "Widget Dashboard",
+ "DeskDashboardEmpty": "Det finns inga widgets på skrivbordet än."
 }

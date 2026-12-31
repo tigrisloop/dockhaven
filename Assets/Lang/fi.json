@@ -2743,5 +2743,7 @@
  "ThemeGalleryProblemIndex": "Tämä osoite ei anna teemagallerialuetteloa.",
  "ThemeGalleryProblemNewer": "Tämä galleria tarvitsee uudemman Dockhaven.",
  "ThemeGalleryProblemTooBig": "Gallerialista on liian suuri.",
- "ThemeGalleryProblemCheck": "Tiedosto ei vastaa gallerialuetteloa, joten se hylättiin."
+ "ThemeGalleryProblemCheck": "Tiedosto ei vastaa gallerialuetteloa, joten se hylättiin.",
+ "DeskDashboardShortcut": "Widget-hallintapaneeli",
+ "DeskDashboardEmpty": "Työpöydällä ei ole vielä widgetejä."
 }

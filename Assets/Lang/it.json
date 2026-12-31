@@ -2743,5 +2743,7 @@
  "ThemeGalleryProblemIndex": "Questo indirizzo non fornisce un elenco di gallerie di temi.",
  "ThemeGalleryProblemNewer": "Questa galleria necessita di una nuova Dockhaven.",
  "ThemeGalleryProblemTooBig": "L'elenco delle gallerie è troppo grande.",
- "ThemeGalleryProblemCheck": "Il file non corrisponde all'elenco delle gallerie, quindi è stato rifiutato."
+ "ThemeGalleryProblemCheck": "Il file non corrisponde all'elenco delle gallerie, quindi è stato rifiutato.",
+ "DeskDashboardShortcut": "Pannello di controllo dei widget",
+ "DeskDashboardEmpty": "Non ci sono ancora widget sul desktop."
 }

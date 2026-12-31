@@ -2744,5 +2744,7 @@
  "ThemeGalleryProblemIndex": "Cette adresse ne donne pas de liste de galeries thématiques.",
  "ThemeGalleryProblemNewer": "Cette galerie a besoin d'un Dockhaven plus récent.",
  "ThemeGalleryProblemTooBig": "La liste des galeries est trop longue.",
- "ThemeGalleryProblemCheck": "Le fichier ne correspond pas à la liste de la galerie, il a donc été refusé."
+ "ThemeGalleryProblemCheck": "Le fichier ne correspond pas à la liste de la galerie, il a donc été refusé.",
+ "DeskDashboardShortcut": "Tableau de bord des widgets",
+ "DeskDashboardEmpty": "Il n'y a pas encore de widgets sur le bureau."
 }

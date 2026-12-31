@@ -2743,5 +2743,7 @@
  "ThemeGalleryProblemIndex": "Địa chỉ này không cung cấp danh sách thư viện chủ đề.",
  "ThemeGalleryProblemNewer": "Thư viện này cần một Dockhaven mới hơn.",
  "ThemeGalleryProblemTooBig": "Danh sách thư viện quá lớn.",
- "ThemeGalleryProblemCheck": "Tệp không khớp với danh sách thư viện nên đã bị từ chối."
+ "ThemeGalleryProblemCheck": "Tệp không khớp với danh sách thư viện nên đã bị từ chối.",
+ "DeskDashboardShortcut": "Trang tổng quan tiện ích",
+ "DeskDashboardEmpty": "Không có vật dụng nào trên máy tính để bàn."
 }

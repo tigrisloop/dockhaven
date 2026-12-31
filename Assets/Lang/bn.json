@@ -2743,5 +2743,7 @@
  "ThemeGalleryProblemIndex": "এই ঠিকানা একটি থিম গ্যালারী তালিকা দেয় না.",
  "ThemeGalleryProblemNewer": "এই গ্যালারির একটি নতুন প্রয়োজন Dockhaven।",
  "ThemeGalleryProblemTooBig": "গ্যালারির তালিকা অনেক বড়।",
- "ThemeGalleryProblemCheck": "ফাইলটি গ্যালারী তালিকার সাথে মেলে না, তাই এটি প্রত্যাখ্যান করা হয়েছিল।"
+ "ThemeGalleryProblemCheck": "ফাইলটি গ্যালারী তালিকার সাথে মেলে না, তাই এটি প্রত্যাখ্যান করা হয়েছিল।",
+ "DeskDashboardShortcut": "উইজেট ড্যাশবোর্ড",
+ "DeskDashboardEmpty": "ডেস্কটপে এখনো কোনো উইজেট নেই।"
 }

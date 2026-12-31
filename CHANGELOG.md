@@ -45,6 +45,7 @@
 - System monitor: GPU load, disk activity and temperature where Windows gives them, a small processor graph in the island, and alerts that name the busiest app. Alerts are off until you switch them on.
 - The music card and island sliders move Spotify's own volume where they can reach it, and the computer's volume otherwise.
 - Theme gallery: download, update and remove themes from a gallery you point Dockhaven to. Every download is checked against its size and fingerprint, and you choose Keep or Undo.
+- Widget dashboard: one shortcut dims the screen and shows your desktop widgets above every window; Esc or a click closes it.
 
 ### Changed
 - The rounded screen corners are drawn by a small native part written in Rust, in place of four full windows per display.

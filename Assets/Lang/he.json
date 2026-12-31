@@ -2755,5 +2755,7 @@
  "ThemeGalleryProblemIndex": "כתובת זו אינה נותנת רשימת גלריית נושאים.",
  "ThemeGalleryProblemNewer": "לגלריה זו צריך Dockhaven חדש יותר.",
  "ThemeGalleryProblemTooBig": "רשימת הגלריות גדולה מדי.",
- "ThemeGalleryProblemCheck": "הקובץ אינו תואם לרשימת הגלריה, ולכן הוא נדחה."
+ "ThemeGalleryProblemCheck": "הקובץ אינו תואם לרשימת הגלריה, ולכן הוא נדחה.",
+ "DeskDashboardShortcut": "לוח מחוונים של ווידג'ט",
+ "DeskDashboardEmpty": "עדיין אין ווידג'טים על שולחן העבודה."
 }

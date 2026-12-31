@@ -2729,5 +2729,7 @@
  "ThemeGalleryProblemIndex": "Alamat ini tidak memberikan senarai galeri tema.",
  "ThemeGalleryProblemNewer": "Galeri ini memerlukan Dockhaven yang lebih baharu.",
  "ThemeGalleryProblemTooBig": "Senarai galeri terlalu besar.",
- "ThemeGalleryProblemCheck": "Fail tidak sepadan dengan senarai galeri, jadi ia ditolak."
+ "ThemeGalleryProblemCheck": "Fail tidak sepadan dengan senarai galeri, jadi ia ditolak.",
+ "DeskDashboardShortcut": "Papan Pemuka Widget",
+ "DeskDashboardEmpty": "Belum ada widget pada desktop."
 }

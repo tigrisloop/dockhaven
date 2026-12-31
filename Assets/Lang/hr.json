@@ -2758,5 +2758,7 @@
  "ThemeGalleryProblemIndex": "This address does not give a theme gallery list.",
  "ThemeGalleryProblemNewer": "This gallery needs a newer Dockhaven.",
  "ThemeGalleryProblemTooBig": "The gallery list is too big.",
- "ThemeGalleryProblemCheck": "Datoteka ne odgovara popisu galerije, pa je odbijena."
+ "ThemeGalleryProblemCheck": "Datoteka ne odgovara popisu galerije, pa je odbijena.",
+ "DeskDashboardShortcut": "Nadzorna ploča widgeta",
+ "DeskDashboardEmpty": "Na radnoj površini još nema widgeta."
 }

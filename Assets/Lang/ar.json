@@ -2738,5 +2738,7 @@
   "ThemeGalleryProblemIndex": "هذا العنوان لا يقدم قائمة معرض سمات.",
   "ThemeGalleryProblemNewer": "يتطلب هذا المعرض إصدارًا أحدث من Dockhaven.",
   "ThemeGalleryProblemTooBig": "قائمة المعرض كبيرة جدًا.",
-  "ThemeGalleryProblemCheck": "الملف لا يطابق قائمة المعرض، لذلك رُفض."
+  "ThemeGalleryProblemCheck": "الملف لا يطابق قائمة المعرض، لذلك رُفض.",
+  "DeskDashboardShortcut": "لوحة الأدوات",
+  "DeskDashboardEmpty": "لا توجد أدوات على سطح المكتب بعد."
 }

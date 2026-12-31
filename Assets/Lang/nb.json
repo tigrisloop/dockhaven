@@ -2743,5 +2743,7 @@
  "ThemeGalleryProblemIndex": "Denne adressen gir ikke en temagalleriliste.",
  "ThemeGalleryProblemNewer": "Dette galleriet trenger en nyere Dockhaven.",
  "ThemeGalleryProblemTooBig": "Gallerilisten er for stor.",
- "ThemeGalleryProblemCheck": "Filen samsvarer ikke med gallerilisten, så den ble avvist."
+ "ThemeGalleryProblemCheck": "Filen samsvarer ikke med gallerilisten, så den ble avvist.",
+ "DeskDashboardShortcut": "Widget Dashboard",
+ "DeskDashboardEmpty": "There are no widgets on the desktop yet."
 }

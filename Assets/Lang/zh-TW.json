@@ -2729,5 +2729,7 @@
  "ThemeGalleryProblemIndex": "該位址沒有給出主題庫列表。",
  "ThemeGalleryProblemNewer": "該畫廊需要更新的 Dockhaven。",
  "ThemeGalleryProblemTooBig": "畫廊列表太大。",
- "ThemeGalleryProblemCheck": "該文件與圖庫列表不匹配，因此被拒絕。"
+ "ThemeGalleryProblemCheck": "該文件與圖庫列表不匹配，因此被拒絕。",
+ "DeskDashboardShortcut": "小部件儀表板",
+ "DeskDashboardEmpty": "桌面上還沒有小部件。"
 }

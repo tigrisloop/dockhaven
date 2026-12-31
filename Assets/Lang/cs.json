@@ -2758,5 +2758,7 @@
  "ThemeGalleryProblemIndex": "Tato adresa neposkytuje seznam galerie témat.",
  "ThemeGalleryProblemNewer": "Tato galerie potřebuje novější Dockhaven.",
  "ThemeGalleryProblemTooBig": "Seznam galerií je příliš velký.",
- "ThemeGalleryProblemCheck": "Soubor neodpovídá seznamu galerie, proto byl odmítnut."
+ "ThemeGalleryProblemCheck": "Soubor neodpovídá seznamu galerie, proto byl odmítnut.",
+ "DeskDashboardShortcut": "Ovládací panel widgetů",
+ "DeskDashboardEmpty": "Na ploše zatím nejsou žádné widgety."
 }

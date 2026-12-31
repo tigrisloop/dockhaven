@@ -2773,5 +2773,7 @@
  "ThemeGalleryProblemIndex": "За цією адресою немає списку галереї тем.",
  "ThemeGalleryProblemNewer": "Ця галерея потребує новішої Dockhaven.",
  "ThemeGalleryProblemTooBig": "Список галереї завеликий.",
- "ThemeGalleryProblemCheck": "Файл не відповідає списку галереї, тому було відхилено."
+ "ThemeGalleryProblemCheck": "Файл не відповідає списку галереї, тому було відхилено.",
+ "DeskDashboardShortcut": "Інформаційна панель віджетів",
+ "DeskDashboardEmpty": "На робочому столі ще немає віджетів."
 }

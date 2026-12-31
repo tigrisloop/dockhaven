@@ -2772,5 +2772,7 @@
  "ThemeGalleryProblemIndex": "Ta naslov ne daje seznama galerije tem.",
  "ThemeGalleryProblemNewer": "Ta galerija potrebuje novejšo Dockhaven.",
  "ThemeGalleryProblemTooBig": "Seznam galerij je prevelik.",
- "ThemeGalleryProblemCheck": "Datoteka se ne ujema s seznamom galerije, zato je bila zavrnjena."
+ "ThemeGalleryProblemCheck": "Datoteka se ne ujema s seznamom galerije, zato je bila zavrnjena.",
+ "DeskDashboardShortcut": "Nadzorna plošča pripomočkov",
+ "DeskDashboardEmpty": "Na namizju še ni pripomočkov."
 }

@@ -2744,5 +2744,7 @@
  "ThemeGalleryProblemIndex": "यह पता थीम गैलरी सूची नहीं देता है।",
  "ThemeGalleryProblemNewer": "इस गैलरी को एक नए Dockhaven की आवश्यकता है।",
  "ThemeGalleryProblemTooBig": "गैलरी सूची बहुत बड़ी है.",
- "ThemeGalleryProblemCheck": "फ़ाइल गैलरी सूची से मेल नहीं खाती, इसलिए इसे अस्वीकार कर दिया गया।"
+ "ThemeGalleryProblemCheck": "फ़ाइल गैलरी सूची से मेल नहीं खाती, इसलिए इसे अस्वीकार कर दिया गया।",
+ "DeskDashboardShortcut": "विजेट डैशबोर्ड",
+ "DeskDashboardEmpty": "डेस्कटॉप पर अभी तक कोई विजेट नहीं हैं."
 }

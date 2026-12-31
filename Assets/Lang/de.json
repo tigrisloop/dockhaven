@@ -2744,5 +2744,7 @@
  "ThemeGalleryProblemIndex": "Diese Adresse bietet keine Themengalerieliste.",
  "ThemeGalleryProblemNewer": "Diese Galerie benötigt ein neueres Dockhaven.",
  "ThemeGalleryProblemTooBig": "Die Galerieliste ist zu groß.",
- "ThemeGalleryProblemCheck": "Die Datei stimmt nicht mit der Galerieliste überein und wurde daher abgelehnt."
+ "ThemeGalleryProblemCheck": "Die Datei stimmt nicht mit der Galerieliste überein und wurde daher abgelehnt.",
+ "DeskDashboardShortcut": "Widget-Dashboard",
+ "DeskDashboardEmpty": "Es sind noch keine Widgets auf dem Desktop vorhanden."
 }

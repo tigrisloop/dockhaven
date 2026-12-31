@@ -2757,5 +2757,7 @@
  "ThemeGalleryProblemIndex": "Táto adresa neposkytuje zoznam galérií tém.",
  "ThemeGalleryProblemNewer": "Táto galéria potrebuje novšiu Dockhaven.",
  "ThemeGalleryProblemTooBig": "Zoznam galérií je príliš veľký.",
- "ThemeGalleryProblemCheck": "Súbor nezodpovedá zoznamu galérií, preto bol odmietnutý."
+ "ThemeGalleryProblemCheck": "Súbor nezodpovedá zoznamu galérií, preto bol odmietnutý.",
+ "DeskDashboardShortcut": "Panel miniaplikácií",
+ "DeskDashboardEmpty": "Na ploche zatiaľ nie sú žiadne widgety."
 }

@@ -2758,5 +2758,7 @@
  "ThemeGalleryProblemIndex": "Această adresă nu oferă o listă de galerie de teme.",
  "ThemeGalleryProblemNewer": "Această galerie are nevoie de un Dockhaven mai nou.",
  "ThemeGalleryProblemTooBig": "Lista galeriei este prea mare.",
- "ThemeGalleryProblemCheck": "Fișierul nu se potrivește cu lista galeriei, așa că a fost refuzat."
+ "ThemeGalleryProblemCheck": "Fișierul nu se potrivește cu lista galeriei, așa că a fost refuzat.",
+ "DeskDashboardShortcut": "Tabloul de bord widget",
+ "DeskDashboardEmpty": "Nu există încă widget-uri pe desktop."
 }

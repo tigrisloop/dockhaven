@@ -2758,5 +2758,7 @@
  "ThemeGalleryProblemIndex": "Ova adresa ne daje listu galerije tema.",
  "ThemeGalleryProblemNewer": "Ovoj galeriji je potreban noviji Dockhaven.",
  "ThemeGalleryProblemTooBig": "Lista galerija je prevelika.",
- "ThemeGalleryProblemCheck": "Datoteka se ne podudara sa listom galerije, pa je odbijena."
+ "ThemeGalleryProblemCheck": "Datoteka se ne podudara sa listom galerije, pa je odbijena.",
+ "DeskDashboardShortcut": "Kontrolna tabla vidžeta",
+ "DeskDashboardEmpty": "Još uvek nema vidžeta na radnoj površini."
 }

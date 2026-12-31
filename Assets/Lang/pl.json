@@ -2773,5 +2773,7 @@
  "ThemeGalleryProblemIndex": "Adres ten nie zawiera listy galerii motywów.",
  "ThemeGalleryProblemNewer": "Ta galeria potrzebuje nowszej Dockhaven.",
  "ThemeGalleryProblemTooBig": "Lista galerii jest za duża.",
- "ThemeGalleryProblemCheck": "Plik nie pasuje do listy galerii, dlatego został odrzucony."
+ "ThemeGalleryProblemCheck": "Plik nie pasuje do listy galerii, dlatego został odrzucony.",
+ "DeskDashboardShortcut": "Panel widgetów",
+ "DeskDashboardEmpty": "Na pulpicie nie ma jeszcze widżetów."
 }

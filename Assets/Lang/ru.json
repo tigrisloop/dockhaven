@@ -2775,5 +2775,7 @@
  "ThemeGalleryProblemIndex": "Этот адрес не содержит списка галерей тем.",
  "ThemeGalleryProblemNewer": "Этой галерее нужна более новая Dockhaven.",
  "ThemeGalleryProblemTooBig": "Список галерей слишком велик.",
- "ThemeGalleryProblemCheck": "Файл не соответствует списку галереи, поэтому ему было отказано."
+ "ThemeGalleryProblemCheck": "Файл не соответствует списку галереи, поэтому ему было отказано.",
+ "DeskDashboardShortcut": "Панель виджетов",
+ "DeskDashboardEmpty": "На рабочем столе пока нет виджетов."
 }

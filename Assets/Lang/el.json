@@ -2743,5 +2743,7 @@
  "ThemeGalleryProblemIndex": "Αυτή η διεύθυνση δεν παρέχει λίστα γκαλερί θεμάτων.",
  "ThemeGalleryProblemNewer": "Αυτή η γκαλερί χρειάζεται ένα νεότερο Dockhaven.",
  "ThemeGalleryProblemTooBig": "Η λίστα γκαλερί είναι πολύ μεγάλη.",
- "ThemeGalleryProblemCheck": "Το αρχείο δεν ταιριάζει με τη λίστα γκαλερί, επομένως απορρίφθηκε."
+ "ThemeGalleryProblemCheck": "Το αρχείο δεν ταιριάζει με τη λίστα γκαλερί, επομένως απορρίφθηκε.",
+ "DeskDashboardShortcut": "Πίνακας ελέγχου γραφικών στοιχείων",
+ "DeskDashboardEmpty": "Δεν υπάρχουν ακόμα γραφικά στοιχεία στην επιφάνεια εργασίας."
 }

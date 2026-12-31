@@ -2738,5 +2738,7 @@
   "ThemeGalleryProblemIndex": "Bu adres bir tema galerisi listesi vermiyor.",
   "ThemeGalleryProblemNewer": "Bu galeri için daha yeni bir Dockhaven gerekiyor.",
   "ThemeGalleryProblemTooBig": "Galeri listesi çok büyük.",
-  "ThemeGalleryProblemCheck": "Dosya galeri listesiyle eşleşmediği için reddedildi."
+  "ThemeGalleryProblemCheck": "Dosya galeri listesiyle eşleşmediği için reddedildi.",
+  "DeskDashboardShortcut": "Widget panosu",
+  "DeskDashboardEmpty": "Masaüstünde henüz widget yok."
 }

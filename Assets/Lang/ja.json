@@ -2729,5 +2729,7 @@
  "ThemeGalleryProblemIndex": "このアドレスにはテーマギャラリーのリストはありません。",
  "ThemeGalleryProblemNewer": "このギャラリーには新しい Dockhaven が必要です。",
  "ThemeGalleryProblemTooBig": "ギャラリーのリストが大きすぎます。",
- "ThemeGalleryProblemCheck": "ファイルはギャラリー リストと一致しないため、拒否されました。"
+ "ThemeGalleryProblemCheck": "ファイルはギャラリー リストと一致しないため、拒否されました。",
+ "DeskDashboardShortcut": "ウィジェットダッシュボード",
+ "DeskDashboardEmpty": "デスクトップにはまだウィジェットがありません。"
 }

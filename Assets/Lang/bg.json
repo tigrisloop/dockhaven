@@ -2743,5 +2743,7 @@
  "ThemeGalleryProblemIndex": "Този адрес не дава списък с галерия с теми.",
  "ThemeGalleryProblemNewer": "Тази галерия се нуждае от по-нова Dockhaven.",
  "ThemeGalleryProblemTooBig": "Списъкът на галерията е твърде голям.",
- "ThemeGalleryProblemCheck": "Файлът не съответства на списъка на галерията, така че беше отказан."
+ "ThemeGalleryProblemCheck": "Файлът не съответства на списъка на галерията, така че беше отказан.",
+ "DeskDashboardShortcut": "Табло за управление на джаджи",
+ "DeskDashboardEmpty": "Все още няма джаджи на работния плот."
 }

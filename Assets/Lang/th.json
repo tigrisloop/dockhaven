@@ -2729,5 +2729,7 @@
  "ThemeGalleryProblemIndex": "ที่อยู่นี้ไม่ได้แสดงรายการแกลเลอรีธีม",
  "ThemeGalleryProblemNewer": "แกลเลอรีนี้ต้องการ Dockhaven ที่ใหม่กว่า",
  "ThemeGalleryProblemTooBig": "รายการแกลเลอรีใหญ่เกินไป",
- "ThemeGalleryProblemCheck": "ไฟล์ไม่ตรงกับรายการแกลเลอรี จึงถูกปฏิเสธ"
+ "ThemeGalleryProblemCheck": "ไฟล์ไม่ตรงกับรายการแกลเลอรี จึงถูกปฏิเสธ",
+ "DeskDashboardShortcut": "แดชบอร์ดวิดเจ็ต",
+ "DeskDashboardEmpty": "ยังไม่มีวิดเจ็ตบนเดสก์ท็อป"
 }
