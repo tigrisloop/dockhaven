@@ -53,3 +53,4 @@ Page: [startup-apps.md](startup-apps.md) (what starts with Windows: the sources,
 Page: [system-monitor.md](system-monitor.md) (the shared sampler, the readings, the alerts and what they cost).
 Page: [theme-gallery.md](theme-gallery.md) (the gallery: index, download checks, install, update, uninstall).
 Page: [desk-dashboard.md](desk-dashboard.md) (the widget dashboard: how it is opened, closed, and what it shares with the desktop widgets).
+Page: [automations.md](automations.md) (automations: triggers, actions, what a restore or sync may not switch on).
