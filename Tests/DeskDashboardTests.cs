@@ -89,7 +89,7 @@ public sealed class DeskDashboardTests
         var window = Window(items, changed);
         Assert.Equal(["date", "analog"], window.Cards.Select(card => card.Item.Kind)); // as they stand, not as they were added
         Assert.Equal(DeskCatalog.Find("date")!.Name, AutomationProperties.GetName(window.Cards[0]));
-        Assert.All(window.Cards, card => Assert.True(card.Focusable));
+        Assert.All(window.Cards, card => Assert.True(card.Focusable && card.IsTabStop)); // Tab stops on the widget itself
         window.Close();
         Assert.Equal((400, 96, DeskSize.Small), (items[0].X, items[0].Y, items[0].Size));
         Assert.Empty(changed);
@@ -258,16 +258,19 @@ public sealed class DeskDashboardTests
     [Fact]
     public void EveryButtonOfEveryKindCanBeReachedAndHasAName() => Run(() =>
     {
+        Desk.UpdateSettings(settings => settings with { Todos = [new TodoItem("Call the bank")] });
+        // Built, not attached: attaching every kind would start its readings (network, sign-ins, devices).
         foreach (var kind in DeskCatalog.All)
-        {
-            var window = Window([.. kind.Sizes.Select((size, i) => Item(kind.Id, i * 700, 0, size))]);
-            foreach (var button in All<DeskButton>(window))
+            foreach (var size in kind.Sizes)
             {
-                Assert.True(button.Focusable, kind.Id);
-                Assert.False(string.IsNullOrWhiteSpace(UIElementAutomationPeer.CreatePeerForElement(button).GetName()), kind.Id);
+                var view = Desktop(Item(kind.Id, size: size));
+                foreach (var button in All<DeskButton>(view.View!))
+                {
+                    Assert.True(button.Focusable, kind.Id);
+                    Assert.False(string.IsNullOrWhiteSpace(UIElementAutomationPeer.CreatePeerForElement(button).GetName()), $"{kind.Id} {size}");
+                }
+                view.Widget!.Dispose();
             }
-            window.Close();
-        }
     });
 
     [Fact]
@@ -281,6 +284,25 @@ public sealed class DeskDashboardTests
             button.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.KeyDownEvent });
         Assert.Equal(2, clicks);
     });
+
+    [Fact]
+    public void ThePreviewsOfTheWidgetGalleryStayOutOfTheKeyboardsWay() => Run(() =>
+    {
+        using var preview = new DeskGallery.PreviewHost(DeskCatalog.Find("stopwatch")!, DeskSize.Strip);
+        Assert.Equal(KeyboardNavigationMode.None, KeyboardNavigation.GetTabNavigation(preview.Card));
+        Assert.Equal(KeyboardNavigationMode.None, KeyboardNavigation.GetDirectionalNavigation(preview.Card));
+    });
+
+    [Fact]
+    public void ADialogOfTheDashboardDoesNotCloseIt()
+    {
+        // 30 is a dialog of a dialog of the dashboard (10); 40 is somebody else's window.
+        static nint OwnerOf(nint window) => window == 30 ? 20 : window == 20 ? 10 : 0;
+        Assert.True(DeskDashboardWindow.BelongsTo(10, 10, OwnerOf));
+        Assert.True(DeskDashboardWindow.BelongsTo(30, 10, OwnerOf));
+        Assert.False(DeskDashboardWindow.BelongsTo(40, 10, OwnerOf));
+        Assert.False(DeskDashboardWindow.BelongsTo(0, 10, OwnerOf));
+    }
 
     [Fact]
     public void TheDashboardHasItsRowInTheShortcutTable()

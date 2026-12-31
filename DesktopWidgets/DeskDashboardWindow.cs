@@ -154,6 +154,7 @@ internal sealed class DeskDashboardCard : UserControl, IDeskHost, IDisposable
         Widget.Host = this;
 
         Focusable = true;
+        IsTabStop = true; // a UserControl is none by default, and a clock has nothing else to stop on
         FocusVisualStyle = DeskUi.FocusRing;
         AutomationProperties.SetName(this, kind.Name);
         _viewport = new Viewbox { Child = _face.Root };
@@ -317,10 +318,23 @@ internal sealed class DeskDashboardWindow : Window
             if (_pressedDim && IsDim(e.OriginalSource)) Dismiss();
             _pressedDim = false;
         };
-        // Alt+Tab, a click on another display, an app a widget just opened.
-        Deactivated += (_, _) => Dispatcher.BeginInvoke(Dismiss);
+        // Alt+Tab, a click on another display, an app a widget just opened. A dialog of its own ("Add app…") does not close it:
+        // Windows would take the dialog down with its owner.
+        Deactivated += (_, _) => Dispatcher.BeginInvoke(() =>
+        {
+            var mine = new WindowInteropHelper(this).Handle;
+            if (mine == 0 || !BelongsTo(GetForegroundWindow(), mine, window => GetWindow(window, 4 /* owner */))) Dismiss();
+        });
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplaysChanged;
         SessionPause.Changed += OnPause;
+    }
+
+    /// <summary>Whether <paramref name="window"/> is <paramref name="owner"/> or a dialog of it.</summary>
+    internal static bool BelongsTo(nint window, nint owner, Func<nint, nint> ownerOf)
+    {
+        for (var at = window; at != 0; at = ownerOf(at))
+            if (at == owner) return true;
+        return false;
     }
 
     private bool IsDim(object source) => ReferenceEquals(source, _root) || ReferenceEquals(source, _canvas);
@@ -474,6 +488,12 @@ internal sealed class DeskDashboardWindow : Window
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetForegroundWindow(nint window);
+
+    [DllImport("user32.dll")]
+    private static extern nint GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern nint GetWindow(nint window, uint command);
 }
 
 /// <summary>The one dashboard: a window while it is open, nothing while it is closed.</summary>
