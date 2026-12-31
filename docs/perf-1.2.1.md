@@ -136,6 +136,20 @@ each, lower of the two:
 With the old WPF corner windows, "only screen corners" held 33 GDI objects more than default, and "all features" 225.
 The default row moved by 48 MB between the two sessions with no change to it, so compare rows of one session only.
 
+### The finished build (2026-12-31)
+
+The tables above were measured before the last features were merged. The speed probe of the release gate, private
+memory, on separate full runs:
+
+| Settings | Runs | 1.2.0 (the session above) |
+|---|---|---|
+| default | 171, 160, 208 and 204 MB | 222 MB |
+| all features | 251, 254 and 261 MB | 240 MB |
+
+These are not a side-by-side comparison. With default settings the finished build holds no more than 1.2.0. With every
+feature on, which now includes the new ones, it holds about 10 to 20 MB more, so "no more than 1.2.0" above no longer
+holds for that row.
+
 ### Drawing without the graphics card (tried, not shipped)
 
 With `RenderOptions.ProcessRenderMode = SoftwareOnly` the same build held 127 MB with default settings and with all
