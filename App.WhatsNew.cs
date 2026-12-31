@@ -19,14 +19,14 @@ public partial class App
             if (_exiting || WhatsNew.Offer(() => WhatsNew.Check(DataDirectory),
                     () => SessionPause.Paused || FullScreen.AppInFront() || Windows.OfType<GlassDialog>().Any(question => question.IsVisible)
                         || Windows.OfType<WelcomeWindow>().Any(open => open.IsVisible),
-                    ShowWhatsNew))
+                    page => ShowWhatsNew(page, byItself: true)))
                 timer.Stop();
         };
         timer.Start();
     }
 
-    /// <summary>Opens the tour or What's new (one at a time). Closing it is remembered, unless Dockhaven itself is closing.</summary>
-    internal void ShowWhatsNew(WhatsNew.Page page)
+    /// <summary>Opens the tour or What's new (one at a time); <paramref name="byItself"/> when nobody asked for it.</summary>
+    internal void ShowWhatsNew(WhatsNew.Page page, bool byItself = false)
     {
         foreach (var open in Windows.OfType<WelcomeWindow>().Where(window => window.IsVisible).ToArray())
         {
@@ -35,11 +35,10 @@ public partial class App
             open.Activate();
             return;
         }
-        WelcomeWindow next = page == WhatsNew.Page.Tour ? new TourWindow(ShowSettings) : new WhatsNewWindow(ShowSettings);
-        next.Closed += (_, _) =>
+        WhatsNew.Open(DataDirectory, page, typeof(App).Assembly.GetName().Version!, byItself, () =>
         {
-            if (!_exiting) WhatsNew.Remember(DataDirectory, page, typeof(App).Assembly.GetName().Version!);
-        };
-        next.Show();
+            WelcomeWindow next = page == WhatsNew.Page.Tour ? new TourWindow(ShowSettings) : new WhatsNewWindow(ShowSettings);
+            next.Show();
+        });
     }
 }

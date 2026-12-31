@@ -81,6 +81,42 @@ public sealed class WhatsNewTests : IDisposable
         Assert.Equal("99.0.0", File.ReadAllText(Seen));
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("1.0.0")]
+    public void TakingTheTourFromAboutKeepsAnUnseenWhatsNew(string? seen)
+    {
+        Settings();
+        if (seen is not null) File.WriteAllText(Seen, seen);
+        Assert.True(WhatsNew.Remember(_data, Page.Tour, Current));
+        Assert.Equal(Page.News, WhatsNew.Check(_data));
+    }
+
+    /// <summary>Stored as it opens, so a dock that ends with the window open has shown it.</summary>
+    [Fact]
+    public void AWindowIsStoredBeforeItShows()
+    {
+        Settings();
+        string? storedWhenShown = null;
+        WhatsNew.Open(_data, Page.News, Current, byItself: true, () => storedWhenShown = File.ReadAllText(Seen));
+        Assert.Equal(Current.ToString(3), storedWhenShown);
+        Assert.Equal(Page.None, WhatsNew.Check(_data));
+    }
+
+    [Fact]
+    public void AWindowThatCannotBeStoredDoesNotComeByItselfButOpensFromAbout()
+    {
+        Settings();
+        File.WriteAllText(Seen, "1.0.0");
+        using var readOnly = new FileStream(Seen, FileMode.Open, FileAccess.Read, FileShare.Read);
+        Assert.Equal(Page.News, WhatsNew.Check(_data));
+        var shown = 0;
+        WhatsNew.Open(_data, Page.News, Current, byItself: true, () => shown++);
+        Assert.Equal(0, shown);
+        WhatsNew.Open(_data, Page.News, Current, byItself: false, () => shown++);
+        Assert.Equal(1, shown);
+    }
+
     [Fact]
     public void TheStateStaysOutOfBackups() => Assert.DoesNotContain(WhatsNew.FileName, SettingsBackup.Files);
 
