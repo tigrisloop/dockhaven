@@ -2640,5 +2640,14 @@
  "ScreenTimeEmpty": "Nu s-a înregistrat încă vremuri.",
  "ScreenTimeReminder": "{0}: limita zilnică de {1} atinsă",
  "VisualizerSetting": "Afișați bare de sunet pe insulă",
- "VisualizerHelp": "În timp ce jucătorul ales joacă, mici baruri din insulă se mișcă cu sunetul acestui computer. Insula trebuie să fie pe. Sunetul nu este niciodată salvat sau trimis. Barele stau departe atunci când animațiile sunt dezactivate sau când economisirea bateriei este activată."
+ "VisualizerHelp": "În timp ce jucătorul ales joacă, mici baruri din insulă se mișcă cu sunetul acestui computer. Insula trebuie să fie pe. Sunetul nu este niciodată salvat sau trimis. Barele stau departe atunci când animațiile sunt dezactivate sau când economisirea bateriei este activată.",
+ "CaptureHistorySwitch": "Păstrați istoricul capturilor de ecran",
+ "CaptureHistoryHelp": "Capturile pe care le salvați, copiați sau fixați în Capture Studio sunt păstrate pe acest computer cu textul din ele, astfel încât Căutarea rapidă le poate găsi. Capturile care afișează o aplicație din lista de excluse a widget-ului clipboard nu sunt păstrate. Cel mult {0} capturi sau {1} MB; cei mai vechi merg primul. Dezactivarea acestei opțiuni păstrează ceea ce există până când îl ștergeți.",
+ "CaptureHistoryClear": "Ștergeți istoricul capturilor de ecran",
+ "CaptureHistoryCleared": "Istoricul capturilor de ecran a fost șters.",
+ "CaptureHistoryClearFailed": "Unele fișiere istorice capturi de ecran nu au putut fi șterse.",
+ "CaptureHistoryNoLanguage": "Windows nu are o limbă pentru citirea textului, așa că capturile sunt păstrate fără textul lor și nu pot fi căutate.",
+ "CaptureHistoryLanguages": "Deschideți setările de limbă",
+ "CaptureHistoryExcluded": "Nu a fost adăugată la istoricul capturilor de ecran: o aplicație exclusă era în imagine.",
+ "CaptureHistoryRow": "Captură de ecran, {0}"
 }

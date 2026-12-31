@@ -2625,5 +2625,14 @@
  "ScreenTimeEmpty": "Chưa có lần nào được ghi lại.",
  "ScreenTimeReminder": "{0}: đã đạt đến giới hạn hàng ngày {1}",
  "VisualizerSetting": "Hiển thị thanh âm thanh trên đảo",
- "VisualizerHelp": "Trong khi người chơi được chọn chơi, các thanh nhỏ trên đảo sẽ di chuyển theo âm thanh của chiếc PC này. Hòn đảo phải ở trên. Âm thanh không bao giờ được lưu hoặc gửi. Các thanh này sẽ biến mất khi hình động tắt hoặc trình tiết kiệm pin đang bật."
+ "VisualizerHelp": "Trong khi người chơi được chọn chơi, các thanh nhỏ trên đảo sẽ di chuyển theo âm thanh của chiếc PC này. Hòn đảo phải ở trên. Âm thanh không bao giờ được lưu hoặc gửi. Các thanh này sẽ biến mất khi hình động tắt hoặc trình tiết kiệm pin đang bật.",
+ "CaptureHistorySwitch": "Giữ lịch sử ảnh chụp màn hình",
+ "CaptureHistoryHelp": "Các ảnh chụp bạn lưu, sao chép hoặc ghim trong Capture Studio sẽ được lưu giữ trên PC này kèm theo văn bản nên Tìm kiếm nhanh có thể tìm thấy chúng. Các ảnh chụp hiển thị ứng dụng từ danh sách loại trừ của tiện ích bảng nhớ tạm sẽ không được lưu giữ. Tối đa {0} ảnh chụp hoặc {1} MB; người lớn tuổi nhất đi trước. Việc tắt tính năng này sẽ giữ lại những gì ở đó cho đến khi bạn xóa nó.",
+ "CaptureHistoryClear": "Xóa lịch sử ảnh chụp màn hình",
+ "CaptureHistoryCleared": "Đã xóa lịch sử ảnh chụp màn hình.",
+ "CaptureHistoryClearFailed": "Không thể xóa một số tệp lịch sử ảnh chụp màn hình.",
+ "CaptureHistoryNoLanguage": "Windows không có ngôn ngữ để đọc văn bản, vì vậy ảnh chụp được giữ lại mà không có văn bản và không thể tìm kiếm được.",
+ "CaptureHistoryLanguages": "Mở cài đặt ngôn ngữ",
+ "CaptureHistoryExcluded": "Chưa được thêm vào lịch sử ảnh chụp màn hình: có một ứng dụng bị loại trừ trong ảnh.",
+ "CaptureHistoryRow": "Ảnh chụp màn hình, {0}"
 }

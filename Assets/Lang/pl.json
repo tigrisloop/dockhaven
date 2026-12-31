@@ -2655,5 +2655,14 @@
  "ScreenTimeEmpty": "Nie zarejestrowano jeszcze żadnych czasów.",
  "ScreenTimeReminder": "{0}: dzienny limit {1} osiągnięty",
  "VisualizerSetting": "Pokaż soundbary na wyspie",
- "VisualizerHelp": "Podczas gdy wybrany gracz gra, małe paski na wyspie poruszają się wraz z dźwiękiem tego komputera. Wyspa musi być włączona. Dźwięk nigdy nie jest zapisywany ani wysyłany. Paski pozostają niewidoczne, gdy animacje są wyłączone lub włączone jest oszczędzanie baterii."
+ "VisualizerHelp": "Podczas gdy wybrany gracz gra, małe paski na wyspie poruszają się wraz z dźwiękiem tego komputera. Wyspa musi być włączona. Dźwięk nigdy nie jest zapisywany ani wysyłany. Paski pozostają niewidoczne, gdy animacje są wyłączone lub włączone jest oszczędzanie baterii.",
+ "CaptureHistorySwitch": "Zachowaj historię zrzutów ekranu",
+ "CaptureHistoryHelp": "Ujęcia zapisywane, kopiowane lub przypinane w programie Capture Studio są przechowywane na tym komputerze wraz z zawartym w nich tekstem, dzięki czemu funkcja szybkiego wyszukiwania może je znaleźć. Przechwyty pokazujące aplikację z listy wykluczeń widżetu schowka nie są zachowywane. Maksymalnie {0} przechwytuje lub {1} MB; najstarsi idą pierwsi. Wyłączenie tej opcji powoduje zachowanie zawartości, dopóki tego nie usuniesz.",
+ "CaptureHistoryClear": "Wyczyść historię zrzutów ekranu",
+ "CaptureHistoryCleared": "Historia zrzutów ekranu została wyczyszczona.",
+ "CaptureHistoryClearFailed": "Niektórych plików historii zrzutów ekranu nie udało się usunąć.",
+ "CaptureHistoryNoLanguage": "System Windows nie ma języka do czytania tekstu, dlatego przechwyty są przechowywane bez tekstu i nie można ich przeszukiwać.",
+ "CaptureHistoryLanguages": "Otwórz ustawienia języka",
+ "CaptureHistoryExcluded": "Nie dodano do historii zrzutów ekranu: na zdjęciu była wykluczona aplikacja.",
+ "CaptureHistoryRow": "Zrzut ekranu, {0}"
 }

@@ -2640,5 +2640,14 @@
  "ScreenTimeEmpty": "Još uvek nema zabeleženih vremena.",
  "ScreenTimeReminder": "{0}: dostignuto je dnevno ograničenje od {1}.",
  "VisualizerSetting": "Prikaži zvučne trake na ostrvu",
- "VisualizerHelp": "Dok izabrani igrač igra, male trake na ostrvu se kreću uz zvuk ovog računara. Ostrvo mora biti na. Zvuk se nikada ne čuva ili šalje. Trake se drže podalje kada su animacije isključene ili je uključena ušteda baterije."
+ "VisualizerHelp": "Dok izabrani igrač igra, male trake na ostrvu se kreću uz zvuk ovog računara. Ostrvo mora biti na. Zvuk se nikada ne čuva ili šalje. Trake se drže podalje kada su animacije isključene ili je uključena ušteda baterije.",
+ "CaptureHistorySwitch": "Čuvajte istoriju snimaka ekrana",
+ "CaptureHistoryHelp": "Snimci koje sačuvate, kopirate ili zakačite u Capture Studio čuvaju se na ovom računaru sa tekstom u njima, tako da brza pretraga može da ih pronađe. Snimci koji prikazuju aplikaciju sa liste izuzetih vidžeta međuspremnika se ne čuvaju. Najviše {0} snima ili {1} MB; najstariji idu prvi. Ako isključite ovo, ono što je tamo ostaje dok ga ne obrišete.",
+ "CaptureHistoryClear": "Obrišite istoriju snimaka ekrana",
+ "CaptureHistoryCleared": "Istorija snimaka ekrana je obrisana.",
+ "CaptureHistoryClearFailed": "Neke datoteke istorije snimaka ekrana nisu mogle da se izbrišu.",
+ "CaptureHistoryNoLanguage": "Vindovs nema jezik za čitanje teksta, tako da se snimke čuvaju bez teksta i ne mogu se pretraživati.",
+ "CaptureHistoryLanguages": "Otvorite podešavanja jezika",
+ "CaptureHistoryExcluded": "Nije dodato u istoriju snimaka ekrana: na slici je bila izuzeta aplikacija.",
+ "CaptureHistoryRow": "Snimak ekrana, {0}"
 }

@@ -2626,5 +2626,14 @@
  "ScreenTimeEmpty": "Noch keine Zeiten erfasst.",
  "ScreenTimeReminder": "{0}: Tageslimit von {1} erreicht",
  "VisualizerSetting": "Soundbars auf der Insel anzeigen",
- "VisualizerHelp": "Während der ausgewählte Spieler spielt, bewegen sich kleine Balken auf der Insel mit dem Sound dieses PCs. Die Insel muss eingeschaltet sein. Der Ton wird niemals gespeichert oder gesendet. Die Balken bleiben ausgeschaltet, wenn die Animationen ausgeschaltet oder der Energiesparmodus aktiviert ist."
+ "VisualizerHelp": "Während der ausgewählte Spieler spielt, bewegen sich kleine Balken auf der Insel mit dem Sound dieses PCs. Die Insel muss eingeschaltet sein. Der Ton wird niemals gespeichert oder gesendet. Die Balken bleiben ausgeschaltet, wenn die Animationen ausgeschaltet oder der Energiesparmodus aktiviert ist.",
+ "CaptureHistorySwitch": "Behalten Sie den Screenshot-Verlauf bei",
+ "CaptureHistoryHelp": "Captures, die Sie in Capture Studio speichern, kopieren oder anheften, werden mit dem darin enthaltenen Text auf diesem PC gespeichert, sodass die Schnellsuche sie finden kann. Aufnahmen, die eine App aus der Ausschlussliste des Zwischenablage-Widgets anzeigen, werden nicht beibehalten. Höchstens {0} Aufnahmen oder {1} MB; die Ältesten gehen zuerst. Wenn Sie dies deaktivieren, bleibt der Inhalt erhalten, bis Sie ihn löschen.",
+ "CaptureHistoryClear": "Screenshot-Verlauf löschen",
+ "CaptureHistoryCleared": "Screenshot-Verlauf gelöscht.",
+ "CaptureHistoryClearFailed": "Einige Screenshot-Verlaufsdateien konnten nicht gelöscht werden.",
+ "CaptureHistoryNoLanguage": "Da Windows über keine Sprache zum Lesen von Text verfügt, werden Aufnahmen ohne Text gespeichert und können nicht durchsucht werden.",
+ "CaptureHistoryLanguages": "Spracheinstellungen öffnen",
+ "CaptureHistoryExcluded": "Nicht zum Screenshot-Verlauf hinzugefügt: Eine ausgeschlossene App war im Bild.",
+ "CaptureHistoryRow": "Screenshot, {0}"
 }

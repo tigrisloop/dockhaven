@@ -2625,5 +2625,14 @@
  "ScreenTimeEmpty": "Ingen tider registrert ennå.",
  "ScreenTimeReminder": "{0}: daglig grense på {1} nådd",
  "VisualizerSetting": "Vis lydplanker på øya",
- "VisualizerHelp": "Mens den valgte spilleren spiller, beveger små barer på øya seg med lyden fra denne PC-en. Øya må være på. Lyden blir aldri lagret eller sendt. Søylene holder seg unna når animasjoner er av eller batterisparing er på."
+ "VisualizerHelp": "Mens den valgte spilleren spiller, beveger små barer på øya seg med lyden fra denne PC-en. Øya må være på. Lyden blir aldri lagret eller sendt. Søylene holder seg unna når animasjoner er av eller batterisparing er på.",
+ "CaptureHistorySwitch": "Behold skjermbildehistorikk",
+ "CaptureHistoryHelp": "Opptak du lagrer, kopierer eller fester i Capture Studio, lagres på denne PC-en med teksten i, slik at hurtigsøk kan finne dem. Opptak som viser en app fra utklippstavlewidgetens ekskluderte liste beholdes ikke. På det meste {0} fanger eller {1} MB; de eldste går først. Hvis du slår dette av, beholdes det som er der til du fjerner det.",
+ "CaptureHistoryClear": "Tøm skjermbildehistorikk",
+ "CaptureHistoryCleared": "Skjermbildeloggen er slettet.",
+ "CaptureHistoryClearFailed": "Noen skjermbildehistorikkfiler kunne ikke slettes.",
+ "CaptureHistoryNoLanguage": "Windows har ikke noe språk for å lese tekst, så opptak beholdes uten tekst og kan ikke søkes.",
+ "CaptureHistoryLanguages": "Åpne språkinnstillinger",
+ "CaptureHistoryExcluded": "Ikke lagt til i skjermbildeloggen: en ekskludert app var på bildet.",
+ "CaptureHistoryRow": "Skjermdump, {0}"
 }

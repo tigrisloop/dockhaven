@@ -2624,5 +2624,14 @@
  "ScreenTimeEmpty": "Nog geen tijden geregistreerd.",
  "ScreenTimeReminder": "{0}: dagelijkse limiet van {1} bereikt",
  "VisualizerSetting": "Toon soundbars op het eiland",
- "VisualizerHelp": "Terwijl de gekozen speler speelt, bewegen kleine bars op het eiland mee met het geluid van deze pc. Het eiland moet aan staan. Het geluid wordt nooit opgeslagen of verzonden. De balken blijven weg als de animaties zijn uitgeschakeld of de batterijbesparing is ingeschakeld."
+ "VisualizerHelp": "Terwijl de gekozen speler speelt, bewegen kleine bars op het eiland mee met het geluid van deze pc. Het eiland moet aan staan. Het geluid wordt nooit opgeslagen of verzonden. De balken blijven weg als de animaties zijn uitgeschakeld of de batterijbesparing is ingeschakeld.",
+ "CaptureHistorySwitch": "Bewaar de geschiedenis van screenshots",
+ "CaptureHistoryHelp": "Opnames die u in Capture Studio opslaat, kopieert of vastzet, worden met de tekst erin op deze pc bewaard, zodat Snel zoeken ze kan vinden. Opnames die een app uit de uitgesloten lijst van de klembordwidget tonen, worden niet bewaard. Maximaal {0} opnames of {1} MB; de oudste gaat eerst. Als u dit uitschakelt, blijft wat er is totdat u het wist.",
+ "CaptureHistoryClear": "Wis de geschiedenis van screenshots",
+ "CaptureHistoryCleared": "Screenshotgeschiedenis gewist.",
+ "CaptureHistoryClearFailed": "Sommige screenshotgeschiedenisbestanden konden niet worden verwijderd.",
+ "CaptureHistoryNoLanguage": "Windows heeft geen taal voor het lezen van tekst, dus opnames worden zonder tekst bewaard en kunnen niet worden doorzocht.",
+ "CaptureHistoryLanguages": "Taalinstellingen openen",
+ "CaptureHistoryExcluded": "Niet toegevoegd aan de screenshotgeschiedenis: er was een uitgesloten app in beeld.",
+ "CaptureHistoryRow": "Schermafbeelding, {0}"
 }

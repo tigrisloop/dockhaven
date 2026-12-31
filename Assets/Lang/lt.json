@@ -2640,5 +2640,14 @@
  "ScreenTimeEmpty": "Dar nėra užfiksuotų laikų.",
  "ScreenTimeReminder": "{0}: pasiektas {1} dienos limitas",
  "VisualizerSetting": "Rodyti garso juostas saloje",
- "VisualizerHelp": "Kol groja pasirinktas žaidėjas, mažos juostelės saloje juda su šio kompiuterio garsu. Sala turi būti. Garsas niekada neišsaugomas arba neišsiunčiamas. Juostos lieka atokiau, kai animacija išjungta arba akumuliatoriaus tausojimo priemonė įjungta."
+ "VisualizerHelp": "Kol groja pasirinktas žaidėjas, mažos juostelės saloje juda su šio kompiuterio garsu. Sala turi būti. Garsas niekada neišsaugomas arba neišsiunčiamas. Juostos lieka atokiau, kai animacija išjungta arba akumuliatoriaus tausojimo priemonė įjungta.",
+ "CaptureHistorySwitch": "Išsaugokite ekrano kopijų istoriją",
+ "CaptureHistoryHelp": "Užrašai, kuriuos įrašote, nukopijuojate ar prisegate naudodami „Capture Studio“, saugomi šiame kompiuteryje su juose esančiu tekstu, todėl greitoji paieška gali juos rasti. Fotografijos, kuriose rodoma programa iš iškarpinės valdiklio išskyrimo sąrašo, nesaugomi. Daugiausia {0} įrašų arba {1} MB; seniausi eina pirmi. Išjungus tai, kas yra, išliks, kol jį išvalysite.",
+ "CaptureHistoryClear": "Išvalyti ekrano kopijų istoriją",
+ "CaptureHistoryCleared": "Ekrano kopijų istorija išvalyta.",
+ "CaptureHistoryClearFailed": "Kai kurių ekrano kopijų istorijos failų nepavyko ištrinti.",
+ "CaptureHistoryNoLanguage": "„Windows“ neturi teksto skaitymo kalbos, todėl užfiksuoti įrašai laikomi be teksto ir jų negalima ieškoti.",
+ "CaptureHistoryLanguages": "Atidarykite kalbos nustatymus",
+ "CaptureHistoryExcluded": "Neįtraukta į ekrano kopijų istoriją: nuotraukoje buvo pašalinta programa.",
+ "CaptureHistoryRow": "Ekrano kopija, {0}"
 }

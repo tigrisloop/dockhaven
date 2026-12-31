@@ -2626,5 +2626,14 @@
  "ScreenTimeEmpty": "Nenhum tempo registrado ainda.",
  "ScreenTimeReminder": "{0}: limite diário de {1} atingido",
  "VisualizerSetting": "Mostrar barras de som na ilha",
- "VisualizerHelp": "Enquanto o jogador escolhido joga, pequenas barras na ilha se movem com o som deste PC. A ilha deve estar ligada. O som nunca é salvo ou enviado. As barras permanecem afastadas quando as animações estão desativadas ou a economia de bateria está ativada."
+ "VisualizerHelp": "Enquanto o jogador escolhido joga, pequenas barras na ilha se movem com o som deste PC. A ilha deve estar ligada. O som nunca é salvo ou enviado. As barras permanecem afastadas quando as animações estão desativadas ou a economia de bateria está ativada.",
+ "CaptureHistorySwitch": "Manter o histórico de capturas de tela",
+ "CaptureHistoryHelp": "As capturas que você salva, copia ou fixa no Capture Studio são mantidas neste PC com o texto nelas, para que a Pesquisa Rápida possa encontrá-las. As capturas que mostram um aplicativo da lista de excluídos do widget da área de transferência não são mantidas. No máximo {0} capturas ou {1} MB; os mais velhos vão primeiro. Desativar isso mantém o que está lá até você apagá-lo.",
+ "CaptureHistoryClear": "Limpar histórico de capturas de tela",
+ "CaptureHistoryCleared": "O histórico de capturas de tela foi apagado.",
+ "CaptureHistoryClearFailed": "Alguns arquivos do histórico de capturas de tela não puderam ser excluídos.",
+ "CaptureHistoryNoLanguage": "O Windows não possui idioma para leitura de texto, portanto as capturas são mantidas sem o texto e não podem ser pesquisadas.",
+ "CaptureHistoryLanguages": "Abrir configurações de idioma",
+ "CaptureHistoryExcluded": "Não adicionado ao histórico de capturas de tela: um aplicativo excluído estava na imagem.",
+ "CaptureHistoryRow": "Captura de tela, {0}"
 }

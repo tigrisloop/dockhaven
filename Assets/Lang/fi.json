@@ -2625,5 +2625,14 @@
  "ScreenTimeEmpty": "Aikoja ei ole vielä tallennettu.",
  "ScreenTimeReminder": "{0}: päiväraja {1} saavutettu",
  "VisualizerSetting": "Näytä soundbarit saarella",
- "VisualizerHelp": "Kun valittu pelaaja pelaa, saaren pienet palkit liikkuvat tämän PC:n äänen mukana. Saaren täytyy olla päällä. Ääntä ei koskaan tallenneta tai lähetetä. Palkit pysyvät poissa, kun animaatiot ovat pois päältä tai virransäästö on päällä."
+ "VisualizerHelp": "Kun valittu pelaaja pelaa, saaren pienet palkit liikkuvat tämän PC:n äänen mukana. Saaren täytyy olla päällä. Ääntä ei koskaan tallenneta tai lähetetä. Palkit pysyvät poissa, kun animaatiot ovat pois päältä tai virransäästö on päällä.",
+ "CaptureHistorySwitch": "Säilytä kuvakaappaushistoria",
+ "CaptureHistoryHelp": "Capture Studiossa tallennetut, kopioimasi tai kiinnittämäsi kaappaukset säilytetään tällä tietokoneella tekstin kanssa, jotta pikahaku voi löytää ne. Kaappauksia, jotka näyttävät sovelluksen leikepöydän widgetin poissuljettujen luettelosta, ei säilytetä. Enintään {0} kaappausta tai {1} Mt; vanhimmat menevät ensin. Tämän kytkeminen pois päältä säilyttää sen, mikä on olemassa, kunnes poistat sen.",
+ "CaptureHistoryClear": "Tyhjennä kuvakaappaushistoria",
+ "CaptureHistoryCleared": "Kuvakaappaushistoria tyhjennetty.",
+ "CaptureHistoryClearFailed": "Joitakin kuvakaappaushistoriatiedostoja ei voitu poistaa.",
+ "CaptureHistoryNoLanguage": "Windowsissa ei ole tekstin lukukieltä, joten kaappaukset säilytetään ilman tekstiä, eikä niitä voi hakea.",
+ "CaptureHistoryLanguages": "Avaa kieliasetukset",
+ "CaptureHistoryExcluded": "Ei lisätty kuvakaappaushistoriaan: kuvassa oli poissuljettu sovellus.",
+ "CaptureHistoryRow": "Kuvakaappaus, {0}"
 }

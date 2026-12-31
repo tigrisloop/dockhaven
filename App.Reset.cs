@@ -8,7 +8,8 @@ public partial class App
     internal bool ResetSettings()
     {
         var suffix = $".{DateTime.UtcNow:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.before-reset";
-        if (MoveSettingsAside(DataDirectory, suffix, Services.QuickSearchHistory.Shared, Services.FileNameIndex.Shared) is { } moved)
+        if (MoveSettingsAside(DataDirectory, suffix, Services.QuickSearchHistory.Shared, Services.FileNameIndex.Shared,
+                Services.CaptureHistory.Shared) is { } moved)
         {
             Restart("restart after a settings reset", "the user (reset settings)");
             if (_restartRequested) return true;
@@ -28,9 +29,10 @@ public partial class App
 
     /// <summary>
     /// Moves the settings files of <paramref name="folder"/> aside, turns the list of file names off and removes it, and removes the
-    /// recent searches. Null, with every settings file back, when Windows refuses any of it.
+    /// recent searches and the screenshot history. Null, with every settings file back, when Windows refuses any of it.
     /// </summary>
-    internal static List<string>? MoveSettingsAside(string folder, string suffix, Services.QuickSearchHistory history, Services.FileNameIndex names)
+    internal static List<string>? MoveSettingsAside(string folder, string suffix, Services.QuickSearchHistory history, Services.FileNameIndex names,
+        Services.CaptureHistory? captures = null)
     {
         var moved = new List<string>();
         try
@@ -46,6 +48,7 @@ public partial class App
             // The list first, as it can be made again; and before the restart, which may end this process at any moment.
             if (!names.Delete()) throw new IOException("the list of file names could not be removed");
             if (!history.Clear()) throw new IOException("the recent searches could not be removed");
+            if (captures?.Clear() == false) throw new IOException("the screenshot history could not be removed");
             return moved;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

@@ -2612,5 +2612,14 @@
  "ScreenTimeEmpty": "Belum ada waktu yang tercatat.",
  "ScreenTimeReminder": "{0}: batas harian {1} tercapai",
  "VisualizerSetting": "Tampilkan bilah suara di pulau",
- "VisualizerHelp": "Saat pemain yang dipilih bermain, bar kecil di pulau bergerak mengikuti suara PC ini. Pulau itu harus ada. Suara tidak pernah disimpan atau dikirim. Bilah tersebut akan hilang saat animasi mati atau penghemat baterai aktif."
+ "VisualizerHelp": "Saat pemain yang dipilih bermain, bar kecil di pulau bergerak mengikuti suara PC ini. Pulau itu harus ada. Suara tidak pernah disimpan atau dikirim. Bilah tersebut akan hilang saat animasi mati atau penghemat baterai aktif.",
+ "CaptureHistorySwitch": "Simpan riwayat tangkapan layar",
+ "CaptureHistoryHelp": "Tangkapan yang Anda simpan, salin atau sematkan di Capture Studio disimpan di PC ini dengan teks di dalamnya, sehingga Pencarian Cepat dapat menemukannya. Tangkapan yang menampilkan aplikasi dari daftar pengecualian widget papan klip tidak disimpan. Paling banyak {0} tangkapan atau {1} MB; yang tertua pergi duluan. Mematikannya akan mempertahankan apa yang ada di sana sampai Anda menghapusnya.",
+ "CaptureHistoryClear": "Hapus riwayat tangkapan layar",
+ "CaptureHistoryCleared": "Riwayat tangkapan layar dihapus.",
+ "CaptureHistoryClearFailed": "Beberapa file riwayat tangkapan layar tidak dapat dihapus.",
+ "CaptureHistoryNoLanguage": "Windows tidak memiliki bahasa untuk membaca teks, sehingga tangkapan disimpan tanpa teks dan tidak dapat dicari.",
+ "CaptureHistoryLanguages": "Buka pengaturan bahasa",
+ "CaptureHistoryExcluded": "Tidak ditambahkan ke riwayat tangkapan layar: ada aplikasi yang dikecualikan dalam gambar.",
+ "CaptureHistoryRow": "Tangkapan layar, {0}"
 }

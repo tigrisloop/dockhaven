@@ -2626,5 +2626,14 @@
  "ScreenTimeEmpty": "Aún no se han registrado tiempos.",
  "ScreenTimeReminder": "{0}: límite diario de {1} alcanzado",
  "VisualizerSetting": "Mostrar barras de sonido en la isla.",
- "VisualizerHelp": "Mientras el jugador elegido juega, pequeñas barras de la isla se mueven con el sonido de este PC. La isla debe estar encendida. El sonido nunca se guarda ni se envía. Las barras permanecen alejadas cuando las animaciones están desactivadas o el ahorro de batería está activado."
+ "VisualizerHelp": "Mientras el jugador elegido juega, pequeñas barras de la isla se mueven con el sonido de este PC. La isla debe estar encendida. El sonido nunca se guarda ni se envía. Las barras permanecen alejadas cuando las animaciones están desactivadas o el ahorro de batería está activado.",
+ "CaptureHistorySwitch": "Mantener historial de capturas de pantalla",
+ "CaptureHistoryHelp": "Las capturas que guarda, copia o ancla en Capture Studio se guardan en esta PC con el texto que contienen, para que la Búsqueda rápida pueda encontrarlas. Las capturas que muestran una aplicación de la lista de excluidas del widget del portapapeles no se conservan. Como máximo {0} capturas o {1} MB; los mayores van primero. Al desactivarlo, se conserva lo que está ahí hasta que lo borre.",
+ "CaptureHistoryClear": "Borrar historial de capturas de pantalla",
+ "CaptureHistoryCleared": "Se borró el historial de capturas de pantalla.",
+ "CaptureHistoryClearFailed": "Algunos archivos del historial de capturas de pantalla no se pudieron eliminar.",
+ "CaptureHistoryNoLanguage": "Windows no tiene idioma para leer texto, por lo que las capturas se guardan sin su texto y no se pueden buscar.",
+ "CaptureHistoryLanguages": "Abrir configuración de idioma",
+ "CaptureHistoryExcluded": "No agregado al historial de capturas de pantalla: había una aplicación excluida en la imagen.",
+ "CaptureHistoryRow": "Captura de pantalla, {0}"
 }

@@ -2626,5 +2626,14 @@
  "ScreenTimeEmpty": "Aucun temps enregistré pour l'instant.",
  "ScreenTimeReminder": "{0} : limite quotidienne de {1} atteinte",
  "VisualizerSetting": "Afficher les barres de son sur l'île",
- "VisualizerHelp": "Pendant que le joueur choisi joue, des petites barres de l'île bougent au son de ce PC. L'île doit être allumée. Le son n'est jamais enregistré ni envoyé. Les barres restent absentes lorsque les animations sont désactivées ou que l'économiseur de batterie est activé."
+ "VisualizerHelp": "Pendant que le joueur choisi joue, des petites barres de l'île bougent au son de ce PC. L'île doit être allumée. Le son n'est jamais enregistré ni envoyé. Les barres restent absentes lorsque les animations sont désactivées ou que l'économiseur de batterie est activé.",
+ "CaptureHistorySwitch": "Conserver l'historique des captures d'écran",
+ "CaptureHistoryHelp": "Les captures que vous enregistrez, copiez ou épinglez dans Capture Studio sont conservées sur ce PC avec le texte qu'elles contiennent, afin que la recherche rapide puisse les trouver. Les captures qui affichent une application de la liste exclue du widget presse-papiers ne sont pas conservées. Au maximum {0} captures ou {1} Mo ; les plus âgés passent en premier. En désactivant cette option, vous conservez ce qui est là jusqu'à ce que vous l'effaciez.",
+ "CaptureHistoryClear": "Effacer l'historique des captures d'écran",
+ "CaptureHistoryCleared": "Historique des captures d'écran effacé.",
+ "CaptureHistoryClearFailed": "Certains fichiers d'historique de capture d'écran n'ont pas pu être supprimés.",
+ "CaptureHistoryNoLanguage": "Windows n'a pas de langage pour lire le texte, les captures sont donc conservées sans leur texte et ne peuvent pas faire l'objet de recherches.",
+ "CaptureHistoryLanguages": "Ouvrir les paramètres de langue",
+ "CaptureHistoryExcluded": "Non ajouté à l'historique des captures d'écran : une application exclue était sur la photo.",
+ "CaptureHistoryRow": "Capture d'écran, {0}"
 }
