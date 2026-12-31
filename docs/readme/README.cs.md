@@ -18,7 +18,7 @@ Dockhaven nahrazuje hlavní panel Windows leštěným dokem ve stylu macOS a vkl
 - Může nahradit hlavní panel Windows. Nástroj pro obnovu vrátí hlavní panel systému Windows zpět, pokud se něco pokazí.
 - Widgety: přehrávač médií se synchronizovanými texty, počasí, hodiny, baterie, CPU a RAM, hlasitost, kalendář, úkoly, poznámky, historie schránky s OCR, časovače a časy modliteb.
 - Spouštěč Start s vyhledáváním aplikací a rychlým vyhledáváním aplikací, souborů, výpočtů a nastavení systému Windows.
-- Přepínač Alt+Tab ve čtyřech stylech: Flip 3D, Cover Flow, Carousel a Grid.
+- Přepínač Alt+Tab v šesti stylech: Flip 3D, Cover Flow, Carousel, Fan, Stack a Grid.
 - Názvy pro čtečky obrazovky, jako je Předčítání, a přístup z klávesnice k doku.
 - 40 jazyků vybraných v Nastavení.
 - Upozornění na aktualizace pro nová vydání s volitelnou automatickou instalací.
@@ -39,6 +39,12 @@ Dockhaven nahrazuje hlavní panel Windows leštěným dokem ve stylu macOS a vkl
 - Státní svátky v obou kalendářích. Ve výchozím nastavení vypnuto.
 - Stav baterie na kartě baterie.
 - Počasí ve stupních Celsia nebo Fahrenheita.
+- Aktualizace aplikací a odinstalační program se zbytkovým vyčištěním.
+- Monitor systému, spouštěcí aplikace, úložiště a lékař připojení.
+- Čas strávený na zařízení pro každou aplikaci s volitelnými limity.
+- Historie snímků obrazovky a změna velikosti nebo převod obrázků a videí.
+- Automatizace, nastavení se synchronizují prostřednictvím složky a ovládacího panelu widgetů.
+- Odstraněny: horké rohy, zásuvné moduly, server MCP, režim kompaktního doku, ikony moderních aplikací a starší instalační program.
 
 ## Instalovat
 

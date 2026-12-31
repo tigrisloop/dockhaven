@@ -18,7 +18,7 @@ Dockhaven thay thế thanh tác vụ Windows bằng một dock kiểu macOS bón
 - Có thể thay thế thanh tác vụ Windows. Công cụ Khôi phục sẽ đưa thanh tác vụ Windows trở lại nếu có sự cố.
 - Widget: trình phát đa phương tiện với lời bài hát được đồng bộ hóa, thời tiết, đồng hồ, pin, CPU và RAM, âm lượng, lịch, việc cần làm, ghi chú, lịch sử clipboard với OCR, bộ hẹn giờ và thời gian cầu nguyện.
 - Trình khởi chạy Bắt đầu với tìm kiếm ứng dụng và Tìm kiếm nhanh cho ứng dụng, tệp, phép tính và cài đặt Windows.
-- Bộ chuyển đổi Alt+Tab theo bốn kiểu: Flip 3D, Cover Flow, Carousel và Grid.
+- Bộ chuyển đổi Alt+Tab theo sáu kiểu: Flip 3D, Cover Flow, Carousel, Fan, Stack và Grid.
 - Tên cho trình đọc màn hình như Trình tường thuật và quyền truy cập bàn phím vào dock.
 - 40 ngôn ngữ, được chọn trong Cài đặt.
 - Thông báo cập nhật cho các bản phát hành mới, với cài đặt tự động tùy chọn.
@@ -39,8 +39,14 @@ Dockhaven thay thế thanh tác vụ Windows bằng một dock kiểu macOS bón
 - Ngày nghỉ lễ trên cả hai lịch. Tắt theo mặc định.
 - Tình trạng pin trong thẻ pin.
 - Thời tiết ở độ C hoặc độ F.
+- Cập nhật ứng dụng và trình gỡ cài đặt với phần dọn dẹp còn sót lại.
+- Giám sát hệ thống, ứng dụng khởi động, bộ lưu trữ và bác sĩ kết nối.
+- Thời gian sàng lọc cho từng ứng dụng, với các giới hạn tùy chọn.
+- Lịch sử ảnh chụp màn hình và thay đổi kích thước hoặc chuyển đổi hình ảnh và video.
+- Tự động hóa, đồng bộ cài đặt thông qua một thư mục và bảng điều khiển tiện ích.
+- Đã xóa: các góc nóng, plugin, máy chủ MCP, chế độ dock chỉ dành cho thiết bị thu gọn, các biểu tượng ứng dụng hiện đại và trình cài đặt cũ hơn.
 
-## Cài đặt
+## cài đặt
 
 Tải xuống `tigrisloop.Dockhaven-win-Setup.exe` từ [Trang phát hành](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack cài đặt Dockhaven cho tài khoản Windows của bạn. Thiết lập thêm các phím tắt menu Bắt đầu cho Dockhaven và Dockhaven Recovery. Lần khởi chạy đầu tiên của bạn cung cấp các lựa chọn khởi động và thanh tác vụ.
 

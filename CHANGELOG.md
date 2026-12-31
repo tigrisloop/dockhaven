@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.1 (2026-12-31)
 
 ### Added
 - Weather temperatures can be shown in Celsius or Fahrenheit (Settings, Widgets). Automatic follows the Windows region.
@@ -51,7 +51,6 @@
 - What's new after an update and a short tour for new users, both skippable and reopened from About or Settings.
 
 ### Changed
-- The rounded screen corners are drawn by a small native part written in Rust, in place of four full windows per display.
 - Quick Search looks in all its sources at once and never holds up typing; a key pressed early waits for the results. A script or a file on a network in the results opens its folder instead of running. On small screens the list scrolls.
 - One keyboard hook and one mouse hook for the whole app. The hooks for the Windows key and the volume keys are gone while their features are off.
 - Turkish: about 165 texts that still showed English or read oddly are translated properly, and two Arabic ones are corrected. Desktop widgets show more texts in the other languages.
@@ -59,7 +58,6 @@
 - Release builds can be code signed once a certificate is set up (releases are still unsigned). Dockhaven Recovery now shows its name and version in its file properties.
 - Screen readers and keyboard: Tab follows the shown order in shortcut rows, Mars and the file preview, and the dock's alert dot and Quick Search's views are read out.
 - File icons and thumbnails are loaded by a separate small helper written in Rust, so a crashing add-on from another program can no longer take the dock down with it.
-- The optional file-name search index is now held in Rust and takes about 40% less memory for the same names.
 
 ### Fixed
 - Background work inside Dockhaven now really runs in Windows' efficiency mode. The live dock glass and the app list stay at normal speed.
@@ -71,7 +69,6 @@
 - A voice memo is saved before Dockhaven closes or Windows signs out, and no update restarts Dockhaven while recording.
 - Clipboard history no longer misses copies made while the dock or top bar is hidden.
 - Phone link no longer cuts off a long transfer.
-- MCP no longer writes the same error to the log every two seconds when four clients are connected.
 - Every end of the dock is now written to app.log with its reason, and a run that was cut off is reported at the next start. An installer that closes the dock can start it again, and a cancelled shutdown or sign-out no longer closes it. Notes keep what was typed in the last moment before the dock closes.
 - Restoring a backup no longer erases what the backup leaves out (notes, to-dos, sticky notes, recent apps, calendar link, recordings folder, MCP and Ask AI settings), and takes no network path from it. A settings file that cannot be read is no longer replaced without a copy. Backups now also hold hidden apps, app categories and the wallpaper library.
 - Tray icons of apps that ask where their icon is before they react to a click (such as apps made with Tauri) no longer ignore the click. Switching the taskbar replacement off and on again can no longer end the dock.
@@ -81,6 +78,7 @@
 - A backup with a value Dockhaven cannot read is refused as a whole. It could leave the dock with default settings before.
 - Online calendars: changing the address removes the old events at once, a cancelled date is also recognised when the calendar leaves out its start time, and very large answers are refused.
 - The dock is centred again after you move it from a side edge of the screen. It stayed a little to one side.
+- About no longer says "Not installed" for a copy that the current setup installed.
 
 ### Removed
 - The compact-only dock mode and its small Settings window; the full dock always runs on the main display, and other displays keep their compact docks. Someone who ran compact only finds those pins on the full dock (after any it already had), on the same screen edge, and a running dock effect moves to Settings. Closing the dock (Alt+F4) now brings it back.
@@ -89,7 +87,6 @@
 - Plugins: the settings row, their Quick Search entries and the plugin guide. Saved workspaces stay. Plugin files you added are left where they are.
 - The Dockhaven MCP server and its settings row. An AI app still set to run `Dockhaven.exe --mcp` gets nothing: it exits at once.
 - The older setup (`Dockhaven-Setup-<version>.exe`) and the in-app move from it. Dockhaven 1.1.x is no longer offered an update: run the new setup, then uninstall the old entry in Installed apps.
-- About no longer says "Not installed" for a copy that the current setup installed.
 - Parts of .NET that only serve a debugger or a crash dump: the installed folder is a few MB smaller.
 
 ## 1.2.0 (2026-12-17)

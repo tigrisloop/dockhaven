@@ -18,7 +18,7 @@ Dockhaven, Windows görev çubuğunu gösterişli, macOS tarzı bir dock ile de�
 - Windows görev çubuğunu değiştirebilir. Kurtarma aracı, bir şeyler ters giderse Windows görev çubuğunu geri koyar.
 - Widget'lar: senkronize şarkı sözleri, hava durumu, saatler, pil, CPU ve RAM, ses seviyesi, takvim, yapılacaklar, notlar, OCR ile pano geçmişi, zamanlayıcılar ve namaz vakitleri içeren medya oynatıcı.
 - Uygulama arama ve uygulamalar, dosyalar, hesaplamalar ve Windows ayarları için Hızlı Arama özelliğine sahip bir Başlangıç başlatıcısı.
-- Dört stilde Alt+Tab değiştirici: Flip 3D, Cover Flow, Carousel ve Grid.
+- Altı stilde Alt+Tab değiştirici: Flip 3D, Cover Flow, Carousel, Fan, Stack ve Grid.
 - Ekran Okuyucusu gibi ekran okuyucuların adları ve dock'a klavye erişimi.
 - Ayarlar'da seçilen 40 dil.
 - İsteğe bağlı otomatik yüklemeyle yeni sürümler için bildirimleri güncelleyin.
@@ -39,8 +39,14 @@ Dockhaven, Windows görev çubuğunu gösterişli, macOS tarzı bir dock ile de�
 - Her iki takvimde de resmi tatiller. Varsayılan olarak kapalıdır.
 - Pil kartındaki pil sağlığı.
 - Hava Celsius veya Fahrenheit cinsinden.
+- Uygulama güncellemeleri ve artık temizleme özelliğine sahip bir kaldırıcı.
+- Sistem monitörü, başlangıç ​​uygulamaları, depolama ve bağlantı doktoru.
+- İsteğe bağlı sınırlamalarla her uygulama için ekran süresi.
+- Ekran görüntüsü geçmişi ve resimleri ve videoları yeniden boyutlandırın veya dönüştürün.
+- Otomasyonlar, ayarlar bir klasör ve bir widget kontrol paneli aracılığıyla senkronize edilir.
+- Kaldırıldı: sıcak köşeler, eklentiler, MCP sunucusu, yalnızca kompakt dock modu, modern uygulama simgeleri ve eski yükleyici.
 
-## Düzenlemek
+## Yükle
 
 `tigrisloop.Dockhaven-win-Setup.exe`'i [Sürümler sayfasından](https://github.com/tigrisloop/dockhaven/releases/latest) indirin. Velopack, Windows hesabınız için Dockhaven yükler. Kurulum, Dockhaven ve Dockhaven Kurtarma için Başlat menüsü kısayollarını ekler. İlk başlatmanız, başlangıç ​​ve görev çubuğu seçenekleri sunar.
 

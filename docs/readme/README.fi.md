@@ -18,7 +18,7 @@ Dockhaven korvaa Windowsin tehtäväpalkin kiillotetulla, macOS-tyylisellä tela
 - Voi korvata Windowsin tehtäväpalkin. Palautustyökalu palauttaa Windowsin tehtäväpalkin, jos jokin menee pieleen.
 - Widgetit: mediasoitin synkronoiduilla sanoilla, sää, kellot, akku, prosessori ja RAM, äänenvoimakkuus, kalenteri, tehtävät, muistiinpanot, leikepöydän historia tekstintunnistusella, ajastimet ja rukousajat.
 - Käynnistysohjelma, jossa on sovellushaku ja pikahaku sovelluksille, tiedostoille, laskutoimituksille ja Windows-asetuksille.
-- Alt+Tab-kytkin neljässä tyylissä: Flip 3D, Cover Flow, Carousel ja Grid.
+- Alt+Tab-kytkin kuudella tyylillä: Flip 3D, Cover Flow, Carousel, Fan, Pino ja Grid.
 - Nimet näytönlukuohjelmille, kuten Narrator, ja näppäimistön käyttö telakkaan.
 - 40 kieltä, valittu asetuksista.
 - Päivitä uusien julkaisujen ilmoitukset valinnaisella automaattisella asennuksella.
@@ -39,6 +39,12 @@ Dockhaven korvaa Windowsin tehtäväpalkin kiillotetulla, macOS-tyylisellä tela
 - Yleisiä vapaapäiviä molemmissa kalentereissa. Oletuksena pois päältä.
 - Akun kunto akkukortissa.
 - Sää Celsius tai Fahrenheit.
+- Sovelluspäivitykset ja asennuksen poisto-ohjelma, jossa on jäljellä oleva puhdistus.
+- Järjestelmän valvonta, käynnistyssovellukset, tallennustila ja yhteyslääkäri.
+- Jokaisen sovelluksen käyttöaika valinnaisilla rajoituksilla.
+- Kuvakaappaushistoria ja kuvien ja videoiden koon muuttaminen tai muuntaminen.
+- Automaatiot, asetukset synkronoidaan kansion ja widget-hallintapaneelin kautta.
+- Poistettu: kuumat kulmat, laajennukset, MCP-palvelin, vain kompakti telakointitila, modernit sovelluskuvakkeet ja vanhempi asennusohjelma.
 
 ## Asenna
 

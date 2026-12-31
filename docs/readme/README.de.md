@@ -18,7 +18,7 @@ Dockhaven ersetzt die Windows-Taskleiste durch ein elegantes Dock im macOS-Stil 
 - Kann die Windows-Taskleiste ersetzen. Ein Wiederherstellungstool stellt die Windows-Taskleiste wieder her, wenn etwas schief geht.
 - Widgets: Mediaplayer mit synchronisierten Liedtexten, Wetter, Uhren, Akku, CPU und RAM, Lautstärke, Kalender, Aufgaben, Notizen, Zwischenablageverlauf mit OCR, Timer und Gebetszeiten.
 - Ein Start-Launcher mit App-Suche und Schnellsuche für Apps, Dateien, Berechnungen und Windows-Einstellungen.
-- Alt+Tab-Umschalter in vier Stilen: Flip 3D, Cover Flow, Karussell und Raster.
+- Alt+Tab-Umschalter in sechs Stilen: Flip 3D, Cover Flow, Karussell, Fächer, Stapel und Raster.
 - Namen für Bildschirmleseprogramme wie Narrator und Tastaturzugriff auf das Dock.
 - 40 Sprachen, ausgewählt in den Einstellungen.
 - Update-Benachrichtigungen für neue Versionen, mit optionaler automatischer Installation.
@@ -39,6 +39,12 @@ Dockhaven ersetzt die Windows-Taskleiste durch ein elegantes Dock im macOS-Stil 
 - Feiertage in beiden Kalendern. Standardmäßig deaktiviert.
 - Batteriezustand in der Batteriekarte.
 - Wetter in Celsius oder Fahrenheit.
+- App-Updates und ein Deinstallationsprogramm mit Restbereinigung.
+- Systemmonitor, Start-Apps, Speicher und ein Verbindungsdoktor.
+- Bildschirmzeit für jede App, mit optionalen Limits.
+- Screenshot-Verlauf und Größenänderung oder Konvertierung von Bildern und Videos.
+- Automatisierungen und Einstellungen werden über einen Ordner und ein Widget-Dashboard synchronisiert.
+- Entfernt: Hot Corners, Plugins, der MCP-Server, der Nur-Kompakt-Dock-Modus, moderne App-Symbole und das ältere Installationsprogramm.
 
 ## Installieren
 

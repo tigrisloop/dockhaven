@@ -18,7 +18,7 @@ Dockhaven vervangt de Windows-taakbalk door een gepolijst dock in macOS-stijl en
 - Kan de Windows-taakbalk vervangen. Een hersteltool zet de Windows-taakbalk terug als er iets misgaat.
 - Widgets: mediaspeler met gesynchroniseerde songteksten, weer, klokken, batterij, CPU en RAM, volume, kalender, takenlijst, notities, klembordgeschiedenis met OCR, timers en gebedstijden.
 - Een Start-launcher met app-zoeken en snel zoeken naar apps, bestanden, berekeningen en Windows-instellingen.
-- Alt+Tab-schakelaar in vier stijlen: Flip 3D, Cover Flow, Carousel en Grid.
+- Alt+Tab-schakelaar in zes stijlen: Flip 3D, Cover Flow, Carrousel, Fan, Stack en Grid.
 - Namen voor schermlezers zoals Verteller en toetsenbordtoegang tot het dock.
 - 40 talen, gekozen in Instellingen.
 - Updatemeldingen voor nieuwe releases, met een optionele automatische installatie.
@@ -39,6 +39,12 @@ Dockhaven vervangt de Windows-taakbalk door een gepolijst dock in macOS-stijl en
 - Feestdagen op beide kalenders. Standaard uitgeschakeld.
 - Batterijstatus op de batterijkaart.
 - Weer in Celsius of Fahrenheit.
+- App-updates en een verwijderprogramma met het opruimen van overgebleven restjes.
+- Systeemmonitor, opstart-apps, opslag en een verbindingsdokter.
+- Schermtijd voor elke app, met optionele limieten.
+- Schermopnamegeschiedenis en het formaat van afbeeldingen en video's wijzigen of converteren.
+- Automatiseringen en instellingen worden gesynchroniseerd via een map en een widgetdashboard.
+- Verwijderd: hot corners, plug-ins, de MCP-server, de dock-modus die alleen compact is, moderne app-pictogrammen en het oudere installatieprogramma.
 
 ## Installeren
 

@@ -18,7 +18,7 @@ Dockhaven pakeičia „Windows“ užduočių juostą nugludintu, „MacOS“ st
 - Gali pakeisti Windows užduočių juostą. Atkūrimo įrankis grąžina „Windows“ užduočių juostą, jei kas nors negerai.
 - Valdikliai: daugialypės terpės grotuvas su sinchronizuotais dainų tekstais, oras, laikrodžiai, baterija, centrinis procesorius ir RAM, garsumas, kalendorius, darbai, užrašai, iškarpinės istorija su OCR, laikmačiai ir maldos laikai.
 - Paleidimo priemonė su programų paieška ir greita programų, failų, skaičiavimų ir „Windows“ nustatymų paieška.
-- Keturių stilių Alt+Tab perjungiklis: apversti 3D, viršelio srautas, karuselė ir tinklelis.
+- Šešių stilių „Alt+Tab“ perjungiklis: „Flip 3D“, „Cover Flow“, „Carousel“, „Fen“, „Stack“ ir „Grid“.
 - Ekrano skaitytuvų, tokių kaip Diktorius, ir klaviatūros prieigos prie doko pavadinimai.
 - 40 kalbų, pasirinktų nustatymuose.
 - Atnaujinkite pranešimus apie naujus leidimus su pasirenkamu automatiniu diegimu.
@@ -39,6 +39,12 @@ Dockhaven pakeičia „Windows“ užduočių juostą nugludintu, „MacOS“ st
 - Valstybinės šventės abiejuose kalendoriuose. Išjungta pagal numatytuosius nustatymus.
 - Baterijos būklė akumuliatoriaus kortelėje.
 - Oras Celsijaus arba Farenheito laipsniais.
+- Programų naujinimai ir pašalinimo programa su likusiu valymu.
+- Sistemos monitorius, paleisties programos, saugykla ir ryšio gydytojas.
+- Kiekvienos programos ekrano laikas su pasirenkamais apribojimais.
+- Ekrano kopijų istorija ir paveikslėlių bei vaizdo įrašų dydžio keitimas arba konvertavimas.
+- Automatika, nustatymai sinchronizuojami per aplanką ir valdiklių prietaisų skydelį.
+- Pašalinti: karštieji kampai, papildiniai, MCP serveris, tik kompaktiškas doko režimas, modernių programų piktogramos ir senesnė diegimo programa.
 
 ## Įdiegti
 

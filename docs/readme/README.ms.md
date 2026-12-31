@@ -18,7 +18,7 @@ Dockhaven menggantikan bar tugas Windows dengan dok gaya macOS yang digilap dan 
 - Boleh menggantikan bar tugas Windows. Alat Pemulihan meletakkan bar tugas Windows kembali jika ada masalah.
 - Widget: pemain media dengan lirik disegerakkan, cuaca, jam, bateri, CPU dan RAM, kelantangan, kalendar, tugasan, nota, sejarah papan keratan dengan OCR, pemasa dan waktu solat.
 - Pelancar Mula dengan carian apl dan Carian Pantas untuk apl, fail, pengiraan dan tetapan Windows.
-- Penukar Alt+Tab dalam empat gaya: Flip 3D, Cover Flow, Carousel dan Grid.
+- Penukar Alt+Tab dalam enam gaya: Flip 3D, Cover Flow, Carousel, Fan, Stack dan Grid.
 - Nama untuk pembaca skrin seperti Narator dan akses papan kekunci kepada dok.
 - 40 bahasa, dipilih dalam Tetapan.
 - Kemas kini pemberitahuan untuk keluaran baharu, dengan pemasangan automatik pilihan.
@@ -39,6 +39,12 @@ Dockhaven menggantikan bar tugas Windows dengan dok gaya macOS yang digilap dan 
 - Cuti umum pada kedua-dua kalendar. Mati secara lalai.
 - Kesihatan bateri dalam kad bateri.
 - Cuaca dalam Celsius atau Fahrenheit.
+- Kemas kini apl dan penyahpasang dengan sisa pembersihan.
+- Pemantau sistem, aplikasi permulaan, storan dan doktor sambungan.
+- Masa skrin untuk setiap apl, dengan had pilihan.
+- Sejarah tangkapan skrin, dan ubah saiz atau tukar gambar dan video.
+- Automasi, tetapan disegerakkan melalui folder dan papan pemuka widget.
+- Dialih keluar: sudut panas, pemalam, pelayan MCP, mod dok padat sahaja, ikon apl moden dan pemasang yang lebih lama.
 
 ## Pasang
 

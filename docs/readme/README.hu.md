@@ -18,7 +18,7 @@ Dockhaven lecseréli a Windows tálcáját egy csiszolt, macOS-stílusú dokkol�
 - Lecserélheti a Windows tálcáját. A helyreállítási eszköz visszahelyezi a Windows tálcát, ha bármi baj van.
 - Widgetek: médialejátszó szinkronizált dalszövegekkel, időjárás, órák, akkumulátor, CPU és RAM, hangerő, naptár, teendők, jegyzetek, vágólapelőzmények OCR-rel, időzítők és imaidőpontok.
 - Indítóindító alkalmazáskeresővel és Gyorskereséssel az alkalmazásokhoz, fájlokhoz, számításokhoz és Windows-beállításokhoz.
-- Alt+Tab váltó négy stílusban: Flip 3D, Cover Flow, Carousel és Grid.
+- Alt+Tab váltó hat stílusban: Flip 3D, Cover Flow, Carousel, Fan, Stack és Grid.
 - Képernyőolvasók, például a Narrátor nevei és a dokkolóhoz való billentyűzet hozzáférés.
 - 40 nyelv, a Beállításokban kiválasztva.
 - Frissítési értesítések az új kiadásokhoz, opcionális automatikus telepítéssel.
@@ -39,6 +39,12 @@ Dockhaven lecseréli a Windows tálcáját egy csiszolt, macOS-stílusú dokkol�
 - Munkaszüneti napok mindkét naptárban. Alapértelmezés szerint ki.
 - Az akkumulátor állapota az akkumulátorkártyában.
 - Időjárás Celsius vagy Fahrenheit fokban.
+- Alkalmazásfrissítések és eltávolító a maradék tisztítással.
+- Rendszerfigyelő, indítási alkalmazások, tárhely és kapcsolatkezelő.
+- Képernyőidő az egyes alkalmazásokhoz, opcionális korlátokkal.
+- Képernyőkép-előzmények, valamint a képek és videók átméretezése vagy konvertálása.
+- Automatizálás, beállítások szinkronizálása mappán és widget-irányítópulton keresztül.
+- Eltávolítva: forró sarkok, beépülő modulok, az MCP-kiszolgáló, a csak kompakt dokkoló mód, modern alkalmazásikonok és a régebbi telepítő.
 
 ## Telepítés
 

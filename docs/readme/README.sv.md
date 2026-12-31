@@ -18,7 +18,7 @@ Dockhaven ersätter Windows aktivitetsfält med en polerad docka i macOS-stil oc
 - Kan ersätta Windows aktivitetsfält. Ett återställningsverktyg sätter tillbaka Windows aktivitetsfält om något går fel.
 - Widgets: mediaspelare med synkroniserade texter, väder, klockor, batteri, CPU och RAM, volym, kalender, att göra, anteckningar, urklippshistorik med OCR, timers och bönetider.
 - En startstartare med appsökning och snabbsökning efter appar, filer, beräkningar och Windows-inställningar.
-- Alt+Tab-växlare i fyra stilar: Flip 3D, Cover Flow, Carousel och Grid.
+- Alt+Tab-växlare i sex stilar: Flip 3D, Cover Flow, Carousel, Fan, Stack och Grid.
 - Namn på skärmläsare som Skärmläsare och tangentbordsåtkomst till dockan.
 - 40 språk, väljs i Inställningar.
 - Uppdatera aviseringar för nya versioner, med en valfri automatisk installation.
@@ -39,6 +39,12 @@ Dockhaven ersätter Windows aktivitetsfält med en polerad docka i macOS-stil oc
 - Helgdagar i båda kalendrarna. Av som standard.
 - Batterihälsa i batterikortet.
 - Vädret i Celsius eller Fahrenheit.
+- Appuppdateringar och ett avinstallationsprogram med överbliven rensning.
+- Systemmonitor, startappar, lagring och en anslutningsläkare.
+- Skärmtid för varje app, med valfria gränser.
+- Skärmdumphistorik och ändra storlek på eller konvertera bilder och videor.
+- Automatiseringar, inställningar synkroniseras genom en mapp och en widgetpanel.
+- Borttaget: heta hörn, plugins, MCP-servern, dockningsläget för endast kompakt, moderna appikoner och det äldre installationsprogrammet.
 
 ## Installera
 

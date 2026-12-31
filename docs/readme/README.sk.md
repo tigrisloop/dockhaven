@@ -18,7 +18,7 @@ Dockhaven nahrádza panel úloh systému Windows lešteným dokom v štýle macO
 - Môže nahradiť panel úloh systému Windows. Nástroj na obnovenie vráti panel úloh systému Windows späť, ak sa niečo pokazí.
 - Widgety: prehrávač médií so synchronizovanými textami, počasie, hodiny, batéria, CPU a RAM, hlasitosť, kalendár, úlohy, poznámky, história schránky s OCR, časovače a časy modlitieb.
 - Spúšťač Štart s vyhľadávaním aplikácií a rýchlym vyhľadávaním aplikácií, súborov, výpočtov a nastavení systému Windows.
-- Prepínač Alt+Tab v štyroch štýloch: Flip 3D, Cover Flow, Carousel a Grid.
+- Prepínač Alt+Tab v šiestich štýloch: Flip 3D, Cover Flow, Carousel, Fan, Stack a Grid.
 - Názvy pre čítačky obrazovky, ako je Moderátor, a prístup klávesnice k doku.
 - 40 jazykov vybratých v Nastaveniach.
 - Aktualizácia upozornení na nové vydania s voliteľnou automatickou inštaláciou.
@@ -39,6 +39,12 @@ Dockhaven nahrádza panel úloh systému Windows lešteným dokom v štýle macO
 - Štátne sviatky v oboch kalendároch. Predvolene vypnuté.
 - Stav batérie na karte batérie.
 - Počasie v stupňoch Celzia alebo Fahrenheita.
+- Aktualizácie aplikácií a odinštalačný program so zvyšným čistením.
+- Monitor systému, spúšťacie aplikácie, úložisko a doktor pripojenia.
+- Čas používania pre každú aplikáciu s voliteľnými limitmi.
+- História snímok obrazovky a zmena veľkosti alebo konverzia obrázkov a videí.
+- Automatizácia, nastavenia sa synchronizujú cez priečinok a ovládací panel miniaplikácií.
+- Odstránené: horúce rohy, doplnky, server MCP, režim kompaktného doku, ikony moderných aplikácií a starší inštalátor.
 
 ## Inštalovať
 

@@ -18,7 +18,7 @@ Dockhaven erstatter Windows-proceslinjen med en poleret dock i macOS-stil og sæ
 - Kan erstatte Windows-proceslinjen. Et gendannelsesværktøj sætter Windows-proceslinjen tilbage, hvis noget går galt.
 - Widgets: medieafspiller med synkroniserede tekster, vejr, ure, batteri, CPU og RAM, volumen, kalender, gøremål, noter, klippebordshistorik med OCR, timere og bedetider.
 - En startstarter med appsøgning og hurtig søgning efter apps, filer, beregninger og Windows-indstillinger.
-- Alt+Tab-skifter i fire stilarter: Flip 3D, Cover Flow, Carousel og Grid.
+- Alt+Tab-skifter i seks stilarter: Flip 3D, Cover Flow, Carousel, Fan, Stack og Grid.
 - Navne på skærmlæsere såsom Oplæser og tastaturadgang til docken.
 - 40 sprog, valgt i Indstillinger.
 - Opdater meddelelser for nye udgivelser med en valgfri automatisk installation.
@@ -39,6 +39,12 @@ Dockhaven erstatter Windows-proceslinjen med en poleret dock i macOS-stil og sæ
 - Helligdage i begge kalendere. Fra som standard.
 - Batteritilstand i batterikortet.
 - Vejret i Celsius eller Fahrenheit.
+- Appopdateringer og et afinstallationsprogram med resterende oprydning.
+- Systemmonitor, opstartsapps, lager og en forbindelseslæge.
+- Skærmtid for hver app med valgfrie begrænsninger.
+- Skærmbilledehistorik, og tilpas størrelse eller konverter billeder og videoer.
+- Automatiseringer, indstillinger synkroniseres gennem en mappe og et widget-dashboard.
+- Fjernet: varme hjørner, plugins, MCP-serveren, den kompakte dock-tilstand, moderne app-ikoner og det ældre installationsprogram.
 
 ## Installer
 

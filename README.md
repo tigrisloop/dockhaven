@@ -33,6 +33,17 @@ Overview · MP4 · 8 MB · [Watch the full tour (3:04)](docs/media/dockhaven-tou
 
 **Read this page in your language** (short, machine-translated versions; corrections are welcome): [Türkçe](docs/readme/README.tr.md) · [العربية](docs/readme/README.ar.md) · [Español](docs/readme/README.es.md) · [Français](docs/readme/README.fr.md) · [Deutsch](docs/readme/README.de.md) · [Русский](docs/readme/README.ru.md) · [فارسی](docs/readme/README.fa.md) · [اردو](docs/readme/README.ur.md) · [हिन्दी](docs/readme/README.hi.md) · [Bahasa Indonesia](docs/readme/README.id.md) · [中文](docs/readme/README.zh.md) · [Português](docs/readme/README.pt.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md) · [繁體中文](docs/readme/README.zh-TW.md) · [Italiano](docs/readme/README.it.md) · [Nederlands](docs/readme/README.nl.md) · [Polski](docs/readme/README.pl.md) · [Українська](docs/readme/README.uk.md) · [Tiếng Việt](docs/readme/README.vi.md) · [ไทย](docs/readme/README.th.md) · [עברית](docs/readme/README.he.md) · [Bahasa Melayu](docs/readme/README.ms.md) · [বাংলা](docs/readme/README.bn.md) · [தமிழ்](docs/readme/README.ta.md) · [Svenska](docs/readme/README.sv.md) · [Dansk](docs/readme/README.da.md) · [Norsk bokmål](docs/readme/README.nb.md) · [Suomi](docs/readme/README.fi.md) · [Čeština](docs/readme/README.cs.md) · [Slovenčina](docs/readme/README.sk.md) · [Română](docs/readme/README.ro.md) · [Magyar](docs/readme/README.hu.md) · [Ελληνικά](docs/readme/README.el.md) · [Български](docs/readme/README.bg.md) · [Hrvatski](docs/readme/README.hr.md) · [Srpski](docs/readme/README.sr-Latn.md) · [Slovenščina](docs/readme/README.sl.md) · [Lietuvių](docs/readme/README.lt.md)
 
+## What's new in 1.2.1
+
+- **Care for your PC:** app updates, an uninstaller, startup apps, a system monitor, a connection doctor and screen time.
+- **Do more on its own:** automations, settings sync through a folder, a widget dashboard and screenshot history.
+- **Window tools:** tiling, window commands, picture in picture and screen capture with an editor.
+- **Find anything:** Quick Search finds files and menu commands and does sums, units and currencies.
+- **Sturdier:** file icons and previews load in a separate small helper, so another program's broken add-on no longer takes the dock down.
+- **Removed:** hot corners, plugins, the MCP server, the compact-only dock mode, modern app icons and the older `Dockhaven-Setup` installer.
+
+Everything is listed [below](#new-in-121) and in the [changelog](CHANGELOG.md#121-2026-12-31).
+
 ## Why Dockhaven
 
 Pin your favorite apps, switch windows and check your next appointment without leaving your desktop. Dockhaven can replace the Windows taskbar or run alongside it. The installer includes the .NET runtime.
@@ -175,11 +186,18 @@ Buttons, boxes, widget tiles and app icons have names for screen readers such as
 - **Automations**: when a time, app, display, Wi-Fi network, battery level, USB device, focus session or prayer time comes, switch the profile, theme, workspace, volume or keep-awake, or open an allowed shortcut. Rules from a backup arrive off.
 - **Settings sync** through a folder you pick, such as OneDrive. When both sides changed it asks which to keep; notes, keys and private paths stay on each PC.
 
-For the 1.2.0 changes, see the [changelog](CHANGELOG.md#120-2026-12-17).
+For everything that changed, including fixes, see the [changelog](CHANGELOG.md#121-2026-12-31).
 
 ### Size and resource use
 
-The unsigned installer measured 96.0 MiB. On the test PC, the default profile started in 1.42 s and used 31.7 MiB working set, 0.02% CPU and 0.03% GPU in the idle release-gate sample. See the [test report](docs/test-report-1.2.0.md#passing-release-gate) for the test conditions. <!-- numbers: 1.2.1 to be measured -->
+The unsigned installer measured 94.8 MiB. Idle, on one Windows 11 PC:
+
+| Settings | Start | Working set | Private memory | CPU | GPU |
+|---|---|---|---|---|---|
+| Default | 1.72 s | 35 MiB | 204 MiB | 0.02% | 0% |
+| Every feature on | 1.63 s | 59 MiB | 261 MiB | 0.04% | 0% |
+
+Private memory moves by tens of MiB between runs. See the [test report](docs/test-report-1.2.1.md) for the test conditions.
 
 ### Clock styles
 Settings, then the clock options, pick a look and watch the preview: **Flip clock**, **Glass analog**, **Neon** (dimmer at night), **Arabic digits** (Naskh or Kufi font, Arabic-Indic numerals), **Progress ring** (fills with the minutes), **Big hour, small minutes** and **Retro LCD**. Every look has a color, a size, a font and a shadow switch, and follows the 12/24-hour and seconds settings. Animations follow Windows' animation setting and a timer runs once a second only while seconds are shown. Narrator reads the time.

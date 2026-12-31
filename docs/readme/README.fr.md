@@ -18,7 +18,7 @@ Dockhaven remplace la barre des tâches Windows par un dock raffiné de style ma
 - Peut remplacer la barre des tâches Windows. Un outil de récupération rétablit la barre des tâches Windows en cas de problème.
 - Widgets : lecteur multimédia avec paroles synchronisées, météo, horloges, batterie, CPU et RAM, volume, calendrier, tâches, notes, historique du presse-papiers avec OCR, minuteries et heures de prière.
 - Un lanceur de démarrage avec recherche d'applications et recherche rapide d'applications, de fichiers, de calculs et de paramètres Windows.
-- Sélecteur Alt+Tab dans quatre styles : Flip 3D, Cover Flow, Carousel et Grid.
+- Sélecteur Alt+Tab dans six styles : Flip 3D, Cover Flow, Carousel, Fan, Stack et Grid.
 - Noms des lecteurs d'écran tels que Narrateur et accès clavier au dock.
 - 40 langues, choisies dans Paramètres.
 - Notifications de mise à jour pour les nouvelles versions, avec une installation automatique facultative.
@@ -39,6 +39,12 @@ Dockhaven remplace la barre des tâches Windows par un dock raffiné de style ma
 - Jours fériés sur les deux calendriers. Désactivé par défaut.
 - État de la batterie dans la carte batterie.
 - Météo en Celsius ou Fahrenheit.
+- Mises à jour des applications et programme de désinstallation avec nettoyage restant.
+- Moniteur système, applications de démarrage, stockage et médecin de connexion.
+- Temps d'écran pour chaque application, avec limites facultatives.
+- Historique des captures d'écran et redimensionner ou convertir des images et des vidéos.
+- Automatisations, synchronisation des paramètres via un dossier et un tableau de bord de widgets.
+- Supprimés : les coins chauds, les plugins, le serveur MCP, le mode dock compact uniquement, les icônes d'applications modernes et l'ancien programme d'installation.
 
 ## Installer
 

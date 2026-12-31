@@ -18,7 +18,7 @@ Dockhaven nadomešča opravilno vrstico sistema Windows z dovršeno postajo v sl
 - Lahko nadomesti opravilno vrstico Windows. Orodje za obnovitev vrne opravilno vrstico sistema Windows, če gre kaj narobe.
 - Pripomočki: predstavnostni predvajalnik s sinhroniziranimi besedili, vreme, ure, baterija, CPE in RAM, glasnost, koledar, opravila, opombe, zgodovina odložišča z OCR, časovniki in časi molitve.
 - Zaganjalnik Start z iskanjem aplikacij in hitrim iskanjem aplikacij, datotek, izračunov in nastavitev sistema Windows.
-- Preklopnik Alt+Tab v štirih slogih: Flip 3D, Cover Flow, Carousel in Grid.
+- Preklopnik Alt+Tab v šestih slogih: Flip 3D, Cover Flow, Carousel, Fan, Stack in Grid.
 - Imena za bralnike zaslona, kot je Pripovedovalec, in dostop s tipkovnico do doka.
 - 40 jezikov, izbranih v nastavitvah.
 - Posodobite obvestila za nove izdaje z izbirno samodejno namestitvijo.
@@ -39,6 +39,12 @@ Dockhaven nadomešča opravilno vrstico sistema Windows z dovršeno postajo v sl
 - Državni prazniki na obeh koledarjih. Privzeto izklopljeno.
 - Stanje baterije v baterijski kartici.
 - Vreme v stopinjah Celzija ali Fahrenheita.
+- Posodobitve aplikacij in odstranjevalec s čiščenjem ostankov.
+- Nadzornik sistema, zagonske aplikacije, shramba in zdravnik za povezavo.
+- Čas zaslona za vsako aplikacijo z izbirnimi omejitvami.
+- Zgodovina posnetkov zaslona ter spreminjanje velikosti ali pretvorba slik in videoposnetkov.
+- Avtomatizacija, nastavitve se sinhronizirajo prek mape in nadzorne plošče pripomočkov.
+- Odstranjeno: vroči koti, vtičniki, strežnik MCP, kompaktni samo priklopni način, sodobne ikone aplikacij in starejši namestitveni program.
 
 ## Namestite
 

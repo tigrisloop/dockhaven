@@ -18,7 +18,7 @@ Dockhaven sostituisce la barra delle applicazioni di Windows con un elegante doc
 - Può sostituire la barra delle applicazioni di Windows. Uno strumento di ripristino ripristina la barra delle applicazioni di Windows se qualcosa va storto.
 - Widget: lettore multimediale con testi sincronizzati, meteo, orologi, batteria, CPU e RAM, volume, calendario, cose da fare, note, cronologia degli appunti con OCR, timer e tempi di preghiera.
 - Un launcher Start con ricerca di app e ricerca rapida per app, file, calcoli e impostazioni di Windows.
-- Selettore Alt+Tab in quattro stili: Capovolgi 3D, Cover Flow, Carosello e Griglia.
+- Selettore Alt+Tab in sei stili: Capovolgi 3D, Cover Flow, Carosello, Ventaglio, Pila e Griglia.
 - Nomi per lettori di schermo come Assistente vocale e accesso tramite tastiera al dock.
 - 40 lingue, scelte in Impostazioni.
 - Notifiche di aggiornamento per le nuove versioni, con un'installazione automatica opzionale.
@@ -39,6 +39,12 @@ Dockhaven sostituisce la barra delle applicazioni di Windows con un elegante doc
 - Giorni festivi su entrambi i calendari. Disattivato per impostazione predefinita.
 - Stato della batteria nella scheda batteria.
 - Meteo in gradi Celsius o Fahrenheit.
+- Aggiornamenti delle app e un programma di disinstallazione con pulizia rimanente.
+- Monitor di sistema, app di avvio, archiviazione e medico di connessione.
+- Tempo di utilizzo per ciascuna app, con limiti opzionali.
+- Cronologia degli screenshot e ridimensiona o converti immagini e video.
+- Automazioni e sincronizzazione delle impostazioni tramite una cartella e una dashboard widget.
+- Rimossi: hot corner, plugin, server MCP, modalità dock solo compatta, icone moderne delle app e vecchio programma di installazione.
 
 ## Installa
 

@@ -18,7 +18,7 @@ Dockhaven zamjenjuje programsku traku sustava Windows uglađenom priključnom st
 - Može zamijeniti programsku traku sustava Windows. Alat za oporavak vraća programsku traku sustava Windows ako nešto pođe po zlu.
 - Widgeti: media player sa sinkroniziranim tekstovima, vremenskim prilikama, satovima, baterijom, CPU-om i RAM-om, glasnoćom, kalendarom, obavezama, bilješkama, poviješću međuspremnika s OCR-om, mjeračima vremena i vremenima molitve.
 - Pokretač za pokretanje s pretraživanjem aplikacija i brzim pretraživanjem za aplikacije, datoteke, izračune i Windows postavke.
-- Alt+Tab izmjenjivač u četiri stila: Flip 3D, Cover Flow, Carousel i Grid.
+- Alt+Tab izmjenjivač u šest stilova: Flip 3D, Cover Flow, Carousel, Fan, Stack i Grid.
 - Imena za čitače zaslona kao što je Narator i pristup docku tipkovnicom.
 - 40 jezika, odabranih u postavkama.
 - Ažurirajte obavijesti za nova izdanja, uz neobaveznu automatsku instalaciju.
@@ -39,8 +39,14 @@ Dockhaven zamjenjuje programsku traku sustava Windows uglađenom priključnom st
 - Državni praznici u oba kalendara. Isključeno prema zadanim postavkama.
 - Stanje baterije u baterijskoj kartici.
 - Vrijeme u Celzijusu ili Fahrenheitu.
+- Ažuriranja aplikacije i deinstalacija s preostalim čišćenjem.
+- Monitor sustava, aplikacije za pokretanje, pohrana i liječnik za povezivanje.
+- Vrijeme korištenja za svaku aplikaciju, s dodatnim ograničenjima.
+- Snimite povijest zaslona i promijenite veličinu ili pretvorite slike i videozapise.
+- Automatizacija, sinkronizacija postavki putem mape i nadzorne ploče widgeta.
+- Uklonjeno: vrući kutovi, dodaci, MCP poslužitelj, kompaktni samo dock način, moderne ikone aplikacija i stariji instalacijski program.
 
-## Instaliraj
+## Instalirajte
 
 Preuzmite `tigrisloop.Dockhaven-win-Setup.exe` sa [stranice izdanja](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack instalira Dockhaven za vaš Windows račun. Postavljanje dodaje prečace izbornika Start za Dockhaven i Dockhaven oporavak. Vaše prvo pokretanje nudi izbor pokretanja i programske trake.
 

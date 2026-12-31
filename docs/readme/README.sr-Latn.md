@@ -18,7 +18,7 @@ Dockhaven zamenjuje Vindovs traku zadataka uglađenom baznom stanicom u stilu ma
 - Može da zameni Vindovs traku zadataka. Alat za oporavak vraća Vindovs traku zadataka ako nešto krene naopako.
 - Vidžeti: medijski plejer sa sinhronizovanim tekstovima, vremenska prognoza, satovi, baterija, CPU i RAM, jačina zvuka, kalendar, obaveze, beleške, istorija klipborda sa OCR, tajmerima i vremenima molitve.
 - Pokretač za pokretanje sa pretragom aplikacija i brzom pretragom za aplikacije, datoteke, proračune i Vindovs podešavanja.
-- Alt+Tab prekidač u četiri stila: Flip 3D, Cover Flov, Carousel i Grid.
+- Alt+Tab prekidač u šest stilova: Flip 3D, Cover Flov, Carousel, Fan, Stack i Grid.
 - Imena za čitače ekrana kao što je Narator i pristup tastaturi dock-u.
 - 40 jezika, izabranih u podešavanjima.
 - Obaveštenja o ažuriranju za nova izdanja, sa opcionom automatskom instalacijom.
@@ -39,6 +39,12 @@ Dockhaven zamenjuje Vindovs traku zadataka uglađenom baznom stanicom u stilu ma
 - Državni praznici na oba kalendara. Podrazumevano isključeno.
 - Zdravlje baterije u baterijskoj kartici.
 - Vreme u Celzijusima ili Farenhajtu.
+- Ažuriranja aplikacija i program za deinstalaciju sa preostalim čišćenjem.
+- Monitor sistema, aplikacije za pokretanje, skladište i doktor za povezivanje.
+- Vreme ekrana za svaku aplikaciju, sa opcionim ograničenjima.
+- Istorija snimaka ekrana i promenite veličinu ili konvertujte slike i video zapise.
+- Automatizacije, podešavanja se sinhronizuju kroz fasciklu i kontrolnu tablu vidžeta.
+- Uklonjeni: vrući uglovi, dodaci, MCP server, samo kompaktni režim priključka, moderne ikone aplikacija i stariji instalater.
 
 ## Instaliraj
 

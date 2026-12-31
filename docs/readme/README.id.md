@@ -18,7 +18,7 @@ Dockhaven menggantikan taskbar Windows dengan dock bergaya macOS yang dipoles da
 - Dapat menggantikan taskbar Windows. Alat Pemulihan mengembalikan bilah tugas Windows jika terjadi kesalahan.
 - Widget: pemutar media dengan lirik yang disinkronkan, cuaca, jam, baterai, CPU dan RAM, volume, kalender, tugas, catatan, riwayat papan klip dengan OCR, pengatur waktu dan waktu sholat.
 - Peluncur Mulai dengan pencarian aplikasi, dan Pencarian Cepat untuk aplikasi, file, penghitungan, dan pengaturan Windows.
-- Pengalih Alt+Tab dalam empat gaya: Flip 3D, Cover Flow, Carousel, dan Grid.
+- Pengalih Alt+Tab dalam enam gaya: Flip 3D, Cover Flow, Carousel, Fan, Stack, dan Grid.
 - Nama untuk pembaca layar seperti Narator, dan akses keyboard ke dok.
 - 40 bahasa, dipilih di Pengaturan.
 - Perbarui pemberitahuan untuk rilis baru, dengan instalasi otomatis opsional.
@@ -39,6 +39,12 @@ Dockhaven menggantikan taskbar Windows dengan dock bergaya macOS yang dipoles da
 - Hari libur nasional di kedua kalender. Mati secara default.
 - Kesehatan baterai di kartu baterai.
 - Cuaca dalam Celsius atau Fahrenheit.
+- Pembaruan aplikasi dan uninstaller dengan sisa pembersihan.
+- Monitor sistem, aplikasi startup, penyimpanan, dan dokter koneksi.
+- Waktu pemakaian perangkat untuk setiap aplikasi, dengan batasan opsional.
+- Riwayat tangkapan layar, dan ubah ukuran atau konversi gambar dan video.
+- Otomatisasi, sinkronisasi pengaturan melalui folder dan dasbor widget.
+- Dihapus: hot corner, plugin, server MCP, mode dok khusus ringkas, ikon aplikasi modern, dan penginstal lama.
 
 ## Instal
 

@@ -18,7 +18,7 @@ Dockhaven Windows 작업 표시줄을 세련된 macOS 스타일 도크로 대체
 - Windows 작업 표시줄을 대체할 수 있습니다. 복구 도구는 문제가 발생할 경우 Windows 작업 표시줄을 다시 표시합니다.
 - 위젯: 가사, 날씨, 시계, 배터리, CPU 및 RAM, 볼륨, 달력, 할 일, 메모, OCR이 포함된 클립보드 기록, 타이머 및 기도 시간이 동기화된 미디어 플레이어.
 - 앱 검색과 앱, 파일, 계산 및 Windows 설정에 대한 빠른 검색이 포함된 시작 관리자입니다.
-- Alt+Tab 전환 기능은 Flip 3D, Cover Flow, Carousel, Grid 등 4가지 스타일로 제공됩니다.
+- 6가지 스타일의 Alt+Tab 전환기: Flip 3D, Cover Flow, Carousel, Fan, Stack 및 Grid.
 - 내레이터 등 화면 판독기의 이름과 도크에 대한 키보드 액세스입니다.
 - 40개 언어가 설정에서 선택되었습니다.
 - 선택적 자동 설치를 통해 새 릴리스에 대한 알림을 업데이트합니다.
@@ -39,8 +39,14 @@ Dockhaven Windows 작업 표시줄을 세련된 macOS 스타일 도크로 대체
 - 두 달력 모두 공휴일입니다. 기본적으로 꺼져 있습니다.
 - 배터리 카드의 배터리 상태입니다.
 - 섭씨 또는 화씨의 날씨입니다.
+- 남은 정리가 포함된 앱 업데이트 및 제거 프로그램.
+- 시스템 모니터, 시작 앱, 저장소 및 연결 의사.
+- 선택적 제한이 있는 각 앱의 화면 시간입니다.
+- 스크린샷 기록, 사진 및 비디오 크기 조정 또는 변환.
+- 자동화, 설정은 폴더와 위젯 대시보드를 통해 동기화됩니다.
+- 제거됨: 핫 코너, 플러그인, MCP 서버, 컴팩트 전용 도크 모드, 최신 앱 아이콘 및 이전 설치 프로그램.
 
-## 설치하다
+## 설치
 
 Download `tigrisloop.Dockhaven-win-Setup.exe` from the [Releases page](https://github.com/tigrisloop/dockhaven/releases/latest). Velopack installs Dockhaven for your Windows account. Setup adds Start menu shortcuts for Dockhaven and Dockhaven Recovery. Your first launch offers startup and taskbar choices.
 

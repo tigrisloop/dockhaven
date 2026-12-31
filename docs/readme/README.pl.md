@@ -18,7 +18,7 @@ Dockhaven zastępuje pasek zadań systemu Windows dopracowaną stacją dokując�
 - Może zastąpić pasek zadań systemu Windows. Narzędzie do odzyskiwania przywraca pasek zadań systemu Windows, jeśli coś pójdzie nie tak.
 - Widżety: odtwarzacz multimedialny ze zsynchronizowanymi tekstami, pogodą, zegarami, baterią, procesorem i pamięcią RAM, głośnością, kalendarzem, listami zadań do wykonania, notatkami, historią schowka z funkcją OCR, licznikami czasu i godzinami modlitw.
 - Program uruchamiający Start z wyszukiwaniem aplikacji i szybkim wyszukiwaniem aplikacji, plików, obliczeń i ustawień systemu Windows.
-- Przełącznik Alt+Tab w czterech stylach: Flip 3D, Cover Flow, Carousel i Grid.
+- Przełącznik Alt+Tab w sześciu stylach: Flip 3D, Cover Flow, Carousel, Fan, Stack i Grid.
 - Nazwy czytników ekranu, takich jak Narrator, i dostęp do stacji dokującej za pomocą klawiatury.
 - 40 języków wybieranych w Ustawieniach.
 - Powiadomienia o aktualizacjach dla nowych wersji z opcjonalną instalacją automatyczną.
@@ -39,6 +39,12 @@ Dockhaven zastępuje pasek zadań systemu Windows dopracowaną stacją dokując�
 - Święta państwowe w obu kalendarzach. Domyślnie wyłączone.
 - Stan baterii na karcie baterii.
 - Pogoda w stopniach Celsjusza lub Fahrenheita.
+- Aktualizacje aplikacji i dezinstalator z czyszczeniem resztek.
+- Monitor systemu, aplikacje startowe, pamięć masowa i lekarz połączeń.
+- Czas korzystania z ekranu każdej aplikacji z opcjonalnymi limitami.
+- Historia zrzutów ekranu oraz zmiana rozmiaru lub konwersja zdjęć i filmów.
+- Automatyzacje, synchronizacja ustawień poprzez folder i panel widżetów.
+- Usunięto: gorące rogi, wtyczki, serwer MCP, tryb dokowania tylko w wersji kompaktowej, nowoczesne ikony aplikacji i starszy instalator.
 
 ## Zainstaluj
 

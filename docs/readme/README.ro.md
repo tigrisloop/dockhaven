@@ -18,7 +18,7 @@ Dockhaven înlocuiește bara de activități Windows cu un dock elegant, în sti
 - Poate înlocui bara de activități Windows. Un instrument de recuperare pune înapoi bara de activități Windows dacă ceva nu merge bine.
 - Widgeturi: player media cu versuri sincronizate, vreme, ceasuri, baterie, procesor și RAM, volum, calendar, activități de făcut, note, istoric clipboard cu OCR, cronometre și timpi de rugăciune.
 - Un lansator Start cu căutare de aplicații și Căutare rapidă pentru aplicații, fișiere, calcule și setări Windows.
-- Comutator Alt+Tab în patru stiluri: Flip 3D, Cover Flow, Carusel și Grid.
+- Comutator Alt+Tab în șase stiluri: Flip 3D, Cover Flow, Carusel, Fan, Stack și Grid.
 - Nume pentru cititoarele de ecran, cum ar fi Naratorul și accesul de la tastatură la andocare.
 - 40 de limbi, alese în Setări.
 - Actualizați notificările pentru noile versiuni, cu o instalare automată opțională.
@@ -39,6 +39,12 @@ Dockhaven înlocuiește bara de activități Windows cu un dock elegant, în sti
 - Sărbătorile legale pe ambele calendare. Oprit implicit.
 - Sănătatea bateriei pe cardul bateriei.
 - Vremea în Celsius sau Fahrenheit.
+- Actualizări ale aplicației și un dezinstalare cu curățare rămasă.
+- Monitor de sistem, aplicații de pornire, stocare și un doctor de conexiune.
+- Timp de ecran pentru fiecare aplicație, cu limite opționale.
+- Istoricul capturilor de ecran și redimensionați sau convertiți imagini și videoclipuri.
+- Automatizările, setările se sincronizează printr-un folder și un tablou de bord widget.
+- Eliminate: colțuri fierbinți, pluginuri, serverul MCP, modul de andocare doar compact, pictograme moderne pentru aplicații și programul de instalare mai vechi.
 
 ## Instalați
 

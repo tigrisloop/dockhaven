@@ -14,7 +14,7 @@ Dockhaven replaces the Windows taskbar with a polished, macOS-style dock and put
 - Can replace the Windows taskbar. A Recovery tool puts the Windows taskbar back if anything goes wrong.
 - Widgets: media player with synced lyrics, weather, clocks, battery, CPU and RAM, volume, calendar, to-do, notes, clipboard history with OCR, timers and prayer times.
 - A Start launcher with app search, and Quick Search for apps, files, calculations and Windows settings.
-- Alt+Tab switcher in four styles: Flip 3D, Cover Flow, Carousel and Grid.
+- Alt+Tab switcher in six styles: Flip 3D, Cover Flow, Carousel, Fan, Stack and Grid.
 - Names for screen readers such as Narrator, and keyboard access to the dock.
 - 40 languages, chosen in Settings.
 - Update notifications for new releases, with an optional automatic install.
@@ -35,6 +35,12 @@ Dockhaven replaces the Windows taskbar with a polished, macOS-style dock and put
 - Public holidays on both calendars. Off by default.
 - Battery health in the battery card.
 - Weather in Celsius or Fahrenheit.
+- App updates and an uninstaller with leftover cleanup.
+- System monitor, startup apps, storage and a connection doctor.
+- Screen time for each app, with optional limits.
+- Screenshot history, and resize or convert pictures and videos.
+- Automations, settings sync through a folder and a widget dashboard.
+- Removed: hot corners, plugins, the MCP server, the compact-only dock mode, modern app icons and the older installer.
 
 ## Install
 

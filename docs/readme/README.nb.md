@@ -18,7 +18,7 @@ Dockhaven erstatter Windows-oppgavelinjen med en polert dokkingstasjon i macOS-s
 - Kan erstatte Windows-oppgavelinjen. Et gjenopprettingsverktøy setter Windows-oppgavelinjen tilbake hvis noe går galt.
 - Widgets: mediespiller med synkroniserte tekster, vær, klokker, batteri, CPU og RAM, volum, kalender, gjøremål, notater, utklippstavlehistorikk med OCR, tidtakere og bønnetider.
 - En startstarter med appsøk og hurtigsøk etter apper, filer, beregninger og Windows-innstillinger.
-- Alt+Tab-bytter i fire stiler: Flip 3D, Cover Flow, Carousel og Grid.
+- Alt+Tab-bytter i seks stiler: Flip 3D, Cover Flow, Carousel, Fan, Stack og Grid.
 - Navn på skjermlesere som Forteller, og tastaturtilgang til dokken.
 - 40 språk, valgt i Innstillinger.
 - Oppdater varsler for nye utgivelser, med en valgfri automatisk installasjon.
@@ -39,6 +39,12 @@ Dockhaven erstatter Windows-oppgavelinjen med en polert dokkingstasjon i macOS-s
 - Helligdager i begge kalendere. Av som standard.
 - Batterihelse i batterikortet.
 - Vær i Celsius eller Fahrenheit.
+- Appoppdateringer og et avinstalleringsprogram med gjenværende opprydding.
+- Systemmonitor, oppstartsapper, lagring og en tilkoblingslege.
+- Skjermtid for hver app, med valgfrie begrensninger.
+- Skjermbildehistorikk, og endre størrelse eller konvertere bilder og videoer.
+- Automatiseringer, innstillinger synkroniseres gjennom en mappe og et widget-dashbord.
+- Fjernet: varme hjørner, plugins, MCP-serveren, den kompakte dock-modusen, moderne appikoner og det eldre installasjonsprogrammet.
 
 ## Installer
 
