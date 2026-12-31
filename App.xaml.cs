@@ -215,6 +215,7 @@ public partial class App : Application
                 args.Handled = true;
             };
             // Before anything saves settings: saved settings are how a returning user is recognised.
+            Services.WhatsNew.Check(DataDirectory); // remembers a new user, for the tour
             CompleteFirstInstall();
             if (_exiting) return; // closed while the question was open
         }
@@ -257,6 +258,7 @@ public partial class App : Application
             SessionPause.Start();
             BackgroundPower.Follow(Dispatcher);
             RamadanHost.AskOncePerRamadan(this);
+            StartWhatsNew(); // the tour or What's new, after the questions
             StageRecovery.RecoverAfterCrash();
             GenieRecovery.RecoverAfterCrash();
             Services.WindowMover.Shared.RecoverAfterCrash();

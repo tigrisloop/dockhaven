@@ -39,6 +39,7 @@ function Measure-Run($label, $settingsFile) {
             $profileDir = Join-Path $data 'Dockhaven'
             New-Item -ItemType Directory -Force $profileDir | Out-Null
             Set-Content (Join-Path $profileDir 'settings.json') '{}'   # a returning user: the first-run question never waits in a probe
+            Set-Content (Join-Path $profileDir 'seen-version.txt') '999.0'   # and no What's new window opens while it measures
             if ($settingsFile) { Copy-Item $settingsFile (Join-Path $profileDir 'feature-settings.json') }
             $old = $env:DOCKHAVEN_DATA; $env:DOCKHAVEN_DATA = $profileDir
             $sw = [Diagnostics.Stopwatch]::StartNew()
