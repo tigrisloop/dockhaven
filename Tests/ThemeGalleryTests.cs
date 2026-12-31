@@ -1,11 +1,17 @@
+using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
 using System.Net.Http;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Nodes;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Threading;
 using Dockhaven.Models;
 using Dockhaven.Services;
 using Xunit;
@@ -137,6 +143,15 @@ public sealed class ThemeGalleryTests : IDisposable
         var (index, problem) = ThemeGallery.ParseIndex(Encoding.UTF8.GetBytes(json), Address);
         Assert.Null(index);
         Assert.Equal(key, problem!.Key);
+    }
+
+    /// <summary>A half character written as an escape: reading such a text throws, and that must not reach the program.</summary>
+    [Fact]
+    public void ABrokenTextIsRefusedNotThrown()
+    {
+        var index = Encoding.UTF8.GetString(Index(Entry(Theme()))).Replace("Night Garden", "\\ud800");
+        Assert.Equal("ThemeGalleryProblemIndex", ThemeGallery.ParseIndex(Encoding.UTF8.GetBytes(index), Address).Problem!.Key);
+        Assert.Equal("ThemeProblemNotTheme", ThemeFile.Parse(Encoding.UTF8.GetString(Theme("\\ud800"))).Problem!.Key);
     }
 
     [Fact]
@@ -363,4 +378,188 @@ public sealed class ThemeGalleryTests : IDisposable
         SettingsBackup.Import(fresh, crafted);
         Assert.Equal("", Saved(fresh).Address);
     }
+}
+
+/// <summary>The gallery's place in Settings, built and clicked but never shown, against the stand-in web.</summary>
+[Collection("UiText")]
+public sealed class ThemeGalleryPageTests : IDisposable
+{
+    private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+    private const string Address = "https://themes.example/gallery/index.json";
+    private static readonly string Download = "https://themes.example/gallery/themes/night.dockhaven-theme";
+    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("dockhaven-gallery-page-");
+    private readonly ThemeGalleryTests.Web _web = new();
+
+    public void Dispose()
+    {
+        ThemeStyles.SetCustom(null);
+        _root.Delete(true);
+    }
+
+    private sealed class Page
+    {
+        internal required SettingsWindow Window;
+        internal required ApplicationPreferences Preferences;
+        internal required StackPanel Panel;
+        internal ThemeFile? Tried;
+        internal Func<DockSettings, DockSettings>? Keeping;
+
+        internal T One<T>(string name) where T : FrameworkElement => All<T>(Panel).Single(element => element.Name == name);
+        internal TextBox Box => One<TextBox>("ThemeGalleryAddress");
+        internal Button Show => One<Button>("ThemeGalleryShow");
+        internal string Status => One<TextBlock>("ThemeGalleryStatus").Text;
+        internal List<Button> Buttons(string list) => All<Button>(One<StackPanel>(list)).ToList();
+        internal List<string> Lines(string list) => All<TextBlock>(One<StackPanel>(list)).Select(text => text.Text).ToList();
+        internal void Refresh()
+        {
+            foreach (var refresh in (List<Action>)typeof(SettingsWindow).GetField("_featureRefreshes", Hidden)!.GetValue(Window)!) refresh();
+        }
+    }
+
+    private static IEnumerable<T> All<T>(DependencyObject root)
+    {
+        foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+        {
+            if (child is T found) yield return found;
+            foreach (var deeper in All<T>(child)) yield return deeper;
+        }
+    }
+
+    private Page Build(string address = "")
+    {
+        var preferences = new ApplicationPreferences(new DockSettingsStore(Path.Combine(_root.FullName, "feature-settings.json")));
+        Assert.Null(preferences.Save(preferences.Current with { ThemeGallery = new() { Address = address } }));
+        // Not constructed, like the screen reader test: the real window reads this PC.
+        var window = (SettingsWindow)RuntimeHelpers.GetUninitializedObject(typeof(SettingsWindow));
+        var page = new Page { Window = window, Preferences = preferences, Panel = new StackPanel() };
+        void Set(string field, object value) => typeof(SettingsWindow).GetField(field, Hidden)!.SetValue(window, value);
+        Set("_preferences", preferences);
+        Set("_featureRefreshes", new List<Action>());
+        Set("StylePicker", new WrapPanel());
+        Set("ThemeRemoveButton", new Button());
+        Set("_gallery", (Func<ThemeGallery>)(() => new ThemeGallery(_web, Path.Combine(_root.FullName, "download"))));
+        Set("_tryGallery", (Func<ThemeFile, Func<DockSettings, DockSettings>, bool>)((file, keeping) =>
+        {
+            page.Tried = file;
+            page.Keeping = keeping;
+            return true;
+        }));
+        FeaturePages.ById("ThemeGallery")!.Builder!.Invoke(window, [page.Panel]);
+        return page;
+    }
+
+    private static void Run(Action body) => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        try { body(); }
+        finally { Dispatcher.CurrentDispatcher.InvokeShutdown(); }
+    });
+
+    private static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+
+    private static void Until(Func<bool> done)
+    {
+        var clock = Stopwatch.StartNew();
+        while (!done())
+        {
+            Assert.True(clock.Elapsed < TimeSpan.FromSeconds(10), "the page did not answer");
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.Background);
+            Thread.Sleep(5);
+        }
+    }
+
+    private void Serve(byte[] theme, byte[]? served = null)
+    {
+        _web.Files[Address] = ThemeGalleryTests.Index(ThemeGalleryTests.Entry(theme));
+        _web.Files[Download] = served ?? theme;
+    }
+
+    [Fact]
+    public void NothingIsAskedWithoutAnAddressOrBeforeTheButton() => Run(() =>
+    {
+        var page = Build();
+        Assert.False(page.Show.IsEnabled);
+        Click(page.Show);
+        page.Box.Text = Address;
+        Assert.True(page.Show.IsEnabled);
+        Assert.Empty(_web.Asked);
+
+        Build(Address);
+        Assert.Empty(_web.Asked);
+    });
+
+    [Fact]
+    public void AnAddressThatIsNotHttpsIsNotSavedOrAsked() => Run(() =>
+    {
+        var page = Build();
+        page.Box.Text = "http://themes.example/index.json";
+        Click(page.Show);
+
+        Assert.Equal(UiText.Get("ThemeGalleryBadAddress"), page.Status);
+        Assert.Equal("", page.Preferences.Current.ThemeGallery!.Address);
+        Assert.Empty(_web.Asked);
+    });
+
+    [Fact]
+    public void AThemeIsListedInstalledAndUninstalled() => Run(() =>
+    {
+        Serve(ThemeGalleryTests.Theme());
+        var page = Build();
+        page.Box.Text = " " + Address + " ";
+        Click(page.Show);
+        Until(() => page.Buttons("ThemeGalleryList").Count == 1);
+
+        Assert.Equal(Address, page.Preferences.Current.ThemeGallery!.Address);
+        Assert.Equal(string.Format(UiText.Get("ThemeGalleryFrom"), "themes.example"), page.Status);
+        Assert.Contains("Night Garden", page.Lines("ThemeGalleryList"));
+        Assert.Empty(page.Buttons("ThemeGalleryMine"));
+
+        Click(page.Buttons("ThemeGalleryList")[0]);
+        Until(() => page.Tried is not null);
+        Assert.Equal("Night Garden", page.Tried!.Name);
+        Assert.Null(page.Preferences.Current.CustomThemes); // nothing is saved until Keep
+
+        // What Keep does.
+        Assert.Null(page.Preferences.Save(page.Keeping!(page.Preferences.Current) with { Style = page.Tried.Id }));
+        page.Refresh();
+        Assert.Empty(page.Buttons("ThemeGalleryList"));
+        Assert.Contains(UiText.Get("ThemeGalleryHave"), string.Join(" ", page.Lines("ThemeGalleryList")));
+        var uninstall = Assert.Single(page.Buttons("ThemeGalleryMine"));
+
+        Click(uninstall);
+        page.Refresh();
+        Assert.Empty(page.Preferences.Current.CustomThemes!);
+        Assert.Equal(ThemeStyles.Glass, page.Preferences.Current.Style);
+        Assert.Empty(page.Buttons("ThemeGalleryMine"));
+        Assert.Single(page.Buttons("ThemeGalleryList"));
+    });
+
+    [Fact]
+    public void AFileThatDoesNotMatchIsNeverTried() => Run(() =>
+    {
+        Serve(ThemeGalleryTests.Theme(), served: ThemeGalleryTests.Theme("Night Gardem"));
+        var page = Build(Address);
+        Click(page.Show);
+        Until(() => page.Buttons("ThemeGalleryList").Count == 1);
+
+        Click(page.Buttons("ThemeGalleryList")[0]);
+        Until(() => page.Status == UiText.Get("ThemeGalleryProblemCheck"));
+
+        Assert.Null(page.Tried);
+    });
+
+    [Fact]
+    public void ChangingTheAddressClearsTheList() => Run(() =>
+    {
+        Serve(ThemeGalleryTests.Theme());
+        var page = Build(Address);
+        Click(page.Show);
+        Until(() => page.Buttons("ThemeGalleryList").Count == 1);
+
+        page.Box.Text = "https://other.example/index.json";
+
+        Assert.Empty(page.Buttons("ThemeGalleryList"));
+        Assert.Equal("", page.Status);
+    });
 }

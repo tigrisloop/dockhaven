@@ -73,6 +73,7 @@ public sealed record ThemeFile(
         try { document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 4, AllowTrailingCommas = false, CommentHandling = JsonCommentHandling.Disallow }); }
         catch (JsonException) { return (null, new ThemeFileProblem("ThemeProblemNotTheme")); }
         using (document)
+        try
         {
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object) return (null, new ThemeFileProblem("ThemeProblemNotTheme"));
@@ -106,6 +107,8 @@ public sealed record ThemeFile(
                 colours["text"], colours["textSecondary"], colours["accent"], colours["popup"], colours["edge"]);
             return (theme, theme.Check());
         }
+        // A broken text (half of a character written as an escape) is only found when it is read.
+        catch (InvalidOperationException) { return (null, new ThemeFileProblem("ThemeProblemNotTheme")); }
     }
 
     /// <summary>Is this file one we would accept? (Settings files are hand-editable too, so what they hold is checked again.)</summary>

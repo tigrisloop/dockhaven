@@ -113,6 +113,7 @@ internal sealed class ThemeGallery
         try { document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 4, AllowDuplicateProperties = false }); }
         catch (JsonException) { return notIndex; }
         using (document)
+        try
         {
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object || Text(root, "format") != IndexFormat || Number(root, "version") is not (>= 1 and var version))
@@ -129,6 +130,8 @@ internal sealed class ThemeGallery
             }
             return (new GalleryIndex(entries, skipped), null);
         }
+        // A broken text (half of a character written as an escape) is only found when it is read.
+        catch (InvalidOperationException) { return notIndex; }
     }
 
     private static GalleryEntry? ReadEntry(JsonElement item, Uri address)
