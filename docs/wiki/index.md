@@ -46,3 +46,4 @@ Page: [storage.md](storage.md) (the Storage window: what is scanned, what may be
 Page: [uninstaller.md](uninstaller.md) (installed programs, their uninstallers, leftover scan and the rules for what may be removed).
 Page: [screen-time.md](screen-time.md) (per-app use and daily limits: what is stored, when counting stops).
 Page: [visualizer.md](visualizer.md) (the island music visualizer: when it captures, the Rust loopback code).
+Page: [shell-helper.md](shell-helper.md) (the Rust process that loads file icons and thumbnails: protocol, timeouts, failures).
