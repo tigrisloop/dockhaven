@@ -107,3 +107,4 @@
 - 2026-12-31: F45: settings sync folder (feature 45).
 - 2026-12-31: F48: automations (feature 48).
 - 2026-12-31: F53: what's new and first-run tour (feature 53).
+- 2026-12-31: the dock repositions when Windows changes the work area (`MainWindow.DockFeatures.cs`); it stayed off centre after a side edge. Checked by the appbar check.

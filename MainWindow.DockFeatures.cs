@@ -52,6 +52,9 @@ public partial class MainWindow
     {
         if (e.PropertyName == nameof(SystemParameters.ClientAreaAnimation))
             Dispatcher.BeginInvoke(() => ApplyDockEffects());
+        // Windows changes the work area after the dock was placed (its own old side strip given back, the taskbar, another bar).
+        else if (e.PropertyName == nameof(SystemParameters.WorkArea))
+            Dispatcher.BeginInvoke(PositionDock);
     }
 
     internal int DockIconPixels => Math.Clamp((int)Math.Ceiling(50 * _preferences.Current.DockScale

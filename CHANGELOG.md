@@ -80,6 +80,7 @@
 - Dockhaven notes in its own log when its window thread hangs for a second and what it was doing, and the problem report draft names the last one. Nothing private is in it.
 - A backup with a value Dockhaven cannot read is refused as a whole. It could leave the dock with default settings before.
 - Online calendars: changing the address removes the old events at once, a cancelled date is also recognised when the calendar leaves out its start time, and very large answers are refused.
+- The dock is centred again after you move it from a side edge of the screen. It stayed a little to one side.
 
 ### Removed
 - The compact-only dock mode and its small Settings window; the full dock always runs on the main display, and other displays keep their compact docks. Someone who ran compact only finds those pins on the full dock (after any it already had), on the same screen edge, and a running dock effect moves to Settings. Closing the dock (Alt+F4) now brings it back.

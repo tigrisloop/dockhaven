@@ -63,6 +63,16 @@ internal static partial class Checks
             }
             finally { test.Close(); }
         }
+
+        // From a side edge back to the bottom: Windows gives the side strip back after the dock has already measured the work area.
+        app.FeaturePreferences.Save(saved with { Edge = DockEdge.Bottom, AutoHide = AutoHideMode.Disabled });
+        await Task.Delay(1500);
+        var window = Displays.Bounds(Displays.Handle(app.FeatureDock ?? throw new InvalidOperationException("The full dock did not start.")));
+        if (!Displays.TryGetAreas(main.Handle, out _, out var area)) throw new InvalidOperationException("The main display could not be read.");
+        var off = window.X + window.Width / 2 - (area.X + area.Width / 2);
+        if (Math.Abs(off) > 4)
+            throw new InvalidOperationException($"Back on the bottom edge the dock is {off} px off centre: window {Describe(window)}, work area {Describe(area)}.");
+        log.WriteLine("PASS The dock is centred again after a side edge.");
     }
 
     private static async Task CheckFurtherDockAppBars(App app, TextWriter log)
