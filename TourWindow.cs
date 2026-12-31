@@ -63,6 +63,7 @@ internal sealed class TourWindow : WelcomeWindow
         Next.Content = next;
         AutomationProperties.SetName(Next, next);
         AutomationProperties.SetName(_text, $"{count}. {title}. {text}");
+        AutomationProperties.SetHelpText(Next, $"{count}. {title}. {text}"); // the window opens with the keyboard on Next
         if (changed) ScreenReader.Announce(_text, text); // Narrator stays on the button and reads the new step
         else _text.Text = text;
     }

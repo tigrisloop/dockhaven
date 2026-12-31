@@ -173,6 +173,8 @@ public sealed class WhatsNewTests : IDisposable
         {
             Click(window.Next);
             Assert.Equal(TourWindow.Steps[step].Title, window.Shown);
+            // Narrator reads it with the focused button, also on the first step, where nothing has changed yet.
+            Assert.Contains(TourWindow.Steps[step].Text, AutomationProperties.GetHelpText(window.Next));
         }
         Assert.Equal(UiText.Get("EditDone"), window.Next.Content);
         Click(window.Back);
