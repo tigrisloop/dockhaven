@@ -161,7 +161,6 @@
  "MediaBack10": "10 sekunder tilbage",
  "MediaForward10": "10 sekunder frem",
  "MediaMute": "Slå lyden til / til",
- "MediaAppVolume": "{0} volumen",
  "MediaSystemVolume": "Computervolumen",
  "MediaRecent": "For nylig spillet",
  "MediaRecentEmpty": "Sange, du spiller, er angivet her.",
@@ -2723,5 +2722,6 @@
  "SystemMonitorAlertMemory": "Hukommelse {0} fuld · største: {1}",
  "SystemMonitorAlertGpu": "Grafik på {0} · travleste: {1}",
  "SystemMonitorAlertTemperature": "Grafikkort på {0} · travleste: {1}",
- "SystemMonitorUnknownApp": "ukendt"
+ "SystemMonitorUnknownApp": "ukendt",
+ "MediaSpotifyVolume": "Spotify lydstyrke"
 }

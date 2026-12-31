@@ -310,7 +310,6 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["MediaBack10"] = "10 seconds back",
             ["MediaForward10"] = "10 seconds forward",
             ["MediaMute"] = "Mute / unmute",
-            ["MediaAppVolume"] = "{0} volume",
             ["MediaSystemVolume"] = "Computer volume",
             ["MediaRecent"] = "Recently played",
             ["MediaRecentEmpty"] = "Songs you play are listed here.",
@@ -2568,7 +2567,8 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["SystemMonitorAlertMemory"] = "Memory {0} full · largest: {1}",
             ["SystemMonitorAlertGpu"] = "Graphics at {0} · busiest: {1}",
             ["SystemMonitorAlertTemperature"] = "Graphics card at {0} · busiest: {1}",
-            ["SystemMonitorUnknownApp"] = "unknown"
+            ["SystemMonitorUnknownApp"] = "unknown",
+            ["MediaSpotifyVolume"] = "Spotify volume"
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

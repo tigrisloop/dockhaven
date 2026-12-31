@@ -163,7 +163,6 @@
  "MediaBack10": "10 ثانیه قبل",
  "MediaForward10": "10 ثانیه جلوتر",
  "MediaMute": "بی‌صدا/لغو",
- "MediaAppVolume": "{0} حجم",
  "MediaSystemVolume": "حجم کامپیوتر",
  "MediaRecent": "اخیرا بازی شده است",
  "MediaRecentEmpty": "آهنگ‌هایی که می‌نوازید در اینجا فهرست شده‌اند.",
@@ -2724,5 +2723,6 @@
  "SystemMonitorAlertMemory": "حافظه {0} پر · بزرگترین: {1}",
  "SystemMonitorAlertGpu": "گرافیک در {0} · شلوغ ترین: {1}",
  "SystemMonitorAlertTemperature": "کارت گرافیک در {0} · شلوغ ترین: {1}",
- "SystemMonitorUnknownApp": "ناشناخته"
+ "SystemMonitorUnknownApp": "ناشناخته",
+ "MediaSpotifyVolume": "حجم Spotify"
 }

@@ -161,7 +161,6 @@
  "MediaBack10": "10 saat ke belakang",
  "MediaForward10": "10 saat ke hadapan",
  "MediaMute": "Redam / nyahredam",
- "MediaAppVolume": "{0} kelantangan",
  "MediaSystemVolume": "Kelantangan komputer",
  "MediaRecent": "Baru-baru ini dimainkan",
  "MediaRecentEmpty": "Lagu yang anda mainkan disenaraikan di sini.",
@@ -2709,5 +2708,6 @@
  "SystemMonitorAlertMemory": "Memori {0} penuh · terbesar: {1}",
  "SystemMonitorAlertGpu": "Grafik di {0} · paling sibuk: {1}",
  "SystemMonitorAlertTemperature": "Kad grafik di {0} · paling sibuk: {1}",
- "SystemMonitorUnknownApp": "tidak diketahui"
+ "SystemMonitorUnknownApp": "tidak diketahui",
+ "MediaSpotifyVolume": "Kelantangan Spotify"
 }

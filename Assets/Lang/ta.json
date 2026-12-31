@@ -161,7 +161,6 @@
  "MediaBack10": "10 வினாடிகள் பின்",
  "MediaForward10": "10 வினாடிகள் முன்னோக்கி",
  "MediaMute": "முடக்கு / முடக்கு",
- "MediaAppVolume": "{0} தொகுதி",
  "MediaSystemVolume": "கணினி அளவு",
  "MediaRecent": "சமீபத்தில் விளையாடியது",
  "MediaRecentEmpty": "நீங்கள் விளையாடும் பாடல்கள் இங்கே பட்டியலிடப்பட்டுள்ளன.",
@@ -2723,5 +2722,6 @@
  "SystemMonitorAlertMemory": "நினைவகம் {0} நிரம்பியது · மிகப்பெரியது: {1}",
  "SystemMonitorAlertGpu": "கிராபிக்ஸ் {0} · பரபரப்பானது: {1}",
  "SystemMonitorAlertTemperature": "கிராபிக்ஸ் அட்டை {0} இல் · பரபரப்பானது: {1}",
- "SystemMonitorUnknownApp": "தெரியவில்லை"
+ "SystemMonitorUnknownApp": "தெரியவில்லை",
+ "MediaSpotifyVolume": "Spotify தொகுதி"
 }

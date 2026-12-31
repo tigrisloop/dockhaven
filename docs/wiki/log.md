@@ -100,3 +100,4 @@
 - 2026-12-31: F44: connection doctor (feature 44).
 - 2026-12-31: F40: startup apps manager (feature 40).
 - 2026-12-31: F41: system monitor and alerts (feature 41).
+- 2026-12-31: F18: Spotify's own volume (feature 18).

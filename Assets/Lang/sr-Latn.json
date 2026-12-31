@@ -161,7 +161,6 @@
  "MediaBack10": "10 sekundi unazad",
  "MediaForward10": "10 sekundi unapred",
  "MediaMute": "Isključi/uključi zvuk",
- "MediaAppVolume": "{0} volumen",
  "MediaSystemVolume": "Jačina zvuka računara",
  "MediaRecent": "Nedavno igrano",
  "MediaRecentEmpty": "Pesme koje svirate su navedene ovde.",
@@ -2738,5 +2737,6 @@
  "SystemMonitorAlertMemory": "Memorija {0} puna · najveća: {1}",
  "SystemMonitorAlertGpu": "Grafika na {0} · najprometniji: {1}",
  "SystemMonitorAlertTemperature": "Grafička kartica na {0} · najprometnija: {1}",
- "SystemMonitorUnknownApp": "unknown"
+ "SystemMonitorUnknownApp": "unknown",
+ "MediaSpotifyVolume": "Spotifi volume"
 }

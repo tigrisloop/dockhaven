@@ -161,7 +161,6 @@
  "MediaBack10": "ย้อนกลับไป 10 วินาที",
  "MediaForward10": "ไปข้างหน้า 10 วินาที",
  "MediaMute": "ปิดเสียง / เปิดเสียง",
- "MediaAppVolume": "{0} ระดับเสียง",
  "MediaSystemVolume": "ปริมาณคอมพิวเตอร์",
  "MediaRecent": "เพิ่งเล่น",
  "MediaRecentEmpty": "เพลงที่คุณเล่นแสดงอยู่ที่นี่",
@@ -2709,5 +2708,6 @@
  "SystemMonitorAlertMemory": "หน่วยความจำ {0} เต็ม · ใหญ่ที่สุด: {1}",
  "SystemMonitorAlertGpu": "กราฟิกที่ {0} · ยุ่งที่สุด: {1}",
  "SystemMonitorAlertTemperature": "กราฟิกการ์ดที่ {0} · ยุ่งที่สุด: {1}",
- "SystemMonitorUnknownApp": "ไม่ทราบ"
+ "SystemMonitorUnknownApp": "ไม่ทราบ",
+ "MediaSpotifyVolume": "ปริมาณ Spotify"
 }

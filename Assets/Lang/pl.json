@@ -161,7 +161,6 @@
  "MediaBack10": "10 sekund wstecz",
  "MediaForward10": "10 sekund do przodu",
  "MediaMute": "Wycisz / wyłącz wyciszenie",
- "MediaAppVolume": "{0} głośność",
  "MediaSystemVolume": "Głośność komputera",
  "MediaRecent": "Ostatnio odtwarzane",
  "MediaRecentEmpty": "Tutaj znajdziesz listę odtwarzanych utworów.",
@@ -2753,5 +2752,6 @@
  "SystemMonitorAlertMemory": "Pamięć {0} pełna · największa: {1}",
  "SystemMonitorAlertGpu": "Grafika o {0} · najbardziej zajęty: {1}",
  "SystemMonitorAlertTemperature": "Karta graficzna w {0} · najbardziej zajęta: {1}",
- "SystemMonitorUnknownApp": "nieznany"
+ "SystemMonitorUnknownApp": "nieznany",
+ "MediaSpotifyVolume": "Głośność Spotify"
 }

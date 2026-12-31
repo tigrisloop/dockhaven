@@ -169,7 +169,6 @@
  "MediaBack10": "На 10 сек назад",
  "MediaForward10": "На 10 сек вперед",
  "MediaMute": "Отключить/включить звук",
- "MediaAppVolume": "{0} громкость",
  "MediaSystemVolume": "Громкость компьютера",
  "MediaRecent": "Недавно играло",
  "MediaRecentEmpty": "Здесь перечислены песни, которые вы недавно слушали.",
@@ -2755,5 +2754,6 @@
  "SystemMonitorAlertMemory": "Память {0} полная · самая большая: {1}",
  "SystemMonitorAlertGpu": "Графика на {0} · самая загруженная: {1}",
  "SystemMonitorAlertTemperature": "Видеокарта в {0} · самая загруженная: {1}",
- "SystemMonitorUnknownApp": "неизвестно"
+ "SystemMonitorUnknownApp": "неизвестно",
+ "MediaSpotifyVolume": "Громкость Spotify"
 }

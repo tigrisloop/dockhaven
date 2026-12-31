@@ -161,7 +161,6 @@
  "MediaBack10": "10 sekund nazaj",
  "MediaForward10": "10 sekund naprej",
  "MediaMute": "Izklop/vklop zvoka",
- "MediaAppVolume": "{0} glasnost",
  "MediaSystemVolume": "Glasnost računalnika",
  "MediaRecent": "Pred kratkim predvajano",
  "MediaRecentEmpty": "Tu so navedene pesmi, ki jih igrate.",
@@ -2752,5 +2751,6 @@
  "SystemMonitorAlertMemory": "Pomnilnik {0} poln · največji: {1}",
  "SystemMonitorAlertGpu": "Grafika na {0} · najbolj obremenjeno: {1}",
  "SystemMonitorAlertTemperature": "Grafična kartica pri {0} · najbolj obremenjena: {1}",
- "SystemMonitorUnknownApp": "neznano"
+ "SystemMonitorUnknownApp": "neznano",
+ "MediaSpotifyVolume": "Glasnost Spotify"
 }

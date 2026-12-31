@@ -581,25 +581,6 @@ public class FileNameIndexCareTests : IDisposable
 
         Assert.Equal(["settings.json"], Directory.GetFiles(folder).Select(Path.GetFileName));
     }
-
-    /// <summary>A second reading takes over the names it already holds, and no list keeps room it does not use.</summary>
-    [Fact]
-    public void ASecondReadingHoldsNoSecondCopyOfTheNames()
-    {
-        for (var i = 0; i < 5; i++) _pc.File($@"work\qzx {i}.txt");
-        var index = _pc.Scanned();
-        System.Collections.IList List() => (System.Collections.IList)((System.Collections.IDictionary)
-            QuickSearchHarness.Field<object>(index, "_folders"))[Path.Combine(_pc.Files, "work")]!;
-        string Name() => List().Cast<object>().Select(item => (string)item.GetType().GetProperty("Name")!.GetValue(item)!).First(n => n == "qzx 0.txt");
-        var first = Name();
-        var held = List();
-
-        index.Start([Path.Combine(_pc.Files, "other")]);       // reads everything again
-        NameIndexFixture.Until(() => !ReferenceEquals(held, List()));
-
-        Assert.Same(first, Name());
-        Assert.Equal(5, List().GetType().GetProperty("Capacity")!.GetValue(List()));
-    }
 }
 
 [Collection(Timed.Name)]

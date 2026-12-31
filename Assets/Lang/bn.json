@@ -161,7 +161,6 @@
  "MediaBack10": "10 সেকেন্ড পিছনে",
  "MediaForward10": "10 সেকেন্ড এগিয়ে",
  "MediaMute": "নিঃশব্দ/নিঃশব্দ",
- "MediaAppVolume": "{0} আয়তন",
  "MediaSystemVolume": "কম্পিউটার ভলিউম",
  "MediaRecent": "সম্প্রতি খেলেছেন",
  "MediaRecentEmpty": "আপনার খেলা গান এখানে তালিকাভুক্ত করা হয়.",
@@ -2723,5 +2722,6 @@
  "SystemMonitorAlertMemory": "মেমরি {0} পূর্ণ · বৃহত্তম: {1}",
  "SystemMonitorAlertGpu": "গ্রাফিক্স এ {0} · ব্যস্ততম: {1}",
  "SystemMonitorAlertTemperature": "গ্রাফিক্স কার্ড এ {0} · ব্যস্ততম: {1}",
- "SystemMonitorUnknownApp": "অজানা"
+ "SystemMonitorUnknownApp": "অজানা",
+ "MediaSpotifyVolume": "Spotify ভলিউম"
 }

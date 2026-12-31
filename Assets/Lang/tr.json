@@ -299,7 +299,6 @@
   "MediaBack10": "10 saniye geri",
   "MediaForward10": "10 saniye ileri",
   "MediaMute": "Sesi kapat / aç",
-  "MediaAppVolume": "{0} sesi",
   "MediaSystemVolume": "Bilgisayarın sesi",
   "MediaRecent": "Son çalınanlar",
   "MediaRecentEmpty": "Çalınan şarkılar burada sıralanır.",
@@ -2718,5 +2717,6 @@
   "SystemMonitorAlertMemory": "Bellek {0} dolu · en büyük: {1}",
   "SystemMonitorAlertGpu": "Grafik işlemci {0} · en çok kullanan: {1}",
   "SystemMonitorAlertTemperature": "Ekran kartı {0} · en çok kullanan: {1}",
-  "SystemMonitorUnknownApp": "bilinmiyor"
+  "SystemMonitorUnknownApp": "bilinmiyor",
+  "MediaSpotifyVolume": "Spotify ses düzeyi"
 }

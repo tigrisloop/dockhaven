@@ -163,7 +163,6 @@
  "MediaBack10": "10 秒后退",
  "MediaForward10": "向前 10 秒",
  "MediaMute": "静音/取消静音",
- "MediaAppVolume": "{0} 音量",
  "MediaSystemVolume": "电脑音量",
  "MediaRecent": "最近玩过",
  "MediaRecentEmpty": "您播放的歌曲列于此处。",
@@ -2710,5 +2709,6 @@
  "SystemMonitorAlertMemory": "内存{0}已满·最大：{1}",
  "SystemMonitorAlertGpu": "图形位于 {0} · 最繁忙：{1}",
  "SystemMonitorAlertTemperature": "显卡位于 {0} · 最忙：{1}",
- "SystemMonitorUnknownApp": "未知"
+ "SystemMonitorUnknownApp": "未知",
+ "MediaSpotifyVolume": "Spotify 音量"
 }

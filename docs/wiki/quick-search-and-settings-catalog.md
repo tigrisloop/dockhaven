@@ -105,7 +105,13 @@ indexed. Off until `FileSearchSettings.OwnIndex`; `App.FileIndex.cs` calls `Foll
   written.
 - A full reading 60 s after start (at once with no list yet), then daily, and after a watcher lost changes (not within
   10 minutes of the last). It waits while the session is locked, the display is off or a full-screen app runs.
-  A reading uses the name strings the list already holds, so it does not hold a second copy of each.
+- The names are held and matched in `dockhaven_native.dll` (`native/src/names.rs`, through `Services/FileNameStore.cs`): each
+  folder's names and dates in one block, one byte a letter where all fit. C# reads the disk and keeps the file. The case rule
+  is .NET's OrdinalIgnoreCase, handed to the DLL as a table. A heap that refuses must not end
+  the dock: the DLL holds 1 MB spare, and each export that needs memory answers -1 (C#: `OutOfMemoryException`) when it has
+  none; `cargo test` in `native/` covers it. For 200,000 made-up names: 11 MB against 19 MB as .NET lists,
+  a search as fast (loading takes some 50 ms longer, the case table); built for size (`opt-level = "z"`) a search took 1.5 times as long. Measure with
+  `DOCKHAVEN_MEASURE=1` and the `FileNameIndexMeasure` tests.
 - Watchers follow names only; a change is applied only under a folder that is listed, so the skip rules hold for it.
 - A restore never takes `OwnIndex` from a backup. Logs name the exception kind, never its message (it can hold a path).
 - Tests give their own roots and file; `QuickSearchHarness` removes the window's `_ownIndex`.

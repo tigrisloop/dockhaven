@@ -161,7 +161,6 @@
  "MediaBack10": "10秒前に戻る",
  "MediaForward10": "10秒進む",
  "MediaMute": "ミュート/ミュート解除",
- "MediaAppVolume": "{0} ボリューム",
  "MediaSystemVolume": "コンピュータの音量",
  "MediaRecent": "最近プレイした",
  "MediaRecentEmpty": "再生した曲がここにリストされます。",
@@ -2709,5 +2708,6 @@
  "SystemMonitorAlertMemory": "メモリ {0} がいっぱいです · 最大: {1}",
  "SystemMonitorAlertGpu": "{0} のグラフィックス · 最もビジーです: {1}",
  "SystemMonitorAlertTemperature": "{0} のグラフィックス カード · 最もビジーです: {1}",
- "SystemMonitorUnknownApp": "不明"
+ "SystemMonitorUnknownApp": "不明",
+ "MediaSpotifyVolume": "Spotify の音量"
 }

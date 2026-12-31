@@ -161,7 +161,6 @@
  "MediaBack10": "10 sekundžių atgal",
  "MediaForward10": "10 sekundžių į priekį",
  "MediaMute": "Nutildyti / įjungti garsą",
- "MediaAppVolume": "{0} tomas",
  "MediaSystemVolume": "Kompiuterio garsumas",
  "MediaRecent": "Neseniai grojo",
  "MediaRecentEmpty": "Jūsų grojamos dainos pateikiamos čia.",
@@ -2738,5 +2737,6 @@
  "SystemMonitorAlertMemory": "Atmintis {0} pilna · didžiausia: {1}",
  "SystemMonitorAlertGpu": "Grafika adresu {0} · užimtiausias: {1}",
  "SystemMonitorAlertTemperature": "Vaizdo plokštė adresu {0} · užimtiausia: {1}",
- "SystemMonitorUnknownApp": "nežinomas"
+ "SystemMonitorUnknownApp": "nežinomas",
+ "MediaSpotifyVolume": "Spotify garsumas"
 }
