@@ -71,16 +71,43 @@ internal static class ScreenCapture
         await Pick(hint, null, FreezeMonitors()) is { } chosen ? Own(chosen.Shot, chosen.Area) : null;
 
     /// <summary>
-    /// The person clicks a window, or reaches it with Tab and Enter: the picture is that part of the frozen screen.
-    /// <paramref name="warn"/> gets the text keys of <see cref="WindowWarnings"/> for the chosen window.
+    /// The dragged part, for a caller that must know what was on the screen: <paramref name="taken"/> gets the chosen place and the
+    /// windows that were there while the picture was taken.
     /// </summary>
-    internal static async Task<BitmapSource?> PickWindow(string hint, Action<IReadOnlyList<string>> warn)
+    internal static async Task<BitmapSource?> PickArea(string hint, Action<Int32Rect, IReadOnlyList<VisibleWindow>> taken)
     {
+        var present = Present();
+        var shots = FreezeMonitors(() => present.AddRange(Present()));
+        if (await Pick(hint, null, shots) is not { } chosen) return null;
+        taken(chosen.Place, present);
+        return Own(chosen.Shot, chosen.Area);
+    }
+
+    /// <summary>
+    /// Everything that may be drawn on the screen: the windows that can be chosen, the click-through ones, and the app inside a Store
+    /// app's frame.
+    /// </summary>
+    internal static List<VisibleWindow> Present() => Windows(all: true);
+
+    /// <summary>
+    /// The person clicks a window, or reaches it with Tab and Enter: the picture is that part of the frozen screen.
+    /// <paramref name="warn"/> gets the text keys of <see cref="WindowWarnings"/> for the chosen window, <paramref name="taken"/>
+    /// what <see cref="PickArea"/> says.
+    /// </summary>
+    internal static async Task<BitmapSource?> PickWindow(string hint, Action<IReadOnlyList<string>> warn,
+        Action<Int32Rect, IReadOnlyList<VisibleWindow>>? taken = null)
+    {
+        var present = taken is null ? null : Present();
         // Listed around every copy: a window can come between the list and the picture.
         var seen = new List<IReadOnlyList<VisibleWindow>> { Windows() };
-        var shots = FreezeMonitors(() => seen.Add(Windows()));
+        var shots = FreezeMonitors(() =>
+        {
+            seen.Add(Windows());
+            present?.AddRange(Present());
+        });
         if (await Pick(hint, seen[0], shots) is not { Target: { } chosen } picked) return null;
         warn(WindowWarnings(seen[0].First(w => w.Handle == chosen.Handle), chosen.Display, seen, (uint)Environment.ProcessId));
+        taken?.Invoke(chosen.Viewport, present!);
         return Own(picked.Shot, picked.Area);
     }
 
@@ -93,12 +120,21 @@ internal static class ScreenCapture
     }
 
     /// <summary>The whole of the monitor under the pointer; nothing to choose.</summary>
-    internal static Task<BitmapSource?> PickScreen(string hint)
+    internal static Task<BitmapSource?> PickScreen(string hint, Action<Int32Rect, IReadOnlyList<VisibleWindow>>? taken)
     {
         GetCursorPos(out var at);
         var monitors = Monitors();
         var under = monitors.FindIndex(m => at.X >= m.X && at.Y >= m.Y && at.X < m.X + m.Width && at.Y < m.Y + m.Height);
-        return Task.FromResult(monitors.Count == 0 ? null : Capture(monitors[Math.Max(0, under)]));
+        if (monitors.Count == 0) return Task.FromResult<BitmapSource?>(null);
+        var monitor = monitors[Math.Max(0, under)];
+        var present = taken is null ? null : Present();
+        var picture = Capture(monitor);
+        if (picture is not null && present is not null)
+        {
+            present.AddRange(Present());
+            taken!(monitor.Bounds, present);
+        }
+        return Task.FromResult(picture);
     }
 
     private static Task<Picked?> Pick(string hint, IReadOnlyList<VisibleWindow>? windows, IReadOnlyList<(Monitor Monitor, BitmapSource Shot)> shots)
@@ -161,7 +197,7 @@ internal static class ScreenCapture
     }
 
     /// <summary>Where the windows that can be seen are, the one on top first. Click-through overlays and the desktop are not windows to choose.</summary>
-    private static List<VisibleWindow> Windows()
+    private static List<VisibleWindow> Windows(bool all = false)
     {
         var list = new List<VisibleWindow>();
         var name = new System.Text.StringBuilder(64);
@@ -169,7 +205,7 @@ internal static class ScreenCapture
         {
             if (!IsWindowVisible(window) || IsIconic(window)) return true;
             if (DwmGetWindowAttribute(window, 14 /* DWMWA_CLOAKED */, out var cloaked, sizeof(int)) == 0 && cloaked != 0) return true;
-            if ((GetWindowLong(window, -20 /* GWL_EXSTYLE */) & 0x20 /* WS_EX_TRANSPARENT */) != 0) return true;
+            if (!all && (GetWindowLong(window, -20 /* GWL_EXSTYLE */) & 0x20 /* WS_EX_TRANSPARENT */) != 0) return true;
             GetClassName(window, name, name.Capacity);
             if (name.ToString() is "Progman" or "WorkerW") return true;
             var thread = GetWindowThreadProcessId(window, out var process);
@@ -178,6 +214,11 @@ internal static class ScreenCapture
                 var title = new System.Text.StringBuilder(256);
                 GetWindowText(window, title, title.Capacity);
                 list.Add(new VisibleWindow(window, thread, process, bounds, title.ToString()));
+                // A Store app's window belongs to Windows' frame program; the app itself owns a child of it.
+                if (all && name.ToString() == "ApplicationFrameWindow")
+                    for (var child = FindWindowEx(window, 0, "Windows.UI.Core.CoreWindow", null); child != 0;
+                         child = FindWindowEx(window, child, "Windows.UI.Core.CoreWindow", null))
+                        if (GetWindowThreadProcessId(child, out var app) != 0) list.Add(new VisibleWindow(window, thread, app, bounds));
             }
             return true;
         }, 0);
@@ -507,6 +548,7 @@ internal static class ScreenCapture
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint window, out uint process);
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(nint window);
     [DllImport("user32.dll")] private static extern bool IsIconic(nint window);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern nint FindWindowEx(nint parent, nint after, string? className, string? title);
     [DllImport("user32.dll")] private static extern int GetWindowLong(nint window, int index);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(nint window, System.Text.StringBuilder text, int count);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(nint window, System.Text.StringBuilder name, int count);

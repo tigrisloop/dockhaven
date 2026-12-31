@@ -274,6 +274,7 @@ public partial class App : Application
             StartShortcutSheet();
             StartAppUpdates();
             StartScreenTime();
+            Services.CaptureHistory.Shared.Retry(); // a removed screenshot that Windows would not delete then
             _corners = new(Dispatcher);
             _corners.Apply(FeaturePreferences.Current.ScreenCorners);
             FeaturePreferences.Changed += (_, _) => _corners.Apply(FeaturePreferences.Current.ScreenCorners);
