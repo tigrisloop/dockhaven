@@ -106,3 +106,4 @@
 - 2026-12-31: F19: widget dashboard (feature 19).
 - 2026-12-31: F45: settings sync folder (feature 45).
 - 2026-12-31: F48: automations (feature 48).
+- 2026-12-31: F53: what's new and first-run tour (feature 53).

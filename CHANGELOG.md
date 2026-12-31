@@ -48,6 +48,7 @@
 - Widget dashboard: one shortcut dims the screen and shows your desktop widgets above every window; Esc or a click closes it.
 - Settings sync through a folder you pick, such as OneDrive: it asks which side to keep when both changed, and notes, keys, private paths and anything that hooks input stay on each PC.
 - Automations: when a time, app, display, Wi-Fi network, battery level, USB device, focus session or prayer time comes, switch the dock profile, theme, workspace, volume or keep-awake, or open an allowed shortcut. Rules from a backup arrive switched off.
+- What's new after an update and a short tour for new users, both skippable and reopened from About or Settings.
 
 ### Changed
 - The rounded screen corners are drawn by a small native part written in Rust, in place of four full windows per display.
