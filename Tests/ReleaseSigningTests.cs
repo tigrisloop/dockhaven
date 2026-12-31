@@ -121,6 +121,15 @@ public sealed class ReleaseSigningTests : IDisposable
         Assert.All(signing, line => Assert.StartsWith("Invoke-WithToken { ./tools/", line));
     }
 
+    /// <summary>Without the icon helper every icon would be the generic one: no setup goes out without it.</summary>
+    [Fact]
+    public void TheIconHelperIsInTheSetups()
+    {
+        Assert.Contains("'dockhaven-shell.exe'", File.ReadAllText(Tool("pack-velopack.ps1")));
+        Assert.Contains("dockhaven-shell.exe\" Link=\"dockhaven-shell.exe\"", File.ReadAllText(Path.Combine(Root(), "Dockhaven.csproj")).Replace("native/out/", ""));
+        Assert.Contains("ExcludeFromSingleFile=\"true\"", File.ReadAllText(Path.Combine(Root(), "Dockhaven.csproj")));
+    }
+
     /// <summary>SignPath refuses to sign a file that does not name its product and version.</summary>
     [Fact]
     public void TheRecoveryToolCarriesTheAppsNameAndVersion()
@@ -154,6 +163,7 @@ public sealed class ReleaseSigningTests : IDisposable
         var release = Directory.CreateDirectory(Path.Combine(_folder, "release")).FullName;
         File.WriteAllText(Path.Combine(publish, "Dockhaven.exe"), "");
         File.WriteAllText(Path.Combine(publish, "Dockhaven Recovery.exe"), "");
+        File.WriteAllText(Path.Combine(publish, "dockhaven-shell.exe"), "");
         // What the real vpk would leave behind.
         File.Copy(setup ?? Signed, Path.Combine(release, "tigrisloop.Dockhaven-win-Setup.exe"));
         File.WriteAllText(Path.Combine(release, "releases.win.json"), "{}");

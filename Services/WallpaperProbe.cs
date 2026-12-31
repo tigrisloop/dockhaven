@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO;
+using System.Windows.Media.Imaging;
 using Windows.Storage;
 using Windows.Storage.FileProperties;
 
@@ -130,12 +131,18 @@ internal static class WallpaperProbe
         {
             var target = WallpaperLibrary.ThumbnailPath(WallpaperLibrary.ThumbnailFolder, id);
             if (File.Exists(target)) return target;
-            var file = await StorageFile.GetFileFromPathAsync(path);
-            using var thumbnail = await file.GetThumbnailAsync(ThumbnailMode.VideosView, 360, ThumbnailOptions.UseCurrentScale);
-            if (thumbnail is null || thumbnail.Size == 0 || thumbnail.Type != ThumbnailType.Image) return null;
+            // Thumbnail providers of other programs run for this, so the helper process makes the picture.
+            var thumbnail = await Task.Run(() => ShellHelper.Thumbnails.TrySend(ShellHelper.Op.Image, path, out var picture, 360, 0x8 /* a thumbnail, no icon */)
+                ? picture : null); // the card's own placeholder goes before a generic icon
+            if (thumbnail is null) return null;
             Directory.CreateDirectory(WallpaperLibrary.ThumbnailFolder);
-            using (var input = System.IO.WindowsRuntimeStreamExtensions.AsStreamForRead(thumbnail))
+            var encoder = new PngBitmapEncoder { Frames = { BitmapFrame.Create(thumbnail) } };
+            using (var input = new MemoryStream())
+            {
+                encoder.Save(input);
+                input.Position = 0;
                 await WriteAtomicAsync(input, target);
+            }
             return target;
         }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or IOException or UnauthorizedAccessException

@@ -448,7 +448,7 @@ internal static class Ui
     public static FrameworkElement FileIcon(string path, double size)
     {
         var source = Dockhaven.Services.ApplicationIconProvider.GetForFile(path);
-        if (source is null) return Icon(System.IO.Directory.Exists(path) ? "IconFolder" : "IconFile", size * 0.8);
+        if (source is null || Dockhaven.Services.ShellHelper.IsStandIn(source)) return Icon(System.IO.Directory.Exists(path) ? "IconFolder" : "IconFile", size * 0.8);
         return new Image { Source = source, Width = size, Height = size, Stretch = Stretch.Uniform };
     }
 

@@ -27,7 +27,7 @@ public sealed partial class QuickSearchWindow
     private FrameworkElement FilePicture(string path, bool isApp)
     {
         var readsOwn = isApp || !ShortcutPolicy.IsLocalFullPath(path) || FileSource.OnSystemDrive(path);
-        if (readsOwn && _pictures.TryGetValue(path, out var read) && read is { IsCompletedSuccessfully: true, Result: { } known }) return Drawn(known);
+        if (readsOwn && _pictures.TryGetValue(path, out var read) && read is { IsCompletedSuccessfully: true, Result: { } known } && !ShellHelper.IsStandIn(known)) return Drawn(known);
         // Each row's own holder: an answer that comes late can only land in the row it was asked for.
         var holder = new Decorator { Width = 28, Height = 28, Child = Drawn(ApplicationIconProvider.GetForKind(path)) };
         if (!readsOwn) return holder;
@@ -40,12 +40,14 @@ public sealed partial class QuickSearchWindow
         asked.ContinueWith(answer => Dispatcher.BeginInvoke(() =>
         {
             // A read that failed, or gave nothing, leaves the picture of the kind.
-            if (answer is { IsCompletedSuccessfully: true, Result: { } own }) holder.Child = Drawn(own);
+            if (answer is not { IsCompletedSuccessfully: true, Result: { } own }) return;
+            if (ShellHelper.IsStandIn(own)) _pictures.Remove(path); // not kept: the next row asks again
+            else holder.Child = Drawn(own);
         }), TaskScheduler.Default);
         return holder;
 
         static FrameworkElement Drawn(ImageSource? source) =>
-            source is null ? Ui.Icon("IconFile", 18) : new Image { Source = source, Width = 28, Height = 28, Stretch = Stretch.Uniform };
+            source is null || ShellHelper.IsStandIn(source) ? Ui.Icon("IconFile", 18) : new Image { Source = source, Width = 28, Height = 28, Stretch = Stretch.Uniform };
     }
 
     private static Dispatcher StartPictureThread()

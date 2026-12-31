@@ -10,7 +10,7 @@ namespace Dockhaven;
 public partial class MainWindow
 {
     private BitmapSource WorkspaceIconFor(string id) =>
-        Widgets.GroupIcon.Render([.. (Workspaces.Find(_preferences.Current.Workspaces, id)?.Members ?? []).Select(w => w.Target).Distinct(StringComparer.OrdinalIgnoreCase)
+        TileOf([.. (Workspaces.Find(_preferences.Current.Workspaces, id)?.Members ?? []).Select(w => w.Target).Distinct(StringComparer.OrdinalIgnoreCase)
             .Take(4).Select(target => (System.Windows.Media.ImageSource?)ShortcutIcon(target))]);
 
     /// <summary>The windows open now (not minimized, not Dockhaven's own) become a new workspace.</summary>
