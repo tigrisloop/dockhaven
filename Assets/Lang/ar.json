@@ -866,7 +866,6 @@
   "MediaBack10": "الرجوع 10 ثوانٍ",
   "MediaForward10": "التقدّم 10 ثوانٍ",
   "MediaMute": "كتم الصوت أو إلغاء كتمه",
-  "MediaAppVolume": "مستوى صوت {0}",
   "MediaSystemVolume": "مستوى صوت الكمبيوتر",
   "MediaRecent": "آخر المقاطع المشغّلة",
   "MediaRecentEmpty": "تظهر هنا المقاطع التي تشغّلها.",
@@ -2718,5 +2717,6 @@
   "SystemMonitorAlertMemory": "الذاكرة ممتلئة بنسبة {0} · الأكبر: {1}",
   "SystemMonitorAlertGpu": "معالج الرسوميات عند {0} · الأكثر استخدامًا: {1}",
   "SystemMonitorAlertTemperature": "بطاقة الرسوميات عند {0} · الأكثر استخدامًا: {1}",
-  "SystemMonitorUnknownApp": "غير معروف"
+  "SystemMonitorUnknownApp": "غير معروف",
+  "MediaSpotifyVolume": "مستوى صوت Spotify"
 }

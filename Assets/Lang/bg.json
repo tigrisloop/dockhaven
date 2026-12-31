@@ -161,7 +161,6 @@
  "MediaBack10": "10 секунди назад",
  "MediaForward10": "10 секунди напред",
  "MediaMute": "Изключване/включване на звука",
- "MediaAppVolume": "{0} том",
  "MediaSystemVolume": "Обем на компютъра",
  "MediaRecent": "Наскоро играно",
  "MediaRecentEmpty": "Песните, които изпълнявате, са изброени тук.",
@@ -2723,5 +2722,6 @@
  "SystemMonitorAlertMemory": "Памет {0} пълна · най-голяма: {1}",
  "SystemMonitorAlertGpu": "Графика на {0} · най-натоварено: {1}",
  "SystemMonitorAlertTemperature": "Графична карта на {0} · най-натоварена: {1}",
- "SystemMonitorUnknownApp": "неизвестен"
+ "SystemMonitorUnknownApp": "неизвестен",
+ "MediaSpotifyVolume": "Сила на звука на Spotify"
 }

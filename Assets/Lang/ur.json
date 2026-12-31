@@ -163,7 +163,6 @@
  "MediaBack10": "10 سیکنڈ پیچھے",
  "MediaForward10": "10 سیکنڈ آگے",
  "MediaMute": "خاموش / چالو کرنا",
- "MediaAppVolume": "{0} حجم",
  "MediaSystemVolume": "کمپیوٹر کا حجم",
  "MediaRecent": "حال ہی میں کھیلا گیا۔",
  "MediaRecentEmpty": "آپ جو گانے چلاتے ہیں وہ یہاں درج ہیں۔",
@@ -2724,5 +2723,6 @@
  "SystemMonitorAlertMemory": "میموری {0} مکمل · سب سے بڑا: {1}",
  "SystemMonitorAlertGpu": "گرافکس میں {0} · مصروف ترین: {1}",
  "SystemMonitorAlertTemperature": "گرافکس کارڈ پر {0} · مصروف ترین: {1}",
- "SystemMonitorUnknownApp": "نامعلوم"
+ "SystemMonitorUnknownApp": "نامعلوم",
+ "MediaSpotifyVolume": "Spotify والیوم"
 }

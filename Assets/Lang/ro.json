@@ -161,7 +161,6 @@
  "MediaBack10": "10 secunde înapoi",
  "MediaForward10": "10 secunde înainte",
  "MediaMute": "Dezactivați / dezactivați sunetul",
- "MediaAppVolume": "{0} volum",
  "MediaSystemVolume": "Volumul computerului",
  "MediaRecent": "Jucat recent",
  "MediaRecentEmpty": "Melodiile pe care le redați sunt listate aici.",
@@ -2738,5 +2737,6 @@
  "SystemMonitorAlertMemory": "Memoria {0} plină · cea mai mare: {1}",
  "SystemMonitorAlertGpu": "Grafică la {0} · cea mai aglomerată: {1}",
  "SystemMonitorAlertTemperature": "Placă grafică la {0} · cea mai aglomerată: {1}",
- "SystemMonitorUnknownApp": "necunoscut"
+ "SystemMonitorUnknownApp": "necunoscut",
+ "MediaSpotifyVolume": "Volumul Spotify"
 }

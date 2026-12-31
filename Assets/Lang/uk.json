@@ -161,7 +161,6 @@
  "MediaBack10": "10 секунд назад",
  "MediaForward10": "10 секунд вперед",
  "MediaMute": "Вимкнути / увімкнути звук",
- "MediaAppVolume": "{0} обсяг",
  "MediaSystemVolume": "Обсяг комп'ютера",
  "MediaRecent": "Нещодавно грав",
  "MediaRecentEmpty": "Пісні, які ви граєте, перераховані тут.",
@@ -2753,5 +2752,6 @@
  "SystemMonitorAlertMemory": "Пам'ять {0} заповнена · найбільша: {1}",
  "SystemMonitorAlertGpu": "Графіка на {0} · найзавантаженіші: {1}",
  "SystemMonitorAlertTemperature": "Відеокарта на {0} · найактивніше: {1}",
- "SystemMonitorUnknownApp": "невідомий"
+ "SystemMonitorUnknownApp": "невідомий",
+ "MediaSpotifyVolume": "Гучність Spotify"
 }

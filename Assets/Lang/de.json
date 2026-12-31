@@ -163,7 +163,6 @@
  "MediaBack10": "10 Sekunden zurück",
  "MediaForward10": "10 Sekunden vorwärts",
  "MediaMute": "Stummschalten/Stummschaltung aufheben",
- "MediaAppVolume": "{0} Lautstärke",
  "MediaSystemVolume": "Computerlautstärke",
  "MediaRecent": "Kürzlich gespielt",
  "MediaRecentEmpty": "Die von Ihnen gespielten Songs werden hier aufgelistet.",
@@ -2724,5 +2723,6 @@
  "SystemMonitorAlertMemory": "Speicher {0} voll · größter: {1}",
  "SystemMonitorAlertGpu": "Grafiken bei {0} · am stärksten frequentiert: {1}",
  "SystemMonitorAlertTemperature": "Grafikkarte bei {0} · am stärksten ausgelastet: {1}",
- "SystemMonitorUnknownApp": "unbekannt"
+ "SystemMonitorUnknownApp": "unbekannt",
+ "MediaSpotifyVolume": "Spotify-Lautstärke"
 }

@@ -161,7 +161,6 @@
  "MediaBack10": "10 másodperc vissza",
  "MediaForward10": "10 másodperccel előre",
  "MediaMute": "Némítás / némítás feloldása",
- "MediaAppVolume": "{0} kötet",
  "MediaSystemVolume": "Számítógép hangereje",
  "MediaRecent": "Nemrég játszott",
  "MediaRecentEmpty": "Az Ön által játszott dalok listája itt található.",
@@ -2723,5 +2722,6 @@
  "SystemMonitorAlertMemory": "A memória {0} megtelt · legnagyobb: {1}",
  "SystemMonitorAlertGpu": "Grafika itt: {0} · legforgalmasabb: {1}",
  "SystemMonitorAlertTemperature": "Grafikus kártya itt: {0} · legforgalmasabb: {1}",
- "SystemMonitorUnknownApp": "ismeretlen"
+ "SystemMonitorUnknownApp": "ismeretlen",
+ "MediaSpotifyVolume": "Spotify hangerő"
 }

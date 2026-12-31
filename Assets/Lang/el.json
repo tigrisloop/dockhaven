@@ -161,7 +161,6 @@
  "MediaBack10": "10 δευτερόλεπτα πίσω",
  "MediaForward10": "10 δευτερόλεπτα μπροστά",
  "MediaMute": "Σίγαση / κατάργηση σίγασης",
- "MediaAppVolume": "{0} τόμος",
  "MediaSystemVolume": "Ένταση του υπολογιστή",
  "MediaRecent": "Παίχτηκε πρόσφατα",
  "MediaRecentEmpty": "Τα τραγούδια που παίζετε παρατίθενται εδώ.",
@@ -2723,5 +2722,6 @@
  "SystemMonitorAlertMemory": "Μνήμη {0} πλήρης · μεγαλύτερη: {1}",
  "SystemMonitorAlertGpu": "Γραφικά στο {0} · πιο πολυσύχναστο: {1}",
  "SystemMonitorAlertTemperature": "Κάρτα γραφικών στο {0} · πιο απασχολημένος: {1}",
- "SystemMonitorUnknownApp": "άγνωστο"
+ "SystemMonitorUnknownApp": "άγνωστο",
+ "MediaSpotifyVolume": "Ένταση του Spotify"
 }

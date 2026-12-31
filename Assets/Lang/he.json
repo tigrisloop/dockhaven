@@ -161,7 +161,6 @@
  "MediaBack10": "10 שניות אחורה",
  "MediaForward10": "10 שניות קדימה",
  "MediaMute": "השתקה / בטל השתקה",
- "MediaAppVolume": "{0} נפח",
  "MediaSystemVolume": "נפח המחשב",
  "MediaRecent": "שיחק לאחרונה",
  "MediaRecentEmpty": "שירים שאתה מנגן מופיעים כאן.",
@@ -2735,5 +2734,6 @@
  "SystemMonitorAlertMemory": "זיכרון {0} מלא · הגדול ביותר: {1}",
  "SystemMonitorAlertGpu": "גרפיקה ב-{0} · העמוסה ביותר: {1}",
  "SystemMonitorAlertTemperature": "כרטיס מסך ב-{0} · העמוס ביותר: {1}",
- "SystemMonitorUnknownApp": "לא ידוע"
+ "SystemMonitorUnknownApp": "לא ידוע",
+ "MediaSpotifyVolume": "עוצמת הקול של Spotify"
 }

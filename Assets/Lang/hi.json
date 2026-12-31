@@ -163,7 +163,6 @@
  "MediaBack10": "10 सेकंड पहले",
  "MediaForward10": "10 सेकंड आगे",
  "MediaMute": "म्यूट/अनम्यूट करें",
- "MediaAppVolume": "{0} मात्रा",
  "MediaSystemVolume": "कंप्यूटर वॉल्यूम",
  "MediaRecent": "हाल ही में खेला गया",
  "MediaRecentEmpty": "आपके द्वारा बजाए जाने वाले गाने यहां सूचीबद्ध हैं।",
@@ -2724,5 +2723,6 @@
  "SystemMonitorAlertMemory": "मेमोरी {0} पूर्ण · सबसे बड़ी: {1}",
  "SystemMonitorAlertGpu": "{0} पर ग्राफ़िक्स · सबसे व्यस्त: {1}",
  "SystemMonitorAlertTemperature": "{0} पर ग्राफ़िक्स कार्ड · सबसे व्यस्त: {1}",
- "SystemMonitorUnknownApp": "अज्ञात"
+ "SystemMonitorUnknownApp": "अज्ञात",
+ "MediaSpotifyVolume": "स्पॉटिफाई वॉल्यूम"
 }

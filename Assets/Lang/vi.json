@@ -161,7 +161,6 @@
  "MediaBack10": "10 giây trở lại",
  "MediaForward10": "10 giây tiếp theo",
  "MediaMute": "Tắt tiếng/bật tiếng",
- "MediaAppVolume": "{0} âm lượng",
  "MediaSystemVolume": "Âm lượng máy tính",
  "MediaRecent": "Đã chơi gần đây",
  "MediaRecentEmpty": "Các bài hát bạn chơi được liệt kê ở đây.",
@@ -2723,5 +2722,6 @@
  "SystemMonitorAlertMemory": "Bộ nhớ {0} đầy · lớn nhất: {1}",
  "SystemMonitorAlertGpu": "Đồ họa tại {0} · bận rộn nhất: {1}",
  "SystemMonitorAlertTemperature": "Card đồ họa tại {0} · bận rộn nhất: {1}",
- "SystemMonitorUnknownApp": "không rõ"
+ "SystemMonitorUnknownApp": "không rõ",
+ "MediaSpotifyVolume": "Âm lượng Spotify"
 }

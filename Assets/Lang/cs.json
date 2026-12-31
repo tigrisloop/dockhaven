@@ -161,7 +161,6 @@
  "MediaBack10": "10 sekund zpět",
  "MediaForward10": "10 sekund dopředu",
  "MediaMute": "Ztlumit / ztlumit",
- "MediaAppVolume": "{0} objem",
  "MediaSystemVolume": "Hlasitost počítače",
  "MediaRecent": "Nedávno hrané",
  "MediaRecentEmpty": "Zde jsou uvedeny skladby, které hrajete.",
@@ -2738,5 +2737,6 @@
  "SystemMonitorAlertMemory": "Paměť {0} plná · největší: {1}",
  "SystemMonitorAlertGpu": "Grafika v {0} · nejvytíženější: {1}",
  "SystemMonitorAlertTemperature": "Grafická karta na {0} · nejvytíženější: {1}",
- "SystemMonitorUnknownApp": "neznámý"
+ "SystemMonitorUnknownApp": "neznámý",
+ "MediaSpotifyVolume": "Hlasitost Spotify"
 }

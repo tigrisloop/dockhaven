@@ -163,7 +163,6 @@
  "MediaBack10": "10 secondes en arrière",
  "MediaForward10": "10 secondes en avant",
  "MediaMute": "Désactiver/Réactiver le son",
- "MediaAppVolume": "{0} volume",
  "MediaSystemVolume": "Volume de l'ordinateur",
  "MediaRecent": "Joué récemment",
  "MediaRecentEmpty": "Les chansons que vous jouez sont répertoriées ici.",
@@ -2724,5 +2723,6 @@
  "SystemMonitorAlertMemory": "Mémoire {0} pleine · la plus grande : {1}",
  "SystemMonitorAlertGpu": "Graphiques à {0} · le plus occupé : {1}",
  "SystemMonitorAlertTemperature": "Carte graphique à {0} · la plus occupée : {1}",
- "SystemMonitorUnknownApp": "inconnu"
+ "SystemMonitorUnknownApp": "inconnu",
+ "MediaSpotifyVolume": "Volume Spotify"
 }
