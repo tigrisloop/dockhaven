@@ -268,6 +268,106 @@ public sealed class CaptureHistoryTests : IDisposable
         Assert.Empty(CaptureHistory.Languages([], "en", ["en-US"]));
     }
 
+    /// <summary>One kept picture, held open so that Windows will not delete it, then removed.</summary>
+    private string HeldWhileRemoved(CaptureHistory history)
+    {
+        var id = history.Keep(Small(), null)!;
+        history.Wait();
+        using (new FileStream(history.PathOf(id), FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            history.Remove(id);
+            Assert.True(File.Exists(history.PathOf(id)));
+            Assert.Empty(history.Find("invoice"));
+        }
+        return id;
+    }
+
+    [Fact]
+    public void APictureThatCouldNotBeDeletedGoesWithTheNextCapture() => Sta.Run(() =>
+    {
+        var history = New();
+        var held = HeldWhileRemoved(history);
+        history.Keep(Small(), null);
+        history.Wait();
+        Assert.False(File.Exists(history.PathOf(held)));
+        Assert.Single(history.Find("invoice"));
+    });
+
+    [Fact]
+    public void APictureThatCouldNotBeDeletedGoesAtTheNextStart() => Sta.Run(() =>
+    {
+        var held = HeldWhileRemoved(New());
+        var later = New();
+        Assert.Empty(later.Find("invoice"));
+        later.Retry();
+        Assert.Empty(Pictures());
+        Assert.False(File.Exists(Path.Combine(Folder, "delete.txt")));
+    });
+
+    [Fact]
+    public void WhatClearCouldNotDeleteIsTriedAgain() => Sta.Run(() =>
+    {
+        var history = New();
+        history.Keep(Small(), null);
+        history.Wait();
+        using (new FileStream(Pictures()[0], FileMode.Open, FileAccess.Read, FileShare.Read)) Assert.False(history.Clear());
+        New().Retry();
+        Assert.Empty(Pictures());
+    });
+
+    [Fact]
+    public void AnUnreadPictureIsReadWhileAnotherHandleMayDeleteIt() => Sta.Run(() =>
+    {
+        _text = null;
+        var history = New();
+        var first = history.Keep(Small(), null)!;
+        history.Wait();
+        _text = "invoice";
+        var later = New();
+        using (new FileStream(later.PathOf(first), FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, 4096, FileOptions.DeleteOnClose))
+        {
+            later.Keep(Small(), null);
+            later.Wait();
+            Assert.Contains(first, later.Find("invoice").Select(e => e.Id));
+        }
+    });
+
+    [Fact]
+    public void SwitchingOffStopsWhatIsStillWaiting() => Sta.Run(() =>
+    {
+        var caller = Environment.CurrentManagedThreadId;
+        // On when the capture leaves the editor, off by the time the history's own thread gets to it.
+        var history = new CaptureHistory(() => Folder, () => Environment.CurrentManagedThreadId == caller, _ => _text, () => _now);
+        Assert.NotNull(history.Keep(Small(), null));
+        history.Wait();
+        Assert.Empty(Pictures());
+    });
+
+    [Fact]
+    public void ACaptureShowingAnUnkeptCaptureIsNotKept()
+    {
+        var area = new Int32Rect(0, 0, 500, 500);
+        static string? Name(uint id) => "Dockhaven";
+        var pin = new[] { Window(7, 100, 100, 50, 50) };
+        Assert.True(CaptureHistory.Shows(area, pin, "keepass", Name, handle => handle == 7));
+        Assert.False(CaptureHistory.Shows(area, pin, "keepass", Name, _ => false));
+        Assert.False(CaptureHistory.Shows(new Int32Rect(200, 200, 50, 50), pin, "keepass", Name, _ => true));
+        Assert.False(CaptureHistory.Shows(area, pin, "", Name, _ => true)); // nothing is excluded any more
+    }
+
+    [Fact]
+    public void UninstallDeletesTheHistoryAndOneFailureSkipsNothing() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var history = New();
+        history.Keep(Small(), null);
+        history.Wait();
+        var startup = false;
+        AppInstallation.RemoveWhatStays(() => throw new IOException("held"), history, () => startup = true);
+        Assert.Empty(Pictures());
+        Assert.True(startup);
+    });
+
     [Fact]
     public void AResetRemovesTheHistory() => Sta.Run(() =>
     {

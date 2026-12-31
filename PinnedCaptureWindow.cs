@@ -30,16 +30,17 @@ internal sealed class PinnedCaptureWindow : Window
     internal static IReadOnlyList<PinnedCaptureWindow> All => Open;
 
     /// <summary>Pins the picture and gives it the keyboard; false when <see cref="Limit"/> captures are pinned already.</summary>
-    internal static bool Pin(BitmapSource picture, CaptureTargets to)
+    internal static bool Pin(BitmapSource picture, CaptureTargets to, bool keepable)
     {
-        if (TryCreate(picture, to) is not { } pin) return false;
+        if (TryCreate(picture, to, keepable) is not { } pin) return false;
         pin.Show();
         pin.Activate();
         return true;
     }
 
     /// <summary>The window, not shown yet; null at the limit.</summary>
-    internal static PinnedCaptureWindow? TryCreate(BitmapSource picture, CaptureTargets to) => Open.Count < Limit ? new(picture, to) : null;
+    internal static PinnedCaptureWindow? TryCreate(BitmapSource picture, CaptureTargets to, bool keepable = false) =>
+        Open.Count < Limit ? new(picture, to) { Keepable = keepable } : null;
 
     internal static void CloseAll()
     {
@@ -128,6 +129,9 @@ internal sealed class PinnedCaptureWindow : Window
         };
         Open.Add(this);
     }
+
+    /// <summary>Its capture may be kept by screenshot history; a new capture that shows a pin without this is not kept.</summary>
+    internal bool Keepable { get; private init; }
 
     /// <summary>The picture as the keyboard and Narrator reach it.</summary>
     internal UserControl Surface { get; }

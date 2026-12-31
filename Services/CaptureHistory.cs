@@ -38,6 +38,7 @@ internal sealed class CaptureHistory(Func<string> folder, Func<bool> on, Func<Bi
     private readonly object _gate = new();
     private readonly List<(string Id, DateTime Taken, BitmapSource Picture)> _waiting = [];
     private readonly HashSet<string> _tried = []; // read once per run, also when nothing came of it
+    private readonly HashSet<string> _doomed = []; // removed, but Windows would not delete them yet; also in delete.txt
     private List<Entry>? _entries;                // newest last; null until first needed
     private Thread? _worker;
 
@@ -98,13 +99,31 @@ internal sealed class CaptureHistory(Func<string> folder, Func<bool> on, Func<Bi
             ];
     }
 
+    /// <summary>
+    /// Tries again to delete what Windows would not delete before: after the worker's work, and when Dockhaven starts, on or off.
+    /// Without such a picture it only looks whether their list is there.
+    /// </summary>
+    internal void Retry()
+    {
+        lock (_gate)
+        {
+            ReadDoomed();
+            if (_doomed.Count > 0 && _doomed.RemoveWhere(id => Delete(PathOf(id))) > 0) StoreDoomed();
+        }
+    }
+
     internal void Remove(string id)
     {
         if (!Name.IsMatch(id)) return;
         lock (_gate)
         {
             _waiting.RemoveAll(w => w.Id == id);
-            Delete(PathOf(id));
+            if (!Delete(PathOf(id)))
+            {
+                ReadDoomed();
+                _doomed.Add(id);
+                StoreDoomed();
+            }
             if (Load()?.RemoveAll(e => e.Id == id) > 0) Store();
         }
     }
@@ -116,6 +135,7 @@ internal sealed class CaptureHistory(Func<string> folder, Func<bool> on, Func<Bi
         {
             _waiting.Clear();
             _entries = [];
+            _doomed.Clear();
             try
             {
                 if (!Directory.Exists(folder())) return true;
@@ -124,8 +144,13 @@ internal sealed class CaptureHistory(Func<string> folder, Func<bool> on, Func<Bi
                 {
                     var name = Path.GetFileName(file);
                     if (Name.IsMatch(name) || name.StartsWith("index.json", StringComparison.Ordinal) || name.EndsWith(".tmp", StringComparison.Ordinal))
-                        all &= Delete(file);
+                    {
+                        if (Delete(file)) continue;
+                        all = false;
+                        if (Name.IsMatch(name)) _doomed.Add(name);
+                    }
                 }
+                StoreDoomed();
                 return all;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
@@ -143,17 +168,40 @@ internal sealed class CaptureHistory(Func<string> folder, Func<bool> on, Func<Bi
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
     }
 
-    // ---- the index; call these under the gate ----
+    // ---- the files; call these under the gate ----
+
+    private string Doomed => Path.Combine(folder(), "delete.txt");
+
+    private void ReadDoomed()
+    {
+        try
+        {
+            if (File.Exists(Doomed)) _doomed.UnionWith(File.ReadAllLines(Doomed).Where(line => Name.IsMatch(line)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Trace.TraceWarning("Screenshot history: {0}", ex.GetType().Name); }
+    }
+
+    private void StoreDoomed()
+    {
+        try
+        {
+            if (_doomed.Count > 0) Write(Doomed, System.Text.Encoding.ASCII.GetBytes(string.Join('\n', _doomed)));
+            else File.Delete(Doomed);
+        }
+        catch (DirectoryNotFoundException) { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Trace.TraceWarning("Screenshot history: {0}", ex.GetType().Name); }
+    }
 
     /// <summary>Null when the file cannot be read just now: it is then left as it is.</summary>
     private List<Entry>? Load()
     {
         if (_entries is not null) return _entries;
+        ReadDoomed();
         try
         {
             if (!File.Exists(Index)) return _entries = [];
             return _entries = [.. (JsonSerializer.Deserialize<Entry?[]>(File.ReadAllBytes(Index)) ?? [])
-                .OfType<Entry>().Where(e => e.Id is not null && Name.IsMatch(e.Id) && File.Exists(PathOf(e.Id)))];
+                .OfType<Entry>().Where(e => e.Id is not null && Name.IsMatch(e.Id) && !_doomed.Contains(e.Id) && File.Exists(PathOf(e.Id)))];
         }
         catch (JsonException)
         {
@@ -206,6 +254,7 @@ internal sealed class CaptureHistory(Func<string> folder, Func<bool> on, Func<Bi
                 else unread = on() ? Load()?.LastOrDefault(e => e.Text is null && !_tried.Contains(e.Id))?.Id : null;
                 if (next.Id is null && unread is null)
                 {
+                    Retry();
                     _worker = null;
                     return;
                 }
@@ -237,8 +286,8 @@ internal sealed class CaptureHistory(Func<string> folder, Func<bool> on, Func<Bi
         png.Save(bytes);
         lock (_gate)
         {
-            // Cleared or replaced while it was being encoded: it must not come back.
-            if (!_waiting.Exists(w => w.Id == id) || Load() is not { } entries) return;
+            // Switched off, cleared or replaced while it waited: it must not be written.
+            if (!on() || !_waiting.Exists(w => w.Id == id) || Load() is not { } entries) return;
             Write(PathOf(id), bytes.ToArray());
             entries.Add(new Entry(id, taken, null));
             Prune(entries);
@@ -249,7 +298,8 @@ internal sealed class CaptureHistory(Func<string> folder, Func<bool> on, Func<Bi
     private void Read(string id)
     {
         BitmapSource picture;
-        using (var bytes = new MemoryStream(File.ReadAllBytes(PathOf(id))))
+        // Shared for delete: a removal or Clear while the file is being read must not fail.
+        using (var bytes = new FileStream(PathOf(id), FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
         {
             picture = BitmapFrame.Create(bytes, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
             picture.Freeze();
@@ -319,14 +369,16 @@ internal sealed class CaptureHistory(Func<string> folder, Func<bool> on, Func<Bi
     /// <summary>
     /// Whether a window of an excluded program (<paramref name="excluded"/>: the clipboard widget's list of EXE names) is anywhere
     /// in the captured area, also under another window: a capture refused once too often is better than a password kept. A window
-    /// whose program cannot be named counts as excluded while the list has any name.
+    /// whose program cannot be named counts as excluded while the list has any name. So does, while it has one, a window that
+    /// <paramref name="unkept"/> says shows a capture that may not be kept (a pin or an editor): its program may be closed by now.
     /// </summary>
-    internal static bool Shows(Int32Rect area, IEnumerable<ScreenCapture.VisibleWindow> windows, string excluded, Func<uint, string?> name)
+    internal static bool Shows(Int32Rect area, IEnumerable<ScreenCapture.VisibleWindow> windows, string excluded, Func<uint, string?> name,
+        Func<nint, bool>? unkept = null)
     {
         var names = excluded.Split([',', '،'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(n => Path.GetFileNameWithoutExtension(n)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         return names.Count > 0 && windows.Any(w => ScreenCapture.OnMonitor(w.Bounds, area, minimum: 1) is not null
-            && (name(w.Process) is not { } program || names.Contains(program)));
+            && (unkept?.Invoke(w.Handle) == true || name(w.Process) is not { } program || names.Contains(program)));
     }
 
     /// <summary>The program name of a process, null when Windows will not say.</summary>

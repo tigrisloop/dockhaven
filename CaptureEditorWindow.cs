@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
@@ -15,12 +16,12 @@ namespace Dockhaven;
 internal enum CaptureKind { Area, Window, Screen, Scrolling }
 
 /// <summary>Where the buttons of the editor and of a pin send a picture. A test gives its own, so it touches nothing of the person's.</summary>
-internal sealed record CaptureTargets(Func<BitmapSource, bool> Copy, Func<string> Folder, Func<BitmapSource, bool> Pin,
+internal sealed record CaptureTargets(Func<BitmapSource, bool> Copy, Func<string> Folder, Func<BitmapSource, bool, bool> Pin,
     Func<BitmapSource, string?, string?>? Keep = null)
 {
     internal static CaptureTargets Real { get; } = new(CaptureFile.Copy,
         () => CaptureFile.Folder(((App)Application.Current).FeaturePreferences.Current.Capture?.SaveFolder),
-        picture => PinnedCaptureWindow.Pin(picture, Real!),
+        (picture, keepable) => PinnedCaptureWindow.Pin(picture, Real!, keepable),
         CaptureHistory.Shared.Keep);
 }
 
@@ -32,6 +33,7 @@ internal sealed record CaptureTargets(Func<BitmapSource, bool> Copy, Func<string
 /// </summary>
 internal sealed class CaptureEditorWindow : Window
 {
+    private static readonly List<CaptureEditorWindow> Open = [];
     private BitmapSource? _picture;
     private CaptureMarks _marks = new();
     private readonly int _width, _height;
@@ -69,7 +71,7 @@ internal sealed class CaptureEditorWindow : Window
             if (CaptureHistory.Shared.On)
                 taken = (area, present) =>
                 {
-                    keepable = !CaptureHistory.Shows(area, present, ((App)Application.Current).Prefs.ClipboardExcludedApps, CaptureHistory.ProgramName);
+                    keepable = !CaptureHistory.Shows(area, present, ((App)Application.Current).Prefs.ClipboardExcludedApps, CaptureHistory.ProgramName, HoldsUnkept);
                     if (!keepable) status = string.Join(" ", new[] { status, UiText.Get("CaptureHistoryExcluded") }.OfType<string>());
                 };
             var hint = kind switch
@@ -190,10 +192,12 @@ internal sealed class CaptureEditorWindow : Window
         Closed += (_, _) =>
         {
             _closed = true;
+            Open.Remove(this);
             _image.Source = null;
             _picture = null;
             _marks = new();
         };
+        Open.Add(this);
     }
 
     /// <summary>The picture as the keyboard and Narrator reach it.</summary>
@@ -203,6 +207,11 @@ internal sealed class CaptureEditorWindow : Window
 
     /// <summary>Screenshot history may keep what leaves this editor: it is on, and no excluded app was in the capture.</summary>
     internal bool Keepable { get; init; }
+
+    /// <summary>Whether the window is an editor or a pin of Dockhaven's that shows a capture screenshot history may not keep.</summary>
+    internal static bool HoldsUnkept(nint window) => window != 0
+        && Open.Where(editor => !editor.Keepable).Cast<Window>().Concat(PinnedCaptureWindow.All.Where(pin => !pin.Keepable))
+            .Any(held => held.CheckAccess() && new WindowInteropHelper(held).Handle == window);
 
     /// <summary>The words of the status line.</summary>
     internal string Status => _status.Text;
@@ -486,7 +495,7 @@ internal sealed class CaptureEditorWindow : Window
     private void Pin()
     {
         if (Finished() is not { } picture) return;
-        if (!_to.Pin(picture)) { Say(UiText.Format("CapturePinLimit", PinnedCaptureWindow.Limit)); return; }
+        if (!_to.Pin(picture, Keepable)) { Say(UiText.Format("CapturePinLimit", PinnedCaptureWindow.Limit)); return; }
         _kept = _marks.All;
         Remember(picture);
         Say(UiText.Get("CapturePinned"));

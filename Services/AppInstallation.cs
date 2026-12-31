@@ -35,6 +35,18 @@ internal static class AppInstallation
         if (result.ShortcutPath is null) throw new IOException(result.Error);
     }
 
+    /// <summary>
+    /// The names of the person's files and the pictures of their screen, with no program left to delete them, then the startup
+    /// entry. A failure of one of the first two skips neither the other nor what follows.
+    /// </summary>
+    internal static void RemoveWhatStays(Action removeList, CaptureHistory history, Action startup)
+    {
+        foreach (var remove in new[] { removeList, () => history.Clear() })
+            try { remove(); }
+            catch (Exception ex) { AppLog.Write("Uninstall: " + ex.GetType().Name); }
+        startup();
+    }
+
     internal static void BeforeUninstall()
     {
         if (!IsInstalled) return;
@@ -46,8 +58,8 @@ internal static class AppInstallation
         }
         finally
         {
-            FileNameIndex.RemoveList(DataFolder.Root);   // the names of the person's files, with no program left to delete them
-            Preferences.RemoveInstalledStartup(Stub, Current);
+            RemoveWhatStays(() => FileNameIndex.RemoveList(DataFolder.Root), CaptureHistory.Shared,
+                () => Preferences.RemoveInstalledStartup(Stub, Current));
         }
     }
 }

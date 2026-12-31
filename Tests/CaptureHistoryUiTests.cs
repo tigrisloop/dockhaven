@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Dockhaven.Models;
@@ -89,6 +90,40 @@ public sealed class CaptureHistoryUiTests : IDisposable
         editor.Command(Key.S, ModifierKeys.Control);
         editor.Command(Key.P, ModifierKeys.Control);
         Assert.Empty(kept);
+    });
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void APinCarriesWhetherItsCaptureMayBeKept(bool keepable) => Edit(keepable, (editor, _, sent) =>
+    {
+        editor.Command(Key.P, ModifierKeys.Control);
+        Assert.Equal([keepable], sent.PinnedKeepable);
+    });
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AnEditorOrPinThatMayNotBeKeptIsRecognisedByItsWindow(bool keepable) => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        using var sent = new Sent();
+        var editor = new CaptureEditorWindow(Page(), () => true, sent.To) { Keepable = keepable };
+        var pin = PinnedCaptureWindow.TryCreate(Page(), sent.To, keepable)!;
+        var other = new Window();
+        try
+        {
+            Assert.Equal(!keepable, CaptureEditorWindow.HoldsUnkept(new WindowInteropHelper(editor).EnsureHandle()));
+            Assert.Equal(!keepable, CaptureEditorWindow.HoldsUnkept(new WindowInteropHelper(pin).EnsureHandle()));
+            Assert.False(CaptureEditorWindow.HoldsUnkept(new WindowInteropHelper(other).EnsureHandle()));
+            Assert.False(CaptureEditorWindow.HoldsUnkept(0));
+        }
+        finally
+        {
+            editor.Close();
+            pin.Close();
+            other.Close();
+        }
     });
 
     [Fact]

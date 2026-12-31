@@ -37,9 +37,11 @@
 **Invariants.**
 
 - Only what left the editor is kept, with its marks in the pixels. A later copy, save or pin of the same capture removes the earlier version at once, so nothing stays without a later blur.
-- Not kept when a window of a program on the clipboard widget's excluded list was anywhere in the captured area, also under another window, click-through, or inside a Store app's frame. A program that cannot be named counts as excluded while the list has a name. The windows are read around the freeze, never later.
+- Not kept when a window of a program on the clipboard widget's excluded list was anywhere in the captured area, also under another window, click-through, or inside a Store app's frame. A program that cannot be named counts as excluded while the list has a name, and so does an editor or pin of a capture that may not be kept. The windows are read around the freeze, never later.
 - Never in a backup, log or report; a restore switches it on nowhere; Reset settings deletes it. Switching it off keeps the files until Clear.
 - 100 captures or 200 MB, counted on disk. A damaged index is renamed to `index.json.damaged`; Clear removes it and the pictures.
 - One lowest-priority background thread, only while there is something to write or read. Windows shrinks pictures over `OcrEngine.MaxImageDimension`, so larger ones are read in overlapping pieces, once per recognizer language in use (three at most). Without a language the text stays null and is read with a later capture.
 
-**Limits.** A pin or editor of an excluded app's capture that is itself in a new capture is not recognised. Screen text copy and automatic pictures never reach the history.
+- A picture Windows will not delete is listed in `delete.txt` and tried again after the next work and at the next start. Uninstalling deletes the history.
+
+**Limits.** Screen text copy and automatic pictures never reach the history.
