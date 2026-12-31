@@ -40,6 +40,10 @@
 - A music visualizer in the island, off by default, with its sound levels computed in Rust. Nothing is captured while it is hidden or the music is paused, and no sound is stored.
 - Screenshot history, off until you switch it on: captures you make are kept on this PC and can be found in Quick Search by the text in them. Apps you excluded are never kept, and one click clears it all.
 - Resize, convert, compress and clean pictures, and convert or trim videos, from the file preview, Quick Look or a pinned file. The original stays unless you choose to replace it.
+- Connection doctor: from the internet widget, a step-by-step check of the adapter, router, DNS, internet and sign-in pages, with fixes that ask first.
+- Startup apps: see what starts with Windows and switch entries off and on again from the same page. Nothing is deleted, and entries for the whole PC ask for an administrator.
+- System monitor: GPU load, disk activity and temperature where Windows gives them, a small processor graph in the island, and alerts that name the busiest app. Alerts are off until you switch them on.
+- The music card and island sliders move Spotify's own volume where they can reach it, and the computer's volume otherwise.
 
 ### Changed
 - The rounded screen corners are drawn by a small native part written in Rust, in place of four full windows per display.

@@ -15,6 +15,7 @@ The one place where Dockhaven runs something as administrator. Features call it;
 |---|---|
 | `reg.exe` | `delete <key> /f` with or without `/reg:32` or `/reg:64`. The key is below `HKLM\SOFTWARE` and is a program's own: not `Microsoft`, `Classes`, `Policies`, `Clients`, `RegisteredApplications`, `ODBC`, `WOW6432Node` or `WowAA32Node` as a whole or anything in them, except one entry of the installed-programs list (`...\CurrentVersion\Uninstall\<name>`). |
 | `reg.exe` | `add <StartupApproved\Run, Run32 or StartupFolder of HKLM> /v <name> /t REG_BINARY /d <24 hex digits> /f` |
+| `reg.exe` | `delete <StartupApproved\Run, Run32 or StartupFolder of HKLM> /v <name> /f`: one value, to take back what `add` wrote |
 | `schtasks.exe` | `/Change /TN \<task> /ENABLE` or `/DISABLE`. Not below `\Microsoft\Windows\`. |
 | `pnputil.exe` | `/restart-device <enumerator\device\instance>` |
 
