@@ -21,7 +21,7 @@ internal static partial class ElevatedTool
     private const int Cancelled = 1223; // ERROR_CANCELLED: the person said no to Windows' prompt
 
     // Keys below HKLM\SOFTWARE that many programs and Windows share: never removed as a whole.
-    private static readonly string[] SharedKeys = ["Microsoft", "Classes", "Policies", "Clients", "RegisteredApplications", "ODBC", "WOW6432Node", "WowAA32Node",
+    internal static readonly string[] SharedKeys =["Microsoft", "Classes", "Policies", "Clients", "RegisteredApplications", "ODBC", "WOW6432Node", "WowAA32Node",
         "Khronos", "OpenSSH", "Setup", "DefaultUserEnvironment", "SyncIntegrationClients", "IM Providers", "MozillaPlugins", "dotnet"];
 
     /// <summary>How the tool would be started, or null when the program or the arguments are not on the list.</summary>

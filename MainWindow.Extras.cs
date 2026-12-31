@@ -86,10 +86,6 @@ public partial class MainWindow
         AppGridButton.ToolTip = allApps;
     }
 
-    internal IReadOnlyList<(string Name, string Path)> PinnedPrograms() =>
-        _pinnedApps.Where(app => System.IO.Path.IsPathFullyQualified(app.ExecutablePath))
-            .Select(app => (app.Name, app.ExecutablePath)).ToList();
-
     private void AppGridButton_Click(object sender, RoutedEventArgs e) => AppGridWindow.Toggle();
 
     private void DisposeExtras()

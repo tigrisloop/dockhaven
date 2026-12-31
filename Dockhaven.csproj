@@ -55,6 +55,16 @@
   <ItemGroup>
     <None Include="native/out/dockhaven_native.dll" Link="dockhaven_native.dll" Visible="false" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <!-- Parts of .NET that Dockhaven never loads, taken out before deps.json is written (a file that deps.json lists and the folder lacks
+       stops the app at start). Ribbon, XPS and printing: the app has no ribbon and no print, XPS or document viewer; before adding one,
+       take its libraries off this list. The rest only serves a debugger or a .NET crash dump. -->
+  <Target Name="LeaveOutUnusedRuntimeFiles" AfterTargets="ResolveRuntimePackAssets">
+    <ItemGroup>
+      <_UnusedRuntimeFile Include="@(RuntimePackAsset)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)%(Extension)', '^(((System\.Windows\.Controls\.Ribbon|ReachFramework|System\.Printing)(\.resources)?|mscordbi|mscordaccore(_.+)?|Microsoft\.DiaSymReader\.Native\..+)\.dll|createdump\.exe)$'))" />
+      <RuntimePackAsset Remove="@(_UnusedRuntimeFile)" />
+      <ReferenceCopyLocalPaths Remove="@(_UnusedRuntimeFile)" />
+    </ItemGroup>
+  </Target>
   <Target Name="PublishRecovery" AfterTargets="Publish" Condition="$([MSBuild]::IsOSPlatform('Windows'))">
     <!-- A signed file must name its product and version (docs/CODE_SIGNING.md). -->
     <WriteLinesToFile File="$(IntermediateOutputPath)RecoveryInfo.cs" Overwrite="true" Lines="[assembly: System.Reflection.AssemblyProduct(&quot;$(Product)&quot;)];[assembly: System.Reflection.AssemblyInformationalVersion(&quot;$(Version)&quot;)]" />

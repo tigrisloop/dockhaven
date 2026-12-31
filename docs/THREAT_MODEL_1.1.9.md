@@ -7,6 +7,8 @@ Trust: Dockhaven runs as the user. Anything else running as the same user can al
 
 ## 2. MCP server (`Dockhaven.exe --mcp`)
 
+Removed in 1.2.1: there is no server, pipe or tool, and `--mcp` exits at once. The table below describes 1.1.9 to 1.2.0.
+
 | Who can reach it | What they can do | What stops misuse |
 |---|---|---|
 | The MCP client that launched `--mcp` (Claude Desktop, Claude Code) over stdin/stdout | Call the tools the user switched on | Off by default. Per-tool switches in Settings (read tools and action tools separate). Every **action** tool shows a Dockhaven popup unless the user ticked "allow without asking" for that tool. Reading notification text is its own switch, off by default. |

@@ -127,7 +127,6 @@ if ($Full) {
     if ($pubOk) {
         # 8 installer and updater (both run independently of the installed dock)
         $velSetup = $null
-        $bridgeSetup = $null
         $ver = ([xml](Get-Content Dockhaven.csproj -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
         $restore = Run 'vpk restore' 'vpk-restore.log' { dotnet tool restore }
         if ($restore.Code -ne 0) {
@@ -141,30 +140,17 @@ if ($Full) {
             $u = Run 'updater' 'updater-check.txt' { pwsh -NoProfile -File tools/check-velopack-feed.ps1 -DockhavenExe $exe }
             Report 'updater' $(if ($u.Code -eq 0 -and $u.Text -match 'PASS Velopack local feed') { 'PASS' } else { 'FAIL' }) $u.Path
         }
-        $iscc = @("${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe", "$env:LOCALAPPDATA/Programs/Inno Setup 6/ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
-        if (-not $iscc) { Report 'bridge' 'INCOMPLETE' 'ISCC not installed' }
-        else {
-            $bridge = Join-Path $logs ('bridge-' + [Guid]::NewGuid().ToString('N'))
-            $i = Run 'bridge publish' 'bridge-publish.log' { dotnet publish -c Release -p:PublishProfile=WindowsInstaller -o $bridge }
-            if ($i.Code -eq 0) {
-                $i = Run 'bridge' 'inno-bridge.log' { & $iscc "/DAppVersion=$ver" "/DSourceDir=$bridge" "/DOutDir=$bridge" installer/Dockhaven.iss }
-            }
-            $setup = Join-Path $bridge "Dockhaven-Setup-$ver.exe"
-            if ($i.Code -eq 0 -and (Test-Path -LiteralPath $setup)) { $bridgeSetup = $setup }
-            Report 'bridge' $(if ($i.Code -eq 0 -and (Test-Path -LiteralPath $setup)) { 'PASS' } else { 'FAIL' }) $i.Path
-        }
         # 9 perf budget (needs the dock closed too)
         if ($dockRunning) { }
         elseif (-not (Test-Path (Join-Path $root 'docs/baseline/budget.json'))) { Report 'perf' 'INCOMPLETE' 'no docs/baseline/budget.json yet' }
         else {
             $options = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'tools/perf-probe.ps1', '-Compare', '-PublishDir', $pub)
             if ($velSetup) { $options += @('-VelopackSetupPath', $velSetup) }
-            if ($bridgeSetup) { $options += @('-BridgeSetupPath', $bridgeSetup) }
             $pf = Run 'perf' 'perf.log' { powershell @options }
             Report 'perf' $(if ($pf.Code -eq 0) { 'PASS' } else { 'FAIL' }) $pf.Path
         }
     } else {
-        foreach ($s in 'check', 'check:appbars', 'check:clocklooks', 'check:newui', 'check:docklayout', 'updater', 'installer', 'bridge', 'perf') { Report $s 'FAIL' 'publish failed' }
+        foreach ($s in 'check', 'check:appbars', 'check:clocklooks', 'check:newui', 'check:docklayout', 'updater', 'installer', 'perf') { Report $s 'FAIL' 'publish failed' }
     }
 
     # 10 clean tree

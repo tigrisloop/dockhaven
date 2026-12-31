@@ -36,13 +36,6 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
     internal static string UninstallKeyFor(string? appId) =>
         $@"Software\Microsoft\Windows\CurrentVersion\Uninstall\{{{(Guid.TryParse(appId, out var id) ? id.ToString("D").ToUpperInvariant() : DefaultInstallAppId)}}}_is1";
 
-    /// <summary>Parses a build version that may carry a prerelease or build suffix ("1.2.0-beta1+sha").</summary>
-    internal static bool TryParseBuildVersion(string? text, out Version version)
-    {
-        var end = text?.IndexOfAny(['-', '+']) ?? -1;
-        return Version.TryParse(end >= 0 ? text![..end] : text, out version!);
-    }
-
     internal static bool IsRepository(string? repository) => repository is not null &&
         Regex.IsMatch(repository, @"\A[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+\z") &&
         repository.Split('/')[1] is not ("." or "..");
@@ -126,26 +119,6 @@ internal sealed record ReleaseUpdate(Version Version, Uri Download, long Size, b
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern uint GetFinalPathNameByHandleW(Microsoft.Win32.SafeHandles.SafeFileHandle file, StringBuilder path,
         uint length, uint flags);
-
-    internal static async Task<ReleaseUpdate?> CheckAsync(HttpClient client, string repository, Version bridgeVersion)
-    {
-        if (!IsRepository(repository)) throw new ArgumentException("Invalid GitHub repository.", nameof(repository));
-        using var response = await client.GetAsync($"https://api.github.com/repos/{repository}/releases/tags/v{bridgeVersion}");
-        if (response.StatusCode == HttpStatusCode.NotFound) throw new IOException("The public release feed is unavailable.");
-        response.EnsureSuccessStatusCode();
-        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        var release = document.RootElement;
-        var tag = release.GetProperty("tag_name").GetString();
-        if (release.GetProperty("draft").GetBoolean() || release.GetProperty("prerelease").GetBoolean() || tag != $"v{bridgeVersion}")
-            return null;
-
-        foreach (var asset in release.GetProperty("assets").EnumerateArray())
-            if (asset.GetProperty("name").ValueEquals(InnoMigration.SetupAsset) &&
-                VerifiedGitHubDownloads.ParseAsset(repository, bridgeVersion, asset) is { } verified) return verified;
-        throw new InvalidDataException("The release has no verifiable Velopack setup.");
-    }
-
-    internal Task DownloadAsync(string path) => DownloadAsync(Client, path);
 
     internal async Task DownloadAsync(HttpClient client, string path, Action<int>? progress = null,
         CancellationToken cancellation = default, bool overwrite = false)

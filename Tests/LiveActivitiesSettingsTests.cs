@@ -31,7 +31,19 @@ public sealed class LiveActivitiesSettingsTests
             Set(window, "_featureRefreshes", refreshes);
             var panel = new StackPanel();
             typeof(SettingsWindow).GetMethod("BuildLiveActivitiesPanel", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, [panel]);
-            var toggle = Assert.Single(ScreenReader.Walk(panel).OfType<CheckBox>());
+            var toggles = ScreenReader.Walk(panel).OfType<CheckBox>().ToList();
+            Assert.Equal(3, toggles.Count);
+            var toggle = toggles[0];
+            var (claude, downloads) = (toggles[1], toggles[2]);
+            Assert.False(claude.IsChecked);
+            Assert.False(downloads.IsChecked);
+            claude.IsChecked = true;
+            Assert.True(preferences.Current.LiveActivities!.ClaudeCode);
+            Assert.False(preferences.Current.LiveActivities.Downloads);
+            downloads.IsChecked = true;
+            claude.IsChecked = false;
+            Assert.False(preferences.Current.LiveActivities!.ClaudeCode);
+            Assert.True(preferences.Current.LiveActivities.Downloads);
 
             Assert.False(toggle.IsChecked);
             Assert.False(preferences.Current.Island);

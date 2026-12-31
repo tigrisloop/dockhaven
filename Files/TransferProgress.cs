@@ -1,5 +1,8 @@
+using System.ComponentModel;
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using Dockhaven.Services;
 
 namespace Dockhaven.Files;
 
@@ -149,5 +152,54 @@ internal static class TransferList
     internal static void Reset()
     {
         lock (Gate) Items.Clear();
+    }
+}
+
+/// <summary>The island's cards for Dockhaven's own transfers (<see cref="TransferList"/>). It only listens: with none running it does nothing.</summary>
+internal static class TransferCards
+{
+    private const string Prefix = "transfer:";
+
+    internal static Action Start(LiveActivities board)
+    {
+        var ui = Dispatcher.CurrentDispatcher;
+        void Show(TransferProgress job)
+        {
+            var id = Prefix + job.Id;
+            if (!job.IsActive)
+            {
+                board.Remove(id);
+                return;
+            }
+            var to = Path.GetFileName(Path.TrimEndingDirectorySeparator(job.Destination));
+            var card = new LiveActivity(id, "IconCopy",
+                UiText.Format(job.Kind == TransferKind.Move ? "LiveActivitiesMoving" : "LiveActivitiesCopying", to.Length > 0 ? to : job.Destination),
+                LiveActivities.Transfer)
+            {
+                // Whole percents: a copy reports far more often than the line can show.
+                Progress = job.WorkTotal > 0 ? Math.Floor(100 * Math.Clamp(job.WorkDone / job.WorkTotal, 0, 1)) / 100 : null
+            };
+            if (board.Cards.FirstOrDefault(c => c.Id == id) != card) board.Show(card);
+        }
+        void Changed(TransferProgress job)
+        {
+            // TransferList calls on the copy's own thread when the window thread did not answer in time.
+            if (ui.CheckAccess()) Show(job);
+            else ui.BeginInvoke(() => Show(job));
+        }
+        void All()
+        {
+            foreach (var job in TransferList.Jobs) Show(job);
+        }
+        void LanguageChanged(object? sender, PropertyChangedEventArgs e) => All();
+
+        TransferList.Changed += Changed;
+        UiText.Current.PropertyChanged += LanguageChanged;
+        All();
+        return () =>
+        {
+            TransferList.Changed -= Changed;
+            UiText.Current.PropertyChanged -= LanguageChanged;
+        };
     }
 }

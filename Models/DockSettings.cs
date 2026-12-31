@@ -158,8 +158,6 @@ public sealed record DockSettings(
     IReadOnlyDictionary<string, string>? DesktopWallpapers = null,
     // Workspaces: named sets of programs with their windows' display and place. A workspace is pinned to the dock as "dockhaven-workspace:<id>". Null: none.
     IReadOnlyList<Dockhaven.Services.Workspace>? Workspaces = null,
-    // Plugins the user enabled: the id and the hash of the exact plugin.json they agreed to (a changed file is off again). Null: none.
-    IReadOnlyList<Dockhaven.Services.PluginApproval>? EnabledPlugins = null,
     // The built-in macOS Big Sur icon pack for well-known programs. On by default; a custom icon always wins.
     bool MacIconPack = true,
     // Closing a window from the dock (preview card, "Close windows") plays it shrinking into its tile. Off by default; needs the genie effect.
@@ -174,8 +172,6 @@ public sealed record DockSettings(
     int LowBatteryAlert = 0,
     // Smart Dock Profiles: named sets of the dock's own pins, chosen by hand or by display, Wi-Fi name or time of day. Off by default.
     DockProfileSettings? DockProfiles = null,
-    // The Dockhaven MCP server (lets an AI app such as Claude control the dock, tool by tool). Off by default; every tool is off until switched on.
-    Dockhaven.Services.Mcp.McpSettings? Mcp = null,
     // Ask AI about the window in front (Alt+Shift+A). Off by default; the key is kept apart in a DPAPI file, never here.
     Dockhaven.Services.Ai.AskAiSettings? AskAi = null,
     // Glass style "Lens": the dock edges bend what is behind them (pixel shader). Off by default ("Classic").

@@ -87,3 +87,9 @@
 - 2026-12-30: F38: app updates through winget extended (update all, progress, weekly check).
 - 2026-12-30: F42: storage window (feature 42).
 - 2026-12-30: F35: player picker and sleep timer (feature 35).
+- 2026-12-30: F46: live activities in the island (feature 46).
+- 2026-12-30: F39: uninstaller with leftover cleanup (feature 39).
+- 2026-12-30: F52: screen time (feature 52).
+- 2026-12-30: F36: music visualizer (feature 36); capture and band levels in native/src/sound.rs.
+- 2026-12-30: removed plugin support, the MCP server, the Inno bridge with the in-app Inno migration, and unused .NET runtime files from the publish.
+- 2026-12-30: RM2: removed plugin support, the MCP server, the Inno installer bridge and unused .NET files.

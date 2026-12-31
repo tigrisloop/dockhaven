@@ -34,6 +34,10 @@
 - App updates: update all of them with progress, stop after the current one, see an app's terms before accepting, and an optional weekly check that only tells you.
 - Storage window: the largest folders, old downloads, temp files and the Recycle Bin, with deletes to the bin only for what you tick.
 - Pick which player the island and media keys control, and set a sleep timer that fades out and pauses.
+- Live Activities: the island shows music, file transfers, and, if you switch them on, downloads and Claude Code activity.
+- Uninstall apps and then clear their leftovers: a list with confidence levels, a registry backup first, files go to the Recycle Bin, and nothing is ticked for you.
+- Screen time: time per app for today and the last seven days, optional daily limits with a gentle reminder, kept only on this PC. Off until you switch it on.
+- A music visualizer in the island, off by default, with its sound levels computed in Rust. Nothing is captured while it is hidden or the music is paused, and no sound is stored.
 
 ### Changed
 - The rounded screen corners are drawn by a small native part written in Rust, in place of four full windows per display.
@@ -68,6 +72,11 @@
 - The compact-only dock mode and its small Settings window; the full dock always runs on the main display, and other displays keep their compact docks. Someone who ran compact only finds those pins on the full dock (after any it already had), on the same screen edge, and a running dock effect moves to Settings. Closing the dock (Alt+F4) now brings it back.
 - "Modern app icons" (Simple Icons logos for popular apps and sites in the dock). Apps show their own icon, the macOS icon pack or your custom icon.
 - Hot corners (holding the pointer in a screen corner to run an action). The actions stay: record a shortcut for them in Settings, Keyboard, or put one on a mouse button (Settings, Mouse tools). Quick Note opens that way too.
+- Plugins: the settings row, their Quick Search entries and the plugin guide. Saved workspaces stay. Plugin files you added are left where they are.
+- The Dockhaven MCP server and its settings row. An AI app still set to run `Dockhaven.exe --mcp` gets nothing: it exits at once.
+- The older setup (`Dockhaven-Setup-<version>.exe`) and the in-app move from it. Dockhaven 1.1.x is no longer offered an update: run the new setup, then uninstall the old entry in Installed apps.
+- About no longer says "Not installed" for a copy that the current setup installed.
+- Parts of .NET that Dockhaven never loads (ribbon, XPS and printing libraries, debugger and crash-dump files): the installed folder is 10.6 MB smaller.
 
 ## 1.2.0 (2026-12-17)
 

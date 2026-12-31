@@ -546,7 +546,6 @@ public sealed partial class QuickSearchWindow : OverlayWindow
         var action = match.Action;
         var isCommand = action.Kind == SettingsKind.Command;
         var isWorkspace = action.Kind == SettingsKind.Workspace;
-        var isPlugin = action.Kind == SettingsKind.Plugin;
         var isOwnPage = action.Kind == SettingsKind.Dockhaven;
         return new(match.Id, match.Title, SettingsCatalog.KindLabel(action.Kind), () => Ui.Icon(action.Icon, 18), () =>
         {
@@ -556,14 +555,13 @@ public sealed partial class QuickSearchWindow : OverlayWindow
             if (isCommand && Enum.TryParse<SystemCommandId>(action.Target[QuickSearchActions.CommandPrefix.Length..], out var id)
                 && WindowsCommands.All.FirstOrDefault(c => c.Id == id) is { } command) opened = WindowsCommands.Run(command);
             else if (isWorkspace) { if (Workspaces.IdOf(action.Target) is { } workspaceId) ((App)Application.Current).RunWorkspace(workspaceId, openAgain: false); }
-            else if (isPlugin) { if (Plugins.ActionFor(action.Target) is { } requested) Plugins.Run(requested, Ui.ShowHud); }
             else if (isOwnPage) ((App)Application.Current).ShowSettings(action.Target[FeaturePage.TargetPrefix.Length..]);
             else opened = !isCommand && Open(action.Target);
             // A command the user said no to was not used.
             if (!opened) return;
             AppUsage.Record(AppUsage.KeyOf(action.Target));
             Remember();
-        }, isCommand || isWorkspace || isPlugin || isOwnPage ? []
+        }, isCommand || isWorkspace || isOwnPage ? []
             : [(PinLabel, () => ((App)Application.Current).PinSearchResult(action.Target, match.Title)), ShelfPin(match.Title, action.Target)]);
     }
 

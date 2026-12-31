@@ -21,16 +21,15 @@ A short map for contributors. Dockhaven is one WPF application (`Dockhaven.cspro
 
 ## Services
 
-`Services/` holds the logic that has no window of its own: theme and glass (`ThemeManager.cs`, `ThemeStyles.cs`), weather, prayer times, lyrics (`Lyrics.cs`, LRCLIB), settings storage and backup (`DockSettingsStore.cs`, `SettingsBackup.cs`), live wallpaper (`LiveWallpaper.cs`, WebView2), the phone link (`PhoneShare.cs`), GitHub download verification (`VerifiedGitHubUpdates.cs` and `ReleaseUpdate.cs`) and the Inno handoff (`InnoMigration.cs`), power saving, shortcut safety (`ShortcutPolicy.cs`) and Windows notifications (`Notifications/`).
+`Services/` holds the logic that has no window of its own: theme and glass (`ThemeManager.cs`, `ThemeStyles.cs`), weather, prayer times, lyrics (`Lyrics.cs`, LRCLIB), settings storage and backup (`DockSettingsStore.cs`, `SettingsBackup.cs`), live wallpaper (`LiveWallpaper.cs`, WebView2), the phone link (`PhoneShare.cs`), GitHub download verification (`VerifiedGitHubUpdates.cs` and `ReleaseUpdate.cs`), power saving, shortcut safety (`ShortcutPolicy.cs`) and Windows notifications (`Notifications/`).
 
 Added in 1.1.8: sun and theme (`SunTimes.cs`, `SunTheme.cs`, `ThemeFile.cs`, `WallpaperAccent.cs`), per-app rules and groups (`AppRules.cs`, `Groups.cs`, `FolderStacks.cs`), wallpapers per virtual desktop and built-in scenes (`DesktopWallpapers.cs`, `Scenes.cs` with `Assets/Scenes/`), world cities (`WorldCities.cs`), screen text (`ScreenTextGrab.cs`), Bluetooth toast (`BluetoothWatcher.cs`) and Control Center layout (`ControlCenterLayout.cs`).
 
-Workspaces (`Workspaces.cs`, `MainWindow.Workspaces.cs`, `SettingsWindow.Workspaces.cs`) and plugins (`Plugins.cs`, `SettingsWindow.Plugins.cs`, `docs/PLUGIN_SDK.md`).
+Workspaces (`Workspaces.cs`, `MainWindow.Workspaces.cs`, `SettingsWindow.Workspaces.cs`).
 
 Win32 and COM calls are written with P/Invoke next to the feature that needs them.
 
 ## 1.1.9 additions
-- `Services/Mcp/` the MCP server: `McpServer` (protocol and permissions), `McpTransport` (stdio bridge and the user-only named pipe), `McpHost` (the running app's side). See `docs/MCP.md`, ADR 0002.
 - `Services/Ai/AskAi.cs`: the one AI client. Since 1.2.1 Mars uses it (`MarsSession.cs`, `MarsRingWindow.cs`, `MarsBoxWindow.cs`, `MarsChatWindow.cs`, `Services/Ai/MarsSpeech.cs`, `Services/Ai/LocalWhisper.cs`, `docs/wiki/mars.md`, ADR 0006).
 - `DesktopsOverview.cs`; `Models/DockProfiles.cs`, `Services/DockProfileLogic.cs`, `DockProfileHost.cs`; `Services/AudioOutputs.cs`; `Services/MusicTint.cs`; `Services/KeyboardLayouts.cs`.
 - Left out: phone bridge (ADR 0003), global menu bar (`docs/wiki/global-menu-spike.md`).
@@ -53,8 +52,7 @@ The app tests itself: `Dockhaven.exe --check report.txt` runs the `Checks.*.cs` 
 
 ## Packaging and releases
 
-- `Properties/PublishProfiles/WindowsInstaller` publishes the self-contained single file that the setup carries. There is only the setup: no separate portable or framework-dependent download.
+- `Properties/PublishProfiles/WindowsInstaller` sets the self-contained publish that Velopack packs. There is only the setup: no separate portable or framework-dependent download.
 - `Recovery/Recovery.cs` is a tiny separate program that puts the Windows taskbar back.
 - `tools/pack-velopack.ps1` packages the self-contained Windows build. Velopack replaces `current` on update. Its root launcher holds the sign-in target, and the separate `%LocalAppData%\Dockhaven` folder holds user data.
-- `installer/Dockhaven.iss` builds the unchanged Inno upgrade bridge for 1.2.x.
-- `.github/workflows/` builds on every push (`build.yml`), scans code with CodeQL, and publishes both installers together to GitHub Releases when a `v*` tag is pushed (`release.yml`).
+- `.github/workflows/` builds on every push (`build.yml`), scans code with CodeQL, and publishes the setup to GitHub Releases when a `v*` tag is pushed (`release.yml`).

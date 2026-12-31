@@ -26,13 +26,12 @@ public partial class App
     internal static bool ShouldCheckUpdates(Preferences prefs, bool background) =>
         !background || prefs.UpdateNotify || prefs.AutoUpdate;
 
-    private void CompleteFirstInstall(bool migrated)
+    private void CompleteFirstInstall()
     {
         if (!AppInstallation.IsInstalled) return;
         try
         {
-            FirstRun.Run(AppInstallation.SetupPending, _firstInstalledRun, migrated || File.Exists(InnoMigration.PendingCleanup),
-                DataDirectory, Preferences.StartsAtLogin,
+            FirstRun.Run(AppInstallation.SetupPending, _firstInstalledRun, DataDirectory, Preferences.StartsAtLogin,
                 () => { var choice = GlassDialog.InstallOptions(); return _exiting ? null : choice; },
                 choice =>
                 {
@@ -80,7 +79,9 @@ public partial class App
             await CheckVelopackUpdatesAsync(owner, background);
             return;
         }
-        await CheckInnoMigrationAsync(owner, background);
+        if (background) return; // only a copy Setup installed can update itself
+        if (owner?.IsVisible == true) MessageBox.Show(owner, UiText.Get("UpdateNoFeed"), Preferences.AppName);
+        else MessageBox.Show(UiText.Get("UpdateNoFeed"), Preferences.AppName);
     }
 
     private async Task CheckVelopackUpdatesAsync(Window? owner, bool background)
@@ -94,7 +95,7 @@ public partial class App
 
         if (_checkingUpdate) { Show(UiText.Get("UpdateChecking")); return; }
         if (!ReleaseUpdate.IsRepository(ReleaseUpdate.Repository)) { Show(UiText.Get("UpdateNoFeed")); return; }
-        if (InnoMigration.IsElevated()) { Show(UiText.Get("UpdateReopenStandard")); return; }
+        if (AppInstallation.IsElevated()) { Show(UiText.Get("UpdateReopenStandard")); return; }
         var repository = ReleaseUpdate.Repository!;
         _checkingUpdate = true;
         Window? progress = null;
@@ -130,9 +131,9 @@ public partial class App
                 (!background || (Prefs.AutoUpdate && !NotificationBanner.IsFullScreenAppInFront()));
 
             if (!CanRestart()) { Show(UiText.Get("UpdateTransferInProgress")); return; }
-            InnoMigration.VerifyDefaultDestination();
-            if (!InnoMigration.HasNoRedirects(AppInstallation.Current) ||
-                !InnoMigration.HasNoRedirects(Path.Combine(AppInstallation.Root, "Update.exe"))) throw new InvalidDataException();
+            AppInstallation.VerifyDefaultDestination();
+            if (!AppInstallation.HasNoRedirects(AppInstallation.Current) ||
+                !AppInstallation.HasNoRedirects(Path.Combine(AppInstallation.Root, "Update.exe"))) throw new InvalidDataException();
             await VerifiedGitHubUpdates.CheckCachedPackageAsync(Path.Combine(AppInstallation.Root, "packages"), target);
             using var cancel = new CancellationTokenSource();
             Action<int>? report = null;

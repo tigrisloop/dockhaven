@@ -17,8 +17,8 @@ public sealed class FirstRunTests : IDisposable
     public void Dispose() => Directory.Delete(_folder, true);
 
     /// <summary>One start of an installed copy. A given answer is saved the way the app saves it: into settings.json.</summary>
-    private void Start(bool firstRun = false, bool migrated = false, bool startsAtSignIn = false, bool answered = true) =>
-        FirstRun.Run(Marker, firstRun, migrated, Data, () => startsAtSignIn,
+    private void Start(bool firstRun = false, bool startsAtSignIn = false, bool answered = true) =>
+        FirstRun.Run(Marker, firstRun, Data, () => startsAtSignIn,
             () => { _asked++; return answered ? (true, false) : null; },
             choice => { _applied.Add(choice); File.WriteAllText(Path.Combine(Data, "settings.json"), "{}"); });
 
@@ -67,15 +67,6 @@ public sealed class FirstRunTests : IDisposable
         File.WriteAllText(Path.Combine(Data, file), "{}");
         File.WriteAllText(Marker, "");
         Start(firstRun: true);
-        Assert.Equal(0, _asked);
-        Assert.False(File.Exists(Marker));
-    }
-
-    [Fact]
-    public void NoQuestionAfterAnInnoMigration()
-    {
-        File.WriteAllText(Marker, "");
-        Start(firstRun: true, migrated: true);
         Assert.Equal(0, _asked);
         Assert.False(File.Exists(Marker));
     }

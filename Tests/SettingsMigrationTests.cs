@@ -14,7 +14,7 @@ public class SettingsMigrationTests
         Path.Combine(DataFolder.Root, "migration-" + Guid.NewGuid().ToString("N"))).FullName;
 
     /// <summary>Settings of removed features: an old file may hold them, a saved one does not.</summary>
-    private static readonly string[] Removed = ["HotCorners", "QuickNote", "ModernAppIcons", "AdvancedDock"];
+    private static readonly string[] Removed = ["HotCorners", "QuickNote", "ModernAppIcons", "AdvancedDock", "EnabledPlugins", "Mcp"];
 
     [Theory]
     [InlineData("defaults")]
@@ -130,7 +130,7 @@ public class SettingsMigrationTests
             var target = Assert.IsType<JsonObject>(actual);
             foreach (var (key, value) in fields)
             {
-                if (Removed.Contains(key)) continue;
+                if (path.EndsWith(".json") && Removed.Contains(key)) continue; // top level only
                 Assert.True(target.TryGetPropertyValue(key, out var saved), $"Missing {path}.{key}");
                 AssertRetained(value, saved, $"{path}.{key}");
             }
