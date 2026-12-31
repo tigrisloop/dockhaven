@@ -55,8 +55,18 @@ public sealed class InternetWidget : DockWidget
         _dot.Fill = Yellow;
         _card.Children.Add(Ui.Header(UiText.Get("NetTitle"), () => _popup.Close()));
         _card.Children.Add(_details);
+        var doctor = Ui.Pill(UiText.Get("DoctorOpen"), (_, _) => { _popup.Close(); ConnectionDoctorWindow.Open(); });
+        doctor.HorizontalAlignment = HorizontalAlignment.Left;
+        doctor.Margin = new Thickness(0, 10, 0, 0);
+        AutomationProperties.SetName(doctor, UiText.Get("DoctorOpen"));
+        _card.Children.Add(doctor);
         _timer.Tick += (_, _) => _ = CheckAsync();
-        UiText.Current.PropertyChanged += (_, _) => Render();
+        UiText.Current.PropertyChanged += (_, _) =>
+        {
+            ((TextBlock)doctor.Content).Text = UiText.Get("DoctorOpen");
+            AutomationProperties.SetName(doctor, UiText.Get("DoctorOpen"));
+            Render();
+        };
     }
 
     public override string Id => WidgetIds.Internet;

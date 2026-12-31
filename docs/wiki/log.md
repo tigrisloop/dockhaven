@@ -96,3 +96,6 @@
 - 2026-12-31: F32: screenshot history with text search (feature 32).
 - 2026-12-31: RM1: removed hot corners, the modern app icons setting and the compact dock; compact users' settings move to the full dock.
 - 2026-12-31: N1: shell icon and thumbnail helper (native/, dockhaven-shell.exe).
+- 2026-12-31: F37: image and video quick actions (feature 37).
+- 2026-12-31: F44: connection doctor (feature 44).
+- 2026-12-31: F40: startup apps manager (feature 40).

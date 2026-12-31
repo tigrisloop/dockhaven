@@ -50,6 +50,7 @@ public partial class App
             VoiceRecorder.SaveBeforeExit(VoiceRecorder.SessionEndLimit, () => // a memo can take seconds: it is written beside these
             {
                 DisplayMode.GoBackNow(); // an unanswered display change, before its guard is ended with the session
+                MediaOutput.CancelAll(TimeSpan.FromSeconds(2)); // Windows may stop the process before OnExit
                 _reveal?.PutBackNow(); // windows a wallpaper click has put aside
                 _mouseTools?.Dispose(); // the pointer back, also when an installer replaces the dock
             });
