@@ -54,3 +54,4 @@ Page: [system-monitor.md](system-monitor.md) (the shared sampler, the readings, 
 Page: [theme-gallery.md](theme-gallery.md) (the gallery: index, download checks, install, update, uninstall).
 Page: [desk-dashboard.md](desk-dashboard.md) (the widget dashboard: how it is opened, closed, and what it shares with the desktop widgets).
 Page: [automations.md](automations.md) (automations: triggers, actions, what a restore or sync may not switch on).
+Page: [whats-new.md](whats-new.md) (What's new after an update and the new-user tour: when each shows).
