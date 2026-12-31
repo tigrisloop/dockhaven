@@ -28,6 +28,30 @@ Every item was reviewed by an agent that did not write it. The whole release the
 - Nothing was tried by hand with a second display, on Windows 10, on a laptop, with Narrator, with a real AI provider or a real microphone. The steps are in `docs/tester-sheet-1.2.1.md`, `docs/tester-sheet-windows10.md`, `docs/tester-sheet-narrator.md` and `docs/tester-sheet-issue-7.md`.
 - Install, update and uninstall on a clean Windows were not run.
 
+## Rerun on 2026-12-31
+
+The table above is for the build of 2026-12-30. Since then features were added and removed and parts were rewritten in Rust. `tools/release-gate.ps1 -Full` on commit `450be0a4`, one Windows 11 PC with one display:
+
+| Check | Result |
+|---|---|
+| Build, warnings | 0 errors, 0 warnings |
+| Unit tests | 5693 passed, 0 failed |
+| Languages | PASS |
+| `--check` full suite | PASS; skipped: wallpaper click-through, further display dock, Task Manager did not open a window |
+| `--check` mode `appbars` | INCOMPLETE: no second display |
+| `--check` modes `clocklooks`, `newui`, `docklayout` | PASS |
+| Installer, updater check | PASS |
+| Speed probe | PASS; 140 and 163 GDI objects, 204 and 261 MB (default, all features); publish folder 188 MB, installer 94.8 MB |
+| Gate result | INCOMPLETE (exit 2), only because of the second display |
+
+Found by the gate on this day and fixed:
+
+- Menus could end the dock: the .NET trim had removed three libraries that WPF loads by name. A test now guards the trim list.
+- The dock stayed half a side strip off centre after it was moved from a side edge. The appbar check now covers it.
+- In the check itself, a Start app menu was left open and held the mouse, so the click through the dock failed in some runs.
+
+Not tried by hand after the changes: the new features with real installs, real deletes, real media players, real OneDrive or NAS folders, or automations on real hardware. The security reviews below did not cover what was added after 2026-12-30 as a whole; each added item had one review by another agent. Focus Guard (8) and the presenter tools (33) are not in this build. The old installer bridge is gone, so users of 1.1.x are no longer offered updates.
+
 ## Open
 
 - Minor, for 1.2.2: if a display goes and returns within about a tenth of a second while tiling is on, switching tiling off later can put one window in the middle of the main display instead of where it was.
