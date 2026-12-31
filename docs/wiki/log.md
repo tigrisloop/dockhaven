@@ -105,3 +105,4 @@
 - 2026-12-31: F47: theme gallery (feature 47).
 - 2026-12-31: F19: widget dashboard (feature 19).
 - 2026-12-31: F45: settings sync folder (feature 45).
+- 2026-12-31: F48: automations (feature 48).
