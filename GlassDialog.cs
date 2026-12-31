@@ -20,16 +20,7 @@ internal sealed class GlassDialog : Window
         Topmost = true;
         UseLayoutRounding = true;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/Dockhaven;component/Design/SettingsControls.xaml", UriKind.Relative) });
-        SetResourceReference(BackgroundProperty, "SettingsBackground");
-        SetResourceReference(ForegroundProperty, "TextPrimary");
-        SetResourceReference(FontFamilyProperty, "InterfaceFont");
-        SetBinding(FlowDirectionProperty, new System.Windows.Data.Binding(nameof(UiText.FlowDirection)) { Source = UiText.Current });
-        SourceInitialized += (_, _) =>
-        {
-            if (SettingsBackdrop.TryEnable(this, ThemeManager.CurrentTheme) && Application.Current.Resources.Contains("SettingsGlassMaterial"))
-                SetResourceReference(BackgroundProperty, "SettingsGlassMaterial");
-        };
+        Dress(this);
 
         var text = new TextBlock { Text = message, FontSize = 15, TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 22) };
         var yesButton = new Button { Content = yes, Padding = new(22, 7, 22, 7), MinWidth = 90, Margin = new(0, 0, 8, 0), IsDefault = defaultYes };
@@ -52,6 +43,21 @@ internal sealed class GlassDialog : Window
         {
             if (e.Key is Key.Left or Key.Right && (yesButton.IsKeyboardFocused || noButton.IsKeyboardFocused))
             { (yesButton.IsKeyboardFocused ? noButton : yesButton).Focus(); e.Handled = true; }
+        };
+    }
+
+    /// <summary>The frosted glass of Settings, its controls and the reading direction, for a window built in code.</summary>
+    internal static void Dress(Window window)
+    {
+        window.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/Dockhaven;component/Design/SettingsControls.xaml", UriKind.Relative) });
+        window.SetResourceReference(BackgroundProperty, "SettingsBackground");
+        window.SetResourceReference(ForegroundProperty, "TextPrimary");
+        window.SetResourceReference(FontFamilyProperty, "InterfaceFont");
+        window.SetBinding(FlowDirectionProperty, new System.Windows.Data.Binding(nameof(UiText.FlowDirection)) { Source = UiText.Current });
+        window.SourceInitialized += (_, _) =>
+        {
+            if (SettingsBackdrop.TryEnable(window, ThemeManager.CurrentTheme) && Application.Current.Resources.Contains("SettingsGlassMaterial"))
+                window.SetResourceReference(BackgroundProperty, "SettingsGlassMaterial");
         };
     }
 

@@ -246,6 +246,7 @@ public partial class SettingsWindow
         report.Click += (_, _) => DiagnosticReport.Show(app, this);
         AboutPanel.Children.Add(links);
         AboutPanel.Children.Add(report);
+        AboutPanel.Children.Add(WelcomeButtons());
         AboutPanel.Children.Add(new TextBlock
         {
             Text = "© 2026 Created by Abbas Abdulkareem - IT Engineer and Vibe Coder", FontWeight = FontWeights.SemiBold,
