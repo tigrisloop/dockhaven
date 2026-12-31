@@ -29,7 +29,7 @@
     <ApplicationDefinition Remove="App.xaml" />
     <Page Include="App.xaml" />
     <PackageReference Include="Velopack" Version="1.2.161" />
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
     <Compile Remove="Recovery/**/*.cs" />
     <Compile Remove="Tests/**" />
     <Resource Include="Assets/Fonts/*" />
