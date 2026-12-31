@@ -13,18 +13,18 @@ public partial class App
     private MainWindow? _featureDock;
     private SunTheme? _sunTheme;
     private WallpaperAccentWatcher? _accentWatcher;
-    private HotCornerHost? _hotCorners;
     private MusicTintWatcher? _musicTint;
     private CornerWindows? _corners;
     private QuickLookHost? _quickLook;
     private LowBatteryWatcher? _lowBattery;
-    private Dockhaven.Services.Mcp.McpHost? _mcp;
     internal DockProfileHost? DockProfiles { get; private set; }
     /// <summary>Look at the sun again (the saved city or the switch changed).</summary>
     internal void RefreshSunTheme() => _sunTheme?.Refresh();
     private bool _exiting;
     private bool _restartRequested;
     internal MainWindow? FeatureDock => _featureDock;
+    /// <summary>Is a full-screen app in front? The one question for both docks; a test puts its own answer here.</summary>
+    internal Func<bool> FullScreenAppInFront = Services.FullScreen.AppInFront;
 
     /// <summary>The global shortcuts of both docks.</summary>
     internal ShortcutHost? Shortcuts { get; private set; }
@@ -73,7 +73,6 @@ public partial class App
         if (Prefs.Arabic == arabic) return;
         Prefs.Arabic = arabic;
         SaveCompactPreferences();
-        _settings?.RefreshLanguage();
         ApplyOptions();
     }
     public bool SoftwareRendering => System.Windows.Media.RenderOptions.ProcessRenderMode == System.Windows.Interop.RenderMode.SoftwareOnly;
@@ -92,29 +91,60 @@ public partial class App
     internal static bool CopiesIntoFullDock(string fullDockFile, string compactFile) =>
         !File.Exists(fullDockFile) && !UnreadableFile.Holds(compactFile);
 
+    /// <summary>
+    /// The full dock keeps its own pins. They are taken from settings.json at its first start (<paramref name="first"/>), and once
+    /// more for someone who ran the compact dock alone (up to 1.2.0), whose pins would otherwise be gone from sight. True: saved now.
+    /// </summary>
+    internal static bool MovePins(Preferences prefs, ApplicationPreferences features, bool first, string? primary)
+    {
+        var compact = prefs.OldAdvancedDock == false;
+        if (!first && !compact) return false;
+        // What the main display's compact dock showed: its own separate pins and edge, where it had them.
+        var own = primary is null ? null : prefs.MonitorDocks.GetValueOrDefault(primary);
+        var full = features.Current;
+        var have = first ? [] : full.Shortcuts ?? [];
+        var next = full with
+        {
+            Edge = (DockEdge)(own?.Edge ?? prefs.Edge),
+            Shortcuts = [.. have, .. (own?.Pins ?? prefs.Pins)
+                .Where(pin => !have.Any(s => s.Target.Equals(pin.Target, StringComparison.OrdinalIgnoreCase)))
+                .Select(pin => new DockShortcut(pin.Name, pin.Target))]
+        };
+        if (first || compact) next = next with { LiveDockGlass = prefs.Glass, GenieEffectEnabled = prefs.Genie };
+        if (first)
+            next = next with { Language = prefs.Arabic ? AppLanguage.Arabic : AppLanguage.English, HideDesktopIcons = false };
+        // The compact dock's size: 42 was its default. Its own menu saved a size for one display only.
+        var size = own?.Size ?? prefs.Size;
+        if (prefs.Size != 42 || size != 42) next = next with { DockScale = Math.Clamp(size / 50d, 0.8, 1.6) };
+        // The docks of further displays go on reading settings.json, which has no page any more: a running effect moves to Settings.
+        var effect = compact ? EffectsLayer.SaveKinds(EffectsLayer.ReadKinds(prefs.Effects)) : "off";
+        if (effect != "off") next = next with { DockEffect = effect };
+        // What else the compact dock kept in settings.json and the full dock reads from its own file.
+        if (compact)
+        {
+            next = next with
+            {
+                AutoHide = MonitorDock.EffectiveAutoHide(own, prefs.AutoHide) ? AutoHideMode.Always : AutoHideMode.Disabled,
+                // Its one azan switch. Settings writes its own switch back to these two, so it has to say the same.
+                PrayerAzan = prefs.PrayerReminder && prefs.PrayerSound,
+                Widgets = next.WidgetOptions with { PrayerCity = prefs.PrayerCity, PrayerCountry = prefs.PrayerCountry }
+            };
+            if (!prefs.Arabic && next.Language == AppLanguage.Arabic) next = next with { Language = AppLanguage.English };
+        }
+        if (features.Save(next) is not null) return false; // tried again at the next start
+        if (compact) prefs.Effects = "off";
+        prefs.OldAdvancedDock = null;
+        return true;
+    }
+
     internal void SyncFeatureDock()
     {
-        if (!Prefs.AdvancedDock)
-        {
-            _featureDock?.Close();
-            if (_featureDock is null) TakeMessages(); // at the start, and after the full dock: its handler leads nowhere then
-            return;
-        }
-
         if (_featureDock is not null) return;
         var features = FeaturePreferences;
-        if (CopiesIntoFullDock(Path.Combine(DataDirectory, "feature-settings.json"), Preferences.PathOnDisk))
-        {
-            features.Save(features.Current with
-            {
-                Language = Prefs.Arabic ? AppLanguage.Arabic : AppLanguage.English,
-                HideDesktopIcons = false,
-                LiveDockGlass = Prefs.Glass,
-                GenieEffectEnabled = Prefs.Genie,
-                Edge = (DockEdge)Prefs.Edge,
-                Shortcuts = Prefs.Pins.Select(pin => new DockShortcut(pin.Name, pin.Target)).ToArray()
-            });
-        }
+        var first = CopiesIntoFullDock(Path.Combine(DataDirectory, "feature-settings.json"), Preferences.PathOnDisk);
+        if ((first || Prefs.OldAdvancedDock == false)
+            && MovePins(Prefs, features, first, Displays.Read().FirstOrDefault(display => display.Primary).Key))
+            SaveCompactPreferences();
         // Older releases allowed the two language settings to disagree. Preserve an existing Arabic selection.
         if (Prefs.Arabic && features.Current.Language != AppLanguage.Arabic)
             features.Save(features.Current with { Language = AppLanguage.Arabic });
@@ -125,11 +155,9 @@ public partial class App
         ThemeManager.Apply(AutoTheme.Effective(features.Current), features.Current.SurfaceOpacity, features.Current.Style);
         _sunTheme ??= new SunTheme(features, () => Prefs.PrayerLocation);
         _accentWatcher ??= new WallpaperAccentWatcher(features);
-        _hotCorners ??= new HotCornerHost(features);
         _musicTint ??= new MusicTintWatcher(features);
         _lowBattery ??= new LowBatteryWatcher(features);
         DockProfiles ??= new DockProfileHost(features);
-        _mcp ??= new Dockhaven.Services.Mcp.McpHost(features);
         features.Changed += (_, _) => SyncBluetoothToast();
         SyncBluetoothToast();
         var dock = new MainWindow(features);
@@ -138,9 +166,9 @@ public partial class App
         dock.Closed += (_, _) =>
         {
             _featureDock = null;
-            if (!_exiting) Shortcuts?.Sync(); // the rows that need the full dock are released
-            if (!_exiting && Prefs.AdvancedDock)
-                Dispatcher.BeginInvoke(() => Change(() => Prefs.AdvancedDock = false));
+            if (_exiting) return;
+            Shortcuts?.Sync(); // the rows that need the full dock are released
+            QueueDisplays(); // there is no dock without it: it is built again
         };
         dock.Show();
         FeatureLanguageChanged(features, EventArgs.Empty);

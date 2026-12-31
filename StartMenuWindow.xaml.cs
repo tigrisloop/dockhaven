@@ -525,7 +525,7 @@ public partial class StartMenuWindow : Window
                 // A program the pack does not cover gets the pack's shape too (drawn here, on the window's own thread).
                 icon = MacIconPack.Masked(packTarget, icon as System.Windows.Media.Imaging.BitmapSource) ?? icon;
                 if (Icons.Count >= 160) Icons.Clear();
-                Icons[key] = icon;
+                if (!Dockhaven.Services.ShellHelper.IsStandIn(icon)) Icons[key] = icon;
             }
             if (!_closed && ReferenceEquals(image.DataContext, entry)) image.Source = icon;
         }

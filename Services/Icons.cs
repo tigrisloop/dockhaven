@@ -1,7 +1,4 @@
 using System.IO;
-using System.Runtime.InteropServices;
-using System.Windows;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -18,30 +15,15 @@ internal static class Icons
         if (Cache.TryGetValue(cacheKey, out var stored)) return stored;
         if (Cache.Count >= 128) Cache.Clear();
         ImageSource? source = InstalledApp.IsShellTarget(target) ? ApplicationIconProvider.GetForFile(target) : BrandIcons.ForProgram(target);
-        if (Path.IsPathFullyQualified(target) && File.Exists(target)
-            && SHGetFileInfo(target, 0, out var info, (uint)Marshal.SizeOf<IconInfo>(), 0x100) != 0 && info.Icon != 0)
+        var failed = ShellHelper.IsStandIn(source);
+        if (Path.IsPathFullyQualified(target) && File.Exists(target))
         {
-            try
-            {
-                source = Imaging.CreateBitmapSourceFromHIcon(info.Icon, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
-                source.Freeze();
-            }
-            finally { DestroyIcon(info.Icon); }
+            if (ShellHelper.Shared.TrySend(ShellHelper.Op.FileIcon, target, out var picture)) source = picture ?? source;
+            else (source, failed) = (source ?? picture, true); // the program's brand icon goes before the generic one
         }
         source = MacIconPack.Masked(target, source as BitmapSource) ?? source;
-        Cache[cacheKey] = source;
+        if (!failed) Cache[cacheKey] = source;
         return source;
     }
 
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    private struct IconInfo
-    {
-        internal nint Icon;
-        internal int Index;
-        internal uint Attributes;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] internal string DisplayName;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)] internal string TypeName;
-    }
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] private static extern nint SHGetFileInfo(string path, uint attributes, out IconInfo info, uint size, uint flags);
-    [DllImport("user32.dll")] private static extern bool DestroyIcon(nint icon);
 }

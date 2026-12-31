@@ -18,6 +18,8 @@
 
 **Showing a card from another feature.** Call `LiveActivities.Shared.Show(new LiveActivity(id, icon, title, priority) { ... })` and `Remove(id)`, on the UI thread. Both do nothing while the island is off. A feature that needs a watcher adds a source to the list of `LiveActivities.Shared`: it starts when the island comes on and returns what stops it. A feature with a switch of its own wraps its watcher in `WatchedCards`: it exists only while both switches are on, and pauses while the island is hidden, the session is locked or the display off (its cards stay). Text that changes often goes in `LiveActivity.Detail`, which is shown but never announced.
 
+**Sound bars.** With "Music visualizer" on, the pill shows small bars while the chosen player plays ([visualizer.md](visualizer.md)).
+
 **Order.** Priority (higher first), then the soonest end, cards without an end last, then the id.
 
 **Invariants.**

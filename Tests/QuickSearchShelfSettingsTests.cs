@@ -57,18 +57,4 @@ public class QuickSearchShelfSettingsTests
         }
         finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
     });
-
-    /// <summary>The compact dock has Quick Search and keeps the history too, so its Settings need the switch and the button.</summary>
-    [Fact]
-    public void TheCompactDocksSettingsHaveTheSwitchAndTheButton() => Sta.Run(() =>
-    {
-        var window = new Settings(TestApplication.Ensure());
-        var controls = Below(window).OfType<ContentControl>().Select(control => control.Content as string).ToList();
-        Assert.Contains(UiText.Get("QuickSearchShelfHistory"), controls);
-        Assert.Contains(UiText.Get("QuickSearchShelfClear"), controls);
-    });
-
-    private static IEnumerable<object> Below(DependencyObject root) =>
-        LogicalTreeHelper.GetChildren(root).OfType<object>().SelectMany(child =>
-            new[] { child }.Concat(child is DependencyObject deeper ? Below(deeper) : []));
 }

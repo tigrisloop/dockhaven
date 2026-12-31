@@ -59,6 +59,10 @@ Still open from earlier releases and touching 1.2.1:
 11. Per-app window rules stay in backups as in 1.2.0. They hold program paths.
 12. There is no portable edition and no Inno release besides the bridge, as in 1.2.0.
 
+## Removed on Dec 30
+
+Plugin support, the MCP server (`--mcp` now exits at once), the Inno bridge for 1.1.x with the in-app move from it, and 10.6 MB of unused .NET files. 1.1.x installs are no longer offered an update. This replaces decision 7 on plugins and decision 12 on the bridge.
+
 ## Changes and checks
 
 **Wave 0 (foundations and urgent fixes):** S1, S4, X05, X08, X14 to X20 are merged. Each was built by one agent and reviewed by another; the details, and what was not tested, are in `docs/tickets/1.2.1/`. The full suite has 1912 tests and passes. The full check of the running app passes too, with two parts skipped: click-through on a live wallpaper and the Task Manager window.

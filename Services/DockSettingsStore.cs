@@ -72,7 +72,6 @@ public sealed class DockSettingsStore
             FolderStacks = Services.FolderStacks.Clean(settings.FolderStacks),
             AppGroups = Groups.Clean(settings.AppGroups),
             Workspaces = Services.Workspaces.Clean(settings.Workspaces),
-            EnabledPlugins = Services.Plugins.CleanApprovals(settings.EnabledPlugins),
             DesktopWallpapers = Services.DesktopWallpapers.Clean(settings.DesktopWallpapers),
             ControlCenterLayout = Services.ControlCenterLayout.Clean(settings.ControlCenterLayout),
             Hotkeys = settings.Hotkeys?.Clean(),
@@ -111,7 +110,6 @@ public sealed class DockSettingsStore
             FocusGuard = settings.FocusGuard?.Clean(),
             SettingsSync = settings.SettingsSync?.Clean(),
             WhatsNew = settings.WhatsNew?.Clean(),
-            QuickNote = settings.QuickNote?.Clean(),
             ThemeGallery = settings.ThemeGallery?.Clean()
         };
         return settings;

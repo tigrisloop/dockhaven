@@ -198,7 +198,13 @@ public sealed class AppGridWindow : OverlayWindow
         return (pixels / dpi, pixels);
     }
 
-    private static ImageSource? ReadIcon(string id) => NotificationApps.LoadIcon(id, IconSize.Pixels, exact: true);
+    private static ImageSource? ReadIcon(string id)
+    {
+        if (Icons.TryGetValue(id, out var known)) return known;
+        var icon = NotificationApps.LoadIcon(id, IconSize.Pixels, exact: true);
+        if (!Services.ShellHelper.IsStandIn(icon)) Icons.TryAdd(id, icon);
+        return icon;
+    }
     // Icons stay cached between openings (about 64 KB each) so the panel fills at once next time.
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, ImageSource?> Icons = new(StringComparer.OrdinalIgnoreCase);
 
@@ -346,7 +352,7 @@ public sealed class AppGridWindow : OverlayWindow
             var thread = new Thread(() =>
             {
                 BackgroundPower.EcoThisThread();
-                foreach (var id in ids) Icons.GetOrAdd(id, ReadIcon);
+                foreach (var id in ids) ReadIcon(id);
             }) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "AppGrid icon prewarm" };
             thread.SetApartmentState(ApartmentState.STA);
             thread.Start();
@@ -1059,7 +1065,7 @@ public sealed class AppGridWindow : OverlayWindow
             foreach (var (image, id) in work)
             {
                 if (_closed) return;
-                batch.Add((image, Icons.GetOrAdd(id, ReadIcon)));
+                batch.Add((image, ReadIcon(id)));
                 if (batch.Count >= 16) Flush();
             }
             Flush();

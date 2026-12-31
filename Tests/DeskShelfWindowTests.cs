@@ -358,6 +358,16 @@ public sealed class DeskShelfWindowTests : IDisposable
     });
 
     [Fact]
+    public void AStandInIconIsNotKeptAndTheShelfKeepsItsOwnGlyph() => Window(Filled(Folder, @"C:\a\one.pdf"), (window, _) =>
+    {
+        window.IconFor = (target, _, _) => ShellHelper.StandIn(target);
+        window.LoadIcons();
+        var kept = (System.Collections.IDictionary)typeof(DeskShelfWindow)
+            .GetField("_icons", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(window)!;
+        Assert.Empty(kept.Keys);
+    });
+
+    [Fact]
     public void NoIconIsLoadedAfterAShelfIsClosed() => Window(Filled(Folder, @"C:\a\one.pdf", @"C:\a\two.pdf"), (window, _) =>
     {
         var asked = 0;

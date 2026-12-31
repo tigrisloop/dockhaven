@@ -1,7 +1,7 @@
 # Desktop Shelves
 
-**What it does.** Glass shelves on the desktop that hold shortcuts and live folder views, with both docks. Off until switched on in
-Settings, Tools (the full dock's Settings window, as every feature place; the shelves stay when the compact dock is used).
+**What it does.** Glass shelves on the desktop that hold shortcuts and live folder views, with or without the other displays' docks. Off until switched on in
+Settings, Tools.
 
 **Files.** `DesktopWidgets/DeskShelfStore.cs` (the layout file `desktop-shelves.json`, a shelf's place on each display),
 `Services/DeskShelfRules.cs` (what a folder view shows, what a drop means), `DesktopWidgets/DeskShelfHost.cs` (the shelves of the
@@ -48,7 +48,7 @@ switching on only shows windows.
 - Drag out of a shelf offers copy and link only, never move. The dock's own targets keep to what a drag allows: the Trash
   takes only a drag that allows a move (`MainWindow.TrashEffect`), a folder stack copies instead (`FolderStacks.Within`), a
   folder on the dock refuses (`DockItemDrop`). A new target that moves or deletes files must do the same.
-- A message shows on the shelf itself, because the compact dock has no other place for it.
+- A message shows on the shelf itself, where the person is looking.
 
 **Traps.**
 - A watcher does not say that its own folder was renamed: the view is stale until "Refresh" or until it is watched again.

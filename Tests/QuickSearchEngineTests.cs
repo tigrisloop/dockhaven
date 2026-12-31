@@ -124,7 +124,7 @@ public class QuickSearchEngineTests
         Assert.Equal(["action:" + Path.Combine(Environment.SystemDirectory, "devmgmt.msc")], last!.Results.Select(r => r.Id));
 
         var compare = System.Globalization.CultureInfo.InvariantCulture.CompareInfo;
-        Assert.NotEmpty(await Task.Run(() => FeaturePages.Find("hot corner", compare, _ => true).ToList()));
+        Assert.NotEmpty(await Task.Run(() => FeaturePages.Find("island", compare, _ => true).ToList()));
         Assert.Null(await Record.ExceptionAsync(() => Task.Run(() => FeaturePages.Find("اختصار", compare).ToList())));
     }
 

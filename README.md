@@ -86,9 +86,9 @@ Open your pinned apps or search the app grid.
 
 Press **Alt+Shift+Space** for Quick Search. Find apps and files, run calculations, or open any Windows Settings page, Control Panel item or tool (Power Options, Programs and Features, Device Manager, Environment variables and about 100 more, in your language). Type a keyword and words to search the web: `g cats`, `yt lofi`, `w Tigris` (add your own in Settings, General). Lock, sleep, hibernate, sign out, restart, shut down and empty the Recycle Bin are there too; the ones that close work or delete ask first.
 
-### Workspaces and plugins
+### Workspaces
 
-Save the windows you have open as a workspace (programs with their display, place and size) and open the set again with one click from the dock menu, the Start menu or Quick Search. Small JSON plugins can add Quick Search rows; each is off until you enable it ([plugin guide](docs/PLUGIN_SDK.md)).
+Save the windows you have open as a workspace (programs with their display, place and size) and open the set again with one click from the dock menu, the Start menu or Quick Search.
 
 ### Alt+Tab switcher
 
@@ -153,7 +153,7 @@ For the 1.2.0 changes, see the [changelog](CHANGELOG.md#120-2026-12-17).
 
 ### Size and resource use
 
-The unsigned Velopack installer measured 96.0 MiB and the Inno bridge measured 81.2 MiB. On the test PC, the default profile started in 1.42 s and used 31.7 MiB working set, 0.02% CPU and 0.03% GPU in the idle release-gate sample. See the [test report](docs/test-report-1.2.0.md#passing-release-gate) for the test conditions. <!-- numbers: 1.2.1 to be measured -->
+The unsigned installer measured 96.0 MiB. On the test PC, the default profile started in 1.42 s and used 31.7 MiB working set, 0.02% CPU and 0.03% GPU in the idle release-gate sample. See the [test report](docs/test-report-1.2.0.md#passing-release-gate) for the test conditions. <!-- numbers: 1.2.1 to be measured -->
 
 ### Clock styles
 Settings, then the clock options, pick a look and watch the preview: **Flip clock**, **Glass analog**, **Neon** (dimmer at night), **Arabic digits** (Naskh or Kufi font, Arabic-Indic numerals), **Progress ring** (fills with the minutes), **Big hour, small minutes** and **Retro LCD**. Every look has a color, a size, a font and a shadow switch, and follows the 12/24-hour and seconds settings. Animations follow Windows' animation setting and a timer runs once a second only while seconds are shown. Narrator reads the time.
@@ -182,7 +182,7 @@ Windows SmartScreen may warn about unsigned builds. See [Code signing](docs/CODE
 
 Open **Settings → About Dockhaven → Check for updates** to check manually. With either update switch on, Dockhaven checks GitHub after 20 seconds and every six hours. Turn off **Update notifications** and **Install updates automatically** to disable background requests. Automatic updates wait until Dockhaven can restart safely. GitHub supplies the size and SHA-256 for downloads. See [SECURITY.md](SECURITY.md).
 
-During the 1.2.x transition, older Inno installs receive `Dockhaven-Setup-<version>.exe` through their existing updater. A per-user Inno install then moves to Velopack and keeps its startup and taskbar choices. All-users and portable copies show instructions for installing the new per-user edition.
+**Still on a copy from `Dockhaven-Setup` (1.1.x, or a 1.2.0 that never moved to the new install)?** 1.1.x is no longer offered an update. Exit the old Dockhaven, install the setup from the releases page, then uninstall the old entry in **Installed apps** (choose **No** if it asks to delete your data) and turn **Start at sign-in** on again in Settings.
 
 ## Built with
 
@@ -192,7 +192,7 @@ During the 1.2.x transition, older Inno installs receive `Dockhaven-Setup-<versi
 | UI framework | **WPF** on **.NET 10** (`net10.0-windows`), Windows 11 x64 |
 | Windows integration | Win32 / DWM interop (P/Invoke), Windows media sessions, WMI |
 | Libraries | [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) (live wallpaper), [System.Management](https://www.nuget.org/packages/System.Management), [QRCoder](https://www.nuget.org/packages/QRCoder) |
-| Packaging | [Velopack](https://docs.velopack.io/) with a self-contained Windows payload. Inno Setup 6 builds the temporary upgrade bridge. |
+| Packaging | [Velopack](https://docs.velopack.io/) with a self-contained Windows payload. |
 | Tooling | GitHub Actions (build, release) and CodeQL code scanning (GitHub default setup), Python helper scripts in `tools/` for translations (`translate.py`, `translate_readme.py`, `check_lang.py`), xUnit unit tests in `Tests/` |
 
 ## Build from source
@@ -205,8 +205,6 @@ dotnet tool restore
 dotnet publish -c Release -p:PublishProfile=WindowsInstaller -p:PublishSingleFile=false -p:EnableCompressionInSingleFile=false -o publish
 pwsh -File tools/pack-velopack.ps1 -Version 1.2.1 -PublishDirectory publish -ReleaseDirectory artifacts/velopack
 ```
-
-For the bridge, publish with the `WindowsInstaller` profile's default single-file settings and compile `installer/Dockhaven.iss` with Inno Setup 6.6 or later. Use absolute paths for `/DSourceDir` and `/DOutDir`.
 
 ### Tests
 
@@ -226,14 +224,14 @@ The report ends with `PASS all checks` when everything works. Some checks need a
 
 ### Releasing
 
-Set the version in `Dockhaven.csproj`, `installer/Dockhaven.iss` and the packaging example above, commit, then tag and push (the tag must match the version and point at a commit on `main`):
+Set the version in `Dockhaven.csproj` and the packaging example above, commit, then tag and push (the tag must match the version and point at a commit on `main`):
 
 ```powershell
 git tag -a v1.2.1 -m "Dockhaven 1.2.1"
 git push origin main v1.2.1
 ```
 
-The [release workflow](.github/workflows/release.yml) verifies the tag and updater, builds both installers, and publishes them together after uploading the assets.
+The [release workflow](.github/workflows/release.yml) verifies the tag and updater, builds the setup, and publishes it after uploading the assets.
 
 ## Privacy and security
 
@@ -244,7 +242,7 @@ The [release workflow](.github/workflows/release.yml) verifies the tag and updat
 - Phone link only accepts connections from your local network, and files sent from a phone that look like programs get `.txt` added.
 - Network requests: Open-Meteo, MET Norway and Aladhan (weather and prayer times for the city you choose), place-name lookup (what you type in the city search; the world clock sends it only when its built-in list has no good match or you press "Search online too"), GitHub (update checks), api.frankfurter.dev (the day's table of exchange rates, at most once a day, only while a currency widget is shown or after you type a currency in Quick Search; nothing you type is sent), Nager.Date (public holidays: the country you choose and the year, only after you choose one), YouTube (the title and artist of a recent browser song when you click it and its address is not known, and the small pictures of the browser playlist on the music card), and LRCLIB (the title, artist, album and length of the song that is playing, only after you allow lyrics once; nothing is sent while lyrics are off).
 - Live glass draws the desktop and the windows behind the dock into a small blurred picture in memory. It is never saved or sent. The optional shortcuts (color picker, quiet mode, Standby) are off until you switch them on.
-- Mars (AI actions on selected text: select, press Ctrl+Alt+Space, pick an action) and the MCP server are off by default. Mars is set up in Settings, Mars. It sends only the text you selected, read from the screen or typed into its chat, only after you pick an action or press Send, to the provider you chose (Ollama or LM Studio on your PC, or OpenAI, Anthropic or Gemini with your own key), and says when the text leaves the PC. With nothing selected it offers to read text from a part of the screen or to chat, and it can read answers aloud with the voices Windows has. Voice input is offline and optional: after you download Local Whisper (whisper.cpp and one model) in Settings, a microphone button types what you say into the chat or follow-up field; your voice stays on the PC. Keys are stored encrypted on this PC, one per host, and are not in backups. A restored backup never switches either one on.
+- Mars (AI actions on selected text: select, press Ctrl+Alt+Space, pick an action) is off by default. Mars is set up in Settings, Mars. It sends only the text you selected, read from the screen or typed into its chat, only after you pick an action or press Send, to the provider you chose (Ollama or LM Studio on your PC, or OpenAI, Anthropic or Gemini with your own key), and says when the text leaves the PC. With nothing selected it offers to read text from a part of the screen or to chat, and it can read answers aloud with the voices Windows has. Voice input is offline and optional: after you download Local Whisper (whisper.cpp and one model) in Settings, a microphone button types what you say into the chat or follow-up field; your voice stays on the PC. Keys are stored encrypted on this PC, one per host, and are not in backups. A restored backup never switches it on.
 - Found a vulnerability? Please read [SECURITY.md](SECURITY.md) and report it privately.
 
 ## Code signing policy

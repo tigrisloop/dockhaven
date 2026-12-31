@@ -35,7 +35,6 @@ Do not buy an EV certificate for SmartScreen: since 2024 it no longer removes th
 The workflow has one setting that does the signing: the repository secret `SIGN_COMMAND`, a command with `{{file}}` in it. It is not set yet, so releases are unsigned and the workflow says so in a warning.
 
 - **Velopack package:** `tools/pack-velopack.ps1` hands the command to `vpk pack --signTemplate`, so the files are signed while they are packed. In a local run with vpk 1.2.161 and a stand-in command, vpk called it once for each of `Dockhaven.exe`, `Dockhaven.dll`, `Dockhaven Recovery.exe`, `Dockhaven_ExecutionStub.exe` (the launcher), `Squirrel.exe` (packed as the updater) and then the setup: six calls. `QRCoder.dll` and `Velopack.dll` are other projects' unsigned libraries and are left as they are. Files that already carry a valid signature, such as Microsoft's runtime, are not signed again.
-- **Inno bridge:** `tools/sign-files.ps1` signs `Dockhaven.exe` and `Dockhaven Recovery.exe` before Inno Setup packs them, and the bridge setup after it is built: three calls. The uninstaller that Inno Setup creates inside the bridge stays unsigned.
 - **`SIGNPATH_REQUIRED`** (repository variable, set to `true`): the run fails if `SIGN_COMMAND` is not set, or if one of the files above has no valid signature afterwards. The name says SignPath; it applies to any certificate.
 
 What the command must do:

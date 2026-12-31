@@ -384,12 +384,12 @@ public static class NotificationApps
                     name = Marshal.PtrToStringUni(pointer);
                     Marshal.FreeCoTaskMem(pointer);
                 }
-                icon = MacIconPack.Find(appId, 64) ?? ImageOf(item, 64);
+                icon = MacIconPack.Find(appId, 64) ?? ImageOf(@"shell:AppsFolder\" + appId, 64);
             }
             finally { Marshal.ReleaseComObject(item); }
         }
         var result = (string.IsNullOrWhiteSpace(name) || name == appId ? Fallback(appId) : name, icon);
-        Cache[appId] = result;
+        if (!ShellHelper.IsStandIn(icon)) Cache[appId] = result;
         return result;
     }
 
@@ -401,32 +401,26 @@ public static class NotificationApps
     public static BitmapSource? LoadIcon(string appId, int size, bool exact = false)
     {
         if (MacIconPack.Find(appId, size) is { } pack) return pack;
-        if (SHCreateItemFromParsingName(@"shell:AppsFolder\" + appId, 0, typeof(IShellItem).GUID, out var item) != 0 || item is null) return null;
-        try { return ImageOf(item, size, exact); }
-        finally { Marshal.ReleaseComObject(item); }
+        return ImageOf(@"shell:AppsFolder\" + appId, size, exact);
     }
 
 #if DEBUG
     /// <summary>A program file's icon as the dock would show it (debug pictures of old programs' icons).</summary>
     internal static BitmapSource? LoadFileIcon(string path, int size, bool exact)
     {
-        if (SHCreateItemFromParsingName(path, 0, typeof(IShellItem).GUID, out var item) != 0 || item is null) return null;
-        try { return ImageOf(item, size, exact); }
-        finally { Marshal.ReleaseComObject(item); }
+        return ImageOf(path, size, exact);
     }
 #endif
 
-    private static BitmapSource? ImageOf(IShellItem item, int size, bool exact = false)
+    /// <summary>The picture comes from the helper process (IShellItemImageFactory there): it loads icon handlers of other programs.</summary>
+    private static BitmapSource? ImageOf(string name, int size, bool exact = false)
     {
         // "Bigger is fine": Windows hands over the icon's own largest picture, scaled here afterwards.
-        if (item is not IShellItemImageFactory factory || factory.GetImage(new NativeSize(size, size), 0x1 | 0x4 /* bigger ok, icon only */, out var bitmap) != 0 || bitmap == 0) return null;
-        BitmapSource? image;
-        try { image = FromHBitmap(bitmap); }
-        finally { DeleteObject(bitmap); }
+        if (!ShellHelper.Shared.TrySend(ShellHelper.Op.Image, name, out var image, size, 0x1 | 0x4 /* bigger ok, icon only */)) return image;
         if (!exact || image is null) return image;
         // An old program with no large icon: Windows blows its small icon up (in coarse squares) inside a thin grey
         // frame. Its own small picture, sharp, goes on a light tile instead, as macOS shows such apps.
-        if (size > 64 && Framed(image) && Natural(factory) is { } small) return Plate(small, size);
+        if (size > 64 && Framed(image) && Natural(name) is { } small) return Plate(small, size);
         return Fit(image, size);
     }
 
@@ -446,14 +440,11 @@ public static class NotificationApps
     }
 
     /// <summary>The largest picture of the icon that Windows gives without the frame (the icon's own pixels).</summary>
-    private static BitmapSource? Natural(IShellItemImageFactory factory)
+    private static BitmapSource? Natural(string name)
     {
         foreach (var size in (ReadOnlySpan<int>)[96, 64, 48, 32])
         {
-            if (factory.GetImage(new NativeSize(size, size), 0x4 /* icon only */, out var bitmap) != 0 || bitmap == 0) continue;
-            BitmapSource? image;
-            try { image = FromHBitmap(bitmap); }
-            finally { DeleteObject(bitmap); }
+            if (!ShellHelper.Shared.TrySend(ShellHelper.Op.Image, name, out var image, size, 0x4 /* icon only */)) return null;
             if (image is not null && !Framed(image)) return image;
         }
         return null;
@@ -515,34 +506,6 @@ public static class NotificationApps
     }
 
     /// <summary>A 32-bit shell bitmap with its alpha channel (CreateBitmapSourceFromHBitmap drops it).</summary>
-    private static BitmapSource? FromHBitmap(nint bitmap)
-    {
-        var section = new DibSection();
-        if (GetObject(bitmap, Marshal.SizeOf<DibSection>(), ref section) == 0 || section.Bits == 0 || section.BitsPixel != 32) return null;
-        int width = section.Width, height = Math.Abs(section.Height), stride = width * 4;
-        var pixels = new byte[stride * height];
-        Marshal.Copy(section.Bits, pixels, 0, pixels.Length);
-        if (section.HeaderHeight > 0) // bottom-up rows
-        {
-            var flipped = new byte[pixels.Length];
-            for (var row = 0; row < height; row++) Buffer.BlockCopy(pixels, row * stride, flipped, (height - 1 - row) * stride, stride);
-            pixels = flipped;
-        }
-        // Windows hands most icons over with plain (not premultiplied) transparency. Read as premultiplied, the soft
-        // edge pixels came out far too bright: a white or pink rim around every icon. A colour stronger than its own
-        // opacity can only be plain transparency, so that decides how the pixels are read.
-        var plain = false;
-        for (var i = 0; i < pixels.Length && !plain; i += 4)
-        {
-            var alpha = pixels[i + 3];
-            plain = pixels[i] > alpha || pixels[i + 1] > alpha || pixels[i + 2] > alpha;
-        }
-        var format = plain ? System.Windows.Media.PixelFormats.Bgra32 : System.Windows.Media.PixelFormats.Pbgra32;
-        var source = BitmapSource.Create(width, height, 96, 96, format, null, pixels, stride);
-        source.Freeze();
-        return source;
-    }
-
     /// <summary>
     /// Opens what the notification points to: its link for protocol toasts, otherwise the app's
     /// open window (windows carry the AppUserModelID their toasts use), otherwise the app itself.
@@ -597,33 +560,9 @@ public static class NotificationApps
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(nint window);
     [DllImport("user32.dll")] private static extern nint GetWindow(nint window, uint command);
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] private static extern nint GetWindowLongPtr(nint window, int index);
-    [DllImport("gdi32.dll")] private static extern bool DeleteObject(nint handle);
-    [DllImport("gdi32.dll", EntryPoint = "GetObjectW")] private static extern int GetObject(nint handle, int size, ref DibSection section);
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = true)]
     private static extern int SHCreateItemFromParsingName(string path, nint context, [MarshalAs(UnmanagedType.LPStruct)] Guid iid, [MarshalAs(UnmanagedType.Interface)] out IShellItem? item);
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeSize(int width, int height)
-    {
-        public int Width = width;
-        public int Height = height;
-    }
-
-    /// <summary>DIBSECTION: BITMAP followed by BITMAPINFOHEADER (only the fields read here are named).</summary>
-    [StructLayout(LayoutKind.Sequential)]
-    private struct DibSection
-    {
-        public int Type, Width, Height, WidthBytes;
-        public ushort Planes, BitsPixel;
-        public nint Bits;
-        public int HeaderSize, HeaderWidth, HeaderHeight;
-        public ushort HeaderPlanes, HeaderBitCount;
-        public int Compression, SizeImage, XPelsPerMeter, YPelsPerMeter, ClrUsed, ClrImportant;
-        public int BitFields0, BitFields1, BitFields2;
-        public nint Section;
-        public int Offset;
-    }
 
     [ComImport, Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IShellItem
@@ -635,9 +574,5 @@ public static class NotificationApps
         [PreserveSig] int Compare(nint other, uint hint, out int order);
     }
 
-    [ComImport, Guid("BCC18B79-BA16-442F-80C4-8A59C30C463B"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface IShellItemImageFactory
-    {
-        [PreserveSig] int GetImage(NativeSize size, uint flags, out nint bitmap);
-    }
+
 }

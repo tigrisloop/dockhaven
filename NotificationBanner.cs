@@ -112,6 +112,7 @@ public sealed class NotificationBanner
     internal static FrameworkElement IconFor(AppNotification notification, double size)
     {
         ImageSource? source = NotificationApps.Icon(notification.AppId);
+        if (Services.ShellHelper.IsStandIn(source)) source = null; // the toast's logo or the bell goes before a generic icon
         if (source is null && notification.LogoPath is { } path)
         {
             try

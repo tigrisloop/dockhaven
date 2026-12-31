@@ -5,12 +5,11 @@
 ### Added
 - Weather temperatures can be shown in Celsius or Fahrenheit (Settings, Widgets). Automatic follows the Windows region.
 - The top island can be switched on again (Settings, Widgets, Live activities in the island; off by default). It shows live cards for the focus timer and countdowns, follows the same player as the music card, and works with the keyboard (Alt+Shift+D, then I) and a screen reader.
-- Record your own shortcut for every action in Settings, Keyboard. Conflicts with Windows, other apps and other actions are shown before saving, and each row can be reset. Shortcuts now work with the compact dock too.
+- Record your own shortcut for every action in Settings, Keyboard. Conflicts with Windows, other apps and other actions are shown before saving, and each row can be reset.
 - Custom dock icons, and the pictures for Start, All apps and Notifications, accept macOS .icns files (with PNG pictures inside, up to 10 MB).
 - Rounded screen corners on every display (Settings, off by default). They let clicks through, are left out of screenshots and step aside for full-screen apps.
 - Attention bounce: when an app flashes its taskbar button, its dock icon bounces once and keeps its dot until you look (Settings, off by default).
 - Public holidays on both calendars: choose a country in Settings and its days get a ring and their name. Off by default; only the country and the year are sent, to Nager.Date.
-- Quick Note corner: a new hot corner action lifts a small note tile; a click opens a new desktop note near that corner.
 - Battery health in the battery card: wear, charge cycles, capacity now and when new, the last months, and where the maker's charge limit is.
 - Project button in Control Center: PC screen only, duplicate, extend or second screen only. The new setup goes back by itself after 15 seconds unless you keep it, also when Dockhaven closes or crashes meanwhile.
 - Quick Search is a smart calculator: units, currencies (one table of rates a day, with the Iraqi dinar), the time in other cities, days between dates and percentages. A comma before three digits separates thousands, any other comma is a decimal point.
@@ -24,7 +23,7 @@
 - Mars, in place of Ask AI: select text in any app, press Ctrl+Alt+Space, and translate, explain, rewrite, fix or summarize it with the AI provider you choose (Ollama or LM Studio on this PC, or your own key). It can read text from the screen, chat and read aloud, and an optional download lets you speak to it without your voice leaving the PC. Off until you set a provider; text is sent only after you pick an action.
 - Quick Search finds files by name and by content from the Windows index, from Everything when it runs, and optionally from Dockhaven's own list of names; a file opens in the preview first, Ctrl+Enter opens its app; folders can be left out (Settings).
 - When the displays change (docking, a projector, sleep, a monitor off), windows go back to where they were the last time the same displays were connected (off at first; Settings, Windows). Issue 7 stays open for more testing.
-- Picture in picture for any window: a small live copy of a window, or of a part of it, stays in a corner on top, with opacity and click-through (dock icon menu, or a shortcut you record). With the compact dock, Dockhaven's short messages now show too.
+- Picture in picture for any window: a small live copy of a window, or of a part of it, stays in a corner on top, with opacity and click-through (dock icon menu, or a shortcut you record).
 - Shortcut sheet: hold the Windows key (or right Ctrl) to see Dockhaven's shortcuts and the menu shortcuts of the app in front, with a search box (off at first; Settings, Keyboard).
 - Win+1 to Win+9 open or switch to the dock's items while the dock replaces the taskbar; with Shift a new window (off at first; Settings, Keyboard).
 - Quick Search: up to nine pinned results under the box (Alt+1 to Alt+9), recent searches (off at first, cleared with one key), Ctrl+1 to Ctrl+4 for apps, files, actions and the clipboard, and a file can be dragged out as a copy.
@@ -38,6 +37,8 @@
 - Live Activities: the island shows music, file transfers, and, if you switch them on, downloads and Claude Code activity.
 - Uninstall apps and then clear their leftovers: a list with confidence levels, a registry backup first, files go to the Recycle Bin, and nothing is ticked for you.
 - Screen time: time per app for today and the last seven days, optional daily limits with a gentle reminder, kept only on this PC. Off until you switch it on.
+- A music visualizer in the island, off by default, with its sound levels computed in Rust. Nothing is captured while it is hidden or the music is paused, and no sound is stored.
+- Screenshot history, off until you switch it on: captures you make are kept on this PC and can be found in Quick Search by the text in them. Apps you excluded are never kept, and one click clears it all.
 
 ### Changed
 - The rounded screen corners are drawn by a small native part written in Rust, in place of four full windows per display.
@@ -47,6 +48,7 @@
 - Quick Search and the Start menu put what you use most first among equally good name matches, as the app screen already did. One switch turns it off, and one button clears what Dockhaven counted (Settings).
 - Release builds can be code signed once a certificate is set up (releases are still unsigned). Dockhaven Recovery now shows its name and version in its file properties.
 - Screen readers and keyboard: Tab follows the shown order in shortcut rows, Mars and the file preview, and the dock's alert dot and Quick Search's views are read out.
+- File icons and thumbnails are loaded by a separate small helper written in Rust, so a crashing add-on from another program can no longer take the dock down with it.
 
 ### Fixed
 - Background work inside Dockhaven now really runs in Windows' efficiency mode. The live dock glass and the app list stay at normal speed.
@@ -67,6 +69,16 @@
 - Dockhaven notes in its own log when its window thread hangs for a second and what it was doing, and the problem report draft names the last one. Nothing private is in it.
 - A backup with a value Dockhaven cannot read is refused as a whole. It could leave the dock with default settings before.
 - Online calendars: changing the address removes the old events at once, a cancelled date is also recognised when the calendar leaves out its start time, and very large answers are refused.
+
+### Removed
+- The compact-only dock mode and its small Settings window; the full dock always runs on the main display, and other displays keep their compact docks. Someone who ran compact only finds those pins on the full dock (after any it already had), on the same screen edge, and a running dock effect moves to Settings. Closing the dock (Alt+F4) now brings it back.
+- "Modern app icons" (Simple Icons logos for popular apps and sites in the dock). Apps show their own icon, the macOS icon pack or your custom icon.
+- Hot corners (holding the pointer in a screen corner to run an action). The actions stay: record a shortcut for them in Settings, Keyboard, or put one on a mouse button (Settings, Mouse tools). Quick Note opens that way too.
+- Plugins: the settings row, their Quick Search entries and the plugin guide. Saved workspaces stay. Plugin files you added are left where they are.
+- The Dockhaven MCP server and its settings row. An AI app still set to run `Dockhaven.exe --mcp` gets nothing: it exits at once.
+- The older setup (`Dockhaven-Setup-<version>.exe`) and the in-app move from it. Dockhaven 1.1.x is no longer offered an update: run the new setup, then uninstall the old entry in Installed apps.
+- About no longer says "Not installed" for a copy that the current setup installed.
+- Parts of .NET that Dockhaven never loads (ribbon, XPS and printing libraries, debugger and crash-dump files): the installed folder is 10.6 MB smaller.
 
 ## 1.2.0 (2026-12-17)
 

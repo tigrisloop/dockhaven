@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Dockhaven.Models;
 using Dockhaven.Widgets;
 
@@ -34,7 +35,7 @@ internal readonly record struct ShortcutBinding(ShortcutAction Action, KeyChord?
     internal bool Active => On && Chord is not null && TakenBy is null;
 }
 
-/// <summary>Every shortcut of Dockhaven, in one table. The settings page, the registration and the hot corners all read it.</summary>
+/// <summary>Every shortcut of Dockhaven, in one table. The settings page, the registration and the mouse buttons all read it.</summary>
 internal static class ShortcutActions
 {
     private const uint AltShift = KeyChord.Alt | KeyChord.Shift, CtrlAlt = KeyChord.Ctrl | KeyChord.Alt;
@@ -81,9 +82,8 @@ internal static class ShortcutActions
         }
         all.AddRange(
         [
-            new("showdesktop", Text("HotAction_showdesktop"), null, _ => HotCornerHost.ShowDesktop()),
+            new("showdesktop", Text("HotAction_showdesktop"), null, _ => ShowDesktop()),
             new("desktops", Text("HotAction_desktops"), null, app => DesktopsOverviewWindow.Toggle(Windows(app))),
-            // In a hot corner this one lifts a tile first (HotCornerHost); a shortcut opens the note at once.
             new("quicknote", Text("HotAction_quicknote"), null, app => app.FeatureDock?.NewQuickNote()) { FullDockOnly = true },
             new("lock", Text("HotAction_lock"), null, _ => WindowsCommands.Run(WindowsCommands.All.First(c => c.Id == SystemCommandId.Lock))),
             // Start is a tap on the Windows key and Alt+Tab is held down: neither is a shortcut of this kind, so these two only add one.
@@ -115,6 +115,25 @@ internal static class ShortcutActions
             command.Id == "pause" ? new(CtrlAlt | KeyChord.Shift, 'P') : null, app => app.TilingCommand(command.Id))
             { While = s => s.Tiling?.On == true }));
         return all;
+    }
+
+    [DllImport("user32.dll")] private static extern void keybd_event(byte key, byte scan, uint flags, nuint extra);
+    [DllImport("user32.dll", EntryPoint = "PostMessageW")] private static extern bool PostMessage(nint window, uint message, nint wParam, nint lParam);
+
+    /// <summary>
+    /// Show desktop, as Win+D does it: the message goes straight to Explorer's taskbar, which also works while the keys of a shortcut
+    /// are still held. Without that taskbar, Win+D itself (Windows has no supported call for it).
+    /// </summary>
+    private static void ShowDesktop()
+    {
+        if (TrayHost.FindExplorerTaskbar() is var taskbar and not 0 && PostMessage(taskbar, 0x0111 /* WM_COMMAND */, 407 /* toggle desktop */, 0))
+            return;
+        const byte win = 0x5B, d = 0x44;
+        const uint up = 0x2;
+        keybd_event(win, 0, 0, 0);
+        keybd_event(d, 0, 0, 0);
+        keybd_event(d, 0, up, 0);
+        keybd_event(win, 0, up, 0);
     }
 
     internal static ShortcutAction? ById(string? id) => All.FirstOrDefault(action => action.Id == id);

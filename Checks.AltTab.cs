@@ -107,7 +107,6 @@ internal static partial class Checks
             foreach (var window in windows) window.Show();
             if (app.FeaturePreferences.Save(original with { AltTabSwitcher = true, AltTabStyle = "flip" }) is { } error)
                 throw new InvalidOperationException(error);
-            app.Change(() => app.Prefs.AdvancedDock = true);
             var dock = app.FeatureDock ?? throw new InvalidOperationException("The full dock did not start.");
             await Until(() => windows[^1].Activate() && N.GetForegroundWindow() == Displays.Handle(windows[^1]),
                 "The test window could not take the foreground.");
@@ -255,7 +254,6 @@ internal static partial class Checks
         finally
         {
             Press(Key(0xA4, KeyUp));
-            app.Change(() => app.Prefs.AdvancedDock = false);
             app.FeaturePreferences.Save(original);
             AltTabSwitcher.TestOnlyOwn = false;
             foreach (var window in windows) window.Close();

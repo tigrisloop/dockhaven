@@ -21,12 +21,11 @@ internal static class QuickSearchActions
     /// <summary>The saved workspaces (supplied by the app), so a search can open one.</summary>
     internal static Func<IReadOnlyList<Workspace>?> WorkspaceSource { get; set; } = () => (System.Windows.Application.Current as App)?.FeaturePreferences.Current.Workspaces;
 
-    /// <summary>The features' places are in the full dock's Settings window; the compact dock has a small one without them.</summary>
+    /// <summary>The features' places are in the full dock's Settings window.</summary>
     private static bool OwnPagesOpen() => (System.Windows.Application.Current as App)?.FeatureDock is not null;
 
     internal static IEnumerable<(Entry Action, string Title, int Rank)> Find(string query, CompareInfo compare) =>
         FindWorkspaces(query, compare)
-            .Concat(Plugins.FindSearch(query, compare))
             .Concat(SettingsCatalog.Find(query, compare).Select(m => (new Entry(() => m.Title, m.Item.Icon, m.Item.Target, m.Item.Kind), m.Title, m.Rank)))
             .Concat((OwnPagesOpen() ? FeaturePages.Find(query, compare) : []).Select(m => (new Entry(() => m.Title, "IconDock", m.Page.Target, SettingsKind.Dockhaven), m.Title, m.Rank)))
             .Concat(WindowsCommands.Find(query, compare).Select(m =>

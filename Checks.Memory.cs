@@ -11,7 +11,6 @@ internal static partial class Checks
     /// </summary>
     private static async Task CheckMemory(App app, TextWriter log)
     {
-        app.Change(() => app.Prefs.AdvancedDock = true);
         await Task.Delay(6000);
         var dock = app.FeatureDock ?? throw new InvalidOperationException("The full dock did not start.");
         var leaks = new List<string>();

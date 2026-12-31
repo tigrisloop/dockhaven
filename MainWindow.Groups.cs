@@ -14,7 +14,14 @@ public partial class MainWindow
 
     /// <summary>The group's icon: up to four of its apps' icons on one tile.</summary>
     private BitmapSource GroupIconFor(string id) =>
-        Widgets.GroupIcon.Render([.. (Groups.Find(_preferences.Current.AppGroups, id)?.Members ?? []).Take(4).Select(app => (ImageSource?)ShortcutIcon(app.Target))]);
+        TileOf([.. (Groups.Find(_preferences.Current.AppGroups, id)?.Members ?? []).Take(4).Select(app => (ImageSource?)ShortcutIcon(app.Target))]);
+
+    private static BitmapSource TileOf(IReadOnlyList<ImageSource?> members)
+    {
+        var tile = Widgets.GroupIcon.Render(members);
+        if (members.Any(Services.ShellHelper.IsStandIn)) Services.ShellHelper.MarkStandIn(tile);
+        return tile;
+    }
 
     private void ToggleGroupCard(DockApp app, FrameworkElement anchor)
     {

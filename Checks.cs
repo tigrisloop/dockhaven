@@ -16,7 +16,7 @@ internal static partial class Checks
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "shots")
         {
             app.FeaturePreferences.Save(app.FeaturePreferences.Current with { Language = Models.AppLanguage.English, HideDesktopIcons = false });
-            app.Change(() => { app.Prefs.Arabic = false; app.Prefs.AdvancedDock = true; });
+            app.Change(() => app.Prefs.Arabic = false);
             await Task.Delay(1500);
             var shotDock = app.FeatureDock ?? throw new InvalidOperationException("Full-feature dock was not created.");
             await CheckShots(app, shotDock, log, "en");
@@ -28,7 +28,6 @@ internal static partial class Checks
         }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "icons")
         {
-            app.Change(() => app.Prefs.AdvancedDock = true);
             await Task.Delay(1500);
             CheckIconPack(app, app.FeatureDock ?? throw new InvalidOperationException("Full-feature dock was not created."), log);
             log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
@@ -46,18 +45,6 @@ internal static partial class Checks
             log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
             return;
         }
-        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "genie")
-        {
-            await CheckGenie(app, log);
-            log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
-            return;
-        }
-        if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "hotcorners")
-        {
-            await CheckHotCorners(app, log);
-            log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
-            return;
-        }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "switcher")
         {
             CheckAltTabRules(log);
@@ -67,7 +54,6 @@ internal static partial class Checks
         }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "dockglass")
         {
-            app.Change(() => app.Prefs.AdvancedDock = true);
             await Task.Delay(1000);
             var dock = app.FeatureDock ?? throw new InvalidOperationException("The full dock did not start.");
             await CheckStableDockGlass(app, dock, log);
@@ -83,7 +69,6 @@ internal static partial class Checks
         }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "newui")
         {
-            app.Change(() => app.Prefs.AdvancedDock = true);
             await Task.Delay(1000);
             await CheckNewUi(app, log);
             log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
@@ -91,7 +76,6 @@ internal static partial class Checks
         }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "appbars")
         {
-            app.Change(() => app.Prefs.AdvancedDock = false);
             await Task.Delay(1500);
             await CheckAppBars(app, log);
             log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
@@ -99,7 +83,6 @@ internal static partial class Checks
         }
         if (Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY") == "minimize")
         {
-            app.Change(() => app.Prefs.AdvancedDock = false);
             await Task.Delay(1500);
             await CheckMinimizeAll(app, log);
             log.WriteLine($"PASS all checks (only {Environment.GetEnvironmentVariable("DOCKHAVEN_CHECK_ONLY")}).");
@@ -186,7 +169,7 @@ internal static partial class Checks
         {
             app.Change(() => app.Prefs.Edge = edge);
             await Task.Delay(220);
-            if (app.Docks.Length != expected.Length) throw new InvalidOperationException("DockWindow count did not match monitor count.");
+            if (app.Docks.Length != expected.Count(d => !d.Primary)) throw new InvalidOperationException("DockWindow count did not match the further displays.");
             foreach (var dock in app.Docks)
             {
                 var hwnd = Displays.Handle(dock);
@@ -213,8 +196,8 @@ internal static partial class Checks
         {
             app.Change(() => app.Prefs.Screen = display.Id);
             await Task.Delay(200);
-            if (app.Docks.Length != 1 || app.Docks[0].Display.Id != display.Id)
-                throw new InvalidOperationException($"Selecting {display.Id} did not leave exactly one dock on that display.");
+            if (app.Docks.Length != (display.Primary ? 0 : 1) || app.Docks.Any(d => d.Display.Id != display.Id))
+                throw new InvalidOperationException($"Selecting {display.Id} did not leave the further dock on that display only.");
         }
         log.WriteLine($"PASS Individually selected each of {expected.Length} live display(s).");
         app.Change(() => { app.Prefs.Screen = "all"; app.Prefs.Edge = Edge.Bottom; app.Prefs.Effects = "rain,fireworks"; });
@@ -232,14 +215,7 @@ internal static partial class Checks
         else log.WriteLine("SKIP Dock effects due to Windows animation/accessibility preferences.");
 
         app.Change(() => { app.Prefs.Arabic = true; app.Prefs.Effects = "off"; });
-        app.ShowSettings();
-        await Task.Delay(250);
-        var settings = app.Windows.OfType<Settings>().Single();
-        if (settings.FlowDirection != FlowDirection.RightToLeft || !settings.IsVisible)
-            throw new InvalidOperationException("Arabic settings did not open RTL.");
-        settings.Close();
-        log.WriteLine("PASS Settings opened in Arabic RTL.");
-        app.Docks[0].OpenStart();
+        app.OpenKeyboardStart(dockhaven: true);
         var arabicStart = app.Windows.OfType<StartMenuWindow>().Single();
         if (arabicStart.FlowDirection != FlowDirection.RightToLeft ||
             System.Windows.Automation.AutomationProperties.GetName((DependencyObject)arabicStart.FindName("Search")) != "ابحث عن التطبيقات والإعدادات")
@@ -271,7 +247,6 @@ internal static partial class Checks
         await CheckAltTab(app, log);
         await CheckElevatedWindow(log);
         app.Change(() => app.Prefs.Arabic = false);
-        await CheckGenie(app, log);
         var measurement = await resourceSample;
         if (measurement.Peak <= 0 || measurement.Cpu < 0 || measurement.Seconds < 60) throw new InvalidOperationException("Resource measurement failed.");
         log.WriteLine($"PASS on-demand {measurement.Seconds:F1}s sample during checks: CPU {measurement.Cpu:F2}% of one core, peak {measurement.Peak / 1048576d:F1} MiB.");

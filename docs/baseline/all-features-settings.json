@@ -17,6 +17,7 @@
   "ScreenCorners": { "Enabled": true },
   "UsageRanking": {"Off": false},
   "ScreenTime": {"Enabled": true},
+  "CaptureHistory": {"Enabled": true},
   "FileSearch": {"Off": false, "EverythingOff": false, "OwnIndex": false},
   "AttentionBounce": { "Enabled": true },
   "QuickLook": { "Enabled": true },
@@ -24,5 +25,6 @@
   "DeskShelves": { "Enabled": true },
   "QuickSearchShelf": { "KeepHistory": true },
   "DisplayRestore": { "Enabled": true },
-  "ShortcutSheet": { "Enabled": true }
+  "ShortcutSheet": { "Enabled": true },
+  "Visualizer": { "Enabled": true }
 }

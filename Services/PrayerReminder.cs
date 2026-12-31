@@ -174,7 +174,7 @@ internal sealed class PrayerReminder : IDisposable
         var text = atTime
             ? arabic ? $"حان الآن وقت صلاة {name}" : $"It is time for {name}"
             : arabic ? TimeFormat.Digits($"صلاة {name} بعد {minutes} دقيقة") : $"{name} in {minutes} minutes";
-        var azan = atTime && sound && (!_app.Prefs.AdvancedDock || _app.FeaturePreferences.Current.PrayerAzan) && PrayerAzan.Prayers.Contains(prayer);
+        var azan = atTime && sound && _app.FeaturePreferences.Current.PrayerAzan && PrayerAzan.Prayers.Contains(prayer);
         PrayerToast.Show(arabic ? "أوقات الصلاة" : "Prayer times", text, when, sound && !azan, arabic, azan);
     }
 }

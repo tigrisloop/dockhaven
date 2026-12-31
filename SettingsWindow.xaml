@@ -259,11 +259,6 @@
                                 <TextBlock Text="{local:Loc MacIconPack}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc MacIconPackHelp}" />
                             </DockPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><DockPanel>
-                                <CheckBox x:Name="ModernAppIconsToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
-                                          AutomationProperties.Name="{local:Loc ModernAppIcons}" AutomationProperties.HelpText="{local:Loc ModernAppIconsHelp}" />
-                                <TextBlock Text="{local:Loc ModernAppIcons}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc ModernAppIconsHelp}" />
-                            </DockPanel></Border>
-                            <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                 <CheckBox x:Name="AccentFromWallpaperToggle" DockPanel.Dock="Right" Style="{StaticResource SettingsSwitch}"
                                           AutomationProperties.Name="{local:Loc AccentFromWallpaper}" AutomationProperties.HelpText="{local:Loc AccentFromWallpaperHelp}" />
                                 <TextBlock Text="{local:Loc AccentFromWallpaper}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc AccentFromWallpaperHelp}" />
@@ -541,27 +536,6 @@
                                 <TextBlock Text="{local:Loc Workspaces}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc WorkspacesHelp}" />
                                 <TextBlock Text="{local:Loc WorkspacesHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
                                 <StackPanel x:Name="WorkspaceList" />
-                            </StackPanel></Border>
-                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
-                                <TextBlock Text="{local:Loc Plugins}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc RemovalPluginsHelp}" />
-                                <TextBlock Text="{local:Loc RemovalPluginsHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,6" />
-                                <WrapPanel>
-                                    <Button Content="{local:Loc PluginsFolder}" Style="{StaticResource SettingsButton}" Click="PluginsFolder_Click" Margin="0,0,6,0"
-                                            AutomationProperties.Name="{local:Loc PluginsFolder}" />
-                                    <Button Content="{local:Loc PluginsRefresh}" Style="{StaticResource SettingsButton}" Click="PluginsRefresh_Click"
-                                            AutomationProperties.Name="{local:Loc PluginsRefresh}" />
-                                </WrapPanel>
-                                <StackPanel x:Name="PluginList" />
-                            </StackPanel></Border>
-                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
-                                <TextBlock Text="{local:Loc HotCorners}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc HotCornersHelp}" />
-                                <TextBlock Text="{local:Loc HotCornersHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
-                                <StackPanel x:Name="HotCornerPanel" />
-                            </StackPanel></Border>
-                            <Border Style="{StaticResource SettingsRow}"><StackPanel>
-                                <TextBlock Text="{local:Loc McpServer}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc McpHelp}" />
-                                <TextBlock Text="{local:Loc McpHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
-                                <StackPanel x:Name="McpPanel" />
                             </StackPanel></Border>
                             <Border Style="{StaticResource SettingsRow}"><StackPanel>
                                 <TextBlock Text="{local:Loc LensTitle}" Style="{StaticResource SettingsRowLabel}" ToolTip="{local:Loc LensHelp}" />

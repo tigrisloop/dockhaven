@@ -30,8 +30,7 @@ new source, a `QuickResult` record, its place in `Merge` and a case in `QuickSea
 - History (`Services/QuickSearchHistory.cs`): `quick-search-history.json` in the data folder, off unless switched on, 10
   searches of 200 characters at most. Written only when a result was opened, never from the clipboard view. Not in backups,
   logs or the report; a restore keeps this PC's switch; switching it off and Reset settings remove the file. A reset that
-  cannot remove it fails as a whole; a switch whose save fails goes back. The compact dock's Settings have the switch and Clear
-  too. A web search is remembered only when its page opened; `Ui.TryOpen` never writes a web address into a trace.
+  cannot remove it fails as a whole; a switch whose save fails goes back. A web search is remembered only when its page opened; `Ui.TryOpen` never writes a web address into a trace.
 - The clipboard view reads `Services/ClipboardHistory.cs`, the session's copies. Only the Clipboard widget adds to it (with its
   privacy checks) and only while it is on. `Copy` notes the clipboard's number so the widget does not take it for a new copy.
   It refuses a clip that is gone and works only while recording; the open view follows `Changed` and lets go as the window goes.

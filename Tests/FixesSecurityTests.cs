@@ -408,13 +408,9 @@ public class FixesSecurityTests
     // ---- R08: the settings window's first dock effect choice ---------------------------------------
 
     [Fact]
-    public void TheDockEffectChoicesUseAKeyThatExists()
-    {
-        var source = File.ReadAllText(SourceFile("Settings.cs"));
-        Assert.DoesNotContain("UiText.Get(\"Off\")", source);
-        Assert.Contains("UiText.Get(\"DockEffectOff\")", source);
-        Assert.NotEqual("DockEffectOff", UiText.Get("DockEffectOff"));   // the key resolves to a text, not to itself
-    }
+    public void TheDockEffectChoicesUseAKeyThatExists() =>
+        Assert.All(EffectsLayer.Kinds.Prepend("off").Select(kind => "DockEffect" + char.ToUpperInvariant(kind[0]) + kind[1..]),
+            key => Assert.NotEqual(key, UiText.Get(key)));   // the key resolves to a text, not to itself
 
     private static string SourceFile(string relative)
     {

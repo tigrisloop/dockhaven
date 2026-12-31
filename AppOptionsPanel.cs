@@ -7,7 +7,7 @@ namespace Dockhaven;
 
 internal sealed class AppOptionsPanel : StackPanel
 {
-    internal enum Section { Compact, Dock, Widgets, Prayer, General, About }
+    internal enum Section { Dock, Widgets, Prayer, General, About }
 
     private readonly App _app;
     private readonly Section _section;
@@ -16,7 +16,7 @@ internal sealed class AppOptionsPanel : StackPanel
     private bool _building;
     private Preferences Prefs => _app.Prefs;
 
-    internal AppOptionsPanel(App app, Section section = Section.Compact)
+    internal AppOptionsPanel(App app, Section section)
     {
         _app = app;
         _section = section;
@@ -31,12 +31,14 @@ internal sealed class AppOptionsPanel : StackPanel
     {
         _building = true;
         Children.Clear();
-        if (_section is Section.Dock or Section.Compact) BuildDock();
-        if (_section is Section.Widgets or Section.Compact) BuildWidgets();
-        if (_section is Section.Prayer or Section.Compact) BuildPrayer();
-        if (_section == Section.Compact) Children.Add(UpdatesCard());
-        if (_section == Section.About) AddUpdateToggles(this);
-        if (_section is Section.About or Section.Compact) AddReset();
+        if (_section == Section.Dock) BuildDock();
+        if (_section == Section.Widgets) BuildWidgets();
+        if (_section == Section.Prayer) BuildPrayer();
+        if (_section == Section.About)
+        {
+            AddUpdateToggles(this);
+            AddReset();
+        }
         _building = false;
     }
 
@@ -63,7 +65,7 @@ internal sealed class AppOptionsPanel : StackPanel
             if (startDisplay.SelectedIndex >= 0) _app.Change(() => Prefs.KeyboardStartDisplay = destinations[startDisplay.SelectedIndex]);
         };
         Row(T("Windows key opens Start on", "يفتح مفتاح Windows القائمة على"), startDisplay);
-        // Turning it on starts the full dock and replaces the taskbar in one step.
+        // Turning it on replaces the taskbar in one step.
         Children.Add(Check(T("Replace the Windows taskbar", "استبدال شريط مهام Windows"), Prefs.ReplaceTaskbar, on =>
         {
             if (!on && _app.FeatureDock?.RestoreWindowsTaskbar() is { } error)
@@ -72,7 +74,7 @@ internal sealed class AppOptionsPanel : StackPanel
                 Dispatcher.BeginInvoke(Build);
                 return;
             }
-            _app.Change(() => { Prefs.ReplaceTaskbar = on; if (on) Prefs.AdvancedDock = true; });
+            _app.Change(() => Prefs.ReplaceTaskbar = on);
             if (on) _app.FeatureDock?.StartReplacementMode();
             Dispatcher.BeginInvoke(Build);
         }));
@@ -84,31 +86,6 @@ internal sealed class AppOptionsPanel : StackPanel
 
     private void BuildWidgets()
     {
-        if (_section == Section.Compact)
-        {
-            var cityChoice = new Button { MinWidth = 235, Padding = new(12, 4, 12, 4), Content = WorldCities.Resolve(Prefs.ClockCity)?.Name };
-            cityChoice.Click += (_, _) => WorldCityDialog.Show(Window.GetWindow(cityChoice), UiText.Get("ClockSecondCity"), () => [Prefs.ClockCity], keys =>
-            {
-                _app.Change(() => Prefs.ClockCity = keys[0]);
-                cityChoice.Content = WorldCities.Resolve(keys[0])?.Name;
-            }, 1);
-            var styleChoice = new ComboBox { MinWidth = 235 };
-            foreach (var _ in ClockLayout.StyleKeys) styleChoice.Items.Add(new ComboBoxItem());
-            styleChoice.SelectedIndex = Prefs.ClockStyle;
-            void UpdateClockExamples()
-            {
-                var examples = ClockLayout.Examples(DateTime.Now, _app.FeaturePreferences.Current.WidgetOptions.ShowSeconds);
-                for (var i = 0; i < examples.Length; i++) ((ComboBoxItem)styleChoice.Items[i]).Content = examples[i];
-            }
-            UpdateClockExamples();
-            styleChoice.DropDownOpened += (_, _) => UpdateClockExamples();
-            styleChoice.SelectionChanged += (_, _) =>
-            {
-                if (styleChoice.SelectedIndex >= 0) _app.Change(() => Prefs.ClockStyle = styleChoice.SelectedIndex);
-            };
-            Row(UiText.Get("ClockStyleLabel"), styleChoice);
-            Row(UiText.Get("ClockSecondCity"), cityChoice);
-        }
         Row(T("Date style", "نمط التاريخ"), Choices([T("Widget default", "الافتراضي"), "02/12/2026", "2026-12-02", T("Long, with year", "طويل مع السنة")],
             Prefs.DateStyle, i => _app.Change(() => Prefs.DateStyle = i)));
         Children.Add(Check(T("Internet latency", "زمن استجابة الإنترنت"), Prefs.Internet, v => _app.Change(() => Prefs.Internet = v)));
@@ -118,9 +95,6 @@ internal sealed class AppOptionsPanel : StackPanel
     {
         Row(T("Hijri date adjustment (moon sighting)", "تعديل التاريخ الهجري (رؤية الهلال)"), Choices(["-2", "-1", "0", "+1", "+2"],
             Math.Clamp(Prefs.HijriAdjust, -2, 2) + 2, i => _app.Change(() => Prefs.HijriAdjust = i - 2)));
-        if (!Prefs.AdvancedDock)
-            Children.Add(Check(T("Azan reminders and voice", "تنبيهات الأذان وصوته"), Prefs.PrayerReminder && Prefs.PrayerSound,
-                v => _app.Change(() => { Prefs.PrayerReminder = v; Prefs.PrayerSound = v; })));
         int[] reminderMinutes = [0, 5, 10, 15, 30];
         Row(T("Remind me before the prayer", "التنبيه قبل الصلاة"), Choices(
             [T("At the time only", "عند الوقت فقط"), T("5 minutes", "5 دقائق"), T("10 minutes", "10 دقائق"), T("15 minutes", "15 دقيقة"), T("30 minutes", "30 دقيقة")],
@@ -186,40 +160,6 @@ internal sealed class AppOptionsPanel : StackPanel
     {
         if (_screens.SelectedIndex >= 0)
             _app.Change(() => Prefs.Screen = _choices[_screens.SelectedIndex]);
-    }
-
-    private Border UpdatesCard()
-    {
-        var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Opacity = 0.75, Margin = new(0, 2, 0, 0) };
-        void Refresh()
-        {
-            var check = _app.LastUpdateCheck;
-            status.Text = _app.AvailableUpdate is { } v
-                ? T("Version {0} is available.", "الإصدار {0} متوفر.").Replace("{0}", v)
-                : check is null ? T("Not checked yet.", "لم يتم التحقق بعد.")
-                : T("You have the latest version. Checked {0}.", "لديك أحدث إصدار. آخر تحقق {0}.").Replace("{0}", check.Value.ToString("t"));
-        }
-        Refresh();
-        Action changed = () => Dispatcher.BeginInvoke(Refresh);
-        _app.UpdateStateChanged += changed;
-        Unloaded += (_, _) => _app.UpdateStateChanged -= changed;
-
-        var now = new Button { Content = T("Check now", "تحقق الآن"), Padding = new(12, 5, 12, 5), Margin = new(0, 8, 8, 0) };
-        now.Click += async (_, _) => { now.IsEnabled = false; await _app.CheckForUpdatesAsync(Owner); now.IsEnabled = true; };
-        var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = T("Updates", "التحديثات"), FontWeight = FontWeights.SemiBold, FontSize = 15 });
-        panel.Children.Add(new TextBlock { Text = "Dockhaven " + AboutWindow.Version, Opacity = 0.9, Margin = new(0, 4, 0, 0) });
-        panel.Children.Add(status);
-        AddUpdateToggles(panel);
-        var buttons = new WrapPanel();
-        buttons.Children.Add(now);
-        panel.Children.Add(buttons);
-        return new Border
-        {
-            Child = panel, Padding = new(14), Margin = new(0, 14, 0, 0), CornerRadius = new CornerRadius(10),
-            BorderThickness = new(1), BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(50, 128, 128, 128)),
-            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(18, 128, 128, 128))
-        };
     }
 
     private void AddUpdateToggles(Panel panel)

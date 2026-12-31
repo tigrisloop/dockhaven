@@ -49,11 +49,11 @@ public partial class MainWindow
 
     internal void ShowDesktopWidgetGallery() => DeskWidgets().ShowGallery();
 
-    /// <summary>A new note in front, ready to type, near the corner that was used (from a shortcut: bottom right of the pointer's display).</summary>
-    internal void NewQuickNote(Services.Corner corner = Services.Corner.BottomRight, Display? display = null)
+    /// <summary>A new note in front, ready to type, at the bottom right of the pointer's display.</summary>
+    internal void NewQuickNote()
     {
-        var on = display ?? (DeskNative.GetCursorPos(out var at) ? Displays.FromPoint(new Point(at.X, at.Y)) : Displays.Read().First());
-        DeskWidgets().NewNote(corner, on);
+        var on = DeskNative.GetCursorPos(out var at) ? Displays.FromPoint(new Point(at.X, at.Y)) : Displays.Read().First();
+        DeskWidgets().NewNote(on);
     }
 
     private DeskWidgetManager DeskWidgets()

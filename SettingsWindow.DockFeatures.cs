@@ -203,16 +203,15 @@ public partial class SettingsWindow
         var check = new Button { Content = Text("AboutCheckNow"), Padding = new Thickness(12, 5, 12, 5), HorizontalAlignment = HorizontalAlignment.Left };
         var setupLink = new TextBlock { Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed };
         var repository = Services.ReleaseUpdate.Repository;
-        var installed = Services.ReleaseUpdate.GetInstallScope(Environment.ProcessPath, out bool uncertain, out bool ambiguous) is not null;
-        edition.Text = uncertain ? "" : Text(installed ? "AboutInstalled" : "AboutNotInstalled");
-        check.IsEnabled = !uncertain;
+        var installed = Services.AppInstallation.IsInstalled;
+        edition.Text = Text(installed ? "AboutInstalled" : "AboutNotInstalled");
         void Refresh()
         {
             var last = app.LastUpdateCheck is { } when ? "  " + string.Format(Text("AboutLastCheck"), when.ToString("g", System.Globalization.CultureInfo.CurrentCulture)) : "";
-            status.Text = uncertain ? Text(ambiguous ? "AboutUpdateScopeConflict" : "AboutUpdateScopeUnknown") : app.AvailableUpdate is { } version
+            status.Text = app.AvailableUpdate is { } version
                 ? string.Format(Text("AboutUpdateAvailable"), version) + last
                 : app.LastUpdateCheck is null ? "" : Text("AboutUpToDate") + last;
-            setupLink.Visibility = !installed && !uncertain && Services.ReleaseUpdate.IsRepository(repository) ? Visibility.Visible : Visibility.Collapsed;
+            setupLink.Visibility = !installed && Services.ReleaseUpdate.IsRepository(repository) ? Visibility.Visible : Visibility.Collapsed;
         }
         AboutCheckButton = check;
         check.Click += async (_, _) =>

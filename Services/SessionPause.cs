@@ -14,6 +14,9 @@ internal static class SessionPause
 
     internal static bool Paused => _paused;
 
+    /// <summary>The display is dimmed: it is still seen, so only decoration that costs power asks, on its own tick.</summary>
+    internal static bool Dimmed { get; private set; }
+
     /// <summary>Raised on a thread-pool thread when the state changes.</summary>
     internal static event Action? Changed;
 
@@ -54,6 +57,7 @@ internal static class SessionPause
             // POWERBROADCAST_SETTING: a GUID (16 bytes), the data length (4), then the data; 0 = display off, 1 = on, 2 = dimmed.
             var state = Marshal.ReadInt32(lParam, 20);
             _displayOff = state == 0;
+            Dimmed = state == 2;
             Set();
         }
         return 0;

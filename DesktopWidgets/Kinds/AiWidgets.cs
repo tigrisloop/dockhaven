@@ -34,8 +34,10 @@ internal sealed record AiAssistant(string Name, string AppId, string? UsageProvi
     /// <summary>The app's own icon as Windows shows it in Start (null when the app is not installed).</summary>
     public BitmapSource? Icon()
     {
-        if (!Icons.TryGetValue(AppId, out var icon)) Icons[AppId] = icon = NotificationApps.LoadIcon(AppId, 96);
-        return icon;
+        if (Icons.TryGetValue(AppId, out var icon)) return icon;
+        icon = NotificationApps.LoadIcon(AppId, 96);
+        if (Services.ShellHelper.IsStandIn(icon)) return null; // the assistant's letter goes before a generic icon
+        return Icons[AppId] = icon;
     }
 
     public void Open()
