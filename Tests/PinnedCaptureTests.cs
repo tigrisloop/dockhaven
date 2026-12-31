@@ -16,6 +16,7 @@ namespace Dockhaven.Tests;
 internal sealed class Sent : IDisposable
 {
     internal readonly List<Color[][]> Copied = [], Pinned = [];
+    internal readonly List<bool> PinnedKeepable = [];
     internal bool ClipboardBusy, PinsFull;
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("dockhaven-capture-");
     internal string Folder;
@@ -25,7 +26,7 @@ internal sealed class Sent : IDisposable
     internal CaptureTargets To => new(
         picture => { if (ClipboardBusy) return false; Copied.Add(Pixels(picture)); return true; },
         () => Folder,
-        picture => { if (PinsFull) return false; Pinned.Add(Pixels(picture)); return true; });
+        (picture, keepable) => { if (PinsFull) return false; Pinned.Add(Pixels(picture)); PinnedKeepable.Add(keepable); return true; });
 
     internal string[] Files => Directory.GetFiles(_root.FullName).Order().ToArray();
 

@@ -114,6 +114,7 @@ public class TestDataFolderTests
             @"Recovery\Recovery.cs",                            // a separate helper program that reads the real folder on purpose
             @"Services\Notifications\NotificationFeed.cs",       // Windows' own notification database, read only
             @"Services\PowerToys.cs",                            // PowerToys' own settings, read only
+            @"Services\LeftoverScan.cs",                         // where other programs' leftovers are; Dockhaven's own folders are never listed
         };
         var root = AppContext.BaseDirectory;
         while (root is not null && !File.Exists(Path.Combine(root, "Dockhaven.csproj"))) root = Path.GetDirectoryName(root);

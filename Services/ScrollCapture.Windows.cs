@@ -43,7 +43,7 @@ internal static partial class ScrollCapture
         if (!Fits(target.Viewport.Width, target.Viewport.Height)) return new(null, ScrollStop.Limit);
         if (WheelPoint(point.X, point.Y) is not { } position) return new(null, ScrollStop.Unavailable);
         if (!SameWindow()) return new(null, ScrollStop.WindowLost);
-        if (Refused(Elevated(target.Process), InnoMigration.IsElevated())) return new(null, ScrollStop.Elevated);
+        if (Refused(Elevated(target.Process), AppInstallation.IsElevated())) return new(null, ScrollStop.Elevated);
         if (NativeWindowTracker.IsExternalFullScreen(window)) return new(null, ScrollStop.Unavailable);
 
         if (GetForegroundWindow() != window) SetForegroundWindow(window);

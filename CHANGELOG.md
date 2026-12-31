@@ -35,6 +35,11 @@
 - App updates: update all of them with progress, stop after the current one, see an app's terms before accepting, and an optional weekly check that only tells you.
 - Storage window: the largest folders, old downloads, temp files and the Recycle Bin, with deletes to the bin only for what you tick.
 - Pick which player the island and media keys control, and set a sleep timer that fades out and pauses.
+- Live Activities: the island shows music, file transfers, and, if you switch them on, downloads and Claude Code activity.
+- Uninstall apps and then clear their leftovers: a list with confidence levels, a registry backup first, files go to the Recycle Bin, and nothing is ticked for you.
+- Screen time: time per app for today and the last seven days, optional daily limits with a gentle reminder, kept only on this PC. Off until you switch it on.
+- A music visualizer in the island, off by default, with its sound levels computed in Rust. Nothing is captured while it is hidden or the music is paused, and no sound is stored.
+- Screenshot history, off until you switch it on: captures you make are kept on this PC and can be found in Quick Search by the text in them. Apps you excluded are never kept, and one click clears it all.
 
 ### Changed
 - The rounded screen corners are drawn by a small native part written in Rust, in place of four full windows per display.
@@ -64,6 +69,13 @@
 - Dockhaven notes in its own log when its window thread hangs for a second and what it was doing, and the problem report draft names the last one. Nothing private is in it.
 - A backup with a value Dockhaven cannot read is refused as a whole. It could leave the dock with default settings before.
 - Online calendars: changing the address removes the old events at once, a cancelled date is also recognised when the calendar leaves out its start time, and very large answers are refused.
+
+### Removed
+- Plugins: the settings row, their Quick Search entries and the plugin guide. Saved workspaces stay. Plugin files you added are left where they are.
+- The Dockhaven MCP server and its settings row. An AI app still set to run `Dockhaven.exe --mcp` gets nothing: it exits at once.
+- The older setup (`Dockhaven-Setup-<version>.exe`) and the in-app move from it. Dockhaven 1.1.x is no longer offered an update: run the new setup, then uninstall the old entry in Installed apps.
+- About no longer says "Not installed" for a copy that the current setup installed.
+- Parts of .NET that Dockhaven never loads (ribbon, XPS and printing libraries, debugger and crash-dump files): the installed folder is 10.6 MB smaller.
 
 ## 1.2.0 (2026-12-17)
 

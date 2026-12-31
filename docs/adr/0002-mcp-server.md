@@ -1,6 +1,6 @@
 # ADR 0002: MCP server transport and permissions
 
-Status: accepted (1.1.9)
+Status: accepted (1.1.9), withdrawn in 1.2.1 (the server was removed; `--mcp` exits at once)
 
 **Decision.** stdio transport (`Dockhaven.exe --mcp`) as a thin bridge to a named pipe in the running dock. The protocol (JSON-RPC 2.0, MCP 2025-06-18 with fallbacks) is written by hand in `Services/Mcp/McpServer.cs`; no SDK package.
 

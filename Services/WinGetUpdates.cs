@@ -99,7 +99,7 @@ internal static partial class WinGetUpdates
         "Microsoft", "WindowsApps", "winget.exe");
 
     /// <summary>The text key that says why WinGet cannot be used, or null when it can.</summary>
-    internal static string? Blocked() => Blocked(Exe, InnoMigration.IsElevated());
+    internal static string? Blocked() => Blocked(Exe, AppInstallation.IsElevated());
 
     internal static string? Blocked(string exe, bool elevated) =>
         elevated ? "AppUpdatesElevated" // installers would then run as administrator without asking

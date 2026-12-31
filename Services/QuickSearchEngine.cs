@@ -122,6 +122,7 @@ internal sealed class QuickSearchEngine(params IQuickSource[] sources)
             if (rows.Count == MaxResults - 1) rows.RemoveAt(rows.Count - 1);
             rows.Add(picked);
         }
+        rows.AddRange(all.OfType<CaptureResult>());   // screenshot history: three at most, under all else that was found
         rows.AddRange(all.OfType<WebResult>().Where(web => !web.Keyword));
         rows.AddRange(all.OfType<IndexOffResult>());   // last, so Enter still does what it did
         rows.AddRange(all.OfType<MenuRow>());     // a ">" search has a list of its own, cut by its source
@@ -170,7 +171,7 @@ internal sealed class WebSource(IReadOnlyList<WebKeyword> keywords) : IQuickSour
     }
 }
 
-/// <summary>Windows pages and tools, commands, workspaces, plugins and Dockhaven's own pages: the best three.</summary>
+/// <summary>Windows pages and tools, commands, workspaces and Dockhaven's own pages: the best three.</summary>
 internal sealed class ActionSource(Func<IReadOnlyDictionary<string, double>>? scores = null) : IQuickSource
 {
     public IReadOnlyList<QuickResult> Find(string query, CancellationToken cancel) =>

@@ -23,7 +23,7 @@ Page: [installer.md](installer.md) (the one setup: build, light/dark wizard, lan
 Page: [updater.md](updater.md) (how updates are found, checked and installed).
 Page: [quick-search-and-settings-catalog.md](quick-search-and-settings-catalog.md) (Quick Search sources, ranking, the settings catalog).
 Page: [stage-voice-and-layout.md](stage-voice-and-layout.md) (stage mode, voice control, the layout kit).
-Page: [plugins-and-workspaces.md](plugins-and-workspaces.md) (plugins and saved workspaces).
+Page: [workspaces.md](workspaces.md) (saved workspaces).
 Page: [global-menu-spike.md](global-menu-spike.md) (what was tried for a global menu bar).
 Page: [elevated-tool.md](elevated-tool.md) (the one way to start reg, schtasks or pnputil as administrator).
 Page: [ui-watchdog.md](ui-watchdog.md) (how a hang of the window thread is noted).
@@ -43,3 +43,6 @@ Page: [number-keys.md](number-keys.md) (Win+1 to Win+9 open dock items while the
 Page: [app-updates.md](app-updates.md) (updates for your apps through winget: what runs, what is passed on, the weekly check).
 Page: [player-and-sleep-timer.md](player-and-sleep-timer.md) (choosing the player the island and media keys control; the sleep timer and its volume recovery).
 Page: [storage.md](storage.md) (the Storage window: what is scanned, what may be deleted, the Recycle Bin).
+Page: [uninstaller.md](uninstaller.md) (installed programs, their uninstallers, leftover scan and the rules for what may be removed).
+Page: [screen-time.md](screen-time.md) (per-app use and daily limits: what is stored, when counting stops).
+Page: [visualizer.md](visualizer.md) (the island music visualizer: when it captures, the Rust loopback code).

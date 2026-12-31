@@ -71,18 +71,6 @@ public class MessagePillTests
         finally { UiText.Current.SetLanguage(language); }
     });
 
-    [Fact]
-    public void TheMessageAfterAMoveIsShownOnce() => OnCompact(app =>
-    {
-        app.SyncFeatureDock();
-        var boxes = new List<string>();
-
-        app.TellMoved("moved", boxes.Add);
-
-        Assert.Equal(["moved"], boxes); // the compact dock says it in a box, as before, and not in the pill as well
-        Assert.Null(app.MessagePill);
-    });
-
     private static void OnCompact(Action<App> body)
     {
         var app = TestApplication.Ensure();

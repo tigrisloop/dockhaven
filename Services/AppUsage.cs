@@ -23,7 +23,7 @@ internal static class AppUsage
     internal static Func<bool> Enabled = () => (System.Windows.Application.Current as App)?.FeaturePreferences.Current.UsageRanking?.Off != true;
     internal static Func<IEnumerable<(string Id, double Score)>> WindowsCounts = ReadWindows;
 
-    /// <summary>The key of a Quick Search action: a Windows page or tool, a command, a workspace, a plugin row or an own page.</summary>
+    /// <summary>The key of a Quick Search action: a Windows page or tool, a command, a workspace or an own page.</summary>
     internal static string KeyOf(string target) =>
         target.StartsWith(QuickSearchActions.CommandPrefix, StringComparison.Ordinal) ? "command:" + target[QuickSearchActions.CommandPrefix.Length..]
         : Workspaces.IdOf(target) is { } workspace ? "workspace:" + workspace
