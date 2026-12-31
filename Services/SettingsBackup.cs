@@ -37,7 +37,7 @@ internal static class SettingsBackup
     }
 
     /// <summary>What a backup holds of one file.</summary>
-    private static byte[] Exported(Stream source, string fileName)
+    internal static byte[] Exported(Stream source, string fileName)
     {
         if (!IsAppList(fileName)) return WithoutPrivate(source, fileName);
         using var memory = new MemoryStream();
@@ -92,7 +92,7 @@ internal static class SettingsBackup
     }
 
     /// <summary>Key names whose value is personal text or a personal list in any file of a backup (compared without case).</summary>
-    private static readonly string[] PrivateValues = ["Note", "CalendarFeedUrl", "MemoFolder", "SaveFolder", "LrclibAppId", "Todos", "RamadanDua", "ExcludedFolders"];
+    private static readonly string[] PrivateValues = ["Note", "CalendarFeedUrl", "MemoFolder", "SaveFolder", "LrclibAppId", "Todos", "RamadanDua", "ExcludedFolders", "SettingsSync"];
 
     private static void Scrub(System.Text.Json.Nodes.JsonNode node)
     {
@@ -129,10 +129,64 @@ internal static class SettingsBackup
             foreach (var child in array.OfType<System.Text.Json.Nodes.JsonNode>()) Scrub(child);
     }
 
-    /// <summary>Features that listen to the keyboard or the mouse, or write down what is used: a restore switches none of them on, this PC's own record stays.</summary>
-    private static readonly string[] HooksInput = ["QuickLook", "MouseTools", "Snippets", "ShortcutSheet", "NumberKeys", "ScreenTime", "CaptureHistory"];
+    // What a settings sync carries (SettingsSync). Every field of the two settings records, and every file of a backup, is named
+    // on one side: Tests/SettingsSyncTests.cs fails for a new one that is on neither. A field that is not named does not travel.
+    // This PC keeps what is private, what hooks input, sends data or runs programs, and what is tied to its displays or hardware.
+    internal static readonly (string File, string Synced, string StaysHere)[] SyncFields =
+    [
+        ("settings.json",
+            """
+            Edge Size Arabic Glass UpdateNotify Hour12 DateStyle ClockStyle ClockCity HijriAdjust TransferEngine PrayerReminder
+            PrayerReminderMinutes PrayerSound Genie RunningApps AutoHide Effects PrayerCity PrayerCountry PrayerMethod
+            PrayerHanafi TrayDefaultRule RunningIndicator RecentAppsSection ClickMiddle ClickShift ClickCtrl ClickAlt RamadanMode
+            RamadanImsakMinutes Pins ClipboardExcludedApps StartPins
+            """,
+            """
+            Screen KeyboardStartDisplay MonitorDocks WindowRules AutoUpdate NotifiedUpdate Internet AdvancedDock ReplaceTaskbar
+            TrayRules AzanCustom RecentApps ClickSingleNoteShown RamadanDua RamadanAskedYear PrayerLocation
+            """),
+        ("feature-settings.json",
+            """
+            Position PinOrder Theme Language AnimationsEnabled HideDesktopIcons TopBarPeek PreviewsEnabled
+            NotificationBadgesEnabled AutoHide SurfaceOpacity Shortcuts WidgetPlacement Edge Style ClaudeActivity Magnify
+            MagnifyScale DockGlass DockScale GenieMilliseconds DockEffect CurrentDesktopOnly DropOnDockItems LiveDockGlass
+            ShowRecentStartApps PrayerSkip PrayerAzan Island AltTabStyle RunningAppsPlacement WebKeywords ThemeBySun
+            AccentFromWallpaper ScreenTextHotkey ColorPickerHotkey QuietHotkey StandbyHotkey BluetoothToast ControlCenterLayout
+            AppGroups Workspaces MacIconPack CloseAnimation CustomThemes MusicTint QuickSearchStrip LowBatteryAlert
+            PlayerLook OpenAnimation CloseAnimationStyle
+            GlassLens.Enabled GlassLens.Refraction GlassLens.Aberration GlassLens.Highlight GlassLens.Blur
+            Hotkeys.Keys Mars.Language SlideBack.Enabled FileSearch.Off FileSearch.EverythingOff
+            UsageRanking.Off ScreenCorners.Enabled ScreenCorners.Radius AttentionBounce.Enabled Visualizer.Enabled
+            SystemMonitor.IslandGraph SystemMonitor.CpuAlert SystemMonitor.MemoryAlert SystemMonitor.GpuAlert SystemMonitor.TemperatureAlert
+            Widgets.Order Widgets.Hidden Widgets.WeatherCity Widgets.ShowSeconds Widgets.ClockLook Widgets.ClockColor Widgets.ClockSize
+            Widgets.ClockFont Widgets.ClockShadow Widgets.Profiles Widgets.ActiveProfile Widgets.PinnedColors Widgets.ColorFormat
+            Widgets.WorldClocks Widgets.FocusMinutes Widgets.NotificationBanners Widgets.NotificationSound Widgets.HideWindowsToasts
+            Widgets.NotificationStyle Widgets.QuietSchedule Widgets.QuietFrom Widgets.QuietTo Widgets.HideNotificationText
+            Widgets.LayoutRevision Widgets.AppGroup Widgets.CurrencyFrom Widgets.CurrencyTo Widgets.CurrencyCustom Widgets.ProgressKind
+            Widgets.ReminderKind Widgets.ReminderMinutes Widgets.CupGoal Widgets.CupDrink Widgets.CupsQuietAfter Widgets.PrayerCity
+            Widgets.PrayerCountry Widgets.PrayerMethod Widgets.TemperatureUnit
+            """,
+            """
+            LowMemory UseWindowsStart BatterySaver BatterySaverAuto ShowLyrics LyricsAsked IslandLyric LrclibAppId LiveWallpaper
+            LiveWallpaperPath DesktopWallpapers CustomIcons AltTabSwitcher AiUsageAccess GlassQuality StandbyDisplay StandbyAuto
+            StandbyKeepAwake DockProfiles AskAi ShortcutSheet NumberKeys Mars.Provider Mars.Endpoint Mars.Model DesktopReveal Tiling
+            DisplayRestore Snippets MouseTools QuickLook Capture CaptureHistory FileSearch.OwnIndex FileSearch.ExcludedFolders
+            QuickSearchShelf.KeepHistory AppUpdates Automations ScreenTime DeskShelves LiveActivities SettingsSync
+            Widgets.CalendarFeedUrl Widgets.FolderPath Widgets.Colors Widgets.Todos Widgets.QuietMode Widgets.Note Widgets.MemoFolder
+            Widgets.HolidayCountry DockHud GenieEffectEnabled FolderStacks QuickSearchShelf.Pins Mars.Custom ThemeGallery
+            """)
+    ];
 
-    /// <summary>A file someone else made must not switch on the old MCP server (removed, but an older Dockhaven reading the file would start it), point Ask AI or Mars at a provider or another address, start the mouse listening that moves windows, choose a recordings folder or calendar link, or switch on what hooks the keyboard or the mouse: those stay as set on this PC.</summary>
+    /// <summary>The other files a sync carries, whole (as a backup holds them).</summary>
+    internal static readonly string[] SyncedFiles = ["launchpad.json", "hidden-apps.json", "app-categories.json"];
+
+    /// <summary>Widgets and shelves with their places, and wallpapers: tied to this PC's displays.</summary>
+    internal static readonly string[] FilesThatStay = ["desktop-widgets.json", "desktop-shelves.json", "wallpaper-library.json"];
+
+    /// <summary>Features that listen to the keyboard or the mouse, or write down what is used: a restore switches none of them on, this PC's own record stays.</summary>
+    private static readonly string[] HooksInput = ["QuickLook", "MouseTools", "Snippets", "ShortcutSheet", "NumberKeys", "ScreenTime", "CaptureHistory", "SettingsSync"];
+
+    /// <summary>A file someone else made must not switch on the old MCP server (removed, but an older Dockhaven reading the file would start it), point Ask AI or Mars at a provider or another address, start the mouse listening that moves windows, choose a recordings folder or calendar link, or switch on what hooks the keyboard or the mouse: those stay as set on this PC. So does the sync folder.</summary>
     private static byte[] WithoutOutsideAccess(byte[] bytes)
     {
         if (System.Text.Json.Nodes.JsonNode.Parse(bytes) is not System.Text.Json.Nodes.JsonObject root) return bytes;
@@ -351,7 +405,7 @@ internal static class SettingsBackup
         return layout;
     }
 
-    private static string? WithoutUserName(string? value)
+    internal static string? WithoutUserName(string? value)
     {
         if (value is null) return null;
         var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -371,7 +425,7 @@ internal static class SettingsBackup
         return value;
     }
 
-    private static string? OfThisUser(string? value) => value?.StartsWith(ProfileToken + @"\", StringComparison.OrdinalIgnoreCase) == true
+    internal static string? OfThisUser(string? value) => value?.StartsWith(ProfileToken + @"\", StringComparison.OrdinalIgnoreCase) == true
         ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + value[ProfileToken.Length..]
         : value;
 
@@ -400,7 +454,7 @@ internal static class SettingsBackup
     }
 
     /// <summary>The dock reads a file an editor saved with a byte order mark; the JSON parser for bytes does not.</summary>
-    private static byte[] WithoutByteOrderMark(byte[] bytes) => bytes is [0xEF, 0xBB, 0xBF, ..] ? bytes[3..] : bytes;
+    internal static byte[] WithoutByteOrderMark(byte[] bytes) => bytes is [0xEF, 0xBB, 0xBF, ..] ? bytes[3..] : bytes;
 
     /// <summary>This PC's file to take a value from where the backup's is refused; null when there is none or it is damaged.</summary>
     private static JsonNode? Own(byte[]? local)

@@ -19,6 +19,8 @@ internal static class UnreadableFile
     internal static void Keep(string path, Exception? error = null)
     {
         var name = Path.GetFileName(path);
+        // Defaults take the place of this file now: a settings sync must ask about them, not send them over the folder.
+        SettingsSync.Forget(Path.GetDirectoryName(path)!);
         if (error is not (IOException or UnauthorizedAccessException))
         {
             try

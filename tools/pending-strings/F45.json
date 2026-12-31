@@ -1,0 +1,87 @@
+{
+  "SyncSetting": {
+    "en": "Sync settings through a folder",
+    "tr": "Ayarları bir klasör üzerinden eşitle",
+    "ar": "مزامنة الإعدادات عبر مجلد"
+  },
+  "SyncHelp": {
+    "en": "Keeps the dock's look, pins and dock widgets the same on your PCs, through a folder they can all reach (OneDrive, a NAS). Notes, to-dos, keys, the calendar link, desktop widgets, chosen folders and settings tied to this PC's screens stay here. While dock profiles are on, pins stay here too.",
+    "tr": "Dock'un görünümünü, sabitlenenleri ve dock widget'larını, bilgisayarlarınızın hepsinin erişebildiği bir klasör (OneDrive, NAS) üzerinden aynı tutar. Notlar, yapılacaklar, anahtarlar, takvim bağlantısı, masaüstü widget'ları, seçtiğiniz klasörler ve bu bilgisayarın ekranlarına bağlı ayarlar burada kalır. Dock profilleri açıkken sabitlenenler de burada kalır.",
+    "ar": "يُبقي شكل الشريط والعناصر المثبّتة وأدوات الشريط نفسها على أجهزتك، عبر مجلد تصل إليه جميعها (OneDrive أو NAS). تبقى الملاحظات والمهام والمفاتيح ورابط التقويم وأدوات سطح المكتب والمجلدات التي اخترتها والإعدادات المرتبطة بشاشات هذا الجهاز على هذا الجهاز. وعند تشغيل ملفات الشريط تبقى العناصر المثبّتة هنا أيضًا."
+  },
+  "SyncChooseFolder": {
+    "en": "Choose folder…",
+    "tr": "Klasör seç…",
+    "ar": "اختيار مجلد…"
+  },
+  "SyncNoFolder": {
+    "en": "No folder chosen",
+    "tr": "Klasör seçilmedi",
+    "ar": "لم يُختر أي مجلد"
+  },
+  "SyncNow": {
+    "en": "Sync now",
+    "tr": "Şimdi eşitle",
+    "ar": "المزامنة الآن"
+  },
+  "SyncTakeFolder": {
+    "en": "Take the folder",
+    "tr": "Klasördekini al",
+    "ar": "أخذ إعدادات المجلد"
+  },
+  "SyncKeepMine": {
+    "en": "Keep this PC",
+    "tr": "Bu bilgisayarınkini koru",
+    "ar": "الإبقاء على هذا الجهاز"
+  },
+  "SyncTakeAsk": {
+    "en": "Take the settings from the sync folder? Dockhaven restarts. The old files are kept in its data folder.",
+    "tr": "Ayarlar eşitleme klasöründen alınsın mı? Dockhaven yeniden başlar. Eski dosyalar veri klasöründe saklanır.",
+    "ar": "هل تريد أخذ الإعدادات من مجلد المزامنة؟ سيُعاد تشغيل Dockhaven، وتُحفظ الملفات القديمة في مجلد بياناته."
+  },
+  "SyncChecking": {
+    "en": "Looking at the folder…",
+    "tr": "Klasöre bakılıyor…",
+    "ar": "جارٍ فحص المجلد…"
+  },
+  "SyncInStep": {
+    "en": "This PC and the folder are up to date.",
+    "tr": "Bu bilgisayar ve klasör güncel.",
+    "ar": "هذا الجهاز والمجلد محدّثان."
+  },
+  "SyncChanged": {
+    "en": "Another PC changed the settings in the sync folder.",
+    "tr": "Başka bir bilgisayar eşitleme klasöründeki ayarları değiştirdi.",
+    "ar": "غيّر جهاز آخر الإعدادات في مجلد المزامنة."
+  },
+  "SyncBoth": {
+    "en": "This PC and the sync folder have different settings. Choose which to keep.",
+    "tr": "Bu bilgisayar ile eşitleme klasöründeki ayarlar farklı. Hangisinin kalacağını seçin.",
+    "ar": "إعدادات هذا الجهاز تختلف عن إعدادات مجلد المزامنة. اختر أيها تُبقي."
+  },
+  "SyncUnreachable": {
+    "en": "The sync folder cannot be reached. Nothing was changed.",
+    "tr": "Eşitleme klasörüne erişilemiyor. Hiçbir şey değiştirilmedi.",
+    "ar": "تعذّر الوصول إلى مجلد المزامنة. لم يتغيّر شيء."
+  },
+  "SyncDamaged": {
+    "en": "The file in the sync folder cannot be read. It was not used and not written over.",
+    "tr": "Eşitleme klasöründeki dosya okunamıyor. Kullanılmadı ve üzerine yazılmadı.",
+    "ar": "تعذّرت قراءة الملف في مجلد المزامنة. لم يُستخدم ولم يُكتب فوقه."
+  },
+  "SyncNewerVersion": {
+    "en": "The file in the sync folder is from a newer Dockhaven. Update this PC; the file was left as it is.",
+    "tr": "Eşitleme klasöründeki dosya daha yeni bir Dockhaven'dan. Bu bilgisayarı güncelleyin; dosyaya dokunulmadı.",
+    "ar": "الملف في مجلد المزامنة من إصدار أحدث من Dockhaven. حدّث هذا الجهاز؛ تُرك الملف كما هو."
+  },
+  "SyncLocalUnreadable": {
+    "en": "A settings file on this PC cannot be read, so nothing is synced.",
+    "tr": "Bu bilgisayardaki bir ayar dosyası okunamadığı için eşitleme yapılmıyor.",
+    "ar": "تعذّرت قراءة أحد ملفات الإعدادات على هذا الجهاز، لذا لا تتم المزامنة."
+  },
+  "SyncCopies": {
+    "en": "The folder also holds other copies ({0}). They are not read or changed.",
+    "tr": "Klasörde başka kopyalar da var ({0}). Bunlar okunmaz ve değiştirilmez.",
+    "ar": "يحتوي المجلد أيضًا على نسخ أخرى ({0}). لا تُقرأ ولا تُغيَّر."
+  }
+}
