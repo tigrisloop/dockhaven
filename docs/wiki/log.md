@@ -98,3 +98,4 @@
 - 2026-12-31: N1: shell icon and thumbnail helper (native/, dockhaven-shell.exe).
 - 2026-12-31: F37: image and video quick actions (feature 37).
 - 2026-12-31: F44: connection doctor (feature 44).
+- 2026-12-31: F40: startup apps manager (feature 40).
