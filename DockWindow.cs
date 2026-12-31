@@ -321,7 +321,7 @@ internal sealed partial class DockWindow : Window
             button.MouseUp += (_, e) => { if (e.ChangedButton == MouseButton.Middle && RunClickAction(pin, MouseButton.Middle)) e.Handled = true; };
             var layer = new Grid();
             var pixels = (int)Math.Ceiling(IconSize * .61 * VisualTreeHelper.GetDpi(this).DpiScaleX);
-            if (Icons.Get(pin.Target, pixels) is { } icon)
+            if (Icons.Get(pin.Target, pixels) is { } icon && !Services.ShellHelper.IsStandIn(icon))
                 layer.Children.Add(new Image { Source = icon, Width = IconSize * .61, Height = IconSize * .61 });
             else
                 layer.Children.Add(new TextBlock { Text = Label(pin)[..1].ToUpperInvariant(), FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });

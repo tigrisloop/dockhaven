@@ -11,6 +11,8 @@ use std::ffi::c_void;
 use std::fs::File;
 use std::io::{self, Read, Write};
 use std::os::windows::io::FromRawHandle;
+use std::os::windows::process::CommandExt;
+use std::process::Stdio;
 use std::ptr::{null, null_mut};
 use std::sync::mpsc;
 
@@ -172,7 +174,12 @@ unsafe extern "system" {
     fn SetStdHandle(which: u32, handle: *mut c_void) -> i32;
     fn SetErrorMode(mode: u32) -> u32;
     fn GetCurrentThreadId() -> u32;
+    fn GetCurrentProcess() -> *mut c_void;
+    fn TerminateProcess(process: *mut c_void, code: u32) -> i32;
+    fn SetHandleInformation(handle: *mut c_void, mask: u32, flags: u32) -> i32;
     fn RaiseException(code: u32, flags: u32, count: u32, arguments: *const usize);
+    fn FlsAlloc(callback: unsafe extern "system" fn(*mut c_void)) -> u32;
+    fn FlsSetValue(slot: u32, value: *const c_void) -> i32;
 }
 
 #[link(name = "user32")]
@@ -332,6 +339,20 @@ fn item_image(name: &[u16], size: u32, flags: u32) -> Option<Image> {
     image
 }
 
+unsafe extern "system" fn never_return(_: *mut c_void) {
+    loop {
+        std::thread::sleep(std::time::Duration::from_secs(60));
+    }
+}
+
+/// The only way out. A normal exit still runs the closing code of every add-on that was loaded, and one that sticks
+/// there would keep the process alive.
+fn quit(code: u32) -> ! {
+    // SAFETY: ends this process at once; nothing here needs to be flushed or closed by hand.
+    unsafe { TerminateProcess(GetCurrentProcess(), code) };
+    std::process::abort()
+}
+
 fn draw(request: &Request) -> Option<Image> {
     let path = request.path.as_ptr();
     match request.op {
@@ -341,6 +362,24 @@ fn draw(request: &Request) -> Option<Image> {
         4 => shell_icon(path, 0x10 /* a folder */, 0x10),
         5 => item_image(&request.path, request.size, request.flags),
         // For the tests of the other end: what a broken add-on does.
+        102 => {
+            // SAFETY: the value is never read; the callback takes any pointer. Windows calls it while the process is shut down.
+            unsafe { FlsSetValue(FlsAlloc(never_return), std::ptr::without_provenance(1)) };
+            None
+        }
+        103 => {
+            // An add-on that starts a program, which inherits every handle that may be inherited, and then crashes.
+            let _ = std::process::Command::new("ping.exe")
+                .args(["-n", "12", "127.0.0.1"])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .creation_flags(0x0800_0000 /* no window */)
+                .spawn();
+            // SAFETY: as below.
+            unsafe { RaiseException(0xC000_0005, 1, 0, null()) };
+            None
+        }
         100 => {
             // SAFETY: raises an access violation that nothing handles; the process ends here.
             unsafe { RaiseException(0xC000_0005, 1, 0, null()) };
@@ -349,7 +388,7 @@ fn draw(request: &Request) -> Option<Image> {
         101 => loop {
             std::thread::sleep(std::time::Duration::from_secs(60));
         },
-        _ => std::process::exit(2),
+        _ => quit(2),
     }
 }
 
@@ -362,8 +401,12 @@ fn main() {
     let (mut input, mut output) = unsafe {
         SetErrorMode(0x0001 | 0x0002 | 0x8000); // no error boxes: a crash just ends the process, at once
         SetProcessDpiAwarenessContext(-4); // per monitor, as the dock: icon sizes follow from it
-        let input = File::from_raw_handle(GetStdHandle(-10i32 as u32));
-        let output = File::from_raw_handle(GetStdHandle(-11i32 as u32));
+        let (input, output) = (GetStdHandle(-10i32 as u32), GetStdHandle(-11i32 as u32));
+        // A program that an add-on starts must not inherit the pipes: the other end would not see this process end.
+        for pipe in [input, output] {
+            SetHandleInformation(pipe, 0x1 /* HANDLE_FLAG_INHERIT */, 0);
+        }
+        let (input, output) = (File::from_raw_handle(input), File::from_raw_handle(output));
         // An add-on that prints must not write into the replies.
         for which in [-10i32, -11, -12] {
             SetStdHandle(which as u32, null_mut());
@@ -383,13 +426,13 @@ fn main() {
         match read_request(&mut input) {
             Ok(Some(request)) => {
                 if send.send(request).is_err() {
-                    std::process::exit(2);
+                    quit(2);
                 }
                 // SAFETY: posting a message without pointers to a thread of this process.
                 unsafe { PostThreadMessageW(main_thread, WM_APP, 0, 0) };
             }
-            Ok(None) => std::process::exit(0),
-            Err(_) => std::process::exit(2),
+            Ok(None) => quit(0),
+            Err(_) => quit(2),
         }
     });
 
@@ -398,7 +441,7 @@ fn main() {
         // Looked at before every wait, not only on the reader's message: a modal loop inside an add-on can swallow that one.
         if let Ok(request) = requests.try_recv() {
             if write_reply(&mut output, draw(&request)).is_err() {
-                return;
+                quit(0);
             }
             // SAFETY: a thread timer; passing the id of the running one starts its time again.
             timer = unsafe { SetTimer(0, timer, idle, 0) };
@@ -409,10 +452,10 @@ fn main() {
         }
         // SAFETY: the message struct is ours.
         if unsafe { GetMessageW(&mut message, 0, 0, 0) } <= 0 {
-            return;
+            quit(0);
         }
         if message.message == WM_TIMER && message.window == 0 && message.wparam == timer {
-            return; // idle: exit code 0 tells the other end that nothing went wrong
+            quit(0); // idle: exit code 0 tells the other end that nothing went wrong
         }
         unsafe { DispatchMessageW(&message) };
     }

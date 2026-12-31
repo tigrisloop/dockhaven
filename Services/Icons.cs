@@ -15,10 +15,14 @@ internal static class Icons
         if (Cache.TryGetValue(cacheKey, out var stored)) return stored;
         if (Cache.Count >= 128) Cache.Clear();
         ImageSource? source = InstalledApp.IsShellTarget(target) ? ApplicationIconProvider.GetForFile(target) : BrandIcons.ForProgram(target);
+        var failed = ShellHelper.IsStandIn(source);
         if (Path.IsPathFullyQualified(target) && File.Exists(target))
-            source = ShellHelper.Shared.Send(ShellHelper.Op.FileIcon, target) ?? source;
+        {
+            if (ShellHelper.Shared.TrySend(ShellHelper.Op.FileIcon, target, out var picture)) source = picture ?? source;
+            else (source, failed) = (source ?? picture, true); // the program's brand icon goes before the generic one
+        }
         source = MacIconPack.Masked(target, source as BitmapSource) ?? source;
-        Cache[cacheKey] = source;
+        if (!failed) Cache[cacheKey] = source;
         return source;
     }
 

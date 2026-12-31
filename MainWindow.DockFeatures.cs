@@ -105,6 +105,13 @@ public partial class MainWindow
         tile.Visibility = classic ? Visibility.Collapsed : Visibility.Visible;
     }
 
+    /// <summary>An item whose icon could not be read shows Windows' generic one for the moment: ask again.</summary>
+    private void RetryStandInIcons()
+    {
+        foreach (var app in _pinnedApps.Concat(_runningApps).Concat(_recentApps))
+            if (ShellHelper.IsStandIn(app.Icon)) app.Icon = DockIcon(app.ExecutablePath, app.IsCustomShortcut);
+    }
+
     private IEnumerable<DockApp> EditableDockApps() => _pinnedApps.Concat(_runningApps);
 
     private TrackedWindow? FindOtherDesktopWindow(string path) => _windowTracker?.OtherDesktopWindows.FirstOrDefault(window =>

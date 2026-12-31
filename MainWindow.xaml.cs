@@ -407,6 +407,7 @@ public partial class MainWindow : Window
     private void WindowTracker_WindowsChanged(object? sender, IReadOnlyList<TrackedWindow> windows)
     {
         ScheduleDesktopCheck();
+        RetryStandInIcons();
         windows = DockWindows(windows);
         foreach (var path in _lastSelectedWindows.Keys.Where(path => !windows.Any(window =>
                      window.MatchesTarget(path))).ToList())

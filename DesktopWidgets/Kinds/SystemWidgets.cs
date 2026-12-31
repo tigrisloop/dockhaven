@@ -149,7 +149,7 @@ internal sealed class MetricWidget(Metric metric) : DeskWidget
         _top.Children.Clear();
         foreach (var user in users)
         {
-            FrameworkElement icon = user.Path is { } path && Dockhaven.Services.ApplicationIconProvider.GetForFile(path) is { } picture
+            FrameworkElement icon = user.Path is { } path && Dockhaven.Services.ApplicationIconProvider.GetForFile(path) is { } picture && !Dockhaven.Services.ShellHelper.IsStandIn(picture)
                 ? new System.Windows.Controls.Image { Source = picture }
                 : Letter(user.Name);
             icon.Width = icon.Height = 18;

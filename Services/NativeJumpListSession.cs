@@ -193,6 +193,7 @@ internal sealed class NativeJumpListSession : IDisposable
     private static BitmapSource? ReadIcon(ShellComObject item)
     {
         // The picture of a file or folder runs icon handlers of other programs: the helper process draws it, from the item's name.
+        BitmapSource? standIn = null;
         using (var shell = item.Query(ShellItemInterface))
         {
             if (shell is not null && shell.Method<GetDisplayName>(5)(shell.Handle, 0x80028000 /* SIGDN_DESKTOPABSOLUTEPARSING */, out var pointer) >= 0)
@@ -200,22 +201,27 @@ internal sealed class NativeJumpListSession : IDisposable
                 string? name;
                 try { name = Marshal.PtrToStringUni(pointer); }
                 finally { Marshal.FreeCoTaskMem(pointer); }
-                if (name is not null && ShellHelper.Shared.Send(ShellHelper.Op.Image, name, 24, 4 /* icon only */) is { } picture) return picture;
+                if (name is not null)
+                {
+                    var answered = ShellHelper.Shared.TrySend(ShellHelper.Op.Image, name, out var picture, 24, 4 /* icon only */);
+                    if (answered && picture is not null) return picture;
+                    if (!answered) standIn = picture; // the task's own icon resource, below, goes before it
+                }
             }
         }
         // Tasks are often IShellLink objects with an explicit resource, rather than Shell images.
         using var link = item.Query(ShellLinkInterface);
-        if (link is null) return null;
+        if (link is null) return standIn;
         var path = new StringBuilder(2048);
         var iconResult = link.Method<GetIconLocation>(16)(link.Handle, path, path.Capacity, out var iconIndex);
-        if (iconResult < 0) return null;
+        if (iconResult < 0) return standIn;
         if (path.Length == 0)
         {
             var pathResult = link.Method<GetLinkPath>(3)(link.Handle, path, path.Capacity, 0, 4);
-            if (pathResult < 0 || path.Length == 0) return null;
+            if (pathResult < 0 || path.Length == 0) return standIn;
             iconIndex = 0;
         }
-        return ApplicationIconProvider.GetForResource(path.ToString(), iconIndex);
+        return ApplicationIconProvider.GetForResource(path.ToString(), iconIndex) ?? standIn;
     }
 
     private static bool MissingList(int result) => result is unchecked((int)0x80030002) or unchecked((int)0x80070002);

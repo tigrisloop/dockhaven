@@ -77,7 +77,9 @@ public sealed class AppGroupWidget : DockWidget
     private static ImageSource? IconOf(string id, int size)
     {
         var key = id + "|" + size;
-        if (!Icons.TryGetValue(key, out var icon)) Icons[key] = icon = NotificationApps.LoadIcon(id, size);
+        if (Icons.TryGetValue(key, out var icon)) return icon;
+        icon = NotificationApps.LoadIcon(id, size);
+        if (!Services.ShellHelper.IsStandIn(icon)) Icons[key] = icon;
         return icon;
     }
 

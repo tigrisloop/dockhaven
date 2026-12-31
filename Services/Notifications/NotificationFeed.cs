@@ -389,7 +389,7 @@ public static class NotificationApps
             finally { Marshal.ReleaseComObject(item); }
         }
         var result = (string.IsNullOrWhiteSpace(name) || name == appId ? Fallback(appId) : name, icon);
-        Cache[appId] = result;
+        if (!ShellHelper.IsStandIn(icon)) Cache[appId] = result;
         return result;
     }
 
@@ -416,7 +416,7 @@ public static class NotificationApps
     private static BitmapSource? ImageOf(string name, int size, bool exact = false)
     {
         // "Bigger is fine": Windows hands over the icon's own largest picture, scaled here afterwards.
-        var image = ShellHelper.Shared.Send(ShellHelper.Op.Image, name, size, 0x1 | 0x4 /* bigger ok, icon only */);
+        if (!ShellHelper.Shared.TrySend(ShellHelper.Op.Image, name, out var image, size, 0x1 | 0x4 /* bigger ok, icon only */)) return image;
         if (!exact || image is null) return image;
         // An old program with no large icon: Windows blows its small icon up (in coarse squares) inside a thin grey
         // frame. Its own small picture, sharp, goes on a light tile instead, as macOS shows such apps.
@@ -444,7 +444,7 @@ public static class NotificationApps
     {
         foreach (var size in (ReadOnlySpan<int>)[96, 64, 48, 32])
         {
-            var image = ShellHelper.Shared.Send(ShellHelper.Op.Image, name, size, 0x4 /* icon only */);
+            if (!ShellHelper.Shared.TrySend(ShellHelper.Op.Image, name, out var image, size, 0x4 /* icon only */)) return null;
             if (image is not null && !Framed(image)) return image;
         }
         return null;

@@ -39,7 +39,7 @@ public static class ApplicationIconProvider
 
     public static BitmapSource? GetForFile(string path)
     {
-        if (InstalledApp.IsShellTarget(path)) return ShellHelper.Shared.Send(ShellHelper.Op.NameIcon, path);
+        if (InstalledApp.IsShellTarget(path)) return FromHelper(ShellHelper.Op.NameIcon, path);
         if (string.Equals(Path.GetExtension(path), ".exe", StringComparison.OrdinalIgnoreCase))
         {
             if (BrandIcons.ForProgram(path) is BitmapSource explorer) return explorer;
@@ -65,14 +65,21 @@ public static class ApplicationIconProvider
         }
 
         // Icon handlers of other programs run for this, so it is asked of the helper process.
-        return ShellHelper.Shared.Send(ShellHelper.Op.FileIcon, path);
+        return FromHelper(ShellHelper.Op.FileIcon, path);
+    }
+
+    /// <summary>The helper's picture; after a failure the stand-in (<see cref="ShellHelper.IsStandIn"/>).</summary>
+    private static BitmapSource? FromHelper(ShellHelper.Op op, string path)
+    {
+        ShellHelper.Shared.TrySend(op, path, out var picture);
+        return picture;
     }
 
     /// <summary>The icon of a kind of file, by the name alone: the file is not touched. A name without an ending is taken for a folder.</summary>
     public static BitmapSource? GetForKind(string path)
     {
         var ending = Path.GetExtension(path);
-        return ShellHelper.Shared.Send(ending.Length > 0 ? ShellHelper.Op.FileKind : ShellHelper.Op.FolderKind, ending.Length > 0 ? "x" + ending : "x");
+        return FromHelper(ending.Length > 0 ? ShellHelper.Op.FileKind : ShellHelper.Op.FolderKind, ending.Length > 0 ? "x" + ending : "x");
     }
 
     /// <summary>

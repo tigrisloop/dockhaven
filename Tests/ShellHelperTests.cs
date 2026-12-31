@@ -12,6 +12,15 @@ using Op = Dockhaven.Services.ShellHelper.Op;
 
 namespace Dockhaven.Tests;
 
+internal static class ShellHelperSend
+{
+    internal static BitmapSource? Send(this ShellHelper helper, Op op, string path, int size = 0, uint flags = 0)
+    {
+        helper.TrySend(op, path, out var picture, size, flags);
+        return picture;
+    }
+}
+
 /// <summary>The real dockhaven-shell.exe: what it draws, and what happens when a shell add-on crashes or hangs it.</summary>
 [Collection(Timed.Name)]
 public class ShellHelperTests
@@ -19,8 +28,8 @@ public class ShellHelperTests
     private static readonly string Notepad = Path.Combine(Environment.SystemDirectory, "notepad.exe");
     private const string Broken = @"C:\Dockhaven tests\broken.txt";
 
-    private static ShellHelper New(double seconds = 20, int idle = 60_000, bool generic = true) =>
-        new(ShellHelper.DefaultPath, TimeSpan.FromSeconds(seconds), idle, generic);
+    private static ShellHelper New(double seconds = 20, int idle = 60_000, Func<long>? clock = null) =>
+        new(ShellHelper.DefaultPath, TimeSpan.FromSeconds(seconds), idle, clock);
 
     [Fact]
     public void TheIconOfNotepadIsTheOneReadInProcessBefore() => Sta.Run(() =>
@@ -46,7 +55,7 @@ public class ShellHelperTests
 
         var shown = helper.Send(Op.Crash, Broken);
 
-        Assert.Equal(Pixels(helper.Generic(Broken)!), Pixels(shown!));
+        Assert.Equal(Pixels(ShellHelper.StandIn(Broken)!), Pixels(shown!));
         Assert.True(Gone(first));
         Assert.NotNull(helper.Send(Op.FileIcon, Notepad));
         Assert.NotEqual(first, helper.ProcessId);
@@ -63,7 +72,7 @@ public class ShellHelperTests
         var shown = helper.Send(Op.Hang, Broken);
 
         Assert.InRange(clock.Elapsed.TotalSeconds, 1.5, 15);
-        Assert.Equal(Pixels(helper.Generic(Broken)!), Pixels(shown!));
+        Assert.Equal(Pixels(ShellHelper.StandIn(Broken)!), Pixels(shown!));
         Assert.True(Gone(first));
         Assert.NotNull(helper.Send(Op.FileIcon, Notepad));
     });
@@ -76,7 +85,7 @@ public class ShellHelperTests
 
         var again = helper.Send(Op.FileKind, Broken);
 
-        Assert.Equal(Pixels(helper.Generic(Broken)!), Pixels(again!));
+        Assert.Equal(Pixels(ShellHelper.StandIn(Broken)!), Pixels(again!));
         Assert.Null(helper.ProcessId); // no helper was started for it
     });
 
@@ -95,14 +104,13 @@ public class ShellHelperTests
     [Fact]
     public void KindsShellNamesAndImagesComeFromTheHelper() => Sta.Run(() =>
     {
-        using var helper = New(generic: false);
+        using var helper = New();
         Assert.NotNull(helper.Send(Op.FileKind, "x.txt"));
         Assert.NotNull(helper.Send(Op.FolderKind, "x"));
         Assert.NotNull(helper.Send(Op.NameIcon, "shell:MyComputerFolder"));
         var image = helper.Send(Op.Image, Notepad, 64, 0x4 /* icon only */);
         Assert.Equal((64, 64), (image!.PixelWidth, image.PixelHeight));
         Assert.Null(helper.Send(Op.FileIcon, @"C:\Dockhaven tests\no such file.xyz")); // no picture is not a failure
-        Assert.Null(helper.Send(Op.Crash, Broken));                                   // no generic picture for previews
     });
 
     [Fact]
@@ -159,7 +167,7 @@ public class ShellHelperTests
     public void AMissingHelperShowsTheGenericIcon() => Sta.Run(() =>
     {
         using var helper = new ShellHelper(Path.Combine(AppContext.BaseDirectory, "not there.exe"), TimeSpan.FromSeconds(2));
-        Assert.Equal(Pixels(helper.Generic(Notepad)!), Pixels(helper.Send(Op.FileIcon, Notepad)!));
+        Assert.Equal(Pixels(ShellHelper.StandIn(Notepad)!), Pixels(helper.Send(Op.FileIcon, Notepad)!));
     });
 
     [Theory]
@@ -173,6 +181,170 @@ public class ShellHelperTests
     [Fact]
     public void ACutOffReplyIsRefused() =>
         Assert.Throws<EndOfStreamException>(() => ShellHelper.ReadReply(new MemoryStream([0, 2, 0, 0, 0, 2, 0, 0, 0, 1, 2, 3])));
+
+    [Fact]
+    public void AFailureIsToldApartFromAPicture() => Sta.Run(() =>
+    {
+        using var helper = New();
+        Assert.True(helper.TrySend(Op.FileIcon, Notepad, out var real));
+        Assert.False(ShellHelper.IsStandIn(real));
+        Assert.True(helper.TrySend(Op.FileIcon, @"C:\Dockhaven tests\no such file.xyz", out var none)); // Windows has none
+        Assert.Null(none);
+        Assert.False(helper.TrySend(Op.Crash, Broken, out var standIn));
+        Assert.True(ShellHelper.IsStandIn(standIn));
+    });
+
+    [Fact]
+    public void TwoFailuresInARowSkipTheHelperForAMinute() => Sta.Run(() =>
+    {
+        long now = 1000;
+        using var helper = New(clock: () => now);
+        Assert.False(helper.TrySend(Op.Crash, File_(1), out _));
+        Assert.True(helper.TrySend(Op.FileIcon, Notepad, out _)); // an answer in between: the count starts again
+        Assert.False(helper.TrySend(Op.Crash, File_(2), out _));
+        Assert.True(helper.TrySend(Op.FileIcon, Notepad, out _));
+        Assert.False(helper.TrySend(Op.Crash, File_(3), out _));
+        Assert.False(helper.TrySend(Op.Crash, File_(4), out _));
+
+        now += 59_000;
+        Assert.False(helper.TrySend(Op.FileIcon, Notepad, out _));
+        Assert.Null(helper.ProcessId); // nothing was started
+        now += 2_000;
+        Assert.True(helper.TrySend(Op.FileIcon, Notepad, out _));
+    });
+
+    [Fact]
+    public void AHelperThatDoesNotStartIsNotTriedAgainForAMinute() => Sta.Run(() =>
+    {
+        long now = 1000;
+        var exe = Path.Combine(Path.GetTempPath(), $"dockhaven-shell-{Guid.NewGuid():N}.exe");
+        using var helper = new ShellHelper(exe, TimeSpan.FromSeconds(20), clock: () => now);
+        try
+        {
+            Assert.False(helper.TrySend(Op.FileIcon, Notepad, out _));
+            File.Copy(ShellHelper.DefaultPath, exe);
+            Assert.False(helper.TrySend(Op.FileIcon, Notepad, out _));
+            now += 61_000;
+            Assert.True(helper.TrySend(Op.FileIcon, Notepad, out _)); // and the file was not blamed
+        }
+        finally
+        {
+            helper.Dispose();
+            File.Delete(exe);
+        }
+    });
+
+    [Fact]
+    public void AHangElsewhereDoesNotHoldTheWindowThread() => Sta.Run(() =>
+    {
+        var before = ShellHelper.OnWindowThread;
+        var window = Environment.CurrentManagedThreadId;
+        ShellHelper.OnWindowThread = () => Environment.CurrentManagedThreadId == window;
+        try
+        {
+            var slow = File_(5);
+            var background = new Thread(() => ShellHelper.Shared.TrySend(Op.Hang, slow, out _));
+            background.SetApartmentState(ApartmentState.STA);
+            background.Start();
+            Thread.Sleep(1000);
+
+            var clock = Stopwatch.StartNew();
+            Assert.True(ShellHelper.Shared.TrySend(Op.FileIcon, Notepad, out _));
+            Assert.InRange(clock.Elapsed.TotalSeconds, 0, 3);
+            background.Join();
+
+            clock.Restart(); // what hung over there is not asked about here either
+            Assert.False(ShellHelper.Shared.TrySend(Op.FileIcon, slow, out _));
+            Assert.InRange(clock.Elapsed.TotalSeconds, 0, 1);
+        }
+        finally
+        {
+            ShellHelper.Shared.Forgive();
+            ShellHelper.OnWindowThread = before;
+        }
+    });
+
+    [Fact]
+    public void AnAddOnStuckOnTheWayOutDoesNotKeepTheHelperAlive() => Sta.Run(() =>
+    {
+        using var helper = New(idle: 500);
+        Assert.True(helper.TrySend(Op.StickOnExit, Broken, out _));
+        using var process = Process.GetProcessById(helper.ProcessId!.Value);
+
+        Assert.True(process.WaitForExit(8000));
+        Assert.True(helper.TrySend(Op.FileIcon, Notepad, out _));
+    });
+
+    [Fact]
+    public void AProgramStartedByAnAddOnDoesNotHoldThePipeOpen() => Sta.Run(() =>
+    {
+        using var helper = New();
+        var clock = Stopwatch.StartNew();
+
+        Assert.False(helper.TrySend(Op.LeaveChild, Broken, out _));
+
+        Assert.InRange(clock.Elapsed.TotalSeconds, 0, 6); // the program runs for 11 seconds
+    });
+
+    [Fact]
+    public void AStandInIsNotKeptForAFile() => Sta.Run(() =>
+    {
+        var file = Path.Combine(Path.GetTempPath(), $"dockhaven-{Guid.NewGuid():N}.txt");
+        var other = Path.Combine(Path.GetTempPath(), $"dockhaven-{Guid.NewGuid():N}.txt");
+        File.WriteAllText(file, "x");
+        File.WriteAllText(other, "x");
+        try
+        {
+            Assert.False(ShellHelper.Shared.TrySend(Op.Crash, file, out _));
+            Assert.False(ShellHelper.Shared.TrySend(Op.Crash, other, out _));
+            ShellHelper.Shared.Forgive();
+            ShellHelper.Shared.TrySend(Op.Crash, file, out _);
+            Assert.True(ShellHelper.IsStandIn(Icons.Get(file, 96)));
+            Assert.True(ShellHelper.IsStandIn(FlipOverlay.GetIcon(file)));
+            ShellHelper.Shared.Forgive();
+
+            Assert.False(ShellHelper.IsStandIn(Icons.Get(file, 96)));
+            Assert.False(ShellHelper.IsStandIn(FlipOverlay.GetIcon(file)));
+        }
+        finally
+        {
+            ShellHelper.Shared.Forgive();
+            File.Delete(file);
+            File.Delete(other);
+        }
+    });
+
+    [Fact]
+    public void AStandInIsNotKeptForAnApp() => Sta.Run(() =>
+    {
+        const string App = "Microsoft.Windows.ControlPanel";
+        try
+        {
+            Assert.False(ShellHelper.Shared.TrySend(Op.Crash, @"shell:AppsFolder\" + App, out _));
+            Assert.True(ShellHelper.IsStandIn(NotificationApps.Icon(App)));
+            ShellHelper.Shared.Forgive();
+
+            var icon = NotificationApps.Icon(App);
+            Assert.NotNull(icon);
+            Assert.False(ShellHelper.IsStandIn(icon));
+        }
+        finally { ShellHelper.Shared.Forgive(); }
+    });
+
+    [Fact]
+    public void TheIconPackLeavesAStandInAsItIs() => Sta.Run(() =>
+    {
+        var before = MacIconPack.Enabled;
+        MacIconPack.Enabled = true;
+        try
+        {
+            var standIn = ShellHelper.StandIn(@"C:\Dockhaven tests\a program.exe");
+            Assert.Same(standIn, MacIconPack.Masked(@"C:\Dockhaven tests\a program.exe", standIn));
+        }
+        finally { MacIconPack.Enabled = before; }
+    });
+
+    private static string File_(int number) => $@"C:\Dockhaven tests\broken {number} {Guid.NewGuid():N}.txt";
 
     private static bool Gone(int id)
     {

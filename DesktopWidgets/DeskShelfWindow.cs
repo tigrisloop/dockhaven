@@ -389,7 +389,9 @@ internal sealed class DeskShelfWindow : Window
                 onlineOnly = DeskShelfRules.OnlineOnly(target);
                 folder = Directory.Exists(target);
             }
-            SetPicture(picture, _icons[target] = IconFor(target, folder == true, onlineOnly));
+            var icon = IconFor(target, folder == true, onlineOnly);
+            if (ShellHelper.IsStandIn(icon)) continue; // the shelf's own glyph stays, and the icon is asked for again
+            SetPicture(picture, _icons[target] = icon);
         }
     }
 

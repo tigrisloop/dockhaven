@@ -173,7 +173,7 @@ internal static class MacIconPack
     /// found with <see cref="Find"/>).
     /// </summary>
     internal static BitmapSource? Masked(string? target, BitmapSource? own) =>
-        own is null || !Enabled || KeyFor(target) is not null || !IsProgram(target) || Directory.Exists(target) ? own : Frame(own);
+        own is null || !Enabled || ShellHelper.IsStandIn(own) || KeyFor(target) is not null || !IsProgram(target) || Directory.Exists(target) ? own : Frame(own);
 
     /// <summary>
     /// Keep transparent icons full-sized and round off square artwork without adding a background.

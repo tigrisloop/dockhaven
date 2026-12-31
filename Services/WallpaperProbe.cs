@@ -132,7 +132,8 @@ internal static class WallpaperProbe
             var target = WallpaperLibrary.ThumbnailPath(WallpaperLibrary.ThumbnailFolder, id);
             if (File.Exists(target)) return target;
             // Thumbnail providers of other programs run for this, so the helper process makes the picture.
-            var thumbnail = await Task.Run(() => ShellHelper.Thumbnails.Send(ShellHelper.Op.Image, path, 360, 0x8 /* a thumbnail, no icon */));
+            var thumbnail = await Task.Run(() => ShellHelper.Thumbnails.TrySend(ShellHelper.Op.Image, path, out var picture, 360, 0x8 /* a thumbnail, no icon */)
+                ? picture : null); // the card's own placeholder goes before a generic icon
             if (thumbnail is null) return null;
             Directory.CreateDirectory(WallpaperLibrary.ThumbnailFolder);
             var encoder = new PngBitmapEncoder { Frames = { BitmapFrame.Create(thumbnail) } };
