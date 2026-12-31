@@ -52,3 +52,4 @@ Page: [connection-doctor.md](connection-doctor.md) (the step-by-step internet ch
 Page: [startup-apps.md](startup-apps.md) (what starts with Windows: the sources, how an entry is switched off and put back).
 Page: [system-monitor.md](system-monitor.md) (the shared sampler, the readings, the alerts and what they cost).
 Page: [theme-gallery.md](theme-gallery.md) (the gallery: index, download checks, install, update, uninstall).
+Page: [desk-dashboard.md](desk-dashboard.md) (the widget dashboard: how it is opened, closed, and what it shares with the desktop widgets).
