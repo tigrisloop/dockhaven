@@ -46,7 +46,7 @@
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
     <RuntimeHostConfigurationOption Include="System.GC.RetainVM" Value="false" />
     <PackageReference Include="System.Management" Version="11.0.1" />
-    <PackageReference Include="QRCoder" Version="1.9.0" />
+    <PackageReference Include="QRCoder" Version="1.10.0" />
   </ItemGroup>
   <!-- The Rust part (native/). Built first, then carried next to the program, into the tests and into the single file. -->
   <Target Name="BuildNative" BeforeTargets="AssignTargetPaths" Condition="$([MSBuild]::IsOSPlatform('Windows'))">
