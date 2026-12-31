@@ -128,25 +128,42 @@ internal sealed class DeskWidgetManager : IDisposable
     }
 
     /// <summary>Quick Note: one more notes widget near a corner of a display, in front of the apps while it is typed in.</summary>
-    public void NewNote(Services.Corner corner, Display display)
+    public void NewNote(Display display)
     {
         if (!Displays.TryGetAreas(display.Handle, out _, out var work)) return;
-        var item = NewNoteItem(corner, new Rect(work.X, work.Y, work.Width, work.Height),
+        var item = NewNoteItem(new Rect(work.X, work.Y, work.Width, work.Height),
             Displays.MonitorDpi(display, 0) / 96d);
         Open(item)?.TypeInFront();
     }
 
-    internal DeskItem NewNoteItem(Services.Corner corner, Rect work, double dpiScale)
+    internal DeskItem NewNoteItem(Rect work, double dpiScale)
     {
         var item = new DeskItem { Kind = "notes", Size = DeskCatalog.Find("notes")!.DefaultSize, PixelPosition = true };
         var card = Desk.Dimensions(item.Size);
-        var spot = Services.QuickNoteCorner.Spot(corner, work, new Size(card.Width * dpiScale, card.Height * dpiScale), Desk.Gap * dpiScale,
+        var spot = NoteSpot(work, new Size(card.Width * dpiScale, card.Height * dpiScale), Desk.Gap * dpiScale,
             _windows.Select(window => window.Bounds).ToList());
         item.X = Math.Round(spot.X);
         item.Y = Math.Round(spot.Y);
         _layout.Items.Add(item);
         Save();
         return item;
+    }
+
+    /// <summary>
+    /// The free place for a new note that is closest to the bottom right corner: up that edge first, then the next column to the
+    /// left. A full screen puts it in the corner itself.
+    /// </summary>
+    internal static Point NoteSpot(Rect area, Size size, double gap, IReadOnlyList<Rect> taken)
+    {
+        Point At(int column, int row) => new(area.Right - gap - size.Width - column * (size.Width + gap),
+            area.Bottom - gap - size.Height - row * (size.Height + gap));
+        for (var column = 0; (column + 1) * (size.Width + gap) <= area.Width; column++)
+            for (var row = 0; (row + 1) * (size.Height + gap) <= area.Height; row++)
+            {
+                var spot = At(column, row);
+                if (!taken.Any(other => other.IntersectsWith(new Rect(spot, size)))) return spot;
+            }
+        return At(0, 0);
     }
 
     /// <summary>The widgets have stepped away (the desktop shows its folders).</summary>

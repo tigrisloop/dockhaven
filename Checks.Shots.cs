@@ -119,7 +119,7 @@ internal static partial class Checks
             if (root.ActualWidth < 10) { root.Measure(new Size(420, double.PositiveInfinity)); root.Arrange(new Rect(0, 0, 420, root.DesiredSize.Height)); }
             Save(root, Path.Combine(folder, $"studio-{tag}.png"));
             studio.Close();
-            var panel = new AppOptionsPanel(app) { Width = 520 };
+            var panel = new AppOptionsPanel(app, AppOptionsPanel.Section.Dock) { Width = 520 };
             var holder = new Window { Content = panel, Width = 540, Height = 900, ShowActivated = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = 0 };
             holder.Show();
             await Task.Delay(500);

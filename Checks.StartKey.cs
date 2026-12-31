@@ -11,7 +11,7 @@ internal static partial class Checks
 {
     private static async Task CheckWindowsStartKey(App app, TextWriter log)
     {
-        app.Docks[0].Activate();
+        (app.FeatureDock ?? throw new InvalidOperationException("The full dock did not start.")).Activate();
         using var binding = app.BindStartKey();
         foreach (var key in new[] { Left, Right })
         {

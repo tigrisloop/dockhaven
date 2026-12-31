@@ -158,16 +158,12 @@ public sealed record DockSettings(
     IReadOnlyDictionary<string, string>? DesktopWallpapers = null,
     // Workspaces: named sets of programs with their windows' display and place. A workspace is pinned to the dock as "dockhaven-workspace:<id>". Null: none.
     IReadOnlyList<Dockhaven.Services.Workspace>? Workspaces = null,
-    // "Modern" app icons: a popular app or site shows its logo on a rounded tile. Off by default (Original). A custom icon always wins.
-    bool ModernAppIcons = false,
     // The built-in macOS Big Sur icon pack for well-known programs. On by default; a custom icon always wins.
     bool MacIconPack = true,
     // Closing a window from the dock (preview card, "Close windows") plays it shrinking into its tile. Off by default; needs the genie effect.
     bool CloseAnimation = false,
     // Looks imported from theme files (colours only; checked again every time the settings load). Null: none.
     IReadOnlyList<Dockhaven.Services.ThemeFile>? CustomThemes = null,
-    // Hot corners: hold the pointer in a screen corner to run an action. Off by default. Null: off.
-    HotCornerSettings? HotCorners = null,
     // The accent follows the album art while music plays. Off by default; the wallpaper accent or the normal accent comes back when it stops.
     bool MusicTint = false,
     // Quick Search shows a strip with the weather, the music playing and the next prayer while the box is empty. Off by default.
@@ -228,7 +224,6 @@ public sealed record DockSettings(
     FocusGuardSettings? FocusGuard = null,
     SettingsSyncSettings? SettingsSync = null,
     WhatsNewSettings? WhatsNew = null,
-    QuickNoteSettings? QuickNote = null,
     ThemeGallerySettings? ThemeGallery = null)
 {
     /// <summary>Animations as they really run: off while the battery saver is active or Windows' own "Animation effects" is off.</summary>

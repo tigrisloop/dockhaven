@@ -58,9 +58,10 @@ internal sealed partial class DockWindow
                 if (current.LiveWallpaper) LiveWallpaper.SetUserPaused(!paused, current.LiveWallpaperPath);
             });
         }
-        foreach (var (edge, english, arabic) in new[] { (Edge.Bottom, "Bottom", "أسفل"), (Edge.Top, "Top", "أعلى"),
-            (Edge.Left, "Left", "يسار"), (Edge.Right, "Right", "يمين") })
-            Add(displayMenu, _app.T(english, arabic), () => SaveProfile(edge, IconSize));
+        // Written out as literal T() calls: that is how the translations' base (tools/en_keys.json) finds them.
+        foreach (var (edge, name) in new[] { (Edge.Bottom, _app.T("Bottom", "أسفل")), (Edge.Top, _app.T("Top", "أعلى")),
+            (Edge.Left, _app.T("Left", "يسار")), (Edge.Right, _app.T("Right", "يمين")) })
+            Add(displayMenu, name, () => SaveProfile(edge, IconSize));
         foreach (var size in new[] { 32, 42, 54, 64 })
             Add(displayMenu, _app.T("Icon size", "حجم الأيقونات") + " " + size, () => SaveProfile(DockEdge, size));
         Add(displayMenu, Profile?.PinsOnly == true ? _app.T("Show running apps", "إظهار التطبيقات قيد التشغيل")

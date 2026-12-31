@@ -8,7 +8,6 @@ internal static partial class Checks
 {
     private static async Task CheckDockLayouts(App app, TextWriter log)
     {
-        app.Change(() => app.Prefs.AdvancedDock = true);
         var dock = app.FeatureDock ?? throw new InvalidOperationException("The full dock did not start.");
         var saved = app.FeaturePreferences.Current;
         try

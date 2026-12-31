@@ -43,18 +43,15 @@ public partial class App : Application
     private Mutex? _instance;
     private EventWaitHandle? _recoveryExit;
     private RegisteredWaitHandle? _recoveryListener;
-    private CaptionGenie? _caption;
     private WindowsStartKey? _startKey;
     private MouseTools? _mouseTools;
     private bool _queued;
-    private Settings? _settings;
     private string? _smokeReport;
 
     internal Preferences Prefs { get; private set; } = new();
     internal NativeWindowTracker Tracker { get; private set; } = null!;
     internal WindowPlacement Placement { get; private set; } = null!;
     internal GenieAnimator Genie => _genie;
-    internal CaptionGenie Caption => _caption!;
     internal string T(string english, string arabic) => Prefs.Arabic ? arabic : UiText.Translate(english) ?? english;
     internal Latency Internet { get; } = new();
     internal DockWindow[] Docks => _docks.Values.ToArray();
@@ -239,8 +236,7 @@ public partial class App : Application
         try { Tracker.Start(0); }
         catch (InvalidOperationException ex) { Trace.WriteLine(ex); }
 
-        _caption = new CaptionGenie(_genie, Dispatcher, FindGenieTarget);
-        // The compact dock honours the glass quality too (Solid, Windows transparency off, battery saver): load it before any dock is built.
+        // The docks of further displays honour the glass quality too (Solid, Windows transparency off, battery saver): load it before any dock is built.
         GlassQuality.Hook();
         GlassQuality.Set(FeaturePreferences.Current.GlassQuality);
         SyncDisplays();
@@ -290,7 +286,7 @@ public partial class App : Application
         SystemEvents.DisplaySettingsChanged += DisplayChanged;
         SystemEvents.UserPreferenceChanged += PreferenceChanged;
         if (Smoke) RunChecks(_smokeReport!);
-        else if (e.Args.Contains("--settings")) _ = Dispatcher.InvokeAsync(async () => { await Task.Delay(3500); if (FeatureDock is { } dock) dock.OpenFeatureSettings(); else ShowSettings(); }); // open Settings at start
+        else if (e.Args.Contains("--settings")) _ = Dispatcher.InvokeAsync(async () => { await Task.Delay(3500); ShowSettings(); }); // open Settings at start
         if (!Smoke)
         {
         }
@@ -319,44 +315,6 @@ public partial class App : Application
     }
 
     private PrayerReminder? _reminder;
-    private NotificationBanner? _compactNotifications;
-
-    private void SyncCompactNotifications()
-    {
-        if (Smoke) return;
-        var feed = Services.Notifications.NotificationFeed.Shared;
-        if (_featureDock is null)
-        {
-            if (_compactNotifications is not null) return;
-            _compactNotifications = new();
-            _compactNotifications.Opened += feed.Remove;
-            feed.Arrived += PresentCompactNotifications;
-            NotificationCenter.Settings = () => FeaturePreferences.Current.WidgetOptions;
-            NotificationCenter.Update = action => FeaturePreferences.Save(FeaturePreferences.Current with
-                { Widgets = action(FeaturePreferences.Current.WidgetOptions) });
-            // Control Center has a shortcut here too; without the full dock's window nobody else wires it.
-            ControlCenter.OpenAppSettings = () => ShowSettings();
-            ControlCenter.LayoutSource = () => FeaturePreferences.Current.ControlCenterLayout;
-            ControlCenter.SaveLayout = layout => FeaturePreferences.Save(FeaturePreferences.Current with { ControlCenterLayout = layout });
-            feed.Start();
-        }
-        else StopCompactNotifications();
-    }
-
-    private void PresentCompactNotifications(IReadOnlyList<Services.Notifications.AppNotification> notifications)
-    {
-        // The same plan as the full dock: quiet mode, the one-line style and "hide message text" apply here too.
-        var plan = Services.Notifications.QuietMode.Plan(FeaturePreferences.Current.WidgetOptions, DateTime.Now, NotificationBanner.IsFullScreenAppInFront());
-        if (plan.Banner) _compactNotifications?.Present(notifications, plan.OneLine, plan.HideText);
-    }
-
-    private void StopCompactNotifications()
-    {
-        if (_compactNotifications is null) return;
-        Services.Notifications.NotificationFeed.Shared.Arrived -= PresentCompactNotifications;
-        _compactNotifications.Close();
-        _compactNotifications = null;
-    }
     internal WindowsStartKey BindStartKey()
     {
         var preferences = FeaturePreferences;
@@ -386,13 +344,6 @@ public partial class App : Application
     private static extern nint GetForegroundWindow();
 
     internal nint LastForeground { get; private set; }
-    private Rect? FindGenieTarget(nint hwnd)
-    {
-        var monitor = Displays.MonitorFromWindow(hwnd, 2);
-        return _docks.Values.OrderByDescending(d => d.Display.Handle == monitor)
-            .Select(d => d.GetGenieTarget(hwnd)).FirstOrDefault(rect => rect is not null);
-    }
-
     internal void Change(Action action)
     {
         var wasArabic = Prefs.Arabic;
@@ -445,7 +396,6 @@ public partial class App : Application
         SyncUsbToasts();
         if (_featureDock is null)
             UiText.Current.SetLanguage(Prefs.Arabic ? Models.AppLanguage.Arabic : Models.AppLanguage.English);
-        _caption?.SetEnabled(Prefs.Genie && _featureDock is null && SystemParameters.ClientAreaAnimation);
         Internet.SetEnabled(Prefs.Internet);
         MacIconPack.Enabled = FeaturePreferences.Current.MacIconPack;
         (_featureDock as MainWindow)?.ApplyRunningMarks();
@@ -456,15 +406,7 @@ public partial class App : Application
     internal void ShowSettings(string? feature = null)
     {
         using var busy = UiWatchdog.Doing(UiWork.Settings);
-        // One settings window: the full one whenever the full dock is running.
-        if (FeatureDock is { } dock) { dock.OpenFeatureSettings(feature); return; }
-        if (_settings is null)
-        {
-            _settings = new(this);
-            _settings.Closed += (_, _) => _settings = null;
-            _settings.Show();
-        }
-        _settings.Activate();
+        FeatureDock?.OpenFeatureSettings(feature);
     }
 
     private void DisplayChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() =>
@@ -515,8 +457,6 @@ public partial class App : Application
             dock.Display = display;
             dock.Reposition();
         }
-        _settings?.RefreshDisplays(displays);
-        SyncCompactNotifications();
     }
 
     /// <summary>WPF's own path, at the question and not at the end. The dock only takes it when <see cref="SessionEndWatch"/> found no window.</summary>
@@ -548,7 +488,6 @@ public partial class App : Application
         KeepAwake.Stop(notify: false);
         _sunTheme?.Dispose();
         _accentWatcher?.Dispose();
-        _hotCorners?.Dispose();
         _musicTint?.Dispose();
         _corners?.Dispose();
         _quickLook?.Dispose();
@@ -558,14 +497,12 @@ public partial class App : Application
         _updateTimer?.Stop();
         SystemEvents.DisplaySettingsChanged -= DisplayChanged;
         SystemEvents.UserPreferenceChanged -= PreferenceChanged;
-        _caption?.Dispose();
         _genie.Dispose();
         Services.WindowOpacity.PutBackOnExit(_sessionOver || _sessionAsked); // after the animations have given their windows back
         Internet.Dispose();
         UsbStorage.StopWatching();
         UsbDeviceWatcher.Stop();
         BluetoothWatcher.Stop();
-        StopCompactNotifications();
         if (!Smoke) Services.Notifications.NotificationFeed.Shared.Dispose();
         Placement?.Dispose();
         Tracker?.Dispose();
@@ -624,17 +561,16 @@ public partial class App : Application
 
     private async void RunChecks(string report)
     {
-        // The checks start from the compact dock (one window per display); the full dock is the default for users.
         // A crash inside a check must say where, not just end the report.
         DispatcherUnhandledException += (_, e) => { try { File.AppendAllText(report, "UNHANDLED " + e.Exception + Environment.NewLine); } catch (IOException) { } };
         try
         {
-            Change(() => { Prefs.AdvancedDock = false; Prefs.Glass = false; Prefs.Genie = false; Prefs.Internet = false; });
+            Change(() => { Prefs.Glass = false; Prefs.Genie = false; Prefs.Internet = false; });
             await Task.Delay(600);
             FeaturePreferences.Save(FeaturePreferences.Current with
             {
                 Magnify = false, MagnifyScale = 1.85, DockScale = 1.0, LiveDockGlass = false, WidgetPlacement = Models.WidgetPlacement.TopBar,
-                SurfaceOpacity = 0.9, BatterySaverAuto = false, HideDesktopIcons = true, Widgets = new Models.WidgetSettings()
+                SurfaceOpacity = 0.9, BatterySaverAuto = false, HideDesktopIcons = false, Widgets = new Models.WidgetSettings()
             });
             await Task.Delay(300);
             await Checks.Run(this, report);

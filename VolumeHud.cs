@@ -34,9 +34,6 @@ public sealed class VolumeHud : Window
     /// <summary>Screen-top offset in DIP (below the widget bar when that is on screen).</summary>
     public Func<double> TopOffset { get; set; } = () => 10;
 
-    /// <summary>The window is closed, not only hidden, once its message is gone: nothing stays behind.</summary>
-    internal bool CloseWhenGone { get; init; }
-
     public VolumeHud()
     {
         WindowStyle = WindowStyle.None;
@@ -145,7 +142,6 @@ public sealed class VolumeHud : Window
         fade.Completed += (_, _) =>
         {
             if (_shown) return;
-            if (CloseWhenGone) Close();
             else Hide();
         };
         _surface.BeginAnimation(OpacityProperty, fade);

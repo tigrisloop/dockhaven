@@ -173,7 +173,6 @@ public partial class SettingsWindow : Window
         AccentFromWallpaperToggle.IsChecked = settings.AccentFromWallpaper;
         MusicTintToggle.IsChecked = settings.MusicTint;
         QuickStripToggle.IsChecked = settings.QuickSearchStrip;
-        ModernAppIconsToggle.IsChecked = settings.ModernAppIcons;
         MacIconPackToggle.IsChecked = settings.MacIconPack;
         ShowSunStatus();
         PrayerAzanToggle.IsChecked = settings.PrayerAzan;
@@ -184,7 +183,6 @@ public partial class SettingsWindow : Window
         ShowWallpaperName(settings.LiveWallpaperPath);
         ShowDesktopWallpaper(settings);
         ShowWorkspaces(settings);
-        ShowHotCorners();
         ShowLowBattery();
         ShowProfiles();
         ShowLens();
@@ -373,7 +371,6 @@ public partial class SettingsWindow : Window
             StandbyKeepAwake = Pick(StandbyKeepAwakeToggle.IsChecked == true, shown.StandbyKeepAwake, now.StandbyKeepAwake),
             StandbyDisplay = Pick((string?)StandbyDisplayPicker.SelectedValue ?? "", shown.StandbyDisplay, now.StandbyDisplay),
             BluetoothToast = Pick(BluetoothToastToggle.IsChecked == true, shown.BluetoothToast, now.BluetoothToast),
-            ModernAppIcons = Pick(ModernAppIconsToggle.IsChecked == true, shown.ModernAppIcons, now.ModernAppIcons),
             MacIconPack = Pick(MacIconPackToggle.IsChecked == true, shown.MacIconPack, now.MacIconPack),
             AccentFromWallpaper = Pick(AccentFromWallpaperToggle.IsChecked == true, shown.AccentFromWallpaper, now.AccentFromWallpaper),
             MusicTint = Pick(MusicTintToggle.IsChecked == true, shown.MusicTint, now.MusicTint),

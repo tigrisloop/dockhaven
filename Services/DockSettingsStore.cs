@@ -110,7 +110,6 @@ public sealed class DockSettingsStore
             FocusGuard = settings.FocusGuard?.Clean(),
             SettingsSync = settings.SettingsSync?.Clean(),
             WhatsNew = settings.WhatsNew?.Clean(),
-            QuickNote = settings.QuickNote?.Clean(),
             ThemeGallery = settings.ThemeGallery?.Clean()
         };
         return settings;

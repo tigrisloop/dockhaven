@@ -40,7 +40,6 @@ public partial class App
                         using var defaults = typeof(App).Assembly.GetManifestResourceStream("taskbar-defaults.json")!;
                         using var reader = new StreamReader(defaults);
                         Prefs.ReplaceTaskbar = Preferences.Parse(reader.ReadToEnd())!.ReplaceTaskbar;
-                        Prefs.MakeConsistent();
                     }
                     Prefs.Save();
                     if (choice.Startup) Preferences.SetStartup(true);

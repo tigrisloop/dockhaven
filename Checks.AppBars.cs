@@ -13,26 +13,21 @@ internal static partial class Checks
 
     /// <summary>
     /// A window of this program's own, maximized on the display of each dock, must stop at that dock's strip. Both docks are checked: the full
-    /// dock (the default) on the main display, on each of the four edges, and the compact docks on their displays. A dock that is not hiding itself
+    /// dock (the default) on the main display, on each of the four edges, and the docks of the further displays on theirs. A dock that is not hiding itself
     /// and reserves nothing FAILS: before, an unregistered appbar printed PASS. Only an own window is moved: no other program's window is touched.
     /// </summary>
     private static async Task CheckAppBars(App app, TextWriter log)
     {
-        var advanced = app.Prefs.AdvancedDock;
         var saved = app.FeaturePreferences.Current;
         try
         {
-            app.Change(() => app.Prefs.AdvancedDock = true);
             await Task.Delay(1500);
             await CheckFullDockAppBar(app, saved, log);
-            app.Change(() => app.Prefs.AdvancedDock = false);
-            await Task.Delay(1500);
-            await CheckCompactDockAppBars(app, log);
+            await CheckFurtherDockAppBars(app, log);
         }
         finally
         {
             app.FeaturePreferences.Save(saved);
-            app.Change(() => app.Prefs.AdvancedDock = advanced);
         }
     }
 
@@ -70,12 +65,12 @@ internal static partial class Checks
         }
     }
 
-    private static async Task CheckCompactDockAppBars(App app, TextWriter log)
+    private static async Task CheckFurtherDockAppBars(App app, TextWriter log)
     {
         var docks = app.Docks.Where(dock => dock.IsVisible).ToArray();
         if (docks.Length == 0)
         {
-            log.WriteLine("SKIP compact dock appbar check: no compact dock is on screen.");
+            log.WriteLine("SKIP further dock appbar check: no further display has a dock.");
             return;
         }
         foreach (var dock in docks)
@@ -102,7 +97,7 @@ internal static partial class Checks
                     throw new InvalidOperationException($"A maximized window runs under the {edge} dock on {dock.Display.Id}: window {Describe(maximized)}, dock {Describe(dockBounds)}.");
                 if (reserves && work.Width >= bounds.Width && work.Height >= bounds.Height)
                     throw new InvalidOperationException($"The {edge} dock on {dock.Display.Id} reserved nothing: the work area is the whole display.");
-                log.WriteLine($"PASS Maximized window stops at the {edge} compact dock on {dock.Display.Id} (dock reserves: {reserves}).");
+                log.WriteLine($"PASS Maximized window stops at the {edge} dock on {dock.Display.Id} (dock reserves: {reserves}).");
             }
             finally { test.Close(); }
         }

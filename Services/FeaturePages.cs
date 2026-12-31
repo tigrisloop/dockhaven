@@ -62,7 +62,6 @@ internal static class FeaturePages
         new("FocusGuard", "General", "block apps|focus|dikkat dağıtan|حظر التطبيقات"),
         new("SettingsSync", "General", "onedrive|nas|sync|eşitle|مزامنة"),
         new("WhatsNew", "General", "release notes|tour|yenilikler|ما الجديد"),
-        new("QuickNote", "DockExtras", "note|hot corner|not al|ملاحظة"),
         new("ThemeGallery", "DockExtras", "download themes|tema indir|تنزيل السمات"),
     ];
 

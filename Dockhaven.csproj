@@ -41,7 +41,6 @@
     <Resource Include="Assets/Audio/azan-sunni.m4a" />
     <Resource Include="Assets/Lang/*.json" />
     <EmbeddedResource Include="Assets/Data/world-cities.tsv.gz" LogicalName="world-cities.tsv.gz" />
-    <EmbeddedResource Include="Assets/Data/brand-icons.json" LogicalName="brand-icons.json" />
     <EmbeddedResource Include="Assets/Shaders/Lens.ps" LogicalName="lens.ps" />
     <EmbeddedResource Include="installer/taskbar-defaults.json" LogicalName="taskbar-defaults.json" />
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
