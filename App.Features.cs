@@ -161,6 +161,7 @@ public partial class App
         _systemAlerts ??= new SystemAlertWatcher(features);
         StartSettingsSync(features);
         DockProfiles ??= new DockProfileHost(features);
+        StartAutomations(features);
         features.Changed += (_, _) => SyncBluetoothToast();
         SyncBluetoothToast();
         var dock = new MainWindow(features);
