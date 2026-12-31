@@ -51,7 +51,7 @@ Recompression saved 142,173 raw PNG bytes across 247 files. It kept the original
 
 ## Unused runtime files (1.2.1)
 
-The `LeaveOutUnusedRuntimeFiles` target in `Dockhaven.csproj` takes 34 files out of the runtime pack before `deps.json` is written: the ribbon, XPS and printing libraries with their satellite files, `createdump.exe`, `mscordbi.dll`, `mscordaccore*.dll` and `Microsoft.DiaSymReader.Native`. The published folder went from 411 files and 192.33 MiB to 377 files and 181.70 MiB, and every file `deps.json` names is present. Without them .NET cannot write its own crash dump, and a debugger has to fetch its own copy of the data access library. Before adding printing, XPS, a document viewer or a ribbon, take those libraries off the list.
+The `LeaveOutUnusedRuntimeFiles` target in `Dockhaven.csproj` takes the debugger and crash-dump files out of the runtime pack before `deps.json` is written: `createdump.exe`, `mscordbi.dll`, `mscordaccore*.dll` and `Microsoft.DiaSymReader.Native`, about 4.4 MiB of the installed folder (192.33 MiB without the target and 187.93 MiB with it, the second figure with everything else that changed in between, so read it as approximate). The ribbon, XPS and printing libraries were also taken out for a while and put back: they declare types in WPF's standard XAML namespace, so WPF loads them when it looks a type up by name, and without them opening a menu closed the dock (`Tests/TrimmedRuntimeTests.cs`). Without the debugger files .NET cannot write its own crash dump, and a debugger has to fetch its own copy of the data access library.
 
 ## Runtime performance
 

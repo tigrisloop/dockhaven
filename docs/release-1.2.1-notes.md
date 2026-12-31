@@ -61,7 +61,7 @@ Still open from earlier releases and touching 1.2.1:
 
 ## Removed on Dec 30
 
-Plugin support, the MCP server (`--mcp` now exits at once), the Inno bridge for 1.1.x with the in-app move from it, and 10.6 MB of unused .NET files. 1.1.x installs are no longer offered an update. This replaces decision 7 on plugins and decision 12 on the bridge.
+Plugin support, the MCP server (`--mcp` now exits at once), the Inno bridge for 1.1.x with the in-app move from it, and the .NET debugger and crash-dump files (about 4 MB). 1.1.x installs are no longer offered an update. This replaces decision 7 on plugins and decision 12 on the bridge.
 
 ## Changes and checks
 

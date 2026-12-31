@@ -57,12 +57,12 @@
     <!-- A program of its own: it stays a file beside Dockhaven.exe, also in the single-file publish, so that it can be started. -->
     <None Include="native/out/dockhaven-shell.exe" Link="dockhaven-shell.exe" Visible="false" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
-  <!-- Parts of .NET that Dockhaven never loads, taken out before deps.json is written (a file that deps.json lists and the folder lacks
-       stops the app at start). Ribbon, XPS and printing: the app has no ribbon and no print, XPS or document viewer; before adding one,
-       take its libraries off this list. The rest only serves a debugger or a .NET crash dump. -->
+  <!-- Parts of .NET that only serve a debugger or a .NET crash dump, taken out before deps.json is written (a file that deps.json
+       lists and the folder lacks stops the app at start). Ribbon, XPS and printing look unused but must stay: WPF's XAML reader loads
+       them when it looks a type up by name (Tests/TrimmedRuntimeTests.cs). -->
   <Target Name="LeaveOutUnusedRuntimeFiles" AfterTargets="ResolveRuntimePackAssets">
     <ItemGroup>
-      <_UnusedRuntimeFile Include="@(RuntimePackAsset)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)%(Extension)', '^(((System\.Windows\.Controls\.Ribbon|ReachFramework|System\.Printing)(\.resources)?|mscordbi|mscordaccore(_.+)?|Microsoft\.DiaSymReader\.Native\..+)\.dll|createdump\.exe)$'))" />
+      <_UnusedRuntimeFile Include="@(RuntimePackAsset)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)%(Extension)', '^((mscordbi|mscordaccore(_.+)?|Microsoft\.DiaSymReader\.Native\..+)\.dll|createdump\.exe)$'))" />
       <RuntimePackAsset Remove="@(_UnusedRuntimeFile)" />
       <ReferenceCopyLocalPaths Remove="@(_UnusedRuntimeFile)" />
     </ItemGroup>
