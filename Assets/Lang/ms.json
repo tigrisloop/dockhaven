@@ -2611,5 +2611,14 @@
  "ScreenTimeEmpty": "Tiada masa direkodkan lagi.",
  "ScreenTimeReminder": "{0}: had harian {1} dicapai",
  "VisualizerSetting": "Tunjukkan bar bunyi di pulau itu",
- "VisualizerHelp": "Semasa pemain yang dipilih bermain, bar kecil di pulau itu bergerak dengan bunyi PC ini. Pulau itu mesti ada. Bunyi tidak pernah disimpan atau dihantar. Bar menjauhkan diri apabila animasi dimatikan atau penjimat bateri dihidupkan."
+ "VisualizerHelp": "Semasa pemain yang dipilih bermain, bar kecil di pulau itu bergerak dengan bunyi PC ini. Pulau itu mesti ada. Bunyi tidak pernah disimpan atau dihantar. Bar menjauhkan diri apabila animasi dimatikan atau penjimat bateri dihidupkan.",
+ "CaptureHistorySwitch": "Simpan sejarah tangkapan skrin",
+ "CaptureHistoryHelp": "Tangkapan yang anda simpan, salin atau pin dalam Capture Studio disimpan pada PC ini dengan teks di dalamnya, jadi Carian Pantas boleh menemuinya. Tangkapan yang menunjukkan apl daripada senarai terkecuali widget papan keratan tidak disimpan. Paling banyak {0} tangkapan atau {1} MB; yang paling tua pergi dulu. Mematikan ini akan mengekalkan apa yang ada sehingga anda mengosongkannya.",
+ "CaptureHistoryClear": "Kosongkan sejarah tangkapan skrin",
+ "CaptureHistoryCleared": "Sejarah tangkapan skrin dikosongkan.",
+ "CaptureHistoryClearFailed": "Beberapa fail sejarah tangkapan skrin tidak dapat dipadamkan.",
+ "CaptureHistoryNoLanguage": "Windows tidak mempunyai bahasa untuk membaca teks, jadi tangkapan disimpan tanpa teksnya dan tidak boleh dicari.",
+ "CaptureHistoryLanguages": "Buka tetapan bahasa",
+ "CaptureHistoryExcluded": "Tidak ditambahkan pada sejarah tangkapan skrin: apl yang dikecualikan terdapat dalam gambar.",
+ "CaptureHistoryRow": "Tangkapan skrin, {0}"
 }

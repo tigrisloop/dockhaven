@@ -2640,5 +2640,14 @@
  "ScreenTimeEmpty": "Još nema zabilježenih vremena.",
  "ScreenTimeReminder": "{0}: dosegnuto dnevno ograničenje od {1}.",
  "VisualizerSetting": "Pokaži zvučne trake na otoku",
- "VisualizerHelp": "Dok odabrani igrač svira, male trake na otoku pomiču se uz zvuk ovog računala. Otok mora biti uključen. Zvuk se nikad ne sprema niti šalje. Trake ostaju podalje kada su animacije isključene ili je uključena štednja baterije."
+ "VisualizerHelp": "Dok odabrani igrač svira, male trake na otoku pomiču se uz zvuk ovog računala. Otok mora biti uključen. Zvuk se nikad ne sprema niti šalje. Trake ostaju podalje kada su animacije isključene ili je uključena štednja baterije.",
+ "CaptureHistorySwitch": "Čuvajte povijest snimaka zaslona",
+ "CaptureHistoryHelp": "Snimke koje spremite, kopirate ili prikvačite u Capture Studio čuvaju se na ovom računalu s tekstom u njima, tako da ih Quick Search može pronaći. Snimke koje prikazuju aplikaciju s popisa isključenih widgeta međuspremnika ne čuvaju se. Najviše {0} snima ili {1} MB; najstariji idu prvi. Isključivanjem ovoga zadržava se ono što postoji dok to ne očistite.",
+ "CaptureHistoryClear": "Očisti povijest snimke zaslona",
+ "CaptureHistoryCleared": "Povijest snimaka zaslona izbrisana.",
+ "CaptureHistoryClearFailed": "Neke datoteke povijesti snimaka zaslona nije bilo moguće izbrisati.",
+ "CaptureHistoryNoLanguage": "Windows nema jezik za čitanje teksta, pa se snimke čuvaju bez teksta i ne mogu se pretraživati.",
+ "CaptureHistoryLanguages": "Otvorite postavke jezika",
+ "CaptureHistoryExcluded": "Nije dodano u povijest snimaka zaslona: na slici je bila izuzeta aplikacija.",
+ "CaptureHistoryRow": "Snimak zaslona, {0}"
 }

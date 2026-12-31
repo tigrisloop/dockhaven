@@ -2450,7 +2450,16 @@ public sealed partial class UiText : INotifyPropertyChanged
             ["ScreenTimeEmpty"] = "No times recorded yet.",
             ["ScreenTimeReminder"] = "{0}: daily limit of {1} reached",
             ["VisualizerSetting"] = "Show sound bars in the island",
-            ["VisualizerHelp"] = "While the chosen player plays, small bars in the island move with the sound of this PC. The island must be on. The sound is never saved or sent. The bars stay away when animations are off or battery saver is on."
+            ["VisualizerHelp"] = "While the chosen player plays, small bars in the island move with the sound of this PC. The island must be on. The sound is never saved or sent. The bars stay away when animations are off or battery saver is on.",
+            ["CaptureHistorySwitch"] = "Keep screenshot history",
+            ["CaptureHistoryHelp"] = "Captures you save, copy or pin in Capture Studio are kept on this PC with the text in them, so Quick Search can find them. Captures that show an app from the clipboard widget's excluded list are not kept. At most {0} captures or {1} MB; the oldest go first. Switching this off keeps what is there until you clear it.",
+            ["CaptureHistoryClear"] = "Clear screenshot history",
+            ["CaptureHistoryCleared"] = "Screenshot history cleared.",
+            ["CaptureHistoryClearFailed"] = "Some screenshot history files could not be deleted.",
+            ["CaptureHistoryNoLanguage"] = "Windows has no language for reading text, so captures are kept without their text and cannot be searched.",
+            ["CaptureHistoryLanguages"] = "Open language settings",
+            ["CaptureHistoryExcluded"] = "Not added to screenshot history: an excluded app was in the picture.",
+            ["CaptureHistoryRow"] = "Screenshot, {0}"
         };
 
     private static readonly IReadOnlyDictionary<string, string> ErrorTranslations = new Dictionary<string, string>

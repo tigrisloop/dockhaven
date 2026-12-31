@@ -2625,5 +2625,14 @@
  "ScreenTimeEmpty": "Még nem rögzítették az időket.",
  "ScreenTimeReminder": "{0}: {1} napi limit elérve",
  "VisualizerSetting": "Hangsávok megjelenítése a szigeten",
- "VisualizerHelp": "Amíg a kiválasztott játékos játszik, a szigeten kis sávok mozognak a számítógép hangjával. A szigetnek fenn kell lennie. A hang soha nem kerül mentésre vagy elküldésre. A sávok távol maradnak, ha az animációk ki vannak kapcsolva vagy az akkumulátorkímélő mód be van kapcsolva."
+ "VisualizerHelp": "Amíg a kiválasztott játékos játszik, a szigeten kis sávok mozognak a számítógép hangjával. A szigetnek fenn kell lennie. A hang soha nem kerül mentésre vagy elküldésre. A sávok távol maradnak, ha az animációk ki vannak kapcsolva vagy az akkumulátorkímélő mód be van kapcsolva.",
+ "CaptureHistorySwitch": "Képernyőkép-előzmények megőrzése",
+ "CaptureHistoryHelp": "A Capture Studio programban mentett, másolt vagy rögzített felvételek a szöveggel együtt ezen a számítógépen tárolódnak, így a Gyorskereső megtalálhatja őket. Azok a felvételek, amelyek egy alkalmazást mutatnak be a vágólap-widget kizárt listájából, nem maradnak meg. Legfeljebb {0} rögzítés vagy {1} MB; a legidősebbek mennek először. Ha ezt kikapcsolja, az addig megmarad, amíg ki nem törli.",
+ "CaptureHistoryClear": "Képernyőkép-előzmények törlése",
+ "CaptureHistoryCleared": "A képernyőképek előzményei törölve.",
+ "CaptureHistoryClearFailed": "Néhány képernyőkép-előzményfájlt nem sikerült törölni.",
+ "CaptureHistoryNoLanguage": "A Windows nem rendelkezik szövegolvasási nyelvvel, így a rögzítések a szövegük nélkül maradnak meg, és nem lehet keresni.",
+ "CaptureHistoryLanguages": "Nyissa meg a nyelvi beállításokat",
+ "CaptureHistoryExcluded": "Nincs hozzáadva a képernyőképek előzményeihez: egy kizárt alkalmazás volt a képen.",
+ "CaptureHistoryRow": "Képernyőkép, {0}"
 }

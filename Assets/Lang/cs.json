@@ -2640,5 +2640,14 @@
  "ScreenTimeEmpty": "Zatím nebyly zaznamenány žádné časy.",
  "ScreenTimeReminder": "{0}: dosaženo denního limitu {1}",
  "VisualizerSetting": "Zobrazit soundbary na ostrově",
- "VisualizerHelp": "Zatímco vybraný hráč hraje, malé pruhy na ostrově se pohybují se zvukem tohoto počítače. Ostrov musí být zapnutý. Zvuk není nikdy uložen ani odeslán. Když jsou animace vypnuté nebo je zapnutý spořič baterie, pruhy zůstávají pryč."
+ "VisualizerHelp": "Zatímco vybraný hráč hraje, malé pruhy na ostrově se pohybují se zvukem tohoto počítače. Ostrov musí být zapnutý. Zvuk není nikdy uložen ani odeslán. Když jsou animace vypnuté nebo je zapnutý spořič baterie, pruhy zůstávají pryč.",
+ "CaptureHistorySwitch": "Uchovávejte historii snímků obrazovky",
+ "CaptureHistoryHelp": "Záběry, které uložíte, zkopírujete nebo připnete v aplikaci Capture Studio, jsou uloženy v tomto počítači s textem, takže je Rychlé vyhledávání dokáže najít. Záběry, které zobrazují aplikaci ze seznamu vyloučených widgetů schránky, se neuchovávají. Maximálně {0} zachycení nebo {1} MB; nejstarší jdou první. Vypnutím zůstane to, co tam je, dokud to nevymažete.",
+ "CaptureHistoryClear": "Vymazat historii snímků obrazovky",
+ "CaptureHistoryCleared": "Historie snímků obrazovky byla vymazána.",
+ "CaptureHistoryClearFailed": "Některé soubory historie snímků obrazovky se nepodařilo smazat.",
+ "CaptureHistoryNoLanguage": "Systém Windows nemá jazyk pro čtení textu, takže snímky jsou uchovávány bez textu a nelze je prohledávat.",
+ "CaptureHistoryLanguages": "Otevřete nastavení jazyka",
+ "CaptureHistoryExcluded": "Nepřidáno do historie snímků obrazovky: na obrázku byla vyloučená aplikace.",
+ "CaptureHistoryRow": "Snímek obrazovky, {0}"
 }

@@ -2654,5 +2654,14 @@
  "ScreenTimeEmpty": "Ni zabeleženih časov.",
  "ScreenTimeReminder": "{0}: dosežena dnevna omejitev {1}.",
  "VisualizerSetting": "Pokaži zvočne palice na otoku",
- "VisualizerHelp": "Medtem ko izbrani igralec igra, se majhne palice na otoku premikajo z zvokom tega računalnika. Otok mora biti vklopljen. Zvok se nikoli ne shrani ali pošlje. Vrstice ostanejo proč, ko so animacije izklopljene ali je vklopljeno varčevanje z baterijo."
+ "VisualizerHelp": "Medtem ko izbrani igralec igra, se majhne palice na otoku premikajo z zvokom tega računalnika. Otok mora biti vklopljen. Zvok se nikoli ne shrani ali pošlje. Vrstice ostanejo proč, ko so animacije izklopljene ali je vklopljeno varčevanje z baterijo.",
+ "CaptureHistorySwitch": "Hranite zgodovino posnetkov zaslona",
+ "CaptureHistoryHelp": "Posnetki, ki jih shranite, kopirate ali pripnete v programu Capture Studio, so shranjeni v tem računalniku z besedilom v njih, tako da jih hitro iskanje lahko najde. Posnetki, ki prikazujejo aplikacijo s seznama izključenih pripomočkov odložišča, se ne ohranijo. Največ {0} zajemov ali {1} MB; najstarejši gredo prvi. Če to izklopite, ohranite, kar je tam, dokler tega ne počistite.",
+ "CaptureHistoryClear": "Počisti zgodovino posnetkov zaslona",
+ "CaptureHistoryCleared": "Zgodovina posnetkov zaslona je izbrisana.",
+ "CaptureHistoryClearFailed": "Nekaterih datotek z zgodovino posnetkov zaslona ni bilo mogoče izbrisati.",
+ "CaptureHistoryNoLanguage": "Windows nima jezika za branje besedila, zato se posnetki hranijo brez besedila in jih ni mogoče iskati.",
+ "CaptureHistoryLanguages": "Odprite jezikovne nastavitve",
+ "CaptureHistoryExcluded": "Ni dodano v zgodovino posnetkov zaslona: na sliki je bila izključena aplikacija.",
+ "CaptureHistoryRow": "Posnetek zaslona, {0}"
 }

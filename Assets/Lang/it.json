@@ -2625,5 +2625,14 @@
  "ScreenTimeEmpty": "Nessun tempo ancora registrato.",
  "ScreenTimeReminder": "{0}: limite giornaliero di {1} raggiunto",
  "VisualizerSetting": "Mostra le soundbar nell'isola",
- "VisualizerHelp": "Mentre il giocatore scelto gioca, i piccoli bar dell'isola si muovono al suono di questo PC. L'isola deve essere accesa. Il suono non viene mai salvato o inviato. Le barre rimangono lontane quando le animazioni sono disattivate o il risparmio energetico è attivo."
+ "VisualizerHelp": "Mentre il giocatore scelto gioca, i piccoli bar dell'isola si muovono al suono di questo PC. L'isola deve essere accesa. Il suono non viene mai salvato o inviato. Le barre rimangono lontane quando le animazioni sono disattivate o il risparmio energetico è attivo.",
+ "CaptureHistorySwitch": "Conserva la cronologia degli screenshot",
+ "CaptureHistoryHelp": "Le acquisizioni salvate, copiate o appuntate in Capture Studio vengono conservate su questo PC con il testo al loro interno, in modo che la Ricerca rapida possa trovarle. Le acquisizioni che mostrano un'app dall'elenco escluso del widget Appunti non vengono conservate. Al massimo {0} acquisisce o {1} MB; il più vecchio inizia per primo. Disattivandolo si mantiene ciò che è presente finché non lo si cancella.",
+ "CaptureHistoryClear": "Cancella la cronologia degli screenshot",
+ "CaptureHistoryCleared": "Cronologia screenshot cancellata.",
+ "CaptureHistoryClearFailed": "Non è stato possibile eliminare alcuni file della cronologia degli screenshot.",
+ "CaptureHistoryNoLanguage": "Windows non dispone di una lingua per la lettura del testo, quindi le acquisizioni vengono conservate senza testo e non possono essere ricercate.",
+ "CaptureHistoryLanguages": "Apri le impostazioni della lingua",
+ "CaptureHistoryExcluded": "Non aggiunto alla cronologia degli screenshot: nell'immagine era presente un'app esclusa.",
+ "CaptureHistoryRow": "Schermata, {0}"
 }

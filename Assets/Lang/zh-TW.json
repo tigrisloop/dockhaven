@@ -2611,5 +2611,14 @@
  "ScreenTimeEmpty": "尚未记录任何时间。",
  "ScreenTimeReminder": "{0}：已达到 {1} 的每日限额",
  "VisualizerSetting": "顯示島上的條形音箱",
- "VisualizerHelp": "當選定的玩家玩遊戲時，島上的小酒吧會隨著這台電腦的聲音而移動。島上一定要開。聲音永遠不會保存或發送。當動畫關閉或省電模式開啟時，長條圖會遠離。"
+ "VisualizerHelp": "當選定的玩家玩遊戲時，島上的小酒吧會隨著這台電腦的聲音而移動。島上一定要開。聲音永遠不會保存或發送。當動畫關閉或省電模式開啟時，長條圖會遠離。",
+ "CaptureHistorySwitch": "保留螢幕截圖歷史記錄",
+ "CaptureHistoryHelp": "您在 Capture Studio 中保存、複製或固定的捕獲內容及其中的文字都保留在這台電腦上，因此「快速搜尋」可以找到它們。不会保留显示剪贴板小部件的排除列表中的应用程序的捕获。最多 {0} 捕获或 {1} MB；最年长的先走。关闭此功能会保留其中的内容，直到您清除它为止。",
+ "CaptureHistoryClear": "清除螢幕截圖歷史記錄",
+ "CaptureHistoryCleared": "螢幕截圖歷史記錄已清除。",
+ "CaptureHistoryClearFailed": "某些螢幕截圖歷史檔案無法刪除。",
+ "CaptureHistoryNoLanguage": "Windows 没有用于读取文本的语言，因此捕获的内容不会包含文本，并且无法搜索。",
+ "CaptureHistoryLanguages": "開啟語言設定",
+ "CaptureHistoryExcluded": "未添加到屏幕截图历史记录：图片中包含已排除的应用程序。",
+ "CaptureHistoryRow": "螢幕截圖，{0}"
 }

@@ -2625,5 +2625,14 @@
  "ScreenTimeEmpty": "Inga tider registrerade än.",
  "ScreenTimeReminder": "{0}: daglig gräns på {1} nådd",
  "VisualizerSetting": "Visa ljudfält på ön",
- "VisualizerHelp": "Medan den utvalda spelaren spelar rör sig små barer på ön med ljudet från denna PC. Ön måste vara på. Ljudet sparas eller skickas aldrig. Staplarna håller sig borta när animationer är avstängda eller batterisparläget är på."
+ "VisualizerHelp": "Medan den utvalda spelaren spelar rör sig små barer på ön med ljudet från denna PC. Ön måste vara på. Ljudet sparas eller skickas aldrig. Staplarna håller sig borta när animationer är avstängda eller batterisparläget är på.",
+ "CaptureHistorySwitch": "Behåll skärmdumphistorik",
+ "CaptureHistoryHelp": "Fångster som du sparar, kopierar eller fäster i Capture Studio sparas på den här datorn med texten i dem, så snabbsökning kan hitta dem. Fångar som visar en app från urklippswidgetens exkluderade lista bevaras inte. Som mest {0} fångar eller {1} MB; de äldsta går först. Att stänga av detta behåller det som finns där tills du rensar det.",
+ "CaptureHistoryClear": "Rensa skärmdumphistorik",
+ "CaptureHistoryCleared": "Skärmbildshistoriken har rensats.",
+ "CaptureHistoryClearFailed": "Vissa skärmdumpshistorikfiler kunde inte raderas.",
+ "CaptureHistoryNoLanguage": "Windows har inget språk för att läsa text, så bilder sparas utan text och kan inte sökas.",
+ "CaptureHistoryLanguages": "Öppna språkinställningarna",
+ "CaptureHistoryExcluded": "Inte lagt till i skärmbildshistoriken: en utesluten app fanns på bilden.",
+ "CaptureHistoryRow": "Skärmdump, {0}"
 }
