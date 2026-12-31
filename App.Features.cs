@@ -17,6 +17,7 @@ public partial class App
     private CornerWindows? _corners;
     private QuickLookHost? _quickLook;
     private LowBatteryWatcher? _lowBattery;
+    private SystemAlertWatcher? _systemAlerts;
     internal DockProfileHost? DockProfiles { get; private set; }
     /// <summary>Look at the sun again (the saved city or the switch changed).</summary>
     internal void RefreshSunTheme() => _sunTheme?.Refresh();
@@ -157,6 +158,7 @@ public partial class App
         _accentWatcher ??= new WallpaperAccentWatcher(features);
         _musicTint ??= new MusicTintWatcher(features);
         _lowBattery ??= new LowBatteryWatcher(features);
+        _systemAlerts ??= new SystemAlertWatcher(features);
         DockProfiles ??= new DockProfileHost(features);
         features.Changed += (_, _) => SyncBluetoothToast();
         SyncBluetoothToast();

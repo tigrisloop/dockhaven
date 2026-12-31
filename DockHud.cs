@@ -34,13 +34,14 @@ public sealed class DockHud : EdgePanel
         _label.Margin = new Thickness(12, 0, 0, 0);
         _label.VerticalAlignment = VerticalAlignment.Center;
         _label.TextTrimming = TextTrimming.CharacterEllipsis;
+        _label.TextWrapping = TextWrapping.Wrap; // a message may take several lines
         _fill = new Border { CornerRadius = new CornerRadius(3), HorizontalAlignment = HorizontalAlignment.Left };
         _track = new Border { Width = BarWidth, Height = 6, CornerRadius = new CornerRadius(3), Child = _fill, VerticalAlignment = VerticalAlignment.Center };
         _track.SetResourceReference(Border.BackgroundProperty, "WidgetTrack");
         _value.Width = 34;
         _value.TextAlignment = TextAlignment.Right;
         _value.VerticalAlignment = VerticalAlignment.Center;
-        var row = new DockPanel { LastChildFill = true, Height = 34 };
+        var row = new DockPanel { LastChildFill = true, MinHeight = 34 };
         DockPanel.SetDock(_icon, Dock.Left);
         DockPanel.SetDock(_value, Dock.Right);
         DockPanel.SetDock(_track, Dock.Right);
