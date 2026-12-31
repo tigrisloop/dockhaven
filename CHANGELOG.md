@@ -40,6 +40,7 @@
 - A music visualizer in the island, off by default, with its sound levels computed in Rust. Nothing is captured while it is hidden or the music is paused, and no sound is stored.
 - Screenshot history, off until you switch it on: captures you make are kept on this PC and can be found in Quick Search by the text in them. Apps you excluded are never kept, and one click clears it all.
 - Resize, convert, compress and clean pictures, and convert or trim videos, from the file preview, Quick Look or a pinned file. The original stays unless you choose to replace it.
+- Connection doctor: from the internet widget, a step-by-step check of the adapter, router, DNS, internet and sign-in pages, with fixes that ask first.
 
 ### Changed
 - The rounded screen corners are drawn by a small native part written in Rust, in place of four full windows per display.
