@@ -90,6 +90,7 @@ public partial class SettingsWindow : Window
             System.Windows.Controls.ToolTipService.SetShowOnDisabled(StartupToggle, true);
         }
         StartupToggle.IsChecked = _startupEnabled;
+        Activated += (_, _) => { if (_startupAvailable) RereadStartup(_startup.Read()); };
         var errors = new[] { preferences.LoadError, startup.Error }.OfType<string>();
         var message = string.Join(" ", errors.Select(UiText.LocalizeError));
         if (message.Length > 0) ShowResult(message, error: true);
@@ -485,6 +486,14 @@ public partial class SettingsWindow : Window
     }
 
     private void WidgetText_Changed(object sender, System.Windows.Controls.TextChangedEventArgs e) => PreferenceEdited(sender, e);
+
+    // The Startup apps window or Task Manager may have switched Dockhaven's start. An unsaved change of the person stays.
+    private void RereadStartup((bool Enabled, string? Error) startup)
+    {
+        if (startup.Error is not null || StartupToggle.IsChecked != _startupEnabled) return;
+        _startupEnabled = startup.Enabled;
+        StartupToggle.IsChecked = startup.Enabled;
+    }
 
     private void Apply_Click(object sender, RoutedEventArgs e)
     {

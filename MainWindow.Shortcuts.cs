@@ -502,7 +502,7 @@ public partial class MainWindow
         return (path, null, title);
     }
 
-    private static (string Target, string Arguments)? ReadLink(string path)
+    internal static (string Target, string Arguments)? ReadLink(string path)
     {
         object? shell = null;
         object? link = null;
