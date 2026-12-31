@@ -49,13 +49,13 @@ Drag an app onto the dock to pin it. Hover to magnify icons and preview windows.
 
 Choose any screen edge. The dock scales to fit, keeps maximized windows clear and supports smart auto-hide and 20 window open and close animations, the Genie among them.
 
-Icons show how many Windows notifications an app has waiting (up to 99, then 99+). Right-click an icon for **Always on top**, **End process…** and window placement. Scroll over an icon to cycle through that app's windows. Turn on Settings, Drop on dock items to open files by dropping them on an icon; this works on every display's dock. **Keep awake** (30 minutes, 1 or 2 hours, or until turned off, optionally with the screen on) is in the dock menu and the Control Center.
+Icons show how many Windows notifications an app has waiting (up to 99, then 99+). Right-click an icon for **Always on top**, **End process…** and window placement. Scroll over an icon to cycle through that app's windows. Turn on Settings, Drop on dock items to open files by dropping them on an icon; this works on every display's dock. **Keep awake** (30 minutes, 1 or 2 hours, or until turned off, optionally with the screen on) is in the dock menu and the Control Center. Custom dock icons can be macOS `.icns` files.
 
 ### Themes and live wallpaper
 
 Choose a light or dark theme, adjust glass opacity and use a still image or video as your wallpaper. Pick one of 30 dock effects, from rain, snow and aurora to koi fish, a lava lamp and a city at night. Video wallpaper and effects pause while a full-screen app is in front.
 
-Each virtual desktop can have its own wallpaper (a picture or a video). The theme can follow sunrise and sunset, take its accent colour from your wallpaper, or come from a theme file ([format](docs/THEME_FILES.md)).
+Each virtual desktop can have its own wallpaper (a picture or a video). The theme can follow sunrise and sunset, take its accent colour from your wallpaper, or come from a theme file ([format](docs/THEME_FILES.md)). A theme gallery can download, update and remove themes from a gallery you point Dockhaven to; each download is checked against its size and fingerprint, and you choose Keep or Undo. No gallery address is set in this release.
 
 Import your own videos into a wallpaper library, give each display its own file with Fill, Fit or Span, and rotate them in playlists: [illustrated walkthrough](docs/wallpaper-walkthrough.md).
 
@@ -72,9 +72,10 @@ Put widgets on the dock or a top bar. You can also arrange desktop widgets on a 
 </p>
 
 - **Plan your day** with weather, world clocks (any city, region or country), calendar, to-do lists, notes, reminders and timers.
-- **Monitor your PC** with battery, CPU, RAM, VRAM, network and per-app volume controls.
+- **Monitor your PC** with battery, CPU, RAM, VRAM, GPU, disk and temperature readings, network and per-app volume controls. Alerts that name the busiest app are off until you switch them on.
 - **Work with files** using clipboard history with OCR, the file shelf and mapped network drives. Enable Eject USB to see it when a removable drive is available.
 - **Manage your workspace** with virtual desktops, quick controls and the notification center.
+- **Widget dashboard**: one shortcut dims the screen and shows your desktop widgets above every window. Esc or a click closes it.
 
 ### Start launcher
 
@@ -112,9 +113,11 @@ Lyrics work for any player Windows reports (Spotify, a browser playing YouTube o
   <img src="docs/media/music.webp" alt="Media controls with sample album art, synchronized lyrics and the expanded top island" width="640" />
 </p>
 
+Pick which player the island and media keys control, and set a sleep timer that fades out and pauses. The music card and island sliders move Spotify's own volume where they can reach it, and the computer's volume otherwise.
+
 ### Top island
 
-The optional island shows the time, current track, notifications and battery at the top of your screen. Hover to reveal playback and volume controls. It is off by default (Settings, Widgets, Live activities in the island). While on, it also shows up to three live cards, such as the focus timer and countdowns; Alt+Shift+D, then I, moves the keyboard into it.
+The optional island shows the time, current track, notifications and battery at the top of your screen. Hover to reveal playback and volume controls. It is off by default (Settings, Widgets, Live activities in the island). While on, it also shows up to three live cards, such as the focus timer and countdowns; Alt+Shift+D, then I, moves the keyboard into it. Live Activities show music, file transfers and, if you switch them on, downloads and Claude Code activity. A music visualizer (off by default) draws the sound levels in the island; nothing is captured while it is hidden or the music is paused, and no sound is stored.
 
 ### Prayer times
 Shia (Ja'fari / Leva Institute Qum, University of Tehran) and Sunni (Muslim World League, Umm al-Qura, Egyptian, ISNA, Karachi, with the Hanafi Asr option) methods, Hijri date, Qibla direction, reminders and an azan at Dhuhr and Maghrib.
@@ -148,6 +151,29 @@ Buttons, boxes, widget tiles and app icons have names for screen readers such as
 - **Public holidays** on both calendars for the country you choose. Only the country and the year are sent (off by default).
 - **Battery health** in the battery card: wear, charge cycles and capacity.
 - **Weather** in Celsius or Fahrenheit.
+
+**Music and island**
+- **Player picker and sleep timer** for the island and media keys, with a sleep timer that fades out and pauses.
+- **Live Activities** in the island: music, file transfers and, if you switch them on, downloads and Claude Code activity.
+- **Music visualizer** in the island (off by default), and Spotify's own volume on the music card and island sliders.
+
+**Care for your PC**
+- **System monitor** with GPU, disk and temperature readings, a processor graph in the island, and alerts that name the busiest app (off until you switch them on).
+- **App updates** through winget: update all with progress, stop after the current one, and an optional weekly check that only tells you.
+- **Uninstaller** with leftover cleanup: a list with confidence levels, a registry backup first, and files sent to the Recycle Bin. Nothing is ticked for you.
+- **Startup apps** with on and off switches. Nothing is deleted.
+- **Storage** card: the largest folders, old downloads, temp files and the Recycle Bin.
+- **Connection doctor** from the internet widget, with fixes that ask first.
+- **Screen time** per app, with optional daily limits (off until you switch it on).
+
+**Screen and files**
+- **Screenshot history** (off until you switch it on): captures are kept on this PC and found by the text in them.
+- **Quick actions** on pictures and videos: resize, convert, compress and clean, with the original kept unless you choose to replace it.
+
+**Setup and sync**
+- **What's new and a short tour** after an update, both skippable and reopened from About or Settings.
+- **Automations**: when a time, app, display, Wi-Fi network, battery level, USB device, focus session or prayer time comes, switch the profile, theme, workspace, volume or keep-awake, or open an allowed shortcut. Rules from a backup arrive off.
+- **Settings sync** through a folder you pick, such as OneDrive. When both sides changed it asks which to keep; notes, keys and private paths stay on each PC.
 
 For the 1.2.0 changes, see the [changelog](CHANGELOG.md#120-2026-12-17).
 
@@ -240,7 +266,7 @@ The [release workflow](.github/workflows/release.yml) verifies the tag and updat
 - The optional **AI limits** widget is off until you allow it in Settings. When on, it only *reads* Claude Code's and OpenCode's local sign-in files and sends that key to its own provider. It never writes to those files.
 - Shared backups are treated as untrusted: restoring one drops scripts, network programs and command lines from shortcuts, and a backup you export leaves out your note text and calendar link.
 - Phone link only accepts connections from your local network, and files sent from a phone that look like programs get `.txt` added.
-- Network requests: Open-Meteo, MET Norway and Aladhan (weather and prayer times for the city you choose), place-name lookup (what you type in the city search; the world clock sends it only when its built-in list has no good match or you press "Search online too"), GitHub (update checks), api.frankfurter.dev (the day's table of exchange rates, at most once a day, only while a currency widget is shown or after you type a currency in Quick Search; nothing you type is sent), Nager.Date (public holidays: the country you choose and the year, only after you choose one), YouTube (the title and artist of a recent browser song when you click it and its address is not known, and the small pictures of the browser playlist on the music card), and LRCLIB (the title, artist, album and length of the song that is playing, only after you allow lyrics once; nothing is sent while lyrics are off).
+- Network requests: Open-Meteo, MET Norway and Aladhan (weather and prayer times for the city you choose), place-name lookup (what you type in the city search; the world clock sends it only when its built-in list has no good match or you press "Search online too"), GitHub (update checks), api.frankfurter.dev (the day's table of exchange rates, at most once a day, only while a currency widget is shown or after you type a currency in Quick Search; nothing you type is sent), Nager.Date (public holidays: the country you choose and the year, only after you choose one), YouTube (the title and artist of a recent browser song when you click it and its address is not known, and the small pictures of the browser playlist on the music card), and LRCLIB (the title, artist, album and length of the song that is playing, only after you allow lyrics once; nothing is sent while lyrics are off), your online calendar addresses (only for calendars you add), and the theme gallery index you type (only after you press Show themes).
 - Live glass draws the desktop and the windows behind the dock into a small blurred picture in memory. It is never saved or sent. The optional shortcuts (color picker, quiet mode, Standby) are off until you switch them on.
 - Mars (AI actions on selected text: select, press Ctrl+Alt+Space, pick an action) is off by default. Mars is set up in Settings, Mars. It sends only the text you selected, read from the screen or typed into its chat, only after you pick an action or press Send, to the provider you chose (Ollama or LM Studio on your PC, or OpenAI, Anthropic or Gemini with your own key), and says when the text leaves the PC. With nothing selected it offers to read text from a part of the screen or to chat, and it can read answers aloud with the voices Windows has. Voice input is offline and optional: after you download Local Whisper (whisper.cpp and one model) in Settings, a microphone button types what you say into the chat or follow-up field; your voice stays on the PC. Keys are stored encrypted on this PC, one per host, and are not in backups. A restored backup never switches it on.
 - Found a vulnerability? Please read [SECURITY.md](SECURITY.md) and report it privately.

@@ -27,6 +27,9 @@ Only do these on a virtual machine or a spare PC, never on the PC you use every 
 15. **Release files.** In the release output, look for `tigrisloop.Dockhaven-win-Setup.exe`, `releases.win.json` and a full `.nupkg`. Expected: no `Portable.zip` file anywhere.
 16. **SmartScreen.** Download the setup from GitHub in the VM and open it. Note the exact warning Windows shows (the installer is not signed yet).
 17. **Winget.** Install and update from the 1.1.x versions in a disposable profile (X05). Do not submit anything. Expected: no second copy is left behind; if one is, note it.
+18. **First-run tour and What's new (53).** On a fresh profile, start Dockhaven once; the tour is short and skippable. Right after a real Velopack update and when Windows starts Dockhaven at sign-in, check that What's new shows once and can be reopened from About and Settings.
+19. **Uninstaller leftovers (39).** Uninstall a real app whose uninstaller starts a second process and ends at once. Expected: a list with confidence levels; a registry backup is made first; files go to the Recycle Bin; nothing is ticked for you.
+20. **App updates (38).** On a PC where winget was never used, run update all. Expected: progress is shown; stop after the current app finishes; an app's terms are shown before you accept; the optional weekly check only tells you.
 
 ## 2. This PC alone (normal account, one display)
 
@@ -58,12 +61,23 @@ Do not change Windows settings for these tests except where a step says to.
 24. **Minimize all.** Use Win+M, the taskbar's minimize-all command, and a screenshot tool that minimizes everything (X12). Check the docks with auto-hide and full screen.
 25. **Online calendar.** Connect Google, Outlook or iCloud, and check the refresh over the network, the clock card and the desktop calendar (X19).
 26. **Microphone and phone.** Record a note and save it at exit and at sign-out. Send a long transfer from a phone over Wi-Fi. End a process in File Explorer, a terminal and a multi-process app (X20).
-27. **Screenshots.** Check that screenshots and recordings show the rounded corners (F10). Click close buttons and hot corners under a corner.
+27. **Screenshots.** Check that screenshots and recordings show the rounded corners (F10). Click close buttons under a rounded corner.
 28. **Video windows.** Check minimized, elevated and protected video windows, and clicks that pass through to another program (F27).
 29. **Backup restore.** Restore a backup with the dock running. Expected: the dock restarts itself. Check the Restore button, a refused restart, the message after a failed start, and the message when `settings.json` is held by another program (X17, X18).
 30. **Screen capture (F30).** Open the capture editor from Quick Search and from a shortcut you record. Try an area, a window, the whole screen and a scrolling page; check Esc, dragging, Tab between windows, "Copy text from the screen", the marks, and blur or cover for private details. Check scrolling in browsers, Office and Explorer, a maximized window above the dock, the see-through margins of the window picker near the dock and the island, and the question on closing (also from the taskbar). Exit Dockhaven with an editor open. Check speed and memory with 4K captures, and HDR displays and protected video by hand.
 31. **Desktop shelves (F26).** Make a shelf with a shortcut and a folder view, roll it up and move it. Check the focus from the shortcut and from the dock menu, Esc going back, the menus by keyboard, and the menus and dialogs opened from a shelf. Check drag and drop from and to real programs, snapping between shelves, Show desktop, an Explorer restart and Win+M while shelves are shown. Check a folder inside OneDrive with an online-only file, a folder on a network drive that goes away, and the lock, display off and a full-screen app. Export and restore a backup from Settings with the restart, and carry it to a second PC.
 32. **Tiling (F23).** Turn tiling on for one display in Settings, pick a layout and gap. Check the shortcuts (pause with Ctrl+Alt+Shift+P, focus, swap, resize, float, tile again), the FancyZones warning with FancyZones running, a work area change, the float rule on a real app, and exit. Check apps with minimum or fixed sizes, a window that was maximized before tiling, and Win+arrow and Win+Shift+arrow (Windows may still call a tiled window snapped). Check unplug and return of a display, sleep, lock, dragging, and a process that exits or crashes. Turning tiling off must put every window back.
+33. **Player picker and sleep timer (35).** Test Bluetooth headset buttons and two players in one browser. Expected: the media keys and the island control the chosen player; the sleep timer fades out and pauses.
+34. **Live Activities (46).** Test unfinished file names in each browser, and three cards above a maximized app. Expected: the island shows music and file transfers, plus downloads and Claude Code only when switched on; at most three cards show.
+35. **Music visualizer (36).** Test Bluetooth switching and apps that take the sound device for themselves. Expected: nothing is captured while the visualizer is hidden or the music is paused; no sound is stored.
+36. **Spotify's own volume (18).** Test Spotify open, minimized and in the tray, and the Store version and the normal one. Expected: the music card and island sliders move Spotify's volume.
+37. **Screenshot history (32).** Switch it on, then take captures with mixed Arabic and English text. Expected: they are found by their text in Quick Search; apps you excluded are never kept; the clear button removes everything.
+38. **Quick actions on pictures and videos (37).** Test animated GIFs, multi-page TIFFs and long videos. Expected: resize, convert, compress and clean work from the file preview; the original stays unless you choose to replace it.
+39. **Startup apps (40).** Compare each kind of entry with Task Manager, on Windows 10 too. Expected: the same entries are listed; switching works; nothing is deleted.
+40. **Storage card (42).** Test on a full drive and with OneDrive folders. Expected: only the ticked items are deleted, and they go to the Recycle Bin.
+41. **Screen time (52).** Test with Store apps, and with a video playing without touching the PC. Expected: time is counted per app for today and the last seven days; limits show a gentle reminder; the data stays on this PC.
+42. **Settings sync (45).** Test OneDrive conflict copies and a NAS that is switched off. Expected: when both sides changed, Dockhaven asks which to keep; notes, keys and private paths stay on each PC.
+43. **Theme gallery (47).** Not testable yet: no gallery address is set in this release. Test after the index exists: install, update and remove a theme; a damaged download is refused; Keep and Undo work.
 
 ## 3. Administrator rights
 
@@ -73,6 +87,8 @@ Do not change Windows settings for these tests except where a step says to.
 4. **Elevated program in front of the dock.** Check window snapping and the Windows-key sheet with a really elevated program (F02, F50).
 5. **Windows prompt.** Start a command that needs administrator rights and check the real dialog on screen, and its keyboard use with Narrator (S8).
 6. **Non-administrator account.** Use an account that is not an administrator and type another account's password at the prompt (S8).
+7. **Winget updates with an elevated app (38).** Update an app that asks for administrator rights. Expected: Windows asks for approval, and Dockhaven reports the result.
+8. **Startup entries for the whole PC (40).** Switch an entry that applies to every user. Expected: Windows asks for administrator approval.
 
 ## 4. A second display
 
@@ -82,10 +98,14 @@ Do not change Windows settings for these tests except where a step says to.
 4. **Docks on other displays.** Check the docks on each display (X11).
 5. **Portrait display.** With one display in portrait, check virtual desktops and windows (F23).
 6. **Display changes.** Change the scaling, and unplug and replug a display (F24). Expected: the dock returns to its place.
+7. **Widget dashboard (19).** Open the dashboard on each display, with mixed scaling. Expected: the widgets fit each display; Esc or a click closes it; the widgets can be reached with the keyboard only.
 
 ## 5. A laptop
 
 1. **Battery report.** Open the battery view in the dock. Check the card as a popup and as a dock sheet, the loading and failure texts. A second laptop maker is better (F43).
 2. **Dock, undock, sleep and projector.** Dock and undock, put the laptop to sleep, connect a projector, and switch a monitor off (F24).
 3. **Projector mode.** Use the Project button with a projector connected (F15).
+4. **System monitor (41).** Test a laptop with two graphics chips and check the idle cost. Expected: GPU readings for each chip where Windows gives them; idle CPU stays low.
+5. **Automations (48).** Test USB, battery, Wi-Fi and prayer-time triggers on real hardware. Expected: each trigger switches its chosen action; rules that arrive from a backup are off.
+6. **Connection doctor (44).** Test a real Wi-Fi and a real cable adapter, a hotel or café portal, and a VPN. Expected: each step reports its result; fixes ask first.
 
