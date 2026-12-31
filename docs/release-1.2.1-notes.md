@@ -5,7 +5,7 @@
 The features below are the ones in the CHANGELOG "Unreleased" section whose commits are dated 2026-12-30 and 31 (they are the 1.2.2 plan's groups A to D that shipped). Their "By hand" checks are in `docs/tester-sheet-1.2.1.md`.
 
 - **Added:** player picker and sleep timer; Live Activities in the island; music visualizer; Spotify's own volume; system monitor and alerts; app updates through winget; uninstaller with leftover cleanup; startup apps; storage card; connection doctor; screen time; screenshot history; quick actions for pictures and videos; widget dashboard; What's new and first-run tour; automations; settings sync folder; theme gallery (no gallery address is set yet).
-- **Removed:** hot corners; modern app icons; the compact-only dock mode; plugin support; the Dockhaven MCP server (`--mcp` exits at once); the Inno installer bridge and the in-app move from `Dockhaven-Setup`; 10.6 MB of unused .NET files.
+- **Removed:** hot corners; modern app icons; the compact-only dock mode; plugin support; the Dockhaven MCP server (`--mcp` exits at once); the Inno installer bridge and the in-app move from `Dockhaven-Setup`; the .NET debugger and crash-dump files (about 4 MB).
 - **Rust parts:** the rounded screen corners (a small native part), the file icon and thumbnail helper, the file-name index, and the visualizer's sound levels.
 - **Not in this release:** Focus Guard, presenter tools, window tabs, screen recording, call control center, panel mode and App Nap.
 - **Note for 1.1.x users:** people still on 1.1.x are no longer offered the update and must download it from the releases page, then uninstall the old entry.
