@@ -10,7 +10,7 @@ namespace Dockhaven.Services;
 
 internal enum DoctorStep { Adapter, Router, Names, Internet, SignIn }
 internal enum DoctorState { Ok, Note, Failed, Skipped }
-internal enum RestartOutcome { Back, Declined, Failed, NotBack }
+internal enum RestartOutcome { Back, Declined, Failed, NotBack, NoAddress }
 
 /// <summary>One result: <see cref="Key"/> is the UiText sentence, <see cref="Arg"/> what goes into it.</summary>
 internal sealed record DoctorLine(DoctorStep Step, DoctorState State, string Key, string Arg = "");
@@ -52,8 +52,12 @@ internal static class ConnectionDoctor
 
     private static bool Connected(DoctorAdapter adapter) => adapter.Up && adapter.Addresses.Any(Usable);
 
+    private static bool Ipv4(IPAddress a) => a.AddressFamily == AddressFamily.InterNetwork && Usable(a);
+
     /// <summary>The adapter the check is about: the one Windows sends through, else the likeliest real one that is up.</summary>
     internal static DoctorAdapter? Pick(IReadOnlyList<DoctorAdapter> adapters) => adapters.Where(a => a.Up && a.Addresses.Count > 0)
+        // A virtual switch or a VPN that nothing goes through is up on a PC that is connected to nothing.
+        .Where(a => a.Route || a.Gateways.Count > 0 || !(a.Virtual || a.Vpn))
         .OrderByDescending(a => a.Route)
         .ThenBy(a => a.Vpn)
         .ThenBy(a => a.Virtual)
@@ -73,7 +77,7 @@ internal static class ConnectionDoctor
 
         var lines = new List<DoctorLine> { new(DoctorStep.Adapter, DoctorState.Ok, "DoctorAdapterOk", used.Name) };
         var up = adapters.Where(a => a.Up).ToList();
-        if (up.FirstOrDefault(a => a.Vpn) is { } vpn) lines.Add(new(DoctorStep.Adapter, DoctorState.Note, "DoctorVpn", vpn.Name));
+        if (up.FirstOrDefault(a => a.Vpn && Connected(a)) is { } vpn) lines.Add(new(DoctorStep.Adapter, DoctorState.Note, "DoctorVpn", vpn.Name));
         if (up.Count(a => !a.Vpn && !a.Virtual && Connected(a)) > 1) lines.Add(new(DoctorStep.Adapter, DoctorState.Note, "DoctorSeveral", used.Name));
         var proxy = await probe.ProxyAsync();
         if (proxy is not null) lines.Add(new(DoctorStep.Adapter, DoctorState.Note, "DoctorProxy", proxy));
@@ -88,14 +92,19 @@ internal static class ConnectionDoctor
         var answer = resolved || proxy is not null ? await probe.AskPortalAsync(cancel) : null;
         cancel.ThrowIfCancellationRequested();
 
+        // The test address has no IPv6 of its own, so on a connection without IPv4 silence says nothing.
+        var onlyIpv6 = answer is null && !used.Addresses.Any(Ipv4);
+        var namesFailed = !resolved && answer is null;
+        var untested = onlyIpv6 || namesFailed && proxy is null;
+
         // Any answer, a sign-in page too, shows that the way through the router works.
         lines.Add(pinged ? new(DoctorStep.Router, DoctorState.Ok, "DoctorRouterOk")
             : answer is not null ? new(DoctorStep.Router, DoctorState.Note, gateway is null ? "DoctorRouterNone" : "DoctorRouterSilent")
-            : gateway is not null ? new(DoctorStep.Router, DoctorState.Failed, "DoctorRouterDown")
+            : gateway is not null ? untested ? new(DoctorStep.Router, DoctorState.Note, "DoctorRouterUnsure")
+                : new(DoctorStep.Router, DoctorState.Failed, "DoctorRouterDown")
             : used.Vpn ? new(DoctorStep.Router, DoctorState.Note, "DoctorRouterNone")
             : new(DoctorStep.Router, DoctorState.Failed, "DoctorRouterMissing"));
 
-        var namesFailed = !resolved && answer is null;
         lines.Add(resolved ? new(DoctorStep.Names, DoctorState.Ok, "DoctorNamesOk")
             : namesFailed ? new(DoctorStep.Names, DoctorState.Failed, "DoctorNamesFailed")
             : new(DoctorStep.Names, DoctorState.Note, "DoctorNamesProxy"));
@@ -115,11 +124,13 @@ internal static class ConnectionDoctor
         }
         else lines.Add(proxyAsks ? new(DoctorStep.Internet, DoctorState.Failed, "DoctorInternetProxy")
             : answer is not null ? new(DoctorStep.Internet, DoctorState.Failed, "DoctorInternetError", answer.Status.ToString())
-            : namesFailed ? new(DoctorStep.Internet, DoctorState.Skipped, "DoctorInternetUnknown")
+            : namesFailed && proxy is null ? new(DoctorStep.Internet, DoctorState.Skipped, "DoctorInternetUnknown")
+            : onlyIpv6 ? new(DoctorStep.Internet, DoctorState.Skipped, "DoctorInternetIpv6")
+            : proxy is not null ? new(DoctorStep.Internet, DoctorState.Failed, "DoctorProxySilent", proxy)
             : new(DoctorStep.Internet, DoctorState.Failed, "DoctorInternetNone"));
 
         // A sign-in page and a proxy's password are not cured by restarting anything.
-        var restart = !signIn && !proxyAsks && lines.Any(l => l.State == DoctorState.Failed);
+        var restart = !signIn && !proxyAsks && !onlyIpv6 && lines.Any(l => l.State == DoctorState.Failed);
         return new(lines, used, namesFailed, restart ? await RestartIdAsync(probe, used) : null);
     }
 
@@ -128,6 +139,7 @@ internal static class ConnectionDoctor
 
     private static async Task<string?> RestartIdAsync(IConnectionProbe probe, DoctorAdapter adapter)
     {
+        if (adapter.Vpn) return null; // the VPN's own program looks after its adapter
         var id = await probe.DeviceInstanceIdAsync(adapter.Id);
         return CanRestart(id) ? id : null;
     }
@@ -140,14 +152,17 @@ internal static class ConnectionDoctor
         var result = await tool(instanceId);
         if (result == ElevatedResult.Declined) return RestartOutcome.Declined;
         // A failed run can still have stopped the adapter, so it is looked at either way. Wi-Fi takes a while to join again.
+        var up = false;
         for (var i = 0; i < 20; i++)
         {
             await wait(TimeSpan.FromSeconds(2), cancel);
             cancel.ThrowIfCancellationRequested();
-            if ((await probe.AdaptersAsync()).Any(a => a.Id == adapterId && Connected(a)))
+            var now = (await probe.AdaptersAsync()).FirstOrDefault(a => a.Id == adapterId);
+            up = now is { Up: true };
+            if (now is not null && Connected(now))
                 return result == ElevatedResult.Done ? RestartOutcome.Back : RestartOutcome.Failed;
         }
-        return RestartOutcome.NotBack;
+        return !up ? RestartOutcome.NotBack : result == ElevatedResult.Done ? RestartOutcome.NoAddress : RestartOutcome.Failed;
     }
 }
 
@@ -182,15 +197,18 @@ internal sealed class SystemConnectionProbe : IConnectionProbe
             // Windows' own transition tunnels are up without carrying anything.
             if (n.NetworkInterfaceType == NetworkInterfaceType.Tunnel && !onRoute) return null;
             var text = n.Name + " " + n.Description;
-            var vpn = n.NetworkInterfaceType is NetworkInterfaceType.Ppp or NetworkInterfaceType.Tunnel || (int)n.NetworkInterfaceType == 53
-                || Has(text, "VPN", "WireGuard", "Wintun", "TAP-", "Tailscale", "ZeroTier");
-            return new(n.Id, n.Name, n.OperationalStatus == OperationalStatus.Up, vpn,
+            return new(n.Id, n.Name, n.OperationalStatus == OperationalStatus.Up, LooksLikeVpn(n.NetworkInterfaceType, text),
                 Has(text, "Virtual", "Hyper-V", "VMware", "VirtualBox"), onRoute,
                 [.. properties.UnicastAddresses.Select(a => a.Address)],
                 [.. properties.GatewayAddresses.Select(g => g.Address).Where(a => !a.Equals(IPAddress.Any) && !a.Equals(IPAddress.IPv6Any))]);
         }
         catch (NetworkInformationException) { return null; } // the adapter went away while it was read
     }
+
+    // 53 is "proprietary virtual", which WireGuard and others report.
+    internal static bool LooksLikeVpn(NetworkInterfaceType type, string text) =>
+        type is NetworkInterfaceType.Ppp or NetworkInterfaceType.Tunnel || (int)type == 53
+        || Has(text, "VPN", "WireGuard", "Wintun", "TAP-", "Tailscale", "ZeroTier", "AnyConnect", "PANGP");
 
     private static bool Has(string text, params string[] words) => words.Any(w => text.Contains(w, StringComparison.OrdinalIgnoreCase));
 

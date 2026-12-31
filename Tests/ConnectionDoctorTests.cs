@@ -289,6 +289,82 @@ public sealed class ConnectionDoctorTests
         Assert.DoesNotContain("portal", fake.Calls);
     }
 
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void AVirtualSwitchOrIdleVpnWithoutRouteOrRouterIsNotAConnection(bool isVirtual, bool vpn)
+    {
+        var host = Adapter("host", route: false, gateway: null, isVirtual: isVirtual, vpn: vpn);
+        var report = Check(new Fake { List = [host, Adapter(up: false)] });
+
+        Assert.Equal("DoctorAdapterNone", Assert.Single(report.Lines).Key);
+    }
+
+    [Theory]
+    [InlineData("192.168.1.20")]
+    [InlineData("169.254.3.3")]
+    public void AVpnIsNeverRestarted(string address)
+    {
+        var report = Check(new Fake { List = [Adapter("vpn", vpn: true, address: address)], Portal = null });
+
+        Assert.Contains(report.Lines, l => l.State == DoctorState.Failed);
+        Assert.Null(report.RestartId);
+    }
+
+    [Theory]
+    [InlineData("Ethernet 3 Cisco AnyConnect Secure Mobility Client Virtual Miniport Adapter", true)]
+    [InlineData("Ethernet 4 PANGP Virtual Ethernet Adapter", true)]
+    [InlineData("Wi-Fi Intel(R) Wi-Fi 6 AX200 160MHz", false)]
+    public void VpnAdaptersAreKnownByName(string text, bool vpn) =>
+        Assert.Equal(vpn, SystemConnectionProbe.LooksLikeVpn(System.Net.NetworkInformation.NetworkInterfaceType.Ethernet, text));
+
+    [Theory]
+    [InlineData((int)ElevatedResult.Done, (int)RestartOutcome.NoAddress)]
+    [InlineData((int)ElevatedResult.Failed, (int)RestartOutcome.Failed)]
+    public void AnAdapterThatIsBackWithoutAnAddressIsSaidSo(int tool, int outcome)
+    {
+        var fake = new Fake { List = [Adapter(address: "169.254.1.1", gateway: null)] };
+
+        Assert.Equal((RestartOutcome)outcome, Restart(fake, Device, _ => Task.FromResult((ElevatedResult)tool)));
+    }
+
+    [Fact]
+    public void WithoutIpv4ASilentTestAddressIsNotAVerdict()
+    {
+        var report = Check(new Fake { List = [Adapter(address: "2001:db8::20", gateway: "fe80::1")], Pings = false, Portal = null });
+
+        Assert.Equal(("DoctorInternetIpv6", DoctorState.Skipped), (Line(report, DoctorStep.Internet).Key, Line(report, DoctorStep.Internet).State));
+        Assert.Equal(("DoctorRouterUnsure", DoctorState.Note), (Line(report, DoctorStep.Router).Key, Line(report, DoctorStep.Router).State));
+        Assert.Null(report.RestartId);
+    }
+
+    [Fact]
+    public void ASilentRouterIsOnlyANoteWhenTheInternetWasNotTested()
+    {
+        var report = Check(new Fake { Pings = false, Resolves = false, Portal = null });
+
+        Assert.Equal(("DoctorRouterUnsure", DoctorState.Note), (Line(report, DoctorStep.Router).Key, Line(report, DoctorStep.Router).State));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AProxyThatDoesNotAnswerIsSaid(bool resolves)
+    {
+        var report = Check(new Fake { ProxyHost = "proxy.example:8080", Resolves = resolves, Portal = null });
+
+        var line = Line(report, DoctorStep.Internet);
+        Assert.Equal(("DoctorProxySilent", DoctorState.Failed, "proxy.example:8080"), (line.Key, line.State, line.Arg));
+    }
+
+    [Fact]
+    public void AVpnAdapterThatIsNotConnectedIsNotCalledOn()
+    {
+        var idle = Adapter("Old VPN", vpn: true, route: false, address: "169.254.5.5", gateway: null);
+
+        Assert.DoesNotContain(Check(new Fake { List = [Adapter(), idle] }).Lines, l => l.Key == "DoctorVpn");
+    }
+
     private sealed class Answer(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> send) : HttpMessageHandler
     {
         internal readonly List<string> Asked = [];
@@ -355,7 +431,7 @@ public sealed class ConnectionDoctorTests
         var root = AppContext.BaseDirectory;
         while (!File.Exists(Path.Combine(root!, "Dockhaven.csproj"))) root = Path.GetDirectoryName(root);
         var used = new[] { "Services/ConnectionDoctor.cs", "ConnectionDoctorWindow.cs", "Widgets/InternetWidget.cs" }
-            .SelectMany(file => Regex.Matches(File.ReadAllText(Path.Combine(root!, file)), "\"(Doctor[A-Za-z]+)\"").Select(m => m.Groups[1].Value))
+            .SelectMany(file => Regex.Matches(File.ReadAllText(Path.Combine(root!, file)), "\"(Doctor[A-Za-z0-9]+)\"").Select(m => m.Groups[1].Value))
             .ToHashSet();
         var pending = Path.Combine(root!, "tools", "pending-strings", "F44.json");
         var texts = File.Exists(pending)

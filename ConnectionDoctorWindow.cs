@@ -18,15 +18,16 @@ internal sealed class ConnectionDoctorWindow : Window
     private readonly IConnectionProbe _probe;
     private readonly Func<string, bool> _askFlush; // the command it would run
     private readonly Func<Task<bool>> _flush;
-    private readonly Func<string, Window, Task<ElevatedResult>> _restart; // asks itself
+    private readonly Func<string, Window, Action, Task<ElevatedResult>> _restart; // asks itself, and says when the answer was yes
     private readonly Func<TimeSpan, CancellationToken, Task> _wait;
     private readonly CancellationTokenSource _closed = new();
     private readonly StackPanel _lines = new();
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Margin = new(0, 8, 0, 0) };
     private readonly TextBlock _warning;
-    private readonly Button _start, _flushButton, _restartButton;
+    private readonly Button _start, _stopButton, _flushButton, _restartButton;
     private DoctorReport? _report;
-    private bool _busy;
+    private CancellationTokenSource? _work; // the step that is running, for Stop and for closing
+    private bool _restarting;
 
     private static string IpConfig => Path.Combine(Environment.SystemDirectory, "ipconfig.exe");
 
@@ -39,7 +40,12 @@ internal sealed class ConnectionDoctorWindow : Window
                 command => GlassDialog.ConfirmCommand(window!.Title, UiText.Get("DoctorFlushAsk"), command,
                     UiText.Get("DoctorFlush"), UiText.Get("WifiCancel"), window),
                 FlushDns,
-                (id, owner) => ElevatedTool.RunAsync("pnputil.exe", ["/restart-device", id], owner),
+                (id, owner, agreed) => ElevatedTool.RunAsync("pnputil.exe", ["/restart-device", id], command =>
+                {
+                    var yes = ElevatedTool.Ask(command, owner);
+                    if (yes) agreed();
+                    return yes;
+                }, ElevatedTool.Start),
                 Task.Delay);
             window.Closed += (_, _) => _open = null;
             _open = window;
@@ -70,7 +76,7 @@ internal sealed class ConnectionDoctorWindow : Window
     }
 
     internal ConnectionDoctorWindow(IConnectionProbe probe, Func<string, bool> askFlush, Func<Task<bool>> flush,
-        Func<string, Window, Task<ElevatedResult>> restart, Func<TimeSpan, CancellationToken, Task> wait)
+        Func<string, Window, Action, Task<ElevatedResult>> restart, Func<TimeSpan, CancellationToken, Task> wait)
     {
         (_probe, _askFlush, _flush, _restart, _wait) = (probe, askFlush, flush, restart, wait);
         Title = UiText.Get("DoctorTitle");
@@ -95,13 +101,14 @@ internal sealed class ConnectionDoctorWindow : Window
             return button;
         }
         _start = Make(UiText.Get("DoctorStart"), Check);
+        _stopButton = Make(UiText.Get("DoctorStop"), () => { Stop(); return Task.CompletedTask; });
         _flushButton = Make(UiText.Get("DoctorFlush"), Flush);
         _restartButton = Make(UiText.Get("DoctorRestart"), Restart);
         _warning = new TextBlock { Text = UiText.Get("DoctorRestartWarn"), TextWrapping = TextWrapping.Wrap, Margin = new(0, 8, 0, 0) };
 
         var intro = new TextBlock { Text = UiText.Get("DoctorIntro"), TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 12) };
         var buttons = new WrapPanel();
-        foreach (var button in new[] { _start, _flushButton, _restartButton }) buttons.Children.Add(button);
+        foreach (var button in new[] { _start, _stopButton, _flushButton, _restartButton }) buttons.Children.Add(button);
         var footer = new StackPanel();
         footer.Children.Add(_status);
         footer.Children.Add(_warning);
@@ -124,6 +131,16 @@ internal sealed class ConnectionDoctorWindow : Window
     internal bool OffersFlush => _flushButton.Visibility == Visibility.Visible;
     internal bool OffersRestart => _restartButton.Visibility == Visibility.Visible;
 
+    internal bool OffersStop => _stopButton.Visibility == Visibility.Visible;
+
+    /// <summary>Ends the check or the waiting. A restart Windows already started cannot be ended and finishes by itself.</summary>
+    internal void Stop()
+    {
+        if (_work is not { IsCancellationRequested: false } work) return;
+        work.Cancel();
+        Say(UiText.Get(_restarting ? "DoctorRestartStopped" : "DoctorStopped"));
+    }
+
     private void Say(string text)
     {
         _status.Text = text;
@@ -132,39 +149,44 @@ internal sealed class ConnectionDoctorWindow : Window
 
     private void SetButtons()
     {
-        _start.IsEnabled = _flushButton.IsEnabled = _restartButton.IsEnabled = !_busy;
+        _start.IsEnabled = _flushButton.IsEnabled = _restartButton.IsEnabled = _work is null;
+        _stopButton.Visibility = _work is null ? Visibility.Collapsed : Visibility.Visible;
         _flushButton.Visibility = _report?.CanFlush == true ? Visibility.Visible : Visibility.Collapsed;
         _restartButton.Visibility = _warning.Visibility = _report?.RestartId is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    // One thing at a time, and a window that was closed meanwhile is left alone.
-    private async Task Busy(Func<Task> work)
+    // One thing at a time. Stop and closing the window end it through the token.
+    private async Task Busy(Func<CancellationToken, Task> step)
     {
-        if (_busy) return;
-        _busy = true;
+        if (_work is not null) return;
+        using var work = CancellationTokenSource.CreateLinkedTokenSource(_closed.Token);
+        _work = work;
         SetButtons();
-        try { await work(); }
-        catch (OperationCanceledException) when (_closed.IsCancellationRequested) { }
+        try { await step(work.Token); }
+        catch (OperationCanceledException) when (work.IsCancellationRequested) { }
         finally
         {
-            _busy = false;
+            _work = null;
+            _restarting = false;
             SetButtons();
         }
     }
 
-    internal Task Check() => Busy(async () =>
+    internal Task Check() => Busy(async cancel =>
     {
         Say(UiText.Get("DoctorChecking"));
-        await Run();
+        await Run(cancel);
         Say(UiText.Get("DoctorDone"));
     });
 
-    private async Task Run()
+    private async Task Run(CancellationToken cancel)
     {
         _report = null;
         _lines.Children.Clear();
         SetButtons();
-        _report = await ConnectionDoctor.CheckAsync(_probe, _closed.Token);
+        var report = await ConnectionDoctor.CheckAsync(_probe, cancel);
+        cancel.ThrowIfCancellationRequested();
+        _report = report;
         foreach (var line in _report.Lines) Add(line);
     }
 
@@ -190,26 +212,33 @@ internal sealed class ConnectionDoctorWindow : Window
         _lines.Children.Add(row);
     }
 
-    internal Task Flush() => Busy(async () =>
+    internal Task Flush() => Busy(async cancel =>
     {
-        if (_report?.CanFlush != true || !_askFlush(IpConfig + " /flushdns") || _closed.IsCancellationRequested) return;
+        if (_report?.CanFlush != true || !_askFlush(IpConfig + " /flushdns")) return;
+        cancel.ThrowIfCancellationRequested();
         var done = await _flush();
-        if (_closed.IsCancellationRequested) return;
-        if (done) await Run();
+        cancel.ThrowIfCancellationRequested();
+        if (done) await Run(cancel);
         Say(UiText.Get(done ? "DoctorFlushDone" : "DoctorFlushFailed"));
     });
 
-    internal Task Restart() => Busy(async () =>
+    internal Task Restart() => Busy(async cancel =>
     {
         if (_report is not { RestartId: { } id, Adapter: { } adapter }) return;
-        Say(UiText.Get("DoctorRestarting"));
-        var outcome = await ConnectionDoctor.RestartAsync(_probe, adapter.Id, id, device => _restart(device, this), _wait, _closed.Token);
+        // Said once the person has agreed, not while the question is open.
+        void Agreed()
+        {
+            _restarting = true;
+            Say(UiText.Get("DoctorRestarting"));
+        }
+        var outcome = await ConnectionDoctor.RestartAsync(_probe, adapter.Id, id, device => _restart(device, this, Agreed), _wait, cancel);
         if (outcome == RestartOutcome.Declined) { Say(UiText.Get("DoctorRestartDeclined")); return; }
-        await Run();
+        await Run(cancel);
         Say(outcome switch
         {
             RestartOutcome.Back => UiText.Get("DoctorRestartBack"),
             RestartOutcome.NotBack => UiText.Format("DoctorRestartLost", adapter.Name),
+            RestartOutcome.NoAddress => UiText.Format("DoctorRestartNoAddress", adapter.Name),
             _ => UiText.Get("DoctorRestartFailed")
         });
     });

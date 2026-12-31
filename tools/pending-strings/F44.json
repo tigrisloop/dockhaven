@@ -56,6 +56,11 @@
     "tr": "Yönlendirici yanıt vermiyor. Onu kapatıp açın ya da ona yaklaşın.",
     "ar": "جهاز التوجيه لا يستجيب. أطفئه ثم شغّله، أو اقترب منه."
   },
+  "DoctorRouterUnsure": {
+    "en": "The router did not answer a ping. Some routers never do.",
+    "tr": "Yönlendirici ping'e yanıt vermedi. Bazı yönlendiriciler hiç yanıt vermez.",
+    "ar": "لم يردّ جهاز التوجيه على اختبار ping. بعض الأجهزة لا تردّ أبدًا."
+  },
   "DoctorNamesOk": { "en": "Names can be looked up (DNS).", "tr": "Adlar çözülebiliyor (DNS).", "ar": "البحث عن أسماء المواقع (DNS) يعمل." },
   "DoctorNamesFailed": {
     "en": "Names cannot be looked up (DNS). Try \"Flush DNS\".",
@@ -78,6 +83,16 @@
     "tr": "Sınama adresi çözülemediği için internet denenmedi.",
     "ar": "لم يُختبر الإنترنت لأنه تعذّر العثور على عنوان الاختبار."
   },
+  "DoctorInternetIpv6": {
+    "en": "The internet was not tested: this connection has no IPv4 address, and the test address did not answer without one.",
+    "tr": "İnternet denenmedi: bu bağlantının IPv4 adresi yok ve sınama adresi onsuz yanıt vermedi.",
+    "ar": "لم يُختبر الإنترنت: ليس لهذا الاتصال عنوان IPv4، ولم يردّ عنوان الاختبار من دونه."
+  },
+  "DoctorProxySilent": {
+    "en": "The proxy server {0} did not answer. Check the proxy setting in Windows, under Network & internet.",
+    "tr": "Ara sunucu {0} yanıt vermedi. Windows Ayarları'nda Ağ ve İnternet bölümündeki ara sunucu ayarını kontrol edin.",
+    "ar": "لم يردّ الخادم الوكيل {0}. تحقّق من إعداد الخادم الوكيل في إعدادات Windows ضمن «الشبكة والإنترنت»."
+  },
   "DoctorInternetBlocked": { "en": "The internet is not open yet on this network.", "tr": "Bu ağda internet henüz açık değil.", "ar": "الإنترنت غير متاح بعد على هذه الشبكة." },
   "DoctorInternetProxy": {
     "en": "The proxy server asks for a user name and password. Sign in to it, or ask your network administrator.",
@@ -95,6 +110,8 @@
     "tr": "Bu ağ oturum açmanızı ya da koşullarını kabul etmenizi istiyor. Bir tarayıcı açıp herhangi bir sayfaya gidin.",
     "ar": "تطلب هذه الشبكة تسجيل الدخول أو قبول شروطها. افتح المتصفح وزر أي صفحة."
   },
+  "DoctorStop": { "en": "Stop", "tr": "Durdur", "ar": "إيقاف" },
+  "DoctorStopped": { "en": "The check was stopped.", "tr": "Denetim durduruldu.", "ar": "أُوقف الفحص." },
   "DoctorFlush": { "en": "Flush DNS", "tr": "DNS önbelleğini temizle", "ar": "مسح ذاكرة DNS" },
   "DoctorFlushAsk": {
     "en": "Windows forgets the addresses it has looked up and asks for them again. Run this command?",
@@ -120,6 +137,16 @@
     "en": "Windows did not restart the adapter. Restarting the PC also works.",
     "tr": "Windows bağdaştırıcıyı yeniden başlatmadı. Bilgisayarı yeniden başlatmak da işe yarar.",
     "ar": "لم يُعِد Windows تشغيل المحوّل. إعادة تشغيل الحاسوب تفي بالغرض أيضًا."
+  },
+  "DoctorRestartStopped": {
+    "en": "Stopped waiting. A restart that has started still finishes; press Start to check again.",
+    "tr": "Bekleme durduruldu. Başlamış bir yeniden başlatma yine de tamamlanır; yeniden denetlemek için Başlat'a basın.",
+    "ar": "أُوقف الانتظار. إعادة التشغيل التي بدأت ستكتمل؛ اضغط «ابدأ» للفحص من جديد."
+  },
+  "DoctorRestartNoAddress": {
+    "en": "\"{0}\" is back, but got no address from the network. Check the router.",
+    "tr": "\"{0}\" geri geldi ama ağdan bir adres alamadı. Yönlendiriciyi kontrol edin.",
+    "ar": "عاد «{0}» إلى العمل لكنه لم يحصل على عنوان من الشبكة. تحقّق من جهاز التوجيه."
   },
   "DoctorRestartLost": {
     "en": "\"{0}\" did not come back. Turn it on in Windows Settings, under Network & internet, or restart the PC.",
