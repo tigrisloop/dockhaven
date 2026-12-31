@@ -57,6 +57,7 @@ internal static class SettingsBackup
             : fileName == "feature-settings.json" ? WithoutOutsideAccess(ShortcutPolicy.Clean(bytes))
             : ShortcutPolicy.Clean(bytes);
         if (Parse(fileName, cleaned) is not { } node) return cleaned;
+        if (fileName == "feature-settings.json") Automations.SwitchOff(node, mine);
         RefuseNetworkPaths(node, mine);
         return Bytes(node);
     }

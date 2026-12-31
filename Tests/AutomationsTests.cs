@@ -1,6 +1,10 @@
 using System.IO;
 using System.IO.Compression;
 using System.Text.Json.Nodes;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using Dockhaven.Models;
 using Dockhaven.Services;
 
@@ -429,4 +433,121 @@ public class AutomationsTests
         var changed = Assert.Single(Restored(Settings(here with { Argument = @"C:\Apps\evil.exe" }), Settings(here)));
         Assert.Equal((false, @"C:\Apps\evil.exe"), (changed.On, changed.Argument));
     }
+}
+
+[Collection("UiText")]
+public class AutomationsPageTests
+{
+    private sealed class Page
+    {
+        public IReadOnlyList<AutomationRule> Rules = [];
+        public readonly List<string> Asked = [];
+        public bool Answer = true;
+        public readonly AutomationLog Log = new();
+        public readonly StackPanel Panel = new();
+        public readonly Action Refresh;
+
+        public Page(params AutomationRule[] rules)
+        {
+            Rules = rules;
+            Refresh = SettingsWindow.AutomationControls(Panel, new AutomationPage(() => Rules, change => Rules = change(Rules),
+                kind => kind == "open" ? [(@"C:\Apps\a.exe", "Program A")] : [("first", "First")],
+                question => { Asked.Add(question); return Answer; }, Log, () => ""));
+        }
+
+        public IEnumerable<T> All<T>() where T : DependencyObject
+        {
+            static IEnumerable<DependencyObject> Below(DependencyObject node) =>
+                LogicalTreeHelper.GetChildren(node).OfType<DependencyObject>().SelectMany(child => Below(child).Prepend(child));
+            return Below(Panel).OfType<T>();
+        }
+
+        public T Named<T>(string key) where T : DependencyObject => All<T>().First(e => AutomationProperties.GetName(e) == UiText.Get(key));
+        public void Click(string key) => Named<Button>(key).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        public CheckBox Switch => All<CheckBox>().Single();
+        public void Press(CheckBox box, bool on)
+        {
+            box.IsChecked = on;
+            box.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        }
+        public void Pick(string trigger, string action)
+        {
+            Named<ComboBox>("AutomationsWhen").SelectedIndex = Array.IndexOf(Automations.Triggers, trigger);
+            Named<ComboBox>("AutomationsThen").SelectedIndex = Array.IndexOf(Automations.Actions, action);
+        }
+    }
+
+    private static void OnSta(Action body)
+    {
+        TestApplication.Ensure();
+        Sta.Run(body);
+    }
+
+    [Fact]
+    public void ARuleIsAddedSwitchedOffAndDeleted() => OnSta(() =>
+    {
+        var page = new Page();
+        page.Pick("time", "theme");
+        page.Named<TextBox>("AutomationsValue").Text = "7:05";
+        page.Named<ComboBox>("AutomationsArgument").SelectedIndex = 1;
+        page.Click("AutomationsAdd");
+        var rule = Assert.Single(page.Rules);
+        Assert.Equal(("time", "07:05", "theme", "light", true), (rule.Trigger, rule.Value, rule.Action, rule.Argument, rule.On));
+        Assert.Empty(page.Asked); // a theme starts no program
+        page.Press(page.Switch, false);
+        Assert.False(page.Rules[0].On);
+        page.Click("AutomationsDelete");
+        Assert.Empty(page.Rules);
+    });
+
+    [Fact]
+    public void AnUnusableValueAddsNothing() => OnSta(() =>
+    {
+        var page = new Page();
+        page.Pick("time", "theme");
+        page.Named<TextBox>("AutomationsValue").Text = "noon";
+        page.Click("AutomationsAdd");
+        Assert.Empty(page.Rules);
+    });
+
+    [Fact]
+    public void ARuleThatStartsSomethingIsConfirmedFirst() => OnSta(() =>
+    {
+        var page = new Page { Answer = false };
+        page.Pick("focus", "open");
+        page.Click("AutomationsAdd");
+        Assert.Single(page.Asked);
+        Assert.Empty(page.Rules);
+        page.Answer = true;
+        page.Click("AutomationsAdd");
+        Assert.Equal(@"C:\Apps\a.exe", Assert.Single(page.Rules).Argument);
+    });
+
+    [Fact]
+    public void AnImportedRuleSaysSoAndIsConfirmedWhenSwitchedOn() => OnSta(() =>
+    {
+        var page = new Page(new AutomationRule("a1a1a1a1", "Mine", "focus", "start", "open", @"C:\Apps\a.exe", Imported: true)) { Answer = false };
+        Assert.Contains(page.All<TextBlock>(), t => t.Text == UiText.Get("AutomationsImported"));
+        page.Press(page.Switch, true);
+        Assert.False(page.Rules[0].On);
+        Assert.False(page.Switch.IsChecked);
+        page.Answer = true;
+        page.Press(page.Switch, true);
+        Assert.Equal((true, false), (page.Rules[0].On, page.Rules[0].Imported));
+        Assert.DoesNotContain(page.All<TextBlock>(), t => t.Text == UiText.Get("AutomationsImported"));
+    });
+
+    [Fact]
+    public void TheLogShowsWhatRanAndCanBeEmptied() => OnSta(() =>
+    {
+        var page = new Page();
+        page.Log.Add(new(new DateTime(2026, 3, 10, 8, 0, 0), "Morning", "done"));
+        page.Refresh();
+        Assert.Contains(page.All<TextBlock>(), t => t.Text.Contains("Morning"));
+        page.Click("AutomationsClear");
+        Assert.DoesNotContain(page.All<TextBlock>(), t => t.Text.Contains("Morning"));
+    });
+
+    [Fact]
+    public void ThePlaceIsInSettings() => Assert.NotNull(FeaturePages.ById("Automations")!.Builder);
 }

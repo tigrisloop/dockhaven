@@ -1,0 +1,332 @@
+{
+  "AutomationsAbout": {
+    "tr": "Bir kural, bir şey olduğunda kendiliğinden bir iş yapar. Açık kural yokken hiçbir şey izlenmez. Bilgisayar uyurken, kilitliyken veya tam ekran bir uygulama açıkken geçen saat atlanır.",
+    "en": "A rule does something by itself when something happens. Nothing is watched while no rule is switched on. A time that passes while the PC sleeps, is locked or shows a full-screen app is skipped.",
+    "ar": "تنفّذ القاعدة عملاً من تلقاء نفسها عند حدوث أمر ما. لا تتم مراقبة أي شيء ما دامت كل القواعد متوقفة. يُتجاوز الوقت الذي يمر أثناء سكون الحاسوب أو قفله أو عرض تطبيق بملء الشاشة."
+  },
+  "AutomationsNew": {
+    "tr": "Yeni kural",
+    "en": "New rule",
+    "ar": "قاعدة جديدة"
+  },
+  "AutomationsName": {
+    "tr": "Ad",
+    "en": "Name",
+    "ar": "الاسم"
+  },
+  "AutomationsWhen": {
+    "tr": "Ne zaman",
+    "en": "When",
+    "ar": "عندما"
+  },
+  "AutomationsThen": {
+    "tr": "Ne yapılsın",
+    "en": "Then",
+    "ar": "نفّذ"
+  },
+  "AutomationsValue": {
+    "tr": "Tetikleyici değeri",
+    "en": "Trigger value",
+    "ar": "قيمة المشغّل"
+  },
+  "AutomationsArgument": {
+    "tr": "Eylem değeri",
+    "en": "Action value",
+    "ar": "قيمة الإجراء"
+  },
+  "AutomationsAdd": {
+    "tr": "Kural ekle",
+    "en": "Add rule",
+    "ar": "إضافة قاعدة"
+  },
+  "AutomationsDelete": {
+    "tr": "Sil",
+    "en": "Delete",
+    "ar": "حذف"
+  },
+  "AutomationsRuleDefault": {
+    "tr": "Kural {0}",
+    "en": "Rule {0}",
+    "ar": "القاعدة {0}"
+  },
+  "AutomationsRuleText": {
+    "tr": "{0}: {1}, {2}",
+    "en": "{0}: when {1}, {2}",
+    "ar": "{0}: عندما {1}، {2}"
+  },
+  "AutomationsConfirm": {
+    "tr": "Dockhaven bundan sonra bunu kendiliğinden yapsın mı?\n\n{0}",
+    "en": "Let Dockhaven do this by itself from now on?\n\n{0}",
+    "ar": "هل تريد أن يقوم Dockhaven بهذا من تلقاء نفسه من الآن؟\n\n{0}"
+  },
+  "AutomationsImported": {
+    "tr": "Bir yedekten geldiği için kapalı. Açmadan önce okuyun.",
+    "en": "Switched off because it came from a backup. Read it before you switch it on.",
+    "ar": "متوقفة لأنها جاءت من نسخة احتياطية. اقرأها قبل تشغيلها."
+  },
+  "AutomationsInvalid": {
+    "tr": "İki değeri de seçin veya yazın. Saat 08:00 biçiminde yazılır.",
+    "en": "Choose or fill in both values. A time is written like 08:00.",
+    "ar": "اختر القيمتين أو اكتبهما. يُكتب الوقت هكذا: 08:00."
+  },
+  "AutomationsHintTime": {
+    "tr": "08:00 veya 22:30 gibi bir saat. Kural her gün o saatte bir kez çalışır.",
+    "en": "A time like 08:00 or 22:30. The rule runs once a day at that time.",
+    "ar": "وقت مثل 08:00 أو 22:30. تعمل القاعدة مرة كل يوم في ذلك الوقت."
+  },
+  "AutomationsHintWifi": {
+    "tr": "Wi-Fi adını aynen yazın (büyük/küçük harf önemlidir).",
+    "en": "Type the Wi-Fi name exactly (case matters).",
+    "ar": "اكتب اسم شبكة Wi-Fi كما هو تمامًا (حالة الأحرف مهمة)."
+  },
+  "AutomationsTrigger_time": {
+    "tr": "Günün bir saati",
+    "en": "A time of day",
+    "ar": "وقت من اليوم"
+  },
+  "AutomationsTrigger_app": {
+    "tr": "Bir uygulama açılır",
+    "en": "An app opens",
+    "ar": "فتح تطبيق"
+  },
+  "AutomationsTrigger_display": {
+    "tr": "Bir ekran bağlanır",
+    "en": "A display is connected",
+    "ar": "توصيل شاشة"
+  },
+  "AutomationsTrigger_wifi": {
+    "tr": "Bir Wi-Fi ağı",
+    "en": "A Wi-Fi network",
+    "ar": "شبكة Wi-Fi"
+  },
+  "AutomationsTrigger_battery": {
+    "tr": "Pil düzeyi",
+    "en": "Battery level",
+    "ar": "مستوى البطارية"
+  },
+  "AutomationsTrigger_usb": {
+    "tr": "Bir USB aygıtı takılır",
+    "en": "A USB device is plugged in",
+    "ar": "توصيل جهاز USB"
+  },
+  "AutomationsTrigger_focus": {
+    "tr": "Bir odak oturumu",
+    "en": "A focus session",
+    "ar": "جلسة تركيز"
+  },
+  "AutomationsTrigger_prayer": {
+    "tr": "Namaz vakti",
+    "en": "Prayer time",
+    "ar": "وقت الصلاة"
+  },
+  "AutomationsWhen_time": {
+    "tr": "saat {0} olduğunda",
+    "en": "it is {0}",
+    "ar": "تصبح الساعة {0}"
+  },
+  "AutomationsWhen_app": {
+    "tr": "{0} açıldığında",
+    "en": "{0} opens",
+    "ar": "يُفتح {0}"
+  },
+  "AutomationsWhen_display": {
+    "tr": "{0} ekranı bağlandığında",
+    "en": "display {0} is connected",
+    "ar": "تُوصل الشاشة {0}"
+  },
+  "AutomationsWhen_wifi": {
+    "tr": "“{0}” Wi-Fi ağına bağlanıldığında",
+    "en": "Wi-Fi “{0}” is joined",
+    "ar": "يتم الاتصال بشبكة “{0}”"
+  },
+  "AutomationsWhen_battery": {
+    "tr": "pil {0} olduğunda",
+    "en": "the battery is {0}",
+    "ar": "تصبح البطارية {0}"
+  },
+  "AutomationsWhen_usb": {
+    "tr": "{0} takıldığında",
+    "en": "{0} is plugged in",
+    "ar": "يُوصل {0}"
+  },
+  "AutomationsWhen_focus": {
+    "tr": "odak oturumu {0}",
+    "en": "a focus session {0}",
+    "ar": "{0} جلسة التركيز"
+  },
+  "AutomationsWhen_prayer": {
+    "tr": "{0} vakti geldiğinde",
+    "en": "it is time for {0}",
+    "ar": "يحين وقت {0}"
+  },
+  "AutomationsAction_profile": {
+    "tr": "Dock profilini değiştir",
+    "en": "Switch the dock profile",
+    "ar": "تبديل ملف Dock"
+  },
+  "AutomationsAction_theme": {
+    "tr": "Temayı ayarla",
+    "en": "Set the theme",
+    "ar": "تعيين السمة"
+  },
+  "AutomationsAction_workspace": {
+    "tr": "Bir çalışma alanı aç",
+    "en": "Open a workspace",
+    "ar": "فتح مساحة عمل"
+  },
+  "AutomationsAction_volume": {
+    "tr": "Ses düzeyini ayarla",
+    "en": "Set the volume",
+    "ar": "ضبط مستوى الصوت"
+  },
+  "AutomationsAction_awake": {
+    "tr": "Uyanık tut",
+    "en": "Keep awake",
+    "ar": "إبقاء الحاسوب مستيقظًا"
+  },
+  "AutomationsAction_open": {
+    "tr": "Dock’taki bir kısayolu aç",
+    "en": "Open a shortcut from the dock",
+    "ar": "فتح اختصار من الـ Dock"
+  },
+  "AutomationsThen_profile": {
+    "tr": "{0} profiline geç",
+    "en": "switch to the profile {0}",
+    "ar": "انتقل إلى الملف {0}"
+  },
+  "AutomationsThen_theme": {
+    "tr": "temayı ayarla: {0}",
+    "en": "set the theme: {0}",
+    "ar": "اضبط السمة: {0}"
+  },
+  "AutomationsThen_workspace": {
+    "tr": "{0} çalışma alanını aç",
+    "en": "open the workspace {0}",
+    "ar": "افتح مساحة العمل {0}"
+  },
+  "AutomationsThen_volume": {
+    "tr": "ses düzeyini {0} yap",
+    "en": "set the volume to {0}",
+    "ar": "اضبط الصوت على {0}"
+  },
+  "AutomationsThen_awake": {
+    "tr": "uyanık tut: {0}",
+    "en": "keep awake: {0}",
+    "ar": "إبقاء الاستيقاظ: {0}"
+  },
+  "AutomationsThen_open": {
+    "tr": "{0} öğesini aç",
+    "en": "open {0}",
+    "ar": "افتح {0}"
+  },
+  "AutomationsBatteryBelow": {
+    "tr": "%{0} veya daha az",
+    "en": "{0}% or lower",
+    "ar": "{0}% أو أقل"
+  },
+  "AutomationsBatteryAbove": {
+    "tr": "%{0} veya daha çok",
+    "en": "{0}% or higher",
+    "ar": "{0}% أو أكثر"
+  },
+  "AutomationsUsb_any": {
+    "tr": "Herhangi bir aygıt",
+    "en": "Any device",
+    "ar": "أي جهاز"
+  },
+  "AutomationsUsb_storage": {
+    "tr": "Bir sürücü",
+    "en": "A drive",
+    "ar": "وحدة تخزين"
+  },
+  "AutomationsUsb_phone": {
+    "tr": "Bir telefon",
+    "en": "A phone",
+    "ar": "هاتف"
+  },
+  "AutomationsUsb_audio": {
+    "tr": "Bir ses aygıtı",
+    "en": "A sound device",
+    "ar": "جهاز صوت"
+  },
+  "AutomationsFocus_start": {
+    "tr": "başladığında",
+    "en": "starts",
+    "ar": "تبدأ"
+  },
+  "AutomationsFocus_end": {
+    "tr": "bittiğinde",
+    "en": "ends",
+    "ar": "تنتهي"
+  },
+  "AutomationsRecent": {
+    "tr": "Son çalışmalar",
+    "en": "Recent runs",
+    "ar": "آخر التشغيلات"
+  },
+  "AutomationsNoRuns": {
+    "tr": "Dockhaven başladığından beri hiçbir şey çalışmadı.",
+    "en": "Nothing has run since Dockhaven started.",
+    "ar": "لم يعمل شيء منذ بدء Dockhaven."
+  },
+  "AutomationsClear": {
+    "tr": "Listeyi temizle",
+    "en": "Clear the list",
+    "ar": "مسح القائمة"
+  },
+  "AutomationsResult_done": {
+    "tr": "Yapıldı",
+    "en": "Done",
+    "ar": "تم"
+  },
+  "AutomationsResult_started": {
+    "tr": "Başlatıldı",
+    "en": "Started",
+    "ar": "بدأ"
+  },
+  "AutomationsResult_missing": {
+    "tr": "Bulunamadı: adı değişmiş veya silinmiş",
+    "en": "Not found: it was renamed or deleted",
+    "ar": "غير موجود: أعيدت تسميته أو حُذف"
+  },
+  "AutomationsResult_skipped": {
+    "tr": "Atlandı: tema güneşe göre değişiyor",
+    "en": "Skipped: the theme follows the sun",
+    "ar": "تم التخطي: السمة تتبع الشمس"
+  },
+  "AutomationsResult_failed": {
+    "tr": "Başarısız",
+    "en": "Failed",
+    "ar": "فشل"
+  },
+  "AutomationsResult_notallowed": {
+    "tr": "İzin verilmiyor",
+    "en": "Not allowed",
+    "ar": "غير مسموح"
+  },
+  "AutomationsResult_loop": {
+    "tr": "Durduruldu: art arda çok sık çalıştı",
+    "en": "Stopped: it ran too often in a row",
+    "ar": "أُوقفت: عملت مرات كثيرة متتالية"
+  },
+  "AutomationsWifiLocation": {
+    "tr": "Wi-Fi adı okunamadı. Windows 11 24H2’de ağ adı için Ayarlar > Gizlilik > Konum’u açmanız gerekebilir. O zamana kadar Wi-Fi kuralları çalışmaz.",
+    "en": "The Wi-Fi name could not be read. On Windows 11 24H2 you may need to turn on Settings > Privacy > Location for the network name. Wi-Fi rules will not work until then.",
+    "ar": "تعذّرت قراءة اسم شبكة Wi-Fi. في Windows 11 24H2 قد تحتاج إلى تشغيل الإعدادات > الخصوصية > الموقع لقراءة اسم الشبكة. لن تعمل قواعد Wi-Fi قبل ذلك."
+  },
+  "AutomationsNoCity": {
+    "tr": "Namaz vakti kuralları için bir şehir gerekir: namaz vakitleri aracında bir şehir seçin.",
+    "en": "Prayer-time rules need a city: choose one for the prayer times widget.",
+    "ar": "تحتاج قواعد أوقات الصلاة إلى مدينة: اختر مدينة في أداة أوقات الصلاة."
+  },
+  "AutomationsNoBattery": {
+    "tr": "Bu bilgisayarda pil yok; pil kuralları çalışmaz.",
+    "en": "This PC has no battery, so battery rules do not run.",
+    "ar": "لا توجد بطارية في هذا الحاسوب، لذا لا تعمل قواعد البطارية."
+  },
+  "AutomationsThemeBySun": {
+    "tr": "Tema güneşe göre değişirken tema kuralları atlanır.",
+    "en": "Theme rules are skipped while the theme follows the sun.",
+    "ar": "تُتخطى قواعد السمة ما دامت السمة تتبع الشمس."
+  }
+}

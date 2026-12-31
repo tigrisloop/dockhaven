@@ -372,11 +372,11 @@ public partial class App : Application
         }
     }
 
-    /// <summary>The USB device watcher runs only while notification banners are on, so it costs nothing otherwise.</summary>
+    /// <summary>The USB device watcher runs only while notification banners or a USB automation are on, so it costs nothing otherwise.</summary>
     internal void SyncUsbToasts()
     {
         if (Smoke) return;
-        if (FeaturePreferences.Current.WidgetOptions.NotificationBanners) UsbDeviceWatcher.Start(Dispatcher);
+        if (Services.Automations.UsbWanted(FeaturePreferences.Current.WidgetOptions.NotificationBanners, FeaturePreferences.Current.Automations)) UsbDeviceWatcher.Start(Dispatcher);
         else UsbDeviceWatcher.Stop();
         SyncBluetoothToast();
     }

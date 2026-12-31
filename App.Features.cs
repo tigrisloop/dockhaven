@@ -160,6 +160,7 @@ public partial class App
         _lowBattery ??= new LowBatteryWatcher(features);
         _systemAlerts ??= new SystemAlertWatcher(features);
         DockProfiles ??= new DockProfileHost(features);
+        StartAutomations(features);
         features.Changed += (_, _) => SyncBluetoothToast();
         SyncBluetoothToast();
         var dock = new MainWindow(features);
