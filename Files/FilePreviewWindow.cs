@@ -28,8 +28,8 @@ internal sealed class FilePreviewWindow : Window
 {
     private const int TextLimit = 16_384;
     private const int ImageEdge = 1_600;
-    private const long ByteLimit = 64 * 1024 * 1024;
-    private const long PixelLimit = 100_000_000;
+    internal const long ByteLimit = 64 * 1024 * 1024;
+    internal const long PixelLimit = 100_000_000;
     internal const FileAttributes OnlineOnly = FileAttributes.Offline | (FileAttributes)0x00440000; // recall on open or on data access
 
     private readonly PreviewFile[] _files;
