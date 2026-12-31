@@ -58,7 +58,7 @@ internal static class ImageActions
         // "photo.jpeg" stays "jpeg": only then can the new file take the name of the old one.
         var own = Path.GetExtension(source);
         var extension = options.Format.Extensions.Contains(own, StringComparer.OrdinalIgnoreCase) ? own : options.Format.Extension;
-        return MediaOutput.WriteAsync(source, extension, options.Replace, target => Encode(source, target, options, token), recycle, token);
+        return MediaOutput.WriteAsync(source, extension, options.Replace, (target, job) => Encode(source, target, options, job), recycle, token);
     }
 
     private static Task<bool> Encode(string source, string target, ImageOptions options, CancellationToken token) => Read(source, async decoder =>

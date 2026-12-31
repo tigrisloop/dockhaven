@@ -24,7 +24,8 @@ internal sealed class MediaActionsWindow : Window
     private readonly ProgressBar _progress = new() { Height = 6, Margin = new(0, 12, 0, 0), Visibility = Visibility.Collapsed };
     private CancellationTokenSource? _job;
     private TimeSpan _duration;
-    private bool _ready;
+    private nint _handle;
+    private bool _ready, _frames;
 
     internal ComboBox Format { get; } = new();
     internal ComboBox Size { get; } = new();
@@ -86,14 +87,17 @@ internal sealed class MediaActionsWindow : Window
         {
             var label = Row("MediaQuality", Quality);
             Format.SelectionChanged += (_, _) =>
+            {
                 label.Visibility = Quality.Visibility = Chosen<ImageFormat>(Format) is { Lossy: true } ? Visibility.Visible : Visibility.Collapsed;
+                ShowNote();
+            };
         }
         Choices();
 
         var replace = UiText.Get("MediaReplace");
         Replace.Content = new TextBlock { Text = replace, TextWrapping = TextWrapping.Wrap };
         AutomationProperties.SetName(Replace, replace);
-        Note.Text = UiText.Get(_video ? "MediaTrimHint" : "MediaNoDetails");
+        ShowNote();
 
         Start = Make("MediaStart", () => Pending = Run());
         Stop = Make("MediaCancel", () => _job?.CancelAsync());
@@ -120,8 +124,16 @@ internal sealed class MediaActionsWindow : Window
         };
     }
 
-    private Task<bool> Recycle(string path) =>
-        FileOperations.DeleteAsync([path], permanently: false, Dispatcher.Invoke(() => new WindowInteropHelper(this).Handle), alone: true);
+    // The handle is taken before the job starts: the job must never wait for this window's thread.
+    private Task<bool> Recycle(string path) => FileOperations.DeleteAsync([path], permanently: false, _handle, alone: true);
+
+    private void ShowNote()
+    {
+        var lines = new List<string> { UiText.Get(_video ? "MediaTrimHint" : "MediaNoDetails") };
+        if (Chosen<ImageFormat>(Format) is { SeeThrough: false }) lines.Add(UiText.Get("MediaOnWhite"));
+        if (_frames) lines.Add(UiText.Get("MediaSeveralFrames"));
+        Note.Text = string.Join(Environment.NewLine, lines);
+    }
 
     private Button Make(string key, Action click)
     {
@@ -196,7 +208,8 @@ internal sealed class MediaActionsWindow : Window
                 if (picture.Frames > 1)
                 {
                     Replace.IsEnabled = false;
-                    Note.Text += Environment.NewLine + UiText.Get("MediaSeveralFrames");
+                    _frames = true;
+                    ShowNote();
                 }
             }
             _ready = Start.IsEnabled = true;
@@ -230,6 +243,7 @@ internal sealed class MediaActionsWindow : Window
             save = token => ImageActions.Save(_path, options, _recycle, token);
         }
 
+        _handle = new WindowInteropHelper(this).Handle;
         using var job = _job = new CancellationTokenSource();
         Busy(true);
         Say(UiText.Get("MediaWorking"));

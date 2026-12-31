@@ -1,6 +1,6 @@
+using System.Buffers.Binary;
 using System.Globalization;
 using System.IO;
-using Windows.Media.Editing;
 using Windows.Media.MediaProperties;
 using Windows.Media.Transcoding;
 using Windows.Storage;
@@ -16,10 +16,17 @@ internal sealed record VideoOptions(VideoFormat Format, int Limit = 0, TimeSpan 
 /// <summary>The size as the video is seen, its length and frames per second. <paramref name="Turned"/>: it is stored lying down.</summary>
 internal sealed record VideoInfo(uint Width, uint Height, TimeSpan Duration, double FrameRate, bool Turned);
 
-/// <summary>Converts a video with Windows' transcoder, or trims it with a media composition. Windows' own codecs do the work.</summary>
+/// <summary>
+/// Converts and trims a video with Windows' transcoder and codecs. The new file keeps none of the source's title, names, comment,
+/// recording date or place.
+/// </summary>
 internal static class VideoActions
 {
     internal static readonly IReadOnlyList<VideoFormat> Formats = [new("MP4", ".mp4"), new("WMV", ".wmv")];
+
+    /// <summary>The details the transcoder carries over from the source that are about people, places or times.</summary>
+    private static readonly string[] Personal = ["System.Title", "System.Author", "System.Music.Artist", "System.Comment",
+        "System.Music.AlbumTitle", "System.Copyright", "System.Keywords", "System.Media.DateEncoded"];
 
     internal static (uint Width, uint Height) Fit(uint width, uint height, int limit)
     {
@@ -83,7 +90,7 @@ internal static class VideoActions
     internal static Task<string> Save(string source, VideoOptions options, IProgress<double>? progress,
         Func<string, Task<bool>> recycle, CancellationToken token) =>
         MediaOutput.WriteAsync(source, options.Format.Extension, options.Replace,
-            target => Encode(source, target, options, progress, token), recycle, token);
+            (target, job) => Encode(source, target, options, progress, job), recycle, token);
 
     private static async Task Encode(string source, string target, VideoOptions options, IProgress<double>? progress, CancellationToken token)
     {
@@ -95,24 +102,18 @@ internal static class VideoActions
             var input = await StorageFile.GetFileFromPathAsync(source).AsTask(token);
             File.Create(target).Dispose();
             var output = await StorageFile.GetFileFromPathAsync(target).AsTask(token);
-            var whole = options.Start == TimeSpan.Zero && end == info.Duration;
-            // The transcoder turns the picture itself and takes the size as stored; a composition takes it as seen.
-            var profile = Profile(info, options, asStored: whole && info.Turned);
-            if (whole)
+            // Not a MediaComposition: it trims by what Windows first read of a path, also after another file took that name.
+            var transcoder = new MediaTranscoder { AlwaysReencode = true };
+            if (options.Start > TimeSpan.Zero) transcoder.TrimStartTime = options.Start;
+            if (end < info.Duration) transcoder.TrimStopTime = end;
+            var prepared = await transcoder.PrepareFileTranscodeAsync(input, output, Profile(info, options)).AsTask(token);
+            if (!prepared.CanTranscode) throw Reason(prepared.FailureReason);
+            await prepared.TranscodeAsync().AsTask(token, progress!);
+            await output.Properties.SavePropertiesAsync(Personal.Select(name => new KeyValuePair<string, object>(name, null!))).AsTask(token);
+            if (options.Format.Extension == ".mp4")
             {
-                var prepared = await new MediaTranscoder().PrepareFileTranscodeAsync(input, output, profile).AsTask(token);
-                if (!prepared.CanTranscode) throw Reason(prepared.FailureReason);
-                await prepared.TranscodeAsync().AsTask(token, progress!);
-            }
-            else
-            {
-                var clip = await MediaClip.CreateFromFileAsync(input).AsTask(token);
-                clip.TrimTimeFromStart = options.Start;
-                clip.TrimTimeFromEnd = clip.OriginalDuration - end;
-                var composition = new MediaComposition();
-                composition.Clips.Add(clip);
-                var result = await composition.RenderToFileAsync(output, MediaTrimmingPreference.Precise, profile).AsTask(token, progress!);
-                if (result != TranscodeFailureReason.None) throw Reason(result);
+                using var file = new FileStream(target, FileMode.Open, FileAccess.ReadWrite);
+                BlankPlace(file, 0, file.Length);
             }
         }
         catch (Exception ex) when (ex is not (MediaActionException or OperationCanceledException))
@@ -122,13 +123,47 @@ internal static class VideoActions
         }
     }
 
-    private static MediaEncodingProfile Profile(VideoInfo info, VideoOptions options, bool asStored)
+    /// <summary>
+    /// The transcoder copies a phone's place tag into an MP4, and no property clears it. The box is blanked where it stands, so
+    /// nothing else in the file moves.
+    /// </summary>
+    private static void BlankPlace(Stream file, long from, long to)
+    {
+        Span<byte> head = stackalloc byte[8];
+        for (var at = from; at + 8 <= to;)
+        {
+            file.Position = at;
+            file.ReadExactly(head);
+            long size = BinaryPrimitives.ReadUInt32BigEndian(head);
+            var header = 8;
+            var type = BinaryPrimitives.ReadUInt32BigEndian(head[4..]);
+            if (size == 1) // a box past 4 GB: its length follows
+            {
+                file.ReadExactly(head);
+                (size, header) = ((long)BinaryPrimitives.ReadUInt64BigEndian(head), 16);
+            }
+            else if (size == 0) size = to - at;
+            if (size < header || size > to - at) return;
+            if (type is 0x6D6F6F76 or 0x75647461 or 0x7472616B) BlankPlace(file, at + header, at + size); // moov, udta, trak
+            else if (type is 0xA978797A or 0x6C6F6369) // ©xyz, loci
+            {
+                file.Position = at + 4;
+                file.Write("free"u8);
+                file.Position = at + header;
+                file.Write(new byte[size - header]);
+            }
+            at += size;
+        }
+    }
+
+    private static MediaEncodingProfile Profile(VideoInfo info, VideoOptions options)
     {
         var profile = options.Format.Extension == ".wmv"
             ? MediaEncodingProfile.CreateWmv(VideoEncodingQuality.HD1080p)
             : MediaEncodingProfile.CreateMp4(VideoEncodingQuality.HD1080p);
         var (width, height) = Fit(info.Width, info.Height, options.Limit);
-        (profile.Video.Width, profile.Video.Height) = asStored ? (height, width) : (width, height);
+        // The transcoder turns the picture itself and takes the size as stored.
+        (profile.Video.Width, profile.Video.Height) = info.Turned ? (height, width) : (width, height);
         var rate = info.FrameRate is > 0 and <= 240 ? info.FrameRate : 30;
         (profile.Video.FrameRate.Numerator, profile.Video.FrameRate.Denominator) = ((uint)Math.Round(rate * 1000), 1000);
         profile.Video.Bitrate = (uint)Math.Clamp(width * (double)height * rate * 0.12, 500_000, 40_000_000);

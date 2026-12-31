@@ -538,6 +538,7 @@ public partial class App : Application
     {
         using var busy = UiWatchdog.Doing(UiWork.Exit);
         LogExit(e.ApplicationExitCode);
+        Services.MediaOutput.CancelAll(TimeSpan.FromSeconds(5)); // no unfinished picture or video stays behind
         Services.SleepTimer.Shared.Dispose(); // a player caught fading gets its volume back
         _tiling?.Shutdown(_sessionOver || _sessionAsked); // before the shared restore: it lets go of its windows
         Services.WindowMover.PutBackOnExit(_sessionOver || _sessionAsked);

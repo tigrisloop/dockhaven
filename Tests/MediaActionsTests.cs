@@ -11,6 +11,7 @@ using Xunit;
 namespace Dockhaven.Tests;
 
 /// <summary>Quick actions on pictures and videos. Everything is generated here, in a temp folder of this test; the Recycle Bin is a subfolder.</summary>
+[Collection("UiText")] // never beside the window's tests: cancelling all jobs would cancel theirs
 public sealed class MediaActionsTests : IDisposable
 {
     private readonly string _folder = Directory.CreateTempSubdirectory("dockhaven-media-").FullName;
@@ -46,16 +47,16 @@ public sealed class MediaActionsTests : IDisposable
 
     // ---- writing ------------------------------------------------------------------------------
 
-    private static Func<string, Task> Writes(string text) => path => File.WriteAllTextAsync(path, text);
+    private static Func<string, CancellationToken, Task> Writes(string text) => (path, _) => File.WriteAllTextAsync(path, text);
 
     [Fact]
     public async Task ACopyLeavesTheOriginalAndNoPartialFile()
     {
         File.WriteAllText(In("a.jpg"), "old");
-        var made = await MediaOutput.WriteAsync(In("a.jpg"), ".jpg", replace: false, path =>
+        var made = await MediaOutput.WriteAsync(In("a.jpg"), ".jpg", replace: false, (path, token) =>
         {
             Assert.True(Dockhaven.Files.FileOperations.HasBackgroundWork); // an update of Dockhaven waits
-            return Writes("new")(path);
+            return Writes("new")(path, token);
         }, Bin, default);
         Assert.Equal(In("a (2).jpg"), made);
         Assert.Equal(["a (2).jpg", "a.jpg"], Names());
@@ -105,13 +106,33 @@ public sealed class MediaActionsTests : IDisposable
     {
         File.WriteAllText(In("a.jpg"), "old");
         await Assert.ThrowsAsync<IOException>(() => MediaOutput.WriteAsync(In("a.jpg"), ".jpg", true,
-            async path => { await File.WriteAllTextAsync(path, "half"); throw new IOException("disk full"); }, Bin, default));
+            async (path, _) => { await File.WriteAllTextAsync(path, "half"); throw new IOException("disk full"); }, Bin, default));
         using var cancel = new CancellationTokenSource();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => MediaOutput.WriteAsync(In("a.jpg"), ".jpg", true,
-            async path => { await File.WriteAllTextAsync(path, "half"); cancel.Cancel(); }, Bin, cancel.Token));
+            async (path, _) => { await File.WriteAllTextAsync(path, "half"); cancel.Cancel(); }, Bin, cancel.Token));
         Assert.Equal(["a.jpg"], Names());
         Assert.Equal("old", File.ReadAllText(In("a.jpg")));
         Assert.Empty(_recycled);
+    }
+
+    [Fact]
+    public async Task QuittingCancelsARunningJobAndWaitsForItsUnfinishedFileToGo()
+    {
+        File.WriteAllText(In("a.jpg"), "old");
+        var working = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(20)); // the test ends also when quitting cancels nothing
+        var job = MediaOutput.WriteAsync(In("a.jpg"), ".jpg", true, async (path, token) =>
+        {
+            await File.WriteAllTextAsync(path, "half", token);
+            working.SetResult();
+            await Task.Delay(Timeout.Infinite, token);
+        }, Bin, cancel.Token);
+        await working.Task;
+
+        MediaOutput.CancelAll(TimeSpan.FromSeconds(10));
+
+        Assert.Equal(["a.jpg"], Names()); // gone by the time the wait is over
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => job);
     }
 
     // ---- size maths ---------------------------------------------------------------------------
@@ -452,6 +473,101 @@ public sealed class MediaActionsTests : IDisposable
         var again = await VideoActions.Info(copy);
         Assert.Equal((160u, 120u), (again.Width, again.Height));
         Assert.InRange(again.Duration.TotalSeconds, 0.3, 0.8);
+    }
+
+    private static readonly string[] Personal = ["System.Title", "System.Author", "System.Music.Artist", "System.Comment",
+        "System.Music.AlbumTitle", "System.Copyright", "System.Keywords"];
+
+    /// <summary>3 February 2001, as an MP4 counts: seconds since 1904.</summary>
+    private static readonly uint Recorded = (uint)(new DateTime(2001, 2, 3) - new DateTime(1904, 1, 1)).TotalSeconds;
+
+    /// <summary>Where the boxes that carry a creation time begin (their type, four bytes).</summary>
+    private static IEnumerable<int> Boxes(byte[] mp4) =>
+        from i in Enumerable.Range(0, Math.Max(0, mp4.Length - 16))
+        where Encoding.ASCII.GetString(mp4, i, 4) is "mvhd" or "tkhd" or "mdhd" && mp4[i + 4] == 0
+        select i;
+
+    /// <summary>Writes an old recording date and a phone's place tag into an MP4, byte by byte.</summary>
+    private static void Stamp(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        foreach (var box in Boxes(bytes))
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(box + 8), Recorded);
+        var moov = 0;
+        for (var at = 0; at + 8 <= bytes.Length; at += (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(at)))
+            if (Encoding.ASCII.GetString(bytes, at + 4, 4) == "moov") moov = at;
+        var size = (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(moov));
+        Assert.Equal(bytes.Length, moov + size); // at the end, so growing it moves no picture data
+        var place = Encoding.ASCII.GetBytes("+33.3333+044.4444/");
+        byte[] Box(byte[] type, byte[] content)
+        {
+            var box = new byte[8 + content.Length];
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(box, (uint)box.Length);
+            type.CopyTo(box, 4);
+            content.CopyTo(box, 8);
+            return box;
+        }
+        var tag = Box([.. "udta"u8], Box([0xA9, .. "xyz"u8], [0, (byte)place.Length, 0x15, 0xC7, .. place]));
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(moov), (uint)(size + tag.Length));
+        File.WriteAllBytes(path, [.. bytes, .. tag]);
+    }
+
+    private static async Task<IDictionary<string, object>> Details(string path) =>
+        await (await StorageFile.GetFileFromPathAsync(path)).Properties.RetrievePropertiesAsync([.. Personal, "System.Media.DateEncoded"]);
+
+    [Theory]
+    [InlineData(".mp4", false)]
+    [InlineData(".mp4", true)]
+    [InlineData(".wmv", false)]
+    [InlineData(".wmv", true)]
+    public async Task AVideoKeepsNoTitleNamesCommentOrRecordingDate(string extension, bool trim)
+    {
+        var source = await Video("clip.mp4", 2);
+        var file = await StorageFile.GetFileFromPathAsync(source);
+        foreach (var name in Personal)
+        {
+            object value = name is "System.Author" or "System.Music.Artist" or "System.Keywords" ? new[] { "SecretWords" } : "SecretWords";
+            try { await file.Properties.SavePropertiesAsync([new KeyValuePair<string, object>(name, value)]); }
+            catch (Exception) when (name != "System.Title") { } // not every one can be written to a video
+        }
+        Stamp(source); // Windows lets no program write these two
+        var before = await Details(source);
+        Assert.Equal("SecretWords", before["System.Title"]); // the test would prove nothing otherwise
+        Assert.Equal(2001, ((DateTimeOffset)before["System.Media.DateEncoded"]).Year);
+        Assert.Contains("+33.3333", Encoding.Latin1.GetString(File.ReadAllBytes(source)));
+
+        var made = await VideoActions.Save(source, new VideoOptions(VideoActions.Formats.Single(f => f.Extension == extension),
+            Start: TimeSpan.FromSeconds(trim ? 0.5 : 0)), null, Bin, default);
+
+        var details = await Details(made);
+        foreach (var name in Personal)
+            Assert.True(!details.TryGetValue(name, out var value) || value is null or "" or string[] { Length: 0 }, $"{name}: {value}");
+        Assert.True(!details.TryGetValue("System.Media.DateEncoded", out var date) || date is not DateTimeOffset { Year: 2001 }, $"date: {date}");
+        var bytes = File.ReadAllBytes(made);
+        Assert.DoesNotContain("SecretWords", Encoding.Latin1.GetString(bytes));
+        Assert.DoesNotContain("+33.3333", Encoding.Latin1.GetString(bytes));
+        Assert.DoesNotContain("+33.3333", Encoding.Unicode.GetString(bytes));
+        Assert.DoesNotContain("+33.3333", Encoding.Unicode.GetString(bytes, 1, bytes.Length - 1));
+        Assert.DoesNotContain(Boxes(bytes), box => BitConverter.ToUInt32(bytes.AsSpan(box + 8, 4).ToArray().Reverse().ToArray()) == Recorded);
+        Assert.DoesNotContain("SecretWords", Encoding.Unicode.GetString(bytes));
+        Assert.DoesNotContain("SecretWords", Encoding.Unicode.GetString(bytes, 1, bytes.Length - 1));
+    }
+
+    [Fact]
+    public async Task ATrimCountsTheVideoThatIsThereNotOneThatHadTheNameBefore()
+    {
+        var source = await Video("clip.mp4", 2);
+        var first = await VideoActions.Save(source, new VideoOptions(VideoActions.Formats[0], End: TimeSpan.FromSeconds(1)), null, Bin, default);
+        File.Delete(first);
+        File.Delete(source);
+        await Video("clip.mp4", 8); // another video under the same name
+
+        var made = await VideoActions.Save(source,
+            new VideoOptions(VideoActions.Formats[0], Start: TimeSpan.FromSeconds(5), End: TimeSpan.FromSeconds(7)), null, Bin, default);
+
+        var copy = In("copy.mp4"); // read under a new name: what is really in the file
+        File.Copy(made, copy);
+        Assert.InRange((await VideoActions.Info(copy)).Duration.TotalSeconds, 1.8, 2.3);
     }
 
     private sealed class Steps(Action<double> step) : IProgress<double>

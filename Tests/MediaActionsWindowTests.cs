@@ -141,6 +141,38 @@ public sealed class MediaActionsWindowTests : IDisposable
     });
 
     [Fact]
+    public void TheNoteSaysWhenSeeThroughPartsTurnWhite() => Ui(async () =>
+    {
+        var window = new MediaActionsWindow(Png("a.png"), NoBin);
+        await window.Load();
+        foreach (var (kind, white) in new[] { ("PNG", false), ("JPEG", true), ("TIFF", false), ("GIF", true), ("BMP", true), ("PNG", false) })
+        {
+            window.Format.SelectedIndex = window.Format.Items.Cast<ComboBoxItem>().ToList().FindIndex(item => (string)item.Content == kind);
+            Assert.Equal(white, window.Note.Text.Contains(UiText.Get("MediaOnWhite")));
+            Assert.Contains(UiText.Get("MediaNoDetails"), window.Note.Text);
+        }
+        window.Close();
+    });
+
+    [Fact]
+    public void QuittingDuringAVideoJobLeavesNoUnfinishedFile() => Ui(async () =>
+    {
+        var window = new MediaActionsWindow(await MediaActionsTests.MakeVideo(_folder, "clip.mp4", 60), NoBin);
+        await window.Load();
+        window.Replace.IsChecked = true;
+        Click(window.Start);
+        for (var i = 0; i < 500 && Names().Length < 2; i++) Thread.Sleep(10); // until the new file is begun
+        Assert.Equal(2, Names().Length);
+
+        // As at quitting: the window's own thread waits, so nothing of the job may need it.
+        MediaOutput.CancelAll(TimeSpan.FromSeconds(20));
+
+        Assert.Equal(["clip.mp4"], Names());
+        await window.Pending.WaitAsync(TimeSpan.FromSeconds(30));
+        window.Close();
+    });
+
+    [Fact]
     public void AFileWindowsCannotReadSaysSoAndOffersNothing() => Ui(async () =>
     {
         var broken = Path.Combine(_folder, "a.jpg");

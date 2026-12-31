@@ -28,8 +28,35 @@ internal static class MediaOutput
     }
 
     /// <summary><paramref name="write"/> makes the whole new file at the path it gets. Gives the path the result ended up at.</summary>
-    internal static Task<string> WriteAsync(string source, string extension, bool replace, Func<string, Task> write,
-        Func<string, Task<bool>> recycle, CancellationToken token) => FileOperations.Tracked(async () => // an update of the dock waits
+    private static readonly Dictionary<CancellationTokenSource, Task> Running = [];
+
+    /// <summary>Cancels every running job and waits for it to clear its unfinished file: for when Dockhaven ends.</summary>
+    internal static void CancelAll(TimeSpan wait)
+    {
+        Task ended;
+        lock (Running)
+        {
+            foreach (var job in Running.Keys) _ = job.CancelAsync();
+            ended = Task.WhenAll(Running.Values);
+        }
+        // WhenAny: the cancelled jobs must not make this wait throw.
+        if (!Task.WhenAny(ended).Wait(wait)) AppLog.Write("Quick actions: a job did not stop in time.");
+    }
+
+    internal static async Task<string> WriteAsync(string source, string extension, bool replace, Func<string, CancellationToken, Task> write,
+        Func<string, Task<bool>> recycle, CancellationToken token)
+    {
+        using var job = CancellationTokenSource.CreateLinkedTokenSource(token);
+        // Off the caller's thread: quitting waits on that thread, so the cleanup must not need it.
+        var running = Task.Run(() => FileOperations.Tracked(() => // an update of the dock waits
+            Write(source, extension, replace, write, recycle, job.Token)));
+        lock (Running) Running.Add(job, running);
+        try { return await running; }
+        finally { lock (Running) Running.Remove(job); }
+    }
+
+    private static async Task<string> Write(string source, string extension, bool replace, Func<string, CancellationToken, Task> write,
+        Func<string, Task<bool>> recycle, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         var folder = Path.GetDirectoryName(source)!;
@@ -37,7 +64,7 @@ internal static class MediaOutput
         var partial = Path.Combine(folder, $"{stem}.{Guid.NewGuid().ToString("N")[..8]}.partial{extension}");
         try
         {
-            await write(partial);
+            await write(partial, token);
             token.ThrowIfCancellationRequested();
             if (new FileInfo(partial) is not { Exists: true, Length: > 0 }) throw new MediaActionException("MediaFailed");
             var made = FreeName(folder, stem, extension);
@@ -57,7 +84,7 @@ internal static class MediaOutput
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return made; }
         }
         finally { await Remove(partial); }
-    });
+    }
 
     private static async Task Remove(string partial)
     {

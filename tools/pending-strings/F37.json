@@ -13,6 +13,7 @@
   "MediaTrimEnd": { "tr": "Bitiş (d:ss)", "en": "Trim to (m:ss)", "ar": "القص إلى (د:ثث)" },
   "MediaTrimHint": { "tr": "Videonun tamamı için iki kutuyu da boş bırakın.", "en": "Leave both trim boxes empty to keep the whole video.", "ar": "اترك خانتي القص فارغتين للإبقاء على الفيديو كاملاً." },
   "MediaNoDetails": { "tr": "Yeni dosya konum, kamera veya yorum bilgisi taşımaz.", "en": "The new file carries no location, camera or comment details.", "ar": "لا يحمل الملف الجديد أي بيانات عن الموقع أو الكاميرا أو التعليقات." },
+  "MediaOnWhite": { "tr": "Bu biçimde saydam bölümler beyaz olur.", "en": "In this format, see-through parts become white.", "ar": "في هذه الصيغة تصبح الأجزاء الشفافة بيضاء." },
   "MediaReplace": { "tr": "Özgün dosyanın yerine koy (özgün dosya Geri Dönüşüm Kutusu'na gider)", "en": "Replace the original (it goes to the Recycle Bin)", "ar": "استبدال الأصل (يُنقل إلى سلة المحذوفات)" },
   "MediaStart": { "tr": "Kaydet", "en": "Save", "ar": "حفظ" },
   "MediaCancel": { "tr": "İptal", "en": "Cancel", "ar": "إلغاء" },
