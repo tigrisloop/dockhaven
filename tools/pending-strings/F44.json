@@ -1,0 +1,129 @@
+{
+  "DoctorTitle": { "en": "Connection doctor", "tr": "Bağlantı doktoru", "ar": "طبيب الاتصال" },
+  "DoctorOpen": { "en": "Connection doctor…", "tr": "Bağlantı doktoru…", "ar": "طبيب الاتصال…" },
+  "DoctorIntro": {
+    "en": "Press Start to check the connection step by step. To test the internet, a Microsoft address is asked (www.msftconnecttest.com), the one Windows uses itself. Nothing is changed unless you say yes.",
+    "tr": "Bağlantıyı adım adım denetlemek için Başlat'a basın. İnterneti sınamak için Windows'un da kullandığı bir Microsoft adresine (www.msftconnecttest.com) istek gönderilir. Siz onaylamadan hiçbir şey değiştirilmez.",
+    "ar": "اضغط «ابدأ» لفحص الاتصال خطوة بخطوة. لاختبار الإنترنت يُرسَل طلب إلى عنوان تابع لـ Microsoft ‏(www.msftconnecttest.com)، وهو العنوان الذي يستخدمه Windows نفسه. لن يتغيّر شيء إلا بموافقتك."
+  },
+  "DoctorStart": { "en": "Start", "tr": "Başlat", "ar": "ابدأ" },
+  "DoctorChecking": { "en": "Checking…", "tr": "Denetleniyor…", "ar": "جارٍ الفحص…" },
+  "DoctorDone": { "en": "The check is finished.", "tr": "Denetim tamamlandı.", "ar": "انتهى الفحص." },
+  "DoctorStateOk": { "en": "OK", "tr": "Tamam", "ar": "سليم" },
+  "DoctorStateNote": { "en": "Note", "tr": "Not", "ar": "ملاحظة" },
+  "DoctorStateFailed": { "en": "Problem", "tr": "Sorun", "ar": "مشكلة" },
+  "DoctorStateSkipped": { "en": "Not checked", "tr": "Denetlenmedi", "ar": "لم يُفحص" },
+  "DoctorAdapterOk": { "en": "This PC is connected through \"{0}\".", "tr": "Bu bilgisayar \"{0}\" üzerinden bağlı.", "ar": "هذا الحاسوب متصل عبر «{0}»." },
+  "DoctorAdapterNone": {
+    "en": "No network adapter is connected. Check the cable, or turn Wi-Fi on and join a network.",
+    "tr": "Hiçbir ağ bağdaştırıcısı bağlı değil. Kabloyu kontrol edin ya da Wi-Fi'yi açıp bir ağa katılın.",
+    "ar": "لا يوجد محوّل شبكة متصل. تحقّق من الكابل، أو شغّل Wi-Fi وانضم إلى شبكة."
+  },
+  "DoctorAdapterNoAddress": {
+    "en": "\"{0}\" is on but got no address from the network. Check the router, or restart the adapter.",
+    "tr": "\"{0}\" açık ama ağdan bir adres alamadı. Yönlendiriciyi kontrol edin ya da bağdaştırıcıyı yeniden başlatın.",
+    "ar": "«{0}» يعمل لكنه لم يحصل على عنوان من الشبكة. تحقّق من جهاز التوجيه (الراوتر) أو أعد تشغيل المحوّل."
+  },
+  "DoctorVpn": {
+    "en": "A VPN is on (\"{0}\"). To test the network itself, disconnect it and check again.",
+    "tr": "Bir VPN açık (\"{0}\"). Ağın kendisini sınamak için VPN bağlantısını kesip yeniden denetleyin.",
+    "ar": "توجد شبكة VPN مفعّلة («{0}»). لاختبار الشبكة نفسها افصلها ثم أعد الفحص."
+  },
+  "DoctorSeveral": {
+    "en": "Several adapters are connected. The check is about \"{0}\".",
+    "tr": "Birden fazla bağdaştırıcı bağlı. Bu denetim \"{0}\" içindir.",
+    "ar": "هناك أكثر من محوّل متصل. يخصّ هذا الفحص «{0}»."
+  },
+  "DoctorProxy": { "en": "Windows uses a proxy server: {0}.", "tr": "Windows bir ara sunucu (proxy) kullanıyor: {0}.", "ar": "يستخدم Windows خادمًا وكيلًا (proxy): ‏{0}." },
+  "DoctorRouterOk": { "en": "The router answers.", "tr": "Yönlendirici yanıt veriyor.", "ar": "جهاز التوجيه (الراوتر) يستجيب." },
+  "DoctorRouterSilent": {
+    "en": "The router did not answer a ping. Some routers never do, and the network works.",
+    "tr": "Yönlendirici ping'e yanıt vermedi. Bazı yönlendiriciler hiç yanıt vermez; ağ yine de çalışıyor.",
+    "ar": "لم يردّ جهاز التوجيه على اختبار ping. بعض الأجهزة لا تردّ أبدًا، والشبكة تعمل."
+  },
+  "DoctorRouterNone": {
+    "en": "This connection has no router address. That is normal for some VPN and mobile connections.",
+    "tr": "Bu bağlantının yönlendirici adresi yok. Bazı VPN ve mobil bağlantılarda bu olağandır.",
+    "ar": "ليس لهذا الاتصال عنوان لجهاز التوجيه. هذا طبيعي في بعض اتصالات VPN وبيانات الهاتف."
+  },
+  "DoctorRouterMissing": {
+    "en": "The network gave no router address, so there is no way to the internet.",
+    "tr": "Ağ bir yönlendirici adresi vermedi, bu yüzden internete çıkış yok.",
+    "ar": "لم تعطِ الشبكة عنوانًا لجهاز التوجيه، لذلك لا يوجد طريق إلى الإنترنت."
+  },
+  "DoctorRouterDown": {
+    "en": "The router does not answer. Switch it off and on, or move closer to it.",
+    "tr": "Yönlendirici yanıt vermiyor. Onu kapatıp açın ya da ona yaklaşın.",
+    "ar": "جهاز التوجيه لا يستجيب. أطفئه ثم شغّله، أو اقترب منه."
+  },
+  "DoctorNamesOk": { "en": "Names can be looked up (DNS).", "tr": "Adlar çözülebiliyor (DNS).", "ar": "البحث عن أسماء المواقع (DNS) يعمل." },
+  "DoctorNamesFailed": {
+    "en": "Names cannot be looked up (DNS). Try \"Flush DNS\".",
+    "tr": "Adlar çözülemiyor (DNS). \"DNS önbelleğini temizle\" seçeneğini deneyin.",
+    "ar": "تعذّر البحث عن أسماء المواقع (DNS). جرّب «مسح ذاكرة DNS»."
+  },
+  "DoctorNamesProxy": {
+    "en": "This PC cannot look up names itself; the proxy server does it.",
+    "tr": "Bu bilgisayar adları kendisi çözemiyor; bunu ara sunucu yapıyor.",
+    "ar": "لا يستطيع هذا الحاسوب البحث عن الأسماء بنفسه؛ يتولى الخادم الوكيل ذلك."
+  },
+  "DoctorInternetOk": { "en": "The internet answers.", "tr": "İnternet yanıt veriyor.", "ar": "الإنترنت يستجيب." },
+  "DoctorInternetNone": {
+    "en": "No answer from the internet. The fault may be with the router or your internet provider.",
+    "tr": "İnternetten yanıt yok. Sorun yönlendiricide ya da internet sağlayıcınızda olabilir.",
+    "ar": "لا يوجد رد من الإنترنت. قد يكون الخلل في جهاز التوجيه أو لدى مزوّد الإنترنت."
+  },
+  "DoctorInternetUnknown": {
+    "en": "The internet was not tested, because the test address could not be looked up.",
+    "tr": "Sınama adresi çözülemediği için internet denenmedi.",
+    "ar": "لم يُختبر الإنترنت لأنه تعذّر العثور على عنوان الاختبار."
+  },
+  "DoctorInternetBlocked": { "en": "The internet is not open yet on this network.", "tr": "Bu ağda internet henüz açık değil.", "ar": "الإنترنت غير متاح بعد على هذه الشبكة." },
+  "DoctorInternetProxy": {
+    "en": "The proxy server asks for a user name and password. Sign in to it, or ask your network administrator.",
+    "tr": "Ara sunucu kullanıcı adı ve parola istiyor. Oturum açın ya da ağ yöneticinize danışın.",
+    "ar": "يطلب الخادم الوكيل اسم مستخدم وكلمة مرور. سجّل الدخول إليه أو اسأل مسؤول الشبكة."
+  },
+  "DoctorInternetError": {
+    "en": "The test address answered with error {0}. A filter or firewall may be in the way.",
+    "tr": "Sınama adresi {0} hatasıyla yanıt verdi. Bir filtre ya da güvenlik duvarı engelliyor olabilir.",
+    "ar": "ردّ عنوان الاختبار بالخطأ {0}. قد يكون هناك مرشّح أو جدار حماية يمنع الوصول."
+  },
+  "DoctorSignInNone": { "en": "No sign-in page is in the way.", "tr": "Araya giren bir oturum açma sayfası yok.", "ar": "لا توجد صفحة تسجيل دخول تعترض الاتصال." },
+  "DoctorSignInNeeded": {
+    "en": "This network asks you to sign in or accept its terms. Open a browser and visit any page.",
+    "tr": "Bu ağ oturum açmanızı ya da koşullarını kabul etmenizi istiyor. Bir tarayıcı açıp herhangi bir sayfaya gidin.",
+    "ar": "تطلب هذه الشبكة تسجيل الدخول أو قبول شروطها. افتح المتصفح وزر أي صفحة."
+  },
+  "DoctorFlush": { "en": "Flush DNS", "tr": "DNS önbelleğini temizle", "ar": "مسح ذاكرة DNS" },
+  "DoctorFlushAsk": {
+    "en": "Windows forgets the addresses it has looked up and asks for them again. Run this command?",
+    "tr": "Windows çözdüğü adresleri unutur ve yeniden sorar. Bu komut çalıştırılsın mı?",
+    "ar": "سينسى Windows العناوين التي بحث عنها ثم يطلبها من جديد. هل تريد تشغيل هذا الأمر؟"
+  },
+  "DoctorFlushDone": { "en": "DNS was flushed and the connection checked again.", "tr": "DNS önbelleği temizlendi ve bağlantı yeniden denetlendi.", "ar": "مُسحت ذاكرة DNS وأُعيد فحص الاتصال." },
+  "DoctorFlushFailed": { "en": "Windows could not flush DNS.", "tr": "Windows DNS önbelleğini temizleyemedi.", "ar": "تعذّر على Windows مسح ذاكرة DNS." },
+  "DoctorRestart": { "en": "Restart adapter", "tr": "Bağdaştırıcıyı yeniden başlat", "ar": "إعادة تشغيل المحوّل" },
+  "DoctorRestartWarn": {
+    "en": "Restarting the adapter cuts the connection for a moment. A remote desktop session to this PC ends and may not come back.",
+    "tr": "Bağdaştırıcıyı yeniden başlatmak bağlantıyı bir süre keser. Bu bilgisayara açık uzak masaüstü oturumu kapanır ve geri gelmeyebilir.",
+    "ar": "تؤدي إعادة تشغيل المحوّل إلى قطع الاتصال لفترة قصيرة. ستنتهي جلسة سطح المكتب البعيد مع هذا الحاسوب وقد لا تعود."
+  },
+  "DoctorRestarting": {
+    "en": "Restarting the adapter and waiting for the connection…",
+    "tr": "Bağdaştırıcı yeniden başlatılıyor ve bağlantı bekleniyor…",
+    "ar": "جارٍ إعادة تشغيل المحوّل وانتظار الاتصال…"
+  },
+  "DoctorRestartBack": { "en": "The adapter is back. The results above are new.", "tr": "Bağdaştırıcı geri geldi. Yukarıdaki sonuçlar yenidir.", "ar": "عاد المحوّل إلى العمل. النتائج أعلاه جديدة." },
+  "DoctorRestartDeclined": { "en": "Nothing was changed.", "tr": "Hiçbir şey değiştirilmedi.", "ar": "لم يتغيّر شيء." },
+  "DoctorRestartFailed": {
+    "en": "Windows did not restart the adapter. Restarting the PC also works.",
+    "tr": "Windows bağdaştırıcıyı yeniden başlatmadı. Bilgisayarı yeniden başlatmak da işe yarar.",
+    "ar": "لم يُعِد Windows تشغيل المحوّل. إعادة تشغيل الحاسوب تفي بالغرض أيضًا."
+  },
+  "DoctorRestartLost": {
+    "en": "\"{0}\" did not come back. Turn it on in Windows Settings, under Network & internet, or restart the PC.",
+    "tr": "\"{0}\" geri gelmedi. Windows Ayarları'nda Ağ ve İnternet bölümünden açın ya da bilgisayarı yeniden başlatın.",
+    "ar": "لم يعد «{0}» إلى العمل. شغّله من إعدادات Windows ضمن «الشبكة والإنترنت»، أو أعد تشغيل الحاسوب."
+  }
+}
