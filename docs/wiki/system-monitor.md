@@ -7,8 +7,10 @@
 **Readings.** Processor (GetSystemTimes) and memory are always read. Network, graphics load, disk activity and the NVIDIA card are `MetricParts`: read only while a watcher asks. Graphics and disk are performance counters added by their English names, so they work on every Windows language and graphics maker; graphics load is the busiest engine, disk activity the busiest disk. The one temperature is the NVIDIA card's (nvml.dll); no administrator rights or driver, so the processor's is not shown. A value that cannot be read is null and its row is hidden; a counter that started again gives no value.
 
 **Invariants.**
-- No watcher, no timer and no source. A locked session or a display that is off takes no reading.
-- A watcher may rest (`resting`): the alerts do so under a full-screen app.
+- No watcher, no timer and no source. A locked session or a display that is off stops the timer and closes the source (counters and nvml).
+- A watcher may rest (`resting`): the alerts do so under a full-screen app. While all rest the source is closed; the timer stays to see it end.
+- Alerts due together are one message. No app is named when most of the processor load is in processes that cannot be read, or, for the temperature, when the counters show more than one graphics chip.
+- An NVIDIA card that stops answering is asked again after a minute; one never found is not asked again.
 - Alerts: the level held for 1 minute, then again 15 minutes later at the earliest. A gap in the readings (over 10 s) or a missing value starts the minute over. Quiet mode holds an alert back without using it up. The clock is `Environment.TickCount64`, so setting the PC's clock changes nothing.
 - Processes are looked at only when an alert fires: the busiest for the processor, the largest by memory, the top user of the graphics chip for graphics and temperature. There is no disk or network alert.
 

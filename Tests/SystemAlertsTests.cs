@@ -155,7 +155,7 @@ public sealed class SystemAlertsTests
             Preferences = new(new DockSettingsStore(Path.Combine(_folder.FullName, "settings.json")));
             Watcher = new(Preferences, Metrics, () => Now, () => Quiet, () => FullScreen,
                 (kind, _) => { Blamed.Add(kind); return Task.FromResult<string?>("Browser"); },
-                (kind, value, app) => Shown.Add($"{kind} {value} {app}"));
+                due => Shown.Add(string.Join(" + ", due.Select(alert => $"{alert.Kind} {alert.Value} {alert.App}"))));
         }
 
         public void Set(SystemMonitorSettings settings) => Preferences.Save(Preferences.Current with { SystemMonitor = settings });
@@ -208,6 +208,42 @@ public sealed class SystemAlertsTests
         if (alert != AlertKind.Temperature) level = UiText.Percent(value);
         Assert.Equal(string.Format(UiText.Get("SystemMonitorAlert" + alert), level, "Browser"),
             SystemAlertWatcher.Message(alert, value, "Browser", fahrenheit: true));
+    }
+
+    [Fact]
+    public void TwoAlertsDueTogetherMakeOneMessage()
+    {
+        using var rig = new Rig();
+        rig.Set(new SystemMonitorSettings { CpuAlert = 90, MemoryAlert = 80 });
+        rig.Source.Next = new() { Cpu = 97, Ram = 88 };
+        rig.Run(70);
+        Assert.Equal(["Cpu 97 Browser + Memory 88 Browser"], rig.Shown);
+        (AlertKind, double, string?)[] due = [(AlertKind.Cpu, 97, "Browser"), (AlertKind.Memory, 88, null)];
+        Assert.Equal(SystemAlertWatcher.Message(AlertKind.Cpu, 97, "Browser", false) + "\n" + SystemAlertWatcher.Message(AlertKind.Memory, 88, null, false),
+            SystemAlertWatcher.Joined(due, fahrenheit: false));
+    }
+
+    [Theory]
+    [InlineData(90d, "Browser")]  // 60 + 10 seen, 20 unexplained: less than the browser's own
+    [InlineData(100d, "Browser")]
+    public void TheBusiestAppIsNamedWhenItExplainsTheLoad(double load, string? named) =>
+        Assert.Equal(named, SystemAlertWatcher.CpuCulprit(load, [new("Browser", null, 60), new("Editor", null, 10)]));
+
+    [Fact]
+    public void NoAppIsNamedWhenMostOfTheLoadCannotBeSeen()
+    {
+        // A protected process (an antivirus scan) cannot be read: the small app that can be seen is not to blame.
+        Assert.Null(SystemAlertWatcher.CpuCulprit(95, [new("Browser", null, 10), new("Editor", null, 5)]));
+        Assert.Null(SystemAlertWatcher.CpuCulprit(95, []));
+    }
+
+    [Fact]
+    public async Task ATemperatureAlertNamesNobodyWhenThereIsMoreThanOneGraphicsChip()
+    {
+        var own = new SystemReading { GpuProcess = Environment.ProcessId };
+        Assert.NotNull(await SystemAlertWatcher.Blame(AlertKind.Temperature, own));
+        Assert.Null(await SystemAlertWatcher.Blame(AlertKind.Temperature, own with { SeveralChips = true }));
+        Assert.NotNull(await SystemAlertWatcher.Blame(AlertKind.Gpu, own with { SeveralChips = true })); // the load names its own engine
     }
 
     [Fact]

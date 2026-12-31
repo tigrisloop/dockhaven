@@ -100,6 +100,94 @@ public sealed class SystemMetricsTests
         Assert.Equal(0, seen);
     }
 
+    [Fact]
+    public void ALockedSessionOrADarkDisplayStopsTheTimerAndClosesTheSource()
+    {
+        var metrics = Metrics();
+        using var watch = metrics.Watch(_ => { });
+        metrics.Tick();
+        Assert.True(metrics.Ticking);
+        _paused = true;
+        metrics.PauseChanged();
+        Assert.Equal((false, 1, true), (metrics.Ticking, _source.Disposed, metrics.Running));
+        using var late = metrics.Watch(_ => { }); // opened while locked: still no timer
+        Assert.False(metrics.Ticking);
+        _paused = false;
+        metrics.PauseChanged();
+        Assert.True(metrics.Ticking);
+        metrics.Tick();
+        Assert.Equal(2, _opened);
+    }
+
+    [Fact]
+    public void WhenEveryWatcherRestsTheSourceIsClosed()
+    {
+        var metrics = Metrics();
+        var fullScreen = false;
+        using var watch = metrics.Watch(_ => { }, () => fullScreen);
+        metrics.Tick();
+        fullScreen = true;
+        metrics.Tick();
+        Assert.Equal((1, 1), (_source.Reads, _source.Disposed));
+        fullScreen = false;
+        metrics.Tick();
+        Assert.Equal((2, 2), (_source.Reads, _opened));
+    }
+
+    [Fact]
+    public void ACardThatStopsAnsweringIsAskedAgainAfterAMinute()
+    {
+        (string, double, double)? answer = ("card", 1, 2);
+        var asked = 0;
+        long now = 0;
+        var card = new CardRetry(() => { asked++; return answer; }, () => now);
+        Assert.NotNull(card.Read());
+        answer = null; // a driver update
+        Assert.Null(card.Read());
+        now = 59_000;
+        answer = ("card", 1, 2);
+        Assert.Null(card.Read());
+        Assert.Equal(2, asked);
+        now = 60_000;
+        Assert.NotNull(card.Read());
+    }
+
+    [Fact]
+    public void ACardThatWasNeverThereIsAskedOnce()
+    {
+        var asked = 0;
+        long now = 0;
+        var card = new CardRetry(() => { asked++; return null; }, () => now);
+        Assert.Null(card.Read());
+        now = 600_000;
+        Assert.Null(card.Read());
+        Assert.Equal(1, asked);
+    }
+
+    [Fact]
+    public void TheDriverLibraryIsClosedWithTheSourceAndAfterTheSettingsQuestion()
+    {
+        NvidiaMemory.Close();
+        _ = NvidiaMemory.HasTemperature();
+        Assert.False(NvidiaMemory.IsOpen);
+        var source = new WindowsSystemSource();
+        var card = source.Read(MetricParts.Card).Card;
+        Assert.Equal(card is not null, NvidiaMemory.IsOpen);
+        _ = NvidiaMemory.HasTemperature(); // asked while the sampler reads: the library stays
+        Assert.Equal(card is not null, NvidiaMemory.IsOpen);
+        source.Dispose();
+        Assert.False(NvidiaMemory.IsOpen);
+    }
+
+    [Fact]
+    public void MoreThanOneGraphicsChipIsTold()
+    {
+        var other = ("pid_1_luid_0x00000000_0x0000AAAA_phys_0_eng_0_engtype_3D", 0d);
+        Assert.False(MetricMath.SeveralChips([Engine(1, 0, 5), Engine(2, 1, 0)]));
+        Assert.True(MetricMath.SeveralChips([Engine(1, 0, 5), other]));
+        Assert.False(MetricMath.SeveralChips([]));
+    }
+
     // ---- Counters ----------------------------------------------------------------------------
 
     [Theory]

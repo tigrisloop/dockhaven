@@ -150,6 +150,23 @@ public sealed class SystemMonitorUiTests
         }
     });
 
+    [Fact]
+    public void TheDockMessageCardHasRoomForTwoAlerts() => Sta.Run(() =>
+    {
+        TestApplication.Ensure();
+        var hud = (DockHud)Activator.CreateInstance(typeof(DockHud), nonPublic: true)!;
+        var label = (TextBlock)typeof(DockHud).GetField("_label", Hidden)!.GetValue(hud)!;
+        var body = (FrameworkElement)typeof(DockHud).GetField("_body", Hidden)!.GetValue(hud)!;
+        label.Text = "Processor at 97% · busiest: Google Chrome\nMemory 92% full · largest: Visual Studio Code";
+        body.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        body.Arrange(new Rect(body.DesiredSize));
+        body.UpdateLayout();
+        Assert.Equal(TextWrapping.Wrap, label.TextWrapping);
+        Assert.True(((FrameworkElement)label.Parent).ActualHeight >= label.DesiredSize.Height - 0.5);
+        Assert.True(label.DesiredSize.Height > 34);
+        Dispatcher.CurrentDispatcher.InvokeShutdown();
+    });
+
     [Theory]
     [InlineData(true, 4)]
     [InlineData(false, 3)]

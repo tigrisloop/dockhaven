@@ -89,7 +89,8 @@ internal sealed class CpuSampler
 
     internal static CpuUser? Largest(IEnumerable<ProcessReading> readings, Func<string, int, (string Name, string? Path)> describe)
     {
-        var most = readings.GroupBy(process => process.Name, StringComparer.OrdinalIgnoreCase)
+        var most = readings.Where(process => !process.Name.Equals("Memory Compression", StringComparison.OrdinalIgnoreCase)) // not a program
+            .GroupBy(process => process.Name, StringComparer.OrdinalIgnoreCase)
             .Select(group => (group.Key, Pid: group.First().Id, Bytes: group.Sum(process => process.WorkingSetBytes)))
             .OrderByDescending(program => program.Bytes).FirstOrDefault();
         if (most.Key is null) return null;

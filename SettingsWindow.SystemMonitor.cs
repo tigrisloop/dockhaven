@@ -13,7 +13,7 @@ public partial class SettingsWindow
     private static readonly int[] AlertDegrees = [0, 75, 80, 85, 90];
 
     /// <summary>Is there a temperature to watch? Loads the driver's library, so it is asked off the window thread.</summary>
-    internal static Func<bool> HasTemperature = () => NvidiaMemory.Read() is not null && NvidiaMemory.Temperature() is not null;
+    internal static Func<bool> HasTemperature = NvidiaMemory.HasTemperature;
 
     private void BuildSystemMonitorPanel(StackPanel panel)
     {

@@ -22,6 +22,8 @@ internal sealed record SystemReading
     public double? Gpu { get; init; }
     /// <summary>The process that uses the graphics chip most; 0 = none.</summary>
     public int GpuProcess { get; init; }
+    /// <summary>The counters show more than one graphics chip, so <see cref="GpuProcess"/> may not be the NVIDIA card's.</summary>
+    public bool SeveralChips { get; init; }
     public double? Disk { get; init; }
     /// <summary>The first NVIDIA card and its video memory.</summary>
     public (string Name, double UsedMb, double TotalMb)? Card { get; init; }
@@ -49,8 +51,9 @@ internal sealed class MetricsWatch(SystemMetrics owner, Action<SystemReading> se
 
 /// <summary>
 /// The one sampler of the PC's load, shared by the dock widget, the desktop widgets, the island graph and the alerts. It reads
-/// every two seconds on a pool thread, only while somebody watches, and not while the session is locked or the display is off.
-/// With the last watcher gone its timer and its source are gone too.
+/// every two seconds on a pool thread, only while somebody watches. With the last watcher gone, the session locked or the display
+/// off, its timer and its source are gone too. While every watcher rests (a full-screen app) the source is closed; the timer
+/// stays, to see the rest end.
 /// </summary>
 internal sealed class SystemMetrics(Func<ISystemSource> open, Action<Action> post, Func<bool> paused, TimeSpan every)
 {
@@ -74,7 +77,8 @@ internal sealed class SystemMetrics(Func<ISystemSource> open, Action<Action> pos
         lock (_gate)
         {
             _watches.Add(watch);
-            _timer ??= new Timer(_ => Tick(), null, every == Timeout.InfiniteTimeSpan ? every : TimeSpan.Zero, every);
+            if (_watches.Count == 1) SessionPause.Changed += PauseChanged;
+            if (!paused()) Start();
         }
         return watch;
     }
@@ -86,11 +90,39 @@ internal sealed class SystemMetrics(Func<ISystemSource> open, Action<Action> pos
         {
             _watches.Remove(watch);
             if (_watches.Count > 0) return;
-            _timer?.Dispose();
-            _timer = null;
-            if (!_reading) (done, _source) = (_source, null); // a running read closes it itself
+            SessionPause.Changed -= PauseChanged;
+            done = Stop();
         }
         done?.Dispose();
+    }
+
+    internal bool Ticking { get { lock (_gate) return _timer is not null; } }
+
+    /// <summary>The session was locked or unlocked, or the display went off or on. Raised on a pool thread.</summary>
+    internal void PauseChanged()
+    {
+        ISystemSource? done = null;
+        lock (_gate)
+        {
+            if (_watches.Count == 0) return;
+            if (paused()) done = Stop();
+            else Start();
+        }
+        done?.Dispose();
+    }
+
+    // Both under the gate.
+    private void Start() => _timer ??= new Timer(_ => Tick(), null, every == Timeout.InfiniteTimeSpan ? every : TimeSpan.Zero, every);
+
+    /// <summary>Ends the timer and hands back the source to close; a running read closes its own.</summary>
+    private ISystemSource? Stop()
+    {
+        _timer?.Dispose();
+        _timer = null;
+        if (_reading) return null;
+        var source = _source;
+        _source = null;
+        return source;
     }
 
     /// <summary>One reading. The timer calls it; a test calls it itself.</summary>
@@ -125,7 +157,7 @@ internal sealed class SystemMetrics(Func<ISystemSource> open, Action<Action> pos
             lock (_gate)
             {
                 _reading = false;
-                if (_watches.Count == 0) (done, _source) = (_source, null);
+                if (looking.Length == 0 || _watches.Count == 0 || paused()) (done, _source) = (_source, null);
             }
             done?.Dispose();
         }
@@ -195,6 +227,15 @@ internal static class MetricMath
         return (Math.Min(100, busiest.Sum), busiest.Process);
     }
 
+    /// <summary>Whether the engines belong to more than one chip: the "luid_..." part of the instance names.</summary>
+    public static bool SeveralChips(IReadOnlyList<(string Instance, double Value)> items) => items
+        .Select(item =>
+        {
+            int from = item.Instance.IndexOf("_luid_", StringComparison.Ordinal), to = item.Instance.IndexOf("_phys_", StringComparison.Ordinal);
+            return from >= 0 && to > from ? item.Instance[from..to] : null;
+        })
+        .Where(chip => chip is not null).Distinct().Count() > 1;
+
     /// <summary>The busiest disk's share of time at work, from each disk's "% Idle Time".</summary>
     public static double? DiskActivity(IReadOnlyList<(string Instance, double Value)> idle)
     {
@@ -207,13 +248,33 @@ internal static class MetricMath
 }
 
 /// <summary>
+/// Asks for the NVIDIA card. One that was never there is not asked again; one that stopped answering (a driver update, a reset)
+/// is asked again after a minute.
+/// </summary>
+internal sealed class CardRetry(Func<(string, double, double)?> read, Func<long> clock)
+{
+    private bool _found, _none;
+    private long _after;
+
+    public (string Name, double UsedMb, double TotalMb)? Read()
+    {
+        if (_none || clock() < _after) return null;
+        var card = read();
+        if (card is not null) _found = true;
+        else if (_found) _after = clock() + 60_000;
+        else _none = true;
+        return card;
+    }
+}
+
+/// <summary>
 /// The readings of this PC: GetSystemTimes, GlobalMemoryStatusEx and the adapters' totals as the widgets always did, performance
 /// counters by their English names for the graphics chip (any maker) and the disks, and NVIDIA's own library for the card.
 /// Used by one thread at a time.
 /// </summary>
 internal sealed class WindowsSystemSource : ISystemSource
 {
-    private static bool _noCard; // no NVIDIA card or driver: asked once
+    private static readonly CardRetry Card = new(NvidiaMemory.Read, () => Environment.TickCount64);
     private ulong _idle, _total;
     private Dictionary<string, (long Down, long Up)> _adapters = [];
     private long _adaptersAt;
@@ -245,8 +306,9 @@ internal sealed class WindowsSystemSource : ISystemSource
         // A counter nobody asks for is closed: it costs nothing until it is asked for again.
         if (parts.HasFlag(MetricParts.Gpu))
         {
-            var (load, process) = MetricMath.GpuLoad((_gpu ??= new Counter(@"\GPU Engine(*)\Utilization Percentage")).Read());
-            reading = reading with { Gpu = load, GpuProcess = process };
+            var engines = (_gpu ??= new Counter(@"\GPU Engine(*)\Utilization Percentage")).Read();
+            var (load, process) = MetricMath.GpuLoad(engines);
+            reading = reading with { Gpu = load, GpuProcess = process, SeveralChips = MetricMath.SeveralChips(engines) };
         }
         else { _gpu?.Dispose(); _gpu = null; }
 
@@ -254,10 +316,9 @@ internal sealed class WindowsSystemSource : ISystemSource
             reading = reading with { Disk = MetricMath.DiskActivity((_disk ??= new Counter(@"\PhysicalDisk(*)\% Idle Time")).Read()) };
         else { _disk?.Dispose(); _disk = null; }
 
-        if (parts.HasFlag(MetricParts.Card) && !_noCard)
+        if (parts.HasFlag(MetricParts.Card))
         {
-            var card = NvidiaMemory.Read();
-            _noCard = card is null;
+            var card = Card.Read();
             reading = reading with { Card = card, Temperature = card is null ? null : NvidiaMemory.Temperature() };
         }
         return reading;
@@ -267,6 +328,7 @@ internal sealed class WindowsSystemSource : ISystemSource
     {
         _gpu?.Dispose();
         _disk?.Dispose();
+        NvidiaMemory.Close();
     }
 
     private static Dictionary<string, (long, long)>? Adapters()
