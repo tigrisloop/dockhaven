@@ -297,6 +297,7 @@ internal static partial class Checks
             .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         if (app.Prefs.StartPins.ContainsKey(installed.Id))
             throw new InvalidOperationException("The Start app menu did not remove its Start pin.");
+        menu.IsOpen = false; // a raised Click does not close the menu: left open, it holds the mouse through the click-through check
         start.Close();
         log.WriteLine($"PASS {installed.Name} pinned from the real Dockhaven Start menu with its app icon and no duplicates.");
     }
@@ -343,7 +344,7 @@ internal static partial class Checks
                 mouse_event(0x0004, 0, 0, 0, 0);
                 await Task.Delay(250);
             }
-            if (!clicked) throw new InvalidOperationException($"The window behind the transparent dock area did not receive the mouse click at {x},{y} (hit {hit:X}, dock {dockHandle:X}, probe {probeHandle:X} at {Displays.Bounds(probeHandle)}).");
+            if (!clicked) throw new InvalidOperationException($"The window behind the transparent dock area did not receive the mouse click at {x},{y} (hit {hit:X}, dock {dockHandle:X}, probe {probeHandle:X} at {Displays.Bounds(probeHandle)}, mouse held by {System.Windows.Input.Mouse.Captured?.GetType().Name ?? "nothing"}).");
             log.WriteLine("PASS a real mouse click in the transparent dock strip reached the application underneath.");
         }
         finally
