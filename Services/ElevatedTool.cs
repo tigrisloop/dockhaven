@@ -72,10 +72,11 @@ internal static partial class ElevatedTool
         return ElevatedResult.Failed;
     }
 
-    private static bool Ask(string command, Window? owner) => GlassDialog.ConfirmCommand(UiText.Get("ElevatedToolTitle"),
+    // Ask and Start are open to a caller that has something to say between the yes and the run.
+    internal static bool Ask(string command, Window? owner) => GlassDialog.ConfirmCommand(UiText.Get("ElevatedToolTitle"),
         UiText.Get("ElevatedToolAsk"), command, UiText.Get("ElevatedToolRun"), UiText.Get("WifiCancel"), owner);
 
-    private static async Task<int> Start(ProcessStartInfo info)
+    internal static async Task<int> Start(ProcessStartInfo info)
     {
         // Process.Start returns only when Windows' prompt is answered, so it must not hold the UI thread.
         using var process = await Task.Run(() => Process.Start(info)) ?? throw new InvalidOperationException("The tool did not start.");
