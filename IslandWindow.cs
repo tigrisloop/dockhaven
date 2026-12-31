@@ -61,6 +61,7 @@ public sealed partial class IslandWindow : Window
     private string? _lyricKey, _lyricTitle, _lyricArtist;
     private bool _closed;
     private bool _songPlaying;
+    private readonly SpotifyVolumeLink _spotify;
 
     public IslandWindow()
     {
@@ -117,14 +118,16 @@ public sealed partial class IslandWindow : Window
         volumeRow.Children.Add(Glyph("", 15));
         volumeRow.Children.Add(new Border { Width = 8 });
         volumeRow.Children.Add(_volume);
-        AutomationProperties.SetName(_volume, UiText.Get("HudVolume"));
+        _spotify = new SpotifyVolumeLink(SpotifyVolume.Shared, () => _dragging, ShowSpotifyVolume, action => Dispatcher.BeginInvoke(action));
+        NameVolume();
         _volume.Focusable = false;
         _volume.FocusVisualStyle = IslandCards.FocusRing;
         _volume.PreviewMouseLeftButtonDown += (_, _) => _dragging = true;
-        _volume.PreviewMouseLeftButtonUp += (_, _) => _dragging = false;
+        _volume.PreviewMouseLeftButtonUp += (_, _) => { _dragging = false; FollowSpotify(); };
         _volume.ValueChanged += (_, e) =>
         {
             if (_settingVolume) return;
+            if (_spotify.Level is not null) { _spotify.Move((float)(e.NewValue / 100)); return; }
             var level = (float)(e.NewValue / 100);
             _ = Task.Run(() => { using var endpoint = new AudioEndpoint(); endpoint.SetVolume(level); });
         };
@@ -338,6 +341,7 @@ public sealed partial class IslandWindow : Window
         if (open)
         {
             _detail.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)));
+            SpotifyVolume.Shared.Retry();
             _ = ReadVolume();
             _ = Refresh();
         }
@@ -346,10 +350,33 @@ public sealed partial class IslandWindow : Window
     private async Task ReadVolume()
     {
         var state = await AudioEndpoint.ReadInBackgroundAsync();
-        if (state is null || _dragging) return;
+        if (state is null || _dragging || _spotify.Level is not null) return;
         _settingVolume = true;
         _volume.Value = state.Muted ? 0 : state.Volume * 100;
         _settingVolume = false;
+    }
+
+    // The slider is Spotify's own while Spotify is the player: asked only while the panel is open.
+    private void FollowSpotify()
+    {
+        if (_open && !SessionPause.Paused) _ = _spotify.Refresh(_session is { } session ? MediaSessions.PlayerId(session) : null);
+    }
+
+    private void ShowSpotifyVolume()
+    {
+        NameVolume();
+        if (_spotify.Level is not { } level) { _ = ReadVolume(); return; }
+        _settingVolume = true;
+        _volume.Value = level * 100;
+        _settingVolume = false;
+    }
+
+    // The island has no label under the slider: its tip and its screen reader name say which volume it moves.
+    private void NameVolume()
+    {
+        var name = UiText.Get(_spotify.Level is null ? "MediaSystemVolume" : "MediaSpotifyVolume");
+        _volume.ToolTip = name;
+        AutomationProperties.SetName(_volume, name);
     }
 
     private void Update()
@@ -448,6 +475,7 @@ public sealed partial class IslandWindow : Window
     private async Task Refresh()
     {
         var session = _session;
+        FollowSpotify();
         if (session is null) { Show("", UiNothing()); ShowPlaying("", false); return; }
         try
         {
